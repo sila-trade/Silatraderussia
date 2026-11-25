@@ -13,11 +13,11 @@ import { deltaHolds, everyone } from "./delta";
 import type { Viewer } from "../src/core/projection";
 import { CUSTOMS, OPERATOR } from "@core/gov";
 
-// The import's procedure (core procedure.ts), as the real product runs it: a food import by land from Saudi Arabia.
+// The import's procedure (core procedure.ts), as the real product runs it: a food import by road from Türkiye.
 // Before each step, what the procedure has to say about it: who may not take it and what the record can't hold are
 // refused with the reason (409, logged as refused); what is only still open is a flag, which the person taking the step
 // may go past (a second file does, and the file records it). The steps are taken in Russia's order: the supplier's
-// documents, released by the importer to its broker; the declaration prepared, then approved by a licensed broker,
+// documents, released by the importer to its broker; the declaration prepared, then approved by an authorised signatory,
 // Sila's last step on the file. The broker files it in the customs system; Rospotrebnadzor decides on the goods in its own system and may
 // note its outcome on its desk in Sila, with its reference.
 
@@ -66,11 +66,11 @@ afterAll(async () => { await close(); });
 describe("a food import by land, step by step", () => {
   it("the importer opens the file: Rospotrebnadzor's release is in Rospotrebnadzor's own system, not on the checklist", async () => {
     // arriving before it leaves: refused
-    await expect(run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny",
-      etd: day(3), eta: day(1), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", codes: ["0401201101"], share: true }])).rejects.toMatchObject({ status: 409, refused: "dates_order" });
-    FILE = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny",
-      etd: day(1), eta: day(3), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", share: true,
-      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "SA" }] }])).result as string;
+    await expect(run(IMP, "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
+      etd: day(3), eta: day(1), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", codes: ["0401201101"], share: true }])).rejects.toMatchObject({ status: 409, refused: "dates_order" });
+    FILE = (await run(IMP, "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
+      etd: day(1), eta: day(3), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", share: true,
+      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] }])).result as string;
     // the importer signs its broker's appointment for this shipment
     await run(IMP, "appointBroker", ["tpartner", true, FILE]);
     // and the broker takes the shipment on
@@ -79,8 +79,8 @@ describe("a food import by land, step by step", () => {
     expect(s.checklist.map((i) => i.type)).not.toContain("FOOD");
     expect(s.checklist.map((i) => i.type)).not.toContain("PRE");
     expect(s.checklist.map((i) => i.type)).toContain("HEALTH");
-    const req = (await dbState(pool)).requests.find((r) => r.shipment === FILE && r.to === "najd")!;
-    supplier = { kind: "link", requestId: req.id, shipment: FILE, actor: { org: "najd", person: "p-qahtani" } };
+    const req = (await dbState(pool)).requests.find((r) => r.shipment === FILE && r.to === "toros")!;
+    supplier = { kind: "link", requestId: req.id, shipment: FILE, actor: { org: "toros", person: "p-demir" } };
   });
 
   it("what has nothing to act on is refused; what is only early is said, and left to whoever takes the step", async () => {
@@ -99,21 +99,21 @@ describe("a food import by land, step by step", () => {
   it("the supplier's documents reach the importer; the broker prepares once the importer releases them", async () => {
     const send = async (type: string, entered: Record<string, unknown>) => run(supplier, "submitDocument", [FILE, (await item(type)).key, pdf(type.toLowerCase()), null, null, entered]);
     await refused(supplier, "submitDocument", [FILE, (await item("INV")).key, pdf("inv"), null, null, {}], "no_number");
-    await send("INV", { number: "NFI-INV-26-3301", date: day(0), currency: "SAR", incoterm: "DAP Moscow", total: 76800,
-      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "SA" }] });
-    await send("PL", { number: "NFI-PL-26-3301", packages: 2000, grossKg: 26400, netKg: 24720,
+    await send("INV", { number: "TGS-INV-26-3301", date: day(0), currency: "USD", incoterm: "DAP Moscow", total: 76800,
+      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] });
+    await send("PL", { number: "TGS-PL-26-3301", packages: 2000, grossKg: 26400, netKg: 24720,
       lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 24720, grossKg: 26400, packages: 2000, origin: "", batch: "NFI-B-3301", expires: day(180) }] });
-    await send("COO", { number: "COO-SA-26-118830", form: "general", issuedIn: "SA", producer: "najd", issuingBody: "Ministry of Industry and Mineral Resources",
-      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "SA" }] });
-    await send("HEALTH", { number: "SFDA-HC-26-77120", issuingBody: "Saudi Food and Drug Authority", date: day(0), verifyRef: "SFDA-77120-QK" });
-    if ((await file()).checklist.some((i) => i.type === "CMR" && i.owner === "najd")) await send("CMR", { number: "CMR-SA-26-4410", plate: "RUH 7731", date: day(1), consignee: "dalprodukt", packages: 2000, grossKg: 26400 });
+    await send("COO", { number: "COO-TR-26-118830", form: "general", issuedIn: "TR", producer: "toros", issuingBody: "Mersin Chamber of Commerce and Industry",
+      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "TR" }] });
+    await send("HEALTH", { number: "TR-HC-26-77120", issuingBody: "Ministry of Agriculture and Forestry of the Republic of Türkiye", date: day(0), verifyRef: "TR-77120-QK" });
+    if ((await file()).checklist.some((i) => i.type === "CMR" && i.owner === "toros")) await send("CMR", { number: "CMR-TR-26-4410", plate: "33 TR 731", date: day(1), consignee: "dalprodukt", packages: 2000, grossKg: 26400 });
     // the importer's papers, uploaded as files
     for (const [t, n] of [["CR", "1127847377519"], ["SIG", "SIG-2026-38810"]] as const)
       await run(IMP, "addPaper", [t, pdf(t.toLowerCase()), { number: n, validUntil: day(300) }]);
     // in, but with the importer: the broker can't prepare from documents it hasn't been given
     const st = await dbState(pool);
     expect(open(prepareBlockers(st, await file(), CLERK.actor))).toContain("not_released");
-    const docs = (await file()).checklist.filter((i) => i.doc && i.owner === "najd").map((i) => i.doc!);
+    const docs = (await file()).checklist.filter((i) => i.doc && i.owner === "toros").map((i) => i.doc!);
     // sent on: the file reaches the post and Rospotrebnadzor with them
     await run(IMP, "releaseDocuments", [FILE, ["tpartner", "fts", "rsn"], docs]);
     // nothing is left before the declaration
@@ -123,8 +123,8 @@ describe("a food import by land, step by step", () => {
     expect((await file()).declaration.state).toBe("draft");
   });
 
-  it("only a licensed broker approves; approved, the file is declared and Sila's part ends", async () => {
-    // the truck reaches the border while the declaration is with the licensed broker
+  it("only an authorised signatory approves; approved, the file is declared and Sila's part ends", async () => {
+    // the truck reaches the border while the declaration is with the authorised signatory
     await run(IMP, "updateDates", [FILE, day(-1), day(-0.01)]);
     await refused(CLERK, "approveDeclaration", [FILE], "not_licensed");
     await run(LICENSED, "approveDeclaration", [FILE]);
@@ -160,7 +160,7 @@ describe("a food import by land, step by step", () => {
   it("every refusal is in the command log with its reason", async () => {
     const { rows } = await pool.query<{ name: string; result: { code: string; reason: { en: string; } } }>("select name, result from commands where status = 'refused' order by created_at");
     expect(rows.length).toBeGreaterThan(8);
-    expect(rows.find((r) => r.result.code === "not_licensed")).toMatchObject({ name: "approveDeclaration", result: { reason: { en: expect.stringMatching(/licensed broker/) } } });
+    expect(rows.find((r) => r.result.code === "not_licensed")).toMatchObject({ name: "approveDeclaration", result: { reason: { en: expect.stringMatching(/authorised signatory/) } } });
     // the same command sent again (its key) is refused again, without running
     const again = await pool.query<{ id: string; result: { code: string } }>("select id, result from commands where status = 'refused' and name = 'approveDeclaration' limit 1");
     const key = again.rows[0].id.split(":").slice(1).join(":");
@@ -176,9 +176,9 @@ describe("going ahead past what is still open", () => {
   let AHEAD = "";
   const ahead = async (): Promise<Shipment> => (await dbState(pool)).shipments.find((s) => s.id === AHEAD)!;
   it("the broker prepares while the supplier's documents aren't in: the step is taken, and the file says what was open", async () => {
-    AHEAD = (await run(IMP, "createShipment", [{ mode: "land", country: "SA", locode: "SARUH", post: "pogranichny",
-      etd: day(2), eta: day(4), exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP", share: true,
-      lines: [{ desc: { en: "Date paste, 1 kg" }, hs: "2008999800", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 800, origin: "SA" }] }])).result as string;
+    AHEAD = (await run(IMP, "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
+      etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", share: true,
+      lines: [{ desc: { en: "Date paste, 1 kg" }, hs: "2008999800", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 800, origin: "TR" }] }])).result as string;
     await run(IMP, "appointBroker", ["tpartner", true, AHEAD]);
     await run(LICENSED, "acceptShipment", [AHEAD]);
     const before = open(prepareBlockers(await dbState(pool), await ahead(), CLERK.actor));
@@ -193,10 +193,10 @@ describe("going ahead past what is still open", () => {
 
   it("Rospotrebnadzor notes its outcome before the goods are here: its call, recorded the same way", async () => {
     // the supplier's invoice in and sent on: the file reaches Rospotrebnadzor
-    const req = (await dbState(pool)).requests.find((r) => r.shipment === AHEAD && r.to === "najd")!;
-    const sup = { kind: "link" as const, requestId: req.id, shipment: AHEAD, actor: { org: "najd", person: "p-qahtani" } };
-    await run(sup, "submitDocument", [AHEAD, (await ahead()).checklist.find((i) => i.type === "INV")!.key, pdf("inv-ahead"), null, null, { number: "NFI-INV-26-3302", date: day(0), currency: "SAR", incoterm: "DAP Moscow", total: 32000,
-      lines: [{ desc: { en: "Date paste, 1 kg" }, hs: "2008999800", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 800, origin: "SA" }] }]);
+    const req = (await dbState(pool)).requests.find((r) => r.shipment === AHEAD && r.to === "toros")!;
+    const sup = { kind: "link" as const, requestId: req.id, shipment: AHEAD, actor: { org: "toros", person: "p-demir" } };
+    await run(sup, "submitDocument", [AHEAD, (await ahead()).checklist.find((i) => i.type === "INV")!.key, pdf("inv-ahead"), null, null, { number: "TGS-INV-26-3302", date: day(0), currency: "USD", incoterm: "DAP Moscow", total: 32000,
+      lines: [{ desc: { en: "Date paste, 1 kg" }, hs: "2008999800", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 800, origin: "TR" }] }]);
     await run(IMP, "releaseDocuments", [AHEAD, ["rsn"], [(await ahead()).checklist.find((i) => i.type === "INV")!.doc!]]);
     await run(Rospotrebnadzor, "recordOutcome", [AHEAD, "released", "RPN-REL-26-0077"]);
     const s = await ahead();
@@ -221,7 +221,7 @@ describe("the record held to the procedure", () => {
   it("a step on record before its time is found, by what the record holds and when", () => {
     const st = scenarioState("demo");
     const s = st.shipments.find((x) => x.id === "SF-26-0353")!;
-    // approved without a licensed broker, and before it was prepared; arriving before it left
+    // approved without an authorised signatory, and before it was prepared; arriving before it left
     s.declaration = { state: "approved", preparedAt: new Date(Date.now() - 86_400_000).toISOString(), approvedAt: new Date(Date.now() - 2 * 86_400_000).toISOString() };
     s.etd = new Date(Date.now() + 5 * 86_400_000).toISOString(); s.eta = new Date(Date.now() + 2 * 86_400_000).toISOString();
     // Rospotrebnadzor's outcome noted before the goods were here

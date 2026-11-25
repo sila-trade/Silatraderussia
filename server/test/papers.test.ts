@@ -83,7 +83,7 @@ describe("an importer registering", () => {
 describe("a brokerage registering", () => {
   it("gives its registration, its entry in the register of customs representatives and its signatory before it takes an appointment", async () => {
     const reg = (await run(system, "registerCompany", [{ kind: "broker", name: "Podolsk Clearing", cr: "1155074610044", city: "Podolsk", email: "ops@podolsk-clearing.example", licence: "CB-2026-0711",
-      person: { name: "Filipp Vasiliev", role: "Licensed broker", email: "petrov@podolsk-clearing.example" } }])).result as { org: string; person: string };
+      person: { name: "Filipp Vasiliev", role: "Authorised signatory", email: "petrov@podolsk-clearing.example" } }])).result as { org: string; person: string };
     const broker = seat("broker", reg.org, reg.person);
     expect(papersMissing(await dbState(pool), reg.org)).toEqual(["CR", "CBL", "SIG"]);
     // an importer asks it; it answers once its papers are in

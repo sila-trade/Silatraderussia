@@ -194,12 +194,13 @@ export const seesChecklist = (st: St, s: Shipment, org: string) =>
   s.checklist.every((i) => !i.held && (!i.doc || isAsk(i) || seesDoc(st, s, org, i.doc) || (i.owner !== org && !usersOf(st, s, i.type).includes(org))));
 
 /**
- * What the broker works with: everything the declaration, the agencies' applications and collecting the goods take.
- * Not the banks' papers, the deal's own papers (pro-forma, order, contract), the bookings, or a claim's papers; the
- * freight invoice and the insurance paper only where they count toward the customs value.
+ * What the broker works with: everything the declaration, the agencies' applications and collecting the goods take,
+ * the foreign trade contract among them (the deal the goods move under, ТК ЕАЭС ст. 108 п. 1 пп. 1; ДТ graph 44). Not
+ * the banks' papers, the deal's other papers (pro-forma, order), the bookings, or a claim's papers; the freight invoice
+ * and the insurance paper only where they count toward the customs value.
  */
 const BROKER_SKIPS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "FINLETTER", "CLAIM", "DMG", "SURVEY",
-  "PROFORMA", "PO", "ORSP", "CONTRACT", "BOM", "BKRQ", "BKCF", "SI", "VGM", "MATE", "LOI", "INTENT", "CHARTER", "BANKREF"];
+  "PROFORMA", "PO", "ORSP", "BOM", "BKRQ", "BKCF", "SI", "VGM", "MATE", "LOI", "INTENT", "CHARTER", "BANKREF"];
 /**
  * Does the file's broker use a document of this kind: what the declaration, the agencies' applications and collecting
  * the goods take; never the banks' papers, the deal's own or the carrier's letter of indemnity, nor what only the credit
@@ -461,7 +462,7 @@ const strangersLeft = (s: Shipment, apart: string[]): Partial<Shipment> => {
 /** Whether the documents are still with the importer's bank, and what releases them, without the bank's records. */
 const bankDocsOf = (st: Pick<State, "bankSets">, s: Shipment): Shipment["bankDocs"] => {
   const w = docsWithBank(st, s);
-  return w ? { ask: w.ask, ...(w.ended ? { ended: w.ended } : {}) } : false;
+  return w ? { ask: w.ask, ...(w.ended ? { ended: w.ended } : {}), ...(w.refused ? { refused: true as const } : {}) } : false;
 };
 /** The file's documents in a bank's set, by id, for a party that won't see the sets themselves. */
 const inBankSetsOf = (st: Pick<State, "bankSets">, s: Shipment) => {

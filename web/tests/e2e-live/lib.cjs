@@ -95,7 +95,7 @@ async function enrolImpl(p, pw) {
 }
 
 /** The goods of a new shipment, picked as a user does: each line found in the EAEU tariff by its code, then added. */
-const dotted = (hs) => hs.replace(/^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})$/, "$1.$2.$3.$4.$5");
+const dotted = (hs) => hs.replace(/^(\d{4})(\d{2})(\d{3})(\d)$/, "$1 $2 $3 $4");
 async function pickGoodsImpl(p, codes, id = "goods-search") {
   for (const c of codes) {
     await p.fill(`#${id}`, c);
@@ -400,7 +400,31 @@ async function start() {
    * the parties that use it. Nothing waiting: nothing to send.
    */
   // eslint-disable-next-line no-unused-vars
+  /**
+   * The importer's own documents the declaration is made from (ТК ЕАЭС ст. 108), uploaded on its file as the checklist
+   * asks them: the foreign trade contract with its specification, and the conformity document a technical regulation
+   * asks (the certificate or the declaration of conformity in the unified register), or the vehicle's type approval.
+   */
+  const OWN_DOCS = ["CONTRACT", "COC", "DOCONF", "TYPE", "SGR"];
+  const ownDocs = async (p, pw, fileId) => {
+    const st = await state(p), s = st?.shipments?.find((x) => x.id === fileId);
+    if (!s) return;
+    const due = s.checklist.filter((i) => OWN_DOCS.includes(i.type) && i.owner === s.importer && ["to_submit", "needs_correction"].includes(i.state));
+    for (const it of due) {
+      await p.goto("about:blank"); await p.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await p.waitForTimeout(1800);
+      const up = p.locator("li").filter({ hasText: it.label.en }).getByRole("button", { name: /^(Submit|Upload|Send a corrected copy)$/ });
+      if (!(await up.count())) { ok(false, `the importer has no ${it.label.en.toLowerCase()} to upload: ${(await main(p)).split("\n").slice(0, 20).join(" / ")}`); continue; }
+      await up.first().click(); await p.waitForTimeout(500);
+      await p.locator("input[type=file]").first().setInputFiles(file(`${it.type.toLowerCase()}-${fileId}.pdf`)); await p.waitForTimeout(1500);
+      const number = { CONTRACT: `KF-${fileId}`, COC: "ЕАЭС RU С-CN.АД07.В.04417/26", DOCONF: "ЕАЭС N RU Д-CN.РА01.В.12877/26", TYPE: "ТС RU E-CN.МТ02.00417", SGR: "RU.77.99.32.001.R.004417.11.26" }[it.type];
+      for (const [sel, v] of [["#e-number", number], ["#e-date", day(-20)], ["#e-validUntil", day(700)], ["#e-issuingBody", it.type === "CONTRACT" ? "" : "Accredited certification body RA.RU.11АД07"]]) {
+        if (v && await p.locator(sel).count() && !(await p.locator(sel).inputValue())) await p.fill(sel, v);
+      }
+      ok(await send(p, pw, `the ${it.label.en.toLowerCase()}`), `the importer uploads its ${it.label.en.toLowerCase()}, signed`);
+    }
+  };
   const release = async (p, pw, fileId, parties = []) => {
+    await ownDocs(p, pw, fileId);
     await p.goto("about:blank"); await p.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await p.waitForTimeout(1800);
     const open = p.getByRole("button", { name: /^Send documents$/ }).first();
     if (!(await open.count())) return true;
@@ -529,7 +553,7 @@ async function start() {
     const done = await until(imp, (s) => !!s.shipments.find((x) => x.id === fileId)?.declaration.release);
     ok(!!done?.shipments.find((x) => x.id === fileId)?.declaration.release, "the importer marks its goods released by customs: the file closes on it");
   };
-  return { bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl };
+  return { bankIfAsked, B, OUT, out, ok, errs, expectRefusal, browser, pages, page, file, main, onPages: onPagesImpl, keycloak, signHere, state, until, takeShipment, filed, mailTo, bankLink, local, signIn, accept, register, registerOnLink, acceptSurrender, papers, openOnLink, send, proformaOnLink, freightOnLink, giveChecklist, verifyApp, release, ownDocs, setDates: setDatesImpl, shareWithBank, creditOnLink, day, finish, pickGoods: pickGoodsImpl, pickPlace: pickPlaceImpl, pickPort: pickPortImpl, blPort: blPortImpl, acceptOrder: acceptOrderImpl, certifyOrigin: certifyOriginImpl };
 }
 
 /**

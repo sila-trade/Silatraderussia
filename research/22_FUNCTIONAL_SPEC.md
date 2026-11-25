@@ -22,7 +22,7 @@ The code it describes: `web/src/lib/sila/`. `store.ts` holds every action, `poli
 | Exporter or forwarder on Sila | trading (exporter, forwarder) | Trade workspace, or its request link | Sees the files it is on and what it owes |
 | Supplier not on Sila, shipping line, shipping agent | trading, carrier | Request link per file, e-mailed | Works from its links, or finishes a pre-filled sign-up from one and works from an account (its files in one place). Where the file's bill is an eBL (by sea, when the importer recorded that the buyer and seller agreed on one; paper or a sea waybill needs nobody on Sila) and the eBL passes through it (the shipper, the bill's issuer, the banks, the ship agent), it registers from its link before it does anything on the file |
 | Importer's bank | bank | Request link per file | Letters of credit and collections |
-| Customs broker | broker | Broker workspace | Clients by appointment; a licensed broker approves declarations |
+| Customs broker | broker | Broker workspace | Clients by appointment; an authorised signatory approves declarations |
 | Customs | customs (one administration) | Customs workspace | Officers belong to a post; the head of a post is its admin; the pre-arrival desk has no post and sees every post |
 | Agencies | agency (Rosselkhoznadzor, Rospotrebnadzor) | Agency workspace | See the files that reached them, whose goods they approve |
 | Sila | operator | Admin workspace | Verification, monitoring, rules, organisations, audit |
@@ -74,7 +74,7 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 |---|---|---|---|
 | Register a company | Anyone | Trading company or brokerage | Company and signatory, then its papers (registering's second step); Sila's verification queue. An invited client completes the company its broker created |
 | Finish sign-up from a link | The party the link was sent to | Company not yet a member | Member; verification pending; Sila hears |
-| Add, change, remove a person | Admin of the same company (head of post at customs) | Not themselves; customs: own post's officers | Person invited or removed; a broker licence goes to Sila to check |
+| Add, change, remove a person | Admin of the same company (head of post at customs) | Not themselves; customs: own post's officers | Person invited or removed; a power of attorney goes to Sila to check |
 | Appoint a broker | Trading company | Its papers in; broker registered on Sila | Signed appointment, valid a year; the broker hears and answers it in Requests. The shipments it was signed for wait for the answer. A brokerage that invited the importer, or an appointment in force being renewed, takes effect as signed |
 | Accept an appointment | The brokerage it names | Signed, not answered; its papers in | Active; the shipments it was signed for go to the broker; the importer hears |
 | Decline an appointment | The brokerage it names, with an optional reason | Signed, not answered | Ended; the shipments have no broker again; the importer hears, with the reason |
@@ -126,7 +126,7 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 | Action | Who | When | What it changes |
 |---|---|---|---|
 | Prepare the declaration sheet | The file's broker | Every item checked | Draft |
-| Approve and sign | A licensed broker at the file's brokerage | Draft | Approved: the file is declared and archived; the broker files it in the customs system from the sheet (ADR 0024) |
+| Approve and sign | An authorised signatory at the file's brokerage | Draft | Approved: the file is declared and archived; the broker files it in the customs system from the sheet (ADR 0024) |
 | Download the declaration data (WCO) | The broker; customs | | Nothing: a file to take into a customs system |
 
 ### Bank

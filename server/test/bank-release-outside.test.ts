@@ -14,7 +14,7 @@ import { observe } from "@core/workflow/trace";
 
 // A bank not on Sila works in its own system: it examines the documents, the importer settles there, and the bank
 // releases them to it (the bill of lading endorsed, its release letter). Nothing in Sila records that unless the importer
-// does, under the bank's reference; until then the broker can't approve the declaration (procedure.ts docsAtBank). A
+// does, under the bank's reference; the broker approves the declaration from the copies meanwhile (procedure.ts docsAtBank). A
 // bank on Sila records its release itself, and the importer may still record it from the bank's notice: the file never
 // waits on a bank acting on Sila (docs/build/MVP-PLAN.md §1).
 
@@ -47,10 +47,11 @@ describe("the release by a bank not on Sila", () => {
     expect(canRecordBankReleaseFromNotice(st, file(), imp)).toBe(false);
   });
 
-  it("is recorded by the importer under the bank's reference, and the broker approves from the documents", () => {
+  it("is recorded by the importer under the bank's reference; the broker approves from the copies all along", () => {
     expect(st.orgs[file().bank!].member).toBe(false);
     expect(docsWithBank(st, file())).toMatchObject({ bank: file().bank, ask: "settle" });
-    expect(approveBlockers(st, file(), broker).map((b) => b.code)).toContain("bank_documents");
+    // (the declaration doesn't wait for the bank: made on the copies the file holds, ТК ЕАЭС ст. 80 п. 6, ст. 108 п. 3)
+    expect(approveBlockers(st, file(), broker).map((b) => b.code)).not.toContain("bank_documents");
     // the importer's to record, not the broker's
     expect(canRecordBankRelease(st, file(), imp)).toBe(true);
     expect(canRecordBankRelease(st, file(), broker)).toBe(false);

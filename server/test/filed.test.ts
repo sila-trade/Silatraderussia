@@ -10,11 +10,11 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The last step on Sila: the broker files the approved declaration in the customs system and records the number the customs system
-// gave it. Anyone at the file's brokerage may record it, once, and only after the licensed broker's approval; what
+// gave it. Anyone at the file's brokerage may record it, once, and only after the authorised signatory's approval; what
 // customs decides on it stays in the customs system.
 
 const AT = "2026-10-01T09:00:00.000Z";
-const OPEN = "SF-26-0398"; // prepared, waiting for the licensed broker's approval
+const OPEN = "SF-26-0398"; // prepared, waiting for the authorised signatory's approval
 const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = () => st.shipments.find((s) => s.id === OPEN)!;
@@ -23,7 +23,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("recording the filing in the customs system", () => {
-  it("waits for the licensed broker's approval", () => {
+  it("waits for the authorised signatory's approval", () => {
     expect(() => COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204")).toThrow(/approves the declaration first/);
   });
 

@@ -18,7 +18,7 @@ describe("the signing box names the act by who signs it", () => {
     expect(signKindWords("gov", { kind: "agency", short: { en: "Rosselkhoznadzor" } }).kind.en).toBe("Official act · Rosselkhoznadzor");
     expect(signKindWords("gov", { kind: "customs" }).warn).toBeUndefined();
     expect(signKindWords("company", { kind: "trading" }).kind.en).toBe("Company signature");
-    expect(signKindWords("broker", { kind: "broker" }).kind.en).toBe("Licensed broker's signature");
+    expect(signKindWords("broker", { kind: "broker" }).kind.en).toBe("Authorised signatory's signature");
   });
   it("the signing box takes the name from that one place", () => {
     const drawer = readFileSync(join(__dirname, "../../web/src/components/sign-drawer.tsx"), "utf8");

@@ -13,7 +13,7 @@ describe("the reviewer's words", () => {
   it("says what an application lacks, the papers to check and what a high finding asks", () => {
     expect(stillToGiveWords(true, 0).en).toBe("hasn't given its checklist yet");
     expect(stillToGiveWords(false, 1).en).toBe("1 paper still to upload");
-    expect(brokerLicenceWords({ en: "Kirill Morozov" }).en).toBe("Kirill Morozov's broker licence");
+    expect(brokerLicenceWords({ en: "Kirill Morozov" }).en).toBe("Kirill Morozov's power of attorney");
     expect(checkPapersWords([{ en: "Commercial licence" }, { en: "Signatories" }]).en).toBe("Check each paper with its issuer to verify: Commercial licence, Signatories.");
     expect(highFindingsWords(1).en).toBe("1 finding weighs high. Say why you verify it. It stays on the record with your name.");
     // (two take the dual, as Arabic counts: "نتيجتان", never "2 نتائج"; the catalogue's count, msg-catalogue.ts)

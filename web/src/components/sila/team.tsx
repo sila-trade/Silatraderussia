@@ -20,7 +20,7 @@ import { UI } from "@/lib/sila/ui-words";
 /**
  * The people who work together in Sila: a company's team, or for customs the officers of one post. Everyone works all
  * of the company's files; an admin (the head, at a customs post) adds and removes people, and at a brokerage a
- * licensed broker approves declarations.
+ * authorised signatory approves declarations.
  */
 export function TeamCard({ me }: { me: Me }) {
   const { L } = useT();

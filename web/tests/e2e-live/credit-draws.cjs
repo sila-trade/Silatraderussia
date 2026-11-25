@@ -22,7 +22,7 @@ let t;
       await col.fill("#new-name", "Ningbo Brightway Lighting Co., Ltd."); await col.fill("#new-email", "export@brightway.example"); await col.selectOption("#new-country", "CN");
     }
     await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-    await t.pickGoods(col, ["940542000000"]);
+    await t.pickGoods(col, ["9405420039"]);
     await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
     await col.getByRole("button", { name: /^Sea$/ }).click();
     await col.getByRole("button", { name: /^CIF/ }).click();
@@ -43,7 +43,7 @@ let t;
   const invoiceOnLink = async (sp, tok, number, qty) => {
     if (!(await openOnLink(sp, tok, "Commercial invoice"))) return ok(false, `the supplier's link has no commercial invoice to upload: ${(await main(sp)).split("\n").slice(0, 20).join(" / ")}`);
     await sp.fill("#e-number", number); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
-    await sp.fill("#l0-desc", "LED panel lights, 600 x 600 mm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542000000"); await sp.fill("#l0-qty", String(qty)); await sp.fill("#l0-unitPrice", "20");
+    await sp.fill("#l0-desc", "LED panel lights, 600 x 600 mm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9405420039"); await sp.fill("#l0-qty", String(qty)); await sp.fill("#l0-unitPrice", "20");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
     await t.certifyOrigin(sp);
     return ok(await send(sp, "Liang Wei", "Commercial invoice"), `the supplier sends its commercial invoice ${number} for USD ${(qty * 20).toLocaleString("en-GB")}, signed`);

@@ -1,5 +1,5 @@
 // The matrix's driver: a file walked through the screens of every party on it, each doing what its own screen asks of
-// it and nothing else, round after round, until the licensed broker approves the declaration or nobody has anything
+// it and nothing else, round after round, until the authorised signatory approves the declaration or nobody has anything
 // left to do. Each party works where it would: the importer and its broker in their workspaces (the next-step card),
 // the supplier, forwarder, shipping agent and bank on their links (or in their accounts once they have one), customs
 // and the agencies on their desks. What each was asked, and what it did, goes in the file's journal
@@ -23,7 +23,7 @@ function matrix(k) {
     const f = R.f, d = f.defects ?? {}, D = R.dates;
     const imp = f.importer, sup = f.supplier, fw = f.forwarder;
     const lines = (v) => f.lines.map((l, i) => {
-      // the tomatoes went on the CT-1 certificate though they came from Egypt (a defect the importer can't correct by a new copy)
+      // the tomatoes went on the certificate of origin though they came from Egypt (a defect the importer can't correct by a new copy)
       const origin = d.tomatoOrigin && /tomatoes/i.test(l.desc) ? d.tomatoOrigin : l.origin;
       // (the first copy's planted line value; the corrected copy states quantity × price, over what the form kept)
       return { ...l, origin, value: i === 0 && d.lineValue ? (v === 1 ? d.lineValue : Math.round(l.qty * l.price * 100) / 100) : undefined };
@@ -83,7 +83,7 @@ function matrix(k) {
     const batches = f.lines.map((l) => l.batch).filter(Boolean).join(", ");
     const transport = (title, no, extra = {}) => ({
       pdf: () => C.certificate(null, { title, number: no, date: D.etd, issuer: fw?.name ?? sup.name, issuerColor: fw?.color, lines: fw?.addr ?? sup.addr,
-        text: `Shipper: ${sup.name}. Consignee: ${extra.consignee ?? imp.name}, Russia. ${f.vessel ? `Vessel ${f.vessel} voyage ${f.voyage}, ` : ""}${f.flight ? `Flight ${f.flight}, ` : ""}${f.truck ? `Truck ${f.truck}, ` : ""}from ${f.pol} to ${{ spb: "Saint Petersburg", airport: "Sheremetyevo Airport", pogranichny: "Pogranichny border" }[f.post]}, Russia. ${totalPk} packages, ${totalKg} kg gross${f.container ? `, container ${f.container} seal ${f.seal}` : ""}. Marks: ${marks}.` }),
+        text: `Shipper: ${sup.name}. Consignee: ${extra.consignee ?? imp.name}, Russia. ${f.vessel ? `Vessel ${f.vessel} voyage ${f.voyage}, ` : ""}${f.flight ? `Flight ${f.flight}, ` : ""}${f.truck ? `Truck ${f.truck}, ` : ""}from ${f.pol} to ${{ spb: "Saint Petersburg", airport: "Sheremetyevo Airport", pogranichny: "Pogranichny road crossing", verkhny_lars: "Verkhny Lars road crossing" }[f.post]}, Russia. ${totalPk} packages, ${totalKg} kg gross${f.container ? `, container ${f.container} seal ${f.seal}` : ""}. Marks: ${marks}.` }),
       fill: () => all(fields({ number: no, date: D.etd, vessel: f.vessel, voyage: f.voyage, flight: f.flight, plate: f.truck, container: f.container, packages: totalPk, grossKg: totalKg, marks }), port(f.pol), consignee(extra.consignee ?? R.consignee ?? imp.name), sailing),
     });
     // a value a corrected version states differently (a date, a validity): fixed, or by version
@@ -110,10 +110,9 @@ function matrix(k) {
       fill: (v) => all(fields({ number: `${f.key.toUpperCase()}-PL-${R.n}`, date: D.inv }), lineFields(f.lines.map((l, i) => ({ ...l, packages: pkgs(v)[i] })), "packing")) });
     // (the certificate's form as the file names it, read when it is printed: the file's checklist is known only once it
     // is open, after this set is made)
-    const cooForm = () => /EAEU/.test(R.cooLabel ?? "") ? "general" : /Arab/.test(R.cooLabel ?? "") ? "arab" : "general";
-    // (a EAEU state's certificate for its national products comes from its government, never a chamber: RUN-PLAN D458)
-    const GCC_ISSUER = { SA: "Ministry of Industry and Mineral Resources", AE: "Ministry of Economy", OM: "Ministry of Commerce, Industry and Investment Promotion", QA: "Ministry of Industry and Trade of the Russian Federation", BH: "Ministry of Industry and Commerce", KW: "Ministry of Industry and Trade of the Russian Federation" };
-    const cooIssuer = () => (cooForm() === "general" && GCC_ISSUER[sup.country]) || `${sup.country} Chamber of Commerce`;
+    const cooForm = () => /form A/.test(R.cooLabel ?? "") ? "a" : "general";
+    // (form A for the EAEU's preference comes from the exporting country's authorised body; a general certificate from its chamber)
+    const cooIssuer = () => `${sup.country} ${cooForm() === "a" ? "authorised body for certificates of origin" : "Chamber of Commerce"}`;
     add(/certificate of origin|Certificate of origin/, { pdf: () => C.origin(g, { number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, date: D.cert, chamber: cooIssuer(), issuedIn: sup.country, form: cooForm() }),
       fill: () => all(fields({ number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, issuingBody: cooIssuer(), date: D.cert, form: cooForm(), issuedIn: sup.country }),
         async (p) => { if (cooForm() === "general") await p.getByText("as the producer", { exact: false }).click().catch(() => {}); }, lineFields(g.lines, "origin")) });
@@ -369,11 +368,11 @@ function matrix(k) {
     return false;
   }
 
-  /** the declaration: the clerk prepares it, the licensed broker approves it, signed */
+  /** the declaration: the clerk prepares it, the authorised signatory approves it, signed */
   async function declaration(R, who) {
     const clerk = R.parties.clerk.page, brk = R.parties.broker.page;
     await go(clerk, `/broker/declaration/?id=${R.id}`, 1800);
-    const prep = clerk.getByRole("button", { name: /Prepare the declaration|Send to a licensed broker to sign/ });
+    const prep = clerk.getByRole("button", { name: /Prepare the declaration|Send to an authorised signatory to sign/ });
     if (await prep.count() && await prep.isEnabled()) { await prep.click(); await clerk.waitForTimeout(1500); await signIfAsked(clerk, R.parties.clerk); R.log(R.parties.clerk, "prepares the declaration"); }
     await go(brk, `/broker/declaration/?id=${R.id}`, 1800);
     R.view(R.parties.broker, `declaration: ${(await main(brk)).split("\n").filter(Boolean).slice(0, 25).join(" / ")}`);
@@ -705,7 +704,7 @@ function matrix(k) {
     R.parties.broker = await seat("broker", C.BROKER.name, C.BROKER.personEmail, /\/broker\//, brokerUrl);
     R.parties.clerk = await seat("clerk", `${C.BROKER.name} (clerk)`, C.BROKER.clerk.email, /\/broker\//, brokerUrl);
     // customs at the post (every officer sees every file; one at the post acts); the bodies decide in their own systems
-    const officer = { spb: C.CUSTOMS.spbOfficer, airport: C.CUSTOMS.airportOfficer, pogranichny: C.CUSTOMS.borderHead }[f.post] ?? C.CUSTOMS.spbOfficer;
+    const officer = { spb: C.CUSTOMS.spbOfficer, airport: C.CUSTOMS.airportOfficer, verkhny_lars: C.CUSTOMS.borderHead }[f.post] ?? C.CUSTOMS.spbOfficer;
     R.gov = [{ key: "customs", kind: "customs", name: `Customs (${officer.name})`, page: await k.as(officer.email, /\/customs\//) }];
 
     // the file, opened by the importer (a broker opens no shipment for its client: the owner, 3 November)

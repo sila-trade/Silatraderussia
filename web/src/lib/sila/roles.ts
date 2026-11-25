@@ -7,7 +7,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 /**
  * What people can do. Sila is business to business: every account belongs to a registered company (or, for
  * customs, to a post), and everyone in it works all of its files. Two switches add to that: an admin adds and removes
- * people (at customs, the head of the post), and at a brokerage a licensed broker approves declarations.
+ * people (at customs, the head of the post), and at a brokerage an authorised signatory approves declarations.
  */
 export type Access = { member: { name: Bi; can: Bi }; admin: { name: Bi; can: Bi }; licensed?: { name: Bi; can: Bi } };
 
@@ -19,7 +19,7 @@ export const ACCESS: Record<Ws, Access> = {
   broker: {
     member: { name: b("Everyone", "Все"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "Ведет все досье клиентов: проверяет документы, готовит листы деклараций и записывает номер из таможенной системы.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
-    licensed: { name: b("Licensed broker", "Уполномоченный сотрудник"), can: b("Also approves declarations. Needs their own customs broker licence, which Sila checks.", "Также утверждает декларации. Нужны собственные полномочия, которые проверяет Sila.") },
+    licensed: { name: b("Authorised signatory", "Уполномоченный сотрудник"), can: b("Also approves and signs declarations, under a power of attorney from the company that Sila checks.", "Также утверждает и подписывает декларации по доверенности компании, которую проверяет Sila.") },
   },
   customs: {
     member: { name: b("Officer", "Должностное лицо"), can: b("Looks up and verifies, reviews the files shared for the post, asks brokers.", "Проверяет и сверяет, рассматривает досье, направленные на пост, задает вопросы таможенным представителям.") },
@@ -44,7 +44,7 @@ export function teamOf(st: State, p: Pick<Person, "org" | "post">): Person[] {
   return Object.values(st.people).filter((x) => x.org === p.org && !x.left && x.post === p.post);
 }
 
-/** A person's access in words: "Admin · Licensed broker", or the plain member name. */
+/** A person's access in words: "Admin · Authorised signatory", or the plain member name. */
 export function accessOf(ws: Ws, p: Person): Bi {
   const a = ACCESS[ws];
   const parts = [p.admin ? a.admin.name : undefined, ws === "broker" && p.licence ? a.licensed?.name : undefined].filter(Boolean) as Bi[];
@@ -52,13 +52,13 @@ export function accessOf(ws: Ws, p: Person): Bi {
   return { en: parts.map((x) => x.en).join(" · "), ru: parts.map((x) => ruOf(x)).join(" · ") };
 }
 
-/** Job title and access in one line, each word once: "Declarations · Admin", "Licensed broker · Admin", "Member". */
+/** Job title and access in one line, each word once: "Declarations · Admin", "Authorised signatory · Admin", "Member". */
 export function titleOf(ws: Ws, p: Person): Bi {
   // customs titles already say it all ("Head · the Big Port of Saint Petersburg customs")
   if (ws === "customs" && p.role.en) return p.role;
   const parts = () => [...p.role.en.split(" · "), ...accessOf(ws, p).en.split(" · ")].map((x) => x.trim()).filter(Boolean);
   const en = parts();
-  // a part said twice goes, by its English; so does a part an earlier one already says in more words ("Licensed customs broker · Licensed broker", "Head of
+  // a part said twice goes, by its English; so does a part an earlier one already says in more words ("Customs representative · Authorised signatory", "Head of
   // post · Head")
   const words = (x: string) => x.toLowerCase().split(/\s+/).filter(Boolean);
   const keep = en.map((x, i) => !en.slice(0, i).some((y) => words(x).every((w) => words(y).includes(w))));

@@ -54,12 +54,12 @@ let t;
   const item = (st, id, type) => fileOf(st, id)?.checklist.find((i) => i.type === type);
 
   // ================================================================ a file on open account: LED panels, CIF
-  const leds = await opening({ name: "Xiamen Lumen Optoelectronics Co., Ltd.", email: "export@lumen-opto.example", codes: ["940542000000"], terms: /^CIF/, pay: /^Open account/ });
+  const leds = await opening({ name: "Xiamen Lumen Optoelectronics Co., Ltd.", email: "export@lumen-opto.example", codes: ["9405420039"], terms: /^CIF/, pay: /^Open account/ });
   let st = await until(col, (x) => !!fileOf(x, leds));
   const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Xiamen Lumen"));
   const sp = await page("supplier"); const link = st.requests.find((r) => r.shipment === leds && r.to === sup?.id)?.token;
   const linkUrl = `${B}/request/?t=${link}`;
-  await t.proformaOnLink(sp, link, "Lin Wei", { number: "XL-PI-26-0918", desc: "LED panel lights, 600 x 600 mm", hs: "940542000000", qty: 1800, unitPrice: 28, origin: "CN", bank: "Bank of China, Xiamen Branch", bic: "BKCHCNBJ73A", account: "6217 0030 0000 4411 0918" });
+  await t.proformaOnLink(sp, link, "Lin Wei", { number: "XL-PI-26-0918", desc: "LED panel lights, 600 x 600 mm", hs: "9405420039", qty: 1800, unitPrice: 28, origin: "CN", bank: "Bank of China, Xiamen Branch", bic: "BKCHCNBJ73A", account: "6217 0030 0000 4411 0918" });
   { const accept = sp.getByRole("button", { name: /^Accept the order$/ }); if (await accept.count()) { await accept.click(); await sp.waitForTimeout(800); } }
 
   // ---- 1. an invoice Sila's check sends back: another Incoterms rule than the deal's, and a line without its origin
@@ -67,7 +67,7 @@ let t;
     await sp.fill("#e-number", number); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
     if (rule) await sp.selectOption("#e-incoterm-rule", rule);
     await sp.fill("#e-incoterm", place);
-    await sp.fill("#l0-desc", "LED panel lights, 600 x 600 mm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542000000"); await sp.fill("#l0-qty", "1800"); await sp.fill("#l0-unitPrice", "28");
+    await sp.fill("#l0-desc", "LED panel lights, 600 x 600 mm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9405420039"); await sp.fill("#l0-qty", "1800"); await sp.fill("#l0-unitPrice", "28");
     // (the invoice states its 150 cartons: a commercial invoice shows packages only where the sender adds them)
     if (!(await sp.locator("#l0-packages").count())) await sp.getByRole("button", { name: /^Add packages and weights$/ }).click().catch(() => {});
     await sp.fill("#l0-packages", "150");
@@ -167,7 +167,7 @@ let t;
   await shot("broker-returned-broker", brk, `${B}/broker/file/?id=${leds}`);
 
   // ================================================================ a second file: the supplier declines the order
-  const desks = await opening({ name: "Hangzhou Grand Office Furniture Co., Ltd.", email: "export@grand-office.example", codes: ["940330100000"], terms: /^CIF/, pay: /^Open account/ });
+  const desks = await opening({ name: "Hangzhou Grand Office Furniture Co., Ltd.", email: "export@grand-office.example", codes: ["9403301100"], terms: /^CIF/, pay: /^Open account/ });
   st = await until(col, (x) => !!fileOf(x, desks));
   const sup2 = Object.values(st.orgs).find((o) => o.name.en.startsWith("Hangzhou Grand"));
   const sp2 = await page("second supplier"); const link2 = st.requests.find((r) => r.shipment === desks && r.to === sup2?.id)?.token;

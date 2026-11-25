@@ -55,7 +55,7 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   // it confirms, corrects that field and signs
   const nb = await page();
   fs.writeFileSync(path.join(OUT, "pl-nb.pdf"), PDF("packing list NB"));
-  next = { number: "NB-PL-0091", date: "2026-10-01", packages: 40, netKg: 900, grossKg: 1000, lines: [{ desc: "LED panel lights 600x600 mm, 40 W", hs: "940542000000", packages: [40, 0.55], netKg: 900, grossKg: 1000 }] };
+  next = { number: "NB-PL-0091", date: "2026-10-01", packages: 40, netKg: 900, grossKg: 1000, lines: [{ desc: "LED panel lights 600x600 mm, 40 W", hs: "9405420039", packages: [40, 0.55], netKg: 900, grossKg: 1000 }] };
   await uploadPl(nb, "t-0412", path.join(OUT, "pl-nb.pdf"), "chen.wei@everbright-light.cn");
   ok(await nb.locator("#e-number").inputValue() === "", "nothing is filled until the sender asks");
   // the file beside the form is drawn page by page: a phone, and any browser without a PDF viewer, shows nothing in a frame
@@ -110,7 +110,7 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   const fileLines = (await (await iz.request.get(`${B}/api/state`, { headers: iz.inAccount ? {} : { "x-sila-link": "izm-7f3k2" } })).json()).state.shipments.flatMap((x) => x.lines ?? []);
   const typed = [];
   for (let i = 0; i < lines; i++) {
-    await iz.fill(`#l${i}-desc`, "Refrigerators, double door, 450L"); const askCode = (await iz.locator(`#l${i}-hs`).count()) > 0; if (askCode) await iz.fill(`#l${i}-hs`, "841821000000");
+    await iz.fill(`#l${i}-desc`, "Refrigerators, double door, 450L"); const askCode = (await iz.locator(`#l${i}-hs`).count()) > 0; if (askCode) await iz.fill(`#l${i}-hs`, "8418211000");
     await iz.fill(`#l${i}-packages`, String(64 + i)); await iz.fill(`#l${i}-netKg`, String(3100 + i)); await iz.fill(`#l${i}-grossKg`, String(3400 + i));
     typed.push({ desc: await iz.locator(`#l${i}-desc`).inputValue(), hs: askCode ? await iz.locator(`#l${i}-hs`).inputValue() : fileLines[i]?.hs, packages: 64 + i, netKg: 3100 + i, grossKg: 3400 + i });
   }

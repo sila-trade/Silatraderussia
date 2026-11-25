@@ -15,7 +15,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Zhongshan Brightway Lighting Co., Ltd."); await col.fill("#new-email", "export@brightway-led.example"); await col.selectOption("#new-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["940542000000"]);
+  await t.pickGoods(col, ["9405420039"]);
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Air$/ }).click();
   await col.getByRole("button", { name: /^CIP/ }).click();
@@ -48,7 +48,7 @@ let t;
   };
   await docOnLink("Proforma invoice (no commercial value)", async () => {
     await sp.fill("#e-number", "BW-NCV-26-0611"); await sp.fill("#e-date", day(-2)); await sp.selectOption("#e-currency", "USD");
-    await sp.fill("#l0-desc", "LED panel lights, samples"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542000000"); await sp.fill("#l0-qty", "12"); await sp.fill("#l0-unitPrice", "35");
+    await sp.fill("#l0-desc", "LED panel lights, samples"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9405420039"); await sp.fill("#l0-qty", "12"); await sp.fill("#l0-unitPrice", "35");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
     await t.certifyOrigin(sp);
   });

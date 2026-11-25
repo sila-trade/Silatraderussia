@@ -21,7 +21,7 @@ import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
 import { dutyOnFiling } from "./filing";
-import { actName, actTo, advancePending, chargesOnImporter, shortAdviceOk, maturityFrom, adviceLine, adviceTotal, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDue, creditAsks, creditConfirmed, creditOf, DISPOSAL, docsWithBank, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, inDue, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
+import { actName, actTo, advancePending, chargesOnImporter, shortAdviceOk, maturityFrom, adviceLine, adviceTotal, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDue, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, inDue, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
@@ -815,9 +815,9 @@ function tellImporterOf(st: State, s: Shipment, a: Actor, title: Words, body: Wo
 }
 
 /**
- * The broker hears a file is ready once every document on it is in, checked and released to it, and, where the goods are
- * paid for through the banks, once the importer's bank has released the documents to the importer (docsWithBank):
- * `bank`, when it is that release that makes it ready.
+ * The broker hears a file is ready once every document on it is in, checked and released to it: paid for through the
+ * banks too, the declaration is made on the file's copies while the bank still holds the originals (ТК ЕАЭС ст. 80 п. 6,
+ * ст. 108 п. 3; procedure.ts docsAtBank). `bank`, when the bank's release is the act that finds it ready.
  */
 function tellBrokerIfReady(st: State, s: Shipment, bank?: string, sent?: { by: Bi; n: number; names: Bi }) {
   if (!brokerToBeTold(st, s)) return false;
@@ -834,7 +834,7 @@ function tellBrokerIfReady(st: State, s: Shipment, bank?: string, sent?: { by: B
 function brokerToBeTold(st: State, s: Shipment) {
   const ready = readyTitle(s);
   const told = st.notices.some((n) => n.org === s.broker && !n.read && n.title.en === ready.en);
-  return !!s.broker && !told && s.declaration.state === "not_ready" && stage(s) === "ready" && seesChecklist(st, s, s.broker) && !docsWithBank(st, s);
+  return !!s.broker && !told && s.declaration.state === "not_ready" && stage(s) === "ready" && seesChecklist(st, s, s.broker);
 }
 
 /** Tell every party on the file (except the one acting); `here`: only those working the goods in Russia, not the seller. */
@@ -3563,7 +3563,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   if (!changed.length) return;
   recheck(st, s);
   // a declaration prepared from the file as it was is prepared again from the corrected one: back to be prepared, with
-  // what changed said to its broker (the licensed broker approves it on the file as it now stands)
+  // what changed said to its broker (the authorised signatory approves it on the file as it now stands)
   const onSheet = ["goods", "payment", "delivery terms", "country of origin", "supplier", "transport document", "originals", "letter of credit"];
   const reprepare = s.declaration.state === "draft" && changed.some((x) => onSheet.includes(x.en));
   if (reprepare) {
@@ -5734,7 +5734,7 @@ function attachToVerification(st: State, org: string, type: DocType, doc: string
     for (const p of st.papers.filter((x) => x.org === org && x.type !== type)) attachToVerification(st, org, p.type, p.doc);
   }
   if (!v) return;
-  const label = { CR: "Commercial registration", SIG: "Authorised signatory", CBL: "Customs broker licence", EXTRACT: "Registry extract" }[type as string] ?? DOC[type].name.en;
+  const label = { CR: "Commercial registration", SIG: "Authorised signatory", CBL: "Register of customs representatives", EXTRACT: "Registry extract" }[type as string] ?? DOC[type].name.en;
   const d = st.docs[doc];
   const note = fragment(msg("act.attachToVerification.1", { number: { code: `${d.number}` } }));
   const e = v.evidence.find((x) => x.label.en === label || x.label.en === DOC[type].name.en);
@@ -6149,13 +6149,13 @@ function checkLicence(st: State, p: Person) {
   const o = st.orgs[p.org];
   const id = uid("KYB");
   st.verifications.unshift({ id, org: p.org, person: p.id, at: now(), state: "pending_review", evidence: [
-    { label: b("Customs broker licence", "Лицензия таможенного брокера"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: `${p.licence ?? ""}` } })) },
+    { label: b("Power of attorney to sign declarations", "Доверенность на подписание деклараций"), ok: null, note: fragment(msg("act.checkLicence.3", { trim: { code: `${p.licence ?? ""}` } })) },
     { label: b("Added by", "Добавил(а)"), ok: true, note: renderBi(msg("act.checkLicence.2", { o: { text: o.short } })) },
   ] });
   p.checking = id;
   notify(st, "admin", OPERATOR, msg("notice.claimAccount.1"), msg("notice.checkLicence.1", { short: { text: o.short }, person: { text: p.name, owns: true } }), "/admin/verifications/");
 }
-/** Drop a licence check that no longer applies. */
+/** Drop a power-of-attorney check that no longer applies. */
 function dropCheck(st: State, p: Person) {
   if (p.checking) st.verifications = st.verifications.filter((x) => x.id !== p.checking || x.state !== "pending_review");
   p.checking = undefined;
@@ -6174,7 +6174,7 @@ function seatEnds(st: State, p: Person, at = now()) {
 
 /**
  * Adding a colleague: they get an e-mail invitation to set their sign-in and show as invited until they first sign in.
- * The head of a customs post gives officer access at that post. A broker's licence is checked by Sila before they
+ * The head of a customs post gives officer access at that post. A broker's power of attorney is checked by Sila before they
  * approve declarations.
  */
 export function addMember(st: State, a: Actor, m: NewMember): string | undefined {
@@ -6596,7 +6596,7 @@ export function prepareDeclaration(st: State, a: Actor, shipId: string) {
   s.declaration = { ...s.declaration, state: "draft", preparedBy: a.person, preparedAt: now() };
   addEvent(s, now(), b("Declaration sheet prepared", "Лист декларации подготовлен"), nameOf(st, a), "gov");
   goneAhead(st, s, a, "prepare", open);
-  // prepared by someone without the licence: the brokerage's licensed brokers approve it, and hear of it
+  // prepared by someone without the licence: the brokerage's authorised signatories approve it, and hear of it
   if (!isLicensed(st.people[a.person])) for (const p of Object.values(st.people).filter((x) => x.org === a.org && isLicensed(x)))
     notify(st, "broker", a.org, msg("notice.prepareDeclaration.1", { file: { code: s.id } }), msg("notice.prepareDeclaration.2", { part2: { text: nameOf(st, a) } }), `/broker/declaration/?id=${s.id}`, { person: p.id, mail: "approve" });
   audit(st, a, "broker", renderBi(msg("audit.prepareDeclaration.1", { id: { code: `${s.id}` } })));
@@ -6606,7 +6606,7 @@ export function approveDeclaration(st: State, a: Actor, shipId: string) {
   const s = ship(st, shipId);
   const open = needNone(approveBlockers(st, s, a));
   s.declaration = { ...s.declaration, state: "approved", approvedBy: a.person, approvedAt: now() };
-  addEvent(s, now(), b("Declaration approved by the licensed broker", "Декларация одобрена таможенным представителем"), nameOf(st, a), "gov");
+  addEvent(s, now(), b("Declaration approved by the authorised signatory", "Декларация одобрена таможенным представителем"), nameOf(st, a), "gov");
   // approved past what only flags (a difference a check found, a reading its sender hasn't confirmed, a document the
   // importer chose to add): the file records it, for customs to read beside the declaration
   goneAhead(st, s, a, "approve", open.filter((x) => !["not_arrived", "no_delivery_order"].includes(x.code)));
@@ -7245,8 +7245,8 @@ export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: 
   });
   // one line per document (the notice and the e-mail end each with a full stop)
   const bare = (x: string) => x.trim().replace(/[.。]+$/, "");
-  // (each document by its name: its row's label adds who asked, which the notice says already; manual run E3, "Russia
-  // General Administration of Customs asks for the sales contract, asked by customs")
+  // (each document by its name: its row's label adds who asked, which the notice says already; manual run E3, "the
+  // Federal Customs Service asks for the sales contract, asked by customs")
   const named = (it: ChecklistItem): Bi => (s.checklist.some((i) => i.type === it.type && !i.question && !!i.doc) ? againName(it.type) : docOn(s, it.type));
   const line = (it: ChecklistItem): Bi => b(`${named(it).en}: ${bare(it.reason!.en)}`, `${named(it).ru ?? named(it).en}: ${bare(it.reason!.ru ?? it.reason!.en)}`);
   const what = (its: ChecklistItem[]): Bi => its.length === 1 ? b(`the ${lowerFirst(named(its[0]).en)}`, `«${ruOf(named(its[0]))}»`) : b(`${countOf("document", its.length).en}`, `${ruOf(countOf("document", its.length))}`);
@@ -8132,7 +8132,7 @@ export function decideVerification(st: State, a: Actor, id: string, approve: boo
     if (al.state === "open" && al.kind === "sanctions") Object.assign(al, { state: "cleared", decided: { by: a.person, at: now(), note: note.trim() } });
   if (v.person) {
     const p = st.people[v.person];
-    need(p, "no_person", "The person this licence check is for is no longer on Sila", "Лица, для которого проводится эта проверка, больше нет в Sila");
+    need(p, "no_person", "The person this power of attorney check is for is no longer on Sila", "Лица, для которого проводится эта проверка, больше нет в Sila");
     p.checking = undefined;
     // not confirmed: they keep working on files, without approving declarations
     if (!approve) p.licence = undefined;
@@ -8500,7 +8500,7 @@ export function noticeWords(st: State, n: Notice): Notice {
  */
 /**
  * The acts signed, because they bind someone in law: a document sent into a file (its sender attests it), the broker's
- * appointment, the licensed broker's approval of the declaration, issuing, transferring and surrendering title (eBL),
+ * appointment, the authorised signatory's approval of the declaration, issuing, transferring and surrendering title (eBL),
  * presenting documents to a bank and the bank's decision on them (and its release of goods consigned to it, and the
  * importer's record of the release by a bank not on Sila). Everything else is a plain act, kept in the file's history
  * with who did it and when.

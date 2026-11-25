@@ -70,10 +70,12 @@ describe("the monthly integrity brief", () => {
     expect(publish.some((c) => c.orgs.includes("fts"))).toBe(true);
   });
 
-  it("is made only for a post that had files shared with it that month", async () => {
+  it("is made only for a post that had files shared with it that month, and has a head to send it to", async () => {
     const posts = (await pool.query<{ post: string }>("select post from briefs")).rows.map((r) => r.post);
     const shared = (await pool.query<{ post: string }>(`select distinct post from shipments where shared and not cancelled
-      and to_char((data->'customs'->>'sharedAt')::timestamptz at time zone 'Europe/Moscow', 'YYYY-MM') = $1`, [month])).rows.map((r) => r.post);
+      and to_char((data->'customs'->>'sharedAt')::timestamptz at time zone 'Europe/Moscow', 'YYYY-MM') = $1
+      and post in (select p.data->>'post' from people p join orgs o on o.id = p.org
+        where o.kind = 'customs' and (p.data->>'admin')::boolean and p.data->>'left' is null)`, [month])).rows.map((r) => r.post);
     expect(posts.sort()).toEqual(shared.sort());
     // a year on, a month nothing was shared in: no brief anywhere
     expect(await makeBriefs(pool, { publicUrl: "https://sila.example", seal: null, now: now + 366 * 86_400_000 }, () => {})).toEqual([]);

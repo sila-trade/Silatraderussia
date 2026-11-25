@@ -48,19 +48,22 @@ describe("the orders", () => {
   });
 
   it("catch a walk out of order, and pass one in order", () => {
-    // the broker told the file is ready to declare before the collecting bank released the documents (SF-26-01040)
+    // the declaration approved before the importer's contract is in (ТК ЕАЭС ст. 108 п. 1 пп. 1); and approved while
+    // the collecting bank still holds the originals, which is in order (made from the copies, ст. 80 п. 6)
     const t: Trace = new Map();
     record(t, new Set(["open", "in:PROFORMA"]), 1);
-    record(t, new Set(["in:seller-docs", "told:ready"]), 2);
-    record(t, new Set(["bank:released"]), 3);
+    record(t, new Set(["in:seller-docs", "told:ready", "in:MANDATE"]), 2);
+    record(t, new Set(["decl:approved"]), 3);
+    record(t, new Set(["in:CONTRACT"]), 4);
     const c = { payment: "cad" as const, collection: "dp" as const, mode: "sea" as const, bill: "paper" as const, books: "seller" as const };
-    expect(breaches(t, c).map((b) => b.order.id)).toContain("ready-after-release");
+    expect(breaches(t, c).map((b) => b.order.id)).toContain("approve-after-contract");
     const ok: Trace = new Map();
     record(ok, new Set(["open", "in:PROFORMA"]), 1);
-    record(ok, new Set(["in:seller-docs"]), 2);
-    record(ok, new Set(["bank:presented", "importer:honoured"]), 3);
-    record(ok, new Set(["bank:released", "told:ready"]), 4);
-    expect(breaches(ok, c).map((b) => b.order.id)).not.toContain("ready-after-release");
+    record(ok, new Set(["in:seller-docs", "told:ready", "in:MANDATE", "in:CONTRACT"]), 2);
+    record(ok, new Set(["decl:approved"]), 3);
+    record(ok, new Set(["bank:presented", "importer:honoured"]), 4);
+    record(ok, new Set(["bank:released"]), 5);
+    expect(breaches(ok, c).map((b) => b.order.id)).not.toContain("approve-after-contract");
   });
 
   it("match the reviewed chronology of every configuration", async () => {

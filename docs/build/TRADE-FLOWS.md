@@ -13,7 +13,7 @@ Sources are cited in brackets and listed in §9. The law is cited as Sila's libr
 (`web/public/law/`): ТК ЕАЭС is the EAEU Customs Code, КТМ РФ the Merchant Shipping Code.
 
 **Parties.** Importer (buyer, consignee or endorsee; a Russian company or individual entrepreneur, the declarant);
-customs representative (the licensed broker, in the FCS register); supplier (seller, shipper, LC beneficiary,
+customs representative (the authorised signatory, in the FCS register); supplier (seller, shipper, LC beneficiary,
 collection principal); buyer's bank (LC issuing bank; collecting and presenting bank under a collection; the
 importer's currency control agent); seller's bank (advising, confirming or nominated bank under an LC; remitting bank
 under a collection); carrier (line, NVOCC, airline, road or rail carrier) and its agent at the Russian port or airport;

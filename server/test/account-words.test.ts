@@ -7,7 +7,7 @@ import { fmtDate } from "../../web/src/lib/format";
 
 describe("the account page's words", () => {
   it("names the company's papers by its kind, and a key's dates", () => {
-    expect(companyPapersWords(true, "Tamozhenny Partner").en).toBe("Tamozhenny Partner's registration, broker licence and signatories, as Sila holds them.");
+    expect(companyPapersWords(true, "Tamozhenny Partner").en).toBe("Tamozhenny Partner's registration, register entry and signatories, as Sila holds them.");
     const until = "2027-01-01T09:00:00Z", used = "2026-11-02T09:00:00Z";
     expect(keyDatesWords({ expiresAt: until, lastUsedAt: null })).toEqual({ en: `until ${fmtDate(until, "en")} · not used yet` });
     expect(keyDatesWords({ expiresAt: until, lastUsedAt: used }).en).toBe(`until ${fmtDate(until, "en")} · last used ${fmtDate(used, "en")}`);

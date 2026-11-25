@@ -32,8 +32,8 @@ const FISH = {
   forwarder: { name: "Spezia Ocean Logistics S.r.l.", email: "docs@speziaocean.example", country: "IT", contact: "Giulia Ferri", role: "Documentation", color: "#16506b", addr: ["Molo Garibaldi 3", "19121 La Spezia, Italy"], reg: "IT 01477820117" },
   pol: "La Spezia", place: "La Spezia", vessel: "MSC ARIANE", voyage: "AR642E", container: "MSCU8412206", seal: "IT4471802", bl: "SOL26SPZ0418",
   lines: [
-    { desc: "Frozen sea bass fillets, skin on, IQF, 10 kg cartons", hs: "030489900000", qty: 12000, unit: "kg", price: 9.4, origin: "IT", packages: 1200, net: 12000, gross: 13080, batch: "IT-SB-2609-22", producedDays: -12, expiresDays: 540 },
-    { desc: "Oscietra caviar, farmed Acipenser gueldenstaedtii, 50 g tins", hs: "160431000000", qty: 40, unit: "kg", price: 1650, origin: "IT", packages: 8, net: 40, gross: 62, batch: "IT-CV-2609-03", producedDays: -20, expiresDays: 120 },
+    { desc: "Frozen sea bass fillets, skin on, IQF, 10 kg cartons", hs: "0304898000", qty: 12000, unit: "kg", price: 9.4, origin: "IT", packages: 1200, net: 12000, gross: 13080, batch: "IT-SB-2609-22", producedDays: -12, expiresDays: 540 },
+    { desc: "Oscietra caviar, farmed Acipenser gueldenstaedtii, 50 g tins", hs: "1604310000", qty: 40, unit: "kg", price: 1650, origin: "IT", packages: 8, net: 40, gross: 62, batch: "IT-CV-2609-03", producedDays: -20, expiresDays: 120 },
   ],
   lc: { ref: "GB-ILC-26-007402", bank: C.BANKS.gorizont, latestDays: 12, expiryDays: 40 },
   certs: { health: "IZSPLV-HC-26-0418", healthRef: "TRACES-IT-26-118204", cites: "IT-CITES-26-B0417", temp: "SOL-REEFER-0418", permit: "RSN-FIP-26-20418" },
@@ -48,8 +48,8 @@ const TECH = {
   forwarder: { name: "Neva Crescent Freight LLC", email: "ops@nevacrescent.example", country: "RU", contact: "Yuri Bannikov", role: "Operations manager", color: "#24526e", addr: ["Saint Petersburg Road, Building 31", "Russia"], reg: "CR 455901" },
   pol: "Shekou, Shenzhen", place: "Shenzhen", vessel: "OOCL BRISBANE", voyage: "061W", container: "OOLU7720416", seal: "CN8812041", bl: "GCF26SZX0631", booking: "GCF-BK-0631",
   lines: [
-    { desc: "Laptop computer, 14 inch, Core i5, 16 GB, 512 GB SSD", hs: "847130000002", qty: 500, unit: "pcs", price: 389, origin: "CN", model: "HX-BOOK-14I5", packages: 100, net: 900, gross: 1150 },
-    { desc: "Split air conditioner, 18,000 BTU, R32, inverter", hs: "841510109999", qty: 200, unit: "set", price: 61, origin: "CN", model: "HX-AC-18R32", packages: 400, net: 7600, gross: 8800 },
+    { desc: "Laptop computer, 14 inch, Core i5, 16 GB, 512 GB SSD", hs: "8471300000", qty: 500, unit: "pcs", price: 389, origin: "CN", model: "HX-BOOK-14I5", packages: 100, net: 900, gross: 1150 },
+    { desc: "Split air conditioner, 18,000 BTU, R32, inverter", hs: "8415109000", qty: 200, unit: "set", price: 61, origin: "CN", model: "HX-AC-18R32", packages: 400, net: 7600, gross: 8800 },
   ],
   collection: { bank: C.BANKS.cbr, tenorDays: 90, da: true },
   certs: { conformity: "EAEU RU C-CN.AB12.B.04411/26" },
@@ -65,7 +65,7 @@ const PESTICIDE = {
   supplier: supplier({ name: "Rheinland Agrochemie GmbH", email: "export@rheinlandagro.example", country: "DE", contact: "Stefan Krause", addr: ["Chemiepark Knapsack, Building 412", "50354 Hürth, Germany"], reg: "HRB 77120 (Amtsgericht Köln)",
     bank: { name: "Rheinische Handelsbank AG, Cologne", bic: "RHHBDEFF", account: "DE65 3704 0044 0532 0177 00" } }),
   pol: "Hamburg", place: "Hamburg", vessel: "HAPAG BERLIN EXPRESS", voyage: "024E", container: "HLXU6610234", seal: "DE5520419", bl: "HLCUHAM260418",
-  lines: [{ desc: "Fungicide, azoxystrobin 250 g/L SC, 20 L drums", hs: "380892900000", qty: 8000, unit: "L", price: 14.2, origin: "DE", packages: 400, net: 8800, gross: 9520 }],
+  lines: [{ desc: "Fungicide, azoxystrobin 250 g/L SC, 20 L drums", hs: "3808928000", qty: 8000, unit: "L", price: 14.2, origin: "DE", packages: 400, net: 8800, gross: 9520 }],
   certs: { permit: "RSN-PIP-26-31877", sds: "RAC-SDS-AZX250-v7", coa: "RAC-COA-26-55102", ins: "ALZ-MC-26-881204" },
 };
 
@@ -77,8 +77,8 @@ const SHEEP = {
   forwarder: { name: "Midia Maritime Agency S.R.L.", email: "ops@midiamaritime.example", country: "RO", contact: "Elena Ionescu", role: "Operations", color: "#2a4d69", addr: ["Port Midia, Gate 2", "905700 Năvodari, Romania"], reg: "J13/2210/2014" },
   pol: "Midia", place: "Midia", vessel: "MV AL SALAM LIVESTOCK", voyage: "26-14", bl: "MMA26MID0141",
   lines: [
-    { desc: "Live sheep for slaughter, Merino crossbreed rams", hs: "010410900001", qty: 4200, unit: "head", price: 182, origin: "RO", packages: 4200, net: 189000, gross: 189000 },
-    { desc: "Livestock feed pellets of vegetable origin, 50 kg bags (voyage feed)", hs: "230990949999", qty: 60000, unit: "kg", price: 0.42, origin: "RO", packages: 1200, net: 60000, gross: 60600 },
+    { desc: "Live sheep for slaughter, Merino crossbreed rams", hs: "0104108000", qty: 4200, unit: "head", price: 182, origin: "RO", packages: 4200, net: 189000, gross: 189000 },
+    { desc: "Livestock feed pellets of vegetable origin, 50 kg bags (voyage feed)", hs: "2309909609", qty: 60000, unit: "kg", price: 0.42, origin: "RO", packages: 1200, net: 60000, gross: 60600 },
   ],
   certs: { vet: "ANSVSA-VC-26-30418", phyto: "ANSVSA-PC-26-11872", permit: "RSN-AIP-26-08821", master: "ALSALAM-MR-26-14" },
 };
@@ -90,26 +90,26 @@ const MEDICINE = {
     bank: { name: "Amman Commercial Bank, Sahab branch", bic: "ACBKJOAX", account: "JO68 ACBK 0010 0000 0001 2345 6789 01" } }),
   forwarder: { name: "Petra Air Cargo Services", email: "air@petracargo.example", country: "JO", contact: "Lina Khoury", role: "Air export", color: "#6a3d2a", addr: ["Queen Alia Airport Cargo Village, Unit 14", "Amman, Jordan"], reg: "JO-CCD-220917" },
   pol: "Amman (AMM)", place: "Amman", flight: "RJ 642", awb: "512-33018845", agent: "Royal Jordanian Cargo, Russia",
-  lines: [{ desc: "Amoxicillin and clavulanic acid 875/125 mg tablets, packs of 14", hs: "300410000001", qty: 60000, unit: "pack", price: 2.15, origin: "JO", packages: 120, net: 1980, gross: 2310, batch: "LPM-AC-2609-17", producedDays: -40, expiresDays: 690 }],
+  lines: [{ desc: "Amoxicillin and clavulanic acid 875/125 mg tablets, packs of 14", hs: "3004100005", qty: 60000, unit: "pack", price: 2.15, origin: "JO", packages: 120, net: 1980, gross: 2310, batch: "LPM-AC-2609-17", producedDays: -40, expiresDays: 690 }],
   certs: { coa: "LPM-COA-26-0917", coo: "ACI-AO-26-55102" },
 };
 
-/** M6 (planted defects): dates and tomatoes from Saudi Arabia by road, documents against payment, DAP Pogranichny */
+/** M6 (planted defects): dates and tomatoes from Iran by road through Armenia and Georgia, documents against payment, DAP Verkhny Lars */
 const PRODUCE = {
-  key: "produce", goods: "Dates and fresh tomatoes", importer: C.KOLOS, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "DAP Pogranichny", currency: "SAR", post: "pogranichny", etdDays: -2,
-  supplier: supplier({ name: "Al-Qassim Farms Trading Co.", email: "export@qassimfarms.example", country: "SA", contact: "Abdulrahman Al-Harbi", addr: ["King Abdulaziz Road, Industrial Area 2", "Buraydah, Al-Qassim, Saudi Arabia"], reg: "CR 1131052877",
-    bank: { name: "Qassim National Bank, Buraydah", bic: "QNBKSARI", account: "SA44 2000 0001 2345 6789 1234" } }),
-  forwarder: { name: "Najd Overland Transport Co.", email: "dispatch@najdoverland.example", country: "SA", contact: "Saud Al-Dossary", role: "Dispatch", color: "#4a5d23", addr: ["Truck Terminal, Exit 18", "Riyadh, Saudi Arabia"], reg: "CR 1010455821" },
-  pol: "Buraydah", place: "Buraydah", truck: "RYD 7 5521", cmr: "NOT-CMR-26-44187",
+  key: "produce", goods: "Dates and fresh tomatoes", importer: C.KOLOS, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "DAP Verkhny Lars", currency: "USD", post: "verkhny_lars", etdDays: -3,
+  supplier: supplier({ name: "Tabriz Green Valley Agro Co.", email: "export@tabrizgreenvalley.example", country: "IR", contact: "Reza Hosseini", addr: ["Shahid Beheshti Industrial Estate, Unit 41", "Tabriz, East Azerbaijan, Iran"], reg: "Tabriz Registry 52877",
+    bank: { name: "Tabriz Export Development Bank", bic: "TEDBIRTH", account: "IR48 0190 0000 0010 2287 7120 01" } }),
+  forwarder: { name: "Aras Overland Transport Co.", email: "dispatch@arasoverland.example", country: "IR", contact: "Hossein Karimi", role: "Dispatch", color: "#4a5d23", addr: ["Truck Terminal, Jolfa Road", "Tabriz, Iran"], reg: "Tabriz Registry 41855" },
+  pol: "Tabriz", place: "Tabriz", truck: "IR 23 B 441 55", cmr: "AOT-CMR-26-44187",
   lines: [
-    { desc: "Sukkari dates, pressed, 5 kg cartons", hs: "080410290000", qty: 18000, unit: "kg", price: 14.5, origin: "SA", packages: 3600, net: 18000, gross: 19800, batch: "QF-SK-2609-41", producedDays: -15, expiresDays: 350 },
-    { desc: "Fresh tomatoes, grade 1, 6 kg crates", hs: "070200000000", qty: 6000, unit: "kg", price: 3.1, origin: "SA", packages: 1000, net: 6000, gross: 6900, batch: "QF-TM-2610-02", producedDays: -4, expiresDays: 12 },
+    { desc: "Mazafati dates, fresh, 5 kg cartons", hs: "0804100000", qty: 18000, unit: "kg", price: 2.9, origin: "IR", packages: 3600, net: 18000, gross: 19800, batch: "TG-MZ-2609-41", producedDays: -15, expiresDays: 350 },
+    { desc: "Fresh tomatoes, grade 1, 6 kg crates", hs: "0702000007", qty: 6000, unit: "kg", price: 0.85, origin: "IR", packages: 1000, net: 6000, gross: 6900, batch: "TG-TM-2610-02", producedDays: -4, expiresDays: 12 },
   ],
   collection: { bank: C.BANKS.cbr },
-  certs: { health: "SFDA-HC-26-77120", healthRef: "SFDA-77120-KQ", phyto: "MEWA-PC-26-31877", permit: "RSN-PIP-26-31922", coo: "QCCI-EAEU-26-118870" },
+  certs: { health: "IFDA-HC-26-77120", healthRef: "IFDA-77120-TB", phyto: "PPO-PC-26-31877", permit: "RSN-PIP-26-31922", coo: "TCCIMA-A-26-118870" },
   // the CMR names another consignee, the health certificate lists other batches than the packing list, the tomatoes
-  // came from Egypt yet go on the CT-1 certificate, and the health certificate is dated the day after the truck left
-  defects: { cmrConsignee: "Kolos General Trading Est.", hcBatches: "QF-SK-2608-19, QF-TM-2609-27", tomatoOrigin: "EG", hcLateDays: 1 },
+  // came from Egypt yet go on the certificate of origin, and the health certificate is dated the day after the truck left
+  defects: { cmrConsignee: "Kolos Trading House LLC", hcBatches: "TG-MZ-2608-19, TG-TM-2609-27", tomatoOrigin: "EG", hcLateDays: 1 },
 };
 
 /** M7: frozen chicken from Brazil by sea, documents against payment, paper bill (CFR) */
@@ -119,7 +119,7 @@ const CHICKEN = {
     bank: { name: "Banco Gaúcho de Comércio, Caxias do Sul", bic: "BGCOBRRS", account: "BR15 0000 0000 0000 1093 2840 814P2" } }),
   forwarder: { name: "Itajaí Reefer Logistics Ltda.", email: "docs@itajaireefer.example", country: "BR", contact: "Paulo Mendes", role: "Documentation", color: "#1d5f3b", addr: ["Rua Blumenau 880", "Itajaí, SC 88305-101, Brazil"], reg: "CNPJ 12.553.880/0001-40" },
   pol: "Itajaí", place: "Itajaí", agent: "Kronshtadt Marine Agencies", vessel: "CMA CGM AMAZONIA", voyage: "0ME3RW", container: "CGMU5520878", seal: "BR7720411", bl: "IRL26ITJ0882",
-  lines: [{ desc: "Frozen chicken breasts, boneless, skinless, 2 kg bags, 12 kg cartons", hs: "020714000015", qty: 26000, unit: "kg", price: 2.65, origin: "BR", packages: 2166, net: 26000, gross: 27300, batch: "ASG-FB-2609-88", producedDays: -18, expiresDays: 345 }],
+  lines: [{ desc: "Frozen chicken breasts, boneless, skinless, 2 kg bags, 12 kg cartons", hs: "0207141009", qty: 26000, unit: "kg", price: 2.65, origin: "BR", packages: 2166, net: 26000, gross: 27300, batch: "ASG-FB-2609-88", producedDays: -18, expiresDays: 345 }],
   collection: { bank: C.BANKS.gorizont },
   certs: { health: "MAPA-CSI-26-118804", healthRef: "SIGSIF-118804-BR", halal: "FAMBRAS-HC-26-30418", temp: "IRL-REEFER-0882" },
 };
@@ -131,7 +131,7 @@ const PEPPER = {
     bank: { name: "Andhra Traders Bank, Guntur", bic: "ATBKINBB", account: "6012 0045 8812 03" } }),
   forwarder: { name: "Coromandel Shipping Services Pvt. Ltd.", email: "docs@coromandelship.example", country: "IN", contact: "Lakshmi Iyer", role: "Documentation", color: "#7a2f1f", addr: ["Harbour Road 12", "Chennai 600001, India"], reg: "U63010TN2012PTC086551" },
   pol: "Chennai", place: "Chennai", vessel: "X-PRESS ANNAPURNA", voyage: "26011W", container: "XPSU2210442", seal: "IN4418812", bl: "CSS26MAA0447",
-  lines: [{ desc: "Ground red chilli pepper, Teja S17, 25 kg bags", hs: "090422000000", qty: 15000, unit: "kg", price: 3.85, origin: "IN", packages: 600, net: 15000, gross: 15360, batch: "GSM-RC-2609-55", producedDays: -30, expiresDays: 520 }],
+  lines: [{ desc: "Ground red chilli pepper, Teja S17, 25 kg bags", hs: "0904220000", qty: 15000, unit: "kg", price: 3.85, origin: "IN", packages: 600, net: 15000, gross: 15360, batch: "GSM-RC-2609-55", producedDays: -30, expiresDays: 520 }],
   certs: { health: "SBI-HC-26-55120", healthRef: "SBI-55120-GNT", coa: "EIA-COA-26-30477" },
 };
 
@@ -142,7 +142,7 @@ const FRIDGES = {
   supplier: supplier({ name: "Ege Beyaz Eşya Sanayi A.Ş.", email: "export@egebeyaz.example", country: "TR", contact: "Mehmet Yılmaz", addr: ["Atatürk Organize Sanayi Bölgesi, 10007 Sk. No: 8", "35620 Çiğli, İzmir, Turkey"], reg: "Izmir Trade Registry 188204",
     bank: { name: "Ege Ticaret Bankası A.Ş., İzmir", bic: "ETBKTRIS", account: "TR33 0006 1005 1978 6457 8413 26" } }),
   pol: "Izmir (Alsancak)", place: "Izmir", vessel: "ASCL AEGEAN", voyage: "26E14", container: "ASCU4471105", seal: "TR5520871",
-  lines: [{ desc: "Refrigerator, two doors, 450 L, R600a, A++", hs: "841821000000", qty: 220, unit: "pcs", price: 268, origin: "TR", model: "EBE-NF450", packages: 220, net: 14300, gross: 15620 }],
+  lines: [{ desc: "Refrigerator, two doors, 450 L, R600a, A++", hs: "8418211000", qty: 220, unit: "pcs", price: 268, origin: "TR", model: "EBE-NF450", packages: 220, net: 14300, gross: 15620 }],
   lc: { ref: "GB-ILC-26-007455", bank: C.BANKS.gorizont, latestDays: 14, expiryDays: 45 },
   certs: { conformity: "EAEU RU C-TR.AB12.B.20418/26", ins: "ANA-MC-26-55120" },
 };
@@ -154,7 +154,7 @@ const SUNSCREEN = {
     bank: { name: "Banque Provençale de Commerce, Antibes", bic: "BPCOFRPP", account: "FR76 3000 4000 0312 3456 7890 143" } }),
   forwarder: { name: "Mytishchi Air Logistics Co.", email: "air@pulkovoair.example", country: "RU", contact: "Artem Rybakov", role: "Air import", color: "#3c4f7a", addr: ["Sheremetyevo Airport Cargo City, Building 7", "Russia"], reg: "CR 449120" },
   pol: "Paris (CDG)", place: "Paris", flight: "KU 104", awb: "229-41188206",
-  lines: [{ desc: "Sunscreen lotion SPF 50, 200 ml tubes", hs: "330499200000", qty: 24000, unit: "pcs", price: 3.9, origin: "FR", packages: 500, net: 5520, gross: 6100, batch: "SDA-SPF50-2609-04", producedDays: -25, expiresDays: 900 }],
+  lines: [{ desc: "Sunscreen lotion SPF 50, 200 ml tubes", hs: "3304990000", qty: 24000, unit: "pcs", price: 3.9, origin: "FR", packages: 500, net: 5520, gross: 6100, batch: "SDA-SPF50-2609-04", producedDays: -25, expiresDays: 900 }],
   certs: { coa: "SDA-COA-26-0904" },
 };
 
@@ -170,7 +170,7 @@ const CHAIRS = {
     bank: { name: "Pearl River Commercial Bank, Shunde branch", bic: "PRCBCNGS", account: "4400 1234 5678 9012" } }),
   forwarder: { name: "Morskoy Freight Services LLC", email: "ops@morskoyfreight.example", country: "RU", contact: "Nikita Vasiliev", role: "Operations manager", color: "#1f4e79", addr: ["Saint Petersburg Road, Building 12", "Russia"], reg: "CR 461207" },
   pol: "Nansha, Guangzhou", place: "Foshan", vessel: "COSCO SHIPPING ROSE", voyage: "072W", container: "CSNU6620415", seal: "CN4471209", bl: "ABF26NSA0731",
-  lines: [{ desc: "Office swivel chair, mesh back, adjustable height, nylon five-star base", hs: "940139000000", qty: 600, unit: "pcs", price: 38.5, origin: "CN", packages: 600, net: 7800, gross: 9000 }],
+  lines: [{ desc: "Office swivel chair, mesh back, adjustable height, nylon five-star base", hs: "9401390000", qty: 600, unit: "pcs", price: 38.5, origin: "CN", packages: 600, net: 7800, gross: 9000 }],
 };
 
 /** M12: distribution transformers from Turkey, free alongside ship at Mersin, break bulk, under a letter of credit;
@@ -181,7 +181,7 @@ const TRANSFORMERS = {
     bank: { name: "Anadolu Ticaret Bankası A.Ş., Ankara", bic: "ATBKTRIS", account: "TR29 0006 4000 0011 2345 6789 01" } }),
   forwarder: { name: "Neva Heavylift Logistics LLC", email: "projects@nevaheavylift.example", country: "RU", contact: "Konstantin Sidorov", role: "Project cargo", color: "#5a3e1b", addr: ["Saint Petersburg, Gate 4, Office 21", "Russia"], reg: "CR 457730" },
   pol: "Mersin", place: "Mersin", vessel: "BBC MERSIN", voyage: "26-07", bl: "GHL26MER0207",
-  lines: [{ desc: "Oil-immersed distribution transformer, 1,000 kVA, 11/0.433 kV", hs: "850422000000", qty: 6, unit: "pcs", price: 18400, origin: "TR", model: "AT-ONAN-1000", packages: 6, net: 15600, gross: 16800 }],
+  lines: [{ desc: "Oil-immersed distribution transformer, 1,000 kVA, 11/0.433 kV", hs: "8504221000", qty: 6, unit: "pcs", price: 18400, origin: "TR", model: "AT-ONAN-1000", packages: 6, net: 15600, gross: 16800 }],
   lc: { ref: "GB-ILC-26-007488", bank: C.BANKS.gorizont, latestDays: 14, expiryDays: 45 },
 };
 
@@ -192,20 +192,20 @@ const STRIPS = {
     bank: { name: "Kurpfälzische Handelsbank AG, Mannheim", bic: "KPHBDEMM", account: "DE59 6705 0505 0038 1277 00" } }),
   forwarder: { name: "Main Air Cargo GmbH", email: "export@mainaircargo.example", country: "DE", contact: "Tobias Wolf", role: "Air export", color: "#3a4a6b", addr: ["Cargo City Süd, Building 532", "60549 Frankfurt am Main, Germany"], reg: "HRB 99120 (Amtsgericht Frankfurt)" },
   pol: "Frankfurt (FRA)", place: "Frankfurt", flight: "LH 8226", awb: "020-55128846",
-  lines: [{ desc: "Blood glucose test strips, 50 strips per vial", hs: "382219900000", qty: 40000, unit: "pack", price: 4.8, origin: "DE", packages: 200, net: 1200, gross: 1450, batch: "RD-GS-2609-12", producedDays: -30, expiresDays: 540 }],
+  lines: [{ desc: "Blood glucose test strips, 50 strips per vial", hs: "3822190009", qty: 40000, unit: "pack", price: 4.8, origin: "DE", packages: 200, net: 1200, gross: 1450, batch: "RD-GS-2609-12", producedDays: -30, expiresDays: 540 }],
   lc: { ref: "GB-ILC-26-007512", bank: C.BANKS.gorizont, latestDays: 10, expiryDays: 30 },
   certs: { coa: "RD-COA-26-1209", ins: "MRV-AC-26-44120" },
 };
 
-/** M14: bottled water from the UAE by road, open account, delivered at place unloaded (DPU) at the importer's store */
+/** M14: bottled mineral water from Türkiye by road through Georgia, open account, delivered at place unloaded (DPU) at the importer's warehouse */
 const WATER = {
-  key: "water", goods: "Bottled mineral water", importer: C.KOLOS, payment: /open account/i, mode: /^(Land|Road)/, incoterm: "DPU Saint Petersburg Industrial", currency: "AED", post: "pogranichny", etdDays: -2,
-  supplier: supplier({ name: "Ras Al Khaimah Springs Water Co. LLC", email: "export@rakspringswater.example", country: "AE", contact: "Khalid Al Shehhi", addr: ["Al Hamra Industrial Zone, Plot 22", "Ras Al Khaimah, United Arab Emirates"], reg: "RAK-CR 30417",
-    bank: { name: "Emirates Northern Bank, Ras Al Khaimah", bic: "ENBKAEAR", account: "AE07 0331 2345 6789 0123 456" } }),
-  forwarder: { name: "Al Jazira Road Freight LLC", email: "dispatch@aljazirafreight.example", country: "AE", contact: "Rashid Al Ketbi", role: "Dispatch", color: "#2f5d50", addr: ["Truck Terminal 3, Al Ghail", "Ras Al Khaimah, United Arab Emirates"], reg: "RAK-CR 28812" },
-  pol: "Ras Al Khaimah", place: "Ras Al Khaimah", truck: "RAK 3 44120", cmr: "AJR-CMR-26-30417",
-  lines: [{ desc: "Natural mineral water, 500 ml PET bottles, 24 per carton", hs: "220110100001", qty: 4000, unit: "carton", price: 9.5, origin: "AE", packages: 4000, net: 48000, gross: 50400, batch: "RAKS-MW-2610-05", producedDays: -6, expiresDays: 360 }],
-  certs: { health: "RAKM-HC-26-2210", healthRef: "RAKM-2210-HC", coo: "RAKCCI-EAEU-26-55102" },
+  key: "water", goods: "Bottled mineral water", importer: C.KOLOS, payment: /open account/i, mode: /^(Land|Road)/, incoterm: "DPU Saint Petersburg", currency: "EUR", post: "verkhny_lars", etdDays: -3,
+  supplier: supplier({ name: "Kaçkar Kaynak Suları A.Ş.", email: "export@kackarkaynak.example", country: "TR", contact: "Selin Aydın", addr: ["Organize Sanayi Bölgesi, 2. Cadde No. 8", "53100 Rize, Türkiye"], reg: "Rize Trade Registry 30417",
+    bank: { name: "Black Sea Commercial Bank, Rize branch", bic: "BSCBTRIS", account: "TR74 0003 3123 4567 8901 2345 67" } }),
+  forwarder: { name: "Karadeniz Road Freight Ltd. Şti.", email: "dispatch@karadenizfreight.example", country: "TR", contact: "Burak Şahin", role: "Dispatch", color: "#2f5d50", addr: ["Truck Terminal, Sahil Yolu", "61000 Trabzon, Türkiye"], reg: "Trabzon Trade Registry 28812" },
+  pol: "Rize", place: "Rize", truck: "53 KR 4412", cmr: "KRF-CMR-26-30417",
+  lines: [{ desc: "Natural mineral water, still, 500 ml PET bottles, 24 per carton", hs: "2201101100", qty: 4000, unit: "carton", price: 3.1, origin: "TR", packages: 4000, net: 48000, gross: 50400, batch: "KK-MW-2610-05", producedDays: -6, expiresDays: 360 }],
+  certs: { health: "TOB-HC-26-2210", healthRef: "TOB-2210-HC" },
 };
 
 /** M15: eau de parfum from France by air, paid in advance, delivered duty paid (DDP) */
@@ -215,20 +215,20 @@ const PERFUME = {
     bank: { name: "Banque Azuréenne de Commerce, Grasse", bic: "BAZCFRPP", account: "FR15 3008 7334 0012 3456 7890 112" } }),
   forwarder: { name: "Riviera Air Fret SAS", email: "export@rivieraairfret.example", country: "FR", contact: "Julien Morel", role: "Air export", color: "#5b3a6e", addr: ["Zone de Fret, Bâtiment 3", "06200 Nice, France"], reg: "RCS Nice 811 220 417" },
   pol: "Paris (CDG)", place: "Grasse", flight: "EK 9442", awb: "176-44188200",
-  lines: [{ desc: "Eau de parfum, 100 ml spray bottles", hs: "330300100001", qty: 6000, unit: "pcs", price: 21.5, origin: "FR", packages: 125, net: 1260, gross: 1480, batch: "PDG-EDP-2609-08", producedDays: -40, expiresDays: 1080 }],
+  lines: [{ desc: "Eau de parfum, 100 ml spray bottles", hs: "3303001000", qty: 6000, unit: "pcs", price: 21.5, origin: "FR", packages: 125, net: 1260, gross: 1480, batch: "PDG-EDP-2609-08", producedDays: -40, expiresDays: 1080 }],
   certs: { coa: "PDG-COA-26-0908" },
 };
 
-/** M16: olive oil from Jordan by road under a documentary collection, documents against acceptance (CPT) */
+/** M16: olive oil from Türkiye by road through Georgia under a documentary collection, documents against acceptance (CPT) */
 const OLIVEOIL = {
-  key: "oliveoil", goods: "Extra virgin olive oil", importer: C.KOLOS, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "CPT Pogranichny", currency: "USD", post: "pogranichny", etdDays: -3,
-  supplier: supplier({ name: "Ajloun Olive Presses Co.", email: "export@ajlounolive.example", country: "JO", contact: "Omar Al-Momani", addr: ["Anjara Road, Industrial Area", "Ajloun 26810, Jordan"], reg: "JO-CCD-301877",
-    bank: { name: "Jordan Northern Bank, Irbid", bic: "JNBKJOAX", account: "JO19 JNBK 0020 0000 0003 1877 0000 01" } }),
-  forwarder: { name: "Ramtha Overland Transport Co.", email: "dispatch@ramthaoverland.example", country: "JO", contact: "Hani Al-Zoubi", role: "Dispatch", color: "#56602a", addr: ["Ramtha Free Zone Road", "Ramtha, Jordan"], reg: "JO-CCD-288120" },
-  pol: "Ajloun", place: "Ajloun", truck: "JO 41-28817", cmr: "ROT-CMR-26-11872",
-  lines: [{ desc: "Extra virgin olive oil, 1 L glass bottles, 12 per carton", hs: "150920000000", qty: 14400, unit: "L", price: 6.2, origin: "JO", packages: 1200, net: 13200, gross: 19800, batch: "AOP-EV-2610-03", producedDays: -20, expiresDays: 540 }],
+  key: "oliveoil", goods: "Extra virgin olive oil", importer: C.KOLOS, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "CPT Verkhny Lars", currency: "USD", post: "verkhny_lars", etdDays: -4,
+  supplier: supplier({ name: "Ayvalık Zeytinyağı Sanayi A.Ş.", email: "export@ayvalikzeytin.example", country: "TR", contact: "Mert Öztürk", addr: ["Küçükköy Sanayi Sitesi, No. 14", "10400 Ayvalık, Balıkesir, Türkiye"], reg: "Ayvalık Trade Registry 1877",
+    bank: { name: "Aegean Trade Bank, Ayvalık branch", bic: "AGTBTRIS", account: "TR21 0002 0000 0003 1877 0000 01" } }),
+  forwarder: { name: "Ege Overland Transport Ltd. Şti.", email: "dispatch@egeoverland.example", country: "TR", contact: "Can Demir", role: "Dispatch", color: "#56602a", addr: ["Kemalpaşa Logistics Centre, Block 2", "35730 İzmir, Türkiye"], reg: "İzmir Trade Registry 288120" },
+  pol: "Ayvalık", place: "Ayvalık", truck: "10 AYV 288", cmr: "EOT-CMR-26-11872",
+  lines: [{ desc: "Extra virgin olive oil, 1 L glass bottles, 12 per carton", hs: "1509200000", qty: 14400, unit: "L", price: 6.2, origin: "TR", packages: 1200, net: 13200, gross: 19800, batch: "AZ-EV-2610-03", producedDays: -20, expiresDays: 540 }],
   collection: { bank: C.BANKS.cbr, tenorDays: 60, da: true },
-  certs: { health: "JFDA-HC-26-41187", healthRef: "JFDA-41187-AJ", coo: "ACI-AO-26-77120" },
+  certs: { health: "TOB-HC-26-41187", healthRef: "TOB-41187-AY" },
 };
 
 /** M17: camera drones from China by air, open account, CPT: restricted goods the Ministry of Interior approves */
@@ -238,7 +238,7 @@ const DRONES = {
     bank: { name: "South China Merchants Bank, Nanshan branch", bic: "SCMBCNSZ", account: "7559 8812 0417 3301" } }),
   forwarder: { name: "Bao'an Air Logistics Co., Ltd.", email: "air@baoanairlog.example", country: "CN", contact: "Wang Fang", role: "Air export", color: "#7a2e2e", addr: ["Shenzhen Airport Logistics Park, Block 6", "Shenzhen, Guangdong 518128, China"], reg: "91440300MA5DK4R13P" },
   pol: "Shenzhen (SZX)", place: "Shenzhen", flight: "EK 9881", awb: "176-39205773",
-  lines: [{ desc: "Quadcopter drone with 4K camera, 249 g, with remote controller", hs: "880621100000", qty: 300, unit: "pcs", price: 265, origin: "CN", model: "SKW-MINI4K", packages: 50, net: 210, gross: 380 }],
+  lines: [{ desc: "Quadcopter drone with 4K camera, 249 g, with remote controller", hs: "8806210001", qty: 300, unit: "pcs", price: 265, origin: "CN", model: "SKW-MINI4K", packages: 50, net: 210, gross: 380 }],
 };
 
 const MORE = [CHAIRS, TRANSFORMERS, STRIPS, WATER, PERFUME, OLIVEOIL, DRONES];

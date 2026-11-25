@@ -382,7 +382,7 @@ describe("the declaration, paid through the banks", () => {
   const broker = { org: "tpartner", person: "p-orlov" };
   const ready = () => st.notices.filter((n) => n.org === "tpartner" && n.title.en.startsWith("Ready to declare"));
 
-  it("the broker hears the file is ready, and approves it, once the collecting bank has released the documents", () => {
+  it("the broker hears the file is ready once its documents are in, and approves it while the collecting bank still holds the originals", () => {
     const id = open({ payment: "cad", collection: "dp" });
     proforma(id);
     const desk = bankFor(id);
@@ -395,18 +395,16 @@ describe("the declaration, paid through the banks", () => {
     for (const i of file(id).checklist) if (isOpen(i)) i.state = "checked";
     const unseen = file(id).checklist.filter((i) => i.doc && !seesDoc(st, file(id), "tpartner", i.doc)).map((i) => i.doc!);
     if (unseen.length) COMMANDS.releaseDocuments(st, imp, id, ["tpartner"], unseen);
-    // all in, but the importer hasn't paid at its bank: not ready to declare, and the approval waits for the bank
-    expect(ready()).toEqual([]);
-    expect(approveBlockers(st, file(id), broker).map((b) => b.code)).toContain("bank_documents");
+    // all in, the importer not yet paid at its bank: ready to declare all the same, on the copies the file holds (ТК
+    // ЕАЭС ст. 80 п. 6, ст. 108 п. 3), the approval not waiting for the bank
+    expect(ready()).toHaveLength(1);
+    expect(approveBlockers(st, file(id), broker).map((b) => b.code)).not.toContain("bank_documents");
     COMMANDS.receiveOriginals(st, desk, id, set.id);
     advise(desk, id, set.id, "STB-P-9");
-    expect(ready()).toEqual([]);
-    // paid and released: the broker hears it, naming the bank's release, and the approval no longer waits for it
+    // paid and released: the originals reach the importer, and the broker isn't told it is ready a second time
     COMMANDS.recordBankAct(st, desk, id, set.id, "released", "STB-R-9");
     expect(docsWithBank(st, file(id))).toBeUndefined();
     expect(ready()).toHaveLength(1);
-    expect(ready()[0].body.en).toMatch(/Sila Test Bank released them to Gorizont Trade/);
-    expect(approveBlockers(st, file(id), broker).map((b) => b.code)).not.toContain("bank_documents");
   });
 
   it("which release counts: against acceptance the accepted draft; declined, the next bank the importer names; paid otherwise, no bank", () => {

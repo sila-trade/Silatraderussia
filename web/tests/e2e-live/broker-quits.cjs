@@ -19,7 +19,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Izmir Steel Furniture A.S."); await col.fill("#new-email", "export@izmirsteel.example"); await col.selectOption("#new-country", "TR");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["940310100000"]);
+  await t.pickGoods(col, ["9403105100"]);
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Sea$/ }).click();
   await col.getByRole("button", { name: /^CIF/ }).click();

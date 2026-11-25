@@ -142,7 +142,7 @@ function Inner() {
 
 /**
  * Where the file stands for customs, and the one thing to do: before arrival, the pre-arrival review; then the
- * declaration as the broker's office prepared, approved and filed it, with what the licensed broker approved it past.
+ * declaration as the broker's office prepared, approved and filed it, with what the authorised signatory approved it past.
  * What customs decides after the filing (an examination, the release) is decided in the customs system, and the agencies'
  * decisions in their own systems; an officer or the broker may record it on the file (docs/adr/0028).
  */

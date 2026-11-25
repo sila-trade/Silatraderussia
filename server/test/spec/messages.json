@@ -573,6 +573,26 @@
    ]
   },
   {
+   "en": "{name} contract corrected · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "{name} contract needs correction · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "correction",
+    "update"
+   ]
+  },
+  {
    "en": "{name} corrected the shipment's details · {file}",
    "to": [
     "agent",
@@ -1842,6 +1862,15 @@
    ]
   },
   {
+   "en": "{name} sent you the {name} contract · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the {named} · {file}",
    "to": [
     "broker"
@@ -1949,6 +1978,15 @@
    "to": [
     "broker",
     "forwarder"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the corrected {name} contract · {file}",
+   "to": [
+    "broker"
    ],
    "mail": [
     "released"
@@ -2299,6 +2337,15 @@
    ]
   },
   {
+   "en": "{name} sent you the corrected sales contract · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the corrected sea waybill · {file}",
    "to": [
     "broker",
@@ -2596,6 +2643,15 @@
   },
   {
    "en": "{name} sent you the safety data sheet (SDS) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the sales contract · {file}",
    "to": [
     "broker"
    ],
@@ -5020,6 +5076,34 @@
   {
    "en": "Safety data sheet (SDS) submitted · {file}",
    "to": [
+    "importer"
+   ],
+   "mail": []
+  },
+  {
+   "en": "Sales contract corrected · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "Sales contract needs correction · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "correction",
+    "update"
+   ]
+  },
+  {
+   "en": "Sales contract sent back to {name} · {file}",
+   "to": [
+    "broker",
     "importer"
    ],
    "mail": []

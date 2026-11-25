@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Confirmed, type Entered, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
-import { docsWithBank, nextActs, presentationDue } from "@core/bank";
+import { nextActs, presentationDue } from "@core/bank";
 import { isActionable, isOpen } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { titleNext, acceptRulebook } from "@core/parties";
@@ -103,10 +103,8 @@ function check(where: string) {
     const p = planOf(org);
     if (!p?.title.trim()) { fail(where, `${org} has no next step`); continue; }
     // (not what Sila refuses from it yet: the delivery order before the eBL is surrendered to its issuer; nor the delivery
-    // order against an original bill still with the importer's bank; nor the importer's contract while a bank stands
-    // between it and the documents: the bank's step leads)
-    const owes = s.checklist.some((i) => i.owner === org && isOpen(i) && isActionable(i, s, now) && i.type !== "MANDATE" && !refusals(submitBlockers(st, s, actor(org), i)).length && !(i.type === "DO" && billAtBank(st, s).length)
-      && !(i.type === "CONTRACT" && docsWithBank(st, s))) && !(org === s.exporter && s.payment === "lc" && !credit);
+    // order against an original bill still with the importer's bank)
+    const owes = s.checklist.some((i) => i.owner === org && isOpen(i) && isActionable(i, s, now) && i.type !== "MANDATE" && !refusals(submitBlockers(st, s, actor(org), i)).length && !(i.type === "DO" && billAtBank(st, s).length)) && !(org === s.exporter && s.payment === "lc" && !credit);
     if (owes && p.tone !== "do" && p.tone !== "fix") fail(where, `${org} owes a document but its step is "${p.title}"`);
     const decide = org === s.bank && live().some((x) => x.to === org && !x.acts?.length && nextActs(s, x, st.bankSets).length);
     // (the seller holding its eBL under a collection whose bank the importer hasn't named yet: it waits for that)
@@ -251,25 +249,22 @@ describe("payment and title, every combination", () => {
       if (byBank) plan("severny", "eBL endorsed", pay === "lc" ? /^Examine the documents( presented)?$/ : /^Present the documents to Gorizont Trade$/, "do");
       check("eBL endorsed");
     }
+    // the importer's own foreign trade contract, which the declaration is made from (ТК ЕАЭС ст. 108 п. 1 пп. 1), once
+    // the supplier's invoice states the goods
+    if (file().checklist.some((i) => i.type === "CONTRACT" && isOpen(i))) send("CONTRACT");
     // the broker prepares the declaration once everything it is made from is in, before the goods arrive and before any
     // bank's release; it is approved against the delivery order, after arrival
-    // (signing approves it too: by sea and air, once the delivery order is in; by road, once the importer's bank has
-    // released the documents, which the licensed broker's step says as its sheet does: the test platform, 2 November)
-    // (the declaration is filed without the delivery order and before arrival, ТК ЕАЭС ст. 104, 114: by every mode as by
-    // road; the goods held by the bank: nothing for the broker now, its approval next, which the engine's lead says as
-    // "nothing needed from you right now", the approval named under it)
-    plan("tpartner", "all in", pay === "lc" || pay === "dp" || pay === "da" ? /^Not ready to sign yet$|^Nothing needed from you right now$/ : /^Approve and sign the (customs )?declaration$/, pay === "lc" || pay === "dp" || pay === "da" ? undefined : "do");
+    // (the declaration is filed without the delivery order and before arrival, ТК ЕАЭС ст. 104, 114, by every mode; and
+    // paid through the banks it doesn't wait for their release either: the importer, the party to the deal, declares on
+    // the copies the file holds, ст. 83 п. 1 пп. 1, ст. 80 п. 6, ст. 108 п. 3)
+    plan("tpartner", "all in", /^Approve and sign the (customs )?declaration$/, "do");
     if (refusals(prepareBlockers(st, file(), actor("tpartner"))).length) fail("all in", "the declaration can't be prepared");
-    // preparing isn't declaring: by road the broker prepares while the bank still holds the goods
-    if (d.mode === "land" && held && prepareBlockers(st, file(), actor("tpartner")).some((b) => b.code === "bank_release")) fail("all in", "by road, preparing waits on the bank");
+    // nothing waits on the bank: preparing and approving go ahead while it still holds the documents or the goods
+    if (prepareBlockers(st, file(), actor("tpartner")).some((b) => b.code === "bank_release")) fail("all in", "preparing waits on the bank");
     COMMANDS.prepareDeclaration(st, actor("tpartner"), id);
     const before = approveBlockers(st, file(), actor("tpartner")).map((b) => b.code);
     if (before.includes("no_delivery_order") || before.includes("not_arrived")) fail("prepared", `approval held for the delivery order or the arrival: ${before}`);
-    // by road the goods are declared in the importer's name once the bank that holds them releases them
-    if (d.mode === "land" && JSON.stringify(before.filter((c) => c !== "bank_documents")) !== JSON.stringify(held ? ["bank_release"] : [])) fail("prepared", `approval by road: ${before}`);
-    // paid through the banks, the declaration is approved once the importer's bank has released the documents to it
-    if ((pay === "lc" || pay === "dp" || pay === "da") && !before.includes("bank_documents")) fail("prepared", `approval before the bank released the documents: ${before}`);
-    if (d.mode === "land" && held && !refusals(approveBlockers(st, file(), actor("tpartner"))).length) fail("prepared", "by road, approval isn't refused while the bank holds the goods");
+    if (before.includes("bank_documents") || before.includes("bank_release")) fail("prepared", `approval held for the bank's release: ${before}`);
     check("prepared");
     // a credit's documents refused once: they go again only once what the bank sent back is corrected
     if (refuse) {

@@ -1,5 +1,5 @@
 // The consolidation of 6 November, on each party's own screens, from an empty database: a file opened with goods from two
-// suppliers, each with its goods picked in the EAEU tariff and each asked for its own invoice on its own link (a EAEU
+// suppliers, each with its goods picked in the EAEU tariff and each asked for its own invoice on its own link (a
 // supplier's goods with the origin the importer states, never assumed); and a credit asked of another bank before the
 // first issued it, the first bank's request withdrawn and the second asked with the same documents.
 // BASE=http://localhost:8080 node tests/e2e-live/consolidation.cjs
@@ -45,20 +45,20 @@ let t;
     return id;
   };
 
-  // ---- desks and chairs from two suppliers, loaded together, on open account: the second is in Saudi Arabia, so where
-  // its goods are made is stated (a CIS free-trade origin is a duty-free claim)
-  const two = await opening({ name: "Foshan Desk Works Co., Ltd.", email: "export@foshandesk.example", country: "CN", codes: ["940330100000"], terms: /^CIF/, pay: /^Open account/,
-    others: [{ name: "Riyadh Office Seating Co.", email: "sales@riyadhseating.example", country: "SA", origin: "SA", codes: ["940139000000"] }] });
+  // ---- desks and chairs from two suppliers, consolidated in one container at Nansha, on open account: the second is in
+  // Vietnam, its chairs trucked to the consolidator, and the importer states where its goods are made
+  const two = await opening({ name: "Foshan Desk Works Co., Ltd.", email: "export@foshandesk.example", country: "CN", codes: ["9403301100"], terms: /^CIF/, pay: /^Open account/,
+    others: [{ name: "Hai Phong Office Seating Co., Ltd.", email: "sales@haiphongseating.example", country: "VN", origin: "VN", codes: ["9401390000"] }] });
   let st = await until(col, (x) => (fileOf(x, two)?.suppliers?.length ?? 0) > 0);
   const s = fileOf(st, two);
-  const first = Object.values(st.orgs).find((o) => o.name.en.startsWith("Foshan Desk")), second = Object.values(st.orgs).find((o) => o.name.en.startsWith("Riyadh Office"));
+  const first = Object.values(st.orgs).find((o) => o.name.en.startsWith("Foshan Desk")), second = Object.values(st.orgs).find((o) => o.name.en.startsWith("Hai Phong Office"));
   ok(!!second && s?.suppliers?.includes(second.id), `the file opens with the second supplier on it (${JSON.stringify(s?.suppliers)})`);
-  ok(s?.lines?.some((l) => l.hs === "940139000000" && l.part === 2 && l.origin === "SA") && s?.lines?.some((l) => l.hs === "940330100000" && !l.part),
+  ok(s?.lines?.some((l) => l.hs === "9401390000" && l.part === 2 && l.origin === "VN") && s?.lines?.some((l) => l.hs === "9403301100" && !l.part),
     `each supplier's goods stand in for its invoice, the second's made where the importer said (${JSON.stringify(s?.lines?.map((l) => [l.hs, l.part, l.origin]))})`);
   const inv2 = s?.checklist.find((i) => i.type === "INV" && i.part === 2);
   ok(!!inv2 && inv2.owner === second?.id, "the second supplier owes its own commercial invoice");
   const link2 = st.requests.find((r) => r.shipment === two && r.to === second?.id && r.state === "open")?.token;
-  ok(!!link2 && !!(await t.mailTo("sales@riyadhseating.example")), "the second supplier is asked on its own link, by e-mail");
+  ok(!!link2 && !!(await t.mailTo("sales@haiphongseating.example")), "the second supplier is asked on its own link, by e-mail");
   const sp2 = await page("second supplier"); sp2.link = link2;
   await sp2.goto(`${B}/request/?t=${link2}`); await sp2.waitForTimeout(1800);
   const seen2 = await main(sp2);
@@ -75,7 +75,7 @@ let t;
   } else ok(false, "the first supplier has its link");
 
   // ---- a credit asked of Volga Credit Bank, then of Baltic Trade Bank instead before Volga issued it
-  const lc = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["940542000000"], terms: /^CFR/, pay: /^Letter of credit/ });
+  const lc = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["9405420039"], terms: /^CFR/, pay: /^Letter of credit/ });
   await t.shareWithBank(col, PW.colleague, lc, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", ask: ["Letter of credit"] });
   st = await until(col, (x) => !!fileOf(x, lc)?.bank);
   const volgacredit = fileOf(st, lc)?.bank;

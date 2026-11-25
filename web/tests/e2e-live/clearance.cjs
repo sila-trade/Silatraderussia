@@ -18,7 +18,7 @@ let t;
   // (an e-mail box: a phone shows the keyboard with @)
   ok(await col.getAttribute("#new-email", "type") === "email", "the new supplier's e-mail box is an e-mail box");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["940542000000"]);
+  await t.pickGoods(col, ["9405420039"]);
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Sea$/ }).click();
   await col.getByRole("button", { name: /^CFR/ }).click();

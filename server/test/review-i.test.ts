@@ -32,15 +32,15 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 const person = (x: Partial<Person>) => ({ id: "p", org: "o", name: { en: "Boris" }, role: { en: "" }, email: "", ...x }) as Person;
 
 describe("run I", () => {
-  it("a person's title line says each thing once: never \"Licensed customs broker · Admin · Licensed broker\"", () => {
-    const smirnov = person({ role: { en: "Licensed customs broker" }, admin: true, licence: "CB-2291" });
-    expect(titleOf("broker", smirnov)).toEqual({ en: "Licensed customs broker · Admin" });
+  it("a person's title line says each thing once: never \"Customs declarations authorised signatory · Admin · Authorised signatory\"", () => {
+    const smirnov = person({ role: { en: "Customs declarations authorised signatory" }, admin: true, licence: "CB-2291" });
+    expect(titleOf("broker", smirnov)).toEqual({ en: "Customs declarations authorised signatory · Admin" });
     // (an access the title doesn't already say stays, and a plain repeat goes as before)
-    expect(titleOf("broker", person({ role: { en: "Declarations" }, licence: "CB-1" })).en).toBe("Declarations · Licensed broker");
+    expect(titleOf("broker", person({ role: { en: "Declarations" }, licence: "CB-1" })).en).toBe("Declarations · Authorised signatory");
     expect(titleOf("trade", person({ role: { en: "Admin" }, admin: true })).en).toBe("Admin");
   });
 
-  it("a licensed broker's sheet says once what is still to come to it, and never \"you can sign it now\" while that holds the signing", () => {
+  it("an authorised signatory's sheet says once what is still to come to it, and never \"you can sign it now\" while that holds the signing", () => {
     const s = st.shipments.find((x) => x.mode === "sea" && !!x.broker && x.declaration.state === "not_ready" && x.checklist.some((i) => i.type === "DO" && isOpen(i))
       && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;

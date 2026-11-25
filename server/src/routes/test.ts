@@ -5,7 +5,9 @@ import type { Config } from "../config";
 import { keycloakOn } from "../auth/accounts";
 import { allKcUsers, deleteKcUser } from "../auth/kc-admin";
 import { createStaff } from "../auth/staff";
+import fs from "node:fs";
 import { loadScenario, loadState } from "../core/fixtures";
+import { latestRates, storeRates } from "../reference/fx";
 import { connect } from "../db/client";
 import { tx } from "../db/q";
 import type { Bus } from "../http/bus";
@@ -54,6 +56,9 @@ export function testRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     if (b.state) await loadState(pool, b.state as unknown as State, { password: b.password, config, accounts: true });
     else await loadScenario(pool, b.scenario, { password: b.password, config });
     if (b.staff) await createStaff(pool, config, b.staff);
+    // a test database the Bank of Russia's feed doesn't fill (FX_RATES off) takes one day's table of the bank's from the
+    // fixture, so a live run's declaration sheet estimates the duty in roubles as production's does
+    if (!(await latestRates(pool))) await storeRates(pool, fs.readFileSync(new URL("../../test/fixtures/fx/XML_daily.xml", import.meta.url), "utf8"));
     // what was read before is read again (http/kept.ts)
     bus.publish({ orgs: ["*"], shipments: [], quiet: true });
     return { ok: true };

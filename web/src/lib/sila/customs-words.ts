@@ -58,7 +58,7 @@ export function packWords(st: Pick<State, "orgs">, s: Shipment, { arrived, revie
     title: releaseOf(s) ? (releaseOf(s)!.ref ? renderBi(msg("customs.packWords.1", { ref: { code: `${releaseOf(s)!.ref}` } })) : renderBi(msg("customs.packWords.2", { on: { date: releaseOf(s)!.on } })))
       : d.tempNo ? renderBi(msg("notice.recordFiled.2", { file: { code: `${d.tempNo}` } }))
       : declStage(s) === "approved" ? b("Declaration approved, to be filed in the customs system", "Декларация утверждена, подлежит подаче в таможенной системе")
-      : declStage(s) === "draft" ? b("Declaration prepared, waiting for the licensed broker's approval", "Декларация подготовлена, ожидает утверждения таможенным представителем")
+      : declStage(s) === "draft" ? b("Declaration prepared, waiting for the authorised signatory's approval", "Декларация подготовлена, ожидает утверждения таможенным представителем")
       : arrived ? b("Arrived, not declared yet", "Прибыло, еще не задекларировано")
       : reviewed ? b("Reviewed before arrival", "Проверено до прибытия") : b("Pre-arrival review", "Проверка до прибытия"),
     preparing: open ? renderBi(msg("desk.preparing", { broker: { text: broker }, n: { n: open } })) : renderBi(msg("customs.packWords.4", { broker: { text: broker } })),

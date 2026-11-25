@@ -123,7 +123,7 @@ export const brokerageTakesWords = (importer: string): Bi => renderBi(msg("orgWo
  * company by its role. */
 export function seatWords(me: Pick<Me, "ws" | "org" | "person">): Bi {
   return me.ws === "trade" && me.org.profile === "importer" ? (me.org.verified === "verified" ? b("Importer · verified", "Импортер · проверен") : PARTY.importer.name)
-    : me.ws === "broker" ? b(me.org.ids.brokerLicence ? `Broker licence ${me.org.ids.brokerLicence}` : "Licensed brokerage",
+    : me.ws === "broker" ? b(me.org.ids.brokerLicence ? `Register of customs representatives · ${me.org.ids.brokerLicence}` : "Customs representative",
       me.org.ids.brokerLicence ? `Реестр таможенных представителей · ${me.org.ids.brokerLicence}` : "Таможенный представитель")
     : me.ws === "customs" ? (me.person.post ? b(`${POSTS[me.person.post].name.en} customs`, `${ruOf(POSTS[me.person.post].customs)}`) : b("Pre-arrival desk · all posts", "Проверка до прибытия · все посты"))
     : me.ws === "agency" ? (regimeOf(me.org)?.desk ?? me.org.short)

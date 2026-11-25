@@ -20,11 +20,11 @@ export const orderOnly = (held: string[]) => held.length > 0 && held.every((x) =
 /**
  * Where the declaration stands, in one line: who acts next. `licensed`: the reader may sign; `held`: what holds the
  * signing (procedure.ts approveBlockers, by code); `toPrepare`: what is still open before preparing it; `approver`: the
- * brokerage's licensed broker, to an unlicensed reader.
+ * brokerage's authorised signatory, to an unlicensed reader.
  */
 export function declarationStatusWords(s: Shipment, { licensed, held, toPrepare, approver }: { licensed: boolean; held: string[]; toPrepare: number; approver?: Bi }): Bi | undefined {
   if (beingPrepared(s)) {
-    if (!licensed) { const n = approver ?? b("a licensed broker", "таможенный представитель"); return renderBi(msg("broker.declarationStatusWords.1", { n: { text: n } })); }
+    if (!licensed) { const n = approver ?? b("an authorised signatory", "уполномоченный сотрудник"); return renderBi(msg("broker.declarationStatusWords.1", { n: { text: n } })); }
     // (the delivery order named only when nothing else holds it: never "once the delivery order is in" while documents
     // are still to come, run I)
     return orderOnly(held) ? b("Approve and sign once the delivery order is in", "Утвердите и подпишите после поступления деливери-ордера")
@@ -46,7 +46,7 @@ export const deliveryOrderFirstWords = (st: Pick<State, "docs" | "orgs">, s: Pic
 /** The release, on the broker's sheet: the importer marks it, its goods and its file to close (the owner, 6 November). */
 export const releaseByImporterWords = (): Bi => b("Once customs releases the goods, the importer marks it.", "После выпуска товаров таможней импортер это отмечает.");
 
-/** Without the licence: the sheet goes to the brokerage's licensed brokers, who are told. */
+/** Without the licence: the sheet goes to the brokerage's authorised signatories, who are told. */
 export const onlyLicensedWords = (approver?: Bi): Bi => renderBi(msg("broker.onlyLicensedWords.1", { approver: { text: approver ?? { en: "", ru: "" } }, approver2: { key: approver ? "yes" : "no" } }));
 
 /** The filing package: one PDF to attach in the customs system, its checks, and each document on its own. */

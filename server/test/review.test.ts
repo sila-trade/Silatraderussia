@@ -12,7 +12,7 @@ import { scenarioState } from "../src/core/fixtures";
 
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 40_000, sha256: n.padEnd(64, "0").replace(/[^0-9a-f]/g, "a").slice(0, 64) });
 let st: State;
-const brokerage = { kind: "broker" as const, name: "Kolpino Clearing", cr: "ОГРН 1127847771020", city: "Kolpino", email: "office@kolpino.example", licence: "CB-2026-771", person: { name: "Yuri Alekseev", role: "Licensed broker", email: "volkov@kolpino.example" } };
+const brokerage = { kind: "broker" as const, name: "Kolpino Clearing", cr: "ОГРН 1127847771020", city: "Kolpino", email: "office@kolpino.example", licence: "CB-2026-771", person: { name: "Yuri Alekseev", role: "Authorised signatory", email: "volkov@kolpino.example" } };
 const lines = (s: State, org: string) => reviewOf(s, s.verifications.find((v) => v.org === org && !v.person)!, "2026-10-06T08:00:00.000Z");
 const states = (s: State, org: string) => Object.fromEntries(lines(s, org).map((c) => [c.key, c.state === "issue" ? c.severity : c.state]));
 

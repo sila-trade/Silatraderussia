@@ -1,4 +1,4 @@
-# 0024 · Sila's part of a file ends when the licensed broker approves the declaration
+# 0024 · Sila's part of a file ends when the authorised signatory approves the declaration
 
 **Context.** After the broker filed in the customs system, Sila asked people to copy what other systems decided back into the
 file:
@@ -15,7 +15,7 @@ the shipping line). Copying them into Sila added a step to every shipment, and g
 shipping agent's arrival notice served only to start the port steps.
 
 **Decision.**
-- **Approval ends the file.** The licensed broker's approval of the declaration is Sila's last step. The file is then
+- **Approval ends the file.** The authorised signatory's approval of the declaration is Sila's last step. The file is then
   declared and archived:
   - the broker files it in the customs system from the declaration sheet, with the filing package;
   - every other party is told that nothing more is needed from them on Sila;

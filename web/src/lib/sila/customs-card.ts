@@ -113,7 +113,7 @@ export function exportCard(st: State, s: Shipment, ws?: string) {
 
 /** Where the file stands for customs and the one thing to do (customs/pack/page.tsx StandsCard): before arrival, the
  * pre-arrival review; then the declaration as the broker's office prepared, approved and filed it, with what the
- * licensed broker approved it past. What customs decides after the filing is decided in its own system (docs/adr/0028). */
+ * authorised signatory approved it past. What customs decides after the filing is decided in its own system (docs/adr/0028). */
 export function standsCard(st: State, s: Shipment, a: Actor) {
   const r = customsReview(s), arrived = hasArrived(s), declared = isDeclared(s), d = declarationOf(s);
   const person = (id?: string): Bi => (id ? st.people[id]?.name ?? b("") : b(""));
@@ -125,7 +125,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
   const rows: { label: Bi; value: Bi }[] = [];
   if (d.tempNo) rows.push({ label: b("Filed", "Подано"), value: byOn(broker, d.filedAt) });
   if (declared) rows.push({ label: b("Approved", "Утверждено"), value: byOn(person(d.approvedBy), d.approvedAt) });
-  // (prepared and approved by the same licensed broker is one act, its approval: the owner, 2 November; a colleague
+  // (prepared and approved by the same authorised signatory is one act, its approval: the owner, 2 November; a colleague
   // without the licence that sent it to be signed shows on its own line)
   if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "Подготовлено"), value: byOn(person(d.preparedBy), d.preparedAt) });
   // (a review done is one line, who and when; none recorded says nothing: the officer reading this is the review)
@@ -136,7 +136,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
     canReview: !r && !arrived && !declared, canUndo: !!r && canUndoReview(s, a),
     preparing: declStage(s) === "not_ready" ? pw.preparing : undefined,
     rows,
-    // what the licensed broker signed it past: what to weigh against the declaration in the customs system
+    // what the authorised signatory signed it past: what to weigh against the declaration in the customs system
     past: wentAheadOf(s).filter((w) => w.step === "approve").flatMap((w) => w.open).map((x) => x.reason),
     // (in the MVP the file's part ends at the filing: what customs decides after it is the customs system's)
     // (and once released, nothing more: the title says it, with customs' reference)

@@ -212,7 +212,7 @@ export const partDone = (s: Shipment, org: string) => {
   if (s.payment === "advance" && advancePending(s)) return false;
   return !(throughBanks(s) && !bankSettledAt(s));
 };
-/** The file's broker, acting through a licensed broker (approving a declaration). */
+/** The file's broker, acting through an authorised signatory (approving a declaration). */
 export const isLicensedOn = (st: St, a: Actor, s: Shipment) => a.org === s.broker && isLicensed(person(st, a));
 
 /**
@@ -1080,8 +1080,8 @@ export const canCloseCompany = (st: St, a: Actor) => {
  * (their own account) or Sila's staff (deleting it at their request). Null when nothing stops it.
  */
 /**
- * A brokerage's last licensed broker, while files it took on wait for a declaration it approves (the licensed broker
- * files the declaration: ТК ЕАЭС ст. 401): another licensed broker first, the files named. `null` when
+ * A brokerage's last authorised signatory, while files it took on wait for a declaration it approves (the authorised signatory
+ * files the declaration: ТК ЕАЭС ст. 401): another authorised signatory first, the files named. `null` when
  * nothing waits on them. (Files read where the state has them: the server's account deletion loads the brokerage's.)
  */
 export function licenceEndBlock(st: Pick<State, "orgs" | "people"> & { shipments?: Shipment[] }, p: Person, who: "own" | "theirs"): { code: string; reason: Bi } | null {
@@ -1091,8 +1091,8 @@ export function licenceEndBlock(st: Pick<State, "orgs" | "people"> & { shipments
   if (!waiting.length) return null;
   const files = waiting.length > 3 ? `${listIn(waiting.slice(0, 3), "en", { and: false })} and ${waiting.length - 3} more` : listIn(waiting, "en", { and: false });
   return { code: "licensed_first", reason: who === "own"
-    ? { en: `You are the only licensed broker at ${o.short.en}, and ${files} wait for a declaration you approve: add another licensed broker first`, ru: `Вы — единственный уполномоченный специалист в ${ruOf(o.short)}, и декларации, которые вы утверждаете, ждут досье (${files}): сначала добавьте другого уполномоченного специалиста` }
-    : { en: `${p.name.en} is the only licensed broker at ${o.short.en}, and ${files} wait for a declaration they approve: add another licensed broker first`, ru: `${ruOf(p.name)} — единственный уполномоченный специалист в ${ruOf(o.short)}, и декларации, которые он утверждает, ждут досье (${files}): сначала добавьте другого уполномоченного специалиста` } };
+    ? { en: `You are the only authorised signatory at ${o.short.en}, and ${files} wait for a declaration you approve: add another authorised signatory first`, ru: `Вы — единственный уполномоченный сотрудник в ${ruOf(o.short)}, и декларации, которые вы утверждаете, ждут досье (${files}): сначала добавьте другого уполномоченного сотрудника` }
+    : { en: `${p.name.en} is the only authorised signatory at ${o.short.en}, and ${files} wait for a declaration they approve: add another authorised signatory first`, ru: `${ruOf(p.name)} — единственный уполномоченный сотрудник в ${ruOf(o.short)}, и декларации, которые он утверждает, ждут досье (${files}): сначала добавьте другого уполномоченного сотрудника` } };
 }
 
 export function seatEndBlock(st: Pick<State, "orgs" | "people"> & { shipments?: Shipment[] }, p: Person, who: "own" | "theirs"): { code: string; reason: Bi } | null {
@@ -1170,7 +1170,7 @@ export function papersWhy(st: Pick<State, "orgs" | "docs" | "shipments">, org: s
 /** The papers a company that registers with them hasn't given yet: missing, or only a number without the paper itself. */
 /**
  * An application is complete once the company gave what its role asks for, each paper uploaded (a foreign supplier, its
- * checklist); a person's licence check at once. Only a complete application is verified, whatever led to it.
+ * checklist); a person's power-of-attorney check at once. Only a complete application is verified, whatever led to it.
  */
 export function applicationComplete(st: Pick<State, "orgs" | "papers" | "docs">, v: Verification) {
   const o = st.orgs[v.org];

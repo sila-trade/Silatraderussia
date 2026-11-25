@@ -1,6 +1,6 @@
 # 0028 · What customs and the agencies decide after the filing may be recorded on the file, by choice
 
-**Context.** ADR 0024 ended the file at the licensed broker's approval: everything decided after it (customs' examination
+**Context.** ADR 0024 ended the file at the authorised signatory's approval: everything decided after it (customs' examination
 and release, the agencies' outcomes) lives in the customs system and the controlling bodies' own systems, and copying it into Sila added a
 step with no checked data. In practice that left the file dark after filing: the importer, its broker and the post saw
 nothing more, the agencies' outcomes (already recordable on their desks) stood alone, and the pilot's own measures (days

@@ -4,7 +4,7 @@
 // team opens the same way; the forwarder issues the bill of lading in Sila as an eBL to order. Title then follows the credit: the supplier endorses it to its
 // bank, which presents it to the issuing bank under its reference; the issuing bank refuses the first presentation and
 // returns the bill with the discrepancies, takes the second and endorses it to the importer under its reference; the
-// importer surrenders it to the agent at Saint Petersburg for the delivery order, and the licensed broker approves the
+// importer surrenders it to the agent at Saint Petersburg for the delivery order, and the authorised signatory approves the
 // declaration. BASE=http://localhost:8080 node tests/e2e-live/everyone-ebl-credit.cjs
 const { start, acceptOrder } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
@@ -20,7 +20,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Foshan Hongda Furniture Co., Ltd."); await col.fill("#new-email", "sales@hongda.example"); await col.selectOption("#new-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["940330100000"]); // desks
+  await t.pickGoods(col, ["9403301100"]); // desks
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Sea$/ }).click();
   await col.getByRole("button", { name: /^FOB/ }).click().catch(() => {});
@@ -126,7 +126,7 @@ let t;
     signatory: "Chen Jie", title: "General Manager", iban: "CN0001234567890123", bank: "Bank of China, BKCHCNBJ500" }), "the supplier gives its registry extract, signatory and account from its link, signed");
   for (const [name, fill] of [
     ["Commercial invoice", async () => { await sp.fill("#e-number", "HD-INV-26-0412"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
-      await sp.fill("#l0-desc", "Steel office desks, 140 x 70 cm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940330100000"); await sp.fill("#l0-qty", "150"); await sp.fill("#l0-unitPrice", "128");
+      await sp.fill("#l0-desc", "Steel office desks, 140 x 70 cm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9403301100"); await sp.fill("#l0-qty", "150"); await sp.fill("#l0-unitPrice", "128");
       if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN"); await t.certifyOrigin(sp); }],
     ["Packing list", async () => { await sp.fill("#e-number", "HD-PL-26-0412"); await sp.fill("#e-date", day(0)); await sp.fill("#l0-desc", "Steel office desks, 140 x 70 cm"); await sp.fill("#l0-packages", "150"); await sp.fill("#l0-netKg", "5250"); await sp.fill("#l0-grossKg", "5700"); }],
   ]) {
@@ -310,13 +310,13 @@ let t;
   const ready = await until(brk, (st) => fileOf(st)?.checklist.every((i) => i.state === "checked"), 20000);
   ok(fileOf(ready)?.checklist.every((i) => i.state === "checked"), `every document is in and checked (${fileOf(ready)?.checklist.filter((i) => i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
-  await clerk.getByRole("button", { name: /Prepare the declaration|Send to a licensed broker to sign/ }).click().catch(() => {}); await clerk.waitForTimeout(1500);
+  await clerk.getByRole("button", { name: /Prepare the declaration|Send to an authorised signatory to sign/ }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   { const anyway = clerk.getByRole("button", { name: /Prepare it anyway|Send it anyway/ }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
   await brk.getByRole("button", { name: /Approve and sign/ }).click();
   await signHere(brk, PW.broker, /Approve declaration/);
   const done = await until(brk, (st) => fileOf(st)?.declaration.state === "approved");
-  ok(fileOf(done)?.declaration.state === "approved" && fileOf(done)?.broker === brokerOrg.id, "the licensed broker approves the declaration, signed: Sila's last step");
+  ok(fileOf(done)?.declaration.state === "approved" && fileOf(done)?.broker === brokerOrg.id, "the authorised signatory approves the declaration, signed: Sila's last step");
   await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   await col.screenshot({ path: `${t.OUT}/credit-6-done.png`, fullPage: true });
 

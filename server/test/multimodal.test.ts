@@ -39,7 +39,7 @@ describe("one multimodal bill from origin", () => {
     expect(item(id, "CMR")).toBeUndefined();
     expect(billOn(file(id)).en).toBe("multimodal bill of lading");
     // a road file under the truck's own consignment note keeps it
-    const r = open({ multimodal: false, country: "SA", exporter: "najd" });
+    const r = open({ multimodal: false, country: "TR", exporter: "toros" });
     expect(item(r, "CMR")).toBeDefined();
     expect(item(r, "FBL")).toBeUndefined();
     // and only a file arriving by road takes one
@@ -50,7 +50,7 @@ describe("one multimodal bill from origin", () => {
     const id = open();
     const fbl = item(id, "FBL")!;
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, fbl.key, pdf("fbl"), "link", undefined,
-      { number: "FBL-26-0412", date: "2026-10-06", consignee: "gorizont", vessel: "Maersk Dammam", voyage: "642W", plate: "SA 4417", grossKg: 3200, packages: 120 });
+      { number: "FBL-26-0412", date: "2026-10-06", consignee: "gorizont", vessel: "Maersk Mersin", voyage: "642W", plate: "33 TR 417", grossKg: 3200, packages: 120 });
     expect(file(id).refs.bl).toBe("FBL-26-0412");
     expect(originalsOwed(st, file(id))).toMatchObject({ bills: true, how: "courier", to: "gorizont" });
     // under a credit, the multimodal bill is the transport document it calls for
@@ -62,7 +62,7 @@ describe("one multimodal bill from origin", () => {
     // opened as the wizard opens it, with no dates: they come with the booking and the transport document
     const id = open({ etd: undefined, eta: undefined });
     const fbl = item(id, "FBL")!, ningbo = { org: "ningbo", person: "p-chen" };
-    const doc = { number: "FBL-26-0911", date: "2026-11-09", consignee: "gorizont", vessel: "Orient Star", voyage: "2611W", plate: "SA 4417", grossKg: 13600, packages: 400 };
+    const doc = { number: "FBL-26-0911", date: "2026-11-09", consignee: "gorizont", vessel: "Orient Star", voyage: "2611W", plate: "33 TR 417", grossKg: 13600, packages: 400 };
     expect(() => FORM.submitDocument(st, ningbo, id, fbl.key, pdf("fbl"), "link", undefined, doc)).toThrow(expect.objectContaining({ code: "no_arrival" }));
     // one rule for both: the multimodal bill (and the sea waybill) is a document whose form asks its sailing
     expect(givesSailing("FBL")).toBe(true);
@@ -87,7 +87,7 @@ describe("the multimodal bill is the transport document every reader takes (audi
     expect(shippedBy(file(id), early)).toBe(false);
     expect(whereNow(file(id), early).en).toMatch(/^Ships /);
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, item(id, "FBL")!.key, pdf("fbl"), "link", undefined,
-      { number: "FBL-26-0412", date: ahead(0), consignee: "gorizont", vessel: "Maersk Dammam", voyage: "642W", plate: "SA 4417", grossKg: 3200, packages: 120 });
+      { number: "FBL-26-0412", date: ahead(0), consignee: "gorizont", vessel: "Maersk Mersin", voyage: "642W", plate: "33 TR 417", grossKg: 3200, packages: 120 });
     // (the bar and the desks read it alike: they had a copy each, both without the multimodal bill)
     expect(shippedBy(file(id), early)).toBe(true);
     expect(whereNow(file(id), early).en).toBe("On the road");
@@ -96,12 +96,12 @@ describe("the multimodal bill is the transport document every reader takes (audi
     const id = open();
     expect(billOfTitle(file(id))).toBe(true);
     FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, item(id, "FBL")!.key, pdf("fbl"), "link", undefined,
-      { number: "FBL-26-0412", date: "2026-10-06", consignee: "gorizont", vessel: "Maersk Dammam", voyage: "642W", plate: "SA 4417", grossKg: 3200, packages: 120 });
+      { number: "FBL-26-0412", date: "2026-10-06", consignee: "gorizont", vessel: "Maersk Mersin", voyage: "642W", plate: "33 TR 417", grossKg: 3200, packages: 120 });
     const tr = transportDoc(st, file(id))!;
     expect(tr.type).toBe("FBL");
     expect(orderBill(tr, file(id))).toBe(true);
     // a road file under the truck's consignment note has neither
-    const r = open({ multimodal: false, country: "SA", exporter: "najd" });
+    const r = open({ multimodal: false, country: "TR", exporter: "toros" });
     expect(billOfTitle(file(r))).toBe(false);
   });
   it("the printed page and a credit's call take the catalogue's carriage documents", () => {

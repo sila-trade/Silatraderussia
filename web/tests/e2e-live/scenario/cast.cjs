@@ -13,7 +13,7 @@ const CUSTOMS = {
   spbLeaver: { name: "Taras Morozov", email: "t.morozov@customs.example", title: "Inspection officer" },
   airportHead: { name: "Mikhail Kondratiev", email: "m.kondratiev@customs.example", title: "Head of airport cargo customs", post: "airport" },
   airportOfficer: { name: "Darya Shamshina", email: "d.shamshina@customs.example", title: "Air cargo officer" },
-  borderHead: { name: "Nikita Antonov", email: "n.antonov@customs.example", title: "Head of Pogranichny border customs", post: "pogranichny" },
+  borderHead: { name: "Nikita Antonov", email: "n.antonov@customs.example", title: "Head of the Verkhny Lars road crossing customs post", post: "verkhny_lars" },
   novorossiyskHead: { name: "Konstantin Belov", email: "k.belov@customs.example", title: "Head of Novorossiysk Port customs", post: "novorossiysk" },
   desk: { name: "Natalia Morozova", email: "n.morozova@customs.example", title: "Risk analyst, pre-arrival desk", post: "" },
 };
@@ -42,7 +42,7 @@ const PROSTOR = {
 };
 const BROKER = {
   kind: /Customs brokerage/, name: "Mytishchi Customs Clearance", nameRu: "ООО «Мытищи Таможенное Оформление»", cr: "1127847512944", city: "Saint Petersburg", email: "office@mytishchiclear.example", licence: "CB-2026-0612",
-  person: "Grigory Shatalov", role: "Licensed broker", personEmail: "grigory@mytishchiclear.example",
+  person: "Grigory Shatalov", role: "Authorised signatory", personEmail: "grigory@mytishchiclear.example",
   clerk: { name: "Alexey Belousov", email: "alexey@mytishchiclear.example", title: "Declarations clerk" },
   color: "#7a4b1c", addr: ["Moskovsky prospekt 14, office 3", "Saint Petersburg, Russia"],
 };
@@ -61,7 +61,7 @@ const RICE = {
   forwarder: { name: "Westcoast Freight Forwarders Pvt. Ltd.", email: "ops@westcoastfreight.example", country: "IN", contact: "Anil Deshpande", role: "Operations manager", color: "#0f5f7a",
     addr: ["Office 402, Seawoods Grand Central", "Navi Mumbai 400706, India"], reg: "U63090MH2011PTC215880" },
   pol: "Nhava Sheva (JNPT)", pod: "Saint Petersburg", place: "Nhava Sheva", incoterm: "CFR Saint Petersburg", currency: "USD",
-  lines: [{ desc: "Basmati rice 1121, steam, 25 kg PP bags", hs: "100630000000", qty: 24000, unit: "kg", price: 1.18, origin: "IN", packages: 960, net: 24000, gross: 24288, batch: "SAA-2609-B14", producedDays: -24, expiresDays: 700 }],
+  lines: [{ desc: "Basmati rice 1121, steam, 25 kg PP bags", hs: "1006309809", qty: 24000, unit: "kg", price: 1.18, origin: "IN", packages: 960, net: 24000, gross: 24288, batch: "SAA-2609-B14", producedDays: -24, expiresDays: 700 }],
   // the forwarder's agent at Saint Petersburg, who issues the delivery order for its house bill there
   agent: { name: "Neva Bridge Shipping Agencies", email: "do@nevabridge.example", contact: "Leonid Morozov", color: "#1d5c63", addr: ["Saint Petersburg, Gate 1, Office 7", "Russia"] },
   vessel: "MAERSK KENSINGTON", voyage: "641W", container: "MRKU5308411", seal: "IN7781204", bl: "WCFF2609881", booking: "WCFF-BK-9881",
@@ -76,25 +76,25 @@ const DESKS = {
   agent: { name: "Kronshtadt Marine Agencies", email: "do@kronshtadtmarine.example", contact: "Filipp Shamshin" },
   pol: "Nansha, Guangzhou", pod: "Saint Petersburg", place: "Nansha", incoterm: "FOB Nansha", currency: "USD",
   lines: [
-    { desc: "Steel office desk, 160 x 80 cm, walnut top", hs: "940310100000", qty: 120, unit: "pcs", price: 96, origin: "CN", packages: 120, net: 4080, gross: 4440 },
-    { desc: "Mesh task chair with lumbar support", hs: "940139000000", qty: 240, unit: "pcs", price: 34, origin: "CN", packages: 240, net: 2880, gross: 3216 },
+    { desc: "Steel office desk, 160 x 80 cm, walnut top", hs: "9403105100", qty: 120, unit: "pcs", price: 96, origin: "CN", packages: 120, net: 4080, gross: 4440 },
+    { desc: "Mesh task chair with lumbar support", hs: "9401390000", qty: 240, unit: "pcs", price: 34, origin: "CN", packages: 240, net: 2880, gross: 3216 },
   ],
   lc: { ref: "GB-ILC-26-007318", bank: "Baltic Trade Bank", latestDays: 10, expiryDays: 30 },
   vessel: "COSCO NEBULA", voyage: "071W", container: "CSNU6184409", seal: "PD5120771", bl: "PDLNSA2605120", booking: "PDL-BK-265120",
 };
 const DAIRY = {
   goods: "UHT milk and processed cheese", importer: KOLOS,
-  supplier: { name: "Al Rawdah Dairy Industries LLC", email: "export@alrawdahdairy.example", country: "AE", contact: "Omar Al Nuaimi", role: "Export manager", color: "#196a8a",
-    addr: ["Industrial Area 2, Plot 77", "Al Ain, Abu Dhabi, United Arab Emirates"], reg: "CN-1188420",
-    bank: { name: "Al Ain Trade Bank PJSC", bic: "ATBKAEAA", account: "AE56 0260 0010 1521 2345 601" } },
-  forwarder: { name: "Emirates Overland Transport LLC", email: "ops@emiratesoverland.example", country: "AE", contact: "Saeed Al Mazrouei", role: "Dispatch",
-    addr: ["Warehouse 12, Al Quoz Industrial 4", "Dubai, United Arab Emirates"], color: "#5b3a8a" },
-  pol: "Al Ain", pod: "Pogranichny border", place: "Al Ain", incoterm: "DAP Pogranichny", currency: "AED",
+  supplier: { name: "Trakya Süt Ürünleri A.Ş.", email: "export@trakyasut.example", country: "TR", contact: "Emre Yıldız", role: "Export manager", color: "#196a8a",
+    addr: ["Organize Sanayi Bölgesi, 4. Cadde No. 12", "39750 Lüleburgaz, Kırklareli, Türkiye"], reg: "Lüleburgaz Trade Registry 4187",
+    bank: { name: "Thrace Commercial Bank, Lüleburgaz branch", bic: "TRCBTRIS", account: "TR33 0006 1005 1978 6457 8413 26" } },
+  forwarder: { name: "Anadolu Overland Transport Ltd. Şti.", email: "ops@anadoluoverland.example", country: "TR", contact: "Murat Kaya", role: "Dispatch",
+    addr: ["Hadımköy Logistics Centre, Block C", "34555 Istanbul, Türkiye"], color: "#5b3a8a" },
+  pol: "Lüleburgaz", pod: "Verkhny Lars road crossing", place: "Lüleburgaz", incoterm: "DAP Verkhny Lars", currency: "EUR",
   lines: [
-    { desc: "UHT full cream milk, 1 L cartons, 12 per case", hs: "040120910000", qty: 1800, unit: "case", price: 38.5, origin: "AE", packages: 1800, net: 21600, gross: 23400, batch: "RD-UHT-2609-31", producedDays: -6, expiresDays: 174 },
-    { desc: "Processed cheese triangles, 120 g, 48 per case", hs: "040630000001", qty: 400, unit: "case", price: 96, origin: "AE", packages: 400, net: 2304, gross: 2720, batch: "RD-PC-2609-07", producedDays: -9, expiresDays: 265 },
+    { desc: "UHT full cream milk, 1 L cartons, 12 per case", hs: "0401209109", qty: 1800, unit: "case", price: 9.4, origin: "TR", packages: 1800, net: 21600, gross: 23400, batch: "TS-UHT-2609-31", producedDays: -6, expiresDays: 174 },
+    { desc: "Processed cheese triangles, 120 g, 48 per case", hs: "0406303100", qty: 400, unit: "case", price: 23.5, origin: "TR", packages: 400, net: 2304, gross: 2720, batch: "TS-PC-2609-07", producedDays: -9, expiresDays: 265 },
   ],
-  truck: "AUH 3 47215", cmr: "EOT-CMR-26-31877",
+  truck: "39 AFK 418", cmr: "AOT-CMR-26-31877",
 };
 const BREAKERS = {
   goods: "Circuit breakers and LED floodlights", importer: MAYAK,
@@ -105,8 +105,8 @@ const BREAKERS = {
     addr: ["Cargo City Süd, Building 639", "60549 Frankfurt am Main, Germany"], color: "#0e5a6b" },
   pol: "Frankfurt (FRA)", pod: "Sheremetyevo Airport", place: "Frankfurt", incoterm: "FCA Frankfurt Airport", currency: "EUR",
   lines: [
-    { desc: "Miniature circuit breaker, 2-pole, 32 A, type C", hs: "853620000000", qty: 3000, unit: "pcs", price: 6.4, origin: "DE", model: "RW-MCB-2P32C", packages: 30, net: 690, gross: 760 },
-    { desc: "LED floodlight, 150 W, IP66", hs: "940542000000", qty: 400, unit: "pcs", price: 41.5, origin: "DE", model: "RW-FL150", packages: 40, net: 1180, gross: 1310 },
+    { desc: "Miniature circuit breaker, 2-pole, 32 A, type C", hs: "8536201007", qty: 3000, unit: "pcs", price: 6.4, origin: "DE", model: "RW-MCB-2P32C", packages: 30, net: 690, gross: 760 },
+    { desc: "LED floodlight, 150 W, IP66", hs: "9405420039", qty: 400, unit: "pcs", price: 41.5, origin: "DE", model: "RW-FL150", packages: 40, net: 1180, gross: 1310 },
   ],
   collection: { bank: "Commercial Bank of Russia" },
   flight: "LH 8436", awb: "020-48831274",
@@ -172,14 +172,14 @@ function packing(f, { number, date }) {
 function origin(f, { number, date, chamber, chamberColor, form = "general", issuedIn }) {
   const s = f.supplier;
   return {
-    issuer: { name: chamber, lines: [form === "general" ? "Certificate of origin for national products of the EAEU states" : "Issued under the international convention on customs formalities", issuedIn], color: chamberColor ?? "#36454f", mark: "CO" },
-    title: form === "general" ? "CT-1 certificate of origin" : "Certificate of origin", titleRu: form === "general" ? "Сертификат о происхождении товара формы СТ-1" : undefined,
+    issuer: { name: chamber, lines: [form === "a" ? "Generalised system of preferences: combined declaration and certificate" : "Issued under the International Convention on the Simplification and Harmonization of Customs Procedures", issuedIn], color: chamberColor ?? "#36454f", mark: "CO" },
+    title: form === "a" ? "Certificate of origin, form A" : "Certificate of origin", titleRu: form === "a" ? "Сертификат о происхождении товара формы «А»" : undefined,
     meta: [["Certificate no.", number], ["Date of issue", date], ["Country of origin", issuedIn], ["Invoice", f.invoiceNo ?? ""]],
-    // a CT-1 certificate names the producer in its own box, beside the exporter (the same company when it made the goods)
+    // a general certificate names the producer in its own box, beside the exporter (the same company when it made the goods)
     parties: [{ label: "Exporter", lines: party(s) }, ...(form === "general" ? [{ label: "Producer", lines: party(f.producer ?? s) }] : []), { label: "Consignee", lines: party(f.importer) }, { label: "Transport", lines: [f.vessel ? `${f.vessel} ${f.voyage}` : f.flight ?? f.truck ?? "By road", `${f.pol} to ${f.pod}`] }],
     table: { cols: [["Marks", "l"], ["Description of goods", "l"], ["HS code", "l"], ["Quantity", "r"], ["Gross kg", "r"]],
       rows: f.lines.map((l) => [f.marks ?? f.importer.name.toUpperCase(), l.desc, l.hs.slice(0, 6), `${num(l.qty, 0)} ${l.unit}`, num(l.gross, 0)]) },
-    cert: `The undersigned authority certifies that the goods described above originate in ${issuedIn}${form === "general" ? " and were produced by the producer named, in accordance with the rules of origin of the EAEU customs union" : ""}.`,
+    cert: `The undersigned authority certifies that the goods described above originate in ${issuedIn}${form === "general" ? " and were produced by the producer named" : form === "a" ? ", in accordance with the rules of origin of the EAEU's system of tariff preferences" : ""}.`,
     signer: { name: "Certifying officer", role: chamber }, stamp: { text: `${chamber.toUpperCase()} · CERTIFIED`, color: "#3d3f8f" }, place: f.place, date, qr: `Verify ${number}`,
   };
 }

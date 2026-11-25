@@ -60,7 +60,7 @@ function CopyBtn({ value }: { value: string }) {
 
 /**
  * The declaration sheet: the data for the customs system, built from the checked documents, with the maker/checker steps. Sila
- * isn't connected to the customs system: the licensed broker's approval is Sila's last step, and the broker keys the values
+ * isn't connected to the customs system: the authorised signatory's approval is Sila's last step, and the broker keys the values
  * there and attaches the filing package. What the customs system gives back stays in the customs system.
  */
 
@@ -140,7 +140,7 @@ function Inner() {
             ? <GoAhead disabled={held.length > 0} open={flags(toPrepare)} listed anyway={say(DECLARATION_UI.signItAnyway)} onGo={() => setSign(true)} className={cx(btn.primary, "w-full")}><PenLine className="size-4" />{say(DECLARATION_UI.approveAndSign)}</GoAhead>
             : <button disabled={held.length > 0} onClick={() => setSign(true)} className={cx(btn.primary, "w-full")}><PenLine className="size-4" />{say(DECLARATION_UI.approveAndSign)}</button>}
         </div></>
-      // (without the licence: it passes the sheet to the brokerage's licensed brokers, who are told)
+      // (without the licence: it passes the sheet to the brokerage's authorised signatories, who are told)
       : declStage(s) === "draft"
         ? <p className="text-muted">{say(c.unlicensed)}</p>
         : <><p className="text-muted">{say(c.unlicensed)}</p>

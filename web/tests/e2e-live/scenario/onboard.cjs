@@ -59,7 +59,7 @@ function onboard(k) {
       "Authority to sign": () => C.russiaPaper(co, { title: "Decision appointing the general director", titleRu: "Решение о назначении генерального директора", number: `SIG-${co.cr.replace(/\D/g, "")}`, date: day(-400), validUntil: day(695), issuer: co.name, issuerRu: co.nameRu,
         text: `${co.person} is appointed ${co.role} of ${co.name} and signs for it without a power of attorney.`, textRu: `${co.person} назначен(а) на должность единоличного исполнительного органа и действует от имени общества без доверенности.` }),
       "Entry in the register of customs representatives": () => C.russiaPaper(co, { title: "Entry in the register of customs representatives", titleRu: "Свидетельство о включении в реестр таможенных представителей", number: co.licence, date: day(-150), validUntil: day(215), issuer: "Federal Customs Service", issuerRu: "Федеральная таможенная служба",
-        text: `${co.name} is entered in the register of customs representatives and makes customs operations for others, its licensed broker ${co.person}.`, textRu: "Компания включена в реестр таможенных представителей и вправе совершать таможенные операции от имени декларантов." }),
+        text: `${co.name} is entered in the register of customs representatives and makes customs operations for others, its authorised signatory ${co.person}.`, textRu: "Компания включена в реестр таможенных представителей и вправе совершать таможенные операции от имени декларантов." }),
     };
     let n = 0;
     for (let i = 0; i < 8; i++) {

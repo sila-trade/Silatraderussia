@@ -1,7 +1,7 @@
 // Two transport documents beyond the liner bill and the road consignment note (rows 13
 // and 14), from an empty database: rice from India in bulk on a chartered vessel, under a charter party bill of lading
 // (UCP 600 Art. 22) with the seller's weight certificate in place of a packing list; and LED panels from China by sea to
-// Dammam and on by truck to Pogranichny, under one multimodal bill of lading from origin (UCP 600 Art. 19).
+// Poti and on by truck through Georgia to Verkhny Lars, under one multimodal bill of lading from origin (UCP 600 Art. 19).
 // BASE=http://localhost:8080 node tests/e2e-live/transport.cjs
 const { start } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
@@ -35,7 +35,7 @@ let t;
   const items = (st, id) => st.shipments.find((s) => s.id === id)?.checklist ?? [];
 
   // ---- rice in bulk on a chartered vessel
-  await opening("Kohinoor Agro Exports Pvt. Ltd.", "exports@kohinoor-agro.example", "IN", ["100630000000"], async () => {
+  await opening("Kohinoor Agro Exports Pvt. Ltd.", "exports@kohinoor-agro.example", "IN", ["1006309809"], async () => {
     await col.getByRole("button", { name: /^Sea$/ }).click();
     await col.getByRole("button", { name: /^CFR/ }).click();
     await col.getByRole("button", { name: /^Open account/ }).click();
@@ -54,17 +54,17 @@ let t;
   ok(/Charter party bill of lading/.test(await main(col)) && /Weight certificate/.test(await main(col)), "the importer's file lists the charter party bill of lading and the weight certificate");
   await col.screenshot({ path: `${t.OUT}/transport-1-bulk.png`, fullPage: true });
 
-  // ---- LED panels from China by sea to Dammam, then by truck, under one multimodal bill
-  await opening("Ningbo Brightway Lighting Co., Ltd.", "export@brightway.example", "CN", ["940542000000"], async () => {
+  // ---- LED panels from China by sea to Poti, then by truck to Verkhny Lars, under one multimodal bill
+  await opening("Ningbo Brightway Lighting Co., Ltd.", "export@brightway.example", "CN", ["9405420039"], async () => {
     await col.getByRole("button", { name: /^(Land|Road)$/ }).click();
     await col.getByRole("button", { name: /^CPT/ }).click();
     await col.getByRole("button", { name: /^Open account/ }).click(); await col.waitForTimeout(300);
     const fbl = col.getByRole("button", { name: /^Multimodal bill of lading/ });
     ok(await fbl.count() > 0 && await col.getByRole("button", { name: /^Road consignment note \(CMR\)/ }).count() > 0, "by road, the opening asks for the truck's consignment note or one multimodal bill from origin");
     await fbl.click(); await col.waitForTimeout(300);
-    ok(/One multimodal bill of lading from origin covers the sea leg to the EAEU port and the road leg to the border/.test(await main(col)), "chosen, the form says what it means: both legs on one bill, its originals by courier or through the banks");
+    ok(/One multimodal bill of lading from origin covers the sea leg and the road leg on to the Russian border/.test(await main(col)), "chosen, the form says what it means: both legs on one bill, its originals by courier or through the banks");
   });
-  const mmId = await open("pogranichny");
+  const mmId = await open("verkhny_lars");
   { const st = await until(col, (x) => x.shipments.some((s) => s.id === mmId));
     const s = st.shipments.find((x) => x.id === mmId), list = items(st, mmId);
     ok(s?.multimodal === true && list.find((i) => i.type === "FBL")?.label.en === "Multimodal bill of lading" && !list.some((i) => i.type === "CMR"),

@@ -821,7 +821,7 @@ export function adviceDue(s: Shipment, set: BankSet, all: BankSet[] = []): boole
  * Sila); `ended`, where the bank sent them elsewhere.
  */
 export function docsWithBank(st: { bankSets?: Pick<BankSet, "shipment" | "to" | "acts" | "instruction">[] }, s: Pick<Shipment, "id" | "payment" | "collection" | "bank" | "collecting" | "bankSettled" | "bankDocs" | "bankRelease">):
-  { bank?: string; ask: "pay" | "accept" | "settle"; ended?: "returned" | "delivered" } | undefined {
+  { bank?: string; ask: "pay" | "accept" | "settle"; ended?: "returned" | "delivered"; refused?: true } | undefined {
   if (!throughBanks(s)) return undefined;
   // a bank not on Sila released them in its own system: the importer recorded it under the bank's reference
   if (s.bankRelease) return undefined;
@@ -834,7 +834,10 @@ export function docsWithBank(st: { bankSets?: Pick<BankSet, "shipment" | "to" | 
   // (paid, accepted, or released to the importer itself on the seller's instruction: it has them; money.ts)
   if (sets.some((x) => releasedToImporter(x))) return undefined;
   const ended = acts.includes("delivered") ? "delivered" as const : acts.includes("returned") ? "returned" as const : undefined;
-  return { bank: s.bank, ask, ...(ended ? { ended } : {}) };
+  // (the importer refused to pay or accept, its bank's advice of it the last word so far: the sale waits on it paying
+  // late or on the seller's instruction to the bank, URC 522 Art. 26)
+  const last = acts.at(-1), refused = !ended && (last === "unpaid" || last === "dishonoured");
+  return { bank: s.bank, ask, ...(ended ? { ended } : {}), ...(refused ? { refused: true as const } : {}) };
 }
 
 /** Whether a set is before its bank: the originals to receive, or its next act to record. */

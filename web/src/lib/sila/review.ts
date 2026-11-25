@@ -16,7 +16,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 // rules, the screening and the due diligence). Each line passed, found something, with how much it weighs (high: it
 // can't be right as given; medium: it needs a look), is for the reviewer to check by hand, or is still coming in.
 // Nothing here decides: every application waits for the reviewer. A Russian company's papers can't be checked with
-// their issuers (the Ministry of Industry and Trade's commercial registry has no public lookup, the FCS's list of licensed brokers is inside its
+// their issuers (the Ministry of Industry and Trade's commercial registry has no public lookup, the FCS's list of authorised signatories is inside its
 // e-services, the Chamber has neither): a paper that agrees with the registration and its own file is still the
 // reviewer's to check by hand, never a pass.
 
@@ -57,7 +57,7 @@ export function reviewOf(st: State, v: Verification, today = new Date().toISOStr
   return [...registrationLines(st, o, today, v), sanctionsLine(st, o, v, Date.parse(today)), ...diligenceLines(o)];
 }
 
-/** A Russian company's papers against what it registered, its licensed broker, and whether it is on Sila already. */
+/** A Russian company's papers against what it registered, its authorised signatory, and whether it is on Sila already. */
 function registrationLines(st: State, o: Org, today: string, v?: Verification): ReviewCheck[] {
   const out: ReviewCheck[] = [];
   const paper = (type: DocType) => st.papers.find((p) => p.org === o.id && p.type === type);
@@ -97,12 +97,12 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   if (o.kind === "broker") papered("CBL", o.ids.brokerLicence, "cbl");
   papered("SIG", undefined, "sig");
 
-  // a brokerage: its licence is the one its licensed broker holds (the paper itself is the row above)
+  // a brokerage: its licence is the one its authorised signatory holds (the paper itself is the row above)
   if (o.kind === "broker") {
     const lic = o.ids.brokerLicence, holder = Object.values(st.people).find((p) => p.org === o.id && !p.left && !!p.licence);
-    const label = b("Licensed broker", "Уполномоченный сотрудник");
+    const label = b("Authorised signatory", "Уполномоченный сотрудник");
     out.push(!lic
-      ? issue("licence", label, "high", b("No licence number registered", "Номер свидетельства не зарегистрирован"))
+      ? issue("licence", label, "high", b("No register entry given", "Номер записи в реестре не указан"))
       : holder && sameNumber(holder.licence, lic)
         ? pass("licence", label, fragment(msg("review.registrationLines.11", { lic: { code: `${lic}` }, holder: { text: holder.name } })))
         : issue("licence", label, "high", fragment(msg("review.registrationLines.12", { lic: { code: `${lic}` } }))));
@@ -119,7 +119,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
       ? b(`Commercial registration ${o.ids.cr} is ${owns(dupCr.name.en)} on Sila`, `Регистрационный номер ${o.ids.cr} принадлежит в Sila компании ${ruOf(dupCr.name)}`)
       : renderBi(msg("review.registrationLines.14", { brokerLicence: { code: `${o.ids.brokerLicence}` }, dupLic: { text: dupLic!.name, owns: true } })))
     : named ? sameNameLine(named)
-    : pass("unique", unique, b("No other company on Sila holds its registration, licence or name", "Ни у одной другой компании в Sila нет ее регистрации, свидетельства или наименования")));
+    : pass("unique", unique, b("No other company on Sila holds its registration, register entry or name", "Ни у одной другой компании в Sila нет ее регистрации, записи в реестре или наименования")));
   return out;
 }
 

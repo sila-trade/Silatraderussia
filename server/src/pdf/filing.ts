@@ -32,9 +32,9 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
     ["Customs broker", `${broker.name.en}${broker.ids.brokerLicence ? ` · ${broker.ids.brokerLicence}` : ""}`],
     ["Customs post", `${POSTS[s.post]?.name.en ?? s.post} · ${MODE[s.mode].en}`],
     ["Goods", `${s.goods.en} · ${(COUNTRY[s.origin.country] ?? { en: s.origin.country }).en}`],
-    // (prepared and approved by the same licensed broker is one act: its approval, the owner's decision of 2 November)
+    // (prepared and approved by the same authorised signatory is one act: its approval, the owner's decision of 2 November)
     ...(d.approvedBy && d.preparedBy === d.approvedBy ? [] : [["Prepared", `${who(d.preparedBy)}${d.preparedAt ? ` · ${day(d.preparedAt)}` : ""}`] as [string, string]]),
-    ["Approved by the licensed broker", d.approvedBy ? `${who(d.approvedBy)} · ${day(d.approvedAt)}` : "Not yet approved"],
+    ["Approved by the authorised signatory", d.approvedBy ? `${who(d.approvedBy)} · ${day(d.approvedAt)}` : "Not yet approved"],
   ];
   for (const [k, v] of facts) w.row([{ t: k, x: M, w: 150, color: MUTED }, { t: v, x: M + 160, w: A4.w - 2 * M - 160 }], 9.5);
   w.space(8);

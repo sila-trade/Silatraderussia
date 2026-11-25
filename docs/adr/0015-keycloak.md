@@ -7,7 +7,7 @@ mature, audited server that runs in Russia beside Sila and can later broker Gosu
 **Decision.**
 - **Keycloak authenticates people; Sila decides what they may do.** A realm `sila` holds each person's sign-in: the
   e-mail address (or a staff username), the password, the authenticator code and passkeys, brute-force protection.
-  Sila's database keeps the companies, the people at them, their seats and switches (admin, licensed broker), and maps
+  Sila's database keeps the companies, the people at them, their seats and switches (admin, authorised signatory), and maps
   each Keycloak user (`sub`) to its Sila user. Nothing about a company or a seat is kept in Keycloak.
 - **OpenID Connect, with the app server as the client.** Signing in is the authorization code flow with PKCE: the app
   server sends the browser to Keycloak's sign-in page (in Sila's look, Russian or English as the person chose), takes

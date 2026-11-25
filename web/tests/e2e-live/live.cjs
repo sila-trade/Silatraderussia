@@ -105,12 +105,12 @@ const photo = (shade) => {
   await sup.locator("input[type=file]").first().setInputFiles(path.join(OUT, "inv.pdf")); await sup.waitForTimeout(1500);
   ok(await sup.locator("#l0-desc").isVisible(), "the invoice asks for its goods lines");
   await sup.fill("#e-number", "NB-INV-26-0091"); await sup.selectOption("#e-currency", "USD");
-  await sup.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sup.locator("#l0-hs").count()) await sup.fill("#l0-hs", "940542000000"); await sup.fill("#l0-qty", "2400"); await sup.fill("#l0-unitPrice", "9.80"); await sup.selectOption("#l0-origin", "CN");
+  await sup.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sup.locator("#l0-hs").count()) await sup.fill("#l0-hs", "9405420039"); await sup.fill("#l0-qty", "2400"); await sup.fill("#l0-unitPrice", "9.80"); await sup.selectOption("#l0-origin", "CN");
   const lines = await sup.locator("[id^=l][id$=-desc]").count();
   await sup.getByRole("button", { name: "Add a line" }).click();
   const signInv = sup.getByRole("button", { name: /Sign and send into the file/ });
   ok(await signInv.isDisabled() && /Line \d+: a description/.test(await sup.locator("[role=dialog]").innerText()), "an empty line holds the signature, and says why");
-  await sup.fill(`#l${lines}-desc`, "LED driver units"); if (await sup.locator(`#l${lines}-hs`).count()) await sup.fill(`#l${lines}-hs`, "850440900000");
+  await sup.fill(`#l${lines}-desc`, "LED driver units"); if (await sup.locator(`#l${lines}-hs`).count()) await sup.fill(`#l${lines}-hs`, "8504409100");
   await sup.fill(`#l${lines}-qty`, "400"); await sup.fill(`#l${lines}-unitPrice`, "3.25");
   // (a line without its origin: a certificate of origin is then needed; each line giving it, which the signature
   // certifies, none: ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
@@ -228,7 +228,7 @@ const photo = (shade) => {
   // ---- Sila adds the head of a customs post, who accepts the invitation and works in customs
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1000);
   // (by its full name: a brokerage's name or its "Customs broker" says Customs too, and has "Add a person" as well)
-  await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("General Administration of Customs"); await adm.waitForTimeout(300);
+  await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("Federal Customs Service"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: "Customs" }).filter({ has: adm.getByRole("button", { name: "Add a person" }) }).first().getByRole("button", { name: "Add a person" }).click(); await adm.waitForTimeout(300);
   await adm.fill("#m-name", "Stepan Gusev"); await adm.fill("#m-email", "s.gusev@customs.example"); await adm.fill("#m-title", "Head of post");
   await adm.selectOption("#m-post", { index: 1 });

@@ -16,7 +16,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Zhongshan Brightway Lighting Co., Ltd."); await col.fill("#new-email", "export@brightway-led.example"); await col.selectOption("#new-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["940542000000"]);
+  await t.pickGoods(col, ["9405420039"]);
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Air$/ }).click();
   await col.getByRole("button", { name: /^CIP/ }).click();
@@ -36,7 +36,7 @@ let t;
   const sp = await page("supplier"); sp.link = tok;
 
   // the supplier's proforma, its invoice for the repair and its packing list
-  await t.proformaOnLink(sp, tok, "Liang Wei", { number: "BW-PI-26-0702", desc: "LED test bench, repaired", hs: "940542000000", qty: 1, unitPrice: 4200, origin: "CN", bank: "Bank of China, Zhongshan Branch", bic: "BKCHCNBJ45A" });
+  await t.proformaOnLink(sp, tok, "Liang Wei", { number: "BW-PI-26-0702", desc: "LED test bench, repaired", hs: "9405420039", qty: 1, unitPrice: 4200, origin: "CN", bank: "Bank of China, Zhongshan Branch", bic: "BKCHCNBJ45A" });
   const docOnLink = async (name, fill) => {
     if (!(await openOnLink(sp, tok, name))) return ok(false, `the supplier's link has no ${name.toLowerCase()} to upload: ${(await main(sp)).split("\n").slice(0, 20).join(" / ")}`);
     await fill();
@@ -44,7 +44,7 @@ let t;
   };
   await docOnLink("Commercial invoice", async () => {
     await sp.fill("#e-number", "BW-INV-26-0702"); await sp.fill("#e-date", day(-2)); await sp.selectOption("#e-currency", "USD");
-    await sp.fill("#l0-desc", "LED test bench, repaired"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542000000"); await sp.fill("#l0-qty", "1"); await sp.fill("#l0-unitPrice", "4200");
+    await sp.fill("#l0-desc", "LED test bench, repaired"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9405420039"); await sp.fill("#l0-qty", "1"); await sp.fill("#l0-unitPrice", "4200");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
     await t.certifyOrigin(sp);
   });

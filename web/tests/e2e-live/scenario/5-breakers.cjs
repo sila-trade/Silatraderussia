@@ -4,7 +4,7 @@
 // forwarder's house air waybill. The supplier signs up from its link and Sila verifies it; it changes the bank account
 // on its invoices in its settings, on its record from then. The airport's officer asks the exporter for its
 // export declaration, which Sila compares with the invoice. Mayak shares the documents with its bank by link, which
-// presents them outside Sila; the broker adds the delivery order from the cargo terminal; the licensed broker approves
+// presents them outside Sila; the broker adds the delivery order from the cargo terminal; the authorised signatory approves
 // the declaration, Sila's last step, files it, and records Minpromtorg's clearance from its notice.
 const { stage } = require("./kit.cjs");
 const { flows } = require("./flows.cjs");

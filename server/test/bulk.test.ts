@@ -57,12 +57,12 @@ describe("bulk on a chartered vessel", () => {
     const bl = item(id, "BL")!;
     // (issued by the master or the owners' agent, uploaded as issued: no containers)
     FORM.submitDocument(st, { org: bl.owner, person: Object.values(st.people).find((x) => x.org === bl.owner)!.id }, id, bl.key, pdf("cpbl"), "link", undefined,
-      { number: "CP-26-0412", date: "2026-10-12", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000 });
+      { number: "CP-26-0412", date: "2026-10-12", vessel: "MV Baltic Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000 });
     const row = () => againstTerms(st, file(id)).find((r) => r.label.en === "Charter party");
     expect(row()).toMatchObject({ ok: false });
     expect(row()?.detail.en).toMatch(/subject to a charter party, as a charter party bill of lading must/);
     FORM.submitDocument(st, { org: bl.owner, person: Object.values(st.people).find((x) => x.org === bl.owner)!.id }, id, bl.key, pdf("cpbl-2"), "link", undefined,
-      { number: "CP-26-0412", date: "2026-10-12", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000, charterParty: "2026-09-02" });
+      { number: "CP-26-0412", date: "2026-10-12", vessel: "MV Baltic Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000, charterParty: "2026-09-02" });
     expect(row()).toMatchObject({ ok: true });
     expect(row()?.detail.en).toBe("The bill is subject to the charter party dated 2 Sept 2026");
   });

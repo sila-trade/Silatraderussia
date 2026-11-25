@@ -48,7 +48,7 @@ describe("the named place by the rule", () => {
   });
 
   it("is filled as the file opens, in both languages, and the place the importer named stays", () => {
-    const road = open({ mode: "land", country: "SA", exporter: "najd", post: "verkhny_lars", incoterm: "DPU", billKind: undefined });
+    const road = open({ mode: "land", country: "TR", exporter: "toros", post: "verkhny_lars", incoterm: "DPU", billKind: undefined });
     expect(file(road)).toMatchObject({ incoterm: `DPU ${premises().en}`, termsFrom: "opening", termsPlace: premises() });
     expect(file(road).termsCode).toBeUndefined();
     expect(termsWords(file(road))).toEqual({ en: `DPU ${premises().en}` });
@@ -62,7 +62,7 @@ describe("the named place by the rule", () => {
   });
 
   it("gives way to the invoice's own place under a rule naming a place of destination", () => {
-    const id = open({ mode: "land", country: "SA", exporter: "najd", post: "pogranichny", incoterm: "DDP", billKind: undefined });
+    const id = open({ mode: "land", country: "TR", exporter: "toros", post: "verkhny_lars", incoterm: "DDP", billKind: undefined });
     const inv = file(id).checklist.find((i) => i.type === "INV" && !i.part && !i.question)!;
     FORM.submitDocument(st, as(file(id).exporter), id, inv.key, pdf("inv"), "link", undefined,
       { number: "INV-1", currency: "USD", incoterm: "DDP Khimki, Block 4", total: 10000 } as Entered);

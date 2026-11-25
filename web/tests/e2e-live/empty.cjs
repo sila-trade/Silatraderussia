@@ -36,7 +36,7 @@ const out = [];
   // ---- and brings in the head of a customs post, who accepts and works in customs
   await adm.goto(`${B}/admin/organisations/`); await adm.waitForTimeout(1000);
   // (by its full name: a brokerage's name or its "Customs broker" says Customs too, and has "Add a person" as well)
-  await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("General Administration of Customs"); await adm.waitForTimeout(300);
+  await adm.getByPlaceholder("Search by name, e-mail or identifier").fill("Federal Customs Service"); await adm.waitForTimeout(300);
   await adm.locator("tr").filter({ hasText: "Customs" }).filter({ has: adm.getByRole("button", { name: "Add a person" }) }).first().getByRole("button", { name: "Add a person" }).click(); await adm.waitForTimeout(300);
   await adm.fill("#m-name", "Stepan Gusev"); await adm.fill("#m-email", "s.gusev@customs.example"); await adm.fill("#m-title", "Head of post");
   const post = "spb";
@@ -66,7 +66,7 @@ const out = [];
     return ask;
   };
   const brk = await page();
-  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "1127847518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "orlov@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
+  ok(await register(brk, /Customs brokerage/, { name: "Oazis Customs Clearance", cr: "1127847518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "0417/00", person: "Kirill Morozov", role: "Authorised signatory", personEmail: "orlov@oazis.example", pw: BRK }), "a brokerage registers and is asked to confirm its e-mail");
   ok(/\/broker\//.test(brk.url()) && /Oazis/.test(await brk.locator("body").innerText()), "it confirms and lands in the broker workspace");
 
   const imp = await page();
@@ -89,8 +89,8 @@ const out = [];
     }
     return n;
   };
-  ok(await papers(imp, IMP, "/trade", { cr: "1127847412233", licence: "IL-2026-120044" }) === 4, "the importer finishes registering with its four papers");
-  ok(await papers(brk, BRK, "/broker", { cr: "1127847518804", licence: "CB-2026-0417" }) === 4, "the brokerage finishes registering with its four papers");
+  ok(await papers(imp, IMP, "/trade", { cr: "1127847412233", licence: "POA-2026-0112" }) === 2, "the importer finishes registering with its two papers");
+  ok(await papers(brk, BRK, "/broker", { cr: "1127847518804", licence: "0417/00" }) === 3, "the brokerage finishes registering with its three papers");
   await imp.screenshot({ path: `${OUT}/empty-1-papers.png`, fullPage: true });
 
   // ---- Sila's reviewer verifies both, signed
@@ -124,7 +124,7 @@ const out = [];
   await imp.getByRole("button", { name: /A new supplier/ }).click();
   await imp.fill("#new-name", "Ningbo Brightway Lighting Co., Ltd."); await imp.fill("#new-email", "export@brightway.example"); await imp.selectOption("#new-country", "CN");
   await imp.getByRole("button", { name: /^Continue/ }).click(); await imp.waitForTimeout(400);
-  await pickGoods(imp, ["940542000000"]); // LED luminaires
+  await pickGoods(imp, ["9405420039"]); // LED luminaires
   await imp.getByRole("button", { name: /^Continue/ }).click(); await imp.waitForTimeout(400);
   await imp.getByRole("button", { name: /^Sea$/ }).click();
   await imp.getByRole("button", { name: /^CFR/ }).click();
@@ -185,7 +185,7 @@ const out = [];
   // the deal first (TRADE-FLOWS S3): its proforma invoice, with the bank it is paid through; the rest follows it
   ok(await open("Proforma invoice"), "the supplier's link asks for its proforma invoice first");
   await sp.fill("#e-number", "BW-PI-26-0117"); await sp.fill("#e-date", day(-3)); await sp.selectOption("#e-currency", "USD");
-  await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542000000");
+  await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9405420039");
   await sp.fill("#l0-qty", "2400"); await sp.fill("#l0-unitPrice", "9.80");
   if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN").catch(() => sp.fill("#l0-origin", "CN"));
   if (await sp.locator("#e-payBank").count()) { await sp.fill("#e-payBank", "Bank of Ningbo"); await sp.fill("#e-payBic", "BKNBCN2N"); await sp.fill("#e-payAccount", "7182 5560 3301 4497"); }
@@ -197,7 +197,7 @@ const out = [];
   ok(await open("Commercial invoice"), "then its link asks for the commercial invoice");
   await sp.fill("#e-number", "BW-INV-26-0117"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
   if (await sp.locator("#e-incoterm").count()) { await sp.selectOption("#e-incoterm-rule", "CFR"); await sp.fill("#e-incoterm", "Saint Petersburg"); }
-  await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542000000");
+  await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9405420039");
   await sp.fill("#l0-qty", "2400"); await sp.fill("#l0-unitPrice", "9.80");
   if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN").catch(() => sp.fill("#l0-origin", "CN"));
   // (the invoice certifies the goods' origin: ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
@@ -323,14 +323,14 @@ const out = [];
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.filter(before).every((i) => i.state === "checked"), `every document the declaration is made from is in and checked (${rs?.checklist.filter((i) => before(i) && i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
-  // (a licensed broker approves and signs the sheet as Sila fills it in: nothing to prepare; the owner, 2 November)
-  { const send = brk.getByRole("button", { name: /Prepare the declaration|Send to a licensed broker to sign/ }); if (await send.count()) { await send.click(); await brk.waitForTimeout(1500); } }
+  // (an authorised signatory approves and signs the sheet as Sila fills it in: nothing to prepare; the owner, 2 November)
+  { const send = brk.getByRole("button", { name: /Prepare the declaration|Send to an authorised signatory to sign/ }); if (await send.count()) { await send.click(); await brk.waitForTimeout(1500); } }
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
   { const anyway = brk.getByRole("button", { name: /Prepare it anyway|Send it anyway/ }); if (await anyway.count()) { await anyway.click(); await brk.waitForTimeout(1500); } }
   await brk.getByRole("button", { name: /Approve and sign/ }).click();
   await signHere(brk, BRK, /Approve declaration/); await brk.waitForTimeout(1500);
   const approved = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
-  ok(approved.shipments.find((x) => x.id === fileId)?.declaration.state === "approved", "the licensed broker approves the declaration sheet, signed, ready to file in the customs system: Sila's last step");
+  ok(approved.shipments.find((x) => x.id === fileId)?.declaration.state === "approved", "the authorised signatory approves the declaration sheet, signed, ready to file in the customs system: Sila's last step");
   await brk.screenshot({ path: `${OUT}/empty-7-declaration.png`, fullPage: true });
   // the filing package to attach in the customs system: Sila's own PDF, made from the documents' files, kept and verifiable
   await brk.goto(`${B}/broker/package/?id=${fileId}`); await brk.waitForTimeout(1800);

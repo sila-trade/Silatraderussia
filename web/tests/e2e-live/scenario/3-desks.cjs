@@ -4,7 +4,7 @@
 // to the bank's order, naming its agent at Saint Petersburg; the documents reach the bank with the last of them; Prostor shares
 // the shipping documents with Baltic Trade Bank, which examines and pays in its own system; customs' valuation officer asks the
 // broker a question; the shipping agent issues the delivery order; Prostor records the bank's release of the documents;
-// the licensed broker approves the declaration, Sila's last step.
+// the authorised signatory approves the declaration, Sila's last step.
 const { stage } = require("./kit.cjs");
 const { flows } = require("./flows.cjs");
 const C = require("./cast.cjs");

@@ -54,7 +54,7 @@ describe("run G", () => {
     expect(told.map((m) => [m.subject.en, m.lines?.map((l) => l.en)])).toEqual([[expect.stringMatching(/corrected the shipment.s details/), ["Tariff code: 6907 21 100 0 → 6907 22 100 0"]]]);
   });
 
-  it("a licensed broker signing in one go sees what the checks only flag before it signs: a container whose check digit fails", () => {
+  it("an authorised signatory signing in one go sees what the checks only flag before it signs: a container whose check digit fails", () => {
     const s = st.shipments.find((x) => x.mode === "sea" && !!x.broker && x.declaration.state === "not_ready" && x.checklist.some((i) => ["BL", "SWB"].includes(i.type) && !!i.doc)
       && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
@@ -67,7 +67,7 @@ describe("run G", () => {
     expect(card.sign?.flagged.map((x) => x.en)).toContainEqual(expect.stringMatching(/^Container ASLU1178013 on the .+: its check digit should be 8$/));
   });
 
-  it("a licensed broker's signing never waits for the delivery order: every other document in, every document is in for it (D381)", () => {
+  it("an authorised signatory's signing never waits for the delivery order: every other document in, every document is in for it (D381)", () => {
     const s = st.shipments.find((x) => x.mode === "sea" && !!x.broker && x.declaration.state === "not_ready" && x.checklist.some((i) => i.type === "DO" && isOpen(i))
       && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;

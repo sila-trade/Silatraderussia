@@ -11,7 +11,7 @@ import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // By sea and air the customs system takes a declaration only after arrival, against the delivery order the shipping agent issues
-// then. The broker prepares it before: as soon as everything it is made from is in and checked. The licensed broker
+// then. The broker prepares it before: as soon as everything it is made from is in and checked. The authorised signatory
 // approves it, and it is filed, against the order.
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -43,7 +43,7 @@ beforeEach(() => {
 });
 
 describe("the declaration before the goods arrive (preliminary declaration, ТК ЕАЭС ст. 114)", () => {
-  it("is prepared without the delivery order, and the licensed broker signs it as soon as it is", () => {
+  it("is prepared without the delivery order, and the authorised signatory signs it as soon as it is", () => {
     const s = file();
     expect(isOpen(s.checklist.find((i) => i.type === "DO")!)).toBe(true);
     expect(preparable(s)).toBe(true);

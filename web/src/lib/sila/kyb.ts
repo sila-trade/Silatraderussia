@@ -194,7 +194,7 @@ export function extractFields(read: { number?: string; date?: string; issuingBod
 
 /**
  * The company's own verification, turned down by Sila's reviewer and not given again yet: the latest refusal (a person's
- * licence check aside). Once it uploads a paper again, a new review opens (actions.ts attachToVerification).
+ * power-of-attorney check aside). Once it uploads a paper again, a new review opens (actions.ts attachToVerification).
  */
 export function turnedDown(st: Pick<State, "verifications">, o: Pick<Org, "id" | "verified">): Verification | undefined {
   if (o.verified !== "unverified") return undefined;

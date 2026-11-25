@@ -112,6 +112,6 @@ export function signKindWords(tone: "company" | "broker" | "gov" | "admin" | "da
     : { kind: b("Company signature", "Подпись компании"), warn: b("This can't be undone.", "Это нельзя отменить.") };
   if (tone === "gov") return { kind: official };
   if (tone === "admin") return { kind: b("Operator act · Sila operations", "Действие оператора · Sila") };
-  if (tone === "broker") return { kind: b("Licensed broker's signature", "Подпись таможенного представителя") };
+  if (tone === "broker") return { kind: b("Authorised signatory's signature", "Подпись уполномоченного сотрудника") };
   return { kind: b("Company signature", "Подпись компании") };
 }

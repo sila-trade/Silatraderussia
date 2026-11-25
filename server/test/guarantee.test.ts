@@ -45,9 +45,10 @@ describe("the bank's shipping guarantee", () => {
     expect(canRecordGuarantee(st, file(), imp)).toBe(true);
     expect(canRecordGuarantee(st, file(), broker)).toBe(false);
     expect([planOf("kap").primary?.kind, planOf("kap").secondary?.kind]).toContain("guarantee");
-    // until then the delivery order waits for an original, and the declaration for the bank's release
+    // until then the delivery order waits for an original; the declaration doesn't wait for the bank (ТК ЕАЭС ст. 80
+    // п. 6, ст. 108 п. 3: made on the copies the file holds)
     expect(billAtBank(st, file()).map((b) => b.code)).toEqual(["bill_at_bank"]);
-    expect(codes(broker)).toContain("bank_documents");
+    expect(codes(broker)).not.toContain("bank_documents");
   });
 
   it("is recorded once by the importer under the bank's reference: the delivery order and the declaration go ahead on it", () => {
@@ -60,9 +61,8 @@ describe("the bank's shipping guarantee", () => {
     expect(file().events.some((e) => /recorded Severny Kapital Bank's shipping guarantee to the carrier.*QB-SG-77/.test(e.action.en))).toBe(true);
     // the delivery order no longer waits for an original bill
     expect(billAtBank(st, file())).toEqual([]);
-    // the broker approves from the copies: customs' to accept, against the importer's undertaking
+    // the broker approves from the copies, as it could before the guarantee
     expect(refusals(approveBlockers(st, file(), broker)).map((b) => b.code)).not.toContain("bank_documents");
-    expect(codes(broker)).toContain("originals_later");
     // the workflow reads it as what the delivery order and the approval may follow
     expect([...observe(st, file(), ARRIVED)]).toContain("guarantee");
     // the broker is told, without the bank's name, and sees the guarantee without it

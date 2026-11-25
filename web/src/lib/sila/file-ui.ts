@@ -82,7 +82,7 @@ export const FILE_UI = {
   keyFacts: b("Key facts", "Ключевые сведения"),
   leavesAround: b("Leaves around", "Отправляется около"),
   leftOn: b("Left on", "Отправлено"),
-  licence: b("Licence", "Лицензия"),
+  licence: b("Register no.", "Номер в реестре"),
   messages: b("Messages", "Сообщения"),
   multimodalBillOfLadingFrom: b("Multimodal bill of lading from origin", "Мультимодальный коносамент от места отправления"),
   newVersion: b("New version", "Новая версия"),

@@ -265,6 +265,8 @@ jobs:
           --health-cmd "pg_isready -U sila" --health-interval 5s --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://sila:sila@127.0.0.1:5432/sila_live
+      # the live suites drive the screens and read the e-mails by their English words (home.ts HOME.language)
+      NEXT_PUBLIC_SILA_LANG: en
       APP_SECRET: ci-only-secret-ci-only-secret-0123456789abcdef  # secret-scan: test
       PUBLIC_URL: http://localhost:8080
       TEST_ROUTES: "true"
@@ -289,7 +291,7 @@ jobs:
         # a production build: the job's NODE_ENV is the server's, and Next refuses to prerender under "development"
         env:
           NODE_ENV: production
-        run: npm ci --include=dev && NEXT_PUBLIC_SILA_MODE=live npm run build && mv out out-live
+        run: npm ci --include=dev && NEXT_PUBLIC_SILA_MODE=live NEXT_PUBLIC_SILA_LANG=en npm run build && mv out out-live
       - name: A local chain with SilaAnchor (settings to a file, not the log)
         working-directory: contracts
         run: |

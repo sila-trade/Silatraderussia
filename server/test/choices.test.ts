@@ -83,7 +83,7 @@ describe("how the goods travel, after opening", () => {
     COMMANDS.correctDetails(st, imp, id, { billKind: "paper" });
     COMMANDS.setCarriage(st, imp, id, { bulk: true });
     const bl = item(id, "BL")!;
-    FORM.submitDocument(st, as(bl.owner), id, bl.key, pdf("cpbl"), "link", undefined, { number: "CP-1", date: "2026-09-30", vessel: "MV Gulf Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000 });
+    FORM.submitDocument(st, as(bl.owner), id, bl.key, pdf("cpbl"), "link", undefined, { number: "CP-1", date: "2026-09-30", vessel: "MV Baltic Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000 });
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { bulk: false }))).toBe("transport_in");
   });
 
@@ -311,7 +311,7 @@ describe("documents beyond the law's", () => {
     FORM.submitDocument(st, sup, id, keyOf(id, "INV"), pdf("inv"), "link", undefined, { number: "NB-INV-26-0818", currency: "USD", total: 9000 });
     expect(file(id).refs.invoice).toBe("NB-INV-26-0818");
     // an inspection company asked by its e-mail: on the file by what it is asked, never sent the invoice
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Services", email: "ops@gorizont-inspection.example", country: "RU" });
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Baltic Inspection Services", email: "ops@gorizont-inspection.example", country: "RU" });
     const insp = file(id).checklist.find((i) => i.type === "INSPECTION")!.owner;
     const seen = (org: string) => viewFor(st, org).shipments.find((x) => x.id === id)!;
     expect(seen(insp).refs.invoice).toBeUndefined();
@@ -379,12 +379,12 @@ describe("documents beyond the law's", () => {
     proforma(id);
     const orgs = () => Object.keys(st.orgs).length, before = orgs();
     // what Sila won't take is refused before anything is recorded of the company
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "not an address", country: "RU" }))).toBe("no_company");
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "CR", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }))).toBe("company_paper");
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }))).toBe("no_name");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Baltic Inspection Co", email: "not an address", country: "RU" }))).toBe("no_company");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "CR", { name: "Baltic Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }))).toBe("company_paper");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "OTHER", { name: "Baltic Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }))).toBe("no_name");
     expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Ourselves", email: st.orgs.gorizont.email, country: "RU" }))).toBe("not_on_file");
     expect(orgs()).toBe(before);
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" });
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Baltic Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" });
     const insp = Object.values(st.orgs).find((o) => o.email === "ops@gorizont-inspection.example")!;
     // a company of no profile (not a supplier), asked on the file by its link, e-mailed for it
     expect(insp).toMatchObject({ kind: "trading", member: false });
@@ -394,7 +394,7 @@ describe("documents beyond the law's", () => {
     expect(asked(id, insp.id)).toContain(it.key);
     expect(told(insp.id, /Gorizont Trade asks you for a document/)).toBe(true);
     // asked again by the same e-mail: the same company, already asked
-    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection", email: "OPS@gorizont-inspection.example", country: "RU" }))).toBe("already_asked");
+    expect(refusal(() => COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Baltic Inspection", email: "OPS@gorizont-inspection.example", country: "RU" }))).toBe("already_asked");
     expect(orgs()).toBe(before + 1);
     // on the file by what it is asked: not one of its parties, nobody hands it documents, and it asks only who asked it
     expect(fileParties(file(id))).toContain(insp.id);
@@ -417,7 +417,7 @@ describe("documents beyond the law's", () => {
     // its view of the file: what it was asked and the step that asked it, no price, no other request, nobody else's
     const v = viewFor(st, insp.id), f = v.shipments.find((x) => x.id === id)!;
     expect(f.checklist.map((i) => i.key)).toEqual([it.key]);
-    expect(f.events.map((e) => e.action.en)).toEqual(["Gorizont Trade asked Gulf Inspection Co for the inspection certificate"]);
+    expect(f.events.map((e) => e.action.en)).toEqual(["Gorizont Trade asked Baltic Inspection Co for the inspection certificate"]);
     expect(f.docs).toEqual([]);
     expect(f.lines.every((l) => l.value === 0 && l.unitPrice === 0)).toBe(true);
     expect(v.requests.filter((r) => r.shipment === id).map((r) => r.to)).toEqual([insp.id]);
@@ -430,7 +430,7 @@ describe("documents beyond the law's", () => {
     expect(seesDoc(st, file(id), "ningbo", cert)).toBe(false);
     expect(viewFor(st, insp.id).shipments.find((x) => x.id === id)!.docs).toEqual([cert]);
     // the supplier may ask it too, by the same e-mail: then it is asked by the supplier as well
-    COMMANDS.askDocument(st, sup, id, "OTHER", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }, "Loading supervision report");
+    COMMANDS.askDocument(st, sup, id, "OTHER", { name: "Baltic Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" }, "Loading supervision report");
     expect(file(id).checklist.find((i) => i.label.en === "Loading supervision report")).toMatchObject({ owner: insp.id, asker: "ningbo" });
     expect(askableOf(st, file(id), as(insp.id)).sort()).toEqual(["gorizont", "ningbo"]);
     // the steps: what the supplier was asked under its documents; what another company was asked in a step of its own
@@ -615,7 +615,7 @@ describe("a document asked of an outside company", () => {
 
   it("asked by the importer, it knows the importer and not the supplier", () => {
     const id = open();
-    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Gulf Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" });
+    COMMANDS.askDocument(st, imp, id, "INSPECTION", { name: "Baltic Inspection Co", email: "ops@gorizont-inspection.example", country: "RU" });
     const insp = Object.values(st.orgs).find((o) => o.email === "ops@gorizont-inspection.example")!;
     const f = viewFor(st, insp.id).shipments.find((x) => x.id === id)!;
     expect([f.importer, f.exporter]).toEqual(["gorizont", ""]);

@@ -109,7 +109,7 @@ describe("the certificate of origin under the EAEU Customs Code, Art. 108", () =
     // and the importer's file says it under its step, as a price difference is (plan.ts)
     const lead = () => importerLead(id);
     expect(lead()).toContain("The invoice's origin differs from the file: Vietnam on the invoice, China when the file was opened. If the invoice is right, correct the file's origin; if not, ask for a corrected commercial invoice.");
-    // and the licensed broker sees it under the signing step, as a price difference, before declaring the origin
+    // and the authorised signatory sees it under the signing step, as a price difference, before declaring the origin
     // (on signing, the declaration taken as prepared: declaration-card.ts aheadAll)
     const signing = () => approveBlockers(st, { ...file(id), declaration: { ...file(id).declaration, state: "draft" } }, broker).filter((x) => x.code === "flagged").map((x) => x.reason.en);
     expect(signing()).toContain("Vietnam on the invoice, China when the file was opened");
@@ -396,7 +396,7 @@ describe("what the file's checks leave open reaches every reader from one list (
     // the importer's step says it, with what to do (plan.ts, from open.ts)
     const lead = () => importerLead(id);
     expect(lead()).toContain("The codes on the documents differ from the file's: ");
-    // the licensed broker sees it under the signing step, never holding it
+    // the authorised signatory sees it under the signing step, never holding it
     const signing = () => approveBlockers(st, { ...file(id), declaration: { ...file(id).declaration, state: "draft" } }, broker);
     expect(signing().filter((x) => x.code === "flagged").map((x) => x.check)).toContain("declared");
     // the importer has something to do on the file
@@ -413,7 +413,7 @@ describe("what the file's checks leave open reaches every reader from one list (
     expect(signing().some((x) => x.check === "declared")).toBe(false);
   });
 
-  it("a difference is decided once the licensed broker approves the declaration: nothing asks to correct the file's codes after (manual run E1 again)", () => {
+  it("a difference is decided once the authorised signatory approves the declaration: nothing asks to correct the file's codes after (manual run E1 again)", () => {
     const id = open();
     invoice(id, [fans({ ...weighed, hs: "8414592000" })]);
     expect(importerLead(id)).toContain("The codes on the documents differ from the file's: ");

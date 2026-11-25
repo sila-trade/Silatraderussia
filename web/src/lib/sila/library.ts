@@ -40,7 +40,7 @@ export const LIBRARY: LibraryEntry[] = [
   // transport and title
   E("BL", "transport", "checked", b("Bill of lading", "Коносамент"), b("B/L", "Коносамент"),
     b("The carrier's receipt and contract of carriage for sea freight, as a scanned original.", "Расписка перевозчика и договор морской перевозки, в виде скана оригинала."),
-    b("Required for sea imports; the import-licence holder must be named as consignee.", "Требуется при ввозе морем.")),
+    b("Required for sea imports; the importer is named as consignee, or the bill is endorsed to it.", "Требуется при ввозе морем; грузополучателем указан импортер, или коносамент передан ему индоссаментом.")),
   E("EBL", "transport", "title", b("Electronic bill of lading (eBL)", "Электронный коносамент (eBL)"), b("eBL", "eBL"),
     b("A carrier-issued bill of lading that moves electronically: one holder at a time, endorsed and transferred, surrendered for delivery.", "Коносамент перевозчика в электронной форме: один держатель в каждый момент, индоссируется и передается, сдается для выдачи груза."),
     b("Surrendered to the carrier's agent in Russia, who issues the delivery order.", "Сдается агенту перевозчика в России, который выдает деливери-ордер.")),
@@ -276,7 +276,7 @@ export const LIBRARY: LibraryEntry[] = [
   // customs and port
   E("DECL", "customs", "signed", b("Customs declaration", "Декларация на товары"), b("Declaration", "Декларация"),
     b("The declaration filed in the customs system, with its reference numbers.", "Декларация, поданная в информационную систему таможни, с ее регистрационными номерами."),
-    b("Filed by the licensed broker; recorded in the file.", "Подается таможенным представителем; записывается в досье.")),
+    b("Filed by the authorised signatory; recorded in the file.", "Подается таможенным представителем; записывается в досье.")),
   E("CHECKREP", "customs", "signed", b("Sila check report", "Отчет о проверке Sila"), b("Check report", "Отчет о проверке"),
     b("One page with every check on the file and the verification numbers of the documents behind it.", "Одна страница со всеми проверками по досье и номерами проверки документов, на которых они основаны."),
     b("Attached to the declaration.", "Прилагается к декларации.")),

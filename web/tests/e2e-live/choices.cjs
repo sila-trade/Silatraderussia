@@ -58,7 +58,7 @@ let t;
   };
 
   // ---- rice from India, CFR: the supplier charters the vessel, and says so from its link
-  const rice = await opening({ name: "Kohinoor Agro Exports Pvt. Ltd.", email: "exports@kohinoor-agro.example", country: "IN", codes: ["100630000000"], terms: /^CFR/, pay: /^Open account/ });
+  const rice = await opening({ name: "Kohinoor Agro Exports Pvt. Ltd.", email: "exports@kohinoor-agro.example", country: "IN", codes: ["1006309809"], terms: /^CFR/, pay: /^Open account/ });
   let st = await until(col, (x) => !!fileOf(x, rice));
   const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Kohinoor"));
   const sp = await page("supplier"); sp.link = st.requests.find((r) => r.shipment === rice && r.to === sup?.id)?.token;
@@ -94,11 +94,11 @@ let t;
   ok(fileOf(st, rice)?.originals?.how === "telex" && !fileOf(st, rice)?.order?.change, `the supplier accepts it: the telex release stands (${JSON.stringify(fileOf(st, rice)?.originals)})`);
 
   // ---- LED panels on open account: the supplier holds the original bills, and has the bill released by telex at release
-  const leds = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["940542000000"], terms: /^CIF/, pay: /^Open account/ });
+  const leds = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["9405420039"], terms: /^CIF/, pay: /^Open account/ });
   st = await until(col, (x) => !!fileOf(x, leds));
   const sup2 = Object.values(st.orgs).find((o) => o.name.en.startsWith("Ningbo Brightway"));
   const sp2 = await page("supplier2"); sp2.link = st.requests.find((r) => r.shipment === leds && r.to === sup2?.id)?.token;
-  await t.proformaOnLink(sp2, sp2.link, "Chen Hao", { number: "BW-PI-26-1027", desc: "LED panel lights, 600 x 600 mm", hs: "940542000000", qty: 2400, unitPrice: 31, origin: "CN", bank: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "6217 0040 0000 8812 1027" });
+  await t.proformaOnLink(sp2, sp2.link, "Chen Hao", { number: "BW-PI-26-1027", desc: "LED panel lights, 600 x 600 mm", hs: "9405420039", qty: 2400, unitPrice: 31, origin: "CN", bank: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "6217 0040 0000 8812 1027" });
   if (await openOnLink(sp2, sp2.link, "Bill of lading")) {
     for (const [sel, v] of [["#e-number", "OOLU2610271"], ["#e-date", day(-1)], ["#e-vessel", "OOCL NINGBO"], ["#e-voyage", "027W"], ["#e-container", "OOLU2610278"], ["#e-packages", "400"], ["#e-grossKg", "8100"]]) if (await sp2.locator(sel).count()) await sp2.fill(sel, v);
     if (await sp2.locator("#e-pol").count() && !(await sp2.locator("#e-pol").inputValue()).trim()) await t.pickPort(sp2, "Ningbo").catch(() => {});
@@ -125,7 +125,7 @@ let t;
   ok(st.notices.some((n) => /released by telex/.test(n.title.en)), "the importer hears the bill is released by telex");
 
   // ---- the importer moves a file from sea to air before the bill is in
-  const air = await opening({ name: "Shenzhen Rapid Electronics Co., Ltd.", email: "sales@rapid-elec.example", country: "CN", codes: ["940542000000"], terms: /^CPT/, pay: /^Open account/ });
+  const air = await opening({ name: "Shenzhen Rapid Electronics Co., Ltd.", email: "sales@rapid-elec.example", country: "CN", codes: ["9405420039"], terms: /^CPT/, pay: /^Open account/ });
   await details(air, async () => {
     await col.selectOption("#cd-mode", "air");
     await col.selectOption("#cd-post", "airport");
@@ -136,7 +136,7 @@ let t;
       `the importer moves the goods to air freight: an air waybill in place of the bill of lading (${s?.checklist.map((i) => i.label.en).join(", ")})`); }
 
   // ---- no broker yet: the importer leaves the clearance to its forwarder from the file
-  const clr = await opening({ name: "Guangzhou Lumen Trading Co., Ltd.", email: "trade@lumen-gz.example", country: "CN", codes: ["940542000000"], terms: /^FOB/, pay: /^Open account/, later: true });
+  const clr = await opening({ name: "Guangzhou Lumen Trading Co., Ltd.", email: "trade@lumen-gz.example", country: "CN", codes: ["9405420039"], terms: /^FOB/, pay: /^Open account/, later: true });
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${clr}#broker`); await col.waitForTimeout(1800);
   const dlg = col.getByRole("dialog");
   ok(/Or another party arranges it/.test(await dlg.innerText().catch(() => "")), "the file without a broker offers to leave the clearance to another party");

@@ -6,7 +6,7 @@ import type { Bi } from "../i18n";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export const WIZARD_UI = {
-  aLicensedCustomsBrokerPrepares: b("A licensed customs broker prepares the declaration from the file and files it in the customs system. You appoint yours once, and the appointment covers every shipment you give it; or leave it to the company that arranges the clearance for you: it names the broker, and one you haven't appointed yet you appoint first.", "Таможенный представитель готовит декларацию по досье и подает ее в систему таможни. Вы заключаете с ним договор один раз, и он распространяется на все поставки, которые вы ему передаете; или поручите это компании, которая организует оформление: она назовет представителя, а нового для вас вы сначала назначите."),
+  aLicensedCustomsBrokerPrepares: b("A customs representative prepares the declaration from the file and files it in the customs system. You appoint yours once, and the appointment covers every shipment you give it; or leave it to the company that arranges the clearance for you: it names the broker, and one you haven't appointed yet you appoint first.", "Таможенный представитель готовит декларацию по досье и подает ее в систему таможни. Вы заключаете с ним договор один раз, и он распространяется на все поставки, которые вы ему передаете; или поручите это компании, которая организует оформление: она назовет представителя, а нового для вас вы сначала назначите."),
   aNewForwarder: b("A new forwarder", "Новый экспедитор"),
   aNewLetterOfCredit: b("A new letter of credit", "Новый аккредитив"),
   aNewSupplier: b("A new supplier", "Новый поставщик"),
@@ -63,7 +63,7 @@ export const WIZARD_UI = {
   itGetsItsOwnLink: b("It gets its own link to name the broker. No account needed.", "Он получает собственную ссылку, чтобы указать таможенного представителя. Учетная запись не нужна."),
   itInvitedYouYouSign: b("It invited you: you sign its appointment as you open the file. The shipment goes to it once it accepts", "Он пригласил вас: вы подписываете его назначение при открытии досье. Поставка перейдет к нему после принятия"),
   letCustomsSeeTheFile: b("Let customs see the file before the goods arrive", "Разрешить таможне видеть досье до прибытия товаров"),
-  licence: b("Licence", "Лицензия"),
+  licence: b("Register no.", "Номер в реестре"),
   multimodalBillOfLading: b("Multimodal bill of lading", "Мультимодальный коносамент"),
   newShipment: b("New shipment", "Новая поставка"),
   no: b("No", "Нет"),

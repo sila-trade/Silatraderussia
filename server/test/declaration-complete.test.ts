@@ -82,7 +82,7 @@ describe("goods in bulk are weighed by the weight certificate, so the declaratio
     const id = bulkFile();
     expect(declarationGaps(st, file(id))).toEqual([]);
     send(id, "WEIGHT", { number: "SGS-BND-DS-26-3116", date: "2026-09-30", lines: [cement({ netKg: 25_012_400, grossKg: 25_012_400 })], netKg: 25_012_400, grossKg: 25_012_400 });
-    send(id, "BL", { number: "GP2611-BND-01", date: "2026-09-30", vessel: "MV Gulf Pioneer", voyage: "GP-2611", consignee: "gorizont", grossKg: 25_012_400, charterParty: "2026-09-02" });
+    send(id, "BL", { number: "GP2611-BND-01", date: "2026-09-30", vessel: "MV Baltic Pioneer", voyage: "GP-2611", consignee: "gorizont", grossKg: 25_012_400, charterParty: "2026-09-02" });
     expect(declarationGaps(st, file(id))).toEqual([]);
     const rows = sheetRows(st, file(id), st.orgs.tpartner, { L: (b: { en: string }) => b.en, tx: (en: string) => en, lang: "en" } as never);
     expect(rows.find((r) => r.k === "Packages · gross · net")?.v).toBe("In bulk · 25,012,400 kg · 25,012,400 kg");
@@ -91,7 +91,7 @@ describe("goods in bulk are weighed by the weight certificate, so the declaratio
   it("goods counted by volume, on a certificate and a bill that state no weight, are a gap, not a sheet at 0 kg", () => {
     const id = bulkFile({ qty: 30000, unit: "mtq", unitPrice: 40, value: 1_200_000 });
     send(id, "WEIGHT", { number: "SGS-BND-DS-26-3117", date: "2026-09-30", lines: [cement({ netKg: 1 })] });
-    send(id, "BL", { number: "GP2611-BND-02", date: "2026-09-30", vessel: "MV Gulf Pioneer", voyage: "GP-2611", consignee: "gorizont", grossKg: 0, charterParty: "2026-09-02" });
+    send(id, "BL", { number: "GP2611-BND-02", date: "2026-09-30", vessel: "MV Baltic Pioneer", voyage: "GP-2611", consignee: "gorizont", grossKg: 0, charterParty: "2026-09-02" });
     // (the form takes no weight certificate without a weight: one kept from before it did, stating none, is still a gap)
     const ws = st.docs[file(id).checklist.find((i) => i.type === "WEIGHT")!.doc!];
     Object.assign(ws, { netKg: 0, grossKg: 0, lines: ws.lines?.map((l) => ({ ...l, netKg: 0, grossKg: 0 })) });

@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (170)
+## To the broker (177)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -94,6 +94,7 @@ for the file's particulars.
 | {name} asks for the amended commercial invoice |  | notice only |
 | {name} asks for the amended commercial invoice · {file} |  | question |
 | {name} asks you to clear shipment {file} |  | appointment_asked |
+| {name} contract corrected · {file} |  | update |
 | {name} corrected the shipment's details · {file} |  | update |
 | {name} declined the bill of lading · {file} |  | declined |
 | {name} declined the booking · {file} |  | declined |
@@ -120,6 +121,7 @@ for the file's particulars.
 | {name} sent the original bills of lading back · {file} |  | update |
 | {name} sent the originals · {file} |  | bank_act, update |
 | {name} sent you {n} documents · {file} |  | bank, released |
+| {name} sent you the {name} contract · {file} |  | released |
 | {name} sent you the {named} · {file} |  | released |
 | {name} sent you the air waybill · {file} |  | bank, released |
 | {name} sent you the approval from another agency · {file} |  | released |
@@ -132,6 +134,7 @@ for the file's particulars.
 | {name} sent you the charter party bill of lading · {file} |  | released |
 | {name} sent you the CITES permit · {file} |  | released |
 | {name} sent you the commercial invoice · {file} |  | released |
+| {name} sent you the corrected {name} contract · {file} |  | released |
 | {name} sent you the corrected {named} · {file} |  | released |
 | {name} sent you the corrected air waybill · {file} |  | bank, released |
 | {name} sent you the corrected approval from another agency · {file} |  | released |
@@ -168,6 +171,7 @@ for the file's particulars.
 | {name} sent you the corrected release request letter (Ministry of Health) · {file} |  | released |
 | {name} sent you the corrected road consignment note (CMR) · {file} |  | bank, released |
 | {name} sent you the corrected safety data sheet (SDS) · {file} |  | released |
+| {name} sent you the corrected sales contract · {file} |  | released |
 | {name} sent you the corrected sea waybill · {file} |  | bank, released |
 | {name} sent you the corrected temperature records · {file} |  | released |
 | {name} sent you the corrected type approval ({name}) · {file} |  | released |
@@ -200,6 +204,7 @@ for the file's particulars.
 | {name} sent you the release request letter (Ministry of Health) · {file} |  | released |
 | {name} sent you the road consignment note (CMR) · {file} |  | bank, released |
 | {name} sent you the safety data sheet (SDS) · {file} |  | released |
+| {name} sent you the sales contract · {file} |  | released |
 | {name} sent you the sea waybill · {file} |  | bank, released |
 | {name} sent you the temperature records · {file} |  | released |
 | {name} sent you the type approval ({name}) · {file} |  | released |
@@ -249,6 +254,8 @@ for the file's particulars.
 | Printed matter deposited · {file} |  | update |
 | Ready to declare · {file} |  | ready |
 | Reviewed by customs before arrival · {file} |  | notice only |
+| Sales contract corrected · {file} |  | update |
+| Sales contract sent back to {name} · {file} |  | notice only |
 | Sea waybill: {name} sends it · {file} |  | notice only |
 | Supplier: {name} · {file} |  | notice only |
 | The delivery order changed after the declaration was prepared · {file} |  | update |
@@ -371,7 +378,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (261)
+## To the importer (266)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -410,6 +417,8 @@ for the file's particulars.
 | {name} asks you to pay USD {ref} for {name}'s documents · {file} |  | presented |
 | {name} cancelled its shipping guarantee · {file} |  | update |
 | {name} confirmed your payment arrived · {file} |  | update |
+| {name} contract corrected · {file} |  | update |
+| {name} contract needs correction · {file} |  | correction, update |
 | {name} couldn't verify {name} |  | notice only |
 | {name} couldn't verify {name} · {file} |  | update |
 | {name} declaration at the first point of entry corrected · {file} |  | update |
@@ -616,6 +625,9 @@ for the file's particulars.
 | Russia Fire Force (KFF): Released · {file} |  | update |
 | Russia Petroleum Corporation (KPC): Released · {file} |  | update |
 | Safety data sheet (SDS) submitted · {file} |  | notice only |
+| Sales contract corrected · {file} |  | update |
+| Sales contract needs correction · {file} |  | correction, update |
+| Sales contract sent back to {name} · {file} |  | notice only |
 | Sea waybill corrected · {file} |  | update |
 | Sea waybill needs correction · {file} |  | correction, update |
 | Sea waybill sent back to {name} · {file} |  | notice only |

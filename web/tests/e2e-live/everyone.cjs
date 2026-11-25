@@ -3,7 +3,7 @@
 // Sila. The supplier sends its documents; the forwarder drafts the house bill in Sila, the supplier approves it, and it
 // is issued on paper (a credit's bill travels through the banks); the importer asks its bank for the credit through a
 // link, the bank uploads it there, and the importer shares the shipping documents with it; Minpromtorg checks and plans before
-// arrival; the forwarder, as the agent at Saint Petersburg, sends the delivery order; the clerk prepares and the licensed broker
+// arrival; the forwarder, as the agent at Saint Petersburg, sends the delivery order; the clerk prepares and the authorised signatory
 // approves the declaration, Sila's last step; customs sees it. Each party works on its own screens.
 // BASE=http://localhost:8080 node tests/e2e-live/everyone.cjs
 const { start } = require("./lib.cjs");
@@ -25,7 +25,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Ningbo Brightway Lighting Co., Ltd."); await col.fill("#new-email", "export@brightway.example"); await col.selectOption("#new-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["940542000000"]); // LED luminaires
+  await t.pickGoods(col, ["9405420039"]); // LED luminaires
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Sea$/ }).click();
   await col.getByRole("button", { name: /^FOB/ }).click().catch(() => {});
@@ -80,7 +80,7 @@ let t;
   const sp = await page("supplier"); sp.link = tok(sup);
   if (await openOnLink(sp, tok(sup), "Commercial invoice")) {
     await sp.fill("#e-number", "BW-INV-26-0117"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
-    await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940542000000"); await sp.fill("#l0-qty", "2400"); await sp.fill("#l0-unitPrice", "9.80");
+    await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9405420039"); await sp.fill("#l0-qty", "2400"); await sp.fill("#l0-unitPrice", "9.80");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN").catch(() => sp.fill("#l0-origin", "CN"));
     await t.certifyOrigin(sp);
     // under a credit, the invoice states it, as the bank will check
@@ -227,26 +227,26 @@ let t;
   ok(/Send the delivery order to |Ready to declare/.test(await main(col)), `the importer's next step: send what came in on (${(await main(col)).split("\n").slice(0, 6).join(" / ")})`);
   await release(col, PW.colleague, fileId, [/^Customs/]);
 
-  // ================================================================ Part 7: the clerk prepares, the licensed broker approves
+  // ================================================================ Part 7: the clerk prepares, the authorised signatory approves
   // everything the declaration is made from (Minpromtorg's clearance follows it, in Minpromtorg's own system, and isn't on the file)
   const before = (i) => i.type !== "COC";
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter(before).every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.filter(before).every((i) => i.state === "checked"), `every document the declaration is made from is in and checked (${rs?.checklist.filter((i) => before(i) && i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
-  const prep = clerk.getByRole("button", { name: /Prepare the declaration|Send to a licensed broker to sign/ });
+  const prep = clerk.getByRole("button", { name: /Prepare the declaration|Send to an authorised signatory to sign/ });
   if (await prep.count()) { await prep.click(); await clerk.waitForTimeout(1500); }
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
   { const anyway = clerk.getByRole("button", { name: /Prepare it anyway|Send it anyway/ }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1500);
   const clerkView = await main(clerk);
-  ok(/Only a licensed broker approves and signs it/.test(clerkView) && !(await clerk.getByRole("button", { name: /Approve and sign/ }).count()), "the clerk prepares the declaration; only a licensed broker can approve it");
+  ok(/Only an authorised signatory approves and signs it/.test(clerkView) && !(await clerk.getByRole("button", { name: /Approve and sign/ }).count()), "the clerk prepares the declaration; only an authorised signatory can approve it");
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
   await brk.getByRole("button", { name: /Approve and sign/ }).click();
   await signHere(brk, PW.broker, /Approve declaration/);
   const appr = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "approved");
   const d1 = appr.shipments.find((x) => x.id === fileId)?.declaration;
-  ok(d1?.state === "approved" && d1.preparedBy !== d1.approvedBy, `the licensed broker approves it, signed (prepared by ${appr.people[d1?.preparedBy]?.name.en}, approved by ${appr.people[d1?.approvedBy]?.name.en})`);
+  ok(d1?.state === "approved" && d1.preparedBy !== d1.approvedBy, `the authorised signatory approves it, signed (prepared by ${appr.people[d1?.preparedBy]?.name.en}, approved by ${appr.people[d1?.approvedBy]?.name.en})`);
   // Sila's part ends with the approval: the broker files it in the customs system from the sheet; nothing is copied back
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1500);
   ok(/Approved\. File it in the customs system/.test(await main(brk)) && !(await brk.getByRole("button", { name: /Record the (declaration|result|release)/ }).count()), "approved: the broker files it in the customs system from the sheet, nothing to copy back");

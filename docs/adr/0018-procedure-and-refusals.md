@@ -16,7 +16,7 @@ system has already made). Sila guides; the people doing the work decide.
   customs' check and release, an agency's outcome, and each port step (the charges, the originals, the delivery order,
   collection, the container's return). The actions, the server and every screen ask it; nothing else decides the order.
 - **Two kinds of blocker (`refuse.ts`).** A *refusal* stops the step: who may act (the supplier sends its own documents,
-  only a licensed broker approves a declaration, only the agency records its decision, only the file's broker records
+  only an authorised signatory approves a declaration, only the agency records its decision, only the file's broker records
   the customs system's results) and what the record needs (the registration number on a filing, the declaration number on customs'
   check, the agency's reference on its decision, something there to act on: a prepared declaration to approve, an
   approved one to file, a filed one to check and release, a paper bill to hand in, a container to return; a step not
@@ -49,7 +49,7 @@ system has already made). Sila guides; the people doing the work decide.
 - **Nothing is inferred from a blank.** A bill of lading states its containers or says it is part of a shared one
   (`BlForm.shared`); an empty list is not taken to mean either.
 - **Every record is held to it.** `outOfOrder(state)` names each fact recorded before what it waits for, by the times
-  on the record: what the record can't hold (a declaration filed without a licensed broker's approval, checked before
+  on the record: what the record can't hold (a declaration filed without an authorised signatory's approval, checked before
   it was filed), and steps past a flag. `unrecorded(state)` keeps the first kind and any step past a flag with no record
   on the file that someone went ahead: data written around the actions. The demo seed and the fixtures have nothing out
   of order (server tests); `npm run check-order` checks a database and runs on the record the live suite leaves and at

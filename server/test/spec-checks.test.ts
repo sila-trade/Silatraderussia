@@ -5,7 +5,7 @@ import type { Check } from "@core/types";
 import { CHECKS } from "./spec/checks";
 
 // The document checks' spec (spec/checks.ts, FINISH-PLAN stage 1) against the app: whether a failed check holds the
-// licensed broker's approval or only flags it (the owner's decision of 18 October), and that every card is a check
+// authorised signatory's approval or only flags it (the owner's decision of 18 October), and that every card is a check
 // the engine runs. `required` is the missing-document rule (procedure.ts), not a check of its own.
 
 const ENGINE = readFileSync(new URL("../../web/src/lib/sila/engine.ts", import.meta.url), "utf8");

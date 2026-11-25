@@ -24,7 +24,7 @@ let t;
   // a EAEU supplier's country isn't assumed to be the origin (that origin is a duty-free claim): the importer states it
   await col.selectOption("#origin", "SA");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["020210000002"]); // frozen half-carcasses of bovine animals
+  await t.pickGoods(col, ["0202100008"]); // frozen half-carcasses of bovine animals
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^(Land|Road)/ }).click();
   await col.getByRole("button", { name: /^DAP/ }).first().click();
@@ -55,7 +55,7 @@ let t;
   const sp = await page("supplier"); sp.link = tok(opened);
   await sp.goto(`${B}/request/?t=${tok(opened)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   ok(/Proforma invoice/.test(await main(sp)) && !(await sp.getByRole("button", { name: "Give the details" }).count()), "the supplier's link asks for its proforma invoice first, not its company's details");
-  await t.proformaOnLink(sp, tok(opened), "Kirill Safonov", { number: "ASM-PI-26-1207", currency: "SAR", desc: "Frozen bovine half-carcasses, halal slaughtered", hs: "020210000002", qty: 120, unitPrice: 1450, origin: "SA", bank: "Saudi National Bank", bic: "NCBKSAJE" });
+  await t.proformaOnLink(sp, tok(opened), "Kirill Safonov", { number: "ASM-PI-26-1207", currency: "SAR", desc: "Frozen bovine half-carcasses, halal slaughtered", hs: "0202100008", qty: 120, unitPrice: 1450, origin: "SA", bank: "Saudi National Bank", bic: "NCBKSAJE" });
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(1800);
   const mt103 = col.locator("li").filter({ hasText: "Bank transfer confirmation" }).getByRole("button", { name: /^(Submit|Upload)$/ });
   if (await mt103.count()) {
@@ -81,7 +81,7 @@ let t;
   const fillIf = async (pairs) => { for (const [id, v] of pairs) if (await sp.locator(id).count()) await sp.fill(id, v); };
   await docOnLink("Commercial invoice", async () => {
     await sp.fill("#e-number", "ASM-INV-26-1207"); await sp.fill("#e-date", day(0)); await sp.locator("#e-currency").selectOption("SAR");
-    await sp.fill("#l0-desc", "Frozen bovine half-carcasses, halal slaughtered"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "020210000002"); await sp.fill("#l0-qty", "120"); await sp.fill("#l0-unitPrice", "1450");
+    await sp.fill("#l0-desc", "Frozen bovine half-carcasses, halal slaughtered"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "0202100008"); await sp.fill("#l0-qty", "120"); await sp.fill("#l0-unitPrice", "1450");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("SA");
     await t.certifyOrigin(sp);
   });

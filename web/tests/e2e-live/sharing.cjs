@@ -37,11 +37,11 @@ let t;
   const fileOf = (st, id) => st.shipments.find((s) => s.id === id);
 
   // ---- LED panels on open account: the supplier hands its documents to its forwarder at origin
-  const leds = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["940542000000"], terms: /^CIF/, pay: /^Open account/ });
+  const leds = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["9405420039"], terms: /^CIF/, pay: /^Open account/ });
   let st = await until(col, (x) => !!fileOf(x, leds));
   const sup = Object.values(st.orgs).find((o) => o.name.en.startsWith("Ningbo Brightway"));
   const sp = await page("supplier"); const link = st.requests.find((r) => r.shipment === leds && r.to === sup?.id)?.token;
-  await t.proformaOnLink(sp, link, "Chen Hao", { number: "BW-PI-26-1028", desc: "LED panel lights, 600 x 600 mm", hs: "940542000000", qty: 2400, unitPrice: 31, origin: "CN", bank: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "6217 0040 0000 8812 1028" });
+  await t.proformaOnLink(sp, link, "Chen Hao", { number: "BW-PI-26-1028", desc: "LED panel lights, 600 x 600 mm", hs: "9405420039", qty: 2400, unitPrice: 31, origin: "CN", bank: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "6217 0040 0000 8812 1028" });
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   ok(/Does another company send your documents for you/.test(await sp.locator("#hand-over").innerText().catch(() => "")), "the supplier's link offers to hand its documents to another company");
   await sp.locator("#hand-over").getByRole("button", { name: /^Let it send them$/ }).first().click(); await sp.waitForTimeout(300);
@@ -71,12 +71,12 @@ let t;
   await col.selectOption("#inv-supplier", "__new");
   await col.fill("#inv-name", "Yiwu Sunrise Trading Co., Ltd."); await col.fill("#inv-email", "sales@sunrise-trading.example"); await col.selectOption("#inv-country", "CN");
   // (its goods, picked in the EAEU tariff as the first supplier's were: the owner, 6 November)
-  await t.pickGoods(col, ["950300100001"]);
+  await t.pickGoods(col, ["9503009500"]);
   await col.getByRole("button", { name: /^Add its invoice$/ }).click(); await col.waitForTimeout(1500);
   st = await until(col, (x) => !!fileOf(x, leds)?.suppliers?.length);
   const b2 = fileOf(st, leds)?.suppliers?.[0];
   ok(!!b2 && st.orgs[b2]?.email === "sales@sunrise-trading.example" && st.requests.some((r) => r.shipment === leds && r.to === b2 && r.state === "open"), "a second supplier joins with its own link for its invoice and packing list");
-  ok(fileOf(st, leds)?.lines?.some((l) => l.hs === "950300100001" && l.part === 2), "its goods stand in for its invoice, as the importer picked them");
+  ok(fileOf(st, leds)?.lines?.some((l) => l.hs === "9503009500" && l.part === 2), "its goods stand in for its invoice, as the importer picked them");
   await col.screenshot({ path: `${t.OUT}/sharing-2-second-supplier.png`, fullPage: true });
   // the EAEU conformity report added to the list is asked of each supplier whose goods call for it, each for its own goods (manual
   // run M8, D542); the importer can still say which sends the first one, from its row under that supplier's heading
@@ -104,7 +104,7 @@ let t;
   ok(!!l2 && /Asked of you/.test(second2) && !/Ningbo|Oceanlink|bill of lading/i.test(second2), `the second supplier's link shows nothing of the first supplier, its forwarder or the bill (${second2.slice(0, 160).replace(/\s+/g, " ")})`);
 
   // ---- financed by trust receipt on a credit; the bank's decision recorded from its letter
-  const desks = await opening({ name: "Foshan Grand Office Furniture Co., Ltd.", email: "export@grandoffice.example", country: "CN", codes: ["940330100000"], terms: /^CFR/, pay: /^Letter of credit/, finance: /^trust receipt/ });
+  const desks = await opening({ name: "Foshan Grand Office Furniture Co., Ltd.", email: "export@grandoffice.example", country: "CN", codes: ["9403301100"], terms: /^CFR/, pay: /^Letter of credit/, finance: /^trust receipt/ });
   st = await until(col, (x) => !!fileOf(x, desks));
   ok(fileOf(st, desks)?.financing?.kind === "trust_receipt", `the importer asks for trust receipt as it opens the file (${JSON.stringify(fileOf(st, desks)?.financing)})`);
   // (the bank's decision needs its bank named on the file: the importer names Volga Credit Bank, asking it for the credit)

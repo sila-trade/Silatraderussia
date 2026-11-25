@@ -26,7 +26,7 @@ done), or **not applicable** (with the reason). Paths are in this repository. Re
 | 5.15 | Access control | Yes | `web/src/lib/sila/policy.ts` checks every action, on the server too; projections give each viewer only their part (`server/src/core/projection.ts`) | In place: `server/test/isolation.test.ts`, `release.test.ts` |
 | 5.16 | Identity management | Yes | Keycloak: one identity per person, verified e-mail; seats per company; people leave a team and their access and chain keys end (ADR 0022) | In place |
 | 5.17 | Authentication information | Yes | Passwords of 12+ characters checked against a common-password list; authenticator app or passkeys offered; secrets never in the repository (`scripts/secret-scan.mjs` in CI) | In place |
-| 5.18 | Access rights | Yes | Company admins add and remove members; roles are switches (admin, licensed broker); customs heads assign officers; every change in the audit log | In place |
+| 5.18 | Access rights | Yes | Company admins add and remove members; roles are switches (admin, authorised signatory); customs heads assign officers; every change in the audit log | In place |
 | 5.19 | Information security in supplier relationships | Yes | `privacy.md`, Sub-processors; suppliers chosen for their certifications | In place |
 | 5.20 | Addressing information security within supplier agreements | Yes | Providers' standard terms with data processing addenda (Render, Neon, Google) | Partly: signed DPAs to be filed per supplier |
 | 5.21 | Managing information security in the ICT supply chain | Yes | Dependencies pinned by lockfiles, audited in CI; contracts on OpenZeppelin, pinned; Keycloak image pinned by version | In place |

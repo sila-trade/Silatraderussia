@@ -29,7 +29,12 @@ export async function refreshRates(pool: Pool, feed: FxFeed): Promise<{ day: str
   const r = await feed.get(`${feed.base}/scripts/XML_daily.asp`, { accept: "application/xml", timeoutMs: 30_000, maxBytes: 512 * 1024 });
   if (r.status !== 200) throw new Error(`exchange rates: HTTP ${r.status}`);
   // (the bank writes its table in windows-1251)
-  const { day, rows } = cbrTable(new TextDecoder("windows-1251").decode(r.body));
+  return storeRates(pool, new TextDecoder("windows-1251").decode(r.body));
+}
+
+/** Keep one table of the bank's (its XML) under its own day, and put it into the rules this server runs. */
+export async function storeRates(pool: Pool, xml: string): Promise<{ day: string; currencies: number }> {
+  const { day, rows } = cbrTable(xml);
   if (!day || rows.length < 10) throw new Error(`exchange rates: only ${rows.length} usable rows`);
   const values: unknown[] = [], tuples: string[] = [];
   rows.forEach((x, i) => { values.push(day, x.currency, x.rate, FX_SOURCE); const o = i * 4; tuples.push(`($${o + 1}, $${o + 2}, $${o + 3}, $${o + 4}, now())`); });

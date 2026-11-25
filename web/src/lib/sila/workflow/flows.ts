@@ -165,16 +165,12 @@ export const ORDERS: Order[] = [
     why: "The shipping agent issues the delivery order against an original bill of lading handed in, endorsed by the importer (or against the bank's shipping guarantee): it reaches the importer by courier, unless the bill was released by telex.",
     rule: "КТМ РФ ст. 146–148; TRADE-FLOWS P1.4–P1.5, P2.2" },
 
-  // ---- the declaration (S14): from the originals the payment path delivers
-  { id: "ready-after-release", step: "S14", does: "told:ready", after: [RELEASED], when: { payment: BANKS },
-    why: "Paid through the banks, the original documents the declaration is made from reach the importer only once its bank releases them.",
-    rule: "ТК ЕАЭС ст. 108; URC 522 Art. 7(c); UCP 600; TRADE-FLOWS S11, S14" },
+  // ---- the declaration (S14): from the checked documents, copies included, whatever the payment path (the originals
+  // the banks release are what the carrier delivers against: P1.4–P1.5)
   { id: "ready-after-docs", step: "S14", does: "told:ready", after: ["in:seller-docs"],
-    why: "The broker declares from the checked documents: it is told the file is ready once they are in.", rule: "ТК ЕАЭС ст. 104, 105; TRADE-FLOWS S14" },
-  { id: "approve-after-release", step: "S14", does: "decl:approved", after: [RELEASED], when: { payment: BANKS, guarantee: false },
-    why: "Paid through the banks, the declaration is filed from the originals the bank releases.", rule: "ТК ЕАЭС ст. 108; TRADE-FLOWS S11, S14" },
-  { id: "approve-after-guarantee", step: "S14", does: "decl:approved", after: ["guarantee"], when: { payment: BANKS, guarantee: true },
-    why: "Taken against the bank's shipping guarantee, the declaration is filed from copies, against the importer's undertaking to produce the originals.", rule: "ТК ЕАЭС ст. 108; TRADE-FLOWS S14, P4.x" },
+    why: "The broker declares from the checked documents, copies included: it is told the file is ready once they are in, while a bank may still hold the originals.", rule: "ТК ЕАЭС ст. 80 п. 6, 104, 105, 108 п. 3; TRADE-FLOWS S14" },
+  { id: "approve-after-contract", step: "S14", does: "decl:approved", after: ["in:CONTRACT"], when: { payment: ["lc", "advance", "cad", "open"] },
+    why: "The declaration is made from the foreign trade contract the goods move under, with its specification.", rule: "ТК ЕАЭС ст. 108 п. 1 пп. 1; TRADE-FLOWS S14" },
   // (where the customs system takes the declaration against the delivery order: home.ts)
   ...(HOME.declaration.againstOrder ? [{ id: "approve-after-do", step: "S14", does: "decl:approved", after: ["in:DO"], when: { mode: ["sea", "air"] },
     why: "By sea and air the customs system takes the declaration against the delivery order.", rule: "TRADE-FLOWS S13–S14" } as Order] : []),
@@ -189,7 +185,7 @@ export const ORDERS: Order[] = [
   { id: "approve-after-docs", step: "S14", does: "decl:approved", after: ["in:seller-docs", "in:transport"],
     why: "The declaration is made from the commercial invoice, the packing list where the invoice doesn't stand for it, the certificates and the transport document.", rule: "ТК ЕАЭС ст. 104, 105, 108; TRADE-FLOWS S14" },
   { id: "file-after-approve", step: "S14", does: "decl:filed", after: ["decl:approved"],
-    why: "Filed in the customs system once the licensed broker approves it.", rule: "ТК ЕАЭС ст. 401; TRADE-FLOWS S14" },
+    why: "Filed in the customs system once the authorised signatory approves it.", rule: "ТК ЕАЭС ст. 401; TRADE-FLOWS S14" },
   // (the importer marks the release; customs releases goods that are here, against the declaration: policy.ts canRecordRelease)
   { id: "release-after-arrival", step: "S15", does: "goods:released", after: ["decl:approved", "arrived"],
     why: "Customs releases goods that have arrived, against the declaration the broker approved; the importer marks the release once customs gives it.", rule: "ТК ЕАЭС ст. 118 (the goods released once declared and presented); the owner, 6 November" },
@@ -288,12 +284,13 @@ export const EVENTS: Record<string, string> = {
   "matured": "the accepted draft falls due",
   "draft:paid": "the drawee says it pays the draft at maturity",
   "in:MANDATE": "the importer signs its broker's appointment for the shipment",
+  "in:CONTRACT": "the importer's foreign trade contract with its specification is in",
   "in:PHYTO": "the exporting country's phytosanitary certificate is in",
   "in:VET": "the exporting country's veterinary certificate is in",
   "in:ENTRYDECL": "the transit declaration from the point of entry is in",
   "told:ready": "the broker is told the file is ready to declare",
   "decl:draft": "the declaration is prepared",
-  "decl:approved": "the licensed broker approves the declaration",
+  "decl:approved": "the authorised signatory approves the declaration",
   "decl:filed": "the declaration is filed in the customs system",
   "amend:asked": "the importer asks its bank to amend the credit",
   "amend:issued": "the bank's amendment to the credit is in",

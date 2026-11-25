@@ -173,7 +173,7 @@ export type Diligence = { at: string; checks: DdCheck[] };
 
 /**
  * Someone at a company (or a customs post). `role`: their job title. `admin`: adds and removes people (for customs, the
- * head of the post). `licence`: a broker's own customs broker licence; with it, once Sila has checked it (`checking`
+ * head of the post). `licence`: a brokerage employee's authority to sign declarations (its head's: the register entry it signs under; anyone else's: their machine-readable power of attorney, ГК РФ ст. 185.1); with it, once Sila has checked it (`checking`
  * cleared), they approve declarations. `post`: the customs post an officer works at (none for the pre-arrival desk).
  * `invited`: added by a colleague and not signed in yet. `left`: access removed; kept so the history still names them.
  */
@@ -1124,7 +1124,7 @@ export type Shipment = {
    * In the view of a party outside the banking (the broker, the carrier's side): whether the documents are still with the
    * importer's bank, and what releases them to the importer (false: released, or not paid through the banks)
    */
-  bankDocs?: { ask: "pay" | "accept" | "settle"; ended?: "returned" | "delivered" } | false;
+  bankDocs?: { ask: "pay" | "accept" | "settle"; ended?: "returned" | "delivered"; refused?: true } | false;
   /**
    * In the view of a party that doesn't see the banks' sets (the line, the forwarder): which of the file's documents
    * went to a bank in one. Such a document is corrected only once that bank refuses or returns it (UCP 600 Art. 16).
@@ -1159,7 +1159,7 @@ export type WentAhead = { step: string; at: string; org: string; by: string; ope
 /** `closed`: the space it was sent into was closed (by the importer, or the bank leaving): its `until` holds whatever the bank's role. */
 export type Release = { id: string; at: string; org: string; by: string; to: string[]; docs: string[]; until?: string; set?: string; auto?: true; closed?: true };
 
-/** Where a file stands; "declared" once the licensed broker approved the declaration, Sila's last step: archived. */
+/** Where a file stands; "declared" once the authorised signatory approved the declaration, Sila's last step: archived. */
 export type Stage = "collecting" | "problems" | "held" | "ready" | "declared" | "cancelled";
 
 export type Paper = { org: string; type: DocType; number: string; issuedBy: Bi; validUntil?: string; doc: string };

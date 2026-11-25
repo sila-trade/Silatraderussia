@@ -97,7 +97,7 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["supplier submits its bill of lading, naming the line's agent by e-mail", link("SF-26-0405", "izmir", "p-emre"), "submitDocument", ["SF-26-0405", "BL", { name: "bl.pdf", size: 90_000 }, null, { dates: { etd: "2026-10-03T06:00:00.000Z", eta: "2026-10-24T06:00:00.000Z" }, agent: { name: "Gulf Maritime", email: "DO@nevsky-agency.ru", country: "RU" }, containers: "TCLU1234568" }, { number: "IZM-BL-26-0042", vessel: "MSC Aurora", voyage: "AR241E", consignee: "izmir" }]],
   ["importer invites a new supplier", seat("trade", "gorizont", "p-sokolova"), "inviteOrg", ["Tianjin Lamps Co.", "CN", "sales@tianjin-lamps.example", "exporter"]],
   ["broker confirms the codes", seat("broker", "tpartner", "p-orlov"), "confirmCodes", ["SF-26-0398"]],
-  ["licensed broker approves the declaration", seat("broker", "tpartner", "p-orlov"), "approveDeclaration", ["SF-26-0398"]],
+  ["authorised signatory approves the declaration", seat("broker", "tpartner", "p-orlov"), "approveDeclaration", ["SF-26-0398"]],
   // a file that reached the post: its invoice in and sent to customs
   ["officer opens the pack", seat("customs", "fts", "p-petrov"), "viewPack", ["SF-26-0418"]],
   ["officer asks a question", seat("customs", "fts", "p-petrov"), "askQuestion", ["SF-26-0418", { en: "Send the mill certificate" }, "INSPECTION"]],
@@ -123,7 +123,7 @@ describe("commands on a slice match the whole state", () => {
   for (const [what, caller, name, args] of CASES) it(what, async () => { await both(caller, name, args); });
   it("a Russian company the importer asked a document of by e-mail claims its account: the importer's link vouches for it", async () => {
     // (the server reads the requests sent to the company and who sent them: core/slice.ts requestsTo)
-    await both(seat("trade", "gorizont", "p-sokolova"), "askDocument", ["SF-26-0412", "OTHER", { name: "Gulf Inspection Co", email: "tests@gorizont-inspection.example", country: "RU" }, "Test report"]);
+    await both(seat("trade", "gorizont", "p-sokolova"), "askDocument", ["SF-26-0412", "OTHER", { name: "Baltic Inspection Co", email: "tests@gorizont-inspection.example", country: "RU" }, "Test report"]);
     const org = Object.values(world.orgs).find((o) => o.email === "tests@gorizont-inspection.example")!;
     const person = Object.values(world.people).find((x) => x.org === org.id)!;
     await both({ kind: "system", actor: { org: org.id, person: person.id } }, "claimAccount", [org.id, "Regina Sokolova"]);

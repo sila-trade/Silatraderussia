@@ -32,9 +32,9 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
   const who = (p?: string) => (p ? st.people[p]?.name : undefined);
   return [
     { key: "sign", name: b("Approve and sign", "Утверждение и подпись"), done: b("Approved and signed", "Утверждено и подписано"), state: state(0),
-      hint: b("Sila fills it in from the checked documents. A licensed broker checks it and signs.", "Sila заполняет ее по проверенным документам. Таможенный представитель проверяет и подписывает."),
+      hint: b("Sila fills it in from the checked documents. An authorised signatory checks it and signs.", "Sila заполняет ее по проверенным документам. Таможенный представитель проверяет и подписывает."),
       meta: d.approvedBy ? { who: who(d.approvedBy), at: d.approvedAt } : undefined,
-      // (to a licensed broker, what holds the signing and what only flags; to a colleague without the licence, who signs)
+      // (to an authorised signatory, what holds the signing and what only flags; to a colleague without the licence, who signs)
       text: c.sign ? [c.sign.lead, ...c.sign.held, ...c.sign.flagged, ...(c.sign.orderFirst ? [c.sign.orderFirst] : [])] : c.unlicensed ? [c.unlicensed] : [] },
     { key: "file", name: b("File in the customs system", "Подать в таможенной системе"), done: b("Filed in the customs system", "Подано в таможенной системе"), state: state(1),
       hint: b("Key the values below into the customs system and attach the filing package or each document on its own. Recording the declaration's registration number here is optional.", "Введите значения ниже в таможенную систему и приложите пакет для подачи или каждый документ отдельно. Регистрационный номер ДТ можно записать здесь, но это необязательно."),

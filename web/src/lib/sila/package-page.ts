@@ -31,9 +31,9 @@ export function packagePage(st: State, s: Shipment, broker: Org) {
       { label: b("Customs broker", "Таможенный представитель"), value: join(broker.name, broker.ids.brokerLicence ? edged(fragment(msg("packagePage.packagePage.1", { cr: { code: `${broker.ids.brokerLicence}` } })), " ", "") : b("")) },
       { label: b("Customs post", "Таможенный пост"), value: join(POSTS[s.post].name, b(" · "), MODE[s.mode]) },
       { label: b("Goods", "Товары"), value: join(s.goods, b(" · "), COUNTRY[s.origin.country] ?? b(s.origin.country)) },
-      // (prepared and approved by the same licensed broker is one act: its approval, the owner's decision of 2 November)
+      // (prepared and approved by the same authorised signatory is one act: its approval, the owner's decision of 2 November)
       ...(d.approvedBy && d.preparedBy === d.approvedBy ? [] : [{ label: b("Prepared", "Подготовлено"), value: join(who(d.preparedBy), at(d.preparedAt)) }]),
-      { label: b("Approved by the licensed broker", "Утверждено таможенным представителем"), value: d.approvedBy ? join(who(d.approvedBy), at(d.approvedAt)) : b("Not yet approved", "Еще не утверждено") },
+      { label: b("Approved by the authorised signatory", "Утверждено таможенным представителем"), value: d.approvedBy ? join(who(d.approvedBy), at(d.approvedAt)) : b("Not yet approved", "Еще не утверждено") },
     ],
     checks: filingChecks(st, s).map((c) => ({ data: { key: c.key, state: c.state }, label: c.label, detail: c.state !== "pass" ? c.detail : undefined, state: CHECK_STATE[c.state] })),
     // what the report leaves out: a check not passed on a document this package doesn't carry

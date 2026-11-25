@@ -1,5 +1,5 @@
 // Every kind of party on Sila, from an empty database: Sila's staff brings in customs (the head of Saint Petersburg, who
-// signs the post's document rules and adds an officer; the pre-arrival desk), Minpromtorg and Rospotrebnadzor; a brokerage (a licensed broker
+// signs the post's document rules and adds an officer; the pre-arrival desk), Minpromtorg and Rospotrebnadzor; a brokerage (an authorised signatory
 // who adds a clerk) and an importer (a manager who adds a colleague) register, upload their papers and are verified;
 // the importer appoints the brokerage. Shared by the runs that take one import from start to end (everyone*.cjs).
 
@@ -24,10 +24,10 @@ async function parties(t) {
     await adm.getByRole("button", { name: "Add and invite" }).click(); await adm.waitForTimeout(1500);
   };
   // customs: the head of Saint Petersburg customs, and an officer at the pre-arrival desk (every post)
-  await addPerson("General Administration of Customs", "Stepan Gusev", "s.gusev@customs.example", "Head of post", "spb");
+  await addPerson("Federal Customs Service", "Stepan Gusev", "s.gusev@customs.example", "Head of post", "spb");
   const head = await accept("s.gusev@customs.example", PW.head, /\/customs\//);
   ok(/\/customs\//.test(head.url()), "Sila adds the head of Saint Petersburg customs, who accepts");
-  await addPerson("General Administration of Customs", "Natalia Morozova", "ivanova.desk@customs.example", "Pre-arrival desk", "");
+  await addPerson("Federal Customs Service", "Natalia Morozova", "ivanova.desk@customs.example", "Pre-arrival desk", "");
   const desk = await accept("ivanova.desk@customs.example", PW.desk, /\/customs\//);
   ok(/\/customs\//.test(desk.url()), "and an officer at the pre-arrival desk, for every post");
   // the head sets the post's notice; the document rules are the law's, shown as they stand, the same at every post
@@ -46,10 +46,10 @@ async function parties(t) {
   ok(/\/customs\//.test(officer.url()), "the head adds an officer at the post, who accepts");
   // (no agency on Sila in the MVP: docs/build/MVP-PLAN.md §1)
 
-  // a brokerage: its licensed broker registers it; the broker adds a clerk who prepares declarations
-  const brk = await register(/Customs brokerage/, { name: "Oazis Customs Clearance", cr: "1127847518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "CB-2026-0417", person: "Kirill Morozov", role: "Licensed broker", personEmail: "orlov@oazis.example", pw: PW.broker });
+  // a brokerage: its authorised signatory registers it; the broker adds a clerk who prepares declarations
+  const brk = await register(/Customs brokerage/, { name: "Oazis Customs Clearance", cr: "1127847518804", city: "Saint Petersburg", email: "office@oazis.example", licence: "0417/00", person: "Kirill Morozov", role: "Authorised signatory", personEmail: "orlov@oazis.example", pw: PW.broker });
   ok(/\/broker\//.test(brk.url()), "a brokerage registers and confirms its e-mail");
-  ok(await papers(brk, PW.broker, "/broker", { cr: "1127847518804", licence: "CB-2026-0417" }) === 4, "it finishes registering with its four papers");
+  ok(await papers(brk, PW.broker, "/broker", { cr: "1127847518804", licence: "0417/00" }) === 3, "it finishes registering with its three papers: its state register record, its entry in the register of customs representatives, its signatory's authority");
   await brk.goto(`${B}/broker/team/`); await brk.waitForTimeout(1500);
   await brk.getByRole("button", { name: /Add a (colleague|person|member)|Add someone|Invite/ }).first().click(); await brk.waitForTimeout(300);
   await brk.fill("#tm-name", "Marina Savelyeva"); await brk.fill("#tm-email", "kozlova@oazis.example"); await brk.fill("#tm-title", "Declarations clerk");
@@ -60,7 +60,7 @@ async function parties(t) {
   // an importer: its manager registers it; she adds a colleague in logistics
   const imp = await register(/Trading company/, { name: "Baltika Foods Trading", cr: "1127847412233", city: "Kotlyakovo", email: "info@baltikafoods.example", person: "Raisa Kondratieva", role: "General manager", personEmail: "r.kondratieva@baltikafoods.example", pw: PW.imp });
   ok(/\/trade\//.test(imp.url()), "an importer registers and confirms its e-mail");
-  ok(await papers(imp, PW.imp, "/trade", { cr: "1127847412233", licence: "IL-2026-120044" }) === 4, "it finishes registering with its four papers");
+  ok(await papers(imp, PW.imp, "/trade", { cr: "1127847412233", licence: "POA-2026-0112" }) === 2, "it finishes registering with its two papers: its state register record and its signatory's authority");
   await imp.goto(`${B}/trade/settings/`); await imp.waitForTimeout(1500);
   await imp.getByRole("button", { name: /Add a (colleague|person|member)|Add someone|Invite/ }).first().click(); await imp.waitForTimeout(300);
   await imp.fill("#tm-name", "Fedor Orekhov"); await imp.fill("#tm-email", "ilebedev@baltikafoods.example"); await imp.fill("#tm-title", "Logistics");

@@ -143,22 +143,22 @@ describe("a brokerage with nobody licensed (D236)", () => {
     const me = { ws: "broker", org: v.orgs.tpartner, person: p, actor: { org: "tpartner", person: p.id }, admin: true, licensed: false, st: v } as unknown as Parameters<typeof planFor>[1];
     return planFor(s, me, Date.parse(AT), words as never);
   };
-  it("the step is to record a licence, not to send the declaration to a licensed broker", () => {
+  it("the step is to record a licence, not to send the declaration to an authorised signatory", () => {
     for (const p of Object.values(st.people)) if (p.org === "tpartner") { delete p.licence; delete p.checking; }
-    expect(plan().title).toBe("Record a broker licence on your team");
+    expect(plan().title).toBe("Record a signatory's power of attorney on your team");
     expect(plan().primary).toMatchObject({ kind: "link", href: "/broker/team/" });
   });
   it("so too on a file ready to prepare, before the declaration is drafted (the case R18 found)", () => {
     for (const p of Object.values(st.people)) if (p.org === "tpartner") { delete p.licence; delete p.checking; }
     const s = st.shipments.find((x) => x.id === "SF-26-0398")!;
     s.declaration = { ...s.declaration, state: "not_ready" };
-    expect(plan().title).toBe("Record a broker licence on your team");
+    expect(plan().title).toBe("Record a signatory's power of attorney on your team");
   });
   it("one recorded and with Sila to check: waiting for that check", () => {
     const people = Object.values(st.people).filter((p) => p.org === "tpartner");
     for (const p of people) { delete p.licence; delete p.checking; }
     people[0].licence = "CB-2026-000001"; people[0].checking = AT;
-    expect(plan().title).toMatch(/^Waiting for Sila to check .* broker licence$/);
+    expect(plan().title).toMatch(/^Waiting for Sila to check .* power of attorney$/);
   });
 });
 
@@ -351,7 +351,7 @@ describe("a check the broker's sheet notes says what it found (W4)", () => {
     const s = file(id);
     s.checks = [...s.checks.filter((c) => c.key !== "references"), { key: "references", state: "warn", label: b("Transport references are well formed"),
       detail: b("Container ASLU2611612 on the bill of lading: its check digit should be 4"), docs: [] }];
-    // (said once on the sheet: under the signing step, where the licensed broker decides whether to sign past it, and
+    // (said once on the sheet: under the signing step, where the authorised signatory decides whether to sign past it, and
     // not again among the filing package's notes; to a colleague without the licence, in the notes. D807)
     const c = declarationCard(st, s, actor(s.broker!));
     const said = [...c.notes.filter((x) => x.key === "references").map((x) => x.found.en), ...(c.sign?.flagged ?? []).map((x) => x.en)];

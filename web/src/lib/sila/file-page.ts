@@ -460,8 +460,8 @@ function stepStatus(st: State, s: Shipment, org: string, a: Actor, x: Step, now:
   return base && ind ? fragment(msg("filePage.stepStatus.1", { base: { text: base }, ind: { text: ind } })) : base ?? ind;
 }
 
-/** The declaration prepared by an unlicensed hand, waiting on the licensed broker (guide.tsx). */
-export const preparedWords: Bi = b("Prepared, waiting for the licensed broker's approval.", "Подготовлено, ожидает утверждения таможенным представителем.");
+/** The declaration prepared by an unlicensed hand, waiting on the authorised signatory (guide.tsx). */
+export const preparedWords: Bi = b("Prepared, waiting for the authorised signatory's approval.", "Подготовлено, ожидает утверждения таможенным представителем.");
 
 /**
  * What a party's link page lists as asked of it (party-screen.tsx, its "asked" card): everything it owes on the file,

@@ -20,7 +20,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Foshan Hongda Furniture Co., Ltd."); await col.fill("#new-email", "sales@hongda.example"); await col.selectOption("#new-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["940330100000"]); // desks
+  await t.pickGoods(col, ["9403301100"]); // desks
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Sea$/ }).click();
   await col.getByRole("button", { name: /^FOB/ }).click().catch(() => {});
@@ -65,7 +65,7 @@ let t;
   const sp = await page("supplier"); sp.link = tok(opened, sup);
   const invoice = async (number, price) => {
     await sp.fill("#e-number", number); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
-    await sp.fill("#l0-desc", "Steel office desks, 140 x 70 cm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "940310100000"); await sp.fill("#l0-qty", "150"); await sp.fill("#l0-unitPrice", price);
+    await sp.fill("#l0-desc", "Steel office desks, 140 x 70 cm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9403105100"); await sp.fill("#l0-qty", "150"); await sp.fill("#l0-unitPrice", price);
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
     await t.certifyOrigin(sp);
   };
@@ -86,7 +86,7 @@ let t;
   ok(!!before?.held && !before.doc, "the invoice is with the importer: the broker doesn't see it yet");
   await release(col, PW.colleague, fileId);
   await until(brk, (st) => !fileOf(st)?.checklist.find((i) => i.type === "INV")?.held);
-  // the licensed broker reads the invoice against the credit and sends it back
+  // the authorised signatory reads the invoice against the credit and sends it back
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/file/?id=${fileId}#documents`); await brk.waitForTimeout(2000);
   // documents already checked are under "Done", folded away while others are still open
   const doneRows = brk.getByRole("button", { name: /^Done/ });
@@ -191,7 +191,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Izmir Textile Mills A.S."); await col.fill("#new-email", "export@izmirtextile.example"); await col.selectOption("#new-country", "TR");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["520932000000"]); // cotton twill fabric
+  await t.pickGoods(col, ["5209320000"]); // cotton twill fabric
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Sea$/ }).click();
   await col.getByRole("button", { name: /^FOB/ }).click().catch(() => {});

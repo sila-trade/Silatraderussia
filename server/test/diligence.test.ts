@@ -335,7 +335,7 @@ describe("a company that can't be what it says", () => {
   it("the register confirms what a supplier gave: its number held by an active LEI record under its name makes the registry check", async () => {
     const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
     const org = (await imp.cmd("inviteOrg", ["Najd Palm Dates Company", "SA", "export@najdpalm.com.sa", "exporter"])).json().result as string;
-    const extract = await pdf("najd-palm-cr", "upload:test");
+    const extract = await pdf("palm-cr", "upload:test");
     await execute(pool, { kind: "system", actor: { org, person: `p-${org}` } }, "giveKyb", [{ registryNo: "1010 445566", authority: "Ministry of Commerce, Saudi Arabia", signatory: "Stepan Orekhov", iban: "SA35 1000 0000 1234 5678 9012", bank: "Al Rajhi Bank" }, extract], "t-najd");
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const st = await admin.state(), o = st.orgs[org];
@@ -363,13 +363,13 @@ describe("a company that can't be what it says", () => {
 
   it("an LEI another company holds (a valid one copied from elsewhere): never confirmed, its owners not taken for this company's", async () => {
     const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
-    const org = (await imp.cmd("inviteOrg", ["Gulf Test Bank", "RU", "trade@nevatestbank.example", "exporter"])).json().result as string;
+    const org = (await imp.cmd("inviteOrg", ["Neva Test Bank", "RU", "trade@nevatestbank.example", "exporter"])).json().result as string;
     // the LEI its papers gave
     await pool.query("update orgs set data = jsonb_set(data, '{ids,lei}', '\"5493001KJTIIGC8Y1R12\"') where id = $1", [org]);
     await diligenceDue(pool, ctx, quiet, heard, 50);
     const o = (await admin.state()).orgs[org];
     expect(o.dd!.checks.find((c) => c.key === "registry")).toMatchObject({ state: "found", lei: "5493001KJTIIGC8Y1R12",
-      note: { en: expect.stringMatching(/^The LEI given, 5493001KJTIIGC8Y1R12, is Bloomberg Finance L\.P\.'s \(US\) at the LEI register, not Gulf Test Bank's/) } });
+      note: { en: expect.stringMatching(/^The LEI given, 5493001KJTIIGC8Y1R12, is Bloomberg Finance L\.P\.'s \(US\) at the LEI register, not Neva Test Bank's/) } });
     // the parents asked of the register are never Bloomberg's
     expect(asked.some((u) => u.includes("5493001KJTIIGC8Y1R12/direct-parent") || u.includes("5493001KJTIIGC8Y1R12/ultimate-parent"))).toBe(false);
     expect(riskOf(o)?.factors.find((f) => f.on === "registry")?.text.en).toBe("Its LEI record doesn't match the name or registration number it gave");

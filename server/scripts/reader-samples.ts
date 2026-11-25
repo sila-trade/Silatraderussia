@@ -21,7 +21,7 @@ const money = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 
 const day = (n: number) => new Date(Date.UTC(2026, 6, 1 + n)).toISOString().slice(0, 10);
 
 const SELLERS = [["Ningbo Everbright Lighting Co., Ltd.", "Ningbo, China", "CN"], ["Istanbul Beyaz Esya A.S.", "Istanbul, Turkey", "TR"], ["Jebel Ali Office Furniture FZE", "Dubai, UAE", "AE"], ["Shaoxing Textile Mills Co.", "Shaoxing, China", "CN"]];
-const GOODS = [["LED panel lights 600x600 40W", "940542000000", "pcs", 9.4], ["Refrigerators, double door, 450L", "841821000000", "pcs", 310], ["Office desks, steel frame", "940310000000", "pcs", 86], ["Cotton woven fabric, 200 g/m2", "520812000000", "m", 2.15], ["LED drivers 40W", "850440900000", "pcs", 3.25]];
+const GOODS = [["LED panel lights 600x600 40W", "9405420039", "pcs", 9.4], ["Refrigerators, double door, 450L", "8418211000", "pcs", 310], ["Office desks, steel frame", "9403105100", "pcs", 86], ["Cotton woven fabric, 200 g/m2", "5208129600", "m", 2.15], ["LED drivers 40W", "8504409100", "pcs", 3.25]];
 const BUYER = "Gorizont Trade LLC";
 
 type Sample = { type: string; stated: Record<string, unknown>; draw: (t: Drawer) => void };

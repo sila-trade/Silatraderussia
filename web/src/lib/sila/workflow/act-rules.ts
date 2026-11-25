@@ -104,7 +104,7 @@ export const ACT_RULES: Record<string, Rule> = {
   "ebl.issuePaper": (st, s, a) => eblDocsOf(st, s).some((d) => surrenderAsk(d)?.why === "paper" && canAnswerSurrender(st, a, d)),
   "originals.receive": (st, s, a) => canReceiveBills(st, s, a),
   "declaration.prepare": (st, s, a) => canPrepare(st, s, a),
-  // (signing prepares the declaration first where the broker hadn't: one step for a licensed broker, the sheet's)
+  // (signing prepares the declaration first where the broker hadn't: one step for an authorised signatory, the sheet's)
   "declaration.approve": (st, s, a) => {
     const fresh = declStage(s) === "not_ready";
     return (!fresh || canPrepare(st, s, a)) && refusals(approveBlockers(st, s, a)).every((b) => fresh && b.code === "not_prepared");

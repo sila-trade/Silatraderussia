@@ -26,7 +26,7 @@ const ORGS: Org[] = [
   { id: "ningbo", kind: "trading", profile: "exporter", activity: "maker", name: b("Ningbo Everbright Lighting Co., Ltd.", "Ningbo Everbright Lighting Co., Ltd."), short: b("Ningbo Everbright Lighting", "Ningbo Everbright Lighting"), country: "CN", city: b("Ningbo, Zhejiang, China", "Нинбо, Чжэцзян, Китай"), verified: "verified", member: true, email: "export@everbright-light.cn", ids: {} },
   { id: "mumbai", kind: "trading", profile: "exporter", activity: "maker", name: b("Mumbai Spice Exports Pvt. Ltd.", "Mumbai Spice Exports Pvt. Ltd."), short: b("Mumbai Spice Exports", "Mumbai Spice Exports"), country: "IN", city: b("Navi Mumbai, India", "Нави-Мумбаи, Индия"), verified: "verified", member: true, email: "docs@mumbaispice.in", ids: {} },
   { id: "izmir", kind: "trading", profile: "exporter", activity: "maker", name: b("Izmir Steel Profiles A.Ş.", "Izmir Steel Profiles A.Ş."), short: b("Izmir Steel Profiles", "Izmir Steel Profiles"), country: "TR", city: b("Izmir, Türkiye", "Измир, Турция"), verified: "pending", member: false, email: "export@izmirsteel.com.tr", ids: {} },
-  { id: "najd", kind: "trading", profile: "exporter", activity: "maker", name: b("Najd Food Industries", "Najd Food Industries"), short: b("Najd Food Industries", "Najd Food Industries"), country: "SA", city: b("Riyadh, Saudi Arabia", "Эр-Рияд, Саудовская Аравия"), verified: "verified", member: true, email: "export@najdfood.sa", ids: {} },
+  { id: "toros", kind: "trading", profile: "exporter", activity: "maker", name: b("Toros Gıda Sanayi A.Ş.", "Toros Gıda Sanayi A.Ş."), short: b("Toros Gıda", "Toros Gıda"), country: "TR", city: b("Mersin, Türkiye", "Мерсин, Турция"), verified: "verified", member: true, email: "export@torosgida.example", ids: {} },
   { id: "jebel", kind: "trading", profile: "exporter", activity: "trader", freeZone: b("Jebel Ali Free Zone", "Свободная зона Джебель-Али"), name: b("Jebel Ali Distribution FZE", "Jebel Ali Distribution FZE"), short: b("Jebel Ali Distribution", "Jebel Ali Distribution"), country: "AE", city: b("Jebel Ali Free Zone, Dubai", "Свободная зона Джебель-Али, Дубай"), verified: "verified", member: true, email: "shipping@jadist.ae", ids: {} },
   { id: "hansa", kind: "trading", profile: "exporter", activity: "maker", name: b("Hansa Antriebstechnik GmbH", "Hansa Antriebstechnik GmbH"), short: b("Hansa Antriebstechnik", "Hansa Antriebstechnik"), country: "DE", city: b("Hamburg, Germany", "Гамбург, Германия"), verified: "verified", member: true, email: "export@hansa-antrieb.de", ids: {} },
   { id: "siam", kind: "trading", profile: "exporter", activity: "maker", name: b("Siam Tyre Industry Co.", "Siam Tyre Industry Co."), short: b("Siam Tyre Industry", "Siam Tyre Industry"), country: "TH", city: b("Laem Chabang, Thailand", "Лаем Чабанг, Таиланд"), verified: "verified", member: true, email: "export@siamtyre.co.th", ids: {} },
@@ -60,7 +60,7 @@ const PEOPLE: Person[] = [
   { id: "p-lina", org: "ningbo", name: b("Li Na", "Ли На"), role: b("Export documents", "Экспортные документы"), email: "li.na@everbright-light.cn" },
   { id: "p-priya", org: "mumbai", name: b("Priya Sharma", "Прия Шарма"), role: b("Export documents", "Экспортные документы"), admin: true, email: "priya@mumbaispice.in" },
   { id: "p-emre", org: "izmir", name: b("Emre Yılmaz", "Эмре Йылмаз"), role: b("Export sales", "Экспортные продажи"), admin: true, email: "export@izmirsteel.com.tr" },
-  { id: "p-qahtani", org: "najd", name: b("Abdulrahman Al-Qahtani", "Абдулрахман аль-Кахтани"), role: b("Logistics", "Логистика"), admin: true, email: "a.qahtani@najdfood.sa" },
+  { id: "p-demir", org: "toros", name: b("Mehmet Demir", "Мехмет Демир"), role: b("Logistics", "Логистика"), admin: true, email: "m.demir@torosgida.example" },
   { id: "p-rashid", org: "jebel", name: b("Rashid Khan", "Рашид Хан"), role: b("Shipping", "Отгрузка"), admin: true, email: "rashid@jadist.ae" },
   { id: "p-jonas", org: "hansa", name: b("Jonas Weber", "Йонас Вебер"), role: b("Export", "Экспорт"), admin: true, email: "j.weber@hansa-antrieb.de" },
   { id: "p-somchai", org: "siam", name: b("Somchai Prasert", "Сомчай Прасерт"), role: b("Export", "Экспорт"), admin: true, email: "somchai@siamtyre.co.th" },
@@ -68,10 +68,10 @@ const PEOPLE: Person[] = [
   { id: "p-smirnov", org: "severput", name: b("Igor Smirnov", "Игорь Смирнов"), role: b("Air freight", "Авиаперевозки"), admin: true, email: "i.smirnov@sevput-logistics.ru" },
   { id: "p-pearl", org: "pearl", name: b("Anita Rao", "Анита Рао"), role: b("Documentation", "Документы"), admin: true, email: "ebl@pearleurasia.ae" },
   { id: "p-gma", org: "gma", name: b("Oleg Fedorov", "Олег Федоров"), role: b("Delivery orders", "Деливери-ордеры"), admin: true, email: "do@nevsky-agency.ru" },
-  { id: "p-orlov", org: "tpartner", name: b("Alexey Orlov", "Алексей Орлов"), role: b("Licensed broker", "Уполномоченный сотрудник"), admin: true, email: "a.orlov@tampartner.ru", licence: "CB-2231-01" },
+  { id: "p-orlov", org: "tpartner", name: b("Alexey Orlov", "Алексей Орлов"), role: b("Authorised signatory", "Уполномоченный сотрудник"), admin: true, email: "a.orlov@tampartner.ru", licence: "CB-2231-01" },
   { id: "p-kozlova", org: "tpartner", name: b("Marina Kozlova", "Марина Козлова"), role: b("Declarations", "Декларации"), email: "m.kozlova@tampartner.ru" },
   { id: "p-popov", org: "tpartner", name: b("Nikolay Popov", "Николай Попов"), role: b("Port representative", "Представитель в порту"), email: "n.popov@tampartner.ru" },
-  { id: "p-belov", org: "deklarant", name: b("Viktor Belov", "Виктор Белов"), role: b("Licensed broker", "Уполномоченный сотрудник"), admin: true, email: "v.belov@deklarant-servis.ru", licence: "CB-1874-01" },
+  { id: "p-belov", org: "deklarant", name: b("Viktor Belov", "Виктор Белов"), role: b("Authorised signatory", "Уполномоченный сотрудник"), admin: true, email: "v.belov@deklarant-servis.ru", licence: "CB-1874-01" },
   { id: "p-ivanova", org: "fts", name: b("Natalia Ivanova", "Наталья Иванова"), role: b("Officer · Pre-arrival desk, all posts", "Должностное лицо · проверка до прибытия, все посты"), email: "n.ivanova@customs.gov.ru" },
   { id: "p-vasiliev", org: "fts", name: b("Artem Vasiliev", "Артем Васильев"), role: b("Officer · inspection, Baltic customs post", "Должностное лицо · досмотр, Балтийский таможенный пост"), email: "a.vasiliev@customs.gov.ru", post: "spb" },
   { id: "p-petrov", org: "fts", name: b("Mikhail Petrov", "Михаил Петров"), role: b("Head · Baltic customs post", "Начальник · Балтийский таможенный пост"), admin: true, email: "m.petrov@customs.gov.ru", post: "spb" },
@@ -110,7 +110,7 @@ const DEFS: Def[] = [
       line({ desc: b("Aluminium fittings and drivers", "Алюминиевая арматура и драйверы"), hs: "9405990008", qty: 3000, unit: "sets", unitPrice: 2.7, netKg: 1520, grossKg: 1700, packages: 60, origin: "CN" }),
     ],
     refs: { invoice: "NEL-INV-2609-118", bl: "PGLU6284410350", container: "PGLU 731204-4, PGLU 731219-4" }, submit: [], flaws: ["hs", "weight"], shared: true },
-  // ready to declare: the declarant prepared the declaration, the licensed broker still has to approve
+  // ready to declare: the declarant prepared the declaration, the authorised signatory still has to approve
   { id: "SF-26-0398", goods: b("Turmeric and dried chillies", "Куркума и сушеный перец чили"), category: "food", mode: "air", country: "IN", place: b("Mumbai (BOM), India", "Мумбаи (BOM), Индия"), post: "airport",
     etd: -2, eta: 0, created: -9, importer: "dalprodukt", exporter: "mumbai", forwarder: "severput", broker: "tpartner", currency: "USD", incoterm: "CPT Moscow", payment: "open",
     lines: [
@@ -129,13 +129,13 @@ const DEFS: Def[] = [
     ],
     refs: { invoice: "ISP-2026-0918", bl: "MEDUIZ612004" }, submit: [], shared: true },
   // problems: the road note disagrees with the packing list
-  { id: "SF-26-0389", goods: b("Dates and date molasses", "Финики и финиковая патока"), category: "food", mode: "land", country: "SA", place: b("Riyadh, Saudi Arabia", "Эр-Рияд, Саудовская Аравия"), post: "pogranichny",
-    etd: -1, eta: 1, created: -5, importer: "dalprodukt", exporter: "najd", broker: "tpartner", currency: "SAR", incoterm: "DAP Moscow", payment: "open",
+  { id: "SF-26-0389", goods: b("Dried apricots and pomegranate juice", "Сушеные абрикосы и гранатовый сок"), category: "food", mode: "land", country: "TR", place: b("Mersin, Türkiye", "Мерсин, Турция"), post: "verkhny_lars",
+    etd: -1, eta: 1, created: -5, importer: "dalprodukt", exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP Moscow", payment: "open",
     lines: [
-      line({ desc: b("Khalas dates, 5 kg cartons", "Финики «Халас», коробки по 5 кг"), hs: "0804100000", qty: 2600, unit: "ctn", unitPrice: 42, netKg: 13000, grossKg: 13780, packages: 2600, origin: "SA" }),
-      line({ desc: b("Date molasses, 12 × 900 g", "Финиковая патока, 12 × 900 г"), hs: "2009891100", qty: 700, unit: "ctn", unitPrice: 96, netKg: 7560, grossKg: 8120, packages: 700, origin: "SA" }),
+      line({ desc: b("Dried apricots, 5 kg cartons", "Сушеные абрикосы, коробки по 5 кг"), hs: "0813100000", qty: 2600, unit: "ctn", unitPrice: 42, netKg: 13000, grossKg: 13780, packages: 2600, origin: "TR" }),
+      line({ desc: b("Pomegranate juice, 12 × 900 ml", "Гранатовый сок, 12 × 900 мл"), hs: "2009891100", qty: 700, unit: "ctn", unitPrice: 96, netKg: 7560, grossKg: 8120, packages: 700, origin: "TR" }),
     ],
-    refs: { invoice: "NFI-26-11402", cmr: "SA-CMR-0098231", plate: "KSA 7734 TRD", pre: "PC-26-004418" },
+    refs: { invoice: "TGS-26-11402", cmr: "TR-CMR-0098231", plate: "33 ABC 734", pre: "PC-26-004418" },
     submit: [{ type: "INV", at: -3 }, { type: "PL", at: -3 }, { type: "COO", at: -3 }, { type: "PHYTO", at: -2 }, { type: "DOCONF", at: -2, by: "dalprodukt" }, { type: "CMR", at: -1, flaws: ["cmr-weight"] }, { type: "PRE", at: -1, by: "tpartner" }], shared: true },
   // declared yesterday; customs reviewed it before arrival
   { id: "SF-26-0377", goods: b("Refrigerators and freezers", "Холодильники и морозильники"), category: "regulated", mode: "sea", country: "TR", from: "AE", place: b("Jebel Ali, UAE", "Джебель-Али, ОАЭ"), post: "spb",
@@ -246,9 +246,9 @@ const KYB: Record<string, KybDef> = {
     registry: ["ok", -5, b("MERSIS central registry, Türkiye", "Центральный реестр MERSIS, Турция"), "MERSIS 0481052733600015"],
     signatory: ["pending", -5, b("Signature circular uploaded; to be checked", "Образец подписи загружен; ожидает проверки")],
     bank: ["missing", undefined, b("Not given yet", "Еще не указано")] } },
-  najd: { since: -297, checks: {
-    registry: ["ok", -300, b("Ministry of Commerce, Saudi Arabia: commercial registration", "Министерство торговли Саудовской Аравии: коммерческая регистрация"), "CR 1010458821"],
-    signatory: ["ok", -300, b("Abdulrahman Al-Qahtani, authorised in the registration", "Абдулрахман аль-Кахтани, уполномочен по регистрации")],
+  toros: { since: -297, checks: {
+    registry: ["ok", -300, b("Mersin Chamber of Commerce and Industry: trade registry", "Торгово-промышленная палата Мерсина: торговый реестр"), "MTSO 458821"],
+    signatory: ["ok", -300, b("Mehmet Demir, authorised in the trade registry", "Мехмет Демир, уполномочен по торговому реестру")],
     bank: ["ok", -298, letter] } },
   jebel: { since: -257, checks: {
     registry: ["ok", -260, b("Jebel Ali Free Zone Authority: trading licence", "Управление свободной зоны Джебель-Али: торговая лицензия"), "JAFZA 184402"],
@@ -415,8 +415,8 @@ function seedWorld(nowIso: string): State {
   msg("M-01", "tpartner", "p-kozlova", "gorizont", -1, 12, b("The LED lamps need a certificate of conformity to TR CU 004/2011 and 020/2011, entered in the register before we declare them. Can you ask Ningbo for the test reports now? Certification usually takes about a week.", "Для светодиодных ламп нужен сертификат соответствия ТР ТС 004/2011 и 020/2011, внесенный в реестр до подачи декларации на товары. Можете запросить у Ningbo протоколы испытаний сейчас? Сертификация обычно занимает около недели."), "SF-26-0412", "COC");
   msg("M-02", "gorizont", "p-sokolova", "tpartner", -1, 13, b("Done. Chen Wei says they will send the test reports this week and submit the invoice and packing list by Thursday.", "Готово. Чэнь Вэй говорит, что пришлют протоколы испытаний на этой неделе, а инвойс и упаковочный лист — до четверга."), "SF-26-0412");
   msg("M-03", "tpartner", "p-orlov", "gorizont", 0, 7, b("Filed yesterday as declaration 10216170/221126/5084731. Please confirm the payment of duties from your advance account in the FCS personal account today so that the goods can be released tomorrow.", "Вчера подана ДТ № 10216170/221126/5084731. Пожалуйста, сегодня подтвердите в личном кабинете ФТС списание платежей с вашего авансового счета, чтобы завтра товары выпустили."), "SF-26-0377", undefined, false);
-  msg("M-04", "tpartner", "p-kozlova", "dalprodukt", -1, 14, b("The road consignment note shows 1,240 kg more than the packing list. Is Najd correcting the note, or was more loaded?", "В CMR на 1 240 кг больше, чем в упаковочном листе. Najd исправит накладную или загрузили больше?"), "SF-26-0389", "CMR");
-  msg("M-05", "dalprodukt", "p-slebedev", "tpartner", 0, 7, b("Najd says the weighbridge figure includes the pallets. They are reissuing the note today with the same weight as the packing list.", "Najd говорит, что вес на весах включает поддоны. Сегодня они переоформят CMR с весом как в упаковочном листе."), "SF-26-0389", "CMR", false);
+  msg("M-04", "tpartner", "p-kozlova", "dalprodukt", -1, 14, b("The road consignment note shows 1,240 kg more than the packing list. Is Toros correcting the note, or was more loaded?", "В CMR на 1 240 кг больше, чем в упаковочном листе. Toros исправит накладную или загрузили больше?"), "SF-26-0389", "CMR");
+  msg("M-05", "dalprodukt", "p-slebedev", "tpartner", 0, 7, b("Toros says the weighbridge figure includes the pallets. They are reissuing the note today with the same weight as the packing list.", "Toros говорит, что вес на весах включает поддоны. Сегодня они переоформят CMR с весом как в упаковочном листе."), "SF-26-0389", "CMR", false);
   msg("M-06", "tpartner", "p-orlov", "dalprodukt", -1, 17, b("We will prepare the spices declaration first thing tomorrow and file it before the flight lands.", "Завтра с утра подготовим ДТ на специи и подадим ее до прилета рейса."), "SF-26-0398");
   msg("M-07", "yugstroy", "p-akuznetsov", "tpartner", 0, 7, b("Izmir confirmed it received the request link. Emre will upload the documents tomorrow morning.", "Izmir подтвердил получение ссылки на запрос. Эмре загрузит документы завтра утром."), "SF-26-0405", undefined, false);
   msg("M-08", "tpartner", "p-kozlova", "severput", -2, 15, b("Please submit the air waybill as soon as the booking is confirmed. The gearbox parts fly tomorrow.", "Пожалуйста, загрузите авиагрузовую накладную, как только подтвердят бронирование. Части коробок передач летят завтра."), "SF-26-0409", "AWB");
@@ -451,7 +451,7 @@ function seedWorld(nowIso: string): State {
   for (const l of [...(doc("SF-26-0415", "INV")?.lines ?? []), ...(doc("SF-26-0415", "PL")?.lines ?? [])]) l.model = "205/55 R16";
 
   // the agencies' side: Rosselkhoznadzor planned samples of the turmeric and chillies (a first import, under its
-  // aflatoxin measure) on arrival; its decision follows the declaration, which waits for the licensed broker; it asked
+  // aflatoxin measure) on arrival; its decision follows the declaration, which waits for the authorised signatory; it asked
   // the broker one question on the dates and the juice, still to plan
   const side = (id: string, org: string, f: (s: Shipment) => void) => { const x = st.shipments.find((y) => y.id === id); if (x) { x.agencies = { ...x.agencies, [org]: x.agencies?.[org] ?? { views: [] } }; f(x); } };
   const after = (s: Shipment, days: number) => { const d = new Date(new Date(s.eta!).getTime() + days * 86_400_000); d.setUTCHours(6, 0, 0, 0); return d.toISOString(); };
@@ -596,7 +596,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
     s.codes = { by: rest.preparedBy ?? signer(d.broker), at: at(dayAt ?? 0, 8) };
     const t = at(dayAt ?? 0, 9);
     if (rest.preparedBy) { s.declaration.preparedAt = t; addEvent(s, t, b("Declaration sheet prepared", "Лист декларации подготовлен"), st.people[rest.preparedBy].name); }
-    if (rest.approvedBy) { s.declaration.approvedAt = at(dayAt ?? 0, 10); addEvent(s, s.declaration.approvedAt, b("Declaration approved by the licensed broker", "Декларация одобрена таможенным представителем"), st.people[rest.approvedBy].name); }
+    if (rest.approvedBy) { s.declaration.approvedAt = at(dayAt ?? 0, 10); addEvent(s, s.declaration.approvedAt, b("Declaration approved by the authorised signatory", "Декларация одобрена таможенным представителем"), st.people[rest.approvedBy].name); }
   }
   // a shared file with its supplier's invoice in has reached the post and the agencies whose goods it is
   if (s.customs.shared && s.checklist.some((i) => i.type === "INV" && i.doc)) {

@@ -58,7 +58,7 @@ export type Need = {
   briefsOf?: string;
   /** changes the regulation watcher found, by id */
   regChanges?: string[];
-  /** the companies holding the same registration or broker licence as these (a registration review's duplicates) */
+  /** the companies holding the same registration or register entry as these (a registration review's duplicates) */
   twinsOf?: string[];
   /** the foreign suppliers Sila verifies (the daily round asks them, and refuses those that gave nothing by the day) */
   kybOrgs?: boolean;
@@ -131,7 +131,7 @@ export class Slice {
     if (people.length) await this.rows("people", "org = any($1)", [people]);
   }
 
-  /** The companies holding the same registration or broker licence as this one, or a name that reads the same (review.ts nameKey). */
+  /** The companies holding the same registration or register entry as this one, or a name that reads the same (review.ts nameKey). */
   async twins(id: string) {
     const o = this.st.orgs[id];
     const keys = [o?.ids?.cr, o?.ids?.brokerLicence].filter((x): x is string => !!x).map((x) => x.replace(/[\s\-–./]/g, "").toUpperCase());
@@ -336,7 +336,7 @@ export class Slice {
     // the documents company papers and appointments point at (a new file attaches them; checks read them)
     const paperDocs = [...this.st.papers.map((p) => p.doc), ...this.st.mandates.map((m) => m.doc)].filter((d): d is string => !!d && !this.st.docs[d]);
     if (paperDocs.length) await this.rows("docs", "id = any($1)", [[...new Set(paperDocs)]]);
-    // verifications a person's licence check points at (removing the person drops a pending one)
+    // verifications a person's power-of-attorney check points at (removing the person drops a pending one)
     const checking = Object.values(this.st.people).map((p) => p.checking).filter((x): x is string => !!x);
     if (checking.length) await this.rows("verifications", "id = any($1)", [checking]);
   }

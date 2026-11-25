@@ -35,7 +35,7 @@ export { fileParties };
 const c = <T>(key: keyof State, table: string, shape: Coll["shape"], id: (row: T) => string, cols: (row: T, ctx: Ctx) => Cols, appendOnly?: boolean): Coll =>
   ({ key, table, shape, id: id as Coll["id"], cols: cols as Coll["cols"], appendOnly });
 
-/** Declared, as a query reads it: approved by the licensed broker (or recorded further along before Sila stopped there). */
+/** Declared, as a query reads it: approved by the authorised signatory (or recorded further along before Sila stopped there). */
 export const DECLARED = "('approved', 'filed', 'audited', 'released')";
 
 export const COLLS: Coll[] = [

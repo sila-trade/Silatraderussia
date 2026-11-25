@@ -282,7 +282,7 @@ describe("invitations", () => {
     const inv = (await b.call("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)).json();
     expect(inv.kind).toBe("broker");
     expect(inv.by.en).toMatch(/Gorizont/);
-    const reg = { company: { name: "Kolpino Clearing", cr: "CR-881201", city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: "100118" }, person: { name: "Yuri Alekseev", role: "Licensed broker", email: "volkov@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
+    const reg = { company: { name: "Kolpino Clearing", cr: "CR-881201", city: "Kolpino", email: "ops@kolpino-clearing.example", licence: "CB-2026-118", customsCode: "100118" }, person: { name: "Yuri Alekseev", role: "Authorised signatory", email: "volkov@kolpino-clearing.example" }, password: "kolpino-clearing-2026", invite: token };
     expect((await b.call("POST", "/api/auth/register", { ...reg, kind: "trading" })).json().error).toBe("invitation_kind");
     const ok = await b.call("POST", "/api/auth/register", { ...reg, kind: "broker" });
     expect(ok.statusCode, ok.body).toBe(201);
@@ -310,7 +310,7 @@ describe("invitations", () => {
     expect(inv.by.en).toMatch(/Gorizont/);
     // (the file's other sign-ups come from the same test address: this one isn't counted against their hour)
     onTestFinished(() => pool.query("delete from rate_limits where key like 'register:%'").then(() => undefined));
-    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: "CR-881277", city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177" }, person: { name: "Boris Solovyov", role: "Licensed broker", email: "smirnov@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
+    const reg = { kind: "broker", company: { name: "Mytishchi Clearing", cr: "CR-881277", city: "Mytishchi", email: "desk@mytishchi-clearing.example", licence: "CB-2026-177" }, person: { name: "Boris Solovyov", role: "Authorised signatory", email: "smirnov@mytishchi-clearing.example" }, password: "mytishchi-clearing-2026", invite: token };
     const ok = await b.call("POST", "/api/auth/register", reg);
     expect(ok.statusCode, ok.body).toBe(201);
     expect((await pool.query<{ data: { name: { en: string } } }>("select data from orgs where id = $1", [broker])).rows[0].data.name.en).toBe("Mytishchi Clearing");

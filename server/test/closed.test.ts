@@ -8,14 +8,14 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// A file is finished on Sila once the licensed broker approves its declaration: it is declared and goes to the archive,
+// A file is finished on Sila once the authorised signatory approves its declaration: it is declared and goes to the archive,
 // kept as it is. The broker files it in the customs system from the declaration sheet; what follows (customs' check, the duty,
 // the release, the port) is in the systems that own it. Nothing more is added to the file; the documents stay to read,
 // and its parties can still message about it.
 
 const AT = "2026-10-01T09:00:00.000Z";
 const DONE = "SF-26-0361"; // declared and released before Sila stopped at the declaration
-const OPEN = "SF-26-0398"; // prepared, waiting for the licensed broker's approval
+const OPEN = "SF-26-0398"; // prepared, waiting for the authorised signatory's approval
 const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner", person: "p-orlov" };
 let st: State;
 const file = (id = DONE) => st.shipments.find((s) => s.id === id)!;
@@ -24,7 +24,7 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("a declared file is closed and archived", () => {
-  it("closes when the licensed broker approves the declaration, dated by the approval", () => {
+  it("closes when the authorised signatory approves the declaration, dated by the approval", () => {
     const s = file(OPEN);
     expect(s.declaration.state).toBe("draft");
     expect(stage(s)).not.toBe("declared");

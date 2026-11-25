@@ -41,7 +41,7 @@ export const DECLARATION_UI = {
   recordAsFiled: b("Record as filed", "Записать как поданную"),
   reviewTheFilingPackage: b("Review the filing package", "Проверить пакет для подачи"),
   sendItAnyway: b("Send it anyway", "Все равно отправить"),
-  sendToALicensedBroker: b("Send to a licensed broker to sign", "Отправить на подпись таможенному представителю"),
+  sendToALicensedBroker: b("Send to an authorised signatory to sign", "Отправить на подпись уполномоченному сотруднику"),
   shipmentFile: b("Shipment file", "Досье поставки"),
   signItAnyway: b("Sign it anyway", "Все равно подписать"),
   silaCouldnTFindThe: b("Sila couldn't find the number on it: type it from the customs system.", "Sila не нашла на ней номер: введите его из таможенной системы."),
@@ -290,7 +290,7 @@ export const BROKER_QUESTIONS_UI = {
 
 export const BROKER_TEAM_UI = {
   address: b("Address", "Адрес"),
-  anyoneOnTheTeamPrepares: b("Anyone on the team prepares declarations. A licensed broker approves them.", "Декларации готовит любой сотрудник команды. Утверждает их таможенный представитель."),
+  anyoneOnTheTeamPrepares: b("Anyone on the team prepares declarations. An authorised signatory approves them.", "Декларации готовит любой сотрудник команды. Утверждает их уполномоченный сотрудник."),
   clients: b("Clients", "Клиенты"),
   contact: b("Contact", "Контакты"),
   declarationsByPerson: b("Declarations by person", "Декларации по сотрудникам"),

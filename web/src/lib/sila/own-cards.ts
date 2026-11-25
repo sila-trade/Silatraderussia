@@ -36,7 +36,7 @@ export function declarationCard(st: State, s: Shipment) {
   return {
     data: { prepared: name(d.preparedBy), approved: name(d.approvedBy) },
     title: b("Declaration", "Декларация"),
-    label: w.label, by: b("Filed by the licensed broker in the customs system", "Подано таможенным представителем в таможенной системе"), note: w.note,
+    label: w.label, by: b("Filed by the authorised signatory in the customs system", "Подано таможенным представителем в таможенной системе"), note: w.note,
   };
 }
 export type DeclarationCardModel = ReturnType<typeof declarationCard>;

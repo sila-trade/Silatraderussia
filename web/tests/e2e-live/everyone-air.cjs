@@ -1,7 +1,7 @@
 // Every kind of party, one import by air paid against documents, from an empty database: wireless routers from China
 // to Sheremetyevo Airport, a documentary collection through Volga Credit Bank. The forwarder issues the house air
 // waybill from its link; the importer names its bank, which takes the collection on by link and presents the documents outside Sila; the
-// licensed broker approves the declaration, Sila's last step. BASE=http://localhost:8080 node tests/e2e-live/everyone-air.cjs
+// authorised signatory approves the declaration, Sila's last step. BASE=http://localhost:8080 node tests/e2e-live/everyone-air.cjs
 const { start, acceptOrder } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
 
@@ -14,7 +14,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Shenzhen Linkwave Networks Co., Ltd."); await col.fill("#new-email", "trade@linkwave.example"); await col.selectOption("#new-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["851762200004"]); // routers, in the EAEU tariff
+  await t.pickGoods(col, ["8517620009"]); // routers, in the EAEU tariff
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Air$/ }).click();
   await col.getByRole("button", { name: /^FCA|^EXW|^FOB/ }).first().click().catch(() => {});
@@ -41,7 +41,7 @@ let t;
   // the deal first: the supplier is asked for its proforma invoice alone, the forwarder once it is in
   ok(!!tok(sup) && !tok(fwd), "the supplier gets its link for the proforma invoice; the forwarder waits for the deal");
   const sp = await page("supplier"); sp.link = tok(sup);
-  await t.proformaOnLink(sp, tok(sup), "Chen Hao", { number: "LW-PI-26-2210", desc: "Wi-Fi 6 routers, model LW-AX3000", hs: "851762200004", qty: 1200, unitPrice: 38.5, origin: "CN", bank: "Bank of China, Shenzhen Branch", bic: "BKCHCNBJ45A" });
+  await t.proformaOnLink(sp, tok(sup), "Chen Hao", { number: "LW-PI-26-2210", desc: "Wi-Fi 6 routers, model LW-AX3000", hs: "8517620009", qty: 1200, unitPrice: 38.5, origin: "CN", bank: "Bank of China, Shenzhen Branch", bic: "BKCHCNBJ45A" });
   opened = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && r.to === fwd?.id));
   ok(!!tok(fwd), "the proforma in, the forwarder is asked for the air waybill");
   // the inspection report isn't required: the file shows it as good to add, and the colleague asks the supplier for it
@@ -62,7 +62,7 @@ let t;
   };
   await docOnLink("Commercial invoice", async () => {
     await sp.fill("#e-number", "LW-INV-26-2210"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
-    await sp.fill("#l0-desc", "Wi-Fi 6 routers, model LW-AX3000"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "851762200004"); await sp.fill("#l0-qty", "1200"); await sp.fill("#l0-unitPrice", "38.50");
+    await sp.fill("#l0-desc", "Wi-Fi 6 routers, model LW-AX3000"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "8517620009"); await sp.fill("#l0-qty", "1200"); await sp.fill("#l0-unitPrice", "38.50");
     if (await sp.locator("#l0-model").count()) await sp.fill("#l0-model", "LW-AX3000");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
     await t.certifyOrigin(sp);
@@ -227,7 +227,7 @@ let t;
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.filter(before).every((i) => i.state === "checked"), `every document the declaration is made from is in and checked (${rs?.checklist.filter((i) => before(i) && i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
-  await clerk.getByRole("button", { name: /Prepare the declaration|Send to a licensed broker to sign/ }).click().catch(() => {}); await clerk.waitForTimeout(1500);
+  await clerk.getByRole("button", { name: /Prepare the declaration|Send to an authorised signatory to sign/ }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
   { const anyway = clerk.getByRole("button", { name: /Prepare it anyway|Send it anyway/ }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   const prepared = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.declaration.state === "draft");

@@ -25,12 +25,12 @@ stage("exceptions", async (k) => {
 
   // ---------------------------------------------------------------- an order, its line, a library document, then cancelled
   const f = { goods: C.CANCELLED.goods, supplier: { ...C.CANCELLED.supplier }, place: C.CANCELLED.place };
-  const o = await F.openFile(col, f, { codes: ["520932000000"], payment: /open account/i, bill: /^Paper bill of lading/, mode: /^Sea$/, etd: day(6), eta: day(24), incoterm: "CFR", tag: "fabric", proforma: false });
+  const o = await F.openFile(col, f, { codes: ["5209320000"], payment: /open account/i, bill: /^Paper bill of lading/, mode: /^Sea$/, etd: day(6), eta: day(24), incoterm: "CFR", tag: "fabric", proforma: false });
   const id = o.id; ctx.fabric = { id, supTok: o.supTok };
   ok(!!id && !!o.supTok, `${C.PROSTOR.colleague.name} opens ${id} for ${f.goods} from Izmir, the supplier on a link`);
   const sp = await k.page("ege"); sp.link = o.supTok;
   // the supplier is asked for its proforma first (TRADE-FLOWS S3): the goods, the price, the terms and its bank, as it prints them
-  const pf = { ...f, importer: C.PROSTOR, incoterm: "CFR Saint Petersburg", currency: "USD", pol: "Izmir (Alsancak)", pod: "Saint Petersburg", lines: [{ desc: "Cotton upholstery fabric, 280 cm, 420 g/m²", hs: "520932000000", qty: 6000, unit: "m", price: 4.9, origin: "TR" }],
+  const pf = { ...f, importer: C.PROSTOR, incoterm: "CFR Saint Petersburg", currency: "USD", pol: "Izmir (Alsancak)", pod: "Saint Petersburg", lines: [{ desc: "Cotton upholstery fabric, 280 cm, 420 g/m²", hs: "5209320000", qty: 6000, unit: "m", price: 4.9, origin: "TR" }],
     supplier: { ...f.supplier, contact: "Selin Aydın", role: "Export manager", color: "#5c3a1e", addr: ["Kemalpaşa OSB, 35730 Izmir, Türkiye"], reg: "Izmir TSO 211884",
       bank: { name: "Türkiye İş Bankası, Izmir Alsancak branch", bic: "ISBKTRIS", account: "TR29 0006 4000 0011 2345 6789 01" } } };
   const file = await k.pdf("fabric-proforma.pdf", { ...C.invoice(pf, { number: "EGE-PI-2026-0388", date: day(-6), payment: "30% advance, 70% against copy B/L" }), title: "Proforma invoice" });
@@ -87,11 +87,11 @@ stage("exceptions", async (k) => {
   ok(/cancelled this shipment|This shipment was cancelled/.test(await main(sp)), "the supplier's link says the shipment is cancelled");
   if (ctx.fabric.lineTok) { const ln = await k.page("line"); ln.link = ctx.fabric.lineTok; await go(ln, `/request/?t=${ctx.fabric.lineTok}`); ok(/cancelled/.test(await main(ln)), "and so does the line's"); await shot(ln, "fabric-line-link-cancelled"); }
 
-  // ---------------------------------------------------------------- the broker's clerk becomes a licensed broker, checked by Sila
+  // ---------------------------------------------------------------- the broker's clerk becomes an authorised signatory, checked by Sila
   await go(brk, "/broker/team/", 1800);
   const editTeam = brk.getByRole("button", { name: /What people can do|Edit/ });
   if (await editTeam.count()) { await editTeam.first().click(); await brk.waitForTimeout(400); }
-  const lic = brk.getByLabel(`${C.BROKER.clerk.name} is a licensed broker`);
+  const lic = brk.getByLabel(`${C.BROKER.clerk.name} is an authorised signatory`);
   if (await lic.count()) {
     await lic.check(); await brk.waitForTimeout(300);
     await brk.fill("#tm-promote", "CB-2026-0731");

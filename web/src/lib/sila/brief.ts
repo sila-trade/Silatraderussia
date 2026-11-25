@@ -19,7 +19,7 @@ export const PROBLEMS = {
   weights: b("Weights or packages disagree", "Вес или места не совпадают"),
   hs: b("HS code not in the EAEU tariff, or goods prohibited", "Кода ТН ВЭД нет в ТН ВЭД ЕАЭС, или товары запрещены"),
   math: b("Invoice doesn't add up", "Суммы в инвойсе не сходятся"),
-  consignee: b("Consignee isn't the licence holder", "Грузополучатель не является владельцем лицензии"),
+  consignee: b("Consignee isn't the importer", "Грузополучатель не является импортером"),
   duplicate: b("Documents reused from another file", "Документы использованы повторно из другого досье"),
   declared: b("Documents differ from what the file declares", "Документы отличаются от заявленного в досье"),
   origin: b("Origin disagrees, or a duty-free origin isn't backed", "Происхождение не совпадает, или беспошлинное происхождение не подтверждено"),

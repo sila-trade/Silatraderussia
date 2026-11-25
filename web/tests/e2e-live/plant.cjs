@@ -32,7 +32,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Guangzhou Hengtai Paper Co., Ltd."); await col.fill("#new-email", "export@hengtai-paper.example"); await col.selectOption("#new-country", "CN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["480411000000"]);
+  await t.pickGoods(col, ["4804111900"]);
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Sea$/ }).click();
   await col.getByRole("button", { name: /^CIF/ }).click();
@@ -56,7 +56,7 @@ let t;
 
   // ---- the supplier's proforma, the bank taking the collection on, the supplier's instruction
   const sp = await page("supplier"); sp.link = tok(st, sup);
-  await t.proformaOnLink(sp, sp.link, "Zhao Min", { number: "HT-PI-26-0417", desc: "Unbleached kraftliner, 175 g/m2, in rolls", hs: "480411000000", qty: 120, unitPrice: 620, origin: "CN", bank: "Bank of China, Guangzhou Branch", bic: "BKCHCNBJ400" });
+  await t.proformaOnLink(sp, sp.link, "Zhao Min", { number: "HT-PI-26-0417", desc: "Unbleached kraftliner, 175 g/m2, in rolls", hs: "4804111900", qty: 120, unitPrice: 620, origin: "CN", bank: "Bank of China, Guangzhou Branch", bic: "BKCHCNBJ400" });
   await t.shareWithBank(col, PW.colleague, fileId, { name: "Volga Credit Bank", email: "tradefinance@volgacredit.example", nameOnly: true });
   const bankUrl = await t.bankLink(col, fileId, "tradefinance@volgacredit.example");
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
@@ -86,7 +86,7 @@ let t;
   };
   await docOnLink("Commercial invoice", async () => {
     await sp.fill("#e-number", "HT-INV-26-0417"); await sp.fill("#e-date", day(-14)); await sp.selectOption("#e-currency", "USD");
-    await sp.fill("#l0-desc", "Unbleached kraftliner, 175 g/m2, in rolls"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "480411000000"); await sp.fill("#l0-qty", "120"); await sp.fill("#l0-unitPrice", "620");
+    await sp.fill("#l0-desc", "Unbleached kraftliner, 175 g/m2, in rolls"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "4804111900"); await sp.fill("#l0-qty", "120"); await sp.fill("#l0-unitPrice", "620");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
     await t.certifyOrigin(sp);
   });

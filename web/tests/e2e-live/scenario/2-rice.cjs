@@ -3,7 +3,7 @@
 // supplier from the checklist it gives, on record as the producer). The supplier sends its documents (the health
 // certificate's reference is required by law, so the form takes it); the importer sends the certificate back once for the
 // batches it covers, so Rospotrebnadzor can match it to the packing list; the forwarder issues an eBL to order that the supplier endorses once paid and the importer
-// surrenders for the delivery order; customs reviews it before arrival; the licensed broker approves the declaration,
+// surrenders for the delivery order; customs reviews it before arrival; the authorised signatory approves the declaration,
 // Sila's last step; the broker files it and records Rospotrebnadzor's release from its notice. Messages go both ways on the file and
 // between the broker and its client.
 const { stage } = require("./kit.cjs");

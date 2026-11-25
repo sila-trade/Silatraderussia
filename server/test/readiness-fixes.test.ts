@@ -71,12 +71,12 @@ describe("the readiness sweep's fixes", () => {
   it("the broker is told of a document customs asked the importer for as that request, and customs that it is in (45, 46)", () => {
     const id = open(); invoice(id);
     COMMANDS.releaseDocuments(st, imp, id, ["fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));
-    COMMANDS.askDocuments(st, officer(), id, [{ type: "CONTRACT", text: { en: "The contract of sale, for the price agreed" } }]);
+    COMMANDS.askDocuments(st, officer(), id, [{ type: "PO", text: { en: "The purchase order the price was agreed on" } }]);
     const p = planOf("tpartner", id)!;
     expect(p.title).toMatch(/ asks Gorizont Trade for the /);
     expect(p).toMatchObject({ tone: "wait", primary: { label: "Answer in words" } });
-    const item = file(id).checklist.find((i) => i.type === "CONTRACT" && i.question)!;
-    FORM.submitDocument(st, imp, id, item.key, pdf("contract"), "member", undefined, { number: "SC-1", date: AT });
+    const item = file(id).checklist.find((i) => i.type === "PO" && i.question)!;
+    FORM.submitDocument(st, imp, id, item.key, pdf("po"), "member", undefined, { number: "PO-1", date: AT });
     expect(st.notices.find((n) => n.org === "fts")?.title.en).toBe("The document you asked for is in");
   });
 

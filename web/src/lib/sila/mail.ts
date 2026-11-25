@@ -40,7 +40,7 @@ export const MAIL: Record<MailKind, MailTemplate> = {
   released: { ask: b("The documents are in the file for you now.", "Документы теперь в досье для вас."), cta: b("Open the documents", "Открыть документы") },
   correction: { ask: b("Send a corrected version to the file. The earlier one stays on the record.", "Направьте в досье исправленную версию. Прежняя остается в записи."), cta: b("Send the correction", "Направить исправление") },
   ready: { ask: b("Prepare the declaration from the file's declaration sheet, then file it in the customs system.", "Подготовьте декларацию по листу декларации досье, затем подайте ее в информационную систему таможни."), cta: b("Open the declaration sheet", "Открыть лист декларации") },
-  // (the licensed broker asked to approve what a colleague prepared: never told to prepare it, audit 15 November)
+  // (the authorised signatory asked to approve what a colleague prepared: never told to prepare it, audit 15 November)
   approve: { ask: b("Review what you sign, the values and the documents as filed, then approve and sign the declaration.", "Проверьте подписываемое, стоимости и документы в поданном виде, затем утвердите и подпишите декларацию."), cta: b("Open the declaration sheet", "Открыть лист декларации") },
   bill_of_lading: { ask: b("Open the transport document in the file to see what is asked.", "Откройте транспортный документ в досье, чтобы увидеть, что требуется."), cta: b("Open the transport document", "Открыть транспортный документ") },
   ebl: { ask: b("Open it in Sila to see the title, its holder and what you can do with it.", "Откройте его в Sila, чтобы увидеть право собственности, держателя и доступные вам действия."), cta: b("Open the eBL", "Открыть электронный коносамент") },

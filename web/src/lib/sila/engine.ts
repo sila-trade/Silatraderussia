@@ -88,7 +88,7 @@ export const gateOf = (it: Pick<ChecklistItem, "type">): Gate => (RELEASED_BY[it
  */
 export const fromFiling = (it: Pick<ChecklistItem, "type">) => it.type === "PRE";
 /**
- * Declared: the licensed broker approved the declaration, Sila's last step on the file. The broker files it in
+ * Declared: the authorised signatory approved the declaration, Sila's last step on the file. The broker files it in
  * the customs system from the declaration sheet; what follows (customs' result, the duty, the release, the port) happens in the
  * systems that own it. Files recorded further along before Sila stopped there count as declared too.
  */
@@ -169,10 +169,10 @@ export const isReleased = (s: Pick<Shipment, "declaration">) => !!s.declaration.
  * work is over once the declaration is approved, but the file isn't done until the goods are released.)
  */
 export const isDone = (s: Pick<Shipment, "declaration" | "cancelled">) => !!s.cancelled || isReleased(s);
-/** Approved by the licensed broker (filed in the customs system from there) and not yet marked released: the file stays on
+/** Approved by the authorised signatory (filed in the customs system from there) and not yet marked released: the file stays on
  * the importer's and the broker's desks until the importer marks its goods released (the owner, 6 November). */
 export const awaitingRelease = (s: Pick<Shipment, "declaration" | "cancelled">) => !s.cancelled && (s.declaration.state === "approved" || s.declaration.state === "filed") && !s.declaration.release;
-/** When a declared file closed: the licensed broker's approval. */
+/** When a declared file closed: the authorised signatory's approval. */
 export const closedAt = (s: Pick<Shipment, "declaration" | "cancelled">) =>
   !s.cancelled && isDeclared(s) ? s.declaration.approvedAt ?? s.declaration.filedAt : undefined;
 
@@ -365,7 +365,7 @@ const PROFORMA_NOTE: Partial<Record<Payment, Bi>> = {
   cad: { en: "The goods, quantities, prices, the Incoterm and the payment term: the documents are then collected through the banks under these terms", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: затем документы инкассируются через банки на этих условиях" },
   open: { en: "The goods, quantities, prices, the Incoterm and the payment term: the sale's terms, on which the supplier ships and is paid later", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: условия сделки, на которых поставщик отгружает и получает оплату позже" },
 };
-const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the goods are delivered to the consignee it names, the Russian licence holder, without an original. Shows the on-board note", ru: "Не товарораспорядительный и не оборотный документ: товары выдаются названному в нем грузополучателю, российскому импортеру, без оригинала. Содержит отметку о погрузке на борт" };
+const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the goods are delivered to the consignee it names, the Russian importer, without an original. Shows the on-board note", ru: "Не товарораспорядительный и не оборотный документ: товары выдаются названному в нем грузополучателю, российскому импортеру, без оригинала. Содержит отметку о погрузке на борт" };
 /** A rule's note as it reads on a file: the note of the requirement its goods meet, where only one does (askedHere); the
  * proforma's, by how the file is paid for. */
 // (closed with its stop, as a sentence: the notes are kept without one, and shown alone the upload form's line read "…,
@@ -2584,7 +2584,7 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
 /**
  * A document out for correction holds the declaration's approval when a person sent it back. A check that fails asks
  * the sender for a corrected document too, and holds the approval only when it is a plain error (plainError): any other
- * difference flags, and whether it matters is the licensed broker's call, and customs' (* decisions of 18 October).
+ * difference flags, and whether it matters is the authorised signatory's call, and customs' (* decisions of 18 October).
  */
 export const holdsApproval = (it: ChecklistItem) => it.state === "needs_correction" && !!it.returnedBy;
 

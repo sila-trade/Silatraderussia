@@ -208,11 +208,11 @@ export const STAGE: Record<Stage, { label: Bi; tone: Tone; hint: Bi }> = {
   problems: { label: b("Problems to fix", "Проблемы к исправлению"), tone: "bad", hint: b("A document failed a check or was returned", "Документ не прошел проверку или был возвращен") },
   held: { label: b("Held", "Задержано"), tone: "bad", hint: b("A body's ban covers these goods: only that body lifts it", "Товары подпадают под запрет органа: снять его может только этот орган") },
   ready: { label: b("Ready to declare", "Готово к декларированию"), tone: "ok", hint: b("Every document is in and checked", "Все документы получены и проверены") },
-  declared: { label: b("Declaration approved", "Декларация утверждена"), tone: "mark", hint: b("Approved by the licensed broker; filed in the customs system from the declaration sheet", "Утверждена таможенным представителем; подана в таможенной системе по листу декларации") },
+  declared: { label: b("Declaration approved", "Декларация утверждена"), tone: "mark", hint: b("Approved by the authorised signatory; filed in the customs system from the declaration sheet", "Утверждена таможенным представителем; подана в таможенной системе по листу декларации") },
   cancelled: { label: b("Cancelled", "Отменено"), tone: "neutral", hint: b("Cancelled before it was declared", "Отменено до декларирования") },
 };
 export const STAGES: Stage[] = ["collecting", "problems", "ready"];
-/** A stage by its name, the declaration's by what has happened: approved by the licensed broker until it is filed in
+/** A stage by its name, the declaration's by what has happened: approved by the authorised signatory until it is filed in
  * the customs system, declared once it is. */
 export const stageName = (s: Pick<Shipment, "declaration">, k: Stage): Bi =>
   k === "declared" && releaseOf(s) ? b("Released", "Выпущено")

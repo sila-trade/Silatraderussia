@@ -2,7 +2,7 @@
 // supplier and its forwarder finish sign-up from their links and Sila verifies them, so the bill of lading is issued
 // in Sila as an eBL to the importer's order: the supplier hands it over to the importer with its documents, whose broker
 // surrenders it to the forwarder for the delivery order. Rospotrebnadzor checks the documents and plans its sample before
-// arrival; the licensed broker approves the declaration, Sila's last step. BASE=http://localhost:8080 node tests/e2e-live/everyone-ebl.cjs
+// arrival; the authorised signatory approves the declaration, Sila's last step. BASE=http://localhost:8080 node tests/e2e-live/everyone-ebl.cjs
 const { start, acceptOrder } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
 
@@ -17,7 +17,7 @@ let t;
   await col.getByRole("button", { name: /A new supplier/ }).click();
   await col.fill("#new-name", "Deccan Grain Exports Pvt. Ltd."); await col.fill("#new-email", "exports@deccangrain.example"); await col.selectOption("#new-country", "IN");
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await t.pickGoods(col, ["100630000000"]); // milled rice
+  await t.pickGoods(col, ["1006309809"]); // milled rice
   await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
   await col.getByRole("button", { name: /^Sea$/ }).click();
   await col.getByRole("button", { name: /^FOB/ }).click().catch(() => {});
@@ -81,7 +81,7 @@ let t;
   const sp = await page("the supplier");
   await registerOnLink(sp, tok(sup), "Arvind Rao", SUP_PW, sup.email, "the supplier");
   // the deal first (TRADE-FLOWS S3): its proforma invoice, signed in its account; then the forwarder is asked to book
-  await t.proformaOnLink(sp, tok(sup), SUP_PW, { number: "DGE-PI-26-0388", desc: "Basmati rice, 1121 sella, 25 kg bags", hs: "100630000000", qty: 38000, unitPrice: 1.12, origin: "IN", bank: "HDFC Bank", bic: "HDFCINBB" });
+  await t.proformaOnLink(sp, tok(sup), SUP_PW, { number: "DGE-PI-26-0388", desc: "Basmati rice, 1121 sella, 25 kg bags", hs: "1006309809", qty: 38000, unitPrice: 1.12, origin: "IN", bank: "HDFC Bank", bic: "HDFCINBB" });
   opened = await until(col, (st) => st.requests.some((r) => r.shipment === fileId && r.to === fwd?.id));
   ok(!!tok(fwd), "the proforma in, the forwarder is asked for the transport document");
   const fw = await claim("the forwarder", tok(fwd), "Priya Nair", FWD_PW, fwd.email);
@@ -118,7 +118,7 @@ let t;
   ok(["Commercial invoice", "Packing list", "Health certificate"].every((x) => asked.includes(x)) && !asked.includes("Certificate of origin"), `the supplier's link asks for its invoice, packing list and health certificate, and no certificate of origin`);
   await docOnLink("Commercial invoice", async () => {
     await sp.fill("#e-number", "DGE-INV-26-0388"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "USD");
-    await sp.fill("#l0-desc", "Basmati rice, 1121 sella, 25 kg bags"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "100630000000"); await sp.fill("#l0-qty", "38000"); await sp.fill("#l0-unitPrice", "1.12");
+    await sp.fill("#l0-desc", "Basmati rice, 1121 sella, 25 kg bags"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "1006309809"); await sp.fill("#l0-qty", "38000"); await sp.fill("#l0-unitPrice", "1.12");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("IN");
     await t.certifyOrigin(sp);
   });
@@ -264,7 +264,7 @@ let t;
   const rs = ready.shipments.find((x) => x.id === fileId);
   ok(rs?.checklist.filter(before).every((i) => i.state === "checked"), `every document the declaration is made from is in and checked (${rs?.checklist.filter((i) => before(i) && i.state !== "checked").map((i) => `${i.type} ${i.state}`).join(", ") || "all"})`);
   await clerk.goto(`${B}/broker/declaration/?id=${fileId}`); await clerk.waitForTimeout(1800);
-  await clerk.getByRole("button", { name: /Prepare the declaration|Send to a licensed broker to sign/ }).click().catch(() => {}); await clerk.waitForTimeout(1500);
+  await clerk.getByRole("button", { name: /Prepare the declaration|Send to an authorised signatory to sign/ }).click().catch(() => {}); await clerk.waitForTimeout(1500);
   // a flag on the file (a sender not yet verified, say) is shown first; the broker goes ahead past it
   { const anyway = clerk.getByRole("button", { name: /Prepare it anyway|Send it anyway/ }); if (await anyway.count()) { await anyway.click(); await clerk.waitForTimeout(1500); } }
   await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);

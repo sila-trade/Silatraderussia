@@ -12,7 +12,7 @@ import { DOC } from "@/lib/sila/catalog";
 import { BROKER_TEAM_UI } from "@/lib/sila/broker-ui";
 
 
-/** The brokerage team: everyone prepares, a licensed broker approves (maker and checker). */
+/** The brokerage team: everyone prepares, an authorised signatory approves (maker and checker). */
 export default function Team() {
   const me = useMe();
   const { L, lang } = useT();

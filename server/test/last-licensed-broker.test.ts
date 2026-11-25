@@ -6,9 +6,9 @@ import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// Finding 67 (fix Y): a brokerage's last licensed broker stays while files it took on wait for a declaration it
-// approves (the licensed broker files the declaration: ТК ЕАЭС ст. 401, 405). Leaving and being removed are
-// refused with the files named, until another licensed broker is added; with nothing waiting, each goes through as
+// Finding 67 (fix Y): a brokerage's last authorised signatory stays while files it took on wait for a declaration it
+// approves (the authorised signatory files the declaration: ТК ЕАЭС ст. 401, 405). Leaving and being removed are
+// refused with the files named, until another authorised signatory is added; with nothing waiting, each goes through as
 // before. A licence taken off is recorded as before: one that lapsed or customs withdrew is a fact, not a choice.
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -25,23 +25,23 @@ beforeEach(() => {
   COMMANDS.setAccess(st, orlov, "p-kozlova", { admin: true });
 });
 
-describe("the last licensed broker, with files waiting for its approval", () => {
-  it("the seed has files waiting on Tamozhenny Partner's one licensed broker", () => {
+describe("the last authorised signatory, with files waiting for its approval", () => {
+  it("the seed has files waiting on Tamozhenny Partner's one authorised signatory", () => {
     expect(waiting().length).toBeGreaterThan(0);
   });
   it("can't delete their own account: the files are named", () => {
     expect(code(() => COMMANDS.closeAccount(st, orlov))).toBe("licensed_first");
-    expect(reason(() => COMMANDS.closeAccount(st, orlov))).toMatch(new RegExp(`^You are the only licensed broker at Tamozhenny Partner, and ${waiting()[0].id}`));
+    expect(reason(() => COMMANDS.closeAccount(st, orlov))).toMatch(new RegExp(`^You are the only authorised signatory at Tamozhenny Partner, and ${waiting()[0].id}`));
   });
   it("can't be removed by an admin", () => {
     expect(code(() => COMMANDS.removeMember(st, kozlova, "p-orlov"))).toBe("licensed_first");
     expect(st.people["p-orlov"].left).toBeFalsy();
   });
-  it("a licence taken off is recorded as before (a licence that lapsed or customs withdrew is a fact): its files wait for a licensed broker", () => {
+  it("a licence taken off is recorded as before (a licence that lapsed or customs withdrew is a fact): its files wait for an authorised signatory", () => {
     expect(code(() => COMMANDS.setAccess(st, kozlova, "p-orlov", { licence: null }))).toBe("none");
     expect(st.people["p-orlov"].licence).toBeUndefined();
   });
-  it("with another licensed broker added, each goes through", () => {
+  it("with another authorised signatory added, each goes through", () => {
     COMMANDS.setAccess(st, orlov, "p-kozlova", { licence: "0384/00-02" });
     // (a licence counts once Sila has checked it with customs: until then Alexey is still the only one)
     expect(code(() => COMMANDS.removeMember(st, kozlova, "p-orlov"))).toBe("licensed_first");

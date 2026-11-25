@@ -22,7 +22,7 @@ stage("parties", async (k) => {
 
   // ---------------------------------------------------------------- customs: four heads of post and the pre-arrival desk
   const heads = {};
-  for (const [key, who] of [["spb", C.CUSTOMS.spbHead], ["airport", C.CUSTOMS.airportHead], ["pogranichny", C.CUSTOMS.borderHead], ["novorossiysk", C.CUSTOMS.novorossiyskHead]]) {
+  for (const [key, who] of [["spb", C.CUSTOMS.spbHead], ["airport", C.CUSTOMS.airportHead], ["verkhny_lars", C.CUSTOMS.borderHead], ["novorossiysk", C.CUSTOMS.novorossiyskHead]]) {
     await addPerson("Customs", who);
     heads[key] = await accept(who.email, /\/customs\//);
   }
@@ -103,7 +103,7 @@ stage("parties", async (k) => {
   ok([C.BROKER, C.KOLOS, C.PROSTOR].every((co) => Object.values(v.orgs).some((o) => o.name.en === co.name && o.verified === "verified")), "Sila verifies the brokerage and both importers against their papers, signed");
   const orgId = (name) => Object.values(v.orgs).find((o) => o.name.en === name)?.id;
   ctx.orgs = { broker: orgId(C.BROKER.name), kolos: orgId(C.KOLOS.name), prostor: orgId(C.PROSTOR.name), kronshtadt: orgId(C.DESKS.agent.name) };
-  // the broker's licence: Sila checks the licensed broker's own licence
+  // the broker's licence: Sila checks the authorised signatory's own licence
   const lic = v.verifications.find((x) => x.state === "pending_review");
   if (lic) {
     await go(adm, "/admin/verifications/", 1500);

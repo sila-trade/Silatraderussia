@@ -3,7 +3,7 @@ import { fragment, msg, countOf, inLang } from "./msg";
 import { agencyDecides, deciders, isRefusal, outcomeName } from "./agency";
 import { endingOf, stepNow } from "./ending";
 import { afterFilingOn } from "./env";
-import { actName, docsWithBank, advancePending, adviceDue, adviceLine, adviceTotal, askVsInvoice, bankCalls, bankOpen, collectionDue, creditConfirmed, creditNames, creditOf, DISPOSAL, financedBy, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, instructionWhat, maturityOf, money, nextActs, payByOf, presentationDue, presentBy, proformaPending, refIn, chargesOnImporter, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, unpaidCalls, unpaidInstruction, unpaidInstructionKind } from "./bank";
+import { actName, advancePending, adviceDue, adviceLine, adviceTotal, askVsInvoice, bankCalls, bankOpen, collectionDue, creditConfirmed, creditNames, creditOf, DISPOSAL, financedBy, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, instructionWhat, maturityOf, money, nextActs, payByOf, presentationDue, presentBy, proformaPending, refIn, chargesOnImporter, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, unpaidCalls, unpaidInstruction, unpaidInstructionKind } from "./bank";
 import { fmtDate, fmtWhen, homeDay, relDays, sentences } from "../format";
 import { billForm, customsAt, CARRIAGE_TYPES, DOC, docOn, docsNamed, dueWords, hasAgent, incotermOf, readField, sellerCarries, TRANSPORT_ITEMS, isBill, billRow, transportRowType } from "./catalog";
 import { sheetAs, whoTo } from "./guide";
@@ -547,12 +547,14 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   const permits = permitsFirst(s), permitsOut = permits.filter(isOpen);
   // (a company a party handed its documents to sends them for it; the party waits on it meanwhile)
   const handed = (i: ChecklistItem) => rowSender(s, i) !== i.owner;
-  // (the importer's contract waits in its list while a bank stands between it and the documents: the bank's step leads)
   const mineNow = open.filter((i) => rowSender(s, i) === me.org.id && isActionable(i, s, now)
-    && !(i.type === "MANDATE" && ((brokerAwaited(s) && !s.broker) || clearanceOpen(s))) && !(i.type === "CONTRACT" && docsWithBank(st, s)) && !underCredit(i) && !((i.type === "LC" || i.type === "SETTLE") && isImporter && permitsOut.length > 0)).sort(byDue);
+    && !(i.type === "MANDATE" && ((brokerAwaited(s) && !s.broker) || clearanceOpen(s))) && !underCredit(i) && !((i.type === "LC" || i.type === "SETTLE") && isImporter && permitsOut.length > 0)).sort(byDue);
   // what the supplier ships under a credit isn't asked of it until the credit is in: no one waits on it for that yet
   const othersNow = open.filter((i) => i.owner !== me.org.id && isActionable(i, s, now) && !underCredit(i)).sort(byDue);
   const later = open.filter((i) => isLater(i, s, now)).sort(byDue);
+  // (the importer's foreign trade contract to send now: the declaration is made from it whatever a bank holds, so no wait
+  // on the bank hides it, ТК ЕАЭС ст. 108 п. 1 пп. 1)
+  const contractNow = isImporter && mineNow.some((i) => i.type === "CONTRACT");
 
   // not shared with customs yet, by someone who may share it, while there is still time to review it before arrival
   const shareNow = !sharedWithCustoms(s) && !isCancelled(s) && declStage(s) === "not_ready" && !hasArrived(s, now) && canShare(st, me.actor, s);
@@ -1646,7 +1648,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   // the importer's and its broker's to follow, never the agent's; RUN-PLAN D191)
   if (isDeclared(s)) { const p = agentGuarantee(); if (p) return p; }
 
-  // ---- declared: the licensed broker approved the declaration, Sila's last step. The broker files it in the customs
+  // ---- declared: the authorised signatory approved the declaration, Sila's last step. The broker files it in the customs
   // system; what follows (customs' result, the duty, the release, the port) is in the systems that own it. Where the
   // declaration doesn't wait for the delivery order (home.ts), the party that issues the order still has it to issue
   // until the goods are released: its step follows below, as before the declaration
@@ -1785,7 +1787,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   // (what the delivery order waits on: the goods, until they arrive; then the agent's charges and what it is issued against)
   const doWaits: Bi = hasArrived(s, now) ? { en: `once its charges are settled, against ${deliveredAgainst(s, st).en}`, ru: `после оплаты его сборов (основание: ${ruOf(deliveredAgainst(s, st))})` }
     : { en: `when the goods arrive${s.eta ? ` on ${fmtDate(s.eta, "en")}` : ""}`, ru: `по прибытии товаров${s.eta ? ` ${fmtDate(s.eta, "ru")}` : ""}` };
-  // what holds a licensed broker's signing as its sheet holds it (signing prepares and approves in one go): its step
+  // what holds an authorised signatory's signing as its sheet holds it (signing prepares and approves in one go): its step
   // never says "Approve and sign" while the sheet won't let it sign, and says why instead (the test platform, 2
   // November: by road, paid through the banks, every document in and the bank not yet holding them)
   const signHeld = (): Plan | undefined => {
@@ -1796,7 +1798,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     return held.length ? { tone: "wait", title: inLang(tx, msg("lead.planOf.507")), body: L(held[0].reason).replace(/\.?$/, "."),
       primary: { kind: "link", href: `/broker/declaration/?id=${s.id}`, label: inLang(tx, msg("lead.planOf.479")) }, secondary: message(counterpart) } : undefined;
   };
-  // nobody at the brokerage holds a licence Sila has checked (the licensed broker's lapsed, or left): said wherever the
+  // nobody at the brokerage holds a licence Sila has checked (the authorised signatory's lapsed, or left): said wherever the
   // declaration waits on one, from preparing it to approving it
   const unlicensed = (sheet: string): Plan | undefined => {
     if (!isBroker || me.licensed) return undefined;
@@ -1804,7 +1806,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     const checking = !licensed && !me.licensed ? teamOf(st, me.person).find((p) => !!p.licence && !!p.checking) : undefined;
     if (!licensed && !me.licensed) return checking
       ? { tone: "wait", title: inLang(tx, msg("lead.planOf.508", { owns: { text: { en: owns(L(checking.name)), ru: L(checking.name) } } })),
-        body: tx(`Only a licensed broker approves the declaration. Sila is checking licence ${checking.licence} with customs, and ${L(checking.name)} approves the declaration once it is checked.`, `Утверждает декларацию только таможенный представитель. Sila проверяет свидетельство ${checking.licence} в таможне, и ${L(checking.name)} утверждает декларацию после проверки.`),
+        body: tx(`Only an authorised signatory approves the declaration. Sila is checking power of attorney ${checking.licence} in the register of machine-readable powers of attorney, and ${L(checking.name)} approves the declaration once it is checked.`, `Утверждает декларацию только уполномоченный сотрудник. Sila проверяет доверенность ${checking.licence} в реестре машиночитаемых доверенностей, и ${L(checking.name)} утверждает декларацию после проверки.`),
         primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } }
       : { tone: "do", title: inLang(tx, msg("lead.planOf.509")),
         body: inLang(tx, msg("lead.planOf.510", { part2: { code: `${L(me.org.short)}` } })),
@@ -1831,7 +1833,9 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   // (a bank on Sila holding the eBL's title before the seller presented its documents to it hasn't them yet: the
   // importer settles once they are presented; one not on Sila presents outside it, and the title is what shows)
   const atItsBank = !s.bank || !!atBank || (!!titleBank && !bankJoined(st, s, s.bank));
-  if (withBank && isImporter && !atItsBank) {
+  // (none of this hides a document of the importer's own to send now: its contract goes to the broker whatever the
+  // bank holds, ТК ЕАЭС ст. 108 п. 1 пп. 1)
+  if (withBank && isImporter && !atItsBank && !contractNow) {
     // the seller's documents all in, presented outside Sila (through its own bank) to a bank not on it: settled there,
     // and its release recorded here
     if (canRecordBankRelease(st, s, me.actor) && !s.checklist.some((i) => i.owner === s.exporter && isOpen(i))) return outsideBank();
@@ -1851,8 +1855,12 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
         : inLang(tx, msg("lead.planOf.522"))}${againstSg}`,
       primary: message(s.exporter) });
   }
-  if (withBank && (isImporter || (isBroker && !toPrepare && !mineNow.some((i) => i.type !== "DO")))) {
-    { const p = isImporter ? bankPlan() : undefined; if (p) return p; }
+  bankStep: if (withBank && (isImporter || (isBroker && !toPrepare && !mineNow.some((i) => i.type !== "DO")))) {
+    const bp = isImporter ? bankPlan() : undefined;
+    // (a wait on the bank never hides a document of the importer's own to send now: its contract goes to the broker
+    // whatever the bank holds, ТК ЕАЭС ст. 108 п. 1 пп. 1; an act at the bank it can take now still leads)
+    if (contractNow && bp?.tone !== "do" && bp?.tone !== "fix") break bankStep;
+    if (bp) return bp;
     const bankId = holdingBank(s) ?? titleBank ?? s.bank;
     const bank = bankId ? name(bankId) : isImporter ? inLang(tx, msg("lead.planOf.88")) : inLang(tx, msg("lead.planOf.89", { owns: { text: { en: owns(name(s.importer)), ru: name(s.importer) } } }));
     const how = s.payment === "lc" ? inLang(tx, msg("lead.planOf.523"))
@@ -1867,7 +1875,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
         ? inLang(tx, msg("lead.planOf.533", { owns: { text: { en: owns(name(s.exporter)), ru: name(s.exporter) } }, refIn: { code: `${refIn(lastAct.ref)}` }, name: { code: `${name(s.importer)}` }, name2: { code: `${name(s.exporter)}` }, part2: { text: { en: s.mode === "land" ? "The declaration follows its release" : "The delivery order follows its release", ru: s.mode === "land" ? "Декларация подается после выдачи" : "Деливери-ордер выдается после выдачи" } } }))
         : inLang(tx, msg("lead.planOf.534", { name: { code: `${name(s.importer)}` }, part2: { text: { en: s.mode === "land" ? "You approve and sign the declaration once it has" : "The delivery order follows", ru: s.mode === "land" ? "Вы утверждаете и подписываете декларацию после этого" : "Затем выдается деливери-ордер" } } })), primary: message(counterpart) };
   }
-  // (signing approves it too: by sea and air a licensed broker signs once the delivery order is in, which comes first)
+  // (signing approves it too: by sea and air an authorised signatory signs once the delivery order is in, which comes first)
   const orderFirst = HOME.declaration.againstOrder && me.licensed && !!dlv && isOpen(dlv) && s.mode !== "land";
   const signLater = (): Plan => ({ tone: "wait", title: inLang(tx, msg("lead.planOf.535", { order: { docType: "DO" } }), { s }),
     body: inLang(tx, msg("lead.planOf.536", { order: { docType: "DO" }, agentName: { text: { en: agentName } }, doWaits: { text: doWaits } }), { s }),
@@ -1966,17 +1974,12 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
         body: hasArrived(s, now) ? inLang(tx, msg("lead.planOf.559", { order: { docType: "DO" }, agentName: { text: { en: agentName } }, doWaits: { text: doWaits } }), { s })
           : inLang(tx, msg("lead.planOf.560", { order: { docType: "DO" }, agentName: { text: { en: agentName } }, doWaits: { text: doWaits } }), { s }),
         primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } };
-      // by road, goods consigned to a bank are declared in the importer's name once the bank releases them
-      if (s.mode === "land" && heldByBank(s)) {
-        const bank = name(holdingBank(s));
-        return { tone: "wait", title: inLang(tx, msg("lead.planOf.561", { bank: { code: `${bank}` } })),
-          body: tx(`The CMR names ${bank} as consignee. The goods are declared in ${owns(name(s.importer))} name once the bank releases them, after ${name(s.importer)} ${s.payment === "lc" ? "settles under the credit" : s.collection === "da" ? "accepts the bill of exchange" : "pays against the documents"}.`, `В CMR грузополучателем указан ${bank}. Товары декларируются от имени компании ${name(s.importer)} после их выдачи банком, когда ${name(s.importer)} ${s.payment === "lc" ? "произведет расчет по аккредитиву" : s.collection === "da" ? "акцептует переводной вексель" : "оплатит документы"}.`),
-          primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) }, secondary: message(counterpart) };
-      }
+      // (goods consigned to a bank by road are declared all the same: the importer, the party to the deal, declares them
+      // (ТК ЕАЭС ст. 83 п. 1 пп. 1); the carrier hands them over on the bank's release, procedure.ts bankHolds)
       { const u = unlicensed(sheet); if (u) return u; }
       return me.licensed
         ? { tone: "do", title: inLang(tx, msg("lead.planOf.512")), body: inLang(tx, msg("lead.planOf.563", { part2: { code: `${L(st.people[d.preparedBy!]?.name ?? { en: "", ru: "" })}` } })), primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.564")) } }
-        : { tone: "wait", title: inLang(tx, msg("lead.planOf.565", { part2: { code: `${L(licensed?.name ?? { en: "the licensed broker", ru: "таможенный представитель" })}` } })), body: inLang(tx, msg("lead.planOf.566")), primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } };
+        : { tone: "wait", title: inLang(tx, msg("lead.planOf.565", { part2: { code: `${L(licensed?.name ?? { en: "the authorised signatory", ru: "уполномоченный сотрудник" })}` } })), body: inLang(tx, msg("lead.planOf.566")), primary: { kind: "link", href: sheet, label: inLang(tx, msg("lead.planOf.479")) } };
     }
     // (the delivery order its own to collect: that step first, below)
     if (declStage(s) === "not_ready" && preparable(s) && !(orderFirst && mineNow.includes(dlv!))) return orderFirst ? signLater() : prepareNow();
@@ -2556,7 +2559,9 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     return undefined;
   }
   { const p = originalsStep(); if (p) return p; }
-  { const p = bankPlan(); if (p) return p; }
+  // (a wait on the bank never hides a document of the importer's own to send now: its contract goes to the broker
+  // while the bank holds the originals, ТК ЕАЭС ст. 108 п. 1 пп. 1)
+  { const p = bankPlan(); if (p && !(p.tone === "wait" && contractNow)) return p; }
   // the seller's documents all in and presented outside Sila to a bank not on it: settled there, its release recorded here
   if (isImporter && canRecordBankRelease(st, s, me.actor) && !s.checklist.some((i) => i.owner === s.exporter && isOpen(i))) return outsideBank();
   // under a credit the supplier's proforma comes first: the importer applies to its bank with it

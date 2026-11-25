@@ -21,7 +21,7 @@ async function seatsOf(pool: Pool, userId: string) {
   const st: Pick<State, "orgs" | "people" | "shipments"> = { orgs: {}, people: {}, shipments: [] };
   for (const r of (await pool.query<{ id: string; data: Org }>("select id, data from orgs where id = any($1)", [orgs])).rows) st.orgs[r.id] = r.data;
   for (const r of (await pool.query<{ id: string; data: Person }>(`select id, data from people where org = any($1) and not "left"`, [orgs])).rows) st.people[r.id] = r.data;
-  // (the files a brokerage among them took on: its last licensed broker stays while they wait for its approval)
+  // (the files a brokerage among them took on: its last authorised signatory stays while they wait for its approval)
   st.shipments = (await pool.query<{ data: Shipment }>("select data from shipments where broker = any($1)", [orgs])).rows.map((r) => r.data);
   return { st, seats: mine.map((p) => st.people[p.id]).filter(Boolean) };
 }
