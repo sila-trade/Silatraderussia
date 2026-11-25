@@ -94,6 +94,16 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     expect(permit.some((l) => onList(LIVE_ANIMALS, l.code))).toBe(true);
   });
 
+  it("mandatory labelling («Честный знак»): footwear, clothing, perfume, spices and dairy are on the list; furniture isn't", () => {
+    const marking = REQUIREMENTS.find((r) => r.id === "marking")!;
+    const on = (code: string) => fileMeets(marking.when, [LINES.find((l) => l.code === code)!], OUTSIDE) === true;
+    // leather shoes (6403), a cotton T-shirt (6109), eau de toilette (3303), ground pepper (0904), cheese (0406)
+    for (const code of LINES.filter((l) => /^(6403|6109|3303|0904|0406)/.test(l.code)).slice(0, 5).map((l) => l.code)) expect(on(code), code).toBe(true);
+    // a desk (9403) and spare parts of engines (8409) aren't
+    for (const code of LINES.filter((l) => /^(9403|8409)/.test(l.code)).slice(0, 4).map((l) => l.code)) expect(on(code), code).toBe(false);
+    expect(marking).toMatchObject({ by: "importer", kind: "registration", stage: "before-import" });
+  });
+
   it("state registration: the goods the single list names for it, and no others", () => {
     const sgr = hits("G-SGR");
     expect(sgr.length).toBeGreaterThan(50);

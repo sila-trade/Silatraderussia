@@ -3,6 +3,7 @@ import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
 import type { DocType, Goods, Milestone, Mode, RuleOwner } from "../types";
 import { EMBARGO, EMBARGO_COUNTRIES, MEDICINES, PET_FOOD_RETAIL, VEHICLES } from "./lists";
+import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
 // initials of a body spelled out the first time a text uses them (spell.ts)
@@ -188,6 +189,13 @@ export const REQUIREMENTS: Requirement[] = [
       ask: { rule: "G-REGCERT", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
 
   // ---------------------------------------------------------------- the Unified list of goods under bans and restrictions (Решение № 30)
+  // ---------------------------------------------------------------- mandatory labelling («Честный знак»)
+  // (the goods the Government's list names, item by item from the day it became mandatory: regulation/marking.ts, read
+  // from Распоряжение № 792-р by scripts/tariff/ru/marking.py; each item's exceptions are the list's to apply)
+  R("marking", "ru-crpt", { hs: MARKED.flatMap((m) => m.codes) }, "registration", ru("Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse",
+    "Товары, подлежащие обязательной маркировке средствами идентификации: импортер регистрируется в государственной информационной системе мониторинга («Честный знак»), заказывает коды идентификации и наносит их до выпуска товаров для внутреннего потребления: до ввоза или на таможенном складе"),
+    "before-import", [...cite("ru-pp-515-2019"), ...cite("ru-rp-792-2018")], "list", { by: "importer",
+      onList: ru("The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them", "Перечень указывает товары каждой позиции, дату начала обязательной маркировки и исключения: их применяет импортер") }),
   R("ntm-bans", "ru-rpn-nature", { agency: [7] }, "prohibition", ru("Banned from import: ozone-depleting substances and products containing them (section 1.1), hazardous wastes (1.2), plant protection products and persistent organic pollutants (1.4)",
     "Запрещены к ввозу: озоноразрушающие вещества и продукция, их содержащая (раздел 1.1), опасные отходы (раздел 1.2), средства защиты растений и стойкие органические загрязнители (раздел 1.4)"),
     "before-import", ntm, "list", { unmet: NOT_ADMITTED, onList: ru("The ban covers the goods its sections name, not every good of the code", "Запрет касается товаров, названных в разделах единого перечня, а не всех товаров позиции") }),
