@@ -2,18 +2,24 @@
 // and the customs fee for the customs operations. One function per fact (docs/build/FACTS-PLAN.md); every screen and
 // sheet reads these. Excise, where the goods carry it (НК РФ гл. 22), is customs' to assess and isn't estimated here.
 import { onList, RADIO_FEE } from "./regulation/lists";
+import { VAT_DEVICES, VAT_MEDICINES } from "./regulation/vat-medical";
 import { VAT_REDUCED_WHOLE } from "./regulation/vat-reduced";
 
 /**
  * Import VAT: 22 % of the customs value with the duty (and any excise) on it (НК РФ ст. 160 п. 1, ст. 164 п. 3 as
  * amended by 425-ФЗ of 28.11.2025), 10 % for goods on the Government's lists (ст. 164 п. 2): the food and the
- * children's goods of Постановление № 908 where its list names the line whole (regulation/vat-reduced.ts); a line it
- * names only in part, and medicines and medical devices (Постановление № 688), are estimated at the general rate.
+ * children's goods of Постановление № 908 where its list names the line whole (regulation/vat-reduced.ts), and the
+ * medicines and medical devices of Постановление № 688 once they are registered, as the registration certificate the
+ * file asks shows (its notes 1 and 1.1; regulation/vat-medical.ts). A line a list names only in part is estimated at
+ * the general rate; a device Постановление № 1042 frees of VAT is so by the ОКПД 2 code its certificate names, the
+ * declarant's claim, and is estimated at 10 %.
  */
 export const IMPORT_VAT_RATE = 0.22;
 export const REDUCED_VAT_RATE = 0.1;
-/** The VAT rate Sila estimates a goods line at, by its code. */
-export const vatRateOn = (hs?: string) => (hs && onList(VAT_REDUCED_WHOLE, hs) ? REDUCED_VAT_RATE : IMPORT_VAT_RATE);
+/** The VAT rate Sila estimates a goods line at, by its code, and whether the goods are registered as medicines or
+ * medical devices (the file asks their registration certificate). */
+export const vatRateOn = (hs?: string, registered = false) =>
+  hs && (onList(VAT_REDUCED_WHOLE, hs) || (registered && (onList(VAT_MEDICINES, hs) || onList(VAT_DEVICES, hs)))) ? REDUCED_VAT_RATE : IMPORT_VAT_RATE;
 export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_RATE) => Math.round((customsValue + duty) * rate * 100) / 100;
 
 /**

@@ -38,4 +38,15 @@ describe("the reduced rate, on the Government's lists (НК РФ ст. 164 п. 2
     for (const hs of ["0304410000", "1905319900", "0901210000", "9403301100", undefined]) expect(vatRateOn(hs)).toBe(0.22);
     expect(importVat(100_000, 10_000, vatRateOn("1006309809"))).toBe(11_000);
   });
+
+  it("10 % on medicines and medical devices Постановление № 688 names, once registered; the general rate before", () => {
+    // a medicine in doses (3004 10), dental implants (9021 21 100 0), bandages (3005): registered, the list's
+    for (const hs of ["3004100001", "9021211000", "3005100000"]) {
+      expect(vatRateOn(hs, true)).toBe(0.1);
+      // (the list's notes 1 and 1.1: only for goods registered, as their registration certificate shows)
+      expect(vatRateOn(hs)).toBe(0.22);
+    }
+    // syringes (9018 31*: by the code and the name together) and furniture: the general rate, registered or not
+    for (const hs of ["9018311001", "9403301100"]) expect(vatRateOn(hs, true)).toBe(0.22);
+  });
 });

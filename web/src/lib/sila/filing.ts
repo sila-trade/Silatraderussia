@@ -119,8 +119,10 @@ export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number
   if (!est.rated) return undefined;
   const ex = s.dutyExempt, lines = docOf(st, s, "INV")?.lines?.length ? goodsLines(st, s) : [];
   const free = (i: number) => !!ex && VAT_FREE.includes(ex.basis) && ex.codes.some((c) => !!lines[i]?.hs && lines[i].hs.startsWith(c));
+  // (medicines and medical devices: registered, as the registration certificate the file asks shows)
+  const registered = s.checklist.some((i) => i.type === "REGCERT");
   const rates = new Set<number>();
-  const rub = est.each.reduce((a, x, i) => { if (free(i)) return a; const r = vatRateOn(lines[i]?.hs); rates.add(r); return a + importVat(x.valueRub, x.rub, r); }, 0);
+  const rub = est.each.reduce((a, x, i) => { if (free(i)) return a; const r = vatRateOn(lines[i]?.hs, registered); rates.add(r); return a + importVat(x.valueRub, x.rub, r); }, 0);
   return { rub: Math.round(rub * 100) / 100, rates: [...rates].sort((p, q) => p - q) };
 }
 export const sheetVat = (st: State, s: Shipment) => sheetVatOf(st, s)?.rub;
