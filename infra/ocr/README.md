@@ -42,11 +42,11 @@ the 12 English documents of `npm run reader-samples` (146 fields), scanned and p
 | Documents | Before | Now |
 |---|---|---|
 | Russian, the PDF itself | 39.7% right; 14 wrong as sure | 100% right; none wrong as sure |
-| The same, scanned (200 dpi JPEG) | 37.9% right; 4 wrong as sure | 91.4% right; none wrong as sure |
+| The same, scanned (200 dpi JPEG) | 37.9% right; 4 wrong as sure | 93.4% right; none wrong as sure |
 | The same scans as PDFs | 38.4% right; 4 wrong as sure | 93.4% right; none wrong as sure |
-| The same, photographed | 46.5% right; 2 wrong as sure | 77.8% right; none wrong as sure |
+| The same, photographed | 46.5% right; 2 wrong as sure | 83.8% right; none wrong as sure |
 | English, scanned | 26.7% right; 5 wrong as sure | 85.6% right; none wrong as sure |
-| English, photographed | 42.5% right | 84.9% right; none wrong as sure |
+| English, photographed | 42.5% right | 89.0% right; none wrong as sure |
 
 - Before: the PDFs before the reader knew the Russian labels; the scans and photos with those labels, before the
   engine's changes below.
@@ -59,6 +59,47 @@ the 12 English documents of `npm run reader-samples` (146 fields), scanned and p
   Russian plate written in the script their formats set; a figure's thousands set off by a space ("12 876").
 - What is still marked rather than right: a code whose letters both scripts print alike ("РС" or "PC"), which no page
   tells apart; a photo's goods table where the photo blurs its rules into its figures.
+
+## The import's documents as their forms print them, in every upload format (25–26 November 2026)
+
+37 documents of 14 kinds laid out as their official forms and their trades print them, each with a blue stamp and a
+signature (`npm run reader-forms-ru`): EAEU certificates and declarations of conformity (Решение Коллегии ЕЭК № 293),
+state registration certificates (Решение Комиссии ТС № 299), veterinary certificates (Решение Комиссии ТС № 607),
+phytosanitary certificates (ISPM 12), certificates of origin on СТ-1 and a Chinese chamber's, CMR notes, SMGS waybills,
+a carrier's bill of lading, air waybills, Chinese suppliers' invoices and packing lists, a spreadsheet invoice,
+contracts and transit declarations (Решение Комиссии ТС № 257); 257 fields. Each made into the files senders upload
+(`npm run reader-formats`) and read by Sila's own engine.
+
+| Format | Before | Now |
+|---|---|---|
+| PDF with its own text | 59.1% right; 15 wrong as sure | 100% right; none wrong as sure |
+| Scan, 200 dpi grey JPEG | 68.5%; 15 | 80.9%; none |
+| The same scan as a scanner's PDF | 70.8%; 15 | 86.4%; none |
+| Colour scan, 150 dpi, cream paper | 68.1%; 22 | 86.0%; none |
+| Clean 300 dpi PNG | 73.5%; 14 | 87.2%; none |
+| Fax, 1-bit TIFF (Group 4) | 66.1%; 17 | 80.9%; none |
+| Two-page TIFF, a covering letter first | 0% (only page 1 read) | 87.2%; none |
+| Phone photo, JPEG | 52.1%; 12 | 70.8%; none |
+| The same photo as WebP | 53.7%; 10 | 65.4%; none |
+| The same, stored turned with its EXIF orientation | 54.5%; 13 | 64.2%; none |
+| Scan fed in sideways | 1.2% | 83.7%; none |
+| Scan fed in upside down | 1.6% | 79.8%; none |
+
+- Before: the PDFs before this work; the other formats once the PDFs' rules were right, before the engine's changes.
+- What the forms needed: two-level box numbers ("1.5 Сертификат №"), labels with their explanation in brackets or
+  beside their Chinese, labels a justified line spreads or a box breaks, a value set larger beside its label, an EAEU
+  certificate's term "С … ПО … ВКЛЮЧИТЕЛЬНО", names in full legal form, the issuer under an EAEU form's caption or in a
+  certification box, a CMR's number under its title, an air waybill's number by its check digit, a bill's carrier as
+  it signs, stamps' lettering left out of a PDF's text. Their text is kept as a fixture (`server/test/
+  fixtures/forms-ru.json.gz`) whose every field a test checks.
+- What the scans needed: a page turned upright by Tesseract's orientation model, every page of a TIFF read, a photo's
+  leaning columns set upright, two readings of one glyph kept once, a specific label before a bare "№" or "от".
+- What is marked rather than filled when a scan leaves it in doubt: amounts and weights that don't add up to the
+  document's own total, a gross weight below its net one, a number with a space inside its figures, a conformity
+  number not in the register's form, a name split from its legal form, an issuer that starts in lowercase, a number of
+  one or two characters, two plates run together, a goods row without its description.
+- What is still left blank most: on photos, a form's small labels the blur takes (a CMR's carrier, a certificate of
+  origin's number); a rail waybill is read for its number and date only (its form has no other fields yet).
 
 ## Measured (26 October 2026)
 

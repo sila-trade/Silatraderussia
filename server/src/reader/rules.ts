@@ -374,7 +374,10 @@ function under(rows: Row[], at: number, h: Cell, more: boolean | "name"): { s: s
  */
 /** the words of a street address after its house number ("No. 7 Lecong Furniture Avenue, Shunde District") */
 const ADDRESS = /\b(avenue|ave|street|str|st|road|rd|lane|ln|boulevard|blvd|way|drive|building|bldg|block|floor|district|industrial|estate|zone|park|plaza|tower|village|town)\b\.?/i;
-function* everyLabeled(rows: Row[], re: RegExp, more = false, ok: (s: string) => boolean = () => true, wrap = false): Generator<Found> {
+function* everyLabeled(rows: Row[], re: RegExp, more = false, okAs: (s: string) => boolean = () => true, wrap = false): Generator<Found> {
+  // (a label's own translation a scan set apart from it, "/ Place and date of taking over the goods", is no value of it)
+  // (no value starts with a slash and words: that is the half of a label or a value a scan split off)
+  const ok = (x: string) => okAs(x) && !/^[/|]\s*\p{L}[^\d]*$/u.test(x.trim());
   for (const [r, row] of rows.entries()) for (const [i, cell] of row.cells.entries()) {
     const m = /^(.{2,45}?)\s*[:：]\s*(.+)$/.exec(cell.s);
     if (m && fits(re, m[1])) { if (ok(m[2].trim())) yield { s: m[2].trim(), conf: Math.min(0.95, cell.c), way: "box", label: m[1], rest: row.cells.slice(i + 1).map((c) => c.s) }; continue; }
@@ -416,7 +419,8 @@ function* everyLabeled(rows: Row[], re: RegExp, more = false, ok: (s: string) =>
       continue;
     }
     // in a row of headings, the value is under its heading; in a row of label and value, beside it
-    const next = row.cells[i + 1], beside = next && !labelish(next.s) && !column(next.s) && !/^.{2,45}?\s*[:：]\s*\S/.test(next.s) ? { s: next.s, c: next.c } : undefined;
+    // (nor is the label's own translation a scan set apart from it, "/ Place and date of taking over the goods")
+    const next = row.cells[i + 1], beside = next && !labelish(next.s) && !column(next.s) && !/^.{2,45}?\s*[:：]\s*\S/.test(next.s) && !(/^[/|]/.test(next.s.trim()) && known(next.s.trim().replace(/^[/|]\s*/, ""))) ? { s: next.s, c: next.c } : undefined;
     const below = under(rows, r, cell, more || (wrap ? "name" : false));
     // the cell beside it in another block of the page ("Invoice number:" on the left, an address line on the right)
     // is the other block's: the value is the one under the label
@@ -1106,6 +1110,15 @@ export function readLines(type: DocType, lines: TextLine[]): Reading {
   }
   // (only what the type's table reads, web/src/lib/sila/doc-fields.ts: what a document states that its form has no field
   // for is never kept, so nothing read reaches the file unseen by its sender)
+  // what no such field looks like, read from a scan's debris, for the sender to check: an issuer's name that starts in
+  // lowercase or is a word of three letters ("use", of "For certifying authority use only"); a document's number of
+  // one or two characters ("16", the last of a box's words); a plate longer than any country's, two run together ("41
+  // AUN 31841 AUN 319")
+  const mark = (k: keyof Reading, conf: number) => { const v = reading[k] as ReadValue | undefined; if (v) (reading as Record<string, ReadValue>)[k] = rv(v.value, Math.min(conf, v.confidence)); };
+  const issuer = String(reading.issuingBody?.value ?? "").trim();
+  if (reading.issuingBody && (!/^[\p{Lu}\d«"„(]/u.test(issuer) || (issuer.match(/\p{L}/gu) ?? []).length < 4)) mark("issuingBody", 0.6);
+  if (reading.number && String(reading.number.value).replace(/\s/g, "").length <= 2) mark("number", 0.85);
+  if (reading.plate && String(reading.plate.value).split(/\s*[/,;]\s*/).some((x) => x.replace(/\s/g, "").length > 11)) mark("plate", 0.6);
   const reads = new Set<string>(scalarsOf(type));
   const kept = Object.fromEntries(Object.entries(reading).filter(([k]) => k === "lines" || k === "covers" || reads.has(k))) as Reading;
   // (a type whose form asks less of its lines, a proforma: only those)
@@ -1998,6 +2011,9 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   const tb = table(rows);
   if (tb && (kind === "invoice" || kind === "packing" || kind === "origin")) {
     const lines = goodsLines(tb, origin);
+    // (a goods row whose description is missing or barely read may hold another row's figures, a photo's rows run
+    // together: its figures are the sender's to check)
+    for (const l of lines) if (!l.desc?.value || l.desc.confidence < 0.5) for (const k of ["qty", "unitPrice", "value", "packages", "netKg", "grossKg"] as const) if (l[k]) l[k]!.confidence = Math.min(l[k]!.confidence, 0.85);
     if (lines.length) r.lines = lines.map((l) => Object.fromEntries(Object.entries(l).filter(([k]) => LINE[kind].includes(k as keyof ReadLine))) as ReadLine);
     const totalOf = (k: keyof ReadLine) => {
       const cells = tb.total?.cells.filter((c) => colOf(tb.cols, c)?.k === k) ?? [];
