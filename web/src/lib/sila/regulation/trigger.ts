@@ -18,6 +18,9 @@ export type Trigger =
   /** a line the technical regulations ask a conformity document for (its mark, ru_marks.py): any, or the document the
    * mark opens on ("сертификат", "декларация") */
   | { decree: true | string }
+  /** a line a technical regulation's list names, by a row asking this document that still stands for it (the
+   * declarant hasn't said its goods aren't the row's products: tariff.ts tariffLines) */
+  | { listed: "certificate" | "declaration" }
   /** the goods' origin as the EAEU's tariff preferences group it: a developing country, a least developed one (both
    * users of the Union's system of preferences), or any other */
   | { origin: OriginGroup }
@@ -36,7 +39,8 @@ export type Trigger =
   | { not: Trigger };
 
 /** A goods line as a trigger reads it (tariff.ts TnvedLine has these). */
-export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">> };
+export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">>;
+  listed?: { key: string; doc: "certificate" | "declaration" }[] };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
  * arrive, or today's. */
 export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; on?: string };
@@ -51,6 +55,7 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   if ("hs" in t) return line ? onList(t.hs, line.code) : undefined;
   if ("prohibited" in t) return line ? (line.prohibited?.length ?? 0) > 0 : undefined;
   if ("decree" in t) return line ? (t.decree === true ? line.decree !== undefined : !!line.decree?.startsWith(t.decree)) : undefined;
+  if ("listed" in t) return line ? !!line.listed?.some((x) => x.doc === t.listed) : undefined;
   if ("origin" in t) return file.originGroup ? file.originGroup === t.origin : undefined;
   if ("preference" in t) {
     const g = file.originGroup;
@@ -75,7 +80,7 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
 
 /** The trigger reads the goods lines (rather than only what the file says). */
 export function readsLines(t: Trigger): boolean {
-  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "preference" in t) return true;
+  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t) return true;
   if ("all" in t) return t.all.some(readsLines);
   if ("any" in t) return t.any.some(readsLines);
   if ("not" in t) return readsLines(t.not);

@@ -1065,6 +1065,9 @@ export const joinAsksFor = (st: St, a: Actor): JoinAsk[] =>
 export const claimsAccount = (o?: Pick<State["orgs"][string], "kind">) => o?.kind === "trading" || o?.kind === "carrier";
 /** Sila removes a company from the platform: a trader, brokerage, line or bank, never a public body or Sila itself. */
 /** recording a body's exemption from a document its law lets it lift: the importer's side, while the document is still to come */
+/** saying a line's goods aren't the products a conformity list's row names, or taking it back: the declarant's word
+ * on its goods (ТК ЕАЭС ст. 84), the importer's or its customs representative's, while the declaration isn't approved */
+export const canAnswerListed = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && (a.org === s.importer || a.org === s.broker);
 export const canRecordExemption = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor, it: ChecklistItem) =>
   amends(st, s, a) && isOpen(it) && !docIn(it) && !isClosed(s) && !!exemptible(st, s, it);
 /** clearing every shipment file at once: Sila's staff, in a sandbox only (files elsewhere are records others keep) */

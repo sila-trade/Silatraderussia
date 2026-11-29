@@ -3,16 +3,18 @@ import { useState } from "react";
 import { ArrowRightLeft, BellRing, Check, ChevronDown, Eye, FilePlus, FileUp, Handshake, MessageSquareText, Plus, RotateCcw, ScanText, Send, Share2, ShieldQuestion, Wrench } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 import { askedAgain, DOC } from "@/lib/sila/catalog";
-import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, ruleNote } from "@/lib/sila/engine";
+import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, rowsAsking, ruleNote } from "@/lib/sila/engine";
+import { dotted, type ListedRow } from "@/lib/sila/tariff";
+import { listedRowRef } from "@/lib/sila/conformity-words";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, listedAgain, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { creditNote } from "@/lib/sila/doc-words";
 import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
 import { askedOnly, suppliersOf } from "@/lib/sila/engine";
-import { askableOf, askRefusal, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
+import { askableOf, askRefusal, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
 import { AgentPicker, partyOk } from "./sailing";
@@ -467,6 +469,7 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
         </div>
       )}
       {!readOnly && canRecordExemption(me.st, s, me.actor, it) && <Exempt s={s} me={me} it={it} />}
+      {(it.type === "COC" || it.type === "DOCONF") && isOpen(it) && <Listed s={s} me={me} it={it} readOnly={readOnly} />}
       <SurrenderSign s={s} me={me} doc={signing} onClose={() => setSigning(null)} />
     </li>
   );
@@ -525,6 +528,41 @@ function Exempt({ s, me, it }: { s: Shipment; me: Me; it: ChecklistItem }) {
         <input type="date" value={on} onChange={(e) => setOn(e.target.value)} className={cx(field, "mt-1 py-1.5")} /></label>
       <button disabled={!ref.trim()} onClick={() => { recordExemption(me.actor, s.id, it.key, ref, on || undefined); setOpen(false); }} className={cx(btn.primary, "px-3 py-1.5")}>{say(CHECKLIST_UI.recordTheExemption)}</button>
       <button onClick={() => setOpen(false)} className={cx(btn.ghost, "px-3 py-1.5")}>{say(UI.cancel)}</button>
+    </div>
+  );
+}
+
+/**
+ * The technical regulations' list rows a certificate or declaration of conformity is asked on: each names its products
+ * by name and code together, so the declarant says where its goods aren't the products a row names, and that row asks
+ * nothing more of them (actions.ts notListed). What it said stays here, to take back.
+ */
+function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistItem; readOnly?: boolean }) {
+  const say = useSay();
+  const { asking, said } = rowsAsking(me.st, s, it.type);
+  if (!asking.length && !said.length) return null;
+  const may = !readOnly && canAnswerListed(me.st, s, me.actor);
+  const row = (x: { hs: string; row: ListedRow }) => (
+    <details className="text-[12.5px]">
+      <summary className="cursor-pointer text-muted"><span className="ltr font-mono text-[12px] text-fg">{dotted(x.hs)}</span> · {say(listedRowRef(x.row))}</summary>
+      <p className="mt-1 text-[12px] text-muted">{say(CHECKLIST_UI.theWholeRow)}: {x.row.name}</p>
+    </details>
+  );
+  return (
+    <div className="mt-2 space-y-1.5 rounded-lg bg-surface-2 px-3 py-2.5">
+      <div className="text-[12.5px] font-medium">{say(CHECKLIST_UI.listedRows)}</div>
+      {asking.map((x) => (
+        <div key={`${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 flex-1">{row(x)}</div>
+          {may && <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.ghost, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>}
+        </div>
+      ))}
+      {said.map((x) => (
+        <div key={`said${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2 text-muted">
+          <div className="min-w-0 flex-1">{row(x)}<div className="text-[12px]">{say(CHECKLIST_UI.saidNotListed)}</div></div>
+          {may && <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.ghost, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>}
+        </div>
+      ))}
     </div>
   );
 }

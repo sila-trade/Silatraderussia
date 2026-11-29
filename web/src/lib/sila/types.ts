@@ -880,6 +880,9 @@ export type Shipment = {
    * certificate stands in for a packing list.
    */
   bulk?: true;
+  /** the conformity lists' rows the declarant (the importer or its broker) said a line's goods aren't the products of:
+   * each asks nothing of them, on the record with who said it (tariff.ts Unlisted, actions.ts notListed) */
+  unlisted?: import("./tariff").Unlisted[];
   /**
    * By road, carried from origin under one multimodal bill of lading the forwarder issues (FIATA FBL; UCP 600 Art. 19):
    * by sea to a port abroad, then on by truck to the border. It is the file's transport document in place of the road

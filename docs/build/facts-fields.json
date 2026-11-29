@@ -84,6 +84,7 @@
         "line": "recorded",
         "sellerAccount": "recorded",
         "exemptions": "recorded",
+        "unlisted": "recorded",
         "dutyExempt": "recorded",
         "opened": "recorded",
         "openedGoods": "recorded",

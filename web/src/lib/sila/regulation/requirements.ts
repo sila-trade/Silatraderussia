@@ -165,12 +165,15 @@ export const REQUIREMENTS: Requirement[] = [
 
   // ---------------------------------------------------------------- the technical regulations' conformity document (ФГИС Росаккредитации)
   // (a wheeled vehicle's conformity is its type approval, vehicle-type below: lists.ts ROAD_VEHICLES)
-  R("conformity-certificate", "ru-rsa", { all: [{ decree: "сертификат" }, { not: { hs: ROAD_VEHICLES } }] }, "document", ru("A certificate of conformity to the EAEU's technical regulations, in the unified register, valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
+  // (by the lists' rows that name the goods' code and that still stand for them: a certificate where any of them asks
+  // one, a declaration where only declarations are asked, one document for every regulation the goods come under;
+  // a row the declarant says its goods aren't the products of asks nothing, tariff.ts tariffLines)
+  R("conformity-certificate", "ru-rsa", { all: [{ listed: "certificate" }, { not: { hs: ROAD_VEHICLES } }] }, "document", ru("A certificate of conformity to the EAEU's technical regulations, in the unified register, valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
     "Сертификат соответствия техническим регламентам ЕАЭС, внесенный в единый реестр и действующий на дату регистрации декларации на товары (п. 2, 4, 9 Порядка)"),
     "with-documents", [...conformity("A1-2", "A1-4", "A1-9"), ...techLaw("29")], "secondary", { doc: "COC", by: "importer",
       unmet: { what: ru("The goods are not released for home use", "Товары не выпускаются для внутреннего потребления"), cite: conformity("A1-5") },
       ask: { rule: "G-COC", owner: "importer", due: "before_declaration", goods: ["regulated", "radio"], note: ru("Issued by an accredited certification body to an applicant registered in the EAEU", "Выдается аккредитованным органом по сертификации заявителю, зарегистрированному в ЕАЭС") } }),
-  R("conformity-declaration", "ru-rsa", { all: [{ decree: "декларация" }, { not: { hs: ROAD_VEHICLES } }] }, "document", ru("A declaration of conformity to the EAEU's technical regulations, registered in the unified register and valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
+  R("conformity-declaration", "ru-rsa", { all: [{ listed: "declaration" }, { not: { listed: "certificate" } }, { not: { hs: ROAD_VEHICLES } }] }, "document", ru("A declaration of conformity to the EAEU's technical regulations, registered in the unified register and valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
     "Декларация о соответствии техническим регламентам ЕАЭС, зарегистрированная в едином реестре и действующая на дату регистрации декларации на товары (п. 2, 4, 9 Порядка)"),
     "with-documents", [...conformity("A1-2", "A1-4", "A1-9"), ...techLaw("29")], "secondary", { doc: "DOCONF", by: "importer",
       unmet: { what: ru("The goods are not released for home use", "Товары не выпускаются для внутреннего потребления"), cite: conformity("A1-5") },

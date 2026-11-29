@@ -323,6 +323,8 @@ export const recordCreditCancel = (a: Actor, ...args: Args<"recordCreditCancel">
 export const deleteShipment = (a: Actor, ...args: Args<"deleteShipment">) => command("deleteShipment", a, ...args);
 export const clearFiles = (a: Actor, ...args: Args<"clearFiles">) => command("clearFiles", a, ...args);
 export const recordExemption = (a: Actor, ...args: Args<"recordExemption">) => { command("recordExemption", a, ...args); };
+export const notListed = (a: Actor, ...args: Args<"notListed">) => { command("notListed", a, ...args); };
+export const listedAgain = (a: Actor, ...args: Args<"listedAgain">) => { command("listedAgain", a, ...args); };
 export const correctDetails = (a: Actor, ...args: Args<"correctDetails">) => { command("correctDetails", a, ...args); };
 export const setShared = (a: Actor, ...args: Args<"setShared">) => { command("setShared", a, ...args); };
 export const releaseDocuments = (a: Actor, ...args: Args<"releaseDocuments">) => { command("releaseDocuments", a, ...args); };

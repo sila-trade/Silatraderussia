@@ -6,7 +6,7 @@ import type { Bi } from "../i18n";
 import { HOME } from "./home";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agencyRef, barredBy, dotted, dutyLine, hasRate, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import { agencyRef, barredBy, dotted, dutyLine, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
@@ -321,7 +321,7 @@ export function inReleaseOrder<T extends Pick<Rule, "id">>(rules: T[]): T[] {
 
 /** The checklist for a new shipment: the baseline plus the mode, origin and goods layers (07 §5.2). */
 export function buildChecklist(s: Shipment, rules: Rule[] = RULES): ChecklistItem[] {
-  const kw = tariffLines(s.lines);
+  const kw = tariffLines(s.lines, s.unlisted);
   // one item per document: the first rule that asks it names it (two requirements answered by one certificate of analysis, say)
   const out: ChecklistItem[] = [];
   for (const r of rules) if (ruleApplies(r, s, kw) && wanted(r, s) && !out.some((i) => i.type === r.type)) out.push(itemFor(r, s, kw));
@@ -335,11 +335,28 @@ const REQUIREMENT = new Map(REQUIREMENTS.map((q) => [q.id, q]));
  * plants, animals, fish or a pesticide), and what is said of it follows the one that asks it here. None until every
  * goods line is a line of the ТН ВЭД.
  */
-export function askedHere(r: Pick<Rule, "law">, s: Pick<Shipment, "lines" | "mode" | "origin">): Requirement[] {
+export function askedHere(r: Pick<Rule, "law">, s: Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "unlisted">>): Requirement[] {
   const reqs = (r.law ?? []).map((id) => REQUIREMENT.get(id)).filter((q): q is Requirement => !!q);
   if (reqs.length < 2) return reqs;
-  const kw = tariffLines(s.lines);
+  const kw = tariffLines(s.lines, s.unlisted);
   return kw ? reqs.filter((q) => fileMeets(q.when, kw, factsOf(s)) === true) : [];
+}
+
+/**
+ * The rows of the technical regulations' lists that ask this document (a certificate of conformity, a declaration) of a
+ * file's goods, each with the goods' code: the products each row names, which the declarant confirms its goods are by
+ * sending the document, or says they aren't (actions.ts notListed). `said` holds the rows it said so of, still on the
+ * record. A certificate stands for every regulation the goods come under, so a declaration is asked only where no row
+ * asks a certificate (requirements.ts).
+ */
+export function rowsAsking(st: Pick<State, "docs">, s: Shipment, type: DocType): { asking: { hs: string; row: ListedRow }[]; said: { hs: string; row: ListedRow; by: string; at: string }[] } {
+  const doc = type === "COC" ? "certificate" : type === "DOCONF" ? "declaration" : undefined;
+  if (!doc) return { asking: [], said: [] };
+  const codes = [...new Set(goodsLines(st, s).map((l) => l.hs))];
+  const rows = (hs: string) => (lineOf(hs)?.listed ?? []).filter((x) => x.doc === doc);
+  const said = (s.unlisted ?? []).flatMap((u) => { const row = (lineOf(u.hs)?.listed ?? []).find((x) => x.key === u.row); return row && row.doc === doc ? [{ hs: u.hs, row, by: u.by, at: u.at }] : []; });
+  const asking = codes.flatMap((hs) => rows(hs).filter((row) => !said.some((x) => x.hs === hs && x.row.key === row.key)).map((row) => ({ hs, row })));
+  return { asking, said };
 }
 
 /**
@@ -413,7 +430,7 @@ export function exemptible(st: Pick<State, "rules" | "posts">, s: Shipment, it: 
 /** The optional documents that would help this file's goods through, not asked for yet and not sent by everyone who
  * would send one (goodToAddFrom): shown as good to add. */
 export function goodToAdd(st: Pick<State, "rules" | "posts" | "docs">, s: Shipment): Rule[] {
-  const kw = tariffLines(s.lines);
+  const kw = tariffLines(s.lines, s.unlisted);
   return rulesAt(st).filter((r) => r.optional && ruleApplies(r, s, kw) && !wanted(r, s) && goodToAddFrom(st, s, r).length > 0);
 }
 
@@ -523,7 +540,7 @@ export function withOrigin(st: Pick<State, "docs">, s: Shipment, lines: Line[]):
  * again as it sends it, so a file opened before a change to the naming reads as Sila names it now.
  */
 export function nameGoods(st: Pick<State, "docs">, s: Shipment) {
-  const kw = tariffLines(goodsLines(st, s));
+  const kw = tariffLines(goodsLines(st, s), s.unlisted);
   if (!kw) return;
   nameFileGoods(s, kw);
   delete s.openedGoods;
@@ -557,7 +574,7 @@ export function retariff(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
       s.incoterm = `${f.rule} ${i.place}`; s.termsFrom = "invoice"; delete s.termsCode; delete s.termsPlace;
     }
   }
-  const kw = tariffLines(goodsLines(st, s));
+  const kw = tariffLines(goodsLines(st, s), s.unlisted);
   if (!kw) return out;
   nameGoods(st, s);
   s.category = goodsOf(kw);
@@ -640,7 +657,7 @@ export function packingKept(st: Pick<State, "docs">, s: Shipment): "credit" | "f
   return undefined;
 }
 /** The file's goods are food: by their lines in the ТН ВЭД, or by the type of goods until those are known. */
-const foodOnFile = (st: Pick<State, "docs">, s: Shipment) => { const kw = tariffLines(goodsLines(st, s)); return kw ? kw.some((l) => isFoodBy(l.agencies)) : s.category === "food" || s.category === "meat"; };
+const foodOnFile = (st: Pick<State, "docs">, s: Shipment) => { const kw = tariffLines(goodsLines(st, s), s.unlisted); return kw ? kw.some((l) => isFoodBy(l.agencies)) : s.category === "food" || s.category === "meat"; };
 
 
 /**
@@ -809,7 +826,7 @@ export const canonRule = (r: Omit<Rule, "active">) =>
 export function rerule(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, before: Rule[], after: Rule[] = rulesAt(st)) {
   const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[], changed: [] as { it: ChecklistItem; was: ChecklistItem }[] };
   if (isClosed(s)) return out;
-  const kw = tariffLines(goodsLines(st, s));
+  const kw = tariffLines(goodsLines(st, s), s.unlisted);
   const asks = (rules: Rule[]) => new Map(rules.filter((r) => ruleApplies(r, s, kw) && wanted(r, s)).map((r) => [r.id, r]));
   const was = asks(before), now = asks(after);
   const text = (r: Rule) => { const { active: _, ...x } = r; return canonRule(x); };

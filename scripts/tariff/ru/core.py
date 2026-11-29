@@ -10,6 +10,11 @@ core = {"source": d["source"], "agencies": d["agencies"], "units": d["units"], "
         "groups": pick("groups", 5), "decrees": d["decrees"], "lines": [L[c] for c in sorted(codes)],
         "names": {c: d["names"][c] for c in codes if c in d["names"]}, "added": {}, "marked": {c: d["marked"][c] for c in codes if c in d.get("marked", {})},
         "pref": {c: d["pref"][c] for c in codes if c in d.get("pref", {})}}
+# (the conformity lists' rows the core lines are under, renumbered among themselves)
+used = sorted({int(i) for c in codes if c in d.get("conformityOf", {}) for i in d["conformityOf"][c].split(",")})
+at = {i: n for n, i in enumerate(used)}
+core["conformityRows"] = [d["conformityRows"][i] for i in used]
+core["conformityOf"] = {c: ",".join(str(at[int(i)]) for i in d["conformityOf"][c].split(",")) for c in sorted(codes) if c in d.get("conformityOf", {})}
 open("web/src/lib/sila/tariff-core.ts", "w").write('''import type { TariffData } from "./tariff";
 
 // Generated from public/data/ru-tariff.json (scripts/tariff/ru/core.py): the tariff lines the files on Sila use, so they

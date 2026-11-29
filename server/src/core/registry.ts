@@ -102,6 +102,7 @@ const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ hs: z.array(z.string().regex(/^\d{2,12}$/)).min(1).max(500) }).strict(),
   z.object({ prohibited: z.literal(true) }).strict(),
   z.object({ decree: z.union([z.literal(true), z.string().min(1)]) }).strict(),
+  z.object({ listed: z.enum(["certificate", "declaration"]) }).strict(),
   z.object({ origin: z.enum(ORIGIN_GROUPS) }).strict(),
   z.object({ preference: z.literal(true) }).strict(),
   z.object({ country: z.array(z.string().regex(/^[A-Z]{2}$/)).min(1).max(250) }).strict(),
@@ -159,6 +160,9 @@ export const TYPED = {
   answerCreditCancel: spec(t(id, z.boolean(), text(1000).optional()), onFile, { link: true }),
   recordCreditCancel: spec(t(id, z.boolean(), text(80).optional()), onFile, { link: true }),
   recordExemption: spec(t(id, id, text(80), iso.optional()), onFile, { ws: ["trade", "broker"] }),
+  // the declarant's word that the goods under a code aren't a conformity list row's products, and taking it back
+  notListed: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile, { ws: ["trade", "broker"] }),
+  listedAgain: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile, { ws: ["trade", "broker"] }),
   // the file with everything on it, any file whose checks name it (checked again once it is gone), and its trail
   deleteShipment: spec(t(id), (a, actor) => ({ filesWhere: [{ where: "id = $1 or (data->'checks')::text like '%' || $1 || '%'", params: [a[0]] }, ...unsignedOf(actor.org).filesWhere], mandatesOf: [actor.org], trailOf: a[0] as string }), { ws: ["trade", "broker"] }),
   // a sandbox's files, every one, with their trails (policy: canClearFiles)

@@ -23,6 +23,10 @@ if __name__ == "__main__":
     eec = json.load(open(groups_json, encoding="utf-8"))
     codes = [l[0] for l in ru["lines"]]
     conf, sgr, unmatched = {}, set(), set()
+    # (each row as the list sets it, for what it covers: a list names its products by code and name together, so the
+    # goods its name names under the code, which the importer confirms of its own, whether the code is written whole or
+    # "из"; ТР ЕАЭС 043/2017 names heading 6403 for firefighters' boots, not every shoe)
+    rows_of = {}
     for g in eec["groups"]:
         c0 = g["code"]
         # (part of a whole chapter, "из 40": the list's goods among every rubber good, too wide for a line to stand for)
@@ -40,6 +44,8 @@ if __name__ == "__main__":
                 continue
             k = conf.setdefault(c, {"doc": set(), "regs": set()})
             k["doc"].add("declaration" if g["doc"] == "either" else g["doc"]); k["regs"].update(g["regs"])
+            if g["doc"] in ("certificate", "declaration", "either"):
+                rows_of.setdefault(c, []).append(g)
     decrees, at = [], {}
     for c, k in conf.items():
         lead = next(w for d, w in LEAD if d in k["doc"])
@@ -56,6 +62,17 @@ if __name__ == "__main__":
         marks -= (old_sgr - sgr)
         l[5] = sorted(marks | ({SGR} if l[0] in sgr else set()))
     ru["decrees"] = decrees
+    # each row once, [regulation, item, the products as the row names them, document, part, act], and each line's rows
+    items, at_item, by_line = [], {}, {}
+    for c in sorted(rows_of):
+        for g in rows_of[c]:
+            k = (g["regs"][0], g.get("pos"), g.get("name", ""), "declaration" if g["doc"] == "either" else g["doc"], 1 if g["part"] else 0, g["act"])
+            if k not in at_item:
+                at_item[k] = len(items); items.append(list(k))
+            if at_item[k] not in by_line.setdefault(c, []):
+                by_line[c].append(at_item[k])
+    ru["conformityRows"] = items
+    ru["conformityOf"] = {c: ",".join(map(str, v)) for c, v in by_line.items()}
     ru.setdefault("lists", {})["conformity"] = sorted({f"ТР {a['reg']}: {a['act']}" + (f" (изм. {', '.join(a['amendedBy'])})" if a["amendedBy"] else "") for a in eec["acts"]})
     ru["lists"]["conformitySgr"] = sorted(sgr)
     ru["source"]["conformity"] = ("Документы об оценке соответствия: перечни продукции, в отношении которой подача таможенной декларации "

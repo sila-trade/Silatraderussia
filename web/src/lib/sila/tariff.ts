@@ -38,7 +38,19 @@ export type TariffData = {
   pref?: Record<string, string>;
   /** rate: duty in percent, null for a specific duty (in note); decree: index into decrees, or -1 */
   lines: [code: string, en: string, alt: string, rate: number | null, unit: number, agencies: number[], prohibited: number[], note: string, decree: number][];
+  /** the rows of the Commission's conformity lists (scripts/tariff/ru/conformity_marks.py): [regulation, item, the products
+   * as the row names them, the document, 1 where it writes the code "из", the act], and each line's rows by index */
+  conformityRows?: [reg: string, item: number | null, name: string, doc: "certificate" | "declaration", part: 0 | 1, act: string][];
+  conformityOf?: Record<string, string>;
 };
+
+/**
+ * A row of a technical regulation's list of the products declared with a document of conformity (Решения Коллегии ЕЭК):
+ * the list names its products by their name and code together, so a row covers the goods its name names under the
+ * code, whether the code is written whole or "из" (ТР ЕАЭС 043/2017 names heading 6403 for firefighters' boots, not
+ * every shoe). `key` names it on a file, where the importer may say its goods aren't those products.
+ */
+export type ListedRow = { key: string; reg: string; item?: number; name: string; doc: "certificate" | "declaration"; part: boolean; act: string };
 
 /** One line of the ТН ВЭД. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
 export type TnvedLine = {
@@ -56,6 +68,8 @@ export type TnvedLine = {
   /** the EAEU's tariff preferences on the line, by the group of countries whose list covers it: "whole", or "part" where
    * the list names the line's heading only in part ("из", the goods' description decides) */
   pref?: Partial<Record<PrefGroup, "whole" | "part">>;
+  /** the conformity lists' rows that name the line's code, each with the products it names */
+  listed?: ListedRow[];
 };
 /** The two groups of countries the EAEU's system of tariff preferences serves (Договор о ЕАЭС ст. 36). */
 export type PrefGroup = "developing" | "least";
@@ -123,8 +137,11 @@ const lineAt = ({ d }: Source, i: number): TnvedLine => {
   // (a unit of the ЕТТ: [the key the quantity rules read, its Russian name])
   const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ru: u[1] || u[0] } : { en: u[0] };
   return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
-    ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}) };
+    ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}),
+    ...(d.conformityOf?.[code] && d.conformityRows ? { listed: rowsOf(d.conformityRows, d.conformityOf[code]) } : {}) };
 };
+const rowsOf = (rows: NonNullable<TariffData["conformityRows"]>, at: string): ListedRow[] => at.split(",").map((i) => rows[Number(i)]).filter(Boolean)
+  .map(([reg, item, name, doc, part, act]) => ({ key: `${reg}#${item ?? ""}#${doc}`, reg, ...(item != null ? { item } : {}), name, doc, part: !!part, act }));
 
 /** How many digits a full code of the home tariff has (ТН ВЭД ЕАЭС: 10). */
 export const TARIFF_DIGITS = HOME.tariff.digits;
@@ -150,11 +167,16 @@ export function lineOf(hs: string): TnvedLine | undefined {
  * Every goods line found in the tariff, or undefined when any of them isn't (a short code, a typo, or the tariff
  * still loading): then the type of goods the importer chose decides the approvals instead.
  */
-export function tariffLines(lines: { hs: string }[]): TnvedLine[] | undefined {
+export function tariffLines(lines: { hs: string }[], unlisted?: Unlisted[]): TnvedLine[] | undefined {
   if (!lines.length) return undefined;
   const out = lines.map((l) => lineOf(l.hs));
-  return out.every(Boolean) ? (out as TnvedLine[]) : undefined;
+  if (!out.every(Boolean)) return undefined;
+  // (a conformity list's row the declarant said its goods aren't the products of: it asks nothing of them)
+  return unlisted?.length ? (out as TnvedLine[]).map((l) => (l.listed ? { ...l, listed: l.listed.filter((x) => !unlisted.some((u) => u.hs === l.code && u.row === x.key)) } : l)) : (out as TnvedLine[]);
 }
+/** A conformity list's row the declarant said a line's goods aren't the products of: the line's code, the row's key,
+ * who said it and when (Shipment.unlisted). */
+export type Unlisted = { hs: string; row: string; by: string; at: string };
 
 /** Every line under a shorter code (4, 6, 8 or 10 digits). */
 export function linesUnder(prefix: string, limit = 200): TnvedLine[] {
@@ -712,7 +734,7 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
   // brackets or a qualifier that only narrows it; a long clause to its first comma
   // (`heading`: a heading's name, which nothing above it can stand in for: one opening on a word that only qualifies its
   // goods keeps its clause, "Thermionic, cold cathode or photo-cathode…", never "Thermionic"; D809)
-  const short = (x: string, first = 0, heading = false) => {
+  const short = (x: string, _first = 0, heading = false) => {
     // ("n.e.s." / "n.e.c.", the tariff's "not elsewhere specified", only narrows the name: "Metal furniture", never
     // "Metal furniture n.e.s"; run E, D353)
     x = x.replace(/\s+n\.\s?e\.\s?[sc]\.?(?=[\s,;:]|$)/gi, "");

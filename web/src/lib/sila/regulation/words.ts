@@ -20,6 +20,8 @@ export function triggerText(t: Trigger): Bi {
   if ("agency" in t) return renderBi(msg("regulation.triggerText.1", { agencies: { text: agencies(t.agency) } }));
   if ("prohibited" in t) return b("Lines the tariff marks prohibited", "Позиции, ввоз которых запрещен");
   if ("decree" in t) return b("Lines the technical regulations ask a document of conformity for", "Позиции, для которых технические регламенты требуют документ об оценке соответствия");
+  if ("listed" in t) return t.listed === "certificate" ? b("Lines a technical regulation's list names for a certificate of conformity, its products as the list names them", "Позиции, которые перечень технического регламента называет для сертификата соответствия, — названная в нем продукция")
+    : b("Lines a technical regulation's list names for a declaration of conformity, its products as the list names them", "Позиции, которые перечень технического регламента называет для декларации о соответствии, — названная в нем продукция");
   if ("hs" in t) return codes(t.hs);
   if ("origin" in t) return t.origin === "developing" ? b("goods of a developing country using the EAEU's tariff preferences", "товары, происходящие из развивающейся страны — пользователя системы тарифных преференций ЕАЭС")
     : t.origin === "least" ? b("goods of a least developed country using the EAEU's tariff preferences", "товары, происходящие из наименее развитой страны — пользователя системы тарифных преференций ЕАЭС")

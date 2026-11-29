@@ -130,10 +130,13 @@ describe("the corpus", () => {
 // lists, its languages), the test groups reach the lines their agency releases, the watcher watches rules that exist,
 // and the guide that explains a document names the law the rules apply.
 const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as
-  { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; marked?: Record<string, string[]>; added?: Record<string, string>; corrected?: Record<string, string>; pref?: Record<string, string> };
+  { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; marked?: Record<string, string[]>; added?: Record<string, string>; corrected?: Record<string, string>; pref?: Record<string, string>;
+    conformityRows?: [string, number | null, string, "certificate" | "declaration", number, string][]; conformityOf?: Record<string, string> };
+/** a line's conformity list rows, as tariff.ts reads them */
+const ROWS = (code: string) => (TARIFF.conformityOf?.[code] ?? "").split(",").filter(Boolean).map((i) => TARIFF.conformityRows![Number(i)]).map(([reg, item, , doc]) => ({ key: `${reg}#${item ?? ""}#${doc}`, doc }));
 // (the EAEU's tariff preferences on a line: "D" the developing countries' list, "L" the least developed ones', lower case in part)
 const prefOf = (m?: string): TariffLine["pref"] => (m ? { ...(/d/i.test(m) ? { developing: /D/.test(m) ? "whole" as const : "part" as const } : {}), ...(/l/i.test(m) ? { least: /L/.test(m) ? "whole" as const : "part" as const } : {}) } : undefined);
-const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}), ...(TARIFF.pref?.[l[0]] ? { pref: prefOf(TARIFF.pref[l[0]]) } : {}) }));
+const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}), ...(TARIFF.pref?.[l[0]] ? { pref: prefOf(TARIFF.pref[l[0]]) } : {}), ...(TARIFF.conformityOf?.[l[0]] ? { listed: ROWS(l[0]) } : {}) }));
 const under = (p: string) => LINES.filter((l) => l.code.startsWith(p));
 const codesOf = (t: Trigger): string[] => ("hs" in t ? [...t.hs] : "all" in t ? t.all.flatMap(codesOf) : "any" in t ? t.any.flatMap(codesOf) : "not" in t ? codesOf(t.not) : []);
 /** a text the Russian platform shows: in Russian (Cyrillic), never left in English */

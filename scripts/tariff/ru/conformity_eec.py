@@ -188,10 +188,12 @@ def codes_of(text):
 
 
 def groups(tbls, reg, act):
-    """The rows of a list's tables as groups {code, part, doc, regs, act, pos}: a table's header found across up to three
-    rows (a header cell may span two); a row with no document of its own takes the one its item's row names, across a
-    page's break."""
-    out, doc, pos = [], None, None
+    """The rows of a list's tables as groups {code, part, doc, regs, act, pos, name}: a table's header found across up to
+    three rows (a header cell may span two); a row with no document of its own takes the one its item's row names, across
+    a page's break. `name` is the products as the list's item names them, the words left of the code (its number aside),
+    run on over the item's rows: what a code the list names only in part ("из") covers."""
+    out, doc, pos, name = [], None, None, ""
+    words = lambda s: re.sub(r"\s+", " ", re.sub(r"^\s*\d{1,3}\.(?!\d)\s*", "", s)).strip()
     for rows in tbls:
         head = next((i for i, r in enumerate(rows[:8]) if any(re.search(r"Код|ТН\s*ВЭД", c[2]) for c in r)), None)
         if head is None:
@@ -210,28 +212,32 @@ def groups(tbls, reg, act):
         if isinstance(rows, Loose):
             # (lines of a page: each code takes the document written nearest to it, within its item, a line or two away)
             events = [(i, doc_of(under(r, dc))) for i, r in enumerate(body) if doc_of(under(r, dc))]
-            item = None
+            item, name = None, ""
             for i, r in enumerate(body):
                 m = re.match(r"^(\d{1,3})\.(?!\d)", first(r).strip())
                 if m:
-                    item = int(m.group(1))
+                    item, name = int(m.group(1)), words(first(r))
+                elif words(first(r)):
+                    name = f"{name} {words(first(r))}".strip()
                 for c, part in codes_of(under(r, cc)):
                     near = min(events, key=lambda e: (abs(e[0] - i), e[0] > i), default=None)
                     if near:
-                        out.append({"code": c, "part": part, "doc": near[1], "regs": [reg], "act": act, "pos": item})
+                        out.append({"code": c, "part": part, "doc": near[1], "regs": [reg], "act": act, "pos": item, "name": name})
             continue
         for r in body:
             if re.fullmatch(r"[\d\s]*", " ".join(x for _, _, x in r)):
                 continue
             m = re.match(r"^(\d{1,3})\.(?!\d)", first(r).strip())
             if m:
-                pos, doc = int(m.group(1)), None
+                pos, doc, name = int(m.group(1)), None, words(first(r))
+            elif words(first(r)):
+                name = f"{name} {words(first(r))}".strip()
             d = doc_of(under(r, dc))
             if d:
                 doc = d
             for c, part in codes_of(under(r, cc)):
                 if doc:
-                    out.append({"code": c, "part": part, "doc": doc, "regs": [reg], "act": act, "pos": pos})
+                    out.append({"code": c, "part": part, "doc": doc, "regs": [reg], "act": act, "pos": pos, "name": name})
     return out
 
 
@@ -311,9 +317,9 @@ def amend(gs, lines, reg, act, warn):
             if not hit:
                 warn.append(f"{act}: «{old}» not in the list" + (f" (item {pos})" if pos else ""))
                 continue
-            for h in {(g["pos"], g["doc"]) for g in hit}:
-                gs[:] = [g for g in gs if not (scope(g) and g["code"] in [c for c, _ in olds] and (g["pos"], g["doc"]) == h)]
-                gs += [{"code": c, "part": part, "doc": h[1], "regs": [reg], "act": act, "pos": h[0]} for c, part in news]
+            for h in {(g["pos"], g["doc"], g.get("name", "")) for g in hit}:
+                gs[:] = [g for g in gs if not (scope(g) and g["code"] in [c for c, _ in olds] and (g["pos"], g["doc"], g.get("name", "")) == h)]
+                gs += [{"code": c, "part": part, "doc": h[1], "regs": [reg], "act": act, "pos": h[0], "name": h[2]} for c, part in news]
         for m2 in re.finditer(r"(?:в графе 2 )?дополнить(?: в графе 2)? (?:кодом|кодами|словами) «([^»]+)»", clause):
             if not coded(m2.group(1)):
                 continue
@@ -322,7 +328,8 @@ def amend(gs, lines, reg, act, warn):
             docs = {g["doc"] for g in gs if scope(g)}
             if not docs:
                 warn.append(f"{act}: item {pos} not in the list"); continue
-            gs += [{"code": c, "part": part, "doc": sorted(docs)[0], "regs": [reg], "act": act, "pos": pos} for c, part in codes_of(m2.group(1))]
+            named = next((g.get("name") for g in gs if scope(g) and g.get("name")), "")
+            gs += [{"code": c, "part": part, "doc": sorted(docs)[0], "regs": [reg], "act": act, "pos": pos, "name": named} for c, part in codes_of(m2.group(1))]
         for m2 in re.finditer(r"(?:в графе 2 )?(?:слова|коды?) ((?:«[^»]+»(?:,| и)? ?)+)(?:ТН ВЭД (?:ЕАЭС|ТС) )?исключить", clause):
             drop = [c for q in re.findall(r"«([^»]+)»", m2.group(1)) for c in cut(q)]
             gs[:] = [g for g in gs if not (scope(g) and g["code"] in drop)]
@@ -336,8 +343,10 @@ def amend(gs, lines, reg, act, warn):
                 n = re.match(r"(\d{1,3})\.", cells[0])
                 code_cells = [c for c in cells if codes_of(c) and len(re.sub(r"(из\s+)?\d[\d\s]*", "", c).strip()) < 3]
                 doc = next((doc_of(c) for c in cells if doc_of(c)), None)
+                # (the item's products: its first cell that is neither its number, a code nor its document)
+                named = next((re.sub(r"^\d{1,3}\.\s*", "", c).strip() for c in cells if c and c not in code_cells and not doc_of(c) and re.sub(r"^\d{1,3}\.\s*", "", c).strip()), "")
                 if code_cells and doc:
-                    gs += [{"code": c, "part": part, "doc": doc, "regs": [reg], "act": act, "pos": int(n.group(1)) if n else None}
+                    gs += [{"code": c, "part": part, "doc": doc, "regs": [reg], "act": act, "pos": int(n.group(1)) if n else None, "name": named}
                            for cell in code_cells for c, part in codes_of(cell)]
     return gs
 

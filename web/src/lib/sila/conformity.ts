@@ -6,7 +6,7 @@ import { authority, BODY, type BodyId, bodyName, bodyShort, citeText, DESKS, INS
 import { DOC, docRef } from "./catalog";
 import { docOf, factsOf } from "./engine";
 import { GROUPS, type Group, requirementsAt, type TariffLine, type TestItem } from "./regulation";
-import { lineOf } from "./tariff";
+import { lineOf, tariffLines } from "./tariff";
 import { agenciesOn } from "./env";
 import type { DocType, Line, Org, Shipment, State } from "./types";
 
@@ -85,14 +85,15 @@ export type Standing = { group: Group; lines: Line[]; missing: Proof[]; onFile: 
 export type Conformity = { groups: Standing[] };
 
 /** A file's goods lines as the tariff has them, for the requirements' triggers. */
-const tariffOf = (lines: Line[]): TariffLine[] => lines.flatMap((l) => { const k = lineOf(l.hs); return k ? [k] : []; });
+// (with the rows of the conformity lists the declarant said the goods aren't the products of left out)
+const tariffOf = (lines: Line[], s?: Pick<Shipment, "unlisted">): TariffLine[] => lines.flatMap((l) => (lineOf(l.hs) ? tariffLines([l], s?.unlisted) ?? [] : []));
 
 /**
  * The groups of an agency without groups of its own in regulation/tests.ts: one per body under it whose law the goods
  * bring in, with what that law asks of them (requirements.ts): the documents, the inspections, the tests.
  */
 function lawGroups(auth: string, lines: Line[], s: Shipment): { group: Group; lines: Line[] }[] {
-  const brought = requirementsAt(auth, tariffOf(lines), factsOf(s));
+  const brought = requirementsAt(auth, tariffOf(lines, s), factsOf(s));
   const byBody = new Map<BodyId, typeof brought>();
   // an authority's own requirements go with its department that acts on these goods: one group, as one desk decides
   const depts = [...new Set(brought.map((x) => x.r.body))].filter((d) => BODY[d]?.parent);
@@ -120,7 +121,7 @@ function lawGroups(auth: string, lines: Line[], s: Shipment): { group: Group; li
 function askedProofs(st: State, s: Shipment, auth: string, lines: Line[], skip: DocType[] = []) {
   const missing: Proof[] = [], onFile: Proof[] = [];
   const seen = new Set<DocType>(skip);
-  for (const { r } of requirementsAt(auth, tariffOf(lines), factsOf(s))) {
+  for (const { r } of requirementsAt(auth, tariffOf(lines, s), factsOf(s))) {
     if (!r.doc || !r.ask || r.onList || seen.has(r.doc)) continue;
     seen.add(r.doc);
     const name = r.ask.label ?? DOC[r.doc].name;

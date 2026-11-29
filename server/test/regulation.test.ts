@@ -19,9 +19,12 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // for its document on the lines its law covers and no others. The table of what each rule asks, line by line, is
 // docs/build/REQUIREMENTS-TABLE.md: it is rebuilt here, and a change to it fails until reviewed (vitest -u).
 
-const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; added?: Record<string, string>; pref?: Record<string, string> };
+const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; added?: Record<string, string>; pref?: Record<string, string>;
+  conformityRows?: [string, number | null, string, "certificate" | "declaration", number, string][]; conformityOf?: Record<string, string> };
+/** a line's conformity list rows, as tariff.ts reads them */
+const ROWS = (code: string) => (tariff.conformityOf?.[code] ?? "").split(",").filter(Boolean).map((i) => tariff.conformityRows![Number(i)]).map(([reg, item, , doc]) => ({ key: `${reg}#${item ?? ""}#${doc}`, doc }));
 const PREF = (m?: string): TariffLine["pref"] => (m ? { ...(/D/i.test(m) ? { developing: /D/.test(m) ? "whole" as const : "part" as const } : {}), ...(/L/i.test(m) ? { least: /L/.test(m) ? "whole" as const : "part" as const } : {}) } : undefined);
-const LINES: (TariffLine & { desc: string })[] = tariff.lines.map((l) => ({ code: l[0], desc: l[1], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: tariff.decrees[l[8]] } : {}), ...(tariff.pref?.[l[0]] ? { pref: PREF(tariff.pref[l[0]]) } : {}) }));
+const LINES: (TariffLine & { desc: string })[] = tariff.lines.map((l) => ({ code: l[0], desc: l[1], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: tariff.decrees[l[8]] } : {}), ...(tariff.pref?.[l[0]] ? { pref: PREF(tariff.pref[l[0]]) } : {}), ...(tariff.conformityOf?.[l[0]] ? { listed: ROWS(l[0]) } : {}) }));
 const goods = RULES.filter((r) => r.layer === "goods");
 const OUTSIDE: FileFacts = { originGroup: "other", mode: "sea" };
 const PREF_LAND: FileFacts = { originGroup: "developing", mode: "land" };
@@ -116,8 +119,11 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     const coc = hits("G-COC"), doc = hits("G-DOCONF");
     expect(coc.length).toBeGreaterThan(500);
     expect(doc.length).toBeGreaterThan(500);
-    expect(coc.every((l) => l.decree?.startsWith("сертификат"))).toBe(true);
-    expect(doc.every((l) => l.decree?.startsWith("декларация"))).toBe(true);
+    // (each on a list row asking it, as the row names the code: a certificate stands for every regulation the goods
+    // come under, so a declaration only where no row asks a certificate)
+    expect(coc.every((l) => l.listed?.some((x) => x.doc === "certificate"))).toBe(true);
+    expect(doc.every((l) => l.listed?.some((x) => x.doc === "declaration") && !l.listed.some((x) => x.doc === "certificate"))).toBe(true);
+    expect(coc.some((l) => doc.includes(l))).toBe(false);
   });
 
   it("the vehicle's type approval: wheeled vehicles only", () => {
