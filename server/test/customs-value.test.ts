@@ -7,7 +7,7 @@ import { customsValue } from "@core/value";
 import { sheetDuty } from "@core/filing";
 import { seed } from "@core/seed";
 import { attentionOf, dutyAtStake, signalsOf, valueReview } from "@core/signals";
-import { setRates } from "@core/tariff";
+import { setRates, toRub } from "@core/tariff";
 import type { Doc, State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -24,9 +24,9 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const itemOf = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question)!;
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 const fans = (origin: string) => ({ hs: "8516101100", desc: { en: "Instantaneous water heaters" }, unit: "PCE", origin });
-const open = (o: { country?: string; mode?: "sea" | "land"; post?: string; incoterm?: string } = {}) => {
+const open = (o: { country?: string; mode?: "sea" | "land"; post?: string; incoterm?: string; codes?: string[] } = {}) => {
   const id = COMMANDS.createShipment(st, imp, { mode: o.mode ?? "sea", country: o.country ?? "CN", post: o.post ?? "spb", exporter: "ningbo", currency: "USD",
-    incoterm: o.incoterm ?? "CIF Saint Petersburg", codes: ["8516101100"], share: true, broker: "tpartner", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
+    incoterm: o.incoterm ?? "CIF Saint Petersburg", codes: o.codes ?? ["8516101100"], share: true, broker: "tpartner", payment: "open", ...(o.mode === "land" ? {} : { billKind: "swb" }) }) as string;
   COMMANDS.appointBroker(st, imp, "tpartner", true, id);
   COMMANDS.acceptShipment(st, broker, id);
   return id;
@@ -91,6 +91,18 @@ describe("the duty at stake, as the file pays duty", () => {
     // (paint brushes, 11% under the ЕТТ, on both lists: USD 10,000 at 0.307)
     expect(claim("BD").stake).toBe(338);
     expect(claim("EG").stake).toBe(84);
+  });
+
+  it("a duty per kilogram on the packing list's net weight, where the invoice's lines state none (by-hand review, 30 Nov)", () => {
+    // 20 steel office desks, USD 4,000, 1,000 kg net: 9403 10 510 0 is 10 % plus 0,06 euro a kilogram under the ЕТТ
+    const desks = { hs: "9403105100", desc: { en: "Steel office desks" }, unit: "PCE", origin: "CN" };
+    setRates({ EUR: 0.35 });
+    const id = open({ codes: ["9403105100"] });
+    send(id, "INV", { number: `NB-INV-${id}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 4000, grossKg: 1100, packages: 20, lines: [{ ...desks, qty: 20, unitPrice: 200, value: 4000 }] });
+    send(id, "PL", { number: `NB-PL-${id}`, packages: 20, grossKg: 1100, lines: [{ ...desks, qty: 20, unitPrice: 0, value: 0, netKg: 1000, grossKg: 1100, packages: 20 }] });
+    const est = sheetDuty(st, file(id));
+    expect(est.open).toBe(0);
+    expect(est.rub).toBeCloseTo(toRub(400, "USD") + toRub(60, "EUR"), 2);
   });
 
   it("of an invoice shipped in parts, the part the file carries: its lines, its duty at stake, its value (59)", () => {

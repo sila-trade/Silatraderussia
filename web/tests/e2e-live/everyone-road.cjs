@@ -147,7 +147,9 @@ let t;
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1500);
   // the estimate as the sheet's duty row states it (and the filing step's sentence, where that step is open)
   const est = (await main(brk)).match(/Sila's duty estimate: (none[^.]*|RUB.[\d,.]+)|Duty, Sila's estimate\s+(None[^\n]*|RUB.[\d,.]+)/)?.slice(1).find(Boolean)?.replace(/^None/, "none");
-  ok(/^none, as the goods are duty-free/.test(est ?? ""), `Sila's duty estimate at the tariff's rate: none, steel office desks (9403 10 510 0) are duty-free in the EAEU's tariff (${est ?? (await main(brk)).match(/duty[^\n]*/gi)?.slice(0, 4).join(" / ")})`);
+  // (10 % plus 0,06 euro a kilogram of the packing list's net weight: never "duty-free", which it read while the weights
+  // didn't reach the estimate; by-hand review, 30 November)
+  ok(/^RUB.[\d,.]+$/.test(est ?? "") && !/^RUB.0[.,]00$/.test(est ?? ""), `Sila's duty estimate at the tariff's rate: steel office desks (9403 10 510 0) pay 10 % plus 0,06 euro a kilogram (${est ?? (await main(brk)).match(/duty[^\n]*/gi)?.slice(0, 4).join(" / ")})`);
   const sheet = await main(brk);
   ok(/CNY 38,400|Value \(CNY\)[\s\S]*38,400/.test(sheet), "the declaration sheet totals the invoice in its own currency, yuan");
   // approved: Sila's last step; the broker files it in the customs system before the truck reaches the border
