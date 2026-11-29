@@ -61,7 +61,8 @@ export function SurrenderAnswer({ s, me, doc, bare }: { s: Shipment; me: Me; doc
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setAnswer("accept")} className={btn.primary}>{paper ? say(SURRENDER_UI.issuePaperOriginals) : say(SURRENDER_UI.acceptTheSurrender)}</button>
+          {/* (bare, the lead above holds the page's one dark button for it: by-hand review, the agent's page read two) */}
+          <button onClick={() => setAnswer("accept")} className={bare ? btn.secondary : btn.primary}>{paper ? say(SURRENDER_UI.issuePaperOriginals) : say(SURRENDER_UI.acceptTheSurrender)}</button>
           <button onClick={() => setRefusing(true)} className={btn.secondary}>{paper ? say(SURRENDER_UI.keepItElectronic) : say(SURRENDER_UI.refuse)}</button>
         </div>
       )}

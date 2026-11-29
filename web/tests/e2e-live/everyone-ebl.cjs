@@ -1,7 +1,7 @@
 // Every kind of party, one food import paid on open account, from an empty database: rice from India by sea. The
 // supplier and its forwarder finish sign-up from their links and Sila verifies them, so the bill of lading is issued
 // in Sila as an eBL to the importer's order: the supplier hands it over to the importer with its documents, whose broker
-// surrenders it to the forwarder for the delivery order. Rospotrebnadzor checks the documents and plans its sample before
+// surrenders it to the forwarder for the delivery order. Rosselkhoznadzor (plant quarantine) checks the documents and plans its sample before
 // arrival; the authorised signatory approves the declaration, Sila's last step. BASE=http://localhost:8080 node tests/e2e-live/everyone-ebl.cjs
 const { start, acceptOrder } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
@@ -189,11 +189,11 @@ let t;
   // FOB: the sea freight to Russia is part of the customs value
   await t.freightOnLink(fw, tok(fwd), FWD_PW, { number: "NSCM-FI-26-9881", issuer: "Nhava Sheva Cargo Movers", currency: "USD", total: 1650 });
 
-  // ================================================================ Rospotrebnadzor's desk before arrival; the importer's own; the releases from the agencies' systems
-  // what came in, with the importer first: released to the broker, customs and Rospotrebnadzor, signed
+  // ================================================================ Rosselkhoznadzor's desk before arrival; the importer's own; the releases from the agencies' systems
+  // what came in, with the importer first: released to the broker, customs and Rosselkhoznadzor, signed
   await release(col, PW.colleague, fileId, [/^Customs/]);
   const rel1 = await until(brk, (st) => !st.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.held));
-  ok(!rel1.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.held), "the importer's colleague releases the supplier's documents and the eBL to the broker, customs and Rospotrebnadzor");
+  ok(!rel1.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.held), "the importer's colleague releases the supplier's documents and the eBL to the broker, customs and Rosselkhoznadzor (plant quarantine)");
 
 
   // ================================================================ arrival: the notice, the charges, the eBL surrendered, the delivery order
@@ -244,7 +244,7 @@ let t;
   // the delivery order and the importer's own, released to the broker and customs
   await release(col, PW.colleague, fileId, [/^Customs/]);
   // ================================================================ the declaration, no duty on rice: Sila's last step
-  // everything the declaration is made from; Rospotrebnadzor's release follows it, in Rospotrebnadzor's own system
+  // everything the declaration is made from; Rosselkhoznadzor's release follows it, in its own system
   const before = (i) => i.type !== "FOOD";
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter(before).every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
