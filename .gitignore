@@ -17,6 +17,8 @@ brand/renders/
 **/.env.*
 !**/.env.example
 *.pem
+# (the public half of a local signing key, written beside it by the server)
+*.pem.pub.json
 *.key
 *.p12
 *.pfx
