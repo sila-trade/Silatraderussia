@@ -1963,16 +1963,21 @@ export function proformaCheck(st: Pick<State, "docs"> & Partial<Pick<State, "pap
   // (each difference as words, and as the fact the importer's agreement to it binds to: the prices, never the invoice's
   // version, so a corrected invoice at the same prices keeps it; manual run E1 again)
   const said: Bi[] = [], keys: string[] = [];
+  // each proforma line answers one invoice line, across all the file's invoices: the one in the same place with the same
+  // code, else the first left with the same code, then with the same six digits (two models under one code keep their
+  // own prices; a second invoice's goods are never set against the first's line again: the road shipment's smaller
+  // desks read at the larger ones' price, by-hand review, 30 November)
+  const pl = (pf.lines ?? []).filter((l) => l.unitPrice > 0);
+  const used = new Set<Line>(), free = (x: Line) => !used.has(x);
+  const same = (x: Line, l: Line, n?: number) => !!x.hs && !!l.hs && (n ? x.hs.slice(0, n) === l.hs.slice(0, n) : x.hs === l.hs);
+  let matched = 0;
+  const priced: Doc[] = [];
   for (const inv of invs) {
     const ic = (inv.currency ?? cur).trim().toUpperCase();
     if (cur && ic && cur !== ic) { said.push(fragment(msg("engine.proformaCheck.1", { ic: { code: `${ic}` }, cur: { code: `${cur}` } }))); keys.push(`currency ${ic} ${cur}`); continue; }
-    const pl = (pf.lines ?? []).filter((l) => l.unitPrice > 0), il = (inv.lines ?? []).filter((l) => l.unitPrice > 0);
-    // each proforma line answers one invoice line: the one in the same place with the same code, else the first left with
-    // the same code, then with the same six digits (two models under one code keep their own prices)
-    const used = new Set<Line>(), free = (x: Line) => !used.has(x);
-    const same = (x: Line, l: Line, n?: number) => !!x.hs && !!l.hs && (n ? x.hs.slice(0, n) === l.hs.slice(0, n) : x.hs === l.hs);
+    priced.push(inv);
+    const il = (inv.lines ?? []).filter((l) => l.unitPrice > 0);
     const byCode = (l: Line, i: number) => (pl[i] && free(pl[i]) && same(pl[i], l) ? pl[i] : undefined) ?? pl.find((x) => free(x) && same(x, l)) ?? pl.find((x) => free(x) && same(x, l, 6));
-    let matched = 0;
     il.forEach((l, i) => {
       const p = byCode(l, i) ?? (pl.length === il.length && free(pl[i]) ? pl[i] : undefined);
       if (!p || (p.unit && l.unit && p.unit.toLowerCase() !== l.unit.toLowerCase())) return;
@@ -1983,11 +1988,13 @@ export function proformaCheck(st: Pick<State, "docs"> & Partial<Pick<State, "pap
         keys.push(`price ${l.hs ?? ""} ${ic} ${l.unitPrice} ${p.unitPrice}`);
       }
     });
-    // (nothing to match line by line: the totals, the one figure both give)
-    if (!matched && pf.total && inv.total && Math.abs(pf.total - inv.total) > Math.max(0.01, pf.total * 0.0001)) {
-      said.push(fragment(msg("engine.proformaCheck.2", { ic: { code: `${ic}` }, ic2: { code: `${money(inv.total, ic)}` }, ic3: { code: `${cur || ic}` }, ic4: { code: `${money(pf.total, cur || ic)}` } })));
-      keys.push(`total ${ic} ${inv.total} ${pf.total}`);
-    }
+  }
+  // (nothing to match line by line: the totals, the one figure both give; the invoices' together, as the proforma prices
+  // the whole deal)
+  const sum = priced.reduce((a, d) => a + (d.total ?? 0), 0), ic = (priced[0]?.currency ?? cur).trim().toUpperCase();
+  if (!matched && pf.total && priced.length && priced.every((d) => !!d.total) && Math.abs(pf.total - sum) > Math.max(0.01, pf.total * 0.0001)) {
+    said.push(fragment(msg("engine.proformaCheck.2", { ic: { code: `${ic}` }, ic2: { code: `${money(sum, ic)}` }, ic3: { code: `${cur || ic}` }, ic4: { code: `${money(pf.total, cur || ic)}` } })));
+    keys.push(`total ${ic} ${sum} ${pf.total}`);
   }
   const ids = invs.map((d) => d.id);
   // (an agreement recorded before 17 November names the invoices it was given on)

@@ -571,6 +571,21 @@ describe("the invoice against the proforma (owner, 7 Nov)", () => {
     send(245, 290, "e");
     expect(check(id)?.detail.en).toBe("Line 2: unit price USD 290 on the invoice, USD 310 on the proforma");
   });
+  it("matches each proforma line once across the file's invoices", () => {
+    // the road shipment (by hand, 30 Nov): the proforma prices the large desks; the first invoice carries them at its price,
+    // a second the small desks under the same code, which the proforma doesn't price: never set against the large ones
+    const id = open();
+    const pi = file(id).checklist.find((i) => i.type === "PROFORMA");
+    if (pi && !pi.doc) FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, { number: "PI-1", currency: "USD", total: 6400, lines: [{ ...line(640), qty: 10, value: 6400 }] } as never);
+    const first = file(id).checklist.find((i) => i.type === "INV")!;
+    FORM.submitDocument(st, supplier, id, first.key, { name: "inv.pdf", size: 1000, sha256: "d".repeat(64) }, "link", undefined,
+      { number: "INV-1", currency: "USD", total: 6400, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", date: AT, lines: [{ ...line(640), qty: 10, value: 6400 }] } as never);
+    COMMANDS.addInvoice(st, imp, id);
+    const second = file(id).checklist.find((i) => i.type === "INV" && i.key !== first.key)!;
+    FORM.submitDocument(st, supplier, id, second.key, { name: "inv2.pdf", size: 1000, sha256: "e".repeat(64) }, "link", undefined,
+      { number: "INV-2", currency: "USD", total: 4800, incoterm: "CIF Saint Petersburg", marks: "GULF / RUSSIA", date: AT, lines: [{ ...line(480), qty: 10, value: 4800, desc: b("Coffee saucers") }] } as never);
+    expect(check(id)?.state).toBe("pass");
+  });
   it("tells the supplier the warnings on its own documents, and only those it can correct (owner, 7 Nov)", () => {
     const { id, send } = setUp();
     send(0.58, "d");
