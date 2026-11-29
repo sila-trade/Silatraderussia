@@ -26,7 +26,8 @@ const literal = (pattern: string) => {
 };
 
 describe("the message catalogue", () => {
-  it.each(entries)("%s parses in both languages, with the same values, each declared", (id, e) => {
+  // (each check one test over every entry, the entry named in its failure: never a test per sentence)
+  it("every entry parses in both languages, with the same values, each declared", () => { for (const [id, e] of entries) {
     const en = argsOf(parseMessage(e.en)), ru = argsOf(parseMessage(e.ru ?? e.en));
     // (every value both languages say; a choice's key only where the language's grammar needs it: English says
     // "arrived" or "arrives", Russian's "прибытие" doesn't change)
@@ -42,9 +43,9 @@ describe("the message catalogue", () => {
       const choices = CHOICES[kind];
       if (used.as.has("choice") && choices) for (const k of used.keys) expect(k, `${id}: {${name}, select} in ${lang} chooses "${k}"`).toMatch(choices);
     }
-  });
+  } });
 
-  it.each(entries)("%s has every form a count needs", (id, e) => {
+  it("every entry has every form a count needs", () => { for (const [id, e] of entries) {
     const forms = (pattern: string) => {
       const out: { name: string; keys: string[] }[] = [];
       const walk = (nodes: ReturnType<typeof parseMessage>) => {
@@ -59,9 +60,9 @@ describe("the message catalogue", () => {
     // (Russian: one for 1, 21, 101; few for 2–4, 22–24; many for 5–20, 25–30: CLDR's forms)
     if (e.ru) for (const f of forms(e.ru)) for (const k of ["one", "few", "many"]) expect(f.keys, `${id}: Russian count {${f.name}} has no "${k}"`).toContain(k);
     for (const f of forms(e.en)) expect(f.keys.includes("one") || f.keys.includes("=1"), `${id}: English count {${f.name}} has no "one"`).toBe(true);
-  });
+  } });
 
-  it.each(entries)("%s is written cleanly", (id, e) => {
+  it("every entry is written cleanly", () => { for (const [id, e] of entries) {
     for (const [lang, text] of [["en", e.en], ["ru", e.ru ?? e.en]] as const) {
       expect(text, `${id} (${lang}): spaces at an end`).toBe(text.trim());
       expect(text, `${id} (${lang}): two spaces`).not.toMatch(/ {2}/);
@@ -72,7 +73,7 @@ describe("the message catalogue", () => {
     expect(literal(e.ru ?? ""), `${id}: Arabic letters in the Russian`).not.toMatch(/[؀-ۿ]/);
     // (as words of their own: "customs releases them" is a verb, a "re-export declaration" another document)
     for (const n of NAMES) expect(literal(e.en).toLowerCase(), `${id}: names "${n}" itself: take it as a value (doc, docType), as the file names it`).not.toMatch(new RegExp(`(?<![\\w-])${n.replace(/[()/]/g, "\\$&")}(?![\\w-])`));
-  });
+  } });
 });
 
 describe("the formatter", () => {

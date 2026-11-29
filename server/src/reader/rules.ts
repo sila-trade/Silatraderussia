@@ -1167,6 +1167,12 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
 /** Read what a PDF's text states, as the form of its type asks; throws Unreadable for a file with no text to read. */
 export async function readWithRules(type: DocType, bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof fetch): Promise<{ reading: Reading; ms: number }> {
   const started = Date.now();
+  const lines = await textLinesOf(bytes, ocr, fetcher);
+  return { reading: readLines(type, lines), ms: Date.now() - started };
+}
+
+/** A file's text as the rules read it: a PDF's own lines, and its OCR's where it has none or can't be read as written. */
+export async function textLinesOf(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof fetch): Promise<TextLine[]> {
   const t = await pdfText(bytes);
   let lines = t?.lines ?? [];
   // a scan, a photo, or the pages of a PDF that carry no text of their own (a scanned invoice with a printed annex) or
@@ -1201,7 +1207,7 @@ export async function readWithRules(type: DocType, bytes: Buffer, ocr?: OcrConfi
   }
   if (mixed.length) lines = lines.map((l) => (mixed.includes(l.page) ? asShown(l, shown) : l));
   if (!hasText({ pages: 0, lines, text: lines.map((l) => l.text).join("\n") })) throw new Unreadable(ocr ? "no text could be read" : "no text to read (a scan or a photo)");
-  return { reading: readLines(type, lines), ms: Date.now() - started };
+  return lines;
 }
 
 /** What a document of the type states, read by the rules from its text's lines (a PDF's own, or the OCR's). */

@@ -1,6 +1,13 @@
 #!/bin/bash
 # The gate before a commit, cheapest first, each stage in parallel where it can be, and only what changed:
-#   scripts/check.sh                     typecheck both packages, lint the changed web files, the server core tests
+#   scripts/check.sh                     typecheck both packages, lint the changed web files, the guards, and the tests
+#                                        of the lane the change touches (the files changed since the last commit):
+#                                          the rules core or the server: the core lane, its walks sampled
+#                                          the reader alone (server/src/reader, scripts/sim): the reader's tests and its
+#                                            gate on the simulated documents (test/reader-simulated.test.ts)
+#                                          test files alone: those files
+#                                          anything else (docs, screens, brand): no tests; CI's release run has them all
+#   scripts/check.sh --all               the whole core lane whatever changed
 #   scripts/check.sh --db                and the database tests (Postgres and Keycloak running)
 #   scripts/check.sh --full              core and database tests and the build, every walk with its checks on every
 #                                        party's screen at every step, and CI's own gates on them: the text audit and
@@ -8,10 +15,17 @@
 #                                        no release waits on it; the live browser suites run in CI's release run)
 set -u
 cd "$(dirname "$0")/.."
-db=0; full=0
+db=0; full=0; all=0
 while [ $# -gt 0 ]; do case "$1" in
-  --db) db=1 ;; --full) full=1; db=1; export SILA_WALKS=full ;; *) echo "unknown option $1"; exit 2 ;;
+  --db) db=1 ;; --all) all=1 ;; --full) full=1; db=1; all=1; export SILA_WALKS=full ;; *) echo "unknown option $1"; exit 2 ;;
 esac; shift; done
+# the lane: what the files changed since the last commit reach (never every suite for a change that reaches few)
+changed=$( (git diff --name-only --diff-filter=d HEAD; git ls-files --others --exclude-standard) | sort -u)
+if [ $all -eq 1 ] || echo "$changed" | grep -qE '^web/src/lib/|^server/(package(-lock)?\.json|tsconfig\.json|vitest\.config\.ts)$|^web/package\.json$' 2>/dev/null \
+  || echo "$changed" | grep -P '^server/src/' | grep -qvP '^server/src/reader/'; then lane=core
+elif echo "$changed" | grep -qE '^server/src/reader/|^server/scripts/sim/'; then lane=reader
+elif echo "$changed" | grep -qE '^server/test/.*\.test\.ts$'; then lane=files
+else lane=none; fi
 log=$(mktemp -d); fail=0
 # (--full keeps what each party is told, for the text audit after: CI does the same)
 [ $full -eq 1 ] && export TEXT_OUT="${TEXT_OUT:-$log/text}"
@@ -36,7 +50,15 @@ types() {
   local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1; wait $h || r=1
   cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads" "$log/home"; return $r
 }
-tests() { node server/scripts/test.mjs "$([ $db -eq 1 ] && echo both || echo core)"; }
+tests() {
+  case $lane in
+    core) node server/scripts/test.mjs "$([ $db -eq 1 ] && echo both || echo core)" ;;
+    # (the reader's own files, its gates on the measured and the simulated documents among them)
+    reader) node server/scripts/test.mjs core reader sim- kept-reads decl-read $(echo "$changed" | grep -E '^server/test/.*\.test\.ts$' | sed 's#^server/##') ;;
+    files) node server/scripts/test.mjs core $(echo "$changed" | grep -E '^server/test/.*\.test\.ts$' | sed 's#^server/##') ;;
+    none) echo "   nothing a test reaches changed (docs, screens, brand): CI's release run has every suite" ;;
+  esac
+}
 # CI's gates after the tests: the mechanics of what each party is told, and what the core tests reach in the rules core
 # (the core lane again, its walks quick, with coverage)
 audit() { node server/scripts/text-audit.mjs "$TEXT_OUT" --gate | tail -3; return "${PIPESTATUS[0]}"; }
@@ -51,6 +73,7 @@ build() {
 }
 
 stage "types and lint" types
+echo "── lane: $lane"
 stage "server tests" tests
 [ $full -eq 1 ] && { stage "text audit" audit; stage "coverage floor" floor; }
 if [ $full -eq 1 ]; then stage "web build" build; fi

@@ -33,7 +33,8 @@
     "sim-docs": "tsx scripts/sim/service.ts",
     "sim-report": "node scripts/sim/report.mjs",
     "sim-reread": "tsx scripts/sim/reread.ts",
-    "sim-read": "tsx scripts/sim/readone.ts"
+    "sim-read": "tsx scripts/sim/readone.ts",
+    "sim-corpus": "tsx scripts/sim/corpus.ts"
   },
   "engines": {
     "node": ">=22"

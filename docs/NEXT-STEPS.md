@@ -27,7 +27,10 @@ shipment's documents, how to run everything, and the next steps in order, with w
 
 ### How it performs
 
-Tests: 11,914 server tests pass (types, lint, the guards, the rules core, the walks' sample); the reader alone has 411.
+Tests: 2,603 in the core lane (types, lint, the guards, the rules core, the walks' sample), one per fact: a fact
+function has one test, the walks check the order of the steps and who acts, and the reader has one gate on its
+simulated documents beside its measured ones. `bash scripts/check.sh` runs only the lane a change touches: the reader's
+in about half a minute, the core's in about three.
 
 The reader, measured field by field against what each document states (`infra/ocr/README.md`). A field is right, left
 blank, wrong but marked for the sender to check, or wrong and filled as sure, the one that must not happen.
@@ -97,8 +100,10 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
 ## 4. Simulated runs
 
 No real documents are available, so every walk's documents are drawn as their senders' papers, read by Sila's own
-reader and laid over the senders' forms. Built and run on 29 November; what it found is fixed at the root and held by
-tests (`server/test/sim-reader.test.ts`).
+reader and laid over the senders' forms. Built and run on 29 November; what it found is fixed at the root. The reader's
+gate keeps 255 of the documents, a few of every type, format and layout, as the text read off them with what each
+states (`server/test/reader-simulated.test.ts`): a change may read more fields right and fewer wrong as sure, never the
+other way, and a fix is kept with `npx tsx server/scripts/sim/corpus.ts --rescore`. No test is written per finding.
 
 **What a run is.** The walks (`server/test/journeys.test.ts`, and its parts by turn, deal, regulation and pair) open
 every configuration: each mode (sea with a paper bill, a sea waybill or an eBL; air; road; rail), each way of paying
@@ -132,7 +137,8 @@ npm run sim-reread -- <dir> <out.jsonl> [<filter>]   # the kept documents read a
 npm run sim-read -- INV <file>                       # one document, each field with how sure the reader is
 ```
 
-A fix to the reader is checked on every document it touches with `sim-reread`, without running the walks again.
+A fix to the reader is checked on every document it touches with `sim-reread`, without running the walks again, and on
+the gate's documents by `bash scripts/check.sh`, which runs the reader's lane for a change to the reader.
 
 **The run of 29 November.** 317 walks with `SILA_WALKS=quick` (every mode, every way of paying, the regulated goods,
 the turns), every party acting at every step: all passed, and none reported a problem. They sent 2,287 documents of 29
