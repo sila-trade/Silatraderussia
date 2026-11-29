@@ -33,11 +33,15 @@ function Calls({ s, calls }: { s: Shipment; calls: CardCall[] }) {
   // (each as it stands on the file, and where it stands as the reader reads it: the card's, bank-card.ts)
   return (
     <ul className="divide-y divide-line border-t border-line text-[12.5px]">
-      {calls.map(({ call: c, status }) => (
-        <li key={c.type} className="flex items-center gap-2.5 px-5 py-2">
-          {c.in ? <CircleCheck className="size-4 shrink-0 text-ok" /> : <CircleDashed className="size-4 shrink-0 text-faint" />}
-          <span className="min-w-0 flex-1 truncate">{L(docAs(s, c.doc, c.type))}</span>
-          <span className="shrink-0 text-muted">{say(status)}</span>
+      {calls.map(({ call: c, status, finding }) => (
+        <li key={c.type} className="px-5 py-2">
+          <div className="flex items-center gap-2.5">
+            {c.in && !finding ? <CircleCheck className="size-4 shrink-0 text-ok" /> : c.in ? <TriangleAlert className="size-4 shrink-0 text-warn" /> : <CircleDashed className="size-4 shrink-0 text-faint" />}
+            <span className="min-w-0 flex-1 truncate">{L(docAs(s, c.doc, c.type))}</span>
+            <span className="shrink-0 text-muted">{say(status)}</span>
+          </div>
+          {/* (what Sila's pre-check against the credit finds on it: the bank examines the documents itself) */}
+          {finding && <p className="mt-0.5 ps-[26px] text-warn">{say(finding)}</p>}
         </li>
       ))}
     </ul>

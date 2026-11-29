@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
 import { againstTerms, creditOf } from "@core/bank";
+import { presentCard } from "@core/bank-card";
 import { drawnElsewhere, runChecks } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { creditsToDraw } from "@core/policy";
@@ -99,6 +100,9 @@ describe("one letter of credit over several shipments", () => {
     expect(amountRow(b)).toMatchObject({ ok: false });
     expect(amountRow(b).detail.en).toMatch(/USD 20,000 drawn on .*: USD 13,000 left$/);
     expect(runChecks(st, file(b)).find((c) => c.key === "credit")?.detail.en).toMatch(/USD 20,000 of the credit's USD 30,000 \(±10%\) is drawn on .*, leaving USD 13,000/);
+    // the supplier reads it on its documents for the bank as the invoice comes in, not once the last is in (by hand, 30 Nov)
+    const calls = presentCard(st, file(b), "ningbo", supplier, AT)?.calls ?? [];
+    expect(calls.find((c) => c.call.type === "INV")?.finding?.en).toBe(amountRow(b).detail.en);
   });
 
   it("a credit that doesn't allow partial shipments, or has expired, takes no further shipment", () => {

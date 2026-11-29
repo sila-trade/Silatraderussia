@@ -2,7 +2,7 @@ import { type Bi, listBi, ruOf } from "../i18n";
 import { eblActive, isEbl } from "./bills";
 import { docAs } from "./catalog";
 import type { Meta, PageStep } from "./page";
-import { awaitingOriginals, bankOpen, shortList, heldBack, bankSetDocs, callsOnFile, creditConfirmed, eblWithPresentation, nextActs, presentationDue, setFooter, setTransport } from "./bank";
+import { againstTerms, awaitingOriginals, bankOpen, shortList, heldBack, bankSetDocs, callsOnFile, creditConfirmed, eblWithPresentation, nextActs, presentationDue, setFooter, setTransport } from "./bank";
 import { actMatures, adviceWords, amendmentWords, creditChanges, answerCollectionWords, callStatus, collectionSetOf, collectionStepsWords, collectionTermsLine, comingToBankWords, docsCount, draweeSaidWords, goodsAtBankWords, importerBankRow, importerBanksSub, instructBankWords, presentationAnswerWords, presentedSetOf, presentSetWords, presentToBankWords, receiveOriginalsWords, recordActWords, replacedSince, sellerBankWords, setCardSub, setPageWords, sendAdviceWords, sendOriginalsWords, setAtBankWords, setStandingWords, waiverAnswerWords } from "./bank-words";
 import { amendmentWaiting, collectingOf, isOpen } from "./engine";
 import { eblReady } from "./kyb";
@@ -62,7 +62,14 @@ export function setCard(st: State, s: Shipment, set: BankSet, org: string, a: Ac
 export type SetCard = NonNullable<ReturnType<typeof setCard>>;
 
 /** Each document called for, in or still to come, and where it stands as the reader reads it. */
-const callsOf = (st: State, s: Shipment, org: string, named?: string) => callsOnFile(st, s).map((c) => ({ call: { type: c.type, doc: c.doc, in: c.in }, status: callStatus(st, c, org, named, !!c.item && heldBack(st, s, c.item)) }));
+/** `findings`: for the seller, what Sila's pre-check against the credit finds on each document as it comes in (an invoice
+ *  above the credit's amount, UCP 600 Art. 18 b), not only once the last is in (by-hand review, 30 November: the supplier
+ *  read "Commercial invoice — In" for an invoice USD 1,200 over the credit). */
+const callsOf = (st: State, s: Shipment, org: string, named?: string, findings = false) => {
+  const wrong = findings ? againstTerms(st, s).filter((r) => r.ok === false) : [];
+  return callsOnFile(st, s).map((c) => ({ call: { type: c.type, doc: c.doc, in: c.in }, status: callStatus(st, c, org, named, !!c.item && heldBack(st, s, c.item)),
+    finding: c.in && c.doc ? wrong.find((r) => r.docs.includes(c.doc!.id))?.detail : undefined }));
+};
 export type CardCall = ReturnType<typeof callsOf>[number];
 
 /** The seller's card for presenting to the buyer's bank (bank-present.tsx PresentToBank), for one reader; undefined where it
@@ -80,7 +87,7 @@ export function presentCard(st: State, s: Shipment, org: string, a: Actor, now: 
     can: canPresentNow(st, s, a),
     sendOriginals: set && words.presented && canSendSetOriginals(st, s, a, set) ? sendOriginalsWords(st, s, set) : undefined,
     // (before anything is due: each document called for, in or still to come)
-    calls: !words.presented && !due && s.bank ? callsOf(st, s, org) : undefined,
+    calls: !words.presented && !due && s.bank ? callsOf(st, s, org, undefined, true) : undefined,
   };
 }
 
