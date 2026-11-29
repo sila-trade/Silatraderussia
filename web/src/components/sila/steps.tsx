@@ -22,7 +22,9 @@ export type Step = {
   body?: React.ReactNode;
 };
 
-export function StepList({ title, status, steps, className, action }: { title: React.ReactNode; status: React.ReactNode; steps: Step[]; className?: string; action?: React.ReactNode }) {
+export function StepList({ title, status, steps, className, action, footer }: { title: React.ReactNode; status: React.ReactNode; steps: Step[]; className?: string; action?: React.ReactNode;
+  /** what the steps act on, under them in the same card (a collection's instruction) */
+  footer?: React.ReactNode }) {
   return (
     <Card className={className}>
       <CardHeader title={title} sub={status} action={action} />
@@ -47,6 +49,7 @@ export function StepList({ title, status, steps, className, action }: { title: R
           );
         })}
       </ol>
+      {footer && <div className="border-t border-line px-5 py-3 text-[13px]">{footer}</div>}
     </Card>
   );
 }

@@ -884,9 +884,10 @@ export function CollectionSteps({ s, me, token, lead }: { s: Shipment; me: Me; t
         {[lead.primary, lead.secondary].map((a) => a?.kind === "link" && a.href && hrefs.includes(a.href) ? <Link key={a.href} href={a.href} className={btn.secondary}>{a.label}</Link> : null)}</div>; })()}</> }) : steps;
   return (
     <>
-      <StepList className={lead ? "mt-4" : "mt-6"} title={<>{say(w.title)}<TermHelp term="collection" className="ms-1" /></>} status={null} steps={shown} />
-      {/* (the seller's collection instruction, which the bank acts on: its rows in the page model, bank-card.ts collectionTermsRows) */}
-      {m.terms.length > 0 && <dl className="mt-3 space-y-1.5 text-[13px]">{m.terms.map((r) => <div key={r.heading.en}><dt className="inline font-medium">{say(r.heading)}: </dt><dd className="inline whitespace-pre-line">{r.line && say(r.line)}</dd></div>)}</dl>}
+      {/* (the seller's collection instruction, which the bank acts on: its rows in the page model, bank-card.ts collectionTermsRows,
+          in the steps' own card: below it, it floated between the cards, by-hand review) */}
+      <StepList className={lead ? "mt-4" : "mt-6"} title={<>{say(w.title)}<TermHelp term="collection" className="ms-1" /></>} status={null} steps={shown}
+        footer={m.terms.length > 0 && <dl className="space-y-1.5">{m.terms.map((r) => <div key={r.heading.en}><dt className="inline font-medium">{say(r.heading)}: </dt><dd className="inline whitespace-pre-line">{r.line && say(r.line)}</dd></div>)}</dl>} />
       <DocModal docId={view} st={st} me={me} onClose={() => setView(null)} />
     </>
   );
