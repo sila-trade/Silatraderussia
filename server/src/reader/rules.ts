@@ -662,6 +662,13 @@ export function containerOk(c: string) {
   const sum = [...c.slice(0, 10)].reduce((t, ch, i) => t + v(ch) * 2 ** i, 0);
   return (sum % 11) % 10 === +c[10];
 }
+/** A 1520 mm railway's wagon number: eight digits, the last the check the seven before make, each in turn doubled or
+ * not from the left, the digits of the products summed, to the next ten (the СМГС note's box for the wagon). */
+export function wagonOk(w: string) {
+  if (!/^\d{8}$/.test(w)) return false;
+  const sum = [...w.slice(0, 7)].reduce((t, ch, i) => { const p = +ch * (i % 2 ? 1 : 2); return t + Math.floor(p / 10) + (p % 10); }, 0);
+  return (10 - (sum % 10)) % 10 === +w[7];
+}
 /** IATA: an air waybill's serial number, its eighth digit the first seven's remainder by seven. */
 export const awbOk = (serial: string) => /^\d{8}$/.test(serial) && Number(serial.slice(0, 7)) % 7 === +serial[7];
 const COUNTRY_BY_NAME = new Map<string, string>([...Object.entries(COUNTRY).flatMap(([code, n]) => [[n.en.toLowerCase(), code], ...(n.ru ? [[n.ru.toLowerCase(), code]] : [])] as [string, string][]),
@@ -1948,7 +1955,13 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const found = [...new Set([...text.matchAll(/\b([A-Z]{3}[UJZ])\s?(\d{6})[\s-]?(\d)\b/g)].map((m) => `${m[1]}${m[2]}${m[3]}`))].filter((x) => x !== own);
     // a number that fails its check digit is read as printed and marked for the sender to check
     if (found.length) put("container", found.join(", "), found.every(containerOk) ? "checked" : "prose", found.every(containerOk) ? 1 : 0.6);
-    else { const f = labeled(rows, /^(container|container no\.?|container number|container nos?\.?|cntr no\.?|ctnr no\.?)$/, false, (x) => /^[A-Z]{4}\s?\d{6,7}$/.test(x.trim())); if (f) put("container", f.s.replace(/\s/g, ""), f.way, 0.6); }
+    else { const f = labeled(rows, /^(container|container no\.?|container number|container nos?\.?|cntr no\.?|ctnr no\.?|контейнер|номер контейнера)$/, false, (x) => /^[A-Z]{4}\s?\d{6,7}$/.test(x.trim())); if (f) put("container", f.s.replace(/\s/g, ""), f.way, 0.6); }
+    // (a rail consignment note's wagons, by their box, each number checked: "Вагон 95012341")
+    if (!r.container) {
+      const f = labeled(rows, /^(вагон|номер вагона|номера вагонов|вагон no|wagon|wagon no\.?|wagon number|wagons?)$/, false, (x) => /\b\d{8}\b/.test(x));
+      const wagons = f ? [...new Set([...f.s.matchAll(/\b(\d{8})\b/g)].map((m) => m[1]))] : [];
+      if (wagons.length) put("container", wagons.join(", "), wagons.every(wagonOk) ? "checked" : f!.way, wagons.every(wagonOk) ? 1 : 0.6);
+    }
   }
   // a transport document's number: an air waybill's by its check digit, found by its shape (three digits, a dash,
   // eight digits whose last checks the seven before) where no heading names it

@@ -186,6 +186,12 @@ const DEFS: Def[] = [
     lines: [line({ desc: b("Office desks, 160 × 80 cm, melamine", "Офисные столы, 160 × 80 см, меламин"), hs: "9403301100", qty: 600, unit: "pcs", unitPrice: 118, netKg: 21000, grossKg: 23400, packages: 600, origin: "AE" })],
     refs: { invoice: "JAD-26-8102", bl: "PGLU2694411", container: "PGLU 450331-9, PGLU 450346-9" },
     submit: [{ type: "INV", at: -5 }, { type: "PL", at: -5 }, { type: "COO", at: -4 }, { type: "COC", at: -6, by: "gorizont" }, { type: "BL", at: -2 }], shared: true },
+  // by rail from China through Zabaikalsk, on the СМГС consignment note: the train on its way (docs/build/RAIL.md)
+  { id: "SF-26-0421", goods: b("LED panel lights", "Светодиодные панели"), category: "regulated", mode: "rail", country: "CN", place: b("Chongqing, China", "Чунцин, Китай"), post: "zabaikalsk",
+    etd: -6, eta: 5, created: -12, importer: "gorizont", exporter: "ningbo", broker: "tpartner", currency: "USD", incoterm: "CPT Zabaikalsk", payment: "open",
+    lines: [line({ desc: b("LED panel lights, 600 × 600 mm, 40 W", "Светодиодные панели 600 × 600 мм, 40 Вт"), hs: "9405420039", qty: 4800, unit: "pcs", unitPrice: 9.4, netKg: 14400, grossKg: 16300, packages: 800, origin: "CN" })],
+    refs: { invoice: "NEL-INV-2611-203", smgs: "SMGS-26-0047713", container: "TGHU 812044-6" },
+    submit: [{ type: "INV", at: -8 }, { type: "PL", at: -8 }, { type: "COC", at: -10, by: "gorizont" }, { type: "CIM", at: -6 }], shared: true },
 ];
 
 // who issues a Russian company's papers: the Federal Tax Service keeps the state register (its ОГРН, ФЗ № 129-ФЗ); the

@@ -381,7 +381,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (269)
+## To the importer (270)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -646,6 +646,7 @@ for the file's particulars.
 | The air waybill consigns the goods to {name} · {file} |  | update |
 | The draft for USD {n}{ref} falls due on {date} · {file} |  | reminder |
 | The draft for USD {ref} falls due on {date} · {file} |  | reminder |
+| The rail consignment note consigns the goods to {name} · {file} | По документу «железнодорожная накладная» товары направлены в адрес АКБ «Северный капитал» · {file} | update |
 | The road consignment note consigns the goods to {name} · {file} |  | update |
 | The sea waybill consigns the goods to {name} · {file} |  | update |
 | Vehicle type approval needs correction · {file} |  | correction, update |
@@ -739,7 +740,7 @@ for the file's particulars.
 | Sea waybill: an amended copy is asked · {file} |  | correction |
 | The goods changed: revise the draft eBL · {file} |  | bill_of_lading |
 
-## To the supplier (162)
+## To the supplier (163)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -897,6 +898,7 @@ for the file's particulars.
 | Road consignment note needs correction · {file} |  | correction |
 | Tell {name} what to do with your unpaid documents · {file} |  | reminder |
 | The air waybill consigns the goods to {name} · {file} |  | update |
+| The rail consignment note consigns the goods to {name} · {file} | По документу «железнодорожная накладная» товары направлены в адрес АКБ «Северный капитал» · {file} | update |
 | The road consignment note consigns the goods to {name} · {file} |  | update |
 | The sea waybill consigns the goods to {name} · {file} |  | update |
 | Vehicle type approval needs correction · {file} |  | correction, update |

@@ -11,6 +11,8 @@ import { withGoods } from "@core/originals";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { readRows, wagonOk } from "../src/reader/rules";
+import type { TextLine } from "../src/reader/text";
 
 // An import by rail, as docs/build/RAIL.md sets it from the law: the СМГС consignment note (ст. 15, 22), the goods handed
 // out at the station of destination on it (ст. 26), no delivery order; a crossing facing the neighbour the train comes
@@ -84,5 +86,23 @@ describe("a file by rail", () => {
     expect(OTHER_MODES_WORDS.rail.test("the station of destination")).toBe(false);
     expect(OTHER_MODES_WORDS.sea.test("the station of destination")).toBe(true);
     expect(OTHER_MODES_WORDS.land.test("the wagon")).toBe(true);
+  });
+});
+
+describe("the rail consignment note, as the reader takes it", () => {
+  const line = (y: number, words: [string, number, number][]): TextLine =>
+    ({ page: 1, y, text: words.map((w) => w[0]).join(" "), words: words.map(([s, x0, x1]) => ({ s, x: x0, y, w: x1 - x0, h: 9 })) });
+  const note = (wagon: string) => readRows("transport", [line(720, [["Отправка №", 46, 120]]), line(708, [["47713", 46, 120]]),
+    line(650, [["Станция отправления", 46, 160]]), line(638, [["Чунцин", 46, 120]]), line(600, [["Станция назначения", 46, 160]]), line(588, [["Забайкальск", 46, 140]]),
+    line(550, [["Вагон", 46, 90]]), line(538, [[wagon, 46, 120]])], undefined, ["container"]);
+
+  it("reads its stations and its wagon, the wagon's number checked by its last digit", () => {
+    expect([wagonOk("95012340"), wagonOk("52123452"), wagonOk("95012341"), wagonOk("9501234")]).toEqual([true, true, false, false]);
+    const r = note("95012340");
+    expect(r.pol?.value).toBe("Чунцин");
+    expect(r.pod?.value).toBe("Забайкальск");
+    expect(r.container).toMatchObject({ value: "95012340", confidence: 1 });
+    // a wagon whose last digit doesn't check: read as printed, for the sender to confirm
+    expect(note("95012341").container).toMatchObject({ value: "95012341", confidence: 0.6 });
   });
 });

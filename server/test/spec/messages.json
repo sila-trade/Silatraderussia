@@ -5354,6 +5354,17 @@
    ]
   },
   {
+   "en": "The rail consignment note consigns the goods to {name} · {file}",
+   "ru": "По документу «железнодорожная накладная» товары направлены в адрес АКБ «Северный капитал» · {file}",
+   "to": [
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
    "en": "The road consignment note consigns the goods to {name} · {file}",
    "to": [
     "importer",

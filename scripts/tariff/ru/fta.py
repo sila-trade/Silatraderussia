@@ -132,6 +132,100 @@ def rows(path, years=None):
     return out
 
 
+# The tariff quotas an agreement opens, by the Board's decision on each year's volumes ("Объемы тарифных квот на <год>",
+# the Commission's page of tariff quotas, catr/ttr/quotas.php), as files named here by the year: within its quota a good
+# the list keeps at the ЕТТ's rate pays 0 % against the licence the authorised body of the member state issues (the
+# lists' note); Russia's volume, its unit, and the decision that sets it.
+QUOTAS = {"VN": "quota-rice-{y}.pdf", "RS": "quota-Serbia-{y}.pdf", "IR": "quota-Iran-{y}.pdf"}
+QUOTA_YEARS = [2026, 2027]
+
+
+def ocr_pages(path):
+    """A scanned decision's pages as words with their places, read by OCR (tesseract, Russian, at 300 dpi), each page
+    turned upright first (its orientation as tesseract detects it): [(the page's text, [{text, x0, top}])]."""
+    import glob, subprocess, tempfile
+    from PIL import Image
+    out = []
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", path, f"{d}/p"], check=True)
+        for png in sorted(glob.glob(f"{d}/p-*.png")):
+            osd = subprocess.run(["tesseract", png, "-", "--psm", "0"], capture_output=True, text=True).stdout
+            m = re.search(r"Rotate:\s*(\d+)", osd)
+            if m and m.group(1) != "0":
+                Image.open(png).rotate(-int(m.group(1)), expand=True).save(png)
+            tsv = subprocess.run(["tesseract", png, "-", "-l", "rus", "--psm", "6", "tsv"], capture_output=True, text=True).stdout
+            words = []
+            for row in tsv.splitlines()[1:]:
+                f = row.split("\t")
+                if len(f) == 12 and f[0] == "5" and f[11].strip():
+                    words.append({"text": f[11].strip(), "x0": float(f[6]) * 72 / 300, "top": float(f[7]) * 72 / 300})
+            out.append((" ".join(w["text"] for w in words), words))
+    return out
+
+
+def quota_items(path):
+    """A quota decision's rows: (the codes, Russia's volume, its unit) and the decision as its header names it. A
+    decision published as a scan is read by OCR (ocr_pages)."""
+    items, decision = [], ""
+    with pdfplumber.open(path) as pdf:
+        pages = [((pg.extract_text() or ""), pg.extract_words()) for pg in pdf.pages]
+    if not any(len(text.strip()) > 100 for text, _ in pages):
+        pages = ocr_pages(path)
+    if True:
+        head = pages[0][0]
+        m = re.search(r"от\s+(\d{1,2})\s+(\S+)\s+(\d{4})\s*г\.\s*№\s*(\d+)", head)
+        decision = f"Решение Коллегии ЕЭК от {m.group(1)} {m.group(2)} {m.group(3)} г. № {m.group(4)}" if m else ""
+        unit_head = "тонн" if re.search(r"\(тонн\)", head) else ""
+        last = {}
+        for _, ws in pages:
+            # (the columns by their headings: Russia's, the states' and the unit's; OCR may lose "Российская" over
+            # "Федерация")
+            ru = [w for w in ws if w["text"].startswith("Российск")] or [w for w in ws if w["text"].startswith("Федерац")]
+            if not ru:
+                continue
+            rx = min(w["x0"] for w in ru) - 8
+            top = max(w["top"] for w in ru)
+            # (a page that runs the table on without its headings keeps the page before's columns)
+            code_head = [w for w in ws if w["text"] == "Код" and w["top"] < top + 4]
+            cx = code_head[0]["x0"] - 12 if code_head else last.get("cx", 0)
+            units = [w for w in ws if w["text"].startswith("Единиц")]
+            ux = units[0]["x0"] - 8 if units else last.get("ux")
+            last.update(cx=cx, ux=ux)
+            states = [w for w in ws if w["text"] in ("Республика", "Кыргызская", "Армения") and abs(w["top"] - top) < 30]
+            sx = min(w["x0"] for w in states) - 8 if states else rx
+            lines = {}
+            for w in ws:
+                if w["top"] > top + 4:
+                    lines.setdefault(round(w["top"] / 3), []).append(w)
+            # (a row starts where its name does, in capitals; its codes, its unit and Russia's volume are the row's
+            # lines'; a row printed without a volume shares the one before's, a merged cell)
+            rows = []
+            for k in sorted(lines):
+                ln = sorted(lines[k], key=lambda w: w["x0"])
+                name = [w for w in ln if w["x0"] < cx]
+                if name and re.match(r"[А-ЯЁA-Z]", name[0]["text"]) or not rows:
+                    rows.append({"codes": [], "volume": None, "unit": []})
+                row = rows[-1]
+                right = [w["text"] for w in ln if w["x0"] >= rx and not re.fullmatch(r"[|\[\]]", w["text"])]
+                if right and all(re.fullmatch(r"[\d,]+", x) for x in right) and row["volume"] is None:
+                    row["volume"] = float("".join(right).replace(",", "."))
+                if ux is not None:
+                    row["unit"] += [w["text"] for w in ln if ux <= w["x0"] < sx]
+                txt = " ".join(w["text"] for w in ln if w["x0"] < (ux if ux is not None else rx))
+                row["codes"] += ["".join(m.groups()) for m in re.finditer(r"\b(\d{4}) ?(\d{2}) ?(\d{3}) ?(\d)(?!\d)", txt)]
+            for row in rows:
+                if not row["codes"]:
+                    continue
+                if row["volume"] is None and items:
+                    items[-1]["codes"] = sorted(set(items[-1]["codes"] + row["codes"]))
+                    continue
+                if row["volume"] is None:
+                    continue
+                unit = re.sub(r"\s+", " ", " ".join(x for x in row["unit"] if not re.fullmatch(r"[_\-—–=]+", x))).strip() or unit_head
+                items.append({"codes": sorted(set(row["codes"])), "volume": row["volume"], "unit": unit})
+    return items, decision
+
+
 def compact(v, years=None):
     """A rate as the tariff file keeps it: an ad valorem rate alone as its number; under the agreement with the UAE, one
     rate where every year has it, else {"y": [the rate for each year]}."""
@@ -172,7 +266,18 @@ if __name__ == "__main__":
             fta[cc]["years"] = a["years"]
         if a.get("none"):
             fta[cc]["none"] = a["none"]
-        fta[cc]["conditions"] = [{"codes": c, "text": t} for c, t in a["conditions"]]
+        # (a condition the decision sets for 0 %: the goods keep the list's rate until it is met, customs deciding)
+        fta[cc]["conditions"] = [{"codes": c, "text": t, "rate": 0} for c, t in a["conditions"]]
+        if cc in QUOTAS:
+            quotas = {}
+            for y in QUOTA_YEARS:
+                items, decision = quota_items(f"{src}/{QUOTAS[cc].format(y=y)}")
+                for it in items:
+                    q = quotas.setdefault(tuple(it["codes"]), {"codes": it["codes"], "unit": it["unit"], "volume": {}, "decision": {}})
+                    q["volume"][str(y)] = it["volume"]
+                    q["decision"][str(y)] = decision
+            fta[cc]["quotas"] = list(quotas.values())
+            print(f"{cc}: {len(quotas)} quotas", [(q["codes"][0], q["unit"], q["volume"]) for q in quotas.values()][:3])
         fta[cc]["list"] = {k: compact(v, a.get("years")) for k, v in lst.items()}
         if parts:
             fta[cc]["part"] = sorted(parts)

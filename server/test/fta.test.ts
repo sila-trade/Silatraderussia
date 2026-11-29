@@ -3,14 +3,14 @@ import { readFileSync } from "node:fs";
 import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
 import { RULES } from "@core/catalog";
-import { originClaim } from "@core/engine";
+import { goodToAdd, originClaim } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { INSTRUMENT } from "@core/law";
 import { FTA_PROOF } from "@core/regulation/fta";
 import { REQUIREMENTS } from "@core/regulation/requirements";
 import { meets } from "@core/regulation/trigger";
 import { seed } from "@core/seed";
-import { dutyLine, type FtaAgreement, type FtaRate, ftaRate, lineOf, setRates, specificOf } from "@core/tariff";
+import { dutyLine, type FtaAgreement, type FtaRate, ftaQuota, ftaRate, lineOf, setRates, specificOf } from "@core/tariff";
 import type { Line, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { SOURCES } from "../src/regulation/sources";
@@ -167,6 +167,44 @@ describe("the trigger and the checklist", () => {
     expect(item(open("MN", "0201202001"), "COO")?.rule).toBe("O-COO-MN");
     expect(item(open("IR", "0201100001"), "COO")?.rule).toBe("O-COO-A");
     expect(item(open("CN", "0207141001"), "COO")).toBeUndefined();
+  });
+});
+
+describe("what an agreement takes off only on a further document (its decision's conditions, the lists' tariff quotas)", () => {
+  it("marks the goods: Vietnam's sports footwear, Serbia's named cheeses, the UAE's refined bars; the quotas' rice, poultry, spirits", () => {
+    expect(lineOf("6403911100")!.ftaOptions?.VN).toEqual({ from: "2016-10-05", condition: true });
+    expect(lineOf("0406906900")!.ftaOptions?.RS).toEqual({ from: "2021-07-10", condition: true, quota: true });
+    expect(lineOf("7108120001")!.ftaOptions?.AE).toEqual({ from: "2026-10-06", condition: true });
+    expect(lineOf("1006306701")!.ftaOptions?.VN).toEqual({ from: "2016-10-05", quota: true });
+    expect(lineOf("0207111009")!.ftaOptions?.IR).toEqual({ from: "2025-05-15", quota: true });
+    // the agreement's own rate stays the ЕТТ's on them: no preference to claim without the further document
+    expect(lineOf("6403911100")!.fta?.VN).toBeUndefined();
+    expect(lineOf("7108120001")!.fta?.AE).toBeUndefined();
+  });
+
+  it("holds each quota's volume for the year, in its unit, with the decision that sets it", () => {
+    expect(ftaQuota("VN", "1006306701", 2026)).toEqual({ volume: 7708, unit: "тонн", decision: "Решение Коллегии ЕЭК от 23 сентября 2025 г. № 86" });
+    expect(ftaQuota("VN", "1006306701", 2027)?.volume).toBe(7550);
+    expect(ftaQuota("RS", "2208202900", 2027)).toMatchObject({ volume: 21933, unit: "л 100% спирта" });
+    expect(ftaQuota("CN", "1006306701", 2026)).toBeUndefined();
+  });
+
+  it("offers the document as good to add, never as required, and only for the partner's goods from the agreement's day", () => {
+    const l = lineOf("7108120001")!;
+    expect(meets({ ftaOption: "condition" }, l, { origin: "AE", originGroup: "other", on: "2026-11-29" })).toBe(true);
+    expect(meets({ ftaOption: "condition" }, l, { origin: "AE", originGroup: "other", on: "2026-10-05" })).toBe(false);
+    expect(meets({ ftaOption: "quota" }, l, { origin: "AE", originGroup: "other", on: "2026-11-29" })).toBe(false);
+    expect(meets({ ftaOption: "condition" }, l, { origin: "VN", originGroup: "other", on: "2026-11-29" })).toBe(false);
+    const offered = (cc: string, code: string) => { const id = open(cc, code); return { add: goodToAdd(st, file(id)).map((r) => r.id), required: file(id).checklist.map((i) => i.rule) }; };
+    expect(offered("VN", "6403911100").add).toContain("O-COO-VN-SPORT");
+    expect(offered("RS", "0406906900").add).toEqual(expect.arrayContaining(["O-COO-RS-CHEESE", "G-QUOTA-RS"]));
+    expect(offered("AE", "7108120001").add).toContain("G-PROC-AE");
+    expect(offered("IR", "0207111009").add).toContain("G-QUOTA-IR");
+    const vn = offered("VN", "1006306701");
+    expect(vn.add).toContain("G-QUOTA-VN");
+    expect(vn.required).not.toContain("G-QUOTA-VN");
+    expect(offered("CN", "1006306701").add).not.toContain("G-QUOTA-VN");
+    expect(RULES.find((r) => r.id === "O-COO-VN-SPORT")!.note?.en).toMatch(/Sporting footwear/);
   });
 });
 

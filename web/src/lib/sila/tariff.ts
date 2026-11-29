@@ -63,7 +63,10 @@ export type FtaRate = number | [number | null, string] | "ETT" | { discount: num
  * `conditions`: the goods its decision prefers only on a condition, in the decision's words.
  */
 export type FtaAgreement = { law: string; agreement: string; from: string; rest: 0 | "ETT"; certificate: string; wording: string; years?: number[]; none?: string;
-  conditions: { codes: string[]; text: string }[]; list: Record<string, FtaRate | { y: FtaRate[] }>; part?: string[] };
+  conditions: { codes: string[]; text: string; rate: number }[]; list: Record<string, FtaRate | { y: FtaRate[] }>; part?: string[];
+  /** the tariff quotas it opens (the Board's decision on each year's volumes): the codes, Russia's volume by year, its
+   * unit, the decision; within the quota 0 % against the licence of the member state's authorised body */
+  quotas?: { codes: string[]; unit: string; volume: Record<string, number>; decision: Record<string, string> }[] };
 /**
  * A line's preference under the agreement with one partner, for goods of the partner's origin: the day it applies
  * from (the agreement's, or under the UAE's the first of the year its rate first falls below the ЕТТ's); `gsp` where
@@ -71,6 +74,12 @@ export type FtaAgreement = { law: string; agreement: string; from: string; rest:
  * declared under it and not under the agreement (the declarant claims one preference, on its own document of origin).
  */
 export type FtaMark = { from: string; gsp?: true };
+/**
+ * What an agreement takes off a line's duty only on a document beyond the certificate: 0 % where the goods meet a
+ * condition its decision sets (`condition`), or within a tariff quota against a licence (`quota`). The list keeps the
+ * ЕТТ's rate for them: Sila estimates at it, and offers the document (catalog.ts, good to add).
+ */
+export type FtaOption = { from: string; condition?: true; quota?: true };
 
 /**
  * A row of a technical regulation's list of the products declared with a document of conformity (Решения Коллегии ЕЭК):
@@ -100,6 +109,8 @@ export type TnvedLine = {
   listed?: ListedRow[];
   /** the free trade agreements whose rate on the line is below the ЕТТ's, by the partner's ISO code */
   fta?: Record<string, FtaMark>;
+  /** the agreements that take its duty off on a further document: a condition met, a quota's licence */
+  ftaOptions?: Record<string, FtaOption>;
 };
 /** The two groups of countries the EAEU's system of tariff preferences serves (Договор о ЕАЭС ст. 36). */
 export type PrefGroup = "developing" | "least";
@@ -215,10 +226,10 @@ const ftaShare = (r: FtaRate, rate: number | null): number | undefined => {
   return p === null || n ? undefined : p / rate;
 };
 // (worked out once a line: a line is looked up again and again)
-const marked = new WeakMap<TariffData, Map<string, { fta?: Record<string, FtaMark> }>>();
-const ftaMarks = (d: TariffData, code: string, rate: number | null, note: string, pref?: string): { fta?: Record<string, FtaMark> } => {
+const marked = new WeakMap<TariffData, Map<string, { fta?: Record<string, FtaMark>; ftaOptions?: Record<string, FtaOption> }>>();
+const ftaMarks = (d: TariffData, code: string, rate: number | null, note: string, pref?: string): { fta?: Record<string, FtaMark>; ftaOptions?: Record<string, FtaOption> } => {
   if (!d.fta) return {};
-  const memo = marked.get(d) ?? new Map<string, { fta?: Record<string, FtaMark> }>();
+  const memo = marked.get(d) ?? new Map<string, { fta?: Record<string, FtaMark>; ftaOptions?: Record<string, FtaOption> }>();
   if (!marked.has(d)) marked.set(d, memo);
   const known = memo.get(code);
   if (known) return known;
@@ -226,8 +237,12 @@ const ftaMarks = (d: TariffData, code: string, rate: number | null, note: string
   memo.set(code, got);
   return got;
 };
-const ftaMarksOf = (fta: Record<string, FtaAgreement>, code: string, rate: number | null, note: string, pref?: string): { fta?: Record<string, FtaMark> } => {
-  const out: Record<string, FtaMark> = {};
+const ftaMarksOf = (fta: Record<string, FtaAgreement>, code: string, rate: number | null, note: string, pref?: string): { fta?: Record<string, FtaMark>; ftaOptions?: Record<string, FtaOption> } => {
+  const out: Record<string, FtaMark> = {}, options: Record<string, FtaOption> = {};
+  for (const [cc, a] of Object.entries(fta)) {
+    const condition = a.conditions.some((c) => c.codes.some((x) => code.startsWith(x))), quota = !!a.quotas?.some((q) => q.codes.some((x) => code.startsWith(x)));
+    if (condition || quota) options[cc] = { from: a.from, ...(condition ? { condition: true as const } : {}), ...(quota ? { quota: true as const } : {}) };
+  }
   for (const [cc, a] of Object.entries(fta)) {
     // (a code the list names "из" where the rest of the goods keep the ЕТТ's: whether the goods are the ones it names is
     // customs' to say, so the estimate keeps the ЕТТ's, as for the system of preferences)
@@ -240,9 +255,14 @@ const ftaMarksOf = (fta: Record<string, FtaAgreement>, code: string, rate: numbe
     const share = ftaShare(ftaRate(a, code, at).rate, rate);
     out[cc] = { from, ...(on && share !== undefined && share > (g === "least" ? 0 : 0.75) ? { gsp: true as const } : {}) };
   }
-  return Object.keys(out).length ? { fta: out } : {};
+  return { ...(Object.keys(out).length ? { fta: out } : {}), ...(Object.keys(options).length ? { ftaOptions: options } : {}) };
 };
 
+/** The tariff quota an agreement opens for a code: Russia's volume in a year, its unit and the decision that sets it. */
+export function ftaQuota(country: string | undefined, code: string, year: number): { volume?: number; unit: string; decision?: string } | undefined {
+  const q = ftaWith(country)?.quotas?.find((x) => x.codes.some((c) => code.startsWith(c)));
+  return q ? { volume: q.volume[String(year)], unit: q.unit, decision: q.decision[String(year)] } : undefined;
+}
 /** The agreement with the country the goods are of, if the Union has one the tariff holds. */
 export const ftaWith = (country?: string): FtaAgreement | undefined => (country ? (full ?? core).d.fta?.[country] : undefined);
 /**
