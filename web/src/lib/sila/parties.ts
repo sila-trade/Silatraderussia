@@ -115,16 +115,40 @@ export function partyNamed(st: Pick<State, "orgs">, x: string): Bi {
   const o = st.orgs[x] ?? Object.values(st.orgs).find((y) => namedAs(y, x));
   return o ? o.short : { en: x };
 }
+/** Every name a company goes by: its name and its short name, in English and in Russian, as documents print it
+ * ("Gorizont Trade LLC" abroad, «Горизонт Трейд» on a Russian carrier's consignment note). */
+const namesOf = (o: Pick<Org, "name" | "short">) => [o.name.en, o.name.ru, o.short.en, o.short.ru].filter((x): x is string => !!x?.trim());
 export const namedAs = (o: Pick<Org, "name" | "short"> | undefined, name?: string) => {
-  const plain = (x?: string) => (x ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  return !!o && !!plain(name) && [o.name.en, o.short.en].some((x) => plain(x) === plain(name));
+  const plain = (x?: string) => (x ?? "").toLowerCase().replace(/ё/g, "е").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  return !!o && !!plain(name) && namesOf(o).some((x) => plain(x) === plain(name));
 };
-/** The same company, its legal form aside too ("Gorizont Trade LLC" for Gorizont Trade): how a bank
- * reads a party's name on a document (ISBP: a name need not mirror the credit, nor conflict with it). */
-export const sameCompany = (o: Pick<Org, "name" | "short"> | undefined, name?: string) => {
-  const core = (x?: string) => nameWords(x ?? "").filter((w) => w !== "the").join(" ");
-  return !!o && !!core(name) && [o.name.en, o.short.en].some((x) => core(x) === core(name));
-};
+/** A name's own words, its legal form and "the" aside. */
+const core = (x?: string) => nameWords(x ?? "").filter((w) => w !== "the").join(" ");
+/** The same company, its legal form aside too ("Gorizont Trade LLC" for Gorizont Trade, «Горизонт Трейд» for
+ * ООО «Горизонт Трейд»): how a bank reads a party's name on a document (ISBP: a name need not mirror the credit, nor
+ * conflict with it). */
+export const sameCompany = (o: Pick<Org, "name" | "short"> | undefined, name?: string) =>
+  !!o && !!core(name) && namesOf(o).some((x) => core(x) === core(name));
+
+/**
+ * The company among `orgs` a document prints, as a consignee, a producer or a shipper: by the taxpayer (ИНН) or
+ * registration number (ОГРН) printed with it, else by any of its names, its legal form, quotes and what is printed
+ * around the name (its address, "to the order of", «по приказу») aside. A name printed whole beats one only part of
+ * it. None where nothing names one of them: the sender picks it.
+ */
+export function printedParty<T extends Pick<Org, "id" | "name" | "short" | "ids">>(orgs: T[], printed?: string): T | undefined {
+  const text = (printed ?? "").replace(/^\s*(?:to (?:the )?order of|по приказу)\s+/i, "");
+  const numbers = new Set(text.match(/(?<!\d)\d{10,15}(?!\d)/g) ?? []);
+  const byNumber = orgs.find((o) => [o.ids?.customsCode, o.ids?.cr].some((n) => !!n && numbers.has(n)));
+  if (byNumber) return byNumber;
+  const p = core(text);
+  if (!p) return undefined;
+  // (each name's words as whole words of what is printed, or what is printed as whole words of the name)
+  const within = (a: string, b: string) => ` ${b} `.includes(` ${a} `);
+  const fit = (c: string) => (!c ? 0 : c === p ? c.length + 1e4 : within(c, p) || within(p, c) ? c.length : 0);
+  const best = orgs.map((o) => ({ o, n: Math.max(0, ...namesOf(o).map((x) => fit(core(x)))) })).filter((x) => x.n > 0).sort((x, y) => y.n - x.n);
+  return best[0]?.o;
+}
 export const signatoriesOf = (o?: Pick<Org, "signatories" | "kyb">) =>
   [...new Set([...(o?.signatories ?? []), ...(o?.kyb?.given?.signatory ? [o.kyb.given.signatory] : [])].map((n) => n.trim().replace(/\s+/g, " ")).filter(Boolean))];
 /** The papers that name who signs for a company. */

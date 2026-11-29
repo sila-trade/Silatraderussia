@@ -42,7 +42,7 @@ describe("a form's field names", () => {
   });
 
   it("the maker lands as the type's form asks it: an invoice's as printed, a certificate of origin's as the company on the file (M67)", () => {
-    const parties = [{ id: "org-sup", name: "Maison Lumière Cosmétiques SAS" }];
+    const parties = [{ id: "org-sup", name: { en: "Maison Lumière Cosmétiques SAS" }, short: { en: "Maison Lumière Cosmétiques" }, ids: {} }];
     const read = (type: "INV" | "COO") => withReading({}, { mode: "prefill", type, entered: { producerName: "Maison Lumière Cosmétiques SAS" } }, parties)!;
     expect(read("INV").entered).toMatchObject({ producerName: "Maison Lumière Cosmétiques SAS" });
     expect(read("INV").entered.producer).toBeUndefined();

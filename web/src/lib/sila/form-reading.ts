@@ -1,7 +1,11 @@
 import { ruOf } from "../i18n";
 import type { Entered } from "./actions";
 import { docFields, formKey, laidOver } from "./doc-fields";
-import type { DocType, Line } from "./types";
+import { printedParty } from "./parties";
+import type { DocType, Line, Org } from "./types";
+
+/** A company the form can name, as the file holds it: its names in both languages and its numbers. */
+export type FormParty = Pick<Org, "id" | "name" | "short" | "ids">;
 
 // What Sila's reader read from an uploaded file, laid over the sender's form (server: reader/reader.ts; the request is
 // live/reader.ts readForForm). A decision on the reading, so in the rules core: the screens only show its result.
@@ -14,10 +18,10 @@ export type ReadForForm = { mode: "off" | "shadow" | "prefill"; entered?: Entere
 
 /**
  * The form's starting point with what the reader read laid over it: the reader's value wherever it read one, its goods
- * lines in place of the file's, and the consignee and producer it named matched to a party on the file by name (or marked
- * to check).
+ * lines in place of the file's, and the consignee and producer it named matched to a party on the file (parties.ts
+ * printedParty: by its number, or by any of its names in English or Russian), or marked to check.
  */
-export function withReading(start: Entered, r: ReadForForm, parties: { id: string; name: string }[], shipper?: string): { entered: Entered; doubt: string[] } | null {
+export function withReading(start: Entered, r: ReadForForm, parties: FormParty[], shipper?: string): { entered: Entered; doubt: string[] } | null {
   if (r.mode !== "prefill" || !r.entered) return null;
   const { consigneeName, producerName, lines, ...read } = r.entered;
   const doubt = [...(r.doubt ?? [])];
@@ -41,13 +45,12 @@ export function withReading(start: Entered, r: ReadForForm, parties: { id: strin
   // a line the file doesn't have yet (the document lists more goods) starts empty, as a line the sender adds does
   const blank = { hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "" };
   if (lines?.length) entered.lines = lines.map((l: Line, i) => ({ ...blank, ...(start.lines?.[i] ?? {}), ...stated(l), desc: { en: l.desc.en, ru: ruOf(l.desc) }, origin: l.origin || start.lines?.[i]?.origin || "" }) as Line);
-  const party = (name: string) => {
-    // (a bill "to the order of" a bank names that bank)
-    const n = name.toLowerCase().replace(/^\s*to (the )?order of\s+/, "").replace(/[^a-z0-9]+/g, " ").trim();
-    return parties.find((p) => { const m = p.name.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim(); return m && n && (m === n || n.includes(m) || m.includes(n)); });
-  };
-  // "to order" (or to the shipper's order) is a bill to the shipper's own order, endorsed on
-  if (consigneeName && shipper && /^to (the )?order( of (the )?shipper)?[.\s]*$/i.test(consigneeName.trim())) entered.consignee = shipper;
+  // (a bill "to the order of" a bank names that bank; a Russian consignee named in Russian is the importer, «Горизонт
+  // Трейд» for Gorizont Trade LLC: matched by English letters only, it was left for the sender to pick on every Russian
+  // carrier's consignment note, 29 November)
+  const party = (name: string) => printedParty(parties, name);
+  // "to order" (or to the shipper's order, «по приказу отправителя») is a bill to the shipper's own order, endorsed on
+  if (consigneeName && shipper && /^(?:to (the )?order( of (the )?shipper)?|по приказу(?: (?:грузо)?отправителя)?)[.\s]*$/i.test(consigneeName.trim())) entered.consignee = shipper;
   else if (consigneeName) {
     // (a name that is no company on the file is someone else's, as printed: for the sender to confirm)
     const hit = party(consigneeName);

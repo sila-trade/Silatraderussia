@@ -10,9 +10,9 @@ import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
-// By sea and air the customs system takes a declaration only after arrival, against the delivery order the shipping agent issues
-// then. The broker prepares it before: as soon as everything it is made from is in and checked. The authorised signatory
-// approves it, and it is filed, against the order.
+// The declaration is filed before the goods arrive and without the delivery order (ТК ЕАЭС ст. 104, 114): the broker
+// prepares it as soon as everything it is made from is in and checked, the authorised signatory approves it, and it is
+// filed. The line's delivery order collects the goods from the terminal once customs releases them.
 
 const AT = "2026-10-01T09:00:00.000Z";
 const FILE = "SF-26-0412";
@@ -50,6 +50,9 @@ describe("the declaration before the goods arrive (preliminary declaration, ТК
     expect(prepareBlockers(st, s, brokerActor()).map((b) => b.code)).toEqual([]);
     // (signing approves it too: nothing waits for the line's order or the arrival)
     expect(planOf(s.broker!)?.title).toMatch(/^Approve and sign the (customs )?declaration$/);
+    // (nor does its step say it waits for the order: it read "approved and filed against the delivery order" by sea and
+    // air, 29 November)
+    expect(planOf(s.broker!)?.body).toBe("Every document is in and checked.");
   });
 
   it("is approved and filed without the delivery order; the order collects the goods once they have arrived", () => {

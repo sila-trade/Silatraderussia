@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { endsInForm, LEGAL_FORMS, nameWords } from "@core/legal-forms";
-import { sameCompany } from "@core/parties";
+import { printedParty, sameCompany } from "@core/parties";
+import { withReading } from "@core/form-reading";
+import { seed } from "@core/seed";
+import { formParties } from "@core/engine";
 import { nameKey } from "@core/review";
 
 // One list of company legal forms behind every reader of a company's name. Four lists kept apart each missed forms the
@@ -22,5 +25,40 @@ describe("company legal forms", () => {
     expect(nameWords("Nordic Line A/S")).toEqual(["nordic", "line"]);
     // (screening sets the same forms aside, from the same list)
     for (const f of ["sas", "wll", "kpsc", "gmbh", "sdn", "bhd", "ذمم"]) expect(LEGAL_FORMS.has(f)).toBe(true);
+  });
+});
+
+// A Russian carrier's consignment note names the consignee in Russian, often in full: ООО «Горизонт Трейд», or
+// Общество с ограниченной ответственностью «Горизонт Трейд» with its ИНН. Matched by English letters only, the importer
+// was left for the sender to pick on every such document (29 November).
+describe("a company named in Russian, as a Russian document prints it", () => {
+  const st = seed("2026-10-01T09:00:00.000Z");
+  const gorizont = st.orgs.gorizont;
+  it("its Russian legal form, abbreviated or in full, is set aside like any other", () => {
+    expect(nameWords("ООО «Горизонт Трейд»")).toEqual(["горизонт", "трейд"]);
+    expect(nameWords("Общество с ограниченной ответственностью «Горизонт Трейд»")).toEqual(["горизонт", "трейд"]);
+    expect(nameWords("Публичное акционерное общество «Сбербанк России»")).toEqual(["сбербанк", "россии"]);
+    expect(nameWords("ТОО «Достык Транс»")).toEqual(["достык", "транс"]);
+    expect(nameWords("Gorizont Trade Limited Liability Company")).toEqual(["gorizont", "trade"]);
+    expect(nameWords("Neva Logistics Joint Stock Company")).toEqual(["neva", "logistics"]);
+  });
+  it("is the same company under its Russian name as under its English one", () => {
+    expect(sameCompany(gorizont, "ООО «Горизонт Трейд»")).toBe(true);
+    expect(sameCompany(gorizont, "Общество с ограниченной ответственностью «Горизонт Трейд»")).toBe(true);
+    expect(sameCompany(gorizont, "ООО «Горизонт Логистик»")).toBe(false);
+  });
+  it("a printed consignee is the file's company it names: by its ИНН, else by a name in either language, its address aside", () => {
+    const parties = formParties(st, { importer: "gorizont", exporter: "ningbo", broker: "tpartner" });
+    expect(printedParty(parties, "ООО «Горизонт Трейд», 191186, Россия, г. Санкт-Петербург")?.id).toBe("gorizont");
+    expect(printedParty(parties, "GORIZONT TRADE LLC, MOSCOW, RUSSIA")?.id).toBe("gorizont");
+    expect(printedParty(parties, `ООО «ГТ», ИНН ${gorizont.ids.customsCode}`)?.id).toBe("gorizont");
+    expect(printedParty(parties, "ООО «ВЭД Партнер»")?.id).toBe("tpartner");
+    expect(printedParty(parties, "ООО «Балтика Фудс Трейдинг»")).toBeUndefined();
+    // (the form lands it as the consignee, nothing left to pick)
+    const r = withReading({}, { mode: "prefill", type: "CMR", entered: { number: "4417", consigneeName: "Общество с ограниченной ответственностью «Горизонт Трейд»" } }, parties, "ningbo")!;
+    expect(r.entered.consignee).toBe("gorizont");
+    expect(r.doubt).not.toContain("consignee");
+    // (a bill «по приказу отправителя» is to the shipper's own order)
+    expect(withReading({}, { mode: "prefill", type: "BL", entered: { number: "B1", consigneeName: "По приказу отправителя" } }, parties, "ningbo")!.entered.consignee).toBe("ningbo");
   });
 });

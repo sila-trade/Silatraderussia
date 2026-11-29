@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, FileUp, Sparkles } from "lucide-react";
 import { fmtDate, fmtMoney } from "@/lib/format";
 import { docOn } from "@/lib/sila/catalog";
-import { cmpDate, dueOf, isOpen, partiesOf } from "@/lib/sila/engine";
+import { cmpDate, dueOf, isOpen, formParties } from "@/lib/sila/engine";
 import { extrasFor, fileRoleOf, GENERAL, LIBRARY } from "@/lib/sila/library";
 import type { Me } from "@/lib/sila/me";
 import { addDocument } from "@/lib/sila/store";
@@ -132,7 +132,7 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
               {entry.here && <p className="mt-1 text-[12.5px] text-muted">{L(entry.here)}</p>}
             </div>
             {ready && LIVE && entered ? (
-              <AutofillForm a={auto} type={entry.type} value={entered} onChange={setEntered} s={s} st={me.st} law={law} by={me.org.id} parties={partiesOf(s).map((id) => ({ id, name: me.st.orgs[id]?.name.en ?? "" }))} />
+              <AutofillForm a={auto} type={entry.type} value={entered} onChange={setEntered} s={s} st={me.st} law={law} by={me.org.id} parties={formParties(me.st, s)} />
             ) : ready ? (
               <div className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-[13px]">
                 <span className="font-medium">{file?.name ?? say(exampleFileWords(docOn(s, entry.type)))}</span>

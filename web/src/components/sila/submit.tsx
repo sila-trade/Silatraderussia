@@ -18,7 +18,7 @@ import { onDay, partyOk, readContainers, SailingFields, type SailingValue } from
 import { OriginalsCount, originalsRoute } from "./bill";
 import { LIVE } from "@/lib/mode";
 import { uploadChosen, uploadTrouble } from "@/lib/live/state";
-import { amendmentWaiting, codesAt, creditDoc, docOf, isOpen, partiesOf, reasonNow, ruleNote } from "@/lib/sila/engine";
+import { amendmentWaiting, codesAt, creditDoc, docOf, isOpen, formParties, reasonNow, ruleNote } from "@/lib/sila/engine";
 import type { Entered } from "@/lib/sila/actions";
 import type { DocFile } from "@/lib/sila/types";
 import { AutofillForm, autofillWidth, useAutofill } from "./autofill";
@@ -192,7 +192,7 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
               {LIVE && entered ? <>
                 <div className="mb-3 flex items-center justify-between gap-3 text-[12.5px] text-muted"><span className="min-w-0 truncate">{file?.name}</span>
                   <button onClick={restart} className={cx(btn.ghost, "shrink-0 px-2 py-1 text-[12.5px]")}><FileUp className="size-4" />{say(SUBMIT_UI.chooseAnotherFile)}</button></div>
-                <AutofillForm a={auto} type={it.type} value={entered} onChange={onEntered} s={s} st={me.st} law={law} by={me.org.id} part={it.part} parties={partiesOf(s).map((id) => ({ id, name: me.st.orgs[id]?.name.en ?? "" }))} />
+                <AutofillForm a={auto} type={it.type} value={entered} onChange={onEntered} s={s} st={me.st} law={law} by={me.org.id} part={it.part} parties={formParties(me.st, s)} />
               </> : <>
               <div className="mb-2 text-[13px] font-semibold">{say(SUBMIT_UI.whatSilaReadCheckIt)}</div>
               <dl className="divide-y divide-line rounded-xl border border-line bg-surface-solid/80 text-[12.5px]">

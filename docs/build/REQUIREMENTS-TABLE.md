@@ -12,8 +12,8 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 | G-PHYTO | Phytosanitary certificate | exporter | before_shipping | 650 | 650 | phyto-certificate |
 | G-IMPPERMIT | Import permit (Rosselkhoznadzor) | importer | before_shipping | 1548 | 1548 | vet-permit |
 | G-SGR | Certificate of state registration (Rospotrebnadzor) | importer | before_declaration | 128 | 128 | sgr |
-| G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 3014 | 3014 | conformity-certificate |
-| G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 3923 | 3923 | conformity-declaration |
+| G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 2488 | 2488 | conformity-certificate |
+| G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 3889 | 3889 | conformity-declaration |
 | G-TYPE | Vehicle type approval (ОТТС) or design safety certificate (СБКТС) | importer | before_declaration | 606 | 606 | vehicle-type |
 | G-REGCERT | Registration certificate (medicine or medical device) | importer | before_shipping | 138 | 138 | medical-device, medicine |
 
@@ -23,8 +23,8 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 - **G-PHYTO**: 2 (631), 2+13 (13), 1+2 (3), 2+6+13 (2), 2+6 (1)
 - **G-IMPPERMIT**: 1 (1459), 1+4 (47), 1+3 (33), 1+14 (6), 1+2 (3)
 - **G-SGR**: 4 (81), 1+4 (47)
-- **G-COC**: none (2522), 15 (161), 11 (87), 5+11 (74), 13+15 (70), 13 (22), 6 (21), 4 (16), 7 (9), 7+13+15 (8), 9 (7), 14 (6), 5 (5), 3 (2), 10 (1), 3+14 (1), 5+9 (1), 9+15 (1)
-- **G-DOCONF**: none (2535), 1 (521), 15 (140), 2 (135), 8+15 (104), 8 (79), 13 (60), 11 (59), 5 (51), 1+4 (46), 6+8+15 (30), 5+11 (29), 9+11 (29), 7 (21), 6 (17), 8+13 (16), 6+8 (14), 4 (12), 2+13 (7), 3 (3), 1+2 (2), 13+14 (2), 3+13 (2), 1+14 (1), 1+3 (1), 13+15 (1), 14 (1), 6+13 (1), 6+7 (1), 7+8 (1), 7+8+15 (1), 8+13+14 (1)
+- **G-COC**: none (2002), 15 (161), 11 (87), 5+11 (74), 13+15 (70), 6 (21), 13 (16), 4 (16), 7 (9), 7+13+15 (8), 9 (7), 14 (6), 5 (5), 3 (2), 10 (1), 3+14 (1), 5+9 (1), 9+15 (1)
+- **G-DOCONF**: none (2501), 1 (521), 15 (140), 2 (135), 8+15 (104), 8 (79), 13 (60), 11 (59), 5 (51), 1+4 (46), 6+8+15 (30), 5+11 (29), 9+11 (29), 7 (21), 6 (17), 8+13 (16), 6+8 (14), 4 (12), 2+13 (7), 3 (3), 1+2 (2), 13+14 (2), 3+13 (2), 1+14 (1), 1+3 (1), 13+15 (1), 14 (1), 6+13 (1), 6+7 (1), 7+8 (1), 7+8+15 (1), 8+13+14 (1)
 - **G-TYPE**: none (600), 13 (6)
 - **G-REGCERT**: 6+8 (41), 9 (41), 9+11 (29), 8+13 (14), 8+9 (6), 8+13+14 (3), 5+9 (2), 6+9 (1), 9+15 (1)
 
@@ -43,7 +43,7 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 | 9 Roszdravnadzor | 80 | G-COC (9), G-DOCONF (29), G-REGCERT (80) |
 | 10 Rosgvardia | 35 | G-COC (1) |
 | 11 Roskomnadzor | 311 | G-COC (161), G-DOCONF (117), G-REGCERT (29) |
-| 13 Rosselkhoznadzor | 341 | G-PHYTO (15), G-COC (100), G-DOCONF (90), G-TYPE (6), G-REGCERT (17) |
+| 13 Rosselkhoznadzor | 341 | G-PHYTO (15), G-COC (94), G-DOCONF (90), G-TYPE (6), G-REGCERT (17) |
 | 14 Rosselkhoznadzor | 107 | G-VET (6), G-IMPPERMIT (6), G-COC (7), G-DOCONF (5), G-REGCERT (3) |
 | 15 Rospotrebnadzor | 861 | G-COC (240), G-DOCONF (276), G-REGCERT (1) |
 

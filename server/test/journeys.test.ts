@@ -551,6 +551,8 @@ const REGULATED: Record<string, string[]> = {
   medicines: ["3004100001"], "caustic soda": ["2815110000"], "live sheep": ["0104103000"],
   // a medical device: its registration certificate (Росздравнадзор)
   syringes: ["9018311009"],
+  // wine: the importer's licence and the federal special marks (Росалкогольтабакконтроль, 171-ФЗ ст. 12, 18)
+  wine: ["2204210600"],
 };
 const REG_DIMS = { goods: Object.keys(REGULATED), carriage: Object.keys(CARRIAGE), seller: Object.keys(SELLERS), pay: Object.keys(PAYS), agencies: ["seed", "all"], arrival: ["2026", "2027"] };
 // (a credit is issued for a shipment in this walk's months: a 2027 arrival is walked on the other payments)

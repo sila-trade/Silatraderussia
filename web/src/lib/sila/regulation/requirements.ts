@@ -2,7 +2,7 @@ import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
 import type { DocType, Goods, Milestone, Mode, RuleOwner } from "../types";
-import { EMBARGO, EMBARGO_COUNTRIES, MEDICINES, PET_FOOD_RETAIL, VEHICLES } from "./lists";
+import { ALCOHOL, ALCOHOL_MARKED, EMBARGO, EMBARGO_COUNTRIES, MEDICINES, PET_FOOD_RETAIL, ROAD_VEHICLES, VEHICLES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
@@ -102,6 +102,7 @@ const ntm = cite("eec-30-2015");
 /** the rules of origin for the tariff preferences (Решение Совета ЕЭК № 60) */
 const pref = (...a: string[]) => cite("eec-60-2018", ...a);
 const embargo = (...a: string[]) => cite("ru-pp-778-2014", ...a);
+const alcohol = (...a: string[]) => cite("ru-fz-171-1995", ...a);
 const NOT_ADMITTED = { what: ru("Not admitted", "Не допускается к ввозу"), cite: tk("7") };
 
 export const REQUIREMENTS: Requirement[] = [
@@ -163,12 +164,13 @@ export const REQUIREMENTS: Requirement[] = [
     "before-import", [...san("A4-17"), ...sanLaw("43")], "list", { doc: "SGR", by: "importer", onList: ru("Where the goods are those section II of the list names", "Где товар относится к названным в разделе II перечня") }),
 
   // ---------------------------------------------------------------- the technical regulations' conformity document (ФГИС Росаккредитации)
-  R("conformity-certificate", "ru-rsa", { decree: "сертификат" }, "document", ru("A certificate of conformity to the EAEU's technical regulations, in the unified register, valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
+  // (a wheeled vehicle's conformity is its type approval, vehicle-type below: lists.ts ROAD_VEHICLES)
+  R("conformity-certificate", "ru-rsa", { all: [{ decree: "сертификат" }, { not: { hs: ROAD_VEHICLES } }] }, "document", ru("A certificate of conformity to the EAEU's technical regulations, in the unified register, valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
     "Сертификат соответствия техническим регламентам ЕАЭС, внесенный в единый реестр и действующий на дату регистрации декларации на товары (п. 2, 4, 9 Порядка)"),
     "with-documents", [...conformity("A1-2", "A1-4", "A1-9"), ...techLaw("29")], "secondary", { doc: "COC", by: "importer",
       unmet: { what: ru("The goods are not released for home use", "Товары не выпускаются для внутреннего потребления"), cite: conformity("A1-5") },
       ask: { rule: "G-COC", owner: "importer", due: "before_declaration", goods: ["regulated", "radio"], note: ru("Issued by an accredited certification body to an applicant registered in the EAEU", "Выдается аккредитованным органом по сертификации заявителю, зарегистрированному в ЕАЭС") } }),
-  R("conformity-declaration", "ru-rsa", { decree: "декларация" }, "document", ru("A declaration of conformity to the EAEU's technical regulations, registered in the unified register and valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
+  R("conformity-declaration", "ru-rsa", { all: [{ decree: "декларация" }, { not: { hs: ROAD_VEHICLES } }] }, "document", ru("A declaration of conformity to the EAEU's technical regulations, registered in the unified register and valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
     "Декларация о соответствии техническим регламентам ЕАЭС, зарегистрированная в едином реестре и действующая на дату регистрации декларации на товары (п. 2, 4, 9 Порядка)"),
     "with-documents", [...conformity("A1-2", "A1-4", "A1-9"), ...techLaw("29")], "secondary", { doc: "DOCONF", by: "importer",
       unmet: { what: ru("The goods are not released for home use", "Товары не выпускаются для внутреннего потребления"), cite: conformity("A1-5") },
@@ -196,6 +198,15 @@ export const REQUIREMENTS: Requirement[] = [
     "Товары, подлежащие обязательной маркировке средствами идентификации: импортер регистрируется в государственной информационной системе мониторинга («Честный знак»), заказывает коды идентификации и наносит их до выпуска товаров для внутреннего потребления: до ввоза или на таможенном складе"),
     "before-import", [...cite("ru-pp-515-2019"), ...cite("ru-rp-792-2018")], "list", { by: "importer",
       onList: ru("The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them", "Перечень указывает товары каждой позиции, дату начала обязательной маркировки и исключения: их применяет импортер") }),
+  // ---------------------------------------------------------------- alcohol (Росалкогольтабакконтроль, 171-ФЗ)
+  // (a wine from Italy was asked for nothing beyond the invoice: neither the importer's licence nor the special marks,
+  // 29 November; lists.ts ALCOHOL says which goods)
+  R("alcohol-licence", "ru-ratk", { hs: ALCOHOL }, "licence", ru("Imported only by an organisation holding Rosalkogoltabakkontrol's licence for the purchase, storage and supply of alcohol products",
+    "Ввозится только организацией, имеющей лицензию Росалкогольтабакконтроля на закупку, хранение и поставки алкогольной продукции"),
+    "before-import", alcohol("18"), "text", { by: "importer" }),
+  R("alcohol-marks", "ru-ratk", { hs: ALCOHOL_MARKED }, "registration", ru("Federal special marks: the importer applies for them through EGAIS before the goods are imported, and they are applied in Russia, unless the producer is on the Government's list and applies them where it produces; none under customs transit",
+    "Федеральные специальные марки: импортер подает заявление на их получение через ЕГАИС до ввоза, и марки наносятся на территории России, если производитель не включен в перечень Правительства и не наносит их в местах производства; не наносятся при таможенном транзите"),
+    "before-import", alcohol("12"), "text", { by: "importer" }),
   R("ntm-bans", "ru-rpn-nature", { agency: [7] }, "prohibition", ru("Banned from import: ozone-depleting substances and products containing them (section 1.1), hazardous wastes (1.2), plant protection products and persistent organic pollutants (1.4)",
     "Запрещены к ввозу: озоноразрушающие вещества и продукция, их содержащая (раздел 1.1), опасные отходы (раздел 1.2), средства защиты растений и стойкие органические загрязнители (раздел 1.4)"),
     "before-import", ntm, "list", { unmet: NOT_ADMITTED, onList: ru("The ban covers the goods its sections name, not every good of the code", "Запрет касается товаров, названных в разделах единого перечня, а не всех товаров позиции") }),

@@ -6,8 +6,10 @@ import { DOC, RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { BODY_BY_CODE, bodyShort, citeText } from "@core/law";
 import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
-import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, VEHICLES } from "@core/regulation/lists";
+import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, ROAD_VEHICLES, VEHICLES } from "@core/regulation/lists";
 import { stepDetail, stepTitle } from "@core/process";
+import { permitsFor } from "@core/engine";
+import { lineOf } from "@core/tariff";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -120,6 +122,32 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
 
   it("the vehicle's type approval: wheeled vehicles only", () => {
     expect(hits("G-TYPE").every((l) => onList(VEHICLES, l.code))).toBe(true);
+  });
+
+  // (a passenger car was asked a certificate under ТР ТС 010/2011 beside its ОТТС, 29 November: ТР ТС 010/2011 leaves
+  // wheeled vehicles out, art. 1 p. 4, and ТР ТС 018/2011 confirms them by the type approval or the design's certificate)
+  it("a wheeled vehicle's conformity is its type approval alone; a special-purpose vehicle keeps the certificate for its machinery", () => {
+    const car = LINES.find((l) => l.code === "8703231940")!;
+    expect(car.decree).toMatch(/^сертификат/);
+    expect(hits("G-TYPE").some((l) => l.code === car.code)).toBe(true);
+    for (const id of ["G-COC", "G-DOCONF"]) expect(hits(id).filter((l) => onList(ROAD_VEHICLES, l.code))).toEqual([]);
+    const special = LINES.filter((l) => l.code.startsWith("8705") && l.decree?.startsWith("сертификат"));
+    expect(special.length).toBeGreaterThan(0);
+    expect(special.every((l) => hits("G-COC").some((x) => x.code === l.code))).toBe(true);
+  });
+
+  // (a wine from Italy was asked for nothing beyond the invoice, 29 November)
+  it("alcohol: the importer's licence and the federal special marks for wine and spirits, neither for beer (171-ФЗ ст. 12, 18)", () => {
+    const req = (id: string) => REQUIREMENTS.find((r) => r.id === id)!;
+    const first = (head: string) => LINES.find((l) => l.code.startsWith(head))!;
+    const wine = LINES.find((l) => l.code === "2204210600")!, spirit = first("2208"), ethanol = first("2207"), beer = first("2203");
+    for (const l of [wine, spirit]) for (const id of ["alcohol-licence", "alcohol-marks"]) expect(fileMeets(req(id).when, [l], OUTSIDE)).toBe(true);
+    expect(fileMeets(req("alcohol-licence").when, [ethanol], OUTSIDE)).toBe(true);
+    expect(fileMeets(req("alcohol-marks").when, [ethanol], OUTSIDE)).toBe(false);
+    for (const id of ["alcohol-licence", "alcohol-marks"]) expect(fileMeets(req(id).when, [beer], OUTSIDE)).toBe(false);
+    // (where the goods are picked, the licence is named)
+    installServerEnv(); loadTariffFile(tariffPath());
+    expect(permitsFor(lineOf("2204210600")!).map((x) => x.ru).join(" ")).toMatch(/лиценз/i);
   });
 
   it("the registration certificate: medicines and medical devices", () => {

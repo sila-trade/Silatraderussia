@@ -208,6 +208,10 @@ export const owedBy = (s: Pick<Shipment, "handedTo" | "billKind">, org: string, 
 export const partiesOf = (s: Pick<Shipment, "importer" | "exporter" | "forwarder" | "agent" | "broker"> & Partial<Pick<Shipment, "handedTo" | "suppliers">>) =>
   // (a company sending a party's documents for it is on the file too)
   [...new Set([s.exporter, ...(s.suppliers ?? []), s.forwarder, s.agent, s.importer, s.broker, ...(s.handedTo ?? []).map((h) => h.to)].filter((x): x is string => !!x))];
+/** The companies a document's form can name (its consignee, its producer), as the file holds them: its parties and its
+ * bank, which a bill may be made out to the order of. */
+export const formParties = (st: Pick<State, "orgs">, s: Parameters<typeof partiesOf>[0] & Partial<Pick<Shipment, "bank">>) =>
+  [...new Set([...partiesOf(s), ...(s.bank ? [s.bank] : [])])].map((id) => st.orgs[id]).filter((o): o is Org => !!o);
 /** The file's suppliers: the one the file was opened with, then any other whose goods go in the shipment. */
 export const suppliersOf = (s: Pick<Shipment, "exporter"> & Partial<Pick<Shipment, "suppliers">>) => [s.exporter, ...(s.suppliers ?? [])].filter((x) => !!x);
 /**

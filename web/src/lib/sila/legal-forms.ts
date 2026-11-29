@@ -11,8 +11,10 @@ export const LEGAL_FORMS: ReadonlySet<string> = new Set([
   "co", "company", "companies", "corp", "corporation", "inc", "incorporated", "ltd", "limited", "llc", "llp", "lp", "plc",
   "wll", "spc", "kscc", "kscp", "ksc", "kpsc", "kcsc", "bsc", "bscc", "qsc", "qpsc", "qscc", "sae", "saog", "saoc", "pjsc", "psc", "jsc", "ojsc", "cjsc", "est", "establishment",
   "fze", "fzco", "fzc", "fz", "fzllc", "pvt", "private",
-  // Russia and its neighbours
-  "ooo", "oao", "zao", "pao", "ao",
+  // Russia and its neighbours, in Latin letters as a supplier abroad prints them, and in Cyrillic as the company does:
+  // ООО, АО, ПАО, НАО, ОАО, ЗАО, ИП; Kazakhstan's ТОО, Kyrgyzstan's ОсОО, Belarus's ОДО and ЧУП, Uzbekistan's МЧЖ
+  "ooo", "oao", "zao", "pao", "ao", "liability",
+  "ооо", "оао", "зао", "пао", "ао", "нао", "ип", "тоо", "осоо", "одо", "чуп", "мчж",
   // Europe
   "sa", "sas", "sasu", "sarl", "eurl", "srl", "spa", "sl", "slu", "bv", "nv", "ag", "se", "gmbh", "mbh", "kg", "ohg", "as",
   "asa", "ab", "oy", "oyj", "aps", "ltda", "cia", "aie", "gesellschaft", "beschrankter", "haftung", "aktiengesellschaft",
@@ -30,7 +32,12 @@ const asForm = (w: string) => w.toLowerCase().replace(/[./]/g, "").replace(/[,;:
 export const isLegalForm = (w: string) => LEGAL_FORMS.has(asForm(w));
 /** A name that ends in its legal form ("Maison Lumière Cosmétiques SAS", "Neva Bridge Co., Ltd."). */
 export const endsInForm = (s: string) => { const w = s.trim().split(/\s+/); return w.length > 0 && isLegalForm(w[w.length - 1]); };
-/** A name's words in lower case without its legal form or punctuation: "Gorizont Trade LLC" and "Gulf
- *  Horizon Trading" give the same words. */
+/** A legal form written out in words, as a Russian company's full name begins with it ("Общество с ограниченной
+ *  ответственностью «Горизонт Трейд»") and its English rendering ends with it ("… Joint Stock Company"): words that
+ *  are a form only together ("с", "общество", "stock"). */
+const FULL_FORMS = /(?<!\p{L})(?:(?:общество|товарищество) с (?:ограниченной|дополнительной) ответственностью|(?:(?:не)?публичное |закрытое |открытое )?акционерное общество|индивидуальный предприниматель|(?:(?:public|closed|open) )?joint[ -]stock company)(?!\p{L})/gu;
+/** A name's words in lower case without its legal form or punctuation: "Gorizont Trade LLC", "ООО «Горизонт Трейд»"
+ *  and "Общество с ограниченной ответственностью «Горизонт Трейд»" each give their name's own words. */
 export const nameWords = (s: string): string[] =>
-  s.toLowerCase().replace(/(?<=\p{L})[./](?=\p{L}(?:[./]|\b))/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().split(" ").filter((w) => w && !LEGAL_FORMS.has(w));
+  s.toLowerCase().replace(/ё/g, "е").replace(/(?<=\p{L})[./](?=\p{L}(?:[./]|\b))/gu, "").replace(/[^\p{L}\p{N}]+/gu, " ").replace(FULL_FORMS, " ")
+    .trim().split(/\s+/).filter((w) => w && !LEGAL_FORMS.has(w));

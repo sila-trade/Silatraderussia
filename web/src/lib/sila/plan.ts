@@ -1814,7 +1814,10 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
     return undefined;
   };
   const prepareNow = (): Plan => signHeld() ?? unlicensed(`/broker/declaration/?id=${s.id}`) ?? ({ tone: "do", title: (me.licensed ? inLang(tx, msg("lead.planOf.512")) : inLang(tx, msg("lead.planOf.513"))),
-    body: dlv && isOpen(dlv) && s.mode !== "land"
+    // (filed against the delivery order only where the customs system asks it: in Russia the declarant files without it,
+    // ТК ЕАЭС ст. 104, 108, and the line's release follows customs' own; the air walk read "filed against the delivery
+    // order" there, 29 November)
+    body: HOME.declaration.againstOrder && dlv && isOpen(dlv) && s.mode !== "land"
       ? inLang(tx, msg("lead.planOf.514", { order: { docType: "DO" }, agentName: { text: { en: agentName } }, doWaits: { text: doWaits } }), { s })
       : inLang(tx, msg("lead.planOf.515")),
     primary: { kind: "link", href: `/broker/declaration/?id=${s.id}`, label: (me.licensed ? inLang(tx, msg("lead.planOf.512")) : inLang(tx, msg("lead.planOf.513"))) }, secondary: message(counterpart) });

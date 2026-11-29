@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { FileText, LoaderCircle, ScanText } from "lucide-react";
 import { readForForm, withPlaces, withReading, type ReadForForm } from "@/lib/live/reader";
+import type { FormParty } from "@/lib/sila/form-reading";
 import type { Entered } from "@/lib/sila/actions";
 import { CARRIAGE } from "@/lib/sila/gov";
 import type { DocType, Shipment, State } from "@/lib/sila/types";
@@ -48,7 +49,7 @@ export function useAutofill() {
       setShowDoc(typeof window === "undefined" || window.matchMedia("(min-width: 1024px)").matches);
     },
     /** the sender pressed Autofill: what Sila read, laid over the form */
-    async run(entered: Entered, parties: { id: string; name: string }[], set: (e: Entered) => void, from?: string, transport?: DocType, shipper?: string, air = false) {
+    async run(entered: Entered, parties: FormParty[], set: (e: Entered) => void, from?: string, transport?: DocType, shipper?: string, air = false) {
       setFill("reading");
       const r = await (reading.current ?? Promise.resolve<ReadForForm>({ mode: "off" }));
       setTitle(r.title);
@@ -86,7 +87,7 @@ export const autofillWidth = (a: Autofill) => (a.view && a.showDoc ? "page" as c
 
 /** The form of an uploaded document, with Autofill and the document beside it. */
 export function AutofillForm({ a, type, value, onChange, s, st, parties, title, law, by, part }: {
-  a: Autofill; type: DocType; value: Entered; onChange: (e: Entered) => void; s?: Shipment; st: Pick<State, "orgs" | "docs">; parties: { id: string; name: string }[]; title?: string; law?: LawField[];
+  a: Autofill; type: DocType; value: Entered; onChange: (e: Entered) => void; s?: Shipment; st: Pick<State, "orgs" | "docs">; parties: FormParty[]; title?: string; law?: LawField[];
   /** the company filling it in: a seller's own pro-forma asks for its own bank */
   by?: string;
   /** a further invoice's document (ChecklistItem.part) */
@@ -113,15 +114,13 @@ export function AutofillForm({ a, type, value, onChange, s, st, parties, title, 
     if (off.length) a.unmark(off);
   }, [a]);
   const n = a.filled.length, m = a.doubt.length;
-  // (and the bank a bill is consigned to the order of, which the form's consignee list names too)
-  const named = s?.bank && !parties.some((p) => p.id === s.bank) ? [...parties, { id: s.bank, name: st.orgs[s.bank]?.name.en ?? "" }] : parties;
   return (
     <div>
       <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className="text-[13px] font-semibold">{title ?? say(T_AUTOFILL_UI.theDocumentSDetailsAs)}</span>
         {a.view && <button type="button" onClick={() => a.setShowDoc(!a.showDoc)} className="inline-flex items-center gap-1 text-[12px] font-medium text-sea-700 hover:underline">
           <FileText className="size-3.5" />{a.showDoc ? say(T_AUTOFILL_UI.hideTheDocument) : say(T_AUTOFILL_UI.showTheDocument)}</button>}
-        {a.fill !== "done" && <button type="button" onClick={() => a.run(value, named, onChange, voyagePlaces(type, s)?.from, s?.checklist.find((i) => CARRIAGE.includes(i.type))?.type, s?.exporter, voyagePlaces(type, s)?.air ?? (DOC_GROUPS.air as DocType[]).includes(type))} disabled={a.fill === "reading"} className={cx(btn.secondary, "ms-auto")}>
+        {a.fill !== "done" && <button type="button" onClick={() => a.run(value, parties, onChange, voyagePlaces(type, s)?.from, s?.checklist.find((i) => CARRIAGE.includes(i.type))?.type, s?.exporter, voyagePlaces(type, s)?.air ?? (DOC_GROUPS.air as DocType[]).includes(type))} disabled={a.fill === "reading"} className={cx(btn.secondary, "ms-auto")}>
           {a.fill === "reading" ? <LoaderCircle className="size-4 animate-spin" /> : <ScanText className="size-4" />}
           {a.fill === "reading" ? say(T_AUTOFILL_UI.readingTheDocument) : say(T_AUTOFILL_UI.autofillFromTheDocument)}</button>}
       </div>
