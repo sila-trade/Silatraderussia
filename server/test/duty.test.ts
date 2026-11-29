@@ -36,6 +36,14 @@ describe("the ЕТТ's specific and combined duties", () => {
     expect(x.rub).toBe(0.06 * 100 * 20000);
   });
 
+  it("reads a carpet's duty per square metre, as the ЕТТ writes it (its square set above the line, kept by the build)", () => {
+    const code = "5703900000"; // 0,38 евро за 1 м²
+    expect(specificOf(null, lineOf(code)!.note)).toMatchObject({ how: "only", amount: 0.38, unit: "m²" });
+    expect(dutyLine(line(code, { qty: 1000, unit: "m2" }), RUB)).toMatchObject({ estimated: true, qty: 1000, rub: 0.38 * 100 * 1000 });
+    // counted in running metres, it isn't the duty's unit: left out of the estimate and said why
+    expect(dutyLine(line(code, { qty: 1000, unit: "m" }), RUB)).toMatchObject({ estimated: false, open: "qty" });
+  });
+
   it("holds the rate to its minimum, and adds what the ЕТТ adds", () => {
     const min = "0201100008"; // 50 %, но не менее 1 евро за 1 кг
     expect(dutyLine(line(min, { value: 10_000, netKg: 500 }), RUB).rub).toBe(50_000); // 1 € × 100 ₽ × 500 kg over 5,000 ₽

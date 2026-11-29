@@ -1921,7 +1921,47 @@
    ]
   },
   {
+   "en": "{name} sent you the certificate of origin, form {ref} · {file}",
+   "ru": "Горизонт Трейд направила вам: сертификат о происхождении товара формы СТ-{n} · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the certificate of origin, form A · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the certificate of origin, form EAE · {file}",
+   "ru": "Горизонт Трейд направила вам: сертификат о происхождении товара формы EAE · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the certificate of origin, form EAM · {file}",
+   "ru": "Горизонт Трейд направила вам: сертификат о происхождении товара формы EAM · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the certificate of origin, form EAV · {file}",
+   "ru": "Горизонт Трейд направила вам: сертификат о происхождении товара формы EAV · {file}",
    "to": [
     "broker"
    ],
@@ -3639,6 +3679,16 @@
    ]
   },
   {
+   "en": "Certificate of origin, form {ref} submitted · {file}",
+   "ru": "Сертификат о происхождении товара формы СТ-{n}: представлено · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
+   ]
+  },
+  {
    "en": "Certificate of origin, form A corrected · {file}",
    "to": [
     "importer"
@@ -3673,6 +3723,30 @@
    "mail": [
     "received"
    ]
+  },
+  {
+   "en": "Certificate of origin, form EAE submitted · {file}",
+   "ru": "Сертификат о происхождении товара формы EAE: представлено · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": []
+  },
+  {
+   "en": "Certificate of origin, form EAM submitted · {file}",
+   "ru": "Сертификат о происхождении товара формы EAM: представлено · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": []
+  },
+  {
+   "en": "Certificate of origin, form EAV submitted · {file}",
+   "ru": "Сертификат о происхождении товара формы EAV: представлено · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": []
   },
   {
    "en": "Certificate of state registration needs correction · {file}",

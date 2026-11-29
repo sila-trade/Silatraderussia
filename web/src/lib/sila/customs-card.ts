@@ -89,7 +89,7 @@ export function originCard(st: State, s: Shipment) {
     producer: producer && !claim ? { org: producer, activity: producer.activity === "maker" ? b("Registered to make goods", "Зарегистрирована для производства товаров") : producer.activity === "trader" ? b("Registered to trade goods", "Зарегистрирована для торговли товарами") : b("Activity not stated", "Вид деятельности не указан"),
       freeZone: producer.freeZone ? freeZoneWords(producer.freeZone) : undefined } : undefined,
     shippedFrom: s.origin.from && s.origin.from !== s.origin.country ? land(s.origin.from) : undefined,
-    claimed: claim && claim.state !== "pending" ? { title: claim.group === "least" ? b("Tariff preference: no duty on goods of a least developed country", "Тарифная преференция: без пошлины на товары наименее развитой страны") : b("Tariff preference: 75% of the rate on goods of a developing country", "Тарифная преференция: 75% ставки на товары развивающейся страны"),
+    claimed: claim && claim.state !== "pending" ? { title: claim.deal ? renderBi(msg("origin.ftaTitle", { agreement: { text: claim.deal.name } })) : claim.group === "least" ? b("Tariff preference: no duty on goods of a least developed country", "Тарифная преференция: без пошлины на товары наименее развитой страны") : b("Tariff preference: 75% of the rate on goods of a developing country", "Тарифная преференция: 75% ставки на товары развивающейся страны"),
       stake: known ? claimStakeWords(claim.stake, claim.state === "pass") : undefined, ifFails: known && claim.state !== "pass" } : undefined,
   };
 }

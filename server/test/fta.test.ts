@@ -1,0 +1,206 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { COMMANDS, type Entered } from "@core/actions";
+import { FORM } from "./form";
+import { RULES } from "@core/catalog";
+import { originClaim } from "@core/engine";
+import { resetEnv, setEnv } from "@core/env";
+import { INSTRUMENT } from "@core/law";
+import { FTA_PROOF } from "@core/regulation/fta";
+import { REQUIREMENTS } from "@core/regulation/requirements";
+import { meets } from "@core/regulation/trigger";
+import { seed } from "@core/seed";
+import { dutyLine, type FtaAgreement, type FtaRate, ftaRate, lineOf, setRates, specificOf } from "@core/tariff";
+import type { Line, State } from "@core/types";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { SOURCES } from "../src/regulation/sources";
+import { contentOf, fileLinks, pageLines } from "../src/regulation/watch";
+
+// The Union's free trade agreements on goods of a partner's origin (Договор о ЕАЭС ст. 35; each Board decision on the
+// agreement's rates and its list, ru-tariff.json "fta"): the agreement's rate on the line where it is below the ЕТТ's
+// (the ЕТТ's where that comes to less duty, each decision's point 2), from the day the decision applies, the UAE's for
+// each year; the system of preferences where it takes more off; and the proof of origin the agreement's rules set,
+// checked as form A is.
+
+const AT = "2026-11-29T09:00:00.000Z";
+const line = (hs: string, over: Partial<Line> = {}): Line => ({ desc: { en: "goods" }, hs, qty: 100, unit: "pcs", unitPrice: 10, value: 1000, netKg: 500, grossKg: 520, packages: 10, origin: "CN", ...over });
+const RUB = { currency: "RUB" };
+const on = (day: string) => ({ names: [], day });
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
+let st: State;
+const file = (id: string) => st.shipments.find((s) => s.id === id)!;
+const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
+const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
+const open = (country: string, code: string) => {
+  const id = COMMANDS.createShipment(st, imp, { mode: "sea", country, post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+    codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+  COMMANDS.acceptShipment(st, broker, id);
+  return id;
+};
+let n = 0;
+const invoice = (id: string, hs: string, origin: string, value = 4000) =>
+  FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(`INV-${id}-${n++}`), "link", undefined, { number: `INV-${id}-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: value,
+    lines: [{ hs, desc: { en: "Goods" }, qty: 100, unit: "KGM", unitPrice: value / 100, value, origin, packages: 10, grossKg: 1100, netKg: 1000 }] } as unknown as Entered);
+const certificate = (id: string, form: string, issuedIn: string, date = "2026-11-01") =>
+  FORM.submitDocument(st, seller, id, item(id, "COO")!.key, pdf(`COO-${id}-${n++}`), "link", undefined, { number: `CO-${n}`, date, form, issuedIn, issuingBody: "Authorised body" } as unknown as Entered);
+
+beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); setRates({ EUR: 100, USD: 90 }, { date: "2026-11-24", source: "Bank of Russia" }); });
+beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
+
+describe("the agreements as the tariff holds them", () => {
+  const fta = (JSON.parse(readFileSync(tariffPath(), "utf8")) as { fta: Record<string, FtaAgreement> }).fta;
+  const readable = (r: FtaRate) => r === "ETT" || typeof r === "number" || (Array.isArray(r) ? (r[1] ? !!specificOf(r[0], r[1]) : r[0] !== null) : r.discount > 0 && r.discount < 100);
+
+  it("holds the five agreements in force, each with its decision and agreement in the library, and every rate read", () => {
+    expect(Object.keys(fta).sort()).toEqual(["AE", "IR", "MN", "RS", "VN"]);
+    for (const [cc, a] of Object.entries(fta)) {
+      expect(INSTRUMENT[a.law], `${cc} decision`).toBeDefined();
+      expect(INSTRUMENT[a.agreement], `${cc} agreement`).toBeDefined();
+      expect(FTA_PROOF[cc], `${cc} proof`).toBeDefined();
+      expect(a.from).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      const unread = Object.entries(a.list).filter(([, v]) => !(typeof v === "object" && !Array.isArray(v) && "y" in v ? v.y.length === a.years!.length && v.y.every(readable) : readable(v as FtaRate)));
+      expect(unread, cc).toEqual([]);
+      // each is asked for by a checklist rule and a requirement of its own, the certificate by the form the decision names
+      expect(RULES.find((r) => r.id === `O-COO-${cc}`)?.label?.en).toBe(`Certificate of origin, form ${a.certificate.replace("СТ", "CT")}`);
+      expect(REQUIREMENTS.find((r) => r.id === `origin-fta-${cc.toLowerCase()}`)).toBeDefined();
+    }
+    expect(Object.keys(fta.AE.list).length).toBeGreaterThan(7000);
+  });
+});
+
+describe("the duty under an agreement", () => {
+  it("is the agreement's rate on goods of the partner's origin: none on what Vietnam's list leaves at 0 %, the ЕТТ's on goods of anywhere else", () => {
+    const vn = dutyLine(line("0207141001", { origin: "VN" }), RUB, false, on("2026-11-29"));
+    expect(vn).toMatchObject({ rate: 0, free: true, fta: { country: "VN", law: "eec-board-36-2016", certificate: "EAV" } });
+    expect(vn.rub).toBe(0);
+    const cn = dutyLine(line("0207141001", { origin: "CN" }), RUB, false, on("2026-11-29"));
+    expect(cn).toMatchObject({ rate: 25, fta: undefined });
+    // a line the list keeps at the ЕТТ's rate ("ставка ЕТТ"): no preference
+    expect(dutyLine(line("0103100000", { origin: "VN" }), RUB, false, on("2026-11-29")).fta).toBeUndefined();
+  });
+
+  it("applies from the day the decision does: Mongolia's from 22 July 2026, the UAE's from 6 October 2026", () => {
+    expect(dutyLine(line("0201202001", { origin: "MN" }), RUB, false, on("2026-07-21")).fta).toBeUndefined();
+    expect(dutyLine(line("0201202001", { origin: "MN" }), RUB, false, on("2026-07-22")).fta?.country).toBe("MN");
+    expect(dutyLine(line("0301991100", { origin: "AE" }), RUB, false, on("2026-10-05")).fta).toBeUndefined();
+    expect(dutyLine(line("0301991100", { origin: "AE" }), RUB, false, on("2026-10-06"))).toMatchObject({ rate: 0, fta: { country: "AE" } });
+  });
+
+  it("is the UAE's rate for the year, falling to the last: 13.1 % on beef in 2026, 11.3 % in 2027, nothing from 2033", () => {
+    const at = (day: string) => dutyLine(line("0201100001", { origin: "AE" }), RUB, false, on(day)).rate;
+    expect(at("2026-11-29")).toBe(13.1);
+    expect(at("2027-01-01")).toBe(11.3);
+    expect(at("2033-06-01")).toBe(0);
+    expect(at("2040-01-01")).toBe(0);
+  });
+
+  it("takes a discount off the ЕТТ's rate and its specific part alike: Mongolian beer at 75 % of 0.018 euro a litre", () => {
+    const beer = dutyLine(line("2203000100", { origin: "MN", qty: 1000, unit: "l" }), RUB, false, on("2026-11-29"));
+    expect(beer.fta?.country).toBe("MN");
+    expect(beer.note).toBe("0,0135 евро за 1 л");
+    const cn = dutyLine(line("2203000100", { origin: "CN", qty: 1000, unit: "l" }), RUB, false, on("2026-11-29"));
+    expect(beer.rub).toBeCloseTo(cn.rub * 0.75, 2);
+  });
+
+  it("leaves Mongolia's goods the list doesn't name at the ЕТТ's: its agreement prefers only the goods it lists", () => {
+    expect(dutyLine(line("8414510000", { origin: "MN" }), RUB, false, on("2026-11-29")).fta).toBeUndefined();
+  });
+
+  it("gives way to the system of preferences where it takes more off: Iranian beef the list keeps at the ЕТТ's pays 75 % of it", () => {
+    const x = dutyLine(line("0201100001", { origin: "IR" }), RUB, false, on("2026-11-29"));
+    expect(x).toMatchObject({ fta: undefined, pref: "developing", rate: 11.25 });
+    // where the agreement's rate is nothing, the agreement
+    expect(dutyLine(line("0201202001", { origin: "MN" }), RUB, false, on("2026-11-29"))).toMatchObject({ fta: { country: "MN" }, pref: undefined, rate: 0 });
+  });
+
+  it("reads the list's rate for the code, the rest's otherwise, and says where the list names the code only in part", () => {
+    const vn = (JSON.parse(readFileSync(tariffPath(), "utf8")) as { fta: Record<string, FtaAgreement> }).fta.VN;
+    expect(ftaRate(vn, "0103100000", 2026).rate).toBe("ETT");
+    expect(ftaRate(vn, "0207141001", 2026).rate).toBe(0);
+    expect(lineOf("0207141001")?.fta?.VN).toEqual({ from: "2016-10-05" });
+  });
+});
+
+describe("the trigger and the checklist", () => {
+  it("asks the agreement's certificate for goods it prefers, from its day, and form A no more for them", () => {
+    const t = lineOf("0207141001")!;
+    expect(meets({ fta: true }, t, { origin: "VN", originGroup: "other", on: "2026-11-29" })).toBe(true);
+    expect(meets({ fta: true }, t, { origin: "CN", originGroup: "other", on: "2026-11-29" })).toBe(false);
+    const mn = lineOf("0201202001")!;
+    expect(meets({ fta: true }, mn, { origin: "MN", originGroup: "developing", on: "2026-07-21" })).toBe(false);
+    expect(meets({ preference: true }, mn, { origin: "MN", originGroup: "developing", on: "2026-11-29" })).toBe(false);
+    expect(meets({ preference: true }, mn, { origin: "MN", originGroup: "developing", on: "2026-07-21" })).toBe(true);
+    expect(item(open("VN", "0207141001"), "COO")?.rule).toBe("O-COO-VN");
+    expect(item(open("MN", "0201202001"), "COO")?.rule).toBe("O-COO-MN");
+    expect(item(open("IR", "0201100001"), "COO")?.rule).toBe("O-COO-A");
+    expect(item(open("CN", "0207141001"), "COO")).toBeUndefined();
+  });
+});
+
+describe("the claim, proof by proof (each agreement's rules of origin)", () => {
+  it("is backed by the certificate on the agreement's form, issued in the partner's country within 12 months", () => {
+    const id = open("VN", "0207141001");
+    invoice(id, "0207141001", "VN");
+    certificate(id, "agreement", "VN");
+    const c = originClaim(st, file(id))!;
+    expect(c.deal).toMatchObject({ agreement: "eaeu-vn-fta-2015", certificate: "EAV" });
+    expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "ok"]]);
+    expect(c.state).toBe("pass");
+    expect(c.stake).toBeGreaterThan(0);
+  });
+
+  it("isn't backed by form A or a general certificate, nor by a declaration where the agreement takes none", () => {
+    const id = open("VN", "0207141001");
+    invoice(id, "0207141001", "VN");
+    certificate(id, "a", "VN");
+    expect(originClaim(st, file(id))!.proofs.find((p) => p.key === "form")).toMatchObject({ state: "fails", detail: { en: expect.stringContaining("the agreement's rates need a certificate on form EAV") } });
+    const vn = open("VN", "0207141001");
+    invoice(vn, "0207141001", "VN");
+    certificate(vn, "declaration", "VN");
+    expect(originClaim(st, file(vn))!.proofs.find((p) => p.key === "form")).toMatchObject({ state: "fails", detail: { en: expect.stringContaining("only a certificate on form EAV proves") } });
+  });
+
+  it("takes the producer's or exporter's declaration of origin up to EUR 5,000 where the agreement does (Iran, Serbia, Mongolia)", () => {
+    const small = open("MN", "0201202001");
+    invoice(small, "0201202001", "MN", 4000);
+    certificate(small, "declaration", "MN");
+    expect(originClaim(st, file(small))!.proofs.find((p) => p.key === "form")?.state).toBe("ok");
+    const big = open("MN", "0201202001");
+    invoice(big, "0201202001", "MN", 20000);
+    certificate(big, "declaration", "MN");
+    expect(originClaim(st, file(big))!.proofs.find((p) => p.key === "form")).toMatchObject({ state: "fails", detail: { en: expect.stringContaining("above EUR 5,000 the agreement's rates need a certificate on form EAM") } });
+  });
+
+  it("leaves an approved exporter's declaration under the UAE's to customs, and a certificate past its 12 months fails", () => {
+    const ae = open("AE", "0301991100");
+    invoice(ae, "0301991100", "AE");
+    certificate(ae, "declaration", "AE");
+    expect(originClaim(st, file(ae))!.proofs.find((p) => p.key === "form")?.state).toBe("open");
+    const old = open("VN", "0207141001");
+    invoice(old, "0207141001", "VN");
+    certificate(old, "agreement", "VN", "2025-10-01");
+    expect(originClaim(st, file(old))!.proofs.find((p) => p.key === "valid")?.state).toBe("fails");
+  });
+});
+
+describe("watched for changes (the regulation watcher)", () => {
+  it("reads each agreement's page of rates, with the names of its decision's and list's files, and the decisions and agreements themselves", () => {
+    for (const cc of ["VN", "IR", "RS", "MN", "AE"]) {
+      const s = SOURCES.find((x) => x.id === `eec-fta-${cc.toLowerCase()}`)!;
+      expect(s.rules).toEqual([`O-COO-${cc}`, `origin-fta-${cc.toLowerCase()}`]);
+      expect(s.files).toBeDefined();
+    }
+    for (const id of ["eec-board-36-2016", "eec-board-1-2025", "eec-board-122-2020", "eec-board-74-2026", "eec-board-113-2026", "eaeu-mn-ita-2025", "eaeu-ae-epa-2025"])
+      expect(SOURCES.find((x) => x.id === `law:${id}`), id).toMatchObject({ kind: "file" });
+    // a list republished in a new wording is a new file's name on the page: a change, though its text reads the same
+    const s = SOURCES.find((x) => x.id === "eec-fta-vn")!;
+    const page = (list: string) => `<html><body><nav>Меню</nav><main><p>Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Социалистической Республики Вьетнам</p>
+      <p><a href="/comission/department/catr/ttr/Preferences/Vietnam/${encodeURIComponent("решение Вьетнам.pdf")}">Решение Коллегии № 36</a></p>
+      <p><a href="/comission/department/catr/ttr/Preferences/Vietnam/${encodeURIComponent(list)}">Перечень отдельных товаров</a></p>
+      <p>Министерство экономики Республики Армения</p></main></body></html>`;
+    const read = (html: string) => [...contentOf(pageLines(html), s)!, ...fileLinks(html, s.files!)];
+    expect(read(page("перечень Вьетнам на 22-01-2026.pdf"))).toEqual(["Решение Коллегии № 36", "Перечень отдельных товаров", "file перечень Вьетнам на 22-01-2026.pdf", "file решение Вьетнам.pdf"]);
+    expect(read(page("перечень Вьетнам на 01-03-2027.pdf"))).not.toEqual(read(page("перечень Вьетнам на 22-01-2026.pdf")));
+  });
+});

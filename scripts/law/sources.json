@@ -3937,5 +3937,131 @@
     "official": true
    }
   ]
+ },
+ {
+  "id": "eec-board-36-2016",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/catr/ttr/vietnam-pref.php",
+    "files": [
+     "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/Vietnam/%D1%80%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%92%D1%8C%D0%B5%D1%82%D0%BD%D0%B0%D0%BC.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-1-2025",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/catr/ttr/iran-pref.php",
+    "files": [
+     "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/Iran/%D1%80%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%9A%D0%9A%20%E2%84%961.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true,
+    "ocr": "rus"
+   }
+  ]
+ },
+ {
+  "id": "eec-board-122-2020",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/catr/ttr/serbia-pref.php",
+    "files": [
+     "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/Serbia/%D1%80%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%A1%D0%B5%D1%80%D0%B1%D0%B8%D1%8F.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true,
+    "ocr": "rus"
+   }
+  ]
+ },
+ {
+  "id": "eec-board-74-2026",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/Mongolia/mongolia-pref.php",
+    "files": [
+     "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/Mongolia/%D0%A0%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%9A%D0%BE%D0%BB%D0%B5%D0%B3%D0%B8%D0%B8%20%D0%95%D0%AD%D0%9A%20%E2%84%9674.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true,
+    "ocr": "rus"
+   }
+  ]
+ },
+ {
+  "id": "eec-board-113-2026",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/UAE/index.php",
+    "files": [
+     "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/UAE/%D0%A0%D0%B5%D1%88%D0%B5%D0%BD%D0%B8%D0%B5%20%D0%9A%D0%BE%D0%BB%D0%BB%D0%B5%D0%B3%D0%B8%D0%B8%20%D0%95%D0%AD%D0%9A%20113%20%D0%9E%D0%90%D0%AD.PDF"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true,
+    "ocr": "rus"
+   }
+  ]
+ },
+ {
+  "id": "eaeu-mn-ita-2025",
+  "expect": 20,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/dotp/torgovye-soglasheniya/mongolia.php",
+    "files": [
+     "https://eec.eaeunion.org/upload/medialibrary/e24/kx6qsabt5s31z84i58jet4ywfnrgcesz/Interim-Trade-Agreement-EAEU_Mongolia.pdf"
+    ],
+    "pages": [
+     39,
+     59
+    ],
+    "ocr": "eng",
+    "scheme": "code",
+    "lang": "en",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eaeu-ae-epa-2025",
+  "expect": 30,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://eec.eaeunion.org/comission/department/dotp/torgovye-soglasheniya/uae.php",
+    "files": [
+     "https://eec.eaeunion.org/upload/medialibrary/55b/ql3zzje0crbhq1dftfp6kls8w5rv7pnp/EAEU_UAE-EPA-for-website.pdf"
+    ],
+    "pages": [
+     456,
+     477
+    ],
+    "ocr": "eng",
+    "scheme": "code",
+    "lang": "en",
+    "official": true
+   }
+  ]
  }
 ]

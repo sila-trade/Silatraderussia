@@ -1,7 +1,7 @@
 import type { Bi } from "../i18n";
 import type { Entered } from "./actions";
 import { financedBy } from "./bank";
-import { DOC_GROUPS, incotermOf, issuesOriginals, POSTS } from "./catalog";
+import { DOC_GROUPS, ftaCooName, incotermOf, issuesOriginals, POSTS } from "./catalog";
 import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
@@ -166,7 +166,9 @@ export function docFields(type: DocType): Row[] {
     text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }));
   if (type === "COO") add(
     { key: "form", widget: "choice", label: ui(ENTRY_UI.form), unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
-      options: () => [{ value: "general", label: ENTRY_UI.generalCertificateOfOrigin }, { value: "a", label: ENTRY_UI.formACertificateOfOrigin }, { value: "declaration", label: ENTRY_UI.declarationOfOrigin }] },
+      // (and, for goods of a country the Union has a free trade agreement with, the certificate on the form it sets)
+      options: (c) => [{ value: "general", label: ENTRY_UI.generalCertificateOfOrigin }, { value: "a", label: ENTRY_UI.formACertificateOfOrigin }, { value: "declaration", label: ENTRY_UI.declarationOfOrigin },
+        ...(ftaCooName(c.s?.origin.country) ? [{ value: "agreement", label: ftaCooName(c.s?.origin.country)! }] : [])] },
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.issuedIn), read: "issuedIn", start: () => "" },
     text("issuingBody", (c) => originIssuerLabel(c.value.form), { start: () => "" }),
     // (the producer the certificate names: the supplier sending it where it made the goods, else its name as printed)

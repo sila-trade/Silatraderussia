@@ -6,12 +6,13 @@ import type { Bi } from "../i18n";
 import { HOME } from "./home";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agencyRef, barredBy, dotted, dutyLine, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtAmount, fmtDate, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
-import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, isFoodBy, numbersOf } from "./law";
+import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, INSTRUMENT, isFoodBy, numbersOf } from "./law";
+import { FTA_PROOF } from "./regulation/fta";
 import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
@@ -99,9 +100,12 @@ export { orderOf } from "./stage";
 
 /** A rule about the goods: it reads the tariff once the codes are known, the type of goods until then. */
 const aboutGoods = (r: Rule) => !!(r.when.goods || r.when.trigger || r.when.agencies || r.when.hs || r.when.conformity);
+/** The day the goods are declared, as the file can tell it: the day they arrive, today until it is known. The rates
+ * that day are the ones customs applies (ТК ЕАЭС ст. 51): an agreement's, a measure's, a list's in force. */
+export const declaredOn = (s: { eta?: string }) => homeDay(s.eta ?? clock());
 /** What a requirement's trigger reads of the file itself: where the goods come from, how they travel. */
 export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & { eta?: string }): FileFacts =>
-  ({ mode: s.mode, on: homeDay(s.eta ?? clock()), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}) });
+  ({ mode: s.mode, on: declaredOn(s), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}) });
 /**
  * The tariff lines that bring a goods rule in, with the agencies behind it: the rule's trigger (the requirements it is
  * built from, regulation/), or for a rule Sila's staff added, the agencies, codes and conformity list it names.
@@ -1222,7 +1226,9 @@ export function shippedInvoice(st: Pick<State, "docs"> & Partial<Pick<State, "pa
 export function stakeRate(_st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): (l: Line) => number {
   const ex = s.dutyExempt;
   if (ex?.basis === "repaired") return () => 0;
-  return (l) => (ex?.codes.some((c) => !!l.hs && l.hs.startsWith(c)) ? 0 : dutyLine(l, s).rate);
+  // (the rate on the day the goods are declared: an agreement's from its own day, the UAE's for the year)
+  const on = { names: [], day: declaredOn(s) };
+  return (l) => (ex?.codes.some((c) => !!l.hs && l.hs.startsWith(c)) ? 0 : dutyLine(l, s, false, on).rate);
 }
 
 function oneDocOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, type: DocType): Doc | undefined {
@@ -1634,7 +1640,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     const certs = s.checklist.filter((i) => i.doc && !isAsk(i) && entryKind(i.type) === "certificate").map((i) => st.docs[i.doc!]).filter((d): d is Doc => !!d?.validUntil);
     if (certs.length) {
-      const by = homeDay(s.eta ?? clock());
+      const by = declaredOn(s);
       const out = certs.filter((d) => homeDay(d.validUntil!) < by);
       const ran = (d: Doc) => homeDay(d.validUntil!) < homeDay(clock());
       const said = { st, s };
@@ -1756,7 +1762,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const foods = (pl?.lines ?? []).filter((l, i) => isFoodLine(goods[i]?.hs || l.hs));
     const food = foods.filter((l) => !!l.expires), undated = foods.filter((l) => !l.expires);
     if (pl && foods.length) {
-      const by = homeDay(s.eta ?? clock());
+      const by = declaredOn(s);
       const gone = food.filter((l) => homeDay(l.expires!) <= by);
       const soonest = [...food].sort((a, c) => a.expires!.localeCompare(c.expires!))[0];
       const lapsed = gone.length ? b(gone.map((l) => `${l.desc.en} runs out on ${fmtDate(l.expires!, "en")}`).join("; ") + (s.eta ? `, by the time it arrives (${fmtDate(s.eta, "en")})` : ""), gone.map((l) => `срок годности «${ruOf(l.desc)}» истекает ${fmtDate(l.expires!, "ru")}`).join("; ") + (s.eta ? `, к моменту прибытия (${fmtDate(s.eta, "ru")})` : "")) : undefined;
@@ -1820,7 +1826,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         const from = (i: number) => { let n = i; for (const p of parts) { const k = p.lines?.length ?? 0; if (n < k) return p.id; n -= k; } return d.id; };
         // a document of origin for the tariff preference covers only the goods of the country it was issued in: matched
         // by goods, the others aren't its (the origin check says which goods no document of origin covers)
-        const own = d.id === coo?.id && (d.form === "a" || d.form === "declaration") ? cooLines(d, s.lines) : undefined;
+        const own = d.id === coo?.id && (d.form === "a" || d.form === "declaration" || d.form === "agreement") ? cooLines(d, s.lines) : undefined;
         const ofCountry = d.issuedIn || s.origin.country;
         const mine = own ? s.lines.filter((l, i) => own[i] || l.origin === ofCountry).length : s.lines.length;
         if (own && own.filter(Boolean).length < d.lines!.length) diffs.push({ doc: d.id, text: b(`${on.en.charAt(0).toUpperCase()}${on.en.slice(1)} lists goods the file doesn't declare`, `${upperFirst(ruOf(on))} указывает товары, не заявленные в досье`) });
@@ -2272,14 +2278,20 @@ export type OriginProof = { key: string; need: Bi; state: "ok" | "missing" | "op
 export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // (of an invoice shipped in parts, the part this file carries)
   const inv = docOf(st, s, "INV"), coo = docOf(st, s, "COO"), shippedLines = inv?.lines ? shippedInvoice(st, s)?.lines ?? [] : undefined;
-  // the goods the preference can reach: of a user country, on a line the list covers for its group
-  const listedFor = (l: Line) => { const g = originGroup(l.origin); return g === "other" ? undefined : lineOf(l.hs)?.pref?.[g]; };
-  const claimed = (shippedLines ?? linesOf(s)).filter((l) => !!listedFor(l));
+  // the day the goods are declared (the day they arrive, until then): an agreement's rates apply from their own day
+  const by = declaredOn(s);
+  // the goods a preference can reach: under the free trade agreement with the country they are of, where its rate on
+  // the line is below the ЕТТ's (tariff.ts ftaOn), else under the system of preferences, of a user country, on a line its
+  // list covers for its group
+  const dealOf = (l: Line) => ftaOn(lineOf(l.hs), l.origin, by);
+  const listedFor = (l: Line) => { if (dealOf(l)) return undefined; const g = originGroup(l.origin); return g === "other" ? undefined : lineOf(l.hs)?.pref?.[g]; };
+  const claimed = (shippedLines ?? linesOf(s)).filter((l) => !!listedFor(l) || !!dealOf(l));
   if (!claimed.length) return undefined;
   // one country's goods, the file's own origin first: a document of origin is issued in the country the goods are of
   // (п. 27), so goods of another country in a mixed consignment need their own
   const country = (claimed.find((l) => l.origin === s.origin.country) ?? claimed[0]).origin, group = originGroup(country) as PrefGroup;
-  const lines = claimed.filter((l) => l.origin === country);
+  const deal = claimed.some((l) => l.origin === country && dealOf(l)) ? ftaWith(country) : undefined;
+  const lines = claimed.filter((l) => l.origin === country && !!dealOf(l) === !!deal);
   const cur = { currency: inv?.lines ? invoiceCurrency(st, s) : s.currency };
   // each line's stake: what the preference takes off its duty (the whole of it on a least developed country's goods)
   const rateOf = stakeRate(st, s);
@@ -2287,49 +2299,79 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
     return { l, rate, rub: Math.round(toRub(l.value, c) * rate * 10) / 1000, value: Math.round(toRub(l.value, c) * 1000) / 1000 }; });
   const stake = Math.round(goods.reduce((a, g) => a + g.rub, 0));
   const producer = coo?.producer ? st.orgs[coo.producer] : undefined;
-  const pref = (...a: string[]) => cite("eec-60-2018", ...a);
-  const rule: Cite[] = [...cite("eaeu-treaty", "36"), ...pref("A1-1", "A1-22")];
   const at = landIn(country);
-  const proofs: OriginProof[] = [];
-  // the goods are on the Commission's list: wholly, or under a heading it names in part ("из"), where their
-  // description decides
-  const part = lines.filter((l) => listedFor(l) === "part");
-  proofs.push({ key: "listed", cite: pref("A1-1"),
-    need: renderBi(msg("origin.listedNeed", { group: { key: group } })),
-    ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
-      : { state: "ok" as const }) });
-  // the document of origin: a certificate on form A, or for a consignment of no more than EUR 5,000 the exporter's
-  // declaration of origin (the invoice's value stands in for the customs value until the declaration states it)
+  // the consignment's value in euros (the invoice's stands in for the customs value until the declaration states it)
   const eur = inv ? toRub(inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0), cur.currency) / toRub(1, "EUR") : NaN;
-  proofs.push({ key: "form", cite: pref("A1-30", "A1-41", "A1-42"),
-    need: renderBi(msg("origin.formNeed")),
-    ...(!coo ? { state: "missing" as const }
-      : coo.form === "a" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
-      : coo.form === "declaration" ? (Number.isFinite(eur) && eur <= 5000 ? { state: "ok" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) }
-        : Number.isFinite(eur) ? { state: "fails" as const, detail: renderBi(msg("origin.declarationOver", { number: { code: `${coo.number}` }, eur: { n: Math.round(eur) } })) }
-        : { state: "open" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) })
-      : { state: "fails" as const, detail: renderBi(msg("origin.generalCertificate", { number: { code: `${coo.number}` } })) }) });
+  const proofs: OriginProof[] = [];
+  let rule: Cite[];
+  const proof = deal ? FTA_PROOF[country] : undefined;
+  if (deal && proof) {
+    // a free trade agreement (its rules of origin, regulation/fta.ts; the decision on its rates): the goods at a rate below
+    // the ЕТТ's, a certificate on the form the agreement sets (or its declaration of origin, where it takes one), issued
+    // in the partner's country, within 12 months, the goods straight from it
+    const form = deal.certificate, decl = proof.declaration;
+    rule = [...proof.cite.proof, ...cite(deal.law, "D1", "D2")];
+    const part = lines.filter((l) => ftaRate(deal, l.hs, Number(by.slice(0, 4))).part);
+    proofs.push({ key: "listed", cite: cite(deal.law, "D1", "D2"),
+      need: renderBi(msg("origin.ftaListedNeed", { law: { text: INSTRUMENT[deal.law]?.short ?? b(deal.law) } })),
+      ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
+        : { state: "ok" as const }) });
+    proofs.push({ key: "form", cite: [...proof.cite.proof, ...(proof.cite.declaration ?? [])],
+      need: renderBi(msg("origin.ftaFormNeed", { form: { code: form }, declaration: { key: !decl ? "none" : decl === "approved" ? "approved" : "upTo" }, eur: { n: decl && decl !== "approved" ? decl.upToEur : 0 } })),
+      ...(!coo ? { state: "missing" as const }
+        : coo.form === "agreement" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
+        : coo.form === "declaration" ? (!decl ? { state: "fails" as const, detail: renderBi(msg("origin.ftaNoDeclaration", { number: { code: `${coo.number}` }, form: { code: form } })) }
+          // (an approved exporter's: whether its exporter is one, and the system in place, is customs' to see)
+          : decl === "approved" ? { state: "open" as const, detail: renderBi(msg("origin.ftaApprovedOnly", { number: { code: `${coo.number}` } })) }
+          : Number.isFinite(eur) && eur <= decl.upToEur ? { state: "ok" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) }
+          : Number.isFinite(eur) ? { state: "fails" as const, detail: renderBi(msg("origin.ftaDeclarationOver", { number: { code: `${coo.number}` }, eur: { n: Math.round(eur) }, limit: { n: decl.upToEur }, form: { code: form } })) }
+          : { state: "open" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) })
+        : { state: "fails" as const, detail: renderBi(msg("origin.ftaWrongForm", { number: { code: `${coo.number}` }, form: { key: coo.form === "a" ? "a" : "general" }, need: { code: form } })) }) });
+  } else {
+    const pref = (...a: string[]) => cite("eec-60-2018", ...a);
+    rule = [...cite("eaeu-treaty", "36"), ...pref("A1-1", "A1-22")];
+    // the goods are on the Commission's list: wholly, or under a heading it names in part ("из"), where their
+    // description decides
+    const part = lines.filter((l) => listedFor(l) === "part");
+    proofs.push({ key: "listed", cite: pref("A1-1"),
+      need: renderBi(msg("origin.listedNeed", { group: { key: group } })),
+      ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
+        : { state: "ok" as const }) });
+    // the document of origin: a certificate on form A, or for a consignment of no more than EUR 5,000 the exporter's
+    // declaration of origin
+    proofs.push({ key: "form", cite: pref("A1-30", "A1-41", "A1-42"),
+      need: renderBi(msg("origin.formNeed")),
+      ...(!coo ? { state: "missing" as const }
+        : coo.form === "a" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
+        : coo.form === "declaration" ? (Number.isFinite(eur) && eur <= 5000 ? { state: "ok" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) }
+          : Number.isFinite(eur) ? { state: "fails" as const, detail: renderBi(msg("origin.declarationOver", { number: { code: `${coo.number}` }, eur: { n: Math.round(eur) } })) }
+          : { state: "open" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) })
+        : { state: "fails" as const, detail: renderBi(msg("origin.generalCertificate", { number: { code: `${coo.number}` } })) }) });
+  }
+  const pref = (...a: string[]) => cite("eec-60-2018", ...a);
   // issued in the country the goods are of (by its authorised body; a declaration, by its producer, seller or sender there)
-  if (coo) proofs.push({ key: "issued", cite: pref("A1-31", "A1-42"),
+  if (coo) proofs.push({ key: "issued", cite: proof ? proof.cite.issued : pref("A1-31", "A1-42"),
     need: renderBi(msg("engine.origin.issuedNeed", { at: { text: at } })),
     ...(!coo.issuedIn ? { state: "open" as const, detail: b("The document's place of issue isn't on Sila", "Места выдачи документа нет в Sila") }
       : coo.issuedIn !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.issuedIn", { at: { text: landIn(coo.issuedIn) } })) }
         : { state: "ok" as const, detail: land(country) }) });
   // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then)
-  const by = homeDay(s.eta ?? clock()), expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
-  if (coo && coo.form !== "general") proofs.push({ key: "valid", cite: pref("A1-32", "A1-42"),
+  const expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
+  if (coo && coo.form !== "general") proofs.push({ key: "valid", cite: proof ? proof.cite.valid : pref("A1-32", "A1-42"),
     need: renderBi(msg("origin.validNeed")),
     ...(!expires ? { state: "open" as const }
       : expires < by ? { state: "fails" as const, detail: renderBi(msg("origin.expired", { date: { date: coo.date! }, until: { date: expires } })) }
         : { state: "ok" as const, detail: renderBi(msg("origin.validUntil", { date: { date: expires } })) }) });
   // straight from that country: through another country only under its customs control, as the transport documents show
   const via = s.origin.from && s.origin.from !== country ? s.origin.from : undefined;
-  proofs.push({ key: "direct", cite: pref("A1-23", "A1-24", "A1-26"),
+  proofs.push({ key: "direct", cite: proof ? proof.cite.direct : pref("A1-23", "A1-24", "A1-26"),
     need: renderBi(msg("origin.directNeed", { at: { text: at } })),
     ...(via ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(via) } })) } : { state: "ok" as const }) });
   const bad = proofs.filter((p) => p.state === "fails"), unsure = proofs.filter((p) => p.state === "open" || (p.state === "missing" && p.key !== "form"));
   const said = (p: OriginProof): Bi => (p.detail ? fragment(msg("check.place.same", { doc: { text: p.need, noun: true }, here: { text: p.detail } })) : p.need);
-  return { country, group, lines, goods, stake, producer, proofs, rule,
+  // what the preference gives: the agreement's rates, or the system of preferences' share of the ЕТТ's
+  const agreement = deal ? INSTRUMENT[deal.agreement]?.short ?? b(deal.agreement) : undefined;
+  return { country, group, deal: deal ? { agreement: deal.agreement, law: deal.law, certificate: deal.certificate, name: agreement! } : undefined, lines, goods, stake, producer, proofs, rule,
     problems: bad.map(said), cautions: unsure.map(said),
     state: !coo ? ("pending" as const) : bad.length ? ("fail" as const) : unsure.length ? ("warn" as const) : ("pass" as const) };
 }
@@ -2345,7 +2387,7 @@ export function originLine(c: NonNullable<ReturnType<typeof originClaim>>): Bi {
   const what = fragment(msg("said.itemsMore", { items: { list: names.map((x) => ({ text: x, noun: true as const })), join: "semi" }, more: { code: more ? `${more}` : "" } }));
   // (what the preference gives, the country the goods are of, then the goods; the country named, never declined: "страна
   // происхождения — Египет")
-  const gives = c.group === "least" ? b("duty-free", "без пошлины") : b("75% of the rate", "75% ставки");
+  const gives = c.deal ? fragment(msg("origin.ftaGives", { agreement: { text: c.deal.name } })) : c.group === "least" ? b("duty-free", "без пошлины") : b("75% of the rate", "75% ставки");
   const open = c.proofs.filter((p) => p.state !== "ok");
   const head = b(`Tariff preference, ${gives.en}, for goods of ${landIn(c.country).en}: ${what.en}`, `Тарифная преференция (${ruOf(gives)}), страна происхождения — ${ruOf(land(c.country))}: ${ruOf(what)}`);
   if (!open.length) return head;
@@ -2474,8 +2516,9 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
   const claim = originClaim(st, s);
   // goods of another country the preference could reach that the document of origin leaves out: no document on the file
   // covers them (goods of other origins need none: their invoice states it)
-  const reach = (l: Line) => { const g = originGroup(l.origin); return g !== "other" && !!lineOf(l.hs)?.pref?.[g]; };
-  const left = coo.form === "a" || coo.form === "declaration" ? file.filter((l, i) => !onCoo[i] && l.origin !== (coo.issuedIn || s.origin.country) && reach(l)) : [];
+  const day = declaredOn(s);
+  const reach = (l: Line) => { const g = originGroup(l.origin); return !!ftaOn(lineOf(l.hs), l.origin, day) || (g !== "other" && !!lineOf(l.hs)?.pref?.[g]); };
+  const left = coo.form === "a" || coo.form === "declaration" || coo.form === "agreement" ? file.filter((l, i) => !onCoo[i] && l.origin !== (coo.issuedIn || s.origin.country) && reach(l)) : [];
   if (left.length) {
     const form = docAs(s, coo);
     const each = left.slice(0, 2).map((l) => {

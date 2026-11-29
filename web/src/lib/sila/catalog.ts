@@ -31,10 +31,15 @@ export const DOC = Object.fromEntries(LIBRARY.map((e) => [e.type, { name: e.name
 export const COO_FORM: Record<Exclude<CooForm, "general">, Bi> = {
   a: b("Certificate of origin, form A", "Сертификат о происхождении товара формы «А»"),
   declaration: b("Declaration of origin", "Декларация о происхождении товара"),
+  agreement: b("Certificate of origin under a free trade agreement", "Сертификат о происхождении товара по соглашению о свободной торговле"),
 };
+/** A free trade agreement's certificate of origin by the form it sets, for goods of the partner's origin, as the file's
+ * rule for it names it ("Certificate of origin, form EAV", O-COO-VN); undefined where the Union has none. */
+export const ftaCooName = (country?: string): Bi | undefined => (country ? NAMED_RULES.get(`O-COO-${country}`) : undefined);
 export function docAs(s: Parameters<typeof docOn>[0], d: { type: DocType; form?: CooForm } | undefined, t: DocType = "OTHER"): Bi {
-  // (a certificate not stated to be on form A is a general one, whatever the file asked for)
-  if (d?.type === "COO") return d.form === "a" || d.form === "declaration" ? COO_FORM[d.form] : DOC.COO.name;
+  // (a certificate not stated to be on form A is a general one, whatever the file asked for; one on an agreement's
+  // form by the form it sets for the goods' country)
+  if (d?.type === "COO") return d.form === "agreement" ? ftaCooName(s?.origin?.country) ?? COO_FORM.agreement : d.form === "a" || d.form === "declaration" ? COO_FORM[d.form] : DOC.COO.name;
   return docOn(s, d?.type ?? t);
 }
 
@@ -69,7 +74,7 @@ export const PERMIT_DOCS: DocType[] = ["COC", "TYPE", "IMPPERMIT", "REGCERT", "A
  * "Inspection report : …" (run G, 10 November). */
 export const docRef = (name: Bi, number?: string): Bi => (number?.trim() ? { en: `${name.en} ${number.trim()}`, ru: `${ruOf(name)} ${number.trim()}` } : name);
 
-export type OnFile = (Pick<Shipment, "mode" | "billKind"> & { collection?: Shipment["collection"]; payment?: Shipment["payment"]; bulk?: true; multimodal?: true; transit?: true; financing?: Shipment["financing"]; checklist?: FileRow[] }) | null | undefined;
+export type OnFile = (Pick<Shipment, "mode" | "billKind"> & { collection?: Shipment["collection"]; payment?: Shipment["payment"]; bulk?: true; multimodal?: true; transit?: true; financing?: Shipment["financing"]; checklist?: FileRow[]; origin?: Pick<Shipment["origin"], "country"> }) | null | undefined;
 
 /**
  * One document named on its file: as its type is (docOn), but an agency's approval by its own row, as a file asking
@@ -532,6 +537,23 @@ export const RULES: Rule[] = [
       "Договор о ЕАЭС, ст. 36; Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 24, 32, 65"),
     note: b("For the tariff preference: 75% of the Common Customs Tariff's rate on goods of a developing country, none on goods of a least developed one, on the goods the Commission lists. For a consignment of no more than EUR 5,000, the exporter's declaration of origin on the invoice will do",
       "Для тарифной преференции: 75% ставки ЕТТ ЕАЭС на товары из развивающейся страны, 0% — из наименее развитой, по товарам из перечня Комиссии. Для партии стоимостью не более 5 000 евро достаточно декларации о происхождении товара в инвойсе") },
+  // a free trade agreement's certificate of origin, for goods of the partner's origin the decision on its rates sets below
+  // the ЕТТ's (tariff.ts ftaOn; regulation/requirements.ts origin-fta-…, the agreement's rules of origin, regulation/fta.ts)
+  { id: "O-COO-VN", layer: "origin", type: "COO", label: b("Certificate of origin, form EAV", "Сертификат о происхождении товара формы EAV"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["VN"] }] } }, law: ["origin-fta-vn"], active: true,
+    source: b("EAEU–Vietnam Free Trade Agreement of 29 May 2015, Arts. 4.16–4.18; EEC Board Decision No. 36 of 19 April 2016", "Соглашение о свободной торговле ЕАЭС — Вьетнам от 29.05.2015, ст. 4.16–4.18; Решение Коллегии ЕЭК от 19.04.2016 № 36"),
+    note: b("For the agreement's rates: the original certificate on form EAV, issued by Vietnam's authorised body before or at export, presented by the time the declaration is filed", "Для ставок по соглашению: оригинал сертификата формы EAV, выданный уполномоченным органом Вьетнама до или в момент экспорта, — не позднее подачи декларации на товары") },
+  { id: "O-COO-IR", layer: "origin", type: "COO", label: b("Certificate of origin, form CT-3", "Сертификат о происхождении товара формы СТ-3"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["IR"] }] } }, law: ["origin-fta-ir"], active: true,
+    source: b("EAEU–Iran Free Trade Agreement of 25 December 2023, Arts. 6.15–6.17; EEC Board Decision No. 1 of 14 January 2025", "Соглашение о свободной торговле ЕАЭС — Иран от 25.12.2023, ст. 6.15–6.17; Решение Коллегии ЕЭК от 14.01.2025 № 1"),
+    note: b("For the agreement's rates: the original certificate on form CT-3 from Iran's authorised body; for a consignment of no more than EUR 5,000, the producer's or exporter's declaration of origin on a commercial document, in English, will do", "Для ставок по соглашению: оригинал сертификата формы СТ-3 уполномоченного органа Ирана; для партии таможенной стоимостью не более 5 000 евро достаточно декларации о происхождении товара производителя или экспортера в коммерческом документе на английском языке") },
+  { id: "O-COO-RS", layer: "origin", type: "COO", label: b("Certificate of origin, form CT-2", "Сертификат о происхождении товара формы СТ-2"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["RS"] }] } }, law: ["origin-fta-rs"], active: true,
+    source: b("EAEU–Serbia Free Trade Agreement of 25 October 2019, Annex 3, Arts. 10, 12–14; EEC Board Decision No. 122 of 6 October 2020", "Соглашение о зоне свободной торговли ЕАЭС — Сербия от 25.10.2019, приложение № 3, ст. 10, 12–14; Решение Коллегии ЕЭК от 06.10.2020 № 122"),
+    note: b("For free trade: the original paper certificate on form CT-2 from Serbia's authorised body; for a consignment of no more than EUR 5,000, a declaration of origin signed by the manufacturer, exporter or consignor will do", "Для режима свободной торговли: оригинал сертификата формы СТ-2 на бумажном носителе уполномоченного органа Сербии; для партии таможенной стоимостью не более 5 000 евро достаточно декларации о происхождении товара, подписанной изготовителем, экспортером или грузоотправителем") },
+  { id: "O-COO-MN", layer: "origin", type: "COO", label: b("Certificate of origin, form EAM", "Сертификат о происхождении товара формы EAM"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["MN"] }] } }, law: ["origin-fta-mn"], active: true,
+    source: b("EAEU–Mongolia Interim Trade Agreement of 27 June 2025, Annex 3, Arts. 17–19, 21; EEC Board Decision No. 74 of 16 June 2026", "Временное торговое соглашение ЕАЭС — Монголия от 27.06.2025, приложение № 3, ст. 17–19, 21; Решение Коллегии ЕЭК от 16.06.2026 № 74"),
+    note: b("For the agreement's rates: the original paper certificate on form EAM from Mongolia's authorised body; for a consignment of no more than EUR 5,000, the producer's or exporter's declaration of origin in English will do", "Для ставок по соглашению: оригинал сертификата формы EAM на бумажном носителе уполномоченного органа Монголии; для партии таможенной стоимостью не более 5 000 евро достаточно декларации о происхождении товара производителя или экспортера на английском языке") },
+  { id: "O-COO-AE", layer: "origin", type: "COO", label: b("Certificate of origin, form EAE", "Сертификат о происхождении товара формы EAE"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["AE"] }] } }, law: ["origin-fta-ae"], active: true,
+    source: b("EAEU–UAE Economic Partnership Agreement of 27 June 2025, Arts. 3.20–3.22, 3.24; EEC Board Decision No. 113 of 25 August 2026", "Соглашение об экономическом партнерстве ЕАЭС — ОАЭ от 27.06.2025, ст. 3.20–3.22, 3.24; Решение Коллегии ЕЭК от 25.08.2026 № 113"),
+    note: b("For the agreement's rates: the certificate on form EAE from the UAE's authorised body, as its original, a copy or an electronic certificate", "Для ставок по соглашению: сертификат формы EAE уполномоченного органа ОАЭ — оригинал, копия или электронный сертификат") },
   // transport mode
   { id: "M-BL", layer: "mode", type: "BL", owner: "forwarder", due: "before_arrival", when: { modes: ["sea"] }, active: true, source: S.bl,
     note: b("Shows the number of originals and the on-board note. The consignee is the importer or, paid through the banks, as the credit or the collection says: to the bank's order, or to order and endorsed", "Указывает число оригиналов и отметку о погрузке на борт. Грузополучатель — российский импортер или, при оплате через банки, как указано в аккредитиве или инкассо: приказу банка либо ордерный с индоссаментом") },

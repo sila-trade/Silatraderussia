@@ -88,6 +88,12 @@ export function officialLines(kind: "pravo" | "eaeu", body: string): string[] {
   return [...new Set(files)].sort().map((f) => `file ${f}`).concat(amended ? [`amended by: ${amended[1].trim()}`] : []);
 }
 
+/** The files a page links to that count with its text (Source.files), a line each by its name: "file перечень Вьетнам на 22-01-2026.pdf". */
+export function fileLinks(html: string, files: RegExp): string[] {
+  const name = (h: string) => { try { return decodeURIComponent(h); } catch { return h; } };
+  return [...new Set([...html.matchAll(/href="([^"]+)"/g)].map((m) => name(decode(m[1]))).filter((h) => files.test(h)).map((h) => `file ${h.split("/").pop()}`))].sort();
+}
+
 /** What the new text says that the old didn't, and the old said that the new doesn't, line by line, each once. */
 export function lineDiff(before: string[], after: string[]) {
   const count = (ls: string[]) => { const m = new Map<string, number>(); for (const l of ls) m.set(l, (m.get(l) ?? 0) + 1); return m; };
@@ -137,7 +143,7 @@ export async function checkSources(pool: Pool, ctx: RegulationCtx, log: Log, for
         const content = contentOf(pageLines(got.body.toString("utf8")), s);
         if (!content) throw new Error("the page's layout changed: where its content starts or ends wasn't found");
         if (!content.length) throw new Error("the page's content was empty");
-        text = content.join("\n"); digest = sha(text);
+        text = [...content, ...(s.files ? fileLinks(got.body.toString("utf8"), s.files) : [])].join("\n"); digest = sha(text);
       }
       if (!was?.sha256) {
         await pool.query(

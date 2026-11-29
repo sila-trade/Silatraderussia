@@ -107,6 +107,43 @@ export const MESSAGES = {
     ru: "Отгружено из страны «{at}»: транспортные документы должны подтвердить, что товары оставались там под таможенным контролем",
     p: { at: "text" },
   },
+  // (a free trade agreement's rates: engine.ts originClaim, regulation/fta.ts)
+  "origin.ftaGives": {
+    en: "the rates under the {agreement}", ru: "ставки по соглашению ({agreement})", p: { agreement: "text" },
+  },
+  "origin.ftaTitle": {
+    en: "Tariff preference: the rates under the {agreement}", ru: "Тарифная преференция: ставки по соглашению ({agreement})", p: { agreement: "text" },
+  },
+  "origin.ftaListedNeed": {
+    en: "The agreement's rate on the goods is below the Common Customs Tariff's ({law})",
+    ru: "Ставка по соглашению на эти товары ниже ставки ЕТТ ЕАЭС ({law})",
+    p: { law: "text" }, note: "Each decision on an agreement's rates, point 2: where the ЕТТ's rate is lower, it applies.",
+  },
+  "origin.ftaFormNeed": {
+    en: "A certificate on form {form}{declaration, select, upTo {, or for a consignment of a customs value of no more than EUR {eur} the producer's or exporter's declaration of origin} approved {, or a declaration of origin by an approved exporter once the parties have put that system in place} other {}}",
+    ru: "Сертификат формы {form}{declaration, select, upTo {, а для партии таможенной стоимостью не более {eur} евро — декларация о происхождении товара производителя или экспортера} approved {, либо декларация о происхождении товара уполномоченного экспортера, после того как Стороны введут эту систему} other {}}",
+    p: { form: "code", declaration: "key", eur: "n" },
+  },
+  "origin.ftaWrongForm": {
+    en: "{number} is {form, select, a {a certificate on form A} other {a general certificate}}: the agreement's rates need a certificate on form {need}",
+    ru: "{number} — {form, select, a {сертификат формы «А»} other {общий сертификат о происхождении}}: для ставок по соглашению нужен сертификат формы {need}",
+    p: { number: "code", form: "key", need: "code" },
+  },
+  "origin.ftaNoDeclaration": {
+    en: "{number} is a declaration of origin: under this agreement only a certificate on form {form} proves the goods' origin",
+    ru: "{number} — декларация о происхождении товара: по этому соглашению происхождение подтверждает только сертификат формы {form}",
+    p: { number: "code", form: "code" },
+  },
+  "origin.ftaApprovedOnly": {
+    en: "{number} is a declaration of origin: under this agreement it proves the goods' origin only when made by an approved exporter, once the parties have put that system in place",
+    ru: "{number} — декларация о происхождении товара: по этому соглашению она подтверждает происхождение, только если ее оформил уполномоченный экспортер, после того как Стороны введут эту систему",
+    p: { number: "code" },
+  },
+  "origin.ftaDeclarationOver": {
+    en: "{number} is a declaration of origin, on a consignment worth about EUR {eur}: above EUR {limit} the agreement's rates need a certificate on form {form}",
+    ru: "{number} — декларация о происхождении товара на партию стоимостью около {eur} евро: свыше {limit} евро для ставок по соглашению нужен сертификат формы {form}",
+    p: { number: "code", eur: "n", limit: "n", form: "code" },
+  },
   "doc.versionReplaces": {
     en: "v{n}, replaces v{was}", ru: "v{n}, заменяет v{was}", p: { n: "code", was: "code" },
   },

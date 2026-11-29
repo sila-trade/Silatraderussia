@@ -2,7 +2,8 @@ import { type Bi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, ruN } from "..
 import { HOME } from "./home";
 import { originGroup } from "./catalog";
 import { CORE } from "./tariff-core";
-import { fabricating } from "./env";
+import { clock, fabricating } from "./env";
+import { homeDay } from "../format";
 import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
 import { antiDumping } from "./regulation/antidumping";
 import { COUNTS, kgPer, unitKey } from "./units";
@@ -42,7 +43,34 @@ export type TariffData = {
    * as the row names them, the document, 1 where it writes the code "из", the act], and each line's rows by index */
   conformityRows?: [reg: string, item: number | null, name: string, doc: "certificate" | "declaration", part: 0 | 1, act: string][];
   conformityOf?: Record<string, string>;
+  /** the Union's free trade agreements, by the partner's ISO code (scripts/tariff/ru/fta.py) */
+  fta?: Record<string, FtaAgreement>;
 };
+
+/**
+ * A rate a free trade agreement's list sets (the Board's decision on the agreement's rates): an ad valorem rate as its
+ * number; [the percent, or null, and the specific part as the ЕТТ writes it, "но не менее 0,5 евро за 1 кг"]; "ETT", no
+ * preference (the ЕТТ's rate); or a discount of a percent off the ЕТТ's rate ("скидка 25 % от ставки ЕТТ ЕАЭС").
+ */
+export type FtaRate = number | [number | null, string] | "ETT" | { discount: number };
+/**
+ * One of the Union's free trade agreements as the Commission applies it to goods of the partner's origin: its Board
+ * decision on the rates (`law`) and the agreement (`agreement`, its rules of origin), the day the rates apply from, the
+ * rate on the goods the list doesn't name (`rest`: 0, or the ЕТТ's where the agreement prefers only the goods listed),
+ * the form of the agreement's certificate of origin, the wording of the list read, and the list: a code covers the
+ * lines under it, at a rate, or under the agreement with the UAE at a rate for each of `years` where they differ
+ * (`{ y }`, the last for every year after). `part`: the codes the list names "из", for some of the goods under them only;
+ * `conditions`: the goods its decision prefers only on a condition, in the decision's words.
+ */
+export type FtaAgreement = { law: string; agreement: string; from: string; rest: 0 | "ETT"; certificate: string; wording: string; years?: number[]; none?: string;
+  conditions: { codes: string[]; text: string }[]; list: Record<string, FtaRate | { y: FtaRate[] }>; part?: string[] };
+/**
+ * A line's preference under the agreement with one partner, for goods of the partner's origin: the day it applies
+ * from (the agreement's, or under the UAE's the first of the year its rate first falls below the ЕТТ's); `gsp` where
+ * the Union's system of tariff preferences takes more off the duty on the line for that origin, so the goods are
+ * declared under it and not under the agreement (the declarant claims one preference, on its own document of origin).
+ */
+export type FtaMark = { from: string; gsp?: true };
 
 /**
  * A row of a technical regulation's list of the products declared with a document of conformity (Решения Коллегии ЕЭК):
@@ -70,6 +98,8 @@ export type TnvedLine = {
   pref?: Partial<Record<PrefGroup, "whole" | "part">>;
   /** the conformity lists' rows that name the line's code, each with the products it names */
   listed?: ListedRow[];
+  /** the free trade agreements whose rate on the line is below the ЕТТ's, by the partner's ISO code */
+  fta?: Record<string, FtaMark>;
 };
 /** The two groups of countries the EAEU's system of tariff preferences serves (Договор о ЕАЭС ст. 36). */
 export type PrefGroup = "developing" | "least";
@@ -138,8 +168,91 @@ const lineAt = ({ d }: Source, i: number): TnvedLine => {
   const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ru: u[1] || u[0] } : { en: u[0] };
   return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
     ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}),
-    ...(d.conformityOf?.[code] && d.conformityRows ? { listed: rowsOf(d.conformityRows, d.conformityOf[code]) } : {}) };
+    ...(d.conformityOf?.[code] && d.conformityRows ? { listed: rowsOf(d.conformityRows, d.conformityOf[code]) } : {}),
+    ...ftaMarks(d, code, rate, note, d.pref?.[code]) };
 };
+
+/** The code's entry on an agreement's list: the longest of its leading digits the list names. */
+const listedAt = (a: FtaAgreement, code: string) => {
+  for (let n = code.length; n >= 2; n--) if (a.list[code.slice(0, n)] !== undefined) return code.slice(0, n);
+  return undefined;
+};
+/**
+ * An agreement's rate on a code in a year: the list's for the code (the rate of the year under the UAE's, the last
+ * year's after it), else the rate on the rest; `part` where the list names the code "из", for some of its goods only,
+ * and `condition` where the decision prefers the goods only on a condition.
+ */
+export function ftaRate(a: FtaAgreement, code: string, year: number): { rate: FtaRate; part: boolean; condition?: string } {
+  const key = listedAt(a, code), raw = key ? a.list[key] : a.rest;
+  const rate = typeof raw === "object" && !Array.isArray(raw) && "y" in raw ? raw.y[Math.max(0, Math.min(raw.y.length - 1, year - (a.years?.[0] ?? year)))] : raw;
+  const condition = a.conditions.find((c) => c.codes.some((x) => code.startsWith(x)))?.text;
+  return { rate, part: !!key && !!a.part?.includes(key), ...(condition ? { condition } : {}) };
+}
+/** A rate as the percent and the specific part the ЕТТ writes beside it. */
+const ftaParts = (r: Exclude<FtaRate, "ETT" | { discount: number }>): [number | null, string] => (typeof r === "number" ? [r, ""] : r);
+/**
+ * Whether an agreement's rate is below the ЕТТ's on a line: the ЕТТ's is the duty, and where it is lower it applies
+ * (each decision's point 2). A specific rate against an ad valorem one can't be told apart by the rates alone: the
+ * duty on the goods decides (dutyLine), so it counts as below.
+ */
+function ftaBelow(r: FtaRate, rate: number | null, note: string): boolean {
+  if (r === "ETT") return false;
+  const ett = specificOf(rate, note);
+  if (!(rate !== null && rate > 0) && !ett) return false;
+  if (typeof r === "object" && !Array.isArray(r)) return r.discount > 0;
+  const [p, n] = ftaParts(r), own = n ? specificOf(p, n) : undefined;
+  if (p !== null && rate !== null && p !== rate) return p < rate;
+  if ((p === null) !== (rate === null)) return true;
+  // (the same ad valorem rate, or a specific one on each: the specific parts, in the same unit and currency, decide)
+  if (!ett) return false;
+  return !own || (own.unit === ett.unit && own.currency === ett.currency && own.amount / own.per < ett.amount / ett.per);
+}
+/** The duty an agreement's rate leaves of the ЕТТ's ad valorem rate, where both are ad valorem only (else undefined). */
+const ftaShare = (r: FtaRate, rate: number | null): number | undefined => {
+  if (r === "ETT" || rate === null || rate <= 0) return undefined;
+  if (typeof r === "object" && !Array.isArray(r)) return 1 - r.discount / 100;
+  const [p, n] = ftaParts(r);
+  return p === null || n ? undefined : p / rate;
+};
+// (worked out once a line: a line is looked up again and again)
+const marked = new WeakMap<TariffData, Map<string, { fta?: Record<string, FtaMark> }>>();
+const ftaMarks = (d: TariffData, code: string, rate: number | null, note: string, pref?: string): { fta?: Record<string, FtaMark> } => {
+  if (!d.fta) return {};
+  const memo = marked.get(d) ?? new Map<string, { fta?: Record<string, FtaMark> }>();
+  if (!marked.has(d)) marked.set(d, memo);
+  const known = memo.get(code);
+  if (known) return known;
+  const got = ftaMarksOf(d.fta, code, rate, note, pref);
+  memo.set(code, got);
+  return got;
+};
+const ftaMarksOf = (fta: Record<string, FtaAgreement>, code: string, rate: number | null, note: string, pref?: string): { fta?: Record<string, FtaMark> } => {
+  const out: Record<string, FtaMark> = {};
+  for (const [cc, a] of Object.entries(fta)) {
+    // (a code the list names "из" where the rest of the goods keep the ЕТТ's: whether the goods are the ones it names is
+    // customs' to say, so the estimate keeps the ЕТТ's, as for the system of preferences)
+    const at = (a.years ?? [Number(a.from.slice(0, 4))]).find((y) => { const r = ftaRate(a, code, y); return !(r.part && a.rest === "ETT") && ftaBelow(r.rate, rate, note); });
+    if (at === undefined) continue;
+    const from = a.years && at > a.years[0] ? `${at}-01-01` : a.from;
+    // the system of preferences, where the partner uses it and the line is on its list wholly: the one that takes more
+    // off the duty (where both are ad valorem; the agreement's otherwise)
+    const g = originGroup(cc), on = pref && g !== "other" && pref.includes(g === "developing" ? "D" : "L");
+    const share = ftaShare(ftaRate(a, code, at).rate, rate);
+    out[cc] = { from, ...(on && share !== undefined && share > (g === "least" ? 0 : 0.75) ? { gsp: true as const } : {}) };
+  }
+  return Object.keys(out).length ? { fta: out } : {};
+};
+
+/** The agreement with the country the goods are of, if the Union has one the tariff holds. */
+export const ftaWith = (country?: string): FtaAgreement | undefined => (country ? (full ?? core).d.fta?.[country] : undefined);
+/**
+ * The agreement a line's goods are declared under on a day: the one with the country they are of, where its rate on
+ * the line is below the ЕТТ's from that day and the system of preferences doesn't take more off.
+ */
+export function ftaOn(t: Pick<TnvedLine, "code" | "fta"> | undefined, country: string | undefined, day: string): { country: string; agreement: FtaAgreement } | undefined {
+  const mark = t && country ? t.fta?.[country] : undefined, a = ftaWith(country);
+  return mark && !mark.gsp && day >= mark.from && a ? { country: country!, agreement: a } : undefined;
+}
 const rowsOf = (rows: NonNullable<TariffData["conformityRows"]>, at: string): ListedRow[] => at.split(",").map((i) => rows[Number(i)]).filter(Boolean)
   .map(([reg, item, name, doc, part, act]) => ({ key: `${reg}#${item ?? ""}#${doc}`, reg, ...(item != null ? { item } : {}), name, doc, part: !!part, act }));
 
@@ -956,16 +1069,16 @@ export const currencies = () => { const all = Object.keys(table()); return [...n
  * the rate), "либо 12,5, но не менее 0,6 евро за 1 см объема двигателя, в зависимости от того, какая … ниже" (the lower
  * of the rate and a second rate held to this minimum). In euros or US dollars, per a unit of the goods.
  */
-export type SpecificUnit = "kg" | "pairs" | "litre" | "metre" | "unit" | "cm3";
+export type SpecificUnit = "kg" | "pairs" | "litre" | "m²" | "metre" | "unit" | "cm3";
 export type Specific = { how: "only" | "min" | "plus" | "lower"; amount: number; currency: "EUR" | "USD"; per: number; unit: SpecificUnit; second?: number };
-const SPECIFIC = /(\d+(?:[.,]\d+)?)\s*(евро|доллар\S*\s+США)\s+за\s+(\d+(?:[.,]\d+)?)?\s*(кг|пар\S*|л|м|шт|см³?|см3)(?=[\s,.]|$)/;
+const SPECIFIC = /(\d+(?:[.,]\d+)?)\s*(евро|доллар\S*\s+США)\s+за\s+(\d+(?:[.,]\d+)?)?\s*(кг|пар\S*|л|м²|м|шт|см³?|см3)(?=[\s,.]|$)/;
 const number = (x: string) => Number(x.replace(",", "."));
 export function specificOf(rate: number | null, note: string): Specific | undefined {
   const m = SPECIFIC.exec(note);
   if (!m) return undefined;
   const how = rate === null ? "only" : /^плюс/.test(note) ? "plus" : /^либо/.test(note) ? "lower" : /не менее/.test(note) ? "min" : undefined;
   if (!how) return undefined;
-  const unit: SpecificUnit = m[4] === "кг" ? "kg" : m[4] === "л" ? "litre" : m[4] === "м" ? "metre" : m[4] === "шт" ? "unit" : m[4].startsWith("пар") ? "pairs" : "cm3";
+  const unit: SpecificUnit = m[4] === "кг" ? "kg" : m[4] === "л" ? "litre" : m[4] === "м²" ? "m²" : m[4] === "м" ? "metre" : m[4] === "шт" ? "unit" : m[4].startsWith("пар") ? "pairs" : "cm3";
   const second = how === "lower" ? /^либо\s+(\d+(?:[.,]\d+)?)/.exec(note)?.[1] : undefined;
   return { how, amount: number(m[1]), currency: m[2] === "евро" ? "EUR" : "USD", per: m[3] ? number(m[3]) : 1, unit, ...(second ? { second: number(second) } : {}) };
 }
@@ -993,41 +1106,66 @@ export type SpecificOpen = "engine" | "qty" | "rate";
  */
 export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who, uplift = 1, share = 1) {
   const t = lineOf(l.hs);
+  const valueRub = toRub(l.value, l.currency ?? s.currency) * uplift * share;
+  // the duty at a rate as the ЕТТ writes one: its percent on the value, its specific duty on the quantity at the Bank of
+  // Russia's rate, or both as it combines them
+  const at = (rate: number | null, note: string) => {
+    const spec = specificOf(rate, note), advalorem = ((rate ?? 0) / 100) * valueRub;
+    let duty: number | undefined = advalorem, open: SpecificOpen | undefined, minimumOpen: SpecificOpen | undefined, qty: number | undefined;
+    if (spec) {
+      qty = specificQty(l, spec.unit);
+      const specRub = qty !== undefined && hasRate(spec.currency) ? (toRub(spec.amount, spec.currency) * qty * share) / spec.per : undefined;
+      const why: SpecificOpen = spec.unit === "cm3" ? "engine" : qty === undefined ? "qty" : "rate";
+      if (spec.how === "only") { duty = specRub; open = specRub === undefined ? why : undefined; }
+      else if (spec.how === "plus") { duty = specRub === undefined ? undefined : advalorem + specRub; open = specRub === undefined ? why : undefined; }
+      // (the rate holds where the minimum can't be worked out: what is estimated is the least the line owes)
+      else if (spec.how === "min") { duty = specRub === undefined ? advalorem : Math.max(advalorem, specRub); minimumOpen = specRub === undefined ? why : undefined; }
+      else { const second = specRub === undefined ? undefined : Math.max(((spec.second ?? 0) / 100) * valueRub, specRub); duty = second === undefined ? undefined : Math.min(advalorem, second); open = second === undefined ? why : undefined; }
+    }
+    return { rate, note, spec, duty, open, minimumOpen, qty };
+  };
+  const ett = t ? at(t.rate, t.note) : undefined;
+  // a free trade agreement with the country the goods are of, on the day (the decision on its rates, ftaOn): its rate
+  // on the line, a discount off the ЕТТ's taking as much off its specific part; the ЕТТ's where that comes to less duty
+  // (each decision's point 2)
+  const deal = t && ett && !exempt ? ftaOn(t, l.origin, who?.day ?? homeDay(clock())) : undefined;
+  let own = ett, fta: { country: string; law: string; agreement: string; certificate: string; condition?: string } | undefined;
+  if (deal && ett) {
+    const { rate: r, condition } = ftaRate(deal.agreement, t!.code, Number((who?.day ?? homeDay(clock())).slice(0, 4)));
+    const off = typeof r === "object" && !Array.isArray(r) ? 1 - r.discount / 100 : undefined;
+    const x = r === "ETT" ? undefined : typeof r === "object" && !Array.isArray(r)
+      ? { ...ett, rate: ett.rate === null ? null : Math.round(ett.rate * off! * 100) / 100, note: scaledNote(ett.note, off!), duty: ett.duty === undefined ? undefined : ett.duty * off! }
+      : at(...ftaParts(r));
+    if (x && !(x.duty !== undefined && ett.duty !== undefined && ett.duty <= x.duty)) {
+      own = x;
+      fta = { country: deal.country, law: deal.agreement.law, agreement: deal.agreement.agreement, certificate: deal.agreement.certificate, ...(condition ? { condition } : {}) };
+    }
+  }
   // the EAEU's tariff preference (Договор о ЕАЭС ст. 36), on its document of origin: goods of a developing country that
   // the Commission's list covers pay 75% of the ЕТТ's rates, of a least developed one none. A line the list names only
   // in part ("из") is estimated at the full rates: whether the goods are the ones it names is customs' to say
   const group = originGroup(l.origin);
-  const pref = group !== "other" && t?.pref?.[group] === "whole" ? group : undefined, free = pref === "least";
-  const part = free || exempt ? 0 : pref === "developing" ? 0.75 : 1;
-  const valueRub = toRub(l.value, l.currency ?? s.currency) * uplift * share;
-  const spec = t ? specificOf(t.rate, t.note) : undefined;
-  const advalorem = ((t?.rate ?? 0) / 100) * valueRub;
-  let duty: number | undefined = t ? advalorem : undefined, open: SpecificOpen | undefined, minimumOpen: SpecificOpen | undefined, qty: number | undefined;
-  if (spec) {
-    qty = specificQty(l, spec.unit);
-    const specRub = qty !== undefined && hasRate(spec.currency) ? (toRub(spec.amount, spec.currency) * qty * share) / spec.per : undefined;
-    const why: SpecificOpen = spec.unit === "cm3" ? "engine" : qty === undefined ? "qty" : "rate";
-    if (spec.how === "only") { duty = specRub; open = specRub === undefined ? why : undefined; }
-    else if (spec.how === "plus") { duty = specRub === undefined ? undefined : advalorem + specRub; open = specRub === undefined ? why : undefined; }
-    // (the rate holds where the minimum can't be worked out: what is estimated is the least the line owes)
-    else if (spec.how === "min") { duty = specRub === undefined ? advalorem : Math.max(advalorem, specRub); minimumOpen = specRub === undefined ? why : undefined; }
-    else { const second = specRub === undefined ? undefined : Math.max(((spec.second ?? 0) / 100) * valueRub, specRub); duty = second === undefined ? undefined : Math.min(advalorem, second); open = second === undefined ? why : undefined; }
-  }
+  const pref = !fta && group !== "other" && t?.pref?.[group] === "whole" ? group : undefined;
+  // (none by their origin: a least developed country's goods under the preference, or an agreement's rate of nothing)
+  const free = pref === "least" || (!!fta && own?.duty === 0 && !own.spec);
+  const part = pref === "least" || exempt ? 0 : pref === "developing" ? 0.75 : 1;
   // an anti-dumping duty in force on the line's code and origin, on the same value, on top of the tariff's
   // (regulation/antidumping.ts): a tariff preference doesn't lift it, and whether an exemption covers it too is
   // customs' to decide, so it stays in the estimate
   const ad = who ? antiDumping(l.hs, l.origin, who.names, who.day) : undefined;
-  const rate = t?.rate === null || t?.rate === undefined ? 0 : Math.round(t.rate * part * 100) / 100;
+  const rate = own?.rate === null || own?.rate === undefined ? 0 : Math.round(own.rate * part * 100) / 100;
   return {
-    tariff: t, pref, free, rate, exempt: exempt && !free, specific: spec, open, minimumOpen, qty,
+    tariff: t, pref, fta, free, rate, note: own?.note ?? "", exempt: exempt && !free, specific: own?.spec, open: own?.open, minimumOpen: own?.minimumOpen, qty: own?.qty,
     agencies: agencyNames(t?.agencies ?? []), prohibited: t ? barredBy(t) : [], antiDumping: ad,
     /** the line's customs value in roubles, as the duty is worked out on it */
     valueRub: Math.round(valueRub * 100) / 100,
     /** the duty estimated (none where the line is left out: `open`, or no tariff line) */
-    rub: Math.round(((duty ?? 0) * part + ((ad?.rate ?? 0) / 100) * valueRub) * 1000) / 1000,
-    estimated: duty !== undefined,
+    rub: Math.round(((own?.duty ?? 0) * part + ((ad?.rate ?? 0) / 100) * valueRub) * 1000) / 1000,
+    estimated: own?.duty !== undefined,
   };
 }
+/** A specific duty as the ЕТТ writes it, a share of it: "0,3 евро за 1 кг" at 0.75, "0,225 евро за 1 кг". */
+const scaledNote = (note: string, f: number) => note.replace(SPECIFIC, (m, amount: string) => m.replace(amount, `${Math.round(number(amount) * f * 10000) / 10000}`.replace(".", ",")));
 /** Who made or sold the goods (the certificate of origin's producer, then the exporter) and the day, for the anti-dumping duties. */
 export type Who = { names: string[]; day: string };
 
@@ -1042,7 +1180,7 @@ export type Who = { names: string[]; day: string };
 /** A line's duty rate as the declaration sheet shows it: the ЕТТ's percentage, its specific duty as the ЕТТ writes it, or
  * both as it combines them; "?" where the estimate leaves the line out. */
 export const dutyRateText = (x: ReturnType<typeof dutyLine>) =>
-  `${x.specific?.how === "only" ? x.tariff!.note : `${x.rate}%${x.specific ? `, ${x.tariff!.note}` : ""}`}${!x.tariff || !x.estimated ? "?" : ""}`;
+  `${x.specific?.how === "only" ? x.note : `${x.rate}%${x.specific ? `, ${x.note}` : ""}`}${!x.tariff || !x.estimated ? "?" : ""}`;
 /** The line's estimate is short of the duty it may owe: no tariff line, no specific duty worked out, or a minimum not checked. */
 export const dutyUnsure = (x: ReturnType<typeof dutyLine>) => !x.free && (!x.tariff || !x.estimated || !!x.minimumOpen);
 

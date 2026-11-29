@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { agencyChecks, PLAN_RULES, suggestPath } from "@core/agency";
-import { RULES } from "@core/catalog";
+import { originGroup, RULES } from "@core/catalog";
 import { CHECK_LAW } from "@core/check-law";
 import { LIBRARY } from "@core/library";
 import { GROUPS } from "@core/conformity";
@@ -15,6 +15,7 @@ import * as LISTS from "@core/regulation/lists";
 import { seed } from "@core/seed";
 import { spellOut } from "@core/spell";
 import { SOURCES } from "../src/regulation/sources";
+import { lineOf, setTariff, type TariffData } from "@core/tariff";
 
 // The regulatory corpus holds together (docs/adr/0025): every citation a rule makes names an instrument Sila lists, and
 // where Sila holds its text, an article that text has; every instrument whose text Sila holds has its file and its
@@ -136,7 +137,10 @@ const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public
 const ROWS = (code: string) => (TARIFF.conformityOf?.[code] ?? "").split(",").filter(Boolean).map((i) => TARIFF.conformityRows![Number(i)]).map(([reg, item, , doc]) => ({ key: `${reg}#${item ?? ""}#${doc}`, doc }));
 // (the EAEU's tariff preferences on a line: "D" the developing countries' list, "L" the least developed ones', lower case in part)
 const prefOf = (m?: string): TariffLine["pref"] => (m ? { ...(/d/i.test(m) ? { developing: /D/.test(m) ? "whole" as const : "part" as const } : {}), ...(/l/i.test(m) ? { least: /L/.test(m) ? "whole" as const : "part" as const } : {}) } : undefined);
-const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}), ...(TARIFF.pref?.[l[0]] ? { pref: prefOf(TARIFF.pref[l[0]]) } : {}), ...(TARIFF.conformityOf?.[l[0]] ? { listed: ROWS(l[0]) } : {}) }));
+// (and the free trade agreements whose rate on a line is below the ЕТТ's, as tariff.ts works them out)
+setTariff(JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as TariffData);
+const LINES: TariffLine[] = TARIFF.lines.map((l) => ({ code: l[0], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: TARIFF.decrees[l[8]] } : {}), ...(TARIFF.pref?.[l[0]] ? { pref: prefOf(TARIFF.pref[l[0]]) } : {}), ...(TARIFF.conformityOf?.[l[0]] ? { listed: ROWS(l[0]) } : {}),
+  ...(lineOf(l[0])?.fta ? { fta: lineOf(l[0])!.fta } : {}) }));
 const under = (p: string) => LINES.filter((l) => l.code.startsWith(p));
 const codesOf = (t: Trigger): string[] => ("hs" in t ? [...t.hs] : "all" in t ? t.all.flatMap(codesOf) : "any" in t ? t.any.flatMap(codesOf) : "not" in t ? codesOf(t.not) : []);
 /** a text the Russian platform shows: in Russian (Cyrillic), never left in English */
@@ -152,8 +156,11 @@ describe("the registry's connections", () => {
   });
 
   it("every requirement that reads the goods fires on some line, by sea, land or air, from an origin it names before it ends", () => {
+    // (and from each country a requirement names, a free trade agreement's partner among them, by its own group)
+    const named = (t: Trigger): string[] => ("country" in t ? [...t.country] : "all" in t ? t.all.flatMap(named) : "any" in t ? t.any.flatMap(named) : "not" in t ? named(t.not) : []);
     const files: FileFacts[] = [{ originGroup: "other", mode: "sea", on: "2027-06-01" }, { originGroup: "developing", mode: "land", on: "2027-06-01" }, { originGroup: "other", mode: "air", firstImport: true, on: "2027-06-01" },
-      { originGroup: "other", mode: "sea", origin: "DE", on: "2026-11-01" }];
+      { originGroup: "other", mode: "sea", origin: "DE", on: "2026-11-01" },
+      ...[...new Set(REQUIREMENTS.flatMap((r) => named(r.when)))].map((c): FileFacts => ({ originGroup: originGroup(c), mode: "sea", origin: c, on: "2026-11-01" }))];
     const dead = REQUIREMENTS.filter((r) => readsLines(r.when) && !LINES.some((l) => files.some((f) => meets(r.when, l, f) === true))).map((r) => r.id);
     expect(dead).toEqual([]);
   });

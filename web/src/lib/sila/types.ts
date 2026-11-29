@@ -290,7 +290,10 @@ export const RULE_OWNERS = [...PROFILES, "broker", "agent", "freight"] as const;
 export type RuleOwner = (typeof RULE_OWNERS)[number];
 /** A document of origin's form: a certificate on form A, the exporter's declaration of origin on the commercial documents
  * (both for the EAEU's tariff preference, Решение Совета ЕЭК № 60, пп. 24, 32), or a general certificate of origin. */
-export const COO_FORMS = ["a", "declaration", "general"] as const;
+/** A document of origin's form: a certificate on form A (the system of preferences), a declaration of origin, a general
+ * certificate, or the certificate on the form a free trade agreement sets (its name by the goods' country, catalog.ts
+ * ftaCooName). */
+export const COO_FORMS = ["a", "declaration", "general", "agreement"] as const;
 export type CooForm = (typeof COO_FORMS)[number];
 /** Where the goods come from, as the EAEU's tariff preferences group origins (Договор о ЕАЭС ст. 36): a developing
  * country, a least developed one, both users of the Union's system of preferences, or any other. */

@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (177)
+## To the broker (179)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -129,7 +129,11 @@ for the file's particulars.
 | {name} sent you the certificate of analysis · {file} |  | released |
 | {name} sent you the certificate of conformity (EAEU technical regulations) · {file} |  | released |
 | {name} sent you the certificate of origin · {file} |  | released |
+| {name} sent you the certificate of origin, form {ref} · {file} | Горизонт Трейд направила вам: сертификат о происхождении товара формы СТ-{n} · {file} | released |
 | {name} sent you the certificate of origin, form A · {file} |  | released |
+| {name} sent you the certificate of origin, form EAE · {file} | Горизонт Трейд направила вам: сертификат о происхождении товара формы EAE · {file} | released |
+| {name} sent you the certificate of origin, form EAM · {file} | Горизонт Трейд направила вам: сертификат о происхождении товара формы EAM · {file} | released |
+| {name} sent you the certificate of origin, form EAV · {file} | Горизонт Трейд направила вам: сертификат о происхождении товара формы EAV · {file} | released |
 | {name} sent you the certificate of state registration ({name}) · {file} |  | released |
 | {name} sent you the charter party bill of lading · {file} |  | released |
 | {name} sent you the CITES permit · {file} |  | released |
@@ -376,7 +380,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (266)
+## To the importer (268)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -519,10 +523,14 @@ for the file's particulars.
 | Certificate of origin needs correction · {file} |  | correction, update |
 | Certificate of origin sent back to {name} · {file} |  | notice only |
 | Certificate of origin submitted · {file} |  | received |
+| Certificate of origin, form {ref} submitted · {file} | Сертификат о происхождении товара формы СТ-{n}: представлено · {file} | received |
 | Certificate of origin, form A corrected · {file} |  | update |
 | Certificate of origin, form A needs correction · {file} |  | correction, update |
 | Certificate of origin, form A sent back to {name} · {file} |  | notice only |
 | Certificate of origin, form A submitted · {file} |  | received |
+| Certificate of origin, form EAE submitted · {file} | Сертификат о происхождении товара формы EAE: представлено · {file} | notice only |
+| Certificate of origin, form EAM submitted · {file} | Сертификат о происхождении товара формы EAM: представлено · {file} | notice only |
+| Certificate of origin, form EAV submitted · {file} | Сертификат о происхождении товара формы EAV: представлено · {file} | notice only |
 | Certificate of state registration needs correction · {file} |  | correction, update |
 | Charter party bill of lading submitted · {file} |  | received |
 | Charter party bill of lading: {name} sends it · {file} |  | notice only |

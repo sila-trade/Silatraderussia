@@ -52,6 +52,9 @@ for it in items:
     stack.append((lvl, nm, code))
     if len(code) != 10: continue
     rate, spec = base_rate(it["rate"])
+    # (a duty per square metre, "евро за 1 м²": its "2" is set above the line, read with the superscripts)
+    if re.search(r"за 1 м$", spec) and any(x.strip() == "2" for x in it["notes"]):
+        spec += "²"
     refs = [re.sub(r"[)\s]", "", x).replace("C", "С") for x in it["notes"]]
     refs = [r for r in refs if re.fullmatch(r"\d+С", r)]
     for r in refs:

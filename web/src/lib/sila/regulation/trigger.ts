@@ -25,8 +25,11 @@ export type Trigger =
    * users of the Union's system of preferences), or any other */
   | { origin: OriginGroup }
   /** a line the list of preferential goods covers for the goods' origin (Решение Совета ЕЭК от 13.01.2017 № 8): wholly,
-   * or in part where the list names the heading "из" */
+   * or in part where the list names the heading "из"; not one declared under a free trade agreement instead */
   | { preference: true }
+  /** a line a free trade agreement with the goods' country of origin sets a rate below the ЕТТ's for, on the day the
+   * goods arrive (tariff.ts ftaOn), and the system of preferences doesn't take more off */
+  | { fta: true }
   /** the goods' country of origin is one of these (ISO 3166 codes): a ban or a measure on named countries */
   | { country: string[] }
   /** the instrument is in force, on the day the goods arrive (today while that isn't known), from this Moscow day (YYYY-MM-DD) */
@@ -40,7 +43,7 @@ export type Trigger =
 
 /** A goods line as a trigger reads it (tariff.ts TnvedLine has these). */
 export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">>;
-  listed?: { key: string; doc: "certificate" | "declaration" }[] };
+  listed?: { key: string; doc: "certificate" | "declaration" }[]; fta?: Record<string, { from: string; gsp?: true }> };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
  * arrive, or today's. */
 export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; on?: string };
@@ -60,8 +63,9 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   if ("preference" in t) {
     const g = file.originGroup;
     if (!line || !g) return undefined;
-    return g !== "other" && !!line.pref?.[g];
+    return g !== "other" && !!line.pref?.[g] && !underAgreement(line, file);
   }
+  if ("fta" in t) return line && file.origin ? underAgreement(line, file) : undefined;
   if ("country" in t) return file.origin ? t.country.includes(file.origin) : undefined;
   if ("from" in t) return file.on ? file.on >= t.from : undefined;
   if ("mode" in t) return file.mode ? t.mode.includes(file.mode) : undefined;
@@ -78,9 +82,15 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   return v === undefined ? undefined : !v;
 }
 
+/** The line's goods of the file's origin are declared under the agreement with that country, on the day (tariff.ts ftaOn). */
+const underAgreement = (line: TariffLine, file: FileFacts) => {
+  const m = file.origin ? line.fta?.[file.origin] : undefined;
+  return !!m && !m.gsp && (file.on ?? "") >= m.from;
+};
+
 /** The trigger reads the goods lines (rather than only what the file says). */
 export function readsLines(t: Trigger): boolean {
-  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t) return true;
+  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t || "fta" in t) return true;
   if ("all" in t) return t.all.some(readsLines);
   if ("any" in t) return t.any.some(readsLines);
   if ("not" in t) return readsLines(t.not);

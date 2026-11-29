@@ -151,6 +151,6 @@ export const ENTRY_UI = {
 } as const;
 
 /** Who issues a document of origin of this form: a certificate on form A, the authorised body of the country the goods are
- * of (Решение Совета ЕЭК № 60, п. 27); a declaration of origin, the producer, seller or consignor there (п. 34); a general
+ * of (Решение Совета ЕЭК № 60, п. 27), as one on a free trade agreement's form is (its rules of origin); a declaration of origin, the producer, seller or consignor there (п. 34); a general
  * certificate, a chamber or authority, as its country has it (Indonesia's is the Ministry of Trade's; manual run 14, M156). */
-export const originIssuerLabel = (form?: string) => (form === "a" ? ENTRY_UI.issuedByTheAuthorisedBody : form === "declaration" ? ENTRY_UI.madeOutByTheExporter : ENTRY_UI.issuedByTheChamberOrAuthority);
+export const originIssuerLabel = (form?: string) => (form === "a" || form === "agreement" ? ENTRY_UI.issuedByTheAuthorisedBody : form === "declaration" ? ENTRY_UI.madeOutByTheExporter : ENTRY_UI.issuedByTheChamberOrAuthority);

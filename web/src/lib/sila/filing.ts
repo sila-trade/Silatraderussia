@@ -5,10 +5,9 @@ import { withVersion } from "./doc-words";
 import { inLangOf, listBi, termsIn, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
 import { CARRIAGE_TYPES, COUNTRY, docNamed, docOn, MODE, PACKAGE_KINDS, paymentOf, POSTS, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agentRoleOf, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { agentRoleOf, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, SALE_CHECKS } from "./view";
-import { clock } from "./env";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
@@ -69,7 +68,7 @@ export function dutyOnFiling(st: State, s: Shipment): Bi {
  * is between the two and stands for none of the file's.
  */
 export function makers(st: State, s: Shipment): (l: Pick<Line, "part">, at?: number) => Who {
-  const day = new Date(clock()).toISOString().slice(0, 10), name = (o?: string) => (o ? st.orgs[o]?.name.en : undefined);
+  const day = declaredOn(s), name = (o?: string) => (o ? st.orgs[o]?.name.en : undefined);
   const asked = new Set(s.checklist.filter(isAsk).map((i) => rowDocId(i)));
   const certs = currentDocs(st, s).filter((id) => !asked.has(id)).map((id) => st.docs[id]).filter((d): d is Doc => d?.type === "COO");
   const one = suppliersOf(s).length < 2;
@@ -150,10 +149,11 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
     return tx(`${fmtHome(est.rub, "en")}, the lines exempt under ${inSentence(named.en)} ${ex.ref} left out`, `${fmtHome(est.rub, "ru")} — без строк, освобожденных по основанию «${ruOf(named)}» ${ex.ref}`);
   }
   // 0% on every line in the tariff (and no preference behind it): nothing to convert
-  if (est.each.every((x) => x.tariff && !x.pref && !x.specific && x.rate === 0)) return tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные");
-  if (!est.each.some((x) => x.pref)) return !est.rated ? undefined : est.rub === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные") : fmtHome(est.rub, lang);
-  // goods under the EAEU's tariff preference: the duty with it as far as the document of origin bears it out (none on a
-  // least developed country's goods, whatever the invoice's currency: no rate needed to say so), without it otherwise
+  if (est.each.every((x) => x.tariff && !x.pref && !x.fta && !x.specific && x.rate === 0)) return tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные");
+  if (!est.each.some((x) => x.pref || x.fta)) return !est.rated ? undefined : est.rub === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные") : fmtHome(est.rub, lang);
+  // goods under the EAEU's tariff preference, or a free trade agreement's rates: the duty with it as far as the document of
+  // origin bears it out (none on a least developed country's goods, or at an agreement's rate of nothing, whatever the
+  // invoice's currency: no rate needed to say so), without it otherwise
   const coo = docOf(st, s, "COO"), claim = originClaim(st, s), met = !claim || claim.state === "pass" || claim.state === "warn";
   const free = est.each.every((x) => x.free);
   if (!est.rated && !(met && free)) return undefined;
@@ -210,7 +210,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const means = s.mode === "sea" ? [tr?.vessel, tr?.voyage].filter(Boolean).join(" · ")
     : s.mode === "air" ? tr?.flight ?? "" : tr?.plate ?? "";
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
-  const pref = est.each.some((x) => x.pref);
+  const pref = est.each.some((x) => x.pref || x.fta);
   // (the totals the declaration states: its items' as filing.ts packedLines reads them, one reading for the header and the
   // lines; manual run M10: a bulk header of 25,012,400 kg over lines at 0 kg)
   const packedAll = packedLines(st, s, goodsLines(st, s));

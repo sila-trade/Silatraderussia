@@ -554,6 +554,9 @@ const REGULATED: Record<string, string[]> = {
   // wine: the importer's licence and the federal special marks (Росалкогольтабакконтроль, 171-ФЗ ст. 12, 18)
   wine: ["2204210600"],
 };
+// goods each free trade agreement's partner sells at a rate its decision sets at nothing: degras of Vietnam and Serbia,
+// fluorspar of Mongolia, molasses of the UAE (ru-tariff.json "fta")
+const FTA_WALKS: [string, string][] = [["VN", "1522001000"], ["RS", "1522001000"], ["MN", "2529210001"], ["AE", "1703900000"]];
 const REG_DIMS = { goods: Object.keys(REGULATED), carriage: Object.keys(CARRIAGE), seller: Object.keys(SELLERS), pay: Object.keys(PAYS), agencies: ["seed", "all"], arrival: ["2026", "2027"] };
 // (a credit is issued for a shipment in this walk's months: a 2027 arrival is walked on the other payments)
 const regValid = (c: Combo) => VALID.slice(0, 4).every(([ks, f]) => ks.some((k) => c[k] === undefined) || f({ ...c, post: c.post ?? regPost(c) }))
@@ -3663,8 +3666,9 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     installServerEnv(); loadTariffFile(tariffPath());
     const walked = [...REG_PAIRS.map((c) => [c, REGULATED[c.goods]] as const), ...[...picked, ...PAIRS].map((c) => [{ ...c, arrival: "2026" }, GOODS[c.goods]] as const)];
     const hit = new Set(REQUIREMENTS.filter((r) => walked.some(([c, codes]) => { const { kw, facts } = factsOfCombo(c, codes); return !!kw && fileMeets(r.when, kw, facts) === true; })).map((r) => r.id));
-    // (the embargo by the walk of food of an origin it names, below)
+    // (the embargo by the walk of food of an origin it names, below; each agreement by the walk of its partner's goods)
     for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "0201300004" }]), { mode: "sea", origin: "DE", originGroup: "other", on: "2026-10-31" }) === true) hit.add(r.id);
+    for (const [cc, code] of FTA_WALKS) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
     expect(REQUIREMENTS.filter((r) => !hit.has(r.id)).map((r) => r.id)).toEqual([]);
   });
   (SHARE === 1 ? it : it.skip)("food of an origin the embargo names opens a file with the embargo as a condition, its decree named; walked to the end, nothing of Sila's holds it", () => {
@@ -3673,6 +3677,13 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     const c = file().checks.find((x) => x.key === "conditions");
     expect(c?.state).toBe("warn");
     expect(c?.detail.ru).toMatch(/№ 778/);
+  });
+  // goods of each free trade agreement's partner, at a rate its decision sets below the ЕТТ's: the certificate on the form
+  // the agreement sets is asked, and the walk goes to the end (Iran's comes with the walks from Tabriz)
+  for (const [cc, code] of FTA_WALKS) (SHARE === 1 ? it : it.skip)(`goods of ${cc} under its free trade agreement ask the certificate on its form; walked to the end`, () => {
+    lineOrigin = cc;
+    walk(`reg-fta-${cc}`, { ...PAYS.open, mode: "sea", billKind: "paper", post: "spb", exporter: "ningbo", country: cc, incoterm: "CIF Saint Petersburg", codes: [code] }, "as-told", SETUP);
+    expect(file().checklist.find((i) => i.type === "COO")?.rule).toBe(`O-COO-${cc}`);
   });
   const label = (c: Combo) => [c.goods, c.pay, c.carriage, `from ${c.seller}`, c.agencies === "all" ? "every agency" : "", c.arrival === "2027" ? "arrives 2027" : ""].filter(Boolean).join(", ");
   for (const c of sampled(REG_PAIRS).filter((_, i) => SAMPLE || i % SHARES === SHARE - 1)) it(label(c), () => {

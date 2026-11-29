@@ -117,10 +117,13 @@ the file with `COMMANDS.createShipment`, then `COMMANDS.acceptShipment` by the b
 | Route | `createShipment` | Documents asked for (who sends them) |
 |---|---|---|
 | Sea | `mode: "sea", post: "spb", incoterm: "CIF Saint Petersburg", billKind: "swb"` | INV, PROFORMA, BL (a sea waybill), INSCERT (ningbo); CONTRACT, MANDATE, COC (gorizont); DO (tpartner) |
-| Air | `mode: "air", post: "airport", incoterm: "CPT Moscow"` | INV, PROFORMA, AWB (ningbo); CONTRACT, MANDATE, COC (gorizont); DO (tpartner) |
+| Air | `mode: "air", post: "airport", incoterm: "CPT Moscow"` | INV, PROFORMA, AWB (ningbo); CONTRACT, MANDATE, COC (gorizont) |
 | Road | `mode: "land", post: "pogranichny", incoterm: "DAP Moscow"` | INV, PROFORMA, CMR (ningbo); CONTRACT, MANDATE, COC (gorizont) |
 
-None of the three asks for a packing list.
+Each asks for the packing list with the invoice (ст. 108 п. 2). It comes off once an invoice gives each line's packages,
+gross and net weight and marks, except for food, a credit that calls for it, or a partial shipment. By air there is no
+delivery order: the terminal releases the goods on customs' electronic release notice, against the air waybill and a
+power of attorney.
 
 **The documents.** Build each one from the templates in `server/scripts/reader-forms-ru.mjs`: the certificate of
 conformity on its Decision 293 form, the CMR's 24 boxes, IATA's air waybill, a carrier's bill of lading, a Chinese
@@ -174,9 +177,9 @@ to type; the refusals; and for each run, the checks expected against the checks 
   «Горизонт Трейд») matched no company, because the form compared Latin letters only. Fixed at the root: one matcher
   (`parties.ts printedParty`, `sameCompany`) compares every name a company has, in English and Russian, sets the
   Russian legal forms aside (`legal-forms.ts`), and matches by the ИНН or ОГРН printed beside a name.
-- The packing list isn't missing. It is asked as soon as an invoice comes in that doesn't give each line's packages,
-  gross and net weight and its marks (ТК ЕАЭС ст. 108 п. 2). The `weights` check then compares it with the transport
-  document, or compares the invoice where the invoice carries them. Run on sea, air and road, both ways.
+- The packing list isn't missing. It is asked with the invoice, and comes off once an invoice gives each line's
+  packages, gross and net weight and its marks (ТК ЕАЭС ст. 108 п. 2). The `weights` check then compares it with the
+  transport document, or compares the invoice where the invoice carries them. Run on sea, air and road, both ways.
 
 ## 5. Each configuration under Russian law: the review of 29 November
 
@@ -208,6 +211,11 @@ another market: no legalisation, no chamber's attestation, no other country's cu
 | By sea and air the broker was told the declaration "is approved and filed against the delivery order" (69 of 85 walks) | `plan.ts` ignored `HOME.declaration.againstOrder`, false in Russia | the sentence follows the setting: the declaration is filed without it (ст. 104, 114) |
 | A car (8703) was asked a certificate of conformity beside its ОТТС | the Commission's ТР ТС 010/2011 list names vehicle codes, and the conformity marks took them whole | wheeled vehicles' conformity is the type approval (ТР ТС 018/2011; ТР ТС 010/2011 art. 1 p. 4 leaves them out): 560 lines, `lists.ts ROAD_VEHICLES`; a special vehicle (8705) keeps the certificate for its machinery |
 | Wine and spirits were asked for nothing beyond the invoice | no requirement for alcohol | the importer's licence (171-ФЗ ст. 18) and the federal special marks applied for through ЕГАИС before import (ст. 12), for wine, vermouth and spirits, not for beer or cider |
+| By air the airline's agent was asked for a delivery order | the sea's step carried over | none by air: the terminal releases the goods on customs' electronic release notice, against the air waybill and a power of attorney (Moscow Cargo's rules) |
+| A Chinese supplier was asked for the packing list after its invoice, a second request | the list was asked only once an invoice lacked the weights | asked with the invoice; it comes off once the invoice carries each line's packages, weights and marks (ст. 108 п. 2) |
+| A code a conformity list names "из" was marked as if every good under it were on the list (3,407 lines) | the marks took the list's codes whole | the list's rows by their products' names (`tariff.ts ListedRow`); the importer can answer that its goods aren't the row's products, recorded with who said it |
+| Goods of Vietnam, Serbia, Iran, Mongolia and the UAE were estimated at the full rate, with no certificate asked | the duty knew only the developing-country preference | each agreement's decision on its rates and its list (`ru-tariff.json` "fta", `scripts/tariff/ru/fta.py`): the agreement's rate where it is below the ЕТТ's, the ЕТТ's where it comes to less (each decision's point 2), from the day it applies, the UAE's for each year; the system of preferences where it takes more off. The certificate on the agreement's form (EAV, СТ-3, СТ-2, EAM, EAE) or its declaration of origin, checked as form A is: form, issue, 12 months, direct consignment (`regulation/fta.ts`) |
+| Carpets' duty (5701–5705, per square metre) was read as per running metre | the tariff build dropped the ² set above the line | the build keeps it; a carpet invoiced in m² is estimated, one in running metres is left out and says why |
 
 **Open, in order of weight:**
 
@@ -215,23 +223,17 @@ another market: no legalisation, no chamber's attestation, no other country's cu
    main import routes. The platform has sea, air and road only: the SMGS waybill exists as a document, but no file can
    be opened by rail, with its border stations, its railway's preliminary information and its station's delivery. A
    mode of its own, through every rule, step, screen and walk.
-2. **Free trade agreements aren't applied.** The agreements with Vietnam, Serbia and Iran and the CIS agreement are in
-   the law library, but the duty and the certificate of origin know only the developing-country preference (form A).
-   Their goods are estimated at the full rate, and no certificate (EAV, СТ-1, the agreement's own) is asked. Each
-   agreement's schedule, as data.
-3. **Codes a conformity list names only in part** ("из 6109") are marked as if the list covered every good under them
-   (`scripts/tariff/ru/conformity_marks.py`): 3,407 of 6,961 marked lines. Usually right (adult T-shirts under ТР ТС
-   017/2011 are listed "из 6109"), sometimes too wide. A way for the importer to answer "the goods aren't those the list
-   names", as state registration already has.
+2. **The CIS free trade area** (the treaty of 18 October 2011, its certificate СТ-1 under the rules of 20 November 2009)
+   and Russia's bilateral agreements (Azerbaijan, Turkmenistan) aren't applied yet: goods of Tajikistan, Uzbekistan and
+   the others are estimated at the full rate. Each with its exemptions (Annex 1), the suspensions (Ukraine, Указ № 628
+   of 2015) and Russia's duties on Moldovan goods.
+3. **The agreements' tariff quotas** (Vietnam's long-grain rice, Iran's and Serbia's listed goods) and their conditions
+   (Vietnam's sports footwear, Serbia's named cheeses, the UAE's refined bars) are said with the rate the list sets, not
+   estimated at the quota's or the condition's rate.
 4. **The food embargo is a warning, not a stop** (ПП РФ № 778): its exceptions (seed, pedigree animals, lactose-free
-   dairy for diets, baby-food ingredients) are customs' and the Ministry's to apply. Curd from Germany runs through the
-   whole file with only the warning.
-5. **A delivery order by air:** Russian air cargo is handed out of the temporary storage warehouse after release, on
-   the air waybill and a power of attorney; the platform asks the airline's agent for a delivery order, as by sea.
-   Needs a broker's confirmation of practice at Sheremetyevo before it changes.
-6. **The packing list is asked after the invoice**, so a Chinese supplier, whose invoice rarely gives each line's
-   weights, is asked twice. Legally right (ст. 108 п. 2); asking for both together is the owner's call.
-7. **Preliminary information** is shown by road; by sea and air it is the carrier's filing (ст. 11) and the file says
+   dairy for diets, baby-food ingredients) are customs' and the Ministry's to apply. Kept so, on the owner's word:
+   customs decides, Sila warns.
+5. **Preliminary information** is shown by road; by sea and air it is the carrier's filing (ст. 11) and the file says
    nothing of it.
 
 ## 6. The way to a consolidated platform
@@ -253,4 +255,3 @@ from their issuers before the goods leave and checks them against each other (`r
 2. CI's release run (step 2).
 3. A rail mode, and with it the rail waybill's further fields (section 5, open 1; step 5).
 4. Russian hosting, the legal entity and counsel (step 4).
-5. Whether the packing list is asked with the invoice rather than after it (section 5, open 6).

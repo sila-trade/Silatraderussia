@@ -27,6 +27,7 @@ export function triggerText(t: Trigger): Bi {
     : t.origin === "least" ? b("goods of a least developed country using the EAEU's tariff preferences", "товары, происходящие из наименее развитой страны — пользователя системы тарифных преференций ЕАЭС")
     : b("goods of a country outside the EAEU's tariff preferences", "товары, происходящие из страны, не являющейся пользователем системы тарифных преференций ЕАЭС");
   if ("preference" in t) return b("Lines the list of preferential goods covers for the goods' origin", "Позиции, включенные в перечень преференциальных товаров для страны происхождения");
+  if ("fta" in t) return b("Lines a free trade agreement with the goods' country of origin sets a rate below the Common Customs Tariff's for", "Позиции, по которым соглашение о свободной торговле со страной происхождения устанавливает ставку ниже ставки ЕТТ ЕАЭС");
   if ("country" in t) { const n = t.country.map((c) => COUNTRY[c] ?? b(c)); return b(`goods of ${listIn(n.map((x) => x.en), "en", { and: false })}`, `товары из: ${listIn(n.map((x) => x.ru ?? x.en), "ru", { and: false })}`); }
   if ("from" in t) return fragment(msg("regulation.triggerText.2", { from: { date: t.from } }));
   if ("mode" in t) return b(`by ${listIn(t.mode.map((m) => MODE[m].en), "en", { or: true })}`, `транспорт: ${listIn(t.mode.map((m) => MODE[m].ru ?? MODE[m].en), "ru", { or: true })}`);

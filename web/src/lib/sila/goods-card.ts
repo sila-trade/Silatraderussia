@@ -19,7 +19,7 @@ export function dutyCard(st: State, s: Shipment, org: string, ws?: string, ready
   const lines = inv && rowDoc(st, inv)?.lines?.length ? goodsLines(st, s) : [];
   if (!lines.length) return { waiting: goodsWaitingWords(st, s) };
   // the duty as the declaration sheet estimates it; under the tariff preference only once the document of origin backs it
-  const est = sheetDuty(st, s), claim = est.each.some((x) => x.pref) ? originClaim(st, s) : undefined;
+  const est = sheetDuty(st, s), claim = est.each.some((x) => x.pref || x.fta) ? originClaim(st, s) : undefined;
   const unbacked = claim && claim.state !== "pass" && claim.state !== "warn" && claim.stake > 0 ? claim.stake : 0;
   const gap = dutyOf(s) && est.rated ? dutyGap(dutyOf(s)!.amount, est.rub) : undefined;
   return {
@@ -27,7 +27,7 @@ export function dutyCard(st: State, s: Shipment, org: string, ws?: string, ready
     data: { lines, est },
     rows: est.each.map((x, i) => ({
       short: !isTariffCode(lines[i].hs) ? shortCodeWords(lines[i].hs) : undefined,
-      specific: x.specific ? specificDutyWords(x.tariff?.note ?? "", x) : undefined,
+      specific: x.specific ? specificDutyWords(x.note, x) : undefined,
       antiDumping: x.antiDumping ? antiDumpingSaid(x.antiDumping) : undefined,
     })),
     claim: unbacked > 0 ? { fails: claim!.state === "fail", words: claim!.state === "fail" ? claimWords(unbacked, claim!.problems) : claimWords(unbacked) } : undefined,

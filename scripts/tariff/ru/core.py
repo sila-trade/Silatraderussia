@@ -15,6 +15,9 @@ used = sorted({int(i) for c in codes if c in d.get("conformityOf", {}) for i in 
 at = {i: n for n, i in enumerate(used)}
 core["conformityRows"] = [d["conformityRows"][i] for i in used]
 core["conformityOf"] = {c: ",".join(str(at[int(i)]) for i in d["conformityOf"][c].split(",")) for c in sorted(codes) if c in d.get("conformityOf", {})}
+# (every free trade agreement, with the entries of its list over the core lines: a code covers the lines under it)
+core["fta"] = {cc: {**{k: v for k, v in a.items() if k != "list"}, "list": {k: v for k, v in a["list"].items() if any(c.startswith(k) for c in codes)},
+                    **({"part": [k for k in a["part"] if any(c.startswith(k) for c in codes)]} if a.get("part") else {})} for cc, a in d.get("fta", {}).items()}
 open("web/src/lib/sila/tariff-core.ts", "w").write('''import type { TariffData } from "./tariff";
 
 // Generated from public/data/ru-tariff.json (scripts/tariff/ru/core.py): the tariff lines the files on Sila use, so they

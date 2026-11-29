@@ -40,7 +40,7 @@ export const afterImportWords = (a: { amount: number; currency: string }): { lin
 /** A line's code that isn't the ТН ВЭД's ten digits. */
 export const shortCodeWords = (hs: string): Bi => renderBi(msg("goods.goodsWaitingWords.4", { length: { code: `${hs.length}` } }));
 // (a specific duty's unit as a quantity says it)
-const SPECIFIC_UNIT: Record<SpecificUnit, Bi> = { kg: b("kg", "кг"), pairs: b("pairs", "пар"), litre: b("l", "л"), metre: b("m", "м"), unit: b("pcs", "шт"), cm3: b("cm³", "см³") };
+const SPECIFIC_UNIT: Record<SpecificUnit, Bi> = { kg: b("kg", "кг"), pairs: b("pairs", "пар"), litre: b("l", "л"), "m²": b("m²", "м²"), metre: b("m", "м"), unit: b("pcs", "шт"), cm3: b("cm³", "см³") };
 /**
  * A line's specific duty (tariff.ts specificOf) as the goods card says it: the quantity it was estimated on; or why it
  * wasn't (no engine volume on the file, no quantity in its unit, no rate for its currency), and for a minimum, that the

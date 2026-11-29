@@ -32,7 +32,25 @@ export type Source = {
   ignore?: RegExp[];
   /** the publisher's site answers only from inside the country: read once Sila runs there (or through a mirror) */
   homeOnly?: boolean;
+  /** a page's file links that count with its text, by their address: a list the publisher republishes in a new
+   * wording under a new file's name changes the page by that name alone */
+  files?: RegExp;
 };
+
+// (the Commission's page of each free trade agreement's rates: the decision, its list in its latest wording, the file's
+// name carrying the day it was consolidated, and the tariff quotas; scripts/tariff/ru/fta.py reads the list again)
+const FTA_PAGES: [cc: string, url: string, from: RegExp, title: Bi][] = [
+  ["VN", "https://eec.eaeunion.org/comission/department/catr/ttr/vietnam-pref.php", /^Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Социалистической Республики Вьетнам$/,
+    { en: "Preferential rates of duty on goods from Vietnam: the decision and its list", ru: "Преференциальные ставки пошлин на товары из Вьетнама: решение и перечень" }],
+  ["IR", "https://eec.eaeunion.org/comission/department/catr/ttr/iran-pref.php", /^Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Исламской Республики Иран$/,
+    { en: "Preferential rates of duty on goods from Iran: the decision and its list", ru: "Преференциальные ставки пошлин на товары из Ирана: решение и перечень" }],
+  ["RS", "https://eec.eaeunion.org/comission/department/catr/ttr/serbia-pref.php", /^Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Республики Сербия$/,
+    { en: "Preferential rates of duty on goods from Serbia: the decision and its list of exemptions", ru: "Преференциальные ставки пошлин на товары из Сербии: решение и перечень изъятий" }],
+  ["MN", "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/Mongolia/mongolia-pref.php", /^Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Монголии$/,
+    { en: "Preferential rates of duty on goods from Mongolia: the decision and its list", ru: "Преференциальные ставки пошлин на товары из Монголии: решение и перечень" }],
+  ["AE", "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/UAE/index.php", /^Объединенные Арабские Эмираты$/,
+    { en: "Rates of duty on goods from the United Arab Emirates: the decision and its list", ru: "Ставки пошлин на товары из Объединенных Арабских Эмиратов: решение и перечень" }],
+];
 
 const BASE: Source[] = [
   {
@@ -65,6 +83,8 @@ const BASE: Source[] = [
     url: "https://eec.eaeunion.org/comission/department/deptexreg/tr/TR_general.php",
     rules: ["G-COC", "G-DOCONF", "G-TYPE"],
   },
+  ...FTA_PAGES.map(([cc, url, from, title]): Source => ({ id: `eec-fta-${cc.toLowerCase()}`, publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" }, title, url,
+    rules: [`O-COO-${cc}`, `origin-fta-${cc.toLowerCase()}`], from, until: /^Министерство экономики Республики Армения$/, files: /\/Preferences\/[^"]+\.(pdf|docx?|xlsx?)$/i })),
 ];
 
 /** Where the corpus's texts are, as the server runs: the web export it serves (WEB_ROOT/law), or the repository's web/public/law. */
@@ -99,8 +119,9 @@ export function corpusSources(dir = lawDir()): Source[] {
       out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "pravo", homeOnly: true,
         api: `${PRAVO_API}redactions/?bpa=ebpi&t=${encodeURIComponent(JSON.stringify({ hash, ttl: 0 }))}` });
     else if (u.host === "docs.eaeunion.org") out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "eaeu" });
-    // (an act as the portal's publication service published it: its file, watched by its bytes)
-    else if (u.host === "publication.pravo.gov.ru" && t.source.files?.[0])
+    // (an act as the portal's publication service published it, or as the Commission's site keeps it: its file, watched
+    // by its bytes)
+    else if ((u.host === "publication.pravo.gov.ru" || u.host === "eec.eaeunion.org") && t.source.files?.[0])
       out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.files[0], rules, kind: "file" });
   }
   return out;
