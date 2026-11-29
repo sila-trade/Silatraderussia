@@ -157,11 +157,15 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     expect(offer("tpartner")).toBe("Ask the shipping agent for it");
   });
 
+  // (by sea, 29 November: by air no delivery order is asked in Russia, the terminal hands the goods out on customs' notice
+  // of their release, so none can be asked of an agent)
   it("an agent named by its company and e-mail is listed for the mode of the file it was named on (R13)", () => {
-    const id = open({ mode: "air", post: "airport", incoterm: "CPT Sheremetyevo Airport", billKind: undefined, forwarder: undefined, codes: ["8517620002"] });
-    COMMANDS.askForOrder(st, imp, id, { name: "SVO Air Cargo Handling t1", email: "kwi-t1@cargo.example", country: "RU" });
+    const id = open({ incoterm: "CFR Saint Petersburg", forwarder: undefined, codes: ["8517620002"] });
+    COMMANDS.askForOrder(st, imp, id, { name: "Baltic Line Agency", email: "do@baltic-agency.example", country: "RU" });
     const agent = st.orgs[file(id).agent!];
-    expect(agent).toMatchObject({ kind: "carrier", modes: ["air"] });
+    expect(agent).toMatchObject({ kind: "carrier", modes: ["sea"] });
+    const air = open({ mode: "air", post: "airport", incoterm: "CPT Sheremetyevo Airport", billKind: undefined, forwarder: undefined, codes: ["8517620002"] });
+    expect(() => COMMANDS.askForOrder(st, imp, air, { name: "SVO Air Cargo Handling", email: "t1@cargo.example", country: "RU" })).toThrow();
   });
 
   it("a broker ends its appointment mid-file: the file waits for a broker, and the importer is told to name another (R15)", () => {

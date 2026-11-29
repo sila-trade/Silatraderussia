@@ -96,21 +96,21 @@ describe("a paper bill's originals", () => {
 });
 
 describe("the agent at arrival", () => {
-  it("by air is the airline's cargo agent, named as such by whoever names it, and told the arrival, not a deadline", () => {
+  // (by air the airline's cargo agent issued a delivery order, as in the Gulf: at a Russian airport the terminal, a
+  // temporary storage warehouse, hands the goods out on customs' electronic notice of their release once its charges are
+  // paid, to the consignee on the air waybill or its representative; Moscow Cargo's rules for receiving cargo, 29 November)
+  it("by air there is none: the airport terminal hands the goods out on customs' notice of their release", () => {
     const id = open({ mode: "air", post: "airport", forwarder: undefined, billKind: undefined, incoterm: "CPT" });
-    file(id).eta = "2026-10-20T06:00:00.000Z";
-    COMMANDS.correctDetails(st, imp, id, { agent: { name: "Moscow Air Cargo Handling", email: "do@kach.example", country: "RU" } });
-    const agent = file(id).agent!;
-    expect(agent).toBeDefined();
-    expect(file(id).checklist.find((i) => i.type === "DO")?.owner).toBe(agent);
-    // paid on open account, no bank is named: the consignee's identity alone
-    expect(deliveredAgainst(file(id), st).en).toBe("the identity of the consignee the air waybill names");
-    expect(file(id).events.some((e) => /airline's cargo agent/.test(e.action.en))).toBe(true);
+    expect(file(id).agent).toBeUndefined();
+    expect(file(id).checklist.some((i) => i.type === "DO")).toBe(false);
+    expect(() => COMMANDS.correctDetails(st, imp, id, { agent: { name: "Moscow Air Cargo Handling", email: "do@kach.example", country: "RU" } }))
+      .toThrow(expect.objectContaining({ code: "no_agent_by_air" }));
   });
 
-  it("a forwarder in Russia issues the delivery order for its own air waybill", () => {
+  it("nor for a forwarder's own air waybill: the terminal releases the goods, not the forwarder", () => {
     const id = open({ mode: "air", post: "airport", billKind: undefined });
-    expect(file(id).agent).toBe("severput");
+    expect(file(id).agent).toBeUndefined();
+    expect(file(id).checklist.some((i) => i.type === "DO")).toBe(false);
   });
 
   it("by land there is none: the truck delivers to the consignee", () => {

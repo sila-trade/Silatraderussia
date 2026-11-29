@@ -42,7 +42,8 @@ describe("a transport document covering several invoices", () => {
     expect(inv2.label.en).toBe("Commercial invoice 2");
     // and keep it as the server names the file's documents again on every send
     nameItems(st, file(id));
-    expect(file(id).checklist.filter((i) => i.part === 2).map((i) => i.label.en)).toEqual(["Commercial invoice 2"]);
+    // (with its packing list, asked with it: ТК ЕАЭС ст. 108)
+    expect(file(id).checklist.filter((i) => i.part === 2).map((i) => i.label.en)).toEqual(["Commercial invoice 2", "Packing list 2"]);
     expect(inv2.owner).toBe(item(id, keyOf(id, "INV")).owner);
     const req = st.requests.find((r) => r.shipment === id && r.to === inv2.owner && r.state === "open")!;
     expect(req.keys).toEqual(expect.arrayContaining([inv2.key]));
@@ -50,10 +51,10 @@ describe("a transport document covering several invoices", () => {
     // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257; the owner, 31 October); where the file asks a
     // certificate whatever the invoice says, a chamber certifies
     // each invoice
-    expect(file(id).checklist.filter((i) => i.part === 2).map((i) => i.type)).toEqual(["INV"]);
+    expect(file(id).checklist.filter((i) => i.part === 2).map((i) => i.type)).toEqual(["INV", "PL"]);
     // the broker and the supplier may add one too; a third is numbered on
     COMMANDS.addInvoice(st, broker, id);
-    expect(file(id).checklist.filter((i) => i.part === 3).map((i) => i.type)).toEqual(["INV"]);
+    expect(file(id).checklist.filter((i) => i.part === 3).map((i) => i.type)).toEqual(["INV", "PL"]);
     expect(() => COMMANDS.addInvoice(st, { org: "severput", person: "p-x" }, id)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
@@ -64,12 +65,11 @@ describe("a transport document covering several invoices", () => {
     sent(1, { number: "NB-INV-1", total: 4000, lines: [{ ...line(400, 10), packages: 40, grossKg: 800, netKg: 760 }] });
     expect(file(id).checklist.some((i) => i.type === "PL" && !i.part)).toBe(false);
     COMMANDS.addInvoice(st, imp, id);
-    expect(file(id).checklist.filter((i) => i.part === 2).map((i) => i.type)).toEqual(["INV"]);
-    // the second doesn't: its packing list is asked, owed as its invoice is
+    expect(file(id).checklist.filter((i) => i.part === 2).map((i) => i.type)).toEqual(["INV", "PL"]);
+    // the second doesn't: its packing list, asked with it, stays asked, owed as its invoice is
     sent(2, { number: "NB-INV-2", total: 1500, lines: [line(100, 15)] });
     const pl2 = file(id).checklist.find((i) => i.type === "PL" && i.part === 2)!;
     expect([pl2.label.en, pl2.owner, pl2.state]).toEqual(["Packing list 2", "ningbo", "to_submit"]);
-    expect(file(id).events.some((e) => e.action.en.startsWith("Also needed: Packing list 2; the invoice doesn't give each line's packages and gross and net weight"))).toBe(true);
     // its packing list alone isn't the packing lists' whole: the weights don't compare it with the invoices
     send(id, pl2.key, { number: "NB-PL-2", packages: 10, grossKg: 200, lines: [{ ...line(100, 0, 0), packages: 10, grossKg: 200, netKg: 190 }] });
     expect(check(id, "weights").docs).not.toContain(pl2.doc);

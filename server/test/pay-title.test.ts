@@ -124,8 +124,9 @@ beforeEach(() => {
 describe("payment and title, every combination", () => {
   for (const pay of Object.keys(PAYS) as Pay[]) for (const form of Object.keys(FORMS) as Form[]) it(`${pay}, ${form}`, () => {
     const d = { ...PAYS[pay], ...FORMS[form] }, byBank = pay === "lc" || pay === "dp" || pay === "da";
-    // by sea and air the shipping agent issues the delivery order; an eBL paid in advance names none (surrendered to the line)
-    const agent = d.mode !== "land" && !(pay === "advance" && form === "ebl");
+    // by sea the shipping agent issues the delivery order; an eBL paid in advance names none (surrendered to the line); by
+    // air the airport terminal hands the goods out on customs' notice of their release, by road the truck delivers
+    const agent = d.mode === "sea" && !(pay === "advance" && form === "ebl");
     // a short credit (by road): Sila's pre-check holds the documents; the other credits are refused once, then corrected
     const short = pay === "lc" && form === "land", refuse = pay === "lc" && !short;
     // a waybill under a collection names the bank as consignee, so the bank is named first; a bill to order, after
@@ -313,8 +314,8 @@ describe("payment and title, every combination", () => {
       if (due() || live().length !== 1 || refused(() => COMMANDS.presentAsTheyAre(st, actor("ningbo"), id), "not_due")) fail("taken up", "due again after the bank took the documents up");
       check("taken up");
     }
-    // the delivery order is the agent's once the goods have arrived
-    if (d.mode !== "land") {
+    // the delivery order is the agent's once the goods have arrived (by sea: by air the terminal releases the goods)
+    if (d.mode === "sea") {
       const r = refused(() => send("DO"), "do_before_arrival");
       if (r) fail("at sea", `the delivery order before arrival: ${r}`);
       // (nothing for the agent at sea: the goods' arrival, the eBL's surrender or the original bills is what it waits on)
@@ -322,8 +323,9 @@ describe("payment and title, every combination", () => {
     }
     now = ETA + DAY;
     check("arrived");
-    // goods consigned to a bank: no delivery order until it releases them
-    if (held && d.mode !== "land") {
+    // goods consigned to a bank: no delivery order until it releases them (by sea; by air the terminal hands them out to
+    // whom the bank, the consignee, releases them)
+    if (held && d.mode === "sea") {
       const dlv = item("DO");
       if (isActionable(dlv, file(), now) || !submitBlockers(st, file(), actor(dlv.owner), dlv).some((b) => b.code === "bank_release")) fail("held", "the delivery order isn't held for the bank's release");
       if (agent && planOf("gma")?.tone === "do") fail("held", "the agent is told to issue the delivery order before the bank's release");
@@ -366,7 +368,9 @@ describe("payment and title, every combination", () => {
       COMMANDS.receiveBills(st, actor("gorizont"), id);
       check("originals in");
     }
-    if (d.mode !== "land") {
+    // (by sea only: by air the airport terminal hands the goods out on customs' notice of their release, by road the
+    // truck delivers)
+    if (d.mode === "sea") {
       if (agent) plan("gma", "arrived", /^Issue the delivery order( for Gorizont Trade)?$/, "do");
       send("DO");
       check("delivery order in");

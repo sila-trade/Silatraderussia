@@ -1347,7 +1347,8 @@
     "supplier"
    ],
    "mail": [
-    "documents_asked"
+    "documents_asked",
+    "update"
    ]
   },
   {

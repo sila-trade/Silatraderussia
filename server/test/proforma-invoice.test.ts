@@ -60,32 +60,31 @@ describe("the proforma: the offer, first on every sale (S3)", () => {
   });
 });
 
-describe("the commercial invoice decides the certificate of origin and the packing list (EAEU Customs Code, Art. 108)", () => {
-  it("asks neither as the file opens, on any payment term", () => {
+describe("the packing list asked with the invoice, the certificate of origin only where the invoice doesn't state the origin (EAEU Customs Code, Arts. 29, 108)", () => {
+  it("asks the packing list with the invoice as the file opens, on any payment term, and no certificate of origin", () => {
     for (const payment of ["open", "cad", "advance", "lc"]) {
       const id = open({ payment });
-      expect(item(id, "PL"), payment).toBeUndefined();
+      expect(item(id, "PL"), payment).toMatchObject({ owner: "ningbo", rule: "B-PL" });
       expect(item(id, "COO"), payment).toBeUndefined();
     }
   });
 
-  it("an invoice giving each line's origin, packages and weights, and the marks: neither is ever asked", () => {
+  it("an invoice giving each line's origin, packages and weights, and the marks: the packing list comes off, no certificate is asked", () => {
     const id = open();
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", lines: [{ ...handle, hs: "", origin: "" } as never] } as Entered);
     send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", marks: "GULF / RUSSIA / 1-240", lines: [{ ...handle, packages: 240, netKg: 1920, grossKg: 2088 } as never] } as Entered);
     expect(item(id, "PL")).toBeUndefined();
     expect(item(id, "COO")).toBeUndefined();
-    expect(file(id).events.some((e) => /Packing list|Certificate of origin/.test(e.action.en))).toBe(false);
+    expect(file(id).events.some((e) => /Certificate of origin/.test(e.action.en))).toBe(false);
   });
 
-  it("an invoice giving none of it: both are asked of the seller, each with its reason", () => {
+  it("an invoice giving none of it: the packing list stays asked, and the certificate of origin is asked of the seller with its reason", () => {
     const id = open();
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", lines: [{ ...handle, hs: "", origin: "" } as never] } as Entered);
     send(id, "INV", { number: "INV-1", currency: "USD", incoterm: "CFR Saint Petersburg", lines: [{ ...handle, origin: "" } as never] } as Entered);
     expect(item(id, "PL")).toMatchObject({ owner: "ningbo", state: "to_submit" });
     expect(item(id, "COO")).toMatchObject({ owner: "ningbo", state: "to_submit" });
     const said = file(id).events.map((e) => e.action.en);
-    expect(said).toContain("Also needed: Packing list; the invoice doesn't give each line's packages and gross and net weight");
     expect(said).toContain("Also needed: Certificate of origin; the invoice doesn't give each line's origin (EAEU Customs Code, Arts. 108, 314)");
     expect(st.requests.filter((r) => r.shipment === id && r.to === "ningbo" && r.state === "open").flatMap((r) => r.keys)).toEqual(expect.arrayContaining([item(id, "PL")!.key, item(id, "COO")!.key]));
   });

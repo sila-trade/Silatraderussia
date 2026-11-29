@@ -20,20 +20,21 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
 
 describe("run K", () => {
-  it("the agent a forwarder's own waybill names is asked to decline if it doesn't act for that forwarder: never \"for the carrier\"", () => {
+  // (by sea, 29 November: by air there is no agent at arrival in Russia)
+  it("the agent a forwarder's own house bill names is asked to decline if it doesn't act for that forwarder: never \"for the carrier\"", () => {
     const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
-    // (a forwarder abroad, as Shenzhen Fastlink: its waybill names its agent at the airport)
+    // (a forwarder abroad: its house bill names its agent at the port)
     st.orgs.severput.country = "CN";
-    const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FCA Ningbo",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", billKind: "swb", country: "CN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB Ningbo",
       codes: ["6911100000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const lines = [{ desc: { en: "Porcelain dinnerware sets" }, hs: "6911100000", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
     const item = (t: string) => st.shipments.find((x) => x.id === id)!.checklist.find((x) => x.type === t);
-    if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-K", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
-    FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-K", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
+    if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-K", date: "2026-11-10", currency: "USD", incoterm: "FOB", total: 6400, lines } as never);
+    FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-K", date: "2026-11-10", currency: "USD", incoterm: "FOB", total: 6400, lines } as never);
     const fwd = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput" && !p.left)!.id };
-    FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Moscow Air Cargo", email: "do@fastlink.example", country: "RU" } } as never,
-      { number: "HAWB-K", date: "2026-11-10", packages: 40, grossKg: 860 } as never);
+    FORM.submitDocument(st, fwd, id, item("BL")!.key, pdf(`${id}-hbl`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-30" }, agent: { name: "Fastlink Saint Petersburg Agency", email: "do@fastlink.example", country: "RU" } } as never,
+      { number: "HBL-K", date: "2026-11-10", packages: 40, grossKg: 860 } as never);
     const s = st.shipments.find((x) => x.id === id)!;
     expect(s.agent).not.toBe("severput");
     const w = declineAskedWords(st, s, s.agent!)!;

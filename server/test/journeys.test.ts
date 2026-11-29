@@ -4464,7 +4464,8 @@ on("paths")("the eBL's paths that go wrong", () => {
     COMMANDS.issueBl(st, actor("pearl"), id, "ebl", true, "gma");
     expect(ebl()?.ebl?.form).toBe("straight");
     // (its step says so too, whatever the payment, once its documents are in: D158)
-    for (const i of file().checklist.filter((x) => x.owner === "ningbo" && !x.doc)) submit(i.key);
+    // (each still asked as it comes: an invoice giving the packages and weights takes the packing list off)
+    for (const i of file().checklist.filter((x) => x.owner === "ningbo" && !x.doc)) if (file().checklist.some((x) => x.key === i.key && !x.doc)) submit(i.key);
     expect(titleOf("ningbo")).toMatch(asRe(/^Pass the eBL on$|^Hand over the eBL to Gorizont Trade$/));
     // (said once: by the body under "Pass the eBL on", or by the title that names the consignee itself)
     expect(`${titleOf("ningbo")} ${bodyOf("ningbo")}`).toMatch(asRe(/Transfer the eBL to Gorizont Trade\.$|^Hand over the eBL to Gorizont Trade/));

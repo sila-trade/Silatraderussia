@@ -5,7 +5,7 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, billOfTitle, CARRIAGE_TYPES, againName, AGENT_NAME, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderBill, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingKept, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, transportDoc, uid, wanted } from "./engine";
+import { addDays, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderBill, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, transportDoc, uid, wanted } from "./engine";
 import { barredBy, dotted, goodsName, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
@@ -236,6 +236,13 @@ function paymentDates(st: State, s: Shipment) {
     if (!cap) continue;
     it.dueAt = it.due === "before_shipping" ? (customs ? sooner(customs, cap) : cap) : base ? sooner(base, cap) : cap;
   }
+  // (each packing list on its invoice's day: the seller issues them together, and a packing list due before its invoice
+  // was sent first, its lines guessed from the file's, under a credit that moved the invoice to its presentation day;
+  // 29 November)
+  for (const pl of s.checklist.filter((i) => i.type === "PL" && i.addedBy === "rules" && isOpen(i))) {
+    const inv = s.checklist.find((i) => i.type === "INV" && (i.part ?? 1) === (pl.part ?? 1) && !i.question);
+    if (inv?.dueAt) pl.dueAt = inv.dueAt;
+  }
 }
 
 export function applyCredit(st: State, s: Shipment) {
@@ -394,8 +401,9 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
     owner: sup ?? base.owner, due: base.due, ...(base.dueAt ? { dueAt: base.dueAt } : {}), state: "to_submit", ...(base.rule ? { rule: base.rule } : {}), ...(base.layer ? { layer: base.layer } : {}),
     addedBy: base.addedBy, part: n });
   // (with its own certificate of origin, where the file asks one: a chamber certifies each invoice)
-  // (its packing list only where owed whatever its invoice gives: else the invoice decides it once in, repack)
-  const added = [next(inv!), ...(packingKept(st, s) ? [next(pl!)] : []), ...(coo ? [next(coo)] : [])];
+  // (its packing list with it, as the first invoice's: it comes off once that invoice gives each line's packages and
+  // weights, repack; ТК ЕАЭС ст. 108 п. 2)
+  const added = [next(inv!), next(pl!), ...(coo ? [next(coo)] : [])];
   const before = new Map(s.checklist.map((i) => [i.key, i.owner]));
   s.checklist.push(...added);
   if (sup) {
@@ -1442,7 +1450,8 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   if (confirmed?.containers !== undefined) s.refs.container = listIn(containerList(confirmed.containers), "en", { and: false }) || undefined;
   // the bill of lading names the carrier's agent at the arrival port, who sends the arrival notice and the delivery order
   // (it replaces the line, asked for the delivery order until its agent was known)
-  if (confirmed?.agent) { const ag = partyFor(st, confirmed.agent, "carrier", s.mode); if (ag && (!s.agent || (s.agent === s.line && ag !== s.line))) moveAgent(st, s, ag, s.importer, a.org); }
+  // (by sea only: by air the terminal hands the goods out on customs' notice of their release, and names no agent)
+  if (confirmed?.agent && hasAgent(s.mode)) { const ag = partyFor(st, confirmed.agent, "carrier", s.mode); if (ag && (!s.agent || (s.agent === s.line && ag !== s.line))) moveAgent(st, s, ag, s.importer, a.org); }
   // a sea waybill sent for the bill of lading is one, named as one wherever the document shows
   const type: DocType = it.type === "BL" ? transportDocType(s) : it.type;
   // an invoice from a supplier Sila made up the number for reads as the supplier's own: its initials, the year, the file
@@ -3333,7 +3342,12 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   need(!c.forwarder || c.forwarder === s.forwarder || nameable(st, c.forwarder, "forwarder"), "not_a_forwarder", "Pick the forwarder from the list, or name it by its e-mail", "Выберите экспедитора из списка или укажите его электронную почту");
   need(!c.broker || c.broker === s.broker || inForce(st, s.importer, c.broker), "not_appointed", "That broker isn't appointed by the importer", "Этот таможенный представитель не назначен импортером");
   // what the shipping agent issues: the arrival notice and the delivery order
-  need(!c.agent || hasAgent(s.mode), "no_agent_by_land", "By land the truck delivers to the consignee: there is no agent at arrival", "При автоперевозке грузовик доставляет груз грузополучателю: агента в месте прибытия нет");
+  // (only by sea: by air the terminal hands the goods out on customs' notice of their release, by road the truck delivers)
+  need(!c.agent || hasAgent(s.mode), s.mode === "air" ? "no_agent_by_air" : "no_agent_by_land", s.mode === "air"
+    ? "By air the airport terminal hands the goods out once customs releases them: there is no agent at arrival"
+    : "By land the truck delivers to the consignee: there is no agent at arrival", s.mode === "air"
+    ? "При авиаперевозке груз выдает терминал аэропорта после выпуска таможней: агента в месте прибытия нет"
+    : "При автоперевозке грузовик доставляет груз грузополучателю: агента в месте прибытия нет");
   need(!c.billKind || s.mode === "sea", "not_by_sea", "Only a shipment by sea has a bill of lading", "Коносамент бывает только при морской перевозке");
   // once the bill is in (issued in Sila, or sent), it is what it is: its holder can still ask for paper originals
   const bill = blItemOf(s);

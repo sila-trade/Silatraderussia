@@ -54,15 +54,18 @@ describe("the new-file form's steps", () => {
   it("the preview names who issues the delivery order as the file will ask it (manual run 5, M60)", () => {
     const sup = supplierChoices(st, "gorizont").find((o) => o.country === "CN")!;
     const LIPS = "3304100000";
-    const air = (x: Partial<WizardForm>) => wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LIPS], mode: "air", incoterm: "FCA", payment: "open", post: "airport", ...x }), "");
+    const sea = (x: Partial<WizardForm>) => wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LIPS], mode: "sea", incoterm: "FOB", payment: "open", post: "spb", ...x }), "");
     const order = (m: ReturnType<typeof wizardModel>) => m.checklist.find((i) => i.type === "DO")!;
     // a forwarder at home named at opening issues it: the file asks it, so the preview names no role in its place
-    const fwd = air({ forwarder: "__new", fwdName: "Krepost Freight Services", fwdEmail: "ops@alsour.example", fwdCountry: "RU" });
+    const fwd = sea({ forwarder: "__new", fwdName: "Krepost Freight Services", fwdEmail: "ops@alsour.example", fwdCountry: "RU" });
     expect(order(fwd).owner).toBe("__new_forwarder");
     expect(fwd.unnamedAgent(order(fwd))).toBeUndefined();
     // none named: the role, as the file names it until it knows the agent
-    const none = air({});
-    expect(none.unnamedAgent(order(none))?.en).toBe("Airline's cargo agent");
+    const none = sea({});
+    expect(none.unnamedAgent(order(none))?.en).toBeTruthy();
+    // (by air none: the airport terminal hands the goods out on customs' notice of their release, 29 November)
+    const air = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LIPS], mode: "air", incoterm: "FCA", payment: "open", post: "airport" }), "");
+    expect(air.checklist.some((i) => i.type === "DO")).toBe(false);
   });
 
   it("the preview lists a layer's documents only once what it follows is answered", () => {

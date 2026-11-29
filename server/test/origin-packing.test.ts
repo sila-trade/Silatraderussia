@@ -126,16 +126,16 @@ describe("the certificate of origin under the EAEU Customs Code, Art. 108", () =
 });
 
 describe("the packing list under the EAEU Customs Code, Art. 108", () => {
-  it("isn't asked as the file opens: the commercial invoice decides it, none where it gives each line's packages and weights and the marks, asked where it doesn't (the owner, 31 October)", () => {
+  // (it was asked only once the invoice was in, so a supplier whose invoice gave no weights was asked twice: the broker
+  // asks for both together, the standard set, 29 November)
+  it("is asked with the invoice as the file opens; it comes off once an invoice gives each line's packages and weights and the marks, and is owed again where a corrected one doesn't", () => {
     const id = open();
-    expect(item(id, "PL")).toBeUndefined();
-    // (the deal first: its proforma, then the supplier is asked for its shipping documents, the invoice first)
+    expect(item(id, "PL")).toMatchObject({ owner: "ningbo", rule: "B-PL" });
+    // (the deal first: its proforma, then the supplier is asked for its shipping documents, the invoice and the packing list)
     FORM.submitDocument(st, seller, id, item(id, "PROFORMA")!.key, pdf(`PI-${id}`), "link", undefined, { number: `PI-${id}`, currency: "USD", total: 10000, lines: [fans()] } as Entered);
-    expect(st.requests.filter((r) => r.shipment === id && r.to === "ningbo").flatMap((r) => r.keys)).toContain(item(id, "INV")!.key);
+    expect(st.requests.filter((r) => r.shipment === id && r.to === "ningbo").flatMap((r) => r.keys)).toEqual(expect.arrayContaining([item(id, "INV")!.key, item(id, "PL")!.key]));
     invoice(id, [fans(weighed)]);
     expect(item(id, "PL")).toBeUndefined();
-    // (never asked, so nothing comes off: the history says nothing of it)
-    expect(file(id).events.some((e) => /Packing list/.test(e.action.en))).toBe(false);
     // the filing sheet takes the packages and weights from the invoice
     expect(sheetRows(st, file(id), st.orgs.tpartner, words).find((r) => r.k === "Packages · gross · net")?.v).toBe("100 · 2,000 kg · 1,800 kg");
     // a corrected invoice without them: the packing list is owed again, and its supplier hears why

@@ -764,7 +764,7 @@ for the file's particulars.
 | {name} needs {n} documents |  | notice only |
 | {name} needs {n} documents · {file} |  | documents_asked |
 | {name} needs {n} documents, {n} of them called for by letter of credit {ref} |  | notice only |
-| {name} needs {n} documents, {n} of them called for by letter of credit {ref} · {file} |  | documents_asked |
+| {name} needs {n} documents, {n} of them called for by letter of credit {ref} · {file} |  | documents_asked, update |
 | {name} needs {n} documents, called for by letter of credit {ref} |  | notice only |
 | {name} needs {n} documents, called for by letter of credit {ref} · {file} |  | documents_asked, update |
 | {name} needs {n} documents, under letter of credit {ref} |  | notice only |

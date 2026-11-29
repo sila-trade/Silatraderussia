@@ -241,10 +241,14 @@ export const MODE: Record<Mode, Bi> = { sea: b("Sea", "Море"), air: b("Air",
 export const travelsBy = (s: { mode: Mode; multimodal?: boolean }): Bi => (s.mode === "land" && s.multimodal ? b("Sea and land", "Море и автодорога") : MODE[s.mode]);
 /** How the goods travel, as a sentence says it ("by sea"). */
 export const MODE_WAY: Record<Mode, Bi> = { sea: b("by sea", "морем"), air: b("by air", "воздухом"), land: b("by road", "автомобильным транспортом") };
-/** Who issues the delivery order at arrival, by mode: the line's shipping agent at the port, the airline's cargo agent
- * at the airport; by land the truck delivers to the consignee, with no agent. */
+/** Who issues the delivery order at arrival, by mode: the line's shipping agent at the port. By air the terminal, a
+ * temporary storage warehouse, hands the goods out itself on customs' electronic notice of their release, once its
+ * charges are paid, to the consignee on the air waybill or its representative under a power of attorney (Moscow Cargo's
+ * rules for receiving cargo at Sheremetyevo, ТК ЕАЭС ст. 102); by land the truck delivers to the consignee. Neither has
+ * an agent at arrival. */
 export const AGENT_NAME: Record<Exclude<Mode, "land">, Bi> = { sea: modeTerms("sea").theAgent, air: modeTerms("air").theAgent };
-export const hasAgent = (m: Mode): m is "sea" | "air" => m !== "land";
+// (an airline's cargo agent was asked for a delivery order at the airport, as in the Gulf: 29 November)
+export const hasAgent = (m: Mode): m is "sea" => m === "sea";
 /**
  * Who issues the delivery order at arrival, by role: the carrier's agent (the line's shipping agent at a port, the
  * airline's cargo agent at the airport) or, under a forwarder's house bill, the forwarder's own agent there, which takes
@@ -489,8 +493,8 @@ export const RULES: Rule[] = [
   // baseline: every import
   { id: "B-INV", layer: "baseline", type: "INV", owner: "exporter", due: "before_shipping", when: {}, active: true, source: S.invoice,
     note: b("Detailed: each line's goods by HS code, quantity and value, in its currency and on its Incoterms rule", "Подробный: товары каждой позиции с кодом ТН ВЭД, количеством и стоимостью в своей валюте и на своем базисе Инкотермс") },
-  // (asked as the file opens, with the supplier's other documents; it comes off once the invoice gives each line's packages
-  // and weights, but for food, an invoice shipped in parts or a credit that calls for it: packingListOwed)
+  // (asked as the file opens, with the invoice and the supplier's other documents; it comes off once the invoice gives each
+  // line's packages and weights, but for food, an invoice shipped in parts or a credit that calls for it: packingListOwed)
   { id: "B-PL", layer: "baseline", type: "PL", owner: "exporter", due: "before_shipping", when: { bulk: false }, active: true, source: S.commercial,
     note: b("Packages and weights per line. Not needed where the invoice gives each line's packages and gross and net weight, but for food, an invoice shipped in parts or a credit that calls for it", "Места и вес по позициям. Не нужен, если в инвойсе указаны места, вес брутто и нетто каждой позиции, кроме продовольствия, инвойса, отгружаемого частями, или аккредитива, который его требует") },
   // (bulk has no packages: the seller's weight certificate, from the draft survey or the shore scale, gives its weight)
@@ -542,7 +546,7 @@ export const RULES: Rule[] = [
     note: b("Issued by the forwarder at origin, covering the sea and road legs to the border. The originals go by courier or through the banks", "Выпускается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы. Оригиналы идут курьером или через банки") },
   // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
   // collects the goods from the terminal once customs releases them; home.ts)
-  { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea", "air"] }, active: true, source: S.order,
+  { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea"] }, active: true, source: S.order,
     note: HOME.declaration.againstOrder ? b("The release to collect the goods, issued after arrival; the declaration is made against it", "Разрешение на получение груза, выдаваемое после прибытия; декларация подается на его основании")
       : b("The line's release to collect the goods from the terminal, issued after arrival against the bill of lading", "Распоряжение линии о выдаче груза с терминала, выдается после прибытия по коносаменту") },
   // terms of sale: customs values the goods CIF at the port or place of import, adding to the price the freight and the

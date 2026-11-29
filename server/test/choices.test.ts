@@ -45,8 +45,8 @@ describe("how the goods travel, after opening", () => {
   it("bulk: under C terms the seller charters, and says so from its link; the bill and the weight certificate follow, its request with them", () => {
     const id = open();
     proforma(id);
-    // (no packing list asked before the invoice: the invoice decides it, графы 31, 35 и 38 ДТ, Решение КТС № 257)
-    expect(item(id, "PL")).toBeUndefined();
+    // (goods in packages: the packing list asked with the invoice, графы 31, 35 и 38 ДТ, Решение КТС № 257)
+    expect(item(id, "PL")).toMatchObject({ owner: "ningbo" });
     COMMANDS.setCarriage(st, sup, id, { bulk: true });
     expect(file(id).bulk).toBe(true);
     expect(item(id, "BL")?.label.en).toBe("Charter party bill of lading");
@@ -58,8 +58,8 @@ describe("how the goods travel, after opening", () => {
     // and back into containers, by the importer
     COMMANDS.setCarriage(st, imp, id, { bulk: false });
     expect(file(id).bulk).toBeUndefined();
-    // (the packing list waits for the invoice again, which decides it)
-    expect(item(id, "PL")).toBeUndefined();
+    // (in packages again: the packing list is asked again, the weight certificate goes)
+    expect(item(id, "PL")).toMatchObject({ owner: "ningbo" });
     expect(item(id, "WEIGHT")).toBeUndefined();
     expect(item(id, "BL")?.label.en).toBe("Bill of lading");
   });
@@ -112,7 +112,8 @@ describe("how the goods travel, after opening", () => {
     expect(item(id, "AWB")).toMatchObject({ owner: "ningbo" });
     expect(asked(id, "ningbo")).toContain(keyOf(id, "AWB"));
     expect(asked(id, "ningbo")).not.toContain("BL");
-    expect(item(id, "DO")).toBeDefined();
+    // (by air no delivery order: the airport terminal hands the goods out on customs' notice of their release)
+    expect(item(id, "DO")).toBeUndefined();
     // the post fits the mode; a rule for the sea alone keeps the goods at sea; the supplier doesn't change the mode
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { mode: "sea", post: "airport" }))).toBe("post_mode");
     const cif = open({ incoterm: "CIF Saint Petersburg" });

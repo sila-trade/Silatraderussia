@@ -53,8 +53,9 @@ describe("several suppliers in one shipment", () => {
     const b = other(id);
     expect(st.orgs[b].name.en).toBe("Yiwu Sunrise Toys Co., Ltd.");
     expect(item(id, "INV", 2).owner).toBe(b);
-    expect(req(id, b)?.keys).toEqual([item(id, "INV", 2).key]);
-    expect([...st.notices.filter((n) => n.org === b).map((n) => n.title.en), ...st.mails.filter((m) => m.to === b).map((m) => m.subject.en)].some((x) => /needs your commercial invoice/.test(x))).toBe(true);
+    // (its invoice and its packing list, asked together: ТК ЕАЭС ст. 108)
+    expect(req(id, b)?.keys).toEqual([item(id, "INV", 2).key, item(id, "PL", 2).key]);
+    expect([...st.notices.filter((n) => n.org === b).map((n) => n.title.en), ...st.mails.filter((m) => m.to === b).map((m) => m.subject.en)].some((x) => /needs 2 documents/.test(x))).toBe(true);
     // what it sends is its own, and its prices stay between it and the importer
     FORM.submitDocument(st, as(b), id, item(id, "INV", 2).key, pdf("inv2"), "link", undefined, { number: "SR-INV-1", currency: "USD", total: 4000 });
     const inv2 = item(id, "INV", 2).doc!;

@@ -76,9 +76,11 @@ describe("advance payment, in the order practice runs it", () => {
     expect(asked(id, "ningbo").sort()).toEqual(["PROFORMA"]);
     expect(advancePending(s)).toBe(true);
     expect(heldBack(st, s, item(id, "INV"))).toBe(true);
-    // (no certificate of origin and no packing list as the file opens: the commercial invoice decides both, ТК ЕАЭС
-    // ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257; the owner, 31 October)
-    expect(s.checklist.some((i) => i.type === "COO" || i.type === "PL")).toBe(false);
+    // (no certificate of origin as the file opens: the invoice stating each line's origin stands for it, ТК ЕАЭС ст. 29,
+    // Решение Совета ЕЭК № 49 п. 23; the packing list is asked with the invoice, held back with it until the payment:
+    // графы 31, 35 и 38 ДТ, Решение КТС № 257, ТК ЕАЭС ст. 108 п. 2)
+    expect(s.checklist.some((i) => i.type === "COO")).toBe(false);
+    expect(heldBack(st, s, item(id, "PL"))).toBe(true);
     expect(heldBack(st, s, item(id, "PROFORMA"))).toBe(false);
     expect(isActionable(item(id, "SETTLE"), s, now)).toBe(false);
     expect(s.events.some((e) => /is sent the order; once it accepts it, it is asked for its proforma invoice, and for its shipping documents once it confirms the payment/.test(e.action.en))).toBe(true);
@@ -149,8 +151,8 @@ describe("advance payment, in the order practice runs it", () => {
     expect(advancePending(s)).toBe(false);
     expect(canConfirmPayment(st, s, seller)).toBe(false);
     expect(() => COMMANDS.confirmPayment(st, seller, id)).toThrow(expect.objectContaining({ code: "not_now" }));
-    expect(asked(id, "ningbo")).toEqual(expect.arrayContaining(["INV"]));
-    expect(asked(id, "ningbo")).not.toContain("PL");
+    // (the invoice and the packing list together, as the declaration takes them: ТК ЕАЭС ст. 108)
+    expect(asked(id, "ningbo")).toEqual(expect.arrayContaining(["INV", "PL"]));
     expect(heldBack(st, s, item(id, "INV"))).toBe(false);
     expect(st.notices.some((n) => n.org === "gorizont" && /confirmed your payment arrived/.test(n.title.en))).toBe(true);
     expect(planOf("ningbo", id).title).toMatch(/^(Submit|Send) /);

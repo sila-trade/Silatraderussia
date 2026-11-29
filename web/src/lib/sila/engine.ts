@@ -599,15 +599,20 @@ export function packingListOwed(st: Pick<State, "docs">, s: Shipment, part?: num
   if (s.bulk) return undefined;
   const at = part ? s.checklist.find((i) => i.type === "INV" && i.part === part && !i.question && !!i.doc) : undefined;
   const inv = part ? (at ? st.docs[at.doc!] : undefined) : oneDocOf(st, s, "INV");
-  // the commercial invoice decides (the owner, 31 October): until it is in, a packing list is owed only where it is
-  // whatever the invoice gives (a credit that calls for it, food); else it is asked once the invoice doesn't give it
-  if (!inv) return keptWhy(packingKept(st, s));
+  // asked with the invoice, as a broker asks for both (the standard set: contract, invoice, packing list, transport
+  // document): the declaration states each line's packages, their kind and its gross and net weight (Instruction on the
+  // goods declaration, Решение Комиссии ТС № 257, boxes 31, 35, 38), and the packing list gives them; it comes off once
+  // an invoice that gives them itself is in (ТК ЕАЭС ст. 108 п. 2). It was asked only after the invoice, so a supplier
+  // whose invoice gave no weights was asked twice (29 November)
+  if (!inv) return keptWhy(packingKept(st, s)) ?? DECLARED_PACKING;
   if (!weighedLines(inv)) return { en: "The invoice doesn't give each line's packages and gross and net weight", ru: "В инвойсе не указаны места, вес брутто и нетто по каждой строке" };
   if (!detailedInvoice(inv)) return { en: "The invoice doesn't give the shipping marks", ru: "В инвойсе не указана маркировка" };
   if (inv.partial) return { en: "The invoice is shipped in parts: the packing list gives the part this shipment carries", ru: "Инвойс отгружается частями: упаковочный лист указывает часть, которую везет эта поставка" };
   return keptWhy(packingKept(st, s));
 }
 const CREDIT_KEPT: Bi = { en: "The letter of credit calls for it", ru: "Его требует аккредитив" };
+const DECLARED_PACKING: Bi = { en: "The declaration states each line's packages and their kind, and its gross and net weight: the packing list gives them, unless the invoice does",
+  ru: "В декларации указываются грузовые места и вид упаковки, вес брутто и нетто каждого товара: их дает упаковочный лист, если их не дает инвойс" };
 const keptWhy = (kept: ReturnType<typeof packingKept>): Bi | undefined => kept === "credit" ? CREDIT_KEPT
   : kept === "food" ? { en: "The goods are food: it gives each item's batch and expiry", ru: "Товары — продовольствие: в нем указаны партия и срок годности каждой позиции" } : undefined;
 

@@ -55,7 +55,7 @@ describe("run 1: the broker's lead while the supplier hasn't accepted the order 
 });
 
 describe("run 1: the supplier's overdue reminder names the documents in full, the goods once (R1-F2)", () => {
-  it("\"Commercial invoice, bill of lading\", never \"Invoice, B/L · <goods>\" above the e-mail's own goods line", () => {
+  it("\"Commercial invoice, packing list, bill of lading\", never \"Invoice, B/L · <goods>\" above the e-mail's own goods line", () => {
     const id = open();
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     send(id, "PROFORMA", { number: "PI-1", currency: "USD", incoterm: "CFR Saint Petersburg", total: 10_000, lines: [lamps] });
@@ -63,7 +63,8 @@ describe("run 1: the supplier's overdue reminder names the documents in full, th
     COMMANDS.remindDue(st, actor("gorizont"));
     const told = st.notices.filter((n) => n.org === "ningbo" && /overdue on/.test(n.title.en));
     expect(told.length).toBe(1);
-    expect(told[0].body.en).toBe("Commercial invoice, bill of lading");
+    // (the packing list asked with the invoice: ТК ЕАЭС ст. 108)
+    expect(told[0].body.en).toBe("Commercial invoice, packing list, bill of lading");
   });
 });
 

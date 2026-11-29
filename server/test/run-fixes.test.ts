@@ -986,9 +986,9 @@ describe("a forwarder the supplier handed its documents to, while they wait for 
     st.mails.length = 0;
     const pi = file(id).checklist.find((i) => i.type === "PROFORMA")!;
     FORM.submitDocument(st, supplier, id, pi.key, { name: "pi.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, PI_LAMPS());
-    // (it heard nothing, and the supplier was asked for the three it handed over)
-    const docs = ["Commercial invoice", "Sea waybill", "Insurance certificate"];
-    expect(to(fwd)).toEqual([["documents_asked", `Ningbo Everbright Lighting asks you to send its documents · ${id}`, "3 documents to send for it, as it gives them to you.", docs]]);
-    expect([...new Set(to("ningbo").map((m) => JSON.stringify(m)))].map((m) => JSON.parse(m))).toEqual([["update", `Gorizont Trade has your proforma · ${id}`, "Ningbo Harbour Forwarding sends 3 documents for you, as you give them to it.", docs]]);
+    // (it heard nothing, and the supplier was asked for the four it handed over: the packing list with the invoice)
+    const docs = ["Commercial invoice", "Packing list", "Sea waybill", "Insurance certificate"];
+    expect(to(fwd)).toEqual([["documents_asked", `Ningbo Everbright Lighting asks you to send its documents · ${id}`, "4 documents to send for it, as it gives them to you.", docs]]);
+    expect([...new Set(to("ningbo").map((m) => JSON.stringify(m)))].map((m) => JSON.parse(m))).toEqual([["update", `Gorizont Trade has your proforma · ${id}`, "Ningbo Harbour Forwarding sends 4 documents for you, as you give them to it.", docs]]);
   });
 });

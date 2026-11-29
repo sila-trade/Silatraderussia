@@ -1,5 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
+import { hasAgent } from "@core/catalog";
 import { FORM } from "./form";
 import { agentOf, agentRoleOf, houseBillExpected, isOpen, underHouseBill } from "@core/engine";
 import { stepDetail } from "@core/process";
@@ -160,33 +161,20 @@ describe("run I", () => {
     expect(lineOf("8516710000")?.unit.en).toBe("unit");
   });
 
-  it("run J: the forwarder sending its own air waybill is asked for its own agent at the airport, not the airline's", () => {
+  // (moved to the sea, 29 November: by air there is no agent at arrival in Russia, the terminal hands the goods out on
+  // customs' notice of their release)
+  it("run J: the forwarder sending its own house bill is asked for its own agent at the port, not the line's", () => {
     const imp = { org: "gorizont", person: "p-sokolova" }, sup = { org: "ningbo", person: "p-chen" };
-    const id = COMMANDS.createShipment(st, imp, { mode: "air", country: "CN", post: "airport", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FCA Ningbo",
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", billKind: "swb", country: "CN", post: "spb", exporter: "ningbo", forwarder: "severput", currency: "USD", incoterm: "FOB Ningbo",
       codes: ["6911100000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
     COMMANDS.answerOrder(st, sup, id, true);
     const s = st.shipments.find((x) => x.id === id)!;
-    expect(s.checklist.find((x) => x.type === "AWB")?.owner).toBe("severput");
-    expect(underHouseBill(st, s)).toBe(false);
+    expect(s.checklist.find((x) => x.type === "BL")?.owner).toBe("severput");
     expect(houseBillExpected(st, s)).toBe(true);
-    expect(agentFieldFor(s.mode, houseBillExpected(st, s)).en).toBe("The forwarder's agent at the arrival airport (issues the delivery order)");
+    expect(agentFieldFor(s.mode, houseBillExpected(st, s)).en).toMatch(/^The forwarder's agent at the arrival port/);
     // (the line's own bill, no forwarder: the carrier's agent, as before)
-    expect(agentFieldFor("air", false)).toEqual(modeTerms("air").agentField);
-    // (and the agent it names with its waybill is told it is the forwarder's agent: never "the airline's cargo agent"; a
-    // forwarder abroad, as Shenzhen Fastlink on Test, has no agent on the file until its waybill names one)
-    s.agent = undefined;
-    expect(agentOf(st, s).en).toBe("the forwarder's agent at the airport");
-    const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: [...n].map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
-    const lines = [{ desc: { en: "Porcelain dinnerware sets" }, hs: "6911100000", qty: 400, unit: "sets", unitPrice: 16, value: 6400, netKg: 760, grossKg: 860, packages: 40, origin: "CN" }];
-    const item = (t: string) => st.shipments.find((x) => x.id === id)!.checklist.find((x) => x.type === t);
-    if (item("PROFORMA")) FORM.submitDocument(st, sup, id, item("PROFORMA")!.key, pdf(`${id}-pi`), "member", undefined, { number: "PI-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
-    FORM.submitDocument(st, sup, id, item("INV")!.key, pdf(`${id}-inv`), "member", undefined, { number: "INV-J", date: "2026-11-10", currency: "USD", incoterm: "FCA", total: 6400, lines } as never);
-    const fwd = { org: "severput", person: Object.values(st.people).find((p) => p.org === "severput" && !p.left)!.id };
-    FORM.submitDocument(st, fwd, id, item("AWB")!.key, pdf(`${id}-awb`), "member", { dates: { etd: "2026-11-10", eta: "2026-11-12" }, agent: { name: "Fastlink Moscow Air Cargo", email: "do@fastlink.example", country: "RU" } } as never,
-      { number: "HAWB-J", date: "2026-11-10", packages: 40, grossKg: 860 } as never);
-    const ag = st.shipments.find((x) => x.id === id)!.agent!;
-    const told = JSON.stringify([...st.notices.filter((n) => n.org === ag), ...st.mails.filter((m) => m.to === ag)]);
-    expect(told).toContain("names you as the forwarder's agent at the airport");
-    expect(told).not.toContain("airline's cargo agent");
+    expect(agentFieldFor("sea", false)).toEqual(modeTerms("sea").agentField);
+    // (and by air none at all: the terminal releases the goods)
+    expect(hasAgent("air")).toBe(false);
   });
 });
