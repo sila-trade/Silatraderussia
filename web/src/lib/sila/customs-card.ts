@@ -137,7 +137,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
     preparing: declStage(s) === "not_ready" ? pw.preparing : undefined,
     rows,
     // what the authorised signatory signed it past: what to weigh against the declaration in the customs system
-    past: wentAheadOf(s).filter((w) => w.step === "approve").flatMap((w) => w.open).map((x) => x.reason),
+    past: wentAheadOf(s).filter((w) => w.step === "approve" && !w.settled).flatMap((w) => w.open).map((x) => x.reason),
     // (in the MVP the file's part ends at the filing: what customs decides after it is the customs system's)
     // (and once released, nothing more: the title says it, with customs' reference)
     after: declared && !releaseOf(s) && (!d.tempNo || afterFilingOn()) ? (d.tempNo ? b("Customs decides in its own system and the agencies in theirs. What they decide can be recorded here, by choice, for the importer and its broker to see.", "Таможня принимает решения в своей системе, контролирующие органы — в своих. Их решения при желании можно записать здесь, чтобы их видели импортер и его таможенный представитель.") : pw.files) : undefined,

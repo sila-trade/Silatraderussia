@@ -26,10 +26,12 @@ function keep(p, who, why) {
     if (!text.trim() || url === "about:blank") return;
     const h = crypto.createHash("sha1").update(`${url}\n${text}`).digest("hex");
     if (seen.get(p) === h) return;
+    const k = ++n, f = `${SUITE}-${String(k).padStart(4, "0")}-${who.replace(/[^\w]+/g, "_")}.png`;
+    // (a page that moves while it is taken: once more when it settles; kept only once it is on disk)
+    const shot = () => p.screenshot({ path: path.join(DIR, f), fullPage: true }).then(() => true, () => false);
+    if (!(await shot())) { await p.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {}); if (p.isClosed() || !(await shot())) return; }
     seen.set(p, h);
-    const f = `${SUITE}-${String(++n).padStart(4, "0")}-${who.replace(/[^\w]+/g, "_")}.png`;
-    await p.screenshot({ path: path.join(DIR, f), fullPage: true }).catch(() => {});
-    fs.appendFileSync(path.join(DIR, "index.jsonl"), `${JSON.stringify({ n, suite: SUITE, who, step: last, why, url, file: f })}\n`);
+    fs.appendFileSync(path.join(DIR, "index.jsonl"), `${JSON.stringify({ n: k, suite: SUITE, who, step: last, why, url, file: f })}\n`);
   });
   queue.set(p, next.catch(() => {}));
 }

@@ -61,7 +61,12 @@ export const wentAheadSaid = (open: readonly { reason: Bi }[]): Msg =>
 /** The steps taken on the file with something still open, as a party reads them (the file as its view gives it): each
  *  its step, who took it and when, and what was open. One the act carries beside itself is said there. */
 export function wentAheadRows(st: Pick<State, "orgs" | "docs">, s: Shipment): NonNullable<PageBlock["rows"]> {
-  return wentAheadOf(s).flatMap((w) => {
+  // (the same step by the same company past the same things, taken again, a corrected version sent: once, the latest; a
+  // certificate sent back twice read "Veterinary certificate sent" three times, by-hand review of the meat shipment)
+  const said = (w: ReturnType<typeof wentAheadOf>[number]) => `${w.step}|${w.org}|${w.open.map((x) => x.reason.en).join("|")}`;
+  // (and only what is still open: one whose open things came in since is its history's, actions.ts settleWentAhead)
+  const all = wentAheadOf(s).filter((w) => !w.settled), last = new Map(all.map((w, i) => [said(w), i]));
+  return all.filter((w, i) => last.get(said(w)) === i).flatMap((w) => {
     const k = wentKind(w.step);
     if (k?.withAct) return [];
     const name = k ? k.name(w, s) : msg("wentAhead.aStep");

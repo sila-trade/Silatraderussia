@@ -120,6 +120,24 @@ describe("a step taken with something still open", () => {
     file(id).wentAhead!.push({ step: "submit:LC", at: AT, org: "severny", by: "p-bank", type: "LC", open: [{ code: "no_proforma", reason: { en: "The proforma invoice isn't in yet", ru: "" } }] });
     expect(said("gorizont", id, imp).headings).toContain("Letter of credit sent");
     for (const [org, a] of [["tpartner", broker], ["severput", { org: "severput", person: "p-x" }]] as const) expect(said(org, id, a).headings, org).not.toContain("Letter of credit sent");
+    // the same step past the same things, taken again (a corrected version sent): listed once, the latest (by-hand
+    // review of the meat shipment: a certificate sent back twice read "sent" three times)
+    file(id).wentAhead!.push({ ...file(id).wentAhead!.find((x) => x.step === "submit:LC")!, at: "2026-10-02T09:00:00.000Z" });
+    expect(said("gorizont", id, imp).headings.filter((h) => h === "Letter of credit sent")).toHaveLength(1);
+  });
+
+  it("comes off the pages once what was open came in; the history keeps it as it was taken", () => {
+    // (by hand, meat shipment: the import permit in and checked, the steps taken before it still read "isn't in yet")
+    const id = open();
+    FORM.submitDocument(st, supplier, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1" });
+    FORM.submitDocument(st, supplier, id, item(id, "INV").key, pdf("inv"), "link", undefined, { number: "INV-1" });
+    expect(said("gorizont", id, imp).headings).toContain("Commercial invoice sent");
+    COMMANDS.shareWithBank(st, imp, id, "severny", [], [item(id, "LC").key]);
+    const bank = file(id).bank!, desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
+    FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, { number: "ILC-26-9", currency: "USD", total: 30000, latestShipment: "2027-03-31", validUntil: "2027-04-30" });
+    expect(file(id).wentAhead!.find((x) => x.step === "credit:early")!.settled).toBeDefined();
+    expect(said("gorizont", id, imp).headings).not.toContain("Commercial invoice sent");
+    expect(said("gorizont", id, imp).events.join("\n")).toContain("Went ahead with this still open: The letter of credit isn't in yet");
   });
 
   it("the declaration prepared with something open is the importer's side's: never the supplier's", () => {

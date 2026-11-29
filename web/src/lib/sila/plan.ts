@@ -2556,11 +2556,13 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   function originalsStep(): Plan | undefined {
     const owedOriginals = originalsFor(st, s, me.org.id);
     if (owedOriginals && owedOriginals.from === me.org.id && owedOriginals.how !== "bank" && !originalsSentBy(s, me.org.id)) {
-      const what = originalsWhat(s, owedOriginals);
+      // (at the head of its sentence, said with a capital: it read "the original veterinary certificate travels with the
+      // truck", by-hand review of the meat shipment, 30 November)
+      const what = originalsWhat(s, owedOriginals), What = { en: upperFirst(what.en), ru: upperFirst(ruOf(what)) };
       return { tone: "do", title: inLang(tx, msg("lead.planOf.255", { at: { code: `${name(owedOriginals.to)}` } })),
-        body: owedOriginals.how === "truck" ? inLang(tx, msg("lead.planOf.875", { length: { key: (!owedOriginals.bills && owedOriginals.certs.length === 1) ? "yes" : "no" }, what: { text: what } }))
+        body: owedOriginals.how === "truck" ? inLang(tx, msg("lead.planOf.875", { length: { key: (!owedOriginals.bills && owedOriginals.certs.length === 1) ? "yes" : "no" }, what: { text: What } }))
           // (by rail, attached to the consignment note: СМГС ст. 22 § 1)
-          : owedOriginals.how === "train" ? inLang(tx, msg("lead.originals.train", { length: { key: (!owedOriginals.bills && owedOriginals.certs.length === 1) ? "yes" : "no" }, what: { text: what } }))
+          : owedOriginals.how === "train" ? inLang(tx, msg("lead.originals.train", { length: { key: (!owedOriginals.bills && owedOriginals.certs.length === 1) ? "yes" : "no" }, what: { text: What } }))
           : inLang(tx, msg("lead.planOf.742", { what: { text: what }, why: { msg: owedOriginals.bills
             ? (overland(s.mode) ? msg("lead.originals.why.land") : msg("lead.originals.why.agent", { agent: { text: s.agent ? me.st.orgs[s.agent]?.name ?? agentOf(me.st, s) : agentOf(me.st, s) }, order: { docType: "DO" } }))
             : msg("lead.originals.why.cert", { n: { n: owedOriginals.certs.length } }) } }), { s }),

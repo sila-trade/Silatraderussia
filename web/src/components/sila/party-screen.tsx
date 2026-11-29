@@ -814,7 +814,7 @@ function OriginalsCard({ s, me, block }: { s: Shipment; me: Me; block?: PageBloc
         <div className="mt-3 flex flex-wrap items-end gap-3">
           {owed.how === "courier" && <div className="w-48"><label htmlFor="orig-courier" className={label}>{say(PARTY_UI.originals.courier)}</label><input id="orig-courier" value={courier} onChange={(e) => setCourier(e.target.value)} maxLength={80} className={field} /></div>}
           <div className="w-48"><label htmlFor="orig-ref" className={label}>{owed.how === "courier" ? say(PARTY_UI.originals.tracking) : say(PARTY_UI.originals.truck)}</label><input id="orig-ref" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={80} className={field} /></div>
-          <button disabled={owed.how === "courier" && !courier.trim()} onClick={() => { try { setErr(""); sendOriginals(me.actor, s.id, courier, ref); } catch (e) { setErr(problemText(e, tx)); } }} className={btn.primary}>{say(PARTY_UI.originals.record)}</button>
+          <button disabled={owed.how === "courier" && !courier.trim()} onClick={() => { try { setErr(""); sendOriginals(me.actor, s.id, courier, ref); } catch (e) { setErr(problemText(e, tx)); } }} className={btn.secondary}>{say(PARTY_UI.originals.record)}</button>
         </div>
         {/* a paper bill no bank holds title through: surrendered at origin instead, the carrier releasing it by telex */}
         {owed.bills && canReleaseByTelex(st, s, me.actor) && (telex

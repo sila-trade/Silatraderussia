@@ -42,7 +42,7 @@ import { fileLine, fileTitle, readyTitle } from "./titles";
 import { countOf, counted, fragment, isMessage, type Msg, msg, type Ref, type RefOf, renderBi, type Words, wordsOf, edged } from "./msg";
 import { flagsFor } from "./open";
 import { flagTitle } from "./flag-words";
-import { amendmentAsked, brokerAskOpen, brokerRequest, sentBack } from "./rows";
+import { amendmentAsked, brokerAskOpen, brokerRequest, keptByImporter, rowChecked, sentBack } from "./rows";
 import { wentAheadAudience, wentAheadSaid } from "./went-ahead";
 
 // Every change Sila makes, as a pure function of the state: `(st, actor, ...args)`. Each checks who may act (policy.ts)
@@ -656,7 +656,7 @@ function goneAhead(st: State, s: Shipment, a: Actor, step: string, open: readonl
   // (who reads it, and its history line, is its kind's: went-ahead.ts WENT_AHEAD)
   const audience = wentAheadAudience(step);
   // (what was open as the file keeps it, for anyone who reads it: its record, never the words said to the one going ahead)
-  const kept = open.map(({ code, reason, record }) => ({ code, reason: record ?? reason }));
+  const kept = open.map(({ code, reason, record, on }) => ({ code, reason: record ?? reason, ...(on ? { on } : {}) }));
   (s.wentAhead ??= []).push({ step, at: now(), org: a.org, by: a.person, open: kept, ...(type ? { type } : {}) });
   addEvent(s, now(), renderBi(wentAheadSaid(kept)), nameOf(st, a), audience);
 }
@@ -8616,6 +8616,31 @@ function meet(st: State, s: Shipment) {
   }
 }
 const watched = (s: Shipment) => !!s.autoRelease || banked(s);
+/**
+ * A step taken past something open, once what was open came in: marked settled, so a party's page lists only what is
+ * still open (went-ahead.ts), its history keeping the step as it was taken. Read again by the step's own rules: a
+ * document's, the declaration's preparation and approval; one past a fact of its moment (presented late, consigned to
+ * the buyer, a bank's precheck) stays (by-hand review of the meat shipment: the import permit in and checked, four steps
+ * still read "isn't in yet").
+ */
+function settleWentAhead(st: State, s: Shipment) {
+  for (const w of s.wentAhead ?? []) {
+    if (w.settled) continue;
+    const a = { org: w.org, person: w.by }, kind = w.step.split(":")[0];
+    const it = w.type ? s.checklist.find((i) => i.type === w.type && !i.question) : undefined;
+    // (the declaration's preparation and approval aren't read again once taken: what was open there is a row each, in
+    // once it is in, checked and with the broker)
+    if (w.step === "prepare" || w.step === "approve") {
+      const inNow = (o: { on?: string }) => { const r = o.on ? s.checklist.find((i) => i.key === o.on) : undefined; return !!r && rowChecked(r) && !sentBack(r) && !keptByImporter(r); };
+      if (w.open.every(inNow)) w.settled = now();
+      continue;
+    }
+    const now_ = ["submit", "credit", "payment"].includes(kind) && it ? submitBlockers(st, s, a, it) : undefined;
+    if (!now_) continue;
+    const still = new Set(now_.filter((x) => x.flag).map((x) => x.code));
+    if (!w.open.some((o) => still.has(o.code))) w.settled = now();
+  }
+}
 export const COMMANDS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) => [name, (st: State, ...rest: unknown[]) => {
   // an importer or a brokerage acts only once Sila has verified it
   // (its papers first: until they are in, that is what it is asked for)
@@ -8629,6 +8654,7 @@ export const COMMANDS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) 
   // content, as one read back from the database and only checked again reads the same)
   const mine = new Map(a?.org ? st.shipments.filter((s) => fileParties(s).includes(a.org)).map((s) => [s.id, JSON.stringify(s)]) : []);
   const out = (fn as (st: State, ...rest: unknown[]) => unknown)(st, ...rest);
+  for (const s of st.shipments) if (s.wentAhead?.some((w) => !w.settled)) settleWentAhead(st, s);
   for (const s of st.shipments) {
     const was = before.get(s.id);
     if (!watched(s) || was?.json === JSON.stringify(s)) continue;
