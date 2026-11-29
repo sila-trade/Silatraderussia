@@ -83,8 +83,8 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
    are stored in Russia. With it: a Russian legal entity, Russian counsel on sanctions, qualified electronic signatures
    (КЭП, Federal Law 63-ФЗ) beside Sila's own signing, and the duties customs and banks set for their vendors (Federal
    Law 325-ФЗ on critical information infrastructure).
-5. **The reader's gaps:** a rail waybill (SMGS/CIM) is read for its number and date only, as its form asks: adding its
-   stations, wagon, packages and weight is a decision on the form (`web/src/lib/sila/doc-fields.ts`); photos lose a
+5. **The reader's gaps:** a rail waybill (SMGS/CIM) is read for its number and date only, though its form now asks its
+   stations and its wagons or containers (`web/src/lib/sila/doc-fields.ts`): the reader should read them too; photos lose a
    form's small labels to blur (full perspective correction next); iPhone HEIC photos are not taken at upload.
 6. **Checks against official registers**, each a fixed rule on a code: a certificate's or declaration's registration in
    the register of the accreditation service (number, term, applicant, status), a company's ИНН and ОГРН in the tax
