@@ -1,0 +1,56 @@
+// The by-hand review in the language the product speaks: after a run (everyone*.cjs) leaves its file, every account
+// signs in and every link opens, on a build in Russian, and each window is kept for a person to read (the live suites
+// drive the English build, which is the one they can read). Each account's desk and every file it has, each tab of
+// it; the broker's declaration sheet; customs' pack; each request link the importer sent.
+//
+//   SHOTS=/tmp/tour node tests/e2e-live/tour.cjs        (against a server serving the Russian build)
+const fs = require("fs");
+const path = require("path");
+const { chromium } = require("playwright");
+const { PW } = require("./parties.cjs");
+
+const B = process.env.BASE ?? "http://localhost:8080";
+const DIR = process.env.SHOTS ?? "/tmp/tour";
+const ACCOUNTS = [
+  ["admin", PW.staff, "Sila"], ["s.gusev@customs.example", PW.head], ["ivanova.desk@customs.example", PW.desk], ["a.vasiliev@customs.example", PW.officer],
+  ["orlov@oazis.example", PW.broker], ["kozlova@oazis.example", PW.clerk], ["r.kondratieva@baltikafoods.example", PW.imp], ["ilebedev@baltikafoods.example", PW.colleague],
+];
+let n = 0;
+const keep = async (p, who) => {
+  await p.waitForLoadState("networkidle", { timeout: 6000 }).catch(() => {}); await p.waitForTimeout(600);
+  const f = `tour-${String(++n).padStart(3, "0")}-${who.replace(/[^\w]+/g, "_")}.png`;
+  await p.screenshot({ path: path.join(DIR, f), fullPage: true }).catch(() => {});
+  fs.appendFileSync(path.join(DIR, "index.jsonl"), `${JSON.stringify({ n, who, url: p.url(), file: f })}\n`);
+};
+
+(async () => {
+  fs.mkdirSync(DIR, { recursive: true });
+  const browser = await chromium.launch();
+  const links = new Map();
+  for (const [user, pw, label] of ACCOUNTS) {
+    const c = await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: "ru-RU", timezoneId: "Europe/Moscow" }); const p = await c.newPage();
+    await p.goto(`${B}/login/`);
+    const form = p.locator("#kc-form-login"); await form.waitFor({ timeout: 20000 });
+    await form.locator("#username").fill(user); await form.locator("#password").fill(pw); await form.locator("#kc-login").click();
+    await p.waitForURL((u) => !/\/realms\//.test(String(u)) && !/\/login\/?$/.test(new URL(String(u)).pathname), { timeout: 20000 }).catch(() => {});
+    const who = label ?? user.split("@")[0];
+    await keep(p, who);
+    const st = (await (await p.request.get(`${B}/api/state`)).json()).state ?? {};
+    const home = new URL(p.url()).pathname.split("/")[1];
+    for (const s of st.shipments ?? []) {
+      if (home === "trade") for (const tab of ["", "#documents", "#customs"]) { await p.goto(`${B}/trade/shipment/?id=${s.id}${tab}`); await keep(p, `${who} ${s.id}${tab}`); }
+      if (home === "broker") { await p.goto(`${B}/broker/shipment/?id=${s.id}`); await keep(p, `${who} ${s.id}`); await p.goto(`${B}/broker/declaration/?id=${s.id}`); await keep(p, `${who} sheet ${s.id}`); }
+      if (home === "customs") { await p.goto(`${B}/customs/pack/?id=${s.id}`); await keep(p, `${who} pack ${s.id}`); }
+      for (const r of (st.requests ?? []).filter((x) => x.shipment === s.id && x.token)) links.set(r.token, st.orgs?.[r.to]?.short?.en ?? r.to);
+    }
+    await c.close();
+  }
+  // each request link, as the company it went to opens it
+  for (const [token, to] of links) {
+    const c = await browser.newContext({ viewport: { width: 1360, height: 900 }, locale: "ru-RU", timezoneId: "Europe/Moscow" }); const p = await c.newPage();
+    await p.goto(`${B}/request/?t=${token}`); await keep(p, `link ${to}`);
+    await c.close();
+  }
+  await browser.close();
+  console.log(`${n} windows in ${DIR}`);
+})().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });
