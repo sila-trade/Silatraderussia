@@ -556,7 +556,8 @@ const REGULATED: Record<string, string[]> = {
 };
 // goods each free trade agreement's partner sells at a rate its decision sets at nothing: degras of Vietnam and Serbia,
 // fluorspar of Mongolia, molasses of the UAE (ru-tariff.json "fta")
-const FTA_WALKS: [string, string][] = [["VN", "1522001000"], ["RS", "1522001000"], ["MN", "2529210001"], ["AE", "1703900000"]];
+// (and the CIS free trade area's, degras of Uzbekistan)
+const FTA_WALKS: [string, string][] = [["VN", "1522001000"], ["RS", "1522001000"], ["MN", "2529210001"], ["AE", "1703900000"], ["UZ", "1522001000"]];
 const REG_DIMS = { goods: Object.keys(REGULATED), carriage: Object.keys(CARRIAGE), seller: Object.keys(SELLERS), pay: Object.keys(PAYS), agencies: ["seed", "all"], arrival: ["2026", "2027"] };
 // (a credit is issued for a shipment in this walk's months: a 2027 arrival is walked on the other payments)
 const regValid = (c: Combo) => VALID.slice(0, 4).every(([ks, f]) => ks.some((k) => c[k] === undefined) || f({ ...c, post: c.post ?? regPost(c) }))

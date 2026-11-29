@@ -62,7 +62,10 @@ def _points(lines, prefix):
         if not m:
             continue
         num = tuple(int(x) for x in m.group(1).split("."))
-        if _follows(last, num):
+        # (rules in sections whose points the section numbers, "Раздел 2" then "2.1.", where the first section's own
+        # are unnumbered: the CIS rules of origin)
+        opens = len(num) == 2 and num[1] == 1 and (last is None or num[0] > last[0]) and any(re.match(rf"^Раздел {num[0]}(-\d+)?\.?(\s|$)", x) for x in lines[max(0, i - 3):i])
+        if opens or _follows(last, num):
             last = num
             out.append((i, f"{prefix}{'-'.join(map(str, num))}", m.group(1) + "."))
     return out

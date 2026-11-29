@@ -2300,8 +2300,9 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   const stake = Math.round(goods.reduce((a, g) => a + g.rub, 0));
   const producer = coo?.producer ? st.orgs[coo.producer] : undefined;
   const at = landIn(country);
-  // the consignment's value in euros (the invoice's stands in for the customs value until the declaration states it)
-  const eur = inv ? toRub(inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0), cur.currency) / toRub(1, "EUR") : NaN;
+  // the consignment's value in a currency (the invoice's stands in for the customs value until the declaration states it)
+  const worth = (c: "EUR" | "USD") => (inv ? toRub(inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0), cur.currency) / toRub(1, c) : NaN);
+  const eur = worth("EUR");
   const proofs: OriginProof[] = [];
   let rule: Cite[];
   const proof = deal ? FTA_PROOF[country] : undefined;
@@ -2310,23 +2311,28 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
     // the ЕТТ's, a certificate on the form the agreement sets (or its declaration of origin, where it takes one), issued
     // in the partner's country, within 12 months, the goods straight from it
     const form = deal.certificate, decl = proof.declaration;
-    rule = [...proof.cite.proof, ...cite(deal.law, "D1", "D2")];
+    rule = [...proof.cite.proof, ...proof.cite.rates];
     const part = lines.filter((l) => ftaRate(deal, l.hs, Number(by.slice(0, 4))).part);
-    proofs.push({ key: "listed", cite: cite(deal.law, "D1", "D2"),
+    proofs.push({ key: "listed", cite: proof.cite.rates,
       need: renderBi(msg("origin.ftaListedNeed", { law: { text: INSTRUMENT[deal.law]?.short ?? b(deal.law) } })),
       ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
         : { state: "ok" as const }) });
     proofs.push({ key: "form", cite: [...proof.cite.proof, ...(proof.cite.declaration ?? [])],
-      need: renderBi(msg("origin.ftaFormNeed", { form: { code: form }, declaration: { key: !decl ? "none" : decl === "approved" ? "approved" : "upTo" }, eur: { n: decl && decl !== "approved" ? decl.upToEur : 0 } })),
+      need: renderBi(msg("origin.ftaFormNeed", { form: { code: form }, declaration: { key: !decl ? "none" : decl === "approved" ? "approved" : "upTo" }, amount: { n: decl && decl !== "approved" ? decl.upTo : 0 }, currency: { key: decl && decl !== "approved" ? decl.currency : "EUR" } })),
       ...(!coo ? { state: "missing" as const }
         : coo.form === "agreement" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
         : coo.form === "declaration" ? (!decl ? { state: "fails" as const, detail: renderBi(msg("origin.ftaNoDeclaration", { number: { code: `${coo.number}` }, form: { code: form } })) }
           // (an approved exporter's: whether its exporter is one, and the system in place, is customs' to see)
           : decl === "approved" ? { state: "open" as const, detail: renderBi(msg("origin.ftaApprovedOnly", { number: { code: `${coo.number}` } })) }
-          : Number.isFinite(eur) && eur <= decl.upToEur ? { state: "ok" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) }
-          : Number.isFinite(eur) ? { state: "fails" as const, detail: renderBi(msg("origin.ftaDeclarationOver", { number: { code: `${coo.number}` }, eur: { n: Math.round(eur) }, limit: { n: decl.upToEur }, form: { code: form } })) }
+          : Number.isFinite(worth(decl.currency)) && worth(decl.currency) <= decl.upTo ? { state: "ok" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) }
+          : Number.isFinite(worth(decl.currency)) ? { state: "fails" as const, detail: renderBi(msg("origin.ftaDeclarationOver", { number: { code: `${coo.number}` }, amount: { n: Math.round(worth(decl.currency)) }, limit: { n: decl.upTo }, currency: { key: decl.currency }, form: { code: form } })) }
           : { state: "open" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) })
         : { state: "fails" as const, detail: renderBi(msg("origin.ftaWrongForm", { number: { code: `${coo.number}` }, form: { key: coo.form === "a" ? "a" : "general" }, need: { code: form } })) }) });
+    // (the CIS rules: sold between residents of the states party to them, the goods owned by one, 5.1 а, б)
+    const seller = st.orgs[inv?.issuer ?? s.exporter];
+    if (proof.residents && seller?.country) proofs.push({ key: "residents", cite: proof.cite.residents ?? proof.cite.proof,
+      need: renderBi(msg("origin.ftaResidentsNeed")),
+      ...(proof.residents.includes(seller.country) ? { state: "ok" as const } : { state: "fails" as const, detail: renderBi(msg("origin.ftaSellerIn", { seller: { org: seller.id }, at: { text: landIn(seller.country) } }), { st, s }) }) });
   } else {
     const pref = (...a: string[]) => cite("eec-60-2018", ...a);
     rule = [...cite("eaeu-treaty", "36"), ...pref("A1-1", "A1-22")];

@@ -119,9 +119,9 @@ export function corpusSources(dir = lawDir()): Source[] {
       out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "pravo", homeOnly: true,
         api: `${PRAVO_API}redactions/?bpa=ebpi&t=${encodeURIComponent(JSON.stringify({ hash, ttl: 0 }))}` });
     else if (u.host === "docs.eaeunion.org") out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "eaeu" });
-    // (an act as the portal's publication service published it, or as the Commission's site keeps it: its file, watched
-    // by its bytes)
-    else if ((u.host === "publication.pravo.gov.ru" || u.host === "eec.eaeunion.org") && t.source.files?.[0])
+    // (an act as the portal's publication service published it, as the Commission's site keeps it, or a CIS act as the
+    // CIS's register keeps its text in force: its file, watched by its bytes)
+    else if ((u.host === "publication.pravo.gov.ru" || u.host === "eec.eaeunion.org" || u.host === "cis.minsk.by") && t.source.files?.[0])
       out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.files[0], rules, kind: "file" });
   }
   return out;

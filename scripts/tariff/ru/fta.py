@@ -32,6 +32,15 @@ LISTS = {
     "AE": {"file": "ae-list.pdf", "law": "eec-board-113-2026", "agreement": "eaeu-ae-epa-2025", "from": "2026-10-06", "rest": 0, "certificate": "EAE",
            "wording": "утвержден Решением от 25.08.2026 № 113", "years": list(range(2026, 2034)),
            "conditions": [(["7106910001", "7106910009", "7108120001", "7108120009", "7110110001", "7110110009"], "Рафинированные слитки серебра, золота и платины: 0 % при документе уполномоченного органа государства — члена ЕАЭС о последующей переработке (п. 3 Решения)")]},
+    # the CIS free trade area (Договор от 18.10.2011, ст. 2): no duty on goods of the other parties' origin but as its
+    # Annex 1 sets, and Russia sets none on goods of Tajikistan or, under its protocol (from 16.05.2014), of Uzbekistan;
+    # in force for Tajikistan from 19.03.2016 (the CIS's register). No list to read: every line at 0. (Moldova's goods
+    # Russia levies the ЕТТ's duties on are ПП РФ от 31.07.2014 № 736's list, which Sila doesn't hold yet; the treaty is
+    # suspended for Ukraine, 410-ФЗ of 30.12.2015.)
+    "TJ": {"file": None, "law": "cis-fta-2011", "agreement": "cis-origin-2009", "from": "2016-03-19", "rest": 0, "certificate": "СТ-1",
+           "wording": "Договор о зоне свободной торговли от 18.10.2011, ст. 2, приложение 1, часть I (Российская Федерация — изъятий в отношении Таджикистана нет)", "conditions": []},
+    "UZ": {"file": None, "law": "cis-fta-uz-2013", "agreement": "cis-origin-2009", "from": "2014-05-16", "rest": 0, "certificate": "СТ-1",
+           "wording": "Протокол от 31.05.2013 о применении Договора между его Сторонами и Республикой Узбекистан, приложение 1, часть I, п. 1", "conditions": []},
 }
 
 CODE = re.compile(r"^\d{4}$|^\d{2}$|^\d{3}$|^\d$")
@@ -137,7 +146,7 @@ if __name__ == "__main__":
     ru = json.load(open(path, encoding="utf-8"))
     fta, unread = {}, {}
     for cc, a in LISTS.items():
-        got = rows(f"{src}/{a['file']}", a.get("years"))
+        got = rows(f"{src}/{a['file']}", a.get("years")) if a.get("file") else []
         lst, bad, parts = {}, [], set()
         for r in got:
             if a.get("years"):

@@ -120,9 +120,9 @@ export const MESSAGES = {
     p: { law: "text" }, note: "Each decision on an agreement's rates, point 2: where the ЕТТ's rate is lower, it applies.",
   },
   "origin.ftaFormNeed": {
-    en: "A certificate on form {form}{declaration, select, upTo {, or for a consignment of a customs value of no more than EUR {eur} the producer's or exporter's declaration of origin} approved {, or a declaration of origin by an approved exporter once the parties have put that system in place} other {}}",
-    ru: "Сертификат формы {form}{declaration, select, upTo {, а для партии таможенной стоимостью не более {eur} евро — декларация о происхождении товара производителя или экспортера} approved {, либо декларация о происхождении товара уполномоченного экспортера, после того как Стороны введут эту систему} other {}}",
-    p: { form: "code", declaration: "key", eur: "n" },
+    en: "A certificate on form {form}{declaration, select, upTo {, or for a consignment of a value of no more than {currency, select, USD {USD} other {EUR}} {amount} the producer's or exporter's declaration of origin} approved {, or a declaration of origin by an approved exporter once the parties have put that system in place} other {}}",
+    ru: "Сертификат формы {form}{declaration, select, upTo {, а для партии стоимостью не более {amount} {currency, select, USD {долларов США} other {евро}} — декларация о происхождении товара производителя или экспортера} approved {, либо декларация о происхождении товара уполномоченного экспортера, после того как Стороны введут эту систему} other {}}",
+    p: { form: "code", declaration: "key", amount: "n", currency: "key" },
   },
   "origin.ftaWrongForm": {
     en: "{number} is {form, select, a {a certificate on form A} other {a general certificate}}: the agreement's rates need a certificate on form {need}",
@@ -140,9 +140,16 @@ export const MESSAGES = {
     p: { number: "code" },
   },
   "origin.ftaDeclarationOver": {
-    en: "{number} is a declaration of origin, on a consignment worth about EUR {eur}: above EUR {limit} the agreement's rates need a certificate on form {form}",
-    ru: "{number} — декларация о происхождении товара на партию стоимостью около {eur} евро: свыше {limit} евро для ставок по соглашению нужен сертификат формы {form}",
-    p: { number: "code", eur: "n", limit: "n", form: "code" },
+    en: "{number} is a declaration of origin, on a consignment worth about {currency, select, USD {USD} other {EUR}} {amount}: above {currency, select, USD {USD} other {EUR}} {limit} the agreement's rates need a certificate on form {form}",
+    ru: "{number} — декларация о происхождении товара на партию стоимостью около {amount} {currency, select, USD {долларов США} other {евро}}: свыше {limit} {currency, select, USD {долларов США} other {евро}} для ставок по соглашению нужен сертификат формы {form}",
+    p: { number: "code", amount: "n", limit: "n", currency: "key", form: "code" },
+  },
+  "origin.ftaResidentsNeed": {
+    en: "Sold under a contract between residents of states party to the rules of origin, the goods owned by one of them",
+    ru: "Поставка по договору между резидентами государств — участников Соглашения о Правилах, право собственности на товар — у резидента такого государства",
+  },
+  "origin.ftaSellerIn": {
+    en: "The seller, {seller}, is registered in {at}", ru: "Продавец {seller} зарегистрирован в {at}", p: { seller: "org", at: "text" },
   },
   "doc.versionReplaces": {
     en: "v{n}, replaces v{was}", ru: "v{n}, заменяет v{was}", p: { n: "code", was: "code" },

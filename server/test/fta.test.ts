@@ -53,7 +53,7 @@ describe("the agreements as the tariff holds them", () => {
   const readable = (r: FtaRate) => r === "ETT" || typeof r === "number" || (Array.isArray(r) ? (r[1] ? !!specificOf(r[0], r[1]) : r[0] !== null) : r.discount > 0 && r.discount < 100);
 
   it("holds the five agreements in force, each with its decision and agreement in the library, and every rate read", () => {
-    expect(Object.keys(fta).sort()).toEqual(["AE", "IR", "MN", "RS", "VN"]);
+    expect(Object.keys(fta).sort()).toEqual(["AE", "IR", "MN", "RS", "TJ", "UZ", "VN"]);
     for (const [cc, a] of Object.entries(fta)) {
       expect(INSTRUMENT[a.law], `${cc} decision`).toBeDefined();
       expect(INSTRUMENT[a.agreement], `${cc} agreement`).toBeDefined();
@@ -62,8 +62,9 @@ describe("the agreements as the tariff holds them", () => {
       const unread = Object.entries(a.list).filter(([, v]) => !(typeof v === "object" && !Array.isArray(v) && "y" in v ? v.y.length === a.years!.length && v.y.every(readable) : readable(v as FtaRate)));
       expect(unread, cc).toEqual([]);
       // each is asked for by a checklist rule and a requirement of its own, the certificate by the form the decision names
-      expect(RULES.find((r) => r.id === `O-COO-${cc}`)?.label?.en).toBe(`Certificate of origin, form ${a.certificate.replace("СТ", "CT")}`);
-      expect(REQUIREMENTS.find((r) => r.id === `origin-fta-${cc.toLowerCase()}`)).toBeDefined();
+      const rule = RULES.find((r) => r.id === `O-COO-${cc}`);
+      expect(rule?.label?.en).toBe(`Certificate of origin, form ${a.certificate.replace("СТ", "CT")}`);
+      expect(REQUIREMENTS.find((r) => r.id === rule?.law?.[0])).toBeDefined();
     }
     expect(Object.keys(fta.AE.list).length).toBeGreaterThan(7000);
   });
@@ -119,6 +120,37 @@ describe("the duty under an agreement", () => {
     expect(ftaRate(vn, "0103100000", 2026).rate).toBe("ETT");
     expect(ftaRate(vn, "0207141001", 2026).rate).toBe(0);
     expect(lineOf("0207141001")?.fta?.VN).toEqual({ from: "2016-10-05" });
+  });
+});
+
+describe("the CIS free trade area", () => {
+  it("sets no duty on goods of Tajikistan and, under its protocol, Uzbekistan; none either way on goods of a state the treaty is suspended for", () => {
+    expect(dutyLine(line("1522001000", { origin: "UZ" }), RUB, false, on("2026-11-29"))).toMatchObject({ rate: 0, free: true, fta: { country: "UZ", certificate: "СТ-1" } });
+    expect(dutyLine(line("1522001000", { origin: "TJ" }), RUB, false, on("2026-11-29")).fta?.country).toBe("TJ");
+    expect(dutyLine(line("1522001000", { origin: "TJ" }), RUB, false, on("2016-03-18")).fta).toBeUndefined();
+    // (Ukraine: suspended, 410-ФЗ; Moldova: Russia's duties on the goods ПП РФ № 736 lists, not held yet)
+    expect(dutyLine(line("1522001000", { origin: "UA" }), RUB, false, on("2026-11-29")).fta).toBeUndefined();
+    expect(dutyLine(line("1522001000", { origin: "MD" }), RUB, false, on("2026-11-29")).fta).toBeUndefined();
+  });
+
+  it("is backed by the CT-1 sold by a resident of a state party to the rules, or a declaration up to USD 5,000", () => {
+    const id = open("UZ", "1522001000");
+    invoice(id, "1522001000", "UZ");
+    certificate(id, "agreement", "UZ");
+    expect(item(id, "COO")?.rule).toBe("O-COO-UZ");
+    // the seller is a Chinese maker: no contract between residents of the states party to the rules (5.1 а)
+    const c = originClaim(st, file(id))!;
+    expect(c.proofs.find((p) => p.key === "residents")).toMatchObject({ state: "fails", detail: { en: expect.stringContaining("is registered in") } });
+    expect(c.proofs.find((p) => p.key === "form")?.state).toBe("ok");
+    expect(c.state).toBe("fail");
+    const small = open("TJ", "1522001000");
+    invoice(small, "1522001000", "TJ", 4000);
+    certificate(small, "declaration", "TJ");
+    expect(originClaim(st, file(small))!.proofs.find((p) => p.key === "form")?.state).toBe("ok");
+    const big = open("TJ", "1522001000");
+    invoice(big, "1522001000", "TJ", 9000);
+    certificate(big, "declaration", "TJ");
+    expect(originClaim(st, file(big))!.proofs.find((p) => p.key === "form")).toMatchObject({ state: "fails", detail: { en: expect.stringContaining("above USD 5,000") } });
   });
 });
 

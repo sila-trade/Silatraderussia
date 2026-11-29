@@ -4063,5 +4063,21 @@
     "official": true
    }
   ]
+ },
+ {
+  "id": "cis-fta-uz-2013",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://cis.minsk.by/reestrv2/api/v1/document/3868",
+    "files": [
+     "https://cis.minsk.by/reestrv2/api/v1/document/actualText/3868"
+    ],
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
  }
 ]

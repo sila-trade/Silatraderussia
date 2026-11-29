@@ -120,7 +120,7 @@ describe("every check Sila runs on the documents", () => {
   it("says its rule and the law it rests on (or the practice decision it applies)", () => {
     // the checks the engine makes (an origin claim's own proofs aside: they cite their agreement's articles themselves)
     const src = fs.readFileSync(new URL("../../web/src/lib/sila/engine.ts", import.meta.url), "utf8");
-    const proofs = new Set(["listed", "form", "issued", "valid", "direct"]);
+    const proofs = new Set(["listed", "form", "issued", "valid", "direct", "residents"]);
     const keys = [...new Set([...src.matchAll(/key: "([a-z][a-z0-9-]*)"/g)].map((m) => m[1]))].filter((k) => !proofs.has(k));
     expect(keys.length).toBeGreaterThan(20);
     expect(keys.filter((k) => !CHECK_LAW[k] || (!CHECK_LAW[k].cite.length && !CHECK_LAW[k].practice))).toEqual([]);

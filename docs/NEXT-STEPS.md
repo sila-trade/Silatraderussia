@@ -215,6 +215,7 @@ another market: no legalisation, no chamber's attestation, no other country's cu
 | A Chinese supplier was asked for the packing list after its invoice, a second request | the list was asked only once an invoice lacked the weights | asked with the invoice; it comes off once the invoice carries each line's packages, weights and marks (ст. 108 п. 2) |
 | A code a conformity list names "из" was marked as if every good under it were on the list (3,407 lines) | the marks took the list's codes whole | the list's rows by their products' names (`tariff.ts ListedRow`); the importer can answer that its goods aren't the row's products, recorded with who said it |
 | Goods of Vietnam, Serbia, Iran, Mongolia and the UAE were estimated at the full rate, with no certificate asked | the duty knew only the developing-country preference | each agreement's decision on its rates and its list (`ru-tariff.json` "fta", `scripts/tariff/ru/fta.py`): the agreement's rate where it is below the ЕТТ's, the ЕТТ's where it comes to less (each decision's point 2), from the day it applies, the UAE's for each year; the system of preferences where it takes more off. The certificate on the agreement's form (EAV, СТ-3, СТ-2, EAM, EAE) or its declaration of origin, checked as form A is: form, issue, 12 months, direct consignment (`regulation/fta.ts`) |
+| Goods of Tajikistan and Uzbekistan were estimated at the full rate | the CIS treaty wasn't applied | no duty (the treaty's art. 2; Uzbekistan's protocol), the СТ-1 or a declaration up to USD 5,000 asked and checked, and the seller's residence in a state party to the rules (5.1 а) |
 | Carpets' duty (5701–5705, per square metre) was read as per running metre | the tariff build dropped the ² set above the line | the build keeps it; a carpet invoiced in m² is estimated, one in running metres is left out and says why |
 
 **Open, in order of weight:**
@@ -223,10 +224,12 @@ another market: no legalisation, no chamber's attestation, no other country's cu
    main import routes. The platform has sea, air and road only: the SMGS waybill exists as a document, but no file can
    be opened by rail, with its border stations, its railway's preliminary information and its station's delivery. A
    mode of its own, through every rule, step, screen and walk.
-2. **The CIS free trade area** (the treaty of 18 October 2011, its certificate СТ-1 under the rules of 20 November 2009)
-   and Russia's bilateral agreements (Azerbaijan, Turkmenistan) aren't applied yet: goods of Tajikistan, Uzbekistan and
-   the others are estimated at the full rate. Each with its exemptions (Annex 1), the suspensions (Ukraine, Указ № 628
-   of 2015) and Russia's duties on Moldovan goods.
+2. **The rest of the CIS free trade area.** Tajikistan's and Uzbekistan's goods are applied (the treaty of 18 October
+   2011 and Uzbekistan's protocol; СТ-1 or a declaration up to USD 5,000, sold between residents of the states party to
+   the rules of origin). Still at the full rate: Moldova's goods (the treaty applies, but Russia levies the ЕТТ's duties
+   on the goods ПП РФ от 31.07.2014 № 736 lists, as amended, which needs its wording in force from pravo.gov.ru), and
+   goods under Russia's bilateral agreements with Azerbaijan, Turkmenistan and Georgia (СТ-1 under the CIS rules for
+   Azerbaijan, as the FCS applies it; their texts aren't in the library). Ukraine's: suspended (410-ФЗ of 30.12.2015).
 3. **The agreements' tariff quotas** (Vietnam's long-grain rice, Iran's and Serbia's listed goods) and their conditions
    (Vietnam's sports footwear, Serbia's named cheeses, the UAE's refined bars) are said with the rate the list sets, not
    estimated at the quota's or the condition's rate.
