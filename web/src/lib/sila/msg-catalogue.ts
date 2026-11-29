@@ -2509,7 +2509,7 @@ export const MESSAGES = {
   "goods.dealMeansWords.10": { en: "The file waits for {broker}.", ru: "Досье ожидает {broker}.", p: { broker: "code" }, moved: true },
   "goods.dealMeansWords.11": { en: "Your copy of {doc} {ref} goes on the file from {file}, with the bank that issued it. What that file drew on it comes off what it has left.", ru: "Ваша копия документа «{doc}» {ref} добавляется в досье из {file} вместе с выдавшим его банком. Использованная в том досье сумма вычитается из остатка.", p: { ref: "code", file: "code", doc: "docType" }, moved: true },
   "goods.dealMeansWords.12": { en: "Your appointment of {broker} covers this shipment. Once it accepts, it gets the file and prepares the declaration from the checked documents.", ru: "Ваше назначение {broker} распространяется на эту поставку. После принятия он получает досье и готовит декларацию по проверенным документам.", p: { broker: "code" }, moved: true },
-  "goods.dealMeansWords.13": { en: "Made in {country}", ru: "Сделано в {country}", p: { country: "text" }, moved: true },
+  "goods.dealMeansWords.13": { en: "Made in {country}", ru: "Страна производства — {country}", p: { country: "text" }, moved: true },
   "goods.dealMeansWords.14": { en: "{rule} terms", ru: "Условия {rule}", p: { rule: "code" }, moved: true },
   "goods.dealMeansWords.15": { en: "From the {zone}.", ru: "Из {zone}.", p: { zone: "text" }, moved: true },
   "goods.dealMeansWords.19": { en: "How do you pay {sup}?", ru: "Как вы платите {sup}?", p: { sup: "text" }, moved: true },
@@ -2830,7 +2830,7 @@ export const MESSAGES = {
   "engine.onOther.2": { en: "{what} {many, select, yes {are} other {is}} also on another importer's file", ru: "{what} {many, select, yes {есть} other {есть}} также в досье другого импортера", p: { many: "key", what: "text" }, moved: true },
   "engine.originClaim.5": { en: "{number}{issuingBody2, select, yes {, {issuingBody}} other {}}", ru: "{number}{issuingBody2, select, yes {, {issuingBody}} other {}}", p: { number: "code", issuingBody: "text", issuingBody2: "key" }, moved: true },
   "engine.originLine.1": { en: "{need}{detail2, select, yes { ({detail})} other {}}, {cite}", ru: "{need}{detail2, select, yes { ({detail})} other {}}, {cite}", p: { need: "text", detail: "text", cite: "text", detail2: "key" }, moved: true },
-  "engine.exportCheck.5": { en: "{desc}: declared for export from {from} at {currency} {export}, while the invoice says {currency2} {invoice}, {pct}% {lower, select, yes {less} other {more}}", ru: "{desc}: при экспорте из {from} заявлено {currency} {export}, а в инвойсе — {currency2} {invoice}, на {pct}% {lower, select, yes {меньше} other {больше}}", p: { lower: "key", desc: "text", from: "text", currency: "code", export: "code", currency2: "code", invoice: "code", pct: "code" }, moved: true },
+  "engine.exportCheck.5": { en: "{desc}: declared for export from {from} at {currency} {export}, while the invoice says {currency2} {invoice}, {pct}% {lower, select, yes {less} other {more}}", ru: "{desc}: в экспортной декларации (страна отправления — {from}) заявлено {currency} {export}, а в инвойсе — {currency2} {invoice}, на {pct}% {lower, select, yes {меньше} other {больше}}", p: { lower: "key", desc: "text", from: "text", currency: "code", export: "code", currency2: "code", invoice: "code", pct: "code" }, moved: true },
   // (engine.ts: the checks' own sentences, D758)
   "engine.permit.licence": { en: "{body}: licence", ru: "{body}: лицензия", p: { body: "text" } },
   "engine.permit.approval": { en: "{body}: permit", ru: "{body}: разрешение", p: { body: "text" } },
@@ -3004,16 +3004,16 @@ export const MESSAGES = {
   "diligence.accountProblem.1": { en: "The account number given, {same}, isn't a valid IBAN", ru: "Указанный номер счета {same} не является действительным IBAN", p: { same: "code" }, moved: true },
   "diligence.accountProblem.2": { en: "The account number given, {same}, is the example IBAN SWIFT publishes, not an account", ru: "Указанный номер счета {same} — пример IBAN, публикуемый SWIFT, а не счет", p: { same: "code" }, moved: true },
   "diligence.accountProblem.3": { en: "The account given, {same}, isn't an account number", ru: "Указанный счет {same} не является номером счета", p: { same: "code" }, moved: true },
-  "diligence.accountOf.1": { en: "The SWIFT code {bic} is a bank in {country}; the IBAN is an account in {country2}", ru: "SWIFT-код {bic} принадлежит банку в {country}, а IBAN — счету в {country2}", p: { bic: "code", country: "text", country2: "text" }, moved: true },
+  "diligence.accountOf.1": { en: "The SWIFT code {bic} is a bank in {country}; the IBAN is an account in {country2}", ru: "SWIFT-код {bic} принадлежит банку (страна — {country}), а IBAN — счету (страна — {country2})", p: { bic: "code", country: "text", country2: "text" }, moved: true },
   "diligence.domainFail.1": { en: "The e-mail address is on {d}, a domain reserved for examples that no company can hold", ru: "Адрес электронной почты на домене {d}, зарезервированном для примеров, которым не может владеть компания", p: { d: "code" }, moved: true },
   "diligence.domainFail.2": { en: "Mail for {d} goes to {throwaway}, a throwaway mail service: not an address a company holds", ru: "Почта для {d} уходит на {throwaway}, сервис одноразовой почты: такой адрес не принадлежит компании", p: { d: "code", throwaway: "code" }, moved: true },
   "diligence.domainFail.3": { en: "The e-mail domain {d} doesn't exist", ru: "Почтовый домен {d} не существует", p: { d: "code" }, moved: true },
-  "diligence.givenProblems.1": { en: "The bank account is in {country}, {embargo}", ru: "Банковский счет находится в {country}, {embargo}", p: { country: "text", embargo: "text" }, moved: true },
+  "diligence.givenProblems.1": { en: "The bank account is in {country}, {embargo}", ru: "Страна банковского счета — {country}, {embargo}", p: { country: "text", embargo: "text" }, moved: true },
   "diligence.leiState.1": { en: "the register shows the company {entity}", ru: "по данным реестра компания {entity}", p: { entity: "text" }, moved: true },
   "diligence.riskOf.1": { en: "A possible match on {on}, not yet reviewed", ru: "Возможное совпадение в {on}, еще не рассмотрено", p: { on: "text" }, moved: true },
   "diligence.riskOf.2": { en: "On {on} (US export controls), confirmed by Sila's reviewer", ru: "В {on} (экспортный контроль США), подтверждено проверяющим Sila", p: { on: "text" }, moved: true },
   "diligence.riskOf.3": { en: "The IBAN {iban} fails its check digits", ru: "IBAN {iban} не проходит проверку контрольных цифр", p: { iban: "code" }, moved: true },
-  "diligence.riskOf.4": { en: "The bank account is in {country}, not where the company is", ru: "Банковский счет находится в {country}, а не там, где компания", p: { country: "text" }, moved: true },
+  "diligence.riskOf.4": { en: "The bank account is in {country}, not where the company is", ru: "Страна банковского счета — {country}, а не страна компании", p: { country: "text" }, moved: true },
 
   // ---------------------------------------------------------------- watch-words.ts, as it says each
   "watch.moreAtSourceWords.1": { en: "and {n} more at the source", ru: "и еще {n} в источнике", p: { n: "code" } },
@@ -3141,7 +3141,7 @@ export const MESSAGES = {
   "bankRules.instructionWhat.2": { en: "present the documents again{amt2, select, none {} other { for {amt2}}}{waiveCharges2, select, yes {{amt, select, yes {,} other {}} without the collection charges} other {}}", ru: "повторно представить документы{amt2, select, none {} other { на {amt2}}}{waiveCharges2, select, yes {{amt, select, yes {,} other {}} без инкассовой комиссии} other {}}", p: { amt: "key", amt2: "code", waiveCharges2: "key" } },
 
   // ---------------------------------------------------------------- signals.ts, as it says each
-  "signals.valueReview.1": { en: "all countries (none priced from {from})", ru: "все страны (ни одна не оценена из {from})", p: { from: "text" }, moved: true },
+  "signals.valueReview.1": { en: "all countries (none priced from {from})", ru: "все страны (по стране {from} цен нет)", p: { from: "text" }, moved: true },
   "signals.valueReview.3": { en: "{at}. About {stake} of duty at stake", ru: "{at}. Около {stake} пошлины под вопросом", p: { at: "text", stake: "text" }, moved: true },
   "signals.valueReview.5": { en: "Matches the invoice ({number})", ru: "Совпадает с инвойсом ({number})", p: { number: "code" } },
   "signals.signalsOf.1": { en: "Because {o} has suspended these imports", ru: "Потому что {o} приостановил этот ввоз", p: { o: "text" }, moved: true },
@@ -3280,8 +3280,8 @@ export const MESSAGES = {
   "ebl.fromPlatformVesselWords.1": { en: "From {platform} · {vessel}", ru: "С платформы {platform} · {vessel}", p: { platform: "code", vessel: "code" }, moved: true },
 
   // ---------------------------------------------------------------- incoterm-words.ts, as it says each
-  "incoterm.HINTS.1": { en: "The supplier hands the goods to the carrier at its terminal and pays the sea freight to {country}. You insure the goods", ru: "Поставщик передает товары перевозчику на своем терминале и оплачивает морской фрахт до {country}. Товары страхуете вы", p: { country: "text" }, moved: true },
-  "incoterm.HINTS.2": { en: "The supplier pays the sea freight and the insurance to {country}, handing the goods to the carrier at its terminal", ru: "Поставщик оплачивает морской фрахт и страхование до {country}, передавая товары перевозчику на своем терминале", p: { country: "text" }, moved: true },
+  "incoterm.HINTS.1": { en: "The supplier hands the goods to the carrier at its terminal and pays the sea freight to {country}. You insure the goods", ru: "Поставщик передает товары перевозчику на своем терминале и оплачивает морской фрахт до {cc, select, RU {России} other {страны {country}}}. Товары страхуете вы", p: { country: "text", cc: "key" }, moved: true },
+  "incoterm.HINTS.2": { en: "The supplier pays the sea freight and the insurance to {country}, handing the goods to the carrier at its terminal", ru: "Поставщик оплачивает морской фрахт и страхование до {cc, select, RU {России} other {страны {country}}}, передавая товары перевозчику на своем терминале", p: { country: "text", cc: "key" }, moved: true },
   "incoterm.HINTS.3": { en: "The supplier delivers to {country}, and you clear customs", ru: "Поставщик доставляет до {cc, select, RU {России} other {страны {country}}}, таможенное оформление — ваше", p: { country: "text", cc: "key" }, moved: true },
   "incoterm.HINTS.4": { en: "The supplier delivers and unloads the goods in {country}, and you clear customs", ru: "Поставщик доставляет и выгружает товары в {cc, select, RU {России} other {стране {country}}}, таможенное оформление — ваше", p: { country: "text", cc: "key" }, moved: true },
   "incoterm.HINTS.5": { en: "The supplier delivers to {country}, cleared and with the duty paid", ru: "Поставщик доставляет до {cc, select, RU {России} other {страны {country}}}, с таможенным оформлением и уплатой пошлины", p: { country: "text", cc: "key" }, moved: true },

@@ -587,14 +587,14 @@ export const RULES: Rule[] = [
     when: { trigger: { all: [{ ftaOption: "condition" }, { country: ["AE"] }] } }, active: true,
     source: b("EEC Board Decision No. 113 of 25 August 2026, point 3", "Решение Коллегии ЕЭК от 25.08.2026 № 113, п. 3"),
     note: b("Issued by the authorised body of an EAEU member state, confirming the bars are imported for further processing", "Выдается уполномоченным органом государства — члена ЕАЭС и подтверждает ввоз слитков для последующей переработки"),
-    optional: b("0 % in place of the Common Customs Tariff's rate on refined silver, gold and platinum bars of the UAE: with the document of a member state's authorised body that they are imported for further processing",
-      "0 % вместо ставки ЕТТ ЕАЭС на рафинированные слитки серебра, золота и платины из ОАЭ: при документе уполномоченного органа государства — члена ЕАЭС о ввозе для последующей переработки") },
+    optional: b("0 % in place of the Common Customs Tariff's rate on refined silver, gold and platinum bars of the UAE: with the document of a member state's authorised body that they are imported for further processing, and the certificate of origin on form EAE",
+      "0 % вместо ставки ЕТТ ЕАЭС на рафинированные слитки серебра, золота и платины из ОАЭ: при документе уполномоченного органа государства — члена ЕАЭС о ввозе для последующей переработки и сертификате о происхождении товара формы EAE") },
   ...(["VN", "IR", "RS"] as const).map((cc): Rule => ({ id: `G-QUOTA-${cc}`, layer: "origin", type: "AGENCY", label: b("Licence to import within the tariff quota", "Лицензия на ввоз в рамках тарифной квоты"), owner: "importer", due: "before_declaration",
     when: { trigger: { all: [{ ftaOption: "quota" }, { country: [cc] }] } }, active: true,
     source: b("The list of the decision on the agreement's rates, its note on the tariff quotas; the EEC Board's decision on each year's volumes", "Перечень к решению о ставках по соглашению, примечание о тарифных квотах; решение Коллегии ЕЭК об объемах тарифных квот на год"),
     note: b("Issued by the authorised body of the member state out of its volume of the quota for the year", "Выдается уполномоченным органом государства — члена из его объема тарифной квоты на год"),
-    optional: b("0 % in place of the Common Customs Tariff's rate within the tariff quota the agreement opens for these goods: against the licence the authorised body of the member state issues out of Russia's volume for the year",
-      "0 % вместо ставки ЕТТ ЕАЭС в пределах тарифной квоты, установленной соглашением для этих товаров: при наличии лицензии, выданной уполномоченным органом государства — члена из объема Российской Федерации на год") })),
+    optional: b("0 % in place of the Common Customs Tariff's rate within the tariff quota the agreement opens for these goods: against the licence the authorised body of the member state issues out of Russia's volume for the year, and the certificate of origin on the agreement's form",
+      "0 % вместо ставки ЕТТ ЕАЭС в пределах тарифной квоты, установленной соглашением для этих товаров: при наличии лицензии, выданной уполномоченным органом государства — члена из объема Российской Федерации на год, и сертификата о происхождении товара по форме соглашения") })),
   // the CIS free trade area's certificate, for goods of Tajikistan, Uzbekistan or Moldova (but those of Moldova that
   // Government Decree 736 levies the ЕТТ's rates on; regulation/requirements.ts origin-fta-cis; the CIS rules of origin,
   // regulation/fta.ts)
