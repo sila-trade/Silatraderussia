@@ -104,7 +104,7 @@ function Inner() {
   const inv = docOf(st, s, "INV"), shipped = shippedInvoice(st, s) ?? inv;
   const lines = inv?.lines?.length ? goodsLines(st, s) : [];
   const packed = packedLines(st, s, lines);
-  const src = (r: SheetRow) => { const n = sheetSource(s, r, L); return n ? <span className="whitespace-nowrap text-[12px] text-faint">{n}</span> : null; };
+  const src = (r: SheetRow) => { const n = sheetSource(s, r, L); return n ? <span className="mt-0.5 block font-sans text-[12px] font-normal leading-snug text-faint">{n}</span> : null; };
   const history = (hs: string) => st.shipments.filter((o) => o.id !== s.id && o.importer === s.importer && o.checklist.some((i) => i.type === "INV" && rowDocId(i) && rowDoc(st, i)?.lines?.some((l) => l.hs === hs))).length;
   const n = (x: number) => fmtNum(x, lang);
   const header = sheetRows(st, s, me.org, { L, tx, lang });
@@ -218,8 +218,8 @@ function Inner() {
                 {h.group !== header[i - 1]?.group && <div className="bg-surface-2/60 px-5 py-1.5 text-[12px] font-semibold text-muted">{L(SHEET_GROUPS[h.group])}</div>}
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-0.5 px-5 py-2.5 sm:grid-cols-[13rem_minmax(0,1fr)_auto]">
                   <dt className="col-span-2 text-[12px] text-muted sm:col-span-1 sm:text-[13px]">{h.k}</dt>
-                  <dd className={cx("min-w-0 break-words font-medium", h.id && h.v !== "—" && "ltr text-start font-mono text-[12.5px]")}>{h.v}</dd>
-                  <div className="flex items-center gap-1.5">{src(h)}<CopyBtn value={h.v} /></div>
+                  <dd className="min-w-0"><span className={cx("block break-words font-medium", h.id && h.v !== "—" && "ltr text-start font-mono text-[12.5px]")}>{h.v}</span>{src(h)}</dd>
+                  <CopyBtn value={h.v} />
                 </div>
               </div>))}
             </dl>

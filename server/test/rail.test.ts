@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
 import { MODE, overland, POSTS, transportDocType } from "@core/catalog";
-import { deliveredAgainst, runChecks } from "@core/engine";
+import { containersOnly, deliveredAgainst, runChecks } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { sheetRows } from "@core/filing";
 import { incotermChoices } from "@core/incoterm-words";
@@ -64,11 +64,17 @@ describe("a file by rail", () => {
       { number: "SMGS-2026-771", consignee: "gorizont", grossKg: 1200, packages: 40, pol: "Chongqing", pod: POSTS.moscow_rail.name.en, container: "TGHU1234567" } as unknown as Entered);
     const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
     expect(rows.find((r) => r.k === "Transit declaration (previous document)")?.v).toBe("SMGS-2026-771");
-    expect(rows.find((r) => r.k === "Wagon or container")?.v).toBe("TGHU1234567");
+    // (the note's container: boxes 19 and 31; wagons would be box 18's, Решение КТС № 257)
+    expect(rows.find((r) => r.k === "Containers")?.v).toBe("TGHU1234567");
+    expect(rows.some((r) => r.k === "Wagons")).toBe(false);
     expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Rail");
     expect(rows.some((r) => r.k === "Delivery order")).toBe(false);
     expect(file(id).refs.smgs).toBe("SMGS-2026-771");
     expect(runChecks(st, file(id)).find((c) => c.key === "consignee")?.state).not.toBe("fail");
+  });
+
+  it("puts the wagons' numbers in box 18 and a container in boxes 19 and 31", () => {
+    expect([containersOnly("95012340"), containersOnly("TGHU 812044-6"), containersOnly("TGHU1234567, TGHU7654321"), containersOnly("95012340, TGHU1234567"), containersOnly("")]).toEqual([false, true, true, false, false]);
   });
 
   it("sends the certificates attached to the consignment note, with the train (СМГС ст. 22), as a truck carries the road's", () => {

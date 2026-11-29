@@ -12,7 +12,7 @@ export const DECLARATION: { part: string; field: string; label: RegExp; modes?: 
   { part: "header", field: "declarant (the customs representative and its register entry, graph 14)", label: /^Customs representative register no\.$/ },
   { part: "header", field: "country of export (last dispatch)", label: /^Country of export$/ },
   { part: "header", field: "country of origin", label: /^Country of origin$/ },
-  { part: "header", field: "means of transport (identity)", label: /^(Vessel · voyage|Flight|Truck plate|Wagon or container)$/ },
+  { part: "header", field: "means of transport (identity)", label: /^(Vessel · voyage|Flight|Truck plate|Wagons|Containers)$/ },
   { part: "header", field: "mode of transport at the border", label: /^Mode of transport$/ },
   { part: "header", field: "previous document (the transport document)", label: /^Transport document/ },
   // (by air and rail neither: the terminal and the station hand the goods out on customs' release)

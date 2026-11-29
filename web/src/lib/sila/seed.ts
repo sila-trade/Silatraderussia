@@ -558,6 +558,12 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
     addEvent(s, doc.at, sub.ebl ? b(`Electronic bill of lading endorsed to ${imp.short.en}, which now holds title`, `Электронный коносамент индоссирован компании ${ruOf(imp.short)}, которая теперь владеет правом собственности`) : b(`${DOC[sub.type].name.en} submitted and signed`, `${ruOf(DOC[sub.type].name)}: представлен и подписан`), st.orgs[org].short);
     if (sub.review) st.reviews.push({ id: `RV-${s.id.slice(-4)}-${sub.type}`, shipment: s.id, doc: doc.id, field: sub.review.field, read: sub.review.read, confidence: sub.review.confidence, at: doc.at, state: "open" });
   }
+  // the supplier's first document took the order on, where it hadn't answered it (as submitDocument records it)
+  const first = s.docs.map((id) => st.docs[id]).filter((x) => x?.submittedBy === d.exporter).sort((x, y) => x.at.localeCompare(y.at))[0];
+  if (first && !s.order) {
+    s.order = { org: d.exporter, answer: "accepted", at: first.at, by: signer(d.exporter), sent: true };
+    addEvent(s, first.at, renderBi(msg("history.submitDocument.3", { actor: { org: d.exporter, role: true } }), { st, s }), st.orgs[d.exporter].short);
+  }
   // the exporting country's export declaration: sent by the exporter, or in answer to customs
   if (d.exported) {
     const e = d.exported, org = d.exporter;

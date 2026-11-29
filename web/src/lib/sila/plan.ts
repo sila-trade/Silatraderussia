@@ -2854,7 +2854,7 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
   // every document in, not yet declared
   return isBroker
     ? signHeld() ?? { tone: "do", title: (me.licensed ? inLang(tx, msg("lead.planOf.512")) : inLang(tx, msg("lead.planOf.513"))), body: inLang(tx, msg("lead.planOf.515")), primary: { kind: "link", href: `/broker/declaration/?id=${s.id}`, label: (me.licensed ? inLang(tx, msg("lead.planOf.512")) : inLang(tx, msg("lead.planOf.513"))) } }
-    : { tone: "done", title: inLang(tx, msg("lead.planOf.819")), body: declStage(s) === "approved" ? inLang(tx, msg("lead.planOf.820", { broker: { code: `${broker}` } })) : overland(s.mode) && !hasArrived(s, now) ? inLang(tx, msg("lead.planOf.821", { broker: { code: `${broker}` } }))
+    : { tone: "done", title: inLang(tx, msg("lead.planOf.819")), body: declStage(s) === "approved" ? inLang(tx, msg("lead.planOf.820", { broker: { code: `${broker}` } })) : overland(s.mode) && !hasArrived(s, now) ? inLang(tx, msg("lead.planOf.821", { broker: { code: `${broker}` }, at: { key: s.mode !== "rail" ? "border" : s.transit ? "station" : "crossing" } }))
       : overland(s.mode) ? inLang(tx, msg("lead.planOf.822", { broker: { code: `${broker}` } }))
       : inLang(tx, msg("lead.planOf.823", { broker: { code: `${broker}` }, now: { key: (s.eta && !arrivalCome(s.eta, now)) ? "yes" : "no" }, eta: { date: s.eta } })), primary: message(s.broker) };
 }

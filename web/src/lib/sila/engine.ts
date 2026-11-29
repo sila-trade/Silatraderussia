@@ -2737,6 +2737,9 @@ export function containerDigit(c: string) {
   return ([...c.slice(0, 10)].reduce((t, ch, i) => t + v(ch) * 2 ** i, 0) % 11) % 10;
 }
 export const containerOk = (c: string) => /^[A-Z]{4}\d{7}$/.test(c) && containerDigit(c) === +c[10];
+/** Whether what a rail note gives as its wagon or container is containers, each as ISO 6346 writes it (owner code, six
+ * digits and the check digit, with or without the space and the dash), not wagons' eight digits. */
+export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map((c) => c.replace(/[\s-]/g, "").toUpperCase()).filter(Boolean); return xs.length > 0 && xs.every((c) => /^[A-Z]{4}\d{7}$/.test(c)); };
 /**
  * A container number typed on a form that fails its own check digit: a mistyped character, said beside the field as the
  * file's check says it once the document is in (the issuer decides; manual run 4, M43).
@@ -3038,11 +3041,13 @@ export function readDocument(
         produced: covered.map((l) => l.produced!).sort().pop(), covers: { packages, netKg: net, batches: covered.map((l) => l.batch!) }, ...opts.extra };
     }
     case "COO": {
-      // goods of a country using the EAEU's tariff preferences: a certificate on form A from its authorised body
+      // goods of a country using the EAEU's tariff preferences: a certificate on form A from its authorised body; goods a
+      // free trade agreement prefers, the certificate on its form (EAV, СТ-1, EAE…), from the partner's authorised body
       const where = lines[0]?.origin ?? s.origin.country, group = originGroup(where);
+      const deal = lines.some((l) => ftaOn(lineOf(l.hs), where, at.slice(0, 10)));
       const issuer = CHAMBER[where] ?? b("Chamber of commerce", "Торговая палата");
       return { ...base, lines, legalised: !flaws.includes("legalisation"), issuingBody: issuer,
-        form: group === "other" ? "general" : "a", issuedIn: where, ...(group !== "other" ? { producer: s.exporter } : {}), ...opts.extra };
+        form: deal ? "agreement" : group === "other" ? "general" : "a", issuedIn: where, ...(deal || group !== "other" ? { producer: s.exporter } : {}), ...opts.extra };
     }
     case "EXPORTDECL": {
       // the exporting country's declaration: values usually free on board, so below an invoice that includes freight

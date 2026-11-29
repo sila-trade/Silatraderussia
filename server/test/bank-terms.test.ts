@@ -421,7 +421,8 @@ describe("the seller's collection instruction step, against acceptance (Y7, 8 No
   it("names the draft's tenor among what it gives, in one list with one 'and'", () => {
     const f = file();
     f.payment = "cad"; f.collection = "da"; delete f.collectionTerms;
-    COMMANDS.answerOrder(st, seller, FILE, true);
+    // (the seller's first document took the order on, where the demo's file has one)
+    if (!f.order) COMMANDS.answerOrder(st, seller, FILE, true);
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL-Y7");
     // (the seller's other documents in and checked: the instruction is what is left)
     for (const i of f.checklist) if (i.owner === f.exporter) i.state = "checked";

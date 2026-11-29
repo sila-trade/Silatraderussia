@@ -161,10 +161,10 @@ function Inner() {
           <dl className="mt-4 border-y border-line text-[12.5px]">
             {rows.map((r, i) => (<div key={i}>
               {r.group !== rows[i - 1]?.group && <div className="border-t border-line pb-0.5 pt-2.5 text-[12px] font-semibold first:border-t-0">{L(SHEET_GROUPS[r.group])}</div>}
-              <div className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)_auto] items-baseline gap-x-3 border-t border-line/60 py-1.5">
+              <div className="grid grid-cols-[minmax(0,11rem)_minmax(0,1fr)] items-baseline gap-x-3 border-t border-line/60 py-1.5">
                 <dt className="text-muted">{r.k}</dt>
-                <dd className={cx("min-w-0 break-words font-medium", r.id && r.v !== "—" && "ltr text-start font-mono text-[12px]")}>{r.v}</dd>
-                <span className="whitespace-nowrap text-[11px] text-faint">{sheetSource(s, r, L) ?? ""}</span>
+                <dd className="min-w-0"><span className={cx("block break-words font-medium", r.id && r.v !== "—" && "ltr text-start font-mono text-[12px]")}>{r.v}</span>
+                  {sheetSource(s, r, L) && <span className="block text-[11px] leading-snug text-faint">{sheetSource(s, r, L)}</span>}</dd>
               </div>
             </div>))}
           </dl>

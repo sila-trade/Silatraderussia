@@ -702,7 +702,15 @@ const RU_QUALIFIER = new RegExp(`^(с|со|из|в|во|для|без|не|на|
 const RU_ADJECTIVE = /^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+или\s|\s+в\s|\s+для\s|$)|\d)/i;
 const ruWords = (x: string) => x.split(/\s+/).filter((w) => /[а-яёa-z]{3,}/i.test(w)).length;
 const ruClause = (x: string) => x.split(/;\s/)[0].replace(/[:;.,]\s*$/, "").trim();
+// (where a name goes on past its goods to what it includes, leaves out or qualifies them by: ", включая", ", кроме",
+// ", в другом месте…", never a comma inside a list of goods, "Плиты для мощения, плитки облицовочные…")
+const RU_QUALIFIES = /,\s(?=включая\s|кроме\s|в другом месте\s|не включенн)/;
 const ruCut = (x: string, whole: boolean) => {
+  // a name past 70 characters is its goods' own words before what it goes on to qualify them by, "Светильники и
+  // осветительное оборудование" of "…, включая прожекторы, …, в другом месте не поименованные": the same in every list
+  // and the file's title; past that, a list cuts it at 70 characters, and the title (`whole`) reads it whole, never
+  // cut short (owner, 13 November)
+  if (x.length > 70) { const head = x.split(RU_QUALIFIES)[0].trim(); if (head.length < x.length && ruWords(head) >= 2) x = head; }
   if (whole || x.length <= 70) return x;
   const cut = x.slice(0, 70).replace(/[\s,]+\S*$/, "");
   // never a bracket left open where the cut fell inside it
