@@ -27,7 +27,7 @@ shipment's documents, how to run everything, and the next steps in order, with w
 
 ### How it performs
 
-Tests: 11,908 server tests pass (types, lint, the guards, the rules core, the walks' sample); the reader alone has 411.
+Tests: 11,914 server tests pass (types, lint, the guards, the rules core, the walks' sample); the reader alone has 411.
 
 The reader, measured field by field against what each document states (`infra/ocr/README.md`). A field is right, left
 blank, wrong but marked for the sender to check, or wrong and filled as sure, the one that must not happen.
@@ -168,15 +168,73 @@ to type; the refusals; and for each run, the checks expected against the checks 
 (`server/src/reader/rules.ts`, `engine.ts`), the form's table (`web/src/lib/sila/doc-fields.ts`), or the check
 (`engine.ts`). Each fix gets a test in `server/test/` that holds it, then `bash scripts/check.sh`.
 
-**Two things to check first.** Both were found by reading the code, not by a run:
+**Two things found by reading the code, both settled on 29 November:**
 
-- `withReading` matches a consignee by its Latin letters only (`form-reading.ts`, `party()`), against the parties'
-  English names. A CMR or waybill that names the consignee in Russian (ООО «Горизонт Трейд») matches no party, so the
-  sender has to pick the consignee by hand on every such document.
-- With no packing list asked for, whether the invoice carries the weights the `weights` check compares with the
-  transport document.
+- A consignee printed in Russian (ООО «Горизонт Трейд», or in full as Общество с ограниченной ответственностью
+  «Горизонт Трейд») matched no company, because the form compared Latin letters only. Fixed at the root: one matcher
+  (`parties.ts printedParty`, `sameCompany`) compares every name a company has, in English and Russian, sets the
+  Russian legal forms aside (`legal-forms.ts`), and matches by the ИНН or ОГРН printed beside a name.
+- The packing list isn't missing. It is asked as soon as an invoice comes in that doesn't give each line's packages,
+  gross and net weight and its marks (ТК ЕАЭС ст. 108 п. 2). The `weights` check then compares it with the transport
+  document, or compares the invoice where the invoice carries them. Run on sea, air and road, both ways.
 
-## 5. The way to a consolidated platform
+## 5. Each configuration under Russian law: the review of 29 November
+
+21 configurations were opened and their checklists and requirements read against the law. They cover every mode (sea
+by bill of lading, waybill and eBL, air, road, multimodal) and every payment (advance, open account, collection, letter
+of credit, no commercial value). They also cover bulk, and the goods each control turns on: lamps, laptops, shoes,
+beef, citrus, tea, wine, a car, medicines, steel under anti-dumping, curd under the embargo, apparel from Vietnam. The
+85 picked walks were run with every party's steps written out (`JOURNEY_OUT=<dir> npx vitest run
+test/journeys.test.ts`, in `server/`) and read as a broker would.
+
+**What every import asks** (ТК ЕАЭС ст. 108):
+
+- the contract and the commercial invoice, each line's origin on it standing as the declaration of origin;
+- the packing list where the invoice doesn't carry the packages and weights;
+- the transport document;
+- the customs representative's authority;
+- what the customs value needs: the freight under E and F terms (ст. 40);
+- the goods' own documents: conformity, permits, registrations.
+
+A certificate of origin is asked only where a measure turns on origin (ст. 29): a tariff preference, an anti-dumping
+rate that names producers, or an invoice that doesn't state each line's origin. None of the 85 walks says anything of
+another market: no legalisation, no chamber's attestation, no other country's customs system or terms.
+
+**Fixed at the root, each held by a test:**
+
+| Defect | Where it started | Fix |
+|---|---|---|
+| A Russian-named consignee or producer matched no company | the form's own Latin-only matcher | one matcher over every name and number (above) |
+| By sea and air the broker was told the declaration "is approved and filed against the delivery order" (69 of 85 walks) | `plan.ts` ignored `HOME.declaration.againstOrder`, false in Russia | the sentence follows the setting: the declaration is filed without it (ст. 104, 114) |
+| A car (8703) was asked a certificate of conformity beside its ОТТС | the Commission's ТР ТС 010/2011 list names vehicle codes, and the conformity marks took them whole | wheeled vehicles' conformity is the type approval (ТР ТС 018/2011; ТР ТС 010/2011 art. 1 p. 4 leaves them out): 560 lines, `lists.ts ROAD_VEHICLES`; a special vehicle (8705) keeps the certificate for its machinery |
+| Wine and spirits were asked for nothing beyond the invoice | no requirement for alcohol | the importer's licence (171-ФЗ ст. 18) and the federal special marks applied for through ЕГАИС before import (ст. 12), for wine, vermouth and spirits, not for beer or cider |
+
+**Open, in order of weight:**
+
+1. **No rail mode.** Rail from China (СМГС, through Zabaikalsk or Kazakhstan to an inland terminal) is one of Russia's
+   main import routes. The platform has sea, air and road only: the SMGS waybill exists as a document, but no file can
+   be opened by rail, with its border stations, its railway's preliminary information and its station's delivery. A
+   mode of its own, through every rule, step, screen and walk.
+2. **Free trade agreements aren't applied.** The agreements with Vietnam, Serbia and Iran and the CIS agreement are in
+   the law library, but the duty and the certificate of origin know only the developing-country preference (form A).
+   Their goods are estimated at the full rate, and no certificate (EAV, СТ-1, the agreement's own) is asked. Each
+   agreement's schedule, as data.
+3. **Codes a conformity list names only in part** ("из 6109") are marked as if the list covered every good under them
+   (`scripts/tariff/ru/conformity_marks.py`): 3,407 of 6,961 marked lines. Usually right (adult T-shirts under ТР ТС
+   017/2011 are listed "из 6109"), sometimes too wide. A way for the importer to answer "the goods aren't those the list
+   names", as state registration already has.
+4. **The food embargo is a warning, not a stop** (ПП РФ № 778): its exceptions (seed, pedigree animals, lactose-free
+   dairy for diets, baby-food ingredients) are customs' and the Ministry's to apply. Curd from Germany runs through the
+   whole file with only the warning.
+5. **A delivery order by air:** Russian air cargo is handed out of the temporary storage warehouse after release, on
+   the air waybill and a power of attorney; the platform asks the airline's agent for a delivery order, as by sea.
+   Needs a broker's confirmation of practice at Sheremetyevo before it changes.
+6. **The packing list is asked after the invoice**, so a Chinese supplier, whose invoice rarely gives each line's
+   weights, is asked twice. Legally right (ст. 108 п. 2); asking for both together is the owner's call.
+7. **Preliminary information** is shown by road; by sea and air it is the carrier's filing (ст. 11) and the file says
+   nothing of it.
+
+## 6. The way to a consolidated platform
 
 What Russia has before arrival works on data the carrier or the declarant declares; none receives the trade documents
 from their issuers before the goods leave and checks them against each other (`research/notes/15_ext_russia_market.md`
@@ -189,9 +247,10 @@ from their issuers before the goods leave and checks them against each other (`r
 | 3. Flow | Electronic transport documents, the conformity and veterinary registers, banks (letters of credit), rail from China | Sila is how a lane's parties exchange documents |
 | 4. Core | Sila as the operator under an agreement with the state, as the labelling operator (ЦРПТ) is: a rule for every import | A public-private agreement |
 
-## 6. Decisions the owner holds
+## 7. Decisions the owner holds
 
 1. The live test environment and its own database (step 3).
 2. CI's release run (step 2).
-3. A rail waybill's further fields (step 5).
+3. A rail mode, and with it the rail waybill's further fields (section 5, open 1; step 5).
 4. Russian hosting, the legal entity and counsel (step 4).
+5. Whether the packing list is asked with the invoice rather than after it (section 5, open 6).
