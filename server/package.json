@@ -31,7 +31,9 @@
     "reader-formats": "node scripts/reader-formats.mjs",
     "reader-eval": "tsx --env-file-if-exists=.env scripts/reader-eval.ts",
     "sim-docs": "tsx scripts/sim/service.ts",
-    "sim-report": "node scripts/sim/report.mjs"
+    "sim-report": "node scripts/sim/report.mjs",
+    "sim-reread": "tsx scripts/sim/reread.ts",
+    "sim-read": "tsx scripts/sim/readone.ts"
   },
   "engines": {
     "node": ">=22"
