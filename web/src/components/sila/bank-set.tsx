@@ -236,7 +236,8 @@ export function BankSetPrint({ s, me, set, token, back }: { s: Shipment; me: Me;
             if (!LIVE) { window.print(); return; }
             setSaving(true); setFailed(false);
             void download(`/api/bank-sets/${encodeURIComponent(set.id)}/pdf`, `${set.id}.pdf`).catch(() => setFailed(true)).finally(() => setSaving(false));
-          }} className={btn.primary}><FileDown className="size-4" />{saving ? say(BANK_SET_UI.preparing) : say(BANK_SET_UI.saveAsPdf)}</button>
+          // (a copy to keep, never the page's one thing to do: the bank's decision, or the seller's set, leads; by-hand review)
+          }} className={btn.secondary}><FileDown className="size-4" />{saving ? say(BANK_SET_UI.preparing) : say(BANK_SET_UI.saveAsPdf)}</button>
         </div>
       </div>
       );

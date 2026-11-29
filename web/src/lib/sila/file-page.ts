@@ -535,7 +535,9 @@ export function askedRowCard(st: State, s: Shipment, org: string, a: Actor, it: 
     isBill(it.type) && open && (issuesEbl || amendsBl) ? { kind: "bill" as const }
     : open && refused ? { kind: "refused" as const, line: refused.reason }
     : handed ? { kind: "handed" as const, line: handedRowWords(st, handed.to) }
-    : open ? { kind: "send" as const, label: sentBack(it) ? ASKED.correction : ASKED.upload, primary: !usually, usually, declineCredit: it.type === "LC" && bank }
+    // (never the page's dark button: the step above the list leads with the one thing to do, this row's upload among
+    // them; both dark read as two things to do, by-hand review, 29 November)
+    : open ? { kind: "send" as const, label: sentBack(it) ? ASKED.correction : ASKED.upload, primary: false, usually, declineCredit: it.type === "LC" && bank }
     // the credit's bank amends the credit it issued: a new version, accepted or rejected by the beneficiary
     : it.type === "LC" && bank && it.owner === org && !bankSettledAt(s) ? { kind: "amend" as const, label: ASKED.amendment, primary: !!amendmentAsked(it) }
     // its own document, corrected of its own accord while it can change (or refused, or returned, by the bank, or held

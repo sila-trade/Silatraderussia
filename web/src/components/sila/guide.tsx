@@ -78,7 +78,7 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
     // (goods with no duty to pay, an EAEU origin's say, have nothing to exempt)
     const est = docOf(me.st, s, "INV")?.lines?.length ? sheetDuty(me.st, s) : undefined;
     if (est?.rated && est.rub === 0) return null;
-    return <button onClick={() => setExempting("any")} className="font-medium text-sea-700 underline-offset-2 hover:underline">{say(L_GUIDE_UI.exemptFromDutyRecordThe)}</button>;
+    return <button onClick={() => setExempting("any")} className="font-medium text-accent-text underline-offset-2 hover:underline">{say(L_GUIDE_UI.exemptFromDutyRecordThe)}</button>;
   }
 
   // the goods in before the original bills: the bank's shipping guarantee where it stands, as this party reads it
