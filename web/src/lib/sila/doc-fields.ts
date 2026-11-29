@@ -1,7 +1,7 @@
 import type { Bi } from "../i18n";
 import type { Entered } from "./actions";
 import { financedBy } from "./bank";
-import { DOC_GROUPS, ftaCooName, incotermOf, issuesOriginals, POSTS } from "./catalog";
+import { DOC_GROUPS, ftaCooName, incotermOf, issuesOriginals, PAPER_RUNS_TO, POSTS } from "./catalog";
 import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
@@ -197,7 +197,7 @@ export function docFields(type: DocType): Row[] {
     { key: "ter.tested", widget: "date", label: ui(ENTRY_UI.reportDate), show: (c) => !!c.value.ter?.number?.trim(),
       need: (c) => !c.value.ter?.number?.trim() ? undefined : b("Enter the date of the test report.", "Укажите дату протокола испытаний.") });
   if (type === "HEALTH" || type === "VET") add(text("verifyRef", ui(ENTRY_UI.referenceToVerifyItWith), { ltr: true, start: () => "" }), day("produced", ui(ENTRY_UI.latestProductionDateItCovers), { start: () => "" }));
-  if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }),
+  if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), ...(PAPER_RUNS_TO.includes(type) ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []),
     // (a bank's licence names its BIC, confirmed with the company's identifiers on its papers page)
     ...(type === "BANKLIC" ? [{ key: "bic", widget: "text" as const, label: ui(ENTRY_UI.swiftCodeBic), read: "bic", confirmed: "papers" as const }] : []));
   if (CHARGES.includes(type)) {

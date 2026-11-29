@@ -2,7 +2,7 @@
 import { afterFilingOn } from "@/lib/sila/env";
 import Link from "next/link";
 import { WcoDownload } from "@/components/sila/wco";
-import {  flags } from "@/lib/sila/procedure";
+import { declarationNoOk, flags } from "@/lib/sila/procedure";
 import { GoAhead } from "@/components/sila/go-ahead";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -124,7 +124,7 @@ function Inner() {
   // the steps, as the rules core lays them out (declaration-page.ts): approve and sign (Sila fills the sheet in: nothing
   // to prepare; the owner, 2 November), filing in the customs system from this sheet, recorded here with the customs system's number, and
   // the release; what each says is the model's, the page adds the buttons and the form
-  const noOk = /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(filedNo.trim());
+  const noOk = declarationNoOk(filedNo);
   const model = declarationSteps(st, s, me.actor), text = (k: string) => model.find((x) => x.key === k)?.text ?? [];
   const bodies: Record<string, React.ReactNode> = {
     sign: c.licensed

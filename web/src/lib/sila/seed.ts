@@ -40,7 +40,7 @@ const ORGS: Org[] = [
   { id: "deklarant", kind: "broker", name: b("Deklarant Servis LLC", "ООО «Декларант Сервис»"), short: b("Deklarant Servis", "Декларант Сервис"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "ops@deklarant-servis.ru", ids: { brokerLicence: "0217/01" } },
   { id: "yugbroker", kind: "broker", name: b("Yug-Broker LLC", "ООО «Юг-Брокер»"), short: b("Yug-Broker", "Юг-Брокер"), country: "RU", city: b("Novorossiysk", "Новороссийск"), verified: "pending", member: true, email: "info@yug-broker.ru", ids: { brokerLicence: "0451/00" } },
   // customs and the operator
-  { id: "fts", kind: "customs", name: b("Federal Customs Service of Russia", "Федеральная таможенная служба"), short: b("Customs", "Таможня"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "eservices@customs.gov.ru", ids: {} },
+  { id: "fts", kind: "customs", name: b("Federal Customs Service of Russia", "Федеральная таможенная служба"), short: b("FTS of Russia", "ФТС России"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "eservices@customs.gov.ru", ids: {} },
   // the bodies that control goods at the border besides customs: Rosselkhoznadzor (veterinary and plant quarantine) and
   // Rospotrebnadzor (sanitary and quarantine control)
   { id: "rsn", kind: "agency", name: b("Federal Service for Veterinary and Phytosanitary Surveillance", "Федеральная служба по ветеринарному и фитосанитарному надзору"), short: b("Rosselkhoznadzor", "Россельхознадзор"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "border@rsn.example", ids: {}, agencies: [1, 2, 3, 13, 14] },

@@ -229,7 +229,7 @@ let t;
   await col.screenshot({ path: `${t.OUT}/air-2-done.png`, fullPage: true });
   ok(/Mark the goods released once customs releases them/.test(await main(col)), "declared: its one step left is the importer marking the goods released");
   // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)
-  await t.filed(brk, fileId, "10005020/111026/0088214", imp);
+  await t.filed(brk, fileId, "10005020/DDMMYY/0088214", imp);
 
   await t.finish();
 })().catch(async (e) => { if (t) { console.log(t.out.join("\n")); } console.log("ERROR " + e.message); process.exit(1); });

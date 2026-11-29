@@ -87,7 +87,8 @@ function Inner() {
     kind === "broker" && !f.licence.trim() && say(A_REGISTER_UI.theCustomsBrokerLicenceNumber),
     kind === "trading" && !f.customsCode.trim() && say(A_REGISTER_UI.theCustomsCode),
     !f.email.includes("@") && say(A_REGISTER_UI.theCompanyEMail),
-    !f.person.trim() && tx(kind === "broker" ? "the head's name" : "the signatory's name", kind === "broker" ? "имя руководителя таможенного представителя" : "имя подписанта"),
+    // (the section names the authorised signatory for either kind of company: never "the head", by-hand review 29 Nov)
+    !f.person.trim() && say(A_REGISTER_UI.theSignatorySName),
     !f.personEmail.includes("@") && say(A_REGISTER_UI.theirEMail),
     LIVE && pw.a.length < 12 && say(passwordShortWords(pw.a.length)),
     LIVE && pw.a.length >= 12 && pw.a !== pw.b && say(A_REGISTER_UI.theSamePasswordAgain),

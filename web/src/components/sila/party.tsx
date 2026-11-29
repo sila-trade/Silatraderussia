@@ -1,6 +1,6 @@
 "use client";
 import { useT } from "../i18n-provider";
-import { DOC } from "@/lib/sila/catalog";
+import { COMPANY_NUMBER, DOC } from "@/lib/sila/catalog";
 import { roleOn } from "@/lib/sila/parties-card";
 import { Badge, Flag, Modal } from "../ui";
 import { countryName, useSay } from "./bits";
@@ -31,7 +31,7 @@ export function PartyModal({ id, s, me, onClose }: { id: string; s: Shipment; me
     [say(T_PARTY_UI.onThisShipment), roles.join(say(T_PARTY_UI.text))],
     [say(T_PARTY_UI.where), o.country ? <span className="inline-flex items-center gap-1.5"><Flag cc={o.country} />{countryName(o.country, L)}{city ? <>{say(T_PARTY_UI.text)}{city}</> : ""}</span> : city],
     [say(T_PARTY_UI.onSila), say(onSila.on)],
-    [say(DOC.CR.name), o.ids.cr],
+    [say(COMPANY_NUMBER.cr), o.ids.cr],
     [say(DOC.CBL.name), o.ids.brokerLicence],
     [say(T_PARTY_UI.carrierCode), o.carrier?.code],
   ] as [string, React.ReactNode][]).filter(([, v]) => v);

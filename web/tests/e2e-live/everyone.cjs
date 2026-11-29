@@ -255,7 +255,7 @@ let t;
   // (the payment under the credit is the banks' to settle)
   ok(/Mark the goods released once customs releases them/.test(fin), "declared: its one step left is the importer marking the goods released");
   // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)
-  await t.filed(brk, fileId, "10216170/111026/0000417", imp);
+  await t.filed(brk, fileId, "10216170/DDMMYY/0000417", imp);
 
   module.exports.ctx = { adm, head, desk, officer, brk, clerk, imp, col, sp, fw, brokerOrg, sup, fwd, bank, fileId, tok, day, main };
   await t.finish();

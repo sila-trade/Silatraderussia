@@ -3,6 +3,7 @@ import { validIban } from "@core/parties";
 import type { DocType } from "@core/types";
 import { coversOn } from "@core/entry-rules";
 import { endsInForm } from "@core/legal-forms";
+import { declarationNoOk } from "@core/procedure";
 import { GENERAL, LIBRARY } from "@core/library";
 import { linesUnder, tariffReady } from "@core/tariff";
 import { AR_TITLES } from "./titles-ar";
@@ -2541,9 +2542,9 @@ export async function readDeclarationNo(bytes: Buffer, ocr?: OcrConfig, fetcher?
   const rows: Row[] = lines.map((l) => ({ page: l.page, y: l.y, h: Math.max(...l.words.map((w) => w.h)), cells: cellsOf(l), text: l.text }));
   const no = labeled(rows, DECL_NO, false, reference) ?? labeled(rows, DECL_NO, true, reference);
   const n = no?.s.split(/\s+/)[0].replace(/^[#:№]+/, "").trim();
-  if (n && /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(n)) return { number: n.toUpperCase(), conf: no!.conf };
+  if (n && declarationNoOk(n)) return { number: n, conf: no!.conf };
   // (no label: the number in box A, by its own shape)
-  const row = rows.find((r) => DT_NO.test(r.text));
+  const row = rows.find((r) => DT_NO.test(r.text) && declarationNoOk(DT_NO.exec(r.text)![0]));
   return row ? { number: DT_NO.exec(row.text)![0], conf: Math.min(0.9, ...row.cells.map((c) => c.c)) } : {};
 }
 

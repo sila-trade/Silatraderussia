@@ -39,7 +39,7 @@ export const A_ACCOUNT_UI = {
 
 export const A_REGISTER_UI = {
   aClientInvitedYouTo: b("A client invited you to Sila as its customs broker. Register your brokerage. Your client then signs your appointment.", "Клиент пригласил вас в Sila как своего таможенного представителя. Зарегистрируйте свою организацию. Затем клиент подпишет ваше назначение."),
-  again: b("Again", "Снова"),
+  again: b("Repeat the password", "Повторите пароль"),
   block2Street21Building: b("1 Skladochnaya St, bldg 4, Moscow", "г. Москва, ул. Складочная, д. 1, стр. 4"),
   checkYourEMail: b("Check your e-mail", "Проверьте почту"),
   commercialRegistrationNumber: b("Primary state registration number (OGRN)", "ОГРН (основной государственный регистрационный номер)"),
@@ -73,6 +73,7 @@ export const A_REGISTER_UI = {
   theLicensedBroker: b("The authorised signatory", "Уполномоченный сотрудник"),
   theRegisteredAddress: b("the registered address", "юридический адрес"),
   theSamePasswordAgain: b("the same password again", "тот же пароль еще раз"),
+  theSignatorySName: b("the authorised signatory's name", "имя уполномоченного сотрудника"),
   theirEMail: b("their e-mail", "его адрес электронной почты"),
   theyApproveDeclarationsAndRun: b("They approve declarations and run the team. Add colleagues from Team once you're in.", "Утверждает декларации и руководит командой. Коллег можно добавить в разделе «Команда» после входа."),
   theySignForTheCompany: b("They sign for the company and run the team. Add colleagues once you're in.", "Подписывает от имени компании и руководит командой. Коллег можно добавить после входа."),
@@ -119,7 +120,7 @@ export const A_VERIFY_EMAIL_UI = {
 
 export const A_ACCEPT_UI = {
   accept: b("Accept", "Принять"),
-  again: b("Again", "Снова"),
+  again: b("Repeat the password", "Повторите пароль"),
   oneMoment: b("One moment…", "Минуту…"),
   password: b("Password", "Пароль"),
   theTwoPasswordsAreDifferent: b("The two passwords are different.", "Пароли не совпадают."),
@@ -137,7 +138,7 @@ export const A_FORGOT_PASSWORD_UI = {
 } as const;
 
 export const A_RESET_PASSWORD_UI = {
-  again: b("Again", "Снова"),
+  again: b("Repeat the password", "Повторите пароль"),
   atLeast12CharactersEvery: b("At least 12 characters. Every other session is signed out.", "Не менее 12 символов. Все остальные сеансы будут завершены."),
   newPassword: b("New password", "Новый пароль"),
   passwordChanged: b("Password changed", "Пароль изменен"),

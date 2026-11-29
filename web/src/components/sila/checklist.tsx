@@ -13,7 +13,7 @@ import { creditNote } from "@/lib/sila/doc-words";
 import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
-import { askedOnly, suppliersOf } from "@/lib/sila/engine";
+import { askedOnly, suppliersOf, unnamedIssuer } from "@/lib/sila/engine";
 import { askableOf, askRefusal, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
@@ -22,7 +22,7 @@ import { SurrenderSign } from "./surrender";
 import type { ChecklistItem, Shipment } from "@/lib/sila/types";
 import { addsFor } from "@/lib/sila/procedure";
 import { useT } from "../i18n-provider";
-import type { Lang } from "@/lib/i18n";
+import { upperFirst, type Lang } from "@/lib/i18n";
 import { Badge, btn, Card, cx, field, label, Modal, Select } from "../ui";
 import { correctable, ItemBadge, OrgLine, Progress, questionTag, rel, onlyArrivalDate, submitOpen, submitRefusal, useNow, useSay } from "./bits";
 import { AgencyNote } from "./agency";
@@ -394,7 +394,7 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
               ? <Select aria-label={say(CHECKLIST_UI.whoSendsIt)} value={it.owner} onChange={(e) => chooseSender(me.actor, s.id, it.key, e.target.value)} className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[12px]">
                   {suppliersOf(s).map((o) => <option key={o} value={o}>{L(me.st.orgs[o]?.short ?? { en: o })}</option>)}
                 </Select>
-              : <span className="inline-flex items-center gap-1">{mine ? <span className="font-medium text-navy-800">{say(CHECKLIST_UI.you)}</span> : <OrgLine org={me.st.orgs[it.owner]} />}</span>)}
+              : <span className="inline-flex items-center gap-1">{mine ? <span className="font-medium text-navy-800">{say(CHECKLIST_UI.you)}</span> : unnamedIssuer(me.st, s, it) ? upperFirst(L(unnamedIssuer(me.st, s, it)!)) : <OrgLine org={me.st.orgs[it.owner]} />}</span>)}
             {creditCalls(it) && <span>{say(CHECKLIST_UI.forTheLetterOfCredit)}</span>}
             {/* while the agencies aren't on Sila, customs gets the goods' own documents: the agency each is for */}
             {me.ws === "customs" && it.layer === "goods" && !agenciesOn() && rw.requiredBy && <span>{say(rw.requiredBy)}</span>}
@@ -451,7 +451,7 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
           <button onClick={onBroker} className={cx(btn.primary, "px-3 py-1.5")}><Handshake className="size-4" />{stage === "sign" ? say(CHECKLIST_UI.signTheAppointment) : say(CHECKLIST_UI.chooseTheBroker)}</button>
         </div>
       )}
-      {askAgent && <NameAgent s={s} me={me} />}
+      {askAgent && <NameAgent s={s} me={me} quiet={later} />}
       {!readOnly && isOpen(it) && it.type !== "MANDATE" && ((surrender && !later) || (mine && onSubmit) || forThem || passable) && (
         <div className="mt-2 flex flex-wrap gap-2">
           {passable && <button onClick={() => passOn(me.actor, s.id, [it.key])} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4" />{say(askForWords(me.st, toAskOf(it)))}</button>}
@@ -554,13 +554,13 @@ function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistIte
       {asking.map((x) => (
         <div key={`${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2">
           <div className="min-w-0 flex-1">{row(x)}</div>
-          {may && <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.ghost, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>}
+          {may && <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>}
         </div>
       ))}
       {said.map((x) => (
         <div key={`said${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2 text-muted">
           <div className="min-w-0 flex-1">{row(x)}<div className="text-[12px]">{say(CHECKLIST_UI.saidNotListed)}</div></div>
-          {may && <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.ghost, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>}
+          {may && <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>}
         </div>
       ))}
     </div>
@@ -617,13 +617,14 @@ function ReadToConfirm({ it, s, me, readOnly }: { it: ChecklistItem; s: Shipment
 export function docName(t: keyof typeof DOC) { return DOC[t].name; }
 
 /** Name the agent at arrival from the delivery order's line: one on Sila, or a company by its e-mail, sent its own link. */
-export function NameAgent({ s, me }: { s: Shipment; me: Me }) {
+export function NameAgent({ s, me, quiet }: { s: Shipment; me: Me; quiet?: boolean }) {
   const say = useSay();
   const [open, setOpen] = useState(false);
   const [agent, setAgent] = useState<string | NewParty | undefined>(undefined);
   if (!open) return (
     <div className="mt-2 flex flex-wrap items-center gap-2">
-      <button onClick={() => setOpen(true)} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4" />{say(nameAgentWords(me.st, s))}</button>
+      {/* (under "Later" it isn't the one thing to do now: as a row's Submit there, not the page's dark button) */}
+      <button onClick={() => setOpen(true)} className={cx(quiet ? btn.secondary : btn.primary, "px-3 py-1.5")}><Send className="size-4" />{say(nameAgentWords(me.st, s))}</button>
       <span className="text-[12.5px] text-muted">{say(CHECKLIST_UI.itIssuesTheDeliveryOrder)}</span>
     </div>
   );

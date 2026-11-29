@@ -114,6 +114,12 @@ describe("a step taken with something still open", () => {
     }
     // (the broker reads nothing of the credit: view.ts)
     expect(said("tpartner", id, broker).headings).not.toContain("Commercial invoice sent");
+    // nor does any party outside the sale and its banks read the credit's own documents sent with something open: the
+    // forwarder read "Letter of credit sent" on its link (by-hand review, 29 November)
+    file(id).forwarder = "severput";
+    file(id).wentAhead!.push({ step: "submit:LC", at: AT, org: "severny", by: "p-bank", type: "LC", open: [{ code: "no_proforma", reason: { en: "The proforma invoice isn't in yet", ru: "" } }] });
+    expect(said("gorizont", id, imp).headings).toContain("Letter of credit sent");
+    for (const [org, a] of [["tpartner", broker], ["severput", { org: "severput", person: "p-x" }]] as const) expect(said(org, id, a).headings, org).not.toContain("Letter of credit sent");
   });
 
   it("the declaration prepared with something open is the importer's side's: never the supplier's", () => {

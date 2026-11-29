@@ -2939,6 +2939,11 @@ export function houseBillExpected(st: Pick<State, "docs" | "orgs">, s: Pick<Ship
 /** Who issues the file's delivery order at arrival, by role (catalog.ts agentName). */
 // (a forwarder's own bill counts as one before it is in: the agent it names is told so as the bill comes in, run J)
 export const agentOf = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "bl" | "checklist" | "mode"> & Partial<Pick<Shipment, "forwarder">>): Bi => agentName(s.mode, houseBillExpected(st, s));
+/** Who issues an open delivery order the file names no agent for yet: the agent at arrival (agentOf), though the row
+ *  waits with the broker until the agent is named or the broker uploads it. A row names this issuer, not the broker
+ *  (by-hand review, 29 November: the row named the broker while the overview said the agent issues it). */
+export const unnamedIssuer = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "bl" | "checklist" | "mode" | "agent"> & Partial<Pick<Shipment, "forwarder">>, it: ChecklistItem): Bi | undefined =>
+  it.type === "DO" && isOpen(it) && !s.agent && hasAgent(s.mode) ? agentOf(st, s) : undefined;
 /** A step's or a row's party when the file doesn't name it yet: the carrier's agent, before the booking names one
  * (named for a reader by agentOf). */
 /**

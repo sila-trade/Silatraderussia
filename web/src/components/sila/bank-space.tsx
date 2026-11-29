@@ -53,7 +53,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
     <Card>
       <CardHeader title={say(BANK_SPACE_UI.yourBank)} count={m.banks.length || undefined}
         sub={say(m.sub)}
-        action={unnamed ? <button onClick={() => setNaming(true)} className={cx(btn.primary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Landmark className="size-4" />{say(BANK_SPACE_UI.nameYourBank)}</button>
+        action={unnamed ? <button onClick={() => setNaming(true)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Landmark className="size-4" />{say(BANK_SPACE_UI.nameYourBank)}</button>
           : allDone ? undefined : <button onClick={() => setSharing("")} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Plus className="size-4" />{say(BANK_SPACE_UI.send)}</button>} />
       {m.banks.length > 0 && (
         <ul className="divide-y divide-line">

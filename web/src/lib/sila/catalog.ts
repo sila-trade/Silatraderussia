@@ -169,6 +169,12 @@ export const billOn = (s: (Pick<Shipment, "mode" | "billKind"> & { bulk?: true; 
  * declaration sheet read them from the account.
  */
 export const PAPER_TYPES: DocType[] = ["CR", "SIG", "CBL", "EXTRACT", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE"];
+/** The papers that run to a date: a power of attorney or an appointment of the head (to the term it names, ГК РФ ст. 186),
+ *  a ship agency's and a carrier's appointment of its agent (to the contract's term). The others run with no term: an
+ *  ЕГРЮЛ extract (dated the day it was issued), the entry in the register of customs representatives (kept until customs
+ *  strikes it off), the Bank of Russia's licence, a foreign registry's extract, the beneficial owners' details, the terms of
+ *  carriage. A term is asked only for these. */
+export const PAPER_RUNS_TO: DocType[] = ["SIG", "AUTH", "SHIPAGENT", "AGENTAPPT"];
 /** The certificates that go with the consignment as originals for the body at the border post: the exporting country's
  * veterinary certificate (Решение КТС № 317, the Regulation on veterinary control) and phytosanitary certificate
  * (Решение Совета ЕЭК № 157), which Россельхознадзор checks against the goods. */
@@ -312,6 +318,13 @@ export function packageKindOf(word: string): string | undefined {
 }
 
 /** "900 cartons": a count of packages, with their kind when known. */
+
+/** What each of a company's numbers is called where a page shows it: the number's own name, never the paper that states
+ *  it (the OGRN read "State registration (USRLE extract)" on three pages: by-hand review, 29 November). */
+export const COMPANY_NUMBER = {
+  cr: b("Primary state registration number (OGRN)", "ОГРН"),
+  customsCode: b("Taxpayer number (INN)", "ИНН"),
+} as const;
 
 export const PROFILE: Record<Profile, Bi> = {
   importer: b("Importer", "Импортер"),

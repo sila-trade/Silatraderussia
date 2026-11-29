@@ -175,7 +175,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
     const r = c.proposal!;
     COMMANDS.publishBan(st, reviewer, { body: r.body!, ref: r.ref!, issued: `${r.issued}T09:00:00+03:00`, product: r.product!, hazard: r.hazard!, hs: r.hs, countries: r.countries, action: "ban", change: c.id });
     expect(c.state).toBe("measure");
-    expect(st.audit[0].what.en).toMatch(/^Recorded Customs 31\/2026: a ban on .*, as Sila read it$/);
+    expect(st.audit[0].what.en).toMatch(/^Recorded FTS of Russia 31\/2026: a ban on .*, as Sila read it$/);
     const d = found([LETTER.replace("№ 31/2026", "№ 32/2026")]), q = d.proposal!;
     COMMANDS.publishBan(st, reviewer, { body: q.body!, ref: q.ref!, issued: `${q.issued}T09:00:00+03:00`, product: q.product!, hazard: q.hazard!, hs: ["0207"], countries: q.countries, action: "ban", change: d.id });
     expect(st.audit[0].what.en).toMatch(/, correcting what Sila read$/);
@@ -192,7 +192,7 @@ describe("Sila reads a circular into the measure it orders, and its reviewer app
     expect(st.measures!.find((m) => m.ref === "31/2026")!.lifted).toMatchObject({ circular: { ref: "44/2026", change: c.id } });
     expect(c.state).toBe("measure");
     expect(runChecks(st, file(id)).find((x) => x.key === "measures")).toBeUndefined();
-    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.startsWith("Import ban lifted: Customs act 44/2026 · "))).toBe(true);
-    expect(st.audit[0].what.en).toBe("Recorded that Customs 44/2026 lifts 31/2026, as Sila read it");
+    expect(st.notices.some((n) => n.org === "gorizont" && n.title.en.startsWith("Import ban lifted: FTS of Russia act 44/2026 · "))).toBe(true);
+    expect(st.audit[0].what.en).toBe("Recorded that FTS of Russia 44/2026 lifts 31/2026, as Sila read it");
   });
 });

@@ -400,7 +400,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
         </nav>
         <div className="border-t border-line px-5 py-3.5">
           <div className="truncate text-[13px] font-semibold text-fg">{L(me.org.short)}</div>
-          <div className="truncate text-[12px] text-muted">{L(sub)}</div>
+          <div className="text-[12px] leading-snug text-muted [overflow-wrap:anywhere]">{L(sub)}</div>
         </div>
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-navy-950/40 lg:hidden" onClick={() => setOpen(false)} />}

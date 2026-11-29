@@ -412,8 +412,17 @@ export function fileBlockers(st: St, s: Shipment, a: Actor, number: string): Blo
   out.push(...beforeGoods(s));
   if (beingPrepared(s)) out.push(blocker("not_approved", "The authorised signatory approves the declaration first", "Сначала декларацию утверждает уполномоченный сотрудник"));
   else if (declStage(s) !== "approved") out.push(blocker("already_filed", "The filing is already recorded", "Подача уже отмечена"));
-  if (!/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(number.trim())) out.push(blocker("bad_number", "Give the registration number the customs system shows for the declaration", "Укажите регистрационный номер декларации, который показывает таможенная система"));
+  if (!declarationNoOk(number)) out.push(blocker("bad_number", "Give the declaration's registration number as the customs system shows it: the customs office's code, the date and the number, as 10228020/291126/0000417", "Укажите регистрационный номер декларации, как его показывает таможенная система: код таможенного органа, дата и номер, например 10228020/291126/0000417"));
   return out;
+}
+
+/** A goods declaration's registration number has the form customs gives it: the 8-digit code of the customs office, the
+ *  registration date (DDMMYY, a real day) and the 7-digit number, slash-separated. */
+export function declarationNoOk(number: string): boolean {
+  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\d{7}$/.exec(number.trim());
+  if (!m) return false;
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), 2000 + Number(m[3])], t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
 }
 
 export const canPrepare = (st: St, s: Shipment, a: Actor) => !refusals(prepareBlockers(st, s, a)).length;

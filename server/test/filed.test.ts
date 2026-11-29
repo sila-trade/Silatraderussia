@@ -30,7 +30,9 @@ describe("recording the filing in the customs system", () => {
   it("is the file's broker's to record, with a number as the customs system shows it", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
     expect(() => COMMANDS.recordFiled(st, imp, OPEN, "10216170/111026/3118204")).toThrow(/Only the file's broker/);
-    expect(() => COMMANDS.recordFiled(st, broker, OPEN, "  ")).toThrow(/registration number/);
+    // (customs' form: the office's 8-digit code, a real day as DDMMYY, the 7-digit number)
+    for (const no of ["  ", "DT-2026-417", "1021617/111026/3118204", "10216170/311126/3118204", "10216170/111026/311820"])
+      expect(() => COMMANDS.recordFiled(st, broker, OPEN, no), no).toThrow(/registration number/);
   });
 
   it("records the number once; the file reads filed, still declared", () => {

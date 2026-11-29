@@ -1,6 +1,6 @@
 import { msg, fragment } from "./msg";
 import type { Bi } from "../i18n";
-import { COUNTRY, DOC, PROFILE } from "./catalog";
+import { COMPANY_NUMBER, COUNTRY, DOC, PROFILE } from "./catalog";
 import { isHome } from "./home";
 import type { Org } from "./types";
 
@@ -19,9 +19,9 @@ export function settingsPage(o: Org, platform?: string) {
     { key: "country", label: b("Country", "Страна"), value: COUNTRY[o.country] ?? b(o.country) },
     { key: "address", label: b("Address", "Адрес"), value: o.city },
     { key: "profile", label: b("Profile", "Профиль"), value: o.profile ? PROFILE[o.profile] : b("—") },
-    ...(o.ids.cr ? [{ key: "cr" as const, label: DOC.CR.name }] : []),
+    ...(o.ids.cr ? [{ key: "cr" as const, label: COMPANY_NUMBER.cr }] : []),
     // the number its declarations name it by (its ИНН, ДТ graphs 8 and 14)
-    ...(home ? [{ key: "customs" as const, label: b("Taxpayer number (INN)", "ИНН") }] : []),
+    ...(home ? [{ key: "customs" as const, label: COMPANY_NUMBER.customsCode }] : []),
     // process equipment exempt from import VAT: Minpromtorg's conclusion, each shipment's exemption drawn on it
     ...(home && o.profile !== "forwarder" ? [{ key: "industry" as const, label: b("VAT exemption for process equipment (Minpromtorg)", "Освобождение от НДС: технологическое оборудование") }] : []),
     { key: "contact", label: b("Contact", "Контакты") },

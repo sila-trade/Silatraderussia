@@ -178,7 +178,8 @@ async function start() {
   // (`expectRefusal`: a refusal the script itself sets out to show, by its words)
   const out = [], errs = [], refused = [], expected = [];
   const expectRefusal = (re) => { expected.push(re); };
-  const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); return c; };
+  // (SHOTS=<dir>: every person's window kept after each step, for the review by hand: shots.cjs)
+  const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); if (process.env.SHOTS) require("./shots.cjs").step(pages, `${c ? "" : "FAIL "}${m}`); return c; };
   const browser = await chromium.launch();
   /** a browser for one person: English on a laptop, or (opts) another language and screen */
   // every person's browser, for a picture of each when a run stops
@@ -188,6 +189,7 @@ async function start() {
     pages.push({ who: who ?? "page", p });
     // AUDIT=<module>: a module handed each person's page as it opens, to keep what the person sees (the by-hand audit)
     if (process.env.AUDIT) require(process.env.AUDIT)(p, who ?? "page");
+    if (process.env.SHOTS) require("./shots.cjs").watch(p, who ?? "page");
     p.on("pageerror", (e) => errs.push(`${who ?? "page"}: ${e.message}`));
     await c.addInitScript((lang) => { try { localStorage.setItem("lang", lang); } catch {} }, opts.lang ?? "en");
     // any refusal a person reads ("Not done: …", components/live.tsx) is a screen that offered what Sila won't do: the run
@@ -532,6 +534,7 @@ async function start() {
     const unexpected = refused.filter((m) => !expected.some((re) => re.test(m)));
     ok(unexpected.length === 0, `nobody read "Not done" ${unexpected.slice(0, 5).join(" | ")}`);
     console.log(out.join("\n"));
+    if (process.env.SHOTS) await require("./shots.cjs").done();
     await browser.close();
   };
   /**
@@ -539,6 +542,8 @@ async function start() {
    * waits on it), then the goods marked released by the importer, its goods and its file to close (the owner, 6 November).
    */
   const filed = async (brk, fileId, no, imp) => {
+    // (registered today: DDMMYY in the number is today's date in Moscow, as customs gives it)
+    no = no.replace("DDMMYY", new Intl.DateTimeFormat("ru-RU", { timeZone: "Europe/Moscow", day: "2-digit", month: "2-digit", year: "2-digit" }).format(new Date()).replace(/\./g, ""));
     await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
     if (!(await brk.locator("#filed-no").count())) return;
     await brk.fill("#filed-no", no);

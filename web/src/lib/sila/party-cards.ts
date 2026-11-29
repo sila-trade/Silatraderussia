@@ -1,6 +1,6 @@
 import { type Bi, listBi } from "../i18n";
 import { fmtMoney } from "../format";
-import { COUNTRY, DOC, orderedAs, paymentOf, termsWords } from "./catalog";
+import { COMPANY_NUMBER, COUNTRY, orderedAs, paymentOf, termsWords } from "./catalog";
 import { dotted, lineName, lineOf } from "./tariff";
 import { UI } from "./ui-words";
 import { advanceWords } from "./acts-words";
@@ -155,7 +155,7 @@ export function orderAnswerCard(st: State, s: Shipment) {
   const rows: { label: Bi; value?: Bi; note?: Bi; ltr?: boolean }[] = [
     { label: b("Buyer", "Покупатель"), value: o?.name, note: o?.verified === "verified" ? b(" · verified by Sila", " · проверено Sila") : undefined },
     { label: b("Registered address", "Юридический адрес"), value: place },
-    { label: DOC.CR.name, value: id(o?.ids.cr), ltr: true },
+    { label: COMPANY_NUMBER.cr, value: id(o?.ids.cr), ltr: true },
     { label: b("Terms", "Условия"), value: termsWords(s) },
     { label: b("Payment", "Оплата"), value: pay?.name },
     { label: b("Route", "Маршрут"), value: w.route },

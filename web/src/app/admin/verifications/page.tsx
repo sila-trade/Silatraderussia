@@ -93,13 +93,13 @@ export default function Verifications() {
                       <li key={i} className="flex items-start gap-3 px-5 py-3">
                         {e.ok === true || done ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" /> : e.ok === false ? <CircleX className="mt-0.5 size-4 shrink-0 text-bad" /> : hand ? <Eye className="mt-0.5 size-4 shrink-0 text-info" /> : <CircleDashed className="mt-0.5 size-4 shrink-0 text-faint" />}
                         <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-x-2 text-[13px] font-medium">{L(e.label)}{hand && !done && <Badge tone="info">{say(AD_VERIFICATIONS_UI.checkByHand)}</Badge>}</div>
-                          <div className="text-[12px] text-muted">{done ? say(checkedWithIssuerWords(st, done)) : L(e.note)}</div></div>
-                        <div className="flex shrink-0 flex-wrap justify-end gap-2">
-                          {e.doc && st.docs[e.doc] && (LIVE && st.docs[e.doc].file?.sha256
-                            ? <OpenFile sha256={st.docs[e.doc].file!.sha256!} label={say(UI.open)} />
-                            : <button onClick={() => setView(e.doc!)} className={btn.secondary}>{say(UI.open)}</button>)}
-                          {hand && !done && canCheckByHand(st, me.actor, v) && <button onClick={() => checkByHand(me.actor, v.id, e.label.en)} className={btn.secondary}>{say(AD_VERIFICATIONS_UI.checkedWithTheIssuer)}</button>}
-                        </div>
+                          <div className="text-[12px] text-muted">{done ? say(checkedWithIssuerWords(st, done)) : L(e.note)}</div>
+                          {((e.doc && st.docs[e.doc]) || (hand && !done && canCheckByHand(st, me.actor, v))) && <div className="mt-2 flex flex-wrap gap-2">
+                            {e.doc && st.docs[e.doc] && (LIVE && st.docs[e.doc].file?.sha256
+                              ? <OpenFile sha256={st.docs[e.doc].file!.sha256!} label={say(UI.open)} />
+                              : <button onClick={() => setView(e.doc!)} className={btn.secondary}>{say(UI.open)}</button>)}
+                            {hand && !done && canCheckByHand(st, me.actor, v) && <button onClick={() => checkByHand(me.actor, v.id, e.label.en)} className={btn.secondary}>{say(AD_VERIFICATIONS_UI.checkedWithTheIssuer)}</button>}
+                          </div>}</div>
                       </li>
                     );
                   })}
@@ -155,12 +155,13 @@ function Review({ st, checks, done, running, onView, onCheck }: { st: State; che
         <div className="flex flex-wrap items-center gap-x-2 text-[13px] font-medium">{L(c.label)}{c.state === "issue" && <Badge tone={c.severity === "high" ? "bad" : "warn"}>{c.severity === "high" ? say(AD_VERIFICATIONS_UI.high) : say(AD_VERIFICATIONS_UI.medium)}</Badge>}{c.state === "manual" && <Badge tone="info">{say(AD_VERIFICATIONS_UI.checkByHand)}</Badge>}</div>
         <div className="text-[12px] text-muted">{L(c.note)}</div>
         {c.matches && <Matches matches={c.matches} />}
-      </div>
-      <div className="flex shrink-0 flex-wrap justify-end gap-2">
-        {c.doc && st.docs[c.doc] && (LIVE && st.docs[c.doc].file?.sha256
-          ? <OpenFile sha256={st.docs[c.doc].file!.sha256!} label={say(UI.open)} />
-          : <button onClick={() => onView(c.doc!)} className={btn.secondary}>{say(UI.open)}</button>)}
-        {c.byHand && !c.byHand.at && onCheck && <button onClick={() => onCheck(c.key)} className={btn.secondary}>{say(AD_VERIFICATIONS_UI.checkedWithTheIssuer)}</button>}
+        {/* (its paper and the reviewer's mark under what it says: beside it they squeeze it into a narrow column) */}
+        {((c.doc && st.docs[c.doc]) || (c.byHand && !c.byHand.at && onCheck)) && <div className="mt-2 flex flex-wrap gap-2">
+          {c.doc && st.docs[c.doc] && (LIVE && st.docs[c.doc].file?.sha256
+            ? <OpenFile sha256={st.docs[c.doc].file!.sha256!} label={say(UI.open)} />
+            : <button onClick={() => onView(c.doc!)} className={btn.secondary}>{say(UI.open)}</button>)}
+          {c.byHand && !c.byHand.at && onCheck && <button onClick={() => onCheck(c.key)} className={btn.secondary}>{say(AD_VERIFICATIONS_UI.checkedWithTheIssuer)}</button>}
+        </div>}
       </div>
     </li>
   );

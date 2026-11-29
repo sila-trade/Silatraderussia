@@ -230,7 +230,9 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const rows: Omit<SheetRow, "group">[][] = [
     [
       { k: tx("Declaration type", "Тип декларации (гр. 1)"), v: tx("Import for home use", "Выпуск для внутреннего потребления") },
-      { k: tx("Customs post", "Таможенный пост"), v: L(POSTS[s.post].name) },
+      // (the post the declaration is filed with, by its name and code in the classifier, never the port it serves: the
+      // sheet said "Big Port of Saint Petersburg", by-hand review 29 November)
+      { k: tx("Customs post", "Таможенный пост"), v: `${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}`, id: true },
       // in the declaration's remarks: any officer gets from the declaration back to the file and its checked documents
       { k: tx("Sila reference (remarks)", "Номер Sila (примечания)"), v: s.id, id: true },
     ],

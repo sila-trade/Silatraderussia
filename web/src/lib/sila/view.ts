@@ -632,7 +632,10 @@ function releasedTo(st: State, org: string): State {
     // steps taken past a flag that are the sale's and its banks': a telex release under the banks, a credit asked for
     // early, and (to customs, the agencies and the broker) anything sent for the credit or its proforma
     const bankWent = (w: { step: string; open: { code: string }[] }, o: string) => (BANK_STEPS.includes(w.step) && (outside || ((w.step === "bank:lc" || w.step === "bank:permit") && st.orgs[o]?.kind !== "bank")))
-      || ((gov || broker) && (CREDIT_STEPS.includes(w.step) || w.open.some((x) => x.code === "before_credit")));
+      // (the credit's own documents, and a step taken before the credit was in, are the sale's and its banks': every
+      // party outside them, customs, the broker, the forwarder, the agent and the line, never reads them; the forwarder
+      // read "Letter of credit sent" on its link: by-hand review, 29 November)
+      || (outside && (CREDIT_STEPS.includes(w.step) || w.open.some((x) => x.code === "before_credit")));
     return {
       ...s,
       // (the file's steps in the order the whole file has them, so every party reads them in the one order: process.ts

@@ -4,7 +4,7 @@ import { FORM } from "./form";
 import { deliveryOrderFirstWords } from "@core/broker-words";
 import { agentsFor } from "@core/carrier";
 import { agentPickerWords, nameAgentWords } from "@core/checklist-words";
-import { agentOf, underHouseBill } from "@core/engine";
+import { agentOf, underHouseBill, unnamedIssuer } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -51,6 +51,14 @@ describe("the delivery order under a forwarder's house bill", () => {
     const offered = agentsFor(st, "sea", file(id)).map((x) => x.org.id);
     expect(offered).toContain("severput");
     expect(offered).not.toContain("nbcon");
+  });
+
+  it("names the agent as the open delivery order's issuer until the file names one", () => {
+    const id = open(), dlv = () => item(id, "DO");
+    expect(unnamedIssuer(st, file(id), dlv())).toEqual(agentOf(st, file(id)));
+    file(id).agent = "severput";
+    expect(unnamedIssuer(st, file(id), dlv())).toBeUndefined();
+    expect(unnamedIssuer(st, file(id), item(id, "PROFORMA"))).toBeUndefined();
   });
 
   it("puts the forwarder on the file first where it is in Russia, and the carrier on the bill first otherwise", () => {

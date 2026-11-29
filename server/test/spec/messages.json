@@ -237,6 +237,15 @@
    "mail": []
   },
   {
+   "en": "Customs asks · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Таможня спрашивает · {file}"
+  },
+  {
    "en": "{name} asks for {n} documents",
    "to": [
     "broker",
@@ -1705,6 +1714,15 @@
     "importer"
    ],
    "mail": []
+  },
+  {
+   "en": "Customs replied · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Таможня ответил(а) · {file}"
   },
   {
    "en": "{name} returned your shipping guarantee · {file}",
