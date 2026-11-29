@@ -704,6 +704,9 @@ export const DOC_GROUPS = {
   /** certificates that cover the consignment's packages, weight and batches */
   coversGoods: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "FUMIGATION", "INSPECTION", "COC"],
 } satisfies Record<string, DocType[]>;
+/** Every mode's transport documents as the groups hold them, the TIR carnet with the road's: one list for whatever asks
+ * "a transport document of any mode" (a list of its own once left the rail note out, simulated runs 29 November). */
+export const MODE_DOCS: DocType[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DOC_GROUPS.road, ...DOC_GROUPS.rail];
 /** Every document of carriage: the bills of lading and waybills by sea, air and road, and the rail note (UCP 600, Art. 19–25). */
 export const CARRIAGE_TYPES: DocType[] = ["BL", "EBL", "HBL", "FBL", "BIMCO", "SWB", "AWB", "HAWB", "CMR", "CIM"];
 /** The transport documents that carry no title: the carrier delivers to the consignee they name, original or not. */

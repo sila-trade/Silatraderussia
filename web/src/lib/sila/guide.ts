@@ -2,7 +2,7 @@ import { msg, renderBi } from "./msg";
 import { spellOut, spelled } from "./spell";
 import { type Cite, citeText } from "./law";
 import type { Bi } from "../i18n";
-import { billForm, COUNTRY, DOC_GROUPS, originGroup, RULES } from "./catalog";
+import { billForm, COUNTRY, DOC_GROUPS, originGroup, RULES, MODE_DOCS } from "./catalog";
 import { askedHere, creditBank } from "./engine";
 import { tariffLines } from "./tariff";
 import { CHARTER_BILL_ISSUER } from "./mode-words";
@@ -265,7 +265,7 @@ export function blPreference(s: { mode: string; payment?: string; billKind?: str
       : b("On open account, ask the line or forwarder to issue an eBL in Sila: you hold title until paid, then transfer it to the buyer, with nothing to courier.", "При открытом счете попросите линию или экспедитора выдать электронный коносамент в Sila: право собственности остается у вас до оплаты, затем вы передаете его покупателю, без курьера.");
 }
 
-const CARRIAGE: readonly DocType[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DOC_GROUPS.road];
+const CARRIAGE: readonly DocType[] = MODE_DOCS;
 
 /**
  * Whom the file's transport document is consigned to, as its payment terms make it (TRADE-FLOWS §5): under a credit, to

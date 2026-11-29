@@ -992,7 +992,9 @@ export const owedNow = (shipments: Shipment[], org: string, now: number) =>
 
 /** What the importer's bank asked it for, and a document the importer's side asked for beyond the law's: never what the
  * declaration is made from. */
-const betweenTheSale = (i: ChecklistItem) => !!i.askedBy || i.addedBy === "terms" || i.addedBy === "asked";
+/** A document asked between the sale's parties, beyond what the law asks (by a party, or the deal's terms): the
+ * declaration is made without it (preparable; the trade's order of the seller's documents, workflow/trace.ts). */
+export const betweenTheSale = (i: Pick<ChecklistItem, "askedBy" | "addedBy">) => !!i.askedBy || i.addedBy === "terms" || i.addedBy === "asked";
 export function stage(s: Shipment): Stage {
   if (s.cancelled) return "cancelled";
   if (isDeclared(s)) return "declared";

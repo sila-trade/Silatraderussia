@@ -144,6 +144,17 @@
    ]
   },
   {
+   "en": "{name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file}",
+   "ru": "Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file}",
+   "to": [
+    "forwarder",
+    "supplier"
+   ],
+   "mail": [
+    "correction"
+   ]
+  },
+  {
    "en": "{name} adds a point to the correction of the road consignment note (CMR) · {file}",
    "to": [
     "forwarder"
@@ -190,6 +201,14 @@
   },
   {
    "en": "{name} asked {name} for the correction to the bill of lading · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": []
+  },
+  {
+   "en": "{name} asked {name} for the correction to the rail consignment note (CIM / SMGS) · {file}",
+   "ru": "Горизонт Трейд попросила компанию {name} исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}",
    "to": [
     "broker"
    ],
@@ -246,6 +265,16 @@
   },
   {
    "en": "{name} asks for a correction to the bill of lading · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "correction"
+   ]
+  },
+  {
+   "en": "{name} asks for a correction to the rail consignment note (CIM / SMGS) · {file}",
+   "ru": "ВЭД Партнер просит исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}",
    "to": [
     "importer"
    ],
@@ -2304,6 +2333,16 @@
    ]
   },
   {
+   "en": "{name} sent you the corrected rail consignment note (CIM / SMGS) · {file}",
+   "ru": "Горизонт Трейд направила вам исправленный документ: железнодорожная накладная (ЦИМ / СМГС) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the corrected registration certificate (medicine or medical device) · {file}",
    "to": [
     "broker"
@@ -2965,7 +3004,8 @@
    "en": "{name}: draft not paid at maturity · {file}",
    "to": [
     "importer",
-    "supplier"
+    "supplier",
+    "supplier's bank"
    ],
    "mail": [
     "decision",
@@ -3966,6 +4006,16 @@
    ],
    "mail": [
     "bill_of_lading"
+   ]
+  },
+  {
+   "en": "Due within two days on {file}",
+   "ru": "Срок в течение двух дней по {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "reminder"
    ]
   },
   {
@@ -4994,12 +5044,63 @@
    ]
   },
   {
+   "en": "Rail consignment note (CIM / SMGS) corrected · {file}",
+   "ru": "Железнодорожная накладная (ЦИМ / СМГС): исправлено · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "Rail consignment note (CIM / SMGS) needs correction · {file}",
+   "ru": "Нужно исправить документ «Железнодорожная накладная (ЦИМ / СМГС)» · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
    "en": "Rail consignment note (CIM / SMGS) submitted · {file}",
    "ru": "Железнодорожная накладная (ЦИМ / СМГС): представлено · {file}",
    "to": [
     "importer"
    ],
+   "mail": [
+    "received"
+   ]
+  },
+  {
+   "en": "Rail consignment note needs correction · {file}",
+   "ru": "Нужно исправить документ «Железнодорожная накладная» · {file}",
+   "to": [
+    "forwarder",
+    "supplier"
+   ],
+   "mail": [
+    "correction"
+   ]
+  },
+  {
+   "en": "Rail consignment note sent back to {name} · {file}",
+   "ru": "Железнодорожная накладная: возвращено отправителю ({name}) · {file}",
+   "to": [
+    "importer"
+   ],
    "mail": []
+  },
+  {
+   "en": "Rail consignment note: an amended copy is asked · {file}",
+   "ru": "Железнодорожная накладная: запрошена исправленная копия · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "correction"
+   ]
   },
   {
    "en": "Re-export declared · {file}",

@@ -7,6 +7,7 @@ import { isApproval, permitsFirst } from "../process";
 import { BANK_ACTS, throughBanks, type BankSet, type Shipment, type State } from "../types";
 import { readyTitle } from "../titles";
 import { customsReview } from "../declared";
+import { betweenTheSale } from "../engine";
 import { originalsAt, billIssuedOnce, eblLive, originalsToReturn, eblHolderOf, billIssuerOnFile, billShipper, billStage, eblInSila, eblActiveHolder, eblBackOnPaper, eblDocsOf, eblOnFile, eblReached, guaranteeOf, guaranteeOut, guaranteeStage, eblOffSila, isSurrenderedEbl, isSurrenderingEbl, originalsReceived, originalsSending, surrenderAsk, telexRelease } from "../bills";
 import { amendmentAsked, docIn, rowDocId } from "../rows";
 import { billsOut, DAY, declStage, isReleased, preparable } from "../engine";
@@ -65,7 +66,9 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // read it, and a file seeded or opened before suppliers answered orders has no answer to wait for)
   if (orderAnswer(s) === "accepted" || openedShipped(s) || (orderAnswer(s) !== "declined" && s.checklist.some((i) => i.owner === s.exporter && docIn(i)))) e.add("order:accepted");
   const transport = (t: string) => CARRIAGE_TYPES.includes(t as never);
-  const shipping = s.checklist.filter((i) => i.owner === s.exporter && i.type !== "PROFORMA" && !BEFORE_PAYMENT.includes(i.type) && !transport(i.type));
+  // (the seller's shipping documents the declaration is made from: not one asked of it beyond the law, which the broker
+  // declares without, engine.ts betweenTheSale; by rail the seller's own note can come before it, simulated runs 29 Nov)
+  const shipping = s.checklist.filter((i) => i.owner === s.exporter && i.type !== "PROFORMA" && !BEFORE_PAYMENT.includes(i.type) && !transport(i.type) && !betweenTheSale(i));
   for (const i of s.checklist) {
     if (asked.has(`${i.key}@${i.owner}`)) {
       e.add(`asked:${i.type}@${role(i.owner)}`);

@@ -32,6 +32,16 @@ const pages = {
   "fsvps-news": shell("<h2>Новости</h2><p>Об усилении лабораторного контроля продукции предприятия</p><p>Подписаться на новости</p>"),
   "eec-ntm": shell("<h1>Единый перечень товаров, к которым применяются меры нетарифного регулирования</h1><p>Решение Коллегии ЕЭК от 21.04.2015 № 30</p>"),
   "eec-technical-regulations": shell("<h1>Технические регламенты ЕАЭС</h1><p>ТР ТС 004/2011 О безопасности низковольтного оборудования</p>"),
+  // each free trade agreement's page of rates on the Commission's site: its title, the decision and its list as files,
+  // the ministry's name its content ends at (sources.ts FTA_PAGES)
+  ...Object.fromEntries([["vn", "Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Социалистической Республики Вьетнам", "Vietnam"],
+    ["ir", "Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Исламской Республики Иран", "Iran"],
+    ["rs", "Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Республики Сербия", "Serbia"],
+    ["mn", "Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Монголии", "Mongolia"],
+    ["ae", "Объединенные Арабские Эмираты", "UAE"]].map(([cc, title, dir]) => [`eec-fta-${cc}`,
+      shell(`<p>${title}</p><p><a href="/comission/department/catr/ttr/Preferences/${dir}/decision.pdf">Решение Коллегии</a></p><p><a href="/comission/department/catr/ttr/Preferences/${dir}/list.pdf">Перечень</a></p><p>Министерство экономики Республики Армения</p>`)])),
+  // the official portal's acts amending Government Decree 736, as its search lists them
+  "pravo-pp-736-amendments": JSON.stringify({ items: [{ eoNumber: "0001202204280011", name: "О внесении изменений в некоторые акты Правительства Российской Федерации" }], itemsTotalCount: 1 }),
 };
 
 (async () => {

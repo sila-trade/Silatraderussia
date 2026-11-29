@@ -35,7 +35,7 @@ const photo = (shade) => {
   await imp.waitForURL(/\/trade\/$/, { timeout: 20000 }); await imp.waitForTimeout(1200);
   let t = await main(imp);
   const mine = (await (await imp.request.get(`${B}/api/state`)).json()).state.shipments.map((x) => x.id).sort();
-  ok(JSON.stringify(mine) === JSON.stringify(["SF-26-0361", "SF-26-0377", "SF-26-0412", "SF-26-0418"]) && /Gorizont/.test(await imp.locator("body").innerText()), `the importer signs in and gets its own files only (${mine.join(", ")})`);
+  ok(JSON.stringify(mine) === JSON.stringify(["SF-26-0361", "SF-26-0377", "SF-26-0412", "SF-26-0418", "SF-26-0421"]) && /Gorizont/.test(await imp.locator("body").innerText()), `the importer signs in and gets its own files only (${mine.join(", ")})`);
   await imp.screenshot({ path: `${OUT}/1-importer.png`, fullPage: true });
 
   // ---- the lamps come in on the EAEU certificate of conformity, presented with the declaration (Решение Совета ЕЭК № 130,

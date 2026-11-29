@@ -8,7 +8,7 @@ import { kybStatus } from "./kyb";
 import { fileSteps } from "./workflow/act-plan";
 import { amendmentCard, collectionStepList, collectionTermsRows, comingCard, goodsCard, presentCard, presentedCard } from "./bank-card";
 import { billIssuedOnce, billIssuer, billShipper, billStage, draftBill, guaranteeLine, guaranteeOf, handOverBy, isEbl } from "./bills";
-import { askedAgain, billRow, DOC_GROUPS, docAs, docOn, isBill, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
+import { askedAgain, billRow, docAs, docOn, isBill, sellerCarries, TRANSPORT_ITEMS, MODE_DOCS } from "./catalog";
 import { agentOf, declStage, dueOf, handable, handOf, hasArrived, isAsk, isDeclared, isOpen, owedBy, reasonNow, ruleNote, verifyAsk } from "./engine";
 import { sendsForYouWords } from "./file-words";
 import { clock } from "./env";
@@ -502,8 +502,8 @@ export function askedList(st: State, s: Shipment, org: string, now: number) {
   return { items, held, left, fixes, oneDue, words, line, rowLine };
 }
 
-/** every transport document, by sea, air or road (as the party's page names who sends it) */
-const CARRIAGE_DOCS: string[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DOC_GROUPS.road];
+/** every transport document, by sea, air, road or rail (as the party's page names who sends it) */
+const CARRIAGE_DOCS: string[] = MODE_DOCS;
 const ASKED = {
   add: b("Add a document", "Добавить документ"),
   needs: b("What it needs", "Что нужно"),

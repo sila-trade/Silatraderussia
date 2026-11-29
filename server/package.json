@@ -29,7 +29,9 @@
     "reader-samples-ru": "node scripts/reader-samples-ru.mjs",
     "reader-forms-ru": "node scripts/reader-forms-ru.mjs",
     "reader-formats": "node scripts/reader-formats.mjs",
-    "reader-eval": "tsx --env-file-if-exists=.env scripts/reader-eval.ts"
+    "reader-eval": "tsx --env-file-if-exists=.env scripts/reader-eval.ts",
+    "sim-docs": "tsx scripts/sim/service.ts",
+    "sim-report": "node scripts/sim/report.mjs"
   },
   "engines": {
     "node": ">=22"

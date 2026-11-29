@@ -4,6 +4,7 @@ import type { DocType } from "@core/types";
 import { coversOn } from "@core/entry-rules";
 import { endsInForm } from "@core/legal-forms";
 import { GENERAL, LIBRARY } from "@core/library";
+import { linesUnder, tariffReady } from "@core/tariff";
 import { AR_TITLES } from "./titles-ar";
 import { Unreadable } from "./claude";
 import { flightsIn, LINE_FIELDS, ONLY, SCALARS, scalarsOf, type ReadLine, type ReadValue, type Reading } from "./fields";
@@ -201,7 +202,7 @@ const LABEL: Partial<Record<Scalar, RegExp>> = {
   // (the day an inspection report's goods were inspected: the technical regulations)
   inspectedAt: /^(date of inspection|inspection date|inspected on|date inspected|inspection carried out on|date of examination|تاريخ الفحص|تاريخ المعاينة)$/,
   produced: /^(produced|production|date produced|prod\.? date|production date|date of production|produced on|manufactured on|manufacturing date|date of manufacture|slaughter date|date of slaughter|slaughtered on|latest production|latest production date|latest date of production|produced up to)$/,
-  effective: /^(effective (date|from)|cover (effective|commences)( from)?|insurance effective( from)?|attachment date|risk attaches( from)?|date cover attaches|period of cover from)$/,
+  effective: /^(effective (date|from)|cover (effective|commences)( from)?|insurance effective( from)?|attachment date|risk attaches( from)?|date cover attaches|period of cover from|(date of )?commencement of (cover|risk))$/,
   buyerName: /^(sold to|bill to|billed to|invoice to|invoiced to|buyer|the buyer|messrs\.?|customer|importer|acheteur|käufer|comprador|alıcı|المشتري|المستورد|اسم المستورد|العميل|السادة)$/,
   creditRef: /^((documentary )?credit (no|number|ref)\.?|l\/c (no|number|ref)\.?|lc (no|number)\.?|letter of credit (no|number)\.?|documentary credit|l\/c|credit ref(erence)?\.?)$/,
   originals: /^(originals issued|originals|no\.? of originals?( issued)?|number of originals?( issued)?|no\.? of original (b\/?ls?|bs\/l|bills?( of lading)?)( issued)?|number of original (b\/?ls?|bs\/l|bills?( of lading)?)( issued)?|original (b\/?ls?|bills? of lading) issued|عدد الأصول|عدد النسخ الأصلية|عدد السندات الأصلية)$/,
@@ -317,7 +318,14 @@ const BLOCK = /^(shipper|exporter|seller|seller \/ exporter|shipper \/ exporter|
 const ALL = [...Object.values(LABEL), ...Object.values(NUMBER), ...Object.values(TYPE_NO), ORIGIN_LABEL, BLOCK];
 /** a label Sila knows (not just any words before a colon) */
 const known = (s: string) => ALL.some((re) => fits(re!, s)) || !!column(s);
-const labelish = (s: string) => ALL.some((re) => fits(re!, s)) || /:\s*$/.test(s);
+/** a form's numbered box heading in two languages, "18 Масса (в кг) / 重量（公斤）", "3 Заявления отправителя / 发货人声明":
+ * a label, never the value of the box beside it (an СМГС note's package count read as 18, simulated runs, 29 November);
+ * a count and its unit, "10 PACKAGES", has no second language */
+/** a code some line of the home tariff starts with (any code while the tariff isn't loaded): one none starts with,
+ * "100000" read off a scan for 9405420039, is read as printed, for the sender to check (simulated runs, 29 November) */
+const onTariff = (hs: string) => !tariffReady() || linesUnder(hs, 1).length > 0;
+const boxHeading = (s: string) => { const m = /^\s*\d{1,2}(?:\.\d{1,2})*\.?\s+(\p{L}.*)$/u.exec(s); return !!m && /\S\s*\/\s*\S/.test(m[1]) && !/\d/.test(m[1]); };
+const labelish = (s: string) => ALL.some((re) => fits(re!, s)) || /:\s*$/.test(s) || boxHeading(s);
 /** a row of headings: two or more of its cells are labels */
 const heading = (r: Row) => r.cells.filter((c) => labelish(c.s) || column(c.s)).length >= 2;
 
@@ -952,7 +960,7 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
       const prev = out[out.length - 1];
       // an HS code on the line under the description ("8512.40.4000.8") is the line's code
       const code = by.get("desc")?.trim().match(/^(?:hs(?: code)?[:\s]*)?(\d{4}\.?\d{2}(?:\.?\d{2,4}){0,2}(?:\.\d)?)$/i)?.[1];
-      if (code && !prev.hs) { const d = code.replace(/\D/g, ""); if (d.length >= 6 && d.length <= 12) prev.hs = rv(d, Math.min(0.85, sure.get("desc") ?? 1)); }
+      if (code && !prev.hs) { const d = code.replace(/\D/g, ""); if (d.length >= 6 && d.length <= 12) prev.hs = rv(d, Math.min(onTariff(d) ? 0.85 : 0.6, sure.get("desc") ?? 1)); }
       else if (by.has("desc") && prev.desc) {
         prev.desc.value = String(prev.desc.value).endsWith("-") ? `${prev.desc.value}${by.get("desc")}` : `${prev.desc.value} ${by.get("desc")}`;
         // (as sure as its least sure part)
@@ -989,7 +997,7 @@ function goodsLines(t: NonNullable<ReturnType<typeof table>>, origin?: string): 
     if (yr) l.year = rvc("year", Number(yr[0]), 0.95);
     if (descText) l.desc = rvc("desc", descText, 0.95);
     const hs = by.get("hs")?.replace(/\D/g, "");
-    if (hs && hs.length >= 6 && hs.length <= 12) l.hs = rvc("hs", hs, 0.95);
+    if (hs && hs.length >= 6 && hs.length <= 12) l.hs = rvc("hs", hs, onTariff(hs) ? 0.95 : 0.6);
     const q = by.get("qty");
     if (q !== undefined) {
       const n = amountIn(q);

@@ -102,6 +102,28 @@ describe("the rail consignment note, as the reader takes it", () => {
     line(650, [["Станция отправления", 46, 160]]), line(638, [["Чунцин", 46, 120]]), line(600, [["Станция назначения", 46, 160]]), line(588, [["Забайкальск", 46, 140]]),
     line(550, [["Вагон", 46, 90]]), line(538, [[wagon, 46, 120]])], undefined, ["container"]);
 
+  it("never takes a box's numbered heading for the value beside it (simulated runs, 29 November)", () => {
+    // the note's goods table: "17 Количество мест / 件数" with "18 Масса (в кг) / 重量（公斤）" beside it, their values under
+    // them; and box 2's station of departure with box 3's heading beside it
+    const r = readRows("transport", [
+      line(720, [["2 Станция отправления / 发站", 46, 220], ["3 Заявления отправителя / 发货人声明", 300, 520]]), line(708, [["Чунцин", 46, 120]]),
+      line(650, [["17 Количество мест / 件数", 46, 200], ["18 Масса (в кг) / 重量（公斤）", 300, 470]]), line(638, [["10", 60, 80], ["1100", 320, 360]]),
+    ], undefined, ["container"]);
+    expect(r.pol?.value).toBe("Чунцин");
+    expect(r.packages?.value).not.toBe(18);
+    expect(String(r.pol?.value)).not.toMatch(/Заявления/);
+  });
+
+  it("reads a goods line's code as sure only where a line of the tariff starts with it (simulated runs, 29 November)", () => {
+    // ("100000" an OCR read off a scanned invoice for 9405420039: no line of the ЕТТ starts with it)
+    const r = readRows("invoice", [line(700, [["Description", 46, 150], ["HS code", 250, 310], ["Quantity", 330, 390], ["Unit price", 400, 460], ["Amount", 480, 530]]),
+      line(686, [["LED panel lights 600 x 600 mm", 46, 200], ["9405420039", 250, 310], ["4800", 330, 360], ["9.40", 400, 430], ["45120.00", 480, 530]]),
+      line(672, [["LED bulbs E27", 46, 200], ["100000", 250, 290], ["100", 330, 360], ["1.00", 400, 430], ["100.00", 480, 530]])]);
+    expect(r.lines?.[0].hs).toMatchObject({ value: "9405420039", confidence: 0.95 });
+    expect(r.lines?.[1].hs?.value).toBe("100000");
+    expect(r.lines![1].hs!.confidence).toBeLessThan(0.9);
+  });
+
   it("reads its stations and its wagon, the wagon's number checked by its last digit", () => {
     expect([wagonOk("95012340"), wagonOk("52123452"), wagonOk("95012341"), wagonOk("9501234")]).toEqual([true, true, false, false]);
     const r = note("95012340");

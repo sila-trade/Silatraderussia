@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (180)
+## To the broker (182)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -86,6 +86,7 @@ for the file's particulars.
 | {name} accepted the order · {file} |  | update |
 | {name} asked {name} for the correction to the air waybill · {file} |  | notice only |
 | {name} asked {name} for the correction to the bill of lading · {file} |  | notice only |
+| {name} asked {name} for the correction to the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд попросила компанию {name} исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file} | notice only |
 | {name} asked {name} for the correction to the road consignment note (CMR) · {file} |  | notice only |
 | {name} asked {name} for the correction to the sea waybill · {file} |  | notice only |
 | {name} asks · {file} |  | notice only |
@@ -169,6 +170,7 @@ for the file's particulars.
 | {name} sent you the corrected packing list · {file} |  | released |
 | {name} sent you the corrected phytosanitary certificate · {file} |  | released |
 | {name} sent you the corrected proforma invoice (no commercial value) · {file} |  | released |
+| {name} sent you the corrected rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд направила вам исправленный документ: железнодорожная накладная (ЦИМ / СМГС) · {file} | released |
 | {name} sent you the corrected registration certificate (medicine or medical device) · {file} |  | released |
 | {name} sent you the corrected release request letter ({name}) · {file} |  | released |
 | {name} sent you the corrected release request letter (Ministry of Health) · {file} |  | released |
@@ -301,13 +303,14 @@ for the file's particulars.
 | The document you asked for is in |  | notice only |
 | Your question was answered |  | notice only |
 
-## To the forwarder (69)
+## To the forwarder (72)
 
 | English | Russian | E-mail |
 |---|---|---|
 | {n} overdue on {file} |  | reminder |
 | {name} adds a point to the correction of the air waybill · {file} |  | correction |
 | {name} adds a point to the correction of the bill of lading · {file} |  | correction |
+| {name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} adds a point to the correction of the road consignment note (CMR) · {file} |  | correction |
 | {name} adds a point to the correction of the sea waybill · {file} |  | correction |
 | {name} asks you to arrange the customs clearance |  | notice only |
@@ -366,6 +369,8 @@ for the file's particulars.
 | Original bills of lading received · {file} |  | update |
 | Paper originals asked · {file} |  | bank |
 | Paper originals asked of you · {file} |  | ebl |
+| Rail consignment note needs correction · {file} | Нужно исправить документ «Железнодорожная накладная» · {file} | correction |
+| Rail consignment note: an amended copy is asked · {file} | Железнодорожная накладная: запрошена исправленная копия · {file} | correction |
 | Ready to issue the eBL · {file} |  | bill_of_lading |
 | Road consignment note needs correction · {file} |  | correction |
 | Road consignment note: an amended copy is asked · {file} |  | correction |
@@ -381,7 +386,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (270)
+## To the importer (274)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -404,6 +409,7 @@ for the file's particulars.
 | {name} asks for {n} documents · {file} |  | question |
 | {name} asks for a correction to the air waybill · {file} |  | correction |
 | {name} asks for a correction to the bill of lading · {file} |  | correction |
+| {name} asks for a correction to the rail consignment note (CIM / SMGS) · {file} | ВЭД Партнер просит исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} asks for a correction to the road consignment note (CMR) · {file} |  | correction |
 | {name} asks for a correction to the sea waybill · {file} |  | correction |
 | {name} asks for the amended commercial invoice |  | notice only |
@@ -619,7 +625,10 @@ for the file's particulars.
 | Proforma invoice corrected · {file} |  | update |
 | Proforma invoice sent back to {name} · {file} |  | notice only |
 | Proforma invoice submitted · {file} |  | received |
-| Rail consignment note (CIM / SMGS) submitted · {file} | Железнодорожная накладная (ЦИМ / СМГС): представлено · {file} | notice only |
+| Rail consignment note (CIM / SMGS) corrected · {file} | Железнодорожная накладная (ЦИМ / СМГС): исправлено · {file} | update |
+| Rail consignment note (CIM / SMGS) needs correction · {file} | Нужно исправить документ «Железнодорожная накладная (ЦИМ / СМГС)» · {file} | update |
+| Rail consignment note (CIM / SMGS) submitted · {file} | Железнодорожная накладная (ЦИМ / СМГС): представлено · {file} | received |
+| Rail consignment note sent back to {name} · {file} | Железнодорожная накладная: возвращено отправителю ({name}) · {file} | notice only |
 | Re-export declared · {file} |  | update |
 | Registration certificate needs correction · {file} |  | correction, update |
 | Release request needs correction · {file} |  | correction |
@@ -740,11 +749,12 @@ for the file's particulars.
 | Sea waybill: an amended copy is asked · {file} |  | correction |
 | The goods changed: revise the draft eBL · {file} |  | bill_of_lading |
 
-## To the supplier (163)
+## To the supplier (166)
 
 | English | Russian | E-mail |
 |---|---|---|
 | {n} overdue on {file} |  | reminder |
+| {name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} agreed to handle the collection · {file} |  | update |
 | {name} asks for the amended commercial invoice |  | notice only |
 | {name} asks for the amended commercial invoice · {file} |  | question |
@@ -850,6 +860,7 @@ for the file's particulars.
 | Check the draft eBL · {file} |  | bill_of_lading |
 | Codes confirmed · {file} |  | notice only |
 | Declaration of conformity needs correction · {file} |  | correction, update |
+| Due within two days on {file} | Срок в течение двух дней по {file} | reminder |
 | eBL {ref} from {name} |  | notice only |
 | eBL {ref} from {name} · {file} |  | ebl |
 | eBL endorsed · {file} |  | notice only |
@@ -894,6 +905,7 @@ for the file's particulars.
 | Paper originals asked · {file} |  | bank |
 | Phytosanitary certificate needs correction · {file} |  | correction, update |
 | Proforma invoice needs correction · {file} |  | correction |
+| Rail consignment note needs correction · {file} | Нужно исправить документ «Железнодорожная накладная» · {file} | correction |
 | Registration certificate needs correction · {file} |  | correction, update |
 | Road consignment note needs correction · {file} |  | correction |
 | Tell {name} what to do with your unpaid documents · {file} |  | reminder |
@@ -914,7 +926,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the supplier's bank (15)
+## To the supplier's bank (16)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -922,6 +934,7 @@ for the file's particulars.
 | {name} received the originals · {file} |  | update |
 | {name}: complying presentation, honoured · {file} |  | update |
 | {name}: discrepant, refused · {file} |  | update |
+| {name}: draft not paid at maturity · {file} |  | decision, update |
 | {name}: draft paid · {file} |  | update |
 | {name}: honoured on the applicant's waiver · {file} |  | update |
 | {name}: presented to the importer for acceptance · {file} |  | update |

@@ -2,7 +2,7 @@ import { countOf } from "./msg";
 import { lowerFirst, inLangOf, ruOf, lowerFirstRu } from "../i18n";
 import { fmtDate } from "../format";
 import { langOfCountry } from "./countries";
-import { DOC_GROUPS } from "./catalog";
+import { MODE_DOCS } from "./catalog";
 import { dueOf, isOpen, ruleNote } from "./engine";
 import { blPreference, sheetTo } from "./guide";
 import type { ChecklistItem, Request, Shipment, State } from "./types";
@@ -13,7 +13,7 @@ import { fileTitle } from "./titles";
  * party, what each must show and who stamps it, when it is due, and the link to upload them. The documents come back
  * only through the link.
  */
-const CARRIAGE: readonly string[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DOC_GROUPS.road];
+const CARRIAGE: readonly string[] = MODE_DOCS;
 
 export function requestMessage(st: State, s: Shipment, r: Request, url: string) {
   const to = st.orgs[r.to], from = st.orgs[r.from];

@@ -2,7 +2,7 @@ import { HOME } from "./home";
 import { agencyScope, forAgency } from "./agency";
 import { isHome } from "./home";
 import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf, docsWithBank, eucp, importerAsk, nextActs, proformaPending, shortDue, shortOwed, unpaidInstruction, unpaidInstructionKind } from "./bank";
-import { DOC_GROUPS, hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow } from "./catalog";
+import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
 import { amendmentWaiting, askedOnly, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn } from "./engine";
@@ -42,7 +42,7 @@ export type Actor = { org: string; person: string };
 type St = Pick<State, "orgs" | "people" | "mandates" | "docs">;
 /** and the banks' sets, where the party sees them (a view says which documents are in one where it doesn't) */
 type StB = St & Partial<Pick<State, "bankSets">>;
-const TRANSPORT_TYPES: DocType[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DOC_GROUPS.road];
+const TRANSPORT_TYPES: DocType[] = MODE_DOCS;
 
 const kind = (st: St, a: Actor) => st.orgs[a.org]?.kind;
 const person = (st: St, a: Actor) => {

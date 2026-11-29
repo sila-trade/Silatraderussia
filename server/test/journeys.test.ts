@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS as ACTS, isSigned, type Entered, type NewParty, type NewShipment } from "@core/actions";
 import { HOME } from "@core/home";
+import { SIM, throughDocument } from "./sim-docs";
 import { formOf } from "./form";
 import { type EndStep, endingOf, stepNow } from "@core/ending";
 import { creditPending, actName, docsWithBank, againstTerms, bankSetDocs, creditOf, dueFrom, heldBack, importerAsk, maturityFrom, maturityOf, nextActs, notIn, presentationDue, presentBy, eblWithPresentation, returnFreeFrom, setFooter, setTransport, titleNextNow, unpaidInstruction } from "@core/bank";
@@ -378,7 +379,7 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   // brokerage new to the importer answers
   [["pace", "books"], (c) => c.pace !== "line-declines" || c.books === "line"],
   // (an agent apart from the importer's forwarder, which issues the delivery order on its own transport document)
-  [["pace", "carriage", "books"], (c) => c.pace !== "agent-declines" || (c.carriage !== "land" && c.carriage !== "rail" && (c.books === "self" || c.books === "line"))],
+  [["pace", "carriage", "books"], (c) => c.pace !== "agent-declines" || (c.carriage.startsWith("sea") && (c.books === "self" || c.books === "line"))],
   [["pace", "broker"], (c) => c.pace !== "appointment-declined" || ["invited", "in-file", "waits"].includes(c.broker)],
   // customs and the agencies ask only of a file shared with customs
   [["pace", "share"], (c) => !["customs-asks-docs", "answered-in-words", "question-follow-up", "agency-asks-docs", "agency-undertaking", "agency-retest", "agency-refuses", "agency-other-path", "measure-test", "measure-ban"].includes(c.pace) || c.share === "yes"],
@@ -438,7 +439,7 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   [["pace", "goods"], (c) => c.pace !== "code-differs" || Object.keys(GOODS).filter((g) => GOODS[g].some((x) => !!SIBLING[x])).includes(c.goods)],
   [["pace", "broker"], (c) => c.pace !== "broker-removed" || c.broker === "api" || c.broker === "signed"],
   [["pace", "books"], (c) => c.pace !== "line-removed" || c.books === "line"],
-  [["pace", "carriage", "books"], (c) => c.pace !== "agent-removed" || (c.carriage !== "land" && c.carriage !== "rail" && (c.books === "self" || c.books === "line"))],
+  [["pace", "carriage", "books"], (c) => c.pace !== "agent-removed" || (c.carriage.startsWith("sea") && (c.books === "self" || c.books === "line"))],
   // (an eBL reaches the bank on the register, the set received with it: no originals on paper to find one missing from)
   [["pace", "carriage"], (c) => c.pace !== "originals-short" || c.carriage !== "sea-ebl"],
   // (a shipping guarantee stands in for an original bill of lading on paper, through the banks)
@@ -1966,7 +1967,7 @@ function entered(type: string, part?: number): Entered {
   // one where the bank works on its account, the other where it works from its link. (A collecting bank isn't made
   // consignee without its prior agreement, URC 522 Art. 10(a): the shipper's order.)
   const carried = both ? opening.length + 1 : lines.length;
-  if (TRANSPORT.includes(type)) return { ...base, consignee: flaw ? planted("al-rawdah") : s.payment === "lc" || s.payment === "cad"
+  if (TRANSPORT.includes(type)) return { ...base, consignee: flaw ? planted("dalprodukt") : s.payment === "lc" || s.payment === "cad"
     ? (s.billKind === "paper" ? (s.payment === "lc" && how.bank === "link" && s.bank ? s.bank : s.exporter) : s.bank ?? s.importer) : s.importer, grossKg: 110 * carried, pol: "Origin", pod: "Russia",
     // (bulk has no packages; its charter party bill says it is subject to the charter party)
     ...(s.bulk ? { charterParty: iso(AT - 20 * DAY).slice(0, 10) } : { packages: 10 * carried }),
@@ -1997,10 +1998,14 @@ function submit(key: string, by?: string) {
     if (by && left.length === 1 && left[0].key === key) { once.add("late"); now = Math.max(now, Date.parse(by) + 2 * DAY); dailyRound("two days after the last day to present under the credit"); }
   }
   if (pace === "shared-container" && TRANSPORT.includes(it.type) && o === file().forwarder) turned = true;
+  // (the simulated runs: the document drawn as its sender's paper from what the sender states, and read by Sila's reader;
+  // the walk sends what the sender states, test/sim-docs.ts)
+  const stated = entered(it.type, it.part);
+  if (SIM) throughDocument(st, file(), it.type, o, stated, config);
   doing(o, `sends the ${it.label.en}`, () => FORM.submitDocument(st, actor(o), id, key, { name: `${it.type}.pdf`, size: 1000, sha256: (n++).toString(16).padStart(64, "0") }, st.orgs[o].member ? "member" : "link",
     TRANSPORT.includes(it.type) ? { dates: { etd: (file().shippedAtOpening || pace === "presents-late") && file().etd ? file().etd! : iso(now), eta: file().eta ?? iso(ETA) }, ...(file().mode !== "land" && file().mode !== "rail" ? { agent: agentNamed() } : {}),
       // (the containers the bill lists, opened with its full details)
-      ...(how.details && file().mode === "sea" && !file().bulk && pace !== "shared-container" ? { containers: boxes() } : {}) } : undefined, entered(it.type, it.part)));
+      ...(how.details && file().mode === "sea" && !file().bulk && pace !== "shared-container" ? { containers: boxes() } : {}) } : undefined, stated));
 }
 
 /** the containers a bill lists, each with its ISO 6346 check digit (or, the flawed turn's first bill, the first one
@@ -2026,6 +2031,9 @@ function sendTold(): boolean {
     if (p.offline && p.primary?.kind !== "submit" && now < Date.parse(file().etd ?? iso(ETD))) continue;
     const it = file().checklist.find((i) => i.key === a.key);
     if (!it || !isOpen(it) || refusals(submitBlockers(st, file(), actor(org), it)).length) { problems.push(`step ${step}: ${nm(org)} is told to send the ${it?.label.en ?? a.key}, which Sila refuses from it`); continue; }
+    // (the seller that presents late dates its transport document the day the goods leave: it issues it once they have,
+    // as a seller that issues its own does, by road or by rail under C terms)
+    if (pace === "presents-late" && TRANSPORT.includes(it.type) && now < Date.parse(file().etd ?? iso(ETD))) continue;
     // (a seller that presents short holds its last document the credit calls for back until it has presented the rest,
     // sending its own transport document, where it has one, once the goods are loaded)
     if (pace === "presents-short" && !turned && org === file().exporter && holdsBack(it)) {

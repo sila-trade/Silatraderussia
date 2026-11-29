@@ -310,6 +310,8 @@ describe("the parties", () => {
     expect(partyPapers("bank")).toEqual(["BANKLIC", "AUTH"]);
     expect(roleOf(st.orgs.pearl)).toBe("line");
     expect(roleOf(st.orgs.gma)).toBe("agent");
+    // (customs and the agencies take no part in a file's trade: no role among its parties)
+    expect([roleOf(st.orgs.fts), roleOf(st.orgs.rsn)]).toEqual([undefined, undefined]);
     expect(partyPapers("exporter", "TH")).toEqual(["EXTRACT"]);
     expect(partyPapers("agent")).toEqual(["CR", "SIG", "AGENTAPPT"]);
     expect(partyPapers("line", "AE")).toEqual(["EXTRACT", "AUTH", "CARRIAGE"]);

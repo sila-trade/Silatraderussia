@@ -86,7 +86,9 @@ let t;
   await t.freightOnLink(fw, tok(fwd), "Li Wen", { number: "PRA-FI-26-0412", issuer: "Pearl River Air Logistics", currency: "USD", total: 2380 });
   const aw = await until(col, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "AWB")?.state === "checked");
   const s2 = aw.shipments.find((x) => x.id === fileId);
-  ok(s2.checklist.find((i) => i.type === "AWB")?.state === "checked" && s2.checklist.find((i) => i.type === "DO")?.owner === brokerOrg.id, "the air waybill is in; the broker collects the delivery order at the airport cargo terminal");
+  // (by air no delivery order: the terminal hands the goods out on customs' electronic release notice, against the air
+  // waybill and a power of attorney, catalog.ts AGENT_NAME)
+  ok(s2.checklist.find((i) => i.type === "AWB")?.state === "checked" && !s2.checklist.some((i) => i.type === "DO"), "the air waybill is in; by air no delivery order is asked: the terminal releases the goods on customs' release");
 
   // ================================================================ the collection: the importer names its bank, which takes it on by link
   // (URC 522, Art. 1(c)); the documents then go to it, presented in the seller's name; it hands them over against
@@ -189,16 +191,6 @@ let t;
   await release(col, PW.colleague, fileId, [/^Customs/]);
   const rel1 = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter((i) => i.held).length === 0 && Object.values(st.docs).some((d) => d.type === "INV" && d.shipment === fileId));
   ok(!!rel1 && Object.values(rel1.docs).some((d) => d.type === "AWB" && d.shipment === fileId), "the importer's colleague releases what came in to the broker and customs, signed");
-  const submitOwn = async (who, pw, base, name, fill) => {
-    await who.goto("about:blank"); await who.goto(`${B}${base}?id=${fileId}#documents`); await who.waitForTimeout(1800);
-    const row = who.locator("li").filter({ hasText: name }).getByRole("button", { name: /^(Submit|Send a correction|Upload)$/ });
-    if (!(await row.count())) return ok(false, `${name}: no way to submit it on the file (${base}): ${(await who.locator("main li").allInnerTexts()).map((x) => x.split("\n")[0]).join(" / ")}`);
-    await row.first().click(); await who.waitForTimeout(500);
-    await who.locator("input[type=file]").first().setInputFiles(t.file(`${name.replace(/\W+/g, "-")}.pdf`, name)); await who.waitForTimeout(1500);
-    await fill(who);
-    return ok(await send(who, pw, name), `${base.startsWith("/broker") ? "the broker" : "the importer"} submits the ${name.toLowerCase()}, signed`);
-  };
-  const papersFill = (number, body, valid) => async (w) => { await w.fill("#e-number", number); for (const [id, v] of [["#e-issuingBody", body], ["#e-validUntil", valid], ["#e-date", day(0)]]) if (await w.locator(id).count()) await w.fill(id, v); };
   // the importer's own documents, released to the broker and customs (the broker's are its own)
   await release(imp, PW.imp, fileId, [/^Customs/]);
   // ================================================================ the declaration, prepared before the goods land
@@ -217,9 +209,8 @@ let t;
   // the flight landed today
   await fw.getByLabel("New arrival date").fill(day(0));
   await fw.getByRole("button", { name: /^Update$/ }).click(); await fw.waitForTimeout(1500);
-  await submitOwn(brk, PW.broker, "/broker/file/", "Delivery order", papersFill("SVO-DO-26-88214", "Russia airport cargo terminal", day(5)));
-  const doIn = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "DO")?.state === "checked");
-  ok(doIn.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "DO")?.state === "checked", "the goods landed, the broker collects the delivery order at the cargo terminal");
+  const landed = await until(brk, (st) => !!st.shipments.find((x) => x.id === fileId));
+  ok(!!landed && !landed.shipments.find((x) => x.id === fileId)?.checklist.some((i) => i.type === "DO"), "the goods landed: nothing to collect from the terminal before the declaration, which is filed without a delivery order");
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
   await brk.getByRole("button", { name: /Approve and sign/ }).click();
   await signHere(brk, PW.broker, /Approve declaration/);

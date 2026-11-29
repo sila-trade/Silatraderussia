@@ -54,6 +54,12 @@ describe("a company named in Russian, as a Russian document prints it", () => {
     expect(printedParty(parties, `ООО «ГТ», ИНН ${gorizont.ids.customsCode}`)?.id).toBe("gorizont");
     expect(printedParty(parties, "ООО «ВЭД Партнер»")?.id).toBe("tpartner");
     expect(printedParty(parties, "ООО «Балтика Фудс Трейдинг»")).toBeUndefined();
+    // (nothing printed but the words around a name names nobody; of two names in what is printed, the one printed whole
+    // is the company, "Ningbo Everbright Lighting" over a "Lighting" of another's)
+    expect(printedParty(parties, "to the order of")).toBeUndefined();
+    const two = [{ id: "a", name: { en: "Everbright Lighting Ltd" }, short: { en: "Everbright Lighting" }, ids: {} }, { id: "b", name: { en: "Ningbo Everbright Lighting Co., Ltd." }, short: { en: "Ningbo Everbright Lighting" }, ids: {} }];
+    expect(printedParty(two, "NINGBO EVERBRIGHT LIGHTING CO., LTD., NINGBO, CHINA")?.id).toBe("b");
+    expect(printedParty([...two].reverse(), "EVERBRIGHT LIGHTING LTD")?.id).toBe("a");
     // (the form lands it as the consignee, nothing left to pick)
     const r = withReading({}, { mode: "prefill", type: "CMR", entered: { number: "4417", consigneeName: "Общество с ограниченной ответственностью «Горизонт Трейд»" } }, parties, "ningbo")!;
     expect(r.entered.consignee).toBe("gorizont");
