@@ -82,7 +82,7 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
 4. **Russian hosting before any real company's data.** Federal Law 152-ФЗ art. 18(5): Russian citizens' personal data
    are stored in Russia. With it: a Russian legal entity, Russian counsel on sanctions, qualified electronic signatures
    (КЭП, Federal Law 63-ФЗ) beside Sila's own signing, and the duties customs and banks set for their vendors (Federal
-   Law 325-ФЗ on critical information infrastructure).
+   Law 187-ФЗ on the security of critical information infrastructure).
 5. **The reader's gaps:** photos lose a form's small labels to blur (full perspective correction next); iPhone HEIC
    photos are not taken at upload.
 6. **Checks against official registers**, each a fixed rule on a code: a certificate's or declaration's registration in
