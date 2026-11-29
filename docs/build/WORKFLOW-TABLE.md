@@ -139,6 +139,7 @@ themselves.
 8. The declaration is filed in the customs system; Customs released the goods
 
 - Advance payment; road; the seller books the carriage (C and D terms)
+- Advance payment; rail; the seller books the carriage (C and D terms)
 
 1. The supplier accepted the order; The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -150,6 +151,7 @@ themselves.
 8. The declaration is filed in the customs system; Customs released the goods
 
 - Advance payment; road; the importer's forwarder books it (E and F terms)
+- Advance payment; rail; the importer's forwarder books it (E and F terms)
 
 1. The supplier accepted the order; The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -217,6 +219,7 @@ themselves.
 6. The declaration is filed in the customs system; Customs released the goods
 
 - Open account; road; the seller books the carriage (C and D terms)
+- Open account; rail; the seller books the carriage (C and D terms)
 
 1. The supplier accepted the order; The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -226,6 +229,7 @@ themselves.
 6. The declaration is filed in the customs system; Customs released the goods
 
 - Open account; road; the importer's forwarder books it (E and F terms)
+- Open account; rail; the importer's forwarder books it (E and F terms)
 
 1. The supplier accepted the order; The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -309,6 +313,7 @@ themselves.
 9. The bank remits the proceeds to the seller; The delivery order is in
 
 - Documentary collection, documents against payment; road; the seller books the carriage (C and D terms)
+- Documentary collection, documents against payment; rail; the seller books the carriage (C and D terms)
 
 1. The supplier accepted the order; The importer names its bank; The documents that go to the bank are in (a paper the bank doesn't take goes to the importer direct); The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The importer's bank agrees to handle the collection; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -321,6 +326,7 @@ themselves.
 9. The bank remits the proceeds to the seller
 
 - Documentary collection, documents against payment; road; the importer's forwarder books it (E and F terms)
+- Documentary collection, documents against payment; rail; the importer's forwarder books it (E and F terms)
 
 1. The supplier accepted the order; The importer names its bank; The documents that go to the bank are in (a paper the bank doesn't take goes to the importer direct); The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The importer's bank agrees to handle the collection; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -405,6 +411,7 @@ themselves.
 9. The delivery order is in
 
 - Documentary collection, documents against acceptance; road; the seller books the carriage (C and D terms)
+- Documentary collection, documents against acceptance; rail; the seller books the carriage (C and D terms)
 
 1. The supplier accepted the order; The importer names its bank; The documents that go to the bank are in (a paper the bank doesn't take goes to the importer direct); The bank releases the documents to the importer, or the accepted draft is paid, at maturity or before, or the bank releases the documents to the party the seller names, on its instruction; The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The importer's bank agrees to handle the collection; The bank remits the proceeds to the seller; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -416,6 +423,7 @@ themselves.
 8. The bank releases the documents against the accepted draft
 
 - Documentary collection, documents against acceptance; road; the importer's forwarder books it (E and F terms)
+- Documentary collection, documents against acceptance; rail; the importer's forwarder books it (E and F terms)
 
 1. The supplier accepted the order; The importer names its bank; The documents that go to the bank are in (a paper the bank doesn't take goes to the importer direct); The bank releases the documents to the importer, or the accepted draft is paid, at maturity or before, or the bank releases the documents to the party the seller names, on its instruction; The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The importer's bank agrees to handle the collection; The bank remits the proceeds to the seller; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -511,6 +519,7 @@ themselves.
 11. The delivery order is in
 
 - Letter of credit; road; the seller books the carriage (C and D terms)
+- Letter of credit; rail; the seller books the carriage (C and D terms)
 
 1. The supplier accepted the order; The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -524,6 +533,7 @@ themselves.
 10. The bank releases the documents to the importer
 
 - Letter of credit; road; the importer's forwarder books it (E and F terms)
+- Letter of credit; rail; the importer's forwarder books it (E and F terms)
 
 1. The supplier accepted the order; The permits the goods need before they ship are in; The importer's foreign trade contract with its specification is in; The broker has the file
 2. The seller's proforma invoice is in; The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The importer signs its broker's appointment for the shipment; The declaration is prepared
@@ -564,6 +574,8 @@ themselves.
 
 - No commercial value; road; the seller books the carriage (C and D terms)
 - No commercial value; road; the importer's forwarder books it (E and F terms)
+- No commercial value; rail; the seller books the carriage (C and D terms)
+- No commercial value; rail; the importer's forwarder books it (E and F terms)
 
 1. The permits the goods need before they ship are in; The seller is asked for its shipping documents; The goods are loaded; The broker has the file
 2. The exporting country's phytosanitary certificate is in; The exporting country's veterinary certificate is in; The seller's shipping documents are in; The goods arrive; The transport document is in; The importer signs its broker's appointment for the shipment; The declaration is prepared

@@ -347,7 +347,7 @@ export const stepOrderOf = (s: Shipment, now: number, creditIn: boolean, sets: P
   stepsOf({ ...s, stepOrder: undefined }, now, creditIn, sets, docs).map((x) => x.key);
 
 /** Each step in plain words: its name, and what happens in it. `{x}` placeholders are filled by the screen. */
-export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; swb?: Bi; telex?: Bi; paper?: Bi; ebl?: Bi; detail: Bi; detailBy?: Partial<Record<Mode, Bi>> }> = {
+export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; rail?: Bi; swb?: Bi; telex?: Bi; paper?: Bi; ebl?: Bi; detail: Bi; detailBy?: Partial<Record<Mode, Bi>> }> = {
   order: {
     // (the step is the supplier's, "By" it: named for its act, the order's acceptance, never "The purchase order", which
     // read as the supplier's own order, run F, 10 November)

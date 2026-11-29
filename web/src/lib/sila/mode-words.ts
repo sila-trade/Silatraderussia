@@ -35,6 +35,9 @@ const TERMS: Record<Mode, ModeTerms> = {
     agent: b("Airline's cargo agent", "Грузовой агент авиакомпании"), theAgent: b("the airline's cargo agent", "грузовой агент авиакомпании"), agentField: b("The airline's cargo agent at the arrival airport (issues the delivery order)", "Грузовой агент авиакомпании в аэропорту прибытия (выдает деливери-ордер)") },
   land: { journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the place of loading", "место погрузки"), arrivalAt: b("the border post", "пункт пропуска"),
     agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The carrier's agent at the border post (issues the delivery order)", "Агент перевозчика в пункте пропуска (выдает деливери-ордер)") },
+  // (by rail the station of destination hands the goods out on the waybill, СМГС ст. 26: no delivery order)
+  rail: { journey: b("The train", "Поезд"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the station of departure", "станция отправления"), arrivalAt: b("the station of destination", "станция назначения"),
+    agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The railway carrier's agent at the station of destination", "Агент железнодорожного перевозчика на станции назначения") },
 };
 
 /** A mode's words; before the mode is chosen, words that hold for any ("where the goods leave from"). */
@@ -46,9 +49,10 @@ export const modeTerms = (m?: Mode): ModeTerms => (m ? TERMS[m] : {
 /** The words that belong to one mode only: a screen of a file travelling another way never says them (the walks hold every
  * party's screens to it). Proper names ("the Big Port of Saint Petersburg", "Sheremetyevo") are capitalised and don't match. */
 export const OTHER_MODES_WORDS: Record<Mode, RegExp> = {
-  sea: /\b(flight|airline|air waybill|airport of departure|arrival airport|border post|consignment note)\b/,
-  air: /\b(arrival port|port of (?:loading|discharge)|the port\b|at the port\b|vessel|sailing|shipping line|bill of lading|container|border post|truck)\b/,
-  land: /\b(arrival port|port of (?:loading|discharge)|the port\b|at the port\b|vessel|sailing|shipping line|flight|airline|air waybill|airport)\b/,
+  sea: /\b(flight|airline|air waybill|airport of departure|arrival airport|border post|consignment note|wagon|railway|train|station of (?:departure|destination))\b/,
+  air: /\b(arrival port|port of (?:loading|discharge)|the port\b|at the port\b|vessel|sailing|shipping line|bill of lading|container|border post|truck|wagon|railway|train|station of (?:departure|destination))\b/,
+  land: /\b(arrival port|port of (?:loading|discharge)|the port\b|at the port\b|vessel|sailing|shipping line|flight|airline|air waybill|airport|wagon|railway|train|station of (?:departure|destination))\b/,
+  rail: /\b(arrival port|port of (?:loading|discharge)|the port\b|at the port\b|vessel|sailing|shipping line|bill of lading|flight|airline|air waybill|airport|truck|border post)\b/,
 };
 
 /** The form's field for the agent who issues the delivery order: the carrier's, or under a forwarder's house bill the
@@ -88,7 +92,7 @@ export const carriageWords = (sea: boolean, bulk: boolean, multimodal: boolean):
 /** What the importer's forwarder does when it arranges the clearance: by sea or air it collects the delivery order from
  * the carrier's agent too; by road there is none (manual run 27: a road file offered the forwarder "It collects the
  * delivery order"). */
-export const forwarderArrangesWords = (m?: Mode): Bi => m === "land"
+export const forwarderArrangesWords = (m?: Mode): Bi => m === "land" || m === "rail"
   ? b("It has the goods cleared and delivered: it names the broker", "Она организует таможенное оформление и доставку товаров: назначает таможенного представителя")
   : b("It collects the delivery order and has the goods cleared and delivered: it names the broker", "Она получает деливери-ордер и организует таможенное оформление и доставку товаров: назначает таможенного представителя");
 
@@ -99,7 +103,7 @@ export const BORDER_OF_ENTRY = b("Border post of entry", "Пункт пропу�
 export const VESSEL_VOYAGE = b("Vessel and voyage", "Судно и рейс");
 
 /** What carries the goods, as a paper document's field: the vessel, the flight or the truck's plate. */
-export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight", "Рейс") : m === "land" ? b("Truck plate", "Госномер грузовика") : b("Vessel", "Судно");
+export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight", "Рейс") : m === "land" ? b("Truck plate", "Госномер грузовика") : m === "rail" ? b("Wagon or container number", "Номер вагона или контейнера") : b("Vessel", "Судно");
 
 /** A bill of lading's own fields (sea only): the vessel, its voyage and the two ports. */
 export const SEA_BILL_FIELDS = {

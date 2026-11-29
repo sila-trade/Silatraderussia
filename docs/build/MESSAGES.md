@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (179)
+## To the broker (180)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -201,6 +201,7 @@ for the file's particulars.
 | {name} sent you the packing list · {file} |  | released |
 | {name} sent you the phytosanitary certificate · {file} |  | released |
 | {name} sent you the proforma invoice (no commercial value) · {file} |  | released |
+| {name} sent you the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд направила вам: железнодорожная накладная (ЦИМ / СМГС) · {file} | released |
 | {name} sent you the registration certificate (medicine or medical device) · {file} |  | released |
 | {name} sent you the release request letter ({name}) · {file} |  | released |
 | {name} sent you the release request letter (Ministry of Health) · {file} |  | released |
@@ -380,7 +381,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (268)
+## To the importer (269)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -618,6 +619,7 @@ for the file's particulars.
 | Proforma invoice corrected · {file} |  | update |
 | Proforma invoice sent back to {name} · {file} |  | notice only |
 | Proforma invoice submitted · {file} |  | received |
+| Rail consignment note (CIM / SMGS) submitted · {file} | Железнодорожная накладная (ЦИМ / СМГС): представлено · {file} | notice only |
 | Re-export declared · {file} |  | update |
 | Registration certificate needs correction · {file} |  | correction, update |
 | Release request needs correction · {file} |  | correction |

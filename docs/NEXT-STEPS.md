@@ -216,14 +216,16 @@ another market: no legalisation, no chamber's attestation, no other country's cu
 | A code a conformity list names "из" was marked as if every good under it were on the list (3,407 lines) | the marks took the list's codes whole | the list's rows by their products' names (`tariff.ts ListedRow`); the importer can answer that its goods aren't the row's products, recorded with who said it |
 | Goods of Vietnam, Serbia, Iran, Mongolia and the UAE were estimated at the full rate, with no certificate asked | the duty knew only the developing-country preference | each agreement's decision on its rates and its list (`ru-tariff.json` "fta", `scripts/tariff/ru/fta.py`): the agreement's rate where it is below the ЕТТ's, the ЕТТ's where it comes to less (each decision's point 2), from the day it applies, the UAE's for each year; the system of preferences where it takes more off. The certificate on the agreement's form (EAV, СТ-3, СТ-2, EAM, EAE) or its declaration of origin, checked as form A is: form, issue, 12 months, direct consignment (`regulation/fta.ts`) |
 | Goods of Tajikistan and Uzbekistan were estimated at the full rate | the CIS treaty wasn't applied | no duty (the treaty's art. 2; Uzbekistan's protocol), the СТ-1 or a declaration up to USD 5,000 asked and checked, and the seller's residence in a state party to the rules (5.1 а) |
+| No file could be opened by rail, one of Russia's main routes from China | the platform had sea, air and road only | rail as a mode of its own (`docs/build/RAIL.md`): the rail crossings at Zabaikalsk, Pogranichny and Naushki and Moscow's stations inland (КТО codes), the СМГС consignment note (ст. 15, 22) asked from whoever books, no delivery order (ст. 26), the documents with the train, a station inland in customs transit with the note as its transit declaration (ТК ЕАЭС ст. 105, 143–146), the stations from UN/LOCODE's rail terminals, the Incoterms rules for any mode, its own words; walked through every payment and pair |
+| The СМГС's text in the library had articles 10–60 empty, and the CIS rules of origin one provision for all | the segmenter took the contents' page lines for articles, missed letter-spaced headings, and couldn't open a section's points | contents lines dropped, «С т а т ь я» read, a section opens its points: both rebuilt, cited by article and point |
 | Carpets' duty (5701–5705, per square metre) was read as per running metre | the tariff build dropped the ² set above the line | the build keeps it; a carpet invoiced in m² is estimated, one in running metres is left out and says why |
 
 **Open, in order of weight:**
 
-1. **No rail mode.** Rail from China (СМГС, through Zabaikalsk or Kazakhstan to an inland terminal) is one of Russia's
-   main import routes. The platform has sea, air and road only: the SMGS waybill exists as a document, but no file can
-   be opened by rail, with its border stations, its railway's preliminary information and its station's delivery. A
-   mode of its own, through every rule, step, screen and walk.
+1. **Rail, what's left** (the mode itself is built: below). The reader takes a rail consignment note's number and date
+   only: its stations, wagons and containers are typed by the sender. The freight's place of arrival in the Union
+   through Kazakhstan (Kazakhstan's border, ТК ЕАЭС ст. 40) is the freight invoice's to state; Sila doesn't split a
+   freight invoice by border. No demo file runs by rail yet.
 2. **The rest of the CIS free trade area.** Tajikistan's and Uzbekistan's goods are applied (the treaty of 18 October
    2011 and Uzbekistan's protocol; СТ-1 or a declaration up to USD 5,000, sold between residents of the states party to
    the rules of origin). Still at the full rate: Moldova's goods (the treaty applies, but Russia levies the ЕТТ's duties
@@ -256,5 +258,5 @@ from their issuers before the goods leave and checks them against each other (`r
 
 1. The live test environment and its own database (step 3).
 2. CI's release run (step 2).
-3. A rail mode, and with it the rail waybill's further fields (section 5, open 1; step 5).
+3. The rail waybill's further fields in the reader (section 5, open 1; step 5).
 4. Russian hosting, the legal entity and counsel (step 4).

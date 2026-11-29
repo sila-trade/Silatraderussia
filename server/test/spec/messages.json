@@ -2609,6 +2609,16 @@
    ]
   },
   {
+   "en": "{name} sent you the rail consignment note (CIM / SMGS) · {file}",
+   "ru": "Горизонт Трейд направила вам: железнодорожная накладная (ЦИМ / СМГС) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the registration certificate (medicine or medical device) · {file}",
    "to": [
     "broker"
@@ -4982,6 +4992,14 @@
    "mail": [
     "received"
    ]
+  },
+  {
+   "en": "Rail consignment note (CIM / SMGS) submitted · {file}",
+   "ru": "Железнодорожная накладная (ЦИМ / СМГС): представлено · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": []
   },
   {
    "en": "Re-export declared · {file}",

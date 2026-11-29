@@ -19,9 +19,9 @@ import type { DocType, Mode, Payment, Shipment, State } from "./types";
 // nowhere (D873), an inspection report's day of inspection the same (D874).
 
 const G = DOC_GROUPS as Record<string, DocType[]>;
-export const COMMERCIAL = G.commercial, PACKING = G.packing, SEA = G.sea, AIR = G.air, ROAD = G.road, CERTIFICATE = G.certificate,
+export const COMMERCIAL = G.commercial, PACKING = G.packing, SEA = G.sea, AIR = G.air, ROAD = G.road, RAIL = G.rail, CERTIFICATE = G.certificate,
   PAPER = G.paper, COVERS_GOODS = G.coversGoods, CHARGES = G.charges;
-export const TRANSPORT = [...SEA, ...AIR, ...ROAD];
+export const TRANSPORT = [...SEA, ...AIR, ...ROAD, ...RAIL];
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** What a row's rules read: the document's type, what is on its form, and, where the form is open, its file. */
@@ -74,7 +74,7 @@ const text = (key: string, label: (c: FieldCtx) => Bi, more: Partial<Row> = {}):
 const num = (key: string, label: (c: FieldCtx) => Bi, more: Partial<Row> = {}): Row => ({ key, widget: "number", label, read: key, ...more });
 const day = (key: string, label: (c: FieldCtx) => Bi, more: Partial<Row> = {}): Row => ({ key, widget: "date", label, read: key, ...more });
 const ui = (x: Bi) => () => x;
-const carried = (c: FieldCtx): Mode => c.s?.mode ?? (SEA.includes(c.type) ? "sea" : AIR.includes(c.type) ? "air" : "land");
+const carried = (c: FieldCtx): Mode => c.s?.mode ?? (SEA.includes(c.type) ? "sea" : AIR.includes(c.type) ? "air" : RAIL.includes(c.type) ? "rail" : "land");
 
 /** What a document whose form asks the amount it states, and its currency, is told while either is missing: a credit's
  * (MT700 field 32B), the freight's, a bank's request's (what it asks), a bill of exchange's (a sum certain in money:
@@ -144,11 +144,14 @@ export function docFields(type: DocType): Row[] {
     if (type === "BL") add(day("charterParty", ui(ENTRY_UI.charterPartyDatedAsThe), { show: (c) => !!c.s?.bulk }));
     if (AIR.includes(type)) add(text("flight", () => craftField("air"), { ltr: true, start: () => "" }));
     if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }));
-    add({ key: "pol", widget: "port", label: ui(ENTRY_UI.loadedAt), read: "pol", start: () => "" },
-      // (where the goods come in: the ports by sea, the airport by air, the border posts by land; by air Russia's one airport)
-      { key: "pod", widget: "post", label: (c) => carried(c) === "land" ? BORDER_OF_ENTRY : carried(c) === "air" ? ENTRY_UI.arrivesAt : ENTRY_UI.dischargedAt, read: "pod",
+    add({ key: "pol", widget: "port", label: (c) => carried(c) === "rail" ? ENTRY_UI.stationOfDeparture : ENTRY_UI.loadedAt, read: "pol", start: () => "" },
+      // (where the goods come in: the ports by sea, the airport by air, the border posts by land, the station of
+      // destination by rail, a crossing's or one inland; by air Russia's one airport)
+      { key: "pod", widget: "post", label: (c) => carried(c) === "land" ? BORDER_OF_ENTRY : carried(c) === "rail" ? ENTRY_UI.stationOfDestination : carried(c) === "air" ? ENTRY_UI.arrivesAt : ENTRY_UI.dischargedAt, read: "pod",
         start: () => { const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
     if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }));
+    // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
+    if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }));
     add(num("packages", ui(ENTRY_UI.packages)), num("grossKg", ui(ENTRY_UI.grossWeightKg)),
       { key: "consignee", widget: "consignee", label: ui(ENTRY_UI.consigneeNamedOnIt), read: "consigneeName", wide: true, empty: (v) => v === undefined,
         need: () => b("Pick the consignee the document names.", "Выберите грузополучателя, указанного в документе.") },

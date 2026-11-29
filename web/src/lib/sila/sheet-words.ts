@@ -91,6 +91,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
       : s.forwarder ? v("get it from your forwarder", "gets it from its forwarder", "получить у экспедитора", "получает у экспедитора")
       : s.mode === "air" ? v("get it from the airline", "gets it from the airline", "получить у авиакомпании", "получает у авиакомпании")
       : s.mode === "land" ? v("get it from the road carrier", "gets it from the road carrier", "получить у автоперевозчика", "получает у автоперевозчика")
+      : s.mode === "rail" ? v("get it from the railway carrier", "gets it from the railway carrier", "получить у железнодорожного перевозчика", "получает у железнодорожного перевозчика")
       : v("get it from the shipping line", "gets it from the shipping line", "получить у судоходной линии", "получает у судоходной линии"),
     // (one list with "and submit it" after it: "insures the goods, gets the certificate and submits it", never
     // "… and sends the certificate and submits it"; manual run 13, M147)

@@ -25,6 +25,8 @@ NBSP = re.compile(r"[     ]")
 # ("Article 4", in a treaty Sila holds in its authentic English text)
 ARTICLE = re.compile(r"^(?:Стать[яи]|СТАТЬЯ|Article|ARTICLE)\s+(\d+)(?:\.(\d+))?\.?(?:\s+(.*))?$")
 TOC = re.compile(r"^(?:Статья\s+\d+(?:\.\d+)?\.?\s*){2,}$")
+# (a contents line, its heading run out to its page number by dot leaders: "Статья 15 Накладная............ 12")
+TOC_LEADER = re.compile(r"(?:\.{4,}|…{2,}|(?:\.\s?){5,})\s*\d{0,3}$")
 CHAPTER = re.compile(r"^(?:Глава|ГЛАВА|Раздел|РАЗДЕЛ|Подраздел|ПОДРАЗДЕЛ|Часть|ЧАСТЬ)\s+[\dIVXLC]+(?:\.\d+)?\.?(?:\s|$)|^[IVXLC]+\.\s+\S")
 ANNEX = re.compile(r"^(?:ПРИЛОЖЕНИЕ|Приложение)(?:\s*(?:N|№)\s*(\d+))?\.?$")
 # (a technical regulation the Commission adopts is headed "Принят" / "ПРИНЯТ" where an act it approves is "УТВЕРЖДЕН")
@@ -38,7 +40,9 @@ SIGNED = re.compile(r"^(?:Члены (?:Совета|Коллегии|Комис
 
 
 def norm(l: str) -> str:
-    return re.sub(r"\s+", " ", NBSP.sub(" ", l)).strip()
+    l = re.sub(r"\s+", " ", NBSP.sub(" ", l)).strip()
+    # (an article's heading set letter-spaced, "С т а т ь я 10", or run into its number, "Статья1": the СМГС's)
+    return re.sub(r"^(?:С ?т ?а ?т ?ь ?я|СТАТЬЯ)\s*(?=\d)", lambda m: "Статья " if m.group(0)[0] == "С" and "Т" not in m.group(0)[1:] else "СТАТЬЯ ", l)
 
 
 def _follows(a, b):
@@ -222,7 +226,7 @@ def segment_ru(lines, scheme="code", ranges=None):
     a technical regulation a decision adopts.
     """
     lines = [norm(l) for l in lines if norm(l)]
-    lines = [l for l in lines if not TOC.match(l)]
+    lines = [l for l in lines if not TOC.match(l) and not TOC_LEADER.search(l)]
     annexes = _annexes(lines, plain=scheme == "treaty")
     parts = [("", 0, annexes[0][0] if annexes else len(lines))]
     for k, (a, key) in enumerate(annexes):

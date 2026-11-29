@@ -3,7 +3,7 @@ import { BANK_DOCS } from "@/lib/sila/bank";
 import { spellOut } from "@/lib/sila/spell";
 import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
-import { CircleAlert, FileText, Plane, Ship, Truck, type LucideIcon } from "lucide-react";
+import { CircleAlert, FileText, Plane, Ship, TrainFront, Truck, type LucideIcon } from "lucide-react";
 import { type Bi, type Lang, tidy } from "@/lib/i18n";
 import { COUNTRY, ITEM_STATE, OVERDUE, POSTS } from "@/lib/sila/catalog";
 import { gateOf, hasArrived, isAsk, isOverdue, kybNeed, leavesFrom } from "@/lib/sila/engine";
@@ -46,7 +46,7 @@ export { notYet } from "@/lib/sila/item-words";
 
 export { correctable, onlyArrivalDate, submitOpen, submitRefusal, submitWhy } from "@/lib/sila/plan";
 
-export const MODE_ICON: Record<Mode, LucideIcon> = { sea: Ship, air: Plane, land: Truck };
+export const MODE_ICON: Record<Mode, LucideIcon> = { sea: Ship, air: Plane, land: Truck, rail: TrainFront };
 
 /** "in 3 days", "2 days ago", "today" */
 export const rel = (iso: string | undefined, lang: Lang, now = nowCache) => relDays(iso, lang, now);

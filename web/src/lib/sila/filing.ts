@@ -4,7 +4,7 @@ import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, termsIn, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { CARRIAGE_TYPES, COUNTRY, docNamed, docOn, MODE, PACKAGE_KINDS, paymentOf, POSTS, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { CARRIAGE_TYPES, COUNTRY, docNamed, docOn, MODE, overland, PACKAGE_KINDS, paymentOf, POSTS, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agentRoleOf, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, SALE_CHECKS } from "./view";
@@ -195,7 +195,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // (an invoice that gives the packages and weights stands for the packing list, ТК ЕАЭС ст. 108)
   const packed = pl ?? (!s.bulk && inv && ((inv.packages ?? 0) > 0 || (inv.grossKg ?? 0) > 0) ? inv : undefined);
   const marked = marksDoc(st, s);
-  const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE"), td = docOf(st, s, "ENTRYDECL");
+  const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE");
   const goodsHs = goodsLines(st, s).map((l) => l.hs), excise = exciseOn(goodsHs);
   const n = (x: number) => fmtNum(x, lang);
   const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c }) : "—");
@@ -208,7 +208,10 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
     : { v: p.state === "included" ? inLang(tx, msg("filing.sheetRows.1", { rule: { code: `${v.rule}` } })) : p.state === "owed" ? tx("Waiting for the freight invoice", "Ожидается инвойс за фрахт")
       : p.doc ? tx("Not stated on the insurance document", "Не указано в страховом документе") : tx("None on the file", "В досье нет"), from: p.doc };
   const means = s.mode === "sea" ? [tr?.vessel, tr?.voyage].filter(Boolean).join(" · ")
-    : s.mode === "air" ? tr?.flight ?? "" : tr?.plate ?? "";
+    : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? tr?.container ?? "" : tr?.plate ?? "";
+  // the transit declaration the goods came on from where they entered the Union: its own, or by rail to a station inland
+  // the consignment note and the commercial documents that serve as one (ТК ЕАЭС ст. 105)
+  const td = docOf(st, s, "ENTRYDECL") ?? (s.mode === "rail" && POSTS[s.post]?.inland ? tr : undefined);
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
   const pref = est.each.some((x) => x.pref || x.fta);
   // (the totals the declaration states: its items' as filing.ts packedLines reads them, one reading for the header and the
@@ -239,13 +242,13 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Customs broker", "Таможенный представитель (гр. 54)"), v: L(broker.name) },
       { k: tx("Customs representative register no.", "Номер в реестре таможенных представителей (гр. 54)"), v: broker.ids.brokerLicence ?? "—", id: true },
       ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, ruOf(agentRoleOf(st, s))), v: L(st.orgs[s.agent].name) }] : []),
-      ...(s.mode === "land" && tr?.issuingBody?.en ? [{ k: tx("Carrier", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
+      ...(overland(s.mode) && tr?.issuingBody?.en ? [{ k: tx("Carrier", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
     ],
     [
       { k: tx("Mode of transport", "Вид транспорта на границе (гр. 25)"), v: L(MODE[s.mode]) },
-      { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
+      { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? tx("Wagon or container", "Вагон или контейнер (гр. 21)") : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
       { k: `${tx("Transport document", "Транспортный документ")} (${L(MODE[s.mode])})`, v: tr?.number ?? "—", from: tr, id: true },
-      { k: s.mode === "sea" ? tx("Port of loading", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "Аэропорт отправления") : tx("Place of loading", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
+      { k: s.mode === "sea" ? tx("Port of loading", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "Аэропорт отправления") : s.mode === "rail" ? tx("Station of departure", "Станция отправления") : tx("Place of loading", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
       { k: tx("Country of export", "Страна отправления (гр. 15)"), v: country(s.origin.from ?? s.origin.country) },
       { k: tx("Departure", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "Пока неизвестно"), from: tr },
       { k: tx("Arrival", "Прибытие"), v: s.eta ? fmtDate(s.eta, lang) : tx("Not known yet", "Пока неизвестно") },
@@ -253,11 +256,11 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // goods that came on in transit from where they entered the Union: the transit declaration, the declaration's
       // previous document (box 40)
       ...(td ? [{ k: tx("Transit declaration (previous document)", "Транзитная декларация (гр. 40)"), v: td.number ?? "—", from: td, id: !!td.number }] : []),
-      s.mode === "land"
-        ? { k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "Номер самой декларации"), from: pre, id: !!pre }
-        // (the line's release at the terminal, not a document the declaration lists in box 44: the declaration is filed
-        // without it, HOME.declaration)
-        : { k: tx("Delivery order", "Деливери-ордер"), v: dO?.number ?? "—", from: dO, id: true },
+      // (by road the preliminary information the declaration states; by sea the line's release at the terminal, not a
+      // document the declaration lists in box 44: the declaration is filed without it, HOME.declaration; by air and rail
+      // neither: the terminal and the station hand the goods out on customs' release)
+      ...(s.mode === "land" ? [{ k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "Номер самой декларации"), from: pre, id: !!pre }]
+        : s.mode === "sea" ? [{ k: tx("Delivery order", "Деливери-ордер"), v: dO?.number ?? "—", from: dO, id: true }] : []),
     ],
     [
       // (goods of more than one origin: each item's is on its line)

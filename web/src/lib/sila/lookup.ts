@@ -12,7 +12,7 @@ export const lookupKey = (q: string) => q.trim().toLowerCase().replace(/\s/g, ""
 
 /** Whether a file carries the number: one of its own references, or the number of a document on it the viewer sees. */
 export const carries = (st: Pick<State, "docs">, s: Shipment, k: string) =>
-  !!k && [s.id, s.refs.invoice, s.refs.bl, s.refs.awb, s.refs.cmr, s.refs.do, s.refs.container, s.refs.plate, declarationOf(s).tempNo, declarationOf(s).finalNo, ...s.docs.map((id) => st.docs[id]?.number)]
+  !!k && [s.id, s.refs.invoice, s.refs.bl, s.refs.awb, s.refs.cmr, s.refs.smgs, s.refs.do, s.refs.container, s.refs.plate, declarationOf(s).tempNo, declarationOf(s).finalNo, ...s.docs.map((id) => st.docs[id]?.number)]
     .some((x) => x?.toLowerCase().replace(/\s/g, "").includes(k));
 
 /** The documents the viewer sees registered under the number, or with that fingerprint. */

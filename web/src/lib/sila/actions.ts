@@ -1067,7 +1067,9 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // neighbour the truck comes from (China at Pogranichny and Kani-Kurgan, Georgia at Verkhny Lars)
   const post = POSTS[d.post], from = d.from ?? d.country;
   need(!post || post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
-  need(!post?.faces || !Object.values(POSTS).some((x) => x.faces === from) || post.faces === from, "post_border", "Goods by road from there come in at another border", "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
+  // (by rail the crossing facing the neighbour the train comes from: China at Zabaikalsk and Pogranichny, Mongolia at
+  // Naushki; goods that entered the Union elsewhere come to a station inland)
+  need(!post?.faces || !Object.values(POSTS).some((x) => x.faces === from && x.mode === post.mode) || post.faces === from, "post_border", post?.mode === "rail" ? "Goods by rail from there come in at another rail crossing" : "Goods by road from there come in at another border", post?.mode === "rail" ? "Железнодорожные грузы оттуда ввозятся через другой пункт пропуска" : "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
   // the customs clearance left to another party, which names the brokerage (its appointment stays the importer's to
   // sign): the importer's forwarder, whatever the delivery terms; the shipping line or its agent selling door delivery,
   // by sea; or the supplier delivering under D terms through its forwarder's agent here
@@ -1095,7 +1097,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     // (each further supplier's goods stand in for its invoice too, under that invoice's number: addInvoice numbers them so)
     lines: [...(d.lines ?? (d.codes?.length ? standInLines(id, goods, d.country, d.codes, d.value) : [])),
       ...others.flatMap((o, k) => standInLines(id, goods, madeIn(o), o.codes).map((l) => ({ ...l, part: k + 2 })))],
-    refs: { ...(d.invoice ? { invoice: d.invoice } : {}), ...(d.mode === "sea" ? { bl: d.transportRef } : d.mode === "air" ? { awb: d.transportRef } : { cmr: d.transportRef }) },
+    refs: { ...(d.invoice ? { invoice: d.invoice } : {}), ...(d.mode === "sea" ? { bl: d.transportRef } : d.mode === "air" ? { awb: d.transportRef } : d.mode === "rail" ? { smgs: d.transportRef } : { cmr: d.transportRef }) },
     checklist: [], docs: [], checks: [], declaration: { state: "not_ready" }, customs: { shared: false, questions: [], notes: [], views: [] },
     events: [], createdAt: now(), createdBy: a.org,
     ...(d.autoRelease && importer === a.org ? { autoRelease: { by: a.person, at: now() } } : {}),
@@ -1105,6 +1107,9 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     ...(d.financing && HOME.financing.includes(d.financing) && importer === a.org && financeable(d) ? { financing: { kind: d.financing, at: now(), by: a.person } } : {}),
     ...(d.bulk && d.mode === "sea" ? { bulk: true as const } : {}),
     ...(d.multimodal && d.mode === "land" ? { multimodal: true as const } : {}),
+    // (by rail to a station inland: the goods came on in customs transit from where they entered the Union, the
+    // consignment note serving as the transit declaration, ТК ЕАЭС ст. 105, 143)
+    ...(d.mode === "rail" && POSTS[d.post]?.inland ? { transit: true as const } : {}),
     // only documents that are optional and apply to these goods stay asked for
     ...(d.asked?.length ? { asked: [...new Set(d.asked)].filter((r) => st.rules.some((x) => x.id === r && x.optional)) } : {}),
     ...(arranger ? { clearance: { by: arranger, as: arranging!.as, at: now() } } : {}),
@@ -1552,13 +1557,13 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   // the transport document's numbers find the file (customs looks it up by them); a corrected one's replace its own
   // (the delivery order's too: a corrected one replaces the number it was sent back for, run I, 10 November: the importer's
   // key facts kept the first, a delivery order issued for another file)
-  const ref = (k: "bl" | "awb" | "cmr" | "do" | "plate" | "flight" | "vessel" | "voyage" | "container", v?: string) => {
-    if (v?.trim() && (!s.refs[k] || s.refs[k] === (prev ? (k === "bl" || k === "awb" || k === "cmr" || k === "do" ? prev.number : prev[k]) : undefined))) s.refs[k] = v.trim();
+  const ref = (k: "bl" | "awb" | "cmr" | "smgs" | "do" | "plate" | "flight" | "vessel" | "voyage" | "container", v?: string) => {
+    if (v?.trim() && (!s.refs[k] || s.refs[k] === (prev ? (k === "bl" || k === "awb" || k === "cmr" || k === "smgs" || k === "do" ? prev.number : prev[k]) : undefined))) s.refs[k] = v.trim();
   };
   if (type === "DO") ref("do", doc.number);
   if (LADING_DOCS.includes(type)) ref("bl", doc.number);
   if (type === "AWB") ref("awb", doc.number);
-  if (CONSIGNMENT_NOTES.includes(type)) ref("cmr", doc.number);
+  if (CONSIGNMENT_NOTES.includes(type)) ref(type === "CIM" ? "smgs" : "cmr", doc.number);
   if (CARRIAGE_TYPES.includes(type)) { ref("plate", doc.plate); ref("flight", doc.flight); ref("vessel", doc.vessel); ref("voyage", doc.voyage); ref("container", doc.container); }
   // goods consigned to a bank wait for its release; the forwarder bills its freight once they are loaded
   if (CARRIAGE_TYPES.includes(type)) { holdFor(st, s, doc.consignee); askFreight(st, s); }
@@ -3690,7 +3695,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   need(s.payment !== "lc" || !creditOf(st, s), "credit_in", "The letter of credit states the transport document: it changes by an amendment to the credit", "Транспортный документ указан в аккредитиве: он меняется изменением аккредитива");
   const mode = c.mode ?? s.mode, post = c.post ?? (mode === s.mode ? s.post : ""), at = POSTS[post], from = s.origin.from ?? s.origin.country;
   need(!!at && at.mode === mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
-  need(!at.faces || !Object.values(POSTS).some((x) => x.faces === from) || at.faces === from, "post_border", "Goods by road from there come in at another border", "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
+  need(!at.faces || !Object.values(POSTS).some((x) => x.faces === from && x.mode === at.mode) || at.faces === from, "post_border", at.mode === "rail" ? "Goods by rail from there come in at another rail crossing" : "Goods by road from there come in at another border", at.mode === "rail" ? "Железнодорожные грузы оттуда ввозятся через другой пункт пропуска" : "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
   const rule = incotermOf(s.incoterm).rule as keyof typeof INCOTERM_RULES;
   need(mode === "sea" || !INCOTERM_RULES[rule]?.seaOnly, "terms_by_sea", `Under ${rule} the goods go by sea: correct the delivery terms first`, `По ${rule} товары идут морем: сначала исправьте условия поставки`);
   need(mode === "sea" || s.clearance?.as !== "line", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "Оформление морских грузов организует судоходная линия");
@@ -4092,6 +4097,7 @@ export function sendOriginals(st: State, a: Actor, shipId: string, courier = "",
   if (owed!.bills && s.originals && ref.trim()) s.originals.ref = ref.trim();
   const what = originalsWhat(s, owed);
   const via = owed.how === "bank" ? fragment(msg("act.sendOriginals.1", { to: { org: owed.to } }), { st }) : owed.how === "truck" ? b("with the truck", "с грузовиком")
+    : owed.how === "train" ? b("with the train, attached to the consignment note", "с поездом в приложении к накладной")
     : fragment(msg("act.sendOriginals.2", { trim: { code: `${courier.trim()}` }, trim2: { code: ref.trim() ? `${ref.trim()}` : "" } }));
   addEvent(s, now(), renderBi(msg("history.sendOriginals.1", { from: { org: a.org, role: true }, what: { text: what }, via: { text: via } }), { st, s }), nameOf(st, a));
   for (const p of [...new Set([owed.to, s.importer, s.broker].filter((x): x is string => !!x && !!st.orgs[x] && x !== a.org))])

@@ -333,7 +333,7 @@ const ADDED_BY: Partial<Record<DocType, FileRole[]>> = {
 /** Documents that belong to one kind of transport. */
 const FOR_MODES: Partial<Record<DocType, Mode[]>> = {
   BL: ["sea"], EBL: ["sea"], HBL: ["sea"], BIMCO: ["sea"], SWB: ["sea"], TELEX: ["sea"], MATE: ["sea"], VGM: ["sea"], LOI: ["sea"],
-  ARRIVAL: ["sea"], GATE: ["sea"], AWB: ["air"], HAWB: ["air"], CMR: ["land"], PRE: ["land"], TIR: ["land"], CIM: [], MASTER: ["sea", "air"],
+  ARRIVAL: ["sea"], GATE: ["sea"], AWB: ["air"], HAWB: ["air"], CMR: ["land"], PRE: ["land"], TIR: ["land"], CIM: ["rail"], MASTER: ["sea", "air"],
 };
 
 /** Documents that belong to some goods only. */

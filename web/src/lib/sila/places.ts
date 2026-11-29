@@ -71,7 +71,7 @@ export const subscribePlaces = (f: () => void) => { subs.add(f); return () => { 
 export const placesVersion = () => version;
 
 /** The letter for what a place serves, by the mode of transport. */
-export const FN: Record<Mode, string> = { sea: "s", air: "a", land: "r" };
+export const FN: Record<Mode, string> = { sea: "s", air: "a", land: "r", rail: "t" };
 
 /**
  * A country's places for a mode, to pick from without knowing a name (the owner, 6 November: the whole list, grouped):

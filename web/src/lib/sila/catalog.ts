@@ -239,21 +239,25 @@ export const DECL_STATE: Record<DeclState, { label: Bi; tone: Tone }> = {
   released: { label: b("Released", "Выпущено"), tone: "ok" },
 };
 
-export const MODE: Record<Mode, Bi> = { sea: b("Sea", "Море"), air: b("Air", "Воздух"), land: b("Land", "Автодорога") };
+export const MODE: Record<Mode, Bi> = { sea: b("Sea", "Море"), air: b("Air", "Воздух"), land: b("Land", "Автодорога"), rail: b("Rail", "Железная дорога") };
 /** How the goods travel, as a route says it: by sea to a port abroad and on by truck under one multimodal bill is "Sea and
  * land", never "Land" alone; the mode at the border, as the declaration states it, stays the file's (MODE). Manual run
  * 8, M119: the supplier's order read "Land from China to Zabaikalsk border". */
 export const travelsBy = (s: { mode: Mode; multimodal?: boolean }): Bi => (s.mode === "land" && s.multimodal ? b("Sea and land", "Море и автодорога") : MODE[s.mode]);
 /** How the goods travel, as a sentence says it ("by sea"). */
-export const MODE_WAY: Record<Mode, Bi> = { sea: b("by sea", "морем"), air: b("by air", "воздухом"), land: b("by road", "автомобильным транспортом") };
+export const MODE_WAY: Record<Mode, Bi> = { sea: b("by sea", "морем"), air: b("by air", "воздухом"), land: b("by road", "автомобильным транспортом"), rail: b("by rail", "железнодорожным транспортом") };
 /** Who issues the delivery order at arrival, by mode: the line's shipping agent at the port. By air the terminal, a
  * temporary storage warehouse, hands the goods out itself on customs' electronic notice of their release, once its
  * charges are paid, to the consignee on the air waybill or its representative under a power of attorney (Moscow Cargo's
  * rules for receiving cargo at Sheremetyevo, ТК ЕАЭС ст. 102); by land the truck delivers to the consignee. Neither has
  * an agent at arrival. */
-export const AGENT_NAME: Record<Exclude<Mode, "land">, Bi> = { sea: modeTerms("sea").theAgent, air: modeTerms("air").theAgent };
+export const AGENT_NAME: Record<"sea" | "air", Bi> = { sea: modeTerms("sea").theAgent, air: modeTerms("air").theAgent };
 // (an airline's cargo agent was asked for a delivery order at the airport, as in the Gulf: 29 November)
 export const hasAgent = (m: Mode): m is "sea" => m === "sea";
+/** Goods carried overland, by road or rail: the carrier hands them to the consignee its consignment note names, the
+ * truck at the border or the station of destination (CMR art. 13; СМГС ст. 26), on the bank's release where a bank is
+ * the consignee. No delivery order, no agent at arrival. */
+export const overland = (m: Mode) => m === "land" || m === "rail";
 /**
  * Who issues the delivery order at arrival, by role: the carrier's agent (the line's shipping agent at a port, the
  * airline's cargo agent at the airport) or, under a forwarder's house bill, the forwarder's own agent there, which takes
@@ -261,7 +265,7 @@ export const hasAgent = (m: Mode): m is "sea" => m === "sea";
  */
 export const agentName = (m: Mode, house = false): Bi => (house
   // (by road, the carrier's agent where the goods cross: no port to name)
-  ? (m === "air" ? b("the forwarder's agent at the airport", "агент экспедитора в аэропорту") : m === "land" ? modeTerms(m).theAgent : b("the forwarder's agent at the port", "агент экспедитора в порту"))
+  ? (m === "air" ? b("the forwarder's agent at the airport", "агент экспедитора в аэропорту") : m === "land" || m === "rail" ? modeTerms(m).theAgent : b("the forwarder's agent at the port", "агент экспедитора в порту"))
   : AGENT_NAME[m === "air" ? "air" : "sea"]);
 /** The agent's role on a file, as a party list names it: the line's shipping agent at a port, the airline's cargo agent at the airport. */
 /** The carrier's agent where the goods arrive, by mode (mode-words.ts: one vocabulary). */
@@ -330,7 +334,10 @@ import { financingGranted, financingKind } from "./money";
  */
 // (`customs`: customs at the post as a party, its one name in every list and sentence)
 const post = (en: string, ru: string) => b(en, ru);
-export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean; code: string; parent: Bi; zone: string; locode?: string; faces?: string }> = {
+export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean; code: string; parent: Bi; zone: string; locode?: string; faces?: string;
+  /** a station of destination inland: the goods come to it in customs transit from where they entered the Union (ТК ЕАЭС
+   * ст. 143–145), by a crossing in the Far East or through Kazakhstan */
+  inland?: true }> = {
   spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED" },
   novorossiysk: { name: post("Port of Novorossiysk", "Морской порт Новороссийск"), customs: post("Novorossiysk customs post (electronic declaration centre)", "Новороссийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: false, code: "10323020", parent: post("Southern Electronic Customs", "Южная электронная таможня"), zone: "Europe/Moscow", locode: "RUNVS" },
   vladivostok: { name: post("Port of Vladivostok", "Морской порт Владивосток"), customs: post("Vladivostok Seaport customs post", "Таможенный пост Морской порт Владивосток"), mode: "sea", pilot: false, code: "10702030", parent: post("Vladivostok Customs", "Владивостокская таможня"), zone: "Asia/Vladivostok", locode: "RUVVO" },
@@ -340,6 +347,13 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   // gives before arriving
   pogranichny: { name: post("Pogranichny road crossing", "МАПП Пограничный"), customs: post("Pogranichny road crossing customs post", "Таможенный пост МАПП Пограничный"), mode: "land", pilot: false, code: "10716060", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", faces: "CN" },
   kani_kurgan: { name: post("Kani-Kurgan road crossing", "МАПП Кани-Курган"), customs: post("Kani-Kurgan road crossing customs post", "Таможенный пост МАПП Кани-Курган"), mode: "land", pilot: false, code: "10703200", parent: post("Khabarovsk Customs", "Хабаровская таможня"), zone: "Asia/Yakutsk", faces: "CN" },
+  // the rail crossings: China at Zabaikalsk (Manzhouli) and Pogranichny (Grodekovo, from Suifenhe), Mongolia at Naushki;
+  // and the stations of Moscow, where goods that entered the Union elsewhere (through Kazakhstan, or a crossing in the
+  // Far East) are declared after customs transit (docs/build/RAIL.md)
+  zabaikalsk: { name: post("Zabaikalsk rail crossing", "ЖДПП Забайкальск"), customs: post("Zabaikalsk rail crossing customs post", "Таможенный пост ЖДПП Забайкальск"), mode: "rail", pilot: false, code: "10719100", parent: post("Chita Customs", "Читинская таможня"), zone: "Asia/Chita", locode: "RUZBK", faces: "CN" },
+  grodekovo: { name: post("Pogranichny rail crossing (Grodekovo)", "ЖДПП Пограничный (Гродеково)"), customs: post("Pogranichny rail crossing customs post", "Таможенный пост ЖДПП Пограничный"), mode: "rail", pilot: false, code: "10716070", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", locode: "RUGRK", faces: "CN" },
+  naushki: { name: post("Naushki rail crossing", "ЖДПП Наушки"), customs: post("Naushki rail crossing customs post", "Таможенный пост ЖДПП Наушки"), mode: "rail", pilot: false, code: "10718020", parent: post("Buryat Customs", "Бурятская таможня"), zone: "Asia/Irkutsk", locode: "RUNKI", faces: "MN" },
+  moscow_rail: { name: post("Moscow railway stations", "Железнодорожные станции Москвы"), customs: post("Moscow railway customs post", "Московский железнодорожный таможенный пост"), mode: "rail", pilot: false, code: "10132150", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
   verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE" },
 };
 /** Customs at a post, as every party, list and sentence names it: "Customs at Pogranichny border", "Таможенный пост МАПП Пограничный".
@@ -567,6 +581,11 @@ export const RULES: Rule[] = [
     note: b("Master or house air waybill", "Мастер- или домашняя авианакладная") },
   { id: "M-CMR", layer: "mode", type: "CMR", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: false }, active: true, source: b("EAEU Customs Code, Art. 89(1)(1): the road carrier's documents on arrival, the consignment note (CMR) among them", "ТК ЕАЭС, ст. 89 п. 1 подп. 1: документы и сведения, представляемые автоперевозчиком при прибытии, в том числе международная товаротранспортная накладная (CMR)"),
     note: b("Truck plate and consignee", "Номер грузовика и грузополучатель") },
+  // by rail the СМГС consignment note (or the common CIM/SMGS note), the carrier's on arrival, with the documents the
+  // sender attaches to it for customs (СМГС ст. 15, 22)
+  { id: "M-CIM", layer: "mode", type: "CIM", owner: "forwarder", due: "before_arrival", when: { modes: ["rail"] }, active: true,
+    source: b("EAEU Customs Code, Art. 89(1)(4): the railway carrier's transport documents on arrival; SMGS, Arts. 15 and 22: the consignment note and the documents the sender attaches to it", "ТК ЕАЭС, ст. 89 п. 1 подп. 4: транспортные (перевозочные) документы железнодорожного перевозчика при прибытии; СМГС, ст. 15 и 22: накладная и документы, которые отправитель прикладывает к ней"),
+    note: b("The SMGS consignment note, or the common CIM/SMGS note: the stations of departure and destination, the wagon or container, and the consignee. The invoice, the packing list and the certificates go attached to it", "Накладная СМГС или общая накладная ЦИМ/СМГС: станции отправления и назначения, вагон или контейнер, грузополучатель. К ней прикладываются инвойс, упаковочный лист и сертификаты") },
   // (by road under one multimodal bill from origin: the forwarder issues it, the truck's documents are the road carrier's
   // to give at the border)
   { id: "M-FBL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: true }, active: true,
@@ -649,6 +668,7 @@ export const DOC_GROUPS = {
   sea: ["BL", "EBL", "HBL", "FBL", "SWB", "BIMCO"],
   air: ["AWB", "HAWB"],
   road: ["CMR", "TIR"],
+  rail: ["CIM"],
   certificate: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "SGR", "REGCERT", "COC", "TYPE", "DOCONF", "AGENCY", "SDS", "COA", "FUMIGATION", "INSPECTION", "FREESALE", "DUALUSE", "CITES"],
   /** what the goods cost to carry and insure to Russia, which customs adds to the price where the price leaves it out */
   charges: ["FREIGHT", "INSCERT", "INSPOL"],
@@ -687,7 +707,7 @@ export const billForm = (s: Pick<Shipment, "mode" | "billKind">, type: DocType):
  */
 export const orderedAs = (s: Pick<Shipment, "mode" | "billKind">, i: { type: DocType; label: Bi }): Bi =>
   billForm(s, i.type) === "EBL" ? BILL_KINDS.find((x) => x.k === "ebl")!.name : i.label;
-export const TRANSPORT_ITEMS: DocType[] = ["BL", "EBL", "SWB", "AWB", "CMR", "FBL"];
+export const TRANSPORT_ITEMS: DocType[] = ["BL", "EBL", "SWB", "AWB", "CMR", "FBL", "CIM"];
 /**
  * A transport document comes with its sailing, from the carrier's schedule: when the goods left and when they are
  * expected. Its form asks them (submit.tsx), and the file takes it only with the arrival (actions.ts submitDocument):
@@ -706,7 +726,7 @@ export const transportRow = <I extends { type: DocType; question?: string }>(s: 
   s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type) && !i.question);
 /** The type of that row, by the file's mode, before it is on the checklist or found. */
 export const transportRowType = (s: Pick<Shipment, "mode" | "multimodal">): DocType =>
-  s.mode === "air" ? "AWB" : s.mode === "land" ? (s.multimodal ? "FBL" : "CMR") : "BL";
+  s.mode === "air" ? "AWB" : s.mode === "land" ? (s.multimodal ? "FBL" : "CMR") : s.mode === "rail" ? "CIM" : "BL";
 /** The type of the transport document itself, as a bank's call or its name has it: the bill's row by sea is filled by a
  * sea waybill where the parties chose one. */
 export const transportDocType = (s: Pick<Shipment, "mode" | "multimodal" | "billKind">): DocType =>

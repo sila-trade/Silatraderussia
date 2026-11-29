@@ -86,11 +86,11 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // something to do at the end. JOURNEY_OUT=<dir> writes each configuration's journey there, to read.
 
 type Pay = "lc" | "dp" | "da" | "open" | "advance" | "ncv";
-type Form = "paper" | "swb" | "ebl" | "eblfob" | "air" | "land";
+type Form = "paper" | "swb" | "ebl" | "eblfob" | "air" | "land" | "rail";
 const PAYS: Record<Pay, Partial<NewShipment>> = { lc: { payment: "lc" }, dp: { payment: "cad", collection: "dp" }, da: { payment: "cad", collection: "da" }, open: { payment: "open" }, advance: { payment: "advance" }, ncv: { payment: "ncv" } };
 // each transport with its own goods, terms and origin: lamps by sea on a bill of lading (EAEU conformity conformity), rice by sea on
 // a waybill bought FOB (the buyer's forwarder; food), routers by air (conformity and telecoms), biscuits by road from
-// Saudi Arabia (CIS free-trade origin; food)
+// Türkiye (food); lamps by rail from China through Zabaikalsk
 const FORMS: Record<Form, Partial<NewShipment> & { label: string }> = {
   paper: { label: "sea, bill of lading, CIF, lamps from China", mode: "sea", billKind: "paper", post: "spb", country: "CN", incoterm: "CIF Saint Petersburg", exporter: "ningbo", codes: ["9405420039"] },
   swb: { label: "sea, sea waybill, FOB (buyer's forwarder named at opening), rice from China", mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "FOB Ningbo", exporter: "ningbo", forwarder: "severput", codes: ["1006302100"] },
@@ -98,11 +98,13 @@ const FORMS: Record<Form, Partial<NewShipment> & { label: string }> = {
   eblfob: { label: "sea, eBL, FOB (the buyer's forwarder issues its house eBL in Sila), rice from China", mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "FOB Ningbo", exporter: "ningbo", forwarder: "severput", codes: ["1006302100"] },
   air: { label: "air, air waybill, CIP, routers from China", mode: "air", post: "airport", country: "CN", incoterm: "CIP Russia", exporter: "ningbo", codes: ["8517620002"] },
   land: { label: "road, consignment note, DAP, biscuits from Türkiye", mode: "land", post: "verkhny_lars", country: "TR", incoterm: "DAP Verkhny Lars", exporter: "toros", codes: ["1905311100"] },
+  // by rail from China through Zabaikalsk, on the СМГС consignment note (docs/build/RAIL.md)
+  rail: { label: "rail, SMGS consignment note, CPT, lamps from China", mode: "rail", post: "zabaikalsk", country: "CN", incoterm: "CPT Zabaikalsk", exporter: "ningbo", codes: ["9405420039"] },
 };
 // Beside the walks picked above, generated ones (journeys-pairs-<k>.test.ts run them): every choice a file is opened
 // with (docs/build/SCENARIOS.md), and every pair of their values met by some walk (workflow/combos.ts)
 const CARRIAGE: Record<string, Partial<NewShipment>> = {
-  "sea-paper": { mode: "sea", billKind: "paper" }, "sea-swb": { mode: "sea", billKind: "swb" }, "sea-ebl": { mode: "sea", billKind: "ebl" }, air: { mode: "air" }, land: { mode: "land" },
+  "sea-paper": { mode: "sea", billKind: "paper" }, "sea-swb": { mode: "sea", billKind: "swb" }, "sea-ebl": { mode: "sea", billKind: "ebl" }, air: { mode: "air" }, land: { mode: "land" }, rail: { mode: "rail" },
 };
 // a maker in China (by sea, by air, or by road through Pogranichny or Kani-Kurgan), a maker in Türkiye (by road through
 // Verkhny Lars, across Georgia), a trader in Jebel Ali selling goods of Egyptian origin (a developing country's
@@ -330,6 +332,9 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   // by road from China at Pogranichny or Kani-Kurgan; from Türkiye and Iran through Verkhny Lars; nothing by road from
   // Jebel Ali (its goods come by sea or air)
   [["post", "seller", "carriage"], (c) => c.carriage !== "land" || (c.seller === "ningbo" ? c.post === "pogranichny" || c.post === "kani_kurgan" : c.seller !== "jebel" && c.post === "verkhny_lars")],
+  // by rail from China at Zabaikalsk or Pogranichny, or to Moscow's stations through Kazakhstan; from Türkiye and Iran
+  // to Moscow's stations; nothing by rail from Jebel Ali
+  [["post", "seller", "carriage"], (c) => c.carriage !== "rail" || (c.seller === "ningbo" ? ["zabaikalsk", "grodekovo", "moscow_rail"].includes(c.post) : c.seller !== "jebel" && c.post === "moscow_rail")],
   // stated after opening by the party contracting the carriage: rice in bulk by sea, or from China under one multimodal bill
   [["pace", "carriage", "goods", "seller"], (c) => c.pace !== "carriage-stated" || (c.carriage === "sea-paper" && c.goods === "rice") || (c.carriage === "land" && c.seller === "ningbo")],
   // moved from sea to air by the importer, under terms for any mode, the clearance not left to the line
@@ -373,7 +378,7 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   // brokerage new to the importer answers
   [["pace", "books"], (c) => c.pace !== "line-declines" || c.books === "line"],
   // (an agent apart from the importer's forwarder, which issues the delivery order on its own transport document)
-  [["pace", "carriage", "books"], (c) => c.pace !== "agent-declines" || (c.carriage !== "land" && (c.books === "self" || c.books === "line"))],
+  [["pace", "carriage", "books"], (c) => c.pace !== "agent-declines" || (c.carriage !== "land" && c.carriage !== "rail" && (c.books === "self" || c.books === "line"))],
   [["pace", "broker"], (c) => c.pace !== "appointment-declined" || ["invited", "in-file", "waits"].includes(c.broker)],
   // customs and the agencies ask only of a file shared with customs
   [["pace", "share"], (c) => !["customs-asks-docs", "answered-in-words", "question-follow-up", "agency-asks-docs", "agency-undertaking", "agency-retest", "agency-refuses", "agency-other-path", "measure-test", "measure-ban"].includes(c.pace) || c.share === "yes"],
@@ -433,7 +438,7 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   [["pace", "goods"], (c) => c.pace !== "code-differs" || Object.keys(GOODS).filter((g) => GOODS[g].some((x) => !!SIBLING[x])).includes(c.goods)],
   [["pace", "broker"], (c) => c.pace !== "broker-removed" || c.broker === "api" || c.broker === "signed"],
   [["pace", "books"], (c) => c.pace !== "line-removed" || c.books === "line"],
-  [["pace", "carriage", "books"], (c) => c.pace !== "agent-removed" || (c.carriage !== "land" && (c.books === "self" || c.books === "line"))],
+  [["pace", "carriage", "books"], (c) => c.pace !== "agent-removed" || (c.carriage !== "land" && c.carriage !== "rail" && (c.books === "self" || c.books === "line"))],
   // (an eBL reaches the bank on the register, the set received with it: no originals on paper to find one missing from)
   [["pace", "carriage"], (c) => c.pace !== "originals-short" || c.carriage !== "sea-ebl"],
   // (a shipping guarantee stands in for an original bill of lading on paper, through the banks)
@@ -470,6 +475,7 @@ const PICKED: Record<Form, Omit<Combo, "pay" | "pace">> = {
   paper: { term: "CIF", carriage: "sea-paper", post: "spb", goods: "lamps", seller: "ningbo", books: "self" }, swb: { term: "FOB", carriage: "sea-swb", post: "spb", goods: "rice", seller: "ningbo", books: "forwarder" },
   ebl: { term: "CIF", carriage: "sea-ebl", post: "spb", goods: "lamps", seller: "ningbo", books: "line" }, eblfob: { term: "FOB", carriage: "sea-ebl", post: "spb", goods: "rice", seller: "ningbo", books: "forwarder" },
   air: { term: "CIP", carriage: "air", post: "airport", goods: "routers", seller: "ningbo", books: "self" }, land: { term: "DAP", carriage: "land", post: "verkhny_lars", goods: "biscuits", seller: "toros", books: "self" },
+  rail: { term: "CPT", carriage: "rail", post: "zabaikalsk", goods: "lamps", seller: "ningbo", books: "self" },
 };
 const PLAIN = { broker: "api", supplier: "account", release: "auto", share: "yes", dates: "known", agencies: "seed", bank: "account", sellerBank: "none", credit: "plain", collect: "plain", agent: "sila", line: "sila", optional: "none", details: "plain" };
 const picked = (Object.keys(PAYS) as Pay[]).flatMap((pay) => (Object.keys(FORMS) as Form[]).flatMap((form) => timingsOf(pay).map((pace) => ({ pay, pace, ...PICKED[form], ...PLAIN }) as Combo)));
@@ -563,11 +569,11 @@ const REG_DIMS = { goods: Object.keys(REGULATED), carriage: Object.keys(CARRIAGE
 const regValid = (c: Combo) => VALID.slice(0, 4).every(([ks, f]) => ks.some((k) => c[k] === undefined) || f({ ...c, post: c.post ?? regPost(c) }))
   && !(c.arrival === "2027" && c.pay === "lc");
 /** the post a regulated walk's goods come in at: by its carriage, and by road from Iraq through Verkhny Lars */
-function regPost(c: Combo) { const m = c.carriage ? CARRIAGE[c.carriage].mode : undefined; return !m ? undefined : m === "sea" ? "spb" : m === "air" ? "airport" : c.seller === "ningbo" ? "pogranichny" : c.seller ? "verkhny_lars" : undefined; }
+function regPost(c: Combo) { const m = c.carriage ? CARRIAGE[c.carriage].mode : undefined; return !m ? undefined : m === "sea" ? "spb" : m === "air" ? "airport" : m === "rail" ? (c.seller === "ningbo" ? "zabaikalsk" : c.seller ? "moscow_rail" : undefined) : c.seller === "ningbo" ? "pogranichny" : c.seller ? "verkhny_lars" : undefined; }
 const REG_PAIRS = running === "regulated" && !sampleElsewhere ? pairwise(REG_DIMS, regValid) : [];
 /** a regulated walk's opening: CIF by sea, CIP by air, DAP by road, the goods as they are named */
 function regOpening(c: Combo): [Partial<NewShipment>, Setup] {
-  const x = SELLERS[c.seller], post = regPost(c)!, mode = CARRIAGE[c.carriage].mode, term = mode === "sea" ? "CIF" : mode === "air" ? "CIP" : "DAP";
+  const x = SELLERS[c.seller], post = regPost(c)!, mode = CARRIAGE[c.carriage].mode, term = mode === "sea" ? "CIF" : mode === "air" ? "CIP" : mode === "rail" ? "CPT" : "DAP";
   const place = POSTS[post].name.en.replace(/ (Port|border)$/, "").replace("Sheremetyevo Airport", "Russia");
   const dates = c.arrival === "2027" ? { etd: "2027-01-05T09:00:00.000Z", eta: "2027-01-25T09:00:00.000Z" } : {};
   return [{ ...PAYS[c.pay as Pay], ...CARRIAGE[c.carriage], post, exporter: x.exporter, country: x.country, from: x.from, incoterm: `${term} ${place}`, codes: REGULATED[c.goods], ...dates },
@@ -585,7 +591,7 @@ const field = (t: number) => homeStart(homeDay(t));
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 /** the same, as the Russian screens read it (the text audit's Russian: server/scripts/text-audit.mjs) */
 const russian = { L: (b: { en: string; ru?: string }) => b.ru ?? b.en, lang: "ru" as const, tx: (en: string, ru?: string) => ru ?? en };
-const TRANSPORT = ["BL", "SWB", "EBL", "AWB", "CMR", "HAWB", "HBL", "FBL"];
+const TRANSPORT = ["BL", "SWB", "EBL", "AWB", "CMR", "HAWB", "HBL", "FBL", "CIM"];
 /** an order the file records someone went past on purpose, Sila's flag on it (the step of the file's `wentAhead`) */
 const WENT: Record<string, string[]> = { "set:sent": ["bank:present"] };
 const OUT = process.env.JOURNEY_OUT;
@@ -1992,7 +1998,7 @@ function submit(key: string, by?: string) {
   }
   if (pace === "shared-container" && TRANSPORT.includes(it.type) && o === file().forwarder) turned = true;
   doing(o, `sends the ${it.label.en}`, () => FORM.submitDocument(st, actor(o), id, key, { name: `${it.type}.pdf`, size: 1000, sha256: (n++).toString(16).padStart(64, "0") }, st.orgs[o].member ? "member" : "link",
-    TRANSPORT.includes(it.type) ? { dates: { etd: (file().shippedAtOpening || pace === "presents-late") && file().etd ? file().etd! : iso(now), eta: file().eta ?? iso(ETA) }, ...(file().mode !== "land" ? { agent: agentNamed() } : {}),
+    TRANSPORT.includes(it.type) ? { dates: { etd: (file().shippedAtOpening || pace === "presents-late") && file().etd ? file().etd! : iso(now), eta: file().eta ?? iso(ETA) }, ...(file().mode !== "land" && file().mode !== "rail" ? { agent: agentNamed() } : {}),
       // (the containers the bill lists, opened with its full details)
       ...(how.details && file().mode === "sea" && !file().bulk && pace !== "shared-container" ? { containers: boxes() } : {}) } : undefined, entered(it.type, it.part)));
 }

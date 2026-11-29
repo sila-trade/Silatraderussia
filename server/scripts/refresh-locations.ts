@@ -79,8 +79,9 @@ for (const r of all) {
   const f = r[F] ?? "", code = `${r[C]}${r[L]}`;
   // a border crossing is crossed by road where UN/LOCODE gives it no other function (the King Fahd Causeway)
   const border = f.includes("B") || BORDER.has(code);
-  const fn = (f.includes("1") ? "s" : "") + (f.includes("3") || (border && !/[134]/.test(f)) ? "r" : "") + (f.includes("4") ? "a" : "") + (border ? "b" : "");
-  if (!/[sra]/.test(fn)) continue;
+  // (a rail terminal, function 2: the stations goods leave from and arrive at by rail, СМГС)
+  const fn = (f.includes("1") ? "s" : "") + (f.includes("3") || (border && !/[1234]/.test(f)) ? "r" : "") + (f.includes("4") ? "a" : "") + (f.includes("2") ? "t" : "") + (border ? "b" : "");
+  if (!/[srat]/.test(fn)) continue;
   const places = byCountry.get(r[C]) ?? byCountry.set(r[C], new Map()).get(r[C])!;
   const at = places.get(r[L]);
   if (at) { if (at.name !== r[N] && !at.aliases.includes(r[N])) at.aliases.push(r[N]); }

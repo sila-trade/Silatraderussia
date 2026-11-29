@@ -1,0 +1,88 @@
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { COMMANDS, type Entered } from "@core/actions";
+import { FORM } from "./form";
+import { MODE, overland, POSTS, transportDocType } from "@core/catalog";
+import { deliveredAgainst, runChecks } from "@core/engine";
+import { resetEnv, setEnv } from "@core/env";
+import { sheetRows } from "@core/filing";
+import { incotermChoices } from "@core/incoterm-words";
+import { OTHER_MODES_WORDS } from "@core/mode-words";
+import { withGoods } from "@core/originals";
+import { seed } from "@core/seed";
+import type { State } from "@core/types";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+
+// An import by rail, as docs/build/RAIL.md sets it from the law: the СМГС consignment note (ст. 15, 22), the goods handed
+// out at the station of destination on it (ст. 26), no delivery order; a crossing facing the neighbour the train comes
+// from (Zabaikalsk, Pogranichny, Naushki) or a station inland after customs transit (ТК ЕАЭС ст. 105, 143–146); the
+// Incoterms rules for any mode.
+
+const AT = "2026-11-29T09:00:00.000Z";
+const imp = { org: "gorizont", person: "p-sokolova" }, seller = { org: "ningbo", person: "p-chen" }, broker = { org: "tpartner", person: "p-orlov" };
+const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
+let st: State;
+const file = (id: string) => st.shipments.find((s) => s.id === id)!;
+const item = (id: string, type: string) => file(id).checklist.find((i) => i.type === type && !i.part && !i.question);
+const pdf = (n: string) => ({ name: `${n}.pdf`, size: 1000, sha256: n.split("").map((c) => c.charCodeAt(0).toString(16)).join("").padEnd(64, "0").slice(0, 64) });
+const open = (post = "zabaikalsk", more: Record<string, unknown> = {}) => {
+  const id = COMMANDS.createShipment(st, imp, { mode: "rail", country: "CN", post, exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk",
+    codes: ["9405420039"], share: true, broker: "tpartner", payment: "open", ...more } as never) as string;
+  COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+  COMMANDS.acceptShipment(st, broker, id);
+  return id;
+};
+
+beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
+beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
+
+describe("a file by rail", () => {
+  it("asks the СМГС consignment note from whoever books the carriage, and no delivery order or bill of lading", () => {
+    const id = open();
+    expect(MODE.rail.ru).toBe("Железная дорога");
+    expect(transportDocType(file(id))).toBe("CIM");
+    expect(item(id, "CIM")).toMatchObject({ rule: "M-CIM", owner: "ningbo" });
+    expect(["DO", "BL", "SWB", "AWB", "CMR"].map((t) => item(id, t))).toEqual([undefined, undefined, undefined, undefined, undefined]);
+    // the station hands the goods out on the note: no agent at arrival (СМГС ст. 26)
+    expect(overland("rail")).toBe(true);
+    expect(deliveredAgainst(file(id), st).en).toContain("rail consignment note");
+  });
+
+  it("comes in at the crossing facing the neighbour the train comes from, or at a station inland", () => {
+    expect(Object.entries(POSTS).filter(([, p]) => p.mode === "rail").map(([k, p]) => [k, p.code, p.faces ?? (p.inland ? "inland" : "")])).toEqual([
+      ["zabaikalsk", "10719100", "CN"], ["grodekovo", "10716070", "CN"], ["naushki", "10718020", "MN"], ["moscow_rail", "10132150", "inland"]]);
+    expect(() => open("naushki")).toThrow(/another rail crossing/);
+    expect(() => open("pogranichny")).toThrow(/doesn't take goods arriving that way/);
+    expect(file(open("grodekovo")).post).toBe("grodekovo");
+  });
+
+  it("to a station inland, came on in customs transit: the consignment note stands as the transit declaration on the sheet", () => {
+    const id = open("moscow_rail", { incoterm: "CPT Moscow" });
+    expect(file(id).transit).toBe(true);
+    FORM.submitDocument(st, seller, id, item(id, "CIM")!.key, pdf(`CIM-${id}`), "link", { dates: { etd: "2026-11-20T09:00:00.000Z", eta: "2026-12-10T09:00:00.000Z" } } as never,
+      { number: "SMGS-2026-771", consignee: "gorizont", grossKg: 1200, packages: 40, pol: "Chongqing", pod: POSTS.moscow_rail.name.en, container: "TGHU1234567" } as unknown as Entered);
+    const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
+    expect(rows.find((r) => r.k === "Transit declaration (previous document)")?.v).toBe("SMGS-2026-771");
+    expect(rows.find((r) => r.k === "Wagon or container")?.v).toBe("TGHU1234567");
+    expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Rail");
+    expect(rows.some((r) => r.k === "Delivery order")).toBe(false);
+    expect(file(id).refs.smgs).toBe("SMGS-2026-771");
+    expect(runChecks(st, file(id)).find((c) => c.key === "consignee")?.state).not.toBe("fail");
+  });
+
+  it("sends the certificates attached to the consignment note, with the train (СМГС ст. 22), as a truck carries the road's", () => {
+    expect([withGoods({ mode: "rail" }), withGoods({ mode: "land" }), withGoods({ mode: "sea" }), withGoods({ mode: "air" })]).toEqual(["train", "truck", undefined, undefined]);
+  });
+
+  it("takes the Incoterms rules for any mode: a sea rule on a rail file says so", () => {
+    const hint = (k: string) => incotermChoices("rail").find((x) => x.k === k)!.hint.en;
+    expect(hint("CIF")).toMatch(/A sea rule: CIP fits rail transport/);
+    expect(hint("FCA")).toMatch(/railway at the station of departure/);
+  });
+
+  it("never says another mode's words, and the other modes never say a train's", () => {
+    expect(OTHER_MODES_WORDS.rail.test("the arrival port")).toBe(true);
+    expect(OTHER_MODES_WORDS.rail.test("the station of destination")).toBe(false);
+    expect(OTHER_MODES_WORDS.sea.test("the station of destination")).toBe(true);
+    expect(OTHER_MODES_WORDS.land.test("the wagon")).toBe(true);
+  });
+});

@@ -3,7 +3,7 @@ import { agenciesOn } from "@/lib/sila/env";
 import { knownLaterWords, BULK_CARGO, forwarderArrangesWords } from "@/lib/sila/mode-words";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, ChevronDown, FilePlus2, Plane, Ship, Truck } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, ChevronDown, FilePlus2, Plane, Ship, TrainFront, Truck } from "lucide-react";
 import { useT } from "../i18n-provider";
 import { OrgLine, useSay, useTx } from "./bits";
 import { autoSendWords, dealMeansWords, openingWords, wizardWords, orderGoesWords, otherSuppliersWords, SUPPLIERS_SHOWN } from "@/lib/sila/goods-words";
@@ -33,7 +33,7 @@ import { UI, APPOINTMENT } from "@/lib/sila/ui-words";
 import { NewCompanyFields } from "./new-company";
 
 const MODES: { k: Mode; icon: typeof Ship; name: Bi }[] = [
-  { k: "sea", icon: Ship, name: MODE.sea }, { k: "air", icon: Plane, name: MODE.air }, { k: "land", icon: Truck, name: MODE.land },
+  { k: "sea", icon: Ship, name: MODE.sea }, { k: "air", icon: Plane, name: MODE.air }, { k: "land", icon: Truck, name: MODE.land }, { k: "rail", icon: TrainFront, name: MODE.rail },
 ];
 
 /** A fresh form for each company (Sila's admin moves between parties), carrying on with that company's draft. */

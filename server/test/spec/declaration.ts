@@ -4,7 +4,7 @@
 // screen or printout) before the sheet claims it. The sheet Sila gives the broker must carry each field.
 
 /** The declaration's fields, by part, each as the sheet names it (a pattern on its English label). */
-export const DECLARATION: { part: string; field: string; label: RegExp }[] = [
+export const DECLARATION: { part: string; field: string; label: RegExp; modes?: string[] }[] = [
   { part: "header", field: "procedure", label: /^Declaration type$/ },
   { part: "header", field: "customs office", label: /^Customs post$/ },
   { part: "header", field: "consignee, by its taxpayer number (graph 8)", label: /^Taxpayer number \(INN\)$/ },
@@ -12,10 +12,11 @@ export const DECLARATION: { part: string; field: string; label: RegExp }[] = [
   { part: "header", field: "declarant (the customs representative and its register entry, graph 14)", label: /^Customs representative register no\.$/ },
   { part: "header", field: "country of export (last dispatch)", label: /^Country of export$/ },
   { part: "header", field: "country of origin", label: /^Country of origin$/ },
-  { part: "header", field: "means of transport (identity)", label: /^(Vessel · voyage|Flight|Truck plate)$/ },
+  { part: "header", field: "means of transport (identity)", label: /^(Vessel · voyage|Flight|Truck plate|Wagon or container)$/ },
   { part: "header", field: "mode of transport at the border", label: /^Mode of transport$/ },
   { part: "header", field: "previous document (the transport document)", label: /^Transport document/ },
-  { part: "header", field: "delivery order (sea and air) or the manifest's pre-clearance (land)", label: /^(Delivery order|Pre-clearance reference)$/ },
+  // (by air and rail neither: the terminal and the station hand the goods out on customs' release)
+  { part: "header", field: "delivery order (sea) or the preliminary information (road)", label: /^(Delivery order|Pre-clearance reference)$/, modes: ["sea", "land"] },
   { part: "header", field: "delivery terms and named place", label: /^Terms of delivery$/ },
   { part: "header", field: "bank and payment terms", label: /^Terms of payment$/ },
   { part: "header", field: "invoice currency (and the exchange rate)", label: /^Currency$/ },

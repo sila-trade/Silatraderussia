@@ -380,6 +380,7 @@ function Facts({ s, me, card }: { s: Shipment; me: Me; card?: FactsCard }) {
     [sent(...BILLS) ? L(docOn(s, "BL")) : say(FILE_UI.transportDocument), sent(...BILLS) ? mono(s.refs.bl) : f.bill && say(f.bill)],
     [say(DOC.AWB.name), sent("AWB") && mono(s.refs.awb)],
     [say(DOC.CMR.short), sent("CMR") && mono(s.refs.cmr)],
+    [say(DOC.CIM.short), sent("CIM") && mono(s.refs.smgs)],
     [<>{say(FILE_UI.originals)}<TermHelp term={telexRelease(s) ? "telex" : "originals"} className="ms-1" /></>, f.originals && say(f.originals)],
     [say(SEA_BILL_FIELDS.vessel), blDoc?.vessel && `${blDoc.vessel}${blDoc.voyage ? ` · ${blDoc.voyage}` : ""}`],
     [say(FILE_UI.containers), sent(...BILLS) && mono(s.refs.container)],

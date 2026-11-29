@@ -11,7 +11,7 @@ import type { ChecklistItem, Shipment, State } from "./types";
 import { dateFormat } from "../format";
 import { fabricating } from "./env";
 import { inForce, seesDoc, usersOf } from "./view";
-import { docOn, eblBill, TRANSPORT_ITEMS, isBill } from "./catalog";
+import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { permitsFirst } from "./process";
 import { declarationGaps, gapsSaid } from "./filing";
 import { lowerFirst, owns, upperFirst, listIn, ruOf } from "../i18n";
@@ -54,7 +54,7 @@ const bankHolds = (st: Pick<State, "orgs">, s: Shipment): Blocker[] => {
   if (!bankHoldOf(s) || !heldByBank(s)) return [];
   const bank = short(st, holdingBank(s), { en: "the bank", ru: "банк" }), imp = short(st, s.importer, { en: "the importer", ru: "импортер" });
   // by road there is no delivery order: the carrier hands the goods over on the bank's release
-  return [s.mode === "land"
+  return [overland(s.mode)
     ? flag("bank_release", `The goods are consigned to ${bank.en}: the carrier hands them over on its release to ${imp.en}`, `Грузополучатель — ${ruOf(bank)}: перевозчик выдает товары по его разрешению компании ${ruOf(imp)}`)
     : flag("bank_release", `The goods are consigned to ${bank.en}: the delivery order follows its release to ${imp.en}`, `Грузополучатель — ${ruOf(bank)}: деливери-ордер выдается после его разрешения на выдачу компании ${ruOf(imp)}`)];
 };

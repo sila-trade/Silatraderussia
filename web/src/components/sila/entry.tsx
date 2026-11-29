@@ -96,7 +96,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
   const d = (k: string) => (missing.includes(k) ? required : doubt.includes(k) ? doubtful : filled.includes(k) && autofilled);
   const set = (p: Partial<Entered>) => onChange({ ...value, ...p });
   // how a transport document carries the goods: the file's mode, else the document's own kind
-  const carriedBy: Mode = s?.mode ?? (SEA.includes(type) ? "sea" : AIR.includes(type) ? "air" : "land");
+  const carriedBy: Mode = s?.mode ?? (SEA.includes(type) ? "sea" : AIR.includes(type) ? "air" : type === "CIM" ? "rail" : "land");
   const parties = (s ? [s.importer, s.broker, s.exporter, s.forwarder, s.bank] : []).filter((x, i, a): x is string => !!x && a.indexOf(x) === i);
   // every field the document states, as its table lays it out (doc-fields.ts): the form draws its rows and nothing else
   const ctx: FieldCtx = { type, value, s, st, by, payment: s?.payment };
@@ -174,12 +174,13 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
         </Select></>);
       case "port": {
         const pol = r.key === "pol";
-        // (a voyage ending in Russia by land ends at one of its border posts, which no UN/LOCODE lists: picked from the posts)
-        if (r.home && carriedBy === "land") return wrap(r, <>{head(r, id)}
+        // (a voyage ending in Russia by land ends at one of its border posts, which no UN/LOCODE lists, and by rail at a
+        // crossing or a station inland: picked from the posts)
+        if (r.home && (carriedBy === "land" || carriedBy === "rail")) return wrap(r, <>{head(r, id)}
           <Select id={id} value={Object.keys(POSTS).find((p) => POSTS[p].name.en === value.pod) ?? ""}
             onChange={(e) => { const p = POSTS[e.target.value]; set({ pod: p?.name.en ?? "", podCode: p?.locode }); }} className={cx(field, d(r.key))}>
             <option value="">—</option>
-            {Object.entries(POSTS).filter(([, p]) => p.mode === "land").map(([pk, p]) => <option key={pk} value={pk}>{tx(p.name.en, p.name.ru)}</option>)}
+            {Object.entries(POSTS).filter(([, p]) => p.mode === carriedBy).map(([pk, p]) => <option key={pk} value={pk}>{tx(p.name.en, p.name.ru)}</option>)}
           </Select></>);
         return wrap(r, <PortPicker id={id} label={say(r.label(ctx))} mode={carriedBy} from={r.home ? HOME.country : s?.origin.from ?? s?.origin.country ?? ""} also={r.home ? undefined : s?.origin.country}
           code={pol ? value.polCode : value.podCode} name={pol ? value.pol : value.pod}

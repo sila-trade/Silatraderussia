@@ -16,8 +16,8 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
  * transport: the importer under E and F terms, the supplier under C and D terms. A sea rule chosen for air or road
  * says so, and names the rule ICC gives for that transport; the contract still decides.
  */
-const CARRIAGE_NOUN: Record<Mode, Bi> = { sea: b("sea freight", "морскую перевозку"), air: b("air freight", "авиаперевозку"), land: b("trucking", "автоперевозку") };
-const BY: Record<Mode, Bi> = { sea: b("sea", "морской перевозки"), air: b("air transport", "воздушной перевозки"), land: b("road transport", "автомобильной перевозки") };
+const CARRIAGE_NOUN: Record<Mode, Bi> = { sea: b("sea freight", "морскую перевозку"), air: b("air freight", "авиаперевозку"), land: b("trucking", "автоперевозку"), rail: b("rail freight", "железнодорожную перевозку") };
+const BY: Record<Mode, Bi> = { sea: b("sea", "морской перевозки"), air: b("air transport", "воздушной перевозки"), land: b("road transport", "автомобильной перевозки"), rail: b("rail transport", "железнодорожной перевозки") };
 /** a sea rule on a file by air or road: said to be one, with the rule for any transport in its place */
 const seaRule = (m: Mode, h: Bi, instead: string): Bi => m === "sea" ? h
   : b(`${h.en}. A sea rule: ${instead} fits ${BY[m].en}`, `${ruOf(h)}. Это правило для морской перевозки: для ${ruOf(BY[m])} подходит ${instead}`);
@@ -25,6 +25,7 @@ const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode) => Bi> = {
   EXW: () => b("You collect the goods at the supplier's premises", "Вы забираете товары на территории поставщика"),
   FCA: (m) => m === "sea" ? b("The supplier hands the goods to your forwarder in its country", "Поставщик передает товары вашему экспедитору в своей стране")
     : m === "air" ? b("The supplier hands the goods to your forwarder or airline", "Поставщик передает товары вашему экспедитору или авиакомпании")
+      : m === "rail" ? b("The supplier hands the goods to your forwarder or the railway at the station of departure", "Поставщик передает товары вашему экспедитору или железной дороге на станции отправления")
       : b("The supplier hands the goods to your trucking company", "Поставщик передает товары вашей автотранспортной компании"),
   FAS: (m) => seaRule(m, m === "sea" ? b("The supplier places the goods alongside the ship you book", "Поставщик размещает товары вдоль борта забронированного вами судна")
     : b("The supplier places the goods alongside the transport you book", "Поставщик размещает товары у забронированного вами транспорта"), "FCA"),

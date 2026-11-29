@@ -64,7 +64,7 @@ export default function Rules() {
         <div className="grid gap-3 sm:grid-cols-2">
           {sel("ru-type", say(AD_RULES_UI.document), f.type, (v) => setF({ ...f, type: v as DocType }), DOC_TYPES.map((t) => ({ v: t, l: L(DOC[t].name) })))}
           {sel("ru-layer", say(AD_RULES_UI.appliesTo), f.layer, (v) => setF({ ...f, layer: v as Layer }), (["baseline", "origin", "mode", "goods"] as Layer[]).map((x) => ({ v: x, l: L(LAYER[x]) })))}
-          {f.layer === "mode" && sel("ru-mode", say(AD_RULES_UI.transport), f.mode, (v) => setF({ ...f, mode: v as Mode }), (["sea", "air", "land"] as Mode[]).map((m) => ({ v: m, l: L(MODE[m]) })))}
+          {f.layer === "mode" && sel("ru-mode", say(AD_RULES_UI.transport), f.mode, (v) => setF({ ...f, mode: v as Mode }), (["sea", "air", "land", "rail"] as Mode[]).map((m) => ({ v: m, l: L(MODE[m]) })))}
           {f.layer === "origin" && sel("ru-origin", say(AD_RULES_UI.origin), f.origin, (v) => setF({ ...f, origin: v as OriginGroup }), [{ v: "other", l: say(AD_RULES_UI.otherOrigin) }, { v: "developing", l: say(AD_RULES_UI.developingOrigin) }, { v: "least", l: say(AD_RULES_UI.leastOrigin) }])}
           {f.layer === "goods" && sel("ru-goods", say(AD_RULES_UI.goods), f.goods, (v) => setF({ ...f, goods: v as Goods }), GOODS_ORDER.map((g) => ({ v: g, l: L(GOODS[g].name) })))}
           {f.layer === "goods" && <div className="sm:col-span-2"><label className={label} htmlFor="ru-hs">{say(AD_RULES_UI.onlyTheseTariffCodesOptional)}</label><input id="ru-hs" value={f.hs} onChange={(e) => setF({ ...f, hs: e.target.value })} placeholder="2523, 252329" className={cx(field, "ltr")} /></div>}

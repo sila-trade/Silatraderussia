@@ -337,8 +337,8 @@ export function originalsCardWords(st: Pick<State, "orgs" | "docs" | "bankSets">
     title: renderBi(msg("link.originalsCardWords.1", { to: { text: to } })),
     // (what went and how, never "Sent (ref) on day" alone: under the CMR's own row saying it was sent that day with that
     // number, the page took it for said and left the card a bare heading; manual run 6, M92)
-    sent: sent ? b(`${upperFirst(what.en)} ${owed.how === "truck" ? "went with the truck" : `sent${sent.courier ? ` by ${sent.courier}` : " by courier"}`}${refIn(sent.ref)} on ${fmtDate(sent.at, "en")}.`, `${upperFirst(ruOf(what))}: ${owed.how === "truck" ? "следовали с грузовиком" : `направлены${sent.courier ? ` через ${sent.courier}` : " курьером"}`}${refIn(sent.ref)} ${fmtDate(sent.at, "ru")}.`) : undefined,
-    how: b(`${upperFirst(what.en)}${owed.how === "truck" ? ", with the truck." : ", by courier."}`, `${upperFirst(ruOf(what))}${owed.how === "truck" ? ", с грузовиком." : ", курьером."}`),
+    sent: sent ? b(`${upperFirst(what.en)} ${owed.how === "truck" ? "went with the truck" : owed.how === "train" ? "went with the train, attached to the consignment note" : `sent${sent.courier ? ` by ${sent.courier}` : " by courier"}`}${refIn(sent.ref)} on ${fmtDate(sent.at, "en")}.`, `${upperFirst(ruOf(what))}: ${owed.how === "truck" ? "следовали с грузовиком" : owed.how === "train" ? "следовали с поездом в приложении к накладной" : `направлены${sent.courier ? ` через ${sent.courier}` : " курьером"}`}${refIn(sent.ref)} ${fmtDate(sent.at, "ru")}.`) : undefined,
+    how: b(`${upperFirst(what.en)}${owed.how === "truck" ? ", with the truck." : owed.how === "train" ? ", with the train, attached to the consignment note." : ", by courier."}`, `${upperFirst(ruOf(what))}${owed.how === "truck" ? ", с грузовиком." : owed.how === "train" ? ", с поездом в приложении к накладной." : ", курьером."}`),
     // a paper bill surrendered at origin instead, at the office of whoever issued it: under a forwarder's house bill the
     // forwarder's, which releases it to its own agent at the port (run I, 10 November: "the carrier's office")
     ...(underHouseBill(st, s)

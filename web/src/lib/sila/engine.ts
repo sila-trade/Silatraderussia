@@ -5,7 +5,7 @@ const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi } from "../i18n";
 import { HOME } from "./home";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -1306,8 +1306,9 @@ export const originalsHow = (s: Pick<Shipment, "payment" | "originals">): Origin
 export function deliveredAgainst(s: Shipment, st: Pick<State, "docs">, you = false): Bi {
   // an air waybill is no document of title: the airline delivers to the consignee it names, or on the release of the
   // bank it names (Montreal Convention, Art. 13); a road consignment note likewise
-  if (s.mode === "air" || s.mode === "land") {
-    const note = s.mode === "air" ? b("air waybill", "авианакладная") : b("consignment note", "транспортная накладная");
+  // (and a rail consignment note, the station of destination handing the goods out on it, СМГС ст. 26)
+  if (s.mode === "air" || overland(s.mode)) {
+    const note = s.mode === "air" ? b("air waybill", "авианакладная") : s.mode === "rail" ? b("rail consignment note", "железнодорожная накладная") : b("consignment note", "транспортная накладная");
     // a bank is named only where the goods are paid through one
     if (s.bankHold) return fragment(msg("engine.deliveredAgainst.1", { note: { text: note } }));
     if (throughBanks(s)) return fragment(msg("engine.deliveredAgainst.2", { note: { text: note } }));
@@ -2957,7 +2958,7 @@ export const issuerOf = (s: Pick<Shipment, "agent">, i: Pick<ChecklistItem, "typ
 /** The file's agent at arrival as a role, as the parties are listed: under a forwarder's house bill the forwarder's agent,
  * else the carrier's ("Airline's cargo agent", "Shipping agent"); run J, 10 November. */
 export const agentRoleOf = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "bl" | "checklist" | "mode"> & Partial<Pick<Shipment, "forwarder">>): Bi =>
-  s.mode !== "land" && houseBillExpected(st, s) ? b("Forwarder's agent", s.mode === "air" ? "Агент экспедитора в аэропорту прибытия" : "Агент экспедитора в порту прибытия") : agentRole(s.mode);
+  !overland(s.mode) && houseBillExpected(st, s) ? b("Forwarder's agent", s.mode === "air" ? "Агент экспедитора в аэропорту прибытия" : "Агент экспедитора в порту прибытия") : agentRole(s.mode);
 
 export const uid = (p: string) => newId(p);
 
@@ -3160,6 +3161,7 @@ export function docNumber(s: Shipment, type: DocType) {
     case "ARRIVAL": return `AN-${s.refs.bl ?? k}`;
     case "AWB": return s.refs.awb ?? `229-${k}`;
     case "CMR": return s.refs.cmr ?? `CMR-${k}`;
+    case "CIM": return s.refs.smgs ?? `SMGS-${k}`;
     case "DO": return s.refs.do ?? `DO-${s.post.slice(0, 3).toUpperCase()}-26-${k}`;
     case "PRE": return s.refs.pre ?? `PC-26-${k}`;
     case "LC": return `LC-26-QB-${hash(s.id + "lc").replace(/\D/g, "").slice(-5).padStart(5, "0")}`;

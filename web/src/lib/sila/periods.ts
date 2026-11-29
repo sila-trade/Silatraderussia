@@ -7,7 +7,7 @@ import { type Bi, ruOf } from "../i18n";
  */
 export const PERIODS = {
   /** documents due before arrival, this many days before it (by road, the goods are a day out of the border post) */
-  beforeArrivalDays: { sea: 2, air: 2, land: 1 } as Record<"sea" | "air" | "land", number>,
+  beforeArrivalDays: { sea: 2, air: 2, land: 1, rail: 2 } as Record<"sea" | "air" | "land" | "rail", number>,
   /** documents presented under a credit that sets no period of its own: within 21 days of shipment, and before it expires (UCP 600, Art. 14(c)) */
   presentationDays: 21,
   /** the banking days a bank has to examine a presentation, from the day after it (UCP 600, Art. 14 b) */

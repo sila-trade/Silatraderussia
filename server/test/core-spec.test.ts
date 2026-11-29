@@ -23,7 +23,7 @@ const imp = { org: "gorizont", person: "p-sokolova" }, broker = { org: "tpartner
 /** the app's document types for the spec's documents (this test's knowledge of the app's names) */
 const TYPE: Record<string, DocType[]> = {
   "commercial invoice": ["INV"], "packing list": ["PL"], "certificate of origin": ["COO"], "broker's appointment": ["MANDATE"], "proforma invoice": ["PROFORMA"],
-  "bill of lading": ["BL"], "electronic bill of lading": ["BL", "EBL"], "sea waybill": ["SWB", "BL"], "air waybill": ["AWB"], "road consignment note": ["CMR"],
+  "bill of lading": ["BL"], "electronic bill of lading": ["BL", "EBL"], "sea waybill": ["SWB", "BL"], "air waybill": ["AWB"], "road consignment note": ["CMR"], "rail consignment note": ["CIM"],
   "transit declaration": ["ENTRYDECL"],
   "delivery order": ["DO"], "freight invoice": ["FREIGHT"], "insurance certificate": ["INSCERT"], "letter of credit": ["LC"], "transfer confirmation": ["SETTLE"], "bill of exchange": ["BOE"],
 };
@@ -33,7 +33,7 @@ const DUE: Record<string, string[]> = { before_shipping: ["before_shipping"], at
 /** the parts the app's owner may play for the spec's issuer */
 const FROM: Record<string, string[]> = { supplier: ["supplier"], carrier: ["forwarder", "line"], importer: ["importer"], "importer side": ["importer", "broker", "forwarder", "agent"] };
 const SELLER = { other: { exporter: "ningbo", country: "CN", place: "Ningbo" }, preference: { exporter: "jebel", country: "EG", place: "Jebel Ali" } } as const;
-const POST = { sea: "spb", air: "airport", land: "pogranichny" } as const;
+const POST = { sea: "spb", air: "airport", land: "pogranichny", rail: "zabaikalsk" } as const;
 const label = (x: Shape) => [x.mode, x.bill, x.origin, x.incoterm, x.payment].filter(Boolean).join(" ");
 
 /**
@@ -49,7 +49,7 @@ beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(
  * brushes, on the developing countries' list of preferential goods, for goods of such a country). */
 function open(x: Shape, codes = x.origin === "preference" ? ["9603401000"] : ["9405911000"]): Shipment {
   const s = SELLER[x.origin], buyer = ["EXW", "FCA", "FAS", "FOB"].includes(x.incoterm);
-  const place = buyer ? s.place : x.mode === "land" ? "Pogranichny" : x.mode === "air" ? "Moscow" : "Saint Petersburg";
+  const place = buyer ? s.place : x.mode === "land" ? "Pogranichny" : x.mode === "rail" ? "Zabaikalsk" : x.mode === "air" ? "Moscow" : "Saint Petersburg";
   const id = COMMANDS.createShipment(st, imp, {
     mode: x.mode, ...(x.bill ? { billKind: x.bill } : {}), post: POST[x.mode], country: s.country, exporter: s.exporter, currency: "USD", incoterm: `${x.incoterm} ${place}`,
     codes, payment: x.payment === "dp" || x.payment === "da" ? "cad" : x.payment, ...(x.payment === "dp" || x.payment === "da" ? { collection: x.payment } : {}),
@@ -92,6 +92,7 @@ describe("who among the broker and customs each document goes to", () => {
       : doc === "sea waybill" ? { mode: "sea", bill: "swb", origin: "other", incoterm: "CIF", payment: "open" }
       : doc === "air waybill" ? { mode: "air", origin: "other", incoterm: "CIF", payment: "open" }
       : doc === "road consignment note" ? { mode: "land", origin: "other", incoterm: "DAP", payment: "open" }
+      : doc === "rail consignment note" ? { mode: "rail", origin: "other", incoterm: "CPT", payment: "open" }
       : { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "lc" };
     const out: string[] = [];
     for (const [doc, sees] of Object.entries(SEES)) {
@@ -130,11 +131,11 @@ describe("every check Sila runs on the documents", () => {
 describe("the declaration sheet", () => {
   it("carries every field of the EAEU unified declaration, by mode", () => {
     const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
-    for (const mode of ["sea", "air", "land"] as const) {
+    for (const mode of ["sea", "air", "land", "rail"] as const) {
       st = seed(AT);
-      const s = open({ mode, ...(mode === "sea" ? { bill: "paper" } : {}), origin: "other", incoterm: mode === "land" ? "DAP" : "CIF", payment: "open" } as Shape);
+      const s = open({ mode, ...(mode === "sea" ? { bill: "paper" } : {}), origin: "other", incoterm: mode === "land" ? "DAP" : mode === "rail" ? "CPT" : "CIF", payment: "open" } as Shape);
       const keys = sheetRows(st, s, st.orgs[s.broker!], words as never).map((r) => r.k);
-      expect(DECLARATION.filter((f) => !keys.some((k) => f.label.test(k))).map((f) => `${mode}: ${f.field}`)).toEqual([]);
+      expect(DECLARATION.filter((f) => (!f.modes || f.modes.includes(mode)) && !keys.some((k) => f.label.test(k))).map((f) => `${mode}: ${f.field}`)).toEqual([]);
     }
   });
 });

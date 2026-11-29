@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { Check, CircleAlert, Copy, FileDown, PackageCheck, ShieldCheck, X } from "lucide-react";
 import { fmtDate, fmtNum, short } from "@/lib/format";
 import { type Bi, initialsOf, kgIn, listIn } from "@/lib/i18n";
-import { CARRIAGE_TYPES, COUNTRY, DOC, docOn, POSTS } from "@/lib/sila/catalog";
+import { CARRIAGE_TYPES, COUNTRY, docOn, POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { leavesFrom, statesOrigin } from "@/lib/sila/engine";
 import { LIVE } from "@/lib/mode";
@@ -72,7 +72,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
   const said = [...new Set((doc.lines ?? []).map((l) => l.origin).filter((cc): cc is string => !!cc))];
   const isTransport = CARRIAGE_TYPES.includes(doc.type);
   // (the leg its carrier box names, from what the document states: a multimodal bill names its vessel)
-  const leg = doc.vessel ? "sea" : doc.flight ? "air" : doc.plate ? "land" : ship?.mode;
+  const leg = doc.vessel ? "sea" : doc.flight ? "air" : doc.plate ? "land" : doc.type === "CIM" ? "rail" : ship?.mode;
   /** an eBL that came from another platform: its issuer signed there, not in Sila */
   const elsewhere = !!eblOf(doc)?.dcsa?.td && !isSilaBill(ship, doc.id);
   const n = (x: number) => fmtNum(x, lang), say = useSay(), dw = docDetailsWords(st, doc, elsewhere);

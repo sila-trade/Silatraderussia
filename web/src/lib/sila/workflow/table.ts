@@ -22,6 +22,7 @@ const CARRIAGE: { name: string; c: Pick<Choices, "mode" | "bill"> }[] = [
   { name: "sea, eBL", c: { mode: "sea" as Mode, bill: "ebl" } },
   { name: "air", c: { mode: "air" as Mode } },
   { name: "road", c: { mode: "land" as Mode } },
+  { name: "rail", c: { mode: "rail" as Mode } },
 ];
 const BOOKS: { name: string; c: Pick<Choices, "books"> }[] = [
   { name: "the seller books the carriage (C and D terms)", c: { books: "seller" } },

@@ -94,8 +94,8 @@ export function creditNote(st: Pick<State, "orgs" | "docs">, s: Pick<Shipment, "
 const CHANGE_RU: Record<string, string> = { number: "номер", date: "дата", currency: "валюта", "delivery terms": "условия поставки", "HS code": "код ТН ВЭД",
   quantity: "количество", "unit price": "цена за единицу", amount: "стоимость", total: "итого", packages: "места", "gross weight": "вес брутто", vessel: "судно",
   flight: "рейс", truck: "грузовик", "loaded at": "место погрузки", containers: "контейнеры", "discharged at": "место выгрузки", "arrives at": "аэропорт прибытия",
-  "place of delivery": "место доставки" };
-const POD_NAME: Record<Mode, string> = { sea: "discharged at", air: "arrives at", land: "place of delivery" };
+  "place of delivery": "место доставки", "station of destination": "станция назначения", wagon: "вагон" };
+const POD_NAME: Record<Mode, string> = { sea: "discharged at", air: "arrives at", land: "place of delivery", rail: "station of destination" };
 export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined {
   const out: Bi[] = [];
   // (counts as counted, money as the documents write it in their currency: "unit price USD 9.60 → USD 9.65")

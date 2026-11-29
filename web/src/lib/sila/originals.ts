@@ -17,19 +17,22 @@ export { ORIGINAL_CERTS };
  */
 const PAPER_ONLY: DocType[] = [...ORIGINAL_CERTS, "BOE"];
 
+/** How documents go with the goods overland: with the truck (CMR art. 6 § 2 g), or attached to the rail consignment
+ * note, with the train (СМГС ст. 22 § 1); else not with the goods. */
+export const withGoods = (s: Pick<Shipment, "mode">): "truck" | "train" | undefined => (s.mode === "land" ? "truck" : s.mode === "rail" ? "train" : undefined);
 /**
  * What travels on paper once the goods are shipped: a paper bill of lading's full set (one original is handed to the
  * shipping agent for the delivery order) and the certificates an agency takes as originals. By courier to the importer;
  * through the banks under a credit or a collection, with the documents (bank-set); by road, with the truck. `from`: who
  * holds them, the bill's sender.
  */
-export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, by?: string): { bills: boolean; certs: DocType[]; how: "courier" | "bank" | "truck"; to: string; from: string } | undefined {
+export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, by?: string): { bills: boolean; certs: DocType[]; how: "courier" | "bank" | "truck" | "train"; to: string; from: string } | undefined {
   // another supplier on the file sends the original certificates it sent itself, to the importer, once the goods are
   // shipped (its deal is outside the file's terms: never through the banks)
   if (by && s.suppliers?.includes(by)) {
     const own = ORIGINAL_CERTS.filter((t) => s.checklist.some((i) => i.type === t && !!i.doc && i.owner === by));
     if (!own.length || !s.checklist.some((i) => CARRIAGE_TYPES.includes(i.type) && !!i.doc)) return undefined;
-    return { bills: false, certs: own, how: s.mode === "land" ? "truck" : "courier", to: s.importer, from: by };
+    return { bills: false, certs: own, how: withGoods(s) ?? "courier", to: s.importer, from: by };
   }
   // (a bill of lading, or by road the multimodal bill from origin)
   const bl = s.checklist.find((i) => ORIGINALS_BILLS.includes(i.type) && !!i.doc);
@@ -64,13 +67,13 @@ export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "ban
   // travelling through it, never to the importer direct (URC 522 Art. 4; B2, 8 Nov: a D/A seller was told to courier
   // the bills to the buyer)
   if (throughBanks(s) && !s.bank) return undefined;
-  if (s.payment === "lc" && eucp(st, s) && !viaBank) { const direct = certs.filter((t) => t !== "BOE"); return bills || direct.length ? { bills, certs: direct, how: s.mode === "land" && !(bills && s.multimodal) ? "truck" : "courier", to: s.importer, from: bills ? holder! : certFrom(direct) } : undefined; }
+  if (s.payment === "lc" && eucp(st, s) && !viaBank) { const direct = certs.filter((t) => t !== "BOE"); return bills || direct.length ? { bills, certs: direct, how: !(bills && s.multimodal) ? withGoods(s) ?? "courier" : "courier", to: s.importer, from: bills ? holder! : certFrom(direct) } : undefined; }
   if (throughBanks(s) && s.bank) {
     const calls = bankCalls(st, s), direct = certs.filter((t) => !calls.includes(t) && t !== "BOE"), bill2 = bills && s.originals!.how !== "bank";
     if (!bill2 && !direct.length) return { bills, certs, how: "bank", to: s.bank, from: bills ? holder! : certFrom(certs) };
-    return { bills: bill2, certs: direct, how: s.mode === "land" && !(bills && s.multimodal) ? "truck" : "courier", to: s.importer, from: bill2 ? holder! : certFrom(direct) };
+    return { bills: bill2, certs: direct, how: !(bills && s.multimodal) ? withGoods(s) ?? "courier" : "courier", to: s.importer, from: bill2 ? holder! : certFrom(direct) };
   }
-  return { bills, certs, how: s.mode === "land" && !(bills && s.multimodal) ? "truck" : "courier", to: s.importer, from: bills ? holder! : certFrom(certs) };
+  return { bills, certs, how: !(bills && s.multimodal) ? withGoods(s) ?? "courier" : "courier", to: s.importer, from: bills ? holder! : certFrom(certs) };
 }
 
 /** The originals `org` sends: another supplier its own certificates, anyone else the file's (the bills and the rest). */

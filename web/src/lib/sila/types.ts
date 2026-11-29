@@ -14,7 +14,7 @@ export type OrgKind = "trading" | "broker" | "customs" | "agency" | "operator" |
 export type ClearanceBy = "forwarder" | "line" | "supplier";
 export const PROFILES = ["importer", "exporter", "forwarder"] as const;
 export type Profile = (typeof PROFILES)[number];
-export const MODES = ["sea", "air", "land"] as const;
+export const MODES = ["sea", "air", "land", "rail"] as const;
 export type Mode = (typeof MODES)[number];
 export const MILESTONES = ["before_shipping", "before_arrival", "before_declaration", "before_release"] as const;
 export type Milestone = (typeof MILESTONES)[number];
@@ -864,7 +864,7 @@ export type Shipment = {
   /** the place Sila filled, in both languages (the incoterm holds its English) */
   termsPlace?: Bi;
   lines: Line[]; // the true goods (seed only; documents carry what was read)
-  refs: { bl?: string; awb?: string; cmr?: string; invoice?: string; do?: string; container?: string; plate?: string; pre?: string; vessel?: string; voyage?: string; flight?: string };
+  refs: { bl?: string; awb?: string; cmr?: string; smgs?: string; invoice?: string; do?: string; container?: string; plate?: string; pre?: string; vessel?: string; voyage?: string; flight?: string };
   /** the last day of the carrier's free time, as this shipment's delivery order states it: the documents the declaration
    * needs are due by it, the day the goods start to cost demurrage, detention and storage */
   freeUntil?: string;

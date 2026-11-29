@@ -12,7 +12,7 @@ const r = (law: string, ...art: string[]): Ref => ({ law, ...(art.length ? { art
 
 /** A shipment as its opening states it, in the dimensions that change what the file must hold. */
 export type Shape = {
-  mode: "sea" | "air" | "land";
+  mode: "sea" | "air" | "land" | "rail";
   /** the sea transport document's form */
   bill?: "paper" | "swb" | "ebl";
   /** the goods' origin: a country using the EAEU's tariff preferences, its goods on the Commission's list, or elsewhere */
@@ -62,13 +62,15 @@ export function needed(x: Shape): Needed[] {
   // the transport document, issued by the carrier (or the forwarder issuing its own) when the goods are loaded (S9): from
   // the party that books the carriage (Incoterms A4/B4), the supplier under C and D terms until it names its forwarder or
   // line, the buyer's forwarder under E and F terms
-  const transport = x.mode === "air" ? "air waybill" : x.mode === "land" ? "road consignment note" : x.bill === "swb" ? "sea waybill" : x.bill === "ebl" ? "electronic bill of lading" : "bill of lading";
-  out.push({ doc: transport, from: BUYER_CARRIES.includes(x.incoterm) ? "carrier" : "supplier", when: "at_shipment", cite: [r("icc-incoterms-2020", "A4", "B4"), ...(x.mode === "sea" ? [r("ru-ktm", "142", "143", "144")] : [r("eaeu-customs-code", "89")])] });
+  // (by rail the СМГС consignment note, the documents for customs attached to it: СМГС ст. 15, 22)
+  const transport = x.mode === "air" ? "air waybill" : x.mode === "land" ? "road consignment note" : x.mode === "rail" ? "rail consignment note" : x.bill === "swb" ? "sea waybill" : x.bill === "ebl" ? "electronic bill of lading" : "bill of lading";
+  out.push({ doc: transport, from: BUYER_CARRIES.includes(x.incoterm) ? "carrier" : "supplier", when: "at_shipment", cite: [r("icc-incoterms-2020", "A4", "B4"), ...(x.mode === "sea" ? [r("ru-ktm", "142", "143", "144")] : [r("eaeu-customs-code", "89")]), ...(x.mode === "rail" ? [r("smgs", "15", "22")] : [])] });
   // the delivery order, issued by the line's agent once the goods arrive, against the bill of lading, and collected by
   // the importer's side to take the goods from the terminal once customs releases them: by sea. By air the terminal, a
   // temporary storage warehouse, hands the goods out itself on customs' electronic notice of their release (ТК ЕАЭС
-  // ст. 102); by road the carrier presents the goods at the border (S13, §5). The declaration doesn't wait for it (ТК
-  // ЕАЭС ст. 104, 114)
+  // ст. 102); by road the carrier presents the goods at the border (S13, §5); by rail the station of destination hands
+  // the goods and the consignment note to the consignee (СМГС ст. 26). The declaration doesn't wait for it (ТК ЕАЭС
+  // ст. 104, 114)
   if (x.mode === "sea") out.push({ doc: "delivery order", from: "importer side", when: "on_arrival", cite: [r("ru-ktm", "147"), r("eaeu-customs-code", "104", "114")] });
   // the freight the buyer pays its carrier enters the customs value (to the place of arrival in the Union): its invoice where the buyer books the main
   // carriage (Incoterms B4)
@@ -97,6 +99,7 @@ export const SEES: Record<string, { broker: boolean; customs: boolean; cite: Ref
   "sea waybill": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
   "air waybill": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
   "road consignment note": { broker: true, customs: true, cite: [r("eaeu-customs-code", "89")] },
+  "rail consignment note": { broker: true, customs: true, cite: [r("eaeu-customs-code", "89"), r("smgs", "22")] },
   "delivery order": { broker: true, customs: true, cite: [r("eaeu-customs-code", "108")] },
   "broker's appointment": { broker: true, customs: true, cite: [r("eaeu-customs-code", "405")] },
   // the freight enters the customs value
@@ -114,7 +117,7 @@ export const SEES: Record<string, { broker: boolean; customs: boolean; cite: Ref
 export const BASE: Shape = { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "open" };
 export const SHAPES: Shape[] = [
   BASE,
-  { ...BASE, bill: "swb" }, { ...BASE, bill: "ebl" }, { ...BASE, mode: "air", bill: undefined }, { ...BASE, mode: "land", bill: undefined, incoterm: "DAP" },
+  { ...BASE, bill: "swb" }, { ...BASE, bill: "ebl" }, { ...BASE, mode: "air", bill: undefined }, { ...BASE, mode: "land", bill: undefined, incoterm: "DAP" }, { ...BASE, mode: "rail", bill: undefined, incoterm: "CPT" },
   { ...BASE, origin: "preference" },
   ...(["EXW", "FCA", "FAS", "FOB", "CFR", "CPT", "CIP", "DAP", "DPU", "DDP"] as const).map((incoterm) => ({ ...BASE, incoterm })),
   ...(["advance", "lc", "dp", "da"] as const).map((payment) => ({ ...BASE, payment })),
