@@ -38,9 +38,9 @@ const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode) => Bi> = {
     : b(`The supplier pays the ${CARRIAGE_NOUN[m].en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} до страны ввоза, а вы страхуете товары`),
   CIP: (m) => m === "sea" ? renderBi(msg("incoterm.HINTS.2", { country: { text: landIn(HOME.country) } }))
     : b(`The supplier pays the ${CARRIAGE_NOUN[m].en} and the insurance to ${landIn(HOME.country).en}`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} и страхование до страны ввоза`),
-  DAP: () => renderBi(msg("incoterm.HINTS.3", { country: { text: landIn(HOME.country) } })),
-  DPU: () => renderBi(msg("incoterm.HINTS.4", { country: { text: landIn(HOME.country) } })),
-  DDP: () => renderBi(msg("incoterm.HINTS.5", { country: { text: landIn(HOME.country) } })),
+  DAP: () => renderBi(msg("incoterm.HINTS.3", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country } })),
+  DPU: () => renderBi(msg("incoterm.HINTS.4", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country } })),
+  DDP: () => renderBi(msg("incoterm.HINTS.5", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country } })),
 };
 /** The rules a file may be opened on, in the table's order: all of them, by any transport. */
 export const incotermChoices = (m: Mode) => INCOTERMS.map((k) => ({ k: k as string, hint: HINTS[k](m) }));

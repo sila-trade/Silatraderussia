@@ -28,7 +28,7 @@ export function whereNow(s: Shipment, now: number): Bi {
   // (in, whether this party sees the document or not: the journey bar reads it the same way, engine.ts shippedBy)
   const shipped = shippedBy(s, now);
   if (hasArrived(s, now)) return b("Arrived", "Прибыли");
-  if (shipped) return s.mode === "sea" ? b("At sea", "В море") : s.mode === "air" ? b("In the air", "В воздухе") : b("On the road", "В пути");
+  if (shipped) return s.mode === "sea" ? b("At sea", "В море") : s.mode === "air" ? b("In the air", "В воздухе") : s.mode === "rail" ? b("On the train", "В пути") : b("On the road", "В пути");
   if (!s.etd) return bookedOn(s) ?? b("Not booked yet", "Еще не забронировано");
   return departurePassed(s.etd, now) ? b("Due to have shipped", "Должно было быть отгружено") : renderBi(msg("deskCard.whereNow.1", { etd: { date: s.etd } }));
 }

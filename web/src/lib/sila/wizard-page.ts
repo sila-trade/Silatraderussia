@@ -221,7 +221,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     { key: "goods", title: b("For these goods", "Для этих товаров"),
       empty: kindKnown ? b("Nothing more for these goods.", "Для этих товаров больше ничего.") : b("Added when you pick the goods.", "Добавляется, когда вы выберете товары.") },
     mode
-      ? { key: "mode", title: mode === "sea" ? b("By sea", "Морем") : mode === "air" ? b("By air", "Воздухом") : b("By road", "Автотранспортом") }
+      ? { key: "mode", title: mode === "sea" ? b("By sea", "Морем") : mode === "air" ? b("By air", "Воздухом") : mode === "rail" ? b("By rail", "Железнодорожным транспортом") : b("By road", "Автотранспортом") }
       : { key: "mode", title: b("Transport documents", "Транспортные документы"), empty: b("Added when you choose how the goods travel.", "Добавляется, когда вы выберете способ перевозки.") },
     { key: "terms", title: wizardWords.terms(incoterm) },
     { key: "payment", title: payBi ?? b("Payment", "Оплата") },

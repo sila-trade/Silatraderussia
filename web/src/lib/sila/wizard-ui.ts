@@ -113,7 +113,7 @@ export const WIZARD_UI = {
   whatThisShipmentWillNeed: b("What this shipment will need", "Что понадобится этой поставке"),
   whenDocumentsComeIn: b("When documents come in", "Когда поступают документы"),
   whereDoTheGoodsShip: b("Where do the goods ship from?", "Откуда отгружаются товары?"),
-  whereTheGoodsArrive: b("Where the goods arrive", "Где прибывают товары"),
+  whereTheGoodsArrive: b("Where the goods arrive", "Куда прибывают товары"),
   whereTheGoodsWereMade: b("Where the goods were made, as the supplier's invoice will state: goods of a developing or least developed country using the EAEU's tariff preferences pay 75% of the rate, or none, on their document of origin.", "Где произведены товары, как будет указано в инвойсе поставщика: на товары развивающихся и наименее развитых стран — пользователей системы тарифных преференций ЕАЭС пошлина составляет 75% ставки или не взимается, при документе о происхождении."),
   whichTransportDocument: b("Which transport document?", "Какой транспортный документ?"),
   whoArrangesTheCustomsClearance: b("Who arranges the customs clearance?", "Кто организует таможенное оформление?"),

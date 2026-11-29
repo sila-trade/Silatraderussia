@@ -3282,9 +3282,9 @@ export const MESSAGES = {
   // ---------------------------------------------------------------- incoterm-words.ts, as it says each
   "incoterm.HINTS.1": { en: "The supplier hands the goods to the carrier at its terminal and pays the sea freight to {country}. You insure the goods", ru: "Поставщик передает товары перевозчику на своем терминале и оплачивает морской фрахт до {country}. Товары страхуете вы", p: { country: "text" }, moved: true },
   "incoterm.HINTS.2": { en: "The supplier pays the sea freight and the insurance to {country}, handing the goods to the carrier at its terminal", ru: "Поставщик оплачивает морской фрахт и страхование до {country}, передавая товары перевозчику на своем терминале", p: { country: "text" }, moved: true },
-  "incoterm.HINTS.3": { en: "The supplier delivers to {country}, and you clear customs", ru: "Поставщик доставляет до {country}, таможенное оформление — ваше", p: { country: "text" }, moved: true },
-  "incoterm.HINTS.4": { en: "The supplier delivers and unloads the goods in {country}, and you clear customs", ru: "Поставщик доставляет и выгружает товары в {country}, таможенное оформление — ваше", p: { country: "text" }, moved: true },
-  "incoterm.HINTS.5": { en: "The supplier delivers to {country}, cleared and with the duty paid", ru: "Поставщик доставляет до {country}, с таможенным оформлением и уплатой пошлины", p: { country: "text" }, moved: true },
+  "incoterm.HINTS.3": { en: "The supplier delivers to {country}, and you clear customs", ru: "Поставщик доставляет до {cc, select, RU {России} other {страны {country}}}, таможенное оформление — ваше", p: { country: "text", cc: "key" }, moved: true },
+  "incoterm.HINTS.4": { en: "The supplier delivers and unloads the goods in {country}, and you clear customs", ru: "Поставщик доставляет и выгружает товары в {cc, select, RU {России} other {стране {country}}}, таможенное оформление — ваше", p: { country: "text", cc: "key" }, moved: true },
+  "incoterm.HINTS.5": { en: "The supplier delivers to {country}, cleared and with the duty paid", ru: "Поставщик доставляет до {cc, select, RU {России} other {страны {country}}}, с таможенным оформлением и уплатой пошлины", p: { country: "text", cc: "key" }, moved: true },
 
   // ---------------------------------------------------------------- review-words.ts, as it says each
   "reviewWords.stillToGiveWords.1": { en: "{count} still to upload", ru: "Еще загрузить: {count}", p: { count: "msg" } },

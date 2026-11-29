@@ -377,9 +377,10 @@ export function openingPlace(terms: string, mode: Mode, post: string, importer?:
 }
 /** The file's delivery terms as each reader reads them: a place Sila filled in both languages, any other as written. */
 export const termsWords = (s: { incoterm?: string; termsPlace?: Bi }): Bi => {
-  const t = s.incoterm ?? "";
-  // (the terms as the contract writes them: not spelt out as a sentence is)
-  return { en: t };
+  const t = s.incoterm ?? "", p = s.termsPlace;
+  // (the terms as the contract writes them: not spelt out as a sentence is; the place Sila filled, "CPT ЖДПП
+  // Забайкальск", in the reader's language)
+  return p?.ru && t.endsWith(` ${p.en}`) ? { en: t, ru: `${t.slice(0, t.length - p.en.length)}${p.ru}` } : { en: t };
 };
 
 /** Every country in ISO 3166-1, with the short names Sila uses for the ones it sees most. */
