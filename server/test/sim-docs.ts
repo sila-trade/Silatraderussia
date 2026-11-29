@@ -43,7 +43,8 @@ export function throughDocument(st: State, s: Shipment, type: DocType, owner: st
   // (the seller: the exporter, or the supplier that sends its own papers; a bank that sends its credit or its transfer
   // is its issuer, never its beneficiary)
   const seller = st.orgs[owner === s.exporter || s.suppliers?.includes(owner) ? owner : s.exporter];
-  const bankSends = (type === "LC" || type === "SETTLE" || type === "BANKADV") && owner !== s.exporter && owner !== s.importer && st.orgs[owner];
+  // (and a line, its agent or a forwarder that sends its delivery order or its freight invoice issues it)
+  const bankSends = ["LC", "SETTLE", "BANKADV", "DO", "FREIGHT"].includes(type) && owner !== s.exporter && owner !== s.importer && st.orgs[owner];
   const cons = typeof t.consignee === "string" ? st.orgs[t.consignee] : undefined, prod = typeof t.producer === "string" ? st.orgs[t.producer] : undefined;
   const ctx = { file: s.id, mode: s.mode, variant: k % 2, seller: partyOf(seller, lang)!, buyer: partyOf(st.orgs[s.importer], lang)!,
     ...(cons ? { consignee: partyOf(cons, lang) } : {}), ...(prod ? { producer: partyOf(prod, lang) } : {}),

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { callsIn } from "../src/reader/fields";
 import { column, labelledIn, readLines } from "../src/reader/rules";
 import type { TextLine } from "../src/reader/text";
 
@@ -61,6 +62,15 @@ describe("an invoice's goods lines, as the simulated runs drew them", () => {
     expect([column("Price /"), column("Amount /"), column("Batch /"), column("Buyer / consignee")]).toEqual(["unitPrice", "value", "batch", undefined]);
   });
 
+  it("takes a code the line set close after a description as the line's code, not its words (29 November)", () => {
+    const r = readLines("INV", [line(760, [["COMMERCIAL INVOICE", 200, 360]]),
+      line(700, [["Description", 91, 133], ["HS code", 193, 239], ["Origin", 247, 272], ["Qty", 315, 349], ["Amount", 412, 444]]),
+      // (one run of words and the code after it, seven points apart: the line's cell holds both)
+      { page: 1, y: 686, text: "", words: [{ s: "Монеты (кроме золотых), не", x: 91, y: 686, w: 95, h: 7.9 }, { s: "7118100000", x: 193, y: 686, w: 40, h: 7.9 }, { s: "Iran", x: 247, y: 686, w: 12, h: 7.9 }, { s: "100", x: 339, y: 686, w: 12, h: 7.9 }, { s: "1000.00", x: 419, y: 686, w: 26, h: 7.9 }] },
+      line(676, [["являющиеся законным", 91, 168]])]);
+    expect(r.lines?.[0]).toMatchObject({ desc: { value: "Монеты (кроме золотых), не являющиеся законным" }, hs: { value: "7118100000" } });
+  });
+
   it("never reads two figures apart under one heading as one number (29 November)", () => {
     // (a scan's "CTNS" heading unread: the cartons' "10" stands under N.W. beside its "100.00", never 10,100 kg as sure)
     const r = readLines("INV", [line(760, [["COMMERCIAL INVOICE", 200, 360]]),
@@ -103,12 +113,29 @@ describe("a credit and a CMR, as the simulated runs drew them", () => {
     expect(String(r.consigneeName?.value ?? "")).not.toMatch(/Погранычныестанции/);
   });
 
+  it("reads the beneficiary's certificate a credit calls for, and the bank it is available with by its whole name (29 November)", () => {
+    expect(callsIn("+ COMMERCIAL INVOICE; + PACKING LIST; + BENEFICIARY'S CERTIFICATE")).toEqual(["INV", "PL", "BENCERT"]);
+    expect(callsIn("+ INSURANCE CERTIFICATE; + CERTIFICATE OF ORIGIN ISSUED BY THE CHAMBER")).toEqual(["INSCERT", "COO"]);
+    const lc = (v: string) => readLines("LC", [line(800, [["DOCUMENTARY CREDIT", 37, 200]]), line(760, [["Available with", 37, 120], [v, 200, 450]])]).availableWith?.value;
+    expect(lc("Bank of Ningbo, Trade Finance BY PAYMENT")).toBe("Bank of Ningbo, Trade Finance");
+    expect(lc("ANY BANK BY NEGOTIATION")).toBe("Any bank");
+    expect(lc("... By")).toBeUndefined();
+  });
+
   it("never takes the end of a box's label the box broke, \"country)\", for its value (29 November)", () => {
     const r = readLines("CMR", [line(800, [["CMR", 400, 440]]), line(790, [["№", 500, 508], ["CMR-6", 510, 550]]),
       { ...line(723, [["2", 37, 42], ["Получатель (наименование, адрес, страна) / Consignee (name, address,", 44, 270]]), words: [{ s: "2", x: 37, y: 723, w: 5, h: 6.7 }, { s: "Получатель (наименование, адрес, страна) / Consignee (name, address,", x: 44, y: 723, w: 226, h: 6 }] },
       { ...line(715, [["country)", 37, 63]]), words: [{ s: "country)", x: 37, y: 715, w: 26, h: 6 }] },
       line(702, [["АО АКБ «Северный капитал»", 37, 158]]), line(691, [["Moscow, Russia", 37, 99]])]);
     expect(r.consigneeName?.value).toBe("АО АКБ «Северный капитал»");
+    // (its bracket lost off a scan: "count")
+    const scan = readLines("CMR", [line(800, [["CMR", 400, 440]]), line(790, [["№", 500, 508], ["CMR-6", 510, 550]]),
+      { ...line(723, [["2", 37, 42], ["Получатель (наименование, адрес, страна) / Consignee (name, address,", 44, 270]]), words: [{ s: "2", x: 37, y: 723, w: 5, h: 6.7 }, { s: "Получатель (наименование, адрес, страна) / Consignee (name, address,", x: 44, y: 723, w: 226, h: 6 }] },
+      { ...line(715, [["count", 37, 58]]), words: [{ s: "count", x: 37, y: 715, w: 21, h: 6 }] }, line(702, [["АО АКБ «Северный капитал»", 37, 158]])]);
+    expect(scan.consigneeName?.value).toBe("АО АКБ «Северный капитал»");
+    // (nor the label's explanation in brackets, garbled off a photo, for the consignee's name)
+    const photo = readLines("CMR", [line(800, [["CMR", 400, 440]]), line(723, [["2", 37, 42], ["Получатель / Consignee", 44, 160]]), line(711, [["(мамменование.адрес. CTPana", 37, 160]]), line(699, [["ООО «Горизонт Трейд»", 37, 140]])]);
+    expect(photo.consigneeName?.value).toBe("ООО «Горизонт Трейд»");
   });
 });
 

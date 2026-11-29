@@ -206,6 +206,9 @@ export function compare(type: DocType, r: Reading, stated: Entered & { consignee
 /** The documents a credit's documents-required clause lists, as Sila's document types (the ones a credit calls for), in
  * the singular or the plural a credit prints them in ("full set of clean on board bills of lading"). */
 const CALLED: [RegExp, DocType][] = [
+  // (the beneficiary's own statement a credit calls for, "Beneficiary's certificate certifying that…": simulated runs, 29
+  // November, found it never read off the credit, though the walks' credits call for it)
+  [/beneficiar(?:y'?s?|ies'?) certificate|certificate (?:of|from|issued by) (?:the )?beneficiary|beneficiary'?s? (?:signed )?statement/, "BENCERT"],
   [/\bcommercial invoice|\binvoice/, "INV"], [/packing list/, "PL"], [/weight (list|certificate|note)/, "WEIGHT"],
   [/certificates? of origin|origin certificate/, "COO"], [/sea ?way ?bill/, "SWB"], [/house air ?way ?bill/, "HAWB"], [/air ?way ?bill/, "AWB"],
   [/house bills? of lading/, "HBL"], [/bills? of lading|\bb\/l\b/, "BL"], [/\bcmr\b|road consignment note/, "CMR"], [/\bcim\b|rail consignment note/, "CIM"],

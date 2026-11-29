@@ -67,13 +67,10 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
 
 ## 3. Next steps, in order
 
-1. **Simulated runs instead of real documents.** No real documents are available, so whole shipments are generated
-   from the public templates of each document (the official forms above, and the layouts suppliers, carriers and
-   chambers publish), run through the real reader, the readings taken as the senders' entries, and the platform's own
-   checks run on the file: a clean shipment must pass, and each planted defect (packages or weights that disagree, a
-   wrong code, Incoterms rule or consignee, an expired certificate, an invoice that doesn't add up) must be caught by
-   its check. Every defect found is fixed where it starts, in the rules core or the reader, never around it, and held
-   by a test. How to build and run them: section 4.
+1. **Simulated runs instead of real documents: built and run.** Every walk's documents are drawn as their senders'
+   papers, read by the real reader in PDF, scan and photo, and laid over the senders' forms, while every party works
+   the file through every turn. What they found is fixed at the root and tested. Next: the walks state more of the
+   delivery order and the freight invoice (containers, free time, charges) so their papers carry it. Section 4.
 2. **CI's release run on the latest commit** (about 30 minutes of Actions time): every walk, the browser suites and the
    contracts. Nothing goes to a live server that hasn't passed it.
 3. **A live Russian test environment**, test data only: the server with the reader and OCR, sign-in (Keycloak), its own
@@ -97,88 +94,107 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
    step by step; each check's legal sentence; who may declare; the Russian routes in the demo; the law library's gaps by
    import step.
 
-## 4. Simulated runs: how to build and run them
+## 4. Simulated runs
 
-None has been run yet. The routes and the chain below were read off the code on 29 November. Put the harness in
-`server/scripts/simulate-runs.ts`, with an npm script beside `reader-eval`.
+No real documents are available, so every walk's documents are drawn as their senders' papers, read by Sila's own
+reader and laid over the senders' forms. Built and run on 29 November; what it found is fixed at the root and held by
+tests (`server/test/sim-reader.test.ts`).
 
-**What a run is.** One shipment opened in the demo world. Every document it asks for is generated from a public template
-and read by the real reader. Each is then sent the way its sender would send it, and the file's checks are compared with
-the defect that was planted.
+**What a run is.** The walks (`server/test/journeys.test.ts`, and its parts by turn, deal, regulation and pair) open
+every configuration: each mode (sea with a paper bill, a sea waybill or an eBL; air; road; rail), each way of paying
+(open account, advance, documents against payment or acceptance, a credit), each Incoterms rule, each party that books
+the carriage, the regulated goods, and each turn a file can take (a document late, wrong and corrected, refused, a
+discrepancy, an amendment). Every party acts at every step. With `SIM_DOCS` set, each document a walk's sender sends is
+also:
 
-**The world.** `seed(AT)` from `@core/seed`, with `setEnv({ fabricate: false, sandbox: true, now })` and the tariff
-loaded (`installServerEnv()`, `loadTariffFile(tariffPath())`), as `server/test/manual12.test.ts` sets it up. The
-importer is `gorizont` (ООО «Горизонт Трейд», ОГРН 1187746512348), the supplier `ningbo`, the broker `tpartner`. Open
-the file with `COMMANDS.createShipment`, then `COMMANDS.acceptShipment` by the broker.
+1. drawn as its paper from what the sender states and the file's parties (`server/scripts/sim/docs.ts`): a Chinese
+   supplier's invoice or a bilingual one, the packing list, the contract in Russian, a carrier's bill of lading or sea
+   waybill, IATA's air waybill, the CMR and the СМГС note in Russian, the EAEU's certificates and declarations, the
+   certificates of origin (СТ-1 or an agreement's form), veterinary and phytosanitary certificates, the insurance
+   certificate, the credit as its MT700, the transfer as its MT103, and any other paper;
+2. printed to PDF; one in six made a 200 dpi scan with specks and a tilt, one in six a phone's photo, shaded and skewed
+   (`server/scripts/sim/service.ts`);
+3. read by `readWithRules` with Sila's own OCR and the tariff loaded, as the server reads an upload;
+4. laid over the sender's form as the upload form lays it (`prefill` at 0.9, then `withReading`), and each field scored
+   against what the sender stated (`server/scripts/sim/score.ts`): read right, marked for the sender to check, wrong as
+   sure, or left blank. The walk then sends what its sender states, so every check and every party's screen runs as it
+   always does.
 
-**The routes and what each asks for** (code 9405420039, on open account, from China):
+**How to run it.**
 
-| Route | `createShipment` | Documents asked for (who sends them) |
-|---|---|---|
-| Sea | `mode: "sea", post: "spb", incoterm: "CIF Saint Petersburg", billKind: "swb"` | INV, PROFORMA, BL (a sea waybill), INSCERT (ningbo); CONTRACT, MANDATE, COC (gorizont); DO (tpartner) |
-| Air | `mode: "air", post: "airport", incoterm: "CPT Moscow"` | INV, PROFORMA, AWB (ningbo); CONTRACT, MANDATE, COC (gorizont) |
-| Road | `mode: "land", post: "pogranichny", incoterm: "DAP Moscow"` | INV, PROFORMA, CMR (ningbo); CONTRACT, MANDATE, COC (gorizont) |
+```
+cd server
+npm run sim-docs -- 8099 <dir>                       # the document service; keeps every file and what it states
+SIM_DOCS=http://localhost:8099/doc SIM_OUT=<sim.jsonl> SILA_WALKS=quick PROBLEMS_OUT=<problems.txt> \
+  npx vitest run --pool=forks --maxWorkers=3 test/journeys.test.ts test/journeys-turns-1.test.ts …
+npm run sim-report -- <sim.jsonl> <problems.txt>     # per type and format; every field read wrong as sure
+npm run sim-reread -- <dir> <out.jsonl> [<filter>]   # the kept documents read again by the reader as it is now
+npm run sim-read -- INV <file>                       # one document, each field with how sure the reader is
+```
 
-Each asks for the packing list with the invoice (ст. 108 п. 2). It comes off once an invoice gives each line's packages,
-gross and net weight and marks, except for food, a credit that calls for it, or a partial shipment. By air there is no
-delivery order: the terminal releases the goods on customs' electronic release notice, against the air waybill and a
-power of attorney.
+A fix to the reader is checked on every document it touches with `sim-reread`, without running the walks again.
 
-**The documents.** Build each one from the templates in `server/scripts/reader-forms-ru.mjs`: the certificate of
-conformity on its Decision 293 form, the CMR's 24 boxes, IATA's air waybill, a carrier's bill of lading, a Chinese
-supplier's invoice. Fill them with the file's own parties, goods and dates, and render them to PDF with Playwright. Then
-make the upload formats with the functions in `server/scripts/reader-formats.mjs`: at least `pdf`, `scan` and `photo`.
-Keep what each document states beside it as its truth.
+**The run of 29 November.** 317 walks with `SILA_WALKS=quick` (every mode, every way of paying, the regulated goods,
+the turns), every party acting at every step: all passed, and none reported a problem. They sent 2,287 documents of 29
+types (1,530 PDFs, 379 scans, 378 photos). The documents were then read again by the reader as fixed (`sim-reread`,
+1,507 distinct files; walks with the same name share their files):
 
-**The sender, as the product has it.** Each document goes through the same chain the upload form runs
-(`web/src/components/sila/submit.tsx`, `autofill.tsx`):
+| | Fields | Read right | Marked to check | Wrong as sure | Blank |
+|---|---:|---:|---:|---:|---:|
+| At the walks (the reader before these fixes) | 14,928 | 63.6% | 20.7% | 334 (2.2%) | 13.5% |
+| Read again after them: PDF | 6,749 | 86.8% | 10.6% | 0 | 2.5% |
+| Scan | 1,646 | 67.9% | 26.0% | 1 | 6.0% |
+| Phone photo | 1,571 | 43.8% | 37.7% | 4 | 18.2% |
+| All | 9,966 | 76.9% | 17.4% | 5 (0.05%) | 5.6% |
 
-1. `readWithRules(type, bytes, { local: true })` (`server/src/reader/rules.ts`).
-2. `prefill(reading, 0.9)` (`server/src/reader/fields.ts`; 0.9 is `READER_CHECK_BELOW`'s default).
-3. `withReading(startEntry(type, s, st, owner), { mode: "prefill", entered, doubt, type }, parties, s.exporter)`
-   (`web/src/lib/sila/form-reading.ts`). `parties` is the file's parties under their English names, as the form passes
-   them.
-4. The simulated sender keeps every field read as sure. It types the truth into every field marked for checking or left
-   blank, and into whatever `entryMissing` still asks for. Each of these counts as the sender's work. A field read as
-   sure that differs from the truth stays wrong, and that is the defect that matters most.
-5. `entryProblem` must return null. Anything else means the form refuses to sign: record it.
-6. `COMMANDS.submitDocument(st, actor(owner), id, key, file, "link", confirmed, entryOut(entered, type, s.payment))`. A
-   transport document needs `confirmed.dates` (etd and eta); a bill of lading also needs its containers.
-7. Read `checks` on the file.
+The five left: on photos, a batch's "B" read as "8", a net weight of 100 read as 10,000, marks read short; on a scan,
+a consignee's "JSC" read as "5С." (the form matches the company by its name; the re-read compares the print); and a
+walk's place stated by its role ("Origin", now printed as the real place). CI's release run on the fixes passed.
 
-**What to plant.** One defect per run, each beside a clean run of the same route, with the check (`engine.ts`) that must
-catch it:
+**What it found and what was fixed, each at the root, each with its test:**
 
-| Defect | Check that must fail |
-|---|---|
-| A line's amount isn't quantity × price, or the total isn't the sum of the lines | `math` |
-| The invoice is on another Incoterms rule than the deal (FOB Ningbo on a CIF file) | `terms` |
-| A code that isn't in the ТН ВЭД | `hs` |
-| The transport document's packages or gross weight differ from the invoice's | `weights` |
-| The waybill, CMR or air waybill names another consignee | `consignee` |
-| The certificate expires before arrival | `validity` |
-| An air waybill or container number with a wrong check digit | `references` |
-| The invoice's goods are under another code than the one the file declares | `declared` |
+- **A whole goods line dropped.** The reader marked figures a page doesn't show with an ellipsis, and dropped any line
+  holding one; a description the seller printed clipped, as the tariff clips it ("…ПРИМЕЧАНИИ…"), lost its line and
+  every line after it moved up one. The mark is now a character no document prints.
+- **Batch and dates inside the description.** "BATCH: B-1", "PRODUCTION DATE: …", "Годен до: …" printed under a
+  description are read into their own fields; so are the dates a batch's cell gives after it ("B-1 / EXP 01.10.2027",
+  "LOT 7781 MFG 08.09.2026").
+- **A narrow bilingual table lost three columns.** Headings a few points apart ("Price /", "Amount /", "Packages") were
+  joined into one cell. Each part that names a column is now a heading of its own, and a heading or label whose
+  translation is on the line under it ("Price /" over "Цена", "Invoice No. /" over "Инвойс №") names its column.
+- **10,100 kg read as sure for 100.** A scan's unread "CTNS" heading left the cartons' "10" under N.W. beside "100.00",
+  and the two were read as one number. Two figures apart under one heading are never one number: the one under the
+  heading is kept, for the sender to check. A Russian figure whose thousands the OCR splits ("12" "876") stays one.
+- **A box's label taken for its value.** A CMR's "Consignee (name, address," over "country)" gave "country)" as the
+  consignee; an СМГС box heading whose translation a photo lost after its slash was taken for the consignee.
+- **A credit printed with its tags in a column** ("20  Documentary Credit Number  LC-3"), as banks' portals print an
+  MT700, wasn't read as SWIFT: the amount read as 39 from tag 39A, the documents ran into field 48, the tolerance and
+  presentation period were blank, "available with" was cut at its comma. It is now read field by field, its dates as
+  printed, its issuer the message's sender (never its title).
+- **SWIFT fields off a photo read as sure.** "ис-2" for "LC-2", "ЗЕТТLЕ-2" for "SETTLE-2". Each field is now as sure as
+  the OCR read its line, and a field with Cyrillic in it, which SWIFT's character set can't carry, goes to the sender.
+- **Numbers, places and issuers.** A freight invoice's number under a bare "No. / Номер" wasn't read, and was taken for
+  its issuer: a code is never a name. A speck (".") under "Port of loading" was read as the port, and, refused, the
+  next label ("Port of discharge"): a place has a name, and the prose fallback never takes a label. An Incoterms place
+  its box broke before its bracket ("DAP Pogranichny rail crossing" over "(Grodekovo)") keeps the bracket; the rules'
+  edition still isn't part of it. A bill's title line ("FOR PORT-TO-PORT OR COMBINED TRANSPORT") was read as "signed
+  for" its carrier; a stray quote mark beside "Issued by" as the issuer.
+- **The buyer.** The buyer a supplier's invoice addresses after "TO:" at its head was never read; a buyer's tax numbers
+  after its name ("…, INN 7714052367") are no part of it.
+- **Last, from the re-read:** a credit's "beneficiary's certificate" wasn't among the documents read off it; a code
+  the line set close after a description ("…, не 7118100000") was read into the description; a box label's explanation
+  in brackets, or its tail with the bracket lost off a scan ("count"), was taken for the consignee; what an OCR leaves
+  of "Available With ... By ..." was taken for the bank.
+- **In the harness, not the product:** the credit printed its bank as its beneficiary, the walks' places printed as
+  their role ("Origin", "Russia"), and an empty description was scored as wrong. Fixed in `test/sim-docs.ts` and
+  `scripts/sim/score.ts`.
 
-A clean run must have no check that fails or warns because of a document. A planted run must fail its own check, name
-the document, and fail nothing else.
-
-**The report.** For each format: the fields read right, marked for checking, and wrong as sure; the fields the sender had
-to type; the refusals; and for each run, the checks expected against the checks got.
-
-**Fixing at the root.** Each wrong outcome is fixed where it starts, never in the harness: the reader
-(`server/src/reader/rules.ts`, `engine.ts`), the form's table (`web/src/lib/sila/doc-fields.ts`), or the check
-(`engine.ts`). Each fix gets a test in `server/test/` that holds it, then `bash scripts/check.sh`.
-
-**Two things found by reading the code, both settled on 29 November:**
-
-- A consignee printed in Russian (ООО «Горизонт Трейд», or in full as Общество с ограниченной ответственностью
-  «Горизонт Трейд») matched no company, because the form compared Latin letters only. Fixed at the root: one matcher
-  (`parties.ts printedParty`, `sameCompany`) compares every name a company has, in English and Russian, sets the
-  Russian legal forms aside (`legal-forms.ts`), and matches by the ИНН or ОГРН printed beside a name.
-- The packing list isn't missing. It is asked with the invoice, and comes off once an invoice gives each line's
-  packages, gross and net weight and its marks (ТК ЕАЭС ст. 108 п. 2). The `weights` check then compares it with the
-  transport document, or compares the invoice where the invoice carries them. Run on sea, air and road, both ways.
+**What is left, for the next run:** photos still lose characters a person reads easily (a batch's "B" read as "8", an origin read into a
+wrapped description), and are marked for the sender where the OCR says it is unsure; a column whose heading a scan
+loses leaves its figures to the sender; the walks state only a delivery order's and a freight invoice's number and date, so
+they are drawn as plain papers under their issuer's name (the walks could state their containers, free time and
+charges, and the papers carry them); the contract's number and date are always marked for
+checking, its title carrying them.
 
 ## 5. Each configuration under Russian law: the review of 29 November
 

@@ -371,6 +371,9 @@ function under(rows: Row[], at: number, h: Cell, more: boolean | "name"): { s: s
     // (the label's own last words, broken onto the line under it, "Institution issuing the" over "certificate:": the
     // value is under them)
     if (labelish(c.s) && !/[:：]\s*$/.test(h.s) && /[:：]\s*$/.test(c.s) && c.s.trim().split(/\s+/).length <= 4 && known(`${h.s} ${c.s}`)) continue;
+    // (and the label's explanation in brackets on the line under it, "(наименование, адрес, страна)", however an OCR
+    // garbled it: the value is under that: simulated runs, 29 November)
+    if (/^\s*\([^\d]*$/.test(c.s)) continue;
     if (labelish(c.s)) return undefined;
     let s = c.s, sure = c.c;
     if (more) for (let n = r + 1; n < Math.min(rows.length, r + 6) && rows[n].page === rows[r].page && !heading(rows[n]); n++) {
@@ -840,8 +843,11 @@ function table(rows: Row[]): { cols: Col[]; body: Row[]; total?: Row } | undefin
   const apart = (row: Row): Row => {
     // (a goods row's cells only: a line of prose under the table, one run from under the description, stays whole)
     if (!split.has(row)) split.set(row, { ...row, cells: row.cells.length < 2 ? row.cells : row.cells.flatMap((c) => {
-      const ws = desc && c.x0 <= desc.x0 + 6 ? [] : c.ws ?? [];
-      const cuts = ws.slice(1).map((w, i) => (starts.some((h) => h > c.x0 + 4 && h < c.x1 && ws[i].x1 <= h + 2 && w.x0 >= h - 4) ? i + 1 : -1)).filter((i) => i > 0);
+      // (a description's cell is cut only where figures alone follow under the next heading: a code the line set close to
+      // it, "Монеты (кроме золотых), не" then "7118100000" seven points on, simulated runs, 29 November)
+      const fromDesc = !!desc && c.x0 <= desc.x0 + 6, ws = c.ws ?? [];
+      const cuts = ws.slice(1).map((w, i) => (starts.some((h) => h > c.x0 + 4 && h < c.x1 && ws[i].x1 <= h + 2 && w.x0 >= h - 4)
+        && (!fromDesc || ws.slice(i + 1).every((x) => /^[\d\s.,]+$/.test(x.s))) ? i + 1 : -1)).filter((i) => i > 0);
       if (!cuts.length) return [c];
       return [0, ...cuts].map((from, k) => { const part = ws.slice(from, cuts[k] ?? ws.length);
         return { s: part.map((w) => w.s).join(" "), x0: part[0].x0, x1: part[part.length - 1].x1, c: c.c, ws: part }; });
@@ -1480,7 +1486,8 @@ function joinBrokenLabels(rows: Row[]): Row[] {
       // address," over "country)": the words that close it are its own, never the box's value (simulated runs, 29
       // November: a CMR's consignee read as "country)")
       if ((c.s.match(/\(/g) ?? []).length > (c.s.match(/\)/g) ?? []).length && labelish(c.s)) {
-        const end = n.cells.find((x) => Math.abs(x.x0 - c.x0) < 2 * r.h && /^[^()\d]{1,40}\)[.:]?$/.test(x.s.trim()));
+        // (or its last words in small letters, the bracket lost off a scan: "count" for "country)")
+        const end = n.cells.find((x) => Math.abs(x.x0 - c.x0) < 2 * r.h && (/^[^()\d]{1,40}\)[.:]?$/.test(x.s.trim()) || (/^\p{Ll}[\p{Ll}\s,]{0,30}[.:)]?$/u.test(x.s.trim()) && x.s.trim().split(/\s+/).length <= 3)));
         if (end) { c.s = `${c.s} ${end.s}`; c.x1 = Math.max(c.x1, end.x1); n.cells = n.cells.filter((x) => x !== end); continue; }
       }
       if (labelish(c.s) || /\d/.test(c.s.replace(BOX_NO, "")) || column(c.s)) continue;
@@ -1571,7 +1578,8 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // its amount, in the credit's own message (an amendment states only an increase or a decrease: 32B, 33B)
     const amt = at("26E") ? undefined : /^([A-Z]{3})\s*([\d.,]+)/.exec(at("32B") ?? "");
     if (amt && CURRENCIES.has(amt[1])) { field("currency", amt[1], ["32B"]); field("total", amountIn(amt[2]), ["32B"]); }
-    const avail = (at("41A") ?? at("41D"))?.split(/\n|\bby (?:negotiation|payment|acceptance|def(?:erred)? payment|mixed p(?:ay)?me?nt)\b/i)[0].trim();
+    // (what an OCR leaves of the field's name before it, "... By ...", is no part of it)
+    const avail = (at("41A") ?? at("41D"))?.split(/\n|\bby (?:negotiation|payment|acceptance|def(?:erred)? payment|mixed p(?:ay)?me?nt)\b/i)[0].replace(/^(?:[\s.…,]*(?:with|by)\b)+[\s.…,]*/i, "").replace(/^[\s.…,]+/, "").trim();
     if (avail) field("availableWith", /^any bank\b/i.test(avail) ? "Any bank" : avail, ["41A", "41D"], 0.9);
     field("rules", at("40E")?.split("\n")[0].trim().toUpperCase(), ["40E"]);
     // the bank that issued it: the message's sender, as its print heads it ("Sender: PJSC SEVERNY BANK  Receiver: …"),
@@ -1980,7 +1988,9 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     else { const m = new RegExp(`${k === "pol" ? "port of loading" : "port of discharge"}[:\\s]+([^.;\\n\\t]{3,60})`, "i").exec(text); if (m && named(m[1]) && !known(m[1].trim()) && !labelish(m[1].trim().split(/\\s{2,}/)[0])) put(k, m[1].trim(), "prose", 0.8); }
   }
   if (asked("consigneeName")) {
-    let f = labeled(rows, LABEL.consigneeName!);
+    // (a name never opens with a bracket: the box label's explanation the line broke, "(наименование, адрес, страна)",
+    // garbled off a photo, is no consignee: simulated runs, 29 November)
+    let f = labeled(rows, LABEL.consigneeName!, false, (x) => !/^\s*\(/.test(x));
     // a bill to a bank's order whose name the box wrapped ("To the order of Sila Test" over "Bank") runs on to the
     // words under it ("Bank" reads as a label on its own, so the box's run-on stops short of it); the next box's own
     // label of more than one word ("Port of loading" under "To the order of the shipper") is no part of the name
@@ -2350,8 +2360,11 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   }
   // the bank a credit is available with ("Available with: Any bank, by negotiation"; MT700 field 41a)
   if (asked("availableWith")) {
-    const f = labeled(rows, /^((41a:?\s*)?available with( by)?|available with \.\.\. by \.\.\.|credit available with)$/);
-    const bank = f?.s.split(/,|\bby (?:negotiation|payment|acceptance|deferred payment)\b/i)[0].trim();
+    // (the bank by its whole name, "Bank of Ningbo, Trade Finance", up to how the credit is available; never what an OCR
+    // leaves of the label, "... By": simulated runs, 29 November)
+    const bankIn = (x: string) => x.split(/\bby (?:negotiation|payment|acceptance|def(?:erred)? payment|mixed p(?:ay)?me?nt)\b/i)[0].replace(/^(?:[\s.…,]*(?:with|by)\b)+/i, "").replace(/^[\s.…,]+|[\s.…,]+$/g, "").trim();
+    const f = labeled(rows, /^((41a:?\s*)?available with( by)?|available with \.\.\. by \.\.\.|credit available with)$/, false, (x) => /\p{L}{3}/u.test(bankIn(x)));
+    const bank = f && bankIn(f.s);
     if (bank) put("availableWith", /^any bank\b/i.test(bank) ? "Any bank" : bank, f!.way, f!.conf);
   }
   // a credit as amended: the amendment's number (MT707 field 26E, "Number of amendment")
