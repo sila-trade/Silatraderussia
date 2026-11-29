@@ -83,6 +83,17 @@ const BASE: Source[] = [
     url: "https://eec.eaeunion.org/comission/department/deptexreg/tr/TR_general.php",
     rules: ["G-COC", "G-DOCONF", "G-TYPE"],
   },
+  // (the acts amending Government Decree 736, on the duties on Moldova's goods, as the official portal publishes them: its
+  // search by the decree's date and number, compared by its bytes; an act amending several at once names it only inside,
+  // and the decree's file in the corpus is watched too)
+  {
+    id: "pravo-pp-736-amendments",
+    publisher: { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    title: { en: "Acts amending Government Decree No. 736 of 31 July 2014 (duties on goods of Moldova)", ru: "Акты о внесении изменений в постановление Правительства РФ от 31.07.2014 № 736 (пошлины на товары Молдовы)" },
+    url: `http://publication.pravo.gov.ru/api/Documents?Name=${encodeURIComponent("от 31 июля 2014 г. № 736")}&PageSize=30&Index=1`,
+    rules: ["O-COO-MD", "origin-fta-cis"],
+    kind: "file",
+  },
   ...FTA_PAGES.map(([cc, url, from, title]): Source => ({ id: `eec-fta-${cc.toLowerCase()}`, publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" }, title, url,
     rules: [`O-COO-${cc}`, `origin-fta-${cc.toLowerCase()}`], from, until: /^Министерство экономики Республики Армения$/, files: /\/Preferences\/[^"]+\.(pdf|docx?|xlsx?)$/i })),
 ];

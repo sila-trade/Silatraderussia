@@ -34,11 +34,16 @@ LISTS = {
            "conditions": [(["7106910001", "7106910009", "7108120001", "7108120009", "7110110001", "7110110009"], "Рафинированные слитки серебра, золота и платины: 0 % при документе уполномоченного органа государства — члена ЕАЭС о последующей переработке (п. 3 Решения)")]},
     # the CIS free trade area (Договор от 18.10.2011, ст. 2): no duty on goods of the other parties' origin but as its
     # Annex 1 sets, and Russia sets none on goods of Tajikistan or, under its protocol (from 16.05.2014), of Uzbekistan;
-    # in force for Tajikistan from 19.03.2016 (the CIS's register). No list to read: every line at 0. (Moldova's goods
-    # Russia levies the ЕТТ's duties on are ПП РФ от 31.07.2014 № 736's list, which Sila doesn't hold yet; the treaty is
-    # suspended for Ukraine, 410-ФЗ of 30.12.2015.)
+    # in force for Tajikistan from 19.03.2016, for Moldova from 09.12.2012 (the CIS's register). No list to read: every
+    # line at 0, but Moldova's goods of the headings ПП РФ от 31.07.2014 № 736 lists, on which Russia levies the ЕТТ's
+    # rates (its 0 % footnotes lapsed on 31.03.2021, ПП № 2237 of 23.12.2020; the list's headings unchanged by its
+    # amendments, the last ПП № 758 of 26.04.2022). The treaty is suspended for Ukraine (410-ФЗ of 30.12.2015).
     "TJ": {"file": None, "law": "cis-fta-2011", "agreement": "cis-origin-2009", "from": "2016-03-19", "rest": 0, "certificate": "СТ-1",
            "wording": "Договор о зоне свободной торговли от 18.10.2011, ст. 2, приложение 1, часть I (Российская Федерация — изъятий в отношении Таджикистана нет)", "conditions": []},
+    "MD": {"file": None, "law": "cis-fta-2011", "agreement": "cis-origin-2009", "from": "2012-12-09", "rest": 0, "certificate": "СТ-1",
+           "wording": "Договор о зоне свободной торговли от 18.10.2011, ст. 2; ставки ЕТТ ЕАЭС на товары по перечню постановления Правительства РФ от 31.07.2014 № 736 (в ред. постановления от 26.04.2022 № 758)", "conditions": [],
+           "ett": ["0201", "0203", "0207", "07", "0808", "0809", "1001", "1003", "1004", "1005", "1102", "1104", "120600", "1701", "2005",
+                   "220300", "2204", "2208", "9403"]},
     "UZ": {"file": None, "law": "cis-fta-uz-2013", "agreement": "cis-origin-2009", "from": "2014-05-16", "rest": 0, "certificate": "СТ-1",
            "wording": "Протокол от 31.05.2013 о применении Договора между его Сторонами и Республикой Узбекистан, приложение 1, часть I, п. 1", "conditions": []},
 }
@@ -241,7 +246,7 @@ if __name__ == "__main__":
     fta, unread = {}, {}
     for cc, a in LISTS.items():
         got = rows(f"{src}/{a['file']}", a.get("years")) if a.get("file") else []
-        lst, bad, parts = {}, [], set()
+        lst, bad, parts = {c: "ETT" for c in a.get("ett", [])}, [], set()
         for r in got:
             if a.get("years"):
                 vals = [rate_of(" ".join(r["cols"].get(y, []))) for y in a["years"]]

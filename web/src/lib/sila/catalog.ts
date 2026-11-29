@@ -594,9 +594,10 @@ export const RULES: Rule[] = [
     note: b("Issued by the authorised body of the member state out of its volume of the quota for the year", "Выдается уполномоченным органом государства — члена из его объема тарифной квоты на год"),
     optional: b("0 % in place of the Common Customs Tariff's rate within the tariff quota the agreement opens for these goods: against the licence the authorised body of the member state issues out of Russia's volume for the year",
       "0 % вместо ставки ЕТТ ЕАЭС в пределах тарифной квоты, установленной соглашением для этих товаров: при наличии лицензии, выданной уполномоченным органом государства — члена из объема Российской Федерации на год") })),
-  // the CIS free trade area's certificate, for goods of Tajikistan or Uzbekistan (regulation/requirements.ts
-  // origin-fta-cis; the CIS rules of origin, regulation/fta.ts)
-  ...(["TJ", "UZ"] as const).map((cc): Rule => ({ id: `O-COO-${cc}`, layer: "origin", type: "COO", label: b("Certificate of origin, form CT-1", "Сертификат о происхождении товара формы СТ-1"), owner: "exporter", due: "before_shipping",
+  // the CIS free trade area's certificate, for goods of Tajikistan, Uzbekistan or Moldova (but those of Moldova that
+  // Government Decree 736 levies the ЕТТ's rates on; regulation/requirements.ts origin-fta-cis; the CIS rules of origin,
+  // regulation/fta.ts)
+  ...(["TJ", "UZ", "MD"] as const).map((cc): Rule => ({ id: `O-COO-${cc}`, layer: "origin", type: "COO", label: b("Certificate of origin, form CT-1", "Сертификат о происхождении товара формы СТ-1"), owner: "exporter", due: "before_shipping",
     when: { trigger: { all: [{ fta: true }, { country: [cc] }] } }, law: ["origin-fta-cis"], active: true,
     source: b("Treaty on a Free Trade Area of 18 October 2011 (CIS), Art. 2; the CIS rules of origin of 20 November 2009, 5.1, 6.1–6.4", "Договор о зоне свободной торговли от 18.10.2011 (СНГ), ст. 2; Правила определения страны происхождения товаров в СНГ (Соглашение от 20.11.2009), пп. 5.1, 6.1–6.4"),
     note: b("For the CIS free trade regime: the original certificate on form CT-1 from the authorised body of the goods' state; for goods of that origin worth no more than USD 5,000 in one consignment, a declaration of origin will do. Sold between residents of the states party to the rules", "Для режима свободной торговли СНГ: оригинал сертификата формы СТ-1 уполномоченного органа государства происхождения; для товаров этого происхождения стоимостью не более 5 000 долларов США в одной партии достаточно декларации о происхождении товара. Поставка между резидентами государств — участников Соглашения о Правилах") })),

@@ -602,6 +602,19 @@
   ]
  },
  {
+  "id": "ru-pp-736-2014",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001201407310006",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "ru-pp-372-2009",
   "expect": 2,
   "sources": [

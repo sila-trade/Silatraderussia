@@ -53,7 +53,7 @@ describe("the agreements as the tariff holds them", () => {
   const readable = (r: FtaRate) => r === "ETT" || typeof r === "number" || (Array.isArray(r) ? (r[1] ? !!specificOf(r[0], r[1]) : r[0] !== null) : r.discount > 0 && r.discount < 100);
 
   it("holds the five agreements in force, each with its decision and agreement in the library, and every rate read", () => {
-    expect(Object.keys(fta).sort()).toEqual(["AE", "IR", "MN", "RS", "TJ", "UZ", "VN"]);
+    expect(Object.keys(fta).sort()).toEqual(["AE", "IR", "MD", "MN", "RS", "TJ", "UZ", "VN"]);
     for (const [cc, a] of Object.entries(fta)) {
       expect(INSTRUMENT[a.law], `${cc} decision`).toBeDefined();
       expect(INSTRUMENT[a.agreement], `${cc} agreement`).toBeDefined();
@@ -124,13 +124,25 @@ describe("the duty under an agreement", () => {
 });
 
 describe("the CIS free trade area", () => {
-  it("sets no duty on goods of Tajikistan and, under its protocol, Uzbekistan; none either way on goods of a state the treaty is suspended for", () => {
+  it("sets no duty on goods of Tajikistan and, under its protocol, Uzbekistan; the ЕТТ's on goods of a state the treaty is suspended for", () => {
     expect(dutyLine(line("1522001000", { origin: "UZ" }), RUB, false, on("2026-11-29"))).toMatchObject({ rate: 0, free: true, fta: { country: "UZ", certificate: "СТ-1" } });
     expect(dutyLine(line("1522001000", { origin: "TJ" }), RUB, false, on("2026-11-29")).fta?.country).toBe("TJ");
     expect(dutyLine(line("1522001000", { origin: "TJ" }), RUB, false, on("2016-03-18")).fta).toBeUndefined();
-    // (Ukraine: suspended, 410-ФЗ; Moldova: Russia's duties on the goods ПП РФ № 736 lists, not held yet)
+    // (Ukraine: suspended, 410-ФЗ)
     expect(dutyLine(line("1522001000", { origin: "UA" }), RUB, false, on("2026-11-29")).fta).toBeUndefined();
-    expect(dutyLine(line("1522001000", { origin: "MD" }), RUB, false, on("2026-11-29")).fta).toBeUndefined();
+  });
+
+  it("sets none on Moldova's goods but those of the headings Government Decree 736 lists, at the ЕТТ's rates", () => {
+    const md = (hs: string, day = "2026-11-29") => dutyLine(line(hs, { origin: "MD" }), RUB, false, on(day));
+    expect(md("1522001000")).toMatchObject({ rate: 0, free: true, fta: { country: "MD", certificate: "СТ-1" } });
+    // wine, tomatoes, seeds of the sunflower: the list's headings 2204, chapter 07, 1206 00, at the ЕТТ's
+    expect([md("2204217900").rate, md("2204217900").fta, md("0702000001").fta, md("1206009900").rate]).toEqual([12.5, undefined, undefined, 5]);
+    // from the day the treaty came into force for Moldova (9 December 2012, the CIS's register)
+    expect(md("1522001000", "2012-12-08").fta).toBeUndefined();
+    expect(INSTRUMENT["ru-pp-736-2014"]).toBeDefined();
+    expect(FTA_PROOF.MD.cite.rates.map((c) => c.law)).toEqual(["cis-fta-2011", "ru-pp-736-2014", "ru-pp-736-2014"]);
+    expect(item(open("MD", "1522001000"), "COO")?.rule).toBe("O-COO-MD");
+    expect(item(open("MD", "2204217900"), "COO")).toBeUndefined();
   });
 
   it("is backed by the CT-1 sold by a resident of a state party to the rules, or a declaration up to USD 5,000", () => {
@@ -261,8 +273,11 @@ describe("watched for changes (the regulation watcher)", () => {
       expect(s.rules).toEqual([`O-COO-${cc}`, `origin-fta-${cc.toLowerCase()}`]);
       expect(s.files).toBeDefined();
     }
-    for (const id of ["eec-board-36-2016", "eec-board-1-2025", "eec-board-122-2020", "eec-board-74-2026", "eec-board-113-2026", "eaeu-mn-ita-2025", "eaeu-ae-epa-2025"])
+    for (const id of ["eec-board-36-2016", "eec-board-1-2025", "eec-board-122-2020", "eec-board-74-2026", "eec-board-113-2026", "eaeu-mn-ita-2025", "eaeu-ae-epa-2025", "ru-pp-736-2014"])
       expect(SOURCES.find((x) => x.id === `law:${id}`), id).toMatchObject({ kind: "file" });
+    // Moldova's: the decree's acts of amendment, as the official portal's search for its date and number lists them
+    expect(SOURCES.find((x) => x.id === "pravo-pp-736-amendments")).toMatchObject({ kind: "file", rules: ["O-COO-MD", "origin-fta-cis"] });
+    expect(SOURCES.find((x) => x.id === "law:ru-pp-736-2014")?.rules).toContain("origin-fta-cis");
     // a list republished in a new wording is a new file's name on the page: a change, though its text reads the same
     const s = SOURCES.find((x) => x.id === "eec-fta-vn")!;
     const page = (list: string) => `<html><body><nav>Меню</nav><main><p>Преференциальные ставки пошлин, применяемые в отношении товаров, ввозимых из Социалистической Республики Вьетнам</p>

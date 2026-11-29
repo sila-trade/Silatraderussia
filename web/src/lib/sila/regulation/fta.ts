@@ -2,9 +2,9 @@ import { type Cite, cite } from "../law";
 
 // What each of the Union's free trade agreements, and the CIS free trade area, asks to prove the goods' origin for its
 // rates, as its rules of origin set it (the agreements in the corpus: eaeu-vn-fta-2015, eaeu-ir-fta-2023,
-// eaeu-rs-fta-2019, eaeu-mn-ita-2025, eaeu-ae-epa-2025, cis-fta-2011 with cis-origin-2009; read 29 November 2026). The
-// rates themselves, the day they apply from and the certificate's form are the decision on each agreement's rates, or
-// the treaty (ru-tariff.json "fta", scripts/tariff/ru/fta.py). Every proof is valid 12 months from its issue, and the
+// eaeu-rs-fta-2019, eaeu-mn-ita-2025, eaeu-ae-epa-2025, cis-fta-2011 with cis-origin-2009, and ru-pp-736-2014 for
+// Moldova's goods; read 29 November 2026). The rates themselves, the day they apply from and the certificate's form are
+// the decision on each agreement's rates, or the treaty (ru-tariff.json "fta", scripts/tariff/ru/fta.py). Every proof is valid 12 months from its issue, and the
 // goods come straight from the partner or through another country under customs control.
 
 export type FtaProof = {
@@ -57,4 +57,7 @@ export const FTA_PROOF: Record<string, FtaProof> = {
   // under its protocol (ст. 1, 2, приложение 1)
   TJ: { ...CIS, cite: { ...CIS.cite, rates: cite("cis-fta-2011", "2") } },
   UZ: { ...CIS, cite: { ...CIS.cite, rates: [...cite("cis-fta-uz-2013", "1", "2"), ...cite("cis-fta-2011", "2")] } },
+  // Moldova's goods too, but those of the headings on which Russia levies the ЕТТ's rates (ПП РФ от 31.07.2014 № 736,
+  // п. 1 and its list)
+  MD: { ...CIS, cite: { ...CIS.cite, rates: [...cite("cis-fta-2011", "2"), ...cite("ru-pp-736-2014", "D1", "A1")] } },
 };

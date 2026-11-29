@@ -83,9 +83,8 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
    are stored in Russia. With it: a Russian legal entity, Russian counsel on sanctions, qualified electronic signatures
    (КЭП, Federal Law 63-ФЗ) beside Sila's own signing, and the duties customs and banks set for their vendors (Federal
    Law 325-ФЗ on critical information infrastructure).
-5. **The reader's gaps:** a rail waybill (SMGS/CIM) is read for its number and date only, though its form now asks its
-   stations and its wagons or containers (`web/src/lib/sila/doc-fields.ts`): the reader should read them too; photos lose a
-   form's small labels to blur (full perspective correction next); iPhone HEIC photos are not taken at upload.
+5. **The reader's gaps:** photos lose a form's small labels to blur (full perspective correction next); iPhone HEIC
+   photos are not taken at upload.
 6. **Checks against official registers**, each a fixed rule on a code: a certificate's or declaration's registration in
    the register of the accreditation service (number, term, applicant, status), a company's ИНН and ОГРН in the tax
    service's register, a certification body's accreditation, a veterinary certificate in Rosselkhoznadzor's systems, a
@@ -219,26 +218,23 @@ another market: no legalisation, no chamber's attestation, no other country's cu
 | No file could be opened by rail, one of Russia's main routes from China | the platform had sea, air and road only | rail as a mode of its own (`docs/build/RAIL.md`): the rail crossings at Zabaikalsk, Pogranichny and Naushki and Moscow's stations inland (КТО codes), the СМГС consignment note (ст. 15, 22) asked from whoever books, no delivery order (ст. 26), the documents with the train, a station inland in customs transit with the note as its transit declaration (ТК ЕАЭС ст. 105, 143–146), the stations from UN/LOCODE's rail terminals, the Incoterms rules for any mode, its own words; walked through every payment and pair |
 | The СМГС's text in the library had articles 10–60 empty, and the CIS rules of origin one provision for all | the segmenter took the contents' page lines for articles, missed letter-spaced headings, and couldn't open a section's points | contents lines dropped, «С т а т ь я» read, a section opens its points: both rebuilt, cited by article and point |
 | Carpets' duty (5701–5705, per square metre) was read as per running metre | the tariff build dropped the ² set above the line | the build keeps it; a carpet invoiced in m² is estimated, one in running metres is left out and says why |
+| Moldova's goods were estimated at the full rate | Russia's exceptions to the CIS treaty for them weren't held | ПП РФ от 31.07.2014 № 736 in the library as officially published, its six amendments read (its 0 % footnotes lapsed on 31 March 2021): no duty on Moldova's goods from 9 December 2012 (the CIS's register) but the ЕТТ's on the 19 headings of its list; СТ-1 asked as for the CIS; the official portal's acts amending it watched |
+| What an agreement takes off only on a further document was said nowhere | the lists' notes and the decisions' conditions weren't read | Vietnam's sports footwear (EAV marked «Sporting footwear»), Serbia's named cheeses (СТ-2 naming the cheese in box 8), the UAE's refined bars (the authorised body's document on further processing) and the tariff quotas of Vietnam's, Iran's and Serbia's lists, with each year's volume from the Board's decisions: each offered to the importer as a document good to add, the estimate at the ЕТТ's until customs grants the 0 % |
+| A rail note's stations and wagon were typed by the sender | the reader took its number and date only | the reader takes the stations of departure and destination and the container or the wagon, the wagon's number checked by its last digit; the demo has a file by rail (SF-26-0421, Chongqing to Zabaikalsk) |
 
 **Open, in order of weight:**
 
-1. **Rail, what's left** (the mode itself is built: below). The reader takes a rail consignment note's number and date
-   only: its stations, wagons and containers are typed by the sender. The freight's place of arrival in the Union
-   through Kazakhstan (Kazakhstan's border, ТК ЕАЭС ст. 40) is the freight invoice's to state; Sila doesn't split a
-   freight invoice by border. No demo file runs by rail yet.
-2. **The rest of the CIS free trade area.** Tajikistan's and Uzbekistan's goods are applied (the treaty of 18 October
-   2011 and Uzbekistan's protocol; СТ-1 or a declaration up to USD 5,000, sold between residents of the states party to
-   the rules of origin). Still at the full rate: Moldova's goods (the treaty applies, but Russia levies the ЕТТ's duties
-   on the goods ПП РФ от 31.07.2014 № 736 lists, as amended, which needs its wording in force from pravo.gov.ru), and
-   goods under Russia's bilateral agreements with Azerbaijan, Turkmenistan and Georgia (СТ-1 under the CIS rules for
-   Azerbaijan, as the FCS applies it; their texts aren't in the library). Ukraine's: suspended (410-ФЗ of 30.12.2015).
-3. **The agreements' tariff quotas** (Vietnam's long-grain rice, Iran's and Serbia's listed goods) and their conditions
-   (Vietnam's sports footwear, Serbia's named cheeses, the UAE's refined bars) are said with the rate the list sets, not
-   estimated at the quota's or the condition's rate.
-4. **The food embargo is a warning, not a stop** (ПП РФ № 778): its exceptions (seed, pedigree animals, lactose-free
+1. **Rail, what's left** (the mode itself is built: below). The freight's place of arrival in the Union through
+   Kazakhstan (Kazakhstan's border, ТК ЕАЭС ст. 40) is the freight invoice's to state; Sila doesn't split a freight
+   invoice by border.
+2. **Russia's bilateral free trade agreements** with Azerbaijan, Turkmenistan and Georgia: their goods are estimated at
+   the full rate (СТ-1 under the CIS rules for Azerbaijan, as the FCS applies it). Their texts aren't in the library yet:
+   none was found on an official portal Sila reads (pravo.gov.ru, the CIS register). Ukraine's: suspended (410-ФЗ of
+   30.12.2015).
+3. **The food embargo is a warning, not a stop** (ПП РФ № 778): its exceptions (seed, pedigree animals, lactose-free
    dairy for diets, baby-food ingredients) are customs' and the Ministry's to apply. Kept so, on the owner's word:
    customs decides, Sila warns.
-5. **Preliminary information** is shown by road; by sea and air it is the carrier's filing (ст. 11) and the file says
+4. **Preliminary information** is shown by road; by sea and air it is the carrier's filing (ст. 11) and the file says
    nothing of it.
 
 ## 6. The way to a consolidated platform
@@ -258,5 +254,4 @@ from their issuers before the goods leave and checks them against each other (`r
 
 1. The live test environment and its own database (step 3).
 2. CI's release run (step 2).
-3. The rail waybill's further fields in the reader (section 5, open 1; step 5).
-4. Russian hosting, the legal entity and counsel (step 4).
+3. Russian hosting, the legal entity and counsel (step 4).

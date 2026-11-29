@@ -36,6 +36,8 @@ BY = re.compile(r"^(?:[Рр]ешением|[Пп]остановлением|[П�
 FORM = re.compile(r"^(?:ФОРМА|Форма)\s*(?:N|№)\s*(\d+)\b")
 POINT = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){0,2})\.\s+(\S.*)$")
 POINT_BARE = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){0,2})\.$")
+# (a point whose number OCR read up against its first word, "1.Ввести": a capital and a small letter after it)
+POINT_TIGHT = re.compile(r"^(\d{1,2})\.(?=[А-ЯЁ][а-яё])(.*)$")
 SIGNED = re.compile(r"^(?:Члены (?:Совета|Коллегии|Комиссии)|Председатель (?:Коллегии|Совета|Комиссии|Правительства)|Президент Российской Федерации|От Республики|За Республику|За Российскую Федерацию)", re.I)
 
 
@@ -62,7 +64,7 @@ def _points(lines, prefix):
     """The numbered points of a part (a decision's own text, an annex): [(start, id, marker)]."""
     out, last = [], None
     for i, l in enumerate(lines):
-        m = POINT.match(l) or POINT_BARE.match(l)
+        m = POINT.match(l) or POINT_BARE.match(l) or POINT_TIGHT.match(l)
         if not m:
             continue
         num = tuple(int(x) for x in m.group(1).split("."))
@@ -129,7 +131,7 @@ def _cut(lines, starts, chapter_of=None, whole=False):
                 chapter = (f"{chapter_of} · " if chapter_of else "") + lines[j] + (f" {nxt}" if titled else "")
                 break
         head = ARTICLE.match(lines[i])
-        point = None if head else POINT.match(lines[i])
+        point = None if head else POINT.match(lines[i]) or POINT_TIGHT.match(lines[i])
         body = ([point.group(2)] if point else []) + [l for l in lines[i + 1:end] if not CHAPTER.match(l)]
         out.append({"id": pid, "marker": lines[i] if head else mark, "chapter": chapter, "text": "\n".join(body).strip()})
     best = {}
