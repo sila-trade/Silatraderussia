@@ -1,0 +1,197 @@
+# Sila Russia: where it stands and what comes next
+
+29 November 2026. For the team taking the Russian platform forward. What runs, how well it reads and checks a
+shipment's documents, how to run everything, and the next steps in order, with what each needs.
+
+## 1. Where it stands
+
+### What runs where
+
+| What | Where | State |
+|---|---|---|
+| The demo site | Render, static site `sila-ru` (https://sila-ru.onrender.com), branch `claude/happy-euler-oet404` | Live on the branch's latest commit. Demo mode: the data lives in the browser, an uploaded document is not read |
+| The server (API, reader, database, sign-in, e-mail, PDFs, evidence ledger) | Not deployed for Russia | Runs locally and in CI only |
+| CI's release run (every walk, the browser suites, the contracts) | GitHub Actions, run by hand | Last passed on 25 November (`beea63d`); the commits since have run the core lane only (`scripts/check.sh`) |
+
+### What it knows
+
+- **Tariff and payments:** the ТН ВЭД ЕАЭС and the ЕТТ ЕАЭС (ad valorem, specific and combined duties), tariff
+  preferences (Решение Совета ЕЭК № 8 of 2017 as amended), anti-dumping measures of the EAEU register, VAT 22% and the
+  reduced 10% for medical goods (Постановление № 688), excise and the vehicles' recycling fee, customs fees.
+- **Requirements:** the checklist of an import into Russia by goods, mode, Incoterms rule and payment: conformity
+  (technical regulations' lists), veterinary and phytosanitary control, state registration, permits, labelling
+  («Честный знак»), origin certificates where a preference is claimed; the declaration (ДТ) with its boxes; transit.
+- **Law library:** the EAEU Customs Code, the Commission's and Council's decisions, Russia's federal laws and
+  Government decrees, read from the official sources (pravo.gov.ru, docs.eaeunion.org) and cited by every rule.
+- **Customs posts:** from the official classifier (КТО).
+
+### How it performs
+
+Tests: 11,908 server tests pass (types, lint, the guards, the rules core, the walks' sample); the reader alone has 411.
+
+The reader, measured field by field against what each document states (`infra/ocr/README.md`). A field is right, left
+blank, wrong but marked for the sender to check, or wrong and filled as sure, the one that must not happen.
+
+**37 documents laid out as their official forms** (EAEU certificates and declarations of conformity, state
+registration certificates, veterinary and phytosanitary certificates, СТ-1 and Chinese certificates of origin, CMR,
+SMGS, bills of lading, air waybills, Chinese invoices and packing lists, a spreadsheet invoice, contracts, transit
+declarations; 257 fields), in every format a sender uploads:
+
+| Format | Fields right | Wrong as sure |
+|---|---|---|
+| PDF with its own text | 100% | none |
+| Scan, 200 dpi JPEG | 80.9% | none |
+| A scanner's PDF | 86.4% | none |
+| Colour scan | 86.0% | none |
+| 300 dpi PNG | 87.2% | none |
+| Fax (1-bit TIFF) | 80.9% | none |
+| Multi-page TIFF | 87.2% | none |
+| Phone photo (JPEG / WebP / with EXIF orientation) | 70.8% / 65.4% / 64.2% | none |
+| A page fed in sideways / upside down | 83.7% / 79.8% | none |
+
+The reader is fixed rules over the text (a PDF's own, or Sila's OCR: Tesseract's Russian and English models, inside
+the app); no generative model fills a field. What it isn't sure of goes to the sender to check.
+
+## 2. How to run things
+
+```
+bash scripts/check.sh                       # before every commit: types, lint, guards, the server's core tests
+bash scripts/check.sh --db                  # with the database tests (Postgres and Keycloak running)
+cd server
+npm run reader-forms-ru -- <dir>            # the 37 documents as their forms print them, with what each states
+npm run reader-formats -- <dir> <out>       # each made into every upload format (scans, fax, TIFF, photos, turned)
+npm run reader-samples-ru -- <dir>          # 28 more Russian documents, three ways each
+READER_OCR=local npm run reader-eval -- <dir>   # read a labelled directory, field by field, with a report
+npx vitest run test/reader*.test.ts         # the reader's tests (the forms' text is a fixture: every field checked)
+```
+
+## 3. Next steps, in order
+
+1. **Simulated runs instead of real documents.** No real documents are available, so whole shipments are generated
+   from the public templates of each document (the official forms above, and the layouts suppliers, carriers and
+   chambers publish), run through the real reader, the readings taken as the senders' entries, and the platform's own
+   checks run on the file: a clean shipment must pass, and each planted defect (packages or weights that disagree, a
+   wrong code, Incoterms rule or consignee, an expired certificate, an invoice that doesn't add up) must be caught by
+   its check. Every defect found is fixed where it starts, in the rules core or the reader, never around it, and held
+   by a test. How to build and run them: section 4.
+2. **CI's release run on the latest commit** (about 30 minutes of Actions time): every walk, the browser suites and the
+   contracts. Nothing goes to a live server that hasn't passed it.
+3. **A live Russian test environment**, test data only: the server with the reader and OCR, sign-in (Keycloak), its own
+   database (never a database another platform uses), e-mail. Then a full file can be run by every party, uploads read.
+   Needs the owner's OK for the hosting and the database.
+4. **Russian hosting before any real company's data.** Federal Law 152-ФЗ art. 18(5): Russian citizens' personal data
+   are stored in Russia. With it: a Russian legal entity, Russian counsel on sanctions, qualified electronic signatures
+   (КЭП, Federal Law 63-ФЗ) beside Sila's own signing, and the duties customs and banks set for their vendors (Federal
+   Law 325-ФЗ on critical information infrastructure).
+5. **The reader's gaps:** a rail waybill (SMGS/CIM) is read for its number and date only, as its form asks: adding its
+   stations, wagon, packages and weight is a decision on the form (`web/src/lib/sila/doc-fields.ts`); photos lose a
+   form's small labels to blur (full perspective correction next); iPhone HEIC photos are not taken at upload.
+6. **Checks against official registers**, each a fixed rule on a code: a certificate's or declaration's registration in
+   the register of the accreditation service (number, term, applicant, status), a company's ИНН and ОГРН in the tax
+   service's register, a certification body's accreditation, a veterinary certificate in Rosselkhoznadzor's systems, a
+   declaration's status with customs. Some need an access agreement; each is listed with its source before it is built.
+7. **What Russia already mandates, joined rather than replaced:** electronic transport documents (ГИС ЭПД, Federal Law
+   140-ФЗ) through an accredited operator, read instead of scans; sign-in through ЕСИА (the demo's button is not
+   connected yet); the declaration sheet exported to the declarants' software (Альта-ГТД, Контур.Декларант) instead of
+   copied by hand.
+8. **The open reviews:** every screen of every configuration walked; the procedure checked against Russian practice
+   step by step; each check's legal sentence; who may declare; the Russian routes in the demo; the law library's gaps by
+   import step.
+
+## 4. Simulated runs: how to build and run them
+
+None has been run yet. The routes and the chain below were read off the code on 29 November. Put the harness in
+`server/scripts/simulate-runs.ts`, with an npm script beside `reader-eval`.
+
+**What a run is.** One shipment opened in the demo world. Every document it asks for is generated from a public template
+and read by the real reader. Each is then sent the way its sender would send it, and the file's checks are compared with
+the defect that was planted.
+
+**The world.** `seed(AT)` from `@core/seed`, with `setEnv({ fabricate: false, sandbox: true, now })` and the tariff
+loaded (`installServerEnv()`, `loadTariffFile(tariffPath())`), as `server/test/manual12.test.ts` sets it up. The
+importer is `gorizont` (ООО «Горизонт Трейд», ОГРН 1187746512348), the supplier `ningbo`, the broker `tpartner`. Open
+the file with `COMMANDS.createShipment`, then `COMMANDS.acceptShipment` by the broker.
+
+**The routes and what each asks for** (code 9405420039, on open account, from China):
+
+| Route | `createShipment` | Documents asked for (who sends them) |
+|---|---|---|
+| Sea | `mode: "sea", post: "spb", incoterm: "CIF Saint Petersburg", billKind: "swb"` | INV, PROFORMA, BL (a sea waybill), INSCERT (ningbo); CONTRACT, MANDATE, COC (gorizont); DO (tpartner) |
+| Air | `mode: "air", post: "airport", incoterm: "CPT Moscow"` | INV, PROFORMA, AWB (ningbo); CONTRACT, MANDATE, COC (gorizont); DO (tpartner) |
+| Road | `mode: "land", post: "pogranichny", incoterm: "DAP Moscow"` | INV, PROFORMA, CMR (ningbo); CONTRACT, MANDATE, COC (gorizont) |
+
+None of the three asks for a packing list.
+
+**The documents.** Build each one from the templates in `server/scripts/reader-forms-ru.mjs`: the certificate of
+conformity on its Decision 293 form, the CMR's 24 boxes, IATA's air waybill, a carrier's bill of lading, a Chinese
+supplier's invoice. Fill them with the file's own parties, goods and dates, and render them to PDF with Playwright. Then
+make the upload formats with the functions in `server/scripts/reader-formats.mjs`: at least `pdf`, `scan` and `photo`.
+Keep what each document states beside it as its truth.
+
+**The sender, as the product has it.** Each document goes through the same chain the upload form runs
+(`web/src/components/sila/submit.tsx`, `autofill.tsx`):
+
+1. `readWithRules(type, bytes, { local: true })` (`server/src/reader/rules.ts`).
+2. `prefill(reading, 0.9)` (`server/src/reader/fields.ts`; 0.9 is `READER_CHECK_BELOW`'s default).
+3. `withReading(startEntry(type, s, st, owner), { mode: "prefill", entered, doubt, type }, parties, s.exporter)`
+   (`web/src/lib/sila/form-reading.ts`). `parties` is the file's parties under their English names, as the form passes
+   them.
+4. The simulated sender keeps every field read as sure. It types the truth into every field marked for checking or left
+   blank, and into whatever `entryMissing` still asks for. Each of these counts as the sender's work. A field read as
+   sure that differs from the truth stays wrong, and that is the defect that matters most.
+5. `entryProblem` must return null. Anything else means the form refuses to sign: record it.
+6. `COMMANDS.submitDocument(st, actor(owner), id, key, file, "link", confirmed, entryOut(entered, type, s.payment))`. A
+   transport document needs `confirmed.dates` (etd and eta); a bill of lading also needs its containers.
+7. Read `checks` on the file.
+
+**What to plant.** One defect per run, each beside a clean run of the same route, with the check (`engine.ts`) that must
+catch it:
+
+| Defect | Check that must fail |
+|---|---|
+| A line's amount isn't quantity × price, or the total isn't the sum of the lines | `math` |
+| The invoice is on another Incoterms rule than the deal (FOB Ningbo on a CIF file) | `terms` |
+| A code that isn't in the ТН ВЭД | `hs` |
+| The transport document's packages or gross weight differ from the invoice's | `weights` |
+| The waybill, CMR or air waybill names another consignee | `consignee` |
+| The certificate expires before arrival | `validity` |
+| An air waybill or container number with a wrong check digit | `references` |
+| The invoice's goods are under another code than the one the file declares | `declared` |
+
+A clean run must have no check that fails or warns because of a document. A planted run must fail its own check, name
+the document, and fail nothing else.
+
+**The report.** For each format: the fields read right, marked for checking, and wrong as sure; the fields the sender had
+to type; the refusals; and for each run, the checks expected against the checks got.
+
+**Fixing at the root.** Each wrong outcome is fixed where it starts, never in the harness: the reader
+(`server/src/reader/rules.ts`, `engine.ts`), the form's table (`web/src/lib/sila/doc-fields.ts`), or the check
+(`engine.ts`). Each fix gets a test in `server/test/` that holds it, then `bash scripts/check.sh`.
+
+**Two things to check first.** Both were found by reading the code, not by a run:
+
+- `withReading` matches a consignee by its Latin letters only (`form-reading.ts`, `party()`), against the parties'
+  English names. A CMR or waybill that names the consignee in Russian (ООО «Горизонт Трейд») matches no party, so the
+  sender has to pick the consignee by hand on every such document.
+- With no packing list asked for, whether the invoice carries the weights the `weights` check compares with the
+  transport document.
+
+## 5. The way to a consolidated platform
+
+What Russia has before arrival works on data the carrier or the declarant declares; none receives the trade documents
+from their issuers before the goods leave and checks them against each other (`research/notes/15_ext_russia_market.md`
+§9). That is the gap Sila fills.
+
+| Stage | What | Gate to the next |
+|---|---|---|
+| 1. Documents | Importers and brokers run real files through Sila: documents from their issuers, read, checked before arrival, a declaration sheet ready | Real files in daily use at a few brokers |
+| 2. Data for customs | Verified document packs before arrival, beside customs' own automation (FCS Orders 455 and 640 of 2026; the strategy's 100% of operations automated by 2030) | A pilot with a customs office or an electronic declaration centre |
+| 3. Flow | Electronic transport documents, the conformity and veterinary registers, banks (letters of credit), rail from China | Sila is how a lane's parties exchange documents |
+| 4. Core | Sila as the operator under an agreement with the state, as the labelling operator (ЦРПТ) is: a rule for every import | A public-private agreement |
+
+## 6. Decisions the owner holds
+
+1. The live test environment and its own database (step 3).
+2. CI's release run (step 2).
+3. A rail waybill's further fields (step 5).
+4. Russian hosting, the legal entity and counsel (step 4).
