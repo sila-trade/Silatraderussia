@@ -13,12 +13,13 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
 | Workspace | рабочее пространство | |
 | Seat (a person's place in a company on Sila) | роль | |
 | Evidence ledger | реестр доказательств | |
-| Check (a rule Sila runs) | проверка | |
+| Check (a rule Sila runs) · passed · failed | проверка · пройдена · не пройдена | |
+| Integrity brief | аналитическая справка | |
 | Requirement | требование | |
 | Checklist (of a file's documents) | перечень документов | |
-| Request link | ссылка-запрос | |
+| Request link | ссылка на запрос | |
 | Notice · reminder | уведомление · напоминание | |
-| Overdue · due | просрочено · срок | |
+| Overdue · due | не представлен в срок · срок представления | A document is never "просрочен" or "истек": its time to be submitted has passed ("срок представления истек") |
 
 ## Parties
 
@@ -28,7 +29,8 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
 | Consignee · shipper (consignor) · notify party | грузополучатель · грузоотправитель · уведомляемая сторона | КТМ РФ; practice |
 | Freight forwarder | экспедитор | ГК РФ гл. 41 (транспортная экспедиция) |
 | Carrier · shipping line · shipping agent | перевозчик · судоходная линия · морской агент | КТМ РФ гл. VIII, XV |
-| Customs broker | таможенный представитель | ТК ЕАЭС ст. 401–405 |
+| Customs broker | таможенный представитель | ТК ЕАЭС ст. 401–405; never "брокер" on a screen |
+| Customs officer | должностное лицо таможни | ТК ЕАЭС; never "инспектор" |
 | Customs · customs officer · customs post | таможня (таможенный орган) · должностное лицо таможни · таможенный пост | ТК ЕАЭС |
 | Agency (a body that controls goods) | контролирующий орган | ТК ЕАЭС ст. 318 |
 | Bank · issuing bank · advising bank · confirming bank | банк · банк-эмитент · авизующий банк · подтверждающий банк | UCP 600 (рус. изд.); ГК РФ ст. 867–873 |
@@ -48,7 +50,8 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
 | Road consignment note (CMR) | международная товарно-транспортная накладная (CMR) | CMR |
 | Rail waybill | железнодорожная накладная (СМГС) | СМГС |
 | Transport document | транспортный (перевозочный) документ | ТК ЕАЭС ст. 2 |
-| Delivery order | деливери-ордер | Practice |
+| Delivery order | деливери-ордер (распоряжение о выдаче груза) | Practice |
+| Issue (a bill, a delivery order, a certificate) | выдать · выдача | КТМ РФ ст. 142; "выпуск" is only the customs release of goods |
 | Certificate of origin | сертификат о происхождении товара | ТК ЕАЭС ст. 29 |
 | Insurance policy · certificate | страховой полис · страховой сертификат | ГК РФ гл. 48 |
 | Certificate / declaration of conformity | сертификат соответствия · декларация о соответствии | ТР ЕАЭС; 184-ФЗ |
@@ -56,12 +59,16 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
 | Goods declaration · customs value declaration | декларация на товары (ДТ) · декларация таможенной стоимости (ДТС) | ТК ЕАЭС; Решение КТС № 257; Решение Коллегии ЕЭК № 160 |
 | Holder (of a bill) · endorsement · to endorse | держатель · индоссамент (передаточная надпись) · индоссировать | КТМ РФ ст. 146 |
 | Telex release | телекс-релиз | Practice |
+| Incoterms rule · terms of delivery | базис поставки · условия поставки (Инкотермс 2020) | ТК ЕАЭС ст. 40; practice |
+| Declaration prepared · signed · filed | подготовлена · подписана · подана | ТК ЕАЭС ст. 104, 105; a declaration is signed, never "утверждена" |
 
 ## Customs and money
 
 | English | Russian | Source |
 |---|---|---|
-| Release | выпуск товаров | ТК ЕАЭС ст. 118 |
+| Release | выпуск товаров | ТК ЕАЭС ст. 118; customs' act only |
+| Duty at stake | возможный недобор пошлины | Practice |
+| Title (to goods under a bill) | права на груз | КТМ РФ ст. 143, 146 |
 | Preliminary information (pre-arrival) | предварительная информация · до прибытия | ТК ЕАЭС ст. 11 |
 | Duty · tax · fee | таможенная пошлина · налог · таможенный сбор | ТК ЕАЭС гл. 8 |
 | Customs value | таможенная стоимость | ТК ЕАЭС гл. 5 |
@@ -84,4 +91,6 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
   values are not declined.
 - **Agreement:** a past participle that would agree with a value's gender is avoided (the impersonal "получено",
   "Документ «…» получен"), since the value it would agree with isn't known when the sentence is written.
+- **Letters:** е, never ё (as Russian business and official texts write).
+- **No calques:** no sentence starts "Потому что"; a reason follows a colon or "так как". No "значение" for a declared value ("сведения"); no "файл" for a shipment file ("досье").
 - **Numbers and dates:** as ru-RU writes them (1 234,5; 15 нояб. 2026 г.).

@@ -50,13 +50,13 @@ export const TEMPLATES = {
       ? b("Your Sila account is back on this address, and every session was signed out. Set a new password now: whoever changed your address may know the old one. The link works for one hour, once.", "Ваша учетная запись Sila снова привязана к этому адресу, все сеансы завершены. Задайте новый пароль сейчас: тот, кто изменил ваш адрес, может знать старый. Ссылка действует один час и только один раз.")
       : b("Someone asked to reset the password for this Sila account. The link works for one hour, once.", "Кто-то запросил сброс пароля для этой учетной записи Sila. Ссылка действует один час и только один раз.")],
     { url: d.url, label: b("Set a new password", "Задать новый пароль") }, d.back ? undefined : NOT_YOU),
-  invite: (d: { url: string; org: Bi; by: Bi }, lang: Lang) => render(lang, b(`${d.by.en} added you to ${d.org.en} on Sila`, `${ruOf(d.by)} добавил(а) вас в ${ruOf(d.org)} на Sila`),
+  invite: (d: { url: string; org: Bi; by: Bi }, lang: Lang) => render(lang, b(`${d.by.en} added you to ${d.org.en} on Sila`, `${ruOf(d.by)} приглашает вас в ${ruOf(d.org)} на Sila`),
     [b("Set your password to start. The link works for 7 days.", "Чтобы начать, задайте пароль. Ссылка действует 7 дней.")],
     { url: d.url, label: b("Accept and set a password", "Принять и задать пароль") }, NOT_YOU),
   // (to any company that registers from its request link, a supplier, a line, an agent or a forwarder alike: the
   // words hold for each, never "your buyers", manual run 4, M39)
   claim: (d: { url: string; org: Bi }, lang: Lang) => render(lang, b(`Your Sila account for ${d.org.en}`, `Ваша учетная запись Sila для ${ruOf(d.org)}`),
-    [b("Someone asked for a Sila account for your company from one of its request links. Open the link to set your password, and every shipment you are asked to work on in Sila then comes to one place. The link works for 7 days.", "Кто-то запросил учетную запись Sila для вашей компании по одной из ее ссылок-запросов. Откройте ссылку, чтобы задать пароль: все поставки, по которым вас попросят работать в Sila, будут собраны в одном месте. Ссылка действует 7 дней.")],
+    [b("Someone asked for a Sila account for your company from one of its request links. Open the link to set your password, and every shipment you are asked to work on in Sila then comes to one place. The link works for 7 days.", "Кто-то запросил учетную запись Sila для вашей компании по одной из ее ссылок на запросы. Откройте ссылку, чтобы задать пароль: все поставки, по которым вас попросят работать в Sila, будут собраны в одном месте. Ссылка действует 7 дней.")],
     { url: d.url, label: b("Set up the account", "Настроить учетную запись") }, NOT_YOU),
   // someone asking to join customs from a colleague's link: their address confirmed before a head sees the ask
   joinConfirm: (d: { url: string; org: Bi }, lang: Lang) => render(lang, b(`Confirm your request to join ${d.org.en} on Sila`, `Подтвердите запрос на присоединение к ${ruOf(d.org)} на Sila`),
@@ -159,13 +159,13 @@ export function workflowMail(d: { kind: MailKind; subject: Bi; body?: Bi; lines?
   // twice to confirm the money arrived, 7 November; a bank twice that the documents come once it agrees, 10 November):
   // sentence by sentence, the English deciding for both languages where they have as many
   const ask = t.ask && said ? askLeft(t.ask, said) : t.ask;
-  const foot = d.kind === "invite_broker" || d.kind === "invite_client" ? b("You get this e-mail because a company named you on Sila. If you don't know it, you can ignore this e-mail.", "Вы получили это письмо, потому что компания указала вас в Sila. Если вы ее не знаете, просто проигнорируйте письмо.")
+  const foot = d.kind === "invite_broker" || d.kind === "invite_client" ? b("You get this e-mail because a company named you on Sila. If you don't know it, you can ignore this e-mail.", "Вы получили это письмо, так как компания указала вас в Sila. Если вы ее не знаете, просто проигнорируйте письмо.")
     : d.kind === "digest" ? b("You get this e-mail once a day when there is something new for you in Sila. You can turn it off in your settings.", "Это письмо приходит раз в день, когда в Sila появляется что-то новое для вас. Его можно отключить в настройках.")
     // (what Sila is, to a party that may never have heard of it: a supplier abroad's first e-mail was a link from an
     // unknown platform, 7 November)
     // (an account is needed by a company that has one or that an eBL passes through: policy.ts worksWithoutAccount)
     : d.link ? b(`Sila is the platform this shipment's documents are handled on${d.account ? "" : ", and you need no account"}. This link is for ${d.to.en}. Sila carries documents inside the platform only: this e-mail holds the link, never a document.`, `Sila — платформа, на которой ведутся документы этой поставки${d.account ? "" : "; учетная запись вам не нужна"}. Эта ссылка предназначена для ${ruOf(d.to)}. Sila передает документы только внутри платформы: в этом письме — ссылка, а не документ.`)
-    : b("You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.", "Вы получили это письмо, потому что работаете над этим в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.");
+    : b("You get this e-mail because you work on this in Sila. Sila carries documents inside the platform only, never by e-mail.", "Вы получили это письмо, так как участвуете в этой работе в Sila. Sila передает документы только внутри платформы и никогда по электронной почте.");
   // (the box's arrival row is left out when the event's own line gives the arrival date: "New dates", "Arrived 15 Nov",
   // then "Arrived: the Big Port of Saint Petersburg · 15 Nov 2026" under it, audit 15 November)
   const arrivalSaid = !!said && /\barriv(?:es|ed|ing)\b[^.]*\b\d{1,2} [A-Z][a-z]{2}\b/i.test(said.en);
