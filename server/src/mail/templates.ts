@@ -72,7 +72,7 @@ export const TEMPLATES = {
     [b(`Code: ${d.code}`, `Код: ${d.code}`),
       b(`Someone signing for ${d.org.en} in Sila asked for it. Type it where you are signing. It works for 10 minutes, once.`, `Его запросил сотрудник, подписывающий от имени ${ruOf(d.org)} в Sila. Введите код там, где вы подписываете. Код действует 10 минут и только один раз.`)], null,
     // (anyone signing on a link gets it: a supplier, a forwarder, a line or a bank; a supplier read "at your bank", 7 November)
-    b("If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.", "Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой-запросом владеет кто-то другой. Сообщите в Sila.")),
+    b("If no one at your company is signing in Sila now, don't share this code: someone else has your request link. Tell Sila.", "Если сейчас никто в вашей компании не подписывает документы в Sila, никому не сообщайте этот код: вашей ссылкой на запрос владеет кто-то другой. Сообщите в Sila.")),
   emailChange: (d: { url: string; name: string }, lang: Lang) => render(lang, b("Confirm your new e-mail address", "Подтвердите новый адрес электронной почты"),
     [b(`Hello ${d.name}, open the link to make this your Sila address. Until then nothing changes. The link works for 24 hours.`, `Здравствуйте, ${d.name}! Откройте ссылку, чтобы сделать этот адрес адресом вашей учетной записи Sila. До этого ничего не изменится. Ссылка действует 24 часа.`)],
     { url: d.url, label: b("Confirm the new address", "Подтвердить новый адрес") }, NOT_YOU),

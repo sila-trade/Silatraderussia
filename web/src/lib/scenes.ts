@@ -41,7 +41,7 @@ export const SCENES = {
   checks: { title: { en: "Checks on a file", ru: "Проверки досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "checks", as: IMPORTER, height: 620 },
   shipments: { title: { en: "An importer's shipments", ru: "Поставки импортера" }, page: "trade/shipments", as: IMPORTER, height: 520 },
   "shipments-forwarder": { title: { en: "A forwarder's shipments", ru: "Поставки экспедитора" }, page: "trade/shipments", as: FORWARDER, height: 460 },
-  request: { title: { en: "A supplier's request link", ru: "Ссылка-запрос поставщика" }, page: "request", params: { t: "t-0412" }, height: 620 },
+  request: { title: { en: "A supplier's request link", ru: "Ссылка на запрос поставщика" }, page: "request", params: { t: "t-0412" }, height: 620 },
   desk: { title: { en: "A broker's client files", ru: "Досье клиентов таможенного представителя" }, page: "broker/home", as: BROKER, height: 600 },
   declaration: { title: { en: "A declaration sheet", ru: "Лист декларации" }, page: "broker/declaration", params: { id: "SF-26-0398" }, as: BROKER, height: 640 },
   package: { title: { en: "A filing package", ru: "Пакет для подачи" }, page: "broker/package", params: { id: "SF-26-0398" }, as: BROKER, height: 600 },

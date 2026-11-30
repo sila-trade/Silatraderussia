@@ -200,7 +200,7 @@ const SAID: Record<string, Bi> = {
   no_company: { en: "This company isn't on Sila.", ru: "Этой компании нет в Sila." },
   company_suspended: { en: `Sila has suspended this company. Write to ${CONTACT}.`, ru: `Sila приостановила работу этой компании. Напишите на ${CONTACT}.` },
   not_for_this_workspace: { en: "Your company can't take this step.", ru: "Ваша компания не может выполнить этот шаг." },
-  not_from_a_link: { en: "This step is taken signed in to Sila, not from a request link.", ru: "Этот шаг выполняется после входа в Sila, а не по ссылке-запросу." },
+  not_from_a_link: { en: "This step is taken signed in to Sila, not from a request link.", ru: "Этот шаг выполняется после входа в Sila, а не по ссылке на запрос." },
   outside_the_link: { en: "This link covers only its own shipment.", ru: "Эта ссылка относится только к своей поставке." },
   register_first: { en: "This shipment's transport document is an electronic bill of lading (eBL): register your company on Sila from this link first.", ru: "Транспортный документ этой поставки — электронный коносамент (eBL): сначала зарегистрируйте свою компанию в Sila по этой ссылке." },
   bank_by_contact: { en: `Sila's team opens a bank's account on Sila. Write to ${CONTACT}.`, ru: `Учетную запись банка в Sila открывает команда Sila. Напишите на ${CONTACT}.` },
