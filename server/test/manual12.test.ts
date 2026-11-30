@@ -684,8 +684,8 @@ describe("a brokerage invited by e-mail is waited on to register first, on the l
 describe("a certificate of origin's issuer is asked as its form has it (D629, manual run 3)", () => {
   it("a certificate on form A's issuer is the authorised body, a declaration of origin's the exporter, a general one's a chamber or authority", async () => {
     const { originIssuerLabel } = await import("@core/entry-ui");
-    expect(originIssuerLabel("a").ru).toBe("Выдан (уполномоченный орган)");
-    expect(originIssuerLabel("declaration").ru).toBe("Оформлена (производитель, продавец или отправитель)");
+    expect(originIssuerLabel("a").ru).toBe("Кем выдан (уполномоченный орган)");
+    expect(originIssuerLabel("declaration").ru).toBe("Кем оформлена (производитель, продавец или отправитель)");
     // a general certificate: a chamber or a government authority, as its country has it (manual run 14, M156)
     expect(originIssuerLabel("general").en).toBe("Issued by (the chamber or authority)");
     expect(originIssuerLabel(undefined).en).toBe("Issued by (the chamber or authority)");
