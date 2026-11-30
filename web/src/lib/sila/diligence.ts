@@ -53,7 +53,7 @@ export function findingOf(c: DdCheck, o?: Org): { title: Bi; lines: Bi[]; means?
     if (c.freeMail) return { title: b("Writes from a free mail service", "Пишет с бесплатного почтового сервиса"), lines: [fragment(msg("diligence.findingOf.5", { domain: { code: `${domain}` } }))],
       means: b("The address doesn't show the company is who it says it is.", "Адрес не подтверждает, что компания та, за кого себя выдает.") };
     if (c.reserved) return { title: b("E-mail address no company can hold", "Адрес, которым не может владеть ни одна компания"), lines: [fragment(msg("diligence.findingOf.6", { domain: { code: `${domain}` } }))],
-      means: b("The address is made up.", "Адрес выдуман.") };
+      means: b("The address is made up.", "Адрес вымышленный.") };
     if (c.exists === false) return { title: b("E-mail domain doesn't exist", "Почтовый домен не существует"), lines: [fragment(msg("diligence.findingOf.7", { domain: { code: `${domain}` } }))],
       means: b("The address can't be the company's.", "Адрес не может принадлежать компании.") };
     if (c.throwaway) return { title: b("E-mail on a throwaway service", "Почта на одноразовом сервисе"), lines: [renderBi(msg("diligence.findingOf.8", { domain: { code: `${domain}` }, throwaway: { code: `${c.throwaway}` } }))],
@@ -240,7 +240,7 @@ export function paperText(paper: keyof typeof DOC, finding: PaperFinding, detail
   const n = DOC[paper]?.name ? b(bare(DOC[paper].name.en), bare(ruOf(DOC[paper].name))) : b(paper);
   switch (finding) {
     case "made": return b(`The ${lower(n.en)} given is a file Sila made, not one its issuer issued`, `Представленный документ «${ruOf(n)}» — файл, созданный Sila, а не выданный его эмитентом`);
-    case "copied": return b(`The ${lower(n.en)} given is the same file another company gave Sila first`, `Представленный документ «${ruOf(n)}» — тот же файл, который раньше представила Sila другая компания`);
+    case "copied": return b(`The ${lower(n.en)} given is the same file another company gave Sila first`, `Представленный документ «${ruOf(n)}» — тот же файл, который ранее представила в Sila другая компания`);
     case "old": return b(`The ${lower(n.en)} given was issued more than six months ago${detail ? ` (${detail})` : ""}`, `Представленный документ «${ruOf(n)}» выдан более шести месяцев назад${detail ? ` (${detail})` : ""}`);
   }
 }
@@ -248,7 +248,7 @@ export function paperText(paper: keyof typeof DOC, finding: PaperFinding, detail
 export function paperNote(finding: PaperFinding): Bi {
   switch (finding) {
     case "made": return b("A file Sila made, not one its issuer issued", "Файл, созданный Sila, а не выданный его эмитентом");
-    case "copied": return b("The same file another company gave Sila first", "Тот же файл, который раньше представила Sila другая компания");
+    case "copied": return b("The same file another company gave Sila first", "Тот же файл, который ранее представила в Sila другая компания");
     case "old": return b("Issued more than six months ago", "Выдан более шести месяцев назад");
   }
 }
@@ -267,7 +267,7 @@ const domainFail = (o: Org, c: DdCheck): Bi => {
 export const RULES: { refuse: Bi[]; confirm: Bi[]; review: Bi[] } = {
   refuse: [
     b("An e-mail domain reserved for examples, one that doesn't exist, or one whose mail goes to a throwaway mail service", "Почтовый домен, зарезервированный для примеров, несуществующий или с почтой на одноразовом сервисе"),
-    b("Papers Sila made, or the same file another company gave first", "Документы, созданные Sila, или тот же файл, который раньше представила другая компания"),
+    b("Papers Sila made, or the same file another company gave first", "Документы, созданные Sila, или тот же файл, который ранее представила другая компания"),
     b("A paper whose number isn't the one registered, or one out of date; a registration or licence another company on Sila holds", "Документ с номером, не совпадающим с зарегистрированным, или с истекшим сроком действия; регистрация или лицензия, которую в Sila имеет другая компания"),
     b("A registration number not in its register's form (Saudi Arabia, China, the UK), or not on the registry extract given", "Регистрационный номер не в формате реестра (Саудовская Аравия, Китай, Великобритания) или отсутствующий в представленной выписке из реестра"),
     b("An account number that fails its check digits, is SWIFT's example IBAN, or isn't on the bank's letter; a SWIFT code in another country than the IBAN", "Номер счета, не проходящий проверку контрольных цифр, являющийся примером IBAN от SWIFT или отсутствующий в письме банка; код SWIFT в другой стране, чем IBAN"),
