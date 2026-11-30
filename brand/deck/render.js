@@ -1,6 +1,6 @@
 // Prints deck.html to a 1920x1080-per-page PDF with Chromium, plus PNG previews of every slide.
 // Run from this folder: NODE_PATH=$(npm root -g) node render.js [--previews]; DECK=plan prints plan.html (the business plan),
-// DECK=plan-ar its Arabic (plan-ar.html, from DECK_LANG=ar python3 build_plan.py), DECK=plan-ru the plan for Russia (plan-ru.html, from build_plan_ru.py); DECK=gov and DECK=gov-ar the deck for government, DECK=broker and DECK=broker-ar the deck for customs brokers, DECK=timeline and DECK=timeline-ar the action plan
+// DECK=plan-ar its Arabic (plan-ar.html, from DECK_LANG=ar python3 build_plan.py), DECK=plan-ru the plan for Russia (plan-ru.html, from build_plan_ru.py); DECK=plan-kw the plan for Kuwait in the same form (plan-kw.html, from build_plan_kw.py); DECK=gov and DECK=gov-ar the deck for government, DECK=broker and DECK=broker-ar the deck for customs brokers, DECK=timeline and DECK=timeline-ar the action plan
 // Every deck keeps Chromium's own text, so it selects line by line as it reads, and each wrapped paragraph is one text
 // object, as a word processor writes it (onebox.py). copyable() below, which redrew wrapped paragraphs as outlines under
 // one invisible line, made a paragraph select only as a whole: COPY_WHOLE=1 still turns it on for a deck.
@@ -150,7 +150,7 @@ async function wrapped(page) {
   await page.goto("file://" + path.join(here, `${deck}.html`), { waitUntil: "load" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(500);
-  const out = path.join(here, { plan: "Sila-Business-Plan.pdf", "plan-ar": "Sila-Business-Plan-AR.pdf", gov: "Sila-for-Government.pdf", "gov-ar": "Sila-for-Government-AR.pdf", broker: "Sila-for-Brokers.pdf", "broker-ar": "Sila-for-Brokers-AR.pdf", timeline: "Sila-Timeline.pdf", "timeline-ar": "Sila-Timeline-AR.pdf", "plan-ru": "Sila-Business-Plan-RU.pdf" }[deck] || "Sila-Trusted-Trade-Lane.pdf");
+  const out = path.join(here, { plan: "Sila-Business-Plan.pdf", "plan-ar": "Sila-Business-Plan-AR.pdf", gov: "Sila-for-Government.pdf", "gov-ar": "Sila-for-Government-AR.pdf", broker: "Sila-for-Brokers.pdf", "broker-ar": "Sila-for-Brokers-AR.pdf", timeline: "Sila-Timeline.pdf", "timeline-ar": "Sila-Timeline-AR.pdf", "plan-ru": "Sila-Business-Plan-RU.pdf", "plan-kw": "Sila-Business-Plan-KW.pdf" }[deck] || "Sila-Trusted-Trade-Lane.pdf");
   if (process.env.COPY_WHOLE && (deck === "plan" || deck === "gov" || deck === "broker")) await copyable(page, here);  // the copy fonts are Inter's, so the Arabic keeps Chromium's own text
   // the timeline is one page, taller than a slide: printed at its own height, its paragraphs left as printed
   const tall = /^timeline/.test(deck);
