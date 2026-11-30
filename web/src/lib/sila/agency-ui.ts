@@ -18,9 +18,9 @@ export const AG_FILE_UI = {
 } as const;
 
 export const AG_MEASURES_UI = {
-  aMeasureYouPublishIn: b("A measure you publish in a circular is recorded here, with the circular's number.", "Мера, введенная вашим циркуляром, фиксируется здесь с его номером."),
-  circular: b("Circular", "Циркуляр"),
-  fromYourCircularsSilaRecords: b("From your circulars: Sila records each with its number, and lifts it when a circular does.", "По вашим циркулярам: Sila фиксирует каждую меру с номером циркуляра и отменяет ее, когда ее отменяет новый циркуляр."),
+  aMeasureYouPublishIn: b("A measure you publish in a circular is recorded here, with the circular's number.", "Мера, введенная вашим письмом, фиксируется здесь с его номером."),
+  circular: b("Circular", "Письмо"),
+  fromYourCircularsSilaRecords: b("From your circulars: Sila records each with its number, and lifts it when a circular does.", "По вашим письмам: Sila фиксирует каждую меру с номером письма и отменяет ее, когда ее отменяет новое письмо."),
   inForce: b("In force", "Действует"),
   lifted: b("Lifted", "Отменена"),
   noMeasuresInForce: b("No measures in force", "Действующих мер нет"),

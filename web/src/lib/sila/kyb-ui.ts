@@ -13,7 +13,7 @@ export const KYB_UI = {
   anotherFile: b("Another file", "Другой файл"),
   anotherSpelling: b(", another spelling", ", другое написание"),
   bankAndSwiftCode: b("Bank and SWIFT code", "Банк и код SWIFT"),
-  chooseTheFile: b("Choose the file", "Выберите файл"),
+  chooseTheFile: b("Choose the file", "Выбрать файл"),
   confirmingThisAccountIsIn: b("Confirming this account is in the company's name", "Подтверждение того, что счет открыт на имя компании"),
   hasnTGivenWhatVerifies: b("Hasn't given what verifies it yet", "Подтверждающие документы еще не представлены"),
   hideTheMatches: b("Hide the matches", "Скрыть совпадения"),

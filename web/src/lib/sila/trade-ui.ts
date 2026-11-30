@@ -9,10 +9,10 @@ export const T_PARTNERS_UI = {
   addAnotherBrokerByIts: b("Add another broker by its e-mail", "Добавить другого таможенного представителя по адресу электронной почты"),
   addTheBroker: b("Add the broker", "Добавить таможенного представителя"),
   addYourBrokerByIts: b("Add your broker by its e-mail", "Добавить вашего таможенного представителя по адресу электронной почты"),
-  appointAgain: b("Appoint again", "Назначить снова"),
+  appointAgain: b("Appoint again", "Назначить повторно"),
   broker: b("Broker", "Таможенный представитель"),
-  carryOnWithTheNew: b("Carry on with the new shipment you started", "Продолжить начатую новую поставку"),
-  checkedBySilaAsIt: b("Checked by Sila as it registers", "Проверено Sila при регистрации"),
+  carryOnWithTheNew: b("Carry on with the new shipment you started", "Продолжить оформление начатой поставки"),
+  checkedBySilaAsIt: b("Checked by Sila as it registers", "Проверяется Sila при регистрации"),
   customsBroker: b("Customs broker", "Таможенный представитель"),
   done: b("Done", "Готово"),
   end: b("End", "Прекратить"),
@@ -31,20 +31,20 @@ export const T_PARTNERS_UI = {
   tradingPartners: b("Trading partners", "Торговые партнеры"),
   withdraw: b("Withdraw", "Отозвать"),
   yes: b("Yes", "Да"),
-  youSignTheBrokerS: b("You sign the broker's appointment now. If the broker is on Sila, the appointment reaches it at once. If not, Sila invites it, and it can accept once it has registered and Sila has verified it.", "Вы подписываете назначение таможенного представителя сейчас. Если он есть в Sila, назначение сразу дойдет до него. Если нет, Sila его пригласит, и он сможет принять назначение после регистрации и проверки Sila."),
+  youSignTheBrokerS: b("You sign the broker's appointment now. If the broker is on Sila, the appointment reaches it at once. If not, Sila invites it, and it can accept once it has registered and Sila has verified it.", "Вы подписываете назначение таможенного представителя сейчас. Если он есть в Sila, назначение сразу поступит к нему. Если нет, Sila его пригласит, и он сможет принять назначение после регистрации и проверки Sila."),
 } as const;
 
 export const T_DOCUMENTS_UI = {
   attach: b("Attach", "Приложить"),
   chooseItsShipmentFile: b("Choose its shipment file", "Выберите досье поставки"),
   document: b("Document", "Документ"),
-  from: b("From", "От"),
+  from: b("From", "Отправитель"),
   intoTheFileOf: b("Into the file of", "В досье"),
   nothingFound: b("Nothing found", "Ничего не найдено"),
   searchByDocumentNumberFile: b("Search by document, number, file or company", "Поиск по документу, номеру, досье или компании"),
   shipment: b("Shipment", "Поставка"),
   shipmentFile: b("Shipment file", "Досье поставки"),
-  when: b("When", "Когда"),
+  when: b("When", "Дата"),
 } as const;
 
 export const T_PAPERS_UI = {
@@ -52,8 +52,8 @@ export const T_PAPERS_UI = {
   askedUnder: b("Asked under", "Требуется согласно"),
   onYourAccount: b("On your account", "В вашей учетной записи"),
   upload: b("Upload", "Загрузить"),
-  uploadRenewed: b("Upload renewed", "Загрузить обновленный"),
-  yourBrokerSeesThese: b("Your broker sees these", "Ваш таможенный представитель видит это"),
+  uploadRenewed: b("Upload renewed", "Загрузить новый"),
+  yourBrokerSeesThese: b("Your broker sees these", "Эти документы видит ваш таможенный представитель"),
 } as const;
 
 export const T_TRADE_UI = {
@@ -66,7 +66,7 @@ export const T_TRADE_UI = {
 
 export const T_SHIPMENT_UI = {
   allShipments: b("All shipments", "Все поставки"),
-  itMayBelongToAnother: b("It may belong to another company.", "Возможно, он принадлежит другой компании."),
+  itMayBelongToAnother: b("It may belong to another company.", "Возможно, поставка относится к другой компании."),
   shipmentNotFound: b("Shipment not found", "Поставка не найдена"),
 } as const;
 
@@ -78,7 +78,7 @@ export const T_SHIPMENTS_UI = {
 
 export const T_BL_UI = {
   allShipments: b("All shipments", "Все поставки"),
-  itMayBelongToAnother: b("It may belong to another company.", "Возможно, он принадлежит другой компании."),
+  itMayBelongToAnother: b("It may belong to another company.", "Возможно, поставка относится к другой компании."),
   shipmentNotFound: b("Shipment not found", "Поставка не найдена"),
 } as const;
 
@@ -90,9 +90,9 @@ export const T_NAME_BROKER_UI = {
   anotherBrokerageByItsE: b("Another brokerage, by its e-mail", "Другой таможенный представитель, по адресу электронной почты"),
   brokerageSName: b("Brokerage's name", "Наименование таможенного представителя"),
   customsBrokerage: b("Customs brokerage", "Таможенный представитель"),
-  itsEMail: b("Its e-mail", "Его адрес электронной почты"),
+  itsEMail: b("Its e-mail", "Адрес электронной почты"),
   nameTheBroker: b("Name the broker", "Указать таможенного представителя"),
-  notOnSilaYetSila: b("Not on Sila yet: Sila invites it to register, and its appointment waits for it.", "Еще нет в Sila: Sila приглашает его зарегистрироваться, и назначение его ждет."),
+  notOnSilaYetSila: b("Not on Sila yet: Sila invites it to register, and its appointment waits for it.", "Еще нет в Sila: Sila пригласит его зарегистрироваться, а назначение будет ждать его ответа."),
 } as const;
 
 export const T_NAME_SUPPLIER_UI = {
@@ -100,11 +100,11 @@ export const T_NAME_SUPPLIER_UI = {
   country: b("Country", "Страна"),
   itGetsASecureLink: b("It gets a secure link and registers on Sila from it to take part in the electronic bill of lading", "Он получает защищенную ссылку и регистрируется по ней в Sila, чтобы участвовать в оформлении электронного коносамента"),
   itGetsASecureLink2: b("It gets a secure link. No account needed", "Он получает защищенную ссылку. Учетная запись не нужна"),
-  nameItAndSendThe: b("Name it and send the request", "Укажите его и отправьте запрос"),
+  nameItAndSendThe: b("Name it and send the request", "Указать поставщика и направить запрос"),
   nameYourSupplier: b("Name your supplier", "Укажите поставщика"),
   notOnSilaYet: b(" · not on Sila yet", " · еще нет в Sila"),
   supplierSCompanyName: b("Supplier's company name", "Наименование компании-поставщика"),
-  theCompanySellingYouThe: b("The company selling you the goods. It gets one request for exactly the documents this shipment needs.", "Компания, которая продает вам товары. Она получает один запрос ровно на те документы, которые нужны этой поставке."),
+  theCompanySellingYouThe: b("The company selling you the goods. It gets one request for exactly the documents this shipment needs.", "Компания-продавец. Она получит один запрос ровно на те документы, которые нужны для этой поставки."),
 } as const;
 
 export const T_APPOINT_UI = {
@@ -127,15 +127,15 @@ export const T_CLIENT_UI = {
   arrives: b("arrives", "прибывает"),
   // (a day reached reads as done, and a file with no date says so: it read "arrives not known yet", "arrives 2 days
   // ago"; audit of 15 November)
-  arrived: b("arrived", "прибыло"),
+  arrived: b("arrived", "прибыли"),
   arrivalUnknown: b("arrival not known yet", "дата прибытия пока неизвестна"),
-  from: b("From", "От"),
+  from: b("From", "Отправитель"),
   fromYou: b("From you", "От вас"),
   noOpenFiles: b("No open files.", "Открытых досье нет."),
-  overdue: b("overdue", "срок представления истек"),
-  sendACorrection: b("Send a correction", "Отправить исправление"),
-  submit: b("Submit", "Отправить"),
-  toCorrect: b("To correct", "К исправлению"),
+  overdue: b("overdue", "не представлен в срок"),
+  sendACorrection: b("Send a correction", "Направить исправление"),
+  submit: b("Submit", "Представить"),
+  toCorrect: b("To correct", "Требуется исправление"),
 } as const;
 
 export const T_PARTY_UI = {
@@ -155,8 +155,8 @@ export const T_NEXT_STEP_UI = {
   alsoWaiting: b("Also waiting", "Также ожидается"),
   confirm: b("Confirm", "Подтвердить"),
   nextStep: b("Next step", "Следующий шаг"),
-  sendThemOnAutomaticallyAs: b("Send them on automatically as they come in", "Пересылать автоматически по мере поступления"),
-  sentOnAutomaticallyAsThey: b("Sent on automatically as they come in", "Пересылаются автоматически по мере поступления"),
+  sendThemOnAutomaticallyAs: b("Send them on automatically as they come in", "Направлять автоматически по мере поступления"),
+  sentOnAutomaticallyAsThey: b("Sent on automatically as they come in", "Направляются автоматически по мере поступления"),
   text: b(", ", ", "),
   whatEachGets: b("What each gets", "Что получает каждый"),
 } as const;
@@ -173,16 +173,16 @@ export const T_PAGES_UI = {
 } as const;
 
 export const T_SEND_DOC_UI = {
-  send: b("Send", "Отправить"),
-  sendItTo: b("Send it to", "Отправить"),
-  sendTo: b("Send to…", "Отправить…"),
-  sentTheySeeItIn: b("Sent. They see it in the file and are told.", "Отправлено. Они видят его в досье и получают уведомление."),
+  send: b("Send", "Направить"),
+  sendItTo: b("Send it to", "Кому направить"),
+  sendTo: b("Send to…", "Направить…"),
+  sentTheySeeItIn: b("Sent. They see it in the file and are told.", "Направлено. Получатели видят документ в досье и получили уведомление."),
   theySeeItInThe: b("They see it in the file from now on, its later versions too, and are told.", "С этого момента они видят его в досье, включая последующие версии, и получают уведомление."),
 } as const;
 
 export const T_SEND_ELSEWHERE_UI = {
   asking: b("Asking…", "Запрос…"),
-  beforeThisEblCanLeave: b("Before this eBL can leave Sila, it needs:", "Прежде чем этот электронный коносамент сможет покинуть Sila, нужно:"),
+  beforeThisEblCanLeave: b("Before this eBL can leave Sila, it needs:", "Чтобы передать этот электронный коносамент за пределы Sila, необходимо:"),
   checkTheParty: b("Check the party", "Проверить сторону"),
   checkingTheEbl: b("Checking the eBL…", "Проверка электронного коносамента…"),
   code: b("Code", "Код"),
@@ -190,15 +190,15 @@ export const T_SEND_ELSEWHERE_UI = {
   ebl: b("eBL", "eBL"),
   platform: b("Platform", "Платформа"),
   receivingPartySCode: b("Receiving party's code", "Код принимающей стороны"),
-  sendTheEbl: b("Send the eBL", "Отправить электронный коносамент"),
-  sendToAnotherEblPlatform: b("Send to another eBL platform", "Отправить на другую платформу электронных коносаментов"),
+  sendTheEbl: b("Send the eBL", "Передать электронный коносамент"),
+  sendToAnotherEblPlatform: b("Send to another eBL platform", "Передать на другую платформу электронных коносаментов"),
   to: b("To", "Кому"),
 } as const;
 
 export const T_SHARE_LINK_UI = {
   copyLink: b("Copy link", "Скопировать ссылку"),
   linkCopied: b("Link copied", "Ссылка скопирована"),
-  sendTheLinkYourself: b("Send the link yourself", "Отправить ссылку самостоятельно"),
+  sendTheLinkYourself: b("Send the link yourself", "Направить ссылку самостоятельно"),
   share: b("Share", "Поделиться"),
 } as const;
 
@@ -206,9 +206,9 @@ export const T_CLOSE_ACCOUNT_UI = {
   access: b("Access", "Доступ"),
   closeTheAccount: b("Close the account", "Закрыть учетную запись"),
   closeTheCompanySAccount: b("Close the company's account", "Закрыть учетную запись компании"),
-  declaredAndCancelledFilesStay: b("Declared and cancelled files stay, as the record", "Задекларированные и отмененные досье сохраняются как запись"),
+  declaredAndCancelledFilesStay: b("Declared and cancelled files stay, as the record", "Досье с поданной декларацией и отмененные досье сохраняются в архиве"),
   deleteTheAccount: b("Delete the account", "Удалить учетную запись"),
-  deleteYourAccount: b("Delete your account", "Удалить вашу учетную запись"),
+  deleteYourAccount: b("Delete your account", "Удалить свою учетную запись"),
   endsForEveryoneAtThe: b("Ends for everyone at the company", "Прекращается для всех сотрудников компании"),
   files: b("Files", "Досье"),
   finishOrCancelTheseFiles: b("Finish or cancel these files first:", "Сначала завершите или отмените эти досье:"),
@@ -218,17 +218,17 @@ export const T_CLOSE_ACCOUNT_UI = {
   nothingWasDeletedYouDidn: b("Nothing was deleted: you didn't sign in again.", "Ничего не удалено: вы не вошли повторно."),
   signInAgainToDelete: b("Sign in again to delete it", "Войдите снова, чтобы удалить"),
   text: b(", ", ", "),
-  youLeaveEveryCompanyYou: b("You leave every company you work for, and your sign-in and e-mail address are deleted. Your name stays on what you did on files, as the record the law keeps.", "Вы выходите из всех компаний, в которых работаете, а ваши данные для входа и адрес электронной почты удаляются. Ваше имя остается на действиях в досье как запись, которую хранит закон."),
+  youLeaveEveryCompanyYou: b("You leave every company you work for, and your sign-in and e-mail address are deleted. Your name stays on what you did on files, as the record the law keeps.", "Вы выходите из всех компаний, в которых работаете, а ваши данные для входа и адрес электронной почты удаляются. Ваше имя сохраняется в записях о ваших действиях в досье, как того требует закон."),
 } as const;
 
 export const T_CREDIT_CANCEL_UI = {
-  agreeToCancel: b("Agree to cancel", "Согласиться на отмену"),
-  ifYouKeepItWhy: b("If you keep it, why (optional)", "Если сохраняете, укажите причину (необязательно)"),
-  keepTheCredit: b("Keep the credit", "Сохранить аккредитив"),
-  recordItCancelled: b("Record it cancelled", "Записать отмененным"),
-  recordItStanding: b("Record it standing", "Записать действующим"),
-  sendTheCancellation: b("Send the cancellation", "Отправить отмену"),
-  signAndSend: b("Sign and send", "Подписать и отправить"),
+  agreeToCancel: b("Agree to cancel", "Согласиться на аннулирование"),
+  ifYouKeepItWhy: b("If you keep it, why (optional)", "Причина отказа (необязательно)"),
+  keepTheCredit: b("Keep the credit", "Отказаться от аннулирования"),
+  recordItCancelled: b("Record it cancelled", "Отметить аннулирование"),
+  recordItStanding: b("Record it standing", "Отметить, что аккредитив действует"),
+  sendTheCancellation: b("Send the cancellation", "Направить запрос на аннулирование"),
+  signAndSend: b("Sign and send", "Подписать и направить"),
   why: b("Why", "Причина"),
   yourReference: b("Your reference", "Ваш номер"),
   yourReferenceOptional: b("Your reference (optional)", "Ваш номер (необязательно)"),
@@ -236,17 +236,17 @@ export const T_CREDIT_CANCEL_UI = {
 
 export const T_ENDING_UI = {
   by: b("by", "до"),
-  itsDecision: b("Its decision", "Его решение"),
-  itsReferenceFromItsNotice: b("Its reference, from its notice", "Его номер, из уведомления"),
+  itsDecision: b("Its decision", "Решение"),
+  itsReferenceFromItsNotice: b("Its reference, from its notice", "Номер решения из уведомления"),
   on: b("On", "Дата"),
-  recordIt: b("Record it", "Записать"),
+  recordIt: b("Record it", "Зафиксировать"),
   reference: b("Reference", "Номер"),
 } as const;
 
 export const T_GO_AHEAD_UI = {
   notNow: b("Not now", "Не сейчас"),
-  oneThingListedHereIs: b("One thing listed here is still open.", "Один пункт из перечисленных здесь еще открыт."),
-  youCanGoAheadNow: b("You can go ahead now. The file records what was open.", "Вы можете продолжить сейчас. Досье фиксирует, что было открыто."),
+  oneThingListedHereIs: b("One thing listed here is still open.", "Один пункт из перечисленных еще не закрыт."),
+  youCanGoAheadNow: b("You can go ahead now. The file records what was open.", "Продолжить можно сейчас; в досье будет отмечено, какие пункты оставались незакрытыми."),
 } as const;
 
 export const T_DOC_INLINE_UI = {
@@ -262,13 +262,13 @@ export const T_SAILING_UI = {
   noneSharedContainer: b("None: shared container", "Нет: сборный контейнер"),
   notKnownYet: b("Not known yet", "Пока неизвестно"),
   someoneElse: b("Someone else", "Другое лицо"),
-  theImporterReturnsEachOne: b("The importer returns each one empty after collecting the goods. Leave it blank for cargo in a shared container.", "Импортер возвращает каждый порожним после получения товаров. Оставьте пустым для груза в сборном контейнере."),
+  theImporterReturnsEachOne: b("The importer returns each one empty after collecting the goods. Leave it blank for cargo in a shared container.", "Импортер возвращает каждый контейнер порожним после получения товаров. Для груза в сборном контейнере оставьте поле пустым."),
 } as const;
 
 export const T_PLACE_PICKER_UI = {
   borderCrossings: b("Border crossings", "Пункты пропуска"),
   change: b("Change", "Изменить"),
-  loadingPlaces: b("Loading places…", "Загрузка мест…"),
+  loadingPlaces: b("Loading places…", "Загрузка списка мест…"),
   otherPlaces: b("Other places", "Другие места"),
   text: b(", ", ", "),
 } as const;
@@ -276,11 +276,11 @@ export const T_PLACE_PICKER_UI = {
 export const T_AUTOFILL_UI = {
   autofillFromTheDocument: b("Autofill from the document", "Заполнить по документу"),
   hideTheDocument: b("Hide the document", "Скрыть документ"),
-  readingTheDocument: b("Reading the document…", "Чтение документа…"),
+  readingTheDocument: b("Reading the document…", "Распознавание документа…"),
   showTheDocument: b("Show the document", "Показать документ"),
-  silaCouldnTReadThis: b("Sila couldn't read this file. Type its details from it.", "Sila не удалось прочитать этот файл. Введите сведения из него."),
-  silaDoesnTReadThis: b("Sila doesn't read this kind of document. Type its details.", "Sila не читает документы такого вида. Введите сведения."),
-  silaFoundNothingToFill: b("Sila found nothing to fill on this document. Type its details.", "Sila не нашла в этом документе ничего для заполнения. Введите сведения."),
+  silaCouldnTReadThis: b("Sila couldn't read this file. Type its details from it.", "Sila не удалось распознать этот файл. Введите сведения вручную."),
+  silaDoesnTReadThis: b("Sila doesn't read this kind of document. Type its details.", "Sila не распознает документы такого вида. Введите сведения вручную."),
+  silaFoundNothingToFill: b("Sila found nothing to fill on this document. Type its details.", "Sila не нашла в этом документе ничего для заполнения. Введите сведения вручную."),
   theDocumentSDetailsAs: b("The document's details, as it states them", "Сведения документа, как они в нем указаны"),
 } as const;
 
@@ -289,15 +289,15 @@ export const T_PAPER_UPLOAD_UI = {
   aShippingLineSmdgCode: b("A shipping line (SMDG code)", "Судоходная линия (код SMDG)"),
   asOnTheLicence4: b("As in the bank's details: 4 letters for the bank, RU, 2 for its city, and 3 more for a branch (SABRRUMM)", "Как в реквизитах банка: 4 буквы банка, RU, 2 — город и еще 3 — филиал (SABRRUMM)"),
   askedUnder: b("Asked under", "Требуется согласно"),
-  authorisedToSign: b("Authorised to sign", "Уполномоченные подписывать"),
+  authorisedToSign: b("Authorised to sign", "Лица с правом подписи"),
   bicSwiftCode: b("BIC (SWIFT code)", "BIC (код SWIFT)"),
   carrierCode: b("Carrier code", "Код перевозчика"),
-  chooseTheFile: b("Choose the file", "Выберите файл"),
+  chooseTheFile: b("Choose the file", "Выбрать файл"),
   document: b("Document", "Документ"),
   file: b("File", "Досье"),
   giveTheBankSBic: b("Give the bank's BIC, as in its details", "Укажите BIC банка, как в его реквизитах"),
   giveTheCarrierCode: b("Give the carrier code", "Укажите код перевозчика"),
-  itReplacesTheCurrentOne: b("It replaces the current one for your open shipments and your broker. The old one stays on the record.", "Он заменяет текущий для ваших открытых поставок и вашего таможенного представителя. Прежний остается в записи."),
+  itReplacesTheCurrentOne: b("It replaces the current one for your open shipments and your broker. The old one stays on the record.", "Новый документ заменит текущий для ваших открытых поставок и таможенного представителя. Прежний сохранится в истории."),
   legalName: b("Legal name", "Полное наименование"),
   legalNameAsOnIt: b("Legal name, as on it", "Полное наименование, как в документе"),
   leiIfItHasOne: b("LEI, if it has one", "LEI, если есть"),
@@ -306,15 +306,15 @@ export const T_PAPER_UPLOAD_UI = {
   notAValidLei: b("Not a valid LEI", "Недействительный LEI"),
   number: b("Number", "Номер"),
   onYourLinksThePerson: b("On your links, the person signing chooses their name from this list.", "По вашим ссылкам подписант выбирает свое имя из этого списка."),
-  readyToSign: b("Ready to sign.", "Готово к подписанию."),
+  readyToSign: b("Ready to sign.", "Можно подписывать."),
   registeredAddress: b("Registered address", "Юридический адрес"),
   registeredAddressAsOnIt: b("Registered address, as on it", "Юридический адрес, как в документе"),
   signAndAdd: b("Sign and add", "Подписать и добавить"),
   signAndReplace: b("Sign and replace", "Подписать и заменить"),
-  silaSReviewerChecksIt: b("Sila's reviewer checks it. It stays on your company's account, and every shipment uses it from there.", "Его проверяет проверяющий Sila. Документ хранится в учетной записи вашей компании, и каждая поставка использует его оттуда."),
+  silaSReviewerChecksIt: b("Sila's reviewer checks it. It stays on your company's account, and every shipment uses it from there.", "Документ проверит сотрудник Sila. Он хранится в учетной записи вашей компании и используется для каждой поставки."),
   useAnExampleDocument: b("Use an example document", "Использовать пример документа"),
   whoItAuthorisesToSign: b("Who it authorises to sign, one name per line", "Кого он уполномочивает подписывать, по одному имени в строке"),
-  youCarryAs: b("You carry as", "Вы перевозите как"),
+  youCarryAs: b("You carry as", "Вы выступаете как"),
 } as const;
 
 export const T_BL_SCREEN_UI = {
@@ -325,8 +325,8 @@ export const T_BL_SCREEN_UI = {
   draft: b("Draft", "Проект"),
   fillInTheForm: b("Fill in the form", "Заполните форму"),
   issue: b("Issue", "Выдать"),
-  issuedAs: b("Issued as", "Выдан как"),
-  itMayHaveExpiredOr: b("It may have expired, or the bill of lading isn't yours to issue.", "Возможно, срок истек, или выдавать этот коносамент не вам."),
+  issuedAs: b("Issued as", "Форма выдачи"),
+  itMayHaveExpiredOr: b("It may have expired, or the bill of lading isn't yours to issue.", "Возможно, срок действия ссылки истек или этот коносамент выдаете не вы."),
   nothingMoreIsNeededFrom: b("Nothing more is needed from you for it.", "От вас по ней больше ничего не требуется."),
   number: b("Number", "Номер"),
   reissue: b("Reissue", "Выдать повторно"),
@@ -335,14 +335,14 @@ export const T_BL_SCREEN_UI = {
   shipment: b("Shipment", "Поставка"),
   shippedOnBoard: b("Shipped on board", "Дата погрузки на борт"),
   signAndIssue: b("Sign and issue", "Подписать и выдать"),
-  suggested: b("suggested", "предложено"),
+  suggested: b("suggested", "рекомендуется"),
   theBillStandsAsIssued: b("The bill stands as issued. The holder reads your reason.", "Коносамент остается в выданном виде. Держатель увидит вашу причину."),
   thisLinkIsNotValid: b("This link is not valid", "Эта ссылка недействительна"),
   thisLinkNoLongerWorks: b("This link no longer works", "Эта ссылка больше не работает"),
   thisShipmentWasCancelled: b("This shipment was cancelled", "Эта поставка отменена"),
   to: b("To", "Кому"),
-  whyYouDeclineIt: b("Why you decline it", "Почему вы отклоняете"),
-  youAreNoLongerOn: b("You are no longer on this shipment, or its exchange space has closed.", "Вы больше не участвуете в этой поставке, или ее пространство обмена закрыто."),
+  whyYouDeclineIt: b("Why you decline it", "Причина отказа"),
+  youAreNoLongerOn: b("You are no longer on this shipment, or its exchange space has closed.", "Вы больше не участвуете в этой поставке, или обмен документами по ней завершен."),
 } as const;
 
 export const T_TITLES_UI = {
@@ -364,8 +364,8 @@ export const T_TITLES_UI = {
   presentedThroughYou: b("Presented through you", "Представлено через вас"),
   presentedToYou: b("Presented to you", "Представлено вам"),
   returnedBy: b("returned by", "возвращен"),
-  sentForCollectionThroughYou: b("Sent for collection through you", "Отправлено на инкассо через вас"),
-  sentToYouForCollection: b("Sent to you for collection", "Отправлено вам на инкассо"),
+  sentForCollectionThroughYou: b("Sent for collection through you", "Направлено на инкассо через вас"),
+  sentToYouForCollection: b("Sent to you for collection", "Направлено вам на инкассо"),
   surrenderItToTheCarrier: b("Surrender it to the carrier's agent for delivery", "Сдайте его агенту перевозчика для выдачи груза"),
   // (a bank holding the eBL under its credit or collection passes it on, or returns it, once it decides on the documents:
   // never to the carrier for delivery itself; manual run 15)
