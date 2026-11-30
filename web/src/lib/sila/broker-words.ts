@@ -24,27 +24,27 @@ export const orderOnly = (held: string[]) => held.length > 0 && held.every((x) =
  */
 export function declarationStatusWords(s: Shipment, { licensed, held, toPrepare, approver }: { licensed: boolean; held: string[]; toPrepare: number; approver?: Bi }): Bi | undefined {
   if (beingPrepared(s)) {
-    if (!licensed) { const n = approver ?? b("an authorised signatory", "уполномоченный сотрудник"); return renderBi(msg("broker.declarationStatusWords.1", { n: { text: n } })); }
+    if (!licensed) { const n = approver ?? b("an authorised signatory", "уполномоченное лицо"); return renderBi(msg("broker.declarationStatusWords.1", { n: { text: n } })); }
     // (the delivery order named only when nothing else holds it: never "once the delivery order is in" while documents
     // are still to come, run I)
-    return orderOnly(held) ? b("Approve and sign once the delivery order is in", "Утвердите и подпишите после поступления деливери-ордера")
-      : held.length ? b("Not ready to sign yet", "Пока не готово к подписи")
-      : !toPrepare ? b("Ready for you to approve and sign", "Готово к вашему утверждению и подписи") : renderBi(msg("broker.declarationStatusWords.2", { toPrepare: { key: (toPrepare === 1) ? "yes" : "no" }, toPrepare2: { code: `${toPrepare}` } }));
+    return orderOnly(held) ? b("Approve and sign once the delivery order is in", "Подпишите после поступления деливери-ордера")
+      : held.length ? b("Not ready to sign yet", "Еще не готова к подписанию")
+      : !toPrepare ? b("Ready for you to approve and sign", "Готова к вашему подписанию") : renderBi(msg("broker.declarationStatusWords.2", { toPrepare: { key: (toPrepare === 1) ? "yes" : "no" }, toPrepare2: { code: `${toPrepare}` } }));
   }
   // filed: the last step says so, with the customs system's number
-  return declStage(s) === "approved" ? b("Approved. File it in the customs system, then record its number", "Утверждено. Подайте в таможенной системе, затем запишите номер") : undefined;
+  return declStage(s) === "approved" ? b("Approved. File it in the customs system, then record its number", "Декларация подписана. Подайте ее в таможенную систему, затем укажите присвоенный номер") : undefined;
 }
 
 /** By sea and air the customs system files it against the delivery order, which the agent at arrival issues. */
 export const deliveryOrderFirstWords = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "mode" | "bl" | "checklist">, arrived = false): Bi => {
   const a = agentOf(st, s);
   // (once the goods are in, the order is the agent's to issue now: no "when the goods arrive")
-  return arrived ? b(`The customs system files it against the delivery order, which ${a.en} issues: approve it once the order is in.`, `Таможенная система принимает ее под деливери-ордер, который выпускает ${ruOf(a)}: утвердите после его поступления.`)
-    : b(`The customs system files it against the delivery order, which ${a.en} issues when the goods arrive: approve it once the order is in.`, `Таможенная система принимает ее под деливери-ордер, который ${ruOf(a)} выпускает по прибытии товаров: утвердите после его поступления.`);
+  return arrived ? b(`The customs system files it against the delivery order, which ${a.en} issues: approve it once the order is in.`, `Таможенная система принимает декларацию только с деливери-ордером, который выдает ${ruOf(a)}: подпишите ее после поступления ордера.`)
+    : b(`The customs system files it against the delivery order, which ${a.en} issues when the goods arrive: approve it once the order is in.`, `Таможенная система принимает декларацию только с деливери-ордером, который ${ruOf(a)} выдает по прибытии товаров: подпишите ее после поступления ордера.`);
 };
 
 /** The release, on the broker's sheet: the importer marks it, its goods and its file to close (the owner, 6 November). */
-export const releaseByImporterWords = (): Bi => b("Once customs releases the goods, the importer marks it.", "После выпуска товаров таможней импортер это отмечает.");
+export const releaseByImporterWords = (): Bi => b("Once customs releases the goods, the importer marks it.", "Когда таможня выпустит товары, импортер отметит выпуск.");
 
 /** Without the licence: the sheet goes to the brokerage's authorised signatories, who are told. */
 export const onlyLicensedWords = (approver?: Bi): Bi => renderBi(msg("broker.onlyLicensedWords.1", { approver: { text: approver ?? { en: "", ru: "" } }, approver2: { key: approver ? "yes" : "no" } }));
@@ -58,7 +58,7 @@ export const filingPackageWords = (st: Pick<State, "orgs" | "docs">, s: Shipment
   // never "Save Commercial invoice"; manual run 6, M97)
   save: (d: { id: string }) => renderBi(msg("sheet.saveDoc", { doc: { doc: d.id } }), { s, st }),
   // a record Sila made (the broker's appointment), with no file of its own: the filing package prints it (M35)
-  inPackage: b("Printed in the filing package", "Напечатано в пакете для подачи") });
+  inPackage: b("Printed in the filing package", "Включено в пакет документов для подачи") });
 
 /** The broker signs the declaration it approves. */
 export const approveTitle = (s: Pick<Shipment, "id">): Bi => renderBi(msg("broker.approveTitle.1", { id: { code: `${s.id}` } }));
@@ -66,7 +66,7 @@ export const approveTitle = (s: Pick<Shipment, "id">): Bi => renderBi(msg("broke
 /** A shipment a client asked the brokerage to take on, opened before it answers (asked-of-you.tsx): in its requests. */
 export const askedOfYouWords = (id: string) => ({
   title: renderBi(msg("broker.askedOfYouWords.1", { id: { code: `${id}` } })),
-  sub: b("Your client asked you to take it on. Accept it in your requests to open its file.", "Ваш клиент попросил вас взяться за это. Примите запрос в разделе «Запросы», чтобы открыть его досье."),
+  sub: b("Your client asked you to take it on. Accept it in your requests to open its file.", "Клиент просит вас принять эту поставку. Примите запрос в разделе «Запросы», чтобы открыть досье."),
   open: b("Open your requests", "Открыть запросы") });
 
 /** A client's past files, folded; who issues a document; when it is due (the relative day as the reader reads it). */
@@ -76,12 +76,12 @@ export const dueWords = (when: Bi): Bi => fragment(msg("broker.dueWords.1", { wh
 /** The customs system's printout the declaration number was taken from. */
 export const printoutWords = (name: string): Bi => renderBi(msg("broker.printoutWords.1", { same: { code: `${name}` } }));
 /** The estimated duty column, in the home currency. */
-export const dutyEstWords = (): Bi => b(`Duty, est. (${HOME.currency.code})`, `Пошлина, оценка (${HOME.currency.code})`);
+export const dutyEstWords = (): Bi => b(`Duty, est. (${HOME.currency.code})`, `Ориентировочная пошлина (${HOME.currency.code})`);
 /** A tariff code the brokerage used on earlier files. */
-export const usedBeforeWords = (n: number): Bi => b(`used on ${countOf("earlierFile", n).en}`, `использован в ${ruOf(countOf("earlierFile", n))}`);
+export const usedBeforeWords = (n: number): Bi => b(`used on ${countOf("earlierFile", n).en}`, `использовался в ${ruOf(countOf("earlierFile", n))}`);
 
 /** The filing package: one PDF with the check report, the values and the signed documents. */
-export const packageIntroWords = (n: number): Bi => b(`The check report, the declaration values and the ${n === 1 ? "signed document" : `${countOf("signedDocument", n).en}`}, as one PDF to attach to the declaration in the customs system.`, `Отчет о проверке, значения декларации и ${n === 1 ? "подписанный документ" : ruOf(countOf("signedDocument", n))} в одном PDF для приложения к декларации в таможенной системе.`);
+export const packageIntroWords = (n: number): Bi => b(`The check report, the declaration values and the ${n === 1 ? "signed document" : `${countOf("signedDocument", n).en}`}, as one PDF to attach to the declaration in the customs system.`, `Отчет о проверках, сведения декларации и ${n === 1 ? "подписанный документ" : ruOf(countOf("signedDocument", n))} одним PDF-файлом для приложения к декларации в таможенной системе.`);
 export const packageVerifyWords = (host: string): Bi => renderBi(msg("broker.packageVerifyWords.1", { host: { code: `${host}` } }));
 export const attachmentOfWords = (i: number, n: number): Bi => renderBi(msg("broker.attachmentOfWords.1", { i: { code: `${i}` }, n: { code: `${n}` } }));
 /** Who owes what was asked; what a client owes the brokerage; what its declarations stand at. */
@@ -95,24 +95,24 @@ export const preparedApprovedWords = (prepared: number, approved: number): Bi =>
 export function brokerNextStep(s: Shipment, st: State, me: string, now = Date.now()): { text: Bi; tone: "neutral" | "warn" | "bad" | "ok" | "mark" } {
   const k = stage(s);
   const d = declarationOf(s);
-  if (k === "declared") return releaseOf(s) ? { text: b("Released by customs", "Выпущено таможней"), tone: "ok" }
+  if (k === "declared") return releaseOf(s) ? { text: b("Released by customs", "Товары выпущены таможней"), tone: "ok" }
     : d.tempNo ? { text: renderBi(msg("broker.brokerNextStep.1", { tempNo: { code: `${d.tempNo}` } })), tone: "mark" }
-    : { text: b("Approved · file it in the customs system and record its number", "Утверждено · подайте в таможенной системе и запишите номер"), tone: "mark" };
+    : { text: b("Approved · file it in the customs system and record its number", "Декларация подписана · подайте ее в таможенную систему и укажите номер"), tone: "mark" };
   if (k === "ready") {
     // paid for through the banks: approved once the importer's bank releases the documents to it
     const bank = docsWithBank(st, s);
     const bn = bank?.bank ? st.orgs[bank.bank]?.short : undefined;
-    if (declStage(s) === "draft" && bank) return { text: b(`Approve once ${bn?.en ?? "the bank"} releases the documents`, `Утвердите после выдачи документов ${bn ? ruOf(bn) : "банком"}`), tone: "neutral" };
-    if (declStage(s) === "draft") return { text: b("Approve the declaration", "Утвердить декларацию"), tone: "ok" };
-    if (declStage(s) === "approved") return { text: b("Key into the customs system, record the number", "Внести в таможенную систему, записать номер"), tone: "ok" };
-    return { text: b("Approve and sign the declaration", "Утвердить и подписать декларацию"), tone: "ok" };
+    if (declStage(s) === "draft" && bank) return { text: b(`Approve once ${bn?.en ?? "the bank"} releases the documents`, `Подпишите, когда ${bn ? ruOf(bn) : "банк"} выдаст документы`), tone: "neutral" };
+    if (declStage(s) === "draft") return { text: b("Approve the declaration", "Подписать декларацию"), tone: "ok" };
+    if (declStage(s) === "approved") return { text: b("Key into the customs system, record the number", "Подать в таможенную систему и указать номер"), tone: "ok" };
+    return { text: b("Approve and sign the declaration", "Подписать декларацию"), tone: "ok" };
   }
   // (held by a body's ban: that body lifts it, nothing on the file to fix)
-  if (k === "held") return { text: b("Held: a body's ban covers the goods", "Задержано: товары подпадают под запрет органа"), tone: "bad" };
+  if (k === "held") return { text: b("Held: a body's ban covers the goods", "Задержано: на товары распространяется запрет контролирующего органа"), tone: "bad" };
   if (k === "problems") {
     const it = s.checklist.find((i) => sentBack(i));
     const who = it ? st.orgs[it.owner]?.short : undefined;
-    return { text: it ? b(`${docOn(s, it.type, "short").en} to fix · ${who?.en ?? ""}`, `${ruOf(docOn(s, it.type, "short"))} к исправлению · ${who ? ruOf(who) : ""}`) : b("A check failed", "Проверка не пройдена"), tone: "bad" };
+    return { text: it ? b(`${docOn(s, it.type, "short").en} to fix · ${who?.en ?? ""}`, `${ruOf(docOn(s, it.type, "short"))}: требуется исправление · ${who ? ruOf(who) : ""}`) : b("A check failed", "Проверка не пройдена"), tone: "bad" };
   }
   const mine = s.checklist.filter((i) => i.owner === me && isActionable(i, s, now));
   const others = s.checklist.filter((i) => i.owner !== me && isOpen(i));
@@ -121,7 +121,7 @@ export function brokerNextStep(s: Shipment, st: State, me: string, now = Date.no
   const first = st.orgs[owners[0]]?.short;
   const n = others.length, more = owners.length - 1;
   return {
-    text: b(`Waiting for ${countOf("document", n).en} from ${first?.en ?? ""}${more ? ` and ${more === 1 ? "1 other" : `${more} others`}` : ""}`, `Ожидается ${ruOf(countOf("document", n))} от ${first ? ruOf(first) : ""}${more ? ` и еще ${more === 1 ? "одного" : `${more}`}` : ""}`),
+    text: b(`Waiting for ${countOf("document", n).en} from ${first?.en ?? ""}${more ? ` and ${more === 1 ? "1 other" : `${more} others`}` : ""}`, `Ожидается ${ruOf(countOf("document", n))}: ${first ? ruOf(first) : ""}${more ? ` и еще ${more === 1 ? "1 сторона" : `${more}`}` : ""}`),
     tone: "neutral" };
 }
 

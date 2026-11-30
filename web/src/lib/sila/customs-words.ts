@@ -73,7 +73,7 @@ export const askSendWords = (n: number): Bi => (n === 0 ? b("Send", "Отпра�
 /** The notice customs had before arrival, in days. */
 export const noticeDaysWords = (n: number): Bi => countOf("day", n);
 /** The duty at stake across the signals, and a signal's own beside others'. */
-export const signalsStakeWords = (n: number): Bi => b(`Duty at stake: about ${fmtMoney(n, HOME.currency.code, "en")}`, `Пошлина под вопросом: около ${fmtMoney(n, HOME.currency.code, "ru")}`);
+export const signalsStakeWords = (n: number): Bi => b(`Duty at stake: about ${fmtMoney(n, HOME.currency.code, "en")}`, `Возможный недобор пошлины: около ${fmtMoney(n, HOME.currency.code, "ru")}`);
 export const signalStakeWords = (n: number): Bi => b(` · about ${fmtMoney(Math.round(n), HOME.currency.code, "en")}`, ` · около ${fmtMoney(Math.round(n), HOME.currency.code, "ru")}`);
 /** No signals: the checks still waiting for documents, or what they note. */
 export function noSignalsWords(waiting: number, checks: number, noted: Bi[]): Bi {
