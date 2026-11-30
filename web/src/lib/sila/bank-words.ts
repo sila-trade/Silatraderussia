@@ -849,7 +849,7 @@ export function nameBankWords(s: Shipment) {
 /** The importer records the release its bank gave outside Sila (bank-space.tsx RecordBankRelease). */
 export function bankReleaseWords(st: Pick<State, "orgs">, s: Shipment) {
   const bank = short(st, s.bank);
-  const given = s.mode === "sea" && (s.billKind ?? "paper") === "paper" ? b("the bill of lading endorsed to you, or its release letter", "коносамент, индоссированный в вашу пользу, или письмо о его выдаче") : b("its release letter", "письмо банка о выдаче");
+  const given = s.mode === "sea" && (s.billKind ?? "paper") === "paper" ? b("the bill of lading endorsed to you, or its release letter", "коносамент, индоссированный в вашу пользу, или письмо банка о выдаче") : b("its release letter", "письмо банка о выдаче");
   const how = s.payment === "lc" ? b("once you settled under the credit", "после вашего расчета по аккредитиву") : s.collection === "da" ? b("against your acceptance of the draft", "против вашего акцепта тратты") : b("against your payment", "против вашего платежа");
   return {
     title: renderBi(msg("bank.bankReleaseWords.1", { bank: { text: bank } })),
