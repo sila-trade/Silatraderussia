@@ -34,6 +34,7 @@ import { appointStage } from "./appoint";
 import { GoodsPicker } from "./tariff-codes";
 import { versionWords } from "@/lib/sila/doc-words";
 import { brokerTurn, checklistCard } from "@/lib/sila/checklist-card";
+import type { LeadAct } from "@/lib/sila/plan";
 import { askForWords, brokerAskWords, checklistRowWords, dropInvoiceWords, exemptionLine, exemptWords, agentPickerWords, nameAgentWords, readToConfirmWords, shareTitle } from "@/lib/sila/checklist-words";
 import { CHECKLIST_UI } from "@/lib/sila/doc-ui";
 import { UI } from "@/lib/sila/ui-words";
@@ -56,6 +57,8 @@ type Props = {
   readOnly?: boolean;
   /** "open" starts on the documents still needed, with a switch to every item. */
   initial?: "open" | "all";
+  /** the act the file's step leads with (plan.ts planBi): on the file's own page only its row's button is dark */
+  lead?: LeadAct;
 };
 
 /**
@@ -65,7 +68,7 @@ type Props = {
  * Reminders are offered only for what is due within a week and wasn't reminded today. Customs sees the same groups,
  * read-only.
  */
-export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen, onBroker, readOnly, initial = "all", card: model }: Props) {
+export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen, onBroker, readOnly, initial = "all", card: model, lead }: Props) {
   const { L, lang } = useT();
   const now = useNow();
   const [showDone, setShowDone] = useState(initial === "all");
@@ -79,7 +82,7 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
   const canRemind = party && !!onRemind && (me.ws === "broker" || me.org.id === s.importer);
   const reminded = (org: string) => remindedToday(me.st.requests, s, org, now);
   // the owner shows on a row only where no heading names it already ("Your turn", a supplier's group)
-  const row = (it: ChecklistItem, isLaterRow = false, owner = false) => <Row key={it.key} it={it} s={s} me={me} rule={rules.find((r) => r.id === it.rule)} onSubmit={onSubmit} onReturn={onReturn} onView={onView} onOpen={onOpen} onBroker={onBroker} readOnly={readOnly} lang={lang} later={isLaterRow} owner={owner} surrender={it.type === "DO" && it.owner === s.agent ? surrender : undefined} />;
+  const row = (it: ChecklistItem, isLaterRow = false, owner = false) => <Row key={it.key} it={it} s={s} me={me} rule={rules.find((r) => r.id === it.rule)} onSubmit={onSubmit} onReturn={onReturn} onView={onView} onOpen={onOpen} onBroker={onBroker} readOnly={readOnly} lang={lang} later={isLaterRow} owner={owner} surrender={it.type === "DO" && it.owner === s.agent ? surrender : undefined} lead={lead} />;
   const head = (title: string, hint?: React.ReactNode, end?: React.ReactNode) => (
     <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-b border-line bg-surface-2 px-5 py-2">
       <span className="flex flex-wrap items-baseline gap-x-2"><span className="text-[12.5px] font-semibold text-fg">{title}</span>{hint && <span className="text-[12px] text-faint">{hint}</span>}</span>
@@ -154,7 +157,7 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
             const ask = card.asks[k];
             return (
               <li key={r.id} className="flex flex-wrap items-start gap-3 px-5 py-3">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-64">
                   <div className="text-[13.5px] font-semibold text-fg">{L(r.label ?? DOC[r.type].name)}</div>
                   <p className="mt-0.5 text-[12.5px] text-muted">{L(r.optional!)}</p>
                 </div>
@@ -347,9 +350,11 @@ export function ShareAsked({ s, me, it, pick }: { s: Shipment; me: Me; it: Check
   );
 }
 
-function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, readOnly, lang, later, owner, surrender }: {
-  it: ChecklistItem; s: Shipment; me: Me; rule?: Me["st"]["rules"][number]; onSubmit?: (k: string) => void; onReturn?: (k: string) => void; onView: (d: string) => void; onOpen?: (k: string) => void; onBroker?: () => void; readOnly?: boolean; lang: Lang; later?: boolean; owner?: boolean; surrender?: string;
+function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, readOnly, lang, later, owner, surrender, lead }: {
+  it: ChecklistItem; s: Shipment; me: Me; rule?: Me["st"]["rules"][number]; onSubmit?: (k: string) => void; onReturn?: (k: string) => void; onView: (d: string) => void; onOpen?: (k: string) => void; onBroker?: () => void; readOnly?: boolean; lang: Lang; later?: boolean; owner?: boolean; surrender?: string; lead?: LeadAct;
 }) {
+  // (a dark button for the act the file's step leads with, and no other; on a page without one, each row's own)
+  const leads = (kind: LeadAct["kind"], row = false) => !lead || (lead.kind === kind && (!row || lead.keys.includes(it.key)));
   const { L } = useT();
   const waitsOnBroker = brokerTurn(me.st, s, it);
   const mine = it.owner === me.org.id && !waitsOnBroker;
@@ -394,7 +399,8 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
               ? <Select aria-label={say(CHECKLIST_UI.whoSendsIt)} value={it.owner} onChange={(e) => chooseSender(me.actor, s.id, it.key, e.target.value)} className="rounded-md border border-line bg-surface px-1.5 py-0.5 text-[12px]">
                   {suppliersOf(s).map((o) => <option key={o} value={o}>{L(me.st.orgs[o]?.short ?? { en: o })}</option>)}
                 </Select>
-              : <span className="inline-flex items-center gap-1">{mine ? <span className="font-medium text-navy-800">{say(CHECKLIST_UI.you)}</span> : unnamedIssuer(me.st, s, it) ? upperFirst(L(unnamedIssuer(me.st, s, it)!)) : <OrgLine org={me.st.orgs[it.owner]} />}</span>)}
+              : <span className="inline-flex items-center gap-1">{/* (the issuer the file doesn't name yet, for everyone: the broker it waits with doesn't issue it) */}
+                {unnamedIssuer(me.st, s, it) ? upperFirst(L(unnamedIssuer(me.st, s, it)!)) : mine ? <span className="font-medium text-navy-800">{say(CHECKLIST_UI.you)}</span> : <OrgLine org={me.st.orgs[it.owner]} />}</span>)}
             {creditCalls(it) && <span>{say(CHECKLIST_UI.forTheLetterOfCredit)}</span>}
             {/* while the agencies aren't on Sila, customs gets the goods' own documents: the agency each is for */}
             {me.ws === "customs" && it.layer === "goods" && !agenciesOn() && rw.requiredBy && <span>{say(rw.requiredBy)}</span>}
@@ -448,19 +454,19 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
       </div>
       {appointing && (
         <div className="mt-2 flex flex-wrap gap-2">
-          <button onClick={onBroker} className={cx(btn.primary, "px-3 py-1.5")}><Handshake className="size-4" />{stage === "sign" ? say(CHECKLIST_UI.signTheAppointment) : say(CHECKLIST_UI.chooseTheBroker)}</button>
+          <button onClick={onBroker} className={cx(leads("broker") ? btn.primary : btn.secondary, "px-3 py-1.5")}><Handshake className="size-4" />{stage === "sign" ? say(CHECKLIST_UI.signTheAppointment) : say(CHECKLIST_UI.chooseTheBroker)}</button>
         </div>
       )}
-      {askAgent && <NameAgent s={s} me={me} quiet={later} />}
+      {askAgent && <NameAgent s={s} me={me} quiet={later || !leads("details")} />}
       {!readOnly && isOpen(it) && it.type !== "MANDATE" && ((surrender && !later) || (mine && onSubmit) || forThem || passable) && (
         <div className="mt-2 flex flex-wrap gap-2">
-          {passable && <button onClick={() => passOn(me.actor, s.id, [it.key])} className={cx(btn.primary, "px-3 py-1.5")}><Send className="size-4" />{say(askForWords(me.st, toAskOf(it)))}</button>}
+          {passable && <button onClick={() => passOn(me.actor, s.id, [it.key])} className={cx(leads("passOn", true) ? btn.primary : btn.secondary, "px-3 py-1.5")}><Send className="size-4" />{say(askForWords(me.st, toAskOf(it)))}</button>}
           {forThem && (why ? !whySaid && <span className="text-[12.5px] text-muted">{L(why)}</span> : <button onClick={() => onSubmit!(it.key)} className={cx(btn.ghost, "px-2.5 py-1 text-[12.5px] text-muted")}><FileUp className="size-3.5" />{say(CHECKLIST_UI.uploadAsReceivedOutsideSila)}</button>)}
-          {surrender && !later && <button onClick={() => setSigning(surrender)} className={cx(btn.primary, "px-3 py-1.5")}><ArrowRightLeft className="size-4" />{say(CHECKLIST_UI.surrenderTheEbl)}</button>}
+          {surrender && !later && <button onClick={() => setSigning(surrender)} className={cx(leads("surrender") ? btn.primary : btn.secondary, "px-3 py-1.5")}><ArrowRightLeft className="size-4" />{say(CHECKLIST_UI.surrenderTheEbl)}</button>}
           {mine && onSubmit && (why
             ? !whySaid && <span className="text-[12.5px] text-muted">{L(why)}</span>
             : <>
-              <button onClick={() => onSubmit(it.key)} className={cx(later || still || passable ? btn.secondary : btn.primary, "px-3 py-1.5")}>
+              <button onClick={() => onSubmit(it.key)} className={cx(later || still || passable || !leads("submit", true) ? btn.secondary : btn.primary, "px-3 py-1.5")}>
                 <FileUp className="size-4" />{sentBack(it) ? say(CHECKLIST_UI.sendACorrection) : say(CHECKLIST_UI.submit)}
               </button>
               {still && <span className="self-center text-[12.5px] text-muted">{L(still.reason)}</span>}
@@ -553,13 +559,13 @@ function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistIte
       <div className="text-[12.5px] font-medium">{say(CHECKLIST_UI.listedRows)}</div>
       {asking.map((x) => (
         <div key={`${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2">
-          <div className="min-w-0 flex-1">{row(x)}</div>
+          <div className="min-w-0 flex-1 basis-64">{row(x)}</div>
           {may && <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>}
         </div>
       ))}
       {said.map((x) => (
         <div key={`said${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2 text-muted">
-          <div className="min-w-0 flex-1">{row(x)}<div className="text-[12px]">{say(CHECKLIST_UI.saidNotListed)}</div></div>
+          <div className="min-w-0 flex-1 basis-64">{row(x)}<div className="text-[12px]">{say(CHECKLIST_UI.saidNotListed)}</div></div>
           {may && <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>}
         </div>
       ))}

@@ -187,13 +187,27 @@ def codes_of(text):
     return out
 
 
+# (a product's line that runs on to the next: it ends on a comma, a hyphen or a word that joins, "шкафы, электросушилки
+# для" / "фруктов, овощей…"; or the next opens with a bracket or such a word, "осветительное оборудование" / "(лампы)",
+# "светильники, углубляемые" / "в грунт")
+JOINS = r"и|или|а также|для|с|со|из|в|во|на|по|к|от|без|при|под|над|кроме"
+RUNS_ON = re.compile(rf"(?:[,\-–]|\b(?:{JOINS}))$")
+GOES_ON = re.compile(rf"^(?:\(|(?:{JOINS})\b)")
+
+
 def groups(tbls, reg, act):
     """The rows of a list's tables as groups {code, part, doc, regs, act, pos, name}: a table's header found across up to
     three rows (a header cell may span two); a row with no document of its own takes the one its item's row names, across
-    a page's break. `name` is the products as the list's item names them, the words left of the code (its number aside),
-    run on over the item's rows: what a code the list names only in part ("из") covers."""
-    out, doc, pos, name = [], None, None, ""
+    a page's break. `name` is the products as the list's row names them, under its item's heading: the item's words (its
+    number aside), then the row's own, where the item has rows of its own (ТР ТС 025/2012: "1. Мебель … по
+    эксплуатационному назначению" over "мебель для административных помещений", each with its codes and document; ТР ТС
+    004/2011: "1. Электрические аппараты …:" over "16) оборудование световое …:" over "светильники общего назначения").
+    It is what a code the list names covers, and what the declarant answers for its goods; a row never takes the words
+    of the rows above it (by-hand review, 30 November: office desks were asked a certificate, the rows' names run on
+    from "мебель лабораторная" through every row of the item, and the fittings read as kitchen appliances)."""
+    out, doc, pos = [], None, None
     words = lambda s: re.sub(r"\s+", " ", re.sub(r"^\s*\d{1,3}\.(?!\d)\s*", "", s)).strip()
+    numbered = lambda s: re.match(r"^\s*(\d{1,3})\.(?!\d)", s)
     for rows in tbls:
         head = next((i for i, r in enumerate(rows[:8]) if any(re.search(r"Код|ТН\s*ВЭД", c[2]) for c in r)), None)
         if head is None:
@@ -207,35 +221,59 @@ def groups(tbls, reg, act):
         if cc is None or dc is None:
             continue
         under = lambda r, h: " ".join(x for a, b, x in r if a < h[1] and b > h[0] and x)
-        first = lambda r: next((x for a, b, x in r if x and b <= cc[0]), "")
+        # (the words left of the code; or an item's numbered cell that reaches over the code's column, "1. Порох …")
+        first = lambda r: next((x for a, b, x in r if x and b <= cc[0]), "") or next((x for a, b, x in r if x and a == 0 and numbered(x)), "")
+        # (an item's heading set across the whole row, over the item's own rows: "1. Мебель бытовая …", the row's one text)
+        spanning = lambda r: first(r) if numbered(first(r)) and len([x for _, _, x in r if x]) == 1 and first(r) == next(x for _, _, x in r if x) and r[0][1] > cc[0] else ""
         body = rows[head + 2 if extra else head + 1:]
         if isinstance(rows, Loose):
-            # (lines of a page: each code takes the document written nearest to it, within its item, a line or two away)
+            # (lines of a page: each code takes the document written nearest to it, within its item, a line or two away;
+            # its name is the item's heading and its "N)" group's, each to the colon that ends it, then the product's
+            # lines: a product starts on a line after its codes, or after a line that doesn't run on)
             events = [(i, doc_of(under(r, dc))) for i, r in enumerate(body) if doc_of(under(r, dc))]
-            item, name = None, ""
+            item, top, group, prod, coded = None, "", "", "", False
             for i, r in enumerate(body):
-                m = re.match(r"^(\d{1,3})\.(?!\d)", first(r).strip())
-                if m:
-                    item, name = int(m.group(1)), words(first(r))
-                elif words(first(r)):
-                    name = f"{name} {words(first(r))}".strip()
-                for c, part in codes_of(under(r, cc)):
+                t, cs = first(r).strip(), codes_of(under(r, cc))
+                w = words(t)
+                if numbered(t):
+                    item, top, group, prod, coded = int(numbered(t).group(1)), w, "", "", False
+                elif re.match(r"^\d{1,3}\)", t):
+                    group, prod, coded = re.sub(r"\s+", " ", t), "", False
+                elif w and prod:
+                    prod = f"{prod} {w}" if RUNS_ON.search(prod) or GOES_ON.match(w) else w
+                elif w and group and not group.endswith(":") and not coded:
+                    group = f"{group} {w}"
+                elif w and not group and top and not top.endswith(":") and not coded:
+                    top = f"{top} {w}"
+                elif w:
+                    prod = w
+                coded = coded or bool(cs)
+                name = " ".join(x for x in (top, group, prod) if x)
+                for c, part in cs:
                     near = min(events, key=lambda e: (abs(e[0] - i), e[0] > i), default=None)
                     if near:
                         out.append({"code": c, "part": part, "doc": near[1], "regs": [reg], "act": act, "pos": item, "name": name})
             continue
+        top, own, coded = "", "", False
         for r in body:
             if re.fullmatch(r"[\d\s]*", " ".join(x for _, _, x in r)):
                 continue
-            m = re.match(r"^(\d{1,3})\.(?!\d)", first(r).strip())
-            if m:
-                pos, doc, name = int(m.group(1)), None, words(first(r))
-            elif words(first(r)):
-                name = f"{name} {words(first(r))}".strip()
+            span = spanning(r)
+            if span:
+                pos, doc, top, own, coded = int(numbered(span).group(1)), None, words(span), "", False
+                continue
+            t = first(r).strip()
+            if numbered(t):
+                pos, doc, top, own, coded = int(numbered(t).group(1)), None, words(t), "", False
+            elif words(t):
+                # (a row of its own under the item, once the row above gave its codes; else the same row's words going on)
+                own, coded = (words(t), False) if coded or not own else (f"{own} {words(t)}", False)
+            name = f"{top} {own}".strip()
             d = doc_of(under(r, dc))
             if d:
                 doc = d
             for c, part in codes_of(under(r, cc)):
+                coded = True
                 if doc:
                     out.append({"code": c, "part": part, "doc": doc, "regs": [reg], "act": act, "pos": pos, "name": name})
     return out

@@ -361,8 +361,14 @@ export function planBi(s: Shipment, me: Me, now: number) {
   const ru = planFor(s, me, now, { L: (x) => ruOf(x), lang: "ru", tx: (e, r) => r ?? e });
   return { title: { en: en.title, ru: ru.title }, body: { en: en.body, ru: ru.body }, step: en.step, links: [en.primary, en.secondary].flatMap((x) => x?.kind === "link" ? [x.href] : []),
     // (the payment is the step's own act: the advance payment card would only repeat it)
-    pays: [en.primary, en.secondary].some((x) => x?.kind === "payment") };
+    pays: [en.primary, en.secondary].some((x) => x?.kind === "payment"),
+    // (the act the step leads with: the one dark button on each tab, the Documents tab's row or its sending too)
+    act: leadAct(en.primary) };
 }
+
+/** The act a step leads with, by what it acts on: the screen gives that act, and only that, its dark button. */
+export type LeadAct = { kind: Action["kind"]; keys: string[] };
+const leadAct = (a?: Action): LeadAct | undefined => a && { kind: a.kind, keys: "key" in a ? [a.key] : "keys" in a ? a.keys : "review" in a ? [a.review] : [] };
 
 /** An original of the file's bill of lading, by the bill's own name there: a bulk cargo's is the charter party bill of
  * lading (the walks of 14 November: the delivery order's steps said "hand in an original bill of lading" on one) */

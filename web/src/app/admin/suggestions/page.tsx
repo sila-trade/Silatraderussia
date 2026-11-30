@@ -42,7 +42,7 @@ export default function Page() {
           <ul className="divide-y divide-line">
             {open.map((r) => (
               <li key={r.id} className="flex flex-wrap items-start gap-x-4 gap-y-2 px-5 py-4">
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 basis-64">
                   <p className="whitespace-pre-wrap break-words text-[13.5px] text-fg" dir="auto">{r.text}</p>
                   <div className="mt-1.5 text-[12px] text-muted">{who(r)} · {fmtDate(r.at, lang, true)}</div>
                   <div className="ltr mt-0.5 truncate font-mono text-[12px] text-faint">{r.page}{r.file && !r.page.includes(r.file) ? ` · ${r.file}` : ""}</div>

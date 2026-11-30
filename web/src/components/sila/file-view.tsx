@@ -2,7 +2,7 @@
 import { ownFilePage, type OwnTab } from "@/lib/sila/own-page";
 import { factsCard, type FactsCard } from "@/lib/sila/facts-card";
 import { declarationCard, otherDocsCard, type CreditRequestCard, type DeclarationCardModel, type EndingCardModel, type OtherDocsCard, type QuestionsCard, type AdvanceCard } from "@/lib/sila/own-cards";
-import { planBi } from "@/lib/sila/plan";
+import { type LeadAct, planBi } from "@/lib/sila/plan";
 import { wordsOf } from "./page-block";
 import type { PageBlock } from "@/lib/sila/page";
 import { agenciesOn } from "@/lib/sila/env";
@@ -228,7 +228,7 @@ export function DeclarationCard({ s, me, card }: { s: Shipment; me: Me; card?: D
  * a reminder. The parties documents are sent on to (customs, the agencies) show how many of theirs they have, and the
  * documents are sent on from here.
  */
-export function PartiesCard({ s, me, card: model }: { s: Shipment; me: Me; card?: unknown }) {
+export function PartiesCard({ s, me, card: model, lead }: { s: Shipment; me: Me; card?: unknown; lead?: LeadAct }) {
   const say = useSay();
   const now = useNow();
   const st = me.st;
@@ -241,7 +241,7 @@ export function PartiesCard({ s, me, card: model }: { s: Shipment; me: Me; card?
   return (
     <Card>
       <CardHeader title={say(FILE_UI.parties)} count={waiting || undefined} sub={say(card.sub) || undefined}
-        action={targets.length > 0 && <button onClick={() => setSending(true)} className={cx(waiting ? btn.primary : btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Share2 className="size-4" />{say(FILE_UI.sendDocuments)}</button>} />
+        action={targets.length > 0 && <button onClick={() => setSending(true)} className={cx(waiting && (!lead || lead.kind === "send" || lead.kind === "release") ? btn.primary : btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Share2 className="size-4" />{say(FILE_UI.sendDocuments)}</button>} />
       <ul className="divide-y divide-line text-[12.5px]">
         {card.rows.map((row) => {
           const { org: o, request: r, keys } = row.data, org = st.orgs[o];
@@ -901,7 +901,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
   const message = (org: string) => router.push(folder(org));
 
   // the file's own page, tab by tab, from the rules core (own-page.ts ownFilePage, what the walks read)
-  const page = ownFilePage(me.st, s, me.org.id, me.actor, planBi(s, me, now), now, me.ws);
+  const lead = planBi(s, me, now), page = ownFilePage(me.st, s, me.org.id, me.actor, lead, now, me.ws);
   const shown = (t: OwnTab) => page[t].filter((b) => b.shown);
   // (each card as its block draws it: its words from the block, its form and buttons its own)
   const draw = (b: PageBlock): React.ReactNode => {
@@ -912,10 +912,10 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
       case "how this import goes": return <Guide s={s} me={me} onOpen={setSheetKey} />;
       case "the file's facts": return <Facts s={s} me={me} card={b.card as FactsCard} />;
       case "the originals back": return <OriginalsBackCard s={s} me={me} block={b} />;
-      case "the checklist": return <Checklist s={s} me={me} card={b.card} initial="open" onSubmit={setSubmitKey} onView={setViewDoc} onOpen={setSheetKey} onBroker={choosable ? () => setChoosing(true) : undefined} onReturn={me.ws === "broker" || me.org.id === s.importer ? setReturnKey : undefined} onRemind={remind} />;
+      case "the checklist": return <Checklist s={s} me={me} card={b.card} lead={lead.act} initial="open" onSubmit={setSubmitKey} onView={setViewDoc} onOpen={setSheetKey} onBroker={choosable ? () => setChoosing(true) : undefined} onReturn={me.ws === "broker" || me.org.id === s.importer ? setReturnKey : undefined} onRemind={remind} />;
       case "steps taken with something open": return <WentAheadCard block={b} />;
       case "the checks": return <Checks s={s} st={me.st} me={me} onView={setViewDoc} card={b.card} />;
-      case "who is on the file": return <PartiesCard s={s} me={me} card={b.card} />;
+      case "who is on the file": return <PartiesCard s={s} me={me} card={b.card} lead={lead.act} />;
       case "other documents": return <DocumentsCard s={s} me={me} onView={setViewDoc} onSubmit={setSubmitKey} card={b.card as OtherDocsCard} />;
       case "its bank": return <BankSpaceCard s={s} me={me} card={b.card} />;
       case "the financing": return <FinancingCard s={s} me={me} card={b.card} />;

@@ -273,8 +273,11 @@ export function ftaOn(t: Pick<TnvedLine, "code" | "fta"> | undefined, country: s
   const mark = t && country ? t.fta?.[country] : undefined, a = ftaWith(country);
   return mark && !mark.gsp && day >= mark.from && a ? { country: country!, agreement: a } : undefined;
 }
+// (a row by its regulation, item, document and products: an item's own rows each name theirs, ТР ТС 025/2012's item 1
+// "мебель для учебных заведений" and "мебель для административных помещений", one key each)
+const nameKey = (s: string) => { let h = 5381; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 const rowsOf = (rows: NonNullable<TariffData["conformityRows"]>, at: string): ListedRow[] => at.split(",").map((i) => rows[Number(i)]).filter(Boolean)
-  .map(([reg, item, name, doc, part, act]) => ({ key: `${reg}#${item ?? ""}#${doc}`, reg, ...(item != null ? { item } : {}), name, doc, part: !!part, act }));
+  .map(([reg, item, name, doc, part, act]) => ({ key: `${reg}#${item ?? ""}#${doc}#${nameKey(name)}`, reg, ...(item != null ? { item } : {}), name, doc, part: !!part, act }));
 
 /** How many digits a full code of the home tariff has (ТН ВЭД ЕАЭС: 10). */
 export const TARIFF_DIGITS = HOME.tariff.digits;
