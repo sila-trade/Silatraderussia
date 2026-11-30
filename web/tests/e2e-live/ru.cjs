@@ -190,6 +190,22 @@ function T(x, o = {}) {
         if (hits.length) valueAt = value;
       }
     }
+    // (a pattern of a sentence with a value at its start, "ООО «Оазис Таможенный Брокер» asked for the correction": the
+    // sentences its words close, their placeholder where the value is, and the value anywhere in the Russian)
+    if (!hits.length) {
+      const src = x.source.replace(/^\^/, "");
+      const named = (v) => !!v && /\p{L}/u.test(v) && v.split(/\s+/).every((w) => /^[\p{Lu}\d«"'(]/u.test(w) || /^(of|and|de|der|du|la|le|&)$/.test(w)) && /^[\p{Lu}\d«"']/u.test(v);
+      for (let i = src.indexOf(" "); i > 0 && !hits.length; i = src.indexOf(" ", i + 1)) {
+        let rest;
+        try { rest = new RegExp(`^\\{\\w+\\} ${src.slice(i + 1)}`, x.flags.replace(/[gy]/g, "")); } catch { continue; }
+        let value;
+        try { value = literal(new RegExp(src.slice(0, i))); } catch { continue; }
+        // (a name of two words at least, or with a quote or a figure: a sentence's first word alone, "Granted by", is its own)
+        if (!named(value) || !(value.split(/\s+/).length >= 2 || /[«"\d]/.test(value))) continue;
+        hits = PAIRS.filter((p) => own(p.en) > 1 && rest.test(p.en));
+        if (hits.length) valueAt = value;
+      }
+    }
     // (a label and what stands beside it, "Two-step sign-in\s*On", "eBLs you hold\s*1": each part a whole sentence of its
     // own where it is one, a value as it is, the spacing between them kept)
     if (!hits.length && /\\s[*+]/.test(x.source) && !/[()|[\]]/.test(x.source.replace(/\\./g, ""))) {

@@ -465,6 +465,15 @@ async function start() {
     }
     return undefined;
   };
+  // the bank picked from the list of banks licensed in Russia: by its value (its English name) or its label (its Russian
+  // name, the one a Russian user reads: "Банк «Санкт-Петербург»" is "ПАО «Банк «Санкт-Петербург»"); a made-up name
+  // falls back to the first listed
+  const pickBank = async (select, name) => {
+    const norm = (x) => x.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    const opts = await select.locator("option").evaluateAll((os) => os.map((o) => ({ v: o.value, l: (o.textContent ?? "").trim() })));
+    const hit = opts.find((o) => o.v && (o.v === name || norm(o.l) === norm(name))) ?? opts.find((o) => o.v && norm(o.l).includes(norm(name)));
+    if (hit) await select.selectOption({ value: hit.v }); else await select.selectOption({ index: 1 });
+  };
   const shareWithBank = async (p, pw, fileId, { name, email, ask = [], share = [], again = false, nameOnly = false }) => {
     await p.goto("about:blank"); await p.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await p.waitForTimeout(1800);
     // paid through the banks with no bank named yet: the importer names it first (a credit's dialog to send follows)
@@ -474,7 +483,7 @@ async function start() {
       await naming.click(); await p.waitForTimeout(500);
       const nd = p.getByRole("dialog");
       if (await nd.locator("#nb-which").count()) await nd.locator("#nb-which").selectOption("__new");
-      if (await nd.locator(`#nb-name option[value="${name}"]`).count()) await nd.locator("#nb-name").selectOption({ value: name }); else await nd.locator("#nb-name").selectOption({ index: 1 });
+      await pickBank(nd.locator("#nb-name"), name);
       await nd.locator("#nb-email").fill(email);
       const nameIt = nd.getByRole("button", { name: T(/^Name (it and ask for the credit|the bank)$/) });
       // under a credit still to come, naming the bank asks it for the credit in the same act
@@ -495,8 +504,7 @@ async function start() {
     if (!again && !named && (await dlg.locator("#bs-name").count())) {
       if (await dlg.locator("#bs-which").count()) await dlg.locator("#bs-which").selectOption("__new");
       // the bank is one licensed in Russia, picked from the list; a made-up name falls back to the first listed
-      const listed = await dlg.locator(`#bs-name option[value="${name}"]`).count();
-      if (listed) await dlg.locator("#bs-name").selectOption({ value: name }); else await dlg.locator("#bs-name").selectOption({ index: 1 });
+      await pickBank(dlg.locator("#bs-name"), name);
       await dlg.locator("#bs-email").fill(email);
     }
     for (const box of await dlg.locator("input[type=checkbox]").all()) {

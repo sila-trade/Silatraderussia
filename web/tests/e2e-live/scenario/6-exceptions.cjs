@@ -80,7 +80,7 @@ stage("exceptions", async (k) => {
   await go(col, `/trade/shipment/?id=${id}`, 2000);
   // closed: the supplier has sent its proforma into it, so the file is cancelled with the reason, not deleted
   await col.getByRole("button", { name: T("Close this file") }).click(); await col.waitForTimeout(400);
-  await col.fill("#cx-why", "Order cancelled: the mill can't weave before December, past the showroom's opening");
+  await col.fill("#cx-why", "Заказ отменен: фабрика не успевает выткать ткань до декабря, а это позже открытия шоурума");
   await col.locator("[role=dialog]").getByRole("button", { name: T(/^Close the file/) }).click(); await col.waitForTimeout(1000);
   const cancelled = await until(col, (st) => !!F.fileOf(st, id)?.cancelled);
   ok(/mill can't weave/.test(F.fileOf(cancelled, id)?.cancelled?.reason?.en ?? ""), "the coordinator cancels the file with the reason; everyone on it is told");
@@ -193,7 +193,7 @@ stage("exceptions", async (k) => {
   const egeRow = adm.locator("tr, li, div").filter({ hasText: T(C.CANCELLED.supplier.name)}).filter({ has: adm.getByRole("button", { name: T("Suspend") }) }).last();
   if (await egeRow.count()) {
     await egeRow.getByRole("button", { name: T("Suspend") }).click(); await adm.waitForTimeout(300);
-    await adm.fill("#o-why", "Izmir Chamber of Commerce notice: the company's registration is under review for unpaid dues");
+    await adm.fill("#o-why", "Уведомление Измирской торговой палаты: регистрация компании пересматривается из-за неуплаченных взносов");
     await adm.getByRole("dialog").getByRole("button", { name: T("Suspend") }).click(); await adm.waitForTimeout(1200);
     const sus = await until(adm, (st) => !!Object.values(st.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended);
     ok(!!Object.values(sus.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended, "Sila suspends the Turkish supplier on its chamber's notice, with the reason");
@@ -223,8 +223,8 @@ stage("exceptions", async (k) => {
   await adm.selectOption("#ru-type", "INS").catch(() => {});
   await adm.selectOption("#ru-layer", "mode").catch(() => {});
   if (await adm.locator("#ru-mode").count()) await adm.selectOption("#ru-mode", "sea");
-  await adm.fill("#ru-note", "Marine cargo insurance for CIF and CIP imports, naming the importer as beneficiary");
-  await adm.fill("#ru-source", "FCS circular 19/2026 on insurance documents (to be confirmed with the post heads)");
+  await adm.fill("#ru-note", "Страхование груза при ввозе на условиях CIF и CIP с импортером в качестве выгодоприобретателя");
+  await adm.fill("#ru-source", "Письмо ФТС России № 19/2026 о страховых документах (подтвердить с начальниками постов)");
   await adm.getByRole("button", { name: T("Add the rule") }).click(); await adm.waitForTimeout(1500);
   const rules = await until(adm, (st) => st.rules.some((r) => /naming the importer as beneficiary/.test(r.note?.en ?? "")));
   const added = rules.rules.find((r) => /naming the importer as beneficiary/.test(r.note?.en ?? ""));
@@ -276,7 +276,7 @@ stage("exceptions", async (k) => {
       await card.getByText(T(/lines? changed/)).click(); await adm.waitForTimeout(300);
       await shot(adm, "sila-regulation-change");
       await card.getByRole("button", { name: T("No change to the rules") }).click(); await adm.waitForTimeout(300);
-      await adm.fill("#reg-note", "Rospotrebnadzor's new guide to importing dairy products asks for the health certificate, the halal certificate and the certificate of origin: what G-FOOD and G-HALAL already ask of dairy. Nothing to change.");
+      await adm.fill("#reg-note", "Новые рекомендации по ввозу молочной продукции требуют ветеринарный сертификат, сертификат «халяль» и сертификат о происхождении — то же, что G-FOOD и G-HALAL уже требуют для молочной продукции. Менять нечего.");
       await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
       const dec = await until(adm, (st) => (st.regChanges ?? []).some((c) => c.id === change?.id && c.state !== "open"), 20000);
       const d = (dec.regChanges ?? []).find((c) => c.id === change?.id);

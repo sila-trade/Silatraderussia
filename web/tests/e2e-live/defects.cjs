@@ -157,7 +157,7 @@ let t;
     await back.first().click(); await brk.waitForTimeout(400);
     await brk.locator("[role=dialog] textarea").fill("В упаковочном листе не указана маркировка на коробках.");
     await brk.screenshot({ path: `${t.OUT}/defects-${String(++n).padStart(2, "0")}-broker-returns-dialog-en.png`, fullPage: true });
-    await brk.getByRole("button", { name: T("Send back") }).click(); await brk.waitForTimeout(800);
+    await brk.locator("[role=dialog]").getByRole("button", { name: T("Send back") }).click(); await brk.waitForTimeout(800);
   } else ok(false, `the broker has no way to send the packing list back: ${(await main(brk)).split("\n").slice(0, 16).join(" / ")}`);
   st = await until(col, (x) => item(x, leds, "PL")?.state === "needs_correction");
   ok(item(st, leds, "PL")?.state === "needs_correction" && /маркировка/.test(`${item(st, leds, "PL")?.reason?.en ?? ""} ${item(st, leds, "PL")?.reason?.ru ?? ""}`), "the broker sends the packing list back with its reason");

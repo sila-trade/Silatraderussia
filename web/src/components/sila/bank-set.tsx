@@ -4,9 +4,9 @@ import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { ArrowLeft, CircleCheck, CircleX, FileDown, FileStack, Minus, Plus } from "lucide-react";
 import { fmtDate, fmtMoney, short as shortHash } from "@/lib/format";
-import { type Lang, termsIn } from "@/lib/i18n";
+import { type Lang } from "@/lib/i18n";
 import { bankSetDefault, creditCurrency, creditOf, setFooter, setGoods, setTransport } from "@/lib/sila/bank";
-import { CARRIAGE_TYPES, DOC, docAs } from "@/lib/sila/catalog";
+import { CARRIAGE_TYPES, DOC, docAs, statedTermsWords } from "@/lib/sila/catalog";
 import { collectingOf, docOf } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
 import { canMakeBankSet } from "@/lib/sila/policy";
@@ -210,7 +210,7 @@ export function BankSetPrint({ s, me, set, token, back }: { s: Shipment; me: Me;
     [lc ? say(BANK_SET_UI.beneficiary) : say(BANK_SET_UI.drawer), <OrgLine key="b" org={st.orgs[s.exporter]} />],
     [say(BANK_SET_UI.amount), k?.amount ? money(st, s, k.amount, lang) : inv?.total ? money(st, s, inv.total, lang, inv.currency) : "—"],
     // as the invoice presented states them
-    [say(BANK_SET_UI.termsOfSale), termsIn(inv?.incoterm ?? s.incoterm, lang)],
+    [say(BANK_SET_UI.termsOfSale), L(statedTermsWords(s, inv?.incoterm))],
     ...(k?.latestShipment ? [[say(BANK_SET_UI.latestShipment), fmtDate(k.latestShipment, lang)] as [string, React.ReactNode]] : []),
     ...(k?.expiry ? [[say(BANK_SET_UI.expiry), fmtDate(k.expiry, lang)] as [string, React.ReactNode]] : []),
     [say(BANK_SET_UI.goods), L(setGoods(s))],

@@ -29,7 +29,7 @@ function matrix(k) {
       // (the first copy's planted line value; the corrected copy states quantity × price, over what the form kept)
       return { ...l, origin, value: i === 0 && d.lineValue ? (v === 1 ? d.lineValue : Math.round(l.qty * l.price * 100) / 100) : undefined };
     });
-    const marks = `${imp.name.split(" ")[0].toUpperCase()} / RUSSIA / ${f.key.toUpperCase()}`;
+    const marks = `${imp.mark ?? imp.name.split(" ")[0].toUpperCase()} / RUSSIA / ${f.key.toUpperCase()}`;
     const g = { ...f, marks, invoiceNo: `${f.key.toUpperCase()}-INV-${R.n}`, lines: lines(1) };
     const lineFields = (ls, kind, bare = false) => async (p) => {
       for (let i = 0; i < ls.length; i++) {

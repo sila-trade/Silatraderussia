@@ -23,33 +23,33 @@ const AGENCIES = {
 };
 /** The banks the importers work with: each named by its trade finance e-mail when the importer shares a file with it */
 const BANKS = {
-  gorizont: { name: "Банк ВТБ", email: "tradefinance@vtb.example", officer: "Марина Фадеева" },
-  cbr: { name: "Alfa-Bank", email: "collections@alfabank.example", officer: "Юрий Матвеев" },
+  gorizont: { name: "Банк ВТБ (ПАО)", email: "tradefinance@vtb.example", officer: "Марина Фадеева" },
+  cbr: { name: "АО «Альфа-Банк»", email: "collections@alfabank.example", officer: "Юрий Матвеев" },
 };
 
 /** The companies that register themselves, each with its people */
 const KOLOS = {
-  kind: /Trading company/, name: "Kolos Foods LLC", nameRu: "ООО «Колос Фудс»", cr: "1127847445120", city: "Санкт-Петербург", email: "info@kolosfoods.example",
+  kind: /Trading company/, name: "ООО «Колос Фудс»", nameRu: "ООО «Колос Фудс»", mark: "KOLOS", cr: "1127847445120", city: "Санкт-Петербург", email: "info@kolosfoods.example",
   person: "Анатолий Румянцев", role: "Генеральный директор", personEmail: "a.rumyantsev@kolosfoods.example",
   colleague: { name: "Софья Мансурова", email: "s.mansurova@kolosfoods.example", title: "Координатор по логистике" },
-  color: "#1f6f43", addr: ["Promyshlennaya ulitsa 15", "Saint Petersburg, Russia"],
+  color: "#1f6f43", addr: ["ул. Промышленная, д. 15", "Санкт-Петербург, Россия"],
 };
 const PROSTOR = {
-  kind: /Trading company/, name: "Prostor Office Systems Co.", nameRu: "ООО «Простор Офисные Системы»", cr: "1127847389217", city: "Котляково", email: "info@prostoroffice.example",
+  kind: /Trading company/, name: "ООО «Простор Офисные Системы»", nameRu: "ООО «Простор Офисные Системы»", mark: "PROSTOR", cr: "1127847389217", city: "Котляково", email: "info@prostoroffice.example",
   person: "Борис Котов", role: "Управляющий партнер", personEmail: "b.kotov@prostoroffice.example",
   colleague: { name: "Анна Савельева", email: "a.savelyeva@prostoroffice.example", title: "Менеджер по закупкам" },
-  color: "#2f4d8c", addr: ["Kotlyakovskaya ulitsa 9", "Moscow, Russia"],
+  color: "#2f4d8c", addr: ["ул. Котляковская, д. 9", "Москва, Россия"],
 };
 const BROKER = {
-  kind: /Customs brokerage/, name: "Mytishchi Customs Clearance", nameRu: "ООО «Мытищи Таможенное Оформление»", cr: "1127847512944", city: "Санкт-Петербург", email: "office@mytishchiclear.example", licence: "CB-2026-0612",
+  kind: /Customs brokerage/, name: "ООО «Мытищи Таможенное Оформление»", nameRu: "ООО «Мытищи Таможенное Оформление»", mark: "MYTISHCHI", cr: "1127847512944", city: "Санкт-Петербург", email: "office@mytishchiclear.example", licence: "0612/00",
   person: "Григорий Шаталов", role: "Уполномоченный подписант", personEmail: "grigory@mytishchiclear.example",
   clerk: { name: "Алексей Белоусов", email: "alexey@mytishchiclear.example", title: "Специалист по декларированию" },
-  color: "#7a4b1c", addr: ["Moskovsky prospekt 14, office 3", "Saint Petersburg, Russia"],
+  color: "#7a4b1c", addr: ["Московский пр., д. 14, оф. 3", "Санкт-Петербург, Россия"],
 };
 /** A client the broker brings in: it registers from the broker's invitation */
 const MAYAK = {
-  name: "Mayak Electrical Trading Co.", nameRu: "ООО «Маяк Электро Трейдинг»", cr: "1127847401388", city: "Колпино", email: "info@mayakelectro.example",
-  person: "Яков Матвеенко", role: "Владелец", personEmail: "y.matveenko@mayakelectro.example", color: "#8a1f2d", addr: ["Izhorsky zavod promzona 3", "Kolpino, Saint Petersburg, Russia"],
+  name: "ООО «Маяк Электро Трейдинг»", nameRu: "ООО «Маяк Электро Трейдинг»", mark: "MAYAK", cr: "1127847401388", city: "Колпино", email: "info@mayakelectro.example",
+  person: "Яков Матвеенко", role: "Владелец", personEmail: "y.matveenko@mayakelectro.example", color: "#8a1f2d", addr: ["промзона «Ижорский завод», д. 3", "Колпино, Санкт-Петербург, Россия"],
 };
 
 /** The four imports and their parties abroad */
@@ -63,7 +63,7 @@ const RICE = {
   pol: "Nhava Sheva (JNPT)", pod: "Saint Petersburg", place: "Nhava Sheva", incoterm: "CFR Saint Petersburg", currency: "RUB",
   lines: [{ desc: "Basmati rice 1121, steam, 25 kg PP bags", hs: "1006309809", qty: 24000, unit: "kg", price: 94.4, origin: "IN", packages: 960, net: 24000, gross: 24288, batch: "SAA-2609-B14", producedDays: -24, expiresDays: 700 }],
   // the forwarder's agent at Saint Petersburg, who issues the delivery order for its house bill there
-  agent: { name: "Neva Bridge Shipping Agencies", email: "do@nevabridge.example", contact: "Leonid Morozov", color: "#1d5c63", addr: ["Saint Petersburg, Gate 1, Office 7", "Russia"] },
+  agent: { name: "ООО «Нева Бридж Шиппинг»", email: "do@nevabridge.example", contact: "Леонид Морозов", color: "#1d5c63", addr: ["Морской порт Санкт-Петербург, ворота 1, оф. 7", "Санкт-Петербург, Россия"] },
   vessel: "MAERSK KENSINGTON", voyage: "641W", container: "MRKU5308411", seal: "IN7781204", bl: "WCFF2609881", booking: "WCFF-BK-9881",
 };
 const DESKS = {
@@ -73,13 +73,13 @@ const DESKS = {
     bank: { name: "Pearl River Commercial Bank, Foshan Shunde branch", bic: "PRCBCNBJ", account: "4409 0166 0100 0123 456" } },
   forwarder: { name: "Pearl Delta Logistics Co., Ltd.", email: "docs@pearldelta.example", country: "CN", contact: "Liang Wei", role: "Documentation", color: "#215c99",
     addr: ["Room 1806, Poly International Plaza", "Haizhu District, Guangzhou 510308, China"] },
-  agent: { name: "Kronshtadt Marine Agencies", email: "do@kronshtadtmarine.example", contact: "Filipp Shamshin" },
+  agent: { name: "ООО «Кронштадт Марин»", email: "do@kronshtadtmarine.example", contact: "Филипп Шамшин" },
   pol: "Nansha, Guangzhou", pod: "Saint Petersburg", place: "Nansha", incoterm: "FOB Nansha", currency: "RUB",
   lines: [
     { desc: "Steel office desk, 160 x 80 cm, walnut top", hs: "9403105100", qty: 120, unit: "pcs", price: 7680, origin: "CN", packages: 120, net: 4080, gross: 4440 },
     { desc: "Mesh task chair with lumbar support", hs: "9401390000", qty: 240, unit: "pcs", price: 2720, origin: "CN", packages: 240, net: 2880, gross: 3216 },
   ],
-  lc: { ref: "GB-ILC-26-007318", bank: "Банк ВТБ", latestDays: 10, expiryDays: 30 },
+  lc: { ref: "GB-ILC-26-007318", bank: "Банк ВТБ (ПАО)", latestDays: 10, expiryDays: 30 },
   vessel: "COSCO NEBULA", voyage: "071W", container: "CSNU6184409", seal: "PD5120771", bl: "PDLNSA2605120", booking: "PDL-BK-265120",
 };
 const DAIRY = {
@@ -108,7 +108,7 @@ const BREAKERS = {
     { desc: "Miniature circuit breaker, 2-pole, 32 A, type C", hs: "8536201007", qty: 3000, unit: "pcs", price: 588.8, origin: "DE", model: "RW-MCB-2P32C", packages: 30, net: 690, gross: 760 },
     { desc: "LED floodlight, 150 W, IP66", hs: "9405420039", qty: 400, unit: "pcs", price: 3818, origin: "DE", model: "RW-FL150", packages: 40, net: 1180, gross: 1310 },
   ],
-  collection: { bank: "Alfa-Bank" },
+  collection: { bank: "АО «Альфа-Банк»" },
   flight: "LH 8436", awb: "020-48831274",
 };
 /** eBLs that live outside Sila: an eBL platform Sila is connected to over DCSA PINT (with a lender and a carrier on it),
@@ -197,7 +197,7 @@ function russiaPaper(co, { title, titleRu, number, date, validUntil, issuer, iss
   return {
     issuer: { name: issuer, nameRu: issuerRu, lines: ["Russian Federation"], linesRu: ["Российская Федерация"], color: "#14532d", mark: "RU" },
     title, titleRu, meta: [["Number", number], ["Issued", date], ["Valid until", validUntil], ["Company", co.cr]],
-    parties: [{ label: "Company", lines: [co.name, co.nameRu, co.city ? `${co.city}, Russia` : "Russia"] }, { label: "Responsible person", lines: [co.person, co.role] }],
+    parties: [{ label: "Company", lines: [...new Set([co.name, co.nameRu].filter(Boolean)), co.city ? `${co.city}, Россия` : "Россия"] }, { label: "Responsible person", lines: [co.person, co.role] }],
     cert: text, certRu: textRu, signer: { name: "Director of licensing", role: issuer }, stamp: { text: `${issuer.toUpperCase()} · RUSSIAN FEDERATION`, color: "#14532d" }, place: "Moscow", date, qr: `Verify ${number}`,
   };
 }

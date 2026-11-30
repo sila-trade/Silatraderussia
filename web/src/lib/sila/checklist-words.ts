@@ -138,7 +138,7 @@ export function readToConfirmWords(st: Pick<State, "orgs" | "docs">, r: { field:
 }
 
 /** Naming the agent at arrival that issues the delivery order. */
-export const nameAgentWords = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "mode" | "bl" | "checklist">): Bi => { const as = agentOf(st, s); return renderBi(msg("checklist.nameAgentWords.1", { as: { text: as } })); };
+export const nameAgentWords = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "mode" | "bl" | "checklist">): Bi => { const as = agentOf(st, s); return renderBi(msg("checklist.nameAgentWords.1", { as: { text: as, noun: true } })); };
 /** The agent picker's heading on the delivery order's row: the carrier's agent, or the forwarder's under its house bill. */
 export const agentPickerWords = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "mode" | "bl" | "checklist">): Bi => (underHouseBill(st, s)
   ? (s.mode === "air" ? b("The forwarder's agent at the arrival airport", "Агент экспедитора в аэропорту прибытия") : b("The forwarder's agent at the port of discharge", "Агент экспедитора в порту выгрузки"))

@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Entered, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
-import { openingPlace, termsWords } from "@core/catalog";
+import { openingPlace, statedTermsWords, termsWords } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -54,6 +54,10 @@ describe("the named place by the rule", () => {
     expect(termsWords(file(road))).toEqual({ en: `DPU ${premises().en}` });
     const sea = open();
     expect(file(sea)).toMatchObject({ incoterm: "CIF Big Port of Saint Petersburg", termsCode: "RULED", termsFrom: "opening" });
+    // (a document that states the file's own terms reads them as the file does, in the reader's language; other terms as
+    // it writes them)
+    expect(statedTermsWords(file(sea), "CIF Big Port of Saint Petersburg")).toEqual({ en: "CIF Big Port of Saint Petersburg", ru: "CIF Большой порт Санкт-Петербург" });
+    expect(statedTermsWords(file(sea), "CIF Saint Petersburg")).toEqual({ en: "CIF Saint Petersburg" });
     const named = open({ incoterm: "CIF Port of Novorossiysk" });
     expect(file(named)).toMatchObject({ incoterm: "CIF Port of Novorossiysk" });
     expect(file(named).termsFrom).toBeUndefined();

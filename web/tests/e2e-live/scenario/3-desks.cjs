@@ -69,8 +69,8 @@ stage("desks", async (k) => {
   const back = brk.locator("li").filter({ hasText: T("Certificate of origin") }).getByRole("button", { name: T(/Return for correction|Send back/) });
   if (await back.count()) {
     await back.first().click(); await brk.waitForTimeout(400);
-    await brk.locator("[role=dialog] textarea").fill("The certificate is made out 'to order': the credit asks for the consignee, Prostor Office Systems Co., Kotlyakovo, Russia.");
-    await brk.getByRole("button", { name: T("Send back") }).click(); await brk.waitForTimeout(800);
+    await brk.locator("[role=dialog] textarea").fill("Сертификат выдан «по приказу»: по аккредитиву грузополучателем должна быть указана компания ООО «Простор Офисные Системы», Котляково, Россия.");
+    await brk.locator("[role=dialog]").getByRole("button", { name: T("Send back") }).click(); await brk.waitForTimeout(800);
     const r = await until(col, (st) => F.item(st, id, "COO")?.state === "needs_correction");
     ok(F.item(r, id, "COO")?.state === "needs_correction" && /consignee/.test(F.item(r, id, "COO")?.reason?.en ?? ""), "the broker sends the certificate of origin back, with the reason");
     await go(sp, `/request/?t=${o.supTok}`);

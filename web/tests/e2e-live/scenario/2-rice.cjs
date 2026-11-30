@@ -92,7 +92,7 @@ stage("rice", async (k) => {
   if (await back.count()) {
     await back.first().click(); await imp.waitForTimeout(400);
     await imp.locator("[role=dialog] textarea").fill("В сертификате не указаны партии: Роспотребнадзор сверяет сертификат с упаковочным листом. Пришлите экземпляр с перечнем партий.");
-    await imp.getByRole("button", { name: T("Send back") }).click(); await imp.waitForTimeout(800);
+    await imp.locator("[role=dialog]").getByRole("button", { name: T("Send back") }).click(); await imp.waitForTimeout(800);
     const r = await until(col, (st) => F.item(st, id, "HEALTH")?.state === "needs_correction");
     ok(F.item(r, id, "HEALTH")?.state === "needs_correction", "the importer sends the health certificate back, with the reason");
     const m = await mail(f.supplier.email, /correct|back|Health/i);

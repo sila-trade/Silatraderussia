@@ -1,7 +1,7 @@
 import { PDFDocument } from "pdf-lib";
 import { creditCurrency, creditOf, setFooter, setTransport, tenorText } from "@core/bank";
 import { unpaidDo } from "@core/bank-words";
-import { COUNTRY, docNamed, POSTS } from "@core/catalog";
+import { COUNTRY, docNamed, POSTS, termsWords } from "@core/catalog";
 import { docOf } from "@core/engine";
 import type { BankSet, Doc, Shipment, State } from "@core/types";
 import { fmtMoney } from "../../../web/src/lib/format";
@@ -55,7 +55,7 @@ function schedule(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, set: BankS
     [say(lc ? PDF_UI.applicant : PDF_UI.drawee), at(s.importer)],
     [say(lc ? PDF_UI.beneficiary : PDF_UI.drawer), at(s.exporter)],
     [say(PDF_UI.amount), amount ? fmtMoney(amount, creditCurrency(st, s), HOME.language) : "-"],
-    [say(PDF_UI.termsOfSale), s.incoterm || "-"],
+    [say(PDF_UI.termsOfSale), say(termsWords(s)) || "-"],
     ...(k?.latestShipment ? [[say(PDF_UI.latestShipment), day(k.latestShipment)]] as [string, string][] : []),
     ...(k?.expiry ? [[say(PDF_UI.expiry), day(k.expiry)]] as [string, string][] : []),
     [say(PDF_UI.goods), said(msg("pdf.goodsRoute", { goods: { text: s.goods }, country: { text: COUNTRY[s.origin.country] ?? { en: s.origin.country } }, post: { text: POSTS[s.post]?.name ?? { en: s.post } } }))],

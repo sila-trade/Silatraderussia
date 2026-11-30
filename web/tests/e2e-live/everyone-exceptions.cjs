@@ -96,7 +96,7 @@ let t;
   if (await back.count()) {
     await back.first().click(); await brk.waitForTimeout(400);
     await brk.locator("[role=dialog] textarea").fill("Сумма инвойса превышает аккредитив на 1 440 000 ₽: цена за единицу должна быть 9 600 ₽, как в проформе-инвойсе.");
-    await brk.getByRole("button", { name: T("Send back") }).click(); await brk.waitForTimeout(800);
+    await brk.locator("[role=dialog]").getByRole("button", { name: T("Send back") }).click(); await brk.waitForTimeout(800);
   } else ok(false, `the broker has no way to send the invoice back: ${(await main(brk)).split("\n").slice(0, 20).join(" / ")}`);
   const returned = await until(col, (st) => fileOf(st)?.checklist.find((i) => i.type === "INV")?.state === "needs_correction");
   const inv1 = fileOf(returned)?.checklist.find((i) => i.type === "INV");
@@ -147,19 +147,19 @@ let t;
   const askBl = blRow.getByRole("button", { name: T(/^Ask .+ for a correction$/) });
   if (await askBl.count()) {
     await askBl.first().click(); await brk.waitForTimeout(400);
-    await brk.locator("[role=dialog] textarea").fill("The voyage should read 072W, as on the booking confirmation.");
+    await brk.locator("[role=dialog] textarea").fill("В рейсе должно быть указано 072W, как в подтверждении бронирования.");
     await brk.getByRole("button", { name: T("Ask for it") }).click(); await brk.waitForTimeout(800);
   } else ok(false, `the broker has no way to ask for the bill's correction: ${(await main(brk)).split("\n").slice(0, 20).join(" / ")}`);
   const brokerAsked = await until(col, (st) => !!fileOf(st)?.checklist.find((i) => i.type === "BL")?.brokerAsk);
-  ok(/voyage should read 072W/.test(fileOf(brokerAsked)?.checklist.find((i) => i.type === "BL")?.brokerAsk?.reason?.en ?? ""), "the broker asks the importer for the bill's correction, with the reason");
+  ok(/должно быть указано 072W/.test(`${fileOf(brokerAsked)?.checklist.find((i) => i.type === "BL")?.brokerAsk?.reason?.en ?? ""} ${fileOf(brokerAsked)?.checklist.find((i) => i.type === "BL")?.brokerAsk?.reason?.ru ?? ""}`), "the broker asks the importer for the bill's correction, with the reason");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(1800);
   const askFw = col.locator("li").filter({ hasText: T("Bill of lading") }).getByRole("button", { name: T(/^Ask .+ for the correction$/) });
   if (await askFw.count()) { await askFw.first().click(); await col.waitForTimeout(800); }
   else ok(false, `the importer has no way to ask the forwarder: ${(await main(col)).split("\n").slice(0, 20).join(" / ")}`);
   const asked = await until(col, (st) => fileOf(st)?.checklist.find((i) => i.type === "BL")?.state === "needs_correction");
-  ok(/voyage should read 072W/.test(fileOf(asked)?.checklist.find((i) => i.type === "BL")?.reason?.en ?? ""), "the importer asks the forwarder for the correction, with the broker's reason");
+  ok(/должно быть указано 072W/.test(`${fileOf(asked)?.checklist.find((i) => i.type === "BL")?.reason?.en ?? ""} ${fileOf(asked)?.checklist.find((i) => i.type === "BL")?.reason?.ru ?? ""}`), "the importer asks the forwarder for the correction, with the broker's reason");
   await fw.goto("about:blank"); await fw.goto(`${B}/request/?t=${fw.link}`); await fw.waitForTimeout(1800);
-  ok(T(/voyage should read 072W/).test(await main(fw)), "the forwarder sees what to correct on its link");
+  ok(/должно быть указано 072W/.test(await main(fw)), "the forwarder sees what to correct on its link");
   ok(await bill("072W"), "the forwarder sends the corrected bill, signed");
   const issued = await until(col, (st) => { const it = fileOf(st)?.checklist.find((i) => i.type === "BL"); return it?.state === "checked" && st.docs[it.doc]?.voyage === "072W"; }, 30000);
   const bl = issued.docs[fileOf(issued)?.checklist.find((i) => i.type === "BL")?.doc];

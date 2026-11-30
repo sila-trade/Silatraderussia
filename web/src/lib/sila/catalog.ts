@@ -401,6 +401,10 @@ export const termsWords = (s: { incoterm?: string; termsPlace?: Bi }): Bi => {
   // Забайкальск", in the reader's language)
   return p?.ru && t.endsWith(` ${p.en}`) ? { en: t, ru: `${t.slice(0, t.length - p.en.length)}${p.ru}` } : { en: t };
 };
+/** The delivery terms a document states, as each reader reads them: the file's own where they are the same (the place
+ * Sila filled, in the reader's language), any others as the document writes them. */
+export const statedTermsWords = (s: { incoterm?: string; termsPlace?: Bi }, stated?: string): Bi =>
+  (!stated?.trim() || stated.trim() === s.incoterm ? termsWords(s) : { en: stated.trim() });
 
 /** Every country in ISO 3166-1, with the short names Sila uses for the ones it sees most. */
 export const COUNTRY: Record<string, Bi> = {

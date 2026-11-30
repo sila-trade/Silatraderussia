@@ -5,7 +5,7 @@ const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -2031,9 +2031,9 @@ function termsCheck(s: Shipment, inv?: Doc): Check {
   if (!inv) return { key: "terms", label, state: "pending", detail: b("Waiting for the invoice", "Ожидается инвойс"), docs: [] };
   const f = incotermOf(s.incoterm), i = incotermOf(inv.incoterm);
   if (!i.rule) return { key: "terms", label, state: "warn", docs: [inv.id],
-    detail: renderBi(msg("engine.termsCheck.1", { incoterm: { code: `${s.incoterm}` } })) };
+    detail: renderBi(msg("engine.termsCheck.1", { incoterm: { text: termsWords(s) } })) };
   if (f.rule && i.rule !== f.rule) return { key: "terms", label, state: "fail", docs: [inv.id],
-    detail: renderBi(msg("engine.incoterm.opened", { said: { code: inv.incoterm?.trim() ?? "" }, file: { code: s.incoterm } })) };
+    detail: renderBi(msg("engine.incoterm.opened", { said: { text: statedTermsWords(s, inv.incoterm) }, file: { text: termsWords(s) } })) };
   if (f.place && i.place && !invoiceNamesPlace(s, i.place) && !samePlace(f.place, i.place)) return { key: "terms", label, state: "fail", docs: [inv.id],
     detail: renderBi(msg("engine.incoterm.names", { said: { code: inv.incoterm?.trim() ?? "" }, file: { code: s.incoterm } })) };
   return { key: "terms", label, state: "pass", docs: [inv.id], detail: fragment(msg("engine.termsCheck.2", { incoterm: { code: `${s.incoterm}` } })) };

@@ -88,7 +88,8 @@ let t;
   ok(T(/Change to the order, waiting for Kohinoor/).test(await main(col)), "the importer's file says the change waits for the supplier");
   await col.screenshot({ path: `${t.OUT}/choices-2-importer-corrects.png`, fullPage: true });
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800);
-  ok(T(/changed its order/).test(await sp.locator("#order-change").innerText().catch(() => "")) && T(/Original bills of lading: by courier → released by telex at origin/).test(await sp.locator("#order-change").innerText().catch(() => "")),
+  const change = await sp.locator("#order-change").innerText().catch(() => "");
+  ok(T(/changed its order/).test(change) && T(/^Original bills of lading$/).test(change.split(":")[0].split("\n").pop() ?? "") && T(/^by courier$/i).test((change.split(":").pop() ?? "").split("→")[0].trim()) && T(/^released by telex at origin$/i).test((change.split("→").pop() ?? "").split("\n")[0].trim()),
     "the supplier's link shows the change, from what to what");
   await sp.locator("#order-change").getByRole("button", { name: T(/^Accept the change$/) }).click(); await sp.waitForTimeout(1500);
   st = await until(col, (x) => fileOf(x, rice)?.originals?.how === "telex");

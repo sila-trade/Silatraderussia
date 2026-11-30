@@ -140,7 +140,7 @@ let t;
   ok(T(/Банк «Санкт-Петербург»/).test(imp1) && /не подписан уполномоченным органом/.test(imp1), `the importer is told at once, with the discrepancy (${imp1.split("\n").slice(0, 10).join(" / ")})`);
   await shot("refused-importer-set", col, `${B}/trade/bank-set/?id=${lc}&set=${set?.id}`, colAr);
   await shot("refused-supplier", sp, supUrl, supAr);
-  ok(T(/not signed by the issuing body/).test(await main(sp)), "the supplier sees the refusal and its reason");
+  ok(/не подписан уполномоченным органом/.test(await main(sp)), "the supplier sees the refusal and its reason");
 
   // ---- the importer waives; the bank honours on the waiver and releases the documents
   await col.goto("about:blank"); await col.goto(`${B}/trade/bank-set/?id=${lc}&set=${set?.id}`); await col.waitForTimeout(1800);

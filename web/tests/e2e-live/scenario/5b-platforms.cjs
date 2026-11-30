@@ -142,7 +142,7 @@ stage("platforms", async (k) => {
     const rawCode = (await main(raw)).match(new RegExp(`${T("eBL platform and party code").source}\\s+${SILA} · (\\S+)`, "i"))?.[1];
     await shot(raw, "paper-company-ebl-code");
     ok(!!rawCode && rawCode === ctx.orgs?.prostor, `Prostor's company page gives the code its eBLs reach it under: ${SILA} · ${rawCode}`);
-    await F.message(col, `/trade/shipment/?id=${id}#messages`, `For the bill of lading: please consign the eBL to order of Prostor Office Systems Co. on Sila, platform ${SILA}, party code ${rawCode}.`, P.supplier.name);
+    await F.message(col, `/trade/shipment/?id=${id}#messages`, `For the bill of lading: please consign the eBL to order of ${C.PROSTOR.name} on Sila, platform ${SILA}, party code ${rawCode}.`, P.supplier.name);
 
     // Meridian asks Sila who the code names before anything moves
     const pint = (method, p2, b2) => fetch(`${B}/api/dcsa/v3${p2}`, { method, headers: { authorization: `Bearer ${MERIDIAN_IN}`, ...(b2 ? { "content-type": "application/json" } : {}) }, body: b2 ? JSON.stringify(b2) : undefined });

@@ -98,7 +98,7 @@ const pages = {
 
   // ---- the reviewer: no change to Sila's rules, and why, signed
   await card.getByRole("button", { name: T("No change to the rules") }).click(); await adm.waitForTimeout(300);
-  await adm.fill("#reg-note", "Circular 33 links customs to the SME fund's systems; no document an import needs changes.");
+  await adm.fill("#reg-note", "Изменение касается только обмена данными между ведомствами; документы, нужные для ввоза, не меняются.");
   await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   const done = await until(adm, (s) => (s.regChanges ?? []).every((c) => c.state !== "open"));
   ok(done.regChanges?.[0]?.state === "no_change" && done.regChanges[0].decided?.by === "p-grigorieva", "the reviewer's decision is recorded, signed, with who and why");

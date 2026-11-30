@@ -211,8 +211,6 @@ export function listIn(xs: readonly unknown[], lang: Lang, o: ListHow = {}): str
 }
 /** A name as written, without the full stop it may end on (a tariff description), to put before a colon or a comma. */
 export const noStop = (s: string) => s.replace(/\.\s*$/, "");
-/** Terms of sale as the contract writes them ("CFR Saint Petersburg"). */
-export const termsIn = (terms: string, _lang: Lang) => terms;
 const UNIT_RU: Record<string, string> = { pcs: "шт.", pieces: "шт.", piece: "шт.", bags: "меш.", bag: "меш.", ctn: "кор.", cartons: "кор.", carton: "кор.", boxes: "ящ.", box: "ящ.",
   pallets: "палл.", pallet: "палл.", sets: "компл.", m: "м", t: "т", kg: "кг" };
 /** A unit of quantity in the reader's language; the supplier's own documents keep theirs. */

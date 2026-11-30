@@ -219,7 +219,8 @@ export const openingWords = {
   askArrange: (as: "supplier" | "line" | "forwarder"): Bi => (as === "forwarder" ? b("Ask your forwarder to arrange it", "Попросить экспедитора организовать это")
     : as === "line" ? b("Ask the shipping line to arrange it", "Попросить судоходную линию организовать это") : b("Ask the supplier to arrange it", "Попросить поставщика организовать это")),
   arranging: (as: "supplier" | "line" | "forwarder", who?: string): Bi => {
-    const w = who?.trim() ? b(who) : as === "supplier" ? b("the supplier", "поставщик") : as === "line" ? b("the shipping line or its agent", "судоходная линия или ее агент") : b("your forwarder", "ваш экспедитор");
+    // (to whom the request goes, as the Russian says it: "Поставщику предлагается…", "Компании … предлагается…")
+    const w = who?.trim() ? b(who, `компании ${who}`) : as === "supplier" ? b("the supplier", "поставщику") : as === "line" ? b("the shipping line or its agent", "судоходной линии или ее агенту") : b("your forwarder", "вашему экспедитору");
     return renderBi(msg("goods.dealMeansWords.9", { w: { text: w } }));
   },
   awaited: (broker: string): Bi => renderBi(msg("goods.dealMeansWords.10", { broker: { code: `${broker}` } })),

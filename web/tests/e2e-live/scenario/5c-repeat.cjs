@@ -106,7 +106,7 @@ stage("repeat", async (k) => {
   const askAmend = dlg?.getByRole("button", { name: T("Ask for an amendment") });
   if (askAmend && await askAmend.count()) {
     await askAmend.click(); await imp.waitForTimeout(300);
-    await dlg.locator("textarea").last().fill("Notify party: our broker, Mytishchi Customs Clearance, please.");
+    await dlg.locator("textarea").last().fill("Уведомляемая сторона: наш таможенный представитель, ООО «Мытищи Таможенное Оформление».");
     await dlg.getByRole("button", { name: T("Send to the issuer") }).click(); await imp.waitForTimeout(1200);
     const am = await until(col, (st) => !!F.fileOf(st, id)?.bl?.amend);
     ok(!!F.fileOf(am, id)?.bl?.amend, "Kolos, holding the eBL, asks the forwarder for an amendment: its broker as notify party");

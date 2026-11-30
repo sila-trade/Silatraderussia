@@ -38,7 +38,7 @@ function onboard(k) {
     if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", co.customsCode ?? `1${co.cr.replace(/\D/g, "").slice(-5)}`);
     await p.fill("#r-person", co.person); await p.fill("#r-role", co.role); await p.fill("#r-personEmail", co.personEmail);
     await p.fill("#r-pw", PW); await p.fill("#r-pw2", PW);
-    await shot(p, `register-${co.name.split(" ")[0]}`);
+    await shot(p, `register-${co.mark ?? co.name.split(" ")[0]}`);
     await p.getByRole("button", { name: T(/Register and start/) }).click(); await p.waitForTimeout(1500);
     const m = await mail(co.personEmail, /confirm/i);
     if (!m?.link) { ok(false, `no confirmation e-mail for ${co.personEmail}`); return p; }
@@ -84,7 +84,7 @@ function onboard(k) {
     ok(n >= 2 && st.papers.filter((x) => st.docs[x.doc]?.file).length >= n, `${co.name} uploads its ${n} papers, each signed`);
     await go(p, `${base}/`, 1500);
     ok(!(await p.getByRole("heading", { name: T("Finish registering") }).count()), `${co.name} has finished registering: its workspace opens`);
-    await shot(p, `papers-${co.name.split(" ")[0]}`);
+    await shot(p, `papers-${co.mark ?? co.name.split(" ")[0]}`);
   };
   const addColleague = async (p, base, who) => {
     await go(p, `${base}/${base === "/broker" ? "team" : "settings"}/`, 1500);
