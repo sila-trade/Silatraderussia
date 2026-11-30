@@ -183,10 +183,10 @@ let t;
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/questions/`); await brk.waitForTimeout(1800);
   await t.onPages(brk, "в разобранном виде");
   ok(/в разобранном виде/.test(await main(brk)), "the broker finds it among its questions");
-  await brk.getByPlaceholder(T("Answer in words")).first().fill("Yes: flat-packed, one carton per desk, 150 cartons in all.");
+  await brk.getByPlaceholder(T("Answer in words")).first().fill("Да: в разобранном виде, по одной коробке на стол, всего 150 коробок.");
   await brk.getByRole("button", { name: T("Answer") }).first().click(); await brk.waitForTimeout(1000);
   const answered = await until(officer, (st) => (fileOf(st)?.customs?.questions ?? []).some((q) => q.state === "answered"));
-  ok((fileOf(answered)?.customs?.questions ?? []).some((q) => q.state === "answered" && /150 cartons/.test(q.answer?.text?.en ?? "")), "the broker answers, and customs sees the answer");
+  ok((fileOf(answered)?.customs?.questions ?? []).some((q) => q.state === "answered" && /150 коробок/.test(q.answer?.text?.ru ?? q.answer?.text?.en ?? "")), "the broker answers, and customs sees the answer");
 
   // ================================================================ a second file, closed before anyone else worked on it: deleted
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);

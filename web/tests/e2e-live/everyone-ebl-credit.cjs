@@ -237,7 +237,7 @@ let t;
     await until(col, (st) => !!setOf(st)?.received, 20000);
     await ib.reload(); await ib.waitForTimeout(1800);
   }
-  const NOTE = "Late presentation; packing list gross weight differs from the bill of lading";
+  const NOTE = "Документы представлены с опозданием; вес брутто в упаковочном листе расходится с коносаментом";
   const refuse = ib.locator("label").filter({ hasText: T(/^They don't comply: refuse/) });
   if (await refuse.count()) {
     await refuse.first().click();
@@ -249,7 +249,7 @@ let t;
   } else ok(false, `the issuing bank has no way to refuse: ${(await main(ib)).split("\n").slice(0, 24).join(" / ")}`);
   const refused = await until(col, (st) => setOf(st)?.acts?.some((a) => a.kind === "discrepant"), 20000);
   const refusal = setOf(refused)?.acts?.find((a) => a.kind === "discrepant");
-  ok(refusal?.ref === "BB-DISC-26-0412" && refusal?.disposal === "waiver" && /Late presentation/.test(refusal?.note ?? ""), `the issuing bank refuses under its reference, with the discrepancies, holding the documents for the applicant's waiver (${refusal?.ref}, ${refusal?.disposal})`);
+  ok(refusal?.ref === "BB-DISC-26-0412" && refusal?.disposal === "waiver" && /с опозданием/.test(refusal?.note ?? ""), `the issuing bank refuses under its reference, with the discrepancies, holding the documents for the applicant's waiver (${refusal?.ref}, ${refusal?.disposal})`);
   ok(eblOf(refused)?.ebl?.holder === issuing, "the issuing bank holds the eBL while the applicant decides");
   await col.goto("about:blank"); await col.goto(ibSet); await col.waitForTimeout(1800);
   const waive = col.getByRole("button", { name: T(/^Waive the discrepancies$/) });
