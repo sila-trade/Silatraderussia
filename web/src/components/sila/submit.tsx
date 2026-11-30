@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUp, LoaderCircle, ScanText, Sparkles } from "lucide-react";
-import { fmtNum, homeDayOf } from "@/lib/format";
+import { fmtMoney, fmtNum, homeDayOf } from "@/lib/format";
 import { readDocument } from "@/lib/sila/engine";
 import { agentAsk, departureDateAsk, modeTerms } from "@/lib/sila/mode-words";
 import { DOC_GROUPS, givesSailing, issuesOriginals } from "@/lib/sila/catalog";
@@ -117,7 +117,7 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
       : sail.eta < sail.etd ? say(SUBMIT_UI.theArrivalCanTBe) : tx(agentAsk(s.mode).en, agentAsk(s.mode).ru));
   const rows: [string, string][] = [
     [say(SUBMIT_UI.number), preview.number],
-    ...(preview.total !== undefined ? [[say(SUBMIT_UI.total), `${preview.currency} ${n(preview.total)}`] as [string, string]] : []),
+    ...(preview.total !== undefined ? [[say(SUBMIT_UI.total), fmtMoney(preview.total, preview.currency, lang)] as [string, string]] : []),
     ...(preview.lines?.length ? [[say(SUBMIT_UI.linesHsCodes), `${preview.lines.length} · ${listIn(preview.lines.map((l) => l.hs), "en", { and: false })}`] as [string, string]] : []),
     ...(preview.packages !== undefined ? [[say(SUBMIT_UI.packagesGross), `${n(preview.packages)} · ${kgIn(n(preview.grossKg ?? 0), lang)}`] as [string, string]] : []),
     ...(preview.consignee ? [[say(SUBMIT_UI.consignee), L(me.st.orgs[preview.consignee]?.short ?? { en: "—" })] as [string, string]] : []),

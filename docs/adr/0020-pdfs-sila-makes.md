@@ -44,7 +44,13 @@ them.
   which change the signing step only.
 - The demo keeps printing the page.
 
-**Costs.** Documents uploaded as TIFF or WebP appear as a details page, not as the image. The schedule is written in
-the standard PDF fonts, so names are in English. A set's PDF is kept for good once made: a later change to a document
+**Costs.** Documents uploaded as TIFF or WebP appear as a details page, not as the image. A set's PDF is kept for good once made: a later change to a document
 in it (a correction) makes a new document, and a new set carries it. For the same reason a PDF kept before the
 certificate was set stays unsealed.
+
+**Amended 30 November 2026: Russian, in fonts that carry it.** The standard PDF fonts have no Cyrillic, so the
+schedules were English. They are now drawn in Inter (and JetBrains Mono for numbers and fingerprints), embedded with the
+glyphs each PDF uses (`@pdf-lib/fontkit`; the files and their licences in `server/assets/fonts`, copied beside the
+bundle by `server/scripts/build.mjs`), and every word is the core's: labels in `web/src/lib/sila/pdf-ui.ts`, sentences
+with values in the catalogue's `pdf.*`, drawn in the platform's language (`HOME.language`). Money, dates and figures go
+through the same formatters as the screens ("3 696 000 ₽", "20 нояб. 2026 г.").

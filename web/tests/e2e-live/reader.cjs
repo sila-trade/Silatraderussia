@@ -5,6 +5,7 @@
 // measured; then Sila turns the type onto forms again. Needs the app server with READER_PROVIDER=claude,
 // ANTHROPIC_BASE_URL=http://127.0.0.1:8098, READER_MIN=1 and READER_BAR=0.9.
 // BASE=http://localhost:8080 node tests/e2e-live/reader.cjs
+const { T, K, figuresOf } = require("./ru.cjs");
 const fs = require("fs"); const path = require("path"); const http = require("http"); const { chromium } = require("playwright");
 // signing in and signing are Keycloak's pages (docs/adr/0015)
 const kc = require("./lib.cjs");
@@ -41,12 +42,12 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   // (a supplier with its account on Sila works there: its link signs it in and opens the file in the account)
   const uploadPl = async (p, token, file, email) => {
     p.link = token; await p.goto(`${B}/request/?t=${token}`); await p.waitForTimeout(1800); await kc.acceptOrder(p);
-    const signIn = p.getByRole("link", { name: "Sign in" });
-    if (email && /Open it in your Sila account/.test(await p.locator("main").innerText()) && await signIn.count()) {
+    const signIn = p.getByRole("link", { name: T("Sign in") });
+    if (email && T(/Open it in your Sila account/).test(await p.locator("main").innerText()) && await signIn.count()) {
       await signIn.first().click(); await kc.keycloak(p, email, PW); p.inAccount = true;
       await p.waitForURL(/\/trade\/shipment\//, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1800); await kc.acceptOrder(p);
     }
-    await p.locator("li").filter({ hasText: "Packing list" }).getByRole("button", { name: /^(Upload|Send a correction)$/ }).first().click(); await p.waitForTimeout(500);
+    await p.locator("li").filter({ hasText: T("Packing list") }).getByRole("button", { name: T(/^(Upload|Send a correction)$/) }).first().click(); await p.waitForTimeout(500);
     await p.locator("input[type=file]").first().setInputFiles(file);
     await p.locator("#e-number").waitFor({ timeout: 30000 });
   };
@@ -61,23 +62,23 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   // the file beside the form is drawn page by page: a phone, and any browser without a PDF viewer, shows nothing in a frame
   await nb.locator("[role=dialog] img").first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await nb.locator("[role=dialog] img").count() === 1 && await nb.locator("[role=dialog] iframe").count() === 0, "the chosen PDF shows beside the form as its page, not in a frame");
-  await nb.getByRole("button", { name: "Autofill from the document" }).click();
-  await nb.getByText(/^Sila filled \d+ fields from the document/).waitFor({ timeout: 15000 });
+  await nb.getByRole("button", { name: T("Autofill from the document") }).click();
+  await nb.getByText(T(/^Sila filled \d+ fields from the document/)).waitFor({ timeout: 15000 });
   ok(await nb.locator("#e-number").inputValue() === "NB-PL-0091" && await nb.locator("#l0-grossKg").inputValue() === "1000", "Autofill fills the form with what Sila read");
   // (the count is of the fields the sender checks on this form, each tinted or marked: not a value the form has no field for)
   // (counted once the form is drawn: a moment after the reading lands)
   let said = -1, tinted = 0;
   for (let i = 0; i < 20 && said !== tinted; i++) {
     await nb.waitForTimeout(150);
-    said = +((await nb.locator("[role=dialog]").innerText()).match(/Sila filled (\d+) field/)?.[1] ?? -1);
+    said = figuresOf("Sila filled {x} from the document", await nb.locator("[role=dialog]").innerText())?.[0] ?? -1;
     tinted = await nb.locator('[role=dialog] :is(input,select,textarea):is([class*="bg-info-soft"],[class*="ring-warn"])').count();
   }
   ok(said === tinted, `"Sila filled ${said} fields" counts the fields it filled on the form (${tinted} tinted or marked)`);
-  ok(/1 is marked where Sila isn't sure/.test(await nb.locator("[role=dialog]").innerText()) && await nb.getByText("Read with low confidence: check it against the document.").count() === 1, "the field read with low confidence is marked to check");
+  ok(T(/1 is marked where Sila isn't sure/).test(await nb.locator("[role=dialog]").innerText()) && await nb.getByText(T("Read with low confidence: check it against the document.")).count() === 1, "the field read with low confidence is marked to check");
   await nb.screenshot({ path: `${OUT}/reader-1-prefilled.png`, fullPage: true });
   await nb.fill("#l0-packages", "42");
-  for (let i = 1; i < await nb.locator("[id^=l][id$=-desc]").count(); i++) await nb.getByRole("button", { name: `Remove line ${i + 1}` }).click().catch(() => {});
-  await nb.getByRole("button", { name: /Sign and send into the file/ }).click(); await nb.waitForTimeout(400);
+  for (let i = 1; i < await nb.locator("[id^=l][id$=-desc]").count(); i++) await nb.getByRole("button", { name: T(`Remove line ${i + 1}`) }).click().catch(() => {});
+  await nb.getByRole("button", { name: T(/Sign and send into the file/) }).click(); await nb.waitForTimeout(400);
   await signHere(nb, nb.inAccount ? PW : "Chen Wei", /Sign and send/);
   const signed = async (p, token, number) => { const end = Date.now() + 15000; let s; while (Date.now() < end) { s = (await (await p.request.get(`${B}/api/state`, { headers: p.inAccount ? {} : { "x-sila-link": token } })).json()).state; if (Object.values(s.docs).some((d) => d.number === number)) break; await p.waitForTimeout(500); } return Object.values(s.docs).find((d) => d.number === number); };
   ok((await signed(nb, "t-0412", "NB-PL-0091"))?.lines?.[0]?.packages === 42, "what was signed is what the sender confirmed, not what was read");
@@ -90,10 +91,10 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   ok(asked.length === 1 && asked[0].messages[0].content[0].type === "document" && pl?.documents === 1 && pl.total > 0 && pl.agreed === pl.total - 1,
     `the file was read once, at Autofill, and measured: ${pl?.agreed}/${pl?.total} fields as the sender signed them (the one it corrected counts against the reading)`);
   await adm.goto(`${B}/admin/reviews/`); await adm.waitForTimeout(1200);
-  const row = adm.locator("li").filter({ hasText: "Packing list" });
-  ok(/\b1 document\b/.test(await row.innerText()) && /Fills forms/.test(await row.innerText()), "Admin › Autofill shows the type's measure, filling senders' forms");
-  await row.getByRole("button", { name: "Stop filling forms" }).click(); await adm.waitForTimeout(800);
-  ok(!/Fills forms/.test(await row.innerText()) && await row.getByRole("button", { name: "Fill senders' forms" }).count() === 1, "Sila sets it back to measuring only");
+  const row = adm.locator("li").filter({ hasText: T("Packing list") });
+  ok(T(/\b1 document\b/).test(await row.innerText()) && T(/Fills forms/).test(await row.innerText()), "Admin › Autofill shows the type's measure, filling senders' forms");
+  await row.getByRole("button", { name: T("Stop filling forms") }).click(); await adm.waitForTimeout(800);
+  ok(!T(/Fills forms/).test(await row.innerText()) && await row.getByRole("button", { name: T("Fill senders' forms") }).count() === 1, "Sila sets it back to measuring only");
   await adm.screenshot({ path: `${OUT}/reader-2-admin.png`, fullPage: true });
 
   // ---- measuring only: Izmir's Autofill fills nothing and it types the fields; the file is read in the background
@@ -102,8 +103,8 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   fs.writeFileSync(path.join(OUT, "pl-iz.pdf"), PDF("packing list IZ"));
   next = null;
   await uploadPl(iz, "izm-7f3k2", path.join(OUT, "pl-iz.pdf"), "export@izmirsteel.com.tr");
-  await iz.getByRole("button", { name: "Autofill from the document" }).click();
-  await iz.getByText("Sila doesn't read this kind of document. Type its details.").waitFor({ timeout: 15000 });
+  await iz.getByRole("button", { name: T("Autofill from the document") }).click();
+  await iz.getByText(T("Sila doesn't read this kind of document. Type its details.")).waitFor({ timeout: 15000 });
   ok(await iz.locator("#e-number").inputValue() === "" && asked.length === 1, "a type measured only: Autofill reads nothing onto the form and the sender types the fields");
   await iz.fill("#e-number", "IZ-PL-0042"); await iz.fill("#e-date", "2026-10-02");
   const lines = await iz.locator("[id^=l][id$=-desc]").count();
@@ -117,15 +118,15 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   // what the model will read from this file once it's signed: what the sender typed
   const sum = (k) => typed.reduce((n, l) => n + l[k], 0);
   next = { number: "IZ-PL-0042", date: "2026-10-02", packages: sum("packages"), netKg: sum("netKg"), grossKg: sum("grossKg"), lines: typed };
-  await iz.getByRole("button", { name: /Sign and send into the file/ }).click(); await iz.waitForTimeout(400);
+  await iz.getByRole("button", { name: T(/Sign and send into the file/) }).click(); await iz.waitForTimeout(400);
   await signHere(iz, iz.inAccount ? PW : "Selin Kaya", /Sign and send/);
   pl = await measured(2);
   ok(asked.length === 2 && pl?.documents === 2, `signed, the file was read in the background and measured (${pl?.agreed}/${pl?.total} fields over ${pl?.documents} documents)`);
 
   // ---- and Sila turns the type onto senders' forms again
   await adm.goto(`${B}/admin/reviews/`); await adm.waitForTimeout(1200);
-  await row.getByRole("button", { name: "Fill senders' forms" }).click(); await adm.waitForTimeout(800);
-  ok(/Fills forms/.test(await row.innerText()) && /2 documents/.test(await row.innerText()), "Sila turns it onto senders' forms again");
+  await row.getByRole("button", { name: T("Fill senders' forms") }).click(); await adm.waitForTimeout(800);
+  ok(T(/Fills forms/).test(await row.innerText()) && T(/2 documents/).test(await row.innerText()), "Sila turns it onto senders' forms again");
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
   console.log(out.join("\n"));

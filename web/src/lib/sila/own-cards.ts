@@ -131,7 +131,7 @@ export function invoicesCard(st: State, s: Shipment) {
     rows: invs.map((inv) => {
       const by = st.people[inv.person]?.name, org = st.orgs[inv.submittedBy ?? s.exporter] ?? st.orgs[s.exporter];
       return { data: { doc: inv.id, org: org?.id }, title: b("Exporter's invoice", "Инвойс экспортера"),
-        signed: b(`Signed by ${by?.en ?? ""} · ${org?.short.en ?? ""} · ${fmtDate(inv.at, "en")}`, `Подписал(а): ${by ? ruOf(by) : ""} · ${org ? ruOf(org.short) : ""} · ${fmtDate(inv.at, "ru")}`) };
+        signed: b(`Signed by ${by?.en ?? ""} · ${org?.short.en ?? ""} · ${fmtDate(inv.at, "en")}`, `Подпись: ${by ? ruOf(by) : ""} · ${org ? ruOf(org.short) : ""} · ${fmtDate(inv.at, "ru")}`) };
     }),
   };
 }

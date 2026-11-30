@@ -3,6 +3,7 @@
 // page; the file not declared yet comes back to the importer, who is told and names a broker again; the brokerage no
 // longer has the file. The importer appoints it again and it takes the file on.
 // BASE=http://localhost:8080 node tests/e2e-live/broker-quits.cjs
+const { T, K } = require("./ru.cjs");
 const { start } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
 
@@ -16,20 +17,20 @@ let t;
 
   // ---- a file opened and taken on by the brokerage
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
-  await col.getByRole("button", { name: /A new supplier/ }).click();
+  await col.getByRole("button", { name: T(/A new supplier/) }).click();
   await col.fill("#new-name", "Izmir Steel Furniture A.S."); await col.fill("#new-email", "export@izmirsteel.example"); await col.selectOption("#new-country", "TR");
-  await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await t.pickGoods(col, ["9403105100"]);
-  await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.getByRole("button", { name: /^Sea$/ }).click();
-  await col.getByRole("button", { name: /^CIF/ }).click();
-  await col.getByRole("button", { name: /^Open account/ }).click();
-  await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
-  await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^Sea$/) }).click();
+  await col.getByRole("button", { name: T(/^CIF/) }).click();
+  await col.getByRole("button", { name: T(/^Open account/) }).click();
+  await col.getByRole("button", { name: T(/^Paper bill of lading/) }).click();
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.selectOption("#post", "spb").catch(() => {});
-  await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.getByRole("button", { name: /^Open the file/ }).click();
-  if (await col.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^Open the file/) }).click();
+  if (await col.getByLabel(T("Review and sign")).waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
   await col.waitForURL(/trade\/shipment/, { timeout: 15000 }); await col.waitForTimeout(1500);
   const id = new URL(col.url()).searchParams.get("id");
   await t.takeShipment(brk, id);
@@ -39,11 +40,11 @@ let t;
 
   // ---- the brokerage ends its appointment from its client's page
   await brk.goto(`${B}/broker/clients/?id=${importer}`); await brk.waitForTimeout(1800);
-  await brk.getByRole("button", { name: /^End the appointment$/ }).first().click(); await brk.waitForTimeout(400);
+  await brk.getByRole("button", { name: T(/^End the appointment$/) }).first().click(); await brk.waitForTimeout(400);
   const asked = await main(brk);
-  ok(/files that aren't declared yet go back to it, to name another broker/.test(asked), "before it ends, the brokerage reads that the files not declared go back to its client");
+  ok(T(/files that aren't declared yet go back to it, to name another broker/).test(asked), "before it ends, the brokerage reads that the files not declared go back to its client");
   await brk.screenshot({ path: `${t.OUT}/broker-quits-1-confirm.png`, fullPage: true });
-  await brk.getByRole("button", { name: /^End the appointment$/ }).first().click(); await brk.waitForTimeout(1500);
+  await brk.getByRole("button", { name: T(/^End the appointment$/) }).first().click(); await brk.waitForTimeout(1500);
 
   st = await until(col, (x) => !fileOf(x, id)?.broker);
   ok(!fileOf(st, id)?.broker, "the file not declared yet has no broker now");
@@ -56,7 +57,7 @@ let t;
   { const st2 = await until(col, (x) => !!fileOf(x, id)?.checklist.some((i) => i.type === "MANDATE" && i.state === "to_submit"));
     await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${id}#documents`); await col.waitForTimeout(1800);
     const docs = await main(col);
-    ok(fileOf(st2, id)?.checklist.some((i) => i.type === "MANDATE" && i.owner === fileOf(st2, id).importer && i.state === "to_submit") && /Broker appointment/.test(docs) && /Choose the broker|broker/i.test(docs),
+    ok(fileOf(st2, id)?.checklist.some((i) => i.type === "MANDATE" && i.owner === fileOf(st2, id).importer && i.state === "to_submit") && T(/Broker appointment/).test(docs) && T(/Choose the broker|broker/i).test(docs),
       `the importer's file asks it for a new broker's appointment (${lead.slice(0, 300)})`); }
   await col.screenshot({ path: `${t.OUT}/broker-quits-2-importer.png`, fullPage: true });
   const bs = await t.state(brk);

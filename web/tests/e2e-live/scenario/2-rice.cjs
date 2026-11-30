@@ -6,6 +6,7 @@
 // surrenders for the delivery order; customs reviews it before arrival; the authorised signatory approves the declaration,
 // Sila's last step; the broker files it and records Rospotrebnadzor's release from its notice. Messages go both ways on the file and
 // between the broker and its client.
+const { T, K } = require("../ru.cjs");
 const { stage } = require("./kit.cjs");
 const { flows } = require("./flows.cjs");
 const C = require("./cast.cjs");
@@ -55,14 +56,14 @@ stage("rice", async (k) => {
   // ---------------------------------------------------------------- the supplier's documents, printed and sent from its link
   const supTok = o.supTok;
   await go(sp, `/request/?t=${supTok}`);
-  ok(/file opened for PO SAN-PO-2026-118/.test(await main(sp)), "the importer's message is on the supplier's link");
+  ok(T(/file opened for PO SAN-PO-2026-118/).test(await main(sp)), "the importer's message is on the supplier's link");
   await shot(sp, "rice-supplier-link");
-  await F.onLink(sp, supTok, "Commercial invoice", await k.pdf("rice-invoice.pdf", C.invoice(f, { number: f.invoiceNo, date: D.inv, payment: "Telegraphic transfer, 30 days from B/L" })), F.invoiceFields(f, f.invoiceNo, D.inv, "USD"), f.supplier.contact);
+  await F.onLink(sp, supTok, "Commercial invoice", await k.pdf("rice-invoice.pdf", C.invoice(f, { number: f.invoiceNo, date: D.inv, payment: "Telegraphic transfer, 30 days from B/L" })), F.invoiceFields(f, f.invoiceNo, D.inv, "RUB"), f.supplier.contact);
   await F.onLink(sp, supTok, "Packing list", await k.pdf("rice-packing.pdf", C.packing(f, { number: "SAA/PL/0418", date: D.pl })), F.packingFields(f, "SAA/PL/0418", D.pl), f.supplier.contact);
   // (no certificate of origin: rice from India needs none, the invoice stating its origin, ТК ЕАЭС ст. 29, Решение
   // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
   await go(sp, `/request/?t=${supTok}`);
-  ok(!(await sp.locator("li").filter({ hasText: "Certificate of origin" }).count()), "the supplier's link asks no certificate of origin: the invoice states the rice's origin");
+  ok(!(await sp.locator("li").filter({ hasText: T("Certificate of origin") }).count()), "the supplier's link asks no certificate of origin: the invoice states the rice's origin");
   // the health certificate: its code to verify it with the issuer is required, the batches it covers good to add; the
   // first copy lists none
   const batches = f.lines.map((l) => l.batch).join(", ");
@@ -73,7 +74,7 @@ stage("rice", async (k) => {
   await F.onLink(sp, supTok, "Health certificate", await k.pdf("rice-health-v1.pdf", hc(false)), async (p) => {
     await F.certFields("EIC/HC/KNL/26/10944", "Export Inspection Council of India", day(120), D.hc)(p);
     const form = await p.locator("[role=dialog]").last().innerText();
-    ok(/Required in Russia, to check the certificate with the authority that issued it/.test(form), "the certificate's code to verify it is required, with why");
+    ok(T(/Required in Russia, to check the certificate with the authority that issued it/).test(form), "the certificate's code to verify it is required, with why");
     if (await p.locator("#e-verifyRef").count()) await p.fill("#e-verifyRef", "EIC-HC-KNL-10944-7Q2");
   }, f.supplier.contact).then(async () => { await sp.waitForTimeout(300); });
   await F.onLink(sp, supTok, "Phytosanitary certificate", await k.pdf("rice-phyto.pdf", C.certificate(f, { title: "Phytosanitary certificate", number: "PQ/MUM/26/77412", date: D.phyto, issuer: "Plant Quarantine Station, Mumbai", issuerColor: "#335c2e",
@@ -85,13 +86,13 @@ stage("rice", async (k) => {
   // the importer reads the health certificate and sends it back: it lists no batches to match the packing list
   await go(imp, `/trade/shipment/?id=${id}#documents`, 2000);
   await shot(imp, "rice-importer-documents");
-  const done = imp.getByRole("button", { name: /^Done/ });
+  const done = imp.getByRole("button", { name: T(/^Done/) });
   if (await done.count()) { await done.first().click(); await imp.waitForTimeout(400); }
-  const back = imp.locator("li").filter({ hasText: "Health certificate" }).getByRole("button", { name: /Return for correction|Send back/ });
+  const back = imp.locator("li").filter({ hasText: T("Health certificate") }).getByRole("button", { name: T(/Return for correction|Send back/) });
   if (await back.count()) {
     await back.first().click(); await imp.waitForTimeout(400);
-    await imp.locator("[role=dialog] textarea").fill("The certificate lists no batches: Rospotrebnadzor matches the certificate to the packing list. Please send the copy that lists them.");
-    await imp.getByRole("button", { name: "Send back" }).click(); await imp.waitForTimeout(800);
+    await imp.locator("[role=dialog] textarea").fill("В сертификате не указаны партии: Роспотребнадзор сверяет сертификат с упаковочным листом. Пришлите экземпляр с перечнем партий.");
+    await imp.getByRole("button", { name: T("Send back") }).click(); await imp.waitForTimeout(800);
     const r = await until(col, (st) => F.item(st, id, "HEALTH")?.state === "needs_correction");
     ok(F.item(r, id, "HEALTH")?.state === "needs_correction", "the importer sends the health certificate back, with the reason");
     const m = await mail(f.supplier.email, /correct|back|Health/i);
@@ -116,8 +117,8 @@ stage("rice", async (k) => {
   ok((await main(officer)).includes(id), `the officer's desk lists the file at their own post, nobody assigns it: ${await seen(officer)}`);
   await go(officer, `/customs/pack/?id=${id}`, 2200);
   await shot(officer, "rice-customs-pack");
-  ok(/milled rice/i.test(await main(officer)), "the officer opens the shared file before arrival (the importer sees the visit)");
-  const review = officer.getByRole("button", { name: /Mark reviewed|Review before arrival|Reviewed/ });
+  ok(T(/milled rice/i).test(await main(officer)), "the officer opens the shared file before arrival (the importer sees the visit)");
+  const review = officer.getByRole("button", { name: T(/Mark reviewed|Review before arrival|Reviewed/) });
   if (await review.count()) {
     await review.first().click(); await officer.waitForTimeout(1200);
     const rv = await until(col, (st) => !!F.fileOf(st, id)?.customs?.reviewed);
@@ -127,26 +128,26 @@ stage("rice", async (k) => {
   // ---------------------------------------------------------------- the eBL: drafted, approved, issued to order, endorsed when paid
   const fwTok = o.fwdTok;
   await go(fw, `/request/?t=${fwTok}`);
-  await fw.getByRole("link", { name: /^(Issue the bill of lading|Issue it in Sila|Issue the eBL in Sila)$/ }).click(); await fw.waitForURL(/(request|trade)\/bl/); await fw.waitForTimeout(1200);
-  const fillForm = fw.getByRole("button", { name: /Fill in the form/ });
+  await fw.getByRole("link", { name: T(/^(Issue the bill of lading|Issue it in Sila|Issue the eBL in Sila)$/) }).click(); await fw.waitForURL(/(request|trade)\/bl/); await fw.waitForTimeout(1200);
+  const fillForm = fw.getByRole("button", { name: T(/Fill in the form/) });
   if (await fillForm.count()) { await fillForm.click(); await fw.waitForTimeout(500); }
-  const sharedBox = fw.locator("label").filter({ hasText: "Part of a shared container" }).locator("input[type=checkbox]");
+  const sharedBox = fw.locator("label").filter({ hasText: T("Part of a shared container") }).locator("input[type=checkbox]");
   if (await sharedBox.count() && await sharedBox.isChecked()) { await sharedBox.uncheck(); await fw.waitForTimeout(300); }
   // the form states no container until someone does (the packing list may): the forwarder adds its own
-  if (!(await fw.locator("#bl-c0").count())) { await fw.getByRole("button", { name: "Add a container" }).click().catch(() => {}); await fw.waitForTimeout(300); }
+  if (!(await fw.locator("#bl-c0").count())) { await fw.getByRole("button", { name: T("Add a container") }).click().catch(() => {}); await fw.waitForTimeout(300); }
   const ids = await fw.locator("main input, main select, main textarea").evaluateAll((xs) => xs.map((x) => x.id).filter(Boolean));
   for (const [sel, v] of [["#bl-number", f.bl], ["#bl-booking", f.booking], ["#bl-vessel", f.vessel], ["#bl-voyage", f.voyage], ["#bl-p0", "960"], ["#bl-w0", "24288"], ["#bl-m0", "28.4"], ["#bl-c0", f.container], ["#bl-s0", f.seal], ["#bl-marks", f.marks]]) if (ids.includes(sel.slice(1))) await fw.fill(sel, v); await k.blPort(fw, f.pol);
   await shot(fw, "rice-bl-draft");
-  await fw.getByRole("button", { name: /Send to Shree Annapurna/ }).click(); await fw.waitForTimeout(1500);
+  await fw.getByRole("button", { name: T(/Send to Shree Annapurna/) }).click(); await fw.waitForTimeout(1500);
   await go(sp, `/request/?t=${supTok}`);
-  await sp.getByRole("button", { name: "Approve the draft" }).click(); await sp.waitForTimeout(1200);
+  await sp.getByRole("button", { name: T("Approve the draft") }).click(); await sp.waitForTimeout(1200);
   await go(fw, `/request/bl/?t=${fwTok}`);
-  await fw.locator("label").filter({ hasText: "eBL to order" }).click();
+  await fw.locator("label").filter({ hasText: T("eBL to order") }).click();
   // a forwarder abroad names its agent at Saint Petersburg, who issues the delivery order there
   await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", f.agent.name); await fw.fill("#bl-agent-email", f.agent.email);
-  const terms = fw.getByText("We accept Sila's eBL terms", { exact: false });
+  const terms = fw.getByText(T("We accept Sila's eBL terms"), { exact: false });
   if (await terms.count()) await terms.first().click();
-  await fw.getByRole("button", { name: /Sign and issue/ }).click(); await fw.waitForTimeout(400);
+  await fw.getByRole("button", { name: T(/Sign and issue/) }).click(); await fw.waitForTimeout(400);
   await F.sign(fw, f.forwarder.contact);
   const issued = await until(col, (st) => Object.values(st.docs).some((d) => d.ebl && d.number === f.bl), 20000);
   const ebl = Object.values(issued.docs).find((d) => d.ebl && d.number === f.bl);
@@ -157,13 +158,13 @@ stage("rice", async (k) => {
   await go(pub, "/verify/", 1500);
   await pub.locator("main input").first().fill(f.bl); await pub.keyboard.press("Enter"); await pub.waitForTimeout(2500);
   // (who holds the title stays between the eBL's parties: the public lookup names who issued it)
-  ok(/Found on Sila[\s\S]*WCFF2609881[\s\S]*Westcoast Freight Forwarders/.test(await main(pub)) && !/held by/.test(await main(pub)), `anyone can look the eBL up by its number: who issued it, not who holds it (${(await main(pub)).match(/held by\s+[^\n]+/)?.[0] ?? "not found"})`);
+  ok(T(/Found on Sila[\s\S]*WCFF2609881[\s\S]*Westcoast Freight Forwarders/).test(await main(pub)) && !T(/held by/).test(await main(pub)), `anyone can look the eBL up by its number: who issued it, not who holds it (${(await main(pub)).match(/held by\s+[^\n]+/)?.[0] ?? "not found"})`);
   await shot(pub, "rice-ebl-public");
   // paid by transfer: the supplier endorses the eBL to the importer
   await go(sp, `/request/?t=${supTok}`);
-  const sTerms = sp.getByText("We accept Sila's eBL terms", { exact: false });
+  const sTerms = sp.getByText(T("We accept Sila's eBL terms"), { exact: false });
   if (await sTerms.count()) await sTerms.first().click();
-  await sp.getByRole("button", { name: /^(Endorse|Hand over) to Kolos/ }).click(); await sp.waitForTimeout(400);
+  await sp.getByRole("button", { name: T(/^(Endorse|Hand over) to Колос/) }).click(); await sp.waitForTimeout(400);
   await F.sign(sp, f.supplier.contact);
   const endorsed = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.holder === F.fileOf(st, id)?.importer, 20000);
   ok(Object.values(endorsed.docs).find((d) => d.number === f.bl)?.ebl?.holder === F.fileOf(endorsed, id)?.importer, "once paid, the supplier endorses the eBL to Kolos, signed: title passes");
@@ -178,7 +179,7 @@ stage("rice", async (k) => {
     F.certFields("RSN-PR-26-30417", "Rosselkhoznadzor, plant resources", day(30), day(0)), "the importer");
   // the broker confirms the tariff codes it will declare
   await go(brk, `/broker/file/?id=${id}#goods`, 2000);
-  const confirm = brk.getByRole("button", { name: /Confirm the codes/ });
+  const confirm = brk.getByRole("button", { name: T(/Confirm the codes/) });
   if (await confirm.count() && await confirm.first().isEnabled()) {
     await confirm.first().click(); await brk.waitForTimeout(1200);
     const cc = await until(brk, (st) => !!F.fileOf(st, id)?.codes);
@@ -196,8 +197,8 @@ stage("rice", async (k) => {
   // ---------------------------------------------------------------- arrival: the date firms up, the eBL surrendered, the delivery order
   await go(fw, `/request/?t=${fwTok}`);
   // the voyage, compressed: the vessel berths (the delivery order, and the eBL surrendered for it, follow the arrival)
-  await fw.getByLabel("New arrival date").fill(day(0));
-  await fw.getByRole("button", { name: /^Update$/ }).click(); await fw.waitForTimeout(1500);
+  await fw.getByLabel(T("New arrival date")).fill(day(0));
+  await fw.getByRole("button", { name: T(/^Update$/) }).click(); await fw.waitForTimeout(1500);
   const moscowDay = (iso) => (iso ? new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Moscow" }).format(new Date(iso)) : "");
   const moved = await until(col, (st) => moscowDay(F.fileOf(st, id)?.eta) === day(0));
   ok(moscowDay(F.fileOf(moved, id)?.eta) === day(0), "the forwarder updates the arrival date: the vessel berths today; everyone on the file is told");
@@ -217,7 +218,7 @@ stage("rice", async (k) => {
   // the agent accepts the surrender once its charges are settled (or refuses it, saying why), signed: then it issues the
   // delivery order
   await go(ag, `/request/?t=${agReq?.token}`);
-  const take = ag.getByRole("button", { name: "Accept the surrender" });
+  const take = ag.getByRole("button", { name: T("Accept the surrender") });
   if (await take.count()) {
     await take.click(); await ag.waitForTimeout(400); await F.sign(ag, f.agent.contact);
     const took = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.state === "surrendered", 20000);
@@ -235,13 +236,13 @@ stage("rice", async (k) => {
   ok(!F.item(ready, id, "FOOD"), "Rospotrebnadzor's food release isn't on the file: Rospotrebnadzor gives it in its own system after the declaration");
   await F.declare(clerk, brk, id);
   await go(brk, `/broker/declaration/?id=${id}`, 1800);
-  const wco = brk.getByRole("button", { name: /WCO|Download the declaration data/ });
+  const wco = brk.getByRole("button", { name: T(/WCO|Download the declaration data/) });
   if (await wco.count()) {
     const [dl] = await Promise.all([brk.waitForEvent("download", { timeout: 15000 }).catch(() => null), wco.first().click()]);
     ok(!!dl, `the broker downloads the declaration data in the WCO data model (${dl?.suggestedFilename() ?? "no file"})`);
   } else ok(false, `no WCO download on the declaration sheet: ${await seen(brk, 20)}`);
   await go(col, `/trade/shipment/?id=${id}`, 1800);
-  ok(/Mark the goods released once customs releases them/.test(await main(col)), `${id} is declared: its one step left is the importer marking the goods released`);
+  ok(T(/Mark the goods released once customs releases them/).test(await main(col)), `${id} is declared: its one step left is the importer marking the goods released`);
   await go(col, `/trade/shipment/?id=${id}`, 2000);
   await shot(col, "rice-done");
   await go(col, `/trade/shipment/?id=${id}#history`, 2000);

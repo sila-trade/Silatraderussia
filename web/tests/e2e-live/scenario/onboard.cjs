@@ -2,6 +2,7 @@
 // accepted from its e-mail, a person Sila's admin adds to an organisation, a company that registers itself and uploads
 // its papers (printed as the ministry and the chamber issue them), a colleague it invites, Sila's reviewer verifying it
 // once the sanctions screening is on its evidence, and an importer appointing the brokerage.
+const { T, K } = require("../ru.cjs");
 const C = require("./cast.cjs");
 
 function onboard(k) {
@@ -12,7 +13,7 @@ function onboard(k) {
     const p = await k.page(email);
     await go(p, m.link, 1200);
     await p.fill("#password", PW); await p.fill("#again", PW);
-    await p.getByRole("button", { name: /^Accept$/ }).click();
+    await p.getByRole("button", { name: T(/^Accept$/) }).click();
     await k.keycloak(p, email, PW);
     await p.waitForURL(home, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(800);
     return ok(home.test(p.url()), `${email} accepts the invitation e-mailed to them, sets a password and signs in`) ? p : null;
@@ -20,25 +21,25 @@ function onboard(k) {
   const addPerson = async (orgRow, who) => {
     await go(k.admin, "/admin/organisations/", 1200);
     // (the list is in pages: found by its name)
-    const box = k.admin.getByPlaceholder("Search by name, e-mail or identifier");
+    const box = k.admin.getByPlaceholder(T("Search by name, e-mail or identifier"));
     if (typeof orgRow === "string" && await box.count()) { await box.fill(orgRow); await k.admin.waitForTimeout(600); }
-    const row = k.admin.locator("tr").filter({ hasText: orgRow }).filter({ has: k.admin.getByRole("button", { name: "Add a person" }) }).first();
-    await row.getByRole("button", { name: "Add a person" }).click(); await k.admin.waitForTimeout(300);
+    const row = k.admin.locator("tr").filter({ hasText: T(orgRow)}).filter({ has: k.admin.getByRole("button", { name: T("Add a person") }) }).first();
+    await row.getByRole("button", { name: T("Add a person") }).click(); await k.admin.waitForTimeout(300);
     await k.admin.fill("#m-name", who.name); await k.admin.fill("#m-email", who.email); await k.admin.fill("#m-title", who.title);
     if (who.post !== undefined) await k.admin.selectOption("#m-post", who.post);
-    await k.admin.getByRole("button", { name: "Add and invite" }).click(); await k.admin.waitForTimeout(1500);
+    await k.admin.getByRole("button", { name: T("Add and invite") }).click(); await k.admin.waitForTimeout(1500);
   };
   const register = async (co) => {
     const p = await k.page(co.personEmail);
     await go(p, "/register/", 800);
-    await p.getByRole("button", { name: co.kind }).click();
+    await p.getByRole("button", { name: T(co.kind)}).click();
     await p.fill("#r-name", co.name); await p.fill("#r-cr", co.cr); await p.fill("#r-city", co.city); await p.fill("#r-email", co.email);
     if (co.licence && (await p.locator("#r-licence").count())) await p.fill("#r-licence", co.licence);
     if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", co.customsCode ?? `1${co.cr.replace(/\D/g, "").slice(-5)}`);
     await p.fill("#r-person", co.person); await p.fill("#r-role", co.role); await p.fill("#r-personEmail", co.personEmail);
     await p.fill("#r-pw", PW); await p.fill("#r-pw2", PW);
     await shot(p, `register-${co.name.split(" ")[0]}`);
-    await p.getByRole("button", { name: /Register and start/ }).click(); await p.waitForTimeout(1500);
+    await p.getByRole("button", { name: T(/Register and start/) }).click(); await p.waitForTimeout(1500);
     const m = await mail(co.personEmail, /confirm/i);
     if (!m?.link) { ok(false, `no confirmation e-mail for ${co.personEmail}`); return p; }
     await go(p, m.link, 1000);
@@ -50,7 +51,7 @@ function onboard(k) {
   /** registering's second step: each paper the workspace asks for, printed as its issuer would issue it, uploaded and signed */
   const papers = async (p, co, base) => {
     await go(p, `${base}/`, 1500);
-    ok(await p.getByRole("heading", { name: "Finish registering" }).count() > 0, `${co.name}: the workspace asks for its papers before anything else`);
+    ok(await p.getByRole("heading", { name: T("Finish registering") }).count() > 0, `${co.name}: the workspace asks for its papers before anything else`);
     const PAPERS = {
       // (by the names the papers step lists them under, library.ts: a Russian company's state registration and the
       // authority of whoever signs for it; a customs representative's entry in the FCS's register besides)
@@ -64,30 +65,32 @@ function onboard(k) {
     let n = 0;
     for (let i = 0; i < 8; i++) {
       // the next paper the step asks for
-      const row = p.locator("main li").filter({ has: p.getByRole("button", { name: /^Add$/ }) }).first();
+      const row = p.locator("main li").filter({ has: p.getByRole("button", { name: T(/^Add$/) }) }).first();
       if (!(await row.count())) break;
       const name = (await row.innerText()).split("\n")[0].trim();
-      if (!PAPERS[name]) { ok(false, `${co.name}: no printed paper for "${name}"`); break; }
-      await row.getByRole("button", { name: /^Add$/ }).click(); await p.waitForTimeout(400);
-      const spec = PAPERS[name]();
-      await p.locator("input[type=file]").first().setInputFiles(await k.pdf(`${co.cr.replace(/\W/g, "")}-${name.replace(/\W+/g, "-")}.pdf`, spec)); await p.waitForTimeout(1500);
+      // (the row names the paper in Russian; the map holds it by the core's English name)
+      const paper = Object.keys(PAPERS).find((x) => T(x, { exact: true }).test(name));
+      if (!paper) { ok(false, `${co.name}: no printed paper for "${name}"`); break; }
+      await row.getByRole("button", { name: T(/^Add$/) }).click(); await p.waitForTimeout(400);
+      const spec = PAPERS[paper]();
+      await p.locator("input[type=file]").first().setInputFiles(await k.pdf(`${co.cr.replace(/\W/g, "")}-${paper.replace(/\W+/g, "-")}.pdf`, spec)); await p.waitForTimeout(1500);
       await p.fill("#e-number", spec.meta[0][1]);
       if (await p.locator("#e-issuingBody").count()) await p.fill("#e-issuingBody", spec.issuer.name);
       if (await p.locator("#e-validUntil").count()) await p.fill("#e-validUntil", spec.meta[2][1]);
-      await p.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await p.waitForTimeout(400);
+      await p.getByRole("button", { name: T(/^Sign and add$|^Sign and replace$/) }).click(); await p.waitForTimeout(400);
       await signHere(p, PW); n++;
     }
     const st = await until(p, (s) => s.papers.filter((x) => s.docs[x.doc]?.file).length >= n);
     ok(n >= 2 && st.papers.filter((x) => st.docs[x.doc]?.file).length >= n, `${co.name} uploads its ${n} papers, each signed`);
     await go(p, `${base}/`, 1500);
-    ok(!(await p.getByRole("heading", { name: "Finish registering" }).count()), `${co.name} has finished registering: its workspace opens`);
+    ok(!(await p.getByRole("heading", { name: T("Finish registering") }).count()), `${co.name} has finished registering: its workspace opens`);
     await shot(p, `papers-${co.name.split(" ")[0]}`);
   };
   const addColleague = async (p, base, who) => {
     await go(p, `${base}/${base === "/broker" ? "team" : "settings"}/`, 1500);
-    await p.getByRole("button", { name: /Add a (colleague|person|member)|Add someone|Invite/ }).first().click(); await p.waitForTimeout(300);
+    await p.getByRole("button", { name: T(/Add a (colleague|person|member)|Add someone|Invite/) }).first().click(); await p.waitForTimeout(300);
     await p.fill("#tm-name", who.name); await p.fill("#tm-email", who.email); await p.fill("#tm-title", who.title);
-    await p.getByRole("button", { name: "Send the invitation" }).click(); await p.waitForTimeout(1500);
+    await p.getByRole("button", { name: T("Send the invitation") }).click(); await p.waitForTimeout(1500);
     return accept(who.email, new RegExp(`\\${base}\\/`));
   };
   const verify = async (name) => {
@@ -96,10 +99,10 @@ function onboard(k) {
     const sc = line(await until(k.admin, (st) => line(st)?.ok === true || line(st)?.ok === false, 240000));
     ok(sc?.ok === true && sc.note.en === "No match on the lists", `${name} is screened against the UN, EU and US sanctions lists before Sila's reviewer decides (${sc ? sc.note.en : "no screening line"})`);
     await go(k.admin, "/admin/verifications/", 1500);
-    const row = k.admin.locator("div").filter({ has: k.admin.getByText(name, { exact: true }) }).filter({ has: k.admin.getByRole("button", { name: "Verify" }) }).last();
+    const row = k.admin.locator("div").filter({ has: k.admin.getByText(T(name), { exact: true }) }).filter({ has: k.admin.getByRole("button", { name: T("Verify") }) }).last();
     if (!(await row.count())) return ok(false, `Sila has no ${name} to verify: ${await seen(k.admin)}`);
-    for (let i = 0; i < 12 && await row.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await row.getByRole("button", { name: "Checked with the issuer" }).first().click(); await k.admin.waitForTimeout(1200); }
-    await row.getByRole("button", { name: "Verify" }).click(); await k.admin.waitForTimeout(300);
+    for (let i = 0; i < 12 && await row.getByRole("button", { name: T("Checked with the issuer") }).count(); i++) { await row.getByRole("button", { name: T("Checked with the issuer") }).first().click(); await k.admin.waitForTimeout(1200); }
+    await row.getByRole("button", { name: T("Verify") }).click(); await k.admin.waitForTimeout(300);
     await k.admin.getByRole("dialog").getByRole("button").last().click(); await k.admin.waitForTimeout(1200);
   };
   const appoint = async (p, who) => {

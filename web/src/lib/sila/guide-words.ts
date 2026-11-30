@@ -1,7 +1,7 @@
 import { msg, renderBi, fragment, counted } from "./msg";
 import { type Bi, owns, upperFirst, ruOf } from "../i18n";
 import { fmtDate } from "../format";
-import { actName, actTo, adviceTotal, collectionDue, financedBy, presentationDue, presentBy, refIn, requestName } from "./bank";
+import { actName, actTo, collectionDueOf, financedBy, presentationDue, presentBy, refIn, requestName } from "./bank";
 import { toBank, toBankYou } from "./bank-words";
 import { originalsLine } from "./bills";
 import { availableFrom, customsQuestions, dueOf, isLater, isOpen } from "./engine";
@@ -137,8 +137,8 @@ export function paymentStepWords(st: State, s: Shipment, org: string, nowIso: st
     if (act.kind === "unpaid") { const n = actTo(actName(s, act.kind), "importer"); return { text: fragment(msg("guide.paymentStepWords.9", { bank: { text: bank }, n: { text: n }, ref: { code: `${refIn(act.ref)}` } })) }; }
     if (said) return { text: da ? b("You refused to accept the draft", "Вы отказались акцептовать тратту") : b("You refused the documents", "Вы отказались от документов") };
     // what the bank asks, and for how much, once: here unless the step at the top of the file says it
-    const due = adviceOf(last) ? adviceTotal(adviceOf(last)!) : collectionDue(st, last);
-    return { ask: last.id, text: da ? fragment(msg("guide.paymentStepWords.10", { bank: { text: bank }, due: { code: due ? `${due}` : "" } })) : fragment(msg("guide.paymentStepWords.12", { bank: { text: bank }, due2: { code: due ? `${due}` : "" } })) };
+    const adv = adviceOf(last), due = adv ? { amount: adv.amount, currency: adv.currency } : collectionDueOf(st, last);
+    return { ask: last.id, text: da ? fragment(msg("guide.paymentStepWords.10", { bank: { text: bank }, due: { money: due?.amount, currency: due?.currency } })) : fragment(msg("guide.paymentStepWords.12", { bank: { text: bank }, due2: { money: due?.amount, currency: due?.currency } })) };
   }
   // (the bank reading it is "you": its own acts need no name; and the importer or the seller its act names reads "you")
   const mine = org === s.bank, reader = org === s.importer ? "importer" as const : org === s.exporter ? "seller" as const : undefined;

@@ -1,5 +1,6 @@
 // API keys from the account page (docs/adr/0027): asked for, signed in again at Keycloak, shown once; the key reads and
 // acts as its person, is refused what it may not do, and stops when revoked. Against the running local server.
+const { T, K } = require("./ru.cjs");
 const fs = require("fs"); const path = require("path"); const { chromium } = require("playwright");
 const { keycloak } = require("./lib.cjs");
 
@@ -22,23 +23,23 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   await keycloak(p, "e.sokolova@gorizont-trade.ru", PW);
   await p.waitForURL(/\/trade\/$/, { timeout: 20000 });
   await p.goto(`${B}/account/`); await p.waitForTimeout(1500);
-  ok(await p.getByRole("heading", { name: "API keys" }).isVisible(), "the account page has API keys");
+  ok(await p.getByRole("heading", { name: T("API keys") }).isVisible(), "the account page has API keys");
   await p.screenshot({ path: path.join(OUT, "apikeys-1-card.png"), fullPage: true });
 
   // ---- ask for a key: name, what it may do, how long; then sign in again
-  await p.getByRole("button", { name: "Create a key" }).click();
-  await p.getByPlaceholder("e.g. Our ERP").fill("Our ERP");
-  await p.getByRole("radio", { name: /Read and act/ }).check();
-  await p.getByLabel("Works for").selectOption("365");
+  await p.getByRole("button", { name: T("Create a key") }).click();
+  await p.getByPlaceholder(T("e.g. Our ERP")).fill("Our ERP");
+  await p.getByRole("radio", { name: T(/Read and act/) }).check();
+  await p.getByLabel(T("Works for")).selectOption("365");
   await p.screenshot({ path: path.join(OUT, "apikeys-2-form.png"), fullPage: true });
-  await p.getByRole("button", { name: "Sign in again and create" }).click();
+  await p.getByRole("button", { name: T("Sign in again and create") }).click();
   ok(await p.locator("#kc-form-login").waitFor({ timeout: 20000 }).then(() => true, () => false), "asking for a key sends the person to sign in again at Keycloak");
   await keycloak(p, "e.sokolova@gorizont-trade.ru", PW);
   await p.waitForURL(/\/account\//, { timeout: 20000 });
-  const shown = await p.getByText("Copy your key now: Sila shows it only this once").waitFor({ timeout: 15000 }).then(() => true, () => false);
+  const shown = await p.getByText(T("Copy your key now: Sila shows it only this once")).waitFor({ timeout: 15000 }).then(() => true, () => false);
   ok(shown, "back on the account page, the key is made and shown once");
   const key = shown ? (await p.locator("code").first().innerText()).trim() : "";
-  ok(/^sila_[A-Za-z0-9_-]{43}$/.test(key), "the key has its form");
+  ok(T(/^sila_[A-Za-z0-9_-]{43}$/).test(key), "the key has its form");
   ok(!/apikey=/.test(p.url()), "the one-time token left the address bar");
   await p.screenshot({ path: path.join(OUT, "apikeys-3-shown.png"), fullPage: true });
 
@@ -58,7 +59,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   // ---- shown once: the page again lists it by name, never the key
   await p.goto(`${B}/account/`); await p.waitForTimeout(1500);
   const text = await p.locator("main").innerText();
-  ok(/Our ERP/.test(text) && /Read and act/.test(text) && !text.includes(key), "the list names the key, never shows it again");
+  ok(T(/Our ERP/).test(text) && T(/Read and act/).test(text) && !text.includes(key), "the list names the key, never shows it again");
 
   // ---- Russian, on a phone
   const ru = await page("ru", { width: 390, height: 844 });
@@ -66,14 +67,14 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   await ru.goto(`${B}/account/`); await ru.waitForTimeout(1500);
   // (the live suites' build speaks English, home.ts: the card's Russian is the catalogue's, checked by the core tests'
   // text audit; here, that the card is there on a phone)
-  ok(/API keys|API-ключи/.test(await ru.locator("main").innerText()), "the card is there on a phone");
+  ok(T(/API keys|API-ключи/).test(await ru.locator("main").innerText()), "the card is there on a phone");
   await ru.screenshot({ path: path.join(OUT, "apikeys-4-ru-phone.png"), fullPage: true });
 
   // ---- revoked, it stops at once
-  await p.getByRole("button", { name: "Revoke Our ERP" }).click(); await p.waitForTimeout(1200);
+  await p.getByRole("button", { name: T("Revoke Our ERP") }).click(); await p.waitForTimeout(1200);
   const after = await bearer(key, "GET", "/api/state");
   ok(after.status === 401, "revoked, the key stops at once");
-  ok(!/Our ERP/.test(await p.locator("main").innerText()), "and leaves the list");
+  ok(!T(/Our ERP/).test(await p.locator("main").innerText()), "and leaves the list");
 
   ok(!errs.length, `no page errors${errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""}`);
   await browser.close();

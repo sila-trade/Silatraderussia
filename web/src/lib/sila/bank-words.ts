@@ -48,7 +48,7 @@ export function goodsAtBankWords(st: Pick<State, "orgs" | "docs"> & Partial<Pick
     : !can ? undefined
     // (the seller's instruction on the goods, once given: said with its day, the release form set to it; owner, 13 November)
     : ended && holdInstruction(s) ? (holdInstruction(s)!.kind === "release"
-      ? b(`${upperFirst(seller.en)} instructed you on ${fmtDate(holdInstruction(s)!.at, "en")} to release the goods to ${holdInstruction(s)!.to}. ${endorse ? "You endorse the bill of lading to it" : "You give the carrier your release for it"}, and record it under your reference.`, `${upperFirst(ruOf(seller))} ${fmtDate(holdInstruction(s)!.at, "ru")} поручил(а) вам выдать товар: ${holdInstruction(s)!.to}. ${endorse ? "Вы индоссируете коносамент в его пользу" : "Вы даете перевозчику разрешение на выдачу ему"} и записываете это под своим номером.`)
+      ? b(`${upperFirst(seller.en)} instructed you on ${fmtDate(holdInstruction(s)!.at, "en")} to release the goods to ${holdInstruction(s)!.to}. ${endorse ? "You endorse the bill of lading to it" : "You give the carrier your release for it"}, and record it under your reference.`, `${upperFirst(ruOf(seller))} ${fmtDate(holdInstruction(s)!.at, "ru")}: вам поручено выдать товар — ${holdInstruction(s)!.to}. ${endorse ? "Вы индоссируете коносамент в его пользу" : "Вы даете перевозчику разрешение на выдачу ему"} и записываете это под своим номером.`)
       : renderBi(msg("bank.goodsAtBankWords.2", { seller: { text: seller }, at: { date: holdInstruction(s)!.at } })))
     : ended ? b(`The collection ended unpaid and the goods are at your disposal. Release them where ${seller.en} instructs you: to ${imp0.en} if it pays after all, or to another party it names. ${endorse ? "You endorse the bill of lading" : "You give the carrier your release"}. ${s.mode === "land" ? "The carrier delivers on it" : "The carrier's agent issues the delivery order on it"}.`, `Инкассо завершилось без оплаты, и товар в вашем распоряжении. Выдайте его по указанию ${ruOf(seller)}: ${ruOf(imp0)}, если тот все же заплатит, или другой названной им стороне. ${endorse ? "Вы индоссируете коносамент" : "Вы даете перевозчику разрешение на выдачу"}. ${s.mode === "land" ? "Перевозчик выдает груз на его основании" : "Агент перевозчика выпускает на его основании деливери-ордер"}.`)
     // (under the credit or the collection, releasing the documents releases the goods in the same act: until then the
@@ -273,7 +273,7 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
     draft: !da ? undefined : {
       name: b("Payment of the draft", "Оплата тратты"), done: b("Draft paid", "Тратта оплачена"), recorded: b("Recorded dishonoured", "Записано как неоплаченное"), ended: draftEnded,
       body: act("dishonoured") ? undefined
-        : due ? due.pay ? b(`${imp.en} marked it paid on ${fmtDate(due.on ?? due.at, "en")}${due.ref ? `, its reference ${due.ref}` : ""}. Once the funds are with you, record the payment.`, `${ruOf(imp)} отметил(а) оплату ${fmtDate(due.on ?? due.at, "ru")}${due.ref ? `, номер ${due.ref}` : ""}. Когда средства поступят к вам, запишите платеж.`)
+        : due ? due.pay ? b(`${imp.en} marked it paid on ${fmtDate(due.on ?? due.at, "en")}${due.ref ? `, its reference ${due.ref}` : ""}. Once the funds are with you, record the payment.`, `${ruOf(imp)}: оплата отмечена ${fmtDate(due.on ?? due.at, "ru")}${due.ref ? `, номер ${due.ref}` : ""}. Когда средства поступят к вам, запишите платеж.`)
           : fragment(msg("bank.collectionStepsWords.28", { imp: { text: imp }, reason: { code: `${due.reason ?? ""}` } }))
         : undefined,
       // (before it falls due only: from then on the step in hand says it fell due, plan.ts; both read "It fell due on 30
@@ -333,7 +333,7 @@ export function draweeSaidWords(st: Pick<State, "orgs">, s: Shipment, set: BankS
   const on = (l: "en" | "ru") => (!onDay ? "" : l === "en" ? ` on ${fmtDate(d.on!, "en")}` : ` ${fmtDate(d.on!, "ru")}`), theirs = d.ref ? renderBi(msg("bank.draweeSaidWords.1", { ref: { code: `${d.ref}` } })) : b("");
   const you = org === s.importer;
   // who marked it, refuses or won't pay: the importer by name, or "you" on its own screens
-  const marked = (en: string, ru?: string) => b(`${you ? "You" : imp.en} marked ${en}`, `${you ? "Вы отметили" : `${ruOf(imp)} отметил(а)`} ${ru ?? en}`);
+  const marked = (en: string, ru?: string) => b(`${you ? "You" : imp.en} marked ${en}`, `${you ? "Вы отметили" : `${ruOf(imp)}: отмечено`} ${ru ?? en}`);
   // (a done row, in the past as every other: "You refused to accept the draft"; manual run M3, F38)
   const refuses = (en: string, ru?: string) => b(`${you ? "You refused" : `${imp.en} refused`} ${en}`, `${you ? "Вы отказались" : `${ruOf(imp)} отказался(-ась)`} ${ru ?? en}`);
   return d.pay
@@ -351,7 +351,7 @@ export function adviceWords(st: Pick<State, "orgs">, s: Shipment, set: BankSet) 
   const adv = adviceOf(set);
   if (!adv) return undefined;
   const bank = short(st, set.to), da = s.payment === "cad" && s.collection === "da", fin = financedBy(s), total = adviceTotal(adv), what = requestName(s);
-  const asks = both((l) => `${da ? (l === "en" ? `Draft for ${total}` : `Тратта на сумму ${total}`) : total}${!adv.payBy ? ""
+  const asks = both((l) => `${da ? (l === "en" ? `Draft for ${total?.en ?? ""}` : `Тратта на сумму ${total ? ruOf(total) : ""}`) : l === "en" ? total.en : ruOf(total)}${!adv.payBy ? ""
     : fin === "trust_receipt" ? (l === "en" ? `, loan repaid by ${fmtDate(adv.payBy, "en")}` : `, кредит погашается до ${fmtDate(adv.payBy, "ru")}`)
     : `,${payByOf(adv.payBy)[l]}`}`);
   return {
@@ -409,7 +409,7 @@ export function presentationAnswerWords(st: Pick<State, "orgs">, s: Shipment, se
   const ask = importerAsk(s, set);
   if (!ask) return undefined;
   const bank = short(st, set.to), seller = short(st, s.exporter);
-  const adv = adviceOf(set), matures = maturityOf(set), total = adv ? adviceTotal(adv) : "";
+  const adv = adviceOf(set), matures = maturityOf(set), total = adv ? adviceTotal(adv) : undefined;
   const said = ask === "maturity" ? maturityAnswer(set) : set.drawee;
   const fin0 = ask === "settle" || ask === "pay" ? financedBy(s) : undefined;
   // financed by the bank: the importer signs its drawdown request, and pays nothing now
@@ -425,19 +425,19 @@ export function presentationAnswerWords(st: Pick<State, "orgs">, s: Shipment, se
     // K3 on Test, 10 November: a bare "Confirm" under the same instruction)
     confirm: fin0 === "trust_receipt" ? renderBi(msg("bank.presentationAnswerWords.2", { bank: { text: bank, owns: true } }))
       : ask === "accept" ? renderBi(msg("bank.presentationAnswerWords.3", { bank: { text: bank } }))
-      : ask === "maturity" ? renderBi(msg("bank.presentationAnswerWords.9", { total: { code: `${total}` }, bank: { text: bank }, adv: { key: adv ? "yes" : "no" } }))
+      : ask === "maturity" ? renderBi(msg("bank.presentationAnswerWords.9", { total: { money: adv?.amount, currency: adv?.currency }, bank: { text: bank }, adv: { key: adv ? "yes" : "no" } }))
       // (the amount where the bank's request states it; without one, what it is for)
-      : ask === "settle" ? renderBi(msg("bank.presentationAnswerWords.10", { total: { code: total ? `${total}` : "" }, bank: { text: bank } }))
-      : renderBi(msg("bank.presentationAnswerWords.paid", { total: { code: total || "" }, bank: { text: bank } })),
+      : ask === "settle" ? renderBi(msg("bank.presentationAnswerWords.10", { total: { money: adv?.amount, currency: adv?.currency }, bank: { text: bank } }))
+      : renderBi(msg("bank.presentationAnswerWords.paid", { total: { money: adv?.amount, currency: adv?.currency }, bank: { text: bank } })),
     why: renderBi(msg("bank.presentationAnswerWords.4", { bank: { text: bank }, seller: { text: seller } })),
     sendTo: renderBi(msg("bank.presentationAnswerWords.5", { bank: { text: bank } })),
     // no advice yet: nothing to pay against (the accepted draft at maturity is paid on the advice given with it)
     waiting: !adv && ask !== "maturity" ? { title: renderBi(msg("lead.planOf.164", { owns: { text: bank, owns: true }, requestName: { text: requestName(s) } })), body: renderBi(msg("bank.presentationAnswerWords.7", { bank: { text: bank }, requestName: { text: requestName(s) } })) } : undefined,
     what: !adv && ask !== "maturity" ? undefined
-      : fin === "trust_receipt" ? b(`Sign ${owns(bank.en)} drawdown request for ${total}. Its import loan pays for the documents, and you repay the loan${rb("en")}. Then mark it signed, and the bank releases the documents to you.`, `Подпишите заявление на выдачу транша ${ruOf(bank)} на ${total}. Его импортный кредит оплачивает документы, а вы погашаете кредит${rb("ru")}. Затем отметьте его подписанным, и банк выдаст вам документы.`)
-      : ask === "maturity" ? renderBi(msg("bank.presentationAnswerWords.11", { total: { code: `${total}` }, matures: { date: matures }, bank: { text: bank }, adv: { key: adv ? "yes" : "no" } }))
+      : fin === "trust_receipt" ? b(`Sign ${owns(bank.en)} drawdown request for ${total?.en ?? ""}. Its import loan pays for the documents, and you repay the loan${rb("en")}. Then mark it signed, and the bank releases the documents to you.`, `Подпишите заявление на выдачу транша ${ruOf(bank)} на ${total ? ruOf(total) : ""}. Его импортный кредит оплачивает документы, а вы погашаете кредит${rb("ru")}. Затем отметьте его подписанным, и банк выдаст вам документы.`)
+      : ask === "maturity" ? renderBi(msg("bank.presentationAnswerWords.11", { total: { money: adv?.amount, currency: adv?.currency }, matures: { date: matures }, bank: { text: bank }, adv: { key: adv ? "yes" : "no" } }))
       : ask === "accept" ? b(`Sign your acceptance on the draft at ${bank.en}${by("en")}, then mark it accepted. The bank releases the documents to you against it.`, `Подпишите акцепт тратты в ${ruOf(bank)}${by("ru")}, затем отметьте ее акцептованной. Банк выдаст вам документы под нее.`)
-      : b(`Pay ${total}${by("en")} through ${bank.en}, at the branch or in its online banking, as its request says. Then mark it ${ask === "settle" ? "settled" : "paid"}: the bank releases the documents to you once it has the funds.`, `Оплатите ${total}${by("ru")} через ${ruOf(bank)} — в отделении или в онлайн-банке, как указано в его требовании. Затем отметьте ${ask === "settle" ? "расчет произведенным" : "оплату произведенной"}: банк выдаст вам документы после поступления средств.`),
+      : b(`Pay ${total?.en ?? ""}${by("en")} through ${bank.en}, at the branch or in its online banking, as its request says. Then mark it ${ask === "settle" ? "settled" : "paid"}: the bank releases the documents to you once it has the funds.`, `Оплатите ${total ? ruOf(total) : ""}${by("ru")} через ${ruOf(bank)} — в отделении или в онлайн-банке, как указано в его требовании. Затем отметьте ${ask === "settle" ? "расчет произведенным" : "оплату произведенной"}: банк выдаст вам документы после поступления средств.`),
     // (refused before: under acceptance the documents went to the importer with its acceptance, the bank holds the accepted draft)
     // (the refusal itself is the row above it, with its day: draweeSaidWords; F38)
     refused: !said || said.pay ? undefined : ask === "maturity" ? renderBi(msg("bank.presentationAnswerWords.8", { bank: { text: bank } }))
@@ -600,7 +600,7 @@ const CONSIGNEE_ASKED = { order_issuing_bank: b("To the order of the issuing ban
  */
 export function creditChanges(was: Doc, now: Doc): { label: Bi; was: Bi; now: Bi }[] {
   const same = (x: string) => b(x), none = b("—");
-  const amount = (x: Doc) => (x.total === undefined ? none : same(fmtMoney(x.total, x.currency, "en")));
+  const amount = (x: Doc) => (x.total === undefined ? none : b(fmtMoney(x.total, x.currency, "en"), fmtMoney(x.total, x.currency, "ru")));
   const day = (v?: string) => (v ? b(fmtDate(v, "en"), fmtDate(v, "ru")) : none);
   const calls = (x: Doc) => (x.calls?.length ? b(listIn(x.calls.map((t) => docOn(null, t).en), "en", { things: true, and: false }), listIn(x.calls.map((t) => ruOf(docOn(null, t))), "ru", { things: true, and: false })) : none);
   const rows: [Bi, (x: Doc) => Bi, (x: Doc) => string][] = [
@@ -753,7 +753,7 @@ export const calledForBy = (ref: string): Bi => renderBi(msg("bank.setCardSub.2"
 export function notToPick(st: Pick<State, "orgs">, s: Shipment, t: DocType): Bi {
   const buyer = s.importer && st.orgs[s.importer] ? short(st, s.importer) : b("the buyer", "покупатель");
   return s.checklist.some((i) => i.type === t && keptByImporter(i) && !sentBack(i))
-    ? b(`In the file. ${upperFirst(buyer.en)} hasn't sent it to you yet`, `В досье. ${upperFirst(ruOf(buyer))} еще не отправил(а) его вам`)
+    ? b(`In the file. ${upperFirst(buyer.en)} hasn't sent it to you yet`, `В досье. ${upperFirst(ruOf(buyer))}: еще не отправлен вам`)
     : b("Not in the file yet", "В досье его еще нет");
 }
 
@@ -765,7 +765,7 @@ export function setPageWords(st: Pick<State, "orgs">, s: Shipment, set: BankSet,
   const toDrawee = s.payment === "cad" && org === s.importer && set.to === s.bank ? lastAct(set, "presented") : undefined;
   return {
     // (the act whole in the title, the line what it adds: the line said "presented" again, the walks' heading check)
-    title: toDrawee ? b(`${name(set.to).en} presented ${docsEn(docs)} to you`, `${ruOf(name(set.to))} представил(а) вам ${ruOf(countOf("document", docs))}`) : b("Document set for the bank", "Комплект документов для банка"),
+    title: toDrawee ? b(`${name(set.to).en} presented ${docsEn(docs)} to you`, `${ruOf(name(set.to))}: вам представлено ${ruOf(countOf("document", docs))}`) : b("Document set for the bank", "Комплект документов для банка"),
     sub: toDrawee ? renderBi(msg("bank.setPageWords.1", { set: { text: name(set.org) }, at: { date: toDrawee.at } }))
       : b(`${upperFirst(docsEn(docs))}, made ${fmtDate(set.at, "en")} by ${name(set.org).en}.`, `${upperFirst(ruOf(countOf("document", docs)))}, составлено ${fmtDate(set.at, "ru")}: ${ruOf(name(set.org))}.`),
   };
@@ -1051,10 +1051,10 @@ export function eblCardWords(st: Pick<State, "orgs"> & Partial<Pick<State, "bank
  * The note when a collection asks another amount than the invoice (bank.ts askVsInvoice): to the importer, before it
  * accepts or pays, to settle the difference with its seller; to the seller, what its buyer is asked against its invoice.
  */
-export function askVsInvoiceWords(d: { asked: string; invoiced: string }, req: Bi, other: string, to: "importer" | "seller", da: boolean): Bi {
+export function askVsInvoiceWords(d: { asked: Bi; invoiced: Bi }, req: Bi, other: string, to: "importer" | "seller", da: boolean): Bi {
   return to === "importer"
-    ? renderBi(msg("bank.askVsInvoiceWords.3", { da: { key: da ? "yes" : "no" }, invoiced: { code: `${d.invoiced}` }, req: { text: req }, asked: { code: `${d.asked}` }, other: { code: `${other}` } }))
-    : b(`${upperFirst(owns(other))} ${req.en} is for ${d.asked}, your invoice for ${d.invoiced}.`, `${upperFirst(ruOf(req))} ${other} — на ${d.asked}, ваш инвойс — на ${d.invoiced}.`);
+    ? renderBi(msg("bank.askVsInvoiceWords.3", { da: { key: da ? "yes" : "no" }, invoiced: { text: d.invoiced }, req: { text: req }, asked: { text: d.asked }, other: { code: `${other}` } }))
+    : b(`${upperFirst(owns(other))} ${req.en} is for ${d.asked.en}, your invoice for ${d.invoiced.en}.`, `${upperFirst(ruOf(req))} ${other} — на ${ruOf(d.asked)}, ваш инвойс — на ${ruOf(d.invoiced)}.`);
 }
 
 /** The credit the importer asks for, to its bank; and what the bank asked the importer for, and when. */

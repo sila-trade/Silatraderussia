@@ -4,7 +4,11 @@ import { declarationOf, docOf, goodsLines, shippedInvoice } from "@core/engine";
 import { filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffQty, tariffUnitWord } from "@core/filing";
 import { HOME } from "@core/home";
 import type { Line, Org, Shipment, State } from "@core/types";
-import { A4, BAD, type Bytes, day, documentsPdf, type Fonts, fontsOf, M, MUTED, OK, shortHash, stamp, startsAfter, WARN, writer } from "./kit";
+import { fmtNum } from "../../../web/src/lib/format";
+import { unitIn } from "../../../web/src/lib/i18n";
+import { msg } from "@core/msg";
+import { PDF_UI } from "@core/pdf-ui";
+import { A4, BAD, type Bytes, day, documentsPdf, type Fonts, fontsOf, M, MUTED, OK, said, say, shortHash, stamp, startsAfter, WARN, WORDS, writer } from "./kit";
 import { finish, type Seal } from "./seal";
 
 // The filing package as one PDF, made by Sila on the server (ADR 0020): what the broker attaches to the declaration
@@ -12,87 +16,86 @@ import { finish, type Seal } from "./seal";
 // declaration's values in the order they are keyed, then each document as its sender uploaded it. Made from the
 // documents as the broker holds them, for the file's current check report; kept with its fingerprint.
 
-const en = { L: (b: { en: string }) => b.en, tx: (x: string) => x, lang: "en" as const };
-const num = (x: number) => x.toLocaleString("en-GB", { maximumFractionDigits: 3 });
+const num = (x: number) => fmtNum(Math.round(x * 1000) / 1000, HOME.language);
 
 function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: Org, starts: number[], publicUrl: string) {
   const docs = filingDocs(st, s), d = declarationOf(s), imp = st.orgs[s.importer];
-  const who = (p?: string) => (p ? st.people[p]?.name.en ?? "-" : "-");
+  const who = (p?: string) => (p && st.people[p] ? say(st.people[p].name) : "-");
   const report = reportIdOf(s);
 
   // 1. the check report
   const w = writer(pdf, f);
   w.text("Sila", { size: 11, font: f.b, color: MUTED });
-  w.text("Check report", { size: 17, font: f.b, gap: 2 });
+  w.text(say(PDF_UI.checkReport), { size: 17, font: f.b, gap: 2 });
   w.text(report, { size: 10, font: f.m, color: MUTED, gap: 4 });
   w.rule();
   const facts: [string, string][] = [
-    ["Shipment file", s.id],
-    ["Importer", `${imp?.name.en ?? "-"}${imp?.ids.cr ? ` · ${imp.ids.cr}` : ""}`],
-    ["Customs broker", `${broker.name.en}${broker.ids.brokerLicence ? ` · ${broker.ids.brokerLicence}` : ""}`],
-    ["Customs post", `${POSTS[s.post]?.name.en ?? s.post} · ${MODE[s.mode].en}`],
-    ["Goods", `${s.goods.en} · ${(COUNTRY[s.origin.country] ?? { en: s.origin.country }).en}`],
+    [say(PDF_UI.shipmentFile), s.id],
+    [say(PDF_UI.importer), `${imp ? say(imp.name) : "-"}${imp?.ids.cr ? ` · ${imp.ids.cr}` : ""}`],
+    [say(PDF_UI.customsBroker), `${say(broker.name)}${broker.ids.brokerLicence ? ` · ${broker.ids.brokerLicence}` : ""}`],
+    [say(PDF_UI.customsPost), `${POSTS[s.post] ? say(POSTS[s.post].name) : s.post} · ${say(MODE[s.mode])}`],
+    [say(PDF_UI.goods), `${say(s.goods)} · ${COUNTRY[s.origin.country] ? say(COUNTRY[s.origin.country]) : s.origin.country}`],
     // (prepared and approved by the same authorised signatory is one act: its approval, the owner's decision of 2 November)
-    ...(d.approvedBy && d.preparedBy === d.approvedBy ? [] : [["Prepared", `${who(d.preparedBy)}${d.preparedAt ? ` · ${day(d.preparedAt)}` : ""}`] as [string, string]]),
-    ["Approved by the authorised signatory", d.approvedBy ? `${who(d.approvedBy)} · ${day(d.approvedAt)}` : "Not yet approved"],
+    ...(d.approvedBy && d.preparedBy === d.approvedBy ? [] : [[say(PDF_UI.prepared), `${who(d.preparedBy)}${d.preparedAt ? ` · ${day(d.preparedAt)}` : ""}`] as [string, string]]),
+    [say(PDF_UI.approvedBySignatory), d.approvedBy ? `${who(d.approvedBy)} · ${day(d.approvedAt)}` : say(PDF_UI.notYetApproved)],
   ];
   for (const [k, v] of facts) w.row([{ t: k, x: M, w: 150, color: MUTED }, { t: v, x: M + 160, w: A4.w - 2 * M - 160 }], 9.5);
   w.space(8);
-  w.text("Cross-checks", { size: 12, font: f.b, gap: 2 });
-  const STATE = { pass: { t: "Matches", c: OK }, fail: { t: "Mismatch", c: BAD }, warn: { t: "To review", c: WARN }, pending: { t: "Waiting", c: MUTED } } as const;
+  w.text(say(PDF_UI.crossChecks), { size: 12, font: f.b, gap: 2 });
+  const STATE = { pass: { t: say(PDF_UI.matches), c: OK }, fail: { t: say(PDF_UI.mismatch), c: BAD }, warn: { t: say(PDF_UI.toReview), c: WARN }, pending: { t: say(PDF_UI.waiting), c: MUTED } } as const;
   for (const c of filingChecks(st, s)) {
     const x = STATE[c.state];
-    w.row([{ t: c.label.en, x: M, w: 190, font: f.b }, { t: c.state === "pass" ? "" : c.detail.en, x: M + 200, w: 230, color: MUTED }, { t: x.t, x: A4.w - M - 70, w: 70, font: f.b, color: x.c }], 8.5);
+    w.row([{ t: say(c.label), x: M, w: 190, font: f.b }, { t: c.state === "pass" ? "" : say(c.detail), x: M + 200, w: 230, color: MUTED }, { t: x.t, x: A4.w - M - 70, w: 70, font: f.b, color: x.c }], 8.5);
   }
   // what the report leaves out: a check not passed on a document this package doesn't carry
   const left = filingLeftOut(st, s);
   if (left.length) {
     w.space(3);
-    w.text("Not in this package: checks on documents it doesn't carry", { size: 8.5, font: f.b, color: MUTED, gap: 1 });
-    for (const c of left) w.row([{ t: c.label.en, x: M, w: 190 }, { t: c.docs.en, x: M + 200, w: 230, color: MUTED }, { t: STATE[c.state].t, x: A4.w - M - 70, w: 70, color: STATE[c.state].c }], 8.5);
+    w.text(say(PDF_UI.notInPackage), { size: 8.5, font: f.b, color: MUTED, gap: 1 });
+    for (const c of left) w.row([{ t: say(c.label), x: M, w: 190 }, { t: say(c.docs), x: M + 200, w: 230, color: MUTED }, { t: STATE[c.state].t, x: A4.w - M - 70, w: 70, color: STATE[c.state].c }], 8.5);
   }
   w.space(8);
-  w.text("Attached documents", { size: 12, font: f.b, gap: 2 });
-  const cols = [{ h: "Page", x: M, w: 26 }, { h: "Document", x: M + 30, w: 130 }, { h: "Number", x: M + 164, w: 110 }, { h: "Issued by", x: M + 278, w: 110 }, { h: "Fingerprint (SHA-256)", x: M + 392, w: A4.w - 2 * M - 392 }];
+  w.text(say(PDF_UI.attachedDocuments), { size: 12, font: f.b, gap: 2 });
+  const cols = [{ h: say(PDF_UI.page), x: M, w: 26 }, { h: say(PDF_UI.document), x: M + 30, w: 130 }, { h: say(PDF_UI.number), x: M + 164, w: 110 }, { h: say(PDF_UI.issuedBy), x: M + 278, w: 110 }, { h: say(PDF_UI.fingerprint), x: M + 392, w: A4.w - 2 * M - 392 }];
   w.row(cols.map((c) => ({ t: c.h, x: c.x, w: c.w, color: MUTED })), 8);
   docs.forEach((doc, i) => w.row([
     { t: String(starts[i] ?? ""), x: cols[0].x, w: cols[0].w },
-    { t: `${docNamed(s, doc).en}${doc.version > 1 ? ` v${doc.version}` : ""}`, x: cols[1].x, w: cols[1].w },
+    { t: `${say(docNamed(s, doc))}${doc.version > 1 ? ` v${doc.version}` : ""}`, x: cols[1].x, w: cols[1].w },
     { t: doc.number || "-", x: cols[2].x, w: cols[2].w, font: f.m },
-    { t: doc.issuingBody?.en || (st.orgs[doc.issuer]?.short.en ?? "-"), x: cols[3].x, w: cols[3].w },
+    { t: doc.issuingBody ? say(doc.issuingBody) : st.orgs[doc.issuer] ? say(st.orgs[doc.issuer].short) : "-", x: cols[3].x, w: cols[3].w },
     { t: shortHash(doc.file?.sha256 ?? doc.fingerprint), x: cols[4].x, w: cols[4].w, font: f.m, color: MUTED },
   ], 8));
   w.rule(8);
-  w.text(`Each document is signed by the company that sent it and follows here as it was uploaded; any of them can be verified at ${publicUrl}/verify/ by its number or its file. The cross-checks compare the documents with each other; they do not certify compliance.`, { size: 7.5, color: MUTED });
+  w.text(said(msg("pdf.filingFoot", { url: { code: `${publicUrl}/verify/` } })), { size: 7.5, color: MUTED });
 
   // 2. the declaration's values, in the order they are keyed into the customs system
   const v = writer(pdf, f);
-  v.text("Declaration values", { size: 15, font: f.b, gap: 2 });
-  v.text("Grouped as on the customs declaration, each from the checked document named beside it.", { size: 9, color: MUTED, gap: 6 });
-  const rows = sheetRows(st, s, broker, en);
+  v.text(say(PDF_UI.declarationValues), { size: 15, font: f.b, gap: 2 });
+  v.text(say(PDF_UI.declarationValuesLead), { size: 9, color: MUTED, gap: 6 });
+  const rows = sheetRows(st, s, broker, WORDS);
   rows.forEach((r, i) => {
-    if (r.group !== rows[i - 1]?.group) { v.space(i ? 4 : 0); v.text(SHEET_GROUPS[r.group].en, { size: 10, font: f.b, gap: 1 }); }
-    v.row([{ t: r.k, x: M, w: 170, color: MUTED }, { t: r.v, x: M + 180, w: 230, font: r.id ? f.m : f.r }, { t: r.from ? docNamed(s, r.from, "short").en : "", x: A4.w - M - 80, w: 80, color: MUTED }], 9);
+    if (r.group !== rows[i - 1]?.group) { v.space(i ? 4 : 0); v.text(say(SHEET_GROUPS[r.group]), { size: 10, font: f.b, gap: 1 }); }
+    v.row([{ t: r.k, x: M, w: 170, color: MUTED }, { t: r.v, x: M + 180, w: 230, font: r.id ? f.m : f.r }, { t: r.from ? say(docNamed(s, r.from, "short")) : "", x: A4.w - M - 80, w: 80, color: MUTED }], 9);
   });
   // the goods the declaration states: the file's lines (of an invoice shipped in parts, the part this file carries)
   const inv = docOf(st, s, "INV"), shipped = shippedInvoice(st, s) ?? inv, lines = inv?.lines?.length ? goodsLines(st, s) : [], est = sheetDuty(st, s);
   v.space(10);
-  v.text("Items", { size: 12, font: f.b, gap: 2 });
+  v.text(say(PDF_UI.items), { size: 12, font: f.b, gap: 2 });
   // the same columns as the sheet's items: origin, then the rate and Sila's duty estimate
-  const ic = [{ h: "#", x: M, w: 12 }, { h: "Description", x: M + 14, w: 84 }, { h: "HS code", x: M + 100, w: 60 }, { h: "Origin", x: M + 162, w: 26 }, { h: "Pkgs", x: M + 190, w: 22 }, { h: "Quantity", x: M + 214, w: 54 },
-    { h: "Net kg", x: M + 270, w: 40 }, { h: "Gross kg", x: M + 312, w: 40 }, { h: `Value (${inv?.currency ?? "-"})`, x: M + 354, w: 52 }, { h: "Rate", x: M + 408, w: 34 }, { h: `Duty ${HOME.currency.code}`, x: M + 444, w: A4.w - 2 * M - 444 }];
+  const ic = [{ h: say(PDF_UI.itemNo), x: M, w: 12 }, { h: say(PDF_UI.description), x: M + 14, w: 84 }, { h: say(PDF_UI.hsCode), x: M + 100, w: 60 }, { h: say(PDF_UI.origin), x: M + 162, w: 26 }, { h: say(PDF_UI.packages), x: M + 190, w: 22 }, { h: say(PDF_UI.quantity), x: M + 214, w: 54 },
+    { h: say(PDF_UI.netKg), x: M + 270, w: 40 }, { h: say(PDF_UI.grossKg), x: M + 312, w: 40 }, { h: said(msg("pdf.valueIn", { currency: { code: inv?.currency ?? "-" } })), x: M + 354, w: 52 }, { h: say(PDF_UI.rate), x: M + 408, w: 34 }, { h: said(msg("pdf.dutyIn", { currency: { code: HOME.currency.code } })), x: M + 444, w: A4.w - 2 * M - 444 }];
   // under the invoiced quantity, the quantity in the tariff code's unit when it is counted another way and not by weight (filing.ts)
   const packed = packedLines(st, s, lines);
-  const qty = (l: Line, i: number) => { const q = tariffQty(l, packed.lines[i]); return `${num(l.qty)} ${l.unit}${q && q.unit.en !== "kg" && q.qty !== l.qty ? `\n= ${num(q.qty)} ${tariffUnitWord(q.qty, q.unit).en}` : ""}`; };
+  const qty = (l: Line, i: number) => { const q = tariffQty(l, packed.lines[i]); return `${num(l.qty)} ${unitIn(l.unit, HOME.language)}${q && q.unit.en !== "kg" && q.qty !== l.qty ? `\n= ${num(q.qty)} ${say(tariffUnitWord(q.qty, q.unit))}` : ""}`; };
   v.row(ic.map((c) => ({ t: c.h, x: c.x, w: c.w, color: MUTED })), 8);
   lines.forEach((l, i) => v.row([
-    { t: String(i + 1), x: ic[0].x, w: ic[0].w }, { t: l.desc.en, x: ic[1].x, w: ic[1].w }, { t: l.hs, x: ic[2].x, w: ic[2].w, font: f.m }, { t: l.origin, x: ic[3].x, w: ic[3].w },
+    { t: String(i + 1), x: ic[0].x, w: ic[0].w }, { t: say(l.desc), x: ic[1].x, w: ic[1].w }, { t: l.hs, x: ic[2].x, w: ic[2].w, font: f.m }, { t: l.origin, x: ic[3].x, w: ic[3].w },
     { t: `${num(packed.lines[i].packages)}${packed.lines[i].kind ? ` ${packed.lines[i].kind}` : ""}`, x: ic[4].x, w: ic[4].w }, { t: qty(l, i), x: ic[5].x, w: ic[5].w },
     { t: num(packed.lines[i].netKg), x: ic[6].x, w: ic[6].w },
     { t: num(packed.lines[i].grossKg), x: ic[7].x, w: ic[7].w }, { t: num(l.value), x: ic[8].x, w: ic[8].w },
-    { t: `${est.each[i]?.rate ?? 0}%${est.each[i]?.pref ? (prefClaimUnmet(st, s) ? " pref.: not borne out" : " pref.") : ""}`, x: ic[9].x, w: ic[9].w, ...(est.each[i]?.pref && prefClaimUnmet(st, s) ? { color: WARN } : {}) }, { t: num(est.each[i]?.rub ?? 0), x: ic[10].x, w: ic[10].w },
+    { t: `${num(est.each[i]?.rate ?? 0)}%${est.each[i]?.pref ? ` ${say(prefClaimUnmet(st, s) ? PDF_UI.prefNotBorneOut : PDF_UI.pref)}` : ""}`, x: ic[9].x, w: ic[9].w, ...(est.each[i]?.pref && prefClaimUnmet(st, s) ? { color: WARN } : {}) }, { t: num(est.each[i]?.rub ?? 0), x: ic[10].x, w: ic[10].w },
   ], 8));
-  v.row([{ t: "Total", x: ic[0].x, w: 170, font: f.b }, { t: num(packed.total.packages), x: ic[4].x, w: ic[4].w, font: f.b },
+  v.row([{ t: say(PDF_UI.total), x: ic[0].x, w: 170, font: f.b }, { t: num(packed.total.packages), x: ic[4].x, w: ic[4].w, font: f.b },
     { t: num(packed.total.netKg), x: ic[6].x, w: ic[6].w, font: f.b },
     { t: num(packed.total.grossKg), x: ic[7].x, w: ic[7].w, font: f.b }, { t: num(shipped?.total ?? 0), x: ic[8].x, w: ic[8].w, font: f.b },
     { t: num(est.rub), x: ic[10].x, w: ic[10].w, font: f.b }], 8);
@@ -113,7 +116,7 @@ export async function filingPdf(st: State, s: Shipment, broker: Org, bytes: Byte
   const total = stamp(out, f, report);
   const when = new Date(declarationOf(s).approvedAt ?? declarationOf(s).preparedAt ?? s.createdAt);
   out.setTitle(`${report} · ${s.id}`); out.setAuthor("Sila"); out.setCreator("Sila"); out.setProducer("Sila");
-  out.setSubject("Filing package: check report, declaration values and attached documents");
+  out.setSubject(say(PDF_UI.filingSubject)); out.setLanguage(HOME.locale[HOME.language]);
   out.setCreationDate(when); out.setModificationDate(when);
-  return { bytes: await finish(out, seal, when, "Sila made this filing package from the documents on the file"), pages: total, report };
+  return { bytes: await finish(out, seal, when, say(PDF_UI.filingReason)), pages: total, report };
 }

@@ -1,4 +1,4 @@
-import { dateFormat, fmtDate, numberFormat } from "../format";
+import { dateFormat, fmtDate, fmtMoney, numberFormat } from "../format";
 import { type Bi, type Lang, inLangOf, listIn, lowerFirst, lowerFirstRu, owns, tidy } from "../i18n";
 import { docNamed, docOn, type OnFile } from "./catalog";
 import { HOME } from "./home";
@@ -28,6 +28,9 @@ export type RefOf = {
   /** a day (`year: false`: without its year, for a date this season); none yet (`date` unset) chooses `none` */
   date: { date: string | undefined; year?: false };
   n: { n: number };
+  /** an amount of money with its currency, each language writing it its own way (format.ts fmtMoney): "USD 46,200",
+   * "46 200 USD", "3 696 000 ₽"; none (`money` unset) chooses `none` */
+  money: { money: number | undefined; currency: string | undefined };
   /** a number or a reference, as written */
   code: { code: string };
   /** a choice's key */
@@ -167,8 +170,10 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
     }
     // (a count as the reader's numbers write it: "1,200")
     case "n": return { text: numberFormat(HOME.locale[lang]).format((r as RefOf["n"]).n), n: (r as RefOf["n"]).n };
+    case "money": { const x = r as RefOf["money"]; return x.money === undefined ? { text: "", key: "none" } : { text: fmtMoney(x.money, x.currency, lang), key: "other" }; }
     // (an empty code chooses "none": "{ref, select, none {} other {, reference {ref}}}" says nothing of a reference not given)
-    case "code": { const c = (r as RefOf["code"]).code; return c ? c : { text: "", key: "none" }; }
+    // (a value made of words in two languages is never a code: it would read "[object Object]")
+    case "code": { const c = (r as RefOf["code"]).code; if (c.includes("[object ")) throw new Error(`a code holds an object: ${c}`); return c ? c : { text: "", key: "none" }; }
     case "key": return { text: (r as RefOf["key"]).key, key: (r as RefOf["key"]).key };
     case "text": {
       const x = r as RefOf["text"];
@@ -193,5 +198,5 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
 }
 /** an item of a list: its kind from its shape */
 const kindOf = (r: Ref): MsgKind => ("doc" in r ? "doc" : "docType" in r ? "docType" : "org" in r ? "org" : "person" in r ? "person" : "date" in r ? "date" : "n" in r ? "n"
-  : "code" in r ? "code" : "key" in r ? "key" : "text" in r ? "text" : "msg" in r ? "msg" : "list");
+  : "money" in r ? "money" : "code" in r ? "code" : "key" in r ? "key" : "text" in r ? "text" : "msg" in r ? "msg" : "list");
 const textOf = (a: MsgArg, start: boolean) => (typeof a === "object" ? (typeof a.text === "function" ? a.text(start) : a.text) : String(a));

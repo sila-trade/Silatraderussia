@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { HOME } from "@/lib/sila/home";
+import { fmtMoney } from "@/lib/format";
 import { FileDown, Printer } from "lucide-react";
 import { useNow, useSay } from "@/components/sila/bits";
 import { DailyBars, ShareRows, StackBar } from "@/components/sila/bars";
@@ -58,7 +59,7 @@ export default function Brief() {
         <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
           <Stat label={say(BRIEF_UI.filesSentIn8Weeks)} value={page.data.sent} hint={say(page.hints.week)} />
           <Stat label={say(BRIEF_UI.reviewedBeforeArrival)} value={`${page.data.reviewedShare}%`} hint={say(page.hints.reviewed)} />
-          <Stat label={<span className="inline-flex items-center gap-1">{say(BRIEF_UI.dutyAtStake)}<TermHelp term="dutyAtStake" /></span>} value={<><span className="text-[18px] text-muted">{HOME.currency.code} </span>{stake.toLocaleString("en-GB")}</>} hint={say(page.hints.stake)} tone={stake ? "warn" : "ok"} />
+          <Stat label={<span className="inline-flex items-center gap-1">{say(BRIEF_UI.dutyAtStake)}<TermHelp term="dutyAtStake" /></span>} value={fmtMoney(stake, HOME.currency.code, lang)} hint={say(page.hints.stake)} tone={stake ? "warn" : "ok"} />
           <Stat label={say(BRIEF_UI.problemsTheChecksFound)} value={totalCaught} hint={say(BRIEF_UI.inTheDocumentsBeforeDeclaration)} tone={totalCaught ? "warn" : "ok"} />
         </div>
         <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">

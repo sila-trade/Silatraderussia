@@ -281,7 +281,7 @@ export function forwarderSendsLine(st: Pick<State, "orgs" | "docs">, s: Shipment
 export function cameInWords(st: Pick<State, "orgs" | "docs">, s: Shipment, it: ChecklistItem) {
   const d = rowDoc(st, it), from = short(st, it.owner), what = it.type === "OTHER" ? it.label : docOn(s, it.type);
   return {
-    title: b(`${from.en} sent the ${lowerFirst(what.en)} you asked for`, `${ruOf(from)} направил(а) запрошенный вами документ: ${lowerFirstRu(ruOf(what))}`),
+    title: b(`${from.en} sent the ${lowerFirst(what.en)} you asked for`, `${ruOf(from)}: направлен запрошенный вами документ — ${lowerFirstRu(ruOf(what))}`),
     received: d ? renderBi(msg("link.cameInWords.1", { at: { date: d.at } })) : undefined,
   };
 }
@@ -371,7 +371,9 @@ export function draftCheckWords(st: State, s: Shipment, org: string) {
       if (!docs.length) return [];
       const ks = (["packages", "grossKg"] as const).filter((k) => docs.some((x) => x.ks.includes(k)));
       const en = (k: "packages" | "grossKg", v: number) => (k === "packages" ? `${n(v)} packages` : `${n(v)} kg gross`);
-      const figures = (f: (k: "packages" | "grossKg") => number, kinds: readonly ("packages" | "grossKg")[]) => listBi(kinds.map((k) => b(en(k, f(k)))));
+      // (a count in Russian ahead of its noun would need the noun's case for the number: the label first, as the documents write it)
+      const ru = (k: "packages" | "grossKg", v: number) => (k === "packages" ? `грузовых мест: ${v.toLocaleString("ru-RU")}` : `брутто ${v.toLocaleString("ru-RU")} кг`);
+      const figures = (f: (k: "packages" | "grossKg") => number, kinds: readonly ("packages" | "grossKg")[]) => listBi(kinds.map((k) => b(en(k, f(k)), ru(k, f(k)))));
       const theirs = listBi(docs.map((x, i) => {
         const said = figures((k) => sum(x.d, k), x.ks);
         return fragment(msg("link.draftCheckWords.3", { i: { key: i ? "yes" : "no" }, type: { docType: x.d.type, short: true }, number: { code: `${x.d.number}` }, said: { text: said } }), { st, s });
@@ -387,7 +389,7 @@ export const packagesWeight = (d: Pick<Doc, "packages" | "grossKg">): Bi => b(
   // (the count grouped as the weight beside it, and as the eBL itself prints it: it read "1520 packages · 38,456 kg";
   // audit of 15 November)
   [d.packages !== undefined ? `${d.packages.toLocaleString("en-GB")} packages` : "", d.grossKg !== undefined ? `${d.grossKg.toLocaleString("en-GB")} kg` : ""].filter(Boolean).join(" · "),
-  [d.packages !== undefined ? `${d.packages.toLocaleString("ru-RU")} грузовых мест` : "", d.grossKg !== undefined ? `${d.grossKg.toLocaleString("ru-RU")} кг` : ""].filter(Boolean).join(" · "));
+  [d.packages !== undefined ? `грузовых мест: ${d.packages.toLocaleString("ru-RU")}` : "", d.grossKg !== undefined ? `${d.grossKg.toLocaleString("ru-RU")} кг` : ""].filter(Boolean).join(" · "));
 
 /** A company that claimed its account from a link: where Sila sent the link to set its password. */
 export const claimedWords = (org: Pick<Org, "email">): Bi => renderBi(msg("link.draftCheckWords.2", { email: { code: `${org.email}` } }));

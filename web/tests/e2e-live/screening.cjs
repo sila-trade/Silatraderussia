@@ -4,6 +4,7 @@
 // of its verification), and the reviewer clears the alert with a signature. Needs the app server with SCREENING=on and
 // SANCTIONS_MIRROR=http://127.0.0.1:8097.
 // BASE=http://localhost:8080 node tests/e2e-live/screening.cjs
+const { T, K, count, seq, figuresOf } = require("./ru.cjs");
 const fs = require("fs"); const path = require("path"); const http = require("http"); const { chromium } = require("playwright");
 // signing in and signing are Keycloak's pages (docs/adr/0015)
 const kc = require("./lib.cjs");
@@ -31,28 +32,28 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => localStorage.setItem("lang", "en")); return p; };
   const login = (p, email, home) => kc.signIn(p, email, PW, home);
   const signHere = (p, button) => kc.signHere(p, PW, button);
-  const tab = async (p, name) => { await p.getByRole("tab", { name: new RegExp(`^${name}`) }).click(); await p.waitForTimeout(400); };
+  const tab = async (p, name) => { await p.getByRole("tab", { name: T(new RegExp(`^${name}`))}).click(); await p.waitForTimeout(400); };
 
   // ---- Sila's admin fetches the lists and screens everyone
   const adm = await page();
   await login(adm, "a.grigorieva@sila.ru", /\/admin\/$/);
   await adm.goto(`${B}/admin/monitoring/`); await adm.waitForTimeout(1200);
   await tab(adm, "Sanctions lists");
-  await adm.getByRole("button", { name: "Screen now" }).click();
+  await adm.getByRole("button", { name: T("Screen now") }).click();
   // the five lists come in one by one: wait for all of them
   let lists = "";
   for (const end = Date.now() + 45000; Date.now() < end;) {
     lists = await adm.locator("main").innerText();
-    if (new Set(fetched).size >= 5 && (lists.match(/Published/g) ?? []).length >= 5 && /7 listed/.test(lists)) break;
+    if (new Set(fetched).size >= 5 && count(T("Published"), lists) >= 5 && T("7 listed").test(lists)) break;
     await adm.waitForTimeout(600);
   }
   // (a server up for a while may fetch a list again on its own schedule: each of the five, at least once)
-  ok([...new Set(fetched)].sort().join() === "eu,ofac,uk,un,us" && /UN Security Council list[\s\S]*Published[\s\S]*EU sanctions list[\s\S]*US SDN list[\s\S]*UK Sanctions List[\s\S]*US Consolidated Screening List/.test(lists) && /7 listed/.test(lists), "Admin › Monitoring › Sanctions lists: the five lists fetched, with when each was published");
-  ok(/possible matches raised/.test(lists) && !/[1-9]\d* possible matches raised/.test(lists), "everyone on Sila screened, nothing raised");
+  ok([...new Set(fetched)].sort().join() === "eu,ofac,uk,un,us" && seq(T("UN Security Council list"), T("Published"), T("EU sanctions list"), T("US SDN list"), T("UK Sanctions List"), T("US Consolidated Screening List")).test(lists) && T("7 listed").test(lists), "Admin › Monitoring › Sanctions lists: the five lists fetched, with when each was published");
+  ok(figuresOf("{x} companies and signatories screened", lists)?.[1] === 0, "everyone on Sila screened, nothing raised");
   await adm.screenshot({ path: `${OUT}/screening-1-lists.png`, fullPage: true });
 
   // ---- a company registers; an importer adds a supplier
-  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "1027700901172", city: "Moscow", email: "info@rasheed.example", customsCode: "7709011774" }, person: { name: "Galina Sokolova", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
+  const reg = await fetch(`${B}/api/auth/register`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "trading", company: { name: "Al Rasheed Trust Co.", cr: "1027700901172", city: "Москва", email: "info@rasheed.example", customsCode: "7709011774" }, person: { name: "Galina Sokolova", role: "Owner", email: "owner@rasheed.example" }, password: "a-long-new-password-1" }) });
   ok(reg.status === 201, "a company registers");
   // it confirms its address and finishes registering with its papers: then its application, checked, is the reviewer's
   const RPW = "a-long-new-password-1";
@@ -64,14 +65,14 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   await own.goto(`${B}/trade/`); await own.waitForTimeout(1500);
   let given = 0;
   for (let i = 0; i < 5; i++) {
-    const add = own.locator("main").getByRole("button", { name: /^Add$/ });
+    const add = own.locator("main").getByRole("button", { name: T(/^Add$/) });
     if (!(await add.count())) break;
     await add.first().click(); await own.waitForTimeout(400);
     const f = path.join(OUT, `rasheed-paper-${i}.pdf`); fs.writeFileSync(f, `%PDF-1.4\n% Al Rasheed paper ${i}\n%%EOF\n`);
     await own.locator("input[type=file]").first().setInputFiles(f); await own.waitForTimeout(1500);
     await own.fill("#e-number", ["1027700901172", "SIG-2026-09"][i] ?? `RT-${i}-901177`);
     if (await own.locator("#e-validUntil").count()) await own.fill("#e-validUntil", "2027-06-30");
-    await own.getByRole("button", { name: /^Sign and add$/ }).click(); await own.waitForTimeout(400);
+    await own.getByRole("button", { name: T(/^Sign and add$/) }).click(); await own.waitForTimeout(400);
     await kc.signHere(own, RPW); await own.waitForTimeout(1500); given++;
   }
   ok(given === 2, `the new company gives its two papers, its state registration and its signatory's authority (${given})`);
@@ -83,37 +84,37 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   ok(invited.ok() && /^org-/.test(org), "the importer adds a supplier");
 
   // ---- screened: the supplier's possible match is an alert; the new company's is on its verification
-  await adm.getByRole("button", { name: "Screen now" }).click();
-  await adm.getByText(/[1-9] possible match/).first().waitFor({ timeout: 30000 });
+  await adm.getByRole("button", { name: T("Screen now") }).click();
+  await adm.getByText(T(/[1-9] possible match/)).first().waitFor({ timeout: 30000 });
   await tab(adm, "To decide");
-  const row = adm.locator("li").filter({ hasText: "Mahan Air" }).filter({ hasText: "Sanctions screening" }).first();
+  const row = adm.locator("li").filter({ hasText: T("Mahan Air") }).filter({ hasText: T("Sanctions screening") }).first();
   await row.waitFor({ timeout: 15000 });
-  ok(/Possible match with (Mahan Air|MAHAN AIR) on the (EU sanctions list|US SDN list)/.test(await row.innerText()), "Monitoring shows the supplier's possible match");
-  await row.getByRole("button", { name: /Show the 2 matches/ }).click();
-  ok(/EU sanctions list\s*EU\.12240\.1/.test(await row.innerText()) && /US SDN list\s*SDN-12927/.test(await row.innerText()), "the reviewer compares the matches: list, reference, name");
+  ok(T(/Possible match with (Mahan Air|MAHAN AIR) on the (EU sanctions list|US SDN list)/).test(await row.innerText()), "Monitoring shows the supplier's possible match");
+  await row.getByRole("button", { name: T(/Show the 2 matches/) }).click();
+  ok(T(/EU sanctions list\s*EU\.12240\.1/).test(await row.innerText()) && T(/US SDN list\s*SDN-12927/).test(await row.innerText()), "the reviewer compares the matches: list, reference, name");
   await adm.screenshot({ path: `${OUT}/screening-2-alert.png`, fullPage: true });
   await tab(adm, "Parties");
   // (the parties are in pages: found by name)
-  await adm.getByPlaceholder("Search by name, e-mail or country").fill("Mahan Air"); await adm.waitForTimeout(600);
-  const card = adm.locator("div").filter({ has: adm.getByText("Mahan Air", { exact: true }) }).filter({ hasText: "Screened" }).last();
+  await adm.getByPlaceholder(T("Search by name, e-mail or country")).fill("Mahan Air"); await adm.waitForTimeout(600);
+  const card = adm.locator("div").filter({ has: adm.getByText(T("Mahan Air", { exact: true }), { exact: true }) }).filter({ hasText: T("Screened") }).last();
   const cardText = await card.innerText();
-  ok(/Possible match with (Mahan Air|MAHAN AIR)/.test(cardText) && !/On hold|Suspended/.test(cardText) && /Screened .* against the UN Security Council list, the EU sanctions list, the US SDN list, the UK Sanctions List and the US Consolidated Screening List\./.test(cardText) && !/Registry watched/.test(cardText), "its company card: the possible match for the reviewer, nothing held, screened against the five lists (and nothing it doesn't do)");
+  ok(T(/Possible match with (Mahan Air|MAHAN AIR)/).test(cardText) && !T(/On hold|Suspended/).test(cardText) && T(/Screened .* against the UN Security Council list, the EU sanctions list, the US SDN list, the UK Sanctions List and the US Consolidated Screening List\./).test(cardText) && !T(/Registry watched/).test(cardText), "its company card: the possible match for the reviewer, nothing held, screened against the five lists (and nothing it doesn't do)");
 
   await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1200);
   await kc.onPages(adm, "Al Rasheed Trust Co.");
   const v = await adm.locator("main").innerText();
-  ok(/Al Rasheed Trust Co\./.test(v) && /Sanctions lists[\s\S]{0,40}Possible match with .*Trust on the UN Security Council list \(QDe\.005\)/.test(v), "the new company's verification shows the possible match on its evidence");
+  ok(T(/Al Rasheed Trust Co\./).test(v) && T(/Sanctions lists[\s\S]{0,40}Possible match with .*Trust on the UN Security Council list \(QDe\.005\)/).test(v), "the new company's verification shows the possible match on its evidence");
 
   // ---- the reviewer clears the alert, signed
   await adm.goto(`${B}/admin/monitoring/`); await adm.waitForTimeout(1200);
-  await adm.locator("li").filter({ hasText: "Mahan Air" }).filter({ hasText: "Sanctions screening" }).first().getByRole("button", { name: "Not a match" }).click();
+  await adm.locator("li").filter({ hasText: T("Mahan Air") }).filter({ hasText: T("Sanctions screening") }).first().getByRole("button", { name: T("Not a match") }).click();
   await adm.getByRole("dialog").locator("textarea").fill("A different company: registration and address don't match.");
   await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   await adm.waitForTimeout(1500);
   // (decided, it is with the decided ones)
   await tab(adm, "Decided");
-  const cleared = adm.locator("li").filter({ hasText: "Mahan Air" }).filter({ hasText: "Sanctions screening" }).first();
-  ok(/Cleared · Anna Grigorieva/.test(await cleared.innerText()), "the reviewer cleared it, by name");
+  const cleared = adm.locator("li").filter({ hasText: T("Mahan Air") }).filter({ hasText: T("Sanctions screening") }).first();
+  ok(T(/Cleared · Anna Grigorieva/).test(await cleared.innerText()), "the reviewer cleared it, by name");
   await adm.screenshot({ path: `${OUT}/screening-3-cleared.png`, fullPage: true });
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);

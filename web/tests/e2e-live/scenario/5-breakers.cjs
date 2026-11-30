@@ -6,6 +6,7 @@
 // export declaration, which Sila compares with the invoice. Mayak shares the documents with its bank by link, which
 // presents them outside Sila; the broker adds the delivery order from the cargo terminal; the authorised signatory approves
 // the declaration, Sila's last step, and files it. Mayak's own EAEU conformity document is on the file before the declaration.
+const { T, K, money } = require("../ru.cjs");
 const { stage } = require("./kit.cjs");
 const { flows } = require("./flows.cjs");
 const C = require("./cast.cjs");
@@ -42,16 +43,16 @@ stage("breakers", async (k) => {
   // only an eBL passing through a supplier asks it to verify its company: this one sends its documents as it is
   const sp = await k.page(f.supplier.email); sp.link = o.supTok;
   await go(sp, `/request/?t=${o.supTok}`);
-  ok(/Commercial invoice/.test(await main(sp)) && !(await sp.getByRole("button", { name: "Give the details" }).count()), `${f.supplier.name}'s link asks for its documents, not its company's details: no eBL passes through it`);
-  ok((await sp.getByRole("button", { name: "Create my account" }).count()) > 0, "its link offers it an account, optional: it works from the link here");
+  ok(T(/Commercial invoice/).test(await main(sp)) && !(await sp.getByRole("button", { name: T("Give the details") }).count()), `${f.supplier.name}'s link asks for its documents, not its company's details: no eBL passes through it`);
+  ok((await sp.getByRole("button", { name: T("Create my account") }).count()) > 0, "its link offers it an account, optional: it works from the link here");
 
   // ---------------------------------------------------------------- the supplier's documents and the forwarder's air waybill
-  await F.onLink(sp, o.supTok, "Commercial invoice", await k.pdf("breakers-invoice.pdf", C.invoice(f, { number: f.invoiceNo, date: D.inv, payment: "Documents against payment through Alfa-Bank" })), F.invoiceFields(f, f.invoiceNo, D.inv, "EUR"), f.supplier.contact);
+  await F.onLink(sp, o.supTok, "Commercial invoice", await k.pdf("breakers-invoice.pdf", C.invoice(f, { number: f.invoiceNo, date: D.inv, payment: "Documents against payment through Alfa-Bank" })), F.invoiceFields(f, f.invoiceNo, D.inv, "RUB"), f.supplier.contact);
   await F.onLink(sp, o.supTok, "Packing list", await k.pdf("breakers-packing.pdf", C.packing(f, { number: "RW-PL-04417", date: D.inv })), F.packingFields(f, "RW-PL-04417", D.inv), f.supplier.contact);
   // (no certificate of origin: goods from Germany need none, the invoice stating their origin, ТК ЕАЭС ст. 29, Решение
   // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
   await go(sp, `/request/?t=${o.supTok}`);
-  ok(!(await sp.locator("li").filter({ hasText: "Certificate of origin" }).count()), "the supplier's link asks no certificate of origin: the invoice states the goods' origin");
+  ok(!(await sp.locator("li").filter({ hasText: T("Certificate of origin") }).count()), "the supplier's link asks no certificate of origin: the invoice states the goods' origin");
   const fw = await k.page("hanseatic"); fw.link = o.fwdTok;
   const awb = C.certificate(null, { title: "House air waybill", number: "HAF-FRA-26-118204", date: D.etd, issuer: f.forwarder.name, issuerColor: f.forwarder.color, lines: f.forwarder.addr,
     text: `Master AWB ${f.awb}, flight ${f.flight} Frankfurt to Russia. Shipper ${f.supplier.name}; consignee ${C.MAYAK.name}, Russia. 70 pieces, 2,070 kg gross, chargeable 2,240 kg.` });
@@ -62,7 +63,7 @@ stage("breakers", async (k) => {
     if (await p.locator("#e-consignee").count()) await p.locator("#e-consignee").selectOption({ label: C.MAYAK.name }).catch(() => {});
   }, f.forwarder.contact);
   // FCA: the air freight to Russia is part of the customs value; the forwarder sends its freight invoice from its link
-  await k.freightOnLink(fw, o.fwdTok, f.forwarder.contact, { number: "HAF-FI-26-118204", issuer: f.forwarder.name, currency: "EUR", total: 2380 });
+  await k.freightOnLink(fw, o.fwdTok, f.forwarder.contact, { number: "HAF-FI-26-118204", issuer: f.forwarder.name, currency: "RUB", total: 218960 });
   const frt = await until(fan, (st) => !!F.item(st, id, "FREIGHT")?.doc);
   ok(!!F.item(frt, id, "FREIGHT")?.doc, "FCA: the forwarder sends its freight invoice, signed; the freight is part of the customs value");
   const sent = await until(fan, (st) => ["INV", "PL", "AWB"].every((t) => F.item(st, id, t)?.doc));
@@ -76,23 +77,23 @@ stage("breakers", async (k) => {
   const q = air.locator("main textarea").first();
   if (await q.count()) {
     await q.fill("Please provide the German export declaration (ABD) for this consignment.");
-    await air.getByRole("button", { name: "Send", exact: true }).last().click(); await air.waitForTimeout(1200);
+    await air.getByRole("button", { name: T("Send", { exact: true }), exact: true }).last().click(); await air.waitForTimeout(1200);
   } else ok(false, `the airport officer can't ask: ${await seen(air)}`);
   const exAsked = await until(fan, (st) => (F.fileOf(st, id)?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en)));
   ok((F.fileOf(exAsked, id)?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en)), "the airport officer asks for the export declaration on the file, in words, to the importer and its broker");
   // the supplier adds its export declaration from the document library on its link
   const abd = { ...f, supplier: f.supplier };
   await go(sp, `/request/?t=${o.supTok}`, 1500);
-  const addDoc = sp.getByRole("button", { name: "Add a document" });
+  const addDoc = sp.getByRole("button", { name: T("Add a document") });
   if (await addDoc.count()) {
     await addDoc.first().click(); await sp.waitForTimeout(600);
     const dlg = sp.getByRole("dialog");
-    await dlg.getByRole("button", { name: /Export declaration/ }).first().click().catch(() => {}); await sp.waitForTimeout(400);
+    await dlg.getByRole("button", { name: T(/Export declaration/) }).first().click().catch(() => {}); await sp.waitForTimeout(400);
     const file = await k.pdf("breakers-abd.pdf", { ...C.invoice(abd, { number: "26DE355004417A1B2", date: D.inv, payment: "—" }), title: "Export accompanying document (Ausfuhrbegleitdokument)" });
     const input = dlg.locator("input[type=file]");
     if (await input.count()) { await input.first().setInputFiles(file); await sp.locator("#e-number").waitFor({ timeout: 20000 }).catch(() => {}); }
-    if (await sp.locator("#e-number").count()) await F.invoiceFields(f, "26DE355004417A1B2", D.inv, "EUR")(sp);
-    const signAdd = dlg.getByRole("button", { name: /Sign and add/ });
+    if (await sp.locator("#e-number").count()) await F.invoiceFields(f, "26DE355004417A1B2", D.inv, "RUB")(sp);
+    const signAdd = dlg.getByRole("button", { name: T(/Sign and add/) });
     if (await signAdd.count() && await signAdd.isEnabled()) { await signAdd.click(); await sp.waitForTimeout(400); await F.sign(sp, f.supplier.contact); }
     else ok(false, `the export declaration can't be added: ${(await dlg.innerText().catch(() => "")).split("\n").slice(-8).join(" / ")}`);
   } else ok(false, `no way to add a document from the supplier's link: ${await seen(sp, 30)}`);
@@ -104,8 +105,8 @@ stage("breakers", async (k) => {
   ok(s2?.checks?.some((c) => /export/i.test(c.label?.en ?? c.key)), `Sila compares the invoice with the export declaration (${s2?.checks?.filter((c) => /export/i.test(c.label?.en ?? c.key)).map((c) => `${c.state}: ${c.detail?.en}`).join("; ")})`);
   // the question was asked in words: it stays open until the importer's side answers it, here the broker from its list
   await go(brk, "/broker/questions/", 1800);
-  await brk.getByPlaceholder(/Answer in words/).first().fill("The German export declaration 26DE355004417A1B2 is on the file, sent by Rheinwerk from its link.");
-  await brk.getByRole("button", { name: "Answer" }).first().click(); await brk.waitForTimeout(1200);
+  await brk.getByPlaceholder(T(/Answer in words/)).first().fill("The German export declaration 26DE355004417A1B2 is on the file, sent by Rheinwerk from its link.");
+  await brk.getByRole("button", { name: T("Answer") }).first().click(); await brk.waitForTimeout(1200);
   const exAnswered = await until(air, (st) => (F.fileOf(st, id)?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en) && x.state === "answered"));
   ok((F.fileOf(exAnswered, id)?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en) && x.state === "answered"), "the broker answers the airport officer's question: nothing waits on the importer's side");
 
@@ -119,7 +120,7 @@ stage("breakers", async (k) => {
   const bankUrl = await k.bankLink(fan, id, SB.email);
   await go(fan, `/trade/shipment/?id=${id}#documents`, 1800);
   const yourBank = await fan.locator("#bank").innerText().catch(() => "");
-  ok(!!bankUrl && /Sila doesn't e-mail it, so send it the link/.test(yourBank) && await fan.locator("#bank").getByRole("button", { name: /Copy link/ }).count() > 0 && !(await k.mailTo(SB.email)),
+  ok(!!bankUrl && T(/Sila doesn't e-mail it, so send it the link/).test(yourBank) && await fan.locator("#bank").getByRole("button", { name: T(/Copy link/) }).count() > 0 && !(await k.mailTo(SB.email)),
     `Mayak names its bank for the collection and sends it the link from the file; Sila doesn't e-mail a bank that isn't on Sila (${yourBank.split("\n").slice(0, 6).join(" / ")})`);
   await shot(fan, "breakers-send-bank-link");
   const bm = bankUrl ? { link: k.local(bankUrl) } : undefined;
@@ -128,68 +129,68 @@ stage("breakers", async (k) => {
     // (the link opens the bank's files on Sila; this one by its number)
     const openBank = async () => {
       await go(bk, bm.link, 2000);
-      const row = bk.locator("main a").filter({ hasText: id }).first();
+      const row = bk.locator("main a").filter({ hasText: T(id)}).first();
       if (await row.count()) { await row.click(); await bk.waitForTimeout(1800); }
     };
     await openBank();
     // a collecting bank takes the collection on first (URC 522 Art. 1(c)); the documents go to it with the last of them
-    const take = bk.getByRole("button", { name: /^Handle the collection$/ });
+    const take = bk.getByRole("button", { name: T(/^Handle the collection$/) });
     ok(await take.count() > 0, "the collecting bank's link asks it first to take on the collection, or decline it");
     if (await take.count()) { await take.first().click(); await bk.waitForTimeout(1500); await openBank(); }
     // taken on, the seller's documents wait for its collection instruction (URC 522 Art. 4(a)): the bank and Mayak read
     // that, and Mayak isn't offered to record a release the bank records itself
-    ok(/for collection once it gives its collection instruction/.test(await main(bk)), `taken on, the bank reads that the documents come with Rheinwerk's collection instruction (${(await main(bk)).split("\n").slice(0, 8).join(" / ")})`);
+    ok(T(/for collection once it gives its collection instruction/).test(await main(bk)), `taken on, the bank reads that the documents come with Rheinwerk's collection instruction (${(await main(bk)).split("\n").slice(0, 8).join(" / ")})`);
     await go(fan, `/trade/shipment/?id=${id}`, 1800);
-    ok(!/isn.t on Sila/.test(await main(fan)) && !(await fan.getByRole("button", { name: /^Record the release$/ }).count()), "the bank took the collection on in Sila: Mayak isn't asked to record its release");
+    ok(!T(/isn.t on Sila/).test(await main(fan)) && !(await fan.getByRole("button", { name: T(/^Record the release$/) }).count()), "the bank took the collection on in Sila: Mayak isn't asked to record its release");
     // Rheinwerk gives its collection instruction on its link, signed: its account, its bank, what happens if unpaid
     await go(sp, `/request/?t=${o.supTok}`, 1800);
     const terms = sp.locator("#ct-account");
     ok(await terms.count() > 0, "the bank named and taking it on, Rheinwerk is asked for its collection instruction on its link");
     if (await terms.count()) {
       await terms.fill("DE89 3705 0198 0000 4417 26"); await sp.fill("#ct-bank", "Sparkasse KölnBonn");
-      await sp.getByRole("button", { name: /^Give the instruction$/ }).click(); await sp.waitForTimeout(400);
+      await sp.getByRole("button", { name: T(/^Give the instruction$/) }).click(); await sp.waitForTimeout(400);
       await signHere(sp, f.supplier.contact, "Sign and send");
       await until(fan, (st) => !!F.fileOf(st, id)?.collectionTerms);
     }
     await openBank();
     await shot(bk, "breakers-bank-collection");
     const bt = await main(bk);
-    ok(/You agreed to handle the collection/.test(bt) && /Sila sent them for/.test(bt) && /Commercial invoice/.test(bt) && /Record them received/.test(bt), `with the instruction, the documents are presented to the bank for collection, in Rheinwerk's name (${bt.split("\n").slice(0, 12).join(" / ")})`);
-    ok(!/The documents comply|Record the discrepancies/.test(bt), "a collection: the bank only sees the documents, it examines nothing in Sila");
+    ok(T(/You agreed to handle the collection/).test(bt) && T(/Sila sent them for/).test(bt) && T(/Commercial invoice/).test(bt) && T(/Record them received/).test(bt), `with the instruction, the documents are presented to the bank for collection, in Rheinwerk's name (${bt.split("\n").slice(0, 12).join(" / ")})`);
+    ok(!T(/The documents comply|Record the discrepancies/).test(bt), "a collection: the bank only sees the documents, it examines nothing in Sila");
     // the originals reach it by courier: it records them received under its collection number, then presents them to
     // Mayak by uploading its request for payment as its own system issues it (URC 522 Arts. 5, 6)
     await bk.locator("input[id^=or-]").first().fill("CBR-IC-26-30418");
-    await bk.getByRole("button", { name: /^Record them received$/ }).first().click();
+    await bk.getByRole("button", { name: T(/^Record them received$/) }).first().click();
     await until(bk, (st) => st.bankSets?.some((x) => x.shipment === id && x.received?.ref === "CBR-IC-26-30418"));
     await openBank();
-    await bk.getByRole("button", { name: /^Upload the request$/ }).first().click(); await bk.waitForTimeout(500);
+    await bk.getByRole("button", { name: T(/^Upload the request$/) }).first().click(); await bk.waitForTimeout(500);
     await bk.locator("input[type=file]").first().setInputFiles(await k.pdf("breakers-cbr-request.pdf", {
       issuer: { name: SB.name, lines: ["Trade finance, collections", "Moscow"], color: "#1f3b70", mark: "CB" },
-      title: "Advice of documents for collection", meta: [["Our reference", "CBR-P-26-30418"], ["Date", day(0)], ["Amount", "EUR 35,800.00"]],
-      parties: [{ label: "Drawee", lines: [C.MAYAK.name, "Russia"] }, { label: "Drawer", lines: [f.supplier.name, "Cologne, Germany"] }],
-      cert: `We hold for collection, documents against payment, the documents of ${f.supplier.name} under invoice ${f.invoiceNo}. Please pay EUR 35,800.00 against them.`,
+      title: "Извещение о поступлении документов на инкассо", meta: [["Наш номер", "CBR-P-26-30418"], ["Дата", day(0)], ["Сумма", "3 293 600,00 руб."]],
+      parties: [{ label: "Плательщик", lines: [C.MAYAK.name, "Россия"] }, { label: "Доверитель", lines: [f.supplier.name, "Кёльн, Германия"] }],
+      cert: `К нам поступили на инкассо (документы против платежа) документы ${f.supplier.name} по инвойсу ${f.invoiceNo}. Просим оплатить против них 3 293 600,00 руб.`,
       signer: { name: SB.officer, role: SB.name }, stamp: { text: `${SB.name.toUpperCase()} · COLLECTIONS`, color: "#1f3b70" }, place: "Moscow", date: day(0),
     })); await bk.waitForTimeout(1500);
     await bk.fill("#e-number", "CBR-P-26-30418");
-    await bk.selectOption("#e-currency", "EUR");
-    await bk.fill("#e-total", "35800");
-    await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
+    await bk.selectOption("#e-currency", "RUB");
+    await bk.fill("#e-total", "3293600");
+    await bk.getByRole("button", { name: T(/^Review and sign$/) }).first().click();
     await signHere(bk, SB.officer);
     const presented = await until(fan, (st) => st.bankSets?.some((x) => x.shipment === id && x.acts?.some((a) => a.kind === "presented" && a.ref === "CBR-P-26-30418")));
-    ok(!!presented?.bankSets?.some((x) => x.shipment === id && x.advice?.amount === 35800), "the bank presents the documents to Mayak with its request for payment: EUR 35,800");
+    ok(!!presented?.bankSets?.some((x) => x.shipment === id && x.advice?.amount === 3293600), "the bank presents the documents to Mayak with its request for payment: 3 293 600 ₽");
     // Mayak pays through the bank, outside Sila, and marks the request paid; the bank confirms the funds in its own
     // system and records the release under its reference
     await go(fan, `/trade/shipment/?id=${id}`, 1800);
-    ok(/asks you to pay EUR 35,800|Pay .*EUR 35,800 for the documents/.test(await main(fan)), `presented, Mayak reads what the bank's request asks (${(await main(fan)).split("\n").filter((l) => /EUR 35,800/.test(l)).join(" / ")})`);
-    await fan.getByRole("link", { name: /^Open the request$|^Open$/ }).first().click(); await fan.waitForTimeout(1800);
-    await fan.getByRole("button", { name: /^Mark it paid$/ }).click();
-    await fan.getByRole("button", { name: /^Confirm$/ }).click();
+    { const m = await main(fan); ok(T(/asks you to pay|^Pay .* for the documents$/).test(m) && money("RUB", 3293600).test(m), `presented, Mayak reads what the bank's request asks (${m.split("\n").filter((l) => money("RUB", 3293600).test(l)).join(" / ")})`); }
+    await fan.getByRole("link", { name: T(/^Open the request$|^Open$/) }).first().click(); await fan.waitForTimeout(1800);
+    await fan.getByRole("button", { name: T(/^Mark it paid$/) }).click();
+    await fan.getByRole("button", { name: T(/^Confirm$/) }).click();
     await until(fan, (st) => st.bankSets?.some((x) => x.shipment === id && x.drawee?.pay));
     await openBank();
-    ok(/marked your request as paid/.test(await main(bk)), "the bank sees its request marked paid, and its step is to confirm and release");
-    await bk.locator("label").filter({ hasText: /^Paid, documents released to the importer$/ }).first().click();
+    ok(T(/marked your request as paid/).test(await main(bk)), "the bank sees its request marked paid, and its step is to confirm and release");
+    await bk.locator("label").filter({ hasText: T(/^Paid, documents released to the importer$/) }).first().click();
     await bk.locator("input[id^=ref-]").first().fill("CBR-REL-26-30418");
-    await bk.getByRole("button", { name: /^Review and sign$/ }).first().click();
+    await bk.getByRole("button", { name: T(/^Review and sign$/) }).first().click();
     await signHere(bk, SB.officer);
     const rel = await until(fan, (st) => st.bankSets?.some((x) => x.shipment === id && x.acts?.some((a) => a.kind === "released")));
     ok(!!rel?.bankSets?.some((x) => x.shipment === id && x.acts?.some((a) => a.kind === "released" && a.ref === "CBR-REL-26-30418")), "paid, the bank releases the documents to Mayak under its reference");
@@ -198,17 +199,17 @@ stage("breakers", async (k) => {
   ok(!sig || sig.state === "checked", `Mayak's signature authentication comes from its company papers (${sig ? sig.state : "not asked per file"})`);
   // the flight lands: the forwarder updates the dates on its link; the broker collects the delivery order at the terminal
   await go(fw, `/request/?t=${o.fwdTok}`);
-  await fw.getByLabel("New arrival date").fill(day(0));
-  await fw.getByRole("button", { name: /^Update$/ }).click(); await fw.waitForTimeout(1500);
+  await fw.getByLabel(T("New arrival date")).fill(day(0));
+  await fw.getByRole("button", { name: T(/^Update$/) }).click(); await fw.waitForTimeout(1500);
   await F.onFile(brk, "/broker/file/", id, "Delivery order", await k.pdf("breakers-do.pdf", C.russiaPaper(C.MAYAK, { title: "Delivery order", titleRu: "Распоряжение на выдачу груза", number: "KAC-DO-26-88214", date: day(0), validUntil: day(5), issuer: "Sheremetyevo Airport, cargo terminal", issuerRu: "Аэропорт Шереметьево, грузовой терминал", text: `Release 70 pieces under HAWB HAF-FRA-26-118204 / MAWB ${f.awb} to ${C.BROKER.name}.`, textRu: "Выдать таможенному представителю." })),
     F.certFields("KAC-DO-26-88214", "Russia airport cargo terminal", day(5), day(0)), "the broker");
   await F.release(fan, id, [/^Customs/]);
   const ready = await until(brk, (st) => F.fileOf(st, id)?.checklist.every((i) => i.state === "checked"), 20000);
   ok(F.fileOf(ready, id)?.checklist.every((i) => i.state === "checked"), `every document is in and checked (${F.fileOf(ready, id)?.checklist.filter((i) => i.state !== "checked").map((i) => i.type).join(", ") || "all"})`);
   const { est } = await F.declare(clerk, brk, id);
-  ok(!!est, `Sila estimates the duty from the tariff and the Central Bank's euro rate (${est})`);
+  ok(!!est, `Sila estimates the duty from the tariff (${est})`);
   await go(fan, `/trade/shipment/?id=${id}`, 1800);
-  ok(/Mark the goods released once customs releases them/.test(await main(fan)) && !(await fan.getByRole("button", { name: /^Mark as paid/ }).count()), `${id} is declared: the duty is paid in the FCS's personal account, and the importer's one step left is marking the goods released`);
+  ok(T(/Mark the goods released once customs releases them/).test(await main(fan)) && !(await fan.getByRole("button", { name: T(/^Mark as paid/) }).count()), `${id} is declared: the duty is paid in the FCS's personal account, and the importer's one step left is marking the goods released`);
   await go(fan, `/trade/shipment/?id=${id}`, 2000);
   await shot(fan, "breakers-done");
   // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)

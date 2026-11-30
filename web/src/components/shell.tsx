@@ -387,7 +387,8 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
                           className={cx("flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13.5px] transition",
                             active ? "bg-accent-soft font-semibold text-navy-800" : "font-medium text-muted hover:bg-surface-2 hover:text-fg")}>
                           <it.icon className={cx("size-[18px] shrink-0", active ? "text-sea-600" : "text-faint")} strokeWidth={1.75} />
-                          <span className="flex-1 truncate">{L(typeof it.label === "function" ? it.label(me) : it.label)}</span>
+                          {/* (a label wraps to a second line, never cut: Russian labels run longer, «Направленные и полученные») */}
+                          <span className="min-w-0 flex-1 leading-snug">{L(typeof it.label === "function" ? it.label(me) : it.label)}</span>
                           {n > 0 && <span className="min-w-5 rounded-full bg-sea-500/15 px-1.5 text-center text-[12px] font-semibold tabular-nums text-sea-600">{n}</span>}
                         </Link>
                       </li>

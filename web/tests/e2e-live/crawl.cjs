@@ -3,6 +3,7 @@
 // a laptop, and in Russian on a phone, where no page scrolls sideways, not even with a long company name in every place
 // that cuts one short; on both, nothing fixed to the screen is placed by a
 // card, no text is cut, and nothing lies past the screen's edge.
+const { T, K } = require("./ru.cjs");
 const { start, layoutProblems, longNameWidth } = require("./lib.cjs");
 const { PW } = require("./parties.cjs");
 
@@ -42,7 +43,7 @@ const { PW } = require("./parties.cjs");
       seen.length = 0;
       await p.goto(`${B}${r}`); await p.waitForTimeout(1500);
       const text = await p.locator("body").innerText().catch(() => "");
-      const screen = text.match(/Something went wrong|Application error|could not be found|Unhandled Runtime Error/i)?.[0];
+      const screen = text.match(T(/Something went wrong|Application error|could not be found|Unhandled Runtime Error/i))?.[0];
       if (screen) seen.push(`error screen: ${screen}`);
       if (!p.url().includes(r.split("?")[0])) seen.push(`sent to ${p.url().replace(B, "")}`);
       const wide = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
@@ -83,7 +84,7 @@ const { PW } = require("./parties.cjs");
     p.link = l.token;
     await p.goto(`${B}/request/?t=${l.token}`); await p.waitForTimeout(1800);
     const text = await p.locator("body").innerText().catch(() => "");
-    const screen = text.match(/Something went wrong|Application error|could not be found|Unhandled Runtime Error/i)?.[0];
+    const screen = text.match(T(/Something went wrong|Application error|could not be found|Unhandled Runtime Error/i))?.[0];
     if (screen) seen.push(`error screen: ${screen}`);
     const wide = await p.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     if (wide > 1) seen.push(`scrolls sideways by ${wide}px`);
@@ -96,7 +97,7 @@ const { PW } = require("./parties.cjs");
     }
     // a link that closed (its party owes nothing more after the declaration: view.ts linkLive) says so; the calls it
     // no longer answers are expected there
-    const closed = /This link no longer works|Эта ссылка больше не работает|Nothing more is needed from you|Больше от вас ничего не требуется/.test(text);
+    const closed = T(/This link no longer works|Эта ссылка больше не работает|Nothing more is needed from you|Больше от вас ничего не требуется/).test(text);
     const bad = closed ? seen.filter((x) => !/status of (401|410)|^(401|410) /.test(x)) : seen;
     ok(!bad.length, `${l.who} opens its link${closed ? ", closed now and saying so" : ""} (${lang === "ru" ? "Russian" : "English"} on a ${viewport === phone ? "phone" : "laptop"})${bad.length ? `: ${[...new Set(bad)].slice(0, 4).join(" | ")}` : ""}`);
     await p.context().close();

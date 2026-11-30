@@ -4,6 +4,7 @@
 // rules, signed. Nobody else sees any of it. Needs the app server with REGULATION_WATCH=on and
 // REGULATION_MIRROR=http://127.0.0.1:8096.
 // BASE=http://localhost:8080 node tests/e2e-live/regulation.cjs
+const { T, K } = require("./ru.cjs");
 const http = require("http");
 const { start, B } = require("./lib.cjs");
 const PW = "sila-dev-password-2026", PORT = Number(process.env.REGULATION_MIRROR_PORT || 8096);
@@ -63,29 +64,29 @@ const pages = {
   const adm = await page("admin");
   await signIn(adm, "a.grigorieva@sila.ru", PW, /\/admin\/$/);
   await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
-  await adm.getByRole("tab", { name: /^Sources/ }).click(); await adm.waitForTimeout(400);
-  await adm.getByRole("button", { name: "Read them now" }).click();
-  await adm.getByText(/^Nothing changed/).waitFor({ timeout: 30000 }).catch(() => {});
+  await adm.getByRole("tab", { name: T(/^Sources/) }).click(); await adm.waitForTimeout(400);
+  await adm.getByRole("button", { name: T("Read them now") }).click();
+  await adm.getByText(T(/^Nothing changed/)).waitFor({ timeout: 30000 }).catch(() => {});
   let txt = await main(adm);
-  ok(/Nothing changed/.test(txt) && Object.keys(pages).every((id) => served.includes(id)), `every source is read from its publisher (${[...new Set(served)].length} read)`);
-  ok(/News and explanations for foreign trade participants/.test(txt) && /Federal Customs Service/.test(txt) && /Read every week/.test(txt) && !/Unreachable/.test(txt), `Rules › Sources: each source, who publishes it, the rules that cite it, read every week${/Unreachable/.test(txt) ? ` (${txt.split("\n").filter((l) => /Couldn't be read/.test(l)).join(" / ")})` : ""}`);
+  ok(T(/Nothing changed/).test(txt) && Object.keys(pages).every((id) => served.includes(id)), `every source is read from its publisher (${[...new Set(served)].length} read)`);
+  ok(T(/News and explanations for foreign trade participants/).test(txt) && T(/Federal Customs Service/).test(txt) && T(/Read every week/).test(txt) && !T(/Unreachable/).test(txt), `Rules › Sources: each source, who publishes it, the rules that cite it, read every week${T(/Unreachable/).test(txt) ? ` (${txt.split("\n").filter((l) => /Couldn't be read/.test(l)).join(" / ")})` : ""}`);
   await adm.screenshot({ path: `${t.OUT}/regulation-1-sources.png`, fullPage: true });
 
   // ---- FCS publishes a new circular: the next read raises it, with the lines that changed
   pages["fts-news"] = circular([NEW, ...ROWS]);
-  await adm.getByRole("button", { name: "Read them now" }).click();
-  await adm.getByText(/^1 changed/).waitFor({ timeout: 30000 }).catch(() => {});
-  ok(/1 changed/.test(await main(adm)), "the next read finds the circulars changed");
+  await adm.getByRole("button", { name: T("Read them now") }).click();
+  await adm.getByText(T(/^1 changed/)).waitFor({ timeout: 30000 }).catch(() => {});
+  ok(T(/1 changed/).test(await main(adm)), "the next read finds the circulars changed");
   const st = await until(adm, (s) => (s.regChanges ?? []).some((c) => c.state === "open"));
   const change = (st.regChanges ?? []).find((c) => c.state === "open");
   ok(change?.source === "fts-news" && change.added.length === 1 && change.added[0].includes("Корпорацией МСП") && !change.removed.length, "what changed is the new circular, line for line (the visitor counter and the menu don't count)");
   ok(st.notices.some((n) => /News and explanations for foreign trade participants changed/.test(n.title.en)), "Sila's admin hears of it");
   await adm.goto("about:blank"); await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
-  const card = adm.locator("li").filter({ hasText: "News and explanations for foreign trade participants" }).filter({ has: adm.getByRole("button", { name: "No change to the rules" }) });
+  const card = adm.locator("li").filter({ hasText: T("News and explanations for foreign trade participants") }).filter({ has: adm.getByRole("button", { name: T("No change to the rules") }) });
   // (the page fills in a moment after it loads, longer on a busy machine)
   await card.first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await card.count() === 1, "the rules page leads with the change to review");
-  await card.getByText(/lines? changed/).click(); await adm.waitForTimeout(300);
+  await card.getByText(T(/lines? changed/)).click(); await adm.waitForTimeout(300);
   ok((await card.innerText()).includes("Корпорацией МСП"), "its lines open on demand");
   await adm.screenshot({ path: `${t.OUT}/regulation-2-change.png`, fullPage: true });
 
@@ -96,16 +97,16 @@ const pages = {
   ok(theirs.regChanges === undefined && theirs.regulation === undefined, "an importer's view carries none of it");
 
   // ---- the reviewer: no change to Sila's rules, and why, signed
-  await card.getByRole("button", { name: "No change to the rules" }).click(); await adm.waitForTimeout(300);
+  await card.getByRole("button", { name: T("No change to the rules") }).click(); await adm.waitForTimeout(300);
   await adm.fill("#reg-note", "Circular 33 links customs to the SME fund's systems; no document an import needs changes.");
   await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
   const done = await until(adm, (s) => (s.regChanges ?? []).every((c) => c.state !== "open"));
   ok(done.regChanges?.[0]?.state === "no_change" && done.regChanges[0].decided?.by === "p-grigorieva", "the reviewer's decision is recorded, signed, with who and why");
   ok(done.audit.some((a) => /Reviewed the change to News and explanations for foreign trade participants .*no change to the rules/.test(a.what.en)), "and in the audit");
   await adm.goto("about:blank"); await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
-  ok(!(await adm.getByRole("button", { name: "No change to the rules" }).count()), "nothing left to review");
-  await adm.getByRole("tab", { name: /^Sources/ }).click(); await adm.waitForTimeout(400);
-  ok(/Reviewed[\s\S]*News and explanations for foreign trade participants · no change to the rules/.test(await main(adm)), "Sources › Reviewed: the decision in one line");
+  ok(!(await adm.getByRole("button", { name: T("No change to the rules") }).count()), "nothing left to review");
+  await adm.getByRole("tab", { name: T(/^Sources/) }).click(); await adm.waitForTimeout(400);
+  ok(T(/Reviewed[\s\S]*News and explanations for foreign trade participants · no change to the rules/).test(await main(adm)), "Sources › Reviewed: the decision in one line");
   await adm.screenshot({ path: `${t.OUT}/regulation-3-reviewed.png`, fullPage: true });
 
   mirror.close();

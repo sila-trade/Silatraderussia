@@ -106,7 +106,7 @@ export function bankSetPage(st: State, s: Shipment, set: BankSet, org: string, a
 export function setMakerPage(st: State, s: Shipment, org: string): PageBlock[] {
   const lc = s.payment === "lc", k = creditOf(st, s);
   const docs = bankSetDocs(st, s), calls = bankCalls(st, s);
-  const money = (n: number) => fmtMoney(n, k?.currency ?? creditCurrency(st, s), "en");
+  const money = (n: number) => b(fmtMoney(n, k?.currency ?? creditCurrency(st, s), "en"), fmtMoney(n, k?.currency ?? creditCurrency(st, s), "ru"));
   const own = org === s.exporter && s.sellerBank ? st.orgs[s.sellerBank] : undefined;
   const blocks: PageBlock[] = [
     { id: "the heading", shown: true, title: b("Document set for the bank", "Комплект документов для банка"), act: true,
@@ -123,7 +123,7 @@ export function setMakerPage(st: State, s: Shipment, org: string): PageBlock[] {
       rows: [
         ...(k ? [{ kind: "fact", heading: b("Number", "Номер"), line: b(k.ref ?? "") }] : []),
         ...(k?.bank ? [{ kind: "fact", heading: b("Issuing bank", "Банк-эмитент"), line: k.bank }] : []),
-        ...(k?.amount !== undefined ? [{ kind: "fact", heading: b("Amount", "Сумма"), line: b(money(k.amount)) }] : []),
+        ...(k?.amount !== undefined ? [{ kind: "fact", heading: b("Amount", "Сумма"), line: money(k.amount) }] : []),
         ...(k?.expiry ? [{ kind: "fact", heading: b("Expiry", "Срок действия"), line: b(fmtDate(k.expiry, "en"), fmtDate(k.expiry, "ru")) }] : []),
         ...(k?.availableWith ? [{ kind: "fact", heading: b("Available with", "Исполняется в"), line: b(k.availableWith) }] : []),
         ...(s.bank && org === s.exporter ? [{ kind: "fact", heading: toBankLabel(s), line: st.orgs[s.bank]?.short }] : []),

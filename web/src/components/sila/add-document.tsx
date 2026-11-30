@@ -167,7 +167,7 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
           title={send?.title ?? say(docForFileWords(docOn(s, entry.type), s.id))}
           fields={send ? [...send.fields, ...(LIVE && entered?.number ? [{ label: say(ADD_DOC_UI.itsNumber), value: entered.number, mono: true }] : []),
             // a bank's request: what it asks, and by when, as signed
-            ...(LIVE && entry.type === "BANKADV" && entered?.total && entered.currency ? [{ label: say(ADD_DOC_UI.amount), value: fmtMoney(Number(entered.total), entered.currency, "en"), mono: true }] : []),
+            ...(LIVE && entry.type === "BANKADV" && entered?.total && entered.currency ? [{ label: say(ADD_DOC_UI.amount), value: fmtMoney(Number(entered.total), entered.currency, lang), mono: true }] : []),
             ...(LIVE && entry.type === "BANKADV" && entered?.validUntil ? [{ label: say(ADD_DOC_UI.by), value: fmtDate(entered.validUntil, lang) }] : [])]
             : [{ label: say(ADD_DOC_UI.document), value: L(docOn(s, entry.type)) }, { label: say(ADD_DOC_UI.shipment), value: s.id, mono: true }, { label: say(ADD_DOC_UI.intoTheFileOf), value: L(me.st.orgs[s.importer].short) }, ...sharedWithWords(me.st, me.actor, s, entry.type).map((x) => ({ label: L(x.label), value: L(x.value) }))]}
           confirmLabel={send ? say(ADD_DOC_UI.signAndSend) : say(ADD_DOC_UI.signAndAdd)} signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed }}

@@ -15,7 +15,7 @@ import type { State } from "@core/types";
 
 const entries = Object.entries(MESSAGES as Record<string, MsgEntry>);
 /** the keys a choice over each kind may have */
-const CHOICES: Partial<Record<MsgKind, RegExp>> = { org: /^(you|other)$/, doc: /^(f|m|other)$/, docType: /^(f|m|other)$/, list: /^(f|m|other)$/, date: /^(none|other)$/, code: /^(none|other)$/ };
+const CHOICES: Partial<Record<MsgKind, RegExp>> = { org: /^(you|other)$/, doc: /^(f|m|other)$/, docType: /^(f|m|other)$/, list: /^(f|m|other)$/, date: /^(none|other)$/, money: /^(none|other)$/, code: /^(none|other)$/ };
 /** the documents' names, which a message takes as a value (doc, docType) rather than typing */
 // ("other document" is the library's name for a document of no kind of its own, and plain English: "its other documents")
 const NAMES = [...new Set(Object.values(DOC).map((d) => d.name.en.toLowerCase()))].filter((n) => n.split(" ").length > 1 && n !== "other document");
@@ -71,6 +71,9 @@ describe("the message catalogue", () => {
     }
     expect(literal(e.en), `${id}: Arabic letters in the English`).not.toMatch(/[؀-ۿ]/);
     expect(literal(e.ru ?? ""), `${id}: Arabic letters in the Russian`).not.toMatch(/[؀-ۿ]/);
+    // (a company or a person as the subject takes a construction without a gender: "Отправитель: …", "…: документы
+    // проверены", never "проверил(а)", RUSSIAN-TERMS.md)
+    expect(literal(e.ru ?? ""), `${id}: a guessed gender in the Russian`).not.toMatch(/[а-яё]\([аияо]\)/);
     // (as words of their own: "customs releases them" is a verb, a "re-export declaration" another document)
     for (const n of NAMES) expect(literal(e.en).toLowerCase(), `${id}: names "${n}" itself: take it as a value (doc, docType), as the file names it`).not.toMatch(new RegExp(`(?<![\\w-])${n.replace(/[()/]/g, "\\$&")}(?![\\w-])`));
   } });

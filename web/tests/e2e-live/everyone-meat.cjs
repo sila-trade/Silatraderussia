@@ -6,6 +6,7 @@
 // sends back to the supplier at once; the one sent in its place is dated before the goods were made, which Sila's check
 // sends back too. The supplier sends it put right, the importer sends the documents on to its broker and customs.
 // BASE=http://localhost:8080 node tests/e2e-live/everyone-meat.cjs
+const { T, K } = require("./ru.cjs");
 const { start, acceptOrder } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
 
@@ -19,22 +20,22 @@ let t;
 
   // ================================================================ the file: frozen fish fillets from China by road
   await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
-  await col.getByRole("button", { name: /A new supplier/ }).click();
+  await col.getByRole("button", { name: T(/A new supplier/) }).click();
   await col.fill("#new-name", "Dalian Haiyang Seafood Co., Ltd."); await col.fill("#new-email", "export@haiyangseafood.example"); await col.selectOption("#new-country", "CN");
   // the importer states where the goods were made, where the form asks it
   if (await col.locator("#origin").count()) await col.selectOption("#origin", "CN");
-  await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await t.pickGoods(col, ["0304750000"]); // frozen fillets of Alaska pollock
-  await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.getByRole("button", { name: /^(Land|Road)/ }).click();
-  await col.getByRole("button", { name: /^DAP/ }).first().click();
-  await col.getByRole("button", { name: /^Advance payment/ }).click();
-  await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^(Land|Road)/) }).click();
+  await col.getByRole("button", { name: T(/^DAP/) }).first().click();
+  await col.getByRole("button", { name: T(/^Advance payment/) }).click();
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   if (await col.locator("#post option[value=pogranichny]").count()) await col.selectOption("#post", "pogranichny");
-  await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-  await col.getByRole("button", { name: /^Open the file/ }).click();
+  await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T(/^Open the file/) }).click();
   // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)
-  if (await col.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await t.signHere(col, PW.colleague, /^Sign appointment/);
+  if (await col.getByLabel(T("Review and sign")).waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await t.signHere(col, PW.colleague, /^Sign appointment/);
   await col.waitForURL(/trade\/shipment/, { timeout: 15000 }); await col.waitForTimeout(1500);
   const fileId = new URL(col.url()).searchParams.get("id");
   // the broker takes the shipment on from its requests: each shipment is its to accept or decline
@@ -54,20 +55,20 @@ let t;
   // producer isn't asked to verify its company for it (only an eBL passing through it would)
   const sp = await page("supplier"); sp.link = tok(opened);
   await sp.goto(`${B}/request/?t=${tok(opened)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-  ok(/Proforma invoice/.test(await main(sp)) && !(await sp.getByRole("button", { name: "Give the details" }).count()), "the supplier's link asks for its proforma invoice first, not its company's details");
-  await t.proformaOnLink(sp, tok(opened), "Zhang Wei", { number: "HYS-PI-26-1207", currency: "USD", desc: "Frozen Alaska pollock fillets, skinless, boneless, IQF", hs: "0304750000", qty: 20000, unitPrice: 3.2, origin: "CN", bank: "Dalian Commercial Bank", bic: "DLCBCNBD" });
+  ok(T(/Proforma invoice/).test(await main(sp)) && !(await sp.getByRole("button", { name: T("Give the details") }).count()), "the supplier's link asks for its proforma invoice first, not its company's details");
+  await t.proformaOnLink(sp, tok(opened), "Zhang Wei", { number: "HYS-PI-26-1207", currency: "RUB", desc: "Frozen Alaska pollock fillets, skinless, boneless, IQF", hs: "0304750000", qty: 20000, unitPrice: 256, origin: "CN", bank: "Dalian Commercial Bank", bic: "DLCBCNBD" });
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(1800);
-  const mt103 = col.locator("li").filter({ hasText: "Bank transfer confirmation" }).getByRole("button", { name: /^(Submit|Upload)$/ });
+  const mt103 = col.locator("li").filter({ hasText: T("Bank transfer confirmation") }).getByRole("button", { name: T(/^(Submit|Upload)$/) });
   if (await mt103.count()) {
     await mt103.first().click(); await col.waitForTimeout(500);
     await col.locator("input[type=file]").first().setInputFiles(t.file("MT103.pdf")); await col.waitForTimeout(1500);
-    for (const [sel, v] of [["#e-number", "KFB-MT103-26-1207"], ["#e-date", day(0)], ["#e-total", "64000"]]) if (await col.locator(sel).count()) await col.fill(sel, v);
-    if (await col.locator("#e-currency").count()) await col.selectOption("#e-currency", "USD");
+    for (const [sel, v] of [["#e-number", "KFB-MT103-26-1207"], ["#e-date", day(0)], ["#e-total", "5120000"]]) if (await col.locator(sel).count()) await col.fill(sel, v);
+    if (await col.locator("#e-currency").count()) await col.selectOption("#e-currency", "RUB");
     ok(await send(col, PW.colleague, "the transfer confirmation"), "the importer pays through its bank and uploads the transfer confirmation (MT103), signed");
   } else ok(false, `the importer has no transfer confirmation to upload: ${(await main(col)).split("\n").slice(0, 30).join(" / ")}`);
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(opened)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-  const arrived = sp.getByRole("button", { name: /^Confirm the payment arrived$/ });
-  if (await arrived.count()) { await arrived.click(); await sp.waitForTimeout(300); await sp.locator("#payment").getByRole("button", { name: /^Confirm$/ }).click(); await sp.waitForTimeout(1200); }
+  const arrived = sp.getByRole("button", { name: T(/^Confirm the payment arrived$/) });
+  if (await arrived.count()) { await arrived.click(); await sp.waitForTimeout(300); await sp.locator("#payment").getByRole("button", { name: T(/^Confirm$/) }).click(); await sp.waitForTimeout(1200); }
   const paid = await until(col, (st) => !!st.shipments.find((x) => x.id === fileId)?.advanceReceived);
   ok(!!paid.shipments.find((x) => x.id === fileId)?.advanceReceived, "the supplier confirms the payment arrived: it is asked for its shipping documents now");
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(paid)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
@@ -80,8 +81,8 @@ let t;
   };
   const fillIf = async (pairs) => { for (const [id, v] of pairs) if (await sp.locator(id).count()) await sp.fill(id, v); };
   await docOnLink("Commercial invoice", async () => {
-    await sp.fill("#e-number", "HYS-INV-26-1207"); await sp.fill("#e-date", day(0)); await sp.locator("#e-currency").selectOption("USD");
-    await sp.fill("#l0-desc", "Frozen Alaska pollock fillets, skinless, boneless, IQF"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "0304750000"); await sp.fill("#l0-qty", "20000"); await sp.fill("#l0-unitPrice", "3.2");
+    await sp.fill("#e-number", "HYS-INV-26-1207"); await sp.fill("#e-date", day(0)); await sp.locator("#e-currency").selectOption("RUB");
+    await sp.fill("#l0-desc", "Frozen Alaska pollock fillets, skinless, boneless, IQF"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "0304750000"); await sp.fill("#l0-qty", "20000"); await sp.fill("#l0-unitPrice", "256");
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
     await t.certifyOrigin(sp);
   });
@@ -93,11 +94,11 @@ let t;
     const dlg = sp.locator("[role=dialog]").last();
     const form = await dlg.innerText();
     seen("supplier's packing list form, batch and expiry empty", form.split("\n").filter((l) => /batch|expir|Required|marked red/i.test(l)).join(" / "));
-    const signBtn = dlg.getByRole("button", { name: /Sign and (send into the file|add)/ });
+    const signBtn = dlg.getByRole("button", { name: T(/Sign and (send into the file|add)/) });
     // (no Russian rule requires them on a packing list: they are offered, as the veterinary certificate is matched to them)
     ok(await sp.locator("#l0-batch").count() > 0 && await sp.locator("#l0-produced").count() > 0 && await sp.locator("#l0-expires").count() > 0,
       "the packing list offers each item's batch, production and expiry date, which the veterinary certificate is matched to");
-    ok(!/can seize|what follows/i.test(form), "no warning about what follows: only what the law requires, where it is required");
+    ok(!T(/can seize|what follows/i).test(form), "no warning about what follows: only what the law requires, where it is required");
     await sp.screenshot({ path: `${t.OUT}/meat-0-supplier-form.png`, fullPage: true });
     await sp.fill("#l0-batch", "HYS-B-2610-07"); await sp.fill("#l0-produced", day(-10)); await sp.fill("#l0-expires", day(360));
     await sp.waitForTimeout(300);
@@ -112,24 +113,24 @@ let t;
     const dlg = sp.locator("[role=dialog]").last();
     const form = await dlg.innerText();
     seen("supplier's veterinary certificate form", form.split("\n").filter((l) => /Required|Good to add|marked red/i.test(l)).join(" / "));
-    ok(/Good to add: the batches let Rosselkhoznadzor match the certificate to the packing list/.test(form), "the batches it covers are marked good to add, with what they're for");
+    ok(T(/Good to add: the batches let Rosselkhoznadzor match the certificate to the packing list/).test(form), "the batches it covers are marked good to add, with what they're for");
     await sp.fill("#e-verifyRef", "GACC-VC-26-33012"); await sp.fill("#c-batches", "HYS-B-2610-06");
   });
-  for (const name of asked.filter((n) => /CMR|consignment note/i.test(n))) await docOnLink(name, async () => {
+  for (const name of asked.filter((n) => T(/CMR|consignment note/i).test(n))) await docOnLink(name, async () => {
     await sp.fill("#e-number", "HYS-CMR-26-1207"); await sp.selectOption("#e-consignee", s0.importer); await fillIf([["#e-plate", "HL C47713"], ["#e-date", day(0)], ["#l0-packages", "2000"], ["#l0-grossKg", "21000"]]);
   });
   await sp.screenshot({ path: `${t.OUT}/meat-1-supplier.png`, fullPage: true });
   // nothing said in advance on either side: no warnings before anyone asks
-  ok(!/can seize|what follows/i.test(await main(sp)), "the supplier's link carries no warnings once the documents are sent");
+  ok(!T(/can seize|what follows/i).test(await main(sp)), "the supplier's link carries no warnings once the documents are sent");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(2200);
-  { const docs = await main(col); ok(!/can seize/i.test(docs) && !/(^|\n)To note(\n|$)/.test(docs), "nor does the importer's file"); }
+  { const docs = await main(col); ok(!T(/can seize/i).test(docs) && !T(/(^|\n)To note(\n|$)/).test(docs), "nor does the importer's file"); }
 
   // ================================================================ Sila's check sends the veterinary certificate back: the wrong batch
   const back = await until(col, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "VET")?.state === "needs_correction");
   const hcBack = back.shipments.find((x) => x.id === fileId).checklist.find((i) => i.type === "VET");
   ok(/names batch HYS-B-2610-06, not on the packing list \(HYS-B-2610-07\)/.test(hcBack?.reason?.en ?? ""), `Sila's check sends the veterinary certificate back to the supplier at once: ${hcBack?.reason?.en ?? hcBack?.state}`);
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(back)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
-  ok(/HYS-B-2610-06/.test(await main(sp)), "the supplier's link says why, on the certificate");
+  ok(T(/HYS-B-2610-06/).test(await main(sp)), "the supplier's link says why, on the certificate");
   // the supplier puts the batch right; the certificate it sends is dated before the goods were made
   await docOnLink("Veterinary certificate", async () => {
     await sp.fill("#e-number", "GACC-VC-26-33012");
@@ -142,7 +143,7 @@ let t;
   ok(/before the goods were made/.test(hcBack2?.reason?.en ?? ""), `Sila's check sends the second certificate back too: ${hcBack2?.reason?.en ?? hcBack2?.state}`);
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(back2 ?? await t.state(col))}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   await sp.screenshot({ path: `${t.OUT}/meat-2-supplier-back.png`, fullPage: true });
-  ok(/before the goods were made/.test(await main(sp)), "the supplier's link says why, on the certificate");
+  ok(T(/before the goods were made/).test(await main(sp)), "the supplier's link says why, on the certificate");
 
   // ================================================================ the supplier puts it right; the importer sends them on
   await docOnLink("Veterinary certificate", async () => {

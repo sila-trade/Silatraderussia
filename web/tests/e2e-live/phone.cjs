@@ -3,6 +3,7 @@
 // and to the tariff loaded, with what crossed the network. Two profiles: Lighthouse's mobile one (150 ms round trip,
 // 1.6 Mbps down, 750 Kbps up, the processor slowed four times) and the same processor on an unthrottled network.
 // Against a running server with the test routes (BASE; the production stack: BASE=https://sila.localhost).
+const { T, K } = require("./ru.cjs");
 const { chromium } = require("playwright");
 const { keycloak } = require("./lib.cjs");
 
@@ -39,7 +40,7 @@ const PROFILES = [
       p.on("requestfinished", onDone);
       const t0 = Date.now();
       await p.goto(`${B}/trade/`, { waitUntil: "commit" });
-      await p.locator("main").getByText(/SF-\d\d-\d+/).first().waitFor({ timeout: 120000 });
+      await p.locator("main").getByText(T(/SF-\d\d-\d+/)).first().waitFor({ timeout: 120000 });
       const first = Date.now() - t0;
       const end = Date.now() + 120000;
       while (!tariff && Date.now() < end && process.env.TARIFF !== "off") await p.waitForTimeout(100);

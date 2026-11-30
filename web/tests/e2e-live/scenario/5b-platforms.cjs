@@ -10,6 +10,9 @@
 //    plant in Sohar with a line connected to Sila: the line's system issues the eBL straight to Mayak, which attaches
 //    it to the file (the shipper on it is the maker, not the seller) and, its bank wanting paper for the financing, asks
 //    the line for paper originals instead. The line decides in its own system and answers.
+const { T, K, xbutton } = require("../ru.cjs");
+// (a name as a pattern of its own letters)
+const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const fs = require("fs");
 const path = require("path");
 const http = require("http");
@@ -109,10 +112,10 @@ stage("platforms", async (k) => {
     let st = await k.state(adm);
     if (!Object.values(st.orgs).some((o) => o.name.en === L.name)) {
       await go(adm, "/admin/organisations/", 1200);
-      const tab = adm.getByRole("tab", { name: /Shipping agents|Agents|Carriers/ }); if (await tab.count()) { await tab.first().click(); await adm.waitForTimeout(400); }
-      await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
+      const tab = adm.getByRole("tab", { name: T(/Shipping agents|Agents|Carriers/) }); if (await tab.count()) { await tab.first().click(); await adm.waitForTimeout(400); }
+      await adm.getByRole("button", { name: T("Add a carrier or agent") }).click(); await adm.waitForTimeout(300); await adm.getByLabel(T("Sea", { exact: true }), { exact: true }).check();
       await adm.fill("#n-en", L.name); await adm.fill("#n-ru", L.ru); await adm.fill("#n-email", L.email); await adm.fill("#n-city", "Moscow");
-      await adm.getByRole("button", { name: /^Add$/ }).click(); await adm.waitForTimeout(1200);
+      await adm.getByRole("button", { name: T(/^Add$/) }).click(); await adm.waitForTimeout(1200);
       st = await until(adm, (s) => Object.values(s.orgs).some((o) => o.name.en === L.name));
     }
     const lineOrg = Object.values(st.orgs).find((o) => o.name.en === L.name);
@@ -136,7 +139,7 @@ stage("platforms", async (k) => {
 
     // the code Sila receives Prostor's eBLs under, from its company page, for the supplier's shipping instructions
     await go(raw, "/trade/settings/", 1800);
-    const rawCode = (await main(raw)).match(new RegExp(`eBL platform and party code\\s+${SILA} · (\\S+)`))?.[1];
+    const rawCode = (await main(raw)).match(new RegExp(`${T("eBL platform and party code").source}\\s+${SILA} · (\\S+)`, "i"))?.[1];
     await shot(raw, "paper-company-ebl-code");
     ok(!!rawCode && rawCode === ctx.orgs?.prostor, `Prostor's company page gives the code its eBLs reach it under: ${SILA} · ${rawCode}`);
     await F.message(col, `/trade/shipment/?id=${id}#messages`, `For the bill of lading: please consign the eBL to order of Prostor Office Systems Co. on Sila, platform ${SILA}, party code ${rawCode}.`, P.supplier.name);
@@ -157,14 +160,14 @@ stage("platforms", async (k) => {
       ...example, transportDocumentReference: x.bl, shippingInstructionsReference: x.si, transportDocumentStatus: "ISSUED", shippedOnBoardDate: x.onBoard,
       termsAndConditions: x.terms, serviceContractReference: undefined, carrierCode: x.scac, carrierCodeListProvider: "SMDG",
       transports: { plannedDepartureDate: x.onBoard, plannedArrivalDate: x.arrival, portOfLoading: { UNLocationCode: x.pol }, portOfDischarge: { UNLocationCode: "RULED" }, vesselVoyages: [{ vesselName: x.vessel, carrierExportVoyageNumber: x.voyage }] },
-      charges: [{ chargeName: "Ocean freight", currencyAmount: x.freight, currencyCode: "USD", paymentTermCode: "PRE", calculationBasis: "Per container", unitPrice: x.freight, quantity: 1 }],
+      charges: [{ chargeName: "Ocean freight", currencyAmount: x.freight, currencyCode: "RUB", paymentTermCode: "PRE", calculationBasis: "Per container", unitPrice: x.freight, quantity: 1 }],
       invoicePayableAt: { UNLocationCode: x.pol }, partyContactDetails: [{ name: x.contact, email: x.email }],
       documentParties: { shipper: { partyName: x.shipper, displayedAddress: x.shipperAddr }, consignee: x.consignee, issuingParty: { partyName: x.carrier, address: x.carrierAddr, identifyingCodes: x.carrierCodes } },
       consignmentItems: [{ carrierBookingReference: x.booking, descriptionOfGoods: wrap(x.desc), HSCodes: [x.hs], cargoItems: [{ equipmentReference: x.container, cargoGrossWeight: { value: x.gross, unit: "KGM" }, outerPackaging: { numberOfPackages: x.packages, packageCode: x.pkg, description: x.pkgDesc } }] }],
       utilizedTransportEquipments: [{ isShipperOwned: false, seals: [{ number: x.seal }], equipment: { ISOEquipmentCode: "45G1", equipmentReference: x.container } }],
     });
     const tdP = td({ bl: P.bl, si: "KNA-SI-26-0441", onBoard: day(0), arrival: day(16), terms: `Carried under ${P.carrier.name}'s standard bill of lading terms.`, scac: P.carrier.scac,
-      pol: "IDTPP", vessel: P.vessel, voyage: P.voyage, freight: 1450, contact: "Documentation desk", email: "docs@straitsfeeder.example", shipper: P.supplier.name, shipperAddr: P.supplier.addr,
+      pol: "IDTPP", vessel: P.vessel, voyage: P.voyage, freight: 116000, contact: "Documentation desk", email: "docs@straitsfeeder.example", shipper: P.supplier.name, shipperAddr: P.supplier.addr,
       consignee: prostor, carrier: P.carrier.name, carrierAddr: { street: "Keppel Road", streetNumber: "21", city: "Singapore", countryCode: "SG" }, carrierCodes: [{ codeListProvider: M.code, partyCode: P.carrier.code }],
       booking: P.booking, desc: P.desc, hs: P.hs, container: P.container, gross: P.gross, packages: P.packages, pkg: "4G", pkgDesc: "Fibreboard boxes", seal: P.seal });
     const tdSum = checksum(tdP), at = new Date().toISOString();
@@ -183,28 +186,28 @@ stage("platforms", async (k) => {
 
     const openBl = async (p, base, fid, number) => {
       await go(p, `${base}?id=${fid}#documents`, 2000);
-      const show = p.getByText("Show", { exact: true });
+      const show = p.getByText(T("Show", { exact: true }), { exact: true });
       if (await show.count()) { await show.first().click(); await p.waitForTimeout(300); }
-      const view = p.getByText(number).first().locator("xpath=ancestor::*[.//button[normalize-space(.)='View']][1]").getByRole("button", { name: "View" });
+      const view = p.getByText(T(number)).first().locator(`xpath=ancestor::*[${xbutton("View")}][1]`).getByRole("button", { name: T("View") });
       if (!(await view.count())) return null;
       await view.first().click(); await p.waitForTimeout(900);
       return p.locator("[role=dialog]");
     };
     let dlg = await openBl(col, "/trade/shipment/", id, P.bl);
     await shot(col, "paper-ebl-received");
-    ok(!!dlg && /Before Sila: 3 steps/.test(await dlg.innerText()) && new RegExp(P.vessel).test(await dlg.innerText()), "the eBL reads as its document says, its history on the other platform in words");
+    ok(!!dlg && T(/Before Sila: 3 steps/).test(await dlg.innerText()) && new RegExp(P.vessel).test(await dlg.innerText()), "the eBL reads as its document says, its history on the other platform in words");
 
     // pledged to a lender on Meridian for the import financing
     if (dlg) {
-      await dlg.getByRole("button", { name: "Send to another eBL platform" }).click(); await col.waitForTimeout(1200);
-      await dlg.getByLabel("Receiving party's code").fill("mtf-9999");
-      await dlg.getByRole("button", { name: "Check the party" }).click(); await col.waitForTimeout(1000);
-      ok(/doesn't know a party with this code/.test(await dlg.innerText()), "a mistyped code: the other platform says it doesn't know it");
-      await dlg.getByLabel("Receiving party's code").fill(M.lender.code);
-      await dlg.getByRole("button", { name: "Check the party" }).click(); await col.waitForTimeout(1000);
-      ok(new RegExp(`names this code ${M.lender.name}`).test(await dlg.innerText()), `${M.name} names the lender before anything is sent`);
+      await dlg.getByRole("button", { name: T("Send to another eBL platform") }).click(); await col.waitForTimeout(1200);
+      await dlg.getByLabel(T("Receiving party's code")).fill("mtf-9999");
+      await dlg.getByRole("button", { name: T("Check the party") }).click(); await col.waitForTimeout(1000);
+      ok(T(/doesn't know a party with this code/).test(await dlg.innerText()), "a mistyped code: the other platform says it doesn't know it");
+      await dlg.getByLabel(T("Receiving party's code")).fill(M.lender.code);
+      await dlg.getByRole("button", { name: T("Check the party") }).click(); await col.waitForTimeout(1000);
+      ok(T(new RegExp(`names this code ${esc(M.lender.name)}`)).test(await dlg.innerText()), `${M.name} names the lender before anything is sent`);
       await shot(col, "paper-ebl-send-to-lender");
-      await dlg.getByRole("button", { name: `Send to ${M.lender.name}` }).click(); await col.waitForTimeout(400);
+      await dlg.getByRole("button", { name: T(`Send to ${M.lender.name}`) }).click(); await col.waitForTimeout(400);
       await signHere(col, k.PW, /Send the eBL/);
       st = await until(col, (s) => s.docs[ebl1.id]?.ebl?.state === "elsewhere", 40000);
       ok(st.docs[ebl1.id]?.ebl?.state === "elsewhere" && got[0]?.sound, `Prostor pledges it to ${M.lender.name}, signed: every signature checks out on ${M.code}, which signs its receipt (${st.docs[ebl1.id]?.ebl?.state})`);
@@ -227,7 +230,7 @@ stage("platforms", async (k) => {
 
     // surrendered for delivery to the line, on its own platform
     dlg = await openBl(col, "/trade/shipment/", id, P.bl);
-    const surrender = dlg?.getByRole("button", { name: `Surrender for delivery to ${P.carrier.name}` });
+    const surrender = dlg?.getByRole("button", { name: T(`Surrender for delivery to ${P.carrier.name}`) });
     if (surrender && await surrender.count()) {
       await surrender.click(); await col.waitForTimeout(400);
       await signHere(col, k.PW, /Surrender for delivery/);
@@ -236,7 +239,7 @@ stage("platforms", async (k) => {
       ok(st.docs[ebl1.id]?.ebl?.state === "surrendered" && got[1]?.sound && sur?.transactions.at(-1)?.actionCode === "SURRENDER_FOR_DELIVERY" && sur.transactions.at(-1).recipient.partyName === P.carrier.name,
         `Prostor surrenders it for delivery to ${P.carrier.name} on ${M.code}, signed; the line's platform takes it (${st.docs[ebl1.id]?.ebl?.state})`);
       dlg = await openBl(col, "/trade/shipment/", id, P.bl);
-      ok(!!dlg && new RegExp(`Surrendered for delivery to ${P.carrier.name}`).test(await dlg.innerText()), "the file says the eBL is surrendered to the line");
+      ok(!!dlg && T(new RegExp(`Surrendered for delivery to ${esc(P.carrier.name)}`)).test(await dlg.innerText()), "the file says the eBL is surrendered to the line");
       await shot(col, "paper-ebl-surrendered");
     } else ok(false, `no surrender to the line on its platform: ${dlg ? (await dlg.innerText()).split("\n").slice(0, 25).join(" / ") : "no eBL view"}`);
 
@@ -248,14 +251,14 @@ stage("platforms", async (k) => {
     const id2 = o2.id; ctx.cable = { id: id2, supTok: o2.supTok };
     ok(!!id2 && o2.s?.importer === ctx.orgs?.yugbroker, `Mayak opens ${id2}: power cable from Sohar, paid in advance`);
     await go(fan, "/trade/settings/", 1800);
-    const fanCode = (await main(fan)).match(new RegExp(`eBL platform and party code\\s+${SILA} · (\\S+)`))?.[1];
+    const fanCode = (await main(fan)).match(new RegExp(`${T("eBL platform and party code").source}\\s+${SILA} · (\\S+)`, "i"))?.[1];
     ok(fanCode === ctx.orgs?.yugbroker, `Mayak's code for eBLs, from its company page, goes in the shipping instructions: ${SILA} · ${fanCode}`);
 
     // the line's system issues the eBL to Mayak, with its own printed copy
     const issueTo = { partyName: C.MAYAK.name, sendToPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: fanCode ?? "" }] };
     const tdC = td({ bl: CB.bl, si: "SCI-SI-26-0217", onBoard: day(0), arrival: day(6), terms: `Carried under ${L.name}'s standard bill of lading terms.`, scac: "ASLX",
-      pol: "OMSOH", vessel: CB.vessel, voyage: CB.voyage, freight: 980, contact: "eDocs desk", email: L.email, shipper: CB.shipper.name, shipperAddr: CB.shipper.addr,
-      consignee: { partyName: C.MAYAK.name, identifyingCodes: issueTo.identifyingCodes }, carrier: L.name, carrierAddr: { street: "Gulf Road", streetNumber: "7", city: "Moscow", countryCode: "KW" }, carrierCodes: undefined,
+      pol: "OMSOH", vessel: CB.vessel, voyage: CB.voyage, freight: 78400, contact: "eDocs desk", email: L.email, shipper: CB.shipper.name, shipperAddr: CB.shipper.addr,
+      consignee: { partyName: C.MAYAK.name, identifyingCodes: issueTo.identifyingCodes }, carrier: L.name, carrierAddr: { street: "Gulf Road", streetNumber: "7", city: "Москва", countryCode: "KW" }, carrierCodes: undefined,
       booking: CB.booking, desc: CB.desc, hs: CB.hs, container: CB.container, gross: CB.gross, packages: CB.packages, pkg: "WD", pkgDesc: "Steel cable drums", seal: CB.seal });
     const visual = fs.readFileSync(await k.pdf("cable-ebl.pdf", C.certificate(null, { title: "Bill of lading (electronic)", number: CB.bl, date: day(0), issuer: L.name, issuerColor: "#0b4f6c", lines: ["Gulf Road 7, Moscow"],
       text: `Shipped on board ${CB.vessel} voyage ${CB.voyage} at Sohar for Saint Petersburg. Shipper: ${CB.shipper.name}. Consignee: ${C.MAYAK.name}. Container ${CB.container}, seal ${CB.seal}.`,
@@ -271,19 +274,19 @@ stage("platforms", async (k) => {
 
     // the shipper on it is the maker, not the seller on the file: Mayak attaches it itself
     await go(fan, "/trade/documents/", 1800);
-    const loose = fan.locator("li").filter({ hasText: CB.bl });
+    const loose = fan.locator("li").filter({ hasText: T(CB.bl)});
     await shot(fan, "cable-ebl-to-attach");
     if (await loose.count()) {
-      ok(new RegExp(`Issued by ${L.name}`).test(await loose.innerText()), `it waits under "eBLs to attach", issued by ${L.name} (${(await loose.innerText()).split("\n").slice(0, 2).join(" · ")})`);
+      ok(T(new RegExp(`Issued by ${esc(L.name)}`)).test(await loose.innerText()), `it waits under "eBLs to attach", issued by ${L.name} (${(await loose.innerText()).split("\n").slice(0, 2).join(" · ")})`);
       await loose.locator("select").selectOption(id2);
-      await loose.getByRole("button", { name: "Attach" }).click(); await fan.waitForTimeout(1200);
+      await loose.getByRole("button", { name: T("Attach") }).click(); await fan.waitForTimeout(1200);
       st = await until(fan, (s) => s.docs[ebl2.id]?.shipment === id2);
       ok(st.docs[ebl2.id]?.shipment === id2 && F.item(st, id2, "BL")?.state === "checked", `Mayak attaches it to ${id2}: the file's bill of lading (${F.item(st, id2, "BL")?.state})`);
     } else ok(false, `the issued eBL isn't among Mayak's received ones: ${await seen(fan, 30)}`);
 
     // its bank wants paper for the financing: Mayak asks the line for paper originals instead
     dlg = await openBl(fan, "/trade/shipment/", id2, CB.bl);
-    const paper = dlg?.getByRole("button", { name: "Ask for paper originals instead" });
+    const paper = dlg?.getByRole("button", { name: T("Ask for paper originals instead") });
     if (paper && await paper.count()) {
       await paper.click(); await fan.waitForTimeout(400);
       await signHere(fan, k.PW, /Ask for paper originals/);
@@ -297,7 +300,7 @@ stage("platforms", async (k) => {
       st = await until(fan, (s) => s.docs[ebl2.id]?.ebl?.state !== "surrendering", 20000);
       dlg = await openBl(fan, "/trade/shipment/", id2, CB.bl);
       const text = dlg ? await dlg.innerText() : "";
-      ok(st.docs[ebl2.id]?.ebl?.state !== "surrendering" && st.docs[ebl2.id]?.ebl?.state !== "active" && /took it back, and paper originals follow/.test(text), `the file shows the line took the eBL back; paper originals follow (${st.docs[ebl2.id]?.ebl?.state})`);
+      ok(st.docs[ebl2.id]?.ebl?.state !== "surrendering" && st.docs[ebl2.id]?.ebl?.state !== "active" && T(/took it back, and paper originals follow/).test(text), `the file shows the line took the eBL back; paper originals follow (${st.docs[ebl2.id]?.ebl?.state})`);
       await shot(fan, "cable-ebl-to-paper");
     } else ok(false, `no way to ask the line for paper: ${dlg ? (await dlg.innerText()).split("\n").slice(0, 25).join(" / ") : "no eBL view"}`);
   } finally {

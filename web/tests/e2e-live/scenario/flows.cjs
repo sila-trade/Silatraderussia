@@ -1,6 +1,7 @@
 // The steps the scenario's files share, each through the screens the party itself uses: opening a file, a party abroad
 // finishing sign-up from its link, a document printed (docs.cjs) and sent from a link or from the file, the importer's
 // release to the parties, the declaration from the clerk's preparation to the release.
+const { T, K, dutyOnSheet } = require("../ru.cjs");
 const C = require("./cast.cjs");
 
 function flows(k) {
@@ -18,29 +19,29 @@ function flows(k) {
       // states where the goods were made, as the pro forma does
       if (await p.locator("#origin").count() && !(await p.locator("#origin").inputValue())) await p.selectOption("#origin", f.lines?.[0]?.origin ?? f.supplier.country);
     };
-    if (opts.knownSupplier) await p.getByRole("button", { name: new RegExp(esc(f.supplier.name)) }).first().click();
+    if (opts.knownSupplier) await p.getByRole("button", { name: T(new RegExp(esc(f.supplier.name)))}).first().click();
     else {
-      await p.getByRole("button", { name: /A new supplier/ }).click();
+      await p.getByRole("button", { name: T(/A new supplier/) }).click();
       await p.fill("#new-name", f.supplier.name); await p.fill("#new-email", f.supplier.email); await p.selectOption("#new-country", f.supplier.country);
     }
     await origin();
-    await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(400);
+    await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the goods: their lines in the EAEU tariff, as on the supplier's pro forma (or as the importer knows them)
     await pickGoods(p, opts.codes ?? f.lines.map((l) => l.hs));
     await origin();
-    await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(400);
+    await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the deal, as on the pro forma: how the goods travel, the terms, how the supplier is paid (a bank works through the
     // link the importer sends it from the file)
-    await p.getByRole("button", { name: opts.mode }).click();
-    await p.getByRole("button", { name: new RegExp(`^${opts.incoterm}`) }).first().click();
-    await p.getByRole("button", { name: opts.payment }).click();
+    await p.getByRole("button", { name: T(opts.mode)}).click();
+    await p.getByRole("button", { name: T(new RegExp(`^${opts.incoterm}`))}).first().click();
+    await p.getByRole("button", { name: T(opts.payment)}).click();
     // a collection is against payment unless the parties agreed acceptance of a draft
-    if (opts.collect === "da") await p.getByRole("button", { name: /^Against acceptance/ }).click();
+    if (opts.collect === "da") await p.getByRole("button", { name: T(/^Against acceptance/) }).click();
     // by sea, the bill of lading the buyer and seller agreed on
-    if (opts.bill) await p.getByRole("button", { name: opts.bill }).click();
+    if (opts.bill) await p.getByRole("button", { name: T(opts.bill)}).click();
     // a paper bill no bank holds title through: surrendered at origin (a telex release), as agreed with the supplier
-    if (opts.telex) await p.getByRole("button", { name: /^Telex release/ }).click();
-    await p.getByRole("button", { name: /^Continue/ }).click(); await p.waitForTimeout(400);
+    if (opts.telex) await p.getByRole("button", { name: T(/^Telex release/) }).click();
+    await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the transport: where it arrives (by sea, one of two ports) and the forwarder; where it leaves and when come with
     // the booking, set on the file once it is open
     const post = opts.post ?? "spb";
@@ -53,18 +54,18 @@ function flows(k) {
       await p.fill("#fwd-name", f.forwarder.name); await p.fill("#fwd-email", f.forwarder.email); await p.selectOption("#fwd-country", f.forwarder.country);
     }
     // the importer's last step: its broker
-    const more = p.getByRole("button", { name: /^Continue/ });
+    const more = p.getByRole("button", { name: T(/^Continue/) });
     if (await more.count()) { await more.click(); await p.waitForTimeout(400); }
     // documents good to add, not required, that the opener asks for too (the EAEU conformity inspection report)
     for (const name of opts.ask ?? []) {
-      const tick = p.getByRole("checkbox", { name: new RegExp(name) });
-      if (!(await tick.isVisible().catch(() => false))) await p.getByRole("button", { name: /^Show$/ }).click().catch(() => {});
+      const tick = p.getByRole("checkbox", { name: T(new RegExp(name))});
+      if (!(await tick.isVisible().catch(() => false))) await p.getByRole("button", { name: T(/^Show$/) }).click().catch(() => {});
       await tick.check();
     }
     await shot(p, `${opts.tag}-new-file-review`);
-    await p.getByRole("button", { name: /^Open the file/ }).click();
+    await p.getByRole("button", { name: T(/^Open the file/) }).click();
     // a broker not yet appointed is signed for as the file opens; one appointed already takes it unsigned (the owner, 7 November)
-    if (await p.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(p, PW);
+    if (await p.getByLabel(T("Review and sign")).waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(p, PW);
     await p.waitForURL(/(trade\/shipment|broker\/file)/, { timeout: 15000 }); await p.waitForTimeout(1500);
     const id = new URL(p.url()).searchParams.get("id");
     await setDates(p, opts.etd.slice(0, 10), opts.eta.slice(0, 10));
@@ -78,7 +79,7 @@ function flows(k) {
     if (proTok && opts.proforma !== false && !/advance/i.test(String(opts.payment))) {
       // (a cast that gives the goods in one line, and no buyer, is printed with the file's own)
       const buyer = st.orgs[fileOf(st, id)?.importer]?.name?.en ?? "The buyer";
-      const g = { currency: "USD", ...f, supplier: { addr: [], ...f.supplier }, incoterm: f.incoterm ?? opts.incoterm, importer: f.importer ?? { name: buyer, addr: ["Russia"] },
+      const g = { currency: "RUB", ...f, supplier: { addr: [], ...f.supplier }, incoterm: f.incoterm ?? opts.incoterm, importer: f.importer ?? { name: buyer, addr: ["Russia"] },
         lines: f.lines ?? [{ desc: f.desc ?? f.goods, hs: opts.codes?.[0] ?? f.hs, qty: f.packages ?? 100, unit: "pkg", price: 10, origin: f.supplier.country }] };
       await proforma(await k.page(f.supplier.email), proTok, g, opts.tag);
     }
@@ -107,10 +108,10 @@ function flows(k) {
   async function supplierForwarder(p, id, f, supTok) {
     const sp = await k.page(f.supplier.email); sp.link = supTok;
     await viaLink(sp, supTok, f.supplier.email);
-    await sp.getByRole("button", { name: "Your forwarder" }).first().click();
-    await sp.getByLabel("Forwarder's company name").fill(f.forwarder.name); await sp.getByLabel("Its e-mail").fill(f.forwarder.email);
+    await sp.getByRole("button", { name: T("Your forwarder") }).first().click();
+    await sp.getByLabel(T("Forwarder's company name")).fill(f.forwarder.name); await sp.getByLabel(T("Its e-mail")).fill(f.forwarder.email);
     await sp.selectOption("#who-forwarder-country", f.forwarder.country ?? f.supplier.country);
-    await sp.getByRole("button", { name: /^Ask (the shipping line|your forwarder|the owners or their agent) to (issue it in Sila|send it)$/ }).click(); await sp.waitForTimeout(1500);
+    await sp.getByRole("button", { name: T(/^Ask (the shipping line|your forwarder|the owners or their agent) to (issue it in Sila|send it)$/) }).click(); await sp.waitForTimeout(1500);
     const st = await until(p, (s) => s.requests.some((r) => r.shipment === id && s.orgs[r.to]?.name.en === f.forwarder.name));
     const theirs = await until(sp, (s) => s.requests.filter((r) => r.shipment === id && r.token).length >= 2, 30000);
     ok(st.requests.some((r) => r.shipment === id && st.orgs[r.to]?.name.en === f.forwarder.name), `${f.supplier.name} books the transport: it names its forwarder, ${f.forwarder.name}, from its link`);
@@ -135,8 +136,8 @@ function flows(k) {
   /** open a party's request link; a company with its account on Sila signs in there and the link opens the file in it */
   async function viaLink(p, token, email) {
     await go(p, `/request/?t=${token}`);
-    const signIn = p.getByRole("link", { name: "Sign in" });
-    if (/Open it in your Sila account/.test(await main(p)) && await signIn.count()) {
+    const signIn = p.getByRole("link", { name: T("Sign in") });
+    if (T(/Open it in your Sila account/).test(await main(p)) && await signIn.count()) {
       await signIn.first().click(); await k.keycloak(p, email, PW);
       await p.waitForURL(/\/trade\/shipment\//, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
     }
@@ -144,7 +145,7 @@ function flows(k) {
   }
   /** the supplier accepts the importer's order the first time it opens the file, before anything else on it */
   async function acceptOrder(p) {
-    const accept = p.getByRole("button", { name: /^Accept the order$/ });
+    const accept = p.getByRole("button", { name: T(/^Accept the order$/) });
     if (!(await accept.count())) return;
     await accept.first().click(); await p.waitForTimeout(1500);
     ok(!(await accept.count()), "the supplier accepts the importer's order on its first visit to the file");
@@ -155,23 +156,23 @@ function flows(k) {
     const p = await k.page(who.email); p.link = token;
     await go(p, `/request/?t=${token}`);
     // an account that is optional opens from its line first (the link's screen loads first)
-    await p.getByLabel("Your name").or(p.getByRole("button", { name: "Create my account" })).first().waitFor({ timeout: 15000 }).catch(() => {});
-    if (!(await p.getByLabel("Your name").count())) { await p.getByRole("button", { name: "Create my account" }).first().click(); await p.waitForTimeout(300); }
-    await p.getByLabel("Your name").fill(who.contact);
+    await p.getByLabel(T("Your name")).or(p.getByRole("button", { name: T("Create my account") })).first().waitFor({ timeout: 15000 }).catch(() => {});
+    if (!(await p.getByLabel(T("Your name")).count())) { await p.getByRole("button", { name: T("Create my account") }).first().click(); await p.waitForTimeout(300); }
+    await p.getByLabel(T("Your name")).fill(who.contact);
     await shot(p, `claim-${who.name.split(" ")[0]}`);
-    await p.getByRole("button", { name: /^(Register|Create my account)$/ }).click(); await p.waitForTimeout(2000);
-    ok(/Check your e-mail/.test(await main(p)), `${who.name} asks for its account from its link; Sila e-mails its contact`);
+    await p.getByRole("button", { name: T(/^(Register|Create my account)$/) }).click(); await p.waitForTimeout(2000);
+    ok(T(/Check your e-mail/).test(await main(p)), `${who.name} asks for its account from its link; Sila e-mails its contact`);
     // the account is set up from the e-mail, which proves the mailbox: holding the link doesn't
     const m = await k.mail(who.email, /account/i);
     ok(!!m?.link, `Sila e-mails ${who.name}'s contact the link that sets up its account (${m?.subject ?? "none"})`);
     await k.go(p, m.link, 1500);
     await p.fill("#password", PW); await p.fill("#again", PW);
-    await p.getByRole("button", { name: /^Accept$/ }).click();
+    await p.getByRole("button", { name: T(/^Accept$/) }).click();
     await k.keycloak(p, who.email, PW); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
     // a supplier verifies itself through its checklist on the link instead of an extract on its papers
     if (!extract) { await go(p, `/request/?t=${token}`); return p; }
     await go(p, "/trade/papers/", 1500);
-    await p.locator("main li").filter({ hasText: "Trade-registry extract" }).getByRole("button", { name: /^Add$/ }).click(); await p.waitForTimeout(400);
+    await p.locator("main li").filter({ hasText: T("Trade-registry extract") }).getByRole("button", { name: T(/^Add$/) }).click(); await p.waitForTimeout(400);
     const spec = C.certificate(null, { title: extract.title, number: extract.number, date: extract.date, issuer: extract.issuer, issuerColor: "#334155",
       lines: [extract.place], text: `${who.name}, ${who.addr.join(", ")}, is registered under number ${extract.number}${extract.activity ? `, for ${extract.activity}` : ""}. Directors: ${who.contact}.`,
       table: { cols: [["Registered name", "l"], ["Number", "l"], ["Status", "l"]], rows: [[who.name, extract.number, "Active"]] } });
@@ -179,7 +180,7 @@ function flows(k) {
     await p.fill("#e-number", extract.number);
     if (await p.locator("#e-issuingBody").count()) await p.fill("#e-issuingBody", extract.issuer);
     if (await p.locator("#e-validUntil").count()) await p.fill("#e-validUntil", day(330));
-    await p.getByRole("button", { name: /^Sign and add$/ }).click(); await p.waitForTimeout(400);
+    await p.getByRole("button", { name: T(/^Sign and add$/) }).click(); await p.waitForTimeout(400);
     await signHere(p, PW);
     const viaLink = p.link; p.link = undefined;
     const has = await until(p, (st) => st.papers.some((x) => x.type === "EXTRACT" && st.docs[x.doc]?.file));
@@ -190,8 +191,8 @@ function flows(k) {
 
   /** the signing step: a member signs in again at Keycloak; someone on a link types their name */
   async function sign(p, typed) {
-    const sd = p.getByLabel("Review and sign");
-    await sd.getByText(/^(Sign in again|Password confirmed at .+|Code confirmed at .+|Your full name|Your full name and the code Sila e-mailed)$/).first().waitFor({ timeout: 10000 });
+    const sd = p.getByLabel(T("Review and sign"));
+    await sd.getByText(T(/^(Sign in again|Password confirmed at .+|Code confirmed at .+|Your full name|Your full name and the code Sila e-mailed)$/)).first().waitFor({ timeout: 10000 });
     await signHere(p, (await sd.locator("#sign-name").count()) ? typed : PW);
   }
 
@@ -214,19 +215,19 @@ function flows(k) {
     // (signing on a link asks the code Sila e-mails the company, read from this link's own state; a company with its
     // account on Sila signs in from the link, and the file opens in its account)
     p.link = token; await go(p, `/request/?t=${token}`);
-    if (email && /Open it in your Sila account/.test(await main(p))) {
-      const si = p.getByRole("link", { name: "Sign in" });
+    if (email && T(/Open it in your Sila account/).test(await main(p))) {
+      const si = p.getByRole("link", { name: T("Sign in") });
       if (await si.count()) { await si.first().click(); await k.keycloak(p, email, PW); await p.waitForURL(/\/trade\/shipment\//, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500); }
     }
     await acceptOrder(p);
     // (a party with its account on Sila is taken from its link to the file in its account, where the row says Submit)
-    const row = p.locator("li").filter({ hasText: name }).getByRole("button", { name: /^(Upload|Submit|Send a correction|Fix)$/ });
+    const row = p.locator("li").filter({ hasText: T(name)}).getByRole("button", { name: T(/^(Upload|Submit|Send a correction|Fix)$/) });
     if (!(await row.count())) return ok(false, `the link has no ${name.toLowerCase()} to send: ${await seen(p)}`);
     await row.first().click(); await p.waitForTimeout(500);
     await p.locator("input[type=file]").first().setInputFiles(pdf); await p.waitForTimeout(1500);
     await fill(p);
     await bankIfAsked(p);
-    const b = p.getByRole("button", { name: /Sign and (send into the file|add)/ });
+    const b = p.getByRole("button", { name: T(/Sign and (send into the file|add)/) });
     if (await b.isDisabled()) return ok(false, `${name}: can't be signed: ${(await p.locator("[role=dialog]").innerText()).split("\n").slice(-5).join(" / ")}`);
     const before = await row.count();
     await b.click(); await p.waitForTimeout(400);
@@ -237,13 +238,13 @@ function flows(k) {
   /** a document the party owes, from the file in its own workspace */
   async function onFile(p, base, id, name, pdf, fill, label) {
     await go(p, `${base}?id=${id}#documents`);
-    const row = p.locator("li").filter({ hasText: name }).getByRole("button", { name: /^(Submit|Send a correction|Upload)$/ });
+    const row = p.locator("li").filter({ hasText: T(name)}).getByRole("button", { name: T(/^(Submit|Send a correction|Upload)$/) });
     if (!(await row.count())) return ok(false, `${name}: no way to submit it on ${id} (${base}): ${(await p.locator("main li").allInnerTexts()).map((x) => x.split("\n")[0]).slice(0, 30).join(" / ")}`);
     await row.first().click(); await p.waitForTimeout(500);
     await p.locator("input[type=file]").first().setInputFiles(pdf); await p.waitForTimeout(1500);
     await fill(p);
     await bankIfAsked(p);
-    const b = p.getByRole("button", { name: /Sign and (send into the file|add)/ });
+    const b = p.getByRole("button", { name: T(/Sign and (send into the file|add)/) });
     if (await b.isDisabled()) return ok(false, `${name}: can't be signed: ${(await p.locator("[role=dialog]").innerText()).split("\n").slice(-5).join(" / ")}`);
     const before = await row.count();
     await b.click(); await p.waitForTimeout(400);
@@ -263,7 +264,7 @@ function flows(k) {
     if (await p.locator("#e-currency").count()) await p.locator("#e-currency").selectOption(currency ?? f.currency);
     if (await p.locator("#e-incoterm").count()) { const [rule, ...at] = f.incoterm.split(" "); await p.selectOption("#e-incoterm-rule", rule); await p.fill("#e-incoterm", at.join(" ")); }
     for (let i = 0; i < f.lines.length; i++) {
-      if (i > 0 && !(await p.locator(`#l${i}-desc`).count())) await p.getByRole("button", { name: /Add a line/ }).click();
+      if (i > 0 && !(await p.locator(`#l${i}-desc`).count())) await p.getByRole("button", { name: T(/Add a line/) }).click();
       const l = f.lines[i];
       await p.fill(`#l${i}-desc`, l.desc); if (await p.locator(`#l${i}-hs`).count()) await p.fill(`#l${i}-hs`, l.hs); await p.fill(`#l${i}-qty`, String(l.qty)); await p.fill(`#l${i}-unitPrice`, String(l.price));
       if (l.unit && (await p.locator(`#l${i}-unit`).count())) await p.fill(`#l${i}-unit`, l.unit);
@@ -275,7 +276,7 @@ function flows(k) {
   const originLines = (f) => async (p) => {
     for (let i = 0; i < f.lines.length; i++) {
       const l = f.lines[i];
-      if (i > 0 && !(await p.locator(`#l${i}-desc`).count())) await p.getByRole("button", { name: /Add a line/ }).click();
+      if (i > 0 && !(await p.locator(`#l${i}-desc`).count())) await p.getByRole("button", { name: T(/Add a line/) }).click();
       await p.fill(`#l${i}-desc`, l.desc); if (await p.locator(`#l${i}-hs`).count()) await p.fill(`#l${i}-hs`, l.hs.slice(0, 6));
       if (await p.locator(`#l${i}-origin`).count()) await p.locator(`#l${i}-origin`).selectOption(l.origin);
     }
@@ -284,7 +285,7 @@ function flows(k) {
     await p.fill("#e-number", number); await p.fill("#e-date", date);
     for (let i = 0; i < f.lines.length; i++) {
       const l = f.lines[i];
-      if (i > 0 && !(await p.locator(`#l${i}-desc`).count())) await p.getByRole("button", { name: /Add a line/ }).click();
+      if (i > 0 && !(await p.locator(`#l${i}-desc`).count())) await p.getByRole("button", { name: T(/Add a line/) }).click();
       await p.fill(`#l${i}-desc`, l.desc);
       await p.fill(`#l${i}-packages`, String(l.packages)); await p.fill(`#l${i}-netKg`, String(l.net)); await p.fill(`#l${i}-grossKg`, String(l.gross));
       for (const [id, v] of [[`#l${i}-batch`, l.batch], [`#l${i}-produced`, l.produced], [`#l${i}-expires`, l.expires]]) if (v && await p.locator(id).count()) await p.fill(id, v);
@@ -295,11 +296,11 @@ function flows(k) {
    * the customs and agencies it was consented for see it */
   async function brokerAccepts(p, id) {
     await go(p, "/broker/requests/", 1500);
-    const row = p.locator("li").filter({ hasText: id });
+    const row = p.locator("li").filter({ hasText: T(id)});
     // (the list fills once the page has its state: a busy server takes a moment, and the row is waited for, not read early)
     await row.first().waitFor({ timeout: 20000 }).catch(() => {});
     if (!(await row.count())) { ok(false, `${id}: the broker has no request to answer: ${await seen(p)}`); return; }
-    await row.getByRole("button", { name: /^Accept$/ }).click();
+    await row.getByRole("button", { name: T(/^Accept$/) }).click();
     const st = await until(p, (x) => !!fileOf(x, id));
     ok(!!fileOf(st, id), `${id}: the broker accepts the shipment from its requests; the file is on its desk`);
   }
@@ -323,13 +324,13 @@ function flows(k) {
     }
     await go(p, `/trade/shipment/?id=${id}#documents`);
     // the file's page may still be loading on a busy server: wait for the button rather than read an empty page
-    const open = p.getByRole("button", { name: /^Send documents$/ }).first();
+    const open = p.getByRole("button", { name: T(/^Send documents$/) }).first();
     if (!(await open.waitFor({ timeout: 15000 }).then(() => true, () => false))) return true;
     await open.click();
     const dlg = p.getByRole("dialog");
-    const next = dlg.getByRole("button", { name: /^Send$/ });
+    const next = dlg.getByRole("button", { name: T(/^Send$/) });
     await next.waitFor({ timeout: 10000 });
-    if (await next.isDisabled()) { await dlg.getByRole("button", { name: /^Cancel$/ }).click(); return true; }
+    if (await next.isDisabled()) { await dlg.getByRole("button", { name: T(/^Cancel$/) }).click(); return true; }
     await next.click();
     if (!(await dlg.waitFor({ state: "detached", timeout: 15000 }).then(() => true, () => false))) ok(false, `${id}: the documents were not sent: ${(await dlg.innerText().catch(() => "")).replace(/\n+/g, " / ").slice(0, 400)}`);
     await p.waitForTimeout(800);
@@ -339,32 +340,32 @@ function flows(k) {
   /** the clerk prepares the declaration, the authorised signatory approves it (signed): Sila's last step on the file */
   async function declare(clerk, brk, id) {
     await go(clerk, `/broker/declaration/?id=${id}`);
-    const prep = clerk.getByRole("button", { name: /Prepare the declaration|Send to an authorised signatory to sign/ });
+    const prep = clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) });
     if (await prep.count()) { await prep.click(); await clerk.waitForTimeout(1500); }
     await go(clerk, `/broker/declaration/?id=${id}`, 1500);
-    ok(/Only an authorised signatory approves and signs it/.test(await main(clerk)), `${id}: the clerk prepares the declaration; only an authorised signatory can approve it`);
+    ok(T(/Only an authorised signatory approves and signs it/).test(await main(clerk)), `${id}: the clerk prepares the declaration; only an authorised signatory can approve it`);
     await shot(clerk, `${id}-declaration-prepared`);
     await go(brk, `/broker/declaration/?id=${id}`);
-    await brk.getByRole("button", { name: /Approve and sign/ }).click();
+    await brk.getByRole("button", { name: T(/Approve and sign/) }).click();
     await signHere(brk, PW, /Approve declaration/);
     await until(brk, (st) => fileOf(st, id)?.declaration.state === "approved");
     // the filing package to attach in the customs system: Sila's own PDF of the file, kept for its check report, verifiable
     await go(brk, `/broker/package/?id=${id}`, 1500);
-    const [dl] = await Promise.all([brk.waitForEvent("download", { timeout: 60000 }).catch(() => null), brk.getByRole("button", { name: /Save as PDF/ }).click()]);
+    const [dl] = await Promise.all([brk.waitForEvent("download", { timeout: 60000 }).catch(() => null), brk.getByRole("button", { name: T(/Save as PDF/) }).click()]);
     const pkg = dl ? require("fs").readFileSync(await dl.path()) : Buffer.alloc(0);
     const seenPkg = await (await brk.request.get(`${B}/api/verify?q=${require("crypto").createHash("sha256").update(pkg).digest("hex")}`)).json().catch(() => ({}));
     ok(pkg.subarray(0, 5).toString() === "%PDF-" && seenPkg.by === "package", `${id}: the broker saves the filing package, Sila's PDF of the file, verifiable by its fingerprint (${seenPkg.package?.report ?? "not found"})`);
     await go(brk, `/broker/declaration/?id=${id}`, 1500);
-    const est = (await main(brk)).match(/Sila's duty estimate: (RUB.[\d,]+\.\d{2}|none[^.]*)/)?.[1];
-    ok(/Approved\. File it in the customs system/.test(await main(brk)) && !(await brk.getByRole("button", { name: /Record the (declaration|result|release)/ }).count()),
+    const duty = dutyOnSheet(await main(brk)), est = duty?.said;
+    ok(T(/Approved\. File it in the customs system/).test(await main(brk)) && !(await brk.getByRole("button", { name: T(/Record the (declaration|result|release)/) }).count()),
       `${id}: approved and signed, Sila's last step; the broker files it in the customs system from the sheet (Sila's estimate ${est})`);
     await shot(brk, `${id}-declaration-approved`);
-    return { est };
+    return { est, rub: duty?.rub };
   }
   /** a step on the file page by its button, clicked once it shows (the page fills in a moment after it loads) */
   async function press(p, url, name, wait = 10000) {
     await go(p, url);
-    const b = p.getByRole("button", { name });
+    const b = p.getByRole("button", { name: T(name) });
     await b.first().waitFor({ timeout: wait }).catch(() => {});
     if (!(await b.count())) return false;
     await b.first().click(); await p.waitForTimeout(1200);
@@ -374,11 +375,11 @@ function flows(k) {
   async function message(p, url, text, to) {
     await go(p, url);
     // the conversation with that party, in the shipment's folder: each is private to the two sides
-    if (to) { const who = p.locator("main [role=tab]").filter({ hasText: to }).first(); if (await who.count()) { await who.click(); await p.waitForTimeout(600); } else ok(false, `no conversation with ${to} at ${url}`); }
+    if (to) { const who = p.locator("main [role=tab]").filter({ hasText: T(to)}).first(); if (await who.count()) { await who.click(); await p.waitForTimeout(600); } else ok(false, `no conversation with ${to} at ${url}`); }
     const box = p.locator("main textarea").first();
     if (!(await box.count())) return ok(false, `no message box at ${url}: ${await seen(p)}`);
     await box.fill(text);
-    await p.getByRole("button", { name: /^Send$/ }).first().click(); await p.waitForTimeout(1200);
+    await p.getByRole("button", { name: T(/^Send$/) }).first().click(); await p.waitForTimeout(1200);
     return true;
   }
 

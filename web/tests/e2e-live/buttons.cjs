@@ -5,6 +5,7 @@
 // (the gap audit of 7 November: 86 actions had a button no suite ever pressed). Not in CI: an hour and more for every
 // party, so run by hand when a screen's buttons change (ONLY=<words> for one party); the runs by hand press them too.
 //   BASE=http://localhost:8080 node tests/e2e-live/buttons.cjs
+const { T, K } = require("./ru.cjs");
 const { start } = require("./lib.cjs");
 const { PW } = require("./parties.cjs");
 
@@ -19,7 +20,7 @@ const people = [
 // (what leaves the page or the session, or only switches the view, isn't what this checks)
 // a button already pressed on that kind of page (the same label on another file's page) isn't pressed again, and
 // a party's files are the first eight (each state of a file a run leaves is among them): about ten minutes in all
-const SKIP = /^(Sign out|English|Русский|Menu|Open menu|Close menu|Back|Next|Previous)$/i;
+const SKIP = T(/^(Sign out|Menu|Open menu|Close menu|Back|Next|Previous)$/i);
 const GAPS = /undefined|NaN|\[object |\$\{|null\b/;
 
 (async () => {
@@ -59,7 +60,7 @@ const GAPS = /undefined|NaN|\[object |\$\{|null\b/;
         await chooser; await p.waitForTimeout(350);
         pressed++;
         const text = await p.locator("body").innerText().catch(() => "");
-        const screen = text.match(/Something went wrong|Application error|Unhandled Runtime Error/i)?.[0];
+        const screen = text.match(T(/Something went wrong|Application error|Unhandled Runtime Error/i))?.[0];
         const dialog = p.locator("[role=dialog]:visible").last();
         const opened = (await dialog.count()) ? await dialog.innerText().catch(() => "") : "";
         const gap = opened.split("\n").find((l) => GAPS.test(l));

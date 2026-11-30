@@ -1088,8 +1088,9 @@ export const ratesAsOf = () => fxAsOf;
 export const hasRate = (currency?: string) => !!currency && table()[currency.trim().toUpperCase()] !== undefined;
 /** An amount in roubles; NaN in a currency without a rate. */
 export const toRub = (amount: number, currency: string) => amount * (table()[currency?.trim().toUpperCase()] ?? NaN);
-// (the currencies Russia's imports are invoiced in, the most used first: the yuan, then the dollar and the euro)
-const USUAL = ["CNY", "USD", "EUR", HOME.currency.code, "AED", "INR", "TRY", "KZT", "BYN", "GBP", "JPY"];
+// (the currencies Russia's imports are settled in, the most used first: the rouble, then the yuan and the currencies of
+// the other partner countries; the dollar and the euro last of the usual ones)
+const USUAL = [HOME.currency.code, "CNY", "INR", "TRY", "AED", "KZT", "BYN", "EUR", "USD", "GBP", "JPY"];
 /** The currencies a file or an invoice can be in: the usual ones first, then any other the rate table has. An invoice
  * is in its own currency whether or not a rate is loaded yet; only the estimates wait for one. */
 export const currencies = () => { const all = Object.keys(table()); return [...new Set([...USUAL, ...all.filter((c) => !USUAL.includes(c)).sort()])]; };

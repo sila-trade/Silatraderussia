@@ -1,12 +1,21 @@
-import { PDFDocument, rgb, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import fontkit from "@pdf-lib/fontkit";
+import { PDFDocument, rgb, type PDFFont, type PDFPage } from "pdf-lib";
 import { docNamed } from "@core/catalog";
+import { fmtDate } from "../../../web/src/lib/format";
+import { HOME } from "@core/home";
+import { type Bi, inLangOf } from "../../../web/src/lib/i18n";
+import { type Msg, msg, renderBi } from "@core/msg";
+import { PDF_UI } from "@core/pdf-ui";
 import type { Doc, State } from "@core/types";
 import { pdfTooComplex } from "../lib/scan";
 import { forPdf } from "../lib/image";
-import { HOME } from "@core/home";
 
-// What Sila's PDFs are drawn with (ADR 0020): A4 pages, the standard PDF fonts, text that flows down pages, rows of
-// cells, and a document's own pages as its sender uploaded it.
+// What Sila's PDFs are drawn with (ADR 0020): A4 pages, Inter (and JetBrains Mono for numbers and fingerprints)
+// embedded with their Cyrillic, text that flows down pages, rows of cells, and a document's own pages as its sender
+// uploaded it. Every word is the core's (pdf-ui.ts, the catalogue's `pdf.*`), in the platform's language.
 
 export type Bytes = (sha256: string) => Promise<{ bytes: Buffer; mime: string } | null>;
 
@@ -16,13 +25,19 @@ export const OK = rgb(0.05, 0.5, 0.3), BAD = rgb(0.75, 0.15, 0.15), WARN = rgb(0
 
 export type Fonts = { r: PDFFont; b: PDFFont; m: PDFFont };
 
-/** Latin letters with no accent to drop that the standard fonts lack: written as the letter they stand for. */
+/** A text in the platform's language (home.ts HOME.language): every PDF speaks it. */
+export const say = (x: Bi) => inLangOf(x, HOME.language);
+/** A catalogue sentence, its values filled, in the platform's language. */
+export const said = (m: Msg) => say(renderBi(m));
+/** The words for the core's sentences with values that take them as a whole (filing.ts sheetRows). */
+export const WORDS = { L: say, tx: (en: string, ru?: string) => (HOME.language === "ru" ? ru ?? en : en), lang: HOME.language };
+
+/** Latin letters a font lacks with no accent to drop: written as the letter they stand for. */
 const BARE: Record<string, string> = { "ı": "i", "Ł": "L", "ł": "l", "Đ": "D", "đ": "d", "Ħ": "H", "ħ": "h", "ŀ": "l", "Ŀ": "L", "ĸ": "k", "ŉ": "n", "Ŋ": "N", "ŋ": "n", "Ŧ": "T", "ŧ": "t" };
 
 /**
- * The text as the standard PDF fonts can draw it. A Latin letter they lack (Turkish Ş, Ğ, ı; Polish Ł; Czech Č) is
- * written as its plain letter, as bank messages carry such names (SWIFT's character set): "Sanayi A.S.", never "A.?.".
- * What has no Latin letter (Arabic, say) becomes "?".
+ * The text as the embedded fonts can draw it. A letter they lack is written as its plain letter, as bank messages carry
+ * such names (SWIFT's character set): "Sanayi A.S.", never "A.?."; what has no letter they hold becomes "?".
  */
 export function plain(f: PDFFont, x: string) {
   const ok = new Set(f.getCharacterSet());
@@ -41,7 +56,8 @@ function wrap(f: PDFFont, size: number, text: string, width: number): string[] {
   const out: string[] = [];
   for (const para of plain(f, text.length > CELL ? `${text.slice(0, CELL)}...` : text).split("\n")) {
     let line = "";
-    for (const word of para.split(/\s+/).filter(Boolean)) {
+    // (a no-break space holds a figure's groups and its sign together: "3 696 000 ₽" never breaks)
+    for (const word of para.split(/[ \t]+/).filter(Boolean)) {
       const next = line ? `${line} ${word}` : word;
       if (f.widthOfTextAtSize(next, size) <= width) { line = next; continue; }
       if (line) out.push(line);
@@ -68,7 +84,7 @@ function wrap(f: PDFFont, size: number, text: string, width: number): string[] {
   return out;
 }
 
-export const day = (iso?: string) => (iso ? new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: HOME.timeZone }) : "-");
+export const day = (iso?: string) => (iso ? fmtDate(iso, HOME.language) : "-");
 export const shortHash = (h?: string) => (h ? `${h.slice(0, 8)}...${h.slice(-6)}` : "-");
 
 /** A writer that flows text down pages, starting a new one when the space runs out. */
@@ -124,22 +140,40 @@ export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Do
     } catch { /* its details instead */ }
   }
   const w = writer(out, f);
-  w.text(docNamed(st.shipments.find((x) => x.id === d.shipment), d).en, { size: 15, font: f.b, gap: 4 });
-  w.text(file ? "The file of this document is an image a PDF can't carry (TIFF or WebP): open it in Sila by its number or fingerprint." : "This document has no uploaded file in Sila (an electronic record): its details as Sila holds them.", { size: 9, color: MUTED, gap: 6 });
-  const rows: [string, string][] = [["Number", d.number || "-"], ["Dated", day(d.date)], ["Issued by", st.orgs[d.issuer]?.name.en ?? d.issuingBody?.en ?? "-"],
-    ["Sent by", st.orgs[d.submittedBy]?.name.en ?? "-"], ["Fingerprint (SHA-256)", d.file?.sha256 ?? d.fingerprint ?? "-"]];
-  for (const [l, v] of rows) w.row([{ t: l, x: M, w: 130, color: MUTED }, { t: v, x: M + 140, w: A4.w - 2 * M - 140, font: l.startsWith("Fingerprint") ? f.m : f.r }], 9.5);
+  w.text(say(docNamed(st.shipments.find((x) => x.id === d.shipment), d)), { size: 15, font: f.b, gap: 4 });
+  w.text(say(file ? PDF_UI.imageNotCarried : PDF_UI.noFile), { size: 9, color: MUTED, gap: 6 });
+  const name = (b?: Bi) => (b ? say(b) : "-");
+  const rows: [Bi, string, boolean?][] = [[PDF_UI.number, d.number || "-"], [PDF_UI.dated, day(d.date)], [PDF_UI.issuedBy, st.orgs[d.issuer] ? name(st.orgs[d.issuer].name) : name(d.issuingBody)],
+    [PDF_UI.sentBy, name(st.orgs[d.submittedBy]?.name)], [PDF_UI.fingerprint, d.file?.sha256 ?? d.fingerprint ?? "-", true]];
+  for (const [l, v, mono] of rows) w.row([{ t: say(l), x: M, w: 130, color: MUTED }, { t: v, x: M + 140, w: A4.w - 2 * M - 140, font: mono ? f.m : f.r }], 9.5);
   return w.pages();
 }
 
-export const fontsOf = async (pdf: PDFDocument): Promise<Fonts> => ({ r: await pdf.embedFont(StandardFonts.Helvetica), b: await pdf.embedFont(StandardFonts.HelveticaBold), m: await pdf.embedFont(StandardFonts.Courier) });
+/** The fonts' files: beside the source (server/assets/fonts) or the bundle (dist/fonts, scripts/build.mjs). */
+let FONTS: { r: Buffer; b: Buffer; m: Buffer } | undefined;
+function fontFiles() {
+  if (FONTS) return FONTS;
+  const here = path.dirname(fileURLToPath(import.meta.url));
+  const dir = [path.resolve(here, "../../assets/fonts"), path.resolve(here, "fonts")].find((d) => fs.existsSync(path.join(d, "Inter-Regular.ttf")));
+  if (!dir) throw new Error("Sila's PDF fonts not found (server/assets/fonts)");
+  const read = (f: string) => fs.readFileSync(path.join(dir, f));
+  FONTS = { r: read("Inter-Regular.ttf"), b: read("Inter-SemiBold.ttf"), m: read("JetBrainsMono-Regular.ttf") };
+  return FONTS;
+}
+
+/** The fonts a PDF is drawn in, each embedded with the glyphs it uses only. */
+export async function fontsOf(pdf: PDFDocument): Promise<Fonts> {
+  pdf.registerFontkit(fontkit);
+  const f = fontFiles();
+  return { r: await pdf.embedFont(f.r, { subset: true }), b: await pdf.embedFont(f.b, { subset: true }), m: await pdf.embedFont(f.m, { subset: true }) };
+}
 
 /** Every page says what it belongs to and where it is in it. */
 export function stamp(out: PDFDocument, f: Fonts, ref: string) {
   const total = out.getPageCount();
   out.getPages().forEach((p, i) => {
     const { width } = p.getSize();
-    const label = plain(f.r, `${ref} · page ${i + 1} of ${total}`);
+    const label = plain(f.r, said(msg("pdf.pageOf", { ref: { code: ref }, n: { code: String(i + 1) }, total: { code: String(total) } })));
     p.drawText(label, { x: width - M - f.r.widthOfTextAtSize(label, 7), y: 18, size: 7, font: f.r, color: MUTED });
   });
   return total;

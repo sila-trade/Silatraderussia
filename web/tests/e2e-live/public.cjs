@@ -3,6 +3,7 @@
 // password set from the sign-in page's link, by e-mail; and an officer asking to join customs from a head's link,
 // confirmed by e-mail, approved by the head, then signing in. On the demo scenario.
 //   BASE=http://localhost:8080 node tests/e2e-live/public.cjs
+const { T, K } = require("./ru.cjs");
 const { chromium } = require("playwright");
 const { keycloak, layoutProblems } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026";
@@ -56,21 +57,21 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
   {
     const p = await page("en");
     await p.goto(`${B}/login/`); await p.waitForTimeout(800);
-    const forgot = p.getByRole("link", { name: /Forgot|new password/i }).first();
+    const forgot = p.getByRole("link", { name: T(/Forgot|new password/i) }).first();
     ok(await forgot.count() > 0, "the sign-in page links to setting a new password");
     await p.goto(`${B}/forgot-password/`); await p.waitForTimeout(600);
     await p.fill("#email", "d.volkov@gorizont-trade.ru");
-    await p.getByRole("button", { name: /Send the link/ }).click(); await p.waitForTimeout(1200);
-    ok(/Check your e-mail/.test(await p.locator("main").innerText()), "asking for the link says to check the e-mail, whoever asks");
+    await p.getByRole("button", { name: T(/Send the link/) }).click(); await p.waitForTimeout(1200);
+    ok(T(/Check your e-mail/).test(await p.locator("main").innerText()), "asking for the link says to check the e-mail, whoever asks");
     const link = await mailTo("d.volkov@gorizont-trade.ru");
     ok(/\/reset-password\/\?token=/.test(link ?? ""), "Sila e-mails a link to set a new password");
     await p.goto(link); await p.waitForTimeout(800);
     await p.fill("#password", "harbour-lantern-2026-k"); await p.fill("#again", "harbour-lantern-2026-x");
-    await p.getByRole("button", { name: /^Save/ }).click(); await p.waitForTimeout(600);
-    ok(/The two passwords are different/.test(await p.locator("main").innerText()), "two different passwords are caught on the page");
+    await p.getByRole("button", { name: T(/^Save/) }).click(); await p.waitForTimeout(600);
+    ok(T(/The two passwords are different/).test(await p.locator("main").innerText()), "two different passwords are caught on the page");
     await p.fill("#again", "harbour-lantern-2026-k");
-    await p.getByRole("button", { name: /^Save/ }).click(); await p.waitForTimeout(1500);
-    ok(/Password changed/.test(await p.locator("main").innerText()), "the new password is set");
+    await p.getByRole("button", { name: T(/^Save/) }).click(); await p.waitForTimeout(1500);
+    ok(T(/Password changed/).test(await p.locator("main").innerText()), "the new password is set");
     const again = await page("en");
     await again.goto(`${B}/login/`); await keycloak(again, "d.volkov@gorizont-trade.ru", "harbour-lantern-2026-k");
     await again.waitForURL(/\/trade\/$/, { timeout: 20000 }).catch(() => {});
@@ -78,8 +79,8 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
     const used = await page("en");
     await used.goto(link); await used.waitForTimeout(800);
     await used.fill("#password", "quay-cedar-2026-w"); await used.fill("#again", "quay-cedar-2026-w");
-    await used.getByRole("button", { name: /^Save/ }).click(); await used.waitForTimeout(1200);
-    ok(!/Password changed/.test(await used.locator("main").innerText()), "the link works once");
+    await used.getByRole("button", { name: T(/^Save/) }).click(); await used.waitForTimeout(1200);
+    ok(!T(/Password changed/).test(await used.locator("main").innerText()), "the link works once");
     ok(!p.errs.filter((e) => !/^4\d\d /.test(e)).length && !again.errs.length, `no page errors ${[...p.errs, ...again.errs].slice(0, 3).join(" | ")}`);
     for (const x of [p, again, used]) await x.context().close();
   }
@@ -90,28 +91,28 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
     await head.goto(`${B}/login/`); await keycloak(head, "m.petrov@customs.gov.ru", PW);
     await head.waitForURL(/\/customs\//, { timeout: 20000 }); await head.waitForTimeout(800);
     await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
-    await head.getByRole("button", { name: "Make the link" }).click(); await head.waitForTimeout(1500);
+    await head.getByRole("button", { name: T("Make the link") }).click(); await head.waitForTimeout(1500);
     const url = (await (await head.request.get(`${B}/api/customs/join-link`)).json()).url?.replace(/^https?:\/\/[^/]+/, B);
     ok(/\/join\/\?t=/.test(url ?? ""), "the head makes a link for colleagues to ask to join");
     const officer = await page("en");
     await officer.goto(url); await officer.waitForTimeout(1200);
     const joinText = await officer.locator("main").innerText();
-    ok(/Ask to join .+ on Sila/.test(joinText) && !/^On Sila\./m.test(joinText), "the colleague opens it: asking to join customs on Sila, in one heading");
+    ok(T(/Ask to join .+ on Sila/).test(joinText) && !T(/^On Sila\./m).test(joinText), "the colleague opens it: asking to join customs on Sila, in one heading");
     await officer.fill("#name", "Sergey Ivanov"); await officer.fill("#email", "s.ivanov@customs.gov.ru"); await officer.fill("#title", "Officer · inspection");
-    await officer.getByRole("button", { name: "Send the ask" }).click(); await officer.waitForTimeout(1500);
-    ok(/Check your e-mail/.test(await officer.locator("main").innerText()), "and is asked to confirm the address");
+    await officer.getByRole("button", { name: T("Send the ask") }).click(); await officer.waitForTimeout(1500);
+    ok(T(/Check your e-mail/).test(await officer.locator("main").innerText()), "and is asked to confirm the address");
     const confirm = await mailTo("s.ivanov@customs.gov.ru");
     await officer.goto(confirm); await officer.waitForTimeout(1500);
-    ok(/Your ask is sent/.test(await officer.locator("main").innerText()), "the address confirmed, the ask waits for a head");
+    ok(T(/Your ask is sent/).test(await officer.locator("main").innerText()), "the address confirmed, the ask waits for a head");
     await head.reload(); await head.waitForTimeout(1500);
-    const row = head.locator("li").filter({ hasText: "Sergey Ivanov" });
+    const row = head.locator("li").filter({ hasText: T("Sergey Ivanov") });
     ok(await row.count() > 0, "the head sees the ask");
-    await row.getByRole("button", { name: "Approve" }).click(); await head.waitForTimeout(2000);
+    await row.getByRole("button", { name: T("Approve") }).click(); await head.waitForTimeout(2000);
     const invite = await mailTo("s.ivanov@customs.gov.ru");
     ok(!!invite && invite !== confirm, "approved, Sila e-mails the officer to set the sign-in");
     await officer.goto(invite); await officer.waitForTimeout(1200);
     await officer.fill("#password", "salem-harbi-pass-2026"); await officer.fill("#again", "salem-harbi-pass-2026");
-    await officer.getByRole("button", { name: /^Accept$/ }).click();
+    await officer.getByRole("button", { name: T(/^Accept$/) }).click();
     await keycloak(officer, "s.ivanov@customs.gov.ru", "salem-harbi-pass-2026");
     await officer.waitForURL(/\/customs\//, { timeout: 20000 }).catch(() => {});
     ok(/\/customs\//.test(officer.url()), "and the officer signs in to customs");

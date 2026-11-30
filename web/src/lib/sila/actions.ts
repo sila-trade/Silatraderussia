@@ -22,7 +22,7 @@ import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
 import { dutyOnFiling } from "./filing";
-import { actName, actTo, advancePending, chargesOnImporter, shortAdviceOk, maturityFrom, adviceLine, adviceTotal, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDue, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, inDue, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
+import { actName, actTo, advancePending, chargesOnImporter, shortAdviceOk, maturityFrom, adviceLine, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, tenorText, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
@@ -579,8 +579,8 @@ function bankReleased(st: State, s: Shipment, a: Actor, ref: string, other?: str
   // (said to each as it reads it: the importer it is released to as "you", the agent it goes through as "you")
   const howFor = (p?: string) => {
     const i = !other && p === s.importer ? b("you", "вам") : b(imp.en, ruOf(imp)), forI = !other && p === s.importer ? b("you", "в вашу пользу") : b(imp.en, ruOf(imp));
-    return (tr ? orderBill(tr, s) : billOfTitle(s)) ? b(`endorsed the bill of lading to ${i.en}`, `индоссировал(а) коносамент в пользу ${ruOf(i)}`)
-      : agent ? b(`gave its release to ${p === s.agent ? "you" : agent.en} for ${forI.en}`, `выдал(а) разрешение на выпуск ${p === s.agent ? "вам" : ruOf(agent)} для ${ruOf(forI)}`) : fragment(msg("act.bankReleased.2", { forI: { text: forI } }));
+    return (tr ? orderBill(tr, s) : billOfTitle(s)) ? b(`endorsed the bill of lading to ${i.en}`, `коносамент индоссирован в пользу ${ruOf(i)}`)
+      : agent ? b(`gave its release to ${p === s.agent ? "you" : agent.en} for ${forI.en}`, `разрешение на выпуск выдано ${p === s.agent ? "вам" : ruOf(agent)} для ${ruOf(forI)}`) : fragment(msg("act.bankReleased.2", { forI: { text: forI } }));
   };
   const how = howFor();
   addEvent(s, now(), renderBi(msg("history.bankReleased.1", { bank: { text: bank }, how: { text: how }, ref: { code: `${refIn(ref)}` } })), bank, "release");
@@ -3115,7 +3115,7 @@ export function recordCreditCancel(st: State, a: Actor, shipId: string, cancelle
   c.outcome = { cancelled, at: now(), by: a.person, ...(ref.trim() ? { ref: ref.trim() } : {}) };
   addEvent(s, now(), b(cancelled ? `${bank.en} cancelled letter of credit ${k.ref} with ${seller.en}'s agreement${refIn(ref)}` : `${bank.en} recorded letter of credit ${k.ref} standing${refIn(ref)}`, cancelled ? `${ruOf(bank)} аннулировал аккредитив ${k.ref} с согласия ${ruOf(seller)}${refIn(ref)}` : `${ruOf(bank)} отметил, что аккредитив ${k.ref} остается в силе${refIn(ref)}`), nameOf(st, a), "banks");
   audit(st, a, wsOf(st, a.org), b(cancelled ? `Recorded letter of credit ${k.ref} cancelled on ${s.id}` : `Recorded letter of credit ${k.ref} standing on ${s.id}`, cancelled ? `Записана отмена аккредитива ${k.ref} по ${s.id}` : `Записано, что аккредитив ${k.ref} по ${s.id} действует`));
-  if (cancelled) { closeFile(st, s, a, c.reason, c.by, b(`${c.reason.en}. ${bank.en} cancelled letter of credit ${k.ref}${refIn(ref)}.`, `${ruOf(c.reason)}. ${ruOf(bank)} отменил(а) аккредитив ${k.ref}${ref ? `, номер ${ref}` : ""}.`)); return; }
+  if (cancelled) { closeFile(st, s, a, c.reason, c.by, b(`${c.reason.en}. ${bank.en} cancelled letter of credit ${k.ref}${refIn(ref)}.`, `${ruOf(c.reason)}. ${ruOf(bank)}: аккредитив ${k.ref} отменен${ref ? `, номер ${ref}` : ""}.`)); return; }
   const until = k.expiry ? edged(fragment(msg("lead.planOf.853", { approvedAt: { date: k.expiry } })), " ", "") : b("");
   for (const o of [s.importer, s.exporter].filter((x) => !!st.orgs[x]))
     notify(st, wsOf(st, o), o, msg("notice.recordCreditCancel.1", { credit: { docType: "LC", short: true }, ref: { code: `${k.ref}` }, file: { code: s.id } }), msg("notice.recordCreditCancel.2", { bank: { text: bank }, part2: { code: `${refIn(ref)}` }, until: { text: until } }), fileHref(wsOf(st, o), s.id), { mail: "decision" });
@@ -4288,7 +4288,7 @@ export function presentBankSet(st: State, a: Actor, shipId: string, setId: strin
   // a set without every document called for, or one Sila's pre-check found something in: the seller's call, on the
   // file, and the bank examines it as it would any presentation (UCP 600 Art. 14, 16; URC 522 Art. 12)
   const held = againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false);
-  if (held.length) goneAhead(st, s, a, "bank:present", held.map((r, i) => flag(`precheck_${i}`, `${r.label.en}: ${r.detail.en}`)));
+  if (held.length) goneAhead(st, s, a, "bank:present", held.map((r, i) => flag(`precheck_${i}`, `${r.label.en}: ${r.detail.en}`, `${ruOf(r.label)}: ${ruOf(r.detail)}`)));
   presentSet(st, a, s, set, through);
 }
 
@@ -4416,7 +4416,7 @@ export function presentAsTheyAre(st: State, a: Actor, shipId: string, withEbl = 
     need(eblReady(st, a.org) && eblReady(st, ebl.to), "not_verified", "An eBL passes only between companies Sila has verified", "Электронный коносамент передается только между компаниями, проверенными Sila");
     need(acceptTerms || rulebookAccepted(st.orgs[a.org]), "no_terms", "Accept Sila's eBL Rulebook first: your signature accepts it", "Сначала примите Правила электронного коносамента Sila: ваша подпись означает их принятие");
   }
-  if (due.held.length) goneAhead(st, s, a, "bank:present", due.held.map((r, i) => flag(`precheck_${i}`, `${r.label.en}: ${r.detail.en}`)));
+  if (due.held.length) goneAhead(st, s, a, "bank:present", due.held.map((r, i) => flag(`precheck_${i}`, `${r.label.en}: ${r.detail.en}`, `${ruOf(r.label)}: ${ruOf(r.detail)}`)));
   presentDocs(st, a, s, due.docs, false);
   if (ebl) transferEbl(st, a, shipId, ebl.doc, ebl.to, "", "", acceptTerms);
 }
@@ -4438,7 +4438,7 @@ function acceptedMaturity(st: State, s: Shipment, a: Actor, t: string, maturity?
   need(maturity, "no_maturity", "Give the accepted draft's maturity date", "Укажите дату платежа по акцептованной тратте");
   need(homeDay(maturity) >= homeDay(t), "maturity_past", "The draft matures on or after the day it is accepted", "Срок платежа по тратте — не ранее дня ее акцепта");
   const differs = maturityDiffers(st, s, maturity, t);
-  if (differs) goneAhead(st, s, a, "bank:maturity", [flag("maturity_differs", differs.en)]);
+  if (differs) goneAhead(st, s, a, "bank:maturity", [flag("maturity_differs", differs.en, ruOf(differs))]);
   // (kept on the act it is recorded with: every line that gives the maturity says the tenor's beside it)
   return differs ? { tenorDue: maturityFrom(st, s, t) } : {};
 }
@@ -4550,7 +4550,7 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
   // released to the importer itself: it hears it has the documents (and the goods), on the seller's word
   if (handed?.drawee && st.orgs[s.importer])
     notify(st, wsOf(st, s.importer), s.importer, msg("notice.bankAct.7", { bank: { text: bank }, file: { code: s.id } }),
-      msg("notice.bankAct.8", { seller: { org: s.exporter, owns: true }, pay: { key: handed.against ? "yes" : "no" }, due: { code: handed.against ? inDue(st, set, handed.against) : "" }, ref: { code: refIn(ref.trim()) }, goods: { key: s.bankHold?.bank === a.org ? "yes" : "no" } }),
+      msg("notice.bankAct.8", { seller: { org: s.exporter, owns: true }, pay: { key: handed.against ? "yes" : "no" }, due: { money: handed.against, currency: dueFrom(st, set)?.currency }, ref: { code: refIn(ref.trim()) }, goods: { key: s.bankHold?.bank === a.org ? "yes" : "no" } }),
       fileHref(wsOf(st, s.importer), s.id), { mail: "decision" });
   // released to the party the seller named: the importer hears the documents (and the goods) went elsewhere
   else if (handed && st.orgs[s.importer])
@@ -4587,19 +4587,19 @@ function adviceNotice(st: State, s: Shipment, set: BankSet, bank: Bi, again = fa
   if (!adv || !st.orgs[s.importer]) return;
   const da = s.payment === "cad" && s.collection === "da", lc = s.payment === "lc", seller = orgName(st, s.exporter);
   const docs = set.docs.map((id) => st.docs[id]).filter(Boolean);
-  const line = adviceLine(adv, bank), total = adviceTotal(adv), rq = requestName(s), ref = adv.ref ? ` ${adv.ref}` : "";
+  const line = adviceLine(adv, bank), rq = requestName(s), ref = adv.ref ? ` ${adv.ref}` : "";
   // (what came with it, by number, is on the file: the notice says who presented what, and what to do)
   const n = docs.length, tenor = da && s.collectionTerms?.tenor ? tenorText(s.collectionTerms.tenor) : undefined;
-  const intro = lc ? b(`${bank.en} took up ${owns(seller.en)} ${countOf("document", n).en} and sent its ${rq.en}${ref}.`, `${ruOf(bank)} принял(а) документы ${ruOf(seller)} (${ruOf(countOf("document", n))}) и направил(а) ${ruOf(rq)}${ref}.`)
-    : b(`${bank.en} presented ${owns(seller.en)} ${countOf("document", n).en} with its ${rq.en}${ref}${tenor ? `, the draft at ${tenor.en}` : ""}.`, `${ruOf(bank)} представил(а) документы ${ruOf(seller)} (${ruOf(countOf("document", n))}) вместе с ${ruOf(rq)}${ref}${tenor ? `, тратта со сроком ${ruOf(tenor)}` : ""}.`);
+  const intro = lc ? b(`${bank.en} took up ${owns(seller.en)} ${countOf("document", n).en} and sent its ${rq.en}${ref}.`, `${ruOf(bank)}: приняты документы ${ruOf(seller)} (${ruOf(countOf("document", n))}), направлено: ${ruOf(rq)}${ref}.`)
+    : b(`${bank.en} presented ${owns(seller.en)} ${countOf("document", n).en} with its ${rq.en}${ref}${tenor ? `, the draft at ${tenor.en}` : ""}.`, `${ruOf(bank)}: представлены документы ${ruOf(seller)} (${ruOf(countOf("document", n))}) вместе с ${ruOf(rq)}${ref}${tenor ? `, тратта со сроком ${ruOf(tenor)}` : ""}.`);
   // (financed by the bank: the importer signs its trust receipt, and pays nothing now)
   // (under a collection against payment, the bank pays for the documents)
   const fin = financedBy(s) ? s.financing : undefined, fa = fin?.answer;
-  const head = fin?.kind === "trust_receipt" ? lc ? fileTitle(s, renderBi(msg("title.adviceNotice.1", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { code: `${total}` } })))
-      : fileTitle(s, renderBi(msg("title.adviceNotice.2", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { code: `${total}` } })))
-    : lc ? fileTitle(s, renderBi(msg("title.adviceNotice.5", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { code: `${total}` } })))
-    : da ? fileTitle(s, renderBi(msg("title.adviceNotice.6", { bank: { text: bank }, total: { code: `${total}` } })))
-    : fileTitle(s, renderBi(msg("title.adviceNotice.7", { bank: { text: bank }, total: { code: `${total}` }, seller: { text: seller, owns: true } })));
+  const head = fin?.kind === "trust_receipt" ? lc ? fileTitle(s, renderBi(msg("title.adviceNotice.1", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { money: adv.amount, currency: adv.currency } })))
+      : fileTitle(s, renderBi(msg("title.adviceNotice.2", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { money: adv.amount, currency: adv.currency } })))
+    : lc ? fileTitle(s, renderBi(msg("title.adviceNotice.5", { bank: { text: bank }, seller: { text: seller, owns: true }, total: { money: adv.amount, currency: adv.currency } })))
+    : da ? fileTitle(s, renderBi(msg("title.adviceNotice.6", { bank: { text: bank }, total: { money: adv.amount, currency: adv.currency } })))
+    : fileTitle(s, renderBi(msg("title.adviceNotice.7", { bank: { text: bank }, total: { money: adv.amount, currency: adv.currency }, seller: { text: seller, owns: true } })));
   const by = fa?.due ? edged(fragment(msg("lead.planOf.785", { dueAt: { date: fa.due } })), " ", "") : b(""), fr = fa?.ref?.trim();
   const what = fin?.kind === "trust_receipt"
     ? fragment(msg("act.adviceNotice.1", { intro: { text: intro }, fr: { code: fr ? `${fr}` : "" }, bank: { text: bank }, by: { text: by } }))
@@ -4632,7 +4632,7 @@ export function sendAdvice(st: State, a: Actor, shipId: string, setId: string, f
   // refused, bank.ts payByOf; the owner, 31 October)
   need(!entered?.validUntil || !Number.isNaN(Date.parse(entered.validUntil)), "bad_day", "Give the day to pay by as a date", "Укажите срок оплаты в виде даты");
   const t = now(), due = dueFrom(st, set);
-  const doc = readDocument(s, "BANKADV", a.org, a.person, t, { source: "member", ...(entered ? {} : { extra: { total: set.amended?.amount ?? due?.total, currency: (due?.currency ?? s.currency ?? "USD").toUpperCase() } }) });
+  const doc = readDocument(s, "BANKADV", a.org, a.person, t, { source: "member", ...(entered ? {} : { extra: { total: set.amended?.amount ?? due?.total, currency: (due?.currency ?? s.currency ?? HOME.currency.code).toUpperCase() } }) });
   applyEntered(doc, entered);
   if (file) { doc.fingerprint = file.sha256 ?? digest(`${file.name}|${file.size}|${doc.id}`); doc.file = file; }
   const old = set.advice?.doc ? st.docs[set.advice.doc] : undefined;
@@ -4644,7 +4644,7 @@ export function sendAdvice(st: State, a: Actor, shipId: string, setId: string, f
   // under a collection the advice presents the documents to the importer (and again, on the seller's new terms)
   if (s.payment === "cad" && nextActs(s, set, st.bankSets).includes("presented")) return bankAct(st, a, s, set.id, "presented", doc.number ?? "");
   const bank = orgName(st, a.org);
-  addEvent(s, t, renderBi(msg(old ? "history.sendAdvice.new" : "history.sendAdvice.sent", { bank: { org: a.org }, request: { text: requestName(s), noun: true }, imp: { org: s.importer }, ref: { code: refIn(doc.number) }, total: { code: adviceTotal(set.advice) } }), { st }), bank, "banks");
+  addEvent(s, t, renderBi(msg(old ? "history.sendAdvice.new" : "history.sendAdvice.sent", { bank: { org: a.org }, request: { text: requestName(s), noun: true }, imp: { org: s.importer }, ref: { code: refIn(doc.number) }, total: { money: set.advice.amount, currency: set.advice.currency } }), { st }), bank, "banks");
   audit(st, a, "trade", renderBi(msg("audit.sendAdvice.1", { requestName: { text: requestName(s) }, id: { code: `${set.id}` }, number: { code: `${refIn(doc.number)}` } })));
   adviceNotice(st, s, set, bank, false, !!old);
 }
@@ -6209,7 +6209,7 @@ function checkLicence(st: State, p: Person) {
   const id = uid("KYB");
   st.verifications.unshift({ id, org: p.org, person: p.id, at: now(), state: "pending_review", evidence: [
     { label: b("Power of attorney to sign declarations", "Доверенность на подписание деклараций"), ok: null, note: fragment(msg("act.checkLicence.3", { trim: { code: `${p.licence ?? ""}` } })) },
-    { label: b("Added by", "Добавил(а)"), ok: true, note: renderBi(msg("act.checkLicence.2", { o: { text: o.short } })) },
+    { label: b("Added by", "Кем добавлено"), ok: true, note: renderBi(msg("act.checkLicence.2", { o: { text: o.short } })) },
   ] });
   p.checking = id;
   notify(st, "admin", OPERATOR, msg("notice.claimAccount.1"), msg("notice.checkLicence.1", { short: { text: o.short }, person: { text: p.name, owns: true } }), "/admin/verifications/");
@@ -6494,7 +6494,7 @@ export function closeAccount(st: State, a: Actor) {
   need(onTeam(st, a, a.person), "not_colleague", "That person isn't on your team", "Этого человека нет в вашей команде");
   leavesBehind(st, p, "own");
   seatEnds(st, p);
-  audit(st, a, wsOf(st, a.org), b("Deleted their account", "Удалил(а) свою учетную запись"), p.post);
+  audit(st, a, wsOf(st, a.org), b("Deleted their account", "Учетная запись удалена ее владельцем"), p.post);
 }
 
 /**
@@ -7015,9 +7015,9 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
     if (!s || s.cancelled || s.bankSettled || s.payment !== "cad" || s.collection !== "da" || set.acts?.at(-1)?.kind !== "accepted" || !matures || !set.to) continue;
     if (set.remindedAt && at - Date.parse(set.remindedAt) < again) continue;
     const left = Math.round((Date.parse(homeDay(matures)) - Date.parse(homeDay(new Date(at).toISOString()))) / DAY);
-    const due = collectionDue(st, set), href = (o: string) => `${fileHref(wsOf(st, o), s.id).replace("/shipment/?id=", "/bank-set/?id=")}&set=${set.id}`;
+    const due = collectionDueOf(st, set), href = (o: string) => `${fileHref(wsOf(st, o), s.id).replace("/shipment/?id=", "/bank-set/?id=")}&set=${set.id}`;
     if ((left === 7 || left === 1) && !set.atMaturity?.pay && st.orgs[s.importer]) {
-      notify(st, wsOf(st, s.importer), s.importer, msg("notice.remindDue.1", { d: { key: due ? "yes" : "no" }, due: { code: due ?? "" }, on: { date: matures }, file: { code: s.id } }),
+      notify(st, wsOf(st, s.importer), s.importer, msg("notice.remindDue.1", { d: { key: due ? "yes" : "no" }, due: { money: due?.amount, currency: due?.currency }, on: { date: matures }, file: { code: s.id } }),
         msg("notice.remindDue.2", { to: { org: set.to } }), href(s.importer), { mail: "reminder" });
       set.remindedAt = now();
     } else if (left <= 0) {
@@ -7309,7 +7309,7 @@ export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: 
   const named = (it: ChecklistItem): Bi => (s.checklist.some((i) => i.type === it.type && !i.question && !!i.doc) ? againName(it.type) : docOn(s, it.type));
   const line = (it: ChecklistItem): Bi => b(`${named(it).en}: ${bare(it.reason!.en)}`, `${named(it).ru ?? named(it).en}: ${bare(it.reason!.ru ?? it.reason!.en)}`);
   const what = (its: ChecklistItem[]): Bi => its.length === 1 ? b(`the ${lowerFirst(named(its[0]).en)}`, `«${ruOf(named(its[0]))}»`) : b(`${countOf("document", its.length).en}`, `${ruOf(countOf("document", its.length))}`);
-  const due = answerBy ? fmtDate(answerBy, "en") : "";
+  const due = answerBy ? fmtDate(answerBy, HOME.language) : "";
   // the importer and its broker, only: what was asked and by when; the supplier hears once the importer passes it on
   const issuers = [...new Set(items.map((i) => i.from).filter((x): x is string => !!x))].map((o) => orgName(st, o));
   for (const p of [s.importer, s.broker].filter((x, i, xs): x is string => !!x && xs.indexOf(x) === i)) {
@@ -8276,8 +8276,8 @@ export function resolveReview(st: State, a: Actor, id: string, value?: string) {
   recheck(st, s);
   const f = readField(r.field), name = DOC[d.type].name, o = orgName(st, a.org);
   const what = r.state === "corrected"
-    ? b(`${o.en} corrected the ${f.en} on the ${lowerFirst(name.en)}: ${v} (read as ${r.read})`, `${ruOf(o)} исправил(а) поле «${ruOf(f)}» в документе «${ruOf(name)}»: ${v} (считано как ${r.read})`)
-    : b(`${o.en} confirmed the ${f.en} on the ${lowerFirst(name.en)}: ${v}`, `${ruOf(o)} подтвердил(а) поле «${ruOf(f)}» в документе «${ruOf(name)}»: ${v}`);
+    ? b(`${o.en} corrected the ${f.en} on the ${lowerFirst(name.en)}: ${v} (read as ${r.read})`, `${ruOf(o)}: поле «${ruOf(f)}» в документе «${ruOf(name)}» исправлено: ${v} (считано как ${r.read})`)
+    : b(`${o.en} confirmed the ${f.en} on the ${lowerFirst(name.en)}: ${v}`, `${ruOf(o)}: поле «${ruOf(f)}» в документе «${ruOf(name)}» подтверждено: ${v}`);
   addEvent(s, now(), what, nameOf(st, a));
   tellParties(st, s, a.org, fileTitle(s, renderBi(msg("title.confirmField.1", { field: { text: f } }))), what);
   audit(st, a, wsOf(st, a.org), what);

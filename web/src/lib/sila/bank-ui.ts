@@ -206,7 +206,7 @@ export const BANK_SET_UI = {
   issuedBy: b("Issued by", "Выдан"),
   issuingBank: b("Issuing bank", "Банк-эмитент"),
   latestShipment: b("Latest shipment", "Последняя дата отгрузки"),
-  madeBy: b("Made by", "Составил(а)"),
+  madeBy: b("Made by", "Кем составлено"),
   makeASet: b("Make a set", "Составить комплект"),
   makeAnother: b("Make another", "Составить еще один"),
   makeTheSet: b("Make the set", "Составить комплект"),

@@ -3,53 +3,53 @@
 // (Rospotrebnadzor for food, Minpromtorg for conformity), its ports and rules are the product's own.
 const { num } = require("./docs.cjs");
 
-const SILA = { name: "Lyudmila Sokolova", email: "l.sokolova@sila.example", username: "admin" };
+const SILA = { name: "Людмила Соколова", email: "l.sokolova@sila.example", username: "admin" };
 
 /** People Sila (or a head of post) brings in: customs, the agencies */
 const CUSTOMS = {
-  spbHead: { name: "Stepan Gusev", email: "s.gusev@customs.example", title: "Head of Saint Petersburg customs", post: "spb" },
-  spbOfficer: { name: "Andrey Vasiliev", email: "a.vasiliev@customs.example", title: "Inspection officer" },
-  spbValuer: { name: "Raisa Fadeeva", email: "r.fadeeva@customs.example", title: "Valuation officer" },
-  spbLeaver: { name: "Taras Morozov", email: "t.morozov@customs.example", title: "Inspection officer" },
-  airportHead: { name: "Mikhail Kondratiev", email: "m.kondratiev@customs.example", title: "Head of airport cargo customs", post: "airport" },
-  airportOfficer: { name: "Darya Shamshina", email: "d.shamshina@customs.example", title: "Air cargo officer" },
-  borderHead: { name: "Nikita Antonov", email: "n.antonov@customs.example", title: "Head of the Verkhny Lars road crossing customs post", post: "verkhny_lars" },
-  novorossiyskHead: { name: "Konstantin Belov", email: "k.belov@customs.example", title: "Head of Novorossiysk Port customs", post: "novorossiysk" },
-  desk: { name: "Natalia Morozova", email: "n.morozova@customs.example", title: "Risk analyst, pre-arrival desk", post: "" },
+  spbHead: { name: "Степан Гусев", email: "s.gusev@customs.example", title: "Начальник Санкт-Петербургской таможни", post: "spb" },
+  spbOfficer: { name: "Андрей Васильев", email: "a.vasiliev@customs.example", title: "Инспектор" },
+  spbValuer: { name: "Раиса Фадеева", email: "r.fadeeva@customs.example", title: "Инспектор отдела контроля таможенной стоимости" },
+  spbLeaver: { name: "Тарас Морозов", email: "t.morozov@customs.example", title: "Инспектор" },
+  airportHead: { name: "Михаил Кондратьев", email: "m.kondratiev@customs.example", title: "Начальник таможенного поста Аэропорт Шереметьево (грузовой)", post: "airport" },
+  airportOfficer: { name: "Дарья Шамшина", email: "d.shamshina@customs.example", title: "Инспектор, авиагрузы" },
+  borderHead: { name: "Никита Антонов", email: "n.antonov@customs.example", title: "Начальник таможенного поста МАПП Верхний Ларс", post: "verkhny_lars" },
+  novorossiyskHead: { name: "Константин Белов", email: "k.belov@customs.example", title: "Начальник таможенного поста Новороссийский морской порт", post: "novorossiysk" },
+  desk: { name: "Наталья Морозова", email: "n.morozova@customs.example", title: "Специалист по анализу рисков, предварительное информирование", post: "" },
 };
 const AGENCIES = {
-  rsn: { org: "Rospotrebnadzor", name: "Yuri Grishin", email: "y.grishin@rsn.example", title: "Imported food control" },
-  rpn: { org: "Minpromtorg", name: "Ksenia Rodionova", email: "k.rodionova@rpn.example", title: "EAEU conformity" },
+  rsn: { org: "Rospotrebnadzor", name: "Юрий Гришин", email: "y.grishin@rsn.example", title: "Контроль ввозимой пищевой продукции" },
+  rpn: { org: "Minpromtorg", name: "Ксения Родионова", email: "k.rodionova@rpn.example", title: "Оценка соответствия ЕАЭС" },
 };
 /** The banks the importers work with: each named by its trade finance e-mail when the importer shares a file with it */
 const BANKS = {
-  gorizont: { name: "VTB Bank", email: "tradefinance@vtb.example", officer: "Marina Fadeeva" },
-  cbr: { name: "Alfa-Bank", email: "collections@alfabank.example", officer: "Yuri Matveev" },
+  gorizont: { name: "Банк ВТБ", email: "tradefinance@vtb.example", officer: "Марина Фадеева" },
+  cbr: { name: "Alfa-Bank", email: "collections@alfabank.example", officer: "Юрий Матвеев" },
 };
 
 /** The companies that register themselves, each with its people */
 const KOLOS = {
-  kind: /Trading company/, name: "Kolos Foods LLC", nameRu: "ООО «Колос Фудс»", cr: "1127847445120", city: "Saint Petersburg", email: "info@kolosfoods.example",
-  person: "Anatoly Rumyantsev", role: "General manager", personEmail: "a.rumyantsev@kolosfoods.example",
-  colleague: { name: "Sofia Mansurova", email: "s.mansurova@kolosfoods.example", title: "Logistics coordinator" },
+  kind: /Trading company/, name: "Kolos Foods LLC", nameRu: "ООО «Колос Фудс»", cr: "1127847445120", city: "Санкт-Петербург", email: "info@kolosfoods.example",
+  person: "Анатолий Румянцев", role: "Генеральный директор", personEmail: "a.rumyantsev@kolosfoods.example",
+  colleague: { name: "Софья Мансурова", email: "s.mansurova@kolosfoods.example", title: "Координатор по логистике" },
   color: "#1f6f43", addr: ["Promyshlennaya ulitsa 15", "Saint Petersburg, Russia"],
 };
 const PROSTOR = {
-  kind: /Trading company/, name: "Prostor Office Systems Co.", nameRu: "ООО «Простор Офисные Системы»", cr: "1127847389217", city: "Kotlyakovo", email: "info@prostoroffice.example",
-  person: "Boris Kotov", role: "Managing partner", personEmail: "b.kotov@prostoroffice.example",
-  colleague: { name: "Anna Savelyeva", email: "a.savelyeva@prostoroffice.example", title: "Purchasing manager" },
+  kind: /Trading company/, name: "Prostor Office Systems Co.", nameRu: "ООО «Простор Офисные Системы»", cr: "1127847389217", city: "Котляково", email: "info@prostoroffice.example",
+  person: "Борис Котов", role: "Управляющий партнер", personEmail: "b.kotov@prostoroffice.example",
+  colleague: { name: "Анна Савельева", email: "a.savelyeva@prostoroffice.example", title: "Менеджер по закупкам" },
   color: "#2f4d8c", addr: ["Kotlyakovskaya ulitsa 9", "Moscow, Russia"],
 };
 const BROKER = {
-  kind: /Customs brokerage/, name: "Mytishchi Customs Clearance", nameRu: "ООО «Мытищи Таможенное Оформление»", cr: "1127847512944", city: "Saint Petersburg", email: "office@mytishchiclear.example", licence: "CB-2026-0612",
-  person: "Grigory Shatalov", role: "Authorised signatory", personEmail: "grigory@mytishchiclear.example",
-  clerk: { name: "Alexey Belousov", email: "alexey@mytishchiclear.example", title: "Declarations clerk" },
+  kind: /Customs brokerage/, name: "Mytishchi Customs Clearance", nameRu: "ООО «Мытищи Таможенное Оформление»", cr: "1127847512944", city: "Санкт-Петербург", email: "office@mytishchiclear.example", licence: "CB-2026-0612",
+  person: "Григорий Шаталов", role: "Уполномоченный подписант", personEmail: "grigory@mytishchiclear.example",
+  clerk: { name: "Алексей Белоусов", email: "alexey@mytishchiclear.example", title: "Специалист по декларированию" },
   color: "#7a4b1c", addr: ["Moskovsky prospekt 14, office 3", "Saint Petersburg, Russia"],
 };
 /** A client the broker brings in: it registers from the broker's invitation */
 const MAYAK = {
-  name: "Mayak Electrical Trading Co.", nameRu: "ООО «Маяк Электро Трейдинг»", cr: "1127847401388", city: "Kolpino", email: "info@mayakelectro.example",
-  person: "Yakov Matveenko", role: "Owner", personEmail: "y.matveenko@mayakelectro.example", color: "#8a1f2d", addr: ["Izhorsky zavod promzona 3", "Kolpino, Saint Petersburg, Russia"],
+  name: "Mayak Electrical Trading Co.", nameRu: "ООО «Маяк Электро Трейдинг»", cr: "1127847401388", city: "Колпино", email: "info@mayakelectro.example",
+  person: "Яков Матвеенко", role: "Владелец", personEmail: "y.matveenko@mayakelectro.example", color: "#8a1f2d", addr: ["Izhorsky zavod promzona 3", "Kolpino, Saint Petersburg, Russia"],
 };
 
 /** The four imports and their parties abroad */
@@ -60,8 +60,8 @@ const RICE = {
     bank: { name: "Haryana Merchants Bank Ltd., Karnal branch", bic: "HRMBINBB", account: "5021 0000 4471 23" } },
   forwarder: { name: "Westcoast Freight Forwarders Pvt. Ltd.", email: "ops@westcoastfreight.example", country: "IN", contact: "Anil Deshpande", role: "Operations manager", color: "#0f5f7a",
     addr: ["Office 402, Seawoods Grand Central", "Navi Mumbai 400706, India"], reg: "U63090MH2011PTC215880" },
-  pol: "Nhava Sheva (JNPT)", pod: "Saint Petersburg", place: "Nhava Sheva", incoterm: "CFR Saint Petersburg", currency: "USD",
-  lines: [{ desc: "Basmati rice 1121, steam, 25 kg PP bags", hs: "1006309809", qty: 24000, unit: "kg", price: 1.18, origin: "IN", packages: 960, net: 24000, gross: 24288, batch: "SAA-2609-B14", producedDays: -24, expiresDays: 700 }],
+  pol: "Nhava Sheva (JNPT)", pod: "Saint Petersburg", place: "Nhava Sheva", incoterm: "CFR Saint Petersburg", currency: "RUB",
+  lines: [{ desc: "Basmati rice 1121, steam, 25 kg PP bags", hs: "1006309809", qty: 24000, unit: "kg", price: 94.4, origin: "IN", packages: 960, net: 24000, gross: 24288, batch: "SAA-2609-B14", producedDays: -24, expiresDays: 700 }],
   // the forwarder's agent at Saint Petersburg, who issues the delivery order for its house bill there
   agent: { name: "Neva Bridge Shipping Agencies", email: "do@nevabridge.example", contact: "Leonid Morozov", color: "#1d5c63", addr: ["Saint Petersburg, Gate 1, Office 7", "Russia"] },
   vessel: "MAERSK KENSINGTON", voyage: "641W", container: "MRKU5308411", seal: "IN7781204", bl: "WCFF2609881", booking: "WCFF-BK-9881",
@@ -74,12 +74,12 @@ const DESKS = {
   forwarder: { name: "Pearl Delta Logistics Co., Ltd.", email: "docs@pearldelta.example", country: "CN", contact: "Liang Wei", role: "Documentation", color: "#215c99",
     addr: ["Room 1806, Poly International Plaza", "Haizhu District, Guangzhou 510308, China"] },
   agent: { name: "Kronshtadt Marine Agencies", email: "do@kronshtadtmarine.example", contact: "Filipp Shamshin" },
-  pol: "Nansha, Guangzhou", pod: "Saint Petersburg", place: "Nansha", incoterm: "FOB Nansha", currency: "USD",
+  pol: "Nansha, Guangzhou", pod: "Saint Petersburg", place: "Nansha", incoterm: "FOB Nansha", currency: "RUB",
   lines: [
-    { desc: "Steel office desk, 160 x 80 cm, walnut top", hs: "9403105100", qty: 120, unit: "pcs", price: 96, origin: "CN", packages: 120, net: 4080, gross: 4440 },
-    { desc: "Mesh task chair with lumbar support", hs: "9401390000", qty: 240, unit: "pcs", price: 34, origin: "CN", packages: 240, net: 2880, gross: 3216 },
+    { desc: "Steel office desk, 160 x 80 cm, walnut top", hs: "9403105100", qty: 120, unit: "pcs", price: 7680, origin: "CN", packages: 120, net: 4080, gross: 4440 },
+    { desc: "Mesh task chair with lumbar support", hs: "9401390000", qty: 240, unit: "pcs", price: 2720, origin: "CN", packages: 240, net: 2880, gross: 3216 },
   ],
-  lc: { ref: "GB-ILC-26-007318", bank: "VTB Bank", latestDays: 10, expiryDays: 30 },
+  lc: { ref: "GB-ILC-26-007318", bank: "Банк ВТБ", latestDays: 10, expiryDays: 30 },
   vessel: "COSCO NEBULA", voyage: "071W", container: "CSNU6184409", seal: "PD5120771", bl: "PDLNSA2605120", booking: "PDL-BK-265120",
 };
 const DAIRY = {
@@ -89,10 +89,10 @@ const DAIRY = {
     bank: { name: "Thrace Commercial Bank, Lüleburgaz branch", bic: "TRCBTRIS", account: "TR33 0006 1005 1978 6457 8413 26" } },
   forwarder: { name: "Anadolu Overland Transport Ltd. Şti.", email: "ops@anadoluoverland.example", country: "TR", contact: "Murat Kaya", role: "Dispatch",
     addr: ["Hadımköy Logistics Centre, Block C", "34555 Istanbul, Türkiye"], color: "#5b3a8a" },
-  pol: "Lüleburgaz", pod: "Verkhny Lars road crossing", place: "Lüleburgaz", incoterm: "DAP Verkhny Lars", currency: "EUR",
+  pol: "Lüleburgaz", pod: "Verkhny Lars road crossing", place: "Lüleburgaz", incoterm: "DAP Verkhny Lars", currency: "RUB",
   lines: [
-    { desc: "UHT full cream milk, 1 L cartons, 12 per case", hs: "0401209109", qty: 1800, unit: "case", price: 9.4, origin: "TR", packages: 1800, net: 21600, gross: 23400, batch: "TS-UHT-2609-31", producedDays: -6, expiresDays: 174 },
-    { desc: "Processed cheese triangles, 120 g, 48 per case", hs: "0406303100", qty: 400, unit: "case", price: 23.5, origin: "TR", packages: 400, net: 2304, gross: 2720, batch: "TS-PC-2609-07", producedDays: -9, expiresDays: 265 },
+    { desc: "UHT full cream milk, 1 L cartons, 12 per case", hs: "0401209109", qty: 1800, unit: "case", price: 864.8, origin: "TR", packages: 1800, net: 21600, gross: 23400, batch: "TS-UHT-2609-31", producedDays: -6, expiresDays: 174 },
+    { desc: "Processed cheese triangles, 120 g, 48 per case", hs: "0406303100", qty: 400, unit: "case", price: 2162, origin: "TR", packages: 400, net: 2304, gross: 2720, batch: "TS-PC-2609-07", producedDays: -9, expiresDays: 265 },
   ],
   truck: "39 AFK 418", cmr: "AOT-CMR-26-31877",
 };
@@ -103,10 +103,10 @@ const BREAKERS = {
     bank: { name: "Rheinische Handelsbank AG, Cologne", bic: "RHHBDEFF", account: "DE89 3704 0044 0532 0130 00" } },
   forwarder: { name: "Hanseatic Air Freight GmbH", email: "airexport@hanseaticair.example", country: "DE", contact: "Jonas Becker", role: "Air export",
     addr: ["Cargo City Süd, Building 639", "60549 Frankfurt am Main, Germany"], color: "#0e5a6b" },
-  pol: "Frankfurt (FRA)", pod: "Sheremetyevo Airport", place: "Frankfurt", incoterm: "FCA Frankfurt Airport", currency: "EUR",
+  pol: "Frankfurt (FRA)", pod: "Sheremetyevo Airport", place: "Frankfurt", incoterm: "FCA Frankfurt Airport", currency: "RUB",
   lines: [
-    { desc: "Miniature circuit breaker, 2-pole, 32 A, type C", hs: "8536201007", qty: 3000, unit: "pcs", price: 6.4, origin: "DE", model: "RW-MCB-2P32C", packages: 30, net: 690, gross: 760 },
-    { desc: "LED floodlight, 150 W, IP66", hs: "9405420039", qty: 400, unit: "pcs", price: 41.5, origin: "DE", model: "RW-FL150", packages: 40, net: 1180, gross: 1310 },
+    { desc: "Miniature circuit breaker, 2-pole, 32 A, type C", hs: "8536201007", qty: 3000, unit: "pcs", price: 588.8, origin: "DE", model: "RW-MCB-2P32C", packages: 30, net: 690, gross: 760 },
+    { desc: "LED floodlight, 150 W, IP66", hs: "9405420039", qty: 400, unit: "pcs", price: 3818, origin: "DE", model: "RW-FL150", packages: 40, net: 1180, gross: 1310 },
   ],
   collection: { bank: "Alfa-Bank" },
   flight: "LH 8436", awb: "020-48831274",

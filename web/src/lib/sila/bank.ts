@@ -3,7 +3,7 @@ import { type Bi, lowerFirst, listIn, ruOf, upperFirst } from "../i18n";
 import { CARRIAGE_TYPES, DOC_GROUPS, docOn, incotermOf, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
 import { addDays, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
 import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
-import { fmtAmount, fmtDate, fmtMoney, homeDay, homeDays } from "../format";
+import { fmtDate, fmtMoney, homeDay, homeDays } from "../format";
 import { nowIso } from "./env";
 import { PERIODS } from "./periods";
 import { HOME } from "./home";
@@ -335,7 +335,6 @@ export type TermRow = { label: Bi; ok: boolean | null; detail: Bi; docs: string[
 export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs" | "shipments">>, s: Shipment, set?: { docs: string[]; at: string }): TermRow[] {
   const k = creditOf(st, s);
   if (!k && !set) return [];
-  const fmt = (n: number) => fmtAmount(n, k?.currency ?? s.currency ?? "", "en");
   const pick = (t: DocType) => (set ? set.docs.map((id) => st.docs[id]).find((d) => d?.type === t) : docOf(st, s, t));
   const inv = pick("INV");
   const tr = TRANSPORT.map(pick).find(Boolean);
@@ -357,13 +356,13 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   if (k?.amount !== undefined) rows.push(!inv
     ? { label: b("Amount", "Сумма"), ok: null, detail: b("Waiting for the invoice", "Ожидается инвойс"), docs: [] }
     : ic !== k.currency
-      ? { label: b("Amount", "Сумма"), ok: false, detail: renderBi(msg("bankRules.amount.currency", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${k.currency}` } })), docs: [inv.id, k.doc] }
+      ? { label: b("Amount", "Сумма"), ok: false, detail: renderBi(msg("bankRules.amount.currency", { total: { money: inv.total ?? 0, currency: ic }, cur: { code: `${k.currency}` } })), docs: [inv.id, k.doc] }
       : !drawn.length
-      ? { label: b("Amount", "Сумма"), ok: (inv.total ?? 0) <= creditCeiling(k)! + 0.005, detail: renderBi(msg("bankRules.amount.within", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${k.currency}` }, amount: { code: fmt(k.amount) }, tol: { code: k.tolerance ? `${k.tolerance}` : "" } })), docs: [inv.id, k.doc] }
+      ? { label: b("Amount", "Сумма"), ok: (inv.total ?? 0) <= creditCeiling(k)! + 0.005, detail: renderBi(msg("bankRules.amount.within", { total: { money: inv.total ?? 0, currency: ic }, amount: { money: k.amount, currency: k.currency }, tol: { code: k.tolerance ? `${k.tolerance}` : "" } })), docs: [inv.id, k.doc] }
       // (drawn on the importer's other files too: what they draw comes off it, partial shipments, UCP 600 Art. 31 a)
       : { label: b("Amount", "Сумма"), ok: (inv.total ?? 0) <= left + 0.005,
-        detail: renderBi(msg("bankRules.amount.drawn", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${k.currency}` }, amount: { code: fmt(k.amount) }, tol: { code: k.tolerance ? `${k.tolerance}` : "" },
-          drawn: { code: fmt(drawnSum) }, on: { code: drawnOn }, left: { code: fmt(left) } })), docs: [inv.id, k.doc] });
+        detail: renderBi(msg("bankRules.amount.drawn", { total: { money: inv.total ?? 0, currency: ic }, amount: { money: k.amount, currency: k.currency }, tol: { code: k.tolerance ? `${k.tolerance}` : "" },
+          drawn: { money: drawnSum, currency: k.currency }, on: { code: drawnOn }, left: { money: left, currency: k.currency } })), docs: [inv.id, k.doc] });
   // a credit drawn on more than one file: one that allows partial shipments (field 43P; unstated, it does)
   if (lc && k && others.length) rows.push({ label: b("Partial shipments", "Частичные отгрузки"), ok: k.partials,
     detail: k.partials ? renderBi(msg("bankRules.partials.allowed", { ref: { code: `${k.ref}` }, files: { list: others.map((x) => ({ code: x.file })), join: "bare" } }))
@@ -573,15 +572,21 @@ export const maturityOf = (set: Pick<BankSet, "acts">) => set.acts?.find((x) => 
 
 /** What a collection asks the importer to pay: the draft's amount, else the invoice's, as the documents in the set state
  * it; or the amount the seller's new terms ask, once it gave them. */
-export function collectionDue(st: Pick<State, "docs">, set: Pick<BankSet, "docs"> & { amended?: BankSet["amended"]; advice?: BankSet["advice"] }): string {
+export function collectionDueOf(st: Pick<State, "docs">, set: Pick<BankSet, "docs"> & { amended?: BankSet["amended"]; advice?: BankSet["advice"] }): { amount: number; currency: string | undefined } | undefined {
   // the bank's advice states what it asks; before it, what the documents (or the seller's new terms) ask
-  if (set.advice) return money(set.advice.currency, set.advice.amount);
+  if (set.advice) return { amount: set.advice.amount, currency: set.advice.currency };
   const docs = set.docs.map((id) => st.docs[id]).filter((d): d is Doc => !!d && d.total !== undefined);
   const d = docs.find((x) => x.type === "BOE") ?? docs.find((x) => x.type === "INV");
   const total = set.amended?.amount ?? d?.total;
-  return total !== undefined ? fmtMoney(total, d?.currency, "en") : "";
+  return total !== undefined ? { amount: total, currency: d?.currency } : undefined;
 }
-export const money = (currency: string, n: number) => fmtMoney(n, currency, "en");
+/** The same, in words: "USD 46,200", "46 200 USD". */
+export const collectionDue = (st: Pick<State, "docs">, set: Pick<BankSet, "docs"> & { amended?: BankSet["amended"]; advice?: BankSet["advice"] }): Bi | undefined => {
+  const x = collectionDueOf(st, set);
+  return x ? money(x.currency, x.amount) : undefined;
+};
+/** An amount with its currency, each language writing it its own way (format.ts fmtMoney): "USD 46,200", "46 200 USD". */
+export const money = (currency: string | undefined, n: number): Bi => b(fmtMoney(n, currency, "en"), fmtMoney(n, currency, "ru"));
 /** The bank's request to the importer, as practice names it: for payment, or (against acceptance) for acceptance of the draft. */
 /**
  * What the importer's bank sends it on the documents, as the bank names it: its request for payment (or for acceptance of
@@ -607,13 +612,13 @@ export const requestName = (s: Pick<Shipment, "payment" | "collection"> & Partia
 export const payByOf = (iso?: string): Bi => !iso ? b("") : homeDay(iso) < homeDay(nowIso())
   ? edged(fragment(msg("bankRules.payByOf.1", { iso: { date: iso } })), " ", "")
   : edged(fragment(msg("lead.planOf.785", { dueAt: { date: iso } })), " ", "");
-/** What the bank's request asks, in one line: "USD 50,000". */
-export const adviceTotal = (a: Advice): string => money(a.currency, a.amount);
+/** What the bank's request asks, in one line: "USD 50,000", "50 000 USD". */
+export const adviceTotal = (a: Advice): Bi => money(a.currency, a.amount);
 /** The advice in one sentence, for the importer: what it asks, by when, and that it is paid through the bank itself (in
  * Russian, in the polite "вы", as Sila addresses every reader). */
 export function adviceLine(a: Advice, bank: Bi): Bi {
   const by = payByOf(a.payBy);
-  return renderBi(msg("bankRules.adviceLine.1", { adviceTotal: { code: `${adviceTotal(a)}` }, by: { text: by }, bank: { text: bank } }));
+  return renderBi(msg("bankRules.adviceLine.1", { adviceTotal: { money: a.amount, currency: a.currency }, by: { text: by }, bank: { text: bank } }));
 }
 
 /**
@@ -623,7 +628,7 @@ export function adviceLine(a: Advice, bank: Bi): Bi {
  * bank examines no amounts (URC 522 Art. 12), and a draft below the invoice can be right (a part paid in advance, a
  * discount) or a slip, which only the parties can say. The seller's new terms ask their own amount, so none then.
  */
-export function askVsInvoice(st: Pick<State, "docs">, s: Pick<Shipment, "collectionTerms">, set: Pick<BankSet, "docs"> & { amended?: BankSet["amended"]; advice?: BankSet["advice"] }): { asked: string; invoiced: string } | undefined {
+export function askVsInvoice(st: Pick<State, "docs">, s: Pick<Shipment, "collectionTerms">, set: Pick<BankSet, "docs"> & { amended?: BankSet["amended"]; advice?: BankSet["advice"] }): { asked: Bi; invoiced: Bi } | undefined {
   if (set.amended) return undefined;
   const docs = set.docs.map((id) => st.docs[id]).filter((d): d is Doc => !!d);
   const invs = docs.filter((d) => d.type === "INV" && d.total !== undefined);
@@ -660,21 +665,19 @@ export function unpaidInstruction(set: Pick<BankSet, "acts" | "instruction">) {
   const given = set.instruction.after !== undefined ? set.instruction.after > set.acts!.lastIndexOf(advised) : set.instruction.at >= advised.at;
   return given ? set.instruction : undefined;
 }
-/** An amount in the currency the documents ask it in: "USD 45,000". */
-export const inDue = (st: Pick<State, "docs">, set: Pick<BankSet, "docs">, n: number) => fmtMoney(n, dueFrom(st, set)?.currency, "en");
 /**
  * The seller's instruction on unpaid documents, in words, as the bank acts on it: "present the documents again for
  * USD 45,000", "release the documents and the goods consigned to it to Gorizont Trade, against payment of USD 40,000".
  */
 export function instructionWhat(st: Pick<State, "docs">, s: Pick<Shipment, "bankHold">, set: Pick<BankSet, "docs" | "acts" | "to">, ins: NonNullable<BankSet["instruction"]>): Bi {
   const dishonoured = unpaidAdvice(set)?.kind === "dishonoured", goods = !!s.bankHold && s.bankHold.bank === set.to;
-  const amt = ins.amount !== undefined ? inDue(st, set, ins.amount) : "", against = ins.against !== undefined ? inDue(st, set, ins.against) : "";
+  const cur = dueFrom(st, set)?.currency, amt = ins.amount, against = ins.against;
   switch (ins.kind) {
     case "hold": return dishonoured ? b("hold the accepted draft while the importer may still pay it", "держать акцептованную тратту, пока импортер еще может ее оплатить") : b("hold the documents while the importer may still pay", "держать документы, пока импортер еще может заплатить");
     case "return": return dishonoured ? b("return the accepted draft", "вернуть акцептованную тратту") : b("return the documents", "вернуть документы");
     case "protest": return dishonoured ? b("have the accepted draft protested and return it", "опротестовать акцептованную тратту и вернуть ее") : b("have the draft protested and return the documents", "опротестовать тратту и вернуть документы");
-    case "amend": return fragment(msg("bankRules.instructionWhat.2", { amt: { key: amt ? "yes" : "no" }, amt2: { code: amt ? `${amt}` : "" }, waiveCharges2: { key: ins.waiveCharges ? "yes" : "no" } }));
-    case "deliver": return fragment(msg("bankRules.instructionWhat.3", { against: { key: against ? "yes" : "no" }, goods: { key: goods ? "yes" : "no" }, to: { code: `${ins.to}` }, against2: { code: `${against}` } }));
+    case "amend": return fragment(msg("bankRules.instructionWhat.2", { amt: { key: amt !== undefined ? "yes" : "no" }, amt2: { money: amt, currency: cur }, waiveCharges2: { key: ins.waiveCharges ? "yes" : "no" } }));
+    case "deliver": return fragment(msg("bankRules.instructionWhat.3", { against: { key: against !== undefined ? "yes" : "no" }, goods: { key: goods ? "yes" : "no" }, to: { code: `${ins.to}` }, against2: { money: against, currency: cur } }));
   }
 }
 /** The seller's instruction on goods consigned to the bank, once its collection ended unpaid, as the bank acts on it

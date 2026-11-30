@@ -3,6 +3,7 @@
 // when this run began: the days the suites enter count from it
 // a company's INN for a test registration: ten digits from its OGRN, with the check digit the Federal Tax Service's
 // numbering gives (weights 2, 4, 10, 3, 5, 9, 4, 6, 8; the sum mod 11 mod 10)
+const { T, K } = require("./ru.cjs");
 const innFor = (ogrn) => {
   const base = `78${String(ogrn).replace(/\D/g, "").slice(-7)}`.padStart(9, "0");
   const w = [2, 4, 10, 3, 5, 9, 4, 6, 8];
@@ -35,8 +36,8 @@ async function keycloakImpl(p, user, pw) {
  * mailbox), unless they typed one a little while ago in this browser.
  */
 async function signHereImpl(p, secret, button) {
-  const sd = p.getByLabel("Review and sign");
-  await sd.getByText(/^(Sign in again|Password confirmed at .+|Code confirmed at .+|Your full name|Your full name and the code Sila e-mailed)$/).first().waitFor({ timeout: 10000 });
+  const sd = p.getByLabel(T("Review and sign"));
+  await sd.getByText(T(/^(Sign in again|Password confirmed at .+|Code confirmed at .+|Your full name|Your full name and the code Sila e-mailed)$/)).first().waitFor({ timeout: 10000 });
   // the panel is drawn on the screen, not inside a card of the page (a frosted card clips a fixed panel to itself)
   const box = await sd.boundingBox(), vh = p.viewportSize()?.height;
   if (box && vh && Math.abs(box.height - vh) > 2) throw new Error(`the signing panel is drawn inside the page: ${Math.round(box.height)}px of the screen's ${vh}`);
@@ -49,10 +50,10 @@ async function signHereImpl(p, secret, button) {
   const code = sd.locator("#sign-code");
   if (await code.count()) await code.fill(await mailedCode(p));
   await sd.locator("input[type=checkbox]").check();
-  const confirm = button ? sd.getByRole("button", { name: button }) : sd.getByRole("button").last();
+  const confirm = button ? sd.getByRole("button", { name: T(button)}) : sd.getByRole("button").last();
   // signed in again a little while ago in this session (on a link, the code typed in this browser): the statement
   // signs without the sign-in window
-  if ((await name.count()) || (await sd.getByText(/^(Password|Code) confirmed at/).count())) await confirm.click();
+  if ((await name.count()) || (await sd.getByText(T(/^(Password|Code) confirmed at/)).count())) await confirm.click();
   else {
     const [win] = await Promise.all([p.context().waitForEvent("page", { timeout: 15000 }), confirm.click()]);
     await keycloakImpl(win, null, secret);
@@ -106,7 +107,7 @@ const dotted = (hs) => hs.replace(/^(\d{4})(\d{2})(\d{3})(\d)$/, "$1 $2 $3 $4");
 async function pickGoodsImpl(p, codes, id = "goods-search") {
   for (const c of codes) {
     await p.fill(`#${id}`, c);
-    const row = p.locator("ul[aria-label] button").filter({ hasText: dotted(c) }).first();
+    const row = p.locator("ul[aria-label] button").filter({ hasText: T(dotted(c))}).first();
     await row.waitFor({ timeout: 20000 });
     await row.click(); await p.waitForTimeout(150);
   }
@@ -117,12 +118,12 @@ async function pickGoodsImpl(p, codes, id = "goods-search") {
  * doesn't ask for them. Done when the file shows them ("Change dates").
  */
 async function setDatesImpl(p, etd, eta) {
-  const open = p.getByRole("button", { name: /^Add dates$/ }).first();
+  const open = p.getByRole("button", { name: T(/^Add dates$/) }).first();
   await open.waitFor({ timeout: 20000 }); await open.click(); await p.waitForTimeout(300);
   const dlg = p.getByRole("dialog");
   await dlg.locator("input[type=date]").nth(0).fill(etd); await dlg.locator("input[type=date]").nth(1).fill(eta);
-  await dlg.getByRole("button", { name: /^Save the new dates$/ }).click();
-  await p.getByRole("button", { name: /^Change dates$/ }).first().waitFor({ timeout: 20000 });
+  await dlg.getByRole("button", { name: T(/^Save the new dates$/) }).click();
+  await p.getByRole("button", { name: T(/^Change dates$/) }).first().waitFor({ timeout: 20000 });
 }
 
 /** Where the goods leave from, picked as a user does: the place found by its name in UN/LOCODE's list, then chosen. */
@@ -150,7 +151,7 @@ async function blPortImpl(p, name) {
 
 /** the supplier reads the order on its file and accepts it before anything it sends: nothing when the page has no order to answer */
 async function acceptOrderImpl(p) {
-  const a = p.locator("#order").getByRole("button", { name: /^Accept the order$/ });
+  const a = p.locator("#order").getByRole("button", { name: T(/^Accept the order$/) });
   if (!(await a.count().catch(() => 0))) return false;
   await a.first().click(); await p.waitForTimeout(1500);
   return true;
@@ -209,7 +210,7 @@ async function start() {
     if (!(s?.asked ?? []).some((x) => x.id === fileId && x.askedAt)) return false;
     await brk.goto(`${B}/broker/requests/`); await brk.waitForTimeout(1500);
     await onPagesImpl(brk, fileId);
-    await brk.locator("li").filter({ hasText: fileId }).getByRole("button", { name: /^Accept$/ }).click(); await brk.waitForTimeout(1200);
+    await brk.locator("li").filter({ hasText: T(fileId)}).getByRole("button", { name: T(/^Accept$/) }).click(); await brk.waitForTimeout(1200);
     return !!(await until(brk, (st) => st.shipments.some((x) => x.id === fileId && x.broker)))?.shipments.some((x) => x.id === fileId && x.broker);
   };
   /** the link in the last e-mail to an address: an account's mail carries it as data, a request's in its text */
@@ -234,7 +235,7 @@ async function start() {
     const p = await page(email);
     await p.goto(local(await mailTo(email))); await p.waitForTimeout(1200);
     await p.fill("#password", pw); await p.fill("#again", pw);
-    await p.getByRole("button", { name: /^Accept$/ }).click();
+    await p.getByRole("button", { name: T(/^Accept$/) }).click();
     await keycloak(p, email, pw);
     await p.waitForURL(home, { timeout: 20000 }); await p.waitForTimeout(800);
     return p;
@@ -243,14 +244,14 @@ async function start() {
   const register = async (kind, f) => {
     const p = await page(f.personEmail);
     await p.goto(`${B}/register/`); await p.waitForTimeout(800);
-    await p.getByRole("button", { name: kind }).click();
+    await p.getByRole("button", { name: T(kind)}).click();
     await p.fill("#r-name", f.name); await p.fill("#r-cr", f.cr); await p.fill("#r-city", f.city); await p.fill("#r-email", f.email);
     if (f.licence) await p.fill("#r-licence", f.licence);
     // a trading company's code in Russian customs' system
     if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", f.customsCode ?? innFor(f.cr));
     await p.fill("#r-person", f.person); await p.fill("#r-role", f.role); await p.fill("#r-personEmail", f.personEmail);
     await p.fill("#r-pw", f.pw); await p.fill("#r-pw2", f.pw);
-    await p.getByRole("button", { name: /Register and start/ }).click(); await p.waitForTimeout(1500);
+    await p.getByRole("button", { name: T(/Register and start/) }).click(); await p.waitForTimeout(1500);
     await p.goto(local(await mailTo(f.personEmail)));
     await keycloak(p, f.personEmail, f.pw);
     await p.waitForURL((u) => !/\/realms\/|verify-email/.test(u.toString()), { timeout: 20000 }); await p.waitForTimeout(2000);
@@ -261,14 +262,14 @@ async function start() {
     await p.goto(`${B}${base}/`); await p.waitForTimeout(1500);
     let n = 0;
     for (let i = 0; i < 5; i++) {
-      const up = p.locator("main").getByRole("button", { name: /^Add$/ });
+      const up = p.locator("main").getByRole("button", { name: T(/^Add$/) });
       if (!(await up.count())) break;
       await up.first().click(); await p.waitForTimeout(400);
       await p.locator("input[type=file]").first().setInputFiles(file(`paper-${base.slice(1)}-${i}.pdf`)); await p.waitForTimeout(1500);
       // the form starts empty: the paper's own number, the registration's and the licence's as the company registered them
       await p.fill("#e-number", [nums.cr, nums.licence][i] ?? `P-${base.slice(1)}-${i}`);
       if (await p.locator("#e-validUntil").count()) await p.fill("#e-validUntil", "2027-06-30");
-      await p.getByRole("button", { name: /^Sign and add$/ }).click(); await p.waitForTimeout(400);
+      await p.getByRole("button", { name: T(/^Sign and add$/) }).click(); await p.waitForTimeout(400);
       await signHere(p, pw); await p.waitForTimeout(1500); n++;
     }
     return n;
@@ -281,18 +282,18 @@ async function start() {
   const registerOnLink = async (p, token, name, pw, email, who = "the party") => {
     p.link = token; await p.goto("about:blank"); await p.goto(`${B}/request/?t=${token}`); await p.waitForTimeout(1800);
     const text = await p.locator("main").innerText();
-    ok(/Register for the electronic bill of lading/.test(text) && (await p.getByRole("button", { name: /^Register$/ }).count()) === 1 && !(await p.getByRole("button", { name: "Create my account" }).count()),
+    ok(T(/Register for the electronic bill of lading/).test(text) && (await p.getByRole("button", { name: T(/^Register$/) }).count()) === 1 && !(await p.getByRole("button", { name: T("Create my account") }).count()),
       `${who}'s link asks it once to register for the eBL, before it issues, holds or passes it`);
     // (below the step the link leads with: the setup never stands above what is asked of the party)
-    const reg = text.indexOf("Register for the electronic bill of lading"), lead = text.search(/Your turn|Waiting for|Asked of you/);
+    const reg = text.search(T(/Register for the electronic bill of lading/)), lead = text.search(T(/Your turn|Waiting for|Asked of you/));
     ok(lead < 0 || lead < reg, `${who}'s eBL registration stands below what its link leads with`);
-    await p.getByLabel("Your name").fill(name);
+    await p.getByLabel(T("Your name")).fill(name);
     const was = await lastMailUrl(email);
-    await p.getByRole("button", { name: /^Register$/ }).click(); await p.waitForTimeout(2000);
-    ok(/Check your e-mail/.test(await p.locator("main").innerText()), `${who} registers from its link; Sila e-mails its contact`);
+    await p.getByRole("button", { name: T(/^Register$/) }).click(); await p.waitForTimeout(2000);
+    ok(T(/Check your e-mail/).test(await p.locator("main").innerText()), `${who} registers from its link; Sila e-mails its contact`);
     await p.goto(local(await mailTo(email, was))); await p.waitForTimeout(1200);
     if (await p.locator("#password").count()) { await p.fill("#password", pw); await p.fill("#again", pw); }
-    await p.getByRole("button", { name: /^Accept$/ }).click();
+    await p.getByRole("button", { name: T(/^Accept$/) }).click();
     await keycloak(p, email, pw); await p.waitForURL(/\/trade\//, { timeout: 20000 }); await p.waitForTimeout(800);
     // its link now opens the file in its account, at its seat (a bank keeps its link)
     await p.goto(`${B}/request/?t=${token}`); await p.waitForURL(/\/trade\/shipment\//, { timeout: 8000 }).catch(() => {}); await p.waitForTimeout(1800);
@@ -301,7 +302,7 @@ async function start() {
   /** the line or its agent accepts an eBL surrendered to it for delivery, signed: the delivery order is then its to issue */
   const acceptSurrender = async (p, token, pw) => {
     await p.goto("about:blank"); await p.goto(`${B}/request/?t=${token}`); await p.waitForTimeout(1800);
-    const b = p.getByRole("button", { name: /^Accept the surrender$/ });
+    const b = p.getByRole("button", { name: T(/^Accept the surrender$/) });
     await b.first().waitFor({ timeout: 10000 }).catch(() => {});
     if (!(await b.count())) return false;
     await b.first().click(); await p.waitForTimeout(400); await signHere(p, pw, "Sign and send"); await p.waitForTimeout(1500);
@@ -311,7 +312,7 @@ async function start() {
   const openOnLink = async (p, token, name) => {
     p.link = token; await p.goto("about:blank"); await p.goto(`${B}/request/?t=${token}`); await p.waitForTimeout(1800);
     await acceptOrderImpl(p);
-    const row = p.locator("li").filter({ hasText: name }).getByRole("button", { name: /^(Upload|Send a correction|Fix)$/ });
+    const row = p.locator("li").filter({ hasText: T(name)}).getByRole("button", { name: T(/^(Upload|Send a correction|Fix)$/) });
     if (!(await row.count())) return false;
     await row.first().click(); await p.waitForTimeout(500);
     await p.locator("input[type=file]").first().setInputFiles(file(`${name}.pdf`)); await p.waitForTimeout(1500);
@@ -326,7 +327,7 @@ async function start() {
   };
   const send = async (p, secret, what, button = /Sign and (send into the file|add)/) => {
     await bankIfAsked(p);
-    const b = p.getByRole("button", { name: button });
+    const b = p.getByRole("button", { name: T(button)});
     if (await b.isDisabled()) return ok(false, `${what}: can't be signed: ${(await p.locator("[role=dialog]").innerText()).split("\n").slice(-4).join(" / ")}`);
     await b.click(); await p.waitForTimeout(400);
     await signHere(p, secret);
@@ -337,7 +338,7 @@ async function start() {
    * a collection or on open account it is all the seller is asked for until it is in; its shipping documents follow, and
    * the importer's forwarder is asked then. `secret`: the name typed on a link, a password in a seat.
    */
-  const proformaOnLink = async (p, token, secret, { number, currency = "USD", desc, hs, qty, unitPrice, origin, bank, bic, account }) => {
+  const proformaOnLink = async (p, token, secret, { number, currency = "RUB", desc, hs, qty, unitPrice, origin, bank, bic, account }) => {
     if (!(await openOnLink(p, token, "Proforma invoice"))) return ok(false, `the link has no proforma invoice to send: ${(await main(p)).split("\n").slice(0, 20).join(" / ")}`);
     await p.fill("#e-number", number); await p.fill("#e-date", day(-3)); await p.selectOption("#e-currency", currency);
     await p.fill("#l0-desc", desc); if (await p.locator("#l0-hs").count()) await p.fill("#l0-hs", hs); await p.fill("#l0-qty", String(qty)); await p.fill("#l0-unitPrice", String(unitPrice));
@@ -368,7 +369,7 @@ async function start() {
    */
   const giveChecklist = async (p, where, secret, d) => {
     await p.goto("about:blank"); await p.goto(`${B}${where}`); await p.waitForTimeout(1800);
-    const give = p.getByRole("button", { name: "Give the details" });
+    const give = p.getByRole("button", { name: T("Give the details") });
     // (the card comes below what the file asks of the company: it is there once the whole page is)
     await give.first().waitFor({ timeout: 15000 }).catch(() => {});
     if (!(await give.count())) return ok(false, `${d.signatory}'s company isn't asked for its details: ${(await main(p)).split("\n").slice(0, 30).join(" / ")}`);
@@ -390,18 +391,18 @@ async function start() {
     for (let i = 0; i < 10; i++) {
       await adm.goto("about:blank"); await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1500);
       await onPagesImpl(adm, name);
-      if (await adm.getByText(name, { exact: true }).count()) break;
+      if (await adm.getByText(T(name), { exact: true }).count()) break;
       await adm.waitForTimeout(6000);
     }
-    const card = adm.getByText(name, { exact: true }).first().locator("xpath=ancestor::*[.//button[normalize-space()='Verify']][1]");
-    const v = card.getByRole("button", { name: "Verify", exact: true });
+    const card = adm.getByText(T(name), { exact: true }).first().locator("xpath=ancestor::*[.//button][1]").filter({ has: adm.getByRole("button", { name: T("Verify", { exact: true }), exact: true }) });
+    const v = card.getByRole("button", { name: T("Verify", { exact: true }), exact: true });
     if (!(await v.count())) return ok(false, `Sila has no ${name} to verify: ${(await main(adm)).split("\n").slice(0, 30).join(" / ")}`);
     // each paper checked with its issuer first, as the reviewer does by hand
-    for (let i = 0; i < 12 && await card.getByRole("button", { name: "Checked with the issuer" }).count(); i++) { await card.getByRole("button", { name: "Checked with the issuer" }).first().click(); await adm.waitForTimeout(1200); }
+    for (let i = 0; i < 12 && await card.getByRole("button", { name: T("Checked with the issuer") }).count(); i++) { await card.getByRole("button", { name: T("Checked with the issuer") }).first().click(); await adm.waitForTimeout(1200); }
     await v.click(); await adm.waitForTimeout(300);
     if (activity) await adm.selectOption("#v-activity", activity);
     await adm.getByRole("dialog").locator("textarea").fill(note);
-    await adm.getByRole("dialog").getByRole("button", { name: "Verify", exact: true }).click(); await adm.waitForTimeout(1200);
+    await adm.getByRole("dialog").getByRole("button", { name: T("Verify", { exact: true }), exact: true }).click(); await adm.waitForTimeout(1200);
     return true;
   };
   /**
@@ -421,7 +422,7 @@ async function start() {
     const due = s.checklist.filter((i) => types.includes(i.type) && i.owner === s.importer && ["to_submit", "needs_correction"].includes(i.state));
     for (const it of due) {
       await p.goto("about:blank"); await p.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await p.waitForTimeout(1800);
-      const up = p.locator("li").filter({ hasText: it.label.en }).getByRole("button", { name: /^(Submit|Upload|Send a corrected copy)$/ });
+      const up = p.locator("li").filter({ hasText: T(it.label.en)}).getByRole("button", { name: T(/^(Submit|Upload|Send a corrected copy)$/) });
       if (!(await up.count())) { ok(false, `the importer has no ${it.label.en.toLowerCase()} to upload: ${(await main(p)).split("\n").slice(0, 20).join(" / ")}`); continue; }
       await up.first().click(); await p.waitForTimeout(500);
       await p.locator("input[type=file]").first().setInputFiles(file(`${it.type.toLowerCase()}-${fileId}.pdf`)); await p.waitForTimeout(1500);
@@ -439,12 +440,12 @@ async function start() {
   const release = async (p, pw, fileId, parties = []) => {
     await ownDocs(p, pw, fileId);
     await p.goto("about:blank"); await p.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await p.waitForTimeout(1800);
-    const open = p.getByRole("button", { name: /^Send documents$/ }).first();
+    const open = p.getByRole("button", { name: T(/^Send documents$/) }).first();
     if (!(await open.count())) return true;
     await open.click(); await p.getByRole("dialog").waitFor(); await p.waitForTimeout(1200);
     const dlg = p.getByRole("dialog");
-    const next = dlg.getByRole("button", { name: /^Send$/ });
-    if (await next.isDisabled()) { await dlg.getByRole("button", { name: /^Cancel$/ }).click(); return true; }
+    const next = dlg.getByRole("button", { name: T(/^Send$/) });
+    if (await next.isDisabled()) { await dlg.getByRole("button", { name: T(/^Cancel$/) }).click(); return true; }
     await next.click(); await p.waitForTimeout(1500);
     return true;
   };
@@ -466,27 +467,26 @@ async function start() {
   };
   const shareWithBank = async (p, pw, fileId, { name, email, ask = [], share = [], again = false, nameOnly = false }) => {
     await p.goto("about:blank"); await p.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await p.waitForTimeout(1800);
-    const exact = (x) => new RegExp(`^${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`);
     // paid through the banks with no bank named yet: the importer names it first (a credit's dialog to send follows)
-    const naming = again ? null : p.locator("#bank").getByRole("button", { name: /^Name your bank$/ }).first();
+    const naming = again ? null : p.locator("#bank").getByRole("button", { name: T(/^Name your bank$/) }).first();
     let named = false;
     if (naming && (await naming.count())) {
       await naming.click(); await p.waitForTimeout(500);
       const nd = p.getByRole("dialog");
       if (await nd.locator("#nb-which").count()) await nd.locator("#nb-which").selectOption("__new");
-      if (await nd.locator("#nb-name option").filter({ hasText: exact(name) }).count()) await nd.locator("#nb-name").selectOption({ label: name }); else await nd.locator("#nb-name").selectOption({ index: 1 });
+      if (await nd.locator(`#nb-name option[value="${name}"]`).count()) await nd.locator("#nb-name").selectOption({ value: name }); else await nd.locator("#nb-name").selectOption({ index: 1 });
       await nd.locator("#nb-email").fill(email);
-      const nameIt = nd.getByRole("button", { name: /^Name (it and ask for the credit|the bank)$/ });
+      const nameIt = nd.getByRole("button", { name: T(/^Name (it and ask for the credit|the bank)$/) });
       // under a credit still to come, naming the bank asks it for the credit in the same act
-      const asking = /ask for the credit/.test(await nameIt.innerText());
+      const asking = T(/ask for the credit/).test(await nameIt.innerText());
       await nameIt.click(); await p.waitForTimeout(1500);
       named = true;
       if (asking && !share.length && ask.every((x) => x === "Letter of credit")) return true;
       // a collection's bank: named, it has its link; the documents reach it as they come in
       if (nameOnly) { if (await p.getByRole("dialog").count()) await p.keyboard.press("Escape"); return true; }
-      if (!(await p.getByRole("dialog").count())) { const send = p.locator("#bank").getByRole("button", { name: /^Send$/ }).first(); if (await send.count()) { await send.click(); await p.waitForTimeout(500); } }
+      if (!(await p.getByRole("dialog").count())) { const send = p.locator("#bank").getByRole("button", { name: T(/^Send$/) }).first(); if (await send.count()) { await send.click(); await p.waitForTimeout(500); } }
     } else {
-      const open = p.locator("#bank").getByRole("button", { name: again ? /^Send more$/ : /^Send$/ }).first();
+      const open = p.locator("#bank").getByRole("button", { name: T(again ? /^Send more$/ : /^Send$/)}).first();
       if (!(await open.count())) return ok(false, `share with the bank on ${fileId}: no way to (${(await main(p)).slice(0, 200)})`);
       await open.click(); await p.waitForTimeout(500);
     }
@@ -495,16 +495,18 @@ async function start() {
     if (!again && !named && (await dlg.locator("#bs-name").count())) {
       if (await dlg.locator("#bs-which").count()) await dlg.locator("#bs-which").selectOption("__new");
       // the bank is one licensed in Russia, picked from the list; a made-up name falls back to the first listed
-      const listed = await dlg.locator("#bs-name option").filter({ hasText: exact(name) }).count();
-      if (listed) await dlg.locator("#bs-name").selectOption({ label: name }); else await dlg.locator("#bs-name").selectOption({ index: 1 });
+      const listed = await dlg.locator(`#bs-name option[value="${name}"]`).count();
+      if (listed) await dlg.locator("#bs-name").selectOption({ value: name }); else await dlg.locator("#bs-name").selectOption({ index: 1 });
       await dlg.locator("#bs-email").fill(email);
     }
     for (const box of await dlg.locator("input[type=checkbox]").all()) {
       const text = (await box.locator("xpath=ancestor::label[1]").innerText()).trim();
-      const want = ask.some((x) => text.startsWith(x)) || share.some((x) => text.startsWith(x));
+      // (a box's label opens with the paper's name, a line of what it is below)
+      const first = text.split("\n")[0].trim();
+      const want = [...ask, ...share].some((x) => T(x, { exact: true }).test(first));
       if (want !== (await box.isChecked())) await box.setChecked(want);
     }
-    const next = dlg.getByRole("button", { name: /^Send$/ });
+    const next = dlg.getByRole("button", { name: T(/^Send$/) });
     if (await next.isDisabled()) return ok(false, `share with the bank on ${fileId}: nothing to share (${(await dlg.innerText()).split("\n").slice(0, 12).join(" / ")})`);
     await next.click(); await p.waitForTimeout(1500);
     return true;
@@ -520,8 +522,8 @@ async function start() {
     // (a document beyond the usual ones, a packing list or a certificate of origin a credit calls for besides the
     // detailed invoice, is under "Other documents")
     for (const name of c.calls) {
-      const box = p.locator("fieldset label", { hasText: name }).first().locator("input");
-      if (!(await box.count()) && (await p.getByRole("button", { name: /^Other documents$/ }).count())) await p.getByRole("button", { name: /^Other documents$/ }).click();
+      const box = p.locator("fieldset label", { hasText: T(name)}).first().locator("input");
+      if (!(await box.count()) && (await p.getByRole("button", { name: T(/^Other documents$/) }).count())) await p.getByRole("button", { name: T(/^Other documents$/) }).click();
       await box.check();
     }
     return send(p, signer, "the letter of credit");
@@ -547,24 +549,24 @@ async function start() {
     await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(1800);
     if (!(await brk.locator("#filed-no").count())) return;
     await brk.fill("#filed-no", no);
-    await brk.getByRole("button", { name: "Record as filed" }).click(); await brk.waitForTimeout(1500);
+    await brk.getByRole("button", { name: T("Record as filed") }).click(); await brk.waitForTimeout(1500);
     const st = await until(brk, (s) => s.shipments.find((x) => x.id === fileId)?.declaration.state === "filed");
     ok(st?.shipments.find((x) => x.id === fileId)?.declaration.state === "filed", `the broker files the declaration in the customs system and records its number (${no})`);
     // nothing else after the filing (no body's decision, no gate pass: MVP-PLAN §1) but the release, which closes the file
     const sheet = await main(brk);
-    ok(!/To the goods free to sell|After the filing|Record what the customs system shows|Gate pass/.test(sheet), "nothing follows the filing on the sheet but the release");
-    ok(!(await brk.getByRole("button", { name: /^Mark as released$/ }).count()) && /the importer marks it/i.test(sheet), "the broker's sheet leaves the release to the importer");
+    ok(!T(/To the goods free to sell|After the filing|Record what the customs system shows|Gate pass/).test(sheet), "nothing follows the filing on the sheet but the release");
+    ok(!(await brk.getByRole("button", { name: T(/^Mark as released$/) }).count()) && T(/the importer marks it/i).test(sheet), "the broker's sheet leaves the release to the importer");
     if (!imp) return;
     await imp.goto(`${B}/trade/shipment/?id=${fileId}`); await imp.waitForTimeout(1800);
-    const rel = imp.getByRole("button", { name: /^Mark as released$/ });
+    const rel = imp.getByRole("button", { name: T(/^Mark as released$/) });
     ok(await rel.count() > 0, "the importer's step: mark the goods released once customs releases them");
     if (await rel.count()) {
       await rel.first().click(); await imp.waitForTimeout(600);
       // (confirmed: the day customs released them, and its reference where the importer has it; the owner, 6 November)
       const dlg = imp.getByRole("dialog");
-      ok(/Only once customs has released the goods/.test(await dlg.innerText().catch(() => "")), "marking it released asks to confirm, with the day customs released them");
+      ok(T(/Only once customs has released the goods/).test(await dlg.innerText().catch(() => "")), "marking it released asks to confirm, with the day customs released them");
       await dlg.locator("#rel-ref").fill(`REL-${no}`);
-      await dlg.getByRole("button", { name: /^Mark as released$/ }).click(); await imp.waitForTimeout(1200);
+      await dlg.getByRole("button", { name: T(/^Mark as released$/) }).click(); await imp.waitForTimeout(1200);
     }
     const done = await until(imp, (s) => !!s.shipments.find((x) => x.id === fileId)?.declaration.release);
     ok(!!done?.shipments.find((x) => x.id === fileId)?.declaration.release, "the importer marks its goods released by customs: the file closes on it");
@@ -577,10 +579,10 @@ async function start() {
  * through it from the first; that row (none when no page has it).
  */
 async function onPagesImpl(p, text) {
-  const row = () => p.locator("[data-row]").filter({ hasText: text });
+  const row = () => p.locator("[data-row]").filter({ hasText: T(text)});
   if (await row().count()) return row();
   const turn = async (name) => {
-    const b = p.locator(`nav button[aria-label="${name}"]:not([disabled])`).first();
+    const b = p.locator("nav").getByRole("button", { name: T(name, { exact: true }), disabled: false }).first();
     if (!(await b.count())) return false;
     await b.click(); await p.waitForTimeout(300); return true;
   };
@@ -595,9 +597,9 @@ async function onPagesImpl(p, text) {
  */
 async function addBrokerImpl(p, base, org) {
   await p.goto(`${base}/trade/partners/`); await p.waitForTimeout(1500);
-  await p.getByRole("button", { name: /^Add (your|another) broker by its e-mail$/ }).click();
+  await p.getByRole("button", { name: T(/^Add (your|another) broker by its e-mail$/) }).click();
   await p.fill("#ib-email", org.email);
-  await p.getByRole("button", { name: "Add the broker" }).click(); await p.waitForTimeout(400);
+  await p.getByRole("button", { name: T("Add the broker") }).click(); await p.waitForTimeout(400);
 }
 
 /**
@@ -651,15 +653,6 @@ async function layoutProblemsImpl(p) {
       // (text kept for screen readers only is cut to a pixel on purpose)
       if (!el.getClientRects().length || c.textOverflow === "ellipsis" || c.overflowX !== "hidden" || el.clientWidth <= 1) continue;
       if (el.scrollWidth > el.clientWidth + 2) out.push(`${tag(el)} cuts its text (${el.scrollWidth}px in ${el.clientWidth}px): ${el.innerText.replace(/\s+/g, " ").slice(0, 60)}`);
-    }
-    // an English text cut short in a box that runs right to left loses its start, not its end: it gives itself its own
-    // direction (dir="auto", or unicode-bidi: plaintext, as every .truncate has)
-    for (const el of document.querySelectorAll("main *")) {
-      const c = getComputedStyle(el);
-      // (unicode-bidi: plaintext gives the text its own direction, as dir="auto" does: globals.css .truncate)
-      if (c.textOverflow !== "ellipsis" || c.direction !== "rtl" || c.unicodeBidi === "plaintext" || !el.getClientRects().length || el.scrollWidth <= el.clientWidth + 2) continue;
-      const text = el.innerText.replace(/\s+/g, " ").trim();
-      if (/[A-Za-z]/.test(text) && !/[\u0600-\u06FF]/.test(text)) out.push(`${tag(el)} cuts the start of its English text on an Arabic page: ${text.slice(0, 60)}`);
     }
     // (a row that scrolls sideways, such as the tabs, holds what is past the edge on purpose)
     const scrolls = (el) => { for (let n = el.parentElement; n && n !== document.body; n = n.parentElement) if (/auto|scroll/.test(getComputedStyle(n).overflowX)) return true; return false; };

@@ -127,18 +127,20 @@ export function fmtAmount(n: number, currency: string, lang: Lang) {
 }
 
 /** A price for one unit as documents write it: whole, or with at least the currency's decimals and as many more as the
- * price carries, to four ("USD 9.60", "USD 0.085", never "9.6"; manual run 13, M148). */
+ * price carries, to four ("RUB 9.60", "RUB 0.085", never "9.6"; manual run 13, M148). */
 export function fmtPrice(n: number, currency: string, lang: Lang) {
   if (!Number.isFinite(n)) return "—";
   const digits = minorUnits(currency);
   return numberFormat(loc(lang), Number.isInteger(n) ? {} : { minimumFractionDigits: digits, maximumFractionDigits: Math.max(digits, 4) }).format(n);
 }
 
-/** The amount with its currency's code ahead of it, as every screen, notice and e-mail writes money ("USD 48,600",
- * "RUB 1,250.50"); the figure alone where no currency is known. */
+/** The amount with its currency, as every screen, notice and e-mail writes money: in Russian the figure first and the
+ * currency after it, the rouble as its sign ("3 696 000 ₽", "38 400 CNY"), as Russian documents write sums; in English
+ * the code ahead of it ("RUB 3,696,000"). The figure alone where no currency is known. */
 export function fmtMoney(n: number, currency: string | undefined, lang: Lang) {
   const c = (currency ?? "").trim().toUpperCase();
-  return `${c ? `${c} ` : ""}${fmtAmount(n, c, lang)}`;
+  if (!c) return fmtAmount(n, c, lang);
+  return lang === "ru" ? `${fmtAmount(n, c, lang)}\u00a0${c === "RUB" ? "₽" : c}` : `${c} ${fmtAmount(n, c, lang)}`;
 }
 
 /** The home currency to its smallest unit (roubles to the kopeck), as agents and customs quote them. */

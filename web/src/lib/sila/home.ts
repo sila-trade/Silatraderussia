@@ -7,10 +7,10 @@ import type { Bi } from "../i18n";
  */
 export const HOME: { country: string; language: "en" | "ru"; city: Bi; timeZone: string; locale: Record<"en" | "ru", string>; weekend: number[]; declaration: { againstOrder: boolean; beforeArrival: boolean }; financing: "trust_receipt"[]; currency: { code: string; decimals: number }; tariff: { file: string; digits: number; name: Bi } } = {
   country: "RU",
-  /** the one language the platform speaks here: every screen, e-mail and document (the Russian deployment: Russian).
-   * The live suites' build and server alone set NEXT_PUBLIC_SILA_LANG=en (ci.yml, the live job): they drive the screens
-   * by their English words, every one of which has its Russian in the catalogue (msg-catalogue.ts). */
-  language: process.env.NEXT_PUBLIC_SILA_LANG === "en" ? "en" : "ru",
+  /** the one language the platform speaks here: every screen, e-mail and document, Russian, in every build the suites
+   * included (they name each control by the catalogue's own sentence, tests/e2e-live/ru.cjs; no build speaks English:
+   * the by-hand review of 30 November read an English build nobody uses) */
+  language: "ru",
   city: { en: "Moscow", ru: "Москва" },
   timeZone: "Europe/Moscow",
   locale: { en: "en-GB", ru: "ru-RU" },

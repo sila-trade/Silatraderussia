@@ -1,4 +1,5 @@
 import { type Bi, lowerFirst, ruOf } from "../i18n";
+import { HOME } from "./home";
 import { COUNTRY, docOn, originGroup, PAYMENTS, POSTS, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
 import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT } from "./engine";
@@ -68,7 +69,7 @@ export type WizardForm = {
 export type Other = { exporter: string; newName: string; newEmail: string; newCountry: string; codes: string[]; origin?: string };
 export const emptyForm = (): WizardForm => ({
   exporter: "", newName: "", newEmail: "", newCountry: "", origin: "", forwarder: "", fwdName: "", fwdEmail: "", fwdCountry: "", payment: "", bill: "",
-  codes: [], value: "", currency: "USD", mode: "", post: "", incoterm: "",
+  codes: [], value: "", currency: HOME.currency.code, mode: "", post: "", incoterm: "",
   broker: "", shareNew: true, ibEmail: "", share: true,
 });
 

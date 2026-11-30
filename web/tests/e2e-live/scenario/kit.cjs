@@ -6,6 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const { start, acceptOrder } = require("../lib.cjs");
 const { printPdf } = require("./docs.cjs");
+const { T } = require("../ru.cjs");
 
 const PW = process.env.SCENARIO_PW;
 if (!PW) { console.log("ERROR set SCENARIO_PW: the password every account in the scenario signs in with"); process.exit(1); }
@@ -34,13 +35,14 @@ async function stage(name, run) {
     pdf: async (file, spec) => printPdf(t.browser, spec, path.join(DIR, "docs", file)),
     /** sign in as someone in the scenario (an e-mail address, or the staff username) */
     as: async (who, home, opts) => { const p = await page(who, opts); await t.signIn(p, who, PW, home); return p; },
-    /** the newest e-mail Sila sent an address (and its first link), from the test server's outbox */
+    /** the newest e-mail Sila sent an address (and its first link), from the test server's outbox; `subject` in the core's
+     * English, as T turns it */
     mail: async (to, subject) => {
       for (let i = 0; i < 30; i++) {
         const r = await fetch(`${B}/api/test/mail?all=1&to=${encodeURIComponent(to)}`);
         const rows = r.ok ? await r.json() : [];
         const m = rows.map((x) => x.payload?.rendered).filter(Boolean).map((x) => ({ ...x, links: [...new Set(x.text.match(/https?:\/\/\S+/g) ?? [])] }))
-          .find((x) => !subject || subject.test(x.subject));
+          .find((x) => !subject || T(subject).test(x.subject));
         if (m) return { ...m, link: m.links[0] ? t.local(m.links[0]) : undefined };
         await new Promise((res) => setTimeout(res, 700));
       }

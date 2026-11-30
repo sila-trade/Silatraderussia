@@ -1,6 +1,7 @@
 // Stage 7a, what the matrix's files need before they open: an agricultural and livestock trader and a medical supplies
 // company register, upload their papers and are verified; each appoints the brokerage, which accepts. (The bodies their
 // goods bring in decide in their own systems; the broker records their decisions from their notices.)
+const { T, K } = require("../ru.cjs");
 const { stage } = require("./kit.cjs");
 const { onboard } = require("./onboard.cjs");
 const C = require("./cast.cjs");
@@ -22,7 +23,7 @@ stage("matrix-setup", async (k) => {
   }
   const brk = await k.as(C.BROKER.personEmail, /\/broker\//);
   await go(brk, "/broker/requests/", 1500);
-  for (let i = 0; i < 2 && await brk.getByRole("button", { name: /^Accept$/ }).count(); i++) { await brk.getByRole("button", { name: /^Accept$/ }).first().click(); await brk.waitForTimeout(1200); }
+  for (let i = 0; i < 2 && await brk.getByRole("button", { name: T(/^Accept$/) }).count(); i++) { await brk.getByRole("button", { name: T(/^Accept$/) }).first().click(); await brk.waitForTimeout(1200); }
   const acc = await until(brk, (s) => [M.RIMAL, M.SHIFA].every((co) => s.mandates.some((m) => s.orgs[m.importer]?.name.en === co.name && m.state === "active")));
   ok([M.RIMAL, M.SHIFA].every((co) => acc.mandates.some((m) => acc.orgs[m.importer]?.name.en === co.name && m.state === "active")), `the brokerage accepts both appointments: ${await main(brk).then((t) => t.split("\n").slice(0, 3).join(" / "))}`);
   const fin = await k.state(adm);

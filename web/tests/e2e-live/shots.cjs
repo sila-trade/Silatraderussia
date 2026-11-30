@@ -9,6 +9,33 @@ const path = require("path");
 const crypto = require("crypto");
 
 const DIR = process.env.SHOTS;
+
+// An English word on a Russian screen: a word of the app's own English (any sentence of the core, ru.cjs) standing as
+// English stands in a sentence (lowercase, or a capitalised word alone), not in a name (a run of capitalised Latin words:
+// "Ningbo Haishu Office Furniture Co., Ltd."), an e-mail or an address, nor written in Latin in Russian practice too
+// (Incoterms, currency codes, the ICC's rules). Kept beside each window that has one: there should be none.
+const LATIN_IN_PRACTICE = new Set(`exw fca fas fob cfr cif cpt cip dap dpu ddp incoterms usd eur cny rub gbp jpy aed try inr ucp urc isbp
+  eucp swift iban bic mt103 mt700 mt760 pdf ebl dcsa sila api erp cmr awb smgs cim eav eam eae teu ldm vin imo iso json xml wco ogrn
+  png jpg jpeg http https www com example led`.split(/\s+/));
+let VOCAB;
+/** the English words a window's text holds where they stand as English */
+function leaks(text) {
+  // (the app's own words: the demo data the seed writes is data, as a file's is)
+  try { VOCAB ??= new Set(Object.entries(require("./ru.cjs").WORDS).filter(([at]) => !/^seed[.:]/.test(at)).map(([, v]) => v).flatMap((v) => v.en.replace(/\{[^{}]*\}/g, " ").match(/\b[a-z][a-z'’-]{2,}/g) ?? [])); }
+  catch { return []; }
+  const clean = text.replace(/\S+@\S+|https?:\/\/\S+|\b[\w.-]+:\d+\/\S*|\b[\w.-]+\.(example|com|ru|org|net)\b\S*/g, " ");
+  const out = new Set();
+  // (each run of Latin words, in order: a name is two or more capitalised words together)
+  for (const run of clean.match(/[A-Za-z][A-Za-z'’.&-]*(?:,?[ \t]+[A-Za-z][A-Za-z'’.&-]*)*/g) ?? []) {
+    const ws = run.split(/,?[ \t]+/), caps = ws.filter((w) => /^[A-Z]/.test(w)).length;
+    if (caps >= 2 && caps === ws.filter((w) => w.length > 2).length) continue;
+    for (const w of ws) {
+      const l = w.replace(/[.’'&-]+$/, "").toLowerCase();
+      if (l.length > 2 && VOCAB.has(l) && !LATIN_IN_PRACTICE.has(l)) out.add(w.replace(/[.’'&-]+$/, ""));
+    }
+  }
+  return [...out].sort();
+}
 const SUITE = path.basename(process.argv[1] ?? "suite", ".cjs");
 let n = 0, last = "";
 const seen = new Map(), queue = new Map();
@@ -31,7 +58,11 @@ function keep(p, who, why) {
     const shot = () => p.screenshot({ path: path.join(DIR, f), fullPage: true }).then(() => true, () => false);
     if (!(await shot())) { await p.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {}); if (p.isClosed() || !(await shot())) return; }
     seen.set(p, h);
-    fs.appendFileSync(path.join(DIR, "index.jsonl"), `${JSON.stringify({ n: k, suite: SUITE, who, step: last, why, url, file: f })}\n`);
+    const english = leaks(text);
+    fs.appendFileSync(path.join(DIR, "index.jsonl"), `${JSON.stringify({ n: k, suite: SUITE, who, step: last, why, url, file: f, ...(english.length ? { english } : {}) })}\n`);
+    if (english.length) fs.appendFileSync(path.join(DIR, "english.txt"), `${f}\t${url}\t${english.join(" ")}\n`);
+    // (the window's words beside its picture, to read a check against what the screen said)
+    fs.writeFileSync(path.join(DIR, f.replace(/\.png$/, ".txt")), text);
   });
   queue.set(p, next.catch(() => {}));
 }
@@ -48,6 +79,8 @@ module.exports = {
     last = msg;
     for (const { who, p } of pages) keep(p, who, "step");
   },
+  /** the English words a text holds (each window's are kept beside it) */
+  leaks,
   /** every picture taken before the suite ends */
   async done() { await Promise.all([...queue.values()]); },
 };

@@ -275,7 +275,7 @@ export const AD_VERIFICATIONS_UI = {
   everyDocumentThisCompanySigns: b("Every document this company signs will show as coming from a verified company.", "Каждый документ, подписанный этой компанией, будет показан как исходящий от проверенной компании."),
   hide: b("Hide", "Скрыть"),
   high: b("High", "Высокая"),
-  invitedBy: b("Invited by", "Пригласил(а)"),
+  invitedBy: b("Invited by", "Кем приглашен"),
   itsRegistryExtractShowsIt: b("Its registry extract shows it", "Это видно из выписки из реестра"),
   makesTheGoodsAProducer: b("Makes the goods (a producer)", "Производит товары (производитель)"),
   medium: b("Medium", "Средняя"),

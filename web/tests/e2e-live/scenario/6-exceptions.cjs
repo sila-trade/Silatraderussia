@@ -6,6 +6,7 @@
 // it; Sila suspends the Turkish supplier on a registry notice and reinstates it, fixes Prostor's address, adds a rule
 // and turns it off; Sila reads the government sources the rules rest on; people read their notifications; customs looks
 // a document up; anyone verifies one by its number.
+const { T, K, figuresOf } = require("../ru.cjs");
 const fs = require("fs");
 const path = require("path");
 const { chromium } = require("playwright");
@@ -30,12 +31,12 @@ stage("exceptions", async (k) => {
   ok(!!id && !!o.supTok, `${C.PROSTOR.colleague.name} opens ${id} for ${f.goods} from Izmir, the supplier on a link`);
   const sp = await k.page("ege"); sp.link = o.supTok;
   // the supplier is asked for its proforma first (TRADE-FLOWS S3): the goods, the price, the terms and its bank, as it prints them
-  const pf = { ...f, importer: C.PROSTOR, incoterm: "CFR Saint Petersburg", currency: "USD", pol: "Izmir (Alsancak)", pod: "Saint Petersburg", lines: [{ desc: "Cotton upholstery fabric, 280 cm, 420 g/m²", hs: "5209320000", qty: 6000, unit: "m", price: 4.9, origin: "TR" }],
+  const pf = { ...f, importer: C.PROSTOR, incoterm: "CFR Saint Petersburg", currency: "RUB", pol: "Izmir (Alsancak)", pod: "Saint Petersburg", lines: [{ desc: "Cotton upholstery fabric, 280 cm, 420 g/m²", hs: "5209320000", qty: 6000, unit: "m", price: 392, origin: "TR" }],
     supplier: { ...f.supplier, contact: "Selin Aydın", role: "Export manager", color: "#5c3a1e", addr: ["Kemalpaşa OSB, 35730 Izmir, Türkiye"], reg: "Izmir TSO 211884",
       bank: { name: "Türkiye İş Bankası, Izmir Alsancak branch", bic: "ISBKTRIS", account: "TR29 0006 4000 0011 2345 6789 01" } } };
   const file = await k.pdf("fabric-proforma.pdf", { ...C.invoice(pf, { number: "EGE-PI-2026-0388", date: day(-6), payment: "30% advance, 70% against copy B/L" }), title: "Proforma invoice" });
   await F.onLink(sp, o.supTok, "Proforma invoice", file, async (p) => {
-    await F.invoiceFields(pf, "EGE-PI-2026-0388", day(-6), "USD")(p);
+    await F.invoiceFields(pf, "EGE-PI-2026-0388", day(-6), "RUB")(p);
     // the bank details the pro-forma prints: the seller's bank, its SWIFT code and the account
     await p.fill("#e-payBank", pf.supplier.bank.name); await p.fill("#e-payBic", pf.supplier.bank.bic); await p.fill("#e-payAccount", pf.supplier.bank.account);
     await shot(p, "fabric-supplier-sends-proforma");
@@ -46,14 +47,14 @@ stage("exceptions", async (k) => {
   // with the proforma in, it is asked for its shipping documents: under CFR it books the carriage and names its line
   await go(sp, `/request/?t=${o.supTok}`);
   // the bill of lading's row asks who sends it: the shipping line, by its name and e-mail
-  const nameLine = sp.getByRole("button", { name: "The shipping line" });
+  const nameLine = sp.getByRole("button", { name: T("The shipping line") });
   if (await nameLine.count()) {
     await nameLine.first().click(); await sp.waitForTimeout(300);
-    await sp.getByLabel("Shipping line").selectOption("__new");
-    await sp.getByLabel("Line's name").fill("Aegean Feeder Lines");
-    await sp.getByLabel("Its e-mail").fill("docs@aegeanfeeder.example");
+    await sp.getByLabel(T("Shipping line")).selectOption("__new");
+    await sp.getByLabel(T("Line's name")).fill("Aegean Feeder Lines");
+    await sp.getByLabel(T("Its e-mail")).fill("docs@aegeanfeeder.example");
     await sp.selectOption("#who-line-country", "GR");
-    await sp.getByRole("button", { name: /^Ask (the shipping line|your forwarder|the owners or their agent) to (issue it in Sila|send it)$/ }).click(); await sp.waitForTimeout(1500);
+    await sp.getByRole("button", { name: T(/^Ask (the shipping line|your forwarder|the owners or their agent) to (issue it in Sila|send it)$/) }).click(); await sp.waitForTimeout(1500);
     const withLine = await until(col, (st) => st.requests.some((r) => r.shipment === id && st.orgs[r.to]?.name.en === "Aegean Feeder Lines"));
     ok(withLine.requests.some((r) => r.shipment === id && withLine.orgs[r.to]?.name.en === "Aegean Feeder Lines"), "the supplier names the shipping line that will issue the bill of lading; the line gets its own link");
     const lm = await mail("docs@aegeanfeeder.example");
@@ -64,11 +65,11 @@ stage("exceptions", async (k) => {
   // the order in doubt, the importer stops sharing the file with customs: the post no longer sees it
   const seenBefore = F.fileOf(await k.state(officer), id);
   await go(col, `/trade/shipment/?id=${id}#customs`, 2000);
-  const stop = col.getByRole("switch", { name: /^Customs sees this file/ });
+  const stop = col.getByRole("switch", { name: T(/^Customs sees this file/) });
   if (await stop.count()) {
     // turning it off asks first, saying what stopping means
     await stop.first().click(); await col.waitForTimeout(400);
-    await col.getByRole("dialog").getByRole("button", { name: "Stop", exact: true }).click(); await col.waitForTimeout(1200);
+    await col.getByRole("dialog").getByRole("button", { name: T("Stop", { exact: true }), exact: true }).click(); await col.waitForTimeout(1200);
     const unshared = await until(col, (st) => F.fileOf(st, id)?.customs?.shared === false);
     // (customs would have had it from the supplier's invoice: consent given at opening, the file reaches the post with the
     // first document it uses)
@@ -78,30 +79,30 @@ stage("exceptions", async (k) => {
   // the order is cancelled: the supplier can't meet the delivery date
   await go(col, `/trade/shipment/?id=${id}`, 2000);
   // closed: the supplier has sent its proforma into it, so the file is cancelled with the reason, not deleted
-  await col.getByRole("button", { name: "Close this file" }).click(); await col.waitForTimeout(400);
+  await col.getByRole("button", { name: T("Close this file") }).click(); await col.waitForTimeout(400);
   await col.fill("#cx-why", "Order cancelled: the mill can't weave before December, past the showroom's opening");
-  await col.locator("[role=dialog]").getByRole("button", { name: /^Close the file/ }).click(); await col.waitForTimeout(1000);
+  await col.locator("[role=dialog]").getByRole("button", { name: T(/^Close the file/) }).click(); await col.waitForTimeout(1000);
   const cancelled = await until(col, (st) => !!F.fileOf(st, id)?.cancelled);
   ok(/mill can't weave/.test(F.fileOf(cancelled, id)?.cancelled?.reason?.en ?? ""), "the coordinator cancels the file with the reason; everyone on it is told");
   await go(sp, `/request/?t=${o.supTok}`);
-  ok(/cancelled this shipment|This shipment was cancelled/.test(await main(sp)), "the supplier's link says the shipment is cancelled");
-  if (ctx.fabric.lineTok) { const ln = await k.page("line"); ln.link = ctx.fabric.lineTok; await go(ln, `/request/?t=${ctx.fabric.lineTok}`); ok(/cancelled/.test(await main(ln)), "and so does the line's"); await shot(ln, "fabric-line-link-cancelled"); }
+  ok(T(/cancelled this shipment|This shipment was cancelled/).test(await main(sp)), "the supplier's link says the shipment is cancelled");
+  if (ctx.fabric.lineTok) { const ln = await k.page("line"); ln.link = ctx.fabric.lineTok; await go(ln, `/request/?t=${ctx.fabric.lineTok}`); ok(T(/cancelled/).test(await main(ln)), "and so does the line's"); await shot(ln, "fabric-line-link-cancelled"); }
 
   // ---------------------------------------------------------------- the broker's clerk becomes an authorised signatory, checked by Sila
   await go(brk, "/broker/team/", 1800);
-  const editTeam = brk.getByRole("button", { name: /What people can do|Edit/ });
+  const editTeam = brk.getByRole("button", { name: T(/What people can do|Edit/) });
   if (await editTeam.count()) { await editTeam.first().click(); await brk.waitForTimeout(400); }
-  const lic = brk.getByLabel(`${C.BROKER.clerk.name} is an authorised signatory`);
+  const lic = brk.getByLabel(T(`${C.BROKER.clerk.name} is an authorised signatory`));
   if (await lic.count()) {
     await lic.check(); await brk.waitForTimeout(300);
     await brk.fill("#tm-promote", "CB-2026-0731");
-    await brk.getByRole("button", { name: "Send for checking" }).click(); await brk.waitForTimeout(1200);
-    ok(/Licence being checked/.test(await main(brk)), "the broker gives its clerk the licensed switch with his licence number: Sila checks it");
+    await brk.getByRole("button", { name: T("Send for checking") }).click(); await brk.waitForTimeout(1200);
+    ok(T(/Licence being checked/).test(await main(brk)), "the broker gives its clerk the licensed switch with his licence number: Sila checks it");
     await go(adm, "/admin/verifications/", 1800);
     await shot(adm, "sila-licence-check");
-    const row = adm.locator("div").filter({ hasText: "CB-2026-0731" }).filter({ has: adm.getByRole("button", { name: /Confirm|Verify/ }) }).last();
+    const row = adm.locator("div").filter({ hasText: T("CB-2026-0731") }).filter({ has: adm.getByRole("button", { name: T(/Confirm|Verify/) }) }).last();
     if (await row.count()) {
-      await row.getByRole("button", { name: /Confirm|Verify/ }).first().click(); await adm.waitForTimeout(300);
+      await row.getByRole("button", { name: T(/Confirm|Verify/) }).first().click(); await adm.waitForTimeout(300);
       await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
       const lst = await until(brk, (st) => Object.values(st.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking));
       ok(Object.values(lst.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking), "Sila confirms the licence against the FCS's register, signed: the clerk can now approve declarations");
@@ -111,7 +112,7 @@ stage("exceptions", async (k) => {
 
   // ---------------------------------------------------------------- Prostor's appointment: consent off and on, ended, renewed
   await go(raw, "/trade/partners/", 1800);
-  const share = raw.locator("label").filter({ hasText: /customs/i }).locator("input[type=checkbox]").first();
+  const share = raw.locator("label").filter({ hasText: T(/customs/i) }).locator("input[type=checkbox]").first();
   if (await share.count()) {
     await share.uncheck(); await raw.waitForTimeout(1000);
     const off = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active" && !m.shareWithCustoms));
@@ -120,19 +121,19 @@ stage("exceptions", async (k) => {
     const on = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active" && m.shareWithCustoms));
     ok(on.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active" && m.shareWithCustoms), "and gives it again");
   } else ok(false, `no consent switch on the appointment: ${await seen(raw, 30)}`);
-  const end = raw.getByRole("button", { name: /^End$/ });
+  const end = raw.getByRole("button", { name: T(/^End$/) });
   if (await end.count()) {
     await end.first().click(); await raw.waitForTimeout(1000);
     const ended = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "ended"));
     ok(ended.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "ended"), "Prostor ends the broker's appointment; its files keep their broker");
     // its broker before, appointed again from its row
     await go(raw, "/trade/partners/", 1500);
-    await raw.getByRole("button", { name: /^Appoint again$/ }).first().click();
+    await raw.getByRole("button", { name: T(/^Appoint again$/) }).first().click();
     await signHere(raw, k.PW);
     await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "requested"));
     await go(brk, "/broker/requests/", 1500);
     // (the appointment's own card: the requests list shipments waiting for an answer too)
-    const accept = brk.locator("div").filter({ hasText: "Asks you to be its customs broker" }).filter({ hasText: C.PROSTOR.name }).getByRole("button", { name: /^Accept$/ });
+    const accept = brk.locator("div").filter({ hasText: T("Asks you to be its customs broker") }).filter({ hasText: T(C.PROSTOR.name)}).getByRole("button", { name: T(/^Accept$/) });
     if (await accept.count()) { await accept.last().click(); await brk.waitForTimeout(1200); }
     const again = await until(raw, (st) => st.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active"));
     ok(again.mandates.some((m) => m.importer === ctx.orgs.prostor && m.state === "active"), "and signs a new appointment for the coming year, which the broker accepts");
@@ -142,42 +143,42 @@ stage("exceptions", async (k) => {
   // ---------------------------------------------------------------- a registration with papers that don't match: rejected
   const bad = await k.page("bad-registrant");
   await go(bad, "/register/", 800);
-  await bad.getByRole("button", { name: /Trading company/ }).click();
+  await bad.getByRole("button", { name: T(/Trading company/) }).click();
   for (const [sel, v] of [["#r-name", "Volga Star General Trading"], ["#r-cr", "1127847600112"], ["#r-city", "Kolpino"], ["#r-email", "info@volgastartrading.example"], ["#r-licence", "IL-2026-999001"], ["#r-customsCode", "160011"], ["#r-person", "Maxim Vasiliev"], ["#r-role", "Partner"], ["#r-personEmail", "mubarak@volgastartrading.example"], ["#r-pw", k.PW], ["#r-pw2", k.PW]]) if (await bad.locator(sel).count()) await bad.fill(sel, v);
-  await bad.getByRole("button", { name: /Register and start/ }).click(); await bad.waitForTimeout(1500);
+  await bad.getByRole("button", { name: T(/Register and start/) }).click(); await bad.waitForTimeout(1500);
   const conf = await mail("mubarak@volgastartrading.example", /confirm/i);
   if (conf?.link) {
     await go(bad, conf.link, 1000); await k.keycloak(bad, "mubarak@volgastartrading.example", k.PW);
     await bad.waitForURL(/\/trade\//, { timeout: 20000 }).catch(() => {}); await bad.waitForTimeout(1500);
     // registering's second step: the commercial registration first
     await go(bad, "/trade/", 1500);
-    const up = bad.locator("main li").filter({ hasText: "Commercial registration" }).getByRole("button", { name: /^Add$/ }).first();
+    const up = bad.locator("main li").filter({ hasText: T("Commercial registration") }).getByRole("button", { name: T(/^Add$/) }).first();
     if (await up.count()) {
       await up.click(); await bad.waitForTimeout(400);
       // the certificate it uploads names another company: what Sila's reviewer catches
-      const spec = C.russiaPaper({ ...C.KOLOS, name: "Volga Star Contracting LLC", nameRu: "ООО «Волга Стар Строй»", cr: "1127847600113", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" }, { title: "Commercial registration certificate", titleRu: "Лист записи ЕГРЮЛ", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации", text: "Volga Star Contracting LLC is entered in the commercial register under number CR 600113, for contracting.", textRu: "Строительство." });
+      const spec = C.russiaPaper({ ...C.KOLOS, name: "Volga Star Contracting LLC", nameRu: "ООО «Волга Стар Строй»", cr: "1127847600113", person: "Maxim Vasiliev", role: "Partner", city: "Колпино" }, { title: "Commercial registration certificate", titleRu: "Лист записи ЕГРЮЛ", number: "CR 600113", date: day(-400), validUntil: day(300), issuer: "Ministry of Industry and Trade of the Russian Federation", issuerRu: "Министерство промышленности и торговли Российской Федерации", text: "Volga Star Contracting LLC is entered in the commercial register under number CR 600113, for contracting.", textRu: "Строительство." });
       await bad.locator("input[type=file]").first().setInputFiles(await k.pdf("volgastar-cr.pdf", spec)); await bad.waitForTimeout(1500);
       await bad.fill("#e-number", "1127847600112"); if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
-      await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW);
+      await bad.getByRole("button", { name: T(/^Sign and add$|^Sign and replace$/) }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW);
     }
     // its other papers, so the application is complete and comes to Sila's reviewer
-    const gs = { ...C.KOLOS, name: "Volga Star General Trading", nameRu: "ООО «Волга Стар Трейдинг»", cr: "1127847600112", person: "Maxim Vasiliev", role: "Partner", city: "Kolpino" };
+    const gs = { ...C.KOLOS, name: "Volga Star General Trading", nameRu: "ООО «Волга Стар Трейдинг»", cr: "1127847600112", person: "Maxim Vasiliev", role: "Partner", city: "Колпино" };
     for (let i = 0; i < 4; i++) {
       await go(bad, "/trade/", 1200);
-      const more = bad.locator("main li").getByRole("button", { name: /^Add$/ });
+      const more = bad.locator("main li").getByRole("button", { name: T(/^Add$/) });
       if (!(await more.count())) break;
       const title = (await more.first().locator("xpath=ancestor::li[1]").innerText()).split("\n")[0];
       await more.first().click(); await bad.waitForTimeout(400);
       await bad.locator("input[type=file]").first().setInputFiles(await k.pdf(`volgastar-paper-${i}.pdf`, C.russiaPaper(gs, { title, titleRu: title, number: `GS-${i}-600112`, date: day(-200), validUntil: day(300), issuer: "Chamber of Commerce and Industry of the Russian Federation", issuerRu: "Торгово-промышленная палата Российской Федерации", text: `${title} of Volga Star General Trading.` }))); await bad.waitForTimeout(1500);
-      await bad.fill("#e-number", i === 0 && /licence/i.test(title) ? "IL-2026-999001" : `GS-${i}-600112`);
+      await bad.fill("#e-number", i === 0 && T(/licence/i).test(title) ? "IL-2026-999001" : `GS-${i}-600112`);
       if (await bad.locator("#e-validUntil").count()) await bad.fill("#e-validUntil", day(300));
-      await bad.getByRole("button", { name: /^Sign and add$|^Sign and replace$/ }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW); await bad.waitForTimeout(1000);
+      await bad.getByRole("button", { name: T(/^Sign and add$|^Sign and replace$/) }).click(); await bad.waitForTimeout(400); await signHere(bad, k.PW); await bad.waitForTimeout(1000);
     }
   }
   await go(adm, "/admin/verifications/", 1800);
-  const rowBad = adm.locator("div").filter({ has: adm.getByText("Volga Star General Trading", { exact: true }) }).filter({ has: adm.getByRole("button", { name: /Reject|Decline/ }) }).last();
+  const rowBad = adm.locator("div").filter({ has: adm.getByText(T("Volga Star General Trading", { exact: true }), { exact: true }) }).filter({ has: adm.getByRole("button", { name: T(/Reject|Decline/) }) }).last();
   if (await rowBad.count()) {
-    await rowBad.getByRole("button", { name: /Reject|Decline/ }).first().click(); await adm.waitForTimeout(300);
+    await rowBad.getByRole("button", { name: T(/Reject|Decline/) }).first().click(); await adm.waitForTimeout(300);
     const why = adm.getByRole("dialog").locator("textarea, input[type=text]").first();
     if (await why.count()) await why.fill("The USRLE extract uploaded is OGRN 1127847600113 for Volga Star Contracting LLC, another company: it doesn't match OGRN 1127847600112.");
     await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
@@ -187,49 +188,49 @@ stage("exceptions", async (k) => {
 
   // ---------------------------------------------------------------- Sila suspends the Turkish supplier on a registry notice, then reinstates it
   // (the list is in pages: Sila's admin finds a company by its name)
-  const findOrg = async (p, q) => { const box = p.getByPlaceholder("Search by name, e-mail or identifier"); if (await box.count()) { await box.fill(q); await p.waitForTimeout(600); } };
+  const findOrg = async (p, q) => { const box = p.getByPlaceholder(T("Search by name, e-mail or identifier")); if (await box.count()) { await box.fill(q); await p.waitForTimeout(600); } };
   await go(adm, "/admin/organisations/", 1800); await findOrg(adm, C.CANCELLED.supplier.name);
-  const egeRow = adm.locator("tr, li, div").filter({ hasText: C.CANCELLED.supplier.name }).filter({ has: adm.getByRole("button", { name: "Suspend" }) }).last();
+  const egeRow = adm.locator("tr, li, div").filter({ hasText: T(C.CANCELLED.supplier.name)}).filter({ has: adm.getByRole("button", { name: T("Suspend") }) }).last();
   if (await egeRow.count()) {
-    await egeRow.getByRole("button", { name: "Suspend" }).click(); await adm.waitForTimeout(300);
+    await egeRow.getByRole("button", { name: T("Suspend") }).click(); await adm.waitForTimeout(300);
     await adm.fill("#o-why", "Izmir Chamber of Commerce notice: the company's registration is under review for unpaid dues");
-    await adm.getByRole("dialog").getByRole("button", { name: "Suspend" }).click(); await adm.waitForTimeout(1200);
+    await adm.getByRole("dialog").getByRole("button", { name: T("Suspend") }).click(); await adm.waitForTimeout(1200);
     const sus = await until(adm, (st) => !!Object.values(st.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended);
     ok(!!Object.values(sus.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended, "Sila suspends the Turkish supplier on its chamber's notice, with the reason");
     await go(sp, `/request/?t=${o.supTok}`);
     // (its only file was cancelled: its link says that first, and offers nothing to act on either way)
-    ok(/account is suspended|cancelled this shipment|This shipment was cancelled/.test(await main(sp)) && !(await sp.getByRole("button", { name: /^(Upload|Send a correction)$/ }).count()), `its people can't act while it is suspended: its link offers nothing to do (${(await main(sp)).split("\n").filter(Boolean).slice(3, 5).join(" / ")})`);
+    ok(T(/account is suspended|cancelled this shipment|This shipment was cancelled/).test(await main(sp)) && !(await sp.getByRole("button", { name: T(/^(Upload|Send a correction)$/) }).count()), `its people can't act while it is suspended: its link offers nothing to do (${(await main(sp)).split("\n").filter(Boolean).slice(3, 5).join(" / ")})`);
     await go(adm, "/admin/organisations/", 1800); await findOrg(adm, C.CANCELLED.supplier.name);
-    await adm.locator("tr, li, div").filter({ hasText: C.CANCELLED.supplier.name }).getByRole("button", { name: "Reinstate" }).last().click(); await adm.waitForTimeout(1200);
+    await adm.locator("tr, li, div").filter({ hasText: T(C.CANCELLED.supplier.name)}).getByRole("button", { name: T("Reinstate") }).last().click(); await adm.waitForTimeout(1200);
     const back = await until(adm, (st) => !Object.values(st.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended);
     ok(!Object.values(back.orgs).find((o2) => o2.name.en === C.CANCELLED.supplier.name)?.suspended, "and reinstates it once the chamber confirms the dues are paid");
   } else ok(false, `no way to suspend the supplier: ${await seen(adm, 30)}`);
   // Sila fixes Prostor's address
   await findOrg(adm, C.PROSTOR.name);
-  const rawRow = adm.locator("tr, li").filter({ hasText: C.PROSTOR.name }).filter({ has: adm.getByRole("button", { name: "Edit" }) }).first();
+  const rawRow = adm.locator("tr, li").filter({ hasText: T(C.PROSTOR.name)}).filter({ has: adm.getByRole("button", { name: T("Edit") }) }).first();
   if (await rawRow.count()) {
-    await rawRow.getByRole("button", { name: "Edit" }).click(); await adm.waitForTimeout(300);
+    await rawRow.getByRole("button", { name: T("Edit") }).click(); await adm.waitForTimeout(300);
     if (await adm.locator("#o-street").count()) await adm.fill("#o-street", "Kotlyakovo, Block 2, Street 21, Building 9");
     if (await adm.locator("#o-post").count()) await adm.fill("#o-post", "13001");
-    await adm.getByRole("dialog").getByRole("button", { name: "Save" }).click(); await adm.waitForTimeout(1200);
+    await adm.getByRole("dialog").getByRole("button", { name: T("Save") }).click(); await adm.waitForTimeout(1200);
     const ed = await until(adm, (st) => Object.values(st.orgs).find((o2) => o2.name.en === C.PROSTOR.name)?.address?.postCode === "13001");
     ok(Object.values(ed.orgs).find((o2) => o2.name.en === C.PROSTOR.name)?.address?.postCode === "13001", "Sila corrects Prostor's address from its registration");
   } else ok(false, `no way to edit Prostor: ${await seen(adm, 30)}`);
 
   // ---------------------------------------------------------------- the document rules: a rule added, then turned off; the sources read
   await go(adm, "/admin/rules/", 1800);
-  await adm.getByRole("button", { name: "Add a rule" }).click(); await adm.waitForTimeout(300);
+  await adm.getByRole("button", { name: T("Add a rule") }).click(); await adm.waitForTimeout(300);
   await adm.selectOption("#ru-type", "INS").catch(() => {});
   await adm.selectOption("#ru-layer", "mode").catch(() => {});
   if (await adm.locator("#ru-mode").count()) await adm.selectOption("#ru-mode", "sea");
   await adm.fill("#ru-note", "Marine cargo insurance for CIF and CIP imports, naming the importer as beneficiary");
   await adm.fill("#ru-source", "FCS circular 19/2026 on insurance documents (to be confirmed with the post heads)");
-  await adm.getByRole("button", { name: "Add the rule" }).click(); await adm.waitForTimeout(1500);
+  await adm.getByRole("button", { name: T("Add the rule") }).click(); await adm.waitForTimeout(1500);
   const rules = await until(adm, (st) => st.rules.some((r) => /naming the importer as beneficiary/.test(r.note?.en ?? "")));
   const added = rules.rules.find((r) => /naming the importer as beneficiary/.test(r.note?.en ?? ""));
   ok(!!added, `Sila adds a rule (${added?.id}): it applies to new files, and waits for each post head's next signature`);
   if (added) {
-    const box = adm.locator("li, tr").filter({ hasText: "naming the importer as beneficiary" }).locator("input[type=checkbox]").first();
+    const box = adm.locator("li, tr").filter({ hasText: T("naming the importer as beneficiary") }).locator("input[type=checkbox]").first();
     if (await box.count()) { await box.uncheck(); await adm.waitForTimeout(1200); }
     const offr = await until(adm, (st) => st.rules.some((r) => r.id === added.id && !r.active));
     ok(offr.rules.some((r) => r.id === added.id && !r.active), "and turns it off until the circular is confirmed");
@@ -241,16 +242,16 @@ stage("exceptions", async (k) => {
   fs.rmSync(pafnNext, { force: true });
   const readNow = async () => {
     await go(adm, "/admin/rules/", 1500);
-    await adm.getByRole("tab", { name: /^Sources/ }).click(); await adm.waitForTimeout(400);
-    await adm.getByRole("button", { name: "Read them now" }).click();
-    await adm.getByRole("status").filter({ hasText: /changed|Nothing changed/ }).first().waitFor({ timeout: 300000 }).catch(() => {});
-    return (await adm.getByRole("status").filter({ hasText: /changed|Nothing changed/ }).first().innerText().catch(() => "no answer")).trim();
+    await adm.getByRole("tab", { name: T(/^Sources/) }).click(); await adm.waitForTimeout(400);
+    await adm.getByRole("button", { name: T("Read them now") }).click();
+    await adm.getByRole("status").filter({ hasText: T(/changed|Nothing changed/) }).first().waitFor({ timeout: 300000 }).catch(() => {});
+    return (await adm.getByRole("status").filter({ hasText: T(/changed|Nothing changed/) }).first().innerText().catch(() => "no answer")).trim();
   };
   const first = await readNow();
   await shot(adm, "sila-regulation-sources");
-  const pafnRow = adm.locator("li").filter({ hasText: "Procedures manual: what imported food needs" }).first();
-  ok(/Read every week/.test(await main(adm)) && /changed/.test(first) && !/Couldn't be read/.test(await pafnRow.innerText()),
-    `Sila reads the government sources the rules cite, from their publishers: ${first}${/couldn't be read/.test(first) ? " (customs.gov.ru refuses this network)" : ""}`);
+  const pafnRow = adm.locator("li").filter({ hasText: T("Procedures manual: what imported food needs") }).first();
+  ok(T(/Read every week/).test(await main(adm)) && (K("msg-catalogue.MESSAGES.watch.readFoundWords.1").test(first) || T("Nothing changed").test(first)) && !T(/Couldn't be read/).test(await pafnRow.innerText()),
+    `Sila reads the government sources the rules cite, from their publishers: ${first}${K("msg-catalogue.MESSAGES.watch.readFoundWords.2").test(first) ? " (customs.gov.ru refuses this network)" : ""}`);
   // (the publisher's page as served now; a network that can't reach it leaves nothing to add a guide to)
   const live = await fetch("http://127.0.0.1:8097/rsn-procedures").then((r) => r.text()).catch(() => "");
   const at = live.indexOf("</tr>", live.lastIndexOf("Bytes "));
@@ -268,19 +269,19 @@ stage("exceptions", async (k) => {
     const next = await readNow();
     const found = await until(adm, (st) => (st.regChanges ?? []).some((c) => c.source === "rsn-procedures" && c.state === "open"), 20000);
     const change = (found.regChanges ?? []).find((c) => c.source === "rsn-procedures" && c.state === "open");
-    ok(/^\d+ changed/.test(next) && change?.added.some((l) => l.includes(guide)), `Rospotrebnadzor publishes a guide to importing dairy products; the watcher's next read finds it and puts it to Sila's reviewer (${next}; ${change ? `+${change.added.length} −${change.removed.length} lines` : "no change"})`);
+    ok(figuresOf("{changed} changed", next)?.[0] > 0 && change?.added.some((l) => l.includes(guide)), `Rospotrebnadzor publishes a guide to importing dairy products; the watcher's next read finds it and puts it to Sila's reviewer (${next}; ${change ? `+${change.added.length} −${change.removed.length} lines` : "no change"})`);
     await go(adm, "/admin/rules/", 1500);
-    const card = adm.locator("li").filter({ hasText: "Procedures manual: what imported food needs" }).filter({ has: adm.getByRole("button", { name: "No change to the rules" }) }).first();
+    const card = adm.locator("li").filter({ hasText: T("Procedures manual: what imported food needs") }).filter({ has: adm.getByRole("button", { name: T("No change to the rules") }) }).first();
     if (await card.count()) {
-      await card.getByText(/lines? changed/).click(); await adm.waitForTimeout(300);
+      await card.getByText(T(/lines? changed/)).click(); await adm.waitForTimeout(300);
       await shot(adm, "sila-regulation-change");
-      await card.getByRole("button", { name: "No change to the rules" }).click(); await adm.waitForTimeout(300);
+      await card.getByRole("button", { name: T("No change to the rules") }).click(); await adm.waitForTimeout(300);
       await adm.fill("#reg-note", "Rospotrebnadzor's new guide to importing dairy products asks for the health certificate, the halal certificate and the certificate of origin: what G-FOOD and G-HALAL already ask of dairy. Nothing to change.");
       await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
       const dec = await until(adm, (st) => (st.regChanges ?? []).some((c) => c.id === change?.id && c.state !== "open"), 20000);
       const d = (dec.regChanges ?? []).find((c) => c.id === change?.id);
-      await adm.getByRole("tab", { name: /^Sources/ }).click(); await adm.waitForTimeout(500);
-      ok(d?.state === "no_change" && !!d.decided?.by && /Reviewed/.test(await main(adm)), `Sila's reviewer reads the new guide against the rules that cite it and decides, signed: no change to G-FOOD and G-HALAL (${d?.state ?? "open"})`);
+      await adm.getByRole("tab", { name: T(/^Sources/) }).click(); await adm.waitForTimeout(500);
+      ok(d?.state === "no_change" && !!d.decided?.by && T(/Reviewed/).test(await main(adm)), `Sila's reviewer reads the new guide against the rules that cite it and decides, signed: no change to G-FOOD and G-HALAL (${d?.state ?? "open"})`);
       await shot(adm, "sila-regulation-reviewed");
     } else ok(false, `the change isn't put to the reviewer: ${await seen(adm, 30)}`);
   } else ok(false, `Rospotrebnadzor's procedures page has no guides to add one after${live ? "" : " (rsn.gov.ru can't be reached from this network)"}`);
@@ -288,36 +289,36 @@ stage("exceptions", async (k) => {
   // ---------------------------------------------------------------- notifications read; customs looks a document up; anyone verifies one
   for (const [p, who] of [[raw, C.PROSTOR.person], [brk, C.BROKER.person], [officer, C.CUSTOMS.spbOfficer.name]]) {
     await go(p, p.url().replace(/^https?:\/\/[^/]+/, ""), 1500);
-    const bell = p.getByRole("button", { name: "Notifications" }).first();
+    const bell = p.getByRole("button", { name: T("Notifications") }).first();
     if (!(await bell.count())) { ok(false, `${who} has no notifications bell: ${await seen(p, 10)}`); continue; }
     const had = (await bell.innerText()).trim();
     await bell.click(); await p.waitForTimeout(2500); await p.keyboard.press("Escape");
     await go(p, p.url().replace(/^https?:\/\/[^/]+/, ""), 1500);
-    const left = (await p.getByRole("button", { name: "Notifications" }).first().innerText()).trim();
+    const left = (await p.getByRole("button", { name: T("Notifications") }).first().innerText()).trim();
     ok(!left, `${who} opens the notifications (${had || 0} unread) and they are marked read`);
   }
   const rice = ctx.rice?.id;
   await go(officer, "/customs/lookup/", 1800);
   const look = officer.locator("main input").first();
-  if (await look.count()) { await look.fill("WCFF2609881"); await officer.keyboard.press("Enter"); await officer.waitForTimeout(2000); await shot(officer, "customs-look-up"); ok(/WCFF2609881|Basmati|SF-/.test(await main(officer)), `customs looks up the rice file's bill of lading by its number (${rice})`); }
+  if (await look.count()) { await look.fill("WCFF2609881"); await officer.keyboard.press("Enter"); await officer.waitForTimeout(2000); await shot(officer, "customs-look-up"); ok(T(/WCFF2609881|Basmati|SF-/).test(await main(officer)), `customs looks up the rice file's bill of lading by its number (${rice})`); }
   else ok(false, `no look-up at customs: ${await seen(officer)}`);
   const pub = await k.page("public");
   await go(pub, "/verify/", 1500);
   const pv = pub.locator("main input").first();
-  if (await pv.count()) { await pv.fill("SAA/EXP/26-27/0418"); await pub.keyboard.press("Enter"); await pub.waitForTimeout(2000); await shot(pub, "public-verify"); ok(/0418|verified|Sila|ledger|found/i.test(await main(pub)), "anyone can verify a document by its number on the public page"); }
+  if (await pv.count()) { await pv.fill("SAA/EXP/26-27/0418"); await pub.keyboard.press("Enter"); await pub.waitForTimeout(2000); await shot(pub, "public-verify"); ok(T(/0418|verified|Sila|ledger|found/i).test(await main(pub)), "anyone can verify a document by its number on the public page"); }
   // ---------------------------------------------------------------- an importer invites a brokerage that isn't on Sila
   await go(san, "/trade/partners/", 1800);
-  const inviteBk = san.getByRole("button", { name: /broker by (their|its) e-mail|Your broker isn't on Sila\? Invite them/ });
+  const inviteBk = san.getByRole("button", { name: T(/broker by (their|its) e-mail|Your broker isn't on Sila\? Invite them/) });
   if (await inviteBk.count()) {
     await inviteBk.click(); await san.waitForTimeout(300);
     // by its e-mail alone: the importer signs the appointment now, and it waits for the brokerage's answer once it registers
     await san.fill("#ib-email", "ops@rodnik-brokers.example");
-    await san.getByRole("button", { name: /^Add the broker$/ }).click(); await san.waitForTimeout(400);
+    await san.getByRole("button", { name: T(/^Add the broker$/) }).click(); await san.waitForTimeout(400);
     await signHere(san, k.PW); await san.waitForTimeout(1200);
     const inv = await mail("ops@rodnik-brokers.example");
-    ok(!!inv?.link && /\/register\/\?invite=/.test(inv.link) && /has appointed you/.test(inv?.subject ?? "") && /waits? for (them|it) to register and accept/.test(await main(san)), `Kolos appoints a brokerage not on Sila by its e-mail, signed: Sila e-mails it the invitation (${inv?.subject ?? "none"}), and the appointment waits for its answer once it registers`);
-    await san.getByRole("button", { name: /^(Copy link|Link copied)$/ }).waitFor({ timeout: 8000 }).catch(() => {});
-    ok(await san.getByRole("button", { name: /^(Copy link|Link copied)$/ }).count() > 0 && !(await san.getByRole("link", { name: "WhatsApp" }).count()), "and has the invitation's link to copy or share itself, no WhatsApp button");
+    ok(!!inv?.link && /\/register\/\?invite=/.test(inv.link) && T(/has appointed you/).test(inv?.subject ?? "") && T(/waits? for (them|it) to register and accept/).test(await main(san)), `Kolos appoints a brokerage not on Sila by its e-mail, signed: Sila e-mails it the invitation (${inv?.subject ?? "none"}), and the appointment waits for its answer once it registers`);
+    await san.getByRole("button", { name: T(/^(Copy link|Link copied)$/) }).waitFor({ timeout: 8000 }).catch(() => {});
+    ok(await san.getByRole("button", { name: T(/^(Copy link|Link copied)$/) }).count() > 0 && !(await san.getByRole("link", { name: T("WhatsApp") }).count()), "and has the invitation's link to copy or share itself, no WhatsApp button");
   } else ok(false, `Kolos can't invite a broker: ${await seen(san, 30)}`);
   void B;
 });

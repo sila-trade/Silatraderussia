@@ -2,6 +2,7 @@
 // the same file open; one closes it (the supplier has sent documents into it, so it is cancelled); the other's window, its live updates cut, turns the file's sending to customs
 // off: Sila refuses, says why on that screen, and the screen catches up with the file as it now stands, nothing changed.
 //   BASE=http://localhost:8080 node tests/e2e-live/stale.cjs
+const { T, K } = require("./ru.cjs");
 const { chromium } = require("playwright");
 const { keycloak } = require("./lib.cjs");
 const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026", ID = "SF-26-0418";
@@ -28,22 +29,22 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   const volkov = await page("d.volkov@gorizont-trade.ru", true);
 
   // ---- Elena closes the file: others have worked on it, so it is cancelled, with her reason
-  await sokolova.getByRole("button", { name: "Close this file" }).click(); await sokolova.waitForTimeout(500);
+  await sokolova.getByRole("button", { name: T("Close this file") }).click(); await sokolova.waitForTimeout(500);
   await sokolova.fill("#cx-why", "The order was called off");
-  await sokolova.getByRole("dialog").getByRole("button", { name: "Close the file" }).click(); await sokolova.waitForTimeout(2000);
+  await sokolova.getByRole("dialog").getByRole("button", { name: T("Close the file") }).click(); await sokolova.waitForTimeout(2000);
   const cancelled = await file(sokolova);
   ok(!!cancelled?.cancelled, "Elena cancels the file");
 
   // ---- Dmitry's window hasn't heard, and acts on what it shows
   await volkov.waitForTimeout(2000);
-  ok(await volkov.getByRole("button", { name: "Close this file" }).count() === 1, "Dmitry's window, its live updates cut, still shows the file open");
-  await volkov.getByRole("switch", { name: /Customs sees this file/ }).click(); await volkov.waitForTimeout(600);
+  ok(await volkov.getByRole("button", { name: T("Close this file") }).count() === 1, "Dmitry's window, its live updates cut, still shows the file open");
+  await volkov.getByRole("switch", { name: T(/Customs sees this file/) }).click(); await volkov.waitForTimeout(600);
   const ask = volkov.getByRole("dialog");
-  ok(/Stop customs seeing this file/.test(await ask.innerText().catch(() => "")), "it turns sending to customs off, which asks first");
+  ok(T(/Stop customs seeing this file/).test(await ask.innerText().catch(() => "")), "it turns sending to customs off, which asks first");
   await ask.getByRole("button").last().click(); await volkov.waitForTimeout(2500);
   { const said = await volkov.locator("body").innerText();
-    ok(/The file was cancelled/.test(said), `Sila refuses, and Dmitry's screen says why: the file was cancelled (${said.split("\n").filter((x) => /cancel|refus|changed|reload|error/i.test(x)).slice(0, 6).join(" / ")})`); }
-  ok(!(await volkov.getByRole("button", { name: "Close this file" }).count()) && /Cancelled on/.test(await volkov.locator("main").innerText()), "and the screen catches up: the file shows cancelled, its controls gone");
+    ok(T(/The file was cancelled/).test(said), `Sila refuses, and Dmitry's screen says why: the file was cancelled (${said.split("\n").filter((x) => /cancel|refus|changed|reload|error/i.test(x)).slice(0, 6).join(" / ")})`); }
+  ok(!(await volkov.getByRole("button", { name: T("Close this file") }).count()) && T(/Cancelled on/).test(await volkov.locator("main").innerText()), "and the screen catches up: the file shows cancelled, its controls gone");
   ok(JSON.stringify((await file(sokolova)).customs) === JSON.stringify(cancelled.customs), "nothing changed on the file");
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);

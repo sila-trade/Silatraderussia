@@ -95,7 +95,7 @@ export function valueReview(st: State, s: Shipment) {
   if (!inv?.lines?.length) return undefined;
   const currency = invoiceCurrency(st, s), uplift = cifUplift(st, s), cv = customsValue(st, s);
   const n = (x: number) => x.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const money = (x: number) => b(`${HOME.currency.code} ${n(x)}`, fmtMoney(x, HOME.currency.code, "ru"));
+  const money = (x: number) => b(`${HOME.currency.code} ${n(x)}`, fmtMoney(Math.round(x * 100) / 100, HOME.currency.code, "ru"));
   // (duty at stake in whole roubles, as the card's heading says it: one figure on the screen)
   const whole = (x: number) => { const v = Math.round(x).toLocaleString("en-GB"); return b(`${HOME.currency.code} ${v}`, fmtMoney(Math.round(x), HOME.currency.code, "ru")); };
   const exported = exportGaps(st, s);
@@ -215,7 +215,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   }
   for (const g of groups.values()) {
     const due = g.priced ? Math.round(g.due) : 0;
-    const said = antiDumpingSaid(g.ad), amount = due > 0 ? b(`. About ${HOME.currency.code} ${due.toLocaleString("en-GB")}`, `. Около ${HOME.currency.code} ${due.toLocaleString("ru-RU")}`) : b("");
+    const said = antiDumpingSaid(g.ad), amount = due > 0 ? b(`. About ${fmtMoney(due, HOME.currency.code, "en")}`, `. Около ${fmtMoney(due, HOME.currency.code, "ru")}`) : b("");
     const named = listBi(g.descs, { things: true });
     out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because an EAEU anti-dumping duty in force covers these goods from this origin", "Поскольку на эти товары из этой страны действует антидемпинговая пошлина ЕАЭС"),
       text: fragment(msg("signals.signalsOf.4", { named: { text: named }, said: { text: said, noun: true }, amount: { text: amount } })),

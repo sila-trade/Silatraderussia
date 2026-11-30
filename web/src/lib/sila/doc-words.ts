@@ -1,5 +1,5 @@
 import { CHECK } from "./engine";
-import { type Bi, upperFirst, ruOf } from "../i18n";
+import { type Bi, type Lang, upperFirst, ruOf } from "../i18n";
 import { fmtAmount, fmtDate, fmtNum, fmtPrice } from "../format";
 import { docOn, readField } from "./catalog";
 import { fragment, msg, renderBi } from "./msg";
@@ -100,9 +100,11 @@ export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined 
   const out: Bi[] = [];
   // (counts as counted, money as the documents write it in their currency: "unit price USD 9.60 → USD 9.65")
   const cur = (now.currency ?? was.currency ?? "").trim().toUpperCase();
-  const n = (x?: number) => (x === undefined || x === null ? "" : fmtNum(x, "en"));
-  const price = (x?: number) => (x === undefined || x === null ? "" : fmtPrice(x, cur, "en")), amount = (x?: number) => (x === undefined || x === null ? "" : fmtAmount(x, cur, "en"));
-  const day = (x?: string) => (x ? fmtDate(x, "en") : "");
+  // (each language its own: "9.60", "9,60"; "12 Nov 2026", "12 нояб. 2026 г.")
+  const both = (f: (lang: Lang) => string): Bi => b(f("en"), f("ru"));
+  const n = (x?: number) => (x === undefined || x === null ? "" : both((l) => fmtNum(x, l)));
+  const price = (x?: number) => (x === undefined || x === null ? "" : both((l) => fmtPrice(x, cur, l))), amount = (x?: number) => (x === undefined || x === null ? "" : both((l) => fmtAmount(x, cur, l)));
+  const day = (x?: string) => (x ? both((l) => fmtDate(x, l)) : "");
   // (a value each language may name in its own words, a place: "Забайкальск", never the English name in a Russian line)
   const add = (en: string, a: string | Bi, z: string | Bi) => {
     const x = typeof a === "string" ? b(a) : a, y = typeof z === "string" ? b(z) : z;

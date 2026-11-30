@@ -1,6 +1,6 @@
 import { countOf, msg, renderBi, fragment, edged } from "./msg";
 import { type Bi, lowerFirst, noStop, ruOf, lowerFirstRu } from "../i18n";
-import { fmtDate, fmtNum } from "../format";
+import { fmtDate, fmtMoney } from "../format";
 import { declarationOf, declStage, isDeclared, landIn, progress, releaseOf } from "./engine";
 import { HOME } from "./home";
 import type { Shipment, State } from "./types";
@@ -11,7 +11,7 @@ import { sentBack } from "./rows";
 // the core, the screens lay it out).
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
-const rub = (n: number) => b(`${HOME.currency.code} ${fmtNum(Math.round(n), "en")}`, `${HOME.currency.code} ${fmtNum(Math.round(n), "ru")}`);
+const rub = (n: number) => b(fmtMoney(Math.round(n), HOME.currency.code, "en"), fmtMoney(Math.round(n), HOME.currency.code, "ru"));
 
 /** Under the file's row on customs' desk: where its documents stand, and the declaration once filed. */
 export function customsNotesWords(s: Shipment): Bi[] {
@@ -29,7 +29,7 @@ export const atStakeWords = (n: number): Bi => { const k = rub(n); return edged(
 export const dutyAtStakeWords = (n: number): Bi => { const k = rub(n); return renderBi(msg("customs.dutyAtStakeWords.1", { k: { text: k } })); };
 export const lineAtStakeWords = (n: number): Bi => { const k = rub(n); return fragment(msg("customs.lineAtStakeWords.1", { k: { text: k } })); };
 /** What a duty-free claim waives, or leaves at stake. */
-export const claimStakeWords = (n: number, pass: boolean): Bi => { const k = b(`${HOME.currency.code} ${fmtNum(n, "en")}`, `${HOME.currency.code} ${fmtNum(n, "ru")}`); return pass ? fragment(msg("customs.claimStakeWords.1", { k: { text: k } })) : fragment(msg("customs.claimStakeWords.2", { k: { text: k } })); };
+export const claimStakeWords = (n: number, pass: boolean): Bi => { const k = b(fmtMoney(n, HOME.currency.code, "en"), fmtMoney(n, HOME.currency.code, "ru")); return pass ? fragment(msg("customs.claimStakeWords.1", { k: { text: k } })) : fragment(msg("customs.claimStakeWords.2", { k: { text: k } })); };
 
 /** Customs' request for proof of the price paid: answered, or asked on its day. */
 export const remitAskedWords = (q: { state: string; at: string; answer?: { at: string } }): Bi => (q.state === "answered"
@@ -73,8 +73,8 @@ export const askSendWords = (n: number): Bi => (n === 0 ? b("Send", "Отпра�
 /** The notice customs had before arrival, in days. */
 export const noticeDaysWords = (n: number): Bi => countOf("day", n);
 /** The duty at stake across the signals, and a signal's own beside others'. */
-export const signalsStakeWords = (n: number): Bi => b(`Duty at stake: about ${HOME.currency.code} ${n.toLocaleString("en-GB")}`, `Пошлина под риском: около ${HOME.currency.code} ${n.toLocaleString("ru-RU")}`);
-export const signalStakeWords = (n: number): Bi => b(` · about ${HOME.currency.code} ${Math.round(n).toLocaleString("en-GB")}`, ` · около ${HOME.currency.code} ${Math.round(n).toLocaleString("ru-RU")}`);
+export const signalsStakeWords = (n: number): Bi => b(`Duty at stake: about ${fmtMoney(n, HOME.currency.code, "en")}`, `Пошлина под риском: около ${fmtMoney(n, HOME.currency.code, "ru")}`);
+export const signalStakeWords = (n: number): Bi => b(` · about ${fmtMoney(Math.round(n), HOME.currency.code, "en")}`, ` · около ${fmtMoney(Math.round(n), HOME.currency.code, "ru")}`);
 /** No signals: the checks still waiting for documents, or what they note. */
 export function noSignalsWords(waiting: number, checks: number, noted: Bi[]): Bi {
   if (waiting) return b(`No signals so far. ${waiting} of the ${checks} checks ${waiting === 1 ? "is" : "are"} waiting for documents.`, `Сигналов пока нет. Проверок, ожидающих документов: ${waiting} из ${checks}.`);

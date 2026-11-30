@@ -47,7 +47,7 @@ describe("amounts in roubles", () => {
     expect(valuationOf(line, { currency: "USD" }, table)).toBeDefined();
     expect(valuationOf(line, { currency: "XYZ" }, table)).toBeUndefined();
     // the pickers offer them, the usual ones first
-    expect(currencies().slice(0, 3)).toEqual(["CNY", "USD", "EUR"]);
+    expect(currencies().slice(0, 3)).toEqual(["RUB", "CNY", "INR"]);
     expect(currencies()).toContain("JPY");
   });
 });

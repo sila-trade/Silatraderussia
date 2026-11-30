@@ -28,7 +28,7 @@ export function surrenderAnswerWords(st: Pick<State, "orgs">, s: Shipment, doc: 
   const paper = ask.why === "paper";
   return {
     asked: paper ? b(`${by.en} asks for paper originals in place of the eBL. Issue the paper bill to them and the eBL ends. Or keep it electronic, saying why.`, `${ruOf(by)} просит выдать бумажные оригиналы вместо eBL. Выпустите бумажный коносамент, и действие eBL прекратится. Или оставьте его электронным, указав причину.`)
-      : b(`${by.en} surrendered the eBL to you for delivery. Accept it once your charges are settled and issue the delivery order. Or refuse it, saying why.`, `${ruOf(by)} сдал(а) вам eBL для выдачи груза. Примите его после оплаты ваших сборов и выпустите деливери-ордер. Или откажите, указав причину.`),
+      : b(`${by.en} surrendered the eBL to you for delivery. Accept it once your charges are settled and issue the delivery order. Or refuse it, saying why.`, `${ruOf(by)}: электронный коносамент сдан вам для выдачи груза. Примите его после оплаты ваших сборов и выпустите деливери-ордер. Или откажите, указав причину.`),
     title: (accept: boolean) => paper ? (accept ? renderBi(msg("acts.surrenderAnswerWords.1", { number: { code: `${doc.number}` } })) : renderBi(msg("acts.surrenderAnswerWords.2", { number: { code: `${doc.number}` } })))
       : accept ? renderBi(msg("acts.surrenderAnswerWords.3", { number: { code: `${doc.number}` } })) : renderBi(msg("acts.surrenderAnswerWords.4", { number: { code: `${doc.number}` } })),
   };
@@ -73,7 +73,7 @@ export function financingWords(st: Pick<State, "orgs">, s: Shipment, viewer?: st
     where: !f ? undefined : !a ? (!s.bank ? renderBi(msg("acts.financingWords.1", { at: { date: f.at } }))
       : own ? renderBi(msg("acts.financingWords.2", { at: { date: f.at } })) : renderBi(msg("acts.financingWords.3", { bank: { text: bank }, at: { date: f.at } })))
       : financingGranted(s) ? b(`${own ? "You granted it" : `Granted by ${bank.en}`}, reference ${a.ref}${a.due ? `, repaid by ${fmtDate(a.due, "en")}` : ""}.`, `${own ? "Вы его предоставили" : `Предоставлено: ${ruOf(bank)}`}, номер ${a.ref}${a.due ? `, погашение до ${fmtDate(a.due, "ru")}` : ""}.`)
-      : own ? b(`You declined it${ref}: ${trim(a.reason ?? "")}.`, `Вы отказали${ref}: ${trim(a.reason ?? "")}.`) : b(`Declined by ${bank.en}${ref}: ${trim(a.reason ?? "")}.`, `${ruOf(bank)} отказал(а)${ref}: ${trim(a.reason ?? "")}.`),
+      : own ? b(`You declined it${ref}: ${trim(a.reason ?? "")}.`, `Вы отказали${ref}: ${trim(a.reason ?? "")}.`) : b(`Declined by ${bank.en}${ref}: ${trim(a.reason ?? "")}.`, `${ruOf(bank)}: отказ${ref}: ${trim(a.reason ?? "")}.`),
     // the file's key fact: what was asked, and the bank's decision once it is in
     fact: !f ? undefined : !a ? kind : financingGranted(s) ? fragment(msg("acts.financingWords.4", { kind: { text: kind }, bank: { text: bank }, ref: { code: `${ref}` } })) : fragment(msg("acts.financingWords.5", { kind: { text: kind }, bank: { text: bank } })),
     decided: renderBi(msg("acts.financingWords.6", { bank: { text: bank } })),

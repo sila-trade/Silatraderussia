@@ -3,6 +3,7 @@ import { type Bi, listIn, ruOf } from "../i18n";
 import type { BriefFigures } from "./brief";
 import { POSTS } from "./catalog";
 import { HOME } from "./home";
+import { fmtMoney } from "../format";
 import type { Brief, State } from "./types";
 
 // What the integrity brief says to the head of a post (app/customs/brief/page.tsx): its summary, the hints under its
@@ -10,7 +11,7 @@ import type { Brief, State } from "./types";
 // sentence a screen shows from data is a function in the core, the screens lay it out).
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
-const money = (n: number) => b(`${HOME.currency.code} ${n.toLocaleString("en-GB")}`, `${HOME.currency.code} ${n.toLocaleString("ru-RU")}`);
+const money = (n: number) => b(fmtMoney(n, HOME.currency.code, "en"), fmtMoney(n, HOME.currency.code, "ru"));
 const files = (n: number) => countOf("file", n, "of");
 
 /** The files sent in this week, under the eight weeks' count. */

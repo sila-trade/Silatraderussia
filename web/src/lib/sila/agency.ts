@@ -150,7 +150,7 @@ export function agencyDecides(st: Pick<State, "docs" | "orgs">, s: Shipment): Bi
     if (!out) return (d.org ? regimeOf(d.org) ?? OWN : OWN).decides({ short: d.name, name: d.org?.name }, s);
     const what = outcomeName(d.org, out.kind);
     const then = finalFor(d.org, out.kind) ? undefined : HELD[out.kind] ?? HELD.retest!;
-    return { en: `${called({ short: d.name, name: d.org?.name }).en} decided: ${lowerFirstBi(what).en} (${out.ref}).${then ? ` ${then.en}` : ""}`, ru: `${ruOf(called({ short: d.name, name: d.org?.name }))} решил(а): ${lowerFirstRu(ruOf(what))} (${out.ref}).${then ? ` ${ruOf(then)}` : ""}` };
+    return { en: `${called({ short: d.name, name: d.org?.name }).en} decided: ${lowerFirstBi(what).en} (${out.ref}).${then ? ` ${then.en}` : ""}`, ru: `${ruOf(called({ short: d.name, name: d.org?.name }))}: решение — ${lowerFirstRu(ruOf(what))} (${out.ref}).${then ? ` ${ruOf(then)}` : ""}` };
   });
   return { en: lines.map((x) => x.en).join(" "), ru: lines.map((x) => ruOf(x)).join(" ") };
 }

@@ -31,12 +31,15 @@ export type Blocker = { code: string; reason: Bi; flag?: true; on?: string;
   /** what the file keeps of it once someone went past it, for anyone who reads the file: said of the parties by name,
    * never to the one taking the step ("you"). Its reason where that is already so (went-ahead.test.ts holds it). */
   record?: Bi };
-export const blocker = (code: string, en: string, ru?: string): Blocker => ({ code, reason: { en, ...(ru ? { ru } : {}) } });
-/** A step taken anyway, said and recorded; `record` the line the file's history keeps (a string there is the Russian). */
-export const flag = (code: string, en: string, record?: Bi | string, ru?: string): Blocker => {
-  const said = typeof record === "string" ? record : ru, kept = typeof record === "string" ? undefined : record;
-  return { code, reason: { en, ...(said ? { ru: said } : {}) }, flag: true, ...(kept ? { record: kept } : {}) };
-};
+/** A step refused, with why, in both languages: the Russian is required, so no refusal reads English on a Russian screen. */
+export const blocker = (code: string, en: string, ru: string): Blocker => ({ code, reason: { en, ru } });
+/** A step taken anyway, said and recorded, in both languages; `record` the line the file's history keeps. */
+export function flag(code: string, en: string, ru: string): Blocker;
+export function flag(code: string, en: string, record: Bi, ru: string): Blocker;
+export function flag(code: string, en: string, record: Bi | string, ru?: string): Blocker {
+  const said = typeof record === "string" ? record : ru!, kept = typeof record === "string" ? undefined : record;
+  return { code, reason: { en, ru: said }, flag: true, ...(kept ? { record: kept } : {}) };
+}
 
 /** The ones that stop the step. */
 export const refusals = (bs: readonly Blocker[]) => bs.filter((x) => !x.flag);

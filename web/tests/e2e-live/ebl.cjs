@@ -6,6 +6,7 @@
 // receipt. Needs the app server with DCSA_PLATFORM and DCSA_SIGNING_KEY set and TEST_ROUTES on, and the server's
 // DATABASE_URL here (the stand-in is registered with the onboarding CLI, as a real platform would be).
 // BASE=http://localhost:8080 node tests/e2e-live/ebl.cjs
+const { T, K, xbutton } = require("./ru.cjs");
 const fs = require("fs"); const path = require("path"); const http = require("http"); const crypto = require("crypto");
 const { execFileSync } = require("child_process"); const { chromium } = require("playwright");
 // signing in and signing are Keycloak's pages (docs/adr/0015)
@@ -102,7 +103,7 @@ const checksum = (v) => sha(canonical(v));
   await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
   imp.on("dialog", (d) => d.accept("Laptop"));
   await imp.goto(`${B}/account/`); await imp.waitForTimeout(1000);
-  await imp.getByRole("link", { name: "Add a passkey" }).click();
+  await imp.getByRole("link", { name: T("Add a passkey") }).click();
   await imp.locator("#registerWebAuthn, #kc-form-login").first().waitFor({ timeout: 20000 });
   if (await imp.locator("#kc-form-login").count()) await kc.keycloak(imp, null, PW);
   // (Keycloak wires its button from a module script: a click before that script has run does nothing, so the page is
@@ -113,14 +114,14 @@ const checksum = (v) => sha(canonical(v));
     await imp.waitForURL(/\/account\/\?done=1/, { timeout: 15000 }).catch(() => {});
   }
   // (her account page lists her passkeys once it has them from Keycloak: wait for it, not a fixed time)
-  await imp.locator("main").getByText("Laptop").first().waitFor({ timeout: 20000 }).catch(() => {});
-  ok(/Laptop/.test(await imp.locator("main").innerText()), "she adds a passkey to her account, on Keycloak's page");
+  await imp.locator("main").getByText(T("Laptop")).first().waitFor({ timeout: 20000 }).catch(() => {});
+  ok(T(/Laptop/).test(await imp.locator("main").innerText()), "she adds a passkey to her account, on Keycloak's page");
   await imp.goto(`${B}/trade/documents/`); await imp.waitForTimeout(1500);
   await kc.onPages(imp, "ZTST26BL000417");
-  const loose = imp.locator("li").filter({ hasText: "ZTST26BL000417" });
-  ok(await loose.count() === 1 && /From ZTST/.test(await loose.innerText()), "the received eBL waits to be attached");
+  const loose = imp.locator("li").filter({ hasText: T("ZTST26BL000417") });
+  ok(await loose.count() === 1 && T(/From ZTST/).test(await loose.innerText()), "the received eBL waits to be attached");
   await loose.locator("select").selectOption("SF-26-0412");
-  await loose.getByRole("button", { name: "Attach" }).click();
+  await loose.getByRole("button", { name: T("Attach") }).click();
   const state = async () => (await (await imp.request.get(`${B}/api/state`)).json()).state;
   const until = async (f, ms = 15000) => { const end = Date.now() + ms; let s; while (Date.now() < end) { s = await state(); if (f(s)) return s; await imp.waitForTimeout(400); } return s; };
   let st = await until((s) => Object.values(s.docs).some((d) => d.number === "ZTST26BL000417" && d.shipment === "SF-26-0412"));
@@ -133,23 +134,23 @@ const checksum = (v) => sha(canonical(v));
   const openEbl = async () => {
     await imp.goto(`${B}/trade/`); await imp.goto(`${B}/trade/shipment/?id=SF-26-0412#documents`); await imp.waitForTimeout(1500);
     // a checked bill sits among the finished documents, folded away
-    const show = imp.getByText("Show", { exact: true });
+    const show = imp.getByText(T("Show", { exact: true }), { exact: true });
     if (await show.count()) { await show.first().click(); await imp.waitForTimeout(300); }
-    await imp.getByText("ZTST26BL000417").first().locator("xpath=ancestor::*[.//button[normalize-space(.)='View']][1]").getByRole("button", { name: "View" }).first().click();
+    await imp.getByText(T("ZTST26BL000417")).first().locator(`xpath=ancestor::*[${xbutton("View")}][1]`).getByRole("button", { name: T("View") }).first().click();
     await imp.waitForTimeout(800);
   };
   await openEbl();
   const dialog = imp.locator("[role=dialog]");
-  await dialog.getByRole("button", { name: "Send to another eBL platform" }).click(); await imp.waitForTimeout(800);
+  await dialog.getByRole("button", { name: T("Send to another eBL platform") }).click(); await imp.waitForTimeout(800);
   ok(await dialog.locator("select").first().locator("option").count() >= 1, "the platforms Sila is connected to are offered");
-  await dialog.getByLabel("Receiving party's code").fill("nobody");
-  await dialog.getByRole("button", { name: "Check the party" }).click(); await imp.waitForTimeout(800);
-  ok(/doesn't know a party with this code/.test(await dialog.innerText()), "a code the other platform doesn't know is said so");
-  await dialog.getByLabel("Receiving party's code").fill("wtb");
-  await dialog.getByRole("button", { name: "Check the party" }).click(); await imp.waitForTimeout(800);
-  ok(/names this code Wave Trade Bank/.test(await dialog.innerText()), "the other platform names the party before anything is sent");
+  await dialog.getByLabel(T("Receiving party's code")).fill("nobody");
+  await dialog.getByRole("button", { name: T("Check the party") }).click(); await imp.waitForTimeout(800);
+  ok(T(/doesn't know a party with this code/).test(await dialog.innerText()), "a code the other platform doesn't know is said so");
+  await dialog.getByLabel(T("Receiving party's code")).fill("wtb");
+  await dialog.getByRole("button", { name: T("Check the party") }).click(); await imp.waitForTimeout(800);
+  ok(T(/names this code Wave Trade Bank/).test(await dialog.innerText()), "the other platform names the party before anything is sent");
   await imp.screenshot({ path: `${OUT}/ebl-2-check.png`, fullPage: true });
-  await dialog.getByRole("button", { name: "Send to Wave Trade Bank" }).click(); await imp.waitForTimeout(400);
+  await dialog.getByRole("button", { name: T("Send to Wave Trade Bank") }).click(); await imp.waitForTimeout(400);
   await kc.signHere(imp, PW, /Send the eBL/);
   st = await until((s) => s.docs[ebl.id]?.ebl?.state === "elsewhere", 30000);
   ok(st.docs[ebl.id]?.ebl?.state === "elsewhere", `the stand-in's signed receipt is recorded: the eBL is held there (${st.docs[ebl.id]?.ebl?.state})`);
@@ -162,8 +163,8 @@ const checksum = (v) => sha(canonical(v));
   ok(last?.eblPlatform === SILA && last.transactions.at(-1)?.recipient?.partyName === "Wave Trade Bank", "Sila's entry hands the eBL to Wave Trade Bank");
   await openEbl();
   const shown = await dialog.innerText();
-  ok(/Held by Wave Trade Bank on ZTST/.test(shown), "the file shows who holds it now, and where");
-  ok(/DCSA CTK/.test(shown) && /Before Sila: 3 steps/.test(shown) && !/ENDORSE_TO_ORDER/.test(shown), "the eBL reads as its document says, its history before Sila in words");
+  ok(T(/Held by Wave Trade Bank on ZTST/).test(shown), "the file shows who holds it now, and where");
+  ok(T(/DCSA CTK/).test(shown) && T(/Before Sila: 3 steps/).test(shown) && !T(/ENDORSE_TO_ORDER/).test(shown), "the eBL reads as its document says, its history before Sila in words");
   await imp.screenshot({ path: `${OUT}/ebl-3-sent.png`, fullPage: true });
 
   // ---- the bank hands it back on the stand-in, and Gorizont surrenders it for delivery to the carrier there
@@ -175,8 +176,8 @@ const checksum = (v) => sha(canonical(v));
   const backFin = JSON.parse(await (await pint("PUT", `/envelopes/${backRef}/finish-transfer`)).text());
   ok(payloadOf(backFin).responseCode === "RECE", "the eBL comes back to Gorizont from the bank");
   await openEbl();
-  const surrender = dialog.getByRole("button", { name: "Surrender for delivery to Mediterranean Shipping Company" });
-  ok(await surrender.count() === 1 && !(await dialog.getByRole("button", { name: /^Surrender for delivery$/ }).count()), "its surrender goes to the carrier on its own platform, not in Sila");
+  const surrender = dialog.getByRole("button", { name: T("Surrender for delivery to Mediterranean Shipping Company") });
+  ok(await surrender.count() === 1 && !(await dialog.getByRole("button", { name: T(/^Surrender for delivery$/) }).count()), "its surrender goes to the carrier on its own platform, not in Sila");
   await surrender.click(); await imp.waitForTimeout(400);
   await kc.signHere(imp, PW, /Surrender for delivery/);
   st = await until((s) => s.docs[ebl.id]?.ebl?.state === "surrendered", 30000);
@@ -184,7 +185,7 @@ const checksum = (v) => sha(canonical(v));
   ok(st.docs[ebl.id]?.ebl?.state === "surrendered" && got[1]?.sound && sur?.transactions.at(-1)?.actionCode === "SURRENDER_FOR_DELIVERY" && sur.transactions.at(-1).recipient.partyName === "Mediterranean Shipping Company",
     `the surrender reaches the carrier on ${CODE}, signed, and the file records it (${st.docs[ebl.id]?.ebl?.state})`);
   await openEbl();
-  ok(/Surrendered for delivery to Mediterranean Shipping Company/.test(await dialog.innerText()), "the file says the eBL is surrendered to the carrier");
+  ok(T(/Surrendered for delivery to Mediterranean Shipping Company/).test(await dialog.innerText()), "the file says the eBL is surrendered to the carrier");
   await imp.screenshot({ path: `${OUT}/ebl-4-surrendered.png`, fullPage: true });
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);

@@ -4,6 +4,7 @@
 // register, confirm their e-mail, upload their papers (printed as the ministry and the chamber issue them) and are
 // verified; each importer appoints the brokerage; the broker invites a client, who registers from the invitation.
 // SCENARIO_PW=… BASE=http://localhost:8080 node tests/e2e-live/scenario/1-parties.cjs
+const { T, K } = require("../ru.cjs");
 const { stage } = require("./kit.cjs");
 const C = require("./cast.cjs");
 const { onboard } = require("./onboard.cjs");
@@ -38,7 +39,7 @@ stage("parties", async (k) => {
     await p.fill("#notice", "3"); await p.waitForTimeout(300);
     const set = await until(p, (st) => st.posts?.[key]?.notice === 3);
     const page = await main(p);
-    ok(!!set.posts?.[key]?.noticeBy && !/Sign the rules|Not signed/.test(page) && /the same at every post/.test(page), `the head of ${key} sets the post's notice; its document rules show as the law sets them`);
+    ok(!!set.posts?.[key]?.noticeBy && !T(/Sign the rules|Not signed/).test(page) && T(/the same at every post/).test(page), `the head of ${key} sets the post's notice; its document rules show as the law sets them`);
   }
   const sh = heads.spb;
   if (sh) await shot(sh, "customs-post-settings");
@@ -46,9 +47,9 @@ stage("parties", async (k) => {
   // Saint Petersburg's head adds three officers; one moves to another post the same week and is removed
   const addOfficer = async (head, who) => {
     await go(head, "/customs/officers/", 1500);
-    await head.getByRole("button", { name: /Add an officer/ }).click(); await head.waitForTimeout(300);
+    await head.getByRole("button", { name: T(/Add an officer/) }).click(); await head.waitForTimeout(300);
     await head.fill("#tm-name", who.name); await head.fill("#tm-email", who.email); await head.fill("#tm-title", who.title);
-    await head.getByRole("button", { name: "Send the invitation" }).click(); await head.waitForTimeout(1500);
+    await head.getByRole("button", { name: T("Send the invitation") }).click(); await head.waitForTimeout(1500);
     return accept(who.email, /\/customs\//);
   };
   const officer = sh && await addOfficer(sh, C.CUSTOMS.spbOfficer);
@@ -56,17 +57,17 @@ stage("parties", async (k) => {
   const leaver = sh && await addOfficer(sh, C.CUSTOMS.spbLeaver);
   if (sh && leaver) {
     await go(sh, "/customs/officers/", 1500);
-    const row = sh.locator("li, tr").filter({ hasText: C.CUSTOMS.spbLeaver.name }).first();
-    const remove = row.getByRole("button", { name: /Remove/ });
+    const row = sh.locator("li, tr").filter({ hasText: T(C.CUSTOMS.spbLeaver.name)}).first();
+    const remove = row.getByRole("button", { name: T(/Remove/) });
     if (await remove.count()) {
       await remove.first().click(); await sh.waitForTimeout(400);
-      const confirm = sh.getByRole("dialog").getByRole("button", { name: /Remove/ });
+      const confirm = sh.getByRole("dialog").getByRole("button", { name: T(/Remove/) });
       if (await confirm.count()) await confirm.first().click();
       await sh.waitForTimeout(1200);
       const gone = await until(sh, (st) => Object.values(st.people).some((p) => p.name.en === C.CUSTOMS.spbLeaver.name && p.left));
       ok(Object.values(gone.people).some((p) => p.name.en === C.CUSTOMS.spbLeaver.name && p.left), "the head removes an officer who moved to another post; their seat is gone");
       await go(leaver, "/customs/", 1500);
-      ok(!/\/customs\/$/.test(leaver.url()) || /seat|signed out|sign in/i.test(await main(leaver).catch(() => "")), `the removed officer can't work at the post any more (${leaver.url()})`);
+      ok(!/\/customs\/$/.test(leaver.url()) || T(/seat|signed out|sign in/i).test(await main(leaver).catch(() => "")), `the removed officer can't work at the post any more (${leaver.url()})`);
     } else ok(false, `no way to remove an officer: ${await seen(sh)}`);
     await shot(sh, "customs-officers");
   }
@@ -77,9 +78,9 @@ stage("parties", async (k) => {
 
   // ---------------------------------------------------------------- the directory: a shipping agent
   await go(adm, "/admin/organisations/", 1200);
-  await adm.getByRole("button", { name: "Add a carrier or agent" }).click(); await adm.waitForTimeout(300); await adm.getByLabel("Sea", { exact: true }).check();
+  await adm.getByRole("button", { name: T("Add a carrier or agent") }).click(); await adm.waitForTimeout(300); await adm.getByLabel(T("Sea", { exact: true }), { exact: true }).check();
   await adm.fill("#n-en", C.DESKS.agent.name); await adm.fill("#n-ru", "Нева Бридж Шиппинг Эйдженсиз"); await adm.fill("#n-email", C.DESKS.agent.email); await adm.fill("#n-city", "Moscow");
-  await adm.getByRole("button", { name: /^Add$/ }).click(); await adm.waitForTimeout(1200);
+  await adm.getByRole("button", { name: T(/^Add$/) }).click(); await adm.waitForTimeout(1200);
   const dir = await until(adm, (st) => Object.values(st.orgs).some((o) => o.name.en === C.DESKS.agent.name));
   ok(Object.values(dir.orgs).some((o) => o.name.en === C.DESKS.agent.name && o.kind === "carrier"), "Sila adds a shipping agent to the directory");
 
@@ -107,7 +108,7 @@ stage("parties", async (k) => {
   const lic = v.verifications.find((x) => x.state === "pending_review");
   if (lic) {
     await go(adm, "/admin/verifications/", 1500);
-    const btn = adm.getByRole("button", { name: /Confirm|Verify/ }).first();
+    const btn = adm.getByRole("button", { name: T(/Confirm|Verify/) }).first();
     if (await btn.count()) { await btn.click(); await adm.waitForTimeout(300); await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200); }
   }
 
@@ -116,39 +117,39 @@ stage("parties", async (k) => {
   await appoint(raw, C.PROSTOR.name);
   // the brokerage answers each in its requests: accepted, the appointment is in force and the client hears it
   await go(brk, "/broker/requests/", 1500);
-  ok(/Kolos/.test(await main(brk)) && /Prostor/.test(await main(brk)), "the broker's requests: both appointments to answer");
+  ok(T(/Kolos/).test(await main(brk)) && T(/Prostor/).test(await main(brk)), "the broker's requests: both appointments to answer");
   await shot(brk, "broker-requests");
-  for (let i = 0; i < 2; i++) { await brk.getByRole("button", { name: /^Accept$/ }).first().click(); await brk.waitForTimeout(1200); }
+  for (let i = 0; i < 2; i++) { await brk.getByRole("button", { name: T(/^Accept$/) }).first().click(); await brk.waitForTimeout(1200); }
   const acc = await until(brk, (s) => [ctx.orgs.kolos, ctx.orgs.prostor].every((o) => s.mandates.some((m) => m.importer === o && m.broker === ctx.orgs.broker && m.state === "active")));
   ok([ctx.orgs.kolos, ctx.orgs.prostor].every((o) => acc.mandates.some((m) => m.importer === o && m.state === "active")), "the broker accepts both: the appointments are in force");
   const heard = await until(san, (s) => s.notices.some((n) => /accepted your appointment/.test(n.title.en)));
   ok(heard.notices.some((n) => /accepted your appointment/.test(n.title.en)), "Kolos is told the broker accepted");
   await go(brk, "/broker/clients/", 1500);
-  ok([C.KOLOS.name, C.PROSTOR.name].every((n) => (async () => true)()) && /Kolos/.test(await main(brk)) && /Prostor/.test(await main(brk)), "the broker sees both clients");
+  ok([C.KOLOS.name, C.PROSTOR.name].every((n) => (async () => true)()) && T(/Kolos/).test(await main(brk)) && T(/Prostor/).test(await main(brk)), "the broker sees both clients");
   await shot(brk, "broker-clients");
 
   // ---------------------------------------------------------------- the broker invites a client, who registers from the invitation
   await go(brk, "/broker/clients/", 1500);
-  const inviteBtn = brk.getByRole("button", { name: /Invite a client|Add a client/ });
+  const inviteBtn = brk.getByRole("button", { name: T(/Invite a client|Add a client/) });
   if (await inviteBtn.count()) {
     await inviteBtn.first().click(); await brk.waitForTimeout(300);
     const dlg = brk.getByRole("dialog");
-    await dlg.getByLabel("Company name").fill(C.MAYAK.name);
-    await dlg.getByLabel("Its e-mail").fill(C.MAYAK.personEmail);
+    await dlg.getByLabel(T("Company name")).fill(C.MAYAK.name);
+    await dlg.getByLabel(T("Its e-mail")).fill(C.MAYAK.personEmail);
     await shot(brk, "broker-invites-client");
-    await dlg.getByRole("button", { name: "Send the invitation" }).click(); await brk.waitForTimeout(1500);
+    await dlg.getByRole("button", { name: T("Send the invitation") }).click(); await brk.waitForTimeout(1500);
     // the broker can send the invitation itself too: a one-time link of its own, copied or shared
-    const copy = dlg.getByRole("button", { name: /^(Copy link|Link copied)$/ });
+    const copy = dlg.getByRole("button", { name: T(/^(Copy link|Link copied)$/) });
     await copy.waitFor({ timeout: 8000 }).catch(() => {});
-    ok(await copy.count() > 0 && !(await dlg.getByRole("link", { name: "WhatsApp" }).count()), "after inviting, the broker has the invitation's link to copy or share itself");
-    await dlg.getByRole("button", { name: "Done" }).click().catch(() => {});
+    ok(await copy.count() > 0 && !(await dlg.getByRole("link", { name: T("WhatsApp") }).count()), "after inviting, the broker has the invitation's link to copy or share itself");
+    await dlg.getByRole("button", { name: T("Done") }).click().catch(() => {});
     const m = await mail(C.MAYAK.personEmail);
     if (m?.link) {
       const fan = await k.page(C.MAYAK.personEmail);
       await go(fan, m.link, 1500);
       for (const [id, v2] of [["#r-name", C.MAYAK.name], ["#r-cr", C.MAYAK.cr], ["#r-city", C.MAYAK.city], ["#r-email", C.MAYAK.email], ["#r-licence", C.MAYAK.licence], ["#r-customsCode", `1${C.MAYAK.cr.replace(/\D/g, "").slice(-5)}`], ["#r-person", C.MAYAK.person], ["#r-role", C.MAYAK.role], ["#r-personEmail", C.MAYAK.personEmail], ["#r-pw", PW], ["#r-pw2", PW]]) if (await fan.locator(id).count() && await fan.locator(id).isEditable()) await fan.fill(id, v2);
       await shot(fan, "client-registers-from-invitation");
-      await fan.getByRole("button", { name: /Register|Accept|Join/ }).last().click(); await fan.waitForTimeout(1500);
+      await fan.getByRole("button", { name: T(/Register|Accept|Join/) }).last().click(); await fan.waitForTimeout(1500);
       const conf = await mail(C.MAYAK.personEmail, /confirm/i);
       if (conf?.link && conf.link !== m.link) { await go(fan, conf.link, 1000); await fan.locator("#kc-form-login").waitFor({ timeout: 10000 }).catch(() => {}); }
       if (/\/realms\//.test(fan.url()) || await fan.locator("#kc-form-login").count()) await k.keycloak(fan, C.MAYAK.personEmail, PW);
@@ -164,7 +165,7 @@ stage("parties", async (k) => {
         // the client comes back to it from its partners page, signed in afresh
         const fan2 = await k.as(C.MAYAK.personEmail, /\/trade\//);
         await go(fan2, "/trade/partners/", 1500);
-        const sign = fan2.getByRole("button", { name: /^Sign the appointment$/ });
+        const sign = fan2.getByRole("button", { name: T(/^Sign the appointment$/) });
         if (await sign.count()) { await sign.first().click(); await signHere(fan2, PW); }
         else ok(false, `no appointment for the client to sign: ${await seen(fan2, 30)}`);
         const act = await until(fan2, (st) => st.mandates.some((x) => x.importer === ctx.orgs.yugbroker && x.state === "active"));

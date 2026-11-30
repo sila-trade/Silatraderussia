@@ -1,5 +1,6 @@
 import { type Bi, lowerFirst, noStop } from "../i18n";
 import { HOME } from "./home";
+import { fmtMoney } from "../format";
 import { COUNTRY } from "./catalog";
 import { fabricating } from "./env";
 import { kgPer } from "./units";
@@ -111,10 +112,10 @@ export function priceStand(ratio: number): { state: "ok" | "bad"; word: Bi } {
 
 /** The signal's words: the line, where its price stands, the benchmark, and the duty at stake where there is some. */
 export function valuationText(l: Line, v: NonNullable<ReturnType<typeof valuationOf>>): Bi {
-  const n = (x: number, d = 2) => x.toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
   const c = v.world ? b("all countries", "все страны") : COUNTRY[l.origin] ?? b(l.origin);
   const pct = Math.round(v.ratio * 100), stand = priceStand(v.ratio).word;
-  const stake = v.stake > 0 ? b(` Duty at stake: about ${HOME.currency.code} ${n(v.stake, 0)}`, ` Пошлина под риском: около ${HOME.currency.code} ${n(v.stake, 0)}`) : b("");
-  return b(`${noStop(l.desc.en)}: ${lowerFirst(stand.en)}, ${pct}% of it. ${HOME.currency.code} ${n(v.declared)} ${v.per.en}, against ${HOME.currency.code} ${n(v.benchmark)} on exports of this product to Russia from ${c.en} (UN Comtrade, ${yearsSaid(v.years).en}, FOB).${stake.en}`,
-    `${noStop(l.desc.ru ?? l.desc.en)}: ${lowerFirst(stand.ru ?? stand.en)}, ${pct}% от нее. ${HOME.currency.code} ${n(v.declared)} ${v.per.ru ?? v.per.en} против ${HOME.currency.code} ${n(v.benchmark)} по экспорту этого товара в Россию из: ${c.ru ?? c.en} (UN Comtrade, ${yearsSaid(v.years).ru}, FOB).${stake.ru ?? stake.en}`);
+  const rub = (x: number, lang: "en" | "ru") => fmtMoney(Math.round(x * 100) / 100, HOME.currency.code, lang);
+  const stake = v.stake > 0 ? b(` Duty at stake: about ${rub(Math.round(v.stake), "en")}`, ` Пошлина под риском: около ${rub(Math.round(v.stake), "ru")}`) : b("");
+  return b(`${noStop(l.desc.en)}: ${lowerFirst(stand.en)}, ${pct}% of it. ${rub(v.declared, "en")} ${v.per.en}, against ${rub(v.benchmark, "en")} on exports of this product to Russia from ${c.en} (UN Comtrade, ${yearsSaid(v.years).en}, FOB).${stake.en}`,
+    `${noStop(l.desc.ru ?? l.desc.en)}: ${lowerFirst(stand.ru ?? stand.en)}, ${pct}% от нее. ${rub(v.declared, "ru")} ${v.per.ru ?? v.per.en} против ${rub(v.benchmark, "ru")} по экспорту этого товара в Россию из: ${c.ru ?? c.en} (UN Comtrade, ${yearsSaid(v.years).ru}, FOB).${stake.ru ?? stake.en}`);
 }

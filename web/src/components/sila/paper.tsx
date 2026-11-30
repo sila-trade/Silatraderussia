@@ -4,8 +4,8 @@ import { craftField } from "@/lib/sila/mode-words";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, CircleAlert, Copy, FileDown, PackageCheck, ShieldCheck, X } from "lucide-react";
-import { fmtDate, fmtNum, short } from "@/lib/format";
-import { type Bi, initialsOf, kgIn, listIn } from "@/lib/i18n";
+import { fmtDate, fmtMoney, fmtNum, fmtPrice, short } from "@/lib/format";
+import { type Bi, initialsOf, kgIn, listIn, unitIn } from "@/lib/i18n";
 import { CARRIAGE_TYPES, COUNTRY, docOn, POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { leavesFrom, statesOrigin } from "@/lib/sila/engine";
@@ -124,7 +124,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
           <Box label={say(PAPER_UI.issuedBy)}>{L(doc.issuingBody ?? issuer?.name ?? { en: "—", ru: "—" })}</Box>
           <Box label={say(PAPER_UI.number)}><span className="ltr font-mono">{doc.number}</span></Box>
           {doc.type === "INSCERT" || doc.type === "INSPOL"
-            ? <Box label={say(PAPER_UI.sumInsured)}>{doc.total !== undefined ? <span className="ltr">{doc.currency} {n(doc.total)}</span> : "—"}</Box>
+            ? <Box label={say(PAPER_UI.sumInsured)}>{doc.total !== undefined ? <span className="ltr">{fmtMoney(doc.total, doc.currency, lang)}</span> : "—"}</Box>
             : doc.type === "MANDATE" ? <Box label={say(PAPER_UI.for)}>{say(mandateForWords(doc)) || "—"}</Box>
             : <Box label={say(PAPER_UI.validUntil)}>{doc.validUntil ? fmtDate(doc.validUntil, lang) : say(PAPER_UI.noExpiry)}</Box>}
           {/* the voyage an insurance covers, and the day its cover takes effect, where it states them */}
@@ -145,14 +145,14 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
                 </div>
                 <div className="mt-0.5 flex flex-wrap gap-x-3 text-[11.5px] text-muted">
                   <span className="ltr font-mono">{l.hs}</span>
-                  {doc.type === "INV" && <span className="ltr tabular-nums">{n(l.qty)} {l.unit} × {l.unitPrice.toFixed(2)}</span>}
+                  {doc.type === "INV" && <span className="ltr tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)} × {fmtPrice(l.unitPrice, doc.currency ?? "", lang)}</span>}
                   {doc.type === "PL" && <span className="flex flex-wrap gap-x-1 tabular-nums">{weights(l.packages, l.netKg, l.grossKg)}</span>}
                   {doc.type === "COO" && <span>{say(originWords(l.origin))}</span>}
                 </div>
               </li>
             ))}
           </ul>
-          {doc.type === "INV" && <div className="flex justify-between gap-3 border-t-2 border-line-strong px-3 py-2.5 font-semibold"><span>{[say(PAPER_UI.total), doc.incoterm].filter(Boolean).join(" · ")}</span><span className="tabular-nums">{doc.currency} {n(doc.total ?? 0)}</span></div>}
+          {doc.type === "INV" && <div className="flex justify-between gap-3 border-t-2 border-line-strong px-3 py-2.5 font-semibold"><span>{[say(PAPER_UI.total), doc.incoterm].filter(Boolean).join(" · ")}</span><span className="tabular-nums">{fmtMoney(doc.total ?? 0, doc.currency, lang)}</span></div>}
           {doc.type === "PL" && <div className="border-t-2 border-line-strong px-3 py-2.5 font-semibold"><div>{say(PAPER_UI.total)}</div><div className="mt-0.5 flex flex-wrap gap-x-1 tabular-nums">{weights(doc.packages ?? 0, doc.netKg ?? 0, doc.grossKg ?? 0)}</div></div>}
         </div>
       )}
@@ -172,13 +172,13 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
                   <td className="px-3 py-2.5">{L(l.desc)}</td>
                   {/* the code as the document states it: a foreign issuer's six or eight digits, never Russia's twelve (the checks compare them) */}
                   <td className="ltr px-3 py-2.5 text-start font-mono text-[11.5px]">{l.hs}</td>
-                  {doc.type === "INV" && <><td className="px-3 py-2.5 text-end tabular-nums"><span className="ltr">{n(l.qty)} {l.unit}</span></td><td className="px-3 py-2.5 text-end tabular-nums">{l.unitPrice.toFixed(2)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(l.value)}</td></>}
+                  {doc.type === "INV" && <><td className="px-3 py-2.5 text-end tabular-nums"><span className="ltr">{n(l.qty)} {unitIn(l.unit, lang)}</span></td><td className="px-3 py-2.5 text-end tabular-nums">{fmtPrice(l.unitPrice, doc.currency ?? "", lang)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(l.value)}</td></>}
                   {doc.type === "PL" && <><td className="px-3 py-2.5 text-end tabular-nums">{n(l.packages)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(l.netKg)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(l.grossKg)}</td></>}
                   {doc.type === "COO" && <td className="px-3 py-2.5 text-end">{l.origin}</td>}
                 </tr>
               ))}
             </tbody>
-            {doc.type === "INV" && <tfoot className="border-t-2 border-line-strong font-semibold"><tr><td className="px-3 py-2.5" colSpan={4}>{[say(PAPER_UI.total), doc.incoterm].filter(Boolean).join(" · ")}</td><td className="px-3 py-2.5 text-end tabular-nums">{doc.currency} {n(doc.total ?? 0)}</td></tr></tfoot>}
+            {doc.type === "INV" && <tfoot className="border-t-2 border-line-strong font-semibold"><tr><td className="px-3 py-2.5" colSpan={4}>{[say(PAPER_UI.total), doc.incoterm].filter(Boolean).join(" · ")}</td><td className="px-3 py-2.5 text-end tabular-nums">{fmtMoney(doc.total ?? 0, doc.currency, lang)}</td></tr></tfoot>}
             {doc.type === "PL" && <tfoot className="border-t-2 border-line-strong font-semibold"><tr><td className="px-3 py-2.5" colSpan={2}>{say(PAPER_UI.total)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(doc.packages ?? 0)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(doc.netKg ?? 0)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(doc.grossKg ?? 0)}</td></tr></tfoot>}
           </table>
         </div>

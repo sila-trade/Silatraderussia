@@ -812,8 +812,8 @@ describe("a collection asking another amount than the invoice is noted for the i
   } as never;
   const advice = (amount: number, currency = "USD") => ({ amount, currency, at: "2026-11-08T08:00:00.000Z", by: "p" });
   it("the bank's request, else the draft, against the set's invoices: noted when it differs, silent when it agrees", () => {
-    expect(askVsInvoice({ docs }, {}, { docs: ["inv", "boe"], advice: advice(29600) })).toEqual({ asked: "USD 29,600", invoiced: "USD 29,800" });
-    expect(askVsInvoice({ docs }, {}, { docs: ["inv", "boe"] })).toEqual({ asked: "USD 29,600", invoiced: "USD 29,800" });
+    expect(askVsInvoice({ docs }, {}, { docs: ["inv", "boe"], advice: advice(29600) })).toEqual({ asked: { en: "USD 29,600", ru: "29\u00a0600\u00a0USD" }, invoiced: { en: "USD 29,800", ru: "29\u00a0800\u00a0USD" } });
+    expect(askVsInvoice({ docs }, {}, { docs: ["inv", "boe"] })).toEqual({ asked: { en: "USD 29,600", ru: "29\u00a0600\u00a0USD" }, invoiced: { en: "USD 29,800", ru: "29\u00a0800\u00a0USD" } });
     expect(askVsInvoice({ docs }, {}, { docs: ["inv", "boeSame"], advice: advice(29800) })).toBeUndefined();
     // (another currency, or the seller's new terms, is not a difference this note can state)
     expect(askVsInvoice({ docs }, {}, { docs: ["invEur", "boe"], advice: advice(29600) })).toBeUndefined();
@@ -826,8 +826,8 @@ describe("a collection asking another amount than the invoice is noted for the i
     const drawee = { collectionTerms: { charges: "drawee" } } as never, drawer = { collectionTerms: { charges: "drawer" } } as never;
     expect(askVsInvoice({ docs: dp }, drawee, { docs: ["inv"], advice: advice(45585) })).toBeUndefined();
     // the seller's charges, or less than the invoice: a difference to settle with the seller, as before
-    expect(askVsInvoice({ docs: dp }, drawer, { docs: ["inv"], advice: advice(45585) })).toEqual({ asked: "USD 45,585", invoiced: "USD 45,500" });
-    expect(askVsInvoice({ docs: dp }, drawee, { docs: ["inv"], advice: advice(45000) })).toEqual({ asked: "USD 45,000", invoiced: "USD 45,500" });
+    expect(askVsInvoice({ docs: dp }, drawer, { docs: ["inv"], advice: advice(45585) })).toEqual({ asked: { en: "USD 45,585", ru: "45\u00a0585\u00a0USD" }, invoiced: { en: "USD 45,500", ru: "45\u00a0500\u00a0USD" } });
+    expect(askVsInvoice({ docs: dp }, drawee, { docs: ["inv"], advice: advice(45000) })).toEqual({ asked: { en: "USD 45,000", ru: "45\u00a0000\u00a0USD" }, invoiced: { en: "USD 45,500", ru: "45\u00a0500\u00a0USD" } });
   });
   it("whose the charges are on a presentation: the seller's instruction, less a waiver on its new terms (manual run E6, F18)", () => {
     const drawee = { collectionTerms: { charges: "drawee" } } as never;
@@ -836,9 +836,9 @@ describe("a collection asking another amount than the invoice is noted for the i
     expect(chargesOnImporter({ collectionTerms: { charges: "drawer" } } as never)).toBe(false);
   });
   it("the importer is told to settle the difference with its seller before accepting; the seller, what its buyer is asked", () => {
-    const d = { asked: "USD 29,600", invoiced: "USD 29,800" }, req = { en: "request for acceptance" };
-    expect(askVsInvoiceWords(d, req, "Delta Lighting", "importer", true)).toEqual({
-      en: "The invoice is for USD 29,800, the request for acceptance for USD 29,600: check the difference with Delta Lighting before you accept." });
+    const d = { asked: { en: "USD 29,600", ru: "29\u00a0600\u00a0USD" }, invoiced: { en: "USD 29,800", ru: "29\u00a0800\u00a0USD" } }, req = { en: "request for acceptance" };
+    expect(askVsInvoiceWords(d, req, "Delta Lighting", "importer", true).en).toBe(
+      "The invoice is for USD 29,800, the request for acceptance for USD 29,600: check the difference with Delta Lighting before you accept.");
     expect(askVsInvoiceWords(d, req, "Sila Test Bank", "seller", true).en).toBe("Sila Test Bank's request for acceptance is for USD 29,600, your invoice for USD 29,800.");
   });
 });

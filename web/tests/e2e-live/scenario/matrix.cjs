@@ -4,6 +4,7 @@
 // the supplier, forwarder, shipping agent and bank on their links (or in their accounts once they have one), customs
 // and the agencies on their desks. What each was asked, and what it did, goes in the file's journal
 // (out/scenario/matrix/<file>.md), with what each one's screen showed of the documents' problems.
+const { T, K } = require("../ru.cjs");
 const fs = require("fs");
 const path = require("path");
 const C = require("./cast.cjs");
@@ -33,7 +34,7 @@ function matrix(k) {
     const lineFields = (ls, kind, bare = false) => async (p) => {
       for (let i = 0; i < ls.length; i++) {
         const l = ls[i];
-        if (i > 0 && !(await p.locator(`#l${i}-desc`).count())) await p.getByRole("button", { name: /Add a line/ }).click().catch(() => {});
+        if (i > 0 && !(await p.locator(`#l${i}-desc`).count())) await p.getByRole("button", { name: T(/Add a line/) }).click().catch(() => {});
         if (!(await p.locator(`#l${i}-desc`).count())) break;
         await p.fill(`#l${i}-desc`, l.desc);
         if (await p.locator(`#l${i}-hs`).count()) await p.fill(`#l${i}-hs`, kind === "origin" ? l.hs.slice(0, 6) : l.hs);
@@ -101,7 +102,7 @@ function matrix(k) {
     add(/^Commercial invoice/, { pdf: (v) => C.invoice({ ...g, lines: lines(v).map((l) => ({ ...l })) }, { number: g.invoiceNo, date: D.inv, payment: R.payText, certifies: !f.uncertified }),
       fill: (v) => all(fields({ number: g.invoiceNo, date: D.inv, currency: f.currency }), async (p) => { if (await p.locator("#e-incoterm-rule").count()) { const [r, ...at] = f.incoterm.split(" "); await p.selectOption("#e-incoterm-rule", r); await p.fill("#e-incoterm", at.join(" ")); } }, // (the invoice gives each line's packages and weights, as most do, under "Add packages and weights": it stands for the
         // packing list, графы 31, 35 и 38 ДТ, Решение КТС № 257; or, where the file says so, it gives none)
-        async (p) => { const add = p.getByRole("button", { name: /^Add packages and weights$/ }); if (!f.bareInvoice && await add.count()) { await add.click(); await p.waitForTimeout(300); } },
+        async (p) => { const add = p.getByRole("button", { name: T(/^Add packages and weights$/) }); if (!f.bareInvoice && await add.count()) { await add.click(); await p.waitForTimeout(300); } },
         lineFields(lines(v), "invoice", !!f.bareInvoice),
         // (each line gives its origin, or, where the file says so, the first doesn't: ТК ЕАЭС ст. 29, Решение Совета
         // ЕЭК № 49 п. 23)
@@ -115,15 +116,15 @@ function matrix(k) {
     const cooIssuer = () => `${sup.country} ${cooForm() === "a" ? "authorised body for certificates of origin" : "Chamber of Commerce"}`;
     add(/certificate of origin|Certificate of origin/, { pdf: () => C.origin(g, { number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, date: D.cert, chamber: cooIssuer(), issuedIn: sup.country, form: cooForm() }),
       fill: () => all(fields({ number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, issuingBody: cooIssuer(), date: D.cert, form: cooForm(), issuedIn: sup.country }),
-        async (p) => { if (cooForm() === "general") await p.getByText("as the producer", { exact: false }).click().catch(() => {}); }, lineFields(g.lines, "origin")) });
+        async (p) => { if (cooForm() === "general") await p.getByText(T("as the producer"), { exact: false }).click().catch(() => {}); }, lineFields(g.lines, "origin")) });
     add(/^Bill of lading|^Sea waybill/, transport("Bill of lading", f.bl ?? `${f.key.toUpperCase()}-BL-${R.n}`));
     add(/^Air waybill/, transport("Air waybill", f.awb ?? `${f.key.toUpperCase()}-AWB-${R.n}`));
     add(/consignment note|CMR/, { pdf: (v) => transport("CMR international consignment note", f.cmr, { consignee: d.cmrConsignee && v === 1 ? d.cmrConsignee : imp.name }).pdf(),
       fill: (v) => all(fields({ number: f.cmr, date: D.etd, plate: f.truck, packages: totalPk, grossKg: totalKg }), consignee(d.cmrConsignee && v === 1 ? "__other" : imp.name)) });
     add(/^Delivery order/, { pdf: () => C.certificate(null, { title: "Delivery order", number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuer: R.agentName ?? "Shipping agent", lines: ["Russia"], text: `Deliver the goods to ${imp.name} or its broker ${C.BROKER.name}. Charges paid.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuingBody: R.agentName }) });
-    add(/^Freight invoice/, { pdf: () => C.certificate(null, { title: "Freight invoice", number: `${f.key.toUpperCase()}-FI-${R.n}`, date: D.etd, issuer: fw?.name ?? sup.name, text: `Ocean or air freight ${f.pol} to Russia, ${f.currency} ${Math.round(totalKg * 0.12)}.` }),
-      fill: () => fields({ number: `${f.key.toUpperCase()}-FI-${R.n}`, issuingBody: fw?.name ?? sup.name, date: D.etd, currency: f.currency, total: Math.round(totalKg * 0.12) }) });
+    add(/^Freight invoice/, { pdf: () => C.certificate(null, { title: "Freight invoice", number: `${f.key.toUpperCase()}-FI-${R.n}`, date: D.etd, issuer: fw?.name ?? sup.name, text: `Ocean or air freight ${f.pol} to Russia, ${f.currency} ${Math.round(totalKg * 10)}.` }),
+      fill: () => fields({ number: `${f.key.toUpperCase()}-FI-${R.n}`, issuingBody: fw?.name ?? sup.name, date: D.etd, currency: f.currency, total: Math.round(totalKg * 10) }) });
     add(/^Insurance certificate/, { pdf: () => C.certificate(null, { title: "Marine insurance certificate", number: f.certs?.ins ?? `${f.key.toUpperCase()}-INS`, date: D.etd, issuer: "Mutual Marine Assurance", text: `Institute Cargo Clauses (A), 110% of CIF value.` }),
       fill: () => fields({ number: f.certs?.ins ?? `${f.key.toUpperCase()}-INS`, issuingBody: "Mutual Marine Assurance", date: D.etd, currency: f.currency, total: Math.round(R.value * 1.1), premium: Math.round(R.value * 0.002) }) });
     add(/^Health certificate/, cert("Health certificate for export", f.certs?.health ?? "HC", `${sup.country} food safety authority`, { ref: f.certs?.healthRef ?? `${f.key}-hc-ref`,
@@ -150,7 +151,7 @@ function matrix(k) {
       fill: () => fields({ number: `${f.key.toUpperCase()}-ADV-${R.n}`, date: day(0), currency: f.currency, total: R.value }) });
     return {
       /** the spec for a document the screen names, at its version */
-      of: (label) => S.find((x) => x.re.test(label)),
+      of: (label) => S.find((x) => T(x.re).test(label)),
     };
   }
 
@@ -158,7 +159,7 @@ function matrix(k) {
 
   /** the next-step card of a workspace: its tone, title, body and the actions it offers */
   async function stepOf(p) {
-    const card = p.locator('section[aria-label="Next step"]').first();
+    const card = p.getByRole("region", { name: T("Next step", { exact: true }) }).first();
     if (!(await card.waitFor({ timeout: 8000 }).then(() => true).catch(() => false))) return null;
     const cls = (await card.getAttribute("class")) ?? "";
     const tone = /border-sea-300/.test(cls) ? "do" : /border-bad/.test(cls) ? "fix" : /border-ok/.test(cls) ? "done" : "wait";
@@ -172,7 +173,7 @@ function matrix(k) {
 
   /** sign whatever drawer opened: a seat signs with its password, a link with the signer's name (and the e-mailed code) */
   async function signIfAsked(p, who) {
-    const sd = p.getByLabel("Review and sign");
+    const sd = p.getByLabel(T("Review and sign"));
     if (!(await sd.waitFor({ timeout: 8000 }).then(() => true).catch(() => false))) return false;
     await signHere(p, (await sd.locator("#sign-name").count()) ? who.signer : PW);
     return true;
@@ -182,22 +183,23 @@ function matrix(k) {
   async function upload(R, who, label) {
     const dlg = p0(who).getByRole("dialog").last();
     const p = p0(who);
-    const head = (await dlg.locator("h2").first().innerText().catch(() => label ?? "")).replace(/^(Submit|Send a correction|Fix and resubmit|Upload|Send|Add)\s*·\s*/i, "").trim();
+    // (the dialog's heading is its act and the document: "Загрузить · Коммерческий инвойс")
+    const head = (await dlg.locator("h2").first().innerText().catch(() => label ?? "")).replace(/^[^·\n]{1,40}\s·\s/, "").trim();
     const name = label ?? head;
     const spec = R.docs.of(name) ?? R.docs.of(head);
     if (!spec) { R.gap(`${who.name}: asked for "${name}", no printed document for it in the matrix`); await p.keyboard.press("Escape").catch(() => {}); return false; }
     // what the file holds for it now, to see the new one land
-    const itemOf = (st) => F.fileOf(st, R.id)?.checklist.find((i) => i.label.en === name || i.label.en === head);
+    const itemOf = (st) => F.fileOf(st, R.id)?.checklist.find((i) => [i.label.en, i.label.ru].some((x) => x === name || x === head));
     const before = itemOf(await k.state(R.parties.importer.page)), was = before?.doc;
     const v = (R.versions[name] = (R.versions[name] ?? 0) + 1);
-    const file = await k.pdf(`${R.f.key}-${name.replace(/\W+/g, "-").toLowerCase()}-v${v}.pdf`, spec.pdf(v));
+    const file = await k.pdf(`${R.f.key}-${name.replace(/[^\p{L}\p{N}]+/gu, "-").toLowerCase()}-v${v}.pdf`, spec.pdf(v));
     await dlg.locator("input[type=file]").first().setInputFiles(file);
     await p.locator("#e-number").waitFor({ timeout: 20000 }).catch(() => {});
     await p.waitForTimeout(600);
     // (each spec states its document at a version: a corrected one may say something else)
     await spec.fill(v)(p);
     await k.bankIfAsked(p);
-    const go2 = dlg.getByRole("button", { name: /Sign and (send into the file|add|replace|send)|^Send$|^Submit$|^Review and sign$/ }).last();
+    const go2 = dlg.getByRole("button", { name: T(/Sign and (send into the file|add|replace|send)|^Send$|^Submit$|^Review and sign$/) }).last();
     if (!(await go2.count()) || await go2.isDisabled()) {
       R.gap(`${who.name}: the ${name} can't be signed as typed: ${(await dlg.innerText().catch(() => "")).split("\n").filter(Boolean).slice(-6).join(" / ")}`);
       await p.keyboard.press("Escape").catch(() => {});
@@ -231,14 +233,14 @@ function matrix(k) {
     const p = who.page;
     await go(p, who.url(R), 2200);
     // the supplier reads the order first, where its step would be, and accepts it
-    const accept = p.locator("#order").getByRole("button", { name: /^Accept the order$/ });
+    const accept = p.locator("#order").getByRole("button", { name: T(/^Accept the order$/) });
     if (await accept.count()) { await accept.click(); await p.waitForTimeout(900); await signIfAsked(p, who); R.log(who, "reads the order and accepts it"); return true; }
     const step = await stepOf(p);
     if (!step) return false;
     R.view(who, `${step.tone} | ${step.title} | ${step.body}`);
     if (step.tone !== "do" && step.tone !== "fix") return false;
     // the action that moves the file (the primary is the last button; a message or a reminder only waits on someone)
-    const btns = step.card.locator("a, button").filter({ hasNotText: /^(Message|Remind|Send a message|Share the link|Copy)/ });
+    const btns = step.card.locator("a, button").filter({ hasNotText: T(/^(Message|Remind|Send a message|Share the link|Copy)/) });
     const n = await btns.count();
     // (a step taken outside Sila, at a counter: nothing to press here, and the file waits on what comes of it)
     if (!n && (await step.card.getAttribute("data-offline")) !== null) { R.log(who, `acts outside Sila: ${step.title}`); return false; }
@@ -252,10 +254,10 @@ function matrix(k) {
     if (p.url() !== before && !p.url().startsWith(before.split("#")[0] + "#")) return await page(R, who, step, label);
     // a place further down the page it leads to: what is done there (the transport document's row: who sends it)
     if (href?.startsWith("#")) {
-      if (who.key === "supplier" && !R.carrierNamed && await p.getByRole("button", { name: /^(Your forwarder|The shipping line)$/ }).count()) return await nameCarrier(R, who);
+      if (who.key === "supplier" && !R.carrierNamed && await p.getByRole("button", { name: T(/^(Your forwarder|The shipping line)$/) }).count()) return await nameCarrier(R, who);
       // the shipper checks the eBL's draft in its account, as on its link: approves it, signed
       if (href === "#draft") {
-        const ok2 = p.locator("#draft").getByRole("button", { name: /^Approve the draft$/ });
+        const ok2 = p.locator("#draft").getByRole("button", { name: T(/^Approve the draft$/) });
         if (await ok2.count()) { await ok2.first().click(); await p.waitForTimeout(500); await signIfAsked(p, who); R.log(who, "approves the eBL's draft"); return true; }
       }
       if (href !== "#questions") { R.gap(`${who.name}: "${label}" leads to ${href} on the page, where the matrix doesn't know what to do`); return false; }
@@ -263,7 +265,7 @@ function matrix(k) {
     // a question customs asked: the importer answers it on the file, in words
     if (/#questions$/.test(p.url()) && await p.locator("#questions input, #questions textarea").count()) {
       await p.locator("#questions input, #questions textarea").first().fill(R.answer);
-      await p.locator("#questions").getByRole("button", { name: "Send", exact: true }).first().click(); await p.waitForTimeout(1200);
+      await p.locator("#questions").getByRole("button", { name: T("Send", { exact: true }), exact: true }).first().click(); await p.waitForTimeout(1200);
       R.log(who, "answers the question on the file, in words"); return true;
     }
     // a dialog it opens
@@ -271,23 +273,23 @@ function matrix(k) {
     if (await dlg.count()) {
       if (await dlg.locator("input[type=file]").count()) return (await upload(R, who, undefined)) === true;
       const dt = await dlg.innerText().catch(() => "");
-      if (/^Send documents/.test(dt)) {
-        const send = dlg.getByRole("button", { name: /^Send$/ });
+      if (T(/^Send documents/).test(dt)) {
+        const send = dlg.getByRole("button", { name: T(/^Send$/) });
         if (await send.isEnabled()) { await send.click(); await p.waitForTimeout(1200); await signIfAsked(p, who); R.log(who, `sends the documents that came in on (${label})`); return true; }
-        await dlg.getByRole("button", { name: /^Cancel$/ }).click().catch(() => {}); return false;
+        await dlg.getByRole("button", { name: T(/^Cancel$/) }).click().catch(() => {}); return false;
       }
       if (await dlg.locator("#nb-email, #nb-which").count()) return await nameBank(R, who, dlg);
       // a bank not on Sila released the documents in its own system: the importer records it, under the bank's reference
       if (await dlg.locator("#br-ref").count()) {
         await dlg.locator("#br-ref").fill(`${R.f.key.toUpperCase()}-REL-${R.n}`);
         if (await dlg.locator("#br-on").count()) await dlg.locator("#br-on").fill(day(0));
-        await dlg.getByRole("button", { name: /^Review and sign$/ }).click(); await p.waitForTimeout(400);
+        await dlg.getByRole("button", { name: T(/^Review and sign$/) }).click(); await p.waitForTimeout(400);
         await signIfAsked(p, who);
         R.log(who, "records the bank's release of the documents, under its reference");
         return true;
       }
       // the originals came by courier: the importer records them received
-      const got = dlg.getByRole("button", { name: /^Record (them|it) received$/ });
+      const got = dlg.getByRole("button", { name: T(/^Record (them|it) received$/) });
       if (await got.count()) {
         await got.first().click(); await p.waitForTimeout(800); await signIfAsked(p, who);
         R.log(who, "records the originals received by courier");
@@ -306,19 +308,19 @@ function matrix(k) {
   async function nameCarrier(R, who) {
     const p = who.page, f = R.f;
     if (f.forwarder) {
-      await p.getByRole("button", { name: "Your forwarder" }).first().click();
-      await p.getByLabel("Forwarder's company name").fill(f.forwarder.name); await p.getByLabel("Its e-mail").fill(f.forwarder.email);
+      await p.getByRole("button", { name: T("Your forwarder") }).first().click();
+      await p.getByLabel(T("Forwarder's company name")).fill(f.forwarder.name); await p.getByLabel(T("Its e-mail")).fill(f.forwarder.email);
       // (its country stated with it, none assumed: new-company.tsx, M140)
       await p.selectOption("#who-forwarder-country", f.forwarder.country ?? sup.country);
     } else {
-      await p.getByRole("button", { name: "The shipping line" }).first().click();
-      const line = p.getByLabel("Shipping line");
+      await p.getByRole("button", { name: T("The shipping line") }).first().click();
+      const line = p.getByLabel(T("Shipping line"));
       // (the line on Sila by that name; a hosted run names its own line instead, C.LINE.pick)
       const known = (await line.locator("option").allInnerTexts()).find((t) => (C.LINE.pick ?? /Arabian Sea/).test(t));
       if (known) await line.selectOption({ label: known });
-      else { await line.selectOption("__new"); await p.getByLabel("Line's name").fill(C.LINE.name); await p.getByLabel("Its e-mail").fill(C.LINE.email); await p.selectOption("#who-line-country", C.LINE.country); }
+      else { await line.selectOption("__new"); await p.getByLabel(T("Line's name")).fill(C.LINE.name); await p.getByLabel(T("Its e-mail")).fill(C.LINE.email); await p.selectOption("#who-line-country", C.LINE.country); }
     }
-    await p.getByRole("button", { name: /^Ask (the shipping line|your forwarder|the owners or their agent) to (issue it in Sila|send it)$/ }).click(); await p.waitForTimeout(1500);
+    await p.getByRole("button", { name: T(/^Ask (the shipping line|your forwarder|the owners or their agent) to (issue it in Sila|send it)$/) }).click(); await p.waitForTimeout(1500);
     await signIfAsked(p, who);
     R.carrierNamed = true;
     R.log(who, `names ${f.forwarder ? `its forwarder, ${f.forwarder.name},` : "the shipping line"} for the transport document`);
@@ -329,10 +331,10 @@ function matrix(k) {
   async function nameBank(R, who, dlg) {
     const p = who.page, bank = R.f.lc?.bank ?? R.f.collection?.bank;
     if (await dlg.locator("#nb-which").count()) await dlg.locator("#nb-which").selectOption("__new").catch(() => {});
-    if (await dlg.locator("#nb-name option").filter({ hasText: new RegExp(`^${esc(bank.name)}$`) }).count()) await dlg.locator("#nb-name").selectOption({ label: bank.name });
+    if (await dlg.locator("#nb-name option").filter({ hasText: T(new RegExp(`^${esc(bank.name)}$`))}).count()) await dlg.locator("#nb-name").selectOption({ label: bank.name });
     else await dlg.locator("#nb-name").selectOption({ index: 1 });
     await dlg.locator("#nb-email").fill(bank.email);
-    await dlg.getByRole("button", { name: /^Name (it and ask for the credit|the bank)$/ }).click(); await p.waitForTimeout(1500);
+    await dlg.getByRole("button", { name: T(/^Name (it and ask for the credit|the bank)$/) }).click(); await p.waitForTimeout(1500);
     await signIfAsked(p, who);
     // its link, which the importer sends it (Sila doesn't e-mail a bank that isn't on Sila)
     let url = await k.bankLink(p, R.id, bank.email);
@@ -351,18 +353,18 @@ function matrix(k) {
     if (/\/request\/bl\//.test(url)) return await issueBill(R, who);
     // the bank's request for payment: the importer pays through its bank, outside Sila, and marks it paid here
     if (/\/bank-set\//.test(url)) {
-      const mark = p.getByRole("button", { name: /^Mark it (paid|accepted|settled)$/ });
+      const mark = p.getByRole("button", { name: T(/^Mark it (paid|accepted|settled)$/) });
       if (await mark.count()) {
         const l = (await mark.first().innerText()).trim();
         await mark.first().click(); await p.waitForTimeout(300);
-        await p.getByRole("button", { name: /^Confirm$/ }).first().click(); await p.waitForTimeout(1200); await signIfAsked(p, who);
+        await p.getByRole("button", { name: T(/^Confirm$/) }).first().click(); await p.waitForTimeout(1200); await signIfAsked(p, who);
         R.log(who, `pays the bank's request through its bank, and marks it ${l.replace(/^Mark it /, "")}`);
         return true;
       }
     }
     if (/\/broker\/questions\//.test(url)) {
-      const box = p.getByPlaceholder(/Answer in words/).first();
-      if (await box.count()) { await box.fill(R.answer); await p.getByRole("button", { name: "Answer" }).first().click(); await p.waitForTimeout(1200); R.log(who, "answers the government's question, in words"); return true; }
+      const box = p.getByPlaceholder(T(/Answer in words/)).first();
+      if (await box.count()) { await box.fill(R.answer); await p.getByRole("button", { name: T("Answer") }).first().click(); await p.waitForTimeout(1200); R.log(who, "answers the government's question, in words"); return true; }
     }
     R.gap(`${who.name}: "${step.title}" leads to ${url.replace(k.B, "")}, a page the matrix doesn't act on (${label})`);
     return false;
@@ -372,11 +374,11 @@ function matrix(k) {
   async function declaration(R, who) {
     const clerk = R.parties.clerk.page, brk = R.parties.broker.page;
     await go(clerk, `/broker/declaration/?id=${R.id}`, 1800);
-    const prep = clerk.getByRole("button", { name: /Prepare the declaration|Send to an authorised signatory to sign/ });
+    const prep = clerk.getByRole("button", { name: T(/Prepare the declaration|Send to an authorised signatory to sign/) });
     if (await prep.count() && await prep.isEnabled()) { await prep.click(); await clerk.waitForTimeout(1500); await signIfAsked(clerk, R.parties.clerk); R.log(R.parties.clerk, "prepares the declaration"); }
     await go(brk, `/broker/declaration/?id=${R.id}`, 1800);
     R.view(R.parties.broker, `declaration: ${(await main(brk)).split("\n").filter(Boolean).slice(0, 25).join(" / ")}`);
-    const approve = brk.getByRole("button", { name: /Approve and sign/ });
+    const approve = brk.getByRole("button", { name: T(/Approve and sign/) });
     if (!(await approve.count()) || await approve.isDisabled()) { R.log(R.parties.broker, "can't approve yet"); return false; }
     await approve.click(); await signHere(brk, PW, /Approve declaration/);
     const st = await until(brk, (s2) => F.fileOf(s2, R.id)?.declaration.state === "approved");
@@ -387,23 +389,23 @@ function matrix(k) {
   /** the forwarder or line issues the eBL in Sila: drafted, the shipper approves (its turn), issued to order */
   async function issueBill(R, who) {
     const p = who.page, f = R.f;
-    const fill = p.getByRole("button", { name: /Fill in the form/ });
+    const fill = p.getByRole("button", { name: T(/Fill in the form/) });
     if (await fill.count()) { await fill.click(); await p.waitForTimeout(500); }
-    const shared = p.locator("label").filter({ hasText: "Part of a shared container" }).locator("input[type=checkbox]");
+    const shared = p.locator("label").filter({ hasText: T("Part of a shared container") }).locator("input[type=checkbox]");
     if (await shared.count() && await shared.isChecked()) await shared.uncheck();
-    if (!(await p.locator("#bl-c0").count())) await p.getByRole("button", { name: "Add a container" }).click().catch(() => {});
+    if (!(await p.locator("#bl-c0").count())) await p.getByRole("button", { name: T("Add a container") }).click().catch(() => {});
     const ids = await p.locator("main input, main select, main textarea").evaluateAll((xs) => xs.map((x) => x.id).filter(Boolean));
     const pk = f.lines.reduce((a, l) => a + l.packages, 0), kg = f.lines.reduce((a, l) => a + l.gross, 0);
     for (const [sel, v] of [["#bl-number", f.bl ?? `${f.key.toUpperCase()}EBL${R.n}`], ["#bl-booking", f.booking ?? `BK-${R.n}`], ["#bl-vessel", f.vessel], ["#bl-voyage", f.voyage], ["#bl-p0", String(pk)], ["#bl-w0", String(kg)], ["#bl-m0", "58"], ["#bl-c0", f.container], ["#bl-s0", f.seal], ["#bl-marks", `${f.importer.name.split(" ")[0].toUpperCase()} / RUSSIA`]])
       if (v && ids.includes(sel.slice(1))) await p.fill(sel, v);
     await k.blPort(p, f.pol).catch(() => {});
-    const toShipper = p.getByRole("button", { name: /^Send to / });
+    const toShipper = p.getByRole("button", { name: T(/^Send to /) });
     if (await toShipper.count() && await toShipper.isEnabled()) { await toShipper.click(); await p.waitForTimeout(1500); R.log(who, "drafts the eBL and sends it to the shipper to check"); return true; }
     // approved: issue it to order, naming the agent at the port
-    const order = p.locator("label").filter({ hasText: /eBL to order/ });
+    const order = p.locator("label").filter({ hasText: T(/eBL to order/) });
     if (await order.count()) await order.first().click();
     if (await p.locator("#bl-agent").count() && R.agentOrg) await p.selectOption("#bl-agent", R.agentOrg).catch(() => {});
-    const issue = p.getByRole("button", { name: /Sign and issue/ });
+    const issue = p.getByRole("button", { name: T(/Sign and issue/) });
     if (await issue.count() && await issue.isEnabled()) { await issue.click(); await p.waitForTimeout(400); await signIfAsked(p, who); R.log(who, "issues the eBL to order, signed"); return true; }
     R.gap(`${who.name}: the eBL editor has nothing to send or issue: ${(await main(p)).split("\n").filter(Boolean).slice(-8).join(" / ")}`);
     return false;
@@ -420,22 +422,22 @@ function matrix(k) {
     const text = await main(p).catch(() => "");
     R.view(who, text.split("\n").filter(Boolean).slice(0, 14).join(" / "));
     let acted = false;
-    const accept = p.getByRole("button", { name: /^Accept the order$/ });
+    const accept = p.getByRole("button", { name: T(/^Accept the order$/) });
     if (await accept.count()) { await accept.click(); await p.waitForTimeout(500); await signIfAsked(p, who); R.log(who, "accepts the order"); acted = true; }
     // the eBL passes through it: it registers for it from its link first
-    if (/Register for the electronic bill of lading/.test(text) && !who.claimed) { await claimFor(R, who); return true; }
+    if (T(/Register for the electronic bill of lading/).test(text) && !who.claimed) { await claimFor(R, who); return true; }
     // paid in advance: the seller confirms the money arrived (the day it did), then is asked for its shipping documents
-    const paid = p.getByRole("button", { name: /^Confirm the payment arrived$/ });
+    const paid = p.getByRole("button", { name: T(/^Confirm the payment arrived$/) });
     if (await paid.count()) {
       await paid.click(); await p.waitForTimeout(300);
-      await p.locator("#payment").getByRole("button", { name: /^Confirm$/ }).click(); await p.waitForTimeout(1200);
+      await p.locator("#payment").getByRole("button", { name: T(/^Confirm$/) }).click(); await p.waitForTimeout(1200);
       R.log(who, "confirms the importer's payment arrived");
       return true;
     }
     // a collection: the seller's documents go to the bank with its collection instruction (URC 522 Art. 4), given on
     // its link and signed: where the proceeds are paid, and the bank it banks with
     // (once given, the block stays open to change it, "Save the instruction": the seller has nothing more to do there)
-    const terms = p.locator("#ct-account"), give = p.getByRole("button", { name: /^Give the instruction$/ });
+    const terms = p.locator("#ct-account"), give = p.getByRole("button", { name: T(/^Give the instruction$/) });
     if (await terms.count() && await terms.isEditable() && await give.count()) {
       // (a seller with accounts Sila verified names one of them, already chosen: only an unverified one is typed)
       if ((await terms.evaluate((e) => e.tagName)) !== "SELECT") await terms.fill(R.f.supplier.account ?? "SA03 8000 0000 6080 1016 7519");
@@ -448,7 +450,7 @@ function matrix(k) {
       return true;
     }
     // the originals go to the bank by courier: the seller records the courier and its tracking number
-    const sendOrig = p.getByRole("button", { name: /^Record sending them$/ });
+    const sendOrig = p.getByRole("button", { name: T(/^Record sending them$/) });
     if (await sendOrig.count() && await p.locator('input[id^="oc-"]').count()) {
       await p.locator('input[id^="oc-"]').first().fill("DHL Express"); await p.locator('input[id^="ot-"]').first().fill(`${R.n}4471`);
       await sendOrig.first().click(); await p.waitForTimeout(1000); await signIfAsked(p, who);
@@ -457,7 +459,7 @@ function matrix(k) {
     }
     // paid in advance or on open account: the originals go straight to the buyer, by courier or with the truck
     // (the button waits for the courier's name: filled first)
-    const orig = p.locator("#originals").getByRole("button", { name: /^Record sending (them|it)$/ });
+    const orig = p.locator("#originals").getByRole("button", { name: T(/^Record sending (them|it)$/) });
     if (await orig.count()) {
       if (await p.locator("#orig-courier").count()) await p.fill("#orig-courier", "DHL Express");
       if (await p.locator("#orig-ref").count()) await p.fill("#orig-ref", `${R.n}4472`);
@@ -468,22 +470,22 @@ function matrix(k) {
       return true;
     }
     for (const name of [/^Approve the draft$/, /^Accept the surrender$/, /^(Present them|Send them as they are|Send them for collection)/]) {
-      const b = p.getByRole("button", { name });
+      const b = p.getByRole("button", { name: T(name) });
       if (await b.count() && await b.first().isEnabled()) { const l = (await b.first().innerText()).trim(); await b.first().click(); await p.waitForTimeout(500); await signIfAsked(p, who); R.log(who, l); return true; }
     }
-    const issue = p.getByRole("link", { name: /^(Issue the eBL in Sila|Issue it|Continue|Make the change|Issue the bill of lading)$/ });
+    const issue = p.getByRole("link", { name: T(/^(Issue the eBL in Sila|Issue it|Continue|Make the change|Issue the bill of lading)$/) });
     if (await issue.count()) { await issue.first().click(); await p.waitForURL(/request\/bl/).catch(() => {}); await p.waitForTimeout(1200); return await issueBill(R, who); }
     // the transport document's row asks the supplier who sends it: its forwarder, or the line (an eBL the line issues)
-    if (who.key === "supplier" && !R.carrierNamed && await p.getByRole("button", { name: /^(Your forwarder|The shipping line)$/ }).count()) return await nameCarrier(R, who);
+    if (who.key === "supplier" && !R.carrierNamed && await p.getByRole("button", { name: T(/^(Your forwarder|The shipping line)$/) }).count()) return await nameCarrier(R, who);
     // what is asked of it, one at a time (the page changes once each is in)
     for (let i = 0; i < 12; i++) {
-      const row = p.locator("li").filter({ has: p.getByRole("button", { name: /^(Upload|Fix|Send a correction)$/ }) }).first();
+      const row = p.locator("li").filter({ has: p.getByRole("button", { name: T(/^(Upload|Fix|Send a correction)$/) }) }).first();
       if (!(await row.count())) break;
       const label = (await row.innerText()).split("\n")[0].trim();
       if (R.skip.has(`${who.key}:${label}:${R.versions[label] ?? 0}`)) break;
       // (a document Sila keeps sending back, the same copy each time: what it says is a gap, not one to send again)
       if ((R.versions[label] ?? 0) >= 4) { R.gap(`Sila keeps sending back the ${label.toLowerCase()} from ${who.name}: ${(await row.innerText()).split("\n").slice(1, 3).join(" ")}`); R.skip.add(`${who.key}:${label}:${R.versions[label]}`); break; }
-      await row.getByRole("button", { name: /^(Upload|Fix|Send a correction)$/ }).first().click(); await p.waitForTimeout(500);
+      await row.getByRole("button", { name: T(/^(Upload|Fix|Send a correction)$/) }).first().click(); await p.waitForTimeout(500);
       const sent = await upload(R, who, label);
       if (sent === "later") break;
       if (!sent) { R.skip.add(`${who.key}:${label}:${R.versions[label] ?? 0}`); break; }
@@ -501,11 +503,11 @@ function matrix(k) {
     const who = R.parties.importer, p = who.page;
     await go(p, `/trade/shipment/?id=${R.id}#documents`, 2200);
     const btn = /^Upload as received outside Sila$/;
-    for (const row of await p.locator("li").filter({ has: p.getByRole("button", { name: btn }) }).all()) {
+    for (const row of await p.locator("li").filter({ has: p.getByRole("button", { name: T(btn)}) }).all()) {
       const label = (await row.innerText()).split("\n")[0].trim();
       if (R.skip.has(`outside:${label}`)) continue;
       R.skip.add(`outside:${label}`);
-      await row.getByRole("button", { name: btn }).first().click(); await p.waitForTimeout(600);
+      await row.getByRole("button", { name: T(btn)}).first().click(); await p.waitForTimeout(600);
       const sent = await upload(R, who, label);
       if (sent === true) { R.log(who, `adds the ${label.toLowerCase()} as received outside Sila`); return true; }
       await p.keyboard.press("Escape").catch(() => {});
@@ -555,7 +557,7 @@ function matrix(k) {
       await k.verifyApp(k.admin, who.name, "Registry record checked: active", who.key === "supplier" ? "maker" : undefined).catch(() => {});
       const org = Object.values((await k.state(p).catch(() => null))?.orgs ?? {}).find((o) => o.name?.en === who.name);
       if (org?.verified === "verified") R.log(who, "registers for the eBL from its link and gives its company's papers; Sila's reviewer verifies it");
-      else R.gap(`${who.name} registered for the eBL, but Sila's reviewer couldn't verify it (it shows ${org?.verified ?? "no record"}): ${(await main(p).catch(() => "")).split("\n").filter((l) => /Not done|verif/i.test(l)).slice(0, 3).join(" / ")}`);
+      else R.gap(`${who.name} registered for the eBL, but Sila's reviewer couldn't verify it (it shows ${org?.verified ?? "no record"}): ${(await main(p).catch(() => "")).split("\n").filter((l) => T(/Not done|verif/i).test(l)).slice(0, 3).join(" / ")}`);
     } else R.log(who, "registers for the eBL from its link and gives its company's papers; it waits for Sila's reviewer (no reviewer in this run)");
     return true;
   }
@@ -567,25 +569,25 @@ function matrix(k) {
     await go(p, `/request/?t=${who.token}`, 2000);
     const text = await main(p).catch(() => "");
     R.view(who, text.split("\n").filter(Boolean).slice(0, 18).join(" / "));
-    if (/Letter of credit/.test(text) && await p.getByRole("button", { name: /^Upload$/ }).count()) {
+    if (T(/Letter of credit/).test(text) && await p.getByRole("button", { name: T(/^Upload$/) }).count()) {
       const f = R.f;
       await k.creditOnLink(p, who.token, who.signer, { number: f.lc.ref, date: day(-1), bank: `${f.lc.bank.name}`, currency: f.currency, amount: R.value, latest: day(f.lc.latestDays), expiry: day(f.lc.expiryDays), calls: R.creditCalls });
       R.log(who, `issues credit ${f.lc.ref} for ${f.currency} ${R.value} and uploads it from its link, signed`);
       return true;
     }
     // a collection named to it: it takes it on (or declines it) before anything reaches it
-    const take = p.getByRole("button", { name: /^Handle the collection$/ });
+    const take = p.getByRole("button", { name: T(/^Handle the collection$/) });
     if (await take.count()) { await take.first().click(); await p.waitForTimeout(1000); await signIfAsked(p, who); R.log(who, "takes on the collection"); return true; }
     // the originals reach it by courier: it records them received, under its reference (URC 522 Art. 6)
     const got = p.locator('input[id^="or-"]');
     if (await got.count()) {
       await got.first().fill(`${R.f.key.toUpperCase()}-IN-${R.n}`);
-      await p.getByRole("button", { name: /^Record them received/ }).first().click(); await p.waitForTimeout(1000); await signIfAsked(p, who);
+      await p.getByRole("button", { name: T(/^Record them received/) }).first().click(); await p.waitForTimeout(1000); await signIfAsked(p, who);
       R.log(who, "records the originals received");
       return true;
     }
     // its request to the importer, as its own system issues it, presents the documents
-    const req = p.getByRole("button", { name: /^Upload the request$/ });
+    const req = p.getByRole("button", { name: T(/^Upload the request$/) });
     if (await req.count()) {
       await req.first().click(); await p.waitForTimeout(500);
       const sent = await upload(R, who, "Bank's request to the importer");
@@ -593,7 +595,7 @@ function matrix(k) {
     }
     // what it does next on its step list (the payment, the acceptance, the release, the remittance), recorded and signed
     const record = async () => {
-      const rec = p.getByRole("button", { name: /^Review and sign$/ });
+      const rec = p.getByRole("button", { name: T(/^Review and sign$/) });
       if (!(await rec.count())) return false;
       // (the act recorded under the bank's own reference, and an accepted draft's maturity date: the button waits for them)
       const ref = p.locator('input[id^="ref-"]');
@@ -612,7 +614,7 @@ function matrix(k) {
     };
     if (await record()) return true;
     // its step leads to the set of documents (the acceptance recorded and the documents released there)
-    const set = p.locator("main").getByRole("link", { name: /^Open the (set|documents)$/ }).first();
+    const set = p.locator("main").getByRole("link", { name: T(/^Open the (set|documents)$/) }).first();
     if (await set.count()) {
       await go(p, await set.getAttribute("href"), 2200);
       if (await record()) return true;
@@ -628,19 +630,19 @@ function matrix(k) {
       const p = g.page;
       await go(p, `/customs/pack/?id=${R.id}`, 2200);
       const text = await main(p).catch(() => "");
-      if (/Not sent to (you|customs)/.test(text)) continue;
+      if (T(/Not sent to (you|customs)/).test(text)) continue;
       R.view(g, text.split("\n").filter(Boolean).slice(0, 30).join(" / "));
       // a value well below what such goods import at: the officer asks, in words, before the goods arrive
-      if (!g.asked && /Look closely|Worth a check/.test(text) && /below|value|benchmark/i.test(text)) {
+      if (!g.asked && T(/Look closely|Worth a check/).test(text) && T(/below|value|benchmark/i).test(text)) {
         await go(p, `/customs/pack/?id=${R.id}#questions`, 2000);
         const q = p.locator("main textarea").first();
         if (await q.count()) {
-          await q.fill("The declared value is well below what these goods usually import at. Please send the supplier's price list, or the proforma the order was placed against.");
-          await p.getByRole("button", { name: "Send", exact: true }).last().click(); await p.waitForTimeout(1200);
+          await q.fill("Заявленная стоимость значительно ниже обычной для ввоза таких товаров. Пришлите прайс-лист поставщика или проформу-инвойс, по которой размещен заказ.");
+          await p.getByRole("button", { name: T("Send", { exact: true }), exact: true }).last().click(); await p.waitForTimeout(1200);
           g.asked = true; R.log(g, "asks the importer and its broker about the value, in words"); acted = true;
         }
       }
-      const review = p.getByRole("button", { name: /Mark reviewed|Review before arrival/ });
+      const review = p.getByRole("button", { name: T(/Mark reviewed|Review before arrival/) });
       if (await review.count()) { await review.first().click(); await p.waitForTimeout(800); await signIfAsked(p, g); R.log(g, "reviews the file before arrival, signed"); g.done = true; acted = true; }
     }
     return acted;
@@ -656,9 +658,9 @@ function matrix(k) {
       if (!who.token || !who.page) continue;
       const p = who.page; p.link = who.token;
       await go(p, /\/trade\//.test(p.url()) ? `/trade/shipment/?id=${R.id}` : `/request/?t=${who.token}`, 1600);
-      const field = p.getByLabel("New arrival date");
+      const field = p.getByLabel(T("New arrival date"));
       if (!(await field.count())) continue;
-      await field.fill(day(0)); await p.getByRole("button", { name: /^Update$/ }).click(); await p.waitForTimeout(1500);
+      await field.fill(day(0)); await p.getByRole("button", { name: T(/^Update$/) }).click(); await p.waitForTimeout(1500);
       // what a party couldn't send before the goods arrived (the delivery order) it tries again now
       R.arrived = true; R.skip.clear(); R.log(who, "updates the arrival: the goods are in Russia today");
       return true;
@@ -777,7 +779,7 @@ function matrix(k) {
     for (const g of R.gov) {
       await go(g.page, `/customs/pack/?id=${R.id}`, 2000);
       const t = await main(g.page).catch(() => "");
-      if (!/Not sent to/.test(t)) { J.push(`- ${g.name}: ${t.split("\n").filter(Boolean).slice(0, 40).join(" / ").slice(0, 1500)}`); await shot(g.page, `matrix-${f.key}-${g.key}`); }
+      if (!T(/Not sent to/).test(t)) { J.push(`- ${g.name}: ${t.split("\n").filter(Boolean).slice(0, 40).join(" / ").slice(0, 1500)}`); await shot(g.page, `matrix-${f.key}-${g.key}`); }
     }
     await shot(R.parties.importer.page, `matrix-${f.key}-importer`);
     fs.writeFileSync(path.join(OUT, `${f.key}.md`), J.join("\n") + "\n");

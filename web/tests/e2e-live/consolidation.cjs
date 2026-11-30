@@ -3,6 +3,7 @@
 // supplier's goods with the origin the importer states, never assumed); and a credit asked of another bank before the
 // first issued it, the first bank's request withdrawn and the second asked with the same documents.
 // BASE=http://localhost:8080 node tests/e2e-live/consolidation.cjs
+const { T, K } = require("./ru.cjs");
 const { start } = require("./lib.cjs");
 const { parties, PW } = require("./parties.cjs");
 
@@ -15,30 +16,30 @@ let t;
 
   const opening = async ({ name, email, country, codes, terms, pay, others = [] }) => {
     await col.goto(`${B}/trade/new/`); await col.waitForTimeout(1500);
-    await col.getByRole("button", { name: /A new supplier/ }).click();
+    await col.getByRole("button", { name: T(/A new supplier/) }).click();
     await col.fill("#new-name", name); await col.fill("#new-email", email); await col.selectOption("#new-country", country);
-    await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
+    await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
     await t.pickGoods(col, codes);
     for (const [k, o] of others.entries()) {
-      await col.getByRole("button", { name: /^Add another supplier$/ }).click(); await col.waitForTimeout(300);
-      await col.getByRole("combobox", { name: "Which supplier" }).nth(k).selectOption("__new");
-      await col.getByRole("textbox", { name: "Company name" }).nth(k).fill(o.name);
-      await col.getByRole("textbox", { name: "Its e-mail" }).nth(k).fill(o.email);
-      await col.getByRole("combobox", { name: "Country" }).nth(k).selectOption(o.country);
-      if (o.origin) await col.getByRole("combobox", { name: /^Where its goods are made$|^Its own country$/ }).nth(k).selectOption(o.origin);
+      await col.getByRole("button", { name: T(/^Add another supplier$/) }).click(); await col.waitForTimeout(300);
+      await col.getByRole("combobox", { name: T("Which supplier") }).nth(k).selectOption("__new");
+      await col.getByRole("textbox", { name: T("Company name") }).nth(k).fill(o.name);
+      await col.getByRole("textbox", { name: T("Its e-mail") }).nth(k).fill(o.email);
+      await col.getByRole("combobox", { name: T("Country") }).nth(k).selectOption(o.country);
+      if (o.origin) await col.getByRole("combobox", { name: T(/^Where its goods are made$|^Its own country$/) }).nth(k).selectOption(o.origin);
       await t.pickGoods(col, o.codes, `goods-search-${k + 2}`);
     }
     if (others.length) await col.screenshot({ path: `${t.OUT}/consolidation-1-two-suppliers.png`, fullPage: true });
-    await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-    await col.getByRole("button", { name: /^Sea$/ }).click();
-    await col.getByRole("button", { name: terms }).click();
-    await col.getByRole("button", { name: pay }).click();
-    await col.getByRole("button", { name: /^Paper bill of lading/ }).click();
-    await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
+    await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+    await col.getByRole("button", { name: T(/^Sea$/) }).click();
+    await col.getByRole("button", { name: T(terms)}).click();
+    await col.getByRole("button", { name: T(pay)}).click();
+    await col.getByRole("button", { name: T(/^Paper bill of lading/) }).click();
+    await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
     await col.selectOption("#post", "spb").catch(() => {});
-    await col.getByRole("button", { name: /^Continue/ }).click(); await col.waitForTimeout(400);
-    await col.getByRole("button", { name: /^Open the file/ }).click();
-    if (await col.getByLabel("Review and sign").waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
+    await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
+    await col.getByRole("button", { name: T(/^Open the file/) }).click();
+    if (await col.getByLabel(T("Review and sign")).waitFor({ timeout: 4000 }).then(() => true).catch(() => false)) await signHere(col, PW.colleague, /^Sign appointment/);
     await col.waitForURL(/trade\/shipment/, { timeout: 15000 }); await col.waitForTimeout(1500);
     const id = new URL(col.url()).searchParams.get("id");
     await t.takeShipment(brk, id);
@@ -62,7 +63,7 @@ let t;
   const sp2 = await page("second supplier"); sp2.link = link2;
   await sp2.goto(`${B}/request/?t=${link2}`); await sp2.waitForTimeout(1800);
   const seen2 = await main(sp2);
-  ok(/Commercial invoice 2|commercial invoice/i.test(seen2) && !/Foshan Desk Works/.test(seen2.split("\n").slice(0, 3).join(" ")), `its link asks its own invoice (${seen2.split("\n").slice(0, 4).join(" / ")})`);
+  ok(T(/Commercial invoice 2|commercial invoice/i).test(seen2) && !T(/Foshan Desk Works/).test(seen2.split("\n").slice(0, 3).join(" ")), `its link asks its own invoice (${seen2.split("\n").slice(0, 4).join(" / ")})`);
   const v2 = await t.state(sp2);
   ok((fileOf(v2, two)?.lines ?? []).every((l) => l.part === 2), `the second supplier sees only its own goods (${JSON.stringify(fileOf(v2, two)?.lines?.map((l) => [l.hs, l.part]))})`);
   await sp2.screenshot({ path: `${t.OUT}/consolidation-2-second-link.png`, fullPage: true });
@@ -74,46 +75,46 @@ let t;
     ok((fileOf(v1, two)?.lines ?? []).every((l) => !l.part), `the first supplier sees only its own goods (${JSON.stringify(fileOf(v1, two)?.lines?.map((l) => [l.hs, l.part]))})`);
   } else ok(false, "the first supplier has its link");
 
-  // ---- a credit asked of Bank Saint Petersburg, then of VTB Bank instead before Bank Saint Petersburg issued it
+  // ---- a credit asked of Банк «Санкт-Петербург», then of Банк ВТБ instead before Банк «Санкт-Петербург» issued it
   const lc = await opening({ name: "Ningbo Brightway Lighting Co., Ltd.", email: "export@brightway.example", country: "CN", codes: ["9405420039"], terms: /^CFR/, pay: /^Letter of credit/ });
-  await t.shareWithBank(col, PW.colleague, lc, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
+  await t.shareWithBank(col, PW.colleague, lc, { name: "Банк «Санкт-Петербург»", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
   st = await until(col, (x) => !!fileOf(x, lc)?.bank);
   const volgacredit = fileOf(st, lc)?.bank;
   const volgaLink = await t.bankLink(col, lc, "tradefinance@bspb.example");
   // beside the letter of credit step on the file's overview too, not only on the bank's card (the owner, 8 November)
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${lc}`); await col.waitForTimeout(1800);
-  const guide = col.getByRole("heading", { name: /^How this import goes$/ }).locator("xpath=ancestor::div[contains(@class,'glass')][1]");
-  ok(await guide.getByRole("button", { name: /^Ask another bank for the credit$/ }).count() > 0, "the overview offers another bank beside the letter of credit step");
+  const guide = col.getByRole("heading", { name: T(/^How this import goes$/) }).locator("xpath=ancestor::div[contains(@class,'glass')][1]");
+  ok(await guide.getByRole("button", { name: T(/^Ask another bank for the credit$/) }).count() > 0, "the overview offers another bank beside the letter of credit step");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${lc}#documents`); await col.waitForTimeout(1800);
-  const another = col.locator("#bank").getByRole("button", { name: /^Ask another bank for the credit$/ });
+  const another = col.locator("#bank").getByRole("button", { name: T(/^Ask another bank for the credit$/) });
   ok(await another.count() > 0, "the credit not issued yet, the importer may ask another bank for it");
   await another.first().click(); await col.waitForTimeout(400);
   const dlg = col.getByRole("dialog");
   await dlg.waitFor({ timeout: 10000 }).catch(() => {}); await col.waitForTimeout(300);
   const said = await dlg.innerText().catch(() => "");
-  ok(/Your request to [^.]+ is withdrawn/.test(said), `the window says the first request is withdrawn and the new bank asked with the same documents (${said.split("\n").slice(0, 6).join(" / ")})`);
+  ok(T(/Your request to [^.]+ is withdrawn/).test(said), `the window says the first request is withdrawn and the new bank asked with the same documents (${said.split("\n").slice(0, 6).join(" / ")})`);
   if (await dlg.locator("#ab-which").count()) await dlg.locator("#ab-which").selectOption("__new");
-  const named = await dlg.locator("#ab-name option").filter({ hasText: /^VTB Bank$/ }).count();
-  if (named) await dlg.locator("#ab-name").selectOption({ label: "VTB Bank" }); else await dlg.locator("#ab-name").selectOption({ index: 2 });
+  const named = await dlg.locator("#ab-name option").filter({ hasText: T(/^Банк ВТБ$/) }).count();
+  if (named) await dlg.locator("#ab-name").selectOption({ label: "Банк ВТБ" }); else await dlg.locator("#ab-name").selectOption({ index: 2 });
   await dlg.locator("#ab-email").fill("tradefinance@vtb.example");
   await col.screenshot({ path: `${t.OUT}/consolidation-3-another-bank.png`, fullPage: true });
-  await dlg.getByRole("button", { name: /^Ask this bank$/ }).click(); await col.waitForTimeout(1500);
+  await dlg.getByRole("button", { name: T(/^Ask this bank$/) }).click(); await col.waitForTimeout(1500);
   st = await until(col, (x) => !!fileOf(x, lc)?.bank && fileOf(x, lc).bank !== volgacredit);
   const now = fileOf(st, lc)?.bank;
   ok(!!now && now !== volgacredit, `the credit is now asked of the bank picked (${now && st.orgs[now]?.name.en})`);
-  ok(!st.requests.some((r) => r.shipment === lc && r.to === volgacredit && r.state === "open"), "Bank Saint Petersburg's request is withdrawn");
+  ok(!st.requests.some((r) => r.shipment === lc && r.to === volgacredit && r.state === "open"), "Банк «Санкт-Петербург»'s request is withdrawn");
   const nevaLink = await t.bankLink(col, lc, "tradefinance@vtb.example");
   ok(!!nevaLink, "the bank picked has its link to the file");
   if (nevaLink) {
-    const gb = await page("VTB Bank"); await gb.goto(t.local(nevaLink)); await gb.waitForTimeout(2000);
-    ok(/Letter of credit|letter of credit/.test(await main(gb)), `its link asks it for the credit (${(await main(gb)).split("\n").slice(0, 4).join(" / ")})`);
+    const gb = await page("Банк ВТБ"); await gb.goto(t.local(nevaLink)); await gb.waitForTimeout(2000);
+    ok(T(/Letter of credit|letter of credit/).test(await main(gb)), `its link asks it for the credit (${(await main(gb)).split("\n").slice(0, 4).join(" / ")})`);
     await gb.screenshot({ path: `${t.OUT}/consolidation-4-second-bank.png`, fullPage: true });
   }
   if (volgaLink) {
-    const bk = await page("Bank Saint Petersburg"); await bk.goto(t.local(volgaLink)); await bk.waitForTimeout(2000);
+    const bk = await page("Банк «Санкт-Петербург»"); await bk.goto(t.local(volgaLink)); await bk.waitForTimeout(2000);
     const was = await main(bk);
-    ok(/This request was withdrawn/.test(was) && /The importer withdrew its request/.test(was) && !/Issue the letter of credit|Upload the letter of credit/.test(was),
-      `Bank Saint Petersburg's link says the importer withdrew its request (${was.split("\n").slice(0, 4).join(" / ")})`);
+    ok(T(/This request was withdrawn/).test(was) && T(/The importer withdrew its request/).test(was) && !T(/Issue the letter of credit|Upload the letter of credit/).test(was),
+      `Банк «Санкт-Петербург»'s link says the importer withdrew its request (${was.split("\n").slice(0, 4).join(" / ")})`);
     await bk.screenshot({ path: `${t.OUT}/consolidation-5-first-bank-withdrawn.png`, fullPage: true });
   }
 

@@ -2,7 +2,7 @@ import { hasArrived } from "./arrival";
 import { countOf, counted, fragment, msg, renderBi } from "./msg";
 /** "batch" or "batches" before their numbers, in both languages */
 const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
-import type { Bi } from "../i18n";
+import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { ORIGINALS_BILLS, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
@@ -10,7 +10,7 @@ import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
-import { dayStart, fmtAmount, fmtDate, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
+import { dayStart, fmtDate, fmtMoney, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
 import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, INSTRUMENT, isFoodBy, numbersOf } from "./law";
 import { FTA_PROOF } from "./regulation/fta";
 import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, readsLines } from "./regulation/trigger";
@@ -1030,7 +1030,8 @@ export function preparable(s: Shipment): boolean {
 // ------------------------------------------------------------------ checks (07 §5.3)
 
 const TRANSPORT = TRANSPORT_ITEMS;
-const fmt = (n: number) => n.toLocaleString("en-GB");
+// (a figure as each language groups it: "38,456", "38 456"; the Russian half of a sentence passes "ru")
+const fmt = (n: number, lang: Lang = "en") => n.toLocaleString(HOME.locale[lang]);
 
 /**
  * A bill of lading made out to order: the one transport document that passes by endorsement and carries title, by sea
@@ -1368,7 +1369,7 @@ export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[
   const ds = all.filter((d) => (kgOff && kgOf(d) > 0) || (pkOff && pkOf(d) > 0));
   const says = (d: Doc) => ({
     en: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} kg` : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).en : ""].filter(Boolean), "en"),
-    ru: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} кг` : "", pkOff && pkOf(d) ? `мест: ${pkOf(d)}` : ""].filter(Boolean), "ru"),
+    ru: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d), "ru")} кг` : "", pkOff && pkOf(d) ? `мест: ${pkOf(d)}` : ""].filter(Boolean), "ru"),
   });
   const name = (d: Doc) => ({ en: docOn(s, d.type).en.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), ru: ruOf(docOn(s, d.type)).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()) });
   // the odd one out: matches none of the others, while the others all match each other
@@ -1548,10 +1549,10 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         const sum = lines.reduce((a, l) => a + l.value, 0);
         const ok = !lineBad.length && Math.abs(sum - (d.total ?? 0)) <= half;
         // a line whose quantity times price isn't its amount is named first: the total can agree with the wrong amounts
-        const said = ok ? renderBi(msg("engine.runChecks.1", { currency: { code: `${d.currency}` }, sum: { code: `${fmt(sum)}` } }))
+        const said = ok ? renderBi(msg("engine.runChecks.1", { sum: { money: sum, currency: d.currency } }))
           : lineBad.length ? b(lineBad.map((l) => `Line ${lines.indexOf(l) + 1}: ${fmt(l.qty)} × ${fmt(l.unitPrice)} is ${fmt(l.qty * l.unitPrice)}, the invoice says ${fmt(l.value)}`).join("; "),
-            lineBad.map((l) => `Строка ${lines.indexOf(l) + 1}: ${fmt(l.qty)} × ${fmt(l.unitPrice)} = ${fmt(l.qty * l.unitPrice)}, в инвойсе указано ${fmt(l.value)}`).join("; "))
-          : renderBi(msg("engine.linesTotal", { sum: { code: fmt(sum) }, total: { code: fmt(d.total ?? 0) } }));
+            lineBad.map((l) => `Строка ${lines.indexOf(l) + 1}: ${fmt(l.qty, "ru")} × ${fmt(l.unitPrice, "ru")} = ${fmt(l.qty * l.unitPrice, "ru")}, в инвойсе указано ${fmt(l.value, "ru")}`).join("; "))
+          : renderBi(msg("engine.linesTotal", { sum: { n: sum }, total: { n: d.total ?? 0 } }));
         return { d, ok, said: many ? renderBi(msg("engine.runChecks.2", { number: { code: `${d.number}` }, said: { text: said, noun: true } })) : said };
       });
       const bad = each.filter((x) => !x.ok);
@@ -1730,7 +1731,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       if (acct(tf.payAccount) && acct(pf.payAccount) && acct(tf.payAccount) !== acct(pf.payAccount)) bad.push(fragment(msg("engine.runChecks.9", { payAccount: { code: `${tf.payAccount}` }, payAccount2: { code: `${pf.payAccount}` } })));
       checks.push({ key, label, state: bad.length ? "warn" : "pass",
         detail: bad.length ? renderBi(msg("check.validity.pass", { certs: { list: bad.map((x) => ({ text: x })), join: "semi" } }))
-          : fragment(msg("engine.transfer.sent", { cur: { code: sent }, total: { code: fmt(tf.total ?? 0) }, account: { code: tf.payAccount ?? "" } })),
+          : fragment(msg("engine.transfer.sent", { total: { money: tf.total ?? 0, currency: sent }, account: { code: tf.payAccount ?? "" } })),
         docs: [tf.id, pf.id] });
     };
     if (s.payment === "advance" && deposit) check("transfer", deposit, b("Transfer went to the proforma's account", "Перевод поступил на счет из проформы-инвойса"));
@@ -1841,7 +1842,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           const g = b(noStop(l.desc.en), noStop(ruOf(l.desc))), many = s.lines.length > 1;
           // (a packing list that gives no code for a line has nothing to compare)
           if (x.hs && six(x.hs) !== six(l.hs)) diffs.push({ code: true, doc: own ? d.id : from(i), text: fragment(many ? msg("engine.runChecks.13", { g: { text: g }, hs: { code: `${six(l.hs)}` }, hs2: { code: `${six(x.hs)}` }, on: { text: on } }) : msg("engine.runChecks.13b", { hs: { code: `${six(l.hs)}` }, hs2: { code: `${six(x.hs)}` }, on: { text: on } })) });
-          if (!l.estimate && d.id === inv.id && x.qty !== l.qty) diffs.push({ doc: from(i), text: b(`${many ? `${g.en}: ` : ""}${fmt(l.qty)} ${l.unit} on the file, ${fmt(x.qty)} on ${on.en}`, `${many ? `${ruOf(g)}: ` : ""}${fmt(l.qty)} ${l.unit} в досье, ${fmt(x.qty)} в документе «${ruOf(on)}»`) });
+          if (!l.estimate && d.id === inv.id && x.qty !== l.qty) diffs.push({ doc: from(i), text: b(`${many ? `${g.en}: ` : ""}${fmt(l.qty)} ${l.unit} on the file, ${fmt(x.qty)} on ${on.en}`, `${many ? `${ruOf(g)}: ` : ""}${fmt(l.qty, "ru")} ${l.unit} в досье, ${fmt(x.qty, "ru")} в документе «${ruOf(on)}»`) });
         });
       }
       // what goes back is only what its sender puts right (a quantity, a line); the codes that differ are said too
@@ -1958,7 +1959,7 @@ export function proformaCheck(st: Pick<State, "docs"> & Partial<Pick<State, "pap
   if (!pf || !invs.length || (!pf.lines?.some((l) => l.unitPrice > 0) && !pf.total)) return undefined;
   const label = b("Invoice agrees with the proforma", "Инвойс соответствует проформе-инвойсу");
   // (both prices written alike, each with its currency: "USD 1.25 on the invoice, USD 1.10 on the proforma")
-  const price = (n: number, c: string) => fmtPrice(n, c, "en"), money = (n: number, c: string) => fmtAmount(n, c, "en");
+  const price = (n: number, c: string, lang: Lang = "en") => fmtPrice(n, c, lang);
   const cur = (pf.currency ?? "").trim().toUpperCase();
   // (each difference as words, and as the fact the importer's agreement to it binds to: the prices, never the invoice's
   // version, so a corrected invoice at the same prices keeps it; manual run E1 again)
@@ -1983,8 +1984,9 @@ export function proformaCheck(st: Pick<State, "docs"> & Partial<Pick<State, "pap
       if (!p || (p.unit && l.unit && p.unit.toLowerCase() !== l.unit.toLowerCase())) return;
       used.add(p); matched++;
       if (Math.abs(p.unitPrice - l.unitPrice) > 0.00005) {
-        const n = il.length > 1 ? `line ${i + 1}: ` : "";
-        said.push(b(`${n}unit price ${ic} ${price(l.unitPrice, ic)} on the invoice, ${ic} ${price(p.unitPrice, ic)} on the proforma`, `${n}цена за единицу ${ic} ${price(l.unitPrice, ic)} в инвойсе, ${ic} ${price(p.unitPrice, ic)} в проформе-инвойсе`));
+        const n = il.length > 1 ? `line ${i + 1}: ` : "", nRu = il.length > 1 ? `строка ${i + 1}: ` : "";
+        // (each language writes money its own way: "USD 0.80", "0,80 USD")
+        said.push(b(`${n}unit price ${ic} ${price(l.unitPrice, ic)} on the invoice, ${ic} ${price(p.unitPrice, ic)} on the proforma`, `${nRu}цена за единицу ${price(l.unitPrice, ic, "ru")} ${ic} в инвойсе, ${price(p.unitPrice, ic, "ru")} ${ic} в проформе-инвойсе`));
         keys.push(`price ${l.hs ?? ""} ${ic} ${l.unitPrice} ${p.unitPrice}`);
       }
     });
@@ -1993,7 +1995,7 @@ export function proformaCheck(st: Pick<State, "docs"> & Partial<Pick<State, "pap
   // the whole deal)
   const sum = priced.reduce((a, d) => a + (d.total ?? 0), 0), ic = (priced[0]?.currency ?? cur).trim().toUpperCase();
   if (!matched && pf.total && priced.length && priced.every((d) => !!d.total) && Math.abs(pf.total - sum) > Math.max(0.01, pf.total * 0.0001)) {
-    said.push(fragment(msg("engine.proformaCheck.2", { ic: { code: `${ic}` }, ic2: { code: `${money(sum, ic)}` }, ic3: { code: `${cur || ic}` }, ic4: { code: `${money(pf.total, cur || ic)}` } })));
+    said.push(fragment(msg("engine.proformaCheck.2", { inv: { money: sum, currency: ic }, pf: { money: pf.total, currency: cur || ic } })));
     keys.push(`total ${ic} ${sum} ${pf.total}`);
   }
   const ids = invs.map((d) => d.id);
@@ -2133,7 +2135,7 @@ function reuseCheck(st: Pick<State, "docs" | "shipments">, s: Shipment): Check {
   // a partial shipment that takes more of a line than the invoice has: back to its packing list, which lists this part
   for (const o of over) {
     const g = b(noStop(o.line.desc.en), noStop(ruOf(o.line.desc))), k = o.earlier.length, u = o.line.unit;
-    const x = b(`${g.en}: ${fmt(o.shipped)} ${u} in this partial shipment${k ? ` and the ${k === 1 ? "one" : k} before it` : ""}; invoice ${o.inv.number} lists ${fmt(o.line.qty)}`, `${ruOf(g)}: ${fmt(o.shipped)} ${u} в этой частичной поставке${k ? (k === 1 ? " и предыдущей" : ` и ${k} предыдущих`) : ""}; в инвойсе ${o.inv.number} — ${fmt(o.line.qty)}`);
+    const x = b(`${g.en}: ${fmt(o.shipped)} ${u} in this partial shipment${k ? ` and the ${k === 1 ? "one" : k} before it` : ""}; invoice ${o.inv.number} lists ${fmt(o.line.qty)}`, `${ruOf(g)}: ${fmt(o.shipped, "ru")} ${u} в этой частичной поставке${k ? (k === 1 ? " и предыдущей" : ` и ${k} предыдущих`) : ""}; в инвойсе ${o.inv.number} — ${fmt(o.line.qty, "ru")}`);
     const at = (o.pl ?? o.inv).id;
     why[at] = why[at] ? b(`${why[at].en}; ${x.en}`, `${ruOf(why[at])}; ${ruOf(x)}`) : x;
     parts.push(x);
@@ -2167,12 +2169,11 @@ export const insuranceDoc = (st: Pick<State, "docs">, s: Shipment) =>
 export function insuranceAgainst(s: Shipment, ins: Doc | undefined, inv: Doc | undefined, tr: Doc | undefined, credit: { currency: string; cover?: number }): { ok: boolean; m: Bi }[] {
   if (!ins) return [];
   const out: { ok: boolean; m: Bi }[] = [], cur = credit.currency;
-  const fmt = (n: number) => fmtAmount(n, cur, "en");
   if (ins.total !== undefined && inv?.total) {
     const pct = credit.cover ?? 110, nc = ins.currency?.trim().toUpperCase() || s.currency, min = Math.round(inv.total * pct) / 100;
     if (nc !== cur) out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.1", { nc: { code: `${nc}` }, cur: { code: `${cur}` } })) });
-    else if (ins.total + 0.005 < min) out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.2", { nc: { code: `${nc}` }, total: { code: `${fmt(ins.total)}` }, pct: { code: `${pct}` }, cur: { code: `${cur}` }, min: { code: `${fmt(min)}` } })) });
-    else out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.3", { nc: { code: `${nc}` }, total: { code: `${fmt(ins.total)}` } })) });
+    else if (ins.total + 0.005 < min) out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.2", { total: { money: ins.total, currency: nc }, pct: { code: `${pct}` }, min: { money: min, currency: cur } })) });
+    else out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.3", { total: { money: ins.total, currency: nc } })) });
   }
   if (tr?.date && ins.date && homeDay(ins.date) > homeDay(shippedOn(tr))) {
     const shipped = b(fmtDate(shippedOn(tr), "en"), fmtDate(shippedOn(tr), "ru"));
@@ -2209,10 +2210,10 @@ function creditCheck(st: Pick<State, "docs" | "orgs" | "shipments">, s: Shipment
       const others = drawnElsewhere(st, s).filter((x) => x.amount > 0), drawn = others.reduce((n, x) => n + x.amount, 0);
       const left = Math.max(0, lc.total * (1 + (lc.tolerance ?? 0) / 100) - drawn), on = listIn(others.map((x) => x.file), "en", { and: false });
       if ((inv.total ?? 0) > left + 0.005) bad.push({ m: others.length
-        ? fragment(msg("engine.credit.drawn", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${cur}` }, drawn: { code: fmt(drawn) }, credit: { code: fmt(lc.total) },
-          tol: { code: lc.tolerance ? `${lc.tolerance}` : "" }, on: { code: on }, left: { code: fmt(left) } }))
-        : fragment(msg("engine.credit.over", { ic: { code: `${ic}` }, total: { code: fmt(inv.total ?? 0) }, cur: { code: `${cur}` }, credit: { code: fmt(lc.total) }, tol: { code: lc.tolerance ? `${lc.tolerance}` : "" } })), doc: inv.id });
-      else good.push(others.length ? fragment(msg("engine.creditCheck.2", { cur: { code: `${cur}` }, left: { code: `${fmt(left)}` } })) : fragment(msg("engine.creditCheck.3", { cur: { code: `${cur}` }, total: { code: `${fmt(lc.total)}` } })));
+        ? fragment(msg("engine.credit.drawn", { total: { money: inv.total ?? 0, currency: ic }, drawn: { money: drawn, currency: cur }, credit: { money: lc.total, currency: cur },
+          tol: { code: lc.tolerance ? `${lc.tolerance}` : "" }, on: { code: on }, left: { money: left, currency: cur } }))
+        : fragment(msg("engine.credit.over", { total: { money: inv.total ?? 0, currency: ic }, credit: { money: lc.total, currency: cur }, tol: { code: lc.tolerance ? `${lc.tolerance}` : "" } })), doc: inv.id });
+      else good.push(others.length ? fragment(msg("engine.creditCheck.2", { left: { money: left, currency: cur } })) : fragment(msg("engine.creditCheck.3", { total: { money: lc.total, currency: cur } })));
     }
     const norm = (x?: string) => (x ?? "").replace(/[\s\-/]/g, "").toUpperCase();
     // a document need not state the credit's number unless the credit asks it to; one that states another credit's
@@ -2539,9 +2540,9 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
     const form = docAs(s, coo);
     const each = left.slice(0, 2).map((l) => {
       const rate = stakeRate(st, s), duty = Math.round(toRub(l.value, l.currency ?? invoiceCurrency(st, s)) * (rate({ ...l, origin: "" }) - rate(l)) * 10) / 1000;
-      const sum = `${HOME.currency.code} ${fmt(Math.round(duty))}`;
-      return b(`${l.desc.en}, of ${landIn(l.origin).en}, isn't on the ${lowerFirst(form.en)}: no document of origin on the file covers it${duty ? `; about ${sum} more duty without one` : ""}`,
-        `${ruOf(l.desc)} (страна происхождения — ${ruOf(land(l.origin))}) не указан в документе «${ruOf(form)}»: ни один документ о происхождении в досье его не охватывает${duty ? `; без него пошлина больше примерно на ${sum}` : ""}`);
+      const sum = (lang: "en" | "ru") => fmtMoney(Math.round(duty), HOME.currency.code, lang);
+      return b(`${l.desc.en}, of ${landIn(l.origin).en}, isn't on the ${lowerFirst(form.en)}: no document of origin on the file covers it${duty ? `; about ${sum("en")} more duty without one` : ""}`,
+        `${ruOf(l.desc)} (страна происхождения — ${ruOf(land(l.origin))}) не указан в документе «${ruOf(form)}»: ни один документ о происхождении в досье его не охватывает${duty ? `; без него пошлина больше примерно на ${sum("ru")}` : ""}`);
     });
     const more = left.length - each.length;
     return { key: "origin", label, state: "warn", docs: [coo.id],
@@ -2615,19 +2616,18 @@ function exportCheck(st: Pick<State, "docs">, s: Shipment, inv?: Doc): Check | u
   if (!g || !inv) return undefined;
   const label = b("Invoice matches the export declaration", "Инвойс соответствует экспортной декларации");
   const from = land(s.origin.from ?? s.origin.country);
-  const money = (v: number, cur?: string) => `${cur ?? s.currency} ${fmt(Math.round(v))}`;
   const diffs: Bi[] = [
-    ...g.qty.map((x) => fragment(msg("engine.exportCheck.1", { doc: { docType: "EXPORTDECL" }, desc: { text: x.desc }, exportQty: { code: `${fmt(x.exportQty)}` }, unit: { code: `${x.unit}` }, invoiceQty: { code: `${fmt(x.invoiceQty)}` } }))),
+    ...g.qty.map((x) => fragment(msg("engine.exportCheck.1", { doc: { docType: "EXPORTDECL" }, desc: { text: x.desc }, exportQty: { n: x.exportQty }, unit: { code: `${x.unit}` }, invoiceQty: { n: x.invoiceQty } }))),
     ...g.values.map((x) => {
       const pct = Math.round(Math.abs(x.invoiceValue / x.exportValue - 1) * 100), lower = x.invoiceValue < x.exportValue;
-      return fragment(msg("engine.exportCheck.5", { lower: { key: lower ? "yes" : "no" }, desc: { text: x.desc }, from: { text: from }, currency: { code: `${money(x.exportValue, g.doc.currency)}` }, export: { code: `${g.rules.export}` }, currency2: { code: `${money(x.invoiceValue, g.inv.currency)}` }, invoice: { code: `${g.rules.invoice}` }, pct: { code: `${pct}` } }));
+      return fragment(msg("engine.exportCheck.5", { lower: { key: lower ? "yes" : "no" }, desc: { text: x.desc }, from: { text: from }, value: { money: x.exportValue, currency: g.doc.currency }, export: { code: `${g.rules.export}` }, value2: { money: x.invoiceValue, currency: g.inv.currency }, invoice: { code: `${g.rules.invoice}` }, pct: { code: `${pct}` } }));
     }),
   ];
   if (diffs.length) return { key: "export", label, state: "fail", detail: b(diffs.map((d) => d.en).join(". "), diffs.map((d) => ruOf(d)).join(". ")), docs: [g.doc.id, inv.id] };
   const total = g.groups.reduce((a, x) => a + x.exportValue, 0);
   // in two currencies, or on terms the invoice doesn't state, only the goods and their quantities are compared
   const [ec, ic] = [g.doc.currency ?? s.currency, g.inv.currency ?? s.currency];
-  const values = g.valued ? renderBi(msg("engine.exportCheck.2", { currency: { code: `${money(total, g.doc.currency)}` }, export: { code: `${g.rules.export}` } }))
+  const values = g.valued ? renderBi(msg("engine.exportCheck.2", { value: { money: total, currency: g.doc.currency }, export: { code: `${g.rules.export}` } }))
     : g.rules.invoice ? renderBi(msg("engine.exportCheck.3", { ec: { code: `${ec}` }, ic: { code: `${ic}` } }))
       : b(". The invoice states no Incoterms rule, so the values are not compared", ". В инвойсе не указано правило Инкотермс, поэтому стоимости не сравниваются");
   return { key: "export", label, state: "pass", docs: [g.doc.id, inv.id],
