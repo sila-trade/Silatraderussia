@@ -121,8 +121,9 @@ export function seesDoc(st: St, s: Shipment, org: string, id: string): boolean {
   if (org === s.importer || org === d.submittedBy || org === d.issuer) return true;
   // the credit and the banks' own papers stay between the parties to the sale and their banks, whatever was sent before
   // (the one exception: a valuation query, where customs asks for proof of the price actually paid and the importer
-  // chooses what to give it; WTO Valuation Decision 6.1)
-  if (BANK_PAPERS.includes(d.type) && org !== s.exporter && st.orgs[org]?.kind !== "bank") return isGov(st, org) && answersFor(s, org, id) && released(s, org, id);
+  // chooses what to give it; WTO Valuation Decision 6.1), save the proof the goods were paid, which the broker
+  // declares with (PAID_PROOF)
+  if (BANK_PAPERS.includes(d.type) && org !== s.exporter && st.orgs[org]?.kind !== "bank" && !(PAID_PROOF.includes(d.type) && appointedOn(st, s, org))) return isGov(st, org) && answersFor(s, org, id) && released(s, org, id);
   // an eBL: its carrier, and everyone who has held its title on Sila
   if (d.ebl && (d.ebl.carrier === org || d.ebl.holder === org || d.ebl.steps.some((x) => x.by === org || x.to === org))) return true;
   // the credit, to its beneficiary, once it counts (from a bank Sila confirmed): a copy for reference, the operative
@@ -160,6 +161,13 @@ export function seesDoc(st: St, s: Shipment, org: string, id: string): boolean {
 
 /** The banks' own papers on a file: the credit, the draft drawn under it, and the payment and settlement records. */
 export const BANK_PAPERS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "BANKREF", "FINLETTER"];
+/**
+ * The proof the goods were paid: the importer's bank transfer confirmation and its remittance advice. Where the goods
+ * were paid before they are declared, the declaration lists them in box 44 (code 04023, Решение КТС № 378, приложение 8) and customs
+ * may ask for them to check the price actually paid (Положение, утв. Решением Коллегии ЕЭК № 42, п. 8 «г»): the broker declares with
+ * them.
+ */
+const PAID_PROOF: DocType[] = ["SETTLE", "REMIT"];
 
 /** Every document on a file: the ones sent into it and the ones its checklist points at (company papers). */
 export const docsOn = (s: Shipment) => [...new Set([...s.docs, ...s.checklist.map((i) => i.doc).filter((x): x is string => !!x)])];
@@ -195,11 +203,12 @@ export const seesChecklist = (st: St, s: Shipment, org: string) =>
 
 /**
  * What the broker works with: everything the declaration, the agencies' applications and collecting the goods take,
- * the foreign trade contract among them (the deal the goods move under, ТК ЕАЭС ст. 108 п. 1 пп. 1; ДТ graph 44). Not
- * the banks' papers, the deal's other papers (pro-forma, order), the bookings, or a claim's papers; the freight invoice
- * and the insurance paper only where they count toward the customs value.
+ * the foreign trade contract among them (the deal the goods move under, ТК ЕАЭС ст. 108 п. 1 пп. 1; ДТ graph 44), and
+ * the proof the goods were paid (PAID_PROOF). Not the banks' other papers, the deal's other papers (pro-forma, order),
+ * the bookings, or a claim's papers; the freight invoice and the insurance paper only where they count toward the
+ * customs value.
  */
-const BROKER_SKIPS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKADV", "FINLETTER", "CLAIM", "DMG", "SURVEY",
+const BROKER_SKIPS: DocType[] = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "DCA", "BANKADV", "FINLETTER", "CLAIM", "DMG", "SURVEY",
   "PROFORMA", "PO", "ORSP", "BOM", "BKRQ", "BKCF", "SI", "VGM", "MATE", "LOI", "INTENT", "CHARTER", "BANKREF"];
 /**
  * Does the file's broker use a document of this kind: what the declaration, the agencies' applications and collecting

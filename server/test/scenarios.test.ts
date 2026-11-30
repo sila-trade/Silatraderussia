@@ -24,6 +24,7 @@ const AT = Date.parse("2026-10-01T09:00:00.000Z");
 const iso = (t: number) => new Date(t).toISOString();
 const words = { L: (b: { en: string }) => b.en, lang: "en" as const, tx: (en: string) => en };
 const BANK_PAPERS = ["LC", "BOE", "PN", "GUARANTEE", "PAYREQ", "REMIT", "SETTLE", "DCA", "BANKREF"];
+const PAID_PROOF = ["SETTLE", "REMIT"];
 
 type Scenario = { name: string; d: Omit<NewShipment, "share" | "exporter" | "currency" | "post"> & Partial<NewShipment> };
 const RICE = "1006302100", SALMON = "0303120000", LAMPS = "9405420039", TYRES = "4011100003";
@@ -134,12 +135,13 @@ function invariants(id: string, where: string) {
       const it = s.checklist.find((i) => i.key === k);
       if (it && isOpen(it) && heldBack(st, s, it)) problems.push(`${r.to} asked for ${it.type} before the credit counts, or before the payment arrived`);
     }
-  // 2. the banks' papers and steps reach nobody outside the sale and its banks
+  // 2. the banks' papers and steps reach nobody outside the sale and its banks (save the proof the goods were paid,
+  // which the broker declares with: box 44, code 04023)
   const outside = [s.broker, s.forwarder, s.agent, s.line, "fts", "rsn", "rpn"].filter((x): x is string => !!x && !!st.orgs[x]);
   for (const org of outside) {
     const v = viewFor(st, org), x = v.shipments.find((y) => y.id === id);
     if (!x) continue;
-    for (const d of x.docs) if (BANK_PAPERS.includes(v.docs[d]?.type ?? "")) problems.push(`${org} sees a ${v.docs[d].type}`);
+    for (const d of x.docs) if (BANK_PAPERS.includes(v.docs[d]?.type ?? "") && !(org === s.broker && PAID_PROOF.includes(v.docs[d].type))) problems.push(`${org} sees a ${v.docs[d].type}`);
     if (x.checklist.some((i) => BANK_PAPERS.includes(i.type))) problems.push(`${org} sees a bank row`);
     if (x.events.some((e) => e.audience === "banks" || e.audience === "applicant")) problems.push(`${org} sees a banks' step`);
     if (v.requests.some((r) => r.shipment === id && st.orgs[r.to]?.kind === "bank" && r.to !== org)) problems.push(`${org} sees a bank's link`);

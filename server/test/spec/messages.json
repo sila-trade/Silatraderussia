@@ -1930,6 +1930,15 @@
    ]
   },
   {
+   "en": "{name} sent you the bank transfer confirmation ({ref}) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the bill of lading · {file}",
    "to": [
     "broker",

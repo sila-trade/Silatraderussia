@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (182)
+## To the broker (183)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -126,6 +126,7 @@ for the file's particulars.
 | {name} sent you the {named} · {file} |  | released |
 | {name} sent you the air waybill · {file} |  | bank, released |
 | {name} sent you the approval from another agency · {file} |  | released |
+| {name} sent you the bank transfer confirmation ({ref}) · {file} |  | released |
 | {name} sent you the bill of lading · {file} |  | bank, released |
 | {name} sent you the certificate of analysis · {file} |  | released |
 | {name} sent you the certificate of conformity (EAEU technical regulations) · {file} |  | released |

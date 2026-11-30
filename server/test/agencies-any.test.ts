@@ -95,7 +95,7 @@ describe("a body the lists name that isn't on Sila", () => {
 });
 
 describe("a valuation query", () => {
-  it("reaches the body that asked: the remittance the importer sends customs, and no one else", () => {
+  it("reaches the body that asked and the broker who answers it in the customs system: the remittance the importer sends", () => {
     const id = sentIn(["1006302100"]);
     const officer = { org: "fts", person: Object.values(st.people).find((p) => p.org === "fts")!.id };
     COMMANDS.askDocuments(st, officer, id, [{ type: "REMIT", text: { en: "Proof of the price paid, please." } }]);
@@ -103,10 +103,11 @@ describe("a valuation query", () => {
     expect(it.owner).toBe("gorizont");
     FORM.submitDocument(st, imp, id, it.key, { name: "remit.pdf", size: 1000 }, "member", undefined, { number: "TT-881" });
     const doc = file(id).checklist.find((i) => i.key === it.key)!.doc!;
-    // sent on to customs as it was asked for: customs sees it; Rosselkhoznadzor and the broker don't
+    // sent on to customs as it was asked for: customs sees it, and the broker, who declares with it (box 44, code
+    // 04023); Rosselkhoznadzor doesn't
     expect(seesDoc(st, file(id), "fts", doc)).toBe(true);
     expect(seesDoc(st, file(id), "rsn", doc)).toBe(false);
-    expect(seesDoc(st, file(id), "tpartner", doc)).toBe(false);
+    expect(seesDoc(st, file(id), "tpartner", doc)).toBe(true);
     expect(file(id).customs.questions.find((q) => q.id === it.question)?.state).not.toBe("open");
   });
 });

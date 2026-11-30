@@ -109,7 +109,9 @@ export const SEES: Record<string, { broker: boolean; customs: boolean; cite: Ref
   "insurance certificate": { broker: false, customs: true, cite: [r("icc-incoterms-2020", "A5")] },
   "proforma invoice": { broker: false, customs: false, cite: [r("icc-ucp600", "4")] },
   "letter of credit": { broker: false, customs: false, cite: [r("icc-ucp600", "4")] },
-  "transfer confirmation": { broker: false, customs: false, cite: [] },
+  // paid before the goods are declared: the declaration lists it in box 44 (code 04023), and customs may ask for it to
+  // check the price actually paid
+  "transfer confirmation": { broker: true, customs: false, cite: [r("cu-378-2010", "A8-4"), r("eec-board-42-2018", "A1-8")] },
   "bill of exchange": { broker: false, customs: false, cite: [r("icc-urc522", "7")] },
 };
 

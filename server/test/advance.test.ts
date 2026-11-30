@@ -128,8 +128,8 @@ describe("advance payment, in the order practice runs it", () => {
     const told = [...st.mails.slice(0, st.mails.length - mails), ...st.notices.slice(0, st.notices.length - notices)].find((x) => ("to" in x ? x.to : x.org) === "ningbo");
     expect(told).toBeTruthy();
     expect(seesDoc(st, file(id), "ningbo", item(id, "SETTLE").doc!)).toBe(true);
-    // the broker doesn't see it: the sale's payment is between the parties to it and their banks
-    expect(seesDoc(st, file(id), "tpartner", item(id, "SETTLE").doc!)).toBe(false);
+    // the broker declares with it: the goods were paid before they are declared (box 44, code 04023)
+    expect(seesDoc(st, file(id), "tpartner", item(id, "SETTLE").doc!)).toBe(true);
     const q = planOf("ningbo", id);
     expect(q.tone).toBe("do");
     expect(q.title).toMatch(/payment reached you$/);

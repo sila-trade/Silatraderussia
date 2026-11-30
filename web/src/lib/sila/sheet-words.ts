@@ -126,9 +126,10 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
     CMR: b("Presented at the border post when the truck arrives", "Предъявляется в пункте пропуска при прибытии грузовика"),
     PRE: b("The truck clears the border without waiting", "Грузовик проходит границу без ожидания"),
     LC: b("The bank examines the supplier's documents against it before paying", "Банк проверяет документы поставщика на соответствие ему перед оплатой"),
-    // (payment records are the sale's, not the declaration's: B4, 8 November, an MT103 read "the broker declares with it")
+    // (to the seller and the importer, the sale's payment; to the broker, the proof the goods were paid, which it
+    // declares with: view.ts PAID_PROOF)
     SETTLE: org === s.exporter ? b("You trace the payment with it, and ship once the money is in", "Вы отслеживаете по нему платеж и отгружаете после поступления денег")
-      : fragment(msg("sheetWords.sheetWords.8", { sup: { text: sup } })),
+      : brokerIsMe ? declares : fragment(msg("sheetWords.sheetWords.8", { sup: { text: sup } })),
     PROFORMA: s.payment === "lc" ? b("The bank issues the credit against it", "Банк открывает аккредитив на его основании")
       : s.payment === "advance" ? fragment(msg("sheetWords.sheetWords.29", { isImporter: { key: isImporter ? "yes" : "no" }, impName0: { text: impName0 } }))
       : b("The commercial invoice follows it when the goods ship", "Коммерческий инвойс следует за ним при отгрузке товаров"),
