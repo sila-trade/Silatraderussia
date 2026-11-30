@@ -292,7 +292,7 @@ export const T_PAPER_UPLOAD_UI = {
   authorisedToSign: b("Authorised to sign", "Лица с правом подписи"),
   bicSwiftCode: b("BIC (SWIFT code)", "BIC (код SWIFT)"),
   carrierCode: b("Carrier code", "Код перевозчика"),
-  chooseTheFile: b("Choose the file", "Выберите файл"),
+  chooseTheFile: b("Choose the file", "Выбрать файл"),
   document: b("Document", "Документ"),
   file: b("File", "Досье"),
   giveTheBankSBic: b("Give the bank's BIC, as in its details", "Укажите BIC банка, как в его реквизитах"),
