@@ -63,7 +63,7 @@ export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = homeD
       return b([left?.en ?? "", at?.en ?? ""].filter(Boolean).join(" · "), [left ? ruOf(left) : "", at ? ruOf(at) : ""].filter(Boolean).join(" · "));
     })() : b("With the booking", "С бронированием"),
     customs: x.customs === undefined ? undefined : x.customs ? (agenciesOn() ? fragment(msg("requests.askedBriefWords.5", { imp: { text: imp } }))
-      : fragment(msg("requests.askedBriefWords.6", { imp: { text: imp } }))) : b("Not before arrival", "Не до прибытия") };
+      : fragment(msg("requests.askedBriefWords.6", { imp: { text: imp } }))) : b("Not before arrival", "Не ранее прибытия") };
 }
 
 /** The broker's desk (broker/page.tsx): what is asked of it, what it owes, and each client's card. */

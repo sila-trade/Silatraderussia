@@ -32,6 +32,6 @@ describe("Sila Verify's words", () => {
   it("names a set's replaced documents", () => {
     expect(setReplacedWords(1).en).toBe("Found. 1 document has a newer version");
     expect(setReplacedWords(3).en).toBe("Found. 3 documents have a newer version");
-    expect(replacedByWords({ version: 2, at: "2026-11-09T09:00:00Z" }).ru).toMatch(/^заменён версией v2 9 ноября 2026/);
+    expect(replacedByWords({ version: 2, at: "2026-11-09T09:00:00Z" }).ru).toMatch(/^заменен версией v2 9 ноября 2026/);
   });
 });

@@ -212,7 +212,7 @@ export const ITEM_STATE: Record<ItemState, { label: Bi; tone: Tone }> = {
   checked: { label: b("Checked", "Проверено"), tone: "ok" },
   needs_correction: { label: b("Needs correction", "Требует исправления"), tone: "bad" },
 };
-export const OVERDUE = { label: b("Overdue", "Просрочено"), tone: "warn" as Tone };
+export const OVERDUE = { label: b("Overdue", "Не представлен в срок"), tone: "warn" as Tone };
 
 export const STAGE: Record<Stage, { label: Bi; tone: Tone; hint: Bi }> = {
   collecting: { label: b("Collecting documents", "Сбор документов"), tone: "info", hint: b("Checklist items still to be submitted", "Позиции перечня, которые еще нужно представить") },
@@ -245,7 +245,7 @@ export const DECL_STATE: Record<DeclState, { label: Bi; tone: Tone }> = {
   released: { label: b("Released", "Выпущено"), tone: "ok" },
 };
 
-export const MODE: Record<Mode, Bi> = { sea: b("Sea", "Море"), air: b("Air", "Воздух"), land: b("Land", "Автодорога"), rail: b("Rail", "Железная дорога") };
+export const MODE: Record<Mode, Bi> = { sea: b("Sea", "Море"), air: b("Air", "Воздух"), land: b("Land", "Автотранспорт"), rail: b("Rail", "Железная дорога") };
 /** The mode at the border in the EAEU's classifier of modes of transport (Решение КТС № 378, приложение 3), as the
  * declaration's box 25 states it: its name and code. */
 export const MODE_CLASS: Record<Mode, { code: string; name: Bi }> = {

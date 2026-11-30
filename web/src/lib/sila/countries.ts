@@ -219,7 +219,7 @@ export const ISO_COUNTRIES: Record<string, readonly [alpha3: string, numeric: st
   SX: ["SXM", "534", "Sint Maarten", "Синт-Мартен"],
   SY: ["SYR", "760", "Syria", "Сирия"],
   SZ: ["SWZ", "748", "Eswatini", "Эсватини"],
-  TC: ["TCA", "796", "Turks & Caicos Islands", "Тёркс и Кайкос"],
+  TC: ["TCA", "796", "Turks & Caicos Islands", "Теркс и Кайкос"],
   TD: ["TCD", "148", "Chad", "Чад"],
   TF: ["ATF", "260", "French Southern Territories", "Французские Южные территории"],
   TG: ["TGO", "768", "Togo", "Того"],

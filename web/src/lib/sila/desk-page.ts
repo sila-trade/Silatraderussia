@@ -131,7 +131,7 @@ export function deskPage(me: Me, now: number): PageBlock[] {
   });
   return [
     ...(carrier ? [papersBlock(me)] : []),
-    { id: "needs you", shown: true, title: b("Needs you", "Требует вас"), rows: [...asks, ...appoint, ...mine, ...papers],
+    { id: "needs you", shown: true, title: b("Needs you", "Ждет вас"), rows: [...asks, ...appoint, ...mine, ...papers],
       line: asks.length + appoint.length + mine.length + papers.length ? undefined : b("Nothing needs you right now. It shows here the moment something does.", "Сейчас ничего не требует вашего участия. Как только потребуется, это появится здесь.") },
     titles,
     // a broker's clients, one card each, the ones that need it first (broker/page.tsx ClientCards)

@@ -3,6 +3,7 @@
  "rows": [
   {
    "en": "{n} overdue on {file}",
+   "ru": "{file}: {n} документов не представлены в срок",
    "to": [
     "forwarder",
     "supplier"
@@ -4037,7 +4038,7 @@
   },
   {
    "en": "Due within two days on {file}",
-   "ru": "Срок в течение двух дней по {file}",
+   "ru": "{file}: срок представления наступает в ближайшие два дня",
    "to": [
     "supplier"
    ],

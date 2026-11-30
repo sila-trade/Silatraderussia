@@ -268,7 +268,7 @@ export const RULES: { refuse: Bi[]; confirm: Bi[]; review: Bi[] } = {
   refuse: [
     b("An e-mail domain reserved for examples, one that doesn't exist, or one whose mail goes to a throwaway mail service", "Почтовый домен, зарезервированный для примеров, несуществующий или с почтой на одноразовом сервисе"),
     b("Papers Sila made, or the same file another company gave first", "Документы, созданные Sila, или тот же файл, который раньше представила другая компания"),
-    b("A paper whose number isn't the one registered, or one out of date; a registration or licence another company on Sila holds", "Документ с номером, не совпадающим с зарегистрированным, или просроченный; регистрация или лицензия, которую в Sila имеет другая компания"),
+    b("A paper whose number isn't the one registered, or one out of date; a registration or licence another company on Sila holds", "Документ с номером, не совпадающим с зарегистрированным, или с истекшим сроком действия; регистрация или лицензия, которую в Sila имеет другая компания"),
     b("A registration number not in its register's form (Saudi Arabia, China, the UK), or not on the registry extract given", "Регистрационный номер не в формате реестра (Саудовская Аравия, Китай, Великобритания) или отсутствующий в представленной выписке из реестра"),
     b("An account number that fails its check digits, is SWIFT's example IBAN, or isn't on the bank's letter; a SWIFT code in another country than the IBAN", "Номер счета, не проходящий проверку контрольных цифр, являющийся примером IBAN от SWIFT или отсутствующий в письме банка; код SWIFT в другой стране, чем IBAN"),
     b("A bank account in a country under a comprehensive embargo", "Банковский счет в стране под всеобъемлющим эмбарго"),

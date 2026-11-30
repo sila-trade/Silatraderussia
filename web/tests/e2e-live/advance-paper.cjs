@@ -139,7 +139,7 @@ let t;
   // ---- the goods are in before the originals: the importer's bank's shipping guarantee
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel(T("Next step")).innerText().catch(() => "");
-    ok(T(/Record the original bills of lading received/).test(step) && T(/ sent them/).test(step) && /DHL Express/.test(step), `the importer's step: record the original bills received once they come (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(T(/^Record \{what\} received/).test(step) && T(/ sent them/).test(step) && /DHL Express/.test(step), `the importer's step: record the original bills received once they come (${step.split("\n").slice(0, 3).join(" / ")})`); }
   const sgOffer = col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record a shipping guarantee$/) });
   ok(await sgOffer.count() > 0, "the goods in and the originals still on their way, the importer may record its bank's shipping guarantee");
   await col.screenshot({ path: `${t.OUT}/advance-paper-2-originals-late.png`, fullPage: true });
@@ -172,7 +172,7 @@ let t;
   ok(!!st.shipments.find((x) => x.id === fileId)?.originals?.receivedAt, "the original bills of lading are recorded in the importer's hands");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel(T("Next step")).innerText().catch(() => "");
-    ok(K("msg-catalogue.MESSAGES.lead.planOf.212").test(step) && K("msg-catalogue.MESSAGES.plan.anOriginal").test(step) && /Нева Бридж/.test(step) && /оригиналы коносамента поступили к вам/.test(step), `the importer's step: hand an original to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(T(/^Hand \{original\} to \{agent\}/).test(step) && K("msg-catalogue.MESSAGES.plan.anOriginal").test(step) && /Нева Бридж/.test(step), `the importer's step: hand an original to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
   await col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record it handed in$/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("dialog").getByRole("button", { name: T(/^Record it$/) }).click();
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.guarantee?.back);

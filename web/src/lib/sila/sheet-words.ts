@@ -199,7 +199,7 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
             : renderBi(msg("sheetWords.sheetWords.28", { ownerName: { text: ownerName }, dueAt: { text: day(dueOf(it)) }, dueAt2: { key: dueOf(it) ? "yes" : "no" } }));
   // the appointment's line to the importer: signed once it is, waiting on the broker's acceptance as much as after it
   // (a first-time run read "Yours to sign" over "Signed 7 Nov 2026. Waiting for … to accept it", 7 November)
-  const appointLine = appoint ? (open && appoint === "choose" ? b("Yours: choose the broker", "Ваше: выбрать таможенного представителя") : open && appoint !== "asked" ? b("Yours to sign", "Вам подписать") : b("Signed by you", "Подписано вами")) : undefined;
+  const appointLine = appoint ? (open && appoint === "choose" ? b("Yours: choose the broker", "Выберите таможенного представителя") : open && appoint !== "asked" ? b("Yours to sign", "На подпись") : b("Signed by you", "Подписано вами")) : undefined;
   return {
     appoint, appointLine, later, steps, now: nowText,
     remind: renderBi(msg("sheetWords.sheetWords.24", { ownerName: { text: ownerName } })),

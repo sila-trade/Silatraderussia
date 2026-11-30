@@ -16,7 +16,7 @@ export default function About() {
           <Card icon={Compass} title={tx("A record of every action", "Запись каждого действия")}>{tx("Every action is recorded in the file's history; legally binding acts are signed.", "Каждое действие фиксируется в истории файла; юридически значимые действия подписываются.")}</Card>
           <Card icon={ShieldCheck} title={tx("Decisions stay with their owners", "Решения остаются за теми, кто их принимает")}>{tx("Customs, the agencies and banks decide in their own systems.", "Таможня, государственные органы и банки принимают решения в своих собственных системах.")}</Card>
           <Card icon={Globe2} title={tx("Every mode, every origin", "Любой вид транспорта, любая страна происхождения")}>{tx("Sea, air and land, from any origin.", "Морем, воздухом и по суше, из любой страны.")}</Card>
-          <Card icon={Handshake} title={tx("Partners over rivals", "Партнёрство вместо соперничества")}>{tx("We connect with carriers, eBL platforms and chambers rather than compete with them.", "Мы подключаемся к перевозчикам, платформам электронных коносаментов и торговым палатам, а не конкурируем с ними.")}</Card>
+          <Card icon={Handshake} title={tx("Partners over rivals", "Партнерство вместо соперничества")}>{tx("We connect with carriers, eBL platforms and chambers rather than compete with them.", "Мы подключаемся к перевозчикам, платформам электронных коносаментов и торговым палатам, а не конкурируем с ними.")}</Card>
           <Card icon={Languages} title={tx("Russian and English", "Русский и английский")}>{tx("Every screen and notice works in both, equally.", "Каждый экран и каждое уведомление платформы в равной мере работают на обоих языках.")}</Card>
         </div>
       </Section>

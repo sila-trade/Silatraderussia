@@ -20,19 +20,19 @@ export default function Home() {
   const capabilities: { scene: SceneId; href: string; title: string; line: string }[] = [
     { scene: "shipments", href: "/platform/shipment-files/",
       title: tx("Every shipment in one place", "Все поставки в одном месте"),
-      line: tx("Importers, exporters, forwarders and brokers work in the same shipment file instead of e-mail chains and WhatsApp, each seeing what it needs to do next.", "Импортёры, экспортёры, экспедиторы и брокеры работают в одном файле поставки вместо цепочек писем и WhatsApp, и каждый видит, что ему нужно сделать дальше.") },
+      line: tx("Importers, exporters, forwarders and brokers work in the same shipment file instead of e-mail chains and WhatsApp, each seeing what it needs to do next.", "Импортеры, экспортеры, экспедиторы и брокеры работают в одном файле поставки вместо цепочек писем и WhatsApp, и каждый видит, что ему нужно сделать дальше.") },
     { scene: "documents", href: "/platform/checks/",
       title: tx("Documents collected and checked", "Документы собираются и проверяются"),
-      line: tx("Sila knows which documents each shipment needs, requests each one from the company that issues it, and catches errors as they arrive, not at the port.", "Sila знает, какие документы нужны для каждой поставки, запрашивает каждый у компании, которая его выдаёт, и выявляет ошибки сразу при поступлении документа, а не в порту.") },
+      line: tx("Sila knows which documents each shipment needs, requests each one from the company that issues it, and catches errors as they arrive, not at the port.", "Sila знает, какие документы нужны для каждой поставки, запрашивает каждый у компании, которая его выдает, и выявляет ошибки сразу при поступлении документа, а не в порту.") },
     { scene: "desk", href: "/solutions/brokers/",
       title: tx("Declarations from checked data", "Декларации на основе проверенных данных"),
       line: tx("Customs brokers declare from values already checked against the documents, with every client's files on one desk.", "Таможенные брокеры декларируют значения, уже сверенные с документами, а файлы всех их клиентов собраны на одном рабочем столе.") },
     { scene: "customs", href: "/solutions/government/",
       title: tx("Customs before arrival", "Таможня до прибытия товаров"),
-      line: tx("Customs reviews verified documents days before the goods arrive, with the risks already ranked and the duty at stake shown. Every decision stays in the customs system.", "Таможня проверяет верифицированные документы за несколько дней до прибытия товаров: риски уже ранжированы, а сумма пошлин под риском указана. Каждое решение остаётся в таможенной системе.") },
+      line: tx("Customs reviews verified documents days before the goods arrive, with the risks already ranked and the duty at stake shown. Every decision stays in the customs system.", "Таможня проверяет верифицированные документы за несколько дней до прибытия товаров: риски уже ранжированы, а сумма пошлин под риском указана. Каждое решение остается в таможенной системе.") },
     { scene: "ebl", href: "/platform/ebl/",
       title: tx("Electronic bills of lading and trade finance", "Электронные коносаменты и торговое финансирование"),
-      line: tx("Ownership of the goods passes to the buyer by digital signature, with no paper originals to courier, and banks receive signed documents for letters of credit and collections through a secure link.", "Право собственности на товар переходит к покупателю по цифровой подписи, без бумажных оригиналов и курьеров, а банки получают подписанные документы по аккредитивам и инкассо через защищённую ссылку.") },
+      line: tx("Ownership of the goods passes to the buyer by digital signature, with no paper originals to courier, and banks receive signed documents for letters of credit and collections through a secure link.", "Право собственности на товар переходит к покупателю по цифровой подписи, без бумажных оригиналов и курьеров, а банки получают подписанные документы по аккредитивам и инкассо через защищенную ссылку.") },
     { scene: "history", href: "/platform/security/",
       title: tx("Records no one can alter", "Записи, которые никто не может изменить"),
       line: tx("Every document and every step is anchored to a public blockchain: no one, Sila included, can change or delete it without it showing, and anyone can prove a document is genuine.", "Каждый документ и каждый шаг закрепляются в публичном блокчейне: никто, включая саму Sila, не может изменить или удалить их незаметно, и любой может доказать подлинность документа.") },
@@ -45,7 +45,7 @@ export default function Home() {
         <section className="mx-auto max-w-[1040px] px-5 pb-12 pt-24 sm:px-8 sm:pb-16 sm:pt-32">
           <h1 className="hx-display max-w-[44rem] text-fg">{tx("Trade and customs on one platform", "Торговля и таможня на одной платформе")}</h1>
           <p className="mt-6 max-w-2xl text-[18px] leading-relaxed text-fg/75 sm:text-[19px]">
-            {tx("From the supplier's invoice to customs release: every document verified at its source, every party working from one file, and customs ready before the goods arrive.", "От инвойса поставщика до таможенного выпуска: каждый документ подтверждён его источником, все участники работают в одном файле, а таможня готова до прибытия товаров.")}
+            {tx("From the supplier's invoice to customs release: every document verified at its source, every party working from one file, and customs ready before the goods arrive.", "От инвойса поставщика до таможенного выпуска: каждый документ подтвержден его источником, все участники работают в одном файле, а таможня готова до прибытия товаров.")}
           </p>
           <div className="mt-8"><Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "Связаться с нами")}<ArrowRight className="size-4" /></Link></div>
         </section>

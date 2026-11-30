@@ -26,7 +26,7 @@ export const HOME_BANKS: { id: string; name: Bi; domains: string[] }[] = [
   { id: "akbars", name: n("AK BARS Bank", "ПАО «АК БАРС» Банк"), domains: ["akbars.ru"] },
   { id: "uralsib", name: n("Bank Uralsib", "ПАО «Банк Уралсиб»"), domains: ["uralsib.ru"] },
   { id: "icbc", name: n("ICBC Bank (Moscow)", "АО «Банк ICBC»"), domains: ["icbcmoscow.ru"] },
-  { id: "boc", name: n("Bank of China (Russia)", "АО «Банк of China»"), domains: ["boc.ru"] },
+  { id: "boc", name: n("Bank of China (Russia)", "АО «Банк Китая»"), domains: ["boc.ru"] },
 ];
 
 /** Sila's test bank: in a sandbox only, reached at any e-mail, so a bank's part can be played through in a test run. */

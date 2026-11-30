@@ -53,7 +53,7 @@ export function AdvancePayment({ s, me, card }: { s: Shipment; me: Me; card?: un
       <Card id="payment" className="mb-5 px-5 py-4">
         <h2 className="text-[15px] font-semibold">{say(m.title)}</h2>
         <p className="mt-1 text-[13px] text-muted">{say(m.line)}</p>
-        {ask(() => markPaid(me.actor, s.id), { en: "I have paid", ru: "Я оплатил(а)" }, m.ask)}
+        {ask(() => markPaid(me.actor, s.id), { en: "I have paid", ru: "Отметить оплату" }, m.ask)}
       </Card>
     );
   }

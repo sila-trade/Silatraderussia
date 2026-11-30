@@ -7045,7 +7045,7 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
         // the open request carries them, so the link shows what is due
         requestOf(st, s, org, s.importer, items.map((i) => i.key)).reminded = now();
       }
-      const title = late ? b(`${late} overdue on ${s.id}`, `${late} просрочено по ${s.id}`) : renderBi(msg("act.remindDue.1", { id: { code: `${s.id}` } }));
+      const title = late ? renderBi(msg("act.remindLate", { id: { code: `${s.id}` }, n: { n: late } })) : renderBi(msg("act.remindDue.1", { id: { code: `${s.id}` } }));
       // (by the documents' full names, the goods said once: the e-mail's own lines name the file and its goods; manual run 1,
       // round 2: R1-F2)
       const full = itemsNamed(s, items);

@@ -312,7 +312,7 @@ for the file's particulars.
 
 | English | Russian | E-mail |
 |---|---|---|
-| {n} overdue on {file} |  | reminder |
+| {n} overdue on {file} | {file}: {n} документов не представлены в срок | reminder |
 | {name} adds a point to the correction of the air waybill · {file} |  | correction |
 | {name} adds a point to the correction of the bill of lading · {file} |  | correction |
 | {name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
@@ -766,7 +766,7 @@ for the file's particulars.
 
 | English | Russian | E-mail |
 |---|---|---|
-| {n} overdue on {file} |  | reminder |
+| {n} overdue on {file} | {file}: {n} документов не представлены в срок | reminder |
 | {name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} agreed to handle the collection · {file} |  | update |
 | {name} asks for the amended commercial invoice |  | notice only |
@@ -873,7 +873,7 @@ for the file's particulars.
 | Check the draft eBL · {file} |  | bill_of_lading |
 | Codes confirmed · {file} |  | notice only |
 | Declaration of conformity needs correction · {file} |  | correction, update |
-| Due within two days on {file} | Срок в течение двух дней по {file} | reminder |
+| Due within two days on {file} | {file}: срок представления наступает в ближайшие два дня | reminder |
 | eBL {ref} from {name} |  | notice only |
 | eBL {ref} from {name} · {file} |  | ebl |
 | eBL endorsed · {file} |  | notice only |

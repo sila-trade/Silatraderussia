@@ -17,7 +17,7 @@ export default function Ebl() {
           { title: tx("Drafted from the file", "Проект составляется по данным файла"), body: tx("The supplier approves the draft before anything is issued.", "Поставщик утверждает проект до выпуска документа.") },
           { title: tx("Issued as the deal needs", "Выпускается так, как требует сделка"), body: tx("An eBL, a sea waybill or paper.", "Электронный коносамент, морская накладная или бумажный коносамент.") },
           { title: tx("Title passes by signature", "Право собственности переходит по подписи"), body: tx("The file always shows who holds it.", "Файл всегда показывает, кто держатель.") },
-          { title: tx("Surrendered for delivery", "Сдаётся для выдачи груза"), body: tx("The agent issues the delivery order into the same file.", "Агент выпускает деливери-ордер в тот же файл.") },
+          { title: tx("Surrendered for delivery", "Сдается для выдачи груза"), body: tx("The agent issues the delivery order into the same file.", "Агент выпускает деливери-ордер в тот же файл.") },
         ]} />
       </Section>
       <Section title={tx("Works with other eBL platforms", "Работает с другими платформами электронных коносаментов")}>

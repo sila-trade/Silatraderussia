@@ -19,8 +19,8 @@ export default function Contact() {
   const tx = useTx();
   const roles: [Role, string][] = [
     ["broker", tx("Customs broker", "Таможенный брокер")],
-    ["importer", tx("Importer", "Импортёр")],
-    ["exporter", tx("Exporter or supplier", "Экспортёр или поставщик")],
+    ["importer", tx("Importer", "Импортер")],
+    ["exporter", tx("Exporter or supplier", "Экспортер или поставщик")],
     ["forwarder", tx("Forwarder or shipping agent", "Экспедитор или морской агент")],
     ["bank", tx("Bank", "Банк")],
     ["customs", tx("Customs or government", "Таможня или государственный орган")],

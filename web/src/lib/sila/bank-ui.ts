@@ -199,7 +199,7 @@ export const BANK_SET_UI = {
   documentsInThisSet: b("Documents in this set", "Документы в этом комплекте"),
   documentsPresentedUnderALetter: b("Documents presented under a letter of credit", "Документы, представленные по аккредитиву"),
   drawee: b("Drawee", "Плательщик"),
-  drawer: b("Drawer", "Трассант"),
+  drawer: b("Drawer", "Доверитель"),
   expiry: b("Expiry", "Срок действия"),
   fingerprint: b("Fingerprint", "Отпечаток"),
   goods: b("Goods", "Товары"),

@@ -132,7 +132,7 @@ export const T_CLIENT_UI = {
   from: b("From", "От"),
   fromYou: b("From you", "От вас"),
   noOpenFiles: b("No open files.", "Открытых досье нет."),
-  overdue: b("overdue", "просрочено"),
+  overdue: b("overdue", "срок представления истек"),
   sendACorrection: b("Send a correction", "Отправить исправление"),
   submit: b("Submit", "Отправить"),
   toCorrect: b("To correct", "К исправлению"),

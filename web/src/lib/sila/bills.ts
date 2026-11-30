@@ -126,7 +126,7 @@ export function originalsWhere(st: Pick<State, "orgs" | "docs"> & { bankSets?: B
     case "toImporter": return s.originalsSent ? (r === "importer" ? b("On their way to you", "Направляются к вам") : renderBi(msg("bills.originalsWhere.1", { bank: { text: imp } })))
       : r === "importer" ? b("Coming to you by courier", "Идут к вам курьером") : renderBi(msg("bills.originalsWhere.4", { imp: { text: imp } }));
     case "importer": return r === "importer" ? b("With you", "У вас") : renderBi(msg("bills.originalsWhere.2", { bank: { text: imp } }));
-    case "agent": return r === "agent" ? b("One handed in to you", "Один сдан вам") : renderBi(msg("bills.originalsWhere.6", { agent: { text: agent } }));
+    case "agent": return r === "agent" ? b("One handed in to you", "Один передан вам") : renderBi(msg("bills.originalsWhere.6", { agent: { text: agent } }));
   }
 }
 

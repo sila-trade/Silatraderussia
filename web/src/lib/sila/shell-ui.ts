@@ -49,7 +49,7 @@ export const BITS_UI = {
   generalTermsAndConditions: b("general terms and conditions", "общие условия Sila"),
   in: b("In", "Получено"),
   issuingBank: b("Issuing bank", "Банк-эмитент"),
-  needsYou: b("Needs you", "Требует вас"),
+  needsYou: b("Needs you", "Ждет вас"),
   notInYet: b("Not in yet", "Еще не получен"),
   nothingNeededNow: b("Nothing needed now", "Сейчас ничего не нужно"),
   privacyPolicy: b("privacy policy", "политикой конфиденциальности"),

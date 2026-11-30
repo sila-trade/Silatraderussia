@@ -200,7 +200,7 @@ export const L_PLATFORM_UI = {
   searchByAddress: b("Search by address", "Поиск по адресу"),
   showRecentEMails: b("Show recent e-mails", "Показать последние письма"),
   showThem: b("Show them", "Показать"),
-  somethingIsBehind: b("Something is behind", "Что-то отстает"),
+  somethingIsBehind: b("Something is behind", "Есть задержки"),
   theSourcesSilaShouldBe: b("The sources Sila should be fed by, and what connecting each takes.", "Источники, из которых Sila должна получать данные, и что нужно для подключения каждого."),
   whatSilaDoesByItself: b("What Sila does by itself", "Что Sila делает сама"),
 } as const;

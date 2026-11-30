@@ -8,8 +8,8 @@ export default function FaqPage() {
   const tx = useTx();
   const tabs: [Audience, string][] = [
     ["general", tx("Everyone", "Всем")],
-    ["importers", tx("Importers", "Импортёрам")],
-    ["exporters", tx("Exporters", "Экспортёрам")],
+    ["importers", tx("Importers", "Импортерам")],
+    ["exporters", tx("Exporters", "Экспортерам")],
     ["brokers", tx("Brokers", "Брокерам")],
     ["logistics", tx("Forwarders and agents", "Экспедиторам и агентам")],
     ["banks", tx("Banks", "Банкам")],

@@ -85,7 +85,7 @@ export function LiveVerifyBox({ initial = "" }: { initial?: string }) {
         <label className="mt-4 flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-line-strong bg-white/50 px-6 py-8 text-center hover:border-sea-400">
           <Upload className="size-6 text-sea-500" strokeWidth={1.5} />
           <span className="text-[13px] font-semibold">{tx("Or choose the PDF you received", "Или выберите полученный PDF-файл")}</span>
-          <span className="text-[12px] text-muted">{tx("Your browser checks it is exactly the file that was signed. It stays on your device.", "Ваш браузер проверит, что это в точности подписанный файл. Файл остаётся на вашем устройстве.")}</span>
+          <span className="text-[12px] text-muted">{tx("Your browser checks it is exactly the file that was signed. It stays on your device.", "Ваш браузер проверит, что это в точности подписанный файл. Файл остается на вашем устройстве.")}</span>
           <input type="file" className="hidden" onChange={async (e) => { const f = e.target.files?.[0]; if (f) { const h = await sha256(f); setQ(h); void run(h); } }} />
         </label>
         <p className="mt-4 text-[12px] text-faint">{tx("Use the number printed on the document, a bill of lading number, or the reference on a document set for a bank.", "Используйте номер, напечатанный на документе, номер коносамента или номер комплекта документов для банка.")}</p>
@@ -117,14 +117,14 @@ export function LiveVerifyBox({ initial = "" }: { initial?: string }) {
           <div className="flex h-full flex-col items-center justify-center gap-3 py-10 text-center">
             <CircleAlert className="size-10 text-warn" strokeWidth={1.4} />
             <div className="text-[15px] font-semibold">{tx("Not found on Sila", "В Sila не найдено")}</div>
-            <p className="max-w-xs text-[12.5px] text-muted">{tx("Nothing on Sila matches. Either the document never went through Sila, or this file has been changed since it was signed.", "В Sila нет совпадений. Либо документ никогда не проходил через Sila, либо этот файл был изменён после подписания.")}</p>
+            <p className="max-w-xs text-[12.5px] text-muted">{tx("Nothing on Sila matches. Either the document never went through Sila, or this file has been changed since it was signed.", "В Sila нет совпадений. Либо документ никогда не проходил через Sila, либо этот файл был изменен после подписания.")}</p>
           </div>
         )}
         {phase === "done" && hit && (
           <div className="rise">
             <div className={cx("flex items-center gap-2 text-[13px] font-semibold", hit.newer ? "text-warn" : "text-ok")}>
               {hit.newer ? <History className="size-5" /> : <ShieldCheck className="size-5" />}
-              {hit.newer ? tx("Found, but a newer version exists", "Найден, но есть более новая версия") : byFile ? tx("Genuine and unchanged", "Подлинный и не изменён") : tx("Found on Sila", "Найден в Sila")}
+              {hit.newer ? tx("Found, but a newer version exists", "Найден, но есть более новая версия") : byFile ? tx("Genuine and unchanged", "Подлинный и не изменен") : tx("Found on Sila", "Найден в Sila")}
             </div>
             <div className="title mt-3 text-[20px] text-fg">{L(hit.name ?? DOC[hit.type]?.name ?? { en: hit.type })}</div>
             <div className="mt-1 text-[12px] text-muted"><span className="ltr font-mono">{hit.number}</span>{hit.version > 1 ? ` · ${say(versionWords(hit.version))}` : ""}</div>
@@ -133,7 +133,7 @@ export function LiveVerifyBox({ initial = "" }: { initial?: string }) {
               <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Company checked by Sila", "Компания проверена Sila")}</dt><dd>{hit.sender.verified ? tx("Yes", "Да") : tx("Not yet", "Пока нет")}</dd></div>
               {hit.signer && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Signed by", "Подписал")}</dt><dd>{L(hit.signer)}</dd></div>}
               <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("When", "Когда")}</dt><dd>{fmtDate(hit.at, lang, true)}</dd></div>
-              {hit.ebl && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Bill of lading held by", "Держатель коносамента")}</dt><dd className="text-end">{hit.ebl.state === "active" ? L(hit.ebl.holder ?? { en: "—", ru: "—" }) : hit.ebl.state === "surrendered" ? say(eblHandedWords(hit.ebl.holder)) : hit.ebl.state === "transferring" || hit.ebl.state === "elsewhere" ? tx("On another eBL platform", "На другой платформе электронных коносаментов") : tx("Switched to paper", "Переведён на бумажный носитель")}</dd></div>}
+              {hit.ebl && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Bill of lading held by", "Держатель коносамента")}</dt><dd className="text-end">{hit.ebl.state === "active" ? L(hit.ebl.holder ?? { en: "—", ru: "—" }) : hit.ebl.state === "surrendered" ? say(eblHandedWords(hit.ebl.holder)) : hit.ebl.state === "transferring" || hit.ebl.state === "elsewhere" ? tx("On another eBL platform", "На другой платформе электронных коносаментов") : tx("Switched to paper", "Переведен на бумажный носитель")}</dd></div>}
               {hit.chain && <OnChainRow c={hit.chain} explorer={proof?.explorer ?? null} />}
               {hit.newer && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Newest version", "Новейшая версия")}</dt><dd>{say(versionWords(hit.newer.version))} · {fmtDate(hit.newer.at, lang)}</dd></div>}
             </dl>
@@ -205,7 +205,7 @@ function LiveMade({ res }: { res: Resp }) {
   const made = p ?? br!;
   return (
     <div className="rise">
-      <div className="flex items-center gap-2 text-[13px] font-semibold text-ok"><ShieldCheck className="size-5" />{tx("Genuine and unchanged", "Подлинный и не изменён")}</div>
+      <div className="flex items-center gap-2 text-[13px] font-semibold text-ok"><ShieldCheck className="size-5" />{tx("Genuine and unchanged", "Подлинный и не изменен")}</div>
       <div className="title mt-3 text-[20px] text-fg">{p ? tx("Filing package", "Пакет для подачи") : tx("Integrity brief", "Сводка о добросовестности")}</div>
       <div className="mt-1 text-[12px] text-muted">
         <span className="ltr font-mono">{p ? p.report : br!.id}</span>
@@ -217,7 +217,7 @@ function LiveMade({ res }: { res: Resp }) {
         <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Pages", "Страниц")}</dt><dd>{made.pages}</dd></div>
       </dl>
       <p className="mt-4 text-[12px] text-faint">{p
-        ? tx("Your file is exactly the PDF Sila made for this check report, from the documents on the file.", "Ваш файл в точности совпадает с PDF, который Sila сформировала для этого отчёта о проверке из документов файла.")
+        ? tx("Your file is exactly the PDF Sila made for this check report, from the documents on the file.", "Ваш файл в точности совпадает с PDF, который Sila сформировала для этого отчета о проверке из документов файла.")
         : tx("Your file is exactly the brief Sila made for this post and month.", "Ваш файл в точности совпадает со сводкой, которую Sila сформировала для этого поста за этот месяц.")}</p>
     </div>
   );
@@ -232,7 +232,7 @@ function LiveSet({ set, asked }: { set: NonNullable<Resp["set"]>; asked: string 
       <div className={cx("flex items-center gap-2 text-[13px] font-semibold", replaced ? "text-warn" : "text-ok")}>
         {replaced ? <History className="size-5" /> : <ShieldCheck className="size-5" />}
         {replaced ? say(setReplacedWords(replaced))
-          : set.pdf?.sha256 === asked.toLowerCase() ? tx("Genuine and unchanged: the PDF Sila made of this set", "Подлинный и не изменён: PDF этого комплекта, сформированный Sila") : tx("Found on Sila", "Найдено в Sila")}
+          : set.pdf?.sha256 === asked.toLowerCase() ? tx("Genuine and unchanged: the PDF Sila made of this set", "Подлинный и не изменен: PDF этого комплекта, сформированный Sila") : tx("Found on Sila", "Найдено в Sila")}
       </div>
       <div className="title mt-3 text-[20px] text-fg">{tx("Document set for a bank", "Комплект документов для банка")}</div>
       <div className="mt-1 text-[12px] text-muted"><span className="ltr font-mono">{set.id}</span> · {say(setMadeByWords(L(set.maker.name)))} · {fmtDate(set.at, lang, true)}</div>
@@ -247,7 +247,7 @@ function LiveSet({ set, asked }: { set: NonNullable<Resp["set"]>; asked: string 
           </li>
         ))}
       </ul>
-      <p className="mt-4 text-[12px] text-faint">{tx("Each document was signed in Sila by the company that sent it. Compare the fingerprints with the pages you hold, or choose a document's PDF to check it is unchanged.", "Каждый документ подписан в Sila компанией, которая его отправила. Сравните цифровые отпечатки с имеющимися у вас страницами или выберите PDF-файл документа, чтобы проверить, что он не изменён.")}</p>
+      <p className="mt-4 text-[12px] text-faint">{tx("Each document was signed in Sila by the company that sent it. Compare the fingerprints with the pages you hold, or choose a document's PDF to check it is unchanged.", "Каждый документ подписан в Sila компанией, которая его отправила. Сравните цифровые отпечатки с имеющимися у вас страницами или выберите PDF-файл документа, чтобы проверить, что он не изменен.")}</p>
     </div>
   );
 }

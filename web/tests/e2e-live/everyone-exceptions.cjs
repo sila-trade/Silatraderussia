@@ -116,7 +116,7 @@ let t;
   ok(!!fileOf(await state(brk))?.checklist.find((i) => i.type === "INV")?.held, "the corrected invoice is with the importer, not yet the broker's");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const m = await main(col); const step = await col.getByLabel(T("Next step")).innerText().catch(() => m);
-    ok(K("msg-catalogue.MESSAGES.lead.planOf.208").test(step) && /коммерческ/i.test(step), `the importer's next step: send the corrected invoice on (${step.split("\n").slice(0, 6).join(" / ")})`); }
+    ok(T(/^Send the \{what\} to \{to\}/).test(step) && /коммерческ/i.test(step), `the importer's next step: send the corrected invoice on (${step.split("\n").slice(0, 6).join(" / ")})`); }
   await release(col, PW.colleague, fileId);
   const seen2 = await until(brk, (st) => { const it = fileOf(st)?.checklist.find((i) => i.type === "INV"); return !it?.held && st.docs[it?.doc]?.number === "HD-INV-26-0311-A"; });
   ok(seen2.docs[fileOf(seen2)?.checklist.find((i) => i.type === "INV")?.doc]?.number === "HD-INV-26-0311-A", "released, the broker has the corrected invoice");
