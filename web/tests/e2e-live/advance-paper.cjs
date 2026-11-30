@@ -46,7 +46,7 @@ let t;
   await t.proformaOnLink(sp, sp.link, "Liang Wei", { number: "BW-PI-26-0526", desc: "LED panel lights, 600 x 600 mm", hs: "9405420039", qty: 2400, unitPrice: 2480, origin: "CN", bank: "Bank of China, Zhongshan Branch", bic: "BKCHCNBJ45A", account: ACCOUNT });
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel(T("Next step")).innerText().catch(() => "");
-    ok(T(/Pay Zhongshan Brightway.* against its proforma invoice/).test(step) && T(/Pay what the proforma asks before shipment/).test(step) && !/\d[\d\s]*\s₽/.test(step)
+    ok(T(/^Pay .+ against its .+$/m).test(step) && /Zhongshan Brightway/.test(step) && T(/Pay what the proforma asks before shipment/).test(step) && !/\d[\d\s]*\s₽/.test(step)
       // (the transfer confirmation is wanted, never the gate: the buyer may simply say it has paid)
       && T(/or mark it paid\./).test(step) && T(/^I have paid$/m).test(step),
       `the importer's step: pay what the proforma asks, no figure of Sila's, and it may say it has paid (${step.split("\n").slice(0, 3).join(" / ")})`); }
@@ -122,7 +122,7 @@ let t;
   const agentTok = st.requests.find((r) => r.shipment === fileId && r.to === agentOrg?.id)?.token;
   const ag = await page("agent"); ag.link = agentTok;
   await ag.goto(`${B}/request/?t=${agentTok}`); await ag.waitForTimeout(1800);
-  ok(T(/Waiting for an original bill of lading/).test(await main(ag)), `the agent waits for an original bill (${(await main(ag)).split("\n").slice(4, 8).join(" / ")})`);
+  ok(K("msg-catalogue.MESSAGES.lead.planOf.453").test(await main(ag)) && K("msg-catalogue.MESSAGES.plan.anOriginal").test(await main(ag)), `the agent waits for an original bill (${(await main(ag)).split("\n").slice(4, 8).join(" / ")})`);
   await ag.screenshot({ path: `${t.OUT}/advance-paper-1-agent-waits.png`, fullPage: true });
 
   // ---- the supplier sends the originals
@@ -139,7 +139,7 @@ let t;
   // ---- the goods are in before the originals: the importer's bank's shipping guarantee
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel(T("Next step")).innerText().catch(() => "");
-    ok(T(/Record the original bills of lading received/).test(step) && T(/sent them by DHL Express/).test(step), `the importer's step: record the original bills received once they come (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(T(/Record the original bills of lading received/).test(step) && T(/ sent them/).test(step) && /DHL Express/.test(step), `the importer's step: record the original bills received once they come (${step.split("\n").slice(0, 3).join(" / ")})`); }
   const sgOffer = col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record a shipping guarantee$/) });
   ok(await sgOffer.count() > 0, "the goods in and the originals still on their way, the importer may record its bank's shipping guarantee");
   await col.screenshot({ path: `${t.OUT}/advance-paper-2-originals-late.png`, fullPage: true });
@@ -172,7 +172,7 @@ let t;
   ok(!!st.shipments.find((x) => x.id === fileId)?.originals?.receivedAt, "the original bills of lading are recorded in the importer's hands");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel(T("Next step")).innerText().catch(() => "");
-    ok(T(/Hand an original bill of lading to Neva Bridge/).test(step) && T(/the original bills have reached you/).test(step), `the importer's step: hand an original to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(K("msg-catalogue.MESSAGES.lead.planOf.212").test(step) && K("msg-catalogue.MESSAGES.plan.anOriginal").test(step) && /Neva Bridge/.test(step) && /оригиналы коносамента поступили к вам/.test(step), `the importer's step: hand an original to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
   await col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record it handed in$/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("dialog").getByRole("button", { name: T(/^Record it$/) }).click();
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.guarantee?.back);

@@ -146,7 +146,7 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
   // returned after repair, the duty on the value the repair added
   // (the process equipment's exemption is from VAT, not duty: the duty is said as for any file, sheetVat)
   const ex = s.dutyExempt?.basis === "industry" ? undefined : s.dutyExempt, named = ex ? DUTY_BASIS[ex.basis].name : undefined;
-  if (ex?.basis === "repaired") return est.rated ? tx(`${fmtHome(est.rub, "en")}, on the value the repair added (${inSentence(named!.en)} ${ex.ref})`, `${fmtHome(est.rub, "ru")} — на стоимость, добавленную ремонтом (${ruOf(named!)} ${ex.ref})`)
+  if (ex?.basis === "repaired") return est.rated ? tx(`${fmtHome(est.rub, "en")}, on the value the repair added (${inSentence(named!.en)} ${ex.ref})`, `${fmtHome(est.rub, "ru")} — на стоимость, добавленную ремонтом (${lowerFirstRu(ruOf(named!))} ${ex.ref})`)
     : inLang(tx, msg("filing.dutySaid.2", { named: { text: named!, noun: true }, ref: { code: `${ex.ref}` } }));
   if (ex && named && est.each.some((x) => x.exempt)) {
     if (est.each.every((x) => x.exempt || x.free)) return inLang(tx, msg("filing.dutySaid.3", { named: { text: named, noun: true }, ref: { code: `${ex.ref}` } }));

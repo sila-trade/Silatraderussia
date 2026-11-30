@@ -57,7 +57,7 @@ let t;
   ok(!!fl && /\/request\/\?t=/.test(fl), `the forwarder gets its own link by e-mail (${fl})`);
   const fp = await page("forwarder"); await fp.goto(t.local(fl)); await fp.waitForTimeout(1800);
   const fwdMain = await t.main(fp);
-  ok(T(/^Send the .* for \{/).test(fwdMain) && /Ningbo Brightway/.test(fwdMain), `the forwarder is told to send the supplier's documents for it (${fwdMain.slice(0, 120).replace(/\s+/g, " ")})`);
+  ok(T(/^Send the .* for \{/m).test(fwdMain) && /Ningbo Brightway/.test(fwdMain), `the forwarder is told to send the supplier's documents for it (${fwdMain.slice(0, 120).replace(/\s+/g, " ")})`);
   // the supplier's rows it handed over say who sends them, with nothing to upload or reassign (audit C2)
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${link}`); await sp.waitForTimeout(1800);
   const handedRow = sp.locator("#asked li", { hasText: T("Commercial invoice") }).first();

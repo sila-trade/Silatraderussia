@@ -375,7 +375,8 @@ const leadAct = (a?: Action): LeadAct | undefined => a && { kind: a.kind, keys: 
 
 /** An original of the file's bill of lading, by the bill's own name there: a bulk cargo's is the charter party bill of
  * lading (the walks of 14 November: the delivery order's steps said "hand in an original bill of lading" on one) */
-const anOriginal = (s: Shipment): Bi => ({ en: `an original ${lowerFirst(docOn(s, "BL").en)}`, ru: `оригинал документа «${ruOf(docOn(s, "BL"))}»` });
+/** one original of the file's bill, inside a sentence (the catalogue's plan.anOriginal) */
+const anOriginal = (s: Shipment): Bi => fragment(msg("plan.anOriginal", { bill: { docType: "BL" } }), { s });
 export function planFor(s: Shipment, me: Me, now: number, words: Words): Plan {
   // (as it reads: one space between words and sentences, one full stop at the end of each)
   const read = (x: string) => tidy(x.replace(/ {2,}/g, " ").trim());

@@ -2608,6 +2608,13 @@ export const MESSAGES = {
   "acts.financingWords.5": { en: "{kind} · declined by {bank}", ru: "{kind} · отказано банком {bank}", p: { kind: "text", bank: "text" }, moved: true },
   "acts.financingWords.6": { en: "Has {bank} decided? Record it from its letter, under its reference.", ru: "{bank} принял решение? Запишите его по письму банка с его номером.", p: { bank: "text" }, moved: true },
   "acts.financingWords.7": { en: "Add {bank} letter granting it first: only you and the bank see it.", ru: "Сначала добавьте письмо {bank} о предоставлении: его видите только вы и банк.", p: { bank: "text" }, moved: true },
+  "acts.financingWords.granted": {
+    en: "{own, select, yes {You granted it} other {Granted by {bank}}}, reference {ref}{due, select, none {} other {, repaid by {due}}}.",
+    ru: "{own, select, yes {Вы его предоставили} other {Предоставлено банком {bank}}}, номер {ref}{due, select, none {} other {, погашение до {due}}}.",
+    p: { own: "key", bank: "text", ref: "code", due: "date" }, note: "Where the bank's answer to the importer's financing stands, once it granted it." },
+  "acts.financingWords.declined": {
+    en: "{own, select, yes {You declined it} other {Declined by {bank}}}{ref}: {reason}.", ru: "{own, select, yes {Вы отказали} other {{bank}: отказ}}{ref}: {reason}.",
+    p: { own: "key", bank: "text", ref: "code", reason: "code" }, note: "Where the bank's answer stands, once it declined it, with its reason as it wrote it." },
   "acts.advanceWords.1": { en: "Once you have paid, say so. {seller} confirms once the money is in its account.", ru: "Когда оплатите, сообщите об этом. {seller} подтвердит, когда деньги поступят на ее счет.", p: { seller: "text" }, moved: true },
   "acts.advanceWords.2": { en: "You confirmed {imp} payment arrived, on {on}.", ru: "Вы подтвердили поступление платежа {imp} {on}.", p: { imp: "text", on: "date" }, moved: true },
   "acts.advanceWords.3": { en: "{imp} payment", ru: "Платеж {imp}", p: { imp: "text" }, moved: true },

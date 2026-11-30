@@ -11,7 +11,7 @@ const CORE = path.resolve(__dirname, "../../src/lib");
 const out: Record<string, { en: string; ru?: string }> = {};
 // (a sentence: an object with its English, its Russian where it has one, and the catalogue's own keys beside them)
 const isBi = (v: unknown): v is { en: string; ru?: string } => !!v && typeof v === "object" && typeof (v as { en?: unknown }).en === "string"
-  && Object.keys(v).every((k) => ["en", "ru", "p", "moved"].includes(k));
+  && Object.keys(v).every((k) => ["en", "ru", "p", "moved", "note"].includes(k));
 
 function walk(v: unknown, at: string, depth: number, seen: Set<unknown>) {
   if (!v || typeof v !== "object" || seen.has(v) || depth > 5) return;

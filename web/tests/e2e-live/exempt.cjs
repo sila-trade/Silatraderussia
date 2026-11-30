@@ -76,7 +76,7 @@ let t;
   await t.release(col, PW.colleague, fileId, [/^Customs/]);
   await brk.goto("about:blank"); await brk.goto(`${B}/broker/declaration/?id=${fileId}`); await brk.waitForTimeout(2000);
   const sheet = await main(brk);
-  ok(T(/goods returned after processing abroad EXP-26-118807/).test(sheet), `the broker's sheet cites the export declaration (${sheet.split("\n").filter((l) => /repair|Returned/i.test(l)).slice(0, 3).join(" / ")})`);
+  ok(T(/goods returned after processing abroad/i).test(sheet) && /EXP-26-118807/.test(sheet), `the broker's sheet cites the export declaration (${sheet.split("\n").filter((l) => /repair|Returned/i.test(l)).slice(0, 3).join(" / ")})`);
   { const at = sheet.split("\n").findIndex((l) => /Sila's estimate/.test(l));
     ok(T(/on the value the repair added/i).test(sheet), `the duty estimate falls on the value the repair added (${sheet.split("\n").slice(Math.max(0, at), at + 3).join(" / ")})`); }
   await brk.screenshot({ path: `${t.OUT}/exempt-1-sheet.png`, fullPage: true });

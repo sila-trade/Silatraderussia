@@ -72,8 +72,8 @@ export function financingWords(st: Pick<State, "orgs">, s: Shipment, viewer?: st
   return {
     where: !f ? undefined : !a ? (!s.bank ? renderBi(msg("acts.financingWords.1", { at: { date: f.at } }))
       : own ? renderBi(msg("acts.financingWords.2", { at: { date: f.at } })) : renderBi(msg("acts.financingWords.3", { bank: { text: bank }, at: { date: f.at } })))
-      : financingGranted(s) ? b(`${own ? "You granted it" : `Granted by ${bank.en}`}, reference ${a.ref}${a.due ? `, repaid by ${fmtDate(a.due, "en")}` : ""}.`, `${own ? "Вы его предоставили" : `Предоставлено: ${ruOf(bank)}`}, номер ${a.ref}${a.due ? `, погашение до ${fmtDate(a.due, "ru")}` : ""}.`)
-      : own ? b(`You declined it${ref}: ${trim(a.reason ?? "")}.`, `Вы отказали${ref}: ${trim(a.reason ?? "")}.`) : b(`Declined by ${bank.en}${ref}: ${trim(a.reason ?? "")}.`, `${ruOf(bank)}: отказ${ref}: ${trim(a.reason ?? "")}.`),
+      : financingGranted(s) ? renderBi(msg("acts.financingWords.granted", { own: { key: own ? "yes" : "no" }, bank: { text: bank }, ref: { code: `${a.ref}` }, due: { date: a.due } }))
+      : renderBi(msg("acts.financingWords.declined", { own: { key: own ? "yes" : "no" }, bank: { text: bank }, ref: { code: ref }, reason: { code: trim(a.reason ?? "") } })),
     // the file's key fact: what was asked, and the bank's decision once it is in
     fact: !f ? undefined : !a ? kind : financingGranted(s) ? fragment(msg("acts.financingWords.4", { kind: { text: kind }, bank: { text: bank }, ref: { code: `${ref}` } })) : fragment(msg("acts.financingWords.5", { kind: { text: kind }, bank: { text: bank } })),
     decided: renderBi(msg("acts.financingWords.6", { bank: { text: bank } })),
