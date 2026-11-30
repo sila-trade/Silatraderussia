@@ -36,11 +36,6 @@ function leaks(text) {
   }
   return [...out].sort();
 }
-/** the runs of Russian words an English window still shows, but for a company's name in «…» (data people gave) */
-function russianIn(text) {
-  const clean = text.replace(/(?:[А-ЯЁ]{2,4}\s+)?«[^»]*»+/g, " ");
-  return [...new Set(clean.match(/[А-Яа-яЁё][А-Яа-яЁё.\-]*(?:[ \t,]+[А-Яа-яЁё][А-Яа-яЁё.\-]*)*/g) ?? [])];
-}
 const SUITE = path.basename(process.argv[1] ?? "suite", ".cjs");
 let n = 0, last = "";
 const seen = new Map(), queue = new Map();
@@ -70,24 +65,6 @@ function keep(p, who, why) {
     if (english.length) fs.appendFileSync(path.join(DIR, "english.txt"), `${f}\t${url}\t${english.join(" ")}\n`);
     // (the window's words beside its picture, to read a check against what the screen said)
     fs.writeFileSync(path.join(DIR, f.replace(/\.png$/, ".txt")), text);
-    // (SHOTS_EN=1: the same window turned to English for a moment, as a party abroad reads it, and back: the Russian it
-    // still shows, beside the names and data people gave in Russian, is kept in russian.txt: there should be none)
-    if (process.env.SHOTS_EN && chosen !== "en") {
-      const en = await p.evaluate(async () => {
-        const turn = (l) => { localStorage.setItem("lang", l); window.dispatchEvent(new Event("sila-lang")); };
-        turn("en"); await new Promise((r) => setTimeout(r, 450));
-        const t = document.body?.innerText ?? "";
-        turn("ru"); await new Promise((r) => setTimeout(r, 450));
-        return t;
-      }).catch(() => "");
-      // (and Russian again whatever happened meanwhile: a page that moved while it read in English keeps no choice)
-      await p.evaluate(() => { localStorage.removeItem("lang"); window.dispatchEvent(new Event("sila-lang")); }).catch(() => {});
-      if (en) {
-        fs.writeFileSync(path.join(DIR, f.replace(/\.png$/, ".en.txt")), en);
-        const ru = russianIn(en);
-        if (ru.length) fs.appendFileSync(path.join(DIR, "russian.txt"), `${f}\t${url}\t${ru.join(" | ")}\n`);
-      }
-    }
   });
   queue.set(p, next.catch(() => {}));
 }
