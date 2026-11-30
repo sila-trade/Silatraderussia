@@ -1030,7 +1030,14 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
     // (the bank's request leads; the documents to send on follow under it, as they go whatever the bank's answer: "also",
     // never "then"; the owner, 8 November, run K3 on Test, 10 November)
     const sendOn = l.act.act.id === "importer.honour" ? actsNow(st, s, now).find((a) => a.act.id === "documents.sendOn" && a.org === org && a.state === "open") : undefined;
-    const also = [...more, ...(sendOn ? [msg("plan.also", { act: { msg: actMsg(s, sendOn, "other", st) } })] : [])];
+    // (the importer's or its broker's own step leading while another party is past the day its documents were due: said
+    // beside it, with the earliest such day; it chases them meanwhile; defects-money, late-importer)
+    const lateActs = org === s.importer || org === s.broker ? actsNow(st, s, now).filter((a) => { const i = a.state === "open" && !!a.row && !!a.org && a.org !== org && !a.offline ? s.checklist.find((x) => x.key === a.row) : undefined;
+      return !!i && isOverdue(i, now) && !sentBack(i); }) : [];
+    const lateOrgs = [...new Set(lateActs.map((a) => a.org!))];
+    const lateSince = lateActs.map((a) => dueOf(s.checklist.find((x) => x.key === a.row)!)).filter((d): d is string => !!d).sort()[0];
+    const late = lateOrgs.length && lateSince ? [msg("lead.planOf.lateWith", { length: { key: lateOrgs.length > 1 ? "yes" : "no" }, late: { list: lateOrgs.map((o) => ({ org: o })) }, due: { date: lateSince } })] : [];
+    const also = [...more, ...late, ...(sendOn ? [msg("plan.also", { act: { msg: actMsg(s, sendOn, "other", st) } })] : [])];
     // (an act of its own, not a document it may send ahead, held by the day the goods load where the sailing is known: the
     // eBL issued once on board, never before; DCSA eBL 3.0 (shipped on board). With no sailing day, the issuer states it)
     const ahead = time === "loaded" && !l.act.row && !!s.etd;

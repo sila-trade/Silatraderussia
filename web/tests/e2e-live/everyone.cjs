@@ -132,7 +132,7 @@ let t;
   await bk.goto("about:blank"); await bk.goto(t.local(bankUrl)); await bk.waitForTimeout(2000);
   const bkText = await main(bk);
   // (the page's title: the importer's name, then the credit; the lead: the seller presented them, their scans here)
-  ok(new RegExp(`:\\s+${T("Letter of credit", { exact: true }).source.slice(1, -1)}`, "i").test(bkText) && T(/The seller \{part2\} \{countOf\}\{under\}, and their scans are here/).test(bkText) && /BB-ILC-26-004417/.test(bkText) && T(/Presented under the credit/).test(bkText), `the issuing bank has the four documents the credit calls for, presented with the last of them (${bkText.split("\n").slice(0, 4).join(" / ")})`);
+  ok(new RegExp(`:\\s+${T("Letter of credit", { exact: true }).source.slice(1, -1)}`, "i").test(bkText) && T(/The seller presented \{count\}[^,]*, and their scans are here/).test(bkText) && /BB-ILC-26-004417/.test(bkText) && T(/Presented under the credit/).test(bkText), `the issuing bank has the four documents the credit calls for, presented with the last of them (${bkText.split("\n").slice(0, 4).join(" / ")})`);
   await bk.screenshot({ path: `${t.OUT}/everyone-5-bank.png`, fullPage: true });
   // the bank takes in the originals, finds the presentation complying, and, once the importer has settled, releases the
   // documents to it: the broker declares from them, so the declaration is approved only after this

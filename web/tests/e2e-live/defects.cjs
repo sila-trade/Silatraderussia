@@ -164,7 +164,7 @@ let t;
   await shot("broker-returned-supplier", sp, linkUrl, supAr);
   ok(T(/ООО «Оазис Таможенный Брокер» asked for the correction/).test(await main(sp)), "the supplier is told who asked for the correction");
   await shot("broker-returned-importer", col, `${B}/trade/shipment/?id=${leds}`, colAr);
-  ok(T(/ООО «Оазис Таможенный Брокер» asked for the correction/).test(await main(col)), "the importer is told who asked for the correction");
+  ok((await main(col)).split("\n").some((l) => T(/asked for the correction of the \{doc\}/).test(l) && l.includes("ООО «Оазис Таможенный Брокер»")), "the importer is told who asked for the correction");
   await shot("broker-returned-broker", brk, `${B}/broker/file/?id=${leds}`);
 
   // ================================================================ a second file: the supplier declines the order

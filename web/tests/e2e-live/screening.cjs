@@ -5,6 +5,9 @@
 // SANCTIONS_MIRROR=http://127.0.0.1:8097.
 // BASE=http://localhost:8080 node tests/e2e-live/screening.cjs
 const { T, K, count, seq, figuresOf } = require("./ru.cjs");
+// (a possible match as the core says it, "Возможное совпадение с MAHAN AIR в списке «Санкционный список ЕС» (EU.12240.1)":
+// the sentence, the name it matched and, where named, one of the lists, on one line)
+const matchLine = (text, name, lists) => text.split("\n").some((l) => T("Possible match with").test(l) && name.test(l) && (!lists || lists.some((x) => T(x).test(l))));
 const fs = require("fs"); const path = require("path"); const http = require("http"); const { chromium } = require("playwright");
 // signing in and signing are Keycloak's pages (docs/adr/0015)
 const kc = require("./lib.cjs");
@@ -89,7 +92,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   await tab(adm, "To decide");
   const row = adm.locator("li").filter({ hasText: T("Mahan Air") }).filter({ hasText: T("Sanctions screening") }).first();
   await row.waitFor({ timeout: 15000 });
-  ok(T(/Possible match with (Mahan Air|MAHAN AIR) on the (EU sanctions list|US SDN list)/).test(await row.innerText()), "Monitoring shows the supplier's possible match");
+  ok(matchLine(await row.innerText(), /Mahan Air|MAHAN AIR/, ["EU sanctions list", "US SDN list"]), "Monitoring shows the supplier's possible match");
   // (the button names its count as the core counts it, "Show the 2 matches": the sentence, and the count in it)
   await row.getByRole("button", { name: T(/^Show the/) }).filter({ hasText: "2" }).first().click();
   ok(T(/EU sanctions list\s*EU\.12240\.1/).test(await row.innerText()) && T(/US SDN list\s*SDN-12927/).test(await row.innerText()), "the reviewer compares the matches: list, reference, name");
@@ -97,14 +100,14 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   await tab(adm, "Parties");
   // (the parties are in pages: found by name)
   await adm.getByPlaceholder(T("Search by name, e-mail or country")).fill("Mahan Air"); await adm.waitForTimeout(600);
-  const card = adm.locator("div").filter({ has: adm.getByText(T("Mahan Air", { exact: true }), { exact: true }) }).filter({ hasText: T("Screened") }).last();
+  const card = adm.locator("div").filter({ has: adm.getByText(T("Mahan Air", { exact: true }), { exact: true }) }).filter({ hasText: T(/Screened \{at\} against the \{lists\}\./) }).last();
   const cardText = await card.innerText();
-  ok(T(/Possible match with (Mahan Air|MAHAN AIR)/).test(cardText) && !T(/On hold|Suspended/).test(cardText) && T(/Screened .* against the UN Security Council list, the EU sanctions list, the US SDN list, the UK Sanctions List and the US Consolidated Screening List\./).test(cardText) && !T(/Registry watched/).test(cardText), "its company card: the possible match for the reviewer, nothing held, screened against the five lists (and nothing it doesn't do)");
+  ok(matchLine(cardText, /Mahan Air|MAHAN AIR/) && !T(/On hold|Suspended/).test(cardText) && ["UN Security Council list", "EU sanctions list", "US SDN list", "UK Sanctions List", "US Consolidated Screening List"].reduce((ok2, l) => ok2 && T(l).test(cardText), T(/Screened \{at\} against the \{lists\}\./).test(cardText)) && !T(/Registry watched/).test(cardText), "its company card: the possible match for the reviewer, nothing held, screened against the five lists (and nothing it doesn't do)");
 
   await adm.goto(`${B}/admin/verifications/`); await adm.waitForTimeout(1200);
   await kc.onPages(adm, "Al Rasheed Trust Co.");
   const v = await adm.locator("main").innerText();
-  ok(T(/Al Rasheed Trust Co\./).test(v) && T(/Sanctions lists[\s\S]{0,40}Possible match with .*Trust on the UN Security Council list \(QDe\.005\)/).test(v), "the new company's verification shows the possible match on its evidence");
+  ok(T(/Al Rasheed Trust Co\./).test(v) && T("Sanctions lists").test(v) && matchLine(v, /Trust/, ["UN Security Council list"]) && /QDe\.005/.test(v), "the new company's verification shows the possible match on its evidence");
 
   // ---- the reviewer clears the alert, signed
   await adm.goto(`${B}/admin/monitoring/`); await adm.waitForTimeout(1200);
@@ -115,7 +118,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   // (decided, it is with the decided ones)
   await tab(adm, "Decided");
   const cleared = adm.locator("li").filter({ hasText: T("Mahan Air") }).filter({ hasText: T("Sanctions screening") }).first();
-  ok(T(/Cleared · Anna Grigorieva/).test(await cleared.innerText()), "the reviewer cleared it, by name");
+  ok(seq(T(/^Cleared$/), "·", "Анна Григорьева").test(await cleared.innerText()), "the reviewer cleared it, by name");
   await adm.screenshot({ path: `${OUT}/screening-3-cleared.png`, fullPage: true });
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);

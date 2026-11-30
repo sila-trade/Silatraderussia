@@ -196,7 +196,7 @@ let t;
   await release(col, PW.colleague, fileId, [/^Customs/]);
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel(T("Next step")).innerText().catch(() => "");
-    ok(seq(T(/^Hand \{anOriginal\} to \{agentName\}/), "Нева Бридж").test(step), `the importer's step: hand an original bill to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(seq(T(/^Hand \{original\} to \{agent\}/), "Нева Бридж").test(step), `the importer's step: hand an original bill to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
   await col.screenshot({ path: `${t.OUT}/plant-3-hand-in.png`, fullPage: true });
   await col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record it handed in$/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("dialog").getByRole("button", { name: T(/^Record it$/) }).click();

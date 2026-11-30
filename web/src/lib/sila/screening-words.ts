@@ -14,6 +14,8 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** When the parties were last screened against the sanctions lists. */
 export const lastScreenedWords = (at?: string | null): Bi => at ? b(`Last screened ${fmtDate(at, "en")}, ${fmtTime(at, "en")}`, `Последняя проверка ${fmtDate(at, "ru")}, ${fmtTime(at, "ru")}`) : b("Not screened yet", "Еще не проверено");
+/** When a company was last screened, and the sanctions lists it was screened against. */
+export const screenedOnWords = (at: string, lists: Bi): Bi => renderBi(msg("screening.screenedOnWords", { at: { text: b(fmtDate(at, "en", true), fmtDate(at, "ru", true)) }, lists: { text: lists } }));
 /** A supplier's verification: rejected, asked for its papers, or its registry extract given; and when. */
 export const refusedOnWords = (at: string): Bi => renderBi(msg("screening.refusedOnWords.1", { at: { date: at } }));
 export const askedPapersOnWords = (at: string): Bi => renderBi(msg("screening.askedPapersOnWords.1", { at: { date: at } }));

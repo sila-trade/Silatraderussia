@@ -15,7 +15,7 @@ import { useT } from "../i18n-provider";
 import { listIn } from "@/lib/i18n";
 import { Badge, btn, Card, CardHeader, cx, field, label, More, Select } from "../ui";
 import { useNow, useSay, useTx } from "./bits";
-import { changedItsWords, showMatchesWords, unmatchedWords } from "@/lib/sila/screening-words";
+import { changedItsWords, screenedOnWords, showMatchesWords, unmatchedWords } from "@/lib/sila/screening-words";
 import { KYB_UI } from "@/lib/sila/kyb-ui";
 import { UI } from "@/lib/sila/ui-words";
 
@@ -66,7 +66,6 @@ export function OpenAlerts({ o }: { o: Org }) {
 
 /** When the company was last screened and against which lists. */
 export function Monitoring({ o, className }: { o: Org; className?: string }) {
-  const { L, lang } = useT();
   const say = useSay();
   const now = useNow();
   const me = useMe();
@@ -74,7 +73,7 @@ export function Monitoring({ o, className }: { o: Org; className?: string }) {
   const on = screenedOn(me.st, o, now);
   return (
     <p className={cx("text-[12px] text-muted", className)}>
-      {on ? <>{say(KYB_UI.screened)} {fmtDate(on.at, lang, true)} {say(KYB_UI.againstThe)} {L(on.lists)}.</> : say(KYB_UI.notScreenedAgainstTheSanctions)}
+      {on ? say(screenedOnWords(on.at, on.lists)) : say(KYB_UI.notScreenedAgainstTheSanctions)}
     </p>
   );
 }
