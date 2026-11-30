@@ -168,8 +168,9 @@ export const tariffReady = () => !!full;
 export const subscribeTariff = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const tariffVersion = () => version;
 
-/** A name as the tariff gives it: in its one language (ТН ВЭД ЕАЭС is in Russian) the same words in each slot. */
-const said = (d: TariffData, x: [string, string] | string[]): Bi => (d.source.lang === "ru" ? { en: x[0], ru: x[0] } : { en: x[0] });
+/** A name as the tariff gives it: ТН ВЭД ЕАЭС is in Russian, its headings in English too, as the Harmonized System
+ * gives them (scripts/tariff/ru/hs_english.py); a name with no English reads the same words in each slot. */
+const said = (d: TariffData, x: [string, string] | string[]): Bi => (d.source.lang === "ru" ? { en: x[1] || x[0], ru: x[0] } : { en: x[0] });
 const lineAt = ({ d }: Source, i: number): TnvedLine => {
   const [code, en, , rate, unit, agencies, prohibited, note, decree] = d.lines[i];
   const h = d.headings[code.slice(0, 4)] ?? ["", ""];
@@ -740,6 +741,13 @@ function ruLineName(l: TnvedLine, whole = false): string {
   return ruCap(ruBalanced(ruCut(name, whole)));
 }
 const ruBi = (x: string): Bi => ({ en: x, ru: x });
+/** A heading's name in English, short, as a file's title reads it: its first clause ("Luminaires and light fittings" of
+ * "Luminaires and light fittings; including searchlights…"), without what it excludes in brackets, and a long one to its
+ * first comma ("Automatic data processing machines and units thereof"). */
+export function enHeadingName(h: string): string {
+  const first = h.split(";")[0].replace(/\s*\([^)]*\)/g, "").replace(/,?\s*n\.e\.c\..*$/i, "").replace(/[.,:]\s*$/, "").trim();
+  return first.length > 48 && first.includes(",") ? first.slice(0, first.indexOf(",")).trim() : first;
+}
 
 export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi {
   if (l.desc.ru !== undefined) return ruBi(ruLineName(l, uncut));
@@ -855,7 +863,7 @@ export function goodsName(kw: TnvedLine[], whole = false): Bi {
 export function nameFileGoods(s: { goods: Bi; goodsWhole?: Bi }, kw: TnvedLine[]) {
   s.goods = goodsName(kw);
   const whole = goodsName(kw, true);
-  if (whole.en !== s.goods.en) s.goodsWhole = whole;
+  if (whole.en !== s.goods.en || ruOf(whole) !== ruOf(s.goods)) s.goodsWhole = whole;
   else delete s.goodsWhole;
 }
 const named = new Map<string, Bi>();
@@ -872,7 +880,12 @@ function nameOf(kw: TnvedLine[], whole = false): Bi {
   // ТН ВЭД ЕАЭС: one line by its name, two together, more by the first and how many others
   if (kw.length && kw.every((l) => l.desc.ru !== undefined)) {
     const ns = [...new Set(kw.map((l) => ruLineName(l, whole)))];
-    return ruBi(ns.length === 1 ? ns[0] : ns.length === 2 ? `${ns[0]} и ${lowerFirstRu(ns[1])}` : `${ns[0]} и еще ${ns.length - 1} ${ruN(ns.length - 1, ["позиция", "позиции", "позиций"])}`);
+    const ru = ns.length === 1 ? ns[0] : ns.length === 2 ? `${ns[0]} и ${lowerFirstRu(ns[1])}` : `${ns[0]} и еще ${ns.length - 1} ${ruN(ns.length - 1, ["позиция", "позиции", "позиций"])}`;
+    // (in English, by each line's heading as the Harmonized System names it: a party abroad reads that, the Russian
+    // staying the tariff's own line; a heading without English, the Russian in both)
+    const es = [...new Set(kw.map((l) => (l.heading.en !== l.heading.ru ? enHeadingName(l.heading.en) : "")))];
+    if (es.some((x) => !x)) return ruBi(ru);
+    return { en: es.length === 1 ? es[0] : es.length === 2 ? `${es[0]} and ${lowerFirst(es[1])}` : `${es[0]} and ${es.length - 1} more`, ru };
   }
   // a name's first clause ("Long life milk", not its containers and fat content), without a botanical name in
   // brackets or a qualifier that only narrows it; a long clause to its first comma

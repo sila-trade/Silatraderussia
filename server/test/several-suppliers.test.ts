@@ -98,7 +98,7 @@ describe("several suppliers in one shipment", () => {
     // the second supplier reads its own goods on the file, never the first's
     const seen = viewFor(st, b).shipments.find((x) => x.id === id)!;
     expect(seen.lines.map((l) => l.hs)).toEqual(["8414510000"]);
-    expect(seen.goods.en).toMatch(/вентилятор/i);
+    expect(seen.goods.ru).toMatch(/вентилятор/i);
     // (packing lists seldom print a code: each line takes its own invoice's)
     const pl = (desc: string, hs?: string) => ({ packages: 10, grossKg: 100, lines: [{ desc: { en: desc }, packages: 10, netKg: 90, grossKg: 100, ...(hs ? { hs } : {}) }] as Line[] });
     FORM.submitDocument(st, sup, id, item(id, "PL").key, pdf("pl1"), "link", undefined, { number: "NE-PL-1", ...pl("LED lamps") });

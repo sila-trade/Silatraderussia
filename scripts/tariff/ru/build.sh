@@ -21,4 +21,5 @@ python3 -I "$here/conformity_marks.py" "$here/../../../web/public/data/ru-tariff
 # the lines the EAEU's tariff preferences cover, and the user countries (preferences.py says from which acts)
 python3 -I "$here/preferences.py" "$here/../../../web/public/data/ru-tariff.json" "$cache"
 # the lines the seed uses, for the browser before the full tariff loads
+python3 -I "$here/hs_english.py" "$here/../../../web/public/data/ru-tariff.json"
 (cd "$here/../../.." && python3 -I scripts/tariff/ru/core.py)

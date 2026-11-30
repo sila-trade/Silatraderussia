@@ -632,8 +632,8 @@ describe("a second supplier asked for a document is told its own goods, and is l
     const told = st.notices.filter((n) => n.org === "jebel" && /asks you for a document/.test(n.title.en)).pop()!;
     // (the document alone; its own goods are its e-mail's box, never the other supplier's: D895)
     expect(told.body.en).toBe("Certificate of origin");
-    expect(fileFacts(st.docs, file(id), "jebel").goods.en).toMatch(/^Плиты/);
-    expect(fileFacts(st.docs, file(id), "jebel").goods.en).not.toMatch(/раковины/i);
+    expect(fileFacts(st.docs, file(id), "jebel").goods.ru).toMatch(/^Плиты/);
+    expect(fileFacts(st.docs, file(id), "jebel").goods.ru).not.toMatch(/раковины/i);
     expect(roleOn(st, file(id), "jebel").en).toBe("Supplier");
   });
 });

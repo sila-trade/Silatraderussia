@@ -1,7 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { langOfCountry, langsOfCountry } from "@core/countries";
 import { inviteChat, requestChat } from "@core/request-message";
 import { seed } from "@core/seed";
+import { enHeadingName, goodsName, lineOf } from "@core/tariff";
+import { loadTariffFile, tariffPath } from "../src/core/env";
 
 // Russian first, English beside it for a party abroad (the owner, 30 November): the languages Sila and the importer
 // write to a company in. One test of the rule's outcomes, and of a message the importer sends being written by it.
@@ -29,5 +31,19 @@ describe("the languages a company is written to in", () => {
     st.orgs[sup] = { ...st.orgs[sup], country: "KZ" };
     expect(requestChat(st, s, r, "https://sila.example/request/?t=t")).not.toContain("— — —");
     expect(inviteChat(st, s.importer, sup, "https://sila.example/x")).not.toContain("— — —");
+  });
+});
+
+describe("a file's goods named in English", () => {
+  beforeAll(() => { loadTariffFile(tariffPath()); });
+  it("by each line's heading as the Harmonized System names it, short; the Russian stays the tariff's own line", () => {
+    expect(enHeadingName("Luminaires and light fittings; including searchlights, spotlights and parts thereof, n.e.c.")).toBe("Luminaires and light fittings");
+    expect(enHeadingName("Medicaments (excluding goods of heading no. 3002, 3005 or 3006); consisting of mixed products")).toBe("Medicaments");
+    expect(enHeadingName("Automatic data processing machines and units thereof, magnetic or optical readers, machines for transcribing data")).toBe("Automatic data processing machines and units thereof");
+    expect(enHeadingName("Furniture and parts thereof, n.e.c. in chapter 94")).toBe("Furniture and parts thereof");
+    const lamp = lineOf("9405420039")!, rice = lineOf("1006309809")!, fan = lineOf("8414510000")!;
+    expect(goodsName([lamp])).toEqual({ en: "Luminaires and light fittings", ru: expect.stringMatching(/^Светильники/) });
+    expect(goodsName([lamp, rice]).en).toBe("Luminaires and light fittings and rice");
+    expect(goodsName([lamp, rice, fan]).en).toBe("Luminaires and light fittings and 2 more");
   });
 });
