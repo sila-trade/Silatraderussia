@@ -26,17 +26,17 @@ export function goodsWaitingWords(st: Pick<State, "orgs">, s: Shipment) {
   const by = it?.owner ?? s.exporter, who = short(st, by, b("the supplier", "поставщик"));
   return { title: b("Waiting for the supplier's invoice", "Ожидается инвойс поставщика"),
     // (its due day once the dates set it: before then, none is said)
-    sub: b(`Each line's code, duty and approvals show here once ${who.en} sends it${dueOf(it) ? `, due ${fmtDate(dueOf(it), "en")}` : ""}.`, `Код, пошлина и разрешения по каждой строке появятся здесь, когда ${ruOf(who)} отправит его${dueOf(it) ? `, срок — ${fmtDate(dueOf(it), "ru")}` : ""}.`) };
+    sub: b(`Each line's code, duty and approvals show here once ${who.en} sends it${dueOf(it) ? `, due ${fmtDate(dueOf(it), "en")}` : ""}.`, `Код ТН ВЭД, пошлина и разрешительные документы по каждой позиции появятся здесь, когда ${ruOf(who)} направит инвойс${dueOf(it) ? `, срок — ${fmtDate(dueOf(it), "ru")}` : ""}.`) };
 }
 
 /** A part of the customs value the delivery terms already include. */
 export const inPriceWords = (rule: string): Bi => fragment(msg("goods.goodsWaitingWords.3", { rule: { code: `${rule}` } }));
 /** The invoice form's field for a D-term price's costs after import, shown apart on the invoice (value.ts afterImport). */
-export const afterImportField: Bi = b("Duty and delivery after import included in the price, if the invoice shows them apart", "Пошлина и доставка после ввоза включены в цену, если инвойс указывает их отдельно");
+export const afterImportField: Bi = b("Duty and delivery after import included in the price, if the invoice shows them apart", "Пошлины и расходы на перевозку после ввоза, включенные в цену, если в инвойсе они выделены отдельно");
 /** A D-term price's costs after import, shown apart on the invoice and taken off the customs value (value.ts afterImport). */
 export const afterImportWords = (a: { amount: number; currency: string }): { line: Bi; note: Bi } => ({
   line: renderBi(msg("goods.afterImportOff", { amount: { text: { en: fmtMoney(a.amount, a.currency, "en"), ru: fmtMoney(a.amount, a.currency, "ru") } } })),
-  note: b("The duty and the delivery after import that the invoice shows apart are taken off the value. ", "Пошлина и доставка после ввоза, указанные в инвойсе отдельно, вычитаются из стоимости. ") });
+  note: b("The duty and the delivery after import that the invoice shows apart are taken off the value. ", "Пошлины и расходы на перевозку после ввоза, выделенные в инвойсе отдельно, вычитаются из стоимости. ") });
 /** A line's code that isn't the ТН ВЭД's ten digits. */
 export const shortCodeWords = (hs: string): Bi => renderBi(msg("goods.goodsWaitingWords.4", { length: { code: `${hs.length}` } }));
 // (a specific duty's unit as a quantity says it)
@@ -56,7 +56,7 @@ export const specificDutyWords = (note: string, x: { specific?: Specific; qty?: 
 /** The duty a duty-free claim leaves at stake: not met (with why), or none once the certificate of origin backs it. */
 export const claimWords = (unbacked: number, problems?: Bi[]): Bi => problems
   ? renderBi(msg("goods.claimNotMet", { problems: { list: problems.map((x) => ({ text: x })), join: "semi" }, amount: { text: { en: fmtHome(unbacked, "en"), ru: fmtHome(unbacked, "ru") } } }))
-  : b(`None once the certificate of origin backs the duty-free claim. About ${fmtHome(unbacked, "en")} otherwise.`, `Нет, когда сертификат о происхождении подтвердит беспошлинный ввоз. Иначе около ${fmtHome(unbacked, "ru")}.`);
+  : b(`None once the certificate of origin backs the duty-free claim. About ${fmtHome(unbacked, "en")} otherwise.`, `Не взимается, если сертификат о происхождении подтвердит право на беспошлинный ввоз. В противном случае — около ${fmtHome(unbacked, "ru")}.`);
 
 /** The customs system's figure against Sila's estimate. `gap`: the share it differs by. */
 export const dutyGapWords = (gap: number): Bi => { const pct = Math.round(Math.abs(gap) * 100); return fragment(msg("goods.dutyGapWords.1", { gap: { key: (gap > 0) ? "yes" : "no" }, pct: { code: `${pct}` } })); };
@@ -73,7 +73,7 @@ export const ratesWords = (date: string): Bi => renderBi(msg("goods.codesConfirm
 
 /** The file's checks, counted (checks.tsx): what failed, what to note, what passed, what waits for documents. */
 export function checksCountWords({ fails, warns, passed, waiting }: { fails: number; warns: number; passed: number; waiting: number }): Bi {
-  const head = fails ? fragment(msg("goods.checksCountWords.1", { fails: { code: `${fails}` } })) : warns ? fragment(msg("goods.checksCountWords.2", { warns: { code: `${warns}` } })) : waiting ? fragment(msg("goods.checksCountWords.3", { passed: { code: `${passed}` } })) : b("All passed", "Все пройдены");
+  const head = fails ? fragment(msg("goods.checksCountWords.1", { fails: { code: `${fails}` } })) : warns ? fragment(msg("goods.checksCountWords.2", { warns: { code: `${warns}` } })) : waiting ? fragment(msg("goods.checksCountWords.3", { passed: { code: `${passed}` } })) : b("All passed", "Все проверки пройдены");
   const parts = [head, fails > 0 && warns > 0 ? fragment(msg("goods.checksCountWords.2", { warns: { code: `${warns}` } })) : undefined, waiting > 0 ? fragment(msg("goods.checksCountWords.5", { waiting: { code: `${waiting}` } })) : undefined].filter((x): x is Bi => !!x);
   return b(parts.map((x) => x.en).join(" · "), parts.map((x) => ruOf(x)).join(" · "));
 }
@@ -93,7 +93,7 @@ export function supplierPickWords(total: number) {
     search: b("Search your suppliers", "Поиск по вашим поставщикам"),
     placeholder: b("Name, e-mail or country", "Наименование, адрес электронной почты или страна"),
     recent: total > SUPPLIERS_SHOWN ? renderBi(msg("goods.supplierPickWords.1", { sUPPLIERSSHOWN: { code: `${SUPPLIERS_SHOWN}` }, total: { code: `${total}` } })) : undefined,
-    none: b("None of your suppliers matches. Check the spelling, or add it as a new supplier.", "Ни один из ваших поставщиков не подходит. Проверьте написание или добавьте нового поставщика.") };
+    none: b("None of your suppliers matches. Check the spelling, or add it as a new supplier.", "Среди ваших поставщиков совпадений нет. Проверьте написание или добавьте нового поставщика.") };
 }
 
 /**
@@ -104,22 +104,22 @@ export function supplierPickWords(total: number) {
 export function otherSuppliersWords(first: string) {
   return {
     title: b("Goods from another supplier", "Товары другого поставщика"),
-    hint: b("Goods bought from more than one supplier and loaded together: each supplier sends its own invoice for its goods. Paid on open account, in advance or of no commercial value; under a letter of credit or a documentary collection, one supplier.", "Товары, купленные у нескольких поставщиков и погруженные вместе: каждый поставщик отправляет собственный инвойс на свои товары. Оплата по открытому счету, авансом или без коммерческой стоимости; при аккредитиве или документарном инкассо — один поставщик."),
+    hint: b("Goods bought from more than one supplier and loaded together: each supplier sends its own invoice for its goods. Paid on open account, in advance or of no commercial value; under a letter of credit or a documentary collection, one supplier.", "Товары, купленные у нескольких поставщиков и погруженные вместе: каждый поставщик направляет собственный инвойс на свои товары. Возможно при оплате по открытому счету, авансом или для товаров без коммерческой ценности; при аккредитиве или документарном инкассо — только один поставщик."),
     add: b("Add another supplier", "Добавить еще одного поставщика"),
-    which: b("Which supplier", "Какой поставщик"),
+    which: b("Which supplier", "Поставщик"),
     newOne: b("A new supplier", "Новый поставщик"),
     remove: b("Remove this supplier", "Удалить этого поставщика"),
     // (the first supplier's goods, once another's are on the form too)
     firstGoods: renderBi(msg("goods.otherSuppliersWords.1", { first: { code: `${first}` } })),
     goods: b("Find its goods", "Найти его товары"),
     // (its own country unless that uses the EAEU's tariff preferences: that origin is a claim, stated, never assumed)
-    madeIn: b("Where its goods are made", "Где производятся его товары"),
-    madeInOwn: b("Its own country", "Его собственная страна"),
-    moreGoods: b("Add more of its goods", "Добавить другие его товары"),
+    madeIn: b("Where its goods are made", "Страна производства товаров"),
+    madeInOwn: b("Its own country", "Страна поставщика"),
+    moreGoods: b("Add more of its goods", "Добавить еще товары этого поставщика"),
     // (the form's preview: each further supplier owes its own invoice, asked as the file opens, on its own link; D248)
-    owner: (name: string) => b(name || "Your other supplier", name || "Ваш другой поставщик"),
-    asked: (name: string) => (name ? b(`${name} is asked for its commercial invoice now, on its own link.`, `У поставщика ${name} сейчас запрашивается коммерческий инвойс по его собственной ссылке.`)
-      : b("Your other supplier is asked for its commercial invoice now, on its own link.", "У вашего другого поставщика сейчас запрашивается коммерческий инвойс по его собственной ссылке.")) };
+    owner: (name: string) => b(name || "Your other supplier", name || "Другой поставщик"),
+    asked: (name: string) => (name ? b(`${name} is asked for its commercial invoice now, on its own link.`, `Поставщику ${name} направлен запрос коммерческого инвойса по отдельной ссылке.`)
+      : b("Your other supplier is asked for its commercial invoice now, on its own link.", "Другому поставщику направлен запрос коммерческого инвойса по отдельной ссылке.")) };
 }
 
 /**
@@ -127,8 +127,8 @@ export function otherSuppliersWords(first: string) {
  * before a broker or forwarder is named there is nobody to list, so the sentence ends there.
  */
 export const autoSendWords = (listed: number) => (listed
-  ? b("Each goes to the parties that use it as soon as it comes in:", "Каждый направляется сторонам, которые его используют, сразу по поступлении:")
-  : b("Each goes to the parties that use it as soon as it comes in.", "Каждый направляется сторонам, которые его используют, сразу по поступлении."));
+  ? b("Each goes to the parties that use it as soon as it comes in:", "Каждый документ сразу по поступлении направляется сторонам, которые его используют:")
+  : b("Each goes to the parties that use it as soon as it comes in.", "Каждый документ сразу по поступлении направляется сторонам, которые его используют."));
 
 /**
  * The opening form's first line of "What happens when you open the file" (new-shipment.tsx): the order goes to the
@@ -151,32 +151,32 @@ export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; co
   const out: Bi[] = [];
   if (d.incoterm) out.push(buyerCarries(d.incoterm)
     ? b("You book and pay the main transport. Name your forwarder on the next step if you have one.", "Вы бронируете и оплачиваете основную перевозку. Если у вас есть экспедитор, укажите его на следующем шаге.")
-    : d.incoterm === "DDP" ? b(`${upperFirst(sup.en)} books and pays the transport to Russia, the duty and the clearance. Your broker still files the declaration, in your name.`, `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России, пошлину и таможенное оформление. Декларацию по-прежнему подает ваш таможенный представитель от вашего имени.`)
+    : d.incoterm === "DDP" ? b(`${upperFirst(sup.en)} books and pays the transport to Russia, the duty and the clearance. Your broker still files the declaration, in your name.`, `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России, пошлину и таможенное оформление. Декларацию при этом подает ваш таможенный представитель от вашего имени.`)
     : b(`${upperFirst(sup.en)} books and pays the transport to Russia${d.incoterm === "CIF" || d.incoterm === "CIP" ? " and insures the goods" : ""}.`, `${upperFirst(ruOf(sup))} бронирует и оплачивает перевозку до места назначения в России${d.incoterm === "CIF" || d.incoterm === "CIP" ? " и страхует товары" : ""}.`));
-  if (d.payment === "lc" && d.drawing) out.push(b(`A further shipment under letter of credit ${d.drawing.ref}: no proforma invoice. ${upperFirst(sup.en)} is asked at once for the documents it ships and presents under the credit, and what your other files drew on it comes off what it has left.`, `Очередная поставка по аккредитиву ${d.drawing.ref}: без проформы-инвойса. ${upperFirst(ruOf(sup))} сразу получает запрос на документы, которые он отгружает и представляет по аккредитиву, а суммы, использованные по другим вашим досье, вычитаются из остатка.`));
-  else if (d.payment === "lc") out.push(b("The supplier accepts the order and sends its proforma invoice. Your bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.", "Поставщик принимает заказ и отправляет проформу-инвойс. Ваш банк открывает по ней аккредитив. Банки проверяют документы поставщика на соответствие аккредитиву перед оплатой."));
+  if (d.payment === "lc" && d.drawing) out.push(b(`A further shipment under letter of credit ${d.drawing.ref}: no proforma invoice. ${upperFirst(sup.en)} is asked at once for the documents it ships and presents under the credit, and what your other files drew on it comes off what it has left.`, `Очередная поставка по аккредитиву ${d.drawing.ref}: без проформы-инвойса. ${upperFirst(ruOf(sup))} сразу получает запрос на документы, которые представляются по аккредитиву после отгрузки, а суммы, использованные по другим вашим досье, уменьшают остаток аккредитива.`));
+  else if (d.payment === "lc") out.push(b("The supplier accepts the order and sends its proforma invoice. Your bank issues the credit with it. The banks examine the supplier's documents against the credit before paying.", "Поставщик принимает заказ и направляет проформу-инвойс. На ее основании ваш банк открывает аккредитив. Перед платежом банки проверяют документы поставщика на соответствие условиям аккредитива."));
   // the deal first under every payment: the supplier's proforma states it, and its shipping documents follow
-  else if (d.payment === "cad" && d.collection === "da") out.push(b("The supplier accepts the order and sends its proforma invoice. Its documents then go through the banks with its collection instruction: your bank presents them to you, and hands them over when you accept the draft.", "Поставщик принимает заказ и отправляет проформу-инвойс. Затем его документы идут через банки с инкассовым поручением: ваш банк представляет их вам и выдает, когда вы акцептуете тратту."));
-  else if (d.payment === "cad") out.push(b("The supplier accepts the order and sends its proforma invoice. Its documents then go through the banks with its collection instruction: your bank presents them to you, and hands them over when you pay.", "Поставщик принимает заказ и отправляет проформу-инвойс. Затем его документы идут через банки с инкассовым поручением: ваш банк представляет их вам и выдает, когда вы платите."));
-  else if (d.payment === "advance") out.push(b("The supplier accepts the order and sends its proforma invoice: you pay against it, and the supplier ships once the money is in. No bank handles the documents: the supplier sends them to you.", "Поставщик принимает заказ и отправляет проформу-инвойс: вы платите по ней, и поставщик отгружает после поступления денег. Банки документы не обрабатывают: поставщик отправляет их вам."));
+  else if (d.payment === "cad" && d.collection === "da") out.push(b("The supplier accepts the order and sends its proforma invoice. Its documents then go through the banks with its collection instruction: your bank presents them to you, and hands them over when you accept the draft.", "Поставщик принимает заказ и направляет проформу-инвойс. Затем его документы поступают через банки вместе с инкассовым поручением: ваш банк представляет их вам и выдает против акцепта тратты."));
+  else if (d.payment === "cad") out.push(b("The supplier accepts the order and sends its proforma invoice. Its documents then go through the banks with its collection instruction: your bank presents them to you, and hands them over when you pay.", "Поставщик принимает заказ и направляет проформу-инвойс. Затем его документы поступают через банки вместе с инкассовым поручением: ваш банк представляет их вам и выдает против платежа."));
+  else if (d.payment === "advance") out.push(b("The supplier accepts the order and sends its proforma invoice: you pay against it, and the supplier ships once the money is in. No bank handles the documents: the supplier sends them to you.", "Поставщик принимает заказ и направляет проформу-инвойс: вы оплачиваете ее, и поставщик отгружает товары после поступления денег. Банки в обработке документов не участвуют: поставщик направляет их вам напрямую."));
   // (nothing sold: no deal comes first; the supplier sends its proforma invoice for customs with its shipping documents)
-  else if (d.payment === "ncv") out.push(b("Nothing is paid: the supplier sends its proforma invoice, stating the goods' value for customs, with its shipping documents. Customs charges duty on that value.", "Оплаты нет: поставщик отправляет проформу-инвойс с указанием стоимости товаров для таможни вместе с отгрузочными документами. Таможня начисляет пошлину на эту стоимость."));
-  else if (d.payment) out.push(b("The supplier accepts the order and sends its proforma invoice, then its shipping documents. No bank handles the documents: the supplier sends them to you.", "Поставщик принимает заказ и отправляет проформу-инвойс, затем отгрузочные документы. Банки документы не обрабатывают: поставщик отправляет их вам."));
+  else if (d.payment === "ncv") out.push(b("Nothing is paid: the supplier sends its proforma invoice, stating the goods' value for customs, with its shipping documents. Customs charges duty on that value.", "Оплата не производится: вместе с отгрузочными документами поставщик направляет проформу-инвойс, в которой указана стоимость товаров для таможенных целей. Таможня исчисляет пошлину от этой стоимости."));
+  else if (d.payment) out.push(b("The supplier accepts the order and sends its proforma invoice, then its shipping documents. No bank handles the documents: the supplier sends them to you.", "Поставщик принимает заказ и направляет проформу-инвойс, затем отгрузочные документы. Банки в обработке документов не участвуют: поставщик направляет их вам напрямую."));
   // financed by the bank, as chosen with the file: what it means in practice, the bank deciding it
   const financed = d.financing && financeable(d) ? d.financing : undefined;
   if (financed === "trust_receipt") out.push(b("With the import loan, your bank decides it, then pays for the documents from the loan and releases them to you once you sign its drawdown request. You repay the loan later.", "При импортном кредите ваш банк принимает решение, затем оплачивает документы за счет кредита и выдает их вам после того, как вы подпишете заявление на выдачу транша. Вы погашаете кредит позже."));
   // by sea, how the bill reaches the importer follows the form agreed
   const banks = throughBanks(d);
   if (d.payment && d.mode === "sea" && d.bill) out.push(d.bill === "ebl"
-    ? banks ? b("The eBL passes through the banks in Sila, with nothing to courier.", "Электронный коносамент проходит через банки в Sila, без курьера.")
-      : b("The eBL passes to you in Sila, with nothing to courier.", "Электронный коносамент передается вам в Sila, без курьера.")
+    ? banks ? b("The eBL passes through the banks in Sila, with nothing to courier.", "Электронный коносамент передается через банки в Sila, курьерская доставка не нужна.")
+      : b("The eBL passes to you in Sila, with nothing to courier.", "Электронный коносамент передается вам в Sila, курьерская доставка не нужна.")
     : d.bill === "paper"
-      ? banks ? b("The paper originals travel through the banks.", "Бумажные оригиналы идут через банки.")
+      ? banks ? b("The paper originals travel through the banks.", "Оригиналы на бумаге направляются через банки.")
         : d.telex ? b("The supplier surrenders the originals at origin (telex release): the shipping agent releases the goods to you without one.", "Поставщик сдает оригиналы в месте отправления (телекс-релиз): морской агент выдает вам товары без оригинала.")
-        : b("The paper originals come to you by courier.", "Бумажные оригиналы приходят вам курьером.")
-      : b("No originals: the goods are released to you as named consignee.", "Без оригиналов: товары выдаются вам как названному грузополучателю."));
-  if (d.mode === "land" && d.multimodal) out.push(b("One multimodal bill of lading from origin covers the sea leg and the road leg on to the Russian border. Its originals come by courier or through the banks, not with the truck.", "Один мультимодальный коносамент от места отправления охватывает морской участок и автомобильный — до границы России. Его оригиналы приходят курьером или через банки, а не с грузовиком."));
-  if (d.bulk) out.push(b(`In bulk on a chartered vessel: the transport document is a charter party bill of lading, and ${sup.en} sends a weight certificate in place of a packing list.`, `Навалом на зафрахтованном судне: транспортный документ — коносамент на условиях чартер-партии, и ${ruOf(sup)} отправляет сертификат веса вместо упаковочного листа.`));
+        : b("The paper originals come to you by courier.", "Оригиналы на бумаге доставляются вам курьером.")
+      : b("No originals: the goods are released to you as named consignee.", "Оригиналы не нужны: товары выдаются вам как грузополучателю, указанному в документе."));
+  if (d.mode === "land" && d.multimodal) out.push(b("One multimodal bill of lading from origin covers the sea leg and the road leg on to the Russian border. Its originals come by courier or through the banks, not with the truck.", "Один мультимодальный коносамент от места отправления покрывает морской и автомобильный участки до границы России. Оригиналы доставляются курьером или через банки, а не вместе с грузом."));
+  if (d.bulk) out.push(b(`In bulk on a chartered vessel: the transport document is a charter party bill of lading, and ${sup.en} sends a weight certificate in place of a packing list.`, `Навалом на зафрахтованном судне: транспортный документ — коносамент на условиях чартер-партии, и ${ruOf(sup)} направляет сертификат веса вместо упаковочного листа.`));
   return out;
 }
 
@@ -190,7 +190,7 @@ export const openingWords = {
   forwarderAsk: (docs: Bi[], freight: boolean): { first?: Bi; freight: boolean } | undefined =>
     docs.length || freight ? { first: docs.length ? b(listIn(docs.map((d) => `the ${lowerFirst(d.en)}`), "en"), listIn(docs.map((d) => `«${ruOf(d)}»`), "ru")) : undefined, freight } : undefined,
   ownRequest: (ask: { first?: Bi; freight: boolean }): Bi => (!ask.first
-    ? b("It gets its own request for its freight invoice once the goods are loaded.", "Он получает собственный запрос на инвойс за фрахт после погрузки товаров.")
+    ? b("It gets its own request for its freight invoice once the goods are loaded.", "После погрузки товаров ему поступит отдельный запрос на счет за фрахт.")
     : ask.freight ? renderBi(msg("goods.dealMeansWords.2", { doc: { docType: "FREIGHT" }, first: { text: ask.first } }))
     : renderBi(msg("goods.dealMeansWords.3", { first: { text: ask.first } }))),
   /** the importer's forwarder books once the deal stands: after the credit, the payment in advance, or the proforma */
@@ -201,7 +201,7 @@ export const openingWords = {
     return payment === "lc"
       ? renderBi(msg("goods.dealMeansWords.5", { doc: { docType: "LC" }, same: { code: `${name}` }, what: { text: what }, more: { text: more } }))
       : payment === "advance" ? renderBi(msg("goods.dealMeansWords.6", { same: { code: `${name}` }, what: { text: what }, more: { text: more } }))
-      : b(`The forwarder, ${name}, is asked for ${what.en} once the supplier's proforma invoice is in${more.en}.`, `У экспедитора ${name} запрашивается ${ruOf(what)} после поступления проформы-инвойса поставщика${ruOf(more)}.`);
+      : b(`The forwarder, ${name}, is asked for ${what.en} once the supplier's proforma invoice is in${more.en}.`, `После поступления проформы-инвойса поставщика у экспедитора ${name} будет запрошено: ${ruOf(what)}${ruOf(more)}.`);
   },
   /** the sailing dates come with the booking, from whoever books: the importer's forwarder, the importer itself with
    * none (manual run 7, M101: "your forwarder adds them" with "None, or not yet" chosen), or the supplier's side */
@@ -211,13 +211,13 @@ export const openingWords = {
   },
   /** what the importer needn't send: its company papers, from its account, and the broker's appointment, signed before
    * or signed now as the file opens (never "already signed" before it is: run K, 10 November) */
-  papers: (appointment?: "signed" | "signing"): Bi => b(`Your company papers come from your account${appointment === "signed" ? ", and the broker's appointment is the one you have already signed" : appointment === "signing" ? ", and the broker's appointment is the one you sign as you open it" : ""}. Nothing to send for them.`, `Документы вашей компании берутся из вашей учетной записи${appointment === "signed" ? ", а назначение таможенного представителя — уже подписанное вами" : appointment === "signing" ? ", а назначение таможенного представителя — то, которое вы подписываете при открытии" : ""}. Отправлять для них ничего не нужно.`),
+  papers: (appointment?: "signed" | "signing"): Bi => b(`Your company papers come from your account${appointment === "signed" ? ", and the broker's appointment is the one you have already signed" : appointment === "signing" ? ", and the broker's appointment is the one you sign as you open it" : ""}. Nothing to send for them.`, `Документы вашей компании берутся из вашей учетной записи${appointment === "signed" ? ", а назначение таможенного представителя — то, которое вы уже подписали" : appointment === "signing" ? ", а назначение таможенного представителя — то, которое вы подписываете при открытии досье" : ""}. Направлять их не нужно.`),
   signing: (broker: string): Bi => renderBi(msg("goods.signing", { broker: { text: { en: broker }, owns: true } })),
   byEmail: (email: string): Bi => renderBi(msg("goods.dealMeansWords.8", { email: { code: `${email}` } })),
   /** the clearance left to another party: it names the broker (`who`: its name; the party's role where it has none yet) */
   /** the button that asks whoever arranges the clearance: named, never "them" (run H, D384) */
-  askArrange: (as: "supplier" | "line" | "forwarder"): Bi => (as === "forwarder" ? b("Ask your forwarder to arrange it", "Попросить экспедитора организовать это")
-    : as === "line" ? b("Ask the shipping line to arrange it", "Попросить судоходную линию организовать это") : b("Ask the supplier to arrange it", "Попросить поставщика организовать это")),
+  askArrange: (as: "supplier" | "line" | "forwarder"): Bi => (as === "forwarder" ? b("Ask your forwarder to arrange it", "Поручить таможенное оформление экспедитору")
+    : as === "line" ? b("Ask the shipping line to arrange it", "Поручить таможенное оформление судоходной линии") : b("Ask the supplier to arrange it", "Поручить таможенное оформление поставщику")),
   arranging: (as: "supplier" | "line" | "forwarder", who?: string): Bi => {
     // (to whom the request goes, as the Russian says it: "Поставщику предлагается…", "Компании … предлагается…")
     const w = who?.trim() ? b(who, `компании ${who}`) : as === "supplier" ? b("the supplier", "поставщику") : as === "line" ? b("the shipping line or its agent", "судоходной линии или ее агенту") : b("your forwarder", "вашему экспедитору");
@@ -228,8 +228,8 @@ export const openingWords = {
   creditCopy: (ref: string, file: string): Bi => renderBi(msg("goods.dealMeansWords.11", { doc: { docType: "LC", short: true }, ref: { code: `${ref}` }, file: { code: `${file}` } })),
   /** the credit asked for with the proforma; the permits the goods need before they ship applied for first */
   creditAsked: (permits: Bi[]): Bi => permits.length
-    ? b(`With the supplier's proforma invoice, apply for the ${listIn(permits.map((x) => lowerFirst(x.en)), "en")}, then ask your bank for the letter of credit from the file: it uploads it through its own link.`, `С проформой-инвойсом поставщика подайте заявление на получение разрешительных документов (${listIn(permits.map((x) => lowerFirstRu(ruOf(x))), "ru")}), затем попросите банк открыть аккредитив по данным досье: банк загрузит его по собственной ссылке.`)
-    : b("With the supplier's proforma invoice, ask your bank for the letter of credit from the file: it uploads it through its own link.", "С проформой-инвойсом поставщика попросите банк открыть аккредитив по данным досье: банк загрузит его по собственной ссылке."),
+    ? b(`With the supplier's proforma invoice, apply for the ${listIn(permits.map((x) => lowerFirst(x.en)), "en")}, then ask your bank for the letter of credit from the file: it uploads it through its own link.`, `Получив проформу-инвойс поставщика, подайте заявления на разрешительные документы (${listIn(permits.map((x) => lowerFirstRu(ruOf(x))), "ru")}), затем поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке.`)
+    : b("With the supplier's proforma invoice, ask your bank for the letter of credit from the file: it uploads it through its own link.", "Получив проформу-инвойс поставщика, поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке."),
   appointed: (broker: string): Bi => renderBi(msg("goods.dealMeansWords.12", { broker: { code: `${broker}` } })) };
 
 /** The new-file wizard's questions and choices that name the deal (new-shipment.tsx). */
@@ -243,7 +243,7 @@ export const wizardWords = {
    * payment in the sentence's own case (the run of 10 November) */
   carryingOn: (x: { supplier?: Bi; goods?: Bi; way?: Bi; terms?: string; payment?: Bi }): Bi => {
     const chosen = [x.supplier, x.goods && b(lowerFirst(x.goods.en), lowerFirst(ruOf(x.goods))), x.way, x.terms ? b(x.terms) : undefined, x.payment && b(lowerFirst(x.payment.en), lowerFirst(ruOf(x.payment)))].filter((y): y is Bi => !!y?.en.trim());
-    return chosen.length ? renderBi(msg("goods.carryingOn", { chosen: { list: chosen.map((y) => ({ text: y })), join: "semi" } })) : b("Carrying on with the shipment you started.", "Продолжение начатой вами поставки.");
+    return chosen.length ? renderBi(msg("goods.carryingOn", { chosen: { list: chosen.map((y) => ({ text: y })), join: "semi" } })) : b("Carrying on with the shipment you started.", "Продолжение оформления начатой вами поставки.");
   },
   howPay: (supplier?: Bi): Bi => { const sup = supplier?.en.trim() ? supplier : b("the supplier", "поставщик"); return renderBi(msg("goods.dealMeansWords.19", { sup: { text: sup } })); },
   underCredit: (ref: string): Bi => renderBi(msg("goods.dealMeansWords.20", { doc: { docType: "LC", short: true }, ref: { code: `${ref}` } })),

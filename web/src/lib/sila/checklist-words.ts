@@ -51,23 +51,23 @@ export function checklistRowWords(st: State, s: Shipment, it: ChecklistItem, a: 
   const stage = it.type === "MANDATE" && isOpen(it) ? appointStage(st, s) : undefined;
   const signedOn = stage === "asked" ? st.mandates.find((m) => m.importer === s.importer && m.broker === brokerAwaited(s) && m.state === "requested")?.from : undefined;
   // (the appointment's copy on the file is dated as the appointment was signed)
-  const status = doc && !isOpen(it) ? b(`${it.type === "MANDATE" ? "Signed" : "Submitted"} ${fmtDate(it.type === "MANDATE" ? doc.date : doc.at, "en")}`, `${it.type === "MANDATE" ? "Подписано" : "Представлено"} ${fmtDate(it.type === "MANDATE" ? doc.date : doc.at, "ru")}`)
+  const status = doc && !isOpen(it) ? b(`${it.type === "MANDATE" ? "Signed" : "Submitted"} ${fmtDate(it.type === "MANDATE" ? doc.date : doc.at, "en")}`, `${it.type === "MANDATE" ? "Подписан" : "Представлен"} ${fmtDate(it.type === "MANDATE" ? doc.date : doc.at, "ru")}`)
     // with the importer, not sent on yet: a party it isn't sent to sees only that its sender is correcting it
-    : keptByImporter(it) ? (sentBack(it) ? b("Being corrected by its sender", "Исправляется отправителем") : undefined)
+    : keptByImporter(it) ? (sentBack(it) ? b("Being corrected by its sender", "На исправлении у отправителя") : undefined)
     // (left to another party until it names the brokerage: the importer may still choose one itself)
-    : stage === "choose" && clearanceOpen(s) ? (org === clearanceParty(s) ? b("Name the customs broker for this shipment", "Назначьте таможенного представителя для этой поставки")
+    : stage === "choose" && clearanceOpen(s) ? (org === clearanceParty(s) ? b("Name the customs broker for this shipment", "Укажите таможенного представителя по этой поставке")
       : isImporter ? renderBi(msg("checklist.checklistRowWords.1", { arranger: { text: arranger } }))
       : renderBi(msg("checklist.checklistRowWords.2", { arranger: { text: arranger } })))
-    : stage === "choose" ? (isImporter ? b("Your appointment of the broker you choose covers it", "Ее покрывает ваше назначение выбранного вами таможенного представителя") : renderBi(msg("checklist.checklistRowWords.3", { importer: { text: importer } })))
+    : stage === "choose" ? (isImporter ? b("Your appointment of the broker you choose covers it", "На нее распространится ваше назначение таможенного представителя, которого вы выберете") : renderBi(msg("checklist.checklistRowWords.3", { importer: { text: importer } })))
     : stage === "invited" ? renderBi(msg("checklist.checklistRowWords.4", { awaited: { text: awaited } }))
     : stage === "sign" ? (isImporter ? fragment(msg("checklist.checklistRowWords.5", { awaited: { text: awaited } })) : renderBi(msg("checklist.checklistRowWords.6", { importer: { text: importer } })))
     : stage === "asked" ? fragment(msg("checklist.checklistRowWords.7", { signedOn: { date: signedOn }, awaited: { text: awaited } }))
     : later ? laterWords(it, s, st) : undefined;
   const e = eblOf(doc), eStage = eblStage(doc), held = eblHolderOf(doc), holder = e ? (held === org ? undefined : short(st, held)) : undefined, platform = e?.dcsa?.to?.platform;
-  const ebl = !e ? undefined : eStage === "active" ? b(`eBL · title held by ${holder ? holder.en : "you"}`, `eBL · право собственности у ${holder ? ruOf(holder) : "вас"}`)
+  const ebl = !e ? undefined : eStage === "active" ? b(`eBL · title held by ${holder ? holder.en : "you"}`, `eBL · держатель: ${holder ? ruOf(holder) : "вы"}`)
     : eStage === "surrendered" ? b("eBL · surrendered for delivery", "eBL · сдан для выдачи груза")
-    : eStage === "transferring" ? b(`eBL · on its way to ${platform ?? "another platform"}`, `eBL · направляется на ${platform ?? "другую платформу"}`)
-    : eStage === "elsewhere" ? b(`eBL · held on ${platform ?? "another platform"}`, `eBL · хранится на ${platform ?? "другой платформе"}`)
+    : eStage === "transferring" ? b(`eBL · on its way to ${platform ?? "another platform"}`, `eBL · передается на ${platform ?? "другую платформу"}`)
+    : eStage === "elsewhere" ? b(`eBL · held on ${platform ?? "another platform"}`, `eBL · находится на ${platform ?? "другой платформе"}`)
     : b("eBL · switched to paper", "eBL · переведен на бумажный носитель");
   // who else sees it: the importer sends each document on to the parties, while the file is live (a finished or
   // cancelled file sends nothing on, and its documents say nothing of it)
@@ -79,16 +79,16 @@ export function checklistRowWords(st: State, s: Shipment, it: ChecklistItem, a: 
   return {
     requested: isRequested(it) && it.asker ? (it.asker === org ? b("Requested by you", "Запрошено вами") : renderBi(msg("checklist.checklistRowWords.8", { asker: { text: partyLabel(st, s, it.asker) } }))) : undefined,
     // while the agencies aren't on Sila, customs gets the goods' own documents: the agency each is for
-    requiredBy: agencyOf(it) ? b(`Required by ${agencyOf(it)!.en}`, `Требует ${ruOf(agencyOf(it)!)}`) : undefined,
+    requiredBy: agencyOf(it) ? b(`Required by ${agencyOf(it)!.en}`, `По требованию: ${ruOf(agencyOf(it)!)}`) : undefined,
     status,
     ebl,
-    seenBy: seen ? (seen.length ? b(`Seen by ${listIn(seen.map((x) => x.en), "en")}`, `Просмотрено: ${listIn(seen.map((x) => ruOf(x)), "ru")}`) : b("Not sent on yet", "Еще не передано дальше")) : undefined,
+    seenBy: seen ? (seen.length ? b(`Seen by ${listIn(seen.map((x) => x.en), "en")}`, `Просмотрено: ${listIn(seen.map((x) => ruOf(x)), "ru")}`) : b("Not sent on yet", "Еще никому не направлен")) : undefined,
     draft: !bl ? undefined : billAmending(s) ? renderBi(msg("checklist.checklistRowWords.9", { issuer: { text: who(bl.issuer) } }))
       : billStage(s) === "checking" ? renderBi(msg("checklist.checklistRowWords.10", { shipper: { text: who(bl.shipper) } }))
       : billStage(s) === "changes" ? renderBi(msg("checklist.checklistRowWords.11", { shipper: { text: who(bl.shipper) } }))
-      : billStage(s) === "approved" ? b(`Draft approved. ${upperFirst(who(bl.issuer).en)} issues it next`, `Проект одобрен. Далее его выпускает ${ruOf(who(bl.issuer))}`)
+      : billStage(s) === "approved" ? b(`Draft approved. ${upperFirst(who(bl.issuer).en)} issues it next`, `Проект согласован. Далее выдача коносамента: ${ruOf(who(bl.issuer))}`)
       : renderBi(msg("checklist.checklistRowWords.12", { issuer: { text: who(bl.issuer) } })),
-    surrender: surrender && isOpen(it) ? b(`${owner.en} issues it into the file once you surrender the eBL and its charges are paid.`, `${ruOf(owner)} выпустит его в досье после того, как вы сдадите eBL и будут оплачены сборы.`) : undefined,
+    surrender: surrender && isOpen(it) ? b(`${owner.en} issues it into the file once you surrender the eBL and its charges are paid.`, `${ruOf(owner)} выдаст его в досье после того, как вы сдадите eBL и сборы будут оплачены.`) : undefined,
   };
 }
 
@@ -107,7 +107,7 @@ export function checklistHeadWords(st: Pick<State, "orgs">, s: Shipment, { in: n
 }
 
 /** Asking the party that issues a document for it (a document customs asked for again, or one to add to the list). */
-export const askForWords = (st: Pick<State, "orgs">, by: string | undefined): Bi => { const n = short(st, by, b("the supplier", "поставщик")); return b(`Ask ${n.en} for it`, `Запросить у ${ruOf(n)}`); };
+export const askForWords = (st: Pick<State, "orgs">, by: string | undefined): Bi => { const n = short(st, by, b("the supplier", "поставщик")); return b(`Ask ${n.en} for it`, `Запросить: ${ruOf(n)}`); };
 /** Asking each company a document good to add would come from (several suppliers, each for its own goods). */
 export const askEachForWords = (st: Pick<State, "orgs">, by: string[]): Bi => {
   if (by.length < 2) return askForWords(st, by[0]);

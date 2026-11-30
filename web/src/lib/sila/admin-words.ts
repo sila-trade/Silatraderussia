@@ -19,7 +19,7 @@ export const jobsBehindWords = (n: number): Bi => renderBi(msg("admin.jobsBehind
 export const sentToCustomsWords = (n: number): Bi => fragment(msg("admin.sentToCustomsWords.1", { n: { code: `${n}` } }));
 export const clearAllFilesWords = (n: number): Bi => b(`Clear all ${countOf("file", n).en}?`, `Удалить все досье (${n})?`);
 /** How the documents of a type were read: how many fields their senders kept as Sila read them. */
-export const readAgreedWords = (docs: number, agreed: number, total: number): Bi => b(`${countOf("document", docs).en} · ${agreed} of ${countOf("field", total).en} as senders stated them`, `${ruOf(countOf("document", docs))} · ${agreed} из ${total} полей совпадают с указанным отправителями`);
+export const readAgreedWords = (docs: number, agreed: number, total: number): Bi => b(`${countOf("document", docs).en} · ${agreed} of ${countOf("field", total).en} as senders stated them`, `${ruOf(countOf("document", docs))} · ${agreed} из ${total} полей совпадают с данными отправителей`);
 export const handledByWords = (by?: string): Bi => b(`handled by ${by ?? "Sila"}`, `обработано: ${by ?? "Sila"}`);
 
 /** The organisations Sila's staff see listed and counted: none removed, and the agencies only while they work in Sila

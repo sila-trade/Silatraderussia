@@ -66,7 +66,7 @@ export function guideItemLine(st: State, s: Shipment, it: ChecklistItem, org: st
   // asked for by customs or an agency: who asked
   if (fromQuestion(it) && isOpen(it)) { const o = st.orgs[customsQuestions(s).find((q) => q.id === rowQuestion(it))?.org ?? CUSTOMS]; if (o) { const n = govName(o); parts.push(renderBi(msg("guide.guideItemLine.2", { n: { text: n } }))); } }
   // a request the importer holds names who issues it; the step names who sends, a row only when it is someone else
-  if (toAskOf(it) && it.owner === org && st.orgs[toAskOf(it)!]) parts.push(b(`Issued by ${st.orgs[toAskOf(it)!].short.en}`, `Выдает ${ruOf(st.orgs[toAskOf(it)!].short)}`));
+  if (toAskOf(it) && it.owner === org && st.orgs[toAskOf(it)!]) parts.push(b(`Issued by ${st.orgs[toAskOf(it)!].short.en}`, `Выдает: ${ruOf(st.orgs[toAskOf(it)!].short)}`));
   else if (!(step.who.length === 1 && (step.who[0] === it.owner || step.who[0] === UNNAMED_AGENT))) parts.push(it.owner === org ? b("From you", "От вас") : short(st, it.owner));
   // (the step's date is the row's unless it has its own)
   if (isOpen(it) && (wait || dueOf(it)) && !(!wait && dueOf(it) === step.when))
@@ -94,7 +94,7 @@ export function guideItemLine(st: State, s: Shipment, it: ChecklistItem, org: st
 /** Financed by the bank, the importer pays nothing now: what it marked is the drawdown request signed. */
 function financedWords(s: Shipment, bank: Bi, said: { on?: string; at: string }): Bi | undefined {
   const fin = financedBy(s), on = said.on ?? said.at;
-  return fin === "trust_receipt" ? b(`You marked its drawdown request signed on ${fmtDate(on, "en")}. ${upperFirst(bank.en)} pays for the documents from the loan and releases them`, `Вы отметили заявление на выдачу транша подписанным ${fmtDate(on, "ru")}. ${upperFirst(ruOf(bank))} оплачивает документы за счет кредита и выдает их`)
+  return fin === "trust_receipt" ? b(`You marked its drawdown request signed on ${fmtDate(on, "en")}. ${upperFirst(bank.en)} pays for the documents from the loan and releases them`, `Вы отметили, что заявление на выдачу транша подписано ${fmtDate(on, "ru")}. ${upperFirst(ruOf(bank))} оплачивает документы за счет кредита и выдает их`)
     : undefined;
 }
 
@@ -115,8 +115,8 @@ export function paymentStepWords(st: State, s: Shipment, org: string, nowIso: st
     if (due) return { text: fragment(msg("guide.paymentStepWords.4", { seller: { text: seller, owns: true }, bank: { text: bank } })) };
     // a collection: the bank takes it on first, and the documents go to it with the last of them (URC 522 Art. 1(c))
     if (s.payment === "cad") return { text: collectingAnswer(s) === "accepted"
-      ? b(`${owns(seller.en)} documents go to ${bank.en} with the last one in. The bank then presents them to ${org === s.importer ? "you" : importer.en}`, `Документы компании ${ruOf(seller)} направляются в ${ruOf(bank)} с поступлением последнего из них. Затем банк представляет их ${org === s.importer ? "вам" : `компании ${ruOf(importer)}`}`)
-      : b(`${bank.en} agrees to handle the collection first. ${upperFirst(owns(seller.en))} documents then go to it with the last one in`, `Сначала ${ruOf(bank)} соглашается принять инкассо. Затем документы компании ${ruOf(seller)} направляются ему с поступлением последнего из них`) };
+      ? b(`${owns(seller.en)} documents go to ${bank.en} with the last one in. The bank then presents them to ${org === s.importer ? "you" : importer.en}`, `Когда поступит последний документ, документы компании ${ruOf(seller)} направляются в ${ruOf(bank)}. Затем банк представляет их ${org === s.importer ? "вам" : `компании ${ruOf(importer)}`}`)
+      : b(`${bank.en} agrees to handle the collection first. ${upperFirst(owns(seller.en))} documents then go to it with the last one in`, `Сначала ${ruOf(bank)} дает согласие принять инкассо. Затем, когда поступит последний документ, документы компании ${ruOf(seller)} направляются в банк`) };
     return { text: renderBi(msg("guide.paymentStepWords.5", { bank: { text: bank }, by: { date: by } })) };
   }
   const act = actsOf(last)?.at(-1);
@@ -131,11 +131,11 @@ export function paymentStepWords(st: State, s: Shipment, org: string, nowIso: st
   // a collection presented to the importer: to it, what it pays and where its answer stands
   if (act && s.payment === "cad" && org === s.importer && (act.kind === "presented" || act.kind === "unpaid")) {
     const da = s.collection === "da", said = last.drawee;
-    if (said?.pay) return { text: (da ? undefined : financedWords(s, bank, said)) ?? (da ? b(`You marked the draft accepted on ${fmtDate(said.on ?? said.at, "en")}. ${upperFirst(bank.en)} releases the documents`, `Вы отметили тратту акцептованной ${fmtDate(said.on ?? said.at, "ru")}. ${upperFirst(ruOf(bank))} выдает документы`)
+    if (said?.pay) return { text: (da ? undefined : financedWords(s, bank, said)) ?? (da ? b(`You marked the draft accepted on ${fmtDate(said.on ?? said.at, "en")}. ${upperFirst(bank.en)} releases the documents`, `Вы отметили, что тратта акцептована ${fmtDate(said.on ?? said.at, "ru")}. ${upperFirst(ruOf(bank))} выдает документы`)
       : b(`You marked it paid on ${fmtDate(said.on ?? said.at, "en")}. ${upperFirst(bank.en)} releases the documents once it has the funds`, `Вы отметили оплату ${fmtDate(said.on ?? said.at, "ru")}. ${upperFirst(ruOf(bank))} выдает документы после поступления средств`)) };
     if (!adviceOf(last) && act.kind === "presented") return { text: renderBi(msg("lead.planOf.164", { owns: { text: bank, owns: true }, requestName: { text: requestName(s) } })) };
     if (act.kind === "unpaid") { const n = actTo(actName(s, act.kind), "importer"); return { text: fragment(msg("guide.paymentStepWords.9", { bank: { text: bank }, n: { text: n, noun: true }, ref: { code: `${refIn(act.ref)}` } })) }; }
-    if (said) return { text: da ? b("You refused to accept the draft", "Вы отказались акцептовать тратту") : b("You refused the documents", "Вы отказались от документов") };
+    if (said) return { text: da ? b("You refused to accept the draft", "Вы отказались от акцепта тратты") : b("You refused the documents", "Вы отказались от принятия документов") };
     // what the bank asks, and for how much, once: here unless the step at the top of the file says it
     const adv = adviceOf(last), due = adv ? { amount: adv.amount, currency: adv.currency } : collectionDueOf(st, last);
     return { ask: last.id, text: da ? fragment(msg("guide.paymentStepWords.10", { bank: { text: bank }, due: { money: due?.amount, currency: due?.currency } })) : fragment(msg("guide.paymentStepWords.12", { bank: { text: bank }, due2: { money: due?.amount, currency: due?.currency } })) };

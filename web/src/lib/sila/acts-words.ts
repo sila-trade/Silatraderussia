@@ -27,8 +27,8 @@ export function surrenderAnswerWords(st: Pick<State, "orgs">, s: Shipment, doc: 
   const by = short(st, ask.by);
   const paper = ask.why === "paper";
   return {
-    asked: paper ? b(`${by.en} asks for paper originals in place of the eBL. Issue the paper bill to them and the eBL ends. Or keep it electronic, saying why.`, `${ruOf(by)} просит выдать бумажные оригиналы вместо eBL. Выпустите бумажный коносамент, и действие eBL прекратится. Или оставьте его электронным, указав причину.`)
-      : b(`${by.en} surrendered the eBL to you for delivery. Accept it once your charges are settled and issue the delivery order. Or refuse it, saying why.`, `${ruOf(by)}: электронный коносамент сдан вам для выдачи груза. Примите его после оплаты ваших сборов и выпустите деливери-ордер. Или откажите, указав причину.`),
+    asked: paper ? b(`${by.en} asks for paper originals in place of the eBL. Issue the paper bill to them and the eBL ends. Or keep it electronic, saying why.`, `${ruOf(by)} просит выдать бумажные оригиналы вместо eBL. Выдайте бумажный коносамент, и действие eBL прекратится, либо оставьте коносамент электронным, указав причину.`)
+      : b(`${by.en} surrendered the eBL to you for delivery. Accept it once your charges are settled and issue the delivery order. Or refuse it, saying why.`, `Компания ${ruOf(by)} сдала вам электронный коносамент для выдачи груза. Примите его после оплаты причитающихся вам сборов и выдайте деливери-ордер либо откажите, указав причину.`),
     title: (accept: boolean) => paper ? (accept ? renderBi(msg("acts.surrenderAnswerWords.1", { number: { code: `${doc.number}` } })) : renderBi(msg("acts.surrenderAnswerWords.2", { number: { code: `${doc.number}` } })))
       : accept ? renderBi(msg("acts.surrenderAnswerWords.3", { number: { code: `${doc.number}` } })) : renderBi(msg("acts.surrenderAnswerWords.4", { number: { code: `${doc.number}` } })),
   };
@@ -43,7 +43,7 @@ export function creditCancelWords(st: Pick<State, "orgs" | "docs">, s: Shipment,
   const issuer = st.docs[k.doc]?.submittedBy, bank = short(st, issuer), buyer = short(st, s.importer), seller = short(st, s.exporter);
   // (each said to whoever reads it: its own company is "you")
   const parts = [viewer === s.importer ? b(`You asked on ${fmtDate(cc.at, "en")}: "${trim(cc.reason.en)}."`, `Ваш запрос от ${fmtDate(cc.at, "ru")}: «${trim(ruOf(cc.reason))}».`)
-    : b(`${buyer.en} asked on ${fmtDate(cc.at, "en")}: "${trim(cc.reason.en)}."`, `Запрос ${ruOf(buyer)} от ${fmtDate(cc.at, "ru")}: «${trim(ruOf(cc.reason))}».`)];
+    : b(`${buyer.en} asked on ${fmtDate(cc.at, "en")}: "${trim(cc.reason.en)}."`, `Запрос компании ${ruOf(buyer)} от ${fmtDate(cc.at, "ru")}: «${trim(ruOf(cc.reason))}».`)];
   const sentRef = cancelSent(s)?.ref ? ` (${cancelSent(s)!.ref})` : "";
   if (cancelSent(s)) parts.push(viewer && viewer === issuer ? renderBi(msg("acts.creditCancelWords.1", { seller: { text: seller }, at: { date: cancelSent(s)!.at }, sentRef: { code: `${sentRef}` } }))
     : viewer === s.exporter ? fragment(msg("acts.creditCancelWords.2", { bank: { text: bank }, at: { date: cancelSent(s)!.at }, sentRef: { code: `${sentRef}` } }))
@@ -51,8 +51,8 @@ export function creditCancelWords(st: Pick<State, "orgs" | "docs">, s: Shipment,
   const said = cancelAnswer(s)?.why, why = said ? b(`: "${trim(said.en)}"`, `: «${trim(said.ru ?? said.en)}»`) : b("");
   if (cancelAnswer(s)) parts.push(viewer === s.exporter ? (cancelAccepted(s) ? renderBi(msg("acts.creditCancelWords.4", { at: { date: cancelAnswer(s)!.at } })) : renderBi(msg("acts.creditCancelWords.5", { why: { text: why } })))
     // (the sentence before names the seller it was sent to: "It agreed", not its name again; audit of 15 November)
-    : cancelAccepted(s) ? b(`${cancelSent(s) ? "It" : seller.en} agreed on ${fmtDate(cancelAnswer(s)!.at, "en")}.`, `${cancelSent(s) ? "Он" : ruOf(seller)} согласился ${fmtDate(cancelAnswer(s)!.at, "ru")}.`)
-    : b(`${cancelSent(s) ? "It" : seller.en} keeps the credit${why.en}.`, `${cancelSent(s) ? "Он" : ruOf(seller)} сохраняет аккредитив${ruOf(why)}.`));
+    : cancelAccepted(s) ? b(`${cancelSent(s) ? "It" : seller.en} agreed on ${fmtDate(cancelAnswer(s)!.at, "en")}.`, `${cancelSent(s) ? "Бенефициар дал" : `Компания ${ruOf(seller)} дала`} согласие ${fmtDate(cancelAnswer(s)!.at, "ru")}.`)
+    : b(`${cancelSent(s) ? "It" : seller.en} keeps the credit${why.en}.`, `${cancelSent(s) ? "Бенефициар не дал" : `Компания ${ruOf(seller)} не дала`} согласия на аннулирование аккредитива${ruOf(why)}.`));
   return {
     title: renderBi(msg("acts.creditCancelWords.6", { doc: { docType: "LC", short: true }, ref: { code: `${k.ref}` } })),
     where: b(parts.map((x) => x.en).join(" "), parts.map((x) => ruOf(x)).join(" ")),
@@ -93,7 +93,7 @@ export function advanceWords(st: Pick<State, "orgs" | "docs">, s: Shipment) {
     title: fragment(msg("acts.advanceWords.3", { imp: { text: imp, owns: true } })),
     // (what each confirm asks, never a bare "Confirm": RUN-PLAN D420, D427)
     askPaid: renderBi(msg("acts.advanceWords.4", { seller: { text: seller } })),
-    askReceived: b(`Is ${owns(imp.en)} payment in your account? ${imp.en} is told, and you are asked for your shipping documents.`, `Поступил ли платеж ${ruOf(imp)} на ваш счет? ${ruOf(imp)} получит уведомление, а у вас запросят отгрузочные документы.`),
+    askReceived: b(`Is ${owns(imp.en)} payment in your account? ${imp.en} is told, and you are asked for your shipping documents.`, `Поступил ли на ваш счет платеж? Плательщик (${ruOf(imp)}) получит уведомление, а у вас запросят отгрузочные документы.`),
     where: d ? fragment(msg("acts.advanceWords.6", { imp: { text: imp }, number: { code: d.number ? `${d.number}` : "" }, at: { date: d.at }, after: { text: after } }))
       : advanceSentOf(s) ? fragment(msg("acts.advanceWords.5", { imp: { text: imp }, on: { date: advanceSentOf(s)!.on }, after: { text: after } })) : after,
   };
@@ -108,10 +108,10 @@ export function advanceWords(st: Pick<State, "orgs" | "docs">, s: Shipment) {
 export function signKindWords(tone: "company" | "broker" | "gov" | "admin" | "danger", org?: { kind?: string; short?: Bi }): { kind: Bi; warn?: Bi } {
   const gov = org?.kind === "customs" || org?.kind === "agency";
   const official = org?.kind === "agency" && org.short ? renderBi(msg("acts.signKindWords.1", { v: { text: org.short } })) : b("Official act · Customs", "Официальное действие · Таможня");
-  if (tone === "danger") return gov ? { kind: official, warn: b("This is a negative decision. The affected party is notified with the reason you gave.", "Это отрицательное решение. Затронутая сторона получит уведомление с указанной вами причиной.") }
-    : { kind: b("Company signature", "Подпись компании"), warn: b("This can't be undone.", "Это нельзя отменить.") };
+  if (tone === "danger") return gov ? { kind: official, warn: b("This is a negative decision. The affected party is notified with the reason you gave.", "Это отрицательное решение. Сторона, которой оно касается, получит уведомление с указанной вами причиной.") }
+    : { kind: b("Company signature", "Подпись компании"), warn: b("This can't be undone.", "Это действие нельзя отменить.") };
   if (tone === "gov") return { kind: official };
   if (tone === "admin") return { kind: b("Operator act · Sila operations", "Действие оператора · Sila") };
-  if (tone === "broker") return { kind: b("Authorised signatory's signature", "Подпись уполномоченного сотрудника") };
+  if (tone === "broker") return { kind: b("Authorised signatory's signature", "Подпись уполномоченного лица") };
   return { kind: b("Company signature", "Подпись компании") };
 }

@@ -48,15 +48,15 @@ export function mailStatusWords(m: SentMail): Bi {
   if (m.status === "sent") return m.into ? renderBi(msg("platform.mailStatusWords.1", { into: { code: `${m.into}` } }))
     : m.together ? b(`Sent, ${m.together} updates in one`, `Отправлено, обновлений в одном письме: ${m.together}`) : b("Sent", "Отправлено");
   if (m.status === "pending" || m.status === "sending") return b("Waiting to go", "Ожидает отправки");
-  if (m.status === "held") return m.held === "sender" ? b("Held: the sender's limit for the hour", "Задержано: лимит отправителя на час")
-    : m.held === "same" ? b("Held: the same e-mail to this address minutes before", "Задержано: то же письмо на этот адрес несколько минут назад")
-    : b("Held: this address's limit for the hour", "Задержано: лимит этого адреса на час");
-  if (m.status === "skipped") return m.example ? b("Not sent: an example address", "Не отправлено: адрес-пример")
-    : m.seen ? b("Not sent: read in Sila first", "Не отправлено: сначала прочитано в Sila")
+  if (m.status === "held") return m.held === "sender" ? b("Held: the sender's limit for the hour", "Задержано: превышен часовой лимит отправителя")
+    : m.held === "same" ? b("Held: the same e-mail to this address minutes before", "Задержано: такое же письмо на этот адрес отправлено несколько минут назад")
+    : b("Held: this address's limit for the hour", "Задержано: превышен часовой лимит для этого адреса");
+  if (m.status === "skipped") return m.example ? b("Not sent: an example address", "Не отправлено: тестовый адрес")
+    : m.seen ? b("Not sent: read in Sila first", "Не отправлено: уже прочитано в Sila")
     : m.into ? renderBi(msg("platform.mailStatusWords.2", { into: { code: `${m.into}` } })) : b("Not sent: not one valid address", "Не отправлено: нет ни одного действительного адреса");
   if (m.status === "failed") return renderBi(msg("platform.mailStatusWords.3", { error: { code: `${m.error ?? ""}` } }));
-  if (m.status === "unsure") return b("Not confirmed by the provider, not sent again", "Не подтверждено провайдером, повторно не отправлялось");
-  if (m.status === "expired") return b("Not sent: waited more than two hours", "Не отправлено: ожидание дольше двух часов");
+  if (m.status === "unsure") return b("Not confirmed by the provider, not sent again", "Провайдер не подтвердил отправку, повторно не отправлялось");
+  if (m.status === "expired") return b("Not sent: waited more than two hours", "Не отправлено: ожидание превысило два часа");
   return b(m.status);
 }
 /** An e-mail whose text isn't kept once it went out (outside a sandbox). */
@@ -73,9 +73,9 @@ export function chainSums(c: ChainStatus) {
 /** Where the chain stands: connected to a network, recording without publishing, or off. */
 export function chainStateWords(c: ChainStatus): Bi {
   const net = c.network?.name;
-  if (c.connected) return b(`Connected: ${net ?? "no network named"}${c.network ? ` (chain ${c.network.chainId})` : ""}.`, `Подключено: ${net ?? "сеть не указана"}${c.network ? ` (цепочка ${c.network.chainId})` : ""}.`);
+  if (c.connected) return b(`Connected: ${net ?? "no network named"}${c.network ? ` (chain ${c.network.chainId})` : ""}.`, `Подключено: ${net ?? "сеть не указана"}${c.network ? ` (ID сети ${c.network.chainId})` : ""}.`);
   return c.recording ? b(`Recorded, not published: no chain connected yet (${net ?? "no network named"}).`, `Записано, не опубликовано: блокчейн еще не подключен (${net ?? "сеть не указана"}).`)
-    : b("Off: no key seed set.", "Выключено: не задан начальный ключ.");
+    : b("Off: no key seed set.", "Отключено: не задано начальное значение ключа (seed).");
 }
 /** What the chain recorded, and once connected, what is on it and what waits. */
 export function chainCountsWords(c: ChainStatus): Bi {

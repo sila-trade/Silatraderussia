@@ -28,7 +28,7 @@ export const sentByWords = (st: Pick<State, "orgs">, d: Pick<Doc, "submittedBy">
 /** A document's details beside it (paper.tsx DocModal), and its signature at the foot of the page. `elsewhere`: an eBL that
  * came from another platform, its issuer signed there. */
 export function docDetailsWords(st: Pick<State, "orgs" | "docs" | "people">, doc: Doc, elsewhere = false) {
-  const from = st.orgs[doc.submittedBy]?.short ?? b(""), issuer = (doc.addedFor && st.orgs[doc.addedFor]?.short) || b("its issuer", "его эмитент");
+  const from = st.orgs[doc.submittedBy]?.short ?? b(""), issuer = (doc.addedFor && st.orgs[doc.addedFor]?.short) || b("its issuer", "сторона, выдавшая документ");
   const prev = previousVersion(st, doc), low = doc.lowConfidence, person = st.people[doc.person];
   // (a contact known only by its e-mail is named by the name it signs with: until then, its company)
   const signer = person && !person.unnamed ? person.name : st.orgs[doc.submittedBy]?.name ?? person?.name ?? b("—");
@@ -37,8 +37,8 @@ export function docDetailsWords(st: Pick<State, "orgs" | "docs" | "people">, doc
     // a file's copy of a broker's appointment signed before Sila recorded who signed it (8 November): the importer signed it
     signedFor: doc.type === "MANDATE" && !person ? st.orgs[doc.issuer]?.name : undefined,
     arrived: doc.addedFor ? renderBi(msg("docWords.docDetailsWords.2", { issuer: { text: issuer }, from: { text: from } }))
-      : isEbl(doc) ? (eblOf(doc)!.steps[0]?.kind === "issued" ? b("Issued in Sila by the carrier, as an eBL", "Выдан в Sila перевозчиком как электронный коносамент") : renderBi(msg("docWords.docDetailsWords.3", { platform: { text: eblOf(doc)!.platform } })))
-      : doc.source === "papers" ? b("From company papers", "Из документов компании") : doc.source === "link" ? b("Request link (sender not yet a member)", "Ссылка-запрос (отправитель еще не участник)") : b("Inside Sila, from a verified account", "Внутри Sila, с проверенной учетной записи"),
+      : isEbl(doc) ? (eblOf(doc)!.steps[0]?.kind === "issued" ? b("Issued in Sila by the carrier, as an eBL", "Выдан перевозчиком в Sila в форме электронного коносамента") : renderBi(msg("docWords.docDetailsWords.3", { platform: { text: eblOf(doc)!.platform } })))
+      : doc.source === "papers" ? b("From company papers", "Из документов компании") : doc.source === "link" ? b("Request link (sender not yet a member)", "Ссылка на запрос (отправитель еще не зарегистрирован в Sila)") : b("Inside Sila, from a verified account", "В Sila, из проверенной учетной записи"),
     version: prev ? renderBi(msg("doc.versionReplaces", { n: { code: String(doc.version) }, was: { code: String(prev.version) } })) : versionWords(doc.version),
     // only the sender confirms or corrects what Sila read with low confidence (research/21_AI_SCOPE.md)
     waiting: low ? renderBi(msg("docWords.docDetailsWords.4", { from: { text: from }, field: { text: readField(low.field) }, read: { code: `${low.read}` }, confidence: { code: `${low.confidence}` } })) : undefined,
@@ -92,8 +92,8 @@ export function creditNote(st: Pick<State, "orgs" | "docs">, s: Pick<Shipment, "
  *  port, arriving at an airport, delivered at a border post. */
 /** The change lines' labels in Russian. */
 const CHANGE_RU: Record<string, string> = { number: "номер", date: "дата", currency: "валюта", "delivery terms": "условия поставки", "HS code": "код ТН ВЭД",
-  quantity: "количество", "unit price": "цена за единицу", amount: "стоимость", total: "итого", packages: "места", "gross weight": "вес брутто", vessel: "судно",
-  flight: "рейс", truck: "грузовик", "loaded at": "место погрузки", containers: "контейнеры", "discharged at": "место выгрузки", "arrives at": "аэропорт прибытия",
+  quantity: "количество", "unit price": "цена за единицу", amount: "стоимость", total: "итоговая сумма", packages: "места", "gross weight": "вес брутто", vessel: "судно",
+  flight: "рейс", truck: "автомобиль", "loaded at": "место погрузки", containers: "контейнеры", "discharged at": "место выгрузки", "arrives at": "аэропорт прибытия",
   "place of delivery": "место доставки", "station of destination": "станция назначения", wagon: "вагон" };
 const POD_NAME: Record<Mode, string> = { sea: "discharged at", air: "arrives at", land: "place of delivery", rail: "station of destination" };
 export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined {
@@ -109,7 +109,7 @@ export function versionChanges(was: Doc, now: Doc, mode?: Mode): Bi | undefined 
   const add = (en: string, a: string | Bi, z: string | Bi) => {
     const x = typeof a === "string" ? b(a) : a, y = typeof z === "string" ? b(z) : z;
     // (the label in Russian: "строка 2: цена за единицу")
-    const ru = en.replace(/^line (\d+) /, "строка $1: ").replace(/[a-zA-Z][a-zA-Z ]*$/, (w) => CHANGE_RU[w] ?? w);
+    const ru = en.replace(/^line (\d+) /, "строка $1, ").replace(/[a-zA-Z][a-zA-Z ]*$/, (w) => CHANGE_RU[w] ?? w);
     if (x.en !== y.en && (x.en || y.en)) out.push(b(`${en} ${x.en || "none"} → ${y.en || "none"}`,
       `${ru}: ${x.ru || x.en || "нет"} → ${y.ru || y.en || "нет"}`));
   };
@@ -170,8 +170,8 @@ export function wrongTitleWords(s: (Pick<Shipment, "mode" | "billKind"> & { paym
  * invoice is the supplier's proforma (Y8, 8 Nov: it said "the commercial invoice", which such a file never has).
  */
 export const packingAskedWords = (s: { payment?: Shipment["payment"] }): Bi => s.payment === "ncv"
-  ? b("Asked only if the proforma invoice doesn't give each line's packages and weights, and the shipping marks", "Запрашивается, только если в проформе-инвойсе не указаны места и вес по каждой строке и маркировка")
-  : b("Asked only if the commercial invoice doesn't give each line's packages and weights, and the shipping marks", "Запрашивается, только если в коммерческом инвойсе не указаны места и вес по каждой строке и маркировка");
+  ? b("Asked only if the proforma invoice doesn't give each line's packages and weights, and the shipping marks", "Запрашивается, только если в проформе-инвойсе не указаны количество мест и вес по каждой позиции, а также маркировка")
+  : b("Asked only if the commercial invoice doesn't give each line's packages and weights, and the shipping marks", "Запрашивается, только если в коммерческом инвойсе не указаны количество мест и вес по каждой позиции, а также маркировка");
 
 /** An invoice's prices that differ from its proforma's (engine.ts proformaCheck), said to the supplier that sent both. */
 export const proformaDiffWords = (c: Check, fix = true): Bi => renderBi(msg("docWords.proformaDiffWords.1", { detail: { text: c.detail, noun: true }, fix: { key: fix ? "yes" : "no" } }));
@@ -198,7 +198,7 @@ export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<
   // (what to do if one is a mistake is said once, after the last: under each it read twice on one row; manual run E1)
   return found.map((c, i) => ({ c, fix: fix && i === found.length - 1 }))
     .map(({ c, fix }) => c.key === CHECK.proforma ? proformaDiffWords(c, fix)
-      : fix ? b(`${upperFirst(c.detail.en.trim().replace(/\.$/, ""))}. If it's a mistake, send a corrected version`, `${upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))}. Если это ошибка, отправьте исправленную версию`)
+      : fix ? b(`${upperFirst(c.detail.en.trim().replace(/\.$/, ""))}. If it's a mistake, send a corrected version`, `${upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))}. Если это ошибка, направьте исправленную версию`)
       : b(upperFirst(c.detail.en.trim().replace(/\.$/, "")), upperFirst(ruOf(c.detail).trim().replace(/\.$/, ""))));
 }
 
@@ -208,5 +208,5 @@ export function ownWarnings(s: Pick<Shipment, "checks" | "checklist">, it: Pick<
  */
 export const uploadForAnswerWords = {
   button: b("Upload a document", "Загрузить документ"),
-  hint: b("It is added to the file and sent with your answer.", "Он добавляется в досье и отправляется вместе с вашим ответом."),
+  hint: b("It is added to the file and sent with your answer.", "Документ будет добавлен в досье и направлен вместе с вашим ответом."),
 };

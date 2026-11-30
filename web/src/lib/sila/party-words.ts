@@ -18,10 +18,10 @@ export const PARTY_UI = {
     cancelled: b("This shipment was cancelled", "Эта поставка отменена"),
     cancelledSub: b("Nothing more is needed from you for it.", "От вас по ней больше ничего не требуется."),
     closed: b("This link no longer works", "Эта ссылка больше не работает"),
-    closedSub: b("You are no longer on this shipment, or its exchange space has closed.", "Вы больше не участвуете в этой поставке, или ее пространство обмена закрыто."),
+    closedSub: b("You are no longer on this shipment, or its exchange space has closed.", "Вы больше не участвуете в этой поставке, или обмен документами по ней завершен."),
     invalid: b("This link is not valid", "Эта ссылка недействительна"),
     invalidSub: b("It may have expired or already been used.", "Возможно, срок ее действия истек или она уже использована."),
-    spaceClosed: b("This space is closed", "Это пространство закрыто"),
+    spaceClosed: b("This space is closed", "Обмен документами по поставке завершен"),
   },
   // working from an account instead of a link
   account: {
@@ -38,20 +38,20 @@ export const PARTY_UI = {
     arrived: b("Arrived", "Прибыло"), arrives: b("Arrives", "Прибытие"), newArrival: b("New arrival date", "Новая дата прибытия"),
   },
   originals: {
-    courier: b("Courier", "Курьерская служба"), tracking: b("Tracking number", "Номер отслеживания"), truck: b("Truck or consignment note (optional)", "Грузовик или транспортная накладная (необязательно)"),
-    record: b("Record sending them", "Отметить отправку"), recordTelex: b("Record the telex release", "Записать телекс-релиз"), telex: b("Released by telex", "Освобожден телексом"),
+    courier: b("Courier", "Курьерская служба"), tracking: b("Tracking number", "Номер отслеживания"), truck: b("Truck or consignment note (optional)", "Госномер автомобиля или номер накладной (необязательно)"),
+    record: b("Record sending them", "Отметить отправку"), recordTelex: b("Record the telex release", "Отметить телекс-релиз"), telex: b("Released by telex", "Оформлен телекс-релиз"),
   },
   draft: {
-    whatChange: b("What should change", "Что нужно изменить"), send: b("Send to the issuer", "Отправить эмитенту"),
-    approve: b("Approve the draft", "Утвердить проект"), ask: b("Ask for a change", "Запросить изменение"),
+    whatChange: b("What should change", "Что нужно изменить"), send: b("Send to the issuer", "Направить перевозчику"),
+    approve: b("Approve the draft", "Согласовать проект"), ask: b("Ask for a change", "Запросить изменение"),
   },
   whoSends: {
-    who: b("Who sends it?", "Кто отправляет?"), forwarder: b("Your forwarder", "Ваш экспедитор"), yourselves: b("Or upload it yourselves.", "Или загрузите сами."),
+    who: b("Who sends it?", "Кто направит документ?"), forwarder: b("Your forwarder", "Ваш экспедитор"), yourselves: b("Or upload it yourselves.", "Или загрузите сами."),
     fwdName: b("Forwarder's company name", "Наименование компании-экспедитора"),
   },
   ebl: {
     view: b("View the eBL", "Открыть электронный коносамент"), number: b("eBL", "eBL"), vessel: VESSEL_VOYAGE, containers: b("Containers", "Контейнеры"),
-    packages: b("Packages · gross weight", "Места · вес брутто"), consignee: b("Consignee", "Грузополучатель"), deliverTo: b("Deliver to", "Выдать"),
+    packages: b("Packages · gross weight", "Места · вес брутто"), consignee: b("Consignee", "Грузополучатель"), deliverTo: b("Deliver to", "Кому выдать груз"),
   },
   sheet: { mustShow: b("It must show", "Должен содержать"), whoIssues: b("Who issues it", "Кто выдает"), where: b("Where", "Где") },
 } as const;
@@ -63,7 +63,7 @@ export function blActionWords(s: Pick<Shipment, "bl">): { checking?: Bi; label: 
   return {
     label: !draftBill(s) ? b("Issue the eBL in Sila", "Выдать электронный коносамент в Sila")
       : billIssuedOnce(s) ? (state === "changes" ? b("Make the change", "Внести изменение") : b("Amend it", "Изменить"))
-      : state === "approved" ? b("Issue it", "Выпустить") : state === "changes" ? b("Make the change", "Внести изменение") : b("Continue", "Продолжить"),
+      : state === "approved" ? b("Issue it", "Выдать") : state === "changes" ? b("Make the change", "Внести изменение") : b("Continue", "Продолжить"),
   };
 }
 
@@ -72,10 +72,10 @@ export const HAND_OVER_UI = {
   anotherForwarderOrAgent: b("Another forwarder or agent", "Другой экспедитор или агент"),
   companyName: b("Company name", "Наименование компании"),
   handThemOver: b("Hand them over", "Передать"),
-  itSendsThemForYou: b("It sends them for you, as you give them to it. They stay your documents. You can take them back.", "Он отправляет их за вас по мере того, как вы их передаете. Документы остаются вашими. Вы можете забрать их обратно."),
-  letItSendThem: b("Let it send them", "Разрешить ему отправлять"),
+  itSendsThemForYou: b("It sends them for you, as you give them to it. They stay your documents. You can take them back.", "Он направляет их от вашего имени по мере того, как вы их передаете. Документы остаются вашими, вы можете забрать их обратно."),
+  letItSendThem: b("Let it send them", "Разрешить ему направлять документы"),
   onlySome: b("Only some", "Только некоторые"),
   takeThemBack: b("Take them back", "Забрать обратно"),
   to: b("To", "Кому"),
-  toWhichCompany: b("To which company", "Какой компании"),
+  toWhichCompany: b("To which company", "Компания-получатель"),
 } as const;

@@ -45,7 +45,7 @@ export function eblStepWords(st: Pick<State, "orgs">, doc: Doc, x: EblStep, i: n
       : x.code === "SREJ" ? fragment(msg("ebl.eblStepWords.13", { by: { text: by }, note: { code: `${note}` } }))
       : renderBi(msg("ebl.eblStepWords.14", { by: { text: by, owns: true } }));
     case "amended": return renderBi(msg("ebl.eblStepWords.15", { by: { text: by }, note: { code: `${note}` } }));
-    case "received": return b(`Received by ${to.en} from ${x.platform ?? "another platform"}`, `Получен: ${ruOf(to)}, с платформы ${x.platform ?? "другой платформы"}`);
+    case "received": return b(`Received by ${to.en} from ${x.platform ?? "another platform"}`, `Получен компанией ${ruOf(to)} с ${x.platform ? `платформы ${x.platform}` : "другой платформы"}`);
     case "transferred": return !x.code ? renderBi(msg("ebl.eblStepWords.18", { by: { text: by }, party: { code: `${x.party ?? ""}` }, platform: { code: `${x.platform ?? ""}` } }))
       : x.code === "RECE" || x.code === "DUPE" ? renderBi(msg("ebl.eblStepWords.19", { party: { code: `${x.party ?? ""}` }, platform: { code: `${x.platform ?? ""}` } }))
       : renderBi(msg("ebl.eblStepWords.20", { platform: { code: `${x.platform ?? ""}` }, code: { text: refusal(x.code) }, to: { text: to } }));
@@ -54,7 +54,7 @@ export function eblStepWords(st: Pick<State, "orgs">, doc: Doc, x: EblStep, i: n
 
 /** A transaction on another platform, before the eBL came to Sila, in words. */
 const VERB: Record<string, [string, string]> = {
-  ISSUE: ["Issued", "Выпущен"], TRANSFER: ["Transferred", "Передан"], ENDORSE: ["Endorsed", "Индоссирован"], ENDORSE_TO_ORDER: ["Endorsed to order", "Индоссирован приказу"], BLANK_ENDORSE: ["Endorsed in blank", "Бланковый индоссамент"],
+  ISSUE: ["Issued", "Выдан"], TRANSFER: ["Transferred", "Передан"], ENDORSE: ["Endorsed", "Индоссирован"], ENDORSE_TO_ORDER: ["Endorsed to order", "Индоссирован приказу"], BLANK_ENDORSE: ["Endorsed in blank", "Индоссирован бланком"],
   SIGN: ["Signed", "Подписан"], SURRENDER_FOR_DELIVERY: ["Surrendered for delivery", "Сдан для выдачи груза"], SURRENDER_FOR_AMENDMENT: ["Surrendered for amendment", "Сдан для изменения"], SACC: ["Surrender accepted", "Сдача принята"], SREJ: ["Surrender refused", "В сдаче отказано"],
 };
 export function eblElsewhereWords(h: EblElsewhere): Bi {
@@ -75,10 +75,10 @@ export function eblTitleWords(st: Pick<State, "orgs" | "bankSets">, doc: Doc, sh
     state: stage === "active" ? (ship ? heldBy(st, ship, holder) : renderBi(msg("ebl.eblTitleWords.1", { holder: { text: name(holder) } })))
       : stage === "surrendered" ? renderBi(msg("ebl.eblTitleWords.2", { holder: { text: name(holder) } }))
       : asked ? (asked.why === "paper" ? renderBi(msg("ebl.eblTitleWords.3", { to: { text: name(asked.to) } })) : renderBi(msg("ebl.eblTitleWords.4", { to: { text: name(asked.to) } })))
-      : stage === "transferring" ? b(`On its way to ${to?.name ?? ""} on ${to?.platform ?? ""}`, `Направлен держателю ${to?.name ?? ""} на платформе ${to?.platform ?? ""}`)
-      : stage === "elsewhere" ? b(`Held by ${to?.name ?? ""} on ${to?.platform ?? "another platform"}`, `У держателя ${to?.name ?? ""} на платформе ${to?.platform ?? "другой платформе"}`)
+      : stage === "transferring" ? b(`On its way to ${to?.name ?? ""} on ${to?.platform ?? ""}`, `Передается держателю ${to?.name ?? ""} на платформе ${to?.platform ?? ""}`)
+      : stage === "elsewhere" ? b(`Held by ${to?.name ?? ""} on ${to?.platform ?? "another platform"}`, `У держателя ${to?.name ?? ""} на ${to?.platform ? `платформе ${to?.platform}` : "другой платформе"}`)
       : b("Switched to paper", "Переведен на бумажный носитель"),
-    form: e.form === "to_order" ? b("to order", "приказу") : b("straight", "именной"),
+    form: e.form === "to_order" ? b("to order", "ордерный") : b("straight", "именной"),
     issuedOn: renderBi(msg("ebl.eblTitleWords.5", { platform: { text: e.platform } })),
     before: (n: number) => renderBi(msg("ebl.eblTitleWords.6", { count: counted("step", n) })),
   };
@@ -121,7 +121,7 @@ export const sendEblTitleWords = (id: string, party: string, platform: string): 
 export function toIssueWords(st: Pick<State, "orgs">, s: Pick<Shipment, "exporter" | "billKind" | "bl">): Bi {
   const shipper = nameOf(st, billShipper(s) ?? s.exporter), stage = billStage(s);
   const ebl = s.billKind === "ebl" ? b(" · eBL", " · электронный коносамент") : b("");
-  const st8 = stage && !billIssuedOnce(s) ? (stage === "approved" ? b("draft approved", "проект одобрен") : stage === "checking" ? b("draft with the shipper", "проект у грузоотправителя")
+  const st8 = stage && !billIssuedOnce(s) ? (stage === "approved" ? b("draft approved", "проект согласован") : stage === "checking" ? b("draft with the shipper", "проект на проверке у грузоотправителя")
     : stage === "changes" ? b("changes asked by the shipper", "грузоотправитель запросил изменения") : b("draft", "проект")) : undefined;
   return renderBi(msg("ebl.toIssueWords.1", { shipper: { text: shipper }, ebl: { text: ebl }, st8: { text: st8 ?? { en: "", ru: "" } }, st82: { key: st8 ? "yes" : "no" } }));
 }
@@ -131,7 +131,7 @@ export function eblWhereWords(st: Pick<State, "orgs">, d: Pick<Doc, "ebl">): Bi 
   if (stage === "active") return fragment(msg("ebl.eblWhereWords.1", { holder: { text: n(holder) } }));
   if (asked) return fragment(msg("ebl.eblWhereWords.3", { paper: { key: asked.why === "paper" ? "yes" : "no" }, holder: { text: n(holder) }, to: { text: n(asked.to) } }));
   if (stage === "surrendered") return fragment(msg("ebl.eblWhereWords.2", { holder: { text: n(holder) } }));
-  return stage === "paper" ? b("switched to paper", "переведен на бумагу") : b("on another platform", "на другой платформе");
+  return stage === "paper" ? b("switched to paper", "переведен на бумажный носитель") : b("on another platform", "на другой платформе");
 }
 /** An eBL in the importer's documents: who issued it (or the platform it came from), and the vessel. */
 export const issuedByVesselWords = (issuer: string, vessel?: string): Bi => renderBi(msg("ebl.issuedByVesselWords.1", { issuer: { code: `${issuer}` }, vessel: { code: `${vessel ?? ""}` } }));

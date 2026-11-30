@@ -18,7 +18,7 @@ export const matchesForWords = (n: number, q: string): Bi => fragment(msg("count
 /** Files finished long ago, folded. */
 export const finishedLongAgoWords = (n: number): Bi => fragment(msg("countWords.finishedLongAgoWords.1", { count: counted("moreFile", n) }));
 /** What a go-ahead lists as still open. */
-export const stillOpenThingsWords = (n: number): Bi => b(`${n} things listed here are still open.`, `Здесь еще открыто пунктов: ${n}.`);
+export const stillOpenThingsWords = (n: number): Bi => b(`${n} things listed here are still open.`, `Из перечисленных пунктов еще не закрыто: ${n}.`);
 /** A list cut short, and how many more. */
 export const andMoreWords = (n: number): Bi => fragment(msg("countWords.andMoreWords.1", { n: { code: `${n}` } }));
 /** Questions still open, of all asked. */

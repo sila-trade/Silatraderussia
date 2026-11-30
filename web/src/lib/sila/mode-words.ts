@@ -35,7 +35,7 @@ const TERMS: Record<Mode, ModeTerms> = {
     agent: b("Shipping agent", "Морской агент"), theAgent: b("the shipping agent", "морской агент"), agentField: b("The shipping agent at the arrival port (issues the delivery order)", "Морской агент в порту прибытия (выдает деливери-ордер)") },
   air: { booked: b("the flight", "рейс"), journey: b("The flight", "Рейс"), departureDate: b("the flight date", "дата рейса"), loadedAt: b("the airport of departure", "аэропорт отправления"), arrivalAt: b("the arrival airport", "аэропорт прибытия"),
     agent: b("Airline's cargo agent", "Грузовой агент авиакомпании"), theAgent: b("the airline's cargo agent", "грузовой агент авиакомпании"), agentField: b("The airline's cargo agent at the arrival airport (issues the delivery order)", "Грузовой агент авиакомпании в аэропорту прибытия (выдает деливери-ордер)") },
-  land: { booked: b("the truck and pick-up date", "грузовик и дата погрузки"), journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the place of loading", "место погрузки"), arrivalAt: b("the border post", "пункт пропуска"),
+  land: { booked: b("the truck and pick-up date", "транспортное средство и дата погрузки"), journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the place of loading", "место погрузки"), arrivalAt: b("the border post", "пункт пропуска"),
     agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The carrier's agent at the border post (issues the delivery order)", "Агент перевозчика в пункте пропуска (выдает деливери-ордер)") },
   // (by rail the station of destination hands the goods out on the waybill, СМГС ст. 26: no delivery order)
   rail: { booked: b("the train and dispatch date", "поезд и дата отправления"), journey: b("The train", "Поезд"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the station of departure", "станция отправления"), arrivalAt: b("the station of destination", "станция назначения"),
@@ -68,36 +68,36 @@ export const agentFieldFor = (m: Mode | undefined, house: boolean): Bi => house 
 /** The delivery order form's "Issued by" field, in the file's mode's words: who issues one there, the forwarder's agent
  * under its house bill among them (run I: a sea file's form named the airline's handling agent) */
 export const orderIssuerField = (m?: Mode): Bi => m === "air"
-  ? b("Issued by (the airline's handling agent or the cargo terminal, or the forwarder's agent under its house air waybill)", "Кем выдан (агент по обработке авиакомпании или грузовой терминал либо агент экспедитора по его домашней авианакладной)")
-  : m === "sea" ? b("Issued by (the shipping agent, or the forwarder's agent under its house bill)", "Кем выдан (морской агент либо агент экспедитора по его домашнему коносаменту)")
-  : b("Issued by (the carrier's agent, or the forwarder's agent under its house bill)", "Кем выдан (агент перевозчика либо агент экспедитора по его домашнему коносаменту)");
+  ? b("Issued by (the airline's handling agent or the cargo terminal, or the forwarder's agent under its house air waybill)", "Кем выдан (хендлинговый агент авиакомпании или грузовой терминал либо агент экспедитора по его домашней авианакладной, HAWB)")
+  : m === "sea" ? b("Issued by (the shipping agent, or the forwarder's agent under its house bill)", "Кем выдан (морской агент либо агент экспедитора по его домашнему коносаменту, House B/L)")
+  : b("Issued by (the carrier's agent, or the forwarder's agent under its house bill)", "Кем выдан (агент перевозчика либо агент экспедитора по его домашнему коносаменту, House B/L)");
 
 /** The form's ask for the day the goods leave: "Give the flight date." */
 export const departureDateAsk = (m?: Mode): Bi => { const t = modeTerms(m).departureDate; return b(`Give ${t.en}.`, `Укажите: ${ruOf(t)}.`); };
 /** The form's ask for the carrier's agent where the goods arrive: "Name the agent at the arrival airport, with an e-mail." */
-export const agentAsk = (m?: Mode): Bi => { const t = modeTerms(m).arrivalAt; return b(`Name the agent at ${t.en}, with an e-mail.`, `Укажите агента: ${ruOf(t)}, с электронной почтой.`); };
+export const agentAsk = (m?: Mode): Bi => { const t = modeTerms(m).arrivalAt; return b(`Name the agent at ${t.en}, with an e-mail.`, `Укажите агента (${ruOf(t)}) и его адрес электронной почты.`); };
 /** The new-shipment page's line on what comes later, by the mode chosen (or before one is). */
 export const knownLaterWords = (m?: Mode): Bi => {
   const t = modeTerms(m).loadedAt;
-  return b(`Only what you know today. Dates, ${t.en}, the invoice number, weights and packages come later, from the booking and the supplier's own documents.`, `Только то, что известно сегодня. Даты, ${ruOf(t)}, номер инвойса, вес и места появятся позже из бронирования и собственных документов поставщика.`);
+  return b(`Only what you know today. Dates, ${t.en}, the invoice number, weights and packages come later, from the booking and the supplier's own documents.`, `Укажите только то, что известно сейчас. Даты, ${ruOf(t)}, номер инвойса, вес и количество мест появятся позже — из бронирования и документов поставщика.`);
 };
 
 /** How the goods travel, the supplier's to change before they ship (party-cards.ts carriageCard): by sea in containers
  * or in bulk on a chartered vessel, by road under the truck's consignment note or under one multimodal bill from
  * origin. Each: how they go now, the change offered, and what the change means. */
 export const carriageWords = (sea: boolean, bulk: boolean, multimodal: boolean): { now: Bi; ask: Bi; then?: Bi } => sea
-  ? bulk ? { now: b("In bulk on a chartered vessel, under a charter party bill of lading.", "Навалом на зафрахтованном судне, по чартерному коносаменту."), ask: b("In containers after all?", "Все-таки в контейнерах?") }
+  ? bulk ? { now: b("In bulk on a chartered vessel, under a charter party bill of lading.", "Навалом на зафрахтованном судне, по чартерному коносаменту."), ask: b("In containers after all?", "Все же в контейнерах?") }
     : { now: b("In containers.", "В контейнерах."), ask: b("In bulk, on a chartered vessel?", "Навалом на зафрахтованном судне?"), then: b("The transport document becomes a charter party bill of lading, with a weight certificate in place of the packing list.", "Транспортным документом становится чартерный коносамент, а вместо упаковочного листа — сертификат веса.") }
-  : multimodal ? { now: b("Under one multimodal bill of lading from origin.", "По одному мультимодальному коносаменту от пункта отправления."), ask: b("The truck's consignment note instead?", "Вместо этого накладная CMR?") }
-    : { now: b("By road, under the truck's consignment note.", "Автомобильным транспортом по накладной CMR."), ask: b("One multimodal bill of lading from origin?", "Один мультимодальный коносамент от пункта отправления?"), then: b("By sea to a port abroad and on by truck, on one bill in place of the road consignment note.", "Морем до порта и далее автомобилем, по одному коносаменту вместо накладной CMR.") };
+  : multimodal ? { now: b("Under one multimodal bill of lading from origin.", "По одному мультимодальному коносаменту от пункта отправления."), ask: b("The truck's consignment note instead?", "Или по накладной CMR?") }
+    : { now: b("By road, under the truck's consignment note.", "Автомобильным транспортом по накладной CMR."), ask: b("One multimodal bill of lading from origin?", "Или по одному мультимодальному коносаменту от пункта отправления?"), then: b("By sea to a port abroad and on by truck, on one bill in place of the road consignment note.", "Морем до зарубежного порта и далее автомобилем — по одному коносаменту вместо накладной CMR.") };
 
 /** An eBL's vessel and voyage, as its card lays them out (an eBL is a sea document: party-words.ts PARTY_UI.ebl). */
 /** What the importer's forwarder does when it arranges the clearance: by sea or air it collects the delivery order from
  * the carrier's agent too; by road there is none (manual run 27: a road file offered the forwarder "It collects the
  * delivery order"). */
 export const forwarderArrangesWords = (m?: Mode): Bi => m === "land" || m === "rail"
-  ? b("It has the goods cleared and delivered: it names the broker", "Она организует таможенное оформление и доставку товаров: назначает таможенного представителя")
-  : b("It collects the delivery order and has the goods cleared and delivered: it names the broker", "Она получает деливери-ордер и организует таможенное оформление и доставку товаров: назначает таможенного представителя");
+  ? b("It has the goods cleared and delivered: it names the broker", "Экспедитор организует таможенное оформление и доставку товаров и выбирает таможенного представителя")
+  : b("It collects the delivery order and has the goods cleared and delivered: it names the broker", "Экспедитор получает деливери-ордер, организует таможенное оформление и доставку товаров и выбирает таможенного представителя");
 
 /** The road consignment note's arrival field: the border post the truck enters Russia at. A CMR's "place of delivery"
  * (box 3) is the consignee's premises (manual run 27 read Kolpino there and found it nowhere in the list). */
@@ -106,7 +106,7 @@ export const BORDER_OF_ENTRY = b("Border post of entry", "Пункт пропу�
 export const VESSEL_VOYAGE = b("Vessel and voyage", "Судно и рейс");
 
 /** What carries the goods, as a paper document's field: the vessel, the flight or the truck's plate. */
-export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight", "Рейс") : m === "land" ? b("Truck plate", "Госномер грузовика") : m === "rail" ? b("Wagon or container number", "Номер вагона или контейнера") : b("Vessel", "Судно");
+export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight", "Рейс") : m === "land" ? b("Truck plate", "Госномер автомобиля") : m === "rail" ? b("Wagon or container number", "Номер вагона или контейнера") : b("Vessel", "Судно");
 
 /** A bill of lading's own fields (sea only): the vessel, its voyage and the two ports. */
 export const SEA_BILL_FIELDS = {
@@ -118,17 +118,17 @@ export const SEA_BILL_FIELDS = {
 export const BULK_CARGO = b("In bulk, on a chartered vessel", "Навалом на зафрахтованном судне");
 /** who issues a charter party bill for bulk, on its help sheet: the vessel's owners, or their agent for the master (UCP 600
  * Art. 22; link-words.ts issuerWords; manual run M10, F105) */
-export const CHARTER_BILL_ISSUER = b("The vessel's owners issue it, or their agent for the master.", "Его выдают судовладельцы или их агент за капитана.");
+export const CHARTER_BILL_ISSUER = b("The vessel's owners issue it, or their agent for the master.", "Выдается судовладельцем или его агентом от имени капитана.");
 
 /** The day the goods left, as a form's field, by mode. */
-export const departedField = (m?: Mode): Bi => m === "sea" ? b("Sailed on", "Дата отхода") : m === "air" ? b("Flight date", "Дата рейса") : b("Left on", "Отправлено");
+export const departedField = (m?: Mode): Bi => m === "sea" ? b("Sailed on", "Дата отхода") : m === "air" ? b("Flight date", "Дата рейса") : b("Left on", "Дата отправления");
 
 /** The kinds of place a place list names beside each place. */
 export const PLACE_KINDS = { seaport: b("seaport", "морской порт"), airport: b("airport", "аэропорт"), roadTerminal: b("road terminal", "автомобильный терминал") } as const;
 
 /** The carrier's bill of lading screen (sea only): what it asks before issuing, and the agent it names. */
 export const SEA_BILL_SCREEN = {
-  firstNeeds: b("Number, booking, vessel, voyage, port of loading, on-board date, packages, containers and seals first.", "Сначала номер, бронирование, судно, рейс, порт погрузки, дата погрузки на борт, места, контейнеры и пломбы."),
-  preFilled: b("Pre-filled from the shipment file. Add the vessel, containers and seals, send it to the shipper to check, then issue it.", "Заполнено по досье поставки. Добавьте судно, контейнеры и пломбы, направьте грузоотправителю на проверку, затем выдайте."),
+  firstNeeds: b("Number, booking, vessel, voyage, port of loading, on-board date, packages, containers and seals first.", "Прежде всего: номер, номер бронирования, судно, рейс, порт погрузки, дата погрузки на борт, места, контейнеры и пломбы."),
+  preFilled: b("Pre-filled from the shipment file. Add the vessel, containers and seals, send it to the shipper to check, then issue it.", "Заполнено по данным досье. Укажите судно, контейнеры и пломбы, направьте проект грузоотправителю на проверку, затем выдайте коносамент."),
   dischargeAgent: b("Your agent at the port of discharge (issues the delivery order)", "Ваш агент в порту выгрузки (выдает деливери-ордер)"),
 } as const;

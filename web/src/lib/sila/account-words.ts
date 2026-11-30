@@ -14,7 +14,7 @@ const on = (iso: string) => b(fmtDate(iso, "en"), fmtDate(iso, "ru"));
  * register of customs representatives besides. */
 export const companyPapersWords = (broker: boolean, org: string): Bi => broker
   ? fragment(msg("account.companyPapersWords.1", { same: { code: `${org}` } }))
-  : b(`${org}'s state registration and its signatories' authority, as Sila holds them.`, `Выписка из ЕГРЮЛ и полномочия подписантов компании ${org}, как их хранит Sila.`);
+  : b(`${org}'s state registration and its signatories' authority, as Sila holds them.`, `Выписка из ЕГРЮЛ и документы о полномочиях подписантов компании ${org}, хранящиеся в Sila.`);
 
 /** When an authenticator app was set up, or a passkey added. */
 export const setUpOnWords = (at: string): Bi => renderBi(msg("account.setUpOnWords.1", { at: { text: on(at) } }));
@@ -49,8 +49,8 @@ export const renewPaperWords = (doc: Bi): Bi => renderBi(msg("account.renewPaper
 export const paperExpiresWords = (at: string): Bi => renderBi(msg("account.paperExpiresWords.1", { at: { text: on(at) } }));
 /** Why the company's papers are needed now, and whether they are missing or being checked. */
 export const papersNeededWords = (why: "ebl" | string, missing: boolean): Bi => {
-  const r = why === "ebl" ? b("An electronic bill of lading passes only between verified companies", "Электронный коносамент переходит только между проверенными компаниями")
-    : b("Sila confirms a credit comes from your bank before the supplier is asked under it", "Sila подтверждает, что аккредитив исходит от вашего банка, прежде чем по нему запрашивают поставщика");
+  const r = why === "ebl" ? b("An electronic bill of lading passes only between verified companies", "Электронный коносамент передается только между проверенными компаниями")
+    : b("Sila confirms a credit comes from your bank before the supplier is asked under it", "Прежде чем направить по аккредитиву запрос поставщику, Sila проверяет, что аккредитив открыт вашим банком");
   return missing ? fragment(msg("account.papersNeededWords.1", { r: { text: r } })) : fragment(msg("account.papersNeededWords.2", { r: { text: r } }));
 };
 /** The company's papers, used by its shipments from here. */
