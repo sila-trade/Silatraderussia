@@ -116,11 +116,11 @@ describe("the request for a credit", () => {
     // the invoice gives each line's packages and weights (the owner, 31 October)
     // the bill as practice words it: to the bank's order, its freight marking from the terms (CFR: the seller paid it), and
     // the applicant to notify (ISBP 821 E25-E26; B1, 8 Nov)
-    expect(row("Documents to call for")).toMatch(/ presents them after shipment: Commercial invoice stating each line's origin and each line's packages, net and gross weight, and the shipping marks; bill of lading to the order of Sila Test Bank, marked freight prepaid, notify Gorizont Trade$/);
+    expect(row("Documents required (field 46A)")).toMatch(/ presents them after shipment: Commercial invoice stating each line's origin and each line's packages, net and gross weight, and the shipping marks; bill of lading to the order of Sila Test Bank, marked freight prepaid, notify Gorizont Trade$/);
     // under FOB the buyer pays the freight: marked freight collect
     file(id).incoterm = "FOB Ningbo";
     const pf = st.docs[item(id, "PROFORMA")!.doc!]; pf.incoterm = "FOB Ningbo";
-    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Documents to call for")?.v.en).toMatch(/bill of lading to the order of Sila Test Bank, marked freight collect, notify Gorizont Trade$/);
+    expect(creditDetails(st, file(id)).find((r) => r.k.en === "Documents required (field 46A)")?.v.en).toMatch(/bill of lading to the order of Sila Test Bank, marked freight collect, notify Gorizont Trade$/);
     // the beneficiary's bank as its pro-forma states it (its form asks it under a credit: entry-rules.ts asksBank)
     expect(row("Beneficiary's bank (advising bank)")).toMatch(/^Bank of Ningbo, Trade Finance · SWIFT BKNBCN2NXXX/);
     // and none on the pro-forma (one sent before the form asked it): no row made up
@@ -135,7 +135,7 @@ describe("the request for a credit", () => {
     } as never) as string);
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-B", currency: "USD", total: 684000, incoterm: "FOB Kandla" });
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id, "PROFORMA")!.doc!], [item(id, "LC")!.key]);
-    const calls = creditDetails(st, file(id)).find((r) => r.k.en === "Documents to call for")?.v.en ?? "";
+    const calls = creditDetails(st, file(id)).find((r) => r.k.en === "Documents required (field 46A)")?.v.en ?? "";
     expect(calls).not.toMatch(/packages|shipping marks|freight collect/);
     expect(calls).toMatch(/Commercial invoice stating each line's origin; weight certificate; charter party bill of lading to the order of Sila Test Bank, marked freight payable as per charter party, notify Gorizont Trade$/);
   });
@@ -185,6 +185,6 @@ describe("the credit's payment and insurance", () => {
     const { id: cif } = asked("CIF Saint Petersburg");
     const rows = creditDetails(st, file(cif));
     expect(rows.some((r) => r.k.en === "Insurance")).toBe(false);
-    expect(rows.find((r) => r.k.en === "Documents to call for")!.v.en).toMatch(/insurance certificate for at least 110% of the CIF value/);
+    expect(rows.find((r) => r.k.en === "Documents required (field 46A)")!.v.en).toMatch(/insurance certificate for at least 110% of the CIF value/);
   });
 });

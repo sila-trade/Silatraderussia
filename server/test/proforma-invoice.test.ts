@@ -103,7 +103,7 @@ describe("a credit's documents (P4.2)", () => {
 
   it("words the invoice so it gives what stands for them at customs", () => {
     const id = open({ payment: "lc" });
-    const row = creditDetails(st, file(id)).find((r) => r.k.en === "Documents to call for")!;
+    const row = creditDetails(st, file(id)).find((r) => r.k.en === "Documents required (field 46A)")!;
     expect(row.v.en).toMatch(/presents them after shipment: Commercial invoice stating each line's origin and each line's packages, net and gross weight, and the shipping marks; bill of lading$/);
   });
 });

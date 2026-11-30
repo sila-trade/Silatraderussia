@@ -182,7 +182,7 @@ export function creditTermsCard(st: State, s: Shipment, org: string) {
   if (!rows.length) return undefined;
   const bank = st.orgs[org]?.kind === "bank";
   return { rows, title: creditAskedByWords(bank ? st.orgs[s.importer]?.short ?? b("the importer", "импортер") : undefined),
-    sub: bank ? b("As the file states it, for your application.", "Как указано в досье, для вашего заявления.") : b("As the file states it, for your bank's application form.", "Как указано в досье, для формы заявления вашего банка.") };
+    sub: bank ? b("As the file states it, for your application.", "Сведения из досье для заявления на аккредитив.") : b("As the file states it, for your bank's application form.", "Сведения из досье для формы заявления вашего банка.") };
 }
 function creditTermsBlock(st: State, s: Shipment, org: string): PageBlock {
   // (the bank's page shows it; the importer's own file shows it with what its bank asked of it)

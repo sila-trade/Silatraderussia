@@ -1,6 +1,6 @@
 import { msg, renderBi, fragment } from "./msg";
 import { fmtAmount, fmtNum, fmtPrice } from "../format";
-import { type Bi, listIn, lowerFirst, ruOf } from "../i18n";
+import { type Bi, listIn, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { COUNTRY, docOn, POSTS, CARRIAGE_TYPES, travelsBy } from "./catalog";
 import { creditCallsFor, docOf } from "./engine";
 import { incotermOf, termsOf } from "./incoterms";
@@ -87,9 +87,9 @@ export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Sh
     // ст. 29, Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257), but what the credit calls for
     // itself
     if (d === "INV") {
-      const own = creditCallsFor(st, s), what = [...(own.includes("COO") ? [] : [b("each line's origin", "происхождение каждой позиции")]),
-        ...(own.includes("PL") || own.includes("WEIGHT") ? [] : [b("each line's packages, net and gross weight, and the shipping marks", "места, вес нетто и брутто каждой позиции, а также маркировка")])];
-      return what.length ? b(`${name.en} stating ${listIn(what.map((x) => x.en), "en")}`, `${ruOf(name)} с указанием: ${listIn(what.map((x) => ruOf(x)), "ru")}`) : name;
+      const own = creditCallsFor(st, s), what = [...(own.includes("COO") ? [] : [b("each line's origin", "происхождения каждой позиции")]),
+        ...(own.includes("PL") || own.includes("WEIGHT") ? [] : [b("each line's packages, net and gross weight, and the shipping marks", "мест, веса нетто и брутто каждой позиции, а также маркировки")])];
+      return what.length ? b(`${name.en} stating ${listIn(what.map((x) => x.en), "en")}`, `${ruOf(name)} с указанием ${listIn(what.map((x) => ruOf(x)), "ru")}`) : name;
     }
     return name;
   };
@@ -97,6 +97,6 @@ export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Sh
   if (s.billKind === "ebl") rows.push({ k: b("Applicable rules (field 40E)", "Применимые правила (поле 40E)"),
     v: b("EUCP LATEST VERSION: the eBL is presented electronically", "EUCP LATEST VERSION: eBL представляется в электронном виде") });
   const calls = creditCallsFor(st, s).map(call);
-  rows.push({ k: b("Documents to call for", "Документы к требованию"), v: b(`${exp?.short.en ?? "The beneficiary"} presents them after shipment: ${calls.map((x) => x.en).join("; ")}`, `${exp ? ruOf(exp.short) : "Бенефициар"} представляет их после отгрузки: ${calls.map((x) => ruOf(x)).join("; ")}`) });
+  rows.push({ k: b("Documents required (field 46A)", "Требуемые документы (поле 46A)"), v: b(`${exp?.short.en ?? "The beneficiary"} presents them after shipment: ${calls.map((x) => x.en).join("; ")}`, `${exp ? ruOf(exp.short) : "Бенефициар"} представляет их после отгрузки: ${calls.map((x) => lowerFirstRu(ruOf(x))).join("; ")}`) });
   return rows.filter((r): r is CreditRow => !!r);
 }
