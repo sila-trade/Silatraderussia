@@ -1577,7 +1577,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       checks.push({ key: "references", label: b("Transport references are well formed", "Транспортные номера имеют правильный формат"), state: bad.length ? "warn" : "pass",
         // (one sentence: each note after the first starts in lower case, "…should be 2; container BCLU4012246…", manual
         // run M1 F23)
-        detail: bad.length ? b(bad.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), bad.map((x, i) => (i ? lowerFirst(ruOf(x)) : ruOf(x))).join("; "))
+        detail: bad.length ? b(bad.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), bad.map((x, i) => (i ? lowerFirstRu(ruOf(x)) : ruOf(x))).join("; "))
           : b(listIn([serial ? `Air waybill ${tr.number}` : "", boxes.length ? `${fragment(msg("word.container", { n: { n: boxes.length } })).en} ${listIn(boxes, "en", { and: false })}` : ""].filter(Boolean), "en", { and: false }) + ": check digits hold", listIn([serial ? `Авианакладная ${tr.number}` : "", boxes.length ? `${ruOf(fragment(msg("word.container", { n: { n: boxes.length } })))} ${listIn(boxes, "ru", { and: false })}` : ""].filter(Boolean), "ru", { and: false }) + ": контрольные цифры верны"),
         docs: [tr.id] });
     }
@@ -2022,8 +2022,8 @@ function termsOfAll(s: Shipment, invs: Doc[]): Check {
   // (the invoice that differs is named in the sentence's own subject, "Invoice JSF-INV-26-0814 doesn't state its delivery
   // terms": prefixed, it read "Invoice …: the invoice doesn't state…", the invoice named twice; audit of 15 November)
   const en = worst.c.detail.en;
-  if (/^The invoice /.test(en)) return { ...worst.c, detail: b(`Invoice ${worst.d.number} ${en.replace(/^The invoice /, "")}`, `Инвойс ${worst.d.number}: ${lowerFirst(worst.c.detail.ru ?? en)}`) };
-  return { ...worst.c, detail: b(`Invoice ${worst.d.number}: ${lowerFirst(en)}`, `Инвойс ${worst.d.number}: ${lowerFirst(worst.c.detail.ru ?? en)}`) };
+  if (/^The invoice /.test(en)) return { ...worst.c, detail: b(`Invoice ${worst.d.number} ${en.replace(/^The invoice /, "")}`, `Инвойс ${worst.d.number}: ${lowerFirstRu(worst.c.detail.ru ?? en)}`) };
+  return { ...worst.c, detail: b(`Invoice ${worst.d.number}: ${lowerFirst(en)}`, `Инвойс ${worst.d.number}: ${lowerFirstRu(worst.c.detail.ru ?? en)}`) };
 }
 
 function termsCheck(s: Shipment, inv?: Doc): Check {
@@ -2099,7 +2099,7 @@ export function lotsOver(st: Pick<State, "docs" | "shipments">, s: Shipment): { 
 /** A paper by the name its row has ("Sea waybill" for a waybill on the bill of lading's row), and its number. */
 const paperNamed = (item: ChecklistItem, doc: Doc, first: boolean): Bi => {
   const n = item.type === "INV" ? DOC.INV.short : item.label ?? DOC[item.type].name;
-  return docRef(first ? n : b(lowerFirst(n.en), lowerFirst(ruOf(n))), doc.number);
+  return docRef(first ? n : b(lowerFirst(n.en), lowerFirstRu(ruOf(n))), doc.number);
 };
 const listOf = (xs: Bi[]): Bi => ({
   en: listIn(xs.map((x) => x.en), "en"), ru: listIn(xs.map((x) => ruOf(x)), "ru"),
@@ -2125,7 +2125,7 @@ function reuseCheck(st: Pick<State, "docs" | "shipments">, s: Shipment): Check {
       : renderBi(msg("engine.reuse.none", { n: { n: rest.length } }))];
     const said = [...lots, ...alone];
     return { key: "duplicate", label, state: "pass", docs: mine.map((d) => d.id),
-      detail: b(said.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), said.map((x, i) => (i ? lowerFirst(ruOf(x)) : ruOf(x))).join("; ")) };
+      detail: b(said.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), said.map((x, i) => (i ? lowerFirstRu(ruOf(x)) : ruOf(x))).join("; ")) };
   }
   // each paper's row says only its own; the check says them all, by the file they are on
   const why: Record<string, Bi> = {};

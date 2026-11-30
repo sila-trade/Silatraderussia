@@ -447,7 +447,7 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   for (const owner of [...new Set(askedNow.map((i) => i.owner))]) requestOf(st, s, owner, s.importer, askedNow.filter((i) => i.owner === owner).map((i) => i.key));
   const withPl = added.some((i) => i.type === "PL");
   // (the certificate by the name the file's rules ask it by: "its EAEU certificate of origin", the walks of 14 November)
-  const cooName = coo && coo.label.en !== DOC.COO.name.en ? { en: lowerFirst(coo.label.en), ru: lowerFirst(ruOf(coo.label)) } : { en: "certificate of origin", ru: "сертификат о происхождении товара" };
+  const cooName = coo && coo.label.en !== DOC.COO.name.en ? { en: lowerFirst(coo.label.en), ru: lowerFirstRu(ruOf(coo.label)) } : { en: "certificate of origin", ru: "сертификат о происхождении товара" };
   const what = coo && withPl ? b(`Invoice ${n} added, with its packing list and ${cooName.en}`, `Добавлен инвойс ${n} с упаковочным листом и ${ruOf(cooName)}`)
     : coo ? renderBi(msg("act.addInvoice.3", { n: { code: `${n}` }, cooName: { text: cooName } }))
     : withPl ? b(`Invoice ${n} added, with its packing list`, `Добавлен инвойс ${n} с упаковочным листом`) : renderBi(msg("act.addInvoice.5", { n: { code: `${n}` } }));
@@ -2923,7 +2923,7 @@ function putOrderChange(st: State, a: Actor, s: Shipment, put: { c: OrderTerms; 
   const t = now(), by = orgName(st, a.org), sup = orgName(st, s.exporter);
   s.order = { ...orderOf(s)!, change: { at: t, by: a.person, org: a.org, ...put } };
   // (the terms it changes, by name: each from what to what is in what the supplier reads)
-  const what = { en: listIn(put.lines.map((x) => lowerFirst(x.en.split(": ")[0])), "en", { and: false }), ru: listIn(put.lines.map((x) => lowerFirst(ruOf(x).split(": ")[0])), "ru", { and: false }) };
+  const what = { en: listIn(put.lines.map((x) => lowerFirst(x.en.split(": ")[0])), "en", { and: false }), ru: listIn(put.lines.map((x) => lowerFirstRu(ruOf(x).split(": ")[0])), "ru", { and: false }) };
   addEvent(s, t, renderBi(msg("history.putOrderChange.1", { sup: { text: sup }, what: { text: what } })), nameOf(st, a));
   notify(st, wsOf(st, s.exporter), s.exporter, msg("notice.putOrderChange.1", { by: { text: by }, file: { code: s.id } }),
     // (what stands; what to do is the e-mail's request, and the screen's step: said once)
@@ -3939,7 +3939,7 @@ function sendDocs(st: State, a: Actor, s: Shipment, to: string[], docs: string[]
       continue;
     }
     // (to the broker, documents that make the file ready to declare go in that notice, after this loop: one e-mail)
-    if (o === s.broker && brokerToBeTold(st, s)) { readyWith = { by: b(orgName(st, a.org).en, ruOf(orgName(st, a.org))), n: xs.length, names: { en: lowerFirst(names(xs).en), ru: lowerFirst(ruOf(names(xs))) } }; continue; }
+    if (o === s.broker && brokerToBeTold(st, s)) { readyWith = { by: b(orgName(st, a.org).en, ruOf(orgName(st, a.org))), n: xs.length, names: { en: lowerFirst(names(xs).en), ru: lowerFirstRu(ruOf(names(xs))) } }; continue; }
     const title = fileTitle(s, renderBi(xs.length === 1 ? msg("title.sendCorrected.doc", { from: { org: a.org, role: true }, what: { text: named(xs[0]), noun: true } }) : msg("title.sendCorrected.docs", { from: { org: a.org, role: true }, count: counted("document", xs.length, "obj") }), { st, s }));
     // a party that works from links gets one for the file if it has none (a line asked only to look)
     if (byLink(st, o)) requestOf(st, s, o, s.importer);
@@ -4785,7 +4785,7 @@ export function answerWaiver(st: State, a: Actor, shipId: string, setId: string,
   const set = (st.bankSets ?? []).find((x) => x.id === setId && x.shipment === s.id);
   need(set, "no_set", "There is no such document set on the file", "В досье нет такого комплекта документов");
   const disposal = set.acts?.at(-1)?.disposal;
-  need(a.org !== s.importer || set.acts?.at(-1)?.kind !== "discrepant" || set.waiver || ["holding", "waiver"].includes(disposal ?? ""), "not_held", `${orgName(st, set.to ?? "").en} isn't holding the documents for your waiver: ${lowerFirst(DISPOSAL[disposal ?? "returning"].en)}`, `${ruOf(orgName(st, set.to ?? ""))} не держит документы в ожидании вашего согласия на расхождения: ${lowerFirst(ruOf(DISPOSAL[disposal ?? "returning"]))}`);
+  need(a.org !== s.importer || set.acts?.at(-1)?.kind !== "discrepant" || set.waiver || ["holding", "waiver"].includes(disposal ?? ""), "not_held", `${orgName(st, set.to ?? "").en} isn't holding the documents for your waiver: ${lowerFirst(DISPOSAL[disposal ?? "returning"].en)}`, `${ruOf(orgName(st, set.to ?? ""))} не держит документы в ожидании вашего согласия на расхождения: ${lowerFirstRu(ruOf(DISPOSAL[disposal ?? "returning"]))}`);
   need(canAnswerWaiver(st, s, a, set), "not_now", "Only the applicant answers its bank's refusal, once", "На отказ банка отвечает только приказодатель — один раз");
   set.waiver = { waive, at: now(), by: a.person };
   const bank = orgName(st, set.to!);
@@ -6049,7 +6049,7 @@ export function recordDutyExempt(st: State, a: Actor, shipId: string, basis: Dut
   const x = DUTY_BASIS[basis];
   need(canRecordDutyExempt(st, s, a, basis), "not_now", basis === "industry" ? "Only the importer records Minpromtorg's exemption for a shipment, once, before it is declared, for goods its certificate covers" : "Only the importer records a duty exemption for a shipment, once, before it is declared");
   const theirs = ref.trim().slice(0, 80), t = now();
-  need(theirs, "no_ref", `Give ${lowerFirst(x.ref.en)}`, `Укажите: ${lowerFirst(ruOf(x.ref))}`);
+  need(theirs, "no_ref", `Give ${lowerFirst(x.ref.en)}`, `Укажите: ${lowerFirstRu(ruOf(x.ref))}`);
   // the body's decision for this shipment comes after the invoice it rests on; an export declaration before it
   const returned = RETURNED.includes(basis);
   need(!on || (!Number.isNaN(Date.parse(on)) && homeDay(on) <= homeDay(t) && (returned || homeDay(on) >= exemptionFrom(st, s))), "bad_day",

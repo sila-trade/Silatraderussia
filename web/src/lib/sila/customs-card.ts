@@ -1,5 +1,5 @@
 import { msg, renderBi, fragment } from "./msg";
-import { type Bi, lowerFirst, ruOf } from "../i18n";
+import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { docAs, POSTS, termsWords } from "./catalog";
 import { fmtDate, relDays } from "../format";
 import { deciders, decisionOf, forAgency, outcomeName, pathName, regimeOf } from "./agency";
@@ -35,7 +35,7 @@ export function agencyNotes(st: State, s: Shipment): Bi[] {
       : side?.checked ? b("documents checked", "документы проверены") : b("documents not checked yet", "документы еще не проверены");
     const first = (x: string) => x.split(/[;:]/)[0];
     const name = govName(o);
-    return b(`${name.en}: ${lowerFirst(first(what.en))}`, `${name.ru ?? name.en}: ${lowerFirst(first(what.ru ?? what.en))}`);
+    return b(`${name.en}: ${lowerFirst(first(what.en))}`, `${name.ru ?? name.en}: ${lowerFirstRu(first(what.ru ?? what.en))}`);
   });
 }
 

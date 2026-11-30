@@ -69,7 +69,7 @@ export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Sh
   const bill = s.mode === "sea" && s.billKind !== "swb";
   const rule = incotermOf(term).rule;
   const call = (d: DocType, i: number): Bi => {
-    const name = b(i ? lowerFirst(docOn(s, d).en) : docOn(s, d).en, i ? lowerFirst(ruOf(docOn(s, d))) : ruOf(docOn(s, d)));
+    const name = b(i ? lowerFirst(docOn(s, d).en) : docOn(s, d).en, i ? lowerFirstRu(ruOf(docOn(s, d))) : ruOf(docOn(s, d)));
     // a bill to the issuing bank's order, as practice words it: its freight marking from who pays the carriage under the
     // delivery terms (C and D rules: prepaid; E and F: collect), and the applicant as the party the carrier notifies
     // (ISBP 821 E25-E26; B1, 8 Nov: the line gave neither)

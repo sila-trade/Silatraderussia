@@ -1,4 +1,4 @@
-import { type Bi, lowerFirst, ruOf } from "../i18n";
+import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { HOME } from "./home";
 import { COUNTRY, docOn, originGroup, PAYMENTS, POSTS, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
@@ -25,7 +25,7 @@ export const transportDoc = (m: Mode, bill?: string, kind: { bulk?: boolean; mul
   const n = docOn({ mode: m, billKind: bill as BlKind | undefined, ...(kind.bulk ? { bulk: true as const } : {}), ...(kind.multimodal ? { multimodal: true as const } : {}) },
     transportRowType({ mode: m, ...(kind.multimodal ? { multimodal: true as const } : {}) }));
   // (a common noun inside the form's sentences: "the road consignment note (CMR) confirms them")
-  return { en: lowerFirst(n.en), ru: lowerFirst(ruOf(n)) };
+  return { en: lowerFirst(n.en), ru: lowerFirstRu(ruOf(n)) };
 };
 export type Step = "supplier" | "goods" | "deal" | "transport" | "broker";
 export const STEP_NAME: Record<Step, Bi> = { supplier: b("Supplier", "Поставщик"), goods: b("Goods", "Товары"), deal: b("Deal", "Сделка"), transport: b("Transport", "Транспорт"), broker: b("Broker", "Таможенный представитель") };

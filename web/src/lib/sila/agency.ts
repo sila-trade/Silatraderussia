@@ -287,8 +287,8 @@ export const outcomeAt = (body: string, k: Outcome): Bi => DESK[body]?.outcomes[
 export const finalAt = (body: string, k: Outcome) => DESK[body]?.outcomes[k]?.final ?? finalOutcome(k);
 export const isRefusal = (k: Outcome) => k === "reexport" || k === "destroy" || k === "refused";
 
-const lowerFirstBi = (x: Bi): Bi => ({ en: lowerFirst(x.en), ru: lowerFirst(ruOf(x)) });
-const lower = (x: Bi): Bi => ({ en: lowerFirst(x.en), ru: lowerFirst(ruOf(x)) });
+const lowerFirstBi = (x: Bi): Bi => ({ en: lowerFirst(x.en), ru: lowerFirstRu(ruOf(x)) });
+const lower = (x: Bi): Bi => ({ en: lowerFirst(x.en), ru: lowerFirstRu(ruOf(x)) });
 /** A measure in words: "Every consignment of dried chillies from India is sampled for aflatoxins". */
 export function measureText(st: Pick<State, "orgs">, m: Measure): Bi {
   const exp = m.exporter ? st.orgs[m.exporter]?.short : undefined;

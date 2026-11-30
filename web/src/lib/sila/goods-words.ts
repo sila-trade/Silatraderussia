@@ -242,7 +242,7 @@ export const wizardWords = {
    * own ("Co., Ltd."; "Table, kitchen or other household articles"), so semicolons between them, the goods and the
    * payment in the sentence's own case (the run of 10 November) */
   carryingOn: (x: { supplier?: Bi; goods?: Bi; way?: Bi; terms?: string; payment?: Bi }): Bi => {
-    const chosen = [x.supplier, x.goods && b(lowerFirst(x.goods.en), lowerFirst(ruOf(x.goods))), x.way, x.terms ? b(x.terms) : undefined, x.payment && b(lowerFirst(x.payment.en), lowerFirst(ruOf(x.payment)))].filter((y): y is Bi => !!y?.en.trim());
+    const chosen = [x.supplier, x.goods && b(lowerFirst(x.goods.en), lowerFirstRu(ruOf(x.goods))), x.way, x.terms ? b(x.terms) : undefined, x.payment && b(lowerFirst(x.payment.en), lowerFirstRu(ruOf(x.payment)))].filter((y): y is Bi => !!y?.en.trim());
     return chosen.length ? renderBi(msg("goods.carryingOn", { chosen: { list: chosen.map((y) => ({ text: y })), join: "semi" } })) : b("Carrying on with the shipment you started.", "Продолжение оформления начатой вами поставки.");
   },
   howPay: (supplier?: Bi): Bi => { const sup = supplier?.en.trim() ? supplier : b("the supplier", "поставщик"); return renderBi(msg("goods.dealMeansWords.19", { sup: { text: sup } })); },
