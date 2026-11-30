@@ -15,9 +15,14 @@ today's lowest broker fees); maintenance and support of the new customs system f
 not forecast. The revenue figures are read from build_plan.py (PLAN, PLAN_TOTAL), never retyped here.
 
     python3 build_plan_kw.py && NODE_PATH=$(npm root -g) DECK=plan-kw node render.js --previews
+
+In Arabic (kw_ar.py has every text; the layout mirrored and the screens taken in Arabic, as the Kuwait plan's Arabic):
+
+    DECK_LANG=ar python3 build_plan_kw.py && NODE_PATH=$(npm root -g) DECK=plan-kw-ar node render.js --previews
 """
 import os
 import re
+import sys
 import build_plan as P
 from build_plan import (at, title, bubble, item, tick, stat, tile, ic, mix, journey_col, journey_band, tl_point,
                         NAVY, INK, BODY, MUTED, FAINT, SEA, SEA_SOFT, LINE, OK, OK_SOFT, BAD, BAD_SOFT, PALE, CARD_LINE, RULE_DARK, IMG)
@@ -80,7 +85,7 @@ kd = lambda v: f"KD {v:.1f}m"
 # ================================================================================================= 1 cover (no country on the Saudi cover: as it is)
 COVER_TEXT = ('<div style="font-size:84px;font-weight:600;line-height:1.05">The product and its economics</div>'
               f'<p style="margin-top:30px;font-size:36px;line-height:1.3;font-weight:500;color:{NAVY};max-width:1010px">A unified digital environment for foreign trade, for business and the state, built on data and artificial intelligence</p>')
-slide(at(120, 64, 1180, COVER_TEXT), hero="cover-film.jpg")
+slide(at(880, 64, 920, COVER_TEXT) if P.AR else at(120, 64, 1180, COVER_TEXT), hero="cover-film.jpg")  # in Arabic where the plan's Arabic cover sits
 
 # ================================================================================================= 2 summary
 EXEC = [
@@ -673,8 +678,8 @@ slide(f"""
  {stat(kd(RSUM), "Revenue, 2027–2035", "Before costs, nominal", 44)}
  {stat(f"{CAGR * 100:.0f}%", "Average growth a year", "2027 to 2035", 44)}
 </div>
-{plan_table()}
-{at(120, 950, 1680, f'<p style="font-size:16px;line-height:1.5;color:{BODY}">Free in Kuwait until the mandate. Filing fee: rises through 2027 and is charged in full from 2028. Declarations: 5% of all declarations in 2027 and half from 2028, at today’s lowest broker fees (KD 30 by sea, KD 15 otherwise). Customs system: maintenance and support, an estimated KD 5m a year from 2030; the build is priced by its contract and not included. Not included: the other government contracts.</p>')}
+{plan_table(y=436, bh=148) if P.AR else plan_table()}
+{at(120, 900 if P.AR else 950, 1680, f'<p style="font-size:16px;line-height:1.5;color:{BODY}">Free in Kuwait until the mandate. Filing fee: rises through 2027 and is charged in full from 2028. Declarations: 5% of all declarations in 2027 and half from 2028, at today’s lowest broker fees (KD 30 by sea, KD 15 otherwise). Customs system: maintenance and support, an estimated KD 5m a year from 2030; the build is priced by its contract and not included. Not included: the other government contracts.</p>')}
 """, src="Model: Sila’s financial model for Kuwait (the mandate at CargoX’s share and Sila declaring, both from 2027); broker fees: Sila’s Kuwait market study. Nominal; KD 1 = USD 3.25.")
 
 # ================================================================================================= render
@@ -700,10 +705,15 @@ def html(name="Sila for Kuwait: the product and its economics"):
         foot = "" if hero else f'<div class="foot"><span>{"Source: " + src if src else ""}</span><span style="flex:none">{i}</span></div>'
         out.append(f'<section class="slide">{back}{light(body)}{foot}</section>')
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{name}</title>'
-            f"<style>{P.CSS}{EMPH}</style></head><body>" + "\n".join(out) + f"<script>{P.TYPESET}</script></body></html>")
+            f"<style>{P.CSS}{EMPH}</style></head><body>" + "\n".join(out) + ("" if P.AR else f"<script>{P.TYPESET}</script>") + "</body></html>")
 
 
 if __name__ == "__main__":
-    with open(os.path.join(HERE, "plan-kw.html"), "w", encoding="utf-8") as f:
-        f.write(html())
+    doc = html()
+    if P.AR:
+        import kw_ar
+        sys.modules.setdefault("plan_ar", kw_ar)  # build_plan.arabic() imports plan_ar by name; here it is this deck's Arabic
+        doc = P.arabic(doc, kw_ar, "Sila for Kuwait: the product and its economics")
+    with open(os.path.join(HERE, "plan-kw-ar.html" if P.AR else "plan-kw.html"), "w", encoding="utf-8") as f:
+        f.write(doc)
     print(len(SLIDES), "slides; revenue", [round(v, 2) for v in TOTAL], "2027-35", round(RSUM, 1), "cagr", round(CAGR, 3))
