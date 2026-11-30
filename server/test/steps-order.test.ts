@@ -156,7 +156,7 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     expect(stepDetail({ ...file(id), payment: "lc" }, "arrival").en).toMatch(/importer's bank releases the originals/);
     // the financing asked of the importer's bank, decided by it under its own reference
     const credit = { ...file(id), payment: "lc" as const };
-    expect(stepDetail(credit, "payment").en).not.toMatch(/trust receipt/);
+    expect(stepDetail(credit, "payment").en).not.toMatch(/trust receipt|drawdown/);
     // the clearance arranged by another party: it names the brokerage, the importer signs
     expect(stepDetail({ ...file(id), clearance: { by: "severput", as: "forwarder", at: AT } }, "papers").en).toMatch(/^The forwarder arranges the clearance and names the brokerage/);
     expect(stepDetail(file(id), "papers").en).toMatch(/^Your appointment of your broker, signed once in Sila, covers this shipment/);

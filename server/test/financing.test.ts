@@ -11,7 +11,7 @@ import { viewFor } from "@core/view";
 import { ownFilePage } from "@core/own-page";
 
 // The bank financing the goods (docs/build/READY-PLAN.md step 4), one choice beside the payment through the banks: an
-// import loan against a trust receipt. The importer asks; the bank decides under its own reference (or the importer
+// import loan to post-finance the documents (post-financing, the Russian banks' practice). The importer asks; the bank decides under its own reference (or the importer
 // records the bank's decision from its letter).
 
 const AT = "2026-10-01T09:00:00.000Z";
@@ -46,27 +46,27 @@ describe("financing by the importer's bank", () => {
     expect(tabOf()).toEqual(["documents"]);
   });
 
-  it("honoured, the bank is asked for its trust receipt by that name (B6, 8 Nov: not \"Send your request\")", () => {
+  it("honoured, the bank is asked for its drawdown request by that name (B6, 8 Nov: not \"Send your request\")", () => {
     financed("trust_receipt");
     COMMANDS.answerFinancing(st, bank, FILE, true, "QB-TR-2610", "2027-01-29");
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     COMMANDS.presentBankSet(st, seller, FILE, set, "");
     COMMANDS.receiveOriginals(st, bank, FILE, set, "QB-IN-1");
     COMMANDS.recordBankAct(st, bank, FILE, set, "complying", "QB-EX-1");
-    expect(planOf("severny")?.primary).toMatchObject({ kind: "link", label: "Send the trust receipt" });
+    expect(planOf("severny")?.primary).toMatchObject({ kind: "link", label: "Send the drawdown request" });
   });
 
   it("declined under the bank's reference: every line gives it, the key fact says it, another bank only while none is bound (B1)", () => {
     financed("trust_receipt");
     COMMANDS.answerFinancing(st, bank, FILE, false, "QB-FIN-0877", undefined, "No import loan on this facility.");
     // the reference the bank gave is on the history, the importer's notice and the card, as a declined credit's is
-    expect(file().events.at(-1)?.action.en).toBe("Severny Kapital Bank declined an import loan against a trust receipt (QB-FIN-0877): No import loan on this facility.");
+    expect(file().events.at(-1)?.action.en).toBe("Severny Kapital Bank declined an import loan to post-finance the documents (QB-FIN-0877): No import loan on this facility.");
     expect(st.notices.find((n) => n.org === "kap" && /declines the financing/.test(n.title.en))?.body.en).toBe("Reference QB-FIN-0877: No import loan on this facility. You settle with the bank yourselves.");
     expect(financingWords(st, file(), "kap").where?.en).toBe("Declined by Severny Kapital Bank (QB-FIN-0877): No import loan on this facility.");
     // said to the bank, its own decision is its own
     expect(financingWords(st, file(), "severny").where?.en).toBe("You declined it (QB-FIN-0877): No import loan on this facility.");
     // the file's key fact says where it stands, not only what was asked
-    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt · declined by Severny Kapital Bank");
+    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan (post-financing) · declined by Severny Kapital Bank");
     // the credit Severny issued binds it (UCP 600 Art. 7(b)): no other bank is offered, and naming one says why
     expect(anotherBankFor(st, file(), imp)).toBeUndefined();
     st.orgs.volgacredit = { ...st.orgs.severny, id: "volgacredit", email: "tf@volgacredit.com", name: { en: "Volga Credit Bank" }, short: { en: "Volga Credit Bank" } };
@@ -81,9 +81,9 @@ describe("financing by the importer's bank", () => {
 
   it("granted: the key fact gives the bank's reference", () => {
     financed("trust_receipt");
-    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt");
+    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan (post-financing)");
     COMMANDS.answerFinancing(st, bank, FILE, true, "QB-TR-2610", "2027-01-29");
-    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan against a trust receipt · granted by Severny Kapital Bank (QB-TR-2610)");
+    expect(financingWords(st, file(), "kap").fact?.en).toBe("Import loan (post-financing) · granted by Severny Kapital Bank (QB-TR-2610)");
     expect(financingWords(st, file(), "severny").where?.en).toBe("You granted it, reference QB-TR-2610, repaid by 29 Jan 2027.");
   });
 

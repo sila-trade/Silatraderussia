@@ -979,7 +979,7 @@
    ]
   },
   {
-   "en": "{name} honours {name}' documents under the credit: sign its trust receipt for EUR {n}{ref} · {file}",
+   "en": "{name} honours {name}' documents under the credit: sign its drawdown request for EUR {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -988,7 +988,7 @@
    ]
   },
   {
-   "en": "{name} honours {name}' documents under the credit: sign its trust receipt for USD {n}{ref} · {file}",
+   "en": "{name} honours {name}' documents under the credit: sign its drawdown request for USD {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -997,7 +997,7 @@
    ]
   },
   {
-   "en": "{name} honours {name}' documents under the credit: sign its trust receipt for USD {ref} · {file}",
+   "en": "{name} honours {name}' documents under the credit: sign its drawdown request for USD {ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1033,7 +1033,7 @@
    ]
   },
   {
-   "en": "{name} honours {name}'s documents under the credit: sign its trust receipt for EUR {n}{ref} · {file}",
+   "en": "{name} honours {name}'s documents under the credit: sign its drawdown request for EUR {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1042,7 +1042,7 @@
    ]
   },
   {
-   "en": "{name} honours {name}'s documents under the credit: sign its trust receipt for USD {n}{ref} · {file}",
+   "en": "{name} honours {name}'s documents under the credit: sign its drawdown request for USD {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1051,7 +1051,7 @@
    ]
   },
   {
-   "en": "{name} honours {name}'s documents under the credit: sign its trust receipt for USD {ref} · {file}",
+   "en": "{name} honours {name}'s documents under the credit: sign its drawdown request for USD {ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1505,7 +1505,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}' documents: sign its trust receipt for EUR {n}{ref} · {file}",
+   "en": "{name} pays for {name}' documents: sign its drawdown request for EUR {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1514,7 +1514,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}' documents: sign its trust receipt for USD {n}{ref} · {file}",
+   "en": "{name} pays for {name}' documents: sign its drawdown request for USD {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1523,7 +1523,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}' documents: sign its trust receipt for USD {ref} · {file}",
+   "en": "{name} pays for {name}' documents: sign its drawdown request for USD {ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1532,7 +1532,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}'s documents: sign its trust receipt for EUR {n}{ref} · {file}",
+   "en": "{name} pays for {name}'s documents: sign its drawdown request for EUR {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1541,7 +1541,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}'s documents: sign its trust receipt for USD {n}{ref} · {file}",
+   "en": "{name} pays for {name}'s documents: sign its drawdown request for USD {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1550,7 +1550,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}'s documents: sign its trust receipt for USD {ref} · {file}",
+   "en": "{name} pays for {name}'s documents: sign its drawdown request for USD {ref} · {file}",
    "to": [
     "importer"
    ],

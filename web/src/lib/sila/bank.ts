@@ -597,7 +597,7 @@ export const financedBy = (s: Pick<Shipment, "payment" | "collection"> & Partial
   financeable(s) && s.financing?.answer?.granted ? s.financing.kind : undefined;
 export const requestName = (s: Pick<Shipment, "payment" | "collection"> & Partial<Pick<Shipment, "financing">>): Bi => {
   const fin = financedBy(s);
-  return fin === "trust_receipt" ? b("trust receipt", "сохранная расписка")
+  return fin === "trust_receipt" ? b("drawdown request", "заявление на выдачу транша")
     : s.payment === "cad" && s.collection === "da" ? b("request for acceptance", "требование об акцепте") : b("request for payment", "требование об оплате");
 };
 /**

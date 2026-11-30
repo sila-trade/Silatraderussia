@@ -109,7 +109,7 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // it sends (bank.ts requestName)
   // (as bank.ts financedBy: under a credit, or a collection against payment)
   const fin = t === "BANKADV" && s && financeable(s) && financingGranted(s) ? financingKind(s) : undefined;
-  if (fin === "trust_receipt") return { en: "Trust receipt", ru: "Сохранная расписка" };
+  if (fin === "trust_receipt") return { en: "Drawdown request", ru: "Заявление на выдачу транша" };
   // the bank's request to the importer is for acceptance of the draft under documents against acceptance
   if (t === "BANKADV" && s?.payment === "cad" && s.collection === "da") return form === "short" ? { en: "Request for acceptance", ru: "Требование об акцепте" } : { en: "Bank's request for acceptance", ru: "Требование банка об акцепте" };
   // goods of no commercial value come with no sale's invoice: the supplier's proforma invoice states their value for customs

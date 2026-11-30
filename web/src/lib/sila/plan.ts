@@ -287,7 +287,7 @@ function asksOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Ask[]
       const bank = name(s.bank), kind = inLang(tx, msg("lead.asksOf.19"));
       add(undefined, inLang(tx, msg("lead.asksOf.20", { bank: { code: `${bank}` }, kind: { code: `${kind}` } })),
         inLang(tx, msg("lead.asksOf.21")),
-        "", s.bank, (t) => /financ|trust receipt|финансир|сохранн/i.test(t));
+        "", s.bank, (t) => /financ|drawdown|финансир|транш/i.test(t));
     }
     // its bank's answer to the collection: it handles it, or declines it (a bank is never bound to, URC 522 Art. 1(c))
     if (s.payment === "cad" && s.bank && !collectingOf(s)) {

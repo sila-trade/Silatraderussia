@@ -207,7 +207,7 @@ export const ACTS: Act[] = [
     by: "importer", asks: "bank", stage: "payment", done: "importer:honoured", due: ["bank:advised"], exit: ["importer:refused", "bank:returned", "bank:delivered"], when: { payment: BANKS } },
   // (the importer's financing from its bank, asked with the file or later: the bank decides it under its own reference,
   // and releases the documents against the importer's trust receipt)
-  { id: "financing.answer", name: b("Decide the financing asked", "Принять решение по запрошенному финансированию"), source: "The bank's credit decision (its import loan against a trust receipt)",
+  { id: "financing.answer", name: b("Decide the financing asked", "Принять решение по запрошенному финансированию"), source: "The bank's credit decision (its import loan, post-financing)",
     by: "bank", asks: "importer", stage: "payment", done: "financing:answered", due: ["financing:asked"], when: { payment: BANKS }, if: (_st, s) => !!financingOf(s) },
   // (the importer that holds the documents to send itself: each goes on to the parties that use it, its broker first;
   // there while any waits for it: view.ts releasePlan)

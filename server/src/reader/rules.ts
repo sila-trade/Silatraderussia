@@ -333,9 +333,9 @@ const TYPE_NO: Partial<Record<DocType, RegExp>> = {
   FREIGHT: either(NUMBER.charges, /^(no\.?|номер|счет)$/),
   // (a contract's number as its title prints it, "КОНТРАКТ № 99/ИМ-2026", or under its label)
   CONTRACT: /^((внешнеторговый |внешнеэкономический )?(контракт|договор)( купли-продажи| поставки)? no|номер (контракта|договора)|(sales |purchase |supply )?contract (no|nr|number)\.?)$/,
-  // (the bank's request, or what it sends in its place where it finances the goods, as catalog.ts names it: its trust
-  // receipt; beside the labels any document prints its number under, GENERIC_NO)
-  BANKADV: /^((trust receipt|contract|advice|request|collection|bill) (no|nr|number|#)\.?)$/,
+  // (the bank's request, or what it sends in its place where it finances the goods, as catalog.ts names it: the drawdown
+  // request under its import loan; beside the labels any document prints its number under, GENERIC_NO)
+  BANKADV: /^((trust receipt|drawdown request|contract|advice|request|collection|bill) (no|nr|number|#)\.?|заявление( на выдачу транша)? (№|no)\.?)$/,
   EXPORTDECL: /^((export |customs |shipping )?(declaration|certificate|bill|entry|permit) (no|nr|num|number|#)\.?|declaration ref(erence)?\.?|shipping bill|رقم البيان|رقم بيان التصدير|رقم الشهادة)$/,
   // (a rail waybill's number, an SMGS's box 29 "Отправка №" and a CIM's "Consignment note No.")
   CIM: /^(отправка no|номер отправки|накладная( смгс| цим\/смгс)? no|номер накладной|(cim|smgs|cim\/smgs|rail) (consignment note|waybill)( no| number)?|consignment note (no|number)\.?|waybill (no|number)\.?)$/,

@@ -53,11 +53,11 @@ export function goodsAtBankWords(st: Pick<State, "orgs" | "docs"> & Partial<Pick
     : ended ? b(`The collection ended unpaid and the goods are at your disposal. Release them where ${seller.en} instructs you: to ${imp0.en} if it pays after all, or to another party it names. ${endorse ? "You endorse the bill of lading" : "You give the carrier your release"}. ${s.mode === "land" ? "The carrier delivers on it" : "The carrier's agent issues the delivery order on it"}.`, `Инкассо завершилось без оплаты, и товар в вашем распоряжении. Выдайте его по указанию ${ruOf(seller)}: ${ruOf(imp0)}, если тот все же заплатит, или другой названной им стороне. ${endorse ? "Вы индоссируете коносамент" : "Вы даете перевозчику разрешение на выдачу"}. ${s.mode === "land" ? "Перевозчик выдает груз на его основании" : "Агент перевозчика выпускает на его основании деливери-ордер"}.`)
     // (under the credit or the collection, releasing the documents releases the goods in the same act: until then the
     // release is the bank's to give early if it chooses, never the screen's lead; when is the bank's call, usually once
-    // the importer has settled, earlier against a trust receipt, say: the owner, 31 October, Sila makes no judgement for
+    // the importer has settled, earlier on a drawdown of its import loan, say: the owner, 31 October, Sila makes no judgement for
     // the parties)
     : (() => {
       const fin = financingGranted(s) ? financingKind(s) : undefined;
-      const once = s.payment === "lc" ? (fin === "trust_receipt" ? b("signed your trust receipt", "подписал вашу сохранную расписку") : b("settled under the credit", "произвел расчет по аккредитиву"))
+      const once = s.payment === "lc" ? (fin === "trust_receipt" ? b("signed your drawdown request", "подписал ваше заявление на выдачу транша") : b("settled under the credit", "произвел расчет по аккредитиву"))
         : s.collection === "da" ? b("accepted the draft", "акцептовал тратту") : b("paid", "оплатил");
       return b(`They go to ${imp.en} with the documents, usually once it has ${once.en}. When is your call. ${endorse ? "You endorse the bill of lading to it" : "You give the carrier your release"}, and ${guar ? `it hands an original to ${agent.en}. ${guar.en}` : `${s.mode === "land" ? "the carrier delivers on it" : "the carrier's agent issues the delivery order on it"}.`}`, `Они уходят к ${ruOf(imp)} вместе с документами, обычно после того, как он ${ruOf(once)}. Когда — решаете вы. ${endorse ? "Вы индоссируете коносамент в его пользу" : "Вы даете перевозчику разрешение на выдачу"}, и ${guar ? `он передает оригинал ${ruOf(agent)}. ${ruOf(guar)}` : `${s.mode === "land" ? "перевозчик выдает груз на его основании" : "агент перевозчика выпускает на его основании деливери-ордер"}.`}`);
     })();
@@ -148,7 +148,7 @@ export function setAtBankWords(st: Readable, s: Shipment, set: BankSet, org: str
     // (each act as the reader reads it: the importer is presented to, the others read the bank's record)
     acts: (actsOf(set) ?? []).map((x, i, all) => x.kind === "presented" && org === s.importer
       ? s.collection === "da" ? b("Presented to you for acceptance", "Представлено вам для акцепта")
-        : financedBy(s) === "trust_receipt" ? b("Presented to you against a trust receipt", "Представлено вам под сохранную расписку") : b("Presented to you for payment", "Представлено вам для оплаты")
+        : financedBy(s) === "trust_receipt" ? b("Presented to you for payment from the import loan", "Представлено вам для оплаты за счет импортного кредита") : b("Presented to you for payment", "Представлено вам для оплаты")
       // (and the party an act names reads itself as "you": "documents released to you", "returned to you", as its
       // e-mail says it; the importer's page read "released to the importer", audit of 15 November)
       : actTo(actName(s, x.kind, all.slice(0, i + 1)), org === s.importer ? "importer" : org === set.org ? "seller" : undefined)),
@@ -211,7 +211,7 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
   const note = ins?.note ? `. ${ins.note}` : "";
   // (under the step its heading names the seller in: "The seller's instruction", never its name again)
   const instructed = ins && set ? renderBi(msg("bank.collectionStepsWords.1", { at: { date: ins.at }, ins: { text: instructionWhat(st, s, set, ins) }, note: { code: `${note}` } })) : undefined;
-  // financed by the bank: the importer's trust receipt, in place of the payment
+  // financed by the bank: the importer's drawdown request, in place of the payment
   const fin = financedBy(s);
   const due = maturityAnswer(set);
   const maturity = set ? maturityOf(set) : undefined;
@@ -264,7 +264,7 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
     } : {
       name: fin === "trust_receipt" ? renderBi(msg("bank.collectionStepsWords.17", { imp: { text: imp, owns: true } })) : renderBi(msg("bank.collectionStepsWords.18", { imp: { text: imp, owns: true } })),
       done: fin === "trust_receipt" ? renderBi(msg("bank.collectionStepsWords.20", { imp: { text: imp } })) : renderBi(msg("bank.collectionStepsWords.21", { imp: { text: imp } })),
-      hint: fin === "trust_receipt" ? b("You release the documents against the importer's signed trust receipt.", "Вы выдаете документы под подписанную импортером сохранную расписку.") : b("You hand over the documents once the importer pays.", "Вы выдаете документы после оплаты импортером."),
+      hint: fin === "trust_receipt" ? b("You pay for the documents from the loan and release them once the importer has signed the drawdown request.", "Вы оплачиваете документы за счет кредита и выдаете их после того, как импортер подпишет заявление на выдачу транша.") : b("You hand over the documents once the importer pays.", "Вы выдаете документы после оплаты импортером."),
       recorded: b("Recorded unpaid", "Записано как неоплаченное"), ended: settleEnded,
       record: viaEbl ? renderBi(msg("bank.collectionStepsWords.14", { imp: { text: imp, owns: true } })) : renderBi(msg("bank.collectionStepsWords.23", { imp: { text: imp, owns: true } })),
     },
@@ -338,7 +338,7 @@ export function draweeSaidWords(st: Pick<State, "orgs">, s: Shipment, set: BankS
   return d.pay
     ? due ? marked(`the draft paid${on("en")}${theirs.en}`, `тратту как оплаченную${on("ru")}${ruOf(theirs)}`)
       : da ? marked(`the draft accepted${on("en")}`, `тратту как акцептованную${on("ru")}`)
-      : fin === "trust_receipt" ? marked(`the trust receipt signed${on("en")}${theirs.en}`, `сохранную расписку как подписанную${on("ru")}${ruOf(theirs)}`)
+      : fin === "trust_receipt" ? marked(`the drawdown request signed${on("en")}${theirs.en}`, `заявление на выдачу транша как подписанное${on("ru")}${ruOf(theirs)}`)
       : lc ? marked(`the request as settled${on("en")}${theirs.en}`, `требование как исполненное${on("ru")}${ruOf(theirs)}`)
       : marked(`the request as paid${on("en")}${theirs.en}`, `требование как оплаченное${on("ru")}${ruOf(theirs)}`)
     : due ? b(`${you ? "You" : imp.en} refused to pay the accepted draft`, `${you ? "Вы отказались" : `${ruOf(imp)} отказался(-ась)`} оплатить акцептованную тратту`)
@@ -355,7 +355,7 @@ export function adviceWords(st: Pick<State, "orgs">, s: Shipment, set: BankSet) 
     : `,${payByOf(adv.payBy)[l]}`}`);
   return {
     asks,
-    open: fin === "trust_receipt" ? b("Open the trust receipt", "Открыть сохранную расписку") : b("Open the request", "Открыть требование"),
+    open: fin === "trust_receipt" ? b("Open the drawdown request", "Открыть заявление на выдачу транша") : b("Open the request", "Открыть требование"),
     // (with the presentation it went with)
     inline: renderBi(msg("check.place.same", { doc: { text: what }, here: { text: asks } })),
     title: renderBi(msg("bank.adviceWords.2", { bank: { text: bank, owns: true }, what: { text: what } })),
@@ -371,7 +371,7 @@ export function sendAdviceWords(st: Pick<State, "orgs" | "bankSets">, s: Shipmen
   const presenting = s.payment === "cad" && nextActs(s, set, st.bankSets).includes("presented");
   const again = presenting && (actsOf(set) ?? []).some((x) => x.kind === "unpaid");
   const da = s.payment === "cad" && s.collection === "da", lc = s.payment === "lc";
-  // (financed by the bank: what it sends is the trust receipt the importer signs)
+  // (financed by the bank: what it sends is the drawdown request the importer signs)
   const fin = financedBy(s), what = requestName(s), anew = !!adviceOf(set) && !presenting;
   return {
     // (in a step list the form says no title, and its line only when a new one would take the last one's place)
@@ -381,22 +381,22 @@ export function sendAdviceWords(st: Pick<State, "orgs" | "bankSets">, s: Shipmen
     sub: presenting ? renderBi(msg("bank.sendAdviceWords.5", { what: { text: what } }))
       // (until the importer answers it, a new one can replace the last)
       : adviceOf(set) ? b(`Until the importer answers ${adviceOf(set)!.ref ?? `your ${fin ? what.en : "request"}`}, you can send a new ${fin ? what.en : "request"} in its place.`, `Пока импортер не ответил на ${adviceOf(set)!.ref ?? (fin ? ruOf(what) : "ваше требование")}, вы можете направить вместо него новое: ${fin ? ruOf(what) : "требование"}.`)
-      : fin === "trust_receipt" ? b("Upload it as your system issues it. The importer signs it with you and marks it here, then you release the documents against it.", "Загрузите ее в том виде, в каком ее выпускает ваша система. Импортер подписывает ее с вами и отмечает здесь, затем вы выдаете под нее документы.")
+      : fin === "trust_receipt" ? b("Upload it as your system issues it. The importer signs it with you and marks it here, then you pay for the documents from the loan and release them.", "Загрузите его в том виде, в каком его формирует ваша система. Импортер подписывает его у вас и отмечает здесь, затем вы оплачиваете документы за счет кредита и выдаете их.")
       : b(`Upload it as your system issues it. The importer ${lc ? "settles" : da ? "accepts the draft" : "pays"} on it through you, and marks it here.`, `Загрузите его в том виде, в каком его выпускает ваша система. Импортер ${lc ? "производит расчет" : da ? "акцептует тратту" : "платит"} по нему через вас и отмечает это здесь.`),
     button: anew ? (fin ? renderBi(msg("bank.sendAdviceWords.6", { what: { text: what } })) : b("Upload a new request", "Загрузить новое требование")) : fin ? renderBi(msg("bank.sendAdviceWords.7", { what: { text: what } })) : b("Upload the request", "Загрузить требование"),
     sheetTitle: renderBi(msg("bank.sendAdviceWords.8", { what: { text: what }, buyer: { text: buyer } })),
-    // (named as what it is: a request for payment or for acceptance, or the trust receipt)
+    // (named as what it is: a request for payment or for acceptance, or the drawdown request)
     sheetName: b(upperFirst(what.en), upperFirst(ruOf(what))),
     about: fin === "trust_receipt" ? renderBi(msg("bank.sendAdviceWords.9", { lc: { key: lc ? "yes" : "no" }, buyer: { text: buyer } }))
       : da ? b("The bank's request to accept the draft, as its system issues it. It goes to the importer with the documents.", "Требование банка об акцепте тратты в том виде, в каком его выпускает его система. Оно направляется импортеру вместе с документами.") : undefined,
-    withIt: !presenting ? undefined : fin === "trust_receipt" ? b("The documents, released against the trust receipt", "Документы, выданные под сохранную расписку")
+    withIt: !presenting ? undefined : fin === "trust_receipt" ? b("The documents, released on the drawdown", "Документы, выданные по траншу")
       : renderBi(msg("bank.sendAdviceWords.10", { da: { key: da ? "yes" : "no" } })),
   };
 }
 
 /**
  * What the importer's bank asks of it, as the bank's advice states it (bank-acts.tsx PresentationAnswer): the bill to
- * pay, the draft to accept or the trust receipt to sign; or, under a collection, refuse.
+ * pay, the draft to accept or the drawdown request to sign; or, under a collection, refuse.
  */
 /** The line over the importer's answer to its bank's request, as it answers: what it is asked, or, marking it done, the
  * question it confirms; refusing, none: the reason box is the whole of it (manual run E6, F16: "Pay USD 45,585 by ...
@@ -411,7 +411,7 @@ export function presentationAnswerWords(st: Pick<State, "orgs">, s: Shipment, se
   const adv = adviceOf(set), matures = maturityOf(set), total = adv ? adviceTotal(adv) : "";
   const said = ask === "maturity" ? maturityAnswer(set) : set.drawee;
   const fin0 = ask === "settle" || ask === "pay" ? financedBy(s) : undefined;
-  // financed by the bank: the importer signs its trust receipt, and pays nothing now
+  // financed by the bank: the importer signs its drawdown request, and pays nothing now
   const fin = ask !== "accept" ? financedBy(s) : undefined;
   const by = (l: "en" | "ru") => inLangOf(payByOf(adv?.payBy), l);
   // (under financing, the day on the bank's document is the day the loan is repaid: never a day to sign by)
@@ -433,7 +433,7 @@ export function presentationAnswerWords(st: Pick<State, "orgs">, s: Shipment, se
     // no advice yet: nothing to pay against (the accepted draft at maturity is paid on the advice given with it)
     waiting: !adv && ask !== "maturity" ? { title: renderBi(msg("lead.planOf.164", { owns: { text: bank, owns: true }, requestName: { text: requestName(s) } })), body: renderBi(msg("bank.presentationAnswerWords.7", { bank: { text: bank }, requestName: { text: requestName(s) } })) } : undefined,
     what: !adv && ask !== "maturity" ? undefined
-      : fin === "trust_receipt" ? b(`Sign ${owns(bank.en)} trust receipt for ${total}. Its import loan pays for the documents, and you repay the loan${rb("en")}. Then mark it signed, and the bank releases the documents to you against it.`, `Подпишите сохранную расписку ${ruOf(bank)} на ${total}. Его импортный кредит оплачивает документы, а вы погашаете кредит${rb("ru")}. Затем отметьте ее подписанной, и банк выдаст вам документы под нее.`)
+      : fin === "trust_receipt" ? b(`Sign ${owns(bank.en)} drawdown request for ${total}. Its import loan pays for the documents, and you repay the loan${rb("en")}. Then mark it signed, and the bank releases the documents to you.`, `Подпишите заявление на выдачу транша ${ruOf(bank)} на ${total}. Его импортный кредит оплачивает документы, а вы погашаете кредит${rb("ru")}. Затем отметьте его подписанным, и банк выдаст вам документы.`)
       : ask === "maturity" ? renderBi(msg("bank.presentationAnswerWords.11", { total: { code: `${total}` }, matures: { date: matures }, bank: { text: bank }, adv: { key: adv ? "yes" : "no" } }))
       : ask === "accept" ? b(`Sign your acceptance on the draft at ${bank.en}${by("en")}, then mark it accepted. The bank releases the documents to you against it.`, `Подпишите акцепт тратты в ${ruOf(bank)}${by("ru")}, затем отметьте ее акцептованной. Банк выдаст вам документы под нее.`)
       : b(`Pay ${total}${by("en")} through ${bank.en}, at the branch or in its online banking, as its request says. Then mark it ${ask === "settle" ? "settled" : "paid"}: the bank releases the documents to you once it has the funds.`, `Оплатите ${total}${by("ru")} через ${ruOf(bank)} — в отделении или в онлайн-банке, как указано в его требовании. Затем отметьте ${ask === "settle" ? "расчет произведенным" : "оплату произведенной"}: банк выдаст вам документы после поступления средств.`),

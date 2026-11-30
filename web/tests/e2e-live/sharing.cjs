@@ -1,6 +1,6 @@
 // Who sends what, and who finances it, from an empty database, each party on its own screens: the supplier hands its
 // documents to its forwarder at origin, which sends them for it; the importer adds a second supplier's invoice, whose
-// supplier gets its own link; and the importer asks its bank for trust receipt on a file paid by letter of credit, recording
+// supplier gets its own link; and the importer asks its bank for post-financing on a file paid by letter of credit, recording
 // the bank's decision from its letter (the bank not on Sila).
 // BASE=http://localhost:8080 node tests/e2e-live/sharing.cjs
 const { start, acceptOrder } = require("./lib.cjs");
@@ -92,10 +92,10 @@ let t;
   const second2 = await t.main(p2);
   ok(!!l2 && /Asked of you/.test(second2) && !/Ningbo|Oceanlink|bill of lading/i.test(second2), `the second supplier's link shows nothing of the first supplier, its forwarder or the bill (${second2.slice(0, 160).replace(/\s+/g, " ")})`);
 
-  // ---- financed by trust receipt on a credit; the bank's decision recorded from its letter
-  const desks = await opening({ name: "Foshan Grand Office Furniture Co., Ltd.", email: "export@grandoffice.example", country: "CN", codes: ["9403301100"], terms: /^CFR/, pay: /^Letter of credit/, finance: /^Import loan against a trust receipt/ });
+  // ---- post-financed by the bank on a credit; the bank's decision recorded from its letter
+  const desks = await opening({ name: "Foshan Grand Office Furniture Co., Ltd.", email: "export@grandoffice.example", country: "CN", codes: ["9403301100"], terms: /^CFR/, pay: /^Letter of credit/, finance: /^Import loan \(post-financing\)/ });
   st = await until(col, (x) => !!fileOf(x, desks));
-  ok(fileOf(st, desks)?.financing?.kind === "trust_receipt", `the importer asks for trust receipt as it opens the file (${JSON.stringify(fileOf(st, desks)?.financing)})`);
+  ok(fileOf(st, desks)?.financing?.kind === "trust_receipt", `the importer asks for post-financing as it opens the file (${JSON.stringify(fileOf(st, desks)?.financing)})`);
   // (the bank's decision needs its bank named on the file: the importer names Bank Saint Petersburg, asking it for the credit)
   await t.shareWithBank(col, PW.colleague, desks, { name: "Bank Saint Petersburg", email: "tradefinance@bspb.example", ask: ["Letter of credit"] });
   await until(col, (x) => !!fileOf(x, desks)?.bank);
@@ -106,18 +106,18 @@ let t;
   await card.getByRole("button", { name: /^Granted$/ }).click(); await col.waitForTimeout(200);
   // the grant is recorded from the bank's letter, added first and seen by the importer and the bank only (owner, 3 Nov)
   await card.getByRole("button", { name: /^Add the bank's letter$/ }).click(); await col.waitForTimeout(500);
-  await col.locator("input[type=file]").first().setInputFiles(t.file("Volga-trust receipt-approval.pdf", "Bank Saint Petersburg trust receipt approval BRG-TR-26-0412")); await col.waitForTimeout(1500);
+  await col.locator("input[type=file]").first().setInputFiles(t.file("Volga-post-financing-approval.pdf", "Bank Saint Petersburg post-financing approval BRG-TR-26-0412")); await col.waitForTimeout(1500);
   for (const [id, v] of [["#e-number", "BRG-TR-26-0412"], ["#e-date", new Date().toISOString().slice(0, 10)]]) if (await col.locator(id).count()) await col.fill(id, v);
   await col.getByRole("button", { name: /^Review and sign$/ }).first().click();
   await signHere(col, PW.colleague, /^Sign and send$/);
   st = await until(col, (x) => Object.values(x.docs ?? {}).some((d) => d.type === "FINLETTER" && d.shipment === desks));
-  ok(Object.values(st.docs ?? {}).some((d) => d.type === "FINLETTER" && d.shipment === desks), "the importer adds Bank Saint Petersburg's letter granting the trust receipt, signed");
+  ok(Object.values(st.docs ?? {}).some((d) => d.type === "FINLETTER" && d.shipment === desks), "the importer adds Bank Saint Petersburg's letter granting the post-financing, signed");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${desks}`); await col.waitForTimeout(1800);
   await card.getByRole("button", { name: /^Granted$/ }).click(); await col.waitForTimeout(200);
   await col.fill("#fin-ref", "BRG-TR-26-0412");
   await card.getByRole("button", { name: /^Record it$/ }).click(); await col.waitForTimeout(1500);
   st = await until(col, (x) => !!fileOf(x, desks)?.financing?.answer);
-  ok(fileOf(st, desks)?.financing?.answer?.granted && fileOf(st, desks)?.financing?.answer?.ref === "BRG-TR-26-0412", "the importer records the bank's trust receipt from its letter, under the bank's reference");
+  ok(fileOf(st, desks)?.financing?.answer?.granted && fileOf(st, desks)?.financing?.answer?.ref === "BRG-TR-26-0412", "the importer records the bank's post-financing from its letter, under the bank's reference");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${desks}#documents`); await col.waitForTimeout(1800);
   ok(/Granted by/.test(await card.innerText().catch(() => "")), "the file says the financing is granted, once");
   await col.screenshot({ path: `${t.OUT}/sharing-3-financing.png`, fullPage: true });

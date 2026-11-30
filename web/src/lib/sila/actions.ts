@@ -4217,7 +4217,7 @@ export function askAnotherBank(st: State, a: Actor, shipId: string, bank: string
 }
 
 const FINANCING_NAME: Record<Financing, Bi> = {
-  trust_receipt: b("an import loan against a trust receipt", "импортный кредит под сохранную расписку") };
+  trust_receipt: b("an import loan to post-finance the documents", "импортный кредит на постфинансирование документов") };
 /** The bank hears the importer asks it to finance the goods (Sila e-mails no bank that hasn't joined the file). */
 function financingAsked(st: State, s: Shipment, a: Actor) {
   const f = s.financing!, what = FINANCING_NAME[f.kind];
@@ -4567,7 +4567,7 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
     if (kind === "complying") notify(st, wsOf(st, s.importer), s.importer, waived ? fileTitle(s, renderBi(msg("title.bankAct.1", { bank: { text: bank } }))) : fileTitle(s, renderBi(msg("title.bankAct.2", { bank: { text: bank } }))),
       (() => { const said = ref.trim() ? edged(renderBi(msg("act.bankAct.7", { trim: { code: `${ref.trim()}` } })), "", " ") : b(""), fin = s.financing?.answer?.granted ? s.financing.kind : undefined;
         // (financed by the bank: the importer signs its trust receipt, and pays nothing now)
-        const next = fin === "trust_receipt" ? b("It sends you its trust receipt, and releases the documents to you once you have signed it.", "Он присылает вам сохранную расписку и выдает документы после того, как вы ее подпишете.")
+        const next = fin === "trust_receipt" ? b("It sends you its drawdown request, and pays for the documents from the loan and releases them to you once you have signed it.", "Он присылает вам заявление на выдачу транша, оплачивает документы за счет кредита и выдает их после того, как вы его подпишете.")
           : b("It sends you its request for payment, and releases the documents to you once you have settled.", "Он присылает вам требование об оплате и выдает документы после расчета.");
         return fragment(msg("act.bankAct.5", { said: { text: said }, next: { text: next } })); })(), href, { mail: "decision" });
     else notify(st, wsOf(st, s.importer), s.importer, msg("notice.bankAct.5", { bank: { text: bank }, file: { code: s.id } }),

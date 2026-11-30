@@ -68,7 +68,7 @@ export function financingWords(st: Pick<State, "orgs">, s: Shipment, viewer?: st
   const f = financingOf(s), bank = short(st, s.bank, b("your bank", "ваш банк")), a = financingAnswer(s);
   // (said to the bank itself, its own decision is "you"; the bank's reference with it, granted or declined)
   const own = !!viewer && viewer === s.bank, ref = a?.ref ? ` (${a.ref})` : "";
-  const kind = b("Import loan against a trust receipt", "Импортный кредит под сохранную расписку");
+  const kind = b("Import loan (post-financing)", "Импортный кредит (постфинансирование)");
   return {
     where: !f ? undefined : !a ? (!s.bank ? renderBi(msg("acts.financingWords.1", { at: { date: f.at } }))
       : own ? renderBi(msg("acts.financingWords.2", { at: { date: f.at } })) : renderBi(msg("acts.financingWords.3", { bank: { text: bank }, at: { date: f.at } })))

@@ -164,7 +164,7 @@ export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; co
   else if (d.payment) out.push(b("The supplier accepts the order and sends its proforma invoice, then its shipping documents. No bank handles the documents: the supplier sends them to you.", "Поставщик принимает заказ и отправляет проформу-инвойс, затем отгрузочные документы. Банки документы не обрабатывают: поставщик отправляет их вам."));
   // financed by the bank, as chosen with the file: what it means in practice, the bank deciding it
   const financed = d.financing && financeable(d) ? d.financing : undefined;
-  if (financed === "trust_receipt") out.push(b("With the import loan, your bank decides it, then pays for the documents and releases them to you against your trust receipt. You repay the loan later.", "При импортном кредите ваш банк принимает решение, затем оплачивает документы и выдает их вам под вашу трастовую расписку. Вы погашаете кредит позже."));
+  if (financed === "trust_receipt") out.push(b("With the import loan, your bank decides it, then pays for the documents from the loan and releases them to you once you sign its drawdown request. You repay the loan later.", "При импортном кредите ваш банк принимает решение, затем оплачивает документы за счет кредита и выдает их вам после того, как вы подпишете заявление на выдачу транша. Вы погашаете кредит позже."));
   // by sea, how the bill reaches the importer follows the form agreed
   const banks = throughBanks(d);
   if (d.payment && d.mode === "sea" && d.bill) out.push(d.bill === "ebl"

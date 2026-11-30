@@ -458,7 +458,7 @@ const PAPERS_ARRANGED: Record<ClearanceBy, Bi> = {
 };
 /** The importer's bank financing the payment, as asked: decided by the bank under its own reference. */
 const FINANCED: Record<Financing, Bi> = {
-  trust_receipt: b("The importer asked its bank for an import loan against a trust receipt: the bank decides it under its own reference, and releases the documents against the trust receipt.", "Импортер попросил свой банк о кредите на импорт под трастовую расписку: банк принимает решение под своим номером и выдает документы под трастовую расписку."),
+  trust_receipt: b("The importer asked its bank for an import loan (post-financing): the bank decides it under its own reference, pays for the documents from the loan and releases them once the importer signs its drawdown request.", "Импортер попросил свой банк об импортном кредите (постфинансирование): банк принимает решение под своим номером, оплачивает документы за счет кредита и выдает их после того, как импортер подпишет заявление на выдачу транша."),
 };
 /** A step's name on a file, by its mode (a sea waybill named as one) and how it is paid for. */
 export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & Partial<Pick<Shipment, "multimodal">>, k: StepKey) => (k === "payment" && s.payment === "cad" && COLLECTION.title)

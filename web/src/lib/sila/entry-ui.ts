@@ -16,7 +16,7 @@ export const ENTRY_UI = {
   amount: b("Amount", "Сумма"),
   amountItAsks: b("Amount it asks", "Запрашиваемая сумма"),
   amountOfTheContract: b("Amount of the contract", "Сумма контракта"),
-  amountOfTheTrustReceipt: b("Amount of the trust receipt", "Сумма трастовой расписки"),
+  amountOfTheTrustReceipt: b("Amount of the drawdown", "Сумма транша"),
   amountSent: b("Amount sent", "Переведенная сумма"),
   applicableRulesField40e: b("Applicable rules (field 40E)", "Применимые правила (поле 40E)"),
   declarationOfOrigin: b("Declaration of origin (a consignment of up to EUR 5,000)", "Декларация о происхождении товара (партия до 5 000 евро)"),
