@@ -20,7 +20,7 @@ const rowsOf = (files: Shipment[]): PageBlock["rows"] => files.map((s) => ({ key
 export function arrivalGroups(files: Shipment[], now: number, past = false): PageBlock[] {
   const at = (x: Shipment) => daysToArrival(x.eta, now);
   return [
-    ...(past ? [{ key: "past", title: b("Arrived", "Прибыли"), files: files.filter((s) => at(s) !== undefined && at(s)! < 0) }] : []),
+    ...(past ? [{ key: "past", title: b("Arrived", "Прибыло"), files: files.filter((s) => at(s) !== undefined && at(s)! < 0) }] : []),
     { key: "today", title: b("Today", "Сегодня"), files: files.filter((s) => at(s) === 0) },
     { key: "tomorrow", title: b("Tomorrow", "Завтра"), files: files.filter((s) => at(s) === 1) },
     { key: "week", title: b("This week", "Эта неделя"), files: files.filter((s) => at(s) !== undefined && at(s)! > 1 && at(s)! <= 7) },

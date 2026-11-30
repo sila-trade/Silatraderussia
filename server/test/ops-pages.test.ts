@@ -68,17 +68,17 @@ describe("the monitoring page, every job on", () => {
       "regulation:review", "diligence", "verification", "reference:tariff", "reference:country-risk", "reference:rules", "storage"]) expect(by[name], name).toBeDefined();
     // (three anchor intervals and ten minutes: two hours is stuck)
     expect(by["ledger:anchors"]).toMatchObject({ ok: false });
-    expect(by["ledger:anchors"].detail).toMatch(/^1 batch waiting for their anchor, oldest built 2 h ago; last anchored 3 h ago$/);
+    expect(by["ledger:anchors"].detail.en).toMatch(/^1 batch waiting for their anchor, oldest built 2 h ago; last anchored 3 h ago$/);
     expect(by["sanctions:un"].ok).toBe(true);
-    expect(by["sanctions:ofac"]).toMatchObject({ ok: false, detail: "checked 60 min ago; last fetch failed: HTTP 503" });
+    expect(by["sanctions:ofac"]).toMatchObject({ ok: false, detail: { en: "Checked 60 min ago; last fetch failed: HTTP 503", ru: "Проверено: 60 мин назад; последняя загрузка не удалась: HTTP 503" } });
     expect(by.benchmarks.ok).toBe(false);
-    expect(by.benchmarks.detail).toMatch(/^1 product and origin priced, 1 with none on Comtrade, 1 failing \(since 2 days ago\)/);
-    expect(by["reference:fx"]).toMatchObject({ ok: false, detail: expect.stringMatching(/^never fetched/) });
+    expect(by.benchmarks.detail.en).toMatch(/^1 product and origin priced, 1 with none on Comtrade, 1 failing \(since 2 days ago\)/);
+    expect(by["reference:fx"]).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/^Never fetched/) } });
     expect(by[`regulation:${read.id}`].ok).toBe(true);
-    expect(by[`regulation:${failed.id}`]).toMatchObject({ ok: false, detail: expect.stringMatching(/last read failed: HTTP 404$/) });
-    expect(by["regulation:review"].detail).toBe("1 change waiting for a reviewer, the oldest found 5 h ago");
+    expect(by[`regulation:${failed.id}`]).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/last read failed: HTTP 404$/) } });
+    expect(by["regulation:review"].detail).toEqual({ en: "1 change waiting for a reviewer, the oldest found 5 h ago", ru: "Изменений ждут проверки: 1, самое раннее найдено 5 ч назад" });
     expect(by.diligence.ok).toBe(false);
-    expect(by.diligence.detail).toMatch(/^\d+ of \d+ parties checked .*; last run 2 days ago; \d+ waiting for their first check; \d+ overdue; couldn't read last time: media, pep$/);
+    expect(by.diligence.detail.en).toMatch(/^\d+ of \d+ parties checked .*; last run 2 days ago; \d+ waiting for their first check; \d+ overdue; couldn't read last time: media, pep$/);
     expect(s.ok).toBe(false);
   });
 });

@@ -48,7 +48,7 @@ export function TeamCard({ me }: { me: Me }) {
   };
 
   const sub = customs
-    ? me.admin ? say(officersAtWords(post ? L(post.name) : undefined, unplaced.length > 0))
+    ? me.admin ? say(officersAtWords(post ? L(post.customs) : undefined, unplaced.length > 0))
       : say(A_TEAM_UI.theOfficersAtYourPost)
     : me.admin ? say(A_TEAM_UI.everyoneWorksAllOfThe)
       : say(A_TEAM_UI.everyoneWorksAllOfThe2);

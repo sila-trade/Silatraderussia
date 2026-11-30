@@ -43,7 +43,7 @@ export function briefSummaryWords(st: Pick<State, "orgs">, g: BriefFigures): Bi[
 
 /** A month's brief as Sila kept it, in one line: files sent in, problems caught, duty at stake, the post, when made. */
 export function monthBriefWords(m: Pick<Brief, "figures" | "post" | "at">): Bi {
-  const f = m.figures, post = POSTS[m.post]?.name ?? b(m.post);
+  const f = m.figures, post = POSTS[m.post]?.customs ?? b(m.post);
   const stake = f.stake > 0 ? edged(fragment(msg("brief.monthBriefWords.1", { stake: { text: money(f.stake) } })), " ", "") : b("");
   return renderBi(msg("brief.line", { files: { n: f.files }, caught: { n: f.caught }, stake: { text: stake }, post: { text: post }, at: { date: m.at } }));
 }

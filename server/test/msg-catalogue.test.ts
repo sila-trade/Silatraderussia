@@ -74,6 +74,9 @@ describe("the message catalogue", () => {
     // (a company or a person as the subject takes a construction without a gender: "Отправитель: …", "…: документы
     // проверены", never "проверил(а)", RUSSIAN-TERMS.md)
     expect(literal(e.ru ?? ""), `${id}: a guessed gender in the Russian`).not.toMatch(/[а-яё]\([аияо]\)/);
+    // (a company as the subject of a past act agrees with the word "компания" named before it: "Компания ООО «…»
+    // направила", never "ООО «…» направила", whose ООО is neuter)
+    expect(e.ru ?? "", `${id}: a company's act whose verb guesses its gender`).not.toMatch(/(?<!(?:компания|Компания|Платформа|платформа|банк|Банк|организация|Организация)\s)(?<![«"\p{L}])\{\w+\}\s+(?:(?:не|повторно|уже|также|снова|еще|сама|самостоятельно)\s+)?[а-яё]+(?:ла|лась)\b/u);
     // (as words of their own: "customs releases them" is a verb, a "re-export declaration" another document)
     for (const n of NAMES) expect(literal(e.en).toLowerCase(), `${id}: names "${n}" itself: take it as a value (doc, docType), as the file names it`).not.toMatch(new RegExp(`(?<![\\w-])${n.replace(/[()/]/g, "\\$&")}(?![\\w-])`));
   } });

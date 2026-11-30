@@ -115,7 +115,7 @@ export default function CustomsDesk() {
       <label className="mt-5 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted">
         <input type="checkbox" checked={!!me.person.digest} onChange={(e) => setDigest(me.actor, e.target.checked)} className="size-4 accent-sea-500" />
         {me.person.post
-          ? say(morningMailWords(L(POSTS[me.person.post].name)))
+          ? say(morningMailWords(L(POSTS[me.person.post].customs)))
           : say(CUSTOMS_DESK_UI.eMailMeEachMorning)}
       </label>
     </>

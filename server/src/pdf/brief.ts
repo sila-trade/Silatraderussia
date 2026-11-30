@@ -24,7 +24,7 @@ export async function briefPdf(st: State, o: { id: string; post: string; month: 
   const out = await PDFDocument.create({ updateMetadata: false });
   const f = await fontsOf(out);
   const w = writer(out, f);
-  const where = POSTS[post] ? say(POSTS[post].name) : post, monthSaid = monthName(month, HOME.language);
+  const where = POSTS[post] ? say(POSTS[post].customs) : post, monthSaid = monthName(month, HOME.language);
   const pct = (n: number, of: number) => (of ? ` (${Math.round((n / of) * 100)}%)` : "");
   const table = (rows: [string, string][]) => { for (const [l, v] of rows) w.row([{ t: l, x: M, w: 300 }, { t: v, x: M + 310, w: A4.w - 2 * M - 310 }], 9); };
 

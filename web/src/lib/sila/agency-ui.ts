@@ -48,7 +48,7 @@ export const AG_SETTINGS_UI = {
 export const AG_AGENCY_UI = {
   allFiles: b("All files", "Все досье"),
   anyDate: b("Any date", "Любая дата"),
-  arrived: b("Arrived", "Прибыли"),
+  arrived: b("Arrived", "Прибыло"),
   arriving: b("Arriving", "Прибытие"),
   arriving2: b("Arriving", "Прибывают"),
   checked: b("Checked", "Проверено"),

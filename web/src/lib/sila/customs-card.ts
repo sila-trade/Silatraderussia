@@ -155,7 +155,7 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
   const arrived = hasArrived(s, now);
   const when = s.eta ? b(fmtDate(s.eta, "en"), fmtDate(s.eta, "ru")) : b("");
   return {
-    arrival: arrived ? { label: b("Arrived", "Прибыли"), value: when }
+    arrival: arrived ? { label: b("Arrived", "Прибыло"), value: when }
       : { label: b("Arrives", "Прибытие"), value: s.eta ? b(`${when.en} · ${relDays(s.eta, "en", now)}`, `${when.ru ?? when.en} · ${relDays(s.eta, "ru", now)}`) : when },
     docsIn: docsInWords(done, total),
     notice: notice === undefined ? b("Arrival date not known yet", "Дата прибытия еще не известна")

@@ -41,7 +41,7 @@ const TINTS = ["bg-ice-100 text-sea-600", "bg-ok-soft text-ok", "bg-mark-soft te
 /** Initials in a soft circle, the same tint for the same person or company everywhere. */
 export function Avatar({ id, name, className }: { id: string; name: Bi; className?: string }) {
   const { L } = useT();
-  const initials = initialsOf(L(name), true);
+  const initials = initialsOf(L(name));
   const tint = TINTS[parseInt(hash(id).slice(0, 6), 16) % TINTS.length];
   return <span aria-hidden className={cx("grid shrink-0 place-items-center rounded-full font-semibold", tint, className ?? "size-9 text-[12.5px]")}>{initials}</span>;
 }

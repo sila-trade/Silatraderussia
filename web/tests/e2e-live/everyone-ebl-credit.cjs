@@ -95,7 +95,7 @@ let t;
   };
 
   // ================================================================ the importer's bank: the credit from its link, then its account and papers
-  await t.shareWithBank(col, PW.colleague, fileId, { name: "Sberbank", email: "tradefinance@sberbank.example", ask: ["Letter of credit"] });
+  await t.shareWithBank(col, PW.colleague, fileId, { name: "ПАО Сбербанк", email: "tradefinance@sberbank.example", ask: ["Letter of credit"] });
   // (a bank not on Sila isn't e-mailed by Sila: the importer sends it the link from the file)
   const bankUrl = await t.bankLink(col, fileId, "tradefinance@sberbank.example");
   ok(!!bankUrl && !(await t.mailTo("tradefinance@sberbank.example")), "the importer has its bank's link to send it; Sila doesn't e-mail a bank that isn't on Sila");
@@ -103,7 +103,7 @@ let t;
   const BANK_PW = "volgacredit-tf-2026-w", SBANK_PW = "boc-foshan-2026-z", FWD_PW = "pearl-freight-2026-y", SUP_PW = "hongda-foshan-2026-v";
   // the eBL agreed passes through the banks under the credit, the issuing bank among them: it has its account on Sila
   // before it uploads the credit there
-  const ib = await openBank("the issuing bank", bkToken, "Sberbank", "Григорий Громов", "g.gromov@sberbank.example", BANK_PW);
+  const ib = await openBank("the issuing bank", bkToken, "Сбербанк", "Григорий Громов", "g.gromov@sberbank.example", BANK_PW);
   // (its account made, the bank signs as the person in its seat: its password)
   if (bkToken) await t.creditOnLink(ib, bkToken, BANK_PW, { number: "BB-ILC-26-005120", date: day(-2), bank: "ПАО Сбербанк", currency: "RUB", amount: 1536000, latest: day(10), expiry: day(30),
     calls: ["Commercial invoice", "Packing list", "Bill of lading"] });
@@ -217,7 +217,7 @@ let t;
   await nb.goto(`${B}/trade/`); await nb.waitForTimeout(1800);
   ok(T(/eBLs you hold\s*1/).test(await main(nb)) && T(/SPRF2610412/).test(await main(nb)) && T(/Nominated bank/).test(await main(nb)), "the nominated bank's desk lists the eBL it holds, as the credit's nominated bank");
   await nb.screenshot({ path: `${t.OUT}/credit-4-nominated-desk.png`, fullPage: true });
-  await pass(nb, SBANK_PW, "Sberbank", "BOC-FS-NEG-26-0412");
+  await pass(nb, SBANK_PW, "ПАО Сбербанк", "BOC-FS-NEG-26-0412");
   const atIb = await until(col, (st) => eblOf(st)?.ebl?.holder === issuing, 20000);
   ok(eblOf(atIb)?.ebl?.steps.at(-1)?.ref === "BOC-FS-NEG-26-0412", "the nominated bank presents it to the issuing bank under its own reference, signed");
   // the issuing bank examines the documents before the bill moves (UCP 600 Art. 14-16): it refuses them, holding them

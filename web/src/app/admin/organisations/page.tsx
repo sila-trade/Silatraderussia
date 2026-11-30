@@ -231,7 +231,7 @@ export default function Organisations() {
         <ul className="divide-y divide-line text-[13px]">
           {crew && Object.values(st.people).filter((p) => p.org === crew.id && !p.left).map((p) => (
             <li key={p.id} className="flex items-start justify-between gap-3 py-2.5">
-              <div className="min-w-0"><div className="font-medium">{L(p.name)}</div><div className="text-muted">{L(p.role)}{p.post && POSTS[p.post] ? ` · ${L(POSTS[p.post].name)}` : ""}</div><div className="ltr text-start text-[12px] text-faint">{p.email}</div></div>
+              <div className="min-w-0"><div className="font-medium">{L(p.name)}</div><div className="text-muted">{L(p.role)}{p.post && POSTS[p.post] ? ` · ${L(POSTS[p.post].customs)}` : ""}</div><div className="ltr text-start text-[12px] text-faint">{p.email}</div></div>
               {canRemovePersonAt(st, me.actor, crew.id, p.id) && (leaving === p.id
                 ? <span className="flex shrink-0 gap-3"><button onClick={() => setLeaving("")} className="font-medium text-muted">{say(AD_ORGANISATIONS_UI.keep)}</button><button onClick={() => { removePersonAt(me.actor, crew.id, p.id); setLeaving(""); }} className="font-medium text-bad">{say(AD_ORGANISATIONS_UI.removeAccess)}</button></span>
                 : <button onClick={() => setLeaving(p.id)} className="shrink-0 font-medium text-muted hover:text-bad">{say(AD_ORGANISATIONS_UI.remove)}</button>)}

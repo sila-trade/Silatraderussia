@@ -2,9 +2,9 @@ import { counted, msg, renderBi, inLang } from "./msg";
 import { fmtDate, fmtHome, fmtMoney, fmtNum } from "../format";
 import { HOME } from "./home";
 import { withVersion } from "./doc-words";
-import { inLangOf, listBi, termsIn, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
+import { inLangOf, listBi, lowerFirstRu, termsIn, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { CARRIAGE_TYPES, COUNTRY, docNamed, docOn, MODE, overland, PACKAGE_KINDS, paymentOf, POSTS, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { CARRIAGE_TYPES, COUNTRY, docNamed, docOn, MODE, MODE_CLASS, overland, PACKAGE_KINDS, paymentOf, POSTS, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agentRoleOf, containersOnly, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, SALE_CHECKS } from "./view";
@@ -257,9 +257,9 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       ...(overland(s.mode) && tr?.issuingBody?.en ? [{ k: tx("Carrier", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
     ],
     [
-      { k: tx("Mode of transport", "Вид транспорта на границе (гр. 25)"), v: L(MODE[s.mode]) },
+      { k: tx("Mode of transport", "Вид транспорта на границе (гр. 25)"), v: `${L(MODE_CLASS[s.mode].name)} · ${MODE_CLASS[s.mode].code}` },
       { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 19, 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
-      { k: `${tx("Transport document", "Транспортный документ")} (${L(MODE[s.mode])})`, v: tr?.number ?? "—", from: tr, id: true },
+      { k: `${tx("Transport document", "Транспортный документ")} (${tx(L(MODE[s.mode]), lowerFirstRu(ruOf(MODE_CLASS[s.mode].name)))})`, v: tr?.number ?? "—", from: tr, id: true },
       { k: s.mode === "sea" ? tx("Port of loading", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "Аэропорт отправления") : s.mode === "rail" ? tx("Station of departure", "Станция отправления") : tx("Place of loading", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
       { k: tx("Country of export", "Страна отправления (гр. 15)"), v: country(s.origin.from ?? s.origin.country) },
       { k: tx("Departure", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "Пока неизвестно"), from: tr },

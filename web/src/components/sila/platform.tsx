@@ -109,7 +109,7 @@ export function checkName(n: string, L: (b: Bi) => string) {
   return L(checkLabel(n));
 }
 
-export type Ops = { ok: boolean; at: string; checks: { name: string; ok: boolean; detail: string; }[] };
+export type Ops = { ok: boolean; at: string; checks: { name: string; ok: boolean; detail: Bi; }[] };
 
 /**
  * Everything Sila does by itself, by area (the rules and regulations it checks against, what it knows of every party,
@@ -136,7 +136,7 @@ export function System() {
   const row = (c: Ops["checks"][number], label = name(c.name)) => (
     <li key={c.name} className="flex items-start gap-3 px-5 py-3">
       {c.ok ? <CircleCheck className="mt-0.5 size-4 shrink-0 text-ok" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-bad" />}
-      <div className="min-w-0"><div className="text-[13.5px] font-semibold">{label}</div><div className="ltr text-start text-[12px] text-muted">{c.detail}</div></div>
+      <div className="min-w-0"><div className="text-[13.5px] font-semibold">{label}</div><div className="text-[12px] text-muted">{L(c.detail)}</div></div>
     </li>
   );
   return (

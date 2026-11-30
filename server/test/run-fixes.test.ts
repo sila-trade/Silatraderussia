@@ -240,7 +240,7 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
   it("the history of a file sent to customs before arrival says it goes starting with the supplier's invoice, not as if it were in (R20 on Test)", () => {
     const id = open();
     const ev = file(id).events.find((e) => /^To customs before arrival/.test(e.action.en))!;
-    expect(ev.action.en).toBe("To customs before arrival (Big Port of Saint Petersburg), starting with the supplier's invoice");
+    expect(ev.action.en).toBe("To customs before arrival (Baltic customs post (electronic declaration centre)), starting with the supplier's invoice");
   });
 
   it("a new version of a document the broker and customs had: the importer reads that they have the earlier version, which this replaces (R21 on Test, D269)", () => {

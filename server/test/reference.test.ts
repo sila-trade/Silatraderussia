@@ -256,11 +256,12 @@ describe("the import prices kept current", () => {
   it("the monitoring line goes red when a try has failed for a day, a price is over 45 days old, or nothing is tried", () => {
     const at = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString();
     const base = { priced: 36, none: 16, failing: 0, failing_since: null, oldest: at(10), tried: at(0.01), waiting: 0 };
-    expect(benchmarksCheck(base)).toMatchObject({ ok: true, detail: "36 products and origins priced, 16 with none on Comtrade, 0 failing, 0 not fetched yet; the oldest price answered 10 days ago" });
+    expect(benchmarksCheck(base)).toMatchObject({ ok: true, detail: { en: "36 products and origins priced, 16 with none on Comtrade, 0 failing, 0 not fetched yet; the oldest price answered 10 days ago",
+      ru: "С ценой пар «товар — происхождение»: 36, без цены в Comtrade: 16, с ошибкой: 0, еще не загружено: 0; самая старая цена получена: 10 дней назад" } });
     expect(benchmarksCheck({ ...base, failing: 1, failing_since: at(0.5) }).ok).toBe(true);
-    expect(benchmarksCheck({ ...base, failing: 1, failing_since: at(1.5) })).toMatchObject({ ok: false, detail: expect.stringMatching(/1 failing \(since 36 h ago\).*Comtrade has failed for over a day/) });
-    expect(benchmarksCheck({ ...base, oldest: at(46) })).toMatchObject({ ok: false, detail: expect.stringMatching(/over 45 days old/) });
-    expect(benchmarksCheck({ ...base, waiting: 3, tried: at(2) })).toMatchObject({ ok: false, detail: expect.stringMatching(/the job isn't running/) });
+    expect(benchmarksCheck({ ...base, failing: 1, failing_since: at(1.5) })).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/1 failing \(since 36 h ago\).*Comtrade has failed for over a day/) } });
+    expect(benchmarksCheck({ ...base, oldest: at(46) })).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/over 45 days old/) } });
+    expect(benchmarksCheck({ ...base, waiting: 3, tried: at(2) })).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/the job isn't running/) } });
     expect(benchmarksCheck({ ...base, waiting: 3 }).ok).toBe(true);
   });
 });

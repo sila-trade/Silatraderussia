@@ -31,7 +31,7 @@ afterAll(async () => { await close(); });
 
 describe("the admin told when a monitoring check goes red or comes back", () => {
   it("tells a change only: red when first seen, back to normal, and nothing while it stays as it was", () => {
-    const check = (ok: boolean): Check => ({ name: "reference:fx", ok, detail: "" });
+    const check = (ok: boolean): Check => ({ name: "reference:fx", ok, detail: { en: "" } });
     expect(changes([check(false)], {}, "t1").tell.map((c) => c.ok)).toEqual([false]);
     expect(changes([check(true)], {}, "t1").tell).toEqual([]);
     const red = changes([check(false)], {}, "t1").seen;
@@ -43,7 +43,7 @@ describe("the admin told when a monitoring check goes red or comes back", () => 
     // no exchange rates fetched: the check is red, and the admin hears it once
     expect(await alertOps(pool, config, jobs, () => {})).toContain("reference:fx");
     expect(await alertOps(pool, config, jobs, () => {})).toEqual([]);
-    expect(await told()).toEqual([{ title: "Needs attention: Exchange rates (Bank of Russia)", body: "never fetched: no duty estimates or value comparisons until it is" }]);
+    expect(await told()).toEqual([{ title: "Needs attention: Exchange rates (Bank of Russia)", body: "Never fetched: no duty estimates or value comparisons until it is" }]);
     // the bank's table comes in: back to normal
     await pool.query("insert into ref_fx_rates (day, currency, rub, source, fetched_at) select current_date::text, c, 0.3, 'Bank of Russia', now() from unnest(array['USD','EUR','GBP','SAR','AED','CNY','JPY','INR','TRY','CHF']) as c");
     expect(await alertOps(pool, config, jobs, () => {})).toEqual(["reference:fx"]);

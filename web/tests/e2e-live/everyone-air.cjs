@@ -153,7 +153,7 @@ let t;
     await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
     const asked2 = await main(col);
     // (its documents to send on lead the file; the payment step says what it is asked to pay, and opens the advice)
-    ok(T(/asks you to pay|^Pay .* for the documents$/).test(asked2) && money("RUB", 3696000).test(asked2), `presented, the importer sees the amount the bank's request asks (${asked2.split("\n").filter((l) => money("RUB", 3696000).test(l)).join(" / ")})`);
+    ok(T(/asks you to pay|^Pay .* for the documents$/m).test(asked2) && money("RUB", 3696000).test(asked2), `presented, the importer sees the amount the bank's request asks (${asked2.split("\n").filter((l) => money("RUB", 3696000).test(l)).join(" / ")})`);
     await col.getByRole("link", { name: T(/^Open the request$|^Open$/) }).first().click(); await col.waitForTimeout(1800);
     const set2 = await main(col);
     ok(T(/presented \{x\} to you/).test(set2) && /\b3\s/.test(set2) && T(/Commercial invoice/).test(set2), "the importer opens the documents presented to it");

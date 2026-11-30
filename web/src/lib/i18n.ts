@@ -227,10 +227,15 @@ export const enDays = (n: number) => (n === 1 ? "1 day" : `${n} days`);
 export const enDocs = (n: number) => (n === 1 ? "1 document" : `${n} documents`);
 /** Text as it is copied out of Sila (into the customs system, say): without any direction marks a pasted text carried. */
 export const plainText = (s: string) => s.replace(/[\u200E\u200F\u2066-\u2069]/g, "");
-/** A name's initials for its avatar: the first letters of its first two words, without direction marks; with `article`,
- * a leading "Al-" left out. Every avatar takes its letters here. */
-export const initialsOf = (name: string, article = false) =>
-  plainText(name).split(/\s+/).map((w) => (article ? w.replace(/^Al-/, "") : w)).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+/** A company's legal form where it leads its name ("ООО «Балтика Фудс Трейдинг»", "ПАО Сбербанк"). */
+const LEGAL_FORM = /^(ООО|ОАО|ЗАО|ПАО|НАО|АО|ИП|ГУП|МУП|ФГУП|АНО)$/;
+/** A name's initials for its avatar: the first letters of its first two words, without direction marks, quote marks or the
+ * legal form that leads a company's name ("ООО «Балтика Фудс Трейдинг»": "БФ"). Every avatar takes its letters here. */
+export const initialsOf = (name: string) => {
+  const words = plainText(name).replace(/[«»"“”„]/g, " ").split(/\s+/).filter(Boolean);
+  const own = words.slice(words.findIndex((w) => !LEGAL_FORM.test(w)) >>> 0);
+  return (own.length ? own : words).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+};
 /** A sentence that ends on a name ending in a full stop ("Pvt. Ltd.", "Co., Ltd.") keeps one full stop, not two. */
 // (a stop after an amount whose currency ends in its own, "1 250 руб.", with a direction mark between them, is one stop too)
 export const tidy = (s: string) => s.replace(/(?<!\.)\.([\u200e\u200f\u2066-\u2069]*)\.(?!\.)(?=[\s"'”)]|$)/g, ".$1").replace(/([.!?])(["'”»])\./g, "$1$2");

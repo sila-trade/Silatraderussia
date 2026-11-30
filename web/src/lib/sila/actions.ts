@@ -796,7 +796,7 @@ export const fileHref = (ws: Ws, id: string) => (ws === "broker" ? `/broker/file
 function reachCustoms(st: State, s: Shipment, docs: Bi) {
   if (s.customs.reachedAt) return;
   s.customs.reachedAt = now();
-  notify(st, "customs", CUSTOMS, msg("notice.reachCustoms.1"), msg("notice.reachCustoms.2", { part2: { text: fileLine(s) }, part3: { text: POSTS[s.post].name }, docs: { text: docs } }),
+  notify(st, "customs", CUSTOMS, msg("notice.reachCustoms.1"), msg("notice.reachCustoms.2", { part2: { text: fileLine(s) }, part3: { text: POSTS[s.post].customs }, docs: { text: docs } }),
     `/customs/pack/?id=${s.id}`, { post: s.post });
 }
 
@@ -1581,7 +1581,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   // a waybill carries no title: one naming the importer as consignee lets the goods go to it whatever the banks hold
   // (URC 522, Art. 10(a)): kept on the file for the sale's parties and banks, like a telex release
   if (WAYBILLS.includes(type) && throughBanks(s) && !!doc.consignee && doc.consignee === s.importer)
-    goneAhead(st, s, a, "consigned", [flag("consigned_to_buyer", `The ${lowerFirst(docOn(s, type).en)} names ${orgName(st, s.importer).en} as consignee: the goods are delivered to it without the banks`, `В документе «${ruOf(docOn(s, type))}» грузополучателем указан ${ruOf(orgName(st, s.importer))}: товары выдаются ему без участия банков`)], type);
+    goneAhead(st, s, a, "consigned", [flag("consigned_to_buyer", `The ${lowerFirst(docOn(s, type).en)} names ${orgName(st, s.importer).en} as consignee: the goods are delivered to it without the banks`, `В документе «${lowerFirstRu(ruOf(docOn(s, type)))}» грузополучателем указана компания ${ruOf(orgName(st, s.importer))}: товары выдаются ей без участия банков`)], type);
   if (!s.docs.includes(doc.id)) s.docs.push(doc.id);
   // a bank's paper, or one only the credit calls for, is the sale's and its banks': marked so, and with its kind
   const banks = BANK_DOCS.includes(type) || type === "BOE" || it.addedBy === "credit" ? "banks" as const : undefined;
@@ -4904,7 +4904,7 @@ export function setCollectionTerms(st: State, a: Actor, shipId: string, terms: {
   const s = ship(st, shipId);
   need(s.payment === "cad" && actsAsSeller(st, s, a), "not_seller", "Only the seller gives its collection instruction", "Инкассовое поручение дает только продавец");
   need(!proformaPending(s), "wait_for_proforma", "Send your proforma invoice first: the collection instruction goes with your shipping documents, once the deal stands", "Сначала направьте проформу-инвойс: инкассовое поручение идет с отгрузочными документами после заключения сделки");
-  need(!!s.bank, "no_bank", `The collection instruction names the collecting bank: ${st.orgs[s.importer]?.name ?? "the importer"} names it first`, `Инкассовое поручение указывает инкассирующий банк: сначала его называет ${st.orgs[s.importer] ? ruOf(st.orgs[s.importer].name) : "импортер"}`);
+  need(!!s.bank, "no_bank", `The collection instruction names the collecting bank: ${st.orgs[s.importer]?.name.en ?? "the importer"} names it first`, `Инкассовое поручение указывает инкассирующий банк: сначала его называет ${st.orgs[s.importer] ? `компания ${ruOf(st.orgs[s.importer].name)}` : "импортер"}`);
   need(canSetCollectionTerms(st, s, a), "not_now", "Only the seller gives its collection instruction, before its documents go for collection", "Инкассовое поручение дает только продавец — до отправки документов на инкассо");
   const account = terms.account.trim().slice(0, 80);
   need(account, "no_account", "Give the account the proceeds are paid to", "Укажите счет для зачисления выручки");
@@ -5438,7 +5438,7 @@ function shareOpened(st: State, s: Shipment, a: Actor) {
   s.customs = { ...s.customs, shared: true, sharedAt: now(), sharedBy: a.person };
   delete s.customs.shareOnAccept;
   // (customs sees it from the supplier's invoice on: "starting with", never as if it were in)
-  addEvent(s, now(), renderBi(msg("history.shareOpened.1", { name: { text: POSTS[s.post].name } })), nameOf(st, a), "gov");
+  addEvent(s, now(), renderBi(msg("history.shareOpened.1", { name: { text: POSTS[s.post].customs } })), nameOf(st, a), "gov");
 }
 
 /** The shipments an appointment waits on: the importer's open files sent to this broker for its answer. */
@@ -6248,7 +6248,7 @@ export function addMember(st: State, a: Actor, m: NewMember): string | undefined
     const licence = ws === "broker" ? m.licence?.trim() || undefined : undefined;
     const title = m.title?.trim();
     const p: Person = { id, org: a.org, name, email: m.email.trim(), invited: now(),
-      role: title ? { en: title } : ws === "customs" && by.post ? b(`Officer · ${POSTS[by.post].name.en}`, `Должностное лицо · ${ruOf(POSTS[by.post].name)}`) : b(""),
+      role: title ? { en: title } : ws === "customs" && by.post ? b(`Officer · ${POSTS[by.post].customs.en}`, `Должностное лицо · ${ruOf(POSTS[by.post].customs)}`) : b(""),
       admin: ws === "customs" ? undefined : m.admin || undefined, licence, post: ws === "customs" ? by.post : undefined };
     st.people[id] = p;
     if (licence) checkLicence(st, p);
@@ -6366,7 +6366,7 @@ export function addPersonAt(st: State, a: Actor, org: string, m: NewMember & { p
   // (another seat on a company's own team is no one's head: the title it is given, if any)
   const team = o.kind === "trading" || o.kind === "broker";
   st.people[id] = { ...(desk ?? {}), id, org, name, email: m.email.trim(), invited: now(), admin: true,
-    role: title ? { en: title } : team ? b("") : o.kind === "customs" ? (m.post ? b(`Head of post · ${POSTS[m.post].name.en}`, `Начальник поста · ${ruOf(POSTS[m.post].name)}`) : b("Head · Pre-arrival desk, all posts", "Начальник · Отдел предварительного контроля, все посты")) : b("Head", "Начальник"),
+    role: title ? { en: title } : team ? b("") : o.kind === "customs" ? (m.post ? b(`Head of post · ${POSTS[m.post].customs.en}`, `Начальник поста · ${ruOf(POSTS[m.post].customs)}`) : b("Head · Pre-arrival desk, all posts", "Начальник · Отдел предварительного контроля, все посты")) : b("Head", "Начальник"),
     post: o.kind === "customs" ? m.post : undefined };
   delete st.people[id].unnamed;
   // the company hears that someone was added to its team other than by its own admins
@@ -6861,7 +6861,7 @@ export function recordBrief(st: State, _a: Actor | null, post: string, month: st
   if (st.briefs.some((x) => x.id === id)) return id;
   st.briefs.unshift({ id, post, month, at: now(), figures, pdf });
   const customs = Object.values(st.orgs).find((o) => o.kind === "customs");
-  const where = POSTS[post].name;
+  const where = POSTS[post].customs;
   for (const p of Object.values(st.people)) {
     if (!customs || p.org !== customs.id || !isAdmin(p) || (p.post && p.post !== post)) continue;
     notify(st, "customs", customs.id, msg("notice.recordBrief.1", { month: { text: { en: monthName(month) } } }),

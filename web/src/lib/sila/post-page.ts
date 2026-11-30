@@ -24,7 +24,7 @@ export function postPage(st: State, post: string) {
   });
   return {
     data: { notice, rules: rules.length },
-    title: b(postSettingsWords(POSTS[post].name.en).en, ruOf(postSettingsWords(ruOf(POSTS[post].name)))),
+    title: b(postSettingsWords(POSTS[post].customs.en).en, ruOf(postSettingsWords(ruOf(POSTS[post].customs)))),
     sub: b("Your notice before arrival, and the document rules that apply here: written from the law each cites, the same at every post", "Ваше уведомление до прибытия и правила для документов, действующие здесь: они составлены по закону, на который ссылается каждое, и одинаковы на всех постах"),
     notice: notice ? b("Files sent later are flagged.", "Досье, направленные позже, отмечаются.") : b("None set: no file is flagged as sent late.", "Не задано: ни одно досье не отмечается как направленное с опозданием."),
     layers,

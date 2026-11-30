@@ -134,7 +134,7 @@ export function paymentStepWords(st: State, s: Shipment, org: string, nowIso: st
     if (said?.pay) return { text: (da ? undefined : financedWords(s, bank, said)) ?? (da ? b(`You marked the draft accepted on ${fmtDate(said.on ?? said.at, "en")}. ${upperFirst(bank.en)} releases the documents`, `Вы отметили тратту акцептованной ${fmtDate(said.on ?? said.at, "ru")}. ${upperFirst(ruOf(bank))} выдает документы`)
       : b(`You marked it paid on ${fmtDate(said.on ?? said.at, "en")}. ${upperFirst(bank.en)} releases the documents once it has the funds`, `Вы отметили оплату ${fmtDate(said.on ?? said.at, "ru")}. ${upperFirst(ruOf(bank))} выдает документы после поступления средств`)) };
     if (!adviceOf(last) && act.kind === "presented") return { text: renderBi(msg("lead.planOf.164", { owns: { text: bank, owns: true }, requestName: { text: requestName(s) } })) };
-    if (act.kind === "unpaid") { const n = actTo(actName(s, act.kind), "importer"); return { text: fragment(msg("guide.paymentStepWords.9", { bank: { text: bank }, n: { text: n }, ref: { code: `${refIn(act.ref)}` } })) }; }
+    if (act.kind === "unpaid") { const n = actTo(actName(s, act.kind), "importer"); return { text: fragment(msg("guide.paymentStepWords.9", { bank: { text: bank }, n: { text: n, noun: true }, ref: { code: `${refIn(act.ref)}` } })) }; }
     if (said) return { text: da ? b("You refused to accept the draft", "Вы отказались акцептовать тратту") : b("You refused the documents", "Вы отказались от документов") };
     // what the bank asks, and for how much, once: here unless the step at the top of the file says it
     const adv = adviceOf(last), due = adv ? { amount: adv.amount, currency: adv.currency } : collectionDueOf(st, last);
@@ -142,7 +142,7 @@ export function paymentStepWords(st: State, s: Shipment, org: string, nowIso: st
   }
   // (the bank reading it is "you": its own acts need no name; and the importer or the seller its act names reads "you")
   const mine = org === s.bank, reader = org === s.importer ? "importer" as const : org === s.exporter ? "seller" as const : undefined;
-  if (act) { const n = actTo(actName(s, act.kind, actsOf(last)), reader); return { text: fragment(msg("guide.paymentStepWords.13", { mine: { key: mine ? "yes" : "no" }, bank: { text: bank }, n: { text: n }, ref: { code: `${refIn(act.ref)}` } })) }; }
+  if (act) { const n = actTo(actName(s, act.kind, actsOf(last)), reader); return { text: fragment(msg("guide.paymentStepWords.13", { mine: { key: mine ? "yes" : "no" }, bank: { text: bank }, n: { text: n }, inside: { text: n, noun: true }, ref: { code: `${refIn(act.ref)}` } })) }; }
   const w = mine ? toBankYou(s) : toBank(s, bank);
   return { text: fragment(msg("guide.paymentStepWords.11", { w: { text: w }, presentedAt: { date: presentedOn(last)! } })) };
 }

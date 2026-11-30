@@ -246,6 +246,12 @@ export const DECL_STATE: Record<DeclState, { label: Bi; tone: Tone }> = {
 };
 
 export const MODE: Record<Mode, Bi> = { sea: b("Sea", "Море"), air: b("Air", "Воздух"), land: b("Land", "Автодорога"), rail: b("Rail", "Железная дорога") };
+/** The mode at the border in the EAEU's classifier of modes of transport (Решение КТС № 378, приложение 3), as the
+ * declaration's box 25 states it: its name and code. */
+export const MODE_CLASS: Record<Mode, { code: string; name: Bi }> = {
+  sea: { code: "10", name: b("Sea transport", "Морской транспорт") }, rail: { code: "20", name: b("Rail transport", "Железнодорожный транспорт") },
+  land: { code: "30", name: b("Road transport", "Автодорожный транспорт") }, air: { code: "40", name: b("Air transport", "Воздушный транспорт") },
+};
 /** How the goods travel, as a route says it: by sea to a port abroad and on by truck under one multimodal bill is "Sea and
  * land", never "Land" alone; the mode at the border, as the declaration states it, stays the file's (MODE). Manual run
  * 8, M119: the supplier's order read "Land from China to Zabaikalsk border". */

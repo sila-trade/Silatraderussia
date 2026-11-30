@@ -109,7 +109,7 @@ function Workspaces() {
                 <div className="-mt-2 mb-3">
                   <label htmlFor="ws-post" className={label}>{lang === "ru" ? "Пост" : "Post"}</label>
                   <Select id="ws-post" value={post} onChange={(e) => setPost(e.target.value)} className={field}>
-                    {POST_HEADS.map((h) => <option key={h.person} value={h.person}>{h.post ? L(POSTS[h.post].name) : lang === "ru" ? "Все посты (проверка до прибытия)" : "Every post (pre-arrival desk)"}</option>)}
+                    {POST_HEADS.map((h) => <option key={h.person} value={h.person}>{h.post ? L(POSTS[h.post].customs) : lang === "ru" ? "Все посты (проверка до прибытия)" : "Every post (pre-arrival desk)"}</option>)}
                   </Select>
                 </div>
               )}

@@ -49,7 +49,7 @@ export function customsCardWords(st: Pick<State, "orgs" | "docs">, s: Shipment, 
   return {
     status: canShare ? undefined : atCustoms(s) ? b("Sent to customs", "Направлено в таможню") : sharedWithCustoms(s) ? renderBi(msg("fileWords.customsCardWords.1", { set: { text: set } })) : b("Not sent to customs", "Не направлено в таможню"),
     // (the review before arrival said while it can still come)
-    post: post.pilot && !arrived ? fragment(msg("fileWords.customsCardWords.2", { post: { text: post.name } })) : post.name,
+    post: post.pilot && !arrived ? fragment(msg("fileWords.customsCardWords.2", { post: { text: post.customs } })) : post.customs,
     viewed: last ? b(`${countOf("time", views.length).en}, last ${relDays(last, "en", now)}`, `${ruOf(countOf("time", views.length))}, последний раз ${relDays(last, "ru", now)}`) : b("not yet", "еще нет"),
     // an agency gets the file at its own milestone, later than the post: when, for each one it hasn't reached
     agencyWhen: sharedWithCustoms(s) ? agencies.filter((o) => !customsSide(s).agencies?.includes(o.id)).map(agencyWhen) : [],

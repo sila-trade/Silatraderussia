@@ -65,7 +65,7 @@ export function LocationPicker({ st, value, onChange, count }: { st: State; valu
       <span className="shrink-0">{say(CUSTOMS_UI.location)}</span>
       <Select aria-label={say(CUSTOMS_UI.location)} value={value} onChange={(e) => onChange(e.target.value)} className={cx(field, "w-auto min-w-0 py-2 text-fg")}>
         <option value="all">{say(CUSTOMS_UI.allPosts)} ({n(ALL_POSTS)})</option>
-        {ALL_POSTS.map((p) => <option key={p} value={p}>{L(POSTS[p].name)} ({n([p])})</option>)}
+        {ALL_POSTS.map((p) => <option key={p} value={p}>{L(POSTS[p].customs)} ({n([p])})</option>)}
       </Select>
     </label>
   );

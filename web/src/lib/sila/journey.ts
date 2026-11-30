@@ -26,7 +26,7 @@ export function journeySteps(st: Pick<State, "docs">, s: Shipment, now: number):
   const steps: JourneyStep[] = [
     { label: b("Opened", "Открыто"), at: s.createdAt, done: true },
     { label: shipped ? b("Shipped", "Отгружено") : departurePassed(s.etd, now) ? b("Due to ship", "Срок отгрузки") : b("Ships", "Отгрузка"), at: s.etd, done: shipped, late: !shipped && departurePassed(s.etd, now) },
-    { label: arrived ? b("Arrived", "Прибыли") : b("Arrives", "Прибытие"), at: arrivedOn, done: arrived },
+    { label: arrived ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), at: arrivedOn, done: arrived },
     // (named as a step until it happens, so it never reads as a status the file hasn't reached)
     { label: declared ? stageName(s, "declared") : b("Declaration", "Декларация"),
       at: declared ? (releaseOf(s) ? releaseOf(s)!.on : declStage(s) === "approved" ? d.approvedAt : d.filedAt ?? d.approvedAt) : undefined, done: declared },

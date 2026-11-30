@@ -302,7 +302,7 @@ function Account({ me }: { me: Me }) {
                 const p = me.st.people[x.person];
                 return (
                   <button key={x.person} onClick={() => { chooseWorkspace("customs", x.org, x.person); setOpen(false); router.push("/customs/"); }} className={row}>
-                    <span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.post ? L(POSTS[p.post].name) : say(SHELL_UI.everyPostPreArrivalDesk)}</span><span className="block truncate text-[12px] text-muted">{L(p.name)}</span></span>
+                    <span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.post ? L(POSTS[p.post].customs) : say(SHELL_UI.everyPostPreArrivalDesk)}</span><span className="block truncate text-[12px] text-muted">{L(p.name)}</span></span>
                     {p.post === me.person.post && <Check className="size-4 text-sea-500" />}
                   </button>
                 );

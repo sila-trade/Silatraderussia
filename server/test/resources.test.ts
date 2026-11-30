@@ -72,11 +72,11 @@ describe("what one caller can make the server hold", () => {
     } finally { await app.close(); app = was; }
     const full = (await opsStatus(pool, tight, jobs)).checks.find((c) => c.name === "storage")!;
     expect(full.ok).toBe(false);
-    expect(full.detail).toMatch(/ of 1 MB \(\d+%\).*Full: uploads have stopped/);
+    expect(full.detail).toMatchObject({ en: expect.stringMatching(/ of 1 MB \([\d,]+%\).*Full: uploads have stopped/), ru: expect.stringMatching(/ МБ из 1 МБ \([\d\u00a0\u202f ]+ %\).*Хранилище заполнено: загрузка остановлена/) });
     // with the plan's storage unknown, it says so, and the admin's figures stand
     const open = (await opsStatus(pool, config, jobs)).checks.find((c) => c.name === "storage")!;
     expect(open.ok).toBe(true);
-    expect(open.detail).toMatch(/^\d+ MB; uploads \d+ MB in \d+ files; the plan's limit isn't set/);
+    expect(open.detail.en).toMatch(/^\d+ MB; uploads \d+ MB in \d+ files; the plan's limit isn't set/);
     const s = new Browser(); s.link = "t-0412";
     expect((await s.call("POST", "/api/blobs", Buffer.from("%PDF-1.7\n% plain\n%%EOF\n"), { "content-type": "application/pdf" })).statusCode).toBe(201);
   });

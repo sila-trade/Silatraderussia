@@ -40,7 +40,8 @@ export function blIssueWords(st: Pick<State, "orgs" | "docs">, s: Shipment & { b
   const issued = issuedBillDoc(st, s), holderNow = isEbl(issued) ? short(st, eblHolderOf(issued)) : undefined;
   const asker = issued ? st.orgs[eblHolderOf(issued) ?? ""]?.short : undefined;
   const lastNote = bl.notes[bl.notes.length - 1];
-  const issuedAs = { ebl: bl.toOrder ? "as an eBL to order" : "as a straight eBL", swb: "as a sea waybill", paper: "on paper" }[bl.kind ?? "ebl"];
+  const issuedAs = { ebl: bl.toOrder ? b("as an eBL to order", "как ордерный электронный коносамент") : b("as a straight eBL", "как именной электронный коносамент"),
+    swb: b("as a sea waybill", "как морская накладная"), paper: b("on paper", "на бумаге") }[bl.kind ?? "ebl"];
   return {
     // the eBL passes only between verified companies: its issuer, and the shipper it is issued to
     eblBlocked: !eblReady(st, org) ? b("Sila is still verifying your company", "Sila еще проверяет вашу компанию")
@@ -48,7 +49,7 @@ export function blIssueWords(st: Pick<State, "orgs" | "docs">, s: Shipment & { b
     status: stage === "checking" ? renderBi(msg("blWords.blIssueWords.2", { shipper: { text: shipper } }))
       : stage === "changes" ? fragment(msg("blWords.blIssueWords.3", { shipper: { text: shipper }, text: { code: `${lastNote?.text ?? ""}` }, lastNote: { key: lastNote ? "yes" : "no" } }))
       : stage === "approved" ? fragment(msg("blWords.blIssueWords.4", { shipper: { text: shipper } }))
-      : stage === "issued" ? b(`Issued ${issuedAs} on ${fmtDate(issued?.at ?? "", "en")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Surrendered to ${holderNow.en} for delivery.` : ` Held by ${holderNow.en}.`) : ""}`, `Выпущен ${issuedAs} ${fmtDate(issued?.at ?? "", "ru")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Сдан ${ruOf(holderNow)} для выдачи груза.` : ` Держатель: ${ruOf(holderNow)}.`) : ""}`)
+      : stage === "issued" ? b(`Issued ${issuedAs.en} on ${fmtDate(issued?.at ?? "", "en")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Surrendered to ${holderNow.en} for delivery.` : ` Held by ${holderNow.en}.`) : ""}`, `Выпущен ${ruOf(issuedAs)} ${fmtDate(issued?.at ?? "", "ru")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Сдан компании ${ruOf(holderNow)} для выдачи груза.` : ` Держатель: ${ruOf(holderNow)}.`) : ""}`)
       : amending ? b(`${asker?.en ?? "The holder"} asked for this change${billAmendAsked(s) ? `: "${billAmendText(s)!.replace(/[.\s]+$/, "")}."` : "."} Make it below and reissue the eBL as version ${billVersion(s) + 1}, or decline it and say why.`, `${asker ? ruOf(asker) : "Держатель"}: запрошено это изменение${billAmendAsked(s) ? `: «${billAmendText(s)!.replace(/[.\s]+$/, "")}».` : "."} Внесите его ниже и выпустите eBL повторно как версию ${billVersion(s) + 1} или откажите, указав причину.`)
       : b(`Draft${bl.source === "pdf" ? ", read from your PDF" : ""}. Check it, add the vessel, containers and seals, then send it to ${shipper.en} to check.`, `Проект${bl.source === "pdf" ? ", считанный из вашего PDF" : ""}. Проверьте его, добавьте судно, контейнеры и пломбы, затем отправьте ${ruOf(shipper)} на проверку.`),
     amendTitle: renderBi(msg("blWords.blIssueWords.5", { billOn: { text: billOn(s) } })),

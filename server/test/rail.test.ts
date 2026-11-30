@@ -67,7 +67,7 @@ describe("a file by rail", () => {
     // (the note's container: boxes 19 and 31; wagons would be box 18's, Решение КТС № 257)
     expect(rows.find((r) => r.k === "Containers")?.v).toBe("TGHU1234567");
     expect(rows.some((r) => r.k === "Wagons")).toBe(false);
-    expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Rail");
+    expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Rail transport · 20");
     expect(rows.some((r) => r.k === "Delivery order")).toBe(false);
     expect(file(id).refs.smgs).toBe("SMGS-2026-771");
     expect(runChecks(st, file(id)).find((c) => c.key === "consignee")?.state).not.toBe("fail");

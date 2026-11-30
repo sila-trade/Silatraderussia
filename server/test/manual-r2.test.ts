@@ -81,8 +81,10 @@ describe("run 1: the line's request names who asks what (R1-F3)", () => {
 });
 
 describe("run 1: an avatar's letters (R1-F4)", () => {
-  it("a name set apart by direction marks is \"NE\", never \"E\"", () => {
+  it("a name set apart by direction marks is \"NE\", never \"E\"; a company's legal form and quotes are no letters of its name", () => {
     expect(initialsOf("\u2068Ningbo Everbright Lighting Co., Ltd.\u2069")).toBe("NE");
-    expect(initialsOf("Oazis Customs Clearance", true)).toBe("OC");
+    expect(initialsOf("Oazis Customs Clearance")).toBe("OC");
+    expect(initialsOf("ООО «Балтика Фудс Трейдинг»")).toBe("БФ");
+    expect(initialsOf("ПАО Сбербанк")).toBe("С");
   });
 });

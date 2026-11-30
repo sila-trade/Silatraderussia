@@ -181,7 +181,7 @@ stage("breakers", async (k) => {
     // Mayak pays through the bank, outside Sila, and marks the request paid; the bank confirms the funds in its own
     // system and records the release under its reference
     await go(fan, `/trade/shipment/?id=${id}`, 1800);
-    { const m = await main(fan); ok(T(/asks you to pay|^Pay .* for the documents$/).test(m) && money("RUB", 3293600).test(m), `presented, Mayak reads what the bank's request asks (${m.split("\n").filter((l) => money("RUB", 3293600).test(l)).join(" / ")})`); }
+    { const m = await main(fan); ok(T(/asks you to pay|^Pay .* for the documents$/m).test(m) && money("RUB", 3293600).test(m), `presented, Mayak reads what the bank's request asks (${m.split("\n").filter((l) => money("RUB", 3293600).test(l)).join(" / ")})`); }
     await fan.getByRole("link", { name: T(/^Open the request$|^Open$/) }).first().click(); await fan.waitForTimeout(1800);
     await fan.getByRole("button", { name: T(/^Mark it paid$/) }).click();
     await fan.getByRole("button", { name: T(/^Confirm$/) }).click();
