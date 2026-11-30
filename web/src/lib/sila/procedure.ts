@@ -306,10 +306,10 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       const held = (code: string, fact: Bi, then: Bi) => out.push(optional ? { ...flag(code, fact.en, ruOf(fact)), fact }
         : { ...blocker(code, `${fact.en}. ${then.en}`, `${ruOf(fact)}. ${ruOf(then)}`), fact });
       if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) held("not_released", { en: `The ${lower(it.label.en)} is in, and ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} still has to send it to you`, ru: `Документ «${ruOf(it.label)}» получен, и ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))} еще должен направить его вам` },
-        { en: "Approve the declaration once you have it", ru: "Утвердите декларацию, когда получите его" });
+        { en: "Approve the declaration once you have it", ru: "Подпишите декларацию, когда получите его" });
       else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `Документ «${ruOf(it.label)}» ждет, пока ${ruOf(owner)} подтвердит прочитанное Sila`));
       else if (!rowChecked(it)) held("missing", { en: `${it.owner === a.org ? "You haven't" : `${upperFirst(owner.en)} hasn't`} sent the ${lower(it.label.en)} yet`, ru: `${it.owner === a.org ? "Вы еще не направили" : `${upperFirst(ruOf(owner))} еще не направила`} документ «${ruOf(it.label)}»` },
-        { en: "Approve the declaration once it is in", ru: "Утвердите декларацию после его поступления" });
+        { en: "Approve the declaration once it is in", ru: "Подпишите декларацию после его поступления" });
       for (const x of out.slice(n)) x.on = it.key;
     }
     // a plain error a check found (the invoice doesn't add up, another consignee, a document used on another file, a
@@ -322,7 +322,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       out.push({ ...blocker("plain_error", back
         ? `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}. Approve the declaration once it is in`
         : c.detail.en, back
-        ? `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}». Утвердите декларацию после его поступления`
+        ? `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}». Подпишите декларацию после его поступления`
         : ruOf(c.detail)), check: c.key,
         ...(back ? { fact: { en: `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}`, ru: `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}»` } } : {}) });
     }

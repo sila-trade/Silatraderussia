@@ -5,6 +5,7 @@ import { outOfOrder, unrecorded } from "@core/procedure";
 import { namedAs, signatoriesOf, validInn, validLei, validOgrn } from "@core/parties";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
+import { withEnv } from "@core/env";
 
 // The record held to the procedure, in memory (the database lane holds it on the database too: procedure.test.ts): a
 // step on record before its time is found, by what the record holds and when; the rules read in the release's order,
@@ -34,6 +35,21 @@ describe("the record held to the procedure", () => {
     s.wentAhead = [{ step: "prepare", at: new Date().toISOString(), org: s.broker!, by: "p-kozlova", open: [] }];
     expect(codes(unrecorded(st))).not.toContain("prepared_without");
     expect(codes(unrecorded(st))).toContain("dates_order");
+  });
+
+  it("an agency's decision noted before the goods were here is found, where agencies are on Sila (env.ts agencies)", () => {
+    withEnv({ agencies: true }, () => {
+      const st = scenarioState("demo");
+      const s = st.shipments.find((x) => x.id === "SF-26-0353")!;
+      s.etd = new Date(Date.now() - 2 * 86_400_000).toISOString(); s.eta = new Date(Date.now() + 5 * 86_400_000).toISOString();
+      for (const i of s.checklist) if (i.type === "DO") { i.doc = undefined; i.state = "to_submit"; }
+      s.agencies = { rsn: { views: [], outcome: { kind: "released", ref: "RSN-REL-9", by: "p-belova", at: new Date().toISOString() } } };
+      const codes = () => [...new Set(outOfOrder(st).filter((x) => x.shipment === s.id).map((x) => x.code))];
+      expect(codes()).toContain("outcome_before_arrival");
+      // (the goods here, their arrival come: nothing out of order in it)
+      s.eta = new Date(Date.now() - 86_400_000).toISOString();
+      expect(codes()).not.toContain("outcome_before_arrival");
+    });
   });
 });
 

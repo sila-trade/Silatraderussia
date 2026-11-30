@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { agencyLive, agencyPlans, deciders, deskTab, lineRisk, planMeaning, refusals, suggestPath } from "@core/agency";
+import { agencyLive, agencyPlans, bookingKind, deciders, deskTab, lineRisk, needsBooking, planMeaning, refusals, suggestPath } from "@core/agency";
 import { resetEnv, setEnv } from "@core/env";
 import { planFor } from "@core/plan";
 import { seed } from "@core/seed";
@@ -61,6 +61,14 @@ describe("Rosselkhoznadzor: the plan for the goods", () => {
     expect(planMeaning(rsn(), "sample").en).toMatch(/^Samples go to the lab/);
     expect(planMeaning(rsn(), "inspection").en).toMatch(/inspected at the point of entry/);
     expect(planMeaning(rsn(), "quarantine").en).toMatch(/quarantine/);
+  });
+
+  it("what each plan books: samples a sampling, the others an inspection; documents alone, a booking only where the body books one", () => {
+    expect(["sample", "inspection", "quarantine"].map((p) => bookingKind(p as never))).toEqual(["sample", "inspection", "inspection"]);
+    expect(needsBooking(rsn(), "sample")).toBe(true);
+    expect(needsBooking(rsn(), "documents")).toBe(true);
+    // (a body with no desk of its own: as the default, it books)
+    expect(needsBooking({ id: "x" } as Org, "documents")).toBe(true);
   });
 });
 
