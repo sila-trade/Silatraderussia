@@ -2,9 +2,8 @@
 // importer's colleague opens a sea file paid by letter of credit, with a supplier and a forwarder abroad, neither on
 // Sila. The supplier sends its documents; the forwarder drafts the house bill in Sila, the supplier approves it, and it
 // is issued on paper (a credit's bill travels through the banks); the importer asks its bank for the credit through a
-// link, the bank uploads it there, and the importer shares the shipping documents with it; Minpromtorg checks and plans before
-// arrival; the forwarder, as the agent at Saint Petersburg, sends the delivery order; the clerk prepares and the authorised signatory
-// approves the declaration, Sila's last step; customs sees it. Each party works on its own screens.
+// link, the bank uploads it there, and the importer shares the shipping documents with it; the forwarder, as the agent at Saint Petersburg, sends the delivery order; the clerk prepares and the authorised signatory
+// signs the declaration, Sila's last step; customs sees it. Each party works on its own screens.
 // BASE=http://localhost:8080 node tests/e2e-live/everyone.cjs
 const { T, K } = require("./ru.cjs");
 const { start } = require("./lib.cjs");
@@ -98,7 +97,7 @@ let t;
   const sent = await until(col, (st) => ["BW-INV-26-0117", "BW-PL-26-0117", "CCPIT-NB-26-77310"].every((n) => Object.values(st.docs).some((d) => d.number === n)));
   const s1 = sent.shipments.find((x) => x.id === fileId);
   ok(["INV", "PL", "COO"].every((ty) => s1.checklist.find((i) => i.type === ty)?.state === "checked"), `the supplier's three documents are in and checked (${s1.checklist.filter((i) => ["INV", "PL", "COO"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
-  // they reach the importer first (docs/adr/0014): the broker, customs and Minpromtorg see them once the importer releases them
+  // they reach the importer first (docs/adr/0014): the broker and customs see them once the importer releases them
   const supplierDocs = ["BW-INV-26-0117", "BW-PL-26-0117", "CCPIT-NB-26-77310"];
   const brk0 = await state(brk);
   ok(!supplierDocs.some((n) => Object.values(brk0?.docs ?? {}).some((d) => d.number === n)) && brk0?.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "INV")?.held, "the broker doesn't see them yet: they are with the importer");
@@ -108,7 +107,7 @@ let t;
   const forBroker = ["BW-INV-26-0117", "BW-PL-26-0117"];
   const rel1 = await until(brk, (st) => forBroker.every((n) => Object.values(st.docs).some((d) => d.number === n)));
   ok(forBroker.every((n) => Object.values(rel1.docs).some((d) => d.number === n)) && !Object.values(rel1.docs).some((d) => d.number === "CCPIT-NB-26-77310"),
-    `the importer's colleague releases them to the broker, customs at Saint Petersburg and Minpromtorg, signed: the broker sees the invoice and the packing list, with the importer's contract and declaration of conformity, not the certificate of origin only the credit calls for (${Object.values(rel1?.docs ?? {}).map((d) => d.number).filter(Boolean).join(", ")})`);
+    `the importer's colleague releases them to the broker and customs at Saint Petersburg, signed: the broker sees the invoice and the packing list, with the importer's contract and declaration of conformity, not the certificate of origin only the credit calls for (${Object.values(rel1?.docs ?? {}).map((d) => d.number).filter(Boolean).join(", ")})`);
 
   // ================================================================ Part 3: the forwarder sends the bill of lading it issued on paper,
   // from its link: to the order of the issuing bank, its agent at Saint Petersburg named for the delivery order
@@ -160,7 +159,7 @@ let t;
     ok(freed?.bankSets?.some((x) => x.shipment === fileId && x.acts?.some((a) => a.kind === "released")), "settled, the bank releases the documents to the importer, under its reference");
   }
 
-  // ================================================================ Part 5: the importer's papers are its account's, and Minpromtorg's desk
+  // ================================================================ Part 5: the importer's papers are its account's
   {
     // (the company's papers are its account's: none is asked on the file)
     const papers = ["CR", "SIG", "AUTH", "EXTRACT"];
@@ -220,7 +219,7 @@ let t;
   await release(col, PW.colleague, fileId, [/^Customs/]);
 
   // ================================================================ Part 7: the clerk prepares, the authorised signatory approves
-  // everything the declaration is made from (Minpromtorg's clearance follows it, in Minpromtorg's own system, and isn't on the file)
+  // everything the declaration is made from (the conformity certificate's own system holds it, and it isn't on the file)
   const before = (i) => i.type !== "COC";
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter(before).every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);

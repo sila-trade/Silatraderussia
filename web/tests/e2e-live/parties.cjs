@@ -1,5 +1,5 @@
 // Every kind of party on Sila, from an empty database: Sila's staff brings in customs (the head of Saint Petersburg, who
-// signs the post's document rules and adds an officer; the pre-arrival desk), Minpromtorg and Rospotrebnadzor; a brokerage (an authorised signatory
+// signs the post's document rules and adds an officer; the pre-arrival desk); a brokerage (an authorised signatory
 // who adds a clerk) and an importer (a manager who adds a colleague) register, upload their papers and are verified;
 // the importer appoints the brokerage. Shared by the runs that take one import from start to end (everyone*.cjs).
 const { T, K } = require("./ru.cjs");

@@ -334,7 +334,7 @@ const out = [];
   await head.screenshot({ path: `${OUT}/empty-8-customs.png`, fullPage: true });
 
   // ---- every document in and checked: the broker prepares the declaration sheet and approves it, signed
-  // everything the declaration is made from; Minpromtorg's clearance follows it
+  // everything the declaration is made from
   const before = (i) => i.type !== "COC";
   const ready = await until(brk, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.filter(before).every((i) => i.state === "checked"), 20000);
   const rs = ready.shipments.find((x) => x.id === fileId);
