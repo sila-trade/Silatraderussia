@@ -1,12 +1,14 @@
 # Sila
 
 Sila is a trade-document and customs platform for imports into Russia: one shipment file where the importer, the
-supplier, the forwarder, the shipping line or its agent, the customs broker (таможенный представитель), the banks,
-customs and the agencies work on the same documents. Each document comes from the party responsible for it (by account
+supplier, the forwarder, the shipping line or its agent, the customs broker (таможенный представитель), the banks
+and customs work on the same documents. Each document comes from the party responsible for it (by account
 or by a secure link), is read into fields, checked by fixed rules against the other documents and the goods'
 requirements, and signed into an evidence ledger. The broker files the goods declaration (ДТ) from the file's
-declaration sheet; customs and the agencies see the file before the goods arrive; every decision stays with the body
-that owns it, recorded with its reference.
+declaration sheet (проект декларации); customs sees the file before the goods arrive; every decision stays with the body
+that owns it, recorded with its reference. The agencies (Россельхознадзор, Роспотребнадзор and the others) are not on
+the platform yet: their desks and acts are built and tested, and switched off (`web/src/lib/sila/env.ts` agencies); the
+permits and certificates the law asks of the trader stay documents on the file like any other.
 
 Its rules are Russia's and the EAEU's: the EAEU Customs Code and 289-ФЗ, ТН ВЭД ЕАЭС and the Common Customs Tariff,
 the Commission's lists of bans, restrictions and controls, the technical regulations, the Tax Code, currency control,
