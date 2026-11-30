@@ -10,8 +10,8 @@ describe("Sila Verify's words", () => {
   it("says where the document is on the public chain, with Russian and Arabic counts", () => {
     expect(onChainWords(0, 0)).toBeUndefined();
     expect(onChainWords(1, 0)).toEqual({ en: "Delivered to 1 company", ru: "Доставлен одной компании" });
-    expect(onChainWords(2, 3)).toEqual({ en: "Delivered to 2 companies; title moved 3 times", ru: "Доставлен 2 компаниям; право собственности переходило 3 раза" });
-    expect(onChainWords(0, 12)?.ru).toBe("право собственности переходило 12 раз");
+    expect(onChainWords(2, 3)).toEqual({ en: "Delivered to 2 companies; title moved 3 times", ru: "Доставлен 2 компаниям; права на груз переходили 3 раза" });
+    expect(onChainWords(0, 12)?.ru).toBe("права на груз переходили 12 раз");
   });
 
   it("puts the ledger proof in one line, broken first, and each check in the reader's language", () => {
@@ -19,7 +19,7 @@ describe("Sila Verify's words", () => {
     expect(proofLineWords({ bundle: null, pending: false, checks: [], chain: null }).en).toBe("Not in Sila's ledger.");
     const broken = { bundle: batch(), pending: false, checks: [{ key: "batch" as const, ok: false, detail: "root differs" }], chain: null };
     expect(proofLineWords(broken).en).toBe("The ledger proof doesn't hold: root differs.");
-    expect(proofLineWords({ bundle: batch(), pending: false, checks: [], chain: null })).toEqual({ en: "Recorded in Sila's ledger, batch 14. Anchoring on a public blockchain follows.", ru: "Записано в реестре Sila, пакет 14. Закрепление в публичном блокчейне последует." });
+    expect(proofLineWords({ bundle: batch(), pending: false, checks: [], chain: null })).toEqual({ en: "Recorded in Sila's ledger, batch 14. Anchoring on a public blockchain follows.", ru: "Записано в реестре доказательств Sila, пакет 14. Закрепление в публичном блокчейне последует." });
     expect(proofLineWords({ bundle: batch({ chainId: 137 }), pending: false, checks: [], chain: null }).en).toBe("Recorded in Sila's ledger, batch 14, anchored on chain 137.");
     const anchored = { bundle: batch({ chainId: 137 }), pending: false, checks: [], chain: { ok: true, detail: "", block: 900 } };
     expect(proofCheckWords(anchored, "anchor", true)?.en).toBe("The contract holds the root, anchored in block 900 on chain 137");
