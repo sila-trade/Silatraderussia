@@ -1669,6 +1669,17 @@ export function actNotices(st: St & Pick<State, "mandates">, s: Shipment, before
       for (const to of [s.importer, s.broker, ...(TRANSPORT_ITEMS.includes(named.type) ? [s.exporter] : [])])
         if (to && to !== a.org && !acted.has(to)) told.push({ to, title: msg("title.askLine.2", { billOn: { text: named.label }, id: { org: a.org } }), act: key(a), mail: "update", named: true });
   }
+  // (a document sent back by hand for correction: its sender hears what to correct, by the correction e-mail, and the
+  // importer that it went back where it neither sent it back nor sent it; its act opens again as a correction, never a new
+  // request: actions.ts returnItem)
+  for (const e of fresh) {
+    const m = /^back:(.+)@/.exec(e), row = m ? s.checklist.find((i) => i.key === m[1]) : undefined;
+    const said = rowReason(row);
+    if (!row || !said) continue;
+    const sender = after.find((a) => a.row === row.key)?.org ?? row.owner, what = docOn(s, row.type, "short"), why = msg("lead.planOf.191", { part2: { text: said } }), act = `send.${row.key}`;
+    if (sender !== by) todo.push({ to: sender, title: msg("notice.submitDocument.7", { what: { text: what }, file: { code: s.id } }), body: why, act, mail: "correction" });
+    if (by !== s.importer && sender !== s.importer) todo.push({ to: s.importer, title: msg("notice.returnItem.3", { part2: { text: what }, owner: { org: sender }, file: { code: s.id } }), body: why, act });
+  }
   for (const [to, rows] of asked) {
     // (who asks: the company whose open request names them, else the importer, whose file it is)
     const keys = rows.map((a) => a.row!), from = st.requests.find((r) => r.shipment === s.id && r.to === to && keys.some((k) => r.keys.includes(k)))?.from ?? s.importer;

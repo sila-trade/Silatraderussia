@@ -8,7 +8,7 @@ import { BANK_ACTS, throughBanks, type BankSet, type Shipment, type State } from
 import { readyTitle } from "../titles";
 import { customsReview } from "../declared";
 import { billAmendAsked, deliveredOnGuarantee, isActiveEbl, originalsAt, billIssuedOnce, eblLive, originalsToReturn, eblHolderOf, eblPasser, billIssuerOnFile, billShipper, billStage, eblInSila, eblActiveHolder, eblBackOnPaper, eblDocsOf, eblOnFile, eblReached, guaranteeOf, guaranteeOut, guaranteeStage, eblOffSila, isSurrenderedEbl, isSurrenderingEbl, originalsReceived, originalsSending, surrenderAsk, telexRelease } from "../bills";
-import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId } from "../rows";
+import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
 import { betweenTheSale, billsOut, DAY, declStage, isOpen, isReleased, preparable } from "../engine";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, isCancelled, openedShipped, orderAnswer } from "../stage";
 import { financingAnswer, financingGranted, financingOf, actsOf, bankSettledAt, instructionOf, instructionKind, holdInstruction, holdingBank, adviceOf, replacementOf, bankHoldOf, holdReleased, paysAtMaturity, advanceReceivedOf, advanceSentOf, amendmentOf, amendmentState, bankReleaseOf, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, creditCancelOf, paperInOf, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "../money";
@@ -77,6 +77,9 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
       if (transport(i.type)) e.add(`asked:transport@${role(i.owner)}`);
     }
     if (rowDocId(i)) e.add(`in:${i.type}`);
+    // (sent back by hand for correction, by the importer or the broker it was released to: once each time, dated; a bank's
+    // refusal is the bank's act, BANK_ACTS)
+    if (sentBack(i) && sentBackBy(i) && sentBackAt(i) && !refusingBank(i)) e.add(`back:${i.key}@${sentBackAt(i)}`);
   }
   // (a file its checklist asks no proforma of, its order accepted: nothing waits for one; before then the proforma
   // follows the order's acceptance, flows.ts proforma-after-order)

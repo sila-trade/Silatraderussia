@@ -6624,9 +6624,9 @@ export function returnItem(st: State, a: Actor, shipId: string, key: string, rea
     s.originalsBack = { from: owed.to, to: owed.from, at: now(), by: a.person };
     addEvent(s, now(), renderBi(msg("history.returnItem.3", { from: { org: owed.from } }), { st }), nameOf(st, a));
   }
-  notify(st, wsOf(st, it.owner), it.owner, msg("notice.submitDocument.7", { what: { text: docOn(s, it.type, "short") }, file: { code: s.id } }), reason, fileHref(wsOf(st, it.owner), s.id), { mail: "correction" });
+  notify(st, wsOf(st, it.owner), it.owner, msg("notice.submitDocument.7", { what: { text: docOn(s, it.type, "short") }, file: { code: s.id } }), reason, fileHref(wsOf(st, it.owner), s.id), { mail: "correction", act: `send.${key}` });
   // the importer, who deals with its supplier, hears of it on its desk (the day's e-mail), unless it sent it back
-  if (a.org !== s.importer && it.owner !== s.importer) notify(st, "trade", s.importer, msg("notice.returnItem.3", { part2: { text: docOn(s, it.type, "short") }, owner: { org: it.owner }, file: { code: s.id } }), reason, `/trade/shipment/?id=${s.id}`);
+  if (a.org !== s.importer && it.owner !== s.importer) notify(st, "trade", s.importer, msg("notice.returnItem.3", { part2: { text: docOn(s, it.type, "short") }, owner: { org: it.owner }, file: { code: s.id } }), reason, `/trade/shipment/?id=${s.id}`, { act: `send.${key}` });
 }
 
 export function prepareDeclaration(st: State, a: Actor, shipId: string) {
