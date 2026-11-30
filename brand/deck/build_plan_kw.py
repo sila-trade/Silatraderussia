@@ -100,7 +100,7 @@ slide(f"""
  {tile("KD 2.4m", "to the budget for each 1% more customs revenue collected", SEA)}
  {tile(kd(REV[2035]), f"Sila&#39;s revenue in 2035, from {kd(REV[2027])} in 2027")}
 </div>
-""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files: research 09 §2.2 (KGAC publishes no count). Customs revenue: about KD 240m a year, Ministry of Finance via Times Kuwait (3 Apr 2024). Revenue: the slide “Revenue”.")
+""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files: Sila’s Kuwait market study, estimated from containers (KPA), air cargo (DGCA) and trucks, as KGAC publishes no count. Customs revenue: about KD 240m a year, Ministry of Finance via Times Kuwait (3 Apr 2024). Revenue: slide 29.")
 
 # ================================================================================================= 3 the market
 FLOW = [("package", "The supplier", "e-mails or WhatsApps the invoice and packing list; a chamber of commerce legalises the invoice and certificate of origin"),
@@ -123,7 +123,7 @@ slide(f"""
 {at(1160, 452, 640, f'<div class="card" style="padding:34px 36px;height:452px;display:flex;flex-direction:column;justify-content:space-between"><div class="h3">Who works with the documents</div>'
     + "".join(f'<div class="row" style="align-items:center;gap:18px">{bubble(i, 52)}<div><span style="font-size:24px;font-weight:600;color:{NAVY}">{a}</span> <span style="font-size:18px;color:{BODY}">{b}</span></div></div>' for i, a, b in WHO)
     + '</div>')}
-""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files by mode: research 09 §2.2 (KGAC publishes no count; triangulated from containers, air tonnage and trucks). Containers: KPA. Customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024). Legalisation: note 13 (Kuwait’s import documents). Banks: CBK, banking system structure (30 Sep 2025). Authorities: Kuwait’s customs tariff.")
+""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files by mode: Sila’s Kuwait market study (KGAC publishes no count; estimated from containers, air tonnage and trucks). Containers: KPA statistics 2024. Customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024). Legalisation: US International Trade Administration, Kuwait Country Commercial Guide (29 Apr 2026). Banks: CBK, banking system structure (30 Sep 2025). Authorities: Kuwait’s customs tariff.")
 
 # ================================================================================================= 4 control after arrival
 TODAY_BEFORE = [("mail", "Documents travel by e-mail, WhatsApp and courier", "The supplier&#39;s invoice, the chamber&#39;s certificate of origin, the carrier&#39;s bill of lading, the bank&#39;s credit: each party has its own copy; nobody has the full set."),
@@ -172,7 +172,7 @@ slide(f"""
   <p style="font-size:19px;line-height:1.45;color:{NAVY};font-weight:500;padding-top:18px;border-top:1px solid {LINE}">None of it is checked before the goods land.</p>
  </div>
 </div>
-""", src="Broker fees: research 09 §2.3; Maersk Kuwait import tariff; RCL (8 Dec 2023) and Emirates Line local charges; NBK fee structure; PAFN Resolution 6/2023 Art. 54; customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024).")
+""", src="Broker fees: Sila’s Kuwait market study (estimate); Maersk Kuwait import tariff; RCL (8 Dec 2023) and Emirates Line local charges; NBK fee structure; PAFN Resolution 6/2023 Art. 54; customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024).")
 
 # ================================================================================================= 6 the platform
 PLATFORM4 = [("users", "Every party in a unified environment", "Each sends its documents once; every party to the deal that needs them uses them."),
@@ -216,18 +216,25 @@ slide(f"""
 """, src="The Sila platform: the modules in service, October 2026, in the form proposed for Kuwait.")
 
 # ================================================================================================= 8 beside Kuwait's systems
-SYSTEMS = [("KGAC and the customs system", "The single window: the declaration, filed by licensed brokers, linked to 18 agencies; the customs system run by GCS under a 2005 build-operate-transfer contract", "The declaration prepared from checked data, with the documents from the parties that issued them"),
-           ("KPA and the shipping agents", "The ports, and delivery orders from the 14 shipping agents KPA approves", "The bill of lading and delivery order of each shipment"),
-           ("PAFN, PAI and the other authorities", "Approvals and certificates for regulated goods: PAFN Resolution 6/2023 for food, PAI&#39;s KUCAS for industrial goods", "The certificates in the shipment&#39;s set before arrival, beside the documents of the goods"),
-           ("Customs brokers", "300–800 broker offices; KD 30–100 a sea declaration, KD 15–50 by air and land", "Checked data to file from, with nothing keyed in from scans"),
-           ("Banks", "Credits, collections and guarantees, each in the bank&#39;s own portal", "The same checked set for examination or presentation")]
+SYSTEMS = [("KGAC and the customs system", "The single window: traders submit once, through the customs system, to 18 integrated agencies; brokers attach the documents as scans; run by GCS under a 25-year contract from 2005",
+            "The declaration prepared from checked data, with the documents from the parties that issued them; its data on the WCO Data Model for the risk engine, once customs agrees"),
+           ("The GCC and Saudi links", "Declaration data between GCC customs since 2 January 2026; pre-arrival data with Saudi customs at Al Khafji and Al Ruqai, agreed in August 2026",
+            "The traders&#39; source documents behind that data, for every origin and mode"),
+           ("KPA and the shipping agents", "Shuwaikh and Shuaiba, 896,000 TEU in 2024; the 14 agents KPA approves file the manifest and issue the delivery order",
+            "The bill of lading and delivery order of each shipment, checked against the file"),
+           ("PAFN, PAI and the other authorities", "Release of regulated goods through the single window: PAFN Resolution 6/2023 for food, PAI&#39;s KUCAS certificates of conformity for industrial goods",
+            "The certificates in the shipment&#39;s set before arrival, checked against the goods, so each authority plans its inspection"),
+           ("Customs brokers", "300–800 offices licensed by KGAC, today the only ones who may declare; each keys the declaration into the customs system; KD 30–100 a sea declaration",
+            "Checked data to file from, with nothing keyed in from scans"),
+           ("Banks", "20 banks; NBK handles about 30% of Kuwait&#39;s trade finance; each examines credits and presents collections in its own system, KFH verifying its credits by QR code",
+            "The same checked set for examination or presentation")]
 slide(f"""
 {title("Sila works beside Kuwait’s systems")}
-{table(["System", "What it does", "What Sila hands it"], SYSTEMS, "330px 1fr 1fr", rh=96, fs=17.5)}
-{at(120, 760, 1680, f'<div class="card dark" style="padding:26px 36px;display:grid;grid-template-columns:330px 1fr;gap:36px;align-items:center">'
+{table(["System", "What it does", "What Sila hands it"], SYSTEMS, "300px 1fr 1fr", rh=94, fs=17)}
+{at(120, 852, 1680, f'<div class="card dark" style="padding:22px 36px;display:grid;grid-template-columns:300px 1fr;gap:36px;align-items:center">'
     f'<div style="font-size:24px;font-weight:600;color:#fff">Sila’s place</div>'
     f'<p style="font-size:19px;line-height:1.5;color:{PALE}">Sila brings a shipment’s documents from the parties to the deal, checks them before arrival and hands each system what it needs. Each system keeps its work and its decisions.</p></div>')}
-""", src="KGAC (Cabinet Resolution 73/2015, the single window: its WTO notification, June 2025); GCS, 2019 (the 2005 contract); KPA; PAFN Resolution 6/2023; PAI: KUCAS guidelines; brokers: research 09 §2.3.")
+""", src="KGAC: single-window notification to the WTO (2 Jun 2025), Cabinet Resolution 73/2015, Customs Instruction 50/2003 (amended 2018), import workflow and FAQ; GCS (the 2005 contract); GCC customs link (LexisNexis ME, 8 Jan 2026); Saudi–Kuwait customs link (TradeArabia, Aug 2026); KPA statistics 2024; PAFN Resolution 6/2023; PAI: KUCAS guidelines; NBK and KFH (2025); broker fees: Sila’s Kuwait market study.")
 
 # ================================================================================================= 9 how Sila runs
 RUNS = [("scale", "Kuwait&#39;s own rules", "Built to Law 20/2014 on electronic transactions and the national cybersecurity controls (NCSC Decision 2/2026); personal data under Law 20/2014, Art. 32–37."),
@@ -241,7 +248,7 @@ slide(f"""
 <div style="position:absolute;left:120px;top:196px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
 {"".join(f'<div class="card" style="padding:32px 34px;height:300px;display:flex;flex-direction:column">{bubble(i, 56)}<div class="h3" style="font-size:24px;margin-top:22px">{h}</div><p style="font-size:18.5px;line-height:1.45;color:{BODY};margin-top:10px">{t}</p></div>' for i, h, t in RUNS)}
 </div>
-""", src="The Sila platform (docs/build/STATUS.md; research/21_AI_SCOPE.md) in the form proposed for Kuwait; Law 20/2014 (Art. 32–37: note 13); NCSC Decision 2/2026.")
+""", src="The Sila platform in the form proposed for Kuwait; Law 20/2014 on electronic transactions (Art. 32–37); NCSC Decision 2/2026.")
 
 # ================================================================================================= 10 FOR THE STATE
 divider("For the state", "More revenue, control before arrival and data for decisions",
@@ -342,7 +349,7 @@ slide(f"""
 {at(1000, 176, 800, flag_example())}
 {at(120, 708, 1680, f'<div class="card dark" style="padding:28px 38px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px">' + "".join(
     f'<div><div style="font-size:22px;font-weight:600;color:#fff">{h}</div><p style="font-size:18px;line-height:1.45;color:{PALE};margin-top:6px">{t}</p></div>' for h, t in VALUE_GAIN) + '</div>')}
-""", src="Common Customs Law of the GCC States (Law 10/2003) Art. 15, 25–27, 85, 88 (customs value by the WTO Agreement on Customs Valuation); UN Comtrade, Kuwait’s imports (CIF) by product and partner. The file is the platform’s example: KD 890 of duty on the declared value against KD 2,130 at Kuwait’s import price.")
+""", src="Common Customs Law of the GCC States (Law 10/2003) Art. 15, 25–27, 85, 88 (customs value by the WTO Agreement on Customs Valuation); UN Comtrade, Kuwait’s imports (CIF) by product and partner. The shipment is an example: KD 890 of duty on the declared value against KD 2,130 at Kuwait’s import price.")
 
 # ================================================================================================= 15 analytics
 ANALYTICS6 = [("coins", "Deal prices", "Market prices for each product and country from real contracts; undervaluation, dumping and the effect of duties on prices.", "KGAC, Ministry of Commerce and Industry"),
@@ -399,7 +406,7 @@ slide(f"""
 # ================================================================================================= 17 other countries (no Saudi fact on it: as it is)
 CASES = [("Egypt", "Documents filed before loading, mandatory for sea freight since October 2021", [("16–29 → 3–9 days", "Time to release, by the national single window&#39;s operator (WCO News 99)"), ("+13%", "Customs revenue, by the same operator"), ("26 agencies, 30 ports", "Linked to the single window, by CargoX")]),
          ("Singapore", "TradeNet, one window for every permit, since 1989", [("2–4 days → minutes", "Permit approval after TradeNet&#39;s launch (UNESCAP case study)"), ("99%", "Of permit applications processed within 10 minutes today (Singapore Customs)")]),
-         ("Rwanda", "An electronic single window since 2012", [("11 days → 34 hours", "Import clearance time, 2012–2014 (ASYCUDA study)"), ("up to USD 18m", "Trade cost savings, by TradeMark Africa&#39;s estimate")])]
+         ("Rwanda", "An electronic single window since 2012", [("11 days → 34 hours", "Import clearance time, 2012–2014 (ASYCUDA study)"), ("up to KD 5.5m", "Trade cost savings, by TradeMark Africa&#39;s estimate")])]
 
 
 def case_card(name, what, nums):
@@ -415,7 +422,7 @@ slide(f"""
 {"".join(case_card(n, w, x) for n, w, x in CASES)}
 </div>
 {band(B + "In all three countries</b> the documents go to one window for every agency, and the release decision stays with customs.", y=806)}
-""", src="Egypt: WCO News 99 (2022), CargoX; Singapore: Singapore Customs, UNESCAP/UNNExT case study on TradeNet; Rwanda: ASYCUDA study, TradeMark Africa.")
+""", src="Egypt: WCO News 99 (2022), CargoX; Singapore: Singapore Customs, UNESCAP/UNNExT case study on TradeNet; Rwanda: ASYCUDA study, TradeMark Africa (USD 18m). Dollar amounts in dinars at KD 1 = USD 3.25.")
 
 # ================================================================================================= 18 what the state gains
 VALUE6 = [("coins", "Revenue", "KD 2.4m", "a year for each 1% more customs revenue collected, on about KD 240m a year", "Shortfalls found before release, with the amount at stake"),
@@ -450,7 +457,7 @@ slide(f"""
 {"".join(value_card(*v) for v in BIZ6)}
 </div>
 {band(B + "What Sila charges:</b> nothing until the mandate; then a filing fee on each import, paid by the foreign exporter, and KD 30 by sea or KD 15 by air and land for a declaration Sila files.", OK, OK_SOFT, y=880)}
-""", src="World Bank, Doing Business 2020, Kuwait (2019 data); broker fees: research 09 §2.3; PAFN Resolution 6/2023 Art. 54; PAI: KUCAS guidelines; the plan’s pricing (the slide “Four revenue streams”).")
+""", src="World Bank, Doing Business 2020, Kuwait (2019 data); broker fees: Sila’s Kuwait market study; PAFN Resolution 6/2023 Art. 54; PAI: KUCAS guidelines; Sila’s prices: slide 28.")
 
 # ================================================================================================= 21 brokers
 BROKER = [("The broker chases the supplier, the forwarder and the shipping agent for documents, on WhatsApp and e-mail.",
@@ -521,7 +528,7 @@ slide(f"""
         ("refresh-cw", "Rules kept current", "Changes to the law and the tariff are tracked every week and become a new version of the rule.")]) + '</div>')}
 {at(120, 800, 1680, f'<div class="card" style="padding:28px 34px;display:flex;align-items:center;gap:20px;background:{SEA_SOFT};border-color:{mix(SEA, .2, SEA_SOFT)}">{ic("circle-check", 30, OK)}'
     f'<p style="font-size:21px;color:{NAVY}">The sender sees the difference at once and sends a corrected document before the goods arrive; whoever had the earlier version sees what changed.</p></div>')}
-""", src="Sila’s rules core: checks on the tariff, value, origin and the export declaration (research 15, 18 §7–9, 25); for Kuwait, Kuwait’s customs tariff, PAFN Resolution 6/2023, PAI’s KUCAS guidelines and GCC and GAFTA origin rules.")
+""", src="Sila’s rules: checks on the tariff, value, origin and the export declaration; for Kuwait, Kuwait’s customs tariff, PAFN Resolution 6/2023, PAI’s KUCAS guidelines and GCC and GAFTA origin rules.")
 
 # ================================================================================================= 24 records
 P.CHAIN = [("file-plus", "Sent", "By its issuer"), ("hash", "Fingerprinted", "On arrival"), ("file-pen-line", "Signed", "Every binding act"),
@@ -536,7 +543,7 @@ slide(f"""
 {"".join(f'<div class="card" style="padding:36px 36px;height:290px;display:flex;flex-direction:column">{bubble(i, 60)}<div class="h3" style="font-size:25px;margin-top:22px">{h}</div><p class="line" style="font-size:19px;margin-top:10px">{t}</p></div>' for i, h, t in PROOF)}
 </div>
 {at(120, 850, 1680, f'<p style="font-size:21px;line-height:1.5;color:{BODY}">No record can be changed or deleted unnoticed: each is chained to those before it, and sealing in a public blockchain protects them even from Sila. The evidence outlives any one system.</p>')}
-""", src="The Sila platform: evidence ledger, Merkle batches and their sealing, open verification, signatures and daily sanctions screening (docs/build/STATUS.md; ADR 0009, 0011, 0013); Law 20/2014 on electronic transactions, Art. 3 and 14.")
+""", src="The Sila platform: evidence ledger, Merkle batches and their sealing, open verification, signatures and daily sanctions screening; Law 20/2014 on electronic transactions, Art. 3 and 14.")
 
 # ================================================================================================= 25 weeks at sea
 WITH_BEFORE = [("list-checks", "Requirements known at order", "Bans, restrictions and approvals for each tariff code are known before shipment."),
@@ -555,11 +562,11 @@ slide(f"""
 {journey_col(P.JX[1] + 20, P.JX[2] - 20, "At sea", WITH_AT_SEA, SEA, "#ffffff", style=f"background:{SEA_SOFT};border:2px solid {mix(SEA, .45, SEA_SOFT)}")}
 {journey_col(P.JX[2] + 20, P.JX[3], "On arrival", WITH_ARRIVAL, OK, OK_SOFT)}
 {journey_band("globe", "In Egypt a shipment whose documents were filed before loading can take the green lane with immediate release. Time to release fell from 16–29 days to 3–9, the national single window’s operator reported in WCO News.", OK, OK_SOFT)}
-""", src="The Sila platform: the shipment, its checks, and the desks of customs, the agencies and banks; Egypt: CargoX ACI help centre (note 04); WCO News 99 (2022).")
+""", src="The Sila platform: the shipment, its checks, and the desks of customs, the agencies and banks; Egypt: CargoX ACI help centre; WCO News 99 (2022).")
 
 # ================================================================================================= 26 ECONOMICS
 divider("Economics", "What Sila charges and what it earns",
-        ["Egypt: the reference for the price", "Four revenue streams, each opened by a step of the plan", "Revenue and growth, 2027–2035"])
+        ["Egypt: the reference for the price", "Four revenue streams, from the mandate to the customs system", "Revenue and growth, 2027–2035"])
 
 # ================================================================================================= 27 Egypt
 EG = [("Egypt, sea freight: paid filings a year", 425, "≈ 425k", NAVY, FAINT),
@@ -569,7 +576,7 @@ eg_bars = "".join(f'<div style="margin-top:{24 if k else 30}px"><div style="font
                   for k, (lab, v, t, tc, c) in enumerate(EG))
 FILING_RANGE = (490_000 * 31 / 3.25 / 1e6, 490_000 * 35 / 3.25 / 1e6)   # the plan's KD 4.7–5.3m: 490k imports at USD 31–35, KD 1 = USD 3.25
 assert f"{FILING_RANGE[0]:.1f}–{FILING_RANGE[1]:.1f}" == "4.7–5.3"
-EG_COVERS = ["Each sea shipment’s documents are filed and checked before loading; a filing costs USD 160–175, of which CargoX’s share is USD 31–35.",
+EG_COVERS = ["Each sea shipment’s documents are filed and checked before loading; a filing costs KD 49–54, of which CargoX’s share is KD 9.5–10.8.",
              "Sila’s filing fee is set at that share and paid by the foreign exporter, as in Egypt; the fee is agreed with the state.",
              "Egypt’s channel is linked to NAFEZA, its national single window: customs sees the shipment before it is loaded."]
 slide(f"""
@@ -577,7 +584,7 @@ slide(f"""
 <div style="position:absolute;left:120px;top:196px;width:1680px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
  {stat("Oct 2021", "Filing before loading", "Sea; air from 1 January 2026", 48)}
  {stat("≈ 425k", "Paid sea filings a year", "Estimate from CargoX’s reporting", 48)}
- {stat("USD 31–35", "CargoX’s share of each filing", "Of USD 160–175 paid for a filing", 48)}
+ {stat("KD 9.5–10.8", "CargoX’s share of each filing", "Of KD 49–54 paid for a filing", 48)}
  {stat("16–29 → 3–9", "Days to release", "WCO News; customs revenue +13%", 48)}
 </div>
 {at(120, 470, 980, f'<div class="card" style="padding:30px 38px;height:470px;display:flex;flex-direction:column"><div class="h3" style="font-size:25px">Egypt and Kuwait: the scale</div>{eg_bars}'
@@ -585,10 +592,12 @@ slide(f"""
 {at(1140, 470, 660, f'<div class="card dark" style="padding:34px 38px;height:470px;display:flex;flex-direction:column"><div style="font-size:25px;font-weight:600;color:#fff">What the price covers</div>'
     + "".join(f'<p style="font-size:19px;line-height:1.45;color:#dbe7f6;margin-top:{20 if k == 0 else 14}px">{t}</p>' for k, t in enumerate(EG_COVERS))
     + f'<p style="font-size:19px;line-height:1.45;color:#fff;font-weight:500;margin-top:auto;padding-top:20px;border-top:1px solid {RULE_DARK}">At that price, the filing fee on all of Kuwait’s imports is KD {FILING_RANGE[0]:.1f}–{FILING_RANGE[1]:.1f}m a year.</p></div>')}
-""", src="CargoX ACI, price list and help centre (note 04 §4); WCO News 99 (2022); Kuwait’s import files: research 09 §2.2. Dinar amounts at KD 1 = USD 3.25.")
+""", src="CargoX ACI, price list and help centre (USD 31–35 of USD 160–175); WCO News 99 (2022); Kuwait’s import files: Sila’s Kuwait market study. Dollar amounts in dinars at KD 1 = USD 3.25.")
 
 # ================================================================================================= 28 the revenue streams (the plan's)
-PRICES = [("Filing fee", "USD 31–35", "a filing", "Paid by the foreign exporter on every import, once a customs instruction makes Sila the mandatory pre-arrival system: 2027, in full from 2028.", "Reference: CargoX’s share of one Egyptian filing"),
+FILING_KD = f"KD {31 / 3.25:.1f}–{35 / 3.25:.1f}"                      # CargoX's USD 31–35 a filing, in dinars at KD 1 = USD 3.25
+assert FILING_KD == "KD 9.5–10.8"
+PRICES = [("Filing fee", FILING_KD, "a filing", "Paid by the foreign exporter on every import, once a customs instruction makes Sila the mandatory pre-arrival system: 2027, in full from 2028.", "Reference: CargoX’s share of one Egyptian filing"),
           ("Declaration", "KD 30 · KD 15", "by sea · by air and land", "Prepared from checked data and filed by Sila, once a customs rule lets it declare (2027): 5% of all declarations in 2027, half from 2028.", "Reference: the bottom of today’s broker fees: KD 30–100 by sea, KD 15–50 otherwise"),
           ("Customs system", "KD 5m", "a year, from 2030", "Kuwait contracts Sila to build its new customs system (2028); in service in 2030, maintained and supported by Sila; the build is priced by its contract.", ""),
           ("Free", "KD 0", "", "Until the mandate, for everyone in Kuwait: importers, brokers, banks, customs and the agencies.", "")]
@@ -619,10 +628,10 @@ def worth_card():
 
 
 slide(f"""
-{title("Four revenue streams, each opened by a step of the plan")}
+{title("Four revenue streams, from the mandate to the customs system")}
 {price_table()}
 {worth_card()}
-""", src="Egypt: CargoX, price list and help centre (note 04 §4); broker fees: research 09 §2.3; the plan: four steps (value, the mandate 2027, brokerage optional 2027, the customs system 2030). Dinar amounts at KD 1 = USD 3.25.")
+""", src="Egypt: CargoX ACI, price list and help centre; broker fees: Sila’s Kuwait market study (215k sea and 442k other declarations); the customs system: Sila’s estimate. Dollar amounts in dinars at KD 1 = USD 3.25.")
 
 # ================================================================================================= 29 revenue (the plan's model, read from build_plan.py)
 COLORS = {"Filing fee": "#5481c2", "Declarations": SEA, "Customs system": NAVY}
@@ -665,7 +674,7 @@ slide(f"""
 </div>
 {plan_table()}
 {at(120, 950, 1680, f'<p style="font-size:16px;line-height:1.5;color:{BODY}">Free in Kuwait until the mandate. Filing fee: rises through 2027 and is charged in full from 2028. Declarations: 5% of all declarations in 2027 and half from 2028, at today’s lowest broker fees (KD 30 by sea, KD 15 otherwise). Customs system: maintenance and support, an estimated KD 5m a year from 2030; the build is priced by its contract and not included. Not included: the other government contracts.</p>')}
-""", src="Model: research/models/kuwait-financials/plan.py (the mandate at CargoX’s take and Sila declaring, both from 2027); research 09 §2.3. Nominal; KD 1 = USD 3.25.")
+""", src="Model: Sila’s financial model for Kuwait (the mandate at CargoX’s share and Sila declaring, both from 2027); broker fees: Sila’s Kuwait market study. Nominal; KD 1 = USD 3.25.")
 
 # ================================================================================================= render
 EMPH = f".emph{{background:{SEA_SOFT};border-color:{mix(SEA, .22, SEA_SOFT)}}}"
