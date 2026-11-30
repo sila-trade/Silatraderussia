@@ -102,10 +102,10 @@ let t;
   const sp2 = await page("supplier2"); sp2.link = st.requests.find((r) => r.shipment === leds && r.to === sup2?.id)?.token;
   await t.proformaOnLink(sp2, sp2.link, "Chen Hao", { number: "BW-PI-26-1027", desc: "LED panel lights, 600 x 600 mm", hs: "9405420039", qty: 2400, unitPrice: 31, origin: "CN", bank: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "6217 0040 0000 8812 1027" });
   if (await openOnLink(sp2, sp2.link, "Bill of lading")) {
-    for (const [sel, v] of [["#e-number", "OOLU2610271"], ["#e-date", day(-1)], ["#e-vessel", "OOCL NINGBO"], ["#e-voyage", "027W"], ["#e-container", "OOLU2610278"], ["#e-packages", "400"], ["#e-grossKg", "8100"]]) if (await sp2.locator(sel).count()) await sp2.fill(sel, v);
+    for (const [sel, v] of [["#e-number", "OOLU2610271"], ["#e-date", day(-1)], ["#e-vessel", "OOCL NINGBO"], ["#e-voyage", "027W"], ["#e-container", "OOLU2610273"], ["#e-packages", "400"], ["#e-grossKg", "8100"]]) if (await sp2.locator(sel).count()) await sp2.fill(sel, v);
     if (await sp2.locator("#e-pol").count() && !(await sp2.locator("#e-pol").inputValue()).trim()) await t.pickPort(sp2, "Ningbo").catch(() => {});
     if (await sp2.locator("#e-pod").count()) await sp2.selectOption("#e-pod", "spb").catch(() => {});
-    if (await sp2.locator("#sail-containers").count() && !(await sp2.locator("#sail-containers").inputValue())) await sp2.fill("#sail-containers", "OOLU2610278");
+    if (await sp2.locator("#sail-containers").count() && !(await sp2.locator("#sail-containers").inputValue())) await sp2.fill("#sail-containers", "OOLU2610273");
     // (the file has no dates yet: the sailing from the bill, the arrival from the carrier's schedule)
     if (await sp2.locator("#sail-etd").count() && !(await sp2.locator("#sail-etd").inputValue())) await sp2.fill("#sail-etd", day(-1));
     if (await sp2.locator("#sail-eta").count() && !(await sp2.locator("#sail-eta").inputValue())) await sp2.fill("#sail-eta", day(18));

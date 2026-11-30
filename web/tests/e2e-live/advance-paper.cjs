@@ -98,13 +98,13 @@ let t;
   // Совета ЕЭК № 49 п. 23)
   ok(!(await openOnLink(sp, sp.link, "Certificate of origin")), "the supplier isn't asked for a certificate of origin: the invoice states the LED panels' origin");
   await docOnLink("Bill of lading", async () => {
-    for (const [sel, v] of [["#e-number", "OOLU2605261"], ["#e-date", day(-1)], ["#e-vessel", "OOCL GUANGZHOU"], ["#e-voyage", "026W"], ["#e-container", "OOLU2605268"], ["#e-packages", "400"], ["#e-grossKg", "8100"]]) if (await sp.locator(sel).count()) await sp.fill(sel, v);
+    for (const [sel, v] of [["#e-number", "OOLU2605261"], ["#e-date", day(-1)], ["#e-vessel", "OOCL GUANGZHOU"], ["#e-voyage", "026W"], ["#e-container", "OOLU2605261"], ["#e-packages", "400"], ["#e-grossKg", "8100"]]) if (await sp.locator(sel).count()) await sp.fill(sel, v);
     if (await sp.locator("#e-pol").count() && !(await sp.locator("#e-pol").inputValue()).trim()) await t.pickPort(sp, "Zhongshan").catch(() => {});
     if (await sp.locator("#e-pod").count()) await sp.selectOption("#e-pod", "spb").catch(() => {});
     // (to the shipper's order, endorsed to the buyer)
     const order = await sp.locator("#e-consignee option").filter({ hasText: T(/^To order of the shipper/) }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
-    if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "OOLU2605268");
+    if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "OOLU2605261");
     if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "ООО «Нева Бридж Шиппинг»"); await sp.fill("#sail-agent-email", "do@nevabridge.example"); }
   });
   if (await openOnLink(sp, sp.link, "Insurance certificate")) {

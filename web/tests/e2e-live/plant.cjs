@@ -99,13 +99,13 @@ let t;
   // Совета ЕЭК № 49 п. 23)
   ok(!(await openOnLink(sp, sp.link, "Certificate of origin")), "the supplier isn't asked for a certificate of origin: the invoice states the line's origin");
   await docOnLink("Bill of lading", async () => {
-    for (const [sel, v] of [["#e-number", "COSU6417204"], ["#e-date", day(-12)], ["#e-vessel", "COSCO HARMONY"], ["#e-voyage", "041W"], ["#e-container", "CSNU6417201"], ["#e-packages", "48"], ["#e-grossKg", "121500"]]) if (await sp.locator(sel).count()) await sp.fill(sel, v);
+    for (const [sel, v] of [["#e-number", "COSU6417204"], ["#e-date", day(-12)], ["#e-vessel", "COSCO HARMONY"], ["#e-voyage", "041W"], ["#e-container", "CSNU6417202"], ["#e-packages", "48"], ["#e-grossKg", "121500"]]) if (await sp.locator(sel).count()) await sp.fill(sel, v);
     if (await sp.locator("#e-pol").count() && !(await sp.locator("#e-pol").inputValue()).trim()) await t.pickPort(sp, "Guangzhou").catch(() => {});
     if (await sp.locator("#e-pod").count()) await sp.selectOption("#e-pod", "spb").catch(() => {});
     // (a collecting bank isn't made consignee without its agreement: to the shipper's order, endorsed through the bank)
     const order = await sp.locator("#e-consignee option").filter({ hasText: T(/^To order of the shipper/) }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
-    if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "CSNU6417201");
+    if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "CSNU6417202");
     if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "ООО «Нева Бридж Шиппинг»"); await sp.fill("#sail-agent-email", "do@nevabridge.example"); }
   });
   st = await until(col, (x) => { const s = x.shipments.find((y) => y.id === fileId); return s?.checklist.find((i) => i.type === "BL")?.state === "checked" && !!s.agent; }, 30000);

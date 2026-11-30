@@ -98,7 +98,7 @@ let t;
   const fw = await page("forwarder"); fw.link = tok(st, lc, fwd);
   const bankOf = fileOf(await t.state(col), lc)?.bank;
   if (await openOnLink(fw, fw.link, "Bill of lading")) {
-    for (const [sel, v] of [["#e-number", "NBOL2607731"], ["#e-date", day(0)], ["#e-vessel", "COSCO HARMONY"], ["#e-voyage", "118W"], ["#e-container", "CSNU6630187"], ["#e-packages", "150"], ["#e-grossKg", "6300"]]) if (await fw.locator(sel).count()) await fw.fill(sel, v);
+    for (const [sel, v] of [["#e-number", "NBOL2607731"], ["#e-date", day(0)], ["#e-vessel", "COSCO HARMONY"], ["#e-voyage", "118W"], ["#e-container", "CSNU6630183"], ["#e-packages", "150"], ["#e-grossKg", "6300"]]) if (await fw.locator(sel).count()) await fw.fill(sel, v);
     if (await fw.locator("#e-pol").count() && !(await fw.locator("#e-pol").inputValue()).trim()) await t.pickPort(fw, "Ningbo").catch(() => {});
     if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "spb").catch(() => {});
     if (await fw.locator("#e-consignee").count() && bankOf) await fw.selectOption("#e-consignee", bankOf).catch(() => {});

@@ -81,6 +81,8 @@ let t;
     await t.certifyOrigin(sp);
     // under a credit, the invoice states it, as the bank will check
     if (await sp.locator("#e-creditRef").count()) await sp.fill("#e-creditRef", "BB-ILC-26-004417");
+    // and the terms of delivery the file is opened on (Incoterms 2020)
+    if (await sp.locator("#e-incoterm").count()) { await sp.selectOption("#e-incoterm-rule", "FOB"); await sp.fill("#e-incoterm", "Ningbo"); }
     ok(await send(sp, "Wang Lei", "the invoice"), "the supplier sends the commercial invoice");
   } else ok(false, "the supplier's link has no invoice to upload");
   if (await openOnLink(sp, tok(sup), "Packing list")) {
@@ -114,7 +116,7 @@ let t;
   const fw = await page("forwarder"); fw.link = tok(fwd);
   const bankOf = (await state(col)).shipments.find((x) => x.id === fileId)?.bank;
   if (await openOnLink(fw, tok(fwd), "Bill of lading")) {
-    for (const [sel, v] of [["#e-number", "OLKNB2604417"], ["#e-date", day(0)], ["#e-vessel", "MSC AURORA"], ["#e-voyage", "FA642W"], ["#e-container", "OOLU7745120"], ["#e-packages", "240"], ["#e-grossKg", "6860"]]) if (await fw.locator(sel).count()) await fw.fill(sel, v);
+    for (const [sel, v] of [["#e-number", "OLKNB2604417"], ["#e-date", day(0)], ["#e-vessel", "MSC AURORA"], ["#e-voyage", "FA642W"], ["#e-container", "OOLU7745121"], ["#e-packages", "240"], ["#e-grossKg", "6860"]]) if (await fw.locator(sel).count()) await fw.fill(sel, v);
     if (await fw.locator("#e-pol").count() && !(await fw.locator("#e-pol").inputValue()).trim()) await t.pickPort(fw, "Ningbo").catch(() => {});
     if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "spb").catch(() => {});
     if (await fw.locator("#e-consignee").count() && bankOf) await fw.selectOption("#e-consignee", bankOf).catch(() => {});

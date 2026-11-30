@@ -178,7 +178,7 @@ let t;
   { const shared = fw.locator("label").filter({ hasText: T("Part of a shared container") }).locator("input[type=checkbox]"); if (await shared.count() && await shared.isChecked()) { await shared.uncheck(); await fw.waitForTimeout(300); } }
   if (!(await fw.locator("#bl-c0").count())) { await fw.getByRole("button", { name: T("Add a container") }).click().catch(() => {}); await fw.waitForTimeout(300); }
   const blIds = await fw.locator("main input, main select, main textarea").evaluateAll((xs) => xs.map((x) => x.id).filter(Boolean));
-  for (const [id, v] of [["#bl-number", "SPRF2610412"], ["#bl-booking", "SPRF-BK-0412"], ["#bl-vessel", "COSCO SHIPPING ARIES"], ["#bl-voyage", "022W"], ["#bl-p0", "150"], ["#bl-w0", "5700"], ["#bl-m0", "58.4"], ["#bl-c0", "CSNU6184412"], ["#bl-s0", "CN4471820"]]) if (blIds.includes(id.slice(1))) await fw.fill(id, v); await t.blPort(fw, "Shekou");
+  for (const [id, v] of [["#bl-number", "SPRF2610412"], ["#bl-booking", "SPRF-BK-0412"], ["#bl-vessel", "COSCO SHIPPING ARIES"], ["#bl-voyage", "022W"], ["#bl-p0", "150"], ["#bl-w0", "5700"], ["#bl-m0", "58.4"], ["#bl-c0", "CSNU6184414"], ["#bl-s0", "CN4471820"]]) if (blIds.includes(id.slice(1))) await fw.fill(id, v); await t.blPort(fw, "Shekou");
   await fw.getByRole("button", { name: T(/Send to Foshan Hongda/) }).click(); await fw.waitForTimeout(1500);
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${sp.link}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   await sp.getByRole("button", { name: T("Approve the draft") }).click(); await sp.waitForTimeout(1200);
