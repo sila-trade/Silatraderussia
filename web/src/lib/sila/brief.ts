@@ -32,9 +32,9 @@ export type Problem = keyof typeof PROBLEMS;
 export const SIGNALS = {
   valuation: b("Value well under the exports of the same goods to Russia", "Стоимость значительно ниже экспорта тех же товаров в Россию"),
   overvalue: b("Value far above the exports of the same goods to Russia", "Стоимость значительно выше экспорта тех же товаров в Россию"),
-  antidumping: b("Goods under an EAEU anti-dumping duty", "Товары под антидемпинговой пошлиной ССАГПЗ"),
+  antidumping: b("Goods under an EAEU anti-dumping duty", "Товары под антидемпинговой пошлиной ЕАЭС"),
   supplier: b("Supplier on a sanctions list or changed in its registry", "Поставщик в санкционном списке или изменен в реестре"),
-  approval: b("Approval missing near arrival", "Нет разрешения незадолго до прибытия"),
+  approval: b("Approval missing near arrival", "Разрешения нет, а до прибытия осталось мало времени"),
   notice: b("Sent later than the post asks", "Отправлено позже, чем требует пост"),
   check: b("A check failed", "Проверка не пройдена"),
 } satisfies Record<string, Bi>;

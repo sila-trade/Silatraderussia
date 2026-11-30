@@ -123,11 +123,11 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
   // who and when, in one line: a name, then the day and time
   const byOn = (who: Bi, at?: string): Bi => b(`${who.en}${at ? ` · ${fmtDate(at, "en", true)}` : ""}`, `${ruOf(who)}${at ? ` · ${fmtDate(at, "ru", true)}` : ""}`);
   const rows: { label: Bi; value: Bi }[] = [];
-  if (d.tempNo) rows.push({ label: b("Filed", "Подано"), value: byOn(broker, d.filedAt) });
-  if (declared) rows.push({ label: b("Approved", "Утверждено"), value: byOn(person(d.approvedBy), d.approvedAt) });
+  if (d.tempNo) rows.push({ label: b("Filed", "Подана"), value: byOn(broker, d.filedAt) });
+  if (declared) rows.push({ label: b("Approved", "Подписана"), value: byOn(person(d.approvedBy), d.approvedAt) });
   // (prepared and approved by the same authorised signatory is one act, its approval: the owner, 2 November; a colleague
   // without the licence that sent it to be signed shows on its own line)
-  if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "Подготовлено"), value: byOn(person(d.preparedBy), d.preparedAt) });
+  if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "Подготовлена"), value: byOn(person(d.preparedBy), d.preparedAt) });
   // (a review done is one line, who and when; none recorded says nothing: the officer reading this is the review)
   if (r && (arrived || declared || d.preparedAt)) rows.push({ label: b("Reviewed before arrival", "Проверено до прибытия"), value: byOn(person(r.by), r.at) });
   return {

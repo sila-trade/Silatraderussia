@@ -58,16 +58,16 @@ export function blIssuePage(st: State, s: Shipment & { bl: NonNullable<Shipment[
   const blocks: PageBlock[] = [
     { id: "the heading", shown: true, title: amending ? bw.amendTitle : docOn(s, "BL"), key: bl.number },
     { id: "where it stands", shown: true, line: bw.status, act: stage === "checking" || amending ? true : undefined },
-    { id: "issue it", shown: issuing, title: b("Issue it", "Выпустить"), act: true,
+    { id: "issue it", shown: issuing, title: b("Issue it", "Выдать"), act: true,
       line: s.billKind ? b("The form the buyer and seller agreed, as the file records it.", "Форма, согласованная покупателем и продавцом, как записано в досье.") : o.pay ? bw.suggested(o.pay, o.suggested) : undefined,
       rows: o.offered.map((k) => {
         const off = k === "ebl" && !!blocked;
         return { kind: off ? "blocked" : k === o.suggested && !s.billKind ? "suggested" : "form", key: k, heading: kinds[k].name,
-          line: off ? b(`${blocked!.en}.${s.billKind ? "" : " Issue a sea waybill or paper meanwhile."}`, `${ruOf(blocked!)}.${s.billKind ? "" : " Пока выпустите морскую накладную или бумажный коносамент."}`) : kinds[k].hint };
+          line: off ? b(`${blocked!.en}.${s.billKind ? "" : " Issue a sea waybill or paper meanwhile."}`, `${ruOf(blocked!)}.${s.billKind ? "" : " Пока выдайте морскую накладную или бумажный коносамент."}`) : kinds[k].hint };
       }) },
     // once issued, the bill is the record: the form behind it goes away
     { id: "the form", shown: !(stage === "issued" && !amending), act: true },
-    { id: "the bill as issued", shown: true, title: stage === "issued" && !amending ? b("As issued", "Как выпущено") : b("As it will be issued", "Как будет выпущено") },
+    { id: "the bill as issued", shown: true, title: stage === "issued" && !amending ? b("As issued", "Как выдан") : b("As it will be issued", "Как будет выдан") },
   ];
   return onePage(blocks, pageNames(st, s), pageThings(s));
 }

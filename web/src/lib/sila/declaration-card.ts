@@ -25,7 +25,7 @@ export function heldWords(held: Blocker[], todoSaid = false): Bi[] {
   // (what to do already said by the line above: each by its fact, D471)
   if (todoSaid) return held.map((x) => x.fact ?? x.reason);
   return held.length > 1 && held.some((x) => x.fact)
-    ? [...held.map((x) => x.fact ?? x.reason), b("Approve the declaration once these are in", "Утвердите декларацию после их поступления")]
+    ? [...held.map((x) => x.fact ?? x.reason), b("Approve the declaration once these are in", "Подпишите декларацию после их поступления")]
     : held.map((x) => x.reason);
 }
 export function declarationCard(st: State, s: Shipment, a: Actor) {
@@ -84,7 +84,7 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
       held: heldWords(held.filter((x) => !saidAbove(x)), orderOnly(held.map((x) => x.code))), flagged: flagged.filter((x) => !saidAbove(x)).map((x) => x.fact ?? x.reason),
       orderFirst: !held.length && noOrder ? deliveryOrderFirstWords(st, s, hasArrived(s)) : undefined,
     } : undefined,
-    unlicensed: licensed ? undefined : declStage(s) === "draft" ? onlyLicensedWords(approver?.name) : b("Only an authorised signatory approves and signs it.", "Утверждает и подписывает ее только таможенный представитель."),
+    unlicensed: licensed ? undefined : declStage(s) === "draft" ? onlyLicensedWords(approver?.name) : b("Only an authorised signatory approves and signs it.", "Подписывает ее только таможенный представитель."),
     // the filing package: the documents attached, the checks that pass and those to note
     package: filingPackageWords(st, s, { attached: filingDocs(st, s).length, passed: checks.filter((c) => c.state === "pass").length, toNote: checks.filter((c) => c.state !== "pass").length }),
     // each check to note with what it found: its name alone reads as passed ("Transport references are well formed"

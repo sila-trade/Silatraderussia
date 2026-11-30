@@ -90,7 +90,7 @@ const ofInvoice = (t: DocType) => COMMERCIAL.includes(t) || t === "EXPORTDECL";
 const bankNeed = (c: FieldCtx): Bi | undefined => !asksBank(c.type, c.payment) ? undefined : c.type === "INV"
   ? c.seller ? b("Enter your bank, its SWIFT code and your account, as your invoice states them.", "Укажите ваш банк, его код SWIFT и ваш счет так, как они указаны в вашем инвойсе.")
     : b("Enter the seller's bank, its SWIFT code and the account, as the invoice states them.", "Укажите банк продавца, его код SWIFT и счет так, как они указаны в инвойсе.")
-  : c.seller ? b("Enter your bank, its SWIFT code and your account, as your proforma states them.", "Укажите ваш банк, его код SWIFT и ваш счет так, как они указаны в вашем проформе-инвойсе.")
+  : c.seller ? b("Enter your bank, its SWIFT code and your account, as your proforma states them.", "Укажите ваш банк, его код SWIFT и ваш счет так, как они указаны в вашей проформе-инвойсе.")
     : b("Enter the seller's bank, its SWIFT code and the account, as the proforma states them.", "Укажите банк продавца, его код SWIFT и счет так, как они указаны в проформе-инвойсе.");
 const currencyRow = (need?: (c: FieldCtx) => Bi | undefined): Row => ({ key: "currency", widget: "currency", label: ui(ENTRY_UI.currency), read: "currency", start: () => "", ...(need ? { need } : {}) });
 const amountNeed = (c: FieldCtx) => STATES_AMOUNT[c.type];

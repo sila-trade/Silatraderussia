@@ -113,12 +113,12 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
   // customs releases once every body has let the goods go (the duty is paid in the customs system, part of its release)
   const decided = out.filter((x) => x.id.startsWith("decision:")).every((x) => x.state === "done");
   const released = !!d.release;
-  out.push({ id: "release", name: b("Customs release", "Таможенный выпуск"), done: b("Released by customs", "Выпущено таможней"), who: "broker",
+  out.push({ id: "release", name: b("Customs release", "Выпуск товаров"), done: b("Released by customs", "Выпущено таможней"), who: "broker",
     state: released ? "done" : decided ? "now" : "later", rec: d.release ? { ref: d.release.ref, on: d.release.on, by: d.release.by, org: d.release.org } : undefined,
-    hint: b("In the customs system, once the duty is paid and each authority concerned has released the goods", "В таможенной системе, после уплаты пошлины и выпуска товаров каждым заинтересованным органом") });
+    hint: b("In the customs system, once the duty is paid and each authority concerned has released the goods", "В таможенной системе — после уплаты таможенных платежей и решений контролирующих органов") });
   out.push({ id: "gate", name: b("Gate pass", "Пропуск на выезд"), done: b("Gate pass issued", "Пропуск на выезд выдан"), who: "broker",
     state: after.gate ? "done" : released ? "now" : "later", rec: rec(after.gate),
-    hint: b("The port lets the goods out on customs' release and the delivery order", "Порт выпускает товары по таможенному выпуску и распоряжению о выдаче") });
+    hint: b("The port lets the goods out on customs' release and the delivery order", "Порт выдает товары после их выпуска таможней, по распоряжению о выдаче") });
   out.push({ id: "delivered", name: b("Goods received", "Получение товаров"), done: b("Goods received", "Товары получены"), who: "importer",
     state: after.delivered ? "done" : after.gate ? "now" : "later", rec: rec(after.delivered),
     hint: b("At the importer's premises or its licensed warehouse", "В помещениях импортера или на его лицензированном складе") });
@@ -138,7 +138,7 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
       done: no ? spelled(fragment(msg("ending.endingOf.4", { v: { text: x.name } }))) : circulate ? b("Permitted to circulate", "Разрешено к обороту") : spelled(fragment(msg("ending.endingOf.5", { v: { text: x.name } }))),
       rec: lifted ? { ref: lifted.ref, on: lifted.on, by: lifted.by, org: lifted.org } : undefined,
       says: [{ kind: "released", name: circulate ? b("Permitted to circulate", "Разрешено к обороту") : b("Released", "Выпущено") }, REFUSED],
-      hint: circulate ? b("The goods stay in the licensed warehouse, not sold or circulated, until the Ministry permits it", "Товары остаются на лицензированном складе, не продаются и не поступают в оборот, пока Министерство это не разрешит")
+      hint: circulate ? b("The goods stay in the licensed warehouse, not sold or circulated, until the agency permits it", "Товары остаются на лицензированном складе, не продаются и не поступают в оборот, пока контролирующий орган это не разрешит")
         : b("Not sold or used until the results are in, under the undertaking", "Не продаются и не используются до получения результатов, по обязательству"),
     };
     out.push(step);

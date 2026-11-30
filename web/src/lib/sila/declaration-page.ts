@@ -31,12 +31,12 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
   const duty = dutyBi(st, s);
   const who = (p?: string) => (p ? st.people[p]?.name : undefined);
   return [
-    { key: "sign", name: b("Approve and sign", "Утверждение и подпись"), done: b("Approved and signed", "Утверждено и подписано"), state: state(0),
+    { key: "sign", name: b("Approve and sign", "Подписание"), done: b("Approved and signed", "Подписана"), state: state(0),
       hint: b("Sila fills it in from the checked documents. An authorised signatory checks it and signs.", "Sila заполняет ее по проверенным документам. Таможенный представитель проверяет и подписывает."),
       meta: d.approvedBy ? { who: who(d.approvedBy), at: d.approvedAt } : undefined,
       // (to an authorised signatory, what holds the signing and what only flags; to a colleague without the licence, who signs)
       text: c.sign ? [c.sign.lead, ...c.sign.held, ...c.sign.flagged, ...(c.sign.orderFirst ? [c.sign.orderFirst] : [])] : c.unlicensed ? [c.unlicensed] : [] },
-    { key: "file", name: b("File in the customs system", "Подать в таможенной системе"), done: b("Filed in the customs system", "Подано в таможенной системе"), state: state(1),
+    { key: "file", name: b("File in the customs system", "Подать в таможенную систему"), done: b("Filed in the customs system", "Подана в таможенную систему"), state: state(1),
       hint: b("Key the values below into the customs system and attach the filing package or each document on its own. Recording the declaration's registration number here is optional.", "Введите значения ниже в таможенную систему и приложите пакет для подачи или каждый документ отдельно. Регистрационный номер ДТ можно записать здесь, но это необязательно."),
       meta: d.tempNo ? { ref: d.tempNo, at: d.filedAt } : undefined,
       text: [
