@@ -108,6 +108,19 @@ describe("the original bills outside the banks", () => {
     expect(p.body).toMatch(/Now that the original bills have reached you/);
   });
 
+  it("with the guarantee standing and the delivery order still to come, an original goes in its place (by hand, 30 Nov)", () => {
+    const id = open();
+    shipped(id);
+    const s = file(id);
+    now += 25 * DAY;
+    COMMANDS.recordGuarantee(st, imp, id, "NBK-SG-9");
+    COMMANDS.sendOriginals(st, by(s.exporter), id, "DHL", "DHL-2");
+    const p = planOf("gorizont", id);
+    expect(p).toMatchObject({ title: "Record the original bills of lading received", primary: { kind: "billsIn" } });
+    expect(p.body).toMatch(/one, endorsed by you, goes to .+ in place of your bank's shipping guarantee, which then goes back to /);
+    expect(p.body).not.toMatch(/can collect the delivery order/);
+  });
+
   it("the delivery order issued against one, an original is with the agent: nobody is asked to record them received (manual run E1)", () => {
     const id = open();
     shipped(id);

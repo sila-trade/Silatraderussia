@@ -1116,8 +1116,13 @@ function planOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Plan 
       && !mineNow.some((i) => isOverdue(i, now))) {
       const owed = originalsOwed(st, s)!, sent = originalsSending(s)!, by = sent.courier ? (" " + inLang(tx, msg("lead.planOf.838", { courier: { code: `${sent.courier}` } }))) : "";
       const track = sent.ref?.trim() ? inLang(tx, msg("lead.planOf.224", { part2: { code: `${sent.ref.trim()}` } })) : "";
+      // (with the bank's shipping guarantee standing for them, the delivery order is out against it: an original goes to
+      // the agent in its place, and the guarantee back to the bank; it read "so that the broker can collect the delivery
+      // order against one of them", by-hand review of advance on paper, 30 November)
+      const g = guaranteeOf(s), stands = !!g && !guaranteeReturned(s);
       return offerGuarantee({ tone: "do", offline: true, title: inLang(tx, msg("lead.planOf.217")),
-        body: inLang(tx, msg("lead.planOf.225", { order: { docType: "DO" }, name: { text: { en: name(owed.from) } }, by: { code: `${by}` }, day: { text: { en: day(sent.at, "en"), ru: day(sent.at, "ru") } }, track: { code: `${track}` }, part2: { text: { en: s.broker ? name(s.broker) : "you", ru: s.broker ? name(s.broker) : "вы" } }, agentName: { code: `${agentName}` } }), { s }),
+        body: stands ? inLang(tx, msg("lead.originals.guaranteed", { name: { text: { en: name(owed.from) } }, by: { code: `${by}` }, day: { text: { en: day(sent.at, "en"), ru: day(sent.at, "ru") } }, track: { code: `${track}` },
+          agentName: { code: `${agentName}` }, gBank: { code: g!.bank ? name(g!.bank) : inLang(tx, msg("lead.planOf.88")) } }), { s }) : inLang(tx, msg("lead.planOf.225", { order: { docType: "DO" }, name: { text: { en: name(owed.from) } }, by: { code: `${by}` }, day: { text: { en: day(sent.at, "en"), ru: day(sent.at, "ru") } }, track: { code: `${track}` }, part2: { text: { en: s.broker ? name(s.broker) : "you", ru: s.broker ? name(s.broker) : "вы" } }, agentName: { code: `${agentName}` } }), { s }),
         primary: { kind: "billsIn", label: inLang(tx, msg("lead.planOf.220")) }, secondary: message(owed.from) });
     }
   }
