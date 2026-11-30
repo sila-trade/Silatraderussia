@@ -1013,7 +1013,7 @@ function needPapers(st: State, org: string) {
 }
 
 /** Where eBLs are off (env.ts): a bill is on paper or a sea waybill. */
-const EBL_OFF = b("eBLs aren't issued in Sila yet: the bill is on paper or a sea waybill", "eBL в Sila пока не выпускаются: коносамент бумажный или это морская накладная");
+const EBL_OFF = b("eBLs aren't issued in Sila yet: the bill is on paper or a sea waybill", "eBL в Sila пока не выдаются: коносамент бумажный или это морская накладная");
 
 /** The order's delivery terms as the file opens: the rule and the place the importer named, or else the place Sila
  * fills by the rule (catalog.ts openingPlace), marked so the invoice's own place or a change of carriage replaces it. */
@@ -1368,7 +1368,7 @@ function askAgent(st: State, s: Shipment, from: string, by = from) {
   notify(st, wsOf(st, s.agent), s.agent, msg("notice.askAgent.1", { by: { org: by, role: true }, as: { text: as } }),
     // (the transport document consigns the goods to a bank: its release comes first; manual run 26)
     hasArrived(s) && s.bankHold && !s.bankHold.released ? msg("notice.askAgent.3", { order: { docType: "DO" }, bank: { org: s.bankHold.bank } })
-      : hasArrived(s) ? b("The goods are in: issue the delivery order into this file once its charges are paid", "Товар прибыл: выпустите деливери-ордер в это досье после оплаты сборов")
+      : hasArrived(s) ? b("The goods are in: issue the delivery order into this file once its charges are paid", "Товар прибыл: после оплаты сборов выдайте деливери-ордер и загрузите его в досье")
       : msg("notice.askAgent.2", { order: { docType: "DO" }, when: { text: when } }), fileHref(wsOf(st, s.agent), s.id), { mail: "documents_asked", asks: keys });
 }
 
@@ -1755,7 +1755,7 @@ export function eblToPaper(st: State, a: Actor, shipId: string, docId: string) {
   need(doc.ebl.state === "active", "ebl_not_active", "The eBL isn't active: it was surrendered, switched to paper, or is on another platform", "Электронный коносамент не активен: он сдан, переведен на бумагу или находится на другой платформе");
   if (doc.ebl.dcsa?.api) return askSurrender(st, a, shipId, docId, "paper");
   const to = surrenderee(st, s, doc.ebl, "paper");
-  need(to, "no_carrier", "The line that issued the eBL isn't on Sila", "Линии, выпустившей электронный коносамент, нет в Sila");
+  need(to, "no_carrier", "The line that issued the eBL isn't on Sila", "Линии, выдавшей электронный коносамент, нет в Sila");
   askBack(st, s, a, doc as Doc & { ebl: Ebl }, "paper", to);
 }
 
@@ -1922,7 +1922,7 @@ export function eblAnswered(st: State, _a: Actor | null, docId: string, received
 export function askSurrender(st: State, a: Actor, shipId: string, docId: string, why: "delivery" | "paper") {
   const s = ship(st, shipId);
   const doc = st.docs[docId];
-  need(doc?.ebl?.dcsa?.api && doc.shipment === s.id, "not_from_carrier", "Only an eBL its carrier issued into Sila goes back to the carrier this way", "Так вернуть перевозчику можно только электронный коносамент, который он выпустил в Sila");
+  need(doc?.ebl?.dcsa?.api && doc.shipment === s.id, "not_from_carrier", "Only an eBL its carrier issued into Sila goes back to the carrier this way", "Так вернуть перевозчику можно только электронный коносамент, который он выдал в Sila");
   need(canSendEblAway(st, a, doc), "not_holder", "Only the holder of an active eBL, verified on Sila, sends it on", "Передать активный электронный коносамент может только его держатель, проверенный в Sila");
   const t = now();
   doc.ebl.state = "surrendering";
@@ -2084,7 +2084,7 @@ const blItemOf = (s: Shipment) => billRow(s);
 export function askLine(st: State, a: Actor, shipId: string, line: string | NewParty) {
   const s = ship(st, shipId);
   const it = blItemOf(s);
-  need(it, "no_bill", "This file has no bill of lading to issue", "В этом досье нет коносамента для выпуска");
+  need(it, "no_bill", "This file has no bill of lading to issue", "В этом досье нет коносамента для выдачи");
   need(ownsBill(s, a), "not_yours", `The ${billOn(s).en} is another party's to arrange`, `Документ «${ruOf(billOn(s))}» оформляет другая сторона`);
   need(isOpen(it), "already_in", `The ${billOn(s).en} is already in`, `Документ «${ruOf(billOn(s))}» уже получен`);
   const id = partyFor(st, line, "carrier", s.mode);
@@ -2100,7 +2100,7 @@ export function askLine(st: State, a: Actor, shipId: string, line: string | NewP
   // an eBL the line issues in Sila; a paper bill or a sea waybill it sends as it issued it (its e-mail asks it to send
   // the documents: "Open the transport document" asked it to open one it hadn't sent, 9 November)
   const ebl = s.billKind === "ebl";
-  const act = ebl ? b("issue", "выпустить") : b("send", "отправить");
+  const act = ebl ? b("issue", "выдать") : b("send", "отправить");
   notify(st, "trade", id, msg("notice.askLine.1", { org: { org: a.org }, act: { text: act }, bill: { text: billOn(s), noun: true }, in: { key: ebl ? "yes" : "no" }, order: { key: order ? (hasArrived(s) ? "now" : "later") : "none" }, do: { docType: "DO" } }), fileLine(s), `/trade/shipment/?id=${s.id}`, ebl ? { mail: "bill_of_lading" } : { mail: "documents_asked", asks: s.checklist.filter((i) => i.owner === id && isOpen(i)).map((i) => i.key) });
   addEvent(s, now(), renderBi(msg("history.askLine.1", { id: { org: id }, act: { text: act }, billOn: { text: billOn(s) } }), { st }), nameOf(st, a));
   tellParties(st, s, [a.org, id], ebl ? fileTitle(s, renderBi(msg("title.askLine.1", { billOn: { text: billOn(s) }, id: { org: id } }), { st }))
@@ -2200,16 +2200,16 @@ export function nameForwarder(st: State, a: Actor, shipId: string, fwd: string |
  * can't carry the carrier's authority. An eBL is the one bill issued in Sila, by the line or the forwarder (its house
  * bill), between companies Sila has verified, and its title passes on Sila's register.
  */
-export const UPLOAD_ONLY = b("A paper bill or a sea waybill is uploaded as the line or forwarder issued it; only an eBL is issued in Sila", "Бумажный коносамент или морская накладная загружаются в том виде, в каком их выпустили линия или экспедитор; в Sila выпускается только eBL");
+export const UPLOAD_ONLY = b("A paper bill or a sea waybill is uploaded as the line or forwarder issued it; only an eBL is issued in Sila", "Бумажный коносамент или морская накладная загружаются в том виде, в каком их выдали линия или экспедитор; в Sila выдается только eBL");
 
 /** The line or forwarder starts the eBL in Sila: from Sila's form, pre-filled from the file. */
 export function startBl(st: State, a: Actor, shipId: string, source: BlForm["source"]) {
   const s = ship(st, shipId);
   const it = blItemOf(s);
-  need(it, "no_bill", "This file has no bill of lading to issue", "В этом досье нет коносамента для выпуска");
-  need(ownsBill(s, a), "not_yours", `The ${billOn(s).en} is another party's to issue`, `Документ «${ruOf(billOn(s))}» выпускает другая сторона`);
+  need(it, "no_bill", "This file has no bill of lading to issue", "В этом досье нет коносамента для выдачи");
+  need(ownsBill(s, a), "not_yours", `The ${billOn(s).en} is another party's to issue`, `Документ «${ruOf(billOn(s))}» выдает другая сторона`);
   need(s.billKind === "ebl", "upload_only", UPLOAD_ONLY.en);
-  need(issuesEbl(st, a), "not_carrier", "An eBL is issued by the shipping line, or by the forwarder for its house bill: name the line that carries the goods", "Электронный коносамент выпускает судоходная линия или экспедитор — для своего домашнего коносамента: укажите линию, которая перевозит товары");
+  need(issuesEbl(st, a), "not_carrier", "An eBL is issued by the shipping line, or by the forwarder for its house bill: name the line that carries the goods", "Электронный коносамент выдает судоходная линия или экспедитор — для своего домашнего коносамента: укажите линию, которая перевозит товары");
   if (s.bl) return;
   s.bl = blDraft(st, s, a.org, source);
   addEvent(s, now(), renderBi(msg("history.startBl.1", { billOn: { text: billOn(s) } })), nameOf(st, a));
@@ -2238,7 +2238,7 @@ export function saveBl(st: State, a: Actor, shipId: string, patch: Partial<BlFor
   // amending a bill already issued: its consignee, and whether it is to order, stay as issued (title passes as it was
   // issued, and the eBL's record keeps both)
   need(!s.bl.doc || ((consignee === undefined || consignee === s.bl.consignee) && (toOrder === undefined || toOrder === s.bl.toOrder)), "title_fixed",
-    "An issued bill keeps its consignee and whether it is to order: title passes on as it was issued", "Выпущенный коносамент сохраняет грузополучателя и ордерность: право переходит так, как он был выпущен");
+    "An issued bill keeps its consignee and whether it is to order: title passes on as it was issued", "Выданный коносамент сохраняет грузополучателя и ордерность: права по нему переходят так, как указано при выдаче");
   need(to === undefined || to === s.importer || to === s.broker, "bad_notify", "Notify the importer or its broker", "Уведомляемая сторона — импортер или его таможенный представитель");
   let { pol, polCode } = patch;
   // the port of loading picked from UN/LOCODE's list is named as the list names it; the port of discharge is a post
@@ -2274,7 +2274,7 @@ function eblIssuable(st: State, org: string) {
   for (const s of st.shipments)
     if (s.bl?.state === "approved" && !s.cancelled && (s.bl.issuer === org || s.bl.shipper === org) && !eblWaitsOn(st, s))
       notify(st, "trade", s.bl.issuer, msg("notice.eblIssuable.1", { file: { code: s.id } }),
-        s.bl.issuer === org ? b("Sila has verified your company: issue the eBL now.", "Sila проверила вашу компанию: выпустите eBL сейчас.")
+        s.bl.issuer === org ? b("Sila has verified your company: issue the eBL now.", "Sila проверила вашу компанию: теперь eBL можно выдать.")
           : msg("notice.eblIssuable.2", { v: { org: org } }), `/trade/shipment/?id=${s.id}`, { mail: "bill_of_lading" });
 }
 
@@ -2289,7 +2289,7 @@ export function answerBl(st: State, a: Actor, shipId: string, approve: boolean, 
   // (ready to issue only once both companies are verified: else who it waits on, and the issuer told when it is, by
   // eblIssuable; manual run 4, M44)
   const waits = approve ? eblWaitsOn(st, s) : undefined;
-  const ready = !waits ? b("Ready to issue.", "Готово к выпуску.") : waits === s.bl.issuer ? b("Issued once Sila has verified your company.", "Выпускается после проверки вашей компании Sila.")
+  const ready = !waits ? b("Ready to issue.", "Можно выдавать.") : waits === s.bl.issuer ? b("Issued once Sila has verified your company.", "Выдается после того, как Sila проверит вашу компанию.")
     : renderBi(msg("act.answerBl.1", { waits: { org: waits } }), { st });
   notify(st, "trade", s.bl.issuer, approve ? msg("notice.answerBl.approved", { file: { code: s.id } }) : msg("notice.answerBl.changes", { file: { code: s.id } }), note.trim() ? { en: note.trim(), ru: note.trim() } : ready, `/trade/shipment/?id=${s.id}`, { mail: "bill_of_lading", act: approve ? "bl.check" : "bl.draft" });
   addEvent(s, now(), approve ? renderBi(msg("history.answerBl.1", { org: { org: a.org } }), { st }) : renderBi(msg("history.answerBl.2", { org: { org: a.org }, trim: { code: `${note.trim()}` } }), { st }), nameOf(st, a));
@@ -2361,7 +2361,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
   const bl = s.bl;
   const it = blItemOf(s);
   need(bl && it, "no_bill", `The ${billOn(s).en} isn't started yet`, `Документ «${ruOf(billOn(s))}» еще не начат`);
-  need(issuesTheBill(s, a), "not_issuer", "Only the bill's issuer issues it", "Выпустить коносамент может только его эмитент");
+  need(issuesTheBill(s, a), "not_issuer", "Only the bill's issuer issues it", "Выдать коносамент может только его эмитент");
   // the day the goods actually went on board, which the carrier states as it issues: the draft's day was planned, and
   // the on-board notation is the carrier's own (UCP 600 Art. 20(a)(ii)). Not a day still to come
   if (onBoard && !billAmending(s)) {
@@ -2370,11 +2370,11 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
   }
   need(fabricating() || blComplete(bl), "bill_incomplete", "The bill isn't complete: its number, booking, vessel, voyage, port of loading, date on board, expected arrival, the goods, and the containers with their seals or that the goods share one", "Коносамент не заполнен: номер, бронирование, судно, рейс, порт погрузки, дата погрузки на борт, ожидаемое прибытие, товары и контейнеры с пломбами либо отметка о сборном контейнере");
   const amending = billAmending(s);
-  need(amending || bl.state !== "issued", "already_issued", `The ${billOn(s).en} is already issued`, `Документ «${ruOf(billOn(s))}» уже выпущен`);
+  need(amending || bl.state !== "issued", "already_issued", `The ${billOn(s).en} is already issued`, `Документ «${ruOf(billOn(s))}» уже выдан`);
   // the form the buyer and seller agreed, as the importer recorded it: the issuer issues that one, or the importer changes it
   const agreed = s.billKind && { ebl: b("an eBL", "eBL"), paper: b("a paper bill of lading", "бумажный коносамент"), swb: b("a sea waybill", "морская накладная") }[s.billKind];
-  need(amending || !agreed || kind === s.billKind, "bill_kind_agreed", `The file asks for ${agreed?.en}: issue that, or the importer changes it on the file`, `Досье требует: ${agreed?.ru ?? agreed?.en} — выпустите его, или импортер изменит это в досье`);
-  need(onBoardYet(bl), "not_on_board", `The goods go on board on ${fmtDate(bl.onBoard, "en")}: the bill is issued once they are`, `Товары грузятся на борт ${fmtDate(bl.onBoard, "ru")}: коносамент выпускается после погрузки`);
+  need(amending || !agreed || kind === s.billKind, "bill_kind_agreed", `The file asks for ${agreed?.en}: issue that, or the importer changes it on the file`, `Досье требует: ${agreed?.ru ?? agreed?.en} — выдайте его так или попросите импортера изменить это в досье`);
+  need(onBoardYet(bl), "not_on_board", `The goods go on board on ${fmtDate(bl.onBoard, "en")}: the bill is issued once they are`, `Товары грузятся на борт ${fmtDate(bl.onBoard, "ru")}: коносамент выдается после погрузки`);
   // the shipper's approval of the draft: the issuer may issue without it, at its discretion (recorded)
   const open = amending || bl.state === "approved" ? [] : [flag("not_approved", "The shipper hasn't approved the draft yet", "Грузоотправитель еще не одобрил проект")];
 // only an eBL is issued in Sila: a paper bill or a sea waybill is uploaded as its issuer issued it (startBl)
@@ -2382,7 +2382,7 @@ export function issueBl(st: State, a: Actor, shipId: string, kind: BlKind, accep
   need(eblOn(), "ebl_off", EBL_OFF.en);
   // (the eBL is issued to its shipper, a straight one too, which hands it to the consignee it names: both the issuer and
   // that first holder verified, as the line's step says, plan.ts)
-  need(eblReady(st, a.org) && eblReady(st, bl.shipper), "not_verified", "An eBL is issued only between companies Sila has verified", "Электронный коносамент выпускается только между компаниями, проверенными Sila");
+  need(eblReady(st, a.org) && eblReady(st, bl.shipper), "not_verified", "An eBL is issued only between companies Sila has verified", "Электронный коносамент выдается только между компаниями, проверенными Sila");
   // the issuer's signature accepts Sila's eBL Rulebook for its company, once a version (eBL Rulebook, 2.2)
   if (acceptTerms) acceptRulebook(st.orgs[a.org], a.person, now());
   need(rulebookAccepted(st.orgs[a.org]), "no_terms", "Accept Sila's eBL Rulebook first: your signature accepts it", "Сначала примите Правила электронного коносамента Sila: ваша подпись означает их принятие");
@@ -2571,8 +2571,8 @@ export function endorseEbl(st: State, a: Actor, shipId: string, docId: string, a
 export function nameSellerBank(st: State, a: Actor, shipId: string, pick: string | NewParty) {
   const s = ship(st, shipId);
   need(canNameSellerBank(st, s, a), "not_seller", "Only the seller names its bank, on a file paid through the banks", "Свой банк указывает только продавец — в досье с расчетами через банки");
-  need(typeof pick !== "string" || (st.orgs[pick]?.kind === "bank" && !st.orgs[pick].removed), "not_a_bank", "Pick a bank on Sila, or name yours by its trade finance e-mail", "Выберите банк из Sila или укажите свой по адресу подразделения торгового финансирования");
-  need(typeof pick === "string" || (!!pick.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pick.email.trim()) && !!pick.country), "no_bank", "Give the bank's name, country and trade finance e-mail", "Укажите название банка, страну и адрес подразделения торгового финансирования");
+  need(typeof pick !== "string" || (st.orgs[pick]?.kind === "bank" && !st.orgs[pick].removed), "not_a_bank", "Pick a bank on Sila, or name yours by its trade finance e-mail", "Выберите банк в Sila или укажите свой — по адресу электронной почты его подразделения торгового финансирования");
+  need(typeof pick === "string" || (!!pick.name.trim() && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(pick.email.trim()) && !!pick.country), "no_bank", "Give the bank's name, country and trade finance e-mail", "Укажите название банка, страну и адрес электронной почты его подразделения торгового финансирования");
   // a bank not on Sila yet works from the link the seller sends it, and takes an eBL once Sila's team has opened its account
   const bank = named(st, pick, "bank");
   need(bank !== s.bank, "same_bank", "That is the buyer's bank on this file", "Это банк покупателя в этом досье");
@@ -2593,7 +2593,7 @@ export function nameSellerBank(st: State, a: Actor, shipId: string, pick: string
 export function askAmendment(st: State, a: Actor, shipId: string, text: string) {
   const s = ship(st, shipId);
   const doc = s.bl?.doc ? st.docs[s.bl.doc] : undefined;
-  need(s.bl && doc, "not_issued", `The ${billOn(s).en} isn't issued yet`, `Документ «${ruOf(billOn(s))}» еще не выпущен`);
+  need(s.bl && doc, "not_issued", `The ${billOn(s).en} isn't issued yet`, `Документ «${ruOf(billOn(s))}» еще не выдан`);
   need(!s.bl.amend, "amendment_open", "An amendment is already asked and waits for the issuer", "Изменение уже запрошено и ждет эмитента");
   need(text.trim(), "no_text", "Say what to amend", "Укажите, что изменить");
   need(asksBillAmendment(st, s, a), "not_holder", "Only the bill's holder asks for an amendment", "Изменение коносамента запрашивает только его держатель");
@@ -2883,7 +2883,7 @@ export const untouched = (s: Shipment, org?: string) => !!org && !s.checklist.so
 function needAmend(st: State, s: Shipment, a: Actor) {
   stillOpen(s);
   need(amends(st, s, a), "not_importer", "Only the importer, or the broker who opened the file, changes it", "Изменить досье может только импортер или таможенный представитель, открывший его");
-  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация утверждена: досье остается в задекларированном виде");
+  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация подписана: досье зафиксировано в задекларированном виде");
 }
 
 /**
@@ -3037,7 +3037,7 @@ export function cancelShipment(st: State, a: Actor, shipId: string, reason: stri
   if (live) { const h = orgName(st, live.ebl!.holder);
     need(false, "ebl_live", `${h.en} holds this file's eBL: it is title to the goods on board, and cancelling the sale doesn't end it. The file can be closed once the eBL ends: surrendered to the line for the goods, or replaced by paper originals from the line`, `${ruOf(h)} держит электронный коносамент этого досье: это право на товары на борту, и отмена сделки его не прекращает. Досье можно закрыть, когда коносамент прекратится — будет сдан линии для выдачи груза или заменен бумажными оригиналами линии`); }
   const k = creditOf(st, s), issuer = k ? st.docs[k.doc]?.submittedBy ?? "" : "";
-  need(!s.creditCancel || !!s.creditCancel.outcome, "cancelling", `The cancellation of letter of credit ${k?.ref ?? ""} is with ${orgName(st, issuer).en}: the file closes once it records it`, `Аннулирование аккредитива ${k?.ref ?? ""} находится у ${ruOf(orgName(st, issuer))}: досье закроется после того, как банк его отметит`);
+  need(!s.creditCancel || !!s.creditCancel.outcome, "cancelling", `The cancellation of letter of credit ${k?.ref ?? ""} is with ${orgName(st, issuer).en}: the file closes once it records it`, `Аннулирование аккредитива ${k?.ref ?? ""} рассматривает ${ruOf(orgName(st, issuer))}: досье закроется, когда банк отметит аннулирование`);
   need(reason.trim(), "no_reason", "Say why the file is cancelled", "Укажите причину отмены досье");
   const why = { en: reason.trim() };
   // a credit its bank issued stands until it is cancelled with its beneficiary's agreement (UCP 600 Art. 10(a)): the
@@ -3157,7 +3157,7 @@ export function recordCreditCancel(st: State, a: Actor, shipId: string, cancelle
 export function deleteShipment(st: State, a: Actor, shipId: string) {
   const s = ship(st, shipId);
   need(amends(st, s, a), "not_importer", "Only the importer, or the broker who opened the file, deletes it", "Удалить досье может только импортер или открывший его таможенный представитель");
-  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация утверждена: досье остается в задекларированном виде");
+  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация подписана: досье зафиксировано в задекларированном виде");
   need(!leftFile(st, s), "documents_out", "Documents on this file went to other parties, who keep their record of it: close the file instead, and it is cancelled", "Документы этого досье уже у других сторон, и они сохраняют свою запись: вместо удаления закройте досье, и оно будет отменено");
   need(canDelete(st, s, a), "title_on_file", "An eBL's title is on the file: it stays with its holder", "В досье есть право по электронному коносаменту: оно остается у держателя");
   const id = s.id;
@@ -3421,7 +3421,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   need(!c.billKind || s.mode === "sea", "not_by_sea", "Only a shipment by sea has a bill of lading", "Коносамент бывает только при морской перевозке");
   // once the bill is in (issued in Sila, or sent), it is what it is: its holder can still ask for paper originals
   const bill = blItemOf(s);
-  need(!c.billKind || c.billKind === s.billKind || (!bill?.doc && s.bl?.state !== "issued"), "bill_in", `The ${billOn(s).en} is in already: it stays as it was issued`, `Документ «${ruOf(billOn(s))}» уже получен: он остается в выпущенном виде`);
+  need(!c.billKind || c.billKind === s.billKind || (!bill?.doc && s.bl?.state !== "issued"), "bill_in", `The ${billOn(s).en} is in already: it stays as it was issued`, `Документ «${ruOf(billOn(s))}» уже получен: он остается в том виде, в каком выдан`);
   need(!c.agent || !s.agent || !s.checklist.some((i) => i.owner === s.agent && agentItem(st, i) && !!i.doc), "agent_sent", "The agent has sent documents on this file already: it stays", "Агент уже направил документы по этому досье: он остается");
   // the telex release is the buyer's and the seller's to agree, for a paper bill no bank holds title through
   let telexNow = c.telex !== undefined && c.telex !== (s.originals?.how === "telex");
@@ -3547,7 +3547,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     // a draft in the making follows: a sea waybill is straight to its consignee, never the shipper's order; a bill of
     // lading to order, as drafted
     // a draft eBL in the making goes: a paper bill or a sea waybill is uploaded as the line or forwarder issued it
-    if (s.bl && !s.bl.doc && c.billKind !== "ebl") { delete s.bl; addEvent(s, now(), b("The draft eBL is dropped: the bill is now uploaded as issued", "Проект eBL снят: коносамент теперь загружается в выпущенном виде"), nameOf(st, a)); }
+    if (s.bl && !s.bl.doc && c.billKind !== "ebl") { delete s.bl; addEvent(s, now(), b("The draft eBL is dropped: the bill is now uploaded as issued", "Проект eBL отменен: коносамент загружается в том виде, в каком его выдал перевозчик"), nameOf(st, a)); }
     changed.push(b("transport document", "транспортный документ"));
   }
   if (telexNow) {
@@ -3715,9 +3715,9 @@ export type Carriage = { mode?: Mode; post?: string; bulk?: boolean; multimodal?
 export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   const s = ship(st, shipId);
   stillOpen(s);
-  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация утверждена: досье остается в задекларированном виде");
+  need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация подписана: досье зафиксировано в задекларированном виде");
   const moving = (c.mode !== undefined && c.mode !== s.mode) || (c.post !== undefined && c.post !== s.post);
-  need(canSetCarriage(st, s, a) && (!moving || amends(st, s, a)), "not_yours", "The importer, the seller contracting the carriage, or the forwarder issuing the transport document states how the goods travel", "Вид перевозки указывает импортер, продавец, заключающий договор перевозки, или экспедитор, выпускающий транспортный документ");
+  need(canSetCarriage(st, s, a) && (!moving || amends(st, s, a)), "not_yours", "The importer, the seller contracting the carriage, or the forwarder issuing the transport document states how the goods travel", "Вид перевозки указывает импортер, продавец, заключающий договор перевозки, или экспедитор, выдающий транспортный документ");
   need(!shipped(s) && s.bl?.state !== "issued", "transport_in", `The ${lowerFirst(transportName(s).en)} is in: the goods travel as it says`, `Документ «${ruOf(transportName(s))}» получен: товары перевозятся так, как в нем указано`);
   need(s.payment !== "lc" || !creditOf(st, s), "credit_in", "The letter of credit states the transport document: it changes by an amendment to the credit", "Транспортный документ указан в аккредитиве: он меняется изменением аккредитива");
   const mode = c.mode ?? s.mode, post = c.post ?? (mode === s.mode ? s.post : ""), at = POSTS[post], from = s.origin.from ?? s.origin.country;
@@ -3725,7 +3725,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   need(!at.faces || !Object.values(POSTS).some((x) => x.faces === from && x.mode === at.mode) || at.faces === from, "post_border", at.mode === "rail" ? "Goods by rail from there come in at another rail crossing" : "Goods by road from there come in at another border", at.mode === "rail" ? "Железнодорожные грузы оттуда ввозятся через другой пункт пропуска" : "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
   const rule = incotermOf(s.incoterm).rule as keyof typeof INCOTERM_RULES;
   need(mode === "sea" || !INCOTERM_RULES[rule]?.seaOnly, "terms_by_sea", `Under ${rule} the goods go by sea: correct the delivery terms first`, `По ${rule} товары идут морем: сначала исправьте условия поставки`);
-  need(mode === "sea" || s.clearance?.as !== "line", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "Оформление морских грузов организует судоходная линия");
+  need(mode === "sea" || s.clearance?.as !== "line", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "Поручить таможенное оформление судоходной линии можно только при морской перевозке");
   const bulk = c.bulk ?? (mode === "sea" && !!s.bulk), multimodal = c.multimodal ?? (mode === "land" && !!s.multimodal);
   need(!c.multimodal || mode === "land", "multimodal_road", "A multimodal bill of lading carries the goods by sea to a port abroad and on by road: the file arrives by road", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом: досье прибывает автотранспортом");
   need(!bulk || (mode === "sea" && (s.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
@@ -3781,7 +3781,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
 function carriageName(s: Pick<Shipment, "mode" | "bulk" | "multimodal">): Bi {
   if (s.mode === "sea") return s.bulk ? b("In bulk on a chartered vessel", "Навалом на зафрахтованном судне") : b("By sea in containers", "Морем в контейнерах");
   if (s.mode === "air") return b("By air", "Воздухом");
-  return s.multimodal ? b("Under one multimodal bill of lading from origin", "По одному мультимодальному коносаменту от места отправления") : b("By road, under the truck's consignment note", "Автомобильным транспортом по накладной грузовика");
+  return s.multimodal ? b("Under one multimodal bill of lading from origin", "По одному мультимодальному коносаменту от места отправления") : b("By road, under the truck's consignment note", "Автотранспортом по CMR-накладной");
 }
 
 /**
@@ -3992,8 +3992,8 @@ export function setDistribution(st: State, a: Actor, shipId: string, auto: boole
   need(canSetDistribution(st, a, s), "not_importer", "Only the importer decides how its documents go out", "Как направлять документы, решает только импортер");
   if (!!s.autoRelease === auto) return;
   if (auto) s.autoRelease = { by: a.person, at: now() }; else delete s.autoRelease;
-  addEvent(s, now(), auto ? b("Documents go to the parties automatically as they come in", "Документы уходят сторонам автоматически по мере поступления")
-    : b("Documents wait for the importer to send them", "Документы ждут, пока импортер их отправит"), nameOf(st, a));
+  addEvent(s, now(), auto ? b("Documents go to the parties automatically as they come in", "Документы направляются сторонам автоматически по мере поступления")
+    : b("Documents wait for the importer to send them", "Документы направляются сторонам после того, как их передаст импортер"), nameOf(st, a));
   audit(st, a, wsOf(st, a.org), auto ? renderBi(msg("audit.setDistribution.1", { id: { code: `${s.id}` } })) : renderBi(msg("audit.setDistribution.2", { id: { code: `${s.id}` } })));
   distribute(st, s);
 }
@@ -4028,7 +4028,7 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   need(actsAsImporter(st, s, a), "not_importer", "Only the importer sends its file to its bank", "Досье в свой банк направляет только импортер");
   const ids = [...new Set(docs)], keys = [...new Set(ask)];
   need(ids.length || keys.length, "nothing_shared", "Pick the documents to send, or to ask the bank for", "Выберите документы для отправки или для запроса у банка");
-  need(typeof bank !== "string" || st.orgs[bank]?.kind === "bank", "not_a_bank", "Name the bank by its trade finance e-mail", "Укажите банк по адресу подразделения торгового финансирования");
+  need(typeof bank !== "string" || st.orgs[bank]?.kind === "bank", "not_a_bank", "Name the bank by its trade finance e-mail", "Укажите банк по адресу электронной почты его подразделения торгового финансирования");
   const on = docsOn(s);
   need(ids.every((d) => on.includes(d) && seesDoc(st, s, a.org, d)), "not_your_document", "Send only documents on the file that you see", "Направляйте только документы досье, которые вы видите");
   // a bank works with the trade documents: never the broker's appointment or the company's own papers
@@ -4082,7 +4082,7 @@ function licensedBank(st: State, _a: Actor, bank: string | NewParty) {
   const known = Object.values(st.orgs).some((o) => o.kind === "bank" && !o.removed && o.email.trim().toLowerCase() === email);
   if (known) return;
   const licensed = homeBank(bank.name);
-  need(!!licensed, "bank_not_licensed", "Pick your bank from the banks licensed by the Bank of Russia", "Выберите банк из банков с лицензией Банка России");
+  need(!!licensed, "bank_not_licensed", "Pick your bank from the banks licensed by the Bank of Russia", "Выберите банк, имеющий лицензию Банка России");
   // the bank's own mailbox: its link, and the code it signs with, go there and nowhere the importer chose (an address no
   // mailbox can have, as tests use, receives neither)
   const at = bankEmailDomain(st.orgs, bank.name, email);
@@ -4172,9 +4172,9 @@ export function nameBank(st: State, a: Actor, shipId: string, bank: string | New
   // a credit issued binds its bank until it is cancelled with the beneficiary's agreement (UCP 600, Art. 7(b), 10(a))
   const issued = s.payment === "lc" && s.bank ? creditOf(st, s) : undefined;
   need(!(issued && a.org === s.importer && st.docs[issued.doc]?.submittedBy === s.bank), "credit_issued",
-    `Letter of credit ${issued?.ref ?? ""} is issued by ${orgName(st, s.bank).en}: it binds it until it is cancelled with ${orgName(st, s.exporter).en}'s agreement, and only then can another bank be named`, `Аккредитив ${issued?.ref ?? ""} выпущен банком ${ruOf(orgName(st, s.bank))}: он обязывает банк, пока не аннулирован с согласия ${ruOf(orgName(st, s.exporter))}, и только тогда можно указать другой банк`);
+    `Letter of credit ${issued?.ref ?? ""} is issued by ${orgName(st, s.bank).en}: it binds it until it is cancelled with ${orgName(st, s.exporter).en}'s agreement, and only then can another bank be named`, `Аккредитив ${issued?.ref ?? ""} открыт банком ${ruOf(orgName(st, s.bank))}: обязательство банка действует, пока аккредитив не аннулирован с согласия ${ruOf(orgName(st, s.exporter))}, и только после этого можно указать другой банк`);
   need(canNameBank(st, s, a), "not_importer", "Only the importer names its bank, on a file paid through the banks", "Свой банк указывает только импортер — в досье с расчетами через банки");
-  need(typeof bank !== "string" || st.orgs[bank]?.kind === "bank", "not_a_bank", "Name the bank by its trade finance e-mail", "Укажите банк по адресу подразделения торгового финансирования");
+  need(typeof bank !== "string" || st.orgs[bank]?.kind === "bank", "not_a_bank", "Name the bank by its trade finance e-mail", "Укажите банк по адресу электронной почты его подразделения торгового финансирования");
   licensedBank(st, a, bank);
   const id = named(st, bank, "bank");
   if (s.bank === id) return;
@@ -4211,8 +4211,8 @@ export function nameBank(st: State, a: Actor, shipId: string, bank: string | New
  */
 export function askAnotherBank(st: State, a: Actor, shipId: string, bank: string | NewParty) {
   const s = ship(st, shipId);
-  need(canAskAnotherBank(st, s, a), "not_now", "Only the importer asks another bank for the credit, while its request is out with the first and before a credit is issued", "Запросить аккредитив в другом банке может только импортер — пока запрос в первом банке открыт и аккредитив не выпущен");
-  need(typeof bank !== "string" || st.orgs[bank]?.kind === "bank", "not_a_bank", "Name the bank by its trade finance e-mail", "Укажите банк по адресу подразделения торгового финансирования");
+  need(canAskAnotherBank(st, s, a), "not_now", "Only the importer asks another bank for the credit, while its request is out with the first and before a credit is issued", "Запросить аккредитив в другом банке может только импортер — пока запрос в первом банке открыт и аккредитив еще не открыт");
+  need(typeof bank !== "string" || st.orgs[bank]?.kind === "bank", "not_a_bank", "Name the bank by its trade finance e-mail", "Укажите банк по адресу электронной почты его подразделения торгового финансирования");
   licensedBank(st, a, bank);
   const was = s.bank!, id = named(st, bank, "bank");
   need(id !== was, "same_bank", "That is the bank already asked for the credit", "Этот банк уже получил запрос на аккредитив");
@@ -5306,8 +5306,8 @@ function appointmentAsked(st: State, importer: string, broker: string, asked: Sh
  * agent selling door delivery, by sea; or the supplier delivering under D terms. One on Sila, or named by its e-mail.
  */
 function arrangerOf(st: State, a: Actor, arranging: { as: ClearanceBy; org?: string | NewParty }, f: { exporter?: string; incoterm: string; mode: Mode }) {
-  need(arranging.as !== "supplier" || /^D/.test(incotermOf(f.incoterm).rule ?? ""), "supplier_delivers", "The supplier arranges the clearance under D terms, delivering to Russia", "На условиях группы D оформление организует поставщик, доставляющий товар в Россию");
-  need(arranging.as !== "line" || f.mode === "sea", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "Оформление морских грузов организует судоходная линия");
+  need(arranging.as !== "supplier" || /^D/.test(incotermOf(f.incoterm).rule ?? ""), "supplier_delivers", "The supplier arranges the clearance under D terms, delivering to Russia", "Поручить таможенное оформление поставщику можно только на условиях группы D, когда он доставляет товар в Россию");
+  need(arranging.as !== "line" || f.mode === "sea", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "Поручить таможенное оформление судоходной линии можно только при морской перевозке");
   const arranger = arranging.as === "supplier" ? f.exporter
     : typeof arranging.org === "string" ? (nameable(st, arranging.org, arranging.as === "line" ? "carrier" : "forwarder") ? arranging.org : undefined)
     : !arranging.org?.name.trim() || !arranging.org.email.trim() ? undefined
@@ -5697,7 +5697,7 @@ function paperSigners(st: State, a: Actor, type: DocType, d?: PaperDetails) {
 
 /** The identifiers a paper carries, in the form their standards set: a bank's BIC and LEI, a carrier's code. */
 function paperIds(type: DocType, d?: PaperDetails) {
-  need(type !== "BANKLIC" || fabricating() || !!d?.bic?.trim(), "no_bic", "Give the bank's BIC (SWIFT code)", "Укажите БИК SWIFT банка");
+  need(type !== "BANKLIC" || fabricating() || !!d?.bic?.trim(), "no_bic", "Give the bank's BIC (SWIFT code)", "Укажите SWIFT-код (BIC) банка");
   need(!d?.bic?.trim() || validBic(d.bic), "bad_bic", "A BIC is 8 or 11 letters and digits: bank, country, location, and an optional branch", "SWIFT-код — 8 или 11 букв и цифр: банк, страна, местонахождение и, при необходимости, филиал");
   need(!d?.lei?.trim() || validLei(d.lei), "bad_lei", "That isn't a valid LEI: 20 characters whose last two are check digits", "Это недействительный LEI: 20 символов, последние два — контрольные цифры");
   need(type !== "CARRIAGE" || fabricating() || !!d?.code?.trim(), "no_code", "Give your carrier code: a line's SMDG code, or an NVOCC's SCAC", "Укажите код перевозчика: код SMDG линии или SCAC NVOCC");
@@ -6105,7 +6105,7 @@ export function claimAccount(st: State, a: Actor, orgId: string, contactName: st
   if (o.verified === "unverified") o.verified = "pending";
   const p = Object.values(st.people).find((x) => x.org === orgId);
   if (p && contactName.trim()) { p.name = { en: contactName.trim() }; delete p.unnamed; }
-  audit(st, a, wsOf(st, orgId), b("Registered the company from a request link", "Компания зарегистрирована по ссылке-запросу"));
+  audit(st, a, wsOf(st, orgId), b("Registered the company from a request link", "Компания зарегистрирована по ссылке на запрос"));
   // a foreign supplier's application is the checklist it gives (giveKyb); one it already gave is under review
   if (o.kyb) { if (o.kyb.given && !o.kyb.since) applicationOf(st, o); return; }
   if (!st.verifications.some((v) => v.org === orgId && v.state === "pending_review")) {
@@ -6272,7 +6272,7 @@ export function closeJoinLink(st: State, a: Actor, link: string) {
   need(canCloseJoinLink(st, a, link), "not_yours", "Only who made the link, or a head, switches it off", "Отключить ссылку может только ее автор или начальник");
   const l = st.orgs[a.org].joins!.links.find((x) => x.id === link)!;
   l.off = { at: now(), by: a.person };
-  audit(st, a, "customs", b("Switched off a link to join", "Выключена ссылка на присоединение"));
+  audit(st, a, "customs", b("Switched off a link to join", "Отключена ссылка для присоединения"));
 }
 
 /**
@@ -6289,7 +6289,7 @@ export function askToJoin(st: State, a: Actor, link: string, m: { name: string; 
   need(!Object.values(st.people).some((p) => p.org === org!.id && !p.left && p.email.trim().toLowerCase() === low), "already_on_team", "Someone at customs already has this e-mail", "Этот адрес уже есть у сотрудника таможни");
   const j = joinsOf(org!);
   need(!j.asks.some((x) => !x.decided && x.email.toLowerCase() === low), "join_waiting", "You have already asked: a head decides", "Вы уже подали запрос: решение примет начальник");
-  need(j.asks.filter((x) => x.link === link && !x.decided).length < JOIN_WAITING, "join_full", "Too many are waiting on this link: speak to whoever sent it", "По этой ссылке ждут слишком многие: обратитесь к тому, кто ее отправил");
+  need(j.asks.filter((x) => x.link === link && !x.decided).length < JOIN_WAITING, "join_full", "Too many are waiting on this link: speak to whoever sent it", "По этой ссылке подано слишком много заявок: обратитесь к тому, кто ее отправил");
   const id = uid("JA"), via = st.people[l!.by]?.name;
   j.asks.unshift({ id, link, name, email, ...(title ? { title } : {}), ...(m.lang ? { lang: m.lang } : {}), at: now() });
   // (in the log of the post whose head made the link: the asker has none yet)
@@ -6615,7 +6615,7 @@ export function returnItem(st: State, a: Actor, shipId: string, key: string, rea
   // the carrier issue the corrected bill, so no earlier original stays in circulation (whoever holds one may claim the
   // goods). Gone through the banks, the set is with the bank: the correction goes through it
   const owed = it.type === "BL" && !st.docs[it.doc]?.ebl && s.originalsSent ? originalsOwed(st, s) : undefined;
-  need(!owed?.bills || owed.how !== "bank", "originals_at_bank", `The original bills of lading are with ${orgName(st, owed?.to ?? "").en}: a corrected bill is issued against the full set, which the bank holds`, `Оригиналы коносамента у ${ruOf(orgName(st, owed?.to ?? ""))}: исправленный коносамент выпускается против полного комплекта, который держит банк`);
+  need(!owed?.bills || owed.how !== "bank", "originals_at_bank", `The original bills of lading are with ${orgName(st, owed?.to ?? "").en}: a corrected bill is issued against the full set, which the bank holds`, `Оригиналы коносамента у ${ruOf(orgName(st, owed?.to ?? ""))}: исправленный коносамент выдается только против возврата полного комплекта оригиналов, а он у банка`);
   it.state = "needs_correction"; it.reason = reason; it.returnedBy = a.person; it.returnedAt = now();
   // (the importer's own send back answers its broker's request on it)
   if (a.org === s.importer && brokerAskOpen(it)) it.brokerAsk = { ...it.brokerAsk!, answer: { at: now(), by: a.person, seller: true } };
@@ -6645,7 +6645,7 @@ export function approveDeclaration(st: State, a: Actor, shipId: string) {
   const s = ship(st, shipId);
   const open = needNone(approveBlockers(st, s, a));
   s.declaration = { ...s.declaration, state: "approved", approvedBy: a.person, approvedAt: now() };
-  addEvent(s, now(), b("Declaration approved by the authorised signatory", "Декларация одобрена таможенным представителем"), nameOf(st, a), "gov");
+  addEvent(s, now(), b("Declaration approved by the authorised signatory", "Декларация подписана уполномоченным лицом"), nameOf(st, a), "gov");
   // approved past what only flags (a difference a check found, a reading its sender hasn't confirmed, a document the
   // importer chose to add): the file records it, for customs to read beside the declaration
   goneAhead(st, s, a, "approve", open.filter((x) => !["not_arrived", "no_delivery_order"].includes(x.code)));
@@ -6697,11 +6697,11 @@ export function recordFiled(st: State, a: Actor, shipId: string, number: string,
  */
 export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string; ref?: string } = {}) {
   const s = ship(st, shipId);
-  need(releaseDue(st, a, s), "not_now", "Only the importer marks its goods released, once its broker has approved the declaration, once", "Выпуск товаров отмечает только импортер — после утверждения декларации таможенным представителем, один раз");
+  need(releaseDue(st, a, s), "not_now", "Only the importer marks its goods released, once its broker has approved the declaration, once", "Выпуск товаров отмечает только импортер — после подписания декларации таможенным представителем, один раз");
   need(hasArrived(s), "not_arrived", "The goods haven't arrived yet: customs releases them once they have. If they came early, change the arrival date first", "Товары еще не прибыли: таможня выпускает их после прибытия. Если они пришли раньше, сначала измените дату прибытия");
   const t = now(), ref = d.ref?.trim().toUpperCase();
   need(!d.on || homeDay(d.on) <= homeDay(t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
-  need(!d.on || !s.declaration.approvedAt || homeDay(d.on) >= homeDay(s.declaration.approvedAt), "before_approval", "Customs releases the goods after the declaration is approved: give a day from then", "Таможня выпускает товары после утверждения декларации: укажите дату не ранее этого");
+  need(!d.on || !s.declaration.approvedAt || homeDay(d.on) >= homeDay(s.declaration.approvedAt), "before_approval", "Customs releases the goods after the declaration is approved: give a day from then", "Таможня выпускает товары после подачи декларации: укажите дату не ранее этого");
   need(!ref || /^[A-Z0-9][A-Z0-9/.-]{2,39}$/.test(ref), "bad_ref", "The customs reference is letters and numbers as the customs system shows it", "Таможенный номер — буквы и цифры, как в таможенной системе");
   s.declaration.release = { ...(ref ? { ref } : {}), on: d.on ?? t, by: a.person, org: a.org, at: t };
   const what = ref ? renderBi(msg("act.recordRelease.1", { ref: { code: `${ref}` } })) : b("Released by customs", "Выпущено таможней");
@@ -7764,7 +7764,7 @@ function toldOfKybChange(st: State, o: Org) {
   c.told = true;
   const what = c.what;
   const list = (l: "en" | "ru") => listIn(what.map((k) => (l === "en" ? KYB_NAME[k].en.toLowerCase() : lowerFirstRu(ruOf(KYB_NAME[k])))), l, { and: false });
-  const from = c.from === "link" ? b("from its request link", "по ее ссылке-запросу") : b("in its workspace", "в ее рабочем пространстве");
+  const from = c.from === "link" ? b("from its request link", "по ее ссылке на запрос") : b("in its workspace", "в ее рабочем пространстве");
   const on = b(fmtDate(c.at, "en"), fmtDate(c.at, "ru"));
   const files = st.shipments.filter((s) => s.exporter === o.id && !s.cancelled && !isDeclared(s));
   for (const imp of new Set(files.map((s) => s.importer))) {
@@ -8001,7 +8001,7 @@ function kybChecked(st: State, o: Org, made: KybKey[]) {
 export function reviewFinding(st: State, a: Actor, org: string, key: DdKey, relevant: boolean, note: string) {
   need(isSila(st, a), "not_sila", "Only Sila's staff review what due diligence found", "Результаты проверки контрагентов рассматривают только сотрудники Sila");
   const c = st.orgs[org]?.dd?.checks.find((x) => x.key === key);
-  need(c && c.state === "found", "no_finding", "There is nothing found to review", "Нечего рассматривать");
+  need(c && c.state === "found", "no_finding", "There is nothing found to review", "Рассматривать нечего");
   need(!c.review, "already_reviewed", "This finding is already reviewed", "Этот результат уже рассмотрен");
   need(note.trim(), "no_reason", "Say why", "Укажите причину");
   c.review = { relevant, by: a.person, at: now(), note: note.trim() };
@@ -8094,7 +8094,7 @@ export function giveKyb(st: State, a: Actor, g: Omit<KybGiven, "at" | "extract" 
   applicationOf(st, o);
   // (the files it is on no longer show the refusal: those loaded now, its others once Sila carries it, kybCarried)
   if (again) for (const s of st.shipments) if (partiesOf(s).includes(o.id)) recheck(st, s);
-  audit(st, a, wsOf(st, a.org), b("Gave what verifies the company", "Представила то, что подтверждает компанию"));
+  audit(st, a, wsOf(st, a.org), b("Gave what verifies the company", "Представлены документы, подтверждающие данные компании"));
 }
 
 /** A supplier's application, from the checklist it gave: open for Sila's reviewer, Sila's checks running on it. */
@@ -8176,7 +8176,7 @@ export function decideVerification(st: State, a: Actor, id: string, approve: boo
     // not confirmed: they keep working on files, without approving declarations
     if (!approve) p.licence = undefined;
     const ws = wsOf(st, v.org);
-    notify(st, ws, v.org, approve ? msg("notice.decideVerification.3", { p: { text: p.name, owns: true } }) : msg("notice.decideVerification.4", { p: { text: p.name, owns: true } }), approve ? b("They can now approve declarations.", "Теперь они могут утверждать декларации.") : b(note || "See the reviewer's note", note || "См. примечание проверяющего"), "/broker/team/", { mail: "verification" });
+    notify(st, ws, v.org, approve ? msg("notice.decideVerification.3", { p: { text: p.name, owns: true } }) : msg("notice.decideVerification.4", { p: { text: p.name, owns: true } }), approve ? b("They can now approve declarations.", "Теперь они могут подписывать декларации.") : b(note || "See the reviewer's note", note || "См. примечание проверяющего"), "/broker/team/", { mail: "verification" });
     audit(st, a, "admin", renderBi(msg("audit.decideVerification.licence", { answer: { key: approve ? "yes" : "no" }, person: { text: p.name, owns: true }, org: { org: v.org } }), { st }));
     return;
   }
@@ -8233,7 +8233,7 @@ function settled(st: State, v: Verification, approve: boolean, note: string) {
     appointmentAsked(st, m.importer, o.id, st.shipments.filter((s) => s.importer === m.importer && s.awaitingBroker === o.id && !s.broker && !s.cancelled));
   for (const s of st.shipments) if (partiesOf(s).includes(v.org)) { recheck(st, s); if (approve && o?.kind === "bank") applyCredit(st, s); }
   if (approve) eblIssuable(st, v.org);
-  if (o) notify(st, wsOf(st, v.org), v.org, approve ? b("Your company is verified", "Ваша компания проверена") : b("Verification not approved", "Проверка не одобрена"), approve ? (o.profile === "exporter" ? b("Every Russian buyer now sees your documents as verified", "Теперь все российские покупатели видят ваши документы как проверенные") : o.profile === "importer" ? b("Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.", "Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.") : b("Your documents and files now show your company as verified.", "Теперь ваши документы и досье показывают вашу компанию как проверенную.")) : b(note || "See the reviewer's note", note || "См. примечание проверяющего"), wsOf(st, v.org) === "broker" ? "/broker/team/" : o?.profile === "importer" ? "/trade/" : "/trade/settings/", { mail: "verification" });
+  if (o) notify(st, wsOf(st, v.org), v.org, approve ? b("Your company is verified", "Ваша компания проверена") : b("Verification not approved", "Проверка не пройдена"), approve ? (o.profile === "exporter" ? b("Every Russian buyer now sees your documents as verified", "Теперь все российские покупатели видят ваши документы как проверенные") : o.profile === "importer" ? b("Your documents and files now show your company as verified. You can open shipments and appoint your customs broker.", "Теперь ваши документы и досье показывают вашу компанию как проверенную. Вы можете открывать поставки и назначать таможенного представителя.") : b("Your documents and files now show your company as verified.", "Теперь ваши документы и досье показывают вашу компанию как проверенную.")) : b(note || "See the reviewer's note", note || "См. примечание проверяющего"), wsOf(st, v.org) === "broker" ? "/broker/team/" : o?.profile === "importer" ? "/trade/" : "/trade/settings/", { mail: "verification" });
 }
 
 /**
