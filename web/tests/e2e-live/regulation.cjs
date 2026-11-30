@@ -75,7 +75,8 @@ const pages = {
   // ---- FCS publishes a new circular: the next read raises it, with the lines that changed
   pages["fts-news"] = circular([NEW, ...ROWS]);
   await adm.getByRole("button", { name: T("Read them now") }).click();
-  await adm.getByText(T(/^1 changed/)).waitFor({ timeout: 30000 }).catch(() => {});
+  // (the read's own status line: the live announcement of the change, "Изменение: …", reads like it and would end the wait early)
+  await adm.locator("p[role=status]").filter({ hasText: T(/^1 changed$/) }).waitFor({ timeout: 30000 }).catch(() => {});
   const said = await main(adm);
   ok(T(/1 changed/).test(said), `the next read finds the circulars changed${T(/1 changed/).test(said) ? "" : ` (${said.split("\n").slice(0, 40).filter((l) => /изменил|Изменено|прочитать|Ошибка|ошибка/.test(l)).join(" / ")})`}`);
   const st = await until(adm, (s) => (s.regChanges ?? []).some((c) => c.state === "open"));
