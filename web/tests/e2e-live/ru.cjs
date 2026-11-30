@@ -172,9 +172,9 @@ function T(x, o = {}) {
   if (x instanceof RegExp) {
     const r = new RegExp(x.source, x.flags.replace(/[gy]/g, ""));
     // (a pattern that reaches into a value, "through \w": the sentence with a value where its placeholder is)
-    // (a value a word, "Xx0", or a figure, "2")
-    const valued = (en) => [en.replace(/\{\w+\}/g, "Xx0"), en.replace(/\{\w+\}/g, "2")];
-    hits = PAIRS.filter((p) => own(p.en) > 1 && (r.test(p.en) || (/\{\w+\}/.test(p.en) && valued(p.en).some((v) => r.test(v))) || (/\{\w+,/.test(p.en) && wordings(p.en).some((w) => r.test(w)))));
+    // (a value a word, "Xx0", or a figure, "1" or "2")
+    const valued = (en) => [en.replace(/\{\w+\}/g, "Xx0"), en.replace(/\{\w+\}/g, "1"), en.replace(/\{\w+\}/g, "2")];
+    hits = PAIRS.filter((p) => own(p.en) > 1 && (r.test(p.en) || (/\{\w+\}/.test(p.en) && valued(p.en).some((v) => r.test(v))) || (/\{\w+,/.test(p.en) && wordings(p.en).some((w) => r.test(w) || valued(w).some((v) => r.test(v))))));
     // (a pattern of a sentence with a value at its end, "^(Endorse|Hand over) to Kolos": the sentences its words open,
     // their placeholder where the value is, and the value anywhere in the Russian, whose word order is its own)
     if (!hits.length) {

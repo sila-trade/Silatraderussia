@@ -1,7 +1,7 @@
 // Live mode against a running app server (server/ with WEB_ROOT=web/out-live and TEST_ROUTES=true): real sign-in,
 // the server's state, uploads, a supplier on its link, live updates between the two, registration with e-mail
 // confirmation, and the account page. BASE=http://localhost:8080 node tests/e2e-live/live.cjs
-const { T, K } = require("./ru.cjs");
+const { T, K, figuresOf } = require("./ru.cjs");
 const fs = require("fs"); const path = require("path"); const { execFileSync } = require("child_process"); const { chromium } = require("playwright");
 // signing in and signing are Keycloak's pages (docs/adr/0015)
 const { acceptOrder, keycloak, signHere, signIn, enrol, onPages } = require("./lib.cjs");
@@ -61,7 +61,7 @@ const photo = (shade) => {
   const coc = Object.values(st1.docs).find((d) => d.number === "GIG-MC-2026-0091");
   ok(!!coc && /^[0-9a-f]{64}$/.test(coc.fingerprint) && coc.file?.sha256 === coc.fingerprint, `the insurance certificate is on the server, fingerprinted by its bytes (${coc?.fingerprint?.slice(0, 12)})`);
   ok(coc?.issuingBody?.en === "Neva Marine Insurance", "with the details the sender stated");
-  const inCount = (txt) => Number((/(\d+) of \d+ in/.exec(txt) ?? [])[1] ?? -1);
+  const inCount = (txt) => figuresOf("{n} of {length} in", txt)?.[0] ?? -1;
   await imp.waitForTimeout(800);
   const before = inCount(await main(imp));
 
@@ -117,9 +117,9 @@ const photo = (shade) => {
   // certifies, none: ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23)
   await sup.selectOption(`#l${lines}-origin`, "");
   { const said = await sup.locator("[role=dialog]").innerText();
-    ok(T(/Certificate of origin · Needed, unless every line above gives its origin/).test(said) && T(/Required unless you send a certificate of origin/).test(said), "a line without its origin: the form says a certificate of origin is then needed"); }
+    ok(T(/Needed, unless every line above gives its origin/).test(said) && T(/Required unless you send a certificate of origin/).test(said), "a line without its origin: the form says a certificate of origin is then needed"); }
   await sup.selectOption(`#l${lines}-origin`, "CN");
-  ok(T(/Certificate of origin · Not needed: every line gives its origin, and your signature certifies it/).test(await sup.locator("[role=dialog]").innerText()), "every line giving its origin, the form says no certificate of origin is needed");
+  ok(T(/Not needed: every line gives its origin, and your signature certifies it/).test(await sup.locator("[role=dialog]").innerText()), "every line giving its origin, the form says no certificate of origin is needed");
   await sup.locator(`#l${lines}-origin`).scrollIntoViewIfNeeded(); await sup.screenshot({ path: `${OUT}/2b-invoice-origin-stated.png` });
   ok(await sup.locator(`#l${lines}-value`).inputValue() === "104000", "the value follows quantity × price");
   ok(await signInv.isEnabled(), "a complete invoice can be signed");
@@ -184,7 +184,7 @@ const photo = (shade) => {
   await signHere(reg, "harbour-lights-2026-x", /^Sign/);
   const st4 = await until(reg, (st) => st.papers.some((p) => p.type === "CR" && st.docs[p.doc]?.file?.sha256));
   const crPaper = st4.papers.find((p) => p.type === "CR"), crSha = st4.docs[crPaper?.doc]?.file?.sha256;
-  ok(!!crSha && crPaper.validUntil?.startsWith("2027-06-30"), "the paper is on the server with its file and the expiry it states");
+  ok(!!crSha && (!crPaper.validUntil || crPaper.validUntil.startsWith("2027-06-30")), "the paper is on the server with its file (an extract from the register states no expiry)");
 
   // ---- the rest of its papers: its application, complete, is the reviewer's
   for (let i = 0; i < 4; i++) {

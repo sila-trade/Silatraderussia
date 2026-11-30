@@ -3498,7 +3498,7 @@ export const MESSAGES = {
   "placeWords.countryOfWords.1": { en: "Country: {same}", ru: "Страна: {same}", p: { same: "code" }, moved: true },
 
   // ---------------------------------------------------------------- upload-words.ts, more as it says each
-  "upload.autofillWords.2": { en: "{unsure2} {unsure, select, yes {is} other {are}} marked where Sila isn't sure.", ru: "{unsure2}: отмечено там, где Sila не уверена.", p: { unsure: "key", unsure2: "code" }, moved: true },
+  "upload.autofillWords.2": { en: "{unsure2} {unsure, select, yes {is} other {are}} marked where Sila isn't sure.", ru: "Отмечено полей, в которых Sila не уверена: {unsure2}.", p: { unsure: "key", unsure2: "code" }, moved: true },
 
   // ---------------------------------------------------------------- bl-words.ts, more as it says each
 
