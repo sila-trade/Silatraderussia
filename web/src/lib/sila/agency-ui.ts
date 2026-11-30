@@ -119,7 +119,7 @@ export const AG_SCREEN_UI = {
   recordItNow: b("Record it now", "Записать сейчас"),
   recordTheOutcome: b("Record the outcome", "Записать результат"),
   recordTheOutcomeDecidedIn: b("Record the outcome decided in your system (optional)", "Записать решение, принятое в вашей системе (необязательно)"),
-  recordThePlanYourSystem: b("Record the plan your system set.", "Запишите план, установленный вашей системой."),
+  recordThePlanYourSystem: b("Record the plan your system set.", "Внесите план, установленный в вашей системе."),
   reference: b("Reference", "Номер"),
   refused: b("Refused", "Отклонено"),
   released: b("Released", "Разрешено"),
