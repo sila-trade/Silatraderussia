@@ -11,7 +11,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export const codeConfirmedWords = (at: string): Bi => b(`Code confirmed at ${fmtTime(at, "en")}`, `Код подтвержден в ${fmtTime(at, "ru")}`);
 export const passwordConfirmedWords = (at: string): Bi => b(`Password confirmed at ${fmtTime(at, "en")}`, `Пароль подтвержден в ${fmtTime(at, "ru")}`);
 /** Not asked again before a time (the code; the password). */
-export const notAskedUntilWords = (until: string, password = false): Bi => b(`Not asked again until ${fmtTime(until, "en")}`, `Не запрашивается повторно до ${fmtTime(until, "ru")}`);
+export const notAskedUntilWords = (until: string, password = false): Bi => b(`Not asked again until ${fmtTime(until, "en")}`, `Повторно не запрашивается до ${fmtTime(until, "ru")}`);
 export const codeSentToWords = (to: string): Bi => renderBi(msg("sign.codeSentToWords.1", { to: { code: `${to}` } }));
 export const mobileIdCodeWords = (code: string | number): Bi => renderBi(msg("sign.mobileIdCodeWords.1", { code: { code: `${code}` } }));
 /** The eBL Rulebook, accepted once for the company with a signature. */

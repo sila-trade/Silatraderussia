@@ -20,17 +20,17 @@ const CARRIAGE_NOUN: Record<Mode, Bi> = { sea: b("sea freight", "морскую 
 const BY: Record<Mode, Bi> = { sea: b("sea", "морской перевозки"), air: b("air transport", "воздушной перевозки"), land: b("road transport", "автомобильной перевозки"), rail: b("rail transport", "железнодорожной перевозки") };
 /** a sea rule on a file by air or road: said to be one, with the rule for any transport in its place */
 const seaRule = (m: Mode, h: Bi, instead: string): Bi => m === "sea" ? h
-  : b(`${h.en}. A sea rule: ${instead} fits ${BY[m].en}`, `${ruOf(h)}. Это правило для морской перевозки: для ${ruOf(BY[m])} подходит ${instead}`);
+  : b(`${h.en}. A sea rule: ${instead} fits ${BY[m].en}`, `${ruOf(h)}. Это правило только для морского транспорта: для ${ruOf(BY[m])} подходит ${instead}`);
 const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode) => Bi> = {
   EXW: () => b("You collect the goods at the supplier's premises", "Вы забираете товары на территории поставщика"),
   FCA: (m) => m === "sea" ? b("The supplier hands the goods to your forwarder in its country", "Поставщик передает товары вашему экспедитору в своей стране")
     : m === "air" ? b("The supplier hands the goods to your forwarder or airline", "Поставщик передает товары вашему экспедитору или авиакомпании")
       : m === "rail" ? b("The supplier hands the goods to your forwarder or the railway at the station of departure", "Поставщик передает товары вашему экспедитору или железной дороге на станции отправления")
       : b("The supplier hands the goods to your trucking company", "Поставщик передает товары вашей автотранспортной компании"),
-  FAS: (m) => seaRule(m, m === "sea" ? b("The supplier places the goods alongside the ship you book", "Поставщик размещает товары вдоль борта забронированного вами судна")
-    : b("The supplier places the goods alongside the transport you book", "Поставщик размещает товары у забронированного вами транспорта"), "FCA"),
-  FOB: (m) => seaRule(m, m === "sea" ? b("The supplier loads the goods on the ship you book", "Поставщик грузит товары на забронированное вами судно")
-    : b("The supplier loads the goods on the transport you book", "Поставщик грузит товары на забронированный вами транспорт"), "FCA"),
+  FAS: (m) => seaRule(m, m === "sea" ? b("The supplier places the goods alongside the ship you book", "Поставщик размещает товары вдоль борта судна, указанного вами")
+    : b("The supplier places the goods alongside the transport you book", "Поставщик размещает товары у транспортного средства, указанного вами"), "FCA"),
+  FOB: (m) => seaRule(m, m === "sea" ? b("The supplier loads the goods on the ship you book", "Поставщик грузит товары на борт судна, указанного вами")
+    : b("The supplier loads the goods on the transport you book", "Поставщик грузит товары на транспортное средство, указанное вами"), "FCA"),
   CFR: (m) => seaRule(m, b(`The supplier pays the ${CARRIAGE_NOUN[m].en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} до страны ввоза, а вы страхуете товары`), "CPT"),
   CIF: (m) => seaRule(m, b(`The supplier pays the ${CARRIAGE_NOUN[m].en} and the insurance to ${landIn(HOME.country).en}`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} и страхование до страны ввоза`), "CIP"),
   // by sea, the C rules for any transport pass the risk when the goods reach the first carrier, not on board

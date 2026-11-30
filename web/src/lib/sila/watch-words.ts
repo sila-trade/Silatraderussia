@@ -22,7 +22,7 @@ export function readEveryWords(hours: number): Bi {
 }
 /** What a read found: the sources that changed, and those that couldn't be read. */
 export const readFoundWords = (changed: number, failed: number): Bi => {
-  const c = changed ? fragment(msg("watch.readFoundWords.1", { changed: { code: `${changed}` } })) : b("Nothing changed", "Ничего не изменилось");
+  const c = changed ? fragment(msg("watch.readFoundWords.1", { changed: { code: `${changed}` } })) : b("Nothing changed", "Изменений нет");
   return failed ? fragment(msg("watch.readFoundWords.2", { c: { text: c }, failed: { code: `${failed}` } })) : c;
 };
 /** What the reviewer decided on a change: no change to the rules, a ban recorded, or the rules it touches. */
@@ -53,11 +53,11 @@ export const specificDutyWords = (note: string): Bi => renderBi(msg("watch.speci
 export const itemsWords = (items: (string | number)[]): Bi => b(`item ${listIn(items, "en", { and: false })}`, `п. ${listIn(items, "ru", { and: false })}`);
 export const citedWholeWords = (n: number): Bi => renderBi(msg("watch.citedWholeWords.1", { n: { code: `${n}` } }));
 /** The open files a measure reaches (more than one). */
-export const measureReachesWords = (n: number): Bi => b(`${countOf("openFile", n).en} ${n === 1 ? "has these goods: it shows the measure, and its importer and broker are told" : "have these goods: each shows the measure, and their importers and brokers are told"}.`, `${n === 1 ? "Эти товары есть в одном открытом досье: в нем отображается мера, а его импортер и таможенный представитель получают уведомление" : `Эти товары есть в открытых досье (${n}): в каждом отображается мера, а их импортеры и таможенные представители получают уведомление`}.`);
+export const measureReachesWords = (n: number): Bi => b(`${countOf("openFile", n).en} ${n === 1 ? "has these goods: it shows the measure, and its importer and broker are told" : "have these goods: each shows the measure, and their importers and brokers are told"}.`, `${n === 1 ? "Эти товары есть в одном открытом досье: в нем показана мера, а импортер и таможенный представитель по досье получают уведомление" : `Эти товары есть в открытых досье (${n}): в каждом показана мера, а импортеры и таможенные представители по этим досье получают уведомление`}.`);
 /** A tariff line's ad valorem duty; removing a code; how many codes. */
 export const rateDutyWords = (rate: number): Bi => fragment(msg("watch.rateDutyWords.1", { rate: { code: `${rate}` } }));
 export const removeCodeWords = (code: string): Bi => renderBi(msg("watch.removeCodeWords.1", { code: { code: `${code}` } }));
 export const tariffCodesWords = (n: number): Bi => b(countOf("tariffCode", n).en, ruOf(countOf("tariffCode", n)));
 /** A duty exemption: the industrial certificate's lines, or the body that decides it, sending it to the customs system. */
-export const certCoversWords = (cert: string, n: number, total: number): Bi => b(`Your certificate ${cert} covers ${n} of the shipment's ${countOf("tariffLine", total).en}. Apply to Minpromtorg with the shipment's documents. It sends the exemption to the customs system. Give its reference: your broker claims it on the declaration.`, `Ваш документ ${cert} распространяется на ${n} из ${total} товарных позиций поставки. Подайте заявление с документами поставки; решение направляется в таможенную систему. Укажите его номер: таможенный представитель заявит освобождение в декларации.`);
-export const bodyDecidesWords = (body: Bi): Bi => b(`${upperFirst(body.en)} decides it and sends it to the customs system. Give its reference: your broker claims it on the declaration.`, `${upperFirst(ruOf(body))} принимает решение и направляет его в таможенную систему. Укажите номер: ваш таможенный представитель заявит его в декларации.`);
+export const certCoversWords = (cert: string, n: number, total: number): Bi => b(`Your certificate ${cert} covers ${n} of the shipment's ${countOf("tariffLine", total).en}. Apply to Minpromtorg with the shipment's documents. It sends the exemption to the customs system. Give its reference: your broker claims it on the declaration.`, `Ваш сертификат ${cert} распространяется на ${n} из ${total} товарных позиций поставки. Подайте в Минпромторг России заявление с документами поставки: министерство направит освобождение в таможенную систему. Укажите номер решения, и таможенный представитель заявит освобождение в декларации.`);
+export const bodyDecidesWords = (body: Bi): Bi => b(`${upperFirst(body.en)} decides it and sends it to the customs system. Give its reference: your broker claims it on the declaration.`, `${upperFirst(ruOf(body))} принимает решение и направляет его в таможенную систему. Укажите номер решения, и таможенный представитель заявит освобождение в декларации.`);

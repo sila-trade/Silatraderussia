@@ -61,7 +61,7 @@ export function askedBriefWords(st: Pick<State, "orgs">, x: Asked, today = homeD
       const left = x.etd ? (reached(x.etd, today) ? renderBi(msg("requests.askedBriefWords.3", { etd: { date: x.etd } })) : renderBi(msg("requests.askedBriefWords.4", { etd: { date: x.etd } }))) : undefined;
       const at = x.eta ? arrivalWords(x.eta, today) : undefined;
       return b([left?.en ?? "", at?.en ?? ""].filter(Boolean).join(" · "), [left ? ruOf(left) : "", at ? ruOf(at) : ""].filter(Boolean).join(" · "));
-    })() : b("With the booking", "С бронированием"),
+    })() : b("With the booking", "Даты появятся после бронирования"),
     customs: x.customs === undefined ? undefined : x.customs ? (agenciesOn() ? fragment(msg("requests.askedBriefWords.5", { imp: { text: imp } }))
       : fragment(msg("requests.askedBriefWords.6", { imp: { text: imp } }))) : b("Not before arrival", "Не ранее прибытия") };
 }
@@ -85,6 +85,6 @@ export function clientCardWords({ open, past, outstanding, invited, now }: { ope
     // what is still needed only: "nothing outstanding" beside the card's own "1 ready to declare" read as nothing to do
     // (manual run 2, M23)
     outstanding: open > 0 && outstanding > 0 ? fragment(msg("broker.stillNeededDocsWords.1", { count: counted("document", outstanding) })) : undefined,
-    invited: invited ? b(`Invited ${relDays(invited, "en", now)}: waiting for it to register and appoint you`, `Приглашен ${relDays(invited, "ru", now)}: ожидается его регистрация и назначение вас`) : undefined,
+    invited: invited ? b(`Invited ${relDays(invited, "en", now)}: waiting for it to register and appoint you`, `Приглашение направлено ${relDays(invited, "ru", now)}: ожидаются регистрация клиента и ваше назначение`) : undefined,
     more: (n: number) => b(`and ${n} more`, `и еще ${n}`) };
 }

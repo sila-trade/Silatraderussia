@@ -22,20 +22,20 @@ export const passwordShortWords = (n: number): Bi => fragment(msg("orgWords.top.
 /** A broker invited an importer, to be appointed by it. */
 export const invitedToAppointWords = (broker: string): Bi => fragment(msg("orgWords.top.2", { broker: { code: `${broker}` } }));
 /** An importer invited a brokerage it names (the demo's invitation). */
-export const invitedBrokerageWords = (importer: string, brokerage: string, importerShort: string): Bi => b(`${importer} invited ${brokerage} to Sila as its customs broker. Register your brokerage. ${importerShort} then signs your appointment.`, `${importer} пригласила ${brokerage} в Sila как своего таможенного представителя. Зарегистрируйте свою организацию. Затем ${importerShort} подпишет ваше назначение.`);
+export const invitedBrokerageWords = (importer: string, brokerage: string, importerShort: string): Bi => b(`${importer} invited ${brokerage} to Sila as its customs broker. Register your brokerage. ${importerShort} then signs your appointment.`, `Компания ${importer} пригласила компанию ${brokerage} в Sila в качестве своего таможенного представителя. Зарегистрируйте свою организацию. Затем компания ${importerShort} подпишет ваше назначение.`);
 /** An importer appointed a brokerage already: the appointment waits for its answer. */
 export const appointedYouWords = (importer: string): Bi => fragment(msg("orgWords.top.3", { importer: { code: `${importer}` } }));
 /** An importer invited a brokerage: it signs the appointment once the brokerage registers. */
 export const invitedYouAsBrokerWords = (importer: string): Bi => fragment(msg("orgWords.top.4", { importer: { code: `${importer}` } }));
 /** The confirmation link sent on registering, and the papers that follow it. */
 export const confirmLinkSentWords = (email: string): Bi => renderBi(msg("orgWords.top.5", { email: { code: `${email}` } }));
-export const passwordForWords = (email?: string): Bi => b(`For signing in as ${email || "the person above"}. At least 12 characters.`, `Для входа как ${email || "указанное выше лицо"}. Не менее 12 символов.`);
+export const passwordForWords = (email?: string): Bi => b(`For signing in as ${email || "the person above"}. At least 12 characters.`, `Для входа под учетной записью ${email || "указанного выше лица"}. Не менее 12 символов.`);
 export const stillNeededWords = (items: string[]): Bi => renderBi(msg("orgWords.top.6", { items: { text: list(items) } }));
 /** The company's papers, given once, and what they open: verification for an eBL, the clients' files, every shipment. */
 export const papersOnceWords = (kind: string, org: string): Bi => kind === "bank" || kind === "carrier"
-  ? b(`${owns(org)} papers, given once. Sila verifies your company from them: an eBL passes only between verified companies.`, `Документы компании ${org}, представляемые один раз. По ним Sila проверяет вашу компанию: электронный коносамент передается только между проверенными компаниями.`)
-  : kind === "broker" ? b(`${owns(org)} papers, given once. Your clients' appointments and files reach you once they are in.`, `Документы компании ${org}, представляемые один раз. Назначения и досье ваших клиентов поступают к вам после их представления.`)
-  : b(`${owns(org)} papers, given once. Every shipment, your broker and customs use them from your account.`, `Документы компании ${org}, представляемые один раз. Их используют из вашей учетной записи каждая поставка, ваш таможенный представитель и таможня.`);
+  ? b(`${owns(org)} papers, given once. Sila verifies your company from them: an eBL passes only between verified companies.`, `Документы компании ${org} представляются один раз. По ним Sila проверяет вашу компанию: электронный коносамент передается только между проверенными компаниями.`)
+  : kind === "broker" ? b(`${owns(org)} papers, given once. Your clients' appointments and files reach you once they are in.`, `Документы компании ${org} представляются один раз. После этого к вам начнут поступать назначения и досье ваших клиентов.`)
+  : b(`${owns(org)} papers, given once. Every shipment, your broker and customs use them from your account.`, `Документы компании ${org} представляются один раз и затем используются из вашей учетной записи по каждой поставке, вашим таможенным представителем и таможней.`);
 
 // invitations and links to join
 /** An invitation to a company: join it, add it to an existing account, or set a password. */
@@ -62,7 +62,7 @@ export const invitationSentWords = (to: string): Bi => renderBi(msg("orgWords.to
 
 // people and access
 /** A post's officers, as its head sees them; heads are the customs administration's to appoint. */
-export const officersAtWords = (post?: string, unplaced = false): Bi => b(`The officers at ${post ?? "your post"}${unplaced ? ", and those at no post" : ""}. Give or remove their access. Heads of post are appointed by the customs administration.`, `Должностные лица: ${post ?? "ваш пост"}${unplaced ? ", а также не закрепленные за постом" : ""}. Предоставляйте или отзывайте их доступ. Начальников постов назначает таможенная администрация.`);
+export const officersAtWords = (post?: string, unplaced = false): Bi => b(`The officers at ${post ?? "your post"}${unplaced ? ", and those at no post" : ""}. Give or remove their access. Heads of post are appointed by the customs administration.`, `Должностные лица: ${post ?? "ваш пост"}${unplaced ? ", а также не закрепленные ни за одним постом" : ""}. Здесь вы предоставляете и отзываете их доступ. Начальников постов назначает вышестоящий таможенный орган.`);
 export const isAdminWords = (person: string): Bi => fragment(msg("orgWords.top.21", { person: { code: `${person}` } }));
 export const isLicensedWords = (person: string): Bi => fragment(msg("orgWords.top.22", { person: { code: `${person}` } }));
 /** Questions before acting on someone or a company. */
@@ -89,7 +89,7 @@ export const officerCountsWords = (views: number, reviews: number, questions: nu
 /** Adding the first person at a company opens its account. */
 export const opensAccountWords = (org: Bi): Bi => edged(fragment(msg("orgWords.opensAccountWords.1", { v: { text: org, owns: true } })), " ", "");
 /** Signing a brokerage's appointment. */
-export const signAppointmentWords = (broker: string): Bi => b(`Sign ${owns(broker)} appointment as your customs broker`, `Подписать назначение компании ${broker} вашим таможенным представителем`);
+export const signAppointmentWords = (broker: string): Bi => b(`Sign ${owns(broker)} appointment as your customs broker`, `Подписать назначение компании ${broker} своим таможенным представителем`);
 /** A broker the importer invited or appointed, until it registers; then, on Sila, its appointment to sign. */
 export const invitedOnWords = (at: string): Bi => renderBi(msg("orgWords.top.34", { at: { text: day(at) } }));
 export const appointmentSignedOnWords = (at: string): Bi => renderBi(msg("orgWords.top.35", { at: { text: day(at) } }));
@@ -111,7 +111,7 @@ export const papersTurnedWords = (note?: string): Bi => {
 };
 /** Errors the server explains in its own words. */
 export const weakPasswordWords = (detail: string, ru?: string): Bi => b(`Choose a stronger password: ${detail}.`, `Выберите более надежный пароль: ${ru ?? detail}.`);
-export const domainOnlyWords = (detail: string): Bi => b(`${detail}.`, "Эта ссылка принимает только адреса домена организации.");
+export const domainOnlyWords = (detail: string): Bi => b(`${detail}.`, "По этой ссылке принимаются только адреса на домене организации.");
 /** Naming the broker for a shipment: one appointed already takes it on accepting; one new is appointed first. */
 /** A brokerage in the supplier's list that the importer appointed already (name-broker.tsx). */
 export const appointedByWords = (importer: string): Bi => fragment(msg("orgWords.top.44", { importer: { code: `${importer}` } }));

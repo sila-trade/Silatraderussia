@@ -33,7 +33,7 @@ export function laterWords(it: ChecklistItem, s: Shipment, st: Pick<State, "orgs
     return fragment(msg("item.laterWords.1", { v: { key: short ? "yes" : "no" }, who: { text: who, owns: true }, label: { text: pre.label, noun: true } }));
   }
   // an agency's release, or a pre-clearance that follows the filing: given on the declaration, in the agency's own system
-  if (gateOf(it) === "release") return short ? b("after the declaration", "после декларации") : b("After the declaration, in the agency's own system", "После декларации, в собственной системе органа");
+  if (gateOf(it) === "release") return short ? b("after the declaration", "после подачи декларации") : b("After the declaration, in the agency's own system", "После подачи декларации, в собственной системе контролирующего органа");
   if (fromFiling(it)) return fragment(msg("item.laterWords.8", { v: { key: short ? "yes" : "no" } }));
   // what follows the transport document (engine.ts isActionable, in its order): what the carrier gives once the goods are
   // in, the freight invoice that follows the booking, the delivery order against the bill, a multimodal bill's declaration

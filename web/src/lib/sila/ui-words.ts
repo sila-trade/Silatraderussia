@@ -17,7 +17,7 @@ export const UI = {
   yourName: b("Your name", "Ваше имя"),
   company: b("Company", "Компания"),
   email: b("E-mail", "Эл. почта"),
-  itsEmail: b("Its e-mail", "Ее адрес электронной почты"),
+  itsEmail: b("Its e-mail", "Адрес электронной почты"),
   country: b("Country", "Страна"),
   signIn: b("Sign in", "Войти"),
 } as const;
@@ -25,7 +25,7 @@ export const UI = {
 /** A standing appointment of a broker, said the same on every screen that shows or signs one: what it covers, and that a
  * shipment needs no signing of its own (the owner, 7 November; Y1-a). */
 export const APPOINTMENT = {
-  covers: b("Covers", "Охватывает"),
-  everyShipment: b("Every shipment you give it, until either of you ends the appointment", "Каждую поставку, которую вы ему поручаете, пока один из вас не прекратит назначение"),
-  coveredNote: b("Your broker: your appointment covers this shipment, nothing to sign. The shipment goes to it once it accepts", "Ваш таможенный представитель: ваше назначение охватывает эту поставку, подписывать ничего не нужно. Поставка перейдет к нему после принятия"),
+  covers: b("Covers", "Распространяется на"),
+  everyShipment: b("Every shipment you give it, until either of you ends the appointment", "Все поставки, которые вы ему поручите, пока одна из сторон не прекратит назначение"),
+  coveredNote: b("Your broker: your appointment covers this shipment, nothing to sign. The shipment goes to it once it accepts", "Ваш таможенный представитель: действующее назначение распространяется на эту поставку, подписывать ничего не нужно. Поставка перейдет к нему, когда он ее примет"),
 } as const;

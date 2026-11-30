@@ -20,8 +20,8 @@ export const blKindName = (k: BlKind, toOrder = true): Bi => (k === "ebl" ? (toO
   : k === "swb" ? b("Sea waybill", "Морская накладная") : b("Paper bill of lading", "Бумажный коносамент"));
 
 const PAID: Record<string, Bi> = {
-  advance: b("paid in advance", "оплачено авансом"), open: b("paid on open account", "оплачено по открытому счету"), cad: b("paid on a documentary collection", "оплачено по документарному инкассо"),
-  lc: b("paid by letter of credit", "оплачено аккредитивом"), ncv: b("of no commercial value", "без коммерческой ценности"),
+  advance: b("paid in advance", "оплачиваются авансом"), open: b("paid on open account", "оплачиваются по открытому счету"), cad: b("paid on a documentary collection", "оплачиваются по документарному инкассо"),
+  lc: b("paid by letter of credit", "оплачиваются по аккредитиву"), ncv: b("of no commercial value", "не имеют коммерческой ценности"),
 };
 
 /** The issuer's screen for the bill before its form is started (no bill on the file yet): its title. */
@@ -40,8 +40,8 @@ export function blIssueWords(st: Pick<State, "orgs" | "docs">, s: Shipment & { b
   const issued = issuedBillDoc(st, s), holderNow = isEbl(issued) ? short(st, eblHolderOf(issued)) : undefined;
   const asker = issued ? st.orgs[eblHolderOf(issued) ?? ""]?.short : undefined;
   const lastNote = bl.notes[bl.notes.length - 1];
-  const issuedAs = { ebl: bl.toOrder ? b("as an eBL to order", "как ордерный электронный коносамент") : b("as a straight eBL", "как именной электронный коносамент"),
-    swb: b("as a sea waybill", "как морская накладная"), paper: b("on paper", "на бумаге") }[bl.kind ?? "ebl"];
+  const issuedAs = { ebl: bl.toOrder ? b("as an eBL to order", "в форме ордерного электронного коносамента") : b("as a straight eBL", "в форме именного электронного коносамента"),
+    swb: b("as a sea waybill", "в форме морской накладной"), paper: b("on paper", "на бумажном носителе") }[bl.kind ?? "ebl"];
   return {
     // the eBL passes only between verified companies: its issuer, and the shipper it is issued to
     eblBlocked: !eblReady(st, org) ? b("Sila is still verifying your company", "Sila еще проверяет вашу компанию")
@@ -49,13 +49,13 @@ export function blIssueWords(st: Pick<State, "orgs" | "docs">, s: Shipment & { b
     status: stage === "checking" ? renderBi(msg("blWords.blIssueWords.2", { shipper: { text: shipper } }))
       : stage === "changes" ? fragment(msg("blWords.blIssueWords.3", { shipper: { text: shipper }, text: { code: `${lastNote?.text ?? ""}` }, lastNote: { key: lastNote ? "yes" : "no" } }))
       : stage === "approved" ? fragment(msg("blWords.blIssueWords.4", { shipper: { text: shipper } }))
-      : stage === "issued" ? b(`Issued ${issuedAs.en} on ${fmtDate(issued?.at ?? "", "en")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Surrendered to ${holderNow.en} for delivery.` : ` Held by ${holderNow.en}.`) : ""}`, `Выпущен ${ruOf(issuedAs)} ${fmtDate(issued?.at ?? "", "ru")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Сдан компании ${ruOf(holderNow)} для выдачи груза.` : ` Держатель: ${ruOf(holderNow)}.`) : ""}`)
-      : amending ? b(`${asker?.en ?? "The holder"} asked for this change${billAmendAsked(s) ? `: "${billAmendText(s)!.replace(/[.\s]+$/, "")}."` : "."} Make it below and reissue the eBL as version ${billVersion(s) + 1}, or decline it and say why.`, `${asker ? ruOf(asker) : "Держатель"}: запрошено это изменение${billAmendAsked(s) ? `: «${billAmendText(s)!.replace(/[.\s]+$/, "")}».` : "."} Внесите его ниже и выпустите eBL повторно как версию ${billVersion(s) + 1} или откажите, указав причину.`)
-      : b(`Draft${bl.source === "pdf" ? ", read from your PDF" : ""}. Check it, add the vessel, containers and seals, then send it to ${shipper.en} to check.`, `Проект${bl.source === "pdf" ? ", считанный из вашего PDF" : ""}. Проверьте его, добавьте судно, контейнеры и пломбы, затем отправьте ${ruOf(shipper)} на проверку.`),
+      : stage === "issued" ? b(`Issued ${issuedAs.en} on ${fmtDate(issued?.at ?? "", "en")}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Surrendered to ${holderNow.en} for delivery.` : ` Held by ${holderNow.en}.`) : ""}`, `Выдан ${fmtDate(issued?.at ?? "", "ru")} ${ruOf(issuedAs)}.${holderNow ? (eblStage(issued) === "surrendered" ? ` Сдан компании ${ruOf(holderNow)} для выдачи груза.` : ` Держатель: ${ruOf(holderNow)}.`) : ""}`)
+      : amending ? b(`${asker?.en ?? "The holder"} asked for this change${billAmendAsked(s) ? `: "${billAmendText(s)!.replace(/[.\s]+$/, "")}."` : "."} Make it below and reissue the eBL as version ${billVersion(s) + 1}, or decline it and say why.`, `${asker ? `Держатель (${ruOf(asker)}) запросил` : "Держатель запросил"} изменение${billAmendAsked(s) ? `: «${billAmendText(s)!.replace(/[.\s]+$/, "")}».` : "."} Внесите его ниже и перевыпустите eBL (версия ${billVersion(s) + 1}) либо откажите, указав причину.`)
+      : b(`Draft${bl.source === "pdf" ? ", read from your PDF" : ""}. Check it, add the vessel, containers and seals, then send it to ${shipper.en} to check.`, `Проект${bl.source === "pdf" ? ", распознанный из вашего PDF" : ""}. Проверьте его, укажите судно, контейнеры и пломбы, затем направьте на проверку грузоотправителю: ${ruOf(shipper)}.`),
     amendTitle: renderBi(msg("blWords.blIssueWords.5", { billOn: { text: billOn(s) } })),
     early: renderBi(msg("blWords.blIssueWords.6", { shipper: { text: shipper } })),
     // the form the deal suggests, when the file doesn't record one agreed
-    suggested: (pay: string | undefined, kind: BlKind) => (pay && PAID[pay] ? b(`Suggested for goods ${PAID[pay].en}: ${blKindName(kind, bl.toOrder).en}.`, `Рекомендуется для товаров (${ruOf(PAID[pay])}): ${ruOf(blKindName(kind, bl.toOrder))}.`) : undefined),
+    suggested: (pay: string | undefined, kind: BlKind) => (pay && PAID[pay] ? b(`Suggested for goods ${PAID[pay].en}: ${blKindName(kind, bl.toOrder).en}.`, `Рекомендуется, если товары ${ruOf(PAID[pay])}: ${ruOf(blKindName(kind, bl.toOrder))}.`) : undefined),
     // the day the goods actually went on board: the bill is issued once they are (UCP 600 Art. 20(a)(ii))
     onBoard: (day: string) => renderBi(msg("blWords.blIssueWords.7", { day: { date: day } })),
     reissue: renderBi(msg("blWords.blIssueWords.8", { version: { code: `${billVersion(s) + 1}` } })),

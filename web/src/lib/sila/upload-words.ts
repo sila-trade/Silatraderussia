@@ -18,11 +18,11 @@ export const pagesWords = (n: number): Bi => fragment(msg("upload.pagesWords.1",
 /** The document, for the file it goes on (the signing window's title). */
 export const docForFileWords = (doc: Bi, id: string): Bi => fragment(msg("upload.docForFileWords.1", { doc: { text: doc }, id: { code: `${id}` } }));
 /** Another party's document, added as received outside Sila: recorded as added for it, not signed by it. */
-export const addedForWords = (owner?: Bi): Bi => b(`${owns(owner?.en ?? "Its sender")} document, as you received it outside Sila. It is recorded as added by you for them, not signed by them.`, `Документ компании ${owner ? ruOf(owner) : "отправителя"}, полученный вами вне Sila. Он записывается как добавленный вами за нее, а не подписанный ею.`);
+export const addedForWords = (owner?: Bi): Bi => b(`${owns(owner?.en ?? "Its sender")} document, as you received it outside Sila. It is recorded as added by you for them, not signed by them.`, `Документ ${owner ? `компании ${ruOf(owner)}` : "отправителя"}, полученный вами вне Sila. В досье он отмечается как добавленный вами за отправителя, а не подписанный им.`);
 /** What the reader filled from a document, and how many fields it isn't sure of. */
 export const autofillWords = (filled: number, unsure: number): Bi => {
   const m = unsure ? edged(fragment(msg("upload.autofillWords.2", { unsure: { key: (unsure === 1) ? "yes" : "no" }, unsure2: { code: `${unsure}` } })), " ", "") : b("");
-  return filled ? b(`Sila filled ${countOf("field", filled).en} from the document. Check each one against it and edit any that differ.${m.en}`, `Sila заполнила по документу: ${ruOf(countOf("field", filled))}. Сверьте каждое поле с документом и исправьте расхождения.${ruOf(m)}`)
+  return filled ? b(`Sila filled ${countOf("field", filled).en} from the document. Check each one against it and edit any that differ.${m.en}`, `Sila заполнила по документу ${ruOf(countOf("field", filled))}. Сверьте каждое поле с документом и исправьте те, что расходятся.${ruOf(m)}`)
     : renderBi(msg("upload.autofillWords.1", { m: { text: m } }));
 };
 /** A new version of one of the company's papers. */
