@@ -6633,7 +6633,7 @@ export function prepareDeclaration(st: State, a: Actor, shipId: string) {
   const s = ship(st, shipId);
   const open = needNone(prepareBlockers(st, s, a));
   s.declaration = { ...s.declaration, state: "draft", preparedBy: a.person, preparedAt: now() };
-  addEvent(s, now(), b("Declaration sheet prepared", "Лист декларации подготовлен"), nameOf(st, a), "gov");
+  addEvent(s, now(), b("Declaration sheet prepared", "Проект декларации подготовлен"), nameOf(st, a), "gov");
   goneAhead(st, s, a, "prepare", open);
   // prepared by someone without the licence: the brokerage's authorised signatories approve it, and hear of it
   if (!isLicensed(st.people[a.person])) for (const p of Object.values(st.people).filter((x) => x.org === a.org && isLicensed(x)))

@@ -32,7 +32,7 @@ export const L_CIRCULARS_UI = {
   noneItCoversTheGoods: b("None: it covers the goods from any country.", "Нет: распространяется на товары из любой страны."),
   openFiles: b("Open files", "Открытые досье"),
   recordAMeasureFromIt: b("Record a measure from it", "Зафиксировать меру по нему"),
-  recordIt: b("Record it", "Записать"),
+  recordIt: b("Record it", "Сохранить"),
   recordTheBodySMeasure: b("Record the body's measure", "Зафиксировать меру ведомства"),
   recordTheLift: b("Record the lift", "Зафиксировать отмену меры"),
   requirements: b("Requirements", "Требования"),

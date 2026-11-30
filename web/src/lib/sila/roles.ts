@@ -17,7 +17,7 @@ export const ACCESS: Record<Ws, Access> = {
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
   },
   broker: {
-    member: { name: b("Everyone", "Все"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "Ведет все досье клиентов: проверяет документы, готовит листы деклараций и записывает номер из таможенной системы.") },
+    member: { name: b("Everyone", "Все"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "Ведет все досье клиентов: проверяет документы, готовит проекты деклараций и записывает номер из таможенной системы.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
     licensed: { name: b("Authorised signatory", "Уполномоченный сотрудник"), can: b("Also approves and signs declarations, under a power of attorney from the company that Sila checks.", "Также подписывает декларации по доверенности компании, проверенной Sila.") },
   },

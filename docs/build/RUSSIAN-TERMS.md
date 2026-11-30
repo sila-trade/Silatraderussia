@@ -15,6 +15,9 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
 | Evidence ledger | реестр доказательств | |
 | Check (a rule Sila runs) · passed · failed | проверка · пройдена · не пройдена | |
 | Integrity brief | аналитическая справка | |
+| Declaration sheet (the values to key into the declaration) | проект декларации | Practice ("проект ДТ") |
+| Record (an act done elsewhere) | отметить · отмечено | never "записать" |
+| Issuer (of a document) | выдавший орган · выдавшая сторона | "эмитент" only for securities and the eBL rulebook |
 | Requirement | требование | |
 | Checklist (of a file's documents) | перечень документов | |
 | Request link | ссылка на запрос | |

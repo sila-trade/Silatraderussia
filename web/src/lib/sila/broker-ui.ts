@@ -11,7 +11,7 @@ export const DECLARATION_UI = {
   approveDeclaration: b("Approve declaration", "Подписать декларацию"),
   backToTheDesk: b("Back to the desk", "Назад к рабочему месту"),
   backToTheFile: b("Back to the file", "Назад к досье"),
-  declarationSheet: b("Declaration sheet", "Лист декларации"),
+  declarationSheet: b("Declaration sheet", "Проект декларации"),
   description: b("Description", "Описание"),
   file: b("File", "Досье"),
   fileNotFound: b("File not found", "Досье не найдено"),
@@ -137,7 +137,7 @@ export const AFTER_FILING_UI = {
   on: b("On", "Дата"),
   physicalExamination: b("Physical examination", "Таможенный досмотр"),
   reExportDeclared: b("Re-export declared", "Заявлен реэкспорт"),
-  recordIt: b("Record it", "Записать"),
+  recordIt: b("Record it", "Сохранить"),
   recordWhatTheCustomsSystem: b("Record what the customs system shows (optional)", "Зафиксировать данные таможенной системы (необязательно)"),
   referenceInTheCustomsSystem: b("Reference in the customs system", "Номер в таможенной системе"),
   releaseReferenceInTheCustoms: b("Release reference in the customs system", "Номер выпуска в таможенной системе"),
@@ -301,7 +301,7 @@ export const BROKER_TEAM_UI = {
 export const BROKER_FILE_UI = {
   backToTheDesk: b("Back to the desk", "Назад к рабочему месту"),
   clientFiles: b("Client files", "Досье клиентов"),
-  declarationSheet: b("Declaration sheet", "Лист декларации"),
+  declarationSheet: b("Declaration sheet", "Проект декларации"),
   fileNotFound: b("File not found", "Досье не найдено"),
   itMayBelongToAnother: b("It may belong to another brokerage.", "Возможно, досье относится к другому таможенному представителю."),
 } as const;

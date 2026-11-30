@@ -9,7 +9,7 @@ export default function Government() {
   return (
     <SolutionPage scene="customs"
       title={tx("The file, ready before the goods arrive", "Досье готово до прибытия товаров")}
-      sub={tx("With the importer's consent, signed and checked documents reach your post and the approving agencies before arrival. Nothing to integrate; every decision stays in your own system.", "С согласия импортера подписанные и проверенные документы поступают на ваш пост и в разрешительные органы до прибытия товаров. Никакой интеграции; каждое решение остается в вашей собственной системе.")}
+      sub={tx("With the importer's consent, signed and checked documents reach your post and the approving agencies before arrival. Nothing to integrate; every decision stays in your own system.", "С согласия импортера подписанные и проверенные документы поступают на ваш пост и в контролирующие органы до прибытия товаров. Никакой интеграции; каждое решение остается в вашей собственной системе.")}
       action={{ href: "/contact/#government", label: tx("Arrange a briefing", "Договориться о презентации") }}
       compare={[
         [tx("Supporting documents arrive as scans attached to the declaration, at the last moment.", "Подтверждающие документы приходят сканами, приложенными к декларации, в последний момент."),

@@ -609,7 +609,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
     // the broker confirmed the codes when preparing the declaration
     s.codes = { by: rest.preparedBy ?? signer(d.broker), at: at(dayAt ?? 0, 8) };
     const t = at(dayAt ?? 0, 9);
-    if (rest.preparedBy) { s.declaration.preparedAt = t; addEvent(s, t, b("Declaration sheet prepared", "Лист декларации подготовлен"), st.people[rest.preparedBy].name); }
+    if (rest.preparedBy) { s.declaration.preparedAt = t; addEvent(s, t, b("Declaration sheet prepared", "Проект декларации подготовлен"), st.people[rest.preparedBy].name); }
     if (rest.approvedBy) { s.declaration.approvedAt = at(dayAt ?? 0, 10); addEvent(s, s.declaration.approvedAt, b("Declaration approved by the authorised signatory", "Декларация подписана уполномоченным лицом"), st.people[rest.approvedBy].name); }
   }
   // a shared file with its supplier's invoice in has reached the post and the agencies whose goods it is

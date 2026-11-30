@@ -169,7 +169,7 @@ export function presentedCard(st: State, s: Shipment, org: string) {
       // the examination's deadline while the decision is to make; after it, the set to open (what to do next is the
       // bank's banner's: an act's name is its record, never an order to act)
       const todoLabel = !todo ? undefined
-        : !deciding && next.length ? b("Open", "Открыть") : awaitingOriginals(x) ? (x.docs.some((id) => isEbl(st.docs[id])) ? b("Waiting for the eBL", "Ожидается eBL") : b("Waiting for the originals", "Ожидаются оригиналы")) : b("Record your decision", "Записать решение");
+        : !deciding && next.length ? b("Open", "Открыть") : awaitingOriginals(x) ? (x.docs.some((id) => isEbl(st.docs[id])) ? b("Waiting for the eBL", "Ожидается eBL") : b("Waiting for the originals", "Ожидаются оригиналы")) : b("Record your decision", "Отметить решение");
       // (its status beside it says what it waits for: the line says where the documents are, D476)
       return { set: x, count: docsCount(x.docs.length), standing: setStandingWords(st, s, x, org, !!todoLabel && awaitingOriginals(x)), todo: todoLabel, waiting };
     }),

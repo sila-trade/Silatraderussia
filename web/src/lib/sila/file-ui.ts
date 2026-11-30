@@ -115,7 +115,7 @@ export const FILE_UI = {
   sendThisShipmentToCustoms: b("Send this shipment to customs before arrival", "Направить эту поставку в таможню до прибытия"),
   sendToCustomsBeforeArrival: b("Send to customs before arrival", "Направить в таможню до прибытия"),
   sentByCourier: b("Sent by courier", "Отправлено курьером"),
-  sheet: b("Sheet", "Лист декларации"),
+  sheet: b("Sheet", "Проект декларации"),
   shipmentFile: b("Shipment file", "Досье поставки"),
   signAppointment: b("Sign appointment", "Подписать назначение"),
   signTheAppointment: b("Sign the appointment", "Подписать назначение"),

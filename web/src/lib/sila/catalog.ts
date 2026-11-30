@@ -219,7 +219,7 @@ export const STAGE: Record<Stage, { label: Bi; tone: Tone; hint: Bi }> = {
   problems: { label: b("Problems to fix", "Требуются исправления"), tone: "bad", hint: b("A document failed a check or was returned", "Документ не прошел проверку или был возвращен") },
   held: { label: b("Held", "Под запретом"), tone: "bad", hint: b("A body's ban covers these goods: only that body lifts it", "Товары подпадают под запрет органа: снять его может только этот орган") },
   ready: { label: b("Ready to declare", "Готово к декларированию"), tone: "ok", hint: b("Every document is in and checked", "Все документы получены и проверены") },
-  declared: { label: b("Declaration approved", "Декларация подписана"), tone: "mark", hint: b("Approved by the authorised signatory; filed in the customs system from the declaration sheet", "Подписана таможенным представителем; подается в таможенную систему по листу декларации") },
+  declared: { label: b("Declaration approved", "Декларация подписана"), tone: "mark", hint: b("Approved by the authorised signatory; filed in the customs system from the declaration sheet", "Подписана таможенным представителем; подается в таможенную систему по проекту декларации") },
   cancelled: { label: b("Cancelled", "Отменено"), tone: "neutral", hint: b("Cancelled before it was declared", "Отменено до декларирования") },
 };
 export const STAGES: Stage[] = ["collecting", "problems", "ready"];

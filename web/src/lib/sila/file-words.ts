@@ -278,7 +278,7 @@ export function returnReasonWords(st: Pick<State, "orgs">, it: ChecklistItem, or
 export function declarationCardWords(s: Shipment): { label: Bi; note?: Bi } {
   if (declStage(s) !== "not_ready") return { label: DECL_STATE[declStage(s)].label };
   return preparable(s)
-    ? { label: { en: "Ready to prepare", ru: "Можно готовить" }, note: { en: "Every document it is made from is in and checked: the broker prepares it from the sheet.", ru: "Все документы, на основе которых составляется декларация, получены и проверены: таможенный представитель готовит ее по листу декларации." } }
+    ? { label: { en: "Ready to prepare", ru: "Можно готовить" }, note: { en: "Every document it is made from is in and checked: the broker prepares it from the sheet.", ru: "Все документы, на основе которых составляется декларация, получены и проверены: таможенный представитель готовит ее по проекту декларации." } }
     : { label: DECL_STATE.not_ready.label, note: { en: "Starts when every checklist item is checked.", ru: "Подготовка начнется, когда все документы перечня будут проверены." } };
 }
 

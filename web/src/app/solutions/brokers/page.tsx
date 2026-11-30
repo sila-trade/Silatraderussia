@@ -13,7 +13,7 @@ export default function Brokers() {
       action={{ href: "/register/?kind=broker", label: tx("Register your brokerage", "Зарегистрироваться как таможенный представитель") }}
       items={[
         { icon: Inbox, title: tx("Every client on one desk", "Все клиенты на одном рабочем столе"), line: tx("What each file is waiting for and who owes it, the urgent ones first.", "Чего ждет каждое досье и кто за это отвечает, срочные — в первую очередь.") },
-        { icon: FileOutput, title: tx("A ready declaration sheet", "Готовый лист декларации"), line: tx("Every value from a checked document, in the customs system's order.", "Все сведения — из проверенных документов, в порядке граф ДТ.") },
+        { icon: FileOutput, title: tx("A ready declaration sheet", "Готовый проект декларации"), line: tx("Every value from a checked document, in the customs system's order.", "Все сведения — из проверенных документов, в порядке граф ДТ.") },
         { icon: PenLine, title: tx("The authorised signatory approves", "Подписывает уполномоченное лицо"), line: tx("Anyone on the team prepares; an authorised signatory approves and signs.", "Готовит любой сотрудник, подписывает уполномоченное лицо.") },
         { icon: PackageCheck, title: tx("A filing package", "Пакет для подачи"), line: tx("The check report and every document in one PDF customs can verify.", "Отчет о проверке и все документы одним PDF-файлом, подлинность которого таможня может проверить.") },
         { icon: UserCheck, title: tx("Appointments in Sila", "Договоры с клиентами в Sila"), line: tx("Clients appoint you electronically, and you accept or decline each one.", "Клиенты выбирают вас таможенным представителем в Sila, а вы принимаете или отклоняете каждое предложение.") },
