@@ -1457,8 +1457,8 @@ export const priceDecision = (s: Pick<Shipment, "checks">) => s.checks.find((c) 
 const MEANING: Partial<Record<CheckKey, Pick<Check, "early" | "parties" | "apart" | "weighs" | "warnSignals">>> = {
   origin: { early: true, warnSignals: true },
   export: { early: true },
-  duplicate: { early: true, weighs: { level: "high", why: b("Because the same document is on another file", "Потому что тот же документ есть в другом досье") } },
-  math: { weighs: { level: "high", why: b("Because the document's own figures do not add up", "Потому что цифры самого документа не сходятся") } },
+  duplicate: { early: true, weighs: { level: "high", why: b("Because the same document is on another file", "Тот же документ уже использован в другом досье") } },
+  math: { weighs: { level: "high", why: b("Because the document's own figures do not add up", "Цифры в самом документе не сходятся") } },
   credit: { parties: true },
   measures: { apart: true },
 };
@@ -1592,7 +1592,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const at = Object.keys(POSTS).find((k) => (!!tr.podCode && POSTS[k].locode === tr.podCode) || (!!tr.pod?.en && POSTS[k].name.en === tr.pod.en));
     if (at) {
       const doc = { text: docOn(s, tr.type, "short") }, there = { text: POSTS[at].name }, here = { text: POSTS[s.post]?.name ?? b(s.post) };
-      checks.push({ key: "place", label: b("Transport document names the file's port of entry", "Транспортный документ указывает пункт ввоза досье"), state: at === s.post ? "pass" : "fail",
+      checks.push({ key: "place", label: b("Transport document names the file's port of entry", "В транспортном документе указан пункт ввоза, заявленный в досье"), state: at === s.post ? "pass" : "fail",
         detail: renderBi(at === s.post ? msg("check.place.same", { doc, here }) : msg("check.place.other", { doc, there, here })), docs: [tr.id] });
     }
   }
@@ -1734,7 +1734,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           : fragment(msg("engine.transfer.sent", { total: { money: tf.total ?? 0, currency: sent }, account: { code: tf.payAccount ?? "" } })),
         docs: [tf.id, pf.id] });
     };
-    if (s.payment === "advance" && deposit) check("transfer", deposit, b("Transfer went to the proforma's account", "Перевод поступил на счет из проформы-инвойса"));
+    if (s.payment === "advance" && deposit) check("transfer", deposit, b("Transfer went to the proforma's account", "Платеж поступил на счет, указанный в проформе-инвойсе"));
   }
   // (whether a payment goes to the seller's own account is the importer's and its bank's to check, never Sila's: the
   // owner, 6 November. The seller's verified accounts stay on its company and on its collection instruction)
@@ -1752,7 +1752,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       ...(maker ? [] : [b("the maker", "изготовитель")]),
       ...(undated.length ? [fragment(msg("engine.runChecks.10", { lines: { code: `${lines}` } }))] : []),
     ];
-    checks.push({ key: "invoice-maker", label: b("Invoice names the maker, each batch and its dates", "Инвойс указывает изготовителя, каждую партию и ее даты"), state: gaps.length ? "warn" : "pass",
+    checks.push({ key: "invoice-maker", label: b("Invoice names the maker, each batch and its dates", "В инвойсе указаны изготовитель, каждая партия и ее даты"), state: gaps.length ? "warn" : "pass",
       detail: gaps.length
         ? renderBi(msg("engine.maker.gaps", { gaps: { list: gaps.map((g) => ({ text: g })) } }))
         : medical.length ? fragment(msg("engine.maker.batches", { maker: { code: maker ?? "" }, batches: { list: medical.map((x) => ({ code: x.l.batch ?? "" })), join: "bare" } })) : b(maker!),
@@ -2369,7 +2369,7 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // issued in the country the goods are of (by its authorised body; a declaration, by its producer, seller or sender there)
   if (coo) proofs.push({ key: "issued", cite: proof ? proof.cite.issued : pref("A1-31", "A1-42"),
     need: renderBi(msg("engine.origin.issuedNeed", { at: { text: at } })),
-    ...(!coo.issuedIn ? { state: "open" as const, detail: b("The document's place of issue isn't on Sila", "Места выдачи документа нет в Sila") }
+    ...(!coo.issuedIn ? { state: "open" as const, detail: b("The document's place of issue isn't on Sila", "Место выдачи документа неизвестно Sila") }
       : coo.issuedIn !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.issuedIn", { at: { text: landIn(coo.issuedIn) } })) }
         : { state: "ok" as const, detail: land(country) }) });
   // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then)
@@ -2512,7 +2512,7 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
   const barred = BARRED_ORIGINS.find((x) => x.countries.some((c) => origins.has(c)));
   if (barred) return { key: "origin", label, state: "fail", docs: [],
     detail: fragment(msg("engine.originCheck.1", { what: { text: barred.r.what }, cite: { text: citeText(barred.r.cite) } })),
-    bars: b("Only a document that states the origin wrongly, corrected by the supplier, lifts it.", "Снять это может только документ с неверно указанным происхождением, исправленный поставщиком.") };
+    bars: b("Only a document that states the origin wrongly, corrected by the supplier, lifts it.", "Снять это замечание может только исправленный поставщиком документ о происхождении.") };
   if (!inv || owed) return { key: "origin", label, state: "pending", docs: [],
     detail: originWaitWords(s, !inv, owed) };
   const diffs = originDiffs(file, inv, coo);
@@ -2554,7 +2554,7 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
   if (claim?.state === "fail" || claim?.state === "warn") return { key: "origin", label: b("Tariff preference", "Тарифная преференция"), state: "warn", docs: [coo.id], detail: originLine(claim) };
   // (the document by its form where it backs the preference, "the certificate" where it only states the origin)
   const named = docAs(s, coo), form = claim ? { ...named, en: lowerFirst(named.en) } : b("certificate", "сертификат");
-  const via = s.origin.from && s.origin.from !== s.origin.country ? b(`, shipped from ${landIn(s.origin.from).en}`, `, отгружено из страны «${ruOf(land(s.origin.from))}»`) : b("");
+  const via = s.origin.from && s.origin.from !== s.origin.country ? b(`, shipped from ${landIn(s.origin.from).en}`, `, страна отправления — ${ruOf(land(s.origin.from))}`) : b("");
   const free = claim ? b(", under the tariff preference", ", с тарифной преференцией") : b("");
   const opened = originOpened(s, inv);
   if (opened) return { ...opened, label };
