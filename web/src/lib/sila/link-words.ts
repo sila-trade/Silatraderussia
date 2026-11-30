@@ -42,7 +42,7 @@ const short = (st: Pick<State, "orgs">, id: string | undefined, or: Bi = b("")):
 /** A cancelled file's link: who cancelled it, when, and why, as the server answers the link (http/caller.ts liveLink;
  * manual run M8 F111, 13 November: the link said only "This shipment was cancelled"). */
 export const cancelledLinkSub = (buyer: Bi, s: Pick<Shipment, "cancelled">): Bi | undefined => !isCancelled(s) ? undefined
-  : b(`${buyer.en} cancelled this shipment on ${fmtDate(cancellationOf(s)!.at, "en")}: ${cancellationOf(s)!.reason.en.replace(/[.\s]+$/, "")}. Nothing more is needed from you for it.`, `${ruOf(buyer)} отменила эту поставку ${fmtDate(cancellationOf(s)!.at, "ru")}: ${(cancellationOf(s)!.reason.ru ?? cancellationOf(s)!.reason.en).replace(/[.\s]+$/, "")}. Больше от вас по ней ничего не требуется.`);
+  : b(`${buyer.en} cancelled this shipment on ${fmtDate(cancellationOf(s)!.at, "en")}: ${cancellationOf(s)!.reason.en.replace(/[.\s]+$/, "")}. Nothing more is needed from you for it.`, `Импортер ${ruOf(buyer)} отменил эту поставку ${fmtDate(cancellationOf(s)!.at, "ru")}: ${(cancellationOf(s)!.reason.ru ?? cancellationOf(s)!.reason.en).replace(/[.\s]+$/, "")}. Больше от вас по ней ничего не требуется.`);
 
 /** The page when it can't open on the file: the company suspended, the file cancelled, or the company signed out. */
 export function linkClosedWords(st: Pick<State, "orgs">, s: Shipment, org: Org) {
@@ -51,11 +51,11 @@ export function linkClosedWords(st: Pick<State, "orgs">, s: Shipment, org: Org) 
     suspended: org.suspended ? fragment(msg("link.linkClosedWords.1", { reason: { code: `${org.suspended.reason}` } })) : undefined,
     cancelled: isCancelled(s) ? {
       title: renderBi(msg("link.linkClosedWords.2", { at: { date: cancellationOf(s)!.at } })),
-      sub: b(`${buyer.en} cancelled this shipment: ${why("en")}. Nothing more is needed from you for it.`, `${ruOf(buyer)} отменила эту поставку: ${why("ru")}. Больше от вас по ней ничего не требуется.`),
+      sub: b(`${buyer.en} cancelled this shipment: ${why("en")}. Nothing more is needed from you for it.`, `Импортер ${ruOf(buyer)} отменил эту поставку: ${why("ru")}. Больше от вас по ней ничего не требуется.`),
     } : undefined,
     // not signed in: the company's account, where this file is
     // (read by the company the link is for: its own account, never named as someone else's)
-    signedOut: { title: b("Open it in your Sila account", "Откройте его в своем аккаунте Sila"), sub: renderBi(msg("link.linkClosedWords.3", { id: { code: `${s.id}` } })) },
+    signedOut: { title: b("Open it in your Sila account", "Откройте досье в учетной записи вашей компании в Sila"), sub: renderBi(msg("link.linkClosedWords.3", { id: { code: `${s.id}` } })) },
     // a bank's space closed: the importer may send the file again
     spaceClosed: fragment(msg("link.linkClosedWords.4", { buyer: { text: buyer } })),
   };
@@ -98,8 +98,8 @@ export function linkHeadWords(st: Pick<State, "orgs">, s: Shipment, org: Org, { 
     // the shipper answered the draft bill: where it stands until it is issued
     draft: billShipper(s) === org.id && !billIssuedOnce(s) && (billStage(s) === "changes" || billStage(s) === "approved") ? billStage(s) === "changes"
       // (a draft in Sila is an eBL's, said so as the lead says it, D463, D473)
-      ? { title: b("You asked for a change to the draft eBL", "Вы запросили изменение проекта электронного коносамента"), sub: b(`${issuer("The issuer").en} sends a new draft for you to check.`, `${ruOf(issuer("Эмитент"))} направит вам на проверку новый проект.`) }
-      : { title: b("You approved the draft eBL", "Вы одобрили проект электронного коносамента"), sub: b(`${issuer("The issuer").en} issues the eBL next.`, `Далее ${lowerFirstRu(ruOf(issuer("Эмитент")))} выдает электронный коносамент.`) } : undefined,
+      ? { title: b("You asked for a change to the draft eBL", "Вы запросили изменение проекта электронного коносамента"), sub: b(`${issuer("The issuer").en} sends a new draft for you to check.`, `${ruOf(issuer("Перевозчик"))} направит вам на проверку новый проект.`) }
+      : { title: b("You approved the draft eBL", "Вы согласовали проект электронного коносамента"), sub: b(`${issuer("The issuer").en} issues the eBL next.`, `Далее ${lowerFirstRu(ruOf(issuer("Перевозчик")))} выдаст электронный коносамент.`) } : undefined,
   };
 }
 
@@ -117,13 +117,13 @@ export function askedWords(st: Pick<State, "orgs">, s: Shipment, org: Org, { spa
   return {
     title: org.kind === "bank" ? renderBi(msg("link.askedWords.1", { by: { text: by } })) : b("Asked of you", "Запрошено у вас"),
     // nothing asked yet: its documents wait for the payment or the supplier's proforma invoice
-    sub: org.kind === "bank" ? undefined : !items ? held === "advance" ? b("Nothing yet. Your documents are asked once the supplier confirms the payment reached it.", "Пока ничего. Ваши документы будут запрошены, когда поставщик подтвердит поступление платежа.")
-      : held === "proforma" ? b("Nothing yet. Your documents are asked once the supplier's proforma invoice is in.", "Пока ничего. Ваши документы будут запрошены после поступления проформы-инвойса поставщика.")
+    sub: org.kind === "bank" ? undefined : !items ? held === "advance" ? b("Nothing yet. Your documents are asked once the supplier confirms the payment reached it.", "Запросов пока нет. Ваши документы будут запрошены, когда поставщик подтвердит поступление платежа.")
+      : held === "proforma" ? b("Nothing yet. Your documents are asked once the supplier's proforma invoice is in.", "Запросов пока нет. Ваши документы будут запрошены после поступления проформы-инвойса поставщика.")
       : held === "credit" ? renderBi(msg("link.askedWords.heldCredit", { credit: { docType: "LC" } }))
       // (the list holds documents: a party asked only to act, as an agent naming the broker, read "Nothing asked of
       // you yet" under a lead asking it to, and again once it had; manual run 4, M52)
-      : b("No documents asked of you", "У вас не запрошено документов")
-      : !left ? b("All submitted", "Все представлено")
+      : b("No documents asked of you", "Документы у вас не запрашивались")
+      : !left ? b("All submitted", "Все документы представлены")
       // (said of every item the list holds, an eBL the line issues among them: "not submitted yet", as "All submitted"
       // says once they are in, never "to upload", manual run 4, M38)
       : oneDue && !fixes ? b(`${left} of ${items} not submitted yet · ${dueCount! < left ? `${dueCount} ` : ""}due ${fmtDate(oneDue, "en")} (${relDays(oneDue, "en", now)})`, `Не представлено ${left} из ${items} · ${dueCount! < left ? `${dueCount} ` : ""}срок ${fmtDate(oneDue, "ru")} (${relDays(oneDue, "ru", now)})`)
@@ -194,10 +194,10 @@ export function declineAskedWords(st: Pick<State, "orgs" | "docs">, s: Shipment,
   const fwd = as !== "forwarder" && as !== "line" && s.forwarder && houseBillExpected(st, s) ? st.orgs[s.forwarder]?.short : undefined;
   return {
     title: as === "forwarder" ? b("Decline the booking", "Отклонить бронирование") : as === "line" ? renderBi(msg("link.declineAskedWords.1", { billOn: { text: billOn(s) } })) : b("Decline the delivery order", "Отклонить деливери-ордер"),
-    body: as === "forwarder" ? b(`If you can't take this shipment on, decline it and say why: ${them.en} names another forwarder.`, `Если вы не можете принять эту поставку, отклоните ее и укажите причину: ${ruOf(them)} назначит другого экспедитора.`)
-      : as === "line" ? b(`If you don't carry these goods, decline and say why: ${them.en} names the line that does.`, `Если вы не перевозите эти товары, отклоните и укажите причину: ${ruOf(them)} укажет линию, которая их перевозит.`)
-      : fwd ? b(`If you don't act for ${fwd.en} on these goods, decline and say why: ${them.en} asks the agent that does.`, `Если вы не действуете за ${ruOf(fwd)} по этим товарам, отклоните и укажите причину: ${ruOf(them)} обратится к агенту, который действует.`)
-      : b(`If you don't act for the carrier of these goods, decline and say why: ${them.en} asks the agent that does.`, `Если вы не действуете за перевозчика этих товаров, отклоните и укажите причину: ${ruOf(them)} обратится к агенту, который действует.`),
+    body: as === "forwarder" ? b(`If you can't take this shipment on, decline it and say why: ${them.en} names another forwarder.`, `Если вы не можете принять эту поставку, отклоните ее и укажите причину: ${ruOf(them)} выберет другого экспедитора.`)
+      : as === "line" ? b(`If you don't carry these goods, decline and say why: ${them.en} names the line that does.`, `Если вы не перевозите эти товары, отклоните запрос и укажите причину: ${ruOf(them)} укажет линию, которая их перевозит.`)
+      : fwd ? b(`If you don't act for ${fwd.en} on these goods, decline and say why: ${them.en} asks the agent that does.`, `Если вы не являетесь агентом экспедитора ${ruOf(fwd)} по этим товарам, отклоните запрос и укажите причину: ${ruOf(them)} обратится к его действующему агенту.`)
+      : b(`If you don't act for the carrier of these goods, decline and say why: ${them.en} asks the agent that does.`, `Если вы не являетесь агентом перевозчика этих товаров, отклоните запрос и укажите причину: ${ruOf(them)} обратится к его действующему агенту.`),
     why: b(`Why you decline it (${them.en} reads this)`, `Причина отказа (${ruOf(them)} увидит этот текст)`),
     // once declined: the link closes, and the page says so instead of the link's end
     done: declinedWords(st, s, as),
@@ -214,7 +214,7 @@ export function declinedWords(st: Pick<State, "orgs">, s: Shipment, as: "forward
   const { them } = namerOf(st, s, as);
   return {
     title: as === "forwarder" ? b("You declined the booking", "Вы отклонили бронирование") : as === "line" ? renderBi(msg("link.declinedWords.1", { billOn: { text: billOn(s) } })) : b("You declined the delivery order", "Вы отклонили деливери-ордер"),
-    sub: b(`${them.en} has your reason and ${as === "agent" ? "asks the agent that acts for the carrier" : as === "line" ? "names the line that carries the goods" : "names another forwarder"}. Nothing more is needed from you on ${s.id}.`, `${ruOf(them)} получила вашу причину и ${as === "agent" ? "обратится к агенту, который действует за перевозчика" : as === "line" ? "укажет линию, которая перевозит товары" : "назначит другого экспедитора"}. Больше от вас по ${s.id} ничего не требуется.`),
+    sub: b(`${them.en} has your reason and ${as === "agent" ? "asks the agent that acts for the carrier" : as === "line" ? "names the line that carries the goods" : "names another forwarder"}. Nothing more is needed from you on ${s.id}.`, `${ruOf(them)} получает вашу причину и ${as === "agent" ? "обратится к агенту, который действует за перевозчика" : as === "line" ? "укажет линию, которая перевозит товары" : "выберет другого экспедитора"}. Больше от вас по поставке ${s.id} ничего не требуется.`),
   };
 }
 
@@ -228,7 +228,7 @@ export function orderAnswerWords(st: Pick<State, "orgs">, s: Shipment) {
   return {
     shipped: renderBi(msg("link.orderAnswerWords.1", { buyer: { text: buyer } })),
     title: fragment(msg("lead.planOf.658", { owns: { text: buyer, owns: true } })),
-    route: b(`${travelsBy(s).en}${from("en") ? ` from ${from("en")}` : ""} to ${post("en")}${made("en") ? ` · goods made in ${made("en")}` : ""}`, `${ruOf(travelsBy(s))}${from("ru") ? ` из ${from("ru")}` : ""} в ${post("ru")}${made("ru") ? ` · товары произведены в ${made("ru")}` : ""}`),
+    route: b(`${travelsBy(s).en}${from("en") ? ` from ${from("en")}` : ""} to ${post("en")}${made("en") ? ` · goods made in ${made("en")}` : ""}`, `${ruOf(travelsBy(s))}${from("ru") ? `: ${from("ru")}` : ""} → ${post("ru")}${made("ru") ? ` · страна производства: ${made("ru")}` : ""}`),
     why: renderBi(msg("bank.answerCollectionWords.1", { imp: { text: buyer } })),
   };
 }
@@ -281,7 +281,7 @@ export function forwarderSendsLine(st: Pick<State, "orgs" | "docs">, s: Shipment
 export function cameInWords(st: Pick<State, "orgs" | "docs">, s: Shipment, it: ChecklistItem) {
   const d = rowDoc(st, it), from = short(st, it.owner), what = it.type === "OTHER" ? it.label : docOn(s, it.type);
   return {
-    title: b(`${from.en} sent the ${lowerFirst(what.en)} you asked for`, `${ruOf(from)}: направлен запрошенный вами документ — ${lowerFirstRu(ruOf(what))}`),
+    title: b(`${from.en} sent the ${lowerFirst(what.en)} you asked for`, `Компания ${ruOf(from)} направила запрошенный вами документ: ${lowerFirstRu(ruOf(what))}`),
     received: d ? renderBi(msg("link.cameInWords.1", { at: { date: d.at } })) : undefined,
   };
 }
@@ -297,7 +297,7 @@ export function requestedLine(st: Pick<State, "orgs" | "docs">, it: ChecklistIte
  * company they came from, what this bank asked the importer for, and each document's line.
  */
 export const sentFromTitle = (st: Pick<State, "orgs">, from: string): Bi => { const n = short(st, from); return renderBi(msg("bank.callStatus.3", { who: { text: n } })); };
-export const youAskedLine = (it: ChecklistItem): Bi => (rowAskedAt(it) ? renderBi(msg("link.requestedLine.4", { askedAt: { date: rowAskedAt(it) } })) : b("You asked for it", "Вы запросили его"));
+export const youAskedLine = (it: ChecklistItem): Bi => (rowAskedAt(it) ? renderBi(msg("link.requestedLine.4", { askedAt: { date: rowAskedAt(it) } })) : b("You asked for it", "Запрошено вами"));
 export function releasedDocWords(st: Pick<State, "orgs">, s: Shipment, d: Doc, from: string, at: string) {
   // issued by another company than the one that sent it here (a supplier's pro-forma the importer sent on)
   const by = d.issuer && d.issuer !== from && st.orgs[d.issuer] ? short(st, d.issuer) : undefined;
@@ -307,13 +307,13 @@ export function releasedDocWords(st: Pick<State, "orgs">, s: Shipment, d: Doc, f
     line: by && TRANSPORT_ITEMS.includes(d.type) ? b(`${d.number ? "for" : "For"} ${by.en} · sent ${when.en}`, `${d.number ? "для" : "Для"} ${ruOf(by)} · направлено ${ruOf(when)}`)
       // (dated by its issuer: the day it came here reads "sent", never as the day it was issued, as a credit's copy dated the
       // day its bank sent it did, a day after it issued it; review after batch AC, D316)
-      : by && d.date ? b(`${d.number ? "issued" : "Issued"} by ${by.en} on ${fmtDate(d.date, "en")} · sent ${when.en}`, `${d.number ? "выдан" : "Выдан"} ${ruOf(by)} ${fmtDate(d.date, "ru")} · направлено ${ruOf(when)}`)
-      : by ? b(`${d.number ? "issued" : "Issued"} by ${by.en} · sent ${when.en}`, `${d.number ? "выдан" : "Выдан"} ${ruOf(by)} · направлено ${ruOf(when)}`)
+      : by && d.date ? b(`${d.number ? "issued" : "Issued"} by ${by.en} on ${fmtDate(d.date, "en")} · sent ${when.en}`, `${d.number ? "кем выдан" : "Кем выдан"}: ${ruOf(by)}, ${fmtDate(d.date, "ru")} · направлено ${ruOf(when)}`)
+      : by ? b(`${d.number ? "issued" : "Issued"} by ${by.en} · sent ${when.en}`, `${d.number ? "кем выдан" : "Кем выдан"}: ${ruOf(by)} · направлено ${ruOf(when)}`)
       : fragment(msg("link.releasedDocWords.2", { number: { key: d.number ? "yes" : "no" }, when: { text: when } })),
     // sent back to its sender for correction: this copy is the one being put right
     returned: s.checklist.some((i) => rowDocId(i) === d.id && sentBack(i)) ? renderBi(msg("link.releasedDocWords.1", { submittedBy: { text: short(st, d.submittedBy) } })) : undefined,
     // the credit, to its beneficiary: a copy for reference; the operative one is what its own bank advised (UCP 600, Art. 9)
-    creditCopy: d.type === "LC" ? b(`Copy from ${short(st, d.submittedBy, b("the issuing bank", "банк-эмитент")).en} for reference. The credit your bank advised is the operative one.`, `Копия от: ${short(st, d.submittedBy, b("the issuing bank", "банк-эмитент")).ru ?? short(st, d.submittedBy, b("the issuing bank", "банк-эмитент")).en} — для сведения. Действует аккредитив, авизованный вашим банком.`) : undefined,
+    creditCopy: d.type === "LC" ? b(`Copy from ${short(st, d.submittedBy, b("the issuing bank", "банк-эмитент")).en} for reference. The credit your bank advised is the operative one.`, `Копия для сведения, источник: ${short(st, d.submittedBy, b("the issuing bank", "банк-эмитент")).ru ?? short(st, d.submittedBy, b("the issuing bank", "банк-эмитент")).en}. Действующим является аккредитив, авизованный вашим банком.`) : undefined,
   };
 }
 
@@ -328,7 +328,7 @@ export function originalsCardWords(st: Pick<State, "orgs" | "docs" | "bankSets">
   // surrendered at origin and released by telex: the shipper's card says so, with the carrier's reference, where it had
   // simply gone (B4, 8 November)
   if (telexRelease(s) && org === s.exporter) return { telex: true as const, title: b("The original bills of lading", "Оригиналы коносаментов"),
-    sent: b(`Surrendered at origin and released by telex${refIn(originalsRecord(s)?.ref)}. ${upperFirst(agentOf(st, s).en)} releases the goods without them.`, `Сданы в пункте отправления и освобождены телексом${refIn(originalsRecord(s)?.ref)}. ${upperFirst(ruOf(agentOf(st, s)))} выдает товары без них.`),
+    sent: b(`Surrendered at origin and released by telex${refIn(originalsRecord(s)?.ref)}. ${upperFirst(agentOf(st, s).en)} releases the goods without them.`, `Сданы в пункте отправления, оформлен телекс-релиз${refIn(originalsRecord(s)?.ref)}. ${upperFirst(ruOf(agentOf(st, s)))} выдает товары без оригиналов.`),
     how: b("") };
   const owed = originalsFor(st, s, org);
   if (!owed || owed.from !== org || owed.how === "bank") return undefined;
@@ -337,8 +337,8 @@ export function originalsCardWords(st: Pick<State, "orgs" | "docs" | "bankSets">
     title: renderBi(msg("link.originalsCardWords.1", { to: { text: to } })),
     // (what went and how, never "Sent (ref) on day" alone: under the CMR's own row saying it was sent that day with that
     // number, the page took it for said and left the card a bare heading; manual run 6, M92)
-    sent: sent ? b(`${upperFirst(what.en)} ${owed.how === "truck" ? "went with the truck" : owed.how === "train" ? "went with the train, attached to the consignment note" : `sent${sent.courier ? ` by ${sent.courier}` : " by courier"}`}${refIn(sent.ref)} on ${fmtDate(sent.at, "en")}.`, `${upperFirst(ruOf(what))}: ${owed.how === "truck" ? "следовали с грузовиком" : owed.how === "train" ? "следовали с поездом в приложении к накладной" : `направлены${sent.courier ? ` через ${sent.courier}` : " курьером"}`}${refIn(sent.ref)} ${fmtDate(sent.at, "ru")}.`) : undefined,
-    how: b(`${upperFirst(what.en)}${owed.how === "truck" ? ", with the truck." : owed.how === "train" ? ", with the train, attached to the consignment note." : ", by courier."}`, `${upperFirst(ruOf(what))}${owed.how === "truck" ? ", с грузовиком." : owed.how === "train" ? ", с поездом в приложении к накладной." : ", курьером."}`),
+    sent: sent ? b(`${upperFirst(what.en)} ${owed.how === "truck" ? "went with the truck" : owed.how === "train" ? "went with the train, attached to the consignment note" : `sent${sent.courier ? ` by ${sent.courier}` : " by courier"}`}${refIn(sent.ref)} on ${fmtDate(sent.at, "en")}.`, `${upperFirst(ruOf(what))}: ${owed.how === "truck" ? "отправлены вместе с автомобилем" : owed.how === "train" ? "отправлены с поездом, в приложении к накладной" : `направлены${sent.courier ? ` курьерской службой ${sent.courier}` : " курьером"}`}${refIn(sent.ref)} ${fmtDate(sent.at, "ru")}.`) : undefined,
+    how: b(`${upperFirst(what.en)}${owed.how === "truck" ? ", with the truck." : owed.how === "train" ? ", with the train, attached to the consignment note." : ", by courier."}`, `${upperFirst(ruOf(what))}${owed.how === "truck" ? ", вместе с автомобилем." : owed.how === "train" ? ", с поездом, в приложении к накладной." : ", курьером."}`),
     // a paper bill surrendered at origin instead, at the office of whoever issued it: under a forwarder's house bill the
     // forwarder's, which releases it to its own agent at the port (run I, 10 November: "the carrier's office")
     ...(underHouseBill(st, s)
@@ -362,7 +362,7 @@ export function draftCheckWords(st: State, s: Shipment, org: string) {
   return {
     // (the draft itself, under the lead that says to check it and from whom: a bill drafted in Sila is always an eBL, D473)
     title: DRAFT_EBL,
-    sub: b("Check the names, the goods, the weights and the marks before it's issued.", "Проверьте наименования, товары, вес и маркировку до выдачи."),
+    sub: b("Check the names, the goods, the weights and the marks before it's issued.", "До выдачи проверьте наименования сторон, товары, вес и маркировку."),
     // (one sentence: the draft's figures once, then what the shipper's own documents state; each said apart ended on the
     // same "The draft states …", D478)
     differs: (() => {
@@ -398,9 +398,9 @@ export const claimedWords = (org: Pick<Org, "email">): Bi => renderBi(msg("link.
  * go through its forwarder, a further supplier's too (D250); a forwarder's or carrier's through its agent. The carrier's
  * agent on the file, when it isn't the forwarder too, is that agent: no example (run C, D348). */
 export const handOverAskWords = (s: Shipment, org: string): Bi => org === s.exporter || !!s.suppliers?.includes(org)
-  ? b("Does another company send your documents for you, such as your forwarder?", "Направляет ли ваши документы за вас другая компания, например экспедитор?")
-  : org === s.agent && org !== s.forwarder ? b("Does another company send your documents for you?", "Направляет ли ваши документы за вас другая компания?")
-  : b("Does another company send your documents for you, such as your agent?", "Направляет ли ваши документы за вас другая компания, например ваш агент?");
+  ? b("Does another company send your documents for you, such as your forwarder?", "Ваши документы за вас направляет другая компания, например экспедитор?")
+  : org === s.agent && org !== s.forwarder ? b("Does another company send your documents for you?", "Ваши документы за вас направляет другая компания?")
+  : b("Does another company send your documents for you, such as your agent?", "Ваши документы за вас направляет другая компания, например ваш агент?");
 
 /** A person at another company, gone from it, in a conversation with them (messages.tsx): what was written stays, and one
  * writes to someone else there. */
@@ -432,19 +432,19 @@ export function linkDoneWords(): { title: Bi; sub: Bi } {
   return { title: b("Nothing more is needed from you", "Больше от вас ничего не требуется"),
     // (the seller's link stays open past the approval while its credit or collection runs, and closes once the bank
     // settles: the page gave the approval as the reason there too, audit of 15 November)
-    sub: b("The declaration for this shipment is approved and your part in it is finished, so this link has closed.", "Декларация по этой поставке утверждена, и ваша часть работы завершена, поэтому ссылка закрыта.") };
+    sub: b("The declaration for this shipment is approved and your part in it is finished, so this link has closed.", "Декларация по этой поставке подписана, ваша часть работы завершена, поэтому ссылка закрыта.") };
 }
 
 /** A link its party declined, opened again (D247): it says so, and opens nothing of the file. */
 export function declinedLinkWords(): { title: Bi; sub: Bi } {
   return { title: b("You declined this request", "Вы отклонили этот запрос"),
-    sub: b("Your reason went to whoever asked you, and this link has closed. Nothing more is needed from you on this shipment.", "Ваша причина направлена запросившему, и ссылка закрыта. Больше от вас по этой поставке ничего не требуется.") };
+    sub: b("Your reason went to whoever asked you, and this link has closed. Nothing more is needed from you on this shipment.", "Причина отказа направлена стороне, сделавшей запрос, ссылка закрыта. Больше от вас по этой поставке ничего не требуется.") };
 }
 
 /** A link closed because the company it sent documents for took them back (actions.ts takeBack): it says so. */
 export function takenBackWords(): { title: Bi; sub: Bi } {
-  return { title: b("The documents were taken back", "Документы забраны"),
-    sub: b("The company you sent documents for took them back and sends them itself, and this link has closed. Nothing more is needed from you on this shipment.", "Компания, за которую вы направляли документы, забрала их и направляет сама, и ссылка закрыта. Больше от вас по этой поставке ничего не требуется.") };
+  return { title: b("The documents were taken back", "Документы отозваны"),
+    sub: b("The company you sent documents for took them back and sends them itself, and this link has closed. Nothing more is needed from you on this shipment.", "Компания, от имени которой вы направляли документы, забрала их и направляет сама, поэтому ссылка закрыта. Больше от вас по этой поставке ничего не требуется.") };
 }
 
 /** A party's own document it handed to another company (handOver): that company sends it for it. */
@@ -453,7 +453,7 @@ export const handedRowWords = (st: Pick<State, "orgs">, to: string): Bi => { con
 /** A link whose request was withdrawn by whoever asked it (D244): the importer asked another bank for the credit. */
 export function withdrawnWords(): { title: Bi; sub: Bi } {
   return { title: b("This request was withdrawn", "Запрос отозван"),
-    sub: b("The importer withdrew its request, and this link has closed. Nothing more is needed from you on this shipment.", "Импортер отозвал свой запрос, и ссылка закрыта. Больше от вас по этой поставке ничего не требуется.") };
+    sub: b("The importer withdrew its request, and this link has closed. Nothing more is needed from you on this shipment.", "Импортер отозвал запрос, ссылка закрыта. Больше от вас по этой поставке ничего не требуется.") };
 }
 
 /**
