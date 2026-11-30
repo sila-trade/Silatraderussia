@@ -6844,7 +6844,7 @@ export function recordBrief(st: State, _a: Actor | null, post: string, month: st
   const where = POSTS[post].customs;
   for (const p of Object.values(st.people)) {
     if (!customs || p.org !== customs.id || !isAdmin(p) || (p.post && p.post !== post)) continue;
-    notify(st, "customs", customs.id, msg("notice.recordBrief.1", { month: { text: { en: monthName(month) } } }),
+    notify(st, "customs", customs.id, msg("notice.recordBrief.1", { month: { text: { en: monthName(month), ru: monthName(month, "ru") } } }),
       renderBi(msg("brief.month", { where: { text: where }, files: { n: figures.files }, caught: { n: figures.caught } })), "/customs/brief/#months", { post: p.post, person: p.id });
   }
   return id;
