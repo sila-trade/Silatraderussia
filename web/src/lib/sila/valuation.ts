@@ -115,7 +115,7 @@ export function valuationText(l: Line, v: NonNullable<ReturnType<typeof valuatio
   const c = v.world ? b("all countries", "все страны") : COUNTRY[l.origin] ?? b(l.origin);
   const pct = Math.round(v.ratio * 100), stand = priceStand(v.ratio).word;
   const rub = (x: number, lang: "en" | "ru") => fmtMoney(Math.round(x * 100) / 100, HOME.currency.code, lang);
-  const stake = v.stake > 0 ? b(` Duty at stake: about ${rub(Math.round(v.stake), "en")}`, ` Пошлина под риском: около ${rub(Math.round(v.stake), "ru")}`) : b("");
+  const stake = v.stake > 0 ? b(` Duty at stake: about ${rub(Math.round(v.stake), "en")}`, ` Возможный недобор пошлины: около ${rub(Math.round(v.stake), "ru")}`) : b("");
   return b(`${noStop(l.desc.en)}: ${lowerFirst(stand.en)}, ${pct}% of it. ${rub(v.declared, "en")} ${v.per.en}, against ${rub(v.benchmark, "en")} on exports of this product to Russia from ${c.en} (UN Comtrade, ${yearsSaid(v.years).en}, FOB).${stake.en}`,
     `${noStop(l.desc.ru ?? l.desc.en)}: ${lowerFirst(stand.ru ?? stand.en)}, ${pct}% от нее. ${rub(v.declared, "ru")} ${v.per.ru ?? v.per.en} против ${rub(v.benchmark, "ru")} по экспорту этого товара в Россию из: ${c.ru ?? c.en} (UN Comtrade, ${yearsSaid(v.years).ru}, FOB).${stake.ru ?? stake.en}`);
 }

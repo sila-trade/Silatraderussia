@@ -163,7 +163,7 @@ export function orderAnswerCard(st: State, s: Shipment) {
   ];
   return {
     ...w,
-    read: b("Read it, then accept it or decline it. Your documents are asked once you accept.", "Прочитайте, затем примите или отклоните. Ваши документы запрашиваются после принятия."),
+    read: b("Read it, then accept it or decline it. Your documents are asked once you accept.", "Ознакомьтесь с заказом и примите или отклоните его. После принятия у вас запросят документы."),
     rows: rows.filter((r) => !!r.value?.en),
     goods: { label: b("Goods", "Товары"), lines: own.map((l) => { const kw = lineOf(l.hs); return { code: dotted(l.hs), name: kw ? lineName(kw) : l.desc }; }) },
     docs: mine.length ? { label: b("Your documents", "Ваши документы"), value: listBi(mine.map((i) => orderedAs(s, i)), { things: true, and: false }) } : undefined,

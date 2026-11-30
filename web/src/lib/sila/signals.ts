@@ -121,7 +121,7 @@ export function valueReview(st: State, s: Shipment) {
         // (from every country where the line's own has no price)
         const src = v.world ? fragment(msg("signals.valueReview.1", { from: { text: from } })) : from;
         // where it stands first, then the two prices it rests on; duty-free goods have no duty at stake however low
-        const free = lineOf(l.hs)?.rate === 0 && v.ratio < LOOK_CLOSELY ? b(". No duty at stake: the goods are duty-free", ". Пошлины под риском нет: товары беспошлинные") : b("");
+        const free = lineOf(l.hs)?.rate === 0 && v.ratio < LOOK_CLOSELY ? b(". No duty at stake: the goods are duty-free", ". Недобора пошлины нет: товары беспошлинные") : b("");
         const at = b(`${stand.word.en}: ${pct}% of it. Declared ${money(v.declared).en} ${v.per.en}; exports to Russia from ${src.en}: ${money(v.benchmark).en} ${v.per.en} (UN Comtrade, ${yearsSaid(v.years).en}, FOB)${free.en}`,
           `${ruOf(stand.word)}: ${pct}% от нее. Заявлено ${ruOf(money(v.declared))} ${ruOf(v.per)}; экспорт в Россию из: ${ruOf(src)} — ${ruOf(money(v.benchmark))} ${ruOf(v.per)} (UN Comtrade, ${ruOf(yearsSaid(v.years))}, FOB)${ruOf(free)}`);
         // the export declaration, when it prices the line, gives the duty at stake instead
@@ -133,7 +133,7 @@ export function valueReview(st: State, s: Shipment) {
   });
   const exportStake = Math.round((exported?.under.reduce((a, g) => a + g.stake, 0) ?? 0) * 1000) / 1000;
   const exportFinding: ValueFinding = !exported ? { state: "none", text: b("Not on the file", "Нет в досье") }
-    : exported.under.length ? { state: "bad", text: b(`The invoice is lower than the export declaration ${exported.doc.number}${exportStake ? `: about ${whole(exportStake).en} of duty at stake` : ""}`, `Инвойс ниже экспортной декларации ${exported.doc.number}${exportStake ? `: под риском около ${ruOf(whole(exportStake))} пошлины` : ""}`), ...(exportStake ? { stake: exportStake } : {}) }
+    : exported.under.length ? { state: "bad", text: b(`The invoice is lower than the export declaration ${exported.doc.number}${exportStake ? `: about ${whole(exportStake).en} of duty at stake` : ""}`, `Инвойс ниже экспортной декларации ${exported.doc.number}${exportStake ? `: возможный недобор пошлины — около ${ruOf(whole(exportStake))}` : ""}`), ...(exportStake ? { stake: exportStake } : {}) }
       : { state: "ok", text: renderBi(msg("signals.valueReview.5", { number: { code: `${exported.doc.number}` } })) };
   const stake = Math.round((lines.reduce((a, x) => a + (x.bench.stake ?? 0), 0) + exportStake) * 1000) / 1000;
   return { lines, export: exportFinding, stake };
@@ -163,18 +163,18 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     const claim = found?.state === "fail" || found?.state === "warn" ? found : undefined;
     const stake = claim ? claim.stake : c.key === CHECK.export ? Math.round((exported?.under.reduce((a, g) => a + g.stake, 0) ?? 0) * 1000) / 1000 : 0;
     // a duty-free claim the certificate doesn't back weighs as a failed check, though it only flags
-    const [level, why]: [Level, Bi] = claim?.state === "fail" ? ["high", b("Because the certificate does not back the duty-free claim: the duty is at stake", "Потому что сертификат не подтверждает беспошлинный ввоз: пошлина под риском")]
-      : c.state === "warn" && claim ? ["medium", b("Because the claim is not shown yet, not disproved", "Потому что основание еще не подтверждено, но и не опровергнуто")]
+    const [level, why]: [Level, Bi] = claim?.state === "fail" ? ["high", b("Because the certificate does not back the duty-free claim: the duty is at stake", "Сертификат не подтверждает беспошлинный ввоз: возможен недобор пошлины")]
+      : c.state === "warn" && claim ? ["medium", b("Because the claim is not shown yet, not disproved", "Основание еще не подтверждено, но и не опровергнуто")]
         // (without a certificate, the invoice states the origin: ТК ЕАЭС ст. 108)
-        : c.state === "warn" && c.key === CHECK.origin && !docOf(st, s, "COO") ? ["medium", b("Because the invoice doesn't state the goods' origin", "Потому что в инвойсе не указано происхождение товаров")]
-        : c.state === "warn" ? ["medium", b("Because no certificate of origin on the file covers these goods", "Потому что ни один сертификат о происхождении в досье не охватывает эти товары")]
+        : c.state === "warn" && c.key === CHECK.origin && !docOf(st, s, "COO") ? ["medium", b("Because the invoice doesn't state the goods' origin", "В инвойсе не указано происхождение товаров")]
+        : c.state === "warn" ? ["medium", b("Because no certificate of origin on the file covers these goods", "Ни один сертификат о происхождении в досье не охватывает эти товары")]
         // (what the check says it is: a bar on the goods, whichever check finds it)
-        : c.bars ? ["high", b("Because the law bars these goods as they stand", "Потому что закон запрещает эти товары в нынешнем виде")]
+        : c.bars ? ["high", b("Because the law bars these goods as they stand", "Закон запрещает ввоз этих товаров в нынешнем виде")]
         : c.weighs ? [c.weighs.level, c.weighs.why]
-            : stake > 0 ? ["high", b("Because duty is at stake on it", "Потому что по нему под риском пошлина")]
+            : stake > 0 ? ["high", b("Because duty is at stake on it", "От этого зависит сумма пошлины")]
               // (without a rate for the invoice's currency the duty at stake can't be counted: it isn't said to be none)
-              : c.key === CHECK.export && !hasRate(invoiceCurrency(st, s)) ? ["medium", b("Because a check failed", "Потому что проверка не пройдена")]
-              : ["medium", b("Because a check failed, with no duty at stake on it", "Потому что проверка не пройдена, без пошлины под риском")];
+              : c.key === CHECK.export && !hasRate(invoiceCurrency(st, s)) ? ["medium", b("Because a check failed", "Проверка не пройдена")]
+              : ["medium", b("Because a check failed, with no duty at stake on it", "Проверка не пройдена, на сумму пошлины это не влияет")];
     // a duty-free claim reads in one line; what isn't met, and why in law, is on the file
     const head = claim ? (claim.state === "fail" ? b("Duty-free origin claim not met", "Основание беспошлинного ввоза по происхождению не выполнено") : b("Duty-free origin claim not shown", "Основание беспошлинного ввоза по происхождению не подтверждено")) : undefined;
     out.push({ key: `check-${c.key}`, level, why, text: head ?? c.detail, ...(head ? { more: c.detail } : {}), ...(stake > 0 ? { stake } : {}) });
@@ -192,8 +192,8 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   const confirmed = [...(exp?.kyb?.alerts ?? []), ...(exp?.alerts ?? [])].filter((x) => x.kind === "sanctions" && x.state === "confirmed");
   for (const a of exp ? [...openAlerts(exp).filter((x) => x.kind === "registry"), ...confirmed] : []) {
     const sure = a.state === "confirmed" ? b(". Sila's reviewer confirmed it", ". Проверяющий Sila это подтвердил") : b("");
-    const why = a.kind === "sanctions" ? b("Because the supplier is on a sanctions list, as Sila's reviewer confirmed", "Потому что поставщик в санкционном списке, что подтвердил проверяющий Sila")
-      : b("Because the supplier's registry record changed and nobody has cleared the change", "Потому что запись поставщика в реестре изменилась, и никто не одобрил это изменение");
+    const why = a.kind === "sanctions" ? b("Because the supplier is on a sanctions list, as Sila's reviewer confirmed", "Поставщик в санкционном списке; это подтвердил проверяющий Sila")
+      : b("Because the supplier's registry record changed and nobody has cleared the change", "Запись поставщика в реестре изменилась, и это изменение никто не подтвердил");
     out.push({ key: `supplier-${a.id}`, level: "high", why, text: fragment(msg("signals.signalsOf.3", { exp: { text: exp!.short }, text: { text: a.text, noun: true }, sure: { text: sure } })) });
   }
   // an EAEU anti-dumping duty in force on the goods, from the file's codes and origin as soon as it opens, well before the
@@ -217,7 +217,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     const due = g.priced ? Math.round(g.due) : 0;
     const said = antiDumpingSaid(g.ad), amount = due > 0 ? b(`. About ${fmtMoney(due, HOME.currency.code, "en")}`, `. Около ${fmtMoney(due, HOME.currency.code, "ru")}`) : b("");
     const named = listBi(g.descs, { things: true });
-    out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because an EAEU anti-dumping duty in force covers these goods from this origin", "Поскольку на эти товары из этой страны действует антидемпинговая пошлина ЕАЭС"),
+    out.push({ key: `antidumping-${g.hs}`, level: "medium", why: b("Because an EAEU anti-dumping duty in force covers these goods from this origin", "На эти товары из этой страны действует антидемпинговая пошлина ЕАЭС"),
       text: fragment(msg("signals.signalsOf.4", { named: { text: named }, said: { text: said, noun: true }, amount: { text: amount } })),
       more: measureSaid(g.ad.measure!, fmtDate) });
   }
@@ -247,13 +247,13 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   // (not when the agency has booked its inspection or sampling: the approval follows that, after arrival; nor an agency's
   // release, which it gives on the filed declaration, after arrival)
   for (const it of s.checklist) if (isApproval(it.type) && gateOf(it) === "declaration" && isOpen(it) && days <= 7 && !sidesFor(st, s, it).some((x) => x.side.booked)) {
-    out.push({ key: `approval-${it.type}`, level: "medium", why: b("Because the approval is still missing within 7 days of arrival", "Потому что разрешения все еще нет за 7 дней до прибытия"),
+    out.push({ key: `approval-${it.type}`, level: "medium", why: b("Because the approval is still missing within 7 days of arrival", "До прибытия 7 дней, а разрешения все еще нет"),
       text: fragment(msg("signals.signalsOf.8", { label: { text: it.label }, when: { text: when } })) });
   }
   // less notice than the post's head asks for
   const want = postNotice(st, s.post);
   const notice = noticeDays(s) ?? Infinity;
-  if (want && atCustoms(s) && notice < want) out.push({ key: "notice", level: "low", why: b("Because it is about notice only, not the goods or their documents", "Потому что речь только о сроке уведомления, а не о товарах или документах"), text: notice > 0 ? renderBi(msg("signals.signalsOf.9", { notice: { text: count(notice) }, want: { text: count(want) } })) : renderBi(msg("signals.signalsOf.10", { want: { text: count(want) } })) });
+  if (want && atCustoms(s) && notice < want) out.push({ key: "notice", level: "low", why: b("Because it is about notice only, not the goods or their documents", "Речь только о сроке уведомления, а не о товарах или документах"), text: notice > 0 ? renderBi(msg("signals.signalsOf.9", { notice: { text: count(notice) }, want: { text: count(want) } })) : renderBi(msg("signals.signalsOf.10", { want: { text: count(want) } })) });
   return out.sort((a, c) => RANK[a.level] - RANK[c.level]);
 }
 
