@@ -100,7 +100,7 @@ slide(f"""
  {tile("Up to KD 30m", "more duty a year, at the 13% rise Egypt reported; each 1% is KD 2.4m", SEA)}
  {tile(kd(REV[2035]), f"Sila&#39;s revenue in 2035, from {kd(REV[2027])} in 2027")}
 </div>
-""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files: Sila’s Kuwait market study, estimated from containers (KPA), air cargo (DGCA) and trucks, as KGAC publishes no count. Customs revenue: about KD 240m a year, Ministry of Finance via Times Kuwait (3 Apr 2024). Duty-free imports: UN Comtrade, Kuwait 2024. Egypt: WCO News 99 (2022). Revenue: slide 30.")
+""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files: Sila’s Kuwait market study, estimated from containers (KPA), air cargo (DGCA) and trucks, as KGAC publishes no count. Customs revenue: about KD 240m a year, Ministry of Finance via Times Kuwait (3 Apr 2024). Duty-free imports: UN Comtrade, Kuwait 2024. Egypt: WCO News 99 (2022). Revenue: slide 29.")
 
 # ================================================================================================= 3 the market
 FLOW = [("package", "The supplier", "e-mails or WhatsApps the invoice and packing list; a chamber of commerce legalises the invoice and certificate of origin"),
@@ -253,7 +253,7 @@ slide(f"""
 
 # ================================================================================================= 10 FOR THE STATE
 divider("For the state", "More revenue, control before arrival and data for decisions",
-        ["The state’s path and Sila’s place in it", "What KGAC, the banks and the agencies get", "Undervaluation and the duty at stake", "Analytics for the state’s decisions", "Revenue, planning and control"])
+        ["The state’s path and Sila’s place in it", "What KGAC, the banks and the agencies get", "Analytics for the state’s decisions", "Revenue, planning and control"])
 
 # ================================================================================================= 11 the state's path
 P.EVENTS = [("2018", "Kuwait ratifies the WTO Trade Facilitation Agreement, whose Art. 7.1 asks for pre-arrival processing", "For sea and air, the documents before arrival, on the WCO Data Model"),
@@ -312,36 +312,7 @@ slide(f"""
 </div>
 """, src="The Sila platform’s pre-arrival desk and agency plan, as it runs on its sample files (15 Oct 2026).")
 
-# ================================================================================================= 14 undervaluation: the case
-UNDER_HOW = [("copy", "Two invoices", "One with the true price for the buyer, a lower one for customs: the classic way to cut the duty."),
-             ("file-x", "One invoice, two shipments", "An invoice already presented, used again for a second consignment."),
-             ("globe", "A borrowed origin", "A GCC or Arab certificate for goods made elsewhere or shipped out of a free zone, to enter duty free.")]
-UNDER_TODAY = [("file-search", "Valued after arrival", "The port&#39;s valuation section checks the declared value against its price database once the declaration is filed; a valuation committee settles disputes."),
-               ("scan-line", "On a scan", "The invoice reaches customs as a copy the broker attaches to the declaration; nobody verifies it with the exporter."),
-               ("scale", "Smuggling in law, genuine on paper", "A false or fabricated invoice is smuggling under the GCC Common Customs Law (Art. 143(11)); on a scan it looks genuine.")]
-
-
-def under_card(head, rows):
-    return (f'<div class="card" style="padding:28px 34px;height:400px;display:flex;flex-direction:column;justify-content:space-between"><div class="h3" style="font-size:24px">{head}</div>'
-            + "".join(item(i, h, t, BAD, BAD_SOFT, 46, 20, 17.5) for i, h, t in rows) + '</div>')
-
-
-slide(f"""
-{title("Undervaluation: Kuwait&#39;s duty rests on invoices nobody can check")}
-<div style="position:absolute;left:120px;top:196px;width:1680px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
- {stat("KD 240m", "Customs revenue a year", "Assessed on declared values", 46)}
- {stat("KD 2.6bn", "Imports a year duty free", "On GCC and Arab certificates: up to KD 130m of duty at 5%", 46)}
- {stat("Up to KD 30m", "More duty a year", "At the 13% rise Egypt reported", 46)}
- {stat("4 of 11", "FATF outcomes rated low", "Kuwait, 2024; misinvoicing is a laundering channel", 46)}
-</div>
-<div style="position:absolute;left:120px;top:452px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:28px">
-{under_card("How it is done", UNDER_HOW)}
-{under_card("How customs checks it today", UNDER_TODAY)}
-</div>
-{band(B + "Duty is charged on value:</b> every dinar taken off an invoice is duty Kuwait doesn&#39;t collect, and today nobody can check the invoice against its source.", BAD, BAD_SOFT, y=878)}
-""", src="Customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024); imports by partner: UN Comtrade, Kuwait 2024; GCC common external tariff (5%); Egypt: WCO News 99 (2022); FATF mutual evaluation of Kuwait (2024); FATF–Egmont Group, Trade-based money laundering (2020); Center for Global Development, Trade Misinvoicing (2017); valuation: WTO Trade Policy Review of Kuwait (WT/TPR/S/258); Customs Instruction 50/2003 (amended 2018); GCC Common Customs Law Art. 143(11).")
-
-# ================================================================================================= 15 duty shortfall: four tests, and the government deck's example file with its own figures
+# ================================================================================================= 14 duty shortfall: four tests, and the government deck's example file with its own figures
 VALUE3 = [("Against Kuwait&#39;s own import prices", "Each invoice line against what Kuwait paid for the same product from the same country, per kilo or per item: under 70% is worth a check, under half look closely."),
           ("Against the export declaration", "The value the exporting country recorded on departure: an invoice below 95% of it goes back to its sender, and the gap sets the duty at stake."),
           ("Against every other shipment", "An invoice or bill of lading already presented on another shipment shows at once."),
@@ -488,7 +459,7 @@ slide(f"""
 {"".join(value_card(*v) for v in BIZ6)}
 </div>
 {band(B + "What Sila charges:</b> nothing until the mandate; then a filing fee on each import, paid by the foreign exporter, and KD 30 by sea or KD 15 by air and land for a declaration Sila files.", OK, OK_SOFT, y=880)}
-""", src="World Bank, Doing Business 2020, Kuwait (2019 data); broker fees: Sila’s Kuwait market study; PAFN Resolution 6/2023 Art. 54; PAI: KUCAS guidelines; Sila’s prices: slide 29.")
+""", src="World Bank, Doing Business 2020, Kuwait (2019 data); broker fees: Sila’s Kuwait market study; PAFN Resolution 6/2023 Art. 54; PAI: KUCAS guidelines; Sila’s prices: slide 28.")
 
 # ================================================================================================= 21 brokers
 BROKER = [("The broker chases the supplier, the forwarder and the shipping agent for documents, on WhatsApp and e-mail.",
