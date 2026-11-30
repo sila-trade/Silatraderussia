@@ -35,13 +35,13 @@ TEXT = {
     "4 of 11":
         "4 من 11",
     "51st of 139":
-        "51 من 139",
+        "المرتبة 51 من 139",
     "96 hours":
         "96 ساعة",
     "96 hours of document work per import, by the World Bank’s last measure":
         "96 ساعة من الأعمال المستندية لكل شحنة واردة، وفق آخر قياس للبنك الدولي",
     "A GCC or Greater Arab Free Trade Area preference without a valid certificate of origin shows before release.":
-        "يظهر قبل الإفراج كل تفضيل خليجي أو ضمن منطقة التجارة الحرة العربية الكبرى بلا شهادة منشأ صالحة.",
+        "التفضيل الخليجي أو ضمن منطقة التجارة الحرة العربية الكبرى بلا شهادة منشأ صالحة يظهر قبل الإفراج.",
     "A certificate not in the file is sent by the supplier before arrival.":
         "يرسل المورّد الشهادة الناقصة من الملف قبل الوصول.",
     "A difference in weight, price or tariff code surfaces at customs, when fixing it costs the most.":
@@ -65,7 +65,7 @@ TEXT = {
     "A unified environment for every party to the deal":
         "بيئة موحّدة لكل أطراف الصفقة",
     "A wrong or missing certificate is fetched from abroad after arrival; storage and demurrage run meanwhile.":
-        "تُطلب الشهادة الخاطئة أو الناقصة من الخارج بعد الوصول، وتتراكم في الأثناء رسوم التخزين وغرامات التأخير.",
+        "تُطلب الشهادة الخاطئة أو الناقصة من الخارج بعد الوصول، وتتراكم في الأثناء رسوم التخزين ورسوم التأخير.",
     "A year for each 1% more customs revenue collected":
         "سنويًا عن كل 1% زيادة في الإيرادات الجمركية المحصّلة",
     "AI analyses and proposes; KGAC, the agencies and the banks decide in their own systems. Every check rests on a rule and its legal source, and gives the same result for the same documents.":
@@ -75,13 +75,13 @@ TEXT = {
     "AI reads the documents":
         "الذكاء الاصطناعي يقرأ المستندات",
     "AI reads uploads into fields; every check is a fixed rule with its legal source, and the sender confirms anything uncertain.":
-        "يقرأ الذكاء الاصطناعي الملفات المرفوعة إلى حقول؛ وكل فحص قاعدة ثابتة بمصدرها القانوني، ويؤكد المرسِل كل ما هو غير مؤكد.",
+        "يقرأ الذكاء الاصطناعي الملفات المرفوعة ويحوّلها إلى حقول؛ وكل فحص قاعدة ثابتة بمصدرها القانوني، ويؤكد المرسِل كل ما هو غير مؤكد.",
     "About KD 13.0bn in 2025":
         "نحو 13.0 مليار د.ك في 2025",
     "About KD 240m of customs revenue a year is assessed on copies; KD 2.6bn of GCC and Arab imports enter duty free on certificates nobody verifies.":
         "تُربط نحو 240 مليون د.ك من الإيرادات الجمركية سنويًا على نسخ؛ وتدخل واردات خليجية وعربية بقيمة 2.6 مليار د.ك معفاة من الرسوم بشهادات لا يتحقق منها أحد.",
     "About KD 240m of customs revenue a year is assessed on those copies; KD 2.6bn of GCC and Arab imports enter duty free on certificates nobody verifies with their issuer.":
-        "نحو 240 مليون د.ك من الإيرادات الجمركية سنويًا تُقدَّر على هذه النسخ؛ و2.6 مليار د.ك من الواردات الخليجية والعربية تدخل معفاة من الرسوم بشهادات لا يتحقق منها أحد لدى مُصدرها.",
+        "تُربط نحو 240 مليون د.ك من الإيرادات الجمركية سنويًا على هذه النسخ؛ وتدخل واردات خليجية وعربية بقيمة 2.6 مليار د.ك معفاة من الرسوم بشهادات لا يتحقق منها أحد لدى مُصدِرها.",
     "Access by mandate":
         "الوصول بحسب الاختصاص",
     "Advance, open account, collection, credit; the bank joins when it is part of the deal.":
@@ -93,7 +93,7 @@ TEXT = {
     "An authority first sees a shipment when its declaration reaches it; inspection at the port, samples to the lab, and the goods wait.":
         "لا ترى الجهة الرقابية الشحنة إلا حين يصلها بيانها؛ معاينة في الميناء وعيّنات إلى المختبر، والبضاعة تنتظر.",
     "An electronic single window since 2012":
-        "نافذة واحدة إلكترونية منذ 2012",
+        "نافذة إلكترونية واحدة منذ 2012",
     "An invoice or bill of lading already presented on another shipment shows at once.":
         "تظهر فورًا الفاتورة أو سند الشحن المقدَّم سابقًا لشحنة أخرى.",
     "An invoice or bill of lading already used on another shipment":
@@ -131,17 +131,17 @@ TEXT = {
     "At sea, for weeks":
         "في البحر، لأسابيع",
     "At sea: every party is already at work":
-        "في البحر: كل الأطراف تعمل",
+        "في البحر: كل الأطراف تعمل بالفعل",
     "At that price, the filing fee on all of Kuwait’s imports is KD 4.7–5.3m a year.":
         "بهذا السعر، يبلغ رسم التقديم على جميع واردات الكويت 4.7–5.3 مليون د.ك سنويًا.",
     "Authenticity":
-        "الأصالة",
+        "صحة المستندات",
     "Average growth a year":
         "متوسط النمو السنوي",
     "Bank":
         "البنك",
     "Bank set":
-        "ملف البنك",
+        "مجموعة مستندات البنك",
     "Banks":
         "البنوك",
     "Banks and payments":
@@ -165,7 +165,7 @@ TEXT = {
     "By a document's number or the copy received: who sent it, and whether it has changed since.":
         "برقم المستند أو بالنسخة المستلمة: من أرسله، وهل تغيّر منذ ذلك الحين.",
     "By anyone, by number or copy":
-        "لأي أحد، بالرقم أو بالنسخة",
+        "من أي أحد، بالرقم أو بالنسخة",
     "By its issuer":
         "من جهة إصداره",
     "By its number or the copy received":
@@ -269,7 +269,7 @@ TEXT = {
     "Declaration and release":
         "البيان والإفراج",
     "Declaration data between GCC customs since 2 January 2026; pre-arrival data with Saudi customs at Al Khafji and Al Ruqai, agreed in August 2026":
-        "تبادل معلومات البيانات الجمركية بين جمارك دول مجلس التعاون منذ 2 يناير 2026؛ ومعلومات ما قبل الوصول مع الجمارك السعودية في الخفجي والرقعي، باتفاق في أغسطس 2026",
+        "معلومات البيانات الجمركية بين جمارك دول مجلس التعاون منذ 2 يناير 2026؛ ومعلومات ما قبل الوصول مع الجمارك السعودية في الخفجي والرقعي، المتفق عليها في أغسطس 2026",
     "Declaration sheet":
         "ورقة البيان",
     "Declarations":
@@ -307,7 +307,7 @@ TEXT = {
     "Duty at Kuwait’s import price":
         "الرسوم بسعر الاستيراد في الكويت",
     "Duty on shipments at sea weeks ahead; loads at ports, crossings and labs; supply of food and other critical goods.":
-        "الرسوم على الشحنات في البحر قبل أسابيع؛ والضغط على الموانئ والمنافذ والمختبرات؛ وإمدادات الغذاء والسلع الحيوية الأخرى.",
+        "الرسوم على الشحنات في البحر معروفة قبل وصولها بأسابيع؛ والضغط على الموانئ والمنافذ والمختبرات؛ وإمدادات الغذاء والسلع الحيوية الأخرى.",
     "Duty on the declared value":
         "الرسوم على القيمة المصرّح بها",
     "Duty shortfalls show before the goods are released":
@@ -347,9 +347,9 @@ TEXT = {
     "Egypt, sea freight: paid filings a year":
         "مصر، الشحن البحري: التقديمات المدفوعة سنويًا",
     "Egypt: the reference for the price":
-        "مصر: المرجع للسعر",
+        "مصر: مرجع السعر",
     "Egypt: the reference for the price and its effect":
-        "مصر: المرجع للسعر وأثره",
+        "مصر: مرجع السعر وأثره",
     "Egypt’s channel is linked to NAFEZA, its national single window: customs sees the shipment before it is loaded.":
         "ترتبط قناة مصر بمنصة «نافذة»، نافذتها الوطنية الواحدة: فترى الجمارك الشحنة قبل تحميلها.",
     "Electronic bill of lading":
@@ -373,7 +373,7 @@ TEXT = {
     "Every client's files, papers and messages on one desk, for the whole team.":
         "ملفات كل العملاء وأوراقهم ورسائلهم على مكتب واحد، للفريق كله.",
     "Every document of a shipment in one file, from the party that issues it; errors fixed by their senders while the goods are at sea; PAFN and PAI certificates in place before arrival, so no goods wait in port for a document; declarations right the first time.":
-        "كل مستندات الشحنة في ملف واحد، من الجهة التي تصدرها؛ وأخطاء يصحّحها مرسِلوها والبضاعة في البحر؛ وشهادات الهيئة العامة للغذاء والتغذية والهيئة العامة للصناعة جاهزة قبل الوصول، فلا تنتظر بضاعة في الميناء من أجل مستند؛ وبيانات صحيحة من المرة الأولى.",
+        "كل مستندات الشحنة في ملف واحد، من الجهة التي تصدرها؛ وأخطاء يصحّحها مرسِلوها والبضاعة في البحر؛ وشهادات الهيئة العامة للغذاء والتغذية والهيئة العامة للصناعة جاهزة قبل الوصول، فلا تنتظر بضاعة في الميناء من أجل مستند؛ وبيانات جمركية صحيحة من المرة الأولى.",
     "Every party in a unified environment":
         "كل الأطراف في بيئة موحّدة",
     "Every party to the deal":
@@ -383,7 +383,7 @@ TEXT = {
     "Every payment matched with the import":
         "كل دفعة مطابَقة مع الاستيراد",
     "Every requirement is met before arrival, so customs can clear with the goods, not the paperwork; the decision stays with customs.":
-        "تُستوفى كل المتطلبات قبل الوصول، فتخلّص الجمارك بالبضاعة لا بالأوراق؛ ويبقى القرار للجمارك.",
+        "تُستوفى كل المتطلبات قبل الوصول، فتُخلِّص الجمارك البضاعة عند وصولها لا عند اكتمال أوراقها؛ ويبقى القرار للجمارك.",
     "Every screen, e-mail and document in Arabic and English.":
         "كل شاشة ورسالة بريد إلكتروني ومستند بالعربية والإنجليزية.",
     "Examination under a credit, presentation under a collection, on the same set":
@@ -411,7 +411,7 @@ TEXT = {
     "Fewer disputes and fines after release":
         "نزاعات وغرامات أقل بعد الإفراج",
     "Filed by Sila, of all declarations":
-        "ما تقدّمه صلة من مجموع البيانات",
+        "ما تقدّمه صلة من مجموع البيانات الجمركية",
     "Files ranked by what the checks found, with value and origin checked":
         "ملفات مرتّبة بحسب ما كشفته الفحوص، مع فحص القيمة والمنشأ",
     "Filing before loading":
@@ -421,11 +421,11 @@ TEXT = {
     "Filing fee":
         "رسم التقديم",
     "Filing fee KD 4.85m, declarations KD 8.05m, customs system KD 5.00m":
-        "رسم التقديم 4.85 مليون د.ك، والبيانات 8.05 مليون د.ك، والنظام الجمركي 5.00 مليون د.ك",
+        "رسم التقديم 4.85 مليون د.ك، والبيانات الجمركية 8.05 مليون د.ك، والنظام الجمركي 5.00 مليون د.ك",
     "Filing fee, KD m":
         "رسم التقديم، مليون د.ك",
     "Filing fee, half of declarations, the customs system":
-        "رسم التقديم، ونصف البيانات، والنظام الجمركي",
+        "رسم التقديم، ونصف البيانات الجمركية، والنظام الجمركي",
     "Finds patterns and outliers, builds forecasts and scenarios, answers the agencies’ questions with a reference to the data.":
         "يكتشف الأنماط والقيم الشاذة، ويبني التوقعات والسيناريوهات، ويجيب عن أسئلة الجهات مع الإحالة إلى البيانات.",
     "Fingerprinted":
@@ -463,11 +463,11 @@ TEXT = {
     "Four revenue streams, from the mandate to the customs system":
         "أربعة مصادر للإيرادات، من الإلزام إلى النظام الجمركي",
     "Free":
-        "مجانية",
+        "مجانًا",
     "Free for brokers, for every client and every file.":
         "مجانًا للمخلّصين، لكل عميل ولكل ملف.",
     "Free in Kuwait until the mandate. Filing fee: rises through 2027 and is charged in full from 2028. Declarations: 5% of all declarations in 2027 and half from 2028, at today’s lowest broker fees (KD 30 by sea, KD 15 otherwise). Customs system: maintenance and support, an estimated KD 5m a year from 2030; the build is priced by its contract and not included. Not included: the other government contracts.":
-        "مجانية في الكويت حتى الإلزام. رسم التقديم: يرتفع خلال 2027 ويُحصَّل كاملًا من 2028. البيانات الجمركية: 5% من جميع البيانات في 2027 ونصفها من 2028، بأدنى أتعاب المخلّصين اليوم (30 د.ك بحرًا و15 د.ك لغيره). النظام الجمركي: الصيانة والدعم، بتقدير 5 ملايين د.ك سنويًا من 2030؛ ويُسعَّر البناء بعقده ولا يدخل في الأرقام. لا تشمل الأرقام: العقود الحكومية الأخرى.",
+        "صلة مجانية في الكويت حتى الإلزام. رسم التقديم: يرتفع خلال 2027 ويُحصَّل كاملًا من 2028. البيانات الجمركية: 5% من جميع البيانات في 2027 ونصفها من 2028، بأدنى أتعاب المخلّصين اليوم (30 د.ك بحرًا و15 د.ك لغيره). النظام الجمركي: الصيانة والدعم، بتقدير 5 ملايين د.ك سنويًا من 2030؛ ويُسعَّر البناء بعقده ولا يدخل في الأرقام. لا تشمل الأرقام: العقود الحكومية الأخرى.",
     "From checks after arrival to control before arrival":
         "من الفحص بعد الوصول إلى الرقابة قبل الوصول",
     "Government grade":
@@ -479,7 +479,7 @@ TEXT = {
     "How a shipment’s documents travel today":
         "كيف تتنقل مستندات الشحنة اليوم",
     "Import analytics: from a deal’s price to a measure’s effect":
-        "تحليلات الاستيراد: من سعر الصفقة إلى أثر الإجراء",
+        "تحليلات الاستيراد: من سعر الصفقة إلى أثر التدبير",
     "Import clearance time, 2012–2014 (ASYCUDA study)":
         "مدة تخليص الواردات، 2012–2014 (دراسة ASYCUDA)",
     "Import files a year":
@@ -491,7 +491,7 @@ TEXT = {
     "Importers, suppliers, carriers and banks across all their deals; front companies and repeated schemes.":
         "المستوردون والموردون والناقلون والبنوك عبر كل صفقاتهم؛ والشركات الوهمية والأساليب المتكررة.",
     "Imports a year that enter duty free on GCC and Arab certificates nobody verifies with their issuer: up to KD 130m of duty at the 5% common rate":
-        "واردات سنوية تدخل معفاة من الرسوم بشهادات خليجية وعربية لا يتحقق منها أحد لدى مُصدِرها: حتى 130 مليون د.ك من الرسوم بالفئة الموحدة 5%",
+        "واردات سنوية تدخل معفاة من الرسوم بشهادات خليجية وعربية لا يتحقق منها أحد لدى مُصدِرها: حتى 130 مليون د.ك من الرسوم بفئة الرسم الموحدة 5%",
     "Imports before arrival":
         "الواردات قبل الوصول",
     "Imports, 2024":
@@ -621,17 +621,17 @@ TEXT = {
     "Links between parties":
         "الروابط بين الأطراف",
     "Market prices for each product and country from real contracts; undervaluation, dumping and the effect of duties on prices.":
-        "أسعار السوق لكل سلعة وبلد من عقود فعلية؛ وخفض القيمة والإغراق وأثر الرسوم في الأسعار.",
+        "أسعار السوق لكل سلعة وبلد من عقود فعلية؛ والتصريح بقيم أقل من الحقيقية، والإغراق، وأثر الرسوم في الأسعار.",
     "Ministry of Finance, Central Statistical Bureau":
         "وزارة المالية، الإدارة المركزية للإحصاء",
     "Ministry of Finance, PAFN, KPA":
         "وزارة المالية، الهيئة العامة للغذاء والتغذية، مؤسسة الموانئ الكويتية",
     "Modelling measures":
-        "نمذجة الإجراءات",
+        "نمذجة التدابير",
     "Module":
         "الوحدة",
     "More duty a year at the 13% rise Egypt's single-window operator reported once documents came before the goods":
-        "رسوم إضافية سنويًا بزيادة 13% أفاد بها مشغّل النافذة الواحدة في مصر بعد أن باتت المستندات تسبق البضاعة",
+        "رسوم إضافية سنويًا بزيادة الـ13% التي أفاد بها مشغّل النافذة الواحدة في مصر بعد أن باتت المستندات تسبق البضاعة",
     "More duty collected":
         "تحصيل رسوم أكثر",
     "More revenue, control before arrival and data for decisions":
@@ -695,7 +695,7 @@ TEXT = {
     "Paid sea filings a year":
         "تقديم بحري مدفوع سنويًا",
     "Parties and officers ask about a shipment, a requirement or the law and get an answer with its source.":
-        "يسأل الأطراف والموظفون عن شحنة أو اشتراط أو نص قانوني، ويحصلون على إجابة بمصدرها.",
+        "يسأل الأطراف والموظفون عن شحنة أو اشتراط أو القانون، ويحصلون على إجابة بمصدرها.",
     "Parties to the deal against sanctions lists":
         "أطراف الصفقة مقابل قوائم العقوبات",
     "Parties, ports and dates across every document of the shipment":
@@ -715,7 +715,7 @@ TEXT = {
     "Pre-clearance for every mode needs reliable data":
         "التخليص المسبق لكل وسائل النقل يحتاج إلى بيانات موثوقة",
     "Prepared from checked data and filed by Sila, once a customs rule lets it declare (2027): 5% of all declarations in 2027, half from 2028.":
-        "يُعدّ من بيانات مفحوصة وتقدّمه صلة، بعد أن تسمح لها قاعدة جمركية بتقديم البيان (2027): 5% من جميع البيانات في 2027، ونصفها من 2028.",
+        "يُعدّ من بيانات مفحوصة وتقدّمه صلة، بعد أن تسمح لها قاعدة جمركية بتقديم البيان (2027): 5% من جميع البيانات الجمركية في 2027، ونصفها من 2028.",
     "Prepares the declaration from checked documents before arrival":
         "يُعدّ البيان من مستندات مفحوصة قبل الوصول",
     "Price against import prices of the same goods":
@@ -739,7 +739,7 @@ TEXT = {
     "Reference: CargoX’s share of one Egyptian filing":
         "المرجع: حصة CargoX من تقديم واحد في مصر",
     "Reference: the bottom of today’s broker fees: KD 30–100 by sea, KD 15–50 otherwise":
-        "المرجع: أدنى أتعاب المخلّصين اليوم: 30–100 د.ك بحرًا، و15–50 د.ك لغيره",
+        "المرجع: الحد الأدنى لأتعاب المخلّصين اليوم، وهي 30–100 د.ك بحرًا و15–50 د.ك لغيره",
     "Release":
         "الإفراج",
     "Release of regulated goods through the single window: PAFN Resolution 6/2023 for food, PAI's KUCAS certificates of conformity for industrial goods":
@@ -775,7 +775,7 @@ TEXT = {
     "Rules kept current":
         "قواعد محدَّثة باستمرار",
     "Rules written from the law":
-        "قواعد مكتوبة من القانون",
+        "قواعد مستمدّة من القانون",
     "Rwanda":
         "رواندا",
     "SF-26-0412":
@@ -807,7 +807,7 @@ TEXT = {
     "Shortfalls found before release, with the amount at stake":
         "نقص يُكتشف قبل الإفراج، مع المبلغ المعرّض للخطر",
     "Shuwaikh and Shuaiba, 896,000 TEU in 2024; the 14 agents KPA approves file the manifest and issue the delivery order":
-        "الشويخ والشعيبة، 896,000 حاوية نمطية في 2024؛ ويقدّم الوكلاء الملاحيون الـ14 المعتمدون لدى مؤسسة الموانئ بيان الحمولة ويصدرون إذن التسليم",
+        "الشويخ والشعيبة، 896,000 حاوية نمطية في 2024؛ ويقدّم الوكلاء الملاحيون الـ14 المعتمدون لدى مؤسسة الموانئ الكويتية بيان الحمولة ويصدرون إذن التسليم",
     "Signed":
         "التوقيع",
     "Signed records under Law 20/2014, audit, Arabic first":
@@ -863,7 +863,7 @@ TEXT = {
     "Source: Sila’s rules: checks on the tariff, value, origin and the export declaration; for Kuwait, Kuwait’s customs tariff, PAFN Resolution 6/2023, PAI’s KUCAS guidelines and GCC and GAFTA origin rules.":
         "المصدر: قواعد صلة: فحوص التعرفة والقيمة والمنشأ وبيان التصدير؛ وللكويت: التعرفة الجمركية الكويتية، وقرار الهيئة العامة للغذاء والتغذية رقم 6/2023، وأدلة KUCAS لدى الهيئة العامة للصناعة، وقواعد المنشأ الخليجية وقواعد منطقة التجارة الحرة العربية الكبرى.",
     "Source: The Sila platform in service, October 2026: end-to-end deals by sea (credit and collection), air and road; requests for documents by link, release on consent, the declaration sheet and the bank’s set.":
-        "المصدر: منصة صلة العاملة، أكتوبر 2026: صفقات متكاملة بحرًا (اعتماد مستندي وتحصيل مستندي) وجوًا وبرًا؛ طلب المستندات عبر رابط، والإتاحة بالموافقة، وورقة البيان، وملف البنك.",
+        "المصدر: منصة صلة العاملة، أكتوبر 2026: صفقات متكاملة بحرًا (اعتماد مستندي وتحصيل مستندي) وجوًا وبرًا؛ طلب المستندات عبر رابط، والإتاحة بالموافقة، وورقة البيان، ومجموعة مستندات البنك.",
     "Source: The Sila platform in the form proposed for Kuwait.":
         "المصدر: منصة صلة بالصيغة المقترحة للكويت.",
     "Source: The Sila platform in the form proposed for Kuwait; Law 20/2014 on electronic transactions (Art. 32–37); NCSC Decision 2/2026.":
@@ -919,7 +919,7 @@ TEXT = {
     "The broker chases the supplier, the forwarder and the shipping agent for documents, on WhatsApp and e-mail.":
         "يلاحق المخلّص المورّد ووكيل الشحن والوكيل الملاحي للحصول على المستندات، عبر واتساب والبريد الإلكتروني.",
     "The broker files in the customs system as today, and customs decides there.":
-        "يقدّم المخلّص في النظام الجمركي كما يفعل اليوم، والجمارك تقرّر هناك.",
+        "يقدّم المخلّص البيان في النظام الجمركي كما يفعل اليوم، والجمارك تقرّر هناك.",
     "The broker keys the data into the customs system from copies of the documents.":
         "يُدخل المخلّص البيانات في النظام الجمركي يدويًا من نسخ المستندات.",
     "The broker prepares it from checked documents, with no keying, and files it as the goods arrive.":
@@ -931,7 +931,7 @@ TEXT = {
     "The customs broker":
         "المخلّص الجمركي",
     "The customs system, the authorities, KPA and the banks keep their systems; Sila hands them checked documents and data.":
-        "يحتفظ النظام الجمركي والجهات ومؤسسة الموانئ الكويتية والبنوك بأنظمتها؛ وتسلّمها صلة مستندات وبيانات مفحوصة.",
+        "يحتفظ النظام الجمركي والجهات الرقابية ومؤسسة الموانئ الكويتية والبنوك بأنظمتها؛ وتسلّمها صلة مستندات وبيانات مفحوصة.",
     "The declaration is filled from scans":
         "يُعبّأ البيان من نسخ ممسوحة",
     "The declaration is prepared from checked data; KGAC decides on release in the customs system.":
@@ -945,7 +945,7 @@ TEXT = {
     "The declaration prepared from checked data, with the documents from the parties that issued them; its data on the WCO Data Model for the risk engine, once customs agrees":
         "البيان مُعدًّا من بيانات مفحوصة، مع المستندات من الجهات التي أصدرتها؛ وبياناته وفق نموذج بيانات منظمة الجمارك العالمية لمحرك المخاطر، متى وافقت الجمارك",
     "The declaration's values come ready to copy, from documents their senders confirmed.":
-        "تصلكم قيم البيان جاهزة للنسخ، من مستندات أكّدها مرسلوها.",
+        "تأتي قيم البيان جاهزة للنسخ، من مستندات أكّدها مرسِلوها.",
     "The declaration, the bank's examination and customs' control rest on the same data.":
         "يستند البيان وفحص البنك ورقابة الجمارك إلى البيانات نفسها.",
     "The documents of each shipment in Sila, from the parties to the deal and checked before arrival.":
@@ -1017,11 +1017,11 @@ TEXT = {
     "Trust":
         "الثقة",
     "Undervaluation seen before release":
-        "خفض القيمة يظهر قبل الإفراج",
+        "التصريح بقيمة أقل يظهر قبل الإفراج",
     "Undervalued invoice":
-        "فاتورة بقيمة مخفّضة",
+        "فاتورة بقيمة أقل من الحقيقية",
     "Undervalued invoices and unbacked duty-free claims found before release, each with the duty at stake; inspections planned before arrival, and data for planning and trade policy.":
-        "فواتير بقيم مخفّضة ومطالبات إعفاء بلا سند تُكتشف قبل الإفراج، كلٌّ منها مع الرسوم المعرّضة للخطر؛ ومعاينات مخطّطة قبل الوصول؛ وبيانات للتخطيط والسياسة التجارية.",
+        "فواتير بقيم أقل من الحقيقية ومطالبات إعفاء بلا سند تُكتشف قبل الإفراج، كلٌّ منها مع الرسوم المعرّضة للخطر؛ ومعاينات مخطّطة قبل الوصول؛ وبيانات للتخطيط والسياسة التجارية.",
     "Unproven preference":
         "تفضيل غير مثبت",
     "Until the mandate, for everyone in Kuwait: importers, brokers, banks, customs and the agencies.":
@@ -1105,7 +1105,7 @@ TEXT = {
     "a filing":
         "للتقديم الواحد",
     "a sea declaration, the bottom of today's broker fees (KD 30–100; KD 15 by air and land); the data is already checked, nothing is keyed in":
-        "للبيان البحري، أدنى أتعاب المخلّصين اليوم (30–100 د.ك؛ و15 د.ك جوًا وبرًا)؛ والبيانات مفحوصة سلفًا، فلا إدخال يدوي",
+        "للبيان البحري، وهو الحد الأدنى لأتعاب المخلّصين اليوم (30–100 د.ك؛ و15 د.ك جوًا وبرًا)؛ والبيانات مفحوصة سلفًا، فلا إدخال يدوي",
     "a year of maintenance and support, from 2030":
         "سنويًا للصيانة والدعم، من 2030",
     "a year, at CargoX’s take in Egypt":
@@ -1137,9 +1137,9 @@ TEXT = {
     "its contract prices, countries, routes and parties; AI finds outliers and answers the agencies' questions":
         "أسعار عقودها وبلدانها ومساراتها وأطرافها؛ ويكتشف الذكاء الاصطناعي القيم الشاذة ويجيب عن أسئلة الجهات",
     "more duty a year at the 13% rise Egypt reported, on about KD 240m; each 1% is KD 2.4m":
-        "رسوم إضافية سنويًا بزيادة 13% التي أفادت بها مصر، على نحو 240 مليون د.ك؛ وكل 1% يساوي 2.4 مليون د.ك",
+        "رسوم إضافية سنويًا بزيادة الـ13% التي أفادت بها مصر، على نحو 240 مليون د.ك؛ وكل 1% يساوي 2.4 مليون د.ك",
     "more duty a year, at the 13% rise Egypt reported; each 1% is KD 2.4m":
-        "رسوم إضافية سنويًا، بزيادة 13% التي أفادت بها مصر؛ وكل 1% يساوي 2.4 مليون د.ك",
+        "رسوم إضافية سنويًا، بزيادة الـ13% التي أفادت بها مصر؛ وكل 1% يساوي 2.4 مليون د.ك",
     "nothing until the mandate; then a filing fee on each import, paid by the foreign exporter, and KD 30 by sea or KD 15 by air and land for a declaration Sila files.":
         "لا شيء حتى الإلزام؛ ثم رسم تقديم على كل شحنة واردة يدفعه المصدّر الأجنبي، و30 د.ك بحرًا أو 15 د.ك جوًا وبرًا لكل بيان تقدّمه صلة.",
     "of document work per import today, by the World Bank's last measure; in Sila the documents and approvals are complete before arrival":
