@@ -17,7 +17,7 @@ const nameOf = (st: Pick<State, "orgs">, id: string): Bi => st.orgs[id]?.short ?
  * (as on the draft the shipper approved, bill.tsx); a straight bill the consignee itself (R22b). */
 export function consigneeBox(st: Pick<State, "orgs">, doc: Pick<Doc, "consignee" | "ebl">): Bi | undefined {
   const o = doc.consignee ? st.orgs[doc.consignee]?.name ?? b(doc.consignee) : undefined;
-  if (eblOf(doc)?.form === "to_order") return o ? renderBi(msg("ebl.consigneeBox.1", { o: { text: o } })) : b("To order", "По приказу");
+  if (eblOf(doc)?.form === "to_order") return o ? renderBi(msg("ebl.consigneeBox.1", { o: { text: o } })) : b("To order", "Приказу");
   return o;
 }
 
@@ -54,7 +54,7 @@ export function eblStepWords(st: Pick<State, "orgs">, doc: Doc, x: EblStep, i: n
 
 /** A transaction on another platform, before the eBL came to Sila, in words. */
 const VERB: Record<string, [string, string]> = {
-  ISSUE: ["Issued", "Выдан"], TRANSFER: ["Transferred", "Передан"], ENDORSE: ["Endorsed", "Индоссирован"], ENDORSE_TO_ORDER: ["Endorsed to order", "Индоссирован по приказу"], BLANK_ENDORSE: ["Endorsed in blank", "Индоссирован бланком"],
+  ISSUE: ["Issued", "Выдан"], TRANSFER: ["Transferred", "Передан"], ENDORSE: ["Endorsed", "Индоссирован"], ENDORSE_TO_ORDER: ["Endorsed to order", "Индоссирован приказу"], BLANK_ENDORSE: ["Endorsed in blank", "Индоссирован бланком"],
   SIGN: ["Signed", "Подписан"], SURRENDER_FOR_DELIVERY: ["Surrendered for delivery", "Сдан для выдачи груза"], SURRENDER_FOR_AMENDMENT: ["Surrendered for amendment", "Сдан для изменения"], SACC: ["Surrender accepted", "Сдача принята"], SREJ: ["Surrender refused", "В сдаче отказано"],
 };
 export function eblElsewhereWords(h: EblElsewhere): Bi {
