@@ -207,7 +207,7 @@ export const MILESTONES: Milestone[] = ["before_shipping", "before_arrival", "be
 export const dueWords = (it: { type: DocType; due: Milestone }): Bi | undefined => (it.type === "PROFORMA" ? undefined : MILESTONE[it.due].label);
 
 export const ITEM_STATE: Record<ItemState, { label: Bi; tone: Tone }> = {
-  to_submit: { label: b("To be submitted", "К представлению"), tone: "neutral" },
+  to_submit: { label: b("To be submitted", "Ожидается"), tone: "neutral" },
   in_review: { label: b("To confirm", "К подтверждению"), tone: "info" },
   checked: { label: b("Checked", "Проверено"), tone: "ok" },
   needs_correction: { label: b("Needs correction", "Требует исправления"), tone: "bad" },
@@ -216,10 +216,10 @@ export const OVERDUE = { label: b("Overdue", "Не представлен в с�
 
 export const STAGE: Record<Stage, { label: Bi; tone: Tone; hint: Bi }> = {
   collecting: { label: b("Collecting documents", "Сбор документов"), tone: "info", hint: b("Checklist items still to be submitted", "Позиции перечня, которые еще нужно представить") },
-  problems: { label: b("Problems to fix", "Проблемы к исправлению"), tone: "bad", hint: b("A document failed a check or was returned", "Документ не прошел проверку или был возвращен") },
-  held: { label: b("Held", "Задержано"), tone: "bad", hint: b("A body's ban covers these goods: only that body lifts it", "Товары подпадают под запрет органа: снять его может только этот орган") },
+  problems: { label: b("Problems to fix", "Требуются исправления"), tone: "bad", hint: b("A document failed a check or was returned", "Документ не прошел проверку или был возвращен") },
+  held: { label: b("Held", "Под запретом"), tone: "bad", hint: b("A body's ban covers these goods: only that body lifts it", "Товары подпадают под запрет органа: снять его может только этот орган") },
   ready: { label: b("Ready to declare", "Готово к декларированию"), tone: "ok", hint: b("Every document is in and checked", "Все документы получены и проверены") },
-  declared: { label: b("Declaration approved", "Декларация утверждена"), tone: "mark", hint: b("Approved by the authorised signatory; filed in the customs system from the declaration sheet", "Утверждена таможенным представителем; подана в таможенной системе по листу декларации") },
+  declared: { label: b("Declaration approved", "Декларация подписана"), tone: "mark", hint: b("Approved by the authorised signatory; filed in the customs system from the declaration sheet", "Подписана таможенным представителем; подается в таможенную систему по листу декларации") },
   cancelled: { label: b("Cancelled", "Отменено"), tone: "neutral", hint: b("Cancelled before it was declared", "Отменено до декларирования") },
 };
 export const STAGES: Stage[] = ["collecting", "problems", "ready"];
@@ -230,19 +230,19 @@ export const stageName = (s: Pick<Shipment, "declaration">, k: Stage): Bi =>
     : k === "declared" && declStage(s) !== "approved" ? b("Declared", "Задекларировано") : STAGE[k].label;
 
 export const CHECK_STATE: Record<CheckState, { label: Bi; tone: Tone }> = {
-  pass: { label: b("Pass", "Пройдено"), tone: "ok" },
-  warn: { label: b("Review", "К проверке"), tone: "warn" },
-  fail: { label: b("Fail", "Не пройдено"), tone: "bad" },
+  pass: { label: b("Pass", "Пройдена"), tone: "ok" },
+  warn: { label: b("Review", "Требует внимания"), tone: "warn" },
+  fail: { label: b("Fail", "Не пройдена"), tone: "bad" },
   pending: { label: b("Waiting for documents", "Ожидаются документы"), tone: "neutral" },
 };
 
 export const DECL_STATE: Record<DeclState, { label: Bi; tone: Tone }> = {
-  not_ready: { label: b("Not ready", "Не готово"), tone: "neutral" },
-  draft: { label: b("Prepared, awaiting approval", "Подготовлено, ожидает утверждения"), tone: "info" },
-  approved: { label: b("Approved, to key into the customs system", "Утверждено, к вводу в таможенную систему"), tone: "info" },
-  filed: { label: b("Filed in the customs system", "Подано в таможенной системе"), tone: "mark" },
-  audited: { label: b("Checked by customs", "Проверено таможней"), tone: "mark" },
-  released: { label: b("Released", "Выпущено"), tone: "ok" },
+  not_ready: { label: b("Not ready", "Не готова"), tone: "neutral" },
+  draft: { label: b("Prepared, awaiting approval", "Подготовлена, ожидает подписания"), tone: "info" },
+  approved: { label: b("Approved, to key into the customs system", "Подписана, к подаче в таможенную систему"), tone: "info" },
+  filed: { label: b("Filed in the customs system", "Подана в таможенную систему"), tone: "mark" },
+  audited: { label: b("Checked by customs", "Проверена таможней"), tone: "mark" },
+  released: { label: b("Released", "Товары выпущены"), tone: "ok" },
 };
 
 export const MODE: Record<Mode, Bi> = { sea: b("Sea", "Море"), air: b("Air", "Воздух"), land: b("Land", "Автотранспорт"), rail: b("Rail", "Железная дорога") };
@@ -250,12 +250,12 @@ export const MODE: Record<Mode, Bi> = { sea: b("Sea", "Море"), air: b("Air",
  * declaration's box 25 states it: its name and code. */
 export const MODE_CLASS: Record<Mode, { code: string; name: Bi }> = {
   sea: { code: "10", name: b("Sea transport", "Морской транспорт") }, rail: { code: "20", name: b("Rail transport", "Железнодорожный транспорт") },
-  land: { code: "30", name: b("Road transport", "Автодорожный транспорт") }, air: { code: "40", name: b("Air transport", "Воздушный транспорт") },
+  land: { code: "30", name: b("Road transport", "Автомобильный транспорт") }, air: { code: "40", name: b("Air transport", "Воздушный транспорт") },
 };
 /** How the goods travel, as a route says it: by sea to a port abroad and on by truck under one multimodal bill is "Sea and
  * land", never "Land" alone; the mode at the border, as the declaration states it, stays the file's (MODE). Manual run
  * 8, M119: the supplier's order read "Land from China to Zabaikalsk border". */
-export const travelsBy = (s: { mode: Mode; multimodal?: boolean }): Bi => (s.mode === "land" && s.multimodal ? b("Sea and land", "Море и автодорога") : MODE[s.mode]);
+export const travelsBy = (s: { mode: Mode; multimodal?: boolean }): Bi => (s.mode === "land" && s.multimodal ? b("Sea and land", "Море и автотранспорт") : MODE[s.mode]);
 /** How the goods travel, as a sentence says it ("by sea"). */
 export const MODE_WAY: Record<Mode, Bi> = { sea: b("by sea", "морем"), air: b("by air", "воздухом"), land: b("by road", "автомобильным транспортом"), rail: b("by rail", "железнодорожным транспортом") };
 /** Who issues the delivery order at arrival, by mode: the line's shipping agent at the port. By air the terminal, a
@@ -294,7 +294,7 @@ export const PACKAGE_KINDS: Record<string, { name: Bi; words: RegExp }> = {
   PX: { name: b("Pallets", "Поддоны"), words: /^(pallets?|plts?|pll|pal|منصة|منصات|طبلية|طبليات)$/ },
   SI: { name: b("Skids", "Салазки"), words: /^skids?$/ },
   BG: { name: b("Bags", "Мешки"), words: /^(bags?|bg|bgs|كيس|أكياس)$/ },
-  SA: { name: b("Sacks", "Кули"), words: /^(sacks?|شوال|شوالات)$/ },
+  SA: { name: b("Sacks", "Мешки (кули)"), words: /^(sacks?|شوال|شوالات)$/ },
   JB: { name: b("Jumbo bags", "Биг-бэги"), words: /^(jumbo bags?|big bags?|bulk bags?|fibcs?)$/ },
   DR: { name: b("Drums", "Бочки"), words: /^(drums?|drm|drms|برميل|براميل)$/ },
   BA: { name: b("Barrels", "Деревянные бочки"), words: /^(barrels?|brls?)$/ },
@@ -440,7 +440,7 @@ export const LAYER: Record<Layer, Bi> = {
   mode: b("Transport", "Транспорт"),
   origin: b("Origin", "Происхождение"),
   goods: b("Goods type", "Вид товаров"),
-  terms: b("Terms of sale", "Условия продажи"),
+  terms: b("Terms of sale", "Условия поставки"),
   payment: b("Payment", "Оплата"),
 };
 
@@ -473,7 +473,7 @@ export const paymentOf = (s: { payment?: Payment; collection?: "dp" | "da" }) =>
  * it takes): the importer records it on the file, and only an eBL needs the parties it passes through on Sila.
  */
 export const BILL_KINDS: { k: BlKind; name: Bi; hint: Bi }[] = [
-  { k: "ebl", name: b("Electronic bill of lading (eBL)", "Электронный коносамент (eBL)"), hint: b("Issued and passed on in Sila, with nothing to courier. The supplier, the carrier and any banks it passes through register on Sila.", "Выпускается и передается в Sila, без курьерской отправки. Поставщик, перевозчик и все банки, через которые он проходит, регистрируются в Sila.") },
+  { k: "ebl", name: b("Electronic bill of lading (eBL)", "Электронный коносамент (eBL)"), hint: b("Issued and passed on in Sila, with nothing to courier. The supplier, the carrier and any banks it passes through register on Sila.", "Выдается и передается в Sila, без курьерской отправки. Поставщик, перевозчик и все банки, через которые он проходит, регистрируются в Sila.") },
   { k: "paper", name: b("Paper bill of lading", "Бумажный коносамент"), hint: b("The originals travel by courier or through the banks. Every party sends its documents from its link.", "Оригиналы идут курьером или через банки. Каждая сторона отправляет свои документы по своей ссылке.") },
   { k: "swb", name: b("Sea waybill", "Морская накладная"), hint: b("No originals and no title: the goods are released to the named consignee. Usual when no bank holds the documents: paid in advance or on open account.", "Без оригиналов и без права собственности: груз выдается названному грузополучателю. Обычно, когда документы не находятся в банке: при предоплате или открытом счете.") },
 ];
@@ -641,7 +641,7 @@ export const RULES: Rule[] = [
   // to give at the border)
   { id: "M-FBL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: true }, active: true,
     source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport; at the border the road carrier presents its own documents for the goods (EAEU Customs Code, Art. 89(1)(1))", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта; на границе автоперевозчик представляет свои документы на товары (ТК ЕАЭС, ст. 89 п. 1 подп. 1)"),
-    note: b("Issued by the forwarder at origin, covering the sea and road legs to the border. The originals go by courier or through the banks", "Выпускается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы. Оригиналы идут курьером или через банки") },
+    note: b("Issued by the forwarder at origin, covering the sea and road legs to the border. The originals go by courier or through the banks", "Выдается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы. Оригиналы идут курьером или через банки") },
   // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
   // collects the goods from the terminal once customs releases them; home.ts)
   { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea"] }, active: true, source: S.order,
