@@ -2924,7 +2924,7 @@ export const MESSAGES = {
   // ---------------------------------------------------------------- file-page.ts, more as it says each
   "filePage.amendmentBlock.1": { en: "{was} → {now}", ru: "{was} → {now}", p: { was: "text", now: "text" }, moved: true },
   "filePage.rowNotes.asked": { en: "{n} asked for it.", ru: "Кем запрошено: {n}.", p: { n: "text" } },
-  "filePage.guideBy.1": { en: "By {l}", ru: "Ответственный: {l}", p: { l: "text" }, moved: true },
+  "filePage.guideBy.1": { en: "By {l}", ru: "Кто выполняет: {l}", p: { l: "text" }, moved: true },
   "filePage.stepStatus.1": { en: "{base} {ind}", ru: "{base} {ind}", p: { base: "text", ind: "text" }, moved: true },
 
   // ---------------------------------------------------------------- library-page.ts, more as it says each
