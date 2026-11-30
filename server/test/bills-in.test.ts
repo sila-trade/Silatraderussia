@@ -117,7 +117,7 @@ describe("the original bills outside the banks", () => {
     COMMANDS.sendOriginals(st, by(s.exporter), id, "DHL", "DHL-2");
     const p = planOf("gorizont", id);
     expect(p).toMatchObject({ title: "Record the original bills of lading received", primary: { kind: "billsIn" } });
-    expect(p.body).toMatch(/one, endorsed by you, goes to .+ in place of your bank's shipping guarantee, which then goes back to /);
+    expect(p.body).toMatch(/one, endorsed by you, goes to .+ in place of your bank's shipping guarantee, and .+ then returns the guarantee to /);
     expect(p.body).not.toMatch(/can collect the delivery order/);
   });
 
