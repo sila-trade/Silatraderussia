@@ -898,7 +898,7 @@ describe("asking to join customs from a head's link", () => {
     const v = new Browser();
     expect((await v.call("GET", `/api/join?t=${encodeURIComponent(`${t.split(".")[0]}.${"A".repeat(32)}`)}`)).statusCode).toBe(404);
     const seen = await v.call("GET", `/api/join?t=${encodeURIComponent(t)}`);
-    expect(seen.json()).toMatchObject({ org: { en: "Customs" }, domain: "customs.gov.ru" });
+    expect(seen.json()).toMatchObject({ org: { en: "FTS of Russia" }, domain: "customs.gov.ru" });
     expect((await v.call("POST", "/api/join", { t, name: "Semyon Antonov", email: "salem@gmail.com" })).json().error).toBe("join_domain_only");
     expect((await v.call("POST", "/api/join", { t, name: "Dmitry Volkov", email: "d.volkov@customs.gov.ru", title: "Inspector", lang: "en" })).json()).toEqual({ sent: true });
     // nothing reaches the head until the address is confirmed from Sila's e-mail
@@ -940,7 +940,7 @@ describe("asking to join customs from a head's link", () => {
     expect((await officer.cmd("openJoinLink", [{ days: 3 }])).json().changed).toBe(true);
     expect((await officer.call("POST", "/api/customs/join-link/send", { emails: ["m.rodionov@customs.gov.ru"] })).json().sent).toEqual(["m.rodionov@customs.gov.ru"]);
     const invite = decodeURIComponent(new URL(await lastLink("r.egorov@customs.gov.ru")).searchParams.get("invite") ?? "");
-    expect((await v.call("GET", `/api/join/invited?token=${encodeURIComponent(invite)}`)).json()).toMatchObject({ email: "r.egorov@customs.gov.ru", org: { en: "Customs" } });
+    expect((await v.call("GET", `/api/join/invited?token=${encodeURIComponent(invite)}`)).json()).toMatchObject({ email: "r.egorov@customs.gov.ru", org: { en: "FTS of Russia" } });
     // the mailbox is proven by the e-mail: the ask goes to the head at once, with that address, and the link works once
     expect((await v.call("POST", "/api/join/invited", { token: invite, name: "Roman Vasiliev" })).statusCode).toBe(200);
     expect((await v.call("POST", "/api/join/invited", { token: invite, name: "Roman Vasiliev" })).statusCode).toBe(410);

@@ -259,7 +259,7 @@ describe("screening on Sila", () => {
     expect(h.statusCode).toBe(503);
     expect(stuck(h.json())).toEqual({ ok: false, stuck: ["sanctions:ofac"] });
     const ops = (await admin.call("GET", "/api/ops")).json();
-    expect(ops.checks.find((c: { name: string }) => c.name === "sanctions:ofac")).toMatchObject({ ok: false, detail: expect.stringMatching(/last fetch failed: only 1 listed/) });
+    expect(ops.checks.find((c: { name: string }) => c.name === "sanctions:ofac")).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/last fetch failed: only 1 listed/) } });
     // e-mail waiting in the outbox (the registrations' confirmations), due just now
     const box = ops.checks.filter((c: { name: string }) => c.name.startsWith("outbox:"));
     expect(box.length).toBeGreaterThan(0);
@@ -270,10 +270,10 @@ describe("screening on Sila", () => {
     // (as many lines as the tariff file holds)
     const lines = (JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: unknown[] }).lines.length;
     const fresh = (await admin.call("GET", "/api/ops")).json();
-    expect(fresh.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: true, detail: expect.stringMatching(new RegExp(`^version \\d+, ${lines} lines, imported [^:]*: Единая Товарная номенклатура внешнеэкономической деятельности ЕАЭС`)) });
+    expect(fresh.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: true, detail: { en: expect.stringMatching(new RegExp(`^Version \\d+, ${lines.toLocaleString("en-US")} lines, imported [^:]*: Единая Товарная номенклатура внешнеэкономической деятельности ЕАЭС`)) } });
     await asOf(200);
     const old = (await admin.call("GET", "/api/ops")).json();
-    expect(old.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: false, detail: expect.stringMatching(/Read 200 days ago: refresh it \(npm run ref:tariff\)$/) });
+    expect(old.checks.find((c: { name: string }) => c.name === "reference:tariff")).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/Read 200 days ago: refresh it \(npm run ref:tariff\)$/) } });
     await asOf(10);
     expect((await admin.call("GET", "/api/ref/tariff-version")).json()).toMatchObject({ lines, imported_at: expect.any(String) });
     expect((await imp.call("GET", "/api/ops")).statusCode).toBe(403);
@@ -297,10 +297,10 @@ describe("screening on Sila", () => {
     const id = (await pool.query<{ id: string }>("select v.id from verifications v join orgs o on o.id = v.org where o.data->'name'->>'en' = 'Unfinished Trading Co.'")).rows[0].id;
     await pool.query("update verifications set created_at = now() where state = 'pending_review'");
     await pool.query("update verifications set created_at = now() - interval '3 days' where id = $1", [id]);
-    expect(await check()).toMatchObject({ ok: true, detail: expect.stringMatching(/still completing their application$/) });
+    expect(await check()).toMatchObject({ ok: true, detail: { en: expect.stringMatching(/still completing their application$/) } });
     // complete, three days with nobody deciding it is behind
     await pool.query("update verifications set data = jsonb_set(data, '{ready}', 'true') where id = $1", [id]);
-    expect(await check()).toMatchObject({ ok: false, detail: expect.stringMatching(/waiting for a reviewer, the oldest 3 days ago/) });
+    expect(await check()).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/waiting for a reviewer, the oldest 3 days ago/) } });
     await pool.query("update verifications set data = data - 'ready', created_at = now() where id = $1", [id]);
   });
 });
