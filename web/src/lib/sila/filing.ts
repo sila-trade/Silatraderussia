@@ -11,7 +11,7 @@ import { currentDocs, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
-import { dutyEstimate, FX_CBR, hasRate, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
+import { dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, type ValuePart, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { docIn, fromQuestion, rowDoc, rowDocId } from "./rows";
@@ -359,6 +359,19 @@ export function packedLines(st: Pick<State, "docs"> & Partial<Pick<State, "paper
   });
   const sum = (k: "packages" | "netKg" | "grossKg") => out.reduce((a, x) => a + (x[k] || 0), 0);
   return { lines: out, total: { packages: pl?.packages ?? sum("packages"), netKg: pl?.netKg ?? sum("netKg"), grossKg: pl?.grossKg ?? sum("grossKg") } };
+}
+
+/**
+ * Box 31's description of an item, in Russian as the declaration is filled (Решение КТС № 257, графа 31; ТК ЕАЭС ст. 105:
+ * the declaration in Russian): the name its 10-digit ТН ВЭД ЕАЭС line gives the goods, whole, then the model the invoice
+ * states (a model or a trademark may stay in Latin letters). The supplier's own description goes beside it for the broker,
+ * never into the box. None for a code the tariff doesn't hold (the declaration's gap is then its code).
+ */
+export function box31(l: Pick<Line, "hs" | "model">): Bi | undefined {
+  const kw = lineOf(l.hs);
+  if (!kw) return undefined;
+  const name = lineName(kw, false, true), model = l.model?.trim();
+  return model ? renderBi(msg("filing.box31.model", { name: { text: name }, model: { code: model } })) : name;
 }
 
 /**

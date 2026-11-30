@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
-import { declarationGaps, gapsSaid, sheetRows } from "@core/filing";
+import { box31, declarationGaps, gapsSaid, sheetRows } from "@core/filing";
 import { approveBlockers } from "@core/procedure";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -101,4 +101,13 @@ describe("goods in bulk are weighed by the weight certificate, so the declaratio
     expect(approveBlockers(st, prepared, actor(s.broker!)).find((b) => b.code === "incomplete")?.reason.en).toBe("The declaration doesn't state item 1's gross and net weight yet, which customs requires. Approve it once the file gives them");
   });
 
+});
+
+describe("box 31", () => {
+  it("names an item in Russian by its ТН ВЭД ЕАЭС line, with the model its invoice states", () => {
+    expect(box31({ hs: "9405420039", model: "RW-FL150" })?.ru).toBe("Светильники и осветительное оборудование, модель RW-FL150");
+    expect(box31({ hs: "0304898000" })?.ru).toBe("Филе прочей рыбы, мороженое");
+    // (a code the tariff doesn't hold has no name: the declaration's gap is its code)
+    expect(box31({ hs: "1234567890" })).toBeUndefined();
+  });
 });

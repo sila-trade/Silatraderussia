@@ -48,6 +48,7 @@ export const DECLARATION_UI = {
   steps: b("Steps", "Шаги"),
   stillOpen: b("Still open", "Еще не завершено"),
   tariff: b("Tariff", "Тариф"),
+  asInvoiced: b("As invoiced", "По инвойсу"),
   tariffQuantity: b("Tariff quantity", "Количество по тарифу"),
   temporaryDeclarationNumberInThe: b("Registration number of the goods declaration in the customs system", "Регистрационный номер ДТ в таможенной системе"),
   silaCouldnTReadThePrintout: b("Sila couldn't read the printout. Type the number instead.", "Sila не удалось прочитать распечатку. Введите номер вручную."),

@@ -3,7 +3,7 @@ import { HOME } from "./home";
 import { ruOf } from "../i18n";
 import { nowIso } from "./env";
 import { docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } from "./engine";
-import { marksDoc, packedLines, tariffQty } from "./filing";
+import { box31, marksDoc, packedLines, tariffQty } from "./filing";
 import type { Doc, DocType, Shipment, State } from "./types";
 import { replacedIn, rowDocId } from "./rows";
 
@@ -71,7 +71,7 @@ export function wcoDataset(st: State, s: Shipment) {
           SequenceNumeric: i + 1,
           StatisticalValueAmount: { value: l.value, currencyID: inv?.currency ?? s.currency },
           Commodity: {
-            Description: l.desc.en,
+            Description: ruOf(box31(l) ?? l.desc),
             Classification: [{ ID: l.hs, IdentificationTypeCode: "TSP" }],
             GoodsMeasure: { GrossMassMeasure: { value: packed.lines[i].grossKg, unitCode: "KGM" }, NetNetWeightMeasure: { value: packed.lines[i].netKg, unitCode: "KGM" }, TariffQuantity: ((q) => (q ? { value: q.qty, unitCode: q.unit.en } : { value: l.qty, unitCode: l.unit }))(tariffQty(l, packed.lines[i])) },
             InvoiceLine: { ItemChargeAmount: { value: l.value, currencyID: inv?.currency ?? s.currency } },
