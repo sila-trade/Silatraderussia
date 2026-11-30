@@ -2491,7 +2491,7 @@ export const MESSAGES = {
 
   // ---------------------------------------------------------------- watch-words.ts, as it says each
   "watch.moreAtSourceWords.1": { en: "and {n} more at the source", ru: "и еще {n} в источнике", p: { n: "code" } },
-  "watch.readEveryWords.1": { en: "Read {every}", ru: "Прочитать: {every}", p: { every: "text" }, moved: true },
+  "watch.readEveryWords.1": { en: "Read {every}", ru: "Читаются {every}", p: { every: "text" }, moved: true },
   "watch.readFoundWords.1": { en: "{changed} changed", ru: "Изменено: {changed}", p: { changed: "code" }, moved: true },
   "watch.readFoundWords.2": { en: "{c} · {failed} couldn't be read", ru: "{c} · не удалось прочитать: {failed}", p: { c: "text", failed: "code" }, moved: true },
   "watch.changeDecidedWords.1": { en: "ban recorded: {note}", ru: "записан запрет: {note}", p: { note: "code" }, moved: true },

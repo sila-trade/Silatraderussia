@@ -90,7 +90,8 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   const row = adm.locator("li").filter({ hasText: T("Mahan Air") }).filter({ hasText: T("Sanctions screening") }).first();
   await row.waitFor({ timeout: 15000 });
   ok(T(/Possible match with (Mahan Air|MAHAN AIR) on the (EU sanctions list|US SDN list)/).test(await row.innerText()), "Monitoring shows the supplier's possible match");
-  await row.getByRole("button", { name: T(/Show the 2 matches/) }).click();
+  // (the button names its count as the core counts it, "Show the 2 matches": the sentence, and the count in it)
+  await row.getByRole("button", { name: T(/^Show the/) }).filter({ hasText: "2" }).first().click();
   ok(T(/EU sanctions list\s*EU\.12240\.1/).test(await row.innerText()) && T(/US SDN list\s*SDN-12927/).test(await row.innerText()), "the reviewer compares the matches: list, reference, name");
   await adm.screenshot({ path: `${OUT}/screening-2-alert.png`, fullPage: true });
   await tab(adm, "Parties");

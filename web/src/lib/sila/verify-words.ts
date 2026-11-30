@@ -40,7 +40,7 @@ export function proofLineWords(p: Proof): Tri {
   if (broken) return t(`The ledger proof doesn't hold: ${broken.detail}.`, `Доказательство по реестру не сходится: ${broken.detail}.`);
   if (p.chain?.ok) {
     const at = p.chain.at;
-    return t(`Recorded in Sila's ledger and anchored on a public blockchain${at ? ` on ${fmtDate(at, "en", true)}` : ""}.`, `Записано в реестре Sila и закреплено в публичном блокчейне${at ? ` ${ruDay(at)}` : ""}.`);
+    return t(`Recorded in Sila's ledger and anchored on a public blockchain${at ? ` on ${fmtDate(at, "en", true)}` : ""}.`, `Записано в реестре Sila и закреплено в публичном блокчейне${at ? ` ${ruDay(at)}` : ""}`.replace(/\.?$/, "."));
   }
   return b.batch.anchor ? t(`Recorded in Sila's ledger, batch ${b.batch.n}, anchored on chain ${b.batch.anchor.chainId}.`, `Записано в реестре Sila, пакет ${b.batch.n}, закреплено в сети ${b.batch.anchor.chainId}.`)
     : t(`Recorded in Sila's ledger, batch ${b.batch.n}. Anchoring on a public blockchain follows.`, `Записано в реестре Sila, пакет ${b.batch.n}. Закрепление в публичном блокчейне последует.`);

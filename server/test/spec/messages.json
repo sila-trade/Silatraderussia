@@ -1722,7 +1722,7 @@
     "importer"
    ],
    "mail": [],
-   "ru": "Таможня ответил(а) · {file}"
+   "ru": "Получен ответ: Таможня · {file}"
   },
   {
    "en": "{name} returned your shipping guarantee · {file}",

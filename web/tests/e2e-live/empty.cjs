@@ -221,7 +221,7 @@ const out = [];
   const heard = await until(imp, (st) => st.messages.some((m) => /MSC AURORA/.test(m.text.en)));
   ok(heard.messages.some((m) => /MSC AURORA/.test(m.text.en) && m.from === sup.id && m.to === heard.shipments.find((x) => x.id === fileId)?.importer), "the supplier's message from its link reaches the importer");
   await imp.goto(`${B}/trade/messages/?file=${fileId}&with=${sup.id}`); await imp.waitForTimeout(1800);
-  ok(T(/Booked on MSC AURORA/).test(await main(imp)), "it shows in the shipment's messages with the supplier");
+  ok(/Booked on MSC AURORA/.test(await main(imp)), "it shows in the shipment's messages with the supplier");
   const box = imp.locator("main textarea").first();
   if (await box.count()) {
     await box.fill("Thank you. Please send the test reports for our EAEU declaration of conformity as soon as they are issued.");
@@ -328,7 +328,7 @@ const out = [];
   if (!sharedHere) await release([/^Customs/]);
   await head.goto(`${B}/customs/pack/?id=${fileId}`); await head.waitForTimeout(2200);
   const pack = await main(head);
-  ok(T(/LED panel lights|Luminaires|Светильники/).test(pack) && T(/ООО «Балтика Фудс Трейдинг»/).test(pack) && T(/Ningbo Brightway/).test(pack), "customs at the post sees the shared file, its parties and its goods");
+  ok(/LED panel lights|Светильники|Светодиодные панели/.test(pack) && T(/ООО «Балтика Фудс Трейдинг»/).test(pack) && T(/Ningbo Brightway/).test(pack), "customs at the post sees the shared file, its parties and its goods");
   await head.goto(`${B}/customs/pack/?id=${fileId}#documents`); await head.waitForTimeout(1500);
   ok(T(/BW-INV-26-0117/).test(await main(head)), "and the documents the importer released to it");
   await head.screenshot({ path: `${OUT}/empty-8-customs.png`, fullPage: true });

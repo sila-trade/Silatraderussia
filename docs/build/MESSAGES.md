@@ -231,7 +231,7 @@ for the file's particulars.
 | Cancelled · {file} |  | update |
 | Charter party bill of lading: {name} sends it · {file} |  | notice only |
 | Customs asks · {file} | Таможня спрашивает · {file} | notice only |
-| Customs replied · {file} | Таможня ответил(а) · {file} | notice only |
+| Customs replied · {file} | Получен ответ: Таможня · {file} | notice only |
 | Documents needed changed · {file} |  | notice only |
 | Duty paid · {file} |  | update |
 | eBL endorsed · {file} |  | notice only |
@@ -559,7 +559,7 @@ for the file's particulars.
 | Commercial invoice needs correction · {file} |  | update |
 | Commercial invoice submitted · {file} |  | received |
 | Customs asks · {file} | Таможня спрашивает · {file} | notice only |
-| Customs replied · {file} | Таможня ответил(а) · {file} | notice only |
+| Customs replied · {file} | Получен ответ: Таможня · {file} | notice only |
 | Declaration approved · {file} |  | update |
 | Declaration of conformity needs correction · {file} |  | correction, update |
 | Delivery order corrected · {file} |  | update |

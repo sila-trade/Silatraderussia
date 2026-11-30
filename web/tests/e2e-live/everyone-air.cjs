@@ -147,7 +147,7 @@ let t;
     await until(bk, (st) => st.bankSets?.some((x) => x.shipment === fileId && x.acts?.some((a) => a.kind === "presented" && a.ref === "BB-P-1") && x.advice?.amount === 3696000 && !!x.advice?.doc));
     // the bank, waiting on the importer: said once, at the top of its page; one way to replace its request (FINDINGS 24, 30)
     await openBankFile();
-    { const x = await main(bk); const n = (x.match(T(/Waiting for [^\n]* to pay/g)) ?? []).length;
+    { const x = await main(bk); const n = x.split("\n").filter((l) => K("msg-catalogue.MESSAGES.plan.waitingFor").test(l) && T(/pay for the documents/).test(l)).length;
       ok(n === 1, `the collecting bank reads once that it waits on the importer (${n} times)`);
       ok(!(T(/Upload a new request/).test(x) && T(/New version/).test(x)), "the collecting bank has one way to replace its request"); }
     await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);

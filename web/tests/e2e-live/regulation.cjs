@@ -4,7 +4,7 @@
 // rules, signed. Nobody else sees any of it. Needs the app server with REGULATION_WATCH=on and
 // REGULATION_MIRROR=http://127.0.0.1:8096.
 // BASE=http://localhost:8080 node tests/e2e-live/regulation.cjs
-const { T, K } = require("./ru.cjs");
+const { T, K, seq } = require("./ru.cjs");
 const http = require("http");
 const { start, B } = require("./lib.cjs");
 const PW = "sila-dev-password-2026", PORT = Number(process.env.REGULATION_MIRROR_PORT || 8096);
@@ -69,14 +69,15 @@ const pages = {
   await adm.getByText(T(/^Nothing changed/)).waitFor({ timeout: 30000 }).catch(() => {});
   let txt = await main(adm);
   ok(T(/Nothing changed/).test(txt) && Object.keys(pages).every((id) => served.includes(id)), `every source is read from its publisher (${[...new Set(served)].length} read)`);
-  ok(T(/News and explanations for foreign trade participants/).test(txt) && T(/Federal Customs Service/).test(txt) && T(/Read every week/).test(txt) && !T(/Unreachable/).test(txt), `Rules › Sources: each source, who publishes it, the rules that cite it, read every week${T(/Unreachable/).test(txt) ? ` (${txt.split("\n").filter((l) => /Couldn't be read/.test(l)).join(" / ")})` : ""}`);
+  ok(T(/News and explanations for foreign trade participants/).test(txt) && T(/Federal Customs Service/).test(txt) && T(/every week/).test(txt) && !T(/Unreachable/).test(txt), `Rules › Sources: each source, who publishes it, the rules that cite it, read every week${T(/Unreachable/).test(txt) ? ` (${txt.split("\n").filter((l) => T(/Couldn't be read/).test(l)).join(" / ")})` : ""}`);
   await adm.screenshot({ path: `${t.OUT}/regulation-1-sources.png`, fullPage: true });
 
   // ---- FCS publishes a new circular: the next read raises it, with the lines that changed
   pages["fts-news"] = circular([NEW, ...ROWS]);
   await adm.getByRole("button", { name: T("Read them now") }).click();
   await adm.getByText(T(/^1 changed/)).waitFor({ timeout: 30000 }).catch(() => {});
-  ok(T(/1 changed/).test(await main(adm)), "the next read finds the circulars changed");
+  const said = await main(adm);
+  ok(T(/1 changed/).test(said), `the next read finds the circulars changed${T(/1 changed/).test(said) ? "" : ` (${said.split("\n").slice(0, 40).filter((l) => /изменил|Изменено|прочитать|Ошибка|ошибка/.test(l)).join(" / ")})`}`);
   const st = await until(adm, (s) => (s.regChanges ?? []).some((c) => c.state === "open"));
   const change = (st.regChanges ?? []).find((c) => c.state === "open");
   ok(change?.source === "fts-news" && change.added.length === 1 && change.added[0].includes("Корпорацией МСП") && !change.removed.length, "what changed is the new circular, line for line (the visitor counter and the menu don't count)");
@@ -106,7 +107,7 @@ const pages = {
   await adm.goto("about:blank"); await adm.goto(`${B}/admin/rules/`); await adm.waitForTimeout(1500);
   ok(!(await adm.getByRole("button", { name: T("No change to the rules") }).count()), "nothing left to review");
   await adm.getByRole("tab", { name: T(/^Sources/) }).click(); await adm.waitForTimeout(400);
-  ok(T(/Reviewed[\s\S]*News and explanations for foreign trade participants · no change to the rules/).test(await main(adm)), "Sources › Reviewed: the decision in one line");
+  ok(seq(T(/^Reviewed$/), T(/News and explanations for foreign trade participants/), T(/^no change to the rules$/)).test(await main(adm)), "Sources › Reviewed: the decision in one line");
   await adm.screenshot({ path: `${t.OUT}/regulation-3-reviewed.png`, fullPage: true });
 
   mirror.close();
