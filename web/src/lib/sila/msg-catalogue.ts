@@ -1422,9 +1422,9 @@ export const MESSAGES = {
   "history.applyGoods.addedBy": { en: "Added from the tariff's marks: {label}, released by {by}", ru: "Добавлено по отметкам в ТН ВЭД ЕАЭС: {label}, выдает {by}", p: { label: "text", by: "text" }, moved: true },
   "history.creditDocs.called": { en: "Called for by the {credit} {ref}: {names}, from {exporter}", ru: "{credit} {ref} требует: {names} от компании {exporter}", p: { credit: "docType", ref: "code", names: "text", exporter: "org" }, moved: true },
   "history.creditDocs.calledBy": { en: "Called for by the {credit} {ref}: {names}, from {exporter}, by {day}", ru: "{credit} {ref} требует: {names} от компании {exporter}, срок — до {day}", p: { credit: "docType", ref: "code", names: "text", exporter: "org", day: "date" }, moved: true },
-  "history.goneAhead.1": { en: "Went ahead with this still open: {open}", ru: "Шаг выполнен при незакрытых вопросах: {open}", p: { open: "list" } },
+  "history.goneAhead.1": { en: "Went ahead with this still open: {open}", ru: "Шаг выполнен при незакрытых пунктах: {open}", p: { open: "list" } },
   // ---------------------------------------------------------------- a step taken with something still open (went-ahead.ts)
-  "wentAhead.title": { en: "Steps taken with something still open", ru: "Шаги, выполненные при незакрытых вопросах" },
+  "wentAhead.title": { en: "Steps taken with something still open", ru: "Шаги, выполненные при незакрытых пунктах" },
   "wentAhead.sent": { en: "{type} sent", ru: "Направлено: {type}", p: { type: "docType" } },
   "wentAhead.aDocSent": { en: "A document sent", ru: "Документ направлен" },
   "wentAhead.issued": { en: "{type} issued", ru: "Выдано: {type}", p: { type: "docType" } },
