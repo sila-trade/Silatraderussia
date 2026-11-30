@@ -1620,7 +1620,9 @@ export function actNotices(st: St & Pick<State, "mandates">, s: Shipment, before
   const sent = new Set(after.filter((a) => (!!a.row || !!a.act.doc) && a.state === "done" && was.get(key(a))?.state !== "done").map((a) => was.get(key(a))?.org).filter(Boolean));
   for (const a of after) {
     const w = was.get(key(a));
-    if (a.state === "done" && w && w.state !== "done") {
+    // (an act done again once the document sent back for correction came in corrected is no news to the others: it was
+    // done before; its sender's command tells whoever sent it back, release run of 30 November)
+    if (a.state === "done" && w && w.state !== "done" && !w.fix) {
       // (who asked for it, and every company whose own act was waiting on it: told once each)
       // (on what this change made happen: the agent whose delivery order waits on the bills in the importer's hands isn't
       // told they were sent)

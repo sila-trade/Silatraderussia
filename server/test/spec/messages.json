@@ -1506,7 +1506,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}' documents: sign its drawdown request for EUR {n}{ref} · {file}",
+   "en": "{name} pays for {name}' documents from your import loan: EUR {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1515,7 +1515,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}' documents: sign its drawdown request for USD {n}{ref} · {file}",
+   "en": "{name} pays for {name}' documents from your import loan: USD {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1524,7 +1524,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}' documents: sign its drawdown request for USD {ref} · {file}",
+   "en": "{name} pays for {name}' documents from your import loan: USD {ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1533,7 +1533,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}'s documents: sign its drawdown request for EUR {n}{ref} · {file}",
+   "en": "{name} pays for {name}'s documents from your import loan: EUR {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1542,7 +1542,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}'s documents: sign its drawdown request for USD {n}{ref} · {file}",
+   "en": "{name} pays for {name}'s documents from your import loan: USD {n}{ref} · {file}",
    "to": [
     "importer"
    ],
@@ -1551,7 +1551,7 @@
    ]
   },
   {
-   "en": "{name} pays for {name}'s documents: sign its drawdown request for USD {ref} · {file}",
+   "en": "{name} pays for {name}'s documents from your import loan: USD {ref} · {file}",
    "to": [
     "importer"
    ],
@@ -4375,6 +4375,7 @@
    "en": "How the goods travel · {file}",
    "to": [
     "broker",
+    "forwarder",
     "importer",
     "supplier"
    ],
@@ -5665,6 +5666,24 @@
    ],
    "mail": [
     "update"
+   ]
+  },
+  {
+   "en": "Transfer confirmation needs correction · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "correction"
+   ]
+  },
+  {
+   "en": "{name} sent you the corrected bank transfer confirmation ({ref}) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
    ]
   }
  ]

@@ -472,7 +472,8 @@ function rowEvents(s: Shipment, i: ChecklistItem): string[] {
  * collects the delivery order from an agent not on Sila, and uploads it). */
 // (unseen: what a company's act waits on that the reader's view doesn't hold, a document of the same company's it doesn't
 // read, as the supplier's proforma before its invoice to the broker)
-export type ActNow = { act: Act; org?: string; row?: string; state: "done" | "open" | "waiting"; on: string[]; offline?: true; unseen?: string };
+/** `fix`: open again only because its document was sent back for correction (an act whose document is its own, not a row). */
+export type ActNow = { act: Act; org?: string; row?: string; state: "done" | "open" | "waiting"; on: string[]; offline?: true; unseen?: string; fix?: true };
 /** The acts on a file, with the events that have happened on it. */
 export type Acts = ActNow[] & { events?: Set<string> };
 
@@ -577,8 +578,11 @@ export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "d
     const row = rows.get(act.id);
     const after = [...before(s, row ? rowEvents(s, row) : act.entry ?? act.done.split("|")), ...(act.due ?? [])];
     const on = after.filter((e) => !has(ev, e));
-    // (a row is done once its document is in and nothing is asked of it again: one sent back for correction is open)
-    const done = row ? !isOpen(row) : has(ev, act.done);
+    // (a row is done once its document is in and nothing is asked of it again: one sent back for correction is open; and
+    // so is an act whose document is sent back, the importer's transfer confirmation its broker returned under the advance
+    // it paid: its row is that act's, never one of its own, release run of 30 November)
+    const docRow = !row && act.doc ? s.checklist.find((i) => i.type === act.doc && sentBack(i)) : undefined;
+    const done = row ? !isOpen(row) : has(ev, act.done) && !docRow;
     // (an act taken up before its time waits for nothing else but the time: it is open, and done once the time has come)
     const early = !!act.early && on.length > 0 && on.every((e) => !!TIMES[e] && before(s, [e]).every((x) => has(ev, x)));
     // (a company not on Sila, and not asked by a link either, does nothing in Sila: its act falls to whoever asked for it)
@@ -592,8 +596,8 @@ export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "d
     // (a document sent back is corrected whenever its sender can: what came before it in the order was passed when it was
     // first sent; owner-answers 9. Not a paper bill whose originals were out: its correction waits for the full set to
     // come back, its own due, rowDue)
-    const back = !!row && sentBack(row) && !on.includes("originals:back");
-    return { act, org: off && asker && !act.stays ? asker : by, row: row?.key, state: done ? "done" as const : on.length && !early && !back ? "waiting" as const : "open" as const, on, ...((off && asker) || act.outside ? { offline: true as const } : {}) };
+    const back = (!!row && sentBack(row) && !on.includes("originals:back")) || !!docRow;
+    return { act, org: off && asker && !act.stays ? asker : by, row: row?.key, state: done ? "done" as const : on.length && !early && !back ? "waiting" as const : "open" as const, on, ...((off && asker) || act.outside ? { offline: true as const } : {}), ...(docRow && !done ? { fix: true as const } : {}) };
   }).filter((a) => a.state === "done" || !a.act.exit?.some((e) => has(ev, e)));
   return Object.assign(list, { events: ev });
 }

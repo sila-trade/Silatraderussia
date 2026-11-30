@@ -7289,12 +7289,13 @@ export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: 
   const named = (it: ChecklistItem): Bi => (s.checklist.some((i) => i.type === it.type && !i.question && !!i.doc) ? againName(it.type) : docOn(s, it.type));
   const line = (it: ChecklistItem): Bi => b(`${named(it).en}: ${bare(it.reason!.en)}`, `${named(it).ru ?? named(it).en}: ${bare(it.reason!.ru ?? it.reason!.en)}`);
   const what = (its: ChecklistItem[]): Bi => its.length === 1 ? b(`the ${lowerFirst(named(its[0]).en)}`, `«${ruOf(named(its[0]))}»`) : b(`${countOf("document", its.length).en}`, `${ruOf(countOf("document", its.length))}`);
-  const due = answerBy ? fmtDate(answerBy, HOME.language) : "";
+  // (each language its own date; a Russian one ends "г.", and its sentence ends there, never "г..")
+  const dueEn = answerBy ? fmtDate(answerBy, "en") : "", dueRu = answerBy ? fmtDate(answerBy, "ru") : "";
   // the importer and its broker, only: what was asked and by when; the supplier hears once the importer passes it on
   const issuers = [...new Set(items.map((i) => i.from).filter((x): x is string => !!x))].map((o) => orgName(st, o));
   for (const p of [s.importer, s.broker].filter((x, i, xs): x is string => !!x && xs.indexOf(x) === i)) {
     notify(st, wsOf(st, p), p, msg("notice.askDocuments.1", { full: { text: full }, part2: { text: what(items) } }),
-      b(`${due ? `Before ${due}. ` : ""}${issuers.length ? `From the file, ask ${listIn(issuers.map((o) => o.en), "en", { or: true })} for ${items.length === 1 ? "it" : "them"}, or reply instead.` : `Send ${items.length === 1 ? "it" : "them"} from the file, or reply instead.`}`.trim(), `${due ? `До ${due}. ` : ""}${issuers.length ? `Запросите из досье у ${listIn(issuers.map((o) => o.ru ?? o.en), "ru", { or: true })} или ответьте сообщением.` : `Направьте из досье или ответьте сообщением.`}`.trim()),
+      b(`${dueEn ? `Before ${dueEn}. ` : ""}${issuers.length ? `From the file, ask ${listIn(issuers.map((o) => o.en), "en", { or: true })} for ${items.length === 1 ? "it" : "them"}, or reply instead.` : `Send ${items.length === 1 ? "it" : "them"} from the file, or reply instead.`}`.trim(), `${dueRu ? `До ${dueRu}${dueRu.endsWith(".") ? "" : "."} ` : ""}${issuers.length ? `Запросите из досье у ${listIn(issuers.map((o) => o.ru ?? o.en), "ru", { or: true })} или ответьте сообщением.` : `Направьте из досье или ответьте сообщением.`}`.trim()),
       fileHref(wsOf(st, p), s.id), { mail: "question", lines: items.map(line) });
   }
   audit(st, a, agency ? "agency" : "customs", renderBi(msg("audit.askDocuments.1", { items: { list: items.map((i) => ({ text: i.label, noun: true as const })) }, id: { code: `${s.id}` } })), s.post);
