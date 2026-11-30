@@ -1,13 +1,12 @@
 """Sila for Kuwait: the product and its economics, in the form of the Russian plan (build_plan_ru.py) and the Saudi deck.
 
 The same argument in the same order: the problem, the platform and its modules, what the state gets, what importers and
-brokers get, then the economics. The economics are the Saudi deck's: no mandate and no government contract; two fees, both
-paid by the importer, per shipment: a check before arrival at CargoX's share of an Egyptian filing, and a declaration at the
-bottom of today's broker fees; joining, the broker's desk and the desks of customs and the agencies are free. Each stream
-grows with its own share of Kuwait's import files.
+brokers get, then the business model. The business model is the Kuwait business plan's, unchanged: its slides 14, 16 and
+19-23 are taken from build_plan.py as they are (value, the 2027 mandate, brokerage optional, the customs system in 2030;
+free until the mandate, the filing fee paid by the foreign exporter, the four revenue streams, the modelled revenue and the
+roadmap), with public sources in their footnotes. The summary reads its revenue figures from build_plan.py.
 
-AI is described as it is (research/21_AI_SCOPE.md): it reads uploads into fields; every check is a fixed rule. Sources on the
-slides are public; Kuwait's figures are the business plan's (build_plan.py) and notes 13-14.
+AI is described as it is (research/21_AI_SCOPE.md): it reads uploads into fields; every check is a fixed rule.
 
     python3 build_plan_kw.py && NODE_PATH=$(npm root -g) DECK=plan-kw node render.js --previews
 """
@@ -62,28 +61,16 @@ def value_card(icon, area, big, what, sila, h=318):
             f'<p style="font-size:17px;line-height:1.4;color:{NAVY};font-weight:500;margin-top:auto;padding-top:12px;border-top:1px solid {LINE}">{sila}</p></div>')
 
 
-# ================================================================================================= the economics, first
-# Kuwait's import files a year, by mode (estimate for a normal year: KGAC publishes no count; triangulated from containers,
-# air tonnage and trucks), and the two fees: the check at CargoX's share of an Egyptian filing (USD 31-35 = KD 9.5-10.8 at
-# KD 1 = USD 3.25), the declaration at the bottom of today's broker fees (KD 30 by sea, KD 15 by air and land).
-FILES = {"sea": 195_000, "air": 125_000, "land": 170_000}
-N = sum(FILES.values())
-CHECK_FEE = 10
-DECL_FEE = {"sea": 30, "air": 15, "land": 15}
-PER1_CHECK = N / 100 * CHECK_FEE / 1e6                                      # KD m a year for each 1% of import files
-PER1_DECL = sum(FILES[m] / 100 * DECL_FEE[m] for m in FILES) / 1e6
-YEARS = list(range(2027, 2036))
-CHECKED = [4, 8, 12, 16, 22, 25, 27, 29, 31]                                 # % of import files checked in Sila
-FILED = [2, 4, 6, 8, 11, 12.5, 13.5, 14.5, 15.5]                             # % of import files Sila declares
-CHECK_R = [PER1_CHECK * s for s in CHECKED]
-DECL_R = [PER1_DECL * s for s in FILED]
-TOTAL_R = [a + b for a, b in zip(CHECK_R, DECL_R)]
-CAGR = (TOTAL_R[-1] / TOTAL_R[0]) ** (1 / (len(YEARS) - 1)) - 1
-assert N == 490_000 and abs(PER1_CHECK - .049) < 1e-9 and abs(PER1_DECL - .10275) < 1e-9
-kd = lambda v: f"KD {v:.1f}m"
-k2 = lambda v: f"{v:.2f}"
-i2y = {y: i for i, y in enumerate(YEARS)}
-R27, R30, R35, RSUM = TOTAL_R[0], TOTAL_R[i2y[2030]], TOTAL_R[-1], sum(TOTAL_R)
+# ================================================================================================= the economics: the business plan's
+# The economics are the Kuwait business plan's (build_plan.py, slides 14 and 19-22): free for everyone in Kuwait until a
+# customs instruction makes Sila the mandatory pre-arrival system (2027); a filing fee on every import, paid by the
+# foreign exporter as in Egypt; declaration fees once Sila may declare (half of all declarations from 2028); maintenance
+# and support of the new customs system from 2030. Its revenue figures are read from build_plan.py, never retyped here.
+YEARS = P.YEARS
+REV = dict(zip(YEARS, P.PLAN_TOTAL))
+kd = lambda v: f"KD {v:.0f}m" if v >= 10 else f"KD {v:.1f}m"
+R30, R35, RSUM = REV[2030], REV[2035], sum(sum(v) for *_, v, _t in P.PLAN)
+assert round(R30, 1) == 16.1 and round(R35, 1) == 17.9
 
 # ================================================================================================= 1 cover
 COVER_TEXT = ('<div style="font-size:84px;font-weight:600;line-height:1.05">The product and its economics</div>'
@@ -97,7 +84,7 @@ EXEC = [
     ("For importers.", "Every document of a shipment in one file, from the party that issues it; errors fixed by their senders while the goods are at sea; certificates in place before arrival, so nothing waits in port for a document."),
     ("For brokers.", "Each party sends its own documents into the client&#39;s file, and Sila chases whoever is late; the declaration&#39;s values come ready from documents their senders confirmed, with nothing retyped."),
     ("For the state.", "Value and origin checked before release, inspections planned before arrival, and data for planning and trade policy."),
-    ("The economics.", f"Sila charges KD 10 to check a shipment, and KD 30 by sea or KD 15 by air and land for a declaration; joining, the broker&#39;s desk and the desks of customs and the agencies are free. Revenue grows from {kd(R27)} in 2027 to {kd(R35)} in 2035."),
+    ("The business model.", f"Free for everyone in Kuwait, so it is adopted quickly. In 2027 a customs instruction makes Sila the mandatory pre-arrival system, as CargoX is in Egypt: a filing fee on every import, paid by the foreign exporter. Sila files declarations itself, half of all by 2028; Kuwait then contracts Sila to build its new customs system, maintained and supported by Sila from 2030. About {kd(R30)} a year by 2030, {kd(R35)} by 2035."),
 ]
 slide(f"""
 {title("Summary")}
@@ -106,9 +93,9 @@ slide(f"""
  {tile("KD 11.7bn", "imports a year, their documents passed around by e-mail, WhatsApp and courier")}
  {tile("≈ 490k", "import files a year, each a shipment Sila can check")}
  {tile("KD 2.4m", "to the budget for each 1% more customs revenue collected", SEA)}
- {tile(kd(R35), f"Sila&#39;s revenue in 2035, from {kd(R27)} in 2027")}
+ {tile(f"≈ {kd(R30)}", f"a year of revenue by 2030 on the plan; about {kd(R35)} by 2035")}
 </div>
-""", src="Imports: CSB via Al-Rai (18 Mar 2025). Import files: estimate from containers (KPA), air cargo (DGCA) and trucks. Customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024). Revenue: the slide “Revenue”.")
+""", src="Imports: CSB via Al-Rai (18 Mar 2025). Import files: estimate from containers (KPA), air cargo (DGCA) and trucks. Customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024). Revenue: the slide “Modelled revenue”.")
 
 # ================================================================================================= 3 the market
 FLOW = [("package", "The supplier", "e-mails or WhatsApps the invoice and packing list; the certificate of origin follows by courier"),
@@ -450,7 +437,7 @@ divider("For importers and brokers", "Fewer delays, lower costs, no retyping and
 
 # ================================================================================================= 20 importers
 BIZ6 = [("timer", "Ready on arrival", "Before arrival", "the documents and approvals are complete and the declaration prepared while the goods are at sea", "Less storage and demurrage at the port"),
-        ("banknote", "Filing cost", "KD 30 · KD 15", "a declaration by sea, and by air or land: the bottom of today&#39;s broker fees; the data is already checked", "A lower cost on each shipment"),
+        ("banknote", "Filing cost", "KD 30 · KD 15", "a declaration by sea, and by air or land, when Sila declares: at or below today&#39;s lowest broker fees", "A lower cost on each shipment"),
         ("anchor", "Demurrage", "KD 10–20", "a box a day after 5 free days; one container released ten days late pays KD 100–200", "No goods waiting in port for a document"),
         ("gauge", "Before the order", "Requirements", "for the goods, import prices of the same goods, and the supplier checked against registers and sanctions lists", "Supplier and price chosen on data"),
         ("landmark", "Banks and payments", "KD 30", "per discrepant presentation today; in Sila the bank works from the same checked set under a credit or a collection", "Faster settlement of the shipment"),
@@ -460,7 +447,7 @@ slide(f"""
 <div style="position:absolute;left:120px;top:196px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 28px">
 {"".join(value_card(*v) for v in BIZ6)}
 </div>
-{band(B + "What Sila charges:</b> KD 10 to check a shipment before arrival, and KD 30 by sea or KD 15 by air and land for its declaration.", OK, OK_SOFT, y=880)}
+{band(B + "Free for importers:</b> nothing to pay before the mandate. Then the filing fee is paid by the foreign exporter, as in Egypt; a declaration by Sila costs at or below today’s lowest broker fees.", OK, OK_SOFT, y=880)}
 """, src="Broker fees: published fee scales; Maersk Kuwait import tariff; NBK fee structure; PAFN Resolution 6/2023.")
 
 # ================================================================================================= 21 brokers
@@ -568,107 +555,22 @@ slide(f"""
 {journey_band("globe", "In Egypt a shipment whose documents were filed before loading can take the green lane with immediate release. Time to release fell from 16–29 days to 3–9, the national single window’s operator reported in WCO News.", OK, OK_SOFT)}
 """, src="The Sila platform: the shipment, its checks, and the desks of customs, the agencies and banks; Egypt: CargoX ACI help centre; WCO News 99 (2022).")
 
-# ================================================================================================= ECONOMICS
-divider("Economics", "What Sila charges and what it earns",
-        ["Egypt: the reference for the price", "Prices and revenue for each 1% of import files", "Revenue and growth, 2027–2035"])
+# ================================================================================================= THE BUSINESS MODEL
+divider("The business model", "Free until mandatory; then a filing fee on every import, declarations, and the customs system",
+        ["Four steps to Kuwait’s customs system", "The 2030 decision on the customs contract", "Pricing, and what a mandate is worth in Egypt",
+         "Four revenue streams and the modelled revenue", "Roadmap to 2030"])
 
-# ================================================================================================= 27 Egypt
-EG = [("Egypt, sea freight: paid filings a year", 425, "≈ 425k", NAVY, FAINT),
-      ("Kuwait, every mode: import files a year", 490, "≈ 490k", SEA, SEA)]
-eg_bars = "".join(f'<div style="margin-top:{24 if k else 30}px"><div style="font-size:19px;color:{BODY}">{lab}</div><div class="row" style="align-items:center;gap:18px;margin-top:8px">'
-                  f'<div style="width:{v / 490 * 560:.0f}px;height:46px;border-radius:10px;background:{c}"></div><span style="font-size:24px;font-weight:600;color:{tc}">{t}</span></div></div>'
-                  for k, (lab, v, t, tc, c) in enumerate(EG))
-EG_COVERS = ["Each sea shipment’s documents are filed and checked before loading; a filing costs USD 160–175, of which CargoX’s share is USD 31–35.",
-             "Sila’s check, KD 10 a shipment, equals that share (KD 9.5–10.8).",
-             "Egypt’s channel is linked to NAFEZA, its national single window: customs sees the shipment before it is loaded."]
-slide(f"""
-{title("Egypt: the reference for the price and its effect")}
-<div style="position:absolute;left:120px;top:196px;width:1680px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
- {stat("Oct 2021", "Filing before loading", "Sea; air from 1 January 2026", 48)}
- {stat("≈ 425k", "Paid sea filings a year", "Estimate from CargoX’s reporting", 48)}
- {stat("USD 31–35", "CargoX’s share of each filing", "Of USD 160–175 paid for a filing", 48)}
- {stat("16–29 → 3–9", "Days to release", "WCO News; customs revenue +13%", 48)}
-</div>
-{at(120, 470, 980, f'<div class="card" style="padding:30px 38px;height:470px;display:flex;flex-direction:column"><div class="h3" style="font-size:25px">Egypt and Kuwait: the scale</div>{eg_bars}'
-    f'<p style="font-size:18px;line-height:1.45;color:{NAVY};margin-top:auto;padding-top:16px;border-top:1px solid {LINE}">Kuwait has about as many import files, in every mode, as Egypt has paid sea filings: {N / 425_000:.2f} times as many.</p></div>')}
-{at(1140, 470, 660, f'<div class="card dark" style="padding:34px 38px;height:470px;display:flex;flex-direction:column"><div style="font-size:25px;font-weight:600;color:#fff">What the price covers</div>'
-    + "".join(f'<p style="font-size:19px;line-height:1.45;color:#dbe7f6;margin-top:{20 if k == 0 else 14}px">{t}</p>' for k, t in enumerate(EG_COVERS))
-    + f'<p style="font-size:19px;line-height:1.45;color:#fff;font-weight:500;margin-top:auto;padding-top:20px;border-top:1px solid {RULE_DARK}">At that price, the check on all of Kuwait’s import files is {kd(PER1_CHECK * 100)} a year.</p></div>')}
-""", src="CargoX ACI, price list and help centre; WCO News 99 (2022); Kuwait’s import files: estimate from containers (KPA), air cargo (DGCA) and trucks. Dinar amounts at KD 1 = USD 3.25.")
-
-# ================================================================================================= 28 each 1%
-PRICES = [("Check before arrival", "KD 10", "a shipment", "Every document of the shipment read and checked against each other, the rules and import prices.", "Reference: CargoX’s share of one Egyptian filing: USD 31–35"),
-          ("Declaration", "KD 30 · KD 15", "by sea · by air and land", "Prepared from checked data, nothing keyed in from scans, and filed in the customs system by a licensed broker.", "Reference: the bottom of today’s broker fees: KD 30–100 by sea, KD 15–50 otherwise"),
-          ("Free", "KD 0", "", "Joining for every party to a shipment, the broker’s desk, the desks of customs and the agencies, verifying a document by its number.", "")]
-
-
-def price_table():
-    rows = "".join(f'<div style="display:grid;grid-template-columns:250px 250px 1fr;gap:28px;align-items:center;padding:24px 30px;{"border-top:1px solid " + LINE if k else ""}">'
-                   f'<div style="font-size:21px;font-weight:600;color:{NAVY}">{name}</div>'
-                   f'<div><div class="num" style="font-size:36px;color:{NAVY}">{big}</div><div style="font-size:15.5px;color:{MUTED};margin-top:2px">{unit}</div></div>'
-                   f'<div><p style="font-size:17.5px;line-height:1.42;color:{BODY}">{what}</p>'
-                   + (f'<p style="font-size:15.5px;line-height:1.4;color:{MUTED};margin-top:8px">{ref}</p>' if ref else "") + '</div></div>'
-                   for k, (name, big, unit, what, ref) in enumerate(PRICES))
-    foot = (f'<div style="padding:18px 30px;background:{SEA_SOFT};font-size:17px;line-height:1.45;color:{NAVY}">Charged to the importer, per shipment. Storage, port and terminal charges, '
-            'demurrage and customs duties are not Sila’s.</div>')
-    return at(120, 196, 1100, f'<div class="card" style="padding:0;overflow:hidden">{rows}{foot}</div>')
-
-
-def per1_card():
-    part = lambda head, big, line, all_: (f'<div style="padding:22px 0;border-top:1px solid {mix(SEA, .2, SEA_SOFT)}"><div style="font-size:18px;font-weight:600;color:{NAVY}">{head}</div>'
-                                          f'<div class="num" style="font-size:44px;color:{NAVY};margin-top:6px">{big}</div>'
-                                          f'<p style="font-size:16.5px;line-height:1.4;color:{BODY};margin-top:4px">{line}</p>'
-                                          f'<p style="font-size:16.5px;line-height:1.4;color:{BODY};margin-top:2px">{all_}</p></div>')
-    files1 = N // 100
-    return at(1260, 196, 540, f'<div class="card" style="padding:30px 34px;background:{SEA_SOFT};border-color:{mix(SEA, .2, SEA_SOFT)}">'
-                              f'<div style="font-size:21px;font-weight:600;color:{NAVY};margin-bottom:10px">For each 1% of import files</div>'
-                              + part("Checks, KD 10 each", f"KD {PER1_CHECK * 1000:.0f}k", f"a year for each 1%: {files1:,} shipments", f"All {N // 1000}k: <b>{kd(PER1_CHECK * 100)} a year</b>")
-                              + part("Declarations, KD 30 or KD 15", f"KD {PER1_DECL * 1000:.0f}k", f"a year for each 1%: {files1:,} shipments, 40% by sea", f"All {N // 1000}k: <b>{kd(PER1_DECL * 100)} a year</b> at the market’s lowest price")
-                              + '</div>')
-
-
-slide(f"""
-{title(f"Each 1% of import files: checks KD {PER1_CHECK * 1000:.0f}k, declarations KD {PER1_DECL * 1000:.0f}k")}
-{price_table()}
-{per1_card()}
-""", src="Egypt: CargoX, price list and help centre; broker fees: published fee scales; Kuwait’s import files: estimate from containers (KPA), air cargo (DGCA) and trucks (sea 195k, air 125k, land 170k).")
-
-# ================================================================================================= 29 revenue
-def plan_table(x=120, y=420, lab=330, bh=170):
-    cw = (1680 - lab) / len(YEARS)
-    grid = f"display:grid;grid-template-columns:{lab}px repeat({len(YEARS)},{cw:.1f}px);align-items:center"
-    row = lambda name, cells, strong=False: (
-        f'<div style="{grid};height:44px;border-top:{2 if strong else 1}px solid {NAVY if strong else LINE}">'
-        f'<div style="font-size:{18 if strong else 17}px;font-weight:{600 if strong else 500};color:{NAVY}">{name}</div>'
-        + "".join(f'<div style="text-align:center;font-size:{19 if strong else 17.5}px;font-weight:{600 if strong else 400};color:{NAVY if strong else BODY}">{c}</div>' for c in cells) + '</div>')
-    vmax = max(TOTAL_R)
-    swatch = lambda c: f'<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:{c};margin-right:8px;vertical-align:-1px"></span>'
-    bars = (f'<div style="{grid};align-items:end;height:{bh + 44}px">'
-            f'<div style="font-size:16px;line-height:1.6;color:{MUTED};align-self:end;padding-bottom:6px">Revenue, KD m a year<br>{swatch(SEA)}Declarations<br>{swatch("#5481c2")}Checks</div>'
-            + "".join(f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
-                      f'<div style="font-size:16px;font-weight:600;color:{NAVY};margin-bottom:6px">{k2(a + b_)}</div>'
-                      f'<div style="width:46px;display:flex;flex-direction:column-reverse">'
-                      f'<div style="height:{a / vmax * bh:.0f}px;background:#5481c2"></div><div style="height:{b_ / vmax * bh:.0f}px;background:{SEA};border-radius:4px 4px 0 0"></div></div></div>'
-                      for a, b_ in zip(CHECK_R, DECL_R)) + '</div>')
-    head = f'<div style="{grid};height:34px"><div></div>' + "".join(f'<div style="text-align:center;font-size:17px;font-weight:600;color:{MUTED}">{yr}</div>' for yr in YEARS) + '</div>'
-    pc = lambda v: f"{v:g}%"
-    body = (bars + head + row("Checked, of import files", [pc(s) for s in CHECKED]) + row("Checks, KD m", [k2(v) for v in CHECK_R])
-            + row("Filed, of import files", [pc(s) for s in FILED]) + row("Declarations, KD m", [k2(v) for v in DECL_R])
-            + row("Total, KD m", [k2(v) for v in TOTAL_R], strong=True))
-    return at(x, y, 1680, body)
-
-
-slide(f"""
-{title(f"Revenue grows from {kd(R27)} in 2027 to {kd(R35)} in 2035")}
-<div style="position:absolute;left:120px;top:192px;width:1680px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
- {stat(kd(R30), "Revenue in 2030", "16% checked, 8% filed", 44)}
- {stat(kd(R35), "Revenue in 2035", "31% checked, 15.5% filed", 44)}
- {stat(kd(RSUM), "Revenue, 2027–2035", "Before costs, in 2026 prices", 44)}
- {stat(f"{CAGR * 100:.0f}%", "Average growth a year", "2027 to 2035", 44)}
-</div>
-{plan_table()}
-{at(120, 966, 1680, f'<p style="font-size:16px;line-height:1.5;color:{BODY}">Each stream has its own share of Kuwait’s ≈ 490,000 import files a year, held flat. Declarations need a customs broker licence, as any declarant in Kuwait does. Exports, banks and other countries’ imports are not included.</p>')}
-""", src="Kuwait’s import files: estimate from containers (KPA), air cargo (DGCA) and trucks; prices: CargoX price list, published broker fee scales. Dinar amounts at KD 1 = USD 3.25.")
+# the business plan's slides, as they are (build_plan.py), with sources a reader outside Sila can look up
+BP = {14: "KGAC Instruction 24/2026 (a pre-arrival duty set by a customs instruction, the precedent); KGAC: declarations are filed by licensed customs brokers only.",
+      16: "GCS’s parent’s annual report 2025 (Makhazen, formerly Agility: Court of Cassation, 11 May 2022; KD 58.9m compensation and KD 5.6m of the encashed guarantee); GCS, 2019 (the 2005 contract); Elm prospectus (FASAH); Bahrain OFOQ; ATLP.",
+      19: "Charges today: Maersk Kuwait import tariff, RCL and Emirates Line local charges, NBK fee structure. Egypt: CargoX price list. Broker fees: published fee scales.",
+      20: "CargoX ACI and governments pages, price list and help centre; WCO News 99 (2022); imports: UN Comtrade 2024; Kuwait’s import files by mode: estimate from containers (KPA), air cargo (DGCA) and trucks; CargoX and MTS (NAFEZA).",
+      21: "Broker fees: published fee scales (215k sea declarations at KD 30–100, 442k others at KD 15–50); CargoX’s take: CargoX price list.",
+      22: "Model: the plan’s revenue model (the mandate at CargoX’s take and Sila declaring, both from 2027); broker fees: published fee scales. Nominal; KD 1 = USD 3.25.",
+      23: ""}
+for n, src in BP.items():
+    body, _src, hero = P.SLIDES[n - 1]
+    slide(body, src, hero)
 
 # ================================================================================================= render
 EMPH = f".emph{{background:{SEA_SOFT};border-color:{mix(SEA, .22, SEA_SOFT)}}}"
@@ -677,6 +579,7 @@ EMPH = f".emph{{background:{SEA_SOFT};border-color:{mix(SEA, .22, SEA_SOFT)}}}"
 def light(body):
     """no white or pale type on dark anywhere: the dark boxes become light emphasised ones with dark type"""
     body = body.replace('class="card dark"', 'class="card emph"')
+    body = body.replace(f"background:{NAVY};border-color:{NAVY}", f"background:{SEA_SOFT};border-color:{mix(SEA, .22, SEA_SOFT)}")  # the roadmap's last column
     body = re.sub(r'color:#fff(?![0-9a-fA-F])', f'color:{NAVY}', body)
     body = re.sub(f'stroke="{PALE}" stroke-width="(1.75|2.2)"', lambda m: f'stroke="{SEA}" stroke-width="{m.group(1)}"', body)
     for a, b_ in ((f"color:{PALE}", f"color:{BODY}"), ("color:#dbe7f6", f"color:{BODY}"), (RULE_DARK, LINE)):
@@ -699,4 +602,4 @@ def html(name="Sila for Kuwait: the product and its economics"):
 if __name__ == "__main__":
     with open(os.path.join(HERE, "plan-kw.html"), "w", encoding="utf-8") as f:
         f.write(html())
-    print(len(SLIDES), "slides;", "revenue", [round(v, 2) for v in TOTAL_R], "sum", round(RSUM, 2), "cagr", round(CAGR, 3))
+    print(len(SLIDES), "slides; revenue 2030", round(R30, 2), "2035", round(R35, 2), "2027-35", round(RSUM, 1))
