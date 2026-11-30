@@ -35,7 +35,7 @@ function Sent({ me }: { me: Me }) {
   const page = documentsPage(st, me.org.id);
   // (found by the document's name or number, its file's number or goods, or the company it went to or came from)
   const list = page.rows[tab].map((r) => ({ ...r.data, name: r.name, o: st.orgs[r.data.other] }))
-    .filter(({ s, d, name, o }) => found(q, name.en, d.number, s.id, s.goods.en, o?.name.en));
+    .filter(({ s, d, name, o }) => found(q, name, d.number, s.id, s.goods, o?.name));
   const loose = page.loose, open = (loose?.files ?? []).map((id) => st.shipments.find((s) => s.id === id)!).filter(Boolean);
   // in pages that fit the screen
   const { shown, top, pager } = usePages(list, `${tab}|${q}`);

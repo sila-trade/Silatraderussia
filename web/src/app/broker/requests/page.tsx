@@ -37,10 +37,10 @@ export default function Requests() {
   // the page as its model lays it out (requests-card.ts requestsPage): each thing said once there
   const page = me ? requestsPage(me.st, me.org.id) : [], shipments = page.find((b) => b.id === "shipments asked")?.rows ?? [];
   // (a shipment found by its file number, its goods, or its client's or supplier's name)
-  const called = (id: string) => [me?.st.orgs[id]?.name.en];
+  const called = (id: string) => [me?.st.orgs[id]?.name];
   // (each shipment asked, by its number: the brief opens on it)
   const all = me ? askedOf(me.st, me.org.id) : [], byId = (id?: string) => all.find((x) => x.id === id);
-  const asked = shipments.map((r) => ({ r, x: byId(r.key) })).filter((v): v is { r: (typeof v)["r"]; x: Asked } => !!v.x && found(q, v.x.id, v.x.goods.en, ...called(v.x.importer), ...called(v.x.exporter)));
+  const asked = shipments.map((r) => ({ r, x: byId(r.key) })).filter((v): v is { r: (typeof v)["r"]; x: Asked } => !!v.x && found(q, v.x.id, v.x.goods, ...called(v.x.importer), ...called(v.x.exporter)));
   const { shown, top, pager } = usePages(asked, `${shipments.length}|${q}`);
   if (!me) return null;
   const st = me.st;

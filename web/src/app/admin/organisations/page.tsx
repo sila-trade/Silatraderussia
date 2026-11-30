@@ -24,6 +24,7 @@ import { PARTY } from "@/lib/sila/parties";
 import { AD_ORGANISATIONS_UI } from "@/lib/sila/admin-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { listedOrgs } from "@/lib/sila/admin-words";
+import { found } from "@/components/sila/search";
 
 /** Every organisation on Sila: trading companies, brokerages, customs and the operator. */
 export default function Organisations() {
@@ -60,7 +61,7 @@ export default function Organisations() {
   const orgs = me ? listedOrgs(me.st.orgs) : [];
   // (found by its name in either language, its e-mail or an identifier)
   const k = q.trim().toLowerCase();
-  const all = orgs.filter((o) => (tab === "all" || o.kind === tab) && (!k || [o.name.en, o.short.en, o.email, ...Object.values(o.ids)].some((x) => typeof x === "string" && x.toLowerCase().includes(k))));
+  const all = orgs.filter((o) => (tab === "all" || o.kind === tab) && (!k || found(k, o.name, o.short, o.email, ...Object.values(o.ids))));
   // in pages that fit the screen
   const { shown: list, top, pager } = usePages(all, `${tab}|${q}`);
   if (!me) return null;

@@ -53,7 +53,7 @@ export default function MonitoringPage() {
   const open = alerts.filter((x) => x.a.state === "open").length + findings.length;
   const decided = alerts.filter((x) => x.a.state !== "open");
   // (a party found by its name in either language, its e-mail or its country)
-  const parties = orgs.filter((o) => found(q, o.name.en, o.short.en, o.email, COUNTRY[o.country]?.en));
+  const parties = orgs.filter((o) => found(q, o.name, o.short, o.email, COUNTRY[o.country]));
   const target = decide ? alerts.find((x) => x.a.id === decide.alert) : undefined;
   // confirming a match on a US export-control list records it; it suspends nothing
   const listing = !!decide && !decide.clear && !!target && usListsOnly(target.a);

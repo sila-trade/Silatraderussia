@@ -19,7 +19,7 @@ export default function Audit() {
   const [tab, setTab] = useState<Ws | "all">("all");
   const [q, setQ] = useState("");
   // (found by who acted, or by what they did: a file's number or a company's name in it, in either language)
-  const rows = me ? me.st.audit.filter((a) => (tab === "all" || a.ws === tab) && found(q, a.who.en, a.what.en)) : [];
+  const rows = me ? me.st.audit.filter((a) => (tab === "all" || a.ws === tab) && found(q, a.who, a.what)) : [];
   // in pages that fit the screen
   const { shown, top, pager } = usePages(rows, `${tab}|${q}`);
   if (!me) return null;

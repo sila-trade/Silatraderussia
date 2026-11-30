@@ -237,3 +237,12 @@ export const initialsOf = (name: string) => {
 /** A sentence that ends on a name ending in a full stop ("Pvt. Ltd.", "Co., Ltd.") keeps one full stop, not two. */
 // (a stop after an amount whose currency ends in its own, "1 250 руб.", with a direction mark between them, is one stop too)
 export const tidy = (s: string) => s.replace(/(?<!\.)\.([\u200e\u200f\u2066-\u2069]*)\.(?!\.)(?=[\s"'”)]|$)/g, ".$1").replace(/([.!?])(["'”»])\./g, "$1$2");
+
+type Text = string | Bi | null | undefined | false;
+/** Whether a row holds what was searched in any of its texts, a name in either of its languages (any case; an empty
+ * search finds every row): a Russian admin finds "ПАО Сбербанк" by "Сбербанк". */
+export function found(q: string, ...texts: Text[]) {
+  const k = q.trim().toLowerCase();
+  const said = (t: Text): string[] => (typeof t === "string" ? [t] : t ? [t.en, t.ru ?? ""] : []);
+  return !k || texts.flatMap(said).some((t) => t.toLowerCase().includes(k));
+}

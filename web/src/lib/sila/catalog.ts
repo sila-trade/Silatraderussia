@@ -152,10 +152,10 @@ export function itemsNamed(s: Parameters<typeof docOn>[0], items: Pick<Checklist
  * What a question on a file is found by in the officers' and brokers' questions lists: the file, its goods and
  * invoice, the document asked about, the question, its answer and the conversation after it, in both languages.
  */
-export const questionTexts = (s: Pick<Shipment, "id" | "goods" | "refs" | "mode" | "billKind" | "collection" | "payment">, q: Question): (string | undefined)[] => [
-  s.id, s.goods.en, s.refs.invoice, q.text.en, questionAnswer(q)?.text.en,
-  ...(q.type ? [docOn(s, q.type, "short").en, docOn(s, q.type).en] : []),
-  ...(questionThread(q) ?? []).flatMap((m) => [m.text.en]),
+export const questionTexts = (s: Pick<Shipment, "id" | "goods" | "refs" | "mode" | "billKind" | "collection" | "payment">, q: Question): (string | Bi | undefined)[] => [
+  s.id, s.goods, s.refs.invoice, q.text, questionAnswer(q)?.text,
+  ...(q.type ? [docOn(s, q.type, "short"), docOn(s, q.type)] : []),
+  ...(questionThread(q) ?? []).map((m) => m.text),
 ];
 /** The file's bill as a sentence names it (lower case in English): a sea waybill when that is what was agreed. */
 export const billOn = (s: (Pick<Shipment, "mode" | "billKind"> & { bulk?: true; multimodal?: true }) | null | undefined): Bi =>

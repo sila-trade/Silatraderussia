@@ -12,8 +12,5 @@ export function SearchBox({ value, onChange, placeholder }: { value: string; onC
   );
 }
 
-/** Whether a row holds what was searched in any of its texts (any case; an empty search finds every row). */
-export function found(q: string, ...texts: (string | null | undefined | false)[]) {
-  const k = q.trim().toLowerCase();
-  return !k || texts.some((t) => typeof t === "string" && t.toLowerCase().includes(k));
-}
+/** Whether a row holds what was searched (i18n.ts found). */
+export { found } from "@/lib/i18n";

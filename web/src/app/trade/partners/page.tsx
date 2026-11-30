@@ -138,7 +138,7 @@ function TradingPartners({ me, rows }: { me: Me; rows: PartnersPage["partners"] 
   const say = useSay();
   const [q, setQ] = useState("");
   const others = rows.map((r) => ({ ...r, o: me.st.orgs[r.data.org] as Org }));
-  const listed = others.filter(({ o, country }) => found(q, o.name.en, o.short.en, o.email, country.en));
+  const listed = others.filter(({ o, country }) => found(q, o.name, o.short, o.email, country));
   const { shown, top, pager } = usePages(listed, `${others.length}|${q}`);
   return (
     <Card>

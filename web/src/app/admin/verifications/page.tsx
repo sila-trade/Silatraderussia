@@ -50,7 +50,7 @@ export default function Verifications() {
   const queued = (v: Verification) => v.state === "pending_review" && complete(v);
   const registering = st.verifications.filter((v) => v.state === "pending_review" && !complete(v));
   // (an application found by its company's name in either language, its e-mail or an identifier, or the person checked)
-  const named = (v: Verification) => { const o = st.orgs[v.org], p = v.person ? st.people[v.person] : undefined; return found(q, o?.name.en, o?.short.en, o?.email, ...Object.values(o?.ids ?? {}), p?.name.en, p?.email); };
+  const named = (v: Verification) => { const o = st.orgs[v.org], p = v.person ? st.people[v.person] : undefined; return found(q, o?.name, o?.short, o?.email, ...Object.values(o?.ids ?? {}), p?.name, p?.email); };
   const list = st.verifications.filter((v) => (tab === "pending" ? queued(v) : v.state !== "pending_review") && named(v));
   const target = decide ? st.verifications.find((v) => v.id === decide.id) : undefined;
   // verifying what weighs high takes the reviewer's reason, on the record

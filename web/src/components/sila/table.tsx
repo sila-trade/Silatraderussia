@@ -13,6 +13,7 @@ import { Badge, Card, cx, Empty, Tabs, Td, Th } from "../ui";
 import { FromTo, Progress, ShipSide, rel, useSay } from "./bits";
 import { finishedLongAgoWords } from "@/lib/sila/count-words";
 import { L_TABLE_UI } from "@/lib/sila/library-ui";
+import { found } from "./search";
 
 /**
  * The viewer's files finished more than 90 days ago: the state leaves them out until asked for, and this says how many
@@ -51,7 +52,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
   const [tab, setTab] = useState<ListTab>(() => list.first);
   const filtered = useMemo(() => {
     const k = q.trim().toLowerCase();
-    return list.inTab(tab, !!k).filter((s) => !k || [s.id, s.refs.invoice, s.refs.bl, s.refs.awb, s.refs.cmr, s.refs.smgs, s.goods.en, st.orgs[s.exporter]?.short.en, st.orgs[s.importer]?.short.en].some((x) => x?.toLowerCase().includes(k)));
+    return list.inTab(tab, !!k).filter((s) => found(k, s.id, s.refs.invoice, s.refs.bl, s.refs.awb, s.refs.cmr, s.refs.smgs, s.goods, st.orgs[s.exporter]?.short, st.orgs[s.importer]?.short));
   }, [list, q, tab, st]);
   const { shown, top, pager } = usePages(filtered, `${tab}|${q}`);
   return (
