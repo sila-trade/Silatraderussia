@@ -68,10 +68,10 @@ const PEOPLE: Person[] = [
   { id: "p-smirnov", org: "severput", name: b("Igor Smirnov", "Игорь Смирнов"), role: b("Air freight", "Авиаперевозки"), admin: true, email: "i.smirnov@sevput-logistics.ru" },
   { id: "p-pearl", org: "pearl", name: b("Anita Rao", "Анита Рао"), role: b("Documentation", "Документы"), admin: true, email: "ebl@pearleurasia.ae" },
   { id: "p-gma", org: "gma", name: b("Oleg Fedorov", "Олег Федоров"), role: b("Delivery orders", "Деливери-ордеры"), admin: true, email: "do@nevsky-agency.ru" },
-  { id: "p-orlov", org: "tpartner", name: b("Alexey Orlov", "Алексей Орлов"), role: b("Authorised signatory", "Уполномоченный сотрудник"), admin: true, email: "a.orlov@tampartner.ru", licence: "CB-2231-01" },
+  { id: "p-orlov", org: "tpartner", name: b("Alexey Orlov", "Алексей Орлов"), role: b("Authorised signatory", "Уполномоченное лицо"), admin: true, email: "a.orlov@tampartner.ru", licence: "CB-2231-01" },
   { id: "p-kozlova", org: "tpartner", name: b("Marina Kozlova", "Марина Козлова"), role: b("Declarations", "Декларации"), email: "m.kozlova@tampartner.ru" },
   { id: "p-popov", org: "tpartner", name: b("Nikolay Popov", "Николай Попов"), role: b("Port representative", "Представитель в порту"), email: "n.popov@tampartner.ru" },
-  { id: "p-belov", org: "deklarant", name: b("Viktor Belov", "Виктор Белов"), role: b("Authorised signatory", "Уполномоченный сотрудник"), admin: true, email: "v.belov@deklarant-servis.ru", licence: "CB-1874-01" },
+  { id: "p-belov", org: "deklarant", name: b("Viktor Belov", "Виктор Белов"), role: b("Authorised signatory", "Уполномоченное лицо"), admin: true, email: "v.belov@deklarant-servis.ru", licence: "CB-1874-01" },
   { id: "p-ivanova", org: "fts", name: b("Natalia Ivanova", "Наталья Иванова"), role: b("Officer · Pre-arrival desk, all posts", "Должностное лицо · проверка до прибытия, все посты"), email: "n.ivanova@customs.gov.ru" },
   { id: "p-vasiliev", org: "fts", name: b("Artem Vasiliev", "Артем Васильев"), role: b("Officer · inspection, Baltic customs post", "Должностное лицо · досмотр, Балтийский таможенный пост"), email: "a.vasiliev@customs.gov.ru", post: "spb" },
   { id: "p-petrov", org: "fts", name: b("Mikhail Petrov", "Михаил Петров"), role: b("Head · Baltic customs post", "Начальник · Балтийский таможенный пост"), admin: true, email: "m.petrov@customs.gov.ru", post: "spb" },
@@ -371,8 +371,8 @@ function seedWorld(nowIso: string): State {
   st.requests.push({ id: "REQ-0415-B", shipment: "SF-26-0415", from: "kap", to: "severny", keys: f15.checklist.filter((i) => i.type === "LC").map((i) => i.key), at: at(-16, 12), token: "t-0415-bank", via: "link", state: "open", sent: at(-16, 12), opened: at(-15, 9), until: at(14, 12) });
   const shared = f15.checklist.filter((i) => ["INV", "PL", "BL"].includes(i.type) && i.doc).map((i) => i.doc!);
   f15.releases = [...(f15.releases ?? []), { id: "RL-0415-B", at: at(-9, 10), org: "kap", by: "p-kap", to: ["severny"], docs: shared, until: at(14, 12) }];
-  addEvent(f15, at(-16, 12), b("Asked Severny Kapital Bank for the letter of credit", "Запросил аккредитив у банка «Северный капитал»"), st.orgs.kap.short);
-  addEvent(f15, at(-9, 10), b("Shared the commercial invoice, the packing list and the bill of lading with Severny Kapital Bank", "Направил банку «Северный капитал» коммерческий инвойс, упаковочный лист и коносамент"), st.orgs.kap.short);
+  addEvent(f15, at(-16, 12), b("Asked Severny Kapital Bank for the letter of credit", "Запрошен аккредитив у банка «Северный капитал»"), st.orgs.kap.short);
+  addEvent(f15, at(-9, 10), b("Shared the commercial invoice, the packing list and the bill of lading with Severny Kapital Bank", "Банку «Северный капитал» направлены коммерческий инвойс, упаковочный лист и коносамент"), st.orgs.kap.short);
   // (the credit reaches the supplier, its beneficiary, once it counts: view.ts, never sent on by the importer)
   // the shipping agent on the demo file: the delivery order when the ship is in
   st.requests.push({ id: "REQ-0412-A", shipment: "SF-26-0412", from: "gorizont", to: "gma", keys: ["DO"], at: at(-1, 11), token: "t-0412-a", via: "sila", state: "open", sent: at(-1, 11) });
@@ -394,7 +394,7 @@ function seedWorld(nowIso: string): State {
         { label: b("Trade registry extract (Izmir Chamber of Commerce)", "Выписка из торгового реестра (Торговая палата Измира)"), ok: true, note: b("Name, address and registry number match", "Наименование, адрес и регистрационный номер совпадают") },
         { label: b("Tax number", "Налоговый номер"), ok: true, note: b("Active, Izmir Tax Office", "Действует, налоговая инспекция Измира") },
         { label: b("Authorised signatory", "Уполномоченный подписант"), ok: null, note: b("Signature circular uploaded; check that Emre Yılmaz is listed", "Образец подписей загружен; проверьте, что в нем указан Эмре Йылмаз") },
-        { label: b("Vouched for by a Russian party", "Подтверждено российской стороной"), ok: true, note: b("Invited by Tamozhenny Partner for Yugstroy Materials", "Приглашен «Таможенным партнером» для «Югстрой Материалы»") },
+        { label: b("Vouched for by a Russian party", "Подтверждено российской стороной"), ok: true, note: b("Invited by Tamozhenny Partner for Yugstroy Materials", "Приглашен компанией «Таможенный партнер» для компании «Югстрой Материалы»") },
       ] },
     { id: "KYB-0090", org: "yugbroker", at: at(-1, 10), state: "pending_review", ready: at(-1, 10), checked: at(-1, 10),
       evidence: [
@@ -414,7 +414,7 @@ function seedWorld(nowIso: string): State {
     { id: "N6", ws: "broker", org: "tpartner", at: at(-1, 11), title: b("New file from Gorizont Trade", "Новое досье от «Горизонт Трейд»"), body: b("SF-26-0412 · LED lamps · sea, Saint Petersburg", "SF-26-0412 · светодиодные лампы · море, Санкт-Петербург"), href: "/broker/file/?id=SF-26-0412", read: true },
     { id: "N8", ws: "customs", org: "fts", post: "spb", at: at(-2, 9), title: b("Duplicate invoice on a shared file", "Повторный инвойс в направленном досье"), body: b("SF-26-0416 reuses invoice CL-2026-0871 from SF-26-0353", "В SF-26-0416 повторно использован инвойс CL-2026-0871 из SF-26-0353"), href: "/customs/pack/?id=SF-26-0416#checks", read: false, desk: true },
     { id: "N12", ws: "agency", org: "rsn", at: at(-2, 9), title: b("New file for you: turmeric and dried chillies", "Новое досье для вас: куркума и сушеный перец чили"), body: b("SF-26-0398 · food from India, arriving at the Big Port of Saint Petersburg", "SF-26-0398 · продукты из Индии, прибытие в Большой порт Санкт-Петербург"), href: "/agency/file/?id=SF-26-0398", read: false, desk: true },
-    { id: "N9", ws: "admin", org: "sila", at: at(-2, 16), title: b("New verification to review", "Новая проверка на рассмотрение"), body: b("Izmir Steel Profiles · invited through a request link", "Izmir Steel Profiles · приглашен по ссылке запроса"), href: "/admin/verifications/", read: false },
+    { id: "N9", ws: "admin", org: "sila", at: at(-2, 16), title: b("New verification to review", "Новая проверка на рассмотрение"), body: b("Izmir Steel Profiles · invited through a request link", "Izmir Steel Profiles · приглашен по ссылке на запрос"), href: "/admin/verifications/", read: false },
   ];
 
   // conversations between the brokerage and its clients, suppliers and forwarders, each about a file
@@ -460,7 +460,7 @@ function seedWorld(nowIso: string): State {
 
   // the agencies' side: Rosselkhoznadzor planned samples of the turmeric and chillies (a first import, under its
   // aflatoxin measure) on arrival; its decision follows the declaration, which waits for the authorised signatory; it asked
-  // the broker one question on the dates and the juice, still to plan
+  // the broker one question on the apricots and the juice, still to plan
   const side = (id: string, org: string, f: (s: Shipment) => void) => { const x = st.shipments.find((y) => y.id === id); if (x) { x.agencies = { ...x.agencies, [org]: x.agencies?.[org] ?? { views: [] } }; f(x); } };
   const after = (s: Shipment, days: number) => { const d = new Date(new Date(s.eta!).getTime() + days * 86_400_000); d.setUTCHours(6, 0, 0, 0); return d.toISOString(); };
   const yard = (x: Shipment) => b(`Inspection yard, ${POSTS[x.post].name.en}`, `Площадка досмотра, ${ruOf(POSTS[x.post].name)}`);
@@ -476,7 +476,7 @@ function seedWorld(nowIso: string): State {
   side("SF-26-0389", "rsn", (x) => {
     x.agencies!.rsn.views.push({ by: "p-pkuznetsov", at: at(-3, 9) });
     x.customs.questions.push({ id: "Q-0389-P1", by: "p-pkuznetsov", org: "rsn", at: at(-3, 9), type: "HEALTH", state: "answered",
-      text: b("Are the juice and the dates from the producer the phytosanitary certificate names?", "Сок и финики от того же производителя, что указан в фитосанитарном сертификате?"),
+      text: b("Are the juice and the apricots from the producer the phytosanitary certificate names?", "Сок и абрикосы от того же производителя, что указан в фитосанитарном сертификате?"),
       answer: { text: b("Yes: one producer makes both; the certificate covers both lines.", "Да: оба товара выпускает один производитель, сертификат охватывает обе позиции."), by: "p-orlov", at: at(-3, 12) } });
   });
   for (const x of st.shipments) {
@@ -550,14 +550,14 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
         const t = at(sub.ebl.surrendered, 9);
         doc.ebl.steps.push({ at: t, kind: "surrendered", by: d.importer, to: "gma" });
         doc.ebl.state = "surrendered"; doc.ebl.holder = "gma";
-        addEvent(s, t, b("eBL surrendered for delivery to Nevsky Shipping Agency", "Электронный коносамент сдан для выдачи груза ООО «Нева Шиппинг Эйдженси»"), imp.short);
+        addEvent(s, t, b("eBL surrendered for delivery to Nevsky Shipping Agency", "Электронный коносамент сдан ООО «Нева Шиппинг Эйдженси» для получения груза"), imp.short);
       }
     }
     if (flaws.includes("cmr-weight")) doc = { ...doc, grossKg: (doc.grossKg ?? 0) + 1240 };
     if (sub.review) doc = { ...doc, lowConfidence: sub.review };
     st.docs[doc.id] = doc;
     it.doc = doc.id; it.state = sub.review ? "in_review" : "checked"; s.docs.push(doc.id);
-    addEvent(s, doc.at, sub.ebl ? b(`Electronic bill of lading endorsed to ${imp.short.en}, which now holds title`, `Электронный коносамент индоссирован компании ${ruOf(imp.short)}, которая теперь владеет правом собственности`) : b(`${DOC[sub.type].name.en} submitted and signed`, `${ruOf(DOC[sub.type].name)}: представлен и подписан`), st.orgs[org].short);
+    addEvent(s, doc.at, sub.ebl ? b(`Electronic bill of lading endorsed to ${imp.short.en}, which now holds it`, `Электронный коносамент индоссирован компании ${ruOf(imp.short)}: теперь она его держатель`) : b(`${DOC[sub.type].name.en} submitted and signed`, `${ruOf(DOC[sub.type].name)}: представлен и подписан`), st.orgs[org].short);
     if (sub.review) st.reviews.push({ id: `RV-${s.id.slice(-4)}-${sub.type}`, shipment: s.id, doc: doc.id, field: sub.review.field, read: sub.review.read, confidence: sub.review.confidence, at: doc.at, state: "open" });
   }
   // the supplier's first document took the order on, where it hadn't answered it (as submitDocument records it)
@@ -576,7 +576,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
       const qid = `Q-${s.id.slice(-4)}-EX`;
       s.customs.questions.push({ id: qid, by: e.asked.by, at: at(e.asked.at, 10), type: "EXPORTDECL", state: "answered", text: e.asked.text,
         answer: { text: b("Export declaration submitted", "Экспортная декларация представлена"), by: signer(org), at: doc.at, doc: doc.id } });
-      s.checklist.push({ key: `Q-${qid}`, type: "EXPORTDECL", label: b("Export declaration, asked by customs", "Экспортная декларация, запрошена таможней"), owner: org, due: "before_arrival",
+      s.checklist.push({ key: `Q-${qid}`, type: "EXPORTDECL", label: b("Export declaration, asked by customs", "Экспортная декларация, запрошенная таможней"), owner: org, due: "before_arrival",
         dueAt: at(e.asked.at + 2, 10), state: "checked", addedBy: "customs", reason: e.asked.text, question: qid, doc: doc.id });
       addEvent(s, at(e.asked.at, 10), b("Customs asked a question; added to the checklist", "Таможня задала вопрос; добавлено в перечень"), b("Customs", "Таможня"));
     }
@@ -610,7 +610,7 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
     s.codes = { by: rest.preparedBy ?? signer(d.broker), at: at(dayAt ?? 0, 8) };
     const t = at(dayAt ?? 0, 9);
     if (rest.preparedBy) { s.declaration.preparedAt = t; addEvent(s, t, b("Declaration sheet prepared", "Лист декларации подготовлен"), st.people[rest.preparedBy].name); }
-    if (rest.approvedBy) { s.declaration.approvedAt = at(dayAt ?? 0, 10); addEvent(s, s.declaration.approvedAt, b("Declaration approved by the authorised signatory", "Декларация одобрена таможенным представителем"), st.people[rest.approvedBy].name); }
+    if (rest.approvedBy) { s.declaration.approvedAt = at(dayAt ?? 0, 10); addEvent(s, s.declaration.approvedAt, b("Declaration approved by the authorised signatory", "Декларация подписана уполномоченным лицом"), st.people[rest.approvedBy].name); }
   }
   // a shared file with its supplier's invoice in has reached the post and the agencies whose goods it is
   if (s.customs.shared && s.checklist.some((i) => i.type === "INV" && i.doc)) {
