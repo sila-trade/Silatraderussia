@@ -131,6 +131,7 @@
         "actsSeen": "stage",
         "awaitingBroker": "stage",
         "brokerAskedAt": "stage",
+        "brokerLeft": "stage",
         "brokerDeclined": "stage",
         "cancelled": "stage",
         "order": "stage",

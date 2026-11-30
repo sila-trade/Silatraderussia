@@ -197,6 +197,8 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
   const page = partyFilePage(st, s, org.id, me.actor, planBi(s, me, now), now, { register, from: req.from });
   // (a block the screen draws on top, outside its loop, keeps the anchor its model gives it)
   const anchorOf = (id: string) => page.find((b) => b.id === id)?.anchor;
+  // (a change to its order to answer is read in the step's place too, as its page model has it: file-page.ts)
+  const change = page.find((b) => b.id === "the order change" && b.shown);
   // (each block as its card draws it: the card takes its words from the block, its form and its buttons its own)
   const draw = (b: PageBlock): React.ReactNode => {
     switch (b.id) {
@@ -343,7 +345,8 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
         </div>
         {/* where it stands for this party and the one thing to do now: the step Sila holds for it, as on every screen;
             for the supplier with the order unanswered, the order itself, read before anything is sent */}
-        {ordering ? <div id={anchorOf("the order to answer")} className="scroll-mt-20"><OrderAnswer s={s} me={me} /></div> : stepsLed ? <div id={anchorOf("the collection's steps")} className="scroll-mt-20"><CollectionSteps s={s} me={me} token={seat ? undefined : token} lead={plan} /></div> : (
+        {ordering ? <div id={anchorOf("the order to answer")} className="scroll-mt-20"><OrderAnswer s={s} me={me} /></div>
+          : change ? <div id={anchorOf("the order change")} className="mt-4 scroll-mt-20"><OrderChange s={s} me={me} card={change.card} /></div> : stepsLed ? <div id={anchorOf("the collection's steps")} className="scroll-mt-20"><CollectionSteps s={s} me={me} token={seat ? undefined : token} lead={plan} /></div> : (
           <div className="mt-4">
             <NextStep s={s} me={me} here={token} onSubmit={setKey} onRemind={() => undefined}
               onMessage={(o) => { setTalk({ org: o }); goTo("messages"); }} onOpen={(k) => { setHow(k); goTo(`item-${k}`); }} />
@@ -370,7 +373,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
       </Card>
 
       {/* the page as its model lays it out, block by block in its order, each said once (file-page.ts partyFilePage) */}
-      {page.filter((b) => b.shown && !TOP.has(b.id) && !(stepsLed && b.id === "the collection's steps") && !(ordering && b.id === "the order to answer")).map((b) => b.anchor
+      {page.filter((b) => b.shown && !TOP.has(b.id) && !(stepsLed && b.id === "the collection's steps") && !(ordering && b.id === "the order to answer") && b !== change).map((b) => b.anchor
         // (where a step's link takes the party: the block's anchor, as its model gives it; file-page.ts PARTY_ANCHORS)
         ? <div key={`${b.id}|${b.key ?? ""}`} id={b.anchor} className="scroll-mt-20">{draw(b)}</div>
         : <Fragment key={`${b.id}|${b.key ?? ""}`}>{draw(b)}</Fragment>)}

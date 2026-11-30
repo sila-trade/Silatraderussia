@@ -217,7 +217,7 @@ export const BROKER_CLIENTS_UI = {
   clientNotFound: b("Client not found", "Клиент не найден"),
   companyPapers: b("Company papers", "Документы компании"),
   consentsToShareFilesWith: b("Consents to share files with customs", "Согласен передавать досье таможне"),
-  cr: b("CR", "ОГРН"),
+  cr: b("OGRN", "ОГРН"),
   eachOpenFileAndThe: b("Each open file, and the documents still needed from each party.", "Каждое открытое досье и документы, которые еще нужны от каждой стороны."),
   endTheAppointment: b("End the appointment", "Прекратить назначение"),
   files: b("Files", "Досье"),

@@ -848,6 +848,9 @@ export type Shipment = {
    * the shipment once it accepts it (each shipment is the broker's to accept or decline)
    */
   awaitingBroker?: string;
+  /** the broker whose appointment ended while the file was in its hands or waited for it, and when (actions.ts brokerOff):
+   * the file says so until another takes it (file-words.ts brokerLineWords) */
+  brokerLeft?: { org: string; at: string };
   /** when the importer, its appointment for this shipment signed, asked its broker to take the shipment on */
   brokerAskedAt?: string;
   /** the last brokerage asked that declined the shipment, with its reason: said on the file until another broker has it */

@@ -164,6 +164,9 @@ export type Action =
 export type Plan = { tone: "do" | "wait" | "fix" | "done"; title: string; body: string; primary?: Action; secondary?: Action; help?: Term; auto?: true; offline?: true; also?: string[];
   /** a hold another body put on the file (its ban): it leads whatever the party waits on, which goes in lines under it */
   hold?: true;
+  /** the lines of `also` that are the checks' findings left to this party to settle, not what it waits on (next-step.tsx
+   * draws them as such: a check digit to verify read as a wait, by-hand review of 30 November) */
+  settle?: string[];
   /** the collecting bank's step it is, on its collection's step list (bank-card.ts collectionStepList): while that step
    * is in hand, the list leads the page with it, and the step isn't said a second time above it (file-page.ts) */
   step?: "agree" | "docs" | "present" | "settle" | "draft" | "remit";
@@ -405,13 +408,13 @@ export function planFor(s: Shipment, me: Me, now: number, words: Words): Plan {
     const ask = words.tx(`If the change was agreed with ${sup}, confirm it; if not, ask for a corrected commercial invoice.`, `Если изменение согласовано с компанией ${sup}, подтвердите его; если нет, запросите исправленный коммерческий инвойс.`);
     p = p.tone === "wait" && !p.hold
       ? { tone: "do", title, body: `${noStop(words.L(priced.detail))}. ${ask}`, primary: { kind: "link", href: "#documents", label: words.tx("Review the prices", "Проверить цены") }, also: [read(p.title), ...(p.also ?? [])] }
-      : { ...p, also: [...(p.also ?? []), read(`${title}: ${noStop(words.L(priced.detail))}. ${ask}`)] };
+      : ((x) => ({ ...p, also: [...(p.also ?? []), x], settle: [...(p.settle ?? []), x] }))(read(`${title}: ${noStop(words.L(priced.detail))}. ${ask}`));
   }
   // the rest of what the checks leave this party to settle, never a hold: said under its step as the prices are (manual
   // run E1: the invoice's origin sat in the checks alone, and the codes that differ from the file's still did)
   for (const f of flags) {
     const line = f.kind === "price" ? undefined : flagLine(f);
-    if (line) p = { ...p, also: [...(p.also ?? []), read(inLang(words.tx, line, { st: me.st, s }))] };
+    if (line) { const x = read(inLang(words.tx, line, { st: me.st, s })); p = { ...p, also: [...(p.also ?? []), x], settle: [...(p.settle ?? []), x] }; }
   }
   const body = leadSaysOnce(s, me, p, words.lang, now);
   return { ...p, title: read(p.title), body: read(body), ...(p.body.trim() && !body.trim() ? { below: true as const } : {}) };

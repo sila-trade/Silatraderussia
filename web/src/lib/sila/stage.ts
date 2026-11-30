@@ -28,6 +28,9 @@ export const orderAnswered = (s: Pick<Shipment, "order">) => !!s.order;
 
 /** The brokerage the file waits for: one the importer invited, or its own broker asked to take the shipment on. */
 export const brokerAwaited = (s: Pick<Shipment, "awaitingBroker">) => s.awaitingBroker;
+/** The broker whose appointment ended while it had the file or the file waited for it, and when: until another has it. */
+export const brokerLeft = (s: Pick<Shipment, "broker" | "brokerLeft">): { org: string; at: string } | undefined =>
+  (s.broker || !s.brokerLeft ? undefined : { org: s.brokerLeft.org, at: s.brokerLeft.at });
 /** When the importer, its appointment signed, asked its broker to take the shipment on. */
 export const brokerAskedOn = (s: Pick<Shipment, "brokerAskedAt">) => s.brokerAskedAt;
 /** The last brokerage asked that declined the shipment, with its reason, until another broker has it. */

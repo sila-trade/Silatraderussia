@@ -5863,7 +5863,7 @@ function brokerOff(st: State, importer: string, broker: string) {
   // as the files it took are; manual run E2, the brokerage ended it while a file waited for it, which lost its broker
   // with nothing on the file or to the importer)
   for (const s of st.shipments.filter((x) => x.importer === importer && x.awaitingBroker === broker && x.broker !== broker && !x.cancelled && !isDeclared(x))) {
-    delete s.awaitingBroker; delete s.brokerAskedAt;
+    delete s.awaitingBroker; delete s.brokerAskedAt; s.brokerLeft = { org: broker, at: now() };
     addEvent(s, now(), renderBi(msg("history.brokerOff.asked", { broker: { org: broker } }), { st }), b("Sila", "Sila"));
     notify(st, "trade", importer, msg("notice.brokerOff.1", { file: { code: `${s.id}` } }),
       msg("notice.brokerOff.2", { broker: { org: broker, owns: true } }), fileHref("trade", s.id), { mail: "update" });
@@ -5873,7 +5873,7 @@ function brokerOff(st: State, importer: string, broker: string) {
       if (it.type === "MANDATE") { it.state = "to_submit"; delete it.doc; }
       else if (it.owner === broker && isOpen(it)) it.owner = importer;
     }
-    delete s.broker;
+    delete s.broker; s.brokerLeft = { org: broker, at: now() };
     addEvent(s, now(), renderBi(msg("history.brokerOff.1", { broker: { org: broker } }), { st }), b("Sila", "Sila"));
     // the declaration its people prepared was an act under the appointment: it doesn't pass to the next broker, which
     // is appointed as the first was and prepares its own (History keeps who prepared this one)

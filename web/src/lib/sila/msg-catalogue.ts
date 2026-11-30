@@ -2421,6 +2421,7 @@ export const MESSAGES = {
   "fileWords.brokerLineWords.1": { en: "{awaited}, asked", ru: "{awaited}: запрошено", p: { awaited: "text" }, moved: true },
   "fileWords.brokerLineWords.2": { en: "{awaited}, registered: sign its appointment", ru: "{awaited}: зарегистрирован — подпишите назначение", p: { awaited: "text" }, moved: true },
   "fileWords.brokerLineWords.3": { en: "{awaited}, invited: waiting for it to register", ru: "{awaited}: приглашен — ожидается регистрация", p: { awaited: "text" }, moved: true },
+  "fileWords.brokerLineWords.5": { en: "{n}'s appointment ended on {at}: choose another broker", ru: "Договор с {n} прекращен {at}: выберите другого таможенного представителя", p: { n: "text", at: "date" } },
   "fileWords.brokerLineWords.4": { en: "{n}, asked: the file goes to it once it accepts", ru: "{n}: запрошено — досье поступит к нему после принятия", p: { n: "text" }, moved: true },
   "fileWords.brokerModalWords.1": { en: "Change the broker for shipment {id}", ru: "Сменить таможенного представителя по поставке {id}", p: { id: "code" } },
   "fileWords.brokerModalWords.2": { en: "Broker for shipment {id}", ru: "Таможенный представитель по поставке {id}", p: { id: "code" } },

@@ -14,7 +14,7 @@ import { partyLabel } from "./plan";
 import { commercialSet, seesDoc, usersOf } from "./view";
 import type { ChecklistItem, Doc, DocType, Shipment, State } from "./types";
 import { fileTitle } from "./titles";
-import { brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, namedBroker, orderAnswer, orderChange } from "./stage";
+import { brokerAwaited, brokerLeft, clearanceNaming, clearanceOf, clearanceParty, namedBroker, orderAnswer, orderChange } from "./stage";
 import { amendmentOf, amendmentState, cancelOutcome, creditCancelled, holdingBank } from "./money";
 
 // What the importer's (and its broker's) view of a file says (file-view.tsx), as functions of the file and of who reads
@@ -174,6 +174,10 @@ export function brokerLineWords(st: Pick<State, "orgs">, s: Shipment, asked: boo
   }
   // the clearance left to another party, which names the broker
   if (clearanceOf(s) && !clearanceNaming(s)) return b(`${byName.en} names it`, `Указывает ${ruOf(byName)}`);
+  // (the broker whose appointment ended: the file was in its hands, "not chosen yet" read as if none ever was; by-hand
+  // review of 30 November)
+  const left = brokerLeft(s);
+  if (left) return fragment(msg("fileWords.brokerLineWords.5", { n: { text: short(st, left.org) }, at: { date: left.at } }));
   return b("Not chosen yet", "Еще не выбран");
 }
 /** Another broker asked to take the file on: it goes to that one once it accepts. */

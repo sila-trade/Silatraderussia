@@ -100,6 +100,8 @@ export function partyFilePage(st: State, s: Shipment, org: string, a: Actor, lea
   // (a party on its link's page: what it is asked for, unless its order waits on its answer or it declined it)
   const asked = own ? undefined : askedList(st, s, org, now);
   const ordering = org === s.exporter && canAcceptOrder(s, a);
+  // (and a change to its order to answer: the change itself, in the step's place, as the order is)
+  const changing = !own && !ordering && org === s.exporter && !!orderChangeToAnswer(s, a);
   const first = presentsFirst(st, s, org, asked), present = presentBlock(st, s, org, a, now);
   const register = opts.register ?? mustRegister(st, s, org);
   const head = o && !own ? linkHeadWords(st, s, o, { from: opts.from, space: bankSpace(st, s, org), now }) : undefined;
@@ -114,12 +116,13 @@ export function partyFilePage(st: State, s: Shipment, org: string, a: Actor, lea
   // (the credit's cancellation to answer, to whoever answers it: the importer, the seller, the bank that issued it)
   const cancelling = !!creditCancelOf(s) && !cancelOutcome(s) && (org === s.importer || org === s.exporter || org === st.docs[creditOf(st, s)?.doc ?? ""]?.submittedBy);
   const blocks: PageBlock[] = [
-    // (the supplier with the order unanswered reads the order itself in its place: party-screen.tsx draws it on top)
-    { id: "the step leading the page", shown: !!lead && !led && !ordering, title: lead?.title, line: lead?.body },
+    // (the supplier with the order, or a change to it, unanswered reads it in the step's place: party-screen.tsx draws it on
+    // top; the step and the card under it led with two dark buttons for one answer, by-hand review of 30 November)
+    { id: "the step leading the page", shown: !!lead && !led && !ordering && !changing, title: lead?.title, line: lead?.body },
     ...(led ? [steplist] : []),
     cameInBlock(st, s, a),
     card("the order to answer", !own && org === s.exporter, () => orderAnswerCard(st, s)),
-    card("the order change", !own && org === s.exporter && !!orderChangeToAnswer(s, a), () => orderChangeCard(st, s, a)),
+    card("the order change", changing, () => orderChangeCard(st, s, a)),
     card("the credit's cancellation", !own, () => cancelling ? creditCancelWords(st, s, org) : undefined),
     comingBlock(st, s, org),
     ...(led ? [] : [steplist]),

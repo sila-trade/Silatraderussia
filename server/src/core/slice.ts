@@ -173,7 +173,7 @@ export class Slice {
     await this.rows("mandates", "importer = any($1)", [importers]);
     await this.rows("papers", "org = any($1)", [importers]);
     const orgs = files.flatMap((s) => [
-      ...[s.importer, s.exporter, s.forwarder, s.agent, s.broker, s.line, s.bank, s.bankHold?.bank, s.awaitingBroker, s.createdBy, s.bl?.issuer, s.bl?.shipper, s.bl?.consignee, s.clearance?.by].filter((x): x is string => !!x),
+      ...[s.importer, s.exporter, s.forwarder, s.agent, s.broker, s.line, s.bank, s.bankHold?.bank, s.awaitingBroker, s.createdBy, s.bl?.issuer, s.bl?.shipper, s.bl?.consignee, s.clearance?.by, s.brokerLeft?.org].filter((x): x is string => !!x),
       ...Object.keys(s.agencies ?? {}),
     ]);
     // (an eBL's carrier and holder too: its surrender goes to the carrier where its agent isn't on Sila, parties.ts surrenderee)
