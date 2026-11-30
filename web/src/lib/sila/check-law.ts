@@ -31,7 +31,7 @@ export const CHECK_LAW: Record<string, { rule: Bi; cite: Cite[]; practice?: Bi }
     cite: cite("eaeu-customs-code", "39", "40") },
   declared: { rule: b("The invoice, and the packing list and certificate of origin where the file has them, list the goods the file declares.", "Инвойс, а также упаковочный лист и сертификат о происхождении, если они есть в досье, перечисляют товары, заявленные в досье."),
     cite: cite("eaeu-customs-code", "106", "108") },
-  terms: { rule: b("The invoice states the Incoterms rule the file is opened on.", "В инвойсе указано правило Инкотермс, на котором открыто досье."),
+  terms: { rule: b("The invoice states the Incoterms rule the file is opened on.", "В инвойсе указаны условия поставки (Инкотермс), на которых открыто досье."),
     cite: [...cite("eaeu-customs-code", "108"), ...cite("icc-incoterms-2020")] },
   // (the manifest names the port the goods are discharged at, and goods are brought to the customs office there: by sea
   // and by land, the first customs office they reach; manual run 8, M122)

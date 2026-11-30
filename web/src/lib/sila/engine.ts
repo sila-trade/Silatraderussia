@@ -385,11 +385,11 @@ export function permitsFor(l: TnvedLine): Bi[] {
 
 /** The proforma invoice, by how the goods are paid for: what the importer does against it. */
 const PROFORMA_NOTE: Partial<Record<Payment, Bi>> = {
-  lc: { en: "The goods, quantities, prices, the Incoterm and the payment term: the importer applies for its letter of credit against it", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: по нему импортер открывает аккредитив" },
-  advance: { en: "The goods, quantities, prices, the Incoterm and the payment term: the importer pays in advance against it", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: по нему импортер платит авансом" },
+  lc: { en: "The goods, quantities, prices, the Incoterm and the payment term: the importer applies for its letter of credit against it", ru: "Товары, количества, цены, условия поставки (Инкотермс) и условия оплаты: по нему импортер открывает аккредитив" },
+  advance: { en: "The goods, quantities, prices, the Incoterm and the payment term: the importer pays in advance against it", ru: "Товары, количества, цены, условия поставки (Инкотермс) и условия оплаты: по нему импортер платит авансом" },
   // (whose terms: the sale's, these; manual run M2, F28)
-  cad: { en: "The goods, quantities, prices, the Incoterm and the payment term: the documents are then collected through the banks under these terms", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: затем документы инкассируются через банки на этих условиях" },
-  open: { en: "The goods, quantities, prices, the Incoterm and the payment term: the sale's terms, on which the supplier ships and is paid later", ru: "Товары, количества, цены, правило Инкотермс и условие оплаты: условия сделки, на которых поставщик отгружает и получает оплату позже" },
+  cad: { en: "The goods, quantities, prices, the Incoterm and the payment term: the documents are then collected through the banks under these terms", ru: "Товары, количества, цены, условия поставки (Инкотермс) и условия оплаты: затем документы инкассируются через банки на этих условиях" },
+  open: { en: "The goods, quantities, prices, the Incoterm and the payment term: the sale's terms, on which the supplier ships and is paid later", ru: "Товары, количества, цены, условия поставки (Инкотермс) и условия оплаты: условия сделки, на которых поставщик отгружает и получает оплату позже" },
 };
 const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the goods are delivered to the consignee it names, the Russian importer, without an original. Shows the on-board note", ru: "Не товарораспорядительный и не оборотный документ: товары выдаются названному в нем грузополучателю, российскому импортеру, без оригинала. Содержит отметку о погрузке на борт" };
 /** A rule's note as it reads on a file: the note of the requirement its goods meet, where only one does (askedHere); the
@@ -2629,7 +2629,7 @@ function exportCheck(st: Pick<State, "docs">, s: Shipment, inv?: Doc): Check | u
   const [ec, ic] = [g.doc.currency ?? s.currency, g.inv.currency ?? s.currency];
   const values = g.valued ? renderBi(msg("engine.exportCheck.2", { value: { money: total, currency: g.doc.currency }, export: { code: `${g.rules.export}` } }))
     : g.rules.invoice ? renderBi(msg("engine.exportCheck.3", { ec: { code: `${ec}` }, ic: { code: `${ic}` } }))
-      : b(". The invoice states no Incoterms rule, so the values are not compared", ". В инвойсе не указано правило Инкотермс, поэтому стоимости не сравниваются");
+      : b(". The invoice states no Incoterms rule, so the values are not compared", ". В инвойсе не указаны условия поставки (Инкотермс), поэтому стоимости не сравниваются");
   return { key: "export", label, state: "pass", docs: [g.doc.id, inv.id],
     detail: fragment(msg("engine.exportCheck.4", { doc: { docType: "EXPORTDECL" }, from: { text: from, owns: true }, number: { code: `${g.doc.number}` }, values: { text: values } })) };
 }
