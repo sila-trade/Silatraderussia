@@ -22,7 +22,7 @@ const out = [];
   const file = (name, tag) => { const f = path.join(OUT, name); fs.writeFileSync(f, PDF(tag)); return f; };
 
   const browser = await chromium.launch();
-  const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => { try { localStorage.setItem("lang", "en"); } catch {} }); return p; };
+  const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => { try { localStorage.setItem("lang", "ru"); } catch {} }); return p; };
   const main = (p) => p.locator("main").innerText();
   const signHere = (p, secret, button = /^Sign/) => kcSign(p, secret, button);
   const until = async (p, f, ms = 12000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { last = (await (await p.request.get(`${B}/api/state`, { headers: p.link ? { "x-sila-link": p.link } : {} })).json()).state; if (last && f(last)) return last; await p.waitForTimeout(400); } return last; };

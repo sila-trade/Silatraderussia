@@ -30,7 +30,7 @@ const PW2 = "dalprodukt-compass-2026-r";
   };
   const count = async (to) => (await mails(to)).length;
   const local = (url) => (url ?? "").replace(/^https?:\/\/[^/]+/, B);
-  const page = async (lang = "en") => {
+  const page = async (lang = "ru") => {
     const c = await browser.newContext({ viewport: { width: 1360, height: 900 } });
     await c.addInitScript((l) => localStorage.setItem("lang", l), lang);
     const p = await c.newPage();

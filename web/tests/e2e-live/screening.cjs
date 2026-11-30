@@ -32,7 +32,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
   await new Promise((r) => mirror.listen(PORT, "127.0.0.1", r));
 
   const browser = await chromium.launch();
-  const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => localStorage.setItem("lang", "en")); return p; };
+  const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => localStorage.setItem("lang", "ru")); return p; };
   const login = (p, email, home) => kc.signIn(p, email, PW, home);
   const signHere = (p, button) => kc.signHere(p, PW, button);
   const tab = async (p, name) => { await p.getByRole("tab", { name: T(new RegExp(`^${name}`))}).click(); await p.waitForTimeout(400); };

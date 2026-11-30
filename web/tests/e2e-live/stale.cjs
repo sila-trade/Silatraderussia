@@ -17,7 +17,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   const page = async (email, cut) => {
     const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage();
     p.on("pageerror", (e) => errs.push(e.message));
-    await c.addInitScript(() => localStorage.setItem("lang", "en"));
+    await c.addInitScript(() => localStorage.setItem("lang", "ru"));
     if (cut) await c.route("**/api/events**", (x) => x.abort());
     await p.goto(`${B}/login/`); await keycloak(p, email, PW);
     await p.waitForURL(/\/trade\/$/, { timeout: 20000 }); await p.waitForTimeout(1000);

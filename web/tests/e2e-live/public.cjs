@@ -55,7 +55,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
 
   // ---- a new password, from the sign-in page's link
   {
-    const p = await page("en");
+    const p = await page("ru");
     await p.goto(`${B}/login/`); await p.waitForTimeout(800);
     const forgot = p.getByRole("link", { name: T(/Forgot|new password/i) }).first();
     ok(await forgot.count() > 0, "the sign-in page links to setting a new password");
@@ -72,11 +72,11 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
     await p.fill("#again", "harbour-lantern-2026-k");
     await p.getByRole("button", { name: T(/^Save/) }).click(); await p.waitForTimeout(1500);
     ok(T(/Password changed/).test(await p.locator("main").innerText()), "the new password is set");
-    const again = await page("en");
+    const again = await page("ru");
     await again.goto(`${B}/login/`); await keycloak(again, "d.volkov@gorizont-trade.ru", "harbour-lantern-2026-k");
     await again.waitForURL(/\/trade\/$/, { timeout: 20000 }).catch(() => {});
     ok(/\/trade\/$/.test(again.url()), "and signs Dmitry in to his workspace");
-    const used = await page("en");
+    const used = await page("ru");
     await used.goto(link); await used.waitForTimeout(800);
     await used.fill("#password", "quay-cedar-2026-w"); await used.fill("#again", "quay-cedar-2026-w");
     await used.getByRole("button", { name: T(/^Save/) }).click(); await used.waitForTimeout(1200);
@@ -87,14 +87,14 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
 
   // ---- an officer asks to join customs from a head's link
   {
-    const head = await page("en");
+    const head = await page("ru");
     await head.goto(`${B}/login/`); await keycloak(head, "m.petrov@customs.gov.ru", PW);
     await head.waitForURL(/\/customs\//, { timeout: 20000 }); await head.waitForTimeout(800);
     await head.goto(`${B}/customs/officers/`); await head.waitForTimeout(1500);
     await head.getByRole("button", { name: T("Make the link") }).click(); await head.waitForTimeout(1500);
     const url = (await (await head.request.get(`${B}/api/customs/join-link`)).json()).url?.replace(/^https?:\/\/[^/]+/, B);
     ok(/\/join\/\?t=/.test(url ?? ""), "the head makes a link for colleagues to ask to join");
-    const officer = await page("en");
+    const officer = await page("ru");
     await officer.goto(url); await officer.waitForTimeout(1200);
     const joinText = await officer.locator("main").innerText();
     ok(T(/Ask to join .+ on Sila/).test(joinText) && !T(/^On Sila\./m).test(joinText), "the colleague opens it: asking to join customs on Sila, in one heading");

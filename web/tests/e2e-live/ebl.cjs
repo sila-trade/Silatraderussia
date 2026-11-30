@@ -94,7 +94,7 @@ const checksum = (v) => sha(canonical(v));
   // ---- Gorizont finds it, attaches it to its file, and sends it on to a bank on the stand-in platform
   const browser = await chromium.launch();
   const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const imp = await c.newPage(); imp.on("pageerror", (e) => errs.push(e.message));
-  await c.addInitScript(() => localStorage.setItem("lang", "en"));
+  await c.addInitScript(() => localStorage.setItem("lang", "ru"));
   await kc.signIn(imp, "sokolova@gorizonttrade.ru", PW, /\/trade\/$/);
   // her passkey, added on Keycloak's own page: Chromium's virtual authenticator stands in for her laptop's fingerprint
   // reader, and the name it asks for is the one she types

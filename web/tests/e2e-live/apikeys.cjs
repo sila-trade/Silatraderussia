@@ -12,7 +12,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "demo", password: PW }) });
   ok(reset.ok, "the demo database is reset");
   const browser = await chromium.launch();
-  const page = async (lang = "en", viewport = { width: 1360, height: 900 }) => {
+  const page = async (lang = "ru", viewport = { width: 1360, height: 900 }) => {
     const c = await browser.newContext({ viewport }); const p = await c.newPage();
     p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript((l) => { try { localStorage.setItem("lang", l); } catch {} }, lang); return p;
   };

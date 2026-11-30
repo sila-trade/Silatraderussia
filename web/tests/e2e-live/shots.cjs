@@ -80,6 +80,8 @@ function keep(p, who, why) {
         turn("ru"); await new Promise((r) => setTimeout(r, 450));
         return t;
       }).catch(() => "");
+      // (and Russian again whatever happened meanwhile: a page that moved while it read in English keeps no choice)
+      await p.evaluate(() => { localStorage.removeItem("lang"); window.dispatchEvent(new Event("sila-lang")); }).catch(() => {});
       if (en) {
         fs.writeFileSync(path.join(DIR, f.replace(/\.png$/, ".en.txt")), en);
         const ru = russianIn(en);

@@ -199,7 +199,8 @@ async function start() {
     if (process.env.AUDIT) require(process.env.AUDIT)(p, who ?? "page");
     if (process.env.SHOTS) require("./shots.cjs").watch(p, who ?? "page");
     p.on("pageerror", (e) => errs.push(`${who ?? "page"}: ${e.message}`));
-    await c.addInitScript((lang) => { try { localStorage.setItem("lang", lang); } catch {} }, opts.lang ?? "en");
+    // (each browser starts in Russian, the language Sila opens in; a choice the person makes from the language menu stays)
+    await c.addInitScript((lang) => { try { if (!localStorage.getItem("lang")) localStorage.setItem("lang", lang); } catch {} }, opts.lang ?? "ru");
     // any refusal a person reads ("Not done: …", components/live.tsx) is a screen that offered what Sila won't do: the run
     // fails with its text, wherever the script was (the owner, 31 October: errors surfaced, not met by people)
     await c.exposeFunction("__silaRefused", (m) => { refused.push(`${who ?? "page"}: ${m}`); if (process.env.TRACE) console.error(`REFUSED ${who}: ${m}`); });
