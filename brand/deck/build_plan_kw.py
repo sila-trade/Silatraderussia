@@ -85,10 +85,10 @@ slide(at(120, 64, 1180, COVER_TEXT), hero="cover-film.jpg")
 # ================================================================================================= 2 summary
 EXEC = [
     ("Sila is a trade and customs platform.", "It puts everyone around a shipment into a unified digital environment: importers, exporters, forwarders, shipping agents, brokers, banks, customs and the approving agencies. Each document is sent once by its source, checked, and used by every party that needs it. Customs and the agencies see each import at or before departure, so they plan their inspections and tests before the goods arrive."),
-    ("The problem.", "Kuwait imports about KD 11.7bn a year, and the documents behind it travel as copies by e-mail, WhatsApp and courier. Customs sees most files only at the declaration, after the goods have landed, on scans nobody verifies with their issuers."),
+    ("The problem.", "Kuwait imports about KD 11.7bn a year, and the documents behind it travel as copies by e-mail, WhatsApp and courier: 96 hours of document work per import, against 3.4 in high-income OECD economies, and last in the GCC on the World Bank&#39;s logistics index. Customs sees most files only at the declaration, after the goods have landed, on scans nobody verifies with their issuers: about KD 240m of duty a year is assessed on them, and KD 2.6bn of imports enter duty free on certificates nobody checks."),
     ("For importers.", "Every document of a shipment in one file, from the party that issues it; errors fixed by their senders while the goods are at sea; PAFN and PAI certificates in place before arrival, so no goods wait in port for a document; declarations right the first time."),
     ("For brokers.", "Each party sends its own documents into the client&#39;s file, and Sila chases whoever is late; the declaration&#39;s values come ready from documents their senders confirmed, with nothing retyped; errors go back to their sender before the broker declares in the customs system."),
-    ("For the state.", "Undervalued invoices and unbacked duty-free claims found before release, each with the duty at stake, on about KD 240m of customs revenue and KD 2.6bn of duty-free imports a year; inspections planned before arrival, and data for planning and trade policy."),
+    ("For the state.", "Undervalued invoices and unbacked duty-free claims found before release, each with the duty at stake; inspections planned before arrival, and data for planning and trade policy."),
     ("The economics.", f"Sila is free for everyone in Kuwait until 2027, when a customs instruction makes it the mandatory pre-arrival system, as CargoX is in Egypt: a filing fee on every import, paid by the foreign exporter. Sila files declarations itself, half of all from 2028, at today&#39;s lowest broker fees, and from 2030 maintains and supports Kuwait&#39;s new customs system. Revenue grows from {kd(REV[2027])} in 2027 to {kd(REV[2035])} in 2035."),
 ]
 slide(f"""
@@ -100,13 +100,13 @@ slide(f"""
  {tile("Up to KD 30m", "more duty a year, at the 13% rise Egypt reported; each 1% is KD 2.4m", SEA)}
  {tile(kd(REV[2035]), f"Sila&#39;s revenue in 2035, from {kd(REV[2027])} in 2027")}
 </div>
-""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files: Sila’s Kuwait market study, estimated from containers (KPA), air cargo (DGCA) and trucks, as KGAC publishes no count. Customs revenue: about KD 240m a year, Ministry of Finance via Times Kuwait (3 Apr 2024). Duty-free imports: UN Comtrade, Kuwait 2024. Egypt: WCO News 99 (2022). Revenue: slide 29.")
+""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files: Sila’s Kuwait market study, estimated from containers (KPA), air cargo (DGCA) and trucks, as KGAC publishes no count. Customs revenue: about KD 240m a year, Ministry of Finance via Times Kuwait (3 Apr 2024). Duty-free imports: UN Comtrade, Kuwait 2024. Egypt: WCO News 99 (2022). Document work: World Bank, Doing Business 2020, Kuwait (2019 data). Logistics: World Bank, Logistics Performance Index 2023. Revenue: slide 29.")
 
 # ================================================================================================= 3 the market
 FLOW = [("package", "The supplier", "e-mails or WhatsApps the invoice and packing list; a chamber of commerce legalises the invoice and certificate of origin"),
         ("ship", "The carrier", "issues the bill of lading to the shipper; under a credit the originals travel through the banks"),
         ("landmark", "The importer", "sends copies on to its bank for a credit or a collection"),
-        ("file-check", "The customs broker", "receives scans and retypes them into the customs system for the declaration")]
+        ("file-check", "The customs broker", "receives scans and retypes them into the customs system")]
 WHO = [("file-check", "300–800", "customs broker offices"), ("anchor", "14", "shipping agents approved by KPA"),
        ("landmark", "20", "banks: 9 Kuwaiti and 11 foreign branches"), ("flask-conical", "16", "authorities that approve imports")]
 slide(f"""
@@ -114,7 +114,7 @@ slide(f"""
 <div style="position:absolute;left:120px;top:196px;width:1680px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
  {stat("KD 11.7bn", "Imports, 2024", "About KD 13.0bn in 2025")}
  {stat("≈ 490k", "Import files a year", "Sea 195k · air 125k · land 170k")}
- {stat("895,963 TEU", "Containers at Kuwait’s ports, 2024", "Shuwaikh 613k · Shuaiba 283k")}
+ {stat("96 hours", "Of document work per import", "3.4 hours in high-income OECD economies")}
  {stat("KD 240m", "Customs revenue a year", "KD 201m in ten months of 2023/24")}
 </div>
 {at(120, 452, 1000, f'<div class="card" style="padding:34px 36px;height:452px;display:flex;flex-direction:column"><div class="h3">How a shipment’s documents travel today</div>'
@@ -123,7 +123,7 @@ slide(f"""
 {at(1160, 452, 640, f'<div class="card" style="padding:34px 36px;height:452px;display:flex;flex-direction:column;justify-content:space-between"><div class="h3">Who works with the documents</div>'
     + "".join(f'<div class="row" style="align-items:center;gap:18px">{bubble(i, 52)}<div><span style="font-size:24px;font-weight:600;color:{NAVY}">{a}</span> <span style="font-size:18px;color:{BODY}">{b}</span></div></div>' for i, a, b in WHO)
     + '</div>')}
-""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files by mode: Sila’s Kuwait market study (KGAC publishes no count; estimated from containers, air tonnage and trucks). Containers: KPA statistics 2024. Customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024). Legalisation: US International Trade Administration, Kuwait Country Commercial Guide (29 Apr 2026). Banks: CBK, banking system structure (30 Sep 2025). Authorities: Kuwait’s customs tariff.")
+""", src="Imports: CSB via Al-Rai (18 Mar 2025) and Times Kuwait. Import files by mode: Sila’s Kuwait market study (KGAC publishes no count; estimated from containers, air tonnage and trucks). Document work: World Bank, Doing Business 2020, Kuwait (2019 data; USD 332 against USD 24 a shipment). Customs revenue: Ministry of Finance via Times Kuwait (3 Apr 2024). Legalisation: US International Trade Administration, Kuwait Country Commercial Guide (29 Apr 2026). Banks: CBK, banking system structure (30 Sep 2025). Authorities: Kuwait’s customs tariff.")
 
 # ================================================================================================= 4 control after arrival
 TODAY_BEFORE = [("mail", "Documents travel by e-mail, WhatsApp and courier", "The supplier&#39;s invoice, the chamber&#39;s certificate of origin, the carrier&#39;s bill of lading, the bank&#39;s credit: each party has its own copy; nobody has the full set."),
