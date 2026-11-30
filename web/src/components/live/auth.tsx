@@ -167,7 +167,7 @@ export function AuthPage({ title, sub, children }: { title: string; sub?: string
   const { lang } = useT();
   return (
     <main className="min-h-screen bg-ice text-fg">
-      <header className="border-b border-line bg-white/70 backdrop-blur-xl">
+      <header className="relative z-30 border-b border-line bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-3 px-4 sm:px-8">
           <Link href="/" aria-label="Sila"><Logo lang={lang} size="sm" /></Link>
           <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />

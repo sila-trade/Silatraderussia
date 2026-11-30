@@ -31,7 +31,7 @@ function Inner() {
   const person = org ? Object.values(st.people).find((p) => p.org === org.id && !p.left) : undefined;
   const frame = (body: React.ReactNode) => (
     <main className="min-h-screen bg-ice text-fg">
-      <header className="border-b border-line bg-white/70 backdrop-blur-xl print:hidden">
+      <header className="relative z-30 border-b border-line bg-white/70 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-[60px] max-w-[1180px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
           <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />

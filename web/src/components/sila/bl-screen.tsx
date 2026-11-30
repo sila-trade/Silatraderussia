@@ -73,7 +73,7 @@ export function BlScreen({ token, seat }: { token: string; seat?: Me }) {
   const back = seat && s ? { href: `/trade/shipment/?id=${encodeURIComponent(s.id)}`, label: say(T_BL_SCREEN_UI.backToTheShipment) } : { href: `/request/?t=${token}`, label: say(T_BL_SCREEN_UI.backToTheRequest) };
   const frame = (body: React.ReactNode) => seat ? <div className="min-w-0">{body}</div> : (
     <main className="min-h-screen bg-ice text-fg">
-      <header className="border-b border-line bg-white/70 backdrop-blur-xl">
+      <header className="relative z-30 border-b border-line bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-[1180px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
           <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />
