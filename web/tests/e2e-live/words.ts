@@ -63,6 +63,8 @@ function written(file: string) {
   // (every source of the web app: the screens' own few words too, the signing drawer's among them)
   const all = (d: string): string[] => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? all(path.join(d, e.name)) : /\.tsx?$/.test(e.name) && !e.name.endsWith(".d.ts") ? [path.join(d, e.name)] : []);
   for (const f of all(path.resolve(CORE, "..")).sort()) written(f);
+  // (and the server's own: the government sources' titles, the e-mails' and PDFs' few words of their own)
+  for (const f of all(path.resolve(CORE, "../../../server/src")).sort()) written(f);
   for (const f of files) {
     const m = await import(path.join(CORE, f)).catch(() => undefined);
     if (!m) continue;

@@ -67,7 +67,7 @@ let t;
 
   // ---- the next shipment, opened under the same credit
   const b = await openFile(/Ningbo Brightway/, async () => {
-    const under = col.getByRole("button", { name: T(/^Under letter of credit BB-ILC-26-007731/) });
+    const under = col.getByRole("button").filter({ hasText: K("msg-catalogue.MESSAGES.goods.dealMeansWords.20") }).filter({ hasText: "BB-ILC-26-007731" });
     ok(await under.count() > 0 && T(/it allows partial shipments/).test(await under.first().innerText()), `under a credit, the opening offers the one already issued on ${a} (${(await main(col)).split("\n").filter((l) => /letter of credit/i.test(l)).slice(0, 3).join(" / ")})`);
     await under.first().click(); await col.waitForTimeout(300);
     ok(T(/A further shipment under letter of credit BB-ILC-26-007731: no proforma invoice/).test(await main(col)), "chosen, the form says what it means: no proforma, the supplier asked at once, what the other files drew comes off the credit");
