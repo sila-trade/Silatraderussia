@@ -1822,6 +1822,9 @@ function askedAtOnce() {
 function handsOver() {
   const s = file(), to = { name: "Ningbo Ocean Link Logistics", email: "ops@oceanlink.example", country: s.origin.country };
   if (!s.exporter || turned) return;
+  // (its documents are asked once it accepts the order, as the order says: it reads the order and accepts it first; a
+  // supplier that hasn't answered hands nothing over, policy.ts offOrder)
+  if ((pace === "seller-forwarder" || pace === "hands-some") && rules.canAcceptOrder(s, actor(s.exporter))) ofItsOwn(s.exporter, "reads the order and accepts it", () => COMMANDS.answerOrder(st, actor(s.exporter!), id, true));
   if (pace === "seller-forwarder") ofItsOwn(s.exporter, "hands its documents to its forwarder", () => COMMANDS.handOver(st, actor(s.exporter!), id, to));
   if (pace === "hands-some") {
     const own = s.checklist.filter((i) => i.owner === s.exporter && handable(s, i) && isOpen(i) && !i.doc);

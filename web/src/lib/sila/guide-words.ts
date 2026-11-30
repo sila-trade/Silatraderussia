@@ -11,7 +11,7 @@ import { laterWords, notYet } from "./item-words";
 import { govName } from "./law";
 import { UNNAMED_AGENT, type Step } from "./process";
 import type { ChecklistItem, Shipment, State } from "./types";
-import { docIn, fromQuestion, rowQuestion, toAskOf } from "./rows";
+import { docIn, fromQuestion, rowDocId, rowQuestion, toAskOf } from "./rows";
 import { brokerAwaited } from "./stage";
 import { actsOf, adviceOf, bankReleaseOf, collectingAnswer, maturityAnswer, presentedOn, replacementOf } from "./money";
 
@@ -77,6 +77,10 @@ export function guideItemLine(st: State, s: Shipment, it: ChecklistItem, org: st
     if (!(wait && !from && said?.before.has(when.en))) parts.push(when);
     if (wait && !from) said?.here.add(when.en);
   }
+  // (the reader's own transfer, gone to an account other than the proforma's: the mark of a payment diverted by a forged
+  // e-mail, said on its row where the reader looks, not only among the checks; by-hand review of 30 November)
+  const diverted = docIn(it) && it.owner === org ? s.checks.find((c) => c.key === "transfer" && c.state === "warn" && c.docs.includes(rowDocId(it) ?? "")) : undefined;
+  if (diverted) parts.push(b(upperFirst(diverted.detail.en), upperFirst(ruOf(diverted.detail))));
   const shown = parts.filter((x) => x.en);
   return shown.length ? b(shown.map((x) => x.en).join(" · "), shown.map((x) => ruOf(x)).join(" · ")) : undefined;
 }

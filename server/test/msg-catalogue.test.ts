@@ -289,7 +289,6 @@ describe("every count from the catalogue", () => {
       ["lead.planOf.255", "bank.sendOriginalsWords.3"],
       ["lead.planOf.258", "bank.sendOriginalsWords.2"],
       ["lead.planOf.266", "lead.planOf.505"],
-      ["lead.planOf.281", "bank.setAtBankWords.4"],
       ["lead.planOf.333", "bank.collectionStepsWords.25"],
       ["lead.planOf.358", "bank.sendAdviceWords.4"],
       ["lead.planOf.453", "lead.planOf.809"],

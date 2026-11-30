@@ -2154,8 +2154,6 @@ export const MESSAGES = {
   "bank.onSilaWords.1": { en: "Not yet: works from the link {importer} sends it", ru: "Пока нет: работает по ссылке, которую направит {importer}", p: { importer: "text" }, moved: true },
   "bank.setAtBankWords.1": { en: "Present it to {bank}, {imp} bank for this credit.", ru: "Представьте его в {bank}, банк {imp} по этому аккредитиву.", p: { bank: "text", imp: "text" }, moved: true },
   "bank.setAtBankWords.2": { en: "Send it for collection to {bank}, {imp} bank for this collection.", ru: "Направьте его на инкассо в {bank}, банк {imp} по этому инкассо.", p: { bank: "text", imp: "text" }, moved: true },
-  "bank.setAtBankWords.3": { en: "{imp} waives the discrepancies", ru: "{imp} принимает расхождения", p: { imp: "text" }, moved: true },
-  "bank.setAtBankWords.4": { en: "{imp} doesn't waive the discrepancies", ru: "{imp} не принимает расхождения", p: { imp: "text" }, moved: true },
   "bank.setAtBankWords.5": { en: "Sent by {courier}", ru: "Отправлено через {courier}", p: { courier: "code" }, moved: true },
   "bank.setAtBankWords.6": { en: "Replaced by {replacedBy}, presented in its place", ru: "Заменен документом {replacedBy}, представленным вместо него", p: { replacedBy: "code" }, moved: true },
   "bank.setAtBankWords.7": { en: "{seller} instruction", ru: "Указание {seller}", p: { seller: "text" }, moved: true },

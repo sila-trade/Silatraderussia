@@ -152,10 +152,11 @@ export function setAtBankWords(st: Readable, s: Shipment, set: BankSet, org: str
       // (and the party an act names reads itself as "you": "documents released to you", "returned to you", as its
       // e-mail says it; the importer's page read "released to the importer", audit of 15 November)
       : actTo(actName(s, x.kind, all.slice(0, i + 1)), org === s.importer ? "importer" : org === set.org ? "seller" : undefined)),
-    // (the applicant's own answer, read by it, is its own: "You waive", the full walks of 10 November)
+    // (the applicant's own answer, read by it, is its own: "You waived", the full walks of 10 November; a past act among
+    // the set's record, as the step says it: "… waived the discrepancies", by-hand review of 30 November)
     waiver: waiverOf(set) ? (org === s.importer
-      ? waives(set) ? b("You waive the discrepancies", "Вы отказываетесь от возражений по расхождениям") : b("You don't waive the discrepancies", "Вы не отказываетесь от возражений по расхождениям")
-      : waives(set) ? renderBi(msg("bank.setAtBankWords.3", { imp: { text: imp } })) : renderBi(msg("bank.setAtBankWords.4", { imp: { text: imp } }))) : undefined,
+      ? waives(set) ? b("You waived the discrepancies", "Вы отказались от претензий по расхождениям") : b("You didn't waive the discrepancies", "Вы не отказались от претензий по расхождениям")
+      : ((k: "lead.planOf.279" | "lead.planOf.281") => b(renderBi(msg(k, { name: { code: imp.en } })).en, ruOf(renderBi(msg(k, { name: { code: ruOf(imp) } })))))(waives(set) ? "lead.planOf.279" : "lead.planOf.281")) : undefined,
     shortSent: shortSent(set) ? renderBi(msg("bank.setAtBankWords.5", { courier: { code: `${shortSent(set)!.courier}` } })) : undefined,
     replaced: replacementOf(set) ? renderBi(msg("bank.setAtBankWords.6", { replacedBy: { code: `${replacementOf(set)}` } })) : undefined,
     instructionBy: instructionOf(set) ? renderBi(msg("bank.setAtBankWords.7", { seller: { text: seller, owns: true } })) : undefined,

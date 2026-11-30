@@ -152,7 +152,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
               </li>
             ))}
           </ul>
-          {doc.type === "INV" && <div className="flex justify-between gap-3 border-t-2 border-line-strong px-3 py-2.5 font-semibold"><span>{say(PAPER_UI.total)} · {doc.incoterm}</span><span className="tabular-nums">{doc.currency} {n(doc.total ?? 0)}</span></div>}
+          {doc.type === "INV" && <div className="flex justify-between gap-3 border-t-2 border-line-strong px-3 py-2.5 font-semibold"><span>{[say(PAPER_UI.total), doc.incoterm].filter(Boolean).join(" · ")}</span><span className="tabular-nums">{doc.currency} {n(doc.total ?? 0)}</span></div>}
           {doc.type === "PL" && <div className="border-t-2 border-line-strong px-3 py-2.5 font-semibold"><div>{say(PAPER_UI.total)}</div><div className="mt-0.5 flex flex-wrap gap-x-1 tabular-nums">{weights(doc.packages ?? 0, doc.netKg ?? 0, doc.grossKg ?? 0)}</div></div>}
         </div>
       )}
@@ -178,7 +178,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
                 </tr>
               ))}
             </tbody>
-            {doc.type === "INV" && <tfoot className="border-t-2 border-line-strong font-semibold"><tr><td className="px-3 py-2.5" colSpan={4}>{say(PAPER_UI.total)} · {doc.incoterm}</td><td className="px-3 py-2.5 text-end tabular-nums">{doc.currency} {n(doc.total ?? 0)}</td></tr></tfoot>}
+            {doc.type === "INV" && <tfoot className="border-t-2 border-line-strong font-semibold"><tr><td className="px-3 py-2.5" colSpan={4}>{[say(PAPER_UI.total), doc.incoterm].filter(Boolean).join(" · ")}</td><td className="px-3 py-2.5 text-end tabular-nums">{doc.currency} {n(doc.total ?? 0)}</td></tr></tfoot>}
             {doc.type === "PL" && <tfoot className="border-t-2 border-line-strong font-semibold"><tr><td className="px-3 py-2.5" colSpan={2}>{say(PAPER_UI.total)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(doc.packages ?? 0)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(doc.netKg ?? 0)}</td><td className="px-3 py-2.5 text-end tabular-nums">{n(doc.grossKg ?? 0)}</td></tr></tfoot>}
           </table>
         </div>

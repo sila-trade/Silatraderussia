@@ -23,7 +23,7 @@
   }
  },
  "composed": {
-  "total": 552,
+  "total": 551,
   "files": {
    "web/src/lib/sila/actions.ts": 71,
    "web/src/lib/sila/plan.ts": 61,
@@ -36,9 +36,9 @@
    "web/src/lib/sila/agency-words.ts": 13,
    "web/src/lib/sila/seed.ts": 12,
    "web/src/lib/sila/acts-words.ts": 11,
-   "web/src/lib/sila/org-words.ts": 11,
    "web/src/lib/sila/filing.ts": 10,
    "web/src/lib/sila/goods-words.ts": 10,
+   "web/src/lib/sila/org-words.ts": 10,
    "web/src/lib/sila/watch-words.ts": 10,
    "web/src/lib/sila/checklist-words.ts": 9,
    "web/src/lib/sila/customs-words.ts": 9,
@@ -107,5 +107,5 @@
   "total": 0,
   "files": {}
  },
- "moved": 2114
+ "moved": 2112
 }

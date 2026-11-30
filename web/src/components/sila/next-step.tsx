@@ -145,7 +145,8 @@ export function NextStep({ s, me, here, onSubmit, onRemind, onMessage, onOpen, o
       </>) : (plan.primary || plan.secondary) && (
         <div className="mt-3.5 flex flex-col gap-2 sm:mt-0 sm:ms-auto sm:shrink-0 sm:flex-row">
           {plan.secondary && (plan.secondary.kind !== "sheet" || onOpen) && button(plan.secondary, false)}
-          {plan.primary && button(plan.primary, true)}
+          {/* (a message is never the step's act, and a finished step has none: nothing more is needed of the reader) */}
+          {plan.primary && button(plan.primary, plan.primary.kind !== "message" && plan.tone !== "done")}
         </div>
       )}
       {sharing && (() => {

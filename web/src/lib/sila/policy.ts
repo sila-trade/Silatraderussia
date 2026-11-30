@@ -363,6 +363,8 @@ export const canDeclineRequest = (s: Shipment, a: Actor) => !!declinableAs(s, a.
 
 /** A supplier that declined the order: the file is no longer its to send to, date or route. */
 export const declinedOrder = (s: Shipment, a: Actor) => a.org === s.exporter && orderAnswer(s) === "declined";
+/** The supplier outside the order: it hasn't answered it yet (its documents are asked once it accepts), or it declined it. */
+export const offOrder = (s: Shipment, a: Actor) => declinedOrder(s, a) || canAcceptOrder(s, a);
 /** Adding a document from the library: anyone on the file. */
 export const canAddDocument = (s: Shipment, a: Actor) => (isLive(s) || onBanksSide(s, a.org)) && isParty(s, a.org) && !declinedOrder(s, a);
 /** Moving the dates: anyone on the file, until the goods are released (filed before arrival, they may come early or late). */
@@ -391,7 +393,7 @@ export const canAskForOrder = (s: Shipment, a: Actor) => !isCancelled(s) && (!is
  * a supplier that declined the order.
  */
 export const canHandOver = (st: St, s: Shipment, a: Actor) => isLive(s) && isParty(s, a.org) && !onImporterSide(s, a.org) && ["trading", "carrier"].includes(st.orgs[a.org]?.kind ?? "")
-  && !handedBy(s, a.org) && !declinedOrder(s, a)
+  && !handedBy(s, a.org) && !offOrder(s, a)
   && s.checklist.some((i) => i.owner === a.org && handable(s, i) && isOpen(i) && !docIn(i));
 /** The companies on the file a party may hand its documents to: the supplier's and carrier's side (the importer and its
  * broker add what they receive outside Sila themselves), never a bank, customs or an agency. */
@@ -404,7 +406,7 @@ export const canNameForwarder = (s: Shipment, a: Actor) => isLive(s) && a.org ==
  * (the mode and the post too), the seller where it contracts the carriage (C and D terms), the forwarder or the line
  * issuing the transport document.
  */
-export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !declinedOrder(s, a)
+export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a)
   && (amends(st, s, a) || (a.org === s.exporter && sellerCarries(s.incoterm)) || (a.org !== s.exporter && (a.org === s.line || s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && i.owner === a.org && !docIn(i)))));
 /**
  * Whoever holds a paper bill's originals, no bank holding title through them, has it released by telex at origin in
