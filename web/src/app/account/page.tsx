@@ -12,6 +12,7 @@ import { accountStepUrl, currentMe, ensureMe, refreshMe, seatOf, subscribeMe } f
 import { Done, Problem, problemText, useSay, useTx } from "@/components/live/auth";
 import { useT } from "@/components/i18n-provider";
 import { Logo } from "@/components/logo";
+import { LangToggle } from "@/components/lang-toggle";
 import { Badge, btn, Card, cx, field, Select } from "@/components/ui";
 import { DeleteAccountCard } from "@/components/sila/close-account";
 import { deviceZoneWords, emailLinkSentWords, emailUntilWords, removePasskeyWords, revokeKeyWords, tooManyKeysWords } from "@/lib/sila/account-words";
@@ -52,6 +53,7 @@ export default function Account() {
       <header className="border-b border-line bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-[880px] items-center gap-3 px-4 sm:px-8">
           <Link href="/" aria-label="Sila"><Logo lang={lang} size="sm" /></Link>
+          <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />
         </div>
       </header>
       <div className="mx-auto max-w-[880px] space-y-5 px-4 pb-16 pt-8 sm:px-8">

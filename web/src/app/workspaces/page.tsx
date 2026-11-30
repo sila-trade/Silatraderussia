@@ -8,6 +8,7 @@ import type { Bi } from "@/lib/i18n";
 import type { Ws } from "@/lib/sila/types";
 import { useT } from "@/components/i18n-provider";
 import { Logo } from "@/components/logo";
+import { LangToggle } from "@/components/lang-toggle";
 import { btn, cx, field, label, Select } from "@/components/ui";
 import { POSTS } from "@/lib/sila/catalog";
 import { PARTY } from "@/lib/sila/parties";
@@ -81,6 +82,7 @@ function Workspaces() {
           <Logo lang={lang} size="sm" />
           <div className="ms-auto flex items-center gap-1">
             <span className="hidden text-[13px] text-muted sm:inline">{lang === "ru" ? "Вы вошли как" : "Signed in as"} <span className="ltr font-mono text-fg">{s.user}</span></span>
+            <LangToggle className="rounded-lg text-muted hover:bg-surface-2" />
             <button onClick={() => void logout().then(() => router.replace("/login/"))}
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-muted hover:bg-surface-2 hover:text-fg">
               <LogOut className="size-4" /><span className="hidden sm:inline">{lang === "ru" ? "Выйти" : "Sign out"}</span>
@@ -198,6 +200,7 @@ function Seats() {
           <Logo lang={lang} size="sm" />
           <div className="ms-auto flex items-center gap-1">
             <span className="hidden text-[13px] text-muted sm:inline">{lang === "ru" ? "Вы вошли как" : "Signed in as"} <span className="ltr text-fg">{me.user.email}</span></span>
+            <LangToggle className="rounded-lg text-muted hover:bg-surface-2" />
             <button onClick={() => void logout().then(() => router.replace("/login/"))} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-muted hover:bg-surface-2 hover:text-fg">
               <LogOut className="size-4" /><span className="hidden sm:inline">{lang === "ru" ? "Выйти" : "Sign out"}</span>
             </button>

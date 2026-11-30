@@ -16,8 +16,9 @@ export type Rendered = { subject: string; text: string; html: string; news?: str
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
-/** the language an e-mail is written in: its reader's, which is the deployment's one (countries.ts langOfCountry) */
-const orderOf = (lang: Lang): Lang[] => [lang];
+/** the two languages an e-mail is written in, the reader's first: English for whoever chose it, else Russian first
+ * (the owner, 30 November: Russian first, English beside it for a party abroad) */
+const orderOf = (lang: Lang): Lang[] => (lang === "en" ? ["en", "ru"] : ["ru", "en"]);
 /** a text in one language (Russian falls back to English) */
 const at = (x: Bi, l: Lang) => inLangOf(x, l);
 

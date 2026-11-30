@@ -1,4 +1,4 @@
-// The live suites drive the platform in Russian, the one language it speaks (home.ts HOME.language), and name each
+// The live suites drive the platform in Russian, the language it opens in (home.ts HOME.language), and name each
 // control and each text by the rules core's own sentence, never by words of their own:
 //
 //   T(x)  an English string or pattern, as a suite names a control or a text, turned into the pattern of the Russian of

@@ -25,9 +25,15 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#f5f8fc" };
 
 
+// The language chosen on this device, before first paint: the page opens in it (Russian, until someone picks English)
+const setLangFirst = `try{var l=localStorage.getItem("lang");if(l==="en"||l==="ru")document.documentElement.lang=l}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang={HOME.language} dir={"ltr"} className="h-full antialiased" suppressHydrationWarning>
+    <html lang={HOME.language} dir="ltr" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: setLangFirst }} />
+      </head>
       <body className="min-h-full">
         <I18nProvider>{children}<LiveErrors /></I18nProvider>
       </body>

@@ -7,9 +7,10 @@ import type { Bi } from "../i18n";
  */
 export const HOME: { country: string; language: "en" | "ru"; city: Bi; timeZone: string; locale: Record<"en" | "ru", string>; weekend: number[]; declaration: { againstOrder: boolean; beforeArrival: boolean }; financing: "trust_receipt"[]; currency: { code: string; decimals: number }; tariff: { file: string; digits: number; name: Bi } } = {
   country: "RU",
-  /** the one language the platform speaks here: every screen, e-mail and document, Russian, in every build the suites
-   * included (they name each control by the catalogue's own sentence, tests/e2e-live/ru.cjs; no build speaks English:
-   * the by-hand review of 30 November read an English build nobody uses) */
+  /** the language the platform speaks first here: every screen opens in it until someone picks English from the
+   * language menu (remembered on that device, and on their account for their e-mails), and every e-mail starts with it,
+   * English after it (the owner, 30 November: Russian first, English for a party abroad). The live suites run in it
+   * (tests/e2e-live/ru.cjs). */
   language: "ru",
   city: { en: "Moscow", ru: "Москва" },
   timeZone: "Europe/Moscow",

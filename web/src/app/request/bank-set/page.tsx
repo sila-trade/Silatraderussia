@@ -6,6 +6,7 @@ import { Suspense, useMemo } from "react";
 import { useSearchParams } from "next/navigation";
 import { useT } from "@/components/i18n-provider";
 import { Logo } from "@/components/logo";
+import { LangToggle } from "@/components/lang-toggle";
 import { BankSetScreen } from "@/components/sila/bank-set";
 import { useSay } from "@/components/sila/bits";
 import { Card, Empty } from "@/components/ui";
@@ -33,6 +34,7 @@ function Inner() {
       <header className="border-b border-line bg-white/70 backdrop-blur-xl print:hidden">
         <div className="mx-auto flex h-[60px] max-w-[1180px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
+          <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />
         </div>
       </header>
       <div className="mx-auto max-w-[1180px] px-4 pb-16 pt-8 sm:px-8 print:p-0">{body}</div>

@@ -14,6 +14,7 @@ import { useRouter } from "next/navigation";
 import { chooseSeat, currentMe, signInUrl } from "@/lib/live/session";
 import { ArrowLeft, BadgeCheck, Check, ChevronDown, CircleCheck, FilePen, FileUp, Inbox, Lock, Mail, Plus, Wrench } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { LangToggle } from "@/components/lang-toggle";
 import { FromTo, ItemBadge, rel, TermsLine, useNow, useSay, useTx, WithRefs } from "@/components/sila/bits";
 import { releasedCard } from "@/lib/sila/link-card";
 import { cameInWords, claimedWords, datesNowWords, draftCheckWords, forwarderSendsLine, packagesWeight, requestedLine, declineAskedWords, declinedWords, issuerWords, linkClosedWords, linkHeadWords, withdrawnWords, declinedLinkWords, takenBackWords, linkDoneWords } from "@/lib/sila/link-words";
@@ -122,6 +123,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
       <header className="border-b border-line bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-[980px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
+          <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />
         </div>
       </header>
       <div className="mx-auto max-w-[980px] px-4 pb-24 pt-8 sm:px-8">{body}</div>

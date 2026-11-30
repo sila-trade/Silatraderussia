@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { TEMPLATES, type Template } from "../src/mail/templates";
 
-// Every account e-mail Sila sends, in its reader's one language (the deployment's, Russian here; countries.ts
-// langOfCountry): its subject, the one link where it has one, no other language beside it, and nothing left unfilled
-// (the gap audit of 7 November: six of them no test had rendered).
+// Every account e-mail Sila sends, in both languages, its reader's first (Russian first unless they chose English;
+// countries.ts langOfCountry): its subject in each, the one link where it has one, and nothing left unfilled (the gap
+// audit of 7 November: six of them no test had rendered).
 
 const org = { en: "Gorizont Trade LLC" };
 const by = { en: "Elena Sokolova" };
@@ -18,14 +18,16 @@ const SAMPLE: Record<Template, Record<string, unknown>> = {
 
 describe("the account e-mails", () => {
   for (const name of Object.keys(TEMPLATES) as Template[]) for (const lang of ["ru", "en"] as const) {
-    it(`${name}, in ${lang === "ru" ? "Russian" : "English"} alone`, () => {
+    it(`${name}, read in ${lang === "ru" ? "Russian" : "English"} first`, () => {
       const r = (TEMPLATES[name] as (d: unknown, l: "en" | "ru") => { subject: string; text: string; html: string })(SAMPLE[name], lang);
       for (const x of [r.subject, r.text, r.html]) expect(x).not.toMatch(/undefined|\[object|NaN|\$\{/);
-      // one language: the reader's, and no other beside it
-      for (const x of [r.subject, r.text, r.html]) expect(x).not.toMatch(/[؀-ۿ]/);
-      expect(/[А-яЁё]/.test(r.subject)).toBe(lang === "ru");
-      expect(r.text).not.toContain("— — —");
-      expect(r.html).not.toContain('dir="rtl"');
+      // both languages, the reader's first
+      const [first, second] = r.subject.split(" · ");
+      expect(/[А-яЁё]/.test(first)).toBe(lang === "ru");
+      expect(/[А-яЁё]/.test(second)).toBe(lang === "en");
+      const [top, bottom] = r.text.split("— — —");
+      expect(/[А-яЁё]/.test(top)).toBe(lang === "ru");
+      expect(/[А-яЁё]/.test(bottom)).toBe(lang === "en");
       if ("url" in SAMPLE[name] || "signIn" in SAMPLE[name]) expect(r.text).toContain(URL);
     });
   }
@@ -53,8 +55,8 @@ describe("the account e-mails", () => {
   });
   it("the changed-address e-mail gives one instruction for when it wasn't them", () => {
     const r = TEMPLATES.emailChanged({ to: "new@gorizont.example", url: URL }, "en");
-    expect(r.text.match(/If this wasn't you/g)).toHaveLength(1);
-    expect(TEMPLATES.emailChanged({ to: "new@gorizont.example", url: URL }, "ru").text.match(/Если это были не вы/g)).toHaveLength(1);
+    expect(r.text.split("— — —")[0].match(/If this wasn't you/g)).toHaveLength(1);
+    expect(TEMPLATES.emailChanged({ to: "new@gorizont.example", url: URL }, "ru").text.split("— — —")[0].match(/Если это были не вы/g)).toHaveLength(1);
     expect(TEMPLATES.emailChanged({ to: "new@gorizont.example" }, "en").text).toMatch(/reset your password now and contact Sila/);
   });
 });
@@ -65,7 +67,7 @@ describe("a workflow e-mail's greeting", () => {
     const { workflowMail } = await import("../src/mail/templates");
     const mail = (lang: "ru" | "en") => workflowMail({ kind: "invite_broker", subject: { en: "Mytishchi Home Supplies has appointed you" }, url: "https://sila-trading.com/register/?t=x", to: { en: "there", ru: "" }, link: false }, lang);
     expect(mail("ru").text).toContain("Здравствуйте!");
-    expect(mail("ru").text).not.toMatch(/Здравствуйте,\s*[!,]|there/);
+    expect(mail("ru").text.split("— — —")[0]).not.toMatch(/Здравствуйте,\s*[!,]|there/);
     expect(mail("en").text).toContain("Hello there,");
   });
 });
@@ -110,10 +112,11 @@ describe("what the reader is asked, said once", () => {
     const at = (body?: { en: string; }) => workflowMail({ kind: "paid", subject: { en: "Mytishchi Home Supplies paid against your proforma invoice" }, body,
       url: "https://sila-trading.com/request/?t=x", to: { en: "Shenzhen Brightcool Appliances Co., Ltd." }, link: true }, "en");
     const said = at({ en: "Its bank's transfer confirmation STB-MT103-26-1160 is on the file. Confirm in Sila once the money reaches your account: you are then asked for your shipping documents." });
-    for (const x of [said.text, said.html]) expect(x.match(/Confirm in Sila once the money reaches your account/g)).toHaveLength(1);
+    // (in the reader's half: the line given here has no Russian, so the Russian half repeats it in English)
+    for (const x of [said.text, said.html]) expect(x.split(/— — —|<hr /)[0].match(/Confirm in Sila once the money reaches your account/g)).toHaveLength(1);
     // a line that says only what happened keeps the ask beside it
     const bare = at({ en: "Its bank's transfer confirmation STB-MT103-26-1160 is on the file." });
-    expect(bare.text.match(/Confirm in Sila once the money reaches your account/g)).toHaveLength(1);
+    expect(bare.text.split("— — —")[0].match(/Confirm in Sila once the money reaches your account/g)).toHaveLength(1);
     expect(bare.text).toMatch(/Confirm the payment: https:/);
   });
 });
@@ -125,9 +128,9 @@ describe("an e-mail about a file says the file's reference once (manual run 3, D
     const m = workflowMail({ kind: "order", subject: { en: "Gorizont Trade sends you an order · SF-26-01002" },
       url: "https://sila-trading.com/request/?t=x", to: { en: "Al Batinah Fresh Produce LLC" }, link: true,
       file: { id: "SF-26-01002", goods: { en: "Tomatoes, fresh or chilled" } } }, "en");
-    expect(m.text.match(/SF-26-01002/g)?.length).toBe(1);
+    for (const half of m.text.split("— — —")) expect(half.match(/SF-26-01002/g)?.length).toBe(1);
     expect(m.text).toContain("Gorizont Trade sends you an order\nFile: SF-26-01002");
-    expect(m.news).toBe("Gorizont Trade sends you an order");
+    expect(m.news).toMatch(/^Gorizont Trade sends you an order · /);
   });
 });
 

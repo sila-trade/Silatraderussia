@@ -158,7 +158,10 @@ describe("the workflow's e-mails", () => {
     expect(m.subject.startsWith("Gulf Star Trading приглашает")).toBe(true);
     expect(m.text).toContain("Здравствуйте, Tamozhenny Partner!");
     expect(m.text).toContain("Зарегистрировать компанию: https://sila.example/register/?invite=t1");
-    expect(m.text).not.toContain("Hello");
+    // (Russian first, then the same in English after it)
+    const [ru, en] = m.text.split("— — —");
+    expect(ru).not.toContain("Hello");
+    expect(en).toContain("Hello Tamozhenny Partner,");
     const r = workflowMail({ kind: "documents_asked", subject: { en: "Gulf Star needs 3 documents · SF-26-00412" }, body: { en: "SF-26-00412 · LED luminaires" },
       url: "https://sila.example/request/?t=abc", to: { en: "Ningbo Brightway" }, link: true,
       file: { id: "SF-26-00412", goods: { en: "LED luminaires" }, arrives: { en: "Big Port of Saint Petersburg" }, at: { en: "19 Oct 2026" } } }, "en");

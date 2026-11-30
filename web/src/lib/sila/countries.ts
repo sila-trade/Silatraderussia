@@ -257,5 +257,12 @@ export const ISO_COUNTRIES: Record<string, readonly [alpha3: string, numeric: st
   ZW: ["ZWE", "716", "Zimbabwe", "Зимбабве"],
 };
 
-/** The language Sila writes to a company in: the deployment's one (home.ts), wherever the company is. */
+/** The language Sila writes to a company in first, until one of its people chooses their own: the deployment's
+ * (home.ts), Russian first, wherever the company is; its e-mails carry English after it (server/src/mail/templates.ts). */
 export const langOfCountry = (_country?: string): "en" | "ru" => HOME.language;
+/** the EAEU's states and their neighbours that do business in Russian */
+const RUSSIAN_SPEAKING = new Set(["RU", "BY", "KZ", "KG", "AM", "UZ", "TJ", "AZ", "MD"]);
+/** The languages of a message the importer sends a company itself (a request's text, an invitation): Russian alone
+ * where business is done in it, Russian then English elsewhere (a supplier abroad, its forwarder, its bank); a company
+ * whose country isn't known yet, Russian. */
+export const langsOfCountry = (country?: string): ("en" | "ru")[] => (!country || RUSSIAN_SPEAKING.has(country) ? ["ru"] : ["ru", "en"]);

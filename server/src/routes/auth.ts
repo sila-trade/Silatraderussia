@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
 import { langOfCountry } from "@core/countries";
+import { HOME } from "@core/home";
 import { roleOf } from "@core/parties";
 import { claimsAccount } from "@core/policy";
 import type { Org, Person } from "@core/types";
@@ -101,7 +102,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     // the same answer whether the address has an account or not: its owner hears of it, nothing else happens
     const existing = await userByEmail(b.person.email);
     if (existing?.email_verified_at) {
-      if (await hit(pool, LIMITS.mail(b.person.email))) await queueMail(pool, existing.email, "registerExisting", { signIn: `${config.PUBLIC_URL}/login/` }, (existing.lang as "en") ?? "en");
+      if (await hit(pool, LIMITS.mail(b.person.email))) await queueMail(pool, existing.email, "registerExisting", { signIn: `${config.PUBLIC_URL}/login/` }, (existing.lang as "en") ?? HOME.language);
       reply.code(201);
       return { verify: true };
     }
@@ -117,10 +118,10 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     // link in the mailbox is the one it ends up with
     let userId: string, kcId: string | null = null;
     if (existing) {
-      await giveSignIn(pool as never, config, existing.id, { email: b.person.email, name: b.person.name, password: b.password, emailVerified: false, lang: b.lang ?? "en" });
+      await giveSignIn(pool as never, config, existing.id, { email: b.person.email, name: b.person.name, password: b.password, emailVerified: false, lang: b.lang ?? HOME.language });
       await forgetUnconfirmed(existing.id);
       userId = existing.id;
-    } else ({ id: userId, kcId } = await createAccount(pool as never, config, { email: b.person.email, name: b.person.name, password: b.password, emailVerified: false, lang: b.lang ?? "en" }));
+    } else ({ id: userId, kcId } = await createAccount(pool as never, config, { email: b.person.email, name: b.person.name, password: b.password, emailVerified: false, lang: b.lang ?? HOME.language }));
     try {
       const reg = { kind: b.kind, name: b.company.name, cr: b.company.cr, city: b.company.city, email: b.company.email, licence: b.company.licence, ...(b.kind === "trading" ? { customsCode: b.company.customsCode } : {}), person: { name: b.person.name, role: b.person.role, email: b.person.email } };
       const parsed = parseArgs("registerCompany", [reg, inviteOrg], system);
@@ -132,7 +133,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
       bus?.wakeChecks();
       if (b.invite) await useAuthToken(pool, "client-invite", b.invite);
       const token = await createAuthToken(pool, "verify", { userId, email: b.person.email });
-      await queueMail(pool, b.person.email, "verify", { url: `${config.PUBLIC_URL}/verify-email/?token=${encodeURIComponent(token)}`, name: b.person.name }, b.lang ?? "en");
+      await queueMail(pool, b.person.email, "verify", { url: `${config.PUBLIC_URL}/verify-email/?token=${encodeURIComponent(token)}`, name: b.person.name }, b.lang ?? HOME.language);
       reply.code(201);
       return { verify: true };
     } catch (e) {
@@ -259,6 +260,14 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     if (!seat) throw new HttpError(403, "not_your_seat");
     await pool.query("update sessions set person = $2, idle_seconds = least(idle_seconds, $3) where id = $1", [s.id, seat.person.id, idleFor(strictSeat(seat.org))]);
     return { ok: true, seat: seatView(seat) };
+  });
+
+  /** The language the signed-in person chose from the language menu: Sila's e-mails to them start in it. */
+  route("POST", "/api/auth/lang", async (req) => {
+    const s = await sessionFor(req);
+    const b = body(z.object({ lang: z.enum(["en", "ru"]) }), req);
+    await pool.query("update users set lang = $2 where id = $1", [s.userId, b.lang]);
+    return { ok: true };
   });
 
   /** An invitation waiting for the signed-in address, taken without its e-mail: the seat joins the account. */

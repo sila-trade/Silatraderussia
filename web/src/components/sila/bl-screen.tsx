@@ -12,6 +12,7 @@ import { ArrowLeft, FilePen, Send } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { tidy } from "@/lib/i18n";
 import { Logo } from "@/components/logo";
+import { LangToggle } from "@/components/lang-toggle";
 import { SignDrawer } from "@/components/sign-drawer";
 import { BlFields, BlPaper } from "@/components/sila/bill";
 import { blForms, blIssuePage, blKinds } from "@/lib/sila/bl-page";
@@ -75,6 +76,7 @@ export function BlScreen({ token, seat }: { token: string; seat?: Me }) {
       <header className="border-b border-line bg-white/70 backdrop-blur-xl">
         <div className="mx-auto flex h-[60px] max-w-[1180px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
+          <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />
         </div>
       </header>
       <div className="mx-auto max-w-[1180px] px-4 pb-16 pt-6 sm:px-8">{body}</div>

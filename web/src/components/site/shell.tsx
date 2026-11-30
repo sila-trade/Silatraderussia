@@ -7,6 +7,7 @@ import { homeFor, useSession } from "@/lib/auth";
 import { CONTACT_EMAIL, SITE_NAV, type NavMenu } from "@/lib/site";
 import type { Tri } from "@/lib/i18n";
 import { useT } from "../i18n-provider";
+import { LangToggle } from "../lang-toggle";
 import { Logo } from "../logo";
 import { btn, btnLg, cx } from "../ui";
 import { SHOWING } from "@/lib/mode";
@@ -108,6 +109,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
         </nav>
         <div className="ms-auto flex items-center gap-1">
           <Link href="/verify/" className="hidden rounded-lg px-3 py-2 text-small font-medium text-navy-800/75 hover:text-fg xl:inline-flex">{tx("Verify a document", "Проверить документ")}</Link>
+          <LangToggle site className="rounded-lg text-navy-800/80 hover:bg-white/70 max-sm:min-h-11" />
           {!s && <Link href="/login/" className="hidden rounded-lg px-3 py-2 text-small font-medium text-navy-800/75 hover:text-fg sm:inline-flex">{tx("Sign in", "Войти")}</Link>}
           <span className="ms-1">{cta}</span>
           <button type="button" onClick={() => setMobile(!mobile)} className="ms-1 grid size-11 place-items-center rounded-lg text-navy-800 lg:hidden" aria-label={tx("Menu", "Меню")} aria-expanded={mobile}>
@@ -171,6 +173,7 @@ export function SiteFooter() {
           <Logo lang={lang} size="sm" />
           <p className="mt-4 text-small text-muted">{tx("Trade and customs on one platform.", "Торговля и таможня на одной платформе.")}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="ltr mt-4 inline-block text-small font-medium text-accent-text hover:text-navy-800">{CONTACT_EMAIL}</a>
+          <div className="mt-4"><LangToggle site up align="start" className="-ms-2.5 rounded-lg text-muted hover:bg-ice-50 hover:text-fg" /></div>
         </div>
         {SITE_NAV.map((m) => (
           <div key={m.key}>

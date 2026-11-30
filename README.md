@@ -138,9 +138,16 @@ Each: **what** it is, **where** it lives, and what is still **open**.
 - **Where:** `catalog.ts` (`POSTS`); `scripts/customs/kto.py` checks them against the classifier.
 
 ### 12. Language
-- **What:** Russian in every sentence, e-mail, PDF and sign-in page, English beside it.
-- **Where:** `web/src/lib/i18n.ts`, `web/src/lib/sila/msg-catalogue.ts` (every sentence, ICU format), Keycloak's
-  `supportedLocales` in `infra/keycloak/realm-sila.json` and the theme's `messages_ru.properties`; the public site's
+- **What:** Russian first, English beside it. Every screen opens in Russian, and the language menu in each header
+  (Русский, English) turns it to English for whoever picks it: a supplier, forwarder or bank abroad. The choice is kept on
+  the device and on the person's account. Every e-mail is written in both languages, the reader's first (Russian unless
+  they chose English). A message the importer sends a company itself (a request's text, an invitation) is Russian alone to
+  a company in a Russian-speaking country, Russian then English to one elsewhere. PDFs and sign-in pages: Russian, the
+  sign-in pages also in English.
+- **Where:** `web/src/lib/i18n.ts`, `web/src/components/i18n-provider.tsx` and `lang-toggle.tsx`,
+  `web/src/lib/sila/msg-catalogue.ts` (every sentence, ICU format), `countries.ts` (`langOfCountry`, `langsOfCountry`),
+  `server/src/mail/templates.ts`, `POST /api/auth/lang`; Keycloak's `supportedLocales` in
+  `infra/keycloak/realm-sila.json` and the theme's `messages_ru.properties`/`messages_en.properties`; the public site's
   copy in `site.ts`.
 
 ### 13. Reference data and feeds

@@ -1,7 +1,8 @@
 import { countOf } from "./msg";
 import { lowerFirst, inLangOf, ruOf, lowerFirstRu } from "../i18n";
 import { fmtDate } from "../format";
-import { langOfCountry } from "./countries";
+import { langsOfCountry } from "./countries";
+import type { Lang } from "../i18n";
 import { MODE_DOCS } from "./catalog";
 import { dueOf, isOpen, ruleNote } from "./engine";
 import { blPreference, sheetTo } from "./guide";
@@ -16,8 +17,14 @@ import { fileTitle } from "./titles";
 const CARRIAGE: readonly string[] = MODE_DOCS;
 
 export function requestMessage(st: State, s: Shipment, r: Request, url: string) {
+  // (Russian first; to a company abroad, the same in English after it: countries.ts langsOfCountry)
+  const ms = langsOfCountry(st.orgs[r.to]?.country).map((l) => requestMessageIn(st, s, r, url, l));
+  return ms.length === 1 ? ms[0] : { subject: ms.map((m) => m.subject).join(" · "), email: ms[0].email, body: ms.map((m) => m.body).join(BETWEEN) };
+}
+/** what separates a message's Russian from its English */
+const BETWEEN = "\n\n— — —\n\n";
+function requestMessageIn(st: State, s: Shipment, r: Request, url: string, lang: Lang) {
   const to = st.orgs[r.to], from = st.orgs[r.from];
-  const lang = langOfCountry(to?.country);
   const tx = (en: string, ru?: string) => (lang === "ru" && ru !== undefined ? ru : en);
   // signed by a person Sila knows by name, or by the company alone
   const sender = Object.values(st.people).find((p) => p.org === r.from && !p.left && p.admin && !p.unnamed);
@@ -70,8 +77,10 @@ export function requestMessage(st: State, s: Shipment, r: Request, url: string) 
  * how many documents and by when, and the link. The documents still come back only through the link.
  */
 export function requestChat(st: State, s: Shipment, r: Request, url: string) {
+  return langsOfCountry(st.orgs[r.to]?.country).map((l) => requestChatIn(st, s, r, url, l)).join(BETWEEN);
+}
+function requestChatIn(st: State, s: Shipment, r: Request, url: string, lang: Lang) {
   const to = st.orgs[r.to], from = st.orgs[r.from];
-  const lang = langOfCountry(to?.country);
   const tx = (en: string, ru?: string) => (lang === "ru" && ru !== undefined ? ru : en);
   const items = r.keys.map((k) => s.checklist.find((i) => i.key === k)).filter((i): i is ChecklistItem => !!i && isOpen(i));
   const due = items.map((i) => dueOf(i)).filter((x): x is string => !!x).sort()[0];
@@ -93,8 +102,10 @@ export function requestChat(st: State, s: Shipment, r: Request, url: string) {
  * The same one-time link Sila e-mails them.
  */
 export function inviteChat(st: State, from: string, to: string, url: string) {
+  return langsOfCountry(st.orgs[to]?.country).map((l) => inviteChatIn(st, from, to, url, l)).join(BETWEEN);
+}
+function inviteChatIn(st: State, from: string, to: string, url: string, lang: Lang) {
   const o = st.orgs[to], by = st.orgs[from];
-  const lang = langOfCountry(o?.country);
   const tx = (en: string, ru?: string) => (lang === "ru" && ru !== undefined ? ru : en);
   // a brokerage invited by its e-mail alone goes by it until it registers: greeted without a name
   const hi = o && o.name.en !== o.email ? { en: `Hello ${o.short.en},`, ru: `Здравствуйте, ${ruOf(o.short)}!` } : { en: "Hello,", ru: "Здравствуйте!" };

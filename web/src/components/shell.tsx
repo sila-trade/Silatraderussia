@@ -26,6 +26,7 @@ import { partnersName, teamOf, titleOf } from "@/lib/sila/roles";
 import { joined, markRead, noticesFor, unreadFor } from "@/lib/sila/store";
 import type { Ws } from "@/lib/sila/types";
 import { useT } from "./i18n-provider";
+import { LangToggle } from "./lang-toggle";
 import { Logo } from "./logo";
 import { nowMinute } from "./sila/bits";
 import { HelpButton } from "./sila/help";
@@ -415,6 +416,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
             <div className="ms-auto flex items-center gap-1">
               <HelpButton me={me} />
               <Notifications me={me} />
+              <LangToggle className="text-muted" />
               <span className="mx-1 hidden h-6 w-px bg-line sm:block" />
               <Account me={me} />
             </div>

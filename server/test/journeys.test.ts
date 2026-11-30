@@ -1597,7 +1597,9 @@ function snapshotOf(where: string) {
     const [en, ...rest] = r.text.split("— — —");
     textFaults(where, `an e-mail to ${nm(m.to)} (${mailKind(m)})`, [{ screen: "its subject, its heading and line", words: { en: `${m.subject.en}\n${m.body?.en && m.body.en !== m.subject.en ? m.body.en : ""}`, ru: `${m.subject.ru ?? m.subject.en}\n${m.body ? m.body.ru ?? m.body.en : ""}` } },
       // (with its box, the heading drops the file's number the subject carries: the heading is the subject either way)
-      ...[en.replace(m.subject.en, "").replace(m.subject.en.replace(` · ${id}`, ""), ""), ...rest].map((block) => ({ screen: "", words: { en: block, ru: "" } })),
+      // (the e-mail is read in English first here: its Russian half after it, read as Russian)
+      { screen: "", words: { en: en.replace(m.subject.en, "").replace(m.subject.en.replace(` · ${id}`, ""), ""), ru: "" } },
+      ...rest.map((block) => ({ screen: "", words: { en: "", ru: block } })),
       { screen: "", words: { en: "", ru: "" } }], { self: m.to, reader: m.to });
     { const w = m.body?.en ? lowerStart(m.body.en) : undefined; if (w) problems.push(`${where}: an e-mail to ${nm(m.to)} "${m.subject.en}" ${w}`); }
   }

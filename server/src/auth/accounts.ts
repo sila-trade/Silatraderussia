@@ -1,4 +1,5 @@
 import type { Config } from "../config";
+import { HOME } from "@core/home";
 import { HttpError } from "../core/execute";
 import type { Q } from "../db/q";
 import { argon2Credential, confirmKcEmail, createKcUser, deleteKcUser, findKcUser, KcError, setKcEmail, setKcPassword, signOutKcUser, totpCredential } from "./kc-admin";
@@ -63,7 +64,7 @@ export async function createAccount(q: Q, c: Config, a: NewAccount): Promise<{ i
   try {
     const { rows } = await q.query<{ id: string }>(
       "insert into users (email, name, username, kc_id, lang, email_verified_at) values ($1, $2, $3, $4, $5, $6) returning id",
-      [a.email.trim().toLowerCase(), a.name, a.username?.toLowerCase() ?? null, kcId, a.lang ?? "en", a.emailVerified ? new Date().toISOString() : null]);
+      [a.email.trim().toLowerCase(), a.name, a.username?.toLowerCase() ?? null, kcId, a.lang ?? HOME.language, a.emailVerified ? new Date().toISOString() : null]);
     return { id: rows[0].id, kcId };
   } catch (e) {
     await deleteKcUser(c, kcId).catch(() => undefined);

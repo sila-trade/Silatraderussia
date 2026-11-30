@@ -74,6 +74,22 @@ let t;
 
   // the supplier's documents, from its link, signed with its name
   const sp = await page("supplier"); sp.link = tok(sup);
+  // a supplier abroad reads its link in English: the language menu offers it beside Russian, which comes first, and the
+  // device keeps the choice; back to Russian, the walk goes on as written (tests/e2e-live/ru.cjs)
+  {
+    const choose = async (from, to) => {
+      await sp.getByRole("button", { name: from }).first().click(); await sp.waitForTimeout(300);
+      await sp.locator(`[role=listbox] button[lang=${to}]`).click(); await sp.waitForTimeout(800);
+    };
+    await sp.goto(`${B}/request/?t=${tok(sup)}`); await sp.waitForTimeout(2000);
+    const before = await main(sp);
+    await choose(/^Язык: Русский$/, "en");
+    await sp.reload(); await sp.waitForTimeout(2000);
+    const english = await main(sp), lang = await sp.evaluate(() => document.documentElement.lang);
+    ok(/Коммерческий инвойс/.test(before) && /Commercial invoice/.test(english) && !/Коммерческий инвойс/.test(english) && lang === "en",
+      `the supplier's link opens in Russian; its language menu turns it to English, and the device keeps it (${lang}: ${english.split("\n").slice(0, 6).join(" / ")})`);
+    await choose(/^Language: English$/, "ru");
+  }
   if (await openOnLink(sp, tok(sup), "Commercial invoice")) {
     await sp.fill("#e-number", "BW-INV-26-0117"); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "RUB");
     await sp.fill("#l0-desc", "LED panel lights 600x600 mm, 40 W"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9405420039"); await sp.fill("#l0-qty", "2400"); await sp.fill("#l0-unitPrice", "784");

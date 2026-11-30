@@ -56,11 +56,12 @@ describe("a file's e-mails to one address, as one", () => {
     const after = await rows(ids);
     const lead = after.find((r) => r.payload.rendered)!;
     const rendered = lead.payload.rendered as { subject: string; text: string };
-    // (written in the deployment's language, Russian: what each event said stays as it was given)
+    // (written in Russian first, then in English: what each event said stays as it was given)
     expect(rendered.subject).toMatch(/^3 документа представлено · SF-26-0901/);
     // each document on its line, the sender once
     for (const d of ["Packing list submitted", "Certificate of origin submitted", "Commercial invoice submitted"]) expect(rendered.text).toContain(`- ${d}`);
-    expect(rendered.text.split("by Ivanov & co").length - 1).toBe(1);
+    // (in its Russian half: the events here were given in English only, so the English half repeats them)
+    expect(rendered.text.split("— — —")[0].split("by Ivanov & co").length - 1).toBe(1);
     // the newest carries the e-mail; the others went in it
     expect(lead.ref).toBe(ids[2]);
     expect(after.filter((r) => r !== lead).every((r) => r.status === "sent" && r.payload.into)).toBe(true);

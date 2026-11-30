@@ -19,7 +19,8 @@ describe("nothing said twice", () => {
     const m = workflowMail({ kind: "collection_asked", subject: { en: "Kirovsk names you as its bank for the collection · SF-1" },
       body: { en: "Handle it, or decline it. Kirovsk Industrial's documents come to you once you agree to handle it." },
       url: "https://sila.example/r", to: { en: "Sila Test Bank" }, link: true }, "en");
-    expect(m.text.match(/documents come to you once you agree/g)).toHaveLength(1);
+    // (in the reader's half: the line given here has no Russian, so the Russian half repeats it in English)
+    expect(m.text.split("— — —")[0].match(/documents come to you once you agree/g)).toHaveLength(1);
     // (and with the line as it is now, what comes, never what to do: actions.ts nameBank)
     const now = workflowMail({ kind: "collection_asked", subject: { en: "Kirovsk names you as its bank for the collection · SF-1" },
       body: { en: "Kirovsk Industrial's documents come to you for collection once you agree to handle it." },
