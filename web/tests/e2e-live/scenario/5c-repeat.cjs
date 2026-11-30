@@ -69,7 +69,7 @@ stage("repeat", async (k) => {
     // the agent at Saint Petersburg, the one it named on the first file: from the list where Sila's directory has it, else by
     // its name and e-mail again (the same company: each is on Sila once)
     if (await fw.locator("#bl-agent").count() && !(await fw.locator("#bl-agent").inputValue())) {
-      const v = await fw.locator("#bl-agent option").filter({ hasText: T(/Neva Bridge/) }).first().getAttribute("value").catch(() => null);
+      const v = await fw.locator("#bl-agent option").filter({ hasText: /Нева Бридж/ }).first().getAttribute("value").catch(() => null);
       if (v) await fw.selectOption("#bl-agent", v);
       else { await fw.selectOption("#bl-agent", "__new"); await fw.fill("#bl-agent-name", f.agent.name); await fw.fill("#bl-agent-email", f.agent.email); }
     }

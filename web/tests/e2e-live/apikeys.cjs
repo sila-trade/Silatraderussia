@@ -28,7 +28,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
 
   // ---- ask for a key: name, what it may do, how long; then sign in again
   await p.getByRole("button", { name: T("Create a key") }).click();
-  await p.getByPlaceholder(T("e.g. Our ERP")).fill("Our ERP");
+  await p.getByPlaceholder(T("e.g. Our ERP")).fill("1С:ERP");
   await p.getByRole("radio", { name: T(/Read and act/) }).check();
   await p.getByLabel(T("Works for")).selectOption("365");
   await p.screenshot({ path: path.join(OUT, "apikeys-2-form.png"), fullPage: true });
@@ -59,7 +59,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   // ---- shown once: the page again lists it by name, never the key
   await p.goto(`${B}/account/`); await p.waitForTimeout(1500);
   const text = await p.locator("main").innerText();
-  ok(T(/Our ERP/).test(text) && T(/Read and act/).test(text) && !text.includes(key), "the list names the key, never shows it again");
+  ok(/1С:ERP/.test(text) && T(/Read and act/).test(text) && !text.includes(key), "the list names the key, never shows it again");
 
   // ---- Russian, on a phone
   const ru = await page("ru", { width: 390, height: 844 });
@@ -71,10 +71,10 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
   await ru.screenshot({ path: path.join(OUT, "apikeys-4-ru-phone.png"), fullPage: true });
 
   // ---- revoked, it stops at once
-  await p.getByRole("button", { name: T("Revoke Our ERP") }).click(); await p.waitForTimeout(1200);
+  await p.getByRole("button", { name: T("Revoke 1С:ERP") }).click(); await p.waitForTimeout(1200);
   const after = await bearer(key, "GET", "/api/state");
   ok(after.status === 401, "revoked, the key stops at once");
-  ok(!T(/Our ERP/).test(await p.locator("main").innerText()), "and leaves the list");
+  ok(!/1С:ERP/.test(await p.locator("main").innerText()), "and leaves the list");
 
   ok(!errs.length, `no page errors${errs.length ? ": " + errs.slice(0, 3).join(" | ") : ""}`);
   await browser.close();

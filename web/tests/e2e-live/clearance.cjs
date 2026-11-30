@@ -31,14 +31,14 @@ let t;
   ok(T(/Who arranges the customs clearance\?/).test(await main(col)), "the broker step asks who arranges the customs clearance");
   await col.getByRole("button", { name: T(/^Your forwarder/) }).click();
   await col.selectOption("#clr-org", "__new");
-  await col.fill("#clr-name", "Saint Petersburg Clearing & Delivery"); await col.fill("#clr-email", "ops@spb-cd.example"); await col.selectOption("#clr-country", "KW");
-  ok(T(/Saint Petersburg Clearing & Delivery is asked to name the customs broker/).test(await main(col)), "the summary says the forwarder names the broker");
+  await col.fill("#clr-name", "ООО «Невский Клиринг»"); await col.fill("#clr-email", "ops@spb-cd.example"); await col.selectOption("#clr-country", "RU");
+  ok(T(/ООО «Невский Клиринг» is asked to name the customs broker/).test(await main(col)), "the summary says the forwarder names the broker");
   await col.getByRole("button", { name: T(/^Open the file/) }).click();
   await col.waitForURL(/trade\/shipment/, { timeout: 15000 }); await col.waitForTimeout(1500);
   const fileId = new URL(col.url()).searchParams.get("id");
   const opened = await until(col, (st) => st.shipments.some((x) => x.id === fileId && x.clearance));
   const s0 = opened.shipments.find((x) => x.id === fileId);
-  const fwd = Object.values(opened.orgs).find((o) => o.name.en === "Saint Petersburg Clearing & Delivery");
+  const fwd = Object.values(opened.orgs).find((o) => o.name.en === "ООО «Невский Клиринг»");
   ok(s0?.clearance?.by === fwd?.id && s0.clearance.as === "forwarder" && !s0.broker && !s0.awaitingBroker, `the file is opened with the clearance left to the forwarder (${JSON.stringify(s0?.clearance ?? null)})`);
 
   // ---- the forwarder names the brokerage from its link

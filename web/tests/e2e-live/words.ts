@@ -29,7 +29,7 @@ function text(n: ts.Node | undefined): string | undefined {
   return undefined;
 }
 /** the pairs a source writes out where it composes them (inside a function, out of an export's reach): b("…", "…"),
- * tx("…", "…") and { en: "…", ru: "…" }, by the file and line they are on */
+ * tx("…", "…"), { en: "…", ru: "…" } and a refusal's two, by the file and line they are on */
 function written(file: string) {
   const src = ts.createSourceFile(file, fs.readFileSync(file, "utf8"), ts.ScriptTarget.Latest, true, file.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const name = path.relative(CORE, file).replace(/^sila\//, "").replace(/\.tsx?$/, "");
@@ -41,6 +41,12 @@ function written(file: string) {
     if (ts.isCallExpression(n) && n.arguments.length >= 1) {
       const callee = ts.isIdentifier(n.expression) ? n.expression.text : ts.isPropertyAccessExpression(n.expression) ? n.expression.name.text : "";
       if (callee === "b" || callee === "tx" || callee === "bi") add(n, text(n.arguments[0]), text(n.arguments[1]));
+      // (a refusal, as the action that refuses writes it: need(ok, code, en, ru), blocker(code, en, ru), flag(code, en,
+      // [record,] ru))
+      const a = n.arguments;
+      if (callee === "need" && a.length >= 4) add(n, text(a[2]), text(a[3]));
+      if (callee === "blocker" && a.length >= 3) add(n, text(a[1]), text(a[2]));
+      if (callee === "flag" && a.length >= 3) add(n, text(a[1]), text(a.length >= 4 ? a[3] : a[2]));
     }
     if (ts.isObjectLiteralExpression(n)) {
       const prop = (k: string) => n.properties.find((p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && (ts.isIdentifier(p.name) || ts.isStringLiteral(p.name)) && p.name.text === k);

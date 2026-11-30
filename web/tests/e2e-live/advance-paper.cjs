@@ -105,7 +105,7 @@ let t;
     const order = await sp.locator("#e-consignee option").filter({ hasText: T(/^To order of the shipper/) }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
     if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "OOLU2605268");
-    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@nevabridge.example"); }
+    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "ООО «Нева Бридж Шиппинг»"); await sp.fill("#sail-agent-email", "do@nevabridge.example"); }
   });
   if (await openOnLink(sp, sp.link, "Insurance certificate")) {
     await sp.fill("#e-number", "PICC-ZS-26-0526"); if (await sp.locator("#e-issuingBody").count()) await sp.fill("#e-issuingBody", "PICC Property and Casualty, Zhongshan");
@@ -172,7 +172,7 @@ let t;
   ok(!!st.shipments.find((x) => x.id === fileId)?.originals?.receivedAt, "the original bills of lading are recorded in the importer's hands");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel(T("Next step")).innerText().catch(() => "");
-    ok(K("msg-catalogue.MESSAGES.lead.planOf.212").test(step) && K("msg-catalogue.MESSAGES.plan.anOriginal").test(step) && /Neva Bridge/.test(step) && /оригиналы коносамента поступили к вам/.test(step), `the importer's step: hand an original to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(K("msg-catalogue.MESSAGES.lead.planOf.212").test(step) && K("msg-catalogue.MESSAGES.plan.anOriginal").test(step) && /Нева Бридж/.test(step) && /оригиналы коносамента поступили к вам/.test(step), `the importer's step: hand an original to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
   await col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record it handed in$/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("dialog").getByRole("button", { name: T(/^Record it$/) }).click();
   st = await until(col, (x) => !!x.shipments.find((s) => s.id === fileId)?.guarantee?.back);

@@ -106,7 +106,7 @@ let t;
     const order = await sp.locator("#e-consignee option").filter({ hasText: T(/^To order of the shipper/) }).first().getAttribute("value").catch(() => null);
     if (order) await sp.selectOption("#e-consignee", order);
     if (await sp.locator("#sail-containers").count() && !(await sp.locator("#sail-containers").inputValue())) await sp.fill("#sail-containers", "CSNU6417201");
-    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp.fill("#sail-agent-email", "do@nevabridge.example"); }
+    if (await sp.locator("#sail-agent").count()) { await sp.selectOption("#sail-agent", "__new"); await sp.fill("#sail-agent-name", "ООО «Нева Бридж Шиппинг»"); await sp.fill("#sail-agent-email", "do@nevabridge.example"); }
   });
   st = await until(col, (x) => { const s = x.shipments.find((y) => y.id === fileId); return s?.checklist.find((i) => i.type === "BL")?.state === "checked" && !!s.agent; }, 30000);
   const s1 = st.shipments.find((x) => x.id === fileId);
@@ -196,7 +196,7 @@ let t;
   await release(col, PW.colleague, fileId, [/^Customs/]);
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}`); await col.waitForTimeout(1800);
   { const step = await col.getByLabel(T("Next step")).innerText().catch(() => "");
-    ok(seq(T(/^Hand \{anOriginal\} to \{agentName\}/), "Neva Bridge").test(step), `the importer's step: hand an original bill to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
+    ok(seq(T(/^Hand \{anOriginal\} to \{agentName\}/), "Нева Бридж").test(step), `the importer's step: hand an original bill to the agent (${step.split("\n").slice(0, 3).join(" / ")})`); }
   await col.screenshot({ path: `${t.OUT}/plant-3-hand-in.png`, fullPage: true });
   await col.getByLabel(T("Next step")).getByRole("button", { name: T(/^Record it handed in$/) }).click(); await col.waitForTimeout(400);
   await col.getByRole("dialog").getByRole("button", { name: T(/^Record it$/) }).click();

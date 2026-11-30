@@ -63,7 +63,7 @@ const PORT = Number(process.env.MODEL_PORT || 8098);
   await nb.locator("[role=dialog] img").first().waitFor({ timeout: 15000 }).catch(() => {});
   ok(await nb.locator("[role=dialog] img").count() === 1 && await nb.locator("[role=dialog] iframe").count() === 0, "the chosen PDF shows beside the form as its page, not in a frame");
   await nb.getByRole("button", { name: T("Autofill from the document") }).click();
-  await nb.getByText(T(/^Sila filled \d+ fields from the document/)).waitFor({ timeout: 15000 });
+  await nb.getByText(T(/^Sila filled .* from the document/)).first().waitFor({ timeout: 15000 });
   ok(await nb.locator("#e-number").inputValue() === "NB-PL-0091" && await nb.locator("#l0-grossKg").inputValue() === "1000", "Autofill fills the form with what Sila read");
   // (the count is of the fields the sender checks on this form, each tinted or marked: not a value the form has no field for)
   // (counted once the form is drawn: a moment after the reading lands)

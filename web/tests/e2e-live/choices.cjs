@@ -109,7 +109,7 @@ let t;
     // (the file has no dates yet: the sailing from the bill, the arrival from the carrier's schedule)
     if (await sp2.locator("#sail-etd").count() && !(await sp2.locator("#sail-etd").inputValue())) await sp2.fill("#sail-etd", day(-1));
     if (await sp2.locator("#sail-eta").count() && !(await sp2.locator("#sail-eta").inputValue())) await sp2.fill("#sail-eta", day(18));
-    if (await sp2.locator("#sail-agent").count()) { await sp2.selectOption("#sail-agent", "__new"); await sp2.fill("#sail-agent-name", "Neva Bridge Shipping Agencies"); await sp2.fill("#sail-agent-email", "do@nevabridge.example"); }
+    if (await sp2.locator("#sail-agent").count()) { await sp2.selectOption("#sail-agent", "__new"); await sp2.fill("#sail-agent-name", "ООО «Нева Бридж Шиппинг»"); await sp2.fill("#sail-agent-email", "do@nevabridge.example"); }
     // (to the shipper's order: the supplier holds the original bills until it has the bill released)
     { const order = await sp2.locator("#e-consignee option").filter({ hasText: T(/^To order of the shipper/) }).first().getAttribute("value").catch(() => null);
       if (order) await sp2.selectOption("#e-consignee", order); }
@@ -144,7 +144,7 @@ let t;
   ok(T(/Or another party arranges it/).test(await dlg.innerText().catch(() => "")), "the file without a broker offers to leave the clearance to another party");
   await dlg.getByRole("button", { name: T(/^Your forwarder/) }).click(); await col.waitForTimeout(300);
   await col.selectOption("#clr-org", "__new");
-  await col.fill("#clr-name", "Volga Logistics & Freight"); await col.fill("#clr-email", "air@volga-freight.example"); await col.selectOption("#clr-country", "RU");
+  await col.fill("#clr-name", "ООО «Волга Логистика»"); await col.fill("#clr-email", "air@volga-freight.example"); await col.selectOption("#clr-country", "RU");
   await dlg.getByRole("button", { name: T(/^Ask (your forwarder|the shipping line|the supplier) to arrange it$/) }).click(); await col.waitForTimeout(1500);
   st = await until(col, (x) => !!fileOf(x, clr)?.clearance);
   ok(fileOf(st, clr)?.clearance?.as === "forwarder" && st.orgs[fileOf(st, clr)?.clearance?.by]?.email === "air@volga-freight.example", `the importer leaves the clearance to its forwarder, which names the broker (${JSON.stringify(fileOf(st, clr)?.clearance)})`);

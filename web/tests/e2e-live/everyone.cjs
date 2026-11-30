@@ -119,7 +119,7 @@ let t;
     if (await fw.locator("#e-pol").count() && !(await fw.locator("#e-pol").inputValue()).trim()) await t.pickPort(fw, "Ningbo").catch(() => {});
     if (await fw.locator("#e-pod").count()) await fw.selectOption("#e-pod", "spb").catch(() => {});
     if (await fw.locator("#e-consignee").count() && bankOf) await fw.selectOption("#e-consignee", bankOf).catch(() => {});
-    if (await fw.locator("#sail-agent").count()) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "Ocean Link Baltic Shipping Agencies"); await fw.fill("#sail-agent-email", "do@oceanlink.example"); }
+    if (await fw.locator("#sail-agent").count()) { await fw.selectOption("#sail-agent", "__new"); await fw.fill("#sail-agent-name", "ООО «Оушен Линк Балтик»"); await fw.fill("#sail-agent-email", "do@oceanlink.example"); }
     await fw.screenshot({ path: `${t.OUT}/everyone-3-bl.png`, fullPage: true });
     ok(await send(fw, "Li Ming", "the bill of lading"), "the forwarder sends the bill of lading it issued on paper, signed");
   } else ok(false, `the forwarder's link has no bill of lading: ${(await main(fw)).split("\n").slice(0, 30).join(" / ")}`);

@@ -178,7 +178,8 @@ const photo = (shade) => {
   await reg.locator("input[type=file]").first().setInputFiles(path.join(OUT, "cr.pdf")); await reg.waitForTimeout(1500);
   ok(await reg.locator("#e-number").inputValue() === "" && await reg.locator("#e-issuingBody").inputValue() === "", "the paper's form starts empty: only what the paper states goes in");
   await reg.fill("#e-number", "1027800123450");
-  await reg.fill("#e-validUntil", "2027-06-30");
+  // (an extract from the state register states no expiry: its form asks for none)
+  if (await reg.locator("#e-validUntil").count()) await reg.fill("#e-validUntil", "2027-06-30");
   await reg.getByRole("button", { name: T(/^Sign and add$/) }).click(); await reg.waitForTimeout(400);
   await signHere(reg, "harbour-lights-2026-x", /^Sign/);
   const st4 = await until(reg, (st) => st.papers.some((p) => p.type === "CR" && st.docs[p.doc]?.file?.sha256));

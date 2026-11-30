@@ -531,8 +531,8 @@ function matrix(k) {
     who.page = p; who.claimed = true;
     // its company's papers: a Russia company adds them on its account's papers page; a foreign one gives its details on
     // the file
-    const kw = (who.country ?? R.f[who.key]?.country) === "KW" || /W\.L\.L\.|K\.S\.C/.test(who.name);
-    if (kw) await k.papers(p, PW, "/trade/papers").catch(() => 0);
+    const russian = (who.country ?? R.f[who.key]?.country) === "RU" || /^(ООО|АО|ПАО|ЗАО|ОАО)\s/.test(who.name);
+    if (russian) await k.papers(p, PW, "/trade/papers").catch(() => 0);
     else {
       // (its account as its bank holds it: an IBAN where banks use them, else the account number with its bank's SWIFT code;
       // each run's company its own account and its own papers, as Sila refuses SWIFT's example IBAN and a paper another

@@ -258,7 +258,7 @@ stage("platforms", async (k) => {
     const issueTo = { partyName: C.MAYAK.name, sendToPlatform: SILA, identifyingCodes: [{ codeListProvider: SILA, partyCode: fanCode ?? "" }] };
     const tdC = td({ bl: CB.bl, si: "SCI-SI-26-0217", onBoard: day(0), arrival: day(6), terms: `Carried under ${L.name}'s standard bill of lading terms.`, scac: "ASLX",
       pol: "OMSOH", vessel: CB.vessel, voyage: CB.voyage, freight: 78400, contact: "eDocs desk", email: L.email, shipper: CB.shipper.name, shipperAddr: CB.shipper.addr,
-      consignee: { partyName: C.MAYAK.name, identifyingCodes: issueTo.identifyingCodes }, carrier: L.name, carrierAddr: { street: "Gulf Road", streetNumber: "7", city: "Москва", countryCode: "KW" }, carrierCodes: undefined,
+      consignee: { partyName: C.MAYAK.name, identifyingCodes: issueTo.identifyingCodes }, carrier: L.name, carrierAddr: { street: "Leningradsky prospekt", streetNumber: "7", city: "Moscow", countryCode: "RU" }, carrierCodes: undefined,
       booking: CB.booking, desc: CB.desc, hs: CB.hs, container: CB.container, gross: CB.gross, packages: CB.packages, pkg: "WD", pkgDesc: "Steel cable drums", seal: CB.seal });
     const visual = fs.readFileSync(await k.pdf("cable-ebl.pdf", C.certificate(null, { title: "Bill of lading (electronic)", number: CB.bl, date: day(0), issuer: L.name, issuerColor: "#0b4f6c", lines: ["Gulf Road 7, Moscow"],
       text: `Shipped on board ${CB.vessel} voyage ${CB.voyage} at Sohar for Saint Petersburg. Shipper: ${CB.shipper.name}. Consignee: ${C.MAYAK.name}. Container ${CB.container}, seal ${CB.seal}.`,

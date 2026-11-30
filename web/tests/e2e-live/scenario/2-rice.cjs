@@ -210,7 +210,7 @@ stage("rice", async (k) => {
   const ag = await F.claim(agReq?.token, f.agent);
   // what came in reaches the importer first: it sends the eBL on to its broker and customs, then surrenders it
   await F.release(col, id, [/^Customs/]);
-  if (await F.press(col, `/trade/shipment/?id=${id}`, /^Surrender to Neva Bridge/)) {
+  if (await F.press(col, `/trade/shipment/?id=${id}`, /^Surrender to ООО «Нева Бридж Шиппинг»/)) {
     await signHere(col, k.PW, "Surrender for delivery");
     const gone = await until(col, (st) => Object.values(st.docs).find((d) => d.number === f.bl)?.ebl?.state !== "active", 20000);
     ok(Object.values(gone.docs).find((d) => d.number === f.bl)?.ebl?.steps.some((x) => x.kind === "surrendered"), "the importer surrenders the eBL to the agent for delivery, signed");
