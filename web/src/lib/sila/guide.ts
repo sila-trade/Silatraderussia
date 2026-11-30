@@ -255,14 +255,14 @@ export function sheetFor(type: DocType, mode: string): Sheet | undefined {
 export function blPreference(s: { mode: string; payment?: string; billKind?: string }): Bi | undefined {
   if (s.mode !== "sea") return undefined;
   // the form the buyer and seller agreed, as the importer recorded it
-  if (s.billKind === "ebl") return b("Agreed as an eBL, issued in Sila: title passes in the file, with nothing to courier.", "Согласовано как электронный коносамент, выданный в Sila: право собственности переходит в досье, без курьера.");
+  if (s.billKind === "ebl") return b("Agreed as an eBL, issued in Sila: title passes in the file, with nothing to courier.", "Согласовано как электронный коносамент, выданный в Sila: права на груз переходят в досье, без курьера.");
   if (s.billKind === "paper") return b("Agreed as a paper bill of lading: the originals follow by courier or through the banks.", "Согласовано как бумажный коносамент: оригиналы следуют курьером или через банки.");
   if (s.billKind === "swb") return b("Agreed as a sea waybill: no originals to send.", "Согласовано как морская накладная: оригиналы отправлять не нужно.");
   return s.payment === "advance"
     ? b("As the goods are paid in advance, a sea waybill is enough: no originals to courier.", "Поскольку товары оплачены авансом, достаточно морской накладной: оригиналы курьером не отправляются.")
     : throughBanks(s)
       ? b("Paid through the banks: the line or forwarder issues a paper bill of lading, and the originals go through the banks.", "Оплата через банки: линия или экспедитор выдает бумажный коносамент, и оригиналы идут через банки.")
-      : b("On open account, ask the line or forwarder to issue an eBL in Sila: you hold title until paid, then transfer it to the buyer, with nothing to courier.", "При открытом счете попросите линию или экспедитора выдать электронный коносамент в Sila: право собственности остается у вас до оплаты, затем вы передаете его покупателю, без курьера.");
+      : b("On open account, ask the line or forwarder to issue an eBL in Sila: you hold title until paid, then transfer it to the buyer, with nothing to courier.", "При открытом счете попросите линию или экспедитора выдать электронный коносамент в Sila: права на груз остаются у вас до оплаты, затем вы передаете коносамент покупателю, без курьера.");
 }
 
 const CARRIAGE: readonly DocType[] = MODE_DOCS;

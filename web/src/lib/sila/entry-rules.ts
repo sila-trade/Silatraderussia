@@ -127,7 +127,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
 /** What has to be there before the sender can sign: the number, and for goods documents, goods lines that hold up. */
 /** The fields as the form names them, for one longer than Sila takes (ENTERED_MAX, LINE_MAX). */
 export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string]> = {
-  number: ["The number", "Номер"], incoterm: ["The Incoterm", "Условия Инкотермс"], vessel: ["The vessel", "Судно"], voyage: ["The voyage", "Рейс судна"],
+  number: ["The number", "Номер"], incoterm: ["The Incoterm", "Условия поставки (Инкотермс)"], vessel: ["The vessel", "Судно"], voyage: ["The voyage", "Рейс судна"],
   flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], container: ["The containers", "Контейнеры"], issuingBody: ["The issuing body", "Выдавший орган"],
   producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
   pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
@@ -187,7 +187,7 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
     const light = lines.findIndex((l) => l.grossKg > 0 && l.netKg > 0 && l.grossKg < l.netKg);
     if (light >= 0) { const m = renderBi(msg("entry.grossBelowNet", { n: { code: `${light + 1}` } })); return tx(m.en, ruOf(m)); }
   }
-  if (e.incoterm?.trim() && !incotermOf(e.incoterm).rule) return tx("Pick the Incoterm the document names.", "Выберите правило Инкотермс, указанное в документе.");
+  if (e.incoterm?.trim() && !incotermOf(e.incoterm).rule) return tx("Pick the Incoterm the document names.", "Выберите условия поставки Инкотермс, указанные в документе.");
   if (needs.length) return said(needs[0]);
   if (TRANSPORT.includes(type) && e.pol?.trim() && !e.polCode) return tx("Pick the place it was loaded at from the list.", "Выберите место погрузки из списка.");
   if ((type === "INSCERT" || type === "INSPOL") && ((e.pol?.trim() && !e.polCode) || (e.pod?.trim() && !e.podCode && !homePost(e.pod)))) return tx("Pick the places of the voyage from the list.", "Выберите пункты рейса из списка.");
@@ -196,7 +196,7 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
   if (e.payBic?.trim() && !/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(e.payBic.trim().toUpperCase())) return tx("A SWIFT code is 8 or 11 letters and digits: bank, country, place, and an optional branch.", "Код SWIFT состоит из 8 или 11 букв и цифр: банк, страна, город и необязательный филиал.");
   if ((type === "INSCERT" || type === "INSPOL") && (e.total !== undefined || e.premium !== undefined) && !e.currency) return tx("Enter the currency of the amounts.", "Укажите валюту сумм.");
   if ((type === "INSCERT" || type === "INSPOL") && e.premium !== undefined && !(Number(e.premium) >= 0)) return tx("Enter the premium's amount.", "Укажите сумму страховой премии.");
-  if (type === "LC" && e.latestShipment && e.latestShipment > e.validUntil!) return tx("The latest shipment date is after the expiry.", "Последняя дата отгрузки позже даты истечения.");
+  if (type === "LC" && e.latestShipment && e.latestShipment > e.validUntil!) return tx("The latest shipment date is after the expiry.", "Последняя дата отгрузки позже даты истечения срока аккредитива.");
   if (type === "LC" && e.cover !== undefined && !(Number(e.cover) >= 100 && Number(e.cover) <= 200)) return tx("The insurance cover is a percentage from 100 to 200.", "Страховое покрытие — процент от 100 до 200.");
   return null;
 }

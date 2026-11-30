@@ -376,8 +376,8 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
   const s = ship(st, shipId);
   // another supplier's invoice: goods bought from several suppliers, loaded together (types.ts Shipment.suppliers)
   const other = from !== undefined && from !== s.exporter;
-  if (other) need(canAddSupplier(st, a, s), "not_now", "The importer or its broker adds another supplier's invoice, on a file paid on open account, in advance or of no commercial value, before the declaration is approved", "Инвойс другого поставщика добавляет импортер или его таможенный представитель — в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности, до утверждения декларации");
-  else need(canAddInvoice(st, a, s), "not_now", "The importer, its broker or the supplier adds an invoice, before the declaration is approved", "Инвойс добавляет импортер, его таможенный представитель или поставщик — до утверждения декларации");
+  if (other) need(canAddSupplier(st, a, s), "not_now", "The importer or its broker adds another supplier's invoice, on a file paid on open account, in advance or of no commercial value, before the declaration is approved", "Инвойс другого поставщика добавляет импортер или его таможенный представитель — в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности, до подписания декларации");
+  else need(canAddInvoice(st, a, s), "not_now", "The importer, its broker or the supplier adds an invoice, before the declaration is approved", "Инвойс добавляет импортер, его таможенный представитель или поставщик — до подписания декларации");
   const sup = !other ? undefined : typeof from === "string" ? (nameable(st, from, "exporter") || s.suppliers?.includes(from) ? from : undefined)
     : from!.name.trim() && from!.email.trim() ? inviteOrg(st, a, from!.name.trim(), from!.country || s.origin.country, from!.email.trim(), "exporter") : undefined;
   // (its goods, picked from the ТН ВЭД as the first supplier's were: the owner, 6 November)
@@ -482,7 +482,7 @@ export function chooseSender(st: State, a: Actor, shipId: string, key: string, t
  * sent for any of them. */
 export function dropInvoice(st: State, a: Actor, shipId: string, part: number) {
   const s = ship(st, shipId);
-  need(canAddInvoice(st, a, s), "not_now", "The importer, its broker or the supplier takes an invoice off, before the declaration is approved", "Инвойс снимает импортер, его таможенный представитель или поставщик — до утверждения декларации");
+  need(canAddInvoice(st, a, s), "not_now", "The importer, its broker or the supplier takes an invoice off, before the declaration is approved", "Инвойс снимает импортер, его таможенный представитель или поставщик — до подписания декларации");
   need(canDropInvoice(st, a, s, part), "not_yours", "Another supplier's invoice is taken off by the importer or its broker", "Инвойс другого поставщика снимает импортер или его таможенный представитель");
   const pair = s.checklist.filter((i) => i.part === part);
   need(pair.length > 0, "no_such_invoice", "There is no such invoice on this file", "В этом досье нет такого инвойса");
@@ -6906,7 +6906,7 @@ export function replyQuestion(st: State, a: Actor, shipId: string, qid: string, 
   const s = ship(st, shipId);
   const q = s.customs.questions.find((x) => x.id === qid);
   need(q, "no_question", "There is no such question on the file", "В досье нет такого вопроса");
-  need(canReplyQuestion(st, a, s, q), "not_in_conversation", "Only the importer, its broker and the officer who asked reply here", "Здесь отвечают только импортер, его таможенный представитель и задавший вопрос инспектор");
+  need(canReplyQuestion(st, a, s, q), "not_in_conversation", "Only the importer, its broker and the officer who asked reply here", "Здесь отвечают только импортер, его таможенный представитель и задавшее вопрос должностное лицо таможни");
   need(text.en.trim(), "no_text", "Write the reply", "Напишите ответ");
   const t = now(), trader = onImporterSide(s, a.org);
   // a document sent with the answer: one on the file the answering side sees, sent on to whoever asked (a release, as
@@ -7216,7 +7216,7 @@ export function markReviewed(st: State, a: Actor, shipId: string) {
 /** The officer who marked the file reviewed takes the mark back the same day: the file is to review again on the desk; its history keeps both. */
 export function undoReview(st: State, a: Actor, shipId: string) {
   const s = ship(st, shipId);
-  need(canUndoReview(s, a), "not_yours", "Only the officer who marked it reviewed takes the mark back, the same day", "Снять отметку о проверке может только поставивший ее инспектор, в тот же день");
+  need(canUndoReview(s, a), "not_yours", "Only the officer who marked it reviewed takes the mark back, the same day", "Снять отметку о проверке может только поставившее ее должностное лицо таможни, в тот же день");
   delete s.customs.reviewed;
   addEvent(s, now(), b("Customs took back its review mark", "Таможня сняла свою отметку о проверке"), { ...b("Customs", "Таможня"), org: a.org }, "gov");
   audit(st, a, "customs", renderBi(msg("audit.undoReview.1", { id: { code: `${s.id}` } })), s.post);

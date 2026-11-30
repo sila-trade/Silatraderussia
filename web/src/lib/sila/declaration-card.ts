@@ -75,8 +75,8 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
     sign: licensed ? {
       // (with something still holding it, the delivery order not issued yet, never "every document is in" above it: run H,
       // D381)
-      lead: refused.length ? refused[0].reason : !toPrepare.length && !held.length ? b("Every document is in and checked. Review what you sign: the values and the documents as filed.", "Все документы получены и проверены. Проверьте то, что подписываете: значения и документы в поданном виде.")
-        : !toPrepare.length ? b("The other documents are in and checked. Review what you sign: the values and the documents as filed.", "Остальные документы получены и проверены. Проверьте то, что подписываете: значения и документы в поданном виде.") : b("What's still open is listed on this sheet: sign once it's in.", "Что еще открыто, указано в этом листе: подпишите после поступления."),
+      lead: refused.length ? refused[0].reason : !toPrepare.length && !held.length ? b("Every document is in and checked. Review what you sign: the values and the documents as filed.", "Все документы получены и проверены. Проверьте то, что подписываете: сведения и документы в том виде, в каком они поданы.")
+        : !toPrepare.length ? b("The other documents are in and checked. Review what you sign: the values and the documents as filed.", "Остальные документы получены и проверены. Проверьте то, что подписываете: сведения и документы в том виде, в каком они поданы.") : b("What's still open is listed on this sheet: sign once it's in.", "Что еще открыто, указано в этом листе: подпишите после поступления."),
       // (several holding it: each one's fact, and what to do said once; one only flagged: its fact, as signing doesn't wait
       // for it. Each read "… Approve the declaration once it is in", and an optional document said so under "Signing
       // doesn't wait for these": release run 353's walks, D466)

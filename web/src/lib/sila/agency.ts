@@ -37,9 +37,9 @@ export { bodyOf } from "./law";
  */
 type Regime = Omit<Desk, "scheme"> & { scheme: Desk["scheme"] | "own" };
 const OWN: Regime = {
-  scheme: "own", desk: b("Release", "Открытие документа"), uses: ["AGENCY"], certificates: [], bookOnDocuments: true, measures: false, decreeLines: false, paths: {}, plan: [], checks: [],
+  scheme: "own", desk: b("Release", "Решение по партии"), uses: ["AGENCY"], certificates: [], bookOnDocuments: true, measures: false, decreeLines: false, paths: {}, plan: [], checks: [],
   onDocuments: b("Decided in its own system.", "Решается в его собственной системе."),
-  outcomes: { released: { name: b("Released", "Выпущено"), final: true }, refused: { name: b("Refused", "Отклонено"), final: true } },
+  outcomes: { released: { name: b("Released", "Разрешено"), final: true }, refused: { name: b("Refused", "Отклонено"), final: true } },
   decides: (o) => ({ en: `${called(o).en} decides on the declaration in its own system.`, ru: `${ruOf(called(o))} принимает решение по декларации в своей системе.` }),
 };
 /** An agency's desk: by the authority it is, whatever its record's id; OWN for an agency without one. */
@@ -268,7 +268,7 @@ export const takesMeasures = (o?: Pick<Org, "id" | "agencies">) => !!regimeOf(o)
 
 /** The outcomes an agency decides in its own system, recorded on the file. */
 export const outcomesOf = (o?: Pick<Org, "id" | "agencies">) => Object.keys(regimeOf(o)?.outcomes ?? {}) as Outcome[];
-const OUTCOME_WORDS: Record<Outcome, Bi> = { released: b("Released", "Выпущено"), temporary: b("Released under undertaking", "Выпущено под обязательство"), retest: b("Further testing", "Дополнительные испытания"), reexport: b("Refused: re-export", "Отклонено: обратный вывоз"), destroy: b("Refused: destruction", "Отклонено: уничтожение"), refused: b("Refused", "Отклонено"),
+const OUTCOME_WORDS: Record<Outcome, Bi> = { released: b("Released", "Разрешено"), temporary: b("Released under undertaking", "Разрешено под обязательство"), retest: b("Further testing", "Дополнительные испытания"), reexport: b("Refused: re-export", "Отклонено: обратный вывоз"), destroy: b("Refused: destruction", "Отклонено: уничтожение"), refused: b("Refused", "Отклонено"),
   quarantine: b("Held in quarantine", "Задержано в карантине"), treat: b("Treatment", "Обработка"), circulation: b("Permitted to circulate", "Разрешено к обороту") };
 export const outcomeName = (o: Pick<Org, "id" | "agencies"> | undefined, k: Outcome): Bi => regimeOf(o)?.outcomes[k]?.name ?? OUTCOME_WORDS[k];
 /** What follows an outcome's colon in its name ("…: re-export within 30 days"), said beside the badge that names the
@@ -438,6 +438,6 @@ export function planMeaning(o: Pick<Org, "id" | "agencies">, p: AgencyPath): Bi 
   if (p === "sample") return b("Samples go to the lab and the goods wait for the results, at the point of entry or in your own licensed warehouse if the agency agrees.", "Пробы направляются в лабораторию, а товары ждут результатов в пункте ввоза или на вашем лицензированном складе, если орган согласится.");
   if (p === "inspection") return b("The goods are inspected at the point of entry before release.", "Товары досматриваются в пункте ввоза до выпуска.");
   if (p === "quarantine") return b("The animals are held in the veterinary quarantine for the period on the import permit, for observation and tests; you provide their care and feed until they are released.", "Животные содержатся в ветеринарном карантине в течение срока, указанного в разрешении на ввоз, для наблюдения и испытаний; уход и корм до выпуска обеспечиваете вы.");
-  return regimeOf(o)?.onDocuments ?? b("Released on documents.", "Выпускаются по документам.");
+  return regimeOf(o)?.onDocuments ?? b("Released on documents.", "Разрешаются по документам.");
 }
 

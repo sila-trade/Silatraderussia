@@ -39,7 +39,7 @@ export function roleOn(st: Pick<State, "orgs" | "docs">, s: Shipment, org: strin
   if (org === s.agent) return agentRoleOf(st, s);
   // the party the importer left the customs clearance to (only that, where it has no other part on the file)
   if (org === clearanceParty(s)) return b("Arranges the customs clearance", "Организует таможенное оформление");
-  if (st.orgs[org]?.kind === "agency") return b("Approves the goods", "Разрешает товары");
+  if (st.orgs[org]?.kind === "agency") return b("Approves the goods", "Согласует ввоз товаров");
   return b("");
 }
 

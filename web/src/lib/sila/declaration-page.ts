@@ -37,10 +37,10 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
       // (to an authorised signatory, what holds the signing and what only flags; to a colleague without the licence, who signs)
       text: c.sign ? [c.sign.lead, ...c.sign.held, ...c.sign.flagged, ...(c.sign.orderFirst ? [c.sign.orderFirst] : [])] : c.unlicensed ? [c.unlicensed] : [] },
     { key: "file", name: b("File in the customs system", "Подать в таможенную систему"), done: b("Filed in the customs system", "Подана в таможенную систему"), state: state(1),
-      hint: b("Key the values below into the customs system and attach the filing package or each document on its own. Recording the declaration's registration number here is optional.", "Введите значения ниже в таможенную систему и приложите пакет для подачи или каждый документ отдельно. Регистрационный номер ДТ можно записать здесь, но это необязательно."),
+      hint: b("Key the values below into the customs system and attach the filing package or each document on its own. Recording the declaration's registration number here is optional.", "Перенесите сведения ниже в декларацию и приложите пакет для подачи или каждый документ отдельно. Регистрационный номер ДТ можно записать здесь, но это необязательно."),
       meta: d.tempNo ? { ref: d.tempNo, at: d.filedAt } : undefined,
       text: [
-        b(`In the customs system, key the values below and attach the filing package.${duty ? tidy(` Sila's duty estimate: ${lowerFirst(duty.en)}.`) : ""}`, `В таможенной системе введите значения ниже и приложите пакет для подачи.${duty ? tidy(` Оценка пошлины Sila: ${lowerFirstRu(ruOf(duty))}.`) : ""}`),
+        b(`In the customs system, key the values below and attach the filing package.${duty ? tidy(` Sila's duty estimate: ${lowerFirst(duty.en)}.`) : ""}`, `Перенесите сведения ниже в декларацию и приложите пакет для подачи.${duty ? tidy(` Оценка пошлины Sila: ${lowerFirstRu(ruOf(duty))}.`) : ""}`),
       ] },
     // (the file stays open until the importer marks its goods released: the owner, 6 November; the day customs released
     // them, as recorded, a day, never a time)

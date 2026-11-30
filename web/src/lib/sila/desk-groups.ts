@@ -23,7 +23,7 @@ export function arrivalGroups(files: Shipment[], now: number, past = false): Pag
     ...(past ? [{ key: "past", title: b("Arrived", "Прибыло"), files: files.filter((s) => at(s) !== undefined && at(s)! < 0) }] : []),
     { key: "today", title: b("Today", "Сегодня"), files: files.filter((s) => at(s) === 0) },
     { key: "tomorrow", title: b("Tomorrow", "Завтра"), files: files.filter((s) => at(s) === 1) },
-    { key: "week", title: b("This week", "Эта неделя"), files: files.filter((s) => at(s) !== undefined && at(s)! > 1 && at(s)! <= 7) },
+    { key: "week", title: b("This week", "На этой неделе"), files: files.filter((s) => at(s) !== undefined && at(s)! > 1 && at(s)! <= 7) },
     { key: "later", title: b("Later", "Позже"), files: files.filter((s) => at(s) !== undefined && at(s)! > 7) },
     { key: "unknown", title: b("Arrival date not known yet", "Дата прибытия еще не известна"), files: files.filter((s) => !s.eta) },
   ].filter((d) => d.files.length).map((d) => ({ id: "a group", key: d.key, shown: true, title: d.title, rows: rowsOf(d.files) }));

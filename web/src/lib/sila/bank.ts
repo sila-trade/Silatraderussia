@@ -501,7 +501,7 @@ export const BANK_ACT: Record<BankActKind, { name: Bi; lc?: Bi; cad?: Bi; da?: B
   accepted: { name: b("Draft accepted, documents released to the importer", "Тратта акцептована, документы выданы импортеру") },
   unpaid: { name: b("Not paid by the importer", "Импортер не оплатил"), da: b("Draft not accepted by the importer", "Импортер не акцептовал тратту") },
   // (a credit's go back to the presenter, UCP 600 Art. 16; a collection's, unpaid, to the seller who sent them, URC 522 Art. 26)
-  returned: { name: b("Documents returned to the presenter", "Документы возвращены представившему"), cad: b("Documents returned to the seller", "Документы возвращены продавцу") },
+  returned: { name: b("Documents returned to the presenter", "Документы возвращены представляющему лицу"), cad: b("Documents returned to the seller", "Документы возвращены продавцу") },
   // (paid at maturity, or before it: the drawee may pay an accepted draft early)
   paid: { name: b("Draft paid", "Тратта оплачена") },
   dishonoured: { name: b("Draft not paid at maturity", "Тратта не оплачена в срок") },
@@ -520,10 +520,10 @@ export const actTo = (name: Bi, reader?: "importer" | "seller"): Bi => {
 };
 /** What a refusing bank does with the documents, as its notice states it (UCP 600 Art. 16 c iii). */
 export const DISPOSAL: Record<Disposal, Bi> = {
-  holding: b("Holding the documents pending further instructions from the presenter", "Документы держатся до дальнейших указаний представившего"),
-  waiver: b("Holding the documents until the applicant waives the discrepancies and the bank accepts the waiver", "Документы держатся, пока приказодатель не откажется от возражений по расхождениям и банк не примет отказ"),
+  holding: b("Holding the documents pending further instructions from the presenter", "Документы удерживаются до дальнейших указаний представляющего лица"),
+  waiver: b("Holding the documents until the applicant waives the discrepancies and the bank accepts the waiver", "Документы удерживаются, пока приказодатель не откажется от возражений по расхождениям и банк не примет этот отказ"),
   returning: b("Returning the documents", "Возвращает документы"),
-  instructions: b("Acting on instructions received earlier from the presenter", "Действует по ранее полученным указаниям представившего"),
+  instructions: b("Acting on instructions received earlier from the presenter", "Действует по ранее полученным указаниям представляющего лица"),
 };
 /** What a collecting bank says of a document it didn't receive as the collection instruction lists it (URC 522 Art. 12(a)). */
 export const SHORT: Record<Short, Bi> = {
@@ -694,7 +694,7 @@ export function instructionWhat(st: Pick<State, "docs">, s: Pick<Shipment, "bank
   const dishonoured = unpaidAdvice(set)?.kind === "dishonoured", goods = !!s.bankHold && s.bankHold.bank === set.to;
   const cur = dueFrom(st, set)?.currency, amt = ins.amount, against = ins.against;
   switch (ins.kind) {
-    case "hold": return dishonoured ? b("hold the accepted draft while the importer may still pay it", "держать акцептованную тратту, пока импортер еще может ее оплатить") : b("hold the documents while the importer may still pay", "держать документы, пока импортер еще может заплатить");
+    case "hold": return dishonoured ? b("hold the accepted draft while the importer may still pay it", "удерживать акцептованную тратту, пока импортер еще может ее оплатить") : b("hold the documents while the importer may still pay", "удерживать документы, пока импортер еще может заплатить");
     case "return": return dishonoured ? b("return the accepted draft", "вернуть акцептованную тратту") : b("return the documents", "вернуть документы");
     case "protest": return dishonoured ? b("have the accepted draft protested and return it", "опротестовать акцептованную тратту и вернуть ее") : b("have the draft protested and return the documents", "опротестовать тратту и вернуть документы");
     case "amend": return fragment(msg("bankRules.instructionWhat.2", { amt: { key: amt !== undefined ? "yes" : "no" }, amt2: { money: amt, currency: cur }, waiveCharges2: { key: ins.waiveCharges ? "yes" : "no" } }));
@@ -705,7 +705,7 @@ export function instructionWhat(st: Pick<State, "docs">, s: Pick<Shipment, "bank
  * (actions.ts instructBankOnGoods). */
 export const goodsInstructionWhat = (ins: { kind: "release" | "keep"; to?: string }): Bi => ins.kind === "release"
   ? fragment(msg("bankRules.instructionWhat.1", { to: { code: `${ins.to}` } }))
-  : b("keep the goods consigned to it at the seller's disposal", "держать отгруженный на его имя товар в распоряжении продавца");
+  : b("keep the goods consigned to it at the seller's disposal", "хранить отгруженный в его адрес товар в распоряжении продавца");
 /** The day after which, without the seller's instruction, the bank may return the documents. */
 export const returnFreeFrom = (set: Pick<BankSet, "acts">) => { const a = unpaidAdvice(set); return a ? addDays(a.at, UNPAID_WAIT_DAYS) : undefined; };
 export const actName = (s: Pick<Shipment, "payment" | "collection">, k: BankActKind, acts?: { kind: BankActKind; protested?: true }[],
@@ -900,8 +900,8 @@ export function setFooter(s: NonNullable<Parameters<typeof docOn>[0]> & Pick<Shi
   ];
   // (an eBL its holder had switched to paper since: title now passes with the paper originals the carrier issued, R22b)
   // (the eBL by its own name, never a bill of lading as well: the set's page and PDF, run L12, D479)
-  if (transport?.ebl?.state === "paper") parts.push({ en: "The eBL here is a copy, switched to paper since: title passes with the paper originals the carrier issued in its place.", ru: "eBL здесь — копия, с тех пор переведенная на бумагу: право собственности переходит с бумажными оригиналами, выпущенными перевозчиком взамен." });
-  else if (transport?.ebl) parts.push({ en: "The eBL here is a copy: title passes only by its transfer in Sila.", ru: "eBL здесь — копия: право собственности переходит только при его передаче в Sila." });
+  if (transport?.ebl?.state === "paper") parts.push({ en: "The eBL here is a copy, switched to paper since: title passes with the paper originals the carrier issued in its place.", ru: "eBL здесь — копия, с тех пор переведенная на бумагу: права на груз переходят с бумажными оригиналами, выданными перевозчиком взамен." });
+  else if (transport?.ebl) parts.push({ en: "The eBL here is a copy: title passes only by its transfer in Sila.", ru: "eBL здесь — копия: права на груз переходят только при его передаче в Sila." });
   else if (transport && (transport.type === "SWB" || s.billKind === "swb")) parts.push({ en: "The sea waybill is not a document of title: the carrier delivers the goods to the consignee it names, without it being presented.", ru: "Морская накладная не является товарораспорядительным документом: перевозчик выдает груз названному в ней грузополучателю без ее предъявления." });
   else if (bill && s.originals?.how === "telex") parts.push({ en: `The ${lowerFirst(bill.en)} was surrendered at origin (telex release): no originals follow.`, ru: `${upperFirst(ruOf(bill))} сдан в стране отправления (телекс-релиз): оригиналы не последуют.` });
   else if (bill) parts.push({ en: `The ${lowerFirst(bill.en)} here is a copy: present the originals on paper${s.originals?.issued ? ` (the full set of ${s.originals.issued})` : ""} where the ${lc ? "credit calls" : "collection calls"} for them.`, ru: `${upperFirst(ruOf(bill))} здесь — копия: представьте оригиналы на бумаге${s.originals?.issued ? ` (полный комплект из ${s.originals.issued})` : ""}, если их требует ${lc ? "аккредитив" : "инкассо"}.` });

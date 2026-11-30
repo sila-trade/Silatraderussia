@@ -38,7 +38,7 @@ export function requestMessage(st: State, s: Shipment, r: Request, url: string) 
       tx(`Dear ${to.short.en},`, `${ruOf(to.short)}, здравствуйте!`),
       "",
       credit
-        ? tx(`Please issue the letter of credit ${from?.short.en ?? ""} applied for, for ${lowerFirst(s.goods.en)} (file ${s.id}), and upload it at this secure link, where the proforma invoice it is applied for with is shared with you:`, `Просим открыть аккредитив, о котором подала заявление ${from ? ruOf(from.short) : ""}, на ${lowerFirstRu(ruOf(s.goods))} (досье ${s.id}) и загрузить его по этой защищенной ссылке, где вам открыта проформа-инвойс, по которой подано заявление:`)
+        ? tx(`Please issue the letter of credit ${from?.short.en ?? ""} applied for, for ${lowerFirst(s.goods.en)} (file ${s.id}), and upload it at this secure link, where the proforma invoice it is applied for with is shared with you:`, `Просим открыть аккредитив по заявлению ${from ? ruOf(from.short) : ""} на ${lowerFirstRu(ruOf(s.goods))} (досье ${s.id}) и загрузить его по этой защищенной ссылке, где вам открыта проформа-инвойс, к которой относится заявление:`)
         : tx(`${from?.short.en ?? ""} shares the documents for ${lowerFirst(s.goods.en)} (file ${s.id}) with you at this secure link:`, `${from ? ruOf(from.short) : ""} открывает вам документы на ${lowerFirstRu(ruOf(s.goods))} (досье ${s.id}) по этой защищенной ссылке:`),
       url,
       "",
@@ -82,7 +82,7 @@ export function requestChat(st: State, s: Shipment, r: Request, url: string) {
     url,
   ].join("\n");
   return [
-    tx(`Hello ${to?.short.en ?? ""}, ${from?.short.en ?? ""} needs the ${items.length === 1 ? lowerFirst(what) : what} for ${lowerFirst(s.goods.en)} (shipment ${s.id})${due ? `, by ${fmtDate(due, "en")}` : ""}.`, `Здравствуйте, ${to ? ruOf(to.short) : ""}! ${from ? ruOf(from.short) : ""} нужны документы (${what}) по товарам «${ruOf(s.goods)}» (поставка ${s.id})${due ? ` до ${fmtDate(due, "ru")}` : ""}.`),
+    tx(`Hello ${to?.short.en ?? ""}, ${from?.short.en ?? ""} needs the ${items.length === 1 ? lowerFirst(what) : what} for ${lowerFirst(s.goods.en)} (shipment ${s.id})${due ? `, by ${fmtDate(due, "en")}` : ""}.`, `Здравствуйте, ${to ? ruOf(to.short) : ""}! ${from ? ruOf(from.short) : ""} запрашивает документы (${what}) по товарам «${ruOf(s.goods)}» (поставка ${s.id})${due ? ` до ${fmtDate(due, "ru")}` : ""}.`),
     items.length === 1 ? tx("Upload it from this link, no account needed:", "Загрузите его по этой ссылке, учетная запись не нужна:") : tx("Upload them from this link, no account needed:", "Загрузите их по этой ссылке, учетная запись не нужна:"),
     url,
   ].join("\n");
@@ -100,7 +100,7 @@ export function inviteChat(st: State, from: string, to: string, url: string) {
   const hi = o && o.name.en !== o.email ? { en: `Hello ${o.short.en},`, ru: `Здравствуйте, ${ruOf(o.short)}!` } : { en: "Hello,", ru: "Здравствуйте!" };
   return [
     o?.kind === "broker" && st.mandates.some((m) => m.importer === from && m.broker === to && m.state === "requested")
-      ? tx(`${hi.en} ${by?.short.en ?? ""} has appointed you as its customs broker on Sila. Register from this link to accept:`, `${ruOf(hi)} ${by ? ruOf(by.short) : ""} назначила вас своим таможенным представителем в Sila. Зарегистрируйтесь по этой ссылке, чтобы принять назначение:`)
+      ? tx(`${hi.en} ${by?.short.en ?? ""} has appointed you as its customs broker on Sila. Register from this link to accept:`, `${ruOf(hi)} ${by ? ruOf(by.short) : ""} выбирает вас своим таможенным представителем в Sila. Зарегистрируйтесь по этой ссылке, чтобы принять назначение:`)
       : o?.kind === "broker"
       ? tx(`${hi.en} ${by?.short.en ?? ""} invites you to Sila as its customs broker. Register from this link:`, `${ruOf(hi)} ${by ? ruOf(by.short) : ""} приглашает вас в Sila как своего таможенного представителя. Зарегистрируйтесь по этой ссылке:`)
       : tx(`Hello ${o?.short.en ?? ""}, ${by?.short.en ?? ""} invites you to Sila to appoint it as your customs broker. Register from this link:`, `Здравствуйте${o ? `, ${ruOf(o.short)}` : ""}! ${by ? ruOf(by.short) : ""} приглашает вас в Sila, чтобы вы назначили ее своим таможенным представителем. Зарегистрируйтесь по этой ссылке:`),

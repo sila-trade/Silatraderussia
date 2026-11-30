@@ -111,7 +111,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
   // a brokerage: its licence is the one its authorised signatory holds (the paper itself is the row above)
   if (o.kind === "broker") {
     const lic = o.ids.brokerLicence, holder = Object.values(st.people).find((p) => p.org === o.id && !p.left && !!p.licence);
-    const label = b("Authorised signatory", "Уполномоченный сотрудник");
+    const label = b("Authorised signatory", "Уполномоченное лицо");
     out.push(!lic
       ? issue("licence", label, "high", b("No register entry given", "Номер записи в реестре не указан"))
       : holder && sameNumber(holder.licence, lic)

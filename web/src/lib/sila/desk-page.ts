@@ -109,7 +109,7 @@ export function deskPage(me: Me, now: number): PageBlock[] {
   const appoint: Row[] = carrier || broker ? [] : toAppointAlone(me).map((m) => {
     const pending = st.mandates.find((x) => x.importer === org.id && x.broker === m.broker && x.state === "pending"), name = st.orgs[m.broker].short;
     return { kind: "appoint", key: m.broker, heading: b(signAppointmentWords(name.en).en, ruOf(signAppointmentWords(ruOf(name)))),
-      line: pending?.invitedBy === m.broker ? b("It invited you to Sila.", "Он пригласил вас в Sila.") : b("It registered on Sila.", "Он зарегистрировался в Sila.") };
+      line: pending?.invitedBy === m.broker ? b("It invited you to Sila.", "Таможенный представитель пригласил вас в Sila.") : b("It registered on Sila.", "Таможенный представитель зарегистрировался в Sila.") };
   });
   // company papers about to expire also need the importer
   const papers: Row[] = carrier || broker ? [] : st.papers.filter((p) => p.org === org.id && p.validUntil && new Date(p.validUntil).getTime() - now < PERIODS.paperExpiryWarnDays * DAY)

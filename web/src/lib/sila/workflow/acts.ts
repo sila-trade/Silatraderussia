@@ -301,7 +301,7 @@ export const ACTS: Act[] = [
     by: "supplier", stage: "shipping", done: "goods:free", entry: [], fix: true, outside: true, when: { payment: ["cad"] }, if: (_st, s) => !!strayHold(s) },
   { id: "goods.instruct", fromRow: true, quietOpen: true, name: b("Instruct the bank on the goods consigned to it", "Дать банку указания по товарам, отгруженным в его адрес"), source: "URC 522 Art. 10",
     by: "supplier", asks: "bank", stage: "payment", done: "goods:instructed|goods:free", entry: [], due: ["goods:kept"], when: { payment: ["cad"] }, if: (st, s) => !!bankHoldOf(s) && overOn(st, s) },
-  { id: "ebl.issuePaper", fromRow: true, openByCommand: true, name: b("Issue paper originals in place of the eBL", "Выпустить бумажные оригиналы вместо электронного коносамента"), source: "DCSA eBL 3.0 (switch to paper); Sila's eBL rulebook",
+  { id: "ebl.issuePaper", fromRow: true, openByCommand: true, name: b("Issue paper originals in place of the eBL", "Выдать бумажные оригиналы вместо электронного коносамента"), source: "DCSA eBL 3.0 (switch to paper); Sila's eBL rulebook",
     by: "line", who: (st, s) => eblDocsOf(st, s).map((d) => surrenderAsk(d)).find((x) => x?.why === "paper")?.to, askedBy: (st, s) => eblDocsOf(st, s).map((d) => surrenderAsk(d)).find((x) => x?.why === "paper")?.by,
     stage: "shipping", done: "ebl:paper|ebl:none", entry: [], due: ["ebl:paper-asked"],
     if: (st, s) => eblDocsOf(st, s).some((d) => surrenderAsk(d)?.why === "paper") },
@@ -313,7 +313,7 @@ export const ACTS: Act[] = [
     by: "importer", stage: "payment", done: "cancelled", entry: [], due: ["collection:ended", "ebl:none"], when: { payment: ["cad"] }, if: (st, s) => overOn(st, s) },
   // (the collection over with an eBL still live: its holder ends it, the seller with its documents back, or the bank that
   // released them to a party not on Sila, asking the line for paper originals in its place; policy.ts eblLive)
-  { id: "ebl.toPaper", fromRow: true, openByCommand: true, name: b("Ask the line for paper originals in place of the eBL", "Попросить линию выпустить бумажные оригиналы вместо электронного коносамента"), source: "DCSA eBL 3.0 (switch to paper); Sila's eBL rulebook",
+  { id: "ebl.toPaper", fromRow: true, openByCommand: true, name: b("Ask the line for paper originals in place of the eBL", "Попросить линию выдать бумажные оригиналы вместо электронного коносамента"), source: "DCSA eBL 3.0 (switch to paper); Sila's eBL rulebook",
     by: "supplier", who: (st, s) => eblHolderOf(eblLive(st, s)), stage: "payment", done: "ebl:none", entry: [], due: ["collection:over"], when: { payment: ["cad"] }, if: (st, s) => overOn(st, s) && !!eblLive(st, s) },
   { id: "draft.pay", fromRow: true, openByCommand: true, name: b("Pay the accepted draft at maturity", "Оплатить акцептованную тратту в срок"), source: "URC 522 Art. 6, 11",
     by: "importer", asks: "bank", stage: "payment", done: "draft:paid|bank:paid", due: ["bank:accepted", "maturing"], exit: ["draft:refused", "bank:returned"], when: { payment: ["cad"], collection: ["da"] } },

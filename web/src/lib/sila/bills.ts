@@ -72,14 +72,14 @@ export function doAgainstWords(st: Pick<State, "orgs" | "docs"> & { bankSets?: B
   if (r === "importer" && collector !== s.importer && at === "importer") {
     // (`named`: the company the line's heading already names, said "it" here)
     const c = named === collector ? b("it", "ему") : nameOf(st, collector, b("your broker", "ваш таможенный представитель"));
-    return named === collector ? b("Give it an original bill of lading endorsed by you: the delivery order is issued against it.", "Передайте ему оригинал коносамента с вашим индоссаментом: под него выпускается деливери-ордер.")
-      : b(`Give ${c.en} an original bill of lading endorsed by you: the delivery order is issued against it.`, `Передайте ${ruOf(c)} оригинал коносамента с вашим индоссаментом: под него выпускается деливери-ордер.`);
+    return named === collector ? b("Give it an original bill of lading endorsed by you: the delivery order is issued against it.", "Передайте ему оригинал коносамента с вашим индоссаментом: под него выдается деливери-ордер.")
+      : b(`Give ${c.en} an original bill of lading endorsed by you: the delivery order is issued against it.`, `Передайте ${ruOf(c)} оригинал коносамента с вашим индоссаментом: под него выдается деливери-ордер.`);
   }
   // (who issues it is the card's own title, by the name the file gives that agent: never renamed "the shipping agent"
   // here; and the importer that endorses the bill and holds the originals is named once, hosted run n3114, D500)
   const imp = r === "importer" ? b("you", "вами") : nameOf(st, s.importer, b("the importer", "импортер"));
   if (at === "importer" && r !== "importer") return renderBi(msg("bills.doAgainstWords.2", { doc: { docType: "BL" }, imp: { text: imp } }));
-  return b(`It is issued against an original bill of lading endorsed by ${imp.en}, and ${line.en}.`, `Он выпускается под оригинал коносамента с индоссаментом ${ruOf(imp)}, и ${ruOf(line)}.`);
+  return b(`It is issued against an original bill of lading endorsed by ${imp.en}, and ${line.en}.`, `Он выдается под оригинал коносамента с индоссаментом ${ruOf(imp)}, и ${ruOf(line)}.`);
 }
 
 /** Where the originals are, as `org` reads it: a sentence's middle ("the original bills of lading are with your bank"). */
@@ -182,7 +182,7 @@ export function guaranteeLine(st: Pick<State, "orgs" | "docs">, s: Shipment, org
     return r === "bank" ? fragment(msg("bills.guaranteeLine.11", { doc: { docType: "DO" }, agent: { text: agent }, ref: { code: `${g.ref}` }, on: { text: on }, bill: { text: bill } }))
       : r === "agent" ? renderBi(msg("bills.guaranteeLine.12", { doc: { docType: "DO" }, bank: { text: bank, owns: true }, ref: { code: `${g.ref}` }, on: { text: on }, bill: { text: bill } }))
       : fragment(msg("bills.guaranteeLine.13", { doc: { docType: "DO" }, agent: { text: agent }, bank: { text: bank, owns: true }, ref: { code: `${g.ref}` }, on: { text: on }, bill: { text: bill } }));
-  return r === "bank" ? b(`Your shipping guarantee ${g.ref} of ${on.en} stands in for an original ${bill.en}: ${agent.en} issues the delivery order against it.`, `Ваша гарантия на выдачу груза ${g.ref} от ${ruOf(on)} заменяет оригинал (${ruOf(bill)}): ${ruOf(agent)} выпускает под нее деливери-ордер.`)
+  return r === "bank" ? b(`Your shipping guarantee ${g.ref} of ${on.en} stands in for an original ${bill.en}: ${agent.en} issues the delivery order against it.`, `Ваша гарантия на выдачу груза ${g.ref} от ${ruOf(on)} заменяет оригинал (${ruOf(bill)}): ${ruOf(agent)} выдает под нее деливери-ордер.`)
     : r === "agent" ? b(`${owns(bank.en)} shipping guarantee ${g.ref} of ${on.en} stands in for an original ${bill.en}.`, `Гарантия ${ruOf(bank)} на выдачу груза ${g.ref} от ${ruOf(on)} заменяет оригинал (${ruOf(bill)}).`)
     : fragment(msg("bills.guaranteeLine.14", { doc: { docType: "DO" }, agent: { text: agent }, bank: { text: bank, owns: true }, ref: { code: `${g.ref}` }, on: { text: on }, bill: { text: bill } }));
 }

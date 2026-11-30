@@ -30,7 +30,7 @@ export function settingsPage(o: Org, platform?: string) {
   ];
   return {
     title: b("Company and team", "Компания и команда"),
-    sub: b("Each detail is updated with the paper that shows it, and Sila checks it.", "Каждое сведение обновляется вместе с документом, который его подтверждает, и Sila его проверяет."),
+    sub: b("Each detail is updated with the paper that shows it, and Sila checks it.", "Все сведения обновляются вместе с подтверждающими их документами, и Sila их проверяет."),
     verified: o.verified === "verified", status: o.verified === "verified" ? b("Verified", "Проверена") : b("Pending", "На проверке"),
     rows,
   };

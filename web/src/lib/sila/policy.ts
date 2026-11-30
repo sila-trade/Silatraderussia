@@ -1098,8 +1098,8 @@ export function licenceEndBlock(st: Pick<State, "orgs" | "people"> & { shipments
   if (!waiting.length) return null;
   const files = waiting.length > 3 ? `${listIn(waiting.slice(0, 3), "en", { and: false })} and ${waiting.length - 3} more` : listIn(waiting, "en", { and: false });
   return { code: "licensed_first", reason: who === "own"
-    ? { en: `You are the only authorised signatory at ${o.short.en}, and ${files} wait for a declaration you approve: add another authorised signatory first`, ru: `Вы — единственный уполномоченный сотрудник в ${ruOf(o.short)}, и декларации, которые вы утверждаете, ждут досье (${files}): сначала добавьте другого уполномоченного сотрудника` }
-    : { en: `${p.name.en} is the only authorised signatory at ${o.short.en}, and ${files} wait for a declaration they approve: add another authorised signatory first`, ru: `${ruOf(p.name)} — единственный уполномоченный сотрудник в ${ruOf(o.short)}, и декларации, которые он утверждает, ждут досье (${files}): сначала добавьте другого уполномоченного сотрудника` } };
+    ? { en: `You are the only authorised signatory at ${o.short.en}, and ${files} wait for a declaration you approve: add another authorised signatory first`, ru: `Вы — единственный уполномоченный сотрудник в ${ruOf(o.short)}, и декларации, которые вы подписываете, ждут досье (${files}): сначала добавьте другого уполномоченного сотрудника` }
+    : { en: `${p.name.en} is the only authorised signatory at ${o.short.en}, and ${files} wait for a declaration they approve: add another authorised signatory first`, ru: `${ruOf(p.name)} — единственный уполномоченный сотрудник в ${ruOf(o.short)}, и декларации, которые он подписывает, ждут досье (${files}): сначала добавьте другого уполномоченного сотрудника` } };
 }
 
 export function seatEndBlock(st: Pick<State, "orgs" | "people"> & { shipments?: Shipment[] }, p: Person, who: "own" | "theirs"): { code: string; reason: Bi } | null {

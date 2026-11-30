@@ -54,11 +54,11 @@ export type Party = {
 
 export const PARTY: Record<PartyRole, Party> = {
   importer: { name: b("Importer", "Импортер"), homeOnly: true,
-    does: b("The buyer: the consignee or endorsee who takes title last and surrenders the eBL to take delivery.", "Покупатель: грузополучатель или индоссат, который последним получает право собственности и сдает электронный коносамент для получения груза."), cite: mar("146", "160") },
+    does: b("The buyer: the consignee or endorsee who takes title last and surrenders the eBL to take delivery.", "Покупатель: грузополучатель или индоссат, который последним получает права на груз и сдает электронный коносамент для получения груза."), cite: mar("146", "160") },
   broker: { name: b("Customs broker", "Таможенный представитель"), homeOnly: true,
-    does: b("Files the declaration for the importer; holds no title.", "Подает декларацию за импортера; права собственности не имеет."), cite: [] },
+    does: b("Files the declaration for the importer; holds no title.", "Подает декларацию от имени импортера; прав на груз не имеет."), cite: [] },
   exporter: { name: b("Supplier", "Поставщик"),
-    does: b("The shipper: the carrier gives it the original bill, and it holds title until it endorses it on.", "Грузоотправитель: перевозчик выдает ему оригинал коносамента, и право собственности остается у него, пока он не индоссирует коносамент дальше."), cite: mar("142", "144", "146") },
+    does: b("The shipper: the carrier gives it the original bill, and it holds title until it endorses it on.", "Грузоотправитель: перевозчик выдает ему оригинал коносамента, и права на груз остаются у него, пока он не индоссирует коносамент дальше."), cite: mar("142", "144", "146") },
   forwarder: { name: b("Freight forwarder", "Экспедитор"),
     does: b("Books carriage for its client; where it issues its own house bill, it is the carrier on that bill.", "Бронирует перевозку для клиента; если выдает собственный домовой коносамент, является по нему перевозчиком."), cite: mar("142") },
   line: { name: b("Shipping line", "Судоходная линия"),
@@ -256,20 +256,20 @@ export const entitledHolder = (e: { form: "to_order" | "straight"; holder: strin
 export function eblOrderHint(s: Pick<Shipment, "payment" | "collection" | "sellerBank" | "bank"> & Partial<Pick<Shipment, "exporter">>, consignee?: string): Bi {
   const da = s.collection === "da";
   if (s.payment === "lc") {
-    if (s.sellerBank) return b("Title passes by endorsement in Sila: the shipper to its bank with the credit's documents, between the banks, then the buyer's bank to the buyer.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя его банку с документами по аккредитиву, между банками, затем от банка покупателя покупателю.");
+    if (s.sellerBank) return b("Title passes by endorsement in Sila: the shipper to its bank with the credit's documents, between the banks, then the buyer's bank to the buyer.", "Права на груз переходят индоссаментом в Sila: от грузоотправителя его банку с документами по аккредитиву, между банками, затем от банка покупателя покупателю.");
     return consignee && consignee === s.bank
       ? b("Made out to the order of the issuing bank: the shipper hands it over to the bank in Sila with the credit's documents, and the bank endorses it to the buyer when it releases the documents.", "Выписан приказу банка-эмитента: грузоотправитель передает его банку в Sila с документами по аккредитиву, а банк индоссирует его покупателю при выдаче документов.")
-      : b("Title passes by endorsement in Sila: the shipper to the issuing bank with the credit's documents, then the bank to the buyer when it releases the documents.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя банку-эмитенту с документами по аккредитиву, затем от банка покупателю при выдаче документов.");
+      : b("Title passes by endorsement in Sila: the shipper to the issuing bank with the credit's documents, then the bank to the buyer when it releases the documents.", "Права на груз переходят индоссаментом в Sila: от грузоотправителя банку-эмитенту с документами по аккредитиву, затем от банка покупателю при выдаче документов.");
   }
   if (s.payment === "cad") {
     if (s.sellerBank) return da
-      ? b("Title passes by endorsement in Sila: the shipper to its bank for collection, then to the collecting bank, which endorses it to the buyer on acceptance of the draft.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя его банку на инкассо, затем инкассирующему банку, который индоссирует его покупателю при акцепте тратты.")
-      : b("Title passes by endorsement in Sila: the shipper to its bank for collection, then to the collecting bank, which endorses it to the buyer on payment.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя его банку на инкассо, затем инкассирующему банку, который индоссирует его покупателю при оплате.");
+      ? b("Title passes by endorsement in Sila: the shipper to its bank for collection, then to the collecting bank, which endorses it to the buyer on acceptance of the draft.", "Права на груз переходят индоссаментом в Sila: от грузоотправителя его банку на инкассо, затем инкассирующему банку, который индоссирует его покупателю при акцепте тратты.")
+      : b("Title passes by endorsement in Sila: the shipper to its bank for collection, then to the collecting bank, which endorses it to the buyer on payment.", "Права на груз переходят индоссаментом в Sila: от грузоотправителя его банку на инкассо, затем инкассирующему банку, который индоссирует его покупателю при оплате.");
     return consignee && consignee === s.bank
       ? da ? b("Made out to the order of the collecting bank: the shipper hands it over to the bank in Sila with the documents for collection, and the bank endorses it to the buyer on acceptance of the draft.", "Выписан приказу инкассирующего банка: грузоотправитель передает его банку в Sila с документами на инкассо, а банк индоссирует его покупателю при акцепте тратты.")
         : b("Made out to the order of the collecting bank: the shipper hands it over to the bank in Sila with the documents for collection, and the bank endorses it to the buyer on payment.", "Выписан приказу инкассирующего банка: грузоотправитель передает его банку в Sila с документами на инкассо, а банк индоссирует его покупателю при оплате.")
-      : da ? b("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on acceptance of the draft.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя инкассирующему банку с документами на инкассо, который индоссирует его покупателю при акцепте тратты.")
-        : b("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on payment.", "Право собственности переходит индоссаментом в Sila: от грузоотправителя инкассирующему банку с документами на инкассо, который индоссирует его покупателю при оплате.");
+      : da ? b("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on acceptance of the draft.", "Права на груз переходят индоссаментом в Sila: от грузоотправителя инкассирующему банку с документами на инкассо, который индоссирует его покупателю при акцепте тратты.")
+        : b("Title passes by endorsement in Sila: the shipper to the collecting bank with the documents for collection, which endorses it to the buyer on payment.", "Права на груз переходят индоссаментом в Sila: от грузоотправителя инкассирующему банку с документами на инкассо, который индоссирует его покупателю при оплате.");
   }
   // with no bank: as the shipper's step on the file says (plan.ts). Paid in advance, it passes the bill on; on open account
   // it passes it with its documents and is paid later; a bill to the buyer's order is handed over to the buyer, one to
@@ -325,7 +325,7 @@ export function titleNext(st: Pick<State, "orgs">, s: Shipment, e: { form: "to_o
     // acceptance, its own risk, never the step put forward (the banks it goes through come first, once named)
     const ahead = (credit || collection) && !isBank && p.org === s.importer;
     // a bank passes title on under its own decision: its reference goes with it
-    add({ to: p.org!, kind: "endorse", why: ahead ? b("The buyer directly, ahead of the banks: it takes title before it pays or accepts", "Покупатель напрямую, минуя банки: он получает право собственности до оплаты или акцепта") : p.why,
+    add({ to: p.org!, kind: "endorse", why: ahead ? b("The buyer directly, ahead of the banks: it takes title before it pays or accepts", "Покупатель напрямую, минуя банки: он получает права на груз до оплаты или акцепта") : p.why,
       cite: p.cite, ref: isBank, ...(first && !ahead ? { expected: true as const } : {}) });
     first = false;
   }
@@ -334,8 +334,8 @@ export function titleNext(st: Pick<State, "orgs">, s: Shipment, e: { form: "to_o
     const last = [...e.steps].reverse().find((x) => x.kind === "endorsed" && x.to === holder);
     // under a collection banks don't examine or refuse: the documents go back when unpaid or unaccepted (URC 522, Art. 26)
     if (last && last.by !== holder && st.orgs[last.by]) add(collection
-      ? { to: last.by, kind: "return", why: b("Returned to the presenter: the collection is unpaid or unaccepted", "Возвращено предъявителю: инкассо не оплачено или не акцептовано"), cite: urc("26"), ref: true }
-      : { to: last.by, kind: "return", why: b("Returned to the presenter: the bank refused the documents", "Возвращено предъявителю: банк отказал в принятии документов"), cite: ucp("16"), ref: true });
+      ? { to: last.by, kind: "return", why: b("Returned to the presenter: the collection is unpaid or unaccepted", "Возвращено представляющему лицу: инкассо не оплачено или не акцептовано"), cite: urc("26"), ref: true }
+      : { to: last.by, kind: "return", why: b("Returned to the presenter: the bank refused the documents", "Возвращено представляющему лицу: банк отказал в принятии документов"), cite: ucp("16"), ref: true });
   }
   return out;
 }

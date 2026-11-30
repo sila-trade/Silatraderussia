@@ -138,7 +138,7 @@ export function kybStatus(o?: Org): KybStatus {
 
 export const KYB_STATUS: Record<KybStatus, Bi> = {
   verified: b("Verified", "Проверена"),
-  hold: b("Suspended", "Приостановлено"),
+  hold: b("Suspended", "Приостановлена"),
   review: b("Being verified", "Проверяется"),
   none: b("Not verified", "Не проверена"),
   refused: b("Couldn't be verified", "Не удалось проверить"),
