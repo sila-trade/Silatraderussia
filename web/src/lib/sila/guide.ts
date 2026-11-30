@@ -88,7 +88,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     ],
     who: b("The shipping line issues it. When a forwarder consolidates the cargo, it issues a house bill under the line's master bill, and at arrival the delivery order.", "Его выдает судоходная линия. Если экспедитор консолидирует груз, он выдает домовой коносамент под мастер-коносаментом линии, а по прибытии — деливери-ордер."),
     when: b("When the goods are loaded. The originals then travel to the buyer by courier or through the bank, unless it is electronic.", "При погрузке товаров. Затем оригиналы идут покупателю курьером или через банк, если коносамент не электронный."),
-    tip: b("Under advance payment, a sea waybill needs no originals at all.", "При авансовом платеже морской накладной оригиналы вообще не нужны."),
+    tip: b("Under advance payment, a sea waybill needs no originals at all.", "При авансовом платеже и морской накладной оригиналы не нужны."),
   },
   SWB: {
     what: b("The shipping line's receipt and contract for the goods. It is not a document of title: the line delivers to the consignee it names, with no originals to present.", "Расписка и договор судоходной линии на перевозку товаров. Это не товарораспорядительный документ: линия выдает груз названному в ней грузополучателю без предъявления оригиналов."),
@@ -136,7 +136,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     tip: b("Storage starts after the free days at the port, and the shipping line charges for the container until it comes back empty. The file counts down both.", "Хранение начинается после бесплатных дней в порту, а судоходная линия начисляет плату за контейнер, пока он не вернется порожним. Досье ведет обратный отсчет обоих сроков."),
   },
   DO: {
-    what: b("The shipping agent's release to collect the goods from the port. The declaration is made against it.", "Распоряжение морского агента о выдаче товаров из порта. Декларация подается на его основании."),
+    what: b("The shipping agent's release to collect the goods from the port, once customs has released them.", "Распоряжение морского агента о выдаче товаров из порта: по нему груз забирают после выпуска таможней."),
     who: b("The shipping agent, once the freight and local charges are paid: against the endorsed original bill of lading with the consignee's power of attorney, or the electronic bill of lading surrendered in Sila; with a sea waybill or a telex release, to the consignee named, with no original.", "Морской агент после оплаты фрахта и местных сборов: по индоссированному оригиналу коносамента с доверенностью грузополучателя или по электронному коносаменту, сданному в Sila; при морской накладной или телекс-релизе — названному грузополучателю, без оригинала."),
     you: b("You issue it once the freight and local charges are paid: against the endorsed original bill of lading with the consignee's power of attorney, or the electronic bill of lading surrendered in Sila; with a sea waybill or a telex release, to the consignee named, with no original.", "Вы выдаете его после оплаты фрахта и местных сборов: по индоссированному оригиналу коносамента с доверенностью грузополучателя или по электронному коносаменту, сданному в Sila; при морской накладной или телекс-релизе — названному грузополучателю, без оригинала."),
     when: b("When the goods arrive.", "По прибытии товаров."),
@@ -159,9 +159,9 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     when: b("Kept in your company papers. Sila warns you before a power of attorney expires.", "Хранится в документах вашей компании. Sila предупредит вас до истечения срока доверенности."),
   },
   MANDATE: {
-    what: b("Your appointment of the customs broker, in place of the paper letter of representation. It covers every shipment you give that broker, until either of you ends it.", "Ваше назначение таможенного представителя вместо бумажного письма о представительстве. Оно охватывает каждую поставку, которую вы поручаете этому представителю, пока один из вас его не прекратит."),
-    who: b("The importer signs it in Sila once per broker. Each shipment it gives that broker carries a copy of it. Nothing is uploaded.", "Импортер подписывает его в Sila один раз для каждого таможенного представителя. Каждая поставка, поручаемая этому представителю, содержит его копию. Ничего не загружается."),
-    you: b("You sign it in Sila once per broker. Each shipment you give that broker carries a copy of it. Nothing is uploaded.", "Вы подписываете его в Sila один раз для каждого таможенного представителя. Каждая поставка, которую вы поручаете этому представителю, содержит его копию. Ничего не загружается."),
+    what: b("Your appointment of the customs broker, in place of the paper letter of representation. It covers every shipment you give that broker, until either of you ends it.", "Договор с таможенным представителем вместо бумажной доверенности. Он действует для каждой поставки, которую вы поручаете этому представителю, пока одна из сторон его не прекратит."),
+    who: b("The importer signs it in Sila once per broker. Each shipment it gives that broker carries a copy of it. Nothing is uploaded.", "Импортер подписывает его в Sila один раз с каждым таможенным представителем. Копия договора есть в каждой поставке, поручаемой этому представителю. Загружать ничего не нужно."),
+    you: b("You sign it in Sila once per broker. Each shipment you give that broker carries a copy of it. Nothing is uploaded.", "Вы подписываете его в Sila один раз с каждым таможенным представителем. Копия договора есть в каждой поставке, которую вы поручаете этому представителю. Загружать ничего не нужно."),
     when: b("Before the declaration: the customs representative declares under it (EAEU Customs Code Arts. 401, 405).", "До подачи декларации: таможенный представитель декларирует на его основании (ст. 401, 405 ТК ЕАЭС)."),
   },
   COC: {
@@ -233,7 +233,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
 const BY_MODE: Partial<Record<string, Partial<Record<DocType, Partial<Sheet>>>>> = {
   air: {
     DO: {
-      what: b("The airline's release to collect the goods from the airport cargo terminal. The declaration is made against it.", "Распоряжение авиакомпании о выдаче товаров из грузового терминала аэропорта. Декларация подается на его основании."),
+      what: b("The airline's release to collect the goods from the airport cargo terminal, once customs has released them.", "Распоряжение авиакомпании о выдаче товаров с грузового терминала аэропорта: по нему груз забирают после выпуска таможней."),
       who: b("The airline's cargo agent at the airport, once its charges are paid and the air waybill is presented.", "Грузовой агент авиакомпании в аэропорту после оплаты его сборов и предъявления авианакладной."),
       you: b("You issue it once your charges are paid and the air waybill is presented.", "Вы выдаете его после оплаты ваших сборов и предъявления авианакладной."),
       when: b("When the flight lands.", "При посадке рейса."),
