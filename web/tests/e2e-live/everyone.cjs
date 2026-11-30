@@ -82,7 +82,7 @@ let t;
     // under a credit, the invoice states it, as the bank will check
     if (await sp.locator("#e-creditRef").count()) await sp.fill("#e-creditRef", "BB-ILC-26-004417");
     // and the terms of delivery the file is opened on (Incoterms 2020)
-    if (await sp.locator("#e-incoterm").count()) { await sp.selectOption("#e-incoterm-rule", "FOB"); await sp.fill("#e-incoterm", "Ningbo"); }
+    await t.terms(sp, "FOB", "Ningbo");
     ok(await send(sp, "Wang Lei", "the invoice"), "the supplier sends the commercial invoice");
   } else ok(false, "the supplier's link has no invoice to upload");
   if (await openOnLink(sp, tok(sup), "Packing list")) {

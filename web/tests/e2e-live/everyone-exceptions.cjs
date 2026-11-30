@@ -68,7 +68,7 @@ let t;
     await sp.fill("#e-number", number); await sp.fill("#e-date", day(0)); await sp.selectOption("#e-currency", "RUB");
     await sp.fill("#l0-desc", "Steel office desks, 140 x 70 cm"); if (await sp.locator("#l0-hs").count()) await sp.fill("#l0-hs", "9403105100"); await sp.fill("#l0-qty", "150"); await sp.fill("#l0-unitPrice", price);
     if (await sp.locator("#l0-origin").count()) await sp.locator("#l0-origin").selectOption("CN");
-    await t.certifyOrigin(sp);
+    await t.certifyOrigin(sp); await t.terms(sp, "FOB", "Shenzhen");
   };
   if (await openOnLink(sp, sp.link, "Commercial invoice")) { await invoice("HD-INV-26-0311", "10240"); ok(await send(sp, "Chen Jie", "the invoice"), "the supplier sends its commercial invoice (1 536 000 ₽)"); }
   else ok(false, "the supplier's link has no invoice to upload");
