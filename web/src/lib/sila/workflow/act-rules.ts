@@ -7,7 +7,7 @@ import { brokerAwaited, isCancelled } from "../stage";
 import { eblReady } from "../kyb";
 import { declStage } from "../engine";
 import { billAmendAsked, billDraftOpen, billStage, draftBill, eblDocsOf, eblHeldDoc, eblOf, surrenderAsk } from "../bills";
-import { nextActs, presentationDue } from "../bank";
+import { nextActs, presentationDue, shortDue, shortOwed } from "../bank";
 import type { BankActKind } from "../types";
 import { approveBlockers, canPrepare, fileBlockers, submitBlockers } from "../procedure";
 import { refusals } from "../refuse";
@@ -50,6 +50,9 @@ export const ACT_RULES: Record<string, Rule> = {
   "set.present": (st, s, a, now) => canPresentNow(st, s, a) && !!presentationDue(st, s, new Date(now).toISOString()),
   "set.originals": onSet((st, s, a) => { const owed = originalsOwed(st, s, a.org); return !!owed && canSendSetOriginals(st, s, a, owed); }),
   "set.receive": onSet((st, s, a) => { const owed = originalsOwed(st, s); return !!owed && canReceiveOriginals(st, s, a, owed); }),
+  // (what the collecting bank lacks goes, and is recorded in, as the set's originals do: actions.ts sendSetOriginals, receiveOriginals)
+  "short.send": onSet((st, s, a, set) => shortOwed(set) && canSendSetOriginals(st, s, a, set)),
+  "short.receive": onSet((st, s, a, set) => shortDue(set) && canReceiveOriginals(st, s, a, set)),
   "credit.examine": bankAct("complying", "discrepant"),
   "collection.present": bankAct("presented"),
   "credit.return": bankAct("returned", "complying"),

@@ -1,14 +1,13 @@
 {
  "note": "Texts in the rules core that still name a port, airport, flight or sailing themselves, sentences it still composes by hand rather than from the message catalogue, and catalogue messages moved in as code wrote them (server/scripts/check-wording.mjs): each count may only fall, as each moves into mode-words.ts and msg-catalogue.ts with typed values.",
  "placed": {
-  "total": 50,
+  "total": 46,
   "files": {
    "web/src/lib/sila/guide.ts": 11,
    "web/src/lib/sila/terms.ts": 7,
    "web/src/lib/sila/library.ts": 5,
    "web/src/lib/sila/checklist-words.ts": 4,
    "web/src/lib/sila/filing.ts": 4,
-   "web/src/lib/sila/msg-catalogue.ts": 4,
    "web/src/lib/sila/process.ts": 3,
    "web/src/lib/sila/catalog.ts": 2,
    "web/src/lib/sila/parties-card.ts": 2,
@@ -23,10 +22,9 @@
   }
  },
  "composed": {
-  "total": 551,
+  "total": 476,
   "files": {
-   "web/src/lib/sila/actions.ts": 71,
-   "web/src/lib/sila/plan.ts": 61,
+   "web/src/lib/sila/actions.ts": 60,
    "web/src/lib/sila/engine.ts": 26,
    "web/src/lib/sila/bank-words.ts": 23,
    "web/src/lib/sila/file-words.ts": 19,
@@ -35,22 +33,22 @@
    "web/src/lib/sila/request-message.ts": 14,
    "web/src/lib/sila/agency-words.ts": 13,
    "web/src/lib/sila/seed.ts": 12,
-   "web/src/lib/sila/acts-words.ts": 11,
    "web/src/lib/sila/filing.ts": 10,
    "web/src/lib/sila/goods-words.ts": 10,
    "web/src/lib/sila/org-words.ts": 10,
    "web/src/lib/sila/watch-words.ts": 10,
+   "web/src/lib/sila/acts-words.ts": 9,
    "web/src/lib/sila/checklist-words.ts": 9,
-   "web/src/lib/sila/customs-words.ts": 9,
    "web/src/lib/sila/sheet-words.ts": 9,
    "web/src/lib/sila/bank.ts": 8,
-   "web/src/lib/sila/brief-words.ts": 8,
    "web/src/lib/sila/diligence.ts": 8,
    "web/src/lib/sila/law.ts": 8,
    "web/src/lib/sila/procedure.ts": 8,
    "web/src/lib/sila/screening-words.ts": 8,
    "web/src/lib/sila/signals.ts": 8,
+   "web/src/lib/sila/brief-words.ts": 7,
    "web/src/lib/sila/broker-words.ts": 7,
+   "web/src/lib/sila/customs-words.ts": 7,
    "web/src/lib/sila/guide-words.ts": 7,
    "web/src/lib/sila/policy.ts": 7,
    "web/src/lib/sila/agency.ts": 6,
@@ -82,6 +80,7 @@
    "web/src/lib/sila/chain-words.ts": 2,
    "web/src/lib/sila/conformity.ts": 2,
    "web/src/lib/sila/library-page.ts": 2,
+   "web/src/lib/sila/plan.ts": 2,
    "web/src/lib/sila/process.ts": 2,
    "web/src/lib/sila/review.ts": 2,
    "web/src/lib/sila/titles.ts": 2,
@@ -107,5 +106,5 @@
   "total": 0,
   "files": {}
  },
- "moved": 2112
+ "moved": 1591
 }

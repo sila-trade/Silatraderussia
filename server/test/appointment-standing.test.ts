@@ -4,7 +4,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { APPOINTMENT } from "@core/ui-words";
 import { COMMANDS } from "@core/actions";
 import { isOpen } from "@core/engine";
-import { resetEnv } from "@core/env";
+import { resetEnv, setEnv } from "@core/env";
 import { checklistRowWords } from "@core/checklist-words";
 import { docDetailsWords } from "@core/doc-words";
 import { currentDocs, inForce, releasePlan, viewFor } from "@core/view";
@@ -28,7 +28,7 @@ const appointment = (id: string) => file(id).checklist.find((i) => i.type === "M
 const code = (f: () => unknown) => { try { f(); } catch (e) { return (e as { code?: string }).code; } return undefined; };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); st = seed(AT); });
+beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("a broker's appointment, signed once for every shipment", () => {
   it("runs until ended: no end date, and an old end date ends nothing", () => {
@@ -237,7 +237,8 @@ describe("the words around a standing appointment (the runs of 8 November)", () 
     const people = new Set(sent.map((m) => m.person));
     expect(sent.length).toBe(people.size);
     expect(sent.every((m) => m.kind === "order")).toBe(true);
-    expect(sent[0].lines?.map((l) => l.en).join(" ")).toMatch(/You arrange the customs clearance too/);
+    // (in its line or its list: the order told from its row says it as the order's own line, as its page does)
+    expect(`${sent[0].body?.en ?? ""} ${sent[0].lines?.map((l) => l.en).join(" ") ?? ""}`).toMatch(/You arrange the customs clearance too/);
   });
 
   it("the screens say what a standing appointment covers, never that it is signed per shipment (Y1-a, Y1-c, Y3-a)", () => {

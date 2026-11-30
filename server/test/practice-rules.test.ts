@@ -3,7 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { runChecks } from "@core/engine";
 import { planFor } from "@core/plan";
 import { viewFor } from "@core/view";
-import { resetEnv } from "@core/env";
+import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { Doc, DocType, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -27,7 +27,7 @@ const put = (id: string, type: DocType, fields: Partial<Doc>) => {
 const check = (id: string, key: string) => runChecks(st, file(id)).find((c) => c.key === key);
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); st = seed(AT); });
+beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("paid in advance: the importer's transfer against the proforma", () => {
   it("flags a transfer to another account than the proforma's, or in another currency; never holds, and says nothing of the amount", () => {

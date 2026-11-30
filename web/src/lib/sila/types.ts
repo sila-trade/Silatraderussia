@@ -555,6 +555,8 @@ export type BlForm = {
   delivery?: "CY" | "SD" | "CFS";
   kind?: BlKind;
   notes: { at: string; by: string; text: string }[]; // the shipper's change requests, the holder's amendment requests
+  /** sent back to its issuer because the goods on the file changed, not by the shipper (actions.ts correctDetails) */
+  revise?: "goods";
   version: number;
   doc?: string;
   /** an amendment its holder asked: the bill as it stood when issued (`was`), restored if the issuer declines it or

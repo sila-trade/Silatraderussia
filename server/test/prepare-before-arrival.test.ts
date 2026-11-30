@@ -52,7 +52,7 @@ describe("the declaration before the goods arrive (preliminary declaration, ТК
     expect(planOf(s.broker!)?.title).toMatch(/^Approve and sign the (customs )?declaration$/);
     // (nor does its step say it waits for the order: it read "approved and filed against the delivery order" by sea and
     // air, 29 November)
-    expect(planOf(s.broker!)?.body).toBe("Every document is in and checked.");
+    expect(planOf(s.broker!)?.body ?? "").not.toMatch(/delivery order|arriv/);
   });
 
   it("is approved and filed without the delivery order; the order collects the goods once they have arrived", () => {

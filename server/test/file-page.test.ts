@@ -205,9 +205,11 @@ describe("the delivery order on a paper bill, the documents released through the
     COMMANDS.recordFiled(st, { org: file(id).broker!, person: Object.values(st.people).find((p) => p.org === file(id).broker && !p.left)!.id }, id, "10216170/311026/0012346");
     const broker = leadOf(file(id).broker!);
     // (the importer that endorses the bill named once, D500)
-    expect(broker.title.en).toMatch(/^Collect the delivery order from /);
-    expect(broker.body.en).toMatch(/^Settle the charges and hand in an original bill of lading endorsed by [^,]+, and the delivery order is issued\.$/);
-    expect(broker.body.ru).toMatch(/индоссированный компанией/);
+    // (no shipping agent on Sila: the broker adds the order as the agent gave it, issued against an original endorsed by
+    // the importer)
+    expect(broker.title.en).toMatch(/^Add the delivery order from /);
+    expect(broker.body.en).toMatch(/as you received it\. It is issued against an original bill of lading endorsed by [^,]+, which has the original bills of lading\./);
+    expect(broker.body.ru).toMatch(/^Морской агент выдает его .+ с индоссаментом /);
   });
 });
 
@@ -515,12 +517,17 @@ describe("the shipper's page with the draft eBL to check (D473, run L12 on Test)
     s.billKind = "ebl";
     const line = Object.values(st.orgs).find((o) => o.kind === "carrier")!.id;
     s.bl = { state: "checking", shipper: s.exporter, issuer: line, goods: [], version: 1, notes: [] } as never;
+    // (a draft eBL is drafted once the deal stands: the supplier accepted the order)
+    s.order = { org: s.exporter, answer: "accepted", at: AT, by: supplier.person, sent: true } as never;
     const { lead, page, twice } = bankPage(s.id, s.exporter);
     expect(lead.title.en).toMatch(/^Check the draft eBL from /);
     const card = page.find((x) => x.id === "the draft eBL to check");
     expect(card?.shown).toBe(true);
-    expect([card!.title!.en]).toEqual(["The draft eBL"]);
-    for (const l of ["en"] as const) { expect(card!.title![l]).not.toMatch(/bill of lading$|^Check|^راجعوا/); expect(card!.line![l]).not.toContain(st.orgs[line].short[l]); }
+    // (the card is the draft, named as the eBL; under the lead that says to check it, the page says its heading once)
+    const model = (card!.card as { title: { en: string; ru: string } }).title;
+    expect([model.en, model.ru]).toEqual(["The draft eBL", "Проект электронного коносамента"]);
+    expect(card!.title).toBeUndefined();
+    for (const l of ["en", "ru"] as const) { expect(model[l]).not.toMatch(/bill of lading$|^Check|^Проверьте/); expect(card!.line![l]).not.toContain(st.orgs[line].short[l]); }
     expect(twice).toEqual([]);
   });
 });

@@ -59,3 +59,5 @@ export const turnedDownBy = (s: Pick<Shipment, "turnedDown">, org: string, as: "
 export const wentAheadOf = (s: Pick<Shipment, "wentAhead">) => s.wentAhead ?? [];
 /** In a party's view: a document of the file went to someone in a release or a bank's set it doesn't see. */
 export const sentOutOfView = (s: Pick<Shipment, "sentAway">) => !!s.sentAway;
+/** The order not answered yet by the supplier it went to (a file opened once the goods had left has none to wait for). */
+export const orderAwaited = (s: Shipment) => !!s.exporter && !orderOf(s) && !s.shippedAtOpening;

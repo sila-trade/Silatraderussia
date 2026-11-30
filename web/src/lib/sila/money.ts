@@ -51,8 +51,6 @@ export const creditDeclinedOf = (s: Pick<Shipment, "creditDeclined"> | undefined
 export const collectingOf = (s: Pick<Shipment, "collecting" | "bank">) => (s.collecting && s.collecting.org === s.bank ? s.collecting : undefined);
 /** Accepted, declined, or not answered yet (undefined), by the file's collecting bank. */
 export const collectingAnswer = (s: Pick<Shipment, "collecting" | "bank">) => collectingOf(s)?.answer;
-/** The last bank asked that declined the collection, with its reason (the importer then names another bank). */
-export const collectionDeclined = (s: Pick<Shipment, "collecting">) => (s.collecting?.answer === "declined" ? s.collecting : undefined);
 /** Whether this bank answered the collection it was named for, either way. */
 export const collectionAnsweredBy = (s: Pick<Shipment, "collecting">, bank: string | undefined) => !!bank && s.collecting?.org === bank && !!s.collecting.answer;
 /** Whether this bank declined the collection. */

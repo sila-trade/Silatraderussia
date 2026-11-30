@@ -225,8 +225,10 @@ describe("customs' note on a supplier's page: on the document's row, never quote
     expect(asked.from).toBe("ningbo");
     COMMANDS.passOn(st, imp, id, [asked.key]);
     const p = planOf("ningbo", id);
-    expect(p.body).not.toContain(why.en);
-    expect(p.body).toMatch(/asks for it\./);
+    // (the title names who asks, once: never the line under it again, nor customs' note)
+    expect(`${p.title} ${p.body ?? ""}`).not.toContain(why.en);
+    expect(p.title).toMatch(/asks for the amended commercial invoice/);
+    expect(p.body ?? "").not.toMatch(/asks for it/);
   });
 });
 
@@ -714,7 +716,8 @@ describe("a seller that still sends the originals keeps its link past the declar
     const { canReceiveBills } = await import("@core/policy");
     expect(canReceiveBills(st, file(id), imp)).toBe(true);
     // (its step while the goods are on their way, beside the release once they are here)
-    expect(planOf("gorizont", id).primary).toMatchObject({ kind: "billsIn", label: "Record the originals received" });
+    // (on the engine's lead it is the importer's own step, whose title names the originals: its button says "them")
+    expect(planOf("gorizont", id).primary).toMatchObject({ kind: "billsIn", label: expect.stringMatching(/^Record (the originals|them) received$/) });
     const { originalsAt } = await import("@core/bills");
     expect(originalsAt(st, file(id))).toBe("toImporter");
     COMMANDS.receiveBills(st, imp, id);

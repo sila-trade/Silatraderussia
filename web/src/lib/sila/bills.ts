@@ -316,16 +316,21 @@ export const surrenderAsk = (d: Pick<Doc, "ebl"> | undefined) => (d?.ebl?.state 
 /** Who holds the file's eBL while it is active (or, with `surrendering`, while it is being surrendered too). */
 export const eblActiveHolder = (st: Pick<State, "docs">, s: Pick<Shipment, "docs"> & Partial<Pick<Shipment, "checklist">>, surrendering = false) =>
   eblDocsOf(st, s).find((d) => d.ebl.state === "active" || (surrendering && d.ebl.state === "surrendering"))?.ebl.holder;
+/** The company holding the file's live eBL that passes it on (the seller, its forwarder): neither the importer, which
+ * surrenders it, nor a bank, whose account Sila's team opens. */
+export const eblPasser = (st: Pick<State, "docs">, s: Pick<Shipment, "docs" | "importer" | "bank" | "sellerBank"> & Partial<Pick<Shipment, "checklist">>) => {
+  const h = eblActiveHolder(st, s);
+  return h && h !== s.importer && h !== s.bank && h !== s.sellerBank ? h : undefined;
+};
 /** The file's eBL a company holds, active. */
 export const eblHeldDoc = (st: Pick<State, "docs">, s: Pick<Shipment, "docs"> & Partial<Pick<Shipment, "checklist">>, org: string) =>
   eblDocsOf(st, s).find((d) => holdsActiveEbl(d, org));
 /** The file's eBL reached the company at some step. */
 export const eblReached = (st: Pick<State, "docs">, s: Pick<Shipment, "docs"> & Partial<Pick<Shipment, "checklist">>, org: string) =>
   eblDocsOf(st, s).some((d) => d.ebl.steps.some((x) => x.to === org));
-/** Title passed on the eBL from one company to the other (by any step, or by the kind of step given). */
-export const eblPassed = (d: Pick<Doc, "ebl"> | undefined, by: string | undefined, to: string | undefined, kind?: string) =>
-  !!d?.ebl?.steps.some((x) => x.by === by && x.to === to && (!kind || x.kind === kind));
 /** The last step of a kind on the eBL. */
+/** The eBL's latest step, whatever its kind: who passed it on to whom, last. */
+export const eblLastStep = (d: Pick<Doc, "ebl"> | undefined) => d?.ebl?.steps.at(-1);
 export const lastEblStep = (d: Pick<Doc, "ebl"> | undefined, kind: string) => [...(d?.ebl?.steps ?? [])].reverse().find((x) => x.kind === kind);
 /** The draft bill of lading in Sila, for what it states (its shipper, issuer, notes), and where its drafting stands. */
 export const draftBill = (s: Pick<Shipment, "bl">) => s.bl;
@@ -347,6 +352,8 @@ export const billIssuedOnce = (s: Pick<Shipment, "bl">) => !!s.bl?.doc;
 export const isSilaBill = (s: Pick<Shipment, "bl"> | undefined, docId: string | undefined) => !!docId && s?.bl?.doc === docId;
 /** The draft bill takes changes: a draft, or a change the shipper asked (checking with the shipper, or approved, it is locked). */
 export const billDraftOpen = (s: Pick<Shipment, "bl">) => s.bl?.state === "draft" || s.bl?.state === "changes";
+/** The draft back with its issuer because the goods on the file changed, not because the shipper asked a change. */
+export const billRevisedForGoods = (s: Pick<Shipment, "bl">) => s.bl?.state === "changes" && s.bl.revise === "goods";
 /** The bill prepared in Sila while it isn't issued (drafted, with the shipper, approved, or reopened for an amendment). */
 export const billInDraft = (s: Pick<Shipment, "bl">) => (s.bl && s.bl.state !== "issued" ? s.bl : undefined);
 /** An eBL concerns a company: it holds it, issued it, or took or passed it at some step. */
@@ -362,9 +369,9 @@ export const billAmendText = (s: Pick<Shipment, "bl">) => s.bl?.amend?.text;
 export const billAmendingDoc = (s: Pick<Shipment, "bl">, docId: string | undefined) => !!s.bl?.amend && !!docId && s.bl.doc === docId;
 /** The shipping guarantee's record (its reference, bank, date), and whether it was given back or returned to its bank. */
 export const guaranteeOf = (s: Pick<Shipment, "guarantee">) => s.guarantee;
-export const guaranteeStanding = (s: Pick<Shipment, "guarantee" | "checklist">) => (guaranteeOut(s) ? s.guarantee : undefined);
-export const guaranteeGivenBack = (s: Pick<Shipment, "guarantee">) => !!s.guarantee?.back;
+/** The shipping guarantee came back to the bank that gave it. */
 export const guaranteeReturned = (s: Pick<Shipment, "guarantee">) => !!s.guarantee?.returned;
+export const guaranteeGivenBack = (s: Pick<Shipment, "guarantee">) => !!s.guarantee?.back;
 /** The originals' record (how they travel, how many were issued), and the seller's sending of them (courier, tracking). */
 export const originalsRecord = (s: Pick<Shipment, "originals">) => s.originals;
 export const originalsSending = (s: Pick<Shipment, "originalsSent">) => s.originalsSent;

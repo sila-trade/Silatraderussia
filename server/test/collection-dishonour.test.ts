@@ -215,6 +215,11 @@ describe("the importer's bill, released by the collecting bank against its accep
     const imp = { org: "kap", person: Object.values(st.people).find((p) => p.org === "kap")!.id };
     COMMANDS.correctDetails(st, imp, FILE, { agent: "gma" });
     file().eta = new Date(now).toISOString();
+    // (the declaration filed first, as Russia's order has it, ТК ЕАЭС ст. 114: what the importer waits on then is the
+    // delivery order, against the original the bank released to it)
+    const broker = { org: file().broker!, person: Object.values(st.people).find((p) => p.org === file().broker && !p.left)!.id };
+    Object.assign(file().declaration, { state: "approved", approvedAt: new Date(now).toISOString() });
+    COMMANDS.recordFiled(st, broker, FILE, "10216170/011126/0012347");
     const p = planOf("kap");
     expect(p?.body).toMatch(/endorsed by you, which Severny Kapital Bank released to you/);
     expect(p?.body).not.toMatch(releases);

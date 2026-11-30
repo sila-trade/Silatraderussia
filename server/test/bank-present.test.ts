@@ -228,9 +228,9 @@ describe("the documents under a credit", () => {
     // the request waits on the importer: its turn on top of its list, never folded under what is done (release run 391,
     // the importer found no way to answer: the row sat under "Done")
     { const v = viewFor(st, importer.org), card = checklistCard(v, v.shipments.find((x) => x.id === FILE)!, importer.org, Date.now());
-      // (beside it, the tyres' certificate of conformity still to send: ТР ТС 018/2011's list names tyres, Решение
-      // Коллегии ЕЭК № 77/2015)
-      expect([card.data.mineNow.map((i) => i.type), card.data.done.some((i) => i.type === "INV"), card.words.mineNow.en]).toEqual([["INV", "COC"], false, "1 to send and 1 to answer"]); }
+      // (the tyres' certificate of conformity is in already, as the importer gets it before the goods sail: ТР ТС
+      // 018/2011's list names tyres, Решение Коллегии ЕЭК № 77/2015)
+      expect([card.data.mineNow.map((i) => i.type), card.data.done.some((i) => i.type === "INV"), card.words.mineNow.en]).toEqual([["INV"], false, "1 to answer"]); }
     COMMANDS.answerBrokerAsk(st, importer, FILE, itemOf("INV").key, { seller: true });
     expect([itemOf("INV").state, itemOf("INV").reason?.en]).toEqual(["needs_correction", "The marks differ from the packing list"]);
     // the seller's corrected copy takes its place

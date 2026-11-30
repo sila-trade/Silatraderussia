@@ -5615,6 +5615,56 @@
     "customs"
    ],
    "mail": []
+  },
+  {
+   "en": "{name} accepted the purchase order",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": []
+  },
+  {
+   "en": "{name} accepted the purchase order · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "{name} confirmed the payment reached its account",
+   "to": [
+    "forwarder"
+   ],
+   "mail": []
+  },
+  {
+   "en": "{name} confirmed the payment reached its account · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "Book the carriage",
+   "to": [
+    "forwarder"
+   ],
+   "mail": []
+  },
+  {
+   "en": "Book the carriage · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "update"
+   ]
   }
  ]
 }

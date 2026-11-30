@@ -45,8 +45,8 @@ is the yardstick: whether a CargoX customer can do it.
 
 ## 3. The 36 key trade documents (UN/CEFACT KTDDE)
 
-All 36 are in Sila's library except the organic-products certificate, the advance ruling, the excise documents and the
-transit document (transit is out). What matters is whether each can be asked of the party that
+All 36 are in Sila's library except the organic-products certificate, the advance ruling and the excise documents. The
+transit declaration is in, for goods that entered the Union elsewhere and come on under customs seal (ТК ЕАЭС ст. 142–144). What matters is whether each can be asked of the party that
 has it, which the "Ask for a document" exit (step 3) gives for every one.
 
 | Area | Documents | Status |
@@ -54,9 +54,11 @@ has it, which the "Ask for a document" exit (step 3) gives for every one.
 | Commercial | Purchase order, commercial invoice | Guided |
 | Transport | Packing list, bill of lading, sea waybill, delivery order, air waybill, road consignment note, cargo insurance document | Guided |
 | Transport | Shipper's letter of instruction, warehouse receipt, dangerous goods declaration | By hand (in the library) |
-| Transport | Cargo manifests, consignment security declaration, rail consignment note | Out (the carrier's to customs; no rail) |
+| Transport | Rail consignment note (CIM / SMGS) | Guided |
+| Transport | Cargo manifests, consignment security declaration | Out (the carrier's to customs) |
 | Regulatory | Import licences and permits, certificate of origin (preferential and not), health, phytosanitary, veterinary, CITES, customs declaration, TIR carnet | Guided |
-| Regulatory | ATA carnet, customs bond, transit document, excise | Out |
+| Regulatory | Transit declaration (goods that entered the Union elsewhere) | Guided |
+| Regulatory | ATA carnet, customs bond, excise | Out |
 | Financial | Letter of credit, payment confirmation, bill of exchange | Guided |
 | Financial | Promissory note | By hand |
 

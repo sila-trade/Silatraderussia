@@ -26,22 +26,25 @@ export type ModeTerms = {
   theAgent: Bi;
   /** the agent's field on a form */
   agentField: Bi;
+  /** what the seller needs of the booking to hand the goods over, in a sentence: "the vessel" (Incoterms 2020 B4, B10) */
+  booked: Bi;
 };
 
 const TERMS: Record<Mode, ModeTerms> = {
-  sea: { journey: b("The sailing", "Рейс судна"), departureDate: b("the sailing date", "дата отхода"), loadedAt: b("the port of loading", "порт погрузки"), arrivalAt: b("the arrival port", "порт прибытия"),
+  sea: { booked: b("the vessel", "судно"), journey: b("The sailing", "Рейс судна"), departureDate: b("the sailing date", "дата отхода"), loadedAt: b("the port of loading", "порт погрузки"), arrivalAt: b("the arrival port", "порт прибытия"),
     agent: b("Shipping agent", "Морской агент"), theAgent: b("the shipping agent", "морской агент"), agentField: b("The shipping agent at the arrival port (issues the delivery order)", "Морской агент в порту прибытия (выдает деливери-ордер)") },
-  air: { journey: b("The flight", "Рейс"), departureDate: b("the flight date", "дата рейса"), loadedAt: b("the airport of departure", "аэропорт отправления"), arrivalAt: b("the arrival airport", "аэропорт прибытия"),
+  air: { booked: b("the flight", "рейс"), journey: b("The flight", "Рейс"), departureDate: b("the flight date", "дата рейса"), loadedAt: b("the airport of departure", "аэропорт отправления"), arrivalAt: b("the arrival airport", "аэропорт прибытия"),
     agent: b("Airline's cargo agent", "Грузовой агент авиакомпании"), theAgent: b("the airline's cargo agent", "грузовой агент авиакомпании"), agentField: b("The airline's cargo agent at the arrival airport (issues the delivery order)", "Грузовой агент авиакомпании в аэропорту прибытия (выдает деливери-ордер)") },
-  land: { journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the place of loading", "место погрузки"), arrivalAt: b("the border post", "пункт пропуска"),
+  land: { booked: b("the truck and pick-up date", "грузовик и дата погрузки"), journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the place of loading", "место погрузки"), arrivalAt: b("the border post", "пункт пропуска"),
     agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The carrier's agent at the border post (issues the delivery order)", "Агент перевозчика в пункте пропуска (выдает деливери-ордер)") },
   // (by rail the station of destination hands the goods out on the waybill, СМГС ст. 26: no delivery order)
-  rail: { journey: b("The train", "Поезд"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the station of departure", "станция отправления"), arrivalAt: b("the station of destination", "станция назначения"),
+  rail: { booked: b("the train and dispatch date", "поезд и дата отправления"), journey: b("The train", "Поезд"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("the station of departure", "станция отправления"), arrivalAt: b("the station of destination", "станция назначения"),
     agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The railway carrier's agent at the station of destination", "Агент железнодорожного перевозчика на станции назначения") },
 };
 
 /** A mode's words; before the mode is chosen, words that hold for any ("where the goods leave from"). */
 export const modeTerms = (m?: Mode): ModeTerms => (m ? TERMS[m] : {
+  booked: b("the booking", "данные бронирования"),
   journey: b("The journey", "Маршрут"), departureDate: b("the departure date", "дата отправления"), loadedAt: b("where the goods leave from", "откуда отправляются товары"), arrivalAt: b("where the goods arrive", "куда прибывают товары"),
   agent: b("Carrier's agent", "Агент перевозчика"), theAgent: b("the carrier's agent", "агент перевозчика"), agentField: b("The carrier's agent where the goods arrive (issues the delivery order)", "Агент перевозчика в месте прибытия товаров (выдает деливери-ордер)"),
 });

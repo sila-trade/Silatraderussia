@@ -83,6 +83,22 @@ export const examineBy = (set: Pick<BankSet, "received" | "originalsSent" | "pap
   const from = beside && set.paperIn!.at > set.received.at ? set.paperIn!.at : set.received.at;
   return addBankingDays(from, PERIODS.examinationBankingDays);
 };
+/** One kind of record on a set's originals at the importer's bank: sent to it, the documents it advised missing sent, received, the missing ones received. */
+export type OriginalsStep = "sent" | "shortSent" | "in" | "shortIn";
+/**
+ * The file's latest record of one kind on its sets' originals, the one a notice of it speaks of: the set, the courier and
+ * tracking they went by, the bank's reference. Received: whether the bank advised documents missing or other than listed
+ * as it received them (URC 522 Art. 12(a)), and `quiet` for the paper alone (beside an eUCP presentation, or the
+ * certificates apart from an eBL), whose receipt no one hears of.
+ */
+export function originalsLast(st: { bankSets?: BankSet[] }, s: Pick<Shipment, "id">, step: OriginalsStep) {
+  const rec = (x: BankSet): { at: string; courier?: string; ref?: string } | undefined => step === "sent" ? x.originalsSent : step === "shortSent" ? x.short?.sent
+    : step === "shortIn" ? x.short?.in : x.received && (!x.paperIn || x.paperIn.at <= x.received.at) ? x.received : x.paperIn;
+  let best: BankSet | undefined;
+  for (const x of st.bankSets ?? []) { const r = rec(x); if (x.shipment === s.id && r && (!best || r.at >= rec(best)!.at)) best = x; }
+  const r = best && rec(best);
+  return best && r ? { set: best, courier: r.courier, ref: r.ref, listed: !!best.short && best.short.at === r.at, quiet: step === "in" && r !== best.received } : undefined;
+}
 /** A set at the importer's bank whose originals it hasn't recorded receiving: it neither examines nor presents them yet. */
 export const awaitingOriginals = (set: Pick<BankSet, "to" | "received" | "acts" | "replacedBy" | "declined">) => !!set.to && !set.received && !set.acts?.length && !set.replacedBy && !set.declined;
 
@@ -524,6 +540,11 @@ export const shortOwed = (set: Pick<BankSet, "short" | "acts" | "replacedBy" | "
   && !(set.acts ?? []).some((x) => x.kind === "released" || x.kind === "accepted" || x.kind === "returned" || x.kind === "delivered");
 /** Sent by the seller: for the bank to record received. */
 export const shortDue = (set: Pick<BankSet, "short">) => !!set.short?.sent && !set.short.in;
+/** What the collecting bank advised missing or other than listed: advised at all, sent since by the seller, received
+ * since by the bank (URC 522 Art. 12(a)). */
+export const shortAsked = (set: Pick<BankSet, "short"> | undefined) => !!set?.short?.docs.length;
+export const shortSentOf = (set: Pick<BankSet, "short"> | undefined) => set?.short?.sent;
+export const shortIn = (set: Pick<BankSet, "short"> | undefined) => !!set?.short?.in;
 /** The documents the bank advised of, each with what it said ("commercial invoice INV-1 (missing)"), or, once sent, as named. */
 export function shortList(st: Pick<State, "docs">, s: Shipment, set: Pick<BankSet, "short">, said = true): Bi {
   // (with how it differs, in the bank's words: "bill of lading BL-1 (other than listed: 2 of the 3 original bills)")

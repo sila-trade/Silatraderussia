@@ -5,6 +5,13 @@ shown either walked or out of reach. This is where it stands after the release o
 below, with the turn that would walk it.
 
 
+## The floor once the act table leads every file outside the banks (24 November)
+
+Every step outside the banks is drawn from the act table now (`docs/build/PROCESS-MODEL.md`), not from `plan.ts`'s
+hand-written states, which still draw the bank files until they move too and are then deleted. What the core tests
+reach in `plan.ts` fell (statements 93.5 → 90.5, branches 80.1 → 77.1), and in `agency.ts` the line the old step said
+of an agency's decision (statements 89.2 → 88.3). The floor is those numbers less half a point (CI release run 399).
+
 ## The floor after the MVP set the agencies aside (27 October)
 
 The MVP sets aside the agencies and what follows the filing (`MVP-PLAN.md` §1, decided 27 October): the walks no

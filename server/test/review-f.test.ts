@@ -79,8 +79,9 @@ describe("run F", () => {
     expect(w.en).not.toMatch(/Before shipping/);
   });
 
-  // a bank's line on its desk for a file (titles.tsx BankDesk), as one of its people reads it at `at`
+  // a bank's line on its desk for a file (titles.tsx BankDesk), as one of its people reads it at `at` (its view made then)
   const desk = (s: Shipment, at: number) => {
+    setEnv({ now: () => at });
     const bank = s.bank!, person = Object.values(st.people).find((p) => p.org === bank && !p.left)!, v = viewFor(st, bank);
     return deskStep(v.shipments.find((x) => x.id === s.id)!, { ws: "trade", org: v.orgs[bank], person: v.people[person.id], actor: { org: bank, person: person.id }, admin: true, licensed: true, st: v } as never,
       at, { L: (x: { en: string }) => x.en, lang: "en", tx: (en: string) => en } as never);

@@ -95,7 +95,9 @@ describe("run I", () => {
     COMMANDS.sendOriginals(st, sup, id, "DHL Express", "1234567890");
     COMMANDS.receiveBills(st, imp, id);
     // (the order with the broker to collect, its agent not on the file, as on Test)
+    // (each other row checked with its document filed, as a checked row has one)
     const f = file(); f.eta = "2026-11-09T09:00:00.000Z"; f.checklist = f.checklist.map((x) => (x.type === "DO" ? { ...x, owner: "tpartner" } : { ...x, state: "checked" }));
+    for (const x of f.checklist) if (x.type !== "DO" && !x.doc) { const d = `DOC-${x.type}-${id}`; st.docs[d] = { id: d, type: x.type, number: `${x.type}-1`, shipment: id, issuer: x.owner, submittedBy: x.owner, at: AT } as never; x.doc = d; }
     const rp = releasePlan(st, f)!; COMMANDS.releaseDocuments(st, imp, id, rp.to, rp.docs, rp.plan);
     const bv = viewFor(st, "tpartner"), bs = bv.shipments.find((x) => x.id === id)!, bp = Object.values(bv.people).find((x) => x.org === "tpartner" && !x.left)!;
     const bme = { ws: "broker", org: bv.orgs.tpartner, person: bp, actor: { org: "tpartner", person: bp.id }, admin: true, licensed: true, st: bv } as unknown as Parameters<typeof planFor>[1];

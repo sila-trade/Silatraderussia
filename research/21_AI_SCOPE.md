@@ -8,7 +8,9 @@ AI has one job in Sila: reading an uploaded document into fields. Everything els
   - A goods line is a row of the table under its headings.
   - A value with its own check is sure only when it passes: a container's check digit, an air waybill's, a date, a
     currency code, an Incoterms rule, a line's quantity times price.
-- **Scans and photos:** their text comes from Sila's OCR (`infra/ocr`, RapidOCR on Sila's own machines; ADR 0023).
+- **Scans and photos:** their text comes from Sila's OCR inside the app: Tesseract 5 with its Russian and English models
+    (`infra/ocr/README.md`; the RapidOCR service in `infra/ocr` is an alternative, used only where `READER_OCR_URL` is
+    set; ADR 0023).
   - The OCR only turns pixels into text; the same rules decide which text is which field.
   - A value is no surer than the OCR was of its words.
   - Without the OCR, a scan is typed by the sender.

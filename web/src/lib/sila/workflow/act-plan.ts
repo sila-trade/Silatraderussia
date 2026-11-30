@@ -1,21 +1,29 @@
-import { inLang, msg, type Msg } from "../msg";
+import { capital, inLang, msg, type Msg } from "../msg";
+import { isLicensed, teamOf } from "../roles";
+import { owns, ruOf } from "../../i18n";
 import { surrenderee } from "../parties";
 import type { Me, Shipment, State } from "../types";
 import { stepsOf, type Step } from "../process";
 import { creditPending, requestName, unpaidInstructionKind } from "../bank";
 import type { Action, Plan, Words } from "../plan";
-import { bankSetHref, partyLabel, reachable } from "../plan";
+import { bankSetHref, correctable, partyLabel, reachable } from "../plan";
 import { bankSpace } from "../view";
 import { docIn, requestOpen, toAskOf } from "../rows";
-import { DOC } from "../catalog";
-import { bankJoined, canCancelGuarantee, canConfirmPayment, canPassOn, canReceiveBills, canRecordBankReleaseFromNotice, canRecordGuarantee, canReturnGuarantee } from "../policy";
-import { eblHeldDoc, eblOf, guaranteeBank } from "../bills";
+import { DOC, TRANSPORT_ITEMS } from "../catalog";
+import { bankJoined, canCancelGuarantee, canConfirmPayment, canPassOn, canReceiveBills, canRecordBankReleaseFromNotice, canRecordGuarantee, canReturnGuarantee, instructsBankOnGoods } from "../policy";
+import { eblHeldDoc, eblOf, guaranteeBank, handOverBy, lastEblStep } from "../bills";
 import { brokerAwaited } from "../stage";
-import { advanceSentOf } from "../money";
+import { advanceSentOf, holdInstruction, holdingBank } from "../money";
 import { setAtBank } from "./act-rules";
-import { leadAct, orgIn, stepsNow, type ActNow } from "./acts";
+import { bankToLink, leadAct, orgIn, stepsNow, type ActNow } from "./acts";
 import { leadWords } from "./act-words";
-import { fromActs } from "./source";
+
+/** The collecting bank's step on its collection's list (bank-card.ts collectionStepList) that each of its acts is. */
+const COLLECTION_STEP: Record<string, NonNullable<Plan["step"]>> = {
+  "collection.take": "agree", "set.receive": "docs", "short.receive": "docs", "collection.present": "present",
+  "importer.honour": "settle", "documents.release": "settle", "collection.unpaid": "settle", "unpaid.act": "settle",
+  "draft.pay": "draft", "draft.record": "draft", "proceeds.remit": "remit",
+};
 
 /**
  * A party's lead as the page draws it (plan.ts Plan), from the act table alone (docs/build/PROCESS-MODEL.md, step 3):
@@ -27,15 +35,26 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   const say = (m?: Msg) => (m ? inLang(words.tx, m, ctx) : "");
   const label = (m: Msg) => inLang(words.tx, m, ctx);
   const l = leadAct(st, s, now, org), w = leadWords(st, s, now, org);
-  const base: Plan = { tone: w.tone, title: say(w.title), body: [w.body, ...(w.also ?? [])].map(say).filter(Boolean).join(" "), ...(w.offline ? { offline: true as const } : {}) };
+  // (a title opens its sentence: "An original bill of lading was handed in", whatever its first value)
+  // (the collecting bank's step on its collection's list the lead is: the list leads its page with it; file-page.ts)
+  const step = org === s.bank && s.payment === "cad" && l.tone !== "done" ? COLLECTION_STEP[l.act.act.id] : undefined;
+  const base: Plan = { tone: w.tone, title: capital(say(w.title)), body: [w.body, ...(w.also ?? [])].map(say).filter(Boolean).join(" "), ...(w.offline ? { offline: true as const } : {}), ...(step ? { step } : {}) };
   // (a company the party can write to on the file, never itself)
   const message = (to?: string): Action | undefined => (to && to !== org && st.orgs[to] && reachable(st, st.orgs[to], s)
     ? { kind: "message", org: to, label: label(msg("lead.planOf.3", { name: { code: words.L(partyLabel(st, s, to)) } })) } : undefined);
   // (a company that works from its link and hasn't joined the file: the link is the party's to send it)
   const link = (to?: string): Action | undefined => {
-    const r = to && !st.orgs[to]?.member ? st.requests.filter((x) => x.shipment === s.id && x.to === to && requestOpen(x) && !!x.token).pop() : undefined;
+    // (never its own link; a bank that has worked on the file has it already)
+    const r = to && to !== org && !st.orgs[to]?.member && !(st.orgs[to]?.kind === "bank" && bankJoined(st, s, to)) ? st.requests.filter((x) => x.shipment === s.id && x.to === to && requestOpen(x) && !!x.token).pop() : undefined;
     return r ? { kind: "share", request: r.id, label: label(msg("lead.planOf.114")) } : undefined;
   };
+  // (registered from its link, the password e-mail not used yet: that e-mail is its step, never "Register" again; D533)
+  // (whom it deals with on the file: the company whose request it answers, else the importer)
+  const asker = () => st.requests.filter((r) => r.shipment === s.id && r.to === org && r.from !== org && !!st.orgs[r.from]).pop()?.from ?? s.importer;
+  if (me.claimSent && l.tone === "do" && l.act.act.id.endsWith(".verify") && l.act.org === org && !st.orgs[org]?.member)
+    return { ...base, tone: "do", title: label(msg("lead.planOf.4")), body: label(msg("lead.planOf.5", { then: { msg: msg("plan.password.then", { as: { key: l.act.act.id.startsWith("issuer") ? "issuer" : "holder" }, ready: { key: "no" } }) } })), ...(message(asker()) ? { secondary: message(asker())! } : {}) };
+  // (what customs or an agency asks: answered in the file's conversation with the officer)
+  if (w.title.id === "lead.planOf.83" || w.title.id === "lead.planOf.86") return { ...base, primary: { kind: "link", href: "#questions", label: label(msg(w.title.id === "lead.planOf.83" ? "lead.planOf.85" : "lead.planOf.15")) } };
   // (a bar on the goods: the importer opens the document that states it, or writes to its supplier; its broker writes to
   // the importer; a ban, to the other side)
   if (w.hold) {
@@ -44,7 +63,8 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
       : stating ? { kind: "sheet", key: stating.key, label: label(msg("lead.planOf.42", { doc: { code: words.L(DOC[stating.type].name) } })) }
       : w.hold === "bar" ? { kind: "link", href: "#documents", label: label(msg("lead.planOf.45")) } : message(s.exporter);
     const secondary = org === s.importer && w.hold !== "ban" && primary?.kind !== "message" ? message(s.exporter) : undefined;
-    return { ...base, hold: true, ...(primary ? { primary } : {}), ...(secondary ? { secondary } : {}) };
+    // (only a ban holds the file: a bar the check states is a flag, with what lifts it; law-bars)
+    return { ...base, ...(w.hold === "ban" ? { hold: true } : {}), ...(primary ? { primary } : {}), ...(secondary ? { secondary } : {}) };
   }
   // (a condition settled in the file's details: another supplier or broker, a goods line's code)
   // (a condition on the file it waits on: whoever settles it is the one it writes to, the importer, else nothing)
@@ -60,7 +80,19 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   }
   // (its company's papers, before any act of its own: on its account's papers page)
   if (w.papers) return w.tone === "do" ? { ...base, primary: { kind: "link", href: me.ws === "broker" ? "/broker/papers/" : "/trade/papers/", label: label(msg("lead.planOf.8")) } } : base;
-  if (l.tone === "done") return base;
+  // (the seller that instructed the bank holding the goods: it may change its instruction until the bank releases them;
+  // URC 522 Art. 10; owner, 13 November)
+  const regoods: Action | undefined = holdInstruction(s) && instructsBankOnGoods(st, s, me.actor) ? { kind: "goodsInstruction", label: label(msg("lead.planOf.299")) } : undefined;
+  if (l.tone === "done") { const to = regoods ? message(holdingBank(s)) : undefined; return regoods ? { ...base, ...(to ? { primary: to } : {}), secondary: regoods } : base; }
+  // (nobody at the brokerage holds a licence Sila has checked: said wherever the declaration waits on one, from preparing it
+  // to approving it; one being checked, it waits for that; D236, R18)
+  if (me.ws === "broker" && !me.licensed && l.act.org === org && ["declaration.prepare", "declaration.approve"].includes(l.act.act.id)) {
+    const team = teamOf(st, me.person), checking = !team.some(isLicensed) ? team.find((p) => !!p.licence && !!p.checking) : undefined;
+    if (!team.some(isLicensed)) return checking
+      ? { tone: "wait", title: label(msg("lead.planOf.508", { owns: { text: { en: owns(checking.name.en), ru: ruOf(checking.name) } } })),
+        body: label(msg("plan.licence.checking", { licence: { code: checking.licence ?? "" }, name: { person: checking.id } })), primary: { kind: "link", href: `/broker/declaration/?id=${s.id}`, label: label(msg("lead.planOf.479")) } }
+      : { tone: "do", title: label(msg("lead.planOf.509")), body: label(msg("lead.planOf.510", { part2: { code: words.L(me.org.short) } })), primary: { kind: "link", href: "/broker/team/", label: label(msg("lead.planOf.511")) } };
+  }
   if (l.tone === "do") {
     const at = placeOf(s, me, l.act, label, message, words, !!w.held), asker = l.act.act.asks ? orgIn(s, l.act.act.asks) : undefined;
     const second = at.secondary ?? message(asker);
@@ -70,8 +102,8 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   // (waiting on its bank, a bank on Sila holding the documents: the importer may record their release from the bank's
   // notice all the same, so the file never waits on a bank acting here; the goods in and the original bills still at the
   // bank: the bank's shipping guarantee recorded in their place)
-  const aside: Action | undefined = canRecordBankReleaseFromNotice(st, s, me.actor) ? { kind: "bankRelease", label: label(msg("lead.planOf.115")) }
-    : canRecordGuarantee(st, s, me.actor) ? { kind: "guarantee", label: label(msg("lead.planOf.90")) } : undefined;
+  const aside: Action | undefined = regoods ?? (canRecordBankReleaseFromNotice(st, s, me.actor) ? { kind: "bankRelease", label: label(msg("lead.planOf.115")) }
+    : canRecordGuarantee(st, s, me.actor) ? { kind: "guarantee", label: label(msg("lead.planOf.90")) } : undefined);
   // (the carrier's agent holding the bank's guarantee, the originals free: it may record the original it took; the
   // bank, its guarantee handed back: it may record it cancelled)
   // (the importer waiting for the original bills, on their way to it: it records them received once they reach it)
@@ -79,11 +111,19 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   // importer that said it paid may still send its bank's transfer confirmation: the owner, 1 November)
   const settle = s.checklist.find((i) => i.type === "SETTLE" && !docIn(i));
   const own: Action | undefined = org === s.exporter && canConfirmPayment(st, s, me.actor) ? { kind: "payment", act: "arrived", label: label(msg("lead.planOf.604")) }
-    : org === s.importer && canReceiveBills(st, s, me.actor) ? { kind: "billsIn", label: label(msg("lead.planOf.220")) }
+    : org === s.importer && canReceiveBills(st, s, me.actor) ? { kind: "billsIn", label: label(msg("lead.originalsIn")) }
     : org === s.agent && canReturnGuarantee(st, s, me.actor) ? { kind: "guaranteeBack", label: label(msg("lead.planOf.456")) }
     : org === guaranteeBank(s) && canCancelGuarantee(st, s, me.actor) ? { kind: "guaranteeCancel", label: label(msg("lead.planOf.318")) } : undefined;
   const sendProof: Action | undefined = org === s.importer && !!settle && !!advanceSentOf(s) ? { kind: "submit", key: settle.key, label: label(msg("lead.planOf.678")) } : undefined;
-  const primary = own ?? message(by), secondary = aside ?? sendProof ?? (own ? message(by) : link(by));
+  // (its transfer to another account than the proforma's: the new transfer's confirmation, one click away; manual run 9,
+  // M132)
+  const sent = s.checklist.find((i) => i.type === "SETTLE" && docIn(i));
+  const resend: Action | undefined = org === s.importer && !!sent && s.checks.some((c) => c.key === "transfer" && c.state !== "pass") && correctable(st, s, me.actor, sent)
+    ? { kind: "submit", key: sent.key, label: label(msg("lead.transferOff.send")) } : undefined;
+  // (its documents handed to another company to send for it: it may take them back)
+  const hand = w.title.id === "lead.planOf.638" ? handOverBy(s, org) : undefined;
+  if (hand) return { ...base, primary: { kind: "takeBack", label: label(msg("lead.planOf.639")) }, ...(message(hand.to) ? { secondary: message(hand.to) } : {}) };
+  const primary = own ?? message(by), secondary = aside ?? sendProof ?? resend ?? (own ? message(by) : link(by));
   return { ...base, ...(primary ? { primary } : {}), ...(secondary ? { secondary } : {}) };
 }
 
@@ -113,8 +153,15 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
   const sheet: Action = { kind: "link", href: `/broker/declaration/?id=${s.id}`, label: label(msg("lead.planOf.479")) };
   switch (id) {
     // (the importer books the carriage itself under E and F terms: its dates, or a forwarder named to book it)
-    case "carriage.book": return { primary: { kind: "dates", label: label(msg("lead.bookCarriage.dates")) }, secondary: { kind: "details", label: label(msg("lead.planOf.643")), only: "forwarder" } };
+    // (booked, its dates on the file: it tells the seller, and sends the transport document its carrier issues it once the
+    // goods are loaded; Incoterms 2020 B4, B10, EXW B6)
+    case "carriage.book": { const doc = s.etd ? s.checklist.find((i) => i.owner === me.org.id && TRANSPORT_ITEMS.includes(i.type) && !docIn(i)) : undefined;
+      if (doc) return { primary: message(s.exporter), secondary: { kind: "submit", key: doc.key, label: label(msg("lead.planOf.637")) } };
+      return { primary: { kind: "dates", label: label(msg("lead.bookCarriage.dates")) }, secondary: { kind: "details", label: label(msg("lead.planOf.643")), only: "forwarder" } }; }
     case "order.accept": return { primary: { kind: "link", href: "#order", label: label(msg("lead.planOf.653")) } };
+    // (the link to a bank not on Sila: the importer sends it as it reaches that bank)
+    case "bank.link": { const bank = bankToLink(st, s), r = bank ? st.requests.filter((x) => x.shipment === s.id && x.to === bank && requestOpen(x) && !!x.token).pop() : undefined;
+      return r ? { primary: { kind: "share", request: r.id, label: label(msg("lead.planOf.114")) } } : {}; }
     case "broker.accept": return { primary: { kind: "link", href: "/broker/requests/", label: label(msg("lead.planOf.15")) } };
     // (the appointment is signed with the broker chosen: the one the file waits for, confirmed; else one chosen now)
     case "broker.appoint": return { primary: { kind: "broker", label: label(msg(brokerAwaited(s) ? "lead.planOf.589" : "lead.planOf.687")) } };
@@ -127,7 +174,8 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     case "advance.confirm": return { primary: { kind: "payment", act: "arrived", label: label(msg("lead.planOf.604")) } };
     case "collection.take": return { step, ...(space ? { primary: { kind: "link", href: `/request/?t=${space.token}#steps`, label: label(msg("lead.planOf.15")) } } : {}) };
     case "collection.instruct": return { primary: { kind: "link", href: "#collection", label: label(msg("lead.planOf.746")) } };
-    case "set.originals": return { primary: atSet("#set-originals") };
+    // (and what the collecting bank advised missing, sent the same way; URC 522 Art. 12(a))
+    case "set.originals": case "short.send": return { primary: atSet("#set-originals") };
     // (the bank's own document, its request for payment or acceptance: sending it is presenting them; URC 522 Art. 5)
     case "credit.advise": case "collection.present": return { step, primary: { ...atSet("#advice"), label: label(msg("lead.planOf.313", { requestName: { text: requestName(s) } })) } };
     // (the seller presents from its bank card on the file; held by Sila's check, it reviews and decides there)
@@ -136,7 +184,7 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     case "importer.honour": case "draft.pay": return { step, primary: { ...atSet(), label: label(msg("lead.planOf.177")) } };
     // (the applicant's answer to the refusal, given at the set: "Answer the refusal")
     case "waiver.answer": return { step, primary: { ...atSet(), label: label(msg("lead.planOf.161")) } };
-    case "set.receive": case "credit.examine": case "credit.decide": case "credit.return": case "set.again": case "documents.release": case "draft.record": case "proceeds.remit":
+    case "set.receive": case "short.receive": case "credit.examine": case "credit.decide": case "credit.return": case "set.again": case "documents.release": case "draft.record": case "proceeds.remit":
       return { step, primary: atSet() };
     // (refused: recorded at the set; the seller instructs on it, and the bank acts there, presenting again with its advice)
     case "collection.unpaid": return { step, primary: atSet() };
@@ -147,17 +195,26 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     case "file.close": return { primary: { kind: "close", label: label(msg("plan.file.close", { form: { key: "do" }, org: { org: s.importer } })) }, secondary: message(s.exporter) };
     case "originals.return": return { primary: { kind: "link", href: "#originals-back", label: label(msg("lead.planOf.251")) } };
     case "originals.send": return { primary: { kind: "link", href: "#originals", label: label(msg("lead.planOf.251")) } };
-    case "originals.receive": return { primary: { kind: "billsIn", label: label(msg("lead.planOf.220")) } };
+    // (the goods in before the original bills: the importer's bank's shipping guarantee may stand in, offered beside it)
+    case "originals.receive": return { primary: { kind: "billsIn", label: label(msg("lead.planOf.220")) }, ...(canRecordGuarantee(st, s, me.actor) ? { secondary: { kind: "guarantee", label: label(msg("lead.planOf.90")) } } : {}) };
     // (the eBL's own page: its link's for a company working from one, its workspace's otherwise)
     // (verified from its link where it works from one, else on its account's papers)
+    // (the eBL's holder: registers from its link first; then gives its papers on its account, a member, else from its link)
+    case "holder.verify": {
+      const o = st.orgs[me.org.id];
+      if (!o?.member) return req ? { primary: { kind: "link", href: `/request/?t=${req.token}#register`, label: label(msg("lead.planOf.228")) } } : {};
+      return { primary: { kind: "link", href: "/trade/papers/", label: label(msg("lead.planOf.229")) } };
+    }
     case "issuer.verify": case "shipper.verify": return { primary: { kind: "link", href: req ? `/request/?t=${req.token}#verify` : "/trade/papers/", label: label(msg("lead.planOf.231")) } };
     case "line.name": return { primary: { kind: "link", href: req ? `/request/?t=${req.token}#line` : "#line", label: label(msg("lead.planOf.712")) } };
     case "bl.draft": case "bl.issue": case "bl.amend": return { primary: { kind: "link", href: req ? `/request/bl/?t=${req.token}` : `/trade/bl/?id=${s.id}`, label: label(msg(id === "bl.issue" ? "lead.planOf.730" : "lead.planOf.722")) } };
     case "bl.check": return { primary: { kind: "link", href: req ? `/request/?t=${req.token}#draft` : `/trade/bl/?id=${s.id}`, label: label(msg("lead.planOf.138")) } };
     case "ebl.release": case "ebl.give": return { primary: { kind: "link", href: me.via ? `/request/?t=${me.via}#ebl` : "/trade/#titles", label: label(msg("lead.planOf.239")) } };
     case "ebl.toPaper": return { primary: { kind: "link", href: me.via ? `/request/?t=${me.via}#ebl` : "/trade/#titles", label: label(msg("lead.planOf.239")) } };
-    case "ebl.pass": case "ebl.forward": return { primary: { kind: "link", href: "/trade/#titles", label: label(msg("lead.planOf.239")) } };
+    case "ebl.pass": case "ebl.forward": case "ebl.amendAsk": return { primary: { kind: "link", href: "/trade/#titles", label: label(msg("lead.planOf.239")) } };
     case "ebl.surrender": { const doc = eblHeldDoc(st, s, me.org.id), e = eblOf(doc), to = e ? surrenderee(st, s, e) : undefined;
+      const no = lastEblStep(doc, "surrendered");
+      if (doc && no?.code === "SREJ" && no.by) return { primary: { kind: "surrender", doc: doc.id, label: label(msg("lead.planOf.98", { by: { org: no.by } })) }, secondary: message(no.by) };
       return doc ? { primary: { kind: "surrender", doc: doc.id, label: label(to ? msg("lead.planOf.100", { line: { code: words.L(partyLabel(st, s, to)) } }) : msg("lead.planOf.688")) } } : {}; }
     case "ebl.issuePaper": case "ebl.accept": return { primary: { kind: "link", href: me.via ? `/request/?t=${me.via}#ebl` : "/trade/#asked", label: label(msg("lead.planOf.15")) } };
     // (the financing card on the bank's space for the file: its decision)
@@ -192,8 +249,15 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
  * documents its acts send. A step's day is the one the file's dates give it (process.ts stepsOf).
  */
 export function stepsFromActs(st: State, s: Shipment, now: number): Step[] {
-  const dated = new Map(stepsOf(s, now, !creditPending(st, s), st.bankSets ?? [], st.docs).map((x) => [x.key, x]));
-  return stepsNow(st, s, now).map((x): Step => {
+  const drawn = stepsOf(s, now, !creditPending(st, s), st.bankSets ?? [], st.docs), dated = new Map(drawn.map((x) => [x.key, x]));
+  // (in the order the file's steps fall due, as every party reads them: the broker's papers where they are due, after the
+  // supplier's documents and before the loading; steps-order, manual run 2)
+  // (the whole file's order where the view carries it, so a party shown less of the file reads its steps in the same
+  // order as everyone; a step that order doesn't have stays after the step it followed: one rank each, a total order)
+  const order = s.stepOrder?.length ? s.stepOrder : drawn.map((x) => x.key), live = stepsNow(st, s, now);
+  let prev = -1;
+  const rank = new Map(live.map((x) => { const i = order.indexOf(x.key); prev = i >= 0 ? i : prev + 0.001; return [x.key, prev] as const; }));
+  return [...live].sort((x, y) => rank.get(x.key)! - rank.get(y.key)!).map((x): Step => {
     const was = dated.get(x.key), rows = x.acts.flatMap((a) => (a.row ? s.checklist.filter((i) => i.key === a.row) : []));
     // (who does it: whoever has an act in it still to do; finished, whoever did it)
     const doing = x.acts.filter((a) => a.state !== "done" && !!a.org);
@@ -202,5 +266,5 @@ export function stepsFromActs(st: State, s: Shipment, now: number): Step[] {
   });
 }
 
-/** The file's steps: from the act table where the walks prove it (source.ts), else as stepsOf draws them. */
-export const fileSteps = (st: State, s: Shipment, now: number): Step[] => (fromActs() ? stepsFromActs(st, s, now) : stepsOf(s, now, !creditPending(st, s), st.bankSets ?? [], st.docs));
+/** The file's steps, from the act table, each dated as stepsOf dates it. */
+export const fileSteps = (st: State, s: Shipment, now: number): Step[] => stepsFromActs(st, s, now);

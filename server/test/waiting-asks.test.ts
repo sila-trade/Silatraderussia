@@ -9,6 +9,7 @@ import type { State } from "@core/types";
 import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
+
 // The owner, 3 November: every screen shows exactly where the file stands, so the next step is clear. What a party
 // asked others for and still waits on is on its step: with nothing of its own to do, the oldest ask leads; with a step
 // of its own, a line under it for each.
@@ -34,7 +35,7 @@ describe("what a party asked for and still waits on", () => {
     expect(p).toMatchObject({ tone: "wait", title: "Waiting for Siam Tyre Industry to correct the bill of lading" });
     expect(p.body).toMatch(/^What to correct: The consignee on the B\/L/);
     expect(p.primary).toMatchObject({ kind: "message", org: "siam" });
-    expect(p.also).toEqual(["Waiting for Siam Tyre Industry to present its documents"]);
+    expect(p.also).toEqual(["Waiting for Siam Tyre Industry to present the documents to Severny Kapital Bank"]);
   });
 
   it("a document the importer sends back leads, dated, with what to correct", () => {

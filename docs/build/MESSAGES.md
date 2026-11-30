@@ -78,12 +78,14 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (183)
+## To the broker (187)
 
 | English | Russian | E-mail |
 |---|---|---|
 | {name} accepted the change to the order · {file} |  | decision |
 | {name} accepted the order · {file} |  | update |
+| {name} accepted the purchase order |  | notice only |
+| {name} accepted the purchase order · {file} |  | update |
 | {name} asked {name} for the correction to the air waybill · {file} |  | notice only |
 | {name} asked {name} for the correction to the bill of lading · {file} |  | notice only |
 | {name} asked {name} for the correction to the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд попросила компанию {name} исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file} | notice only |
@@ -228,6 +230,8 @@ for the file's particulars.
 | Bill of lading: {name} sends it · {file} |  | notice only |
 | Cancelled · {file} |  | update |
 | Charter party bill of lading: {name} sends it · {file} |  | notice only |
+| Customs asks · {file} | Таможня спрашивает · {file} | notice only |
+| Customs replied · {file} | Таможня ответил(а) · {file} | notice only |
 | Documents needed changed · {file} |  | notice only |
 | Duty paid · {file} |  | update |
 | eBL endorsed · {file} |  | notice only |
@@ -304,7 +308,7 @@ for the file's particulars.
 | The document you asked for is in |  | notice only |
 | Your question was answered |  | notice only |
 
-## To the forwarder (72)
+## To the forwarder (76)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -316,6 +320,8 @@ for the file's particulars.
 | {name} adds a point to the correction of the sea waybill · {file} |  | correction |
 | {name} asks you to arrange the customs clearance |  | notice only |
 | {name} asks you to arrange the customs clearance · {file} |  | clearance_asked |
+| {name} confirmed the payment reached its account |  | notice only |
+| {name} confirmed the payment reached its account · {file} |  | update |
 | {name} corrected the shipment's details · {file} |  | update |
 | {name} declined the order · {file} |  | decision, declined |
 | {name} declined to clear shipment {file} |  | update |
@@ -351,6 +357,8 @@ for the file's particulars.
 | Amendment asked on bill of lading {ref} · {file} |  | bill_of_lading |
 | B/L needs correction · {file} |  | correction |
 | B/L: an amended copy is asked · {file} |  | correction |
+| Book the carriage |  | notice only |
+| Book the carriage · {file} |  | update |
 | Cancelled · {file} |  | update |
 | Codes confirmed · {file} |  | notice only |
 | Delivery order needs correction · {file} |  | correction |
@@ -387,7 +395,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (274)
+## To the importer (278)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -401,6 +409,8 @@ for the file's particulars.
 | {name} accepted the change to the order · {file} |  | decision |
 | {name} accepted the documents as complying · {file} |  | decision |
 | {name} accepted the order · {file} |  | update |
+| {name} accepted the purchase order |  | notice only |
+| {name} accepted the purchase order · {file} |  | update |
 | {name} accepted your appointment |  | notice only |
 | {name} accepted your appointment · {file} |  | appointment_answered |
 | {name} agreed to handle the collection · {file} |  | update |
@@ -454,15 +464,15 @@ for the file's particulars.
 | {name} honours {name}' documents under the credit: settle EUR {n}{ref} · {file} |  | presented |
 | {name} honours {name}' documents under the credit: settle USD {n}{ref} · {file} |  | presented |
 | {name} honours {name}' documents under the credit: settle USD {ref} · {file} |  | presented |
-| {name} honours {name}' documents under the credit: sign its trust receipt for EUR {n}{ref} · {file} |  | presented |
-| {name} honours {name}' documents under the credit: sign its trust receipt for USD {n}{ref} · {file} |  | presented |
-| {name} honours {name}' documents under the credit: sign its trust receipt for USD {ref} · {file} |  | presented |
+| {name} honours {name}' documents under the credit: sign its drawdown request for EUR {n}{ref} · {file} |  | presented |
+| {name} honours {name}' documents under the credit: sign its drawdown request for USD {n}{ref} · {file} |  | presented |
+| {name} honours {name}' documents under the credit: sign its drawdown request for USD {ref} · {file} |  | presented |
 | {name} honours {name}'s documents under the credit: settle EUR {n}{ref} · {file} |  | presented |
 | {name} honours {name}'s documents under the credit: settle USD {n}{ref} · {file} |  | presented |
 | {name} honours {name}'s documents under the credit: settle USD {ref} · {file} |  | presented |
-| {name} honours {name}'s documents under the credit: sign its trust receipt for EUR {n}{ref} · {file} |  | presented |
-| {name} honours {name}'s documents under the credit: sign its trust receipt for USD {n}{ref} · {file} |  | presented |
-| {name} honours {name}'s documents under the credit: sign its trust receipt for USD {ref} · {file} |  | presented |
+| {name} honours {name}'s documents under the credit: sign its drawdown request for EUR {n}{ref} · {file} |  | presented |
+| {name} honours {name}'s documents under the credit: sign its drawdown request for USD {n}{ref} · {file} |  | presented |
+| {name} honours {name}'s documents under the credit: sign its drawdown request for USD {ref} · {file} |  | presented |
 | {name} is active on {name} again · {file} |  | update |
 | {name} is suspended on {name} · {file} |  | update |
 | {name} keeps letter of credit {ref} · {file} |  | decision |
@@ -470,12 +480,12 @@ for the file's particulars.
 | {name} named {name} to clear the shipment · {file} |  | broker_named, update |
 | {name} opened a file for you: name your supplier |  | notice only |
 | {name} opened a file for you: name your supplier · {file} |  | new_file |
-| {name} pays for {name}' documents: sign its trust receipt for EUR {n}{ref} · {file} |  | presented |
-| {name} pays for {name}' documents: sign its trust receipt for USD {n}{ref} · {file} |  | presented |
-| {name} pays for {name}' documents: sign its trust receipt for USD {ref} · {file} |  | presented |
-| {name} pays for {name}'s documents: sign its trust receipt for EUR {n}{ref} · {file} |  | presented |
-| {name} pays for {name}'s documents: sign its trust receipt for USD {n}{ref} · {file} |  | presented |
-| {name} pays for {name}'s documents: sign its trust receipt for USD {ref} · {file} |  | presented |
+| {name} pays for {name}' documents: sign its drawdown request for EUR {n}{ref} · {file} |  | presented |
+| {name} pays for {name}' documents: sign its drawdown request for USD {n}{ref} · {file} |  | presented |
+| {name} pays for {name}' documents: sign its drawdown request for USD {ref} · {file} |  | presented |
+| {name} pays for {name}'s documents: sign its drawdown request for EUR {n}{ref} · {file} |  | presented |
+| {name} pays for {name}'s documents: sign its drawdown request for USD {n}{ref} · {file} |  | presented |
+| {name} pays for {name}'s documents: sign its drawdown request for USD {ref} · {file} |  | presented |
 | {name} presented the documents to {name} · {file} |  | update |
 | {name} received the originals · {file} |  | update |
 | {name} refused the documents · {file} |  | correction, presented |
@@ -548,6 +558,8 @@ for the file's particulars.
 | Commercial invoice corrected · {file} |  | update |
 | Commercial invoice needs correction · {file} |  | update |
 | Commercial invoice submitted · {file} |  | received |
+| Customs asks · {file} | Таможня спрашивает · {file} | notice only |
+| Customs replied · {file} | Таможня ответил(а) · {file} | notice only |
 | Declaration approved · {file} |  | update |
 | Declaration of conformity needs correction · {file} |  | correction, update |
 | Delivery order corrected · {file} |  | update |

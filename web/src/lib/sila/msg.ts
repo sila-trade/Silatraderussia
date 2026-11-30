@@ -1,6 +1,6 @@
 import { dateFormat, fmtDate, fmtMoney, numberFormat } from "../format";
 import { type Bi, type Lang, inLangOf, listIn, lowerFirst, lowerFirstRu, owns, tidy } from "../i18n";
-import { docNamed, docOn, type OnFile } from "./catalog";
+import { customsAt, docNamed, docOn, type OnFile } from "./catalog";
 import { HOME } from "./home";
 import { formatMessage, type MsgArg } from "./msg-format";
 import { type CountNoun, MESSAGES, type MsgEntry, type MsgId, type MsgKind } from "./msg-catalogue";
@@ -42,7 +42,7 @@ export type RefOf = {
   msg: { msg: Msg };
   /** a list of values, joined as each language joins: "A, B and C" ("or": "A, B or C"; "bare": "A, B, C"; "semi":
    * "A; B", each a clause of its own; "stop": "A. B", each a sentence of its own) */
-  list: { list: Ref[]; join?: "and" | "or" | "bare" | "semi" | "stop" };
+  list: { list: Ref[]; join?: "and" | "or" | "bare" | "semi" | "stop" | "serial" };
 };
 export type Ref = RefOf[MsgKind];
 
@@ -134,7 +134,7 @@ export type Words = Bi | Msg;
 export const wordsOf = (w: Words, ctx: MsgCtx = {}): Bi => (isMessage(w) ? renderBi(w, ctx) : w);
 
 // an English sentence opens with its capital, but a word with a capital inside it keeps its own ("eBL")
-const capital = (s: string) => s.replace(/^(\s*)([a-zа-яё])(?=[a-zа-яё]*(?:[^A-Za-zА-Яа-яЁё]|$))/, (_, sp: string, c: string) => `${sp}${c.toUpperCase()}`);
+export const capital = (s: string) => s.replace(/^(\s*)([a-zа-яё])(?=[a-zа-яё]*(?:[^A-Za-zА-Яа-яЁё]|$))/, (_, sp: string, c: string) => `${sp}${c.toUpperCase()}`);
 
 const docName = (name: Bi, lang: Lang, number?: string): MsgArg => ({
   // (a document's name is a common noun: lower case inside an English sentence, its capital where it opens one)
@@ -155,7 +155,8 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
       return docName(docOn(ctx.s, x.docType, x.short ? "short" : "name"), lang);
     }
     case "org": {
-      const x = r as RefOf["org"], o = ctx.st?.orgs[x.org], name = o ? inLangOf(o.short, lang) : "—";
+      // (customs by the post the file's goods enter at, where the file says)
+      const x = r as RefOf["org"], o = ctx.st?.orgs[x.org], name = (o?.kind === "customs" && ctx.s && "post" in ctx.s && ctx.s.post ? inLangOf(customsAt(ctx.s.post as string), lang) : undefined) ?? (o ? inLangOf(o.short, lang) : "—");
       const text = lang === "en" ? (x.owns ? owns(name) : name) : name;
       return { text, key: ctx.viewer === x.org ? "you" : "other" };
     }
@@ -189,7 +190,7 @@ function argOf(kind: MsgKind, r: Ref, lang: Lang, ctx: MsgCtx): MsgArg {
       const items = (start: boolean) => args.map((a, i) => textOf(a, start && i === 0));
           const things = x.list.every((item) => "doc" in item || "docType" in item);
       return {
-        text: (start) => (x.join === "stop" ? items(start).join(". ") : x.join === "semi" ? items(start).join("; ") : listIn(items(start), lang, x.join === "or" ? { or: true } : x.join === "bare" ? { and: false } : {})),
+        text: (start) => (x.join === "stop" ? items(start).join(". ") : x.join === "semi" ? items(start).join("; ") : listIn(items(start), lang, x.join === "or" ? { or: true } : x.join === "bare" ? { and: false } : x.join === "serial" ? { serial: true } : {})),
         n: x.list.length,
         key: !things ? "other" : args.length === 1 && typeof args[0] === "object" ? args[0].key ?? "other" : "f",
       };
