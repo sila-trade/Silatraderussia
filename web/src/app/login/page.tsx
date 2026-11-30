@@ -38,7 +38,7 @@ export default function LoginPage() {
       {/* tagline over the water, bottom left */}
       <div className="pointer-events-none fixed bottom-10 left-10 z-10 hidden max-w-lg landscape:lg:block">
         <p className="title text-[30px] text-navy-800 xl:text-[34px]">
-          {lang === "ru" ? "Связь между торговлей и доверием" : "The link between trade and trust"}
+          {lang === "ru" ? "Торговля, основанная на доверии" : "The link between trade and trust"}
         </p>
         <p className="mt-2 text-[14px] text-navy-800/75">{lang === "ru" ? "Одно досье поставки для импортера, экспортера, таможенного представителя и таможни." : "One shipment file for the importer, exporter, broker and customs."}</p>
       </div>

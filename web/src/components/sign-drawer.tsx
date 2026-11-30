@@ -38,8 +38,8 @@ type Props = {
 /** How a person signs in the live product (server: auth/signing.ts). */
 const LIVE_METHODS: Record<Method, [typeof Fingerprint, Bi, Bi]> = {
   idp: [KeyRound, { en: "Sign in again", ru: "Войти снова" }, { en: "Your password or passkey, then not again for 15 minutes", ru: "Ваш пароль или ключ доступа — и затем 15 минут без повторного запроса" }],
-  name: [PenLine, { en: "Your full name", ru: "Ваше полное имя" }, { en: "Typed on this request link", ru: "Введено по этой ссылке-запросу" }],
-  code: [Mail, { en: "Your full name and the code Sila e-mailed", ru: "Ваше полное имя и код, который Sila прислала по почте" }, { en: "Sent to your company's address on record", ru: "Отправлено на зарегистрированный адрес вашей компании" }],
+  name: [PenLine, { en: "Your full name", ru: "Фамилия, имя и отчество" }, { en: "Typed on this request link", ru: "Вводятся по этой ссылке на запрос" }],
+  code: [Mail, { en: "Your full name and the code Sila e-mailed", ru: "ФИО и код, который Sila прислала по электронной почте" }, { en: "Sent to your company's address on record", ru: "Код приходит на адрес электронной почты вашей компании, указанный при регистрации" }],
 };
 
 /**
@@ -84,7 +84,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
   // (the name once typed, or the signatory once chosen, is the one shown, and stays on the receipt: it read "Signed by
   // The name you type below" on a signature already recorded; audit of 15 November)
   const typed = unnamed && (method === "name" || method === "code") ? secret.trim() : "";
-  const who = { name: again ? { en: again } : typed ? { en: typed } : unnamed ? (begun?.signatories?.length ? { en: "the signatory you choose below", ru: "подписант, которого вы выберете ниже" } : { en: "the name you type below", ru: "имя, которое вы введете ниже" }) : signer?.name ?? me?.person.name ?? { en: "—", ru: "—" },
+  const who = { name: again ? { en: again } : typed ? { en: typed } : unnamed ? (begun?.signatories?.length ? { en: "the signatory you choose below", ru: "подписант, которого вы выберете ниже" } : { en: "the name you type below", ru: "ФИО, которые вы введете ниже" }) : signer?.name ?? me?.person.name ?? { en: "—", ru: "—" },
     role: unnamed || again ? { en: "", ru: "" } : signer?.role ?? me?.person.role ?? { en: "", ru: "" }, org: signer?.org ?? me?.org.name ?? { en: "", ru: "" } };
   const demoDigest = useMemo(() => fakeHash(title + "|" + fields.map((f) => `${f.label}=${f.value}`).join("|")), [title, fields]);
   const digest = LIVE ? begun?.digest ?? "" : demoDigest;

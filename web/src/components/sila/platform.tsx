@@ -125,9 +125,9 @@ export function System() {
   const name = (n: string) => checkName(n, L);
   const AREAS: { title: [string, string]; of: (n: string) => boolean }[] = [
     { title: ["Rules and regulations", "Правила и нормативные акты"], of: (n) => n.startsWith("regulation") || n === "reference:tariff" || n === "reference:rules" },
-    { title: ["Know your customer and anti-money laundering", "Знай своего клиента и ПОД/ФТ"], of: (n) => n.startsWith("sanctions") || n === "diligence" || n === "verification" || n.startsWith("registry") || n === "reference:country-risk" },
+    { title: ["Know your customer and anti-money laundering", "Идентификация клиентов и ПОД/ФТ"], of: (n) => n.startsWith("sanctions") || n === "diligence" || n === "verification" || n.startsWith("registry") || n === "reference:country-risk" },
     { title: ["Reference data", "Справочные данные"], of: (n) => n === "reference:fx" || n === "benchmarks" },
-    { title: ["Sila's own running", "Работа самой Sila"], of: (n) => n.startsWith("outbox") || n.startsWith("ledger") || n === "storage" },
+    { title: ["Sila's own running", "Работа платформы"], of: (n) => n.startsWith("outbox") || n.startsWith("ledger") || n === "storage" },
   ];
   const all = s?.checks ?? [];
   // the government sources the regulation watcher reads on time fold to one line (a source behind stays listed)

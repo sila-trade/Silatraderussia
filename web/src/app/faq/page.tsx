@@ -10,7 +10,7 @@ export default function FaqPage() {
     ["general", tx("Everyone", "Всем")],
     ["importers", tx("Importers", "Импортерам")],
     ["exporters", tx("Exporters", "Экспортерам")],
-    ["brokers", tx("Brokers", "Брокерам")],
+    ["brokers", tx("Brokers", "Таможенным представителям")],
     ["logistics", tx("Forwarders and agents", "Экспедиторам и агентам")],
     ["banks", tx("Banks", "Банкам")],
     ["customs", tx("Customs", "Таможне")],
@@ -19,7 +19,7 @@ export default function FaqPage() {
     <SitePage>
       <PageHero
         title={tx("Questions and answers", "Вопросы и ответы")}
-        sub={tx("Answers about Sila for every party on a shipment file: what it does, what it doesn't, who sees what, and what it costs.", "Ответы о Sila для каждого участника файла поставки: что платформа делает и чего не делает, кто что видит и сколько это стоит.")} />
+        sub={tx("Answers about Sila for every party on a shipment file: what it does, what it doesn't, who sees what, and what it costs.", "Ответы о Sila для каждого участника досье поставки: что платформа делает и чего не делает, кто что видит и сколько это стоит.")} />
 
       <Section tone="white">
         <SiteTabs label={tx("Questions by audience", "Вопросы по категориям")} items={tabs.map(([a, label]) => {

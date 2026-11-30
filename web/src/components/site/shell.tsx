@@ -186,7 +186,7 @@ export function SiteFooter() {
           <span className="flex flex-wrap gap-x-5 gap-y-1">
             <span>© 2026 Sila</span>
             <Link href="/privacy/" className="hover:text-fg">{tx("Privacy", "Конфиденциальность")}</Link>
-            <Link href="/terms/" className="hover:text-fg">{tx("Terms", "Условия")}</Link>
+            <Link href="/terms/" className="hover:text-fg">{tx("Terms", "Условия использования")}</Link>
           </span>
           <span>{tx("Customs decisions always remain with the customs authority.", "Решения по таможенным вопросам всегда остаются за таможенным органом.")}</span>
           <SignInLink variant="text" className="text-caption font-medium text-muted hover:text-fg" />

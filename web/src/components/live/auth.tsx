@@ -31,9 +31,9 @@ export function useSay() {
 const WEAK_RU: Record<string, string> = {
   "at least 12 characters": "не менее 12 символов",
   "at most 200 characters": "не более 200 символов",
-  "not one character repeated": "не один и тот же повторяющийся символ",
-  "not your e-mail name": "без имени из вашего адреса электронной почты",
-  "not a common password": "не распространенный пароль",
+  "not one character repeated": "не из одного повторяющегося символа",
+  "not your e-mail name": "не совпадающий с именем в адресе электронной почты",
+  "not a common password": "не из числа распространенных паролей",
 };
 /** What the server's refusal means, in words. */
 export function problemText(e: unknown, tx: (en: string, ru?: string) => string): string {

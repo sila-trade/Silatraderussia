@@ -14,7 +14,7 @@ export default function Security() {
     <SitePage>
       <PageHero
         title={tx("Trade records no one can rewrite", "Торговые записи, которые никто не может переписать")}
-        sub={tx("Every document and every step on a shipment is permanent and provable: no one, Sila included, can alter or remove it without it showing.", "Каждый документ и каждый шаг поставки сохраняются навсегда и могут быть доказаны: никто, включая саму Sila, не может изменить или удалить их незаметно.")}
+        sub={tx("Every document and every step on a shipment is permanent and provable: no one, Sila included, can alter or remove it without it showing.", "Каждый документ и каждый шаг поставки сохраняются навсегда, и их подлинность можно доказать: никто, включая саму Sila, не может изменить или удалить их незаметно.")}
         visual={<ScreenMini scene="history" />} />
       <Section tone="white" title={tx("How the record holds", "Как сохраняется запись")}>
         <Stepper items={[
@@ -37,12 +37,12 @@ export default function Security() {
           <Card icon={UserCheck} title={tx("Signed by the sender", "Подписано отправителем")}>{tx("Each document is signed by the sending company's authorised signatory.", "Каждый документ подписывает уполномоченный подписант компании-отправителя.")}</Card>
           <Card icon={BadgeCheck} title={tx("Companies verified", "Компании верифицированы")}>{tx("Registration, register entries and signatories checked before a company shows as verified.", "Регистрация, записи в реестрах и подписанты проверяются до того, как компания отмечается как верифицированная.")}</Card>
           <Card icon={Radar} title={tx("Suppliers screened", "Поставщики проходят проверку")}>{tx("Against sanctions lists every morning.", "По санкционным спискам каждое утро.")}</Card>
-          <Card icon={Eye} title={tx("Only what is sent", "Только то, что отправлено")}>{tx("Each company sees its own shipments; customs sees only files sent to its post.", "Каждая компания видит свои поставки; таможня видит только файлы, направленные на ее пост.")}</Card>
-          <Card icon={ScrollText} title={tx("Every action logged", "Журнал всех действий")}>{tx("Who did what and when, including every time a file is opened.", "Кто, что и когда сделал, включая каждое открытие файла.")}</Card>
+          <Card icon={Eye} title={tx("Only what is sent", "Только то, что отправлено")}>{tx("Each company sees its own shipments; customs sees only files sent to its post.", "Каждая компания видит свои поставки; таможня видит только досье, направленные на ее пост.")}</Card>
+          <Card icon={ScrollText} title={tx("Every action logged", "Журнал всех действий")}>{tx("Who did what and when, including every time a file is opened.", "Кто, что и когда сделал, включая каждое открытие досье.")}</Card>
           <Card icon={Server} title={tx("Data residency", "Место хранения данных")}>{tx("Data is stored in accordance with regional data residency requirements.", "Данные хранятся в соответствии с региональными требованиями к месту хранения данных.")}</Card>
         </div>
         <div className="mt-4">
-          <Callout title={tx("Recognised in law", "Признано законом")}>
+          <Callout title={tx("Recognised in law", "Юридическая сила")}>
             {tx("Electronic documents and signatures are recognised under Federal Law No. 63-FZ of 6 April 2011 on electronic signatures.", "Электронные документы и подписи признаются Федеральным законом от 06.04.2011 № 63-ФЗ «Об электронной подписи» и статьями 160 и 434 Гражданского кодекса РФ.")}
           </Callout>
         </div>

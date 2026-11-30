@@ -192,7 +192,7 @@ function Notifications({ me }: { me: Me }) {
         <div className="rise absolute end-0 top-12 z-40 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface-solid shadow-2xl max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
             <span className="text-[13px] font-semibold">{lang === "ru" ? "Уведомления" : "Notifications"}</span>
-            <span className="text-[12.5px] text-muted">{unread} {lang === "ru" ? "новые" : "new"}</span>
+            <span className="text-[12.5px] text-muted">{lang === "ru" ? `новых: ${unread}` : `${unread} new`}</span>
           </div>
           <ul className="max-h-[380px] divide-y divide-line overflow-y-auto">
             {list.length === 0 && <li className="px-4 py-8 text-center text-sm text-muted">{lang === "ru" ? "Нового нет" : "Nothing new"}</li>}

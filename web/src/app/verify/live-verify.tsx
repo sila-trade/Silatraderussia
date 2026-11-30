@@ -206,7 +206,7 @@ function LiveMade({ res }: { res: Resp }) {
   return (
     <div className="rise">
       <div className="flex items-center gap-2 text-[13px] font-semibold text-ok"><ShieldCheck className="size-5" />{tx("Genuine and unchanged", "Подлинный и не изменен")}</div>
-      <div className="title mt-3 text-[20px] text-fg">{p ? tx("Filing package", "Пакет для подачи") : tx("Integrity brief", "Сводка о добросовестности")}</div>
+      <div className="title mt-3 text-[20px] text-fg">{p ? tx("Filing package", "Пакет для подачи") : tx("Integrity brief", "Аналитическая справка")}</div>
       <div className="mt-1 text-[12px] text-muted">
         <span className="ltr font-mono">{p ? p.report : br!.id}</span>
         {br && <> · {L(POSTS[br.post]?.name ?? { en: br.post })} · {monthName(br.month, lang)}</>}
@@ -217,8 +217,8 @@ function LiveMade({ res }: { res: Resp }) {
         <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{tx("Pages", "Страниц")}</dt><dd>{made.pages}</dd></div>
       </dl>
       <p className="mt-4 text-[12px] text-faint">{p
-        ? tx("Your file is exactly the PDF Sila made for this check report, from the documents on the file.", "Ваш файл в точности совпадает с PDF, который Sila сформировала для этого отчета о проверке из документов файла.")
-        : tx("Your file is exactly the brief Sila made for this post and month.", "Ваш файл в точности совпадает со сводкой, которую Sila сформировала для этого поста за этот месяц.")}</p>
+        ? tx("Your file is exactly the PDF Sila made for this check report, from the documents on the file.", "Ваш файл в точности совпадает с PDF, который Sila сформировала для этого отчета о проверке из документов досье.")
+        : tx("Your file is exactly the brief Sila made for this post and month.", "Ваш файл в точности совпадает с аналитической справкой, которую Sila сформировала для этого поста за этот месяц.")}</p>
     </div>
   );
 }

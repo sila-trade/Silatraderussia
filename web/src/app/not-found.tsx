@@ -19,7 +19,7 @@ export default function NotFound() {
       <Section tone="white">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Card icon={ScanSearch} href="/verify/" title={tx("Verify a document", "Проверить документ")}>{tx("Anyone can verify a Sila document", "Любой может проверить документ, выданный в Sila")}</Card>
-          <Card icon={FileStack} href="/platform/shipment-files/" title={tx("Shipment files", "Файлы поставок")}>{tx("Every document a shipment needs, in one file", "Все документы поставки в одном файле")}</Card>
+          <Card icon={FileStack} href="/platform/shipment-files/" title={tx("Shipment files", "Досье поставок")}>{tx("Every document a shipment needs, in one file", "Все документы поставки в одном досье")}</Card>
           <Card icon={CircleHelp} href="/faq/" title={tx("Questions and answers", "Вопросы и ответы")}>{tx("Answers for every party on a shipment", "Ответы для каждого участника поставки")}</Card>
         </div>
       </Section>

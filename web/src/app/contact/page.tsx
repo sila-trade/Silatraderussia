@@ -18,7 +18,7 @@ const FROM_LINK: Record<string, Role> = { brokers: "broker", importers: "importe
 export default function Contact() {
   const tx = useTx();
   const roles: [Role, string][] = [
-    ["broker", tx("Customs broker", "Таможенный брокер")],
+    ["broker", tx("Customs broker", "Таможенный представитель")],
     ["importer", tx("Importer", "Импортер")],
     ["exporter", tx("Exporter or supplier", "Экспортер или поставщик")],
     ["forwarder", tx("Forwarder or shipping agent", "Экспедитор или морской агент")],
