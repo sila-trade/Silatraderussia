@@ -464,7 +464,7 @@ function stepStatus(st: State, s: Shipment, org: string, a: Actor, x: Step, now:
 }
 
 /** The declaration prepared by an unlicensed hand, waiting on the authorised signatory (guide.tsx). */
-export const preparedWords: Bi = b("Prepared, waiting for the authorised signatory's approval.", "Подготовлено, ожидает утверждения таможенным представителем.");
+export const preparedWords: Bi = b("Prepared, waiting for the authorised signatory's approval.", "Подготовлена, ожидает подписания таможенным представителем.");
 
 /**
  * What a party's link page lists as asked of it (party-screen.tsx, its "asked" card): everything it owes on the file,

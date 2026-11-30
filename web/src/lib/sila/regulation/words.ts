@@ -8,7 +8,7 @@ import { listIn } from "../../i18n";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 const join = (xs: Bi[], en: string): Bi => b(xs.map((x) => x.en).join(en), xs.map((x) => x.ru ?? x.en).join(en));
-const MODE: Record<string, Bi> = { sea: b("sea", "море"), air: b("air", "воздух"), land: b("land", "суша"), rail: b("rail", "железная дорога") };
+const MODE: Record<string, Bi> = { sea: b("sea", "море"), air: b("air", "воздух"), land: b("land", "автотранспорт"), rail: b("rail", "железная дорога") };
 
 /** The agencies a list of the FCS numbers names, by their short names. */
 const agencies = (ns: number[]): Bi => join([...new Map(ns.map((n) => { const id = BODY_BY_CODE[n]; return [id ?? `${n}`, id ? bodyShort(id) : fragment(msg("regulation.agencies.1", { n: { code: `${n}` } }))] as const; })).values()], ", ");

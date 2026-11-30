@@ -25,7 +25,7 @@ export const CHECK_LAW: Record<string, { rule: Bi; cite: Cite[]; practice?: Bi }
     cite: cite("eaeu-customs-code", "83") },
   duplicate: { rule: b("Each consignment's own invoice, transport document and the other documents it carries, on no other file.", "У каждой партии свой инвойс, транспортный документ и прочие документы, не используемые в другом досье."),
     cite: cite("eaeu-customs-code", "108") },
-  issuer: { rule: b("Each document sent in Sila by its sender and unchanged since; the importer and its broker verified.", "Каждый документ отправлен в Sila его отправителем и с тех пор не изменялся; импортер и его брокер проверены."),
+  issuer: { rule: b("Each document sent in Sila by its sender and unchanged since; the importer and its broker verified.", "Каждый документ отправлен в Sila его отправителем и с тех пор не изменялся; импортер и его таможенный представитель проверены."),
     cite: [...cite("ru-fz-63-2011", "6"), ...cite("eaeu-customs-code", "108")] },
   export: { rule: b("The invoice against the export declaration: the same goods and quantities, and values in one currency on the same Incoterms basis.", "Инвойс в сравнении с экспортной декларацией: те же товары и количества, стоимость в одной валюте на одном базисе Инкотермс."),
     cite: cite("eaeu-customs-code", "39", "40") },

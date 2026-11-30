@@ -161,7 +161,7 @@ export function documentsPage(st: State, org: string) {
     tabs: [{ value: "received" as const, label: b("Received", "Полученные"), count: received.length }, { value: "sent" as const, label: b("Sent", "Направленные"), count: sent.length }],
     rows: { sent, received },
     loose: loose.length ? {
-      title: b("eBLs to attach", "Электронные коносаменты к прикреплению"),
+      title: b("eBLs to attach", "Электронные коносаменты, которые нужно привязать к досье"),
       rows: loose.map((d) => ({ data: { doc: d.id },
         // its carrier issued it into Sila from its own system, or it came from another platform
         line: eblOf(d)!.dcsa?.api ? biOf((l) => issuedByVesselWords((st.orgs[eblOf(d)!.carrier]?.name ?? eblOf(d)!.platform)[l] ?? (st.orgs[eblOf(d)!.carrier]?.name ?? eblOf(d)!.platform).en, d.vessel)) : biOf((l) => fromPlatformVesselWords(eblOf(d)!.platform[l] ?? eblOf(d)!.platform.en, d.vessel)) })),
