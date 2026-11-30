@@ -47,6 +47,7 @@ the trade's own usage. A term marked "to confirm" has no source in the corpus ye
 | Proforma invoice | проформа-инвойс | Practice |
 | Packing list | упаковочный лист | Practice |
 | Foreign trade contract | внешнеторговый контракт | ТК ЕАЭС ст. 108; Инструкция 181-И |
+| Broker appointment (the importer's contract with its broker) | договор с таможенным представителем | ТК ЕАЭС ст. 405; the act of appointing is "назначение" |
 | Bill of lading · electronic bill of lading (eBL) | коносамент · электронный коносамент (eBL) | КТМ РФ ст. 142–158 |
 | Sea waybill | морская накладная | UCP 600 ст. 21 |
 | Air waybill | авиагрузовая накладная | Montreal Convention, рус. текст |
