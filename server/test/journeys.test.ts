@@ -1431,7 +1431,8 @@ function screens(where: string, notices: State["notices"], mails: State["mails"]
         // (went-ahead.ts; docs/build/FACTS-PLAN.md step 3: eleven of the twelve kinds were kept and said in the history
         // alone, manual run E6, D877)
         { const all = pages.flatMap((pg) => pageWords(pg, "")).map((w) => w.words.en).join("\n");
-          for (const w of seen.wentAhead ?? []) if (!wentKind(w.step)?.withAct) for (const o of w.open)
+          // (a step whose open things came in since is settled: its history's, no longer the page's, went-ahead.ts)
+          for (const w of seen.wentAhead ?? []) if (!w.settled && !wentKind(w.step)?.withAct) for (const o of w.open)
             if (!all.includes(o.reason.en)) problems.push(`${where}: ${owns(nm(org))} pages don't say what was still open as it went ahead (${w.step}): "${o.reason.en}"`); }
         // every link the step leading it gives to a place on this same page lands on a block the page shows (D593): the
         // step's button takes the party to the act it names, never to a card that isn't there
