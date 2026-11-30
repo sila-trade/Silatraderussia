@@ -37,7 +37,7 @@ export function briefSummaryWords(st: Pick<State, "orgs">, g: BriefFigures): Bi[
   if (g.stake > 0) out.push(b(`About ${money(g.stake).en} of duty rests on ${files(g.staked).en}: invoice values well under the exports of the same goods to Russia (UN Comtrade) or under the export declaration, and duty-free origins the certificate doesn't back.`, `Возможный недобор пошлины — около ${ruOf(money(g.stake))} по ${ruOf(files(g.staked))}: стоимость по инвойсу значительно ниже стоимости экспорта тех же товаров в Россию (UN Comtrade) или стоимости в экспортной декларации, а также преференциальное происхождение, не подтвержденное сертификатом.`));
   if (g.invoices > 0) out.push(b(`${g.signedByVerified} of ${g.invoices} invoices were signed by a verified exporter.`, `${g.signedByVerified} из ${g.invoices} инвойсов подписаны проверенным экспортером.`));
   const held = g.onHold.map((id) => st.orgs[id]).filter((o) => !!o);
-  if (held.length) out.push(b(`Verification on hold: ${listIn(held.map((o) => o.short.en), "en", { and: false })}, after a change Sila is checking again.`, ruOf(o.short)), "ru", { and: false })} — после изменения Sila проверяет снова.` => `Подтверждение приостановлено: ${listIn(held.map((o) => ruOf(o.short)), "ru", { and: false })}. Сведения изменились, Sila проверяет их повторно.` => ruOf(o.short)), "ru", { and: false })} — после изменения Sila проверяет снова.`));
+  if (held.length) out.push(b(`Verification on hold: ${listIn(held.map((o) => o.short.en), "en", { and: false })}, after a change Sila is checking again.`, `Подтверждение приостановлено: ${listIn(held.map((o) => ruOf(o.short)), "ru", { and: false })}. Сведения изменились, Sila проверяет их повторно.`));
   return out;
 }
 

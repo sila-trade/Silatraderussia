@@ -77,7 +77,7 @@ export const checkedCountWords = (n: number): Bi => renderBi(msg("agency.checked
 export const requestedOnWords = (at: string): Bi => renderBi(msg("agency.requestedOnWords.1", { at: { date: at } }));
 export const askedOnWords = (at: string): Bi => renderBi(msg("bank.askVsInvoiceWords.2", { at: { date: at } }));
 /** The documents a body whose rules Sila doesn't check has on the file: to check in its own terms, or only to read. */
-export const yoursToCheckWords = (docs: Bi[]): Bi => b(`Yours to check, under Documents: ${listIn(docs.map((x) => x.en), "en", { and: false })}.`, ruOf(x)), "ru", { and: false })}.` => `На вашу проверку (раздел «Документы»): ${listIn(docs.map((x) => ruOf(x)), "ru", { and: false })}.` => ruOf(x)), "ru", { and: false })}.`);
+export const yoursToCheckWords = (docs: Bi[]): Bi => b(`Yours to check, under Documents: ${listIn(docs.map((x) => x.en), "en", { and: false })}.`, `На вашу проверку (раздел «Документы»): ${listIn(docs.map((x) => ruOf(x)), "ru", { and: false })}.`);
 export const onFileWords = (docs: Bi[]): Bi => b(`On the file: ${listIn(docs.map((x) => x.en), "en", { and: false })}.`, `В досье: ${listIn(docs.map((x) => ruOf(x)), "ru", { and: false })}.`);
 /** The arrival moved past the day planned: the goods aren't there on it. */
 export const arrivesAfterWords = (eta: string): Bi => renderBi(msg("agency.arrivesAfterWords.1", { eta: { date: eta } }));

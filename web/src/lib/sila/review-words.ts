@@ -26,7 +26,7 @@ export const checkedWithIssuerWords = (st: Pick<State, "people">, done: { by: st
   return b(`Checked with its issuer by ${who?.en ?? "Sila's reviewer"}, ${fmtDate(done.at, "en")}`, `Сверено с выдавшим органом ${fmtDate(done.at, "ru")}, проверяющий: ${who ? ruOf(who) : "сотрудник Sila"}`);
 };
 /** The papers still to check with their issuers before the company can be verified. */
-export const checkPapersWords = (papers: Bi[]): Bi => b(`Check each paper with its issuer to verify: ${listIn(papers.map((p) => p.en), "en", { and: false })}.`, ruOf(p)), "ru", { and: false })}.` => `Чтобы подтвердить компанию, сверьте каждый документ с выдавшим его органом: ${listIn(papers.map((p) => ruOf(p)), "ru", { and: false })}.` => ruOf(p)), "ru", { and: false })}.`);
+export const checkPapersWords = (papers: Bi[]): Bi => b(`Check each paper with its issuer to verify: ${listIn(papers.map((p) => p.en), "en", { and: false })}.`, `Чтобы подтвердить компанию, сверьте каждый документ с выдавшим его органом: ${listIn(papers.map((p) => ruOf(p)), "ru", { and: false })}.`);
 /** Verifying over a high finding: the reviewer says why, on the record with their name. */
 export const highFindingsWords = (n: number): Bi => renderBi(msg("review.highFindings", { n: { n } }));
 
