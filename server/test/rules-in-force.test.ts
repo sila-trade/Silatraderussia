@@ -70,7 +70,7 @@ describe("the rules in force (the Russia sources review)", () => {
     expect(sig()!.stake).toBeUndefined();
     expect(sig()!.text.en).toMatch(/: anti-dumping duty: 17\.28% of the customs value on top of the import duty, the rate for producers the decision doesn't name, for walls of 0\.4 to 6 mm: .+ \(EEC Board Decision 12\/2021\)$/);
     expect(sig()!.more!.en).toMatch(/^Welded pipes, tubes and hollow profiles of stainless steel, from 14 Mar 2021 to 7 Sept? 2031$/);
-    expect(ruOf(sig()!.why)).toBe("Поскольку на эти товары из этой страны действует антидемпинговая пошлина ЕАЭС");
+    expect(ruOf(sig()!.why)).toBe("На эти товары из этой страны действует антидемпинговая пошлина ЕАЭС");
     // with the invoice, its amount: 17.28% of 1,000, beside the tariff's own duty on the same value
     invoice(id, "7306402009", "CN", 1000);
     expect(sig()!.text.en).toMatch(/\. About RUB 173$/);

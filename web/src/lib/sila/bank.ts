@@ -694,7 +694,7 @@ export function instructionWhat(st: Pick<State, "docs">, s: Pick<Shipment, "bank
   const dishonoured = unpaidAdvice(set)?.kind === "dishonoured", goods = !!s.bankHold && s.bankHold.bank === set.to;
   const cur = dueFrom(st, set)?.currency, amt = ins.amount, against = ins.against;
   switch (ins.kind) {
-    case "hold": return dishonoured ? b("hold the accepted draft while the importer may still pay it", "удерживать акцептованную тратту, пока импортер еще может ее оплатить") : b("hold the documents while the importer may still pay", "удерживать документы, пока импортер еще может заплатить");
+    case "hold": return dishonoured ? b("hold the accepted draft while the importer may still pay it", "хранить акцептованную тратту, пока импортер еще может ее оплатить") : b("hold the documents while the importer may still pay", "хранить документы, пока импортер еще может заплатить");
     case "return": return dishonoured ? b("return the accepted draft", "вернуть акцептованную тратту") : b("return the documents", "вернуть документы");
     case "protest": return dishonoured ? b("have the accepted draft protested and return it", "опротестовать акцептованную тратту и вернуть ее") : b("have the draft protested and return the documents", "опротестовать тратту и вернуть документы");
     case "amend": return fragment(msg("bankRules.instructionWhat.2", { amt: { key: amt !== undefined ? "yes" : "no" }, amt2: { money: amt, currency: cur }, waiveCharges2: { key: ins.waiveCharges ? "yes" : "no" } }));

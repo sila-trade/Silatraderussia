@@ -40,7 +40,7 @@ describe("a collection's documents, as Sila's PDF schedules them", () => {
     expect(keep).toMatch(/Против платежа \(D\/P\)/);
     expect(keep).toMatch(/За счет доверителя/);
     expect(keep).toMatch(/Без протеста/);
-    expect(keep).toMatch(/Продолжать держать документы/);
+    expect(keep).toMatch(/Продолжать хранить документы/);
     const back = await schedule({ account: "TR33 0006 1005 1978 6457 8413 26", charges: "drawer", protest: false, onUnpaid: "return", at: AT, by: "p-emre" }, "dp");
     expect(back).toMatch(/Вернуть документы/);
   });
