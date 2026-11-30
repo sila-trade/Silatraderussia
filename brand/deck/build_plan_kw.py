@@ -312,14 +312,13 @@ slide(f"""
 </div>
 """, src="The Sila platform’s pre-arrival desk and agency plan, as it runs on its sample files (15 Oct 2026).")
 
-# ================================================================================================= 14 duty shortfall: four tests, and the government deck's example file with its own figures
-VALUE3 = [("Against Kuwait&#39;s own import prices", "Each invoice line against what Kuwait paid for the same product from the same country, per kilo or per item: under 70% is worth a check, under half look closely."),
-          ("Against the export declaration", "The value the exporting country recorded on departure: an invoice below 95% of it goes back to its sender, and the gap sets the duty at stake."),
-          ("Against every other shipment", "An invoice or bill of lading already presented on another shipment shows at once."),
-          ("Against the origin claimed", "A GCC or Arab preference stands only on a genuine certificate from a producer registered there, never for goods out of a free zone.")]
-VALUE_GAIN = [("More duty collected", "Every flag carries the duty at stake, totalled for each post and in its monthly brief, while the declaration can still be questioned."),
+# ================================================================================================= 14 duty shortfall (the government deck's example file, its own figures)
+VALUE3 = [("Undervalued invoice", "The invoice price is compared with import prices of the same goods; the gap is shown with the duty at stake."),
+          ("Unproven preference", "A GCC or Greater Arab Free Trade Area preference without a valid certificate of origin shows before release."),
+          ("Reused documents", "An invoice or bill of lading already presented on another shipment shows at once.")]
+VALUE_GAIN = [("More duty collected", "Differences are found before release, not after it."),
               ("Fewer disputes", "Each document comes from the party to the deal responsible for it; nobody asks for the original a year later."),
-              ("Customs decides", "The transaction value stays the basis of customs value (WTO Valuation Agreement); the flag only points the officer to the shipment, and traders never see the reference prices.")]
+              ("Customs decides", "The transaction value stays the basis of customs value (GCC Common Customs Law, WTO Valuation Agreement); the flag only points the officer to the shipment.")]
 DUTY_DECLARED, DUTY_AT_PRICE = 890, 2130
 assert DUTY_AT_PRICE - DUTY_DECLARED == 1240
 
@@ -346,12 +345,12 @@ def flag_example():
 
 slide(f"""
 {title("Duty shortfalls show before the goods are released")}
-{at(120, 196, 840, "".join(f'<div class="card" style="padding:18px 28px;margin-bottom:{0 if k == len(VALUE3) - 1 else 12}px"><div class="h3" style="font-size:21px">{h}</div>'
-                          f'<p style="font-size:17.5px;line-height:1.42;color:{BODY};margin-top:6px">{t}</p></div>' for k, (h, t) in enumerate(VALUE3)))}
+{at(120, 200, 820, "".join(f'<div class="card" style="padding:22px 30px;margin-bottom:{0 if k == 2 else 14}px"><div class="h3" style="font-size:24px">{h}</div>'
+                          f'<p style="font-size:19px;line-height:1.45;color:{BODY};margin-top:8px">{t}</p></div>' for k, (h, t) in enumerate(VALUE3)))}
 {at(1000, 176, 800, flag_example())}
-{at(120, 740, 1680, f'<div class="card dark" style="padding:28px 38px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px">' + "".join(
+{at(120, 708, 1680, f'<div class="card dark" style="padding:28px 38px;display:grid;grid-template-columns:repeat(3,1fr);gap:44px">' + "".join(
     f'<div><div style="font-size:22px;font-weight:600;color:#fff">{h}</div><p style="font-size:18px;line-height:1.45;color:{PALE};margin-top:6px">{t}</p></div>' for h, t in VALUE_GAIN) + '</div>')}
-""", src="Common Customs Law of the GCC States (Law 10/2003) Art. 1(32), 15, 25–27, 85, 88 (customs value by the WTO Agreement on Customs Valuation; free zones); UN Comtrade, Kuwait’s imports (CIF) by product and partner, 2023 and 2024; the exporting country’s export declaration. The shipment is an example: KD 890 of duty on the declared value against KD 2,130 at Kuwait’s import price.")
+""", src="Common Customs Law of the GCC States (Law 10/2003) Art. 15, 25–27, 85, 88 (customs value by the WTO Agreement on Customs Valuation); UN Comtrade, Kuwait’s imports (CIF) by product and partner. The shipment is an example: KD 890 of duty on the declared value against KD 2,130 at Kuwait’s import price.")
 
 # ================================================================================================= 15 analytics
 ANALYTICS6 = [("coins", "Deal prices", "Market prices for each product and country from real contracts; undervaluation, dumping and the effect of duties on prices.", "KGAC, Ministry of Commerce and Industry"),
