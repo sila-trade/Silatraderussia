@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Verify a document", description: "Anyone a Sila document reaches can confirm who issued it and that their copy is exactly what was signed, by its number or the file itself, with no account." };
+export const metadata: Metadata = { title: "Проверить документ", description: "Любой, к кому попал документ Sila, может без учетной записи подтвердить, кто его выдал и что его копия в точности совпадает с подписанной, — по номеру или по самому файлу." };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

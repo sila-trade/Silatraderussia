@@ -3,13 +3,13 @@ import { BarChart3, Braces, FileSearch, MonitorSmartphone, Search, ShieldCheck }
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
 
-/** Solutions: customs and the approving agencies. Every decision stays in their own systems. */
+/** Solutions: customs. Every decision stays in its own system (agencies aren't on Sila yet: env.ts agencies). */
 export default function Government() {
   const tx = useTx();
   return (
     <SolutionPage scene="customs"
       title={tx("The file, ready before the goods arrive", "Досье готово до прибытия товаров")}
-      sub={tx("With the importer's consent, signed and checked documents reach your post and the approving agencies before arrival. Nothing to integrate; every decision stays in your own system.", "С согласия импортера подписанные и проверенные документы поступают на ваш пост и в контролирующие органы до прибытия товаров. Никакой интеграции; каждое решение остается в вашей собственной системе.")}
+      sub={tx("With the importer's consent, signed and checked documents reach your post before the goods arrive. Nothing to integrate; every decision stays in your own system.", "С согласия импортера подписанные и проверенные документы поступают на ваш пост до прибытия товаров. Никакой интеграции; каждое решение остается в вашей собственной системе.")}
       action={{ href: "/contact/#government", label: tx("Arrange a briefing", "Договориться о презентации") }}
       compare={[
         [tx("Supporting documents arrive as scans attached to the declaration, at the last moment.", "Подтверждающие документы приходят сканами, приложенными к декларации, в последний момент."),
@@ -20,8 +20,6 @@ export default function Government() {
           tx("The checks have already run; each file is ranked by what they found and the duty at stake.", "Проверки уже проведены; досье ранжированы по их результатам и возможному недобору пошлин.")],
         [tx("Undervaluation is hard to prove.", "Занижение таможенной стоимости трудно доказать."),
           tx("Declared values are set against the exports of the same goods to Russia and the exporter's own export declaration.", "Заявленная стоимость сопоставляется с экспортом тех же товаров в Россию и с экспортной декларацией самого экспортера.")],
-        [tx("Approving agencies meet regulated goods when they arrive.", "Контролирующие органы видят подконтрольные товары только по их прибытии."),
-          tx("Rosselkhoznadzor and Rospotrebnadzor see them before arrival and plan sampling and inspection.", "Россельхознадзор и Роспотребнадзор видят их до прибытия и планируют отбор проб и досмотр.")],
         [tx("Questions go back and forth by phone and paper.", "Вопросы и ответы передаются по телефону и на бумаге."),
           tx("Questions and answers stay on the file's record.", "Вопросы и ответы сохраняются в истории досье.")],
       ]}

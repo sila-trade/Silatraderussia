@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Document checks", description: "What Sila checks on each shipment file: weights, tariff codes, invoice totals, the consignee, reused invoices, the declared goods, origin, the export declaration and signed senders." };
+export const metadata: Metadata = { title: "Проверка документов", description: "Что Sila проверяет в каждом досье поставки: вес, коды ТН ВЭД, итоги инвойса, грузополучателя, повторно использованные инвойсы, декларируемые товары, происхождение, экспортную декларацию и подписи отправителей." };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

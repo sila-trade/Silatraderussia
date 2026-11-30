@@ -38,7 +38,7 @@ function Inner() {
         <p className="mt-6 max-w-3xl text-small text-muted">{tx("Verification shows who sent a document and that it hasn't changed. It doesn't prove that what the document says is correct.", "Проверка показывает, кто отправил документ и что он не изменялся. Она не доказывает, что содержание документа верно.")}</p>
       </Section>
 
-      <CtaBand title={tx("Verifying documents for a bank or an agency?", "Проверяете документы для банка или государственного органа?")} sub={tx("We show you how it fits the way you check documents today.", "Покажем, как это вписывается в ваш нынешний порядок проверки документов.")} />
+      <CtaBand title={tx("Verifying documents for a bank or customs?", "Проверяете документы для банка или таможни?")} sub={tx("We show you how it fits the way you check documents today.", "Покажем, как это вписывается в ваш нынешний порядок проверки документов.")} />
     </SitePage>
   );
 }
