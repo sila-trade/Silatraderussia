@@ -855,7 +855,7 @@ export const MESSAGES = {
   "lead.planOf.359": { en: "Upload your drawdown request as your system issues it. The importer signs it with you and marks it here, then you pay for the documents from the loan and release them.", ru: "Загрузите заявление на выдачу транша в том виде, в каком его формирует ваша система. Импортер подписывает его в вашем банке и отмечает это здесь, после чего вы оплачиваете документы за счет кредита и выдаете их.", moved: true },
   "lead.planOf.360": { en: "endorse the eBL to it to release the documents", ru: "индоссируйте электронный коносамент в пользу импортера, чтобы выдать документы", moved: true },
   "lead.planOf.361": { en: "record the payment and the documents' release with your reference", ru: "отметьте платеж и выдачу документов под своим номером", moved: true },
-"lead.planOf.365": { en: "Release the documents to {buyer}", ru: "Выдать документы компании {buyer}", p: { buyer: "text" }, moved: true },
+"lead.planOf.365": { en: "Release the documents to {buyer}", ru: "Выдайте документы компании {buyer}", p: { buyer: "text" }, moved: true },
   "lead.planOf.369": { en: "It marked your drawdown request signed on {day}.", ru: "Импортер отметил подписание заявления на выдачу транша {day}.", p: { day: "text" }, moved: true },
   "lead.planOf.370": { en: "Endorse the eBL to it to release the documents on the drawdown{part2}.", ru: "Индоссируйте электронный коносамент в пользу импортера, чтобы выдать документы по траншу{part2}.", p: { part2: "text" }, moved: true },
   "lead.planOf.371": { en: "Release the documents to it on the drawdown, and record it with your reference{part2}.", ru: "Выдайте импортеру документы по траншу и отметьте выдачу под своим номером{part2}.", p: { part2: "text" }, moved: true },
@@ -863,7 +863,7 @@ export const MESSAGES = {
 "lead.planOf.415": { en: "{named, select, yes {It} other {{buyer}}} tells you here whether it waives them.", ru: "{named, select, yes {Покупатель} other {Покупатель {buyer}}} сообщит здесь, отказывается ли он от возражений по ним.", p: { named: "key", buyer: "org" }, moved: true },
 "lead.planOf.416": { en: "{named, select, yes {It} other {{buyer}}} may waive them, or {seller} instruct you.", ru: "{named, select, yes {Покупатель} other {Покупатель {buyer}}} может отказаться от возражений по ним, либо продавец {seller} даст вам указания.", p: { named: "key", buyer: "org", seller: "org" }, moved: true },
   "lead.planOf.423": { en: "Release the goods", ru: "Выдать товары", moved: true },
-  "lead.planOf.424": { en: "Release the goods to {to}", ru: "Выдать товары получателю {to}", p: { to: "code" }, moved: true },
+  "lead.planOf.424": { en: "Release the goods to {to}", ru: "Выдайте товары получателю {to}", p: { to: "code" }, moved: true },
 "lead.planOf.425": { en: "{part2} instructed you on {day} to release them to {to}. Record it with your reference.", ru: "{day} компания {part2} поручила вам выдать их получателю {to}. Отметьте выдачу под своим номером.", p: { part2: "org", day: "date", to: "code" }, moved: true },
 "lead.planOf.448": { en: "{ref, select, none {} other {Reference {ref}, }}{day}.", ru: "{ref, select, none {} other {Номер {ref}, }}{day}.", p: { day: "date", ref: "code" }, moved: true },
 "lead.planOf.449": { en: "{name} may present corrected documents until {day}", ru: "{name} может представить исправленные документы до {day}", p: { name: "org", day: "date" }, moved: true },
@@ -966,7 +966,7 @@ export const MESSAGES = {
   "lead.planOf.685": { en: "Choose another broker for it: one you appointed, a brokerage on Sila, or invite yours.", ru: "Выберите для этой поставки другого таможенного представителя: одного из назначенных вами, представителя из Sila — или пригласите своего.", moved: true },
   "lead.planOf.687": { en: "Choose the broker", ru: "Выбрать таможенного представителя", moved: true },
   "lead.planOf.688": { en: "Surrender the eBL", ru: "Сдать электронный коносамент", moved: true },
-  "lead.planOf.692": { en: "Issue the {order} for {name}", ru: "Выдать {order} компании {name}", p: { name: "org", order: "docType" }, moved: true },
+  "lead.planOf.692": { en: "Issue the {order} for {name}", ru: "Выдайте {order} компании {name}", p: { name: "org", order: "docType" }, moved: true },
 "lead.planOf.694": { en: "Give {sellers} {part2}, the cut-off and where to deliver the goods. Then submit the {doc} once the carrier issues it{etd, select, none {} other {, when the goods are loaded around {etd}}}.", ru: "Сообщите компании {sellers} {part2}, время окончания приема груза и место доставки товаров. Затем представьте документ «{doc}», когда его выдаст перевозчик{etd, select, none {} other { (погрузка — около {etd})}}.", p: { sellers: "list", part2: "text", doc: "docType", etd: "date" }, moved: true },
 "lead.planOf.700": { en: "Add the {doc} from {givenBy}", ru: "Добавьте документ «{doc}» (выдает {givenBy})", p: { doc: "docType", givenBy: "text" }, moved: true },
   // (a certificate or declaration of conformity asked by the technical regulations' list rows: only where the goods are the
@@ -3005,6 +3005,7 @@ export const MESSAGES = {
 
   // ---------------------------------------------------------------- package-page.ts, more as it says each
   "packagePage.packagePage.1": { en: "· {cr}", ru: "· {cr}", p: { cr: "code" }, moved: true },
+  "packagePage.ogrn": { en: "· OGRN {no}", ru: "· ОГРН {no}", p: { no: "code" } },
 
   // ---------------------------------------------------------------- regulation/words.ts, more as it says each
 

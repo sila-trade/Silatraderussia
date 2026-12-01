@@ -67,7 +67,7 @@ export function SurrenderAnswer({ s, me, doc, bare }: { s: Shipment; me: Me; doc
         </div>
       )}
       <SignDrawer open={!!answer} onClose={() => setAnswer(null)} tone="company" act={{ name: "answerSurrender", subject: s.id }}
-        signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed }}
+        signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }}
         title={tidy(L(sw.title(answer === "accept")))}
         fields={[{ label: say(SURRENDER_UI.ebl), value: doc.number, mono: true }, { label: say(SURRENDER_UI.holder), value: name(ask.by) },
           ...(answer === "refuse" ? [{ label: say(SURRENDER_UI.why), value: why.trim() }] : [])]}

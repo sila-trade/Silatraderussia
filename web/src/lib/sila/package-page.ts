@@ -22,12 +22,13 @@ export function packagePage(st: State, s: Shipment, broker: Org) {
   const who = (p?: string) => (p ? st.people[p]?.name ?? b("—") : b("—"));
   const at = (iso?: string) => (iso ? b(` · ${fmtDate(iso, "en", true)}`, ` · ${fmtDate(iso, "ru", true)}`) : b(""));
   const join = (...xs: Bi[]): Bi => b(xs.map((x) => x.en).join(""), xs.map((x) => ruOf(x)).join(""));
-  const cr = imp.ids.cr ? (/^CR\b/i.test(imp.ids.cr) ? imp.ids.cr : `CR ${imp.ids.cr}`) : "";
+  // the importer's state registration number, as the ЕГРЮЛ gives it
+  const ogrn = imp.ids.cr?.replace(/^(CR|ОГРН|OGRN)\s*/i, "").trim() ?? "";
   return {
     data: { reportId: reportIdOf(s), docs: filingDocs(st, s), approved: !!d.approvedBy },
     facts: [
       { label: b("Shipment file", "Досье поставки"), value: b(s.id) },
-      { label: b("Importer", "Импортер"), value: join(imp.name, cr ? edged(fragment(msg("packagePage.packagePage.1", { cr: { code: `${cr}` } })), " ", "") : b("")) },
+      { label: b("Importer", "Импортер"), value: join(imp.name, ogrn ? edged(fragment(msg("packagePage.ogrn", { no: { code: ogrn } })), " ", "") : b("")) },
       { label: b("Customs broker", "Таможенный представитель"), value: join(broker.name, broker.ids.brokerLicence ? edged(fragment(msg("packagePage.packagePage.1", { cr: { code: `${broker.ids.brokerLicence}` } })), " ", "") : b("")) },
       { label: b("Customs post", "Таможенный пост"), value: join(POSTS[s.post].customs, b(" · "), MODE[s.mode]) },
       { label: b("Goods", "Товары"), value: join(s.goods, b(" · "), COUNTRY[s.origin.country] ?? b(s.origin.country)) },

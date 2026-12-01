@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { FileUp, LoaderCircle, ScanText, Sparkles } from "lucide-react";
 import { fmtMoney, fmtNum, homeDayOf } from "@/lib/format";
-import { readDocument } from "@/lib/sila/engine";
+import { madeUpSailing, readDocument } from "@/lib/sila/engine";
 import { agentAsk, departureDateAsk, modeTerms } from "@/lib/sila/mode-words";
-import { DOC_GROUPS, givesSailing, issuesOriginals } from "@/lib/sila/catalog";
+import { billForm, DOC_GROUPS, givesSailing, issuesOriginals } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { shareAsk, submitDocument } from "@/lib/sila/store";
 import { ShareAsked } from "./checklist";
@@ -51,7 +51,8 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
   const [sign, setSign] = useState(false);
   // the sailing as the file has it: where the form starts, and starts again with another file (its flight date followed
   // the first file's date: manual run 5, M69, a re-chosen waybill dated 15 Nov kept the first one's 18 Nov)
-  const sailingStart = (): SailingValue => ({ etd: homeDayOf(s.etd), eta: homeDayOf(s.eta), containers: readContainers(s) });
+  // (the demo's made-up transport document states the made-up sailing, as its other fields: the sender only checks it)
+  const sailingStart = (): SailingValue => { const d = LIVE ? s : madeUpSailing(s); return { etd: homeDayOf(d.etd), eta: homeDayOf(d.eta), containers: readContainers(s) }; };
   const [sailSet, setSail] = useState<SailingValue>(sailingStart);
   // a paper bill's originals: how many were issued (a corrected bill starts from the one it replaces); how they travel is
   // the file's, as the importer opened it: through the banks under a credit or a collection, else by courier or, as it
@@ -64,7 +65,7 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
   const preview = useMemo(() => {
     if (!it) return null;
     const flaws = (s.demoFlaws ?? []).filter((f) => FLAW[it.type] === f);
-    return readDocument(s, it.type, me.org.id, me.person.id, new Date().toISOString(), { flaws });
+    return readDocument(s, billForm(s, it.type), me.org.id, me.person.id, new Date().toISOString(), { flaws });
   }, [s, it, me]);
 
   // closed and opened again, or for another document: from the start, with no file chosen
@@ -222,7 +223,7 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
       <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={{ name: "submitDocument", subject: s.id }} certify
         title={say(docForFileWords(it.label, s.id))}
         fields={[{ label: say(SUBMIT_UI.document), value: L(it.label) }, { label: say(SUBMIT_UI.number), value: (LIVE ? entered?.number : undefined) || preview.number, mono: true }, { label: say(SUBMIT_UI.shipment), value: s.id, mono: true }, { label: say(SUBMIT_UI.intoTheFileOf), value: L((me.st.orgs[s.importer] ?? me.st.orgs[it.asker ?? ""])?.short ?? { en: "" }) }, ...sharedWithWords(me.st, me.actor, s, it.type).map((x) => ({ label: L(x.label), value: L(x.value) }))]}
-        confirmLabel={say(SUBMIT_UI.signAndSend)} signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed }}
+        confirmLabel={say(SUBMIT_UI.signAndSend)} signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }}
         onSigned={() => { if (shareTo.length) shareAsk(me.actor, s.id, it.key, shareTo); submitDocument(me.actor, s.id, it.key, file ?? undefined, via, confirmed, LIVE && entered ? entryOut(entered, it.type, s.payment) : undefined); onClose(); }} />
     </>
   );

@@ -42,9 +42,9 @@
    "files": {}
   },
   "first-picked": {
-   "total": 4,
+   "total": 3,
    "files": {
-    "web/src/app/workspaces/page.tsx": 2,
+    "web/src/app/workspaces/page.tsx": 1,
     "web/src/components/sila/agency.tsx": 1,
     "web/src/components/site/shell.tsx": 1
    }

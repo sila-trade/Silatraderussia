@@ -193,7 +193,8 @@ export const BROKER_DESK_UI = {
   clientsAppearHereWhenThey: b("Clients appear here when they appoint you.", "Клиенты появятся здесь после того, как назначат вас."),
   collecting: b("collecting", "сбор документов"),
   companyName: b("Company name", "Наименование компании"),
-  declared: b("declared", "декларация подана"),
+  // (the stage counts a signed declaration until customs releases: filed in its system or not yet)
+  declared: b("declaration signed", "декларация подписана"),
   desk: b("Desk", "Рабочее место"),
   done: b("Done", "Готово"),
   due: b("Due", "Срок"),

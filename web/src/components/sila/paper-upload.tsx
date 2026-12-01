@@ -32,7 +32,8 @@ export const ISSUER: Partial<Record<DocType, { en: string; ru?: string; years?: 
 function example(me: Me, type: DocType): Entered {
   const ids = me.org.ids;
   const n = (len: number) => String(Math.abs([...`${me.org.id}${type}`].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % 10 ** len).padStart(len, "0");
-  const number = type === "CR" ? ids.cr || `CR ${n(6)}` : type === "CBL" ? ids.brokerLicence || `CB-${n(4)}`
+  // (an ОГРН is 13 digits; the customs representatives' register numbers its entries "0384/00")
+  const number = type === "CR" ? ids.cr || `1${n(12)}` : type === "CBL" ? ids.brokerLicence || `${n(4)}/00`
     : type === "SIG" ? `SA-2026-${n(5)}` : `${type}-${n(5)}`;
   const years = ISSUER[type]?.years;
   return { number, date: new Date().toISOString(), holder: me.org.id, issuingBody: ISSUER[type]?.en, ...(years ? { validUntil: new Date(Date.now() + years * 365 * 864e5).toISOString() } : {}) };

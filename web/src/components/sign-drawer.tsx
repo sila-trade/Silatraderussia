@@ -1,4 +1,5 @@
 "use client";
+import { isHome } from "@/lib/sila/home";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Fingerprint, KeyRound, LoaderCircle, Mail, PenLine, ShieldCheck, Smartphone, TriangleAlert, X } from "lucide-react";
 import { type Bi, initialsOf } from "@/lib/i18n";
@@ -27,7 +28,7 @@ type Props = {
   tone?: SignTone;
   confirmLabel?: string;
   /** who signs; defaults to the signed-in person (the request link has no session) */
-  signer?: { name: Bi; role: Bi; org: Bi; unnamed?: boolean };
+  signer?: { name: Bi; role: Bi; org: Bi; unnamed?: boolean; country?: string };
   /** the act signed: its command and what it acts on (the file, the broker, the paper, the post); the signature is for it alone */
   act: { name: string; subject?: string };
   /** a document signed and sent: the signer certifies what it states is accurate, in the statement it signs */
@@ -90,7 +91,8 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
   const digest = LIVE ? begun?.digest ?? "" : demoDigest;
   const code = (parseInt(demoDigest.slice(0, 2), 16) % 90) + 10;
   const sigId = LIVE ? begun?.id.slice(0, 8).toUpperCase() ?? "" : `SIG-${demoDigest.slice(8, 12).toUpperCase()}-${demoDigest.slice(20, 26).toUpperCase()}`;
-  const methods: ("passkey" | "mobileid" | Method)[] = LIVE ? begun?.methods ?? [] : ["passkey", "mobileid"];
+  // (the demo's Госключ is a Russian signer's: a company abroad signs with its passkey)
+  const methods: ("passkey" | "mobileid" | Method)[] = LIVE ? begun?.methods ?? [] : isHome(signer?.country ?? me?.org.country) ? ["passkey", "mobileid"] : ["passkey"];
 
   const message = (e: unknown) => {
     if (e instanceof ApiError) {

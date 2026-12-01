@@ -13,7 +13,7 @@ import { DOC } from "@/lib/sila/catalog";
 import { T_CREDIT_CANCEL_UI } from "@/lib/sila/trade-ui";
 import { cancelAccepted, cancelOutcome, creditCancelOf } from "@/lib/sila/money";
 
-const signer = (me: Me) => ({ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed });
+const signer = (me: Me) => ({ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country });
 
 /**
  * The credit's cancellation on the pages of the credit's bank and its beneficiary (UCP 600 Art. 10(a)): the bank sends

@@ -100,7 +100,7 @@ export function PresentToBank({ s, me, token, className, block }: { s: Shipment;
         </div>
       ) : m.calls ? <Calls s={s} calls={m.calls} /> : null}
       {due && (
-        <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed }} act={{ name: "presentAsTheyAre", subject: s.id }}
+        <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }} act={{ name: "presentAsTheyAre", subject: s.id }}
           title={say(w.signTitle)}
           fields={[
             { label: say(BANK_PRESENT_UI.shipment), value: s.id, mono: true },

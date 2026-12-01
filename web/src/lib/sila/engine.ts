@@ -2774,8 +2774,9 @@ export function readContainers(s: Shipment) {
   if (s.refs.container) return s.refs.container;
   if (!fabricating()) return "";
   if (s.mode !== "sea" || s.forwarder) return "";
-  const n = [...s.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9_000_000, 7) + 1_000_000;
-  return `MSKU${n}`;
+  // (the made-up box carries its own ISO 6346 check digit: the file's container check never flags the demo's own number)
+  const box = `FESU${[...s.id].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 900_000, 7) + 100_000}`;
+  return `${box}${containerDigit(box)}`;
 }
 
 /**
@@ -3023,12 +3024,18 @@ export function bankDocsFor(s: Pick<Shipment, "mode" | "incoterm" | "origin" | "
   return ["INV", "PL", "COO", transport, ...(termsOf(s.incoterm)?.insures === "seller" ? ["INSCERT" as DocType] : []), ...(s.payment === "cad" ? ["BOE" as DocType] : [])];
 }
 
+/** The demo's made-up sailing: the file's dates, or leaving today and arriving three weeks on while they aren't known. Its
+ * made-up documents date themselves from it, and its upload form starts the transport document's sailing from it. */
+export function madeUpSailing(s: Pick<Shipment, "etd" | "eta">): { etd: string; eta: string } {
+  const etd = s.etd ?? new Date(clock()).toISOString();
+  return { etd, eta: s.eta ?? addDays(etd, 21) };
+}
+
 export function readDocument(
   s: Shipment, type: DocType, submittedBy: string, person: string, at: string,
   opts: { flaws?: string[]; number?: string; issuer?: string; source?: Doc["source"]; extra?: Partial<Doc> } = {},
 ): Doc {
-  // the demo's made-up documents date themselves from the file's dates, or from today while they aren't known
-  const etd = s.etd ?? new Date(clock()).toISOString(), eta = s.eta ?? addDays(etd, 21);
+  const { etd, eta } = madeUpSailing(s);
   // the real product: the document holds what its sender stated, and nothing made up
   if (!fabricating()) {
     const rid = uid("DOC");
@@ -3055,7 +3062,7 @@ export function readDocument(
   // a transport document, the sea waybill as much as the bills (catalog.ts TRANSPORT_ITEMS): its vessel and voyage on one by
   // sea (SEA_BILLS), its flight on an air waybill
   if (TRANSPORT_ITEMS.includes(type))
-    return { ...base, packages, grossKg: gross, consignee: flaws.includes("consignee") ? s.forwarder ?? s.exporter : s.importer, pol: leavesFrom(s), container: s.refs.container, plate: s.refs.plate, vessel: SEA_BILLS.includes(type) ? s.refs.vessel ?? VESSEL[s.id.length % VESSEL.length] : undefined, voyage: SEA_BILLS.includes(type) ? s.refs.voyage : undefined, flight: type === "AWB" ? s.refs.flight ?? "KU 382" : undefined, ...opts.extra };
+    return { ...base, packages, grossKg: gross, consignee: flaws.includes("consignee") ? s.forwarder ?? s.exporter : s.importer, pol: leavesFrom(s), container: s.refs.container, plate: s.refs.plate, vessel: SEA_BILLS.includes(type) ? s.refs.vessel ?? VESSEL[s.id.length % VESSEL.length] : undefined, voyage: SEA_BILLS.includes(type) ? s.refs.voyage : undefined, flight: type === "AWB" ? s.refs.flight ?? "SU 205" : undefined, ...opts.extra };
   switch (type) {
     case "INV": return { ...base, currency: s.currency, incoterm: s.incoterm, lines, total, packages, grossKg: gross, netKg: net, ...(s.payment === "lc" ? { creditRef: docNumber(s, "LC") } : {}), ...opts.extra };
     case "PL": return { ...base, lines: food, packages, grossKg: flaws.includes("weight") ? gross - 360 : gross, netKg: net, ...opts.extra };
@@ -3098,7 +3105,8 @@ export function readDocument(
   }
 }
 
-const VESSEL = ["COSCO Shipping Taurus", "MSC Aurora", "Al Murabba", "Maersk Kensington"];
+// (the lines that call at Russia's ports)
+const VESSEL = ["FESCO Diomid", "COSCO Shipping Taurus", "New Mingzhou 22", "FESCO Dalnegorsk"];
 /** Who issues food export health certificates, by exporting country. */
 /** The exporting countries' veterinary services that certify goods under veterinary control for the EAEU (the reader's samples). */
 const VET_AUTHORITY: Record<string, Bi> = {
@@ -3139,9 +3147,12 @@ export function standInLines(id: string, goods: Bi, origin: string, codes: strin
   return codes.map((hs, i) => {
     const h = parseInt(hash(i ? `${id}${i}` : id).slice(0, 6), 16);
     const packages = 40 + (h % 160), qty = packages * 10;
-    const unitPrice = value ? Math.round((value / codes.length / qty) * 100) / 100 : 8 + (h % 40);
+    // the value the importer gave stays as given: the unit price follows from it, never the value from a rounded price
+    // (a demo file opened at USD 46 800 showed the supplier 46 793: 1 460 × 32.05)
+    const share = value ? Math.round((value / codes.length) * 100) / 100 : undefined;
+    const unitPrice = share ? share / qty : 8 + (h % 40);
     const desc = codes.length > 1 ? { en: `${goods.en} (${i + 1})`, ru: `${ruOf(goods)} (${i + 1})` } : goods;
-    return { desc, hs, qty, unit: "pcs", unitPrice, value: Math.round(qty * unitPrice * 100) / 100, netKg: packages * 22, grossKg: packages * 25, packages, origin, estimate: true as const };
+    return { desc, hs, qty, unit: "pcs", unitPrice, value: share ?? qty * unitPrice, netKg: packages * 22, grossKg: packages * 25, packages, origin, estimate: true as const };
   });
 }
 
@@ -3182,7 +3193,8 @@ const CHAMBER: Record<string, Bi> = {
 export function docNumber(s: Shipment, type: DocType) {
   const k = s.id.slice(-4);
   // (a bill of lading, an eBL or a multimodal bill: numbered from the bill's reference, catalog.ts TITLE_BILLS)
-  if (TITLE_BILLS.includes(type)) return s.refs.bl ?? `BL${k}`;
+  // (the carrier numbers its sea waybill in the same series as its bills)
+  if (TITLE_BILLS.includes(type) || type === "SWB") return s.refs.bl ?? `BL${k}`;
   switch (type) {
     case "INV": return s.refs.invoice ?? `${s.exporter.slice(0, 3).toUpperCase()}-INV-26-${k}`;
     case "PL": return (s.refs.invoice ?? `${s.exporter.slice(0, 3).toUpperCase()}-INV-26-${k}`).replace("INV", "PL");
@@ -3194,6 +3206,11 @@ export function docNumber(s: Shipment, type: DocType) {
     case "DO": return s.refs.do ?? `DO-${s.post.slice(0, 3).toUpperCase()}-26-${k}`;
     case "PRE": return s.refs.pre ?? `PC-26-${k}`;
     case "LC": return `LC-26-QB-${hash(s.id + "lc").replace(/\D/g, "").slice(-5).padStart(5, "0")}`;
+    // the parties' own contract number, as Russian importers write it (the importer, the seller, the year and the order)
+    case "CONTRACT": return `${s.importer.slice(0, 2).toUpperCase()}-${s.exporter.slice(0, 3).toUpperCase()}/26-${k}`;
+    // the conformity documents as the EAEU's registers number them (the applicant's country, the body's code, the serial)
+    case "COC": return `ЕАЭС RU С-${s.origin.country}.АБ12.В.${hash(s.id + "coc").replace(/\D/g, "").slice(-5).padStart(5, "0")}/26`;
+    case "DOCONF": return `ЕАЭС N RU Д-${s.origin.country}.РА01.В.${hash(s.id + "dc").replace(/\D/g, "").slice(-5).padStart(5, "0")}/26`;
     default: return `${type}-26-${hash(s.id + type).slice(-6).toUpperCase()}`;
   }
 }

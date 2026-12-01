@@ -148,8 +148,10 @@ export function fmtMoney(n: number, currency: string | undefined, lang: Lang) {
 }
 
 /** The home currency to its smallest unit (roubles to the kopeck), as agents and customs quote them. */
-export function fmtHome(n: number, lang: Lang) {
-  return Number.isFinite(n) ? numberFormat(loc(lang), { style: "currency", currency: HOME.currency.code, minimumFractionDigits: HOME.currency.decimals, maximumFractionDigits: HOME.currency.decimals }).format(n) : "—";
+/** An amount in roubles; an estimate (`whole`) in whole roubles, as no one quotes an approximate figure to the kopeck. */
+export function fmtHome(n: number, lang: Lang, whole = false) {
+  const d = whole ? 0 : HOME.currency.decimals;
+  return Number.isFinite(n) ? numberFormat(loc(lang), { style: "currency", currency: HOME.currency.code, minimumFractionDigits: d, maximumFractionDigits: d }).format(n) : "—";
 }
 
 /** The same, where the heading already names the currency. */

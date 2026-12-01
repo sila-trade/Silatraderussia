@@ -243,7 +243,7 @@ function Editor({ s, st, org, person }: { s: Shipment; st: State; org: string; p
         <div className="xl:sticky xl:top-6 xl:self-start">{drawn("side")}</div>
       </div>
       <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={{ name: "issueBl", subject: s.id }}
-        signer={{ name: person.name, role: person.role, org: st.orgs[org].name, unnamed: person.unnamed }}
+        signer={{ name: person.name, role: person.role, org: st.orgs[org].name, unnamed: person.unnamed, country: st.orgs[org].country }}
         title={say(bw.signTitle(kind))}
         fields={[{ label: say(T_BL_SCREEN_UI.number), value: bl.number, mono: true }, { label: say(T_BL_SCREEN_UI.shipment), value: s.id, mono: true }, { label: say(T_BL_SCREEN_UI.issuedAs), value: kindOf(amending ? bl.kind ?? kind : kind).name }, ...(!amending && stage !== "approved" ? [{ label: say(T_BL_SCREEN_UI.draft), value: say(bw.notApproved) }] : []), { label: say(T_BL_SCREEN_UI.to), value: L(st.orgs[bl.shipper]?.name ?? { en: "" }) }, { label: say(SEA_BILL_FIELDS.vessel), value: `${f.vessel} · ${f.voyage}` }, ...(!amending && boarded ? [{ label: say(T_BL_SCREEN_UI.shippedOnBoard), value: fmtDate(boarded, lang) }] : []), ...(kind === "ebl" ? rulebookField : [])]}
         confirmLabel={amending ? say(T_BL_SCREEN_UI.reissue) : say(T_BL_SCREEN_UI.issue)}

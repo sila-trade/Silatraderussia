@@ -33,7 +33,7 @@ import { UI } from "@/lib/sila/ui-words";
 import { rowDocId } from "@/lib/sila/rows";
 import { actsOf, lastAct, instructionOf, adviceOf, amendmentOf, bankHoldOf, holdingBank, holdInstruction, holdReleased, maturityAnswer } from "@/lib/sila/money";
 
-const signer = (me: Me) => ({ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed });
+const signer = (me: Me) => ({ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country });
 
 /**
  * A set's way through the banks, for everyone who sees it: presented to the buyer's bank (through the seller's own),

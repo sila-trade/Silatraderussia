@@ -155,7 +155,7 @@ export function overviewWords(st: Pick<State, "orgs" | "docs">, s: Shipment, org
 /** The duty as the file's estimate has it, where there is some: paid by the supplier under DDP, or the figure. None is
  * said as the declaration sheet says it, with its reason (filing.ts dutySaid). */
 export function dutyAboutWords({ rub, inPrice }: { rub: number; inPrice: boolean }): Bi {
-  const f = b(fmtHome(rub, "en"), fmtHome(rub, "ru"));
+  const f = b(fmtHome(rub, "en", true), fmtHome(rub, "ru", true));
   return inPrice ? fragment(msg("fileWords.dutyAboutWords.1", { f: { text: f } })) : fragment(msg("fileWords.dutyAboutWords.2", { f: { text: f } }));
 }
 
