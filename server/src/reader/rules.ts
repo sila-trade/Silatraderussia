@@ -1679,10 +1679,10 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const c = title?.cells.find((x) => /^(?:(?:no|nr)[.:#\s]|#)\s*[:#]?\s*[A-Z0-9][\w/.-]*\d/i.test(x.s.trim()));
     if (c) no = { s: c.s.trim().replace(/^(?:(?:no|nr)\.?\s*[:#]?|#)\s*/i, "").split(/\s+/)[0], conf: Math.min(0.85, c.c), way: "place" };
   }
-  // "No. / №" over "KFI-PI-26-1182": a bilingual invoice's head box gives its number under the bare sign in both
+  // "No. / №" over "KFI-PI-26-1182": a bilingual invoice's (or packing list's, insurance certificate's, freight invoice's) head box gives its number under the bare sign in both
   // languages; read there only (its first rows), and only a reference of letters and figures joined by a hyphen or a
   // slash, never a goods line's "№ 1" (manual runs 05 and 11, F64)
-  if (!no && kind === "invoice") {
+  if (!no && (kind === "invoice" || kind === "packing" || kind === "charges")) {
     const f = labeled(rows.slice(0, 12), /^(no|nr|№)\.?$/i, false, (x) => /\p{L}/u.test(x) && /\d/.test(x) && /[-/]/.test(x) && reference(x));
     if (f) no = { ...f, conf: Math.min(0.85, f.conf), way: "place" };
   }
@@ -2174,6 +2174,8 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // (an insurer's letterhead names it by its trade, "Property & Casualty", "Assurance": else a subtitle under it saying
     // what the document covers, "Marine cargo · ORIGINAL", was taken for its name; review after batch AC, D317)
     const COMPANY = /\b(co\.?|company|ltd\.?|limited|llc|l\.l\.c\.?|inc\.?|corp\.?|gmbh|ag|s\.a\.?|a\.s\.?|fze|fzco|w\.l\.l\.?|plc|line|lines|shipping|logistics|chamber|cargo|freight|forwarding|transport|airlines|airways|insurance|assurance|casualty|underwriters|takaful)\b/i;
+    // (an insurance's cover, "Institute Cargo Clauses (A)", names terms, not its insurer: manual run 11)
+    const CLAUSES = /\bclauses?\b/i;
     const SIDE = /^(shipper|sender|consignor|exporter|seller|consignee|notify|notify party|applicant|beneficiary|buyer|importer|отправитель|грузоотправитель|продавец|экспортер|поставщик|получатель|грузополучатель|покупатель|импортер|заявитель|бенефициар)$/;
     const beside = (c: Cell) => rows.some((row) => row.cells.includes(c) && row.cells.some((u) => u.x1 <= c.x0 + 2 && fits(SIDE, u.s)));
     // a heading that only says "Company" is a label, not a name
@@ -2181,7 +2183,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // spells a legal form: manual run M11 F107; nor is a European company's form after its name missed, "SE", "NV")
     const mark = (c: Cell) => /^\p{Lu}{1,4}$/u.test(c.s.trim());
     // (nor a code with a trade's word in it, a freight invoice's number "FREIGHT-7": simulated runs, 29 November)
-    const named = rows.slice(0, 6).flatMap((x) => x.cells).find((c) => (COMPANY.test(c.s) || (/\s/.test(c.s.trim()) && endsInForm(c.s))) && !mark(c) && nameCell(c) && !CODE.test(c.s.trim()) && !/^(the )?(company|co\.?)$/i.test(c.s.trim()) && !/[:：]/.test(c.s) && !known(c.s) && !party(c) && !beside(c));
+    const named = rows.slice(0, 6).flatMap((x) => x.cells).find((c) => (COMPANY.test(c.s) || (/\s/.test(c.s.trim()) && endsInForm(c.s))) && !CLAUSES.test(c.s) && !mark(c) && nameCell(c) && !CODE.test(c.s.trim()) && !/^(the )?(company|co\.?)$/i.test(c.s.trim()) && !/[:：]/.test(c.s) && !known(c.s) && !party(c) && !beside(c));
     if (named) put("issuingBody", unmark(named.s), "place", Math.min(0.7, named.c));
   }
   if (asked("issuingBody") && !r.issuingBody) {
