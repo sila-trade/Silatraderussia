@@ -2600,6 +2600,14 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     if (!l.grossKg && g) l.grossKg = rv(g, Math.min(0.85, both!.conf));
     if (!l.netKg && n) l.netKg = rv(n, Math.min(0.85, both!.conf));
     for (const k of ["grossKg", "netKg"] as const) if (!l[k]) { const f = labeled(rows, LABEL[k]!, false, figureFirst), w = f && kgIn(f.s); if (w) l[k] = rv(w, Math.min(0.85, f!.conf)); }
+    // or in its own words, "150 packages, net 3,300 kg, gross 3,750 kg" ("нетто 3 300 кг, брутто 3 750 кг"): read as
+    // stating no weight, the invoice went back beside the waybill that had the weight wrong (demo-3 run, 1 December)
+    const flat = text.replace(/\s+/g, " ");
+    for (const [k, word] of [["grossKg", "gross|брутто"], ["netKg", "net|нетто"]] as const) if (!l[k]) {
+      const m = new RegExp(`(?:^|[^\\p{L}])(?:${word})(?: weight)?:? (\\d[\\d,.  ]*\\d|\\d) ?(?:kgs?|кг)(?!\\p{L})`, "iu").exec(flat);
+      const w = m ? kgIn(`${m[1]} kg`) : undefined;
+      if (w) l[k] = rv(w, 0.85);
+    }
   }
   return Object.fromEntries(Object.entries(r).filter(([k]) => k === "lines" || k === "covers" || asked(k as Scalar))) as Reading;
 }

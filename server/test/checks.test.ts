@@ -149,6 +149,12 @@ describe("the checks on a file's documents", () => {
     send(bl!.type, { number: "SWB-0091", packages: 999, grossKg: 1 });
     expect(docOf(bl!.type).type).toBe("SWB");
     expect([itemOf("INV").state, itemOf("PL").state, itemOf(bl!.type).state]).toEqual(["checked", "checked", "needs_correction"]);
+    // an invoice that states the packages alone is no party to a weight it doesn't state: the two that differ go back
+    // (same run: it went back beside the packing list and the waybill)
+    st = seed(AT); file().billKind = "swb";
+    send("PL", PL); send("INV", { ...INV, lines: INV.lines!.map((l) => ({ ...l, grossKg: 0, netKg: 0 })) });
+    send(bl!.type, { number: "SWB-0092", packages: GOODS.reduce((n, g) => n + g.packages, 0), grossKg: 1 });
+    expect([itemOf("INV").state, itemOf("PL").state, itemOf(bl!.type).state]).toEqual(["checked", "needs_correction", "needs_correction"]);
   });
 
   it("weights and packages: either sender can correct, whichever document was wrong", () => {

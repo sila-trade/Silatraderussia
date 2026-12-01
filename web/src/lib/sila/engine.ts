@@ -1366,11 +1366,16 @@ const oddWeights = (ds: Doc[]) => ds.length > 2 ? ds.find((d) => {
   return rest.every((e) => !sameWeights(d, e)) && rest.every((e) => rest.every((f) => sameWeights(e, f)));
 }) : undefined;
 
-export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[]): Bi {
-  // (only what disagrees, from the documents that state it: a weight the others agree on, or don't state, isn't the fault)
+/** What disagrees among documents' weights and packages, and the documents party to it: those that state the figure
+ *  that differs (a weight the others agree on, or don't state, isn't the fault). */
+const weightsAtOdds = (all: Doc[]) => {
   const kgs = all.map(kgOf).filter((x) => x > 0), pks = all.map(pkOf).filter((x) => x > 0);
   const kgOff = kgs.length > 1 && !kgAgree(Math.max(...kgs), Math.min(...kgs)), pkOff = new Set(pks).size > 1;
-  const ds = all.filter((d) => (kgOff && kgOf(d) > 0) || (pkOff && pkOf(d) > 0));
+  return { kgOff, pkOff, ds: all.filter((d) => (kgOff && kgOf(d) > 0) || (pkOff && pkOf(d) > 0)) };
+};
+
+export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[]): Bi {
+  const { kgOff, pkOff, ds } = weightsAtOdds(all);
   const says = (d: Doc) => ({
     en: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} kg` : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).en : ""].filter(Boolean), "en"),
     ru: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d), "ru")} кг` : "", pkOff && pkOf(d) ? `мест: ${pkOf(d)}` : ""].filter(Boolean), "ru"),
@@ -2670,8 +2675,10 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
     // (each document once, though two transport types find it, and back by the row it is on: a sea waybill on the
     // bill's row. Counted twice, the waybill had no odd one out and matched no row, so the invoice and packing list went
     // back and the waybill that was wrong stood: demo-3 run, 1 December)
-    const ds = [...new Map((["INV", "PL", ...TRANSPORT] as DocType[]).filter((t) => t !== "INV" || !inParts(st, s)).map((t) => wholeDocOf(st, s, t))
-      .filter((d): d is Doc => !!d && (kgOf(d) > 0 || pkOf(d) > 0)).map((d) => [d.id, d] as const)).values()];
+    // (only the documents that state the figure that differs: an invoice stating the packages alone went back with the
+    // packing list and the waybill for the waybill's weight, same run)
+    const { ds } = weightsAtOdds([...new Map((["INV", "PL", ...TRANSPORT] as DocType[]).filter((t) => t !== "INV" || !inParts(st, s)).map((t) => wholeDocOf(st, s, t))
+      .filter((d): d is Doc => !!d && (kgOf(d) > 0 || pkOf(d) > 0)).map((d) => [d.id, d] as const)).values()]);
     const rowOf = (d: Doc) => s.checklist.find((i) => i.doc === d.id)?.type ?? d.type;
     const odd = oddWeights(ds);
     if (odd) return [rowOf(odd)];
