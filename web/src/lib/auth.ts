@@ -27,17 +27,20 @@ const CUSTOMS_HASH = "3c0ab23f0772732d9ff95cc108156187ddeeda799b403dae7509134a48
 // The accounts that open every workspace and every party, as the owner asked for them (23 November): each its password
 // run through PBKDF2-SHA-256, salted with its lower-case username, 600,000 rounds (the OWASP figure), so the site holds
 // neither the password nor the username, and a guess costs what it should. The admin account, the owner's own, and the
-// brokers' demo account (the owner, 1 December: every seat, for the brokers' first demo tests).
+// brokers' demo account (the owner, 1 December: every seat, for the brokers' first demo tests), and a second one like it
+// (the owner, 1 December: "user").
 const ACCOUNTS = [
   "a6c22a083625adab9f59f3805aee643da239b36a38637dfe9fba33d8e006a3da",
   "77ef6102b0bb9a177287d5e073f1fb0b741e35a1bb2f6de34ace6165dded0f3a",
   "97a1cb521996abb38b3f0254ae26a22e8f8c069b489287266c6b951c7ef08f40",
+  "c0b1e5e08f639a1849f519eec32d3b018342030f90c9225df01688bcf5afc750",
 ];
 
 /** An account that opens one party in each workspace, as one company the demo imagines would (the owner, 1 December: the
  * brokers' account, "one seat per place"): its importer, its brokerage, its customs post and Sila's own desk, by person. */
 export const ONE_SEAT: Record<string, Partial<Record<Ws, string>>> = {
   broker: { trade: "p-sokolova", broker: "p-orlov", customs: "p-petrov", admin: "p-grigorieva" },
+  user: { trade: "p-sokolova", broker: "p-orlov", customs: "p-petrov", admin: "p-grigorieva" },
 };
 
 export const loginConfigured = true;
