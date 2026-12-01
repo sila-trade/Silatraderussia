@@ -6,6 +6,7 @@ import { partyLinkWords, partyOwesWords, sentCountWords, waitingWords } from "./
 import { partyLabel } from "./plan";
 import { type Actor, byLink, releaseTargets } from "./policy";
 import type { Shipment, State } from "./types";
+import { fabricating } from "./env";
 import { throughBanks } from "./types";
 import { CUSTOMS, currentDocs, releasePlan, seesDoc, toRelease, usersOf } from "./view";
 import { requestDone, requestOpen, requestOpened, requestReminded } from "./rows";
@@ -81,7 +82,8 @@ export function partiesCard(st: State, s: Shipment, org: string, a: Actor, ws: s
         // the supplier's documents wait on its answer to the order until it gives it
         unanswered: !!r && o === s.exporter && !orderOf(s) ? b("Hasn't answered the order yet", "Еще не ответил на заказ") : undefined,
         owes: r ? partyOwesWords(st, s, o) : undefined,
-        link: link && requestOpen(r!) ? { emailed: lw!.emailed, seesWhat: lw!.seesWhat } : undefined,
+        // (in the demo, a party on Sila too: its page is the only way into its side of the file)
+        link: (link || (!!r && fabricating())) && requestOpen(r!) ? { emailed: lw!.emailed, seesWhat: lw!.seesWhat } : undefined,
         // (as the documents' list: a party asked or reminded today isn't reminded again that day)
         remind: !keys.length ? undefined : today(requestReminded(r!)) ? b("Reminded today", "Напоминание отправлено сегодня") : today(r!.at) ? b("Asked today", "Запрошено сегодня") : undefined,
         canRemind: keys.length > 0 && !today(requestReminded(r!)) && !today(r!.at),

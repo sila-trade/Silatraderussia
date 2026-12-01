@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, BriefcaseBusiness, Building2, ChevronDown, ClipboardCheck, Folder, Landmark, LogOut, type LucideIcon, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Banknote, BriefcaseBusiness, Building2, ChevronDown, ClipboardCheck, Folder, Landmark, LogOut, type LucideIcon, Package, ShieldCheck, Ship, Truck } from "lucide-react";
 import { chooseWorkspace, enterAs, HOME, logout, ONE_SEAT, useSession } from "@/lib/auth";
 import type { Bi } from "@/lib/i18n";
 import type { Ws } from "@/lib/sila/types";
@@ -19,7 +19,7 @@ import { type SeatCard, seatsPage } from "@/lib/sila/seats-page";
 import { resetLiveState } from "@/lib/live/state";
 import { useSyncExternalStore } from "react";
 import { A_WORKSPACES_UI } from "@/lib/sila/account-ui";
-import { demoSeats } from "@/lib/sila/demo-seats";
+import { demoSeats, type LinkSeat, linkSeats } from "@/lib/sila/demo-seats";
 import { useSila } from "@/lib/sila/store";
 
 
@@ -141,6 +141,7 @@ function Workspaces() {
             </section>
           ))}
         </div>
+        {!customsOnly && <ByLink seats={linkSeats(st)} />}
         {!customsOnly && <p className="mt-6 text-[13.5px] text-muted">
           {lang === "ru" ? "Новая торговая компания или таможенный представитель? " : "A new trading company or brokerage? "}
           <Link href="/register/" className="font-medium text-accent-text">{lang === "ru" ? "Зарегистрируйте компанию" : "Register your company"}</Link>
@@ -152,6 +153,43 @@ function Workspaces() {
 
 export default function Page() {
   return LIVE ? <Seats /> : <Workspaces />;
+}
+
+const LINK_ICON: Record<LinkSeat["kind"], LucideIcon> = { supplier: Package, carrier: Ship, forwarder: Truck, bank: Banknote };
+
+/** The parties that answer by secure link, each with its open requests: its page opens as its e-mail's link would. */
+function ByLink({ seats }: { seats: LinkSeat[] }) {
+  const { L } = useT();
+  return (
+    <section className="mt-10">
+      <h2 className="text-[16px] font-semibold">{L(A_WORKSPACES_UI.byLink)}</h2>
+      <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{L(A_WORKSPACES_UI.byLinkSub)}</p>
+      {!seats.length ? <p className="mt-4 text-[13px] text-muted">{L(A_WORKSPACES_UI.noOpenRequests)}</p> : (
+        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          {seats.map((x) => {
+            const Icon = LINK_ICON[x.kind];
+            return (
+              <section key={x.org} className="glass flex min-w-0 flex-col rounded-xl p-5 shadow-[0_1px_2px_rgb(6_18_42/0.05)]">
+                <span className="grid size-10 place-items-center rounded-lg bg-accent-soft text-sea-600"><Icon className="size-5" strokeWidth={1.75} /></span>
+                <h3 className="mt-4 text-[15px] font-semibold">{L(x.name)}</h3>
+                <p className="mb-3 mt-0.5 text-[13px] text-muted">{L(x.role)}</p>
+                <ul className="mt-auto space-y-1.5">
+                  {x.links.map((l) => (
+                    <li key={l.token}>
+                      <Link href={`/request/?t=${encodeURIComponent(l.token)}`} className={cx(btn.secondary, "w-full justify-between gap-2 text-start")}>
+                        <span className="min-w-0 truncate"><span className="ltr font-mono">{l.shipment}</span> · {L(l.goods)}</span>
+                        <ArrowUpRight className="size-4 shrink-0 text-faint" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
+      )}
+    </section>
+  );
 }
 
 const ICON: Record<Ws, LucideIcon> = { trade: Building2, broker: BriefcaseBusiness, customs: Landmark, agency: ClipboardCheck, admin: ShieldCheck };

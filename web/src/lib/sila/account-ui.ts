@@ -287,6 +287,9 @@ export const A_INDUSTRY_UI = {
 } as const;
 
 export const A_WORKSPACES_UI = {
+  byLink: b("By secure link", "По защищенной ссылке"),
+  byLinkSub: b("Suppliers, shipping lines and their agents, forwarders and banks work without a workspace: each opens a file from the link in its request. Here each one's links open directly.", "Поставщики, судоходные линии и их агенты, экспедиторы и банки работают без рабочего пространства: каждый открывает досье по ссылке из запроса. Здесь ссылки каждого из них открываются напрямую."),
+  noOpenRequests: b("No open requests right now: a request sent from a file appears here.", "Открытых запросов сейчас нет: запрос, направленный из досье, появится здесь."),
   company: b("Company", "Компания"),
   customs: b("Customs", "Таможня"),
   eachAgencyThatApprovesGoods: b("Each agency that approves goods on the tariff: the shipments it approves, before arrival, with the certificates checked and its sampling or inspection planned ahead.", "Каждый контролирующий орган, выдающий разрешения на товары по ТН ВЭД: его поставки до прибытия, с проверенными сертификатами и заранее запланированным отбором проб или досмотром."),
