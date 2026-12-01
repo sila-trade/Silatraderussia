@@ -31,8 +31,8 @@ const ownWorld = (): string | undefined => {
 };
 const keyFor = (own?: string) => (own ? `${BASE_KEY}:${own}` : BASE_KEY);
 let KEY = BASE_KEY;
-/** A new demo for this browser's account: its own, empty of examples, or the shared one with them. */
-const freshWorld = (own?: string): State => { const st = { ...seed(), print: SEED_PRINT }; return withAccounts(own ? emptyWorld(st) : st); };
+/** A new demo for this browser's account: its own, empty of examples, or the shared one with them and the account sets. */
+const freshWorld = (own?: string): State => { const st = { ...seed(), print: SEED_PRINT }; return own ? emptyWorld(st) : withAccounts(st); };
 // what this build seeds the demo from (next.config.ts): a browser holding a demo seeded from anything else reseeds
 const SEED_PRINT = process.env.NEXT_PUBLIC_SEED_PRINT ?? "";
 const EVT = "sila-state";
@@ -64,7 +64,7 @@ function load(): State {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as State;
-      if (s.v === VERSION && (s.print ?? "") === SEED_PRINT) return (state = withAccounts(s));
+      if (s.v === VERSION && (s.print ?? "") === SEED_PRINT) return (state = own ? s : withAccounts(s));
     }
   } catch { /* storage blocked or corrupt: reseed */ }
   state = freshWorld(own);

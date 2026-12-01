@@ -76,10 +76,13 @@ export function withAccounts(st: State): State {
 export const OWN_WORLD = new Set(["broker", "user"]);
 
 /** The demo's world without its example shipments: each company keeps the partners its examples gave it (a new file
- * offers them as before), its papers and its appointments; everything a file made is left out. */
+ * offers them as before), its papers and its appointments in force; everything a file made, and an invitation still
+ * waiting for its answer, is left out. */
 export function emptyWorld(st: State): State {
-  const orgs = Object.fromEntries(Object.values(st.orgs).map((o) => [o.id, { ...o, partners: [...partnersOf(st, o.id)] }]));
+  // (the parties with a seat of their own work in it as registered companies: the bank too, which the shared demo keeps
+  // reaching by link)
+  const orgs = Object.fromEntries(Object.values(st.orgs).map((o) => [o.id, { ...o, partners: [...partnersOf(st, o.id)], ...(o.kind === "bank" && o.id === "severny" ? { member: true } : {}) }]));
   const papers = new Set(st.papers.map((x) => x.doc));
-  return { ...st, orgs, shipments: [], requests: [], messages: [], notices: [], mails: [], reviews: [], audit: [], bankSets: [], briefs: [],
+  return { ...st, orgs, mandates: st.mandates.filter((m) => m.state === "active"), shipments: [], requests: [], messages: [], notices: [], mails: [], reviews: [], audit: [], bankSets: [], briefs: [],
     docs: Object.fromEntries(Object.entries(st.docs).filter(([id]) => papers.has(id))) };
 }
