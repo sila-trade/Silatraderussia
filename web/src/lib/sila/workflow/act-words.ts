@@ -427,7 +427,9 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
   "set.originals": (s, st) => { const x = st && setAtBank(st, s), kept = keptOf(x) ?? []; return { bank: bank(s), kept: { key: kept.length ? "yes" : "no" }, fresh: { n: (x?.docs ?? []).filter((d) => !kept.includes(d)).length } }; },
   "collection.present": (s) => ({ importer: { org: s.importer }, what: { text: requestName(s), noun: true } }),
   // (the importer says it paid at the bank: the bank confirms the funds and releases; URC 522 Art. 7)
-  "documents.release": (s, st) => ({ paid: { key: st && setAtBank(st, s)?.drawee?.pay ? "yes" : "no" }, importer: { org: s.importer, owns: true } }),
+  // (under acceptance the importer's answer is its acceptance of the draft, not a payment: the bank records the acceptance,
+  // with the draft's maturity, and releases the documents against it, URC 522 Art. 7; manual run 04)
+  "documents.release": (s, st) => ({ paid: { key: !(st && setAtBank(st, s)?.drawee?.pay) ? "no" : s.payment === "cad" && s.collection === "da" ? "accepted" : "yes" }, importer: { org: s.importer, owns: true } }),
   "originals.send": (s, st) => ({ importer: { org: (st && originalsOwed(st, s)?.to) || s.importer }, what: owedWords(s, st) }),
   "originals.receive": (s, st) => ({ what: owedWords(s, st) }),
   "goods.release": (s) => ({ importer: { org: s.importer } }),

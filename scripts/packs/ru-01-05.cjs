@@ -96,7 +96,7 @@ const S5 = {
   supplier: { name: "Ningbo Brightway Lighting Co., Ltd.", addr: ["No. 15 Xingye Road, Beilun", "Ningbo, Zhejiang, China"], email: "export@brightway.example", color: "#b8860b", bank: "Bank of China, Ningbo Branch", swift: "BKCHCNBJ92A", account: "3586 2210 9918" },
   carrier: { name: "Manzhouli Rail Logistics Co., Ltd.", addr: ["12 Station Road", "Manzhouli, Inner Mongolia, China"], color: "#4a2f73", email: "rail@manzhouli.example" },
   incoterm: "DAP", place: "Zabaikalsk", currency: "USD", from: "Manzhouli station, China", to: "Zabaikalsk station, Russia",
-  smgs: "ZBK-26-117042", wagon: "Wagon 5321 8840", lc: "BB-ILC-26-005512", lcAmount: 46800,
+  smgs: "ZBK-26-117042", wagon: "Wagon 5321 8840", lc: "BSPB-ILC-26-005512", lcAmount: 46800,
   proformaNo: "BW-PI-26-0501", invoiceNo: "BW-INV-26-0501", plNo: "BW-PL-26-0501", marks: "BALTIKA / ZBK / BW-0501 / 1-240",
   lines: [
     { desc: "LED panel lights 600 x 600 mm, 40 W", ru: "светильники светодиодные потолочные", hs: "9405420039", unit: "pcs", qty: 2400, price: 19.5, packages: 240, net: 6240, gross: 6860 },
@@ -108,34 +108,34 @@ const S5 = {
 // ------------------------------------------------------------------ the documents, as their issuers print them
 
 const supplierHead = (f) => ({ name: f.supplier.name, lines: f.supplier.addr, color: f.supplier.color });
-const goodsRows = (f, lines = f.lines) => lines.map((l, i) => [String(i + 1), l.desc, l.hs, l.origin ?? f.origin ?? "CN", `${num(l.qty, 0)} ${l.unit}`, num(l.price), num(l.amount ?? lineAmt(l))]);
-const goodsCols = (f) => [["#"], ["Description of goods"], ["HS code"], ["Origin"], ["Quantity", "r"], [`Unit price, ${f.currency}`, "r"], [`Amount, ${f.currency}`, "r"]];
+const goodsRows = (f, lines = f.lines) => lines.map((l, i) => [String(i + 1), `${l.ru[0].toUpperCase()}${l.ru.slice(1)} / ${l.desc}`, l.hs, l.origin ?? f.origin ?? "CN", `${num(l.qty, 0)} ${l.unit}`, num(l.price), num(l.amount ?? lineAmt(l))]);
+const goodsCols = (f) => [["№"], ["Наименование товара / Description"], ["Код ТН ВЭД / HS code"], ["Страна происх. / Origin"], ["Кол-во / Quantity", "r"], [`Цена / Price, ${f.currency}`, "r"], [`Сумма / Amount, ${f.currency}`, "r"]];
 
 function proforma(f) {
-  return { issuer: supplierHead(f), title: "Proforma Invoice", meta: [["No.", f.proformaNo], ["Date", enDay(f.dates.pi)], ["Terms", `${f.incoterm} ${f.place} (Incoterms 2020)`], ["Currency", f.currency]],
-    parties: [{ label: "Seller", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Buyer", lines: pty(IMP) }],
-    table: { cols: goodsCols(f), rows: goodsRows(f), foot: [{ text: "Total", span: 6 }, num(total(f))] },
-    blocks: [{ heading: "Payment", text: f.payment }, { heading: "Beneficiary's bank", text: `${f.supplier.bank}, SWIFT ${f.supplier.swift}, account ${f.supplier.account}` }],
+  return { issuer: supplierHead(f), title: "Proforma Invoice", titleRu: "Проформа-инвойс", meta: [["No. / №", f.proformaNo], ["Date / Дата", enDay(f.dates.pi)], ["Terms / Условия поставки", `${f.incoterm} ${f.place} (Incoterms 2020)`], ["Currency / Валюта", f.currency]],
+    parties: [{ label: "Seller / Продавец", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Buyer / Покупатель", lines: pty(IMP) }],
+    table: { cols: goodsCols(f), rows: goodsRows(f), foot: [{ text: "Итого / Total", span: 6 }, num(total(f))] },
+    blocks: [{ heading: "Payment / Оплата", text: f.payment }, { heading: "Beneficiary's bank / Банк получателя", text: `${f.supplier.bank}, SWIFT ${f.supplier.swift}, account ${f.supplier.account}` }],
     signer: { name: f.signer ?? "Wang Lei", role: "Sales Director" }, place: f.supplier.addr.at(-1), date: f.dates.pi, stamp: { text: f.supplier.name.toUpperCase() } };
 }
 function invoice(f, { lines = f.lines, credit, origin = true } = {}) {
-  return { issuer: supplierHead(f), title: "Commercial Invoice", meta: [["No.", f.invoiceNo], ["Date", enDay(f.dates.inv)], ["Terms", `${f.incoterm} ${f.place} (Incoterms 2020)`], ["Currency", f.currency]],
-    meta2: credit ? [["Letter of credit", credit]] : undefined,
-    parties: [{ label: "Seller", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Buyer / consignee", lines: pty(IMP) }],
-    table: { cols: goodsCols(f), rows: goodsRows(f, lines), foot: [{ text: "Total", span: 6 }, num(total(f, lines))] },
+  return { issuer: supplierHead(f), title: "Commercial Invoice", titleRu: "Инвойс", meta: [["No. / №", f.invoiceNo], ["Date / Дата", enDay(f.dates.inv)], ["Terms / Условия поставки", `${f.incoterm} ${f.place} (Incoterms 2020)`], ["Currency / Валюта", f.currency]],
+    meta2: [["Contract / Контракт №", contractNo(f)], ...(credit ? [["Letter of credit / Аккредитив", credit]] : [])],
+    parties: [{ label: "Seller / Продавец", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Buyer, consignee / Покупатель, грузополучатель", lines: pty(IMP) }],
+    table: { cols: goodsCols(f), rows: goodsRows(f, lines), foot: [{ text: "Итого / Total", span: 6 }, num(total(f, lines))] },
     blocks: [
-      { heading: "Packages, weights and marks", text: `${num(sum(lines, "packages"), 0)} packages, net ${num(sum(lines, "net"), 0)} kg, gross ${num(sum(lines, "gross"), 0)} kg. Marks: ${f.marks}` },
-      ...(origin ? [{ heading: "Origin", text: `We certify that the goods are of ${f.originName ?? "Chinese"} origin, manufactured by the seller.` }] : []),
-      { heading: "Beneficiary's bank", text: `${f.supplier.bank}, SWIFT ${f.supplier.swift}, account ${f.supplier.account}` },
+      { heading: "Packages, weights and marks / Места, вес, маркировка", text: `${num(sum(lines, "packages"), 0)} packages, net ${num(sum(lines, "net"), 0)} kg, gross ${num(sum(lines, "gross"), 0)} kg. Marks: ${f.marks}` },
+      ...(origin ? [{ heading: "Origin / Страна происхождения", text: `We certify that the goods are of ${f.originName ?? "Chinese"} origin, manufactured by the seller.` }] : []),
+      { heading: "Beneficiary's bank / Банк получателя", text: `${f.supplier.bank}, SWIFT ${f.supplier.swift}, account ${f.supplier.account}` },
     ],
     signer: { name: f.signer ?? "Wang Lei", role: "Sales Director" }, place: f.supplier.addr.at(-1), date: f.dates.inv, stamp: { text: f.supplier.name.toUpperCase() } };
 }
 function packingList(f) {
-  return { issuer: supplierHead(f), title: "Packing List", meta: [["No.", f.plNo], ["Date", enDay(f.dates.inv)], ["Invoice", f.invoiceNo], ["Marks", f.marks]],
-    parties: [{ label: "Seller", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Consignee", lines: pty(IMP) }],
-    table: { cols: [["#"], ["Description of goods"], ["HS code"], ["Quantity", "r"], ["Packages", "r"], ["Net, kg", "r"], ["Gross, kg", "r"]],
-      rows: f.lines.map((l, i) => [String(i + 1), l.desc, l.hs, `${num(l.qty, 0)} ${l.unit}`, num(l.packages, 0), num(l.net, 0), num(l.gross, 0)]),
-      foot: [{ text: "Total", span: 4 }, num(sum(f.lines, "packages"), 0), num(sum(f.lines, "net"), 0), num(sum(f.lines, "gross"), 0)] },
+  return { issuer: supplierHead(f), title: "Packing List", titleRu: "Упаковочный лист", meta: [["No. / №", f.plNo], ["Date / Дата", enDay(f.dates.inv)], ["Invoice / Инвойс", f.invoiceNo], ["Marks / Маркировка", f.marks]],
+    parties: [{ label: "Seller / Продавец", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Consignee / Грузополучатель", lines: pty(IMP) }],
+    table: { cols: [["№"], ["Наименование товара / Description"], ["Код ТН ВЭД / HS code"], ["Кол-во / Quantity", "r"], ["Мест / Packages", "r"], ["Нетто, кг / Net, kg", "r"], ["Брутто, кг / Gross, kg", "r"]],
+      rows: f.lines.map((l, i) => [String(i + 1), `${l.ru[0].toUpperCase()}${l.ru.slice(1)} / ${l.desc}`, l.hs, `${num(l.qty, 0)} ${l.unit}`, num(l.packages, 0), num(l.net, 0), num(l.gross, 0)]),
+      foot: [{ text: "Итого / Total", span: 4 }, num(sum(f.lines, "packages"), 0), num(sum(f.lines, "net"), 0), num(sum(f.lines, "gross"), 0)] },
     signer: { name: f.signer ?? "Wang Lei", role: "Sales Director" }, place: f.supplier.addr.at(-1), date: f.dates.inv };
 }
 function seaDoc(f, { kind, consignee, containers, seals }) {
@@ -271,10 +271,12 @@ S3.lines.forEach((l) => { l.origin = "TR"; });
 function cmr(f, packages) {
   const g = sum(f.lines, "gross");
   return { issuer: { name: f.carrier.name, lines: f.carrier.addr, color: f.carrier.color }, title: "International Consignment Note (CMR)", titleRu: "Международная товарно-транспортная накладная",
-    meta: [["No.", f.cmr], ["Place and date of taking over", `${f.from}, ${enDay(f.dates.cmr)}`], ["Place of delivery", f.to], ["Vehicle", f.truck]],
-    parties: [{ label: "1. Sender", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "2. Consignee", lines: pty(IMP) }, { label: "16. Carrier", lines: [f.carrier.name, ...f.carrier.addr] }],
-    table: { cols: [["6. Marks"], ["7. Packages", "r"], ["9. Nature of goods"], ["11. Gross, kg", "r"]], rows: [[f.marks, num(packages, 0), "Cotton terry towels", num(g, 0)]] },
-    blocks: [{ heading: "5. Documents attached", text: `Commercial invoice ${f.invoiceNo}, packing list ${f.plNo}` }, { heading: "Route", text: `Türkiye – Georgia – ${f.border} – Moscow` }],
+    meta: [["CMR №", f.cmr], ["4. Место и дата погрузки / Übernahme / Taking over", `${f.from}, ${enDay(f.dates.cmr)}`], ["3. Место разгрузки / Auslieferung / Delivery", f.to], ["25. Тягач, полуприцеп / Kennzeichen / Vehicle", f.truck]],
+    parties: [{ label: "1. Отправитель / Absender / Sender", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "2. Получатель / Empfänger / Consignee", lines: pty(IMP) }, { label: "16. Перевозчик / Frachtführer / Carrier", lines: [f.carrier.name, ...f.carrier.addr] }],
+    table: { cols: [["6. Знаки и номера / Marks"], ["7. Кол-во мест / Packages", "r"], ["9. Наименование груза / Goods"], ["11. Брутто, кг / Gross, kg", "r"]], rows: [[f.marks, num(packages, 0), `${f.lines.map((l) => l.ru).join("; ")} / ${f.lines.map((l) => l.desc).join("; ")} — for details see invoice and packing list`, num(g, 0)]] },
+    blocks: [{ heading: "5. Прилагаемые документы / Beigefügte Dokumente / Documents attached", text: `Invoice ${f.invoiceNo}, packing list ${f.plNo}, TIR carnet` },
+      { heading: "13. Указания отправителя / Anweisungen des Absenders / Sender's instructions", text: `Таможенное оформление: ${f.post ?? "Таможенный пост МАПП Верхний Ларс, 10803040"}, Russia` },
+      { heading: "15. Условия поставки / Frankatur / Terms", text: `${f.incoterm} ${f.place}` }, { heading: "Route / Маршрут", text: `Türkiye – Georgia – ${f.border} – Moscow` }],
     signer: { name: "Driver: Ahmet Kaya", role: f.carrier.name }, place: "Denizli", date: f.dates.cmr, stamp: { text: "ANATOLIA ROAD FREIGHT · CMR" } };
 }
 S3.payment = "Documentary collection, documents against payment (D/P), through the buyer's bank: Bank Saint Petersburg PJSC.";
@@ -331,25 +333,49 @@ const docs4 = [
   ["04 Certificate of origin EAV (исправлено).pdf", coo(S4, S4.invoiceNo)],
   ["05 Phytosanitary certificate.pdf", phyto(S4)],
   ["06 Insurance certificate.pdf", insurance(S4)],
-  ["07 Bill of lading.pdf", seaDoc(S4, { kind: "Bill of Lading", consignee: ["To order of Vietcombank, Can Tho Branch"], containers: S4.containers, seals: S4.seals })],
+  ["07 Bill of lading.pdf", seaDoc(S4, { kind: "Bill of Lading", consignee: ["To order of the shipper", "(endorsed in blank)"], containers: S4.containers, seals: S4.seals })],
   ["08 Bill of exchange.pdf", draft(S4)],
+  ["09 Требование об акцепте (банк).pdf", bankDemand(S4, { ref: "BSPB-COL-26-131", accept: true, tenor: "60 days after sight" })],
+  ["10 Внешнеторговый контракт.pdf", contract(S4)],
 ];
 
 // 05: by rail under a credit; the invoice over the credit's amount, and right
 S5.payment = `Irrevocable documentary credit ${"to be opened by"} ${ISSUING.name}, available by payment at sight.`; S5.signer = "Wang Lei";
 function smgs(f) {
-  return { issuer: { name: f.carrier.name, lines: f.carrier.addr, color: f.carrier.color }, title: "Rail Consignment Note (SMGS)", titleRu: "Железнодорожная накладная СМГС",
-    meta: [["No.", f.smgs], ["Station of departure", f.from], ["Border / destination station", f.to], ["Wagon", f.wagon]],
-    parties: [{ label: "1. Sender", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "4. Consignee", lines: pty(IMP) }],
-    table: { cols: [["Marks"], ["Packages", "r"], ["Goods"], ["Gross, kg", "r"]], rows: [[f.marks, num(sum(f.lines, "packages"), 0), "LED panel lights", num(sum(f.lines, "gross"), 0)]] },
+  return { issuer: { name: f.carrier.name, lines: f.carrier.addr, color: f.carrier.color }, title: "国际货协运单", titleRu: "Накладная СМГС",
+    meta: [["29. Отправка № / 运单号", f.smgs], ["2. Станция отправления / 发站", "Маньчжурия / 满洲里"], ["5. Станция назначения / 到站", "Забайкальск / 后贝加尔斯克"], ["27. Вагон / 车辆", f.wagon.replace(/^Wagon /, "")]],
+    parties: [{ label: "1. Отправитель / 发货人", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "4. Получатель / 收货人", lines: pty(IMP) }],
+    table: { cols: [["15. Знаки, марки / 记号、标记"], ["Кол-во мест / 件数", "r"], ["Наименование груза / 货物名称"], ["Масса брутто, кг / 毛重(公斤)", "r"]], rows: [[f.marks, num(sum(f.lines, "packages"), 0), `${f.lines.map((l) => l.ru).join("; ")} / LED 面板灯`, num(sum(f.lines, "gross"), 0)]] },
     signer: { name: "Station master", role: f.carrier.name }, place: "Manzhouli", date: f.dates.smgs, stamp: { text: "MANZHOULI STATION · ACCEPTED" } };
+}
+// the importer's bank issues the credit in its system (SWIFT MT700) and uploads it as it prints it: UCP 600, at sight
+function credit(f) {
+  const latest = D(5), expiry = D(25);
+  return { issuer: { name: ISSUING.name, nameRu: ISSUING.ru, lines: ISSUING.addr, linesRu: [], color: ISSUING.color }, title: "Irrevocable Documentary Credit", titleRu: "Безотзывный документарный аккредитив",
+    meta: [["Credit No. / № (20)", f.lc], ["Date of issue / Дата (31C)", `${enDay(f.dates.lc)} · ${ruDay(f.dates.lc)}`], ["Expiry / Срок (31D)", `${enDay(expiry)}, Saint Petersburg`], ["Amount / Сумма (32B)", money(f, f.lcAmount)]],
+    parties: [{ label: "Applicant / Приказодатель (50)", lines: pty(IMP) }, { label: "Beneficiary / Бенефициар (59)", lines: [f.supplier.name, ...f.supplier.addr, `${f.supplier.bank}, SWIFT ${f.supplier.swift}`] }],
+    table: { cols: [["Field"], ["Terms"]], rows: [
+      ["40E Applicable rules", "UCP latest version (UCP 600)"],
+      ["41A Available with / by", `${ISSUING.name}, SWIFT ${ISSUING.bic}, by payment at sight`],
+      ["43P Partial shipments", "Not allowed"],
+      ["44A Taking in charge", f.from], ["44B Final destination", f.to],
+      ["44C Latest date of shipment", enDay(latest)],
+      ["45A Goods", `${f.lines.map((l) => `${l.desc}, ${num(l.qty, 0)} ${l.unit}`).join("; ")}, as per proforma invoice ${f.proformaNo}, ${f.incoterm} ${f.place} (Incoterms 2020)`],
+      ["46A Documents required", "Signed commercial invoice in 3 originals stating the credit number; packing list in 3 originals; rail consignment note SMGS (sender's copy) naming the applicant as consignee"],
+      ["48 Period for presentation", "Within 21 days after the date of shipment, within the validity of the credit"],
+      ["49 Confirmation", "Without"],
+    ] },
+    blocks: [{ text: "We hereby issue this documentary credit in your favour. It is subject to UCP 600. · Настоящим открываем в вашу пользу документарный аккредитив на условиях UCP 600." }],
+    signer: { name: "Trade Finance · Торговое финансирование", role: ISSUING.name }, place: "Saint Petersburg", date: f.dates.lc };
 }
 const docs5 = [
   ["01 Proforma invoice.pdf", proforma(S5)],
-  ["02 Commercial invoice (ОШИБКА - сумма больше аккредитива).pdf", invoice(S5, { lines: S5.lines.map((l) => ({ ...l, price: S5.badPrice })), credit: S5.lc })],
-  ["02 Commercial invoice (исправлено).pdf", invoice(S5, { credit: S5.lc })],
-  ["03 Packing list.pdf", packingList(S5)],
-  ["04 Rail consignment note SMGS.pdf", smgs(S5)],
+  ["02 Аккредитив (банк).pdf", credit(S5)],
+  ["03 Commercial invoice (ОШИБКА - сумма больше аккредитива).pdf", invoice(S5, { lines: S5.lines.map((l) => ({ ...l, price: S5.badPrice })), credit: S5.lc })],
+  ["03 Commercial invoice (исправлено).pdf", invoice(S5, { credit: S5.lc })],
+  ["04 Packing list.pdf", packingList(S5)],
+  ["05 Rail consignment note SMGS.pdf", smgs(S5)],
+  ["06 Внешнеторговый контракт.pdf", contract(S5)],
 ];
 
 // ------------------------------------------------------------------ the select sheets ("00 Что выбрать")
@@ -407,16 +433,16 @@ const SEL3 = { title: S3.title, sub: `${S3.supplier.name} (Турция) про�
 const SEL4 = { title: S4.title, sub: `${S4.supplier.name} (Вьетнам) продает черный перец, CIF Санкт-Петербург, ${S4.currency} ${ruNum(total(S4))}, документарное инкассо: документы против акцепта тратты сроком 60 дней. Сертификат формы EAV дает преференцию по соглашению ЕАЭС – Вьетнам: пошлина 0 % вместо 3 % по ЕТТ.`,
   sections: [
     { heading: importerAs, rows: deal(S4, { pay: "Документарное инкассо, затем Против акцепта (D/A)", how: "Море", doc: "Бумажный коносамент", at: "Большой порт Санкт-Петербург", sup: "Вьетнам", books: "Перевозку бронирует поставщик" }) },
-    { heading: "Что Sila спросит позже", rows: [["Банк импортера", `${IMP.bank}, ${ISSUING.email} (по ссылке)`], ...linesRu(S4), ["Коносамент", `${S4.bl}, ${S4.vessel} / ${S4.voyage}, контейнеры ${S4.containers.join(", ")}, приказу Vietcombank`], ["Сертификат о происхождении EAV", `${S4.cooNo}, инвойс ${S4.invoiceNo}`], ["Фитосанитарный сертификат", S4.phytoNo], ["Тратта", `${S4.draft}, 60 дней после предъявления`]] },
-    { heading: "Кто загружает какой файл", rows: [[S4.supplier.name, "01 проформа-инвойс, 02 инвойс, 03 упаковочный лист, 04 сертификат EAV (сначала с ошибкой, затем исправленный), 05 фитосанитарный сертификат, 06 страховой сертификат, 08 тратта"], [S4.carrier.name, "07 коносамент"]] },
+    { heading: "Что Sila спросит позже", rows: [["Банк импортера", `${IMP.bank}, ${ISSUING.email} (по ссылке)`], ...linesRu(S4), ["Коносамент", `${S4.bl}, ${S4.vessel} / ${S4.voyage}, контейнеры ${S4.containers.join(", ")}, приказу грузоотправителя (бланковый индоссамент)`], ["Сертификат о происхождении EAV", `${S4.cooNo}, инвойс ${S4.invoiceNo}`], ["Фитосанитарный сертификат", S4.phytoNo], ["Тратта", `${S4.draft}, 60 дней после предъявления`]] },
+    { heading: "Кто загружает какой файл", rows: [[S4.supplier.name, "01 проформа-инвойс, 02 инвойс, 03 упаковочный лист, 04 сертификат EAV (сначала с ошибкой, затем исправленный), 05 фитосанитарный сертификат, 06 страховой сертификат, 08 тратта"], [S4.carrier.name, "07 коносамент"], [ISSUING.ru, "09 требование об акцепте: им банк представляет документы импортеру"], [IMP.name, "10 внешнеторговый контракт (для декларации, гр. 44)"]] },
     { heading: "Что Sila должна выявить", rows: [["04 сертификат EAV с ошибкой", "Сертификат ссылается на инвойс MDS-INV-26-0397, а не на инвойс этой поставки: преференция не подтверждена, пошлина 3 % вместо 0 %"]] },
   ] };
 const SEL5 = { title: S5.title, sub: `${S5.supplier.name} продает светодиодные светильники, DAP Забайкальск, ${S5.currency} ${ruNum(total(S5))}, аккредитив ${IMP.bank} на USD ${ruNum(S5.lcAmount)}. Железнодорожная перевозка Маньчжурия – Забайкальск по накладной СМГС.`,
   sections: [
     { heading: importerAs, rows: deal(S5, { pay: "Аккредитив", how: "Железная дорога", at: "ЖДПП Забайкальск", sup: "Китай", books: "Перевозку бронирует поставщик" }) },
     { heading: "Что Sila спросит позже", rows: [["Банк-эмитент", `${IMP.bank}, ${ISSUING.email} (по ссылке)`], ["Аккредитив (загружает банк)", `${S5.lc}, USD ${ruNum(S5.lcAmount)}, на основании проформы ${S5.proformaNo}`], ...linesRu(S5), ["Накладная СМГС", `${S5.smgs}, ${S5.wagon}`]] },
-    { heading: "Кто загружает какой файл", rows: [[S5.supplier.name, "01 проформа-инвойс, 02 инвойс (сначала с ошибкой, затем исправленный), 03 упаковочный лист"], [S5.carrier.name, "04 накладная СМГС"], [IMP.bank, "аккредитив; решение по представленным документам"]] },
-    { heading: "Что Sila должна выявить", rows: [["02 инвойс с ошибкой", `Сумма USD ${ruNum(S5.lines[0].qty * S5.badPrice)} больше суммы аккредитива USD ${ruNum(S5.lcAmount)}: банк отказывает, поставщик исправляет и представляет снова`]] },
+    { heading: "Кто загружает какой файл", rows: [[S5.supplier.name, "01 проформа-инвойс, 03 инвойс (сначала с ошибкой, затем исправленный), 04 упаковочный лист"], [S5.carrier.name, "05 накладная СМГС"], [IMP.bank, "02 аккредитив, как его печатает система банка; решение по представленным документам"], [IMP.name, "06 внешнеторговый контракт (для декларации, гр. 44)"]] },
+    { heading: "Что Sila должна выявить", rows: [["03 инвойс с ошибкой", `Сумма USD ${ruNum(S5.lines[0].qty * S5.badPrice)} больше суммы аккредитива USD ${ruNum(S5.lcAmount)}: банк отказывает, поставщик исправляет и представляет снова`]] },
   ] };
 
 const shipments = [

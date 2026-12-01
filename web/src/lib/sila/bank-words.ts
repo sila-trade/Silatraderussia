@@ -237,6 +237,10 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
       ? renderBi(msg("bank.collectionStepsWords.3", { presentedAt: { date: presentedOn(set) } }))
       : renderBi(msg("bank.collectionStepsWords.4", { presentedAt: { date: presentedOn(set) } }))
       : renderBi(msg("bank.collectionStepsWords.27", { presentedAt: { date: presentedOn(set) }, through: { code: set.through ? `${set.through}` : "" } })),
+    // (the paper on its way: the courier and its tracking number, as the seller marked them, until the bank marks the
+    // originals received; manual run 04, the bank's step said nothing of the parcel the seller had sent)
+    originals: set && !receivedOf(set) && setOriginalsSent(set)?.courier ? renderBi(msg("bank.collectionStepsWords.originalsSent", { courier: { code: setOriginalsSent(set)!.courier! },
+      at: { date: setOriginalsSent(set)!.at }, hasRef: { key: setOriginalsSent(set)!.ref ? "yes" : "no" }, ref: { code: setOriginalsSent(set)!.ref ?? "" } })) : undefined,
     printSet: set ? renderBi(msg("bank.collectionStepsWords.5", { id: { code: `${set.id}` } })) : undefined,
     noHold: noHold ? renderBi(msg("bank.collectionStepsWords.6", { type: { docType: tr!.type }, imp: { text: imp } }), { st, s }) : undefined,
     matures: (["accepted"] as const).map((k) => actMatures(act(k))),

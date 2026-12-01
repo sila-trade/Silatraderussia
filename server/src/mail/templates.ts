@@ -173,7 +173,7 @@ export function workflowMail(d: { kind: MailKind; subject: Bi; body?: Bi; lines?
   const facts = (l: Lang): [string, string][] => d.file ? [
     [l === "ru" ? "Досье" : "File", d.file.id],
     [l === "ru" ? "Товары" : "Goods", at(d.file.goods, l)],
-    ...(d.file.arrives && !arrivalSaid ? [[l === "ru" ? (d.file.arrived ? "Прибыл" : "Прибытие") : d.file.arrived ? "Arrived" : "Arrives", `${at(d.file.arrives, l)}${d.file.at ? ` · ${at(d.file.at, l)}` : ""}`] as [string, string]] : []),
+    ...(d.file.arrives && !arrivalSaid ? [[l === "ru" ? (d.file.arrived ? "Прибыло" : "Прибытие") : d.file.arrived ? "Arrived" : "Arrives", `${at(d.file.arrives, l)}${d.file.at ? ` · ${at(d.file.at, l)}` : ""}`] as [string, string]] : []),
   ] : [];
   const text = order.map((l) => [at(hello, l), "", at(head, l), ...(said ? [at(said, l)] : []), ...facts(l).map(([k, v]) => `${k}: ${v}`), ...lines.map((x) => `- ${at(x, l)}`),
     ...(ask ? ["", at(ask, l)] : []), "", `${at(t.cta, l)}: ${d.url}`, "", at(foot, l)].join("\n")).join("\n\n— — —\n\n");
