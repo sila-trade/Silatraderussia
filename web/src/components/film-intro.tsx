@@ -170,12 +170,13 @@ export function FilmCurtain({ reel = SEA_REEL, focus, label, children }: {
           </picture>
           {refusedVideo && <canvas ref={canvas} className="film-frames absolute inset-0 h-full w-full object-cover" style={{ objectPosition: pos }} />}
           {src && (
-            <video ref={vid} key={src} src={src} poster={c.poster} muted autoPlay loop playsInline preload="auto" disablePictureInPicture
+            <video ref={vid} key={src} src={src} muted autoPlay loop playsInline preload="auto" disablePictureInPicture
               onError={() => {
                 const other = src === c.h264 ? c.av1 : c.h264;
                 tried.current.add(src);
                 if (!tried.current.has(other)) setSrc(other); else refused();
               }}
+              onPlaying={(e) => { e.currentTarget.dataset.playing = "1"; }}
               className="film-video absolute inset-0 h-full w-full object-cover"
               style={{ objectPosition: pos }} />
           )}

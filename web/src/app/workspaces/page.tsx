@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, BriefcaseBusiness, Building2, ChevronDown, ClipboardCheck, Folder, Landmark, LogOut, type LucideIcon, ShieldCheck } from "lucide-react";
-import { chooseWorkspace, enterAs, HOME, logout, useSession } from "@/lib/auth";
+import { chooseWorkspace, enterAs, HOME, logout, ONE_SEAT, useSession } from "@/lib/auth";
 import type { Bi } from "@/lib/i18n";
 import type { Ws } from "@/lib/sila/types";
 import { useT } from "@/components/i18n-provider";
@@ -50,11 +50,15 @@ const AGENCY_HEADS: { person: string; name: Bi }[] = [
 
 function Workspaces() {
   const s = useSession();
-  const [post, setPost] = useState(POST_HEADS[0].person);
+  const [post, setPost] = useState<string>("");
   const [agency, setAgency] = useState(AGENCY_HEADS[0].person);
   // the company a trading or a brokerage workspace opens as (demo-seats.ts)
   const st = useSila();
-  const seats = { trade: demoSeats(st, "trade"), broker: demoSeats(st, "broker") };
+  // (an account of one seat per workspace sees that seat alone: ONE_SEAT)
+  const only = s ? ONE_SEAT[s.user] : undefined;
+  const mine = (ws: "trade" | "broker") => demoSeats(st, ws).filter((x) => !only?.[ws] || x.person === only[ws]);
+  const seats = { trade: mine("trade"), broker: mine("broker") };
+  const posts = POST_HEADS.filter((h) => !only?.customs || h.person === only.customs);
   const [seat, setSeat] = useState<Record<"trade" | "broker", string>>({ trade: "", broker: "" });
   const { L, lang } = useT();
   const router = useRouter();
@@ -66,12 +70,12 @@ function Workspaces() {
 
   // an account for one workspace sees only that one (the customs demo: its posts)
   // (agencies are set aside in the MVP: docs/build/MVP-PLAN.md §1)
-  const options = (s.scope ? OPTIONS.filter((o) => o.ws === s.scope) : OPTIONS).filter((o) => o.ws !== "agency" || agenciesOn());
+  const options = (s.scope ? OPTIONS.filter((o) => o.ws === s.scope) : OPTIONS).filter((o) => o.ws !== "agency" || agenciesOn()).filter((o) => !only || !!only[o.ws]);
   const customsOnly = s.scope === "customs";
   const open = (ws: Ws) => {
     const picked = ws === "trade" || ws === "broker" ? seats[ws].find((x) => x.person === (seat[ws] || seats[ws][0]?.person)) : undefined;
     if (picked) enterAs(ws, picked.org, picked.person);
-    else chooseWorkspace(ws, undefined, ws === "customs" ? post : ws === "agency" ? agency : undefined);
+    else chooseWorkspace(ws, undefined, ws === "customs" ? post || posts[0]?.person : ws === "agency" ? agency : ws === "admin" ? only?.admin : undefined);
     router.push(HOME[ws]);
   };
 
@@ -107,11 +111,11 @@ function Workspaces() {
               <span className="grid size-10 place-items-center rounded-lg bg-accent-soft text-sea-600"><o.icon className="size-5" strokeWidth={1.75} /></span>
               <h2 className="mt-4 text-[16px] font-semibold">{L(o.title)}</h2>
               <p className="mb-5 mt-1 text-[13px] leading-relaxed text-muted">{L(o.desc)}</p>
-              {o.ws === "customs" && (
+              {o.ws === "customs" && posts.length > 1 && (
                 <div className="-mt-2 mb-3">
                   <label htmlFor="ws-post" className={label}>{lang === "ru" ? "Пост" : "Post"}</label>
-                  <Select id="ws-post" value={post} onChange={(e) => setPost(e.target.value)} className={field}>
-                    {POST_HEADS.map((h) => <option key={h.person} value={h.person}>{h.post ? L(POSTS[h.post].customs) : lang === "ru" ? "Все посты (проверка до прибытия)" : "Every post (pre-arrival desk)"}</option>)}
+                  <Select id="ws-post" value={post || posts[0]?.person} onChange={(e) => setPost(e.target.value)} className={field}>
+                    {posts.map((h) => <option key={h.person} value={h.person}>{h.post ? L(POSTS[h.post].customs) : lang === "ru" ? "Все посты (проверка до прибытия)" : "Every post (pre-arrival desk)"}</option>)}
                   </Select>
                 </div>
               )}

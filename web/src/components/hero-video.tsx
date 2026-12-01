@@ -261,9 +261,10 @@ export function HeroVideo({ reel = SEA_REEL, className, focus = { desk: "30% 55%
         <img src={reel.desk.poster} alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: shape ? focus[shape] : undefined }} />
       </picture>
       {shape && !still && src && !refused && (
-        <video ref={vid} key={src} src={src} poster={c.poster} muted loop playsInline autoPlay preload="auto" disablePictureInPicture
+        <video ref={vid} key={src} src={src} muted loop playsInline autoPlay preload="auto" disablePictureInPicture
           onError={() => { if (!tried.current.has(src === c.h264 ? c.av1 : c.h264)) { tried.current.add(src); setSrc(src === c.h264 ? c.av1 : c.h264); } }}
-          className="film-video absolute inset-0 h-full w-full object-cover"
+          onPlaying={(e) => { e.currentTarget.dataset.playing = "1"; }}
+              className="film-video absolute inset-0 h-full w-full object-cover"
           style={{ objectPosition: focus[shape] }} />
       )}
       {shape && refused && <canvas ref={canvas} className="film-frames absolute inset-0 h-full w-full object-cover" style={{ objectPosition: focus[shape] }} />}

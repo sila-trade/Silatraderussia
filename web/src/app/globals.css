@@ -301,7 +301,15 @@ html[lang="ar"] main p {
 }
 
 /* Background films never show the browser's own controls: no play button when autoplay is refused (iOS Low Power Mode,
-   data saver), only the still until the film plays */
+   data saver), only the still until the film plays. The video stays transparent, with no poster of its own, until its first
+   frame plays: the still beneath shows meanwhile, and no browser can flash its play button over it (the owner, 1 December) */
+.film-video {
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.film-video[data-playing] {
+  opacity: 1;
+}
 .film-video::-webkit-media-controls,
 .film-video::-webkit-media-controls-start-playback-button,
 .film-video::-webkit-media-controls-overlay-play-button,

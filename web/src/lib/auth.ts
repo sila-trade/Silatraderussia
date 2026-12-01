@@ -34,6 +34,12 @@ const ACCOUNTS = [
   "97a1cb521996abb38b3f0254ae26a22e8f8c069b489287266c6b951c7ef08f40",
 ];
 
+/** An account that opens one party in each workspace, as one company the demo imagines would (the owner, 1 December: the
+ * brokers' account, "one seat per place"): its importer, its brokerage, its customs post and Sila's own desk, by person. */
+export const ONE_SEAT: Record<string, Partial<Record<Ws, string>>> = {
+  broker: { trade: "p-sokolova", broker: "p-orlov", customs: "p-petrov", admin: "p-grigorieva" },
+};
+
 export const loginConfigured = true;
 
 const hex = (buf: ArrayBuffer) => [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
