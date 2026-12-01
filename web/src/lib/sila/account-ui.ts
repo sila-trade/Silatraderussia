@@ -287,9 +287,13 @@ export const A_INDUSTRY_UI = {
 } as const;
 
 export const A_WORKSPACES_UI = {
-  byLink: b("By secure link", "По защищенной ссылке"),
-  byLinkSub: b("Suppliers, shipping lines and their agents, forwarders and banks work without a workspace: each opens a file from the link in its request. Here each one's links open directly.", "Поставщики, судоходные линии и их агенты, экспедиторы и банки работают без рабочего пространства: каждый открывает досье по ссылке из запроса. Здесь ссылки каждого из них открываются напрямую."),
-  noOpenRequests: b("No open requests right now: a request sent from a file appears here.", "Открытых запросов сейчас нет: запрос, направленный из досье, появится здесь."),
+  partyDoes: {
+    exporter: b("Accepts its buyers' orders and sends the documents each file asks of it.", "Принимает заказы покупателей и направляет документы, которые запрашивает каждое досье."),
+    line: b("Issues the bills of lading, the eBL among them, and passes title on as the holders endorse it.", "Выдает коносаменты, в том числе электронные, и передает права на груз по индоссаменту держателей."),
+    agent: b("The line's agent where the goods arrive: its arrival notice and charges, and the delivery order.", "Агент линии в месте прибытия: уведомление о прибытии, сборы и деливери-ордер."),
+    forwarder: b("Books the carriage for its client and sends the transport documents.", "Бронирует перевозку для клиента и направляет транспортные документы."),
+    bank: b("Credits and collections: examines or presents the documents and releases them under its own reference.", "Аккредитивы и инкассо: проверяет или представляет документы и выдает их под своим номером."),
+  },
   company: b("Company", "Компания"),
   customs: b("Customs", "Таможня"),
   eachAgencyThatApprovesGoods: b("Each agency that approves goods on the tariff: the shipments it approves, before arrival, with the certificates checked and its sampling or inspection planned ahead.", "Каждый контролирующий орган, выдающий разрешения на товары по ТН ВЭД: его поставки до прибытия, с проверенными сертификатами и заранее запланированным отбором проб или досмотром."),

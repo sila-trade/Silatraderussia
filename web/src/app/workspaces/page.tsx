@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, ArrowUpRight, Banknote, BriefcaseBusiness, Building2, ChevronDown, ClipboardCheck, Folder, Landmark, LogOut, type LucideIcon, Package, ShieldCheck, Ship, Truck } from "lucide-react";
+import { Anchor, ArrowRight, Banknote, BriefcaseBusiness, Building2, ChevronDown, ClipboardCheck, Folder, Landmark, LogOut, type LucideIcon, Package, ShieldCheck, Ship, Truck } from "lucide-react";
 import { chooseWorkspace, enterAs, HOME, logout, ONE_SEAT, useSession } from "@/lib/auth";
 import type { Bi } from "@/lib/i18n";
 import type { Ws } from "@/lib/sila/types";
@@ -19,7 +19,7 @@ import { type SeatCard, seatsPage } from "@/lib/sila/seats-page";
 import { resetLiveState } from "@/lib/live/state";
 import { useSyncExternalStore } from "react";
 import { A_WORKSPACES_UI } from "@/lib/sila/account-ui";
-import { demoSeats, type LinkSeat, linkSeats } from "@/lib/sila/demo-seats";
+import { demoSeats, PARTY_SEATS } from "@/lib/sila/demo-seats";
 import { useSila } from "@/lib/sila/store";
 
 
@@ -101,7 +101,7 @@ function Workspaces() {
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
             {customsOnly
               ? (lang === "ru" ? "Таможня работает по постам: досье, которые участники ВЭД направляют до прибытия, вопросы стороне импортера и показатели поста. Рабочее место проверки до прибытия охватывает все посты." : "Customs works post by post: the files traders send before arrival, questions to the importer's side, and the post's numbers. The pre-arrival desk covers every post.")
-              : lang === "ru" ? "Каждое рабочее пространство принадлежит компании, которая входит в систему. Поставщикам, экспедиторам и морским агентам оно не нужно: они отвечают на запросы по защищенной ссылке." : "Each workspace belongs to the company that signs in. Suppliers, forwarders and shipping agents don't need one: they answer requests by secure link."}
+              : lang === "ru" ? "Каждое рабочее пространство принадлежит компании, которая входит в систему. Поставщик, линия, ее агент, экспедитор и банк могут работать здесь как зарегистрированные компании или отвечать на запросы по защищенной ссылке, без регистрации." : "Each workspace belongs to the company that signs in. The supplier, the line, its agent, the forwarder and the bank can work here as registered companies, or answer requests by secure link without registering."}
           </p>
         </div>
 
@@ -140,8 +140,22 @@ function Workspaces() {
               </button>
             </section>
           ))}
+          {/* the supplier, the line, its agent, the forwarder and the bank: registered companies, each its own seat */}
+          {!s.scope && PARTY_SEATS.filter((x) => st.orgs[x.org] && st.people[x.person]).map((x) => {
+            const Icon = PARTY_ICON[x.role], o = st.orgs[x.org], who = st.people[x.person];
+            return (
+              <section key={x.org} className={cx("glass flex min-w-0 flex-col rounded-xl p-5 shadow-[0_1px_2px_rgb(6_18_42/0.05)]", s.org === x.org && "border-sea-300")}>
+                <span className="grid size-10 place-items-center rounded-lg bg-accent-soft text-sea-600"><Icon className="size-5" strokeWidth={1.75} /></span>
+                <h2 className="mt-4 text-[16px] font-semibold">{L(PARTY[x.role].name)}</h2>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">{L(A_WORKSPACES_UI.partyDoes[x.role])}</p>
+                <p className="mb-5 mt-2 text-[13px] font-medium">{L(o.short)} · {L(who.name)}</p>
+                <button onClick={() => { enterAs("trade", x.org, x.person); router.push(HOME.trade); }} className={cx(btn.secondary, "mt-auto w-full justify-between")}>
+                  {lang === "ru" ? "Открыть" : "Open"}<ArrowRight className="size-4 text-faint" />
+                </button>
+              </section>
+            );
+          })}
         </div>
-        {!customsOnly && <ByLink seats={linkSeats(st)} />}
         {!customsOnly && <p className="mt-6 text-[13.5px] text-muted">
           {lang === "ru" ? "Новая торговая компания или таможенный представитель? " : "A new trading company or brokerage? "}
           <Link href="/register/" className="font-medium text-accent-text">{lang === "ru" ? "Зарегистрируйте компанию" : "Register your company"}</Link>
@@ -155,42 +169,8 @@ export default function Page() {
   return LIVE ? <Seats /> : <Workspaces />;
 }
 
-const LINK_ICON: Record<LinkSeat["kind"], LucideIcon> = { supplier: Package, carrier: Ship, forwarder: Truck, bank: Banknote };
 
-/** The parties that answer by secure link, each with its open requests: its page opens as its e-mail's link would. */
-function ByLink({ seats }: { seats: LinkSeat[] }) {
-  const { L } = useT();
-  return (
-    <section className="mt-10">
-      <h2 className="text-[16px] font-semibold">{L(A_WORKSPACES_UI.byLink)}</h2>
-      <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted">{L(A_WORKSPACES_UI.byLinkSub)}</p>
-      {!seats.length ? <p className="mt-4 text-[13px] text-muted">{L(A_WORKSPACES_UI.noOpenRequests)}</p> : (
-        <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-          {seats.map((x) => {
-            const Icon = LINK_ICON[x.kind];
-            return (
-              <section key={x.org} className="glass flex min-w-0 flex-col rounded-xl p-5 shadow-[0_1px_2px_rgb(6_18_42/0.05)]">
-                <span className="grid size-10 place-items-center rounded-lg bg-accent-soft text-sea-600"><Icon className="size-5" strokeWidth={1.75} /></span>
-                <h3 className="mt-4 text-[15px] font-semibold">{L(x.name)}</h3>
-                <p className="mb-3 mt-0.5 text-[13px] text-muted">{L(x.role)}</p>
-                <ul className="mt-auto space-y-1.5">
-                  {x.links.map((l) => (
-                    <li key={l.token}>
-                      <Link href={`/request/?t=${encodeURIComponent(l.token)}`} className={cx(btn.secondary, "w-full justify-between gap-2 text-start")}>
-                        <span className="min-w-0 truncate"><span className="ltr font-mono">{l.shipment}</span> · {L(l.goods)}</span>
-                        <ArrowUpRight className="size-4 shrink-0 text-faint" />
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            );
-          })}
-        </div>
-      )}
-    </section>
-  );
-}
+const PARTY_ICON: Record<(typeof PARTY_SEATS)[number]["role"], LucideIcon> = { exporter: Package, line: Ship, agent: Anchor, forwarder: Truck, bank: Banknote };
 
 const ICON: Record<Ws, LucideIcon> = { trade: Building2, broker: BriefcaseBusiness, customs: Landmark, agency: ClipboardCheck, admin: ShieldCheck };
 
