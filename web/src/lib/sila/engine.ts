@@ -1,4 +1,5 @@
 import { hasArrived } from "./arrival";
+import { nameWords } from "./legal-forms";
 import { countOf, counted, fragment, msg, renderBi } from "./msg";
 /** "batch" or "batches" before their numbers, in both languages */
 const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
@@ -2931,7 +2932,11 @@ export { arrivalAhead, arrivalCome, datesInOrder, hasArrived } from "./arrival";
 export function underHouseBill(st: Pick<State, "docs" | "orgs">, s: Pick<Shipment, "bl" | "checklist">): boolean {
   if (s.bl) return s.bl.house;
   const row = transportRow(s), d = row?.doc ? st.docs[row.doc] : undefined, by = d ? st.orgs[d.issuer] : undefined;
-  return !!d && (HOUSE_BILLS.includes(d.type) || (by?.kind === "trading" && by.profile === "forwarder"));
+  // (a forwarder sending the carrier's own bill, its issuer stated as another company: the carrier's, its agent at
+  // arrival the line's; manual run 01, COSCO's sea waybill sent by the importer's forwarder)
+  const stated = d?.issuingBody?.en ? nameWords(d.issuingBody.en).join("") : "", own = by ? nameWords(by.name.en).join("") : "";
+  const carriers = !!stated && !!own && !stated.startsWith(own) && !own.startsWith(stated);
+  return !!d && (HOUSE_BILLS.includes(d.type) || (by?.kind === "trading" && by.profile === "forwarder" && !carriers));
 }
 /**
  * The file's transport document will be a forwarder's house bill: it is under one already, or its row is the file's

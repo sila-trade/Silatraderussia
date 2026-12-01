@@ -8,7 +8,7 @@ import { addsFor, flags, refusals, sendsFor, submitBlockers } from "./procedure"
 import type { Blocker } from "./refuse";
 import { bankSpace, CUSTOMS } from "./view";
 import { canConfirmPriceChange, messageable, onImporterSide, partDone, type Actor } from "./policy";
-import { type Bi, type Lang, lowerFirst, noStop, tidy, listIn, ruOf } from "../i18n";
+import { type Bi, type Lang, lowerFirst, lowerFirstRu, noStop, tidy, listIn, ruOf } from "../i18n";
 import { type BankSet, type ChecklistItem, type Org, type Shipment, type State, type Me } from "./types";
 import { guaranteeBank, guaranteeGivenBack, guaranteeLine, guaranteeOf, guaranteeOut, isEbl } from "./bills";
 import type { Term } from "./terms";
@@ -214,14 +214,14 @@ function asksOf(s: Shipment, me: Me, now: number, { L, lang, tx }: Words): Ask[]
   for (const i of s.checklist) {
     // under a credit, the broker's request to the importer on a document presented to the bank, until it answers
     if (mine === s.broker && mine !== s.importer && brokerAskOpen(i)) {
-      const label = L(i.label), the = lang === "en" ? `the ${lowerFirst(label)}` : label, ask = brokerRequest(i)!;
+      const label = L(i.label), the = lang === "en" ? `the ${lowerFirst(label)}` : lowerFirstRu(label), ask = brokerRequest(i)!;
       add(ask.at, inLang(tx, msg("lead.asksOf.broker", { who: { code: `${name(s.importer)}` }, the: { text: { en: the } } })),
         inLang(tx, msg("lead.asksOf.6", { reason: { code: `${L(ask.reason).replace(/[.\s]+$/, "")}` } })),
         on(ask.at, "asked"), s.importer, has(label, tokenOf(s.importer)));
       continue;
     }
     if (i.owner === mine || !isOpen(i)) continue;
-    const label = L(i.label), the = lang === "en" ? `the ${lowerFirst(label)}` : label, who = name(i.owner);
+    const label = L(i.label), the = lang === "en" ? `the ${lowerFirst(label)}` : lowerFirstRu(label), who = name(i.owner);
     // sent back for correction: on the importer's side, by it, its broker or Sila's checks; a bank's refusal in a
     // presentation, by the bank (the importer's step says the bank refused them). A credit is amended, never corrected,
     // below; an eBL is amended by its issuer in place

@@ -108,7 +108,7 @@ export const ENTRY_UI = {
   quantityItCovers: b("Quantity it covers", "Количество, на которое он распространяется"),
   readWithLowConfidenceCheck: b("Read with low confidence: check it against the document.", "Распознано с низкой уверенностью: сверьте с документом."),
   referenceToVerifyItWith: b("Reference to verify it with the issuer", "Номер для проверки у выдавшей организации"),
-  reportDate: b("Report date", "Дата отчета"),
+  reportDate: b("Test report date", "Дата протокола испытаний"),
   required: b("Required", "Обязательно"),
   requiredUnlessYouSendA: b("Required unless you send a certificate of origin", "Обязателен, если вы не направляете сертификат о происхождении"),
   sellerSBank: b("Seller's bank", "Банк продавца"),

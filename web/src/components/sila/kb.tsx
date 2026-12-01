@@ -1,4 +1,5 @@
 "use client";
+import { fmtPct } from "@/lib/format";
 import { useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronRight, Search } from "lucide-react";
@@ -96,7 +97,7 @@ function Goods() {
 }
 
 function Line({ code }: { code: string }) {
-  const { L } = useT();
+  const { L, lang } = useT();
   const say = useSay();
   const r = lineReference(code);
   if (!r) return <Card className="p-5"><p className="text-[13px] text-muted">{say(notALineWords(dotted(code)))}</p></Card>;
@@ -139,9 +140,9 @@ function Line({ code }: { code: string }) {
               <div key={o.data.country} className="px-5 py-3 text-[12.5px]">
                 <div className="font-medium text-fg">{L(o.name)}</div>
                 <ul className="mt-1 space-y-0.5 text-muted">
-                  {o.data.named.map(([n, rate]) => <li key={n} className="flex justify-between gap-3"><bdi className="ltr">{n}</bdi><span className="tabular-nums">{rate}%</span></li>)}
-                  {o.annex && <li className="flex justify-between gap-3"><span>{L(o.annex.line)}</span><span className="tabular-nums">{o.annex.rate}%</span></li>}
-                  <li className="flex justify-between gap-3"><span>{L(o.others.line)}</span><span className="tabular-nums">{o.others.rate}%</span></li>
+                  {o.data.named.map(([n, rate]) => <li key={n} className="flex justify-between gap-3"><bdi className="ltr">{n}</bdi><span className="tabular-nums">{fmtPct(rate, lang)}</span></li>)}
+                  {o.annex && <li className="flex justify-between gap-3"><span>{L(o.annex.line)}</span><span className="tabular-nums">{fmtPct(o.annex.rate, lang)}</span></li>}
+                  <li className="flex justify-between gap-3"><span>{L(o.others.line)}</span><span className="tabular-nums">{fmtPct(o.others.rate, lang)}</span></li>
                 </ul>
               </div>
             ))}

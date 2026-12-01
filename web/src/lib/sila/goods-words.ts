@@ -188,7 +188,7 @@ export const openingWords = {
    * Nothing to say where it owes nothing.
    */
   forwarderAsk: (docs: Bi[], freight: boolean): { first?: Bi; freight: boolean } | undefined =>
-    docs.length || freight ? { first: docs.length ? b(listIn(docs.map((d) => `the ${lowerFirst(d.en)}`), "en"), listIn(docs.map((d) => `«${ruOf(d)}»`), "ru")) : undefined, freight } : undefined,
+    docs.length || freight ? { first: docs.length ? b(listIn(docs.map((d) => `the ${lowerFirst(d.en)}`), "en"), `${docs.length > 1 ? "документы" : "документ"} ${listIn(docs.map((d) => `«${lowerFirstRu(ruOf(d))}»`), "ru")}`) : undefined, freight } : undefined,
   ownRequest: (ask: { first?: Bi; freight: boolean }): Bi => (!ask.first
     ? b("It gets its own request for its freight invoice once the goods are loaded.", "После погрузки товаров ему поступит отдельный запрос на счет за фрахт.")
     : ask.freight ? renderBi(msg("goods.dealMeansWords.2", { doc: { docType: "FREIGHT" }, first: { text: ask.first } }))
@@ -201,7 +201,7 @@ export const openingWords = {
     return payment === "lc"
       ? renderBi(msg("goods.dealMeansWords.5", { doc: { docType: "LC" }, same: { code: `${name}` }, what: { text: what }, more: { text: more } }))
       : payment === "advance" ? renderBi(msg("goods.dealMeansWords.6", { same: { code: `${name}` }, what: { text: what }, more: { text: more } }))
-      : b(`The forwarder, ${name}, is asked for ${what.en} once the supplier's proforma invoice is in${more.en}.`, `После поступления проформы-инвойса поставщика у экспедитора ${name} будет запрошено: ${ruOf(what)}${ruOf(more)}.`);
+      : b(`The forwarder, ${name}, is asked for ${what.en} once the supplier's proforma invoice is in${more.en}.`, `После поступления проформы-инвойса поставщика у экспедитора ${name} ${/^документы/.test(ruOf(what)) ? "будут запрошены" : "будет запрошен"} ${ruOf(what)}${ruOf(more)}.`);
   },
   /** the sailing dates come with the booking, from whoever books: the importer's forwarder, the importer itself with
    * none (manual run 7, M101: "your forwarder adds them" with "None, or not yet" chosen), or the supplier's side */

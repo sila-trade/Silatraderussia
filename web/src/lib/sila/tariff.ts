@@ -1,9 +1,9 @@
-import { type Bi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, ruN } from "../i18n";
+import { type Bi, type Lang, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, ruN } from "../i18n";
 import { HOME } from "./home";
 import { originGroup } from "./catalog";
 import { CORE } from "./tariff-core";
 import { clock, fabricating } from "./env";
-import { homeDay } from "../format";
+import { fmtPct, homeDay } from "../format";
 import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
 import { antiDumping } from "./regulation/antidumping";
 import { COUNTS, kgPer, unitKey } from "./units";
@@ -1224,8 +1224,8 @@ export type Who = { names: string[]; day: string };
  */
 /** A line's duty rate as the declaration sheet shows it: the ЕТТ's percentage, its specific duty as the ЕТТ writes it, or
  * both as it combines them; "?" where the estimate leaves the line out. */
-export const dutyRateText = (x: ReturnType<typeof dutyLine>) =>
-  `${x.specific?.how === "only" ? x.note : `${x.rate}%${x.specific ? `, ${x.note}` : ""}`}${!x.tariff || !x.estimated ? "?" : ""}`;
+export const dutyRateText = (x: ReturnType<typeof dutyLine>, lang: Lang) =>
+  `${x.specific?.how === "only" ? x.note : `${fmtPct(x.rate, lang)}${x.specific ? `, ${x.note}` : ""}`}${!x.tariff || !x.estimated ? "?" : ""}`;
 /** The line's estimate is short of the duty it may owe: no tariff line, no specific duty worked out, or a minimum not checked. */
 export const dutyUnsure = (x: ReturnType<typeof dutyLine>) => !x.free && (!x.tariff || !x.estimated || !!x.minimumOpen);
 

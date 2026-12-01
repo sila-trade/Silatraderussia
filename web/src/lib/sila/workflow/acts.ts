@@ -680,7 +680,10 @@ export function waitsOn(s: Shipment, acts: Acts, a: ActNow, seen = new Set<strin
     const deeper = before(s, [e]).filter((x) => !seen.has(x) && !happened(x));
     if (deeper.length) { const r = waitsOn(s, acts, { ...a, state: "waiting", on: deeper }, seen, true); if (r) found.push(r); }
   }
-  return found.sort((x, y) => rank(s, x) - rank(s, y))[0] ?? (unseen && a.org ? { ...a, unseen } : undefined);
+  // (another acting now before a time to come, as in leadAct: the importer marking the release waits on the broker
+  // signing the declaration, open before the goods arrive, ТК ЕАЭС ст. 114; manual run 01)
+  const now = (x: ActNow | { time: string }) => !("time" in x) && x.state === "open";
+  return found.sort((x, y) => Number(now(y)) - Number(now(x)) || rank(s, x) - rank(s, y))[0] ?? (unseen && a.org ? { ...a, unseen } : undefined);
 }
 
 /** The act a waiting act waits on directly: what produces the first thing it lacks (the delivery order, for approving). */

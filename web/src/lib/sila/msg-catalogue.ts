@@ -255,7 +255,7 @@ export const MESSAGES = {
     p: { n: "n" }, note: "A label beside its number, which stands before it.",
   },
   "guide.allIn": {
-    en: "{n, plural, one {# document, all in} other {# documents, all in}}", ru: "{n, plural, one {# документ, получен} few {# документа, все получены} many {# документов, все получены} other {# документа, все получены}}",
+    en: "{n, plural, one {# document, all in} other {# documents, all in}}", ru: "{n, plural, one {# документ получен} few {# документа, все получены} many {# документов, все получены} other {# документа, все получены}}",
     p: { n: "n" },
   },
   "customs.docsChecked": {
@@ -956,6 +956,7 @@ export const MESSAGES = {
   "lead.planOf.656": { en: "It agrees to handle the collection there, and {owns} documents go to it for collection.", ru: "Там банк дает согласие на инкассо, и документы компании {owns} поступают к нему на инкассо.", p: { owns: "text" }, moved: true },
   "lead.planOf.658": { en: "{owns} order", ru: "Заказ компании {owns}", p: { owns: "text" }, moved: true },
   "lead.planOf.665": { en: "What it needs", ru: "Что требуется", moved: true },
+  "lead.planOf.correct": { en: "Send a correction", ru: "Направить исправление", note: "The lead's button on a document sent back for correction: as its row's button says it." },
   "lead.planOf.670": { en: "Upload the {proforma}", ru: "Загрузить: {proforma}", p: { proforma: "docType" }, moved: true },
   "lead.planOf.677": { en: "You said you paid on {day}. The supplier confirms it here once the money reaches its account, and your bank's transfer confirmation, the MT103, helps it trace the payment.", ru: "Вы сообщили об оплате {day}. Поставщик подтвердит здесь поступление денег на свой счет, а подтверждение перевода от вашего банка (MT103) поможет ему отследить платеж.", p: { day: "text" }, moved: true },
   "lead.planOf.678": { en: "Upload the transfer confirmation", ru: "Загрузить подтверждение перевода", moved: true },
@@ -966,7 +967,7 @@ export const MESSAGES = {
   "lead.planOf.688": { en: "Surrender the eBL", ru: "Сдать электронный коносамент", moved: true },
   "lead.planOf.692": { en: "Issue the {order} for {name}", ru: "Выдать {order} компании {name}", p: { name: "org", order: "docType" }, moved: true },
 "lead.planOf.694": { en: "Give {sellers} {part2}, the cut-off and where to deliver the goods. Then submit the {doc} once the carrier issues it{etd, select, none {} other {, when the goods are loaded around {etd}}}.", ru: "Сообщите компании {sellers} {part2}, время окончания приема груза и место доставки товаров. Затем представьте документ «{doc}», когда его выдаст перевозчик{etd, select, none {} other { (погрузка — около {etd})}}.", p: { sellers: "list", part2: "text", doc: "docType", etd: "date" }, moved: true },
-"lead.planOf.700": { en: "Add the {doc} from {givenBy}", ru: "Добавить документ «{doc}» от {givenBy}", p: { doc: "docType", givenBy: "text" }, moved: true },
+"lead.planOf.700": { en: "Add the {doc} from {givenBy}", ru: "Добавьте документ «{doc}» (выдает {givenBy})", p: { doc: "docType", givenBy: "text" }, moved: true },
   // (a certificate or declaration of conformity asked by the technical regulations' list rows: only where the goods are the
   // products a row names, which the importer answers row by row on its documents, engine.ts rowsAsking)
   "filing.dutyAtLeast": { en: "At least {duty}: Sila can't work out the specific part of a line's rate", ru: "Не менее {duty}: специфическую составляющую ставки по позиции Sila рассчитать не может", p: { duty: "code" } },
@@ -2361,7 +2362,7 @@ export const MESSAGES = {
   // (link-words.ts and file-words.ts, D763)
   "link.linkHeadWords.sharedBy": { en: "Shared with you by {org}", ru: "Доступ предоставлен компанией {org}", p: { org: "text" } },
   "link.linkHeadWords.documentsFor": { en: "Documents for {org}", ru: "Документы для компании {org}", p: { org: "text" } },
-  "link.lineIssuesWords.sends": { en: "{line} sends it.", ru: "Его направляет {line}.", p: { line: "text" } },
+  "link.lineIssuesWords.sends": { en: "{line} sends it.", ru: "Направляет: {line}.", p: { line: "text" } },
   "fileWords.alsoToBank": { en: "{bank}, presented with the last of the {lc, select, yes {credit's} other {collection's}} documents", ru: "{bank}, представлено вместе с последним документом по {lc, select, yes {аккредитиву} other {инкассо}}", p: { bank: "text", lc: "key" } },
   "fileWords.toParties": { en: "To {names}", ru: "Кому: {names}", p: { names: "list" } },
   "fileWords.seenBy": { en: "Seen by {names}", ru: "Просмотрено: {names}", p: { names: "list" } },
@@ -2507,7 +2508,7 @@ export const MESSAGES = {
   "watch.notALineWords.1": { en: "{code} isn't a line of the EAEU tariff.", ru: "{code} не является кодом ТН ВЭД ЕАЭС.", p: { code: "code" } },
   "watch.specificDutyWords.1": { en: "Specific: {note}", ru: "Специфическая: {note}", p: { note: "code" }, moved: true },
   "watch.citedWholeWords.1": { en: "Cited as a whole: {n} articles.", ru: "Цитируется целиком: статей — {n}.", p: { n: "code" } },
-  "watch.rateDutyWords.1": { en: "{rate}% duty", ru: "Пошлина {rate}%", p: { rate: "code" }, moved: true },
+  "watch.rateDutyWords.1": { en: "{rate}% duty", ru: "Пошлина {rate} %", p: { rate: "n" }, moved: true },
   "watch.removeCodeWords.1": { en: "Remove {code}", ru: "Удалить {code}", p: { code: "code" } },
 
   // ---------------------------------------------------------------- link-words.ts, as it says each
@@ -2931,8 +2932,8 @@ export const MESSAGES = {
   "libraryPage.requirementRow.1": { en: "{by}{where2, select, yes { · where {where}} other {}}{unmet2, select, yes { · otherwise: {unmet}} other {}}", ru: "{by}{where2, select, yes { · где: {where}} other {}}{unmet2, select, yes { · иначе: {unmet}} other {}}", p: { by: "text", where: "text", unmet: "text", where2: "key", unmet2: "key" }, moved: true },
   "libraryPage.requirementRow.2": { en: "Document: {d}", ru: "Документ: {d}", p: { d: "text" }, moved: true },
   "libraryPage.requirementRow.3": { en: "Applies where it is on {onList}", ru: "Применяется, если товар включен в перечень: {onList}", p: { onList: "text" }, moved: true },
-  "libraryPage.lineCard.1": { en: "{rate}% of the customs value", ru: "{rate}% таможенной стоимости", p: { rate: "code" }, moved: true },
-  "libraryPage.rateWithNote": { en: "{rate}% of the customs value, {note}", ru: "{rate}% таможенной стоимости, {note}", p: { rate: "code", note: "code" } },
+  "libraryPage.lineCard.1": { en: "{rate}% of the customs value", ru: "{rate} % таможенной стоимости", p: { rate: "n" }, moved: true },
+  "libraryPage.rateWithNote": { en: "{rate}% of the customs value, {note}", ru: "{rate} % таможенной стоимости, {note}", p: { rate: "n", note: "code" } },
   "libraryPage.lineCard.2": { en: "{fmtDate}; {only}", ru: "{fmtDate}; {only}", p: { fmtDate: "text", only: "text" }, moved: true },
 
   // ---------------------------------------------------------------- platform-words.ts, more as it says each
@@ -3240,8 +3241,8 @@ export const MESSAGES = {
     p: { form: "key", kind: "key", bank: "org", org: "org", asked: "key", amount: "money" },
     note: "The importer's answer to the bank on the documents: under a credit it settles with its bank (UCP 600 Art. 7, 13), under a collection it pays (D/P) or accepts the draft (D/A; URC 522 Art. 10–11).",
   },
-"plan.send": { en: "{form, select, done {{verb, select, issue {{org} issued the {doc}} own {{org} sent its {doc}} other {{org} sent the {doc}}}} do {{verb, select, issue {Issue the {doc}} own {Send your {doc}} for {Send the {doc} for {owner}} other {Send the {doc}}}} other {{verb, select, issue {issue the {doc}} own {send its {doc}} for {send the {doc} for {owner}} correct {correct the {doc}} other {send the {doc}}}}}", ru: "{form, select, done {{verb, select, issue {{org}: документ «{doc}» выдан} own {Компания {org} направила свой документ «{doc}»} other {Компания {org} направила документ «{doc}»}}} do {{verb, select, issue {Выдайте документ «{doc}»} own {Направьте свой документ «{doc}»} for {Направьте документ «{doc}» от имени компании {owner}} other {Направьте документ «{doc}»}}} other {{verb, select, issue {выдача документа «{doc}»} own {направление своего документа «{doc}»} for {направление документа «{doc}» от имени компании {owner}} correct {исправление документа «{doc}»} other {направление документа «{doc}»}}}}", p: { form: "key", verb: "key", doc: "docType", org: "org", owner: "org" }, note: "A checklist row's sending: its issuer issues it (the carrier its transport document, the agent the delivery order, a bank its own), any other sends it." },
-  "plan.waitingFor": { en: "Waiting for {org} to {act}", ru: "Ожидается: {act} ({org})", p: { org: "org", act: "msg" },
+"plan.send": { en: "{form, select, done {{verb, select, issue {{org} issued the {doc}} own {{org} sent its {doc}} other {{org} sent the {doc}}}} do {{verb, select, issue {Issue the {doc}} own {Send your {doc}} for {Send the {doc} for {owner}} correct {Correct the {doc}} other {Send the {doc}}}} other {{verb, select, issue {issue the {doc}} own {send its {doc}} for {send the {doc} for {owner}} correct {correct the {doc}} other {send the {doc}}}}}", ru: "{form, select, done {{verb, select, issue {{org}: документ «{doc}» выдан} own {Компания {org} направила свой документ «{doc}»} other {Компания {org} направила документ «{doc}»}}} do {{verb, select, issue {Выдайте документ «{doc}»} own {Направьте свой документ «{doc}»} for {Направьте документ «{doc}» от имени компании {owner}} correct {Исправьте документ «{doc}»} other {Направьте документ «{doc}»}}} other {{verb, select, issue {выдача документа «{doc}»} own {направление своего документа «{doc}»} for {направление документа «{doc}» от имени компании {owner}} correct {исправление документа «{doc}»} other {направление документа «{doc}»}}}}", p: { form: "key", verb: "key", doc: "docType", org: "org", owner: "org" }, note: "A checklist row's sending: its issuer issues it (the carrier its transport document, the agent the delivery order, a bank its own), any other sends it." },
+  "plan.waitingFor": { en: "Waiting for {org} to {act}", ru: "Ожидается {act} со стороны {org}", p: { org: "org", act: "msg" },
     note: "A party's lead when what it waits on is another company's act: that act in its `other` form." },
   "plan.waitingTime": {
     en: "{time, select, loaded {Waiting for the goods to be loaded} arrived {Waiting for the goods to arrive} other {Waiting for the draft to fall due}}",
@@ -3405,7 +3406,7 @@ export const MESSAGES = {
   "plan.bank.link": { en: "{form, select, done {{org} sent {bank} the link to this file} do {Send {bank} the link to this file} other {send {bank} the link to this file}}", ru: "{form, select, done {Компания {org} направила банку {bank} ссылку на это досье} do {Направьте банку {bank} ссылку на это досье} other {направление банку {bank} ссылки на это досье}}", p: { form: "key", org: "org", bank: "org" } },
   "plan.goods.withRelease": { en: "{held, select, yes {, and the goods consigned to you with them} other {. This releases the goods consigned to you too}}", ru: "{held, select, yes {, а вместе с ними и отгруженные на ваше имя товары} other {. Тем самым выдаются и товары, отгруженные на ваше имя}}", p: { held: "key" }, note: "The goods consigned to the bank, released by the same act as the documents: the eBL's endorsement, or the release it records." },
   "plan.bank.link.sends": { en: "It sends the {what} there.", ru: "По ней импортер направляет: {what}.", p: { what: "list" } },
-  "plan.release.declared": { en: "{filed, select, yes {{broker} filed it in the customs system on {at}{no, select, none {} other {, goods declaration {no}}}.} other {{broker} approved the declaration on {at} and files it in the customs system.}}", ru: "{filed, select, yes {Компания {broker} подала ее в таможенную систему {at}{no, select, none {} other {, ДТ № {no}}}.} other {Компания {broker} подписала декларацию {at} и подает ее в таможенную систему.}}", p: { filed: "key", broker: "org", at: "date", no: "code" }, note: "Where the declaration stands while the importer waits for the goods to arrive to mark their release." },
+  "plan.release.declared": { en: "{filed, select, yes {{broker} filed the declaration in the customs system on {at}{no, select, none {} other {, goods declaration {no}}}.} other {{broker} approved the declaration on {at} and files it in the customs system.}}", ru: "{filed, select, yes {Компания {broker} подала декларацию на товары в таможенную систему {at}{no, select, none {} other {, ДТ № {no}}}.} other {Компания {broker} подписала декларацию {at} и подает ее в таможенную систему.}}", p: { filed: "key", broker: "org", at: "date", no: "code" }, note: "Where the declaration stands while the importer waits for the goods to arrive to mark their release." },
   "notice.advice.intro": { en: "{bank} {lc, select, yes {took up {seller} {count} and sent its {request}{ref}.} other {presented {seller} {count} with its {request}{ref}{hasTenor, select, yes {, the draft at {tenor}} other {}}.}}", ru: "{bank} {lc, select, yes {принял документы компании {seller} ({count}) и направил документ «{request}»{ref}.} other {представил документы компании {seller} ({count}) с документом «{request}»{ref}{hasTenor, select, yes {, тратта сроком {tenor}} other {}}.}}", p: { lc: "key", bank: "text", seller: "text", count: "text", request: "text", ref: "code", hasTenor: "key", tenor: "text" }, note: "The bank's request to the importer, as it opens: who took up or presented the seller's documents, and the request sent with them." },
   "notice.advice.settle": { en: "{intro} {line} Then mark it {lc, select, yes {settled} other {paid}} in Sila, and the bank releases the documents to you once it has the funds.{lc, select, yes {} other { If you won't pay, refuse them in Sila with your reasons.}}", ru: "{intro} {line} Затем отметьте его как {lc, select, yes {урегулированный} other {оплаченный}} в Sila, и банк выдаст вам документы после поступления средств.{lc, select, yes {} other { Если вы не будете платить, откажитесь от них в Sila с указанием причин.}}", p: { intro: "text", line: "text", lc: "key" } },
   "notice.release.how": { en: "{endorsed, select, yes {endorsed the {bill} to {you, select, yes {you} other {{imp}}}} other {gave its release to {agentYou, select, yes {you} other {{agent}}} for {you, select, yes {you} other {{imp}}}}}", ru: "{endorsed, select, yes {индоссировал документ «{bill}» {you, select, yes {в вашу пользу} other {в пользу компании {imp}}}} other {передал распоряжение о выдаче груза {agentYou, select, yes {вам} other {агенту {agent}}} для {you, select, yes {вас} other {компании {imp}}}}}", p: { endorsed: "key", bill: "docType", you: "key", imp: "text", agentYou: "key", agent: "text" }, note: "How the bank the goods are consigned to released them, as its reader reads it: the bill endorsed, or its release to the carrier's agent." },

@@ -19,7 +19,7 @@ import { AfterFiling } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
 import { attachOnItsOwn, box31, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
-import { fmtDate, fmtHome, fmtHomeNum, fmtMoney, fmtNum } from "@/lib/format";
+import { fmtDate, fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { dutyRateText, dutyUnsure, lineOf, isTariffCode } from "@/lib/sila/tariff";
 import { SaveFile } from "@/components/live/file";
 import {  COUNTRY, docNamed, docOn } from "@/lib/sila/catalog";
@@ -269,10 +269,10 @@ function Inner() {
                   <div className="flex items-start justify-between gap-2"><span className="font-medium"><span className="text-faint">{i + 1}. </span>{L(box31(l) ?? l.desc)}</span><CopyBtn value={L(box31(l) ?? l.desc)} /></div>
                   {kw && <div className="text-[12px] text-muted">{say(DECLARATION_UI.asInvoiced)}: {L(l.desc)}</div>}
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.hsCode)} · {L(COUNTRY[l.origin] ?? { en: l.origin })}</span><span className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></span></div>
-                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.packagesTariffQuantity)}</span><span className="flex items-center gap-1 tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)} · {tq ? `${n(tq.qty)} ${L(tariffUnitWord(tq.qty, tq.unit))}` : "—"}{tq && <CopyBtn value={String(tq.qty)} />}</span></div>
+                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.packagesTariffQuantity)}</span><span className="flex items-center gap-1 tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)} · {tq && tq.unit.en !== "kg" ? `${n(tq.qty)} ${L(tariffUnitWord(tq.qty, tq.unit))}` : "—"}{tq && tq.unit.en !== "kg" && <CopyBtn value={String(tq.qty)} />}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.quantityNetGross)}</span><span className="tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)} · {n(plLine.netKg)} · {kgIn(n(plLine.grossKg), lang)}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.value)} ({inv?.currency})</span><span className="flex items-center gap-1 tabular-nums">{n(l.value)}<CopyBtn value={String(l.value)} /></span></div>
-                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.rateDutyEst)}</span><span className={cx("tabular-nums", ((!e.free && (!e.tariff || e.specific)) || (!!e.pref && unmet)) && "text-warn")}>{`${e.rate}%${!e.tariff || e.specific ? "?" : ""}${e.pref ? ` · ${prefWords}` : ""}`} · {fmtHome(e.rub, lang)}</span></div>
+                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.rateDutyEst)}</span><span className={cx("tabular-nums", (dutyUnsure(e) || (!!e.pref && unmet)) && "text-warn")}>{`${dutyRateText(e, lang)}${e.pref ? ` · ${prefWords}` : ""}`} · {fmtHome(e.rub, lang)}</span></div>
                 </li>
               );
             })}
@@ -283,7 +283,7 @@ function Inner() {
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[1000px] text-[12.5px]">
               <thead className="border-b border-line text-faint"><tr>
-                {["#", say(DECLARATION_UI.description), say(DECLARATION_UI.hsCode), say(DECLARATION_UI.origin), say(DECLARATION_UI.packages), say(DECLARATION_UI.quantity), say(DECLARATION_UI.tariffQuantity), say(DECLARATION_UI.netKg), say(DECLARATION_UI.grossKg), `${say(DECLARATION_UI.value)} (${inv?.currency})`, say(DECLARATION_UI.rate), say(dutyEstWords())].map((h, i) => <th key={i} className={cx("subhead px-3 py-3 font-medium", i >= 4 ? "text-end" : "text-start")}>{h}</th>)}
+                {["#", say(DECLARATION_UI.description), say(DECLARATION_UI.hsCode), say(DECLARATION_UI.origin), say(DECLARATION_UI.packages), say(DECLARATION_UI.quantity), say(DECLARATION_UI.netKg), say(DECLARATION_UI.grossKg), `${say(DECLARATION_UI.value)} (${inv?.currency})`, say(DECLARATION_UI.rate), say(dutyEstWords())].map((h, i) => <th key={i} className={cx("subhead px-3 py-3 font-medium", i >= 4 ? "text-end" : "text-start")}>{h}</th>)}
               </tr></thead>
               <tbody className="divide-y divide-line">
                 {lines.map((l, i) => {
@@ -298,12 +298,13 @@ function Inner() {
                       <td className="px-3 py-3"><div className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></div>{used > 0 && <div className="text-[12px] text-ok">{say(usedBeforeWords(used))}</div>}</td>
                       <td className="px-3 py-3">{L(COUNTRY[l.origin] ?? { en: l.origin })}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)}</td>
-                      <td className="px-3 py-3 text-end tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)}</td>
-                      <td className="px-3 py-3 text-end tabular-nums">{tq ? <div className="flex items-center justify-end gap-1">{n(tq.qty)} {L(tariffUnitWord(tq.qty, tq.unit))}<CopyBtn value={String(tq.qty)} /></div> : "—"}</td>
+                      {/* the quantity in the tariff's supplementary unit under it, where the code has one other than the net
+                          weight and it differs (box 41), as the filing package says it; manual run 01 */}
+                      <td className="px-3 py-3 text-end tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)}{tq && tq.unit.en !== "kg" && tq.qty !== l.qty && <div className="mt-0.5 flex items-center justify-end gap-1 text-muted">= {n(tq.qty)} {L(tariffUnitWord(tq.qty, tq.unit))}<CopyBtn value={String(tq.qty)} /></div>}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.netKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.grossKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums"><div className="flex items-center justify-end gap-1">{n(l.value)}<CopyBtn value={String(l.value)} /></div></td>
-                      <td className={cx("px-3 py-3 text-end tabular-nums", (dutyUnsure(est.each[i]) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${dutyRateText(est.each[i])}${est.each[i].antiDumping ? ` + ${est.each[i].antiDumping!.rate}%` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</td>
+                      <td className={cx("px-3 py-3 text-end tabular-nums", (dutyUnsure(est.each[i]) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${dutyRateText(est.each[i], lang)}${est.each[i].antiDumping ? ` + ${fmtPct(est.each[i].antiDumping!.rate, lang)}` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{fmtHomeNum(est.each[i].rub, lang)}</td>
                     </tr>
                   );
@@ -312,7 +313,7 @@ function Inner() {
               <tfoot className="border-t-2 border-line-strong font-semibold"><tr>
                 <td className="px-3 py-3" colSpan={4}>{say(DECLARATION_UI.total)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.packages)}</td>
-                <td colSpan={2} />
+                <td />
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.netKg)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.grossKg)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(shipped?.total ?? 0)}</td>

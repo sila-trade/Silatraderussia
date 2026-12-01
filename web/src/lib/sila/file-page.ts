@@ -509,11 +509,11 @@ export function askedList(st: State, s: Shipment, org: string, now: number) {
 const CARRIAGE_DOCS: string[] = MODE_DOCS;
 const ASKED = {
   add: b("Add a document", "Добавить документ"),
-  needs: b("What it needs", "Что нужно"),
+  needs: b("What it needs", "Что требуется"),
   upload: b("Upload", "Загрузить"),
-  correction: b("Send a correction", "Отправить исправление"),
-  amendment: b("Send an amendment", "Отправить изменение"),
-  corrected: b("Send a corrected version", "Отправить исправленную версию"),
+  correction: b("Send a correction", "Направить исправление"),
+  amendment: b("Send an amendment", "Направить изменение"),
+  corrected: b("Send a corrected version", "Направить исправленную версию"),
 };
 
 /**

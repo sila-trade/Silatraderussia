@@ -58,8 +58,8 @@ export function lineCard(r: LineReference) {
     duty: {
       label: b("Customs duty", "Таможенная пошлина"),
       value: line.rate === null ? specificDutyWords(line.note)
-        : line.note ? fragment(msg("libraryPage.rateWithNote", { rate: { code: `${line.rate}` }, note: { code: line.note } }))
-        : fragment(msg("libraryPage.lineCard.1", { rate: { code: `${line.rate}` } })),
+        : line.note ? fragment(msg("libraryPage.rateWithNote", { rate: { n: line.rate }, note: { code: line.note } }))
+        : fragment(msg("libraryPage.lineCard.1", { rate: { n: line.rate } })),
       note: line.pref ? prefNote(line.pref) : undefined,
     },
     released: { label: b("Released by", "Выпуск разрешает"), value: r.agencies.length ? listBi(r.agencies, { and: false }) : b("Customs alone", "Только таможня"), conformity: r.conformity },

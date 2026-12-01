@@ -150,7 +150,7 @@ export const L_WCO_UI = {
 } as const;
 
 export const L_GUIDE_UI = {
-  exemptFromDutyRecordThe: b("Exempt from duty? Record the exemption", "Товары освобождены от пошлины? Зафиксируйте освобождение"),
+  exemptFromDutyRecordThe: b("Exempt from duty? Record the exemption", "Товары освобождены от пошлины? Отметьте освобождение"),
   howThisImportGoes: b("How this import goes", "Как проходит этот ввоз"),
   later: b("Later", "Позже"),
   open: b("Open", "Открыть"),

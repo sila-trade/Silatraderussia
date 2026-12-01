@@ -310,7 +310,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
       // (the credit asked for, as the file states it, until it is in)
       case "the credit asked for": return <CreditTerms s={s} me={me} block={b} />;
       // (the dates it books, below what it is asked for: the upload comes first)
-      case "the dates it moves": return dates && <Card className="mt-6 px-5 py-4"><DatesUpdate key={`${s.etd}|${s.eta}`} s={s} me={me} dates={dates} block={b} /></Card>;
+      case "the dates it moves": return dates && <Card id={anchorOf("the dates it moves")} className="mt-6 scroll-mt-20 px-5 py-4"><DatesUpdate key={`${s.etd}|${s.eta}`} s={s} me={me} dates={dates} block={b} /></Card>;
       // (a forwarder, line or agent that can't take on what it is asked for says so, with its reason)
       case "what it declines": return <DeclineAsked s={s} me={me} card={b.card} onDone={(w) => { setDeclined(w); onDeclined?.(w); }} />;
       case "the originals it sends": return <OriginalsCard s={s} me={me} block={b} />;
@@ -351,7 +351,8 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
           : change ? <div id={anchorOf("the order change")} className="mt-4 scroll-mt-20"><OrderChange s={s} me={me} card={change.card} /></div> : stepsLed ? <div id={anchorOf("the collection's steps")} className="scroll-mt-20"><CollectionSteps s={s} me={me} token={seat ? undefined : token} lead={plan} /></div> : (
           <div className="mt-4">
             <NextStep s={s} me={me} here={token} onSubmit={setKey} onRemind={() => undefined}
-              onMessage={(o) => { setTalk({ org: o }); goTo("messages"); }} onOpen={(k) => { setHow(k); goTo(`item-${k}`); }} />
+              onMessage={(o) => { setTalk({ org: o }); goTo("messages"); }} onOpen={(k) => { setHow(k); goTo(`item-${k}`); }}
+              onDates={() => { const at = anchorOf("the dates it moves"); if (at) goTo(at); setTimeout(() => document.getElementById("d-ship")?.focus({ preventScroll: true }), 400); }} />
           </div>
         )}
         {/* what came in for what this party asked, until it opens it (the owner, 1 November: nothing on the screen said so) */}

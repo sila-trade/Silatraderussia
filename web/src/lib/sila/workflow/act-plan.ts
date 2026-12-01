@@ -8,7 +8,7 @@ import { creditPending, requestName, unpaidInstructionKind } from "../bank";
 import type { Action, Plan, Words } from "../plan";
 import { bankSetHref, correctable, partyLabel, reachable } from "../plan";
 import { bankSpace } from "../view";
-import { docIn, requestOpen, toAskOf } from "../rows";
+import { docIn, requestOpen, sentBack, toAskOf } from "../rows";
 import { DOC, TRANSPORT_ITEMS } from "../catalog";
 import { bankJoined, canCancelGuarantee, canConfirmPayment, canPassOn, canReceiveBills, canRecordBankReleaseFromNotice, canRecordGuarantee, canReturnGuarantee, instructsBankOnGoods } from "../policy";
 import { eblHeldDoc, eblOf, guaranteeBank, handOverBy, lastEblStep } from "../bills";
@@ -146,7 +146,8 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     const name = { code: words.L(partyLabel(me.st, s, from)) };
     return { primary: { kind: "passOn", keys, label: label(msg(keys.length > 1 ? "lead.planOf.79" : "lead.planOf.80", { name })) }, secondary: { kind: "submit", key: row.key, label: label(msg("lead.planOf.81")) } };
   }
-  if (a.row) return { primary: { kind: "submit", key: a.row, label: label(msg("lead.planOf.637")) }, secondary: { kind: "sheet", key: a.row, label: label(msg("lead.planOf.665")) } };
+  // (a document sent back: its correction, as its row's button says)
+  if (a.row) return { primary: { kind: "submit", key: a.row, label: label(msg(row && sentBack(row) ? "lead.planOf.correct" : "lead.planOf.637")) }, secondary: { kind: "sheet", key: a.row, label: label(msg("lead.planOf.665")) } };
   const set = setAtBank(st, s);
   const atSet = (anchor = ""): Action => ({ kind: "link", href: `${bankSetHref(me, s, set?.id)}${anchor}`, label: label(msg("lead.planOf.138")) });
   const space = bankSpace(st, s, me.org.id), req = st.requests.filter((r) => r.shipment === s.id && r.to === me.org.id).pop();
@@ -157,7 +158,8 @@ function placeOf(s: Shipment, me: Me, a: ActNow, label: (m: Msg) => string, mess
     // goods are loaded; Incoterms 2020 B4, B10, EXW B6)
     case "carriage.book": { const doc = s.etd ? s.checklist.find((i) => i.owner === me.org.id && TRANSPORT_ITEMS.includes(i.type) && !docIn(i)) : undefined;
       if (doc) return { primary: message(s.exporter), secondary: { kind: "submit", key: doc.key, label: label(msg("lead.planOf.637")) } };
-      return { primary: { kind: "dates", label: label(msg("lead.bookCarriage.dates")) }, secondary: { kind: "details", label: label(msg("lead.planOf.643")), only: "forwarder" } }; }
+      // (naming a forwarder to book it is the importer's: never offered to the forwarder that books it; manual run 01)
+      return { primary: { kind: "dates", label: label(msg("lead.bookCarriage.dates")) }, ...(me.org.id === s.importer ? { secondary: { kind: "details", label: label(msg("lead.planOf.643")), only: "forwarder" } } : {}) }; }
     case "order.accept": return { primary: { kind: "link", href: "#order", label: label(msg("lead.planOf.653")) } };
     // (the link to a bank not on Sila: the importer sends it as it reaches that bank)
     case "bank.link": { const bank = bankToLink(st, s), r = bank ? st.requests.filter((x) => x.shipment === s.id && x.to === bank && requestOpen(x) && !!x.token).pop() : undefined;

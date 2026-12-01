@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Check, CircleAlert, CircleCheck, CircleDashed, CircleX, FileSearch, FileText, Scale, ShieldAlert, ShieldCheck } from "lucide-react";
-import { fmtAmount, fmtDate, fmtMoney, fmtNum } from "@/lib/format";
+import { fmtAmount, fmtDate, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { DOC, POSTS } from "@/lib/sila/catalog";
 import { customsReview, docOf, land, shippedInvoice } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
@@ -303,7 +303,7 @@ export function OriginCard({ s, st, card }: { s: Shipment; st: State; card?: unk
           </ul>
           {m.claimed.ifFails && (
             <More show={say(CUSTOMS_UI.theDutyIfTheClaim)} hide={say(CUSTOMS_UI.hide)} className="mt-2">
-              <ul className="mt-1 space-y-0.5 text-muted">{claim.goods.map((g, i) => <li key={i} className="flex justify-between gap-3"><span className="min-w-0 truncate">{L(g.l.desc)} <span className="ltr font-mono text-[12px]">{dotted(g.l.hs)}</span></span><span className="ltr shrink-0 tabular-nums">{fmtNum(Math.round(g.value), lang)} × {g.rate}% = {fmtNum(Math.round(g.rub), lang)}</span></li>)}</ul>
+              <ul className="mt-1 space-y-0.5 text-muted">{claim.goods.map((g, i) => <li key={i} className="flex justify-between gap-3"><span className="min-w-0 truncate">{L(g.l.desc)} <span className="ltr font-mono text-[12px]">{dotted(g.l.hs)}</span></span><span className="ltr shrink-0 tabular-nums">{fmtNum(Math.round(g.value), lang)} × {fmtPct(g.rate, lang)} = {fmtNum(Math.round(g.rub), lang)}</span></li>)}</ul>
             </More>
           )}
           <p className="mt-2 text-[12px] text-faint">{say(CUSTOMS_UI.customsDecidesTheClaimOn)}</p>

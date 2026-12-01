@@ -29,3 +29,14 @@ export const COUNTS: Record<string, RegExp> = {
 };
 /** A unit as a document writes it, for matching against COUNTS: "Pcs." is "pcs". */
 export const unitKey = (unit?: string) => (unit ?? "").trim().toLowerCase().replace(/\.$/, "");
+
+/**
+ * A supplementary unit of the ТН ВЭД ЕАЭС (the tariff's own name) as UN/ECE Recommendation 20 codes it, for the
+ * declaration's data in the WCO model; none for a code with no supplementary unit (the net weight, "–"), nor for one
+ * counted two ways ("шт, м").
+ */
+export const REC20: Record<string, string> = {
+  "шт": "H87", "100 шт": "CEN", "1000 шт": "T3", "пар": "PR", "л": "LTR", "л 100%": "LPA", "м": "MTR", "1000 м": "KMT",
+  "1000 кВт·ч": "MWH", "г": "GRM", "кар": "CTM", "Ки": "CUR", "г Д/И": "GFI", "кг 90% с/в": "KSD", "кг N": "KNI",
+  "кг P2O5": "KPP", "кг KOH": "KPH", "кг K2O": "KPO", "кг H2O2": "KHY", "кг U": "KUR",
+};

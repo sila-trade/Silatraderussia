@@ -6,6 +6,7 @@ import { docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } 
 import { box31, marksDoc, packedLines, tariffQty } from "./filing";
 import type { Doc, DocType, Shipment, State } from "./types";
 import { replacedIn, rowDocId } from "./rows";
+import { REC20 } from "./units";
 
 /**
  * A file as a goods declaration for import, laid out on the WCO Data Model (the classes customs systems built on it
@@ -73,7 +74,7 @@ export function wcoDataset(st: State, s: Shipment) {
           Commodity: {
             Description: ruOf(box31(l) ?? l.desc),
             Classification: [{ ID: l.hs, IdentificationTypeCode: "TSP" }],
-            GoodsMeasure: { GrossMassMeasure: { value: packed.lines[i].grossKg, unitCode: "KGM" }, NetNetWeightMeasure: { value: packed.lines[i].netKg, unitCode: "KGM" }, TariffQuantity: ((q) => (q ? { value: q.qty, unitCode: q.unit.en } : { value: l.qty, unitCode: l.unit }))(tariffQty(l, packed.lines[i])) },
+            GoodsMeasure: { GrossMassMeasure: { value: packed.lines[i].grossKg, unitCode: "KGM" }, NetNetWeightMeasure: { value: packed.lines[i].netKg, unitCode: "KGM" }, TariffQuantity: ((q) => (q && REC20[ruOf(q.unit)] ? { value: q.qty, unitCode: REC20[ruOf(q.unit)] } : undefined))(tariffQty(l, packed.lines[i])) },
             InvoiceLine: { ItemChargeAmount: { value: l.value, currencyID: inv?.currency ?? s.currency } },
           },
           Origin: { CountryCode: l.origin, TypeCode: originGroup(l.origin) === "other" ? "1" : "2" },

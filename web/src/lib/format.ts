@@ -108,6 +108,10 @@ export const homeDayOf = (t?: string) => (t ? homeDay(t) : "");
 export const homeStart = (day: string) => homeAt(day);
 
 // a figure that can't be worked out (an amount in a currency without a rate) shows as a dash, never as NaN
+/** An exchange rate as the language writes it, to six significant digits: "81.2345", "81,2345". */
+export const fmtRate = (r: number, lang: Lang) => numberFormat(loc(lang), { maximumFractionDigits: 6 }).format(+r.toPrecision(6));
+/** A rate in per cent as the language writes it: "12.5%", "12,5 %" (a space that never breaks before the sign). */
+export const fmtPct = (n: number, lang: Lang) => `${fmtNum(n, lang)}${lang === "en" ? "" : "\u00a0"}%`;
 export function fmtNum(n: number, lang: Lang) {
   return Number.isFinite(n) ? numberFormat(loc(lang)).format(n) : "—";
 }

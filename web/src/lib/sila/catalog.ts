@@ -535,7 +535,7 @@ const addDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toI
 export const RULES: Rule[] = [
   // baseline: every import
   { id: "B-INV", layer: "baseline", type: "INV", owner: "exporter", due: "before_shipping", when: {}, active: true, source: S.invoice,
-    note: b("Detailed: each line's goods by HS code, quantity and value, in its currency and on its Incoterms rule", "Подробный: товары каждой позиции с кодом ТН ВЭД, количеством и стоимостью в своей валюте и на своем базисе Инкотермс") },
+    note: b("Detailed: each line's goods described, with their quantity, price and value, in the invoice's currency and on its Incoterms rule", "Подробный: товары каждой позиции с описанием, количеством, ценой и стоимостью в валюте инвойса, на базисе Инкотермс") },
   // (asked as the file opens, with the invoice and the supplier's other documents; it comes off once the invoice gives each
   // line's packages and weights, but for food, an invoice shipped in parts or a credit that calls for it: packingListOwed)
   { id: "B-PL", layer: "baseline", type: "PL", owner: "exporter", due: "before_shipping", when: { bulk: false }, active: true, source: S.commercial,
@@ -646,7 +646,7 @@ export const RULES: Rule[] = [
   // collects the goods from the terminal once customs releases them; home.ts)
   { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea"] }, active: true, source: S.order,
     note: HOME.declaration.againstOrder ? b("The release to collect the goods, issued after arrival; the declaration is made against it", "Разрешение на получение груза, выдаваемое после прибытия; декларация подается на его основании")
-      : b("The line's release to collect the goods from the terminal, issued after arrival against the bill of lading", "Распоряжение линии о выдаче груза с терминала, выдается после прибытия по коносаменту") },
+      : b("The line's release to collect the goods from the terminal, issued after arrival against the bill of lading or the sea waybill", "Распоряжение линии о выдаче груза с терминала, выдается после прибытия по коносаменту или морской накладной") },
   // terms of sale: customs values the goods CIF at the port or place of import, adding to the price the freight and the
   // insurance it leaves out, from actual figures (ТК ЕАЭС ст. 38–40). Under E
   // and F terms the buyer pays the freight: its forwarder's freight invoice. Where the buyer insures, or not, at its own

@@ -1,5 +1,5 @@
 import { counted, msg, renderBi, inLang } from "./msg";
-import { fmtDate, fmtHome, fmtMoney, fmtNum } from "../format";
+import { fmtDate, fmtHome, fmtMoney, fmtNum, fmtRate } from "../format";
 import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
@@ -38,7 +38,7 @@ export const SHEET_GROUPS: Record<SheetGroup, Bi> = {
   transport: { en: "Transport", ru: "Транспорт" },
   goods: { en: "Goods and packages", ru: "Товары и места" },
   value: { en: "Value and duty", ru: "Стоимость и пошлина" },
-  documents: { en: "Certificates and permits", ru: "Сертификаты и разрешения" },
+  documents: { en: "Documents presented (box 44)", ru: "Представленные документы (гр. 44)" },
 };
 
 type Words = { L: (b: Bi) => string; tx: (en: string, ru?: string) => string; lang: Lang };
@@ -290,8 +290,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // how the importer pays the supplier, by the term's name alone: the credit and the banks are the sale's, not customs'
       ...(s.payment ? [{ k: tx("Terms of payment", "Условия оплаты"), v: L(paymentOf(s)!.name) }] : []),
       // (invoices in more than one currency: each with its own rate)
-      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toRub(1, x.currency) : undefined; return `${x.currency}${r ? ` · 1 ${x.currency} = ${String(+r.toPrecision(6))} ${tx(HOME.currency.code, HOME.currency.code)}` : ""}`; }).join(tx("; ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
-      { k: tx("Currency", "Валюта (гр. 22)"), v: cur ? `${cur}${rate ? tx(` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${String(+rate.toPrecision(6))} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · курс не загружен") : ""}` : "—", from: inv }]),
+      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toRub(1, x.currency) : undefined; return `${x.currency}${r ? ` · 1 ${x.currency} = ${fmtRate(r, lang)} ${tx(HOME.currency.code, HOME.currency.code)}` : ""}`; }).join(tx("; ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
+      { k: tx("Currency", "Валюта (гр. 22)"), v: cur ? `${cur}${rate ? tx(` · 1 ${cur} = ${fmtRate(rate, "en")} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${fmtRate(rate, "ru")} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · курс не загружен") : ""}` : "—", from: inv }]),
       // a partial shipment declares the part it carries, at the invoice's prices
       { k: tx("Invoice value", "Стоимость по инвойсу (гр. 22, 42)"), v: !v.invoice ? (inParts(st, s) ? tx("Waiting for the packing list", "Ожидается упаковочный лист") : "—")
         : inParts(st, s) && inv?.total !== undefined ? tx(`${fmtMoney(v.invoice.amount, v.invoice.currency, "en")}, this partial shipment's part of ${fmtMoney(inv.total, inv.currency?.trim().toUpperCase() || s.currency, "en")}`, `${fmtMoney(v.invoice.amount, v.invoice.currency, "ru")} — часть этой частичной отгрузки из ${fmtMoney(inv.total, inv.currency?.trim().toUpperCase() || s.currency, "ru")}`)

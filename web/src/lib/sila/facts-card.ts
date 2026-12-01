@@ -49,7 +49,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
       act: asked ? b("Change the broker", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "Подтвердите таможенного представителя") : b("Choose the broker", "Выбрать таможенного представителя"),
     } : undefined,
     changeBroker: change ? { moving: brokerAskedOn(s) && awaited ? brokerMovingWords(awaited.short) : undefined } : undefined,
-    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "With the booking"} · ${POSTS[s.post].name.en}`, `${s.eta ? fmtDate(s.eta, "ru") : "С бронированием"} · ${ruOf(POSTS[s.post].name)}`) },
+    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "Date once booked"} · ${POSTS[s.post].name.en}`, `${s.eta ? fmtDate(s.eta, "ru") : "Дата — после бронирования"} · ${ruOf(POSTS[s.post].name)}`) },
     freeUntil: s.freeUntil ? bi((lang) => fmtDate(s.freeUntil, lang)) : undefined,
     terms: termsWords(s),
     payment: pay?.name,

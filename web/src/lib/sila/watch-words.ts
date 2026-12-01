@@ -55,7 +55,7 @@ export const citedWholeWords = (n: number): Bi => renderBi(msg("watch.citedWhole
 /** The open files a measure reaches (more than one). */
 export const measureReachesWords = (n: number): Bi => b(`${countOf("openFile", n).en} ${n === 1 ? "has these goods: it shows the measure, and its importer and broker are told" : "have these goods: each shows the measure, and their importers and brokers are told"}.`, `${n === 1 ? "Эти товары есть в одном открытом досье: в нем показана мера, а импортер и таможенный представитель по досье получают уведомление" : `Эти товары есть в открытых досье (${n}): в каждом показана мера, а импортеры и таможенные представители по этим досье получают уведомление`}.`);
 /** A tariff line's ad valorem duty; removing a code; how many codes. */
-export const rateDutyWords = (rate: number): Bi => fragment(msg("watch.rateDutyWords.1", { rate: { code: `${rate}` } }));
+export const rateDutyWords = (rate: number): Bi => fragment(msg("watch.rateDutyWords.1", { rate: { n: rate } }));
 export const removeCodeWords = (code: string): Bi => renderBi(msg("watch.removeCodeWords.1", { code: { code: `${code}` } }));
 export const tariffCodesWords = (n: number): Bi => b(countOf("tariffCode", n).en, ruOf(countOf("tariffCode", n)));
 /** A duty exemption: the industrial certificate's lines, or the body that decides it, sending it to the customs system. */
