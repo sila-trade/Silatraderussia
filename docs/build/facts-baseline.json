@@ -44,9 +44,9 @@
   "first-picked": {
    "total": 4,
    "files": {
+    "web/src/app/workspaces/page.tsx": 2,
     "web/src/components/sila/agency.tsx": 1,
-    "web/src/components/site/shell.tsx": 1,
-    "web/src/app/workspaces/page.tsx": 2
+    "web/src/components/site/shell.tsx": 1
    }
   },
   "hand-selects": {
@@ -66,10 +66,9 @@
    "files": {}
   },
   "hand-money": {
-   "total": 4,
+   "total": 2,
    "files": {
-    "web/src/lib/sila/signals.ts": 2,
-    "web/src/lib/sila/valuation.ts": 2
+    "web/src/lib/sila/signals.ts": 2
    }
   },
   "file-titles": {

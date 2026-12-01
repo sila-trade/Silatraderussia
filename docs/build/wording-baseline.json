@@ -22,13 +22,13 @@
   }
  },
  "composed": {
-  "total": 476,
+  "total": 471,
   "files": {
-   "web/src/lib/sila/actions.ts": 60,
-   "web/src/lib/sila/engine.ts": 26,
+   "web/src/lib/sila/actions.ts": 59,
    "web/src/lib/sila/bank-words.ts": 23,
+   "web/src/lib/sila/engine.ts": 23,
    "web/src/lib/sila/file-words.ts": 19,
-   "web/src/lib/sila/link-words.ts": 19,
+   "web/src/lib/sila/link-words.ts": 18,
    "web/src/lib/sila/bills.ts": 15,
    "web/src/lib/sila/request-message.ts": 14,
    "web/src/lib/sila/agency-words.ts": 13,

@@ -150,8 +150,13 @@ export function leftToSay(line: string, said: string, rawNames: string[] = [], r
   // (a party's own words said below, quoted or not: quoted there, or each of their sentences said there)
   const quotedBelow = heard.flatMap((x) => quotesOf(x, names, things));
   const saidOne = (x: string) => { const w = wordsOf(x, own.names, own.things), n = numbersOf(x);
-    return them.some((y) => (w.length >= 3 && y.w.length >= 3 && sameOnPage(w, y.w)) || (w.length >= 2 && w.every((z) => y.w.includes(z)) && n.every((z) => y.n.includes(z)))); };
-  const quoteSaid = (x: string) => quoteSpans(x).some(([a, b]) => { const q = x.slice(a + 1, b), w = wordsOf(q, own.names, own.things);
+    // (a sentence with a figure the page doesn't say, a reference or a day, says something new: the supplier's lead on its
+    // proceeds lost the bank's remittance reference with the rest; manual run 07)
+    return them.some((y) => n.every((z) => y.n.includes(z)) && ((w.length >= 3 && y.w.length >= 3 && sameOnPage(w, y.w)) || (w.length >= 2 && w.every((z) => y.w.includes(z))))); };
+  // (a company's name in quotes after its legal form, ПАО «Банк «Санкт-Петербург», is its name, not words it said: the
+  // supplier's lead on its proceeds went whole, the bank's name taken for a quotation said below; manual run 07)
+  const legalForm = /(?:^|[\s(])(?:ООО|ОАО|ЗАО|ПАО|НАО|АО|ИП|ФГУП|ГУП|МУП|АНО)\s*$/u;
+  const quoteSaid = (x: string) => quoteSpans(x).filter(([a]) => !legalForm.test(x.slice(0, a))).some(([a, b]) => { const q = x.slice(a + 1, b), w = wordsOf(q, own.names, own.things);
     return w.length >= 3 && (quotedBelow.some((y) => sameQuote(w, y)) || splitLine(q, false).every(saidOne)); });
   // (a line the measure doesn't read is kept as it is, never dropped unread: the seller's lead under a credit, "Needed
   // now: the goods have shipped. Under credit …, the documents were due at …", lost the credit's last day with it)

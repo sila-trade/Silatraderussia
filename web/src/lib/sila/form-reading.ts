@@ -48,6 +48,10 @@ export function withReading(start: Entered, r: ReadForForm, parties: FormParty[]
   // a line the file doesn't have yet (the document lists more goods) starts empty, as a line the sender adds does
   const blank = { hs: "", qty: 0, unit: "pcs", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "" };
   if (lines?.length) entered.lines = lines.map((l: Line, i) => ({ ...blank, ...(start.lines?.[i] ?? {}), ...stated(l), desc: { en: l.desc.en, ru: ruOf(l.desc) }, origin: l.origin || start.lines?.[i]?.origin || "" }) as Line);
+  // a field the form starts on a value of its own (a certificate of origin's form: the general certificate) that the reader
+  // couldn't read: marked for the sender to confirm, never taken as read (manual run 07: an agreement's СТ-2 stayed
+  // "general", and so did a general one only by that default)
+  for (const row of rows) if (row.read && row.widget === "choice" && read[row.read as keyof typeof read] === undefined && !doubt.includes(row.key)) doubt.push(row.key);
   // (a bill "to the order of" a bank names that bank; a Russian consignee named in Russian is the importer, «Горизонт
   // Трейд» for Gorizont Trade LLC: matched by English letters only, it was left for the sender to pick on every Russian
   // carrier's consignment note, 29 November)

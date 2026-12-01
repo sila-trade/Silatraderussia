@@ -77,8 +77,12 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   if (type === "ENTRYDECL") Object.assign(e, { issuedIn: "", issuingBody: "" });
   // (by air the destination is Russia's one airport, whatever the waybill's sender would pick: it is filled in)
   const airport = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : [];
+  // (by road the border post the file arrives at: a CMR names where the goods are delivered, rarely the post they enter
+  // by, so the form starts from the file's own; manual runs 07 and 10)
+  const post = ROAD.includes(type) && s.post && POSTS[s.post]?.mode === "land" ? POSTS[s.post] : undefined;
   if (TRANSPORT.includes(type)) Object.assign(e, {
     container: "", pol: "", pod: "", ...(airport.length === 1 ? { pod: airport[0].name.en, podCode: airport[0].locode } : {}),
+    ...(post ? { pod: post.name.en, ...(post.locode ? { podCode: post.locode } : {}) } : {}),
     ...(SEA.includes(type) ? { vessel: "", voyage: "" } : {}), ...(AIR.includes(type) ? { flight: "" } : {}), ...(ROAD.includes(type) ? { plate: "" } : {}),
   });
   if (CERTIFICATE.includes(type)) Object.assign(e, { issuingBody: "", validUntil: "" });

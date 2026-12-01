@@ -154,10 +154,7 @@ export function docFields(type: DocType): Row[] {
       // (where the goods come in: the ports by sea, the airport by air, the border posts by land, the station of
       // destination by rail, a crossing's or one inland; by air Russia's one airport)
       { key: "pod", widget: "post", label: (c) => carried(c) === "land" ? BORDER_OF_ENTRY : carried(c) === "rail" ? ENTRY_UI.stationOfDestination : carried(c) === "air" ? ENTRY_UI.arrivesAt : ENTRY_UI.dischargedAt, read: "pod",
-        // (by road the border post the file arrives at: a CMR names where the goods are delivered, rarely the post they
-        // enter by, so the form starts from the file's own)
-        start: (c) => { const own = c.s?.post ? POSTS[c.s.post] : undefined; if (own && own.mode === "land" && carried(c) === "land") return own.name.en;
-          const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
+        start: () => { const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
     if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }));
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }));

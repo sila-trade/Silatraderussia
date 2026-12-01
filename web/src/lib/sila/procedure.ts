@@ -243,7 +243,7 @@ export function prepareBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   if (!inForce(st, s.importer, a.org)) return [...out, NOT_APPOINTED];
   if (declStage(s) !== "not_ready") return [...out, blocker("already_prepared", "The declaration is already prepared", "Декларация уже подготовлена")];
   for (const it of s.checklist) {
-    const owner = short(st, it.owner, { en: "its sender", ru: "его отправитель" }), n = out.length;
+    const owner = short(st, it.owner, { en: "its sender", ru: "его отправитель" }), n = out.length, named = lowerFirstRu(ruOf(it.label));
     // only what the broker declares from: a document it has no use for (the letter of credit, the bank's papers) never
     // holds it up, nor a bank's refusal of a document in the seller's presentation (the sale's matter, not customs')
     if (it.owner !== a.org && !usersOf(st, s, it.type).includes(a.org)) continue;
@@ -254,13 +254,13 @@ export function prepareBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     // approval waits for it, beforeGoods)
     if (it.type === "DO" && !sentBack(it)) continue;
     if (refusingBank(it) && sentBack(it)) continue;
-    if (sentBack(it)) out.push(flag("correction", `The ${lower(it.label.en)} was sent back for correction (${owner.en})`, `Документ «${ruOf(it.label)}» возвращен на исправление (${ruOf(owner)})`));
+    if (sentBack(it)) out.push(flag("correction", `The ${lower(it.label.en)} was sent back for correction (${owner.en})`, `Документ «${named}» возвращен на исправление (${ruOf(owner)})`));
     else if (gateOf(it) === "release" || fromFiling(it)) continue; // follows the declaration, outside Sila (files from before)
     else if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) out.push(flag("not_released", `The ${lower(it.label.en)} is in, with ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} to send to you`,
       renderBi(msg("wentAhead.record.withImporter", { doc: { text: it.label, noun: true }, importer: { org: s.importer }, to: { org: a.org } }), { st, s }),
-      `Документ «${lowerFirstRu(ruOf(it.label))}» получен, его вам направит ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))}`));
-    else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `Документ «${ruOf(it.label)}» ждет, пока ${ruOf(owner)} подтвердит прочитанное Sila`));
-    else if (!rowChecked(it)) out.push(flag("missing", `The ${lower(it.label.en)} isn't in yet (${owner.en})`, `Документа «${ruOf(it.label)}» еще нет (${ruOf(owner)})`));
+      `Документ «${named}» получен, его вам направит ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))}`));
+    else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `Документ «${named}» ждет, пока ${ruOf(owner)} подтвердит прочитанное Sila`));
+    else if (!rowChecked(it)) out.push(flag("missing", `The ${lower(it.label.en)} isn't in yet (${owner.en})`, `Документа «${named}» еще нет (${ruOf(owner)})`));
     for (const x of out.slice(n)) x.on = it.key;
   }
   // a check on the credit is the sale's and its banks' (it never holds up, or reaches, the declaration), and the broker
