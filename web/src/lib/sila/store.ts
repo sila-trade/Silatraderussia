@@ -25,6 +25,8 @@ export { AGENT, byLink, eblReady, messagesBetween, onBoardYet, noticesFor, unrea
 if (LIVE) setEnv({ fabricate: false, partial: true });
 
 const KEY = "sila_state";
+// what this build seeds the demo from (next.config.ts): a browser holding a demo seeded from anything else reseeds
+const SEED_PRINT = process.env.NEXT_PUBLIC_SEED_PRINT ?? "";
 const EVT = "sila-state";
 
 let state: State | null = null;
@@ -51,10 +53,10 @@ function load(): State {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as State;
-      if (s.v === VERSION) return (state = withAccounts(s));
+      if (s.v === VERSION && (s.print ?? "") === SEED_PRINT) return (state = withAccounts(s));
     }
   } catch { /* storage blocked or corrupt: reseed */ }
-  state = withAccounts(seed());
+  state = withAccounts({ ...seed(), print: SEED_PRINT });
   persist();
   return state;
 }
@@ -180,7 +182,7 @@ export async function showScene(prep?: (st: State) => void) {
 
 export function resetDemo() {
   if (transport) return;
-  state = withAccounts(seed());
+  state = withAccounts({ ...seed(), print: SEED_PRINT });
   persist();
   emit();
 }

@@ -1327,6 +1327,8 @@ export type AuditEntry = { id?: string; at: string; who: Bi; what: Bi; ws: Ws; o
 
 export type State = {
   v: number;
+  /** the demo: the build fingerprint of what its data was seeded from (next.config.ts); a browser holding another reseeds */
+  print?: string;
   seededAt: string;
   orgs: Record<string, Org>;
   people: Record<string, Person>;
