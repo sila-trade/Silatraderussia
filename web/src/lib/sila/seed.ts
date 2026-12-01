@@ -84,7 +84,7 @@ const PEOPLE: Person[] = [
   { id: "p-ilebedev", org: "rpn", name: b("Igor Lebedev", "Игорь Лебедев"), role: b("Sanitary and quarantine inspector", "Специалист санитарно-карантинного контроля"), email: "i.lebedev@rpn.example" },
   { id: "p-grigorieva", org: "sila", name: b("Anna Grigorieva", "Анна Григорьева"), role: b("Reviewer", "Проверяющий"), admin: true, email: "a.grigorieva@sila.ru" },
   { id: "p-tarasov", org: "sila", name: b("Ilya Tarasov", "Илья Тарасов"), role: b("Rules editor", "Редактор правил"), email: "i.tarasov@sila.ru" },
-  { id: "p-romanova", org: "severny", name: b("Svetlana Romanova", "Светлана Романова"), role: b("Trade finance", "Торговое финансирование"), admin: true, email: "s.romanova@sevkapbank.ru" },
+  { id: "p-romanova", org: "severny", name: b("Svetlana Romanova", "Светлана Романова"), role: b("Trade finance manager", "Менеджер по торговому финансированию"), admin: true, email: "s.romanova@sevkapbank.ru" },
 ];
 
 type L = Omit<Line, "value"> & { value?: number };
