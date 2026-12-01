@@ -5,7 +5,8 @@
 //  1 LED panel lights from Ningbo Everbright Lighting by sea to Saint Petersburg, CIF, open account, a sea waybill;
 //    the line's agent, Нева Шиппинг, issues the delivery order;
 //  2 polyethylene made in the UAE, sold by Jebel Ali Distribution FZE, by sea to Saint Petersburg, CIF, a letter of credit
-//    from АКБ «Северный капитал», a paper bill of lading from Pearl Eurasia Line, a certificate of origin on form EAE;
+//    from АКБ «Северный капитал», a paper bill of lading from Pearl Eurasia Line; no certificate of origin: the EAEU–UAE
+//    schedule lowers no duty on these codes, so Sila asks none (catalog.ts O-COO-AE, fta);
 //  3 LED bulbs from Ningbo Everbright Lighting, FOB Ningbo, paid in advance, booked by the importer's forwarder
 //    Северный путь Логистик on its own house bill; the forwarder issues the delivery order.
 // Nothing is planted: each set is consistent, so every check passes and each run goes through to release.
@@ -36,7 +37,7 @@ const REGS = "ТР ТС 004/2011 «О безопасности низковол�
 // ------------------------------------------------------------------ the parties
 
 const NINGBO = { name: "Ningbo Everbright Lighting Co., Ltd.", addr: ["No. 88 Mingzhou Road, Beilun District", "Ningbo, Zhejiang, China"], email: "export@everbright-light.cn", color: "#1d5c8a", bank: "Bank of China, Ningbo Branch", swift: "BKCHCNBJ92A", account: "3578 5812 0461 9902" };
-const JEBEL = { name: "Jebel Ali Distribution FZE", addr: ["Plot S30215, Jebel Ali Free Zone South", "Dubai, United Arab Emirates"], email: "shipping@jadist.ae", color: "#7a4a12", bank: "Emirates NBD Bank PJSC, Jebel Ali Branch", swift: "EBILAEAD", account: "AE07 0260 0010 1512 3456 701" };
+const JEBEL = { name: "Jebel Ali Distribution FZE", addr: ["Plot S30215, Jebel Ali Free Zone South", "Dubai, United Arab Emirates"], email: "shipping@jadist.ae", color: "#7a4a12", bank: "Emirates NBD Bank PJSC, Jebel Ali Branch", swift: "EBILAEAD", account: "AE69 0260 0010 1512 3456 701" };
 const PEARL = { name: "Pearl Eurasia Line", addr: ["Port Rashid, Building 4", "Dubai, United Arab Emirates"], color: "#17496b", email: "ebl@pearleurasia.ae" };
 const NEVA = { name: "ООО «Нева Шиппинг Эйдженси»", en: "Nevsky Shipping Agency LLC", addr: ["Межевой канал, д. 5, Санкт-Петербург, Россия"], color: "#24506b", email: "do@nevsky-agency.ru" };
 const SEVPUT = { name: "Severny Put Logistics LLC", ru: "ООО «Северный путь Логистик»", addr: ["Ligovsky pr., 50, lit. E", "Saint Petersburg, Russia"], color: "#2b5d5d", email: "air@sevput-logistics.ru" };
@@ -57,18 +58,18 @@ const S1 = {
 S1.payment = "Open account: 100 % within 60 days of the date of the bill of lading, by bank transfer to the seller's account.";
 
 const S2 = {
-  key: "2-polietilen-more-akkreditiv-konosament", title: "2. Полиэтилен из ОАЭ морем в Санкт-Петербург, CIF, аккредитив, бумажный коносамент, сертификат EAE", goods: "полиэтилен в первичных формах",
+  key: "2-polietilen-more-akkreditiv-konosament", title: "2. Полиэтилен из ОАЭ морем в Санкт-Петербург, CIF, аккредитив, бумажный коносамент", goods: "полиэтилен в первичных формах",
   supplier: JEBEL, supplierCode: "JAD", n: "02", signer: "Rashid Khan", carrier: PEARL, originName: "United Arab Emirates", producer: { name: "Ruwais Polymers LLC", addr: ["Ruwais Industrial Area", "Abu Dhabi, United Arab Emirates"] },
   insurer: { name: "Gulf Marine Underwriters P.J.S.C.", addr: ["Sheikh Zayed Road, Tower 2", "Dubai, United Arab Emirates"], color: "#1f4f7a" },
   incoterm: "CIF", place: "Saint Petersburg", currency: "USD", pol: "Jebel Ali (AEJEA)", pod: "Saint Petersburg (RULED)",
   vessel: "PEARL MERIDIAN", voyage: "2652N", containers: [container("PELU", "265210"), container("PELU", "265226")], seals: ["PL5521001", "PL5521002"], bl: "PELJEA26052210",
-  proformaNo: "JAD-PI-26-0522", invoiceNo: "JAD-INV-26-0522", plNo: "JAD-PL-26-0522", insNo: "GMU-MC-26-052219", lc: "SKB-ILC-26-001842", doNo: "НШ-ДО-26-0522", cooNo: "EAE-AE-26-0052219",
+  proformaNo: "JAD-PI-26-0522", invoiceNo: "JAD-INV-26-0522", plNo: "JAD-PL-26-0522", insNo: "GMU-MC-26-052219", lc: "SKB-ILC-26-001842", doNo: "НШ-ДО-26-0522",
   marks: "GORIZONT / SPB / JAD-0522 / 1-1980",
   lines: [
     { desc: "Linear low density polyethylene (LLDPE), film grade, MFI 1.0, in 25 kg bags", ru: "полиэтилен линейный низкой плотности, пленочная марка, в мешках по 25 кг", hs: "3901101000", unit: "kg", qty: 24750, price: 1.15, packages: 990, net: 24750, gross: 24950, origin: "AE" },
     { desc: "High density polyethylene (HDPE), blow moulding grade, in 25 kg bags", ru: "полиэтилен высокой плотности, выдувная марка, в мешках по 25 кг", hs: "3901209009", unit: "kg", qty: 24750, price: 1.21, packages: 990, net: 24750, gross: 24950, origin: "AE" },
   ],
-  dates: { pi: D(-30), lc: D(-25), inv: D(-14), coo: D(-14), ins: D(-14), bl: D(-13), eta: D(0), do: D(0) },
+  dates: { pi: D(-30), lc: D(-25), inv: D(-14), ins: D(-14), bl: D(-13), eta: D(0), do: D(0) },
 };
 S2.lcAmount = Math.ceil((total(S2) * 1.05) / 100) * 100;
 S2.payment = `Irrevocable documentary credit to be opened by ${ISSUING.name}, available by payment at sight against the documents it calls for.`;
@@ -85,6 +86,23 @@ const S3 = {
   dates: { pi: D(-24), pay: D(-21), inv: D(-12), bl: D(-11), fi: D(-10), eta: D(0), do: D(0) },
 };
 S3.payment = "Advance payment: 100 % of the proforma invoice before shipment, by bank transfer to the seller's account.";
+S2.demandRef = "SKB-PD-26-0522";
+S3.payRef = "SKB-MT103-26-06513";
+
+// The broker account's set (PACK_SET=broker, the owner, 1 December): the same three shipments under numbers of their
+// own, its documents never the user account's (Sila flags one document on two shipments): every number, container
+// (its check digit made again), seal, certificate, the credit and the payment references.
+const BROKER_SET = (process.env.PACK_SET ?? "user") === "broker";
+if (BROKER_SET) {
+  const swap = (v, pairs) => pairs.reduce((t, [a, b]) => t.split(a).join(b), v);
+  const renumber = (f, pairs) => { for (const k of Object.keys(f)) { const v = f[k]; if (typeof v === "string") f[k] = swap(v, pairs); else if (Array.isArray(v) && v.every((x) => typeof x === "string")) f[k] = v.map((x) => swap(x, pairs)); } };
+  renumber(S1, [["06114", "07114"], ["0611", "0711"], ["PELNGB26047118", "PELNGB26057118"], ["PL4471182", "PL4471282"]]);
+  Object.assign(S1, { n: "11", containers: [container("PELU", "274711")] });
+  renumber(S2, [["052219", "062219"], ["0522", "0622"], ["PELJEA26052210", "PELJEA26062210"], ["PL5521", "PL5621"], ["SKB-ILC-26-001842", "SKB-ILC-26-001907"]]);
+  Object.assign(S2, { n: "12", containers: [container("PELU", "275210"), container("PELU", "275226")] });
+  renumber(S3, [["06513", "07513"], ["06512", "07512"], ["0651", "0751"], ["SP2651301", "SP2751301"]]);
+  Object.assign(S3, { n: "13", containers: [container("SPLU", "275130")] });
+}
 
 // ------------------------------------------------------------------ the documents the base pack has no builder for
 
@@ -94,15 +112,6 @@ function insuranceOf(f) {
     parties: [{ label: "Assured", lines: [f.supplier.name] }, { label: "Claims payable to", lines: [`${IMP.en}, or order`] }],
     blocks: [{ text: `${f.lines.map((l) => l.desc).join("; ")}, ${num(sum(f.lines, "packages"), 0)} packages, per ${f.vessel} / ${f.voyage}, ${f.pol} to ${f.pod}, warehouse to warehouse. Invoice ${f.invoiceNo}, 110 % of the CIF value.` }],
     signer: { name: "Marine Cargo Department", role: f.insurer.name }, place: f.insurer.addr.at(-1), date: f.dates.ins, stamp: { text: `${f.insurer.name.toUpperCase()} · INSURED` } };
-}
-function cooEae(f) {
-  return { issuer: { name: "Ministry of Economy, United Arab Emirates", lines: ["Certificates of Origin Department", "Dubai, United Arab Emirates"], color: "#7a1c1c" },
-    title: "Certificate of Origin, Form EAE", subtitle: "Agreement on Economic Partnership between the Eurasian Economic Union and the United Arab Emirates",
-    meta: [["Reference No.", f.cooNo], ["Issued", enDay(f.dates.coo)], ["Country of origin", "United Arab Emirates"], ["Importing country", "Russian Federation"]],
-    parties: [{ label: "1. Exporter", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "2. Consignee", lines: pty(IMP) }, { label: "3. Producer", lines: [f.producer.name, ...f.producer.addr] }],
-    table: { cols: [["Marks"], ["Description"], ["HS code"], ["Origin criterion"], ["Quantity", "r"], ["Invoice"]], rows: f.lines.map((l) => [f.marks, l.desc, l.hs.slice(0, 6), "PSR", `${num(l.qty, 0)} kg`, `${f.invoiceNo}, ${enDay(f.dates.inv)}`]) },
-    cert: "It is hereby certified, on the basis of control carried out, that the declaration by the exporter is correct.",
-    signer: { name: "Authorised officer", role: "Ministry of Economy" }, place: "Dubai", date: f.dates.coo, stamp: { text: "MINISTRY OF ECONOMY · UAE · CERTIFIED", color: "#7a1c1c" } };
 }
 /** The delivery order: by the line's agent at the port, or by a forwarder in Russia for its own house bill. */
 function deliveryOrderOf(f, by) {
@@ -118,7 +127,7 @@ function deliveryOrderOf(f, by) {
 function seaCredit(f) {
   const c = credit(f);
   const rows = c.table.rows.flatMap((r) => r[0].startsWith("44A") ? [["44E Port of loading", f.pol]] : r[0].startsWith("44B") ? [["44F Port of discharge", f.pod]]
-    : r[0].startsWith("46A") ? [["46A Documents required", `Signed commercial invoice in 3 originals stating the credit number; packing list in 3 originals; certificate of origin on form EAE issued by the authorised body of the United Arab Emirates; insurance certificate for 110 % of the CIF value, blank endorsed; full set of clean on board bills of lading made out to the order of ${ISSUING.name}, notify the applicant, marked freight prepaid`]]
+    : r[0].startsWith("46A") ? [["46A Documents required", `Signed commercial invoice in 3 originals stating the credit number; packing list in 3 originals; insurance certificate for 110 % of the CIF value, blank endorsed; full set of clean on board bills of lading made out to the order of ${ISSUING.name}, notify the applicant, marked freight prepaid`]]
     : [r]);
   return { ...c, table: { ...c.table, rows } };
 }
@@ -138,16 +147,15 @@ const docs2 = [
   ["02 Аккредитив (банк).pdf", seaCredit(S2)],
   ["03 Commercial invoice.pdf", ownInvoice(S2, { credit: S2.lc })],
   ["04 Packing list.pdf", packingList(S2)],
-  ["05 Certificate of origin EAE.pdf", cooEae(S2)],
-  ["06 Insurance certificate.pdf", insuranceOf(S2)],
-  ["07 Bill of lading (Pearl Eurasia Line).pdf", seaDoc(S2, { kind: "Bill of Lading", consignee: [`To the order of ${ISSUING.name}`], containers: S2.containers, seals: S2.seals })],
-  ["08 Требование об оплате (банк).pdf", bankDemand(S2, { ref: S2.lc, own: "SKB-PD-26-0522" })],
-  ["09 Внешнеторговый контракт.pdf", ownContract(S2)],
-  ["10 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S2, NEVA)],
+  ["05 Insurance certificate.pdf", insuranceOf(S2)],
+  ["06 Bill of lading (Pearl Eurasia Line).pdf", seaDoc(S2, { kind: "Bill of Lading", consignee: [`To the order of ${ISSUING.name}`], containers: S2.containers, seals: S2.seals })],
+  ["07 Требование об оплате (банк).pdf", bankDemand(S2, { ref: S2.lc, own: S2.demandRef })],
+  ["08 Внешнеторговый контракт.pdf", ownContract(S2)],
+  ["09 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S2, NEVA)],
 ];
 const docs3 = [
   ["01 Proforma invoice.pdf", proforma(S3)],
-  ["02 Платежное поручение (SWIFT MT103).pdf", as(transfer(S3), { meta: [["Reference", "SKB-MT103-26-06513"], ...transfer(S3).meta.slice(1)], place: "Moscow", stamp: { text: "SEVERNY KAPITAL BANK · EXECUTED" } })],
+  ["02 Платежное поручение (SWIFT MT103).pdf", as(transfer(S3), { meta: [["Reference", S3.payRef], ...transfer(S3).meta.slice(1)], place: "Moscow", stamp: { text: "SEVERNY KAPITAL BANK · EXECUTED" } })],
   ["03 Commercial invoice.pdf", ownInvoice(S3)],
   ["04 Packing list.pdf", packingList(S3)],
   ["05 House bill of lading (Северный путь Логистик).pdf", as(seaDoc(S3, { kind: "House Bill of Lading", consignee: pty(IMP), containers: S3.containers, seals: S3.seals }), { signer: { name: "As carrier", role: SEVPUT.name }, place: "Ningbo" })],
@@ -186,17 +194,34 @@ const shipments = [
   ] } },
   { key: S2.key, docs: docs2, select: { title: S2.title, sub: `${S2.supplier.name} → ${IMP.name}. Полиэтилен производства ОАЭ (${S2.producer.name}). ${pk(sum(S2.lines, "packages"))}, ${S2.currency} ${ruNum(total(S2))}, аккредитив ${S2.lc} на ${S2.currency} ${ruNum(S2.lcAmount)}.`, sections: [
     { heading: importerAs, rows: deal(S2, { sup: "ОАЭ", pay: "Аккредитив", books: "Перевозку бронирует поставщик", doc: "Бумажный коносамент" }) },
-    { heading: "Что Sila спросит позже", rows: [["Банк-эмитент", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S2), ["Аккредитив (выпускает банк)", `${S2.lc}, ${S2.currency} ${ruNum(S2.lcAmount)}, по проформе ${S2.proformaNo}`], ["Сертификат о происхождении формы EAE", `${S2.cooNo}: тарифная преференция по соглашению ЕАЭС — ОАЭ`], ["Коносамент", `${S2.bl}, ${S2.vessel} / ${S2.voyage}, приказу ${ISSUING.name}, контейнеры ${S2.containers.join(", ")}; морской агент — Нева Шиппинг`]] },
-    { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс с номером аккредитива, 04 упаковочный лист, 05 сертификат EAE, 06 страховой сертификат"], [ISSUING.ru, "02 аккредитив; проверяет представленные документы; 08 требование об оплате импортеру"], [PEARL.name, "07 коносамент (кто направит: «Судоходная линия»; в форме — 3 оригинала и морской агент Нева Шиппинг)"], [IMP.name, "09 контракт"], [NEVA.name, "10 деливери-ордер, после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
-    { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: инвойс в пределах суммы аккредитива и с его номером, коносамент приказу банка, вес и места совпадают, сертификат EAE на инвойс"], ["Преференция", "Сертификат EAE принят, но по 3901 20 900 9 график соглашения с ОАЭ ставку не снижает: 6,5 % по ЕТТ; 3901 10 100 0 — 0 % по ЕТТ"], ["Порядок", `Документы представляются в банк, банк их проверяет и выдает импортеру против оплаты. ${after}`]] },
+    { heading: "Что Sila спросит позже", rows: [["Банк-эмитент", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S2), ["Аккредитив (выпускает банк)", `${S2.lc}, ${S2.currency} ${ruNum(S2.lcAmount)}, по проформе ${S2.proformaNo}`], ["Коносамент", `${S2.bl}, ${S2.vessel} / ${S2.voyage}, приказу ${ISSUING.name}, контейнеры ${S2.containers.join(", ")}; морской агент — Нева Шиппинг`]] },
+    { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс с номером аккредитива, 04 упаковочный лист, 05 страховой сертификат"], [ISSUING.ru, "02 аккредитив; проверяет представленные документы; 07 требование об оплате импортеру"], [PEARL.name, "06 коносамент (кто направит: «Судоходная линия»; в форме — 3 оригинала и морской агент Нева Шиппинг)"], [IMP.name, "08 контракт"], [NEVA.name, "09 деливери-ордер, после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
+    { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: инвойс в пределах суммы аккредитива и с его номером, коносамент приказу банка, вес и места совпадают"], ["Пошлина", "3901 10 100 0 — 0 %, 3901 20 900 9 — 6,5 % по ЕТТ; сертификат о происхождении Sila не запрашивает: график соглашения ЕАЭС — ОАЭ на эти коды пошлину не снижает"], ["Порядок", `Документы представляются в банк, банк их проверяет и выдает импортеру против оплаты. ${after}`]] },
   ] } },
   { key: S3.key, docs: docs3, select: { title: S3.title, sub: `${S3.supplier.name} → ${IMP.name}. ${pk(sum(S3.lines, "packages"))}, ${S3.currency} ${ruNum(total(S3))}, перевозку бронирует экспедитор импортера ${SEVPUT.ru}.`, sections: [
     { heading: importerAs, rows: deal(S3, { sup: "Китай", pay: "Предоплата", books: "Перевозку бронируете вы", more: [["Сделка", "Экспедитор", `${SEVPUT.ru} (${SEVPUT.email})`]] }) },
-    { heading: "Что Sila спросит позже", rows: [...lineRows(S3), ["Предоплата", `перечислена ${ruDay(S3.dates.pay)}, ${S3.currency} ${ruNum(total(S3))}, платежное поручение SKB-MT103-26-06513`], ["Домовой коносамент", `${S3.bl}, ${S3.vessel} / ${S3.voyage}, контейнер ${S3.containers[0]} / ${S3.seals[0]}`], ["Сертификат соответствия", `ЕАЭС RU С-${S3.certNo}`]] },
+    { heading: "Что Sila спросит позже", rows: [...lineRows(S3), ["Предоплата", `перечислена ${ruDay(S3.dates.pay)}, ${S3.currency} ${ruNum(total(S3))}, платежное поручение ${S3.payRef}`], ["Домовой коносамент", `${S3.bl}, ${S3.vessel} / ${S3.voyage}, контейнер ${S3.containers[0]} / ${S3.seals[0]}`], ["Сертификат соответствия", `ЕАЭС RU С-${S3.certNo}`]] },
     { heading: "Кто загружает какой файл", rows: [[S3.supplier.name, "01 проформа-инвойс, 03 инвойс, 04 упаковочный лист"], [IMP.name, "02 платежное поручение (при отметке предоплаты), 07 контракт, 08 сертификат соответствия"], [SEVPUT.ru, "05 домовой коносамент, 06 счет за фрахт, 09 деливери-ордер после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
     { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: инвойс равен проформе и оплате, места и вес совпадают с коносаментом, номер контейнера верен"], ["Порядок", after]] },
   ] } },
 ];
+
+// The broker account's set carries a planted defect in each shipment, beside its corrected copy, each caught by the check
+// its sheet names (as the owner's run packs do, scripts/packs/README.md; replayed in server/test/packs-broker.test.ts)
+const DEFECTS = BROKER_SET ? {
+  1: { at: "05 Sea waybill.pdf", bad: ["05 Sea waybill (ОШИБКА - вес брутто 3 570 кг).pdf", seaDoc({ ...S1, lines: S1.lines.map((l) => ({ ...l, gross: 3570 })) }, { kind: "Sea Waybill", consignee: pty(IMP), containers: S1.containers, seals: S1.seals })],
+    good: "05 Sea waybill (исправлено).pdf", check: ["Вес и места совпадают", "морская накладная указывает брутто 3 570 кг, упаковочный лист — 3 750 кг; линия направляет исправленную накладную"] },
+  2: { at: "03 Commercial invoice.pdf", bad: ["03 Commercial invoice (ОШИБКА - номер аккредитива с перестановкой цифр).pdf", ownInvoice(S2, { credit: S2.lc.replace(/(\d)(\d)$/, "$2$1") })],
+    good: "03 Commercial invoice (исправлено).pdf", check: ["Условия аккредитива", `инвойс ссылается на аккредитив ${S2.lc.replace(/(\d)(\d)$/, "$2$1")} вместо ${S2.lc} (UCP 600, ст. 14 (d)); поставщик направляет исправленный инвойс`] },
+  3: { at: "02 Платежное поручение (SWIFT MT103).pdf", bad: ["02 Платежное поручение (ОШИБКА - платеж на чужой счет).pdf", as(transfer({ ...S3, supplier: { ...S3.supplier, bank: "Golden Harbour Bank Ltd, Hong Kong", swift: "GHBKHKHH", account: "6012 0448 1937 5520" } }), { meta: [["Reference", S3.payRef], ...transfer(S3).meta.slice(1)], place: "Moscow", stamp: { text: "SEVERNY KAPITAL BANK · EXECUTED" } })],
+    good: "02 Платежное поручение (исправлено).pdf", check: ["Платеж поступил на счет, указанный в проформе-инвойсе", "предоплата ушла на счет 6012 0448 1937 5520 в Golden Harbour Bank, Гонконг (реквизиты из поддельного письма), а не на счет из проформы; импортер направляет подтверждение платежа на счет из проформы"] },
+} : {};
+for (const [n, d] of Object.entries(DEFECTS)) {
+  const sh = shipments[Number(n) - 1], i = sh.docs.findIndex(([name]) => name === d.at);
+  sh.docs.splice(i, 1, d.bad, [d.good, sh.docs[i][1]]);
+  const catchIt = sh.select.sections.find((x) => x.heading === "Что Sila должна выявить");
+  catchIt.rows = [[`Ошибка: ${d.check[0]}`, d.check[1]], ...catchIt.rows.map(([k, v]) => [k, k === "Перекрестные проверки" ? `${v}, кроме названной выше до исправленной копии` : v])];
+}
 
 const readme = `# Пакет для демо-аккаунтов: три поставки от начала до конца
 
@@ -213,15 +238,41 @@ ${S1.supplier.name}, CIF Санкт-Петербург, открытый сче�
 
 ## ${S2.title}
 
-${S2.supplier.name}, полиэтилен производства ОАЭ, CIF Санкт-Петербург, аккредитив ${ISSUING.ru}, бумажный коносамент ${PEARL.name}, сертификат о происхождении формы EAE.
+${S2.supplier.name}, полиэтилен производства ОАЭ, CIF Санкт-Петербург, аккредитив ${ISSUING.ru}, бумажный коносамент ${PEARL.name}; сертификат о происхождении не нужен: соглашение с ОАЭ пошлину на эти коды не снижает.
 
 ## ${S3.title}
 
 ${S3.supplier.name}, FOB Нинбо, предоплата, перевозка экспедитора импортера ${SEVPUT.ru} по домовому коносаменту; он же выдает деливери-ордер.
 `;
 
+const brokerReadme = `# Пакет для аккаунта broker: три поставки с ошибками и исправлениями
+
+Сайт: https://sila-ru.onrender.com, вход broker / broker. Это компании вашего аккаунта (его собственные, отдельно от
+аккаунта User): импортер ${IMP.name} (ИНН ${IMP.inn}, ОГРН ${IMP.ogrn}), таможенный представитель ${BROKER},
+поставщики ${NINGBO.name} и ${JEBEL.name}, линия ${PEARL.name} и ее агент ${NEVA.name}, экспедитор ${SEVPUT.ru},
+банк ${ISSUING.ru}; таможня — Балтийский таможенный пост.
+
+Номера ни одного документа не повторяют пакет аккаунта User. В каждой папке «00 Что выбрать.pdf»: ответы при открытии
+поставки, что Sila спросит позже, кто загружает какой файл и что Sila должна выявить. В каждой поставке одна ошибка:
+файл «(ОШИБКА - …)» загружается первым, Sila ее выявляет, затем загружается «(исправлено)».
+
+Даты: Sila не принимает документ с датой позже завтрашнего дня. Деливери-ордер выдается после прибытия: когда дойдете
+до него, в досье «Изменить даты» и укажите прибытие сегодняшним днем.
+
+Проверено: каждая поставка прогнана через правила Sila с этими ответами и документами (server/test/packs-broker.test.ts):
+каждая ошибка не проходит названную проверку, исправленная копия ее проходит, остальное не падает.
+
+${shipments.map((sh, i) => { const f = [S1, S2, S3][i], d = DEFECTS[i + 1]; return `## ${f.title}
+
+- **Товары:** ${f.lines.map((l) => `${l.ru} (${l.hs}), ${ruNum(l.qty, 0)} ${UNIT[l.unit]} × ${f.currency} ${ruNum(l.price)}`).join("; ")}. Итого ${f.currency} ${ruNum(total(f))}, ${f.incoterm} ${f.place === "Ningbo" ? "Нинбо" : "Санкт-Петербург"}.
+- **Перевозка:** ${pk(sum(f.lines, "packages"))}, брутто ${ruNum(sum(f.lines, "gross"), 0)} кг, ${f.vessel} / ${f.voyage}, контейнер${f.containers.length > 1 ? "ы" : ""} ${f.containers.join(", ")}; транспортный документ ${f.bl}.
+- **Ошибка:** ${d.check[1]}. Не проходит «${d.check[0]}». Направьте «${d.good}».`; }).join("\n\n")}
+
+Все документы вымышлены. Номера контейнеров содержат верные контрольные цифры.
+`;
+
 if (require.main === module) {
   const out = path.resolve(process.argv[2] ?? "demo-3");
-  writePack({ out, readme, shipments }).then((zip) => console.log(`written: ${out} and ${zip}`), (e) => { console.error(e.message); process.exit(1); });
+  writePack({ out, readme: BROKER_SET ? brokerReadme : readme, shipments }).then((zip) => console.log(`written: ${out} and ${zip}`), (e) => { console.error(e.message); process.exit(1); });
 }
-module.exports = { S1, S2, S3, shipments };
+module.exports = { S1, S2, S3, shipments, DEFECTS, IMP, ISSUING, NINGBO, JEBEL, SEVPUT, NEVA, PEARL };

@@ -328,6 +328,9 @@ for (const [k, ru] of Object.entries(RU_NUMBER) as [EntryKind, string][]) NUMBER
  * does, but its number is the declaration's, printed as the authority's form prints it, never the invoice's it lists:
  * "Certificate no." on R19's, D257). */
 const TYPE_NO: Partial<Record<DocType, RegExp>> = {
+  // (a bill of lading or a sea waybill printing its number under "No." alone at the head of its form, as the lines' own
+  // forms do beside "Vessel / voyage" and the ports: the live run read none and the sender typed it, demo-3 run, 1 December)
+  BL: either(NUMBER.transport, /^(no\.?|№)$/), SWB: either(NUMBER.transport, /^(no\.?|№)$/), HBL: either(NUMBER.transport, /^(no\.?|№)$/),
   // (a carrier's or a forwarder's freight invoice printing its number under "No." alone, "No. / Номер", as any paper
   // does: simulated runs, 29 November)
   FREIGHT: either(NUMBER.charges, /^(no\.?|номер|счет)$/),
@@ -1891,6 +1894,15 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // (an IBAN only, whole and proved: an account number of digits may wrap onto the line under it, the account rule's to join)
     const ac = /\b(?:iban|account|a\/c)(?:\s*(?:no\.?|number))?[:\s]+([A-Z]{2}\d{2}(?:\s?[A-Z0-9]{1,4}){2,8})(?![A-Za-z0-9])/i.exec(own);
     if (f && ac && asked("payAccount") && validIban(ac[1])) put("payAccount", ac[1].trim(), "checked", Math.min(0.95, f.conf));
+    // an account number of digits ending the bank's own line, "…, SWIFT BKCHCNBJ92A, account 3578 5812 0461 9902": read
+    // where the line under it doesn't run on with more figures (no check digits prove it, so as sure as the line's text;
+    // the live run read none and the sender typed it, demo-3 run, 1 December)
+    else if (f && asked("payAccount")) {
+      const dg = /\b(?:account|a\/c|acc\.?)(?:\s*(?:no\.?|number))?[:\s]+(\d[\d ]{5,32}\d)\s*$/i.exec(own);
+      const r = dg ? rows.findIndex((x) => x.cells.some((c) => c.s.includes(dg[1]))) : -1;
+      const runsOn = r >= 0 && /^\d[\d ]*$/.test(rows[r + 1]?.cells[0]?.s.trim() ?? "");
+      if (dg && !runsOn) put("payAccount", dg[1].trim(), wayOf(f, dg[1]), Math.min(0.85, f.conf));
+    }
   }
   if (asked("payAccount")) {
     // an IBAN, or its head where the box wraps it after the bank code ("RO49 BDOB"), or an account number of digits
