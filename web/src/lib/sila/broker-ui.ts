@@ -188,7 +188,6 @@ export const RELEASED_MARK_UI = {
 
 export const BROKER_DESK_UI = {
   appointmentWaitingForTheClient: b("Appointment waiting for the client's signature", "Назначение ожидает подписи клиента"),
-  arriving: b("Arriving", "Прибытие"),
   clients: b("Clients", "Клиенты"),
   clientsAppearHereWhenThey: b("Clients appear here when they appoint you.", "Клиенты появятся здесь после того, как назначат вас."),
   collecting: b("collecting", "сбор документов"),
@@ -198,6 +197,8 @@ export const BROKER_DESK_UI = {
   desk: b("Desk", "Рабочее место"),
   done: b("Done", "Готово"),
   due: b("Due", "Срок"),
+  // (the desk's first list on a phone: the files, as the importer's desk leads with its shipments; the owner, 1 December)
+  files: b("Files", "Досье"),
   inviteAClient: b("Invite a client", "Пригласить клиента"),
   itGetsALinkTo: b("It gets a link to register and appoint you.", "Он получит ссылку для регистрации и вашего назначения."),
   noClientsYet: b("No clients yet", "Клиентов пока нет"),

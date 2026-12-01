@@ -136,7 +136,7 @@ export function deskPage(me: Me, now: number): PageBlock[] {
     titles,
     // a broker's clients, one card each, the ones that need it first (broker/page.tsx ClientCards)
     { id: "clients", shown: broker },
-    { id: "arriving", shown: true, title: broker ? b("Arriving, all clients", "Прибытия, все клиенты") : carrier ? b("Your files, by arrival", "Ваши досье по прибытию") : importer ? b("Arriving", "Прибытие") : b("Your shipments, by arrival", "Ваши поставки по прибытию"),
+    { id: "arriving", shown: true, title: broker ? b("Files by arrival, all clients", "Досье по прибытию, все клиенты") : carrier ? b("Your files, by arrival", "Ваши досье по прибытию") : importer ? b("Arriving", "Прибытие") : b("Your shipments, by arrival", "Ваши поставки по прибытию"),
       rows: arriving, line: arriving.length ? undefined : b("Nothing on the way.", "В пути ничего нет.") },
     { id: "documents due", shown: true, title: b("Documents due", "Ожидаемые документы"), rows: due, line: due.length ? undefined : b("No documents due.", "Ожидаемых документов нет.") },
   ];

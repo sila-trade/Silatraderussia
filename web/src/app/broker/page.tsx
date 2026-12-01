@@ -23,16 +23,18 @@ import { BROKER_DESK_UI } from "@/lib/sila/broker-ui";
 import { UI } from "@/lib/sila/ui-words";
 
 /**
- * The broker's desk: one card per client, the ones that need the broker first. A card shows the client's open files
- * and what they still need; opening it goes to the client's profile, where the files are worked.
+ * The broker's desk: what needs the broker now, then its files by arrival, as every desk leads with its files; then one
+ * card per client, the ones that need the broker first (a card shows the client's open files and what they still need;
+ * opening it goes to the client's profile), and the documents due beside them.
  */
 export default function Desk() {
   const me = useMe();
   const say = useSay();
   const now = useNow();
   const [inviting, setInviting] = useState(false);
-  // on a phone the three lists take turns; on a wide screen they sit side by side
-  const [view, setView] = useState<"clients" | "arriving" | "due">("clients");
+  // on a phone the three lists take turns, the files first (the owner, 1 December: "shipments like we always had", not
+  // the clients); on a wide screen the files and the clients stand in the main column, the documents due beside them
+  const [view, setView] = useState<"files" | "due" | "clients">("files");
   const [inv, setInv] = useState({ name: "", email: "" });
   const [sent, setSent] = useState<{ org: string; name: string } | null>(null);
   const close = () => { setInviting(false); setSent(null); setInv({ name: "", email: "" }); };
@@ -70,11 +72,12 @@ export default function Desk() {
           {needs && <NeedsYou me={me} block={needs} />}
           <div className="xl:hidden">
             <TabBar label={say(BROKER_DESK_UI.desk)} value={view} onChange={setView} items={[
-              { value: "clients", label: say(BROKER_DESK_UI.clients), count: clients.length },
-              { value: "arriving", label: say(BROKER_DESK_UI.arriving), count: live.length || undefined },
+              { value: "files", label: say(BROKER_DESK_UI.files), count: live.length || undefined },
               { value: "due", label: say(BROKER_DESK_UI.due), count: dueCount || undefined },
+              { value: "clients", label: say(BROKER_DESK_UI.clients), count: clients.length },
             ]} />
           </div>
+          {arriving && <div className={cx(view !== "files" && "max-xl:hidden")}><Arriving me={me} block={arriving} /></div>}
           <section className={cx(view !== "clients" && "max-xl:hidden")}>
             <h2 className="mb-3 text-[15px] font-semibold max-xl:sr-only">{say(BROKER_DESK_UI.clients)}</h2>
             {clients.length === 0 ? <Card><Empty icon="queue" title={say(BROKER_DESK_UI.noClientsYet)} sub={say(BROKER_DESK_UI.clientsAppearHereWhenThey)} /></Card> : (
@@ -83,7 +86,6 @@ export default function Desk() {
           </section>
         </div>
         <div className="space-y-6">
-          {arriving && <div className={cx(view !== "arriving" && "max-xl:hidden")}><Arriving me={me} block={arriving} /></div>}
           {due && <div className={cx(view !== "due" && "max-xl:hidden")}><DueSoon me={me} block={due} /></div>}
         </div>
       </div>
@@ -168,7 +170,8 @@ function ClientCards({ me, clients }: { me: Me; clients: Client[] }) {
   const say = useSay();
   const [q, setQ] = useState("");
   const listed = clients.filter((c) => { const o = me.st.orgs[c.id]; return found(q, o?.name, o?.short, o?.email, ...Object.values(o?.ids ?? {})); });
-  const { shown, top, pager } = usePages(listed, `${clients.length}|${q}`, true, 2);
+  // (as many cards as fit, never fewer than any list's ten: on a phone the desk showed its three clients two a page)
+  const { shown, top, pager } = usePages(listed, `${clients.length}|${q}`, true);
   return (
     <>
       <div className="mb-3"><SearchBox value={q} onChange={setQ} placeholder={say(BROKER_DESK_UI.searchByClientNameE)} /></div>

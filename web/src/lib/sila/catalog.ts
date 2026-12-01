@@ -269,6 +269,11 @@ export const MODE_WAY: Record<Mode, Bi> = { sea: b("by sea", "морем"), air:
 export const AGENT_NAME: Record<"sea" | "air", Bi> = { sea: modeTerms("sea").theAgent, air: modeTerms("air").theAgent };
 // (an airline's cargo agent was asked for a delivery order at the airport, as in the Gulf: 29 November)
 export const hasAgent = (m: Mode): m is "sea" => m === "sea";
+/** The agent at arrival is still to be named on this file: none is, or the line stands in for it, asked for the delivery
+ * order on the request for its bill until the bill names its agent at the port (actions.ts askLine). The bill's form
+ * offers the agent while it is (demo-3 run, 1 December: a line's bill named no agent, so the line had to issue the
+ * delivery order its agent at the port issues). */
+export const agentToName = (s: Pick<Shipment, "mode" | "agent" | "line">): boolean => hasAgent(s.mode) && (!s.agent || s.agent === s.line);
 /** Goods carried overland, by road or rail: the carrier hands them to the consignee its consignment note names, the
  * truck at the border or the station of destination (CMR art. 13; СМГС ст. 26), on the bank's release where a bank is
  * the consignee. No delivery order, no agent at arrival. */

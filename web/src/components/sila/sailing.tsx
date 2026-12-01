@@ -1,6 +1,6 @@
 "use client";
 import { homeDay, homeStart } from "@/lib/format";
-import { billOn, hasAgent } from "@/lib/sila/catalog";
+import { agentToName, billOn } from "@/lib/sila/catalog";
 import { agentFieldFor, departedField } from "@/lib/sila/mode-words";
 import { addDays, DAY, houseBillExpected } from "@/lib/sila/engine";
 export { readContainers } from "@/lib/sila/engine";
@@ -72,7 +72,7 @@ export function SailingFields({ s, me, value, onChange, containers = true, issue
           <p className="mt-1 text-[12px] text-faint">{say(T_SAILING_UI.theImporterReturnsEachOne)}</p>
         </div>
       )}
-      {hasAgent(s.mode) && !s.agent && (
+      {agentToName(s) && (
         <div className="sm:col-span-2">
           <AgentPicker id="sail-agent" mode={s.mode} s={s} issuer={issuer} value={value.agent} onChange={(agent) => onChange({ ...value, agent })} st={me.st} title={((f) => tx(f.en, f.ru))(agentFieldFor(s.mode, houseBillExpected(me.st, s)))} />
         </div>

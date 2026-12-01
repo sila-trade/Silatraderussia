@@ -81,8 +81,8 @@ export const billAtBank = (st: St, s: Shipment): Blocker[] => {
       ? `${bank.en} returned the documents to ${seller.en} unpaid, the original bills of lading with them: the delivery order is issued against one handed in`
       : `${bank.en} released the documents to another party on ${owns(seller.en)} instruction, the original bills of lading with them: the delivery order is issued against one handed in`,
       w.ended === "returned"
-        ? `${ruOf(bank)}: документы вместе с оригиналами коносаментов возвращены компании ${ruOf(seller)} без оплаты; деливери-ордер выдается против сданного оригинала`
-        : `${ruOf(bank)}: документы вместе с оригиналами коносаментов выданы другой стороне по поручению компании ${ruOf(seller)}; деливери-ордер выдается против сданного оригинала`)];
+        ? `${ruOf(bank)}: документы вместе с оригиналами коносамента возвращены компании ${ruOf(seller)} без оплаты; деливери-ордер выдается против сданного оригинала`
+        : `${ruOf(bank)}: документы вместе с оригиналами коносамента выданы другой стороне по поручению компании ${ruOf(seller)}; деливери-ордер выдается против сданного оригинала`)];
   }
   const how = w.ask === "settle" ? { en: "settles under the credit", ru: "производит расчет по аккредитиву" } : w.ask === "accept" ? { en: "accepts the draft", ru: "акцептует тратту" } : { en: "pays for the documents", ru: "оплачивает документы" };
   return [flag("bill_at_bank", `The original bills of lading are with ${bank.en} until ${imp.en} ${how.en}: the delivery order is issued against one handed in, or against the bank's shipping guarantee`, `Оригиналы коносамента находятся в ${ruOf(bank)}, пока ${ruOf(imp)} ${ruOf(how)}: деливери-ордер выдается против сданного оригинала или против банковской гарантии`)];

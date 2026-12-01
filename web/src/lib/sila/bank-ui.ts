@@ -225,7 +225,7 @@ export const BANK_SET_UI = {
 } as const;
 
 export const BILLS_IN_UI = {
-  recordTheOriginalBillsOf: b("Record the original bills of lading received", "Отметить получение оригиналов коносаментов"),
+  recordTheOriginalBillsOf: b("Record the original bills of lading received", "Отметить получение оригиналов коносамента"),
   recordThemReceived: b("Record them received", "Отметить получение"),
 } as const;
 

@@ -18,7 +18,7 @@ const P = require("./ru-01-05.cjs");
 // the demo's importer and its bank, in place of the base pack's (its builders read these two objects)
 Object.assign(P.IMP, { name: "ООО «Горизонт Трейд»", en: "Gorizont Trade LLC", addr: ["ул. Профсоюзная, д. 56, офис 412", "Москва, Россия"], inn: "7714052367", ogrn: "1187746512348", color: "#1f5f8b", bank: "АО АКБ «Северный капитал»", bic: "SEVKRUMM" });
 Object.assign(P.ISSUING, { name: "Severny Kapital Bank JSC", ru: "АО АКБ «Северный капитал»", addr: ["Novinsky bulvar, 8", "Moscow, Russia"], color: "#123f7a", bic: "SEVKRUMM", email: "s.romanova@sevkapbank.ru" });
-const { IMP, ISSUING, D, pty, money, total, proforma, invoice, packingList, seaDoc, freightInvoice, contract, doconf, cert, bankDemand, transfer, credit, pk } = P;
+const { IMP, ISSUING, D, pty, money, total, proforma, invoice, packingList, seaDoc, freightInvoice, contract, cert, bankDemand, transfer, credit, pk } = P;
 const BROKER = "ООО «ВЭД Партнер»";
 const SIGNER = { name: "Е. С. Соколова", role: "Генеральный директор · General Director" };
 
@@ -29,7 +29,9 @@ const contractNo = (f) => `ГТ-${f.supplierCode}/26-${f.n}`;
 const ownContract = (f) => { const c = contract(f); return as(c, { meta: [["No. / №", contractNo(f)], ...c.meta.slice(1)], signer: SIGNER, place: "Moscow · Москва" }); };
 const ownInvoice = (f, o) => { const v = invoice(f, o); return as(v, { meta2: [["Contract / Контракт №", contractNo(f)], ...v.meta2.slice(1)] }); };
 const ownCert = (f, o) => as(cert(f, o), {});
-const ownDoconf = (f, o) => as(doconf(f, o), { signer: { name: "Е. С. Соколова", role: "Генеральный директор" }, place: "Москва" });
+// (one certificate for the lamps' regulations: the platform's rows for 9405 and 8539 52 ask a certificate under 004/2011,
+// 020/2011 and 048/2019; 037/2016's declaration may be replaced by certification, as the applicant chooses)
+const REGS = "ТР ТС 004/2011 «О безопасности низковольтного оборудования»; ТР ТС 020/2011 «Электромагнитная совместимость технических средств»; ТР ЕАЭС 037/2016 «Об ограничении применения опасных веществ в изделиях электротехники и радиоэлектроники»; ТР ЕАЭС 048/2019 «О требованиях к энергетической эффективности энергопотребляющих устройств»";
 
 // ------------------------------------------------------------------ the parties
 
@@ -77,7 +79,7 @@ const S3 = {
   supplier: NINGBO, supplierCode: "NEL", n: "03", signer: "Chen Wei", carrier: SEVPUT, forwarder: SEVPUT,
   incoterm: "FOB", place: "Ningbo", currency: "USD", pol: "Ningbo (CNNGB)", pod: "Saint Petersburg (RULED)",
   vessel: "PEARL HORIZON", voyage: "2651W", containers: [container("SPLU", "265130")], seals: ["SP2651301"], bl: "SPL-HBL-26-0651", freight: 2850,
-  proformaNo: "NEL-PI-26-0651", invoiceNo: "NEL-INV-26-0651", plNo: "NEL-PL-26-0651", doNo: "СПЛ-ДО-26-0651", doconfNo: "CN.РА05.В.06512/26",
+  proformaNo: "NEL-PI-26-0651", invoiceNo: "NEL-INV-26-0651", plNo: "NEL-PL-26-0651", doNo: "СПЛ-ДО-26-0651", certNo: "CN.АБ12.В.06512/26",
   marks: "GORIZONT / SPB / NEL-0651 / 1-200",
   lines: [{ desc: "LED bulbs E27, 12 W, 3000 K", ru: "лампы светодиодные E27, 12 Вт", hs: "8539520001", unit: "pcs", qty: 24000, price: 0.95, packages: 200, net: 2640, gross: 3100, origin: "CN" }],
   dates: { pi: D(-24), pay: D(-21), inv: D(-12), bl: D(-11), fi: D(-10), eta: D(0), do: D(0) },
@@ -128,7 +130,7 @@ const docs1 = [
   ["04 Insurance certificate.pdf", insuranceOf(S1)],
   ["05 Sea waybill.pdf", seaDoc(S1, { kind: "Sea Waybill", consignee: pty(IMP), containers: S1.containers, seals: S1.seals })],
   ["06 Внешнеторговый контракт.pdf", ownContract(S1)],
-  ["07 Сертификат соответствия.pdf", ownCert(S1, { no: S1.certNo, reg: "ТР ТС 004/2011 «О безопасности низковольтного оборудования»; ТР ТС 020/2011 «Электромагнитная совместимость технических средств»" })],
+  ["07 Сертификат соответствия.pdf", ownCert(S1, { no: S1.certNo, reg: REGS })],
   ["08 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S1, NEVA)],
 ];
 const docs2 = [
@@ -151,7 +153,7 @@ const docs3 = [
   ["05 House bill of lading (Северный путь Логистик).pdf", as(seaDoc(S3, { kind: "House Bill of Lading", consignee: pty(IMP), containers: S3.containers, seals: S3.seals }), { signer: { name: "As carrier", role: SEVPUT.name }, place: "Ningbo" })],
   ["06 Freight invoice (Северный путь Логистик).pdf", freightInvoice(S3, SEVPUT, S3.freight, S3.bl, `house bill of lading ${S3.bl}`)],
   ["07 Внешнеторговый контракт.pdf", ownContract(S3)],
-  ["08 Декларация о соответствии.pdf", ownDoconf(S3, { no: S3.doconfNo, reg: "ТР ТС 004/2011 «О безопасности низковольтного оборудования»; ТР ТС 020/2011 «Электромагнитная совместимость технических средств»; ТР ЕАЭС 037/2016 «Об ограничении применения опасных веществ в изделиях электротехники и радиоэлектроники»" })],
+  ["08 Сертификат соответствия.pdf", ownCert(S3, { no: S3.certNo, reg: REGS })],
   ["09 Деливери-ордер (Северный путь Логистик).pdf", deliveryOrderOf(S3, SEVPUT)],
 ];
 
@@ -185,13 +187,13 @@ const shipments = [
   { key: S2.key, docs: docs2, select: { title: S2.title, sub: `${S2.supplier.name} → ${IMP.name}. Полиэтилен производства ОАЭ (${S2.producer.name}). ${pk(sum(S2.lines, "packages"))}, ${S2.currency} ${ruNum(total(S2))}, аккредитив ${S2.lc} на ${S2.currency} ${ruNum(S2.lcAmount)}.`, sections: [
     { heading: importerAs, rows: deal(S2, { sup: "ОАЭ", pay: "Аккредитив", books: "Перевозку бронирует поставщик", doc: "Бумажный коносамент" }) },
     { heading: "Что Sila спросит позже", rows: [["Банк-эмитент", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S2), ["Аккредитив (выпускает банк)", `${S2.lc}, ${S2.currency} ${ruNum(S2.lcAmount)}, по проформе ${S2.proformaNo}`], ["Сертификат о происхождении формы EAE", `${S2.cooNo}: тарифная преференция по соглашению ЕАЭС — ОАЭ`], ["Коносамент", `${S2.bl}, ${S2.vessel} / ${S2.voyage}, приказу ${ISSUING.name}, контейнеры ${S2.containers.join(", ")}; морской агент — Нева Шиппинг`]] },
-    { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс с номером аккредитива, 04 упаковочный лист, 05 сертификат EAE, 06 страховой сертификат"], [ISSUING.ru, "02 аккредитив; проверяет представленные документы; 08 требование об оплате импортеру"], [PEARL.name, "07 коносамент (кто направит: «Судоходная линия»)"], [IMP.name, "09 контракт"], [NEVA.name, "10 деливери-ордер, после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
+    { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс с номером аккредитива, 04 упаковочный лист, 05 сертификат EAE, 06 страховой сертификат"], [ISSUING.ru, "02 аккредитив; проверяет представленные документы; 08 требование об оплате импортеру"], [PEARL.name, "07 коносамент (кто направит: «Судоходная линия»; в форме — 3 оригинала и морской агент Нева Шиппинг)"], [IMP.name, "09 контракт"], [NEVA.name, "10 деливери-ордер, после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
     { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: инвойс в пределах суммы аккредитива и с его номером, коносамент приказу банка, вес и места совпадают, сертификат EAE на инвойс"], ["Преференция", "Сертификат EAE принят, но по 3901 20 900 9 график соглашения с ОАЭ ставку не снижает: 6,5 % по ЕТТ; 3901 10 100 0 — 0 % по ЕТТ"], ["Порядок", `Документы представляются в банк, банк их проверяет и выдает импортеру против оплаты. ${after}`]] },
   ] } },
   { key: S3.key, docs: docs3, select: { title: S3.title, sub: `${S3.supplier.name} → ${IMP.name}. ${pk(sum(S3.lines, "packages"))}, ${S3.currency} ${ruNum(total(S3))}, перевозку бронирует экспедитор импортера ${SEVPUT.ru}.`, sections: [
     { heading: importerAs, rows: deal(S3, { sup: "Китай", pay: "Предоплата", books: "Перевозку бронируете вы", more: [["Сделка", "Экспедитор", `${SEVPUT.ru} (${SEVPUT.email})`]] }) },
-    { heading: "Что Sila спросит позже", rows: [...lineRows(S3), ["Предоплата", `перечислена ${ruDay(S3.dates.pay)}, ${S3.currency} ${ruNum(total(S3))}, платежное поручение SKB-MT103-26-06513`], ["Домовой коносамент", `${S3.bl}, ${S3.vessel} / ${S3.voyage}, контейнер ${S3.containers[0]} / ${S3.seals[0]}`], ["Декларация о соответствии", `ЕАЭС N RU Д-${S3.doconfNo}`]] },
-    { heading: "Кто загружает какой файл", rows: [[S3.supplier.name, "01 проформа-инвойс, 03 инвойс, 04 упаковочный лист"], [IMP.name, "02 платежное поручение (при отметке предоплаты), 07 контракт, 08 декларация о соответствии"], [SEVPUT.ru, "05 домовой коносамент, 06 счет за фрахт, 09 деливери-ордер после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
+    { heading: "Что Sila спросит позже", rows: [...lineRows(S3), ["Предоплата", `перечислена ${ruDay(S3.dates.pay)}, ${S3.currency} ${ruNum(total(S3))}, платежное поручение SKB-MT103-26-06513`], ["Домовой коносамент", `${S3.bl}, ${S3.vessel} / ${S3.voyage}, контейнер ${S3.containers[0]} / ${S3.seals[0]}`], ["Сертификат соответствия", `ЕАЭС RU С-${S3.certNo}`]] },
+    { heading: "Кто загружает какой файл", rows: [[S3.supplier.name, "01 проформа-инвойс, 03 инвойс, 04 упаковочный лист"], [IMP.name, "02 платежное поручение (при отметке предоплаты), 07 контракт, 08 сертификат соответствия"], [SEVPUT.ru, "05 домовой коносамент, 06 счет за фрахт, 09 деливери-ордер после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
     { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: инвойс равен проформе и оплате, места и вес совпадают с коносаментом, номер контейнера верен"], ["Порядок", after]] },
   ] } },
 ];

@@ -47,4 +47,4 @@ const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode) => Bi> = {
 export const incotermChoices = (m: Mode) => INCOTERMS.map((k) => ({ k: k as string, hint: HINTS[k](m) }));
 
 /** A rule as its help names it: "FOB (Incoterms 2020)". */
-export const incotermTitle = (rule: string): Bi => fragment(msg("credit.creditDetails.2", { term: { code: `${rule}` } }));
+export const incotermTitle = (rule: string): Bi => fragment(msg("credit.creditDetails.2", { term: { text: { en: rule } } }));

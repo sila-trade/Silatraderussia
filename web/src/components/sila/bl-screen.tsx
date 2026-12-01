@@ -26,7 +26,7 @@ import { useSay, useTx } from "@/components/sila/bits";
 import { blIssueWords, blStartWords } from "@/lib/sila/bl-words";
 import { btn, Card, cx, Empty, field, label } from "@/components/ui";
 import { fmtDate, homeDay } from "@/lib/format";
-import { paymentOf, billRow } from "@/lib/sila/catalog";
+import { agentToName, paymentOf, billRow } from "@/lib/sila/catalog";
 import { blComplete } from "@/lib/sila/engine";
 import { endBlAmendment, issueBl, onBoardYet, saveBl, sendBlForCheck, startBl, useSila } from "@/lib/sila/store";
 import { issuesTheBill } from "@/lib/sila/policy";
@@ -155,7 +155,7 @@ function Editor({ s, st, org, person }: { s: Shipment; st: State; org: string; p
   // the day on board as the issuer states it at issue: the draft's, unless the goods went on board another day
   const [boardDay, setBoardDay] = useState(bl.onBoard ? homeDay(bl.onBoard) : "");
   const boarded = boardDay ? onDay(bl.onBoard || s.etd, boardDay) : bl.onBoard;
-  const asksAgent = LIVE && s.mode === "sea" && !(bl.house && isHome(st.orgs[org].country)) && !s.agent;
+  const asksAgent = LIVE && agentToName(s) && !(bl.house && isHome(st.orgs[org].country));
   const actor = { org, person: person.id };
   const set = (p: Partial<BlForm>) => { edited.current = true; setF((x) => ({ ...x, ...p })); setSaved(false); };
   const bw = blIssueWords(st, { ...s, bl }, org);

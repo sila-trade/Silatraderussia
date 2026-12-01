@@ -310,7 +310,7 @@ export const ACTS: Act[] = [
     if: (st, s) => eblDocsOf(st, s).some((d) => surrenderAsk(d)?.why === "paper") },
   // (a paper bill sent back for correction once its originals were out: whoever holds the full set sends it back to the
   // issuer, which issues the corrected bill against it; the carrier's practice, Hague-Visby Art. III(3))
-  { id: "originals.return", fromRow: true, openByCommand: true, name: b("Send the original bills of lading back for the corrected bill", "Вернуть оригиналы коносаментов для исправленного коносамента"), source: "Hague-Visby Art. III(3); the carrier's practice: a corrected bill against the full set returned",
+  { id: "originals.return", fromRow: true, openByCommand: true, name: b("Send the original bills of lading back for the corrected bill", "Вернуть оригиналы коносамента для исправленного коносамента"), source: "Hague-Visby Art. III(3); the carrier's practice: a corrected bill against the full set returned",
     by: "importer", who: (_st, s) => originalsBackFrom(s), stage: "shipping", done: "originals:back", entry: [], if: (_st, s) => !!originalsToReturn(s) },
   { id: "file.close", fromRow: true, openByCommand: true, name: b("Close the file", "Закрыть досье"), source: "URC 522 Art. 26 (the collection ended unpaid); the sale off between its parties",
     by: "importer", stage: "payment", done: "cancelled", entry: [], due: ["collection:ended", "ebl:none"], when: { payment: ["cad"] }, if: (st, s) => overOn(st, s) },

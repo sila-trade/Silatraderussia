@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMMANDS, type NewShipment } from "@core/actions";
 import { arrivalAhead, arrivalCome, CHECK, checkMeaning, checkOf, datesInOrder, hasArrived, meant, runChecks } from "@core/engine";
+import { agentToName } from "@core/catalog";
 import { whereNow } from "@core/desk-card";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -70,5 +71,14 @@ describe("when the goods are here, one reading for every reader", () => {
     expect(datesInOrder(ahead(1), ahead(5))).toBe(true);
     expect(datesInOrder(ahead(5), ahead(1))).toBe(false);
     expect(datesInOrder(undefined, ahead(1))).toBe(true);
+  });
+});
+
+describe("the agent at arrival, still to be named until the bill names it", () => {
+  it("by sea while none is named or the line stands in for it; by air never", () => {
+    expect(agentToName({ mode: "sea" })).toBe(true);
+    expect(agentToName({ mode: "sea", line: "pearl", agent: "pearl" })).toBe(true);
+    expect(agentToName({ mode: "sea", line: "pearl", agent: "gma" })).toBe(false);
+    expect(agentToName({ mode: "air" })).toBe(false);
   });
 });
