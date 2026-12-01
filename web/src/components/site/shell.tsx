@@ -83,7 +83,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
 
   const solid = !overlay || scrolled || open || mobile;
   const cta = s
-    ? <Link href={homeFor(s)} className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}><span className="sm:hidden">{tx("Workspace", "Кабинет")}</span><span className="max-sm:hidden">{tx("Open your workspace", "Перейти в кабинет")}</span><ArrowRight className="size-4" /></Link>
+    ? <Link href={homeFor(s)} className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}><span className="sm:hidden">{tx("Workspace", "Войти")}</span><span className="max-sm:hidden">{tx("Open your workspace", "Рабочее пространство")}</span><ArrowRight className="size-4" /></Link>
     : <Link href="/contact/" className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}>{tx("Talk to us", "Связаться с нами")}</Link>;
   return (
     <header ref={ref} className={cx("site-header fixed inset-x-0 top-0 z-50 transition-[color,background-color,border-color,opacity,transform] duration-700 ease-out", solid ? "border-b border-line bg-white/90 backdrop-blur-xl" : "bg-transparent")}>
@@ -148,7 +148,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
           </nav>
           <div className="grid grid-cols-2 gap-2 border-t border-line bg-white px-5 py-3">
             {s ? (
-              <Link href={homeFor(s)} className={cx(btnLg.primary, "col-span-2")}>{tx("Open your workspace", "Перейти в кабинет")}</Link>
+              <Link href={homeFor(s)} className={cx(btnLg.primary, "col-span-2")}>{tx("Open your workspace", "Перейти в рабочее пространство")}</Link>
             ) : (
               <>
                 <Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "Связаться с нами")}</Link>
@@ -466,7 +466,7 @@ export function SignInLink({ className, variant = "button" }: { className?: stri
   const tx = useTx();
   return (
     <Link href={s ? homeFor(s) : "/login/"} className={className}>
-      {s ? tx("Open your workspace", "Перейти в кабинет") : variant === "text" ? tx("Already on Sila? Sign in", "Уже работаете в Sila? Войдите") : tx("Sign in", "Войти")}
+      {s ? tx("Open your workspace", "Перейти в рабочее пространство") : variant === "text" ? tx("Already on Sila? Sign in", "Уже работаете в Sila? Войдите") : tx("Sign in", "Войти")}
       {variant === "button" && <ArrowRight className="size-4" />}
     </Link>
   );
