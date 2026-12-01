@@ -832,7 +832,7 @@ export function creditRequestGoes(s: Shipment): Bi {
   const permitsIn = permitsFirst(s).filter((i) => !isOpen(i));
   // (nothing in yet to go with it: the request alone)
   if (!sale && !permitsIn.length) return fragment(msg("bank.creditRequestAlone"));
-  return b(`Sila sends it ${listIn([...(sale ? [`the ${lowerFirst(docOn(s, sale.type).en)}`] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, "en")] : [])], "en", { and: false }).replace(/, ([^,]*)$/, " and $1")} with your request for the credit. It asks you here for anything else it needs.`, `Sila направит банку ${listIn([...(sale ? [lowerFirstRu(ruOf(docOn(s, sale.type)))] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, "ru")] : [])], "ru")} вместе с вашим заявлением на открытие аккредитива. Остальное банк запросит у вас здесь.`);
+  return b(`Sila sends it ${listIn([...(sale ? [`the ${lowerFirst(docOn(s, sale.type).en)}`] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, "en")] : [])], "en", { and: false }).replace(/, ([^,]*)$/, " and $1")} with your request for the credit. It asks you here for anything else it needs.`, `Sila направит банку ${((xs) => (xs.length === 1 && sale ? `документ ${xs[0]}` : `документы: ${listIn(xs, "ru")}`))([...(sale ? [`«${lowerFirstRu(ruOf(docOn(s, sale.type)))}»`] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, "ru")] : [])])} вместе с вашим заявлением на открытие аккредитива. Остальное банк запросит у вас здесь.`);
 }
 
 /** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request, and a

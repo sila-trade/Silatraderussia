@@ -15,7 +15,7 @@ export type Reading = Partial<Record<Scalar, ReadValue>> & { lines?: ReadLine[];
 type Scalar = "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container"
   | "pol" | "pod" | "consigneeName" | "producerName" | "issuingBody" | "validUntil" | "issuedIn" | "legalised" | "verifyRef" | "produced" | "latestShipment" | "creditBy" | "freeUntil" | "premium" | "marks"
   | "creditRef" | "calls" | "cover" | "availableWith" | "rules" | "amendment" | "eta" | "bic" | "payBank" | "payBic" | "payAccount" | "effective" | "buyerName"
-  | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "customsOffice" | "originals" | "charterParty" | "inspectedAt";
+  | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "customsOffice" | "originals" | "charterParty" | "inspectedAt" | "form";
 type Spec = { type: "string" | "number" | "boolean"; about: string; format?: string };
 
 const F: Record<Scalar, Spec> = {
@@ -40,6 +40,7 @@ const F: Record<Scalar, Spec> = {
   producerName: { type: "string", about: "the producer's or manufacturer's name as a certificate of origin prints it" },
   issuingBody: { type: "string", about: "who issued the document (the seller, the chamber, the carrier, the authority, the body or the bank), as printed" },
   validUntil: { type: "string", format: "date", about: "the date the document is valid until, or a credit's expiry (YYYY-MM-DD)" },
+  form: { type: "string", about: "on a certificate of origin: its form as its title names it: \"agreement\" for a free trade agreement's own form (СТ-1, СТ-2, СТ-3, EAV, EAE, EAM), \"a\" for form A, \"declaration\" for a declaration of origin, \"general\" for a (non-preferential) certificate of origin" },
   issuedIn: { type: "string", about: "the ISO 3166 alpha-2 code of the country where the document was issued" },
   legalised: { type: "boolean", about: "whether the document bears the stamp and signature of the body that issued it (the chamber of commerce, or the authorised body for form A)" },
   verifyRef: { type: "string", about: "the reference to verify the certificate with its issuer" },
@@ -75,7 +76,7 @@ const F: Record<Scalar, Spec> = {
 export const SCALARS: Record<EntryKind, Scalar[]> = {
   invoice: ["number", "date", "currency", "incoterm", "total", "creditRef", "buyerName", "payBank", "payBic", "payAccount", "marks"],
   packing: ["number", "date", "packages", "grossKg", "netKg", "marks"],
-  origin: ["number", "date", "issuingBody", "issuedIn", "legalised", "producerName"],
+  origin: ["number", "date", "form", "issuingBody", "issuedIn", "legalised", "producerName"],
   transport: ["number", "date", "vessel", "voyage", "flight", "plate", "container", "pol", "pod", "packages", "grossKg", "consigneeName", "issuingBody", "eta"],
   certificate: ["number", "date", "issuingBody", "validUntil", "verifyRef", "produced"],
   paper: ["number", "date", "issuingBody", "validUntil", "bic"],

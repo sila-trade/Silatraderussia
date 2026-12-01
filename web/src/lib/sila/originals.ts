@@ -1,5 +1,5 @@
 
-import { type Bi, lowerFirst, ruOf } from "../i18n";
+import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { bankCalls, eucp } from "./bank";
 import { billOn, CARRIAGE_TYPES, docOn, ORIGINAL_CERTS, ORIGINALS_BILLS } from "./catalog";
 import { originalsHow } from "./engine";
@@ -98,8 +98,8 @@ export const certsToBank = (st: Pick<State, "docs">, s: Shipment, docs: string[]
 /** The originals in words: "the 3 original bills of lading and the original health certificate". */
 export function originalsWhat(s: Shipment, owed: { bills: boolean; certs: DocType[] }): Bi {
   const parts: Bi[] = [];
-  if (owed.bills) parts.push(b(`the ${s.originals?.issued ? `${s.originals.issued} ` : ""}original ${billOn(s).en.replace("bill of", "bills of")}`, `оригиналы документа «${ruOf(billOn(s))}»${s.originals?.issued ? ` (${s.originals.issued})` : ""}`));
-  for (const t of owed.certs) parts.push(b(`the original ${lowerFirst(docOn(s, t).en)}`, `оригинал документа «${ruOf(docOn(s, t))}»`));
+  if (owed.bills) parts.push(b(`the ${s.originals?.issued ? `${s.originals.issued} ` : ""}original ${billOn(s).en.replace("bill of", "bills of")}`, `оригиналы документа «${lowerFirstRu(ruOf(billOn(s)))}»${s.originals?.issued ? ` (${s.originals.issued})` : ""}`));
+  for (const t of owed.certs) parts.push(b(`the original ${lowerFirst(docOn(s, t).en)}`, `оригинал документа «${lowerFirstRu(ruOf(docOn(s, t)))}»`));
   return b(parts.map((x) => x.en).join(parts.length > 2 ? ", " : " and ").replace(/, ([^,]*)$/, " and $1"), parts.map((x) => ruOf(x)).join(parts.length > 2 ? ", " : " и ").replace(/, ([^,]*)$/, " и $1"));
 }
 

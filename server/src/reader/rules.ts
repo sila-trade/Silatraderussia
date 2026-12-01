@@ -375,6 +375,10 @@ function under(rows: Row[], at: number, h: Cell, more: boolean | "name"): { s: s
     // (and the label's explanation in brackets on the line under it, "(наименование, адрес, страна)", however an OCR
     // garbled it: the value is under that: simulated runs, 29 November)
     if (/^\s*\([^\d]*$/.test(c.s)) continue;
+    // (a label wrapped after its slash, "4. Место и дата погрузки /" over "Übernahme / Taking over": the line under it is
+    // the label in its other languages, as a CMR's boxes print them; the value is under that: manual run 07)
+    // (only a line that is itself labels joined by slashes: a name under "Получатель /" is the value)
+    if (r === at + 1 && /\/\s*$/.test(h.s) && !/\d/.test(c.s) && /\S\s+\/\s+\S|\/\s*$/.test(c.s)) continue;
     if (labelish(c.s)) return undefined;
     let s = c.s, sure = c.c;
     if (more) for (let n = r + 1; n < Math.min(rows.length, r + 6) && rows[n].page === rows[r].page && !heading(rows[n]); n++) {
@@ -2022,6 +2026,17 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     if (c) put("issuedIn", c, f!.way, f!.conf);
     else if (ci) put("issuedIn", ci, "prose", Math.min(0.9, sureOf(rows, inline![0])));
     else { const head = rows.slice(0, 4).map((x) => x.text).join(" "), at = countryIn(head); if (at) put("issuedIn", at, "place", 0.75); }
+  }
+  // a certificate of origin's form, as its title names it: a free trade agreement's own (СТ-1, СТ-2, СТ-3, EAV, EAE, EAM),
+  // form A, a declaration of origin, else the general certificate (manual run 07: never read, the form kept "general" and
+  // an agreement's СТ-2 read as a general certificate)
+  if (asked("form")) {
+    const head = rows.slice(0, 10).map((x) => x.text).join(" ");
+    const v = /(?:form|форм[аы]?)\s*[«"“]?\s*(?:СТ|CT|ST)[-\s]?[1-3](?![\p{L}\d])|(?<![\p{L}\d])(?:СТ|CT)-[1-3](?![\p{L}\d])|(?<![\p{L}\d])EA[VEMI](?![\p{L}\d])/iu.test(head) ? "agreement"
+      : /(?:form|форм[аы]?)\s*[«"“]?[AА][»"”]?(?![\p{L}\d])/iu.test(head) ? "a"
+      : /declaration of origin|декларация о происхождении/iu.test(head) ? "declaration"
+      : /certificate of origin|сертификат о происхождении/iu.test(head) ? "general" : undefined;
+    if (v) put("form", v, "place", v === "general" || v === "declaration" ? 0.75 : 0.9);
   }
   // who issued it, when no label says: the name at the head of the first page, for the sender to check
   if (asked("issuingBody") && !r.issuingBody && kind === "transport") {

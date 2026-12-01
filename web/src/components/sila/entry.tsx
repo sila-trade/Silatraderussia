@@ -25,7 +25,7 @@ import { batchedBy } from "@/lib/sila/law";
 
 import { kindOf, asksLineCode, bareLine, blank, r2, entryMissing, SEA, AIR, COVERS_GOODS, weighsOnly, toOrderOffered, type Kind } from "@/lib/sila/entry-rules";
 import { ENTRY_UI } from "@/lib/sila/entry-ui";
-import { fieldId, shownRows, valueAt, type FieldCtx, type Row } from "@/lib/sila/doc-fields";
+import { fieldId, postIn, shownRows, valueAt, type FieldCtx, type Row } from "@/lib/sila/doc-fields";
 export { startEntry, fromPrevious, entryProblem, fileCodes, entryMissing, entryOut } from "@/lib/sila/entry-rules";
 
 /**
@@ -167,7 +167,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
       }
       case "post": return wrap(r, <>{head(r, id)}
         {/* where the goods come in: the ports by sea, the airport by air, the border posts by land */}
-        <Select id={id} value={Object.keys(POSTS).find((p) => (value.podCode && POSTS[p].locode === value.podCode) || POSTS[p].name.en === value.pod) ?? ""}
+        <Select id={id} value={postIn(carriedBy, value.pod, value.podCode) ?? ""}
           onChange={(e) => { const p = POSTS[e.target.value]; set({ pod: p?.name.en ?? "", podCode: p?.locode }); }} className={cx(field, d(r.key))}>
           <option value="">—</option>
           {Object.entries(POSTS).filter(([, p]) => p.mode === carriedBy).map(([pk, p]) => <option key={pk} value={pk}>{tx(p.name.en, p.name.ru)}</option>)}

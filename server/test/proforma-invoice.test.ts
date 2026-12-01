@@ -96,9 +96,10 @@ describe("a credit's documents (P4.2)", () => {
     const lamps = file(open({ payment: "lc" }));
     expect(creditCallsFor(st, lamps)).toEqual(["INV", "BL"]);
     expect(creditCallsFor(st, file(open({ payment: "lc", incoterm: "CIF Saint Petersburg" })))).toEqual(["INV", "BL", "INSCERT"]);
-    // the tariff preference's certificate (fans of Bangladesh); food asks no packing list of its own
+    // the tariff preference's certificate (fans of Bangladesh); food, fish under veterinary control among it, its packing
+    // list whatever the invoice gives: each item's batch and expiry (manual run 06)
     expect(creditCallsFor(st, file(open({ payment: "lc", country: "BD", codes: ["8414510000"] })))).toEqual(["INV", "COO", "BL"]);
-    expect(creditCallsFor(st, file(open({ payment: "lc", country: "IS", codes: ["0303110000"] })))).toEqual(["INV", "BL"]);
+    expect(creditCallsFor(st, file(open({ payment: "lc", country: "IS", codes: ["0303110000"] })))).toEqual(["INV", "PL", "BL"]);
   });
 
   it("words the invoice so it gives what stands for them at customs", () => {

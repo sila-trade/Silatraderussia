@@ -234,9 +234,10 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
     const said = advanceSentOf(s);
     // (a transfer confirmation that differs from the proforma says how, the account or the currency it went in, before the
     // seller confirms what reached it; CI release run 399, defects-money)
-    const part2 = { code: doc?.number ? ` ${doc.number}` : "" }, off = s.checks.find((c) => c.key === "transfer" && c.state !== "pass");
+    // (and how much it says went: the seller checks that against what reached its account; manual run 08)
+    const part2 = { code: doc?.number ? ` ${doc.number}` : "" }, total = { money: doc?.total, currency: doc?.currency ?? "" }, off = s.checks.find((c) => c.key === "transfer" && c.state !== "pass");
     const how = off ? msg("notice.applyRules.2", { note: { text: { en: upperFirst(off.detail.en.replace(/[.\s]+$/, "")), ru: ruOf(off.detail).replace(/[.\s]+$/, "") } } }) : undefined;
-    return mt ? (how ? [msg("lead.planOf.608", { part2 }), how] : msg("lead.planOf.608", { part2 })) : said ? msg("lead.planOf.606", { day: { date: said.on } }) : undefined; },
+    return mt ? (how ? [msg("lead.planOf.608", { part2, total }), how] : msg("lead.planOf.608", { part2, total })) : said ? msg("lead.planOf.606", { day: { date: said.on } }) : undefined; },
   // (what the proforma asks before shipment, and by when where it states its validity: Sila names no figure)
   "advance.pay": (st, s, now) => { const pf = rowDoc(st, s.checklist.find((x) => x.type === "PROFORMA" && docIn(x)));
     return msg("lead.planOf.680", { valid: { key: pf?.validUntil ? "yes" : "no" }, validUntil: { date: pf?.validUntil ?? new Date(now).toISOString() } }); },
@@ -275,7 +276,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
     // (a list of more than two kinds, named in the title where they all go to the same parties, ACT_VALUES below: said
     // here as "they", never the list again; one or two are named again with who they came from, as their rows read)
     const named = kinds.length > 2 && !!g && g.to.length > 0 && g.plan.every((x) => x.to.length === g.to.length);
-    const body = msg("plan.documents.sendOn.body", { named: { key: named ? "yes" : "no" }, what: { list: kinds.map((k) => { const n = docsNamed(s, k, docs.filter((d) => d.type === k).length); return { text: { en: lowerFirst(n.en), ru: ruOf(n) } }; }) },
+    const body = msg("plan.documents.sendOn.body", { named: { key: named ? "yes" : "no" }, what: { list: kinds.map((k) => { const n = docsNamed(s, k, docs.filter((d) => d.type === k).length); return { text: { en: lowerFirst(n.en), ru: lowerFirstRu(ruOf(n)) } }; }) },
       from: { list: [...new Set(docs.map((d) => d.submittedBy))].map((o) => ({ org: o })) }, many: { key: docs.length > 1 ? "yes" : "no" } });
     // (a new version of what they had: it replaces the version sent before; R21 on Test, D269)
     const had = (g?.to ?? []).some((o) => docs.every((d) => hadEarlier(st as never, s, d.id).includes(o)));

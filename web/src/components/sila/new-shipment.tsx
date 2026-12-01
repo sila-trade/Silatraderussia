@@ -78,7 +78,7 @@ function Wizard() {
 
   const importer = me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found } = wizardModel(st, importer, f, supQuery);
+  const { keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions } = wizardModel(st, importer, f, supQuery);
   const at = keys[step];
   // (the parties by name, in the reader's language)
   const setOther = (k: number, x: Partial<Other>) => set({ others: others.map((o, j) => (j === k ? { ...o, ...x } : o)) });
@@ -278,6 +278,7 @@ function Wizard() {
                 <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.pickTheGoodsInTnved)}</p>
                 {others.length > 0 && <h3 className="mt-4 text-[13px] font-semibold text-fg">{say(ow.firstGoods)}</h3>}
                 <div className="mt-3"><GoodsPicker codes={f.codes} onChange={(codes) => set({ codes })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
+                {conditions.map((r) => <p key={r.id} role={r.kind === "prohibition" ? "alert" : undefined} className={cx("mt-2 text-[12px]", r.kind === "prohibition" ? "text-bad" : "text-fg")}>{L(r.what)} ({L(citeText(r.cite))}).{r.onList && <> {L(r.onList)}.</>}</p>)}
               </div>
               {/* goods from further suppliers, loaded together: each supplier with its goods from the tariff (the owner, 6 November) */}
               <div>

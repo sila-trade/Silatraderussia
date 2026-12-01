@@ -19,7 +19,7 @@ import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
 import { PERIODS } from "./periods";
 import { VET_POSTS } from "./desk";
-import { LIVE_ANIMALS } from "./regulation/lists";
+import { LIVE_ANIMALS, VEHICLES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
@@ -662,8 +662,10 @@ export function packingKept(st: Pick<State, "docs">, s: Shipment): "credit" | "f
   if (foodOnFile(st, s)) return "food";
   return undefined;
 }
-/** The file's goods are food: by their lines in the ТН ВЭД, or by the type of goods until those are known. */
-const foodOnFile = (st: Pick<State, "docs">, s: Shipment) => { const kw = tariffLines(goodsLines(st, s), s.unlisted); return kw ? kw.some((l) => isFoodBy(l.agencies)) : s.category === "food" || s.category === "meat"; };
+/** The file's goods are food: by their lines in the ТН ВЭД (isFoodLine: the food authority's, or food of animal origin
+ * under veterinary control, fish among them; manual run 06, frozen salmon let the invoice stand in for the packing list,
+ * and the batch its veterinary certificate is matched to went unasked), or by the type of goods until those are known. */
+const foodOnFile = (st: Pick<State, "docs">, s: Shipment) => { const goods = goodsLines(st, s); return tariffLines(goods, s.unlisted) ? goods.some((l) => isFoodLine(l.hs)) : s.category === "food" || s.category === "meat"; };
 
 
 /**
@@ -1408,16 +1410,17 @@ export function measuresOn(st: Pick<State, "docs"> & Partial<Pick<State, "measur
  * modified, who imports them), so they stand as conditions on the goods, each with its instrument. The file's own codes
  * bring them in from the start; the decision on them stays with the body that applies them.
  */
-function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measures">>, s: Shipment): Check[] {
+export function lawConditions(s: Pick<Shipment, "lines" | "mode" | "origin"> & { eta?: string }): Requirement[] {
   const kw = s.lines.map((l) => lineOf(l.hs)).filter((l): l is TnvedLine => !!l && !l.prohibited.length);
   const facts = factsOf(s);
-  const out: Check[] = [], conditions: Requirement[] = [];
-  for (const r of REQUIREMENTS) {
-    if (r.kind !== "prohibition" || !readsLines(r.when) || "prohibited" in r.when) continue;
-    const hit = linesMeeting(r.when, kw, facts);
-    if (!hit.length) continue;
-    conditions.push(r);
-  }
+  // (and what the importer must hold or do before the goods are imported where no document on the file shows it: the
+  // licence, the excise stamps applied for through EGAIS, the marking's registration, the radio approval; manual run 10
+  // had wine open, declared and released with no word of either)
+  const before = (r: Requirement) => r.stage === "before-import" && !r.doc && (r.kind === "licence" || r.kind === "registration" || r.kind === "approval");
+  return REQUIREMENTS.filter((r) => (r.kind === "prohibition" || before(r)) && readsLines(r.when) && !("prohibited" in r.when) && linesMeeting(r.when, kw, facts).length > 0);
+}
+function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measures">>, s: Shipment): Check[] {
+  const out: Check[] = [], conditions = lawConditions(s);
   // a ban the deciding body put on these goods: its measure, with its reference; the decision stays the body's
   const bans = measuresOn(st, s).filter((m) => m.action === "ban");
   if (bans.length) {
@@ -1476,8 +1479,8 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   // the batches shipped, as the packing list gives them, else as the invoice does: a food, medical or cosmetic line gives
   // its batch on either, and the certificates are matched to it (ТР ТС 021/2011; Federal Law
   // No. 61-FZ)
-  const batched = (pl?.lines ?? []).some((l) => !!l.batch?.trim()) ? { lines: pl?.lines ?? [], ...b("the packing list", "упаковочный лист") }
-    : { lines: inv?.lines ?? [], ...b("the invoice", "инвойс") };
+  const batched = (pl?.lines ?? []).some((l) => !!l.batch?.trim()) ? { lines: pl?.lines ?? [], type: "PL" as DocType, ...b("the packing list", "упаковочный лист") }
+    : { lines: inv?.lines ?? [], type: "INV" as DocType, ...b("the invoice", "инвойс") };
   const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
   const checks: Check[] = [];
 
@@ -1681,14 +1684,14 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const leftOut = named.length ? foodBatches.filter((x) => !named.some((n) => n.trim() === x)) : [];
       const name = docOn(s, hcType, "short");
       const bad = [
-        ...(other.length ? [b(`${docRef(name, hc.number).en} names ${batchWord(other.length).en} ${listIn(other, "en", { and: false })}, not on ${batched.en} (${listIn(packed, "en", { and: false })})`, `${ruOf(docRef(name, hc.number))} указывает ${ruOf(batchWord(other.length))} ${listIn(other, "ru", { and: false })}, которых нет в документе «${ruOf(batched)}» (${listIn(packed, "ru", { and: false })})`)] : []),
+        ...(other.length ? [fragment(msg("engine.health.otherBatches", { cert: { text: docRef(name, hc.number) }, n: { n: other.length }, other: { list: other.map((x) => ({ code: x })), join: "bare" }, on: { docType: batched.type }, packed: { list: packed.map((x) => ({ code: x })), join: "bare" } }))] : []),
         ...(late ? [other.length ? fragment(msg("engine.runChecks.6", { date: { date: hc.date! }, left: { date: left! } }))
           : fragment(msg("engine.runChecks.7", { number: { text: docRef(name, hc.number) }, date: { date: hc.date! }, left: { date: left! } }))] : []),
       ];
       // (the certificate named once: what follows says "it")
-      const it = () => (bad.length ? b("it") : docRef(name, hc.number));
+      const it = () => (bad.length ? b("it", "он") : docRef(name, hc.number));
       if (early) { const w = it(); bad.push(fragment(msg("engine.runChecks.14", { w: { text: w }, date: { date: hc.date! }, made: { date: made! } }))); }
-      if (leftOut.length) { const w = it(); bad.push(b(`${w.en} doesn't name ${batchWord(leftOut.length).en} ${listIn(leftOut, "en", { and: false })} on ${batched.en}`, `${ruOf(w)} не указывает ${ruOf(batchWord(leftOut.length))} ${listIn(leftOut, "ru", { and: false })} из документа «${ruOf(batched)}»`)); }
+      if (leftOut.length) { const w = it(); bad.push(fragment(msg("engine.health.leftOut", { w: { text: w }, n: { n: leftOut.length }, left: { list: leftOut.map((x) => ({ code: x })), join: "bare" }, on: { docType: batched.type } }))); }
       if (packed.length && named.length || left || early) checks.push({ key: "certificate-goods", label: hcType === "VET" ? b("Veterinary certificate is for these goods", "Ветеринарный сертификат выдан на эти товары") : b("Health certificate is for these goods", "Санитарный сертификат выдан на эти товары"), state: bad.length ? "fail" : "pass",
         detail: bad.length ? fragment(msg("check.validity.pass", { certs: { list: bad.map((x) => ({ text: x })), join: "semi" } }))
           : fragment(msg("engine.health.pass", { number: { code: hc.number ?? "" }, has: { key: named.length ? "yes" : "no" }, batches: { list: named.map((x) => ({ code: x })), join: "bare" }, left: { key: left ? "yes" : "no" } })),
@@ -1709,7 +1712,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const list = (xs: string[], l: "en") => listIn(xs, l, { and: false });
       const bad = [
         ...(without.length ? [b(`${batchWord(without.length).en} ${list(without, "en")} on ${batched.en} ${without.length > 1 ? "have" : "has"} no certificate of analysis`, `${upperFirst(ruOf(batchWord(without.length)))} ${listIn(without, "ru", { and: false })} из документа «${ruOf(batched)}»: нет сертификата анализа`)] : []),
-        ...(other.length ? [b(`the certificate of analysis names ${batchWord(other.length).en} ${list(other, "en")}, not on ${batched.en}`, `сертификат анализа указывает ${ruOf(batchWord(other.length))} ${listIn(other, "ru", { and: false })}, которых нет в документе «${ruOf(batched)}»`)] : []),
+        ...(other.length ? [fragment(msg("engine.analysis.otherBatches", { coa: { docType: "COA" }, n: { n: other.length }, other: { list: other.map((x) => ({ code: x })), join: "and" }, on: { docType: batched.type } }))] : []),
       ];
       checks.push({ key: "analysis-batches", label: b("A certificate of analysis for each batch", "Сертификат анализа на каждую партию"), state: bad.length ? "fail" : "pass",
         detail: bad.length ? renderBi(msg("check.validity.pass", { certs: { list: bad.map((x) => ({ text: x })), join: "semi" } })) : renderBi(msg("engine.batches", { batches: { list: packed.map((x) => ({ code: x })), join: "bare" } })),
@@ -1782,10 +1785,11 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     }
   }
   // 5j. radio-electronic equipment on the document for its models (Roskomnadzor's, or the FSB's notification: Решение
-  //     Коллегии ЕЭК № 30, its list of radio-electronic means); the document covers every unit of the models it names
-  //     (its validity is 5b's)
+  //     Коллегии ЕЭК № 30, its list of radio-electronic means), and vehicles on their type approval (ОТТС, ТР ТС 018/2011,
+  //     п. 14: a vehicle type is released for circulation on the approval of its type; manual run 08 had an approval for
+  //     other models pass); the document covers every unit of the models it names (its validity is 5b's)
   {
-    const radio = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(RADIO_AGENCY));
+    const radio = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(RADIO_AGENCY) || onList(VEHICLES, l.hs));
     const t = docOf(st, s, "TYPE");
     if (radio.length && t?.covers?.models?.length) {
       const approved = t.covers.models;

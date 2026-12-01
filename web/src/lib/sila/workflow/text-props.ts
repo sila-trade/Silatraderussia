@@ -30,7 +30,9 @@ function quoteSpans(l: string): [number, number][] {
  * on the row below, and kept a stray quotation mark). `quoted` false: the quotation's own sentences each on their own.
  */
 /** The abbreviations a citation writes before its number (Russian and English), whose stop ends no sentence. */
-const CITED = /(?:^|[\s(,;])(?:п|пп|подп|ст|ч|гл|разд|абз|прил|Art|Arts|para|paras|No|Nos)$/u;
+// (nor a Russian date's month, "1 дек. 2026 г.": the supplier's lead on its proceeds kept "2026 г." alone, its bank and
+// day taken for a sentence said below; manual run 07)
+const CITED = /(?:^|[\s(,;])(?:п|пп|подп|ст|ч|гл|разд|абз|прил|Art|Arts|para|paras|No|Nos|\d{1,2} (?:янв|февр|мар|апр|июн|июл|авг|сент|окт|нояб|дек))$/u;
 function splitLine(l: string, quoted = true): string[] {
   const out: string[] = []; let depth = 0, from = 0;
   const spans = quoted ? quoteSpans(l) : [];

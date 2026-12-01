@@ -31,8 +31,9 @@ describe("the bans and restrictions of the EAEU's single list", () => {
     const c = check(open(["2903140000"], "DE"), "conditions")!;
     expect(c.state).toBe("warn");
     expect(c.detail.ru).toContain("Решение Коллегии ЕЭК № 30");
-    // goods no bar touches carry no such check; nor goods the bans name only in part (hatching eggs: the waste of them)
-    expect(check(open(["9405420039"]), "conditions")).toBeUndefined();
+    // goods no bar or condition touches carry no such check (fans; LED lamps carry the marking's, manual run 10); nor goods
+    // the bans name only in part (hatching eggs: the waste of them)
+    expect(check(open(["8414510000"]), "conditions")).toBeUndefined();
     expect(check(open(["0407110000"]), "conditions")).toBeUndefined();
   });
 });

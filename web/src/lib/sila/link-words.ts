@@ -332,12 +332,14 @@ export function originalsCardWords(st: Pick<State, "orgs" | "docs" | "bankSets">
     how: b("") };
   const owed = originalsFor(st, s, org);
   if (!owed || owed.from !== org || owed.how === "bank") return undefined;
-  const sent = originalsSentBy(s, org), what = originalsWhat(s, sent ? sentSet(sent, owed) : owed), to = short(st, owed.to);
+  const sent = originalsSentBy(s, org), set = sent ? sentSet(sent, owed) : owed, what = originalsWhat(s, set), to = short(st, owed.to);
+  // (one original or several: the Russian verb agrees, «оригинал … направлен», «оригиналы … направлены»; manual run 06)
+  const pl = set.bills || set.certs.length > 1 ? "ы" : "";
   return {
     title: renderBi(msg("link.originalsCardWords.1", { to: { text: to } })),
     // (what went and how, never "Sent (ref) on day" alone: under the CMR's own row saying it was sent that day with that
     // number, the page took it for said and left the card a bare heading; manual run 6, M92)
-    sent: sent ? b(`${upperFirst(what.en)} ${owed.how === "truck" ? "went with the truck" : owed.how === "train" ? "went with the train, attached to the consignment note" : `sent${sent.courier ? ` by ${sent.courier}` : " by courier"}`}${refIn(sent.ref)} on ${fmtDate(sent.at, "en")}.`, `${upperFirst(ruOf(what))}: ${owed.how === "truck" ? "отправлены вместе с автомобилем" : owed.how === "train" ? "отправлены с поездом, в приложении к накладной" : `направлены${sent.courier ? ` курьерской службой ${sent.courier}` : " курьером"}`}${refIn(sent.ref)} ${fmtDate(sent.at, "ru")}.`) : undefined,
+    sent: sent ? b(`${upperFirst(what.en)} ${owed.how === "truck" ? "went with the truck" : owed.how === "train" ? "went with the train, attached to the consignment note" : `sent${sent.courier ? ` by ${sent.courier}` : " by courier"}`}${refIn(sent.ref)} on ${fmtDate(sent.at, "en")}.`, `${upperFirst(ruOf(what))} ${owed.how === "truck" ? `отправлен${pl} вместе с автомобилем` : owed.how === "train" ? `отправлен${pl} с поездом, в приложении к накладной` : `направлен${pl}${sent.courier ? ` курьерской службой ${sent.courier}` : " курьером"}`}${refIn(sent.ref)} ${fmtDate(sent.at, "ru")}.`) : undefined,
     how: b(`${upperFirst(what.en)}${owed.how === "truck" ? ", with the truck." : owed.how === "train" ? ", with the train, attached to the consignment note." : ", by courier."}`, `${upperFirst(ruOf(what))}${owed.how === "truck" ? ", вместе с автомобилем." : owed.how === "train" ? ", с поездом, в приложении к накладной." : ", курьером."}`),
     // a paper bill surrendered at origin instead, at the office of whoever issued it: under a forwarder's house bill the
     // forwarder's, which releases it to its own agent at the port (run I, 10 November: "the carrier's office")

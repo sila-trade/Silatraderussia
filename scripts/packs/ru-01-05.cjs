@@ -131,11 +131,13 @@ function invoice(f, { lines = f.lines, credit, origin = true } = {}) {
     signer: { name: f.signer ?? "Wang Lei", role: "Sales Director" }, place: f.supplier.addr.at(-1), date: f.dates.inv, stamp: { text: f.supplier.name.toUpperCase() } };
 }
 function packingList(f) {
+  // (food's packing list gives each line's batch, production date and expiry: what its certificates are matched to)
+  const batched = f.lines.some((l) => l.batch);
   return { issuer: supplierHead(f), title: "Packing List", titleRu: "Упаковочный лист", meta: [["No. / №", f.plNo], ["Date / Дата", enDay(f.dates.inv)], ["Invoice / Инвойс", f.invoiceNo], ["Marks / Маркировка", f.marks]],
     parties: [{ label: "Seller / Продавец", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Consignee / Грузополучатель", lines: pty(IMP) }],
-    table: { cols: [["№"], ["Наименование товара / Description"], ["Код ТН ВЭД / HS code"], ["Кол-во / Quantity", "r"], ["Мест / Packages", "r"], ["Нетто, кг / Net, kg", "r"], ["Брутто, кг / Gross, kg", "r"]],
-      rows: f.lines.map((l, i) => [String(i + 1), `${l.ru[0].toUpperCase()}${l.ru.slice(1)} / ${l.desc}`, l.hs, `${num(l.qty, 0)} ${l.unit}`, num(l.packages, 0), num(l.net, 0), num(l.gross, 0)]),
-      foot: [{ text: "Итого / Total", span: 4 }, num(sum(f.lines, "packages"), 0), num(sum(f.lines, "net"), 0), num(sum(f.lines, "gross"), 0)] },
+    table: { cols: [["№"], ["Наименование товара / Description"], ["Код ТН ВЭД / HS code"], ...(batched ? [["Партия / Batch"], ["Выработано / Produced"], ["Годен до / Best before"]] : []), ["Кол-во / Quantity", "r"], ["Мест / Packages", "r"], ["Нетто, кг / Net, kg", "r"], ["Брутто, кг / Gross, kg", "r"]],
+      rows: f.lines.map((l, i) => [String(i + 1), `${l.ru[0].toUpperCase()}${l.ru.slice(1)} / ${l.desc}`, l.hs, ...(batched ? [l.batch ?? "", l.produced ? enDay(l.produced) : "", l.expires ? enDay(l.expires) : ""] : []), `${num(l.qty, 0)} ${l.unit}`, num(l.packages, 0), num(l.net, 0), num(l.gross, 0)]),
+      foot: [{ text: "Итого / Total", span: batched ? 7 : 4 }, num(sum(f.lines, "packages"), 0), num(sum(f.lines, "net"), 0), num(sum(f.lines, "gross"), 0)] },
     signer: { name: f.signer ?? "Wang Lei", role: "Sales Director" }, place: f.supplier.addr.at(-1), date: f.dates.inv };
 }
 function seaDoc(f, { kind, consignee, containers, seals }) {
@@ -463,4 +465,6 @@ if (require.main === module) {
   const out = path.resolve(process.argv[2] ?? "ru-01-05");
   writePack({ out, readme, shipments }).then((zip) => console.log(`written: ${out} and ${zip}`), (e) => { console.error(e.message); process.exit(1); });
 }
-module.exports = { S1, S2, S3, S4, S5, IMP, ISSUING };
+module.exports = { S1, S2, S3, S4, S5, IMP, ISSUING, BROKER, importerAs, D, pty, money, total, lineAmt, supplierHead, goodsRows, goodsCols,
+  proforma, invoice, packingList, seaDoc, freightInvoice, contract, contractNo, doconf, cert, deliveryOrder, bankDemand, airWaybill, transfer, cmr,
+  coo, phyto, insurance, draft, smgs, credit, deal, linesRu, pk };

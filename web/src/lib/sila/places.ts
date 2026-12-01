@@ -90,7 +90,7 @@ export function placeGroups(list: Place[], mode: Mode): { region?: string; borde
  * "Sheremetyevo Airport" Russia. How a document's name for a place meets the list's, in the picker and in Autofill
  * alike (manual runs M2 F31 and M3 F37: "Big Port of Saint Petersburg" found nothing, "Nansha, Guangzhou" matched the city). */
 const GENERIC_PLACE = new Set(["port", "pt", "seaport", "harbour", "harbor", "airport", "apt", "international", "intl", "terminal", "the"]);
-export const bareName = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()
+export const bareName = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['’ʼ`]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim()
   .split(" ").filter((w) => w && !GENERIC_PLACE.has(w)).join(" ");
 /**
  * The one place a document's words name, as it prints them ("Frankfurt (FRA)", "Nansha, Guangzhou", "Big Port of Saint Petersburg"): by the
@@ -101,7 +101,8 @@ export function placeNamed(list: Place[], said: string, mode?: Mode): Place | un
   const coded = /\(([A-Za-z]{3})\)/.exec(said)?.[1]?.toUpperCase();
   const byCode = coded ? list.filter((p) => p.code.slice(2) === coded) : [];
   if (byCode.length === 1) return byCode[0];
-  const fold = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  // (a transliteration's apostrophe is no letter: UN/LOCODE's "T'elavi" is the "Telavi" documents print; manual run 10)
+  const fold = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/['’ʼ`]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   for (const part of said.split(/[,()]/).map((x) => x.trim()).filter(Boolean)) {
     const t = bareName(part);
     if (!t) continue;
@@ -121,7 +122,7 @@ export function searchPlaces(list: Place[], q: string, mode: Mode, limit = 8): P
 }
 
 function searchPlace(list: Place[], q: string, mode: Mode, limit: number): Place[] {
-  const fold = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "");
+  const fold = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[̀-ͯ]/g, "").replace(/['’ʼ`]/g, "");
   // a place as documents print it, its code in brackets ("Frankfurt (FRA)", "Russia (KWI)"): by its name or that code
   const coded = /\(([A-Za-z]{3})\)/.exec(q)?.[1]?.toLowerCase();
   const s = fold(q.replace(/\s*\([^)]*\)\s*/g, " ").trim());

@@ -14,7 +14,7 @@ import { inForce, seesDoc, usersOf } from "./view";
 import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { permitsFirst } from "./process";
 import { declarationGaps, gapsSaid } from "./filing";
-import { lowerFirst, owns, upperFirst, listIn, ruOf } from "../i18n";
+import { lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, toSend } from "./rows";
 import { isCancelled, orderAnswer, wentAheadOf } from "./stage";
@@ -258,7 +258,7 @@ export function prepareBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     else if (gateOf(it) === "release" || fromFiling(it)) continue; // follows the declaration, outside Sila (files from before)
     else if (keptByImporter(it) || (rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) out.push(flag("not_released", `The ${lower(it.label.en)} is in, with ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} to send to you`,
       renderBi(msg("wentAhead.record.withImporter", { doc: { text: it.label, noun: true }, importer: { org: s.importer }, to: { org: a.org } }), { st, s }),
-      `Документ «${ruOf(it.label)}» получен, его вам направит ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))}`));
+      `Документ «${lowerFirstRu(ruOf(it.label))}» получен, его вам направит ${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))}`));
     else if (awaitsConfirm(it)) out.push(flag("to_confirm", `The ${lower(it.label.en)} waits for ${owner.en} to confirm what Sila read`, `Документ «${ruOf(it.label)}» ждет, пока ${ruOf(owner)} подтвердит прочитанное Sila`));
     else if (!rowChecked(it)) out.push(flag("missing", `The ${lower(it.label.en)} isn't in yet (${owner.en})`, `Документа «${ruOf(it.label)}» еще нет (${ruOf(owner)})`));
     for (const x of out.slice(n)) x.on = it.key;

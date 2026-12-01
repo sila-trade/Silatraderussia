@@ -75,6 +75,12 @@ const num = (key: string, label: (c: FieldCtx) => Bi, more: Partial<Row> = {}): 
 const day = (key: string, label: (c: FieldCtx) => Bi, more: Partial<Row> = {}): Row => ({ key, widget: "date", label, read: key, ...more });
 const ui = (x: Bi) => () => x;
 const carried = (c: FieldCtx): Mode => c.s?.mode ?? (SEA.includes(c.type) ? "sea" : AIR.includes(c.type) ? "air" : RAIL.includes(c.type) ? "rail" : "land");
+/** The way a type of transport document carries the goods, by its type alone. */
+export const carriedOn = (type: DocType): Mode => carried({ type, value: {} as Entered });
+/** The customs post a form's place of arrival names, among the posts of this way of carriage only: a CMR's place of
+ * delivery inland, "Moscow, Russia", is no road border post (manual run 07: it took the Moscow rail post). */
+export const postIn = (mode: Mode, pod?: string, podCode?: string) =>
+  Object.keys(POSTS).find((p) => POSTS[p].mode === mode && ((!!podCode && POSTS[p].locode === podCode) || (!!pod && POSTS[p].name.en === pod)));
 
 /** What a document whose form asks the amount it states, and its currency, is told while either is missing: a credit's
  * (MT700 field 32B), the freight's, a bank's request's (what it asks), a bill of exchange's (a sum certain in money:
@@ -148,7 +154,10 @@ export function docFields(type: DocType): Row[] {
       // (where the goods come in: the ports by sea, the airport by air, the border posts by land, the station of
       // destination by rail, a crossing's or one inland; by air Russia's one airport)
       { key: "pod", widget: "post", label: (c) => carried(c) === "land" ? BORDER_OF_ENTRY : carried(c) === "rail" ? ENTRY_UI.stationOfDestination : carried(c) === "air" ? ENTRY_UI.arrivesAt : ENTRY_UI.dischargedAt, read: "pod",
-        start: () => { const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
+        // (by road the border post the file arrives at: a CMR names where the goods are delivered, rarely the post they
+        // enter by, so the form starts from the file's own)
+        start: (c) => { const own = c.s?.post ? POSTS[c.s.post] : undefined; if (own && own.mode === "land" && carried(c) === "land") return own.name.en;
+          const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
     if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }));
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }));
@@ -168,7 +177,7 @@ export function docFields(type: DocType): Row[] {
     // (its customs office is the body it was registered with, never the authority heading the page: read as customsOffice)
     text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }));
   if (type === "COO") add(
-    { key: "form", widget: "choice", label: ui(ENTRY_UI.form), unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
+    { key: "form", widget: "choice", label: ui(ENTRY_UI.form), read: "form", unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
       // (and, for goods of a country the Union has a free trade agreement with, the certificate on the form it sets)
       options: (c) => [{ value: "general", label: ENTRY_UI.generalCertificateOfOrigin }, { value: "a", label: ENTRY_UI.formACertificateOfOrigin }, { value: "declaration", label: ENTRY_UI.declarationOfOrigin },
         ...(ftaCooName(c.s?.origin.country) ? [{ value: "agreement", label: ftaCooName(c.s?.origin.country)! }] : [])] },

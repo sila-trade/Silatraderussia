@@ -1,6 +1,6 @@
 import { ruOf } from "../i18n";
 import type { Entered } from "./actions";
-import { docFields, formKey, laidOver } from "./doc-fields";
+import { carriedOn, docFields, formKey, laidOver, postIn } from "./doc-fields";
 import { printedParty } from "./parties";
 import type { DocType, Line, Org } from "./types";
 
@@ -35,6 +35,9 @@ export function withReading(start: Entered, r: ReadForForm, parties: FormParty[]
     const k = r.type ? formKey(r.type, read_) : read_;
     if (v === undefined || v === "" || (on && !on.has(k))) continue;
     const row = rows.find((x) => x.key === k);
+    // (by road a place of arrival is one of the border posts, or it stays as the form had it, the file's own: a CMR's place
+    // of delivery inland is no post; manual run 07)
+    if (row?.widget === "post" && r.type && carriedOn(r.type) === "land" && !postIn("land", typeof v === "string" ? v : undefined, typeof read.podCode === "string" ? read.podCode : undefined)) continue;
     entered = { ...entered, ...(row?.put && typeof v === "string" ? row.put(v, entered) : { [k]: v }) };
   }
   // a place read anew sheds the code the form held for the place before it, so Sila's list names it again (a corrected
