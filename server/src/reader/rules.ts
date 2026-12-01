@@ -614,6 +614,20 @@ export function eaeuNumber(s: string): { s: string; guessed: boolean } | undefin
   return { s: `ЕАЭС${n ? " N" : ""} ${home} ${cy(scheme)}-${origin}.${cy(body)}${figures(bodyNo)}.${cy(series)}.${figures(no)}/${figures(year)}`, guessed };
 }
 
+/** The first EAEU certificate or declaration number a page prints whole in the register's form (eaeuNumber), on one
+ * line or carried over to the next ("ЕАЭС RU С-" / "CN.АБ12.В.06114/26"). */
+export function eaeuNumberIn(lines: Pick<TextLine, "text">[]): { s: string; guessed: boolean } | undefined {
+  const MARK = /(?:ЕАЭС|EAЭC|ЕАЭC|EAЭС|EA3C|ЕАЗС)\s*(?:N|№)?\s*(?:RU|BY|KZ|KG|AM)\s*[СCДD]\s*[-–]\s*[^\s]*/u;
+  for (let i = 0; i < lines.length; i++) {
+    for (const text of [lines[i].text, `${lines[i].text}${lines[i + 1]?.text ?? ""}`]) {
+      const m = MARK.exec(text.replace(/\t/g, " "));
+      const n = m && eaeuNumber(m[0]);
+      if (n) return n;
+    }
+  }
+  return undefined;
+}
+
 /** A Russian registration plate (ГОСТ Р 50577-2018): a car's or a tractor's "А123ВС 78", a semi-trailer's "АВ1234 78",
  * its region after. Its letters are only the twelve Cyrillic ones Latin prints alike, so a scan's reading of them, in
  * either script, is these. Undefined for any other plate (a Kazakh "123 ABC 02", a Turkish "34 ABC 117"). */
@@ -1225,6 +1239,12 @@ export function readLines(type: DocType, lines: TextLine[]): Reading {
   // a number in any other is another paper's its text cites ("Протокола испытаний № 7807/31"), for the sender to check
   if ((type === "COC" || type === "DOCONF") && reading.number && !/(?:ЕАЭС|EAЭC|ТС|TC)\s*(?:N|№)?\s*(?:RU|BY|KZ|KG|AM)\b/u.test(String(reading.number.value)))
     reading.number = rv(reading.number.value, Math.min(0.6, reading.number.confidence));
+  // the number printed whole in the register's form anywhere on it ("ЕАЭС RU С-CN.АБ12.В.06114/26" under its title), where
+  // its box gave none or another's: the box wraps it over two lines on the register's own layout (demo-3 run, 1 December)
+  if ((type === "COC" || type === "DOCONF") && (!reading.number || reading.number.confidence <= 0.6)) {
+    const whole = eaeuNumberIn(lines);
+    if (whole) reading.number = rv(whole.s, whole.guessed ? 0.85 : 0.95);
+  }
   // a declaration of conformity's issuer on its form is its applicant (APPLICANT), whatever the page's head guessed
   if (type === "DOCONF") { const a = applicantIn(lines); if (a) reading.issuingBody = rv(a.s, Math.min(WAY[a.way], a.conf)); }
   // a bank's request for payment says in its text by when it is to be paid (or its draft accepted)
