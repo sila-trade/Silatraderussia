@@ -45,7 +45,9 @@ export function WorkspaceGuard({ ws, children }: { ws: Ws; children: React.React
     // side, not the choice of where to work (run D on Test, 10 November)
     else if (s.ws && s.org && s.ws !== ws && fileOf(window.location)) router.replace(fileHref(s.ws, fileOf(window.location)!));
     else if (s.ws !== ws || !s.org) router.replace("/workspaces/");
-  }, [s, ws, router]);
+    // (the demo: a seat this browser's demo doesn't hold, its company or person, goes back to the choice, not a blank page)
+    else if (!LIVE && !me) router.replace("/workspaces/");
+  }, [s, ws, router, me]);
   if (!ok) return LIVE ? <Loading /> : <div className="min-h-screen bg-ice" />;
   return <Shell me={me}>{children}</Shell>;
 }

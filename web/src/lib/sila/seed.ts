@@ -13,7 +13,10 @@ import { throughBanks } from "./types";
 // Seed data for the prototype. All companies, people, documents and numbers are fictional. Dates are relative to
 // the moment the demo is (re)seeded, so the story always reads "now".
 
-export const VERSION = 38;
+// A browser keeps its demo as it was seeded until this changes: raise it with every change to the seed's companies, people
+// or files, or a browser seeded before them opens a seat whose company or person it doesn't hold (the owner's phone, 1
+// December: the new party seats opened blank on a demo seeded on 23 November).
+export const VERSION = 39;
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 const ORGS: Org[] = [
