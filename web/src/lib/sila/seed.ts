@@ -21,7 +21,9 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 const ORGS: Org[] = [
   // trading companies: Russian importers
-  { id: "gorizont", kind: "trading", profile: "importer", name: b("Gorizont Trade LLC", "ООО «Горизонт Трейд»"), short: b("Gorizont Trade", "Горизонт Трейд"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "import@gorizont-trade.ru", ids: { cr: "1187746512348", customsCode: "7714052367" } },
+  { id: "gorizont", kind: "trading", profile: "importer", name: b("Gorizont Trade LLC", "ООО «Горизонт Трейд»"), short: b("Gorizont Trade", "Горизонт Трейд"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "import@gorizont-trade.ru", ids: { cr: "1187746512348", customsCode: "7714052367" },
+    // (its bank: the demo's own, so a credit or a collection it opens reaches the bank's seat; the owner, 1 December)
+    partners: ["severny"] },
   { id: "dalprodukt", kind: "trading", profile: "importer", name: b("Dalprodukt LLC", "ООО «Дальпродукт»"), short: b("Dalprodukt", "Дальпродукт"), country: "RU", city: b("Vladivostok", "Владивосток"), verified: "verified", member: true, email: "ops@dalprodukt.ru", ids: { cr: "1192536018740", customsCode: "2540238410" } },
   { id: "yugstroy", kind: "trading", profile: "importer", name: b("Yugstroy Materials LLC", "ООО «Югстрой Материалы»"), short: b("Yugstroy Materials", "Югстрой Материалы"), country: "RU", city: b("Novorossiysk", "Новороссийск"), verified: "verified", member: true, email: "logistics@yugstroy-m.ru", ids: { cr: "1172315004410", customsCode: "2315196640" } },
   { id: "kap", kind: "trading", profile: "importer", name: b("Avtodetal Import LLC", "ООО «Автодеталь Импорт»"), short: b("Avtodetal Import", "Автодеталь Импорт"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "import@avtodetal-import.ru", ids: { cr: "1167847220980", customsCode: "7810612879" } },
