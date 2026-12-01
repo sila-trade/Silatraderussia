@@ -8,7 +8,7 @@
 //     the packing list's (468 kg);
 //  03 (medium) towels from Denizli by road through Verkhny Lars, CPT, documents against payment through the importer's
 //     bank: the CMR note counts 280 packages where the invoice and packing list have 300;
-//  04 (medium) rice from Vietnam by sea, CIF, documents against acceptance, a paper bill of lading through the banks:
+//  04 (medium) black pepper from Vietnam by sea, CIF, documents against acceptance, a paper bill of lading through the banks:
 //     the certificate of origin (form EAV) names another invoice, so the EAEU–Vietnam preference isn't shown;
 //  05 (hard) LED lamps from China by rail through Zabaikalsk, DAP, under the importer's bank's letter of credit: the
 //     invoice is over the credit's amount; the bank refuses, the supplier corrects it and presents again.
@@ -23,9 +23,11 @@ const D = (n) => dayFrom(PRINT_DAY, n);
 
 // ------------------------------------------------------------------ the parties (the live runs', on the local site)
 
-const IMP = { name: "ООО «Балтика Фудс Трейдинг»", en: "Baltika Foods Trading LLC", addr: ["ул. Ленина, д. 12, офис 4", "Котляково, Россия"], inn: "7874122301", ogrn: "1127847412230", color: "#1f5f8b", bank: "АО «Невский торговый банк»", bic: "NVTBRU2P" };
+const IMP = { name: "ООО «Балтика Фудс Трейдинг»", en: "Baltika Foods Trading LLC", addr: ["ул. Ленина, д. 12, офис 4", "Котляково, Россия"], inn: "7874122301", ogrn: "1127847412230", color: "#1f5f8b", bank: "ПАО «Банк «Санкт-Петербург»", bic: "JSBSRU2P" };
 const BROKER = "ООО «Оазис Таможенный Брокер»";
-const ISSUING = { name: "Nevsky Trade Bank JSC", ru: "АО «Невский торговый банк»", addr: ["Nevsky pr., 140", "Saint Petersburg, Russia"], color: "#123f7a", bic: "NVTBRU2P", email: "tradefinance@nevskybank.example" };
+// (the importer's bank: one of the banks licensed in Russia Sila offers (web/src/lib/sila/banks.ts), its contact at a
+// .example address, as the live runs name theirs)
+const ISSUING = { name: "Bank Saint Petersburg PJSC", ru: "ПАО «Банк «Санкт-Петербург»", addr: ["Malookhtinsky pr., 64, lit. A", "Saint Petersburg, Russia"], color: "#123f7a", bic: "JSBSRU2P", email: "tradefinance@bspb.example" };
 const pty = (o) => [o.en ? `${o.en} (${o.name})` : o.name, ...(o.addr ?? []), o.inn ? `INN ${o.inn}, OGRN ${o.ogrn}` : ""].filter(Boolean);
 const money = (f, v) => `${f.currency} ${num(v)}`;
 const lineAmt = (l) => Math.round(l.qty * l.price * 100) / 100;
@@ -76,16 +78,16 @@ const S3 = {
   dates: { pi: D(-4), inv: D(-2), cmr: D(-1), eta: D(5) },
 };
 const S4 = {
-  key: "04-ris-more-inkasso-da", title: "04. Рис морем, документы против акцепта (средняя)", goods: "рис",
-  supplier: { name: "Mekong Delta Rice Export JSC", addr: ["68 Tran Hung Dao, Ninh Kieu District", "Can Tho, Vietnam"], email: "export@mekongrice.example", color: "#2e6b1f", bank: "Vietcombank, Can Tho Branch", swift: "BFTVVNVX", account: "0111 0004 22891" },
+  key: "04-perets-more-inkasso-da", title: "04. Черный перец морем, документы против акцепта (средняя)", goods: "черный перец",
+  supplier: { name: "Mekong Delta Spice Export JSC", addr: ["68 Tran Hung Dao, Ninh Kieu District", "Can Tho, Vietnam"], email: "export@mekongspice.example", color: "#2e6b1f", bank: "Vietcombank, Can Tho Branch", swift: "BFTVVNVX", account: "0111 0004 22891" },
   carrier: { name: "Saigon Ocean Lines Co., Ltd.", addr: ["2 Ton Duc Thang, District 1", "Ho Chi Minh City, Vietnam"], color: "#0d5c63", email: "docs@saigonocean.example" },
   insurer: { name: "Bao Viet Insurance Corporation", addr: ["104 Tran Hung Dao", "Hanoi, Vietnam"], color: "#a1271f" },
   incoterm: "CIF", place: "Saint Petersburg", currency: "USD", pol: "Cat Lai, Ho Chi Minh City (VNCLI)", pod: "Big Port Saint Petersburg (RULED)",
   vessel: "SAIGON PRIDE", voyage: "2650N", containers: [container("SOLU", "265011"), container("SOLU", "265012")], seals: ["VN50122", "VN50123"], bl: "SOLU26CLI08812",
-  proformaNo: "MDR-PI-26-0441", invoiceNo: "MDR-INV-26-0441", plNo: "MDR-PL-26-0441", cooNo: "VN-RU 26/04/0812", phytoNo: "VN-PHYTO-26-118402", insNo: "BV-MC-26-77304", draft: "MDR-BE-26-0441",
-  marks: "BALTIKA / SPB / MDR-0441 / 1-1980",
+  proformaNo: "MDS-PI-26-0441", invoiceNo: "MDS-INV-26-0441", plNo: "MDS-PL-26-0441", cooNo: "VN-RU 26/04/0812", phytoNo: "VN-PHYTO-26-118402", insNo: "BV-MC-26-77304", draft: "MDS-BE-26-0441",
+  marks: "BALTIKA / SPB / MDS-0441 / 1-780",
   lines: [
-    { desc: "Vietnamese long grain white rice, 5% broken, 25 kg bags", ru: "рис полностью обрушенный длиннозерный", hs: "1006309809", unit: "kg", qty: 49500, price: 0.62, packages: 1980, net: 49500, gross: 49800 },
+    { desc: "Vietnamese black pepper, whole, neither crushed nor ground, 550 g/l, 50 kg bags", ru: "перец черный, не дробленый и не молотый", hs: "0904110000", unit: "kg", qty: 39000, price: 6.4, packages: 780, net: 39000, gross: 39390 },
   ],
   dates: { pi: D(-6), inv: D(-4), coo: D(-3), phyto: D(-3), bl: D(-2), ins: D(-3), eta: D(36) },
 };
@@ -184,6 +186,18 @@ function doconf(f, { no, reg, scheme = "1д", until = D(1826), day = D(-12) }) {
     signer: { name: "Р. А. Кондратьева", role: "Генеральный директор" }, place: "Котляково", date: day, qr: "fsa.gov.ru", stamp: { text: IMP.name.toUpperCase() } };
 }
 
+// a certificate of conformity an accredited certification body issued to the importer (scheme 1с, ТР ТС 017/2011 and the like)
+const CERT_BODY = { name: "Орган по сертификации ООО «Стандарт-Тест»", accr: "RA.RU.11АЖ58", addr: ["г. Москва"] };
+function cert(f, { no, reg, scheme = "1с", until = D(1095), day = D(-10) }) {
+  return { issuer: { name: "ЕВРАЗИЙСКИЙ ЭКОНОМИЧЕСКИЙ СОЮЗ", lines: ["Единый реестр выданных сертификатов соответствия и зарегистрированных деклараций о соответствии"], color: "#2a4d7a", mark: "ЕАЭС" },
+    title: "Сертификат соответствия", subtitle: `ЕАЭС RU С-${no}`,
+    meta: [["Номер", `ЕАЭС RU С-${no}`], ["Дата выдачи", ruDay(day)], ["Действует до", ruDay(until)], ["Схема сертификации", scheme]],
+    parties: [{ label: "Заявитель", lines: [IMP.name, ...IMP.addr, `ИНН ${IMP.inn}, ОГРН ${IMP.ogrn}`] }, { label: "Изготовитель", lines: [f.supplier.name, ...f.supplier.addr] }],
+    table: { cols: [["Продукция"], ["Код ТН ВЭД ЕАЭС"]], rows: f.lines.map((l) => [l.ru, l.hs]) },
+    blocks: [{ heading: "Соответствует требованиям", text: reg }, { heading: "Орган по сертификации", text: `${CERT_BODY.name}, аттестат аккредитации ${CERT_BODY.accr}` }],
+    signer: { name: "А. В. Петров", role: "Руководитель органа по сертификации" }, place: "Москва", date: day, qr: "fsa.gov.ru", stamp: { text: CERT_BODY.name.toUpperCase() } };
+}
+
 // the delivery order the line's agent at the port gives the consignee's side at its counter, against the waybill (the
 // consignee named, no original); collected there and added by the broker
 const SPB_AGENT = { name: "ООО «Балтийское морское агентство»", en: "Baltic Maritime Agency LLC", addr: ["Межевой канал, д. 5, Санкт-Петербург, Россия"], color: "#24506b" };
@@ -194,6 +208,17 @@ function deliveryOrder(f, { no, day, against }) {
     table: { cols: [["Container"], ["Packages", "r"], ["Gross, kg", "r"]], rows: [[f.container, num(sum(f.lines, "packages"), 0), num(sum(f.lines, "gross"), 0)]] },
     blocks: [{ text: `As agent for ${f.carrier.name}: release the goods above to the consignee named, the line's charges settled. · Как агент ${f.carrier.name}: выдать указанный груз грузополучателю, сборы линии оплачены.` }],
     signer: { name: "Е. Смирнова", role: "Agency department · Агентский отдел" }, place: "Saint Petersburg · Санкт-Петербург", date: day, stamp: { text: SPB_AGENT.name.toUpperCase() } };
+}
+
+// the collecting bank's demand to the importer: payment (D/P) or acceptance of the draft (D/A), as its system prints it;
+// uploading it is the presentation (URC 522 Art. 5)
+function bankDemand(f, { ref, accept = false, day = PRINT_DAY, tenor }) {
+  return { issuer: { name: ISSUING.name, nameRu: ISSUING.ru, lines: ISSUING.addr, linesRu: [], color: ISSUING.color }, title: accept ? "Acceptance Demand" : "Payment Demand", titleRu: accept ? "Требование об акцепте" : "Требование об оплате",
+    meta: [["Collection / Инкассо", ref], ["Date / Дата", `${enDay(day)} · ${ruDay(day)}`], ["Amount / Сумма", money(f, total(f))], ["Terms / Условия", accept ? `D/A${tenor ? `, ${tenor}` : ""}` : "D/P"]],
+    parties: [{ label: "Drawee / Плательщик", lines: pty(IMP) }, { label: "Drawer / Принципал", lines: [f.supplier.name, ...f.supplier.addr] }],
+    table: { cols: [["Documents / Документы"], ["No. / №"]], rows: [["Commercial invoice / Коммерческий инвойс", f.invoiceNo], ["Packing list / Упаковочный лист", f.plNo]] },
+    blocks: [{ text: accept ? "Please accept the draft drawn on you to receive the documents. · Просим акцептовать выставленную на вас тратту для получения документов." : "Please pay the amount above to receive the documents; our collection charges are for your account. · Просим оплатить указанную сумму для получения документов; наши комиссии за инкассо — за ваш счет." }],
+    signer: { name: "Trade Finance · Торговое финансирование", role: ISSUING.name }, place: "Saint Petersburg", date: day };
 }
 
 // 01: the invoice with line 2's amount mistyped, and right
@@ -223,7 +248,7 @@ function airWaybill(f, gross) {
 }
 function transfer(f) {
   return { issuer: { name: ISSUING.name, lines: ISSUING.addr, color: ISSUING.color }, title: "Payment confirmation", titleRu: "Подтверждение платежа", subtitle: "SWIFT MT103",
-    meta: [["Reference", "NVTB-MT103-26-30412"], ["Value date", enDay(f.dates.pay)], ["Amount", money(f, total(f))], ["Charges", "OUR"]],
+    meta: [["Reference", "BSPB-MT103-26-30412"], ["Value date", enDay(f.dates.pay)], ["Amount", money(f, total(f))], ["Charges", "OUR"]],
     parties: [{ label: "Ordering customer", lines: pty(IMP) }, { label: "Beneficiary", lines: [f.supplier.name, `${f.supplier.bank}, ${f.supplier.swift}`, `Account ${f.supplier.account}`] }],
     blocks: [{ heading: "Remittance information (70)", text: `Advance payment, proforma invoice ${f.proformaNo} of ${enDay(f.dates.pi)}` }],
     signer: { name: "Operations", role: ISSUING.name }, place: "Saint Petersburg", date: f.dates.pay, stamp: { text: "BANK SAINT PETERSBURG · EXECUTED" } };
@@ -259,9 +284,12 @@ const docs3 = [
   ["03 Packing list.pdf", packingList(S3)],
   ["04 CMR (ОШИБКА - число мест).pdf", cmr(S3, S3.badPackages)],
   ["04 CMR (исправлено).pdf", cmr(S3, sum(S3.lines, "packages"))],
+  ["05 Требование об оплате (банк).pdf", bankDemand(S3, { ref: "BSPB-COL-26-118" })],
+  ["06 Внешнеторговый контракт.pdf", contract(S3)],
+  ["07 Сертификат соответствия.pdf", cert(S3, { no: "TR.АЖ58.В.01934/26", reg: "ТР ТС 017/2011 «О безопасности продукции легкой промышленности»" })],
 ];
 
-// 04: rice from Vietnam under the EAEU–Vietnam agreement; the certificate of origin naming another invoice, and right
+// 04: black pepper from Vietnam under the EAEU–Vietnam agreement (ЕТТ 3 %, Vietnam 0 %); the certificate of origin naming another invoice, and right
 S4.originName = "Vietnamese"; S4.signer = "Nguyen Van Minh";
 S4.lines.forEach((l) => { l.origin = "VN"; });
 function coo(f, invoiceNo) {
@@ -277,7 +305,7 @@ function phyto(f) {
   return { issuer: { name: "Plant Protection Department, Ministry of Agriculture and Rural Development", lines: ["149 Ho Dac Di, Dong Da", "Hanoi, Vietnam"], color: "#2e6b1f" },
     title: "Phytosanitary Certificate", meta: [["No.", f.phytoNo], ["Date", enDay(f.dates.phyto)], ["Place of origin", "Can Tho, Viet Nam"], ["Means of conveyance", `${f.vessel} / ${f.voyage}`]],
     parties: [{ label: "Exporter", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Consignee", lines: pty(IMP) }],
-    table: { cols: [["Description"], ["Botanical name"], ["Packages", "r"], ["Quantity, kg", "r"]], rows: f.lines.map((l) => [l.desc, "Oryza sativa L.", num(l.packages, 0), num(l.qty, 0)]) },
+    table: { cols: [["Description"], ["Botanical name"], ["Packages", "r"], ["Quantity, kg", "r"]], rows: f.lines.map((l) => [l.desc, "Piper nigrum L.", num(l.packages, 0), num(l.qty, 0)]) },
     cert: "This is to certify that the plants or plant products described herein have been inspected and are considered free from the quarantine pests specified by the importing contracting party.",
     signer: { name: "Le Hoang Nam", role: "Authorised officer" }, place: "Can Tho", date: f.dates.phyto, stamp: { text: "PLANT PROTECTION · VIET NAM", color: "#2e6b1f" } };
 }
@@ -285,7 +313,7 @@ function insurance(f) {
   return { issuer: { name: f.insurer.name, lines: f.insurer.addr, color: f.insurer.color }, title: "Marine Cargo Insurance Certificate",
     meta: [["No.", f.insNo], ["Issued", enDay(f.dates.ins)], ["Sum insured", money(f, Math.round(total(f) * 1.1 * 100) / 100)], ["Cover", "Institute Cargo Clauses (A)"]],
     parties: [{ label: "Assured", lines: [f.supplier.name] }, { label: "Claims payable to", lines: [`${IMP.en}, or order`] }],
-    blocks: [{ text: `Rice, ${num(sum(f.lines, "packages"), 0)} bags, per ${f.vessel} / ${f.voyage}, ${f.pol} to ${f.pod}, from the warehouse at origin, including loading, to the consignee's warehouse.` }],
+    blocks: [{ text: `Black pepper, ${num(sum(f.lines, "packages"), 0)} bags, per ${f.vessel} / ${f.voyage}, ${f.pol} to ${f.pod}, from the warehouse at origin, including loading, to the consignee's warehouse.` }],
     signer: { name: "Pham Quoc Bao", role: "Underwriter" }, place: "Hanoi", date: f.dates.ins, stamp: { text: "BAO VIET · INSURED" } };
 }
 function draft(f) {
@@ -299,7 +327,7 @@ const docs4 = [
   ["01 Proforma invoice.pdf", proforma(S4)],
   ["02 Commercial invoice.pdf", invoice(S4)],
   ["03 Packing list.pdf", packingList(S4)],
-  ["04 Certificate of origin EAV (ОШИБКА - другой инвойс).pdf", coo(S4, "MDR-INV-26-0397")],
+  ["04 Certificate of origin EAV (ОШИБКА - другой инвойс).pdf", coo(S4, "MDS-INV-26-0397")],
   ["04 Certificate of origin EAV (исправлено).pdf", coo(S4, S4.invoiceNo)],
   ["05 Phytosanitary certificate.pdf", phyto(S4)],
   ["06 Insurance certificate.pdf", insurance(S4)],
@@ -363,7 +391,7 @@ const SEL2 = { title: S2.title, sub: `${S2.supplier.name} продает Wi-Fi �
     { heading: "Что Sila спросит позже", rows: [
       ["Экспедитор", `Новый экспедитор: ${S2.forwarder.name}, ${S2.forwarder.email}`],
       ["Проформа-инвойс", `${S2.proformaNo}, ${ruDay(S2.dates.pi)}, USD ${ruNum(total(S2))}`],
-      ["Подтверждение платежа (загружает импортер)", `NVTB-MT103-26-30412, ${ruDay(S2.dates.pay)}, USD ${ruNum(total(S2))}`],
+      ["Подтверждение платежа (загружает импортер)", `BSPB-MT103-26-30412, ${ruDay(S2.dates.pay)}, USD ${ruNum(total(S2))}`],
       ...linesRu(S2), ["Авианакладная", `${S2.awb} (контрольная цифра верна), рейс ${S2.flight}, ${pk(S2.packages)}, брутто ${ruNum(sum(S2.lines, "gross"), 0)} кг (в файле с ошибкой ${S2.badGross} кг)`],
     ] },
     { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс, 04 упаковочный лист"], [IMP.name, "02 подтверждение платежа; 07 контракт и 08 декларация о соответствии, когда Sila их запросит"], [S2.forwarder.name, "05 авианакладная (сначала с ошибкой, затем исправленная), 06 счет за фрахт"]] },
@@ -373,15 +401,15 @@ const SEL3 = { title: S3.title, sub: `${S3.supplier.name} (Турция) про�
   sections: [
     { heading: importerAs, rows: deal(S3, { pay: "Документарное инкассо, затем Против платежа (D/P)", how: "Автотранспорт", doc: "Международная товарно-транспортная накладная (CMR)", at: "МАПП Верхний Ларс", sup: "Турция", books: "Перевозку бронирует поставщик" }) },
     { heading: "Что Sila спросит позже", rows: [["Банк импортера", `${IMP.bank}, ${ISSUING.email} (по ссылке)`], ...linesRu(S3), ["CMR", `${S3.cmr}, ${S3.truck}, ${pk(sum(S3.lines, "packages"))} (в файле с ошибкой ${S3.badPackages})`]] },
-    { heading: "Кто загружает какой файл", rows: [[S3.supplier.name, "01 проформа-инвойс, 02 инвойс, 03 упаковочный лист, 04 CMR (сначала с ошибкой, затем исправленная)"], [IMP.name, "декларация о соответствии ТР ТС 017/2011, если Sila ее запросит"]] },
+    { heading: "Кто загружает какой файл", rows: [[S3.supplier.name, "01 проформа-инвойс, 02 инвойс, 03 упаковочный лист, 04 CMR (сначала с ошибкой, затем исправленная)"], [IMP.name, "06 контракт, 07 сертификат соответствия ТР ТС 017/2011, когда Sila их запросит"], [ISSUING.ru, "05 требование об оплате, когда документы поступят в банк"]] },
     { heading: "Что Sila должна выявить", rows: [["04 CMR с ошибкой", `Число мест ${S3.badPackages} не совпадает с инвойсом и упаковочным листом (300)`]] },
   ] };
-const SEL4 = { title: S4.title, sub: `${S4.supplier.name} (Вьетнам) продает рис, CIF Санкт-Петербург, ${S4.currency} ${ruNum(total(S4))}, документарное инкассо: документы против акцепта тратты сроком 60 дней. Сертификат формы EAV дает преференцию по соглашению ЕАЭС – Вьетнам.`,
+const SEL4 = { title: S4.title, sub: `${S4.supplier.name} (Вьетнам) продает черный перец, CIF Санкт-Петербург, ${S4.currency} ${ruNum(total(S4))}, документарное инкассо: документы против акцепта тратты сроком 60 дней. Сертификат формы EAV дает преференцию по соглашению ЕАЭС – Вьетнам: пошлина 0 % вместо 3 % по ЕТТ.`,
   sections: [
     { heading: importerAs, rows: deal(S4, { pay: "Документарное инкассо, затем Против акцепта (D/A)", how: "Море", doc: "Бумажный коносамент", at: "Большой порт Санкт-Петербург", sup: "Вьетнам", books: "Перевозку бронирует поставщик" }) },
     { heading: "Что Sila спросит позже", rows: [["Банк импортера", `${IMP.bank}, ${ISSUING.email} (по ссылке)`], ...linesRu(S4), ["Коносамент", `${S4.bl}, ${S4.vessel} / ${S4.voyage}, контейнеры ${S4.containers.join(", ")}, приказу Vietcombank`], ["Сертификат о происхождении EAV", `${S4.cooNo}, инвойс ${S4.invoiceNo}`], ["Фитосанитарный сертификат", S4.phytoNo], ["Тратта", `${S4.draft}, 60 дней после предъявления`]] },
     { heading: "Кто загружает какой файл", rows: [[S4.supplier.name, "01 проформа-инвойс, 02 инвойс, 03 упаковочный лист, 04 сертификат EAV (сначала с ошибкой, затем исправленный), 05 фитосанитарный сертификат, 06 страховой сертификат, 08 тратта"], [S4.carrier.name, "07 коносамент"]] },
-    { heading: "Что Sila должна выявить", rows: [["04 сертификат EAV с ошибкой", "Сертификат ссылается на инвойс MDR-INV-26-0397, а не на инвойс этой поставки: преференция не подтверждена"]] },
+    { heading: "Что Sila должна выявить", rows: [["04 сертификат EAV с ошибкой", "Сертификат ссылается на инвойс MDS-INV-26-0397, а не на инвойс этой поставки: преференция не подтверждена, пошлина 3 % вместо 0 %"]] },
   ] };
 const SEL5 = { title: S5.title, sub: `${S5.supplier.name} продает светодиодные светильники, DAP Забайкальск, ${S5.currency} ${ruNum(total(S5))}, аккредитив ${IMP.bank} на USD ${ruNum(S5.lcAmount)}. Железнодорожная перевозка Маньчжурия – Забайкальск по накладной СМГС.`,
   sections: [

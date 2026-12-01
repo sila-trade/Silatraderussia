@@ -46,11 +46,13 @@ const SPECIFIC_UNIT: Record<SpecificUnit, Bi> = { kg: b("kg", "кг"), pairs: b(
  * wasn't (no engine volume on the file, no quantity in its unit, no rate for its currency), and for a minimum, that the
  * rate alone is estimated.
  */
-export const specificDutyWords = (note: string, x: { specific?: Specific; qty?: number; open?: SpecificOpen; minimumOpen?: SpecificOpen }): Bi => {
+// (the ЕТТ's own names: a specific rate alone, or a combined one, an ad valorem rate with a specific one beside it: "10 %,
+// but not less than 0,03 euro a kilogram" on milled rice is combined, never "specific duty: but not less than"; manual run 04)
+export const specificDutyWords = (note: string, x: { specific?: Specific; qty?: number; open?: SpecificOpen; minimumOpen?: SpecificOpen; rate?: number | null }): Bi => {
   const unit = x.specific ? SPECIFIC_UNIT[x.specific.unit] : b("");
   if (x.open) return renderBi(msg("goods.specificOpen", { note: { code: note }, why: { key: x.open } }));
   if (x.minimumOpen) return renderBi(msg("goods.minimumOpen", { note: { code: note }, why: { key: x.minimumOpen } }));
-  return renderBi(msg("goods.specificOn", { note: { code: note }, qty: { text: { en: fmtNum(x.qty ?? 0, "en"), ru: fmtNum(x.qty ?? 0, "ru") } }, unit: { text: unit } }));
+  return renderBi(msg("goods.specificOn", { kind: { key: x.specific && x.specific.how !== "only" && x.rate ? "combined" : "only" }, rate: { n: x.rate ?? 0 }, note: { code: note }, qty: { text: { en: fmtNum(x.qty ?? 0, "en"), ru: fmtNum(x.qty ?? 0, "ru") } }, unit: { text: unit } }));
 };
 
 /** The duty a duty-free claim leaves at stake: not met (with why), or none once the certificate of origin backs it. */

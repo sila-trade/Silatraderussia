@@ -241,9 +241,12 @@ export const REQUIREMENTS: Requirement[] = [
   // (section 2.7 names species, not codes, and the tariff marks no line from it: the question is asked of the goods of
   // animal or plant origin, the lines the veterinary and the quarantine lists name; a specimen is an animal or a plant,
   // alive or dead, or a part or derivative of one, the convention's art. I. No body's decision is awaited on them for it.)
-  R("cites", "ru-rpn-nature", { agency: [1, 2, 3] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7)",
+  // (the convention lists species, not codes, so Decision 30's section 2.7 isn't read: the goods a body's control and a
+  // chapter in which listed species are traded as such bring it in, live animals and plants, fish, caviar, ivory and
+  // horn, medicinal plants and resins, raw hides and furs, wood; never milled rice or tea; manual run 04)
+  R("cites", "ru-rpn-nature", { all: [{ agency: [1, 2, 3] }, { hs: ["01", "03", "05", "06", "0208", "0210", "1211", "1301", "1604", "4101", "4102", "4103", "4301", "44"] }] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7)",
     "Виды дикой фауны и флоры, подпадающие под действие СИТЕС, ввозятся с разрешением СИТЕС страны-экспортера и разрешением Росприроднадзора на ввоз (раздел 2.7)"),
-    "before-import", ntm, "list", { doc: "CITES", by: "exporter", onList: ru("Where the goods are or contain a species the convention's appendices list", "Где товар является видом из приложений конвенции или содержит его") }),
+    "before-import", ntm, "list", { doc: "CITES", by: "exporter", onList: ru("Where the goods are or contain a species the convention's appendices list", "Где товар является видом из приложений конвенции или содержит его"), paper: ru("CITES permit, where the species is listed", "разрешение СИТЕС, если вид включен в приложения") }),
   R("licence-minpromtorg", "ru-minpromtorg", { agency: [6] }, "licence", ru("Imported under a licence of the Ministry of Industry and Trade: precious stones and metals (sections 2.9, 2.10), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13)",
     "Ввозятся по лицензии Минпромторга России: драгоценные камни и металлы (разделы 2.9, 2.10), наркотические средства, психотропные вещества и их прекурсоры (2.12), ядовитые вещества (2.13)"),
     "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are those the sections name", "Где товар относится к названным в разделах единого перечня") }),

@@ -156,9 +156,11 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
   // 0% on every line in the tariff (and no preference behind it): nothing to convert
   if (est.each.every((x) => x.tariff && !x.pref && !x.fta && !x.specific && x.rate === 0)) return tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные");
   // (a line whose specific duty can't be worked out isn't duty-free: what is estimated is the least the file owes)
-  if (!est.each.some((x) => x.pref || x.fta)) return !est.rated ? undefined
-    : est.open ? inLang(tx, msg("filing.dutyAtLeast", { duty: { code: fmtHome(est.rub, lang) } }))
-    : est.rub === 0 && !est.each.some((x) => !x.tariff) ? tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные") : fmtHome(est.rub, lang);
+  // (a line the tariff doesn't hold, or doesn't yet while the full tariff loads, adds nothing it can say: with no other
+  // figure, none, never "0,00 ₽" for milled rice at 10 %; manual run 04)
+  if (!est.each.some((x) => x.pref || x.fta)) return !est.rated || (est.unknown && !(est.rub > 0)) ? undefined
+    : est.open || est.unknown ? inLang(tx, msg("filing.dutyAtLeast", { duty: { code: fmtHome(est.rub, lang) } }))
+    : est.rub === 0 ? tx("None, as the goods are duty-free", "Нет, так как товары беспошлинные") : fmtHome(est.rub, lang);
   // goods under the EAEU's tariff preference, or a free trade agreement's rates: the duty with it as far as the document of
   // origin bears it out (none on a least developed country's goods, or at an agreement's rate of nothing, whatever the
   // invoice's currency: no rate needed to say so), without it otherwise

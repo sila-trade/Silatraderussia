@@ -2736,8 +2736,9 @@ function goodsByInvoice(st: State, s: Shipment, est: Line[]): Line[] | undefined
 function formStated(type: DocType, e: Entered | undefined, codes: string[] = [], seller = false, payment?: Payment) {
   if (fabricating()) return;
   if (e) enteredSound(e);
+  // (in both languages: a refusal reaches a Russian screen in Russian, never as «Не выполнено:» and nothing; manual run 04)
   const en = entryProblem(type, e ?? {}, (en) => en, codes, seller, payment);
-  need(!en, "incomplete", en ?? "");
+  need(!en, "incomplete", en ?? "", entryProblem(type, e ?? {}, (en, ru) => ru ?? en, codes, seller, payment) ?? undefined);
 }
 /**
  * What the law requires a document to state on these goods (agency.ts lawRequires): the sender's form marks the same

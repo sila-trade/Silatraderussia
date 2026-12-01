@@ -388,8 +388,8 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; r
     title: b("Loading", "Погрузка"),
     sea: b("Loading and the bill of lading", "Погрузка и коносамент"),
     swb: b("Loading and the sea waybill", "Погрузка и морская накладная"),
-    air: b("The flight and the air waybill", "Рейс и авианакладная"),
-    land: b("The truck and the road consignment note", "Грузовик и автотранспортная накладная"),
+    air: b("The flight and the air waybill", "Рейс и авиагрузовая накладная"),
+    land: b("Loading and the CMR note", "Погрузка и накладная CMR"),
     detail: b("When the goods are loaded, the transport document is issued and comes into the file.", "При погрузке перевозчик выдает транспортный документ, и он поступает в досье."),
   },
   payment: {

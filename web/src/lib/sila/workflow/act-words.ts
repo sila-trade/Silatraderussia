@@ -326,13 +326,13 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
     }
     // (under a credit, the bank honoured the documents, or the applicant's waiver of them, and asks to be reimbursed; UCP 600 Art. 7, 16(b))
     if (s.payment === "lc") return financedBy(s) ? undefined : msg("plan.honour.credit.body", { waived: { key: (actsOf(x) ?? []).some((k) => k.kind === "discrepant") ? "yes" : "no" },
-      line: { msg: msg("bankRules.adviceLine.1", { adviceTotal: { money: adv.amount, currency: adv.currency }, by: { text: payByOf(adv.payBy) }, bank: { text: { en: lowerFirst(renderBi(msg("lead.planOf.127")).en), ru: lowerFirstRu(ruOf(renderBi(msg("lead.planOf.127")))) } } }) } });
+      line: { msg: msg("bankRules.adviceLine.1", { adviceTotal: { money: adv.amount, currency: adv.currency }, by: { text: payByOf(adv.payBy) }, bank: { text: payingBank(st, s) } }) } });
     if (s.payment !== "cad") return undefined;
     const ebl = (x.docs ?? []).some((d) => !!eblOf(st.docs[d]) && !eblBackOnPaper(st.docs[d]));
     return msg("plan.honour.body", { anew: { key: (actsOf(x) ?? []).some((k) => k.kind === "unpaid") ? "yes" : "no" }, sellerOwns: { org: s.exporter, owns: true },
       count: counted("document", x.docs.length), day: { date: last.at }, request: { text: requestName(s) }, hasNo: { key: last.ref ? "yes" : "no" }, no: { code: last.ref ?? "" },
       kind: { key: s.collection === "da" ? "da" : "other" }, payBy: { text: payByOf(adv.payBy) }, ebl: { key: ebl ? "yes" : "no" },
-      line: { msg: msg("bankRules.adviceLine.1", { adviceTotal: { money: adv.amount, currency: adv.currency }, by: { text: payByOf(adv.payBy) }, bank: { text: { en: lowerFirst(renderBi(msg("lead.planOf.127")).en) } } }) },
+      line: { msg: msg("bankRules.adviceLine.1", { adviceTotal: { money: adv.amount, currency: adv.currency }, by: { text: payByOf(adv.payBy) }, bank: { text: payingBank(st, s) } }) },
       charges: { key: chargesOnImporter(s, x) ? "yes" : "no" } }); },
   // (the collection unpaid, or the draft not accepted or unpaid at maturity: what the bank recorded, the importer's reason,
   // what the seller may instruct, and the day the bank may return them without its word; URC 522 Art. 26(c)(iii))
@@ -714,15 +714,19 @@ export function leadWords(st: St, s: Shipment, now: number, org: string): LeadWo
   // (its own act next, said last in place of "nothing for you to do until then")
   const next = w.body?.id === "plan.next" ? w.body : undefined;
   if (w.body && !next) return w;
+  // (said after other sentences, it ends as one: «… Следующий шаг за вами: получение оригиналов.»; alone, it stands as a
+  // line; manual run 04)
+  const nextAfter = next && msg("notice.applyRules.2", { note: { text: renderBi(next) } });
   const body = WAIT_BODY[on.act.id]?.(st, s, org, now) ?? (on.act.doc && on.row ? WAIT_ROW_BODY[on.act.doc]?.(st, s, org) : undefined);
   if (body && SAYS_NEXT.has(on.act.id)) return { ...w, body };
   // (a document it asked for itself, beyond what the rules ask: when it asked, and that it comes to it once uploaded;
   // the owner, 3 November)
   { const r = on.row ? s.checklist.find((i) => i.key === on.row) : undefined, at = r && isAsk(r) && r.asker === org ? rowAskedAt(r) : undefined;
-    if (r && isAsk(r) && r.asker === org) return { ...w, body: joined([msg("lead.asksOf.9", { when: { key: !at ? "none" : homeDay(at) === homeDay(now) ? "today" : "other" }, day: { date: at } }), ...(next ? [next] : [])]) }; }
+    if (r && isAsk(r) && r.asker === org) return { ...w, body: joined([msg("lead.asksOf.9", { when: { key: !at ? "none" : homeDay(at) === homeDay(now) ? "today" : "other" }, day: { date: at } }), ...(nextAfter ? [nextAfter] : [])]) }; }
   // (another company's documents: what it still owes and by when, how it was asked, and who else is awaited)
   const owing = other && on.row ? owed(st, s, org, other, now) : undefined;
-  const all = [...(body ? [body] : []), ...(owing ? [...owing.lines, ...(next ? [] : [owing.last])] : []), ...(next ? [next] : [])];
+  const before = [...(body ? [body] : []), ...(owing ? [...owing.lines, ...(next ? [] : [owing.last])] : [])];
+  const all = [...before, ...(next ? [before.length ? nextAfter! : next] : [])];
   // (a document the carrier's agent gives, not on Sila, that the broker or the importer collects from it: the wait says so)
   const row = on.row ? s.checklist.find((i) => i.key === on.row) : undefined;
   const title = row && other && (other === s.broker || other === s.importer) && AGENT_ISSUES.includes(row.type) && issuerOf(s, row) === UNNAMED_AGENT
@@ -743,6 +747,15 @@ function asking(st: St, s: Shipment, org: string, owner: string, now: number): M
     : byLink(st as never, owner) ? [msg("plan.request.link", { sent: { date: requestSent(req) }, opened: { key: req && openedSinceAsked(req) ? "yes" : "no" } })]
     : asked && req && !reminded ? [msg("plan.request.today")] : [];
   return reminded ? [...out, msg("plan.request.reminded")] : out;
+}
+
+/** The companies whose open acts a company's own acts still to come wait on, however far back in the file's order. */
+function awaitedBy(s: Shipment, acts: ActNow[], org: string): Set<string> {
+  const out = new Set<string>(), seen = new Set<string>();
+  const walk = (a: ActNow) => { for (const e of a.on) { if (seen.has(e)) continue; seen.add(e);
+    for (const p of producers(s, acts, e)) { if (p.state === "open") { if (p.org) out.add(p.org); } else if (p.state === "waiting") walk(p); } } };
+  acts.filter((a) => a.org === org && a.state !== "done").forEach(walk);
+  return out;
 }
 
 /**
@@ -773,8 +786,11 @@ function owed(st: St, s: Shipment, org: string, owner: string, now: number): { l
   // (a document of theirs sent back for correction: who asked for it and why, as its row says; CI release run 399, defects)
   const back = theirs.filter((i) => sentBack(i) && !refusingBank(i)).flatMap((i) => { const by = sentBackBy(i), o = by ? (st as Partial<Pick<State, "people">>).people?.[by]?.org : undefined, why = rowReason(i);
     return o && why ? [msg("plan.owed.corrected", { asker: { org: o, role: true }, doc: { docType: i.type }, reason: { text: { en: why.en.replace(/[.\s]+$/, ""), ru: ruOf(why).replace(/[.\s]+$/, "") } } })] : []; });
-  // (the others it waits on now, each named once)
-  const rest = [...new Set(acts.filter((a) => a.state === "open" && !!a.row && !a.offline && !!a.org && a.org !== owner && a.org !== org).map((a) => a.org!))];
+  // (the others it waits on now, each named once: only those its own acts wait on, through the act table's chain, never
+  // a company busy with something the reader doesn't wait for, as the importer's contract for customs to the collecting
+  // bank; manual run 04)
+  const waited = awaitedBy(s, acts, org);
+  const rest = [...new Set(acts.filter((a) => a.state === "open" && !!a.row && !a.offline && !!a.org && a.org !== owner && a.org !== org && waited.has(a.org)).map((a) => a.org!))];
   const reminded = remindedToday(st.requests, s, owner, now), asked = askedRecently(st.requests, s, owner, now);
   const canRemind = (org === s.importer || org === s.broker) && theirs.some((i) => isDueSoon(i, now)) && !reminded && !asked && remindable(st as never, s, owner);
   return { lines: [first, ...back, ...asking(st, s, org, owner, now), ...(rest.length ? [msg("plan.alsoWaiting", { orgs: { list: rest.map((o) => ({ org: o })) } })] : [])],
@@ -1184,6 +1200,9 @@ const NOTICE: Record<string, (s: Shipment, st: St) => Form | undefined | null> =
 const lines = (parts: Bi[]): Msg | undefined => { const ms = parts.filter((x) => !!x.en.trim()).map((x) => msg("notice.applyRules.2", { note: { text: { en: x.en.trim().replace(/[.\s]+$/, ""), ru: ruOf(x).trim().replace(/[.\s]+$/, "") } } }));
   return ms.length ? joined(ms) : undefined; };
 const shortOf = (st: Partial<Pick<State, "orgs">>, org: string): Bi => st.orgs?.[org]?.short ?? { en: org, ru: org };
+/** The bank the importer pays the documents through: "the bank" in English, the title naming it (D570); in Russian its
+ * name, since the sentence already says «через банк» (manual run 03: «через банк the bank», «через банк банк»). */
+const payingBank = (st: Partial<Pick<State, "orgs">>, s: Shipment): Bi => ({ en: lowerFirst(renderBi(msg("lead.planOf.127")).en), ru: s.bank ? ruOf(shortOf(st, s.bank)) : "" });
 /** The declaration approved, to the importer: its broker files it, and what each agency decided. */
 const approvedNews = (st: Partial<Pick<State, "orgs">>, s: Shipment, by: string): Form => ({ title: msg("notice.approveDeclaration.1", { file: { code: s.id } }),
   body: lines([renderBi(msg("notice.approveDeclaration.2", { broker: { text: shortOf(st, by) } })), agencyDecides(st as never, s)]), mail: "update" });

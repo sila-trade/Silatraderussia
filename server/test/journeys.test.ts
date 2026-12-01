@@ -4524,7 +4524,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     COMMANDS.answerOrderChange(st, actor("ningbo"), id, true);
     expect(file().bl).toBeUndefined();
     // (the paper bill is issued once the goods are loaded: uploaded then, or, on the engine's lead, waited for until then)
-    expect(planOf("pearl")?.primary?.kind === "submit" || /issue the bill of lading$/.test(bodyOf("pearl"))).toBe(true);
+    expect(planOf("pearl")?.primary?.kind === "submit" || /issue the bill of lading\.?$/.test(bodyOf("pearl"))).toBe(true);
     COMMANDS.correctDetails(st, actor("gorizont"), id, { billKind: "ebl" });
     COMMANDS.answerOrderChange(st, actor("ningbo"), id, true);
     expect(titleOf("pearl")).toMatch(/^Draft the eBL in Sila$|^Send the draft eBL to Ningbo Everbright Lighting$/);

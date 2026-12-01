@@ -23,5 +23,5 @@ only the arrivals lie ahead. Move a file's arrival to the day of the run to take
 
 - `ru-01-05.cjs`: five imports into Russia by ООО «Балтика Фудс Трейдинг», cleared by ООО «Оазис Таможенный Брокер»
   (the live runs' parties, `web/tests/e2e-live/parties.cjs`): office desks by sea on open account, Wi-Fi routers by air
-  paid in advance, towels by road under D/P, rice by sea under D/A, LED lamps by rail under a letter of credit. Each
+  paid in advance, towels by road under D/P, black pepper by sea under D/A, LED lamps by rail under a letter of credit. Each
   supplier, forwarder and bank works from its link. Everything in them is made up.

@@ -8,7 +8,7 @@ import { asksBank } from "./engine";
 import { clock } from "./env";
 import { validIban } from "./parties";
 import { type Bi, lowerFirst, ruOf } from "../i18n";
-import { STATES_AMOUNT, stillNeeded } from "./doc-fields";
+import { docFields, STATES_AMOUNT, stillNeeded } from "./doc-fields";
 import { overLimit } from "./limits";
 import { ENTERED_MAX, LINE_MAX, type Doc, type DocType, type Line, type Payment, type Shipment, type State } from "./types";
 import { amendmentOf, amendmentState } from "./money";
@@ -231,8 +231,11 @@ export function entryOut(e: Entered, type?: DocType, payment?: Payment): Entered
   if (type === "PROFORMA") e = { ...e, validUntil: undefined, creditBy: undefined, lines: e.lines?.map((l) => ({ ...l, hs: "", origin: "", packages: 0, netKg: 0, grossKg: 0 })) };
   const out: Entered = {};
   const iso = (v: string) => homeAt(v.slice(0, 10), "09:00");
+  // (a field whose blank is an answer stays: the consignee "someone else", a party not in Sila, is stated as "" and was
+  // dropped here, so the bill was signed and then refused for want of a consignee; manual run 04)
+  const blankSays = new Set(type ? docFields(type).filter((r) => r.empty && !r.empty("")).map((r) => r.key) : []);
   for (const [k, v] of Object.entries(e)) {
-    if (v === undefined || v === "" || (typeof v === "number" && Number.isNaN(v))) continue;
+    if (v === undefined || (v === "" && !blankSays.has(k)) || (typeof v === "number" && Number.isNaN(v))) continue;
     if (k === "date" || k === "validUntil" || k === "produced" || k === "inspectedAt" || k === "latestShipment" || k === "creditBy" || k === "freeUntil") (out as Record<string, unknown>)[k] = iso(String(v));
     else if (k === "calls") { if ((v as string[]).length) out.calls = v as Entered["calls"]; }
     else if (k === "lines") out.lines = (v as Line[]).map((l) => ({
