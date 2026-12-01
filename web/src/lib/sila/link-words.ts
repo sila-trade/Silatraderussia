@@ -126,7 +126,7 @@ export function askedWords(st: Pick<State, "orgs">, s: Shipment, org: Org, { spa
       : !left ? b("All submitted", "Все документы представлены")
       // (said of every item the list holds, an eBL the line issues among them: "not submitted yet", as "All submitted"
       // says once they are in, never "to upload", manual run 4, M38)
-      : oneDue && !fixes ? b(`${left} of ${items} not submitted yet · ${dueCount! < left ? `${dueCount} ` : ""}due ${fmtDate(oneDue, "en")} (${relDays(oneDue, "en", now)})`, `Не представлено ${left} из ${items} · ${dueCount! < left ? `${dueCount} ` : ""}срок ${fmtDate(oneDue, "ru")} (${relDays(oneDue, "ru", now)})`)
+      : oneDue && !fixes ? fragment(msg("link.askedWords.due", { left: { code: `${left}` }, items: { code: `${items}` }, some: { key: dueCount! < left ? "yes" : "no" }, due: { code: `${dueCount ?? left}` }, day: { date: oneDue }, rel: { text: b(relDays(oneDue, "en", now), relDays(oneDue, "ru", now)) } }))
       : fixes === left ? fragment(msg("link.askedWords.2", { fixes: { code: `${fixes}` } }))
       : fixes ? fragment(msg("link.askedWords.3", { fixes: { code: `${left - fixes}` }, items: { code: `${items}` }, fixes2: { code: `${fixes}` } }))
       : fragment(msg("link.askedWords.4", { left: { code: `${left}` }, items: { code: `${items}` } })),
@@ -422,8 +422,8 @@ export function issuerWords(s: Pick<Shipment, "bulk">) {
     : { who: b("The shipping line", "Судоходная линия"), list: b("Shipping line", "Судоходная линия"), other: b("Another line", "Другая линия"), name: b("Line's name", "Название линии") };
   // (the button names whom it asks, the issuer or the supplier's forwarder: a company is never "them", run H, D379)
   const ask = (by: "line" | "forwarder", ebl: boolean): Bi => {
-    const to = by === "line" ? b(lowerFirst(words.who.en), lowerFirstRu(ruOf(words.who))) : b("your forwarder", "ваш экспедитор");
-    return ebl ? renderBi(msg("link.issuerWords.1", { to: { text: to } })) : renderBi(msg("link.issuerWords.2", { to: { text: to } }));
+    const who = { key: by === "forwarder" ? "forwarder" : s.bulk ? "owners" : "line" };
+    return ebl ? renderBi(msg("link.issuerWords.1", { who })) : renderBi(msg("link.issuerWords.2", { who }));
   };
   return { ...words, ask };
 }

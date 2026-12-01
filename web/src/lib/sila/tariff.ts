@@ -703,7 +703,8 @@ const RU_VAGUE = new RegExp(`^(прочи[еийх]|прочая|прочее|п
 const RU_QUALIFIER = new RegExp(`^(с|со|из|в|во|для|без|не|на|по|при|массой|весом|стоимостью|мощностью|объемом|шириной|толщиной|длиной|диаметром|высотой|содержащи[еймх]|более|менее|бывши[ей]|новы[ей]|предназначенны[ей]|используемы[ей]|сорта|свежие|охлажденные|замороженные|сушеные)${RU_END}`, "i");
 /** one word that only qualifies the goods above it: an adjective ("короткозерный", "женская") */
 // (or a list of them, "настольные, настенные, напольные…", "расфасованные в формы…"; or a size, "24 см или более")
-const RU_ADJECTIVE = /^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+или\s|\s+в\s|\s+для\s|$)|\d)/i;
+// (or one with the words that qualify it after a preposition, «очищенный от скорлупы» of 0802 22: manual run 11)
+const RU_ADJECTIVE = /^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+(или|в|во|для|от|из|с|со|на|по|до|при|без)\s|$)|\d)/i;
 const ruWords = (x: string) => x.split(/\s+/).filter((w) => /[а-яёa-z]{3,}/i.test(w)).length;
 const ruClause = (x: string) => x.split(/;\s/)[0].replace(/[:;.,]\s*$/, "").trim();
 // (where a name goes on past its goods to what it includes, leaves out or qualifies them by: ", включая", ", кроме",
@@ -731,11 +732,15 @@ const ruCap = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x);
 function ruLineName(l: TnvedLine, whole = false): string {
   const own = ruClause(l.desc.ru ?? l.desc.en);
   // (a Latin name alone, "Mytilus spp", is the species of the goods above it)
-  const vague = (x: string) => RU_VAGUE.test(x) || RU_QUALIFIER.test(x) || ruWords(x) < 1 || RU_ADJECTIVE.test(x.trim()) || !/[а-яё]/i.test(x);
+  // (a relative clause qualifies the goods of the level above, «наибольший наружный диаметр которых не более 30 мм» of
+  // 8482 10: manual run 16)
+  const vague = (x: string) => RU_VAGUE.test(x) || RU_QUALIFIER.test(x) || ruWords(x) < 1 || RU_ADJECTIVE.test(x.trim()) || !/[а-яё]/i.test(x) || /(^|\s)котор[а-яё]+/i.test(x);
   if (!vague(own)) return ruCap(ruBalanced(ruCut(own, whole)));
   // the levels above, nearest first (the file's whole name: heading – level – … – the line)
   const chain = (l.full?.ru ?? "").split(" – ").slice(0, -1).map(ruClause).filter(Boolean);
-  const levels = chain.length ? chain.reverse() : [ruClause(l.heading.ru ?? l.heading.en)];
+  // (a line the compiled tariff gives no whole name for climbs its subheading and group, which every line has, before
+  // its heading: 0802 22 «очищенный от скорлупы» is «Орех лесной, или лещина», not «Прочие орехи»; manual run 11)
+  const levels = chain.length ? chain.reverse() : [l.sub, l.group, l.heading.ru ?? l.heading.en].map((x) => (x ? ruClause(x) : "")).filter((x) => x && x !== own);
   const named = levels.find((x) => !vague(x)) ?? levels[levels.length - 1] ?? own;
   const name = RU_VAGUE.test(own) || !own ? named : `${named}: ${own}`;
   return ruCap(ruBalanced(ruCut(name, whole)));

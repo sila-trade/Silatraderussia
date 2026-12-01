@@ -335,4 +335,4 @@ if (require.main === module) {
   const out = path.resolve(process.argv[2] ?? "ru-06-10");
   writePack({ out, readme, shipments }).then((zip) => console.log(`written: ${out} and ${zip}`), (e) => { console.error(e.message); process.exit(1); });
 }
-module.exports = { S6, S7, S8, S9, S10 };
+module.exports = { S6, S7, S8, S9, S10, issuerOf, cmrNote, mt103, awbNote };

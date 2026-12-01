@@ -38,8 +38,10 @@ export function papersPage(st: State, o: Org, ws: string | undefined, now: numbe
   const used = st.shipments.filter((s) => s.importer === o.id && !isCancelled(s)).length;
   return {
     title: broker ? b("Office papers", "Документы компании") : b("Company papers", "Документы компании"),
-    sub: titles ? (why === "ebl" ? b("Sila verifies your company from them: an eBL passes only between verified companies.", "По ним Sila проверяет вашу компанию: электронный коносамент передается только между проверенными компаниями.")
-      : b("Kept on your account, given when a file needs them.", "Хранятся в вашей учетной записи и представляются, когда они нужны досье.")) : broker ? b("Given when you registered. Sila checks them to verify your office, and tells you before anything expires.", "Представлены при регистрации. Sila проверяет по ним вашу организацию и предупреждает до истечения сроков.")
+    // (an eBL's parties read why Sila verifies them, whatever they are; a foreign seller's papers are kept, not "used by your
+    // broker and customs": manual run 11)
+    sub: why === "ebl" ? b("Sila verifies your company from them: an eBL passes only between verified companies.", "По ним Sila проверяет вашу компанию: электронный коносамент передается только между проверенными компаниями.")
+      : titles || !isHome(o.country) ? b("Kept on your account, given when a file needs them.", "Хранятся в вашей учетной записи и представляются, когда они нужны досье.") : broker ? b("Given when you registered. Sila checks them to verify your office, and tells you before anything expires.", "Представлены при регистрации. Sila проверяет по ним вашу организацию и предупреждает до истечения сроков.")
       : b("Given when you registered. Every shipment, your broker and customs use them from here. You're told before anything expires.", "Представлены при регистрации. Отсюда их берут для каждой поставки ваш таможенный представитель и таможня. Вы получите предупреждение до истечения сроков."),
     papers: papers.map((p) => {
       const left = p.validUntil ? new Date(p.validUntil).getTime() - now : Infinity, soon = left < PERIODS.paperExpiryWarnDays * DAY;

@@ -101,6 +101,9 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   const asked = askedName(s?.checklist, t);
   if (asked) return asked;
   if (s?.mode === "sea" && s.billKind === "swb" && (t === "BL" || t === "EBL")) return DOC.SWB[form];
+  // an electronic bill by its own name, as the parties agreed it, wherever the file names its bill (manual run 11: the
+  // row, the opening form's list and the documents for the bank read «Коносамент» on an eBL file)
+  if (s?.mode === "sea" && s.billKind === "ebl" && t === "BL") return DOC.EBL[form];
   // bulk on a chartered vessel: the bill of lading is subject to the charter party (UCP 600 Art. 22)
   // by road under one bill from origin: whatever form the forwarder issues it on (FIATA's FBL, usually)
   if (s?.mode === "land" && s.multimodal && t === "FBL") return form === "short" ? { en: "Multimodal B/L", ru: "Мультимодальный коносамент" } : { en: "Multimodal bill of lading", ru: "Мультимодальный коносамент" };

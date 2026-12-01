@@ -87,6 +87,9 @@ export type Act = {
   askedBy?: (st: Pick<State, "docs" | "bankSets">, s: Shipment) => string | undefined;
   doc?: DocType;
   stage: StepKey;
+  /** Its step where that depends on the file: sending a bank the link is the credit's step under a credit, the deal's
+   * first under a collection (manual run 11: under a credit it made a step of the proforma that wasn't there). */
+  stageOn?: (s: Shipment) => StepKey;
   done: string;
   /** The file's choices it is on (flows.ts When); absent: every file. */
   when?: Parameters<typeof holds>[0]["when"];
@@ -214,7 +217,7 @@ export const ACTS: Act[] = [
   // (a bank not on Sila hears of the file from the importer, who sends it the link: the collecting bank takes the
   // collection on there, a bank asked for a document sends it there; until then it knows nothing of the file)
   { id: "bank.link", fromRow: true, openByCommand: true, name: b("Send the bank the link to this file", "Направить банку ссылку на это досье"), source: "URC 522 Art. 1(c) (the collecting bank's agreement); a bank not on Sila reached as the importer reaches it",
-    by: "importer", stage: "proforma", done: "bank:linked", entry: [], when: { payment: BANKS }, if: (st, s) => !!bankToLink(st, s) },
+    by: "importer", stage: "proforma", stageOn: (s) => (s.payment === "lc" ? "credit" : "proforma"), done: "bank:linked", entry: [], when: { payment: BANKS }, if: (st, s) => !!bankToLink(st, s) },
   // (the bank asked for financing with it decides that first: the owner, 3 November, financing at opening)
   { id: "collection.take", fromRow: true, quietOpen: true, name: b("Take on the collection", "Принять инкассо"), source: "URC 522 Art. 1(c), 3",
     by: "bank", asks: "supplier", stage: "proforma", done: "bank:taken", due: ["financing:decided"], when: { payment: ["cad"] } },
@@ -574,7 +577,7 @@ export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   const plan = ACTS.filter((a) => (!a.when || holds({ id: a.id, step: "", does: a.done, after: [], when: a.when, why: "", rule: "" }, c)) && (!a.onSila || acting(a.onSila)) && (!a.if || a.if(st, s)));
   // (a checklist row for a document one of these acts produces is that act, not a second one: the credit's row is its issue)
   const made = new Set(plan.map((a) => a.doc).filter(Boolean));
-  const list: ActNow[] = [...plan, ...docActs(s).filter((a) => !made.has(a.doc))].map((act) => {
+  const list: ActNow[] = [...plan, ...docActs(s).filter((a) => !made.has(a.doc))].map((a) => onFile(a, s)).map((act) => {
     const row = rows.get(act.id);
     const after = [...before(s, row ? rowEvents(s, row) : act.entry ?? act.done.split("|")), ...(act.due ?? [])];
     const on = after.filter((e) => !has(ev, e));
@@ -620,9 +623,11 @@ const VIEWER_EVENTS = ["told:ready"];
 export const MONEY_STAGES: StepKey[] = ["credit", "advance", "payment"];
 
 /** The acts a view carries, each with its row of the table. */
+/** An act as it stands on this file: its step where that depends on the file (`stageOn`). */
+const onFile = (a: Act, s: Shipment): Act => (a.stageOn ? { ...a, stage: a.stageOn(s) } : a);
 function fromSeen(s: Shipment, seen: ActsSeen): Acts {
   const table = new Map([...ACTS, ...docActs(s)].map((a) => [a.id, a]));
-  const list: ActNow[] = seen.acts.flatMap((x) => { const act = table.get(x.id); return act ? [{ act, ...(x.org ? { org: x.org } : {}), ...(x.row ? { row: x.row } : {}), state: x.state, on: x.on, ...(x.offline ? { offline: true as const } : {}) }] : []; });
+  const list: ActNow[] = seen.acts.flatMap((x) => { const act = table.get(x.id); return act ? [{ act: onFile(act, s), ...(x.org ? { org: x.org } : {}), ...(x.row ? { row: x.row } : {}), state: x.state, on: x.on, ...(x.offline ? { offline: true as const } : {}) }] : []; });
   return Object.assign(list, { events: new Set(seen.events) });
 }
 

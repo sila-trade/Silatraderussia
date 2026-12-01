@@ -1415,7 +1415,10 @@ export function swiftFields(texts: string[]): Map<string, string> | undefined {
     if (m) { tag = m[1].toUpperCase(); out.set(tag, m[2].replace(SWIFT_NAME, "").trim()); continue; }
     if (tag && t.trim() && !PAGE_HEAD.test(t)) out.set(tag, `${out.get(tag)}\n${t.trim()}`.trim());
   }
-  return out.has("20") && (out.has("40A") || out.has("27") || out.has("26E")) ? out : undefined;
+  // (or a bank's own print of its credit, the reference in its head box and the fields a table of tags and names, «44C
+  // Latest date of shipment | 6 Dec 2026»: a credit by four of the fields only a credit's message carries; manual run 11)
+  const own = ["31D", "41A", "41D", "43P", "43T", "44C", "44E", "44F", "45A", "46A", "47A", "48", "49"].filter((x) => out.has(x)).length;
+  return (out.has("20") && (out.has("40A") || out.has("27") || out.has("26E"))) || own >= 4 ? out : undefined;
 }
 /** Any SWIFT message as printed: each field by its tag (":20:", ":59:"), with the lines under it, when it carries the
  * tags asked for (an MT103's reference and value). */
@@ -1430,6 +1433,33 @@ export function swiftMessage(texts: string[], needs: string[]): Map<string, stri
     if (tag && t.trim() && !PAGE_HEAD.test(t)) out.set(tag, `${out.get(tag)}\n${t.trim()}`.trim());
   }
   return needs.every((x) => out.has(x)) ? out : undefined;
+}
+/**
+ * A credit its bank prints as a table of its fields: the tag and the field's name in the first column, wrapped there
+ * ("44C Latest date" over "of shipment"), the value beside it and running on under it. Each field as a ":44C:" line and
+ * its value's lines, for swiftFields, with how sure the reading of each is (manual run 11: no field of such a print read).
+ */
+function swiftTable(rows: Row[]): { texts: string[]; sure: Map<string, number> } {
+  const texts: string[] = [], sure = new Map<string, number>();
+  let col: Cell | undefined, tag: string | undefined;
+  for (const row of rows) {
+    const [first, ...rest] = row.cells;
+    const m = first && /^(\d{2}[A-Z]?)\s+\p{L}/u.exec(first.s.trim());
+    if (m && rest.length && (!col || Math.abs(first.x0 - col.x0) < 12)) {
+      col = first; tag = m[1];
+      texts.push(`:${tag}: ${rest.map((c) => c.s.trim()).join(" ")}`);
+      sure.set(tag, Math.min(...row.cells.map((c) => c.c)));
+      continue;
+    }
+    if (!col || !tag) continue;
+    // (the name's words wrapped under it are no part of the value; a line that reaches across the first column ends the table)
+    if (row.cells.some((c) => c.x0 < col!.x0 + 12 && c.x1 > col!.x1 + 40)) { tag = undefined; continue; }
+    const vals = row.cells.filter((c) => c.x0 > col!.x1 - 4);
+    if (!vals.length) continue;
+    texts.push(vals.map((c) => c.s.trim()).join(" "));
+    sure.set(tag, Math.min(sure.get(tag) ?? 1, ...vals.map((c) => c.c)));
+  }
+  return { texts, sure };
 }
 /**
  * A SWIFT message printed as boxes side by side, each headed by its tag (":20: Sender reference" over its value, ":32A:
@@ -1569,14 +1599,17 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   }
   // a credit printed as its SWIFT message: its fields by their tags, before any label is looked for (each tag says
   // which field it is; the documents and the bank it is available with are its own words, for the bank to check)
-  const sw = kind === "credit" ? swiftFields(lines.map((l) => l.text)) : undefined;
+  const swLines = kind === "credit" ? swiftFields(lines.map((l) => l.text)) : undefined;
+  const swTable = kind === "credit" && !swLines ? swiftTable(rows) : undefined;
+  const sw = swLines ?? (swTable ? swiftFields(swTable.texts) : undefined);
   if (sw) {
     const at = (t: string) => sw.get(t);
     // (each field as sure as its lines were read: a scan's or a photo's OCR says how sure it is of each word; and SWIFT's
     // character set has no Cyrillic, so a field read with it is misread, "ис-2" off a photo for "LC-2": simulated runs,
     // 29 November)
     const sureOf = new Map<string, number>();
-    { let tag: string | undefined; for (const l of lines) { const m = swiftTag(l.text); if (m) tag = m[1].toUpperCase(); if (tag) sureOf.set(tag, Math.min(sureOf.get(tag) ?? 1, ...l.words.filter((w) => /[\p{L}\d]/u.test(w.s)).map((w) => w.c ?? 1))); } }
+    if (swLines) { let tag: string | undefined; for (const l of lines) { const m = swiftTag(l.text); if (m) tag = m[1].toUpperCase(); if (tag) sureOf.set(tag, Math.min(sureOf.get(tag) ?? 1, ...l.words.filter((w) => /[\p{L}\d]/u.test(w.s)).map((w) => w.c ?? 1))); } }
+    else for (const [k, v] of swTable?.sure ?? []) sureOf.set(k, v);
     const field = (k: Scalar, v: unknown, tags: string[], conf = 1) => {
       const tag = tags.find((t) => sw.has(t));
       put(k, v, "box", Math.min(conf, tag ? sureOf.get(tag) ?? 1 : 1, typeof v === "string" && /\p{Script=Cyrillic}/u.test(v) ? 0.5 : 1));
@@ -1591,7 +1624,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     if (amt && CURRENCIES.has(amt[1])) { field("currency", amt[1], ["32B"]); field("total", amountIn(amt[2]), ["32B"]); }
     // (what an OCR leaves of the field's name before it, "... By ...", is no part of it)
     const avail = (at("41A") ?? at("41D"))?.split(/\n|\bby (?:negotiation|payment|acceptance|def(?:erred)? payment|mixed p(?:ay)?me?nt)\b/i)[0].replace(/^(?:[\s.…,]*(?:with|by)\b)+[\s.…,]*/i, "").replace(/^[\s.…,]+/, "").trim();
-    if (avail) field("availableWith", /^any bank\b/i.test(avail) ? "Any bank" : avail, ["41A", "41D"], 0.9);
+    if (avail) field("availableWith", /^any bank\b/i.test(avail) ? "Any bank" : avail.replace(/[\s,;]+$/, ""), ["41A", "41D"], 0.9);
     field("rules", at("40E")?.split("\n")[0].trim().toUpperCase(), ["40E"]);
     // the bank that issued it: the message's sender, as its print heads it ("Sender: PJSC SEVERNY BANK  Receiver: …"),
     // never the message's title (simulated runs, 29 November: "MT 700 ISSUE OF A DOCUMENTARY CREDIT" read as its issuer)
@@ -1601,7 +1634,8 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // the days to present in (:48:), partial shipments (:43P:: allowed, or not allowed or prohibited; conditional is the
     // bank's to read) and the tolerance on the amount (:39A:, the same either way, as the form asks it)
     // ("21 DAYS AFTER …", or as the field is written since 2018, the days alone: "21", "21/FROM THE DATE OF SHIPMENT")
-    const days = /^\s*(\d{1,3})(?:\s*DAYS?\b|\s*\/|\s*(?:\n|$))/i.exec(at("48") ?? "");
+    // (or as a bank's own print words it, "Within 21 days after the date of shipment")
+    const days = /^\s*(?:within\s+)?(\d{1,3})(?:\s*DAYS?\b|\s*\/|\s*(?:\n|$))/i.exec(at("48") ?? "");
     if (days) field("presentationDays", Number(days[1]), ["48"]);
     const p43 = at("43P")?.split("\n")[0].trim().toUpperCase();
     if (p43) field("partials", /^(NOT ALLOWED|PROHIBITED)\b/.test(p43) ? "not allowed" : /^ALLOWED\b/.test(p43) ? "allowed" : undefined, ["43P"]);
@@ -1644,6 +1678,13 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const title = rows.slice(0, 4).find((x) => x.cells.some((c) => /^(commercial |tax |export |proforma |pro forma )?invoice$/i.test(c.s.trim())));
     const c = title?.cells.find((x) => /^(?:(?:no|nr)[.:#\s]|#)\s*[:#]?\s*[A-Z0-9][\w/.-]*\d/i.test(x.s.trim()));
     if (c) no = { s: c.s.trim().replace(/^(?:(?:no|nr)\.?\s*[:#]?|#)\s*/i, "").split(/\s+/)[0], conf: Math.min(0.85, c.c), way: "place" };
+  }
+  // "No. / №" over "KFI-PI-26-1182": a bilingual invoice's head box gives its number under the bare sign in both
+  // languages; read there only (its first rows), and only a reference of letters and figures joined by a hyphen or a
+  // slash, never a goods line's "№ 1" (manual runs 05 and 11, F64)
+  if (!no && kind === "invoice") {
+    const f = labeled(rows.slice(0, 12), /^(no|nr|№)\.?$/i, false, (x) => /\p{L}/u.test(x) && /\d/.test(x) && /[-/]/.test(x) && reference(x));
+    if (f) no = { ...f, conf: Math.min(0.85, f.conf), way: "place" };
   }
   // one wrapped before its first figure ("TRANSFORMERS-COO-" over "26-1"): no reference until the line under it joins
   // it, one word with no space in it
@@ -1820,8 +1861,16 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // (the box's next lines, its SWIFT code and account, are their own fields)
     // (a line under the heading that names no bank may be the account's holder: the sender checks it; one that names a
     // bank, "Al Rajhi Bank, Buraydah", is as sure as its text: manual run 6, M82)
-    const name = f?.s.replace(/\s+(swift|bic|iban|a\/c|account)\b.*$/i, "").trim();
+    const name = f?.s.replace(/\s+(swift|bic|iban|a\/c|account)\b.*$/i, "").replace(/[\s,;:]+$/, "").trim();
     if (f && name) put("payBank", name, wayOf(f, name), BANK_WORD.test(name) ? f.conf : Math.min(0.85, f.conf));
+    // its SWIFT code and account on the bank's own line, "…, Giresun Branch, SWIFT TCZBTR2A, account TR48 0001 …": each
+    // its own field, the code proved by its country's letters and an IBAN by its check digits (manual runs 05 and 11, F64)
+    const own = f?.s ?? "";
+    const sw = /\b(?:swift|bic)(?:\s*code)?[:\s]+([A-Z]{4}[A-Z]{2}[A-Z0-9]{2}(?:[A-Z0-9]{3})?)(?![A-Za-z0-9])/i.exec(own);
+    if (f && sw && COUNTRY[sw[1].toUpperCase().slice(4, 6)] && asked("payBic")) put("payBic", sw[1].toUpperCase(), "checked", Math.min(0.95, f.conf));
+    // (an IBAN only, whole and proved: an account number of digits may wrap onto the line under it, the account rule's to join)
+    const ac = /\b(?:iban|account|a\/c)(?:\s*(?:no\.?|number))?[:\s]+([A-Z]{2}\d{2}(?:\s?[A-Z0-9]{1,4}){2,8})(?![A-Za-z0-9])/i.exec(own);
+    if (f && ac && asked("payAccount") && validIban(ac[1])) put("payAccount", ac[1].trim(), "checked", Math.min(0.95, f.conf));
   }
   if (asked("payAccount")) {
     // an IBAN, or its head where the box wraps it after the bank code ("RO49 BDOB"), or an account number of digits
