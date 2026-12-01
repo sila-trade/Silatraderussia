@@ -223,11 +223,15 @@ for (const [n, d] of Object.entries(DEFECTS)) {
   catchIt.rows = [[`Ошибка: ${d.check[0]}`, d.check[1]], ...catchIt.rows.map(([k, v]) => [k, k === "Перекрестные проверки" ? `${v}, кроме названной выше до исправленной копии` : v])];
 }
 
-const readme = `# Пакет для демо-аккаунтов: три поставки от начала до конца
+const readme = `# Пакет для аккаунта User: три поставки от начала до конца
 
-Импортер: ${IMP.name} (ИНН ${IMP.inn}, ОГРН ${IMP.ogrn}); таможенный представитель: ${BROKER}; банк импортера: ${ISSUING.ru}.
-Стороны — те же компании, что открываются в рабочих пространствах демо-аккаунтов: ${NINGBO.name}, ${JEBEL.name}, ${PEARL.name},
-${NEVA.name}, ${SEVPUT.ru}, ${ISSUING.ru}, Балтийский таможенный пост. Ошибок в документах нет: каждая поставка проходит до выпуска.
+Сайт: https://sila-ru.onrender.com, вход user / User. Импортер: ${IMP.name} (ИНН ${IMP.inn}, ОГРН ${IMP.ogrn});
+таможенный представитель: ${BROKER}; банк импортера: ${ISSUING.ru}. Стороны — компании вашего аккаунта: ${NINGBO.name},
+${JEBEL.name}, ${PEARL.name}, ${NEVA.name}, ${SEVPUT.ru}, ${ISSUING.ru}; таможня — Балтийский таможенный пост.
+Номера ни одного документа не повторяют пакет аккаунта broker. Ошибок в документах нет: каждая поставка проходит до выпуска.
+
+Даты: деливери-ордер выдается после прибытия: когда дойдете до него, в досье «Изменить даты» и укажите прибытие
+сегодняшним днем.
 
 В каждой папке «00 Что выбрать.pdf»: что выбрать при открытии поставки, что Sila спросит позже, кто загружает какой файл.
 Документы пронумерованы в порядке направления.
@@ -245,7 +249,8 @@ ${S2.supplier.name}, полиэтилен производства ОАЭ, CIF �
 ${S3.supplier.name}, FOB Нинбо, предоплата, перевозка экспедитора импортера ${SEVPUT.ru} по домовому коносаменту; он же выдает деливери-ордер.
 `;
 
-const brokerReadme = `# Пакет для аккаунта broker: три поставки с ошибками и исправлениями
+// (built only for the broker's set, the one with defects: the user account's set has none to name)
+const brokerReadme = () => `# Пакет для аккаунта broker: три поставки с ошибками и исправлениями
 
 Сайт: https://sila-ru.onrender.com, вход broker / broker. Это компании вашего аккаунта (его собственные, отдельно от
 аккаунта User): импортер ${IMP.name} (ИНН ${IMP.inn}, ОГРН ${IMP.ogrn}), таможенный представитель ${BROKER},
@@ -273,6 +278,6 @@ ${shipments.map((sh, i) => { const f = [S1, S2, S3][i], d = DEFECTS[i + 1]; retu
 
 if (require.main === module) {
   const out = path.resolve(process.argv[2] ?? "demo-3");
-  writePack({ out, readme: BROKER_SET ? brokerReadme : readme, shipments }).then((zip) => console.log(`written: ${out} and ${zip}`), (e) => { console.error(e.message); process.exit(1); });
+  writePack({ out, readme: BROKER_SET ? brokerReadme() : readme, shipments }).then((zip) => console.log(`written: ${out} and ${zip}`), (e) => { console.error(e.message); process.exit(1); });
 }
 module.exports = { S1, S2, S3, shipments, DEFECTS, IMP, ISSUING, NINGBO, JEBEL, SEVPUT, NEVA, PEARL };
