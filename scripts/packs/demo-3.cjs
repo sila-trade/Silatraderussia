@@ -141,7 +141,7 @@ const docs2 = [
   ["05 Certificate of origin EAE.pdf", cooEae(S2)],
   ["06 Insurance certificate.pdf", insuranceOf(S2)],
   ["07 Bill of lading (Pearl Eurasia Line).pdf", seaDoc(S2, { kind: "Bill of Lading", consignee: [`To the order of ${ISSUING.name}`], containers: S2.containers, seals: S2.seals })],
-  ["08 Требование об оплате (банк).pdf", bankDemand(S2, { ref: S2.lc })],
+  ["08 Требование об оплате (банк).pdf", bankDemand(S2, { ref: S2.lc, own: "SKB-PD-26-0522" })],
   ["09 Внешнеторговый контракт.pdf", ownContract(S2)],
   ["10 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S2, NEVA)],
 ];
