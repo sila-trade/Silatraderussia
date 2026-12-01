@@ -136,6 +136,9 @@ const Schema = z.object({
   // a sandbox (ADR 0017): a deployment holding test data only, where Sila's admins can open any party's seat and read
   // every e-mail Sila sent. Never on a deployment that holds real companies' data.
   SANDBOX: z.enum(["off", "on"]).default("off"),
+  /** the platform's own accounts (auth/password-signin.ts) sign in with their password while Keycloak isn't set up, never
+   * beside it; on a first start the database takes their companies */
+  PASSWORD_SIGNIN: z.enum(["off", "on"]).default("off"),
   /** eBLs issued, received and passed on in Sila (core env.ts); production keeps them off until Sila's eBL rulebook is in
    * force, and a file's bill is then on paper or a sea waybill */
   EBL: z.enum(["off", "on"]).default("on"),
@@ -230,7 +233,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (!c.DCSA_PLATFORM !== !c.DCSA_SIGNING_KEY) throw new Error("eBL interop needs DCSA_PLATFORM and DCSA_SIGNING_KEY together");
   const kc = [c.KEYCLOAK_URL, c.KEYCLOAK_CLIENT_SECRET, c.KEYCLOAK_ADMIN_CLIENT_SECRET].filter((x) => x !== undefined).length;
   if (kc !== 0 && kc !== 3) throw new Error("Sign-in needs KEYCLOAK_URL, KEYCLOAK_CLIENT_SECRET and KEYCLOAK_ADMIN_CLIENT_SECRET together");
-  if (c.NODE_ENV === "production" && kc === 0) throw new Error("Sign-in needs Keycloak in production: KEYCLOAK_URL, KEYCLOAK_CLIENT_SECRET, KEYCLOAK_ADMIN_CLIENT_SECRET");
+  if (c.PASSWORD_SIGNIN === "on" && kc !== 0) throw new Error("PASSWORD_SIGNIN is for a platform without Keycloak: not both");
+  if (c.NODE_ENV === "production" && kc === 0 && c.PASSWORD_SIGNIN !== "on") throw new Error("Sign-in needs Keycloak in production: KEYCLOAK_URL, KEYCLOAK_CLIENT_SECRET, KEYCLOAK_ADMIN_CLIENT_SECRET");
   // cookies marked Secure and HSTS come from an https address: production never runs without them
   if (c.NODE_ENV === "production" && !c.PUBLIC_URL.startsWith("https://")) throw new Error("PUBLIC_URL must be https in production");
   if (c.NODE_ENV === "production" && c.READER_OCR_URL && !c.READER_OCR_TOKEN) throw new Error("READER_OCR_URL needs READER_OCR_TOKEN in production");

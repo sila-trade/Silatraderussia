@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { AlertCircle, ArrowRight, CircleCheck, Eye, EyeOff, Loader2 } from "lucide-react";
 import { useSession } from "@/lib/auth";
 import { api, ApiError } from "@/lib/live/api";
-import { signInUrl, withLang } from "@/lib/live/session";
+import { passwordSignIn, signInUrl, withLang } from "@/lib/live/session";
 import { useT } from "@/components/i18n-provider";
 import type { Bi } from "@/lib/i18n";
 import { Logo } from "@/components/logo";
@@ -116,10 +116,13 @@ function signInProblem(code: string, tx: (en: string, ru?: string) => string) {
 /** Nothing to subscribe to: whether the page has mounted is all that is read (useSyncExternalStore). */
 const noop = () => () => {};
 
-export function LiveLoginForm() {
+export function LiveLoginForm({ passwordForm }: { passwordForm?: React.ReactNode }) {
   const tx = useTx(), say = useSay();
   const { lang } = useT();
   const s = useSession();
+  // the platform's accounts sign in here with a password while Keycloak isn't set up: no Keycloak to go to
+  const [byPassword, setByPassword] = useState<boolean | undefined>(undefined);
+  useEffect(() => { void passwordSignIn().then(setByPassword); }, []);
   const [error] = useState(() => (typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("error")));
   // an account just deleted (account page): said, and nobody is taken to the sign-in
   const [deleted] = useState(() => (typeof window === "undefined" ? false : new URLSearchParams(window.location.search).get("deleted") === "1"));
@@ -128,9 +131,10 @@ export function LiveLoginForm() {
   // the page is built ahead without the address's question: the first render matches it, what it says comes after
   const mounted = useSyncExternalStore(noop, () => true, () => false);
   useEffect(() => {
-    if (s === null && !error && !deleted) window.location.replace(signInUrl({ lang }));
-  }, [s, error, deleted, lang]);
+    if (byPassword === false && s === null && !error && !deleted) window.location.replace(signInUrl({ lang }));
+  }, [byPassword, s, error, deleted, lang]);
 
+  if (byPassword && passwordForm) return <>{passwordForm}</>;
   if (mounted && deleted) return <Done title={say(A_AUTH_UI.yourAccountIsDeleted)}>{say(A_AUTH_UI.yourSignInAndE)}</Done>;
   if (!mounted || !error) return <p className="flex items-center gap-2 text-[13px] text-muted"><Loader2 className="size-4 animate-spin" />{say(A_AUTH_UI.openingTheSignIn)}</p>;
   return (

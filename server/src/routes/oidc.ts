@@ -3,6 +3,7 @@ import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
 import type { Org, Person } from "@core/types";
 import { keycloakOn } from "../auth/accounts";
+import { passwordSignInOn } from "../auth/password-signin";
 import { open, seal, sha256hex } from "../auth/crypto";
 import { kcCredentialList, kcCredentials, removeKcCredential, setKcEmail } from "../auth/kc-admin";
 import { checkIdToken, checkLogoutToken, endAtIdp, exchange, IdpUnavailable, idpOf, randomValue, signInUrl, signingKeyOf, wakeUrlOf } from "../auth/oidc";
@@ -40,7 +41,7 @@ const ACTIONS: Record<string, string> = { password: "UPDATE_PASSWORD", code: "CO
 /** The nonce that binds a re-authentication to one statement: its digest and the signature's own nonce. */
 export const signingNonce = (digest: string, nonce: string) => createHash("sha256").update(`sila/sign/idp/v1:${digest}:${nonce}`).digest("base64url");
 
-const strictKinds = (o: Org) => o.kind === "customs" || o.kind === "operator";
+export const strictKinds = (o: Org) => o.kind === "customs" || o.kind === "operator";
 
 export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
   const callback = `${config.PUBLIC_URL}/api/auth/oidc/callback`;
@@ -79,6 +80,8 @@ export function oidcRoutes(app: FastifyInstance, pool: Pool, config: Config) {
 
   /** Sign in: the browser goes to Keycloak and comes back with a session. */
   route("GET", "/api/auth/oidc/start", async (req, reply) => {
+    // the platform's own accounts sign in on Sila's page while Keycloak isn't set up (routes/password-signin.ts)
+    if (passwordSignInOn(config)) return reply.redirect("/login/");
     on();
     // each start keeps a flow for ten minutes: a whole office signing in at once from one address stays well inside this
     if (!(await hit(pool, LIMITS.oidc(req.ip)))) throw new HttpError(429, "too_many_attempts");

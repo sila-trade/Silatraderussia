@@ -2,10 +2,11 @@
 import { useSyncExternalStore } from "react";
 import type { Ws } from "./sila/types";
 import { LIVE, SHOWING } from "./mode";
-import { chooseSeat, currentMe, ensureMe, seatOf, signOut, subscribeMe, type Me } from "./live/session";
+import { chooseSeat, currentMe, ensureMe, seatOf, signInWithPassword, signOut, subscribeMe, type Me } from "./live/session";
 import { preview } from "./live/preview";
 import { resetLiveState } from "./live/state";
 import { clearAllDrafts } from "./drafts";
+import { DESK_SEATS } from "./sila/demo-seats";
 
 export type Workspace = Ws;
 /**
@@ -38,10 +39,7 @@ const ACCOUNTS = [
 
 /** An account that opens one party in each workspace, as one company the demo imagines would (the owner, 1 December: the
  * brokers' account, "one seat per place"): its importer, its brokerage, its customs post and Sila's own desk, by person. */
-export const ONE_SEAT: Record<string, Partial<Record<Ws, string>>> = {
-  broker: { trade: "p-sokolova", broker: "p-orlov", customs: "p-petrov", admin: "p-grigorieva" },
-  user: { trade: "p-sokolova", broker: "p-orlov", customs: "p-petrov", admin: "p-grigorieva" },
-};
+export const ONE_SEAT: Record<string, Partial<Record<Ws, string>>> = { broker: DESK_SEATS, user: DESK_SEATS };
 
 export const loginConfigured = true;
 
@@ -129,6 +127,8 @@ function liveSubscribe(cb: () => void) {
 export async function login(name: string, pass: string): Promise<boolean> {
   // usernames ignore case (phones capitalise the first letter); passwords don't
   const user = name.trim().toLowerCase();
+  // the platform: the server checks the account (its password sign-in, while Keycloak isn't set up)
+  if (LIVE) return signInWithPassword(user, pass);
   const h = await sha256(`${user}:${pass}`);
   if (DEMO_HASH.length === 64 && h === DEMO_HASH) { write({ user, exp: Date.now() + MAX_AGE_MS }); return true; }
   if (h === CUSTOMS_HASH) { write({ user, scope: "customs", exp: Date.now() + MAX_AGE_MS }); return true; }

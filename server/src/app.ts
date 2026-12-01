@@ -14,6 +14,7 @@ import { hidden, publicPages, robotsTxt, searchHost, sitemapXml } from "./http/s
 import { apiRoutes } from "./routes/api";
 import { authRoutes } from "./routes/auth";
 import { oidcRoutes } from "./routes/oidc";
+import { passwordSignInRoutes } from "./routes/password-signin";
 import { keycloakOn } from "./auth/accounts";
 import { idpCheck, idpEnd } from "./auth/kc-session";
 import { wakeIdp, wakeUrlOf } from "./auth/oidc";
@@ -138,6 +139,7 @@ export async function buildApp(config: Config, pool: Pool, bus = new Bus(), dcsa
     kc.addContentTypeParser("application/x-www-form-urlencoded", { parseAs: "string", bodyLimit: 16 * 1024 }, (_req, body, done) => done(null, body));
     oidcRoutes(kc, pool, config);
   });
+  passwordSignInRoutes(app, pool, config);
   const interop = dcsa === undefined ? await dcsaFrom(config, (c) => bus.publish(c)) : dcsa;
   apiRoutes(app, pool, config, bus, !!interop);
   dcsaRoutes(app, pool, config, interop);

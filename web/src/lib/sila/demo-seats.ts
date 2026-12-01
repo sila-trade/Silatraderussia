@@ -23,6 +23,10 @@ export function demoSeats(st: Pick<State, "orgs" | "people">, ws: "trade" | "bro
     });
 }
 
+/** The desks a demo account opens, one person each (the owner, 1 December: the brokers' account, "one seat per place"):
+ * its importer, its brokerage, its customs post and Sila's own desk. */
+export const DESK_SEATS: Partial<Record<"trade" | "broker" | "customs" | "admin", string>> = { trade: "p-sokolova", broker: "p-orlov", customs: "p-petrov", admin: "p-grigorieva" };
+
 /** The parties that work on a file beside the importer and its broker, each a registered company with its own seat in the
  * trade workspace, opened as the person who signs for it (the owner, 1 December: "make them as registered, like normal
  * seats"): the supplier, the shipping line, its agent at the port, the forwarder and the bank. */

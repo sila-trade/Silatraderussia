@@ -54,7 +54,7 @@ export default function LoginPage() {
             {lang === "ru" ? "Войти" : "Sign in"}
           </h1>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-muted [@media(max-height:520px)]:hidden">{t("signInSub")}</p>
-          <div className="mt-6">{LIVE ? <LiveLoginForm /> : <LoginForm />}</div>
+          <div className="mt-6">{LIVE ? <LiveLoginForm passwordForm={<LoginForm />} /> : <LoginForm />}</div>
           <div className="mt-6 border-t border-line pt-4 text-[13px]">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Link href="/verify/" className="inline-flex items-center gap-1 font-medium text-accent-text hover:text-navy-800">

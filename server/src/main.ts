@@ -2,6 +2,7 @@ import { loadConfig } from "./config";
 import { buildApp } from "./app";
 import { connect } from "./db/client";
 import { migrate } from "./db/migrate";
+import { ensureAccounts, passwordSignInOn } from "./auth/password-signin";
 import { installServerEnv, loadTariffFile, tariffPath } from "./core/env";
 import { setEnv } from "@core/env";
 import { Bus } from "./http/bus";
@@ -58,6 +59,8 @@ await ensureGenesis(pool);
 // the tariff the rules read is the active version in the reference tables too
 const tariff = await importTariff(pool, tariffPath(config.TARIFF_FILE));
 if (tariff.imported) console.log(`tariff version ${tariff.id} imported and active: ${tariff.lines} lines (${tariff.checksum.slice(0, 12)})`);
+// the platform's own accounts, while Keycloak isn't set up: their companies on a first start (auth/password-signin.ts)
+if (passwordSignInOn(config)) await ensureAccounts(pool, config);
 // and the exchange rates it converts with: the Bank of Russia's latest table, once fetched
 await installRates(pool);
 // and FATF's lists the due diligence weighs countries by, as last read

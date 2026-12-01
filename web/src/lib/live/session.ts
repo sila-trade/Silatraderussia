@@ -37,6 +37,15 @@ export function refreshMe(): Promise<void> {
     .finally(() => { loading = null; emit(); });
   return loading;
 }
+/** Whether this platform's accounts sign in with a password here (server PASSWORD_SIGNIN, while Keycloak isn't set up). */
+let byPassword: Promise<boolean> | null = null;
+export const passwordSignIn = () => (byPassword ??= api<{ password: boolean }>("GET", "/api/auth/signin").then((r) => r.password, () => false));
+/** Sign in with an account's name and password; true once signed in. */
+export async function signInWithPassword(name: string, password: string): Promise<boolean> {
+  try { await api("POST", "/api/auth/signin", { name, password }); } catch (e) { if (e instanceof ApiError && (e.status === 401 || e.status === 429)) return false; throw e; }
+  await refreshMe();
+  return true;
+}
 /** Load once (the first screen that asks), and wake sign-in while Sila is open (wake.ts). */
 export function ensureMe() { keepSignInAwake(); if (me === undefined && !loading) void refreshMe(); }
 

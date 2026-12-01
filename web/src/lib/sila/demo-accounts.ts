@@ -1,6 +1,7 @@
 import type { Bi } from "../i18n";
 import type { Doc, Mandate, Org, Person, State } from "./types";
 import { partnersOf } from "./engine";
+import { DESK_SEATS, PARTY_SEATS } from "./demo-seats";
 
 // Accounts to work from on the demo site, beside the demo's own companies: two sets of the parties a Russian import
 // has, each verified and empty, so a run starts from a new file. One set is the owner's, one Claude's (the review
@@ -85,4 +86,43 @@ export function emptyWorld(st: State): State {
   const papers = new Set(st.papers.map((x) => x.doc));
   return { ...st, orgs, mandates: st.mandates.filter((m) => m.state === "active"), shipments: [], requests: [], messages: [], notices: [], mails: [], reviews: [], audit: [], bankSets: [], briefs: [],
     docs: Object.fromEntries(Object.entries(st.docs).filter(([id]) => papers.has(id))) };
+}
+
+/** The bodies every account's parties deal with alike: customs, the agencies and Sila. One body each; every account has
+ * people of its own there. */
+const ONE_BODY: Org["kind"][] = ["customs", "agency", "operator"];
+
+/**
+ * The platform's starting companies for its accounts (server PASSWORD_SIGNIN): each account works with parties of its own,
+ * as each does on the site in its browser (OWN_WORLD): the companies, their papers, partners and appointments in force,
+ * no shipments. The first account keeps the companies' ids; each next one has its own copies under ids of its own, so
+ * no account sees another's files. Customs, the agencies and Sila are one body for all, each account with its own people
+ * there. Returns the state and the people each account sits as (its desks and the parties' seats).
+ */
+export function accountsWorld(st: State, accounts: string[]): { state: State; seats: Record<string, string[]> } {
+  const base = emptyWorld(st);
+  const own = (o: Org) => !ONE_BODY.includes(o.kind);
+  const sitAs = [...Object.values(DESK_SEATS), ...PARTY_SEATS.map((x) => x.person)].filter((p): p is string => !!p && !!base.people[p]);
+  const state: State = JSON.parse(JSON.stringify(base));
+  const seats: Record<string, string[]> = {};
+  accounts.forEach((acct, i) => {
+    if (i === 0) { seats[acct] = sitAs; return; }
+    // the ids this account's copies take: its companies, their people and papers, its appointments, and its own people at
+    // the bodies every account shares
+    const ids = new Map<string, string>();
+    const mark = (id: string) => ids.set(id, `${acct}-${id}`);
+    for (const o of Object.values(base.orgs)) if (own(o)) mark(o.id);
+    for (const p of Object.values(base.people)) if (ids.has(p.org) || sitAs.includes(p.id)) mark(p.id);
+    for (const x of base.papers) if (ids.has(x.org)) mark(x.doc);
+    for (const m of base.mandates) mark(m.id);
+    const swap = (x: unknown): unknown => typeof x === "string" ? ids.get(x) ?? x : Array.isArray(x) ? x.map(swap)
+      : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [ids.get(k) ?? k, swap(v)])) : x;
+    for (const o of Object.values(base.orgs)) if (own(o)) { const c = swap(o) as Org; state.orgs[c.id] = c; }
+    for (const p of Object.values(base.people)) if (ids.has(p.id)) { const c = swap(p) as Person; state.people[c.id] = c; }
+    for (const x of base.papers) if (ids.has(x.org)) state.papers.push(swap(x) as State["papers"][number]);
+    for (const [id, d] of Object.entries(base.docs)) if (ids.has(id)) { const c = swap(d) as Doc; state.docs[c.id] = c; }
+    for (const m of base.mandates) state.mandates.push(swap(m) as Mandate);
+    seats[acct] = sitAs.map((p) => ids.get(p)!);
+  });
+  return { state, seats };
 }

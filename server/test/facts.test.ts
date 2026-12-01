@@ -4,6 +4,8 @@ import { join } from "node:path";
 import { COMMANDS, type NewShipment } from "@core/actions";
 import { arrivalAhead, arrivalCome, CHECK, checkMeaning, checkOf, datesInOrder, hasArrived, meant, runChecks } from "@core/engine";
 import { agentToName } from "@core/catalog";
+import { accountsWorld } from "@core/demo-accounts";
+import { scenarioState } from "../src/core/fixtures";
 import { whereNow } from "@core/desk-card";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -80,5 +82,21 @@ describe("the agent at arrival, still to be named until the bill names it", () =
     expect(agentToName({ mode: "sea", line: "pearl", agent: "pearl" })).toBe(true);
     expect(agentToName({ mode: "sea", line: "pearl", agent: "gma" })).toBe(false);
     expect(agentToName({ mode: "air" })).toBe(false);
+  });
+});
+
+describe("the platform's accounts, each with parties of its own", () => {
+  it("each account sits at its own companies, no shipments; customs and Sila are one body each with its own people", () => {
+    const { state, seats } = accountsWorld(scenarioState("demo"), ["user", "broker"]);
+    expect(state.shipments).toHaveLength(0);
+    expect(seats.user).toHaveLength(seats.broker.length);
+    const orgOf = (p: string) => state.orgs[state.people[p].org];
+    const user = new Set(seats.user.map((p) => orgOf(p).id)), broker = new Set(seats.broker.map((p) => orgOf(p).id));
+    const shared = [...user].filter((o) => broker.has(o));
+    expect(shared.every((o) => ["customs", "operator"].includes(state.orgs[o].kind))).toBe(true);
+    expect(seats.broker.every((p) => state.people[p] && !seats.user.includes(p))).toBe(true);
+    // a copy's appointment is between its own importer and broker
+    const m = state.mandates.find((x) => x.importer === "broker-gorizont");
+    expect(m?.broker).toBe("broker-tpartner");
   });
 });
