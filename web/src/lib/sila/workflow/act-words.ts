@@ -476,7 +476,8 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
   "credit.advise": (s) => ({ importer: { org: s.importer }, what: { text: requestName(s), noun: true } }),
   "declaration.prepare": () => ({ doc: { docType: "DECL" } }),
   "declaration.approve": () => ({ doc: { docType: "DECL" } }),
-  "declaration.file": () => ({ doc: { docType: "DECL", short: true } }),
+  // (the same name the signing step gives it: «декларация на товары», never «декларация» beside it; demo, 1 December)
+  "declaration.file": () => ({ doc: { docType: "DECL" } }),
   "do.collect": (s) => ({ doc: { docType: "DO" }, agent: agent(s) }),
   // (to the carrier's agent at the port once it is on Sila, else to the line that issued the eBL; parties.ts surrenderee)
   "ebl.surrender": (s, st) => { const e = st ? eblOf(eblLive(st, s)) : undefined, to = e && st?.orgs ? surrenderee({ orgs: st.orgs }, s, e) : undefined;

@@ -109,7 +109,7 @@ describe("marking the goods released", () => {
     };
     approved();
     expect(step("dalprodukt")).toMatchObject({ tone: "do", title: "Mark the goods released once customs releases them", primary: { kind: "released", label: "Mark as released" } });
-    expect(step("tpartner")).toMatchObject({ tone: "do", title: "File the declaration in the customs system" });
+    expect(step("tpartner")).toMatchObject({ tone: "do", title: "File the customs declaration in the customs system" });
     expect(step("tpartner").body).toMatch(/marks the goods released once customs releases them\.$/);
     COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204");
     expect(step("dalprodukt")).toMatchObject({ tone: "do", primary: { kind: "released" } });
