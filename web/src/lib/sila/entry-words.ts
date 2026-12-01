@@ -8,7 +8,7 @@ import type { Shipment, State } from "./types";
 import { msg, renderBi, fragment } from "./msg";
 import { docIn, fromQuestion } from "./rows";
 
-import { ruOf } from "../i18n";
+import { ruOf, lowerFirstRu } from "../i18n";
 // What the form for a document's fields says (components/sila/entry.tsx): a bill made out to the shipper's order, the
 // producer a certificate names, the credit's presentation period and the documents it calls for, and a line's code
 // against the file's, as functions of the file (the owner, 5 November: every sentence a screen shows from data is a
@@ -68,7 +68,7 @@ export function standsInBlock(st: Pick<State, "docs">, s: Shipment, value: Enter
   const title = rows.length > 1 ? ENTRY_UI.certificateOfOriginAndPacking : rows[0].name;
   const line = !can.length ? undefined
     : can.length === rows.length ? (rows.length > 1 ? ENTRY_UI.theInvoiceCanStandIn : ENTRY_UI.theInvoiceCanStandInForIt)
-    : b(`The invoice can stand in for the ${can[0].name.en.toLowerCase()} (EAEU Customs Code, Art. 108).`, `Инвойс может заменить документ «${ruOf(can[0].name)}» (ТК ЕАЭС, ст. 108).`);
+    : b(`The invoice can stand in for the ${can[0].name.en.toLowerCase()} (EAEU Customs Code, Art. 108).`, `Инвойс может заменить документ «${lowerFirstRu(ruOf(can[0].name))}» (ТК ЕАЭС, ст. 108).`);
   return { title, line, rows: rows.map(({ name, needless, says }) => ({ name, needless, says })) };
 }
 

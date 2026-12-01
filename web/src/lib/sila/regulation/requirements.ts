@@ -78,6 +78,9 @@ export type Requirement = {
   waivable?: Cite[];
   /** it applies where a list the body keeps names the goods or their origin: the body applies it, Sila can't tell */
   onList?: Bi;
+  /** the paper that meets it, as the goods search names it, where its kind alone would mislead: encryption goods come in
+   * under a notification far more often than under a licence (manual run 02, Wi-Fi routers) */
+  paper?: Bi;
   /** a prohibition on goods more than this many years past the year of manufacture the invoice gives (Line.year),
    * counted to the year the goods arrive: Sila decides it once the year is on the invoice */
 };
@@ -246,7 +249,7 @@ export const REQUIREMENTS: Requirement[] = [
     "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are those the sections name", "Где товар относится к названным в разделах единого перечня") }),
   R("encryption", "ru-fsb", { agency: [5] }, "licence", ru("Encryption (cryptographic) goods are imported under a notification in the EEC's unified register or under a licence (section 2.19); special technical means for covert information gathering under a licence (2.17)",
     "Шифровальные (криптографические) средства ввозятся по нотификации, зарегистрированной в едином реестре ЕЭК, или по лицензии (раздел 2.19); специальные технические средства для негласного получения информации — по лицензии (раздел 2.17)"),
-    "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods carry an encryption function or are such means", "Где товар выполняет шифровальную функцию или относится к таким средствам") }),
+    "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods carry an encryption function or are such means", "Где товар выполняет шифровальную функцию или относится к таким средствам"), paper: ru("notification or licence", "нотификация или лицензия") }),
   R("radio", "ru-rkn", { agency: [11] }, "approval", ru("Radio-electronic means and high-frequency devices are imported on the radio frequency service's conclusion, unless the list exempts them (section 2.16)",
     "Радиоэлектронные средства и высокочастотные устройства ввозятся по заключению радиочастотной службы, если они не освобождены перечнем (раздел 2.16)"),
     "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are radio-electronic means the list doesn't exempt", "Где товар является радиоэлектронным средством, не освобожденным перечнем") }),

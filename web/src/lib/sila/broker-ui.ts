@@ -34,7 +34,6 @@ export const DECLARATION_UI = {
   packagesTariffQuantity: b("Packages · tariff quantity", "Места · количество по тарифу"),
   quantity: b("Quantity", "Количество"),
   quantityNetGross: b("Quantity · net · gross", "Количество · нетто · брутто"),
-  rate: b("Rate", "Ставка"),
   rateDutyEst: b("Rate · duty, est.", "Ставка · пошлина (ориентировочно)"),
   readFromThePrintoutCheck: b("Read from the printout: check it against the customs system before you record it.", "Распознано с распечатки: перед сохранением сверьте с таможенной системой."),
   readingThePrintout: b("Reading the printout…", "Распознавание распечатки…"),

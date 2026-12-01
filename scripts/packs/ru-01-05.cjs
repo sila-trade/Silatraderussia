@@ -60,7 +60,7 @@ const S2 = {
     { desc: "Wi-Fi 6 access points, model LW-AP1800", ru: "точки доступа Wi-Fi", hs: "8517620009", unit: "pcs", qty: 240, price: 54, packages: 12, net: 74, gross: 84, model: "LW-AP1800" },
   ],
   badGross: 486, freight: 1960,
-  dates: { pi: D(-4), pay: D(-3), inv: D(-2), awb: D(-1), eta: D(1) },
+  dates: { pi: D(-4), pay: D(-3), inv: D(-2), awb: D(-1), fi: D(-1), eta: D(1) },
 };
 const S3 = {
   key: "03-polotenca-avto-inkasso-dp", title: "03. Махровые полотенца автотранспортом, документы против платежа (средняя)", goods: "махровые полотенца",
@@ -236,6 +236,8 @@ const docs2 = [
   ["05 Air waybill (ОШИБКА - вес брутто).pdf", airWaybill(S2, S2.badGross)],
   ["05 Air waybill (исправлено).pdf", airWaybill(S2, sum(S2.lines, "gross"))],
   ["06 Freight invoice.pdf", freightInvoice(S2, S2.forwarder, S2.freight, S2.awb, `air waybill ${S2.awb}`)],
+  ["07 Внешнеторговый контракт.pdf", contract(S2)],
+  ["08 Декларация о соответствии.pdf", doconf(S2, { no: "CN.РА05.В.30871/26", reg: "ТР ЕАЭС 037/2016 «Об ограничении применения опасных веществ в изделиях электротехники и радиоэлектроники»" })],
 ];
 
 // 03: by road, the CMR note counting fewer packages, and right
@@ -364,7 +366,7 @@ const SEL2 = { title: S2.title, sub: `${S2.supplier.name} продает Wi-Fi �
       ["Подтверждение платежа (загружает импортер)", `NVTB-MT103-26-30412, ${ruDay(S2.dates.pay)}, USD ${ruNum(total(S2))}`],
       ...linesRu(S2), ["Авианакладная", `${S2.awb} (контрольная цифра верна), рейс ${S2.flight}, ${pk(S2.packages)}, брутто ${ruNum(sum(S2.lines, "gross"), 0)} кг (в файле с ошибкой ${S2.badGross} кг)`],
     ] },
-    { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс, 04 упаковочный лист"], [IMP.name, "02 подтверждение платежа; документы о соответствии, если Sila их запросит"], [S2.forwarder.name, "05 авианакладная (сначала с ошибкой, затем исправленная), 06 счет за фрахт"]] },
+    { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс, 04 упаковочный лист"], [IMP.name, "02 подтверждение платежа; 07 контракт и 08 декларация о соответствии, когда Sila их запросит"], [S2.forwarder.name, "05 авианакладная (сначала с ошибкой, затем исправленная), 06 счет за фрахт"]] },
     { heading: "Что Sila должна выявить", rows: [["05 авианакладная с ошибкой", `Вес брутто ${S2.badGross} кг не совпадает с упаковочным листом (${ruNum(sum(S2.lines, "gross"), 0)} кг)`]] },
   ] };
 const SEL3 = { title: S3.title, sub: `${S3.supplier.name} (Турция) продает махровые полотенца, CPT Москва, ${S3.currency} ${ruNum(total(S3))}, документарное инкассо: документы против платежа через ${IMP.bank}. Автоперевозка через МАПП Верхний Ларс.`,

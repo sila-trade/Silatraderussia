@@ -92,7 +92,7 @@ describe("the Incoterms 2020 rules on the new-shipment form", () => {
     for (const m of ["sea", "air", "land"] as const) expect(incotermChoices(m).map((x) => x.k)).toEqual([...INCOTERMS]);
     const air = Object.fromEntries(incotermChoices("air").map((x) => [x.k, x.hint]));
     expect(air.FOB.en).toBe("The supplier loads the goods on the transport you book. A sea rule: FCA fits air transport");
-    expect(air.CIF.en).toBe("The supplier pays the air freight and the insurance to Russia. A sea rule: CIP fits air transport");
+    expect(air.CIF.en).toBe("The supplier pays the sea freight and the insurance to Russia. A sea rule: CIP fits air transport");
     const sea = Object.fromEntries(incotermChoices("sea").map((x) => [x.k, x.hint]));
     expect(sea.CFR).toEqual({ en: "The supplier pays the sea freight to Russia, and you insure the goods", ru: "Поставщик оплачивает морскую перевозку до страны ввоза, а вы страхуете товары" });
     expect(sea.DDP.en).toBe("The supplier delivers to Russia, cleared and with the duty paid");

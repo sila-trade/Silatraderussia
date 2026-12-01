@@ -31,8 +31,9 @@ const HINTS: Record<(typeof INCOTERMS)[number], (m: Mode) => Bi> = {
     : b("The supplier places the goods alongside the transport you book", "Поставщик размещает товары у транспортного средства, указанного вами"), "FCA"),
   FOB: (m) => seaRule(m, m === "sea" ? b("The supplier loads the goods on the ship you book", "Поставщик грузит товары на борт судна, указанного вами")
     : b("The supplier loads the goods on the transport you book", "Поставщик грузит товары на транспортное средство, указанное вами"), "FCA"),
-  CFR: (m) => seaRule(m, b(`The supplier pays the ${CARRIAGE_NOUN[m].en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} до страны ввоза, а вы страхуете товары`), "CPT"),
-  CIF: (m) => seaRule(m, b(`The supplier pays the ${CARRIAGE_NOUN[m].en} and the insurance to ${landIn(HOME.country).en}`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} и страхование до страны ввоза`), "CIP"),
+  // (a sea rule means sea freight whatever the file's mode: never "pays the air freight… a sea rule"; manual run 02)
+  CFR: (m) => seaRule(m, b(`The supplier pays the ${CARRIAGE_NOUN.sea.en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN.sea)} до страны ввоза, а вы страхуете товары`), "CPT"),
+  CIF: (m) => seaRule(m, b(`The supplier pays the ${CARRIAGE_NOUN.sea.en} and the insurance to ${landIn(HOME.country).en}`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN.sea)} и страхование до страны ввоза`), "CIP"),
   // by sea, the C rules for any transport pass the risk when the goods reach the first carrier, not on board
   CPT: (m) => m === "sea" ? renderBi(msg("incoterm.HINTS.1", { country: { text: landIn(HOME.country) }, cc: { key: HOME.country } }))
     : b(`The supplier pays the ${CARRIAGE_NOUN[m].en} to ${landIn(HOME.country).en}, and you insure the goods`, `Поставщик оплачивает ${ruOf(CARRIAGE_NOUN[m])} до страны ввоза, а вы страхуете товары`),

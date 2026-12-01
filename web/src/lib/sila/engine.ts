@@ -377,7 +377,8 @@ export function permitsFor(l: TnvedLine): Bi[] {
     if (q.body === "ru-fts" || !["licence", "approval", "registration"].includes(q.kind) || meets(q.when, l, {}) !== true) continue;
     const auth = authorityOf(q.body) as BodyId, n = bodyShort(BODY[auth] ? auth : q.body as BodyId);
     const was = out.get(auth);
-    out.set(auth, q.kind === "licence" || (was && /licence/.test(was.en)) ? fragment(msg("engine.permit.licence", { body: { text: n } }))
+    out.set(auth, q.paper ? fragment(msg("check.place.same", { doc: { text: n }, here: { text: q.paper } }))
+      : q.kind === "licence" || (was && /licence/.test(was.en)) ? fragment(msg("engine.permit.licence", { body: { text: n } }))
       : q.kind === "registration" ? fragment(msg("engine.permit.registration", { body: { text: n } }))
         : fragment(msg("engine.permit.approval", { body: { text: n } })));
   }
@@ -1372,7 +1373,7 @@ export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[
     en: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} kg` : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).en : ""].filter(Boolean), "en"),
     ru: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d), "ru")} кг` : "", pkOff && pkOf(d) ? `мест: ${pkOf(d)}` : ""].filter(Boolean), "ru"),
   });
-  const name = (d: Doc) => ({ en: docOn(s, d.type).en.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), ru: ruOf(docOn(s, d.type)).replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()) });
+  const name = (d: Doc) => ({ en: docOn(s, d.type).en.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), ru: lowerFirstRu(ruOf(docOn(s, d.type))) });
   // the odd one out: matches none of the others, while the others all match each other
   const odd = oddWeights(ds);
   if (!odd) {

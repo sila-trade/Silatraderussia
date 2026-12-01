@@ -283,7 +283,7 @@ function Inner() {
           <div className="hidden overflow-x-auto md:block">
             <table className="w-full min-w-[1000px] text-[12.5px]">
               <thead className="border-b border-line text-faint"><tr>
-                {["#", say(DECLARATION_UI.description), say(DECLARATION_UI.hsCode), say(DECLARATION_UI.origin), say(DECLARATION_UI.packages), say(DECLARATION_UI.quantity), say(DECLARATION_UI.netKg), say(DECLARATION_UI.grossKg), `${say(DECLARATION_UI.value)} (${inv?.currency})`, say(DECLARATION_UI.rate), say(dutyEstWords())].map((h, i) => <th key={i} className={cx("subhead px-3 py-3 font-medium", i >= 4 ? "text-end" : "text-start")}>{h}</th>)}
+                {["#", say(DECLARATION_UI.description), say(DECLARATION_UI.hsCode), say(DECLARATION_UI.origin), say(DECLARATION_UI.packages), say(DECLARATION_UI.quantity), say(DECLARATION_UI.netKg), say(DECLARATION_UI.grossKg), `${say(DECLARATION_UI.value)} (${inv?.currency})`, say(dutyEstWords())].map((h, i) => <th key={i} className={cx("subhead px-3 py-3 font-medium", i >= 4 ? "text-end" : "text-start")}>{h}</th>)}
               </tr></thead>
               <tbody className="divide-y divide-line">
                 {lines.map((l, i) => {
@@ -304,8 +304,8 @@ function Inner() {
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.netKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.grossKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums"><div className="flex items-center justify-end gap-1">{n(l.value)}<CopyBtn value={String(l.value)} /></div></td>
-                      <td className={cx("px-3 py-3 text-end tabular-nums", (dutyUnsure(est.each[i]) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${dutyRateText(est.each[i], lang)}${est.each[i].antiDumping ? ` + ${fmtPct(est.each[i].antiDumping!.rate, lang)}` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</td>
-                      <td className="px-3 py-3 text-end tabular-nums">{fmtHomeNum(est.each[i].rub, lang)}</td>
+                      {/* the duty, its rate under it: one column, so the table fits a laptop's width; manual run 01 */}
+                      <td className="min-w-[170px] px-3 py-3 text-end tabular-nums"><div>{fmtHomeNum(est.each[i].rub, lang)}</div><div className={cx("mt-0.5 text-[12px] text-muted", (dutyUnsure(est.each[i]) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${dutyRateText(est.each[i], lang)}${est.each[i].antiDumping ? ` + ${fmtPct(est.each[i].antiDumping!.rate, lang)}` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</div></td>
                     </tr>
                   );
                 })}
@@ -317,7 +317,6 @@ function Inner() {
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.netKg)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.grossKg)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(shipped?.total ?? 0)}</td>
-                <td />
                 <td className="px-3 py-3 text-end tabular-nums">{fmtHomeNum(est.rub, lang)}</td>
               </tr></tfoot>
             </table>
