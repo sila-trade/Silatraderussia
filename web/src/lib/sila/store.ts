@@ -1,5 +1,5 @@
 "use client";
-import { withAccounts } from "./demo-accounts";
+import { emptyWorld, OWN_WORLD, withAccounts } from "./demo-accounts";
 import { useSyncExternalStore } from "react";
 import { applyTariff, COMMANDS, type CommandName, Missing, type NewShipment, Refused, type Registration } from "./actions";
 import { reportProblem } from "../problems";
@@ -24,7 +24,15 @@ export { AGENT, byLink, eblReady, messagesBetween, onBoardYet, noticesFor, unrea
 // the live product never makes anything up (docs/adr/0007): the same rule the server runs with
 if (LIVE) setEnv({ fabricate: false, partial: true });
 
-const KEY = "sila_state";
+const BASE_KEY = "sila_state";
+// an account that works in a demo of its own keeps it under its own key (demo-accounts.ts OWN_WORLD); the rest share one
+const ownWorld = (): string | undefined => {
+  try { const u = (JSON.parse(localStorage.getItem("sila_session") ?? "null") as { user?: string } | null)?.user; return u && OWN_WORLD.has(u) ? u : undefined; } catch { return undefined; }
+};
+const keyFor = (own?: string) => (own ? `${BASE_KEY}:${own}` : BASE_KEY);
+let KEY = BASE_KEY;
+/** A new demo for this browser's account: its own, empty of examples, or the shared one with them. */
+const freshWorld = (own?: string): State => { const st = { ...seed(), print: SEED_PRINT }; return withAccounts(own ? emptyWorld(st) : st); };
 // what this build seeds the demo from (next.config.ts): a browser holding a demo seeded from anything else reseeds
 const SEED_PRINT = process.env.NEXT_PUBLIC_SEED_PRINT ?? "";
 const EVT = "sila-state";
@@ -44,11 +52,14 @@ export function setTransport(t: Transport) { transport = t; state = null; tariff
 export const isLive = () => !!transport;
 
 function load(): State {
-  if (state) return state;
+  // (the demo: held until another account's own demo is due on this browser, signed in or out)
+  if (state && (transport || LIVE || SHOWING || KEY === keyFor(ownWorld()))) return state;
   // a product view on the site: the example scenario, in this frame only (showScene sets it before anything renders)
   if (SHOWING) return (state = seed());
   if (transport) return (state = transport.initial());
   if (LIVE) return EMPTY;
+  const own = ownWorld();
+  KEY = keyFor(own);
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) {
@@ -56,7 +67,7 @@ function load(): State {
       if (s.v === VERSION && (s.print ?? "") === SEED_PRINT) return (state = withAccounts(s));
     }
   } catch { /* storage blocked or corrupt: reseed */ }
-  state = withAccounts({ ...seed(), print: SEED_PRINT });
+  state = freshWorld(own);
   persist();
   return state;
 }
@@ -71,10 +82,13 @@ function emit() { listeners.forEach((l) => l()); }
 function subscribe(cb: () => void) {
   listeners.add(cb);
   loadTariff().then(() => { if (!LIVE) applyTariffEverywhere(); });
-  const onStorage = (e: StorageEvent) => { if (e.key === KEY && !transport) { state = null; emit(); } };
+  const onStorage = (e: StorageEvent) => { if ((e.key === KEY || e.key === "sila_session") && !transport) { state = null; emit(); } };
+  // another account signed in on this browser: its own demo, or the shared one
+  const onSession = () => { if (!transport && !LIVE && keyFor(ownWorld()) !== KEY) { state = null; emit(); } };
   window.addEventListener("storage", onStorage);
+  window.addEventListener("sila-session", onSession);
   const unwatch = transport?.watch?.(() => { state = null; emit(); });
-  return () => { listeners.delete(cb); window.removeEventListener("storage", onStorage); unwatch?.(); };
+  return () => { listeners.delete(cb); window.removeEventListener("storage", onStorage); window.removeEventListener("sila-session", onSession); unwatch?.(); };
 }
 
 const SERVER: State | null = null;
@@ -182,7 +196,7 @@ export async function showScene(prep?: (st: State) => void) {
 
 export function resetDemo() {
   if (transport) return;
-  state = withAccounts({ ...seed(), print: SEED_PRINT });
+  state = freshWorld(ownWorld());
   persist();
   emit();
 }

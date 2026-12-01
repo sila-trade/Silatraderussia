@@ -1,5 +1,6 @@
 import type { Bi } from "../i18n";
 import type { Doc, Mandate, Org, Person, State } from "./types";
+import { partnersOf } from "./engine";
 
 // Accounts to work from on the demo site, beside the demo's own companies: two sets of the parties a Russian import
 // has, each verified and empty, so a run starts from a new file. One set is the owner's, one Claude's (the review
@@ -67,4 +68,18 @@ export function withAccounts(st: State): State {
       st.mandates.push({ id: `MDT-${id("imp").toUpperCase()}-${id("tp").toUpperCase()}`, importer: id("imp"), broker: id("tp"), state: "active", from: st.seededAt, shareWithCustoms: true, signed: { by: `p-${id("imp")}`, at: st.seededAt } } as Mandate);
   }
   return st;
+}
+
+/** The accounts that work in a demo of their own (the owner, 1 December: "seat isolation"): kept in this browser apart
+ * from every other account's, with the companies, their papers and partners, and no example shipments, so every seat of
+ * the account shows only the files opened under it. */
+export const OWN_WORLD = new Set(["broker", "user"]);
+
+/** The demo's world without its example shipments: each company keeps the partners its examples gave it (a new file
+ * offers them as before), its papers and its appointments; everything a file made is left out. */
+export function emptyWorld(st: State): State {
+  const orgs = Object.fromEntries(Object.values(st.orgs).map((o) => [o.id, { ...o, partners: [...partnersOf(st, o.id)] }]));
+  const papers = new Set(st.papers.map((x) => x.doc));
+  return { ...st, orgs, shipments: [], requests: [], messages: [], notices: [], mails: [], reviews: [], audit: [], bankSets: [], briefs: [],
+    docs: Object.fromEntries(Object.entries(st.docs).filter(([id]) => papers.has(id))) };
 }
