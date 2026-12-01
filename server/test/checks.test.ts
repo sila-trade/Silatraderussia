@@ -143,6 +143,12 @@ describe("the checks on a file's documents", () => {
     send(bl!.type, { number: "BL-0091", packages: 999, grossKg: 1 });
     expect(check("weights").state).toBe("fail");
     expect([itemOf("INV").state, itemOf("PL").state, itemOf(bl!.type).state]).toEqual(["checked", "checked", "needs_correction"]);
+    // the same where the bill's row holds a sea waybill: it goes back, not the invoice and packing list (demo-3 run)
+    st = seed(AT); file().billKind = "swb";
+    send("PL", PL); send("INV", INV);
+    send(bl!.type, { number: "SWB-0091", packages: 999, grossKg: 1 });
+    expect(docOf(bl!.type).type).toBe("SWB");
+    expect([itemOf("INV").state, itemOf("PL").state, itemOf(bl!.type).state]).toEqual(["checked", "checked", "needs_correction"]);
   });
 
   it("weights and packages: either sender can correct, whichever document was wrong", () => {

@@ -2667,13 +2667,18 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
     // one of them while each is its first version: Sila can't tell which is wrong, so each goes back to its sender with
     // what the other states, and the first corrected clears them all. A document that states neither weight nor
     // packages is no party to it.
-    const ds = (["INV", "PL", ...TRANSPORT] as DocType[]).filter((t) => t !== "INV" || !inParts(st, s)).map((t) => wholeDocOf(st, s, t)).filter((d): d is Doc => !!d && (kgOf(d) > 0 || pkOf(d) > 0));
+    // (each document once, though two transport types find it, and back by the row it is on: a sea waybill on the
+    // bill's row. Counted twice, the waybill had no odd one out and matched no row, so the invoice and packing list went
+    // back and the waybill that was wrong stood: demo-3 run, 1 December)
+    const ds = [...new Map((["INV", "PL", ...TRANSPORT] as DocType[]).filter((t) => t !== "INV" || !inParts(st, s)).map((t) => wholeDocOf(st, s, t))
+      .filter((d): d is Doc => !!d && (kgOf(d) > 0 || pkOf(d) > 0)).map((d) => [d.id, d] as const)).values()];
+    const rowOf = (d: Doc) => s.checklist.find((i) => i.doc === d.id)?.type ?? d.type;
     const odd = oddWeights(ds);
-    if (odd) return [odd.type];
+    if (odd) return [rowOf(odd)];
     // with none, a document its sender sent again since stands (sent back, and sent again stating the same, its sender
     // stands by it): the ones that differ from the latest of those go back
     const again = ds.filter((d) => d.version > 1).sort((x, y) => y.at.localeCompare(x.at))[0];
-    return again ? ds.filter((d) => d !== again && !sameWeights(d, again)).map((d) => d.type) : ds.map((d) => d.type);
+    return again ? ds.filter((d) => d !== again && !sameWeights(d, again)).map(rowOf) : ds.map(rowOf);
   }
   return [];
 }
