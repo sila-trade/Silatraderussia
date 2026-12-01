@@ -65,7 +65,11 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
   const ship = doc.shipment ? st.shipments.find((s) => s.id === doc.shipment) : undefined;
   const imp = ship ? st.orgs[ship.importer] : undefined;
   const signer = st.people[doc.person];
-  const initials = initialsOf(L(issuer?.short ?? { en: "S", ru: "S" }));
+  // a company's paper an authority issued (its register entry, the customs representatives' register, its signatory's
+  // appointment): drawn with that authority's head, seal and official, never the holder's (demo for brokers, 1 December)
+  const byAuthority = doc.source === "papers" && !!doc.issuingBody && L(doc.issuingBody) !== L(issuer?.name ?? { en: "", ru: "" });
+  const head = byAuthority ? { name: doc.issuingBody!, short: doc.issuingBody! } : { name: issuer?.name, short: issuer?.short };
+  const initials = initialsOf(L(head.short ?? { en: "S", ru: "S" }));
   const lines = doc.lines ?? [];
   const isGoods = doc.type === "INV" || doc.type === "PL" || doc.type === "COO";
   // the countries the invoice's lines state as the goods' origin
@@ -85,9 +89,9 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
       <div className="h-1 bg-navy-700" />
       <div className="flex flex-wrap items-start justify-between gap-4 px-4 pb-5 pt-6 @xl:px-7">
         <div className="min-w-0">
-          <div className="text-[15px] font-semibold">{L(issuer?.name ?? { en: "—", ru: "—" })}</div>
-          <div className="mt-0.5 text-[12px] text-muted">{L(issuer?.city ?? { en: "", ru: "" })}</div>
-          {doc.issuingBody && L(doc.issuingBody) !== L(issuer?.name ?? { en: "", ru: "" }) && <div className="mt-1 text-[11.5px] text-muted">{L(doc.issuingBody)}</div>}
+          <div className="text-[15px] font-semibold">{L(head.name ?? { en: "—", ru: "—" })}</div>
+          {!byAuthority && <div className="mt-0.5 text-[12px] text-muted">{L(issuer?.city ?? { en: "", ru: "" })}</div>}
+          {!byAuthority && doc.issuingBody && L(doc.issuingBody) !== L(issuer?.name ?? { en: "", ru: "" }) && <div className="mt-1 text-[11.5px] text-muted">{L(doc.issuingBody)}</div>}
         </div>
         <div className="text-end">
           <div className="title text-[20px] text-navy-800">{L(docOn(ship, doc.type))}</div>
@@ -194,11 +198,11 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
           </div>
         ) : (
           <div className="flex items-end gap-5">
-            <Seal text={L(issuer?.short ?? { en: "Sila", ru: "Sila" })} initials={initials} />
+            <Seal text={L(head.short ?? { en: "Sila", ru: "Sila" })} initials={initials} />
             <div>
               <svg viewBox="0 0 200 50" className="h-10 w-40 text-navy-800" aria-hidden><path d="M6 36 C 26 6, 44 50, 58 26 C 66 12, 74 12, 76 28 C 78 42, 90 40, 100 26 C 108 14, 122 10, 130 26 S 150 46, 168 30 S 186 22, 196 26" fill="none" stroke="currentColor" strokeWidth="1.6" /></svg>
-              <div className="border-t border-line-strong pt-1 text-[11.5px]">{L(signer?.name ?? dw.signedFor ?? { en: "—", ru: "—" })}</div>
-              <div className="text-[11px] text-muted">{L(signer?.role ?? { en: "", ru: "" })}</div>
+              <div className="border-t border-line-strong pt-1 text-[11.5px]">{byAuthority ? say(PAPER_UI.authorisedOfficial) : L(signer?.name ?? dw.signedFor ?? { en: "—", ru: "—" })}</div>
+              {!byAuthority && <div className="text-[11px] text-muted">{L(signer?.role ?? { en: "", ru: "" })}</div>}
             </div>
           </div>
         )}

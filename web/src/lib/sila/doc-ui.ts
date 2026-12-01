@@ -111,6 +111,8 @@ export const PAPER_UI = {
   legalisationStampMissing: b("The issuer's stamp is missing", "Нет печати выдавшего органа"),
   netKg: b("Net kg", "Нетто, кг"),
   noExpiry: b("No expiry", "Бессрочно"),
+  // (who signs a paper an authority issued, on the rendition: the authority's official, never the holder's signatory)
+  authorisedOfficial: b("Authorised official", "Уполномоченное должностное лицо"),
   notOnEveryLine: b("Not on every line", "Указано не во всех строках"),
   notStated: b("Not stated", "Не указано"),
   number: b("Number", "Номер"),
