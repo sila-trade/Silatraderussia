@@ -106,7 +106,13 @@ export function accountsWorld(st: State, accounts: string[]): { state: State; se
   const state: State = JSON.parse(JSON.stringify(base));
   const seats: Record<string, string[]> = {};
   accounts.forEach((acct, i) => {
-    if (i === 0) { seats[acct] = sitAs; return; }
+    // (each account's companies carry it: a seat is offered only its own account's agents, lines and banks, which have
+    // the same names in every account; the broker's file named the first account's ship agent, live run 1 December)
+    if (i === 0) {
+      for (const o of Object.values(state.orgs)) if (own(o)) o.world = acct;
+      for (const p of Object.values(state.people)) if (own(state.orgs[p.org]) || sitAs.includes(p.id)) p.world = acct;
+      seats[acct] = sitAs; return;
+    }
     // the ids this account's copies take: its companies, their people and papers, its appointments, and its own people at
     // the bodies every account shares
     const ids = new Map<string, string>();
@@ -117,8 +123,8 @@ export function accountsWorld(st: State, accounts: string[]): { state: State; se
     for (const m of base.mandates) mark(m.id);
     const swap = (x: unknown): unknown => typeof x === "string" ? ids.get(x) ?? x : Array.isArray(x) ? x.map(swap)
       : x && typeof x === "object" ? Object.fromEntries(Object.entries(x).map(([k, v]) => [ids.get(k) ?? k, swap(v)])) : x;
-    for (const o of Object.values(base.orgs)) if (own(o)) { const c = swap(o) as Org; state.orgs[c.id] = c; }
-    for (const p of Object.values(base.people)) if (ids.has(p.id)) { const c = swap(p) as Person; state.people[c.id] = c; }
+    for (const o of Object.values(base.orgs)) if (own(o)) { const c = swap(o) as Org; c.world = acct; state.orgs[c.id] = c; }
+    for (const p of Object.values(base.people)) if (ids.has(p.id)) { const c = swap(p) as Person; c.world = acct; state.people[c.id] = c; }
     for (const x of base.papers) if (ids.has(x.org)) state.papers.push(swap(x) as State["papers"][number]);
     for (const [id, d] of Object.entries(base.docs)) if (ids.has(id)) { const c = swap(d) as Doc; state.docs[c.id] = c; }
     for (const m of base.mandates) state.mandates.push(swap(m) as Mandate);

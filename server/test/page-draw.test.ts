@@ -359,6 +359,8 @@ describe("where a person chooses to work (seats-page.ts)", () => {
     const only = seatsPage([seat("c", "customs", "spb")], null);
     expect(only.regulators).toBeUndefined();
     expect(only.companies[0].line.en).toBe("Customs · Big Port of Saint Petersburg · Marina");
+    // (in Russian the post is named in Russian too: the card read "Таможня · Big Port of Saint Petersburg", live run 1 December)
+    expect(only.companies[0].line.ru).toBe("Таможня · Большой порт Санкт-Петербург · Marina");
   });
   it("a seat's line doesn't say again what its company's name says (D492)", () => {
     const admin = seatsPage([{ person: "p-admin", ws: "admin" as never, post: null, name: b("Sila admin"), orgName: b("Sila") }], null);

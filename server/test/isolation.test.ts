@@ -3,8 +3,9 @@ import type { Pool } from "pg";
 import { resetEnv } from "@core/env";
 import { onImporterSide } from "@core/policy";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
-import { loadScenario } from "../src/core/fixtures";
-import { projection } from "../src/core/projection";
+import { accountsWorld } from "@core/demo-accounts";
+import { loadScenario, loadState, scenarioState } from "../src/core/fixtures";
+import { projection, visibleFiles } from "../src/core/projection";
 import { wsOfKind } from "../src/http/caller";
 import { freshDb } from "./db";
 import { dbState } from "./state";
@@ -66,5 +67,39 @@ describe("what each person reads", () => {
       checked++;
     }
     expect(checked).toBeGreaterThan(15);
+  });
+});
+
+describe("an account the platform keeps apart (password sign-in's accounts)", () => {
+  it("is offered its own account's companies and the bodies every account shares, never another account's", async () => {
+    // (the broker account's file named the user account's ship agent, both called Нева Шиппинг: live run 1 December)
+    let conn = await freshDb();
+    try {
+      const { state, seats } = accountsWorld(scenarioState("demo"), ["user", "broker"]);
+      await loadState(conn.pool, state);
+      for (const acct of ["user", "broker"]) {
+        const imp = seats[acct].map((id) => state.people[id]).find((x) => state.orgs[x.org].profile === "importer")!;
+        const orgs = Object.values((await projection(conn.pool, { kind: "seat", ws: "trade", org: imp.org, person: imp.id })).orgs);
+        expect(orgs.filter((o) => o.world && o.world !== acct).map((o) => o.id), acct).toEqual([]);
+        expect(orgs.some((o) => o.kind === "carrier" && o.world === acct), acct).toBe(true);
+        expect(orgs.some((o) => o.kind === "customs"), acct).toBe(true);
+      }
+      // at customs and Sila, bodies every account shares, each account's people read only that account's files
+      // (the broker account's customs desk listed the user account's file, same run)
+      const one = scenarioState("demo").shipments.find((s) => s.importer === "gorizont" && !s.cancelled)!;
+      const theirs = { ...one, id: `${one.id}-B`, importer: "broker-gorizont" };
+      const files = [one, theirs].map((s) => ({ ...s, docs: [], checklist: s.checklist.map((i) => ({ ...i, doc: undefined })) }));
+      await conn.close();
+      conn = await freshDb();
+      await loadState(conn.pool, { ...state, shipments: files });
+      const desk = (role: "customs" | "operator", acct: string) => seats[acct].map((id) => state.people[id]).find((x) => state.orgs[x.org].kind === role)!;
+      for (const [acct, id] of [["user", one.id], ["broker", theirs.id]]) {
+        const admin = desk("operator", acct);
+        expect((await visibleFiles(conn.pool, { kind: "seat", ws: "admin", org: admin.org, person: admin.id }, [one.id, theirs.id])), acct).toEqual([id]);
+        const officer = desk("customs", acct);
+        const seen = await visibleFiles(conn.pool, { kind: "seat", ws: "customs", org: officer.org, person: officer.id, post: officer.post }, [one.id, theirs.id]);
+        expect(seen.filter((x) => x !== id), acct).toEqual([]);
+      }
+    } finally { await conn.close(); }
   });
 });

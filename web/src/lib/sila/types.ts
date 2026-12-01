@@ -71,6 +71,9 @@ export type Org = {
   /** The companies it has worked with on files (its suppliers, forwarders, brokers, banks, lines and buyers), kept when
    * a file is deleted or cleared: its own to read. */
   partners?: string[];
+  /** The account it works under, where the platform keeps its accounts apart (demo-accounts.ts accountsWorld): its seats
+   * are offered its own account's companies and the bodies every account shares, never another account's. */
+  world?: string;
   /** A foreign supplier: whether its registration is for making goods or for trading them. */
   activity?: "maker" | "trader";
   /** Where it is: the street and postcode beside its city and country (an issuing carrier's address goes on its bills). */
@@ -178,6 +181,9 @@ export type Diligence = { at: string; checks: DdCheck[] };
  * `invited`: added by a colleague and not signed in yet. `left`: access removed; kept so the history still names them.
  */
 export type Person = { id: string; org: string; name: Bi; role: Bi; email: string; admin?: boolean; licence?: string; post?: string; invited?: string; checking?: string; left?: string;
+  /** the account they work under, where the platform keeps its accounts apart (Org.world): at customs, an agency or
+   * Sila, a body every account shares, they read their own account's files only */
+  world?: string;
   /** customs: the post's arrivals in the day's e-mail (counts and a link only) */
   digest?: boolean;
   /** the day's e-mail of what is new in their workspace: on unless false */

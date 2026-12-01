@@ -26,7 +26,7 @@ const seatCard = (x: SeatIn, current: string | null, invited: boolean) => {
     title: x.orgName,
     // what the company is, the post, and who the person is there (what the company is goes where its name says it
     // already: Sila's own seat is "Sila", D492)
-    line: b([kind.en === x.orgName.en ? undefined : kind.en, post?.en, x.name.en].filter(Boolean).join(" · "), [ruOf(kind) === ruOf(x.orgName) ? undefined : ruOf(kind), post?.en, ruOf(x.name)].filter(Boolean).join(" · ")),
+    line: b([kind.en === x.orgName.en ? undefined : kind.en, post?.en, x.name.en].filter(Boolean).join(" · "), [ruOf(kind) === ruOf(x.orgName) ? undefined : ruOf(kind), post && ruOf(post), ruOf(x.name)].filter(Boolean).join(" · ")),
     act: invited ? b("Accept the invitation and open", "Принять приглашение и открыть") : b("Open", "Открыть"),
     failed: invited ? b("This invitation is no longer valid. Ask for a new one.", "Это приглашение больше недействительно. Запросите новое.") : b("It didn't open. Try again.", "Не удалось открыть. Попробуйте снова."),
   };

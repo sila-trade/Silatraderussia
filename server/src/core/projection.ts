@@ -126,8 +126,8 @@ export async function olderFiles(pool: Pool, v: Viewer, reach: Pick<Reach, "post
 export async function postCounts(pool: Pool, v: Viewer): Promise<Record<string, number> | undefined> {
   if (v.kind !== "seat" || (v.ws !== "customs" && v.ws !== "agency")) return undefined;
   const open = v.ws === "customs"
-    ? [`shared and ${NOT_DONE} and (eta is null or (eta at time zone $1)::date >= $2::date)`, [HOME.timeZone, homeDay(new Date(clock()).toISOString())]] as const
-    : ["$1 = any(agency_orgs) and not cancelled and $1 = any(agencies_live)", [v.org]] as const;
+    ? [`shared and ${NOT_DONE} and (eta is null or (eta at time zone $1)::date >= $2::date) and ${ownAccount(3)}`, [HOME.timeZone, homeDay(new Date(clock()).toISOString()), v.person]] as const
+    : [`$1 = any(agency_orgs) and not cancelled and $1 = any(agencies_live) and ${ownAccount(2)}`, [v.org, v.person]] as const;
   const { rows: r } = await pool.query<{ post: string; n: number }>(`select post, count(*)::int as n from shipments where ${open[0]} and ${CURRENT} group by post`, [...open[1]]);
   return Object.fromEntries(r.map((x) => [x.post, x.n]));
 }
@@ -161,14 +161,22 @@ export async function briefsSeen(q: Q, v: Viewer): Promise<[string, unknown[]] |
   return head ? ["$1::text is null or post = $1", [v.post ?? null]] : null;
 }
 
+/** At a body every account shares (customs, an agency, Sila), the files of the viewer's own account: those whose
+ * importer works under the account the viewer does (Org.world, Person.world; none, where the platform keeps no accounts
+ * apart). The person is parameter `n`. */
+const ownAccount = (n: number) =>
+  `importer in (select id from orgs where coalesce(data->>'world', '') = (select coalesce(data->>'world', '') from people where id = $${n}))`;
+
 /** Which files a viewer may read at all, as a where clause and its parameters. */
 function scopeOf(v: Viewer): [string, unknown[]] {
   if (v.kind === "link") return ["id = $1", [v.shipment]];
-  if (v.ws === "admin") return ["true", []];
+  // (each account's people at the shared bodies read its own files: the broker account's customs desk listed the user
+  // account's file, live run 1 December)
+  if (v.ws === "admin") return [ownAccount(1), [v.person]];
   // every officer sees every file sent in, but one its importer cancelled, which leaves the desk (the owner, 31
   // October); each one's own post is only where their desk starts (web: the location filter)
-  if (v.ws === "customs") return ["shared and not cancelled", []];
-  if (v.ws === "agency") return ["$1 = any(agency_orgs) and not cancelled", [v.org]];
+  if (v.ws === "customs") return [`shared and not cancelled and ${ownAccount(1)}`, [v.person]];
+  if (v.ws === "agency") return [`$1 = any(agency_orgs) and not cancelled and ${ownAccount(2)}`, [v.org, v.person]];
   return ["$1 = any(parties)", [v.org]];
 }
 
@@ -272,7 +280,11 @@ async function project(q: Q, v: Viewer, reach: Reach = {}): Promise<State> {
     ...Object.values(st.docs).filter((d) => !only.has(d.shipment ?? "") || d.submittedBy === v.org || d.issuer === v.org).flatMap((d) => [d.issuer, d.submittedBy, d.holder, d.consignee].filter((x): x is string => !!x)),
     ...st.verifications.map((x) => x.org), ...(st.asked ?? []).flatMap((x) => [x.exporter, ...(x.docs ?? []).map((d) => d.owner)]), v.org,
   ]);
-  const orgs = admin ? await rows<Org>(q, "orgs", "true", []) : await rows<Org>(q, "orgs", "(kind not in ('trading', 'bank') and not (kind = 'broker' and coalesce((data->>'member')::boolean, false) = false) and data->'removed' is null) or (kind = 'bank' and coalesce((data->>'member')::boolean, false) and data->>'verified' = 'verified' and data->'removed' is null) or id = any($1)", [[...traders]]);
+  // (a company of an account the platform keeps apart is offered only its account's companies, and the bodies every
+  // account shares: demo-accounts.ts accountsWorld, Org.world)
+  const world = admin ? "" : (await q.query<{ w: string | null }>("select data->>'world' as w from orgs where id = $1", [v.org])).rows[0]?.w ?? "";
+  const ours = "(coalesce(data->>'world', '') = $2 or kind in ('customs', 'agency', 'operator'))";
+  const orgs = admin ? await rows<Org>(q, "orgs", "true", []) : await rows<Org>(q, "orgs", `(${ours} and ((kind not in ('trading', 'bank') and not (kind = 'broker' and coalesce((data->>'member')::boolean, false) = false) and data->'removed' is null) or (kind = 'bank' and coalesce((data->>'member')::boolean, false) and data->>'verified' = 'verified' and data->'removed' is null))) or id = any($1)`, [[...traders], world]);
   for (const o of orgs) st.orgs[o.id] = admin ? o : withoutMatches(o, v.org);
   // the papers a company gave to be verified (its registry extract, its bank's letter): Sila's reviewer opens them to
   // decide, and the company sees its own
