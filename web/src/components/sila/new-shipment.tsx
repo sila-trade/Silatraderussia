@@ -97,11 +97,19 @@ function Wizard() {
     try { await opened(appointing); } finally { opening.current = false; setBusy(false); }
   };
   const opened = async (appointing?: { broker?: string; email?: string; share: boolean }) => {
+    // (an invitation that didn't go through, as a session that ended, stops here: its own reason stays on screen, never
+    // the opening's "pick the supplier" over it; manual run 05)
     const exporter = f.exporter === "__new" ? await inviteOrg(me.actor, f.newName.trim(), f.newCountry, f.newEmail.trim()) : f.exporter;
+    if (f.exporter === "__new" && !exporter) return;
     const forwarder = fwdPick === "__new" ? await inviteOrg(me.actor, f.fwdName.trim(), f.fwdCountry, f.fwdEmail.trim(), "forwarder") : fwdPick || undefined;
+    if (fwdPick === "__new" && !forwarder) return;
     // further suppliers: a new one invited by its e-mail, as the first
     const more: { exporter: string; codes: string[]; origin?: string }[] = [];
-    for (const o of others) more.push({ exporter: o.exporter === "__new" ? await inviteOrg(me.actor, o.newName.trim(), o.newCountry, o.newEmail.trim()) : o.exporter, codes: o.codes, ...(o.origin ? { origin: o.origin } : {}) });
+    for (const o of others) {
+      const ex = o.exporter === "__new" ? await inviteOrg(me.actor, o.newName.trim(), o.newCountry, o.newEmail.trim()) : o.exporter;
+      if (!ex) return;
+      more.push({ exporter: ex, codes: o.codes, ...(o.origin ? { origin: o.origin } : {}) });
+    }
     // the broker invited: Sila e-mails it, and the file waits for it: it goes to it once it has registered and the
     // importer signed its appointment
     const waiting = appointing ? undefined : awaited || undefined;

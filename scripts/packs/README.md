@@ -19,6 +19,15 @@ A folder with `README.md` (the parties, then a section per shipment) and one fol
 no document dated ahead of the day it is sent, so every date is counted from the print day (`PACK_DAY`, else today), and
 only the arrivals lie ahead. Move a file's arrival to the day of the run to take it past arrival in one sitting.
 
+## Languages
+
+As the trade issues them (the brokers' own Turkey–Russia files, 1 December 2026): a foreign seller's proforma, invoice and
+packing list bilingual, naming the contract, the goods in Russian with their ТН ВЭД codes; a carrier's CMR on the
+trilingual form (box 13 the customs post of destination with its code), a СМГС between China and Russia in Chinese and
+Russian, a bill of lading or air waybill in English; certificates as their country issues them (a Vietnamese EAV or
+phytosanitary certificate in English); a Russian party's papers in Russian or bilingual (the contract, the bank's credit
+and demands, the delivery order, conformity documents).
+
 ## The packs
 
 - `ru-01-05.cjs`: five imports into Russia by ООО «Балтика Фудс Трейдинг», cleared by ООО «Оазис Таможенный Брокер»

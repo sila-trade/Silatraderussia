@@ -214,10 +214,10 @@ function deliveryOrder(f, { no, day, against }) {
 // uploading it is the presentation (URC 522 Art. 5)
 function bankDemand(f, { ref, accept = false, day = PRINT_DAY, tenor }) {
   return { issuer: { name: ISSUING.name, nameRu: ISSUING.ru, lines: ISSUING.addr, linesRu: [], color: ISSUING.color }, title: accept ? "Acceptance Demand" : "Payment Demand", titleRu: accept ? "Требование об акцепте" : "Требование об оплате",
-    meta: [["Collection / Инкассо", ref], ["Date / Дата", `${enDay(day)} · ${ruDay(day)}`], ["Amount / Сумма", money(f, total(f))], ["Terms / Условия", accept ? `D/A${tenor ? `, ${tenor}` : ""}` : "D/P"]],
+    meta: [[f.lc ? "Credit / Аккредитив" : "Collection / Инкассо", ref], ["Date / Дата", `${enDay(day)} · ${ruDay(day)}`], ["Amount / Сумма", money(f, total(f))], ["Terms / Условия", accept ? `D/A${tenor ? `, ${tenor}` : ""}` : "D/P"]],
     parties: [{ label: "Drawee / Плательщик", lines: pty(IMP) }, { label: "Drawer / Принципал", lines: [f.supplier.name, ...f.supplier.addr] }],
     table: { cols: [["Documents / Документы"], ["No. / №"]], rows: [["Commercial invoice / Коммерческий инвойс", f.invoiceNo], ["Packing list / Упаковочный лист", f.plNo]] },
-    blocks: [{ text: accept ? "Please accept the draft drawn on you to receive the documents. · Просим акцептовать выставленную на вас тратту для получения документов." : "Please pay the amount above to receive the documents; our collection charges are for your account. · Просим оплатить указанную сумму для получения документов; наши комиссии за инкассо — за ваш счет." }],
+    blocks: [{ text: f.lc && !accept ? "We honoured the documents presented under the credit; please reimburse the amount above to receive them. · Документы по аккредитиву исполнены; просим возместить указанную сумму для получения документов." : accept ? "Please accept the draft drawn on you to receive the documents. · Просим акцептовать выставленную на вас тратту для получения документов." : "Please pay the amount above to receive the documents; our collection charges are for your account. · Просим оплатить указанную сумму для получения документов; наши комиссии за инкассо — за ваш счет." }],
     signer: { name: "Trade Finance · Торговое финансирование", role: ISSUING.name }, place: "Saint Petersburg", date: day };
 }
 
@@ -376,6 +376,8 @@ const docs5 = [
   ["04 Packing list.pdf", packingList(S5)],
   ["05 Rail consignment note SMGS.pdf", smgs(S5)],
   ["06 Внешнеторговый контракт.pdf", contract(S5)],
+  ["07 Требование об оплате (банк).pdf", bankDemand(S5, { ref: S5.lc })],
+  ["08 Сертификат соответствия.pdf", cert(S5, { no: "CN.АЖ58.В.02211/26", reg: "ТР ТС 004/2011 «О безопасности низковольтного оборудования»; ТР ТС 020/2011 «Электромагнитная совместимость технических средств»" })],
 ];
 
 // ------------------------------------------------------------------ the select sheets ("00 Что выбрать")
@@ -441,7 +443,7 @@ const SEL5 = { title: S5.title, sub: `${S5.supplier.name} продает све�
   sections: [
     { heading: importerAs, rows: deal(S5, { pay: "Аккредитив", how: "Железная дорога", at: "ЖДПП Забайкальск", sup: "Китай", books: "Перевозку бронирует поставщик" }) },
     { heading: "Что Sila спросит позже", rows: [["Банк-эмитент", `${IMP.bank}, ${ISSUING.email} (по ссылке)`], ["Аккредитив (загружает банк)", `${S5.lc}, USD ${ruNum(S5.lcAmount)}, на основании проформы ${S5.proformaNo}`], ...linesRu(S5), ["Накладная СМГС", `${S5.smgs}, ${S5.wagon}`]] },
-    { heading: "Кто загружает какой файл", rows: [[S5.supplier.name, "01 проформа-инвойс, 03 инвойс (сначала с ошибкой, затем исправленный), 04 упаковочный лист"], [S5.carrier.name, "05 накладная СМГС"], [IMP.bank, "02 аккредитив, как его печатает система банка; решение по представленным документам"], [IMP.name, "06 внешнеторговый контракт (для декларации, гр. 44)"]] },
+    { heading: "Кто загружает какой файл", rows: [[S5.supplier.name, "01 проформа-инвойс, 03 инвойс (сначала с ошибкой, затем исправленный), 04 упаковочный лист"], [S5.carrier.name, "05 накладная СМГС"], [IMP.bank, "02 аккредитив, как его печатает система банка; решение по представленным документам; 07 требование об оплате после исполнения"], [IMP.name, "06 внешнеторговый контракт (для декларации, гр. 44), 08 сертификат соответствия ТР ТС 004/2011 и 020/2011"]] },
     { heading: "Что Sila должна выявить", rows: [["03 инвойс с ошибкой", `Сумма USD ${ruNum(S5.lines[0].qty * S5.badPrice)} больше суммы аккредитива USD ${ruNum(S5.lcAmount)}: банк отказывает, поставщик исправляет и представляет снова`]] },
   ] };
 

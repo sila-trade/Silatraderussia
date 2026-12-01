@@ -9,7 +9,7 @@ import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
 import { billRevisedForGoods, doAgainstWords, eblOnFile, eblHeldDoc, eblPasser, lastEblStep, handOverBy, originalsAt, originalsRecord, originalsSending, originalsLine, originalsReceived, guaranteeStage, guaranteeLine, guaranteeBank, deliveredOnGuarantee, billIssuerOnFile, billShipper, billStage, draftBill, eblBackOnPaper, eblDocsOf, eblInSila, eblLive, eblOf, guaranteeOf, guaranteeReturned, isEbl, originalsToReturn, telexRelease, guaranteeOut, eblActiveHolder, eblHolderOf, eblActive, eblLastStep } from "../bills";
-import { actsOf, advanceSentOf, adviceOf, amendmentOf, amendmentState, cancelAccepted, cancelOutcome, collectingAnswer, collectingOf, collectionDeclinedBy, creditCancelled, creditCancelOf, creditDeclinedOf, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionKind, instructionOf, keptOf, maturityAnswer, paysAtMaturity, presentedOn, waiverOf, waives } from "../money";
+import { actsOf, replacementOf, advanceSentOf, adviceOf, amendmentOf, amendmentState, cancelAccepted, cancelOutcome, collectingAnswer, collectingOf, collectionDeclinedBy, creditCancelled, creditCancelOf, creditDeclinedOf, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionKind, instructionOf, keptOf, maturityAnswer, paysAtMaturity, presentedOn, waiverOf, waives } from "../money";
 import { byDue, stepTitle, type StepKey } from "../process";
 import type { Bi } from "../../i18n";
 import { eblToAmend } from "./trace";
@@ -1369,9 +1369,14 @@ const presentedNews = (st: St, s: Shipment, to: string, by: string): Form | null
   if (to === bank) {
     const electronic = eucp(st as never, s), holder = eblActiveHolder(st as never, s), eblAway = !!holder && holder !== bank;
     const via = set.through ? edged(fragment(msg("act.presentSet.3", { through: { code: set.through } })), " ", "") : { en: "", ru: "" };
+    // (documents the bank refused, presented again once corrected: said as such, with the refusal it answers, never in
+    // the first presentation's words, which the e-mail guard then held as the same e-mail; manual run 05)
+    const earlier = (st.bankSets ?? []).find((x) => x.shipment === s.id && replacementOf(x) === set.id);
+    const refusal = earlier ? (actsOf(earlier) ?? []).filter((k) => k.kind === "discrepant").at(-1) : undefined;
     const body = electronic ? msg("act.presentSet.1", { eblAway: { key: eblAway ? "yes" : "no" }, actor: { org: by }, via: { text: via }, count: counted("document", set.docs.length) })
+      : earlier ? msg("act.presentSet.again", { hasRef: { key: refusal?.ref ? "yes" : "no" }, ref: { code: refusal?.ref ?? "" }, count: counted("document", set.docs.length), actor: { org: by } })
       : msg("act.presentSet.2", { actor: { org: by }, via: { text: via }, count: counted("document", set.docs.length) });
-    return { title: titled(st, s, lc ? msg("title.presentSet.2", { kindOf: { text: kindOf } }) : msg("title.presentSet.sent", { via: { key: "no" } })), body: renderBi(body, { st: st as never }) as never, mail: "bank_act", href: `/trade/shipment/?id=${s.id}` };
+    return { title: titled(st, s, lc ? msg(earlier ? "title.presentSet.again" : "title.presentSet.2", { kindOf: { text: kindOf } }) : msg("title.presentSet.sent", { via: { key: "no" } })), body: renderBi(body, { st: st as never }) as never, mail: "bank_act", href: `/trade/shipment/?id=${s.id}` };
   }
   // (the importer hears it by the command's own words beside the document that made it: two notices of one change,
   // actions.ts presentSet)

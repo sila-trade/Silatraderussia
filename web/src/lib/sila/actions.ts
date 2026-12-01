@@ -309,7 +309,7 @@ function askUnderCredit(st: State, s: Shipment) {
   askForwarder(st, s);
   // what the credit itself calls for, among all the seller owes (Russia's own documents are customs' and the agencies')
   const called = owed.map((key) => s.checklist.find((i) => i.key === key)?.type).filter((t) => !!t && (k.calls ?? []).includes(t)).length;
-  const of = called ? (called === owed.length ? b(`, called for by letter of credit ${k.ref}`, `, требуется по аккредитиву ${k.ref}`) : b(`, ${called} of them called for by letter of credit ${k.ref}`, `, из них ${called} требуются по аккредитиву ${k.ref}`)) : b(`, under letter of credit ${k.ref}`, `, по аккредитиву ${k.ref}`);
+  const of = called ? (called === owed.length ? b(`, called for by letter of credit ${k.ref}`, ` по аккредитиву ${k.ref}`) : b(`, ${called} of them called for by letter of credit ${k.ref}`, `, из них ${called} требуются по аккредитиву ${k.ref}`)) : b(`, under letter of credit ${k.ref}`, `, по аккредитиву ${k.ref}`);
   addEvent(s, now(), renderBi(msg("history.askUnderCredit.1", { credit: { docType: "LC", short: true }, ref: { code: `${k.ref}` }, exporter: { org: s.exporter }, count: counted("document", owed.length) }), { st, s }), b("Sila", "Sila"), "banks");
   if (orderAwaited(s)) { orderSent(st, s); return; }
   notify(st, wsOf(st, s.exporter), s.exporter, (asks) => msg("notice.askUnderCredit.1", { importer: { org: s.importer }, count: counted("document", asks.length, "obj"), of: { text: of } }),
