@@ -215,6 +215,7 @@ export const TYPED = {
   passOn: spec(t(id, z.array(id).min(1).max(30)), onFile, { ws: ["trade", "broker"] }),
   askOptional: spec(t(id, id), onFile, { ws: ["trade", "broker"] }),
   replyQuestion: spec(t(id, id, bi, id.optional()), onFile, { ws: ["trade", "broker", "customs", "agency"] }),
+  reuseContract: spec(t(id), onFile, { ws: ["trade"] }),
   confirmCodes: spec(t(id), onFile, { ws: ["broker"] }),
 
   // ---- documents into the file

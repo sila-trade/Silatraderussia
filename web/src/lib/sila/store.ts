@@ -330,6 +330,7 @@ export const nameSellerBank = (a: Actor, ...args: Args<"nameSellerBank">) => { c
 export const askAmendment = (a: Actor, ...args: Args<"askAmendment">) => { command("askAmendment", a, ...args); };
 export const endBlAmendment = (a: Actor, ...args: Args<"endBlAmendment">) => { command("endBlAmendment", a, ...args); };
 export const addDocument = (a: Actor, ...args: Args<"addDocument">) => { command("addDocument", a, ...args); };
+export const reuseContract = (a: Actor, ...args: Args<"reuseContract">) => { command("reuseContract", a, ...args); };
 export const confirmCodes = (a: Actor, ...args: Args<"confirmCodes">) => { command("confirmCodes", a, ...args); };
 export const requestItems = (a: Actor, ...args: Args<"requestItems">) => { command("requestItems", a, ...args); };
 export const updateDates = (a: Actor, ...args: Args<"updateDates">) => { command("updateDates", a, ...args); };

@@ -1106,6 +1106,19 @@ export function docOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, 
   return oneDocOf(st, s, type);
 }
 
+/**
+ * The importer's contract with this file's supplier as it stands on an earlier file of the importer's: the latest of them
+ * not run out by today. The contract is the deal's, not the consignment's: it stands for every file under it, so the
+ * importer isn't asked to find it again (QA RL-09).
+ */
+export function earlierContract(st: Pick<State, "docs" | "shipments">, s: Pick<Shipment, "id" | "importer" | "exporter">): Doc | undefined {
+  const today = homeDay(clock());
+  return st.shipments.filter((o) => o.id !== s.id && o.importer === s.importer && o.exporter === s.exporter)
+    .flatMap((o) => o.checklist.filter((i) => i.type === "CONTRACT" && !!i.doc && !i.question && !isAsk(i)).map((i) => st.docs[i.doc!]))
+    .filter((d): d is Doc => !!d && !!d.number?.trim() && (!d.validUntil || homeDay(d.validUntil) >= today))
+    .sort((a, c) => c.at.localeCompare(a.at))[0];
+}
+
 /** The file's transport document, from its row (catalog transportRow), else from the type its mode asks. */
 export const transportDoc = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment) => docOf(st, s, transportRow(s)?.type ?? transportRowType(s));
 

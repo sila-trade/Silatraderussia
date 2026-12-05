@@ -596,4 +596,19 @@ describe("a transport document's references, by their own check digits", () => {
     expect(weights()).toMatchObject({ state: "fail" });
     expect(weights().detail.en).toBe("The sea waybill states 150 packages and the temporary-storage acceptance report (DO-1) states 148 packages.");
   });
+  // (QA RL-09: the importer's contract with its supplier, held from an earlier file, was asked for again on every file)
+  it("the importer's contract on an earlier file with the same supplier fills this file's contract row, while it runs", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); setEnv({ now: () => Date.parse("2026-10-05T09:00:00.000Z") }); st = seed(AT);
+    const open = () => COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const first = open(), second = open();
+    const row = (id: string) => st.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "CONTRACT")!;
+    expect(() => COMMANDS.reuseContract(st, importer, second)).toThrow(/contract on an earlier file/);
+    FORM.submitDocument(st, importer, first, row(first).key, { name: "contract.pdf", size: 1000 }, "member", undefined, { number: "GT-NB-25/07", date: "2025-01-15", currency: "USD", validUntil: "2026-10-01" });
+    // run out four days ago: no
+    expect(() => COMMANDS.reuseContract(st, importer, second)).toThrow(/contract on an earlier file/);
+    st.docs[row(first).doc!].validUntil = "2027-01-01";
+    COMMANDS.reuseContract(st, importer, second);
+    expect(st.docs[row(second).doc!]).toMatchObject({ number: "GT-NB-25/07", currency: "USD", validUntil: "2027-01-01" });
+    expect(row(second).doc).not.toBe(row(first).doc);
+  });
 });
