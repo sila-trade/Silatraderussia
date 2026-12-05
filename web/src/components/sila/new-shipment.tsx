@@ -81,7 +81,7 @@ function Wizard() {
 
   const importer = me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions } = wizardModel(st, importer, f, supQuery);
+  const { keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad } = wizardModel(st, importer, f, supQuery);
   const at = keys[step];
   // (the parties by name, in the reader's language)
   const setOther = (k: number, x: Partial<Other>) => set({ others: others.map((o, j) => (j === k ? { ...o, ...x } : o)) });
@@ -123,7 +123,7 @@ function Wizard() {
     const id = await createShipment(me.actor, {
       mode: mode!, country, from: leaves || undefined, post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
       // (the rule alone: the place follows from it as the file opens, catalog.ts openingPlace)
-      currency: f.currency, incoterm, codes: f.codes, value: Number(f.value) || undefined,
+      currency: f.currency, incoterm, codes: f.codes, value: amount || undefined,
       // with a broker still to accept, the file is shared once they do
       // (a broker invited now: its appointment, signed once it registers, carries the consent)
       // (the clearance left to another party: the importer's own answer, for the broker it names)
@@ -313,7 +313,7 @@ function Wizard() {
                 ))}
                 <button onClick={() => set({ others: [...others, { exporter: "", newName: "", newEmail: "", newCountry: "", codes: [] }] })} className={cx(btn.secondary, "px-3 py-1.5")}>{say(ow.add)}</button>
               </div>
-              <div className="max-w-sm"><label className={label} htmlFor="value">{say(others.length ? WIZARD_UI.approximateValueAllIfYouKnow : WIZARD_UI.approximateValueIfYouKnow)}</label><div className="flex gap-2"><Select value={f.currency} onChange={(e) => set({ currency: e.target.value })} className={cx(field, "w-24")} aria-label={say(WIZARD_UI.currency)}>{currencies().map((c) => <option key={c}>{c}</option>)}</Select><input id="value" value={f.value} onChange={(e) => set({ value: e.target.value })} inputMode="numeric" className={field} /></div></div>
+              <div className="max-w-sm"><label className={label} htmlFor="value">{say(others.length ? WIZARD_UI.approximateValueAllIfYouKnow : WIZARD_UI.approximateValueIfYouKnow)}</label><div className="flex gap-2"><Select value={f.currency} onChange={(e) => set({ currency: e.target.value })} className={cx(field, "w-24")} aria-label={say(WIZARD_UI.currency)}>{currencies().map((c) => <option key={c}>{c}</option>)}</Select><input id="value" value={f.value} onChange={(e) => set({ value: e.target.value })} inputMode="decimal" aria-invalid={valueBad} aria-describedby={valueBad ? "value-bad" : undefined} className={field} /></div>{valueBad && <p id="value-bad" role="alert" className="mt-1 text-[12px] text-bad">{say(wizardWords.valueAboveZero())}</p>}</div>
             </div>
           )}
 

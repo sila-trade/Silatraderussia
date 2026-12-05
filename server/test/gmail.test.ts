@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Pool } from "pg";
 import { loadConfig } from "../src/config";
-import { connectGmail, consentState, consentUrl, gmailLink, pendingConsent, stateOk } from "../src/mail/gmail";
+import { approveGmail, connectGmail, consentState, consentUrl, gmailLink, pendingConsent, stateOk } from "../src/mail/gmail";
 import { drainOutbox, queueMail, reserved } from "../src/mail/outbox";
 import { laterUntil } from "../src/mail/once";
 import { workflowMail } from "../src/mail/templates";
@@ -20,6 +20,7 @@ const sent: { auth?: string; raw: string }[] = [];
 const tokens: Record<string, string>[] = [];
 let gmailAnswer = 200, gmailSays = "Daily sending limit exceeded";
 const quiet = { info: () => {}, warn: () => {}, error: () => {} };
+let googleSays = "platform@sila.example";
 const idToken = (email: string) => `x.${Buffer.from(JSON.stringify({ email })).toString("base64url")}.y`;
 
 beforeAll(async () => {
@@ -32,7 +33,7 @@ beforeAll(async () => {
       if (req.url === "/token") {
         const p = Object.fromEntries(new URLSearchParams(body));
         tokens.push(p);
-        if (p.grant_type === "authorization_code") return res.end(JSON.stringify({ access_token: "at-1", refresh_token: "rt-secret-1", id_token: idToken("platform@sila.example"), expires_in: 3600 }));
+        if (p.grant_type === "authorization_code") return res.end(JSON.stringify({ access_token: "at-1", refresh_token: "rt-secret-1", id_token: idToken(googleSays), expires_in: 3600 }));
         return res.end(JSON.stringify({ access_token: "at-2", expires_in: 3600 }));
       }
       if (req.url === "/gmail/v1/users/me/messages/send") {
@@ -98,6 +99,22 @@ describe("e-mail through a Gmail account", () => {
     const body = sent[0].raw.replace(/=\r?\n/g, "").replace(/=([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
     expect(body).toContain("https://sila.example/verify-email/?t=abc");
     expect((await pool.query("select status from outbox order by id desc limit 1")).rows[0].status).toBe("sent");
+  });
+
+  it("a change of the account Sila sends from waits for a second admin of Sila to approve it (QA SEC-12)", async () => {
+    const c = config();
+    googleSays = "someone@gmail.example";
+    expect(await connectGmail(pool, c, "code-2", "p-admin-1")).toMatchObject({ email: "someone@gmail.example", proposed: true });
+    expect((await gmailLink(pool))?.email).toBe("platform@sila.example");
+    await expect(approveGmail(pool, c, "p-admin-1")).rejects.toMatchObject({ status: 403, code: "second_admin_needed" });
+    expect(await approveGmail(pool, c, "p-admin-2")).toMatchObject({ email: "someone@gmail.example" });
+    expect((await gmailLink(pool))?.email).toBe("someone@gmail.example");
+    await expect(approveGmail(pool, c, "p-admin-2")).rejects.toMatchObject({ status: 404 });
+    // (and back, the same way, for what follows)
+    googleSays = "platform@sila.example";
+    expect(await connectGmail(pool, c, "code-3", "p-admin-2")).toMatchObject({ proposed: true });
+    await approveGmail(pool, c, "p-admin-1");
+    expect((await gmailLink(pool))?.email).toBe("platform@sila.example");
   });
 
   it("keeps a message Gmail refuses, with why, to try again later", async () => {

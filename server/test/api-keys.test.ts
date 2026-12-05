@@ -3,7 +3,7 @@ import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { resetEnv } from "@core/env";
 import { buildApp } from "../src/app";
-import { apiKeyAfterReauth } from "../src/auth/apikeys";
+import { apiKeyAfterReauth, createApiKey } from "../src/auth/apikeys";
 import { createSession } from "../src/auth/sessions";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
@@ -150,6 +150,21 @@ describe("API keys", () => {
     await pool.query("update people set \"left\" = true, data = data || '{\"left\": true}' where id = 'p-orlov'");
     expect((await withKey(left.key, "GET", "/api/state")).json().error).toBe("seat_gone");
     await pool.query("update people set \"left\" = false, data = data - 'left' where id = 'p-orlov'");
+  });
+
+  it("are made only in a trader's or a broker's seat, never a customs officer's or Sila's own; one there opens nothing (QA SEC-16)", async () => {
+    for (const kind of ["customs", "operator"]) {
+      const seat = (await pool.query<{ person: string; org: string }>(`select p.id as person, o.id as org from people p join orgs o on o.id = p.org where o.data->>'kind' = $1 and not p."left" limit 1`, [kind])).rows[0];
+      const u = (await pool.query<{ id: string }>("insert into users (email, name, email_verified_at) values ($1, 'Seat', now()) returning id", [`${kind}@keys.example`])).rows[0].id;
+      await pool.query("update people set user_id = $1 where id = $2", [u, seat.person]);
+      const c = `sila_session=${(await createSession(pool, u, { mfaDone: true, person: seat.person })).token}`;
+      const cs = (await app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie: c } })).json().csrf;
+      const asked = await app.inject({ method: "POST", url: "/api/auth/api-keys", payload: { name: "ERP", access: "read", days: 90 }, headers: { cookie: c, "x-sila-csrf": cs } });
+      expect([asked.statusCode, asked.json().error]).toEqual([403, "no_keys_for_seat"]);
+      // one made there before, or put in the database
+      const { key } = await createApiKey(pool, { userId: u, person: seat.person, org: seat.org, name: "Old", access: "read", days: 90 });
+      expect((await withKey(key, "GET", "/api/state")).json().error).toBe("no_keys_for_seat");
+    }
   });
 
   it("a key that isn't one is refused, and an address trying many is held off", async () => {

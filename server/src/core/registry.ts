@@ -16,7 +16,22 @@ const id = z.string().min(1).max(120);
 const text = (max = 2000) => z.string().max(max);
 // (Russian beside English: optional, read as English where missing)
 const bi = z.object({ en: text(), ru: text().optional() });
-const iso = z.string().max(40).refine((v) => !Number.isNaN(Date.parse(v)), "a date");
+/**
+ * A day, or a moment on it, as ISO 8601 writes it (2026-10-01, 2026-10-01T09:00:00.000Z, with an offset or none): a day
+ * the calendar has (29 February in a leap year only), in years a document can name. Date.parse took 30 February as
+ * 2 March and "Feb 30 2027" too, and the database then refused the day with a server error (QA DR-02).
+ */
+export const isoDay = (v: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/.exec(v);
+  if (!m) return false;
+  const [y, mo, d, h = "0", mi = "0", s = "0"] = m.slice(1);
+  const day = new Date(Date.UTC(+y, +mo - 1, +d));
+  return +y >= 1900 && +y <= 2100 && day.getUTCMonth() === +mo - 1 && day.getUTCDate() === +d && +h < 24 && +mi < 60 && +s < 60;
+};
+const iso = z.string().max(40).refine(isoDay, "a date as YYYY-MM-DD that the calendar has");
+/** Text as it arrived with its NUL characters taken out: the database keeps no NUL in a text, and refused the whole save (QA DR-14). */
+export const noNul = (v: unknown): unknown =>
+  typeof v === "string" ? v.replace(/\0/g, "") : Array.isArray(v) ? v.map(noNul) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, noNul(x)])) : v;
 const docType = z.enum(DOC_TYPES);
 const email = z.string().email().max(254);
 const money = z.number().finite().min(0).max(1e12);
@@ -368,6 +383,7 @@ export const TYPED = {
   acceptShipment: spec(t(id), (a, actor) => ({ files: [a[0] as string], papersOf: [actor.org] }), { ws: ["broker"] }),
   declineShipment: spec(t(id, text(500).optional()), onFile, { ws: ["broker"] }),
   setContact: spec(t(email), () => ({}), { ws: ["trade", "broker"] }),
+  reissueLink: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] }), { ws: ["trade", "broker"] }),
   setCustomsCode: spec(t(text(40)), () => ({}), { ws: ["trade"] }),
   // the importer's industrial exemption certificate from Minpromtorg, with the tariff codes or headings it lists; or none
   setIndustry: spec(t(z.object({ ref: text(80), on: iso, codes: z.array(z.string().regex(/^\d{4,12}$/)).min(1).max(300) }).strict().nullable()), () => ({}), { ws: ["trade"] }),

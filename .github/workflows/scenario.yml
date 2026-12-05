@@ -43,6 +43,7 @@ jobs:
       APP_SECRET: ci-only-secret-ci-only-secret-0123456789abcdef  # secret-scan: test
       PUBLIC_URL: http://localhost:8080
       TEST_ROUTES: "true"
+      TEST_ROUTES_SECRET: sila-test-routes-secret-0001  # secret-scan: test
       NODE_ENV: development
       KEYCLOAK_URL: http://localhost:8180
       KEYCLOAK_CLIENT_SECRET: sila-test-client-secret-0001  # secret-scan: test

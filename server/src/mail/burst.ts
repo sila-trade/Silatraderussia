@@ -2,6 +2,8 @@ import { createHash } from "node:crypto";
 import type { Q } from "../db/q";
 import { AT_ONCE, type MailKind } from "@core/mail";
 import { wakeFor } from "../ops/idle";
+import { HttpError } from "../core/http-error";
+import { msg, renderBi } from "@core/msg";
 
 // E-mail without bursts. Sila e-mails what someone needs to know, and not in floods: the same e-mail to the same
 // address goes once in half an hour, an address gets at most RECIPIENT_HOURLY of Sila's workflow e-mails an hour, and
@@ -13,6 +15,18 @@ import { wakeFor } from "../ops/idle";
 export const SAME_MINUTES = 30, RECIPIENT_HOURLY = 30, SENDER_HOURLY = 300;
 /** invitations to join a company, a day: fewer while Sila hasn't verified it */
 export const INVITES_DAILY = { unverified: 20, verified: 100 };
+/**
+ * New addresses a party's link to a file may go to, a day: from a company, fewer while Sila hasn't verified it; from a
+ * link, fewest (QA SEC-23: one seat sent Sila's e-mail to 25 made-up parties in a second, any number a day)
+ */
+export const NEW_ADDRESSES_DAILY = { link: 10, unverified: 20, verified: 100 };
+
+/** How many new addresses the sender (`org:<id>` or `link:<request>`) may write a party's link to today. */
+async function newAddressesToday(q: Q, sender: string) {
+  if (sender.startsWith("link:")) return NEW_ADDRESSES_DAILY.link;
+  const o = (await q.query<{ verified: string | null; kind: string | null }>("select data->>'verified' as verified, data->>'kind' as kind from orgs where id = $1", [sender.slice(4)])).rows[0];
+  return o?.verified === "verified" || ["customs", "agency", "operator"].includes(o?.kind ?? "") ? NEW_ADDRESSES_DAILY.verified : NEW_ADDRESSES_DAILY.unverified;
+}
 
 /** Count `n` more against a fixed-window key, in the command's transaction; the count so far. */
 export async function bump(q: Q, key: string, windowSeconds: number, n = 1): Promise<number> {
@@ -52,6 +66,11 @@ export async function queueWorkflowMails(q: Q, ids: string[], sender: string | n
     // about a file, and not one to send at once: it waits with the file's other e-mails to this address
     const batch = to && m?.shipment && batching.quiet > 0 && !(m.kind && AT_ONCE.has(m.kind)) ? batchOf(to, m.shipment, m.org ?? "", m.person ?? "") : undefined;
     const joins = batch ? ((await q.query<{ n: number }>("select count(*)::int as n from outbox where kind = 'mail' and status = 'pending' and payload->>'batch' = $1", [batch])).rows[0].n > 0) : false;
+    // a party's link to an address the sender hasn't written to today counts against its day; past it, the command is
+    // refused whole (the parties it named aren't kept)
+    if (to && sender && m?.link && (await bump(q, `mailnew:${sender}:${createHash("sha256").update(to).digest("hex").slice(0, 32)}`, 86_400)) === 1
+      && (await bump(q, `mailnew:${sender}`, 86_400)) > await newAddressesToday(q, sender))
+      throw new HttpError(429, "too_many_new_addresses", "today's e-mails to new addresses are used up; try again tomorrow", renderBi(msg("mail.newAddressesToday")));
     let held: "sender" | "same" | "recipient" | undefined;
     if (to) {
       const same = createHash("sha256").update(`${to}\n${m?.subject ?? ""}`).digest("hex").slice(0, 32);

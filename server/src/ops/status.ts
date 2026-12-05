@@ -70,15 +70,22 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
   // the outbox: anything due for more than a quarter of an hour means a worker isn't draining it
   const box = (await pool.query<{ kind: string; status: string; n: number; due: string | null }>(
     "select kind, status, count(*)::int as n, min(next_at) filter (where status in ('pending', 'working')) as due from outbox where status in ('pending', 'working', 'sending', 'failed', 'unsure') group by kind, status")).rows;
-  for (const kind of [...new Set(box.map((r) => r.kind))].sort()) {
+  // what didn't go in the last day: expired, failed for good, or held by the sender's or the address's limit (never a
+  // duplicate held): the monitor says so, rather than turning green as it drops out of the count (QA DR-13)
+  const lost = new Map((await pool.query<{ kind: string; n: number }>(
+    `select kind, count(*)::int as n from outbox where created_at > now() - interval '1 day'
+       and (status in ('expired', 'failed') or (status = 'held' and payload->>'held' in ('sender', 'recipient'))) group by kind`)).rows.map((r) => [r.kind, r.n]));
+  for (const kind of [...new Set([...box.map((r) => r.kind), ...lost.keys()])].sort()) {
     const waiting = box.filter((r) => r.kind === kind && r.status !== "failed" && r.status !== "unsure");
     const failed = box.find((r) => r.kind === kind && r.status === "failed")?.n ?? 0;
     // e-mail the provider may have taken without answering: not sent again (mail/once.ts)
     const unsure = box.find((r) => r.kind === kind && r.status === "unsure")?.n ?? 0;
     const due = waiting.map((r) => r.due).filter(Boolean).sort()[0] ?? null;
     const late = due ? ago(due)! : 0;
-    checks.push({ name: `outbox:${kind}`, ok: late < 15, detail: detail(join("bare", msg("ops.outbox.waiting", { n: n(waiting.reduce((k, r) => k + r.n, 0)) }),
-      !!due && msg("ops.outbox.due", { ago: mins(late) }), failed > 0 && msg("ops.outbox.failed", { n: n(failed) }), unsure > 0 && msg("ops.outbox.unsure", { n: n(unsure) }))) });
+    const gone = lost.get(kind) ?? 0;
+    checks.push({ name: `outbox:${kind}`, ok: late < 15 && !gone, detail: detail(join("bare", msg("ops.outbox.waiting", { n: n(waiting.reduce((k, r) => k + r.n, 0)) }),
+      !!due && msg("ops.outbox.due", { ago: mins(late) }), failed > 0 && msg("ops.outbox.failed", { n: n(failed) }), unsure > 0 && msg("ops.outbox.unsure", { n: n(unsure) }),
+      gone > 0 && msg("ops.outbox.lost", { n: n(gone) }))) });
   }
 
   // the ledger: events wait for a batch at most a few batch intervals; a batch waits for its anchor a few intervals

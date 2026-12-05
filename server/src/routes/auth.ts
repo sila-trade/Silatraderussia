@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { langOfCountry } from "@core/countries";
 import { HOME } from "@core/home";
+import { keySeat } from "@core/account-page";
 import { roleOf } from "@core/parties";
 import { claimsAccount } from "@core/policy";
 import type { Org, Person } from "@core/types";
@@ -402,7 +403,9 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     if (!s.mfaAt) throw new HttpError(401, "second_factor_needed");
     if (!s.person) throw new HttpError(403, "no_seat_chosen");
     const b = body(z.object({ name: z.string().trim().min(1).max(60), access: z.enum(["read", "act"]), days: z.union([z.literal(DAYS[0]), z.literal(DAYS[1])]) }), req);
-    if (!(await ownSeatOf(s.userId, s.person))) throw new HttpError(403, "seat_gone");
+    const seat = await ownSeatOf(s.userId, s.person);
+    if (!seat) throw new HttpError(403, "seat_gone");
+    if (!keySeat(wsOfKind(seat.org.kind))) throw new HttpError(403, "no_keys_for_seat");
     if ((await liveKeyCount(pool, s.userId)) >= MAX_KEYS) throw new HttpError(409, "too_many_keys", `At most ${MAX_KEYS} keys at once: revoke one first`);
     const pending = await createAuthToken(pool, "apikey-pending", { userId: s.userId, person: s.person, data: { session: s.id, name: b.name, access: b.access, days: b.days } });
     return { reauth: `/api/auth/oidc/reauth?for=key&t=${encodeURIComponent(pending)}` };
@@ -417,6 +420,7 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     await limited(LIMITS.apiKeyMade(s.userId));
     const seat = await ownSeatOf(s.userId, t.person);
     if (!seat) throw new HttpError(403, "seat_gone");
+    if (!keySeat(wsOfKind(seat.org.kind))) throw new HttpError(403, "no_keys_for_seat");
     if ((await liveKeyCount(pool, s.userId)) >= MAX_KEYS) throw new HttpError(409, "too_many_keys", `At most ${MAX_KEYS} keys at once: revoke one first`);
     if (!(await useAuthToken(pool, "apikey-ready", b.token))) throw new HttpError(410, "link_expired");
     const d = t.data as { name: string; access: "read" | "act"; days: number };

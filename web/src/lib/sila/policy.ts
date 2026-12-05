@@ -17,7 +17,7 @@ import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink
 import { financeable, throughBanks } from "./types";
 import { bankAtWork, bankSpace, CUSTOMS, docsOn, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
-import { addedPoint, amendmentAsked, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
+import { addedPoint, amendmentAsked, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
 import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, presentedOn, receivedOf, replacementOf, setOriginalsSent } from "./money";
 
@@ -265,6 +265,10 @@ export function canChangeEmail(st: Pick<State, "orgs" | "mandates" | "shipments"
   return (files.length > 0 || mandates.length > 0) && files.every((s) => onImporterSide(s, a.org) || s.createdBy === a.org)
     && mandates.every((m) => m.importer === a.org || m.broker === a.org);
 }
+
+/** The links open to a company not on Sila yet, on files still going: what "Send a new link" sends again (QA SEC-19). */
+export const openLinksTo = (st: Pick<State, "requests" | "shipments">, org: string) =>
+  st.requests.filter((r) => r.to === org && requestOpen(r) && st.shipments.some((x) => x.id === r.shipment && !isCancelled(x)));
 
 /** A company on Sila sets the address it is contacted at: any of its own people. */
 export function canSetContact(st: Pick<State, "orgs" | "people">, a: Actor) {

@@ -237,14 +237,19 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // freight invoice follows the loading
   const fwdAsk = openingWords.forwarderAsk(forwarderAsks({ ...draft, checklist }).map((i) => i.label), checklist.some((i) => i.type === "FREIGHT" && i.owner === draft.forwarder));
 
+  // the approximate value, where given, is a sum above zero: said under its field on the goods step, never only when the
+  // file is opened (QA LB-17: -500 passed the step and the last one refused it without naming the field)
+  // ("1 000,50" as it is typed in Russia)
+  const amount = Number(f.value.replace(/\s/g, "").replace(",", "."));
+  const valueBad = !!f.value.trim() && !(amount > 0);
   const ok: Record<Step, boolean> = {
     supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
-    goods: codesOk && othersOk,
+    goods: codesOk && othersOk && !valueBad,
     deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && (mode !== "sea" || !!f.bill),
     transport: !!post && fwdOk,
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);
-  return { keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found };
+  return { keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found };
 }
 export type WizardModel = ReturnType<typeof wizardModel>;

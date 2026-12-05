@@ -24,6 +24,11 @@ export function hasArrived(s: Pick<Shipment, "eta" | "checklist">, now: number |
 }
 /** Two dates of a file run in order: the later one is not before the earlier (arrival after departure, after loading). */
 export const datesInOrder = (first?: string, then?: string) => !first || !then || homeDay(first) <= homeDay(then);
+/**
+ * A day a file's goods can leave or arrive on, as someone types it: within a year of today, either way (QA DR-15: a file
+ * just opened took 2019 and 2099, and the year typed wrong opened the steps after arrival). None given passes.
+ */
+export const datePlausible = (d: string | undefined, now: number | string = clock()) => !d || Math.abs(homeDays(d, now)) <= 366;
 /** Days from today to the expected arrival in Russia (negative once it is past); none while no date is known. */
 export const daysToArrival = (eta: string | undefined, now: number | string = clock()) => (eta ? homeDays(eta, now) : undefined);
 /** The expected arrival falls within so many days from today (a day already past counts); no date known: not. */

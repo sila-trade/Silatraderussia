@@ -47,6 +47,42 @@ describe("active content in PDFs", () => {
     expect(await activePdf(Buffer.from("%PDF-1.7\n /JSX /JS#41 /Launch#30 /Launch#20", "latin1"))).toEqual(["a launch action"]);
   });
 
+  it("refuses any action but moving within the document or a link clicked to a web or mail address, as the parsed document holds it (QA SEC-08)", async () => {
+    type Lit = string | number | PDFString | Lit[] | { [k: string]: Lit };
+    const linked = async (a: { [k: string]: Lit }, at = "A") => {
+      const d = await PDFDocument.create();
+      const p = d.addPage();
+      p.node.set(PDFName.of("Annots"), d.context.obj([d.context.obj({ Type: "Annot", Subtype: "Link", Rect: [0, 0, 50, 50], [at]: a })]));
+      return Buffer.from(await d.save({ useObjectStreams: false }));
+    };
+    expect(await admissible(await linked({ S: "URI", URI: PDFString.of("https://sila.example/doc") }))).toMatchObject({ ok: true });
+    expect(await admissible(await linked({ S: "GoTo", D: [0, "Fit"] }))).toMatchObject({ ok: true });
+    // a file on a share (Windows sends the account's credentials to fetch it), a local address, a menu command
+    expect(await admissible(await linked({ S: "GoToR", F: PDFString.of("\\\\evil.example\\s\\x.pdf"), D: [0, "Fit"] }))).toMatchObject({ ok: false, code: "active_content" });
+    expect(await admissible(await linked({ S: "URI", URI: PDFString.of("file://evil.example/s/x") }))).toMatchObject({ ok: false, code: "active_content" });
+    expect(await admissible(await linked({ S: "Named", N: "Print" }))).toMatchObject({ ok: false, code: "active_content" });
+    // an address opened by itself, not clicked
+    expect(await admissible(await linked({ O: { S: "URI", URI: PDFString.of("https://evil.example") } }, "AA"))).toMatchObject({ ok: false, code: "active_content" });
+    // a word of the file format in a comment hid what followed it from the bytes read
+    const d = await PDFDocument.create();
+    d.addPage();
+    d.catalog.set(PDFName.of("OpenAction"), d.context.obj({ S: "JavaScript", JS: PDFString.of("app.alert(1)") }));
+    const hide = (pdf: Uint8Array) => Buffer.from(Buffer.from(pdf).toString("latin1").replace("%PDF-1.7\n", "%PDF-1.7\n%stream\n").replace("%%EOF", "%endstream\n%%EOF"), "latin1");
+    expect(await admissible(hide(await d.save({ useObjectStreams: false })))).toMatchObject({ ok: false, code: "active_content" });
+    // and what no action leads to: a script named for the document, a file carried inside
+    const named = await PDFDocument.create();
+    named.addPage();
+    named.addJavaScript("main", "app.alert(1)");
+    const carried = await PDFDocument.create();
+    carried.addPage();
+    await carried.attach(Buffer.from("MZ"), "payload.exe", { mimeType: "application/octet-stream" });
+    for (const x of [named, carried]) expect(await admissible(hide(await x.save({ useObjectStreams: false })))).toMatchObject({ ok: false, code: "active_content" });
+    // an object stream read through a predictor reads garbled: what it holds can't be checked
+    const z = zlib.deflateSync(Buffer.from("5 0 << /S /JavaScript >>", "latin1"));
+    const predicted = Buffer.concat([Buffer.from("%PDF-1.5\n4 0 obj\n<< /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 4 >> >>\nstream\n", "latin1"), z, Buffer.from("\nendstream\nendobj\n%%EOF\n", "latin1")]);
+    expect(await activePdf(predicted)).toEqual(["compressed contents Sila can't read"]);
+  });
+
   it("judges a PDF it can't parse on its raw bytes", async () => {
     expect(await activePdf(Buffer.from("%PDF-1.7\n garbage /Launch /F (cmd) ", "latin1"))).toContain("a launch action");
     expect(await activePdf(Buffer.from("%PDF-1.7\n garbage only", "latin1"))).toEqual([]);
@@ -90,6 +126,22 @@ describe("the check's own cost and blind spots", () => {
     const bomb = Buffer.from("%PDF-1.4\n" + "stream\n".repeat(400_000), "latin1");
     const t = Date.now();
     expect(await activePdf(bomb)).toEqual(["an incomplete part (the file may be damaged)"]);
+    expect(Date.now() - t).toBeLessThan(3000);
+  });
+
+  it("counts and reads a file built to make the count search it again from each place, in linear time (QA SEC-18)", async () => {
+    // once quadratic: a 512 KB upload held the server 12.7 seconds, 25 MB some 8 hours
+    const half = (unit: string) => Buffer.from("%PDF-1.7\n" + unit.repeat(Math.ceil(512 * 1024 / unit.length)), "latin1");
+    for (const bomb of [half("/Type /ObjStm "), half("/N 1 "), half("1")]) {
+      const t = Date.now();
+      pdfObjects(bomb);
+      expect(Date.now() - t).toBeLessThan(500);
+    }
+    // many object streams: each read once, not the whole file searched again for each
+    const one = zlib.deflateSync(Buffer.from("2 0 ", "latin1"));
+    const many = Buffer.concat([Buffer.from("%PDF-1.7\n"), ...Array.from({ length: 20_000 }, () => Buffer.concat([Buffer.from(`1 0 obj << /Type /ObjStm /N 1 /Filter /FlateDecode >>\nstream\n`), one, Buffer.from("\nendstream\nendobj\n")])), Buffer.from("x".repeat(4 * 1024 * 1024))]);
+    const t = Date.now();
+    expect(await activePdf(many)).toEqual([]);
     expect(Date.now() - t).toBeLessThan(3000);
   });
 

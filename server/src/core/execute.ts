@@ -16,7 +16,8 @@ import { queueWorkflowMails } from "../mail/burst";
 import { queueMeasure } from "../reader/queue";
 import { HOOKS, PREPARE } from "./hooks";
 import type { Config } from "../config";
-import { QUIET, REGISTRY } from "./registry";
+import { noNul, QUIET, REGISTRY } from "./registry";
+import { HttpError } from "./http-error";
 import { Slice } from "./slice";
 import { HOME } from "@core/home";
 import { OPERATOR } from "@core/gov";
@@ -37,10 +38,8 @@ export type Caller =
 /** The server acting by the clock or for an account, as Sila (the operator); `person` names the job where it helps. */
 export const systemCaller = (person = ""): Caller => ({ kind: "system", actor: { org: OPERATOR, person } });
 
-export class HttpError extends Error {
-  /** `reason`: why the rules refused a command, in both languages (with `refused`, its code in the rules) */
-  constructor(public status: number, public code: string, message?: string, public reason?: Bi, public refused?: string) { super(message ?? code); }
-}
+// (refusing lives in http-error.ts, for what a command calls; read from here as before)
+export { HttpError };
 
 /** The rules refused the command: 409, with its code and the reason in both languages (core refuse.ts). */
 const refusedError = (code: string, reason: Bi) => new HttpError(409, "refused", reason.en, reason, code);
@@ -66,7 +65,7 @@ export function parseArgs(name: string, raw: unknown, caller: Caller): { name: C
   // JSON has no undefined: an argument left out in the middle of the list arrives as null. Where that position takes
   // undefined but not null, null means "not given".
   const items = ((spec.args as unknown as { _zod?: { def?: { items?: { safeParse: (v: unknown) => { success: boolean } }[] } } })._zod?.def?.items) ?? [];
-  const given = Array.isArray(raw) ? raw.map((v, i) => (v === null && items[i] && !items[i].safeParse(null).success && items[i].safeParse(undefined).success ? undefined : v)) : raw;
+  const given = Array.isArray(raw) ? (noNul(raw) as unknown[]).map((v, i) => (v === null && items[i] && !items[i].safeParse(null).success && items[i].safeParse(undefined).success ? undefined : v)) : raw;
   const parsed = spec.args.safeParse(given ?? []);
   if (!parsed.success) throw new HttpError(422, "invalid_arguments", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
   const args = [...parsed.data];

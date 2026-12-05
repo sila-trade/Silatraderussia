@@ -168,7 +168,9 @@ export const reserved = reservedEmail;
 /**
  * How long an e-mail may wait to go out. One that couldn't leave in time (no account connected, the provider down) is
  * never sent later: news that late misleads, about a request since changed or a step since done, and nobody asked for
- * it then. It is kept as expired, for the sandbox's mail view; the sender asks again from the file (Remind).
+ * it then. It is kept as expired, for the sandbox's mail view; the sender asks again from the file (Remind). One that
+ * carries a party's link to its file never expires: it is the party's only way in, and goes once the mail is back
+ * (QA DR-13); the monitor shows the rest (ops/status.ts).
  */
 export const FRESH_FOR = "2 hours";
 
@@ -183,7 +185,8 @@ const LEASE = "10 minutes";
  * them all until the time it names, spending no try.
  */
 export async function drainOutbox(pool: Pool, c: Config, log: Log, max = 20, stop: () => boolean = () => false): Promise<number> {
-  await pool.query(`update outbox set status = 'expired', payload = case when kind = 'account' and not $1 then payload - 'data' else payload end where status = 'pending' and kind in ('account', 'mail') and created_at < now() - interval '${FRESH_FOR}'`, [c.SANDBOX === "on" || c.TEST_ROUTES]);
+  await pool.query(`update outbox set status = 'expired', payload = case when kind = 'account' and not $1 then payload - 'data' else payload end where status = 'pending' and kind in ('account', 'mail') and created_at < now() - interval '${FRESH_FOR}'
+      and not (kind = 'mail' and exists (select 1 from mails m where m.id = outbox.ref and (m.data ? 'token' or m.data ? 'tokenSealed')))`, [c.SANDBOX === "on" || c.TEST_ROUTES]);
   await pool.query("update outbox set status = 'unsure', last_error = 'Sila stopped while sending it: it may have gone, so it isn''t sent again' where status = 'sending' and kind in ('account', 'mail') and next_at < now()");
   // Gmail without an account connected yet: the e-mail waits, untouched, rather than spending its tries
   if (c.MAIL_TRANSPORT === "gmail" && !(await gmailLink(pool))) return 0;

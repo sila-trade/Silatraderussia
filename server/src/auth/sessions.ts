@@ -37,16 +37,18 @@ let idpEnd: IdpEnd | null = null;
 export const endSessionsWith = (f: IdpEnd | null) => { idpEnd = f; };
 
 /**
- * The live session for a cookie's token, or null (expired, idle too long, unknown, or ended at Keycloak). Touches it at
- * most once a minute.
+ * The live session for a cookie's token, or null (expired, idle too long, unknown, ended at Keycloak, or its account
+ * disabled: then all its sessions end, QA SEC-17). Touches it at most once a minute.
  */
 export async function readSession(pool: Pool, token: string | undefined): Promise<Session | null> {
   if (!token || token.length > 100) return null;
   const id = sha256hex(token);
-  const { rows } = await pool.query<{ id: string; user_id: string; person: string | null; expires_at: string; last_seen_at: string; idle_seconds: number; mfa_at: string | null; kc_refresh: string | null; kc_checked_at: string | null }>(
-    "select id, user_id, person, expires_at, last_seen_at, idle_seconds, mfa_at, kc_refresh, kc_checked_at from sessions where id = $1", [id]);
+  const { rows } = await pool.query<{ id: string; user_id: string; person: string | null; expires_at: string; last_seen_at: string; idle_seconds: number; mfa_at: string | null; kc_refresh: string | null; kc_checked_at: string | null; disabled: boolean }>(
+    `select s.id, s.user_id, s.person, s.expires_at, s.last_seen_at, s.idle_seconds, s.mfa_at, s.kc_refresh, s.kc_checked_at, u.disabled_at is not null as disabled
+       from sessions s join users u on u.id = s.user_id where s.id = $1`, [id]);
   const r = rows[0];
   if (!r) return null;
+  if (r.disabled) { await endAllSessions(pool, r.user_id); return null; }
   const now = Date.now();
   const ranOut = Date.parse(r.expires_at) < now || Date.parse(r.last_seen_at) + r.idle_seconds * 1000 < now;
   if (ranOut || (idpCheck && !(await idpCheck({ id, kcRefresh: r.kc_refresh, kcCheckedAt: r.kc_checked_at })))) {

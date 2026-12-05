@@ -14,12 +14,17 @@ same chain as tokens, the way CargoX records them; the ledger and its anchors st
   content and each document by its fingerprint, and it links to the history's previous event. Histories are
   independent, so files never wait on each other. Events and batches are append-only (database triggers).
 - Every few minutes the waiting events go into a batch: an RFC 6962 Merkle tree whose root links to the previous
-  batch's root. Proof bundles (event, Merkle path, batch, anchor) are public by file hash; a file's history is for its
-  parties; an integrity check compares every row with the digest its last event recorded.
+  batch's root. Whether a file is recorded is public by its hash; its proof bundles (event, Merkle path, batch, anchor),
+  which name the file, its company and its sender, are for whoever sees the history they are in, and once downloaded
+  anyone checks them (QA SEC-14); a file's history is for its parties; an integrity check compares every row with the
+  digest its last event recorded.
 - Each root is anchored by `SilaAnchor` (contracts/), which holds roots only, refuses a batch out of order or with the
   wrong previous root, reads like OpenAttestation's DocumentStore, uses OpenZeppelin AccessControl and has no upgrade
   path. The anchoring service sends one transaction per batch, recovers from lost receipts from the contract's own
   state, and signs through a replaceable account (a development key; an HSM in production).
+- The verifiers know Sila's contracts by chain (`SILA_ANCHORS` in `web/src/lib/ledger/chain.ts`), never from the
+  bundle or the server: a proof anchored in any other contract is not Sila's, a node that doesn't answer confirms
+  nothing, and a file's history asks the chain for every batch it went into (QA SEC-22).
 - The shared ledger code (`web/src/lib/ledger`) imports nothing: the server installs Node's SHA-256, the public
   verifier an audited library, so both check proofs with the same code.
 - Title on chain, where a corridor asks for it, uses TradeTrust's published contracts unmodified (pinned package

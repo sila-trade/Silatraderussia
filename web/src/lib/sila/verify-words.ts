@@ -24,14 +24,14 @@ export function onChainWords(deliveries: number, moves: number): Tri | undefined
 
 /** The ledger proof as checked in the browser, as the page holds it (lib/live/ledger.ts Proven; the rules core doesn't
  * import the ledger's code, so its shape is stated here). */
-type Proof = { bundle: { batch: { n: number; anchor?: { chainId: number } | null } } | null; pending: boolean; checks: { key: string; ok: boolean | null; detail: string }[]; chain: { ok: boolean | null; detail: string; block?: number; at?: string } | null };
+type Proof = { bundle: { batch: { n: number; anchor?: { chainId: number } | null } } | null; pending: boolean; registered?: boolean; checks: { key: string; ok: boolean | null; detail: string }[]; chain: { ok: boolean | null; detail: string; block?: number; at?: string } | null };
 /** The check that failed, if one did: the ledger's own, or the chain's. */
 export const proofBroken = (p: Proof) => p.checks.find((c) => c.ok === false) ?? (p.chain?.ok === false ? { detail: p.chain.detail } : undefined);
 
 /** The ledger proof in one line: not recorded, recorded and batching, broken, anchored, or recorded and anchoring next. */
 export function proofLineWords(p: Proof): Tri {
   const b = p.bundle;
-  if (!b) return renderBi(p.pending ? msg("verify.proof.pending") : msg("verify.proof.none"));
+  if (!b) return renderBi(p.pending ? msg("verify.proof.pending") : p.registered ? msg("verify.proof.registered") : msg("verify.proof.none"));
   const broken = proofBroken(p);
   if (broken) return renderBi(msg("verify.proof.broken", { detail: { code: broken.detail } }));
   if (p.chain?.ok) {

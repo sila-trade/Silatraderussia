@@ -4,11 +4,11 @@ import { useT } from "../i18n-provider";
 import { btn, cx, field } from "../ui";
 import { useSay } from "./bits";
 import type { Me } from "@/lib/sila/me";
-import { canChangeEmail, canKeepPapers, canSetContact, canSetCustomsCode, invitesBroker, onImporterSide, remindable } from "@/lib/sila/policy";
+import { canChangeEmail, openLinksTo, canKeepPapers, canSetContact, canSetCustomsCode, invitesBroker, onImporterSide, remindable } from "@/lib/sila/policy";
 import { papersFor } from "@/lib/sila/catalog";
 import type { DocType } from "@/lib/sila/types";
 import { PaperUpload } from "./paper-upload";
-import { changeEmail, inviteBroker, requestItems, setContact, setCustomsCode, setIndustry } from "@/lib/sila/store";
+import { changeEmail, inviteBroker, reissueLink, requestItems, setContact, setCustomsCode, setIndustry } from "@/lib/sila/store";
 import { fmtDate, homeDay } from "@/lib/format";
 import { clock } from "@/lib/sila/env";
 import { isOpen } from "@/lib/sila/engine";
@@ -132,6 +132,8 @@ export function EmailLine({ org, me, s, className }: { org: Org; me: Me; s?: Shi
   const [saved, setSaved] = useState<"" | "changed" | "sent">("");
   if (org.member || !org.email) return null;
   const may = canChangeEmail(me.st, me.actor, org.id);
+  // a link of its open on a file: sent again as a new one, the old one closed (actions.ts reissueLink)
+  const linked = openLinksTo(me.st, org.id).length > 0;
   // once corrected, what went to the old address goes again only when asked: this shipment's request, or the invitation
   // (what waits for the proforma, the credit or the payment in advance is asked when its time comes, not again now)
   const owed = s ? s.checklist.filter((i) => i.owner === org.id && isOpen(i) && !heldBack(me.st, s, i)).map((i) => i.key) : [];
@@ -144,6 +146,7 @@ export function EmailLine({ org, me, s, className }: { org: Org; me: Me; s?: Shi
     <span className={cx("flex min-w-0 flex-wrap items-baseline gap-x-2 text-[12px] text-muted", className)}>
       <span className="ltr break-all">{org.email}</span>
       {may && saved !== "changed" && <button type="button" onClick={() => setV(org.email)} className="font-medium text-accent-text hover:underline">{say(A_CHANGE_EMAIL_UI.changeEMail)}</button>}
+      {may && !saved && linked && <button type="button" onClick={async () => { await reissueLink(me.actor, org.id); setSaved("sent"); }} className="font-medium text-accent-text hover:underline">{say(A_CHANGE_EMAIL_UI.sendANewLink)}</button>}
       {saved === "changed" && resent && <span>{L(resent)}</span>}
       {saved === "changed" && again && <button type="button" onClick={async () => { await again.go(); setSaved("sent"); }} className="font-medium text-accent-text hover:underline">{again.label}</button>}
       {saved === "sent" && <span>{say(A_CHANGE_EMAIL_UI.sent)}</span>}

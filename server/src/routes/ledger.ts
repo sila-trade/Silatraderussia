@@ -12,9 +12,10 @@ import type { Viewer } from "../core/projection";
 import type { ChainRecord, ChainRecords } from "@ledger/records";
 import type { Org } from "@core/types";
 
-// The evidence ledger over HTTP. Proofs and batches are public: whoever holds a file can check it without an account
-// and without trusting Sila (research/23 §8.4); a proof names ids and hashes, never names or content. A file's whole
-// history is for the file's own parties; the integrity check and building a batch on demand are Sila's.
+// The evidence ledger over HTTP. Whether a file is recorded, and the batches, are public: whoever holds a file learns
+// without an account that Sila records it (research/23 §8.4). A proof, which names the file, the company and the person
+// that recorded it, is for whoever sees the history it is in, and once downloaded anyone checks it without trusting
+// Sila; a file's whole history is for the file's own parties; the integrity check and building a batch are Sila's.
 
 export function ledgerRoutes(app: FastifyInstance, pool: Pool, config: Config) {
   const route = (method: "GET" | "POST", url: string, handler: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>) =>
@@ -26,12 +27,20 @@ export function ledgerRoutes(app: FastifyInstance, pool: Pool, config: Config) {
     return w;
   };
 
-  /** Every event that records a file with this SHA-256, each with its Merkle proof once batched. */
+  /**
+   * Whether the ledger records a file with this SHA-256, to anyone; the events that record it, each with its Merkle proof
+   * once batched, only to whoever sees the history each is in (QA SEC-14: to anyone, they named the file, its company
+   * and the person who sent it).
+   */
   route("GET", "/api/ledger/proof", async (req) => {
     await limited(req);
     const file = String((req.query as { file?: string }).file ?? "").toLowerCase();
     if (!isHex32(file)) throw new HttpError(422, "invalid", "file is a SHA-256 in hex");
-    return { file, proofs: await proofsForFile(pool, file) };
+    const all = await proofsForFile(pool, file);
+    const v = await who(pool, config, req).then((w) => w.viewer, () => null);
+    const proofs = [];
+    if (v) for (const p of all) if (await seesChain(v, p.event.body.chain)) proofs.push(p);
+    return { file, registered: all.length > 0, proofs };
   });
 
   /**

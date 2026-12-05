@@ -2,7 +2,8 @@ import type { Pool } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadConfig } from "../src/config";
 import { tx } from "../src/db/q";
-import { batchMail, queueWorkflowMails } from "../src/mail/burst";
+import { batchMail, NEW_ADDRESSES_DAILY, queueWorkflowMails } from "../src/mail/burst";
+import { opsStatus } from "../src/ops/status";
 import { drainOutbox } from "../src/mail/outbox";
 import { freshDb } from "./db";
 
@@ -172,5 +173,28 @@ describe("a file's e-mails to one address, as one", () => {
     } finally { batchMail({ quiet: 5, max: 15 }); }
     expect(loadConfig({ ...process.env, TEST_ROUTES: "true", NODE_ENV: "test" }).MAIL_BATCH_MINUTES).toBe(0);
     expect(loadConfig({ ...process.env, TEST_ROUTES: "false", NODE_ENV: "test" }).MAIL_BATCH_MINUTES).toBe(5);
+  });
+});
+
+describe("e-mails carrying a party's link to its file", () => {
+  const named = (i: number) => ({ shipment: "SF-26-0950", subject: `You are named on a file · ${i}`, kind: "documents_asked", email: `party${i}@named.example.org`, token: `t-named-${i}` });
+  it("go to so many new addresses a day from a company or a link, and past them the command is refused (QA SEC-23)", async () => {
+    // a link: ten addresses a day (a company, more; fewer before Sila has verified it), counted afresh here
+    await pool.query("delete from rate_limits where key like 'mailnew:%'");
+    for (let i = 0; i < NEW_ADDRESSES_DAILY.link; i++) await queue([named(i)]);
+    await expect(queue([named(99)])).rejects.toMatchObject({ status: 429, code: "too_many_new_addresses", reason: { ru: expect.stringMatching(/новые адреса/) } });
+    // an address already written to today is no new one; and nothing of the refused command stays
+    await expect(queue([named(0)])).resolves.toHaveLength(1);
+    expect((await pool.query("select count(*)::int as n from mails where data->>'email' = 'party99@named.example.org'")).rows[0].n).toBe(0);
+  });
+  it("one with a link waits for the mail to come back, never expiring; what didn't go in a day shows on the monitor (QA DR-13)", async () => {
+    await pool.query("delete from rate_limits where key like 'mailnew:%'");
+    const [link] = await queue([{ ...named(200), subject: "You are named · late" }]);
+    const [news] = await queue([{ subject: "New dates · late", kind: "request", email: "late-news@named.example.org" }]);
+    await pool.query("update outbox set created_at = now() - interval '3 hours' where kind = 'mail' and ref = any($1)", [[link, news]]);
+    await drainOutbox(pool, config(), quiet);
+    expect([(await rows([link]))[0].status, (await rows([news]))[0].status]).toEqual(["sent", "expired"]);
+    const box = (await opsStatus(pool, config(), { anchoring: false, screening: false, benchmarks: false, fx: false, screeningHours: 24, regulationHours: 168, diligenceDays: 30 })).checks.find((c) => c.name === "outbox:mail");
+    expect(box).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/1 not sent in the last day/) } });
   });
 });

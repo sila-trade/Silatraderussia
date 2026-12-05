@@ -8,7 +8,7 @@ import { clients } from "../ledger/anchor";
 import { HttpError } from "../core/execute";
 import { sendError, who } from "../http/caller";
 import { opsStatus, type Jobs } from "../ops/status";
-import { connectGmail, consentUrl, gmailLink, pendingConsent, spendConsent, stateOk } from "../mail/gmail";
+import { approveGmail, connectGmail, consentUrl, gmailLink, gmailProposed, pendingConsent, spendConsent, stateOk } from "../mail/gmail";
 
 // Is the background work keeping up? An uptime monitor asks `/api/health/jobs` (503 and the names of what is stuck);
 // Sila's admin sees each check in detail at `/api/ops`, and how Sila's e-mail goes out at `/api/admin/mail`, where it
@@ -49,10 +49,12 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
 
   // how Sila's e-mail goes out: the transport, the account it sends from, where replies go, what is waiting or failing
   route("GET", "/api/admin/mail", async (req) => {
-    await admin(req);
+    const v = await admin(req);
+    const proposed = await gmailProposed(pool);
     const counts = (await pool.query<{ status: string; n: string }>("select status, count(*) as n from outbox where kind in ('account', 'mail') group by status")).rows;
     const last = (await pool.query<{ last_error: string | null }>("select last_error from outbox where last_error is not null order by id desc limit 1")).rows[0]?.last_error ?? null;
-    return { transport: config.MAIL_TRANSPORT, gmail: config.MAIL_TRANSPORT === "gmail" ? { ready: !!(config.GMAIL_CLIENT_ID && config.GMAIL_CLIENT_SECRET), account: await gmailLink(pool) } : undefined,
+    return { transport: config.MAIL_TRANSPORT, gmail: config.MAIL_TRANSPORT === "gmail" ? { ready: !!(config.GMAIL_CLIENT_ID && config.GMAIL_CLIENT_SECRET), account: await gmailLink(pool),
+      proposed: proposed ? { email: proposed.email, at: proposed.at, mine: proposed.by === v.person } : null } : undefined,
       replyTo: config.MAIL_REPLY_TO ?? null, counts: Object.fromEntries(counts.map((x) => [x.status, Number(x.n)])), lastError: last };
   });
 
@@ -119,7 +121,16 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
     // the state works once, for the round trip the admin started last (spent even when Google answers with an error)
     const spent = !!q.state && stateOk(config, q.state, person) && (await spendConsent(pool, q.state, person));
     if (q.error || !q.code || !isAdmin || !spent) return reply.redirect("/admin/health/?mail=refused");
-    try { await connectGmail(pool, config, q.code); } catch (e) { req.log.warn({ err: (e as Error).message }, "gmail connection failed"); return reply.redirect("/admin/health/?mail=failed"); }
-    return reply.redirect("/admin/health/?mail=connected");
+    let linked;
+    try { linked = await connectGmail(pool, config, q.code, person); } catch (e) { req.log.warn({ err: (e as Error).message }, "gmail connection failed"); return reply.redirect("/admin/health/?mail=failed"); }
+    return reply.redirect(`/admin/health/?mail=${linked.proposed ? "proposed" : "connected"}`);
   });
+  // another admin's account to send from, approved by a second admin of Sila (QA SEC-12)
+  app.route({ method: "POST", url: "/api/admin/gmail/approve", handler: async (req, reply) => {
+    try {
+      const w = await who(pool, config, req, { write: true, link: false });
+      if (w.viewer.kind !== "seat" || w.viewer.ws !== "admin") throw new HttpError(403, "forbidden");
+      return await approveGmail(pool, config, w.viewer.person);
+    } catch (e) { return sendError(reply, e); }
+  } });
 }

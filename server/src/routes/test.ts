@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { z } from "zod";
@@ -16,10 +17,19 @@ import type { State } from "@core/types";
 const GUARDED = ["audit", "ledger_events", "ledger_batches", "signatures"];
 
 // Test-only routes, for the end-to-end suite against a live server: put the database back to a scenario, and read the
-// last e-mail sent to an address (there is no mailbox in tests). Refused in production (config.ts).
+// last e-mail sent to an address (there is no mailbox in tests). Refused in production (config.ts), and answered only
+// with the secret the server was started with (TEST_ROUTES_SECRET, sent as x-sila-test): without it they aren't there.
 
 export function testRoutes(app: FastifyInstance, pool: Pool, config: Config, bus: Bus) {
   if (!config.TEST_ROUTES || config.NODE_ENV === "production") return;
+  // (QA SEC-20: a test server anyone could reach was wiped, and its sign-in links read, by one request)
+  const digest = (v: string) => createHash("sha256").update(v).digest();
+  const secret = digest(config.TEST_ROUTES_SECRET ?? "");
+  app.addHook("onRequest", async (req, reply) => {
+    if (!req.url.startsWith("/api/test/") || timingSafeEqual(digest(String(req.headers["x-sila-test"] ?? "")), secret)) return;
+    reply.code(404).send({ error: "not_found" });
+    return reply;
+  });
   // (`state`: a whole state a walk saved at a step, for reviewing each party's screens on that file as it stood)
   app.post("/api/test/reset", { bodyLimit: 32 * 1024 * 1024 }, async (req) => {
     const b = z.object({

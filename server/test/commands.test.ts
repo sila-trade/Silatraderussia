@@ -253,6 +253,12 @@ describe("commands on a slice match the whole state", () => {
   it("bad arguments are refused before the rules see them", () => {
     expect(() => parseArgs("updateDates", ["SF-26-0412", "not a date", 3], seat("trade", "gorizont", "p-sokolova"))).toThrow(expect.objectContaining({ code: "invalid_arguments" }));
   });
+  it("a NUL character in a text is taken out before the rules see it, nested or not (QA DR-14: the save failed with a server error)", () => {
+    const p = parseArgs("sendMessage", ["ningbo", { en: "Hello\u0000 there" }, "SF-26-0412"], seat("trade", "gorizont", "p-sokolova"));
+    expect(p.args[1]).toEqual({ en: "Hello there" });
+    const d = parseArgs("submitDocument", ["SF-26-0412", "PI", null, "member", null, { number: "PI-\u00007" }], seat("trade", "gorizont", "p-sokolova"));
+    expect((d.args[5] as { number: string }).number).toBe("PI-7");
+  });
   it("an argument left out in the middle arrives as null and still means not given", () => {
     const p = parseArgs("submitDocument", ["SF-26-0412", "COC", null, "member", null, { number: "X-1" }], seat("trade", "gorizont", "p-sokolova"));
     expect(p.args[2]).toBeUndefined();

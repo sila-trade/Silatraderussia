@@ -11,6 +11,7 @@ export default defineConfig({
       APP_SECRET: "test-secret-test-secret-test-secret-0123456789",
       PUBLIC_URL: "http://localhost:8080",
       TEST_ROUTES: "true",
+      TEST_ROUTES_SECRET: "sila-test-routes-secret-0001",
       LOG_LEVEL: "silent",
       // a Keycloak for the tests, as CI starts one (infra/keycloak, the test secrets): people sign in on its forms
       KEYCLOAK_URL: process.env.TEST_KEYCLOAK_URL ?? "http://localhost:8180",
