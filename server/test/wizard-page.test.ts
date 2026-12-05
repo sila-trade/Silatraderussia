@@ -23,6 +23,11 @@ describe("the new-file form's steps", () => {
     expect(m0.valid).toEqual([false, false, false, false, m0.ok.broker]);
     const m = wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open", bill: "paper", post: "spb" }), "");
     expect(m.ok).toMatchObject({ supplier: true, goods: true, deal: true, transport: true });
+    // the approximate value, where given, is above zero: the goods step holds a negative one, as typed in Russia too (QA LB-17)
+    const valued = (value: string) => wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], value }), "");
+    expect([valued("-500").ok.goods, valued("0").ok.goods, valued("abc").ok.goods]).toEqual([false, false, false]);
+    expect(valued("-500").valueBad).toBe(true);
+    expect([valued("").ok.goods, valued("120000").ok.goods, valued("1 000,50").amount]).toEqual([true, true, 1000.5]);
     // by sea the bill is chosen, never assumed
     expect(wizardModel(st, "gorizont", form({ exporter: sup.id, codes: [LAMPS], mode: "sea", incoterm: "CIF", payment: "open" }), "").ok.deal).toBe(false);
   });

@@ -237,6 +237,7 @@ export const openingWords = {
 /** The new-file wizard's questions and choices that name the deal (new-shipment.tsx). */
 export const wizardWords = {
   collection: (da: boolean): Bi => renderBi(msg("goods.wizardWords.1", { da: { key: da ? "yes" : "no" } })),
+  valueAboveZero: (): Bi => renderBi(msg("wizard.valueAboveZero")),
   madeIn: (country: Bi): Bi => renderBi(msg("goods.dealMeansWords.13", { country: { text: country } })),
   terms: (rule: string): Bi => fragment(msg("goods.dealMeansWords.14", { rule: { code: `${rule}` } })),
   fromZone: (zone: Bi): Bi => renderBi(msg("goods.dealMeansWords.15", { zone: { text: zone } })),
