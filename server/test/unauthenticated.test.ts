@@ -58,4 +58,9 @@ describe("the API, asked by no one", () => {
     expect(answered, "answered with no session").toEqual([]);
     expect(broke, "failed on its own").toEqual([]);
   });
+  it("a test build's own routes answer only with the secret it was started with, as if not there (QA SEC-20)", async () => {
+    const mail = (secret?: string) => app.inject({ method: "GET", url: "/api/test/mail?to=x@sila.example", headers: secret === undefined ? {} : { "x-sila-test": secret } });
+    expect([(await mail()).statusCode, (await mail("guess-guess-guess-guess")).statusCode, (await mail(loadConfig().TEST_ROUTES_SECRET)).statusCode]).toEqual([404, 404, 200]);
+    expect(() => loadConfig({ ...process.env, TEST_ROUTES: "true", TEST_ROUTES_SECRET: "" })).toThrow(/TEST_ROUTES_SECRET/);
+  });
 });

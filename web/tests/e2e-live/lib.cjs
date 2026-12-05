@@ -12,6 +12,10 @@ const innFor = (ogrn) => {
 const T0 = Date.now();
 const fs = require("fs"); const path = require("path"); const { chromium } = require("playwright");
 const B = process.env.BASE || "http://localhost:8080", OUT = path.resolve(__dirname, "out");
+// the server's test routes answer only with the secret it was started with (QA SEC-20): every run's calls to them carry it
+const plainFetch = globalThis.fetch;
+globalThis.fetch = (url, init = {}) => (String(url).includes("/api/test/")
+  ? plainFetch(url, { ...init, headers: { ...init.headers, "x-sila-test": process.env.TEST_ROUTES_SECRET ?? "" } }) : plainFetch(url, init));
 // PHONE=1: every person works on a phone's screen instead of a laptop's (Sila's staff at their desks)
 const LAPTOP = { width: 1360, height: 900 }, SCREEN = process.env.PHONE ? { width: 390, height: 844 } : LAPTOP;
 const PDF = (tag) => Buffer.from(`%PDF-1.7\n% ${tag}\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`);

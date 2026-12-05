@@ -55,6 +55,7 @@ x-app-env: &app-env
   READER_PROVIDER: "off"
   # the live suites against this stack (never in production): the test routes, and the reset under the schema's owner
   TEST_ROUTES: ${TEST_ROUTES:-false}
+  TEST_ROUTES_SECRET: ${TEST_ROUTES_SECRET:-}
   TEST_RESET_DATABASE_URL: ${TEST_RESET_DATABASE_URL:-}
 
 services:

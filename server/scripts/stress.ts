@@ -137,7 +137,7 @@ async function phase<T>(name: string, items: T[], f: (x: T) => Promise<unknown>)
 (async () => {
   console.log(`Sila under ${IMPORTERS} importers and ${BROKERS} brokerages at once, at ${BASE} (run ${RUN})`);
   // ---------------------------------------------------------------- an empty Sila and its reviewer
-  const reset = await fetch(`${BASE}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "base", staff: { email: "reviewer@sila.example", name: "Stress Reviewer", username: "admin", password: STAFF_PW } }) });
+  const reset = await fetch(`${BASE}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json", "x-sila-test": process.env.TEST_ROUTES_SECRET ?? "" }, body: JSON.stringify({ scenario: "base", staff: { email: "reviewer@sila.example", name: "Stress Reviewer", username: "admin", password: STAFF_PW } }) });
   if (!reset.ok) throw new Error(`reset: ${reset.status} ${await reset.text()}`);
   const admin = new Browser(); admin.ip = "10.9.9.9"; admin.enrol = true;
   const signedIn = await admin.login("admin", STAFF_PW);

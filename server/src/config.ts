@@ -44,6 +44,8 @@ const Schema = z.object({
   SEAL_PASSPHRASE: z.string().optional(),
   SEAL_NAME: z.string().default("Sila"),
   TEST_ROUTES: bool.default(false),
+  /** what the test routes ask for (header x-sila-test): 16 characters or more, needed where TEST_ROUTES is on */
+  TEST_ROUTES_SECRET: z.string().optional(),
   /** where the app serves under its own login (server/src/db/roles.ts): the schema owner's connection, for the test
    * reset alone, which empties the evidence tables past their guards; never set where TEST_ROUTES is off */
   TEST_RESET_DATABASE_URL: z.string().optional(),
@@ -210,6 +212,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   }
   const c = parsed.data;
   if (c.NODE_ENV === "production" && c.TEST_ROUTES) throw new Error("TEST_ROUTES is refused in production");
+  if (c.TEST_ROUTES && (c.TEST_ROUTES_SECRET ?? "").length < 16) throw new Error("TEST_ROUTES needs TEST_ROUTES_SECRET, 16 characters or more (the test routes ask for it as x-sila-test)");
   // where the test routes read each e-mail as it is sent, nothing waits unless asked to
   c.MAIL_BATCH_MINUTES ??= c.TEST_ROUTES ? 0 : 5;
   if (c.MAIL_TRANSPORT === "smtp" && !c.SMTP_URL) throw new Error("MAIL_TRANSPORT=smtp needs SMTP_URL");
