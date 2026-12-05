@@ -9,6 +9,7 @@ import { addDays, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, ar
 import { listedRowRef } from "./conformity-words";
 import { barredBy, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
+import { FTA_PROOF } from "./regulation/fta";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
 import { inHomeLaw, placeCheck, placeOf, placeOn } from "./places";
 import { entryProblem } from "./entry-rules";
@@ -88,9 +89,9 @@ export function applyTariff(st: State, s: Shipment, quiet?: string) {
 export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []) {
   const packed = repack(st, s), origin = reorigin(st, s);
   const sila = b("Sila", "Sila");
-  const off = (it: ChecklistItem, why: Bi) => {
+  const off = (it: ChecklistItem, why: Bi, said?: Bi) => {
     if (fresh.includes(it)) return;
-    addEvent(s, now(), renderBi(msg("history.applyInvoice.1", { label: { text: it.label }, why: { text: why } })), sila);
+    addEvent(s, now(), said ?? renderBi(msg("history.applyInvoice.1", { label: { text: it.label }, why: { text: why } })), sila);
     for (const r of st.requests) if (r.shipment === s.id) r.keys = r.keys.filter((k) => k !== it.key);
   };
   const on = (it: ChecklistItem, why: Bi) => {
@@ -106,7 +107,8 @@ export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []
   for (const it of packed.added) on(it, packingListOwed(st, s, it.part) ?? b(""));
   for (const it of origin.dropped) off(it, b("the invoice gives each line's origin", "в инвойсе для каждой позиции указано происхождение"));
   for (const it of origin.added) on(it, b("The invoice doesn't give each line's origin (EAEU Customs Code, Arts. 108, 314)", "В инвойсе не указано происхождение каждой позиции (ТК ЕАЭС, ст. 108, 314)"));
-  for (const it of origin.under) off(it, renderBi(msg("origin.ftaUnder")));
+  // (under the agreement's own article, never the Code's: QA DOP-06)
+  for (const it of origin.under) off(it, b(""), renderBi(msg("origin.ftaUnder", { label: { text: it.label }, law: { text: citeText(FTA_PROOF[s.origin.country ?? ""]?.cite.none ?? []) } })));
   for (const it of origin.over) on(it, renderBi(msg("origin.ftaOver")));
   return { added: [...packed.added, ...origin.added, ...origin.over], dropped: [...packed.dropped, ...origin.dropped, ...origin.under] };
 }

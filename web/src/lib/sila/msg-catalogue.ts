@@ -130,7 +130,7 @@ export const MESSAGES = {
     ru: "Не требуется: стоимость партии не более {amount} {currency, select, USD {долларов США} other {евро}}, если партия не разделена, чтобы уложиться в этот порог",
     p: { amount: "n", currency: "key" },
   },
-  "origin.ftaUnder": { en: "the consignment's value is within what the agreement takes no proof of origin on", ru: "стоимость партии в пределах, при которых соглашение не требует документа о происхождении" },
+  "origin.ftaUnder": { en: "No longer needed: {label}; the consignment's value is within what the agreement takes no proof of origin on ({law})", ru: "Больше не требуется: {label}; стоимость партии в пределах, при которых соглашение не требует документа о происхождении ({law})", p: { label: "text", law: "text" } },
   "origin.ftaOver": { en: "The consignment's value is over what the agreement takes no proof of origin on", ru: "Стоимость партии выше порога, при котором соглашение не требует документа о происхождении" },
   "origin.ftaWrongForm": {
     en: "{number} is {form, select, a {a certificate on form A} other {a general certificate}}: the agreement's rates need a certificate on form {need}",

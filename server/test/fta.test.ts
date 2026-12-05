@@ -10,6 +10,7 @@ import { FTA_PROOF } from "@core/regulation/fta";
 import { REQUIREMENTS } from "@core/regulation/requirements";
 import { meets } from "@core/regulation/trigger";
 import { seed } from "@core/seed";
+import { sheetRows } from "@core/filing";
 import { dutyLine, type FtaAgreement, type FtaRate, ftaQuota, ftaRate, lineOf, setRates, specificOf } from "@core/tariff";
 import type { Line, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -261,6 +262,12 @@ describe("the claim, proof by proof (each agreement's rules of origin)", () => {
     const claim = originClaim(st, file(tiny))!;
     expect(claim.proofs.find((p) => p.key === "form")).toMatchObject({ state: "ok", detail: { en: expect.stringContaining("no more than USD 200") } });
     expect(claim.state).not.toBe("pending");
+    // the history names the agreement's article, never the Code's
+    const gone = file(tiny).events.find((e) => /^No longer needed: Certificate of origin, form EAV/.test(e.action.en))!;
+    expect(gone.action.en).toMatch(/4\.17/);
+    expect(gone.action.en).not.toMatch(/Art\. 108/);
+    // and the declaration sheet still reads with no certificate on the file
+    expect(() => sheetRows(st, file(tiny), st.orgs.tpartner, { L: (x: { en: string }) => x.en, lang: "en" as const, tx: (en: string) => en })).not.toThrow();
     COMMANDS.returnItem(st, imp, tiny, item(tiny, "INV")!.key, { en: "Check it" });
     invoice(tiny, "9405420039", "VN", 4000);
     expect(item(tiny, "COO")?.rule).toBe("O-COO-VN");
