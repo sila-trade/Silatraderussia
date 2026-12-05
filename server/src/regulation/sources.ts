@@ -94,9 +94,9 @@ const BASE: Source[] = [
     rules: ["O-COO-MD", "origin-fta-cis"],
     kind: "file",
   },
-  // (the CIS free trade area's treaty as the CIS's register keeps its card: the states party to it and their acts, so a
-  // state leaving it (Moldova's denunciation of the CIS's founding agreement, 2 April 2026) shows; the text in force is
-  // watched too, law:cis-fta-2011. CW-10)
+  // (the CIS free trade area's treaty: its card on the CIS's register, the page the corpus read it from
+  // (scripts/law/sources.json), watched by its bytes beside the text in force (law:cis-fta-2011), so a change in who is
+  // party to it, Moldova's above all, reaches the reviewer. What the card lists wasn't read offline. CW-10)
   {
     id: "cis-fta-2011-parties",
     publisher: { en: "CIS Executive Committee", ru: "Исполнительный комитет СНГ" },
