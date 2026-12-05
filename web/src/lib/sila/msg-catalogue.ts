@@ -2791,6 +2791,7 @@ export const MESSAGES = {
   // ---------------------------------------------------------------- item-words.ts, as it says each
   "item.laterWords.1": { en: "{v, select, yes {after} other {After}} {who} {label}", ru: "{v, select, yes {после поступления} other {После поступления}} документа «{label}» от {who}", p: { v: "key", who: "text", label: "text" }, moved: true },
   "item.laterWords.2": { en: "{v, select, yes {once} other {Once}} the {t} is in", ru: "{v, select, yes {после} other {После}} поступления документа «{t}»", p: { v: "key", t: "text" } },
+  "item.laterWords.anyTime": { en: "{v, select, yes {any time} other {Any time}}, without waiting for the {t}", ru: "{v, select, yes {можно представить сразу} other {Можно представить сразу}}, не дожидаясь документа «{t}»", p: { v: "key", t: "text" }, note: "The contract: due once the invoice is in, and sent before it whenever the importer likes (QA LB-04)." },
   "item.laterWords.3": { en: "When the goods arrive, around {eta}", ru: "По прибытии товаров, около {eta}", p: { eta: "date" } },
   "item.laterWords.4": { en: "Once the goods are loaded, around {etd}", ru: "После погрузки товаров, около {etd}", p: { etd: "date" } },
   "item.usuallyWords.1": { en: "Usually from {from}", ru: "Обычно от {from}", p: { from: "date" } },
