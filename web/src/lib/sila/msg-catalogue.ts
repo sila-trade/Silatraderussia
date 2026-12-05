@@ -1839,6 +1839,7 @@ export const MESSAGES = {
   "engine.runChecks.4": { en: "Container {c} on the {v}: its check digit should be {c2}", ru: "Контейнер {c} в документе «{v}»: контрольная цифра должна быть {c2}", p: { c: "code", v: "text", c2: "code" }, moved: true },
   "engine.containerForm": { en: "Container {c} on the {v} isn't an ISO 6346 number: four letters, the fourth U, J or Z, then seven digits", ru: "Контейнер {c} в документе «{v}» не соответствует ISO 6346: четыре буквы, четвертая — U, J или Z, затем семь цифр", p: { c: "code", v: "text" } },
   "engine.awbDigits": { en: "{number}: the number has 11 digits, this one {n}", ru: "{number}: в номере 11 цифр, здесь {n}", p: { number: "text", n: "code" } },
+  "engine.plateForm": { en: "Plate {p} on the {v} isn't a registration number: letters and digits", ru: "Госномер {p} в документе «{v}»: не регистрационный номер из букв и цифр", p: { p: "code", v: "text" } },
   "engine.flightForm": { en: "{craft} {f} on the {v} isn't the airline's code and up to four digits", ru: "{craft} {f} в документе «{v}»: не код авиакомпании и до четырех цифр", p: { craft: "text", f: "code", v: "text" } },
   "engine.runChecks.5": { en: "The consignee on the {type} isn't the declarant (state registration {number})", ru: "Грузополучатель в документе «{type}» — не декларант (ОГРН {number})", p: { type: "docType", number: "code" } },
   "engine.runChecks.6": { en: "dated {date}, after the goods left on {left}", ru: "датирован {date}, то есть позже отправки товаров ({left})", p: { date: "date", left: "date" } },

@@ -357,6 +357,7 @@
         "charterParty": "recorded",
         "flight": "recorded",
         "plate": "recorded",
+        "trailer": "recorded",
         "container": "recorded",
         "fileReads": "recorded",
         "transitNo": "recorded",

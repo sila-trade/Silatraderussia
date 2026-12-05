@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
 import { exportGaps, recheck, runChecks } from "@core/engine";
+import { docFields } from "@core/doc-fields";
 import { briefOf } from "@core/brief";
 import { signalsOf } from "@core/signals";
 import { viewFor } from "@core/view";
@@ -524,5 +525,16 @@ describe("a transport document's references, by their own check digits", () => {
     for (const c of ["PELA2647118", "PELU264711", "MSKU12345678"]) expect(refs!.detail.en).toMatch(new RegExp(`container ${c} on the rail consignment note isn't an ISO 6346 number`, "i"));
     expect(refs!.detail.en).not.toContain("95012345");
     expect(refs!.detail.en).not.toContain("TGHU8120442");
+    // by road (QA DCT-05): the tractor's and the trailer's plates apart, each a registration number, and the day of loading
+    const road = COMMANDS.createShipment(st, importer, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const r = () => st.shipments.find((x) => x.id === road)!;
+    expect(docFields("CMR").map((f) => f.key)).toEqual(expect.arrayContaining(["plate", "trailer", "onBoard"]));
+    FORM.submitDocument(st, supplier, road, r().checklist.find((i) => i.type === "CMR")!.key, { name: "CMR.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-05" } },
+      { number: "CMR-26-0012", consignee: "gorizont", plate: "?? не помню", trailer: "AB 1234 25", onBoard: "2026-09-30" });
+    const plates = runChecks(st, r()).find((c) => c.key === "references");
+    expect(plates).toMatchObject({ state: "warn" });
+    expect(plates!.detail.en).toMatch(/plate \?\? не помню on the .* isn't a registration number/i);
+    expect(plates!.detail.en).not.toContain("AB 1234 25");
+    expect(st.docs[r().checklist.find((i) => i.type === "CMR")!.doc!]).toMatchObject({ trailer: "AB 1234 25", onBoard: "2026-09-30" });
   });
 });

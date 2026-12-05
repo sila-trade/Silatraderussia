@@ -229,7 +229,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
  * longer one (server/src/core/registry.ts), so the form says which field before it is signed.
  */
 export const ENTERED_MAX = {
-  number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, container: 500, issuingBody: 200,
+  number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
   rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, unk: 40, applicant: 200,
 } as const;
@@ -436,6 +436,8 @@ export type Doc = {
   charterParty?: string;
   flight?: string;
   plate?: string;
+  /** a road consignment note's trailer or semi-trailer, by its plate, apart from the tractor's (QA DCT-05) */
+  trailer?: string;
   container?: string;
   /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
    * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */

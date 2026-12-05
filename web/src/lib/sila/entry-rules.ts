@@ -83,7 +83,7 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   if (TRANSPORT.includes(type)) Object.assign(e, {
     container: "", pol: "", pod: "", ...(airport.length === 1 ? { pod: airport[0].name.en, podCode: airport[0].locode } : {}),
     ...(post ? { pod: post.name.en, ...(post.locode ? { podCode: post.locode } : {}) } : {}),
-    ...(SEA.includes(type) ? { vessel: "", voyage: "" } : {}), ...(AIR.includes(type) ? { flight: "" } : {}), ...(ROAD.includes(type) ? { plate: "" } : {}),
+    ...(SEA.includes(type) ? { vessel: "", voyage: "" } : {}), ...(AIR.includes(type) ? { flight: "" } : {}), ...(ROAD.includes(type) ? { plate: "", trailer: "" } : {}),
   });
   if (CERTIFICATE.includes(type)) Object.assign(e, { issuingBody: "", validUntil: "" });
   // the freight and the insurance premium, in the currency their own invoice or policy states
@@ -113,13 +113,13 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
   // what the form adds up from the goods lines (an invoice's total, a packing list's weights) is added up again from the
   // corrected lines, never carried over from the version it replaces
   const summed = kindOf(prev.type) === "invoice" || kindOf(prev.type) === "packing" ? ["total", "packages", "grossKg", "netKg"] : [];
-  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "container", "issuedIn", "form", "lines",
+  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "trailer", "container", "issuedIn", "form", "lines",
     "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount", "transitNo", "unk", "applicant"]) {
     if (summed.includes(k)) continue;
     const v = was[k];
     if (v !== undefined && v !== null && v !== "" && !(k === "lines" && !(v as unknown[]).length)) out[k] = JSON.parse(JSON.stringify(v));
   }
-  for (const k of ["date", "validUntil", "produced", "inspectedAt", "latestShipment", "creditBy", "freeUntil"]) if (typeof was[k] === "string" && was[k]) out[k] = homeDay(was[k] as string);
+  for (const k of ["date", "onBoard", "validUntil", "produced", "inspectedAt", "latestShipment", "creditBy", "freeUntil"]) if (typeof was[k] === "string" && was[k]) out[k] = homeDay(was[k] as string);
   if (prev.ter) out.ter = { number: prev.ter.number, tested: homeDay(prev.ter.tested) };
   for (const k of ["issuingBody", "pol", "pod"] as const) if (prev[k]?.en) out[k] = prev[k]!.en;
   // a new version of a credit says whether it amends it (the bank's amendment number) or corrects the upload; an
@@ -132,7 +132,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
 /** The fields as the form names them, for one longer than Sila takes (ENTERED_MAX, LINE_MAX). */
 export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string]> = {
   number: ["The number", "Номер"], incoterm: ["The Incoterm", "Условия поставки (Инкотермс)"], vessel: ["The vessel", "Судно"], voyage: ["The voyage", "Рейс судна"],
-  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], container: ["The containers", "Контейнеры"], issuingBody: ["The issuing body", "Выдавший орган"],
+  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], trailer: ["The trailer", "Прицеп"], container: ["The containers", "Контейнеры"], issuingBody: ["The issuing body", "Выдавший орган"],
   producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
   pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
   buyerName: ["The buyer", "Покупатель"], availableWith: ["Available with", "Исполняющий банк"], rules: ["The rules", "Правила"], amendment: ["The amendment", "Изменение"],

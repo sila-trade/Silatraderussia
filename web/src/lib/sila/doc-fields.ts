@@ -172,7 +172,9 @@ export function docFields(type: DocType): Row[] {
     // (bulk on a chartered vessel: the bill is subject to the charter party, of which date, UCP 600 Art. 22 a)
     if (type === "BL") add(day("charterParty", ui(ENTRY_UI.charterPartyDatedAsThe), { show: (c) => !!c.s?.bulk }));
     if (AIR.includes(type)) add(text("flight", () => craftField("air"), { ltr: true, start: () => "" }));
-    if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }));
+    // (the tractor and its trailer apart, and the day the carrier took the goods over, QA DCT-05)
+    if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { ltr: true, read: undefined, start: () => "" }),
+      day("onBoard", ui(ENTRY_UI.takenOverOn), { read: undefined }));
     add({ key: "pol", widget: "port", label: (c) => carried(c) === "rail" ? ENTRY_UI.stationOfDeparture : ENTRY_UI.loadedAt, read: "pol", start: () => "" },
       // (where the goods come in: the ports by sea, the airport by air, the border posts by land, the station of
       // destination by rail, a crossing's or one inland; by air Russia's one airport)

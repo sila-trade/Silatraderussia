@@ -141,6 +141,8 @@ export const ENTRY_UI = {
   totalAsTheDocumentStates: b("Total, as the document states it", "Итого, как указано в документе"),
   toleranceOnTheAmountEither: b("Tolerance on the amount, % either way (10 for \"about\". Empty if none)", "Допуск по сумме, % в обе стороны (10 для «около»; пусто, если нет)"),
   truckPlate: b("Truck plate", "Госномер автомобиля"),
+  trailerPlate: b("Trailer plate", "Госномер прицепа"),
+  takenOverOn: b("Date of loading", "Дата погрузки"),
   stationOfDeparture: b("Station of departure", "Станция отправления"),
   stationOfDestination: b("Station of destination", "Станция назначения"),
   wagonOrContainerNumbers: b("Wagon or container numbers, as on the consignment note", "Номера вагонов или контейнеров, как в накладной"),
