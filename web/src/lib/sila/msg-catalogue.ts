@@ -1836,7 +1836,7 @@ export const MESSAGES = {
   "engine.proformaCheck.2": { en: "the invoice totals {inv}, the proforma {pf}", ru: "сумма инвойса {inv}, проформы — {pf}", p: { inv: "money", pf: "money" } },
   "engine.termsOfAll.1": { en: "{incoterm} on the file and its {length} invoices", ru: "{incoterm} в досье и во всех инвойсах ({length})", p: { incoterm: "code", length: "code" }, moved: true },
   "engine.termsCheck.1": { en: "The invoice doesn't state its delivery terms, so the file's {incoterm} applies", ru: "В инвойсе не указаны условия поставки, поэтому применяются условия досье: {incoterm}", p: { incoterm: "text" } },
-  "engine.termsCheck.2": { en: "{incoterm} on the file and the invoice", ru: "{incoterm} в досье и в инвойсе", p: { incoterm: "code" } },
+  "engine.termsCheck.2": { en: "{incoterm} on the file and the invoice", ru: "{incoterm} в досье и в инвойсе", p: { incoterm: "text" }, note: "The terms in the reader's language where Sila filled the place (QA LB-10)." },
   "engine.reuseCheck.1": { en: "Invoice {number} ships in partial shipments: this is the first", ru: "По инвойсу {number} товар отгружается частями: это первая партия", p: { number: "code" } },
   "engine.reuseCheck.2": { en: "{number} appears only on this file", ru: "{number} встречается только в этом досье", p: { number: "code" } },
   "engine.madeOutTo.1": { en: "invoice made out to {imp}", ru: "инвойс выставлен на {imp}", p: { imp: "text" }, moved: true },
