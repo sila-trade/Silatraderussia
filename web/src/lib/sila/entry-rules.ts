@@ -69,7 +69,7 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   // a certificate of analysis names the batches it reports on
   if (type === "COA") Object.assign(e, { covers: { batches: [] } });
   // a delivery order states the carrier's free time: the declaration's documents are due by its last day
-  if (type === "DO") Object.assign(e, { freeUntil: "", issuingBody: "" });
+  if (type === "DO") Object.assign(e, { freeUntil: "", issuingBody: "", against: "", container: "" });
   if (k === "packing") Object.assign(e, { marks: "" });
   // a document of origin in the form the file asks for it (a certificate on form A), which its sender can change
   if (k === "origin") Object.assign(e, { issuedIn: "", issuingBody: "", ...(rule === "O-COO-A" ? { form: "a" } : {}) });
@@ -113,7 +113,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
   // what the form adds up from the goods lines (an invoice's total, a packing list's weights) is added up again from the
   // corrected lines, never carried over from the version it replaces
   const summed = kindOf(prev.type) === "invoice" || kindOf(prev.type) === "packing" ? ["total", "packages", "grossKg", "netKg"] : [];
-  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "trailer", "container", "seal", "shipper", "notify", "freight", "issuedIn", "form", "lines",
+  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "trailer", "container", "seal", "shipper", "notify", "freight", "against", "issuedIn", "form", "lines",
     "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount", "transitNo", "unk", "applicant"]) {
     if (summed.includes(k)) continue;
     const v = was[k];
@@ -132,7 +132,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
 /** The fields as the form names them, for one longer than Sila takes (ENTERED_MAX, LINE_MAX). */
 export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string]> = {
   number: ["The number", "Номер"], incoterm: ["The Incoterm", "Условия поставки (Инкотермс)"], vessel: ["The vessel", "Судно"], voyage: ["The voyage", "Рейс судна"],
-  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], trailer: ["The trailer", "Прицеп"], container: ["The containers", "Контейнеры"], seal: ["The seals", "Пломбы"], shipper: ["The shipper", "Отправитель"], notify: ["The notify party", "Уведомляемое лицо"], issuingBody: ["The issuing body", "Выдавший орган"],
+  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], trailer: ["The trailer", "Прицеп"], container: ["The containers", "Контейнеры"], seal: ["The seals", "Пломбы"], shipper: ["The shipper", "Отправитель"], against: ["The bill it is issued against", "Документ, по которому выдан"], notify: ["The notify party", "Уведомляемое лицо"], issuingBody: ["The issuing body", "Выдавший орган"],
   producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
   pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
   buyerName: ["The buyer", "Покупатель"], availableWith: ["Available with", "Исполняющий банк"], rules: ["The rules", "Правила"], amendment: ["The amendment", "Изменение"],

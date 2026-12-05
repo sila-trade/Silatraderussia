@@ -1486,7 +1486,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", freight: "freight", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1720,6 +1720,27 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           : renderBi(msg("engine.consignee.named", { importer: { org: s.importer }, type: { docType: tr.type, short: true }, number: { code: regNo } }), { st, s }),
         // the licence is the importer's account's, not the file's
         docs: [tr.id] });
+    }
+  }
+  // 4b. the delivery order against the bill it is issued against: the bill's number, its consignee or the importer, the
+  //     containers it names and no more packages than the bill carries (QA LB-12); each only where the order states it
+  {
+    const o = docOf(st, s, "DO");
+    if (o && tr && (o.against?.trim() || o.consignee !== undefined || o.container?.trim() || o.packages)) {
+      const d = { docType: "DO" as const, short: true as const }, v = { text: docOn(s, tr.type, "short"), noun: true as const }, norm = (x?: string) => (x ?? "").replace(/[\s-]/g, "").toUpperCase();
+      const heldBy = [tr.consignee, s.importer, tr.ebl?.holder];
+      const had = new Set((tr.container || s.refs.container || "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(norm));
+      const names = (o.container ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(norm).filter(Boolean);
+      const off = [
+        ...(o.against?.trim() && norm(o.against) !== norm(tr.number) ? [msg("engine.doBill", { d, a: { code: o.against.trim() }, v, n: { code: tr.number } })] : []),
+        ...(o.consignee !== undefined && !heldBy.includes(o.consignee) ? [msg("engine.doConsignee", { d, who: { text: o.consignee ? st.orgs[o.consignee]?.name ?? b(o.consignee) : b("another party", "другое лицо") }, v })] : []),
+        ...(had.size ? names.filter((c) => !had.has(c)).map((c) => msg("engine.doContainer", { d, c: { code: c }, v })) : []),
+        ...(o.packages && tr.packages && o.packages > tr.packages ? [msg("engine.doPackages", { d, n: { n: o.packages }, m: { n: tr.packages }, v })] : []),
+      ];
+      const said = off.map((m) => renderBi(m));
+      checks.push({ key: CHECK.deliveryOrder, label: b("Delivery order matches the bill", "Деливери-ордер соответствует коносаменту"), state: off.length ? "fail" : "pass",
+        detail: off.length ? b(said.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), said.map((x, i) => (i ? lowerFirstRu(ruOf(x)) : ruOf(x))).join("; "))
+          : renderBi(msg("engine.doAgrees", { d, v })), docs: [o.id, tr.id] });
     }
   }
   // 5. no paper issued for one consignment is on another file

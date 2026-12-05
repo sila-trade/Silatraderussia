@@ -70,7 +70,7 @@ const briefFigures = z.object({
 const enteredFields = {
   date: iso.optional(), currency: currency.optional(), incoterm: text(M.incoterm).optional(), total: money.optional(),
   packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(), netKg: money.optional(), vessel: text(M.vessel).optional(), voyage: text(M.voyage).optional(),
-  flight: text(M.flight).optional(), plate: text(M.plate).optional(), trailer: text(M.trailer).optional(), onBoard: iso.optional(), container: text(M.container).optional(), seal: text(M.seal).optional(), shipper: text(M.shipper).optional(), notify: text(M.notify).optional(), freight: z.enum(["prepaid", "collect"]).optional(), transitNo: text(M.transitNo).optional(), unk: text(M.unk).optional(), applicant: text(M.applicant).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
+  flight: text(M.flight).optional(), plate: text(M.plate).optional(), trailer: text(M.trailer).optional(), onBoard: iso.optional(), container: text(M.container).optional(), seal: text(M.seal).optional(), shipper: text(M.shipper).optional(), against: text(M.against).optional(), notify: text(M.notify).optional(), freight: z.enum(["prepaid", "collect"]).optional(), transitNo: text(M.transitNo).optional(), unk: text(M.unk).optional(), applicant: text(M.applicant).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
   issuingBody: text(M.issuingBody).optional(), form: z.enum(COO_FORMS).optional(), lines: z.array(docLine).max(L.lines).optional(),
   // (a party of the file, or "" for someone else, a party not on Sila: the document's table takes the blank as an
   // answer, doc-fields.ts; manual run 04, a bill to the order of the remitting bank refused here)

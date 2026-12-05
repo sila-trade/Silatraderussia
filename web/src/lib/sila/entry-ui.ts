@@ -148,6 +148,8 @@ export const ENTRY_UI = {
   trailerPlate: b("Trailer plate", "Госномер прицепа"),
   shipperAsNamed: b("Shipper, as the bill names it", "Отправитель, как он указан в коносаменте"),
   notifyPartyAsNamed: b("Notify party, as the bill names it", "Уведомляемое лицо, как оно указано в коносаменте"),
+  billItIsIssuedAgainst: b("Bill of lading or waybill it is issued against (its number)", "Коносамент или накладная, по которым выдан (номер)"),
+  goodsReleasedTo: b("Goods released to", "Кому выдать груз"),
   freightIs: b("Freight", "Фрахт"),
   freightPrepaid: b("Prepaid", "Оплачен"),
   freightCollect: b("Collect (payable by the consignee)", "К оплате получателем"),

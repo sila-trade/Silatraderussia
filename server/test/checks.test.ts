@@ -562,4 +562,22 @@ describe("a transport document's references, by their own check digits", () => {
     delete st.docs[swb.doc!].freight;
     expect(c()).toBeUndefined();
   });
+  // (QA LB-12: the delivery order held a number, a date and a last free day: one to another consignee or another container passed)
+  it("the delivery order against the bill it is issued against: its number, consignee, containers and packages", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
+    expect(docFields("DO").map((f) => f.key)).toEqual(expect.arrayContaining(["against", "consignee", "container", "packages"]));
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = () => runChecks(st, s()).find((x) => x.key === "delivery-order");
+    FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "BL")!.key, { name: "swb.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
+      { number: "PELNGB26047118", consignee: "gorizont", container: "PELU2647118", packages: 150 });
+    s().agent = "gma"; s().eta = "2026-09-20"; const doItem = s().checklist.find((i) => i.type === "DO")!; doItem.owner = "gma";
+    const order = (e: Entered) => FORM.submitDocument(st, { org: "gma", person: Object.values(st.people).find((p) => p.org === "gma" && !p.left)!.id }, id, doItem.key, { name: "do.pdf", size: 1000 }, "link", undefined, { number: "DO-1", ...e });
+    order({ against: "PELNGB26047119", consignee: "ningbo", container: "PELU2647118, MSKU1234565", packages: 160 });
+    expect(c()).toMatchObject({ state: "fail" });
+    expect(c()!.detail.en).toMatch(/issued against PELNGB26047119, but the sea waybill is numbered PELNGB26047118; the delivery order releases the goods to .*, neither the sea waybill's consignee nor the importer; container MSKU1234565 on the delivery order isn't on the sea waybill; the delivery order releases 160 packages, the sea waybill carries 150/);
+    COMMANDS.returnItem(st, importer, id, doItem.key, { en: "Check it" });
+    order({ against: "PELN-GB 26047118", consignee: "gorizont", container: "PELU2647118", packages: 150 });
+    expect(c()).toMatchObject({ state: "pass" });
+  });
 });
