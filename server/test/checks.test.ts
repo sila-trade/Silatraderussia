@@ -539,4 +539,27 @@ describe("a transport document's references, by their own check digits", () => {
     expect(plates!.detail.en).not.toContain("AB 1234 25");
     expect(st.docs[r().checklist.find((i) => i.type === "CMR")!.doc!]).toMatchObject({ trailer: "AB 1234 25", onBoard: "2026-09-30" });
   });
+  // (QA DCT-10: a sea bill was accepted without its shipper, notify party, freight terms and day on board; "CIF in the invoice,
+  // freight collect on the bill" passed)
+  it("a sea bill's shipper, notify party, freight and day on board are asked, and the freight is read against the delivery terms", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
+    expect(docFields("BL").map((f) => f.key)).toEqual(expect.arrayContaining(["shipper", "notify", "freight", "onBoard"]));
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = () => runChecks(st, s()).find((x) => x.key === "freight");
+    const swb = s().checklist.find((i) => i.type === "BL")!;
+    const bill = (freight: "prepaid" | "collect") => ({ number: "PELNGB26047118", consignee: "gorizont", shipper: "Ningbo Lighting Co.", notify: "Gorizont", freight, onBoard: "2026-09-30" });
+    FORM.submitDocument(st, supplier, id, swb.key, { name: "swb.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } }, bill("collect"));
+    expect(st.docs[swb.doc!]).toMatchObject({ shipper: "Ningbo Lighting Co.", notify: "Gorizont", freight: "collect", onBoard: "2026-09-30" });
+    expect(c()).toMatchObject({ state: "warn", docs: [swb.doc!] });
+    expect(c()!.detail.en).toBe("The sea waybill has the freight collect, but under CIF the seller pays the carriage");
+    // prepaid agrees with a C term; under an F term the buyer pays it
+    st.docs[swb.doc!].freight = "prepaid";
+    expect(c()).toMatchObject({ state: "pass" });
+    s().incoterm = "FCA Ningbo";
+    expect(c()).toMatchObject({ state: "warn" });
+    expect(c()!.detail.en).toBe("The sea waybill has the freight prepaid, but under FCA the buyer pays the carriage");
+    delete st.docs[swb.doc!].freight;
+    expect(c()).toBeUndefined();
+  });
 });

@@ -1317,7 +1317,7 @@ export type Confirmed = {
  * bar for the type: docs/adr/0007). It replaces what Sila would otherwise take from the file.
  */
 export type Entered = Partial<Pick<Doc,
-  | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "onBoard" | "container" | "seal"
+  | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
   | "payBank" | "payBic" | "payAccount" | "partials" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant">> & {

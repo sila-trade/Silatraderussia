@@ -1486,7 +1486,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", freight: "freight", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1656,6 +1656,16 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           : b(listIn([serial ? `Air waybill ${tr.number}` : "", boxes.length ? `${fragment(msg("word.container", { n: { n: boxes.length } })).en} ${listIn(boxes, "en", { and: false })}` : ""].filter(Boolean), "en", { and: false }) + ": check digits hold", listIn([serial ? `Авианакладная ${tr.number}` : "", boxes.length ? `${ruOf(fragment(msg("word.container", { n: { n: boxes.length } })))} ${listIn(boxes, "ru", { and: false })}` : ""].filter(Boolean), "ru", { and: false }) + ": контрольные цифры верны"),
         docs: [tr.id] });
     }
+  }
+  // 3b2. the bill's freight, prepaid or collect, against the delivery terms: C and D rules have the seller carry the goods
+  //     (the freight prepaid), E and F the buyer (QA DCT-10). A flag: a collect freight the buyer pays is added to the
+  //     customs value or the invoice corrected, the broker's and importer's matter
+  if (tr?.freight) {
+    const rule = incotermOf(s.incoterm).rule, v = { text: docOn(s, tr.type, "short"), noun: true as const };
+    const m = !rule ? undefined : tr.freight === "collect" && sellerCarries(s.incoterm) ? msg("engine.freightCollect", { v, rule: { code: rule } })
+      : tr.freight === "prepaid" && termsOf(s.incoterm)?.carriage === "buyer" ? msg("engine.freightPrepaid", { v, rule: { code: rule } }) : undefined;
+    checks.push({ key: CHECK.freight, label: b("Freight as the delivery terms ask", "Фрахт по условиям поставки"), state: m ? "warn" : "pass",
+      detail: m ? renderBi(m) : renderBi(msg("engine.freightAgrees", { v, rule: { code: rule || s.incoterm } })), docs: [tr.id] });
   }
   // 3c. where the transport document brings the goods in, against the file's port of entry: the port a bill discharges
   //     at, the airport a waybill arrives at, the border post a consignment note or a multimodal bill delivers at. The

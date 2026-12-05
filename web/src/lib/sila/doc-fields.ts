@@ -171,7 +171,13 @@ export function docFields(type: DocType): Row[] {
     text("payAccount", (c) => payBankLabels(c.s, c.by).account, { ltr: true, show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }));
   if (TRANSPORT.includes(type)) {
     add(text("issuingBody", (c) => AIR.includes(c.type) ? ENTRY_UI.issuedByTheAirlineOr : ENTRY_UI.issuedByTheCarrierOr, { wide: true }));
-    if (SEA.includes(type)) add(text("vessel", ui(SEA_BILL_FIELDS.vessel), { ltr: true, start: () => "" }), text("voyage", ui(SEA_BILL_FIELDS.voyage), { ltr: true, start: () => "" }));
+    if (SEA.includes(type)) add(text("vessel", ui(SEA_BILL_FIELDS.vessel), { ltr: true, start: () => "" }), text("voyage", ui(SEA_BILL_FIELDS.voyage), { ltr: true, start: () => "" }),
+      // (who ships and who is notified, whether the freight is prepaid or collect, and the day the goods went on board, which
+      // is the date of shipment: КТМ РФ ст. 144, UCP 600 Art. 20(a)(ii); QA DCT-10)
+      text("shipper", ui(ENTRY_UI.shipperAsNamed), { read: undefined, wide: true, start: () => "" }), text("notify", ui(ENTRY_UI.notifyPartyAsNamed), { read: undefined, wide: true, start: () => "" }),
+      { key: "freight", widget: "choice", label: ui(ENTRY_UI.freightIs), unpicked: ENTRY_UI.notStated, put: (v) => ({ freight: (v || undefined) as Entered["freight"] }),
+        options: () => [{ value: "prepaid", label: ENTRY_UI.freightPrepaid }, { value: "collect", label: ENTRY_UI.freightCollect }] },
+      day("onBoard", ui(ENTRY_UI.shippedOnBoardOn), { read: undefined }));
     // (bulk on a chartered vessel: the bill is subject to the charter party, of which date, UCP 600 Art. 22 a)
     if (type === "BL") add(day("charterParty", ui(ENTRY_UI.charterPartyDatedAsThe), { show: (c) => !!c.s?.bulk }));
     if (AIR.includes(type)) add(text("flight", () => craftField("air"), { ltr: true, start: () => "" }));
