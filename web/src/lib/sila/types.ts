@@ -1000,7 +1000,15 @@ export type Shipment = {
   /** The importer's word that the invoice's prices, where they differ from the proforma's, were agreed: the differences it
    * agreed to (engine.ts proformaCheck), and the invoices it was given on. */
   priceAgreed?: { at: string; by: string; invoices: string[]; prices?: string[] };
+  /** The file's declaration: of a file with several consignors, the one least advanced (declared.ts fileDeclaration), with
+   * what customs decided on the goods (examination, release, disposal) and the filing package, which are the file's. */
   declaration: Declaration;
+  /** Of a file with several consignors, each consignment's own declaration, by its consignor: one ДТ per consignment, goods
+   * from one consignor to one consignee under one contract (Решение КТС № 257, Инструкция, п. 2; QA CF-07). */
+  declarations?: Record<string, Declaration>;
+  /** Set on a consignment's view of the file only (filing.ts consignments), never stored: its share of the file's carriage,
+   * by gross weight, and of its insurance, by price (value.ts customsValue). */
+  consignment?: { carriage: number; insurance: number };
   /** What follows the declaration, recorded by the broker or the importer with the reference the body or system gave
    * it (ending.ts): the duty paid, a body's decision from its notice (`decision:<body>`), the gate pass, the goods
    * received, the printed-matter deposit, the antiquity report. */

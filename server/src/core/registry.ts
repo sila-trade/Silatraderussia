@@ -344,13 +344,13 @@ export const TYPED = {
   // answers: asks the seller (sent back, or added to the seller's correction of what the bank refused), or in its words
   askImporter: spec(t(id, id, bi), onFile, { ws: ["broker"] }),
   answerBrokerAsk: spec(t(id, id, z.union([z.object({ seller: z.literal(true) }).strict(), z.object({ text: text(1000) }).strict()])), onFile, { ws: ["trade"] }),
-  prepareDeclaration: spec(t(id), onFile, { ws: ["broker"] }),
-  approveDeclaration: spec(t(id), onFile, { ws: ["broker"] }),
-  chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)])), onFile, { ws: ["broker"] }),
-  recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.optional()), onFile, { ws: ["broker"] }),
+  prepareDeclaration: spec(t(id, id.nullish()), onFile, { ws: ["broker"] }),
+  approveDeclaration: spec(t(id, id.nullish()), onFile, { ws: ["broker"] }),
+  chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), id.nullish()), onFile, { ws: ["broker"] }),
+  recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.nullish(), id.nullish()), onFile, { ws: ["broker"] }),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
-  recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict()), onFile, { ws: ["broker"] }),
+  recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict(), id.nullish()), onFile, { ws: ["broker"] }),
   recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile, { ws: ["customs", "broker"] }),
 
   // ---- customs

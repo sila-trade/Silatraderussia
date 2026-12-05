@@ -4,7 +4,7 @@ import { FORM } from "./form";
 import { homeDay } from "../../web/src/lib/format";
 import { kgIn, unitIn } from "../../web/src/lib/i18n";
 import { asksLineCode, entryMissing, entryProblem, startEntry, toOrderOffered } from "@core/entry-rules";
-import { makers, packedLines, sheetDuty, sheetRows, sheetSource } from "@core/filing";
+import { consignments, makers, packedLines, sheetDuty, sheetRows, sheetSource } from "@core/filing";
 import { banksToName, blDraft, brokersToName, goodToAdd, goodsLines, runChecks } from "@core/engine";
 import { docNamed, docOn, entryKind } from "@core/catalog";
 import { surrenderTitle } from "@core/acts-words";
@@ -115,8 +115,8 @@ describe("customs' anti-dumping signal counts every line the measure covers (D50
 ;
 });
 
-describe("the declaration sheet names every supplier's invoice (D509, M8 F117)", () => {
-  it("two suppliers: both exporters, the invoices together as the source, both suppliers' marks", () => {
+describe("each supplier's goods are declared in their own ДТ (D509, M8 F117; QA CF-07)", () => {
+  it("two suppliers: a sheet for each, its exporter, its invoice as the source, its marks", () => {
     const id = open({ incoterm: "FOB Ningbo", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" });
     COMMANDS.addInvoice(st, imp, id, { name: "Foshan Gaoming Tiles", email: "export@gaoming.example", country: "CN" });
     const inv = (n: number) => file(id).checklist.find((i) => i.type === "INV" && (i.part ?? 1) === n && !i.question)!;
@@ -124,12 +124,14 @@ describe("the declaration sheet names every supplier's invoice (D509, M8 F117)",
     FORM.submitDocument(st, actor(inv(1).owner), id, inv(1).key, pdf("inv1"), "link", undefined, { number: "CZFX-CI-26-3116", date: "2026-09-30", currency: "USD", incoterm: "FOB Ningbo", marks: "HTI-CZ-1/50", packages: 50, grossKg: 550, netKg: 500, lines: [lamp(20000)] } as never);
     FORM.submitDocument(st, actor(inv(2).owner), id, inv(2).key, pdf("inv2"), "link", undefined, { number: "FSGM-26-3116", date: "2026-09-30", currency: "USD", incoterm: "FOB Ningbo", marks: "HTI-FS-1/50", packages: 50, grossKg: 550, netKg: 500, lines: [lamp(23400)] } as never);
     const L = (x: { en: string }) => x.en;
-    const rows = sheetRows(st, file(id), st.orgs.tpartner, { L, tx, lang: "en" } as never);
-    const row = (k: string) => rows.find((r) => r.k === k)!;
+    // one consignment per consignor, one ДТ each (Решение КТС № 257, Инструкция, п. 2; QA CF-07)
+    const [a, b] = consignments(st, file(id));
+    const row = (c: typeof a, k: string) => sheetRows(st, c, st.orgs.tpartner, { L, tx, lang: "en" } as never).find((r) => r.k === k)!;
     // (each with its address, ending in its country: DT-05)
-    expect(row("Exporter").v).toMatch(/^Ningbo .+ · (.+, )?China; Foshan Gaoming Tiles · (.+, )?China$/);
-    expect(sheetSource(file(id), row("Invoice value"), L)).toBe("Invoices");
-    expect(row("Marks and numbers").v).toBe("HTI-CZ-1/50, HTI-FS-1/50");
+    expect(row(a, "Exporter").v).toMatch(/^Ningbo .+ · (.+, )?China$/);
+    expect(row(b, "Exporter").v).toMatch(/^Foshan Gaoming Tiles · (.+, )?China$/);
+    expect(sheetSource(a, row(a, "Invoice value"), L)).toBe("Invoice");
+    expect([row(a, "Marks and numbers").v, row(b, "Marks and numbers").v]).toEqual(["HTI-CZ-1/50", "HTI-FS-1/50"]);
   });
 });
 

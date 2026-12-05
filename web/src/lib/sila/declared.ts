@@ -1,9 +1,31 @@
-import type { Shipment } from "./types";
+import type { Declaration, DeclState, Shipment } from "./types";
 
 // ---- the declaration's facts (docs/build/FACTS-PLAN.md): where it stands, and customs' side of the file. A reader takes
 // the declaration's record from here for what it states (its numbers, who prepared and approved it, when)
 /** The declaration's record. */
 export const declarationOf = (s: Pick<Shipment, "declaration">) => s.declaration;
+/** What each consignment's declaration records on its own (QA CF-07); the rest (what customs decided on the goods, the
+ * filing package) is the file's. */
+export const OWN_DT: readonly (keyof Declaration)[] = ["state", "preparedBy", "preparedAt", "approvedBy", "approvedAt", "tempNo", "filedAt", "finalNo", "outcome", "auditedAt", "method", "undone"];
+export const ownDeclaration = (d: Declaration) => Object.fromEntries(OWN_DT.map((k) => [k, d[k]]).filter(([, x]) => x !== undefined)) as Declaration;
+const STAGES: DeclState[] = ["not_ready", "draft", "approved", "filed", "audited", "released"];
+/** How far a declaration is: its stage's place among them, the least advanced first. */
+export const declAdvance = (d: Pick<Declaration, "state">) => STAGES.indexOf(d.state);
+/** A consignment's declaration, by its consignor, with the file's own records: of a file declared as one (one consignor,
+ * or none of the consignments' own yet), the first consignor's is the file's. */
+export const consignmentDeclaration = (s: Pick<Shipment, "declaration" | "declarations" | "exporter">, consignor: string): Declaration =>
+  ({ ...filesOwn(s.declaration), ...ownDeclaration(s.declarations?.[consignor] ?? (!s.declarations && consignor === s.exporter ? s.declaration : { state: "not_ready" })) });
+/** What a declaration records for the whole file (OWN_DT). */
+const filesOwn = (d: Declaration) => Object.fromEntries(Object.entries(d).filter(([k]) => !OWN_DT.includes(k as keyof Declaration))) as Omit<Declaration, "state">;
+/**
+ * The file's declaration from its consignments' (QA CF-07): the least advanced one's own record (the file is declared,
+ * filed or released once every one is), the latest of those at that stage, with the file's own records.
+ */
+export const fileDeclaration = (file: Declaration, each: Declaration[]): Declaration => {
+  const last = (d: Declaration) => d.filedAt ?? d.approvedAt ?? d.preparedAt ?? "";
+  const behind = [...each].sort((x, y) => declAdvance(x) - declAdvance(y) || last(y).localeCompare(last(x)))[0];
+  return behind ? { ...filesOwn(file), ...ownDeclaration(behind) } : file;
+};
 /** The valuation method the broker chose (графа 43), if it chose one (WL-10). */
 export const chosenMethod = (s: Pick<Shipment, "declaration">) => s.declaration.method;
 /**

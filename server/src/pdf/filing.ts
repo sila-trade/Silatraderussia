@@ -1,12 +1,12 @@
 import { PDFDocument } from "pdf-lib";
 import { COUNTRY, docNamed, MODE, POSTS } from "@core/catalog";
 import { declarationOf, docOf, goodsLines, shippedInvoice } from "@core/engine";
-import { declItems, itemQuantity, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffUnitWord, type DeclItem } from "@core/filing";
+import { consignments, declItems, itemQuantity, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffUnitWord, type DeclItem } from "@core/filing";
 import { HOME } from "@core/home";
 import type { Org, Shipment, State } from "@core/types";
 import { fmtNum } from "../../../web/src/lib/format";
 import { unitIn } from "../../../web/src/lib/i18n";
-import { msg } from "@core/msg";
+import { msg, renderBi } from "@core/msg";
 import { PDF_UI } from "@core/pdf-ui";
 import { A4, BAD, type Bytes, day, documentsPdf, type Fonts, fontsOf, M, MUTED, OK, said, say, shortHash, stamp, startsAfter, WARN, WORDS, writer } from "./kit";
 import { finish, type Seal } from "./seal";
@@ -68,8 +68,12 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
   w.rule(8);
   w.text(said(msg("pdf.filingFoot", { url: { code: `${publicUrl}/verify/` } })), { size: 7.5, color: MUTED });
 
-  // 2. the declaration's values, in the order they are keyed into the customs system
+  // 2. the declaration's values, in the order they are keyed into the customs system: of each consignment's ДТ, a file
+  // with several consignors declared in one for each (QA CF-07, filing.ts consignments)
+  const cs = consignments(st, s);
+  cs.forEach((s, n) => {
   const v = writer(pdf, f);
+  if (cs.length > 1) v.text(say(renderBi(msg("declaration.consignment", { n: { code: String(n + 1) }, of: { code: String(cs.length) }, org: { org: s.exporter } }), { st })), { size: 11, font: f.b, color: MUTED, gap: 2 });
   v.text(say(PDF_UI.declarationValues), { size: 15, font: f.b, gap: 2 });
   v.text(say(PDF_UI.declarationValuesLead), { size: 9, color: MUTED, gap: 6 });
   const rows = sheetRows(st, s, broker, WORDS);
@@ -103,7 +107,8 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
     { t: num(packed.total.netKg), x: ic[6].x, w: ic[6].w, font: f.b },
     { t: num(packed.total.grossKg), x: ic[7].x, w: ic[7].w, font: f.b }, { t: num(shipped?.total ?? 0), x: ic[8].x, w: ic[8].w, font: f.b },
     { t: num(est.rub), x: ic[10].x, w: ic[10].w, font: f.b }], 8);
-  return v.pages();
+  });
+  return pdf.getPageCount();
 }
 
 /** The whole package as one PDF, for the file's current check report. */

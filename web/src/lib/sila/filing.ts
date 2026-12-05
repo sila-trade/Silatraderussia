@@ -5,7 +5,8 @@ import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { addedDocOf, agentRoleOf, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { addedDocOf, agentRoleOf, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { consignmentDeclaration } from "./declared";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
@@ -283,6 +284,42 @@ export function box44(st: State, s: Shipment, sign?: (d: Doc) => string | undefi
  * invoice's "KOLOS / RUSSIA / PBE-0412", the sheet's "—", the WCO data's none).
  */
 export const marksDoc = (st: State, s: Shipment): Doc | undefined => [docOf(st, s, "PL"), docOf(st, s, "INV")].find((d) => !!d?.marks?.trim());
+
+/**
+ * The file's consignments, one declaration each (QA CF-07): goods from one consignor to one consignee under one contract
+ * are one consignment, declared in one ДТ (Решение КТС № 257, Инструкция, п. 2), so a file whose transport document
+ * carries several suppliers' goods is declared in a ДТ per supplier. The file itself where it has one; else each
+ * supplier's view of it: its invoices, packing lists and certificates (its first part numbered as a file's first), its
+ * goods, the shared documents (the transport document, the freight invoice), its share of the carriage by gross weight
+ * and of the insurance by price, and its own declaration (declared.ts consignmentDeclaration).
+ */
+export function consignments(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): Shipment[] {
+  if (!s.suppliers?.length) return [s];
+  const invs = s.checklist.filter((i) => i.type === "INV" && !fromQuestion(i)).sort((a, b) => (a.part ?? 1) - (b.part ?? 1));
+  const whose = (part?: number) => ((part ?? 1) > 1 ? invs.find((i) => i.part === part)?.owner ?? s.exporter : s.exporter);
+  const by = goodsBySupplier(st, s), consignors = [...new Set(invs.map((i) => whose(i.part)))];
+  // shortcut: an invoice shipped in parts with several suppliers keeps one sheet (goodsBySupplier reads no lines then)
+  if (consignors.length < 2 || !by) return [s];
+  const views = consignors.map((o): Shipment => {
+    const parts = invs.filter((i) => whose(i.part) === o).map((i) => i.part ?? 1), first = parts[0];
+    const mine = (part?: number) => parts.includes(part ?? 1), renumber = <T extends { part?: number }>(x: T): T => ((x.part ?? 1) === first ? { ...x, part: undefined } : x);
+    const theirs = s.checklist.filter((i) => PARTED.includes(i.type) && !mine(i.part));
+    const away = new Set(theirs.map(rowDocId).filter((id): id is string => !!id));
+    return { ...s, exporter: o, suppliers: undefined, declaration: consignmentDeclaration(s, o),
+      checklist: s.checklist.filter((i) => !theirs.includes(i)).map((i) => (PARTED.includes(i.type) ? renumber(i) : i)),
+      docs: s.docs.filter((id) => !away.has(id) && !(consignors.includes(st.docs[id]?.submittedBy ?? "") && st.docs[id]?.submittedBy !== o)),
+      lines: by.get(o) ?? [], ...(s.opened ? { opened: s.opened.filter((l) => mine(l.part)).map(renumber) } : {}) };
+  });
+  // (the carriage by gross weight, the insurance by price: as the items share them, value.ts itemValues)
+  const gross = views.map((v) => packedLines(st, v, goodsLines(st, v)).total.grossKg ?? 0), price = views.map((v) => customsValue(st, v).invoice?.rub ?? 0);
+  const share = (xs: number[], k: number) => { const all = xs.reduce((a, x) => a + x, 0); return all > 0 ? xs[k] / all : 1 / xs.length; };
+  return views.map((v, k) => ({ ...v, consignment: { carriage: share(gross, k), insurance: share(price, k) } }));
+}
+/** A consignment of the file by its consignor (consignments); the file itself where it has one. */
+export const consignmentOf = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, consignor?: string): Shipment | undefined => {
+  const cs = consignments(st, s);
+  return cs.length < 2 ? s : cs.find((c) => c.exporter === consignor);
+};
 
 /**
  * The country the goods were dispatched from (box 15, 15a): where the transport document says they were loaded, by its

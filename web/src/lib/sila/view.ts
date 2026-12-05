@@ -725,7 +725,7 @@ function releasedTo(st: State, org: string): State {
         agencies: undefined,
         // (released, the bare fact and nothing of customs' side: the file is done for every party, off its desk, and its
         // dates no longer move; the owner, 1 November)
-        declaration: { state: isReleased(s) ? "released" : s.declaration.state },
+        declaration: { state: isReleased(s) ? "released" : s.declaration.state }, declarations: undefined,
       } : {}),
       // a telex release under the banks is the sale's and its banks' to know
       // (and a credit asked for without the proforma, the applicant's and its bank's)
