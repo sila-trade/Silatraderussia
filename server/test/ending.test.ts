@@ -105,8 +105,7 @@ describe("the file's ending", () => {
     // Thursday 1 October: ten working days run to Thursday 15 October; Friday 2 October's next working day is Monday 5
     expect(workingDaysAfter("2026-10-01T09:00:00.000Z", 10).slice(0, 10)).toBe("2026-10-15");
     expect(workingDaysAfter("2026-10-02T09:00:00.000Z", 1).slice(0, 10)).toBe("2026-10-05");
-    // a day off in the year's production calendar is closed, a Saturday worked in exchange open (ТК РФ ст. 112; QA
-    // CF-01), for the banks' days as for the offices'. FIXTURE, not the real calendar (its decrees need their source):
+    // a day off in the year's production calendar is closed, a Saturday worked in exchange open (QA CF-01), for the banks' days as for the offices'. FIXTURE, not the real calendar (its decrees need their source):
     // Friday 2 October off, Saturday 3 October worked
     CALENDAR["2026"] = { off: ["2026-10-02"], on: ["2026-10-03"], source: "test fixture" };
     try {

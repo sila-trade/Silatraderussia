@@ -34,8 +34,8 @@ export const HOME: { country: string; language: "en" | "ru"; city: Bi; timeZone:
 
 /**
  * The production calendar, by year: the public holidays and the days off moved onto weekdays (`off`), and the weekend
- * days worked in exchange (`on`), as the Labour Code (ТК РФ ст. 112) and the Government's decree for the year set them,
- * with that decree (`source`). Empty until the decrees are in the corpus (QA CF-01: needs source): a year without its
+ * days worked in exchange (`on`), as the law and the Government's decree for the year set them, with that decree
+ * (`source`). Empty until they are in the corpus (QA CF-01: needs source): a year without its
  * calendar counts the weekend alone.
  */
 export const CALENDAR: Record<string, { off: string[]; on: string[]; source: string }> = {};
