@@ -912,8 +912,9 @@ function staleWords(s: Shipment, org: string, text: string): string[] {
   // appointment speaks of its files in general)
   if (arrived && /before (the goods )?arriv|before the truck reaches/i.test(text) && !/reviewed[^.]*before arrival|\b(their|its) files\b[^.]*before arrival|\bsent to customs \d+ days? before arrival/i.test(text)) out.push("speaks of before arrival after it");
   if (org !== s.importer && /your broker/.test(text)) out.push(`says "your broker" to a party whose broker it isn't`);
-  // how long a bank takes to examine is its own to answer for under its credit, not Sila's to time (the owner, 6 November)
-  if (/\b(examines?|examined|Examine|Decide|decision,?) (them |the documents |presented [^,.]*)?by \d/.test(text)) out.push("prints a day for the bank to examine by");
+  // how long a bank takes to examine is its own to answer for under its credit: Sila prints no day of its own, only the
+  // outer limit UCP 600 sets, five banking days after receipt, with its rule (the owner, 6 November; the founder's answer to QA CF-02)
+  if (/\b(examines?|examined|Examine|Decide|decision,?) (them |the documents |presented [^,.]*)?by \d/.test(text) && !/UCP 600 Art\. 14\(b\)/.test(text)) out.push("prints a day for the bank to examine by");
   // a bank's refusal answered by the applicant's waiver, or the documents returned: they aren't held any more; and, taken
   // up on the waiver, they stay discrepant (UCP 600 Art. 16(b); findings 43, 44)
   const refused = (st.bankSets ?? []).filter((x) => x.shipment === s.id && !x.replacedBy && x.acts?.some((a) => a.kind === "discrepant"));
@@ -4098,19 +4099,20 @@ on("paths")("the paths that go wrong", () => {
     expect(() => COMMANDS.receiveOriginals(st, actor("severny"), id, set.id)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
-  it("how long the bank takes to examine is its own to answer for: no day to examine by, no late mark (the owner, 6 November)", () => {
+  // (the founder's answer to QA CF-02: Sila says the outer limit UCP 600 sets, and marks only a refusal past it)
+  it("how long the bank takes to examine is its own to answer for: the day said is UCP 600's outer limit, and a late honour carries no mark (the owner, 6 November)", () => {
     openFile("lc", "paper");
     upTo(() => !!sets()[0]?.originalsSent);
     const set = sets()[0];
     COMMANDS.receiveOriginals(st, actor("severny"), id, set.id, "QB-IN-X");
     expect(planOf("severny")?.tone).toBe("do");
     expect(titleOf("severny")).toMatch(/^Examine the documents( presented)?$/);
-    expect(planOf("severny")?.body).toMatch(/Record your decision, with your reference\.$/);
-    expect(st.notices.filter((n) => n.title.en.includes("received the originals")).map((n) => n.body.en).join(" ")).not.toMatch(/examines them by/);
-    // three weeks on, long past five banking days: the bank's decision is recorded as it is, with no mark on it
+    expect(planOf("severny")?.body).toMatch(/Record your decision, with your reference, by \d{1,2} \w{3} \d{4}: the fifth banking day after you received them \(UCP 600 Art\. 14\(b\)\)\.$/);
+    expect(st.notices.filter((n) => n.title.en.includes("received the originals")).map((n) => n.body.en).join(" ")).toMatch(/examines them by \d{1,2} \w{3} \d{4}, five banking days after receipt \(UCP 600 Art\. 14\(b\)\)/);
+    // three weeks on, long past five banking days: the bank honours, recorded as it is, with no mark on it
     now += 21 * DAY;
     COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "complying", "QB-OK-X", "");
-    expect(file().wentAhead?.some((w) => w.open.some((x) => x.code === "examined_late")) ?? false).toBe(false);
+    expect(file().wentAhead?.some((w) => w.open.some((x) => x.code === "examined_late" || x.code === "late_refusal")) ?? false).toBe(false);
   });
 
   it("documents presented before advices were kept: the importer waits for the bank's advice, which the bank uploads", () => {

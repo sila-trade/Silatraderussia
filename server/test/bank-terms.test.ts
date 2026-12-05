@@ -317,6 +317,8 @@ describe("a presentation", () => {
     expect(file().wentAhead?.some((w) => w.step === "bank:examined") ?? false).toBe(false);
     expect(JSON.stringify(file().wentAhead?.find((w) => w.step === "bank:late"))).toContain("Отказ записан после 22 окт. 2026 г. — пятого банковского дня после получения документов: банк, не уведомивший об отказе в течение пяти банковских дней, не вправе ссылаться на несоответствие документов (UCP 600, ст. 14(b), 16(f))");
     expect(st.bankSets!.find((x) => x.id === set)!.acts![0].disposal).toBe("returning");
+    // the seller reads it on its own file, as the importer does
+    expect(viewFor(st, seller.org).shipments.find((x) => x.id === FILE)!.wentAhead?.some((w) => w.step === "bank:late")).toBe(true);
     // the documents go back: nothing more on this set
     COMMANDS.recordBankAct(st, bank, FILE, set, "returned", "QB-R-9");
     expect(nextActs(file(), st.bankSets!.find((x) => x.id === set)!)).toEqual([]);
