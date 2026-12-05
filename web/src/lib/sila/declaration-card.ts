@@ -73,6 +73,8 @@ export function declarationCard(st: State, s: Shipment, a: Actor) {
     // the step to approve and sign: to an authorised signatory, what holds it and what only flags; to a colleague without the
     // licence, who signs it
     sign: licensed ? {
+      // the signing's button is off while anything holds it, the preparing's refusals too (LB-09: live over a refusal)
+      blocked: held.length > 0 || refused.length > 0,
       // (with something still holding it, the delivery order not issued yet, never "every document is in" above it: run H,
       // D381)
       lead: refused.length ? refused[0].reason : !toPrepare.length && !held.length ? b("Every document is in and checked. Review what you sign: the values and the documents as filed.", "Все документы получены и проверены. Проверьте то, что подписываете: сведения и документы в том виде, в каком они поданы.")

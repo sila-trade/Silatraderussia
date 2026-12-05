@@ -3,6 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { resetEnv } from "@core/env";
 import { approveBlockers, refusals } from "@core/procedure";
 import { declarationCard } from "@core/declaration-card";
+import { isLicensed } from "@core/roles";
 import { seed } from "@core/seed";
 import type { Shipment, State } from "@core/types";
 import { viewFor } from "@core/view";
@@ -70,5 +71,20 @@ describe("a document out for correction, at the broker's approval", () => {
     // (and the document is said once, by what holds it: never flagged beside it as differing from the others)
     expect(sign.flagged.map((x) => x.ru).join(" ")).not.toMatch(/расходится с другими документами|It is on another file|находится в другом досье/);
     expect(v.shipments.find((x) => x.id === ID)!.checks.find((c) => c.key === "duplicate")?.reused).toEqual([]);
+  });
+
+  // a refusal before the declaration is prepared holds the one-go signing as well: its button is off, the refusal said
+  // above it (LB-09: the button was live over a refusal the server then gave)
+  it("a refusal before preparing turns the signing off, with its reason", () => {
+    const f = file("SF-26-0416");
+    expect(f.declaration.state).toBe("not_ready");
+    const signer = Object.values(st.people).find((p) => p.org === f.broker && !p.left && isLicensed(p))!;
+    const a = { org: f.broker!, person: signer.id };
+    f.cancelled = { at: AT, by: "p-akuznetsov", reason: { en: "Order withdrawn" } } as never;
+    const c = declarationCard(st, f, a), sign = c.sign!;
+    // (nothing held at the approval, which isn't reached: the refusal is the preparing's)
+    expect(c.data.held).toEqual([]);
+    expect(sign.blocked).toBe(true);
+    expect(sign.lead.en).toMatch(/cancel/i);
   });
 });
