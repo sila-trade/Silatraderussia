@@ -80,10 +80,12 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
   // the goods the declaration states: the file's lines (of an invoice shipped in parts, the part this file carries)
   const inv = docOf(st, s, "INV"), shipped = shippedInvoice(st, s) ?? inv, lines = inv?.lines?.length ? goodsLines(st, s) : [], est = sheetDuty(st, s);
   v.space(10);
+  // (the heading starts the page its table starts on: DR-10, "Товары" at the foot of page 2, its table on page 3)
+  v.keep(80);
   v.text(say(PDF_UI.items), { size: 12, font: f.b, gap: 2 });
   // the same columns as the sheet's items: origin, then the rate and Sila's duty estimate
-  const ic = [{ h: say(PDF_UI.itemNo), x: M, w: 12 }, { h: say(PDF_UI.description), x: M + 14, w: 84 }, { h: say(PDF_UI.hsCode), x: M + 100, w: 60 }, { h: say(PDF_UI.origin), x: M + 162, w: 26 }, { h: say(PDF_UI.packages), x: M + 190, w: 22 }, { h: say(PDF_UI.quantity), x: M + 214, w: 54 },
-    { h: say(PDF_UI.netKg), x: M + 270, w: 40 }, { h: say(PDF_UI.grossKg), x: M + 312, w: 40 }, { h: said(msg("pdf.valueIn", { currency: { code: inv?.currency ?? "-" } })), x: M + 354, w: 52 }, { h: say(PDF_UI.rate), x: M + 408, w: 34 }, { h: said(msg("pdf.dutyIn", { currency: { code: HOME.currency.code } })), x: M + 444, w: A4.w - 2 * M - 444 }];
+  const ic = ITEM_COLUMNS.map((c, i) => ({ ...c, h: [say(PDF_UI.itemNo), say(PDF_UI.description), say(PDF_UI.hsCode), say(PDF_UI.origin), say(PDF_UI.packages), say(PDF_UI.quantity), say(PDF_UI.netKg), say(PDF_UI.grossKg),
+    said(msg("pdf.valueIn", { currency: { code: inv?.currency ?? "-" } })), say(PDF_UI.rate), said(msg("pdf.dutyIn", { currency: { code: HOME.currency.code } }))][i] }));
   // under the invoiced quantity, the quantity in the tariff code's unit when it is counted another way and not by weight (filing.ts)
   const packed = packedLines(st, s, lines);
   const qty = (l: Line, i: number) => { const q = tariffQty(l, packed.lines[i]); return `${num(l.qty)} ${unitIn(l.unit, HOME.language)}${q && q.unit.en !== "kg" && q.qty !== l.qty ? `\n= ${num(q.qty)} ${say(tariffUnitWord(q.qty, q.unit))}` : ""}`; };
@@ -103,6 +105,14 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
 }
 
 /** The whole package as one PDF, for the file's current check report. */
+/**
+ * The goods table's columns, left to right: number, description, code, origin, packages, quantity, net, gross, value,
+ * rate, duty. The number holds three digits (a declaration has up to 999 items) and the packages a total such as
+ * "299 700" on one line (DR-10: "29" over "1").
+ */
+export const ITEM_COLUMNS = [{ x: M, w: 18 }, { x: M + 20, w: 76 }, { x: M + 98, w: 58 }, { x: M + 158, w: 22 }, { x: M + 182, w: 36 }, { x: M + 220, w: 50 },
+  { x: M + 272, w: 38 }, { x: M + 312, w: 40 }, { x: M + 354, w: 52 }, { x: M + 408, w: 34 }, { x: M + 444, w: A4.w - 2 * M - 444 }];
+
 export async function filingPdf(st: State, s: Shipment, broker: Org, bytes: Bytes, publicUrl: string, seal: Seal | null = null): Promise<{ bytes: Uint8Array; pages: number; report: string }> {
   const docs = filingDocs(st, s);
   const report = reportIdOf(s);

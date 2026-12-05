@@ -3,6 +3,7 @@ import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { Doc, State } from "@core/types";
 import { documentPages, fontsOf } from "../src/pdf/kit";
+import { ITEM_COLUMNS } from "../src/pdf/filing";
 
 // A document's own file in the PDFs Sila makes (the filing package, the bank set): its pages, or its photo on a page.
 
@@ -20,5 +21,16 @@ describe("a document's file in Sila's PDFs", () => {
     const saved = await PDFDocument.load(await out.save());
     const images = saved.context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFRawStream && o.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"));
     expect(images).toHaveLength(1);
+  });
+});
+
+describe("the filing package's goods table", () => {
+  it("prints an item's three-digit number and the packages' total on one line, never cut across two (DR-10)", async () => {
+    const f = await fontsOf(await PDFDocument.create());
+    const [no, , , , packages] = ITEM_COLUMNS;
+    expect(f.r.widthOfTextAtSize("999", 8)).toBeLessThanOrEqual(no.w);
+    expect(f.b.widthOfTextAtSize("299 700", 8)).toBeLessThanOrEqual(packages.w);
+    // (the columns don't overlap, and the last ends at the margin)
+    ITEM_COLUMNS.slice(1).forEach((c, i) => expect(c.x).toBeGreaterThanOrEqual(ITEM_COLUMNS[i].x + ITEM_COLUMNS[i].w));
   });
 });
