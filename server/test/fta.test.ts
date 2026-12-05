@@ -267,6 +267,21 @@ describe("the claim, proof by proof (each agreement's rules of origin)", () => {
 });
 
 describe("watched for changes (the regulation watcher)", () => {
+  it("each regime carries the day it was last checked against its texts, each of them watched since, and the CIS treaty's parties too (CW-10)", () => {
+    const corpus = (id: string) => JSON.parse(readFileSync(new URL(`../../web/public/law/${id}.json`, import.meta.url), "utf8")) as { source: { read: string } };
+    for (const [cc, p] of Object.entries(FTA_PROOF)) {
+      expect(p.revised, cc).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      for (const c of p.cite.rates) {
+        // (read from the corpus no later than the regime's check, and watched at its source)
+        expect(corpus(c.law).source.read <= p.revised, `${cc} ${c.law}`).toBe(true);
+        expect(SOURCES.some((x) => x.id === `law:${c.law}`), `${cc} ${c.law}`).toBe(true);
+      }
+    }
+    // Moldova's: whether it is still a party to the CIS free trade area, as the CIS's register lists the treaty's parties
+    expect(SOURCES.find((x) => x.id === "cis-fta-2011-parties")).toMatchObject({ kind: "file", url: "https://cis.minsk.by/reestrv2/api/v1/document/3183" });
+    expect(SOURCES.find((x) => x.id === "cis-fta-2011-parties")?.rules).toContain("O-COO-MD");
+  });
+
   it("reads each agreement's page of rates, with the names of its decision's and list's files, and the decisions and agreements themselves", () => {
     for (const cc of ["VN", "IR", "RS", "MN", "AE"]) {
       const s = SOURCES.find((x) => x.id === `eec-fta-${cc.toLowerCase()}`)!;
