@@ -59,7 +59,9 @@ describe("one multimodal bill from origin", () => {
     expect(bankDocsFor(file(lc))).not.toContain("CMR");
   });
   it("comes with its sailing: the form asks the arrival the file takes it only with (audit K1, 9 Nov)", () => {
-    // opened as the wizard opens it, with no dates: they come with the booking and the transport document
+    // opened as the wizard opens it, with no dates: they come with the booking and the transport document (the clock
+    // between the sailing and the arrival: a supplier never gives an arrival already come, QA WL-04)
+    setEnv({ fabricate: false, now: () => Date.parse("2026-11-20T09:00:00.000Z") });
     const id = open({ etd: undefined, eta: undefined });
     const fbl = item(id, "FBL")!, ningbo = { org: "ningbo", person: "p-chen" };
     const doc = { number: "FBL-26-0911", date: "2026-11-09", consignee: "gorizont", vessel: "Orient Star", voyage: "2611W", plate: "33 TR 417", grossKg: 13600, packages: 400 };

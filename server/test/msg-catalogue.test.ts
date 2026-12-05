@@ -317,7 +317,6 @@ describe("every count from the catalogue", () => {
       ["bank.collectionStepsWords.9", "regulation.triggerText.2", "act.askBroker.2"],
       ["bank.presentationAnswerWords.5", "ebl.eblHolderWords.14"],
       ["bank.presentSetWords.9", "bank.presentSetWords.10"],
-      ["engine.termsCheck.2", "engine.originCheck.2"],
       ["watch.removeCountryWords.1", "watch.removeCodeWords.1"],
       ["guide.guideItemLine.4", "broker.dueWords.1"],
     ];

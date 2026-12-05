@@ -40,6 +40,7 @@ export const WENT_AHEAD = {
   "bank:permit": { name: () => msg("wentAhead.creditAsked", { type: { docType: "LC" } }), audience: "applicant" },
   "bank:present": { name: () => msg("wentAhead.presented"), audience: "banks" },
   "bank:received": { name: () => msg("wentAhead.received"), audience: "banks" },
+  "bank:late": { name: () => msg("wentAhead.lateRefusal"), audience: "banks" },
   "bank:maturity": { name: (_w, s) => actName(s, "accepted"), audience: "banks", withAct: true },
   // (the declaration is the importer's side's and customs': the seller and the carrier never read it, view.ts seesGovSide)
   prepare: { name: () => msg("wentAhead.prepared"), audience: "gov" },

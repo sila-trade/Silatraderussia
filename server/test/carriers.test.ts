@@ -108,7 +108,7 @@ describe("the agent at arrival", () => {
   });
 
   it("nor for a forwarder's own air waybill: the terminal releases the goods, not the forwarder", () => {
-    const id = open({ mode: "air", post: "airport", billKind: undefined });
+    const id = open({ mode: "air", post: "airport", billKind: undefined, incoterm: "FCA" });
     expect(file(id).agent).toBeUndefined();
     expect(file(id).checklist.some((i) => i.type === "DO")).toBe(false);
   });

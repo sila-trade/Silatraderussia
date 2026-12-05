@@ -31,7 +31,7 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** A file for these goods, cleared by the importer's broker and shared with customs, its documents going out as they come in (the importer's consent). */
 const open = (codes: string[], x: { post?: string; mode?: "sea" | "air" | "land"; etd?: number; eta?: number } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: x.mode ?? "sea", country: "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg",
+  const id = COMMANDS.createShipment(st, imp, { mode: x.mode ?? "sea", country: "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: (x.mode ?? "sea") === "sea" ? "CFR Saint Petersburg" : "CPT Saint Petersburg",
     codes, payment: "open", ...((x.mode ?? "sea") === "sea" ? { billKind: "paper" as const } : {}), etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "tpartner" }) as string;
   // the broker takes it on, and with it the file is shared with customs
   const s = file(id);

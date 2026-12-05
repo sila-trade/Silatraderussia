@@ -99,7 +99,12 @@ function today(text: string, from: number) {
     if (Number.isNaN(ms)) return all;
     const x = new Date(ms + days * DAY).toISOString();
     return `"${t ? x : x.slice(0, 10)}"`;
-  });
+  })
+    // (and a declaration's number, whose middle part is its registration date, ДДММГГ: QA WL-01, WL-02)
+    .replace(/\b(\d{8})\/(\d{2})(\d{2})(\d{2})\/(\d{7})\b/g, (_all, post: string, dd: string, mm: string, yy: string, no: string) => {
+      const x = new Date(Date.UTC(2000 + Number(yy), Number(mm) - 1, Number(dd)) + days * DAY);
+      return `${post}/${String(x.getUTCDate()).padStart(2, "0")}${String(x.getUTCMonth() + 1).padStart(2, "0")}${String(x.getUTCFullYear() % 100).padStart(2, "0")}/${no}`;
+    });
   return { text: moved, at: from + days * DAY };
 }
 /** an invitation's link carries the token the server makes for it (core/hooks.ts companyInvite), not the rules' stand-in */
