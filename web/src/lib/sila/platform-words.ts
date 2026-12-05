@@ -9,7 +9,9 @@ import { type Bi, ruOf } from "../i18n";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** How the server sends e-mail, as /api/admin/mail reports it. */
-export type MailStatus = { transport: string; gmail?: { ready: boolean; account: { email: string; at: string } | null }; replyTo: string | null; counts: Record<string, number>; lastError: string | null };
+export type MailStatus = { transport: string; gmail?: { ready: boolean; account: { email: string; at: string } | null;
+  /** another account an admin connected, waiting for a second admin (`mine`: the reader connected it) */
+  proposed?: { email: string; at: string; mine: boolean } | null }; replyTo: string | null; counts: Record<string, number>; lastError: string | null };
 /** One e-mail of the outbox, as /api/admin/mail/recent reports it. */
 export type SentMail = { id: number; status: string; at: string; sent: string | null; to: string | null; subject: string | null; error: string | null; held?: string; seen?: true; into?: number; together?: number; example?: true; text?: string };
 /** The public chain, as /api/admin/chain reports it (docs/adr/0022). */
@@ -38,6 +40,8 @@ export function mailCountsWords(m: MailStatus): Bi {
 /** When the sending account was connected. */
 export const mailConnectedOnWords = (at: string): Bi => fragment(msg("platform.mailConnectedOnWords.1", { at: { date: at } }));
 /** Back from Google's page with the account connected: Sila sends from it now, the waiting ones first. */
+/** Another account to send from, waiting for a second admin of Sila (QA SEC-12). */
+export const mailProposedWords = (email: string): Bi => renderBi(msg("platform.mailProposed", { email: { code: email } }));
 export const mailConnectedWords = (m: MailStatus): Bi => {
   const email = m.gmail?.account?.email ?? "", waiting = mailWaiting(m);
   return renderBi(msg("platform.mailConnectedWords.1", { email: { code: `${email}` }, waiting: { code: `${waiting}` } }));

@@ -183,6 +183,8 @@ export const L_SUGGESTIONS_UI = {
 } as const;
 
 export const L_PLATFORM_UI = {
+  // (QA SEC-12: another admin's account, approved by a second admin)
+  approve: b("Approve", "Одобрить"),
   connectAnother: b("Connect another", "Подключить еще"),
   connectGmail: b("Connect Gmail", "Подключить Gmail"),
   eMail: b("E-mail", "Электронная почта"),

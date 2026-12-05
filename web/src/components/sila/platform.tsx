@@ -10,7 +10,7 @@ import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { PENDING } from "@/lib/sila/connections";
 import { checkLabel } from "@/lib/sila/monitoring";
-import { chainCountsWords, chainKeysWords, chainRefusedWords, chainStateWords, chainSums, type ChainStatus, mailConnectedOnWords, mailConnectedWords, mailCountsWords, mailSendsWords, type MailStatus, mailStatusWords, mailTextGoneWords, mailWaiting, type SentMail, sourcesOnTimeWords } from "@/lib/sila/platform-words";
+import { chainCountsWords, chainKeysWords, chainRefusedWords, chainStateWords, chainSums, type ChainStatus, mailConnectedOnWords, mailConnectedWords, mailCountsWords, mailProposedWords, mailSendsWords, type MailStatus, mailStatusWords, mailTextGoneWords, mailWaiting, type SentMail, sourcesOnTimeWords } from "@/lib/sila/platform-words";
 import { L_PLATFORM_UI } from "@/lib/sila/library-ui";
 
 // What Sila does by itself, and whether it keeps up (the admin's platform health page): how its e-mail goes out, the
@@ -27,8 +27,9 @@ export function MailCard() {
     api<MailStatus>("GET", "/api/admin/mail").then(setM).catch(() => {});
   }, []);
   if (!LIVE || !m) return null;
-  const account = m.gmail?.account;
+  const account = m.gmail?.account, proposed = m.gmail?.proposed;
   const waiting = mailWaiting(m);
+  const approve = () => api<unknown>("POST", "/api/admin/gmail/approve").then(() => api<MailStatus>("GET", "/api/admin/mail")).then(setM).catch(() => {});
   return (
     <Card>
       <CardHeader title={say(L_PLATFORM_UI.eMail)}
@@ -39,6 +40,8 @@ export function MailCard() {
         {account && <span className="text-faint"> · {say(mailConnectedOnWords(account.at))}</span>}
         {m.lastError && waiting > 0 && !account && <div className="mt-1 text-bad">{m.lastError}</div>}
         {result === "connected" && account && <div role="status" className="mt-1 text-ok">{say(mailConnectedWords(m))}</div>}
+        {proposed && <div role="status" className="mt-1 text-warn">{say(mailProposedWords(proposed.email))}
+          {!proposed.mine && <button type="button" onClick={approve} className={cx(btn.secondary, "ms-2 px-2.5 py-1 text-[12px]")}>{say(L_PLATFORM_UI.approve)}</button>}</div>}
         {result === "refused" && <div role="alert" className="mt-1 text-bad">{say(L_PLATFORM_UI.googleSPageWasnT)}</div>}
         {result === "failed" && <div role="alert" className="mt-1 text-bad">{say(L_PLATFORM_UI.googleDidnTAcceptThe)}</div>}
         <div className="mt-2"><More show={say(L_PLATFORM_UI.showRecentEMails)} hide={say(L_PLATFORM_UI.hideRecentEMails)}><RecentMail /></More></div>

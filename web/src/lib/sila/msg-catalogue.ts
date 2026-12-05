@@ -2695,6 +2695,7 @@ export const MESSAGES = {
   "platform.mailSendsWords.1": { en: "Sent from {email}{replyTo, select, none {} other {; replies to {replyTo}}}.", ru: "Отправлено с {email}{replyTo, select, none {} other {; ответы на {replyTo}}}.", p: { email: "code", replyTo: "code" } },
   "platform.mailSendsWords.2": { en: "Sent through {transport}.", ru: "Отправлено через {transport}.", p: { transport: "code" }, moved: true },
   "platform.mailCountsWords.1": { en: "{sent} sent · {waiting} waiting{more}", ru: "Отправлено: {sent} · ожидают: {waiting}{more}", p: { sent: "code", waiting: "code", more: "text" }, moved: true },
+  "platform.mailProposed": { en: "Sending from {email} waits for another admin of Sila to approve it.", ru: "Отправка с адреса {email} ждет одобрения другого администратора Sila.", p: { email: "code" } },
   "platform.mailConnectedOnWords.1": { en: "connected {at}", ru: "подключено {at}", p: { at: "date" } },
   "platform.mailConnectedWords.1": { en: "Connected: Sila now sends from {email}, starting with the {waiting} waiting.", ru: "Подключено: теперь Sila отправляет с {email}, начиная с ожидающих ({waiting}).", p: { email: "code", waiting: "code" }, moved: true },
   "platform.mailStatusWords.1": { en: "Sent in one e-mail with #{into}", ru: "Отправлено одним письмом вместе с #{into}", p: { into: "code" }, moved: true },

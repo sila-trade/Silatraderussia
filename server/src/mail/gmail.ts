@@ -3,6 +3,7 @@ import MailComposer from "nodemailer/lib/mail-composer";
 import type { Pool, PoolClient } from "pg";
 import type { Config } from "../config";
 import { Later, laterUntil, sendOnce } from "./once";
+import { HttpError } from "../core/http-error";
 
 // Sila's e-mail through a Gmail account, over Gmail's HTTPS API (Render's free plan blocks outbound SMTP). Sila's admin
 // connects the account once, on Google's consent page; the refresh token Google hands back is kept in `settings`,
@@ -10,6 +11,8 @@ import { Later, laterUntil, sendOnce } from "./once";
 // account under Sila's name; replies go to MAIL_REPLY_TO.
 
 const KEY = "gmail";
+/** another account than the one Sila sends from, connected by one admin, waiting for another's approval (QA SEC-12) */
+const PROPOSED = "gmail_proposed";
 const SCOPES = ["openid", "email", "https://www.googleapis.com/auth/gmail.send"];
 type Q = Pool | PoolClient;
 export type GmailLink = { email: string; at: string };
@@ -73,7 +76,7 @@ export function consentUrl(c: Config, state: string) {
 }
 
 /** The code from the consent page, for the account's refresh token; kept encrypted with the address it is for. */
-export async function connectGmail(q: Q, c: Config, code: string): Promise<GmailLink> {
+export async function connectGmail(q: Q, c: Config, code: string, by = ""): Promise<GmailLink & { proposed?: true }> {
   const r = await fetch(`${c.GOOGLE_TOKEN_BASE.replace(/\/$/, "")}/token`, {
     method: "POST", signal: AbortSignal.timeout(20_000), headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ code, client_id: c.GMAIL_CLIENT_ID ?? "", client_secret: c.GMAIL_CLIENT_SECRET ?? "", redirect_uri: redirectUri(c), grant_type: "authorization_code" }),
@@ -84,10 +87,34 @@ export async function connectGmail(q: Q, c: Config, code: string): Promise<Gmail
   const email = String((JSON.parse(Buffer.from(t.id_token.split(".")[1], "base64url").toString("utf8")) as { email?: string }).email ?? "");
   if (!email) throw new Error("Google didn't say which account it was");
   const at = new Date().toISOString();
+  // another account than the one Sila sends from: kept, encrypted, until a second admin of Sila approves it (QA SEC-12:
+  // one admin alone could have Sila's e-mail, its sign-in links among it, sent from a mailbox of theirs)
+  const now = await gmailLink(q);
+  if (now && now.email.toLowerCase() !== email.toLowerCase()) {
+    await q.query("insert into settings (key, value, updated_at) values ($1, $2, now()) on conflict (key) do update set value = excluded.value, updated_at = now()", [PROPOSED, { email, at, by, token: lock(c, t.refresh_token) }]);
+    return { email, at, proposed: true };
+  }
   await q.query("insert into settings (key, value, updated_at) values ($1, $2, now()) on conflict (key) do update set value = excluded.value, updated_at = now()", [KEY, { email, at, token: lock(c, t.refresh_token) }]);
   access = null;
   // e-mail that gave up earlier stays given up: connecting an account sends only what is still fresh (outbox.ts)
   return { email, at };
+}
+
+/** The account another admin connected to send from instead, waiting for approval; null when none waits. */
+export async function gmailProposed(q: Q): Promise<{ email: string; at: string; by: string } | null> {
+  const r = (await q.query<{ value: { email: string; at: string; by: string } }>("select value from settings where key = $1", [PROPOSED])).rows[0];
+  return r ? { email: r.value.email, at: r.value.at, by: r.value.by } : null;
+}
+
+/** A second admin of Sila approves the account another connected: Sila sends from it from now on. */
+export async function approveGmail(q: Q, _c: Config, by: string): Promise<GmailLink> {
+  const r = (await q.query<{ value: { email: string; at: string; by: string; token: unknown } }>("select value from settings where key = $1", [PROPOSED])).rows[0];
+  if (!r) throw new HttpError(404, "nothing_proposed", "No other account waits for approval");
+  if (!r.value.by || r.value.by === by) throw new HttpError(403, "second_admin_needed", "Another admin of Sila approves it, not the one who connected it");
+  await q.query("insert into settings (key, value, updated_at) values ($1, $2, now()) on conflict (key) do update set value = excluded.value, updated_at = now()", [KEY, { email: r.value.email, at: new Date().toISOString(), token: r.value.token }]);
+  await q.query("delete from settings where key = $1", [PROPOSED]);
+  access = null;
+  return { email: r.value.email, at: r.value.at };
 }
 
 let access: { token: string; until: number } | null = null;
