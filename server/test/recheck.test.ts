@@ -3,6 +3,7 @@ import type { Pool } from "pg";
 import { resetEnv } from "@core/env";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
+import { NOT_DONE } from "../src/core/projection";
 import { checkLedger } from "../src/ledger/check";
 import { recheckOpenFiles } from "../src/ops/papers";
 import { freshDb } from "./db";
@@ -30,6 +31,17 @@ describe("checks on live files after a release", () => {
     const after = (await pool.query<{ data: { checks: { detail: { en: string } }[] } }>("select data from shipments where id = $1", [row.id])).rows[0].data;
     expect(after.checks[0].detail.en).toBe(now);
     expect(await recheckOpenFiles(pool)).toBe(0);
+    // a page of files at a time, each page its own command, until a stop (AR-05, PP-09)
+    const runs = async () => (await pool.query<{ n: number }>("select count(*)::int as n from commands where id like 'system:recheck-files:%'")).rows[0].n;
+    const live = (await pool.query<{ n: number }>(`select count(*)::int as n from shipments where ${NOT_DONE}`)).rows[0].n;
+    expect(live).toBeGreaterThan(1);
+    await pool.query("update shipments set data = jsonb_set(data, '{checks,0,detail,en}', '\"worded by an older release\"') where id = $1", [row.id]);
+    let before = await runs();
+    expect(await recheckOpenFiles(pool, 1)).toBe(1);
+    expect(await runs()).toBe(before + live);
+    before = await runs();
+    expect(await recheckOpenFiles(pool, 1, () => true)).toBe(0);
+    expect(await runs()).toBe(before);
     expect((await checkLedger(pool)).problems).toEqual([]);
   });
 });
