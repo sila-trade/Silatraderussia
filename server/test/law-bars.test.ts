@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { plainError, runChecks } from "@core/engine";
+import { docOf, plainError, runChecks } from "@core/engine";
 import { EMBARGO_TO, UNFRIENDLY_COUNTRIES } from "@core/regulation/lists";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +10,7 @@ import { viewFor } from "@core/view";
 import { resetEnv } from "@core/env";
 import { meets } from "@core/regulation";
 import { seed } from "@core/seed";
-import type { Measure, State } from "@core/types";
+import type { Doc, Measure, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // What Russia's and the EAEU's law bars on a file's goods: the bans and restrictions of the EAEU's single list
@@ -53,6 +53,16 @@ describe("the food embargo", () => {
     expect(c.detail.ru).not.toMatch(/продление не сверено/);
     // no document states the origin yet: the importer entered it, so correcting the file lifts it, not a supplier's document
     expect(c.bars?.ru).toMatch(/исправление ошибочно указанной в досье страны происхождения/);
+    // an invoice in that states a permitted origin, the file's own line the barred one: still the file to correct; the
+    // invoice stating the barred origin: the supplier's corrected document
+    const s0 = file(nl), inv = { id: "inv-nl", type: "INV", number: "X-1", issuer: s0.exporter, submittedBy: s0.exporter, person: "", at: AT, version: 1, fingerprint: "", source: "link", date: AT,
+      lines: [{ ...s0.lines[0]!, origin: "TR" }] } as unknown as Doc;
+    st.docs[inv.id] = inv;
+    s0.checklist.find((i) => i.type === "INV")!.doc = inv.id;
+    expect(docOf(st, s0, "INV")?.id).toBe(inv.id);
+    expect(check(nl, "origin")?.bars?.ru).toMatch(/в досье страны происхождения/);
+    inv.lines![0]!.origin = "NL";
+    expect(check(nl, "origin")?.bars?.ru).toMatch(/исправленный поставщиком документ/);
     // a line's own origin decides, not the file's country: a Chinese file with a Dutch cheese line, and a German file of fans
     // with Swiss cheese
     const cn = open(["0406901300", "8414510000"], "CN");

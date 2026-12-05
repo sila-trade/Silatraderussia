@@ -2552,10 +2552,10 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
   const label = coo || owed ? b("Origin agrees and is certified", "Происхождение совпадает и подтверждено сертификатом") : b("Origin agrees", "Происхождение совпадает");
   const file = originFile(s, inv);
   const stated = [...file, ...(inv?.lines ?? []), ...(coo?.lines ?? [])];
-  const origins = new Set(stated.map((l) => l.origin));
   // (every good of a barred origin; or goods by their code and their own origin, line by line: the food embargo. The file
   // stays open, its declaration not approved past the bar: plainError; the owner, RC-01 and RC-03)
-  const barred = BARRED_ORIGINS.find((x) => x.countries.some((c) => origins.has(c)))?.r ?? BARS_BY_ORIGIN.find((r) => stated.some((l) => lineMeets(r, l, s)));
+  const bars = (lines: typeof stated) => BARRED_ORIGINS.find((x) => x.countries.some((c) => lines.some((l) => l.origin === c)))?.r ?? BARS_BY_ORIGIN.find((r) => lines.some((l) => lineMeets(r, l, s)));
+  const barred = bars(stated);
   if (barred) {
     const what = { text: barred.what }, cite = { text: citeText(barred.cite) };
     // (past the day its decree sets, a ban stands until its extension is checked: the owner, RC-02)
@@ -2564,7 +2564,7 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
     // (before any document states the origin, it is the file's own, as the importer entered it: the file's action is to
     // correct its details, never to wait for a supplier's document that isn't there; the walk of a Dutch cheese)
     return { key: "origin", label, state: "fail", docs: [], detail: fragment(detail),
-      bars: inv || coo ? b("Only a document that states the origin wrongly, corrected by the supplier, lifts it.", "Снять это замечание может только исправленный поставщиком документ о происхождении.")
+      bars: bars([...(inv?.lines ?? []), ...(coo?.lines ?? [])]) ? b("Only a document that states the origin wrongly, corrected by the supplier, lifts it.", "Снять это замечание может только исправленный поставщиком документ о происхождении.")
         : b("Only correcting an origin entered wrongly on the file lifts it.", "Снять это замечание может только исправление ошибочно указанной в досье страны происхождения.") };
   }
   if (!inv || owed) return { key: "origin", label, state: "pending", docs: [],
