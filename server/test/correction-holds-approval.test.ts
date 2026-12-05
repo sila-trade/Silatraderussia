@@ -2,8 +2,10 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { resetEnv } from "@core/env";
 import { approveBlockers, refusals } from "@core/procedure";
+import { declarationCard } from "@core/declaration-card";
 import { seed } from "@core/seed";
 import type { Shipment, State } from "@core/types";
+import { viewFor } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // A document the declaration is made from that a person sent back for correction holds the broker's approval until the
@@ -48,5 +50,22 @@ describe("a document out for correction, at the broker's approval", () => {
     expect(all.map((b) => b.code)).not.toContain("correction_open");
     expect(all.find((b) => b.code === "flagged")?.reason.en).toMatch(/The weights differ from the packing list\. Sila asked .+ for a corrected commercial invoice/);
     expect(refusals(all).some((b) => b.code === "flagged")).toBe(false);
+  });
+
+  // the broker's sheet reads the signing from its own view of the file: a plain error on a document the importer hasn't
+  // sent it yet is the server's refusal all the same, so the sheet holds the signing and says why, never "every document
+  // is in and checked" over a refusal (LB-09: an invoice already on another file, flagged before it was sent on)
+  it("a plain error on a document the broker isn't sent yet holds the signing on its sheet too, with the true reason", () => {
+    const f = file(ID), inv = invoice(f), doc = inv.doc!;
+    for (const r of f.releases ?? []) r.docs = r.docs.filter((d) => d !== doc);
+    f.checks.push({ key: "duplicate", label: { en: "Documents not used on another file" }, state: "fail", detail: { en: "The commercial invoice is already on SF-26-01003", ru: "Коммерческий инвойс уже есть в досье SF-26-01003" }, docs: [doc], reused: [doc] });
+    inv.state = "needs_correction"; inv.reason = { en: "It is on another file" };
+    const a = actorOf(f.broker!), server = refusals(approveBlockers(st, f, a));
+    expect(server.some((b) => b.code === "plain_error")).toBe(true);
+    const v = viewFor(st, f.broker!), vf = v.shipments.find((x) => x.id === ID)!;
+    expect(refusals(approveBlockers(v, vf, a)).map((b) => b.code)).toEqual(server.map((b) => b.code));
+    const sign = declarationCard(v, vf, a).sign!;
+    expect(sign.held.map((x) => x.ru).join(" ")).toMatch(/уже есть в досье SF-26-01003/);
+    expect(sign.lead.ru).not.toMatch(/^Все документы получены и проверены/);
   });
 });

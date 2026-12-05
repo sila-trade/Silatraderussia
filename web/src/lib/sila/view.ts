@@ -2,7 +2,7 @@ import { CARRIAGE_TYPES, isBill } from "./catalog";
 import { stepOrderOf } from "./process";
 import { agencyDue, bodyOf, forAgency } from "./agency";
 import { authority } from "./law";
-import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOnly, fileParties, fromFiling, gateOf, importersAsk, inAsk, isAsk, isDeclared, isOpen, isReleased, issuerOf, owedBy, partiesOf, RELEASED_BY, strangersOn, UNNAMED_AGENT } from "./engine";
+import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOnly, fileParties, fromFiling, gateOf, importersAsk, inAsk, isAsk, isDeclared, isOpen, isReleased, issuerOf, owedBy, partiesOf, plainError, RELEASED_BY, strangersOn, UNNAMED_AGENT } from "./engine";
 import { answersFor, CUSTOMS, govNeeds, govSkips, isGov } from "./gov";
 import { valuationUses } from "./value";
 import { clock } from "./env";
@@ -690,7 +690,9 @@ function releasedTo(st: State, org: string): State {
         // (nor a check that names a supplier it is a stranger to, or that one's forwarder: the issuers check names who
         // added a document for whom; the file's review, 9 November)
         .filter((c) => !apartNames.some((n) => c.detail.en.includes(n)))
-        .flatMap((c) => (c.docs.every(ok) ? [c] : c.key === CHECK.issuer ? [{ ...c, docs: c.docs.filter(ok) }] : [])),
+        // (nor a plain error that holds the broker's signing, on a document the importer hasn't sent it yet: the sheet says
+        // why the server refuses it, never "every document is in and checked" over the refusal, LB-09)
+        .flatMap((c) => (c.docs.every(ok) ? [c] : c.key === CHECK.issuer || (broker && plainError(c)) ? [{ ...c, docs: c.docs.filter(ok) }] : [])),
       lines: (ownLines?.length ? ownLines : goodsSeen(s, !(invoice && hide.has(invoice))).lines).map((l) => (only ? { ...l, unitPrice: 0, value: 0 } : l)),
       // (a supplier of several: the lines the file opened with are its own too, never another supplier's codes; D252)
       opened: ownLines?.length && s.opened ? ownLines : s.opened,
