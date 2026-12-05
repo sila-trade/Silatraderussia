@@ -19,7 +19,7 @@ import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
 import { PERIODS } from "./periods";
 import { VET_POSTS } from "./desk";
-import { LIVE_ANIMALS, VEHICLES } from "./regulation/lists";
+import { LIVE_ANIMALS, UNFRIENDLY, VEHICLES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
@@ -1453,7 +1453,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1551,6 +1551,13 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   // 2b. what the law bars on these goods beyond the tariff's own marks: a vehicle's age, from the invoice's year of
   //     manufacture; a bar that turns on what Sila can't read from the file, as a condition every party sees
   checks.push(...lawBars(st, s));
+  // 2c. a letter of credit or a collection through the seller's bank (its own, else the seller's country) in a country on
+  //     Распоряжение № 430-р: not barred, the banks decide; the file says the sanctions risk (CW-08)
+  {
+    const c = throughBanks(s) ? st.orgs[s.sellerBank ?? ""]?.country ?? st.orgs[s.exporter]?.country : undefined;
+    if (c && UNFRIENDLY.includes(c)) checks.push({ key: "banks", label: b("Payment through the banks", "Оплата через банки"), state: "warn", docs: [],
+      detail: renderBi(msg("engine.banks.unfriendly", { country: { text: COUNTRY[c] ?? b(c) } })) });
+  }
   // 3. invoice arithmetic: each invoice adds up on its own (a transport document covering several invoices: each of them),
   //    to the currency's smallest unit: a line's quantity times its price rounds to its amount, and the amounts make the
   //    total (the owner, 28 October)

@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { plainError, runChecks } from "@core/engine";
-import { EMBARGO_TO } from "@core/regulation/lists";
+import { EMBARGO_TO, UNFRIENDLY } from "@core/regulation/lists";
 import fs from "node:fs";
 import path from "node:path";
 import { planFor } from "@core/plan";
@@ -69,6 +69,25 @@ describe("the food embargo", () => {
     const law = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-pp-778-2014.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
     const d1 = law.provisions.find((p) => p.id === "D1")!.text.ru;
     expect(d1).toContain(`по ${new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(EMBARGO_TO))}`);
+  });
+});
+
+describe("a payment through the banks of a country on Распоряжение № 430-р", () => {
+  it("is the banks' to make: the file says the sanctions risk, as a warning, and bars nothing (CW-08)", () => {
+    // a letter of credit with a German supplier: its bank is in a country on the list; a Chinese one's isn't
+    const de = open(["8414510000"], "DE");
+    Object.assign(file(de), { payment: "lc", exporter: "hansa" });
+    const c = check(de, "banks")!;
+    expect([c.state, c.detail.ru]).toEqual(["warn", expect.stringMatching(/Германия.*Распоряжени.* № 430-р/)]);
+    expect(check(open(["8414510000"]), "banks")).toBeUndefined();
+    Object.assign(file(de), { payment: "open" });
+    expect(check(de, "banks")).toBeUndefined();
+    // the list is the order's, as the corpus holds it
+    const law = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-rp-430-2022.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
+    const a1 = law.provisions.find((p) => p.id === "A1")!.text.ru;
+    for (const name of ["Австралия", "Великобритания", "Государства - члены Европейского союза", "Республика Корея", "Сингапур", "Соединенные Штаты Америки", "Тайвань (Китай)", "Япония"]) expect(a1).toContain(name);
+    expect(UNFRIENDLY).toEqual(expect.arrayContaining(["AU", "GB", "DE", "KR", "SG", "US", "TW", "JP", "CH", "UA"]));
+    expect(UNFRIENDLY).not.toContain("CN");
   });
 });
 

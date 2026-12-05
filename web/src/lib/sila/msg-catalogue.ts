@@ -1836,6 +1836,7 @@ export const MESSAGES = {
   "engine.creditCheck.3": { en: "invoice within {total}", ru: "сумма инвойса в пределах {total}", p: { total: "money" } },
   "engine.creditCheck.4": { en: "the invoice states credit {creditRef}, not {number}", ru: "в инвойсе указан аккредитив {creditRef}, а не {number}", p: { creditRef: "code", number: "code" } },
   "engine.creditCheck.5": { en: "states credit {number}", ru: "указан аккредитив {number}", p: { number: "code" } },
+  "engine.banks.unfriendly": { en: "The seller's bank is in {country}, on the list of Government Order 430-r: the payment through it carries a sanctions risk, and whether to make it is the banks' decision", ru: "Банк продавца находится в стране «{country}» из перечня Распоряжения Правительства РФ № 430-р: платеж через него несет санкционный риск, проводить ли его, решают банки", p: { country: "text" } },
   "engine.originWaitWords.1": { en: "Waiting for the invoice and the {c}", ru: "Ожидаются инвойс и {c}", p: { c: "text" } },
   "engine.originWaitWords.2": { en: "Waiting for the {c}", ru: "Ожидается {c}", p: { c: "text" } },
   "engine.originCheck.1": { en: "{what} ({cite})", ru: "{what} ({cite})", p: { what: "text", cite: "text" }, moved: true },
