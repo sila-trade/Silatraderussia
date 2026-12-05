@@ -971,6 +971,10 @@ export const MESSAGES = {
 "lead.planOf.700": { en: "Add the {doc} from {givenBy}", ru: "Добавьте документ «{doc}» (выдает {givenBy})", p: { doc: "docType", givenBy: "text" }, moved: true },
   // (a certificate or declaration of conformity asked by the technical regulations' list rows: only where the goods are the
   // products a row names, which the importer answers row by row on its documents, engine.ts rowsAsking)
+  "filing.box44.line": { en: "{code} {number}{date, select, none {} other { of {on}}}{until, select, none {} other {, valid until {to}}}", ru: "{code} {number}{date, select, none {} other { ОТ {on}}}{until, select, none {} other {, срок действия до {to}}}",
+    p: { code: "code", number: "code", date: "key", on: "code", until: "key", to: "code" }, note: "A document on a line of box 44: its code in the classifier of kinds of documents (Решение КТС № 378, прил. 8), number, date and term (Решение КТС № 257, графа 44)." },
+  "filing.box44.noCode": { en: "{number}{date, select, none {} other { of {on}}}{until, select, none {} other {, valid until {to}}} · its code: not in Sila's classifier yet", ru: "{number}{date, select, none {} other { ОТ {on}}}{until, select, none {} other {, срок действия до {to}}} · код вида документа: в справочнике Sila пока нет",
+    p: { number: "code", date: "key", on: "code", until: "key", to: "code" }, note: "A document on a line of box 44 whose kind Sila's copy of the classifier (Решение КТС № 378, прил. 8) gives no code." },
   "filing.dutyUnweighed": { en: "Not worked out per item: the freight is shared by gross weight, and {gaps} isn't given", ru: "По товарам не рассчитана: фрахт распределяется по весу брутто, а {gaps} не указан", p: { gaps: "text" },
     note: "The duty estimate where an item has no gross weight to share the freight by (ТК ЕАЭС ст. 40; Решение Коллегии ЕЭК № 83)." },
   "filing.dutyAtLeast": { en: "At least {duty}: Sila can't work out the specific part of a line's rate", ru: "Не менее {duty}: специфическую составляющую ставки по позиции Sila рассчитать не может", p: { duty: "code" } },

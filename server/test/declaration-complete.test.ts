@@ -2,7 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
-import { box31, declarationGaps, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
+import { box31, box44, declarationGaps, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
+import { wcoDataset } from "@core/wco";
 import { approveBlockers } from "@core/procedure";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -114,5 +115,20 @@ describe("box 31", () => {
     expect(tnvedHint({ hs: "0304898000" })?.ru).toBe("Филе прочей рыбы, мороженое");
     // (a code the tariff doesn't hold has no name: the declaration's gap is its code)
     expect(tnvedHint({ hs: "1234567890" })).toBeUndefined();
+  });
+});
+
+describe("box 44", () => {
+  it("lists every document the declaration is made from, by its code in the classifier Sila's library holds, number and date (DOP-01, DT-08)", () => {
+    const lines = (id: string) => box44(st, file(id)).map((x) => `${x.doc.type}: ${x.line.ru}`);
+    // (the invoice and the transport document on lines of their own, with their codes)
+    expect(lines(ID)).toEqual(expect.arrayContaining(["INV: 04021 MSE/EX/26/0457 ОТ 25.09.2026", "CONTRACT: 03011 DA-MUM/26-0398 ОТ 25.09.2026", "AWB: 02017 229-41877301 ОТ 28.09.2026"]));
+    // (a kind the library's classifier holds no code for is listed all the same, said without one: never dropped)
+    expect(lines("SF-26-0389")).toEqual(expect.arrayContaining([expect.stringMatching(/^DOCONF: ЕАЭС N RU Д-TR\.РА01\.В\.58945\/26 ОТ 29\.09\.2026 · код вида документа: в справочнике Sila пока нет$/), expect.stringMatching(/^PHYTO: /), "CMR: 02015 TR-CMR-0098231 ОТ 30.09.2026"]));
+    // the declaration data take the same documents and codes, the permits among them
+    const extra = wcoDataset(st, file("SF-26-0389")).Declaration.AdditionalDocument;
+    expect(extra.map((d) => [d.ID, d.TypeCode])).toEqual(expect.arrayContaining([["TGS-26-11402", "04021"], ["ЕАЭС N RU Д-TR.РА01.В.58945/26", undefined]]));
+    // (the presentation sign after the code, once its source is in: a fixture sign here, the real one needs the Порядок's current text)
+    expect(box44(st, file(ID), () => "1")[0].line.ru).toBe("04021/1 MSE/EX/26/0457 ОТ 25.09.2026");
   });
 });

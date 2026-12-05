@@ -38,7 +38,8 @@ export function signableSheetFault(st: State, s: Shipment, v: State, seen: Shipm
   for (const [owner, doc] of newest) {
     const seller = st.orgs[owner];
     if (seller && !row("Exporter").includes(seller.name.en)) return `the broker can sign it, but its exporter reads "${row("Exporter")}", without ${seller.name.en}, whose invoice is on the file`;
-    if (doc.number && !row("Invoice number").includes(doc.number)) return `the broker can sign it, but its invoice number reads "${row("Invoice number")}", without ${doc.number}`;
+    // (each invoice on a line of box 44, DOP-01)
+    if (doc.number && !rows.some((r) => r.group === "documents" && r.v.includes(doc.number!))) return `the broker can sign it, but its box 44 lists no invoice ${doc.number}`;
   }
   return undefined;
 }

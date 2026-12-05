@@ -3,8 +3,8 @@ import { HOME } from "./home";
 import { ruOf } from "../i18n";
 import { nowIso } from "./env";
 import { docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } from "./engine";
-import { box31, marksDoc, packedLines, tariffQty } from "./filing";
-import type { Doc, DocType, Shipment, State } from "./types";
+import { box31, box44, box44Code, marksDoc, packedLines, tariffQty } from "./filing";
+import type { Doc, Shipment, State } from "./types";
 import { replacedIn, rowDocId } from "./rows";
 import { REC20 } from "./units";
 
@@ -15,10 +15,6 @@ import { REC20 } from "./units";
  * document's fingerprint and the checks) travels alongside. Nothing in it is filed: the broker still files in the customs system.
  */
 
-/** UN/EDIFACT document name codes (1001) for the documents a declaration cites. */
-const DOC_CODE: Partial<Record<DocType, string>> = {
-  INV: "380", PL: "271", COO: "861", BL: "705", EBL: "705", SWB: "710", AWB: "740", CMR: "730", EXPORTDECL: "830", PHYTO: "851",
-};
 /** UN/ECE Recommendation 19 transport mode codes. */
 const MODE: Record<Shipment["mode"], string> = { sea: "1", rail: "2", land: "3", air: "4" };
 
@@ -63,11 +59,11 @@ export function wcoDataset(st: State, s: Shipment) {
         Consignment: {
           ArrivalTransportMeans: { ModeCode: MODE[s.mode] },
           LoadingLocation: { Name: leavesFrom(s).en },
-          TransportContractDocument: tr ? { ID: tr.number, TypeCode: DOC_CODE[tr.type] } : undefined,
+          TransportContractDocument: tr ? { ID: tr.number, TypeCode: box44Code(s, tr) } : undefined,
           TransportEquipment: (s.refs.container ?? "").split(/,\s*/).filter(Boolean).map((id, i) => ({ SequenceNumeric: i + 1, ID: id.replace(/\s/g, "") })),
           GrossMassMeasure: { value: tr?.grossKg ?? pl?.grossKg ?? docOf(st, s, "WEIGHT")?.grossKg, unitCode: "KGM" },
         },
-        PreviousDocument: exported ? [{ ID: exported.number, TypeCode: DOC_CODE.EXPORTDECL, IssuingCountryCode: s.origin.from ?? s.origin.country }] : [],
+        PreviousDocument: exported ? [{ ID: exported.number, TypeCode: box44Code(s, exported), IssuingCountryCode: s.origin.from ?? s.origin.country }] : [],
         GovernmentAgencyGoodsItem: lines.map((l, i) => ({
           SequenceNumeric: i + 1,
           StatisticalValueAmount: { value: l.value, currencyID: inv?.currency ?? s.currency },
@@ -79,10 +75,11 @@ export function wcoDataset(st: State, s: Shipment) {
           },
           Origin: { CountryCode: l.origin, TypeCode: originGroup(l.origin) === "other" ? "1" : "2" },
           Packaging: [{ SequenceNumeric: 1, QuantityQuantity: packed.lines[i].packages, TypeCode: packed.lines[i].kind, MarksNumbersID: marksDoc(st, s)?.marks }],
-          AdditionalDocument: coo ? [{ ID: coo.number, TypeCode: DOC_CODE.COO, CategoryCode: coo.form === "general" ? "N" : "P" }] : [],
+          AdditionalDocument: coo ? [{ ID: coo.number, TypeCode: box44Code(s, coo), CategoryCode: coo.form === "general" ? "N" : "P" }] : [],
         })),
       },
-      AdditionalDocument: docs.filter((d) => DOC_CODE[d.type] && d.type !== "COO").map((d) => ({ ID: d.number, TypeCode: DOC_CODE[d.type], Name: docOn(s, d.type).en, EffectiveDateTime: d.date })),
+      // (box 44's documents, each by its code in the EAEU's classifier, the permits and certificates among them: DOP-01)
+      AdditionalDocument: box44(st, s).filter((x) => x.doc.type !== "COO").map((x) => ({ ID: x.doc.number, TypeCode: x.code, Name: docOn(s, x.doc.type).en, EffectiveDateTime: x.doc.date, ExpirationDateTime: x.doc.validUntil })),
     },
     sila: {
       documents: docs.map((d) => ({ type: d.type, name: docOn(s, d.type).en, number: d.number, version: d.version, signedBy: st.orgs[d.submittedBy]?.name.en, signedAt: d.at, fingerprint: d.fingerprint })),

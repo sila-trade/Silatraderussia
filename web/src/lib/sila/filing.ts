@@ -1,10 +1,10 @@
 import { counted, fragment, msg, renderBi, inLang } from "./msg";
-import { fmtDate, fmtHome, fmtMoney, fmtNum, fmtRate } from "../format";
+import { fmtDate, fmtHome, fmtMoney, fmtNum, fmtRate, homeDay } from "../format";
 import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { CARRIAGE_TYPES, COUNTRY, docNamed, docOn, MODE, MODE_CLASS, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { COUNTRY, docAs, docNamed, docOn, MODE, MODE_CLASS, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agentRoleOf, containersOnly, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, SALE_CHECKS } from "./view";
@@ -195,10 +195,47 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
     : inLang(tx, msg("filing.prefPending", { with: free ? { text: { en: "None", ru: "Нет" } } : { text: { en: fmtHome(est.rub, lang), ru: fmtHome(est.rub, lang) } }, without }));
 }
 
-/** What the declaration sheet's certificates and permits never list besides the transport documents (catalog.ts
- * CARRIAGE_TYPES), each with a row of its own or no place on a declaration: the invoice and packing list, the delivery
- * order and pre-clearance, the freight and insurance, the credit, the appointment, Sila's own and the payment's papers. */
-const NOT_PAPERS: DocType[] = ["INV", "PL", "DO", "PRE", "ENTRYDECL", "FREIGHT", "INSCERT", "INSPOL", "LC", "MANDATE", "DECL", "CHECKREP", "BOE", "PROFORMA"];
+/** What box 44 never lists: the delivery order and the pre-clearance (their own rows), Sila's own papers and the
+ * broker's appointment on Sila (not the contract with the declarant: RL-07), the credit and the bill of exchange. */
+const NOT_IN_BOX44: DocType[] = ["DO", "PRE", "LC", "MANDATE", "DECL", "CHECKREP", "BOE"];
+/**
+ * Each kind of document's code in the classifier of the kinds of documents used for customs purposes (Решение КТС
+ * № 378, прил. 8), as Sila's law library holds it (web/public/law/cu-378-2010.json: the consolidated text with Решения
+ * 441, 719, 858, 906 and Решение Коллегии № 9). A kind that text gives no code, or one only for another member state
+ * (the veterinary and phytosanitary papers, "для Республики Казахстан"), has none: box 44 says so, never a guess. The
+ * conformity documents' 01191 is left out: the classifier's edition of 21.09.2026 replaced it, and the library doesn't
+ * hold that edition yet (DOP-01: needs source), nor the packing list's or the customs representative contract's codes.
+ */
+const DOC_KIND_CODE: Partial<Record<DocType, string>> = {
+  INV: "04021", PROFORMA: "04021", CONTRACT: "03011", BL: "02011", EBL: "02011", HBL: "02011", FBL: "02011", SWB: "02012", CIM: "02013",
+  CMR: "02015", AWB: "02017", HAWB: "02017", TIR: "02024", ATA: "02025", FREIGHT: "04031", INSCERT: "04111", INSPOL: "04111", REMIT: "04023",
+  ENTRYDECL: "09013", CITES: "01031",
+};
+/** A certificate of origin's code by its form (the same classifier, section 6): form A, a declaration of origin, the CIS
+ * form СТ-1 among the agreements' forms; any other certificate as "other documents confirming origin". */
+const cooCode = (s: Shipment, d: Doc): string | undefined =>
+  d.form === "a" ? "06013" : d.form === "declaration" ? "06016" : d.form === "agreement" ? (/СТ-1/.test(ruOf(docAs(s, d))) ? "06011" : undefined) : "06999";
+/** A document's code in box 44 (the classifier as Sila's library holds it); none where it holds none. */
+export const box44Code = (s: Shipment, d: Doc): string | undefined => (d.type === "COO" ? cooCode(s, d) : DOC_KIND_CODE[d.type]);
+
+/**
+ * Box 44 of the declaration (Решение КТС № 257, графа 44): each document the declaration is made from on a line of its
+ * own, by its code in the classifier, its number, its date and, where it is limited, its term: the commercial and
+ * transport documents, the contract, the freight and insurance the value rests on, the certificate of origin, the
+ * permits and certificates (an agency's too), the transit declaration. A kind whose code the library doesn't hold is
+ * listed all the same, said without it. `sign`: the presentation sign after the code ("04021/1"), which the library's
+ * text of the Порядок doesn't set yet (needs source): none until it does.
+ */
+export function box44(st: State, s: Shipment, sign?: (d: Doc) => string | undefined): { doc: Doc; code?: string; line: Bi }[] {
+  const forAgency = currentDocs(st, s).map((id) => st.docs[id]).filter((d): d is Doc => !!d && Object.values(st.orgs).some((o) => o.kind === "agency" && govUses(st, o.id).includes(d.type)));
+  return [...new Map([...filingDocs(st, s), ...forAgency].map((d) => [d.id, d])).values()].filter((d) => !NOT_IN_BOX44.includes(d.type)).map((doc) => {
+    // (dates as the declaration writes them, ДД.ММ.ГГГГ)
+    const day = (x?: string) => (x ? homeDay(x).split("-").reverse().join(".") : "");
+    const code = box44Code(s, doc), p = { number: { code: doc.number?.trim() || "—" }, date: { key: day(doc.date) || "none" }, on: { code: day(doc.date) }, until: { key: day(doc.validUntil) || "none" }, to: { code: day(doc.validUntil) } };
+    const line = code ? renderBi(msg("filing.box44.line", { code: { code: sign?.(doc) ? `${code}/${sign(doc)}` : code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
+    return { doc, code, line };
+  });
+}
 /**
  * The declaration's values, grouped as the customs declaration groups them, each from a checked document: the same
  * rows on the sheet, in the filing package and in its PDF.
@@ -250,11 +287,6 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // the packages' kind, where the packing list gives one kind for all of them
   const kinds = [...new Set((packed?.lines ?? []).map((l) => l.kind))];
   const kind = kinds.length === 1 ? kinds[0] : undefined;
-  // the certificates and permits the declaration lists: everything attached beyond the invoice, packing list and transport document
-  // (and the certificates an agency reviews the declaration on, the health certificate for the food authority)
-  const forAgency = currentDocs(st, s).map((id) => st.docs[id]).filter((d): d is Doc => !!d && Object.values(st.orgs).some((o) => o.kind === "agency" && govUses(st, o.id).includes(d.type)));
-  const papers = [...new Map([...filingDocs(st, s), ...forAgency].map((d) => [d.id, d])).values()]
-    .filter((d) => !CARRIAGE_TYPES.includes(d.type) && !NOT_PAPERS.includes(d.type));
   const rows: Omit<SheetRow, "group">[][] = [
     [
       { k: tx("Declaration type", "Тип декларации (гр. 1)"), v: tx("Import for home use", "Выпуск для внутреннего потребления") },
@@ -303,8 +335,6 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Lines", "Товары (гр. 5, 32)"), v: String((shippedInvoice(st, s) ?? inv)?.lines?.length ?? 0), from: inv },
     ],
     [
-      { k: tx("Invoice number", "Номер инвойса (гр. 44)"), v: inv?.number ?? "—", from: inv, id: true },
-      { k: tx("Invoice date", "Дата инвойса (гр. 44)"), v: inv ? fmtDate(inv.date, lang) : "—", from: inv },
       // (the invoice that doesn't state its terms isn't their source: the file's apply, and the check says so)
       { k: tx("Terms of delivery", "Условия поставки (гр. 20)"), v: L(statedTermsWords(s, inv?.incoterm)) || "—", from: inv?.incoterm ? inv : undefined },
       // how the importer pays the supplier, by the term's name alone: the credit and the banks are the sale's, not customs'
@@ -332,7 +362,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       ] : []),
     ],
     [
-      ...papers.map((d) => ({ k: L(docNamed(s, d, "short")), v: d.number ? `${d.number}${d.date ? ` · ${fmtDate(d.date, lang)}` : ""}` : "—", from: d, id: !!d.number })),
+      // (every document the declaration is made from, by its code: the invoice and the transport document among them, DOP-01)
+      ...box44(st, s).map((x) => ({ k: L(docNamed(s, x.doc, "short")), v: L(x.line), from: x.doc, id: !!x.doc.number })),
       // a body's duty exemption, which it sent to the customs system (goods returned: their export declaration): the
       // declaration claims it under its reference
       ...(s.dutyExempt ? [{ k: L(DUTY_BASIS[s.dutyExempt.basis].row), v: [s.dutyExempt.ref, fmtDate(s.dutyExempt.on, lang), ...(s.dutyExempt.cert ? [inLang(tx, msg("filing.sheetRows.3", { cert: { code: `${s.dutyExempt.cert}` } }))] : []),
