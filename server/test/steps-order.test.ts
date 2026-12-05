@@ -8,7 +8,7 @@ import { stepDetail, stepRank, stepsOf } from "@core/process";
 import { cmpDate } from "@core/engine";
 import { planFor } from "@core/plan";
 import { viewFor } from "@core/view";
-import { guideSteps } from "@core/file-page";
+import { guideBy, guideSteps } from "@core/file-page";
 import { homeStart } from "../../web/src/lib/format";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -195,6 +195,13 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     const early = open({ etd: "2026-10-10", eta: "2026-10-30" });
     COMMANDS.updateDates(st, imp, early, "2026-09-29T06:00:00.000Z");
     expect(item(early, "INV").dueAt!.slice(0, 10) < AT.slice(0, 10)).toBe(true);
+  });
+
+  it("a step the broker does says so while no broker has the file: never \"you\" alone", () => {
+    const id = open({ broker: undefined });
+    const v = viewFor(st, "gorizont"), seen = v.shipments.find((x) => x.id === id)!;
+    const by = (key: string) => { const x = guideSteps(v, seen, "gorizont", now).find((y) => y.key === key)!; return guideBy(v, seen, "gorizont", x)?.ru; };
+    expect(by("declaration")).toBe("Кто выполняет: таможенный представитель (пока не выбран) и вы");
   });
 
   it("a file opened once the goods left asks the supplier for its shipping documents first: the deal is behind it", () => {

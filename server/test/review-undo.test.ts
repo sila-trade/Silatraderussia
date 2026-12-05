@@ -3,6 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
 import { canUndoReview } from "@core/policy";
 import { reviewRecordWords } from "@core/customs-words";
+import { progress } from "@core/engine";
 import { Refused } from "@core/refuse";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -33,6 +34,7 @@ describe("taking back a review mark", () => {
   });
 
   it("a record, not a bare mark: its number, the documents and checks it covered, customs' questions still open (PP-01)", () => {
+    file().checklist.find((i) => i.state === "checked")!.state = "needs_correction";
     COMMANDS.askQuestion(st, officer, FILE, { en: "Which plant made the tiles?", ru: "Какой завод изготовил плитку?" });
     COMMANDS.markReviewed(st, officer, FILE);
     const r = file().customs.reviewed!;
@@ -41,6 +43,8 @@ describe("taking back a review mark", () => {
     expect(r.docs!.every((id) => file().docs.includes(id))).toBe(true);
     expect(r.checks).toBeGreaterThan(0);
     expect(r.remarks).toBe(1);
+    // the scope counts the documents the line "N of M" counts: those in and checked, none sent back for correction
+    expect(r.docs!.length).toBe(progress(file()).done);
     // what it is, for whoever reads it: never the release, customs' own decision (PP-11)
     const w = reviewRecordWords(file())!;
     expect(w.result.ru).toBe("Открыт 1 вопрос таможни");

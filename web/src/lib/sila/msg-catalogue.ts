@@ -993,7 +993,9 @@ export const MESSAGES = {
   "filing.box44.noCode": { en: "{number}{date, select, none {} other { of {on}}}{until, select, none {} other {, valid until {to}}} · its code: not in Sila's classifier yet", ru: "{number}{date, select, none {} other { ОТ {on}}}{until, select, none {} other {, срок действия до {to}}} · код вида документа: в справочнике Sila пока нет",
     p: { number: "code", date: "key", on: "code", until: "key", to: "code" }, note: "A document on a line of box 44 whose kind Sila's copy of the classifier (Решение КТС № 378, прил. 8) gives no code." },
   "filing.box54.contract": { en: "No. {no} of {on}", ru: "№ {no} от {on}", p: { no: "code", on: "code" }, note: "Graph 54, number 1: the customs representative's contract with the declarant (Решение КТС № 257, графа 54)." },
-  "filing.box54.noContract": { en: "Not recorded: record its number and date on the client's appointment", ru: "Не указан: внесите номер и дату договора в назначение на странице клиента", note: "Graph 54 where the broker hasn't recorded its contract with the importer (RL-07)." },
+  "filing.box54.noContract": { en: "The contract's number and date are not recorded: only Sila's appointment is attached, so record them on the client's appointment", ru: "Номер и дата договора не внесены: приложено лишь назначение в Sila, внесите номер и дату договора в назначение на странице клиента", note: "Graph 54 where the broker hasn't recorded its contract with the importer (RL-07)." },
+  "filing.box19": { en: "{in, select, yes {1 · in a container} other {0 · not in a container (also where it is not known)}}", ru: "{in, select, yes {1 · в контейнере} other {0 · не в контейнере (в том числе если неизвестно)}}", p: { in: "key" },
+    note: "Graph 19: «1» where the goods cross the border in a container, «0» in other cases, any mode of transport (Решение КТС № 257, графа 19)." },
   "filing.exportCountryFiled": { en: "(the file gives {country})", ru: "(в досье — {country})", p: { country: "text" },
     note: "Beside box 15's country, from the transport document's place of loading, where the file names another (Решение КТС № 257, графа 15)." },
   "filing.dutyUnweighed": { en: "Not worked out per item: the freight is shared by gross weight, and {gaps} isn't given", ru: "По товарам не рассчитана: фрахт распределяется по весу брутто, а {gaps} не указан", p: { gaps: "text" },
@@ -1155,9 +1157,6 @@ export const MESSAGES = {
   "n.digit": { en: "{n, plural, one {# digit} other {# digits}}", ru: "{n, plural, one {# цифра} few {# цифры} many {# цифр} other {# цифры}}", p: { n: "n" } },
   "n.digit.of": { en: "{n, plural, one {# digit} other {# digits}}", ru: "{n, plural, one {# цифра} few {# цифры} many {# цифр} other {# цифры}}", p: { n: "n" } },
   "n.digit.obj": { en: "{n, plural, one {# digit} other {# digits}}", ru: "{n, plural, one {# цифра} few {# цифры} many {# цифр} other {# цифры}}", p: { n: "n" } },
-  "n.moreFile": { en: "{n, plural, one {# more file} other {# more files}}", ru: "{n, plural, one {еще # досье} few {еще # досье} many {еще # досье} other {еще # досье}}", p: { n: "n" } },
-  "n.moreFile.of": { en: "{n, plural, one {# more file} other {# more files}}", ru: "{n, plural, one {еще # досье} few {еще # досье} many {еще # досье} other {еще # досье}}", p: { n: "n" } },
-  "n.moreFile.obj": { en: "{n, plural, one {# more file} other {# more files}}", ru: "{n, plural, one {еще # досье} few {еще # досье} many {еще # досье} other {еще # досье}}", p: { n: "n" } },
   "n.moreCheck": { en: "{n, plural, one {# more check} other {# more checks}}", ru: "{n, plural, one {еще # проверка} few {еще # проверки} many {еще # проверок} other {еще # проверки}}", p: { n: "n" } },
   "n.moreCheck.of": { en: "{n, plural, one {# more check} other {# more checks}}", ru: "{n, plural, one {еще # проверка} few {еще # проверки} many {еще # проверок} other {еще # проверки}}", p: { n: "n" } },
   "n.moreCheck.obj": { en: "{n, plural, one {# more check} other {# more checks}}", ru: "{n, plural, one {еще # проверка} few {еще # проверки} many {еще # проверок} other {еще # проверки}}", p: { n: "n" } },
@@ -2982,7 +2981,6 @@ export const MESSAGES = {
 
   // ---------------------------------------------------------------- sign-words.ts, more as it says each
   "sign.codeSentToWords.1": { en: "Sent to {to}, then not asked again for 15 minutes", ru: "Отправлено на {to}; повторно код не запрашивается 15 минут", p: { to: "code" }, moved: true },
-  "sign.mobileIdCodeWords.1": { en: "Open Goskey on your phone and confirm the code {code}.", ru: "Откройте Госключ на телефоне и подтвердите код {code}.", p: { code: "code" } },
   "sign.rulebookAcceptWords.1": { en: "Your signature also accepts Sila's eBL Rulebook (version {version}) for {same}, once.", ru: "Ваша подпись также означает принятие Правил электронного коносамента Sila (версия {version}) для компании {same} — однократно.", p: { version: "code", same: "code" }, moved: true },
   "sign.rulebookAcceptedWords.1": { en: "Version {version}, accepted for {same}", ru: "Версия {version}, принята для компании {same}", p: { version: "code", same: "code" }, moved: true },
 
@@ -3492,5 +3490,5 @@ export const MESSAGES = {
 
 export type MsgId = keyof typeof MESSAGES;
 /** the nouns a count message counts (`n.<noun>`, `n.<noun>.of`) */
-export const COUNTED = ["document", "file", "openFile", "pastFile", "shipment", "day", "year", "tariffLine", "tariffCode", "row", "company", "problem", "step", "item", "time", "check", "change", "job", "field", "paper", "source", "view", "review", "question", "match", "finding", "screeningResult", "package", "original", "certificate", "message", "signedDocument", "person", "docProblem", "character", "digit", "moreFile", "moreCheck", "govSource", "moreDocument", "lateDocument", "correctedDocument", "earlierFile"] as const;
+export const COUNTED = ["document", "file", "openFile", "pastFile", "shipment", "day", "year", "tariffLine", "tariffCode", "row", "company", "problem", "step", "item", "time", "check", "change", "job", "field", "paper", "source", "view", "review", "question", "match", "finding", "screeningResult", "package", "original", "certificate", "message", "signedDocument", "person", "docProblem", "character", "digit", "moreCheck", "govSource", "moreDocument", "lateDocument", "correctedDocument", "earlierFile"] as const;
 export type CountNoun = (typeof COUNTED)[number];

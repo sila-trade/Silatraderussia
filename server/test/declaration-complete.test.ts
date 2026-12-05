@@ -265,7 +265,7 @@ describe("the transport document only a check sent back (WL-09, LB-11)", () => {
     expect(seesDoc(st, file(id), "tpartner", bl)).toBe(true);
     expect(seesDoc(st, file(id), "fts", bl)).toBe(false);
     const after = transport(id);
-    expect(after).toMatchObject({ "Тип декларации (гр. 1)": "ИМ 40 · Выпуск для внутреннего потребления", "Судно · рейс": "COSCO TAURUS · 045W", "Транспортный документ (морской транспорт)": "COSU6345678901", "Порт погрузки": "Ningbo (CNNGB)", "Контейнеры (гр. 31)": "CSNU1234567", "Контейнер (гр. 19)": "1", "Страна назначения (гр. 17)": "Россия · RU" });
+    expect(after).toMatchObject({ "Тип декларации (гр. 1)": "ИМ 40 · Выпуск для внутреннего потребления", "Судно · рейс": "COSCO TAURUS · 045W", "Транспортный документ (морской транспорт)": "COSU6345678901", "Порт погрузки": "Ningbo (CNNGB)", "Контейнеры (гр. 31)": "CSNU1234567", "Контейнер (гр. 19)": "1 · в контейнере", "Страна назначения (гр. 17)": "Россия · RU" });
     expect(Object.values(after)).toContain("02011 COSU6345678901 ОТ 28.09.2026");
     // the shortfall still only flags: the broker may approve over it
     const left = approveBlockers(st, file(id), actor("tpartner")).filter((b) => b.on === item(id, "BL").key);
@@ -299,8 +299,12 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     expect(rows()["Получатель, лицо, ответственное за финансовое урегулирование, декларант (гр. 8, 9, 14)"]).toMatch(/ · ул\. Лермонтова, 27, 357500, /);
     expect(rows()["Отправитель, экспортер (гр. 2)"]).toMatch(/^Ningbo .+ · .+/);
     expect(rows()["Продавец (ДТС-1, гр. 1)"]).toBe(rows()["Отправитель, экспортер (гр. 2)"]);
+    // box 19 is filled in every mode: «0» where the goods aren't in a container, said so (Решение КТС № 257, графа 19)
+    expect(rows()["Контейнер (гр. 19)"]).toBe("1 · в контейнере");
+    delete st.docs[item(id, "BL").doc!].container;
+    expect(rows()["Контейнер (гр. 19)"]).toBe("0 · не в контейнере (в том числе если неизвестно)");
     // box 54: the broker's own contract once it records it, never Sila's appointment id
-    expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("Не указан: внесите номер и дату договора в назначение на странице клиента");
+    expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("Номер и дата договора не внесены: приложено лишь назначение в Sila, внесите номер и дату договора в назначение на странице клиента");
     const m = st.mandates.find((x) => x.importer === "gorizont" && x.broker === "tpartner" && x.state === "active")!;
     expect(() => COMMANDS.recordBrokerContract(st, actor("gorizont"), m.id, "ТП-118/26", "2026-03-02")).toThrow(expect.objectContaining({ code: "no_appointment" }));
     expect(() => COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2 марта")).toThrow(expect.objectContaining({ code: "bad_contract" }));

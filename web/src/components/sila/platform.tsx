@@ -6,7 +6,7 @@ import { useSay, useTx } from "@/components/sila/bits";
 import { btn, Card, CardHeader, cx, field, More } from "@/components/ui";
 import { fmtDate, fmtWhen } from "@/lib/format";
 import type { Bi } from "@/lib/i18n";
-import { api } from "@/lib/live/api";
+import { api, ApiError } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { PENDING } from "@/lib/sila/connections";
 import { checkLabel } from "@/lib/sila/monitoring";
@@ -20,6 +20,8 @@ import { L_PLATFORM_UI } from "@/lib/sila/library-ui";
 export function MailCard() {
   const say = useSay();
   const [m, setM] = useState<MailStatus | null>(null);
+  // why an approval was refused
+  const [refused, setRefused] = useState<string | null>(null);
   // back from Google's consent page: how connecting the account went
   const [result] = useState<string | null>(() => (typeof window === "undefined" ? null : new URLSearchParams(location.search).get("mail")));
   useEffect(() => {
@@ -29,7 +31,8 @@ export function MailCard() {
   if (!LIVE || !m) return null;
   const account = m.gmail?.account, proposed = m.gmail?.proposed;
   const waiting = mailWaiting(m);
-  const approve = () => api<unknown>("POST", "/api/admin/gmail/approve").then(() => api<MailStatus>("GET", "/api/admin/mail")).then(setM).catch(() => {});
+  const approve = () => { setRefused(null); return api<unknown>("POST", "/api/admin/gmail/approve").then(() => api<MailStatus>("GET", "/api/admin/mail")).then(setM)
+    .catch((e: unknown) => setRefused(e instanceof ApiError && e.reason ? say(e.reason) : e instanceof Error ? e.message : String(e))); };
   return (
     <Card>
       <CardHeader title={say(L_PLATFORM_UI.eMail)}
@@ -41,7 +44,8 @@ export function MailCard() {
         {m.lastError && waiting > 0 && !account && <div className="mt-1 text-bad">{m.lastError}</div>}
         {result === "connected" && account && <div role="status" className="mt-1 text-ok">{say(mailConnectedWords(m))}</div>}
         {proposed && <div role="status" className="mt-1 text-warn">{say(mailProposedWords(proposed.email))}
-          {!proposed.mine && <button type="button" onClick={approve} className={cx(btn.secondary, "ms-2 px-2.5 py-1 text-[12px]")}>{say(L_PLATFORM_UI.approve)}</button>}</div>}
+          {!proposed.mine && <button type="button" onClick={approve} className={cx(btn.secondary, "ms-2 px-2.5 py-1 text-[12px]")}>{say(L_PLATFORM_UI.approve)}</button>}
+          {refused && <div role="alert" className="mt-1 text-bad">{refused}</div>}</div>}
         {result === "refused" && <div role="alert" className="mt-1 text-bad">{say(L_PLATFORM_UI.googleSPageWasnT)}</div>}
         {result === "failed" && <div role="alert" className="mt-1 text-bad">{say(L_PLATFORM_UI.googleDidnTAcceptThe)}</div>}
         <div className="mt-2"><More show={say(L_PLATFORM_UI.showRecentEMails)} hide={say(L_PLATFORM_UI.hideRecentEMails)}><RecentMail /></More></div>

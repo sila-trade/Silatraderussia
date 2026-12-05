@@ -1,12 +1,13 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { docOf, plainError, runChecks } from "@core/engine";
+import { docOf, plainError, runChecks, stage } from "@core/engine";
 import { EMBARGO_TO, UNFRIENDLY_COUNTRIES } from "@core/regulation/lists";
 import fs from "node:fs";
 import path from "node:path";
 import { planFor } from "@core/plan";
 import { signalsOf } from "@core/signals";
-import { viewFor } from "@core/view";
+import { askedBrief, viewFor } from "@core/view";
+import { briefCard, requestsPage } from "@core/requests-card";
 import { resetEnv } from "@core/env";
 import { meets } from "@core/regulation";
 import { seed } from "@core/seed";
@@ -156,6 +157,20 @@ describe("a bar on the goods is the check's to say: every reader takes it from t
     const sig = signalsOf(st, file(id)).find((x) => x.key === "measure-M-BR")!;
     expect(sig.level).toBe("high");
     expect(sig.text.en).toContain("RSN-M-26-077");
+  });
+
+  it("an embargo bar on the origin shows on the broker's view of its client's file as it does on the importer's", () => {
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "NL", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, broker: "tpartner", codes: ["0406901300"] } as never) as string;
+    file(id).checks = runChecks(st, file(id));
+    // asked of the broker, not yet answered: «Запросы» says it
+    const asked = requestsPage(viewFor(st, "tpartner"), "tpartner").find((b) => b.id === "shipments asked")?.rows?.find((r) => r.key === id);
+    expect(asked?.line?.ru).toMatch(/Постановление Правительства № 778/);
+    expect(briefCard(viewFor(st, "tpartner"), askedBrief(st, file(id)), Date.parse(AT)).rows.map((r) => r.label.en)).toContain("Bar on the goods");
+    if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, { org: "tpartner", person: "p-orlov" }, id);
+    expect(planOf("gorizont", id).title).toBe(planOf("tpartner", id).title);
+    const seen = (org: string) => viewFor(st, org).shipments.find((x) => x.id === id)!;
+    expect(seen("tpartner").checks.map((c) => [c.key, c.state])).toEqual(seen("gorizont").checks.map((c) => [c.key, c.state]));
+    expect(stage(seen("tpartner"))).toBe(stage(seen("gorizont")));
   });
 
   it("goods of an origin the ban doesn't name carry no bar and lead nothing", () => {

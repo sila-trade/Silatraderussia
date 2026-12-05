@@ -3,7 +3,7 @@ import { termsWords } from "./catalog";
 import type { Bi } from "../i18n";
 import { homeDay } from "../format";
 import { agenciesOn } from "./env";
-import { appointmentAskedWords, askedBriefWords, askedLine } from "./requests-words";
+import { appointmentAskedWords, askedBriefWords, askedLine, barred } from "./requests-words";
 import { approvalsOf, lineName, lineOf } from "./tariff";
 import type { Asked, Mandate, Me, State } from "./types";
 import { askedBrief } from "./view";
@@ -41,7 +41,7 @@ export const invitationsOf = (st: State, broker: string) =>
 
 /** The brokerage's requests page for `broker`. */
 export function requestsCard(st: State, broker: string) {
-  const row = (x: Asked, client: boolean) => ({ data: { x }, title: fragment(msg("notice.createShipment.2", { file: { code: `${x.id}` }, goods: { text: x.goods } })), line: askedLine(st, x, client) });
+  const row = (x: Asked, client: boolean) => ({ data: { x }, title: fragment(msg("notice.createShipment.2", { file: { code: `${x.id}` }, goods: { text: x.goods } })), line: barred(askedLine(st, x, client), x) });
   return {
     shipments: shipmentsAskedOf(st, broker).map((x) => row(x, true)),
     appointments: requestsOf(st, broker).map(({ m, files }) => ({
@@ -74,6 +74,7 @@ export function briefCard(st: State, x: Asked, now: number) {
       { label: b("Approvals", "Разрешения"), value: approvals && agenciesOn() ? (approvals.length ? b(approvals.map((a) => a.en).join(" · "), approvals.map((a) => ruOf(a)).join(" · ")) : b("None needed", "Не требуются")) : undefined },
       // (once the goods are in, the review before arrival is past: nothing to say of it)
       { label: b("Customs before arrival", "Таможня до прибытия"), value: arrivalCome(x.eta, now) ? undefined : w.customs },
+      { label: b("Bar on the goods", "Ограничение на ввоз"), value: x.bar },
     ] as { label: Bi; value?: Bi; data?: { terms?: Bi } }[]).filter((r) => !!(r.value?.en || r.data?.terms?.en)),
     goods: (x.lines ?? []).map((l) => { const kw = lineOf(l.hs); return { data: { hs: l.hs }, name: kw ? lineName(kw) : l.desc }; }),
     docs: (x.docs ?? []).map((d) => ({ data: { owner: d.owner }, who: d.who ?? name(d.owner), items: listBi(d.items, { and: false, things: true }) })),

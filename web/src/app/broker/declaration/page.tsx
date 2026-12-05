@@ -254,7 +254,7 @@ function Inner() {
                 <table className="w-full text-[12.5px]">
                   <thead className="border-b border-line text-[11.5px] text-muted">
                     <tr>
-                      <th className="px-3 py-2 text-start font-medium">{say(DECLARATION_UI.dts1Columns[0])}</th>
+                      <th className="sticky start-0 bg-surface-solid px-3 py-2 text-start font-medium">{say(DECLARATION_UI.dts1Columns[0])}</th>
                       {valuation.map((x) => <th key={x.no} className="ltr whitespace-nowrap px-3 py-2 text-end font-mono font-medium">{x.no} · {x.hs}</th>)}
                     </tr>
                   </thead>
@@ -265,7 +265,7 @@ function Inner() {
                       (x) => fmtHome(x.box25.rub, lang), (x) => x.box25.usd !== undefined ? fmtMoney(x.box25.usd, "USD", lang) : "—",
                     ] as ((x: NonNullable<typeof valuation>[number]) => string)[]).map((cell, i) => (
                       <tr key={i} className={cx(i === 5 && "font-semibold")}>
-                        <td className="px-3 py-2 text-muted">{say(DECLARATION_UI.dts1Columns[i + 2])}</td>
+                        <td className="sticky start-0 bg-surface-solid px-3 py-2 text-muted">{say(DECLARATION_UI.dts1Columns[i + 2])}</td>
                         {valuation.map((x) => <td key={x.no} className="ltr whitespace-nowrap px-3 py-2 text-end font-mono">{cell(x)}</td>)}
                       </tr>
                     ))}

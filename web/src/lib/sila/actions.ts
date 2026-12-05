@@ -1118,9 +1118,8 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // the server numbers files from a sequence; the demo counts its own
   id = fileRef() ?? "";
   if (!id) {
-    const num = 417 + st.shipments.filter((s) => s.createdBy === a.org && s.createdAt > st.seededAt).length;
-    id = `SF-26-0${num}`;
-    while (st.shipments.some((s) => s.id === id)) id = `SF-26-0${Math.floor(Math.random() * 900 + 100)}`;
+    // (the next after the highest on the state: a number made up beside the seed's collided with it)
+    id = `SF-26-${String(1 + Math.max(0, ...st.shipments.map((s) => Number(/^SF-26-(\d+)$/.exec(s.id)?.[1] ?? 0)))).padStart(4, "0")}`;
   }
   const s: Shipment = {
     id, goods, category: kw ? goodsOf(kw) : d.category ?? "general", mode: d.mode, origin: { country: d.country, ...(at ? { place: { en: at.name }, locode: at.code } : {}), ...(d.from && d.from !== d.country ? { from: d.from } : {}),

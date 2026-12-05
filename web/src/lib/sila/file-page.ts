@@ -9,7 +9,7 @@ import { fileSteps } from "./workflow/act-plan";
 import { amendmentCard, collectionStepList, collectionTermsRows, comingCard, goodsCard, presentCard, presentedCard } from "./bank-card";
 import { billIssuedOnce, billIssuer, billShipper, billStage, draftBill, guaranteeLine, guaranteeOf, handOverBy, isEbl } from "./bills";
 import { askedAgain, billRow, docAs, docOn, isBill, sellerCarries, TRANSPORT_ITEMS, MODE_DOCS } from "./catalog";
-import { agentOf, declStage, dueOf, handable, handOf, hasArrived, isAsk, isDeclared, isOpen, owedBy, reasonNow, ruleNote, verifyAsk } from "./engine";
+import { agentOf, declStage, dueOf, handable, handOf, hasArrived, isAsk, isDeclared, isOpen, owedBy, reasonNow, ruleNote, UNNAMED_BROKER, verifyAsk } from "./engine";
 import { sendsForYouWords } from "./file-words";
 import { clock } from "./env";
 import { arrivedWords, brokerWaitsWords, dutyExemptWords, guideItemLine, industryCoverWords, paymentStepWords } from "./guide-words";
@@ -399,7 +399,7 @@ export function guideSteps(st: State, s: Shipment, org: string, now: number): St
 export function guideBy(st: State, s: Shipment, org: string, x: Pick<Step, "who">): Bi | undefined {
   // (a party not named yet, the supplier of a file a broker opened, is no one to show; the agent before the file names
   // it, as the file's bill makes it: engine.ts agentOf)
-  const xs = x.who.filter(Boolean).map((o) => (o === org ? b("you", "вы") : o === UNNAMED_AGENT ? agentOf(st, s) : st.orgs[o]?.short ?? b(o)));
+  const xs = x.who.filter(Boolean).map((o) => (o === org ? b("you", "вы") : o === UNNAMED_AGENT ? agentOf(st, s) : o === UNNAMED_BROKER ? b("a customs broker, not chosen yet", "таможенный представитель (пока не выбран)") : st.orgs[o]?.short ?? b(o)));
   if (!xs.length) return undefined;
   const l = listBi(xs);
   return renderBi(msg("filePage.guideBy.1", { l: { text: l } }));

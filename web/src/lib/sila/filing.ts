@@ -15,7 +15,7 @@ import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeOn, vatRateOn 
 import { dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
-import { docIn, fromQuestion, questionOpen, rowDoc, rowDocId } from "./rows";
+import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId } from "./rows";
 
 /** One value of the declaration, with the checked document it comes from. `id` marks real identifiers (set in mono). */
 export type SheetRow = { k: string; v: string; from?: Doc; id?: boolean; group: SheetGroup };
@@ -50,12 +50,13 @@ export const reportIdOf = (s: Shipment) =>
 
 /**
  * Customs' pre-arrival review as a record, not a bare mark (PP-01): its number, what it covered as it stood (the
- * documents customs uses, by id, and Sila's checks on them) and what it found (customs' own questions still open, its
+ * documents in and checked, by id, and Sila's checks on them) and what it found (customs' own questions still open, its
  * remarks). A record for the parties: customs decides the release in its own system (PP-11).
  */
 export const reviewRecord = (st: State, s: Shipment, at: string) => ({
   no: `REV-${s.id.slice(3)}-${hash(`${s.id}|${at}`).slice(-6).toUpperCase()}`,
-  docs: filingDocs(st, s).map((d) => d.id), checks: govChecks(s).length,
+  // (the documents in and checked: the ones the line "N of M" counts, none sent back for correction)
+  docs: s.checklist.filter(rowChecked).map(rowDocId).filter((id): id is string => !!id), checks: govChecks(s).length,
   remarks: customsQuestions(s).filter((q) => !q.org && questionOpen(q)).length,
 });
 
@@ -391,7 +392,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       ...(s.mode === "sea" ? [{ k: tx("Containers", "Контейнеры (гр. 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),
       // (box 19 is whether the goods crossed in a container, «1» or «0», their numbers box 31's: Решение КТС № 257, графа
       // 19; a wagon's number is no container's; DT-06)
-      { k: tx("Container", "Контейнер (гр. 19)"), v: tr?.container?.trim() && (s.mode !== "rail" || containersOnly(tr.container)) ? "1" : "0", from: tr, id: true },
+      { k: tx("Container", "Контейнер (гр. 19)"), v: inLang(tx, msg("filing.box19", { in: { key: tr?.container?.trim() && (s.mode !== "rail" || containersOnly(tr.container)) ? "yes" : "no" } })), from: tr, id: true },
       // goods that came on in transit from where they entered the Union: the transit declaration, by the number customs
       // registered it under; a consignment note standing as one by that number, never the note's own (DT-12). In box 44:
       // box 40 takes the previous procedure's declaration, customs transit excepted (Решение КТС № 257, графа 40)
