@@ -538,6 +538,10 @@ describe("a transport document's references, by their own check digits", () => {
     expect(plates!.detail.en).toMatch(/plate \?\? не помню on the .* isn't a registration number/i);
     expect(plates!.detail.en).not.toContain("AB 1234 25");
     expect(st.docs[r().checklist.find((i) => i.type === "CMR")!.doc!]).toMatchObject({ trailer: "AB 1234 25", onBoard: "2026-09-30" });
+    // the vehicle's papers, added where they apply (QA RL-06): the consignment note's plates are read against them
+    expect(r().checklist.map((i) => i.type)).not.toContain("VEHDOC");
+    FORM.addDocument(st, importer, road, "VEHDOC", { name: "veh.pdf", size: 800 }, { number: "SRTS-77", plate: "A123BC 25", trailer: "AB 1234 25" });
+    expect(runChecks(st, r()).find((c) => c.key === "references")!.detail.en).toMatch(/plate \?\?НЕПОМНЮ on the road consignment note isn't on the vehicle documents/i);
   });
   // (QA DCT-10: a sea bill was accepted without its shipper, notify party, freight terms and day on board; "CIF in the invoice,
   // freight collect on the bill" passed)

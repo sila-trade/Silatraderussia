@@ -1883,6 +1883,7 @@ export const MESSAGES = {
   "engine.doContainer": { en: "Container {c} on the {d} isn't on the {v}", ru: "Контейнера {c} из документа «{d}» нет в документе «{v}»", p: { c: "code", d: "docType", v: "text" } },
   "engine.doPackages": { en: "The {d} releases {n} packages, the {v} carries {m}", ru: "Документ «{d}» выдает мест: {n}, в документе «{v}» их {m}", p: { d: "docType", n: "n", m: "n", v: "text" } },
   "engine.doAgrees": { en: "The {d} agrees with the {v}", ru: "Документ «{d}» согласуется с документом «{v}»", p: { d: "docType", v: "text" } },
+  "engine.plateNotOnVehicleDocs": { en: "Plate {p} on the {v} isn't on the {d}", ru: "Госномер {p} из документа «{v}» не указан в документе «{d}»", p: { p: "code", v: "text", d: "docType" } },
   "engine.flightForm": { en: "{craft} {f} on the {v} isn't the airline's code and up to four digits", ru: "{craft} {f} в документе «{v}»: не код авиакомпании и до четырех цифр", p: { craft: "text", f: "code", v: "text" } },
   "engine.runChecks.5": { en: "The consignee on the {type} isn't the declarant (state registration {number})", ru: "Грузополучатель в документе «{type}» — не декларант (ОГРН {number})", p: { type: "docType", number: "code" } },
   "engine.runChecks.6": { en: "dated {date}, after the goods left on {left}", ru: "датирован {date}, то есть позже отправки товаров ({left})", p: { date: "date", left: "date" } },

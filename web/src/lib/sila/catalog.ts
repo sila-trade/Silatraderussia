@@ -657,6 +657,20 @@ export const RULES: Rule[] = [
     note: b("Master or house air waybill", "Мастер- или домашняя авианакладная") },
   { id: "M-CMR", layer: "mode", type: "CMR", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: false }, active: true, source: b("EAEU Customs Code, Art. 89(1)(1): the road carrier's documents on arrival, the consignment note (CMR) among them", "ТК ЕАЭС, ст. 89 п. 1 подп. 1: документы и сведения, представляемые автоперевозчиком при прибытии, в том числе международная товаротранспортная накладная (CMR)"),
     note: b("Truck plate and consignee", "Номер грузовика и грузополучатель") },
+  // the road carrier's papers: the vehicle's, and under a TIR carnet the carnet and the vehicle's approval for carriage under
+  // customs seal; each the carrier's own, added where it applies (QA RL-06)
+  { id: "M-VEHDOC", layer: "mode", type: "VEHDOC", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: false }, active: true,
+    source: b("EAEU Customs Code, Art. 89(1)(1): the documents on the international road vehicle, which the carrier presents on arrival", "ТК ЕАЭС, ст. 89 п. 1 подп. 1: документы на транспортное средство международной перевозки, которые перевозчик представляет при прибытии"),
+    note: b("The tractor's and the trailer's registration certificates, and the right to use them", "Свидетельства о регистрации тягача и прицепа и право пользования ими"),
+    optional: b("The carrier shows customs the vehicle's papers on arrival; with them on the file the plates on the consignment note are checked against them", "Перевозчик показывает таможне документы на транспортное средство при прибытии; если они в досье, госномера в CMR сверяются с ними") },
+  { id: "M-TIR", layer: "mode", type: "TIR", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: false }, active: true,
+    source: b("TIR Convention, Art. 3(b): carriage under a TIR carnet issued by an authorised association", "Конвенция МДП, ст. 3 п. b: перевозка с применением книжки МДП, выданной признанным объединением"),
+    note: b("The TIR carnet the truck travels under", "Книжка МДП, по которой следует автомобиль"),
+    optional: b("If the goods come under a TIR carnet: the carnet, and the vehicle's approval for carriage under customs seal", "Если товары идут по книжке МДП: книжка и допущение транспортного средства к перевозке под таможенными пломбами") },
+  { id: "M-TIRAPPR", layer: "mode", type: "TIRAPPR", owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: false }, active: true,
+    source: b("TIR Convention, Arts. 3(a) and 12: the vehicle is approved for carriage under customs seal, by a certificate of approval", "Конвенция МДП, ст. 3 п. a и ст. 12: транспортное средство допущено к перевозке под таможенными пломбами, свидетельство о допущении"),
+    note: b("The certificate of approval of the tractor and trailer", "Свидетельство о допущении тягача и прицепа"),
+    optional: b("Under a TIR carnet: the certificate that the vehicle is approved for carriage under customs seal", "При перевозке по книжке МДП: свидетельство о допущении транспортного средства к перевозке под таможенными пломбами") },
   // by rail the СМГС consignment note (or the common CIM/SMGS note), the carrier's on arrival, with the documents the
   // sender attaches to it for customs (СМГС ст. 15, 22)
   { id: "M-CIM", layer: "mode", type: "CIM", owner: "forwarder", due: "before_arrival", when: { modes: ["rail"] }, active: true,

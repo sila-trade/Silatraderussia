@@ -158,6 +158,10 @@ export function docFields(type: DocType): Row[] {
     text("warehouse", ui(ENTRY_UI.warehouseAsNamed), { read: undefined, wide: true, start: () => "" }),
     text("against", ui(ENTRY_UI.transportDocumentNumber), { read: undefined, ltr: true, wide: true, start: () => "" }),
     num("packages", ui(ENTRY_UI.packages), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { read: undefined }));
+  // (the road carrier's papers: the plates the vehicle documents and the approval name, which the consignment note's are
+  // checked against, and the approval's term: QA RL-06)
+  if (type === "VEHDOC" || type === "TIRAPPR") add(text("plate", ui(ENTRY_UI.truckPlate), { read: undefined, ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { read: undefined, ltr: true, start: () => "" }),
+    ...(type === "TIRAPPR" ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []));
   if (type === "EXPORTDECL") add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")));
   // the marks printed on the packages: the declaration's "marks and numbers"
   if (PACKING.includes(type) && type !== "WEIGHT") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, wide: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", start: () => "" }));

@@ -1648,17 +1648,23 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     // (a road note's plates, the tractor's and the trailer's: each has digits, and letters, digits, spaces and dashes only;
     // needs source: each country's own plate format, QA DCT-05)
     const badPlates = [tr.plate, tr.trailer].filter((p): p is string => !!p?.trim()).filter((p) => !p.split(/[,;/]+/).every((x) => /\d/.test(x) && /^[\p{L}\d\s.-]+$/u.test(x.trim())));
+    // (the vehicle's papers name the plates the consignment note does, QA RL-06; shortcut: letters as typed, a Latin A is no
+    // Cyrillic А, until plates are read in the reader's own form)
+    const plateSet = (x?: string) => (x ?? "").split(/[,;/]+/).map((p) => p.replace(/[\s.-]/g, "").toUpperCase()).filter(Boolean);
+    const notOnVehicleDocs = tr.type !== "CMR" ? [] : (["VEHDOC", "TIRAPPR"] as const).flatMap((t) => { const d = docOf(st, s, t) ?? addedDocOf(st, s, t), has = new Set([...plateSet(d?.plate), ...plateSet(d?.trailer)]);
+      return d && has.size ? [...plateSet(tr.plate), ...plateSet(tr.trailer)].filter((p) => !has.has(p)).map((p) => ({ p, d })) : []; });
     const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
     const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map((c) => c.replace(/[\s-]/g, "")).filter((c) => /^[A-Z]/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));
     // (a rail note's wagons: eight digits each; needs source: the wagon number's check digit, QA DCT-09)
     const badWagons = tr.type === "CIM" ? (listed ?? "").split(/[,;\n]+/).map((x) => x.replace(/[\s-]/g, "")).filter((x) => /^\d+$/.test(x) && x.length !== 8) : [];
-    if (awb || badFlight || badPlates.length || badWagons.length || boxes.length) {
+    if (awb || badFlight || badPlates.length || notOnVehicleDocs.length || badWagons.length || boxes.length) {
       const name = docOn(s, tr.type, "short");
       const bad = [...(badAwb ? [fragment(msg("engine.runChecks.3", { number: { text: docRef(name, tr.number) }, slice: { code: `${Number(serial.slice(0, 7)) % 7}` } }))] : []),
         ...(shortAwb ? [renderBi(msg("engine.awbDigits", { number: { text: docRef(name, tr.number) }, n: { code: `${awb.length}` } }))] : []),
         ...(badFlight ? [renderBi(msg("engine.flightForm", { craft: { text: modeTerms("air").journey }, f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
         ...badPlates.map((p) => renderBi(msg("engine.plateForm", { p: { code: p.trim() }, v: { text: name, noun: true } }))),
+        ...notOnVehicleDocs.map((x) => renderBi(msg("engine.plateNotOnVehicleDocs", { p: { code: x.p }, v: { text: name, noun: true }, d: { docType: x.d.type, short: true } }))),
         ...badWagons.map((w) => renderBi(msg("engine.wagonForm", { w: { code: w }, v: { text: name, noun: true } }))),
         ...badBoxes.map((c) => containerForm(c) ? renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } }))
           : renderBi(msg("engine.containerForm", { c: { code: c }, v: { text: name, noun: true } })))];
