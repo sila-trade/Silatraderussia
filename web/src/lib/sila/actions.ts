@@ -1483,6 +1483,9 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   const issued = confirmed?.originals?.issued;
   need(issued === undefined || (Number.isInteger(issued) && issued >= 1 && issued <= 9), "bad_originals", "The originals issued are a whole number, one to nine", "Число выданных оригиналов — целое число от одного до девяти");
   // the transport document's sailing moves every deadline on the file
+  // after filing only the importer's and the carrier's side move the dates, and a supplier or a bank never says the goods
+  // have come: their document stands, the dates don't move (the same two rules as updateDates; QA WL-04, LB-15)
+  if (confirmed?.dates && ((filedInCustoms(s) && !datesAfterFiling(s, a.org)) || ((a.org === s.exporter || st.orgs[a.org]?.kind === "bank") && !!confirmed.dates.eta && confirmed.dates.eta !== s.eta && arrivalCome(confirmed.dates.eta, now(), s.post)))) confirmed = { ...confirmed, dates: undefined };
   if (confirmed?.dates && (confirmed.dates.etd !== s.etd || (confirmed.dates.eta && confirmed.dates.eta !== s.eta))) {
     need((confirmed.dates.etd === s.etd || datePlausible(confirmed.dates.etd)) && (confirmed.dates.eta === s.eta || datePlausible(confirmed.dates.eta)), "date_implausible", ...IMPLAUSIBLE);
     const was = s.eta;
