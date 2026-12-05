@@ -71,7 +71,7 @@ describe("goods that need an import permit before they ship, under a credit", ()
     const id = turkeys();
     expect(usersOf(st, file(id), "IMPPERMIT")).toContain("ningbo");
     // (its term is asked: a permit without one was never read against the arrival, QA DOP-03)
-    expect(() => FORM.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-2" })).toThrow(/Enter the date the permit runs to/);
+    expect(() => COMMANDS.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-2" })).toThrow(/Enter the date the permit runs to/);
     FORM.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-2", validUntil: "2026-12-31" });
     const permit = item(id, "IMPPERMIT")!.doc!;
     expect(seesDoc(st, file(id), "ningbo", permit) || toRelease(st, file(id)).some((r) => r.doc === permit && r.to.includes("ningbo"))).toBe(true);

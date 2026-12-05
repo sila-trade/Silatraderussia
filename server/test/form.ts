@@ -91,6 +91,8 @@ export function formFilled(st: State, s: Shipment, _a: Actor, type: DocType, par
   const invoiced = type === "BOE" ? s.docs.map((d) => st.docs[d]).find((d) => d?.type === "INV" && d.total)?.total : undefined;
   if (STATES_AMOUNT[type] && !(Number(e.total) > 0)) e.total = invoiced ?? (Math.round(s.lines.reduce((x, l) => x + (l.value || 0), 0)) || 10_000);
   if (type === "LC" && !e.validUntil) e.validUntil = addDays(s.eta, 30);
+  // (an import permit's term, as its form asks it: QA DOP-03)
+  if (type === "IMPPERMIT" && !e.validUntil) e.validUntil = addDays(s.eta ?? AT(), 90);
   // (what a credit calls for unless its applicant ticks more, the transport document as the file holds it: the form
   // offers more, ticked by hand, nothing ticked for it: entry.tsx Calls)
   if (type === "LC" && !e.calls?.length) e.calls = creditCallsOnFile(st, s) as Entered["calls"];
