@@ -18,7 +18,7 @@ import { ruOf, lowerFirstRu } from "../i18n";
 // The viewer's slice of Sila, from the server. Each action runs on this copy first (instant), then on the server, whose
 // answer replaces it; changes others make arrive as server-sent events and refresh it (docs/architecture §3, §5).
 
-type StateResponse = { state: State; viewer: unknown; me: { org: string; person: string }; older?: number; sandbox?: boolean; ebl?: false; register?: boolean; claimSent?: string; only?: string[]; cursor?: string; caps?: Caps;
+type StateResponse = { state: State; viewer: unknown; me: { org: string; person: string }; older?: number; more?: number; sandbox?: boolean; ebl?: false; register?: boolean; claimSent?: string; only?: string[]; cursor?: string; caps?: Caps;
   posts?: string[] | "all"; postCounts?: Record<string, number> };
 /** what a change asks the screen to fetch again: its files and what its lists gained, everything, or nothing */
 type Refresh = { files: string[] } | { all: true } | { none: true };
@@ -29,16 +29,18 @@ type Refresh = { files: string[] } | { all: true } | { none: true };
 const wanted = new Set<string>();
 let history = false;
 let older = 0;
+// the state carries a page of the files changed last, and one page more each time a list asks (server: FILES_PAGE, AR-03)
+let pages = 1, more = 0;
 // A customs or agency desk reads the files at the posts its location shows, besides its person's own (server:
 // deskPosts), and is told how many open files each post has; a number looked up is found at any post (lookUp).
 let posts: string | null = null, counts: Record<string, number> | undefined, read: string[] | "all" | undefined;
 const stateUrl = (only?: string[], since?: string) => {
   const q = [...(wanted.size ? [`files=${encodeURIComponent([...wanted].join(","))}`] : []), ...(history ? ["history=1"] : []), ...(only ? [`only=${encodeURIComponent(only.join(","))}`] : []),
-    ...(only && since ? [`since=${encodeURIComponent(since)}`] : []), ...(posts ? [`posts=${encodeURIComponent(posts)}`] : [])];
+    ...(only && since ? [`since=${encodeURIComponent(since)}`] : []), ...(posts ? [`posts=${encodeURIComponent(posts)}`] : []), ...(!only && pages > 1 ? [`pages=${pages}`] : [])];
   return `/api/state${q.length ? `?${q.join("&")}` : ""}`;
 };
 // a sandbox deployment lists Sila's test bank, as the server does (core/banks.ts)
-const took = (r: StateResponse) => { current = r.state; older = r.older ?? 0; register = !!r.register; claimSentAt = r.claimSent ?? null; lastWhole = Date.now(); cursor = r.cursor ?? null; counts = r.postCounts; read = r.posts; setEnv({ sandbox: !!r.sandbox, ebl: r.ebl !== false }); };
+const took = (r: StateResponse) => { current = r.state; older = r.older ?? 0; more = r.more ?? 0; register = !!r.register; claimSentAt = r.claimSent ?? null; lastWhole = Date.now(); cursor = r.cursor ?? null; counts = r.postCounts; read = r.posts; setEnv({ sandbox: !!r.sandbox, ebl: r.ebl !== false }); };
 /** On a request link: its party registers before it acts on the file, as the server decided on the whole file (policy: mustRegister). */
 let register = false;
 export const linkMustRegister = () => register;
@@ -109,6 +111,15 @@ export async function lookUp(q: string): Promise<void> {
 
 /** How many of the viewer's files finished more than 90 days ago and aren't loaded. */
 export const olderFiles = () => older;
+
+/** How many of the viewer's files, changed earlier than those loaded, the state doesn't carry yet. */
+export const moreFiles = () => more;
+
+/** One page more of the viewer's files, for a list that asks for it. */
+export function wantMore(): Promise<void> {
+  pages++;
+  return refetch();
+}
 
 /** The whole history of the viewer's files, for a list that asks for it. */
 export function wantHistory(): Promise<void> {
@@ -279,7 +290,7 @@ export function resetLiveState() {
   if (lookAgain) { document.removeEventListener("visibilitychange", lookAgain); window.removeEventListener("focus", lookAgain); }
   linkPoll = null; lookAgain = null;
   events?.close(); events = null; if (retryTimer) clearTimeout(retryTimer); retryTimer = null; retries = 0; ready = null; loaded = false; current = null; loadedFor = null;
-  wanted.clear(); answered.clear(); history = false; older = 0; pending.clear(); pendingAll = false; lastWhole = 0; cursor = null; posts = null; counts = undefined; read = undefined;
+  wanted.clear(); answered.clear(); history = false; older = 0; pages = 1; more = 0; pending.clear(); pendingAll = false; lastWhole = 0; cursor = null; posts = null; counts = undefined; read = undefined;
   subs.forEach((f) => f());
 }
 

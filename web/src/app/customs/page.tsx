@@ -6,6 +6,7 @@ import { useT } from "@/components/i18n-provider";
 import { useNow, useSay } from "@/components/sila/bits";
 import { ALL_POSTS, isOpenForCustoms, LocationPicker, PackRow, sharedAt, useLocation } from "@/components/sila/customs";
 import { useGroupPages } from "@/components/sila/pages";
+import { OlderFiles } from "@/components/sila/table";
 import { customsDesk } from "@/lib/sila/desk-groups";
 import { btn, Card, cx, Empty, field, PageHeader, Select, TabBar, useHashTab } from "@/components/ui";
 import { POSTS } from "@/lib/sila/catalog";
@@ -112,6 +113,8 @@ export default function CustomsDesk() {
         </div>
         {pager}
       </>) : <Card><Empty icon="filings" title={tab === "reviewed" ? say(CUSTOMS_DESK_UI.nothingReviewedHere) : say(CUSTOMS_DESK_UI.nothingHere)} /></Card>}
+      {/* (the desk reads a page of files at a time: AR-03, PP-08) */}
+      <OlderFiles className="mt-3 px-1" />
       <label className="mt-5 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted">
         <input type="checkbox" checked={!!me.person.digest} onChange={(e) => setDigest(me.actor, e.target.checked)} className="size-4 accent-sea-500" />
         {me.person.post

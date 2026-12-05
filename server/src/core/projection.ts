@@ -52,19 +52,23 @@ const CURRENT = `((not cancelled and decl_state not in ${DECLARED}) or updated_a
 /** `only`: a change's files alone, for a screen that holds the rest (merge.ts): the files' rows those files', the rest
  * of the state as the whole state has it; with `since` (a read's `cursor`), of the viewer's own lists only what was
  * written after it. `posts`: the posts a customs or agency desk shows (deskPosts). */
-export type Reach = { files?: string[]; history?: boolean; only?: string[]; since?: string; posts?: string[]; alone?: boolean };
+export type Reach = { files?: string[]; history?: boolean; only?: string[]; since?: string; posts?: string[]; alone?: boolean; upTo?: number };
 // `alone`: the `files` asked for and no other, with everything else they need, rules and posts too: one file's PDF is
 // made from that file, not from all the viewer's (AR-04)
+// `upTo`: a screen's read carries at most this many files, those changed last first, besides the `files` asked for by
+// name: a page of them, and "show more" asks one page more (AR-03, DR-11, PP-08)
+export const FILES_PAGE = 200, PAGES_MAX = 50;
 
 /**
  * The posts whose files a customs or agency desk reads: the ones its desk shows (the location picked) and its
- * person's own, where it opens; every post where it asks for every one ("all") or its person has none (customs'
- * pre-arrival desk). A file elsewhere comes when asked for (by its address, or found by its number: lookup). Any other
- * viewer's files aren't read by post (null).
+ * person's own, where it opens; every post where it asks for every one ("all") or its person has none and it asks for
+ * none (customs' pre-arrival desk, until a post is picked: PP-08). A file elsewhere comes when asked for (by its address,
+ * or found by its number: lookup). Any other viewer's files aren't read by post (null).
  */
 export function deskPosts(v: Viewer, reach: Pick<Reach, "posts">): string[] | null {
-  if (v.kind !== "seat" || (v.ws !== "customs" && v.ws !== "agency") || !v.post || reach.posts?.includes("all")) return null;
-  return [...new Set([v.post, ...(reach.posts ?? [])])];
+  if (v.kind !== "seat" || (v.ws !== "customs" && v.ws !== "agency") || reach.posts?.includes("all")) return null;
+  const posts = [...(v.post ? [v.post] : []), ...(reach.posts ?? [])];
+  return posts.length ? [...new Set(posts)] : null;
 }
 
 /** One viewer's state, read in one snapshot so that no command shows half done (`q` for a caller already in one). */
@@ -119,6 +123,22 @@ export async function olderFiles(pool: Pool, v: Viewer, reach: Pick<Reach, "post
   const [where, params] = scopeOf(v), posts = deskPosts(v, reach);
   return Number((await pool.query<{ n: string }>(`select count(*) as n from shipments where (${where}) and not ${CURRENT}${posts ? ` and post = any($${params.length + 1})` : ""}`,
     posts ? [...params, posts] : params)).rows[0].n);
+}
+
+/** The files a read carries before it is cut short (upTo): the viewer's, current unless the history or particular files
+ * were asked for, and at a customs or agency desk those at its posts; as a where clause and its parameters. */
+function filesWhere(v: Viewer, reach: Reach): [string, unknown[]] {
+  const [scope, params] = scopeOf(v), posts = deskPosts(v, reach);
+  const near = [v.kind === "link" || reach.history ? "" : CURRENT, posts ? `post = any($${params.length + 2})` : ""].filter(Boolean).join(" and ");
+  return near ? [`(${scope}) and ((${near}) or id = any($${params.length + 1}))`, [...params, reach.files ?? [], ...(posts ? [posts] : [])]] : [`(${scope})`, params];
+}
+
+/** How many of the files a read would carry its `upTo` leaves out, for "show more" (AR-03). */
+export async function moreFiles(pool: Pool, v: Viewer, reach: Reach): Promise<number> {
+  if (v.kind === "link" || !reach.upTo) return 0;
+  const [all, params] = filesWhere(v, { ...reach, files: [] });
+  const n = Number((await pool.query<{ n: string }>(`select count(*) as n from shipments where ${all}`, params)).rows[0].n);
+  return Math.max(0, n - reach.upTo);
 }
 
 /**
@@ -192,16 +212,15 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   for (const r of (await q.query<Row>("select id, data from posts")).rows) st.posts[r.id] = r.data as State["posts"][string];
 
   const admin = v.kind === "seat" && v.ws === "admin";
-  // the files: the ones the viewer may read, current unless the history or particular files were asked for, and at a
-  // customs or agency desk those at its posts
+  // the files: the ones the viewer may read (filesWhere), a screen's up to its page
   const [scope, params] = scopeOf(v), posts = deskPosts(v, reach);
-  const near = [v.kind === "link" || reach.history ? "" : CURRENT, posts ? `post = any($${params.length + 2})` : ""].filter(Boolean).join(" and ");
-  const all = near ? `(${scope}) and ((${near}) or id = any($${params.length + 1}))` : `(${scope})`;
-  const allParams = near ? [...params, reach.files ?? [], ...(posts ? [posts] : [])] : params;
+  const [all, allParams] = filesWhere(v, reach);
+  // (a page: the files changed last, and those asked for by name)
+  const n = allParams.length, paged = reach.upTo ? ` and (id = any($${n + 1}) or id in (select id from shipments where ${all} order by updated_at desc, id limit ${Math.trunc(reach.upTo)}))` : "";
   const files: Shipment[] = reach.only
     ? await rows(q, "shipments", `(${scope}) and id = any($${params.length + 1})${posts ? ` and (post = any($${params.length + 2}) or id = any($${params.length + 3}))` : ""}`,
       [...params, reach.only, ...(posts ? [posts, reach.files ?? []] : [])], "order by opened_at desc")
-    : await rows(q, "shipments", all, allParams, "order by opened_at desc");
+    : await rows(q, "shipments", `${all}${paged}`, paged ? [...allParams, reach.files ?? []] : allParams, "order by opened_at desc");
   // a change's files alone: who is on all the viewer's files, for what depends on all of them (the papers, whose
   // people's addresses it sees, the government side's officers)
   const light = reach.only ? (await q.query<{ importer: string; exporter: string; broker: string | null; forwarder: string | null; agent: string | null; line: string | null; awaiting: string | null }>(

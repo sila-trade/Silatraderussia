@@ -78,7 +78,7 @@ export class KeptReads {
   /** The viewer's state (a change's files alone, and a link's, are read each time). */
   async read(pool: Pool, v: Viewer, reach: Reach): Promise<Read> {
     if (v.kind !== "seat" || reach.only) return projectionSince(pool, v, reach);
-    const key = `${v.ws}|${v.org}|${v.post ?? ""}|${(reach.files ?? []).join(",")}|${reach.history ? 1 : 0}|${deskPosts(v, reach)?.join(",") ?? ""}`;
+    const key = `${v.ws}|${v.org}|${v.post ?? ""}|${(reach.files ?? []).join(",")}|${reach.history ? 1 : 0}|${deskPosts(v, reach)?.join(",") ?? ""}|${reach.upTo ?? 0}`;
     const n = this.heardBy(v), k = this.kept.get(key);
     const fresh = k && k.heard === n && Date.now() - k.at <= KEEP_MS ? await k.read.then((r) => this.since(pool, v, r).then((x) => (x ? null : r)), () => null) : null;
     const read = fresh ? Promise.resolve(fresh) : this.take(key, n, projectionSince(pool, v, reach));

@@ -14,7 +14,7 @@ import { isSigned, REGISTRY } from "../core/registry";
 import { sandboxOn } from "../auth/sandbox";
 import { awaitsVerification, joinLinkOpen, mustRegister } from "@core/policy";
 import { joinToken } from "../auth/join";
-import { briefsSeen, capsOf, deskPosts, lookupFiles, olderFiles, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
+import { briefsSeen, capsOf, deskPosts, lookupFiles, FILES_PAGE, moreFiles, olderFiles, PAGES_MAX, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
 import type { Brief, Doc, Org, Person, Shipment } from "@core/types";
 import { blobStream, keepBytes, readBlob, storeBlob } from "../core/blobs";
 import { pdfThread } from "../pdf/worker";
@@ -189,7 +189,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   route("GET", "/api/state", async (req, reply) => {
     const w = await who(pool, config, req);
     const q = z.object({ files: z.string().max(2000).optional(), history: z.enum(["1"]).optional(), only: z.string().max(1000).optional(),
-      since: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,6})?Z$/).optional(), posts: z.string().max(400).optional() }).safeParse(req.query);
+      since: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,6})?Z$/).optional(), posts: z.string().max(400).optional(), pages: z.coerce.number().int().min(1).max(PAGES_MAX).optional() }).safeParse(req.query);
     const ids = (x?: string, n = 100) => (x ?? "").split(",").map((y) => y.trim()).filter((y) => /^[A-Za-z0-9-]{1,40}$/.test(y)).slice(0, n);
     const files = ids(q.success ? q.data.files : undefined);
     const history = q.success && q.data.history === "1";
@@ -198,20 +198,22 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const since = only && q.success ? q.data.since : undefined;
     // a customs or agency desk: the posts its desk shows (core projection.ts, deskPosts)
     const posts = q.success && q.data.posts ? q.data.posts.split(",").filter((p) => p === "all" || Object.hasOwn(POSTS, p)) : undefined;
+    // a whole read carries pages of files, a page unless more are asked for (core projection.ts, FILES_PAGE: AR-03)
+    const upTo = only ? undefined : FILES_PAGE * ((q.success && q.data.pages) || 1);
     if (!(await hit(pool, LIMITS.state(uploader(w))))) throw new HttpError(429, "too_many_attempts");
     // and to the server's work the reads cost, counted once each is done (AR-06)
     if (!(await within(pool, LIMITS.stateWork(uploader(w))))) throw new HttpError(429, "too_many_attempts");
     // the same read asked again while it runs (several tabs, a burst of changes) waits for the one under way
     // (only the same seat's, through the same session or key: one login at two seats reads two states, SEC-24)
-    const key = `${w.kind === "seat" ? (w.key ? `key:${w.key.id}` : `s:${w.session.id}`) : `l:${w.requestId}`}|${JSON.stringify(w.viewer)}|${files.join(",")}|${history ? 1 : 0}|${only?.join(",") ?? "*"}|${since ?? ""}|${posts?.join(",") ?? ""}`;
+    const key = `${w.kind === "seat" ? (w.key ? `key:${w.key.id}` : `s:${w.session.id}`) : `l:${w.requestId}`}|${JSON.stringify(w.viewer)}|${files.join(",")}|${history ? 1 : 0}|${only?.join(",") ?? "*"}|${since ?? ""}|${posts?.join(",") ?? ""}|${upTo ?? 0}`;
     let run = reading.get(key), began = 0;
-    if (!run) { began = Date.now(); run = kept.read(pool, w.viewer, { files, history, only, since, posts }).finally(() => reading.delete(key)); reading.set(key, run); }
+    if (!run) { began = Date.now(); run = kept.read(pool, w.viewer, { files, history, only, since, posts, upTo }).finally(() => reading.delete(key)); reading.set(key, run); }
     const { st, cursor } = await run;
     // (charged to the read that ran it, not to those that waited for it)
     if (began) await hitBy(pool, LIMITS.stateWork(uploader(w)), Math.max(1, Date.now() - began));
     reply.header("cache-control", "no-store");
     return {
-      state: st, viewer: w.viewer, cursor, ...(only ? { only, ...(since ? { caps: capsOf(w.viewer) } : {}) } : { older: history ? 0 : await olderFiles(pool, w.viewer, { posts }) }), sandbox: sandboxOn(config) || undefined, ...(config.EBL === "off" ? { ebl: false } : {}),
+      state: st, viewer: w.viewer, cursor, ...(only ? { only, ...(since ? { caps: capsOf(w.viewer) } : {}) } : { older: history ? 0 : await olderFiles(pool, w.viewer, { posts }), more: await moreFiles(pool, w.viewer, { history, posts, upTo }) }), sandbox: sandboxOn(config) || undefined, ...(config.EBL === "off" ? { ebl: false } : {}),
       // a customs or agency desk: the posts read ("all": every one), and the open files at each, for its location picker
       ...(!only && w.viewer.kind === "seat" && (w.viewer.ws === "customs" || w.viewer.ws === "agency")
         ? { posts: deskPosts(w.viewer, { posts }) ?? "all", postCounts: await postCounts(pool, w.viewer) } : {}),
