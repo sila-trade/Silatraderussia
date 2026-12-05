@@ -119,7 +119,7 @@ export const SEES: Record<string, { broker: boolean; customs: boolean; cite: Ref
 export const BASE: Shape = { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "open" };
 export const SHAPES: Shape[] = [
   BASE,
-  { ...BASE, bill: "swb" }, { ...BASE, bill: "ebl" }, { ...BASE, mode: "air", bill: undefined }, { ...BASE, mode: "land", bill: undefined, incoterm: "DAP" }, { ...BASE, mode: "rail", bill: undefined, incoterm: "CPT" },
+  { ...BASE, bill: "swb" }, { ...BASE, bill: "ebl" }, { ...BASE, mode: "air", bill: undefined, incoterm: "CIP" }, { ...BASE, mode: "land", bill: undefined, incoterm: "DAP" }, { ...BASE, mode: "rail", bill: undefined, incoterm: "CPT" },
   { ...BASE, origin: "preference" },
   ...(["EXW", "FCA", "FAS", "FOB", "CFR", "CPT", "CIP", "DAP", "DPU", "DDP"] as const).map((incoterm) => ({ ...BASE, incoterm })),
   ...(["advance", "lc", "dp", "da"] as const).map((payment) => ({ ...BASE, payment })),
