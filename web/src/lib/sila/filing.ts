@@ -15,7 +15,7 @@ import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./pa
 import { dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
-import { docIn, fromQuestion, questionOpen, rowDoc, rowDocId } from "./rows";
+import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId } from "./rows";
 
 /** One value of the declaration, with the checked document it comes from. `id` marks real identifiers (set in mono). */
 export type SheetRow = { k: string; v: string; from?: Doc; id?: boolean; group: SheetGroup };
@@ -50,12 +50,13 @@ export const reportIdOf = (s: Shipment) =>
 
 /**
  * Customs' pre-arrival review as a record, not a bare mark (PP-01): its number, what it covered as it stood (the
- * documents customs uses, by id, and Sila's checks on them) and what it found (customs' own questions still open, its
+ * documents in and checked, by id, and Sila's checks on them) and what it found (customs' own questions still open, its
  * remarks). A record for the parties: customs decides the release in its own system (PP-11).
  */
 export const reviewRecord = (st: State, s: Shipment, at: string) => ({
   no: `REV-${s.id.slice(3)}-${hash(`${s.id}|${at}`).slice(-6).toUpperCase()}`,
-  docs: filingDocs(st, s).map((d) => d.id), checks: govChecks(s).length,
+  // (the documents in and checked: the ones the line "N of M" counts, none sent back for correction)
+  docs: s.checklist.filter(rowChecked).map(rowDocId).filter((id): id is string => !!id), checks: govChecks(s).length,
   remarks: customsQuestions(s).filter((q) => !q.org && questionOpen(q)).length,
 });
 
