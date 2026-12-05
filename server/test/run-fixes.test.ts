@@ -885,6 +885,12 @@ describe("a package count in a weight mismatch, as a count (manual run 29)", () 
     expect(said.en).toMatch(/states 1 package\./);
     expect(said.en).not.toMatch(/\b1 packages/);
   });
+
+  it("writes the difference in kilograms as Russian writes a number (the desk read «Разница: 1,240 кг больше»)", () => {
+    const doc = (type: "CMR" | "INV" | "PL", grossKg: number) => ({ id: type, type, number: "X", grossKg }) as unknown as Parameters<typeof weightMismatch>[1][number];
+    const said = weightMismatch({ mode: "road", billKind: undefined } as never, [doc("CMR", 23_140), doc("INV", 21_900), doc("PL", 21_900)]);
+    expect(said.ru).toMatch(/Разница: 1\s240 кг больше/);
+  });
 });
 
 describe("packages and their kind, as a count (manual run 29)", () => {

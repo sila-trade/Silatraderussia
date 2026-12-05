@@ -123,7 +123,7 @@ function Inner() {
   // (declaration-card.ts): the same for every brokerage
   // (the sheet's lines as its model has them, said once: declaration-page.ts declarationSheetPage, what the walks read)
   const sheet = declarationSheetPage(st, s, me.actor), line = (id: string) => sheet.find((x) => x.id === id)?.line;
-  const c = (sheet.find((x) => x.id === "the declaration's steps")?.card as ReturnType<typeof declarationCard> | undefined) ?? declarationCard(st, s, me.actor), { toPrepare, held } = c.data;
+  const c = (sheet.find((x) => x.id === "the declaration's steps")?.card as ReturnType<typeof declarationCard> | undefined) ?? declarationCard(st, s, me.actor), { toPrepare } = c.data;
   const status = say(line("the declaration's steps")) || undefined;
 
   // the steps, as the rules core lays them out (declaration-page.ts): approve and sign (Sila fills the sheet in: nothing
@@ -138,12 +138,13 @@ function Inner() {
         {c.sign && c.sign.held.length > 0 && <ul className="space-y-1.5 rounded-xl bg-warn-soft px-3 py-2.5 text-[12.5px] text-fg">{c.sign.held.map((x, i) => <li key={i}>{say(x)}</li>)}</ul>}
         {c.sign?.flagged.map((x, i) => <p key={i} className="text-[12.5px] text-warn">{say(x)}</p>)}
         {c.sign?.orderFirst && <p className="text-muted">{say(c.sign.orderFirst)}</p>}
-        <div className="grid gap-2 sm:grid-cols-2">
-          <Link href={pkg} className={cx(btn.secondary, "w-full")}><FileDown className="size-4" />{say(DECLARATION_UI.reviewTheFilingPackage)}</Link>
+        {/* (the one thing to do first; one column in the sheet's narrow side column, where two cut the package's label to three lines) */}
+        <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
           {/* (from the sheet as Sila filled it in: past what only flags, once confirmed; signing prepares and approves) */}
           {declStage(s) === "not_ready"
-            ? <GoAhead disabled={held.length > 0} open={flags(toPrepare)} listed anyway={say(DECLARATION_UI.signItAnyway)} onGo={() => setSign(true)} className={cx(btn.primary, "w-full")}><PenLine className="size-4" />{say(DECLARATION_UI.approveAndSign)}</GoAhead>
-            : <button disabled={held.length > 0} onClick={() => setSign(true)} className={cx(btn.primary, "w-full")}><PenLine className="size-4" />{say(DECLARATION_UI.approveAndSign)}</button>}
+            ? <GoAhead disabled={!!c.sign?.blocked} open={flags(toPrepare)} listed anyway={say(DECLARATION_UI.signItAnyway)} onGo={() => setSign(true)} className={cx(btn.primary, "w-full")}><PenLine className="size-4" />{say(DECLARATION_UI.approveAndSign)}</GoAhead>
+            : <button disabled={!!c.sign?.blocked} onClick={() => setSign(true)} className={cx(btn.primary, "w-full")}><PenLine className="size-4" />{say(DECLARATION_UI.approveAndSign)}</button>}
+          <Link href={pkg} className={cx(btn.secondary, "w-full")}><FileDown className="size-4" />{say(DECLARATION_UI.reviewTheFilingPackage)}</Link>
         </div></>
       // (without the licence: it passes the sheet to the brokerage's authorised signatories, who are told)
       : declStage(s) === "draft"
@@ -248,19 +249,20 @@ function Inner() {
               <CardHeader title={say(DECLARATION_UI.dts1)} sub={say(DECLARATION_UI.dts1Sub)} />
               <div className="overflow-x-auto">
                 <table className="w-full text-[12.5px]">
-                  <thead className="text-[11.5px] text-muted"><tr>{DECLARATION_UI.dts1Columns.map((c, i) => <th key={i} className="px-3 py-2 text-start font-medium">{say(c)}</th>)}</tr></thead>
+                  {/* (amounts to the right, as the items' table has them, and on one line each: they wrapped mid-figure) */}
+                  <thead className="border-b border-line text-[11.5px] text-muted"><tr>{DECLARATION_UI.dts1Columns.map((c, i) => <th key={i} className={cx("px-3 py-2 align-bottom font-medium", i >= 2 ? "text-end" : "text-start")}>{say(c)}</th>)}</tr></thead>
                   <tbody className="divide-y divide-line">
                     {valuation.map((x) => (
-                      <tr key={x.no} className="ltr font-mono">
+                      <tr key={x.no} className="ltr whitespace-nowrap font-mono">
                         <td className="px-3 py-2">{x.no}</td>
                         <td className="px-3 py-2">{x.hs}</td>
-                        <td className="px-3 py-2">{x.price.currency ? fmtMoney(x.price.amount ?? 0, x.price.currency, lang) : "—"}</td>
-                        <td className="px-3 py-2">{fmtHome(x.box12, lang)}</td>
-                        <td className="px-3 py-2">{fmtHome(x.box17, lang)}</td>
-                        <td className="px-3 py-2">{fmtHome(x.box19, lang)}</td>
-                        <td className="px-3 py-2">{fmtHome(x.box24, lang)}</td>
-                        <td className="px-3 py-2">{fmtHome(x.box25.rub, lang)}</td>
-                        <td className="px-3 py-2">{x.box25.usd !== undefined ? fmtMoney(x.box25.usd, "USD", lang) : "—"}</td>
+                        <td className="px-3 py-2 text-end">{x.price.currency ? fmtMoney(x.price.amount ?? 0, x.price.currency, lang) : "—"}</td>
+                        <td className="px-3 py-2 text-end">{fmtHome(x.box12, lang)}</td>
+                        <td className="px-3 py-2 text-end">{fmtHome(x.box17, lang)}</td>
+                        <td className="px-3 py-2 text-end">{fmtHome(x.box19, lang)}</td>
+                        <td className="px-3 py-2 text-end">{fmtHome(x.box24, lang)}</td>
+                        <td className="px-3 py-2 text-end">{fmtHome(x.box25.rub, lang)}</td>
+                        <td className="px-3 py-2 text-end">{x.box25.usd !== undefined ? fmtMoney(x.box25.usd, "USD", lang) : "—"}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -273,8 +275,9 @@ function Inner() {
         <div className="space-y-6 xl:col-start-2 xl:row-start-2">
           <Card>
             <CardHeader title={<span className="inline-flex items-center gap-1">{say(DECLARATION_UI.filingPackage)}<TermHelp term="filingPackage" /></span>} sub={say(line("the filing package"))} />
-            <div className="flex items-start gap-4 px-5 py-4">
-              <div className="ltr shrink-0 font-mono text-[11px] text-muted">{reportId}</div>
+            {/* (the report's number above what it found: beside it, it squeezed the findings into a column a word wide) */}
+            <div className="space-y-2 px-5 py-4">
+              <div className="ltr font-mono text-[11px] text-muted">{reportId}</div>
               {/* what needs attention is listed; the checks that passed open on demand */}
               <div className="min-w-0 space-y-1.5 text-[12px]">
                 {c.notes.length > 0 && <ul className="space-y-1.5">{c.notes.map(note)}</ul>}

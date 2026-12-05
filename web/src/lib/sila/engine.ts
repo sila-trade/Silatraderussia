@@ -1408,7 +1408,7 @@ export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[
   const diffEn = listIn([dkg ? `${fmt(Math.abs(dkg))} kg ${dkg > 0 ? "more" : "less"}` : "", dpk ? `${countOf("package", Math.abs(dpk)).en} ${dpk > 0 ? "more" : "fewer"}` : ""].filter(Boolean), "en");
   return {
     en: `The ${name(odd).en} states ${says(odd).en}, while the ${listIn(rest.map((d) => name(d).en), "en")} state ${says(ref).en}. That is ${diffEn}.`,
-    ru: `В документе «${name(odd).ru}» указано ${says(odd).ru}, а в документах ${listIn(rest.map((d) => `«${name(d).ru}»`), "ru")} — ${says(ref).ru}. Разница: ${listIn([dkg ? `${fmt(Math.abs(dkg))} кг ${dkg > 0 ? "больше" : "меньше"}` : "", dpk ? `мест на ${Math.abs(dpk)} ${dpk > 0 ? "больше" : "меньше"}` : ""].filter(Boolean), "ru")}.`,
+    ru: `В документе «${name(odd).ru}» указано ${says(odd).ru}, а в документах ${listIn(rest.map((d) => `«${name(d).ru}»`), "ru")} — ${says(ref).ru}. Разница: ${listIn([dkg ? `${fmt(Math.abs(dkg), "ru")} кг ${dkg > 0 ? "больше" : "меньше"}` : "", dpk ? `мест на ${Math.abs(dpk)} ${dpk > 0 ? "больше" : "меньше"}` : ""].filter(Boolean), "ru")}.`,
   };
 }
 
