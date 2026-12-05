@@ -10,6 +10,7 @@ import { declarationCard } from "@core/declaration-card";
 import { originalsCardWords } from "@core/link-words";
 import { planFor } from "@core/plan";
 import { tariffQty, tariffUnitWord } from "@core/filing";
+import { OKEI } from "@core/units";
 import { lineOf } from "@core/tariff";
 import { ENTRY_UI } from "@core/entry-ui";
 import { BORDER_OF_ENTRY, agentFieldFor, forwarderArrangesWords, modeTerms, OTHER_MODES_WORDS, orderIssuerField } from "@core/mode-words";
@@ -156,10 +157,15 @@ describe("run I", () => {
     const line = { desc: { en: "Electric drip coffee makers" }, hs: "8516710000", qty: 700, unit: "pcs", unitPrice: 14, value: 9800, netKg: 1890, grossKg: 2240, packages: 140, origin: "CN" } as never;
     const q = tariffQty(line)!;
     expect(q.unit.en).toBe("unit"); // (the tariff's own unit, the code the declaration data carries)
-    expect(tariffUnitWord(q.qty, q.unit)).toEqual({ en: "units" });
-    expect(tariffUnitWord(1, q.unit).en).toBe("unit");
-    expect(tariffUnitWord(12.5, { en: "litre" }).en).toBe("litres");
-    expect(tariffUnitWord(1890, { en: "kg" })).toEqual({ en: "kg" });
+    // (with its code in the classifier of units beside it, RF-08)
+    expect(tariffUnitWord(q.qty, q.unit)).toEqual({ en: "units (796)" });
+    expect(tariffUnitWord(1, q.unit).en).toBe("unit (796)");
+    expect(tariffUnitWord(12.5, { en: "litre" }).en).toBe("litres (112)");
+    expect(tariffUnitWord(1890, { en: "kg" })).toEqual({ en: "kg (166)" });
+    expect(tariffUnitWord(40, { en: "pairs", ru: "пар" })).toEqual({ en: "pairs (715)", ru: "пар (715)" });
+    // each code is the classifier's, as Sila's law library holds it (Решение КТС № 378, прил. 15)
+    const a15 = (JSON.parse(readFileSync(new URL("../../web/public/law/cu-378-2010.json", import.meta.url), "utf8")) as { provisions: { id: string; text: { ru: string } }[] }).provisions.find((x) => x.id === "A15")!.text.ru;
+    for (const [unit, code] of Object.entries(OKEI)) expect(a15, unit).toMatch(new RegExp(`(^|[^0-9])${code} [0-9А-ЯЁ]`));
     expect(lineOf("8516710000")?.unit.en).toBe("unit");
   });
 

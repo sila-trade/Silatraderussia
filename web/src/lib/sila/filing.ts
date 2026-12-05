@@ -8,7 +8,8 @@ import { COUNTRY, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, 
 import { agentRoleOf, containersOnly, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
-import { COUNTS, kgPer, unitKey } from "./units";
+import { COUNTS, kgPer, OKEI, unitKey } from "./units";
+import { currencyCoded } from "./classifiers";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
 import { dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
@@ -360,7 +361,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
     ],
     [
       // (goods of more than one origin: each item's is on its line)
-      { k: tx("Country of origin", "Страна происхождения (гр. 16, 34)"), v: (() => { const cs = [...new Set(s.lines.map((l) => l.origin).filter(Boolean))]; return cs.length > 1 ? tx(`By item: ${listIn(cs.map(country), "en", { and: false })}`, `По позициям: ${listIn(cs.map(country), "ru", { and: false })}`) : country(cs[0] ?? s.origin.country); })(), from: coo ?? inv },
+      { k: tx("Country of origin", "Страна происхождения (гр. 16, 34)"), v: (() => { const cs = [...new Set(s.lines.map((l) => l.origin).filter(Boolean))]; return cs.length > 1 ? tx(`By item: ${listIn(cs.map((c) => coded([c])), "en", { and: false })}`, `По позициям: ${listIn(cs.map((c) => coded([c])), "ru", { and: false })}`) : coded([cs[0] ?? s.origin.country]); })(), from: coo ?? inv },
       { k: tx("Packages · gross · net", "Места · брутто · нетто (гр. 6, 35, 38)"), v: s.bulk && packedAll.total.grossKg ? `${tx("In bulk", "Навалом")} · ${n(packedAll.total.grossKg)} ${unitIn("kg", lang)} · ${packedAll.total.netKg ? `${n(packedAll.total.netKg)} ${unitIn("kg", lang)}` : "—"}`
         : packedAll.total.packages || packedAll.total.grossKg ? `${packagesIn(packedAll.total.packages ?? 0, kind, lang)} · ${n(packedAll.total.grossKg ?? 0)} ${unitIn("kg", lang)} · ${n(packedAll.total.netKg ?? 0)} ${unitIn("kg", lang)}` : "—", from: packed ?? bulkWeight?.doc },
       { k: tx("Marks and numbers", "Маркировка и номера (гр. 31)"), v: marked?.marks || "—", from: marked, id: !!marked },
@@ -372,8 +373,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // how the importer pays the supplier, by the term's name alone: the credit and the banks are the sale's, not customs'
       ...(s.payment ? [{ k: tx("Terms of payment", "Условия оплаты"), v: L(paymentOf(s)!.name) }] : []),
       // (invoices in more than one currency: each with its own rate)
-      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toRub(1, x.currency) : undefined; return `${x.currency}${r ? ` · 1 ${x.currency} = ${fmtRate(r, lang)} ${tx(HOME.currency.code, HOME.currency.code)}` : ""}`; }).join(tx("; ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
-      { k: tx("Currency", "Валюта (гр. 22)"), v: cur ? `${cur}${rate ? tx(` · 1 ${cur} = ${fmtRate(rate, "en")} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${fmtRate(rate, "ru")} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · курс не загружен") : ""}` : "—", from: inv }]),
+      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toRub(1, x.currency) : undefined; return `${currencyCoded(x.currency)}${r ? ` · 1 ${x.currency} = ${fmtRate(r, lang)} ${tx(HOME.currency.code, HOME.currency.code)}` : ""}`; }).join(tx("; ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
+      { k: tx("Currency", "Валюта (гр. 22)"), v: cur ? `${currencyCoded(cur)}${rate ? tx(` · 1 ${cur} = ${fmtRate(rate, "en")} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${fmtRate(rate, "ru")} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · курс не загружен") : ""}` : "—", from: inv }]),
       // a partial shipment declares the part it carries, at the invoice's prices
       { k: tx("Invoice value", "Стоимость по инвойсу (гр. 22, 42)"), v: !v.invoice ? (inParts(st, s) ? tx("Waiting for the packing list", "Ожидается упаковочный лист") : "—")
         : inParts(st, s) && inv?.total !== undefined ? tx(`${fmtMoney(v.invoice.amount, v.invoice.currency, "en")}, this partial shipment's part of ${fmtMoney(inv.total, inv.currency?.trim().toUpperCase() || s.currency, "en")}`, `${fmtMoney(v.invoice.amount, v.invoice.currency, "ru")} — часть этой частичной отгрузки из ${fmtMoney(inv.total, inv.currency?.trim().toUpperCase() || s.currency, "ru")}`)
@@ -559,8 +560,12 @@ const UNIT_COUNT: Record<string, [string, string]> = {
   pairs: ["pair", "pairs"], packages: ["package", "packages"], kg: ["kg", "kg"], "m³": ["m³", "m³"], "m²": ["m²", "m²"],
   "1,000 kWh": ["thousand kWh", "thousand kWh"], "1,000 pieces": ["thousand pieces", "thousand pieces"],
 };
-// (the ЕТТ's own unit in Russian, "кг", "шт", "л": a unit's abbreviation reads the same for any count)
-export const tariffUnitWord = (qty: number, unit: Bi): Bi => { const w = UNIT_COUNT[unit.en]; return w ? { en: qty === 1 ? w[0] : w[1], ...(unit.ru ? { ru: unit.ru } : {}) } : unit; };
+// (the ЕТТ's own unit in Russian, "кг", "шт", "л": a unit's abbreviation reads the same for any count; with its code in
+// the classifier of units beside it, "пар (715)": RF-08)
+export const tariffUnitWord = (qty: number, unit: Bi): Bi => {
+  const w = UNIT_COUNT[unit.en], said: Bi = w ? { en: qty === 1 ? w[0] : w[1], ...(unit.ru ? { ru: unit.ru } : {}) } : unit, code = OKEI[unit.en];
+  return code ? fragment(msg("filing.unitCoded", { unit: { text: said }, code: { code } })) : said;
+};
 
 /** The cross-checks the filing package reports: those that read only documents customs uses (not the credit's terms). */
 export const filingChecks = (st: State, s: Shipment) => s.checks.filter((c) => !BANK_CHECKS.includes(c.key) && !SALE_CHECKS.includes(c.key) && c.docs.every((id) => govNeeds(st, s, CUSTOMS, id)));

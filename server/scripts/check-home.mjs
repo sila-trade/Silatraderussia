@@ -51,6 +51,8 @@ const WORLD = [
   ["web/src/lib/sila/countries.ts", /KW: \["KWT"/],
   ["web/src/lib/sila/catalog.ts", /KW: b\("Kuwait"/],
   ["server/src/reader/rules.ts", /"KWD"/],
+  // (the classifier of currencies, Решение КТС № 378, прил. 23, as the law library holds it: DR-05)
+  ["web/src/lib/sila/classifiers.ts", /KWD: "414"/],
   ["server/scripts/check-home.mjs", /./],
   // (Saudi Arabia's commercial register as the Global LEI register names its keeper, for a supplier's record)
   ["server/test/fixtures/gleif/ra-sa.json", /"code":"RA000513"/],

@@ -211,5 +211,8 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     expect(() => COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2 марта")).toThrow(expect.objectContaining({ code: "bad_contract" }));
     COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2026-03-02");
     expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("№ ТП-118/26 от 02.03.2026");
+    // the currency and the country of origin by their classifiers' codes beside the words (RF-08)
+    expect(rows()["Валюта (гр. 22)"]).toMatch(/^USD \(840\)/);
+    expect(rows()["Страна происхождения (гр. 16, 34)"]).toBe("Вьетнам · VN");
   });
 });

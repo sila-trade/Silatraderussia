@@ -2117,6 +2117,7 @@ export const MESSAGES = {
   "acts.financingWords.7": { en: "Add {bank} letter granting it first: only you and the bank see it.", ru: "Сначала приложите письмо банка {bank} о предоставлении финансирования: его видите только вы и банк.", p: { bank: "text" }, moved: true },
   "filing.box31.model": { en: "model {model}", ru: "модель {model}", p: { model: "code" },
     note: "Box 31's description of an item, after the invoice's own words: the model the invoice line states (Решение КТС № 257: a model may stay in Latin letters)." },
+  "filing.unitCoded": { en: "{unit} ({code})", ru: "{unit} ({code})", p: { unit: "text", code: "code" }, note: "A tariff unit with its code in the classifier of units of measurement beside it (Решение КТС № 378, прил. 15; графы 31, 41)." },
   "filing.box31.maker": { en: "maker {maker}", ru: "производитель {maker}", p: { maker: "code" }, note: "Box 31: the maker the invoice line names." },
   "filing.box31.brand": { en: "trademark {brand}", ru: "товарный знак {brand}", p: { brand: "code" }, note: "Box 31: the trademark the invoice line names." },
   "acts.financingWords.granted": {
