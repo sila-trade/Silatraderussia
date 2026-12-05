@@ -348,9 +348,10 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Departure", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "Пока неизвестно"), from: tr },
       { k: tx("Arrival", "Прибытие"), v: s.eta ? fmtDate(s.eta, lang) : tx("Not known yet", "Пока неизвестно") },
       ...(s.mode === "sea" ? [{ k: tx("Containers", "Контейнеры (гр. 19, 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),
-      // goods that came on in transit from where they entered the Union: the transit declaration, the declaration's
-      // previous document (box 40)
-      ...(td ? [{ k: tx("Transit declaration (previous document)", "Транзитная декларация (гр. 40)"), v: td.number ?? "—", from: td, id: !!td.number }] : []),
+      // goods that came on in transit from where they entered the Union: the transit declaration, by the number customs
+      // registered it under; a consignment note standing as one by that number, never the note's own (DT-12). In box 44:
+      // box 40 takes the previous procedure's declaration, customs transit excepted (Решение КТС № 257, графа 40)
+      ...(td ? [{ k: tx("Transit declaration (previous document)", "Транзитная декларация (гр. 44)"), v: (td.type === "ENTRYDECL" ? td.number : td.transitNo)?.trim() || "—", from: td, id: !!(td.type === "ENTRYDECL" ? td.number : td.transitNo)?.trim() }] : []),
       // (by road the preliminary information the declaration states; by sea the line's release at the terminal, not a
       // document the declaration lists in box 44: the declaration is filed without it, HOME.declaration; by air and rail
       // neither: the terminal and the station hand the goods out on customs' release)

@@ -144,6 +144,7 @@ export const ENTRY_UI = {
   stationOfDeparture: b("Station of departure", "Станция отправления"),
   stationOfDestination: b("Station of destination", "Станция назначения"),
   wagonOrContainerNumbers: b("Wagon or container numbers, as on the consignment note", "Номера вагонов или контейнеров, как в накладной"),
+  transitDeclarationNo: b("Transit declaration's registration number, as customs gave it (not the note's own)", "Регистрационный номер транзитной декларации, присвоенный таможней (не номер накладной)"),
   unit: b("Unit", "Единица"),
   unitPrice: b("Unit price", "Цена за единицу"),
   validUntil: b("Valid until", "Действителен до"),

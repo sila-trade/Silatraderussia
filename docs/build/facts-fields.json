@@ -358,6 +358,7 @@
         "flight": "recorded",
         "plate": "recorded",
         "container": "recorded",
+        "transitNo": "recorded",
         "pol": "recorded",
         "pod": "recorded",
         "polCode": "recorded",
