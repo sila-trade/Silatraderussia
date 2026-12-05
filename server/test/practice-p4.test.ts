@@ -104,6 +104,9 @@ describe("a refusal with notice of return", () => {
 describe("the post", () => {
   it("takes goods arriving its way, and by land from the neighbour it faces", () => {
     expect(() => open({ mode: "air", post: "spb", billKind: undefined, payment: "open" })).toThrow(expect.objectContaining({ code: "post_mode" }));
+    // a post not on Sila's list, a real post's code among them: its name and its customs office for the declaration's
+    // sheet come from the list (RL-02)
+    expect(() => open({ post: "10132110" })).toThrow(expect.objectContaining({ code: "no_post" }));
     // (China's goods by road come in at the posts facing China, never at Verkhny Lars, which faces Georgia)
     expect(() => open({ mode: "land", post: "verkhny_lars", country: "CN", billKind: undefined, payment: "open", incoterm: "DAP Vladikavkaz" })).toThrow(expect.objectContaining({ code: "post_border" }));
     expect(() => open({ mode: "land", post: "pogranichny", country: "CN", billKind: undefined, payment: "open", incoterm: "DAP Ussuriysk" })).not.toThrow();

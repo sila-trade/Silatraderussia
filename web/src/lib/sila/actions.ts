@@ -1087,7 +1087,9 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // the post is one the goods can arrive at: a port by sea, the airport by air, and by land the border facing the
   // neighbour the truck comes from (China at Pogranichny and Kani-Kurgan, Georgia at Verkhny Lars)
   const post = POSTS[d.post], from = d.from ?? d.country;
-  need(!post || post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
+  // (one on Sila's list: the declaration's sheet takes its name and customs office from there, RL-02)
+  need(!!post, "no_post", "Pick one of the customs posts", "Выберите один из таможенных постов");
+  need(post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
   // (by rail the crossing facing the neighbour the train comes from: China at Zabaikalsk and Pogranichny, Mongolia at
   // Naushki; goods that entered the Union elsewhere come to a station inland)
   need(!post?.faces || !Object.values(POSTS).some((x) => x.faces === from && x.mode === post.mode) || post.faces === from, "post_border", post?.mode === "rail" ? "Goods by rail from there come in at another rail crossing" : "Goods by road from there come in at another border", post?.mode === "rail" ? "Железнодорожные грузы оттуда ввозятся через другой пункт пропуска" : "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
