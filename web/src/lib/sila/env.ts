@@ -33,8 +33,9 @@ export type Env = {
    */
   sandbox?: boolean;
   /**
-   * eBLs issued, received and passed on in Sila. On unless the deployment turns them off: production keeps them off until
-   * Sila's eBL rulebook is in force, and a bill is then on paper or a sea waybill.
+   * eBLs issued, received and passed on in Sila. On unless the deployment turns them off: the Russian deployment does
+   * (server config EBL, off by default) until Russian law gives an eBL kept in Sila a basis (КТМ РФ ст. 117), and a bill
+   * is then on paper or a sea waybill (QA CF-06).
    */
   ebl?: boolean;
   /**

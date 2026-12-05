@@ -22,6 +22,8 @@ export const filedInCustoms = (s: Pick<Shipment, "declaration">) => ["filed", "a
 export const releaseOf = (s: Pick<Shipment, "declaration">) => s.declaration.release;
 /** Goods an agency refused: their re-export or destruction as recorded: its record. */
 export const disposalOf = (s: Pick<Shipment, "declaration">) => s.declaration.disposal;
+/** The filings that came to nothing before this one (refused, withdrawn, release refused), as recorded (QA WL-03). */
+export const undoneFilings = (s: Pick<Shipment, "declaration">) => s.declaration.undone ?? [];
 /** The goods' physical examination and its result, as recorded. */
 export const examinationOf = (s: Pick<Shipment, "declaration">) => s.declaration.examination;
 /** The duty customs asked, and whether it is paid. */

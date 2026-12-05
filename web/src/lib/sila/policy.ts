@@ -243,6 +243,9 @@ export const releaseDue = (st: St, a: Actor, s: Shipment) => (declStage(s) === "
 export const canRecordRelease = (st: St, a: Actor, s: Shipment) => releaseDue(st, a, s) && hasArrived(s);
 export const canRecordAfterFiling = (st: St, a: Actor, s: Shipment) => afterFilingOn() && declStage(s) === "filed" && !isCancelled(s)
   && (customsSees(st, a, s) || (a.org === s.broker && !!person(st, a)));
+/** The file's broker records that its filing came to nothing (registration refused, withdrawn, release refused) while
+ * it stands filed and the goods unreleased: not tied to the after-filing records, which are off (QA WL-03). */
+export const canUndoFiling = (st: St, a: Actor, s: Shipment) => declStage(s) === "filed" && !releaseOf(s) && !isCancelled(s) && a.org === s.broker && !!person(st, a);
 /** An agency sees a file that reached it, while its goods are the agency's. */
 export const agencySees = (st: St, a: Actor, s: Shipment) =>
   kind(st, a) === "agency" && !!person(st, a) && atAgency(s, a.org) && !isCancelled(s) && forAgency(st as State, s, st.orgs[a.org]);
@@ -375,8 +378,14 @@ export const declinedOrder = (s: Shipment, a: Actor) => a.org === s.exporter && 
 export const offOrder = (s: Shipment, a: Actor) => declinedOrder(s, a) || canAcceptOrder(s, a);
 /** Adding a document from the library: anyone on the file. */
 export const canAddDocument = (s: Shipment, a: Actor) => (isLive(s) || onBanksSide(s, a.org)) && isParty(s, a.org) && !declinedOrder(s, a);
-/** Moving the dates: anyone on the file, until the goods are released (filed before arrival, they may come early or late). */
-export const canDate = (s: Shipment, a: Actor) => !isCancelled(s) && !isReleased(s) && isParty(s, a.org) && !declinedOrder(s, a);
+/**
+ * Moving the dates: anyone on the file, until the goods are released (filed before arrival, they may come early or late).
+ * Once the declaration is filed, only the importer, its broker and the carrier's side (the line, the agent at arrival):
+ * the arrival is the carrier's notice to customs, which they hear of (ТК ЕАЭС ст. 88 п. 1; QA WL-04, LB-15).
+ */
+export const canDate = (s: Shipment, a: Actor) => !isCancelled(s) && !isReleased(s) && isParty(s, a.org) && !declinedOrder(s, a) && (!filedInCustoms(s) || datesAfterFiling(s, a.org));
+/** Who moves the dates once the declaration is filed: the importer, its broker, the line and the agent at arrival. */
+export const datesAfterFiling = (s: Pick<Shipment, "importer" | "broker" | "line" | "agent">, org: string) => [s.importer, s.broker, s.line, s.agent].includes(org);
 /**
  * The importer or its broker asks the agent at arrival for the delivery order (by sea or air): the line on the file, or
  * another agent by its company and e-mail, while the delivery order is still to come.
@@ -932,15 +941,15 @@ export const exemptionFrom = (st: Pick<State, "docs">, s: Shipment) => {
 export const billsOnTheWay = (s: Shipment) => billsOut(s);
 /**
  * The letters of credit a new file to this supplier may be drawn under, as a further shipment: on the importer's other
- * live files, in, allowing partial shipments (field 43P; unstated, they are allowed: UCP 600 Art. 31 a) and not expired
+ * live files, in from the bank that issued them (QA CF-03), allowing partial shipments (field 43P; unstated, they are allowed: UCP 600 Art. 31 a) and not expired
  * (Art. 6 d). One per credit, from its first file.
  */
-export function creditsToDraw(st: Pick<State, "docs" | "shipments">, importer: string, exporter: string): { file: string; ref: string }[] {
+export function creditsToDraw(st: Pick<State, "docs" | "orgs" | "shipments">, importer: string, exporter: string): { file: string; ref: string }[] {
   const out: { file: string; ref: string }[] = [], today = homeDay(new Date(clock()).toISOString());
   for (const o of [...st.shipments].sort((x, y) => x.createdAt.localeCompare(y.createdAt))) {
     if (o.importer !== importer || o.exporter !== exporter || o.payment !== "lc" || isCancelled(o)) continue;
     const k = creditOf(st, o), d = k ? st.docs[k.doc] : undefined;
-    if (!k?.ref || !d || !k.partials || (k.expiry && homeDay(k.expiry) < today) || out.some((x) => x.ref === k.ref)) continue;
+    if (!k?.ref || !d || !creditConfirmed(st, o) || !k.partials || (k.expiry && homeDay(k.expiry) < today) || out.some((x) => x.ref === k.ref)) continue;
     out.push({ file: o.id, ref: k.ref });
   }
   return out;

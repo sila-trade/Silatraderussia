@@ -5685,6 +5685,14 @@
    "mail": [
     "released"
    ]
+  },
+  {
+   "en": "Changed after the review before arrival · {file}",
+   "ru": "Изменено после проверки до прибытия · {file}",
+   "to": [
+    "customs"
+   ],
+   "mail": []
   }
  ]
 }

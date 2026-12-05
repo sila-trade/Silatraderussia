@@ -560,6 +560,11 @@ describe("documents beyond the law's", () => {
     // FAS, FOB, CFR and CIF are for goods by sea (Incoterms 2020): not offered on an air file, and refused if sent
     const air = open({ mode: "air", post: "airport", incoterm: "CPT Moscow", billKind: undefined });
     for (const rule of ["FAS", "FOB", "CFR", "CIF"]) expect(refusal(() => COMMANDS.correctDetails(structuredClone(st), imp, air, { terms: { rule } }))).toBe("terms_by_sea");
+    // nor does a file open with them by air or rail, the refusal naming its own carriage (QA WL-07)
+    expect(refusal(() => open({ mode: "air", post: "airport", incoterm: "CIF Moscow", billKind: undefined }))).toBe("terms_by_sea");
+    let why: unknown;
+    try { open({ mode: "rail", post: "zabaikalsk", country: "CN", incoterm: "FOB Shanghai", billKind: undefined }); } catch (e) { why = e; }
+    expect(why).toMatchObject({ code: "terms_by_sea", reason: { ru: "FOB применяется к морской перевозке (Инкотермс 2020): при железнодорожной перевозке — FCA, CPT или CIP" } });
     expect(refusal(() => COMMANDS.correctDetails(structuredClone(st), imp, air, { terms: { rule: "CIP" } }))).toBeNull();
   });
 

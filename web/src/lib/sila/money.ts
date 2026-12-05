@@ -62,6 +62,15 @@ export const advanceSentOf = (s: Pick<Shipment, "advanceSent"> | undefined) => s
 /** Under advance payment: the seller's confirmation the payment reached its account. */
 export const advanceReceivedOf = (s: Pick<Shipment, "advanceReceived"> | undefined) => s?.advanceReceived;
 
+/**
+ * Money has gone to the seller abroad for the goods: the importer said it paid in advance, the seller confirmed it, or
+ * the bank settled the credit or collection. Not imported, it comes back or the goods follow by the contract's date
+ * (173-ФЗ ст. 19 ч. 1 п. 2), so the file isn't cancelled without saying which (QA CF-09).
+ */
+export const paidAbroad = (s: Pick<Shipment, "advanceSent" | "advanceReceived" | "bankSettled">) => !!s.advanceSent || !!s.advanceReceived || !!s.bankSettled;
+/** What became of the money paid abroad on a file cancelled: refunded (day, amount), or the goods to be imported by a day. */
+export const paidOutcomeOf = (s: Pick<Shipment, "paidOutcome"> | undefined) => s?.paidOutcome;
+
 // -- a set presented to a bank
 /** When the set was presented to the bank (none: still a draft). */
 export const presentedOn = (set: Pick<BankSet, "presentedAt"> | undefined) => set?.presentedAt;
@@ -127,5 +136,7 @@ export const inBankSet = (st: { bankSets?: Pick<BankSet, "shipment" | "docs">[] 
 // -- a document's amendment (a credit's)
 /** The amendment a document carries (a credit's), with its number and the beneficiary's answer. */
 export const amendmentOf = (d: Pick<Doc, "amendment"> | undefined) => d?.amendment;
+/** Its answer: pending, accepted, rejected; and `presented` where the seller accepted it by presenting (UCP 600 Art. 10(c)). */
+export const amendmentAnswer = (d: Pick<Doc, "amendment"> | undefined) => d?.amendment?.presented ? "presented" as const : d?.amendment?.state;
 /** Its answer: pending, accepted, rejected. */
 export const amendmentState = (d: Pick<Doc, "amendment"> | undefined) => d?.amendment?.state;

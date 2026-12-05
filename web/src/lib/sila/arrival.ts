@@ -1,5 +1,7 @@
-import { homeDay, homeDays } from "../format";
+import { homeDay, homeDays, zoneDay } from "../format";
+import { POSTS } from "./catalog";
 import { clock } from "./env";
+import { HOME } from "./home";
 import { rowDoc } from "./rows";
 import type { Shipment, State } from "./types";
 
@@ -8,8 +10,13 @@ import type { Shipment, State } from "./types";
 // (the audit of 9 November found it compared in 13 places). Kept apart from the engine so the catalogue's own modules
 // can read it too.
 
-/** The expected arrival day has come in Russia (the day itself counts). */
-export const arrivalCome = (eta: string | undefined, now: number | string = clock()) => !!eta && homeDay(eta) <= homeDay(now);
+/**
+ * Today at a customs post, by its own time zone: the day goods arrive, are released or examined there (QA DR-08:
+ * Vladivostok's day starts seven hours before Moscow's). The home zone where no post is known.
+ */
+export const postToday = (post?: string, now: number | string = clock()) => zoneDay(now, (post && POSTS[post]?.zone) || HOME.timeZone);
+/** The expected arrival day has come at the file's post (the day itself counts). */
+export const arrivalCome = (eta: string | undefined, now: number | string = clock(), post?: string) => !!eta && homeDay(eta) <= postToday(post, now);
 /** The arrival is still to come, or today: no date known counts as to come. */
 export const arrivalAhead = (eta: string | undefined, now: number | string = clock()) => !eta || homeDay(eta) >= homeDay(now);
 /**
@@ -17,8 +24,8 @@ export const arrivalAhead = (eta: string | undefined, now: number | string = clo
  * order stand for it: an agent may issue one before the ship berths, once the bill is surrendered and its charges paid,
  * and the arrival date its carrier or agent gave is the better word.
  */
-export function hasArrived(s: Pick<Shipment, "eta" | "checklist">, now: number | string = clock()) {
-  if (s.eta) return arrivalCome(s.eta, now);
+export function hasArrived(s: Pick<Shipment, "eta" | "checklist"> & { post?: string }, now: number | string = clock()) {
+  if (s.eta) return arrivalCome(s.eta, now, s.post);
   const order = s.checklist.find((i) => i.type === "DO");
   return !!order && (order.state === "checked" || order.state === "in_review");
 }

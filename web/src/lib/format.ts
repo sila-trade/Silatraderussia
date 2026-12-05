@@ -98,6 +98,8 @@ export const homeDay = (t: string | number) => {
   if (d === undefined) { if (days.size >= 20000) days.clear(); d = dateFormat("en-CA", { timeZone: HOME.timeZone }).format(new Date(t)); days.set(k, d); }
   return d;
 };
+/** The calendar day at a moment in a time zone, "2026-10-01": a customs post's own (catalog.ts POSTS `zone`). */
+export const zoneDay = (t: string | number, zone: string) => (zone === HOME.timeZone ? homeDay(t) : dateFormat("en-CA", { timeZone: zone }).format(new Date(t)));
 /** Whole Moscow days from `from` to `to`: 0 on the same day whatever the hours, 1 the day after. Dates on Sila are
  * Moscow's days, so every rule on dates (due, overdue, valid on arrival, shipped by, expired) counts with this or
  * compares `homeDay`s, never timestamps or UTC days. */

@@ -781,10 +781,15 @@ function CloseModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => vo
   const router = useRouter();
   const [why, setWhy] = useState("");
   const [busy, setBusy] = useState(false);
+  // money gone abroad: refunded (day, amount) or the goods still to come by a day (QA CF-09)
+  const [paidKind, setPaidKind] = useState<"refunded" | "importBy">("refunded");
+  const [paidOn, setPaidOn] = useState(""), [paidAmount, setPaidAmount] = useState("");
   const say = useSay(), c = closeOf(me.st, s, me.actor), cw = closeWords(me.st, s, me.actor);
-  const { deletes, bank, goods, holder, credit: k, byImporter } = c;
+  const { deletes, bank, goods, holder, credit: k, byImporter, paid } = c;
+  const outcome = !paid ? undefined : paidKind === "importBy" ? (paidOn ? { kind: "importBy" as const, on: paidOn } : undefined)
+    : paidOn && Number(paidAmount) > 0 ? { kind: "refunded" as const, on: paidOn, amount: Number(paidAmount) } : undefined;
   const go = async () => {
-    if (!deletes) { cancelShipment(me.actor, s.id, why); onClose(); return; }
+    if (!deletes) { cancelShipment(me.actor, s.id, why, outcome); onClose(); return; }
     setBusy(true);
     const r = await deleteShipment(me.actor, s.id);
     setBusy(false);
@@ -794,11 +799,20 @@ function CloseModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => vo
   };
   return (
     <Modal open onClose={onClose} title={say(cw.title)}
-      footer={<><button onClick={onClose} className={btn.secondary}>{say(FILE_UI.keepTheFile)}</button><button disabled={deletes ? busy : !why.trim() || !!bank || !!goods || holder !== undefined || (!!k && !byImporter)} onClick={() => void go()} className={btn.danger}>{say(cw.button)}</button></>}>
+      footer={<><button onClick={onClose} className={btn.secondary}>{say(FILE_UI.keepTheFile)}</button><button disabled={deletes ? busy : !why.trim() || !!bank || !!goods || holder !== undefined || (!!k && !byImporter) || (paid && !outcome)} onClick={() => void go()} className={btn.danger}>{say(cw.button)}</button></>}>
       <p className={cx("text-[13px] leading-relaxed text-muted", !deletes && "mb-3")}>{say(cw.body)}</p>
       {!deletes && holder === undefined && <>
         <label className={label} htmlFor="cx-why">{say(FILE_UI.why)}</label>
         <input id="cx-why" value={why} onChange={(e) => setWhy(e.target.value)} className={field} placeholder={say(FILE_UI.eGOrderCancelledBy)} />
+        {paid && <fieldset className="mt-3">
+          <legend className={label}>{say(FILE_UI.paidAbroad)}</legend>
+          {(["refunded", "importBy"] as const).map((x) => <label key={x} className="mt-1 flex items-center gap-2 text-[13px]">
+            <input type="radio" name="cx-paid" checked={paidKind === x} onChange={() => setPaidKind(x)} />{say(x === "refunded" ? FILE_UI.paidRefunded : FILE_UI.paidImportBy)}</label>)}
+          <div className="mt-2 grid grid-cols-2 gap-3">
+            <div><label className={label} htmlFor="cx-paid-on">{say(paidKind === "refunded" ? FILE_UI.refundedOn : FILE_UI.importBy)}</label><input id="cx-paid-on" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className={field} /></div>
+            {paidKind === "refunded" && <div><label className={label} htmlFor="cx-paid-amount">{say(FILE_UI.refundedAmount)} ({s.currency})</label><input id="cx-paid-amount" type="number" min="0" step="0.01" value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} className={field} /></div>}
+          </div>
+        </fieldset>}
       </>}
     </Modal>
   );

@@ -156,9 +156,20 @@ describe("a broker's appointment, signed once for every shipment", () => {
     const a = COMMANDS.createShipment(st, imp, { ...FILE, broker: "tpartner" }) as string;
     COMMANDS.acceptShipment(st, broker, a);
     const m = st.mandates.find((x) => x.importer === "gorizont" && x.broker === "tpartner")!;
+    // (a second file whose declaration the broker signed and hadn't recorded filed: QA WL-13)
+    const b = COMMANDS.createShipment(st, imp, { ...FILE, broker: "tpartner" }) as string;
+    COMMANDS.acceptShipment(st, broker, b);
+    Object.assign(file(b).declaration, { state: "approved", approvedBy: broker.person, approvedAt: AT });
     COMMANDS.endMandate(st, imp, m.id);
     expect(file(a).broker).toBeUndefined();
     expect(isOpen(appointment(a))).toBe(true);
+    // an ended appointment files nothing: the signed declaration is withdrawn, and the importer chooses another broker
+    expect(file(b).broker).toBeUndefined();
+    expect(file(b).declaration.state).toBe("not_ready");
+    expect(file(b).declaration.approvedAt).toBeUndefined();
+    expect(code(() => COMMANDS.recordFiled(st, broker, b, "10228020/011026/0000001"))).toBe("not_the_broker");
+    expect(code(() => COMMANDS.chooseBroker(st, imp, b, "tpartner", false))).toBe("not_appointed");
+    expect(file(b).events.some((e) => /signed and hadn't recorded filed is withdrawn/.test(e.action.en))).toBe(true);
   });
 
   it("a brokerage ends its appointment while a file waits for its answer: the file waits for another, and the importer is told (manual run E2)", () => {

@@ -41,7 +41,8 @@ export function laterWords(it: ChecklistItem, s: Shipment, st: Pick<State, "orgs
   // (the delivery order waits for a bill not in yet; the freight invoice and the declaration for one not checked either)
   // the contract with its specification for the goods shipped, once the supplier's invoice states them (engine.ts
   // isActionable)
-  if (it.type === "CONTRACT" && s.checklist.some((i) => i.type === "INV" && isOpen(i))) return fragment(msg("item.laterWords.2", { v: { key: short ? "yes" : "no" }, t: { text: docOn(s, "INV"), noun: true } }));
+  // (due then, and sent any time before: the words say so, as the button lets it; QA LB-04)
+  if (it.type === "CONTRACT" && s.checklist.some((i) => i.type === "INV" && isOpen(i))) return fragment(msg("item.laterWords.anyTime", { v: { key: short ? "yes" : "no" }, t: { text: docOn(s, "INV"), noun: true } }));
   const transport = s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type) && isOpen(i) && (it.type !== "DO" || !docIn(i)));
   const waitTransport = () => { const t = docOn(s, transport!.type); return fragment(msg("item.laterWords.2", { v: { key: short ? "yes" : "no" }, t: { text: t, noun: true } })); };
   if (ON_ARRIVAL.includes(it.type) && (!s.eta || !hasArrived(s))) return short || !s.eta ? b(short ? "when the goods arrive" : "When the goods arrive", short ? "по прибытии товаров" : "По прибытии товаров") : renderBi(msg("item.laterWords.3", { eta: { date: s.eta } }));

@@ -90,7 +90,7 @@ describe("who among the broker and customs each document goes to", () => {
       : doc === "transfer confirmation" ? { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "advance" }
       : doc === "bill of exchange" ? { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "da" }
       : doc === "sea waybill" ? { mode: "sea", bill: "swb", origin: "other", incoterm: "CIF", payment: "open" }
-      : doc === "air waybill" ? { mode: "air", origin: "other", incoterm: "CIF", payment: "open" }
+      : doc === "air waybill" ? { mode: "air", origin: "other", incoterm: "CIP", payment: "open" }
       : doc === "road consignment note" ? { mode: "land", origin: "other", incoterm: "DAP", payment: "open" }
       : doc === "rail consignment note" ? { mode: "rail", origin: "other", incoterm: "CPT", payment: "open" }
       : { mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "lc" };
@@ -133,7 +133,7 @@ describe("the declaration sheet", () => {
     const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
     for (const mode of ["sea", "air", "land", "rail"] as const) {
       st = seed(AT);
-      const s = open({ mode, ...(mode === "sea" ? { bill: "paper" } : {}), origin: "other", incoterm: mode === "land" ? "DAP" : mode === "rail" ? "CPT" : "CIF", payment: "open" } as Shape);
+      const s = open({ mode, ...(mode === "sea" ? { bill: "paper" } : {}), origin: "other", incoterm: mode === "land" ? "DAP" : mode === "rail" ? "CPT" : mode === "air" ? "CIP" : "CIF", payment: "open" } as Shape);
       const keys = sheetRows(st, s, st.orgs[s.broker!], words as never).map((r) => r.k);
       expect(DECLARATION.filter((f) => (!f.modes || f.modes.includes(mode)) && !keys.some((k) => f.label.test(k))).map((f) => `${mode}: ${f.field}`)).toEqual([]);
     }

@@ -186,7 +186,7 @@ export const TYPED = {
       return { files: [a[0] as string, ...(c.credit ? [c.credit] : [])], orgs: [c.exporter, c.forwarder, c.broker, typeof c.agent === "string" ? c.agent : undefined].filter((x): x is string => !!x), partyEmails: partyEmail(c.agent, "carrier") }; }, { ws: ["trade", "broker"] }),
   // (the appointments the importer named on the file and never signed go with it, unless another of its files waits for
   // the broker: actions.ts dropUnsigned)
-  cancelShipment: spec(t(id, text(500)), (a, actor) => ({ files: [a[0] as string], ...unsignedOf(actor.org) }), { ws: ["trade", "broker"] }),
+  cancelShipment: spec(t(id, text(500), z.discriminatedUnion("kind", [z.object({ kind: z.literal("refunded"), on: iso, amount: money }).strict(), z.object({ kind: z.literal("importBy"), on: iso }).strict()]).optional()), (a, actor) => ({ files: [a[0] as string], ...unsignedOf(actor.org) }), { ws: ["trade", "broker"] }),
   // the credit's cancellation (UCP 600 Art. 10(a)): its bank sends it and records the outcome, its beneficiary answers
   sendCreditCancel: spec(t(id, text(80).optional()), onFile, { link: true }),
   answerCreditCancel: spec(t(id, z.boolean(), text(1000).optional()), onFile, { link: true }),
@@ -350,6 +350,7 @@ export const TYPED = {
   recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.optional()), onFile, { ws: ["broker"] }),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
+  recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict()), onFile, { ws: ["broker"] }),
   recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile, { ws: ["customs", "broker"] }),
 
   // ---- customs
@@ -384,7 +385,8 @@ export const TYPED = {
   setMandateSharing: spec(t(id, z.boolean()), (a) => ({ mandates: [a[0] as string] }), { ws: ["trade"] }),
   // (with the client's files the brokerage has or is asked for that aren't declared: they come back to the client, D260)
   recordBrokerContract: spec(t(id, text(60), z.string().max(40)), (a) => ({ mandates: [a[0] as string] }), { ws: ["broker"] }),
-  endMandate: spec(t(id), (a) => ({ mandates: [a[0] as string], filesWhere: [{ where: `not cancelled and decl_state not in ${DECLARED} and importer = (select importer from mandates where id = $1) and (broker = (select broker from mandates where id = $1) or awaiting_broker = (select broker from mandates where id = $1))`, params: [a[0]] }] }), { ws: ["trade", "broker"] }),
+  // (a declaration signed and not yet recorded filed goes back with the file: actions.ts brokerOff, QA WL-13)
+  endMandate: spec(t(id), (a) => ({ mandates: [a[0] as string], filesWhere: [{ where: `not cancelled and (decl_state not in ${DECLARED} or decl_state = 'approved') and importer = (select importer from mandates where id = $1) and (broker = (select broker from mandates where id = $1) or awaiting_broker = (select broker from mandates where id = $1))`, params: [a[0]] }] }), { ws: ["trade", "broker"] }),
   renewPaper: spec(t(docType, file.optional(), entered.optional(), paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] }), { ws: ["trade", "broker"] }),
   addPaper: spec(t(docType, file, stated, paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] }), { ws: ["trade", "broker"] }),
   inviteOrg: spec(t(text(200), country, email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string }), { ws: ["trade", "broker"] }),

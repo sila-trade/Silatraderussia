@@ -5,6 +5,7 @@ import { canClose, canRecordRelease } from "@core/policy";
 import { viewFor } from "@core/view";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
+import { dtNo } from "./form";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -37,9 +38,9 @@ describe("marking the goods released", () => {
     expect(() => COMMANDS.recordRelease(st, owner, OPEN)).toThrow(expect.objectContaining({ code: "not_arrived" }));
     expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
     expect(String(step(OPEN, "dalprodukt").body)).toMatch(/The goods arrive on .+\. Once they have and customs releases them, mark it\.$/);
-    COMMANDS.recordFiled(st, broker, OPEN, "10216170/111026/3118204");
+    COMMANDS.recordFiled(st, broker, OPEN, dtNo(file(OPEN), "3118204"));
     expect(step(OPEN, "dalprodukt")).toMatchObject({ tone: "wait", title: "Waiting for the goods to arrive" });
-    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^.+ filed the declaration in the customs system on .+, goods declaration 10216170\/111026\/3118204\. The goods arrive on /);
+    expect(String(step(OPEN, "dalprodukt").body)).toMatch(/^.+ filed the declaration in the customs system on .+, goods declaration 10005020\/011026\/3118204\. The goods arrive on /);
     // the day they arrive, the mark is the importer's step
     now += 7 * DAY;
     expect(canRecordRelease(st, owner, file(OPEN))).toBe(true);

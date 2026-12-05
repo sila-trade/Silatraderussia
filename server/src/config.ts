@@ -143,9 +143,10 @@ const Schema = z.object({
   /** the platform's own accounts (auth/password-signin.ts) sign in with their password while Keycloak isn't set up, never
    * beside it; on a first start the database takes their companies */
   PASSWORD_SIGNIN: z.enum(["off", "on"]).default("off"),
-  /** eBLs issued, received and passed on in Sila (core env.ts); production keeps them off until Sila's eBL rulebook is in
-   * force, and a file's bill is then on paper or a sea waybill */
-  EBL: z.enum(["off", "on"]).default("on"),
+  /** eBLs issued, received and passed on in Sila (core env.ts): off unless turned on. Russian law has no basis for an
+   * eBL kept in Sila yet (КТМ РФ ст. 117: the formats and the state system the electronic bill goes through), so a file's
+   * bill is on paper or a sea waybill; the code stays built for when it has (QA CF-06) */
+  EBL: z.enum(["off", "on"]).default("off"),
   /** an antivirus daemon (ClamAV's clamd, host:port) every upload is scanned by before it is kept; unset or `off`, PDFs
    * are still refused when they carry active content (lib/scan.ts). Production needs it given, `off` included */
   CLAMAV: z.string().regex(/^([\w.-]+:\d{2,5}|off)$/, "CLAMAV is host:port, or off").optional(),

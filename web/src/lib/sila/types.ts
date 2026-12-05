@@ -368,7 +368,8 @@ export type Doc = {
   supersedes?: string;
   /** a new version of a letter of credit its bank sent as an amendment: it binds the beneficiary once it accepts it
    * (UCP 600, Art. 10); until then the credit stands as before */
-  amendment?: { no: string; state: "pending" | "accepted" | "rejected"; at?: string; by?: string };
+  /** `presented`: accepted by presenting documents that comply with it (UCP 600 Art. 10(c)) */
+  amendment?: { no: string; state: "pending" | "accepted" | "rejected"; at?: string; by?: string; presented?: true };
   fingerprint: string;
   source: "member" | "link" | "papers";
   /** the uploaded file (live mode: the fingerprint is its SHA-256) */
@@ -688,6 +689,8 @@ export type Check = { key: string; label: Bi; state: CheckState; detail: Bi; doc
   /** What it found, as the facts a decision on it binds to (the price differences the importer agrees to). */
   about?: string[] };
 
+/** How a filing came to nothing (Declaration.undone). */
+export type FilingUndone = "refused" | "withdrawn" | "releaseRefused";
 export type DeclState = "not_ready" | "draft" | "approved" | "filed" | "audited" | "released";
 export type Declaration = {
   state: DeclState;
@@ -718,6 +721,10 @@ export type Declaration = {
   release?: { ref?: string; on: string; by: string; org: string; at: string };
   /** goods an agency refused: their re-export declared, or their destruction under customs' supervision, as the customs system shows it */
   disposal?: { how: "reexport" | "destroy"; ref: string; on: string; by: string; org: string; at: string };
+  /** Filings that came to nothing, as the customs system shows them, each with the number it was filed under and customs'
+   * decision: registration refused (it counts as never filed, ТК ЕАЭС ст. 111 п. 5–7), withdrawn with customs' permission
+   * (ст. 113 п. 1, 2, 7) or release refused (ст. 125 п. 1). A new declaration is filed after it (QA WL-03). */
+  undone?: { how: FilingUndone; no?: string; ref: string; on: string; by: string; org: string; at: string }[];
   /** the filing package Sila made on the server for this check report (a later report makes a new one) */
   package?: { report: string; sha256: string; size: number; pages: number; at: string };
 };
@@ -1154,6 +1161,9 @@ export type Shipment = {
    * account either way (the owner, 1 November).
    */
   advanceSent?: { on: string; at: string; by: string };
+  /** cancelled after money went abroad for the goods: refunded (`on`, `amount` in the file's currency), or the goods to be
+   * imported under the contract by `on` (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09) */
+  paidOutcome?: PaidOutcome & { at: string; by: string };
   /** in the view of a party outside the sale: whether the file still waits for the seller to confirm the payment */
   advancePending?: boolean;
   /**
@@ -1564,6 +1574,8 @@ export type BankActKind = (typeof BANK_ACTS)[number];
 /** What a bank refusing a presentation does with the documents, as its notice must state (UCP 600 Art. 16 c iii). */
 export const DISPOSALS = ["holding", "waiver", "returning", "instructions"] as const;
 export type Disposal = (typeof DISPOSALS)[number];
+/** What became of money paid abroad on a file cancelled (types.ts Shipment.paidOutcome). */
+export type PaidOutcome = { kind: "refunded"; on: string; amount: number } | { kind: "importBy"; on: string };
 /** A collection's document the collecting bank didn't receive as its instruction lists it: missing, or other than listed
  * (URC 522 Art. 12(a)). */
 export const SHORTS = ["missing", "other"] as const;

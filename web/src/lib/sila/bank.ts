@@ -6,7 +6,7 @@ import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type 
 import { fmtDate, fmtMoney, homeDay, homeDays } from "../format";
 import { nowIso } from "./env";
 import { PERIODS } from "./periods";
-import { HOME } from "./home";
+import { closedOn } from "./home";
 import { byHand, titleNext, type TitleStep } from "./parties";
 import { collectingAnswer, releasedToImporter } from "./money";
 
@@ -57,11 +57,10 @@ export const eucp = (st: Pick<State, "docs">, s: Shipment) => /^EUCP/i.test(cred
 /** The most an invoice under the credit may be for: its amount, plus its tolerance (UCP 600 Art. 30 a). */
 export const creditCeiling = (k: Pick<Credit, "amount" | "tolerance">) => (k.amount === undefined ? undefined : k.amount * (1 + k.tolerance / 100));
 
-/** A day `n` banking days after `iso`, counting the day after it, skipping the deployment's weekend (home.ts). */
+/** A day `n` banking days after `iso`, counting the day after it, skipping the days the deployment's banks close (home.ts). */
 export function addBankingDays(iso: string, n: number): string {
   let t = new Date(iso).getTime(), left = n;
-  const dow = (x: number) => new Date(new Date(x).toLocaleString("en-US", { timeZone: HOME.timeZone })).getDay();
-  while (left > 0) { t += DAY; if (!HOME.weekend.includes(dow(t))) left--; }
+  while (left > 0) { t += DAY; if (!closedOn(homeDay(new Date(t).toISOString()))) left--; }
   return new Date(t).toISOString();
 }
 /**
@@ -103,12 +102,15 @@ export function originalsLast(st: { bankSets?: BankSet[] }, s: Pick<Shipment, "i
 export const awaitingOriginals = (set: Pick<BankSet, "to" | "received" | "acts" | "replacedBy" | "declined">) => !!set.to && !set.received && !set.acts?.length && !set.replacedBy && !set.declined;
 
 /**
- * Whether the credit counts: it is in, from the importer's bank on its link (or the importer's own signed copy). Sila
- * doesn't vouch for the issuing bank: the beneficiary's own bank authenticates the credit when it advises it (UCP 600,
- * Art. 9), between the banks and outside Sila. So the supplier is asked for its documents as soon as the credit is in.
+ * Whether the credit counts: it is in from the bank that issued it, the file's bank, on its link or its seat. A copy the
+ * importer put in itself is the buyer's word, not the bank's undertaking (UCP 600 Art. 4(b), 7(b)): the supplier waits
+ * for its own bank's advice, and isn't asked to ship on it (QA CF-03). Sila doesn't vouch for the issuing bank: the
+ * beneficiary's own bank authenticates the credit when it advises it (Art. 9), between the banks and outside Sila. A file
+ * drawn under a credit already on another file holds Sila's copy of that bank's credit, which counts with it.
  */
 export function creditConfirmed(st: Pick<State, "docs" | "orgs">, s: Shipment): boolean {
-  return !!creditOf(st, s);
+  const k = creditOf(st, s), bank = creditBank(st, s);
+  return !!k && !!bank && (st.docs[k.doc]?.submittedBy === bank || s.drawnUnder?.ref === k.ref);
 }
 
 /**
@@ -230,11 +232,10 @@ export function presentBy(st: Pick<State, "docs">, s: Shipment): string | undefi
   // bank's week isn't Sila's to know
   return last && !k.availableWith?.trim() ? bankOpenFrom(last) : last;
 }
-/** The day itself, or the first banking day after it where it falls on the deployment's weekend (home.ts). */
+/** The day itself, or the first banking day after it where the deployment's banks close on it (home.ts). */
 export function bankOpenFrom(iso: string): string {
-  const dow = (x: number) => new Date(new Date(x).toLocaleString("en-US", { timeZone: HOME.timeZone })).getDay();
   let t = new Date(iso).getTime();
-  while (HOME.weekend.includes(dow(t))) t += DAY;
+  while (closedOn(homeDay(new Date(t).toISOString()))) t += DAY;
   return new Date(t).toISOString();
 }
 

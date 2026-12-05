@@ -9,6 +9,7 @@ import { cmpDate } from "@core/engine";
 import { planFor } from "@core/plan";
 import { viewFor } from "@core/view";
 import { guideBy, guideSteps } from "@core/file-page";
+import { laterWords } from "@core/item-words";
 import { homeStart } from "../../web/src/lib/format";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -108,6 +109,8 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     const contract = (id: string) => FORM.submitDocument(st, imp, id, item(id, "CONTRACT").key, pdf(`c${id}`), "link", undefined, { number: "RU-77/2026" });
     const first = open();
     sign(first);
+    // due once the invoice is in, and sent before it: the row says it may go now (QA LB-04)
+    expect(laterWords(item(first, "CONTRACT"), file(first), st).ru).toMatch(/^Можно представить сразу, не дожидаясь документа «/);
     contract(first);
     expect(keys(first)[0]).toBe("papers");
     const second = open();

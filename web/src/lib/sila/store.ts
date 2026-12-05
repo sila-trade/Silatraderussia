@@ -391,6 +391,7 @@ export const answerBrokerAsk = (a: Actor, ...args: Args<"answerBrokerAsk">) => {
 export const prepareDeclaration = (a: Actor, ...args: Args<"prepareDeclaration">) => command("prepareDeclaration", a, ...args);
 export const approveDeclaration = (a: Actor, ...args: Args<"approveDeclaration">) => command("approveDeclaration", a, ...args);
 export const recordFiled = (a: Actor, ...args: Args<"recordFiled">) => { command("recordFiled", a, ...args); };
+export const recordFilingUndone = (a: Actor, ...args: Args<"recordFilingUndone">) => { command("recordFilingUndone", a, ...args); };
 export const recordAfterFiling = (a: Actor, ...args: Args<"recordAfterFiling">) => { command("recordAfterFiling", a, ...args); };
 export const answerQuestion = (a: Actor, ...args: Args<"answerQuestion">) => { command("answerQuestion", a, ...args); };
 export const viewPack = (a: Actor, ...args: Args<"viewPack">) => { command("viewPack", a, ...args); };

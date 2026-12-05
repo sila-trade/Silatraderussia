@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS as ACTS, isSigned, type Entered, type NewParty, type NewShipment } from "@core/actions";
 import { HOME } from "@core/home";
 import { SIM, throughDocument } from "./sim-docs";
-import { formOf } from "./form";
+import { dtNo, formOf } from "./form";
 import { type EndStep, endingOf, stepNow } from "@core/ending";
 import { creditPending, actName, docsWithBank, againstTerms, bankSetDocs, creditOf, dueFrom, heldBack, importerAsk, maturityFrom, maturityOf, nextActs, notIn, presentationDue, presentBy, eblWithPresentation, returnFreeFrom, setFooter, setTransport, titleNextNow, unpaidInstruction } from "@core/bank";
 import { collectionStepList } from "@core/bank-card";
@@ -15,7 +15,8 @@ import { kindOf } from "@core/entry-rules";
 import { askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
 import { fileMeets, REQUIREMENTS } from "@core/regulation";
 import { FX_CBR, lineOf, setRates, setTariff, tariffLines, type TariffData } from "@core/tariff";
-import { agenciesAct, resetEnv, setEnv, withEnv } from "@core/env";
+import { agenciesAct, clock, resetEnv, setEnv, withEnv } from "@core/env";
+import { paidAbroad } from "@core/money";
 import { fileContacts, planFor, type Plan } from "@core/plan";
 import { originalsOwed } from "@core/originals";
 import { eblLive, guaranteeStage, originalsAt } from "@core/bills";
@@ -911,8 +912,9 @@ function staleWords(s: Shipment, org: string, text: string): string[] {
   // appointment speaks of its files in general)
   if (arrived && /before (the goods )?arriv|before the truck reaches/i.test(text) && !/reviewed[^.]*before arrival|\b(their|its) files\b[^.]*before arrival|\bsent to customs \d+ days? before arrival/i.test(text)) out.push("speaks of before arrival after it");
   if (org !== s.importer && /your broker/.test(text)) out.push(`says "your broker" to a party whose broker it isn't`);
-  // how long a bank takes to examine is its own to answer for under its credit, not Sila's to time (the owner, 6 November)
-  if (/\b(examines?|examined|Examine|Decide|decision,?) (them |the documents |presented [^,.]*)?by \d/.test(text)) out.push("prints a day for the bank to examine by");
+  // how long a bank takes to examine is its own to answer for under its credit: Sila prints no day of its own, only the
+  // outer limit UCP 600 sets, five banking days after receipt, with its rule (the owner, 6 November; the founder's answer to QA CF-02)
+  if (/\b(examines?|examined|Examine|Decide|decision,?) (them |the documents |presented [^,.]*)?by \d/.test(text) && !/UCP 600 Art\. 14\(b\)/.test(text)) out.push("prints a day for the bank to examine by");
   // a bank's refusal answered by the applicant's waiver, or the documents returned: they aren't held any more; and, taken
   // up on the waiver, they stay discrepant (UCP 600 Art. 16(b); findings 43, 44)
   const refused = (st.bankSets ?? []).filter((x) => x.shipment === s.id && !x.replacedBy && x.acts?.some((a) => a.kind === "discrepant"));
@@ -1031,7 +1033,7 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
     // (offered while the goods aren't yet here for the importer to clear: policy.ts canClose, the owner, 6 November)
     if (rules.canAmend(st, s, a) && !(s.creditCancel && !s.creditCancel.outcome) && rules.canClose(st, s, a)) {
       if (rules.closeDeletes(st, s, a)) add('"Close this file" (deleted)', (c, x) => ACTS.deleteShipment(c, x, id));
-      else if (!rules.bankHolds(st, s) && !rules.bankKeepsGoods(st, s) && !eblLive(st, s) && !(rules.creditStands(st, s) && org !== s.importer)) add('"Close this file" (cancelled)', (c, x) => ACTS.cancelShipment(c, x, id, "Offered test"));
+      else if (!rules.bankHolds(st, s) && !rules.bankKeepsGoods(st, s) && !eblLive(st, s) && !(rules.creditStands(st, s) && org !== s.importer)) add('"Close this file" (cancelled)', (c, x) => ACTS.cancelShipment(c, x, id, "Offered test", paidBack(c, id)));
     }
     if (rules.canShare(st, a, s)) add(`"Customs sees this file" ${s.customs.shared || s.customs.shareOnAccept ? "off" : "on"}`, (c, x) => {
       if (s.customs.shared || s.customs.shareOnAccept) return ACTS.setShared(c, x, id, false);
@@ -2323,7 +2325,7 @@ function moveOnce(): boolean {
   if (pace === "cancel-ebl" && !turned && eblLive(st, s) && !isDeclared(s) && !rules.bankHolds(st, s) && !s.creditCancel) {
     turned = true;
     let code = "";
-    try { COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through"); } catch (e) { code = (e as { code?: string }).code ?? ""; }
+    try { COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through", paidBack(st, id)); } catch (e) { code = (e as { code?: string }).code ?? ""; }
     if (code !== "ebl_live") problems.push(`step ${step}: ${nm(imp)} closed the file while its eBL was live (${code || "closed"})`);
     log.push(`[${++step}] ${nm(imp)}: can't close the file while its eBL is live`); return true;
   }
@@ -2333,12 +2335,12 @@ function moveOnce(): boolean {
   if (stage[pace] && !turned && !isDeclared(s) && !rules.bankHolds(st, s) && !eblLive(st, s) && !s.creditCancel && rules.goodsHere(st, s)) {
     turned = true;
     let code = "";
-    try { COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through"); } catch (e) { code = (e as { code?: string }).code ?? ""; }
+    try { COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through", paidBack(st, id)); } catch (e) { code = (e as { code?: string }).code ?? ""; }
     if (code !== "arrived") problems.push(`step ${step}: ${nm(imp)} closed the file once its goods were here (${code || "closed"})`);
     if (rules.canClose(st, s, actor(imp))) problems.push(`step ${step}: ${nm(imp)} is offered "Close this file" once its goods are here`);
     log.push(`[${++step}] ${nm(imp)}: can't close the file once its goods are here`); return true;
   }
-  if (stage[pace] && !turned && !isDeclared(s) && !rules.bankHolds(st, s) && !eblLive(st, s) && !s.creditCancel) { taking(imp, `cancels the file (${pace.replace("cancel-", "")})`, () => COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through")); return true; }
+  if (stage[pace] && !turned && !isDeclared(s) && !rules.bankHolds(st, s) && !eblLive(st, s) && !s.creditCancel) { taking(imp, `cancels the file (${pace.replace("cancel-", "")})`, () => COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through", paidBack(st, id))); return true; }
   const proforma0 = s.checklist.find((i) => i.type === "PROFORMA");
   const before = !proforma0 || !proforma0.doc, transportIn = s.checklist.some((i) => TRANSPORT.includes(i.type) && !!i.doc);
   // the goods corrected once the supplier's proforma lists them (another line), before its invoice (with nothing sold, no
@@ -2570,7 +2572,7 @@ function moveOnce(): boolean {
     });
     return true;
   }
-  if (pace === "monitoring-confirmed" && turned && st.orgs[s.exporter]?.suspended && !rules.bankHolds(st, s) && !eblLive(st, s)) { doing(imp, "calls the sale off: the file is cancelled", () => COMMANDS.cancelShipment(st, actor(imp), id, "The supplier is on a sanctions list")); return true; }
+  if (pace === "monitoring-confirmed" && turned && st.orgs[s.exporter]?.suspended && !rules.bankHolds(st, s) && !eblLive(st, s)) { doing(imp, "calls the sale off: the file is cancelled", () => COMMANDS.cancelShipment(st, actor(imp), id, "The supplier is on a sanctions list", paidBack(st, id))); return true; }
   // ---- the bank's people, kept by Sila's team (a bank joins by getting in touch): someone added, their name corrected,
   // and the person who acted for it until now removed
   if (pace === "bank-staff" && !turned && s.bank && st.orgs[s.bank]?.member && started) {
@@ -2725,7 +2727,7 @@ function moveOnce(): boolean {
     taking(mover, "moves the arrival ten days later", () => COMMANDS.updateDates(st, actor(mover), id, undefined, field(arrival() + 10 * DAY))); return true;
   }
   // the importer cancels the file once the supplier's first document is in: the order fell through
-  if (pace === "cancelled" && !turned && s.checklist.some((i) => i.owner === s.exporter && !!i.doc) && !eblLive(st, s)) { taking(imp, "cancels the file", () => COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through")); return true; }
+  if (pace === "cancelled" && !turned && s.checklist.some((i) => i.owner === s.exporter && !!i.doc) && !eblLive(st, s)) { taking(imp, "cancels the file", () => COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through", paidBack(st, id))); return true; }
   // the collection ended without the importer (its documents back with the seller, or released to another party): the
   // sale is off, and the importer cancels the file, as its step says
   const over = planOf(imp);
@@ -2736,10 +2738,10 @@ function moveOnce(): boolean {
     doing(keeper, "asks the line for paper originals in place of the eBL: the sale is off", () => COMMANDS.eblToPaper(st, actor(keeper), id, liveEbl!.id)); return true;
   }
   // (the old lead's fix, or the engine's own step: what the bank did, with the file's closing offered under it)
-  if ((((over?.tone === "fix" || over?.tone === "do") && /returned the documents to .* unpaid|released the documents to another party/.test(over.title)) || (over?.tone === "do" && over.title === "Close the file")) && !rules.bankKeepsGoods(st, s)) { doing(imp, "cancels the file: the sale is off", () => COMMANDS.cancelShipment(st, actor(imp), id, "The sale is off: the collection ended unpaid")); return true; }
+  if ((((over?.tone === "fix" || over?.tone === "do") && /returned the documents to .* unpaid|released the documents to another party/.test(over.title)) || (over?.tone === "do" && over.title === "Close the file")) && !rules.bankKeepsGoods(st, s)) { doing(imp, "cancels the file: the sale is off", () => COMMANDS.cancelShipment(st, actor(imp), id, "The sale is off: the collection ended unpaid", paidBack(st, id))); return true; }
   // goods of an origin the law bars, as the supplier's documents state it: the importer cancels the file, as its step says
-  if (over?.title === "Imports of these goods are suspended" && pace === "ban-cancels") { ofItsOwn(imp, "cancels the file: the goods are banned", () => COMMANDS.cancelShipment(st, actor(imp), id, "Imports of these goods are suspended")); return true; }
-  if (over?.tone === "fix" && over.title === "These goods can't be imported") { doing(imp, "cancels the file: the goods are of a barred origin", () => COMMANDS.cancelShipment(st, actor(imp), id, "Goods of a barred origin")); return true; }
+  if (over?.title === "Imports of these goods are suspended" && pace === "ban-cancels") { ofItsOwn(imp, "cancels the file: the goods are banned", () => COMMANDS.cancelShipment(st, actor(imp), id, "Imports of these goods are suspended", paidBack(st, id))); return true; }
+  if (over?.tone === "fix" && over.title === "These goods can't be imported") { doing(imp, "cancels the file: the goods are of a barred origin", () => COMMANDS.cancelShipment(st, actor(imp), id, "Goods of a barred origin", paidBack(st, id))); return true; }
   // the supplier declines the order when first asked for its documents, and the importer names another, invited by its e-mail
   if (pace === "supplier-declines" && !turned && isDo(s.exporter) && canDeclineOrder(s, actor(s.exporter))) { taking(s.exporter, "declines the order", () => COMMANDS.answerOrder(st, actor(s.exporter), id, false, "We can't make the goods by the date asked")); return true; }
   const imPlan = planOf(imp);
@@ -2846,7 +2848,7 @@ function moveOnce(): boolean {
   }
   // the importer cancels the file once its credit is issued and taken: the cancellation goes to the credit's bank, and
   // the credit is cancelled only with its beneficiary's agreement (UCP 600 Art. 10(a)); the seller agrees, or keeps it
-  if ((pace === "credit-cancelled" || pace === "credit-kept") && !turned && creditStands(st, s) && !s.creditCancel && !eblLive(st, s)) { taking(imp, "cancels the file, its credit issued", () => COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through")); return true; }
+  if ((pace === "credit-cancelled" || pace === "credit-kept") && !turned && creditStands(st, s) && !s.creditCancel && !eblLive(st, s)) { taking(imp, "cancels the file, its credit issued", () => COMMANDS.cancelShipment(st, actor(imp), id, "The order fell through", paidBack(st, id))); return true; }
   const cc = s.creditCancel;
   if (cc && !cc.outcome) {
     const bank = st.docs[creditOf(st, s)!.doc].submittedBy;
@@ -3227,7 +3229,7 @@ function moveOnce(): boolean {
     // (where the walk records what the customs system shows after, the broker keeps the customs system's printout on the file with the number)
     const printout = pace === "after-filing" ? { name: "dt-printout.pdf", size: 120_000, sha256: (n++).toString(16).padStart(64, "0") } : undefined;
     if (go && d.state === "approved") {
-      doing(s.broker, `downloads the filing package and records the filing in the customs system${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, "10216170/011026/0000001", printout); });
+      doing(s.broker, `downloads the filing package and records the filing in the customs system${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, dtNo(file(), "0000001"), printout); });
       const decl = printout && file().docs.find((x) => st.docs[x]?.type === "DECL");
       if (printout && (!decl || !seesDoc(st, file(), imp, decl))) problems.push(`step ${step}: the customs system's printout isn't on the file for ${nm(imp)}`);
       return true;
@@ -3367,6 +3369,9 @@ function wcoProblems(s: ReturnType<typeof file>): string[] {
   return out;
 }
 /** One file opened with these choices, walked to the end of Sila's part, and what must hold checked. */
+/** Money gone abroad on a file cancelled: said as come back that day (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09). */
+const paidBack = (x: State, id: string) => { const f = x.shipments.find((y) => y.id === id); return f && paidAbroad(f) ? { kind: "refunded" as const, on: homeDay(new Date(clock()).toISOString()), amount: 1 } : undefined; };
+
 function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup = SETUP) {
   config = name;
   pace = p;
@@ -3738,21 +3743,21 @@ on("paths")("the paths that go wrong", () => {
   it("a file whose bank acts on its credit isn't cancelled from under it", () => {
     openFile("lc", "paper");
     upTo(presented);
-    expect(() => COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through")).toThrow(expect.objectContaining({ code: "bank_at_work" }));
+    expect(() => COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through", paidBack(st, id))).toThrow(expect.objectContaining({ code: "bank_at_work" }));
     expect(file().cancelled).toBeUndefined();
   });
 
   it("a file whose credit is issued is cancelled through its bank, with the seller's agreement (UCP 600 Art. 10(a))", () => {
     openFile("lc", "paper");
     upTo(() => creditStands(st, file()));
-    COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through");
+    COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through", paidBack(st, id));
     // the file stays open: the credit's bank is asked to cancel it, and the seller hears nothing until the bank sends it
     expect(file().cancelled).toBeUndefined();
     expect(file().creditCancel?.sent).toBeUndefined();
     const toldOf = (org: string) => [...st.notices.filter((x) => x.org === org).map((x) => x.title.en), ...st.mails.filter((m) => m.to === org).map((m) => m.subject?.en ?? "")];
     expect(toldOf("severny").some((x) => /asks you to cancel letter of credit/.test(x))).toBe(true);
     expect(viewFor(st, "ningbo").shipments.find((x) => x.id === id)?.creditCancel).toBeUndefined();
-    expect(() => COMMANDS.cancelShipment(st, actor("gorizont"), id, "Again")).toThrow(expect.objectContaining({ code: "cancelling" }));
+    expect(() => COMMANDS.cancelShipment(st, actor("gorizont"), id, "Again", paidBack(st, id))).toThrow(expect.objectContaining({ code: "cancelling" }));
     expect(() => COMMANDS.answerCreditCancel(st, actor("ningbo"), id, true)).toThrow(expect.objectContaining({ code: "not_now" }));
     COMMANDS.sendCreditCancel(st, actor("severny"), id, "QB-CX-1");
     expect(toldOf("ningbo").some((x) => /asks to cancel letter of credit/.test(x))).toBe(true);
@@ -3768,7 +3773,7 @@ on("paths")("the paths that go wrong", () => {
   it("the seller keeps the credit: its bank records it standing, and the file runs on", () => {
     openFile("lc", "paper");
     upTo(() => creditStands(st, file()));
-    COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through");
+    COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through", paidBack(st, id));
     COMMANDS.sendCreditCancel(st, actor("severny"), id);
     COMMANDS.answerCreditCancel(st, actor("ningbo"), id, false, "The goods are made; we ship as agreed");
     // each reads the cancellation's card as it concerns it: its own company is "you" (B1)
@@ -3790,7 +3795,7 @@ on("paths")("the paths that go wrong", () => {
     openFile("lc", "paper");
     upTo(() => creditStands(st, file()));
     now = Date.parse(creditOf(st, file())!.expiry!) + 2 * DAY;
-    COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through");
+    COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through", paidBack(st, id));
     expect(file().cancelled).toBeTruthy();
     expect(file().creditCancel).toBeUndefined();
   });
@@ -4094,19 +4099,20 @@ on("paths")("the paths that go wrong", () => {
     expect(() => COMMANDS.receiveOriginals(st, actor("severny"), id, set.id)).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
-  it("how long the bank takes to examine is its own to answer for: no day to examine by, no late mark (the owner, 6 November)", () => {
+  // (the founder's answer to QA CF-02: Sila says the outer limit UCP 600 sets, and marks only a refusal past it)
+  it("how long the bank takes to examine is its own to answer for: the day said is UCP 600's outer limit, and a late honour carries no mark (the owner, 6 November)", () => {
     openFile("lc", "paper");
     upTo(() => !!sets()[0]?.originalsSent);
     const set = sets()[0];
     COMMANDS.receiveOriginals(st, actor("severny"), id, set.id, "QB-IN-X");
     expect(planOf("severny")?.tone).toBe("do");
     expect(titleOf("severny")).toMatch(/^Examine the documents( presented)?$/);
-    expect(planOf("severny")?.body).toMatch(/Record your decision, with your reference\.$/);
-    expect(st.notices.filter((n) => n.title.en.includes("received the originals")).map((n) => n.body.en).join(" ")).not.toMatch(/examines them by/);
-    // three weeks on, long past five banking days: the bank's decision is recorded as it is, with no mark on it
+    expect(planOf("severny")?.body).toMatch(/Record your decision, with your reference, by \d{1,2} \w{3} \d{4}: the fifth banking day after you received them \(UCP 600 Art\. 14\(b\)\)\.$/);
+    expect(st.notices.filter((n) => n.title.en.includes("received the originals")).map((n) => n.body.en).join(" ")).toMatch(/examines them by \d{1,2} \w{3} \d{4}, five banking days after receipt \(UCP 600 Art\. 14\(b\)\)/);
+    // three weeks on, long past five banking days: the bank honours, recorded as it is, with no mark on it
     now += 21 * DAY;
     COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "complying", "QB-OK-X", "");
-    expect(file().wentAhead?.some((w) => w.open.some((x) => x.code === "examined_late")) ?? false).toBe(false);
+    expect(file().wentAhead?.some((w) => w.open.some((x) => x.code === "examined_late" || x.code === "late_refusal")) ?? false).toBe(false);
   });
 
   it("documents presented before advices were kept: the importer waits for the bank's advice, which the bank uploads", () => {
@@ -4376,7 +4382,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     expect(titleOf("tpartner")).not.toMatch(/eBL/);
     // (the declaration filed first, ТК ЕАЭС ст. 104, 114: the order then collects the goods)
     Object.assign(file().declaration, { state: "approved", approvedAt: new Date(now).toISOString() });
-    COMMANDS.recordFiled(st, actor("tpartner"), id, "10216170/011126/0012347");
+    COMMANDS.recordFiled(st, actor("tpartner"), id, dtNo(file(), "0012347"));
     const collect = [planOf("gorizont"), planOf("tpartner")].find((p) => /^Collect the delivery order/.test(p?.title ?? ""));
     expect(collect?.body).toMatch(/hand in an original bill of lading endorsed by/);
     // the agent reads them released too: not "with the bank until the importer pays"

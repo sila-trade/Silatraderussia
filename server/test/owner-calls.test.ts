@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import { byLink, COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { nextActs, dueFrom } from "@core/bank";
+import { nextActs, dueFrom, examineBy } from "@core/bank";
+import { fmtDate } from "../../web/src/lib/format";
 import { isOpen, itemFor, runChecks } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -77,11 +78,16 @@ describe("the importer's bank, named from the banks licensed in Russia", () => {
 
 describe("a set presented to the importer's bank, and the bank's own record of it", () => {
   it("under a credit: presented by the seller, examined by the bank, released to the applicant, each with the bank's reference", () => {
-    paidBy("lc");
-    const id = makeSet();
-    expect(() => COMMANDS.presentBankSet(st, seller, FILE, id, "Emirates NBD, Dubai")).toThrow(expect.objectContaining({ code: "no_bank" }));
+    paidBy("lc", false);
+    // the importer's own copy of the credit isn't the bank's: no set is made under it (QA CF-03)
+    FORM.submitDocument(st, imp, FILE, "LC", pdfOf("lc0"), "member", undefined, { number: "ILC-26-0418", currency: "USD", total: 30000 });
+    expect(() => makeSet()).toThrow(expect.objectContaining({ code: "no_credit" }));
     COMMANDS.nameBank(st, imp, FILE, NBK);
     const bank = bankOf(), desk = { org: bank.id, person: `p-${bank.id}` };
+    // the bank named, asked for it, sends the credit it issued in: the set follows its terms
+    COMMANDS.shareWithBank(st, imp, FILE, bank.id, [], ["LC"]);
+    FORM.submitDocument(st, desk, FILE, "LC", pdfOf("lc"), "link", undefined, { number: "ILC-26-0418", currency: "USD", total: 30000 });
+    const id = makeSet();
     expect(() => COMMANDS.presentBankSet(st, imp, FILE, id, "")).toThrow(expect.objectContaining({ code: "not_seller" }));
     COMMANDS.presentBankSet(st, seller, FILE, id, "Emirates NBD, Dubai");
     const set = sets().find((x) => x.id === id)!;
@@ -95,6 +101,9 @@ describe("a set presented to the importer's bank, and the bank's own record of i
     expect(nextActs(file(), set)).toEqual([]);
     COMMANDS.receiveOriginals(st, desk, FILE, id, "NBK-IN-1");
     expect(nextActs(file(), sets().find((x) => x.id === id)!)).toEqual(["complying", "discrepant"]);
+    // the parties read by when it examines them: the fifth banking day after receipt (UCP 600 Art. 14(b); QA CF-02)
+    const by = examineBy(sets().find((x) => x.id === id)!)!;
+    expect(st.notices.find((n) => n.org === "jebel" && n.body.ru?.includes("Банк проверяет их"))?.body.ru).toContain(`до ${fmtDate(by, "ru")} — в течение пяти банковских дней`);
     expect(() => COMMANDS.recordBankAct(st, imp, FILE, id, "complying", "NBK-1")).toThrow(expect.objectContaining({ code: "not_the_bank" }));
     expect(() => COMMANDS.recordBankAct(st, desk, FILE, id, "released", "NBK-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     expect(() => COMMANDS.recordBankAct(st, desk, FILE, id, "discrepant", "NBK-1")).toThrow(expect.objectContaining({ code: "no_discrepancies" }));

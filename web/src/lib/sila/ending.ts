@@ -6,7 +6,7 @@ import { afterFilingOn, agenciesAct, clock } from "./env";
 import { deciders, decisionOf, finalAt, isRefusal, outcomeAt } from "./agency";
 import { DESK } from "./desk";
 import type { Cite } from "./law";
-import { HOME } from "./home";
+import { closedOn } from "./home";
 import { addDays, isDeclared } from "./engine";
 import type { Outcome, Shipment, State } from "./types";
 
@@ -46,10 +46,10 @@ export type EndStep = {
   body?: string; org?: string;
 };
 
-/** The day `n` working days after `iso`, the home country's weekend left out (public holidays aren't modelled). */
+/** The day `n` working days after `iso`, the days the home country's offices close left out (home.ts closedOn). */
 export function workingDaysAfter(iso: string, n: number): string {
   let d = iso, left = n;
-  while (left > 0) { d = addDays(d, 1); const wd = new Date(homeDay(d)).getUTCDay(); if (!HOME.weekend.includes(wd)) left--; }
+  while (left > 0) { d = addDays(d, 1); if (!closedOn(homeDay(d))) left--; }
   return d;
 }
 

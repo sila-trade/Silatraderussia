@@ -176,6 +176,20 @@ describe("a presentation", () => {
     expect(file().wentAhead?.some((w) => w.step === "bank:present" && w.open.some((x) => /^Documents called for: Not in this set/.test(x.reason.en)))).toBe(true);
   });
 
+  it("complying with an amendment the seller hasn't answered, accepts it (UCP 600 Art. 10(c); QA CF-05)", () => {
+    const inv = st.docs[itemOf("INV").doc!], was = credit();
+    inv.currency = was.currency; inv.total = (was.total ?? 0) + 2000;
+    FORM.submitDocument(st, bank, FILE, itemOf("LC").key, { name: "lc-a1.pdf", size: 900, sha256: "cd".repeat(32) }, "link", undefined,
+      { number: was.number, currency: was.currency, total: (was.total ?? 0) + 3000, amendment: "1" });
+    const am = credit();
+    expect(am.amendment?.state).toBe("pending");
+    const set = COMMANDS.makeBankSet(st, seller, FILE, [inv.id, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
+    COMMANDS.presentBankSet(st, seller, FILE, set, "");
+    expect(am.amendment).toMatchObject({ state: "accepted", presented: true });
+    expect(file().events.some((e) => /изменение № 1 .+ принято представлением документов, соответствующих ему \(UCP 600, ст\. 10\(c\)\)/.test(e.action.ru ?? ""))).toBe(true);
+    expect(st.bankSets!.find((x) => x.id === set)!.terms.find((r) => r.label.en === "Amount")?.ok).toBe(true);
+  });
+
   it("of an eBL is held under a credit not subject to eUCP, and passes once it is (eUCP 2.1, field 40E)", () => {
     file().billKind = "ebl";
     const row = () => againstTerms(st, file()).find((r) => /eUCP/.test(r.label.en));
@@ -288,7 +302,7 @@ describe("a presentation", () => {
     expect(blDraft(st, file(), "line").consignee).toBe(bank);
   });
 
-  it("counts the bank's five banking days, the weekend aside; a refusal after them is recorded as it is, with no mark: how long the bank takes is its own to answer for (the owner, 6 November)", () => {
+  it("counts the bank's five banking days, the weekend aside; a refusal after them is recorded as it is, and flagged: the bank decides (UCP 600 Art. 16(f); QA CF-02)", () => {
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     // the originals received on a Thursday: Friday and Saturday aren't banking days, so the fifth falls on the next
     // Thursday (UCP 600 Art. 14(b): the days run from the presentation of the originals)
@@ -301,7 +315,10 @@ describe("a presentation", () => {
     setEnv({ now: () => thursday + 9 * 86_400_000 });
     COMMANDS.recordBankAct(st, bank, FILE, set, "discrepant", "QB-D-9", "Late shipment", [], { disposal: "returning" });
     expect(file().wentAhead?.some((w) => w.step === "bank:examined") ?? false).toBe(false);
+    expect(JSON.stringify(file().wentAhead?.find((w) => w.step === "bank:late"))).toContain("Отказ записан после 22 окт. 2026 г. — пятого банковского дня после получения документов: банк, не уведомивший об отказе в течение пяти банковских дней, не вправе ссылаться на несоответствие документов (UCP 600, ст. 14(b), 16(f))");
     expect(st.bankSets!.find((x) => x.id === set)!.acts![0].disposal).toBe("returning");
+    // the seller reads it on its own file, as the importer does
+    expect(viewFor(st, seller.org).shipments.find((x) => x.id === FILE)!.wentAhead?.some((w) => w.step === "bank:late")).toBe(true);
     // the documents go back: nothing more on this set
     COMMANDS.recordBankAct(st, bank, FILE, set, "returned", "QB-R-9");
     expect(nextActs(file(), st.bankSets!.find((x) => x.id === set)!)).toEqual([]);

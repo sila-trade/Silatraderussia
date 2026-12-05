@@ -2,6 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { agencyDecides, deciders, decisionOf } from "@core/agency";
 import { endingOf, workingDaysAfter } from "@core/ending";
+import { addBankingDays, bankOpenFrom } from "@core/bank";
+import { CALENDAR } from "@core/home";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -103,5 +105,13 @@ describe("the file's ending", () => {
     // Thursday 1 October: ten working days run to Thursday 15 October; Friday 2 October's next working day is Monday 5
     expect(workingDaysAfter("2026-10-01T09:00:00.000Z", 10).slice(0, 10)).toBe("2026-10-15");
     expect(workingDaysAfter("2026-10-02T09:00:00.000Z", 1).slice(0, 10)).toBe("2026-10-05");
+    // a day off in the year's production calendar is closed, a Saturday worked in exchange open (QA CF-01), for the banks' days as for the offices'. FIXTURE, not the real calendar (its decrees need their source):
+    // Friday 2 October off, Saturday 3 October worked
+    CALENDAR["2026"] = { off: ["2026-10-02"], on: ["2026-10-03"], source: "test fixture" };
+    try {
+      expect(workingDaysAfter("2026-10-01T09:00:00.000Z", 1).slice(0, 10)).toBe("2026-10-03");
+      expect(addBankingDays("2026-10-01T09:00:00.000Z", 2).slice(0, 10)).toBe("2026-10-05");
+      expect(bankOpenFrom("2026-10-02T09:00:00.000Z").slice(0, 10)).toBe("2026-10-03");
+    } finally { delete CALENDAR["2026"]; }
   });
 });

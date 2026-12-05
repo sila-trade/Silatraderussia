@@ -54,6 +54,10 @@ describe("the Incoterm's named place", () => {
     expect(file(id).incoterm).toBe("FOB Mundra");
     expect(file(id).termsFrom).toBe("invoice");
     expect(terms(id).state).toBe("pass");
+    // a place Sila filled reads in the reader's language in the check's line too (QA LB-10)
+    const cif = open("CIF");
+    invoice(cif, "CIF Big Port of Saint Petersburg");
+    expect(terms(cif)).toMatchObject({ state: "pass", detail: { ru: "CIF Большой порт Санкт-Петербург в досье и в инвойсе" } });
   });
 
   it("named by the importer from UN/LOCODE's list, it is checked against the invoice's", () => {

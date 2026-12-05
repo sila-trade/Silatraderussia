@@ -139,9 +139,9 @@ describe("the collecting bank", () => {
     const id = open({ payment: "cad", collection: "dp" });
     proforma(id);
     const desk = bankFor(id);
-    // named, it is asked on its link to take the collection on: a bank not on Sila hears of it from the importer, who
-    // sends it the link, never from Sila
-    expect(st.mails.some((m) => m.to === desk.org)).toBe(false);
+    // named, it is asked at once by e-mail, on its link, to take the collection on or decline it (URC 522 Art. 1(c); QA
+    // CF-10), and hears nothing else from Sila until it joins the file
+    expect(st.mails.filter((m) => m.to === desk.org).map((m) => [m.kind, !!m.token])).toEqual([["collection_asked", true]]);
     expect(canAnswerCollection(st, file(id), desk)).toBe(true);
     // its own asks of the importer, under a collection too
     expect(askRefusal(st, file(id), desk, "PO", file(id).importer)).toBeUndefined();
@@ -188,8 +188,9 @@ describe("the collecting bank", () => {
     if (isOpen(item(id, "MANDATE") ?? { state: "checked" } as never)) COMMANDS.appointBroker(st, imp, "tpartner", true, id);
     for (const i of file(id).checklist) if (i.owner === imp.org && isOpen(i)) i.state = "checked";
     const desk = bankFor(id);
-    // a bank not on Sila isn't e-mailed by Sila: the importer's step is to send it the link, where it takes the collection on
-    expect(st.mails.some((m) => m.to === desk.org)).toBe(false);
+    // a bank not on Sila is asked by Sila only to take the collection on (QA CF-10); the importer's step is still to send
+    // it the link, where it does
+    expect(st.mails.filter((m) => m.to === desk.org).map((m) => m.kind)).toEqual(["collection_asked"]);
     const link = bankSpace(st, file(id), desk.org)!;
     expect(planOf(id, "gorizont")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share", request: link.id } });
     sendListed(id);

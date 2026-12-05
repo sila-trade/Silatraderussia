@@ -33,6 +33,12 @@ const open = () => COMMANDS.createShipment(st, imp, {
   mode: "sea", country: "IN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
   codes: ["1006302100"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
 }) as string;
+/** the importer's bank, from the seed, sends the credit in on its link */
+const fromBank = (id: string, number: string) => {
+  COMMANDS.shareWithBank(st, imp, id, "severny", [], [item(id, "LC").key]);
+  const bank = file(id).bank!, desk = { org: bank, person: Object.values(st.people).find((p) => p.org === bank)!.id };
+  FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, { number, currency: "USD", total: 30000 });
+};
 /** the importer's bank, on its link, asked for the credit */
 const bankOn = (id: string) => {
   COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [], [item(id, "LC").key]);
@@ -63,7 +69,7 @@ describe("under a letter of credit", () => {
 
   it("once the credit counts the proforma is no longer asked for, and the supplier is asked for the rest", () => {
     const id = open();
-    FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc"), "member", undefined, { number: "ILC-26-9", currency: "USD", total: 30000 });
+    fromBank(id, "ILC-26-9");
     expect(file(id).checklist.some((i) => i.type === "PROFORMA")).toBe(false);
     expect(file(id).creditAskedAt).toBeDefined();
     expect(asked(id)!.keys).toEqual(expect.arrayContaining([item(id, "INV").key]));
@@ -97,8 +103,13 @@ describe("under a letter of credit", () => {
 
   it("once the credit counts, the supplier is asked once for everything, and sees the credit; the importer never sends it on", () => {
     const id = open();
-    // the importer's own signed copy of the credit counts
-    FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc"), "member", undefined, { number: "ILC-26-1", currency: "USD", total: 30000 });
+    // the importer's own copy of a credit is the buyer's word, not the bank's: the supplier isn't asked to ship on it, nor
+    // can a set be made under it (UCP 600 Art. 4(b), 7(b); QA CF-03)
+    FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc0"), "member", undefined, { number: "FAKE-LC-1", currency: "USD", total: 30000 });
+    expect(asked(id)!.keys).toEqual([item(id, "PROFORMA").key]);
+    expect(file(id).creditAskedAt).toBeUndefined();
+    // the bank that issued it sends it in, and it counts
+    fromBank(id, "ILC-26-1");
     const r = asked(id)!;
     expect(r.keys).toEqual(expect.arrayContaining([item(id, "INV").key]));
     expect(seesDoc(st, file(id), "ningbo", item(id, "LC").doc!)).toBe(true);
@@ -109,7 +120,7 @@ describe("under a letter of credit", () => {
 
   it("the broker, customs and the agencies see no step of the banking, and the history still checks", () => {
     const id = open();
-    FORM.submitDocument(st, imp, id, item(id, "LC").key, pdf("lc"), "member", undefined, { number: "ILC-26-2", currency: "USD", total: 30000 });
+    fromBank(id, "ILC-26-2");
     for (const org of ["tpartner", "fts"]) {
       const v = viewFor(st, org).shipments.find((x) => x.id === id)!;
       expect(v.checklist.some((i) => i.type === "LC")).toBe(false);
