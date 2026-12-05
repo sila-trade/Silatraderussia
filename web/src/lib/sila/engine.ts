@@ -41,7 +41,7 @@ export const addDays = (iso: string, days: number) => new Date(new Date(iso).get
 
 // ------------------------------------------------------------------ checklist
 
-export function dueAt(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil"> & Partial<Pick<Shipment, "createdAt" | "shippedAtOpening">>): string | undefined {
+export function dueAt(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil"> & Partial<Pick<Shipment, "createdAt" | "shippedAtOpening" | "storedOn">>): string | undefined {
   const t = dueBy(m, s);
   // a file opened once the goods had shipped, or arrived, has what fell due before then due the day it opened: nothing
   // is overdue from before Sila was asked (a file opened before, whose ship date then passes, has its documents late)
@@ -64,7 +64,18 @@ export function owedFrom(it: ChecklistItem, at: string) {
   it.owedSince = at;
   it.dueAt = notBefore(it.dueAt, at);
 }
-function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil">): string | undefined {
+/**
+ * The last day goods can wait in temporary storage: four months from the day after the customs office registered the
+ * documents they were placed on storage with (ТК ЕАЭС ст. 101 п. 1), which, a term in months, ends on the same date of
+ * the fourth month after, or the last day of a month without it (ст. 4 п. 3, 5). The declaration is filed before it ends
+ * (ст. 110 п. 1). Not carried to the next working day (ст. 4 п. 6): that needs the working-day calendar, which isn't kept.
+ */
+export function storageEnds(storedOn: string): string {
+  const [y, m, d] = homeDay(storedOn).split("-").map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + 5, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + 4, Math.min(d, last))).toISOString();
+}
+function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil"> & Partial<Pick<Shipment, "storedOn">>): string | undefined {
   if (m === "before_shipping") return s.etd;
   // counting from the arrival, which isn't known yet
   if (!s.eta) return undefined;
@@ -72,9 +83,11 @@ function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUnt
   if (m === "before_arrival") { const t = addDays(s.eta, -PERIODS.beforeArrivalDays[s.mode]); return s.etd && homeDay(t) < homeDay(s.etd) ? s.etd : t; }
   // an agency releases when it decides, in its own system: Sila sets no expected day
   if (m === "before_release") return undefined;
-  // the law's limit is the end of temporary storage (ТК ЕАЭС ст. 101: four months); what costs well before it is the
-  // carrier's free time, which this shipment's delivery order states; until it does, no due date
-  return s.freeUntil;
+  // the law's limit is the end of temporary storage (ТК ЕАЭС ст. 101: four months from the day the warehouse's DO-1 report
+  // says the goods were placed); what costs well before it is the carrier's free time, which this shipment's delivery order
+  // states: the earlier of the two; until either is known, no due date
+  const ends = [s.freeUntil, s.storedOn && storageEnds(s.storedOn)].filter((x): x is string => !!x);
+  return ends.sort((x, y) => Date.parse(x) - Date.parse(y))[0];
 }
 
 /**
@@ -1537,7 +1550,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     // (goods in bulk come in no packing list: the weight certificate weighs them, against the bill; manual run M10, 13
     // November: bulk cement's check waited on documents a bulk file never has, "1 waiting" beside "All in 8/8")
-    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr)].filter(Boolean) as Doc[]).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
+    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr), addedDocOf(st, s, "DO1")].filter(Boolean) as Doc[]).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
     if (ds.length < 2) checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: "pending", detail: s.bulk
       ? b("Needs the weight certificate and the transport document", "Нужны сертификат веса и транспортный документ")
       : b("Needs at least two of invoice, packing list and transport document", "Нужны хотя бы два из трех: инвойс, упаковочный лист и транспортный документ"), docs: [] });

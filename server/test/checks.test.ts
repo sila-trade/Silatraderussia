@@ -580,4 +580,16 @@ describe("a transport document's references, by their own check digits", () => {
     order({ against: "PELN-GB 26047118", consignee: "gorizont", container: "PELU2647118", packages: 150 });
     expect(c()).toMatchObject({ state: "pass" });
   });
+  // (QA DCT-07: what a temporary-storage warehouse accepted was kept nowhere, so a shortage on acceptance had nothing to be read against)
+  it("a warehouse's DO-1 report is weighed with the transport document: a shortage or an excess on acceptance fails the check", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const weights = () => runChecks(st, s()).find((x) => x.key === "weights")!;
+    FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "BL")!.key, { name: "swb.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
+      { number: "PELNGB26047118", consignee: "gorizont", packages: 150, grossKg: 6000 });
+    FORM.addDocument(st, importer, id, "DO1", { name: "do1.pdf", size: 900 }, { number: "DO1-77", storedOn: "2026-10-21T09:00:00.000Z", warehouse: "SVH Test", packages: 148, grossKg: 6000 });
+    expect(weights()).toMatchObject({ state: "fail" });
+    expect(weights().detail.en).toBe("The sea waybill states 150 packages and the temporary-storage acceptance report (DO-1) states 148 packages.");
+  });
 });

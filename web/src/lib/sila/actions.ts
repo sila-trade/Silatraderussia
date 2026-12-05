@@ -1317,7 +1317,7 @@ export type Confirmed = {
  * bar for the type: docs/adr/0007). It replaces what Sila would otherwise take from the file.
  */
 export type Entered = Partial<Pick<Doc,
-  | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against"
+  | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
   | "payBank" | "payBic" | "payAccount" | "partials" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant">> & {
@@ -1451,6 +1451,12 @@ function loadedAt(st: State, s: Shipment, pol?: Bi, code?: string) {
   if (moved.added.length || moved.dropped.length) requestsFollow(st, s, s.importer, moved);
 }
 
+/** The day a warehouse's DO-1 report places the goods in temporary storage is the file's, and the declaration's documents fall due by it (engine.ts storageEnds). */
+function storedFrom(s: Shipment, doc: Doc) {
+  if (doc.type !== "DO1" || !doc.storedOn || doc.storedOn === s.storedOn) return;
+  s.storedOn = doc.storedOn;
+  for (const x of s.checklist) if (x.addedBy === "rules") x.dueAt = ruleDueAt(x, s);
+}
 export function submitDocument(st: State, a: Actor, shipId: string, key: string, file?: DocFile, via: "member" | "link" = "member", confirmed?: Confirmed, entered?: Entered) {
   const s = ship(st, shipId);
   const it = s.checklist.find((i) => i.key === key);
@@ -1599,6 +1605,8 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     s.freeUntil = doc.freeUntil;
     for (const x of s.checklist) if (x.addedBy === "rules") x.dueAt = ruleDueAt(x, s);
   }
+  // the day the goods were placed in temporary storage, which the four months of the declaration's term run from (ТК ЕАЭС ст. 101)
+  storedFrom(s, doc);
   // the transport document's numbers find the file (customs looks it up by them); a corrected one's replace its own
   // (the delivery order's too: a corrected one replaces the number it was sent back for, run I, 10 November: the importer's
   // key facts kept the first, a delivery order issued for another file)
@@ -2808,6 +2816,7 @@ export function addDocument(st: State, a: Actor, shipId: string, type: DocType, 
   if (old) { doc.supersedes = old.id; doc.version = old.version + 1; }
   st.docs[doc.id] = doc;
   s.docs.push(doc.id);
+  storedFrom(s, doc);
   addEvent(s, t, old ? renderBi(msg("history.addDocument.replaced", { type: { docType: type }, version: { code: String(doc.version) } }), { st, s })
     : renderBi(msg("history.addDocument.added", { type: { docType: type } }), { st, s }), nameOf(st, a));
   recheck(st, s); // an export declaration is checked against the invoice

@@ -345,6 +345,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // the packages' kind, where the packing list gives one kind for all of them
   const kinds = [...new Set((packed?.lines ?? []).map((l) => l.kind))];
   const kind = kinds.length === 1 ? kinds[0] : undefined;
+  const stored = addedDocOf(st, s, "DO1");
   const rows: Omit<SheetRow, "group">[][] = [
     [
       // (the symbol «ИМ» and the procedure's code, 40, Решение КТС № 257, графа 1; Решение КТС № 378, прил. 1)
@@ -354,7 +355,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // (the electronic declaration centre that registers it, where the goods' post has one; the goods' post in box 30:
       // RF-04)
       { k: tx("Customs post", "Таможенный пост"), v: `${L(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}`, id: true },
-      { k: tx("Location of the goods", "Местонахождение товаров (гр. 30)"), v: `${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}`, id: true },
+      // (kept in temporary storage, the warehouse its DO-1 report names and the report: QA DCT-07)
+      { k: tx("Location of the goods", "Местонахождение товаров (гр. 30)"), v: [`${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}`, stored && [stored.warehouse, `${tx("DO-1 report", "отчет ДО-1")} ${stored.number}`].filter(Boolean).join(" · ")].filter(Boolean).join(" · "), id: true },
       // in the declaration's remarks: any officer gets from the declaration back to the file and its checked documents
       { k: tx("Sila reference (remarks)", "Номер Sila (примечания)"), v: s.id, id: true },
     ],

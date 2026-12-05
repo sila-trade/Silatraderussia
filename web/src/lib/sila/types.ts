@@ -232,7 +232,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
-  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, unk: 40, applicant: 200,
+  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, unk: 40, applicant: 200,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -258,7 +258,7 @@ export const DOC_TYPES = [
   // company papers
   "CR", "SIG", "MANDATE", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
-  "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE",
+  "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "DO1",
   // general
   "COVER", "NOTE", "VCOPY", "WARRANTY", "CHARTER", "INTENT", "OTHER",
 ] as const;
@@ -453,6 +453,10 @@ export type Doc = {
   notify?: string;
   /** a delivery order: the bill it is issued against, as its number reads (LB-12) */
   against?: string;
+  /** a temporary-storage warehouse's acceptance report (DO-1): the day the goods were placed in storage, which the four
+   * months of ТК ЕАЭС ст. 101 run from, and the warehouse (DCT-07) */
+  storedOn?: string;
+  warehouse?: string;
   freight?: "prepaid" | "collect";
   /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
    * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */
@@ -925,6 +929,9 @@ export type Shipment = {
   /** the last day of the carrier's free time, as this shipment's delivery order states it: the documents the declaration
    * needs are due by it, the day the goods start to cost demurrage, detention and storage */
   freeUntil?: string;
+  /** the day the goods were placed in temporary storage, as the warehouse's DO-1 report states it: the declaration is due
+   * before the four months from it end (ТК ЕАЭС ст. 101, 110) */
+  storedOn?: string;
   payment?: Payment;
   /** a documentary collection's terms (URC 522): documents against payment, or against acceptance of the draft */
   collection?: Collection;

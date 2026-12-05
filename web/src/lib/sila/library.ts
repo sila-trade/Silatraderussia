@@ -79,7 +79,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("Issued against the transport document; the declaration is made against it.", "Выдается против транспортного документа.")),
   E("WR", "transport", "title", b("Warehouse receipt", "Складское свидетельство"), b("Warehouse receipt", "Складское свидетельство"),
     b("A transferable receipt for goods held in a warehouse; can be pledged to a bank.", "Передаваемое свидетельство на товары, хранящиеся на складе; может быть заложено в банке."),
-    b("Bonded warehouses and free zones.", "Склады временного хранения, таможенные склады и свободные зоны."), b("Coming when terminals and warehouses join the file", "Появится, когда к досье подключатся терминалы и склады")),
+    b("Warehouses that issue a receipt for the goods they hold. A temporary-storage warehouse's own paper is its DO-1 report.", "Склады, выдающие свидетельство на хранимые товары. Документ склада временного хранения — его отчет ДО-1."), b("Coming when terminals and warehouses join the file", "Появится, когда к досье подключатся терминалы и склады")),
   E("BKRQ", "transport", "signed", b("Booking request", "Заявка на бронирование"), b("Booking request", "Заявка на бронирование"),
     b("The shipper's request for space with a carrier or forwarder.", "Запрос грузоотправителя на место у перевозчика или экспедитора.")),
   E("BKCF", "transport", "signed", b("Booking confirmation", "Подтверждение бронирования"), b("Booking confirmation", "Подтверждение бронирования"),
@@ -295,6 +295,9 @@ export const LIBRARY: LibraryEntry[] = [
     b("The international transit document for road freight under customs seal.", "Международный транзитный документ для автомобильной перевозки под таможенными пломбами.")),
   E("ATA", "customs", "signed", b("ATA carnet", "Карнет АТА"), b("ATA carnet", "Карнет АТА"),
     b("Temporary duty-free admission for exhibitions, samples and equipment.", "Временный беспошлинный ввоз для выставок, образцов и оборудования.")),
+  E("DO1", "customs", "checked", b("Temporary-storage acceptance report (DO-1)", "Отчет о принятии товаров на хранение (ДО-1)"), b("DO-1 report", "Отчет ДО-1"),
+    b("The temporary-storage warehouse's report on the goods it accepted: the day they were placed, the transport document, the packages and the weight. The declaration is due before four months from that day end (EAEU Customs Code, Arts. 101, 110).", "Отчет склада временного хранения о принятых товарах: день помещения на склад, транспортный документ, места и вес. Декларация подается до истечения четырех месяцев со дня помещения (ТК ЕАЭС, ст. 101, 110)."),
+    b("Where the goods wait at a temporary-storage warehouse for the declaration; the warehouse's name goes in box 30.", "Если товары ждут декларации на складе временного хранения; название склада идет в графу 30.")),
   E("GATE", "customs", "signed", b("Gate pass (KPA)", "Пропуск на вывоз с терминала"), b("Gate pass", "Пропуск"),
     b("The port's permission for a truck to collect the cargo.", "Разрешение порта на вывоз груза грузовиком."), undefined,
     b("Coming with port release and gate appointments", "Появится вместе с выдачей в порту и записью на вывоз")),
@@ -327,7 +330,7 @@ const ADDED_BY: Partial<Record<DocType, FileRole[]>> = {
   DUALUSE: ["exporter"], FREESALE: ["exporter"], SDS: ["exporter"], WARRANTY: ["exporter"], DGD: ["exporter"], PAYREQ: ["exporter"], BOE: ["exporter"],
   BKRQ: ["exporter"], SI: ["exporter"], EXPORTDECL: ["exporter", "forwarder"], ENTRYDECL: ["forwarder", "exporter"], VGM: ["exporter", "forwarder"],
   BKCF: ["forwarder"], MATE: ["forwarder"], MANIFEST: ["forwarder"], HAWB: ["forwarder"], DN: ["forwarder"], TIR: ["forwarder"],
-  DECL: ["broker"], RELEASE: ["broker"], DUTY: ["broker", "importer"], GATE: ["broker"],
+  DECL: ["broker"], DO1: ["broker", "importer"], RELEASE: ["broker"], DUTY: ["broker", "importer"], GATE: ["broker"],
 };
 
 /** Documents that belong to one kind of transport. */
