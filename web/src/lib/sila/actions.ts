@@ -3976,6 +3976,7 @@ function sendDocs(st: State, a: Actor, s: Shipment, to: string[], docs: string[]
   for (const d of ids) answerWith(st, s, d);
   // what reached the broker may make the file ready for it; what went only to others leaves it as it was (it heard)
   if (s.broker && fresh.get(s.broker)?.length) tellBrokerIfReady(st, s, undefined, readyWith);
+  reviewChanged(st, s, fresh.get(CUSTOMS) ?? []);
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.sendDocs.1", { verb: { text: verb }, count: { text: count }, id: { code: `${s.id}` }, parties: { text: parties } })));
 }
 
@@ -7312,6 +7313,19 @@ export function markReviewed(st: State, a: Actor, shipId: string) {
   // (the act whole in the title, the line the file: the line said the title again)
   tellDeclarant(st, s, a.org, msg("notice.markReviewed.1", { file: { code: s.id } }), fileLine(s), undefined, "customs.review");
   audit(st, a, "customs", renderBi(msg("audit.markReviewed.1", { id: { code: `${s.id}` } })), s.post);
+}
+
+/**
+ * A new version of a document reaching customs after it marked the file reviewed before arrival: the mark goes, the file
+ * is to review again on the desk, and the post hears what changed (QA WL-12). Its history keeps both.
+ */
+function reviewChanged(st: State, s: Shipment, docs: string[]) {
+  const r = s.customs.reviewed, newer = r ? docs.map((d) => st.docs[d]).filter((d) => d && d.version > 1 && d.at > r.at) : [];
+  if (!newer.length) return;
+  const what = b(listIn(newer.map((d) => lowerFirst(docOn(s, d.type).en)), "en"), listIn(newer.map((d) => lowerFirstRu(ruOf(docOn(s, d.type)))), "ru"));
+  delete s.customs.reviewed;
+  addEvent(s, now(), renderBi(msg("history.reviewChanged", { what: { text: what } })), b("Sila", "Sila"), "gov");
+  notify(st, "customs", CUSTOMS, msg("notice.reviewChanged.1", { file: { code: s.id } }), msg("notice.reviewChanged.2", { what: { text: what } }), `/customs/pack/?id=${s.id}`, { post: s.post });
 }
 
 /** The officer who marked the file reviewed takes the mark back the same day: the file is to review again on the desk; its history keeps both. */

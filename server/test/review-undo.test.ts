@@ -5,6 +5,8 @@ import { canUndoReview } from "@core/policy";
 import { Refused } from "@core/refuse";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
+import { seesDoc } from "@core/view";
+import { FORM } from "./form";
 import { installServerEnv } from "../src/core/env";
 
 // The officer who marked a file reviewed before arrival takes the mark back the same day (the owner, 1 November: a
@@ -29,6 +31,25 @@ describe("taking back a review mark", () => {
     COMMANDS.undoReview(st, officer, FILE);
     expect(file().customs.reviewed).toBeUndefined();
     expect(file().events.slice(-2).map((e) => e.action.en)).toEqual(["Reviewed by customs before arrival", "Customs took back its review mark"]);
+  });
+
+  it("a new version of a document customs sees lifts it, and the post hears what changed (QA WL-12)", () => {
+    COMMANDS.markReviewed(st, officer, FILE);
+    clock += 300_000;
+    const inv = file().checklist.find((i) => i.type === "INV")!, d = st.docs[inv.doc!];
+    expect(seesDoc(st, file(), "fts", d.id)).toBe(true);
+    const by = { org: inv.owner, person: Object.values(st.people).find((p) => p.org === inv.owner && !p.left)!.id };
+    FORM.submitDocument(st, by, FILE, inv.key, { name: "inv-2.pdf", size: 1000, sha256: "ab".repeat(32) }, st.orgs[inv.owner].member ? "member" : "link", undefined, { number: d.number, total: 37500 });
+    // (customs hasn't the new one yet: the mark stands until it does)
+    const v2 = file().checklist.find((i) => i.key === inv.key)!.doc!;
+    if (!seesDoc(st, file(), "fts", v2)) {
+      expect(file().customs.reviewed).toBeDefined();
+      const imp = { org: file().importer, person: Object.values(st.people).find((p) => p.org === file().importer && !p.left)!.id };
+      COMMANDS.releaseDocuments(st, imp, FILE, ["fts"], [v2]);
+    }
+    expect(file().customs.reviewed).toBeUndefined();
+    expect(file().events.at(-1)!.action.ru).toMatch(/^Отметка таможни о проверке до прибытия снята: поступила новая версия — /);
+    expect(st.notices.find((n) => n.org === "fts")).toMatchObject({ title: { ru: `Изменено после проверки до прибытия · ${FILE}` }, post: file().post });
   });
 
   it("not the next day in Russia", () => {
