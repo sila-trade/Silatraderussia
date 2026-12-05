@@ -93,6 +93,22 @@ describe("the check's own cost and blind spots", () => {
     expect(Date.now() - t).toBeLessThan(3000);
   });
 
+  it("counts and reads a file built to make the count search it again from each place, in linear time (QA SEC-18)", async () => {
+    // once quadratic: a 512 KB upload held the server 12.7 seconds, 25 MB some 8 hours
+    const half = (unit: string) => Buffer.from("%PDF-1.7\n" + unit.repeat(Math.ceil(512 * 1024 / unit.length)), "latin1");
+    for (const bomb of [half("/Type /ObjStm "), half("/N 1 "), half("1")]) {
+      const t = Date.now();
+      pdfObjects(bomb);
+      expect(Date.now() - t).toBeLessThan(500);
+    }
+    // many object streams: each read once, not the whole file searched again for each
+    const one = zlib.deflateSync(Buffer.from("2 0 ", "latin1"));
+    const many = Buffer.concat([Buffer.from("%PDF-1.7\n"), ...Array.from({ length: 20_000 }, () => Buffer.concat([Buffer.from(`1 0 obj << /Type /ObjStm /N 1 /Filter /FlateDecode >>\nstream\n`), one, Buffer.from("\nendstream\nendobj\n")])), Buffer.from("x".repeat(4 * 1024 * 1024))]);
+    const t = Date.now();
+    expect(await activePdf(many)).toEqual([]);
+    expect(Date.now() - t).toBeLessThan(3000);
+  });
+
   it("refuses an object stream that decompresses past the cap, without decompressing it all", async () => {
     const data = zlib.deflateSync(Buffer.alloc(80 * 1024 * 1024));
     const pdf = Buffer.concat([Buffer.from("%PDF-1.5\n4 0 obj\n<< /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode /Length " + data.length + " >>\nstream\n", "latin1"), data, Buffer.from("\nendstream\nendobj\n%%EOF\n", "latin1")]);

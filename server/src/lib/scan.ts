@@ -40,6 +40,7 @@ function readable(bytes: Buffer): { parts: string[]; unreadable?: string } {
   const re = /stream\r?\n/g;
   let out = "", i = 0, m: RegExpExecArray | null, inflated = 0;
   const inner: string[] = [];
+  const encrypted = /\/Encrypt\b/.test(raw);
   while ((m = re.exec(raw))) {
     const end = raw.indexOf("endstream", re.lastIndex);
     // a stream that never ends: no PDF writer makes one, and parsers (pdf-lib's among them) take quadratic time on many
@@ -48,7 +49,7 @@ function readable(bytes: Buffer): { parts: string[]; unreadable?: string } {
     const dict = head.slice(head.lastIndexOf("obj"));
     if (/\/Type\s*\/ObjStm\b/.test(dict)) {
       const data = bytes.subarray(re.lastIndex, end);
-      if (/\/Encrypt\b/.test(raw)) return { parts: [], unreadable: "protected (encrypted) contents" };
+      if (encrypted) return { parts: [], unreadable: "protected (encrypted) contents" };
       if (/\/Filter/.test(dict) && !/\/Filter\s*(\[\s*)?\/FlateDecode\s*\]?\s*[/>]/.test(dict)) return { parts: [], unreadable: "compressed contents Sila can't read" };
       let content: Buffer;
       try {
@@ -145,10 +146,15 @@ const MAX_OBJECTS = 100_000;
 export function pdfObjects(bytes: Buffer): number {
   const raw = bytes.toString("latin1");
   let n = 0;
-  const written = /\d+\s+\d+\s+obj\b/g;
+  // one pass each, never the file searched again from each place (QA SEC-18: 512 KB held the server 12.7 s): a run of
+  // digits is tried once, from its first; a dictionary is an object stream of N objects once it says both before its ">"
+  const written = /(?<!\d)\d+\s+\d+\s+obj\b/g;
   while (written.exec(raw)) n++;
-  const packed = /\/Type\s*\/ObjStm\b[^>]*?\/N\s+(\d+)|\/N\s+(\d+)[^>]*?\/Type\s*\/ObjStm\b/g;
-  for (let m; (m = packed.exec(raw));) n += Number(m[1] ?? m[2]);
+  let stm = false, of: number | undefined;
+  for (const m of raw.matchAll(/>|\/Type\s*\/ObjStm\b|\/N\s+(\d+)/g)) {
+    if (m[0] === ">") { stm = false; of = undefined; } else if (m[1] === undefined) stm = true; else of = Number(m[1]);
+    if (stm && of !== undefined) { n += of; stm = false; of = undefined; }
+  }
   return n;
 }
 
