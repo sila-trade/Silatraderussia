@@ -35,6 +35,12 @@ export const customsDeclined = (s: Pick<Shipment, "customs">) => !!s.customs?.de
 export const sharesOnAccept = (s: Pick<Shipment, "customs">) => !!s.customs?.shareOnAccept;
 export const reachedCustomsAt = (s: Pick<Shipment, "customs">) => s.customs?.reachedAt;
 export const customsReview = (s: Pick<Shipment, "customs">) => s.customs?.reviewed;
+/** Customs' review as its record (PP-01, filing.ts reviewRecord): its number, how many documents and checks it covered,
+ * customs' questions open then; none for a mark recorded before it had a number. */
+export const reviewRecordOf = (s: Pick<Shipment, "customs">) => {
+  const r = s.customs?.reviewed;
+  return r?.no ? { no: r.no, docs: r.docs?.length ?? 0, checks: r.checks ?? 0, remarks: r.remarks ?? 0 } : undefined;
+};
 export const customsQuestions = (s: Pick<Shipment, "customs">) => s.customs?.questions ?? [];
 /** The file's documents released to parties by the importer (who, which documents, when). */
 export const releasesOf = (s: Pick<Shipment, "releases">) => s.releases ?? [];

@@ -2,6 +2,7 @@ import { countOf, msg, renderBi, fragment, edged } from "./msg";
 import { type Bi, lowerFirst, noStop, ruOf, lowerFirstRu } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
 import { declarationOf, declStage, isDeclared, landIn, progress, releaseOf } from "./engine";
+import { reviewRecordOf } from "./declared";
 import { HOME } from "./home";
 import type { Shipment, State } from "./types";
 import { sentBack } from "./rows";
@@ -63,6 +64,21 @@ export function packWords(st: Pick<State, "orgs">, s: Shipment, { arrived, revie
       : reviewed ? b("Reviewed before arrival", "Проверено до прибытия") : b("Pre-arrival review", "Проверка до прибытия"),
     preparing: open ? renderBi(msg("desk.preparing", { broker: { text: broker }, n: { n: open } })) : renderBi(msg("customs.packWords.4", { broker: { text: broker } })),
     files: fragment(msg("customs.packWords.5", { broker: { text: broker } })),
+  };
+}
+/**
+ * Customs' pre-arrival review as its record reads (PP-01, filing.ts reviewRecord): its number, what it covered, what it
+ * found, and what it is: a record for the parties, the release customs' own decision in its own system (PP-11). None
+ * for a mark recorded before the record had a number.
+ */
+export function reviewRecordWords(s: Pick<Shipment, "customs">) {
+  const r = reviewRecordOf(s);
+  if (!r) return undefined;
+  return {
+    no: r.no,
+    scope: renderBi(msg("customs.reviewScope", { docs: { n: r.docs }, checks: { n: r.checks } })),
+    result: renderBi(msg("customs.reviewResult", { n: { n: r.remarks } })),
+    note: renderBi(msg("customs.reviewNote")),
   };
 }
 /** How many of the file's documents are in. */

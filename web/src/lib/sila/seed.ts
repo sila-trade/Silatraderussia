@@ -7,6 +7,7 @@ import { forAgency } from "./agency";
 import { creditAsks } from "./bank";
 import { addDays, addEvent, blDraft, buildChecklist, hash, isOpen, readDocument, recheck } from "./engine";
 import { withEnv } from "./env";
+import { reviewRecord } from "./filing";
 import type { DocType, Doc, KybAlert, KybCheck, KybKey, Line, Mandate, Org, Payment, Person, Shipment, State } from "./types";
 import { throughBanks } from "./types";
 
@@ -356,6 +357,8 @@ function seedWorld(nowIso: string): State {
   ];
   for (const d of DEFS) st.shipments.push(buildShipment(st, d, at));
   for (const s of st.shipments) recheck(st, s); // duplicate-invoice check needs every file
+  // a review recorded before arrival, as its record (PP-01), once the checks it covered have run
+  for (const s of st.shipments) if (s.customs.reviewed) Object.assign(s.customs.reviewed, reviewRecord(st, s, s.customs.reviewed.at));
 
   // the demo request to the exporter, and the request link to the supplier who is not on Sila yet
   // a request asks for what its recipient owes on the file, as the product's own request does

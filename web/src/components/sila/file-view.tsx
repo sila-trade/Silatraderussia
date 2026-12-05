@@ -9,6 +9,7 @@ import { agenciesOn } from "@/lib/sila/env";
 import { agentFieldFor, SEA_BILL_FIELDS, BULK_CARGO, forwarderArrangesWords } from "@/lib/sila/mode-words";
 import { openingWords } from "@/lib/sila/goods-words";
 import { isGov } from "@/lib/sila/gov";
+import { reviewRecordWords } from "@/lib/sila/customs-words";
 import { AgenciesCard } from "./agency";
 import { EndingCard } from "./ending";
 import { HasOwnBack } from "../shell";
@@ -141,13 +142,16 @@ export function CustomsCard({ s, me, card }: { s: Shipment; me: Me; card?: unkno
   const share = canShare && !sharedWithCustoms(s) ? govShare(me.st, s, me.org.id) : undefined;
   const now = useNow(), say = useSay();
   const w = (card as ReturnType<typeof customsCardWords> | undefined) ?? customsCardWords(me.st, s, { canShare, share, now });
+  const rec = reviewRecordWords(s);
   return (
     <Card>
       {/* whoever has the switch reads where things stand on it; anyone else in the header and the card */}
       <CardHeader title={say(FILE_UI.customs)} sub={<>{w.status && <>{say(w.status)} · </>}{say(w.post)}</>} action={atCustoms(s) ? <ShieldCheck className="size-5 text-sea-500" /> : <ShieldOff className="size-5 text-faint" />} />
       <div className="space-y-2.5 px-5 py-4 text-[12.5px] empty:hidden">
         {customsReview(s) ? (
-          <div className="flex items-start gap-2 rounded-xl bg-ok-soft px-3 py-2 text-ok"><Check className="mt-0.5 size-4 shrink-0" /><span>{say(FILE_UI.reviewedBeforeArrivalBy)} {L(me.st.people[customsReview(s)!.by]?.name ?? { en: "" })} · {fmtDate(customsReview(s)!.at, lang)}</span></div>
+          <div className="flex items-start gap-2 rounded-xl bg-ok-soft px-3 py-2 text-ok"><Check className="mt-0.5 size-4 shrink-0" /><span>{say(FILE_UI.reviewedBeforeArrivalBy)} {L(me.st.people[customsReview(s)!.by]?.name ?? { en: "" })} · {fmtDate(customsReview(s)!.at, lang)}
+            {/* the review as a record: its number, what it covered and found, and what it is (PP-01, PP-11) */}
+            {rec && <span className="mt-0.5 block text-fg"><span className="ltr font-mono text-[12px]">{rec.no}</span> · {say(rec.scope)} · {say(rec.result)}<span className="mt-0.5 block text-muted">{say(rec.note)}</span></span>}</span></div>
         ) : canShare ? null : atCustoms(s) ? (
           <p className="text-muted">{hasArrived(s) ? (agenciesOn() ? say(FILE_UI.customsAndTheAgenciesThat)
             : say(FILE_UI.customsSeesThisFileWith))

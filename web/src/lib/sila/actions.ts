@@ -21,7 +21,7 @@ import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } 
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
-import { declDay, dutyOnFiling } from "./filing";
+import { declDay, dutyOnFiling, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
 import { actName, actTo, advancePending, chargesOnImporter, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
@@ -7282,7 +7282,8 @@ export function markReviewed(st: State, a: Actor, shipId: string) {
   need(customsSees(st, a, s), "not_sent", "The file isn't sent to customs", "Досье не направлено в таможню");
   need(!s.cancelled, "cancelled", "The importer cancelled the file: there is nothing to review", "Импортер отменил досье: проверять нечего");
   if (s.customs.reviewed) return;
-  s.customs.reviewed = { by: a.person, at: now() };
+  const at = now();
+  s.customs.reviewed = { by: a.person, at, ...reviewRecord(st, s, at) };
   addEvent(s, now(), b("Reviewed by customs before arrival", "Проверено таможней до прибытия"), { ...b("Customs", "Таможня"), org: a.org }, "gov");
   // (the act whole in the title, the line the file: the line said the title again)
   tellDeclarant(st, s, a.org, msg("notice.markReviewed.1", { file: { code: s.id } }), fileLine(s), undefined, "customs.review");

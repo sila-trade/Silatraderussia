@@ -3,7 +3,7 @@ import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { docAs, POSTS, termsWords } from "./catalog";
 import { fmtDate, relDays } from "../format";
 import { deciders, decisionOf, forAgency, outcomeName, pathName, regimeOf } from "./agency";
-import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, signalsStakeWords, signalStakeWords } from "./customs-words";
+import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
 import { testsOwed } from "./conformity";
 import { afterFilingOn } from "./env";
 import { govChecks } from "./filing";
@@ -130,7 +130,11 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
   if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "Подготовлена"), value: byOn(person(d.preparedBy), d.preparedAt) });
   // (a review done is one line, who and when; none recorded says nothing: the officer reading this is the review)
   if (r && (arrived || declared || d.preparedAt)) rows.push({ label: b("Reviewed before arrival", "Проверено до прибытия"), value: byOn(person(r.by), r.at) });
+  // (the review as a record: its number, what it covered, what it found, PP-01)
+  const rec = reviewRecordWords(s);
+  if (rec) rows.push({ label: b("Review record", "Запись о проверке"), value: b(rec.no, rec.no) }, { label: b("Covered", "Объем"), value: rec.scope }, { label: b("Result", "Результат"), value: rec.result });
   return {
+    recordNote: rec?.note,
     title: pw.title, before: !declared && !arrived,
     sub: r && !arrived && !declared && !d.preparedAt ? byOn(person(r.by), r.at) : undefined,
     canReview: !r && !arrived && !declared, canUndo: !!r && canUndoReview(s, a),

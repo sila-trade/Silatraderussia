@@ -86,7 +86,7 @@ export const PACK_UI = {
   goodsAndValue: b("Goods and value", "Товары и стоимость"),
   history: b("History", "История"),
   keyFacts: b("Key facts", "Ключевые сведения"),
-  markReviewedBeforeArrival: b("Mark reviewed before arrival", "Отметить проверенным до прибытия"),
+  markReviewedBeforeArrival: b("Record the pre-arrival review", "Записать проверку до прибытия"),
   notSentToCustoms: b("Not sent to customs", "Не направлено в таможню"),
   noticeGiven: b("Notice given", "Срок уведомления"),
   preArrival: b("Pre-arrival", "До прибытия"),
@@ -95,7 +95,7 @@ export const PACK_UI = {
   signals: b("Signals", "Сигналы"),
   terms: b("Terms", "Условия"),
   timeline: b("Timeline", "Хронология"),
-  undoNotReviewedYet: b("Take back the review mark", "Снять отметку о проверке"),
+  undoNotReviewedYet: b("Withdraw the review record", "Отозвать запись о проверке"),
   visibleToTheTrader: b("Visible to the trader", "Видно участнику ВЭД"),
 } as const;
 

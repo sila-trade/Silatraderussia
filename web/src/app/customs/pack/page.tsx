@@ -162,6 +162,7 @@ function StandsCard({ s, me, block }: { s: Shipment; me: Me; block?: PageBlock }
         {c.canUndo && <button onClick={() => undoReview(me.actor, s.id)} className="font-medium text-muted hover:text-fg">{say(PACK_UI.undoNotReviewedYet)}</button>}
         {said(c.preparing) && <p className="text-muted">{say(c.preparing!)}</p>}
         {c.rows.length > 0 && <dl className="divide-y divide-line rounded-xl border border-line">{c.rows.map((x) => <div key={x.label.en} className="flex justify-between gap-4 px-3.5 py-2"><dt className="shrink-0 text-muted">{say(x.label)}</dt><dd className="min-w-0 text-end">{say(x.value)}</dd></div>)}</dl>}
+        {c.recordNote && <p className="text-faint">{say(c.recordNote)}</p>}
         {c.past.length > 0 && <div>
           <h3 className="font-medium text-fg">{say(PACK_UI.approvedWithTheseStillOpen)}</h3>
           <ul className="mt-1.5 list-disc space-y-1 ps-5 text-muted">{c.past.map((x, i) => <li key={i}>{say(x)}</li>)}</ul>

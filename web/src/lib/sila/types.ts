@@ -756,7 +756,9 @@ export type CustomsSide = {
   /** The importer said no: as it opened the file with its broker named, or since. An appointment it signs for the file
    * asks again, unticked. */
   declined?: boolean;
-  reviewed?: { by: string; at: string };
+  /** customs' pre-arrival review, as a record (filing.ts reviewRecord): its number, the documents and checks it covered,
+   * customs' questions open at the time (its remarks); a mark recorded before PP-01 has who and when only */
+  reviewed?: { by: string; at: string; no?: string; docs?: string[]; checks?: number; remarks?: number };
   questions: Question[];
   notes: { by: string; at: string; text: Bi }[];
   views: { by: string; at: string }[];

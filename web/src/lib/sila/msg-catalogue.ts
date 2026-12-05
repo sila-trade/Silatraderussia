@@ -270,6 +270,21 @@ export const MESSAGES = {
     en: "{n, plural, one {One check notes} other {# checks note}}", ru: "{n, plural, one {Замечание по одной проверке} few {Замечания по # проверкам} many {Замечания по # проверкам} other {Замечания по # проверкам}}",
     p: { n: "n" },
   },
+  // customs' pre-arrival review as a record (PP-01): what it covered, what it found, and what it is (PP-11)
+  "customs.reviewScope": {
+    en: "{docs, plural, one {# document} other {# documents}} · {checks, plural, one {# Sila check} other {# Sila checks}}",
+    ru: "{docs, plural, one {# документ} few {# документа} many {# документов} other {# документа}} · {checks, plural, one {# проверка Sila} few {# проверки Sila} many {# проверок Sila} other {# проверки Sila}}",
+    p: { docs: "n", checks: "n" },
+  },
+  "customs.reviewResult": {
+    en: "{n, plural, =0 {No remarks} one {# question from customs open} other {# questions from customs open}}",
+    ru: "{n, plural, =0 {Без замечаний} one {Открыт # вопрос таможни} few {Открыто # вопроса таможни} many {Открыто # вопросов таможни} other {Открыто # вопроса таможни}}",
+    p: { n: "n" },
+  },
+  "customs.reviewNote": {
+    en: "A record for the importer and its broker. Customs decides the release in its own system.",
+    ru: "Запись для импортера и его таможенного представителя. О выпуске таможня решает в своей системе.",
+  },
   // what turning the switch on sends, said only while it is off: on, or on once the broker accepts, customs sees the
   // documents as the switch says (manual run 6: "They see Commercial invoice, …" under "Once the broker accepts")
   // when the documents reach a broker answering a shipment: at once, or as the importer sends them on (manual run 6:

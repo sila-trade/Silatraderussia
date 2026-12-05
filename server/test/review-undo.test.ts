@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
 import { canUndoReview } from "@core/policy";
+import { reviewRecordWords } from "@core/customs-words";
 import { Refused } from "@core/refuse";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -29,6 +30,21 @@ describe("taking back a review mark", () => {
     COMMANDS.undoReview(st, officer, FILE);
     expect(file().customs.reviewed).toBeUndefined();
     expect(file().events.slice(-2).map((e) => e.action.en)).toEqual(["Reviewed by customs before arrival", "Customs took back its review mark"]);
+  });
+
+  it("a record, not a bare mark: its number, the documents and checks it covered, customs' questions still open (PP-01)", () => {
+    COMMANDS.askQuestion(st, officer, FILE, { en: "Which plant made the tiles?", ru: "Какой завод изготовил плитку?" });
+    COMMANDS.markReviewed(st, officer, FILE);
+    const r = file().customs.reviewed!;
+    expect(r.no).toMatch(/^REV-26-0416-[0-9A-F]{6}$/);
+    expect(r.docs!.length).toBeGreaterThan(0);
+    expect(r.docs!.every((id) => file().docs.includes(id))).toBe(true);
+    expect(r.checks).toBeGreaterThan(0);
+    expect(r.remarks).toBe(1);
+    // what it is, for whoever reads it: never the release, customs' own decision (PP-11)
+    const w = reviewRecordWords(file())!;
+    expect(w.result.ru).toBe("Открыт 1 вопрос таможни");
+    expect(w.note.ru).toMatch(/О выпуске таможня решает в своей системе/);
   });
 
   it("not the next day in Russia", () => {
