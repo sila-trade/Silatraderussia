@@ -151,7 +151,9 @@ export function docFields(type: DocType): Row[] {
     text("against", ui(ENTRY_UI.billItIsIssuedAgainst), { read: undefined, ltr: true, wide: true, start: () => "" }),
     { key: "consignee", widget: "consignee", label: ui(ENTRY_UI.goodsReleasedTo), empty: (v) => v === undefined, wide: true },
     text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
-    num("packages", ui(ENTRY_UI.packages), { read: undefined }));
+    num("packages", ui(ENTRY_UI.packages), { read: undefined }),
+    // (the vessel the goods arrived on, where they were transshipped onto another: the declaration takes it, QA CF-08)
+    text("vessel", ui(SEA_BILL_FIELDS.arrivalVessel), { read: undefined, ltr: true, start: () => "" }), text("voyage", ui(SEA_BILL_FIELDS.arrivalVoyage), { read: undefined, ltr: true, start: () => "" }));
   // (a temporary-storage warehouse's report: where and since when the goods wait, which sets the declaration's last day, and
   // what it accepted, read against the transport document: QA DCT-07)
   if (type === "DO1") add(day("storedOn", ui(ENTRY_UI.placedInStorageOn), { read: undefined, start: () => "", need: () => b("Enter the day the goods were placed in storage.", "Укажите день помещения товаров на хранение.") }),
@@ -206,7 +208,9 @@ export function docFields(type: DocType): Row[] {
         start: () => { const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
     if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }),
       // (and the seals on them, as the bill states them: LB-05)
-      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, placeholder: "ML-CN1234567, ML-CN1234568", start: () => "" }));
+      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, placeholder: "ML-CN1234567, ML-CN1234568", start: () => "" }),
+      // (the port the goods are moved onto another vessel at, checked against a credit that prohibits it: QA CF-08)
+      text("transshipAt", ui(SEA_BILL_FIELDS.portOfTransshipment), { read: undefined, start: () => "" }));
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }),
       // (the note that stands as the transit declaration to a station inland: the number customs registered it under, typed
@@ -293,6 +297,8 @@ export function docFields(type: DocType): Row[] {
     day("validUntil", ui(ENTRY_UI.expiry), { start: () => "", need: () => b("Enter the credit's expiry date.", "Укажите дату истечения аккредитива.") }),
     num("tolerance", ui(ENTRY_UI.toleranceOnTheAmountEither)),
     { key: "partials", widget: "choice", label: ui(ENTRY_UI.partialShipmentsField43p), read: "partials", unpicked: ENTRY_UI.notStatedAllowed, put: (v) => ({ partials: (v || undefined) as Entered["partials"] }),
+      options: () => [{ value: "allowed", label: ENTRY_UI.allowed }, { value: "not allowed", label: ENTRY_UI.notAllowed }] },
+    { key: "transship", widget: "choice", label: ui(ENTRY_UI.transshipmentField43t), read: undefined, unpicked: ENTRY_UI.notStatedAllowed, put: (v) => ({ transship: (v || undefined) as Entered["transship"] }),
       options: () => [{ value: "allowed", label: ENTRY_UI.allowed }, { value: "not allowed", label: ENTRY_UI.notAllowed }] },
     { key: "consigneeAsked", widget: "choice", label: ui(ENTRY_UI.consigneeTheCreditAsksFor), read: "consigneeAsked", id: "e-consignee-asked", unpicked: ENTRY_UI.notStated, put: (v) => ({ consigneeAsked: (v || undefined) as Entered["consigneeAsked"] }),
       options: () => [{ value: "order_issuing_bank", label: ENTRY_UI.toTheOrderOfThe }, { value: "issuing_bank", label: ENTRY_UI.theIssuingBank }, { value: "applicant", label: ENTRY_UI.theApplicantTheImporter }, { value: "order_shipper", label: ENTRY_UI.toTheShipperSOrder }] },

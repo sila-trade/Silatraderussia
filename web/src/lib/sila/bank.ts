@@ -1,6 +1,6 @@
 import { counted, msg, renderBi, fragment, edged } from "./msg";
 import { type Bi, lowerFirst, lowerFirstRu, listIn, ruOf, upperFirst } from "../i18n";
-import { CARRIAGE_TYPES, DOC_GROUPS, docOn, incotermOf, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
+import { CARRIAGE_TYPES, DOC_GROUPS, docOn, incotermOf, LADING_DOCS, ORIGINAL_CERTS, PAPER_TYPES, POSTS, sellerCarries, TRANSPORT_ITEMS } from "./catalog";
 import { addDays, asksOf, bankDocsFor, CHECK, creditBank, creditCallsFor, creditDoc, DAY, docOf, drawnElsewhere, insuranceAgainst, insuranceDoc, isDeclared, land, leavesFrom, madeOutTo, meant, orderBill, owedBy, shippedOn } from "./engine";
 import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type BankSet, type ChecklistItem, type Disposal, type Doc, type DocType, type Shipment, type Short, type State, type UnpaidInstruction } from "./types";
 import { fmtDate, fmtMoney, homeDay, homeDays } from "../format";
@@ -33,6 +33,8 @@ export type Credit = { doc: string; ref: string; amount?: number; currency: stri
   tolerance: number;
   /** whether it allows partial shipments (field 43P); unstated, it does (UCP 600 Art. 31 a) */
   partials: boolean;
+  /** whether it allows transshipment (field 43T); unstated, it does (QA CF-08) */
+  transship: boolean;
   /** the insurance cover it calls for, in % of the CIF or CIP value, where it says (else 110: UCP 600 Art. 28(f)(ii)) */
   cover?: number;
   /** who it asks the transport document to be made out to (field 46A), where it says */
@@ -46,7 +48,7 @@ export function creditOf(st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>,
   const own = s.bank && d.submittedBy === s.bank ? st.orgs?.[s.bank]?.name : undefined;
   return { doc: d.id, ref: d.number, amount: d.total, currency: d.currency?.trim().toUpperCase() || s.currency, latestShipment: d.latestShipment, expiry: d.validUntil,
     calls: d.calls?.length ? d.calls : undefined, bank: own ?? d.issuingBody, availableWith: d.availableWith, rules: d.rules?.trim() || undefined,
-    presentationDays: d.presentationDays ?? PERIODS.presentationDays, tolerance: d.tolerance ?? 0, partials: d.partials !== "not allowed", ...(d.cover ? { cover: d.cover } : {}), ...(d.consigneeAsked ? { consignee: d.consigneeAsked } : {}) };
+    presentationDays: d.presentationDays ?? PERIODS.presentationDays, tolerance: d.tolerance ?? 0, partials: d.partials !== "not allowed", transship: d.transship !== "not allowed", ...(d.cover ? { cover: d.cover } : {}), ...(d.consigneeAsked ? { consignee: d.consigneeAsked } : {}) };
 }
 /**
  * The credit is subject to eUCP (field 40E): the documents presented in Sila are the presentation, examined from when
@@ -385,6 +387,16 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
     detail: k.partials ? renderBi(msg("bankRules.partials.allowed", { ref: { code: `${k.ref}` }, files: { list: others.map((x) => ({ code: x.file })), join: "bare" } }))
       : b(`${k.ref} doesn't allow partial shipments (field 43P), and is also drawn on ${listIn(others.map((x) => x.file), "en", { and: false })}`, `${k.ref} не допускает частичных отгрузок (поле 43P), но по нему также идут ${listIn(others.map((x) => x.file), "ru", { and: false })}`),
     docs: [k.doc], credit: true });
+  // a credit that prohibits transshipment (field 43T): a bill that states it is acceptable only for goods shipped in a
+  // container, as the bill shows, or on a document covering two modes (UCP 600 Art. 20(b)-(c), 19(c); QA CF-08; the
+  // articles' text isn't in the library yet: needs source). Sila warns, the bank examines
+  if (lc && k && !k.transship && tr && LADING_DOCS.includes(tr.type)) {
+    const at = tr.transshipAt?.trim(), boxed = !!tr.container?.trim() || tr.type === "FBL";
+    const ref = { code: `${k.ref}` }, type = { docType: tr.type };
+    rows.push({ label: b("Transshipment", "Перегрузка"), ok: !at || boxed,
+      detail: renderBi(!at ? msg("bankRules.transship.none", { ref, type }) : msg(boxed ? "bankRules.transship.acceptable" : "bankRules.transship.refusable", { ref, type, at: { code: at } }), { s }),
+      docs: [tr.id, k.doc], credit: true });
+  }
   if (lc && k?.latestShipment) rows.push(tr
     ? { label: b("Shipped in time", "Отгружено в срок"), ok: homeDay(shippedOn(tr)) <= homeDay(k.latestShipment), detail: renderBi(msg("bankRules.shipped.latest", { type: { docType: tr.type }, shipped: { date: shippedOn(tr) }, latest: { date: k.latestShipment } }), { s }), docs: [tr.id], credit: true }
     : { label: b("Shipped in time", "Отгружено в срок"), ok: null, detail: renderBi(msg("bankRules.shipped.waiting", { latest: { date: k.latestShipment } })), docs: [] });

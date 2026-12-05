@@ -616,6 +616,7 @@ export function creditChanges(was: Doc, now: Doc): { label: Bi; was: Bi; now: Bi
     [b("Latest shipment", "Последняя дата отгрузки"), (x) => day(x.latestShipment), (x) => x.latestShipment?.slice(0, 10) ?? ""],
     [b("Expiry", "Срок действия"), (x) => day(x.validUntil), (x) => x.validUntil?.slice(0, 10) ?? ""],
     [b("Partial shipments", "Частичные отгрузки"), (x) => (x.partials === "allowed" ? b("Allowed", "Разрешены") : x.partials === "not allowed" ? b("Not allowed", "Не разрешены") : none), (x) => x.partials ?? ""],
+    [b("Transshipment", "Перегрузка"), (x) => (x.transship === "allowed" ? b("Allowed", "Разрешена") : x.transship === "not allowed" ? b("Not allowed", "Не разрешена") : none), (x) => x.transship ?? ""],
     [b("Available with", "Исполняется в"), (x) => (x.availableWith ? same(x.availableWith) : none), (x) => x.availableWith ?? ""],
     // (the documents called for are a set: the same ones in another order change nothing)
     [b("Documents called for", "Требуемые документы"), calls, (x) => [...(x.calls ?? [])].sort().join()],

@@ -1138,6 +1138,14 @@ export function earlierContract(st: Pick<State, "docs" | "shipments">, s: Pick<S
 
 /** The file's transport document, from its row (catalog transportRow), else from the type its mode asks. */
 export const transportDoc = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment) => docOf(st, s, transportRow(s)?.type ?? transportRowType(s));
+/** The vessel the goods arrive on, as the declaration states it: the one the line's agent names on its delivery order,
+ * the goods transshipped onto it on the way; else the bill's (QA CF-08). */
+export function arrivalVessel(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { vessel?: string; voyage?: string; doc?: Doc } {
+  const order = docOf(st, s, "DO");
+  if (order?.vessel?.trim()) return { vessel: order.vessel, voyage: order.voyage, doc: order };
+  const tr = transportDoc(st, s);
+  return { vessel: tr?.vessel, voyage: tr?.voyage, doc: tr };
+}
 
 /** Where an invoice's goods start among the file's lines: after each earlier invoice's (the goods the importer gave when
  *  opening the file standing for an invoice not in yet, by its part: Line.part, the first's carry none). */

@@ -106,6 +106,7 @@ export const ENTRY_UI = {
   netWeightInTotal: b("Net weight in total, kg", "Вес нетто всего, кг"),
   partialShipment: b("Partial shipment", "Частичная отгрузка"),
   partialShipmentsField43p: b("Partial shipments (field 43P)", "Частичные отгрузки (поле 43P)"),
+  transshipmentField43t: b("Transshipment (field 43T)", "Перегрузка (поле 43T)"),
   place: b("Place", "Место"),
   placeAsOnTheDocument: b("Place, as on the document", "Место, как в документе"),
   premiumPaidIfItStates: b("Premium paid, if it states it", "Уплаченная страховая премия, если указана"),
