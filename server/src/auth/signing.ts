@@ -6,7 +6,7 @@ import type { Org } from "@core/types";
 import { canonical } from "@ledger/index";
 import type { Config } from "../config";
 import { passwordSignInOn } from "./password-signin";
-import { HttpError } from "../core/execute";
+import { HttpError } from "../core/http-error";
 import type { Q } from "../db/q";
 import type { Who } from "../http/caller";
 import { queueMail } from "../mail/outbox";

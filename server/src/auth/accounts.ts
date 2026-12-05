@@ -1,6 +1,6 @@
 import type { Config } from "../config";
 import { HOME } from "@core/home";
-import { HttpError } from "../core/execute";
+import { HttpError } from "../core/http-error";
 import type { Q } from "../db/q";
 import { argon2Credential, confirmKcEmail, createKcUser, deleteKcUser, findKcUser, KcError, setKcEmail, setKcPassword, signOutKcUser, totpCredential } from "./kc-admin";
 
