@@ -18,7 +18,7 @@ import { currencies } from "@/lib/sila/tariff";
 import { useMe } from "@/lib/sila/me";
 import { clearDraft, draftKey, loadDraft, saveDraft } from "@/lib/drafts";
 import { pinKey } from "@/lib/live/keys";
-import { appointBroker, appointBrokerByEmail, createShipment, inviteOrg } from "@/lib/sila/store";
+import { appointBroker, appointBrokerByEmail, createShipment, inviteOrg, signedAct } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
 import { emptyForm, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
 import type { Mode, Org, Payment, Shipment, State } from "@/lib/sila/types";
@@ -633,11 +633,11 @@ function Wizard() {
           </Card>
         </div>
       </div>
-      <SignDrawer open={sign} onClose={() => setSign(false)} act={byEmail ? { name: "appointBrokerByEmail", subject: mail } : { name: "appointBroker", subject: signs }} title={say(WIZARD_UI.customsBrokerAppointment)}
+      <SignDrawer open={sign} onClose={() => setSign(false)} act={() => (byEmail ? signedAct("appointBrokerByEmail", mail, f.shareNew) : signedAct("appointBroker", signs, signing ? f.shareNew : willShare))} title={say(WIZARD_UI.customsBrokerAppointment)}
         fields={[{ label: say(WIZARD_UI.customsBroker), value: signing || signs ? L(st.orgs[signing || signs]?.name ?? { en: "", ru: "" }) : mail },
           { label: say(WIZARD_UI.licence), value: st.orgs[signing || signs]?.ids.brokerLicence ?? (byEmail ? say(WIZARD_UI.checkedBySilaAsIt) : "") },
           { label: say(APPOINTMENT.covers), value: say(APPOINTMENT.everyShipment) }, { label: say(WIZARD_UI.thisShipment), value: `${L(draft.goods)}${supplierName ? ` · ${supplierName}` : ""}` }, { label: say(WIZARD_UI.sendToCustomsBeforeArrival), value: (signing || byEmail ? f.shareNew : willShare) ? say(WIZARD_UI.yes) : say(WIZARD_UI.no) }]}
-        confirmLabel={say(WIZARD_UI.signAppointment)} onSigned={() => open(byEmail ? { email: mail, share: f.shareNew } : { broker: signs, share: (signing ? f.shareNew : willShare) })} />
+        confirmLabel={say(WIZARD_UI.signAppointment)} onSigned={(a) => open(a.name === "appointBrokerByEmail" ? { email: a.args[0], share: a.args[1] } : { broker: a.args[0], share: a.args[1] })} />
     </>
   );
 }

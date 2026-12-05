@@ -34,7 +34,8 @@ beforeAll(async () => {
 afterAll(async () => { await app.close(); await close(); });
 
 class Browser extends browsers(() => app, { password: PW, code: () => lastSignCode(pool) }) {
-  override begin(title = "Submit the certificate of origin", fields = [{ label: "Number", value: "CCPIT-NB-26-77" }], act: { name: string; subject?: string } = { name: "addDocument", subject: "SF-26-0412" }) { return super.begin(title, fields, act); }
+  // (a note's statement, by default for the note its number names, with the arguments its command is sent with)
+  override begin(title = "Submit the certificate of origin", fields = [{ label: "Number", value: "CCPIT-NB-26-77" }], act: { name: string; args: unknown[] } = { name: "addDocument", args: ADD(fields[0]?.value ?? "") }) { return super.begin(title, fields, act); }
   send(name: string, args: unknown[], signature?: string) { return this.call("POST", `/api/commands/${name}`, { args, key: `k-${randomBytes(6).toString("hex")}`, ...(signature ? { signature } : {}) }); }
 }
 
@@ -48,7 +49,7 @@ describe("signing a consequential act", () => {
 
   it("takes the act only with a signature made for it, once", async () => {
     expect((await sokolova.send("addDocument", ADD("N-1"))).statusCode).toBe(428);
-    const begun = await sokolova.begin();
+    const begun = await sokolova.begin(undefined, [{ label: "Number", value: "N-1" }]);
     expect(begun.methods).toEqual(["idp"]);
     expect(begun.idp).toBe(`/api/sign/idp/start?id=${begun.id}`);
     expect(begun.digest).toMatch(/^[0-9a-f]{64}$/);
@@ -133,21 +134,23 @@ describe("signing a consequential act", () => {
     const elsewhere = await freshSession();
     expect((await elsewhere.begin("Add a note", [{ label: "Number", value: "N-W3" }])).confirmed).toBeUndefined();
     // and an act on an eBL's title always does
-    expect((await sokolova.begin("Endorse the eBL", [{ label: "File", value: "SF-26-0412" }], { name: "endorseEbl", subject: "SF-26-0412" })).confirmed).toBeUndefined();
+    expect((await sokolova.begin("Endorse the eBL", [{ label: "File", value: "SF-26-0412" }], { name: "endorseEbl", args: ["SF-26-0412"] })).confirmed).toBeUndefined();
   });
 
   it("is for one act: the command it was begun for, on that file, for that company, and no other", async () => {
-    const signed = async (act: { name: string; subject?: string }) => {
+    const signed = async (act: { name: string; args: unknown[] }) => {
       const begun = await sokolova.begin("Add a note", [{ label: "Number", value: "N-ACT" }], act);
       await sokolova.signIdp(begun.id);
       return (await sokolova.finish(begun.id, { method: "idp" })).json().signature as string;
     };
     // made for a note on another file, or for another act: not this one
-    expect((await sokolova.send("addDocument", ADD("N-ACT-1"), await signed({ name: "addDocument", subject: "SF-26-0409" }))).statusCode).toBe(428);
-    expect((await sokolova.send("addDocument", ADD("N-ACT-2"), await signed({ name: "approveDeclaration", subject: "SF-26-0412" }))).statusCode).toBe(428);
+    expect((await sokolova.send("addDocument", ADD("N-ACT-1"), await signed({ name: "addDocument", args: ["SF-26-0409", ...ADD("N-ACT-1").slice(1)] }))).statusCode).toBe(428);
+    expect((await sokolova.send("addDocument", ADD("N-ACT-2"), await signed({ name: "approveDeclaration", args: ADD("N-ACT-2") }))).statusCode).toBe(428);
+    // made for the same act on the same file with other details: not this one (SEC-06: an invoice signed at 100 USD, sent at 12 000)
+    expect((await sokolova.send("addDocument", ADD("N-ACT-12000"), await signed({ name: "addDocument", args: ADD("N-ACT-100") }))).statusCode).toBe(428);
     // and nothing that isn't a signed act can be named
-    expect((await sokolova.call("POST", "/api/sign/begin", { title: "x", fields: [], act: { name: "cancelShipment" } })).statusCode).toBe(422);
-    expect((await sokolova.send("addDocument", ADD("N-ACT-3"), await signed({ name: "addDocument", subject: "SF-26-0412" }))).json().changed).toBe(true);
+    expect((await sokolova.call("POST", "/api/sign/begin", { title: "x", fields: [], act: { name: "cancelShipment", args: ["SF-26-0412"] } })).statusCode).toBe(422);
+    expect((await sokolova.send("addDocument", ADD("N-ACT-3"), await signed({ name: "addDocument", args: ADD("N-ACT-3") }))).json().changed).toBe(true);
   });
 
   it("on a request link, the party signs with its name and the code Sila e-mails to its mailbox; the name names a contact Sila knew only by e-mail", async () => {
@@ -167,14 +170,15 @@ describe("signing a consequential act", () => {
     const sup = new Browser(); sup.link = mail.token!;
     const pl = (await pool.query<{ data: { checklist: { key: string; type: string }[] } }>("select data from shipments where id = $1", [file])).rows[0].data.checklist.find((i) => i.type === "PROFORMA")!.key;
     // holding the link is not enough: the importer that sent it holds it too
-    const begun = await sup.begin(undefined, undefined, { name: "submitDocument", subject: file });
+    const proforma = [file, pl, null, null, null, { number: "BW-PI-26-SIGN", currency: "USD", total: 2000, payBank: "Bank of Ningbo", payBic: "BKNBCN2NXXX", payAccount: "6222 0212 3456 7890", lines: [{ desc: { en: "LED lamps" }, hs: "", qty: 1000, unit: "pcs", unitPrice: 2, value: 2000, netKg: 0, grossKg: 0, packages: 0, origin: "" }] }];
+    const begun = await sup.begin(undefined, undefined, { name: "submitDocument", args: proforma });
     expect(begun).toMatchObject({ methods: ["code"], to: "do•••@brightway-lighting.example" });
     const code = (await pool.query<{ payload: { to: string; data: { code: string } } }>("select payload from outbox where kind = 'account' and payload->>'template' = 'signCode' order by id desc limit 1")).rows[0].payload;
     expect(code.to).toBe("docs@brightway-lighting.example");
     expect((await sup.finish(begun.id, { method: "name", name: "Chen Wei" })).json().error).toBe("code_needed");
     expect((await sup.finish(begun.id, { method: "idp" })).statusCode).toBe(422);
     expect((await sup.finish(begun.id, { method: "code", name: "Chen Wei", code: code.data.code })).json()).toEqual({ signature: begun.id, method: "code" });
-    expect((await sup.send("submitDocument", [file, pl, null, null, null, { number: "BW-PI-26-SIGN", currency: "USD", total: 2000, payBank: "Bank of Ningbo", payBic: "BKNBCN2NXXX", payAccount: "6222 0212 3456 7890", lines: [{ desc: { en: "LED lamps" }, hs: "", qty: 1000, unit: "pcs", unitPrice: 2, value: 2000, netKg: 0, grossKg: 0, packages: 0, origin: "" }] }], begun.id)).json().changed).toBe(true);
+    expect((await sup.send("submitDocument", proforma, begun.id)).json().changed).toBe(true);
     expect((await pool.query("select evidence from signatures where id = $1", [begun.id])).rows[0].evidence).toEqual({ name: "Chen Wei", mailbox: "docs@brightway-lighting.example", sitting: expect.stringMatching(/^[0-9a-f]{64}$/) });
     const named = (await pool.query<{ data: { name: { en: string }; unnamed?: boolean } }>("select data from people where id = $1", [contact.id])).rows[0].data;
     expect(named.name.en).toBe("Chen Wei");
@@ -188,7 +192,7 @@ describe("signing a consequential act", () => {
     // what its authority to sign gives (core: addPaper keeps the names from the paper)
     await pool.query("update orgs set data = jsonb_set(data, '{signatories}', '[\"Li Na\", \"Zhang Wei\"]') where id = $1", [supplier]);
     const sup = new Browser(); sup.link = token;
-    const begun = await sup.begin(undefined, undefined, { name: "submitDocument", subject: file });
+    const begun = await sup.begin(undefined, undefined, { name: "submitDocument", args: [file] });
     expect(begun).toMatchObject({ methods: ["code"], signatories: ["Li Na", "Zhang Wei"] });
     const code = (await pool.query<{ payload: { data: { code: string } } }>("select payload from outbox where kind = 'account' and payload->>'template' = 'signCode' order by id desc limit 1")).rows[0].payload.data.code;
     expect((await sup.finish(begun.id, { method: "code", name: "Chen Wei", code })).json().error).toBe("not_a_signatory");
@@ -196,7 +200,7 @@ describe("signing a consequential act", () => {
     expect((await pool.query("select evidence from signatures where id = $1", [begun.id])).rows[0].evidence).toEqual({ name: "Li Na", mailbox: "docs@brightway-lighting.example", sitting: expect.stringMatching(/^[0-9a-f]{64}$/) });
     // none on file: any name, with the code
     await pool.query("update orgs set data = data - 'signatories' where id = $1", [supplier]);
-    expect((await sup.begin(undefined, undefined, { name: "submitDocument", subject: file })).signatories).toBeUndefined();
+    expect((await sup.begin(undefined, undefined, { name: "submitDocument", args: [file] })).signatories).toBeUndefined();
   });
 
   it("on a bank's link, the bank signs with the code Sila e-mails to the bank: holding the link isn't enough", async () => {
@@ -211,7 +215,7 @@ describe("signing a consequential act", () => {
     // the importer sent the link and can open it, as the bank can
     const holder = new Browser(); holder.link = token;
     const codeOf = async () => (await pool.query<{ payload: { to: string; data: { code: string } } }>("select payload from outbox where kind = 'account' and payload->>'template' = 'signCode' order by id desc limit 1")).rows[0].payload;
-    const begun = await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-1" }], { name: "recordBankAct", subject: "SF-26-0412" });
+    const begun = await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-1" }], { name: "recordBankAct", args: ["SF-26-0412"] });
     expect(begun.methods).toEqual(["code"]);
     expect(begun.to).toBe("tr•••@vtb.ru");
     const sent = await codeOf();
@@ -234,29 +238,29 @@ describe("signing a consequential act", () => {
 
     // the same browser's next statement on this link signs on that code, by the same person, without a new one
     const mailed = (await pool.query("select count(*)::int as n from outbox where payload->>'template' = 'signCode'")).rows[0].n;
-    const next = await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-2" }], { name: "recordBankAct", subject: "SF-26-0412" });
+    const next = await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-2" }], { name: "recordBankAct", args: ["SF-26-0412"] });
     expect(next).toMatchObject({ methods: ["code"], name: "Yuri Matveev", confirmed: { at: expect.any(String), until: expect.any(String) } });
     expect(next.to).toBeUndefined();
     expect((await holder.finish(next.id, { method: "code", name: "", code: "" })).json()).toEqual({ signature: next.id, method: "code" });
     expect((await pool.query("select evidence from signatures where id = $1", [next.id])).rows[0].evidence).toEqual({ name: "Yuri Matveev", mailbox: "tradefinance@vtb.ru", codeOf: begun.id });
     expect((await pool.query("select count(*)::int as n from outbox where payload->>'template' = 'signCode'")).rows[0].n).toBe(mailed);
     // an act on an eBL's title takes its own code
-    const title = await holder.begin("Endorse the bill", [{ label: "Bill", value: "B-1" }], { name: "endorseEbl", subject: "SF-26-0412" });
+    const title = await holder.begin("Endorse the bill", [{ label: "Bill", value: "B-1" }], { name: "endorseEbl", args: ["SF-26-0412"] });
     expect(title.confirmed).toBeUndefined();
     expect(title.to).toBe("tr•••@vtb.ru");
     // and once the window has passed (the cookie lasts it), so does the next statement
     holder.cookie = "";
-    expect((await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-3" }], { name: "recordBankAct", subject: "SF-26-0412" })).confirmed).toBeUndefined();
+    expect((await holder.begin("Record: the documents comply", [{ label: "Set", value: "BS-3" }], { name: "recordBankAct", args: ["SF-26-0412"] })).confirmed).toBeUndefined();
 
     // another browser holding the link (the importer's) signs nothing without the code
     const importer = new Browser(); importer.link = token;
-    const theirs = await importer.begin("Record: the documents comply", [{ label: "Set", value: "BS-4" }], { name: "recordBankAct", subject: "SF-26-0412" });
+    const theirs = await importer.begin("Record: the documents comply", [{ label: "Set", value: "BS-4" }], { name: "recordBankAct", args: ["SF-26-0412"] });
     expect(theirs.confirmed).toBeUndefined();
     expect(theirs.methods).toEqual(["code"]);
     expect((await importer.finish(theirs.id, { method: "code", name: "Yuri Matveev", code: "" })).json().error).toBe("wrong_code");
 
     // five wrong codes and that signing is over: a new one starts with a new code
-    const again = await importer.begin("Record: the documents comply", [{ label: "Set", value: "BS-1" }], { name: "recordBankAct", subject: "SF-26-0412" });
+    const again = await importer.begin("Record: the documents comply", [{ label: "Set", value: "BS-1" }], { name: "recordBankAct", args: ["SF-26-0412"] });
     const fresh = (await codeOf()).data.code;
     const off = (n: number) => String((Number(fresh) + n) % 1_000_000).padStart(6, "0");
     for (let i = 1; i <= 5; i++) expect((await importer.finish(again.id, { method: "code", name: "Yuri Matveev", code: off(i) })).json().error).toBe("wrong_code");

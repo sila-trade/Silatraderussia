@@ -6,7 +6,7 @@ import { madeUpSailing, readDocument } from "@/lib/sila/engine";
 import { agentAsk, departureDateAsk, modeTerms } from "@/lib/sila/mode-words";
 import { billForm, DOC_GROUPS, givesSailing, issuesOriginals } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
-import { shareAsk, submitDocument } from "@/lib/sila/store";
+import { shareAsk, signedAct, runSigned } from "@/lib/sila/store";
 import { ShareAsked } from "./checklist";
 import type { Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
@@ -220,11 +220,11 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
           )}
         </div>
       </Modal>
-      <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={{ name: "submitDocument", subject: s.id }} certify
+      <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={() => signedAct("submitDocument", s.id, it.key, file ?? undefined, via, confirmed, LIVE && entered ? entryOut(entered, it.type, s.payment) : undefined)} certify
         title={say(docForFileWords(it.label, s.id))}
         fields={[{ label: say(SUBMIT_UI.document), value: L(it.label) }, { label: say(SUBMIT_UI.number), value: (LIVE ? entered?.number : undefined) || preview.number, mono: true }, { label: say(SUBMIT_UI.shipment), value: s.id, mono: true }, { label: say(SUBMIT_UI.intoTheFileOf), value: L((me.st.orgs[s.importer] ?? me.st.orgs[it.asker ?? ""])?.short ?? { en: "" }) }, ...sharedWithWords(me.st, me.actor, s, it.type).map((x) => ({ label: L(x.label), value: L(x.value) }))]}
         confirmLabel={say(SUBMIT_UI.signAndSend)} signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }}
-        onSigned={() => { if (shareTo.length) shareAsk(me.actor, s.id, it.key, shareTo); submitDocument(me.actor, s.id, it.key, file ?? undefined, via, confirmed, LIVE && entered ? entryOut(entered, it.type, s.payment) : undefined); onClose(); }} />
+        onSigned={(a) => { if (shareTo.length) shareAsk(me.actor, s.id, it.key, shareTo); runSigned(me.actor, a); onClose(); }} />
     </>
   );
 }

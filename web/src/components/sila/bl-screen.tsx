@@ -28,7 +28,7 @@ import { btn, Card, cx, Empty, field, label } from "@/components/ui";
 import { fmtDate, homeDay } from "@/lib/format";
 import { agentToName, paymentOf, billRow } from "@/lib/sila/catalog";
 import { blComplete } from "@/lib/sila/engine";
-import { endBlAmendment, issueBl, onBoardYet, saveBl, sendBlForCheck, startBl, useSila } from "@/lib/sila/store";
+import { endBlAmendment, onBoardYet, saveBl, sendBlForCheck, startBl, useSila, signedAct, runSigned } from "@/lib/sila/store";
 import { issuesTheBill } from "@/lib/sila/policy";
 import { blEdits } from "@/lib/sila/actions";
 import type { BlForm, BlKind, Me, Shipment, State } from "@/lib/sila/types";
@@ -242,12 +242,12 @@ function Editor({ s, st, org, person }: { s: Shipment; st: State; org: string; p
         <div className="min-w-0 space-y-5">{drawn("main")}</div>
         <div className="xl:sticky xl:top-6 xl:self-start">{drawn("side")}</div>
       </div>
-      <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={{ name: "issueBl", subject: s.id }}
+      <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={() => signedAct("issueBl", s.id, amending ? bl.kind ?? kind : kind, needsRulebook, asksAgent ? agent : undefined, !amending && boarded !== bl.onBoard ? boarded : undefined)}
         signer={{ name: person.name, role: person.role, org: st.orgs[org].name, unnamed: person.unnamed, country: st.orgs[org].country }}
         title={say(bw.signTitle(kind))}
         fields={[{ label: say(T_BL_SCREEN_UI.number), value: bl.number, mono: true }, { label: say(T_BL_SCREEN_UI.shipment), value: s.id, mono: true }, { label: say(T_BL_SCREEN_UI.issuedAs), value: kindOf(amending ? bl.kind ?? kind : kind).name }, ...(!amending && stage !== "approved" ? [{ label: say(T_BL_SCREEN_UI.draft), value: say(bw.notApproved) }] : []), { label: say(T_BL_SCREEN_UI.to), value: L(st.orgs[bl.shipper]?.name ?? { en: "" }) }, { label: say(SEA_BILL_FIELDS.vessel), value: `${f.vessel} · ${f.voyage}` }, ...(!amending && boarded ? [{ label: say(T_BL_SCREEN_UI.shippedOnBoard), value: fmtDate(boarded, lang) }] : []), ...(kind === "ebl" ? rulebookField : [])]}
         confirmLabel={amending ? say(T_BL_SCREEN_UI.reissue) : say(T_BL_SCREEN_UI.issue)}
-        onSigned={() => issueBl(actor, s.id, amending ? bl.kind ?? kind : kind, needsRulebook, asksAgent ? agent : undefined, !amending && boarded !== bl.onBoard ? boarded : undefined)} />
+        onSigned={(a) => runSigned(actor, a)} />
     </>
   );
 }

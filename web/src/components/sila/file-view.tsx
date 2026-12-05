@@ -22,7 +22,7 @@ import type { Me } from "@/lib/sila/me";
 import { requestChat, requestMessage } from "@/lib/sila/request-message";
 import { InvitationLink, InvitationShare, ShareLink } from "./share-link";
 import { brokerageAt } from "@/lib/sila/actions";
-import { appointBroker, appointBrokerByEmail, arrangeClearance, cancelShipment, chooseBroker, correctDetails, withdrawOrderChange, setCarriage, deleteShipment, inviteOrg, releaseDocuments, askImporter, requestItems, returnItem, returnOriginals, setDistribution, setShared, unreadFor, untouched, updateDates } from "@/lib/sila/store";
+import { arrangeClearance, cancelShipment, chooseBroker, correctDetails, withdrawOrderChange, setCarriage, deleteShipment, inviteOrg, releaseDocuments, askImporter, requestItems, returnItem, returnOriginals, setDistribution, setShared, unreadFor, untouched, updateDates, signedAct, runSigned } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
 import { problemText } from "@/components/live/auth";
 import { paymentFixed, atCustoms, creditsToDraw, canReturnOriginals, canWithdrawOrderChange, canSetDistribution, canAmend as mayAmend, canReclassify, canClose, canDate as mayDate, canReplace, canShare as mayShare } from "@/lib/sila/policy";
@@ -596,15 +596,15 @@ function BrokerModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => v
         )}
       </div>
       )}
-      <SignDrawer open={sign} onClose={() => setSign(false)} act={byEmail ? { name: "appointBrokerByEmail", subject: byEmail } : { name: "appointBroker", subject: signing }} title={say(FILE_UI.customsBrokerAppointment)}
+      <SignDrawer open={sign} onClose={() => setSign(false)} act={() => (byEmail ? signedAct("appointBrokerByEmail", byEmail, share, s.id) : signedAct("appointBroker", signing, share, s.id))} title={say(FILE_UI.customsBrokerAppointment)}
         fields={[{ label: say(FILE_UI.customsBroker), value: signing ? L(st.orgs[signing].name) : at?.member ? L(at.name) : byEmail },
           { label: say(FILE_UI.licence), value: signing ? st.orgs[signing].ids.brokerLicence ?? "" : at?.member ? at.ids.brokerLicence ?? "" : say(FILE_UI.checkedBySilaAsIt) },
           { label: say(APPOINTMENT.covers), value: say(APPOINTMENT.everyShipment) }, { label: say(FILE_UI.thisShipment), value: `${s.id} · ${L(s.goods)}` }, ...(sharedWithCustoms(s) ? [] : [{ label: say(FILE_UI.sendToCustomsBeforeArrival), value: share ? say(FILE_UI.yes) : say(FILE_UI.no) }])]}
-        confirmLabel={say(FILE_UI.signAppointment)} onSigned={async () => {
-          if (!byEmail) { appointBroker(me.actor, signing, share, s.id); onClose(); return; }
-          const r = await appointBrokerByEmail(me.actor, byEmail, share, s.id);
+        confirmLabel={say(FILE_UI.signAppointment)} onSigned={async (a) => {
+          if (!byEmail) { runSigned(me.actor, a); onClose(); return; }
+          const r = await runSigned(me.actor, a);
           // not on Sila yet: Sila e-mailed the invitation; the link, to send as well
-          if (r && !at?.member) { setSign(false); setInvited(byEmail); setInvitedOrg(r.broker); } else onClose();
+          if (r && typeof r === "object" && !at?.member) { setSign(false); setInvited(byEmail); setInvitedOrg(r.broker); } else onClose();
         }} />
     </Modal>
   );

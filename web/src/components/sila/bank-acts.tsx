@@ -11,7 +11,7 @@ import { actName, chargesOnImporter, instructionChoices, protestOnReturn, callsO
 import { DOC, docAs, paymentOf } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import {      canAnswerCollection,   canDeclineAmendment, canDeclineCredit,   canReleaseGoods } from "@/lib/sila/policy";
-import { sendAdvice, sendSetOriginals, receiveOriginals, answerAmendment, answerCollection, answerWaiver, declineAmendment, declineCredit, honourCollection, instructBankOnGoods, instructCollection, presentBankSet, recordBankAct, refuseCollection, releaseGoods, setCollectionTerms } from "@/lib/sila/store";
+import { sendSetOriginals, receiveOriginals, answerCollection, honourCollection, refuseCollection, signedAct, runSigned } from "@/lib/sila/store";
 import { SHORTS, type BankAct, type BankActKind, type BankSet, type CollectionInstruction, type Disposal, type Shipment, type Short, type UnpaidInstruction } from "@/lib/sila/types";
 import { SignDrawer } from "../sign-drawer";
 import { useT } from "../i18n-provider";
@@ -191,13 +191,13 @@ function SendAdvice({ s, me, set, bare }: { s: Shipment; me: Me; set: BankSet; b
       {(!bare || w.anew) && <p className="mt-0.5 text-[12.5px] text-muted">{say(w.sub)}</p>}
       <button onClick={() => setOpen(true)} className={cx(adviceOf(set) && !presenting ? btn.secondary : btn.primary, bare ? "mt-2" : "mt-3")}><FileUp className="size-4" />{say(w.button)}</button>
       <AddDocument s={s} me={me} open={open} onClose={() => setOpen(false)} send={{
-        type: "BANKADV", act: "sendAdvice", title: say(w.sheetTitle),
+        type: "BANKADV", title: say(w.sheetTitle),
         // (named as what it is: a request for payment or for acceptance, or the trust receipt)
         name: say(w.sheetName),
         ...(w.about ? { about: say(w.about) } : {}),
         fields: [{ label: say(BANK_ACTS_UI.set), value: set.id, mono: true }, { label: say(BANK_ACTS_UI.shipment), value: s.id, mono: true }, { label: say(BANK_ACTS_UI.to), value: buyer },
           ...(w.withIt ? [{ label: say(BANK_ACTS_UI.withIt), value: say(w.withIt) }] : [])],
-        run: (file, entered) => sendAdvice(me.actor, s.id, set.id, file, entered) }} />
+        act: (file, entered) => signedAct("sendAdvice", s.id, set.id, file, entered) }} />
     </div>
   );
 }
@@ -298,7 +298,7 @@ function InstructBank({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
     <div className="border-t border-line px-5 py-4">
       <h3 className="text-[13.5px] font-semibold">{say(w.title)}</h3>
       <p className="mt-0.5 text-[12.5px] text-muted">{say(w.sub)}</p>
-      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={{ name: "instructCollection", subject: s.id }}
+      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("instructCollection", s.id, set.id, kind!, note, terms)}
         title={say(w.signTitle)}
         fields={[
           { label: say(BANK_ACTS_UI.set), value: set.id, mono: true },
@@ -307,7 +307,7 @@ function InstructBank({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
           ...(note.trim() ? [{ label: say(BANK_ACTS_UI.note), value: note.trim() }] : []),
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndSend)}
-        onSigned={() => { if (kind) instructCollection(me.actor, s.id, set.id, kind, note, terms); setSigning(false); }} />
+        onSigned={(a) => { if (kind) runSigned(me.actor, a); setSigning(false); }} />
       <div className="mt-3 flex flex-wrap gap-2">
         {kinds.map((k) => <button key={k} onClick={() => setKind(k)} aria-pressed={kind === k} className={cx(kind === k ? btn.primary : btn.secondary, "px-3 py-1.5")}>{say(w.kinds[k])}</button>)}
       </div>
@@ -355,14 +355,14 @@ export function InstructGoods({ s, me, open, onClose }: { s: Shipment; me: Me; o
         <label className="flex items-center gap-2.5 text-[13px]"><input type="radio" name="gi-kind" checked={kind === "keep"} onChange={() => setKind("keep")} className="size-4 accent-sea-500" />{say(w.keep)}</label>
       </fieldset>
       {kind === "release" && <div className="mt-3 max-w-lg"><label className={label} htmlFor="gi-to">{say(w.to)}</label><input id="gi-to" value={to} maxLength={200} onChange={(e) => setTo(e.target.value)} className={field} /></div>}
-      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={{ name: "instructBankOnGoods", subject: s.id }}
+      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("instructBankOnGoods", s.id, kind, kind === "release" ? to.trim() : undefined)}
         title={say(w.signTitle)}
         fields={[
           { label: say(BANK_ACTS_UI.shipment), value: s.id, mono: true },
           { label: say(BANK_ACTS_UI.instruction), value: say(w.what(kind, to.trim())) },
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndSend)}
-        onSigned={() => { instructBankOnGoods(me.actor, s.id, kind, kind === "release" ? to.trim() : undefined); setSigning(false); onClose(); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setSigning(false); onClose(); }} />
     </Modal>
   );
 }
@@ -427,7 +427,7 @@ export function CollectionTerms({ s, me, card }: { s: Shipment; me: Me; card?: u
             <button disabled={!account.trim() || (da && !(Number(days) >= 1 && Number(days) <= 360))} onClick={() => setSigning(true)} className={btn.primary}>{k ? say(BANK_ACTS_UI.saveTheInstruction) : say(BANK_ACTS_UI.giveTheInstruction)}</button>
             {k && <button onClick={() => setEditing(false)} className={btn.ghost}>{say(UI.cancel)}</button>}
           </div>
-          <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={{ name: "setCollectionTerms", subject: s.id }}
+          <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("setCollectionTerms", s.id, { account, remitting, charges, protest: da ? protest : onUnpaid === "protest", onUnpaid, ...(da ? { tenor: { days: Math.round(Number(days)), from } } : {}), ...(other.trim() ? { other: other.trim() } : {}) })}
             title={say(w.signTitle)}
             fields={[
               { label: say(BANK_ACTS_UI.proceedsTo), value: `${account.trim()}${remitting.trim() ? `, ${remitting.trim()}` : ""}`, mono: true },
@@ -438,7 +438,7 @@ export function CollectionTerms({ s, me, card }: { s: Shipment; me: Me; card?: u
               ...(other.trim() ? [{ label: say(BANK_ACTS_UI.otherInstructions), value: other.trim() }] : []),
             ]}
             confirmLabel={say(BANK_ACTS_UI.signAndSend)}
-            onSigned={() => { setCollectionTerms(me.actor, s.id, { account, remitting, charges, protest: da ? protest : onUnpaid === "protest", onUnpaid, ...(da ? { tenor: { days: Math.round(Number(days)), from } } : {}), ...(other.trim() ? { other: other.trim() } : {}) }); setSigning(false); setEditing(false); }} />
+            onSigned={(a) => { runSigned(me.actor, a); setSigning(false); setEditing(false); }} />
         </div>
       ) : <TermsLine s={s} bare />}
     </Card>
@@ -459,7 +459,7 @@ function WaiverAnswer({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
         <button onClick={() => setWaive(true)} className={btn.primary}>{say(BANK_ACTS_UI.waiveTheDiscrepancies)}</button>
         <button onClick={() => setWaive(false)} className={btn.secondary}>{say(BANK_ACTS_UI.donTWaive)}</button>
       </div>
-      <SignDrawer open={waive !== null} onClose={() => setWaive(null)} tone="company" signer={signer(me)} act={{ name: "answerWaiver", subject: s.id }}
+      <SignDrawer open={waive !== null} onClose={() => setWaive(null)} tone="company" signer={signer(me)} act={() => signedAct("answerWaiver", s.id, set.id, !!waive)}
         title={say(waive ? w.waive : w.keep)}
         fields={[
           { label: say(BANK_ACTS_UI.set), value: set.id, mono: true },
@@ -470,7 +470,7 @@ function WaiverAnswer({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
           { label: say(BANK_ACTS_UI.yourAnswer), value: waive ? say(BANK_ACTS_UI.waiveTheDiscrepanciesAnswer) : say(BANK_ACTS_UI.donTWaiveAnswer) },
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndSend)}
-        onSigned={() => { answerWaiver(me.actor, s.id, set.id, !!waive); setWaive(null); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setWaive(null); }} />
     </div>
   );
 }
@@ -499,7 +499,7 @@ function PresentButton({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
             : <div><label className={label} htmlFor="ps-through">{say(BANK_ACTS_UI.throughYourBankOptional)}</label><input id="ps-through" value={through} onChange={(e) => setThrough(e.target.value)} className={field} /></div>}
         </div>
       </Modal>
-      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={{ name: "presentBankSet", subject: s.id }}
+      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("presentBankSet", s.id, set.id, through)}
         title={say(w.signTitle)}
         fields={[
           { label: say(BANK_ACTS_UI.set), value: set.id, mono: true },
@@ -509,7 +509,7 @@ function PresentButton({ s, me, set }: { s: Shipment; me: Me; set: BankSet }) {
           { label: say(BANK_ACTS_UI.under), value: say(paymentOf(s)?.name ?? BANK_ACTS_UI.documentaryCollection) },
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndPresent)}
-        onSigned={() => { presentBankSet(me.actor, s.id, set.id, through); setSigning(false); setOpen(false); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setSigning(false); setOpen(false); }} />
     </>
   );
 }
@@ -594,7 +594,7 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
         </fieldset>
       )}
       <button disabled={!ok} onClick={() => setSigning(true)} className={cx(btn.primary, "mt-3")}>{say(BANK_ACTS_UI.reviewAndSign)}</button>
-      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={{ name: "recordBankAct", subject: s.id }}
+      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("recordBankAct", s.id, set.id, pick, ref, said, sent, { ...(pick === "discrepant" && disposal ? { disposal } : {}), ...(pick === "accepted" && maturity ? { maturity: new Date(`${maturity}T12:00:00Z`).toISOString() } : {}) })}
         title={say(w.signTitle)}
         fields={[
           { label: say(BANK_ACTS_UI.set), value: set.id, mono: true },
@@ -607,7 +607,7 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
           ...(sent.length ? [{ label: say(BANK_ACTS_UI.returnedForCorrection), value: L(listBi(sent.map((id) => docAs(s, st.docs[id]) ?? { en: id }), { things: true, and: false })) }] : []),
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndRecord)}
-        onSigned={() => { recordBankAct(me.actor, s.id, set.id, pick, ref, said, sent, { ...(pick === "discrepant" && disposal ? { disposal } : {}), ...(pick === "accepted" && maturity ? { maturity: new Date(`${maturity}T12:00:00Z`).toISOString() } : {}) }); setSigning(false); setRef(""); setNote(""); setBack([]); setMaturity(""); setDisposal(null); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setSigning(false); setRef(""); setNote(""); setBack([]); setMaturity(""); setDisposal(null); }} />
     </div>
   );
 }
@@ -685,7 +685,7 @@ export function GoodsAtBank({ s, me, block }: { s: Shipment; me: Me; block?: Pag
           </div>}
           <div className="max-w-xs"><label className={label} htmlFor="gr-ref">{say(BANK_ACTS_UI.yourReferenceOptional)}</label><input id="gr-ref" value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
           <button disabled={elsewhere && !other.trim()} onClick={() => setSigning(true)} className={ended ? btn.primary : btn.secondary}><PackageCheck className="size-4" />{say(w.button)}</button>
-          <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={{ name: "releaseGoods", subject: s.id }}
+          <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("releaseGoods", s.id, ref.trim(), elsewhere && ended ? other.trim() : undefined)}
             title={say(w.signTitle)}
             fields={[
               { label: say(BANK_ACTS_UI.shipment), value: s.id, mono: true },
@@ -693,7 +693,7 @@ export function GoodsAtBank({ s, me, block }: { s: Shipment; me: Me; block?: Pag
               ...(ref.trim() ? [{ label: say(BANK_ACTS_UI.yourReference), value: ref.trim(), mono: true }] : []),
             ]}
             confirmLabel={say(BANK_ACTS_UI.signAndRelease)}
-            onSigned={() => { releaseGoods(me.actor, s.id, ref.trim(), elsewhere && ended ? other.trim() : undefined); setSigning(false); setRef(""); }} />
+            onSigned={(a) => { runSigned(me.actor, a); setSigning(false); setRef(""); }} />
         </div>
       )}
     </Card>
@@ -725,7 +725,7 @@ export function AmendmentAnswer({ s, me, block }: { s: Shipment; me: Me; block?:
         <button onClick={() => setAccept(true)} className={btn.primary}>{say(BANK_ACTS_UI.accept)}</button>
         <button onClick={() => setAccept(false)} className={btn.secondary}>{say(BANK_ACTS_UI.reject)}</button>
       </div>
-      <SignDrawer open={accept !== null} onClose={() => setAccept(null)} tone="company" signer={signer(me)} act={{ name: "answerAmendment", subject: s.id }}
+      <SignDrawer open={accept !== null} onClose={() => setAccept(null)} tone="company" signer={signer(me)} act={() => signedAct("answerAmendment", s.id, d.id, !!accept)}
         title={say(accept ? w.accept : w.reject)}
         fields={[
           { label: say(DOC.LC.name), value: d.number, mono: true },
@@ -734,7 +734,7 @@ export function AmendmentAnswer({ s, me, block }: { s: Shipment; me: Me; block?:
           { label: say(BANK_ACTS_UI.yourAnswer), value: accept ? say(BANK_ACTS_UI.accept) : say(BANK_ACTS_UI.reject) },
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndSend)}
-        onSigned={() => { answerAmendment(me.actor, s.id, d.id, !!accept); setAccept(null); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setAccept(null); }} />
     </Card>
   );
 }
@@ -761,14 +761,14 @@ export function DeclineAmendment({ s, me, itemKey }: { s: Shipment; me: Me; item
           <div><label className={label} htmlFor="da-why">{say(BANK_ACTS_UI.reason)}</label><textarea id="da-why" rows={3} value={why} onChange={(e) => setWhy(e.target.value)} className={field} /></div>
         </div>
       </Modal>
-      <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" signer={signer(me)} act={{ name: "declineAmendment", subject: s.id }}
+      <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" signer={signer(me)} act={() => signedAct("declineAmendment", s.id, itemKey, ref, why)}
         title={say(BANK_ACTS_UI.declineTheAmendmentTitle)}
         fields={[
           ...(ref.trim() ? [{ label: say(BANK_ACTS_UI.yourReference), value: ref.trim(), mono: true }] : []),
           { label: say(BANK_ACTS_UI.reason), value: why.trim() },
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndSend)}
-        onSigned={() => { declineAmendment(me.actor, s.id, itemKey, ref, why); setSign(false); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setSign(false); }} />
     </>
   );
 }
@@ -795,14 +795,14 @@ export function DeclineCredit({ s, me }: { s: Shipment; me: Me }) {
         </div>
       </Modal>
       {/* the bank's decision on the application, under its own reference: signed like each of its acts */}
-      <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" signer={signer(me)} act={{ name: "declineCredit", subject: s.id }}
+      <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" signer={signer(me)} act={() => signedAct("declineCredit", s.id, ref, why)}
         title={say(BANK_ACTS_UI.declineTheLetterOfCredit)}
         fields={[
           ...(ref.trim() ? [{ label: say(BANK_ACTS_UI.yourReference), value: ref.trim(), mono: true }] : []),
           { label: say(BANK_ACTS_UI.reason), value: why.trim() },
         ]}
         confirmLabel={say(BANK_ACTS_UI.signAndSend)}
-        onSigned={() => { declineCredit(me.actor, s.id, ref, why); setSign(false); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setSign(false); }} />
     </>
   );
 }

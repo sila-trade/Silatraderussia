@@ -17,8 +17,8 @@ import { sendError, who } from "../http/caller";
 const statement = z.object({
   title: z.string().trim().min(1).max(300),
   fields: z.array(z.object({ label: z.string().max(100), value: z.string().max(2000) }).strict()).max(30),
-  // the act it is for: a signed command, and the file (or broker, paper, post) it acts on
-  act: z.object({ name: z.string().refine(isSigned, "not a signed act"), subject: z.string().max(120).optional() }).strict(),
+  // the act it is for: a signed command, with the arguments the screen sends it with (the signature binds them, SEC-06)
+  act: z.object({ name: z.string().refine(isSigned, "not a signed act"), args: z.array(z.unknown()).max(12) }).strict(),
 }).strict();
 const proof = z.discriminatedUnion("method", [
   z.object({ method: z.literal("idp") }),

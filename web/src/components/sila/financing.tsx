@@ -6,7 +6,7 @@ import { btn, Card, CardHeader, cx, field, label } from "../ui";
 import { useSay } from "./bits";
 import { financingWords } from "@/lib/sila/acts-words";
 import { anotherBankFor, canAnswerFinancing, canAskFinancing } from "@/lib/sila/policy";
-import { addDocument, answerFinancing, askFinancing } from "@/lib/sila/store";
+import { answerFinancing, askFinancing, signedAct } from "@/lib/sila/store";
 import { AddDocument } from "./add-document";
 import { AnotherBank, NameBank } from "./bank-space";
 import type { Me } from "@/lib/sila/me";
@@ -88,9 +88,9 @@ export function FinancingCard({ s, me, className, card }: { s: Shipment; me: Me;
         )}
       </div>
       {letter && <AddDocument s={s} me={me} open={letter} onClose={() => setLetter(false)} send={{
-        type: "FINLETTER", act: "addDocument", title: say(fw.letterTitle),
+        type: "FINLETTER", title: say(fw.letterTitle),
         fields: [{ label: say(FINANCING_UI.shipment), value: s.id, mono: true }, { label: say(FINANCING_UI.from), value: bank }],
-        run: (file, entered) => addDocument(me.actor, s.id, "FINLETTER", file, entered) }} />}
+        act: (file, entered) => signedAct("addDocument", s.id, "FINLETTER", file, entered) }} />}
       <NameBank s={s} me={me} open={naming} onClose={() => setNaming(false)} />
       {asking && <AnotherBank s={s} me={me} onClose={() => setAsking(false)} />}
     </Card>

@@ -147,6 +147,11 @@ const CREATES = new Set<string>(["addOrg", "addPersonAt"]);
 type Fn<N extends CommandName> = (typeof COMMANDS)[N];
 type Args<N extends CommandName> = Fn<N> extends (st: State, a: never, ...args: infer P) => unknown ? P : never;
 type Out<N extends CommandName> = ReturnType<Fn<N>>;
+/** A signed act as its screen makes it: the command and its arguments, which the signing binds (SEC-06) and the act then
+ * sends, unchanged (runSigned). */
+export type SignedAct<N extends CommandName = CommandName> = { name: N; args: Args<N> };
+export const signedAct = <N extends CommandName>(name: N, ...args: Args<N>): SignedAct<N> => ({ name, args });
+export const runSigned = <N extends CommandName>(a: Actor, act: SignedAct<N>) => command(act.name, a, ...act.args);
 
 /**
  * Run an action on this browser's copy. In live mode it also goes to the server, and the promise resolves with the

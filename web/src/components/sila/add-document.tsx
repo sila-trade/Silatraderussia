@@ -6,7 +6,7 @@ import { docOn } from "@/lib/sila/catalog";
 import { cmpDate, dueOf, isOpen, formParties } from "@/lib/sila/engine";
 import { extrasFor, fileRoleOf, GENERAL, LIBRARY } from "@/lib/sila/library";
 import type { Me } from "@/lib/sila/me";
-import { addDocument } from "@/lib/sila/store";
+import { signedAct, runSigned, type SignedAct } from "@/lib/sila/store";
 import type { Doc, DocType, Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { SignDrawer } from "../sign-drawer";
@@ -32,8 +32,9 @@ import { sentBack } from "@/lib/sila/rows";
  * covering letter, note, verified copy or anything else. Title documents arrive by transfer, so none is offered here.
  */
 /** `replace`: a document the company added before, to send a new version of (it opens straight on its type). `send`: a
- * document of one type that goes by its own command (a bank's advice), opened straight on that type. */
-export type SendAs = { type: DocType; act: string; title: string; /** the document as this file names it, and what it is, where the type's own words don't fit */ name?: string; about?: string; fields: { label: string; value: string; mono?: boolean }[]; run: (file?: DocFile, entered?: Entered) => void };
+ * document of one type that goes by its own command (a bank's advice), opened straight on that type: `act` makes that
+ * command, signed, with the file and what its sender entered. */
+export type SendAs = { type: DocType; title: string; /** the document as this file names it, and what it is, where the type's own words don't fit */ name?: string; about?: string; fields: { label: string; value: string; mono?: boolean }[]; act: (file?: DocFile, entered?: Entered) => SignedAct };
 export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: { s: Shipment; me: Me; open: boolean; onClose: () => void; onSubmit?: (key: string) => void; replace?: Doc; send?: SendAs }) {
   const { L, lang } = useT();
   const tx = useTx(), say = useSay();
@@ -163,7 +164,7 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
         )}
       </Modal>
       {entry && (
-        <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={{ name: send?.act ?? "addDocument", subject: s.id }} certify
+        <SignDrawer open={sign} onClose={() => setSign(false)} tone="company" act={() => { const out = LIVE && entered ? entryOut(entered, entry.type, s.payment) : undefined; return send ? send.act(file ?? undefined, out) : signedAct("addDocument", s.id, entry.type, file ?? undefined, out, replace?.id); }} certify
           title={send?.title ?? say(docForFileWords(docOn(s, entry.type), s.id))}
           fields={send ? [...send.fields, ...(LIVE && entered?.number ? [{ label: say(ADD_DOC_UI.itsNumber), value: entered.number, mono: true }] : []),
             // a bank's request: what it asks, and by when, as signed
@@ -171,7 +172,7 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
             ...(LIVE && entry.type === "BANKADV" && entered?.validUntil ? [{ label: say(ADD_DOC_UI.by), value: fmtDate(entered.validUntil, lang) }] : [])]
             : [{ label: say(ADD_DOC_UI.document), value: L(docOn(s, entry.type)) }, { label: say(ADD_DOC_UI.shipment), value: s.id, mono: true }, { label: say(ADD_DOC_UI.intoTheFileOf), value: L(me.st.orgs[s.importer].short) }, ...sharedWithWords(me.st, me.actor, s, entry.type).map((x) => ({ label: L(x.label), value: L(x.value) }))]}
           confirmLabel={send ? say(ADD_DOC_UI.signAndSend) : say(ADD_DOC_UI.signAndAdd)} signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }}
-          onSigned={() => { const out = LIVE && entered ? entryOut(entered, entry.type, s.payment) : undefined; if (send) send.run(file ?? undefined, out); else addDocument(me.actor, s.id, entry.type, file ?? undefined, out, replace?.id); close(); }} />
+          onSigned={(a) => { runSigned(me.actor, a); close(); }} />
       )}
     </>
   );

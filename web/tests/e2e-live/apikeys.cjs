@@ -53,7 +53,7 @@ const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2
     const said = await bearer(key, "POST", "/api/commands/sendMessage", { args: [broker, { en: "Sent from our ERP", ru: "Отправлено из нашей ERP" }, file], key: `erp-msg-${Date.now()}` });
     ok(said.status === 200, `the key acts: a message to the broker on ${file} (${said.status})`);
   }
-  const signed = await bearer(key, "POST", "/api/sign/begin", { title: "x", fields: [], act: { name: "appointBroker", subject: file } });
+  const signed = await bearer(key, "POST", "/api/sign/begin", { title: "x", fields: [], act: { name: "appointBroker", args: [file] } });
   ok(signed.status === 403 && (await signed.json()).error === "sign_in_sila", "the key can't sign: acts that need a signature stay in Sila");
 
   // ---- shown once: the page again lists it by name, never the key
