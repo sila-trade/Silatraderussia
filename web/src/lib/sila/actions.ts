@@ -10,7 +10,7 @@ import { listedRowRef } from "./conformity-words";
 import { barredBy, dotted, goodsName, lineOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
-import { placeCheck, placeOf, placeOn } from "./places";
+import { inHomeLaw, placeCheck, placeOf, placeOn } from "./places";
 import { entryProblem } from "./entry-rules";
 import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
 import { agencyOf, permitsFirst } from "./process";
@@ -1071,6 +1071,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   const at = d.locode ? placeOf(d.locode) : undefined;
   need(!d.locode || !!at, "place_from_list", "Pick where the goods leave from in UN/LOCODE's list of places", "Выберите место отправления товаров из перечня UN/LOCODE");
   need(!d.locode || d.locode.slice(0, 2) === (d.from ?? d.country), "place_country", "That place isn't in the country the goods leave from", "Это место находится не в стране отправления товаров");
+  need(!inHomeLaw(at), "not_import", "Goods from there move within Russia: they aren't imported", "Товары оттуда перемещаются внутри России: это не ввоз");
   // the delivery terms are one of Incoterms 2020's rules; their named place, when given from the list, is one of its places
   need(!!incotermOf(d.incoterm).rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "Укажите одно из правил Инкотермс 2020, затем его место");
   // under C and D terms the seller contracts the carriage: its forwarder is the seller's to name, on its link
