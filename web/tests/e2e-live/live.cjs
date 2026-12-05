@@ -262,9 +262,15 @@ const photo = (shade) => {
   await proofLine.waitFor({ timeout: 15000 }).catch(() => {});
   const vt = await main(pub);
   ok(T(/Genuine and unchanged/).test(vt) && T(/GIG-MC-2026-0091/).test(vt), "the public verify page recognises the certificate from the file alone");
-  ok(RPC ? T(/anchored on a public blockchain/).test(await proofLine.innerText()) : T(/Recorded in Sila's ledger, batch/).test(await proofLine.innerText()), `the proof, checked in the browser: ${await proofLine.innerText().catch(() => "")}`);
-  await proofLine.click();
-  const [dl] = await Promise.all([pub.waitForEvent("download"), pub.getByRole("button", { name: T("Download the proof") }).click()]);
+  // without an account, only that the ledger records it (QA SEC-14); the proof itself for whoever sees the file's history
+  ok(T(/The proof itself is for the file's parties/).test(await proofLine.innerText()), `without an account, recorded and nothing more: ${await proofLine.innerText().catch(() => "")}`);
+  await adm.goto(`${B}/verify/`); await adm.waitForTimeout(800);
+  await adm.locator("input[type=file]").setInputFiles(path.join(OUT, "coc.pdf"));
+  const fullLine = adm.locator("details summary");
+  await fullLine.waitFor({ timeout: 15000 }).catch(() => {});
+  ok(RPC ? T(/anchored on a public blockchain/).test(await fullLine.innerText()) : T(/Recorded in Sila's ledger, batch/).test(await fullLine.innerText()), `the proof, checked in the browser: ${await fullLine.innerText().catch(() => "")}`);
+  await fullLine.click();
+  const [dl] = await Promise.all([adm.waitForEvent("download"), adm.getByRole("button", { name: T("Download the proof") }).click()]);
   const proofFile = path.join(OUT, "proof.json"); await dl.saveAs(proofFile);
   let cli = "";
   try { cli = execFileSync("npm", ["run", "--silent", "verify-proof", "--", "--bundle", proofFile, "--file", path.join(OUT, "coc.pdf"), ...(RPC ? ["--rpc", RPC] : [])], { cwd: path.resolve(__dirname, "../../../server"), encoding: "utf8" }); }

@@ -14,8 +14,10 @@ same chain as tokens, the way CargoX records them; the ledger and its anchors st
   content and each document by its fingerprint, and it links to the history's previous event. Histories are
   independent, so files never wait on each other. Events and batches are append-only (database triggers).
 - Every few minutes the waiting events go into a batch: an RFC 6962 Merkle tree whose root links to the previous
-  batch's root. Proof bundles (event, Merkle path, batch, anchor) are public by file hash; a file's history is for its
-  parties; an integrity check compares every row with the digest its last event recorded.
+  batch's root. Whether a file is recorded is public by its hash; its proof bundles (event, Merkle path, batch, anchor),
+  which name the file, its company and its sender, are for whoever sees the history they are in, and once downloaded
+  anyone checks them (QA SEC-14); a file's history is for its parties; an integrity check compares every row with the
+  digest its last event recorded.
 - Each root is anchored by `SilaAnchor` (contracts/), which holds roots only, refuses a batch out of order or with the
   wrong previous root, reads like OpenAttestation's DocumentStore, uses OpenZeppelin AccessControl and has no upgrade
   path. The anchoring service sends one transaction per batch, recovers from lost receipts from the contract's own
