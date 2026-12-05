@@ -3,6 +3,7 @@ import { COMMANDS, type Entered, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { sheetRows } from "@core/filing";
+import { dts1 } from "@core/dts";
 import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
 import type { State } from "@core/types";
@@ -62,6 +63,12 @@ describe("the customs value and the duty, worked out by hand", () => {
     const id = open("FOB Ningbo"); invoice(id, "FOB Ningbo"); freight(id, 800);
     expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s864,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s86,400\.00/);
+    // (its ДТС-1: the price 800,000, the freight 64,000 in box 17, the customs value 864,000 in box 25, DT-09)
+    const dts = dts1(st, st.shipments.find((x) => x.id === id)!)!;
+    expect(dts.reduce((a, x) => a + x.box12, 0)).toBeCloseTo(800_000, 1);
+    expect(dts.reduce((a, x) => a + x.box17, 0)).toBeCloseTo(64_000, 1);
+    expect(dts.reduce((a, x) => a + x.box25.rub, 0)).toBeCloseTo(864_000, 1);
+    expect(dts.reduce((a, x) => a + (x.box25.usd ?? 0), 0)).toBeCloseTo(10_800, 1);
   });
 
   it("EXW with its freight: (10,000 + 1,200) × 80 = RUB 896,000.00; duty RUB 89,600.00", () => {
