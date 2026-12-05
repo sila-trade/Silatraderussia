@@ -214,6 +214,9 @@ export function docFields(type: DocType): Row[] {
     text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.applicantRegisteredInTheEaeu : ENTRY_UI.issuedBy), { start: () => "" }),
     // (an import permit's term is asked: one without it was never read against the arrival, QA DOP-03)
     day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "", need: (c) => c.type === "IMPPERMIT" ? b("Enter the date the permit runs to.", "Укажите срок действия разрешения.") : undefined }));
+  // (the certificate's applicant, checked against the importer and the goods' maker: QA DOP-02; a declaration's is its
+  // issuer, above)
+  if (type === "COC") add(text("applicant", ui(ENTRY_UI.applicantAsTheCertificateNames), { read: undefined, wide: true, start: () => "" }));
   // a declaration of conformity to the EAEU's technical regulations, registered in Rosaccreditation's unified register by an
   // applicant registered in the EAEU, on the evidence the regulation's scheme asks: an accredited laboratory's test
   // reports, or the manufacturer's own where the scheme allows it (Решение Коллегии ЕЭК № 44 от 20.03.2018)

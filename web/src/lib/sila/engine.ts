@@ -1130,6 +1130,8 @@ export function partDocs(st: Pick<State, "docs"> & Partial<Pick<State, "papers">
  * own: a packing list the invoice stood for, a certificate of origin the invoice's statement stood for (ТК ЕАЭС ст. 29,
  * Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257). Its check flags only (addedCheck).
  */
+/** A conformity document's applicant as it names it: a declaration's is its issuer (doc-fields.ts), a certificate's its own field. */
+export const applicantOf = (d: Pick<Doc, "type" | "applicant" | "issuingBody">) => (d.type === "DOCONF" ? d.issuingBody?.en : d.applicant)?.trim() || undefined;
 export function addedDocOf(st: Pick<State, "docs">, s: Shipment, type: DocType): Doc | undefined {
   if (s.checklist.some((i) => i.type === type && !i.question && !isAsk(i))) return undefined;
   const off = s.docs.filter((id) => offChecklist(s, id));
@@ -1469,7 +1471,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1710,6 +1712,21 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           : long.length ? renderBi(msg("check.validity.pass", { certs: { list: long.map((d) => ({ msg: msg("check.validity.long", { doc: { doc: d.id, short: true, numbered: true }, until: { date: d.validUntil }, on: { date: d.date } }) })), join: "semi" } }), said)
           : renderBi(msg("check.validity.pass", { certs: { list: certs.map((d) => ({ msg: msg("check.validity.one", { doc: { doc: d.id, short: true, numbered: true }, until: { date: d.validUntil } }) })), join: "semi" } }), said),
         docs: (out.length ? out : long.length ? long : certs).map((d) => d.id) });
+    }
+  }
+  // 5b'. each conformity document's applicant: the importer, or the goods' maker (the seller where it makes them, a maker
+  //     the invoice's lines name), or the maker's authorised representative, which Sila can't tell: any other is flagged,
+  //     never held (Решение Совета ЕЭК № 130, п. 10; QA DOP-02)
+  {
+    const conf = s.checklist.filter((i) => i.doc && !isAsk(i) && (i.type === "COC" || i.type === "DOCONF")).map((i) => st.docs[i.doc!]).filter((d): d is Doc => !!d && !!applicantOf(d));
+    if (conf.length) {
+      const imp = st.orgs[s.importer], makers = [st.orgs[s.exporter], ...goodsLines(st, s).flatMap((l) => (l.maker ? [{ name: b(l.maker), short: b(l.maker) }] : []))];
+      const other = conf.filter((d) => !sameCompany(imp, applicantOf(d)) && !makers.some((m) => sameCompany(m, applicantOf(d))));
+      checks.push({ key: CHECK.applicant, label: b("Conformity documents issued to the importer or the maker", "Документы о соответствии выданы импортеру или изготовителю"), state: other.length ? "warn" : "pass",
+        detail: renderBi(msg("check.validity.pass", { certs: { list: (other.length ? other : conf).map((d) => ({ msg: other.length
+          ? msg("check.applicant.other", { doc: { doc: d.id, short: true, numbered: true }, name: { code: applicantOf(d)! }, imp: { text: imp?.name ?? b(s.importer) } })
+          : msg("check.applicant.ok", { doc: { doc: d.id, short: true, numbered: true }, name: { code: applicantOf(d)! } }) })), join: "semi" } }), { st, s }),
+        docs: (other.length ? other : conf).map((d) => d.id) });
     }
   }
   // 5c. the exporting country's certificate is for these goods: the veterinary certificate on goods under veterinary

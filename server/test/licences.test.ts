@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { factsOf, recheck } from "@core/engine";
+import { docFields } from "@core/doc-fields";
 import { requirementsAt } from "@core/regulation";
 import { tariffLines } from "@core/tariff";
 import { resetEnv } from "@core/env";
@@ -50,6 +51,17 @@ describe("a body's registration or document of conformity is a document the impo
     coc.validUntil = "2031-10-01";
     recheck(st, s);
     expect(s.checks.find((c) => c.key === "validity")).toMatchObject({ state: "pass" });
+    // its applicant, as the document names it: the importer, or the goods' maker or its authorised representative; any
+    // other is flagged, never held (Решение Совета ЕЭК № 130, п. 10; QA DOP-02)
+    expect(docFields("COC").map((r) => r.key)).toContain("applicant");
+    coc.applicant = "Kolos Foods Co.";
+    recheck(st, s);
+    expect(s.checks.find((c) => c.key === "applicant")).toMatchObject({ state: "warn", docs: [coc.id] });
+    expect(s.checks.find((c) => c.key === "applicant")!.detail.en).toMatch(/applicant Kolos Foods Co\. is neither the importer .+ nor the goods' maker/);
+    coc.applicant = `${st.orgs.gorizont.name.en.toUpperCase()} LLC`;
+    recheck(st, s);
+    expect(s.checks.find((c) => c.key === "applicant")).toMatchObject({ state: "pass" });
+    expect(s.checklist.find((i) => i.type === "COC")!.state).not.toBe("needs_correction");
   });
 
   it("goods no body's document is asked of need none on the file", () => {

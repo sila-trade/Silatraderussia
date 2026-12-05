@@ -361,6 +361,7 @@
         "fileReads": "recorded",
         "transitNo": "recorded",
         "unk": "recorded",
+        "applicant": "recorded",
         "pol": "recorded",
         "pod": "recorded",
         "polCode": "recorded",

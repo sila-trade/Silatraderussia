@@ -148,6 +148,7 @@ export const ENTRY_UI = {
   unit: b("Unit", "Единица"),
   unitPrice: b("Unit price", "Цена за единицу"),
   validUntil: b("Valid until", "Действителен до"),
+  applicantAsTheCertificateNames: b("Applicant, as the certificate names it", "Заявитель, как указано в сертификате"),
   uniqueContractNumber: b("Unique contract number (UNK), as the bank gave it on registering the contract", "Уникальный номер контракта (УНК), присвоенный банком при постановке контракта на учет"),
   contractRunsTo: b("In force until", "Срок действия до"),
   contractAmount: b("The contract's amount", "Сумма контракта"),

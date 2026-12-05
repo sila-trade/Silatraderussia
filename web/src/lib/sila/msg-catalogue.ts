@@ -212,6 +212,13 @@ export const MESSAGES = {
     en: "{doc} valid to {until}", ru: "{doc}: действует до {until}", p: { doc: "doc", until: "date" },
     note: "Named as the file names the document (an agency's approval by its own row, M55).",
   },
+  "check.applicant.other": {
+    en: "{doc}: its applicant {name} is neither the importer {imp} nor the goods' maker: it stands only where the applicant is the maker's authorised representative",
+    ru: "{doc}: заявитель {name} — не импортер {imp} и не изготовитель товаров; документ годится, только если заявитель — лицо, уполномоченное изготовителем",
+    p: { doc: "doc", name: "code", imp: "text" },
+    note: "A conformity document whose applicant is neither the importer nor the goods' maker (Решение Совета ЕЭК № 130, п. 10): a flag, never a hold (QA DOP-02).",
+  },
+  "check.applicant.ok": { en: "{doc}: applicant {name}", ru: "{doc}: заявитель {name}", p: { doc: "doc", name: "code" } },
   "check.validity.long": {
     en: "{doc} runs to {until}, more than five years after its issue on {on}: for serial production five years at most, unless its technical regulation says otherwise",
     ru: "{doc}: срок действия до {until} — больше пяти лет с даты выдачи {on}; для серийной продукции не более пяти лет, если иное не предусмотрено техническим регламентом",
