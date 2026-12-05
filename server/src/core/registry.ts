@@ -368,7 +368,7 @@ export const TYPED = {
   acceptShipment: spec(t(id), (a, actor) => ({ files: [a[0] as string], papersOf: [actor.org] }), { ws: ["broker"] }),
   declineShipment: spec(t(id, text(500).optional()), onFile, { ws: ["broker"] }),
   setContact: spec(t(email), () => ({}), { ws: ["trade", "broker"] }),
-  setCustomsCode: spec(t(text(40)), () => ({}), { ws: ["trade"] }),
+  setCustomsCode: spec(t(text(40), text(9).optional()), () => ({}), { ws: ["trade"] }),
   // the importer's industrial exemption certificate from Minpromtorg, with the tariff codes or headings it lists; or none
   setIndustry: spec(t(z.object({ ref: text(80), on: iso, codes: z.array(z.string().regex(/^\d{4,12}$/)).min(1).max(300) }).strict().nullable()), () => ({}), { ws: ["trade"] }),
   setOwnEmail: spec(t(email), () => ({}), { system: true }),

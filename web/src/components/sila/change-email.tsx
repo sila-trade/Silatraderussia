@@ -19,6 +19,7 @@ import { tariffCodesWords } from "@/lib/sila/watch-words";
 import { orgEmailWords } from "@/lib/sila/org-words";
 import { A_CHANGE_EMAIL_UI } from "@/lib/sila/account-ui";
 import { UI } from "@/lib/sila/ui-words";
+import { innGiven, kppGiven } from "@/lib/sila/parties";
 import { listIn } from "@/lib/i18n";
 
 const isEmail = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim());
@@ -65,19 +66,22 @@ export function PaperDetail({ me, type, value }: { me: Me; type: DocType; value:
 export function CustomsCodeLine({ me }: { me: Me }) {
   const say = useSay();
   const [v, setV] = useState<string | null>(null);
-  const code = me.org.ids.customsCode ?? "";
+  const code = me.org.ids.customsCode ?? "", kppNow = me.org.ids.kpp ?? "";
+  const [kpp, setKpp] = useState(kppNow);
   const may = canSetCustomsCode(me.st, me.actor);
   if (v === null) return (
     <span className="flex min-w-0 flex-wrap items-baseline gap-x-2">
-      <span className="ltr break-all">{code || (may ? say(A_CHANGE_EMAIL_UI.notGivenYet) : "—")}</span>
-      {may && <button type="button" onClick={() => setV(code)} className="text-[12.5px] font-medium text-accent-text hover:underline">{code ? say(A_CHANGE_EMAIL_UI.change) : say(A_CHANGE_EMAIL_UI.add)}</button>}
+      <span className="ltr break-all">{code ? `${code}${kppNow ? `/${kppNow}` : ""}` : (may ? say(A_CHANGE_EMAIL_UI.notGivenYet) : "—")}</span>
+      {may && <button type="button" onClick={() => { setV(code); setKpp(kppNow); }} className="text-[12.5px] font-medium text-accent-text hover:underline">{code ? say(A_CHANGE_EMAIL_UI.change) : say(A_CHANGE_EMAIL_UI.add)}</button>}
     </span>
   );
-  const ok = v.trim().length >= 2 && v.trim() !== code;
+  // (the ИНН with its check digits right, the КПП a company's 9 characters: parties.ts, as the command checks them)
+  const ok = innGiven(v) && (!kpp.trim() || kppGiven(v, kpp.trim().toUpperCase())) && (v.trim() !== code || kpp.trim().toUpperCase() !== kppNow);
   return (
     <span className="flex flex-wrap items-center gap-2">
-      <input value={v} onChange={(e) => setV(e.target.value)} autoFocus aria-label={say(A_CHANGE_EMAIL_UI.customsCode)} className={cx(field, "ltr min-w-[180px] flex-1 py-1.5 text-[13px]")} />
-      <button type="button" disabled={!ok} onClick={async () => { await setCustomsCode(me.actor, v.trim()); setV(null); }} className={cx(btn.primary, "px-3 py-1.5 text-[12.5px]")}>{say(A_CHANGE_EMAIL_UI.save)}</button>
+      <input value={v} onChange={(e) => setV(e.target.value)} autoFocus aria-label={say(A_CHANGE_EMAIL_UI.customsCode)} placeholder={say(A_CHANGE_EMAIL_UI.customsCode)} className={cx(field, "ltr min-w-[160px] flex-1 py-1.5 text-[13px]")} />
+      <input value={kpp} onChange={(e) => setKpp(e.target.value)} aria-label={say(A_CHANGE_EMAIL_UI.kpp)} placeholder={say(A_CHANGE_EMAIL_UI.kpp)} className={cx(field, "ltr w-[120px] py-1.5 text-[13px]")} />
+      <button type="button" disabled={!ok} onClick={async () => { await setCustomsCode(me.actor, v.trim(), kpp.trim()); setV(null); }} className={cx(btn.primary, "px-3 py-1.5 text-[12.5px]")}>{say(A_CHANGE_EMAIL_UI.save)}</button>
       <button type="button" onClick={() => setV(null)} className={cx(btn.ghost, "px-3 py-1.5 text-[12.5px]")}>{say(UI.cancel)}</button>
     </span>
   );

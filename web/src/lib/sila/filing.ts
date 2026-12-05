@@ -301,7 +301,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Importer", "Получатель, импортер (гр. 8)"), v: L(imp.name) },
       { k: tx("State registration number (OGRN)", "ОГРН (гр. 8, 14)"), v: imp.ids.cr ?? "—", id: true },
       // the number the declaration names the importer by (its ИНН, ДТ graph 8 and 14), from its account
-      { k: tx("Taxpayer number (INN)", "ИНН (гр. 8, 14)"), v: imp.ids.customsCode ?? "—", id: true },
+      // («ИНН/КПП», Решение КТС № 257, графы 8 и 14: a company's КПП after its ИНН, DR-16)
+      { k: tx("Taxpayer number (INN)", "ИНН/КПП (гр. 8, 14)"), v: imp.ids.customsCode ? `${imp.ids.customsCode}${imp.ids.kpp ? `/${imp.ids.kpp}` : ""}` : "—", id: true },
       // (each invoice's seller: a file with two suppliers has two exporters)
       { k: tx("Exporter", "Отправитель, экспортер (гр. 2)"), v: sellers.length ? sellers.map((o) => `${L(o.name)} · ${country(o.country)}`).join("; ") : "—", from: inv },
       { k: tx("Customs broker", "Таможенный представитель (гр. 54)"), v: L(broker.name) },

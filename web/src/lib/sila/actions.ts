@@ -29,7 +29,7 @@ import { isAdmin, isLicensed } from "./roles";
 import { sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, submitBlockers } from "./procedure";
 import { flag, need, needNone, type Blocker } from "./refuse";
 import { bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl } from "./policy";
-import { acceptRulebook, byHand, entitledHolder, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
+import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
 import type { MailKind } from "./mail";
 import { financeable, throughBanks, DUTY_BASES, MODES, SHORTS } from "./types";
@@ -6001,15 +6001,28 @@ export function setContact(st: State, a: Actor, email: string) {
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setContact.1", { e: { code: `${e}` } })));
 }
 
-/** An importer gives its taxpayer number (ИНН): the number its declarations name it by (ДТ graphs 8 and 14). */
-export function setCustomsCode(st: State, a: Actor, code: string) {
+/**
+ * An importer gives its taxpayer number (ИНН) and, a company, its registration reason code (КПП): what its declarations
+ * name it by (ДТ графы 8 и 14, «ИНН/КПП», Решение КТС № 257). A number with its check digits wrong is refused; a
+ * verified company that changes it goes back to Sila's reviewer (DR-03). `kpp` left out keeps the one given; "" clears it.
+ */
+export function setCustomsCode(st: State, a: Actor, code: string, kpp?: string) {
   need(canSetCustomsCode(st, a), "not_yours", "Only the importer's own people give its taxpayer number", "ИНН импортера указывают только его сотрудники");
-  const c = code.trim();
-  need(c.length >= 2, "bad_customs_code", "Give the company's taxpayer number (INN)", "Укажите ИНН компании");
+  const c = code.trim(), k = kpp?.trim().toUpperCase();
+  need(innGiven(c), "bad_customs_code", "Give the company's taxpayer number (INN): 10 digits, or 12 for a sole trader, with its check digits right", "Укажите ИНН компании: 10 цифр, у индивидуального предпринимателя 12, с верными контрольными цифрами");
+  need(!k || kppGiven(c, k), "bad_kpp", "Give the company's registration reason code (KPP): 9 characters, as the tax office gave it; a sole trader has none", "Укажите КПП: 9 знаков, как его присвоила налоговая; у индивидуального предпринимателя КПП нет");
   const o = st.orgs[a.org];
-  if (o.ids.customsCode === c) return;
-  o.ids = { ...o.ids, customsCode: c };
-  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setCustomsCode.1", { c: { code: `${c}` } })));
+  const keep = k === undefined ? (c.length === 10 ? o.ids.kpp : undefined) : k || undefined;
+  if (o.ids.customsCode === c && o.ids.kpp === keep) return;
+  const was = o.ids.customsCode;
+  const { kpp: _was, ...ids } = o.ids;
+  o.ids = { ...ids, customsCode: c, ...(keep ? { kpp: keep } : {}) };
+  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setCustomsCode.1", { c: { code: keep ? `${c}/${keep}` : c } })));
+  // (a verified company's number changed: Sila's reviewer checks it again, as at registration)
+  if (was && was !== c && o.verified === "verified") {
+    st.verifications.unshift({ id: uid("KYB"), org: o.id, at: now(), state: "pending_review", evidence: [{ label: b("Taxpayer number (INN)", "ИНН"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: c } })) }] });
+    o.verified = "pending";
+  }
 }
 
 /**

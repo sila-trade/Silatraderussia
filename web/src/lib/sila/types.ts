@@ -34,6 +34,8 @@ export type Org = {
   ids: { cr?: string; brokerLicence?: string; vat?: string;
     /** a Russian company's taxpayer number (ИНН), which customs and the banks know it by */
     customsCode?: string;
+    /** a Russian company's registration reason code (КПП), which the declaration gives after its ИНН, «ИНН/КПП» (DR-16) */
+    kpp?: string;
     /** a bank's business identifier code (ISO 9362) and any company's legal entity identifier (ISO 17442), given with its papers */
     bic?: string; lei?: string };
   /** When the company first accepted Sila's eBL terms (eblRulebook says which version, and by whom). */
