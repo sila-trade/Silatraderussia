@@ -48,4 +48,7 @@ describe("the migrations, on a database with data", () => {
     // (a table made in the same migration has no rows yet)
     expect(unsafe(['CREATE TABLE "notes" ("id" text PRIMARY KEY);', 'ALTER TABLE "notes" ADD COLUMN "body" text NOT NULL;'], made)).toEqual([]);
   });
+  it("each from 0039 on can be taken back: its down beside it (AR-07, db/migrate.ts migrateDown)", () => {
+    expect(files.filter((f) => f >= "0039_" && !fs.existsSync(path.join(dir, "down", f)))).toEqual([]);
+  });
 });
