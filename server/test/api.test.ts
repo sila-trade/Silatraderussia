@@ -14,6 +14,7 @@ import { browsers } from "./browser";
 import { freshDb, lastSignCode } from "./db";
 import { codeAt, stepNow } from "./totp";
 import { onePage } from "./one-page";
+import { hitBy, LIMITS } from "../src/auth/ratelimit";
 
 // The API as a browser uses it: accounts (signing in at Keycloak, docs/adr/0015), sessions, the second factor,
 // invitations, links, commands and uploads.
@@ -525,6 +526,18 @@ describe("request links", () => {
     const other = new Browser();
     other.ip = "203.0.113.8"; other.link = "t-0412";
     expect((await other.call("GET", "/api/state")).statusCode).toBe(200);
+  });
+  it("a person's screen reads are held to the server's work they cost, not only to how many (AR-06)", async () => {
+    const b = new Browser();
+    await b.login("p.morozov@avtodetal-import.ru");
+    const who = `user:${(await b.call("GET", "/api/auth/me")).json().user.id}`;
+    onTestFinished(() => pool.query("delete from rate_limits where key like 'statework:%'").then(() => undefined));
+    expect((await b.call("GET", "/api/state")).statusCode).toBe(200);
+    const spent = async () => Number((await pool.query<{ n: number }>("select coalesce(sum(count), 0) as n from rate_limits where key = $1", [`statework:${who}`])).rows[0].n);
+    expect(await spent()).toBeGreaterThan(0);
+    // a few heavy reads use the allowance up: the next waits, though far fewer reads than the count allows
+    await hitBy(pool, LIMITS.stateWork(who), LIMITS.stateWork(who).max);
+    expect((await b.call("GET", "/api/state")).statusCode).toBe(429);
   });
   it("a supplier may work from an account too: asking for it e-mails the company's contact, as any party's", async () => {
     const imp = new Browser();

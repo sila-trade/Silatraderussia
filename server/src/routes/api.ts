@@ -6,7 +6,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { lineOf } from "@core/tariff";
 import { keyHolds } from "../auth/apikeys";
-import { hit, hitBy, LIMITS, lookerOf } from "../auth/ratelimit";
+import { hit, hitBy, LIMITS, lookerOf, within } from "../auth/ratelimit";
 import type { Config } from "../config";
 import { execute, HttpError, parseArgs, type Outcome } from "../core/execute";
 import { deleteAccount } from "../auth/account-deletion";
@@ -200,12 +200,16 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     // a customs or agency desk: the posts its desk shows (core projection.ts, deskPosts)
     const posts = q.success && q.data.posts ? q.data.posts.split(",").filter((p) => p === "all" || Object.hasOwn(POSTS, p)) : undefined;
     if (!(await hit(pool, LIMITS.state(uploader(w))))) throw new HttpError(429, "too_many_attempts");
+    // and to the server's work the reads cost, counted once each is done (AR-06)
+    if (!(await within(pool, LIMITS.stateWork(uploader(w))))) throw new HttpError(429, "too_many_attempts");
     // the same read asked again while it runs (several tabs, a burst of changes) waits for the one under way
     // (only the same seat's, through the same session or key: one login at two seats reads two states, SEC-24)
     const key = `${w.kind === "seat" ? (w.key ? `key:${w.key.id}` : `s:${w.session.id}`) : `l:${w.requestId}`}|${JSON.stringify(w.viewer)}|${files.join(",")}|${history ? 1 : 0}|${only?.join(",") ?? "*"}|${since ?? ""}|${posts?.join(",") ?? ""}`;
-    let run = reading.get(key);
-    if (!run) { run = kept.read(pool, w.viewer, { files, history, only, since, posts }).finally(() => reading.delete(key)); reading.set(key, run); }
+    let run = reading.get(key), began = 0;
+    if (!run) { began = Date.now(); run = kept.read(pool, w.viewer, { files, history, only, since, posts }).finally(() => reading.delete(key)); reading.set(key, run); }
     const { st, cursor } = await run;
+    // (charged to the read that ran it, not to those that waited for it)
+    if (began) await hitBy(pool, LIMITS.stateWork(uploader(w)), Math.max(1, Date.now() - began));
     reply.header("cache-control", "no-store");
     return {
       state: st, viewer: w.viewer, cursor, ...(only ? { only, ...(since ? { caps: capsOf(w.viewer) } : {}) } : { older: history ? 0 : await olderFiles(pool, w.viewer, { posts }) }), sandbox: sandboxOn(config) || undefined, ...(config.EBL === "off" ? { ebl: false } : {}),
