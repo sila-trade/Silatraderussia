@@ -148,8 +148,9 @@ export function docFields(type: DocType): Row[] {
   if (type === "WEIGHT") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
   if (type === "INV") add(
     text("creditRef", ui(ENTRY_UI.letterOfCreditNumberAs), { ltr: true, show: (c) => c.s?.payment === "lc" }),
-    // (under a credit the invoice is made out to the applicant: UCP 600 Art. 18(a)(ii))
-    text("buyerName", ui(ENTRY_UI.madeOutToAsThe), { show: (c) => c.s?.payment === "lc" }),
+    // (made out to the importer, the declarant, a party to the deal, ТК ЕАЭС ст. 83 п. 1 пп. 1, whatever the payment; under
+    // a credit, the applicant: UCP 600 Art. 18(a)(ii); QA DCT-08)
+    text("buyerName", ui(ENTRY_UI.madeOutToAsThe)),
     // (shipped in parts, each on a file of its own: this file's part is what its packing list lists)
     { key: "partial", widget: "check", label: ui(ENTRY_UI.partialShipment), hint: ENTRY_UI.tickIfThisInvoiceCovers, wide: true },
     // (a D-term price: what it includes after import, where the invoice shows it apart; value.ts afterImport)

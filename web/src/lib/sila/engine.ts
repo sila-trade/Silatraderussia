@@ -1467,7 +1467,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1935,6 +1935,19 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const c = creditCheck(st, s, inv, tr);
     if (c) checks.push(c);
   }
+  // 9a. under any other payment, the same two of them (QA DCT-08, DCT-04): the invoice made out to the importer, the
+  //     declarant, a party to the deal (ТК ЕАЭС ст. 83 п. 1 пп. 1), else it goes back; under CIF and CIP the insurance for
+  //     110 % of the invoice in its currency (Incoterms 2020, A5), a flag only, the deal's matter and not customs'
+  if (s.payment !== "lc") {
+    const buyer = madeOutTo(st, s, inv);
+    if (buyer && inv) checks.push({ key: CHECK.buyer, label: b("Invoice made out to the importer", "Инвойс выставлен на импортера"), state: buyer.ok ? "pass" : "fail", detail: b(upperFirst(buyer.m.en), upperFirst(ruOf(buyer.m))), docs: [inv.id] });
+    const rule = incotermOf(inv?.incoterm || s.incoterm).rule, ins = insuranceDoc(st, s);
+    const cover = rule === "CIF" || rule === "CIP" ? insuranceAgainst(s, ins, inv, tr, { currency: inv?.currency?.trim().toUpperCase() || s.currency, rule }) : [];
+    if (cover.length) {
+      const bad = cover.filter((x) => !x.ok), m = (bad.length ? bad : cover)[0].m;
+      checks.push({ key: CHECK.insurance, label: b("Insurance as the Incoterms rule asks", "Страхование по правилу Инкотермс"), state: bad.length ? "warn" : "pass", detail: b(upperFirst(m.en), upperFirst(ruOf(m))), docs: [ins!.id] });
+    }
+  }
   // 10. issuers verified, documents signed and unaltered
   {
     const ds = s.checklist.filter((i) => i.doc && !isAsk(i)).map((i) => st.docs[i.doc!]).filter(Boolean);
@@ -2222,7 +2235,7 @@ export function madeOutTo(st: Partial<Pick<State, "orgs">>, s: Shipment, inv?: D
   const named = inv?.buyerName?.trim(), imp = st.orgs?.[s.importer];
   if (!named || !imp) return undefined;
   return sameCompany(imp, named) ? { ok: true, m: fragment(msg("engine.madeOutTo.1", { imp: { text: imp.name } })) }
-    : { ok: false, m: fragment(msg("engine.madeOutTo.2", { named: { code: `${named}` }, imp: { text: imp.name } })) };
+    : { ok: false, m: fragment(msg(s.payment === "lc" ? "engine.madeOutTo.2" : "engine.madeOutTo.3", { named: { code: `${named}` }, imp: { text: imp.name } })) };
 }
 /** The file's insurance document (added beside its checklist too: the latest certificate or policy). */
 export const insuranceDoc = (st: Pick<State, "docs">, s: Shipment) =>
@@ -2234,15 +2247,18 @@ export const insuranceDoc = (st: Pick<State, "docs">, s: Shipment) =>
  * are loaded in to the country they are discharged in, as the transport document gives them (f)(iii): the places
  * themselves, and the risks covered, the bank reads. Each part said where the documents show it, `ok` or not.
  */
-export function insuranceAgainst(s: Shipment, ins: Doc | undefined, inv: Doc | undefined, tr: Doc | undefined, credit: { currency: string; cover?: number }): { ok: boolean; m: Bi }[] {
+export function insuranceAgainst(s: Shipment, ins: Doc | undefined, inv: Doc | undefined, tr: Doc | undefined, credit: { currency: string; cover?: number; rule?: string }): { ok: boolean; m: Bi }[] {
   if (!ins) return [];
-  const out: { ok: boolean; m: Bi }[] = [], cur = credit.currency;
+  const out: { ok: boolean; m: Bi }[] = [], cur = credit.currency, rule = credit.rule;
   if (ins.total !== undefined && inv?.total) {
     const pct = credit.cover ?? 110, nc = ins.currency?.trim().toUpperCase() || s.currency, min = Math.round(inv.total * pct) / 100;
-    if (nc !== cur) out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.1", { nc: { code: `${nc}` }, cur: { code: `${cur}` } })) });
-    else if (ins.total + 0.005 < min) out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.2", { total: { money: ins.total, currency: nc }, pct: { code: `${pct}` }, min: { money: min, currency: cur } })) });
+    if (nc !== cur) out.push({ ok: false, m: fragment(rule ? msg("engine.insuranceCover.1", { nc: { code: nc }, cur: { code: cur } }) : msg("engine.insuranceAgainst.1", { nc: { code: `${nc}` }, cur: { code: `${cur}` } })) });
+    else if (ins.total + 0.005 < min) out.push({ ok: false, m: fragment(rule ? msg("engine.insuranceCover.2", { total: { money: ins.total, currency: nc }, rule: { code: rule }, min: { money: min, currency: cur } })
+      : msg("engine.insuranceAgainst.2", { total: { money: ins.total, currency: nc }, pct: { code: `${pct}` }, min: { money: min, currency: cur } })) });
     else out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.3", { total: { money: ins.total, currency: nc } })) });
   }
+  // (outside a credit, the cover and its currency the Incoterms rule asks, CIF and CIP A5; its dates and places are the bank's reading)
+  if (rule) return out;
   if (tr?.date && ins.date && homeDay(ins.date) > homeDay(shippedOn(tr))) {
     const shipped = b(fmtDate(shippedOn(tr), "en"), fmtDate(shippedOn(tr), "ru"));
     if (ins.effective && homeDay(ins.effective) <= homeDay(shippedOn(tr))) out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.4", { effective: { date: ins.effective } })) });

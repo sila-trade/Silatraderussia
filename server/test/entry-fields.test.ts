@@ -28,7 +28,9 @@ describe("a form's field names", () => {
   // went into the signed invoice unseen)
   it("a value read for a field the form hides on this file is dropped, however sure", () => {
     const s = { payment: "open" } as Shipment;
-    expect(hiddenRows({ type: "INV", value: {}, s, payment: "open" })).toEqual(expect.arrayContaining(["buyerName", "creditRef"]));
+    expect(hiddenRows({ type: "INV", value: {}, s, payment: "open" })).toEqual(expect.arrayContaining(["creditRef"]));
+    // (the buyer is asked whatever the payment, QA DCT-08)
+    expect(hiddenRows({ type: "INV", value: {}, s, payment: "open" })).not.toContain("buyerName");
     expect(hiddenRows({ type: "INV", value: {}, s: { ...s, payment: "lc" }, payment: "lc" })).not.toContain("buyerName");
     const src = readFileSync(new URL("../../web/src/components/sila/autofill.tsx", import.meta.url), "utf8");
     expect(src).toMatch(/a\.filled\.filter\(\(k\) => hidden\.includes\(k\)\)/);

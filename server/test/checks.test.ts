@@ -67,6 +67,35 @@ describe("the checks on a file's documents", () => {
     expect(pl.grossKg).toBe(6860);
   });
 
+  // (QA DCT-08, DCT-04: both were read under a credit only, and an invoice made out to another company, insured for EUR 100
+  // under CIF at USD 23,520, passed on an open account)
+  it("the invoice made out to the importer, and under CIF or CIP its insurance for 110 % in its currency, whatever the payment", () => {
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = (k: string) => runChecks(st, s()).find((x) => x.key === k);
+    const imp = st.orgs.gorizont.name.en;
+    FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "INV")!.key, { name: "inv.pdf", size: 1000 }, "link", undefined,
+      { number: "NB-INV-26-0107", currency: "USD", incoterm: "CIF Saint Petersburg", total: 23520, buyerName: "Kolos Foods Co.", lines: [line(GOODS[0])] });
+    const inv = st.docs[s().checklist.find((i) => i.type === "INV")!.doc!];
+    expect(c("buyer")).toMatchObject({ state: "fail", docs: [inv.id] });
+    expect(c("buyer")!.detail.en).toBe(`The invoice is made out to Kolos Foods Co., not the importer ${imp}`);
+    // the importer's name, its case and legal form aside: it stands
+    inv.buyerName = `${imp.toUpperCase()} LLC`;
+    expect(c("buyer")).toMatchObject({ state: "pass" });
+    // the insurance: in the invoice's currency, for at least 110 % of it (Incoterms 2020 CIF A5); a flag, the deal's matter
+    FORM.addDocument(st, supplier, id, "INSCERT", { name: "ins.pdf", size: 900 }, { number: "MC-26-0107", currency: "EUR", total: 100 });
+    const ins = Object.values(st.docs).find((d) => d.type === "INSCERT" && d.shipment === id)!;
+    expect(c("insurance")).toMatchObject({ state: "warn", docs: [ins.id] });
+    expect(c("insurance")!.detail.en).toBe("The insurance is in EUR, but the invoice is in USD");
+    ins.currency = "USD";
+    expect(c("insurance")!.detail.en).toMatch(/^The insurance covers USD 100(\.00)?, under the 110 % of the invoice CIF calls for \(USD 25,872(\.00)?\)$/);
+    ins.total = 25872;
+    expect(c("insurance")).toMatchObject({ state: "pass" });
+    // under CFR the seller insures nothing: no check
+    s().incoterm = "CFR Saint Petersburg"; inv.incoterm = "CFR Saint Petersburg";
+    expect(c("insurance")).toBeUndefined();
+  });
+
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
     // opened from the EAEU tariff: a fungicide; the supplier's invoice prints an insecticide's code
     const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;
@@ -452,7 +481,7 @@ describe("a transport document's references, by their own check digits", () => {
     FORM.submitDocument(st, supplier, id, awb().key, { name: "AWB.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "555-1234567", flight: "XX" });
     expect(refs()).toMatchObject({ state: "warn" });
     expect(refs()!.detail.en).toContain("has 11 digits, this one 10");
-    expect(refs()!.detail.en).toMatch(/flight XX on the air waybill isn't a flight number/i);
+    expect(refs()!.detail.en).toMatch(/XX on the air waybill isn't the airline's code and up to four digits/);
   });
 
   it("containers on any transport document, each read whole: four letters, the fourth U, J or Z, seven digits, the last the check digit", () => {
