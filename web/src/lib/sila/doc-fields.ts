@@ -139,6 +139,11 @@ export function docFields(type: DocType): Row[] {
   // the total the document prints, which its lines are checked against (engine.ts "Invoice adds up"): shown for its sender
   // to confirm, never kept unseen (manual run 29)
   if (inv) add(num("total", ui(ENTRY_UI.totalAsTheDocumentStates)));
+  // (the foreign trade contract's terms the invoice is checked against, and its unique number box 44 carries: QA DCT-03,
+  // LB-03, WL-11; a contract without a term or an amount leaves them blank)
+  if (type === "CONTRACT") add(currencyRow(), { key: "incoterm", widget: "incoterm", label: ui(ENTRY_UI.incotermAndPlace), read: "incoterm", start: () => "" },
+    num("total", ui(ENTRY_UI.contractAmount)), day("validUntil", ui(ENTRY_UI.contractRunsTo), { start: () => "" }),
+    text("unk", ui(ENTRY_UI.uniqueContractNumber), { read: undefined, ltr: true, start: () => "" }));
   if (type === "DO") add(day("freeUntil", ui(ENTRY_UI.lastDayOfFreeTime), { start: () => "" }),
     // (uploaded by the importer's side as received, it names who issued it, the agent or the cargo terminal)
     text("issuingBody", (c) => orderIssuerField(carried(c)), { wide: true, start: () => "", show: (c) => c.st?.orgs[c.by ?? ""]?.kind !== "carrier" }));

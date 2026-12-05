@@ -1469,7 +1469,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1952,6 +1952,27 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     if (cover.length) {
       const bad = cover.filter((x) => !x.ok), m = (bad.length ? bad : cover)[0].m;
       checks.push({ key: CHECK.insurance, label: b("Insurance as the Incoterms rule asks", "Страхование по правилу Инкотермс"), state: bad.length ? "warn" : "pass", detail: b(upperFirst(m.en), upperFirst(ruOf(m))), docs: [ins!.id] });
+    }
+  }
+  // 9b. the invoice against the foreign trade contract it is under (QA DCT-03): dated within the contract's term, in its
+  //     currency, for no more than its amount, under its Incoterms rule. A flag: the deal's terms are its parties', and
+  //     customs reads them from the contract in box 44 (Решение КТС № 257)
+  {
+    const k = docOf(st, s, "CONTRACT");
+    if (inv && k) {
+      const no = { code: k.number ?? "" }, ic = inv.currency?.trim().toUpperCase() || s.currency, cc = k.currency?.trim().toUpperCase();
+      const ir = incotermOf(inv.incoterm || s.incoterm).rule, cr = k.incoterm ? incotermOf(k.incoterm).rule : "";
+      const bad = [
+        ...(inv.date && k.validUntil && homeDay(inv.date) > homeDay(k.validUntil) ? [fragment(msg("check.contract.late", { date: { date: inv.date }, number: no, until: { date: k.validUntil } }))] : []),
+        ...(cc && cc !== ic ? [fragment(msg("check.contract.currency", { ic: { code: ic }, cc: { code: cc } }))] : []),
+        ...((!cc || cc === ic) && k.total && inv.total && inv.total > k.total + 0.005 ? [fragment(msg("check.contract.over", { total: { money: inv.total, currency: ic }, number: no, ctotal: { money: k.total, currency: ic } }))] : []),
+        ...(cr && ir && cr !== ir ? [fragment(msg("check.contract.rule", { ir: { code: ir }, cr: { code: cr } }))] : []),
+      ];
+      if (bad.length || k.validUntil || cc || k.total || cr) {
+        const said = bad.length ? bad : [fragment(msg("check.contract.pass", { number: no }))];
+        checks.push({ key: CHECK.contract, label: b("Invoice within the contract's terms", "Инвойс в рамках условий контракта"), state: bad.length ? "warn" : "pass",
+          detail: b(upperFirst(said.map((x) => x.en).join("; ")), upperFirst(said.map((x) => ruOf(x)).join("; "))), docs: [inv.id, k.id] });
+      }
     }
   }
   // 10. issuers verified, documents signed and unaltered

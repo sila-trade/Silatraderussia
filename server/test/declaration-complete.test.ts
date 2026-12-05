@@ -5,6 +5,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { setRates } from "@core/tariff";
 import { box31, box44, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
+import { docFields } from "@core/doc-fields";
 import { POSTS } from "@core/catalog";
 import { approveBlockers } from "@core/procedure";
 import { releasePlan, seesDoc, viewFor } from "@core/view";
@@ -219,6 +220,11 @@ describe("box 44", () => {
     const lines = (id: string) => box44(st, file(id)).map((x) => `${x.doc.type}: ${x.line.ru}`);
     // (the invoice and the transport document on lines of their own, with their codes)
     expect(lines(ID)).toEqual(expect.arrayContaining(["INV: 04021 MSE/EX/26/0457 ОТ 25.09.2026", "CONTRACT: 03011 DA-MUM/26-0398 ОТ 25.09.2026", "AWB: 02017 229-41877301 ОТ 28.09.2026"]));
+    // (the contract's unique number, the bank's, entered on its form, goes with it: QA WL-11, LB-03)
+    expect(docFields("CONTRACT").map((r) => r.key)).toEqual(expect.arrayContaining(["currency", "incoterm", "total", "validUntil", "unk"]));
+    const contract = box44(st, file(ID)).find((x) => x.doc.type === "CONTRACT")!.doc;
+    contract.unk = "26010001/1481/0000/2/1";
+    expect(lines(ID)).toContain("CONTRACT: 03011 DA-MUM/26-0398 ОТ 25.09.2026 · УНК 26010001/1481/0000/2/1");
     // (a kind the library's classifier holds no code for is listed all the same, said without one: never dropped)
     expect(lines("SF-26-0389")).toEqual(expect.arrayContaining([expect.stringMatching(/^DOCONF: ЕАЭС N RU Д-TR\.РА01\.В\.58945\/26 ОТ 29\.09\.2026 · код вида документа: в справочнике Sila пока нет$/), expect.stringMatching(/^PHYTO: /), "CMR: 02015 TR-CMR-0098231 ОТ 30.09.2026"]));
     // the declaration data take the same documents and codes, the permits among them

@@ -235,7 +235,9 @@ export function box44(st: State, s: Shipment, sign?: (d: Doc) => string | undefi
   return [...new Map([...filingDocs(st, s), ...forAgency].map((d) => [d.id, d])).values()].filter((d) => !NOT_IN_BOX44.includes(d.type)).map((doc) => {
     const day = declDay;
     const code = box44Code(s, doc), p = { number: { code: doc.number?.trim() || "—" }, date: { key: day(doc.date) || "none" }, on: { code: day(doc.date) }, until: { key: day(doc.validUntil) || "none" }, to: { code: day(doc.validUntil) } };
-    const line = code ? renderBi(msg("filing.box44.line", { code: { code: sign?.(doc) ? `${code}/${sign(doc)}` : code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
+    const said = code ? renderBi(msg("filing.box44.line", { code: { code: sign?.(doc) ? `${code}/${sign(doc)}` : code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
+    // (the contract with its unique number, the bank's: QA WL-11)
+    const line = doc.type === "CONTRACT" && doc.unk?.trim() ? renderBi(msg("filing.box44.unk", { line: { text: said }, unk: { code: doc.unk.trim() } })) : said;
     return { doc, code, line };
   });
 }

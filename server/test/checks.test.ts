@@ -98,6 +98,31 @@ describe("the checks on a file's documents", () => {
     expect(c("insurance")).toBeUndefined();
   });
 
+  // (QA DCT-03: the contract's amount, currency, term and Incoterms rule were kept and read by no check: an invoice of USD
+  // 23,520 under CIF, dated after a contract of EUR 1,000 under FOB had run out, passed)
+  it("the invoice against the contract: within its term, in its currency, its amount and its Incoterms rule; a flag", () => {
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = () => runChecks(st, s()).find((x) => x.key === "contract");
+    const key = (t: string) => s().checklist.find((i) => i.type === t)!.key;
+    FORM.submitDocument(st, importer, id, key("CONTRACT"), { name: "contract.pdf", size: 1000 }, "member", undefined,
+      { number: "GT-NB-25/07", date: "2025-01-15", currency: "EUR", total: 1000, validUntil: "2026-01-01", incoterm: "FOB Shanghai" });
+    FORM.submitDocument(st, supplier, id, key("INV"), { name: "inv.pdf", size: 1000 }, "link", undefined,
+      { number: "NB-INV-26-0108", date: "2026-09-30", currency: "USD", incoterm: "CIF Saint Petersburg", total: 23520, lines: [line(GOODS[0])] });
+    const contract = st.docs[s().checklist.find((i) => i.type === "CONTRACT")!.doc!], inv = st.docs[s().checklist.find((i) => i.type === "INV")!.doc!];
+    expect(c()).toMatchObject({ state: "warn", docs: [inv.id, contract.id] });
+    expect(c()!.detail.en).toMatch(/dated 30 Sept? 2026, after contract GT-NB-25\/07 ran out on 1 Jan 2026/);
+    expect(c()!.detail.en).toMatch(/in USD, the contract in EUR/);
+    expect(c()!.detail.en).toMatch(/CIF, the contract FOB/);
+    // in its term, currency and rule, but for more than it: said too
+    contract.validUntil = "2027-12-31"; contract.currency = "USD"; contract.incoterm = "CIF Saint Petersburg";
+    expect(c()!.detail.en).toMatch(/^The invoice's USD 23,520(\.00)? is more than contract GT-NB-25\/07's USD 1,000(\.00)?$/);
+    contract.total = 50000;
+    expect(c()).toMatchObject({ state: "pass" });
+    // (flagged, never sent back: the deal's terms are the parties', customs reads them)
+    expect(s().checklist.find((i) => i.type === "INV")!.state).not.toBe("needs_correction");
+  });
+
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
     // opened from the EAEU tariff: a fungicide; the supplier's invoice prints an insecticide's code
     const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;
