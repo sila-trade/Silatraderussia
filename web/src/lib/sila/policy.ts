@@ -243,6 +243,9 @@ export const releaseDue = (st: St, a: Actor, s: Shipment) => (declStage(s) === "
 export const canRecordRelease = (st: St, a: Actor, s: Shipment) => releaseDue(st, a, s) && hasArrived(s);
 export const canRecordAfterFiling = (st: St, a: Actor, s: Shipment) => afterFilingOn() && declStage(s) === "filed" && !isCancelled(s)
   && (customsSees(st, a, s) || (a.org === s.broker && !!person(st, a)));
+/** The file's broker records that its filing came to nothing (registration refused, withdrawn, release refused) while
+ * it stands filed and the goods unreleased: not tied to the after-filing records, which are off (QA WL-03). */
+export const canUndoFiling = (st: St, a: Actor, s: Shipment) => declStage(s) === "filed" && !releaseOf(s) && !isCancelled(s) && a.org === s.broker && !!person(st, a);
 /** An agency sees a file that reached it, while its goods are the agency's. */
 export const agencySees = (st: St, a: Actor, s: Shipment) =>
   kind(st, a) === "agency" && !!person(st, a) && atAgency(s, a.org) && !isCancelled(s) && forAgency(st as State, s, st.orgs[a.org]);

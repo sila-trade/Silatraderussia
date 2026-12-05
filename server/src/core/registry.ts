@@ -342,6 +342,7 @@ export const TYPED = {
   recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.optional()), onFile, { ws: ["broker"] }),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
+  recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict()), onFile, { ws: ["broker"] }),
   recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile, { ws: ["customs", "broker"] }),
 
   // ---- customs

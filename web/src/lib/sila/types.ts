@@ -673,6 +673,8 @@ export type Check = { key: string; label: Bi; state: CheckState; detail: Bi; doc
   /** What it found, as the facts a decision on it binds to (the price differences the importer agrees to). */
   about?: string[] };
 
+/** How a filing came to nothing (Declaration.undone). */
+export type FilingUndone = "refused" | "withdrawn" | "releaseRefused";
 export type DeclState = "not_ready" | "draft" | "approved" | "filed" | "audited" | "released";
 export type Declaration = {
   state: DeclState;
@@ -703,6 +705,10 @@ export type Declaration = {
   release?: { ref?: string; on: string; by: string; org: string; at: string };
   /** goods an agency refused: their re-export declared, or their destruction under customs' supervision, as the customs system shows it */
   disposal?: { how: "reexport" | "destroy"; ref: string; on: string; by: string; org: string; at: string };
+  /** Filings that came to nothing, as the customs system shows them, each with the number it was filed under and customs'
+   * decision: registration refused (it counts as never filed, ТК ЕАЭС ст. 111 п. 5–7), withdrawn with customs' permission
+   * (ст. 113 п. 1, 2, 7) or release refused (ст. 125 п. 1). A new declaration is filed after it (QA WL-03). */
+  undone?: { how: FilingUndone; no?: string; ref: string; on: string; by: string; org: string; at: string }[];
   /** the filing package Sila made on the server for this check report (a later report makes a new one) */
   package?: { report: string; sha256: string; size: number; pages: number; at: string };
 };

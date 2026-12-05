@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { awaitingRelease, stage } from "@core/engine";
+import { awaitingRelease, isClosed, stage } from "@core/engine";
 import { planFor } from "@core/plan";
 import { canRecordRelease } from "@core/policy";
 import { viewFor } from "@core/view";
@@ -78,6 +78,26 @@ describe("recording the filing in the customs system", () => {
     // the decision stays customs': the file stays filed, and the history says who recorded what
     expect(d.state).toBe("filed");
     expect(file().events.at(-1)?.action.en).toBe("Released by customs · REL-2026-1");
+  });
+
+  it("a filing that came to nothing is the broker's to record, with customs' decision: the declaration is a draft again, its number kept, and a new one is filed (ТК ЕАЭС ст. 111 п. 7, 113 п. 1, 2, 7, 125; QA WL-03)", () => {
+    expect(() => COMMANDS.recordFilingUndone(st, broker, OPEN, "withdrawn", { ref: "RAZR-26-17" })).toThrow(expect.objectContaining({ code: "not_now" }));
+    COMMANDS.approveDeclaration(st, broker, OPEN);
+    COMMANDS.recordFiled(st, broker, OPEN, no());
+    expect(() => COMMANDS.recordFilingUndone(st, imp, OPEN, "withdrawn", { ref: "RAZR-26-17" })).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.recordFilingUndone(st, broker, OPEN, "withdrawn", { ref: " " })).toThrow(expect.objectContaining({ code: "bad_number" }));
+    COMMANDS.recordFilingUndone(st, broker, OPEN, "withdrawn", { ref: "razr-26-17" });
+    const d = file().declaration;
+    expect(d.state).toBe("draft");
+    expect(d.tempNo).toBeUndefined();
+    expect(d.undone).toEqual([expect.objectContaining({ how: "withdrawn", no: no(), ref: "RAZR-26-17", org: "tpartner" })]);
+    expect(isClosed(file())).toBe(false);
+    expect(file().events.at(-1)?.action.en).toBe(`Declaration ${no()} withdrawn with customs' permission · RAZR-26-17`);
+    expect(() => COMMANDS.recordFilingUndone(st, broker, OPEN, "refused", { ref: "OTK-1" })).toThrow(expect.objectContaining({ code: "not_now" }));
+    // the new declaration, approved again and filed under its own number
+    COMMANDS.approveDeclaration(st, broker, OPEN);
+    COMMANDS.recordFiled(st, broker, OPEN, no(now, "10005020", "3999999"));
+    expect(file().declaration).toMatchObject({ state: "filed", tempNo: no(now, "10005020", "3999999"), undone: [expect.objectContaining({ no: no() })] });
   });
 });
 

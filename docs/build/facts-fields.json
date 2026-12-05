@@ -401,6 +401,7 @@
         "release": "declaration",
         "disposal": "declaration",
         "examination": "declaration",
+        "undone": "declaration",
         "duty.paidAt": "declaration",
         "inspection": "declaration",
         "release.ref": "recorded",
