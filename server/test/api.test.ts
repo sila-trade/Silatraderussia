@@ -13,6 +13,7 @@ import { drainOutbox } from "../src/mail/outbox";
 import { browsers } from "./browser";
 import { freshDb, lastSignCode } from "./db";
 import { codeAt, stepNow } from "./totp";
+import { onePage } from "./one-page";
 
 // The API as a browser uses it: accounts (signing in at Keycloak, docs/adr/0015), sessions, the second factor,
 // invitations, links, commands and uploads.
@@ -633,7 +634,7 @@ describe("request links", () => {
 });
 
 describe("uploads", () => {
-  const pdf = Buffer.from("%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
+  const pdf = onePage("api");
   it("a new company uploads its papers; Sila's reviewer opens each one beside the case", async () => {
     const b = new Browser();
     await b.login("owner@newco.example", "a-long-new-password-1");
@@ -754,7 +755,7 @@ describe("uploads", () => {
 
 describe("ledger", () => {
   it("proves a file to anyone holding it, no account needed; the file's history is for its parties", async () => {
-    const pdf = Buffer.from("%PDF-1.7\n% ledger api\n%%EOF\n");
+    const pdf = onePage("ledger api");
     const s = new Browser();
     s.link = "t-0412";
     const { sha256 } = (await s.call("POST", "/api/blobs", pdf, { "content-type": "application/pdf" })).json();
@@ -797,7 +798,7 @@ describe("ledger", () => {
 
 describe("public verification", () => {
   it("by the file: who sent and signed it; by the number: only that it came through Sila, from whom", async () => {
-    const pdf = Buffer.from("%PDF-1.7\n% verify api\n%%EOF\n");
+    const pdf = onePage("verify api");
     const s = new Browser();
     s.link = "t-0412";
     const { sha256 } = (await s.call("POST", "/api/blobs", pdf, { "content-type": "application/pdf" })).json();

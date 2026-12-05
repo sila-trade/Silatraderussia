@@ -537,8 +537,8 @@ const DEALS = running !== "deals" ? []
     .concat(SAMPLE ? [] : MULTIMODAL());
 // Goods that bring in every requirement of the registry (regulation/requirements.ts), chosen over the tariff's marks,
 // each walked pairwise with the carriage, the seller's origin, the payment, every agency on Sila or not, and an arrival
-// before or after 1 January 2027 (the food embargo runs to 31 December 2026); and files that mix regimes. Food of an
-// origin the embargo names opens a file with the embargo as a condition on the goods, the body's to apply.
+// before or after 1 January 2027; and files that mix regimes. Food of an origin the embargo names opens a file its
+// origin check bars, line by line (law-bars.test.ts).
 const REGULATED: Record<string, string[]> = {
   orangutans: ["0106110010"], "pesticide (Rotterdam)": ["3808590009"], methanol: ["2905110000"], "ivory handles": ["8211910001"], bees: ["0106410001"],
   tobacco: ["2401103500"], "radioactive compounds": ["2844430000"], fireworks: ["3604100000"], HBFC: ["3827120000"], "radio transmitters": ["8517711100"],
@@ -3694,11 +3694,11 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     for (const [cc, code] of FTA_WALKS) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
     expect(REQUIREMENTS.filter((r) => !hit.has(r.id)).map((r) => r.id)).toEqual([]);
   });
-  (SHARE === 1 ? it : it.skip)("food of an origin the embargo names opens a file with the embargo as a condition, its decree named; walked to the end, nothing of Sila's holds it", () => {
+  (SHARE === 1 ? it : it.skip)("food of an origin the embargo names opens a file the origin check bars, its decree named; walked, the importer closes it, as its step says", () => {
     lineOrigin = "DE";
     walk("reg-embargo-origin", { ...PAYS.open, mode: "sea", billKind: "paper", post: "spb", exporter: "ningbo", country: "DE", incoterm: "CIF Saint Petersburg", codes: ["0201300004"] }, "as-told", SETUP);
-    const c = file().checks.find((x) => x.key === "conditions");
-    expect(c?.state).toBe("warn");
+    const c = file().checks.find((x) => x.key === "origin");
+    expect([c?.state, file().cancelled ? "closed" : "open"]).toEqual(["fail", "closed"]);
     expect(c?.detail.ru).toMatch(/№ 778/);
   });
   // goods of each free trade agreement's partner, at a rate its decision sets below the ЕТТ's: the certificate on the form

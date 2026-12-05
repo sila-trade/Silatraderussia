@@ -172,7 +172,8 @@ function scopeOf(v: Viewer): [string, unknown[]] {
   if (v.kind === "link") return ["id = $1", [v.shipment]];
   // (each account's people at the shared bodies read its own files: the broker account's customs desk listed the user
   // account's file, live run 1 December)
-  if (v.ws === "admin") return [ownAccount(1), [v.person]];
+  // (Sila's own reads, person "system", are no one's account: a bank set's PDF is built from the whole set, api.ts)
+  if (v.ws === "admin") return v.person === "system" ? ["true", []] : [ownAccount(1), [v.person]];
   // every officer sees every file sent in, but one its importer cancelled, which leaves the desk (the owner, 31
   // October); each one's own post is only where their desk starts (web: the location filter)
   if (v.ws === "customs") return [`shared and not cancelled and ${ownAccount(1)}`, [v.person]];

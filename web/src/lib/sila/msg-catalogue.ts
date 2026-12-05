@@ -1839,6 +1839,8 @@ export const MESSAGES = {
   "engine.originWaitWords.1": { en: "Waiting for the invoice and the {c}", ru: "Ожидаются инвойс и {c}", p: { c: "text" } },
   "engine.originWaitWords.2": { en: "Waiting for the {c}", ru: "Ожидается {c}", p: { c: "text" } },
   "engine.originCheck.1": { en: "{what} ({cite})", ru: "{what} ({cite})", p: { what: "text", cite: "text" }, moved: true },
+  "engine.originCheck.until": { en: "{what} until {until} ({cite})", ru: "{what} по {until} ({cite})", p: { what: "text", until: "date", cite: "text" } },
+  "engine.originCheck.unchecked": { en: "{what} ({cite}). The decree sets it until {until}: whether it was extended isn't checked yet, so the ban stands", ru: "{what} ({cite}). Постановление устанавливает запрет по {until}: продление не сверено, поэтому запрет сохраняется", p: { what: "text", until: "date", cite: "text" } },
   "engine.originCheck.2": { en: "{where} on the file and the invoice", ru: "{where} в досье и в инвойсе", p: { where: "text" }, moved: true },
   "engine.originCheck.4": { en: "{where} on the file, the invoice and the {form} ({body}){free}{via}", ru: "{where} в досье, в инвойсе и в документе «{form}» ({body}){free}{via}", p: { where: "text", form: "text", body: "text", free: "text", via: "text" }, moved: true },
   "engine.exportCheck.1": { en: "{desc}: {exportQty} {unit} on the {doc}, {invoiceQty} on the invoice", ru: "{desc}: {exportQty} {unit} в документе «{doc}», {invoiceQty} в инвойсе", p: { desc: "text", exportQty: "n", unit: "code", invoiceQty: "n", doc: "docType" }, moved: true },

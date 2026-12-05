@@ -2,7 +2,7 @@ import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
 import type { DocType, Goods, Milestone, Mode, RuleOwner } from "../types";
-import { ALCOHOL, ALCOHOL_MARKED, EMBARGO, EMBARGO_COUNTRIES, MEDICINES, PET_FOOD_RETAIL, ROAD_VEHICLES, VEHICLES } from "./lists";
+import { ALCOHOL, ALCOHOL_MARKED, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, MEDICINES, PET_FOOD_RETAIL, ROAD_VEHICLES, VEHICLES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
@@ -83,6 +83,8 @@ export type Requirement = {
   paper?: Bi;
   /** a prohibition on goods more than this many years past the year of manufacture the invoice gives (Line.year),
    * counted to the year the goods arrive: Sila decides it once the year is on the invoice */
+  /** the last day the instrument sets it for: past it, it stands, flagged until an extension is checked (the owner, RC-02) */
+  until?: string;
 };
 
 const R = (id: string, body: BodyId, when: Trigger, kind: Requirement["kind"], what: Bi, stage: Requirement["stage"], citeTo: Cite[], basis: Requirement["basis"], x: Partial<Requirement> = {}): Requirement =>
@@ -145,10 +147,11 @@ export const REQUIREMENTS: Requirement[] = [
   R("restricted", "ru-fts", { agency: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15] }, "approval", ru("Goods under bans and restrictions are released only once they are met: the documents that show it, or their particulars, with the declaration",
     "Товары, в отношении которых установлены запреты и ограничения, выпускаются при их соблюдении: документы, подтверждающие соблюдение, или сведения о них — с декларацией"),
     "before-release", tk("7"), "text", { by: "agency" }),
-  R("embargo", "ru-gov", { all: [{ hs: EMBARGO }, { country: EMBARGO_COUNTRIES }, { not: { from: "2027-01-01" } }] }, "prohibition",
-    ru("Agricultural products, raw materials and food on the list, originating in the USA, the EU's states, Canada, Australia, Norway, Ukraine, Albania, Montenegro, Iceland, Liechtenstein, the United Kingdom or New Zealand, may not be imported into Russia until 31 December 2026",
-      "Сельскохозяйственная продукция, сырье и продовольствие из перечня, страной происхождения которых являются США, страны ЕС, Канада, Австралия, Норвегия, Украина, Албания, Черногория, Исландия, Лихтенштейн, Великобритания или Новая Зеландия, по 31 декабря 2026 г. запрещены к ввозу в Российскую Федерацию"),
-    "before-import", embargo("D1", "A1"), "text", { unmet: { what: ru("Not admitted", "Не допускается к ввозу"), cite: embargo("D1") },
+  // (decided line by line, by each line's code and its own origin: engine.ts originCheck; the owner, RC-01 and RC-03)
+  R("embargo", "ru-gov", { all: [{ hs: EMBARGO }, { country: EMBARGO_COUNTRIES }] }, "prohibition",
+    ru("Agricultural products, raw materials and food on the list, originating in the USA, the EU's states, Canada, Australia, Norway, Ukraine, Albania, Montenegro, Iceland, Liechtenstein, the United Kingdom or New Zealand, may not be imported into Russia",
+      "Сельскохозяйственная продукция, сырье и продовольствие из перечня, страной происхождения которых являются США, страны ЕС, Канада, Австралия, Норвегия, Украина, Албания, Черногория, Исландия, Лихтенштейн, Великобритания или Новая Зеландия, запрещены к ввозу в Российскую Федерацию"),
+    "before-import", embargo("D1", "A1"), "text", { until: EMBARGO_TO, unmet: { what: ru("Not admitted", "Не допускается к ввозу"), cite: embargo("D1") },
       onList: ru("The list's exceptions (pedigree animals, seed potatoes and seed, lactose-free dairy for diets, baby food ingredients within the allowed volume) are the customs' and the Ministry of Agriculture's to apply", "Исключения перечня (племенные животные, семенной картофель и семена, безлактозная молочная продукция для диетического питания, сырье для детского питания в разрешенном объеме) применяют таможня и Минсельхоз") }),
 
   // ---------------------------------------------------------------- veterinary control (Россельхознадзор, mark 1)

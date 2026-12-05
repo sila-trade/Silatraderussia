@@ -71,7 +71,7 @@ const FX = path.resolve(__dirname, "../../../server/test/fixtures/sanctions");
     const add = own.locator("main").getByRole("button", { name: T(/^Add$/) });
     if (!(await add.count())) break;
     await add.first().click(); await own.waitForTimeout(400);
-    const f = path.join(OUT, `rasheed-paper-${i}.pdf`); fs.writeFileSync(f, `%PDF-1.4\n% Al Rasheed paper ${i}\n%%EOF\n`);
+    const f = path.join(OUT, `rasheed-paper-${i}.pdf`); fs.writeFileSync(f, `%PDF-1.4\n% Al Rasheed paper ${i}\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`);
     await own.locator("input[type=file]").first().setInputFiles(f); await own.waitForTimeout(1500);
     await own.fill("#e-number", ["1027700901172", "SIG-2026-09"][i] ?? `RT-${i}-901177`);
     if (await own.locator("#e-validUntil").count()) await own.fill("#e-validUntil", "2027-06-30");

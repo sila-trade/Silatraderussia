@@ -7,10 +7,10 @@
 export const onList = (list: readonly string[], hs: string) => { const code = hs.replace(/\D/g, ""); return list.some((p) => code.startsWith(p)); };
 
 /**
- * The agricultural products, raw materials and food Russia bars from the countries below until 31 December 2026
- * (Постановление Правительства РФ от 07.08.2014 № 778, as amended by № 1653 of 28.11.2024: its list, read by
- * scripts/tariff/ru/ru_marks.py into ru-tariff.json `lists.embargo`). The list's own exceptions (pedigree pigs, seed
- * potatoes, lactose-free milk for diets, …) are the body's to apply: the requirement says so.
+ * The agricultural products, raw materials and food Russia bars from the countries below to EMBARGO_TO
+ * (Постановление Правительства РФ от 07.08.2014 № 778: its list, read by scripts/tariff/ru/ru_marks.py into
+ * ru-tariff.json `lists.embargo`). The list's own exceptions (pedigree pigs, seed potatoes, lactose-free milk for
+ * diets, …) are the body's to apply: the requirement says so.
  */
 export const EMBARGO = ["0103", "0201", "0202", "0203", "0206", "0207", "0209", "0210", "0301", "0302", "0303", "0304", "0305", "0306", "0307",
   "0308", "0309", "0401", "0402", "0403", "0404", "0405", "0406", "0701", "070200000", "0703", "0704", "0705", "0706", "070700", "0708", "0709",
@@ -21,6 +21,9 @@ export const EMBARGO = ["0103", "0201", "0202", "0203", "0206", "0207", "0209", 
  * Norway, Ukraine, Albania, Montenegro, Iceland, Liechtenstein, the United Kingdom and New Zealand. */
 export const EMBARGO_COUNTRIES = ["US", "CA", "AU", "NO", "UA", "AL", "ME", "IS", "LI", "GB", "NZ",
   "AT", "BE", "BG", "HR", "CY", "CZ", "DK", "EE", "FI", "FR", "DE", "GR", "HU", "IE", "IT", "LV", "LT", "LU", "MT", "NL", "PL", "PT", "RO", "SK", "SI", "ES", "SE"];
+/** The embargo's last day: «по 31 декабря 2028 г.», ПП № 778 п. 1 in its wording from 18.11.2026 (the corpus'
+ * ru-pp-778-2014 D1; a test reads it there). Past it the ban stands, flagged until a decree extending it is checked. */
+export const EMBARGO_TO = "2028-12-31";
 
 /** Live animals and fish: the veterinary import permit (Положение, утв. Решением КТС № 317, п. 6.1). */
 export const LIVE_ANIMALS = ["01", "0301"];

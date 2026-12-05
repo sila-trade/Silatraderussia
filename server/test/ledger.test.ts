@@ -7,6 +7,7 @@ import { loadScenario } from "../src/core/fixtures";
 import { buildBatch, proofsForFile } from "../src/ledger/batch";
 import { checkLedger } from "../src/ledger/check";
 import { freshDb } from "./db";
+import { onePage } from "./one-page";
 
 installServerEnv();
 
@@ -69,7 +70,7 @@ describe("Merkle trees (RFC 6962 / 9162)", () => {
 
 describe("the ledger in the database", () => {
   let pool: Pool, close: () => Promise<void>;
-  const pdf = Buffer.from("%PDF-1.7\n% ledger test\n%%EOF\n");
+  const pdf = onePage("ledger test");
   const sha = "c".repeat(64);
   const link: Caller = { kind: "link", requestId: "REQ-t", shipment: "SF-26-0412", actor: { org: "ningbo", person: "p-chen" } };
   beforeAll(async () => {

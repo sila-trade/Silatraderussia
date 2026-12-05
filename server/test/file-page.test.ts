@@ -269,7 +269,7 @@ describe("a failing check on the declaration sheet", () => {
     const s = st.shipments.find((x) => !!x.broker && x.declaration.state === "not_ready" && Object.values(st.people).some((p) => p.org === x.broker && isLicensed(p)))!;
     const who = Object.values(st.people).find((p) => p.org === s.broker && isLicensed(p))!;
     s.checklist = s.checklist.map((i) => ({ ...i, state: "checked", reason: undefined, held: undefined }));
-    const bar = { en: "Food of an origin the embargo names may not be imported into Russia until 31 December 2026 (Government Decree 778/2014)" };
+    const bar = { en: "Food of an origin the embargo names may not be imported into Russia until 31 December 2028 (Government Decree 778/2014)" };
     s.checks = [...s.checks.filter((c) => c.key !== "origin"), { key: "origin", label: { en: "Origin" }, state: "fail", detail: bar, docs: [] }];
     expect(plainError(s.checks[s.checks.length - 1])).toBe(true);
     const page = declarationSheetPage(st, s, { org: s.broker!, person: who.id });

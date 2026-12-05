@@ -119,6 +119,9 @@ export function fileMeets(t: Trigger, lines: TariffLine[] | undefined, file: Fil
   return lines.some((l) => meets(t, l, file) === true);
 }
 
+/** The trigger names countries of origin (outside a `not`). */
+export const namesCountry = (t: Trigger): boolean => "country" in t || ("all" in t && t.all.some(namesCountry)) || ("any" in t && t.any.some(namesCountry));
+
 /** The agencies a trigger names (outside a `not`): the bodies whose release brings it in. */
 export function agenciesNamed(t: Trigger): number[] {
   if ("agency" in t) return [...t.agency];

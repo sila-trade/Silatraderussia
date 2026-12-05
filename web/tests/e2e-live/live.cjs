@@ -8,7 +8,7 @@ const { acceptOrder, keycloak, signHere, signIn, enrol, onPages } = require("./l
 // with a chain (ANCHOR_TEST_RPC: the node the server anchors to), the verify steps also prove the anchor
 const RPC = process.env.ANCHOR_TEST_RPC;
 const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026", OUT = path.resolve(__dirname, "out");
-const PDF = Buffer.from("%PDF-1.7\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
+const PDF = Buffer.from("%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
 /** A photo of a page, in miniature (PNG, one shade of grey): what a phone sends for a paper document, page by page. */
 const photo = (shade) => {
   const zlib = require("zlib"), w = 120, h = 160, row = Buffer.alloc(1 + w * 3, shade); row[0] = 0;

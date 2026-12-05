@@ -13,6 +13,7 @@ import { drainReads, stats, type ReaderCtx } from "../src/reader/reader";
 import { allKcUsers, deleteKcUser } from "../src/auth/kc-admin";
 import { browsers } from "./browser";
 import { freshDb, lastSignCode } from "./db";
+import { onePage } from "./one-page";
 
 // The reader (research/21): it reads each document a sender states from an uploaded file in the background and is
 // measured against what the sender signed; a type is read onto the form only after it clears the bar; the sender
@@ -53,7 +54,7 @@ class Browser extends browsers(() => app, { password: PW, code: () => lastSignCo
     return this.call("POST", `/api/commands/${name}`, { args, key: `k-${randomBytes(6).toString("hex")}`, signature: id });
   }
 }
-const pdf = (tag: string) => Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.from(`% ${tag} ${randomBytes(4).toString("hex")}\n%%EOF\n`)]);
+const pdf = (tag: string) => onePage(`${tag} ${randomBytes(4).toString("hex")}`);
 const v = <T>(value: T, confidence = 0.97) => ({ value, confidence, page: 1 });
 
 describe("what a reader reads", () => {

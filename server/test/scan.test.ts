@@ -4,7 +4,8 @@ import path from "node:path";
 import zlib from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { PDFDocument, PDFName, PDFString } from "pdf-lib";
-import { activePdf, admissible, clamScan, pdfObjects } from "../src/lib/scan";
+import { activePdf, admissible, clamScan, pdfObjects, pdfUnopened } from "../src/lib/scan";
+import { onePage } from "./one-page";
 
 // What an upload may carry: a PDF that only shows pages passes; one that runs JavaScript, launches a program or carries
 // another file is refused, however its objects are stored. And the antivirus daemon's answer is read as clamd gives it.
@@ -61,7 +62,7 @@ describe("the check's own cost and blind spots", () => {
       return Buffer.from(`${parts.join("")}trailer << /Root 1 0 R >>\n%%EOF\n`, "latin1");
     };
     expect(pdfObjects(objects(1000))).toBe(1000);
-    expect(await admissible(objects(1000))).toMatchObject({ ok: true });
+    expect((await admissible(objects(1000)) as { code?: string }).code).not.toBe("too_complex");
     expect(await admissible(objects(100_001))).toMatchObject({ ok: false, code: "too_complex" });
     const packed = zlib.deflateSync(Buffer.from("2 0 3 2 1 2", "latin1"));
     const claims = Buffer.concat([Buffer.from(`%PDF-1.7\n1 0 obj\n<< /Type /ObjStm /N 150000 /First 12 /Length ${packed.length} /Filter /FlateDecode >>\nstream\n`), packed, Buffer.from("\nendstream\nendobj\n%%EOF\n")]);
@@ -108,6 +109,18 @@ describe("the check's own cost and blind spots", () => {
     // AES-128, its JavaScript inside the encrypted object streams: passed before
     const pdf = readFileSync(path.join(import.meta.dirname, "fixtures/pdf/secured-aes128-script.pdf"));
     expect(await activePdf(pdf)).toEqual(["protected (encrypted) contents"]);
+  });
+});
+
+describe("a PDF that opens as no document (QA RD-12)", () => {
+  it("takes one that opens with a page; refuses one protected by a password, damaged, or without a page", async () => {
+    const good = await plain();
+    expect(await admissible(good)).toMatchObject({ ok: true });
+    expect(await admissible(onePage("tag"))).toMatchObject({ ok: true });
+    expect(await pdfUnopened(readFileSync(path.join(import.meta.dirname, "fixtures/pdf/secured-aes128-script.pdf")))).toMatch(/password/);
+    // (cut short: refused, by whichever check reaches it first)
+    expect(await admissible(good.subarray(0, Math.floor(good.length / 3)))).toMatchObject({ ok: false });
+    expect(await admissible(Buffer.from("%PDF-1.7\n% nothing\n%%EOF\n"))).toMatchObject({ ok: false, code: "unreadable_pdf" });
   });
 });
 

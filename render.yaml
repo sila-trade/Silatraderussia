@@ -35,6 +35,10 @@ services:
         sync: false
       - key: APP_SECRET
         generateValue: true
+      # the files' key apart from APP_SECRET (32 bytes, base64: what generateValue makes), so a new APP_SECRET locks no
+      # file away (QA AR-02); files under the key derived from APP_SECRET still open and move to it (core/blobs.ts)
+      - key: FILES_KEY
+        generateValue: true
       # no antivirus daemon on this plan: uploads are still refused with active content (scripts, launch actions,
       # embedded files); the production stack scans every upload with ClamAV (infra/stack)
       - key: CLAMAV

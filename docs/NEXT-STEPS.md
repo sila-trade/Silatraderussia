@@ -253,9 +253,11 @@ another market: no legalisation, no chamber's attestation, no other country's cu
    the full rate (СТ-1 under the CIS rules for Azerbaijan, as the FCS applies it). Their texts aren't in the library yet:
    none was found on an official portal Sila reads (pravo.gov.ru, the CIS register). Ukraine's: suspended (410-ФЗ of
    30.12.2015).
-3. **The food embargo is a warning, not a stop** (ПП РФ № 778): its exceptions (seed, pedigree animals, lactose-free
-   dairy for diets, baby-food ingredients) are customs' and the Ministry's to apply. Kept so, on the owner's word:
-   customs decides, Sila warns.
+3. **The food embargo bars the line, the file stays open** (ПП РФ № 778; the owner's answers to the QA findings, RC-01
+   to RC-03): a line of a listed code and a named origin fails the origin check, and the declaration isn't approved
+   past it. Its end is the decree's (lists.ts EMBARGO_TO); past it the bar stands, its extension flagged unchecked.
+   Open: its exceptions (seed, pedigree animals, lactose-free dairy for diets, baby-food ingredients) are customs' and
+   the Ministry's to apply, and Sila has no way yet to record one, so an exempt consignment can't be signed.
 4. **Preliminary information** is shown by road; by sea and air it is the carrier's filing (ст. 11) and the file says
    nothing of it.
 

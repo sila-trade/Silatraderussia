@@ -6,7 +6,7 @@ import { buildApp } from "../src/app";
 import { csrfFor, createSession } from "../src/auth/sessions";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
-import { openRow, sealOldTokens } from "../src/core/sealed";
+import { openRow, sealOldTokens, tokensUnopened, useRowSecret } from "../src/core/sealed";
 import { checkLedger } from "../src/ledger/check";
 import { loadConfig } from "../src/config";
 import { freshDb } from "./db";
@@ -72,6 +72,18 @@ describe("request links sealed at rest", () => {
       expect(openRow("requests", again)).toMatchObject({ token: link.token });
     }
     expect((await checkLedger(pool)).problems.filter((p) => p.kind === "row")).toEqual([]);
+  });
+
+  it("a new APP_SECRET: the one before still opens the links; without it, Sila says so before it reads any", async () => {
+    const row = (await stored("requests")).find((r) => typeof r.data.tokenSealed === "string")!.data;
+    const token = (openRow("requests", row) as { token: string }).token;
+    useRowSecret("n".repeat(40), config.APP_SECRET);
+    expect(openRow("requests", row)).toMatchObject({ token });
+    expect(await tokensUnopened(pool)).toBeUndefined();
+    useRowSecret("n".repeat(40));
+    expect(await tokensUnopened(pool)).toMatch(/APP_SECRET_PREVIOUS/);
+    expect(() => openRow("requests", row)).toThrow(/APP_SECRET_PREVIOUS/);
+    useRowSecret(config.APP_SECRET);
   });
 
   it("a token that isn't text is left as it is, and the sealing ends", async () => {

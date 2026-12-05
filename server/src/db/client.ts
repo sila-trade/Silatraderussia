@@ -24,13 +24,13 @@ export async function connect(url: string, driver: "pg" | "neon", max = 10): Pro
     neonConfig.webSocketConstructor = await proxiedWebSocket();
     // a request waits for a connection a while (the database may be waking), never for ever
     const pool = new NeonPool({ connectionString: url, max, connectionTimeoutMillis: 30_000 }) as unknown as Pool;
-    pool.on("error", dropped);
+    pool.on("error", dropped).on("connect", held);
     const db = drizzleNeon(pool as unknown as NeonPool, { schema }) as unknown as Db;
     return { db, pool, close: () => pool.end() };
   }
   const ssl = /sslmode=(require|verify-full|verify-ca)/.test(url) ? { rejectUnauthorized: true } : undefined;
   const pool = new pg.Pool({ connectionString: url.replace(/[?&]sslmode=[^&]+/, (m) => (m.startsWith("?") ? "?" : "")).replace(/\?$/, ""), max, ssl, application_name: "sila", connectionTimeoutMillis: 30_000 });
-  pool.on("error", dropped);
+  pool.on("error", dropped).on("connect", held);
   const db = drizzlePg(pool, { schema });
   return { db, pool, close: () => pool.end() };
 }
@@ -40,6 +40,9 @@ export async function connect(url: string, driver: "pg" | "neon", max = 10): Pro
  * it and opens a new one on the next query. Without this, the pool's error would stop the server.
  */
 const dropped = (e: Error) => { console.warn(`database: an idle connection closed (${e.message}); the next query opens a new one`); };
+/** A connection lost while in use (tx, snapshot, a lock): its query fails and the pool drops it on release. Without a
+ * listener its error would stop the server (QA AR-01). */
+const held = (c: pg.PoolClient) => c.on("error", (e) => console.warn(`database: a connection in use closed (${e.message})`));
 
 /** Neon over WebSocket, through the HTTPS proxy when one is set (CI and sandboxes). */
 async function proxiedWebSocket(): Promise<typeof WebSocket> {

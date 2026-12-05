@@ -14,7 +14,7 @@ import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } fr
 import { dayStart, fmtDate, fmtMoney, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
 import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, INSTRUMENT, isFoodBy, numbersOf } from "./law";
 import { FTA_PROOF } from "./regulation/fta";
-import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, readsLines } from "./regulation/trigger";
+import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, namesCountry, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
 import { PERIODS } from "./periods";
@@ -1416,16 +1416,24 @@ export function measuresOn(st: Pick<State, "docs"> & Partial<Pick<State, "measur
  * bring them in from the start; the decision on them stays with the body that applies them.
  */
 export function lawConditions(s: Pick<Shipment, "lines" | "mode" | "origin"> & { eta?: string }): Requirement[] {
-  const kw = s.lines.map((l) => lineOf(l.hs)).filter((l): l is TnvedLine => !!l && !l.prohibited.length);
-  const facts = factsOf(s);
   // (and what the importer must hold or do before the goods are imported where no document on the file shows it: the
   // licence, the excise stamps applied for through EGAIS, the marking's registration, the radio approval; manual run 10
   // had wine open, declared and released with no word of either)
   const before = (r: Requirement) => r.stage === "before-import" && !r.doc && (r.kind === "licence" || r.kind === "registration" || r.kind === "approval");
-  return REQUIREMENTS.filter((r) => (r.kind === "prohibition" || before(r)) && readsLines(r.when) && !("prohibited" in r.when) && linesMeeting(r.when, kw, facts).length > 0);
+  return REQUIREMENTS.filter((r) => (r.kind === "prohibition" || before(r)) && readsLines(r.when) && !("prohibited" in r.when) && s.lines.some((l) => lineMeets(r, l, s)));
+}
+/**
+ * Whether a goods line meets a requirement: its tariff line (one the tariff doesn't already bar), with the file's facts
+ * but the line's own origin, the one customs declares for it (ТК ЕАЭС ст. 28; the owner, RC-03), the file's while the
+ * line names none.
+ */
+function lineMeets(r: Requirement, l: Pick<Line, "hs" | "origin">, s: Pick<Shipment, "mode" | "origin"> & { eta?: string }) {
+  const t = l.hs ? lineOf(l.hs) : undefined;
+  return !!t && !t.prohibited.length && meets(r.when, t, factsOf(l.origin ? { ...s, origin: { ...s.origin, country: l.origin } } : s)) === true;
 }
 function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measures">>, s: Shipment): Check[] {
-  const out: Check[] = [], conditions = lawConditions(s);
+  // (a prohibition by the goods' code and origin is a bar, the origin check's: said there, not again as a condition)
+  const out: Check[] = [], conditions = lawConditions(s).filter((r) => !BARS_BY_ORIGIN.includes(r));
   // a ban the deciding body put on these goods: its measure, with its reference; the decision stays the body's
   const bans = measuresOn(st, s).filter((m) => m.action === "ban");
   if (bans.length) {
@@ -1869,8 +1877,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     }
   }
   // 7. origin: the file, the invoice and the certificate of origin name the same country for each line; a preference
-  //    is backed by its document of origin; no goods of an origin the law bars whole (a prohibition on a country's
-  //    goods: none in Russia's requirements today, the embargo naming goods and countries together)
+  //    is backed by its document of origin; no goods of an origin the law bars, whole or by their code (the embargo)
   checks.push(originCheck(st, s, inv));
   { const c = addedCheck(st, s, inv, tr); if (c) checks.push(c); }
   // 8. the exporting country's export declaration, when the file has one, states the goods and value the invoice does
@@ -2254,9 +2261,12 @@ export const land = (cc: string): Bi => COUNTRY[cc] ?? b(cc);
 export const leavesFrom = (s: Shipment): Bi => s.origin.place ?? land(s.origin.from ?? s.origin.country);
 /** A country inside a sentence: "the United Arab Emirates", "Spain". */
 export const landIn = (cc: string): Bi => (["AE", "GB", "US"].includes(cc) ? b(`the ${land(cc).en}`, land(cc).ru) : land(cc));
-/** The origins the law bars outright: the requirements that prohibit every good of named countries (none today: the
- * food embargo, ПП РФ № 778, names the goods as well as the countries, and is a condition on them). */
+/** The origins the law bars outright: the requirements that prohibit every good of named countries (none today). A file
+ * isn't opened with one. */
 const BARRED_ORIGINS = REQUIREMENTS.filter((r) => r.kind === "prohibition" && "country" in r.when).map((r) => ({ r, countries: (r.when as { country: string[] }).country }));
+/** The prohibitions on goods by their code and the country they are of (the food embargo, ПП РФ № 778): the file opens,
+ * and the origin check bars them line by line. */
+const BARS_BY_ORIGIN = REQUIREMENTS.filter((r) => r.kind === "prohibition" && readsLines(r.when) && namesCountry(r.when));
 /** The requirement barring every good of this origin, if one does. */
 export const barredOrigin = (cc?: string) => (cc ? BARRED_ORIGINS.find((x) => x.countries.includes(cc))?.r : undefined);
 /** A list of names in one sentence: the shared list builder (i18n.ts listBi). */
@@ -2519,11 +2529,19 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
   const owed = !coo && s.checklist.some((i) => i.type === "COO" && !i.question && !isAsk(i) && isOpen(i));
   const label = coo || owed ? b("Origin agrees and is certified", "Происхождение совпадает и подтверждено сертификатом") : b("Origin agrees", "Происхождение совпадает");
   const file = originFile(s, inv);
-  const origins = new Set([...file, ...(inv?.lines ?? []), ...(coo?.lines ?? [])].map((l) => l.origin));
-  const barred = BARRED_ORIGINS.find((x) => x.countries.some((c) => origins.has(c)));
-  if (barred) return { key: "origin", label, state: "fail", docs: [],
-    detail: fragment(msg("engine.originCheck.1", { what: { text: barred.r.what }, cite: { text: citeText(barred.r.cite) } })),
-    bars: b("Only a document that states the origin wrongly, corrected by the supplier, lifts it.", "Снять это замечание может только исправленный поставщиком документ о происхождении.") };
+  const stated = [...file, ...(inv?.lines ?? []), ...(coo?.lines ?? [])];
+  const origins = new Set(stated.map((l) => l.origin));
+  // (every good of a barred origin; or goods by their code and their own origin, line by line: the food embargo. The file
+  // stays open, its declaration not approved past the bar: plainError; the owner, RC-01 and RC-03)
+  const barred = BARRED_ORIGINS.find((x) => x.countries.some((c) => origins.has(c)))?.r ?? BARS_BY_ORIGIN.find((r) => stated.some((l) => lineMeets(r, l, s)));
+  if (barred) {
+    const what = { text: barred.what }, cite = { text: citeText(barred.cite) };
+    // (past the day its decree sets, a ban stands until its extension is checked: the owner, RC-02)
+    const detail = !barred.until ? msg("engine.originCheck.1", { what, cite })
+      : msg(declaredOn(s) > barred.until ? "engine.originCheck.unchecked" : "engine.originCheck.until", { what, until: { date: barred.until }, cite });
+    return { key: "origin", label, state: "fail", docs: [], detail: fragment(detail),
+      bars: b("Only a document that states the origin wrongly, corrected by the supplier, lifts it.", "Снять это замечание может только исправленный поставщиком документ о происхождении.") };
+  }
   if (!inv || owed) return { key: "origin", label, state: "pending", docs: [],
     detail: originWaitWords(s, !inv, owed) };
   const diffs = originDiffs(file, inv, coo);

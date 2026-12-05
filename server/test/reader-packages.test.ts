@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { packageKindOf } from "@core/catalog";
 import { prefill } from "../src/reader/fields";
-import { amountIn, readRows } from "../src/reader/rules";
+import { amountIn, decimalsIn, readRows } from "../src/reader/rules";
 import type { TextLine } from "../src/reader/text";
 
 // What a packing list says the packages are and how they are marked: the declaration's "number and kind of packages"
@@ -100,5 +100,11 @@ describe("the kind of packages", () => {
   });
   it("a scan's figures as an OCR misreads them: an O for a zero, an l for a one", () => {
     expect([amountIn("3,2O0"), amountIn("1O,000 kg"), amountIn("4l,920"), amountIn("10 Oct"), amountIn("2,010")]).toEqual([3200, 10000, 41920, 10, 2010]);
+  });
+  it("a decimal comma after more figures than a thousands group holds; one group alone, as the document writes its decimals", () => {
+    // (a Russian CMR's "10310,840 KG", and a packing list's "162,840": 10 310,84 kg and 162,84 kg, M144's, 2 December)
+    expect([amountIn("10310,840 KG"), amountIn("0,500"), amountIn("1,250,000"), amountIn("5.795,10"), amountIn("12345,6")]).toEqual([10310.84, 0.5, 1250000, 5795.1, 12345.6]);
+    expect([decimalsIn("Итого 5.795,10"), decimalsIn("Total 24,400.00"), decimalsIn("толщина 0,9 мм"), decimalsIn("BGH-1.6 обогреватель, стенка 0,5 мм"), decimalsIn("BGH-1.6 heater, 0,5 mm"), decimalsIn("162,840")])
+      .toEqual([",", ".", ",", ",", undefined, undefined]);
   });
 });

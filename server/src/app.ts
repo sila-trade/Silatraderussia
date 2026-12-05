@@ -77,7 +77,7 @@ export async function buildApp(config: Config, pool: Pool, bus = new Bus(), dcsa
   // the key files are kept under (core/blobs.ts)
   useFilesKey(config);
   // and the key a request link's token is sealed under where it is stored (core/sealed.ts)
-  useRowSecret(config.APP_SECRET);
+  useRowSecret(config.APP_SECRET, config.APP_SECRET_PREVIOUS);
   const app = Fastify({
     // a request is logged by its method, its path and the names of its query values, never the values: links,
     // invitations and resets carry their one-time tokens there

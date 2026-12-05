@@ -89,7 +89,7 @@ if __name__ == "__main__":
         cov = [c for c in codes if any(c.startswith(h) for h in heads)]
         for c in cov: marks[c].add(n)
         stats[name] = len(cov); lists[name] = heads
-    # the embargo on food from the countries named (ПП РФ от 07.08.2014 № 778, по 31.12.2026): read by country, not marked
+    # the embargo on food from the countries named (ПП РФ от 07.08.2014 № 778; its end, lists.ts EMBARGO_TO): read by country, not marked
     # (a code of the list's first wording that today's tariff no longer has is left out: its goods are under the codes
     # that replaced it, which the list names too)
     lists["embargo"] = sorted({r["code"] for r in live(L.rows(prov("ru-pp-778-2014", "A1"), "Наименование товара"))

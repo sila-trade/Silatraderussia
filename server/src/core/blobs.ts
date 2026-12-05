@@ -28,13 +28,15 @@ export const parseFilesKey = (s: string) => {
 
 /**
  * The key files are kept under: FILES_KEY, or one derived from APP_SECRET. A key used before (FILES_KEY_PREVIOUS) still
- * opens what it wrapped, until rewrapFiles has moved those files to the current one.
+ * opens what it wrapped, until rewrapFiles has moved those files to the current one; so does the key derived from the
+ * APP_SECRET before a rotation (APP_SECRET_PREVIOUS: QA AR-02, a new APP_SECRET no longer locks every file away).
  */
-export function useFilesKey(c: { FILES_KEY?: string; FILES_KEY_PREVIOUS?: string; APP_SECRET: string }) {
-  const derived = Buffer.from(hkdfSync("sha256", Buffer.from(c.APP_SECRET), Buffer.alloc(0), Buffer.from("sila:files"), 32));
+export function useFilesKey(c: { FILES_KEY?: string; FILES_KEY_PREVIOUS?: string; APP_SECRET: string; APP_SECRET_PREVIOUS?: string }) {
+  const derive = (s: string) => Buffer.from(hkdfSync("sha256", Buffer.from(s), Buffer.alloc(0), Buffer.from("sila:files"), 32));
+  const derived = derive(c.APP_SECRET);
   current = kekOf(c.FILES_KEY ? parseFilesKey(c.FILES_KEY) : derived);
   known.clear();
-  for (const k of [current.key, derived, ...(c.FILES_KEY_PREVIOUS ? [parseFilesKey(c.FILES_KEY_PREVIOUS)] : [])]) known.set(kekOf(k).id, k);
+  for (const k of [current.key, derived, ...(c.APP_SECRET_PREVIOUS ? [derive(c.APP_SECRET_PREVIOUS)] : []), ...(c.FILES_KEY_PREVIOUS ? [parseFilesKey(c.FILES_KEY_PREVIOUS)] : [])]) known.set(kekOf(k).id, k);
 }
 
 const need = () => { if (!current) throw new Error("the files key isn't set (useFilesKey)"); return current; };

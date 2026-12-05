@@ -49,7 +49,10 @@ def parse(path):
             name = [w["text"] for w in ws if w["x0"] < unitL]
             unit = [w["text"] for w in ws if unitL <= w["x0"] < rateL]
             rate = [w["text"] for w in ws if w["x0"] >= rateL]
-            notes = [s["text"] for s in r["sup"]]
+            # a unit's power set above the line ("м" and a small "2": square metres) is the unit's, not a note (QA RF-01)
+            power = [s for s in r["sup"] if unitL <= s["x0"] < rateL and s["text"] in ("2", "3") and unit and unit[-1].endswith("м")]
+            if power: unit[-1] += {"2": "²", "3": "³"}[power[0]["text"]]
+            notes = [s["text"] for s in r["sup"] if s not in power]
             if code:
                 cur = {"code": "".join(code), "name": " ".join(name), "unit": " ".join(unit), "rate": " ".join(rate), "notes": notes, "page": page.page_number}
                 out.append(cur)

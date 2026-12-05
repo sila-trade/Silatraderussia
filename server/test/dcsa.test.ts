@@ -18,6 +18,7 @@ import { drainTransfers } from "../src/dcsa/worker";
 import pintSpec from "../src/dcsa/spec/ebl-pint-3.0.0.json" with { type: "json" };
 import { freshDb } from "./db";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { onePage } from "./one-page";
 
 describe("DCSA schemas", () => {
   it("compile from the published specs and tell what's wrong", () => {
@@ -72,7 +73,7 @@ const PLATFORM = "SILA", WAVE = "WAVE", TOKEN = "wave-calls-sila-with-this-key",
 const quiet = { info: () => {}, warn: () => {} };
 const seat: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: "gorizont", person: "p-sokolova" } };
 const example = (pintSpec as any).paths["/v3/envelopes"].post.requestBody.content["application/json"].examples.regularSTDExample.value.transportDocument;
-const pdf = Buffer.concat([Buffer.from("%PDF-1.7\n"), Buffer.from("the carrier's visualisation of the eBL\n")]);
+const pdf = onePage("the carrier's visualisation of the eBL");
 
 async function rsaSigner(): Promise<Signer> {
   const { privateKey } = await generateKeyPair("RS256", { extractable: true, modulusLength: 2048 });
@@ -162,7 +163,7 @@ describe("eBLs between platforms (DCSA PINT 3.0)", () => {
   });
 
   it("counts a document as here only when this platform delivered it, not because its bytes are on Sila", async () => {
-    const other = Buffer.from("%PDF-1.7\n% another company's file\n%%EOF\n");
+    const other = onePage("another company's file");
     await pool.query("insert into blobs (sha256, size, mime, created_by) values ($1, $2, 'application/pdf', 'gorizont') on conflict do nothing", [sha256(other), other.length]);
     const manifest = { transportDocumentChecksum: tdSum, lastEnvelopeTransferChainEntrySignedContentChecksum: sha256(e1), eBLVisualisationByCarrier: { name: "bl.pdf", size: other.length, mediaType: "application/pdf", documentChecksum: sha256(other) } };
     const r = await call("POST", "/envelopes", { transportDocument: td, envelopeManifestSignedContent: await wave.sign(manifest), envelopeTransferChain: [e1] });

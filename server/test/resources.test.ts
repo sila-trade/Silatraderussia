@@ -16,6 +16,7 @@ import { pdfExpands } from "../src/lib/scan";
 import { opsStatus } from "../src/ops/status";
 import { browsers } from "./browser";
 import { freshDb, lastSignCode } from "./db";
+import { onePage } from "./one-page";
 
 // What one caller can make the server hold: no file that takes the memory to read, nothing read before its sender is
 // known, and limits well above any real day's work.
@@ -67,7 +68,7 @@ describe("what one caller can make the server hold", () => {
     const was = app; app = await buildApp(tight, pool);
     try {
       const s = new Browser(); s.link = "t-0412";
-      const r = await s.call("POST", "/api/blobs", Buffer.from("%PDF-1.7\n% plain\n%%EOF\n"), { "content-type": "application/pdf" });
+      const r = await s.call("POST", "/api/blobs", onePage("plain"), { "content-type": "application/pdf" });
       expect([r.statusCode, r.json().error]).toEqual([507, "storage_full"]);
     } finally { await app.close(); app = was; }
     const full = (await opsStatus(pool, tight, jobs)).checks.find((c) => c.name === "storage")!;
@@ -78,7 +79,7 @@ describe("what one caller can make the server hold", () => {
     expect(open.ok).toBe(true);
     expect(open.detail.en).toMatch(/^\d+ MB; uploads \d+ MB in \d+ files; the plan's limit isn't set/);
     const s = new Browser(); s.link = "t-0412";
-    expect((await s.call("POST", "/api/blobs", Buffer.from("%PDF-1.7\n% plain\n%%EOF\n"), { "content-type": "application/pdf" })).statusCode).toBe(201);
+    expect((await s.call("POST", "/api/blobs", onePage("plain"), { "content-type": "application/pdf" })).statusCode).toBe(201);
   });
 
   it("holds two of the largest uploads at once while they come in, and has the next wait a moment", async () => {
@@ -95,7 +96,7 @@ describe("what one caller can make the server hold", () => {
     });
     const coming = [await slow(), await slow()];
     await new Promise((r) => setTimeout(r, 500));
-    const pdf = Buffer.from("%PDF-1.7\n% one more\n%%EOF\n");
+    const pdf = onePage("one more");
     const busy = await s.call("POST", "/api/blobs", pdf, { "content-type": "application/pdf" });
     expect([busy.statusCode, busy.json().error]).toEqual([503, "busy"]);
     // and photos joined into a PDF, held in the same room meanwhile

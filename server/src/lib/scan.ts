@@ -1,5 +1,6 @@
 import net from "node:net";
 import zlib from "node:zlib";
+import { EncryptedPDFError, PDFDocument } from "pdf-lib";
 import { pngTooBig, sniff } from "./sniff";
 
 // What an upload may carry. A trade document is a page to read: a PDF that runs code (JavaScript), starts a program
@@ -169,8 +170,23 @@ function inflatedSize(data: Buffer, stop: number): Promise<number> {
   });
 }
 
-/** Why a file isn't kept: a type Sila doesn't take, a PDF that does something, or what the antivirus says. */
-export type Refusal = { code: "unsupported_file" | "active_content" | "too_complex" | "image_too_large" | "infected" | "scan_unavailable"; status: number; message: string; signature?: string };
+/**
+ * Why a PDF opens as no document: protected by a password, damaged, or without a page; nothing when it opens. Read
+ * after the checks on its cost, so a bomb is never parsed (QA RD-12: such a file was kept, and failed only when read).
+ */
+export async function pdfUnopened(bytes: Buffer): Promise<string | undefined> {
+  try {
+    if ((await PDFDocument.load(bytes, { updateMetadata: false })).getPageCount() > 0) return undefined;
+    return "The PDF has no pages. Save the document as a PDF again and upload that.";
+  } catch (e) {
+    // (one whose objects are encrypted too may fail to parse before it says it is protected)
+    return e instanceof EncryptedPDFError || /\/Encrypt\b/.test(bytes.toString("latin1")) ? "The PDF is protected by a password. Save it without one (print to PDF) and upload that."
+      : "The PDF is damaged and can't be opened. Save the document as a PDF again and upload that.";
+  }
+}
+
+/** Why a file isn't kept: a type Sila doesn't take, a PDF that does something or opens as no document, or what the antivirus says. */
+export type Refusal = { code: "unsupported_file" | "active_content" | "too_complex" | "unreadable_pdf" | "image_too_large" | "infected" | "scan_unavailable"; status: number; message: string; signature?: string };
 
 /**
  * Whether a file may be kept, wherever it comes from (an upload, a partner platform's eBL, a carrier's issuance): what
@@ -184,6 +200,8 @@ export async function admissible(bytes: Buffer, clamav?: string): Promise<{ ok: 
     const active = await activePdf(bytes);
     if (active.length) return { ok: false, code: "active_content", status: 422, message: `The PDF carries ${active.join(", ")}. Save it as a plain PDF (print to PDF) and upload that.` };
     if (await pdfTooComplex(bytes)) return { ok: false, code: "too_complex", status: 422, message: "The PDF can't be read safely. Save it as a plain PDF (print to PDF) and upload that." };
+    const why = await pdfUnopened(bytes);
+    if (why) return { ok: false, code: "unreadable_pdf", status: 422, message: why };
   }
   if (mime === "image/png" && pngTooBig(bytes)) return { ok: false, code: "image_too_large", status: 422, message: "This image is too large to take. Save it as a JPEG, or smaller." };
   if (clamav) {

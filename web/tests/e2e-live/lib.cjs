@@ -14,7 +14,7 @@ const fs = require("fs"); const path = require("path"); const { chromium } = req
 const B = process.env.BASE || "http://localhost:8080", OUT = path.resolve(__dirname, "out");
 // PHONE=1: every person works on a phone's screen instead of a laptop's (Sila's staff at their desks)
 const LAPTOP = { width: 1360, height: 900 }, SCREEN = process.env.PHONE ? { width: 390, height: 844 } : LAPTOP;
-const PDF = (tag) => Buffer.from(`%PDF-1.7\n% ${tag}\n1 0 obj << /Type /Catalog >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`);
+const PDF = (tag) => Buffer.from(`%PDF-1.7\n% ${tag}\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n`);
 
 /**
  * Keycloak's sign-in page (docs/adr/0015), in Sila's look: the address (filled in when Sila sent one), the password,

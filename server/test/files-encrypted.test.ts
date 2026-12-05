@@ -97,4 +97,18 @@ describe("files kept encrypted", () => {
     await pool.query("update blobs set key = $2 where sha256 = $1", [h, after]);
     await expect(readBlob(pool, h)).rejects.toThrow(/doesn't hold/);
   });
+
+  it("a new APP_SECRET, the old one given as the previous, still opens every file and moves them over (QA AR-02)", async () => {
+    // (the test before leaves a file under a key Sila no longer holds, which rewrapping would stop at)
+    await pool.query("truncate blobs cascade");
+    useFilesKey({ APP_SECRET: SECRET });
+    const plain = Buffer.from("%PDF-1.7\nunder the old secret\n");
+    const h = sha(plain);
+    await storeBlob(pool, h, plain, "application/pdf", "user:a");
+    useFilesKey({ APP_SECRET: "z".repeat(40), APP_SECRET_PREVIOUS: SECRET });
+    expect((await readBlob(pool, h))!.bytes.equals(plain)).toBe(true);
+    while (await rewrapFiles(pool) > 0);
+    useFilesKey({ APP_SECRET: "z".repeat(40) });
+    expect((await readBlob(pool, h))!.bytes.equals(plain)).toBe(true);
+  });
 });

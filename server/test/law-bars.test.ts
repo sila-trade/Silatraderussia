@@ -1,6 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { runChecks } from "@core/engine";
+import { plainError, runChecks } from "@core/engine";
+import { EMBARGO_TO } from "@core/regulation/lists";
+import fs from "node:fs";
+import path from "node:path";
 import { planFor } from "@core/plan";
 import { signalsOf } from "@core/signals";
 import { viewFor } from "@core/view";
@@ -39,11 +42,31 @@ describe("the bans and restrictions of the EAEU's single list", () => {
 });
 
 describe("the food embargo", () => {
-  it("stands as a condition on food of an origin it names, naming the decree; food of another origin carries none", () => {
-    const eu = check(open(["0201300004"], "DE"), "conditions")!;
-    expect(eu.state).toBe("warn");
-    expect(eu.detail.ru).toMatch(/Постановление Правительства № 778/);
-    expect(check(open(["0201300004"], "BR"), "conditions")).toBeUndefined();
+  it("bars a line by its code and its own origin: the file opens, the origin check fails and holds the signing, to the decree's day and past it", () => {
+    // Dutch Emmental: the file opens (Sila doesn't refuse the work), its origin check bars it, naming the decree and its day
+    const nl = open(["0406901300"], "NL");
+    const c = check(nl, "origin")!;
+    expect([c.state, plainError(c), !!check(nl, "conditions")?.detail.ru?.includes("№ 778")]).toEqual(["fail", true, false]);
+    expect(c.detail.ru).toMatch(/Постановление Правительства № 778/);
+    expect(c.detail.ru).not.toMatch(/продление не сверено/);
+    // a line's own origin decides, not the file's country: a Chinese file with a Dutch cheese line, and a German file of fans
+    // with Swiss cheese
+    const cn = open(["0406901300", "8414510000"], "CN");
+    file(cn).lines[0]!.origin = "NL";
+    expect(check(cn, "origin")?.state).toBe("fail");
+    const de = open(["8414510000", "0406901300"], "DE");
+    file(de).lines[1]!.origin = "CH";
+    expect(check(de, "origin")?.state).not.toBe("fail");
+    expect(check(open(["0201300004"], "BR"), "origin")?.state).not.toBe("fail");
+    // arriving after the old end, 31 December 2026, still barred; past the decree's day, still barred, the extension unchecked
+    file(nl).eta = "2027-01-20T09:00:00.000Z";
+    expect(check(nl, "origin")?.state).toBe("fail");
+    file(nl).eta = "2029-02-01T09:00:00.000Z";
+    expect(check(nl, "origin")?.detail.ru).toMatch(/продление не сверено/);
+    // the day is the decree's, as the corpus holds its wording
+    const law = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-pp-778-2014.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
+    const d1 = law.provisions.find((p) => p.id === "D1")!.text.ru;
+    expect(d1).toContain(`по ${new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(EMBARGO_TO))}`);
   });
 });
 

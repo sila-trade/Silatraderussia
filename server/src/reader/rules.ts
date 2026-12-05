@@ -675,6 +675,21 @@ export function dateIn(text: string): Parsed | undefined {
   }
   return undefined;
 }
+/**
+ * How the document being read writes its decimals, where its own figures say: a comma ("5.795,10"; more figures like
+ * "0,9" than like "3.5") or a point ("24,400.00"; more like "3.5"); as many of each, a Russian text's comma (model
+ * names, "BGH-1.6", print points in Russian packing lists too); unsaid otherwise. Set for one reading (readLines, which
+ * runs through without waiting, so no other reading sees it).
+ */
+let decimals: "," | "." | undefined;
+export function decimalsIn(text: string): "," | "." | undefined {
+  const grouped = /\d\.\d{3},\d/.test(text), groupedPoint = /\d,\d{3}\.\d/.test(text);
+  if (grouped !== groupedPoint) return grouped ? "," : ".";
+  const n = (re: RegExp) => text.match(re)?.length ?? 0;
+  const comma = n(/(?<![\d.,])\d+,\d{1,2}(?![\d.,])/g), point = n(/(?<![\d.,])\d+\.\d{1,2}(?![\d.,])/g);
+  if (comma !== point) return comma > point ? "," : ".";
+  return comma && n(/[А-Яа-яЁё]/g) > n(/[A-Za-z]/g) ? "," : undefined;
+}
 /** An amount as printed: "24,400.00", "15.960,50", "80 040". */
 /** A weight in kilograms: a figure printed in tonnes ("5,000.000 t", "5,000 MT", "metric tonnes") is a thousand each. */
 export function kgIn(s: string): number | undefined {
@@ -689,7 +704,10 @@ export function amountIn(s: string): number | undefined {
   let x = m[0].replace(/[   ]/g, "");
   const dot = x.lastIndexOf("."), comma = x.lastIndexOf(",");
   if (dot >= 0 && comma >= 0) x = dot > comma ? x.replace(/,/g, "") : x.replace(/\./g, "").replace(",", ".");
-  else if (comma >= 0) x = /,\d{3}$/.test(x) && !/^-?0,/.test(x) ? x.replace(/,/g, "") : x.replace(",", ".");
+  // a comma groups thousands only where every group before it is one ("2,010", "1,250,000"); after five figures it is the
+  // decimal one, as a Russian CMR prints a weight ("10310,840 KG" is 10 310,84 kg: QA RD-04); one group alone ("162,840")
+  // is read as the document writes its decimals elsewhere
+  else if (comma >= 0) x = /^-?[1-9]\d{0,2}(?:,\d{3})+$/.test(x) && !(decimals === "," && /^-?\d{1,3},\d{3}$/.test(x)) ? x.replace(/,/g, "") : x.replace(",", ".");
   else if (/\.\d{3}$/.test(x) && (x.match(/\./g) ?? []).length > 1) x = x.replace(/\./g, "");
   const n = Number(x);
   return Number.isFinite(n) ? n : undefined;
@@ -1234,6 +1252,10 @@ export async function textLinesOf(bytes: Buffer, ocr?: OcrConfig, fetcher?: type
 
 /** What a document of the type states, read by the rules from its text's lines (a PDF's own, or the OCR's). */
 export function readLines(type: DocType, lines: TextLine[]): Reading {
+  decimals = decimalsIn(lines.map((l) => l.text).join("\n"));
+  try { return readLinesAsWritten(type, lines); } finally { decimals = undefined; }
+}
+function readLinesAsWritten(type: DocType, lines: TextLine[]): Reading {
   // a type with no form of its own (a delivery order, a release note): its number and date, as any paper prints them
   const kind = entryKind(type) ?? "paper", generic = !entryKind(type);
   // (what the type states beyond its kind's usual fields, read where asked: a transfer's account, a delivery order's free time)

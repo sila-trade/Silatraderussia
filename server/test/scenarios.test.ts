@@ -37,7 +37,7 @@ const SCENARIOS: Scenario[] = [
   { name: "sea, open account, eBL, CIF", d: { mode: "sea", country: "CN", incoterm: "CIF Saint Petersburg", codes: [LAMPS], payment: "open", billKind: "ebl" } },
   { name: "sea, advance, paper bill, EXW, importer's forwarder, food", d: { mode: "sea", country: "IN", incoterm: "EXW Mundra", codes: [RICE], payment: "advance", billKind: "paper", forwarder: "severput" } },
   { name: "air, open account, CPT, conformity goods", d: { mode: "air", country: "CN", incoterm: "CPT Moscow", codes: [LAMPS], payment: "open" } },
-  { name: "air, letter of credit, FCA, importer's forwarder, food", d: { mode: "air", country: "NO", incoterm: "FCA Oslo", codes: [SALMON], payment: "lc", forwarder: "severput" } },
+  { name: "air, letter of credit, FCA, importer's forwarder, food", d: { mode: "air", country: "FO", incoterm: "FCA Torshavn", codes: [SALMON], payment: "lc", forwarder: "severput" } },
   { name: "land, documents against payment, DAP, CIS free-trade origin food", d: { mode: "land", country: "SA", incoterm: "DAP Pogranichny", codes: [RICE], payment: "cad", collection: "dp", post: "pogranichny" } },
   { name: "land, advance, EXW, CIS free-trade origin", d: { mode: "land", country: "SA", incoterm: "EXW Riyadh", codes: [TYRES], payment: "advance", post: "pogranichny", forwarder: "severput" } },
 ];

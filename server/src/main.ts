@@ -20,7 +20,7 @@ import { sweepRateLimits } from "./auth/ratelimit";
 import { sweepSessions } from "./auth/sessions";
 import { sweepSignatures } from "./auth/signing";
 import { rewrapFiles, sealOldFiles, sweepBlobs, useFilesKey } from "./core/blobs";
-import { sealOldTokens, useRowSecret } from "./core/sealed";
+import { sealOldTokens, tokensUnopened, useRowSecret } from "./core/sealed";
 import { anchoringFrom, anchorPending } from "./ledger/anchor";
 import { chainFrom, chainRound, recordRound, recordsFrom } from "./chain/chain";
 import { buildBatch } from "./ledger/batch";
@@ -52,10 +52,12 @@ if (sandboxOn(config)) setEnv({ sandbox: true });
 if (config.EBL === "off") setEnv({ ebl: false });
 loadTariffFile(tariffPath(config.TARIFF_FILE));
 useFilesKey(config);
-useRowSecret(config.APP_SECRET);
+useRowSecret(config.APP_SECRET, config.APP_SECRET_PREVIOUS);
 const { db, pool, close } = await connect(config.DATABASE_URL, config.DB_DRIVER, config.DB_POOL);
 if (process.env.MIGRATE_ON_START !== "false") await migrate(db, config.DB_DRIVER);
 await ensureGenesis(pool);
+// a new APP_SECRET without the one before: said now, before any link is read (core/sealed.ts)
+{ const why = await tokensUnopened(pool); if (why) { console.error(`Sila can't start: ${why}`); process.exit(1); } }
 // the tariff the rules read is the active version in the reference tables too
 const tariff = await importTariff(pool, tariffPath(config.TARIFF_FILE));
 if (tariff.imported) console.log(`tariff version ${tariff.id} imported and active: ${tariff.lines} lines (${tariff.checksum.slice(0, 12)})`);

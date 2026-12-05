@@ -7,8 +7,26 @@ import type { Q } from "../db/q";
 // token's hash stays a column for looking a link up (rows.ts).
 
 const IN = new Set(["requests", "mails"]);
-let secret: string | null = null;
-export const useRowSecret = (s: string) => { secret = s; };
+let secret: string | null = null, previous: string | undefined;
+/** The secret tokens are sealed under, and the one before a rotation (APP_SECRET_PREVIOUS), which still opens them. */
+export const useRowSecret = (s: string, before?: string) => { secret = s; previous = before; };
+// shortcut: a token sealed under the previous secret is sealed again only when its row is next written; keep
+// APP_SECRET_PREVIOUS set until the links made before the rotation have expired
+const UNOPENED = "a stored link token opens under neither APP_SECRET nor APP_SECRET_PREVIOUS: set APP_SECRET_PREVIOUS to the APP_SECRET it was sealed under";
+const opened = (sealed: string) => {
+  for (const s of [secret!, previous]) if (s) try { return open(s, "link-token", sealed); } catch { /* the next key */ }
+  // never read without it: the row would be written back with no token, and the link and its ledger digest lost
+  throw new Error(UNOPENED);
+};
+/** Startup: every stored token opens, or the reason it doesn't (QA AR-02: a new APP_SECRET is said, not a crash later). */
+export async function tokensUnopened(pool: Q): Promise<string | undefined> {
+  if (!secret) return undefined;
+  for (const table of IN) {
+    const rows = (await pool.query<{ t: string }>(`select data->>'tokenSealed' as t from ${table} where jsonb_typeof(data->'tokenSealed') = 'string'`)).rows;
+    for (const r of rows) try { opened(r.t); } catch { return `${UNOPENED} (${table})`; }
+  }
+  return undefined;
+}
 
 type Row = Record<string, unknown>;
 
@@ -25,7 +43,7 @@ export function openRow<T>(table: string, data: T): T {
   const r = data as Row | undefined;
   if (!secret || !IN.has(table) || !r || typeof r.tokenSealed !== "string") return data;
   const { tokenSealed, ...rest } = r;
-  return { ...rest, token: open(secret, "link-token", tokenSealed as string) } as T;
+  return { ...rest, token: opened(tokenSealed as string) } as T;
 }
 
 /**

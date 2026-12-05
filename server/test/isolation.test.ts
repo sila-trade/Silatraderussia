@@ -55,7 +55,7 @@ describe("what each person reads", () => {
       if (ws !== "customs") for (const a of st.audit) expect(a.org, `${who}: an audit entry`).toBe(p.org);
       // another company's people's addresses only where it works with the viewer: on its shipments, or under an
       // appointment; never a government body's officers
-      const partners = new Set([...st.shipments.flatMap((s) => [s.importer, s.exporter, s.forwarder, s.agent, s.broker, s.line, s.awaitingBroker]), ...st.mandates.flatMap((m) => [m.importer, m.broker])]);
+      const partners = new Set([...st.shipments.flatMap((s) => [s.importer, s.exporter, s.forwarder, s.agent, s.broker, s.line, s.awaitingBroker]), ...st.mandates.flatMap((m) => [m.importer, m.broker]), ...(st.orgs[p.org]?.partners ?? [])]);
       for (const x of Object.values(st.people)) if (x.org !== p.org && x.email) {
         expect(partners.has(x.org), `${who} reads ${x.id}'s e-mail`).toBe(true);
         expect(["customs", "agency", "operator"].includes(st.orgs[x.org]?.kind), `${who} reads officer ${x.id}'s e-mail`).toBe(false);

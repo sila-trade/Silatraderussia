@@ -21,13 +21,14 @@ import { rulesCoo } from "./coo";
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gorizont", person: "p-sokolova" }, supplier = { org: "ningbo", person: "p-chen" };
-const SALMON = { mode: "sea" as const, country: "ES", from: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", codes: ["0303110000"], payment: "open" as const, billKind: "swb" as const };
+// (Faroese salmon: an origin the food embargo doesn't name, law-bars.test.ts)
+const SALMON = { mode: "sea" as const, country: "FO", from: "SA", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Big Port of Saint Petersburg", codes: ["0303110000"], payment: "open" as const, billKind: "swb" as const };
 let st: State;
 // the broker takes on the shipment its client asked it to clear
 const take = (id: string) => { const s = st.shipments.find((x) => x.id === id)!; if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, { org: s.awaitingBroker, person: Object.values(st.people).find((p) => p.org === s.awaitingBroker && !p.left)!.id }, id); return id; };
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const seat = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org)!.id });
-const line = { desc: { en: "Sockeye salmon (red salmon), frozen" }, hs: "0303110000", qty: 2000, unit: "kg", unitPrice: 10, value: 20000, origin: "ES", packages: 200, netKg: 2000, grossKg: 2160 };
+const line = { desc: { en: "Sockeye salmon (red salmon), frozen" }, hs: "0303110000", qty: 2000, unit: "kg", unitPrice: 10, value: 20000, origin: "FO", packages: 200, netKg: 2000, grossKg: 2160 };
 const askCoo = (id: string) => rulesCoo(st, id);
 const send = (id: string, type: string, entered: Record<string, unknown>) => {
   const it = file(id).checklist.find((i) => i.type === type)!;
@@ -132,6 +133,6 @@ describe("when a file reaches customs and the agencies", () => {
     expect(originClaim(st, file(id))).toBeUndefined();
     const origin = file(id).checks.find((c) => c.key === "origin")!;
     expect(origin.state).toBe("pass");
-    expect(origin.detail?.en).toMatch(/Spain on the file, the invoice and the certificate .*shipped from Saudi Arabia/);
+    expect(origin.detail?.en).toMatch(/Faroe Islands on the file, the invoice and the certificate .*shipped from Saudi Arabia/);
   });
 });
