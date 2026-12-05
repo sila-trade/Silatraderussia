@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { plainError, runChecks } from "@core/engine";
-import { EMBARGO_TO, UNFRIENDLY } from "@core/regulation/lists";
+import { EMBARGO_TO, UNFRIENDLY_COUNTRIES } from "@core/regulation/lists";
 import fs from "node:fs";
 import path from "node:path";
 import { planFor } from "@core/plan";
@@ -86,8 +86,8 @@ describe("a payment through the banks of a country on Распоряжение �
     const law = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-rp-430-2022.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
     const a1 = law.provisions.find((p) => p.id === "A1")!.text.ru;
     for (const name of ["Австралия", "Великобритания", "Государства - члены Европейского союза", "Республика Корея", "Сингапур", "Соединенные Штаты Америки", "Тайвань (Китай)", "Япония"]) expect(a1).toContain(name);
-    expect(UNFRIENDLY).toEqual(expect.arrayContaining(["AU", "GB", "DE", "KR", "SG", "US", "TW", "JP", "CH", "UA"]));
-    expect(UNFRIENDLY).not.toContain("CN");
+    expect(UNFRIENDLY_COUNTRIES).toEqual(expect.arrayContaining(["AU", "GB", "DE", "KR", "SG", "US", "TW", "JP", "CH", "UA"]));
+    expect(UNFRIENDLY_COUNTRIES).not.toContain("CN");
   });
 });
 

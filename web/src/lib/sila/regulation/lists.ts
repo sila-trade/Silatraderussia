@@ -28,7 +28,7 @@ export const EMBARGO_COUNTRIES = ["US", "CA", "AU", "NO", "UA", "AL", "ME", "IS"
  * Kingdom with the Crown's dependencies (Guernsey, Jersey, the Isle of Man) and its overseas territories, as the list says.
  * Paying their suppliers isn't barred: a payment through their banks carries a sanctions risk, the banks' to weigh (CW-08).
  */
-export const UNFRIENDLY = ["AU", "AL", "AD", "BS", "GB", "GG", "JE", "IM", "AI", "BM", "IO", "VG", "KY", "FK", "GI", "MS", "PN", "SH", "TC", "GS",
+export const UNFRIENDLY_COUNTRIES = ["AU", "AL", "AD", "BS", "GB", "GG", "JE", "IM", "AI", "BM", "IO", "VG", "KY", "FK", "GI", "MS", "PN", "SH", "TC", "GS",
   ...EU, "IS", "CA", "LI", "FM", "MC", "NZ", "NO", "KR", "SM", "MK", "SG", "US", "TW", "UA", "ME", "CH", "JP"];
 /** The embargo's last day: «по 31 декабря 2028 г.», ПП № 778 п. 1 in its wording from 18.11.2026 (the corpus'
  * ru-pp-778-2014 D1; a test reads it there). Past it the ban stands, flagged until a decree extending it is checked. */

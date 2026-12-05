@@ -19,7 +19,7 @@ import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
 import { PERIODS } from "./periods";
 import { VET_POSTS } from "./desk";
-import { LIVE_ANIMALS, UNFRIENDLY, VEHICLES } from "./regulation/lists";
+import { LIVE_ANIMALS, UNFRIENDLY_COUNTRIES, VEHICLES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
@@ -1555,7 +1555,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     Распоряжение № 430-р: not barred, the banks decide; the file says the sanctions risk (CW-08)
   {
     const c = throughBanks(s) ? st.orgs[s.sellerBank ?? ""]?.country ?? st.orgs[s.exporter]?.country : undefined;
-    if (c && UNFRIENDLY.includes(c)) checks.push({ key: "banks", label: b("Payment through the banks", "Оплата через банки"), state: "warn", docs: [],
+    if (c && UNFRIENDLY_COUNTRIES.includes(c)) checks.push({ key: "banks", label: b("Payment through the banks", "Оплата через банки"), state: "warn", docs: [],
       detail: renderBi(msg("engine.banks.unfriendly", { country: { text: COUNTRY[c] ?? b(c) } })) });
   }
   // 3. invoice arithmetic: each invoice adds up on its own (a transport document covering several invoices: each of them),
