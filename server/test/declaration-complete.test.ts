@@ -131,6 +131,8 @@ describe("box 44", () => {
     expect(extra.map((d) => [d.ID, d.TypeCode])).toEqual(expect.arrayContaining([["TGS-26-11402", "04021"], ["ЕАЭС N RU Д-TR.РА01.В.58945/26", undefined]]));
     // (the presentation sign after the code, once its source is in: a fixture sign here, the real one needs the Порядок's current text)
     expect(box44(st, file(ID), () => "1")[0].line.ru).toBe("04021/1 MSE/EX/26/0457 ОТ 25.09.2026");
+    // (the data are a placeholder, for reference: never said to be what a customs system takes in, DT-03)
+    expect(wcoDataset(st, file(ID)).notice).toMatch(/^Reference data only: not the FCS electronic declaration format/);
   });
 });
 

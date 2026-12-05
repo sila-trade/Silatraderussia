@@ -11,8 +11,9 @@ import { REC20 } from "./units";
 /**
  * A file as a goods declaration for import, laid out on the WCO Data Model (the classes customs systems built on it
  * share: Declaration, GoodsShipment, Consignment, GovernmentAgencyGoodsItem, Commodity, Origin, AdditionalDocument).
- * It is what a customs system would take in instead of the broker retyping the file; Sila's own evidence (each
- * document's fingerprint and the checks) travels alongside. Nothing in it is filed: the broker still files in the customs system.
+ * A placeholder, for reference: not the FCS electronic declaration format, and no customs system takes it in (the owner,
+ * DT-03: its declarant, document and unit codes aren't the Union's classifiers). Sila's own evidence (each document's
+ * fingerprint and the checks) travels alongside. Nothing in it is filed: the broker still files in the customs system.
  */
 
 /** UN/ECE Recommendation 19 transport mode codes. */
@@ -33,6 +34,7 @@ export function wcoDataset(st: State, s: Shipment) {
   const exported = exportDeclOf(st, s);
   return {
     dataModel: "WCO Data Model, goods declaration for import",
+    notice: "Reference data only: not the FCS electronic declaration format; no customs system takes it in.",
     source: { system: "Sila", file: s.id, generatedAt: nowIso() },
     Declaration: {
       FunctionCode: "9",
