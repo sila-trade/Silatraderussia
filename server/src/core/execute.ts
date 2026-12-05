@@ -17,6 +17,7 @@ import { queueMeasure } from "../reader/queue";
 import { HOOKS, PREPARE } from "./hooks";
 import type { Config } from "../config";
 import { noNul, QUIET, REGISTRY } from "./registry";
+import { HttpError } from "./http-error";
 import { Slice } from "./slice";
 import { HOME } from "@core/home";
 import { OPERATOR } from "@core/gov";
@@ -37,10 +38,8 @@ export type Caller =
 /** The server acting by the clock or for an account, as Sila (the operator); `person` names the job where it helps. */
 export const systemCaller = (person = ""): Caller => ({ kind: "system", actor: { org: OPERATOR, person } });
 
-export class HttpError extends Error {
-  /** `reason`: why the rules refused a command, in both languages (with `refused`, its code in the rules) */
-  constructor(public status: number, public code: string, message?: string, public reason?: Bi, public refused?: string) { super(message ?? code); }
-}
+// (refusing lives in http-error.ts, for what a command calls; read from here as before)
+export { HttpError };
 
 /** The rules refused the command: 409, with its code and the reason in both languages (core refuse.ts). */
 const refusedError = (code: string, reason: Bi) => new HttpError(409, "refused", reason.en, reason, code);

@@ -9,7 +9,8 @@ import type { Config } from "../config";
 import { queueJob, queueTransfer } from "../dcsa/queue";
 import { bump, INVITES_DAILY } from "../mail/burst";
 import { queueMail } from "../mail/outbox";
-import { HttpError, type Caller } from "./execute";
+import type { Caller } from "./execute";
+import { HttpError } from "./http-error";
 import { eblStage } from "@core/bills";
 
 // What the server does beside the rules when a command lands, in the same transaction: invitations become one-time
