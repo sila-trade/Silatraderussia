@@ -152,6 +152,32 @@ export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Do
   return w.pages();
 }
 
+/**
+ * A file of a document sent page by page, as Sila joins them into one PDF (api.ts, /api/blobs/pages), in the order
+ * chosen: a PDF's own pages as they are (a scanner's page a file, RD-16), a photo on a page of its width. Why it can't
+ * be, else (a PDF that doesn't open or is past what Sila opens, a photo too large or that doesn't read).
+ */
+export async function addPages(out: PDFDocument, f: { bytes: Buffer; mime: string }): Promise<"unreadable_pdf" | "image_too_large" | "unreadable_image" | undefined> {
+  if (f.mime === "application/pdf") {
+    if (await pdfTooComplex(f.bytes)) return "unreadable_pdf";
+    try {
+      const src = await PDFDocument.load(f.bytes, { updateMetadata: false });
+      (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
+      return undefined;
+    } catch { return "unreadable_pdf"; }
+  }
+  // a photo as a page carries it: a PNG made a JPEG first, line by line, never decoded whole (lib/image.ts)
+  const pic = await forPdf(f.bytes, f.mime).catch(() => null);
+  if (!pic) return "image_too_large";
+  try {
+    // (a copy of its own: pdf-lib reads a JPEG from the start of its memory, and Node keeps a small file inside a shared one)
+    const img = await out.embedJpg(new Uint8Array(pic.bytes));
+    const h = (img.height * 595) / img.width;
+    out.addPage([595, h]).drawImage(img, { x: 0, y: 0, width: 595, height: h });
+    return undefined;
+  } catch { return "unreadable_image"; }
+}
+
 /** The fonts' files: beside the source (server/assets/fonts) or the bundle (dist/fonts, scripts/build.mjs). */
 let FONTS: { r: Buffer; b: Buffer; m: Buffer } | undefined;
 function fontFiles() {

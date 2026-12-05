@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { Doc, State } from "@core/types";
-import { documentPages, fontsOf } from "../src/pdf/kit";
+import { addPages, documentPages, fontsOf } from "../src/pdf/kit";
 import { PAGES_PIXELS, pngPixels } from "../src/lib/image";
 import { ITEM_COLUMNS } from "../src/pdf/filing";
 
@@ -38,6 +38,17 @@ describe("a document's file in Sila's PDFs", () => {
     const photo = { bytes: png, mime: "image/png" }, jpg = { bytes: await sharp(png).jpeg().toBuffer(), mime: "image/jpeg" };
     expect(pngPixels(Array(10).fill(photo))).toBeGreaterThan(PAGES_PIXELS);
     expect(pngPixels([photo, photo, jpg])).toBe(50_000_000);
+  });
+
+  it("joins a document sent a page a file into one PDF in the order chosen: scanned PDFs' pages as they are, photos on pages (RD-16)", async () => {
+    const pdfOf = async (...sizes: [number, number][]) => { const p = await PDFDocument.create(); sizes.forEach((s) => p.addPage(s)); return { bytes: Buffer.from(await p.save()), mime: "application/pdf" }; };
+    const jpg = { bytes: await sharp({ create: { width: 120, height: 160, channels: 3, background: "#5a5a5a" } }).jpeg().toBuffer(), mime: "image/jpeg" };
+    const out = await PDFDocument.create();
+    for (const f of [await pdfOf([300, 400]), jpg, await pdfOf([500, 600], [700, 800])]) expect(await addPages(out, f)).toBeUndefined();
+    const saved = await PDFDocument.load(await out.save());
+    expect(saved.getPages().map((p) => Math.round(p.getWidth()))).toEqual([300, 595, 500, 700]);
+    // (a file that says it is a PDF and doesn't open: said, never a page short)
+    expect(await addPages(out, { bytes: Buffer.from("not a pdf"), mime: "application/pdf" })).toBe("unreadable_pdf");
   });
 });
 
