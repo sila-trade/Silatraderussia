@@ -13,7 +13,7 @@ export type ReadValue<T = unknown> = { value: T; confidence: number; page?: numb
 export type ReadLine = Partial<Record<"desc" | "hs" | "qty" | "unit" | "unitPrice" | "value" | "netKg" | "grossKg" | "packages" | "kind" | "origin" | "batch" | "produced" | "expires" | "model" | "year", ReadValue>>;
 export type Reading = Partial<Record<Scalar, ReadValue>> & { lines?: ReadLine[]; covers?: Partial<Record<"packages" | "netKg" | "batches" | "models", ReadValue>> };
 
-type Scalar = "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container"
+type Scalar = "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container" | "seal"
   | "pol" | "pod" | "consigneeName" | "producerName" | "issuingBody" | "validUntil" | "issuedIn" | "legalised" | "verifyRef" | "produced" | "latestShipment" | "creditBy" | "freeUntil" | "premium" | "marks"
   | "creditRef" | "calls" | "cover" | "availableWith" | "rules" | "amendment" | "eta" | "bic" | "payBank" | "payBic" | "payAccount" | "effective" | "buyerName"
   | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "customsOffice" | "originals" | "charterParty" | "inspectedAt" | "form";
@@ -35,6 +35,7 @@ const F: Record<Scalar, Spec> = {
   flight: { type: "string", about: "the flight number" },
   plate: { type: "string", about: "the truck's registration plate" },
   container: { type: "string", about: "the container numbers, comma separated, as printed" },
+  seal: { type: "string", about: "the seal numbers on the containers, comma separated, as printed" },
   pol: { type: "string", about: "the port or place of loading (on an insurance document: the place the voyage it covers is from)" },
   pod: { type: "string", about: "the port or place of discharge (on an insurance document: the place the voyage it covers is to)" },
   consigneeName: { type: "string", about: "the consignee's name as printed, or 'TO ORDER' when the document is to order" },
@@ -78,7 +79,7 @@ export const SCALARS: Record<EntryKind, Scalar[]> = {
   invoice: ["number", "date", "currency", "incoterm", "total", "creditRef", "buyerName", "payBank", "payBic", "payAccount", "marks"],
   packing: ["number", "date", "packages", "grossKg", "netKg", "marks"],
   origin: ["number", "date", "form", "issuingBody", "issuedIn", "legalised", "producerName"],
-  transport: ["number", "date", "vessel", "voyage", "flight", "plate", "container", "pol", "pod", "packages", "grossKg", "consigneeName", "issuingBody", "eta"],
+  transport: ["number", "date", "vessel", "voyage", "flight", "plate", "container", "seal", "pol", "pod", "packages", "grossKg", "consigneeName", "issuingBody", "eta"],
   certificate: ["number", "date", "issuingBody", "validUntil", "verifyRef", "produced"],
   paper: ["number", "date", "issuingBody", "validUntil", "bic"],
   credit: ["number", "date", "issuingBody", "currency", "total", "latestShipment", "validUntil", "calls", "cover", "availableWith", "rules", "amendment", "presentationDays", "tolerance", "partials", "consigneeAsked"],

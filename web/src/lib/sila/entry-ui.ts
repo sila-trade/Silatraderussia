@@ -30,6 +30,7 @@ export const ENTRY_UI = {
   consigneeNamedOnIt: b("Consignee named on it", "Указанный в нем грузополучатель"),
   consigneeTheCreditAsksFor: b("Consignee the credit asks for (field 46A)", "Грузополучатель, требуемый аккредитивом (поле 46A)"),
   containerNumbersAsOnThe: b("Container numbers, as on the document", "Номера контейнеров, как в документе"),
+  sealNumbersAsOnThe: b("Seal numbers, as on the document", "Номера пломб, как в документе"),
   countryOfTheFirstPoint: b("Country the goods entered the Union in", "Страна ввоза на таможенную территорию ЕАЭС"),
   coverEffectiveFromIfIt: b("Cover effective from, if it states a date", "Страховое покрытие действует с (если дата указана)"),
   currency: b("Currency", "Валюта"),

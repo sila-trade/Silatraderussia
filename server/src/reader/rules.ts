@@ -174,7 +174,11 @@ const halves = (raw: string) => {
     ?? /^([^\p{Script=Arabic}\p{Script=Cyrillic}]*?[A-Za-z][^\p{Script=Arabic}\p{Script=Cyrillic}]*?)\s*[/|]?\s*([\p{Script=Arabic}\p{Script=Cyrillic}].*)$/u.exec(s);
   return m ? [m[1], m[2]] : [];
 };
-const fits = (re: RegExp, s: string) => fitsOne(re, s) || halves(s).some((h) => fitsOne(re, h));
+/** a label without the words in a script no pattern is in, where a Latin one is printed beside them: "发票号码 Invoice No."
+ * is "Invoice No." (RD-17); a label in that script alone stays as it is */
+const latinPart = (s: string) => (/[A-Za-z]/.test(s) && /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s)
+  ? s.replace(/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}　-〿！-／：-＠]+/gu, " ").replace(/\s+/g, " ").trim() : undefined);
+const fits = (re: RegExp, s: string) => fitsOne(re, s) || halves(s).some((h) => fitsOne(re, h)) || (latinPart(s) !== undefined && fitsOne(re, latinPart(s)!));
 const overlap = (a: Cell, b: Cell) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
 
 // ---------------------------------------------------------------- labels
@@ -233,6 +237,8 @@ const LABEL: Partial<Record<Scalar, RegExp>> = {
   buyerName: /^(sold to|bill to|billed to|invoice to|invoiced to|buyer|the buyer|messrs\.?|customer|importer|acheteur|käufer|comprador|alıcı|المشتري|المستورد|اسم المستورد|العميل|السادة)$/,
   creditRef: /^((documentary )?credit (no|number|ref)\.?|l\/c (no|number|ref)\.?|lc (no|number)\.?|letter of credit (no|number)\.?|documentary credit|l\/c|credit ref(erence)?\.?)$/,
   originals: /^(originals issued|originals|no\.? of originals?( issued)?|number of originals?( issued)?|no\.? of original (b\/?ls?|bs\/l|bills?( of lading)?)( issued)?|number of original (b\/?ls?|bs\/l|bills?( of lading)?)( issued)?|original (b\/?ls?|bills? of lading) issued|عدد الأصول|عدد النسخ الأصلية|عدد السندات الأصلية)$/,
+  // (the seals on a bill's containers: LB-05)
+  seal: /^(seal|seals|seal no\.?|seal nos\.?|seal number|seal numbers|container seals?|seal \/ seals)$/,
   marks: /^(marks|shipping marks|marks (&|and) (nos?\.?|numbers)|marks ?\/ ?nos?\.?|marks & no\.?|marques|marques et numéros|markierungen?|marcas|العلامات|علامات الشحن)$/,
 };
 // The same labels as Russian documents print them, and the Russian halves of bilingual ones (a contract's specification,
@@ -272,8 +278,17 @@ const RU_LABEL: Partial<Record<Scalar, string>> = {
   creditRef: "аккредитив|аккредитив no|номер аккредитива|документарный аккредитив no",
   originals: "количество оригиналов|число оригиналов|количество экземпляров оригинала",
   marks: "маркировка|отметки и номера|маркировка и номера|знаки и номера",
+  seal: "пломба|пломбы|номер пломбы|номера пломб|пломба no",
 };
-for (const [k, ru] of Object.entries(RU_LABEL) as [Scalar, string][]) LABEL[k] = LABEL[k] ? either(LABEL[k]!, new RegExp(`^(${ru})$`)) : new RegExp(`^(${ru})$`);
+// The labels Chinese documents print (a small factory's invoice, packing list or specification; RD-17), matched as the
+// Russian ones are.
+const ZH_LABEL: Partial<Record<Scalar, string>> = {
+  date: "日期|发票日期|开票日期|装箱日期", currency: "币种|币别|货币", incoterm: "贸易条款|价格条款|交货条款|价格条件|成交方式",
+  total: "合计|总计|总金额|合计金额|金额合计|总价", packages: "件数|总件数|箱数|总箱数", grossKg: "(毛重|总毛重)(\\((千克|公斤|kgs?)\\))?",
+  netKg: "(净重|总净重)(\\((千克|公斤|kgs?)\\))?", vessel: "船名", voyage: "航次", pol: "装运港|起运港|装货港", pod: "目的港|卸货港",
+  consigneeName: "收货人", buyerName: "买方|购货方|购买方", producerName: "生产商|制造商|生产厂家|生产企业", marks: "唛头|唛头及编号|标记唛头",
+};
+for (const [k, ru] of [...Object.entries(RU_LABEL), ...Object.entries(ZH_LABEL)] as [Scalar, string][]) LABEL[k] = LABEL[k] ? either(LABEL[k]!, new RegExp(`^(${ru})$`)) : new RegExp(`^(${ru})$`);
 /** The voyage an insurance document covers, as it words it: "Voyage: from Ningbo to Saint Petersburg", "From", "To". */
 /** A port or airport of loading by its own name, read before a place of receipt or of taking over where both are printed. */
 const POL_PORT = /^(port of loading|loading port|pol|airport of departure|port de chargement|verladehafen|puerto de carga|yükleme limanı|порт погрузки|порт отгрузки|аэропорт отправления|ميناء الشحن)$/;
@@ -323,7 +338,11 @@ const RU_NUMBER: Partial<Record<EntryKind, string>> = {
   credit: "аккредитив no|номер аккредитива",
   charges: "счет no|номер счета|полис no|номер полиса|дебет нота no",
 };
-for (const [k, ru] of Object.entries(RU_NUMBER) as [EntryKind, string][]) NUMBER[k] = either(NUMBER[k], new RegExp(`^(${ru})$`));
+/** And as Chinese and Turkish documents print them (RD-17). */
+const ZH_TR_NUMBER: Partial<Record<EntryKind, string>> = {
+  invoice: "发票号码|发票号|发票编号|商业发票号|形式发票号", packing: "装箱单号|装箱单编号|çeki listesi no|çeki listesi numarası", transport: "提单号|运单号|运单号码",
+};
+for (const [k, ru] of [...Object.entries(RU_NUMBER), ...Object.entries(ZH_TR_NUMBER)] as [EntryKind, string][]) NUMBER[k] = either(NUMBER[k], new RegExp(`^(${ru})$`));
 /** A type's own number label, where its form's kind reads another's (an export declaration reads its goods as an invoice
  * does, but its number is the declaration's, printed as the authority's form prints it, never the invoice's it lists:
  * "Certificate no." on R19's, D257). */
@@ -344,7 +363,7 @@ const TYPE_NO: Partial<Record<DocType, RegExp>> = {
   CIM: /^(отправка no|номер отправки|накладная( смгс| цим\/смгс)? no|номер накладной|(cim|smgs|cim\/smgs|rail) (consignment note|waybill)( no| number)?|consignment note (no|number)\.?|waybill (no|number)\.?)$/,
 };
 /** a table's total row, as it starts: "Total", "الإجمالي", "المجموع" */
-const TOTAL_ROW = /^(total\b|итого|всего|الإجمالي|المجموع)/i;
+const TOTAL_ROW = /^(total\b|итого|всего|الإجمالي|المجموع|合计|总计|genel toplam\b|toplam\b)/i;
 const ORIGIN_LABEL = /^(country of origin|origin|made in|origin of goods|pays d'origine|ursprungsland|país de origen|menşe ülkesi|страна происхождения|страна изготовления|страна производства|происхождение|بلد المنشأ)$/;
 /** the headings of a document's parties and blocks, which are labels too (a value is never one) */
 const BLOCK = /^(shipper|exporter|seller|seller \/ exporter|shipper \/ exporter|consignee|buyer|sold to|bill to|ship to|notify|notify party|also notify|applicant|beneficiary|advising bank|issuing bank|carrier|agent|marks|shipping marks|marks and numbers|transport|invoice|freight|payment|payment terms|containers|models|result|terms of payment|purchase order no\.?|po no\.?|order no\.?|customer no\.?|tax id|vat no\.?|tax id\/vat no\.?|reason for export|booking no\.?|export references|contact name|telephone no\.?|e-mail|email|iban|swift|bank)$/;
@@ -708,7 +727,8 @@ export function amountIn(s: string): number | undefined {
   // decimal one, as a Russian CMR prints a weight ("10310,840 KG" is 10 310,84 kg: QA RD-04); one group alone ("162,840")
   // is read as the document writes its decimals elsewhere
   else if (comma >= 0) x = /^-?[1-9]\d{0,2}(?:,\d{3})+$/.test(x) && !(decimals === "," && /^-?\d{1,3},\d{3}$/.test(x)) ? x.replace(/,/g, "") : x.replace(",", ".");
-  else if (/\.\d{3}$/.test(x) && (x.match(/\./g) ?? []).length > 1) x = x.replace(/\./g, "");
+  // (a point between thousands, as a document that writes its decimals with a comma does: Turkish "1.200 çift", RD-17)
+  else if (/\.\d{3}$/.test(x) && ((x.match(/\./g) ?? []).length > 1 || (decimals === "," && /^-?\d{1,3}(?:\.\d{3})+$/.test(x)))) x = x.replace(/\./g, "");
   const n = Number(x);
   return Number.isFinite(n) ? n : undefined;
 }
@@ -812,7 +832,12 @@ const RU_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
   expires: "срок годности|годен до|употребить до|дата окончания срока годности",
   desc: "наименование|наименование товара|наименование товаров|описание|описание товара|товар|наименование и описание товара",
 };
-for (const [k, ru] of Object.entries(RU_COLUMNS) as [keyof ReadLine, string][]) {
+/** And as Chinese documents print them (RD-17). */
+const ZH_COLUMNS: Partial<Record<keyof ReadLine, string>> = {
+  hs: "hs编码|海关编码|商品编码|税号", unitPrice: "单价", value: "金额|总价|总金额", qty: "数量", unit: "单位", packages: "件数|箱数",
+  netKg: "净重", grossKg: "毛重", origin: "原产地|原产国", kind: "包装|包装种类", model: "型号|规格型号", desc: "品名|货物描述|商品名称|货物名称|品名及规格|名称",
+};
+for (const [k, ru] of [...Object.entries(RU_COLUMNS), ...Object.entries(ZH_COLUMNS)] as [keyof ReadLine, string][]) {
   const at = COLUMNS.findIndex(([c]) => c === k), re = new RegExp(`^(${ru})$`, "u");
   if (at >= 0) COLUMNS[at] = [k, new RegExp(`(?:${COLUMNS[at][1].source})|(?:${re.source})`, "u")];
 }
@@ -820,7 +845,7 @@ for (const [k, ru] of Object.entries(RU_COLUMNS) as [keyof ReadLine, string][]) 
 export function column(s: string): keyof ReadLine | undefined {
   const k = key(s), bare = k.replace(/\s*[([].*$/, "").trim();
   // (a heading printed beside its translation, "Цена, USD / Price, USD": either half names the column)
-  const sides = halves(s).map(key);
+  const sides = [...halves(s), ...(latinPart(s) !== undefined ? [latinPart(s)!] : [])].map(key);
   const hit = COLUMNS.find(([, re]) => [k, bare, plain(k), plain(bare), ...sides].some((x) => x && re.test(x)))?.[0];
   if (hit) return hit;
   // a heading that names a kind of package ("Cases", "No. of bags", "Pallets") counts the packages, in that kind
@@ -2056,7 +2081,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const above = at > 0 ? rows[at - 1] : undefined;
     if (above && above.page === rows[at].page && above.cells.length === 1 && !known(above.cells[0].s) && /\p{L}{4}/u.test(above.cells[0].s)) put("issuingBody", above.cells[0].s.replace(/_+/g, "").trim(), "box", Math.min(0.9, above.cells[0].c));
   }
-  for (const k of ["vessel", "voyage", "flight", "plate", "verifyRef", "issuingBody", "buyerName", "customsOffice"] as const) if (asked(k)) {
+  for (const k of ["vessel", "voyage", "flight", "plate", "seal", "verifyRef", "issuingBody", "buyerName", "customsOffice"] as const) if (asked(k)) {
     // (a truck's plate has figures: "Truck Terminal, Exit 18" in an address is no plate; so has a voyage's number: "Port
     // of loading" under its label is none; a vehicle box that wraps runs on under it, the trailer's plate after the
     // truck's: "Truck DMM 7319 · trailer" over "DMM 7320", run L9, D459)
@@ -2067,7 +2092,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // statement under it, "This certifies that the matters above are recorded…", for its issuer: manual run M6 F67; nor
     // the agent that issued it for the carrier, "Issued by agent: Emilia Air Cargo Srl", the airline at its head being the
     // carrier: manual run M7 F73)
-    const okK = k === "plate" ? (x: string) => /\d/.test(x) && (!/,/.test(x) || /^truck\b[^,]*\d[^,]*,\s*(?:[\w-]+\s+){0,2}(?:semi-)?trailer\b/i.test(x.trim())) : k === "voyage" ? (x: string) => /\d/.test(x)
+    const okK = k === "plate" ? (x: string) => /\d/.test(x) && (!/,/.test(x) || /^truck\b[^,]*\d[^,]*,\s*(?:[\w-]+\s+){0,2}(?:semi-)?trailer\b/i.test(x.trim())) : k === "voyage" || k === "seal" ? (x: string) => /\d/.test(x)
       // (nor what a document was issued on: "СВИДЕТЕЛЬСТВО ВЫДАНО НА ОСНОВАНИИ экспертного заключения" names no issuer)
       // (and a name has letters: a speck or a quote mark a photo reads beside "Issued by" names no one)
       : k === "issuingBody" ? (x: string) => /\p{L}{2}/u.test(x) && !SENTENCE.test(x.trim()) && !/^(as\s+)?agents?\b/i.test(x.trim()) && !/^(на|on|в|in)(\s|$)/i.test(x.trim()) : undefined;
