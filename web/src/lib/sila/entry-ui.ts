@@ -77,6 +77,10 @@ export const ENTRY_UI = {
   madeOutToAsThe: b("Made out to, as the invoice names the buyer", "Выставлен на имя (покупатель, как указано в инвойсе)"),
   makerAsTheInvoiceNames: b("Maker, as the invoice names it", "Изготовитель, как указано в инвойсе"),
   model: b("Model", "Модель"),
+  // (what the invoice line states beside its description, for box 31 of the declaration: DT-01)
+  maker: b("Maker", "Производитель"),
+  brand: b("Trademark", "Товарный знак"),
+  specs: b("Characteristics", "Характеристики"),
   modelsItApproves: b("Models it approves", "Одобренные модели"),
   modelsItCovers: b("Models it covers", "Модели, на которые он распространяется"),
   modelsItLists: b("Models it lists", "Перечисленные модели"),

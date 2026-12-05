@@ -2104,8 +2104,10 @@ export const MESSAGES = {
   "acts.financingWords.5": { en: "{kind} · declined by {bank}", ru: "{kind} · банк {bank} отказал", p: { kind: "text", bank: "text" }, moved: true },
   "acts.financingWords.6": { en: "Has {bank} decided? Record it from its letter, under its reference.", ru: "Банк {bank} принял решение? Отметьте его по письму банка с указанием номера.", p: { bank: "text" }, moved: true },
   "acts.financingWords.7": { en: "Add {bank} letter granting it first: only you and the bank see it.", ru: "Сначала приложите письмо банка {bank} о предоставлении финансирования: его видите только вы и банк.", p: { bank: "text" }, moved: true },
-  "filing.box31.model": { en: "{name}, model {model}", ru: "{name}, модель {model}", p: { name: "text", model: "code" },
-    note: "Box 31's description of an item: its ТН ВЭД line's Russian name, then the model the invoice states (Решение КТС № 257: a model may stay in Latin letters)." },
+  "filing.box31.model": { en: "model {model}", ru: "модель {model}", p: { model: "code" },
+    note: "Box 31's description of an item, after the invoice's own words: the model the invoice line states (Решение КТС № 257: a model may stay in Latin letters)." },
+  "filing.box31.maker": { en: "maker {maker}", ru: "производитель {maker}", p: { maker: "code" }, note: "Box 31: the maker the invoice line names." },
+  "filing.box31.brand": { en: "trademark {brand}", ru: "товарный знак {brand}", p: { brand: "code" }, note: "Box 31: the trademark the invoice line names." },
   "acts.financingWords.granted": {
     en: "{own, select, yes {You granted it} other {Granted by {bank}}}, reference {ref}{due, select, none {} other {, repaid by {due}}}.",
     ru: "{own, select, yes {Вы предоставили финансирование} other {Предоставлено банком {bank}}}, номер {ref}{due, select, none {} other {, погашение до {due}}}.",

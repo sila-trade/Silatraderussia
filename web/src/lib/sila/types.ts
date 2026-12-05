@@ -231,7 +231,7 @@ export const ENTERED_MAX = {
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
   rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60,
 } as const;
-export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120 } as const;
+export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
  *  and the form says each before signing, with its field. */
 export const ENTERED_LIMITS = {
@@ -326,8 +326,13 @@ export type Line = {
   batch?: string;
   produced?: string;
   expires?: string;
-  /** a regulated product's model or size, as the inspection report names it */
+  /** a regulated product's model or size, as the inspection report names it; on the invoice, the goods' model or article */
   model?: string;
+  /** what the invoice line states of the goods beside their description, for box 31 of the declaration (Решение КТС № 257,
+   * графа 31): their maker, trademark and characteristics */
+  maker?: string;
+  brand?: string;
+  specs?: string;
   /** a vehicle's year of manufacture, as the invoice gives it: its tariff line and whether it may be imported turn on it
    * (the vehicle rules, Art. 2) */
   year?: number;

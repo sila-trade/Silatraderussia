@@ -24,7 +24,7 @@ const money = z.number().finite().min(0).max(1e12);
 const file = z.object({ name: text(255), size: z.number().int().min(0).max(50 * 1024 * 1024), sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(), mime: text(100).optional() }).strict();
 const line = z.object({
   desc: z.object({ en: text(LINE_MAX.desc), ru: text(LINE_MAX.desc).optional() }), hs: z.string().regex(/^\d{4,12}$/), qty: money, unit: text(LINE_MAX.unit), unitPrice: money, value: money, netKg: money, grossKg: money, packages: z.number().int().min(0).max(1e9),
-  origin: z.string().length(2), batch: text(LINE_MAX.batch).optional(), produced: iso.optional(), expires: iso.optional(), model: text(LINE_MAX.model).optional(), estimate: z.literal(true).optional(),
+  origin: z.string().length(2), batch: text(LINE_MAX.batch).optional(), produced: iso.optional(), expires: iso.optional(), model: text(LINE_MAX.model).optional(), maker: text(LINE_MAX.maker).optional(), brand: text(LINE_MAX.brand).optional(), specs: text(LINE_MAX.specs).optional(), estimate: z.literal(true).optional(),
   // a vehicle's year of manufacture, as the invoice gives it (the invoice form asks it of a car's line: the vehicle rules)
   year: z.number().int().min(1900).max(2100).optional(),
   // the kind of its packages, a UN/ECE Recommendation 21 code

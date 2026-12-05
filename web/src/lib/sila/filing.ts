@@ -1,4 +1,4 @@
-import { counted, msg, renderBi, inLang } from "./msg";
+import { counted, fragment, msg, renderBi, inLang } from "./msg";
 import { fmtDate, fmtHome, fmtMoney, fmtNum, fmtRate } from "../format";
 import { HOME } from "./home";
 import { withVersion } from "./doc-words";
@@ -364,16 +364,26 @@ export function packedLines(st: Pick<State, "docs"> & Partial<Pick<State, "paper
 }
 
 /**
- * Box 31's description of an item, in Russian as the declaration is filled (Решение КТС № 257, графа 31; ТК ЕАЭС ст. 105:
- * the declaration in Russian): the name its 10-digit ТН ВЭД ЕАЭС line gives the goods, whole, then the model the invoice
- * states (a model or a trademark may stay in Latin letters). The supplier's own description goes beside it for the broker,
- * never into the box. None for a code the tariff doesn't hold (the declaration's gap is then its code).
+ * Box 31's description of an item (Решение КТС № 257, графа 31): the goods as the invoice line describes them, with the
+ * characteristics, maker, trademark and model it states (a model or a trademark may stay in Latin letters). Its Russian
+ * words are the invoice's Russian description where it gives one, else its own words: Sila doesn't translate. The ТН ВЭД
+ * line's name is never the description: the broker sees it beside it (tnvedHint).
  */
-export function box31(l: Pick<Line, "hs" | "model">): Bi | undefined {
+export function box31(l: Pick<Line, "desc" | "model" | "maker" | "brand" | "specs"> & Partial<Pick<Line, "hs">>): Bi {
+  const t = (x?: string) => x?.trim() || undefined;
+  const parts = [
+    ...[t(l.specs)].filter((x): x is string => !!x).map((x): Bi => ({ en: x })),
+    ...(t(l.maker) ? [fragment(msg("filing.box31.maker", { maker: { code: t(l.maker)! } }))] : []),
+    ...(t(l.brand) ? [fragment(msg("filing.box31.brand", { brand: { code: t(l.brand)! } }))] : []),
+    ...(t(l.model) ? [fragment(msg("filing.box31.model", { model: { code: t(l.model)! } }))] : []),
+  ];
+  return listBi([{ en: l.desc.en.trim(), ru: (l.desc.ru ?? l.desc.en).trim() }, ...parts].filter((p) => !!p.en), { and: false });
+}
+/** The name the item's 10-digit ТН ВЭД ЕАЭС line gives the goods, whole: shown to the broker beside box 31 as a hint, never
+ * in it. None for a code the tariff doesn't hold. */
+export function tnvedHint(l: Pick<Line, "hs">): Bi | undefined {
   const kw = lineOf(l.hs);
-  if (!kw) return undefined;
-  const name = lineName(kw, false, true), model = l.model?.trim();
-  return model ? renderBi(msg("filing.box31.model", { name: { text: name }, model: { code: model } })) : name;
+  return kw ? lineName(kw, false, true) : undefined;
 }
 
 /**

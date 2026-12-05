@@ -137,7 +137,7 @@ export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MA
   pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
   buyerName: ["The buyer", "Покупатель"], availableWith: ["Available with", "Исполняющий банк"], rules: ["The rules", "Правила"], amendment: ["The amendment", "Изменение"],
   marks: ["The shipping marks", "Маркировка"], payBank: ["The bank", "Банк"], payAccount: ["The account", "Счет"],
-  desc: ["The description", "Описание"], unit: ["The unit", "Единица"], batch: ["The batch", "Партия"], model: ["The model", "Модель"],
+  desc: ["The description", "Описание"], unit: ["The unit", "Единица"], batch: ["The batch", "Партия"], model: ["The model", "Модель"], maker: ["The maker", "Производитель"], brand: ["The trademark", "Товарный знак"], specs: ["The characteristics", "Характеристики"],
 };
 /** The first field longer than Sila takes, with its line where it is a line's. */
 export function tooLong(e: Entered): { key: keyof typeof FIELD_NAMES; max: number; line?: number } | undefined {

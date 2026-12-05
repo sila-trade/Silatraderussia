@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
-import { box31, declarationGaps, gapsSaid, sheetRows } from "@core/filing";
+import { box31, declarationGaps, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { approveBlockers } from "@core/procedure";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -104,10 +104,15 @@ describe("goods in bulk are weighed by the weight certificate, so the declaratio
 });
 
 describe("box 31", () => {
-  it("names an item in Russian by its ТН ВЭД ЕАЭС line, with the model its invoice states", () => {
-    expect(box31({ hs: "9405420039", model: "RW-FL150" })?.ru).toBe("Светильники и осветительное оборудование, модель RW-FL150");
-    expect(box31({ hs: "0304898000" })?.ru).toBe("Филе прочей рыбы, мороженое");
+  it("describes an item as its invoice line does, with the maker, trademark, model and characteristics it states; the ТН ВЭД line is a hint beside it (DT-01)", () => {
+    const lamp = { desc: { en: "LED ceiling panel 600x600", ru: "Светильники светодиодные потолочные 600 × 600 мм" }, hs: "9405420039" };
+    expect(box31({ ...lamp, specs: "40 Вт", maker: "Ningbo Brightway Lighting Co., Ltd.", brand: "BRIGHTWAY", model: "RW-FL150" }).ru)
+      .toBe("Светильники светодиодные потолочные 600 × 600 мм, 40 Вт, производитель Ningbo Brightway Lighting Co., Ltd., товарный знак BRIGHTWAY, модель RW-FL150");
+    // (an invoice in English alone: its own words, never the ТН ВЭД line's name in their place)
+    expect(box31({ desc: { en: "Frozen fish fillets" }, hs: "0304898000" }).ru).toBe("Frozen fish fillets");
+    expect(tnvedHint(lamp)?.ru).toBe("Светильники и осветительное оборудование");
+    expect(tnvedHint({ hs: "0304898000" })?.ru).toBe("Филе прочей рыбы, мороженое");
     // (a code the tariff doesn't hold has no name: the declaration's gap is its code)
-    expect(box31({ hs: "1234567890" })).toBeUndefined();
+    expect(tnvedHint({ hs: "1234567890" })).toBeUndefined();
   });
 });

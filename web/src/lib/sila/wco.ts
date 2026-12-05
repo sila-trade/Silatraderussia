@@ -72,7 +72,7 @@ export function wcoDataset(st: State, s: Shipment) {
           SequenceNumeric: i + 1,
           StatisticalValueAmount: { value: l.value, currencyID: inv?.currency ?? s.currency },
           Commodity: {
-            Description: ruOf(box31(l) ?? l.desc),
+            Description: ruOf(box31(l)),
             Classification: [{ ID: l.hs, IdentificationTypeCode: "TSP" }],
             GoodsMeasure: { GrossMassMeasure: { value: packed.lines[i].grossKg, unitCode: "KGM" }, NetNetWeightMeasure: { value: packed.lines[i].netKg, unitCode: "KGM" }, TariffQuantity: ((q) => (q && REC20[ruOf(q.unit)] ? { value: q.qty, unitCode: REC20[ruOf(q.unit)] } : undefined))(tariffQty(l, packed.lines[i])) },
             InvoiceLine: { ItemChargeAmount: { value: l.value, currencyID: inv?.currency ?? s.currency } },
