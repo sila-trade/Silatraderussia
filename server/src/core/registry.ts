@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CommandName } from "@core/actions";
-import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
+import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
 import { DECLARED } from "./rows";
 import type { Need } from "./slice";
 import { OPERATOR } from "@core/gov";
@@ -141,6 +141,7 @@ const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict(),
   z.object({ mode: z.array(z.enum(MODES)).min(1).max(MODES.length) }).strict(),
   z.object({ firstImport: z.literal(true) }).strict(),
+  z.object({ purpose: z.array(z.enum(PURPOSES)).min(1).max(PURPOSES.length) }).strict(),
   z.object({ all: z.array(trigger).min(1).max(20) }).strict(),
   z.object({ any: z.array(trigger).min(1).max(20) }).strict(),
   z.object({ not: trigger }).strict(),
@@ -195,6 +196,8 @@ export const TYPED = {
   // the declarant's word that the goods under a code aren't a conformity list row's products, and taking it back
   notListed: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile, { ws: ["trade", "broker"] }),
   listedAgain: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile, { ws: ["trade", "broker"] }),
+  // what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6); "" takes it back
+  setPurpose: spec(t(id, z.enum([...PURPOSES, ""])), onFile, { ws: ["trade", "broker"] }),
   // the file with everything on it, any file whose checks name it (checked again once it is gone), and its trail
   deleteShipment: spec(t(id), (a, actor) => ({ filesWhere: [{ where: "id = $1 or (data->'checks')::text like '%' || $1 || '%'", params: [a[0]] }, ...unsignedOf(actor.org).filesWhere], mandatesOf: [actor.org], trailOf: a[0] as string }), { ws: ["trade", "broker"] }),
   // a sandbox's files, every one, with their trails (policy: canClearFiles)

@@ -34,6 +34,7 @@ export function triggerText(t: Trigger): Bi {
   if ("from" in t) return fragment(msg("regulation.triggerText.2", { from: { date: t.from } }));
   if ("mode" in t) return b(`by ${listIn(t.mode.map((m) => MODE[m].en), "en", { or: true })}`, `транспорт: ${listIn(t.mode.map((m) => MODE[m].ru ?? MODE[m].en), "ru", { or: true })}`);
   if ("firstImport" in t) return b("the product's first import", "первый ввоз продукции");
+  if ("purpose" in t) return b("goods the importer says are imported for a purpose Decision No. 130, point 6, names", "товары, которые импортер ввозит для цели, названной в пункте 6 Решения Совета ЕЭК № 130");
   if ("not" in t) return fragment(msg("regulation.triggerText.3", { not: { text: triggerText(t.not) } }));
   const parts = ("all" in t ? t.all : t.any).map(triggerText);
   return "all" in t ? join(parts, ", ") : join(parts.map((p) => fragment(msg("regulation.triggerText.4", { p: { text: p } }))), " or ");

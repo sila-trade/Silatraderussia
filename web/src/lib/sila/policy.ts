@@ -1090,6 +1090,9 @@ export const claimsAccount = (o?: Pick<State["orgs"][string], "kind">) => o?.kin
 /** saying a line's goods aren't the products a conformity list's row names, or taking it back: the declarant's word
  * on its goods (ТК ЕАЭС ст. 84), the importer's or its customs representative's, while the declaration isn't approved */
 export const canAnswerListed = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && (a.org === s.importer || a.org === s.broker);
+/** saying what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6): the
+ * declarant's word, the importer's or its customs representative's, while the declaration isn't approved */
+export const canSetPurpose = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 export const canRecordExemption = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor, it: ChecklistItem) =>
   amends(st, s, a) && isOpen(it) && !docIn(it) && !isClosed(s) && !!exemptible(st, s, it);
 /** clearing every shipment file at once: Sila's staff, in a sandbox only (files elsewhere are records others keep) */
