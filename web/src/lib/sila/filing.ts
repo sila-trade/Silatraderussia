@@ -373,7 +373,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       ...(s.mode === "sea" ? [{ k: tx("Containers", "Контейнеры (гр. 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),
       // (box 19 is whether the goods crossed in a container, «1» or «0», their numbers box 31's: Решение КТС № 257, графа
       // 19; a wagon's number is no container's; DT-06)
-      { k: tx("Container", "Контейнер (гр. 19)"), v: tr?.container?.trim() && (s.mode !== "rail" || containersOnly(tr.container)) ? "1" : "0", from: tr, id: true },
+      { k: tx("Container", "Контейнер (гр. 19)"), v: inLang(tx, msg("filing.box19", { in: { key: tr?.container?.trim() && (s.mode !== "rail" || containersOnly(tr.container)) ? "yes" : "no" } })), from: tr, id: true },
       // goods that came on in transit from where they entered the Union: the transit declaration, by the number customs
       // registered it under; a consignment note standing as one by that number, never the note's own (DT-12). In box 44:
       // box 40 takes the previous procedure's declaration, customs transit excepted (Решение КТС № 257, графа 40)
