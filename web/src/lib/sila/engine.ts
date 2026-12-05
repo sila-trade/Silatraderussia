@@ -41,7 +41,7 @@ export const addDays = (iso: string, days: number) => new Date(new Date(iso).get
 
 // ------------------------------------------------------------------ checklist
 
-export function dueAt(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil"> & Partial<Pick<Shipment, "createdAt" | "shippedAtOpening">>): string | undefined {
+export function dueAt(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil"> & Partial<Pick<Shipment, "createdAt" | "shippedAtOpening" | "storedOn">>): string | undefined {
   const t = dueBy(m, s);
   // a file opened once the goods had shipped, or arrived, has what fell due before then due the day it opened: nothing
   // is overdue from before Sila was asked (a file opened before, whose ship date then passes, has its documents late)
@@ -64,7 +64,18 @@ export function owedFrom(it: ChecklistItem, at: string) {
   it.owedSince = at;
   it.dueAt = notBefore(it.dueAt, at);
 }
-function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil">): string | undefined {
+/**
+ * The last day goods can wait in temporary storage: four months from the day after the customs office registered the
+ * documents they were placed on storage with (ТК ЕАЭС ст. 101 п. 1), which, a term in months, ends on the same date of
+ * the fourth month after, or the last day of a month without it (ст. 4 п. 3, 5). The declaration is filed before it ends
+ * (ст. 110 п. 1). Not carried to the next working day (ст. 4 п. 6): that needs the working-day calendar, which isn't kept.
+ */
+export function storageEnds(storedOn: string): string {
+  const [y, m, d] = homeDay(storedOn).split("-").map(Number);
+  const last = new Date(Date.UTC(y, m - 1 + 5, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m - 1 + 4, Math.min(d, last))).toISOString();
+}
+function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil"> & Partial<Pick<Shipment, "storedOn">>): string | undefined {
   if (m === "before_shipping") return s.etd;
   // counting from the arrival, which isn't known yet
   if (!s.eta) return undefined;
@@ -72,9 +83,11 @@ function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUnt
   if (m === "before_arrival") { const t = addDays(s.eta, -PERIODS.beforeArrivalDays[s.mode]); return s.etd && homeDay(t) < homeDay(s.etd) ? s.etd : t; }
   // an agency releases when it decides, in its own system: Sila sets no expected day
   if (m === "before_release") return undefined;
-  // the law's limit is the end of temporary storage (ТК ЕАЭС ст. 101: four months); what costs well before it is the
-  // carrier's free time, which this shipment's delivery order states; until it does, no due date
-  return s.freeUntil;
+  // the law's limit is the end of temporary storage (ТК ЕАЭС ст. 101: four months from the day the warehouse's DO-1 report
+  // says the goods were placed); what costs well before it is the carrier's free time, which this shipment's delivery order
+  // states: the earlier of the two; until either is known, no due date
+  const ends = [s.freeUntil, s.storedOn && storageEnds(s.storedOn)].filter((x): x is string => !!x);
+  return ends.sort((x, y) => Date.parse(x) - Date.parse(y))[0];
 }
 
 /**
@@ -1093,6 +1106,19 @@ export function docOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, 
   return oneDocOf(st, s, type);
 }
 
+/**
+ * The importer's contract with this file's supplier as it stands on an earlier file of the importer's: the latest of them
+ * not run out by today. The contract is the deal's, not the consignment's: it stands for every file under it, so the
+ * importer isn't asked to find it again (QA RL-09).
+ */
+export function earlierContract(st: Pick<State, "docs" | "shipments">, s: Pick<Shipment, "id" | "importer" | "exporter">): Doc | undefined {
+  const today = homeDay(clock());
+  return st.shipments.filter((o) => o.id !== s.id && o.importer === s.importer && o.exporter === s.exporter)
+    .flatMap((o) => o.checklist.filter((i) => i.type === "CONTRACT" && !!i.doc && !i.question && !isAsk(i)).map((i) => st.docs[i.doc!]))
+    .filter((d): d is Doc => !!d && !!d.number?.trim() && (!d.validUntil || homeDay(d.validUntil) >= today))
+    .sort((a, c) => c.at.localeCompare(a.at))[0];
+}
+
 /** The file's transport document, from its row (catalog transportRow), else from the type its mode asks. */
 export const transportDoc = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment) => docOf(st, s, transportRow(s)?.type ?? transportRowType(s));
 
@@ -1486,7 +1512,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1537,7 +1563,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     // (goods in bulk come in no packing list: the weight certificate weighs them, against the bill; manual run M10, 13
     // November: bulk cement's check waited on documents a bulk file never has, "1 waiting" beside "All in 8/8")
-    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr)].filter(Boolean) as Doc[]).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
+    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr), addedDocOf(st, s, "DO1")].filter(Boolean) as Doc[]).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
     if (ds.length < 2) checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: "pending", detail: s.bulk
       ? b("Needs the weight certificate and the transport document", "Нужны сертификат веса и транспортный документ")
       : b("Needs at least two of invoice, packing list and transport document", "Нужны хотя бы два из трех: инвойс, упаковочный лист и транспортный документ"), docs: [] });
@@ -1635,17 +1661,23 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     // (a road note's plates, the tractor's and the trailer's: each has digits, and letters, digits, spaces and dashes only;
     // needs source: each country's own plate format, QA DCT-05)
     const badPlates = [tr.plate, tr.trailer].filter((p): p is string => !!p?.trim()).filter((p) => !p.split(/[,;/]+/).every((x) => /\d/.test(x) && /^[\p{L}\d\s.-]+$/u.test(x.trim())));
+    // (the vehicle's papers name the plates the consignment note does, QA RL-06; shortcut: letters as typed, a Latin A is no
+    // Cyrillic А, until plates are read in the reader's own form)
+    const plateSet = (x?: string) => (x ?? "").split(/[,;/]+/).map((p) => p.replace(/[\s.-]/g, "").toUpperCase()).filter(Boolean);
+    const notOnVehicleDocs = tr.type !== "CMR" ? [] : (["VEHDOC", "TIRAPPR"] as const).flatMap((t) => { const d = docOf(st, s, t) ?? addedDocOf(st, s, t), has = new Set([...plateSet(d?.plate), ...plateSet(d?.trailer)]);
+      return d && has.size ? [...plateSet(tr.plate), ...plateSet(tr.trailer)].filter((p) => !has.has(p)).map((p) => ({ p, d })) : []; });
     const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
     const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map((c) => c.replace(/[\s-]/g, "")).filter((c) => /^[A-Z]/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));
     // (a rail note's wagons: eight digits each; needs source: the wagon number's check digit, QA DCT-09)
     const badWagons = tr.type === "CIM" ? (listed ?? "").split(/[,;\n]+/).map((x) => x.replace(/[\s-]/g, "")).filter((x) => /^\d+$/.test(x) && x.length !== 8) : [];
-    if (awb || badFlight || badPlates.length || badWagons.length || boxes.length) {
+    if (awb || badFlight || badPlates.length || notOnVehicleDocs.length || badWagons.length || boxes.length) {
       const name = docOn(s, tr.type, "short");
       const bad = [...(badAwb ? [fragment(msg("engine.runChecks.3", { number: { text: docRef(name, tr.number) }, slice: { code: `${Number(serial.slice(0, 7)) % 7}` } }))] : []),
         ...(shortAwb ? [renderBi(msg("engine.awbDigits", { number: { text: docRef(name, tr.number) }, n: { code: `${awb.length}` } }))] : []),
         ...(badFlight ? [renderBi(msg("engine.flightForm", { craft: { text: modeTerms("air").journey }, f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
         ...badPlates.map((p) => renderBi(msg("engine.plateForm", { p: { code: p.trim() }, v: { text: name, noun: true } }))),
+        ...notOnVehicleDocs.map((x) => renderBi(msg("engine.plateNotOnVehicleDocs", { p: { code: x.p }, v: { text: name, noun: true }, d: { docType: x.d.type, short: true } }))),
         ...badWagons.map((w) => renderBi(msg("engine.wagonForm", { w: { code: w }, v: { text: name, noun: true } }))),
         ...badBoxes.map((c) => containerForm(c) ? renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } }))
           : renderBi(msg("engine.containerForm", { c: { code: c }, v: { text: name, noun: true } })))];
@@ -1656,6 +1688,16 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           : b(listIn([serial ? `Air waybill ${tr.number}` : "", boxes.length ? `${fragment(msg("word.container", { n: { n: boxes.length } })).en} ${listIn(boxes, "en", { and: false })}` : ""].filter(Boolean), "en", { and: false }) + ": check digits hold", listIn([serial ? `Авианакладная ${tr.number}` : "", boxes.length ? `${ruOf(fragment(msg("word.container", { n: { n: boxes.length } })))} ${listIn(boxes, "ru", { and: false })}` : ""].filter(Boolean), "ru", { and: false }) + ": контрольные цифры верны"),
         docs: [tr.id] });
     }
+  }
+  // 3b2. the bill's freight, prepaid or collect, against the delivery terms: C and D rules have the seller carry the goods
+  //     (the freight prepaid), E and F the buyer (QA DCT-10). A flag: a collect freight the buyer pays is added to the
+  //     customs value or the invoice corrected, the broker's and importer's matter
+  if (tr?.freight) {
+    const rule = incotermOf(s.incoterm).rule, v = { text: docOn(s, tr.type, "short"), noun: true as const };
+    const m = !rule ? undefined : tr.freight === "collect" && sellerCarries(s.incoterm) ? msg("engine.freightCollect", { v, rule: { code: rule } })
+      : tr.freight === "prepaid" && termsOf(s.incoterm)?.carriage === "buyer" ? msg("engine.freightPrepaid", { v, rule: { code: rule } }) : undefined;
+    checks.push({ key: CHECK.freight, label: b("Freight as the delivery terms ask", "Фрахт по условиям поставки"), state: m ? "warn" : "pass",
+      detail: m ? renderBi(m) : renderBi(msg("engine.freightAgrees", { v, rule: { code: rule || s.incoterm } })), docs: [tr.id] });
   }
   // 3c. where the transport document brings the goods in, against the file's port of entry: the port a bill discharges
   //     at, the airport a waybill arrives at, the border post a consignment note or a multimodal bill delivers at. The
@@ -1710,6 +1752,27 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           : renderBi(msg("engine.consignee.named", { importer: { org: s.importer }, type: { docType: tr.type, short: true }, number: { code: regNo } }), { st, s }),
         // the licence is the importer's account's, not the file's
         docs: [tr.id] });
+    }
+  }
+  // 4b. the delivery order against the bill it is issued against: the bill's number, its consignee or the importer, the
+  //     containers it names and no more packages than the bill carries (QA LB-12); each only where the order states it
+  {
+    const o = docOf(st, s, "DO");
+    if (o && tr && (o.against?.trim() || o.consignee !== undefined || o.container?.trim() || o.packages)) {
+      const d = { docType: "DO" as const, short: true as const }, v = { text: docOn(s, tr.type, "short"), noun: true as const }, norm = (x?: string) => (x ?? "").replace(/[\s-]/g, "").toUpperCase();
+      const heldBy = [tr.consignee, s.importer, tr.ebl?.holder];
+      const had = new Set((tr.container || s.refs.container || "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(norm));
+      const names = (o.container ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(norm).filter(Boolean);
+      const off = [
+        ...(o.against?.trim() && norm(o.against) !== norm(tr.number) ? [msg("engine.doBill", { d, a: { code: o.against.trim() }, v, n: { code: tr.number } })] : []),
+        ...(o.consignee !== undefined && !heldBy.includes(o.consignee) ? [msg("engine.doConsignee", { d, who: { text: o.consignee ? st.orgs[o.consignee]?.name ?? b(o.consignee) : b("another party", "другое лицо") }, v })] : []),
+        ...(had.size ? names.filter((c) => !had.has(c)).map((c) => msg("engine.doContainer", { d, c: { code: c }, v })) : []),
+        ...(o.packages && tr.packages && o.packages > tr.packages ? [msg("engine.doPackages", { d, n: { n: o.packages }, m: { n: tr.packages }, v })] : []),
+      ];
+      const said = off.map((m) => renderBi(m));
+      checks.push({ key: CHECK.deliveryOrder, label: b("Delivery order matches the bill", "Деливери-ордер соответствует коносаменту"), state: off.length ? "fail" : "pass",
+        detail: off.length ? b(said.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), said.map((x, i) => (i ? lowerFirstRu(ruOf(x)) : ruOf(x))).join("; "))
+          : renderBi(msg("engine.doAgrees", { d, v })), docs: [o.id, tr.id] });
     }
   }
   // 5. no paper issued for one consignment is on another file

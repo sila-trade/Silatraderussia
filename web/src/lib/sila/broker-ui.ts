@@ -154,6 +154,16 @@ export const AFTER_FILING_UI = {
   whatToRecord: b("What to record", "Что записать"),
 } as const;
 
+// (the broker records the filing came to nothing: customs refused to register it, it was withdrawn, or customs refused the release; QA WL-03)
+export const FILING_UNDONE_UI = {
+  title: b("If the filing came to nothing", "Если подача не состоялась"),
+  recordWhatHappened: b("Record that customs refused or the declaration was withdrawn", "Записать отказ таможни или отзыв декларации"),
+  refused: b("Customs refused to register it", "Таможня отказала в регистрации"),
+  withdrawn: b("Withdrawn with customs' permission", "Отозвана с разрешения таможни"),
+  releaseRefused: b("Customs refused to release the goods", "Таможня отказала в выпуске товаров"),
+  decisionNumber: b("Number of customs' decision, as the customs system shows it", "Номер решения таможни, как он указан в таможенной системе"),
+} as const;
+
 export const CHECKS_UI = {
   alsoOnFile: b("Also on file", "Также в досье"),
   askTheBroker: b("Ask the broker", "Задать вопрос таможенному представителю"),

@@ -69,6 +69,7 @@ export const CHECKLIST_UI = {
   theySeeItAsYou2: b("They see it as you do from now on, and are told. Nobody else sees it.", "С этого момента они видят его так же, как вы, и получают уведомление. Больше его никто не видит."),
   toConfirm: b("To confirm", "Требуется подтверждение"),
   uploadAsReceivedOutsideSila: b("Upload as received outside Sila", "Загрузить как полученный вне Sila"),
+  useTheContractFromAnEarlierFile: b("Use the contract from an earlier file", "Взять договор из более раннего досье"),
   waitingOnOthers: b("Waiting on others", "Ожидает других сторон"),
   whichSupplier: b("Which supplier", "Поставщик"),
   whoSendsIt: b("Who sends it", "Кто направляет"),

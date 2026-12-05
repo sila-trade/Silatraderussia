@@ -15,7 +15,7 @@ import { approveTitle } from "@/lib/sila/broker-words";
 import { declarationCard } from "@/lib/sila/declaration-card";
 import { MetaLine, StepList } from "@/components/sila/steps";
 import { declarationSheetPage, declarationSteps } from "@/lib/sila/declaration-page";
-import { AfterFiling } from "@/components/sila/after-filing";
+import { AfterFiling, FilingUndone } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
 import { attachOnItsOwn, box31, declItems, itemOfLine, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
@@ -27,7 +27,7 @@ import { chosenMethod, declStage, docOf, goodsLines, shippedInvoice } from "@/li
 import { useMe } from "@/lib/sila/me";
 import { shipmentsAskedOf } from "@/components/sila/appoint";
 import { AskedOfYou } from "@/components/sila/asked-of-you";
-import { canChooseValuationMethod, canRecordRelease } from "@/lib/sila/policy";
+import { canChooseValuationMethod, canRecordRelease, canUndoFiling } from "@/lib/sila/policy";
 import { chooseValuationMethod, prepareDeclaration, recordFiled, signedAct, runSigned } from "@/lib/sila/store";
 import { VALUATION_METHODS, type ValuationMethod } from "@/lib/sila/classifiers";
 import { dts1 } from "@/lib/sila/dts";
@@ -40,7 +40,7 @@ import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { TermHelp } from "@/components/sila/explain";
 import { useTariff } from "@/components/sila/tariff-codes";
-import { DECLARATION_UI, GOODS_UI } from "@/lib/sila/broker-ui";
+import { DECLARATION_UI, FILING_UNDONE_UI, GOODS_UI } from "@/lib/sila/broker-ui";
 import { rowDoc, rowDocId } from "@/lib/sila/rows";
 
 /** A document's file saved under what it is: "SF-26-01016 Commercial invoice INV-0412.pdf". */
@@ -204,6 +204,8 @@ function Inner() {
             steps={model.map((x) => ({ name: say(x.name), done: say(x.done), hint: x.hint && say(x.hint), meta: <MetaLine m={x.meta} />, body: bodies[x.key], state: x.state }))} />
           {/* what customs decided after the filing, as the customs system shows it: recorded by choice */}
           {declStage(s) === "filed" && afterFilingOn() && <Card className="mt-6"><CardHeader title={say(DECLARATION_UI.afterTheFiling)} /><div className="px-5 py-4"><AfterFiling s={s} me={me} /></div></Card>}
+          {/* the filing came to nothing: customs refused it, it was withdrawn, or the release was refused (QA WL-03) */}
+          {declStage(s) === "filed" && canUndoFiling(me.st, me.actor, s) && <Card className="mt-6"><CardHeader title={say(FILING_UNDONE_UI.title)} /><div className="px-5 py-4"><FilingUndone s={s} me={me} /></div></Card>}
           <EndingCard s={s} me={me} className="mt-6" />
         </div>
 

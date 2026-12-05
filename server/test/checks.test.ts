@@ -538,5 +538,77 @@ describe("a transport document's references, by their own check digits", () => {
     expect(plates!.detail.en).toMatch(/plate \?\? не помню on the .* isn't a registration number/i);
     expect(plates!.detail.en).not.toContain("AB 1234 25");
     expect(st.docs[r().checklist.find((i) => i.type === "CMR")!.doc!]).toMatchObject({ trailer: "AB 1234 25", onBoard: "2026-09-30" });
+    // the vehicle's papers, added where they apply (QA RL-06): the consignment note's plates are read against them
+    expect(r().checklist.map((i) => i.type)).not.toContain("VEHDOC");
+    FORM.addDocument(st, importer, road, "VEHDOC", { name: "veh.pdf", size: 800 }, { number: "SRTS-77", plate: "A123BC 25", trailer: "AB 1234 25" });
+    expect(runChecks(st, r()).find((c) => c.key === "references")!.detail.en).toMatch(/plate \?\?НЕПОМНЮ on the road consignment note isn't on the vehicle documents/i);
+  });
+  // (QA DCT-10: a sea bill was accepted without its shipper, notify party, freight terms and day on board; "CIF in the invoice,
+  // freight collect on the bill" passed)
+  it("a sea bill's shipper, notify party, freight and day on board are asked, and the freight is read against the delivery terms", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
+    expect(docFields("BL").map((f) => f.key)).toEqual(expect.arrayContaining(["shipper", "notify", "freight", "onBoard"]));
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = () => runChecks(st, s()).find((x) => x.key === "freight");
+    const swb = s().checklist.find((i) => i.type === "BL")!;
+    const bill = (freight: "prepaid" | "collect") => ({ number: "PELNGB26047118", consignee: "gorizont", shipper: "Ningbo Lighting Co.", notify: "Gorizont", freight, onBoard: "2026-09-30" });
+    FORM.submitDocument(st, supplier, id, swb.key, { name: "swb.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } }, bill("collect"));
+    expect(st.docs[swb.doc!]).toMatchObject({ shipper: "Ningbo Lighting Co.", notify: "Gorizont", freight: "collect", onBoard: "2026-09-30" });
+    expect(c()).toMatchObject({ state: "warn", docs: [swb.doc!] });
+    expect(c()!.detail.en).toBe("The sea waybill has the freight collect, but under CIF the seller pays the carriage");
+    // prepaid agrees with a C term; under an F term the buyer pays it
+    st.docs[swb.doc!].freight = "prepaid";
+    expect(c()).toMatchObject({ state: "pass" });
+    s().incoterm = "FCA Ningbo";
+    expect(c()).toMatchObject({ state: "warn" });
+    expect(c()!.detail.en).toBe("The sea waybill has the freight prepaid, but under FCA the buyer pays the carriage");
+    delete st.docs[swb.doc!].freight;
+    expect(c()).toBeUndefined();
+  });
+  // (QA LB-12: the delivery order held a number, a date and a last free day: one to another consignee or another container passed)
+  it("the delivery order against the bill it is issued against: its number, consignee, containers and packages", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
+    expect(docFields("DO").map((f) => f.key)).toEqual(expect.arrayContaining(["against", "consignee", "container", "packages"]));
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = () => runChecks(st, s()).find((x) => x.key === "delivery-order");
+    FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "BL")!.key, { name: "swb.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
+      { number: "PELNGB26047118", consignee: "gorizont", container: "PELU2647118", packages: 150 });
+    s().agent = "gma"; s().eta = "2026-09-20"; const doItem = s().checklist.find((i) => i.type === "DO")!; doItem.owner = "gma";
+    const order = (e: Entered) => FORM.submitDocument(st, { org: "gma", person: Object.values(st.people).find((p) => p.org === "gma" && !p.left)!.id }, id, doItem.key, { name: "do.pdf", size: 1000 }, "link", undefined, { number: "DO-1", ...e });
+    order({ against: "PELNGB26047119", consignee: "ningbo", container: "PELU2647118, MSKU1234565", packages: 160 });
+    expect(c()).toMatchObject({ state: "fail" });
+    expect(c()!.detail.en).toMatch(/issued against PELNGB26047119, but the sea waybill is numbered PELNGB26047118; the delivery order releases the goods to .*, neither the sea waybill's consignee nor the importer; container MSKU1234565 on the delivery order isn't on the sea waybill; the delivery order releases 160 packages, the sea waybill carries 150/);
+    COMMANDS.returnItem(st, importer, id, doItem.key, { en: "Check it" });
+    order({ against: "PELN-GB 26047118", consignee: "gorizont", container: "PELU2647118", packages: 150 });
+    expect(c()).toMatchObject({ state: "pass" });
+  });
+  // (QA DCT-07: what a temporary-storage warehouse accepted was kept nowhere, so a shortage on acceptance had nothing to be read against)
+  it("a warehouse's DO-1 report is weighed with the transport document: a shortage or an excess on acceptance fails the check", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const weights = () => runChecks(st, s()).find((x) => x.key === "weights")!;
+    FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "BL")!.key, { name: "swb.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
+      { number: "PELNGB26047118", consignee: "gorizont", packages: 150, grossKg: 6000 });
+    FORM.addDocument(st, importer, id, "DO1", { name: "do1.pdf", size: 900 }, { number: "DO1-77", storedOn: "2026-10-21T09:00:00.000Z", warehouse: "SVH Test", packages: 148, grossKg: 6000 });
+    expect(weights()).toMatchObject({ state: "fail" });
+    expect(weights().detail.en).toBe("The sea waybill states 150 packages and the temporary-storage acceptance report (DO-1) states 148 packages.");
+  });
+  // (QA RL-09: the importer's contract with its supplier, held from an earlier file, was asked for again on every file)
+  it("the importer's contract on an earlier file with the same supplier fills this file's contract row, while it runs", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); setEnv({ now: () => Date.parse("2026-10-05T09:00:00.000Z") }); st = seed(AT);
+    const open = () => COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const first = open(), second = open();
+    const row = (id: string) => st.shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "CONTRACT")!;
+    expect(() => COMMANDS.reuseContract(st, importer, second)).toThrow(/contract on an earlier file/);
+    FORM.submitDocument(st, importer, first, row(first).key, { name: "contract.pdf", size: 1000 }, "member", undefined, { number: "GT-NB-25/07", date: "2025-01-15", currency: "USD", validUntil: "2026-10-01" });
+    // run out four days ago: no
+    expect(() => COMMANDS.reuseContract(st, importer, second)).toThrow(/contract on an earlier file/);
+    st.docs[row(first).doc!].validUntil = "2027-01-01";
+    COMMANDS.reuseContract(st, importer, second);
+    expect(st.docs[row(second).doc!]).toMatchObject({ number: "GT-NB-25/07", currency: "USD", validUntil: "2027-01-01" });
+    expect(row(second).doc).not.toBe(row(first).doc);
   });
 });

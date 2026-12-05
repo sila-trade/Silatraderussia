@@ -65,6 +65,22 @@ describe("days no rule sets", () => {
     for (const i of file(id).checklist.filter((x) => x.due === "before_declaration" && x.addedBy === "rules")) expect(i.dueAt?.slice(0, 10)).toBe(new Date(Date.parse(AT) + 26 * DAY).toISOString().slice(0, 10));
   });
 
+  // (QA DCT-07: only the carrier's free time dated the declaration; the law's four months of temporary storage were kept nowhere)
+  it("the declaration is due before four months from the day the warehouse's DO-1 report places the goods, or the free time if that ends sooner", () => {
+    const due = (storedOn: string, freeUntil?: string) => dueAt("before_declaration", { etd: day(5), eta: day(20), mode: "sea", storedOn, freeUntil })?.slice(0, 10);
+    expect(due("2026-10-10T06:00:00.000Z")).toBe("2027-02-10");
+    // a month without the date ends on its last day (ТК ЕАЭС ст. 4 п. 5)
+    expect(due("2026-10-31T06:00:00.000Z")).toBe("2027-02-28");
+    expect(due("2026-10-10T06:00:00.000Z", "2026-11-05T06:00:00.000Z")).toBe("2026-11-05");
+    const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], payment: "open", etd: day(5), eta: day(20) }) as string;
+    const stored = new Date(now + 21 * DAY).toISOString();
+    FORM.addDocument(st, imp, id, "DO1", pdf("do1"), { number: "DO1-77", storedOn: stored, warehouse: "SVH Test", packages: 10 });
+    expect(file(id).storedOn).toBe(stored);
+    const declaring = file(id).checklist.filter((i) => i.due === "before_declaration" && i.addedBy === "rules");
+    expect(declaring.length).toBeGreaterThan(0);
+    for (const i of declaring) expect(i.dueAt?.slice(0, 10)).toBe(due(stored));
+  });
+
   it("no expected day for an agency's release", () => {
     expect(dueAt("before_release", { etd: day(5), eta: day(20), mode: "sea" })).toBeUndefined();
   });

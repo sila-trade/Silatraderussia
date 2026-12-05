@@ -7,14 +7,14 @@ import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, reminde
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef } from "@/lib/sila/conformity-words";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, listedAgain, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, listedAgain, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { creditNote } from "@/lib/sila/doc-words";
 import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
-import { askedOnly, suppliersOf, unnamedIssuer } from "@/lib/sila/engine";
-import { askableOf, askRefusal, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
+import { askedOnly, earlierContract, suppliersOf, unnamedIssuer } from "@/lib/sila/engine";
+import { askableOf, askRefusal, canReuseContract, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
 import { AgentPicker, partyOk } from "./sailing";
@@ -475,6 +475,8 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
         </div>
       )}
       {!readOnly && canRecordExemption(me.st, s, me.actor, it) && <Exempt s={s} me={me} it={it} />}
+      {/* the importer's contract with this supplier, held from an earlier file, stands for this one (QA RL-09) */}
+      {!readOnly && canReuseContract(me.st, s, me.actor, it) && <div className="mt-2"><button onClick={() => reuseContract(me.actor, s.id)} className={cx(btn.secondary, "px-3 py-1.5")}><FileUp className="size-4" />{say(CHECKLIST_UI.useTheContractFromAnEarlierFile)} <span className="ltr font-mono text-[12px] text-muted">{earlierContract(me.st, s)?.number}</span></button></div>}
       {(it.type === "COC" || it.type === "DOCONF") && isOpen(it) && <Listed s={s} me={me} it={it} readOnly={readOnly} />}
       <SurrenderSign s={s} me={me} doc={signing} onClose={() => setSigning(null)} />
     </li>

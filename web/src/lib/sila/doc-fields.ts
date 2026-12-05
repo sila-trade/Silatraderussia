@@ -146,7 +146,22 @@ export function docFields(type: DocType): Row[] {
     text("unk", ui(ENTRY_UI.uniqueContractNumber), { read: undefined, ltr: true, start: () => "" }));
   if (type === "DO") add(day("freeUntil", ui(ENTRY_UI.lastDayOfFreeTime), { start: () => "" }),
     // (uploaded by the importer's side as received, it names who issued it, the agent or the cargo terminal)
-    text("issuingBody", (c) => orderIssuerField(carried(c)), { wide: true, start: () => "", show: (c) => c.st?.orgs[c.by ?? ""]?.kind !== "carrier" }));
+    text("issuingBody", (c) => orderIssuerField(carried(c)), { wide: true, start: () => "", show: (c) => c.st?.orgs[c.by ?? ""]?.kind !== "carrier" }),
+    // (what it releases and to whom, read against the bill it is issued against: QA LB-12)
+    text("against", ui(ENTRY_UI.billItIsIssuedAgainst), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    { key: "consignee", widget: "consignee", label: ui(ENTRY_UI.goodsReleasedTo), empty: (v) => v === undefined, wide: true },
+    text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    num("packages", ui(ENTRY_UI.packages), { read: undefined }));
+  // (a temporary-storage warehouse's report: where and since when the goods wait, which sets the declaration's last day, and
+  // what it accepted, read against the transport document: QA DCT-07)
+  if (type === "DO1") add(day("storedOn", ui(ENTRY_UI.placedInStorageOn), { read: undefined, start: () => "", need: () => b("Enter the day the goods were placed in storage.", "Укажите день помещения товаров на хранение.") }),
+    text("warehouse", ui(ENTRY_UI.warehouseAsNamed), { read: undefined, wide: true, start: () => "" }),
+    text("against", ui(ENTRY_UI.transportDocumentNumber), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    num("packages", ui(ENTRY_UI.packages), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { read: undefined }));
+  // (the road carrier's papers: the plates the vehicle documents and the approval name, which the consignment note's are
+  // checked against, and the approval's term: QA RL-06)
+  if (type === "VEHDOC" || type === "TIRAPPR") add(text("plate", ui(ENTRY_UI.truckPlate), { read: undefined, ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { read: undefined, ltr: true, start: () => "" }),
+    ...(type === "TIRAPPR" ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []));
   if (type === "EXPORTDECL") add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")));
   // the marks printed on the packages: the declaration's "marks and numbers"
   if (PACKING.includes(type) && type !== "WEIGHT") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, wide: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", start: () => "" }));
@@ -171,7 +186,13 @@ export function docFields(type: DocType): Row[] {
     text("payAccount", (c) => payBankLabels(c.s, c.by).account, { ltr: true, show: (c) => asksBank(c.type, c.payment ?? c.s?.payment), need: bankNeed }));
   if (TRANSPORT.includes(type)) {
     add(text("issuingBody", (c) => AIR.includes(c.type) ? ENTRY_UI.issuedByTheAirlineOr : ENTRY_UI.issuedByTheCarrierOr, { wide: true }));
-    if (SEA.includes(type)) add(text("vessel", ui(SEA_BILL_FIELDS.vessel), { ltr: true, start: () => "" }), text("voyage", ui(SEA_BILL_FIELDS.voyage), { ltr: true, start: () => "" }));
+    if (SEA.includes(type)) add(text("vessel", ui(SEA_BILL_FIELDS.vessel), { ltr: true, start: () => "" }), text("voyage", ui(SEA_BILL_FIELDS.voyage), { ltr: true, start: () => "" }),
+      // (who ships and who is notified, whether the freight is prepaid or collect, and the day the goods went on board, which
+      // is the date of shipment: КТМ РФ ст. 144, UCP 600 Art. 20(a)(ii); QA DCT-10)
+      text("shipper", ui(ENTRY_UI.shipperAsNamed), { read: undefined, wide: true, start: () => "" }), text("notify", ui(ENTRY_UI.notifyPartyAsNamed), { read: undefined, wide: true, start: () => "" }),
+      { key: "freight", widget: "choice", label: ui(ENTRY_UI.freightIs), unpicked: ENTRY_UI.notStated, put: (v) => ({ freight: (v || undefined) as Entered["freight"] }),
+        options: () => [{ value: "prepaid", label: ENTRY_UI.freightPrepaid }, { value: "collect", label: ENTRY_UI.freightCollect }] },
+      day("onBoard", ui(ENTRY_UI.shippedOnBoardOn), { read: undefined }));
     // (bulk on a chartered vessel: the bill is subject to the charter party, of which date, UCP 600 Art. 22 a)
     if (type === "BL") add(day("charterParty", ui(ENTRY_UI.charterPartyDatedAsThe), { show: (c) => !!c.s?.bulk }));
     if (AIR.includes(type)) add(text("flight", () => craftField("air"), { ltr: true, start: () => "" }));
