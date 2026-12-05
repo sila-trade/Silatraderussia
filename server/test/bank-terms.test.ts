@@ -176,6 +176,20 @@ describe("a presentation", () => {
     expect(file().wentAhead?.some((w) => w.step === "bank:present" && w.open.some((x) => /^Documents called for: Not in this set/.test(x.reason.en)))).toBe(true);
   });
 
+  it("complying with an amendment the seller hasn't answered, accepts it (UCP 600 Art. 10(c); QA CF-05)", () => {
+    const inv = st.docs[itemOf("INV").doc!], was = credit();
+    inv.currency = was.currency; inv.total = (was.total ?? 0) + 2000;
+    FORM.submitDocument(st, bank, FILE, itemOf("LC").key, { name: "lc-a1.pdf", size: 900, sha256: "cd".repeat(32) }, "link", undefined,
+      { number: was.number, currency: was.currency, total: (was.total ?? 0) + 3000, amendment: "1" });
+    const am = credit();
+    expect(am.amendment?.state).toBe("pending");
+    const set = COMMANDS.makeBankSet(st, seller, FILE, [inv.id, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
+    COMMANDS.presentBankSet(st, seller, FILE, set, "");
+    expect(am.amendment).toMatchObject({ state: "accepted", presented: true });
+    expect(file().events.some((e) => /изменение № 1 .+ принято представлением документов, соответствующих ему \(UCP 600, ст\. 10\(c\)\)/.test(e.action.ru ?? ""))).toBe(true);
+    expect(st.bankSets!.find((x) => x.id === set)!.terms.find((r) => r.label.en === "Amount")?.ok).toBe(true);
+  });
+
   it("of an eBL is held under a credit not subject to eUCP, and passes once it is (eUCP 2.1, field 40E)", () => {
     file().billKind = "ebl";
     const row = () => againstTerms(st, file()).find((r) => /eUCP/.test(r.label.en));

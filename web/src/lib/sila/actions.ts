@@ -5,7 +5,7 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, datePlausible, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted } from "./engine";
+import { addDays, amendmentWaiting, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, datePlausible, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted } from "./engine";
 import { listedRowRef } from "./conformity-words";
 import { barredBy, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
@@ -4336,6 +4336,17 @@ export function presentBankSet(st: State, a: Actor, shipId: string, setId: strin
   need(canPresentSet(st, s, a, set), "not_seller", "Only the seller that made the set presents it", "Представить комплект может только продавец, который его составил");
   // a set without every document called for, or one Sila's pre-check found something in: the seller's call, on the
   // file, and the bank examines it as it would any presentation (UCP 600 Art. 14, 16; URC 522 Art. 12)
+  // following an amendment the seller hasn't answered where it departs from the credit, the presentation accepts it
+  // (UCP 600 Art. 10(c); QA CF-05): recorded so, and checked against the credit as amended. (Read as: terms the set
+  // misses under the credit and meets under the amendment, and none it meets under the credit and misses under it.)
+  const waiting = s.payment === "lc" ? amendmentWaiting(st, s) : undefined;
+  if (waiting) {
+    const off = () => new Set(againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false).map((r) => r.label.en)), before = off();
+    waiting.amendment!.state = "accepted";
+    const after = off();
+    waiting.amendment!.state = "pending";
+    if ([...before].some((x) => !after.has(x)) && [...after].every((x) => before.has(x))) amendmentAnswered(st, a, s, waiting, "presented");
+  }
   const held = againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false);
   if (held.length) goneAhead(st, s, a, "bank:present", held.map((r, i) => flag(`precheck_${i}`, `${r.label.en}: ${r.detail.en}`, `${ruOf(r.label)}: ${ruOf(r.detail)}`)));
   presentSet(st, a, s, set, through);
@@ -4797,9 +4808,13 @@ export function receiveOriginals(st: State, a: Actor, shipId: string, setId: str
 export function answerAmendment(st: State, a: Actor, shipId: string, docId: string, accept: boolean) {
   const s = ship(st, shipId);
   need(canAnswerAmendment(st, s, a, docId), "not_now", "Only the credit's beneficiary answers an amendment still open", "На открытое изменение отвечает только бенефициар аккредитива");
-  const d = st.docs[docId], am = d.amendment!;
-  d.amendment = { ...am, state: accept ? "accepted" : "rejected", at: now(), by: a.person };
-  const said = fragment(msg("word.amendmentAnswered", { a: { key: accept ? "yes" : "no" } }));
+  amendmentAnswered(st, a, s, st.docs[docId], accept ? "yes" : "no");
+}
+/** The beneficiary's answer to an amendment: given, or (`presented`) by presenting documents that comply with it. */
+function amendmentAnswered(st: State, a: Actor, s: Shipment, d: Doc, how: "yes" | "no" | "presented") {
+  const am = d.amendment!, accept = how !== "no";
+  d.amendment = { ...am, state: accept ? "accepted" : "rejected", at: now(), by: a.person, ...(how === "presented" ? { presented: true as const } : {}) };
+  const said = fragment(msg("word.amendmentAnswered", { a: { key: how } }));
   addEvent(s, now(), renderBi(msg("history.answerAmendment.1", { credit: { docType: "LC", short: true }, org: { org: a.org }, said: { text: said }, no: { code: `${am.no}` }, number: { code: `${d.number}` } }), { st, s }), nameOf(st, a), "banks");
   if (accept) { recheck(st, s); applyCredit(st, s); }
   // the issuing bank and the applicant, and the bank that advised it to the beneficiary (UCP 600, Art. 9(d), 10(c))

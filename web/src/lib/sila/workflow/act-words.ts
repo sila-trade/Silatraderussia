@@ -9,7 +9,7 @@ import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
 import { billRevisedForGoods, doAgainstWords, eblOnFile, eblHeldDoc, eblPasser, lastEblStep, handOverBy, originalsAt, originalsRecord, originalsSending, originalsLine, originalsReceived, guaranteeStage, guaranteeLine, guaranteeBank, deliveredOnGuarantee, billIssuerOnFile, billShipper, billStage, draftBill, eblBackOnPaper, eblDocsOf, eblInSila, eblLive, eblOf, guaranteeOf, guaranteeReturned, isEbl, originalsToReturn, telexRelease, guaranteeOut, eblActiveHolder, eblHolderOf, eblActive, eblLastStep } from "../bills";
-import { actsOf, replacementOf, advanceSentOf, adviceOf, amendmentOf, amendmentState, cancelAccepted, cancelOutcome, collectingAnswer, collectingOf, collectionDeclinedBy, creditCancelled, creditCancelOf, creditDeclinedOf, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionKind, instructionOf, keptOf, maturityAnswer, paysAtMaturity, presentedOn, waiverOf, waives } from "../money";
+import { actsOf, replacementOf, advanceSentOf, adviceOf, amendmentAnswer, amendmentOf, amendmentState, cancelAccepted, cancelOutcome, collectingAnswer, collectingOf, collectionDeclinedBy, creditCancelled, creditCancelOf, creditDeclinedOf, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionKind, instructionOf, keptOf, maturityAnswer, paysAtMaturity, presentedOn, waiverOf, waives } from "../money";
 import { byDue, stepTitle, type StepKey } from "../process";
 import type { Bi } from "../../i18n";
 import { eblToAmend } from "./trace";
@@ -1501,7 +1501,7 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
     let d: Doc | undefined;
     for (const id of s.docs) { const x = st.docs?.[id], k = amendmentState(x); if ((k === "accepted" || k === "rejected") && (!d || (amendmentOf(x)!.at ?? "") >= (amendmentOf(d)!.at ?? ""))) d = x; }
     if (!d || ![d.submittedBy, s.importer, s.sellerBank].includes(to) || !st.orgs?.[to]) return null;
-    const said = fragment(msg("word.amendmentAnswered", { a: { key: amendmentState(d) === "accepted" ? "yes" : "no" } }));
+    const said = fragment(msg("word.amendmentAnswered", { a: { key: amendmentAnswer(d) === "presented" ? "presented" : amendmentState(d) === "accepted" ? "yes" : "no" } }));
     return { title: msg("notice.answerAmendment.1", { org: { org: by }, said: { text: said }, no: { code: `${amendmentOf(d)!.no}` }, file: { code: s.id } }),
       body: msg("notice.answerAmendment.2", { credit: { docType: "LC", short: true }, number: { code: `${d.number}` } }), mail: "update" };
   },

@@ -127,5 +127,7 @@ export const inBankSet = (st: { bankSets?: Pick<BankSet, "shipment" | "docs">[] 
 // -- a document's amendment (a credit's)
 /** The amendment a document carries (a credit's), with its number and the beneficiary's answer. */
 export const amendmentOf = (d: Pick<Doc, "amendment"> | undefined) => d?.amendment;
+/** Its answer: pending, accepted, rejected; and `presented` where the seller accepted it by presenting (UCP 600 Art. 10(c)). */
+export const amendmentAnswer = (d: Pick<Doc, "amendment"> | undefined) => d?.amendment?.presented ? "presented" as const : d?.amendment?.state;
 /** Its answer: pending, accepted, rejected. */
 export const amendmentState = (d: Pick<Doc, "amendment"> | undefined) => d?.amendment?.state;

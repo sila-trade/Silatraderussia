@@ -362,7 +362,8 @@ export type Doc = {
   supersedes?: string;
   /** a new version of a letter of credit its bank sent as an amendment: it binds the beneficiary once it accepts it
    * (UCP 600, Art. 10); until then the credit stands as before */
-  amendment?: { no: string; state: "pending" | "accepted" | "rejected"; at?: string; by?: string };
+  /** `presented`: accepted by presenting documents that comply with it (UCP 600 Art. 10(c)) */
+  amendment?: { no: string; state: "pending" | "accepted" | "rejected"; at?: string; by?: string; presented?: true };
   fingerprint: string;
   source: "member" | "link" | "papers";
   /** the uploaded file (live mode: the fingerprint is its SHA-256) */
