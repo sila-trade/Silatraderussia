@@ -70,9 +70,13 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(
 describe("the certificate of origin under the EAEU Customs Code, Art. 108", () => {
   it("is asked only for the tariff preference: the certificate on form A where the list covers the goods for their origin; none for other goods", () => {
     expect(item(open(), "COO")).toBeUndefined();
-    // turmeric of a developing country, on its list; fans of a least developed one, on theirs
+    // turmeric of a developing country, on its list; dates of a least developed one, on theirs
     expect(item(open({ country: "EG", codes: ["0910300000"] }), "COO")?.rule).toBe("O-COO-A");
-    expect(item(open({ country: "BD" }), "COO")?.rule).toBe("O-COO-A");
+    expect(item(open({ country: "BD", codes: ["0804100000"] }), "COO")?.rule).toBe("O-COO-A");
+    // where the ЕТТ's rate is 0 % the preference lowers nothing: fans of a least developed country, green tea of a
+    // developing one, ask no form A (CA-04)
+    expect(item(open({ country: "BD" }), "COO")).toBeUndefined();
+    expect(item(open({ country: "LK", codes: ["0902200000"] }), "COO")).toBeUndefined();
     // fans of a developing country: its list doesn't cover them, so no preference and no certificate
     expect(item(open({ country: "EG" }), "COO")).toBeUndefined();
   });
@@ -319,8 +323,8 @@ describe("an invoice that doesn't give each line's origin (EAEU Customs Code, Ar
   });
 
   it("asks nothing more where the rules ask a certificate already (the tariff preference's); a party's own ask stands for none", () => {
-    const pref = open({ country: "BD" });
-    invoice(pref, [fans({ ...weighed, ...unstated })]);
+    const pref = open({ country: "BD", codes: ["8414600001"] });
+    invoice(pref, [fans({ ...weighed, ...unstated, hs: "8414600001" })]);
     expect(file(pref).checklist.filter((i) => i.type === "COO").map((i) => i.rule)).toEqual(["O-COO-A"]);
     const asked = open();
     COMMANDS.askDocument(st, imp, asked, "COO", "ningbo");

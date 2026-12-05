@@ -226,8 +226,8 @@ describe("the payment to and from no commercial value", () => {
 
 describe("the country of origin", () => {
   it("the importer corrects it before the declaration: the certificate of origin's form follows", () => {
-    const id = open({ incoterm: "CPT Moscow", codes: ["8414510000"] });
-    // (fans. From China, none: the invoice states the origin; from Bangladesh, a least developed country whose list covers the
+    const id = open({ incoterm: "CPT Moscow", codes: ["8414600001"] });
+    // (kitchen hoods, at the ЕТТ's 5 % (CA-04). From China, none: the invoice states the origin; from Bangladesh, a least developed country whose list covers the
     // goods, the certificate on form A for the tariff preference)
     expect(item(id, "COO")).toBeUndefined();
     COMMANDS.correctDetails(st, imp, id, { origin: "BD" });

@@ -100,8 +100,8 @@ describe("the certificate of origin a party asked for", () => {
 });
 
 describe("the origin or the carriage changed after the invoice", () => {
-  it("from China to Bangladesh: the invoice's reason gives way to the certificate on form A (the least developed countries' list covers the fans)", () => {
-    const id = open();
+  it("from China to Bangladesh: the invoice's reason gives way to the certificate on form A (the least developed countries' list covers the kitchen hoods, at the ЕТТ's 5 %: CA-04)", () => {
+    const id = open({ codes: ["8414600001"] });
     invoice(id, false);
     expect(coos(id).map((i) => i.rule)).toEqual(["O-COO-INV"]);
     COMMANDS.correctDetails(st, imp, id, { origin: "BD" });
