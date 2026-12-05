@@ -430,6 +430,9 @@ export type Doc = {
   flight?: string;
   plate?: string;
   container?: string;
+  /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
+   * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */
+  fileReads?: { field: "consigneeName" | "number" | "packages" | "grossKg" | "plate" | "container"; read: string }[];
   pol?: Bi;
   pod?: Bi;
   /** the ports or places of loading and discharge as UN/LOCODE codes, when the sender picked them from its list (an

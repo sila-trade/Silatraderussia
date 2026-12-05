@@ -2,7 +2,7 @@ import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { arabicText, linesOf, readingOrder, rightToLeftPage, wordsOf, type PdfText, type TextLine, type Word } from "./text";
+import { arabicText, linesOf, readingOrder, rightToLeftPage, Unfinished, wordsOf, type PdfText, type TextLine, type Word } from "./text";
 
 // Sila's own OCR, on the server it runs on (nothing leaves it): Tesseract 5 reads each page image twice, with its
 // Russian model and with its English one, and each word is taken from the reading that fits it. One model reads its own
@@ -39,6 +39,8 @@ const TIMEOUT_MS = 60_000;
 /** pages read by OCR, a document: as many as Sila reads of a PDF's own text */
 const MAX_PAGES = 12;
 
+/** a program the system stopped: its time ran out (SIGKILL at TIMEOUT_MS), or it was killed for memory */
+const stopped = (e: unknown) => !!e && typeof e === "object" && (!!(e as { killed?: boolean }).killed || (e as { signal?: string }).signal === "SIGKILL");
 const run = (cmd: string, args: string[], timeout = TIMEOUT_MS) => new Promise<string>((resolve, reject) => {
   execFile(cmd, args, { timeout, maxBuffer: 32 * 1024 * 1024, env: { ...process.env, OMP_THREAD_LIMIT: "1" }, killSignal: "SIGKILL" }, (err, out) => (err ? reject(err) : resolve(out)));
 });
@@ -523,7 +525,7 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
         for (const p of want) {
           const out = path.join(dir, `p${p}`);
           const pt = own?.sizes[p - 1];
-          try { await run("pdftoppm", [...drawSize(pt), "-gray", "-png", "-f", String(p), "-l", String(p), "-singlefile", path.join(dir, "in.pdf"), out]); } catch { if (!own) break; continue; }
+          try { await run("pdftoppm", [...drawSize(pt), "-gray", "-png", "-f", String(p), "-l", String(p), "-singlefile", path.join(dir, "in.pdf"), out]); } catch (e) { if (stopped(e)) throw e; if (!own) break; continue; }
           const png = await fs.readFile(`${out}.png`).catch(() => null), size = png && pngSize(png);
           if (!size) continue;
           const k = pt ? size.w / pt.w : DPI / 72;
@@ -558,7 +560,9 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
         lines.push(...asLines(p + 1, merged(home, en), DPI / 72, size.h, size.w));
       }
       return lines.length ? { pages: count, lines, text: lines.map((l) => l.text).join("\n") } : null;
-    } catch {
+    } catch (e) {
+      // (stopped before it finished is no file without text: read again later, QA RD-13)
+      if (stopped(e)) throw new Unfinished("the OCR stopped before it finished");
       return null;
     } finally {
       await fs.rm(dir, { recursive: true, force: true }).catch(() => {});

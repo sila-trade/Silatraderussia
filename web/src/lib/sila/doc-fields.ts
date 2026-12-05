@@ -276,6 +276,9 @@ export function docFields(type: DocType): Row[] {
 
 /** The rows the form shows now, as its file and its own fields have it. */
 export const shownRows = (c: FieldCtx) => docFields(c.type).filter((r) => !r.confirmed && !r.kept && (!r.show || r.show(c)));
+/** The fields the form hides on this file (an invoice's "made out to" off a credit, a bank nobody asks): what Autofill
+ * read for one is dropped, never signed unseen by its sender (QA RD-18) */
+export const hiddenRows = (c: FieldCtx) => docFields(c.type).filter((r) => !r.confirmed && !r.kept && r.show && !r.show(c)).map((r) => r.key);
 
 /** What signing still needs, field by field, in the form's order: each row needed and empty, with what its sender is told. */
 export function stillNeeded(c: FieldCtx): { key: string; say: Bi }[] {

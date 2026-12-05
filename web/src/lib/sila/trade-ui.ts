@@ -278,6 +278,7 @@ export const T_AUTOFILL_UI = {
   hideTheDocument: b("Hide the document", "Скрыть документ"),
   readingTheDocument: b("Reading the document…", "Распознавание документа…"),
   showTheDocument: b("Show the document", "Показать документ"),
+  silaCouldnTReadYet: b("Sila couldn't finish reading this file just now. Try Autofill again in a few minutes, or type its details from it.", "Sila не успела прочитать этот файл. Нажмите «Заполнить по документу» через несколько минут или введите сведения вручную."),
   silaCouldnTReadThis: b("Sila couldn't read this file. Type its details from it.", "Sila не удалось распознать этот файл. Введите сведения вручную."),
   silaDoesnTReadThis: b("Sila doesn't read this kind of document. Type its details.", "Sila не распознает документы такого вида. Введите сведения вручную."),
   silaFoundNothingToFill: b("Sila found nothing to fill on this document. Type its details.", "Sila не нашла в этом документе ничего для заполнения. Введите сведения вручную."),

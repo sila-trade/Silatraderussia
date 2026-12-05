@@ -11,10 +11,11 @@ import { useSay } from "./bits";
 import { wrongTitleWords } from "@/lib/sila/doc-words";
 import { EntryFields, type LawField } from "./entry";
 import { autofillMarks, changedFields, withoutFields } from "@/lib/sila/entry-rules";
+import { hiddenRows } from "@/lib/sila/doc-fields";
 import { DOC_GROUPS } from "@/lib/sila/catalog";
 import { voyagePlaces } from "@/lib/sila/entry-rules";
 import { Chosen } from "../live/original";
-import { autofillWords } from "@/lib/sila/upload-words";
+import { autofillWords, pagesReadWords } from "@/lib/sila/upload-words";
 import { T_AUTOFILL_UI } from "@/lib/sila/trade-ui";
 
 // Autofill, the same on every form a sender states an uploaded document on: Sila reads the file as it uploads, and
@@ -22,28 +23,33 @@ import { T_AUTOFILL_UI } from "@/lib/sila/trade-ui";
 // the ones it isn't sure of are marked, and the document shows beside the form to check against. Nothing is sent until
 // the sender signs.
 
-type Fill = "idle" | "reading" | "done" | "unreadable" | "off";
+type Fill = "idle" | "reading" | "done" | "unreadable" | "unfinished" | "off";
 
 export function useAutofill() {
   const reading = useRef<Promise<ReadForForm> | null>(null);
+  // (the request again, for a reading the OCR couldn't finish: Autofill pressed again asks anew, QA RD-13)
+  const again = useRef<(() => Promise<ReadForForm>) | null>(null);
   const [filled, setFilled] = useState<string[]>([]);
   const [doubt, setDoubt] = useState<string[]>([]);
   // what the reading stated: on a corrected version, a form already holding the same details is filled by none of it
   const [stated, setStated] = useState(0);
   // the document's own title, as Sila read it: the form says so where it names another document
   const [title, setTitle] = useState<DocType | undefined>(undefined);
+  // a file longer than Sila reads: the pages it read (QA RD-08)
+  const [pages, setPages] = useState<ReadForForm["pages"]>(undefined);
   const [fill, setFill] = useState<Fill>("idle");
   const [view, setView] = useState<{ url: string; image: boolean; name: string; file: Blob } | null>(null);
   const [showDoc, setShowDoc] = useState(true);
   useEffect(() => () => { if (view) URL.revokeObjectURL(view.url); }, [view]);
   return {
-    filled, doubt, stated, fill, view, showDoc, setShowDoc, title,
+    filled, doubt, stated, fill, view, showDoc, setShowDoc, title, pages,
     /** the file put aside: nothing read, nothing shown */
-    reset() { reading.current = null; setFilled([]); setDoubt([]); setStated(0); setTitle(undefined); setFill("idle"); setView(null); },
+    reset() { reading.current = null; setFilled([]); setDoubt([]); setStated(0); setTitle(undefined); setPages(undefined); setFill("idle"); setView(null); },
     /** a file just uploaded: read it in the background (nothing filled yet), and show it beside the form */
     begin(f: File, sha256: string | undefined, type: DocType) {
       reading.current = sha256 ? readForForm(sha256, type) : null;
-      setFilled([]); setDoubt([]); setStated(0); setTitle(undefined); setFill("idle");
+      again.current = sha256 ? () => readForForm(sha256, type) : null;
+      setFilled([]); setDoubt([]); setStated(0); setTitle(undefined); setPages(undefined); setFill("idle");
       setView({ url: URL.createObjectURL(f), image: f.type.startsWith("image/"), name: f.name, file: f });
       // beside the form on a wide screen; on a phone, one tap away so the form comes first
       setShowDoc(typeof window === "undefined" || window.matchMedia("(min-width: 1024px)").matches);
@@ -52,9 +58,10 @@ export function useAutofill() {
     async run(entered: Entered, parties: FormParty[], set: (e: Entered) => void, from?: string, transport?: DocType, shipper?: string, air = false) {
       setFill("reading");
       const r = await (reading.current ?? Promise.resolve<ReadForForm>({ mode: "off" }));
-      setTitle(r.title);
+      setTitle(r.title); setPages(r.pages);
+      if (r.unfinished && again.current) reading.current = again.current();
       const read = withReading(entered, r, parties, shipper);
-      if (!read) { setFill(r.unreadable ? "unreadable" : "off"); return; }
+      if (!read) { setFill(r.unfinished ? "unfinished" : r.unreadable ? "unreadable" : "off"); return; }
       // the transport document a credit calls for is the one the file holds (its sea waybill, its bill of lading)
       if (transport && read.entered.calls) read.entered.calls = [...new Set(read.entered.calls.map((t) => CARRIAGE.includes(t) ? transport : t))];
       // a transport document's places, matched to Sila's lists (the country the goods leave from for the loading place)
@@ -95,16 +102,18 @@ export function AutofillForm({ a, type, value, onChange, s, st, parties, title, 
 }) {
   const say = useSay();
   // a value read with low confidence is kept only where the form shows its mark for the sender to confirm; one the form
-  // has no field for (a name, say) is dropped, never kept unseen (research/21_AI_SCOPE.md)
+  // has no field for (a name, say) is dropped, never kept unseen (research/21_AI_SCOPE.md); so is any read for a field
+  // the form hides on this file, however sure (QA RD-18)
   const form = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!form.current || !a.doubt.length) return;
+    if (!form.current || (!a.doubt.length && !a.filled.length)) return;
     const marked = new Set([...form.current.querySelectorAll("[data-doubt]")].map((e) => e.getAttribute("data-doubt")));
-    const unseen = a.doubt.filter((k) => !marked.has(k));
+    const hidden = hiddenRows({ type, value, s, st, by, payment: s?.payment });
+    const unseen = [...new Set([...a.doubt.filter((k) => !marked.has(k)), ...a.filled.filter((k) => hidden.includes(k))])];
     if (!unseen.length) return;
     onChange(withoutFields(value, unseen));
     a.drop(unseen);
-  }, [a, onChange, value]);
+  }, [a, onChange, value, type, s, st, by]);
   // "Sila filled N fields" counts the fields the sender checks on this form, each naming its key (entry.tsx Check), not
   // values it has no field for
   useEffect(() => {
@@ -130,11 +139,13 @@ export function AutofillForm({ a, type, value, onChange, s, st, parties, title, 
           : a.stated || m
           ? say(autofillWords(0, m))
           : say(T_AUTOFILL_UI.silaFoundNothingToFill))
+          : a.fill === "unfinished" ? say(T_AUTOFILL_UI.silaCouldnTReadYet)
           : a.fill === "unreadable" ? say(T_AUTOFILL_UI.silaCouldnTReadThis)
           : a.fill === "off" ? say(T_AUTOFILL_UI.silaDoesnTReadThis)
           : a.view?.name}
       </p>
       {/* the file names another document by its own title: said before signing, the sender deciding (doc-words.ts) */}
+      {a.fill === "done" && a.pages && <p className="mb-3 text-[12px] text-warn">{say(pagesReadWords(a.pages.read, a.pages.of))}</p>}
       {a.fill === "done" && wrongTitleWords(s, a.title, type) && <p role="alert" className="mb-3 rounded-lg bg-mark-soft px-3 py-2 text-[12.5px] text-mark">{say(wrongTitleWords(s, a.title, type)!)}</p>}
       <div className={cx(a.view && a.showDoc && "lg:grid lg:grid-cols-2 lg:gap-5")}>
         {a.view && a.showDoc && (

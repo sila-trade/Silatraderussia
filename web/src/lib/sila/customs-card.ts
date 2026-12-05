@@ -190,7 +190,7 @@ export function signalsCard(st: State, s: Shipment) {
   const where = (key: string) =>
     key === "check-origin" || key === "check-export" || /^(valuation|overvalue|antidumping)-/.test(key) ? { tab: "goods" as const, words: b("See the goods", "Посмотреть товары") }
       : key.startsWith("check-") ? { tab: "checks" as const, words: b("See the check", "Посмотреть проверку") }
-        : key.startsWith("approval-") ? { tab: "documents" as const, words: b("See the documents", "Посмотреть документы") }
+        : key.startsWith("approval-") || key.startsWith("fileread-") || key.startsWith("samefile-") ? { tab: "documents" as const, words: b("See the documents", "Посмотреть документы") }
           : undefined;
   return {
     count: sig.length,

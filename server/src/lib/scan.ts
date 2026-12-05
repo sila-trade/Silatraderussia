@@ -1,7 +1,7 @@
 import net from "node:net";
 import zlib from "node:zlib";
 import { EncryptedPDFError, PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef, PDFStream, PDFString } from "pdf-lib";
-import { pngTooBig, sniff } from "./sniff";
+import { otherKind, pngTooBig, sniff } from "./sniff";
 
 // What an upload may carry. A trade document is a page to read: a PDF that runs code (JavaScript), starts a program
 // (Launch), carries other files (embedded files), submits or imports data, or holds rich media or an XFA form is refused,
@@ -239,7 +239,7 @@ async function pdfOpened(bytes: Buffer): Promise<{ doc: PDFDocument } | { why: s
 }
 
 /** Why a file isn't kept: a type Sila doesn't take, a PDF that does something or opens as no document, or what the antivirus says. */
-export type Refusal = { code: "unsupported_file" | "active_content" | "too_complex" | "unreadable_pdf" | "image_too_large" | "infected" | "scan_unavailable"; status: number; message: string; signature?: string };
+export type Refusal = { code: "unsupported_file" | "spreadsheet_file" | "word_file" | "archive_file" | "heic_file" | "active_content" | "too_complex" | "unreadable_pdf" | "image_too_large" | "infected" | "scan_unavailable"; status: number; message: string; signature?: string };
 
 /**
  * Whether a file may be kept, wherever it comes from (an upload, a partner platform's eBL, a carrier's issuance): what
@@ -248,7 +248,9 @@ export type Refusal = { code: "unsupported_file" | "active_content" | "too_compl
  */
 export async function admissible(bytes: Buffer, clamav?: string): Promise<{ ok: true; mime: string } | ({ ok: false } & Refusal)> {
   const mime = sniff(bytes);
-  if (!mime) return { ok: false, code: "unsupported_file", status: 415, message: "PDF, PNG, JPEG, TIFF or WebP" };
+  // (a spreadsheet, a Word document, an archive or a HEIC photo: named, for the sender to know what to do, QA RD-01)
+  const other = mime ? null : otherKind(bytes);
+  if (!mime) return { ok: false, code: other ? `${other}_file` as const : "unsupported_file", status: 415, message: "PDF, PNG, JPEG, TIFF or WebP" };
   if (mime === "application/pdf") {
     const active = await activePdf(bytes);
     if (active.length) return { ok: false, code: "active_content", status: 422, message: `The PDF carries ${active.join(", ")}. Save it as a plain PDF (print to PDF) and upload that.` };

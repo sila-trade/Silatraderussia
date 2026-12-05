@@ -13,6 +13,7 @@ import { preview } from "./preview";
 import { takeSignature } from "./sign";
 import { keyFor } from "./keys";
 import { CONTACT } from "../sila/home";
+import { msg, renderBi } from "../sila/msg";
 
 import { ruOf, lowerFirstRu } from "../i18n";
 // The viewer's slice of Sila, from the server. Each action runs on this copy first (instant), then on the server, whose
@@ -356,6 +357,11 @@ const UPLOAD_REFUSED: Record<string, Bi> = {
   FST_ERR_CTP_BODY_TOO_LARGE: { en: "This file is over 25 MB. Scan it at a lower resolution, or save it smaller, and upload that.", ru: "Файл больше 25 МБ. Отсканируйте его с меньшим разрешением или сохраните меньшего размера и загрузите." },
   empty_file: { en: "This file is empty. Choose the document again.", ru: "Файл пустой. Выберите документ еще раз." },
   unsupported_file: { en: "Sila takes a PDF, or photos of the pages (PNG, JPEG, TIFF or WebP).", ru: "Sila принимает PDF или фотографии страниц (PNG, JPEG, TIFF или WebP)." },
+  // (a file of a kind its sender can make a PDF or a JPEG of: what to do, QA RD-01)
+  spreadsheet_file: renderBi(msg("upload.refused.spreadsheet")),
+  word_file: renderBi(msg("upload.refused.word")),
+  archive_file: renderBi(msg("upload.refused.archive")),
+  heic_file: renderBi(msg("upload.refused.heic")),
   active_content: { en: "This PDF carries what Sila doesn't take: a script, a file inside it, an action on opening, or protected contents it can't check. Save it as a plain PDF (print to PDF) and upload that.", ru: "Этот PDF содержит то, что Sila не принимает: скрипт, вложенный файл, действие при открытии или защищенное содержимое, которое нельзя проверить. Сохраните его как обычный PDF (печать в PDF) и загрузите." },
   too_complex: { en: "This PDF can't be checked safely (it may be protected). Save it as a plain PDF (print to PDF) and upload that.", ru: "Этот PDF нельзя безопасно проверить (возможно, он защищен). Сохраните его как обычный PDF (печать в PDF) и загрузите." },
   unreadable_pdf: { en: "This PDF doesn't open: it is protected by a password, damaged, or has no pages. Save it as a PDF again (print to PDF) and upload that.", ru: "Этот PDF не открывается: он защищен паролем, поврежден или не содержит страниц. Сохраните его в PDF заново (печать в PDF) и загрузите." },

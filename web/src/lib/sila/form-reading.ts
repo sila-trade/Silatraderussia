@@ -1,8 +1,11 @@
-import { ruOf } from "../i18n";
+import { type Bi, listBi, ruOf } from "../i18n";
 import type { Entered } from "./actions";
 import { carriedOn, docFields, formKey, laidOver, postIn } from "./doc-fields";
 import { printedParty } from "./parties";
-import type { DocType, Line, Org } from "./types";
+import { fragment, msg, renderBi } from "./msg";
+import type { PageBlock } from "./page";
+import { rowDoc } from "./rows";
+import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 
 /** A company the form can name, as the file holds it: its names in both languages and its numbers. */
 export type FormParty = Pick<Org, "id" | "name" | "short" | "ids">;
@@ -11,10 +14,17 @@ export type FormParty = Pick<Org, "id" | "name" | "short" | "ids">;
 // live/reader.ts readForForm). A decision on the reading, so in the rules core: the screens only show its result.
 
 export type ReadForForm = { mode: "off" | "shadow" | "prefill"; entered?: Entered & { consigneeName?: string; producerName?: string }; doubt?: string[]; unreadable?: boolean;
+  /** the OCR stopped before it finished reading the file: to try again later (QA RD-13) */
+  unfinished?: boolean;
+  /** a file longer than Sila reads: the pages it read, of how many (QA RD-08) */
+  pages?: { read: number; of: number };
   /** the document's own title, where Sila read one (server reader/rules.ts titleOf) */
   title?: DocType;
   /** the type the form is for: what its form asks decides how a value lands on it (a maker as a party or as printed) */
   type?: DocType };
+
+/** "To order" (or to the shipper's order, «по приказу отправителя»): a bill to the shipper's own order, endorsed on */
+const toOrder = (name: string) => /^(?:to (the )?order( of (the )?shipper)?|по приказу(?: (?:грузо)?отправителя)?)[.\s]*$/i.test(name.trim());
 
 /**
  * The form's starting point with what the reader read laid over it: the reader's value wherever it read one, its goods
@@ -57,7 +67,7 @@ export function withReading(start: Entered, r: ReadForForm, parties: FormParty[]
   // carrier's consignment note, 29 November)
   const party = (name: string) => printedParty(parties, name);
   // "to order" (or to the shipper's order, «по приказу отправителя») is a bill to the shipper's own order, endorsed on
-  if (consigneeName && shipper && /^(?:to (the )?order( of (the )?shipper)?|по приказу(?: (?:грузо)?отправителя)?)[.\s]*$/i.test(consigneeName.trim())) entered.consignee = shipper;
+  if (consigneeName && shipper && toOrder(consigneeName)) entered.consignee = shipper;
   else if (consigneeName) {
     // (a name that is no company on the file is someone else's, as printed: for the sender to confirm)
     const hit = party(consigneeName);
@@ -75,4 +85,39 @@ export function withReading(start: Entered, r: ReadForForm, parties: FormParty[]
     else { entered.producerName = producerName; if (asParty) doubt.push("producerName"); }
   }
   return { entered, doubt };
+}
+
+/** The fields Sila's checks compare across a file's documents, as its reader read them sure off a document's file. */
+export type FileReads = { consigneeName?: string; number?: string; packages?: number; grossKg?: number; plate?: string; container?: string };
+
+/**
+ * What a document's file reads, sure, otherwise than its sender stated, of the fields the checks compare across the file
+ * (QA RD-02: a real CMR naming another consignee passed the consignee check, on the importer the form named). The owner:
+ * the checks stay on what the sender confirmed; a sure reading it stated otherwise is shown as a signal. A consignee
+ * reads otherwise where its name is another company on the file, or none on it while the form names one of them.
+ */
+export function readOtherwise(st: Pick<State, "orgs">, d: Doc, reads: FileReads): NonNullable<Doc["fileReads"]> {
+  const out: NonNullable<Doc["fileReads"]> = [];
+  // (a plate's Cyrillic letters are the Latin ones they look like: А123ВС is A123BC)
+  const plain = (v: unknown) => String(v ?? "").toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => "ABEKMHOPCTYX"["АВЕКМНОРСТУХ".indexOf(c)]).replace(/[^\p{L}\d]/gu, "");
+  for (const k of ["number", "plate", "container"] as const) if (reads[k] && d[k] && plain(reads[k]) !== plain(d[k])) out.push({ field: k, read: reads[k]! });
+  for (const k of ["packages", "grossKg"] as const) if (reads[k] !== undefined && d[k] && Math.abs(reads[k]! - d[k]!) >= 0.005) out.push({ field: k, read: String(reads[k]) });
+  // (a bill "to order" names no consignee to hold against the form's: withReading puts the shipper there)
+  if (reads.consigneeName && d.consignee && !toOrder(reads.consigneeName) && printedParty(Object.values(st.orgs), reads.consigneeName)?.id !== d.consignee) out.push({ field: "consigneeName", read: reads.consigneeName });
+  return out;
+}
+
+/** the fields of a document Sila's reader holds against what its sender stated (readOtherwise) */
+const READ_FIELD: Record<NonNullable<Doc["fileReads"]>[number]["field"], Bi> = {
+  consigneeName: { en: "the consignee", ru: "получатель" }, number: { en: "the number", ru: "номер" }, packages: { en: "the packages", ru: "количество мест" },
+  grossKg: { en: "the gross weight, kg", ru: "вес брутто, кг" }, plate: { en: "the vehicle", ru: "номер транспортного средства" }, container: { en: "the container", ru: "контейнер" },
+};
+/** what a document's file reads otherwise than its sender stated, field by field: "the consignee X, the packages 31" */
+export const readOtherwiseWords = (d: Doc): Bi => listBi((d.fileReads ?? []).map((x) => fragment(msg("act.sendDocs.2", { n: { text: READ_FIELD[x.field] }, no: { code: x.read } }))));
+
+/** The documents on a file whose files read otherwise than their senders stated, for the broker's page (own-page.ts):
+ * what customs sees as a signal (signals.ts), the broker sees on the file's documents. */
+export function readOtherwiseBlock(st: Pick<State, "docs">, s: Shipment): PageBlock {
+  const rows = s.checklist.flatMap((i) => { const d = rowDoc(st, i); return d?.fileReads?.length ? [{ heading: i.label, more: [readOtherwiseWords(d)] }] : []; });
+  return { id: "documents whose files read otherwise", shown: rows.length > 0, title: rows.length ? renderBi(msg("formReading.otherwiseTitle")) : undefined, rows };
 }

@@ -2,9 +2,10 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
-import { amountIn, awbOk, backToFront, containerOk, countryIn, dateIn, originalsIn, payByIn, readRows, readWithRules, titleOf } from "../src/reader/rules";
+import { amountIn, awbOk, backToFront, containerOk, countryIn, dateIn, originalsIn, payByIn, readLines, readRows, pagesRead, readWithRules, titleIn, titleOf } from "../src/reader/rules";
 import { callsIn } from "../src/reader/fields";
-import { arabicText, garbled, linesOf, pdfText, readingOrder, type Word } from "../src/reader/text";
+import { arabicText, garbled, linesOf, pdfText, readingOrder, Unfinished, type Word } from "../src/reader/text";
+import { Unreadable } from "../src/reader/claude";
 import { mended, ocrText } from "../src/reader/ocr";
 
 // Sila's own reader, by fixed rules on a PDF's own text: the values printed beside or under their labels, the goods
@@ -519,6 +520,16 @@ describe("a document's fields and goods, read where they are printed", () => {
   it("a scan has no text to read: the sender types it", async () => {
     await expect(readWithRules("INV", Buffer.from("%PDF-1.4 a scan"))).rejects.toThrow(/no text to read/);
     await expect(readWithRules("INV", Buffer.from([0xff, 0xd8, 0xff]))).rejects.toThrow(/no text to read/);
+    // an OCR that didn't finish (busy, down, out of time) is no file without text: read again later, never kept as
+    // unreadable (QA RD-13)
+    const busy = (status: number) => (async () => new Response("", { status })) as unknown as typeof fetch;
+    for (const f of [busy(503), busy(429), (async () => { throw new DOMException("timed out", "TimeoutError"); }) as unknown as typeof fetch]) {
+      const e = await readWithRules("INV", Buffer.from("%PDF-1.4 a scan"), { url: "http://ocr" }, f).catch((x) => x);
+      expect(e).toBeInstanceOf(Unfinished);
+      expect(e).not.toBeInstanceOf(Unreadable);
+    }
+    // (one that answered it can't read the file is no text)
+    await expect(readWithRules("INV", Buffer.from("%PDF-1.4 a scan"), { url: "http://ocr" }, busy(422))).rejects.toThrow(/no text could be read/);
   });
 
   it("a line's model, at the end of its description or in its own column, read apart from the description", async () => {
@@ -669,6 +680,42 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(c.plate?.value).toBe("RYD 7 5521");
     expect(c.packages?.value).toBe(4600);
     expect(c.grossKg?.value).toBe(26700);
+  });
+
+  it("a CMR in numbered boxes, captions in three languages: no box's number, caption or company number is taken for a value (QA RD-03, RD-11)", async () => {
+    const cmr = await pdf([
+      ...row(60, [[40, "1"], [52, "Absender (Name, Anschrift, Land)"], [330, "INTERNATIONALER FRACHTBRIEF"]]),
+      ...row(70, [[52, "Sender (name, address, country)"], [330, "CMR"]]),
+      ...row(84, [[52, "Anadolu Test Tekstil A.S."]]),
+      ...row(96, [[52, "Istanbul, Turkey"]]),
+      ...row(120, [[40, "2"], [52, "Empfänger (Name, Anschrift, Land)"], [300, "16"], [312, "Frachtführer (Name, Anschrift, Land)"]]),
+      ...row(130, [[52, "Consignee (name, address, country)"], [312, "Carrier (name, address, country)"]]),
+      ...row(144, [[52, "Gorizont Trade LLC"], [312, "Bosphorus Test Lojistik"]]),
+      ...row(156, [[52, "INN 7800000001, Moscow, Russia"]]),
+      ...row(180, [[40, "3"], [52, "Auslieferungsort des Gutes"], [300, "17"], [312, "Nachfolgende Frachtführer"]]),
+      ...row(190, [[52, "Place of delivery of the goods"], [312, "Subsequent carriers (name, address, country)"]]),
+      ...row(204, [[52, "Moscow, Russia"]]),
+      ...row(228, [[40, "4"], [52, "Ort und Tag der Übernahme des Gutes"], [300, "26"], [312, "Datum / Date"]]),
+      ...row(238, [[52, "Place and date of taking over the goods"], [312, "2026-07-28"]]),
+      ...row(252, [[52, "Istanbul, Turkey"]]),
+      ...row(276, [[40, "6"], [52, "Kennzeichen und Nummern"], [140, "7"], [152, "Anzahl der Packstücke"], [260, "9"], [272, "Bezeichnung des Gutes"], [440, "11"], [452, "Bruttogewicht kg"]]),
+      ...row(290, [[52, "GORIZONT"], [152, "24"], [272, "Cotton fabric"], [452, "5,280"]]),
+      ...row(314, [[40, "22"], [52, "Unterschrift und Stempel des Absenders"], [300, "23"], [312, "Unterschrift und Stempel des Frachtführers"]]),
+      ...row(330, [[40, "25"], [52, "Amtl. Kennzeichen / Registration number"]]),
+      ...row(344, [[52, "34 TST 410 / 34 TST 411"]]),
+    ]);
+    const { reading: c } = await readWithRules("CMR", cmr);
+    const sure = (v?: { value: unknown; confidence: number }) => (v && v.confidence >= 0.9 ? v.value : undefined);
+    expect(c.consigneeName?.value).not.toBe("16");
+    for (const k of ["issuingBody", "pol", "pod", "consigneeName"] as const) expect(String(c[k]?.value ?? "")).not.toMatch(/Name, Anschrift|Frachtf|des Gutes|of the goods|carriers/);
+    // a box's number or a company's tax number is never sure as the packages, a box's number never as the plate
+    expect([undefined, 24]).toContain(sure(c.packages));
+    expect(["34 TST 410 / 34 TST 411", undefined]).toContain(sure(c.plate));
+    // what plainly can't be: a ten-digit count of packages, a plate with no letter, a road weight over 100 t (marked)
+    const odd = readLines("CMR", [
+      { page: 1, y: 100, text: "Packages 7800000001", words: [{ s: "Packages", x: 48, y: 100, w: 40, h: 9 }, { s: "7800000001", x: 160, y: 100, w: 50, h: 9 }] },
+    ]);
+    expect(sure(odd.packages)).toBeUndefined();
   });
 
   it("a permit's validity stated in its text", async () => {
@@ -964,6 +1011,15 @@ describe("a document's fields and goods, read where they are printed", () => {
     ]);
     const { reading: r } = await readWithRules("INV", bytes);
     expect(r.buyerName?.value).toBe("Gorizont Trade LLC");
+    // a box that gives its address where the name should be: never sure as the buyer (QA RD-11)
+    const addressed = await pdf([
+      { x: 48, y: 50, s: "Anadolu Test Tekstil A.S.", size: 14 },
+      ...row(100, [[48, "Invoice no."], [250, "Date"]]),
+      ...row(114, [[48, "ATT-INV-26-0724"], [250, "2026-07-24"]]),
+      ...row(140, [[48, "Buyer"]]),
+      ...row(154, [[48, "357000, Russia, Test region, Testgrad, st. Lenina 1"]]),
+    ]);
+    expect((await readWithRules("INV", addressed)).reading.buyerName?.confidence ?? 0).toBeLessThan(0.9);
   });
 
   it("a box headed \"Buyer / consignee\": two labels joined, the buyer's name under them", async () => {
@@ -1225,6 +1281,25 @@ describe("Arabic, as it is written", () => {
     const asked: string[] = [];
     await readWithRules("INV", pdf, { url: "http://ocr" }, seeing([], asked));
     expect(asked).toEqual(["http://ocr/ocr?pages=1"]);
+  });
+
+  it("a scan whose scanner laid junk text under it: read by Sila's OCR, never its junk as sure (QA RD-05)", async () => {
+    // (a scanner's own OCR: signs and figures amid letters, capitals after small letters; "Gross" and a weight in it)
+    const junk = ["Hpa^tsh UStaNOVle", "Invoice no.", "INV-26-0418", "Gross weight", "16", "Carr|ier sIgnat~ure", "Cur^rency CAD",
+      "ra#zre*shen ObyAZ1tel", "sh3pper dEcla^red", "To~tal paCk1ng", "We*ight lIsted", "Nu^mber Of mArks", "conS1gnee nAme", "Dat^e oF iSsue", "pLa1ce of DEl^ivery"];
+    const bytes = await pdf(junk.map((s, i) => ({ x: 48, y: 60 + i * 16, s })));
+    expect(garbled((await pdfText(bytes))!.text)).toBe(true);
+    // (a PDF's own goods list is no junk for its names, compounds and formulas)
+    expect(garbled(["Счёт-фактура № 118 от 12.10.2026", "Поставщик: Rheinwerk Technik GmbH, Германия", "Покупатель: ООО «Тестовый ветер»",
+      "1 USB-кабель для iPhone 2 м, черный", "2 LED-лампа E27 12 Вт, теплый свет", "3 Средство чистящее с H2SO4, канистра 5 л",
+      "4 Адаптер eBay Wi-Fi, упаковка картонная", "Итого к оплате: 48 300,00 руб.", "Грузоотправитель и его адрес: склад Гамбург"].join("\n"))).toBe(false);
+    // without an OCR it is a scan Sila can't read: the sender types it
+    await expect(readWithRules("INV", bytes)).rejects.toThrow(/no text to read/);
+    // with one, the page is read by it, without the junk to check it against
+    const asked: string[] = [];
+    const { reading } = await readWithRules("INV", bytes, { url: "http://ocr" }, seeing(["Commercial invoice", "Invoice no.", "INV-26-0418", "Gross weight 1,640 kg"], asked));
+    expect(asked).toEqual(["http://ocr/ocr?pages=1"]);
+    expect(JSON.stringify(reading)).not.toMatch(/CAD|Hpa/);
   });
 
   it("puts back what a PDF gives back to front: a ligature's letters, lam-alef after an alef; the Persian yeh and kaf as Arabic", () => {
@@ -1606,9 +1681,9 @@ describe("a scan, read through Sila's OCR", () => {
     // a PDF with no text of its own: only its bare pages are sent
     await readWithRules("INV", await pdf([{ x: 48, y: 50, s: "x" }]), { url: "http://ocr:8090/" }, fetcher);
     expect(asked).toBe("http://ocr:8090/ocr?pages=1");
-    // the OCR down: the sender types it
+    // the OCR down: not "no text" but read again later, the sender typing it meanwhile (QA RD-13)
     const down = (async () => new Response("", { status: 503 })) as unknown as typeof fetch;
-    await expect(readWithRules("INV", photo, { url: "http://ocr:8090" }, down)).rejects.toThrow(/no text could be read/);
+    await expect(readWithRules("INV", photo, { url: "http://ocr:8090" }, down)).rejects.toBeInstanceOf(Unfinished);
   });
 });
 
@@ -1627,6 +1702,13 @@ describe("the document's own title (owner, 7 Nov: W5, a bill of lading uploaded 
     expect(titleOf(page("PT Sinar Kertas Nusantara", "Bill of exchange", "First of exchange (second unpaid)"))).toBe("BOE");
     expect(titleOf(page("مختبر الخليج", "شهادة التحليل"))).toBe("COA");
     expect(titleOf(page("Ningbo Kaida Trading Co., Ltd.", "Certificate of origin"))).toBe("COO");
+  });
+  it("a photo's or a scan's title, read by Sila's OCR (QA RD-15: an invoice's photo on the CMR's row went unnoticed)", async () => {
+    const photo = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
+    const words = ["Gorizont Test Textiles", "Commercial invoice", "Invoice no. GT-26-118"];
+    const ocr = (async () => new Response(JSON.stringify({ pages: 1, words: words.map((s, i) => ({ page: 1, s, x: 40, y: 780 - i * 20, w: 120, h: 12, c: 0.97 })) }))) as unknown as typeof fetch;
+    expect(await titleIn(photo, { url: "http://ocr" }, ocr)).toBe("INV");
+    expect(await titleIn(photo)).toBeUndefined();
   });
   it("never takes a document named inside a sentence, a later page, or a title it doesn't know", () => {
     expect(titleOf(page("+SIGNED COMMERCIAL INVOICE IN 3 ORIGINALS STATING THE HS CODE, THE ORIGIN OF THE GOODS"))).toBeUndefined();
@@ -1650,5 +1732,14 @@ describe("the document's own title (owner, 7 Nov: W5, a bill of lading uploaded 
     expect(titleOf(trust)).toBeUndefined();
     // (the invoice's own title, in its large type, still read)
     expect(titleOf([at("Foshan Hongji Steel Shelving Co., Ltd.", 12.3), at("Commercial invoice", 14.8), at("Invoice no.\tDate", 7.3)])).toBe("INV");
+  });
+});
+
+// QA RD-08: a 53-page scan read as its first 12 pages, its invoices on pages 28-49 never read, and nobody told
+describe("a file longer than Sila reads", () => {
+  it("tells which pages it read, of how many", async () => {
+    const pages = async (n: number) => { const d = await PDFDocument.create(); for (let i = 0; i < n; i++) d.addPage([595, 842]); return Buffer.from(await d.save()); };
+    expect(await pagesRead(await pages(53))).toEqual({ read: 12, of: 53 });
+    expect(await pagesRead(await pages(12))).toBeUndefined();
   });
 });

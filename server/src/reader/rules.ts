@@ -1,4 +1,4 @@
-import { COUNTRY, entryKind, PACKAGE_KINDS, packageKindOf, type EntryKind } from "@core/catalog";
+import { COUNTRY, DOC_GROUPS, entryKind, PACKAGE_KINDS, packageKindOf, type EntryKind } from "@core/catalog";
 import { validIban } from "@core/parties";
 import type { DocType } from "@core/types";
 import { coversOn } from "@core/entry-rules";
@@ -11,7 +11,7 @@ import { Unreadable } from "./claude";
 import { flightsIn, LINE_FIELDS, ONLY, SCALARS, scalarsOf, type ReadLine, type ReadValue, type Reading } from "./fields";
 import { engineText } from "./engine";
 import { ocrText, type OcrConfig } from "./ocr";
-import { garbled, hasText, pdfText, type TextLine } from "./text";
+import { garbled, hasText, joined, junkLayer, MAX_PAGES, pdfText, type TextLine } from "./text";
 
 // Sila's own reader: nothing leaves Sila's machines (research/21). It reads the text a PDF carries (reader/text.ts), or
 // that Sila's OCR reads off a scan or a photo (reader/ocr.ts), by fixed rules: a field is the value printed beside or under its label ("Invoice no.", "Port of loading"…), a goods
@@ -21,7 +21,7 @@ import { garbled, hasText, pdfText, type TextLine } from "./text";
 // without a label, a date that could be read two ways, or one the OCR wasn't sure of, is marked for the sender to check.
 // Without the OCR a scan is unreadable and the sender types it. The sender checks every field either way.
 
-export const RULES_VERSION = "r53";
+export const RULES_VERSION = "r55";
 
 /** a cell's text, where it stands, and how sure the text itself is (1 for a PDF's own text; an OCR's own score for a scan) */
 type Cell = { s: string; x0: number; x1: number; c: number; ws?: { s: string; x0: number; x1: number }[] }; // (ws: its words, where they stand)
@@ -1224,13 +1224,18 @@ export async function textLinesOf(bytes: Buffer, ocr?: OcrConfig, fetcher?: type
   // pages whose own text has figures among Arabic words: a word processor can store those other than as they print
   // ("2018م" kept as "8112م"), so the OCR reads them off the page too, and only the figures it sees there are read
   const mixed = pages.filter((p) => !bare!.includes(p) && own(p).some((l) => ARABIC.test(l.text) && /\d/.test(l.text)));
+  // (a page whose text is a scanner's junk OCR is read as a scan: by Sila's OCR, without that text to check it, or not at
+  // all, never as sure as a PDF's own text: QA RD-05)
+  const junk = t ? pages.filter((p) => junkLayer(own(p).map((l) => l.text).join("\n"))) : [];
+  lines = lines.filter((l) => !junk.includes(l.page));
+  const raw = t?.raw?.map((r, i) => (junk.includes(i + 1) ? [] : r));
   let shown: Set<string> | undefined;
   if (ocr && "local" in ocr) {
     // Sila's own OCR (reader/engine.ts) reads a page with Arabic on it in both scripts, the PDF's own text checking it,
     // and takes the page's place: a PDF's Arabic is stored in as many ways as there are programs that make PDFs
     const arabic = pages.filter((p) => !bare!.includes(p) && own(p).some((l) => ARABIC.test(l.text)));
     if (!t || bare!.length || arabic.length) {
-      const o = await engineText(bytes, t ? [...bare!, ...arabic].sort((a, b) => a - b) : undefined, t?.raw && t.sizes ? { raw: t.raw, sizes: t.sizes } : undefined);
+      const o = await engineText(bytes, t ? [...bare!, ...arabic].sort((a, b) => a - b) : undefined, raw && t?.sizes ? { raw, sizes: t.sizes } : undefined);
       if (o) {
         lines = [...lines.filter((l) => !o.lines.some((x) => x.page === l.page)), ...o.lines].sort((a, b) => a.page - b.page || b.y - a.y);
         // (a page the OCR could not read keeps its own text, its figures as below)
@@ -1250,10 +1255,73 @@ export async function textLinesOf(bytes: Buffer, ocr?: OcrConfig, fetcher?: type
   return lines;
 }
 
+/** A printed form's own caption: a CMR's box headings in the languages it prints them in, a party box's "(name, address,
+ * country)", its signature boxes. Never a value (QA RD-03: a carrier read as "Frachtführer (Name, Anschrift, Land)"). */
+const CAPTION = /\((?:name|nom|isim|наименование)(?!\p{L})[^)]*\)|\b(?:des gutes|(?:of|over) the goods|frachtf[üu]hrer|absender|empf[äa]nger|g[öo]nderen|unterschrift|stempel)\b|подпись и штамп|stamp and signature|signature and stamp/iu;
+const WORDY = ["issuingBody", "consigneeName", "buyerName", "producerName", "pol", "pod", "vessel"];
+/** a party, place or vessel that is a form's caption, or named by fewer than three letters (a box's number, "16") */
+const noName = (v?: ReadValue) => !!v && (CAPTION.test(String(v.value)) || (String(v.value).match(/\p{L}/gu) ?? []).length < 3);
+/**
+ * What no value of its field looks like, marked for the sender (QA RD-03, RD-11: real consignment notes and invoices
+ * filled the form with these as sure): a count of packages that is no count (a 10-digit tax number), a truck's load over
+ * 100 t, a plate without a letter, a buyer that is an address.
+ */
+function implausibleOut(type: DocType, r: Reading) {
+  const at = r as Record<string, ReadValue | undefined>;
+  const low = (k: string) => { const v = at[k]; if (v) at[k] = rv(v.value, Math.min(0.6, v.confidence)); };
+  const pk = Number(r.packages?.value);
+  if (r.packages && (!Number.isInteger(pk) || pk > 10_000)) low("packages");
+  if (onRoad(type)) for (const k of ["grossKg", "netKg"]) if (Number(at[k]?.value) > 100_000) low(k);
+  const plate = String(r.plate?.value ?? "");
+  // (nor one with a double slash: a file's reference stamped under the box)
+  if (r.plate && (!/\p{L}/u.test(plate) || plate.replace(/[^\p{L}\d]/gu, "").length < 4 || plate.includes("//"))) low("plate");
+  const buyer = String(r.buyerName?.value ?? "");
+  if (r.buyerName && (/^\d/.test(buyer.trim()) || ADDRESS.test(buyer) || /\b(region|oblast|province|street|st\.)|област|край|ул\./iu.test(buyer))) low("buyerName");
+}
+const onRoad = (type: DocType) => (DOC_GROUPS.road as DocType[]).includes(type) || (DOC_GROUPS.rail as DocType[]).includes(type);
+/**
+ * A road note's lines without its boxes' numbers: each box's number stands before its caption ("7 Количество
+ * мест", "16 Перевозчик (…)"), several to a line, and was read as the field under it (packages 8, gross 12, a carrier
+ * "16": QA RD-03). A number goes where its line holds two such, or its caption is one; `heads` gets each caption's first
+ * word, `boxes` each number.
+ */
+export function withoutBoxNumbers(lines: TextLine[], heads = new Set<string>(), boxes = new Set<string>()): TextLine[] {
+  const box = (l: TextLine, i: number) => /^\d{1,2}$/.test(l.words[i].s.trim()) && Number(l.words[i].s) <= 27 && /^\p{Lu}/u.test(l.words[i + 1]?.s.trim() ?? "");
+  return lines.map((l) => {
+    const at = l.words.map((_, i) => box(l, i));
+    const drop = at.map((b, i) => b && (at.filter(Boolean).length >= 2 || CAPTION.test(l.words[i + 1].s)));
+    if (!drop.some(Boolean)) return l;
+    drop.forEach((d, i) => {
+      if (!d) return;
+      boxes.add(String(Number(l.words[i].s)));
+      const w = l.words[i + 1].s.trim().split(/\s+/)[0].toLowerCase(); if (w.length >= 4) heads.add(w);
+    });
+    const words = l.words.filter((_, i) => !drop[i]);
+    return { ...l, words, text: joined(words) };
+  }).filter((l) => l.words.length);
+}
+
 /** What a document of the type states, read by the rules from its text's lines (a PDF's own, or the OCR's). */
 export function readLines(type: DocType, lines: TextLine[]): Reading {
   decimals = decimalsIn(lines.map((l) => l.text).join("\n"));
-  try { return readLinesAsWritten(type, lines); } finally { decimals = undefined; }
+  try {
+    const r = readLinesAsWritten(type, lines) as Record<string, ReadValue | undefined>;
+    // a road note whose party or place read as a caption or a box's number, or its packages or weight as a box's number:
+    // those read again from its lines without the boxes' numbers (the reader's own boxes, a rail note's two to a line and
+    // the notes it reads right, keep their reading). A value there that starts as a caption is that caption ("Оговорки и
+    // замечания перевозчика" as the place of loading).
+    const heads = new Set<string>(), boxes = new Set<string>();
+    const bare = (DOC_GROUPS.road as DocType[]).includes(type) ? withoutBoxNumbers(lines, heads, boxes) : lines;
+    const wordy = WORDY.filter((k) => noName(r[k])), counted = ["packages", "grossKg"].filter((k) => r[k] && boxes.has(String(r[k]!.value)));
+    if (boxes.size && (wordy.length || counted.length)) {
+      const again = readLinesAsWritten(type, bare) as Record<string, ReadValue | undefined>;
+      const named = (v?: ReadValue) => !!v && !noName(v) && !heads.has(String(v.value).trim().split(/\s+/)[0].toLowerCase());
+      for (const k of wordy) if (named(again[k])) r[k] = again[k];
+      for (const k of counted) if (again[k]) r[k] = again[k]; else delete r[k];
+    }
+    for (const k of WORDY) if (noName(r[k])) delete r[k];
+    return r as Reading;
+  } finally { decimals = undefined; }
 }
 function readLinesAsWritten(type: DocType, lines: TextLine[]): Reading {
   // a type with no form of its own (a delivery order, a release note): its number and date, as any paper prints them
@@ -1291,6 +1359,7 @@ function readLinesAsWritten(type: DocType, lines: TextLine[]): Reading {
   if (reading.issuingBody && (!/^[\p{Lu}\d«"„(]/u.test(issuer) || (issuer.match(/\p{L}/gu) ?? []).length < 4)) mark("issuingBody", 0.6);
   if (reading.number && String(reading.number.value).replace(/\s/g, "").length <= 2) mark("number", 0.85);
   if (reading.plate && String(reading.plate.value).split(/\s*[/,;]\s*/).some((x) => x.replace(/\s/g, "").length > 11)) mark("plate", 0.6);
+  implausibleOut(type, reading);
   const reads = new Set<string>(scalarsOf(type));
   const kept = Object.fromEntries(Object.entries(reading).filter(([k]) => k === "lines" || k === "covers" || reads.has(k))) as Reading;
   // (a type whose form asks less of its lines, a proforma: only those)
@@ -1350,10 +1419,20 @@ export function titleOf(lines: (Pick<TextLine, "text" | "page"> & { words?: Pick
   return undefined;
 }
 const ABOUT = /\b(?:terms|conditions|clauses|instructions?|application|request)\b|(?:^|\s)(?:ال)?(?:شروط|أحكام|تعليمات|طلب)(?:\s|$)/;
-/** The title of a file Sila holds, from its own text (a scan without text has none read). */
-export async function titleIn(bytes: Buffer): Promise<DocType | undefined> {
+/** The title of a file Sila holds, from its own text, or a scan's or a photo's from its OCR (QA RD-15: an invoice's
+ * photo on the CMR's row went unnoticed). */
+export async function titleIn(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof fetch): Promise<DocType | undefined> {
   const t = await pdfText(bytes).catch(() => null);
-  return t?.lines?.length ? titleOf(t.lines) : undefined;
+  const first = (t?.lines ?? []).filter((l) => l.page === 1), own = first.map((l) => l.text).join("\n");
+  if (!ocr || (own.replace(/\s+/g, "").length >= 40 && !garbled(own))) return first.length ? titleOf(first) : undefined;
+  // (only the first page, where a title is, by OCR: its text none, too little, or a scanner's junk)
+  const o = "local" in ocr ? await engineText(bytes, t ? [1] : undefined) : await ocrText(ocr, bytes, t ? [1] : undefined, fetcher);
+  return o?.lines.length ? titleOf(o.lines) : undefined;
+}
+/** A PDF longer than Sila reads: the pages it read of how many, for the sender to check the rest (QA RD-08). */
+export async function pagesRead(bytes: Buffer): Promise<{ read: number; of: number } | undefined> {
+  const t = await pdfText(bytes).catch(() => null);
+  return t && t.pages > MAX_PAGES ? { read: MAX_PAGES, of: t.pages } : undefined;
 }
 
 /** the mark a figure the page doesn't show is taken out for (asShown): one no document prints (an ellipsis is a

@@ -474,6 +474,9 @@ export const TYPED = {
     // from a link it changes only the link's file; Sila carries the outcome to the company's other files (kybCarried)
     (_a, actor, link) => (link ? { orgs: [actor.org], files: [link] } : { orgs: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] }), { ws: ["trade"], link: true }),
   kybCarried: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] }), { system: true }),
+  // what Sila's reader read sure off a stated document's file (reader/reader.ts measure), on the document's own file
+  fileRead: spec(t(id, z.object({ consigneeName: text(M.buyerName).optional(), number: text(120).optional(), packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(),
+    plate: text(M.plate).optional(), container: text(M.container).optional() }).strict()), (a) => ({ filesWhere: [{ where: "id = (select shipment from docs where id = $1)", params: [a[0]] }] }), { system: true }),
   // ---- eBLs between platforms (DCSA PINT): the holder sends one away; the server records the answer and what arrives
   // the eBL's own file only, with the eBL: another file id finds nothing
   sendEblAway: spec(t(id, id, otherParty), (a) => ({ docs: [a[1] as string] }), { ws: ["trade", "broker"] }),

@@ -399,6 +399,9 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   // (anywhere else a file's bytes are no body at all)
   void app.register(async (up) => {
     up.addContentTypeParser(["application/pdf", "image/png", "image/jpeg", "image/tiff", "image/webp", "application/octet-stream"], { parseAs: "buffer", bodyLimit: MAX_UPLOAD }, (_req, body, done) => done(null, body));
+    // (a file of another type, as its browser names it, an Excel or HEIC file: its bytes say what it is, and the sender is
+    // told what to do with it, not given a technical error: QA RD-01)
+    up.addContentTypeParser("*", { parseAs: "buffer", bodyLimit: MAX_UPLOAD }, (_req, body, done) => done(null, body));
     const known = new WeakMap<FastifyRequest, Who>(), holding = new WeakMap<FastifyRequest, number>();
     up.addHook("onRequest", async (req, reply) => {
       try {

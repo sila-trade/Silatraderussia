@@ -1430,6 +1430,7 @@ export const MESSAGES = {
   "history.goneAhead.1": { en: "Went ahead with this still open: {open}", ru: "Шаг выполнен при незакрытых пунктах: {open}", p: { open: "list" } },
   // ---------------------------------------------------------------- a step taken with something still open (went-ahead.ts)
   "wentAhead.title": { en: "Steps taken with something still open", ru: "Шаги, выполненные при незакрытых пунктах" },
+  "formReading.otherwiseTitle": { en: "Documents whose files read otherwise than their senders stated", ru: "Документы, файлы которых читаются иначе, чем указали отправители" },
   "wentAhead.sent": { en: "{type} sent", ru: "Направлено: {type}", p: { type: "docType" } },
   "wentAhead.aDocSent": { en: "A document sent", ru: "Документ направлен" },
   "wentAhead.issued": { en: "{type} issued", ru: "Выдано: {type}", p: { type: "docType" } },
@@ -2646,6 +2647,10 @@ export const MESSAGES = {
   "signals.signalsOf.8": { en: "{label} not in yet; {when}", ru: "Еще не поступило: {label}; {when}", p: { label: "text", when: "text" }, moved: true },
   "signals.signalsOf.9": { en: "Sent to customs {notice} before arrival. The post asks for {want}", ru: "Направлено в таможню за {notice} до прибытия, а пост требует не позднее чем за {want}", p: { notice: "text", want: "text" }, moved: true },
   "signals.signalsOf.10": { en: "Sent to customs on or after arrival. The post asks for it {want} before", ru: "Направлено в таможню в день прибытия или позже, а пост требует не позднее чем за {want} до прибытия", p: { want: "text" }, moved: true },
+  "signals.signalsOf.11": { en: "{doc}: the file reads {what}; its sender stated otherwise", ru: "{doc}: в файле прочитано: {what}; отправитель указал иначе", p: { doc: "text", what: "text" } },
+  "signals.signalsOf.12": { en: "Because the file reads it, as sure, otherwise than its sender stated, and the checks ran on what was stated", ru: "Файл уверенно читается иначе, чем указал отправитель, а проверки шли по указанному" },
+  "signals.signalsOf.13": { en: "{docs}: one and the same file", ru: "{docs}: один и тот же файл", p: { docs: "text" } },
+  "signals.signalsOf.14": { en: "Because the same file was sent for different documents of the file", ru: "Один и тот же файл подан как разные документы досье" },
 
   // ---------------------------------------------------------------- bl-words.ts, as it says each
   "blWords.blStartWords.1": { en: "Issue the {billOn} for {seller}", ru: "Выдать документ «{billOn}» компании {seller}", p: { billOn: "text", seller: "text" }, moved: true },
@@ -2823,6 +2828,11 @@ export const MESSAGES = {
   "upload.replacesWords.1": { en: "Replaces {number} (version {version}). Whoever had it gets the new one.", ru: "Заменяет {number} (версия {version}). Все, у кого была прежняя версия, получат новую.", p: { number: "code", version: "code" } },
   "upload.exampleFileWords.1": { en: "Example {doc}", ru: "Образец: {doc}", p: { doc: "text" } },
   "upload.pagesWords.1": { en: "{n} pages", ru: "Страниц: {n}", p: { n: "code" } },
+  "upload.refused.spreadsheet": { en: "Sila doesn't take spreadsheets (Excel). Save it as a PDF (File → Save as → PDF, or print to PDF) and upload that.", ru: "Sila не принимает таблицы Excel. Сохраните таблицу в PDF («Файл» → «Сохранить как» → PDF или печать в PDF) и загрузите его." },
+  "upload.refused.word": { en: "Sila doesn't take Word documents. Save it as a PDF (File → Save as → PDF, or print to PDF) and upload that.", ru: "Sila не принимает документы Word. Сохраните документ в PDF («Файл» → «Сохранить как» → PDF или печать в PDF) и загрузите его." },
+  "upload.refused.archive": { en: "Sila doesn't take archives (ZIP, RAR, 7z). Unpack it and upload each document on its own row.", ru: "Sila не принимает архивы (ZIP, RAR, 7z). Распакуйте архив и загрузите каждый документ в свою строку." },
+  "upload.refused.heic": { en: "Sila doesn't take HEIC photos (an iPhone's own format). Save the photo as a JPEG (on an iPhone: Settings → Camera → Formats → Most Compatible) and upload that.", ru: "Sila не принимает фото в формате HEIC (формат iPhone). Сохраните фото в JPEG (на iPhone: «Настройки» → «Камера» → «Форматы» → «Наиболее совместимый») и загрузите его." },
+  "upload.pagesReadWords.1": { en: "Sila read pages 1–{read} of {of}. Check the rest of the document against the form yourself.", ru: "Sila прочитала стр. 1–{read} из {of}. Остальное сверьте с формой сами.", p: { read: "code", of: "code" } },
   "upload.docForFileWords.1": { en: "{doc} for {id}", ru: "{doc} для досье {id}", p: { doc: "text", id: "code" }, moved: true },
   "upload.autofillWords.1": { en: "What Sila read matches the form. Check each field against the document and edit any that differ.{m}", ru: "Прочитанное Sila совпадает с формой. Сверьте каждое поле с документом и исправьте расхождения.{m}", p: { m: "text" }, moved: true },
 

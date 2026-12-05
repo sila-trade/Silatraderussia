@@ -1,6 +1,7 @@
 import type { Entered } from "@core/actions";
 import { DOC, entryKind, packageKindOf, type EntryKind } from "@core/catalog";
 import { readsOf } from "@core/doc-fields";
+import type { FileReads } from "@core/form-reading";
 import type { DocType, Line } from "@core/types";
 
 // What a reader reads from a document: the same fields a sender types (web/src/components/sila/entry.tsx), each with
@@ -164,6 +165,14 @@ function same(k: string, a: unknown, b: unknown): boolean {
   if (F[k as Scalar]?.format === "date") { const t = new Date(String(b)); return (!Number.isNaN(t.getTime()) && day(a) === t.toISOString().slice(0, 10)) || day(a) === day(b); }
   if (k === "hs") return String(a).replace(/\D/g, "") === String(b).replace(/\D/g, "");
   return norm(a) === norm(b);
+}
+
+/** The fields the checks compare across a file, as the reader read them sure (at or over the check bar): what the core
+ * holds against what the sender stated (web/src/lib/sila/form-reading.ts readOtherwise; QA RD-02). */
+export function sureReads(r: Reading, checkBelow: number): FileReads {
+  const out: Record<string, unknown> = {};
+  for (const k of ["consigneeName", "number", "packages", "grossKg", "plate", "container"] as const) { const v = r[k]; if (v && v.value !== "" && v.confidence >= checkBelow) out[k] = v.value; }
+  return out as FileReads;
 }
 
 export type Outcome = { agreed: number; total: number; fields: Record<string, "agreed" | "corrected" | "missed" | "extra"> };

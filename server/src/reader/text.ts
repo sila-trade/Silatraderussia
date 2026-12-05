@@ -15,7 +15,7 @@ export type TextLine = { page: number; y: number; words: Word[]; text: string };
  * points: what Sila's OCR checks its reading against, reader/engine.ts) */
 export type PdfText = { pages: number; lines: TextLine[]; text: string; raw?: Word[][]; sizes?: { w: number; h: number }[] };
 
-const MAX_PAGES = 12;
+export const MAX_PAGES = 12;
 const TIMEOUT_MS = 20_000;
 /** text runs read, a page and a document: a trade document has a few hundred a page; tens of thousands is a file made
  * to tie the reader up, and it is unreadable */
@@ -46,7 +46,7 @@ export function linesOf(page: number, words: Word[]): TextLine[] {
 }
 
 /** A line's words as text: a space where they stand apart; a cell's gap (wide) kept as a tab so columns stay apart. */
-const joined = (words: Word[]) => words.reduce((t, w, i) => {
+export const joined = (words: Word[]) => words.reduce((t, w, i) => {
   if (!i) return w.s;
   const prev = words[i - 1], gap = w.x - (prev.x + prev.w);
   return t + (gap > Math.max(6, w.h * 1.2) ? "\t" : gap > w.h * 0.15 && !t.endsWith(" ") && !w.s.startsWith(" ") ? " " : "") + w.s;
@@ -201,7 +201,26 @@ export async function pdfText(bytes: Buffer): Promise<PdfText | null> {
  */
 export const garbled = (text: string) => (text.match(/[\u0000\u066E\u066F\u06A1\u06BA\u06D5]/g) ?? []).length >= 3
   // (or one that gives a shape's letters over and over, "يعتربربربو")
-  || (text.match(/([\u0621-\u064A]{2})\1\1/g) ?? []).length >= 3;
+  || (text.match(/([\u0621-\u064A]{2})\1\1/g) ?? []).length >= 3
+  // (or a scanner's own OCR laid under its image, its words junk: two alphabets in one word, signs amid the letters,
+  // a Latin letter run into Cyrillic ones and a caret: the page is read by Sila's OCR instead, QA RD-05)
+  || junkLayer(text);
+/** a scanner's own OCR under its image whose words are junk (QA RD-05): never read as the PDF's own text */
+export const junkLayer = (text: string) => {
+  // (a compound's parts each a word of its own: "USB-\u043A\u0430\u0431\u0435\u043B\u044C")
+  const words = text.split(/[\s\-\u2010-\u2014/]+/).filter((w) => (w.match(/\p{L}/gu) ?? []).length >= 3);
+  // (a word of two alphabets, a sign or a figure amid its letters, a capital after a small letter: a PDF's own text has
+  // under 1% such words, the junk layers of the broker's scans 5% to 40%; not a name's shape, "iPhone", "GmbH", nor a
+  // formula's, "H2SO4")
+  const odd = words.filter((w) => (/[A-Za-z]/.test(w) && /[\u0410-\u042F\u0430-\u044F\u0401\u0451]/.test(w))
+    || /\p{L}[^\p{L}\p{M}\d\s\0.,;:'"()\u00AB\u00BB/\\\-\u2019\u2018\u201C\u201D@&+\u2116]+\p{L}/u.test(w) || (/\p{L}\d\p{L}/u.test(w) && /\p{Ll}/u.test(w))
+    || (/\p{Ll}\p{Lu}/u.test(w) && !/^(\p{Ll}\p{Lu}\p{Ll}+|\p{Lu}\p{Ll}+\p{Lu})$/u.test(w)));
+  return words.length >= 20 && odd.length >= words.length * 0.05;
+};
+
+/** The OCR stopped before it finished (its time ran out, the system stopped it, the service is busy): the file is read
+ * again later, never kept as one Sila can't read (QA RD-13) */
+export class Unfinished extends Error {}
 
 /** Whether a PDF carries text to read (a scan has none, or only a few stray marks). */
 export const hasText = (t: PdfText | null) => !!t && t.text.replace(/\s+/g, "").length >= 40;

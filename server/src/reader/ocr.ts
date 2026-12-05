@@ -1,4 +1,4 @@
-import { linesOf, MAX_RUNS, readingOrder, rightToLeftPage, type PdfText, type Word } from "./text";
+import { linesOf, MAX_RUNS, readingOrder, rightToLeftPage, Unfinished, type PdfText, type Word } from "./text";
 
 // Sila's OCR service (infra/ocr): the words of a scan or a photo where they stand, with how sure the OCR is of each, as
 // the lines Sila's rules read (reader/rules.ts). It runs on Sila's own machines; nothing goes anywhere else.
@@ -16,6 +16,8 @@ export async function ocrText(cfg: OcrService, bytes: Buffer, pages?: number[], 
       method: "POST", body: new Uint8Array(bytes), signal: AbortSignal.timeout(cfg.timeoutMs ?? 120_000),
       headers: { "Content-Type": "application/octet-stream", ...(cfg.token ? { Authorization: `Bearer ${cfg.token}` } : {}) },
     });
+    // (a service busy or down for now is read again later: QA RD-13)
+    if (res.status === 429 || res.status >= 500) throw new Unfinished(`the OCR service answered ${res.status}`);
     if (!res.ok) return null;
     const a = (await res.json()) as Answer;
     const words = (a.words ?? []).filter((w) => typeof w.s === "string" && w.s.trim() && [w.x, w.y, w.w, w.h].every(Number.isFinite));
@@ -29,7 +31,10 @@ export async function ocrText(cfg: OcrService, bytes: Buffer, pages?: number[], 
       return ls.map((l) => readingOrder(l, width, rtl));
     });
     return { pages: a.pages, lines, text: lines.map((l) => l.text).join("\n") };
-  } catch {
+  } catch (e) {
+    // (its time ran out, or it couldn't be reached: read again later)
+    if (e instanceof Unfinished) throw e;
+    if (["TimeoutError", "AbortError"].includes((e as Error)?.name) || (e instanceof TypeError && /fetch/i.test(e.message))) throw new Unfinished(String((e as Error).message));
     return null;
   }
 }

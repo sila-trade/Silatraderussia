@@ -1160,6 +1160,20 @@ function wholeDocOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s:
   return d && (!PARTED.includes(type) || s.checklist.every((i) => i.type !== type || !i.part || !!i.doc)) ? d : undefined;
 }
 
+/**
+ * A road file's consignment notes taken together for its weights and packages: a groupage truck carries one CMR per
+ * supplier's lot (QA RD-06: a second CMR added to the file stood out of the check, which failed on the first alone). Each
+ * other CMR on the file, as its latest version, is added up with the checklist's; one of the same number is that one.
+ */
+function roadNotes(st: Pick<State, "docs">, s: Shipment, tr: Doc | undefined): Doc | undefined {
+  if (tr?.type !== "CMR") return tr;
+  const ids = [...s.docs, ...s.checklist.map((i) => i.doc).filter((d): d is string => !!d)];
+  const replaced = new Set(ids.map((id) => st.docs[id]?.supersedes).filter(Boolean));
+  const more = [...new Set(s.docs.filter((id) => offChecklist(s, id) && !replaced.has(id)))].map((id) => st.docs[id])
+    .filter((d): d is Doc => d?.type === "CMR" && d.id !== tr.id && d.number.trim() !== tr.number.trim());
+  return more.length ? together([tr, ...more]) : tr;
+}
+
 /** Each invoice on the file with its own packing list: the first with the first, each further one with the list of its number. */
 function invoicePairs(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { inv: Doc; pl?: Doc }[] {
   const part = (type: DocType, n: number) => { const i = s.checklist.find((x) => x.type === type && x.part === n && !!x.doc && !x.question); return i ? st.docs[i.doc!] : undefined; };
@@ -1504,7 +1518,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     // (goods in bulk come in no packing list: the weight certificate weighs them, against the bill; manual run M10, 13
     // November: bulk cement's check waited on documents a bulk file never has, "1 waiting" beside "All in 8/8")
-    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, tr].filter(Boolean) as Doc[]).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
+    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr)].filter(Boolean) as Doc[]).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
     if (ds.length < 2) checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: "pending", detail: s.bulk
       ? b("Needs the weight certificate and the transport document", "Нужны сертификат веса и транспортный документ")
       : b("Needs at least two of invoice, packing list and transport document", "Нужны хотя бы два из трех: инвойс, упаковочный лист и транспортный документ"), docs: [] });

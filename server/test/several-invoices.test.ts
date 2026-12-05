@@ -93,6 +93,24 @@ describe("a transport document covering several invoices", () => {
     expect(file(id).refs.invoice).toBe("NB-INV-1");
   });
 
+  it("a groupage truck: each supplier's lot on a CMR of its own, the notes added up for the weights (QA RD-06)", () => {
+    const id = COMMANDS.createShipment(st, imp, { mode: "land", country: "TR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Moscow",
+      codes: ["8414510000"], share: true, broker: "tpartner", payment: "open" }) as string;
+    COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+    COMMANDS.acceptShipment(st, broker, id);
+    COMMANDS.addInvoice(st, imp, id);
+    send(id, keyOf(id, "INV"), { number: "NB-INV-1", currency: "USD", incoterm: "DAP Moscow", total: 4000, packages: 5, grossKg: 1445, lines: [line(400, 10)] });
+    send(id, keyOf(id, "INV", 2), { number: "NB-INV-2", currency: "USD", incoterm: "DAP Moscow", total: 1500, packages: 120, grossKg: 2634.5, lines: [line(100, 15)] });
+    send(id, keyOf(id, "PL"), { number: "NB-PL-1", packages: 5, grossKg: 1445 });
+    send(id, keyOf(id, "PL", 2), { number: "NB-PL-2", packages: 120, grossKg: 2634.5 });
+    send(id, keyOf(id, "CMR"), { number: "CMR-A-1", packages: 5, grossKg: 1445 });
+    // the first lot's note alone is not the truck's load
+    expect(check(id, "weights").state).toBe("fail");
+    // the second lot's, added to the file: the two notes together are the packing lists' 125 packages and 4,079.5 kg
+    COMMANDS.addDocument(st, seller, id, "CMR", pdf("cmr-b"), { number: "CMR-B-2", packages: 120, grossKg: 2634.5 }, undefined, "link");
+    expect(check(id, "weights")).toMatchObject({ state: "pass", detail: { en: expect.stringMatching(/Road consignment note 4,079\.5 kg \/ 125 pkgs/) } });
+  });
+
   // (CI's release run 260, the road file: the supplier's second invoice for the same goods came in with no code, the
   // form taking the file's first line for its own and the server none)
   it("a further invoice's lines take the file's codes after the first's: where the file has none there, its sender gives them", () => {

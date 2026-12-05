@@ -37,6 +37,8 @@ export const SIGNALS = {
   approval: b("Approval missing near arrival", "Разрешения нет, а до прибытия осталось мало времени"),
   notice: b("Sent later than the post asks", "Отправлено позже, чем требует пост"),
   check: b("A check failed", "Проверка не пройдена"),
+  fileread: b("A document's file reads otherwise than its sender stated", "Файл документа читается иначе, чем указал отправитель"),
+  samefile: b("One file sent for different documents", "Один файл подан как разные документы"),
 } satisfies Record<string, Bi>;
 export type SignalKind = keyof typeof SIGNALS;
 

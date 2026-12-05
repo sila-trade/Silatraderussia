@@ -8,6 +8,8 @@ import { docOf, noticeDays, exportGaps, gateOf, goodsLines, invoiceCurrency, isO
 import { isApproval } from "./process";
 import { dutyLine, hasRate, lineOf } from "./tariff";
 import type { Line, Shipment, State } from "./types";
+import { readOtherwiseWords } from "./form-reading";
+import { rowDoc } from "./rows";
 import { openAlerts } from "./kyb";
 import { measuresFor, measureText, sidesFor } from "./agency";
 import { FAR_ABOVE, LOOK_CLOSELY, lineKg, priceStand, valuationOf, valuationText, yearsSaid } from "./valuation";
@@ -179,6 +181,23 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     const head = claim ? (claim.state === "fail" ? b("Duty-free origin claim not met", "Основание беспошлинного ввоза по происхождению не выполнено") : b("Duty-free origin claim not shown", "Основание беспошлинного ввоза по происхождению не подтверждено")) : undefined;
     out.push({ key: `check-${c.key}`, level, why, text: head ?? c.detail, ...(head ? { more: c.detail } : {}), ...(stake > 0 ? { stake } : {}) });
   }
+  // a document whose file reads, sure, otherwise than its sender stated: the checks ran on what was stated (QA RD-02;
+  // form-reading.ts readOtherwise, kept by Sila's reader as it measured the file)
+  for (const i of s.checklist) {
+    const d = rowDoc(st, i);
+    if (!d?.fileReads?.length) continue;
+    out.push({ key: `fileread-${d.id}`, level: "medium", why: renderBi(msg("signals.signalsOf.12")),
+      text: fragment(msg("signals.signalsOf.11", { doc: { text: i.label }, what: { text: readOtherwiseWords(d) } })) });
+  }
+  // one file sent for documents of two rows (a contract sent again as the proforma): customs sees which (QA RD-15)
+  const byFile = new Map<string, Map<string, Bi>>();
+  for (const i of s.checklist) {
+    const d = rowDoc(st, i), f = d?.file?.sha256;
+    if (d && f) byFile.set(f, (byFile.get(f) ?? new Map()).set(d.id, i.label));
+  }
+  for (const [f, rows] of byFile) if (rows.size > 1)
+    out.push({ key: `samefile-${f.slice(0, 16)}`, level: "medium", why: renderBi(msg("signals.signalsOf.14")),
+      text: fragment(msg("signals.signalsOf.13", { docs: { text: listBi([...rows.values()]) } })) });
   // an agency has suspended imports of the goods
   for (const m of measuresFor(st, s).filter((x) => x.action === "ban")) {
     const o = st.orgs[m.org]?.short ?? b("An agency", "Орган");

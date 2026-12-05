@@ -914,6 +914,8 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
       case "the originals back": return <OriginalsBackCard s={s} me={me} block={b} />;
       case "the checklist": return <Checklist s={s} me={me} card={b.card} lead={lead.act} initial="open" onSubmit={setSubmitKey} onView={setViewDoc} onOpen={setSheetKey} onBroker={choosable ? () => setChoosing(true) : undefined} onReturn={me.ws === "broker" || me.org.id === s.importer ? setReturnKey : undefined} onRemind={remind} />;
       case "steps taken with something open": return <WentAheadCard block={b} />;
+      // (the documents whose files read otherwise than stated: the same list of rows, form-reading.ts readOtherwiseBlock)
+      case "documents whose files read otherwise": return <WentAheadCard block={b} />;
       case "the checks": return <Checks s={s} st={me.st} me={me} onView={setViewDoc} card={b.card} />;
       case "who is on the file": return <PartiesCard s={s} me={me} card={b.card} lead={lead.act} />;
       case "other documents": return <DocumentsCard s={s} me={me} onView={setViewDoc} onSubmit={setSubmitKey} card={b.card as OtherDocsCard} />;

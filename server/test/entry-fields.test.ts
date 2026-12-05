@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { autofillMarks, changedFields, withoutFields } from "@core/entry-rules";
 import { withReading } from "@core/form-reading";
 import { DOC } from "@core/catalog";
-import { docFields } from "@core/doc-fields";
-import type { DocType } from "@core/types";
+import { docFields, hiddenRows } from "@core/doc-fields";
+import type { DocType, Shipment } from "@core/types";
 
 // A form's fields are named one way everywhere: the reader's marks (`covers.batches`), the form's own fields (entry.tsx
 // Check, `data-field`), what Autofill filled and what the sender changed. Autofill counts and tints the fields the form
@@ -22,6 +22,16 @@ describe("a form's field names", () => {
   it("a value read with low confidence where the form shows no mark is dropped by the same name", () => {
     expect(withoutFields({ covers: { batches: ["X"], packages: 3 }, ter: { number: "T", tested: "2026-01-01" } }, ["covers.batches", "ter.number"]))
       .toEqual({ covers: { packages: 3 }, ter: { tested: "2026-01-01" } });
+  });
+
+  // (QA RD-18: an address read sure as an open-account invoice's "made out to", a field its form shows only on a credit,
+  // went into the signed invoice unseen)
+  it("a value read for a field the form hides on this file is dropped, however sure", () => {
+    const s = { payment: "open" } as Shipment;
+    expect(hiddenRows({ type: "INV", value: {}, s, payment: "open" })).toEqual(expect.arrayContaining(["buyerName", "creditRef"]));
+    expect(hiddenRows({ type: "INV", value: {}, s: { ...s, payment: "lc" }, payment: "lc" })).not.toContain("buyerName");
+    const src = readFileSync(new URL("../../web/src/components/sila/autofill.tsx", import.meta.url), "utf8");
+    expect(src).toMatch(/a\.filled\.filter\(\(k\) => hidden\.includes\(k\)\)/);
   });
 
   it("every field the form shows names its key with its marks, the batch, dates and model of a goods line too", () => {

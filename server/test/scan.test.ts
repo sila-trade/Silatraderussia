@@ -176,6 +176,25 @@ describe("a PDF that opens as no document (QA RD-12)", () => {
   });
 });
 
+// QA RD-01: an Excel breakdown, a Word CMR, a ZIP or RAR archive and an iPhone's HEIC photo were refused with one
+// "use a PDF or photos", nothing said of saving the table as a PDF or the photo as a JPEG
+describe("a file of a kind Sila doesn't take", () => {
+  it("is named, for its sender to be told what to do with it", async () => {
+    const zip = (name: string) => Buffer.concat([Buffer.from([0x50, 0x4b, 0x03, 0x04]), Buffer.alloc(26), Buffer.from(name, "latin1")]);
+    const ole = (part: string) => Buffer.concat([Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]), Buffer.alloc(64), Buffer.from(part, "utf16le")]);
+    const code = async (b: Buffer) => ((await admissible(b)) as { code?: string }).code;
+    expect(await code(zip("[Content_Types].xml xl/workbook.xml"))).toBe("spreadsheet_file");
+    expect(await code(ole("Workbook"))).toBe("spreadsheet_file");
+    expect(await code(zip("[Content_Types].xml word/document.xml"))).toBe("word_file");
+    expect(await code(ole("WordDocument"))).toBe("word_file");
+    expect(await code(ole("WordDocument Booking confirmation"))).toBe("word_file");
+    expect(await code(zip("cmr.pdf"))).toBe("archive_file");
+    expect(await code(Buffer.from("Rar!\x1a\x07\x01\x00", "latin1"))).toBe("archive_file");
+    expect(await code(Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic", "latin1"), Buffer.alloc(16)]))).toBe("heic_file");
+    expect(await code(Buffer.from("plain text"))).toBe("unsupported_file");
+  });
+});
+
 describe("the antivirus daemon", () => {
   /** a stand-in clamd: reads the INSTREAM chunks and answers as clamd does */
   const clamd = (verdict: (bytes: Buffer) => string) => new Promise<net.Server>((resolve) => {

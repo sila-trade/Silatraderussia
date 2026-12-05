@@ -25,5 +25,7 @@ export const autofillWords = (filled: number, unsure: number): Bi => {
   return filled ? b(`Sila filled ${countOf("field", filled).en} from the document. Check each one against it and edit any that differ.${m.en}`, `Sila заполнила по документу ${ruOf(countOf("field", filled))}. Сверьте каждое поле с документом и исправьте те, что расходятся.${ruOf(m)}`)
     : renderBi(msg("upload.autofillWords.1", { m: { text: m } }));
 };
+/** A file longer than Sila reads: the pages it read (QA RD-08). */
+export const pagesReadWords = (read: number, of: number): Bi => renderBi(msg("upload.pagesReadWords.1", { read: { code: `${read}` }, of: { code: `${of}` } }));
 /** A new version of one of the company's papers. */
 export const newPaperWords = (name: string): Bi => b(`New ${name.toLowerCase()}`, `${name}: новая версия`);

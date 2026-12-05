@@ -11,6 +11,23 @@ export function sniff(b: Buffer): string | null {
 }
 
 /**
+ * A file Sila doesn't take, by its first bytes, for the sender to be told what to do with it (QA RD-01): a spreadsheet
+ * or a Word document saved as PDF, an archive unpacked, an iPhone's HEIC photo saved as JPEG.
+ */
+export function otherKind(b: Buffer): "spreadsheet" | "word" | "archive" | "heic" | null {
+  const zip = b.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
+  // (an Office file of the 1997-2003 format names its main part in the directory, in UTF-16)
+  const ole = b.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
+  if (zip && b.includes("xl/")) return "spreadsheet";
+  if (zip && b.includes("word/")) return "word";
+  if (ole && b.includes(Buffer.from("WordDocument", "utf16le"))) return "word";
+  if (ole && (b.includes(Buffer.from("Workbook", "utf16le")) || b.includes(Buffer.from("Book", "utf16le")))) return "spreadsheet";
+  if (zip || b.subarray(0, 4).toString("latin1") === "Rar!" || b.subarray(0, 6).equals(Buffer.from([0x37, 0x7a, 0xbc, 0xaf, 0x27, 0x1c]))) return "archive";
+  if (b.subarray(4, 8).toString("latin1") === "ftyp" && ["heic", "heix", "hevc", "hevx", "mif1", "msf1", "heim", "heis"].includes(b.subarray(8, 12).toString("latin1"))) return "heic";
+  return null;
+}
+
+/**
  * A PNG's pixels, read from its header without decoding it; null when it can't be read, or is an animated PNG (whose
  * frames are decoded at sizes the header doesn't bound). Decoding costs several bytes a pixel, so a small file that
  * declares a vast image could take the server's memory.

@@ -4,12 +4,13 @@ import type { Entered } from "@core/actions";
 import { entryKind } from "@core/catalog";
 import type { Doc, DocType } from "@core/types";
 import type { Config } from "../config";
-import { HttpError } from "../core/execute";
+import { execute, HttpError, systemCaller } from "../core/execute";
 import { readBlob } from "../core/blobs";
 import { readWithClaude, Unreadable, type ReaderConfig } from "./claude";
-import { compare, prefill, type Reading } from "./fields";
+import { compare, prefill, sureReads, type Reading } from "./fields";
 import type { OcrConfig } from "./ocr";
-import { readWithRules, RULES_VERSION, titleIn } from "./rules";
+import { pagesRead, readWithRules, RULES_VERSION, titleIn } from "./rules";
+import { Unfinished } from "./text";
 
 // The reader in Sila (research/21, docs/adr/0012). Sila's own reader reads a PDF's text, or a scan's through Sila's
 // OCR, by fixed rules on its server (reader/rules.ts: nothing leaves it) onto the sender's form for every type, unless
@@ -72,6 +73,9 @@ export async function measure(pool: Pool, r: ReaderCtx | null, docId: string): P
   if (!row.reading) return "UNREADABLE";
   const o = compare(d.type, row.reading, stated(d));
   await pool.query("update readings set doc = $2, outcome = $3, agreed = $4, total = $5, compared_at = now() where id = $1", [row.id, docId, o.fields, o.agreed, o.total]);
+  // what it read sure that the sender stated otherwise stays on the document, for customs to see (core: fileRead)
+  const sure = sureReads(row.reading, r.checkBelow);
+  if (Object.keys(sure).length) await execute(pool, systemCaller(), "fileRead", [docId, sure], `file-read:${docId}:${r.id}`);
   return `${o.agreed}/${o.total}`;
 }
 
@@ -108,14 +112,32 @@ export async function forForm(pool: Pool, r: ReaderCtx | null, sha256: string, t
   const row = await readFile(pool, r, sha256, type).catch((e) => {
     if (r.engine === "rules" || e instanceof HttpError) throw e;
     return readFile(pool, { ...r, engine: "rules", cfg: undefined, id: rulesId(r.ocr) }, sha256, type);
+  }).catch((e) => {
+    // (the OCR stopped before it finished: nothing kept, the sender told to try again later: QA RD-13)
+    if (e instanceof Unfinished) return null;
+    throw e;
   });
+  if (!row) return { mode: "prefill" as const, unfinished: true };
   if (!row.reading) return { mode: "prefill" as const, unreadable: true };
   // (the document's own title, for the form to say when the file names another document: rules.ts titleOf)
   const blob = await readBlob(pool, sha256).catch(() => null);
-  const title = blob ? await titleIn(blob.bytes).catch(() => undefined) : undefined;
-  return { mode: "prefill" as const, reading: row.id, ...prefill(row.reading, r.checkBelow), ...(title ? { title } : {}) };
+  const title = blob ? await titleOfFile(r, sha256, blob.bytes) : undefined;
+  // (a file longer than Sila reads: the sender told which pages it read, QA RD-08)
+  const pages = blob ? await pagesRead(blob.bytes) : undefined;
+  return { mode: "prefill" as const, reading: row.id, ...prefill(row.reading, r.checkBelow), ...(title ? { title } : {}), ...(pages ? { pages } : {}) };
 }
 
+/** a file's title by its OCR, once per file while the server runs: a scan's is read again on every Autofill otherwise */
+const titles = new Map<string, DocType | undefined>();
+async function titleOfFile(r: ReaderCtx, sha256: string, bytes: Buffer): Promise<DocType | undefined> {
+  if (titles.has(sha256)) return titles.get(sha256);
+  // (an OCR that couldn't finish: no title this time, asked again next time)
+  const title = await titleIn(bytes, r.ocr, r.fetcher).catch(() => null);
+  if (title === null) return undefined;
+  if (titles.size >= 1000) titles.clear();
+  titles.set(sha256, title);
+  return title;
+}
 export type Log = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
 
 /** Measure the documents that are due, one at a time, each leased while it runs. Off: they are set aside as skipped. */

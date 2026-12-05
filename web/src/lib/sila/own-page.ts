@@ -16,6 +16,7 @@ import { govShare, seesGovSide } from "./view";
 import { customsQuestions, sharedWithCustoms } from "./engine";
 import { isCancelled } from "./stage";
 import { wentAheadBlock } from "./went-ahead";
+import { readOtherwiseBlock } from "./form-reading";
 
 // The file's own page (file-view.tsx FileView), the importer's and its broker's, as data, tab by tab: every card of each
 // tab in its order, each shown or not by the rule the page follows, the page drawing each tab's list as it stands and the
@@ -57,6 +58,8 @@ export function ownFilePage(st: State, s: Shipment, org: string, a: Actor, lead?
     card("the checks", s.checks.length > 0, s.checks.length ? checksCard(s, side) : undefined),
     // (what was still open as someone on the file took a step: went-ahead.ts)
     wentAheadBlock(st, s),
+    // (a document whose file reads otherwise than its sender stated: what customs sees as a signal, the broker sees here)
+    ...(side === "broker" ? [readOtherwiseBlock(st, s)] : []),
     card("who is on the file", true, partiesCard(st, s, org, a, side, now)),
     (() => { const m = otherDocsCard(st, s, org, ws); return card("other documents", !!m, m); })(),
     card("its bank", true, importerBanksCard(st, s, org, a)),

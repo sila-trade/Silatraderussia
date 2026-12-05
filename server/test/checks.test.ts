@@ -3,6 +3,7 @@ import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
 import { exportGaps, recheck, runChecks } from "@core/engine";
 import { briefOf } from "@core/brief";
+import { signalsOf } from "@core/signals";
 import { correctionsOpen } from "@core/procedure";
 import { sentBack } from "@core/rows";
 import { resetEnv, setEnv } from "@core/env";
@@ -318,6 +319,17 @@ describe("the checks on a file's documents", () => {
     // another supplier's invoice that happens to carry the same number is no duplicate
     later.exporter = "mumbai";
     expect(dup().state).toBe("pass");
+  });
+
+  // (QA RD-15: one PDF was taken as the contract and again as the proforma, both rows checked)
+  it("one and the same file sent for two documents of the file: customs sees which", () => {
+    const same = (type: string, e: Entered) => FORM.submitDocument(st, supplier, FILE, itemOf(type).key, { name: `${type}.pdf`, size: 1000, sha256: "f".repeat(64) }, "link", undefined, structuredClone(e));
+    const signal = () => signalsOf(st, file()).find((x) => x.key.startsWith("samefile-"));
+    same("INV", INV);
+    expect(signal()).toBeUndefined();
+    same("PL", PL);
+    expect(signal()).toMatchObject({ level: "medium" });
+    expect(signal()!.text.en).toMatch(/invoice and packing list: one and the same file/i);
   });
 
   it("duplicate: every paper issued for one consignment, not only the invoice; each goes back with its own reason", () => {
