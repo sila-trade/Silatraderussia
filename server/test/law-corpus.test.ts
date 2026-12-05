@@ -12,6 +12,7 @@ import { EBL_TERMS_BASIS, PAPER_BASIS, PARTY, titleNext } from "@core/parties";
 import { authorityOf, BODY, BODY_BY_CODE, citeText, INSTRUMENT, INSTRUMENTS, type Cite } from "@core/law";
 import { meets, readsLines, REQUIREMENTS, type FileFacts, type TariffLine, type Trigger } from "@core/regulation";
 import * as LISTS from "@core/regulation/lists";
+import { PURPOSES } from "@core/types";
 import { seed } from "@core/seed";
 import { spellOut } from "@core/spell";
 import { SOURCES } from "../src/regulation/sources";
@@ -160,6 +161,7 @@ describe("the registry's connections", () => {
     const named = (t: Trigger): string[] => ("country" in t ? [...t.country] : "all" in t ? t.all.flatMap(named) : "any" in t ? t.any.flatMap(named) : "not" in t ? named(t.not) : []);
     const files: FileFacts[] = [{ originGroup: "other", mode: "sea", on: "2027-06-01" }, { originGroup: "developing", mode: "land", on: "2027-06-01" }, { originGroup: "other", mode: "air", firstImport: true, on: "2027-06-01" },
       { originGroup: "other", mode: "sea", origin: "DE", on: "2026-11-01" },
+      ...PURPOSES.map((purpose): FileFacts => ({ originGroup: "other", mode: "sea", on: "2027-06-01", purpose })),
       ...[...new Set(REQUIREMENTS.flatMap((r) => named(r.when)))].map((c): FileFacts => ({ originGroup: originGroup(c), mode: "sea", origin: c, on: "2026-11-01" }))];
     const dead = REQUIREMENTS.filter((r) => readsLines(r.when) && !LINES.some((l) => files.some((f) => meets(r.when, l, f) === true))).map((r) => r.id);
     expect(dead).toEqual([]);

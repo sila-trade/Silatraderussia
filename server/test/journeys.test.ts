@@ -52,7 +52,7 @@ import { isLicensed } from "@core/roles";
 import { sellerCarries } from "@core/incoterms";
 import { agencyDecides, approveBlockers, flags, outcomeBlockers, prepareBlockers, refusals, submitBlockers } from "@core/procedure";
 import { signalsOf } from "@core/signals";
-import type { DocType, Shipment, State, UnpaidInstruction } from "@core/types";
+import { PURPOSES, type DocType, type Shipment, type State, type UnpaidInstruction } from "@core/types";
 import { stepsAfter, stepsOf } from "@core/process";
 import { wcoDataset } from "@core/wco";
 import { seed } from "@core/seed";
@@ -3700,6 +3700,8 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     const hit = new Set(REQUIREMENTS.filter((r) => walked.some(([c, codes]) => { const { kw, facts } = factsOfCombo(c, codes); return !!kw && fileMeets(r.when, kw, facts) === true; })).map((r) => r.id));
     // (the embargo by the walk of food of an origin it names, below; each agreement by the walk of its partner's goods)
     for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "0201300004" }]), { mode: "sea", origin: "DE", originGroup: "other", on: "2026-10-31" }) === true) hit.add(r.id);
+    // (the purposes of Решение Совета ЕЭК № 130, п. 6, by shoes a conformity list names)
+    for (const purpose of PURPOSES) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "6403999300" }]), { mode: "sea", origin: "DE", originGroup: "other", on: "2026-10-31", purpose }) === true) hit.add(r.id);
     for (const [cc, code] of FTA_WALKS) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
     expect(REQUIREMENTS.filter((r) => !hit.has(r.id)).map((r) => r.id)).toEqual([]);
   });
