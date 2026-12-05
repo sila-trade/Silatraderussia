@@ -8,7 +8,7 @@ import type { Me } from "@/lib/sila/me";
 import { surrenderAnswerWords, surrenderTitle } from "@/lib/sila/acts-words";
 import { surrenderee } from "@/lib/sila/parties";
 import { canAnswerSurrender } from "@/lib/sila/policy";
-import { AGENT, answerSurrender, surrenderEbl } from "@/lib/sila/store";
+import { AGENT, signedAct, runSigned } from "@/lib/sila/store";
 import { LIVE } from "@/lib/mode";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { SURRENDER_UI } from "@/lib/sila/bill-ui";
@@ -24,11 +24,11 @@ export function SurrenderSign({ s, me, doc, onClose }: { s: Shipment; me: Me; do
   const name = (org?: string) => L(me.st.orgs[org ?? ""]?.name ?? { en: "" });
   const e = eblOf(d), to = e ? (!s.agent && !LIVE ? AGENT : surrenderee(me.st, s, e)) : undefined;
   return (
-    <SignDrawer open={!!e} onClose={onClose} tone="company" act={{ name: "surrenderEbl", subject: s.id }}
+    <SignDrawer open={!!e} onClose={onClose} tone="company" act={() => signedAct("surrenderEbl", s.id, d!.id)}
       title={L(surrenderTitle(d))}
       fields={[{ label: say(SURRENDER_UI.ebl), value: d?.number ?? "", mono: true }, { label: say(SURRENDER_UI.carrier), value: name(e?.carrier) }, { label: say(SURRENDER_UI.surrenderTo), value: name(to) }]}
       confirmLabel={say(SURRENDER_UI.surrenderForDelivery)}
-      onSigned={() => { if (d) surrenderEbl(me.actor, s.id, d.id); onClose(); }} />
+      onSigned={(a) => { if (d) runSigned(me.actor, a); onClose(); }} />
   );
 }
 
@@ -66,13 +66,13 @@ export function SurrenderAnswer({ s, me, doc, bare }: { s: Shipment; me: Me; doc
           <button onClick={() => setRefusing(true)} className={btn.secondary}>{paper ? say(SURRENDER_UI.keepItElectronic) : say(SURRENDER_UI.refuse)}</button>
         </div>
       )}
-      <SignDrawer open={!!answer} onClose={() => setAnswer(null)} tone="company" act={{ name: "answerSurrender", subject: s.id }}
+      <SignDrawer open={!!answer} onClose={() => setAnswer(null)} tone="company" act={() => signedAct("answerSurrender", s.id, doc.id, answer === "accept", why)}
         signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }}
         title={tidy(L(sw.title(answer === "accept")))}
         fields={[{ label: say(SURRENDER_UI.ebl), value: doc.number, mono: true }, { label: say(SURRENDER_UI.holder), value: name(ask.by) },
           ...(answer === "refuse" ? [{ label: say(SURRENDER_UI.why), value: why.trim() }] : [])]}
         confirmLabel={say(SURRENDER_UI.signAndSend)}
-        onSigned={() => { answerSurrender(me.actor, s.id, doc.id, answer === "accept", why); setAnswer(null); setRefusing(false); setWhy(""); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setAnswer(null); setRefusing(false); setWhy(""); }} />
     </div>
   );
 }

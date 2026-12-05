@@ -10,7 +10,7 @@ import { CARRIAGE_TYPES, COUNTRY, docOn, POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { leavesFrom, statesOrigin } from "@/lib/sila/engine";
 import { LIVE } from "@/lib/mode";
-import { AGENT, askAmendment, askSurrender, endBlAmendment, eblToPaper, surrenderElsewhere, surrenderEbl } from "@/lib/sila/store";
+import { AGENT, askAmendment, endBlAmendment, signedAct, runSigned } from "@/lib/sila/store";
 import {  entitledHolder, surrenderee } from "@/lib/sila/parties";
 import { asksBillAmendment, canSendEblAway, canWithdrawBlAmendment, takesDelivery, holdsEbl } from "@/lib/sila/policy";
 import type { Doc,   State } from "@/lib/sila/types";
@@ -291,17 +291,13 @@ export function EblTitle({ doc, st, me }: { doc: Doc; st: State; me?: Me }) {
       {me && ship && surrenderAsk(doc)?.to === me.org.id && <div className="border-t border-line px-4 py-3"><SurrenderAnswer s={ship} me={me} doc={doc} /></div>}
       {me && ship && (
         <SignDrawer open={!!act} onClose={() => setAct(null)} tone="company"
-          act={{ name: reach ? "surrenderElsewhere" : e.dcsa?.api ? "askSurrender" : act === "surrender" ? "surrenderEbl" : "eblToPaper", subject: ship.id }}
+          act={() => reach ? signedAct("surrenderElsewhere", ship.id, doc.id) : e.dcsa?.api ? signedAct("askSurrender", ship.id, doc.id, act === "paper" ? "paper" : "delivery")
+            : act === "surrender" ? signedAct("surrenderEbl", ship.id, doc.id) : signedAct("eblToPaper", ship.id, doc.id)}
           title={say(hw!.signTitle(act === "surrender" ? "surrender" : "paper"))}
           fields={[{ label: say(PAPER_UI.ebl), value: doc.number, mono: true }, { label: say(PAPER_UI.carrier), value: reach ? `${reach.name} (${reach.platform})` : name(e.carrier) },
             ...(act === "surrender" && !reach && !e.dcsa?.api ? [{ label: say(PAPER_UI.surrenderTo), value: name(agent ?? "") }] : [])]}
           confirmLabel={act === "surrender" ? say(PAPER_UI.surrenderForDelivery) : say(PAPER_UI.askForPaperOriginals)}
-          onSigned={() => {
-            if (reach) surrenderElsewhere(me.actor, ship.id, doc.id);
-            else if (e.dcsa?.api) askSurrender(me.actor, ship.id, doc.id, act === "paper" ? "paper" : "delivery");
-            else if (act === "surrender") surrenderEbl(me.actor, ship.id, doc.id);
-            else eblToPaper(me.actor, ship.id, doc.id);
-          }} />
+          onSigned={(a) => runSigned(me.actor, a)} />
       )}
     </div>
   );

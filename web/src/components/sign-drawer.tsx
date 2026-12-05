@@ -14,22 +14,26 @@ import { btn, cx, field, Layer, Select, useFocusTrap } from "./ui";
 import { codeConfirmedWords, codeSentToWords, mobileIdCodeWords, notAskedUntilWords, passwordConfirmedWords } from "@/lib/sila/sign-words";
 import { SIGN_UI } from "@/lib/sila/doc-ui";
 import { useSay } from "@/components/sila/bits";
+import type { SignedAct } from "@/lib/sila/store";
+import type { CommandName } from "@/lib/sila/actions";
 
 export type SignField = { label: string; value: string; mono?: boolean };
 export type SignTone = "company" | "broker" | "gov" | "admin" | "danger";
 
-type Props = {
+type Props<N extends CommandName> = {
   open: boolean;
   onClose: () => void;
-  onSigned: () => void;
+  /** the act goes on: `act` as it was signed, to send with runSigned */
+  onSigned: (act: SignedAct<N>) => unknown;
   title: string;
   fields: SignField[];
   tone?: SignTone;
   confirmLabel?: string;
   /** who signs; defaults to the signed-in person (the request link has no session) */
   signer?: { name: Bi; role: Bi; org: Bi; unnamed?: boolean; country?: string };
-  /** the act signed: its command and what it acts on (the file, the broker, the paper, the post); the signature is for it alone */
-  act: { name: string; subject?: string };
+  /** the act signed: its command and its arguments (store.ts signedAct), made as the panel opens; the signature is for
+   * them alone (SEC-06) */
+  act: () => SignedAct<N>;
   /** a document signed and sent: the signer certifies what it states is accurate, in the statement it signs */
   certify?: boolean;
 };
@@ -47,11 +51,11 @@ const LIVE_METHODS: Record<Method, [typeof Fingerprint, Bi, Bi]> = {
  * product the statement is fixed and hashed on the server as the panel opens, the signer proves it is them, and the
  * signature goes with the act; the demo walks through the same steps without a server.
  */
-export function SignDrawer(props: Props) {
+export function SignDrawer<N extends CommandName>(props: Props<N>) {
   return props.open ? <Layer><Panel {...props} /></Layer> : null;
 }
 
-function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabel, signer, act, certify }: Props) {
+function Panel<N extends CommandName>({ onClose, onSigned, title, fields, tone = "company", confirmLabel, signer, act, certify }: Props<N>) {
   const say = useSay();
   const { t, L, lang } = useT();
   const me = useMe();
@@ -64,12 +68,14 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
   // (a document's sender certifies, by signing, that what it states is accurate: its origin, its goods, its figures)
   const certified = say(SIGN_UI.iCertifyThatWhatThis);
   const [phase, setPhase] = useState<"idle" | "signing" | "done">("idle");
+  // the act as the panel opened on it: the one signed, and the one that goes on (SEC-06)
+  const [signed] = useState(act);
   // signed: "Signed" shows a moment, then the panel eases out before the act goes on
   const [leaving, setLeaving] = useState(false);
   // the act goes on (the form behind stays hidden until it has), then the panel is gone
   const finish = (hold: number) => setTimeout(() => {
     setLeaving(true);
-    setTimeout(() => { Promise.resolve(onSigned() as unknown).finally(onClose); }, 320);
+    setTimeout(() => { Promise.resolve(onSigned(signed) as unknown).finally(onClose); }, 320);
   }, hold);
   const [signedAt, setSignedAt] = useState("");
   const panel = useRef<HTMLDivElement>(null);
@@ -113,7 +119,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
   useEffect(() => {
     if (!LIVE) return;
     let on = true;
-    beginSigning({ title, fields: [...fields.map(({ label, value }) => ({ label, value })), ...(certify ? [{ label: say(SIGN_UI.certified), value: certified }] : [])], act })
+    beginSigning({ title, fields: [...fields.map(({ label, value }) => ({ label, value })), ...(certify ? [{ label: say(SIGN_UI.certified), value: certified }] : [])], act: signed })
       .then((b) => { if (on) { setBegun(b); setMethod(b.methods[0]); } })
       .catch((e) => { if (on) setError(message(e)); });
     return () => { on = false; };

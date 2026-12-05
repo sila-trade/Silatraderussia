@@ -113,7 +113,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
   // what the form adds up from the goods lines (an invoice's total, a packing list's weights) is added up again from the
   // corrected lines, never carried over from the version it replaces
   const summed = kindOf(prev.type) === "invoice" || kindOf(prev.type) === "packing" ? ["total", "packages", "grossKg", "netKg"] : [];
-  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "container", "issuedIn", "form", "lines",
+  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "container", "seal", "issuedIn", "form", "lines",
     "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount", "transitNo"]) {
     if (summed.includes(k)) continue;
     const v = was[k];
@@ -132,7 +132,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
 /** The fields as the form names them, for one longer than Sila takes (ENTERED_MAX, LINE_MAX). */
 export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string]> = {
   number: ["The number", "Номер"], incoterm: ["The Incoterm", "Условия поставки (Инкотермс)"], vessel: ["The vessel", "Судно"], voyage: ["The voyage", "Рейс судна"],
-  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], container: ["The containers", "Контейнеры"], issuingBody: ["The issuing body", "Выдавший орган"],
+  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], container: ["The containers", "Контейнеры"], seal: ["The seals", "Пломбы"], issuingBody: ["The issuing body", "Выдавший орган"],
   producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
   pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
   buyerName: ["The buyer", "Покупатель"], availableWith: ["Available with", "Исполняющий банк"], rules: ["The rules", "Правила"], amendment: ["The amendment", "Изменение"],
@@ -185,7 +185,7 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
     if (k === "invoice" && lines.some((l) => !(l.qty > 0) || !(l.value > 0))) return tx("Each line needs its quantity and value.", "В каждой строке нужны количество и стоимость.");
     // (a weight certificate weighs goods in bulk, which come in no packages: its weight, net as a draft survey gives it or gross)
     if (weighsOnly(type) && lines.some((l) => !(l.grossKg > 0) && !(l.netKg > 0))) return tx("Each line needs its weight.", "В каждой строке нужен вес.");
-    if (k === "packing" && !weighsOnly(type) && lines.some((l) => !(l.packages > 0) || !(l.grossKg > 0))) return tx("Each line needs its packages and gross weight.", "В каждой строке нужны места и вес брутто.");
+    if (k === "packing" && !weighsOnly(type) && !totalsOnly(e) && lines.some((l) => !(l.packages > 0) || !(l.grossKg > 0))) return tx("Each line needs its packages and gross weight.", "В каждой строке нужны места и вес брутто.");
     // the gross weight is the goods and their packing: never less than the net (manual run E1 again: a packing list read
     // as printed, 13,976 kg gross against 14,400 net on one line, was signed into the file)
     const light = lines.findIndex((l) => l.grossKg > 0 && l.netKg > 0 && l.grossKg < l.netKg);
@@ -204,6 +204,9 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
   if (type === "LC" && e.cover !== undefined && !(Number(e.cover) >= 100 && Number(e.cover) <= 200)) return tx("The insurance cover is a percentage from 100 to 200.", "Страховое покрытие — процент от 100 до 200.");
   return null;
 }
+/** A packing list that states its packages and gross weight in total: its lines needn't each (many give them only in
+ * total, or by code; the broker splits them for the declaration: RD-09). */
+const totalsOnly = (e: Entered) => (e.packages ?? 0) > 0 && (e.grossKg ?? 0) > 0;
 /** A goods line's code is wrong when given and not 6 to 10 digits, or missing where neither the file nor a packing list has one. */
 export const badCode = (k: Kind, hs: string, file?: string) => (hs ? !/^\d{6,10}$/.test(hs) : k !== "packing" && !file);
 /** The codes of the file's goods, line by line: a document's line at the same place is that line. */
@@ -221,7 +224,7 @@ export function entryMissing(type: DocType, e: Entered, codes: string[] = [], pa
     if (k !== "packing" && type !== "INV" && !bareLine(type) && !l.origin) out.push(`lines.${i}.origin`);
     if (k === "invoice") { if (!(l.qty > 0)) out.push(`lines.${i}.qty`); if (!(l.value > 0)) out.push(`lines.${i}.value`); }
     if (weighsOnly(type)) { if (!(l.grossKg > 0) && !(l.netKg > 0)) out.push(`lines.${i}.netKg`); }
-    else if (k === "packing") { if (!(l.packages > 0)) out.push(`lines.${i}.packages`); if (!(l.grossKg > 0)) out.push(`lines.${i}.grossKg`); }
+    else if (k === "packing" && !totalsOnly(e)) { if (!(l.packages > 0)) out.push(`lines.${i}.packages`); if (!(l.grossKg > 0)) out.push(`lines.${i}.grossKg`); }
   });
   return [...stillNeeded({ type, value: e, payment }).map((x) => x.key), ...out];
 }
@@ -246,6 +249,7 @@ export function entryOut(e: Entered, type?: DocType, payment?: Payment): Entered
       ...l, desc: { en: l.desc.en.trim(), ru: ruOf(l.desc).trim() }, hs: l.hs.replace(/\D/g, ""),
       ...(l.produced ? { produced: iso(l.produced) } : {}), ...(l.expires ? { expires: iso(l.expires) } : {}),
       ...(l.batch ? {} : { batch: undefined }), ...(l.model ? {} : { model: undefined }), ...(l.kind ? {} : { kind: undefined }), ...(l.year ? {} : { year: undefined }),
+      ...(l.abv ? {} : { abv: undefined }), ...(l.hp ? {} : { hp: undefined }), ...(l.excise ? {} : { excise: undefined }),
     }));
     else if (k === "ter") { const t = v as { number: string; tested: string }; if (t.number?.trim() && t.tested) out.ter = { number: t.number.trim(), tested: iso(t.tested) }; }
     else if (k === "covers") {

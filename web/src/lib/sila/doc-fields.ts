@@ -145,6 +145,9 @@ export function docFields(type: DocType): Row[] {
   if (type === "EXPORTDECL") add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")));
   // the marks printed on the packages: the declaration's "marks and numbers"
   if (PACKING.includes(type) && type !== "WEIGHT") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, wide: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", start: () => "" }));
+  // (a packing list's totals, which stand for its lines' where it gives them only in total: entry-rules.ts totalsOnly, RD-09;
+  // typed by its sender, the reader's totals being the lines' sum)
+  if (type === "PL") add(num("packages", ui(ENTRY_UI.packagesInTotal), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightInTotal), { read: undefined }), num("netKg", ui(ENTRY_UI.netWeightInTotal), { read: undefined }));
   if (type === "WEIGHT") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
   if (type === "INV") add(
     text("creditRef", ui(ENTRY_UI.letterOfCreditNumberAs), { ltr: true, show: (c) => c.s?.payment === "lc" }),
@@ -172,7 +175,9 @@ export function docFields(type: DocType): Row[] {
       // destination by rail, a crossing's or one inland; by air Russia's one airport)
       { key: "pod", widget: "post", label: (c) => carried(c) === "land" ? BORDER_OF_ENTRY : carried(c) === "rail" ? ENTRY_UI.stationOfDestination : carried(c) === "air" ? ENTRY_UI.arrivesAt : ENTRY_UI.dischargedAt, read: "pod",
         start: () => { const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
-    if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }));
+    if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }),
+      // (and the seals on them, as the bill states them: LB-05)
+      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, placeholder: "ML-CN1234567, ML-CN1234568", start: () => "" }));
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }),
       // (the note that stands as the transit declaration to a station inland: the number customs registered it under, typed

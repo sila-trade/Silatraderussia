@@ -771,9 +771,11 @@ describe("uploads", () => {
     expect((await PDFDocument.load(file.rawPayload)).getPageCount()).toBe(3);
     // the sender names it like any upload
     expect((await s.cmd("addDocument", ["SF-26-0412", "NOTE", { name: "3 pages.pdf", size: file.rawPayload.length, sha256 }, { number: "NB-NOTE-PAGES" }])).json().changed).toBe(true);
-    // only photos, only the sender's own
+    // photos and PDFs, page by page (RD-16: a scanned PDF joins the photos), only the sender's own
     const p = (await s.call("POST", "/api/blobs", Buffer.concat([pdf, Buffer.from("% pages\n")]), { "content-type": "application/pdf" })).json();
-    expect((await s.call("POST", "/api/blobs/pages", { pages: [a.sha256, p.sha256] })).statusCode).toBe(415);
+    const withPdf = await s.call("POST", "/api/blobs/pages", { pages: [a.sha256, p.sha256] });
+    expect(withPdf.statusCode, withPdf.body).toBe(201);
+    expect((await PDFDocument.load((await s.call("GET", `/api/blobs/${withPdf.json().sha256}`)).rawPayload)).getPageCount()).toBe(2);
     const other = new Browser();
     await other.login("e.sokolova@gorizont-trade.ru");
     expect((await other.call("POST", "/api/blobs/pages", { pages: [a.sha256, a.sha256] })).json().error).toBe("unknown_file");

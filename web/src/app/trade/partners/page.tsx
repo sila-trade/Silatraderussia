@@ -14,7 +14,7 @@ import { useMe, type Me } from "@/lib/sila/me";
 import { usePages } from "@/components/sila/pages";
 import { found, SearchBox } from "@/components/sila/search";
 import type { Org } from "@/lib/sila/types";
-import { appointBroker, appointBrokerByEmail, endMandate, setMandateSharing } from "@/lib/sila/store";
+import { endMandate, setMandateSharing, signedAct, runSigned } from "@/lib/sila/store";
 import { brokerageAt } from "@/lib/sila/actions";
 import { hasDraft } from "@/lib/drafts";
 import { invitationEmailedWords, onSilaSignWords } from "@/lib/sila/org-words";
@@ -120,11 +120,11 @@ export default function Partners() {
         // by e-mail: the brokerage on Sila at that address, if there is one (else it is named by its address until it registers)
         const at = byEmail ? brokerageAt(st, byEmail) : undefined, to = byEmail ? (at?.member ? at : undefined) : st.orgs[pick];
         return (
-          <SignDrawer open={sign} onClose={() => { setSign(false); setByEmail(""); }} act={byEmail ? { name: "appointBrokerByEmail", subject: byEmail } : { name: "appointBroker", subject: pick }} title={say(DOC.MANDATE.name)}
+          <SignDrawer open={sign} onClose={() => { setSign(false); setByEmail(""); }} act={() => (byEmail ? signedAct("appointBrokerByEmail", byEmail, share) : signedAct("appointBroker", pick, share))} title={say(DOC.MANDATE.name)}
             fields={[{ label: say(T_PARTNERS_UI.broker), value: to ? L(to.name) : byEmail }, { label: say(T_PARTNERS_UI.licence), value: to?.ids.brokerLicence ?? (byEmail ? say(T_PARTNERS_UI.checkedBySilaAsIt) : "") }, { label: say(T_PARTNERS_UI.sendFilesToCustoms), value: share ? say(T_PARTNERS_UI.yes) : say(T_PARTNERS_UI.no) }]}
-            confirmLabel={say(T_PARTNERS_UI.signAppointment)} onSigned={async () => {
-              if (byEmail) { const r = await appointBrokerByEmail(me.actor, byEmail, share); setInvite(null); setByEmail(""); if (r && !st.orgs[r.broker]?.member) setSent(r.broker); }
-              else { appointBroker(me.actor, pick, share); setPick(""); }
+            confirmLabel={say(T_PARTNERS_UI.signAppointment)} onSigned={async (a) => {
+              if (byEmail) { const r = await runSigned(me.actor, a); setInvite(null); setByEmail(""); if (r && typeof r === "object" && !st.orgs[r.broker]?.member) setSent(r.broker); }
+              else { runSigned(me.actor, a); setPick(""); }
             }} />
         );
       })()}

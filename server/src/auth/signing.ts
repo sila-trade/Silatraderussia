@@ -21,8 +21,8 @@ import { hit, LIMITS } from "./ratelimit";
 // to sign for the company. Signing in again covers the person's next statements in the same
 // session for SIGNING_WINDOW minutes, as a code typed on a link covers that link's next statements in the same browser
 // (SITTING, a cookie its signature names), but for acts on an eBL's title, which always take their own. A signature is for
-// one act (the command, and the file or subject it is on, for the company signing): it is used once, by that command
-// from the same signer, inside that command's transaction, and the ledger event of the command names it.
+// one act (the command with its arguments, for the company signing): it is used once, by that command with those
+// arguments from the same signer, inside that command's transaction, and the ledger event of the command names it.
 
 export type Statement = { title: string; fields: { label: string; value: string }[] };
 /**
@@ -30,23 +30,30 @@ export type Statement = { title: string; fields: { label: string; value: string 
  * password (each still shown and confirmed, its evidence naming the sign-in it rests on), as GitHub's sudo mode does.
  */
 export const SIGNING_WINDOW = 15;
-/** The act a signature is for: the signed command, and what it acts on (its file, the broker, the paper, the post). */
-export type Act = { name: string; subject?: string };
+/** The act a signature is for: the signed command and its arguments, as the screen sends them with the command. */
+export type Act = { name: string; args: unknown[] };
 export type Method = "idp" | "name" | "code";
 /** The cookie a code-signed signature on a link names (its keyed hash): the same browser's next statements on that link sign on it. */
 export const SITTING = "sila_sitting";
-/** What a signed command acts on, from its arguments: the first, when it names something. */
-export const subjectOf = (args: unknown[]) => (typeof args[0] === "string" ? args[0] : undefined);
-/** The act bound to a signature: the command, its subject, and the company signing; one act's signature is no other's. */
-export const actDigest = (act: Act, org: string) => createHash("sha256").update(`sila/act/v1\n${canonical({ name: act.name, subject: act.subject ?? null, org })}`).digest("hex");
+/**
+ * The arguments a signature binds: all of them, but an appointment's terms only (the broker and the consent to customs),
+ * not the file it is signed from: it covers every shipment, and a new shipment's file is numbered after the signature.
+ */
+const TERMS: Record<string, number> = { appointBroker: 2, appointBrokerByEmail: 2 };
+const bound = (act: Act) => (act.name in TERMS ? act.args.slice(0, TERMS[act.name]) : act.args);
+/** The act in canonical JSON, the text the server builds and hashes: arguments JSON can't hold sign nothing. */
+const actText = (act: Act, rest: Record<string, unknown>) => { try { return canonical({ ...rest, act: act.name, args: bound(act) }); } catch { throw new HttpError(422, "invalid_arguments"); } };
+/** The act bound to a signature: the command with its arguments, and the company signing; one act's signature is no
+ * other's (SEC-06: a signature for an invoice of 100 USD is none for one of 12 000). */
+export const actDigest = (act: Act, org: string) => createHash("sha256").update(`sila/act/v2\n${actText(act, { org })}`).digest("hex");
 /** Acts on an eBL's title: each takes its own signature, never one a recent sign-in covers. */
 const TITLE = new Set(["issueBl", "endorseEbl", "transferEbl", "surrenderEbl", "eblToPaper", "answerSurrender", "sendEblAway", "surrenderElsewhere", "askSurrender"]);
 const b64u = (b: Uint8Array) => Buffer.from(b).toString("base64url");
-const TAG = "sila/sign/v1\n";
+const TAG = "sila/sign/v2\n";
 
-/** The statement's digest: what the signer saw, the act it is for, who they are and when, in canonical JSON. */
+/** The statement's digest: what the signer saw, the act it is for with its arguments, who they are and when, in canonical JSON. */
 export const statementDigest = (s: Statement, signer: { org: string; person: string | null }, at: string, act: Act) =>
-  createHash("sha256").update(TAG + canonical({ title: s.title, fields: s.fields, act: act.name, subject: act.subject ?? null, org: signer.org, person: signer.person, at })).digest("hex");
+  createHash("sha256").update(TAG + actText(act, { title: s.title, fields: s.fields, org: signer.org, person: signer.person, at })).digest("hex");
 
 type Row = { id: string; user_id: string | null; session_id: string | null; request: string | null; person: string | null; org: string; digest: string; nonce: string; state: string; method: string | null; evidence: (Pending & { codeOf?: string }) | null; created_at: string };
 /** a signature waiting for the code Sila e-mailed: the code's keyed hash, where it went, and the tries at it */
@@ -188,7 +195,7 @@ export async function finishSigning(pool: Pool, config: Config, w: Who, id: stri
 
 /**
  * Use a signature for the command it was made for (in the command's transaction): once, by its signer, while fresh,
- * and only for the act it was begun for (the same command, on the same file or subject, for the same company).
+ * and only for the act it was begun for (the same command, with the same arguments as sent, for the same company).
  */
 export async function useSignature(q: Q, id: string, by: { userId: string | null; request: string | null; org: string }, command: string, act: Act) {
   const r = (await q.query<{ id: string; digest: string; method: string }>(

@@ -8,7 +8,7 @@ import {   creditOf } from "@/lib/sila/bank";
 import { docAs } from "@/lib/sila/catalog";
 import { clock } from "@/lib/sila/env";
 import type { Me } from "@/lib/sila/me";
-import { presentAsTheyAre } from "@/lib/sila/store";
+import { signedAct, runSigned } from "@/lib/sila/store";
 import type { Shipment } from "@/lib/sila/types";
 import { SignDrawer } from "../sign-drawer";
 import { useT } from "../i18n-provider";
@@ -100,7 +100,7 @@ export function PresentToBank({ s, me, token, className, block }: { s: Shipment;
         </div>
       ) : m.calls ? <Calls s={s} calls={m.calls} /> : null}
       {due && (
-        <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }} act={{ name: "presentAsTheyAre", subject: s.id }}
+        <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }} act={() => signedAct("presentAsTheyAre", s.id, eblGoes, eblGoes && !rulebookAccepted(me.org))}
           title={say(w.signTitle)}
           fields={[
             { label: say(BANK_PRESENT_UI.shipment), value: s.id, mono: true },
@@ -111,7 +111,7 @@ export function PresentToBank({ s, me, token, className, block }: { s: Shipment;
             ...(eblGoes && eblDoc ? [{ label: ebl!.hand ? say(BANK_PRESENT_UI.eblHandedOver) : say(BANK_PRESENT_UI.eblEndorsed), value: `${eblDoc.number} → ${bank}`, mono: true }] : []),
           ]}
           confirmLabel={say(BANK_PRESENT_UI.signAndPresent)}
-          onSigned={() => { presentAsTheyAre(me.actor, s.id, eblGoes, eblGoes && !rulebookAccepted(me.org)); setSigning(false); }} />
+          onSigned={(a) => { runSigned(me.actor, a); setSigning(false); }} />
       )}
     </Card>
   );

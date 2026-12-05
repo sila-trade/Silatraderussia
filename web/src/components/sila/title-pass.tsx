@@ -13,7 +13,7 @@ import { eblReady } from "@/lib/sila/policy";
 import { byHand, rulebookAccepted, type TitleStep } from "@/lib/sila/parties";
 import { maturityDiffers, titleNextNow } from "@/lib/sila/bank";
 import { clock } from "@/lib/sila/env";
-import { transferEbl } from "@/lib/sila/store";
+import { signedAct, runSigned } from "@/lib/sila/store";
 import type { Me } from "@/lib/sila/me";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { fmtDate } from "@/lib/format";
@@ -108,14 +108,14 @@ export function TitlePass({ s, doc, me }: { s: Shipment; doc: Doc; me: Me }) {
       {/* the seller may present through its own bank instead: named here, it is the next one the eBL goes to */}
       {!pick && !s.sellerBank && <SellerBankLine s={s} me={me} />}
       {pick && (
-        <SignDrawer open={sign} onClose={() => { setSign(false); if (plain(pick)) close(); }} tone="company" act={{ name: "transferEbl", subject: s.id }}
+        <SignDrawer open={sign} onClose={() => { setSign(false); if (plain(pick)) close(); }} tone="company" act={() => signedAct("transferEbl", s.id, doc.id, pick.to, ref.trim(), note.trim(), needsRulebook, accepting && maturity ? new Date(`${maturity}T12:00:00Z`).toISOString() : undefined)}
           signer={{ name: me.person.name, role: me.person.role, org: me.org.name, unnamed: me.person.unnamed, country: me.org.country }}
           title={say(titleStepWords(me.st, doc, pick).signTitle)}
           fields={[{ label: say(TITLE_PASS_UI.ebl), value: doc.number, mono: true }, { label: say(TITLE_PASS_UI.issuedBy), value: name(e.carrier) },
             { label: pick.kind === "return" ? say(TITLE_PASS_UI.returnTo) : straight ? say(TITLE_PASS_UI.transferTo) : hand ? say(TITLE_PASS_UI.handOverTo) : say(TITLE_PASS_UI.endorseTo), value: L(me.st.orgs[pick.to]?.name ?? { en: pick.to }) },
             ...(ref.trim() ? [{ label: say(TITLE_PASS_UI.reference), value: ref.trim(), mono: true }] : []), ...(accepting && maturity ? [{ label: say(TITLE_PASS_UI.draftAcceptedMaturing), value: fmtDate(maturity, lang) }] : []), { label: say(TITLE_PASS_UI.shipment), value: s.id, mono: true }, ...rulebookField]}
           confirmLabel={pick.kind === "return" ? say(TITLE_PASS_UI.return) : straight ? say(TITLE_PASS_UI.transfer) : hand ? say(TITLE_PASS_UI.handOver) : say(TITLE_PASS_UI.endorse)}
-          onSigned={() => { transferEbl(me.actor, s.id, doc.id, pick.to, ref.trim(), note.trim(), needsRulebook, accepting && maturity ? new Date(`${maturity}T12:00:00Z`).toISOString() : undefined); close(); setMaturity(""); }} />
+          onSigned={(a) => { runSigned(me.actor, a); close(); setMaturity(""); }} />
       )}
     </div>
   );

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
 import { amountIn, awbOk, backToFront, containerOk, countryIn, dateIn, originalsIn, payByIn, readLines, readRows, pagesRead, readWithRules, titleIn, titleOf } from "../src/reader/rules";
 import { callsIn } from "../src/reader/fields";
-import { arabicText, garbled, linesOf, pdfText, readingOrder, Unfinished, type Word } from "../src/reader/text";
+import { arabicText, garbled, linesOf, pdfText, readingOrder, Unfinished, type TextLine, type Word } from "../src/reader/text";
 import { Unreadable } from "../src/reader/claude";
 import { mended, ocrText } from "../src/reader/ocr";
 
@@ -234,12 +234,15 @@ describe("a document's fields and goods, read where they are printed", () => {
       ...row(160, [[48, "Shipper"], [250, "Consignee"]]),
       ...row(174, [[48, "Baltic Lighting Factory LLC"], [250, "Kolos Foods LLC"]]),
       ...row(200, [[48, "Containers: MSCU1234566, MSCU7654321"]]),
+      ...row(214, [[48, "Seal no.: ML-AE4471902, ML-AE4471903"]]),
     ]);
     const { reading: r } = await readWithRules("BL", bytes);
     expect(r).toMatchObject({
       number: { value: "GBL-JEA-SVO-0042" }, date: { value: "2026-10-14" }, vessel: { value: "GULF STAR" }, voyage: { value: "112E" },
       pol: { value: "Jebel Ali, UAE" }, pod: { value: "Big Port of Saint Petersburg, Russia" }, consigneeName: { value: "Kolos Foods LLC" },
       container: { value: "MSCU1234566, MSCU7654321", confidence: 0.6 },
+      // (and the seals, which the bill's form now asks: LB-05)
+      seal: { value: "ML-AE4471902, ML-AE4471903" },
     });
   });
 
@@ -561,6 +564,31 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(r.lines![1].year).toMatchObject({ value: 2014 });
     // (as the description gives it, for the sender to confirm)
     expect(r.lines![1].year!.confidence).toBeLessThan(0.9);
+  });
+
+  it("Chinese labels, alone or before their English; a Turkish point between thousands where the document writes its decimals with a comma (RD-17)", async () => {
+    const at = (y: number, words: [string, number, number][]): TextLine => ({ page: 1, y, text: words.map((w) => w[0]).join(" "), words: words.map(([s, x0, x1]) => ({ s, x: x0, y, w: x1 - x0, h: 9 })) });
+    const zh = readLines("INV", [
+      at(800, [["浙江华信进出口有限公司", 46, 260]]),
+      at(770, [["发票号码 Invoice No.", 46, 140], ["日期 Date", 200, 250], ["币种", 320, 345], ["贸易条款", 420, 470]]),
+      at(756, [["ZJHX-26-0412", 46, 130], ["2026-10-08", 200, 250], ["USD", 320, 345], ["FOB Ningbo", 420, 480]]),
+      at(720, [["品名 Description", 46, 130], ["数量", 300, 330], ["单价", 380, 410], ["金额", 470, 500]]),
+      at(704, [["Ceramic floor tiles 60x60", 46, 200], ["1,600 m2", 300, 345], ["8.00", 380, 410], ["12,800.00", 470, 520]]),
+      at(680, [["合计 Total", 46, 110], ["12,800.00", 470, 520]]),
+    ]);
+    expect(zh).toMatchObject({ number: { value: "ZJHX-26-0412" }, date: { value: "2026-10-08" }, currency: { value: "USD" }, incoterm: { value: "FOB Ningbo" }, total: { value: 12800 } });
+    expect(zh.lines?.[0]).toMatchObject({ qty: { value: 1600 }, unitPrice: { value: 8 }, value: { value: 12800 } });
+    const { reading: tr } = await readWithRules("INV", await pdf([
+      { x: 48, y: 50, s: "Anadolu Deri Sanayi A.S.", size: 14 },
+      ...row(100, [[48, "Fatura no"], [200, "Tarih"], [320, "Teslim sekli"]]),
+      ...row(114, [[48, "AD-2026-118"], [200, "12.10.2026"], [320, "EXW Istanbul"]]),
+      ...row(160, [[48, "Mal cinsi"], [300, "Miktar"], [380, "Birim fiyat"], [470, "Tutar"]]),
+      ...row(178, [[48, "Deri çanta"], [300, "1.200 çift"], [380, "12,50"], [470, "15.000,00"]]),
+      ...row(200, [[48, "Genel toplam"], [470, "15.000,00"]]),
+    ]));
+    expect(tr.lines?.[0]).toMatchObject({ qty: { value: 1200 }, unitPrice: { value: 12.5 }, value: { value: 15000 } });
+    // (a point after one figure in an English document stays a decimal point)
+    expect(amountIn("1.200")).toBe(1.2);
   });
 
   it("a goods row whose unit names a kind of package is a row, not a heading set over lines", async () => {

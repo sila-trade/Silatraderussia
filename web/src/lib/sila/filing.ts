@@ -11,7 +11,7 @@ import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
 import { currencyCoded, VALUATION_METHODS } from "./classifiers";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
-import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
+import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
 import { dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
@@ -148,10 +148,29 @@ export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number
   // (medicines and medical devices: registered, as the registration certificate the file asks shows)
   const registered = s.checklist.some((i) => i.type === "REGCERT");
   const rates = new Set<number>();
-  const rub = est.each.reduce((a, x, i) => { if (free(i)) return a; const r = vatRateOn(lines[i]?.hs, registered); rates.add(r); return a + importVat(x.valueRub, x.rub, r); }, 0);
+  // (the excise Sila estimates on a line is in its base, НК РФ ст. 160 п. 1: DT-11)
+  // (only when every line's is: a VAT said "without the excise" holds none of it)
+  const xs = lines.length ? sheetExcise(st, s) : undefined, excise = xs?.whole ? xs.each : [];
+  const exciseOf = (i: number) => { const x = excise[i]; return x && "rub" in x ? x.rub : 0; };
+  const rub = est.each.reduce((a, x, i) => { if (free(i)) return a; const r = vatRateOn(lines[i]?.hs, registered); rates.add(r); return a + importVat(x.valueRub, x.rub, r, exciseOf(i)); }, 0);
   return { rub: Math.round(rub * 100) / 100, rates: [...rates].sort((p, q) => p - q) };
 }
 export const sheetVat = (st: State, s: Shipment) => sheetVatOf(st, s)?.rub;
+/**
+ * Sila's estimate of the excise at import (НК РФ ст. 193 п. 1; payments.ts exciseLine): each goods line's, at the rates
+ * of the year the goods arrive (the file's ETA, else today). `need`: the first line that still has to say something for
+ * it (which kind the goods are, their strength, the engine's power, the quantity), the one question the importer answers
+ * on the invoice line; `whole` when every line excise may be due on is estimated. DT-11.
+ */
+export function sheetExcise(st: State, s: Shipment, today = new Date().toISOString()) {
+  const lines = goodsLines(st, s), each = lines.map((l) => exciseLine(l, s.eta ?? today));
+  const at = each.findIndex((x) => !!x && "need" in x), x = each[at];
+  return {
+    each, rub: Math.round(each.reduce((a, x) => a + (x && "rub" in x ? x.rub : 0), 0) * 100) / 100,
+    need: x && "need" in x ? { line: at + 1, need: x.need } : undefined,
+    whole: lines.some((l) => !!exciseOn([l.hs])) && lines.every((l, i) => !exciseOn([l.hs]) || "rub" in (each[i] ?? {})),
+  };
+}
 
 /**
  * Sila's duty estimate in words, as the sheet, the filing step and the package say it: under the tariff preference only as
@@ -286,7 +305,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const packed = pl ?? (!s.bulk && inv && ((inv.packages ?? 0) > 0 || (inv.grossKg ?? 0) > 0) ? inv : undefined);
   const marked = marksDoc(st, s);
   const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE");
-  const goodsHs = goodsLines(st, s).map((l) => l.hs), excise = exciseOn(goodsHs);
+  const goodsHs = goodsLines(st, s).map((l) => l.hs), excise = exciseOn(goodsHs), exciseEst = excise ? sheetExcise(st, s) : undefined;
   const n = (x: number) => fmtNum(x, lang);
   const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c }) : "—");
   // (a country as the declaration states it, by its name and its code, графы 11, 15 and 15a)
@@ -411,11 +430,13 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Duty, Sila's estimate", "Пошлина, оценка Sila (гр. 47)"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
-        // (the VAT base takes the excise too, НК РФ ст. 160 п. 1: where excise is due, the estimate is without it)
-        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})${excise ? inLang(tx, msg("filing.vatWithoutExcise")) : ""}` : "—" },
+        // (the VAT base takes the excise too, НК РФ ст. 160 п. 1: where Sila can't estimate the excise, the VAT is without it)
+        { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})${excise && !exciseEst?.whole ? inLang(tx, msg("filing.vatWithoutExcise")) : ""}` : "—" },
         { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub, goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
-        // excise and the recycling fee, where the goods carry them (payments.ts): said, not estimated
-        ...(excise ? [{ k: tx("Excise", "Акциз (гр. 47)"), v: inLang(tx, msg(excise === "due" ? "filing.exciseDue" : "filing.exciseMaybe")) }] : []),
+        // excise where the goods carry it: Sila's estimate at the Tax Code's rates, or what a line still has to say for it,
+        // or said where the rates aren't Sila's to work out (payments.ts); the recycling fee is said, not estimated
+        ...(excise ? [{ k: tx("Excise", "Акциз (гр. 47)"), v: inLang(tx, exciseEst?.need ? msg("filing.exciseNeeds", { line: { n: exciseEst.need.line }, need: { key: exciseEst.need.need } })
+          : exciseEst?.whole ? msg("filing.exciseEstimate", { rub: { code: fmtHome(exciseEst.rub, lang) } }) : msg(excise === "due" ? "filing.exciseDue" : "filing.exciseMaybe")) }] : []),
         ...(recyclingFeeOn(goodsHs) ? [{ k: tx("Recycling fee", "Утилизационный сбор"), v: inLang(tx, msg("filing.recyclingFeeDue")) }] : []),
       ] : []),
     ],

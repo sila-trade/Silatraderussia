@@ -9,7 +9,7 @@ import { extractFields } from "@/lib/sila/kyb";
 import { T_AUTOFILL_UI } from "@/lib/sila/trade-ui";
 import { COUNTRY } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
-import { giveKyb } from "@/lib/sila/store";
+import { signedAct, runSigned } from "@/lib/sila/store";
 import { verifyCard, type VerifyCard } from "@/lib/sila/party-cards";
 import { useT } from "../i18n-provider";
 import { SignDrawer } from "../sign-drawer";
@@ -156,18 +156,17 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
           </fieldset>
         </div>
       </Modal>
-      <SignDrawer open={sign} onClose={() => setSign(false)} act={{ name: "giveKyb" }} title={say(VERIFY_UI.verifyYourCompany)}
+      <SignDrawer open={sign} onClose={() => setSign(false)} act={() => {
+          const asDoc = (x: File | null) => (x ? { name: x.name, size: x.size ?? 48_000, ...(x.sha256 ? { sha256: x.sha256, mime: x.mime } : {}) } : undefined);
+          return signedAct("giveKyb", { registryNo: f.registryNo.trim(), authority: f.authority.trim(), issued: f.issued ? new Date(f.issued).toISOString() : undefined, signatory: f.signatory.trim(), title: f.title.trim() || undefined, iban: f.iban.trim() || undefined, bank: (f.iban.trim() && f.bank.trim()) || undefined }, asDoc(file), f.iban.trim() ? asDoc(letter) : undefined);
+        }} title={say(VERIFY_UI.verifyYourCompany)}
         fields={[
           { label: say(UI.company), value: L(o.name) },
           { label: say(VERIFY_UI.registry), value: `${f.authority} · ${f.registryNo}` },
           { label: say(VERIFY_UI.signsForIt), value: f.title ? `${f.signatory}, ${f.title}` : f.signatory },
           ...(f.iban.trim() ? [{ label: say(VERIFY_UI.account), value: f.bank ? `${f.iban} · ${f.bank}` : f.iban }] : []),
         ]}
-        onSigned={async () => {
-          const asDoc = (x: File | null) => (x ? { name: x.name, size: x.size ?? 48_000, ...(x.sha256 ? { sha256: x.sha256, mime: x.mime } : {}) } : undefined);
-          await giveKyb(me.actor, { registryNo: f.registryNo.trim(), authority: f.authority.trim(), issued: f.issued ? new Date(f.issued).toISOString() : undefined, signatory: f.signatory.trim(), title: f.title.trim() || undefined, iban: f.iban.trim() || undefined, bank: (f.iban.trim() && f.bank.trim()) || undefined }, asDoc(file), f.iban.trim() ? asDoc(letter) : undefined);
-          setSign(false); setOpen(false);
-        }} />
+        onSigned={async (a) => { await runSigned(me.actor, a); setSign(false); setOpen(false); }} />
     </>
   );
 }

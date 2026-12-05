@@ -1,8 +1,12 @@
 // The customs payments a Russian import owes besides the import duty (ЕТТ ЕАЭС, tariff.ts dutyEstimate): the import VAT
 // and the customs fee for the customs operations. One function per fact (docs/build/FACTS-PLAN.md); every screen and
-// sheet reads these. Excise (НК РФ гл. 22) and the vehicles' recycling fee, where the goods carry them, are said
-// (exciseOn, recyclingFeeOn), not estimated: customs assesses them.
+// sheet reads these. Excise (НК РФ гл. 22) is estimated where ст. 193 gives a rate a line's quantity works out
+// (exciseLine), and said where it doesn't (exciseOn); the vehicles' recycling fee is said (recyclingFeeOn): customs
+// assesses it.
+import { EXCISE_KINDS, exciseRule, type ExciseChoice, type ExciseKey, type ExciseKind } from "./regulation/excise";
 import { onList, RADIO_FEE } from "./regulation/lists";
+import { COUNTS, kgPer, unitKey } from "./units";
+import type { Line } from "./types";
 import { VAT_DEVICES, VAT_MEDICINES } from "./regulation/vat-medical";
 import { VAT_REDUCED_WHOLE } from "./regulation/vat-reduced";
 
@@ -21,10 +25,11 @@ export const REDUCED_VAT_RATE = 0.1;
  * medical devices (the file asks their registration certificate). */
 export const vatRateOn = (hs?: string, registered = false) =>
   hs && (onList(VAT_REDUCED_WHOLE, hs) || (registered && (onList(VAT_MEDICINES, hs) || onList(VAT_DEVICES, hs)))) ? REDUCED_VAT_RATE : IMPORT_VAT_RATE;
-/** The import VAT on an item, as the declaration works it: its customs value and duty each in roubles and kopecks, the
- * VAT on their sum rounded half up to the kopeck, in whole kopecks (a binary 0.22 put 5.75 ₽ at 1.26, not 1.27: DR-12). */
-export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_RATE) => {
-  const base = Math.round(customsValue * 100) + Math.round(duty * 100), bp = Math.round(rate * 10_000);
+/** The import VAT on an item, as the declaration works it: its customs value, duty and excise each in roubles and
+ * kopecks, the VAT on their sum rounded half up to the kopeck, in whole kopecks (a binary 0.22 put 5.75 ₽ at 1.26, not
+ * 1.27: DR-12; the excise is in the base, НК РФ ст. 160 п. 1: DT-11). */
+export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_RATE, excise = 0) => {
+  const base = Math.round(customsValue * 100) + Math.round(duty * 100) + Math.round(excise * 100), bp = Math.round(rate * 10_000);
   return Math.floor((base * bp + 5_000) / 10_000) / 100;
 };
 
@@ -41,6 +46,39 @@ export const exciseOn = (codes: (string | undefined)[]): "due" | "maybe" | undef
   const hs = codes.filter((c): c is string => !!c);
   return hs.some((c) => onList(EXCISE_DUE, c)) ? "due" : hs.some((c) => onList(EXCISE_MAYBE, c)) ? "maybe" : undefined;
 };
+/** What an excise estimate of a line still needs: which of the code's kinds the goods are (the invoice line says), their
+ * strength, the engine's power, or their quantity in the rate's unit. */
+export type ExciseNeed = "kind" | "abv" | "hp" | "litres" | "kg" | "pieces";
+/**
+ * The excise on an invoice line at import (НК РФ ст. 193 п. 1; regulation/excise.ts), in roubles to the kopeck, at the
+ * rate of the year of `on` (the rates run 2026 to 2028): the subparagraph its code gives, or the line's stated kind where
+ * the code leaves several, its strength or engine power picking the rest. What it still needs instead, where the line
+ * doesn't say it; undefined for goods the table doesn't rate (none due, or said only: exciseOn).
+ */
+export function exciseLine(l: Pick<Line, "hs" | "qty" | "unit" | "netKg" | "abv" | "hp" | "excise">, on: string): { kind: ExciseKind; rub: number } | { need: ExciseNeed } | undefined {
+  const rule = exciseRule(l.hs), year = Number(on.slice(0, 4)) - 2026;
+  if (!rule || year < 0 || year > 2) return undefined;
+  const abv = l.abv && l.abv > 0 && l.abv <= 100 ? l.abv : undefined, hp = l.hp && l.hp > 0 ? l.hp : undefined;
+  const byAbv = (k: (a: number) => ExciseKey) => (abv ? k(abv) : "abv" as const);
+  const alcohol = (a: number): ExciseKey => (a <= 9 ? "light" : a <= 18 ? "strong18" : "strong");
+  const choice = (c: ExciseChoice): ExciseKey | "abv" => (c === "alcohol" ? byAbv(alcohol) : c);
+  const key: ExciseKey | ExciseNeed | null = "kind" in rule ? rule.kind
+    : "ask" in rule ? (l.excise && rule.ask.includes(l.excise) ? choice(l.excise) : "kind")
+    : rule.by === "abvBeer" ? byAbv((a) => (a <= 0.5 ? "beerFree" : a <= 8.6 ? "beer" : "beerStrong"))
+    : rule.by === "abvAlcohol" ? byAbv(alcohol) : rule.by === "abvSpirit" ? (abv ? "spirit" : "abv")
+    : !hp ? "hp" : rule.by === "hpMotorcycle" ? (hp > 150 ? "motorcycle" : null)
+    : hp <= 90 ? "car90" : hp <= 150 ? "car150" : hp <= 200 ? "car200" : hp <= 300 ? "car300" : hp <= 400 ? "car400" : hp <= 500 ? "car500" : "carTop";
+  // (a motorcycle of 150 hp or less carries none)
+  if (key === null) return undefined;
+  if (!(key in EXCISE_KINDS)) return { need: key as ExciseNeed };
+  const kind: ExciseKind = EXCISE_KINDS[key as ExciseKey], rate = kind.rates[year], u = unitKey(l.unit);
+  const litres = COUNTS.litre.test(u) && l.qty > 0 ? l.qty : undefined, pieces = COUNTS.unit.test(u) && l.qty > 0 ? l.qty : undefined;
+  const kg = l.netKg > 0 ? l.netKg : l.qty * (kgPer(l.unit) ?? 0) || undefined;
+  const base: number | ExciseNeed = kind.per === "l" ? litres ?? "litres" : kind.per === "l100" ? (litres ? litres * abv! / 100 : "litres")
+    : kind.per === "ml" ? (litres ? litres * 1000 : "litres") : kind.per === "kg" ? kg ?? "kg"
+    : kind.per === "pc" ? pieces ?? "pieces" : kind.per === "1000pc" ? (pieces ? pieces / 1000 : "pieces") : pieces ? pieces * hp! : "pieces";
+  return typeof base === "string" ? { need: base } : { kind, rub: Math.round(base * rate * 100) / 100 };
+}
 /**
  * Vehicles the recycling fee is due on at import, paid to customs before release (Федеральный закон № 89-ФЗ ст. 24.1;
  * Постановление Правительства РФ № 1291): buses, passenger cars, lorries and special vehicles, road tractors for

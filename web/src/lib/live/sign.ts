@@ -13,9 +13,9 @@ export type Method = "idp" | "name" | "code";
  * this browser), so this statement signs without it; `name`: on a link, who signed with that code */
 /** `signatories`: on a link, the people the company's papers name as signing for it; the signer is one of them */
 export type Begun = { id: string; digest: string; methods: Method[]; idp?: string; to?: string; confirmed?: { at: string; until: string }; name?: string; signatories?: string[] };
-/** `act`: the signed command it is for and what it acts on (the file, the broker, the paper, the post): the server
- * takes the signature for that act only */
-export type Statement = { title: string; fields: { label: string; value: string }[]; act: { name: string; subject?: string } };
+/** `act`: the signed command it is for, with the arguments it will be sent with: the server takes the signature for that
+ * command with those arguments only */
+export type Statement = { title: string; fields: { label: string; value: string }[]; act: { name: string; args: readonly unknown[] } };
 
 export const beginSigning = (s: Statement) => api<Begun>("POST", "/api/sign/begin", s);
 

@@ -103,7 +103,7 @@ describe("the customs value and the duty, worked out by hand", () => {
   });
 });
 
-describe("excise and the recycling fee on the sheet: said where the goods carry them, never estimated", () => {
+describe("excise and the recycling fee on the sheet: the excise estimated at the Tax Code's rates where the lines say enough (DT-11), the recycling fee said", () => {
   const opened = (code: string, desc: string, extra: Record<string, unknown> = {}) => {
     const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
       codes: [code], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
@@ -112,17 +112,41 @@ describe("excise and the recycling fee on the sheet: said where the goods carry 
     return id;
   };
 
-  it("wine: the excise is due and the VAT estimate is without it (НК РФ ст. 160 п. 1, ст. 181); no recycling fee", () => {
-    const row = sheet(opened("2204210600", "Red wine in bottles"));
-    expect(row.Excise).toMatch(/^Due on these goods \(Tax Code, Art\. 181\)/);
-    expect(row["Import VAT, Sila's estimate"]).toMatch(/\(\d+ %\), without the excise$/);
-    expect(row["Recycling fee"]).toBeUndefined();
+  it("wine: the importer says which kind (wine or fortified: the code doesn't), then the excise is 148 RUB a litre in 2026 and in the VAT base (НК РФ ст. 160 п. 1, ст. 193); no recycling fee", () => {
+    const vatOf = (row: Record<string, string>) => Number(row["Import VAT, Sila's estimate"].replace(/^RUB\s([\d,.]+).*$/, "$1").replace(/,/g, ""));
+    const asked = sheet(opened("2204210600", "Red wine in bottles", { qty: 1000, unit: "L" }));
+    expect(asked.Excise).toBe("Due on these goods (Tax Code, Art. 193); to estimate it, invoice line 1 has to state what the goods are");
+    expect(asked["Import VAT, Sila's estimate"]).toMatch(/\(\d+ %\), without the excise$/);
+    expect(asked["Recycling fee"]).toBeUndefined();
+    const wine = sheet(opened("2204210600", "Red wine in bottles", { qty: 1000, unit: "L", excise: "wine" }));
+    expect(wine.Excise).toMatch(/^RUB\s148,000\.00, Sila's estimate at the Tax Code's rates \(Art\. 193\)/);
+    expect(wine["Import VAT, Sila's estimate"]).not.toMatch(/excise/);
+    expect(vatOf(wine) - vatOf(asked)).toBeCloseTo(148_000 * 0.22, 1);
   });
 
   it("passenger cars: the excise and the recycling fee, each due", () => {
     const row = sheet(opened("8703231983", "Passenger cars", { year: 2026, model: "GZ-16" }));
     expect(row.Excise).toMatch(/^Due on these goods/);
+    expect(row.Excise).toMatch(/invoice line 1 has to state the engine's power$/);
     expect(row["Recycling fee"]).toMatch(/^Due on the vehicles before release/);
+    // (1,000 cars of 249 hp: 1,004 RUB a horsepower in 2026)
+    expect(sheet(opened("8703231983", "Passenger cars", { year: 2026, model: "GZ-16", hp: 249 })).Excise).toMatch(/^RUB\s249,996,000\.00, Sila's estimate/);
+  });
+
+  it("wine estimated and a car not yet: the VAT, said without the excise, holds none of the wine's either", () => {
+    const vatOf = (row: Record<string, string>) => row["Import VAT, Sila's estimate"];
+    const two = (wine: Record<string, unknown>) => {
+      const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+        codes: ["2204210600", "8703231983"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
+      const line = (hs: string, desc: string, x: Record<string, unknown>) => ({ hs, desc: { en: desc }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800, ...x });
+      FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined, { number: `INV-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 20000,
+        lines: [line("2204210600", "Red wine in bottles", { unit: "L", ...wine }), line("8703231983", "Passenger cars", { year: 2026, model: "GZ-16" })] } as Entered);
+      return sheet(id);
+    };
+    const stated = two({ excise: "wine" }), unstated = two({});
+    expect(stated.Excise).toMatch(/invoice line 2 has to state the engine's power$/);
+    expect(vatOf(stated)).toMatch(/, without the excise$/);
+    expect(vatOf(stated)).toBe(vatOf(unstated));
   });
 
   it("water heaters: neither, and the VAT as estimated", () => {

@@ -5,7 +5,7 @@ import { api, ApiError } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import type { Me } from "@/lib/sila/me";
 import { canSendEblAway } from "@/lib/sila/policy";
-import { sendEblAway } from "@/lib/sila/store";
+import { signedAct, runSigned } from "@/lib/sila/store";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { SignDrawer } from "../sign-drawer";
 import { btn, cx, field, Select } from "../ui";
@@ -127,11 +127,11 @@ export function SendElsewhere({ doc, ship, me }: { doc: Doc; ship: Shipment; me:
           </div>
         </div>
       )}
-      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" act={{ name: "sendEblAway", subject: ship.id }}
+      <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" act={() => signedAct("sendEblAway", ship.id, doc.id, { name: found ?? "", platform, code: code.trim(), ...listOf(list, platform) })}
         title={say(sendEblTitleWords(ship.id, found ?? "", platformName))}
         fields={[{ label: say(T_SEND_ELSEWHERE_UI.ebl), value: doc.number, mono: true }, { label: say(T_SEND_ELSEWHERE_UI.to), value: found ?? "" }, { label: say(T_SEND_ELSEWHERE_UI.platform), value: `${platformName} (${platform})` }, { label: say(T_SEND_ELSEWHERE_UI.code), value: code.trim(), mono: true }]}
         confirmLabel={say(T_SEND_ELSEWHERE_UI.sendTheEbl)}
-        onSigned={() => { sendEblAway(me.actor, ship.id, doc.id, { name: found ?? "", platform, code: code.trim(), ...listOf(list, platform) }); setOpen(false); }} />
+        onSigned={(a) => { runSigned(me.actor, a); setOpen(false); }} />
     </>
   );
 }

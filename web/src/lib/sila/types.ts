@@ -1,6 +1,7 @@
 import type { Trigger } from "./regulation/trigger";
 import type { Msg } from "./msg";
 import type { CircularReading } from "./regulation/circular";
+import type { ExciseChoice } from "./regulation/excise";
 import type { Bi } from "../i18n";
 import type { MailKind } from "./mail";
 
@@ -231,7 +232,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
-  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40,
+  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -338,6 +339,11 @@ export type Line = {
   /** a vehicle's year of manufacture, as the invoice gives it: its tariff line and whether it may be imported turn on it
    * (the vehicle rules, Art. 2) */
   year?: number;
+  /** excisable goods, as the invoice gives them (НК РФ ст. 193; payments.ts exciseLine): a drink's strength (% vol.), an
+   * engine's power (hp), and which of the kinds its code covers the goods are (regulation/excise.ts EXCISE_CHOICES) */
+  abv?: number;
+  hp?: number;
+  excise?: ExciseChoice;
   /** a stand-in from the codes the importer gave when opening the file: only its code and origin are firm */
   estimate?: true;
   /** a stand-in for a further supplier's goods: the number of that supplier's invoice on the file (its first is 1) */
@@ -437,6 +443,8 @@ export type Doc = {
   flight?: string;
   plate?: string;
   container?: string;
+  /** the seal numbers a sea bill states for its containers, as printed (LB-05) */
+  seal?: string;
   /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
    * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */
   fileReads?: { field: "consigneeName" | "number" | "packages" | "grossKg" | "plate" | "container"; read: string }[];

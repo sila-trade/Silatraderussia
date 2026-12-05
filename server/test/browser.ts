@@ -141,8 +141,8 @@ export function browsers(app: () => FastifyInstance, defaults: { password: strin
       return { ...r, ok: !!done, signed: done ? decodeURIComponent(done) : undefined };
     }
 
-    /** Start signing a statement for one act: the signed command and what it acts on (its first argument). */
-    async begin(title: string, fields: { label: string; value: string }[] = [{ label: "Details", value: title }], act: { name: string; subject?: string } = { name: "addDocument" }) {
+    /** Start signing a statement for one act: the signed command and the arguments it will be sent with. */
+    async begin(title: string, fields: { label: string; value: string }[] = [{ label: "Details", value: title }], act: { name: string; args: unknown[] } = { name: "addDocument", args: [] }) {
       return (await this.call("POST", "/api/sign/begin", { title, fields, act })).json() as { id: string; digest: string; methods: string[]; idp?: string; to?: string; error?: string; confirmed?: { at: string; until: string }; name?: string; signatories?: string[] };
     }
     async finish(id: string, proof: unknown) { return this.call("POST", "/api/sign/finish", { id, proof }); }
@@ -151,7 +151,7 @@ export function browsers(app: () => FastifyInstance, defaults: { password: strin
     async cmd(name: string, args: unknown[], key = `k-${Math.random().toString(36).slice(2)}`) {
       let signature: string | undefined;
       if (isSigned(name)) {
-        const begun = await this.call("POST", "/api/sign/begin", { title: name, fields: [{ label: "Details", value: JSON.stringify(args).slice(0, 2000) }], act: { name, ...(typeof args[0] === "string" ? { subject: args[0] } : {}) } });
+        const begun = await this.call("POST", "/api/sign/begin", { title: name, fields: [{ label: "Details", value: JSON.stringify(args).slice(0, 2000) }], act: { name, args } });
         if (begun.statusCode === 200) {
           const { id, confirmed, methods } = begun.json() as { id: string; confirmed?: unknown; methods?: string[] };
           const code = this.link && methods?.includes("code") ? await defaults.code?.() : undefined;

@@ -25,6 +25,7 @@ import { batchedBy } from "@/lib/sila/law";
 
 import { kindOf, asksLineCode, bareLine, blank, r2, entryMissing, SEA, AIR, COVERS_GOODS, weighsOnly, toOrderOffered, type Kind } from "@/lib/sila/entry-rules";
 import { ENTRY_UI } from "@/lib/sila/entry-ui";
+import { EXCISE_CHOICES, exciseRule, type ExciseChoice } from "@/lib/sila/regulation/excise";
 import { fieldId, postIn, shownRows, valueAt, type FieldCtx, type Row } from "@/lib/sila/doc-fields";
 export { startEntry, fromPrevious, entryProblem, fileCodes, entryMissing, entryOut } from "@/lib/sila/entry-rules";
 
@@ -329,6 +330,24 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
               {type === "INV" && !!code && onList(VEHICLES, code) && <div className="mt-3 max-w-xs">
                 <label htmlFor={`l${i}-year`} className={label}>{say(ENTRY_UI.yearOfManufacture)}{law.some((x) => x.key === `lines.${i}.year`) && <span className="text-bad"> *</span>}</label>
                 <input id={`l${i}-year`} type="number" inputMode="numeric" min={1900} max={2100} step={1} value={l.year ?? ""} onChange={(e) => put(i, { year: e.target.value === "" ? undefined : Number(e.target.value) })} className={cx(field, "ltr", mark(`lines.${i}.year`))} /><Check k={`lines.${i}.year`} /></div>}
+              {/* excisable goods: what the code leaves open for the excise rate (НК ст. 193; payments.ts exciseLine) */}
+              {type === "INV" && (() => {
+                const rule = exciseRule(code);
+                if (!rule) return null;
+                const asks = "ask" in rule ? rule.ask : undefined;
+                const abv = "by" in rule ? rule.by.startsWith("abv") : l.excise === "alcohol";
+                const hp = "by" in rule && rule.by.startsWith("hp");
+                if (!asks && !abv && !hp) return null;
+                return <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                  {asks && <div><label htmlFor={`l${i}-excise`} className={label}>{say(ENTRY_UI.exciseKind)}</label>
+                    <Select id={`l${i}-excise`} value={l.excise ?? ""} onChange={(e) => put(i, { excise: (e.target.value || undefined) as ExciseChoice | undefined })} className={cx(field, mark(`lines.${i}.excise`))}>
+                      <option value="">—</option>
+                      {asks.map((c) => <option key={c} value={c}>{L(EXCISE_CHOICES[c])}</option>)}
+                    </Select><Check k={`lines.${i}.excise`} /></div>}
+                  {abv && numIn(i, "abv", say(ENTRY_UI.abv))}
+                  {hp && numIn(i, "hp", say(ENTRY_UI.enginePower))}
+                </div>;
+              })()}
             </li>
           );
         })}

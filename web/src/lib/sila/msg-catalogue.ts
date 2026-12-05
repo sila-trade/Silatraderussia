@@ -3160,6 +3160,13 @@ export const MESSAGES = {
   "filing.exciseDue": { en: "Due on these goods (Tax Code, Art. 181); customs assesses it with the other payments", ru: "Подлежит уплате (НК РФ ст. 181); исчисляется таможенным органом вместе с другими платежами" },
   "filing.exciseMaybe": { en: "May be due on these goods, as Tax Code Art. 181 has it (by a vehicle's power, a drink's sugar, the fuel); customs assesses it", ru: "Может подлежать уплате по НК РФ ст. 181 (по мощности, содержанию сахара, виду топлива); исчисляется таможенным органом" },
   "filing.vatWithoutExcise": { en: ", without the excise", ru: ", без учета акциза" },
+  // Sila's excise estimate (filing.ts sheetExcise, DT-11), and the one thing an invoice line still has to say for it
+  "filing.exciseEstimate": { en: "{rub}, Sila's estimate at the Tax Code's rates (Art. 193); customs assesses it", ru: "{rub}, оценка Sila по ставкам НК РФ ст. 193; исчисляется таможенным органом", p: { rub: "code" } },
+  "filing.exciseNeeds": {
+    en: "Due on these goods (Tax Code, Art. 193); to estimate it, invoice line {line} has to state {need, select, kind {what the goods are} abv {their alcohol by volume} hp {the engine's power} litres {the quantity in litres} kg {the net weight} other {the quantity in pieces}}",
+    ru: "Подлежит уплате (НК РФ ст. 193); для оценки в строке {line} инвойса укажите {need, select, kind {вид подакцизного товара} abv {объемную долю этилового спирта} hp {мощность двигателя} litres {количество в литрах} kg {вес нетто} other {количество в штуках}}",
+    p: { line: "n", need: "key" },
+  },
   "filing.recyclingFeeDue": { en: "Due on the vehicles before release (Federal Law 89-FZ, Art. 24.1; Government Decree 1291); customs assesses it", ru: "Уплачивается до выпуска (89-ФЗ ст. 24.1; ПП РФ № 1291); исчисляется таможенным органом" },
   "lead.originOpened": { en: "The invoice's origin differs from the file: {detail}. If the invoice is right, correct the file's origin; if not, ask for a corrected {inv}.", ru: "Происхождение в инвойсе отличается от указанного в досье: {detail}. Если инвойс верен, исправьте происхождение в досье; если нет, запросите исправленный документ «{inv}».", p: { detail: "text", inv: "docType" } },
   // what the file's checks leave open, as a line in a list or an e-mail and under its settler's step (open.ts flagsOnFile)

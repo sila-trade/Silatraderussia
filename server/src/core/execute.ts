@@ -10,7 +10,7 @@ import { beginRun } from "@core/env";
 import { withFileRef } from "./env";
 import { diff, write, type Written } from "./persist";
 import { openedBy } from "../auth/sandbox";
-import { subjectOf, useSignature } from "../auth/signing";
+import { useSignature } from "../auth/signing";
 import { appendEvents } from "../ledger/events";
 import { queueWorkflowMails } from "../mail/burst";
 import { queueMeasure } from "../reader/queue";
@@ -118,7 +118,7 @@ function answered(r: Logged): Outcome {
   return { result: r.result, changed: r.status === "changed", orgs: [], shipments: [], mails: [], quiet: true, replay: true };
 }
 
-export async function execute(pool: Pool, caller: Caller, name: CommandName, args: unknown[], key: string, opts: { publicUrl?: string; signature?: string; config?: Config } = {}): Promise<Outcome> {
+export async function execute(pool: Pool, caller: Caller, name: CommandName, args: unknown[], key: string, opts: { publicUrl?: string; signature?: string; sent?: unknown[]; config?: Config } = {}): Promise<Outcome> {
   const spec = REGISTRY[name]!;
   const cmdId = `${caller.kind === "seat" ? caller.userId : caller.kind === "link" ? `link:${caller.requestId}` : "system"}:${key}`;
   const seen = (await pool.query<Logged>("select result, status from commands where id = $1", [cmdId])).rows[0];
@@ -194,8 +194,8 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         }
         await PREPARE[name]?.({ q, st: work!, caller, args, result, publicUrl: opts.publicUrl ?? "" });
         const changes = diff(pristine, work!, slice);
-        // the signature the act was signed with, used once, here (docs/adr/0011)
-        const sig = opts.signature ? await useSignature(q, opts.signature, { userId: caller.kind === "seat" ? caller.userId : null, request: caller.kind === "link" ? caller.requestId : null, org: caller.actor.org }, cmdId, { name, subject: subjectOf(args) }) : undefined;
+        // the signature the act was signed with, used once, here, for its arguments as they were sent (docs/adr/0011)
+        const sig = opts.signature ? await useSignature(q, opts.signature, { userId: caller.kind === "seat" ? caller.userId : null, request: caller.kind === "link" ? caller.requestId : null, org: caller.actor.org }, cmdId, { name, args: opts.sent ?? args }) : undefined;
         const written: Written = await write(q, changes, slice, work!);
         // the evidence: each history the change touched gets its event, in the same transaction (docs/adr/0009)
         if (changes.length) await appendEvents(q, { at: new Date().toISOString(), cmd: name, by: { org: caller.actor.org, person: caller.actor.person, via: caller.kind, ...(sig ? { sig: { id: sig.id, digest: sig.digest, method: sig.method } } : {}), ...(caller.kind === "link" && caller.sandbox ? { sandbox: caller.sandbox.person } : {}), ...(caller.kind === "seat" && caller.key ? { key: caller.key.id } : {}) }, changes });

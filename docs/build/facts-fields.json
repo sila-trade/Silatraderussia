@@ -358,6 +358,7 @@
         "flight": "recorded",
         "plate": "recorded",
         "container": "recorded",
+        "seal": "recorded",
         "fileReads": "recorded",
         "transitNo": "recorded",
         "pol": "recorded",

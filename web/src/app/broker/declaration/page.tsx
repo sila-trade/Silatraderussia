@@ -28,7 +28,7 @@ import { useMe } from "@/lib/sila/me";
 import { shipmentsAskedOf } from "@/components/sila/appoint";
 import { AskedOfYou } from "@/components/sila/asked-of-you";
 import { canChooseValuationMethod, canRecordRelease } from "@/lib/sila/policy";
-import { approveDeclaration, chooseValuationMethod, prepareDeclaration, recordFiled } from "@/lib/sila/store";
+import { chooseValuationMethod, prepareDeclaration, recordFiled, signedAct, runSigned } from "@/lib/sila/store";
 import { VALUATION_METHODS, type ValuationMethod } from "@/lib/sila/classifiers";
 import { dts1 } from "@/lib/sila/dts";
 import { MarkReleasedButton } from "@/components/sila/released-mark";
@@ -374,9 +374,9 @@ function Inner() {
           </div>
         )}
       </Card>
-      <SignDrawer open={sign} onClose={() => setSign(false)} tone="broker" act={{ name: "approveDeclaration", subject: s.id }} title={say(approveTitle(s))}
+      <SignDrawer open={sign} onClose={() => setSign(false)} tone="broker" act={() => signedAct("approveDeclaration", s.id)} title={say(approveTitle(s))}
         fields={[{ label: say(DECLARATION_UI.file), value: s.id, mono: true }, { label: say(DECLARATION_UI.importer), value: L(imp.name) }, { label: say(DECLARATION_UI.lines), value: String(lines.length) }, { label: say(DECLARATION_UI.hsCodes), value: listIn([...new Set(lines.map((l) => l.hs))], "en", { and: false }), mono: true }, { label: say(DECLARATION_UI.invoiceTotal), value: fmtMoney(shipped?.total ?? 0, inv?.currency, lang) }]}
-        confirmLabel={say(DECLARATION_UI.approveDeclaration)} onSigned={() => void (async () => { if (declStage(s) === "not_ready") await prepareDeclaration(me.actor, s.id); await approveDeclaration(me.actor, s.id); })()} />
+        confirmLabel={say(DECLARATION_UI.approveDeclaration)} onSigned={(a) => void (async () => { if (declStage(s) === "not_ready") await prepareDeclaration(me.actor, s.id); await runSigned(me.actor, a); })()} />
     </>
   );
 }

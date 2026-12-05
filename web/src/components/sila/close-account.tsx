@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { canCloseCompany } from "@/lib/sila/policy";
 import { isDeclared, partiesOf } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
-import { closeCompany } from "@/lib/sila/store";
+import { signedAct, runSigned } from "@/lib/sila/store";
 import { api, ApiError } from "@/lib/live/api";
 import { Problem, problemText } from "@/components/live/auth";
 import { useT } from "../i18n-provider";
@@ -37,14 +37,14 @@ export function CloseCompanyCard({ me }: { me: Me }) {
       {open.length
         ? <p className="mt-3 text-[13px]">{say(T_CLOSE_ACCOUNT_UI.finishOrCancelTheseFiles)} {open.slice(0, 5).map((s, i) => <span key={s.id}>{i > 0 && say(T_CLOSE_ACCOUNT_UI.text)}<bdi className="whitespace-nowrap font-mono text-[12.5px]">{s.id}</bdi></span>)}{open.length > 5 && say(andMoreWords(open.length - 5))}</p>
         : <button onClick={() => setSign(true)} className={cx(btn.secondary, "mt-4 text-bad")}>{say(T_CLOSE_ACCOUNT_UI.closeTheAccount)}</button>}
-      <SignDrawer open={sign} onClose={() => setSign(false)} tone="danger" act={{ name: "closeCompany" }}
+      <SignDrawer open={sign} onClose={() => setSign(false)} tone="danger" act={() => signedAct("closeCompany")}
         signer={{ name: me.person.name, role: me.person.role, org: me.org.name, country: me.org.country }}
         title={say(closeTitleWords(L(me.org.short)))}
         fields={[{ label: say(UI.company), value: L(me.org.name) },
           { label: say(T_CLOSE_ACCOUNT_UI.access), value: say(T_CLOSE_ACCOUNT_UI.endsForEveryoneAtThe) },
           { label: say(T_CLOSE_ACCOUNT_UI.files), value: say(T_CLOSE_ACCOUNT_UI.declaredAndCancelledFilesStay) }]}
         confirmLabel={say(T_CLOSE_ACCOUNT_UI.closeTheAccount)}
-        onSigned={async () => { await closeCompany(me.actor); router.replace("/workspaces/"); }} />
+        onSigned={async (a) => { await runSigned(me.actor, a); router.replace("/workspaces/"); }} />
     </Card>
   );
 }

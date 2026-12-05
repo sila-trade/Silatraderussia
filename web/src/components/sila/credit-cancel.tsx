@@ -3,7 +3,7 @@ import { useState } from "react";
 import { creditOf } from "@/lib/sila/bank";
 import type { Me } from "@/lib/sila/me";
 import { canAnswerCreditCancel, canRecordCreditCancel, canSendCreditCancel } from "@/lib/sila/policy";
-import { answerCreditCancel, recordCreditCancel, sendCreditCancel } from "@/lib/sila/store";
+import { signedAct, runSigned } from "@/lib/sila/store";
 import type { Shipment } from "@/lib/sila/types";
 import { SignDrawer } from "../sign-drawer";
 import { btn, Card, cx, field, label } from "../ui";
@@ -47,7 +47,8 @@ export function CreditCancel({ s, me, card }: { s: Shipment; me: Me; card?: unkn
         {stand && <button onClick={() => setAct({ kind: "record", cancelled: false })} className={cancelAccepted(s) === false ? btn.primary : btn.secondary}>{say(T_CREDIT_CANCEL_UI.recordItStanding)}</button>}
       </div>
       <SignDrawer open={!!act} onClose={() => setAct(null)} tone="company" signer={signer(me)}
-        act={{ name: act?.kind === "send" ? "sendCreditCancel" : act?.kind === "answer" ? "answerCreditCancel" : "recordCreditCancel", subject: s.id }}
+        act={() => act?.kind === "send" ? signedAct("sendCreditCancel", s.id, ref.trim()) : act?.kind === "answer" ? signedAct("answerCreditCancel", s.id, act.accept, act.accept ? "" : why.trim())
+          : signedAct("recordCreditCancel", s.id, act?.kind === "record" && act.cancelled, ref.trim())}
         title={act ? say(cw.act(act)) : ""}
         fields={[
           { label: say(DOC.LC.name), value: k.ref, mono: true },
@@ -55,12 +56,7 @@ export function CreditCancel({ s, me, card }: { s: Shipment; me: Me; card?: unkn
           ...(act?.kind === "answer" && !act.accept && why.trim() ? [{ label: say(T_CREDIT_CANCEL_UI.why), value: why.trim() }] : []),
         ]}
         confirmLabel={say(T_CREDIT_CANCEL_UI.signAndSend)}
-        onSigned={() => {
-          if (act?.kind === "send") sendCreditCancel(me.actor, s.id, ref.trim());
-          else if (act?.kind === "answer") answerCreditCancel(me.actor, s.id, act.accept, act.accept ? "" : why.trim());
-          else if (act?.kind === "record") recordCreditCancel(me.actor, s.id, act.cancelled, ref.trim());
-          setAct(null);
-        }} />
+        onSigned={(a) => { runSigned(me.actor, a); setAct(null); }} />
     </Card>
   );
 }

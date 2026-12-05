@@ -14,7 +14,7 @@ import { DOC } from "@/lib/sila/catalog";
 import { NAMES_SIGNERS, PAPER_BASIS, validBic, validCarrierCode, validLei } from "@/lib/sila/parties";
 import { Cites } from "./law";
 import type { Me } from "@/lib/sila/me";
-import { addPaper, renewPaper } from "@/lib/sila/store";
+import { signedAct, runSigned } from "@/lib/sila/store";
 import type { DocType } from "@/lib/sila/types";
 import { newPaperWords, pagesWords } from "@/lib/sila/upload-words";
 import { T_PAPER_UPLOAD_UI } from "@/lib/sila/trade-ui";
@@ -142,14 +142,15 @@ export function PaperUpload({ me, type, onClose }: { me: Me; type: DocType; onCl
           </div>
         )}
       </Modal>
-      <SignDrawer open={sign} onClose={() => setSign(false)} title={title} act={{ name: "addPaper", subject: type }}
+      <SignDrawer open={sign} onClose={() => setSign(false)} title={title} act={() => {
+          const out = entered ? entryOut(entered) : undefined, more = Object.keys(changed).length ? changed : undefined;
+          // (the demo's paper: its file's name, kept with it; the demo holds no bytes)
+          if (LIVE) return signedAct("addPaper", type, file?.sha256 ? { name: file.name, size: file.size ?? 0, sha256: file.sha256, mime: file.mime } : undefined, out, more);
+          return signedAct(isNew ? "addPaper" : "renewPaper", type, file ? { name: file.name, size: file.size ?? 48_000 } : undefined, out, more);
+        }}
         fields={[{ label: say(T_PAPER_UPLOAD_UI.document), value: name }, { label: say(T_PAPER_UPLOAD_UI.file), value: file?.name ?? "" }, ...(entered?.number ? [{ label: say(T_PAPER_UPLOAD_UI.number), value: entered.number }] : []), ...(changed.name ? [{ label: say(T_PAPER_UPLOAD_UI.legalName), value: changed.name }] : []), ...(changed.address ? [{ label: say(T_PAPER_UPLOAD_UI.registeredAddress), value: changed.address }] : []), ...(changed.bic ? [{ label: "BIC", value: changed.bic, mono: true }] : []), ...(changed.lei ? [{ label: "LEI", value: changed.lei, mono: true }] : []), ...(changed.code ? [{ label: say(T_PAPER_UPLOAD_UI.carrierCode), value: changed.code, mono: true }] : []), ...(changed.signatories?.length ? [{ label: say(T_PAPER_UPLOAD_UI.authorisedToSign), value: listIn(changed.signatories, "en", { and: false }) }] : []), { label: say(UI.company), value: L(me.org.name) }]}
-        onSigned={async () => {
-          const out = entered ? entryOut(entered) : undefined;
-          if (LIVE && file?.sha256 && out) await addPaper(me.actor, type, { name: file.name, size: file.size ?? 0, sha256: file.sha256, mime: file.mime }, out, ...(Object.keys(changed).length ? [changed] : []));
-          // the demo's paper: its file's name, kept with it (the demo holds no bytes)
-          else if (!LIVE && !isNew) await renewPaper(me.actor, type, file ? { name: file.name, size: file.size ?? 48_000 } : undefined, out, ...(Object.keys(changed).length ? [changed] : []));
-          else if (!LIVE) await addPaper(me.actor, type, file ? { name: file.name, size: file.size ?? 48_000 } : undefined, out, ...(Object.keys(changed).length ? [changed] : []));
+        onSigned={async (a) => {
+          if (!LIVE || (a.args[1] && a.args[2])) await runSigned(me.actor, a);
           onClose();
         }} />
     </>

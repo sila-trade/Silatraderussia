@@ -10,7 +10,7 @@ import { hit, hitBy, LIMITS, lookerOf, within } from "../auth/ratelimit";
 import type { Config } from "../config";
 import { execute, HttpError, parseArgs, type Outcome } from "../core/execute";
 import { deleteAccount } from "../auth/account-deletion";
-import { isSigned, REGISTRY } from "../core/registry";
+import { isSigned, noNul, REGISTRY } from "../core/registry";
 import { sandboxOn } from "../auth/sandbox";
 import { awaitsVerification, joinLinkOpen, mustRegister } from "@core/policy";
 import { joinToken } from "../auth/join";
@@ -21,7 +21,8 @@ import { pdfThread } from "../pdf/worker";
 import { reportIdOf } from "@core/filing";
 import { liveLink, seatOpens, sendError, sessionOf, who, type Who } from "../http/caller";
 import { admissible } from "../lib/scan";
-import { forPdf, PAGES_PIXELS, pngPixels } from "../lib/image";
+import { PAGES_PIXELS, pngPixels } from "../lib/image";
+import { addPages } from "../pdf/kit";
 import type { Bus } from "../http/bus";
 import { CHANGED_MAX, changeOf, refreshFor } from "../http/refresh";
 import { KeptReads } from "../http/kept";
@@ -282,7 +283,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     // a consequential act goes only with the signature made for it, and that is made by its person in Sila
     if (isSigned(name) && w.kind === "seat" && w.key) throw new HttpError(403, "sign_in_sila", "An act that needs your signature is signed in Sila, not through an API key");
     if (isSigned(name) && !b.data.signature) throw new HttpError(428, "signature_required", "sign the act first");
-    const out = await execute(pool, w.caller, name, args, b.data.key, { publicUrl: config.PUBLIC_URL, signature: isSigned(name) ? b.data.signature : undefined, config });
+    const out = await execute(pool, w.caller, name, args, b.data.key, { publicUrl: config.PUBLIC_URL, signature: isSigned(name) ? b.data.signature : undefined, sent: noNul(b.data.args) as unknown[], config });
     // (a quiet change, something read or marked, goes to the reads kept, not to the screens)
     if (out.changed) bus.publish({ ...changeOf(out), ...(out.quiet ? { quiet: true } : {}) });
     // a supplier verified from a link changed only the link's file: Sila carries where it stands to its other files
@@ -461,12 +462,12 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const w = await who(pool, config, req, { write: true });
     if (!(await hit(pool, LIMITS.upload(uploader(w))))) throw new HttpError(429, "too_many_attempts");
     const b = z.object({ pages: z.array(z.string().regex(/^[0-9a-f]{64}$/)).min(2).max(30) }).safeParse(req.body);
-    if (!b.success) throw new HttpError(422, "invalid", "body is { pages: [sha256, ...] }, 2 to 30 photos");
-    // what the pages are and come to, known before any is read: the caller's own uploads, photos, 25 MB together
+    if (!b.success) throw new HttpError(422, "invalid", "body is { pages: [sha256, ...] }, 2 to 30 photos or PDFs");
+    // what the pages are and come to, known before any is read: the caller's own uploads, photos or PDFs, 25 MB together
     const meta = new Map((await pool.query<{ sha256: string; size: number; mime: string }>(
       "select b.sha256, b.size, b.mime from blobs b join blob_uploads u on u.sha256 = b.sha256 and u.by = $2 where b.sha256 = any($1)", [b.data.pages, uploader(w)])).rows.map((r) => [r.sha256, r]));
     if (meta.size !== new Set(b.data.pages).size) throw new HttpError(422, "unknown_file");
-    if ([...meta.values()].some((m) => m.mime !== "image/jpeg" && m.mime !== "image/png")) throw new HttpError(415, "unsupported_file", "Photos as JPEG or PNG");
+    if ([...meta.values()].some((m) => m.mime !== "image/jpeg" && m.mime !== "image/png" && m.mime !== "application/pdf")) throw new HttpError(415, "unsupported_file", "Photos as JPEG or PNG, or PDFs");
     const total = b.data.pages.reduce((n, sha) => n + Number(meta.get(sha)!.size), 0);
     if (total > MAX_UPLOAD) throw new HttpError(413, "too_large", "The pages come to more than 25 MB together");
     // the photos are held while the PDF is made of them: within the room the uploads coming in share
@@ -482,18 +483,11 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       }
       // their pixels, from their headers, before any is decoded (SEC-21)
       if (pngPixels(b.data.pages.map((sha) => files.find((f) => f.sha === sha)!)) > PAGES_PIXELS) throw new HttpError(413, "too_large", "The photos are too large together. Save them as JPEG, or smaller.");
+      const why = { image_too_large: "This photo is too large to take. Save it as a JPEG, or smaller.", unreadable_image: "A photo can't be read as an image. Take it again, or upload it as it is.",
+        unreadable_pdf: "A PDF can't be opened to join it. Upload it on its own." };
       for (const sha of b.data.pages) {
-        const f = files.find((x) => x.sha === sha)!;
-        // a photo as a page carries it: a PNG made a JPEG first, line by line, never decoded whole (lib/image.ts)
-        const pic = await forPdf(f.bytes, f.mime).catch(() => null);
-        if (!pic) throw new HttpError(422, "image_too_large", "This photo is too large to take. Save it as a JPEG, or smaller.");
-        // (a copy of its own: pdf-lib reads a JPEG from the start of its memory, and Node keeps a small file inside a shared one)
-        const own = new Uint8Array(pic.bytes);
-        const img = await pdf.embedJpg(own).catch(() => {
-          throw new HttpError(422, "unreadable_image", "A photo can't be read as an image. Take it again, or upload it as it is.");
-        });
-        const h = (img.height * 595) / img.width;
-        pdf.addPage([595, h]).drawImage(img, { x: 0, y: 0, width: 595, height: h });
+        const no = await addPages(pdf, files.find((x) => x.sha === sha)!);
+        if (no) throw new HttpError(422, no, why[no]);
       }
       const saved = await pdf.save();
       const bytes = Buffer.from(saved.buffer, saved.byteOffset, saved.byteLength);

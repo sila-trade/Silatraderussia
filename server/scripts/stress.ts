@@ -67,7 +67,7 @@ class Party extends Browser {
     if (!isSigned(name)) return super.cmd(name, args, key);
     return oneAt(this.mailbox, async () => {
       const mark = Number((await pool.query<{ m: string }>("select coalesce(max(id), 0) as m from outbox")).rows[0].m);
-      const begun = await this.call("POST", "/api/sign/begin", { title: name, fields: [{ label: "Details", value: JSON.stringify(args).slice(0, 2000) }], act: { name, ...(typeof args[0] === "string" ? { subject: args[0] } : {}) } });
+      const begun = await this.call("POST", "/api/sign/begin", { title: name, fields: [{ label: "Details", value: JSON.stringify(args).slice(0, 2000) }], act: { name, args } });
       if (begun.statusCode !== 200) { fail(`${name}: signing doesn't start (${begun.statusCode} ${begun.body.slice(0, 200)})`); return this.call("POST", `/api/commands/${name}`, { args, key }); }
       const b = begun.json() as { id: string; confirmed?: unknown; methods: string[] };
       let proof: unknown = { method: "name", name: this.signer };

@@ -110,6 +110,11 @@ describe("a weight certificate weighs goods in bulk (D217)", () => {
   });
   it("a packing list still asks each line's packages and gross weight", () => {
     expect(linesMissing("PL", { netKg: 900 })).toEqual(expect.arrayContaining(["lines.0.packages", "lines.0.grossKg"]));
+    // (unless it states them only in total, as many do: its totals stand, the broker splits them for the declaration; RD-09)
+    const totals = { number: "P-1", packages: 96, grossKg: 6439, netKg: 5795.1, lines: [line({ qty: 10 }), line({ qty: 20 })] };
+    expect(entryMissing("PL", totals).filter((k) => k.startsWith("lines."))).toEqual([]);
+    expect(entryProblem("PL", totals, (en) => en)).toBeNull();
+    expect(entryProblem("PL", { ...totals, grossKg: undefined }, (en) => en)).toMatch(/packages and gross weight/);
   });
 });
 
