@@ -4,6 +4,7 @@ import { FORM } from "./form";
 import { exportGaps, recheck, runChecks } from "@core/engine";
 import { briefOf } from "@core/brief";
 import { signalsOf } from "@core/signals";
+import { viewFor } from "@core/view";
 import { correctionsOpen } from "@core/procedure";
 import { sentBack } from "@core/rows";
 import { resetEnv, setEnv } from "@core/env";
@@ -315,8 +316,18 @@ describe("the checks on a file's documents", () => {
     const dup = () => runChecks(st, later).find((c) => c.key === "duplicate")!;
     expect(dup().state).toBe("fail");
     expect(dup().detail.en).toContain(FILE);
-    expect(check("duplicate").state).toBe("pass");
+    // the earlier file is flagged too, naming the later one, whichever file the invoice reached first; nothing of its goes
+    // back (QA DR-07: both read "only on this file" when the invoice reached the newer file first)
+    expect(check("duplicate")).toMatchObject({ state: "warn", detail: { en: `Invoice NB-INV-26-0091 is also on file ${later.id}, opened after this one` } });
+    expect(itemOf("INV").state).not.toBe("needs_correction");
+    // the same number with an invisible character, a soft hyphen, another dash or "_", or Cyrillic letters for the Latin
+    // ones, is the same paper; another number isn't (QA DR-06)
+    const row = later.checklist.find((i) => i.type === "INV")!;
+    const as = (number: string) => { st.docs["DOC-AS-TYPED"] = { ...copy(docOf("INV")), id: "DOC-AS-TYPED", number }; row.doc = "DOC-AS-TYPED"; return dup().state; };
+    expect(["NB-INV-26\u200B-0091", "NB\u00ADINV\u201326_0091", "nb inv 26/0091", "N\u0412-INV-26-0091"].map(as)).toEqual(["fail", "fail", "fail", "fail"]);
+    expect(as("NB-INV-26-0092")).toBe("pass");
     // another supplier's invoice that happens to carry the same number is no duplicate
+    as("NB-INV-26-0091");
     later.exporter = "mumbai";
     expect(dup().state).toBe("pass");
   });
@@ -351,6 +362,12 @@ describe("the checks on a file's documents", () => {
     expect(row("PL")).toMatchObject({ state: "needs_correction", reason: { en: `Packing list NB-PL-26-0091 is also on file ${FILE}` } });
     expect(row("COO").reason?.en).toBe(`Certificate of origin CCPIT-NB-26-44120 is also on file ${FILE}`);
     expect(row("INV").reason?.en).toBe(`Invoice NB-INV-26-0091 is also on file ${FILE}`);
+    // customs, shown some of the papers or none, reads the reuse by the papers' numbers; so does their sender (QA LB-08,
+    // LB-07: the check went with the papers customs wasn't shown, and the supplier read only "Sent")
+    for (const org of ["fts", "ningbo"]) {
+      const seen = viewFor(st, org).shipments.find((x) => x.id === later.id)!;
+      expect(seen.checks.find((x) => x.key === "duplicate")).toMatchObject({ state: "fail", detail: c.detail });
+    }
     // a sea waybill on the transport row goes back on that row
     const tr = later.checklist.find((i) => i.type === "BL")!;
     const swb = { ...copy(docOf("INV")), id: "DOC-SWB-REUSED", type: "SWB", number: "GRL26DMM0533", lines: undefined, consignee: "gorizont" };

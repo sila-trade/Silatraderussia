@@ -81,8 +81,11 @@ const enteredFields = {
   marks: text(M.marks).optional(),
   payBank: text(M.payBank).optional(), payBic: z.string().trim().toUpperCase().regex(/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/).optional().or(z.literal("")), payAccount: text(M.payAccount).optional(),
 };
-const entered = z.object({ number: text(M.number).optional(), ...enteredFields }).strict();
-const stated = z.object({ number: z.string().trim().min(1).max(M.number), ...enteredFields }).strict();
+/** a document's number as typed, without the invisible characters (format controls: a zero-width space, a soft hyphen) a
+ * copy carries in, which read as nothing on screen and made the same paper's number another (QA DR-06) */
+const unseen = (v: unknown) => (typeof v === "string" ? v.replace(/\p{Cf}/gu, "") : v);
+const entered = z.object({ number: z.preprocess(unseen, text(M.number)).optional(), ...enteredFields }).strict();
+const stated = z.object({ number: z.preprocess(unseen, z.string().trim().min(1).max(M.number)), ...enteredFields }).strict();
 /** a party named by e-mail, not on Sila yet */
 const newParty = z.object({ name: text(200), email, country }).strict();
 /** A party named by e-mail: the slice loads any company of that kind with the address, so it is found, not made twice. */

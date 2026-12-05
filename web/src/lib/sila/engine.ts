@@ -2091,20 +2091,29 @@ function termsCheck(s: Shipment, inv?: Doc): Check {
  */
 export const ONCE: DocType[] = ["INV", "PL", "WEIGHT", ...CARRIAGE_TYPES, "DO", "COO", "HEALTH", "VET", "PHYTO", "FUMIGATION", "INSPECTION", "INSCERT", "EXPORTDECL"];
 const sameKind = (x: DocType, y: DocType) => x === y || (CARRIAGE_TYPES.includes(x) && CARRIAGE_TYPES.includes(y));
-const refOf = (x?: string) => (x ?? "").replace(/[\s\-/.]/g, "").toUpperCase();
+/** The Cyrillic capitals that print as Latin ones, as the Latin they look like. */
+const LOOKALIKE: Record<string, string> = { А: "A", В: "B", Е: "E", К: "K", М: "M", Н: "H", О: "O", Р: "P", С: "C", Т: "T", У: "Y", Х: "X" };
+/**
+ * A paper's number as the reuse check compares it: letters and digits only, in capitals, a Cyrillic letter that prints as
+ * a Latin one read as that Latin. An invisible character, a soft hyphen, another dash or "_" and a Cyrillic «А» typed for
+ * a Latin "A" read the same on screen and in a PDF (QA DR-06). server/src/core/slice.ts PAPER_REF is the same in SQL.
+ */
+export const paperRef = (x?: string) => (x ?? "").toUpperCase().replace(/[^0-9A-ZА-ЯЁ]/g, "").replace(/[АВЕКМНОРСТУХ]/g, (c) => LOOKALIKE[c]);
+const refOf = paperRef;
 /**
  * Each paper on the file issued for one consignment that an earlier live file already carries: the same kind and number,
  * from the same supplier, or from the same issuer where both name it (a chamber's certificate, a carrier's bill). Another
  * supplier's invoice that happens to carry the same number is no duplicate; nor is an invoice both files ship in partial
  * shipments (lotsOver holds the parts to it).
  */
-export function reusedOn(st: Pick<State, "docs" | "shipments">, s: Shipment): { item: ChecklistItem; doc: Doc; other: Shipment }[] {
+export function reusedOn(st: Pick<State, "docs" | "shipments">, s: Shipment, later = false): { item: ChecklistItem; doc: Doc; other: Shipment }[] {
   const out: { item: ChecklistItem; doc: Doc; other: Shipment }[] = [];
   for (const item of s.checklist) {
     const doc = item.doc ? st.docs[item.doc] : undefined;
     if (!doc || isAsk(item) || !ONCE.includes(item.type) || !refOf(doc.number)) continue;
     const body = refOf(doc.issuingBody?.en);
-    const other = st.shipments.find((o) => o.id !== s.id && !o.cancelled && o.createdAt < s.createdAt && o.checklist.some((i) => {
+    // (`later`: a file opened after this one, whichever file the paper reached first: QA DR-07)
+    const other = st.shipments.find((o) => o.id !== s.id && !o.cancelled && (later ? o.createdAt > s.createdAt : o.createdAt < s.createdAt) && o.checklist.some((i) => {
       const d = i.doc ? st.docs[i.doc] : undefined;
       if (!d || isAsk(i) || !sameKind(i.type, item.type) || refOf(d.number) !== refOf(doc.number)) return false;
       if (item.type === "INV" && doc.partial && d.partial) return false;
@@ -2156,6 +2165,16 @@ function reuseCheck(st: Pick<State, "docs" | "shipments">, s: Shipment): Check {
   const found = reusedOn(st, s), over = lotsOver(st, s);
   // an invoice this file ships part of: what its parts come to so far
   const parted = invoicePairs(st, s).map((p) => p.inv).filter((d) => d.partial && refOf(d.number));
+  // the same papers on a file opened after this one: flagged here too, never "only on this file" (QA DR-07); it is the
+  // later file's copy that goes back, so nothing goes back from here
+  const after = !found.length && !over.length ? reusedOn(st, s, true) : [];
+  if (after.length) {
+    const groups = [...new Set(after.map((f) => f.other.id))].map((id) => after.filter((f) => f.other.id === id));
+    const parts = groups.map((g) => { const o = g[0].other, what = listOf(g.map((f, i) => paperNamed(f.item, f.doc, i === 0)));
+      return fragment(msg("engine.onLater", { many: { key: g.length > 1 ? "yes" : "no" }, what: { text: what }, same: { key: o.importer === s.importer ? "yes" : "no" }, id: { code: o.id } })); });
+    return { key: "duplicate", label, state: "warn", docs: [...new Set(after.map((f) => f.doc.id))],
+      detail: b(parts.map((x) => x.en).join("; "), parts.map((x) => ruOf(x)).join("; ")) };
+  }
   if (!found.length && !over.length) {
     const lots = parted.map((d) => { const k = new Set(earlierParts(st, s, d).map((x) => x.o.id)).size; return k
       ? b(`Invoice ${d.number} ships in partial shipments: this one and the ${k === 1 ? "one" : k} before it stay within its quantities`, `Инвойс ${d.number} отгружается частичными поставками: эта и ${k === 1 ? "предыдущая" : `${k} предыдущих`} не выходят за его количества`)

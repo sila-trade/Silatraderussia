@@ -693,7 +693,10 @@ function releasedTo(st: State, org: string): State {
         // (nor a plain error that holds the broker's signing, on a document the importer hasn't sent it yet: the sheet says
         // why the server refuses it, never "every document is in and checked" over the refusal, LB-09; what it found,
         // without the document)
-        .flatMap((c) => (c.docs.every(ok) ? [c] : c.key === CHECK.issuer || (broker && plainError(c)) ? [{ ...c, docs: c.docs.filter(ok), ...(c.reused ? { reused: c.reused.filter(ok) } : {}) }] : [])),
+        // (nor a paper used on another file: the fact, by its number, reaches whoever doesn't see the paper itself, customs
+        // above all, QA LB-08; and the sender of one of them, LB-07)
+        .flatMap((c) => (c.docs.every(ok) ? [c] : c.key === CHECK.issuer || c.key === CHECK.duplicate || (broker && plainError(c))
+          ? [{ ...c, docs: c.docs.filter(ok), ...(c.reused ? { reused: c.reused.filter(ok) } : {}), ...(c.why ? { why: Object.fromEntries(Object.entries(c.why).filter(([id]) => ok(id))) } : {}) }] : [])),
       lines: (ownLines?.length ? ownLines : goodsSeen(s, !(invoice && hide.has(invoice))).lines).map((l) => (only ? { ...l, unitPrice: 0, value: 0 } : l)),
       // (a supplier of several: the lines the file opened with are its own too, never another supplier's codes; D252)
       opened: ownLines?.length && s.opened ? ownLines : s.opened,
