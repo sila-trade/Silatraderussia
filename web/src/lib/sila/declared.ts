@@ -11,10 +11,10 @@ export const ownDeclaration = (d: Declaration) => Object.fromEntries(OWN_DT.map(
 const STAGES: DeclState[] = ["not_ready", "draft", "approved", "filed", "audited", "released"];
 /** How far a declaration is: its stage's place among them, the least advanced first. */
 export const declAdvance = (d: Pick<Declaration, "state">) => STAGES.indexOf(d.state);
-/** A consignment's declaration, by its consignor, with the file's own records: of a file declared as one (one consignor,
- * or none of the consignments' own yet), the first consignor's is the file's. */
-export const consignmentDeclaration = (s: Pick<Shipment, "declaration" | "declarations" | "exporter">, consignor: string): Declaration =>
-  ({ ...filesOwn(s.declaration), ...ownDeclaration(s.declarations?.[consignor] ?? (!s.declarations && consignor === s.exporter ? s.declaration : { state: "not_ready" })) });
+/** A consignment's declaration, by its consignor, with the file's own records: of a file with none of the consignments'
+ * own yet (one prepared, approved or filed as one before they were declared each on its own), the file's is each one's. */
+export const consignmentDeclaration = (s: Pick<Shipment, "declaration" | "declarations">, consignor: string): Declaration =>
+  ({ ...filesOwn(s.declaration), ...ownDeclaration(s.declarations?.[consignor] ?? (s.declarations ? { state: "not_ready" } : s.declaration)) });
 /** What a declaration records for the whole file (OWN_DT). */
 const filesOwn = (d: Declaration) => Object.fromEntries(Object.entries(d).filter(([k]) => !OWN_DT.includes(k as keyof Declaration))) as Omit<Declaration, "state">;
 /**

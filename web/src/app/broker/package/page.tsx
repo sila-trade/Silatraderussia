@@ -7,7 +7,7 @@ import { unitIn } from "@/lib/i18n";
 import { useT } from "@/components/i18n-provider";
 import { Logo } from "@/components/logo";
 import { useSay, useTx } from "@/components/sila/bits";
-import { declItems, itemQuantity, packagesIn, packedLines, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffUnitWord } from "@/lib/sila/filing";
+import { consignments, declItems, itemQuantity, packagesIn, packedLines, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffUnitWord } from "@/lib/sila/filing";
 import { packagePage } from "@/lib/sila/package-page";
 import { useTariff } from "@/components/sila/tariff-codes";
 import { Original } from "@/components/live/original";
@@ -25,6 +25,7 @@ import { verifyHost } from "@/components/verify-host";
 import { attachmentOfWords, dutyEstWords, packageIntroWords, packageVerifyWords } from "@/lib/sila/broker-words";
 import { BROKER_PACKAGE_UI, GOODS_UI } from "@/lib/sila/broker-ui";
 import { withVersion } from "@/lib/sila/doc-words";
+import { msg, renderBi } from "@/lib/sila/msg";
 
 /** One printed page of the package: a white A4 sheet on screen, a page of its own on paper. */
 function Page({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -51,16 +52,11 @@ function Inner() {
   const st = me.st;
   const s = st.shipments.find((x) => x.id === id && x.broker === me.org.id);
   if (!s) return waiting ? null : <Card><Empty icon="drafts" title={say(BROKER_PACKAGE_UI.fileNotFound)} action={<Link href="/broker/" className={btn.secondary}>{say(BROKER_PACKAGE_UI.backToTheDesk)}</Link>} /></Card>;
-  const inv = docOf(st, s, "INV");
-  const rows = sheetRows(st, s, me.org, { L, tx, lang });
   // the report as its model has it (package-page.ts packagePage): its facts, cross-checks and what it leaves out
   const page = packagePage(st, s, me.org), docs = page.data.docs, reportId = page.data.reportId;
   const n = (x: number) => fmtNum(x, lang);
-  const lines = inv?.lines ?? [];
-  const packed = packedLines(st, s, lines);
-  // (the declaration's items, the lines by code and origin, as the PDF lists them: RL-05)
-  const items = declItems(st, s, lines);
-  const est = sheetDuty(st, s);
+  // each consignment's ДТ, a file with several consignors declared in one for each (QA CF-07, filing.ts consignments)
+  const cs = consignments(st, s);
   const STATE = {
     pass: { icon: CircleCheck, cls: "text-ok" }, fail: { icon: CircleX, cls: "text-bad" },
     warn: { icon: ShieldAlert, cls: "text-warn" }, pending: { icon: ShieldAlert, cls: "text-faint" },
@@ -157,7 +153,13 @@ function Inner() {
         </Page>
 
         {/* 2. the declaration values */}
-        <Page>
+        {cs.map((s, k) => {
+          const inv = docOf(st, s, "INV"), rows = sheetRows(st, s, me.org, { L, tx, lang }), lines = inv?.lines ?? [], packed = packedLines(st, s, lines);
+          // (the declaration's items, the lines by code and origin, as the PDF lists them: RL-05)
+          const items = declItems(st, s, lines), est = sheetDuty(st, s);
+          return (
+        <Page key={s.exporter}>
+          {cs.length > 1 && <div className="mb-1 text-[12px] font-medium text-muted">{say(renderBi(msg("declaration.consignment", { n: { code: String(k + 1) }, of: { code: String(cs.length) }, org: { org: s.exporter } }), { st }))}</div>}
           <h2 className="text-[18px] font-semibold">{say(BROKER_PACKAGE_UI.declarationValues)}</h2>
           <p className="mt-1 text-[12px] text-muted">{say(BROKER_PACKAGE_UI.groupedAsOnTheCustoms)}</p>
           <dl className="mt-4 border-y border-line text-[12.5px]">
@@ -206,6 +208,8 @@ function Inner() {
             </table>
           </div>
         </Page>
+          );
+        })}
 
         {/* 3. every signed document on the file, as its sender uploaded it: the pages the PDF carries (a document
             without a file, an electronic record, shows as Sila holds it) */}

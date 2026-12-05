@@ -92,4 +92,11 @@ describe("the broker's signing and filing", () => {
     expect(file(id).declaration.state).toBe("filed");
     expect(() => COMMANDS.approveDeclaration(st, broker, id, "jebel")).toThrow(expect.objectContaining({ code: "not_a_consignment" }));
   });
+
+  it("a file filed as one ДТ before stays filed: each consignment reads the file's own", () => {
+    const id = twoSuppliers(), second = file(id).suppliers![0];
+    file(id).declaration = { state: "filed", preparedBy: "p-belov", approvedBy: "p-belov", approvedAt: AT, tempNo: "10228020/011026/0000009", filedAt: AT };
+    expect(consignments(st, file(id)).map((c) => [c.exporter, c.declaration.state, c.declaration.tempNo])).toEqual([["ningbo", "filed", "10228020/011026/0000009"], [second, "filed", "10228020/011026/0000009"]]);
+    expect(isDeclared(file(id))).toBe(true);
+  });
 });
