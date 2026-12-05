@@ -12,6 +12,7 @@ import { docIn, requestOpen, sentBack, toAskOf } from "../rows";
 import { DOC, TRANSPORT_ITEMS } from "../catalog";
 import { bankJoined, canCancelGuarantee, canConfirmPayment, canPassOn, canReceiveBills, canRecordBankReleaseFromNotice, canRecordGuarantee, canReturnGuarantee, instructsBankOnGoods } from "../policy";
 import { eblHeldDoc, eblOf, guaranteeBank, handOverBy, lastEblStep } from "../bills";
+import { UNNAMED_BROKER } from "../engine";
 import { brokerAwaited } from "../stage";
 import { advanceSentOf, holdInstruction, holdingBank } from "../money";
 import { setAtBank } from "./act-rules";
@@ -263,8 +264,10 @@ export function stepsFromActs(st: State, s: Shipment, now: number): Step[] {
   return [...live].sort((x, y) => rank.get(x.key)! - rank.get(y.key)!).map((x): Step => {
     const was = dated.get(x.key), rows = x.acts.flatMap((a) => (a.row ? s.checklist.filter((i) => i.key === a.row) : []));
     // (who does it: whoever has an act in it still to do; finished, whoever did it)
-    const doing = x.acts.filter((a) => a.state !== "done" && !!a.org);
-    const who = [...new Set((doing.length ? doing : x.acts).map((a) => a.org).filter((o): o is string => !!o))];
+    // (an act of the broker's while the file has none is the broker's still, not named: engine.ts UNNAMED_BROKER)
+    const orgOf = (a: (typeof x.acts)[number]) => a.org ?? (a.act.by === "broker" ? UNNAMED_BROKER : undefined);
+    const doing = x.acts.filter((a) => a.state !== "done" && !!orgOf(a));
+    const who = [...new Set((doing.length ? doing : x.acts).map(orgOf).filter((o): o is string => !!o))];
     return { key: x.key, state: x.state, who, items: rows, ...(was?.when ? { when: was.when } : {}), ...(was?.since ? { since: was.since } : {}), ...(was?.released ? { released: true as const } : {}) };
   });
 }

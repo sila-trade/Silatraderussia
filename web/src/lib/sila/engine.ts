@@ -3027,6 +3027,8 @@ export const unnamedIssuer = (st: Pick<State, "docs" | "orgs">, s: Pick<Shipment
 export const agentAtOpening = (mode: Mode, forwarder: string | undefined, country: string | undefined): string | undefined =>
   hasAgent(mode) && forwarder && country === HOME.country ? forwarder : undefined;
 export const UNNAMED_AGENT = "~agent";
+/** Who does a broker's act while the file has no broker (none chosen, or none yet accepted): the broker, not named. */
+export const UNNAMED_BROKER = "~broker";
 /** What the carrier's agent gives the file as the goods arrive: the arrival notice, the delivery order, the papers of a
  * transit or a temporary entry, the master bill under a house bill. */
 export const AGENT_ISSUES: DocType[] = ["ARRIVAL", "DO", "PRE", "TEMP", "MASTER"];
