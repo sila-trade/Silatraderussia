@@ -22,7 +22,7 @@ export const DECLARATION: { part: string; field: string; label: RegExp; modes?: 
   { part: "header", field: "invoice currency (and the exchange rate)", label: /^Currency$/ },
   { part: "goods", field: "number and kind of packages, gross and net weight", label: /^Packages · gross · net$/ },
   { part: "goods", field: "marks and numbers", label: /^Marks and numbers$/ },
-  { part: "goods", field: "number of items", label: /^Lines$/ },
+  { part: "goods", field: "number of items", label: /^Items$/ },
   { part: "value", field: "invoice value", label: /^Invoice value$/ },
   { part: "value", field: "freight to the border", label: /^Freight$/ },
   { part: "value", field: "insurance to the border", label: /^Insurance$/ },

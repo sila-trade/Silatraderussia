@@ -41,7 +41,7 @@ export function wcoDataset(st: State, s: Shipment) {
       FunctionCode: "9",
       FunctionalReferenceID: s.id,
       IssueDateTime: nowIso(),
-      GoodsItemQuantity: lines.length,
+      GoodsItemQuantity: items.length,
       TotalPackageQuantity: pl?.packages ?? inv?.packages ?? lines.reduce((a, l) => a + l.packages, 0),
       InvoiceAmount: { value: inv?.total ?? lines.reduce((a, l) => a + l.value, 0), currencyID: inv?.currency ?? s.currency },
       // each post by its UN/LOCODE (catalog.ts POSTS); the land posts have none, and are named until the FCS' own
