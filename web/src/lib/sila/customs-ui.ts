@@ -102,7 +102,9 @@ export const PACK_UI = {
 export const CUSTOMS_DESK_UI = {
   all: b("All", "Все"),
   anyDate: b("Any date", "Любая дата"),
+  arrived: b("Arrived / awaiting release", "Прибывшие / ждут выпуска"),
   arriving: b("Arriving", "Прибытие"),
+  nothingArrivedHere: b("No file here has its goods in and still awaits release", "Прибывших досье, ожидающих выпуска, нет"),
   eMailMeEachMorning: b("E-mail me each morning how many files arrive soon, post by post", "Каждое утро присылать мне по электронной почте число досье, по которым скоро прибывают товары, с разбивкой по постам"),
   fileContainerOrBillNumber: b("File, container or bill number", "Номер досье, контейнера или коносамента"),
   files: b("Files", "Досье"),

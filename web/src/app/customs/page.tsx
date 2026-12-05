@@ -5,6 +5,7 @@ import { Search } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { useNow, useSay } from "@/components/sila/bits";
 import { ALL_POSTS, isOpenForCustoms, LocationPicker, PackRow, sharedAt, useLocation } from "@/components/sila/customs";
+import { isArrivedForCustoms } from "@/lib/sila/brief";
 import { useGroupPages } from "@/components/sila/pages";
 import { OlderFiles } from "@/components/sila/table";
 import { customsDesk } from "@/lib/sila/desk-groups";
@@ -55,7 +56,8 @@ function useWindow(): [Window, (w: Window) => void] {
  * the location and the arrival window narrow it. It opens on every file, ranked by what their signals say: those to
  * look at closely first, then those worth a check, then those with nothing found, each by the day they arrive. A file a
  * colleague marked reviewed keeps its place with a tick, after those still to review. One level alone, or the files
- * reviewed, are a tab away. A file leaves the desk once its goods are in or it's released (look-up still finds it).
+ * reviewed, are a tab away. A file whose goods are in moves to «Прибывшие / ждут выпуска» until released (LB-13); a
+ * released one leaves the desk (look-up still finds it).
  */
 export default function CustomsDesk() {
   const me = useMe();
@@ -66,13 +68,15 @@ export default function CustomsDesk() {
   const [win, setWin] = useWindow();
   // (today to that many days ahead: a file whose goods are in has left the desk already)
   const within = (x: Shipment) => win === "all" || (arrivalAhead(x.eta, now) && arrivesWithin(x.eta, Number(win), now));
-  const files = me ? sharedAt(me.st, post === "all" ? ALL_POSTS : post).filter(isOpenForCustoms).filter(within) : [];
+  const shared = me ? sharedAt(me.st, post === "all" ? ALL_POSTS : post) : [];
+  const files = shared.filter(isOpenForCustoms).filter(within);
   // the desk as its model lays it out (desk-groups.ts customsDesk): every file ranked by its signals, a colleague's
-  // reviewed ones after those still to review; a tab by arrival day
-  const desk = customsDesk(me?.st ?? ({ shipments: [] } as never), files, now), { lists, toReview, noneLabel } = desk;
+  // reviewed ones after those still to review; a tab by arrival day; and those whose goods are in, until released
+  // (the arrival window is days ahead: not theirs)
+  const desk = customsDesk(me?.st ?? ({ shipments: [] } as never), files, now, shared.filter((x) => isArrivedForCustoms(x, now))), { lists, toReview, noneLabel } = desk;
   const open = lists.all;
   // opens on every file, the most serious first
-  const { tab, go, bar } = useHashTab(["all", "close", "check", "none", "reviewed"] as const, "all");
+  const { tab, go, bar } = useHashTab(["all", "close", "check", "none", "reviewed", "arrived"] as const, "all");
   // in pages that fit the screen: each group a card, a row per file
   const groups = (me ? desk.groups(tab) : []).map((g) => ({ key: g.key!, title: g.title, files: (g.rows ?? []).map((r) => r.key!) }));
   const { shown, top, pager } = useGroupPages(groups, `${tab}|${post}|${win}`);
@@ -101,6 +105,7 @@ export default function CustomsDesk() {
         { value: "check", label: say(CUSTOMS_DESK_UI.worthACheck), count: lists.check.length, tone: toReview(lists.check) ? "warn" : undefined },
         { value: "none", label: L(noneLabel), count: lists.none.length },
         { value: "reviewed", label: say(CUSTOMS_DESK_UI.reviewed), count: lists.reviewed.length },
+        { value: "arrived", label: say(CUSTOMS_DESK_UI.arrived), count: lists.arrived.length },
       ]} />
       {groups.length ? (<>
         <div ref={top} className="space-y-5">
@@ -112,7 +117,7 @@ export default function CustomsDesk() {
           ))}
         </div>
         {pager}
-      </>) : <Card><Empty icon="filings" title={tab === "reviewed" ? say(CUSTOMS_DESK_UI.nothingReviewedHere) : say(CUSTOMS_DESK_UI.nothingHere)} /></Card>}
+      </>) : <Card><Empty icon="filings" title={tab === "reviewed" ? say(CUSTOMS_DESK_UI.nothingReviewedHere) : tab === "arrived" ? say(CUSTOMS_DESK_UI.nothingArrivedHere) : say(CUSTOMS_DESK_UI.nothingHere)} /></Card>}
       {/* (the desk reads a page of files at a time: AR-03, PP-08) */}
       <OlderFiles className="mt-3 px-1" />
       <label className="mt-5 flex cursor-pointer items-center gap-2 text-[12.5px] text-muted">

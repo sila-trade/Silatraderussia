@@ -42,8 +42,10 @@ export function signalGroups(st: State, files: Shipment[], now: number): PageBlo
 }
 
 /** Customs' pre-arrival desk, as one officer reads it: the files shared with the posts picked, open for customs, in the
- * arrival window; still to review before those a colleague reviewed; and its tabs' lists (customs/page.tsx). */
-export function customsDesk(st: State, files: Shipment[], now: number) {
+ * arrival window; still to review before those a colleague reviewed; and its tabs' lists (customs/page.tsx). Those
+ * whose goods are in and not yet released (`arrived`, brief.ts isArrivedForCustoms) are a tab of their own, the latest
+ * arrival first (LB-13: a file arrived left every list). */
+export function customsDesk(st: State, files: Shipment[], now: number, arrived: Shipment[] = []) {
   const sorted = [...files].sort((a, z) => cmpDate(a.eta, z.eta));
   const level = (x: Shipment) => attentionOf(signalsOf(st, x, now));
   // a file a colleague reviewed stays on the desk with a tick, after those still to review
@@ -54,6 +56,7 @@ export function customsDesk(st: State, files: Shipment[], now: number) {
     check: open.filter((x) => level(x) === "medium"),
     none: open.filter((x) => level(x) !== "high" && level(x) !== "medium"),
     reviewed: sorted.filter((x) => customsReview(x)),
+    arrived: [...arrived].sort((a, z) => cmpDate(z.eta, a.eta)),
   };
   // the tab of the files with minor signals or none, named as the "All" tab heads them: "No signals" where none has a
   // minor one, "Minor signals" where each has one, both names otherwise (manual run M1 F34: the tab read "Minor or no
@@ -62,7 +65,7 @@ export function customsDesk(st: State, files: Shipment[], now: number) {
   const noneLabel = minor === 0 ? b("No signals", "Сигналов нет") : minor === lists.none.length ? b("Minor signals", "Незначительные сигналы") : b("Minor or no signals", "Незначительные сигналы или их нет");
   return { lists, noneLabel, toReview: (xs: Shipment[]) => xs.filter((x) => !customsReview(x)).length,
     // all of them: one card per level, in rank order; a tab by arrival day
-    groups: (tab: keyof typeof lists) => (tab === "all" ? signalGroups(st, open, now) : arrivalGroups(lists[tab], now)) };
+    groups: (tab: keyof typeof lists) => (tab === "all" ? signalGroups(st, open, now) : arrivalGroups(lists[tab], now, tab === "arrived")) };
 }
 
 /** An agency's desk (agency/page.tsx), as its officer reads it: the files given (the screen picks them by its posts, view

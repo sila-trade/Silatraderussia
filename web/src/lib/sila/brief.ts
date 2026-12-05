@@ -110,6 +110,8 @@ export const sharedAt = (st: State, posts: string | string[]) => {
  * it. The server counts the same (core/projection.ts postCounts).
  */
 export const isOpenForCustoms = (s: Shipment) => !isDone(s) && arrivalAhead(s.eta);
+/** A file customs' desk keeps under «Прибывшие / ждут выпуска»: shared with it, not done, its goods in (LB-13). */
+export const isArrivedForCustoms = (s: Shipment, now?: number) => !isDone(s) && !arrivalAhead(s.eta, now);
 
 /** The month a moment falls in, at home, as YYYY-MM. */
 export const monthOf = (at: string | number) => homeDay(at).slice(0, 7);

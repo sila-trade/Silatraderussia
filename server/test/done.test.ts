@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type NewShipment } from "@core/actions";
-import { isOpenForCustoms } from "@core/brief";
+import { isArrivedForCustoms, isOpenForCustoms } from "@core/brief";
 import { resetEnv, setEnv } from "@core/env";
 import { isDone, isReleased } from "@core/engine";
 import { canDate } from "@core/policy";
@@ -43,6 +43,11 @@ describe("a file is done once cancelled or released", () => {
     expect(isOpenForCustoms({ ...s, eta: AT })).toBe(true);
     expect(isOpenForCustoms({ ...s, eta: undefined })).toBe(true);
     expect(isOpenForCustoms({ ...s, declaration: { ...s.declaration, state: "filed", release: { on: AT, by: "p-sokolova", org: "gorizont", at: AT } } })).toBe(false);
+    // its goods in and not released: under «Прибывшие / ждут выпуска», until released (LB-13)
+    expect(isArrivedForCustoms(s)).toBe(false);
+    expect(isArrivedForCustoms({ ...s, eta: "2026-10-17T09:00:00.000Z" })).toBe(true);
+    expect(isArrivedForCustoms({ ...s, eta: undefined })).toBe(false);
+    expect(isArrivedForCustoms({ ...s, eta: "2026-10-17T09:00:00.000Z", declaration: { ...s.declaration, state: "filed", release: { on: AT, by: "p-sokolova", org: "gorizont", at: AT } } })).toBe(false);
     // filed before the goods arrive, the arrival still moves (they come early or late), until they are released
     file(id).declaration.state = "filed";
     expect(canDate(file(id), imp)).toBe(true);
