@@ -24,9 +24,17 @@ export function httpRpc(url: string, fetcher: typeof fetch = fetch): Rpc {
   };
 }
 
-export async function checkOnChain(b: ProofBundle, rpc: Rpc): Promise<ChainCheck> {
+/**
+ * Sila's anchor contracts, by chain: written here, never read from a bundle or asked of Sila's server, so a contract of
+ * the same shape someone else deployed confirms nothing (QA SEC-22). Empty until anchoring goes live: an anchored proof
+ * is then never confirmed, rather than confirmed by anyone's contract.
+ */
+export const SILA_ANCHORS: readonly { chainId: number; contract: string }[] = [];
+
+export async function checkOnChain(b: ProofBundle, rpc: Rpc, pinned = SILA_ANCHORS): Promise<ChainCheck> {
   const a = b.batch.anchor;
   if (!a) return { ok: null, detail: "the batch isn't anchored yet" };
+  if (!pinned.some((p) => p.chainId === a.chainId && p.contract.toLowerCase() === a.contract.toLowerCase())) return { ok: false, detail: `the anchor's contract ${a.contract} on chain ${a.chainId} isn't Sila's` };
   try {
     const chainId = parseInt(String(await rpc("eth_chainId", [])), 16);
     if (chainId !== a.chainId) return { ok: false, detail: `the node serves chain ${chainId}; the anchor is on chain ${a.chainId}` };

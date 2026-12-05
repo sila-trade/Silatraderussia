@@ -34,7 +34,7 @@ export function downloadBundle(b: ProofBundle, name: string) {
 /**
  * A file's history checked in this browser, without taking Sila's word for it: the steps on screen recomputed one from
  * the other; the evidence the server keeps for the file verified link by link with the ledger's own code; each batch it
- * went into proven by its Merkle path; and the newest anchor asked of the public chain directly.
+ * went into proven by its Merkle path; and each anchor asked of the public chain directly.
  */
 export type HistoryCheck = {
   ok: boolean;
@@ -81,16 +81,20 @@ export async function checkHistory(history: string, shown: { seq: number; at: st
   // each batch: one event's Merkle path to the batch's root, and whether the root is anchored
   const last = new Map<number, string>();
   for (const e of events) if (e.batch !== null) last.set(e.batch, e.hash);
-  const anchoredBatches = new Set<number>();
-  let newest: ProofBundle | undefined;
+  const anchoredBatches = new Map<number, ProofBundle>();
   for (const [n, hash] of last) {
     const p = await api<ProofBundle>("GET", `/api/ledger/event/${hash}`);
     const bad = verifyBundle(p).find((c) => c.ok === false);
     if (bad) return { ok: false, ...base, recorded: events.length, why: bad.detail };
-    if (p.batch.anchor) { anchoredBatches.add(n); if (!newest || p.batch.n > newest.batch.n) newest = p; }
+    if (p.batch.anchor) anchoredBatches.set(n, p);
   }
   const anchored = events.filter((e) => e.batch !== null && anchoredBatches.has(e.batch)).length;
-  const onChain = newest && chain.rpc ? await checkOnChain(newest, httpRpc(chain.rpc)) : undefined;
-  if (onChain?.ok === false) return { ok: false, ...base, recorded: events.length, anchored, waiting: events.length - anchored, why: onChain.detail, chain: onChain };
+  // every anchored batch asked of the chain, oldest first, and a node that doesn't answer confirms nothing (QA SEC-22)
+  const proofs = [...anchoredBatches.values()].sort((x, y) => x.batch.n - y.batch.n), newest = proofs.at(-1);
+  let onChain: ChainCheck | undefined;
+  if (chain.rpc) for (const p of proofs) {
+    onChain = await checkOnChain(p, httpRpc(chain.rpc));
+    if (onChain.ok !== true) return { ok: false, ...base, recorded: events.length, anchored, waiting: events.length - anchored, why: onChain.detail, chain: onChain };
+  }
   return { ok: true, ...base, recorded: events.length, anchored, waiting: events.length - anchored, chain: onChain, tx: newest?.batch.anchor?.tx, explorer: chain.explorer };
 }

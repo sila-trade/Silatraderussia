@@ -4,7 +4,7 @@ import path from "node:path";
 import type { Pool } from "pg";
 import { createWalletClient, http, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { checkOnChain, httpRpc, SILA_ANCHOR_ABI, verifyBundle, type ProofBundle } from "@ledger/index";
+import { BATCH_ANCHORED, checkOnChain, httpRpc, SELECTORS, SILA_ANCHOR_ABI, verifyBundle, type ProofBundle, type Rpc } from "@ledger/index";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
 import { execute, parseArgs, type Caller } from "../src/core/execute";
@@ -60,12 +60,13 @@ describe.skipIf(!RPC)("anchoring on a chain", () => {
     expect(p.batch.anchor?.tx).toBe(row.anchor.tx);
     expect(verifyBundle(p, fp).slice(0, 3).every((c) => c.ok)).toBe(true);
     // the chain, asked directly (not through Sila), confirms the root and the transaction
-    const onChain = await checkOnChain(p, httpRpc(RPC!));
+    const sila = [{ chainId: a.chainId, contract: a.contract }];
+    const onChain = await checkOnChain(p, httpRpc(RPC!), sila);
     expect(onChain).toMatchObject({ ok: true, block: row.anchor.block, at: expect.any(String) });
     const forged = structuredClone(p); forged.batch.root = "ab".repeat(32);
-    expect((await checkOnChain(forged, httpRpc(RPC!))).ok).toBe(false);
+    expect((await checkOnChain(forged, httpRpc(RPC!), sila)).ok).toBe(false);
     const elsewhere = structuredClone(p); elsewhere.batch.anchor!.chainId = 1;
-    expect((await checkOnChain(elsewhere, httpRpc(RPC!))).ok).toBe(false);
+    expect((await checkOnChain(elsewhere, httpRpc(RPC!), sila)).ok).toBe(false);
     expect(await anchorPending(pool, a)).toBe(0);
   });
 
@@ -104,5 +105,22 @@ describe.skipIf(!RPC)("anchoring on a chain", () => {
     await pub.waitForTransactionReceipt({ hash: await wallet.writeContract({ address: a.contract, abi: SILA_ANCHOR_ABI, functionName: "anchor", args: [BigInt(b3!.n), `0x${"ab".repeat(32)}`, `0x${prev.root}`, 1n, 1n, 1] }) });
     await expect(anchorPending(pool, a)).rejects.toThrow(new RegExp(`batch ${b3!.n}: the contract holds`));
     expect((await pool.query("select state from ledger_batches where n = $1", [b3!.n])).rows[0].state).not.toBe("anchored");
+  });
+});
+
+describe("a proof's anchor, Sila's only in Sila's contract (QA SEC-22)", () => {
+  it("a contract of the same shape someone else deployed confirms nothing, whatever its node answers", async () => {
+    // a made-up event in a batch of one's own, anchored in one's own contract, and a node that says yes to all of it
+    const contract = "0x00000000000000000000000000000000000000ee", root = "ab".repeat(32);
+    const p = { batch: { n: 7, root, anchor: { chainId: 137, contract, tx: `0x${"cd".repeat(32)}`, block: 1 } } } as unknown as ProofBundle;
+    const yes: Rpc = async (method, params) => ({
+      eth_chainId: "0x89",
+      eth_call: String((params[0] as { data?: string } | undefined)?.data).startsWith(SELECTORS.isRevoked) ? "0x0" : "0x1",
+      eth_getTransactionReceipt: { status: "0x1", blockNumber: "0x1", logs: [{ address: contract, topics: [BATCH_ANCHORED, "0x7", `0x${root}`] }] },
+      eth_getBlockByNumber: { timestamp: "0x1" },
+    } as Record<string, unknown>)[method];
+    expect(await checkOnChain(p, yes)).toMatchObject({ ok: false, detail: expect.stringMatching(/isn't Sila's/) });
+    // (the same answers, for a contract pinned as Sila's: confirmed)
+    expect(await checkOnChain(p, yes, [{ chainId: 137, contract }])).toMatchObject({ ok: true, block: 1 });
   });
 });

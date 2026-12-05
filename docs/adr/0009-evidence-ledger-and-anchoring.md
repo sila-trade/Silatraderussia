@@ -20,6 +20,9 @@ same chain as tokens, the way CargoX records them; the ledger and its anchors st
   wrong previous root, reads like OpenAttestation's DocumentStore, uses OpenZeppelin AccessControl and has no upgrade
   path. The anchoring service sends one transaction per batch, recovers from lost receipts from the contract's own
   state, and signs through a replaceable account (a development key; an HSM in production).
+- The verifiers know Sila's contracts by chain (`SILA_ANCHORS` in `web/src/lib/ledger/chain.ts`), never from the
+  bundle or the server: a proof anchored in any other contract is not Sila's, a node that doesn't answer confirms
+  nothing, and a file's history asks the chain for every batch it went into (QA SEC-22).
 - The shared ledger code (`web/src/lib/ledger`) imports nothing: the server installs Node's SHA-256, the public
   verifier an audited library, so both check proofs with the same code.
 - Title on chain, where a corridor asks for it, uses TradeTrust's published contracts unmodified (pinned package
