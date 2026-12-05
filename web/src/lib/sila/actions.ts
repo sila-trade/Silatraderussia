@@ -89,6 +89,9 @@ export function applyTariff(st: State, s: Shipment, quiet?: string) {
  * and its owner is asked for it on its request, as for a document the rules add (applyRules). One the rules have just
  * put back (`fresh`) comes off unseen.
  */
+/** Goods of the Union from another member state are declared to no customs (Договор о ЕАЭС ст. 25 п. 1 пп. 5): no broker takes the file (QA CW-06, RC-05). */
+const UNION_NO_BROKER = ["union_no_broker", "Goods of the Union from another member state aren't declared to customs: no broker takes the file", "Товары Союза из другого государства-члена не декларируются в таможне: таможенный представитель им не нужен"] as const;
+
 export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []) {
   const packed = repack(st, s), origin = reorigin(st, s);
   const sila = b("Sila", "Sila");
@@ -1126,8 +1129,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(!arranging || (!d.broker && !d.awaitingBroker), "has_broker", "The shipment has its broker: the clearance isn't left to another party", "У поставки есть таможенный представитель: оформление другой стороне не передается");
   // goods of the Union from another member state are declared to no customs (Договор о ЕАЭС ст. 25 п. 1 пп. 5): no broker
   // takes the file (QA CW-06, RC-05)
-  need(!withinUnion({ origin: { country: d.country, from: d.from, ...(d.freeZone ? { freeZone: true as const } : {}) }, lines: d.lines }) || (!d.broker && !d.awaitingBroker && !arranging), "union_no_broker",
-    "Goods of the Union from another member state aren't declared to customs: no broker takes the file", "Товары Союза из другого государства-члена не декларируются в таможне: таможенный представитель им не нужен");
+  need(!withinUnion({ origin: { country: d.country, from: d.from, ...(d.freeZone ? { freeZone: true as const } : {}) }, lines: d.lines }) || (!d.broker && !d.awaitingBroker && !arranging), ...UNION_NO_BROKER);
   const arranger = arranging ? arrangerOf(st, a, arranging, { exporter: d.exporter, incoterm: d.incoterm, mode: d.mode }) : undefined;
   // a further shipment under a letter of credit already on another of the importer's files, to this supplier, that
   // allows partial shipments and hasn't expired (UCP 600 Art. 31 a, 6 d)
@@ -3617,11 +3619,14 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     // the importer's own lines take it (the supplier's invoice states each line's own); the goods still leave from where
     // they did
     const from = s.origin.from ?? s.origin.country;
+    // (goods of the Union now: a file with its broker, or waiting for one, stays as it is)
+    need(!withinUnion({ origin: { country: c.origin, from, ...(s.origin.freeZone ? { freeZone: true as const } : {}) }, lines: s.lines.filter((l) => !l.estimate) }) || (!s.broker && !s.awaitingBroker && !s.clearance), ...UNION_NO_BROKER);
     s.origin = { country: c.origin, ...(from !== c.origin ? { from } : {}), ...(from !== c.origin && s.origin.freeZone ? { freeZone: true as const } : {}), ...(s.origin.place ? { place: s.origin.place } : {}), ...(s.origin.locode ? { locode: s.origin.locode } : {}) };
     s.lines = s.lines.map((l) => (l.estimate ? { ...l, origin: c.origin! } : l));
     // the certificate of origin's form follows (the tariff preference's or none), and the goods' approvals by origin
-    const moved = recarry(st, s), goods = retariff(st, s);
-    moved.added.push(...goods.added); moved.dropped.push(...goods.dropped);
+    // (and the freight and insurance customs adds to the value, which goods of the Union don't need: reterms)
+    const moved = recarry(st, s), goods = retariff(st, s), terms = reterms(st, s);
+    moved.added.push(...goods.added, ...terms.added); moved.dropped.push(...goods.dropped, ...terms.dropped);
     for (const it of moved.added) addEvent(s, now(), renderBi(msg("history.correctDetails.5", { label: { text: it.label } })), b("Sila", "Sila"));
     for (const it of moved.dropped) addEvent(s, now(), renderBi(msg("history.correctDetails.6", { label: { text: it.label } })), b("Sila", "Sila"));
     requestsFollow(st, s, s.importer, moved);

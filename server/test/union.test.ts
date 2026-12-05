@@ -5,6 +5,8 @@ import { dutySaid, sheetDuty, sheetVatOf } from "@core/filing";
 import { factsCard } from "@core/facts-card";
 import { isClosed } from "@core/engine";
 import { stepsOf } from "@core/process";
+import { planFor } from "@core/plan";
+import { viewFor } from "@core/view";
 import { vatRateOn } from "@core/payments";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -32,6 +34,11 @@ const W = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" }
 /** Knitwear by rail to Moscow, made in `country` and shipped from `from`. */
 const open = (country: string, from?: string, more: Record<string, unknown> = {}) => COMMANDS.createShipment(st, imp, { mode: "rail", country, ...(from ? { from } : {}), post: "moscow_rail",
   exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow", codes: ["6109100000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15", ...more } as never) as string;
+function planOf(org: string, id: string) {
+  const v = viewFor(st, org), s = v.shipments.find((x) => x.id === id)!, o = v.orgs[org], p = Object.values(v.people).find((x) => x.org === org)!;
+  const me = { ws: "trade", org: o, person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as unknown as Parameters<typeof planFor>[1];
+  return planFor(s, me, Date.parse(AT), W);
+}
 const steps = (id: string) => stepsOf(file(id), Date.parse(AT)).map((x) => x.key);
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
@@ -39,7 +46,8 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("goods of the Union from another member state", () => {
   it("ask no broker and no declaration: the заявление о ввозе to the tax authority instead, the importer's", () => {
-    const id = open("KZ");
+    // (bought FCA: the freight is the buyer's, which customs would add to the value, and no customs values these goods)
+    const id = open("KZ", undefined, { incoterm: "FCA Almaty" });
     const types = file(id).checklist.map((i) => i.type);
     expect(types).not.toContain("MANDATE");
     expect(types).not.toContain("FREIGHT");
@@ -50,6 +58,7 @@ describe("goods of the Union from another member state", () => {
     expect(stepsOf(file(id), Date.parse(AT)).find((x) => x.key === "taxes")?.items.map((i) => i.type).sort()).toEqual(["CONTRACT", "TAXAPP"]);
     // (and nothing asks the importer to choose a broker)
     expect(factsCard(st, file(id), "gorizont", imp).broker).toBeUndefined();
+    expect(JSON.stringify(planOf("gorizont", id))).not.toMatch(/broker|customs declaration/i);
     // (nor can one be given the file)
     expect(() => open("KZ", undefined, { broker: "tpartner" })).toThrow(expect.objectContaining({ code: "union_no_broker" }));
   });
@@ -74,6 +83,8 @@ describe("goods of the Union from another member state", () => {
     expect(isClosed(file(id))).toBe(false);
     send(id, "TAXAPP", { number: "1", date: "2026-10-01" });
     expect(isClosed(file(id))).toBe(true);
+    // (as every party sees it: the supplier too)
+    expect(isClosed(viewFor(st, "ningbo").shipments.find((x) => x.id === id)!)).toBe(true);
   });
 });
 
@@ -83,6 +94,12 @@ describe("foreign goods shipped from a member state", () => {
     expect(file(id).checklist.map((i) => i.type)).toContain("MANDATE");
     expect(row(id, "TAXAPP")).toBeUndefined();
     expect(steps(id)).toContain("declaration");
+  });
+
+  it("a file with its broker isn't turned into goods of the Union", () => {
+    const id = open("CN", "KZ", { broker: "tpartner" });
+    expect(() => COMMANDS.correctDetails(st, imp, id, { origin: "KZ" } as never)).toThrow(expect.objectContaining({ code: "union_no_broker" }));
+    expect(file(id).origin.country).toBe("CN");
   });
 
   it("an invoice with a line of foreign origin takes the file back to customs", () => {

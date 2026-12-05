@@ -459,8 +459,9 @@ export const PREF_LEAST = ["AO", "AF", "BD", "BJ", "BF", "BI", "HT", "GM", "GN",
   "MM", "NP", "NE", "PS", "RW", "SN", "SY", "SB", "SO", "SD", "SL", "TZ", "TL", "TG", "TV", "UG", "CF", "TD", "ER", "ET", "SS"];
 /** How the goods' origin sets the document of origin and the duty: a developing country using the EAEU's tariff
  * preferences, a least developed one, or any other. */
-/** The Union's other member states (Договор о ЕАЭС, преамбула; ст. 1): goods of the Union move from them to Russia without a
- * customs declaration and without duty (ст. 25 п. 1 пп. 5, ст. 28 п. 3; engine.ts withinUnion). */
+/** The Union's other member states, as law-ru.ts names the Union (the treaties of Armenia's and Kyrgyzstan's accession
+ * aren't in the library: needs source): goods of the Union move from them to Russia without a customs declaration and
+ * without duty (Договор о ЕАЭС ст. 25 п. 1 пп. 5, ст. 28 п. 3; engine.ts withinUnion). */
 export const UNION_MEMBERS = ["AM", "BY", "KZ", "KG"];
 export const originGroup = (cc: string): OriginGroup => (PREF_DEVELOPING.includes(cc) ? "developing" : PREF_LEAST.includes(cc) ? "least" : "other");
 
