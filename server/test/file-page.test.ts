@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { FORM } from "./form";
+import { FORM, dtNo } from "./form";
 import { bankCalls, answersCall, dueFrom, titleNextNow } from "@core/bank";
 import { draftCheckWords } from "@core/link-words";
 import { eblCardWords, setStandingWords } from "@core/bank-words";
@@ -202,7 +202,7 @@ describe("the delivery order on a paper bill, the documents released through the
     expect(isOpen(dlv)).toBe(true);
     // (the declaration doesn't wait for the order, ТК ЕАЭС ст. 104, 114: filed first, the order then collects the goods)
     Object.assign(file(id).declaration, { state: "approved", approvedAt: new Date(later).toISOString() });
-    COMMANDS.recordFiled(st, { org: file(id).broker!, person: Object.values(st.people).find((p) => p.org === file(id).broker && !p.left)!.id }, id, "10216170/311026/0012346");
+    COMMANDS.recordFiled(st, { org: file(id).broker!, person: Object.values(st.people).find((p) => p.org === file(id).broker && !p.left)!.id }, id, dtNo(file(id), "0012346"));
     const broker = leadOf(file(id).broker!);
     // (the importer that endorses the bill named once, D500)
     // (no shipping agent on Sila: the broker adds the order as the agent gave it, issued against an original endorsed by

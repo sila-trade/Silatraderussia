@@ -9,6 +9,7 @@ import { FX_CBR, setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario, scenarioState } from "../src/core/fixtures";
 import { freshDb } from "./db";
+import { dtNo } from "./form";
 import { dbState } from "./state";
 import { deltaHolds, everyone } from "./delta";
 import type { Viewer } from "../src/core/projection";
@@ -154,7 +155,7 @@ describe("a food import by land, step by step", () => {
   it("Rosselkhoznadzor notes the outcome it gave in its own system, on its desk, with its reference", async () => {
     // it decides on the declaration the customs system has: approved in Sila, it isn't filed yet
     expect(open(outcomeBlockers(await dbState(pool), await file(), "rsn", "RSN-LAB-26-1"))).toEqual(["not_declared"]);
-    await run(CLERK, "recordFiled", [FILE, "10216170/171126/0041877"]);
+    await run(CLERK, "recordFiled", [FILE, dtNo({ post: "verkhny_lars" }, "0041877")]);
     expect(open(outcomeBlockers(await dbState(pool), await file(), "rsn", "RSN-LAB-26-1"))).toEqual([]);
     await run(Rosselkhoznadzor, "recordOutcome", [FILE, "quarantine", "RSN-LAB-26-1", "Held for laboratory tests: Listeria monocytogenes suspected"]);
     // held in quarantine isn't its decision on the import: Rosselkhoznadzor still decides

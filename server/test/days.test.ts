@@ -3,6 +3,7 @@ import { addPaper, registerCompany } from "@core/actions";
 import { FORM } from "./form";
 import { againstTerms } from "@core/bank";
 import { hasArrived, isDueSoon, isOverdue, runChecks } from "@core/engine";
+import { postToday } from "@core/arrival";
 import { resetEnv } from "@core/env";
 import { reviewOf } from "@core/review";
 import { seed } from "@core/seed";
@@ -47,6 +48,12 @@ describe("Moscow days", () => {
     const s = { checklist: [], eta: picked("2026-10-15") } as unknown as Shipment;
     expect(hasArrived(s, kw("2026-10-14", "23:30"))).toBe(false);
     expect(hasArrived(s, kw("2026-10-15", "00:30"))).toBe(true);
+    // at a post in another zone, its own day: in Vladivostok the 15th starts at 17:00 the day before in Moscow (QA DR-08)
+    expect(hasArrived({ ...s, post: "vladivostok" }, kw("2026-10-14", "17:30"))).toBe(true);
+    expect(hasArrived({ ...s, post: "spb" }, kw("2026-10-14", "17:30"))).toBe(false);
+    expect(postToday("vladivostok", kw("2026-10-14", "17:30"))).toBe("2026-10-15");
+    expect(postToday("naushki", kw("2026-10-14", "17:30"))).toBe("2026-10-14");
+    expect(postToday(undefined, kw("2026-10-14", "17:30"))).toBe("2026-10-14");
   });
 
   it("Russia licenses no importer: no licence check runs, and the consignee is read against the importer's state registration", () => {

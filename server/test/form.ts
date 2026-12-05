@@ -10,10 +10,19 @@ import { asksBank, codesAt, docNumber, partStart } from "@core/engine";
 import { creditCallsOnFile } from "@core/bank";
 import { fabricating } from "@core/env";
 import { AIR, badCode, bareLine, kindOf, STATES_AMOUNT, TRANSPORT, weighsOnly } from "@core/entry-rules";
-import { POSTS } from "@core/catalog";
+import { declaringOffice, POSTS } from "@core/catalog";
+import { postToday } from "@core/arrival";
+import { clock } from "@core/env";
 import { stillNeeded } from "@core/doc-fields";
 import type { Actor } from "@core/policy";
 import type { DocType, Line, Shipment, State } from "@core/types";
+
+/** A goods declaration's registration number as customs gives it for a file: the code of the office that registers its
+ * declaration, the day (today at its post, by the clock) and a number (QA WL-02). */
+export function dtNo(s: Pick<Shipment, "post">, n = "0000001", t: number = clock()) {
+  const d = postToday(s.post, t);
+  return `${declaringOffice(s.post)!.code}/${d.slice(8, 10)}${d.slice(5, 7)}${d.slice(2, 4)}/${n}`;
+}
 
 /** The seller's bank as the walks' suppliers state it (Bank of Ningbo), and an account in its plain form (not an IBAN). */
 export const SELLER_PAY = { payBank: "Bank of Ningbo, Trade Finance", payBic: "BKNBCN2NXXX", payAccount: "6222 0212 3456 7890" };

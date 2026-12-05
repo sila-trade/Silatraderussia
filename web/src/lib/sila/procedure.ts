@@ -4,14 +4,18 @@ import { HOME } from "./home";
 import { finalFor, outcomeName } from "./agency";
 import { againstTerms, docsWithBank, heldForAdvance, heldForCredit, heldForProforma } from "./bank";
 import { eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
-import { arrivalCome, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isDeclared, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
+import { addDays, arrivalCome, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isDeclared, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
 import { inChain, isLicensedOn, type Actor } from "./policy";
 import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
 import { dateFormat } from "../format";
 import { fabricating } from "./env";
 import { inForce, seesDoc, usersOf } from "./view";
-import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
+import { declaringOffice, docOn, eblBill, POSTS, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
+import { postToday } from "./arrival";
+import { homeDay, homeDays } from "../format";
+import { PERIODS } from "./periods";
+import { releaseOf } from "./declared";
 import { permitsFirst } from "./process";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
@@ -415,8 +419,15 @@ const NOT_APPOINTED = blocker("not_appointed", "The importer's appointment of th
  * (the FCS's practice). Flags: the authorised signatory may go ahead.
  */
 function beforeGoods(s: Shipment): Blocker[] {
-  if (s.mode === "land") return [];
   const out: Blocker[] = [];
+  // filed before the goods arrive, a declaration lapses where they aren't placed within 30 days after its registration:
+  // registered today, so must they arrive (ТК ЕАЭС ст. 114 п. 6; QA WL-06)
+  const days = PERIODS.preArrivalDays;
+  if (HOME.declaration.beforeArrival && s.eta && homeDays(s.eta, postToday(s.post)) > days) {
+    const said = renderBi(msg("procedure.arrivesLate", { eta: { date: s.eta }, days: { n: days }, from: { date: addDays(s.eta, -days) } }));
+    out.push(flag("arrives_late", said.en, ruOf(said)));
+  }
+  if (s.mode === "land") return out;
   // (where the customs system takes a declaration before the goods arrive, nothing to flag: home.ts)
   if (!HOME.declaration.beforeArrival && s.eta && !hasArrived(s)) out.push(flag("not_arrived", "The goods haven't arrived yet, and the declaration is filed against the arrival", "Товары еще не прибыли, а декларация подается после их прибытия"));
   // where the customs system files the declaration against the delivery order (by sea and air, with the bill or air
@@ -436,22 +447,46 @@ function beforeGoods(s: Shipment): Blocker[] {
 export function fileBlockers(st: St, s: Shipment, a: Actor, number: string): Blocker[] {
   const out = cancelled(s);
   if (a.org !== s.broker) return [...out, blocker("not_the_broker", "Only the file's broker records its filing", "Подачу декларации по досье отмечает только его таможенный представитель")];
-  // the appointment counts when the declaration was approved under it: one that lapses before the customs system's number is
-  // keyed in doesn't undo the approval
+  // a broker files under the importer's appointment only: one ended before the filing is recorded authorises no filing,
+  // and the importer may hand the file to another broker (ТК ЕАЭС ст. 401, 405; QA WL-13)
+  if (!inForce(st, s.importer, a.org)) out.push(NOT_APPOINTED);
   out.push(...beforeGoods(s));
   if (beingPrepared(s)) out.push(blocker("not_approved", "The authorised signatory approves the declaration first", "Сначала декларацию подписывает уполномоченное лицо"));
   else if (declStage(s) !== "approved") out.push(blocker("already_filed", "The filing is already recorded", "Подача уже отмечена"));
-  if (!declarationNoOk(number)) out.push(blocker("bad_number", "Give the declaration's registration number as the customs system shows it: the customs office's code, the date and the number, as 10228020/291126/0000417", "Укажите регистрационный номер декларации, как его показывает таможенная система: код таможенного органа, дата и номер, например 10228020/291126/0000417"));
+  out.push(...numberBlockers(s, number));
   return out;
 }
 
+/** The day a goods declaration was registered, read from its number (DDMMYY between the slashes), "2026-11-29": none
+ *  where the number isn't in the form customs gives it, or names no real day. */
+export function registeredOn(number?: string): string | undefined {
+  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\d{7}$/.exec((number ?? "").trim());
+  if (!m) return undefined;
+  // (a two-digit year: 70 to 99 the last century's, so "99" reads 1999, not a day 73 years to come)
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), (Number(m[3]) >= 70 ? 1900 : 2000) + Number(m[3])], t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? `${y}-${m[2]}-${m[1]}` : undefined;
+}
 /** A goods declaration's registration number has the form customs gives it: the 8-digit code of the customs office, the
  *  registration date (DDMMYY, a real day) and the 7-digit number, slash-separated. */
-export function declarationNoOk(number: string): boolean {
-  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\d{7}$/.exec(number.trim());
-  if (!m) return false;
-  const [d, mo, y] = [Number(m[1]), Number(m[2]), 2000 + Number(m[3])], t = new Date(Date.UTC(y, mo - 1, d));
-  return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d;
+export const declarationNoOk = (number: string) => !!registeredOn(number);
+
+/**
+ * What a registration number can't be for this file's declaration, each said with what is wrong (QA WL-02, LB-16): not
+ * in customs' form; given by another customs body than the file's post or the electronic declaration centre that
+ * registers for it; registered before the declaration was approved, after the goods were marked released (WL-01), or on
+ * a day still to come at the post.
+ */
+export function numberBlockers(s: Shipment, number: string): Blocker[] {
+  const on = registeredOn(number);
+  if (!on) return [blocker("bad_number", "Give the declaration's registration number as the customs system shows it: the customs office's code, the date and the number, as 10228020/291126/0000417", "Укажите регистрационный номер декларации, как его показывает таможенная система: код таможенного органа, дата и номер, например 10228020/291126/0000417")];
+  const out: Blocker[] = [], said = (code: string, r: Bi) => out.push(blocker(code, r.en, ruOf(r)));
+  const code = number.trim().slice(0, 8), office = declaringOffice(s.post), codes = [...new Set([POSTS[s.post]?.code, office?.code].filter((x): x is string => !!x))];
+  if (office && !codes.includes(code)) said("other_office", renderBi(msg("procedure.numberOffice", { code: { code }, office: { text: office.customs }, codes: { code: codes.join(" / ") } })));
+  const d = declarationOf(s), released = releaseOf(s)?.on;
+  if (d.approvedAt && on < homeDay(d.approvedAt)) said("before_approval", renderBi(msg("procedure.numberBeforeApproval", { on: { date: on }, approved: { date: d.approvedAt } })));
+  if (released && on > homeDay(released)) said("after_release", renderBi(msg("procedure.numberAfterRelease", { on: { date: on }, released: { date: released } })));
+  if (on > postToday(s.post)) said("day_to_come", renderBi(msg("procedure.numberLater", { on: { date: on } })));
+  return out;
 }
 
 export const canPrepare = (st: St, s: Shipment, a: Actor) => !refusals(prepareBlockers(st, s, a)).length;

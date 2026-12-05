@@ -4,7 +4,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS as ACTS, isSigned, type Entered, type NewParty, type NewShipment } from "@core/actions";
 import { HOME } from "@core/home";
 import { SIM, throughDocument } from "./sim-docs";
-import { formOf } from "./form";
+import { dtNo, formOf } from "./form";
 import { type EndStep, endingOf, stepNow } from "@core/ending";
 import { creditPending, actName, docsWithBank, againstTerms, bankSetDocs, creditOf, dueFrom, heldBack, importerAsk, maturityFrom, maturityOf, nextActs, notIn, presentationDue, presentBy, eblWithPresentation, returnFreeFrom, setFooter, setTransport, titleNextNow, unpaidInstruction } from "@core/bank";
 import { collectionStepList } from "@core/bank-card";
@@ -3227,7 +3227,7 @@ function moveOnce(): boolean {
     // (where the walk records what the customs system shows after, the broker keeps the customs system's printout on the file with the number)
     const printout = pace === "after-filing" ? { name: "dt-printout.pdf", size: 120_000, sha256: (n++).toString(16).padStart(64, "0") } : undefined;
     if (go && d.state === "approved") {
-      doing(s.broker, `downloads the filing package and records the filing in the customs system${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, "10216170/011026/0000001", printout); });
+      doing(s.broker, `downloads the filing package and records the filing in the customs system${printout ? ", with its printout" : ""}`, () => { COMMANDS.recordPackagePdf(st, null, id, reportIdOf(file()), { sha256: (n++).toString(16).padStart(64, "0"), size: 240_000, pages: 12 }); COMMANDS.recordFiled(st, actor(s.broker!), id, dtNo(file(), "0000001"), printout); });
       const decl = printout && file().docs.find((x) => st.docs[x]?.type === "DECL");
       if (printout && (!decl || !seesDoc(st, file(), imp, decl))) problems.push(`step ${step}: the customs system's printout isn't on the file for ${nm(imp)}`);
       return true;
@@ -4376,7 +4376,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     expect(titleOf("tpartner")).not.toMatch(/eBL/);
     // (the declaration filed first, ТК ЕАЭС ст. 104, 114: the order then collects the goods)
     Object.assign(file().declaration, { state: "approved", approvedAt: new Date(now).toISOString() });
-    COMMANDS.recordFiled(st, actor("tpartner"), id, "10216170/011126/0012347");
+    COMMANDS.recordFiled(st, actor("tpartner"), id, dtNo(file(), "0012347"));
     const collect = [planOf("gorizont"), planOf("tpartner")].find((p) => /^Collect the delivery order/.test(p?.title ?? ""));
     expect(collect?.body).toMatch(/hand in an original bill of lading endorsed by/);
     // the agent reads them released too: not "with the bank until the importer pays"

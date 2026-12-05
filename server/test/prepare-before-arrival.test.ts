@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { FORM } from "./form";
+import { FORM, dtNo } from "./form";
 import { isOpen, preparable } from "@core/engine";
 import { resetEnv } from "@core/env";
 import { planFor } from "@core/plan";
@@ -62,10 +62,16 @@ describe("the declaration before the goods arrive (preliminary declaration, ТК
     expect(outOfOrder(st).filter((x) => x.shipment === FILE).map((x) => x.code)).not.toContain("prepared_without");
     expect(approveBlockers(st, s, brokerActor()).map((b) => b.code)).not.toContain("no_delivery_order");
     expect(approveBlockers(st, s, brokerActor()).map((b) => b.code)).not.toContain("not_arrived");
+    // a declaration filed before arrival lapses unless the goods are placed within 30 days after its registration: one
+    // signed 45 days ahead of them is flagged, with the law and the day to file from (ТК ЕАЭС ст. 114 п. 6; QA WL-06)
+    const eta = s.eta, ahead = (days: number) => { s.eta = new Date(Date.now() + days * 86_400_000).toISOString(); return approveBlockers(st, s, brokerActor()).find((b) => b.code === "arrives_late"); };
+    expect(ahead(45)).toMatchObject({ flag: true, reason: { ru: expect.stringMatching(/таможня отказывает в выпуске.+\(ТК ЕАЭС ст\. 114 п\. 6\)\. Подавайте ее не ранее /) } });
+    expect(ahead(30)).toBeUndefined();
+    s.eta = eta;
     COMMANDS.approveDeclaration(st, brokerActor(), FILE);
     expect(file().declaration.state).toBe("approved");
     expect(planOf(file().broker!)?.title).toMatch(/^File the (customs )?declaration in the customs system/);
-    COMMANDS.recordFiled(st, brokerActor(), FILE, "10216170/011026/0012345");
+    COMMANDS.recordFiled(st, brokerActor(), FILE, dtNo(file(), "0012345"));
     // the goods are in, and the original bills of lading with the importer: the agent's order is due, against one of
     // them (КТМ РФ ст. 146, 160); the broker, who clears the goods, collects it at the agent's counter (outside Sila), and
     // the agent issues it into the file

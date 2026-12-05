@@ -27,7 +27,9 @@ import { actName, actTo, advancePending, chargesOnImporter, shortAdviceOk, matur
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
-import { sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, submitBlockers } from "./procedure";
+import { sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
+import { postToday } from "./arrival";
+import { declStage } from "./declared";
 import { flag, need, needNone, type Blocker } from "./refuse";
 import { canChooseValuationMethod, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
@@ -5886,7 +5888,9 @@ function brokerOff(st: State, importer: string, broker: string) {
     notify(st, "trade", importer, msg("notice.brokerOff.1", { file: { code: `${s.id}` } }),
       msg("notice.brokerOff.2", { broker: { org: broker, owns: true } }), fileHref("trade", s.id), { mail: "update" });
   }
-  for (const s of st.shipments.filter((x) => x.importer === importer && x.broker === broker && !x.cancelled && !isDeclared(x))) {
+  // (a declaration approved and not yet recorded filed included: the broker no longer files it, and the importer gives the
+  // file to another, which signs its own; QA WL-13, ТК ЕАЭС ст. 401, 405)
+  for (const s of st.shipments.filter((x) => x.importer === importer && x.broker === broker && !x.cancelled && (!isDeclared(x) || declStage(x) === "approved"))) {
     for (const it of s.checklist) {
       if (it.type === "MANDATE") { it.state = "to_submit"; delete it.doc; }
       else if (it.owner === broker && isOpen(it)) it.owner = importer;
@@ -5895,10 +5899,11 @@ function brokerOff(st: State, importer: string, broker: string) {
     addEvent(s, now(), renderBi(msg("history.brokerOff.1", { broker: { org: broker } }), { st }), b("Sila", "Sila"));
     // the declaration its people prepared was an act under the appointment: it doesn't pass to the next broker, which
     // is appointed as the first was and prepares its own (History keeps who prepared this one)
-    if (s.declaration.state === "draft") {
+    if (s.declaration.state === "draft" || s.declaration.state === "approved") {
+      const signed = s.declaration.state === "approved";
       s.declaration = { ...s.declaration, state: "not_ready" };
-      delete s.declaration.preparedBy; delete s.declaration.preparedAt;
-      addEvent(s, now(), renderBi(msg("history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
+      delete s.declaration.preparedBy; delete s.declaration.preparedAt; delete s.declaration.approvedBy; delete s.declaration.approvedAt;
+      addEvent(s, now(), renderBi(msg(signed ? "history.brokerOff.signed" : "history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
     }
     notify(st, "trade", importer, msg("notice.brokerOff.1", { file: { code: `${s.id}` } }),
       msg("notice.brokerOff.2", { broker: { org: broker, owns: true } }), fileHref("trade", s.id), { mail: "update" });
@@ -6786,8 +6791,9 @@ export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: str
   need(releaseDue(st, a, s), "not_now", "Only the importer marks its goods released, once its broker has approved the declaration, once", "Выпуск товаров отмечает только импортер — после подписания декларации таможенным представителем, один раз");
   need(hasArrived(s), "not_arrived", "The goods haven't arrived yet: customs releases them once they have. If they came early, change the arrival date first", "Товары еще не прибыли: таможня выпускает их после прибытия. Если они пришли раньше, сначала измените дату прибытия");
   const t = now(), ref = d.ref?.trim().toUpperCase();
-  need(!d.on || homeDay(d.on) <= homeDay(t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
+  need(!d.on || homeDay(d.on) <= postToday(s.post, t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
   need(!d.on || !s.declaration.approvedAt || homeDay(d.on) >= homeDay(s.declaration.approvedAt), "before_approval", "Customs releases the goods after the declaration is approved: give a day from then", "Таможня выпускает товары после подачи декларации: укажите дату не ранее этого");
+  releasedOnceRegistered(s, d.on);
   need(!ref || /^[A-Z0-9][A-Z0-9/.-]{2,39}$/.test(ref), "bad_ref", "The customs reference is letters and numbers as the customs system shows it", "Таможенный номер — буквы и цифры, как в таможенной системе");
   s.declaration.release = { ...(ref ? { ref } : {}), on: d.on ?? t, by: a.person, org: a.org, at: t };
   const what = ref ? renderBi(msg("act.recordRelease.1", { ref: { code: `${ref}` } })) : b("Released by customs", "Выпущено таможней");
@@ -6799,6 +6805,13 @@ export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: str
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.recordRelease.1", { id: { code: `${s.id}` } })));
 }
 
+/** Customs releases goods on a registered declaration: a release day, where the filing is recorded, is no earlier than the
+ * registration day its number states (QA WL-01; ТК ЕАЭС ст. 118 п. 1). No number recorded, nothing to hold it to. */
+function releasedOnceRegistered(s: Shipment, on?: string) {
+  const reg = registeredOn(s.declaration.tempNo), said = renderBi(msg("procedure.releaseBeforeRegistration", { on: { date: reg } }));
+  need(!reg || homeDay(on ?? now()) >= reg, "before_registration", said.en, ruOf(said));
+}
+
 /**
  * After the filing, what customs decided as the customs system shows it, recorded on Sila by choice: the goods' physical
  * examination and its result, or their release with the customs system's reference. An officer or the file's broker records
@@ -6807,7 +6820,8 @@ export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: str
 export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy", d: { result?: "matches" | "differs"; note?: string; ref?: string; on?: string }) {
   const s = ship(st, shipId);
   need(canRecordAfterFiling(st, a, s), "not_yours", "Customs or the file's broker records what the customs system shows, once the declaration is filed", "Данные таможенной системы записывает таможня или таможенный представитель досье — после подачи декларации");
-  need(!d.on || homeDay(d.on) <= homeDay(now()), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
+  need(!d.on || homeDay(d.on) <= postToday(s.post), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
+  if (kind === "release") releasedOnceRegistered(s, d.on);
   const t = now(), on = d.on ?? t, who = { by: a.person, org: a.org, at: t };
   const note = d.note?.trim(), ref = d.ref?.trim().toUpperCase();
   const wasFree = endingOf(st, s).find((x) => x.id === "free")?.state === "done";
@@ -6857,7 +6871,7 @@ export function recordStep(st: State, a: Actor, shipId: string, step: string, d:
   need(!decision || it!.says!.some((x) => x.kind === d.kind), "no_kind", "Say what the body decided, as its notice reads", "Укажите решение органа, как в его уведомлении");
   const ref = d.ref?.trim().toUpperCase(), note = d.note?.trim();
   need(step === "delivered" || /^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the reference the body or the system gave it", "Укажите номер, присвоенный органом или системой");
-  need(!d.on || homeDay(d.on) <= homeDay(now()), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
+  need(!d.on || homeDay(d.on) <= postToday(s.post), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
   const wasFree = endingOf(st, s).find((x) => x.id === "free")?.state === "done";
   const t = now(), on = d.on ?? t;
   s.after = { ...s.after, [step]: { ...(ref ? { ref } : {}), on, by: a.person, org: a.org, at: t, ...(decision ? { kind: d.kind } : {}), ...(note ? { note } : {}) } };

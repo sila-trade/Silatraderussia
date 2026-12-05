@@ -12,6 +12,9 @@ export const PERIODS = {
   presentationDays: 21,
   /** the banking days a bank has to examine a presentation, from the day after it (UCP 600, Art. 14 b) */
   examinationBankingDays: 5,
+  /** a declaration filed before the goods arrive: customs refuses their release where, within this many calendar days
+   * from the day after its registration, they aren't placed in the customs control zone it names (ТК ЕАЭС ст. 114 п. 6) */
+  preArrivalDays: 30,
   /** a bank's exchange space on a file, unless the bank issues the file's credit (it then runs as long as the credit) */
   bankSpaceDays: 30,
   /** an agency's desk gets a file this many days before arrival at the latest, unless its head sets another number */

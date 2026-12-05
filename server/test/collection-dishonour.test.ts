@@ -8,7 +8,7 @@ import { planFor } from "@core/plan";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
-import { FORM } from "./form";
+import { FORM, dtNo } from "./form";
 
 // A draft accepted under a collection against acceptance, unpaid at maturity, protested and returned to the seller
 // (URC 522 Art. 24, 26): the importer took the documents on its acceptance, and the seller pursues the draft with it
@@ -219,7 +219,7 @@ describe("the importer's bill, released by the collecting bank against its accep
     // delivery order, against the original the bank released to it)
     const broker = { org: file().broker!, person: Object.values(st.people).find((p) => p.org === file().broker && !p.left)!.id };
     Object.assign(file().declaration, { state: "approved", approvedAt: new Date(now).toISOString() });
-    COMMANDS.recordFiled(st, broker, FILE, "10216170/011126/0012347");
+    COMMANDS.recordFiled(st, broker, FILE, dtNo(file(), "0012347"));
     const p = planOf("kap");
     expect(p?.body).toMatch(/endorsed by you, which Severny Kapital Bank released to you/);
     expect(p?.body).not.toMatch(releases);

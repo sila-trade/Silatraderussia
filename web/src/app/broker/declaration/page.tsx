@@ -2,7 +2,7 @@
 import { afterFilingOn } from "@/lib/sila/env";
 import Link from "next/link";
 import { WcoDownload } from "@/components/sila/wco";
-import { declarationNoOk, flags } from "@/lib/sila/procedure";
+import { flags, numberBlockers } from "@/lib/sila/procedure";
 import { GoAhead } from "@/components/sila/go-ahead";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -129,7 +129,8 @@ function Inner() {
   // the steps, as the rules core lays them out (declaration-page.ts): approve and sign (Sila fills the sheet in: nothing
   // to prepare; the owner, 2 November), filing in the customs system from this sheet, recorded here with the customs system's number, and
   // the release; what each says is the model's, the page adds the buttons and the form
-  const noOk = declarationNoOk(filedNo);
+  // what is wrong with the number typed, said under it once something is typed (QA LB-16)
+  const wrongNo = numberBlockers(s, filedNo), noOk = !wrongNo.length;
   const model = declarationSteps(st, s, me.actor), text = (k: string) => model.find((x) => x.key === k)?.text ?? [];
   const bodies: Record<string, React.ReactNode> = {
     sign: c.licensed
@@ -155,7 +156,8 @@ function Inner() {
       <Link href={pkg} className={cx(btn.secondary, "w-full")}><FileDown className="size-4" />{say(DECLARATION_UI.openTheFilingPackage)}</Link>
       <form onSubmit={(e) => { e.preventDefault(); if (noOk) recordFiled(me.actor, s.id, filedNo.trim(), ...(printout ? [printout] : [])); }} className="mt-3 space-y-2 border-t border-line pt-3">
         <label htmlFor="filed-no" className="block text-[12.5px] font-medium text-fg">{say(DECLARATION_UI.temporaryDeclarationNumberInThe)}</label>
-        <input id="filed-no" value={filedNo} onChange={(e) => setFiledNo(e.target.value)} autoComplete="off" spellCheck={false} className={cx(field, "ltr font-mono")} />
+        <input id="filed-no" value={filedNo} onChange={(e) => setFiledNo(e.target.value)} autoComplete="off" spellCheck={false} aria-describedby="filed-no-why" className={cx(field, "ltr font-mono")} />
+        {filedNo.trim() && wrongNo.map((x) => <p key={x.code} id="filed-no-why" className="text-[12px] text-warn">{say(x.reason)}</p>)}
         {LIVE && <>
           <label className="flex cursor-pointer items-center gap-1.5 text-[12.5px] font-medium text-accent-text">
             <FileUp className="size-4" />{printout ? say(printoutWords(printout.name)) : say(DECLARATION_UI.orTakeItFromThe)}
