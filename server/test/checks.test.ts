@@ -79,6 +79,8 @@ describe("the checks on a file's documents", () => {
     const inv = st.docs[s().checklist.find((i) => i.type === "INV")!.doc!];
     expect(c("buyer")).toMatchObject({ state: "fail", docs: [inv.id] });
     expect(c("buyer")!.detail.en).toBe(`The invoice is made out to Kolos Foods Co., not the importer ${imp}`);
+    // (sent back to its sender: the importer, the declarant, is a party to the deal)
+    expect(s().checklist.find((i) => i.type === "INV")!.state).toBe("needs_correction");
     // the importer's name, its case and legal form aside: it stands
     inv.buyerName = `${imp.toUpperCase()} LLC`;
     expect(c("buyer")).toMatchObject({ state: "pass" });
@@ -481,7 +483,7 @@ describe("a transport document's references, by their own check digits", () => {
     FORM.submitDocument(st, supplier, id, awb().key, { name: "AWB.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "555-1234567", flight: "XX" });
     expect(refs()).toMatchObject({ state: "warn" });
     expect(refs()!.detail.en).toContain("has 11 digits, this one 10");
-    expect(refs()!.detail.en).toMatch(/XX on the air waybill isn't the airline's code and up to four digits/);
+    expect(refs()!.detail.en).toMatch(/flight XX on the air waybill isn't the airline's code and up to four digits/i);
   });
 
   it("containers on any transport document, each read whole: four letters, the fourth U, J or Z, seven digits, the last the check digit", () => {

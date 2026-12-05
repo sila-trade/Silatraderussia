@@ -5,6 +5,7 @@ import { countOf, counted, fragment, msg, renderBi } from "./msg";
 const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
+import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
@@ -1621,7 +1622,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const name = docOn(s, tr.type, "short");
       const bad = [...(badAwb ? [fragment(msg("engine.runChecks.3", { number: { text: docRef(name, tr.number) }, slice: { code: `${Number(serial.slice(0, 7)) % 7}` } }))] : []),
         ...(shortAwb ? [renderBi(msg("engine.awbDigits", { number: { text: docRef(name, tr.number) }, n: { code: `${awb.length}` } }))] : []),
-        ...(badFlight ? [renderBi(msg("engine.flightForm", { f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
+        ...(badFlight ? [renderBi(msg("engine.flightForm", { craft: { text: modeTerms("air").journey }, f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
         ...badBoxes.map((c) => containerForm(c) ? renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } }))
           : renderBi(msg("engine.containerForm", { c: { code: c }, v: { text: name, noun: true } })))];
       checks.push({ key: "references", label: b("Transport references are well formed", "Транспортные номера имеют правильный формат"), state: bad.length ? "warn" : "pass",
@@ -2739,7 +2740,8 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
   if (c.state !== "fail") return [];
   // (the invoice's own checks send it back only where they name it: a file line that isn't one of Russia's is the
   // importer's and its broker's to correct, never the supplier's; run E on Test, D350)
-  if (c.key === "hs" || c.key === "math" || c.key === "terms") return c.docs.length ? ["INV"] : [];
+  // (an invoice made out to another company than the importer, the declarant: QA DCT-08)
+  if (c.key === "hs" || c.key === "math" || c.key === "terms" || c.key === CHECK.buyer) return c.docs.length ? ["INV"] : [];
   // each paper used on another file, back to whoever sent it: by the row it is on (a sea waybill on the transport row)
   if (c.key === "duplicate") return c.docs.map((id) => s.checklist.find((i) => i.doc === id)?.type).filter((t): t is DocType => !!t);
   if (c.key === "consignee") return TRANSPORT.filter((t) => s.checklist.some((i) => i.type === t));
@@ -3303,7 +3305,8 @@ export function docNumber(s: Shipment, type: DocType) {
     case "PL": return (s.refs.invoice ?? `${s.exporter.slice(0, 3).toUpperCase()}-INV-26-${k}`).replace("INV", "PL");
     case "COO": return `CO-${s.origin.country}-26-${hash(s.id + "co").slice(-6).toUpperCase()}`;
     case "ARRIVAL": return `AN-${s.refs.bl ?? k}`;
-    case "AWB": return s.refs.awb ?? `229-${k}`;
+    // (the made-up waybill is eleven digits with its own check digit: the references check never flags the demo's number)
+    case "AWB": { const ser = `1${k.replace(/\D/g, "").padStart(6, "0").slice(-6)}`; return s.refs.awb ?? `229-${ser}${Number(ser) % 7}`; }
     case "CMR": return s.refs.cmr ?? `CMR-${k}`;
     case "CIM": return s.refs.smgs ?? `SMGS-${k}`;
     case "DO": return s.refs.do ?? `DO-${s.post.slice(0, 3).toUpperCase()}-26-${k}`;
