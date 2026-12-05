@@ -442,6 +442,9 @@ const MULTIMODAL = {
   title: b("Carriage and the multimodal bill of lading", "Перевозка и мультимодальный коносамент"),
   detail: b("The forwarder takes the goods in charge at origin and issues one multimodal bill of lading, for the sea leg and the road leg on to the Russian border. The goods are declared at the road crossing they enter by, or move from it under customs transit to the customs office of destination.",
     "Экспедитор принимает груз в месте отправления и выдает один мультимодальный коносамент — на морской и автомобильный участки до границы России. Товары декларируются в автомобильном пункте пропуска, через который ввозятся, или следуют от него в режиме таможенного транзита до таможни назначения."),
+  // (by sea to an EAEU port, then by rail in customs transit to a station inland: QA WL-08)
+  rail: b("The forwarder takes the goods in charge at origin and issues one multimodal bill of lading, for the sea leg and the rail leg on to the station of destination. From where they enter the EAEU the goods move under customs transit, on the transit declaration, and are declared at the station.",
+    "Экспедитор принимает груз в месте отправления и выдает один мультимодальный коносамент — на морской и железнодорожный участки до станции назначения. От места ввоза в ЕАЭС товары следуют в режиме таможенного транзита по транзитной декларации и декларируются на станции назначения."),
 };
 const COLLECTION = {
   title: b("Payment under the documentary collection", "Оплата по документарному инкассо"),
@@ -480,7 +483,7 @@ export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & P
 export function stepDetail(s: Pick<Shipment, "mode" | "billKind" | "originals" | "payment"> & Partial<Pick<Shipment, "financing" | "clearance" | "shippedAtOpening" | "collection" | "multimodal">>, k: StepKey, agent?: Bi): Bi {
   const banks = throughBanks(s);
   const base = (k === "payment" && s.payment === "cad" && ((s.collection && COLLECTION[s.collection]) || COLLECTION.detail)) || (k === "proforma" && s.payment === "advance" && PROFORMA_ADVANCE) || (k === "proforma" && s.payment === "cad" && PROFORMA_COLLECTION) || (k === "proforma" && s.payment === "open" && PROFORMA_DEAL)
-    || (k === "papers" && clearanceOf(s) && PAPERS_ARRANGED[clearanceRole(s)!]) || (k === "shipping" && s.multimodal && MULTIMODAL.detail)
+    || (k === "papers" && clearanceOf(s) && PAPERS_ARRANGED[clearanceRole(s)!]) || (k === "shipping" && s.multimodal && (s.mode === "rail" ? MULTIMODAL.rail : MULTIMODAL.detail))
     || (k === "supplier" && openedShipped(s) && SUPPLIER_SHIPPED) || (k === "supplier" && s.payment === "lc" && SUPPLIER_CREDIT)
     || (s.mode === "sea" && k === "arrival" && ((s.billKind === "swb" && STEP[k].swb) || (telexRelease(s) && STEP[k].telex) || (s.billKind === "paper" && (banks ? ARRIVAL_BANKS : ARRIVAL_COURIER)) || (s.billKind === "ebl" && STEP[k].ebl)))
     || STEP[k].detailBy?.[s.mode] || STEP[k].detail;

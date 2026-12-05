@@ -105,8 +105,8 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // row, the opening form's list and the documents for the bank read «Коносамент» on an eBL file)
   if (s?.mode === "sea" && s.billKind === "ebl" && t === "BL") return DOC.EBL[form];
   // bulk on a chartered vessel: the bill of lading is subject to the charter party (UCP 600 Art. 22)
-  // by road under one bill from origin: whatever form the forwarder issues it on (FIATA's FBL, usually)
-  if (s?.mode === "land" && s.multimodal && t === "FBL") return form === "short" ? { en: "Multimodal B/L", ru: "Мультимодальный коносамент" } : { en: "Multimodal bill of lading", ru: "Мультимодальный коносамент" };
+  // by road or rail under one bill from origin: whatever form the forwarder issues it on (FIATA's FBL, usually)
+  if (s?.multimodal && t === "FBL") return form === "short" ? { en: "Multimodal B/L", ru: "Мультимодальный коносамент" } : { en: "Multimodal bill of lading", ru: "Мультимодальный коносамент" };
   if (s?.mode === "sea" && s.bulk && t === "BL") return form === "short" ? { en: "Charter party B/L", ru: "Чартерный коносамент" } : { en: "Charter party bill of lading", ru: "Чартерный коносамент" };
   // the bank, having paid under its credit, releases the goods against the importer's trust receipt: that is the document
   // it sends (bank.ts requestName)
@@ -164,7 +164,7 @@ export const questionTexts = (s: Pick<Shipment, "id" | "goods" | "refs" | "mode"
 export const billOn = (s: (Pick<Shipment, "mode" | "billKind"> & { bulk?: true; multimodal?: true }) | null | undefined): Bi =>
   s?.mode === "sea" && s.billKind === "swb" ? { en: "sea waybill", ru: "морская накладная" }
     : s?.mode === "sea" && s.bulk ? { en: "charter party bill of lading", ru: "чартерный коносамент" }
-    : s?.mode === "land" && s.multimodal ? { en: "multimodal bill of lading", ru: "мультимодальный коносамент" } : { en: "bill of lading", ru: "коносамент" };
+    : s?.multimodal ? { en: "multimodal bill of lading", ru: "мультимодальный коносамент" } : { en: "bill of lading", ru: "коносамент" };
 
 /**
  * A company's own papers: kept on its account, never a shipment's documents. A Russian company is in the state register
@@ -259,7 +259,7 @@ export const MODE_CLASS: Record<Mode, { code: string; name: Bi }> = {
 /** How the goods travel, as a route says it: by sea to a port abroad and on by truck under one multimodal bill is "Sea and
  * land", never "Land" alone; the mode at the border, as the declaration states it, stays the file's (MODE). Manual run
  * 8, M119: the supplier's order read "Land from China to Zabaikalsk border". */
-export const travelsBy = (s: { mode: Mode; multimodal?: boolean }): Bi => (s.mode === "land" && s.multimodal ? b("Sea and land", "Море и автотранспорт") : MODE[s.mode]);
+export const travelsBy = (s: { mode: Mode; multimodal?: boolean }): Bi => (!s.multimodal ? MODE[s.mode] : s.mode === "rail" ? b("Sea and rail", "Море и железная дорога") : b("Sea and land", "Море и автотранспорт"));
 /** How the goods travel, as a sentence says it ("by sea"). */
 export const MODE_WAY: Record<Mode, Bi> = { sea: b("by sea", "морем"), air: b("by air", "воздухом"), land: b("by road", "автомобильным транспортом"), rail: b("by rail", "железнодорожным транспортом") };
 /** Who issues the delivery order at arrival, by mode: the line's shipping agent at the port. By air the terminal, a
@@ -394,6 +394,10 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   moscow_rail: { name: post("Moscow railway stations", "Железнодорожные станции Москвы"), customs: post("Moscow railway customs post", "Московский железнодорожный таможенный пост"), mode: "rail", pilot: false, code: "10132150", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
   verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE" },
 };
+/** Where one multimodal bill from origin brings the goods: by sea to a port abroad and on by road to the border post
+ * they enter by, or by sea to an EAEU port and on by rail in customs transit to a station inland (TRADE-FLOWS S9b;
+ * ТК ЕАЭС ст. 143–145; QA WL-08). Never to a seaport or a rail crossing: there the goods arrive on their own document. */
+export const multimodalTo = (mode: Mode, post: string) => mode === "land" || (mode === "rail" && !!POSTS[post]?.inland);
 /** Customs at a post, as every party, list and sentence names it: "Customs at Pogranichny border", "Таможенный пост МАПП Пограничный".
  *  One name per party (manual run 6, M95: "Customs (Pogranichny border)" in the lead over "Customs at Pogranichny border"
  *  in the switch below it, from three namers). */
@@ -687,7 +691,7 @@ export const RULES: Rule[] = [
     optional: b("Under a TIR carnet: the certificate that the vehicle is approved for carriage under customs seal", "При перевозке по книжке МДП: свидетельство о допущении транспортного средства к перевозке под таможенными пломбами") },
   // by rail the СМГС consignment note (or the common CIM/SMGS note), the carrier's on arrival, with the documents the
   // sender attaches to it for customs (СМГС ст. 15, 22)
-  { id: "M-CIM", layer: "mode", type: "CIM", owner: "forwarder", due: "before_arrival", when: { modes: ["rail"] }, active: true,
+  { id: "M-CIM", layer: "mode", type: "CIM", owner: "forwarder", due: "before_arrival", when: { modes: ["rail"], multimodal: false }, active: true,
     source: b("EAEU Customs Code, Art. 89(1)(4): the railway carrier's transport documents on arrival; SMGS, Arts. 15 and 22: the consignment note and the documents the sender attaches to it", "ТК ЕАЭС, ст. 89 п. 1 подп. 4: транспортные (перевозочные) документы железнодорожного перевозчика при прибытии; СМГС, ст. 15 и 22: накладная и документы, которые отправитель прикладывает к ней"),
     note: b("The SMGS consignment note, or the common CIM/SMGS note: the stations of departure and destination, the wagon or container, and the consignee. The invoice, the packing list and the certificates go attached to it", "Накладная СМГС или общая накладная ЦИМ/СМГС: станции отправления и назначения, вагон или контейнер, грузополучатель. К ней прикладываются инвойс, упаковочный лист и сертификаты") },
   // (by road under one multimodal bill from origin: the forwarder issues it, the truck's documents are the road carrier's
@@ -695,6 +699,15 @@ export const RULES: Rule[] = [
   { id: "M-FBL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["land"], multimodal: true }, active: true,
     source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport; at the border the road carrier presents its own documents for the goods (EAEU Customs Code, Art. 89(1)(1))", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта; на границе автоперевозчик представляет свои документы на товары (ТК ЕАЭС, ст. 89 п. 1 подп. 1)"),
     note: b("Issued by the forwarder at origin, covering the sea and road legs to the border. The originals go by courier or through the banks", "Выдается экспедитором в стране отправления и охватывает морское и автомобильное плечо до границы. Оригиналы идут курьером или через банки") },
+  // (by sea to an EAEU port, then by rail in customs transit to a station inland under one bill from origin: the bill
+  // covers both legs, and the goods move on from the port under the transit declaration, the declaration's previous
+  // document; TRADE-FLOWS S9b, QA WL-08)
+  { id: "M-FBL-RAIL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["rail"], multimodal: true }, active: true,
+    source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта"),
+    note: b("Issued by the forwarder at origin, covering the sea leg to the EAEU port and the rail leg on to the station of destination. The originals go by courier or through the banks", "Выдается экспедитором в стране отправления и охватывает морское плечо до порта ЕАЭС и железнодорожное до станции назначения. Оригиналы идут курьером или через банки") },
+  { id: "M-TRANSIT", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "forwarder", due: "before_declaration", when: { modes: ["rail"], multimodal: true }, active: true,
+    source: b("EAEU Customs Code, Art. 105(3): the transit declaration places the goods under customs transit; Arts. 143–145: transit from the customs office of departure to the place of delivery", "ТК ЕАЭС, ст. 105 п. 3: транзитная декларация используется при помещении товаров под таможенную процедуру таможенного транзита; ст. 143–145: транзит от таможенного органа отправления до места доставки"),
+    note: b("Filed at the EAEU port the goods entered by, for the rail leg on to the station of destination. Its registration number is the declaration's previous document", "Подается в порту ЕАЭС, через который ввезены товары, на железнодорожное плечо до станции назначения. Ее регистрационный номер — предшествующий документ декларации") },
   // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
   // collects the goods from the terminal once customs releases them; home.ts)
   { id: "M-DO", layer: "mode", type: "DO", owner: "agent", due: HOME.declaration.againstOrder ? "before_declaration" : "before_release", when: { modes: ["sea"] }, active: true, source: S.order,
@@ -833,7 +846,7 @@ export const transportRow = <I extends { type: DocType; question?: string }>(s: 
   s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type) && !i.question);
 /** The type of that row, by the file's mode, before it is on the checklist or found. */
 export const transportRowType = (s: Pick<Shipment, "mode" | "multimodal">): DocType =>
-  s.mode === "air" ? "AWB" : s.mode === "land" ? (s.multimodal ? "FBL" : "CMR") : s.mode === "rail" ? "CIM" : "BL";
+  s.mode === "air" ? "AWB" : s.multimodal ? "FBL" : s.mode === "land" ? "CMR" : s.mode === "rail" ? "CIM" : "BL";
 /** The type of the transport document itself, as a bank's call or its name has it: the bill's row by sea is filled by a
  * sea waybill where the parties chose one. */
 export const transportDocType = (s: Pick<Shipment, "mode" | "multimodal" | "billKind">): DocType =>
@@ -853,7 +866,7 @@ export const LADING_DOCS: DocType[] = [...SEA_BILLS, "FBL"];
 export const ORIGINALS_BILLS: DocType[] = ["BL", "FBL"];
 /** The file's transport document passes title by endorsement (unless made out straight to a consignee): a bill of lading
  * by sea, not a sea waybill, or the multimodal bill from origin. Before it is in, by what the file asks. */
-export const billOfTitle = (s: Pick<Shipment, "mode" | "multimodal" | "billKind">) => (s.mode === "sea" && s.billKind !== "swb") || (s.mode === "land" && !!s.multimodal);
+export const billOfTitle = (s: Pick<Shipment, "mode" | "multimodal" | "billKind">) => (s.mode === "sea" && s.billKind !== "swb") || !!s.multimodal;
 /** A transport document issued in a set of originals on this file, its sender stating how many (UCP 600 Art. 20(a)(iv)):
  * a bill of title of a kind issued in originals (doc-fields.ts reads the count, submit.tsx asks it, actions.ts keeps
  * it). Before 18 November the reader read it on the paper and house bills, the sending step asked it on the paper bill

@@ -377,8 +377,9 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const means = s.mode === "sea" ? [tr?.vessel, tr?.voyage].filter(Boolean).join(" · ")
     : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? tr?.container ?? "" : [tr?.plate, tr?.trailer].filter(Boolean).join(" / ");
   // the transit declaration the goods came on from where they entered the Union: its own, or by rail to a station inland
-  // the consignment note and the commercial documents that serve as one (ТК ЕАЭС ст. 105)
-  const td = docOf(st, s, "ENTRYDECL") ?? (s.mode === "rail" && POSTS[s.post]?.inland ? tr : undefined);
+  // the consignment note and the commercial documents that serve as one (ТК ЕАЭС ст. 105); under one multimodal bill,
+  // only its own (the bill is no transit declaration, QA WL-08)
+  const td = docOf(st, s, "ENTRYDECL") ?? (s.mode === "rail" && POSTS[s.post]?.inland && !s.multimodal ? tr : undefined);
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
   const pref = est.each.some((x) => x.pref || x.fta);
   // (the totals the declaration states: its items' as filing.ts packedLines reads them, one reading for the header and the

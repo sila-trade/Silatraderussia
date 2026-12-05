@@ -3,7 +3,7 @@ import { billAmending, billDraftOpen, eblActive, eblLive } from "./bills";
 import { versionChanges } from "./doc-words";
 import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
-import { issuesOriginals, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
+import { issuesOriginals, multimodalTo, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
 import { addDays, amendmentWaiting, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, datePlausible, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
 import { listedRowRef } from "./conformity-words";
@@ -1106,8 +1106,9 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(!d.termsCode || placeCheck(d.termsCode) !== null, "place_from_list", "Pick the delivery terms' place in UN/LOCODE's list of places", "Выберите место условий поставки из перечня UN/LOCODE");
   need(!d.billKind || d.mode === "sea", "not_by_sea", "Only a shipment by sea has a bill of lading", "Коносамент бывает только при морской перевозке");
   // bulk on a chartered vessel travels under a charter party bill of lading, on paper (UCP 600 Art. 22)
-  // one multimodal bill from origin: by sea to a port abroad, then by road (UCP 600 Art. 19)
-  need(!d.multimodal || d.mode === "land", "multimodal_road", "A multimodal bill of lading carries the goods by sea to a port abroad and on by road: the file arrives by road", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом: досье прибывает автотранспортом");
+  // one multimodal bill from origin: by sea to a port abroad, then by road; or to an EAEU port, then by rail in transit
+  // to a station inland (UCP 600 Art. 19; QA WL-08)
+  need(!d.multimodal || multimodalTo(d.mode, d.post), "multimodal_road", "A multimodal bill of lading carries the goods by sea and on by road to the border, or by rail to a station inland: the file arrives there", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом до границы или железной дорогой до внутренней станции: досье прибывает туда");
   need(!d.bulk || (d.mode === "sea" && (d.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
   // a telex release surrenders the originals at origin: for a paper bill no bank holds title through
   need(!d.telex || (d.mode === "sea" && (d.billKind ?? "paper") === "paper" && !throughBanks(d)), "telex_banks",
@@ -1159,7 +1160,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     ...((d.etd && homeDay(d.etd) < homeDay(now())) || arrivalCome(d.eta, now()) ? { shippedAtOpening: true as const } : {}),
     ...(d.financing && HOME.financing.includes(d.financing) && importer === a.org && financeable(d) ? { financing: { kind: d.financing, at: now(), by: a.person } } : {}),
     ...(d.bulk && d.mode === "sea" ? { bulk: true as const } : {}),
-    ...(d.multimodal && d.mode === "land" ? { multimodal: true as const } : {}),
+    ...(d.multimodal && multimodalTo(d.mode, d.post) ? { multimodal: true as const } : {}),
     // (by rail to a station inland: the goods came on in customs transit from where they entered the Union, the
     // consignment note serving as the transit declaration, ТК ЕАЭС ст. 105, 143)
     ...(d.mode === "rail" && POSTS[d.post]?.inland ? { transit: true as const } : {}),
@@ -3810,8 +3811,8 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   const rule = incotermOf(s.incoterm).rule as keyof typeof INCOTERM_RULES;
   need(mode === "sea" || !INCOTERM_RULES[rule]?.seaOnly, "terms_by_sea", `Under ${rule} the goods go by sea: correct the delivery terms first`, `По ${rule} товары идут морем: сначала исправьте условия поставки`);
   need(mode === "sea" || s.clearance?.as !== "line", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "Поручить таможенное оформление судоходной линии можно только при морской перевозке");
-  const bulk = c.bulk ?? (mode === "sea" && !!s.bulk), multimodal = c.multimodal ?? (mode === "land" && !!s.multimodal);
-  need(!c.multimodal || mode === "land", "multimodal_road", "A multimodal bill of lading carries the goods by sea to a port abroad and on by road: the file arrives by road", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом: досье прибывает автотранспортом");
+  const bulk = c.bulk ?? (mode === "sea" && !!s.bulk), multimodal = c.multimodal ?? (multimodalTo(mode, post) && !!s.multimodal);
+  need(!c.multimodal || multimodalTo(mode, post), "multimodal_road", "A multimodal bill of lading carries the goods by sea and on by road to the border, or by rail to a station inland: the file arrives there", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом до границы или железной дорогой до внутренней станции: досье прибывает туда");
   need(!bulk || (mode === "sea" && (s.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
   const was = { mode: s.mode, post: s.post, bulk: !!s.bulk, multimodal: !!s.multimodal, way: carriageName(s) };
   if (mode === was.mode && post === was.post && bulk === was.bulk && multimodal === was.multimodal) return;
@@ -3840,6 +3841,8 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   }
   if (bulk) s.bulk = true; else delete s.bulk;
   if (multimodal) s.multimodal = true; else delete s.multimodal;
+  // (by rail to a station inland the goods come on in customs transit, as on opening)
+  if (mode === "rail" && at.inland) s.transit = true;
   const moved = recarry(st, s), goods = retariff(st, s);
   moved.added.push(...goods.added); moved.dropped.push(...goods.dropped);
   // a document the new carriage asks of the agent at arrival goes to it, or to the broker until one is named
@@ -3865,6 +3868,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
 function carriageName(s: Pick<Shipment, "mode" | "bulk" | "multimodal">): Bi {
   if (s.mode === "sea") return s.bulk ? b("In bulk on a chartered vessel", "Навалом на зафрахтованном судне") : b("By sea in containers", "Морем в контейнерах");
   if (s.mode === "air") return b("By air", "Воздухом");
+  if (s.mode === "rail" && !s.multimodal) return b("By rail, under the SMGS consignment note", "Железной дорогой по накладной СМГС");
   return s.multimodal ? b("Under one multimodal bill of lading from origin", "По одному мультимодальному коносаменту от места отправления") : b("By road, under the truck's consignment note", "Автотранспортом по CMR-накладной");
 }
 

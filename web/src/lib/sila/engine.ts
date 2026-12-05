@@ -3081,7 +3081,7 @@ export const originalsHandedIn = (s: Partial<Pick<Shipment, "guarantee">> & { ch
  * and M130, each had its own sea-only test.
  */
 export const paperBills = (s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "billKind" | "originals" | "multimodal">>) =>
-  (s.mode === "sea" || (s.mode === "land" && !!s.multimodal)) && (s.billKind ?? "paper") === "paper" && s.originals?.how !== "telex";
+  (s.mode === "sea" || !!s.multimodal) && (s.billKind ?? "paper") === "paper" && s.originals?.how !== "telex";
 /** Until they are in, there is none to hand in, unless the importer's bank's shipping guarantee stands in. */
 export const billsAwaited = (s: Parameters<typeof billsOut>[0] & Partial<Pick<Shipment, "guarantee">>) => billsOut(s) && !s.guarantee;
 /**
