@@ -48,6 +48,17 @@ describe("a file is done once cancelled or released", () => {
     expect(canDate(file(id), imp)).toBe(true);
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-18T00:00:00.000Z");
     expect(file(id).eta).toBe("2026-11-18T00:00:00.000Z");
+    // ... by the importer, its broker or the carrier's side, from what the carrier or customs says; the supplier abroad
+    // no longer (ТК ЕАЭС ст. 88; QA WL-04, LB-15)
+    const sup = { org: "ningbo", person: Object.values(st.people).find((p) => p.org === "ningbo")!.id };
+    expect(canDate(file(id), sup)).toBe(false);
+    expect(() => COMMANDS.updateDates(st, sup, id, undefined, "2026-10-25T00:00:00.000Z")).toThrow(expect.objectContaining({ code: "arrival_after_filing" }));
+    expect(canDate(file(id), imp)).toBe(true);
+    // before filing, a supplier or a bank doesn't say the goods have come: the arrival they give is still to come
+    file(id).declaration.state = "not_ready";
+    expect(() => COMMANDS.updateDates(st, sup, id, undefined, "2026-10-25T00:00:00.000Z")).toThrow(expect.objectContaining({ code: "arrival_not_yours" }));
+    COMMANDS.updateDates(st, sup, id, undefined, "2026-11-25T00:00:00.000Z");
+    file(id).declaration.state = "filed";
     // a file whose released dates stand
     file(id).declaration.release = { on: AT, by: "p-sokolova", org: "gorizont", at: AT };
     expect(canDate(file(id), imp)).toBe(false);
