@@ -246,6 +246,7 @@ export function entryOut(e: Entered, type?: DocType, payment?: Payment): Entered
       ...l, desc: { en: l.desc.en.trim(), ru: ruOf(l.desc).trim() }, hs: l.hs.replace(/\D/g, ""),
       ...(l.produced ? { produced: iso(l.produced) } : {}), ...(l.expires ? { expires: iso(l.expires) } : {}),
       ...(l.batch ? {} : { batch: undefined }), ...(l.model ? {} : { model: undefined }), ...(l.kind ? {} : { kind: undefined }), ...(l.year ? {} : { year: undefined }),
+      ...(l.abv ? {} : { abv: undefined }), ...(l.hp ? {} : { hp: undefined }), ...(l.excise ? {} : { excise: undefined }),
     }));
     else if (k === "ter") { const t = v as { number: string; tested: string }; if (t.number?.trim() && t.tested) out.ter = { number: t.number.trim(), tested: iso(t.tested) }; }
     else if (k === "covers") {

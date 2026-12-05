@@ -6,6 +6,7 @@ import type { Need } from "./slice";
 import { OPERATOR } from "@core/gov";
 import { TARIFF_DIGITS } from "@core/tariff";
 import { isCountryCode, isCurrencyCode } from "@core/classifiers";
+import { EXCISE_CHOICES, type ExciseChoice } from "@core/regulation/excise";
 
 /** A full code of the home tariff (ТН ВЭД ЕАЭС: 10 digits). */
 const TARIFF_CODE = new RegExp(`^\\d{${TARIFF_DIGITS}}$`);
@@ -46,6 +47,10 @@ const line = z.object({
   origin: country, batch: text(LINE_MAX.batch).optional(), produced: iso.optional(), expires: iso.optional(), model: text(LINE_MAX.model).optional(), maker: text(LINE_MAX.maker).optional(), brand: text(LINE_MAX.brand).optional(), specs: text(LINE_MAX.specs).optional(), estimate: z.literal(true).optional(),
   // a vehicle's year of manufacture, as the invoice gives it (the invoice form asks it of a car's line: the vehicle rules)
   year: z.number().int().min(1900).max(2100).optional(),
+  // excisable goods, as the invoice gives them (payments.ts exciseLine): strength, engine power, which kind of the code's
+  abv: z.number().min(0).max(100).optional(),
+  hp: z.number().min(0).max(5000).optional(),
+  excise: z.enum(Object.keys(EXCISE_CHOICES) as [ExciseChoice, ...ExciseChoice[]]).optional(),
   // the kind of its packages, a UN/ECE Recommendation 21 code
   kind: z.string().regex(/^[A-Z]{2}$/).optional(),
 }).strict();

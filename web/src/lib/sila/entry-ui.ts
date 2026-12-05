@@ -154,6 +154,9 @@ export const ENTRY_UI = {
   whatItCovers: b("What it covers", "На что распространяется"),
   whatItRestsOn: b("What it rests on", "На чем основан"),
   yearOfManufacture: b("Year of manufacture", "Год выпуска"),
+  abv: b("Alcohol by volume, %", "Объемная доля этилового спирта, %"),
+  enginePower: b("Engine power, hp", "Мощность двигателя, л. с."),
+  exciseKind: b("What the goods are for excise", "Вид подакцизного товара"),
   yourAccountNumberOrIban: b("Your account number or IBAN", "Ваш номер счета или IBAN"),
   yourBank: b("Your bank", "Ваш банк"),
 } as const;

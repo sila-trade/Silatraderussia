@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { customsFee, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeOn, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
+import fs from "node:fs";
+import path from "node:path";
+import { customsFee, exciseLine, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeOn, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
+import { EXCISE_KINDS } from "@core/regulation/excise";
 
 // The customs payments besides the duty: import VAT at 22 % (НК РФ ст. 164 п. 3, 425-ФЗ) on the value with the duty, and
 // the customs fee by the declaration's customs value (ПП РФ от 28.11.2024 № 1637, п. 1, from 1 January 2026), each at its
@@ -29,6 +32,8 @@ describe("import VAT", () => {
     // (half a kopeck rounds up, as the declaration's sums do; the duty counts to the kopeck: DR-12)
     expect([5.75, 18.25, 39.75, 41.25].map((x) => importVat(x, 0))).toEqual([1.27, 4.02, 8.75, 9.08]);
     expect(importVat(100, 0.004)).toBe(22);
+    // (the excise is in the base, НК РФ ст. 160 п. 1: DT-11)
+    expect(importVat(1_000_000, 100_000, 0.22, 888_000)).toBe(437_360);
   });
 });
 
@@ -61,6 +66,42 @@ describe("excise and the recycling fee, said where the goods carry them (НК Р
     expect(exciseOn(["9403301100", undefined])).toBeUndefined();
     // (a file with goods of both kinds: due)
     expect(exciseOn(["2202100000", "2204210600"])).toBe("due");
+  });
+
+  it("excise is estimated at ст. 193's rates by the year: the kind the code gives, or the line's, its strength or power; what a line still needs otherwise (DT-11)", () => {
+    const L = (hs: string, qty: number, unit: string, x: Record<string, unknown> = {}) => ({ hs, qty, unit, netKg: 0, ...x });
+    const rub = (r: ReturnType<typeof exciseLine>) => (r && "rub" in r ? r.rub : r);
+    // wine (2204 21): the code leaves wine or fortified wine open, the importer says which; 148 or 165 RUB a litre in 2026, 154 in 2027
+    expect(exciseLine(L("2204210600", 6000, "L"), "2026-12-05")).toEqual({ need: "kind" });
+    expect(rub(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2026-12-05"))).toBe(888_000);
+    expect(rub(exciseLine(L("2204210600", 6000, "L", { excise: "fortified" }), "2026-12-05"))).toBe(990_000);
+    expect(rub(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2027-03-01"))).toBe(924_000);
+    expect(exciseLine(L("2204210600", 6000, "L", { excise: "wine" }), "2029-01-01")).toBeUndefined();
+    // (in bottles, not litres: the quantity in litres is what it still needs)
+    expect(exciseLine(L("2204210600", 8000, "PCE", { excise: "wine" }), "2026-12-05")).toEqual({ need: "litres" });
+    // beer by its strength: 33 RUB a litre to 8.6 %, 62 over; whisky at 40 %: 824 RUB a litre of the alcohol in it; at 15 %: 165 a litre
+    expect(exciseLine(L("2203000100", 1000, "L"), "2026-12-05")).toEqual({ need: "abv" });
+    expect(rub(exciseLine(L("2203000100", 1000, "L", { abv: 5 }), "2026-12-05"))).toBe(33_000);
+    expect(rub(exciseLine(L("2203000100", 1000, "L", { abv: 10 }), "2026-12-05"))).toBe(62_000);
+    expect(rub(exciseLine(L("2208301100", 100, "L", { abv: 40 }), "2026-12-05"))).toBe(32_960);
+    expect(rub(exciseLine(L("2208301100", 100, "L", { abv: 15 }), "2026-12-05"))).toBe(16_500);
+    // a car by its engine's power (249 hp: 1,004 RUB a horsepower); a motorcycle of 150 hp or less carries none
+    expect(exciseLine(L("8703231983", 2, "PCE"), "2026-12-05")).toEqual({ need: "hp" });
+    expect(rub(exciseLine(L("8703231983", 2, "PCE", { hp: 249 }), "2026-12-05"))).toBe(499_992);
+    expect(exciseLine(L("8711400000", 2, "PCE", { hp: 120 }), "2026-12-05")).toBeUndefined();
+    // cigars by the piece, tobacco by the kilogram, e-liquid by the millilitre
+    expect(rub(exciseLine(L("2402100000", 500, "PCE", { excise: "cigars" }), "2026-12-05"))).toBe(175_500);
+    expect(rub(exciseLine(L("2403191000", 0, "KG", { netKg: 10 }), "2026-12-05"))).toBe(51_830);
+    expect(rub(exciseLine(L("2404120000", 2, "L"), "2026-12-05"))).toBe(98_000);
+    // cigarettes (by their maximum retail price) and furniture: none estimated
+    expect(exciseLine(L("2402209000", 1000, "PCE"), "2026-12-05")).toBeUndefined();
+    expect(exciseLine(L("9403301100", 10, "PCE"), "2026-12-05")).toBeUndefined();
+  });
+
+  it("each excise rate is ст. 193 п. 1's as the corpus has it (ru-nk-2.json, the wording from 01.10.2026)", () => {
+    const text = (JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-nk-2.json"), "utf8")).provisions as { id: string; text: { ru: string } }[]).find((p) => p.id === "193")!.text.ru.replace(/(\d) (?=\d{3}\b)/g, "$1");
+    const sub = (n: string) => text.split(/\n(?=\d+(?:\.\d+)?\) )/).find((b) => b.startsWith(`${n}) `)) ?? "";
+    for (const [key, k] of Object.entries(EXCISE_KINDS)) for (const r of k.rates) expect(sub(k.sub), `${key} ${r}`).toMatch(new RegExp(`(- |отношение )${r} рубл`));
   });
 
   it("the recycling fee is due on cars, buses, lorries, road tractors and semi-trailers; not on furniture or farm tractors", () => {

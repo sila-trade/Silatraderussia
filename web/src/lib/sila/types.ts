@@ -1,6 +1,7 @@
 import type { Trigger } from "./regulation/trigger";
 import type { Msg } from "./msg";
 import type { CircularReading } from "./regulation/circular";
+import type { ExciseChoice } from "./regulation/excise";
 import type { Bi } from "../i18n";
 import type { MailKind } from "./mail";
 
@@ -338,6 +339,11 @@ export type Line = {
   /** a vehicle's year of manufacture, as the invoice gives it: its tariff line and whether it may be imported turn on it
    * (the vehicle rules, Art. 2) */
   year?: number;
+  /** excisable goods, as the invoice gives them (НК РФ ст. 193; payments.ts exciseLine): a drink's strength (% vol.), an
+   * engine's power (hp), and which of the kinds its code covers the goods are (regulation/excise.ts EXCISE_CHOICES) */
+  abv?: number;
+  hp?: number;
+  excise?: ExciseChoice;
   /** a stand-in from the codes the importer gave when opening the file: only its code and origin are firm */
   estimate?: true;
   /** a stand-in for a further supplier's goods: the number of that supplier's invoice on the file (its first is 1) */
