@@ -112,17 +112,28 @@ function checkRegistered(slice: Slice, caller: Caller, name: string) {
   if (s && mustRegister(slice.st, s, caller.actor.org)) throw new HttpError(403, slice.st.orgs[caller.actor.org]?.kind === "bank" ? "bank_by_contact" : "register_first");
 }
 
+type Logged = { result: unknown; status: string };
+/** A command already in the log, answered as it was: its result again, or its refusal (nothing runs twice). */
+function answered(r: Logged): Outcome {
+  if (r.status === "refused") { const x = r.result as { code: string; reason: Bi }; throw refusedError(x.code, x.reason); }
+  return { result: r.result, changed: r.status === "changed", orgs: [], shipments: [], mails: [], quiet: true, replay: true };
+}
+
 export async function execute(pool: Pool, caller: Caller, name: CommandName, args: unknown[], key: string, opts: { publicUrl?: string; signature?: string; config?: Config } = {}): Promise<Outcome> {
   const spec = REGISTRY[name]!;
   const cmdId = `${caller.kind === "seat" ? caller.userId : caller.kind === "link" ? `link:${caller.requestId}` : "system"}:${key}`;
-  const seen = await pool.query<{ result: unknown; status: string; changed: { orgs: string[]; shipments: string[] } | null }>("select result, status, changed from commands where id = $1", [cmdId]);
-  if (seen.rows[0]?.status === "refused") { const r = seen.rows[0].result as { code: string; reason: Bi }; throw refusedError(r.code, r.reason); }
-  if (seen.rows[0]) return { result: seen.rows[0].result, changed: seen.rows[0].status === "changed", orgs: [], shipments: [], mails: [], quiet: true, replay: true };
+  const seen = (await pool.query<Logged>("select result, status from commands where id = $1", [cmdId])).rows[0];
+  if (seen) return answered(seen);
 
   for (let attempt = 1; ; attempt++) {
     const started = Date.now();
     try {
       return await tx(pool, async (q) => {
+        // the key taken first: the same command sent again while this one runs waits here, then answers as this one did,
+        // never running twice nor taking a file number (AR-09, DR-04)
+        await q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`command:${cmdId}`]);
+        const done = (await q.query<Logged>("select result, status from commands where id = $1", [cmdId])).rows[0];
+        if (done) return answered(done);
         const slice = new Slice(q);
         await slice.load(spec.need(args as never[], caller.actor, caller.kind === "link" ? caller.shipment : undefined), caller.actor);
         checkActor(slice.st, caller);

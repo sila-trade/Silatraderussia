@@ -101,7 +101,7 @@ if (what === "prepare") {
     await pool.query("drop schema if exists drizzle cascade");
     await pool.query("drop schema public cascade");
     await pool.query("create schema public");
-    const { db } = await connect(loadConfig().DATABASE_URL, "pg", 1);
+    const { db } = await connect(loadConfig().DATABASE_URL, "pg", 2);
     await migrate(db, "pg");
     const t = performance.now();
     const st = grow(scenarioState("demo"), files, people);

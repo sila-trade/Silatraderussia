@@ -2807,6 +2807,7 @@ export const MESSAGES = {
   "countWords.pageRangeWords.1": { en: "{from}–{to} of {total}", ru: "{from}–{to} из {total}", p: { from: "code", to: "code", total: "code" }, moved: true },
   "countWords.matchesForWords.1": { en: "{count} for \"{q}\"", ru: "{count} по запросу «{q}»", p: { count: "msg", q: "code" }, moved: true },
   "countWords.finishedLongAgoWords.1": { en: "{count} finished more than 90 days ago.", ru: "{count} завершено более 90 дней назад.", p: { count: "msg" } },
+  "countWords.changedEarlierWords.1": { en: "{count} changed earlier.", ru: "{count} изменено раньше.", p: { count: "msg" } },
   "countWords.andMoreWords.1": { en: ", and {n} more", ru: ", и еще {n}", p: { n: "code" } },
   "countWords.openOfWords.1": { en: "{open} open of {total}", ru: "Открыто {open} из {total}", p: { open: "code", total: "code" }, moved: true },
   "countWords.quietChecksWords.1": { en: "{count}: nothing found", ru: "{count}: ничего не найдено", p: { count: "msg" } },

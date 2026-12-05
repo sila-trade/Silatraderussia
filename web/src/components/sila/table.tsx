@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { LIVE } from "@/lib/mode";
-import { olderFiles, wantHistory } from "@/lib/live/state";
+import { moreFiles, olderFiles, wantHistory, wantMore } from "@/lib/live/state";
 import { usePages } from "./pages";
 import { Search } from "lucide-react";
 import { fmtDate } from "@/lib/format";
@@ -11,27 +11,29 @@ import type { Me, Shipment, State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { Badge, Card, cx, Empty, Tabs, Td, Th } from "../ui";
 import { FromTo, Progress, ShipSide, rel, useSay } from "./bits";
-import { finishedLongAgoWords } from "@/lib/sila/count-words";
+import { changedEarlierWords, finishedLongAgoWords } from "@/lib/sila/count-words";
 import { L_TABLE_UI } from "@/lib/sila/library-ui";
 import { found } from "./search";
 
 /**
- * The viewer's files finished more than 90 days ago: the state leaves them out until asked for, and this says how many
- * there are and brings them in.
+ * The viewer's files the state leaves out until asked for: those changed earlier than the page it carries (AR-03), a
+ * page more at a time, and those finished more than 90 days ago; this says how many and brings them in.
  */
 export function OlderFiles({ className }: { className?: string }) {
   const say = useSay();
   const [n, setN] = useState(() => (LIVE ? olderFiles() : 0));
+  const [m, setM] = useState(() => (LIVE ? moreFiles() : 0));
   const [busy, setBusy] = useState(false);
-  if (!n) return null;
-  return (
+  if (!n && !m) return null;
+  const show = (words: string, bring: () => Promise<void>) => (
     <p className={cx("text-[12.5px] text-muted", className)}>
-      {say(finishedLongAgoWords(n))}{" "}
-      <button disabled={busy} onClick={() => { setBusy(true); void wantHistory().catch(() => {}).finally(() => { setBusy(false); setN(0); }); }} className="font-medium text-accent-text hover:underline">
+      {words}{" "}
+      <button disabled={busy} onClick={() => { setBusy(true); void bring().catch(() => {}).finally(() => { setBusy(false); setN(olderFiles()); setM(moreFiles()); }); }} className="font-medium text-accent-text hover:underline">
         {busy ? say(L_TABLE_UI.loading) : say(L_TABLE_UI.showThem)}
       </button>
     </p>
   );
+  return m ? show(say(changedEarlierWords(m)), wantMore) : show(say(finishedLongAgoWords(n)), wantHistory);
 }
 
 /**

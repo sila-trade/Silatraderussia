@@ -7,7 +7,10 @@ import { resetEnv } from "@core/env";
 import type { Ws } from "@core/types";
 import { buildApp } from "../src/app";
 import { createSession } from "../src/auth/sessions";
-import { storeBlob } from "../src/core/blobs";
+import { readBlob, storeBlob } from "../src/core/blobs";
+import { filingPdf } from "../src/pdf/filing";
+import { pdfThread } from "../src/pdf/worker";
+import { FX_CBR, setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { execute, type Caller } from "../src/core/execute";
 import { loadScenario } from "../src/core/fixtures";
@@ -116,6 +119,20 @@ describe("the filing package's PDF, made by Sila", () => {
     // the check report and the declaration values, then a page or more for each document the broker holds
     expect(pdf.getPageCount()).toBeGreaterThanOrEqual(2 + filingDocs(held, s).length);
     expect(s.declaration.package).toMatchObject({ report: reportIdOf(s), sha256: sha, pages: pdf.getPageCount() });
+    // made from this file alone, never the broker's every file, and the same as from the whole state (AR-04)
+    const alone = await projection(pool, { kind: "seat", ws: "broker", org: "tpartner", person: "p-orlov" }, { files: ["SF-26-0412"], alone: true });
+    expect(alone.shipments.map((x) => x.id)).toEqual(["SF-26-0412"]);
+    expect(held.shipments.length).toBeGreaterThan(1);
+    const made = async (st: typeof held) => createHash("sha256").update((await filingPdf(st, st.shipments.find((x) => x.id === "SF-26-0412")!, st.orgs.tpartner, (h) => readBlob(pool, h), config.PUBLIC_URL)).bytes).digest("hex");
+    expect(await made(alone)).toBe(await made(held));
+    // drawn on a thread of its own, asking the server for each document's bytes, at the rates the server reads: the same
+    // PDF (DR-09)
+    setRates({ USD: 91.2345, EUR: 99.8765, CNY: 12.3456 }, { date: "2026-12-01", source: FX_CBR });
+    const thread = pdfThread({ SEAL_NAME: config.SEAL_NAME });
+    try {
+      const off = await thread.make({ kind: "filing", st: alone, file: "SF-26-0412" }, (h) => readBlob(pool, h), config.PUBLIC_URL);
+      expect(createHash("sha256").update(off.bytes).digest("hex")).toBe(await made(alone));
+    } finally { await thread.stop(); }
     const again = await get("/api/files/SF-26-0412/package", broker);
     expect(createHash("sha256").update(again.rawPayload).digest("hex")).toBe(sha);
     expect((await get(`/api/verify?q=${sha}`)).json()).toMatchObject({ by: "package", package: { report: reportIdOf(s) } });

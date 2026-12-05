@@ -266,6 +266,15 @@ describe("commands on a slice match the whole state", () => {
     const again = await execute(pool, c, "requestItems", ["SF-26-0412", "ningbo", ["PL"]], "same");
     expect(first.replay).toBeUndefined();
     expect(again.replay).toBe(true);
+    // sent again while the first still runs (a second tab, a retry after a dropped connection): answered as the first,
+    // never "the file changed", and one file opened with one number (AR-09, DR-04, LB-18)
+    const seq = async () => Number((await pool.query<{ n: string }>("select last_value as n from file_seq")).rows[0].n);
+    const before = await seq();
+    const open = { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", codes: ["9403301100"], share: false };
+    const outs = await Promise.all([1, 2, 3, 4, 5].map(() => execute(pool, c, "createShipment", [open], "one-draft")));
+    expect(new Set(outs.map((o) => o.result)).size).toBe(1);
+    expect(outs.filter((o) => o.replay)).toHaveLength(4);
+    expect(await seq()).toBe(before + 1);
   });
   it("the audit log refuses changes", async () => {
     await expect(pool.query("update audit set ws = 'x'")).rejects.toThrow(/append-only/);

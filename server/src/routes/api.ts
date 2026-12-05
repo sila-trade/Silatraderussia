@@ -6,7 +6,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import { lineOf } from "@core/tariff";
 import { keyHolds } from "../auth/apikeys";
-import { hit, hitBy, LIMITS, lookerOf } from "../auth/ratelimit";
+import { hit, hitBy, LIMITS, lookerOf, within } from "../auth/ratelimit";
 import type { Config } from "../config";
 import { execute, HttpError, parseArgs, type Outcome } from "../core/execute";
 import { deleteAccount } from "../auth/account-deletion";
@@ -14,16 +14,14 @@ import { isSigned, REGISTRY } from "../core/registry";
 import { sandboxOn } from "../auth/sandbox";
 import { awaitsVerification, joinLinkOpen, mustRegister } from "@core/policy";
 import { joinToken } from "../auth/join";
-import { briefsSeen, capsOf, deskPosts, lookupFiles, olderFiles, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
+import { briefsSeen, capsOf, deskPosts, lookupFiles, FILES_PAGE, moreFiles, olderFiles, PAGES_MAX, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
 import type { Brief, Doc, Org, Person, Shipment } from "@core/types";
 import { blobStream, keepBytes, readBlob, storeBlob } from "../core/blobs";
-import { bankSetPdf } from "../pdf/bank-set";
-import { filingPdf } from "../pdf/filing";
-import { sealFrom } from "../pdf/seal";
+import { pdfThread } from "../pdf/worker";
 import { reportIdOf } from "@core/filing";
 import { liveLink, seatOpens, sendError, sessionOf, who, type Who } from "../http/caller";
 import { admissible } from "../lib/scan";
-import { forPdf } from "../lib/image";
+import { forPdf, PAGES_PIXELS, pngPixels } from "../lib/image";
 import type { Bus } from "../http/bus";
 import { CHANGED_MAX, changeOf, refreshFor } from "../http/refresh";
 import { KeptReads } from "../http/kept";
@@ -59,7 +57,7 @@ const reading = new Map<string, ReturnType<typeof projectionSince>>();
 export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus: Bus, interop = false) {
   // whole reads kept for a company's desk until it hears of a change (http/kept.ts)
   const kept = new KeptReads(bus);
-  app.addHook("onClose", (_app, done) => { kept.stop(); done(); });
+  app.addHook("onClose", async () => { kept.stop(); await pdfs.stop(); });
   // stopping: the live streams end first (a browser reconnects to the next server), or closing waits on them for ever
   app.addHook("preClose", (done) => { for (const ends of [...streams.values()]) for (const end of [...ends]) end(); done(); });
   // the web build served, read once: the build id every page of it carries (a page compares its own, so one restored
@@ -81,8 +79,9 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   const route = (method: "GET" | "POST", url: string, handler: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>, opts: { bodyLimit?: number } = {}) =>
     app.route({ method, url, ...opts, handler: async (req, reply) => { try { return await handler(req, reply); } catch (e) { return sendError(reply, e); } } });
   const uploader = (w: Who) => (w.kind === "seat" ? `user:${w.session.userId}` : `link:${w.requestId}`);
-  // Sila's seal on the PDFs it makes, when a key and certificate are set (SEAL_KEY, SEAL_CERT); without, unsealed
-  const seal = sealFrom(config);
+  // the PDFs Sila makes from a file's documents, on a thread of their own (DR-09), with Sila's seal when a key and
+  // certificate are set (SEAL_KEY, SEAL_CERT); without, unsealed
+  const pdfs = pdfThread({ SEAL_KEY: config.SEAL_KEY, SEAL_CERT: config.SEAL_CERT, SEAL_PASSPHRASE: config.SEAL_PASSPHRASE, SEAL_NAME: config.SEAL_NAME, TARIFF_FILE: config.TARIFF_FILE });
   /**
    * A PDF Sila makes from many files (a bank set, a filing package): one built at a time, a second request for the
    * same one waiting for it, and none from more than the server can hold at once.
@@ -190,7 +189,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   route("GET", "/api/state", async (req, reply) => {
     const w = await who(pool, config, req);
     const q = z.object({ files: z.string().max(2000).optional(), history: z.enum(["1"]).optional(), only: z.string().max(1000).optional(),
-      since: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,6})?Z$/).optional(), posts: z.string().max(400).optional() }).safeParse(req.query);
+      since: z.string().regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d{1,6})?Z$/).optional(), posts: z.string().max(400).optional(), pages: z.coerce.number().int().min(1).max(PAGES_MAX).optional() }).safeParse(req.query);
     const ids = (x?: string, n = 100) => (x ?? "").split(",").map((y) => y.trim()).filter((y) => /^[A-Za-z0-9-]{1,40}$/.test(y)).slice(0, n);
     const files = ids(q.success ? q.data.files : undefined);
     const history = q.success && q.data.history === "1";
@@ -199,15 +198,22 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const since = only && q.success ? q.data.since : undefined;
     // a customs or agency desk: the posts its desk shows (core projection.ts, deskPosts)
     const posts = q.success && q.data.posts ? q.data.posts.split(",").filter((p) => p === "all" || Object.hasOwn(POSTS, p)) : undefined;
+    // a whole read carries pages of files, a page unless more are asked for (core projection.ts, FILES_PAGE: AR-03)
+    const upTo = only ? undefined : FILES_PAGE * ((q.success && q.data.pages) || 1);
     if (!(await hit(pool, LIMITS.state(uploader(w))))) throw new HttpError(429, "too_many_attempts");
+    // and to the server's work the reads cost, counted once each is done (AR-06)
+    if (!(await within(pool, LIMITS.stateWork(uploader(w))))) throw new HttpError(429, "too_many_attempts");
     // the same read asked again while it runs (several tabs, a burst of changes) waits for the one under way
-    const key = `${uploader(w)}|${files.join(",")}|${history ? 1 : 0}|${only?.join(",") ?? "*"}|${since ?? ""}|${posts?.join(",") ?? ""}`;
-    let run = reading.get(key);
-    if (!run) { run = kept.read(pool, w.viewer, { files, history, only, since, posts }).finally(() => reading.delete(key)); reading.set(key, run); }
+    // (only the same seat's, through the same session or key: one login at two seats reads two states, SEC-24)
+    const key = `${w.kind === "seat" ? (w.key ? `key:${w.key.id}` : `s:${w.session.id}`) : `l:${w.requestId}`}|${JSON.stringify(w.viewer)}|${files.join(",")}|${history ? 1 : 0}|${only?.join(",") ?? "*"}|${since ?? ""}|${posts?.join(",") ?? ""}|${upTo ?? 0}`;
+    let run = reading.get(key), began = 0;
+    if (!run) { began = Date.now(); run = kept.read(pool, w.viewer, { files, history, only, since, posts, upTo }).finally(() => reading.delete(key)); reading.set(key, run); }
     const { st, cursor } = await run;
+    // (charged to the read that ran it, not to those that waited for it)
+    if (began) await hitBy(pool, LIMITS.stateWork(uploader(w)), Math.max(1, Date.now() - began));
     reply.header("cache-control", "no-store");
     return {
-      state: st, viewer: w.viewer, cursor, ...(only ? { only, ...(since ? { caps: capsOf(w.viewer) } : {}) } : { older: history ? 0 : await olderFiles(pool, w.viewer, { posts }) }), sandbox: sandboxOn(config) || undefined, ...(config.EBL === "off" ? { ebl: false } : {}),
+      state: st, viewer: w.viewer, cursor, ...(only ? { only, ...(since ? { caps: capsOf(w.viewer) } : {}) } : { older: history ? 0 : await olderFiles(pool, w.viewer, { posts }), more: await moreFiles(pool, w.viewer, { history, posts, upTo }) }), sandbox: sandboxOn(config) || undefined, ...(config.EBL === "off" ? { ebl: false } : {}),
       // a customs or agency desk: the posts read ("all": every one), and the open files at each, for its location picker
       ...(!only && w.viewer.kind === "seat" && (w.viewer.ws === "customs" || w.viewer.ws === "agency")
         ? { posts: deskPosts(w.viewer, { posts }) ?? "all", postCounts: await postCounts(pool, w.viewer) } : {}),
@@ -465,15 +471,22 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     held += total;
     try {
       const pdf = await PDFDocument.create();
-      for (const sha of b.data.pages) {
+      const files: { sha: string; bytes: Buffer; mime: string }[] = [];
+      for (const sha of new Set(b.data.pages)) {
         const f = await readBlob(pool, sha);
         if (!f) throw new HttpError(422, "unknown_file");
-        // a photo as a page carries it: a large PNG shrunk first, line by line, never decoded whole (lib/image.ts)
+        files.push({ sha, ...f });
+      }
+      // their pixels, from their headers, before any is decoded (SEC-21)
+      if (pngPixels(b.data.pages.map((sha) => files.find((f) => f.sha === sha)!)) > PAGES_PIXELS) throw new HttpError(413, "too_large", "The photos are too large together. Save them as JPEG, or smaller.");
+      for (const sha of b.data.pages) {
+        const f = files.find((x) => x.sha === sha)!;
+        // a photo as a page carries it: a PNG made a JPEG first, line by line, never decoded whole (lib/image.ts)
         const pic = await forPdf(f.bytes, f.mime).catch(() => null);
         if (!pic) throw new HttpError(422, "image_too_large", "This photo is too large to take. Save it as a JPEG, or smaller.");
         // (a copy of its own: pdf-lib reads a JPEG from the start of its memory, and Node keeps a small file inside a shared one)
         const own = new Uint8Array(pic.bytes);
-        const img = await (pic.mime === "image/png" ? pdf.embedPng(own) : pdf.embedJpg(own)).catch(() => {
+        const img = await pdf.embedJpg(own).catch(() => {
           throw new HttpError(422, "unreadable_image", "A photo can't be read as an image. Take it again, or upload it as it is.");
         });
         const h = (img.height * 595) / img.width;
@@ -518,14 +531,14 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     if (!/^[A-Za-z0-9-]{1,60}$/.test(id)) throw new HttpError(404, "not_found");
     const at = (await pool.query<{ shipment: string }>("select shipment from bank_sets where id = $1", [id])).rows[0];
     if (!at) throw new HttpError(404, "not_found");
-    const mine = (await projection(pool, w.viewer as Viewer, { files: [at.shipment] })).bankSets?.find((x) => x.id === id);
+    const mine = (await projection(pool, w.viewer as Viewer, { files: [at.shipment], alone: true })).bankSets?.find((x) => x.id === id);
     if (!mine) throw new HttpError(404, "not_found");
     let sha = mine.pdf?.sha256;
     if (!sha) sha = await building(`set:${id}`, async () => {
-      const all = await projection(pool, { kind: "seat", ws: "admin", org: OPERATOR, person: "system" }, { files: [at.shipment] });
+      const all = await projection(pool, { kind: "seat", ws: "admin", org: OPERATOR, person: "system" }, { files: [at.shipment], alone: true });
       const set = all.bankSets!.find((x) => x.id === id)!;
       await joinable(set.docs);
-      const made = await bankSetPdf(all, set, (h) => readBlob(pool, h), config.PUBLIC_URL, seal);
+      const made = await pdfs.make({ kind: "set", st: all, set: set.id }, (h) => readBlob(pool, h), config.PUBLIC_URL);
       const buf = Buffer.from(made.bytes);
       const h = createHash("sha256").update(buf).digest("hex");
       await storeBlob(pool, h, buf, "application/pdf", OPERATOR);
@@ -544,17 +557,17 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const id = (req.params as { id: string }).id;
     if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) throw new HttpError(404, "not_found");
     const v = w.viewer as Viewer;
-    const seen = (await projection(pool, v, { files: [id] })).shipments.find((x) => x.id === id);
+    const seen = (await projection(pool, v, { files: [id], alone: true })).shipments.find((x) => x.id === id);
     const admin = v.kind === "seat" && v.ws === "admin";
     if (!seen?.broker || !(admin || (v.kind === "seat" && v.ws === "broker" && v.org === seen.broker))) throw new HttpError(404, "not_found");
-    const held = await projection(pool, { kind: "seat", ws: "broker", org: seen.broker, person: v.kind === "seat" && !admin ? v.person : "system" }, { files: [id] });
+    const held = await projection(pool, { kind: "seat", ws: "broker", org: seen.broker, person: v.kind === "seat" && !admin ? v.person : "system" }, { files: [id], alone: true });
     const s = held.shipments.find((x) => x.id === id)!;
     const report = reportIdOf(s);
     const pkg = declarationOf(s).package;
     let sha = pkg?.report === report ? pkg.sha256 : undefined;
     if (!sha) sha = await building(`pkg:${id}:${report}`, async () => {
       await joinable(s.docs);
-      const made = await filingPdf(held, s, held.orgs[s.broker!], (h) => readBlob(pool, h), config.PUBLIC_URL, seal);
+      const made = await pdfs.make({ kind: "filing", st: held, file: s.id }, (h) => readBlob(pool, h), config.PUBLIC_URL);
       const buf = Buffer.from(made.bytes);
       const h = createHash("sha256").update(buf).digest("hex");
       await storeBlob(pool, h, buf, "application/pdf", OPERATOR);

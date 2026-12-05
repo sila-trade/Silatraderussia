@@ -48,6 +48,9 @@ export const LIMITS = {
   commandBytes: (who: string): Limit => ({ key: `cmdb:${who}`, max: 50 * 1024 * 1024, windowSeconds: 3600 }),
   /** state reads, per person or link (a screen reads it as it opens and when something it shows changes) */
   state: (who: string): Limit => ({ key: `state:${who}`, max: 600, windowSeconds: 300 }),
+  /** the server's work those reads cost, in milliseconds, per person or link: a minute of it in five (AR-06; a read of a
+   * large company's every file is seconds, a usual one a fraction of one) */
+  stateWork: (who: string): Limit => ({ key: `statework:${who}`, max: 60_000, windowSeconds: 300 }),
   /** signings started, per person or link */
   signBegin: (who: string): Limit => ({ key: `signbegin:${who}`, max: 60, windowSeconds: 900 }),
   /** changes to one file's dates */

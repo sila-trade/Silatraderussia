@@ -10,7 +10,7 @@ import type { ChecklistItem, Shipment, State } from "@core/types";
 import { planFor } from "@core/plan";
 import { askedBrief, goodsSeen, viewFor } from "@core/view";
 import { goodsName, lineOf } from "@core/tariff";
-import { keyFor } from "../../web/src/lib/live/keys";
+import { keyFor, pinKey } from "../../web/src/lib/live/keys";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
 // The by-hand run on Test after batch AD, run D (10 Nov, SF-26-01229: reservoirs from Saudi Arabia by road through
@@ -144,6 +144,11 @@ describe("run D", () => {
     expect(keyFor("createShipment", args, 10_000)).not.toBe(b);
     // the same act with other details is another act
     expect(keyFor("createShipment", [{ ...args[0], codes: ["3925909999"] }], 10_500)).not.toBe(keyFor("createShipment", args, 10_400));
+    // a draft's own key (the same in every tab holding the draft) goes with its open, once (LB-18)
+    pinKey("createShipment", "draft-one");
+    expect(keyFor("inviteOrg", ["Qassim"], 20_000)).not.toBe("draft-one");
+    expect(keyFor("createShipment", [{ ...args[0], exporter: "o-2" }], 20_100)).toBe("draft-one");
+    expect(keyFor("createShipment", args, 30_000)).not.toBe("draft-one");
   });
 
   it("a file claiming the tariff preference names its document of origin the certificate on form A everywhere, until another form is sent (D337)", () => {

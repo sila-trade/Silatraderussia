@@ -972,10 +972,11 @@ export function papersToAccounts(st: State, _a: Actor): number {
  * what its lines now call for is asked of whoever owes it, what they no longer do leaves the file, and the checks read
  * the new version. Returns how many files it changed.
  */
-export function retariffFiles(st: State, _a: Actor): number {
+export function retariffFiles(st: State, _a: Actor, page?: string[]): number {
   let n = 0;
   for (const s of st.shipments) {
-    if (isClosed(s) || isDeclared(s)) continue;
+    // (a page of files: only those; the files beside them were loaded to read: AR-05)
+    if (isClosed(s) || isDeclared(s) || (page && !page.includes(s.id))) continue;
     const was = JSON.stringify(s.checklist.map((i) => [i.key, i.state]));
     applyTariff(st, s);
     agenciesLeft(st, s);
@@ -991,10 +992,10 @@ const canon = (x: unknown) => JSON.stringify(x, (_k, v) => (v && typeof v === "o
  * Sila's checks on every live file run again, as the rules read now: after a release changes a rule or how it is worded,
  * a file nobody has touched since shows what the rules say today. Returns how many files changed.
  */
-export function recheckFiles(st: State, _a: Actor): number {
+export function recheckFiles(st: State, _a: Actor, page?: string[]): number {
   let n = 0;
   for (const s of st.shipments) {
-    if (isDone(s)) continue;
+    if (isDone(s) || (page && !page.includes(s.id))) continue;
     const was = JSON.parse(JSON.stringify({ checks: s.checks, checklist: s.checklist })) as Pick<Shipment, "checks" | "checklist">;
     // only the checks: a restart never asks anyone for anything or e-mails anyone (whoever's turn it is acts)
     recheck(st, s);

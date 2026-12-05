@@ -16,7 +16,8 @@ import { citeText } from "@/lib/sila/law";
 import { buyerCarries } from "@/lib/sila/incoterms";
 import { currencies } from "@/lib/sila/tariff";
 import { useMe } from "@/lib/sila/me";
-import { clearDraft, loadDraft, saveDraft } from "@/lib/drafts";
+import { clearDraft, draftKey, loadDraft, saveDraft } from "@/lib/drafts";
+import { pinKey } from "@/lib/live/keys";
 import { appointBroker, appointBrokerByEmail, createShipment, inviteOrg } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
 import { emptyForm, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
@@ -59,6 +60,8 @@ function Wizard() {
   const router = useRouter();
   const [saved] = useState(() => (me ? loadDraft<Form>(me.org.id) : null));
   const opening = useRef(false);
+  // the key the file opens with, the draft's: the same draft open in another tab opens the same file (LB-18)
+  const [opensWith, setOpensWith] = useState(() => (me ? draftKey(me.org.id) : ""));
   const [busy, setBusy] = useState(false);
   const [resumed, setResumed] = useState(!!saved);
   const [step, setStep] = useState(saved?.step ?? 0);
@@ -116,6 +119,7 @@ function Wizard() {
     const to = appointing ? undefined : broker || (mailedYours ? onSila : "") || undefined;
     // the goods' lines stand in for the invoice's until the supplier sends it; their name and kind come from the tariff
     clearDraft(me.org.id);
+    pinKey("createShipment", opensWith);
     const id = await createShipment(me.actor, {
       mode: mode!, country, from: leaves || undefined, post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
       // (the rule alone: the place follows from it as the file opens, catalog.ts openingPlace)
@@ -138,7 +142,7 @@ function Wizard() {
       ...(arranging ? { clearance: { as: arranging, ...(arranging === "supplier" ? {} : { org: clrPick === "__fwd" ? forwarder! : clrPick === "__new" ? { name: f.clrName!.trim(), email: f.clrEmail!.trim(), country: f.clrCountry! } : clrPick }) } } : {}),
     });
     // (not opened: the draft is kept, to try again)
-    if (!id) { saveDraft(me.org.id, { f, step }); return; }
+    if (!id) { saveDraft(me.org.id, { f, step }); setOpensWith(draftKey(me.org.id, true)); return; }
     if (appointing?.email) await appointBrokerByEmail(me.actor, appointing.email, appointing.share, id);
     else if (appointing?.broker) await appointBroker(me.actor, appointing.broker, appointing.share, id);
     clearDraft(me.org.id);
@@ -223,7 +227,7 @@ function Wizard() {
           // what is already chosen, so the draft picked up is the one meant
           return say(wizardWords.carryingOn({ supplier: supplierBi, goods: f.codes.length ? goods : undefined, way: mode ? MODE_WAY[mode] : undefined, terms: incoterm || undefined, payment: payBi }));
         })()}{" "}
-          <button onClick={() => { clearDraft(me.org.id); setF(emptyForm()); setStep(0); setResumed(false); }} className="font-medium text-accent-text hover:underline">{say(WIZARD_UI.startOver)}</button></p>
+          <button onClick={() => { clearDraft(me.org.id); setOpensWith(draftKey(me.org.id, true)); setF(emptyForm()); setStep(0); setResumed(false); }} className="font-medium text-accent-text hover:underline">{say(WIZARD_UI.startOver)}</button></p>
       )}
 
       <ol className={cx("mb-5 grid gap-1.5 sm:gap-2", keys.length === 4 ? "grid-cols-4" : "grid-cols-5")} aria-label={say(WIZARD_UI.steps)}>

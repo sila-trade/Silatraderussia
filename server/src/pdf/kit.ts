@@ -35,12 +35,15 @@ export const WORDS = { L: say, tx: (en: string, ru?: string) => (HOME.language =
 /** Latin letters a font lacks with no accent to drop: written as the letter they stand for. */
 const BARE: Record<string, string> = { "ı": "i", "Ł": "L", "ł": "l", "Đ": "D", "đ": "d", "Ħ": "H", "ħ": "h", "ŀ": "l", "Ŀ": "L", "ĸ": "k", "ŉ": "n", "Ŋ": "N", "ŋ": "n", "Ŧ": "T", "ŧ": "t" };
 
+const CHARSETS = new WeakMap<PDFFont, Set<number>>();
 /**
  * The text as the embedded fonts can draw it. A letter they lack is written as its plain letter, as bank messages carry
  * such names (SWIFT's character set): "Sanayi A.S.", never "A.?."; what has no letter they hold becomes "?".
  */
 export function plain(f: PDFFont, x: string) {
-  const ok = new Set(f.getCharacterSet());
+  // (a font's letters read once, not for every line drawn: DR-09)
+  const ok = CHARSETS.get(f) ?? new Set(f.getCharacterSet());
+  CHARSETS.set(f, ok);
   const t = x.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/→/g, "->").replace(/ /g, " ");
   const fits = (c: string) => [...c].every((y) => ok.has(y.codePointAt(0)!));
   return [...t].map((c) => {
@@ -132,7 +135,7 @@ export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Do
     try {
       // (a copy of its own: pdf-lib reads a JPEG from the start of its memory, and Node keeps a small file inside a shared one)
       const own = new Uint8Array(pic.bytes);
-      const img = pic.mime === "image/png" ? await out.embedPng(own) : await out.embedJpg(own);
+      const img = await out.embedJpg(own);
       const page = out.addPage([A4.w, A4.h]);
       const scale = Math.min((A4.w - 2 * M) / img.width, (A4.h - 2 * M) / img.height, 1);
       page.drawImage(img, { x: (A4.w - img.width * scale) / 2, y: (A4.h - img.height * scale) / 2, width: img.width * scale, height: img.height * scale });

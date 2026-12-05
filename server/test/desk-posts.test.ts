@@ -8,7 +8,7 @@ import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { execute, type Caller } from "../src/core/execute";
 import { loadScenario } from "../src/core/fixtures";
-import { lookupFiles, postCounts, projection, type Viewer } from "../src/core/projection";
+import { lookupFiles, moreFiles, postCounts, projection, type Viewer } from "../src/core/projection";
 import { fillAgenciesLive } from "../src/ops/columns";
 import { freshDb } from "./db";
 import { deltaHolds } from "./delta";
@@ -69,6 +69,19 @@ describe("a desk read by its posts", () => {
     // (the files themselves read as the pre-arrival desk reads them)
     const own = (await projection(pool, petrov)).shipments;
     expect(own).toEqual(every.shipments.filter((s) => s.post === "spb"));
+  });
+
+  it("the pre-arrival desk reads the post it picks; any read a page of files, those changed last, asked ones besides (AR-03, PP-08)", async () => {
+    const ivanova = officer("p-ivanova");
+    expect(ids(await projection(pool, ivanova, { posts: ["airport"] }))).toEqual(at(every, "airport"));
+    expect(ids(await projection(pool, ivanova, { posts: ["all"] }))).toEqual(ids(every));
+    // (a page of 3 here: the demo has fewer files than a page)
+    const last = (await pool.query<{ id: string }>("select id from shipments where id = any($1) order by updated_at desc, id limit 3", [ids(every)])).rows.map((r) => r.id);
+    const first = every.shipments.find((s) => !last.includes(s.id))!.id;
+    expect(ids(await projection(pool, ivanova, { upTo: 3 }))).toEqual([...last].sort());
+    expect(ids(await projection(pool, ivanova, { upTo: 3, files: [first] }))).toEqual([...last, first].sort());
+    expect(await moreFiles(pool, ivanova, { upTo: 3 })).toBe(every.shipments.length - 3);
+    expect(await moreFiles(pool, ivanova, { upTo: every.shipments.length })).toBe(0);
   });
 
   it("counts each post's open files as customs' desk and each agency's desk count them", async () => {

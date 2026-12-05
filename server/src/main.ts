@@ -73,12 +73,6 @@ await installCountryRisk(pool);
   const n = r.added.length + r.changed.length + r.retired.length;
   if (n) console.log(`document rules ${r.release.slice(0, 12)} published: ${r.added.length} added, ${r.changed.length} updated, ${r.retired.length} retired`);
 }
-// a new version of the tariff reaches the files not yet declared, under the rules just published: what their lines now
-// call for is asked of whoever owes it, what they no longer do leaves them
-if (tariff.imported) {
-  const n = await retariffOpenFiles(pool, tariff.id);
-  if (n) console.log(`tariff version ${tariff.id} reached ${n} open file${n === 1 ? "" : "s"}`);
-}
 // the company papers are the account's: files still being prepared that listed them as shipment documents lose them
 {
   const n = await movePapersToAccounts(pool);
@@ -88,11 +82,6 @@ if (tariff.imported) {
 {
   const n = await fillAgenciesLive(pool);
   if (n) console.log(`the agencies still acting on ${n} file${n === 1 ? "" : "s"} written`);
-}
-// every live file's checks as this release's rules read them
-{
-  const n = await recheckOpenFiles(pool);
-  if (n) console.log(`checks updated on ${n} file${n === 1 ? "" : "s"}`);
 }
 
 const bus = new Bus();
@@ -116,6 +105,21 @@ let sending: Promise<void> = Promise.resolve();
 if (config.ROLE !== "worker") await app.listen({ port: config.PORT, host: config.HOST });
 
 if (config.ROLE !== "web") {
+  // once serving, in the background, a page of files at a time (AR-05, PP-09): a new version of the tariff reaches the
+  // files not yet declared, under the rules just published (what their lines now call for is asked of whoever owes it,
+  // what they no longer do leaves them); then every live file's checks as this release's rules read them
+  // (shortcut: a tariff version whose pages a stop cut short reaches the rest with the next version; a restart then
+  // should run it again for the active version if that matters)
+  void (async () => {
+    try {
+      if (tariff.imported) {
+        const n = await retariffOpenFiles(pool, tariff.id, undefined, () => stopping);
+        if (n) log.info(`tariff version ${tariff.id} reached ${n} open file${n === 1 ? "" : "s"}`);
+      }
+      const n = await recheckOpenFiles(pool, undefined, () => stopping);
+      if (n) log.info(`checks updated on ${n} file${n === 1 ? "" : "s"}`);
+    } catch (e) { log.error({ err: (e as Error).message }, "rechecking live files"); }
+  })();
   // files kept before files were encrypted, encrypted now, a few at a time while Sila serves (core/blobs.ts)
   void (async () => {
     let n = 0, k;
