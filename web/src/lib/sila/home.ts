@@ -32,6 +32,21 @@ export const HOME: { country: string; language: "en" | "ru"; city: Bi; timeZone:
   tariff: { file: "ru-tariff.json", digits: 10, name: { en: "the EAEU's tariff (TN VED)", ru: "ТН ВЭД ЕАЭС" } },
 };
 
+/**
+ * The production calendar, by year: the public holidays and the days off moved onto weekdays (`off`), and the weekend
+ * days worked in exchange (`on`), as the Labour Code (ТК РФ ст. 112) and the Government's decree for the year set them,
+ * with that decree (`source`). Empty until the decrees are in the corpus (QA CF-01: needs source): a year without its
+ * calendar counts the weekend alone.
+ */
+export const CALENDAR: Record<string, { off: string[]; on: string[]; source: string }> = {};
+/** Whether banks and offices here are closed on a day (YYYY-MM-DD): a day off in its year's calendar, else its weekend;
+ * a weekend day worked in exchange is open. */
+export function closedOn(day: string): boolean {
+  const year = CALENDAR[day.slice(0, 4)];
+  if (year?.on.includes(day)) return false;
+  return !!year?.off.includes(day) || HOME.weekend.includes(new Date(`${day}T00:00:00Z`).getUTCDay());
+}
+
 /** Sila's own address, for what only its team does: a bank's account, a suspended company. */
 export const CONTACT = "team@sila.example";
 

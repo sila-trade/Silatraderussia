@@ -6,7 +6,7 @@ import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type 
 import { fmtDate, fmtMoney, homeDay, homeDays } from "../format";
 import { nowIso } from "./env";
 import { PERIODS } from "./periods";
-import { HOME } from "./home";
+import { closedOn } from "./home";
 import { byHand, titleNext, type TitleStep } from "./parties";
 import { collectingAnswer, releasedToImporter } from "./money";
 
@@ -57,11 +57,10 @@ export const eucp = (st: Pick<State, "docs">, s: Shipment) => /^EUCP/i.test(cred
 /** The most an invoice under the credit may be for: its amount, plus its tolerance (UCP 600 Art. 30 a). */
 export const creditCeiling = (k: Pick<Credit, "amount" | "tolerance">) => (k.amount === undefined ? undefined : k.amount * (1 + k.tolerance / 100));
 
-/** A day `n` banking days after `iso`, counting the day after it, skipping the deployment's weekend (home.ts). */
+/** A day `n` banking days after `iso`, counting the day after it, skipping the days the deployment's banks close (home.ts). */
 export function addBankingDays(iso: string, n: number): string {
   let t = new Date(iso).getTime(), left = n;
-  const dow = (x: number) => new Date(new Date(x).toLocaleString("en-US", { timeZone: HOME.timeZone })).getDay();
-  while (left > 0) { t += DAY; if (!HOME.weekend.includes(dow(t))) left--; }
+  while (left > 0) { t += DAY; if (!closedOn(homeDay(new Date(t).toISOString()))) left--; }
   return new Date(t).toISOString();
 }
 /**
@@ -233,11 +232,10 @@ export function presentBy(st: Pick<State, "docs">, s: Shipment): string | undefi
   // bank's week isn't Sila's to know
   return last && !k.availableWith?.trim() ? bankOpenFrom(last) : last;
 }
-/** The day itself, or the first banking day after it where it falls on the deployment's weekend (home.ts). */
+/** The day itself, or the first banking day after it where the deployment's banks close on it (home.ts). */
 export function bankOpenFrom(iso: string): string {
-  const dow = (x: number) => new Date(new Date(x).toLocaleString("en-US", { timeZone: HOME.timeZone })).getDay();
   let t = new Date(iso).getTime();
-  while (HOME.weekend.includes(dow(t))) t += DAY;
+  while (closedOn(homeDay(new Date(t).toISOString()))) t += DAY;
   return new Date(t).toISOString();
 }
 
