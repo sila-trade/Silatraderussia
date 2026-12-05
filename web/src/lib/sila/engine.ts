@@ -14,7 +14,7 @@ import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtDate, fmtMoney, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
 import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, INSTRUMENT, isFoodBy, numbersOf } from "./law";
-import { FTA_PROOF } from "./regulation/fta";
+import { FTA_PROOF, type FtaProof } from "./regulation/fta";
 import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, namesCountry, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
@@ -755,7 +755,7 @@ export const uncertifiedInvoices = (st: Pick<State, "docs">, s: Shipment) =>
  * answers it already. Before the declaration only. Returns what changed.
  */
 export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
-  const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[] };
+  const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[], under: [] as ChecklistItem[], over: [] as ChecklistItem[] };
   if (isClosed(s)) return out;
   const unsaid = uncertifiedInvoices(st, s);
   if (unsaid.length) s.invoiceUncertified = true; else delete s.invoiceUncertified;
@@ -772,6 +772,20 @@ export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
     const add: ChecklistItem = { ...base, owner: inv.owner, ...(n ? { key: `${base.key}-${n}`, label: partLabel(s, DOC.COO.name, n, inv.owner), part: n, ...(inv.dueAt ? { dueAt: inv.dueAt } : {}) } : {}) };
     s.checklist.push(add);
     out.added.push(add);
+  }
+  // (a consignment under a free trade agreement within the value it takes no proof of origin on: the agreement's
+  // certificate comes off while unsent, and back once the invoice is over it; QA DOP-06)
+  const cc = s.origin.country, ftaRule = cc && FTA_PROOF[cc]?.none ? rules.find((x) => x.id === `O-COO-${cc}`) : undefined;
+  if (ftaRule) {
+    const it = s.checklist.find((i) => i.type === "COO" && !i.part && !i.question && !isAsk(i));
+    if (it && it.rule === ftaRule.id && it.addedBy === "rules" && it.state === "to_submit" && !it.doc && !it.held && noProofNeeded(st, s, cc!)) {
+      s.checklist = s.checklist.filter((i) => i !== it);
+      out.under.push(it);
+    } else if (!it && !noProofNeeded(st, s, cc!) && ruleApplies(ftaRule, s) && wanted(ftaRule, s)) {
+      const add = itemFor(ftaRule, s);
+      s.checklist.push(add);
+      out.over.push(add);
+    }
   }
   return out;
 }
@@ -2458,14 +2472,15 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
     // in the partner's country, within 12 months, the goods straight from it
     const form = deal.certificate, decl = proof.declaration;
     rule = [...proof.cite.proof, ...proof.cite.rates];
+    const none = !coo ? noProofNeeded(st, s, country) : undefined;
     const part = lines.filter((l) => ftaRate(deal, l.hs, Number(by.slice(0, 4))).part);
     proofs.push({ key: "listed", cite: proof.cite.rates,
       need: renderBi(msg("origin.ftaListedNeed", { law: { text: INSTRUMENT[deal.law]?.short ?? b(deal.law) } })),
       ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
         : { state: "ok" as const }) });
-    proofs.push({ key: "form", cite: [...proof.cite.proof, ...(proof.cite.declaration ?? [])],
+    proofs.push({ key: "form", cite: [...proof.cite.proof, ...(proof.cite.declaration ?? []), ...(none ? proof.cite.none ?? [] : [])],
       need: renderBi(msg("origin.ftaFormNeed", { form: { code: form }, declaration: { key: !decl ? "none" : decl === "approved" ? "approved" : "upTo" }, amount: { n: decl && decl !== "approved" ? decl.upTo : 0 }, currency: { key: decl && decl !== "approved" ? decl.currency : "EUR" } })),
-      ...(!coo ? { state: "missing" as const }
+      ...(!coo ? (none ? { state: "ok" as const, detail: renderBi(msg("origin.ftaNoneUpTo", { amount: { n: none.amount }, currency: { key: none.currency } })) } : { state: "missing" as const })
         : coo.form === "agreement" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
         : coo.form === "declaration" ? (!decl ? { state: "fails" as const, detail: renderBi(msg("origin.ftaNoDeclaration", { number: { code: `${coo.number}` }, form: { code: form } })) }
           // (an approved exporter's: whether its exporter is one, and the system in place, is customs' to see)
@@ -2525,7 +2540,19 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   const agreement = deal ? INSTRUMENT[deal.agreement]?.short ?? b(deal.agreement) : undefined;
   return { country, group, deal: deal ? { agreement: deal.agreement, law: deal.law, certificate: deal.certificate, name: agreement! } : undefined, lines, goods, stake, producer, proofs, rule,
     problems: bad.map(said), cautions: unsure.map(said),
-    state: !coo ? ("pending" as const) : bad.length ? ("fail" as const) : unsure.length ? ("warn" as const) : ("pass" as const) };
+    state: !coo && !proofs.some((p) => p.key === "form" && p.state === "ok") ? ("pending" as const) : bad.length ? ("fail" as const) : unsure.length ? ("warn" as const) : ("pass" as const) };
+}
+
+/**
+ * Whether a consignment of a country's goods under its free trade agreement is within the value the agreement takes no
+ * proof of origin on (regulation/fta.ts `none`): the invoice's value stands in for the customs value until the
+ * declaration states it (QA DOP-06).
+ */
+export function noProofNeeded(st: Pick<State, "docs">, s: Shipment, country: string): FtaProof["none"] {
+  const none = FTA_PROOF[country]?.none, inv = docOf(st, s, "INV");
+  if (!none || !inv) return undefined;
+  const v = toRub(inv.total ?? (inv.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0), inv.lines ? invoiceCurrency(st, s) : s.currency) / toRub(1, none.currency);
+  return Number.isFinite(v) && v <= none.amount ? none : undefined;
 }
 
 /**

@@ -106,7 +106,9 @@ export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []
   for (const it of packed.added) on(it, packingListOwed(st, s, it.part) ?? b(""));
   for (const it of origin.dropped) off(it, b("the invoice gives each line's origin", "в инвойсе для каждой позиции указано происхождение"));
   for (const it of origin.added) on(it, b("The invoice doesn't give each line's origin (EAEU Customs Code, Arts. 108, 314)", "В инвойсе не указано происхождение каждой позиции (ТК ЕАЭС, ст. 108, 314)"));
-  return { added: [...packed.added, ...origin.added], dropped: [...packed.dropped, ...origin.dropped] };
+  for (const it of origin.under) off(it, renderBi(msg("origin.ftaUnder")));
+  for (const it of origin.over) on(it, renderBi(msg("origin.ftaOver")));
+  return { added: [...packed.added, ...origin.added, ...origin.over], dropped: [...packed.dropped, ...origin.dropped, ...origin.under] };
 }
 
 /** The approvals the goods' tariff lines call for (retariff), as applyTariff takes them. */

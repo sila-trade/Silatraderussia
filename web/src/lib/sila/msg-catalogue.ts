@@ -125,6 +125,13 @@ export const MESSAGES = {
     ru: "Сертификат формы {form}{declaration, select, upTo {, а для партии стоимостью не более {amount} {currency, select, USD {долларов США} other {евро}} — декларация о происхождении товара производителя или экспортера} approved {, либо декларация о происхождении товара уполномоченного экспортера, после того как Стороны введут эту систему} other {}}",
     p: { form: "code", declaration: "key", amount: "n", currency: "key" },
   },
+  "origin.ftaNoneUpTo": {
+    en: "None needed: the consignment's value is no more than {currency, select, USD {USD} other {EUR}} {amount}, unless it is one of several split to stay within it",
+    ru: "Не требуется: стоимость партии не более {amount} {currency, select, USD {долларов США} other {евро}}, если партия не разделена, чтобы уложиться в этот порог",
+    p: { amount: "n", currency: "key" },
+  },
+  "origin.ftaUnder": { en: "the consignment's value is within what the agreement takes no proof of origin on", ru: "стоимость партии в пределах, при которых соглашение не требует документа о происхождении" },
+  "origin.ftaOver": { en: "The consignment's value is over what the agreement takes no proof of origin on", ru: "Стоимость партии выше порога, при котором соглашение не требует документа о происхождении" },
   "origin.ftaWrongForm": {
     en: "{number} is {form, select, a {a certificate on form A} other {a general certificate}}: the agreement's rates need a certificate on form {need}",
     ru: "{number} — {form, select, a {сертификат формы «А»} other {общий сертификат о происхождении}}: для ставок по соглашению нужен сертификат формы {need}",

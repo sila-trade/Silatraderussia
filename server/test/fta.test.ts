@@ -252,6 +252,18 @@ describe("the claim, proof by proof (each agreement's rules of origin)", () => {
     invoice(big, "0201202001", "MN", 20000);
     certificate(big, "declaration", "MN");
     expect(originClaim(st, file(big))!.proofs.find((p) => p.key === "form")).toMatchObject({ state: "fails", detail: { en: expect.stringContaining("above EUR 5,000 the agreement's rates need a certificate on form EAM") } });
+    // and none at all on a consignment within the agreement's own threshold: USD 200 under Vietnam's, art. 4.17; its
+    // certificate comes off while unsent, and back once the invoice is over it (QA DOP-06)
+    const tiny = open("VN", "9405420039");
+    expect(item(tiny, "COO")?.rule).toBe("O-COO-VN");
+    invoice(tiny, "9405420039", "VN", 150);
+    expect(item(tiny, "COO")).toBeUndefined();
+    const claim = originClaim(st, file(tiny))!;
+    expect(claim.proofs.find((p) => p.key === "form")).toMatchObject({ state: "ok", detail: { en: expect.stringContaining("no more than USD 200") } });
+    expect(claim.state).not.toBe("pending");
+    COMMANDS.returnItem(st, imp, tiny, item(tiny, "INV")!.key, { en: "Check it" });
+    invoice(tiny, "9405420039", "VN", 4000);
+    expect(item(tiny, "COO")?.rule).toBe("O-COO-VN");
   });
 
   it("leaves an approved exporter's declaration under the UAE's to customs, and a certificate past its 12 months fails", () => {
