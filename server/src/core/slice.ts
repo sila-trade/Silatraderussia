@@ -87,6 +87,9 @@ export class Slice {
   versions = new Map<string, number>();
   /** rows loaded only for reading (other files the checks compare against): writing them is a bug */
   readonly = new Set<string>();
+  /** the other files loaded for a paper issued for one consignment that the command's files carry too (not those under
+   * the same credit): the reuse check reads on both of them (execute.ts rechecks them, QA DR-07) */
+  twinFiles = new Set<string>();
   /** the numbers of papers issued for one consignment whose other files are loaded (`kind:number`) */
   numbers = new Set<string>();
   private files = new Set<string>();
@@ -205,7 +208,7 @@ export class Slice {
       const others = rows.map((r) => r.shipment).filter((id) => !this.files.has(id));
       if (!others.length) continue;
       const loaded = await this.rows("shipments", "id = any($1)", [others], true);
-      for (const r of loaded) this.files.add(r.id);
+      for (const r of loaded) { this.files.add(r.id); if (read === ONCE) this.twinFiles.add(r.id); }
       await this.rows("docs", "shipment = any($1) and type = any($2)", [others, read], true);
     }
   }
