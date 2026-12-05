@@ -5,7 +5,7 @@ import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { addedDocOf, agentRoleOf, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { addedDocOf, agentRoleOf, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { consignmentDeclaration } from "./declared";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
@@ -119,6 +119,9 @@ export function sheetDuty(st: State, s: Shipment) {
   // (each item on its own customs value, the carriage shared by gross weight: none while an item's gross weight is
   // missing, and the estimate waits for it, DT-02)
   const values = lineValues(st, s), cur = inv?.currency?.trim().toUpperCase() || s.currency;
+  // goods of the Union from another member state pay no duty (Договор о ЕАЭС ст. 28 п. 3); their VAT is on the price paid
+  // to the supplier, no carriage added (приложение № 18, п. 14): each line duty-free on its price
+  if (withinUnion(s)) return { ...dutyEstimate(weighed, { currency: cur }, 1, [""]), unweighed: false, union: true as const };
   const est = dutyEstimate(weighed, { currency: cur }, values ?? valueUplift(customsValue(st, s)), free, makers(st, s), share);
   return values || !lines.length ? { ...est, unweighed: false } : { ...est, rated: false, unweighed: true };
 }
@@ -188,6 +191,8 @@ export const ownDuty = (st: State, s: Shipment, w: Words): string | undefined =>
 export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | undefined {
   const est = sheetDuty(st, s);
   if (!est.each.length) return undefined;
+  // goods of the Union: no duty, and the import VAT to the tax authority, not customs (QA CW-06, RC-05)
+  if ("union" in est) { const vat = sheetVatOf(st, s); return inLang(tx, vat ? msg("filing.unionVat", { vat: { code: fmtHome(vat.rub, lang) } }) : msg("filing.union")); }
   // (the freight is shared by gross weight: an item without one has no customs value of its own yet, DT-02)
   if (est.unweighed) {
     const items = declItems(st, s), gaps = items.flatMap((p, i): DeclarationGap[] => ((p.grossKg ?? 0) > 0 ? [] : [{ field: "grossKg", line: i + 1 }]));

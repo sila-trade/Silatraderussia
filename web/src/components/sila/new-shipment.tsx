@@ -81,7 +81,7 @@ function Wizard() {
 
   const importer = me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad } = wizardModel(st, importer, f, supQuery);
+  const { union, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad } = wizardModel(st, importer, f, supQuery);
   const at = keys[step];
   // (the parties by name, in the reader's language)
   const setOther = (k: number, x: Partial<Other>) => set({ others: others.map((o, j) => (j === k ? { ...o, ...x } : o)) });
@@ -539,8 +539,9 @@ function Wizard() {
                   {mode === "sea" && f.bill === "ebl" && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{throughBanks(f)
                     ? say(WIZARD_UI.theBillOfLadingIs)
                     : say(WIZARD_UI.theBillOfLadingIs2)}</li>}
-                  <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.papers(signing ? "signing" : mandate ? "signed" : undefined))}</li>
-                  <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{signing ? say(openingWords.signing(brokerName))
+                  {/* (goods of the Union: no broker, so neither its appointment nor its choice: QA CW-06, RC-05) */}
+                  {!union && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.papers(signing ? "signing" : mandate ? "signed" : undefined))}</li>}
+                  {!union && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{signing ? say(openingWords.signing(brokerName))
                     : byEmail ? say(openingWords.byEmail(brokerName))
                     : arranging ? say(openingWords.arranging(arranging === "supplier" ? "supplier" : arranging === "line" ? "line" : "forwarder",
                         arranging === "supplier" ? supplierName : clrPick === "__fwd" ? f.fwdName.trim() : clrPick === "__new" && f.clrName?.trim() ? f.clrName.trim() : clrPick && !clrPick.startsWith("__") ? L(st.orgs[clrPick]?.short ?? { en: "", ru: "" }) : undefined))
@@ -548,7 +549,7 @@ function Wizard() {
                     : awaited ? say(openingWords.awaited(brokerName))
                     : broker ? say(openingWords.appointed(brokerName))
                     : !pick ? say(WIZARD_UI.chooseWhichOfYourBrokers)
-                    : say(WIZARD_UI.noBrokerYetChooseOne)}</li>
+                    : say(WIZARD_UI.noBrokerYetChooseOne)}</li>}
                   {/* paid by a credit: the bank's part comes from the file, through its own link */}
                   {/* a further shipment under a credit already issued: the importer's copy of it goes on the file, with its bank */}
                   {f.payment === "lc" && drawing && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditCopy(drawing.ref, drawing.file))}</li>}

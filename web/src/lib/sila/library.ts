@@ -291,6 +291,9 @@ export const LIBRARY: LibraryEntry[] = [
     b("The exporting country's customs declaration for the goods, with its reference (an MRN in the EU). Sila compares its goods and value with the invoice.", "Таможенная декларация страны экспорта на эти товары с ее номером (MRN в ЕС). Sila сравнивает ее товары и стоимость с инвойсом.")),
   E("ENTRYDECL", "customs", "signed", b("Transit declaration at the point of entry", "Транзитная декларация в месте прибытия"), b("Transit declaration", "Транзитная декларация"),
     b("The transit declaration under which the goods move under customs seal from the customs office where they entered the Union to the customs office of destination, where they are declared (EAEU Customs Code, Arts. 142–144).", "Транзитная декларация, по которой товары перемещаются под таможенными пломбами от таможенного органа в месте прибытия в Союз до таможенного органа назначения, где их декларируют (ТК ЕАЭС, ст. 142–144).")),
+  E("TAXAPP", "finance", "signed", b("Application for the import of goods and payment of indirect taxes", "Заявление о ввозе товаров и уплате косвенных налогов"), b("Application for import", "Заявление о ввозе"),
+    b("The importer's application to its tax authority for goods of the Union brought in from another member state, filed with the VAT return once the import VAT is paid.", "Заявление импортера в налоговый орган о товарах Союза, ввезенных из другого государства-члена; подается вместе с налоговой декларацией после уплаты НДС."),
+    b("Goods of the Union from another member state (EAEU Treaty, Annex 18, para 20).", "Товары Союза из другого государства-члена (Договор о ЕАЭС, приложение № 18, п. 20).")),
   E("TIR", "customs", "signed", b("TIR carnet", "Книжка МДП"), b("TIR carnet", "Книжка МДП"),
     b("The international transit document for road freight under customs seal.", "Международный транзитный документ для автомобильной перевозки под таможенными пломбами.")),
   E("ATA", "customs", "signed", b("ATA carnet", "Карнет АТА"), b("ATA carnet", "Карнет АТА"),
@@ -327,7 +330,7 @@ const ADDED_BY: Partial<Record<DocType, FileRole[]>> = {
   DUALUSE: ["exporter"], FREESALE: ["exporter"], SDS: ["exporter"], WARRANTY: ["exporter"], DGD: ["exporter"], PAYREQ: ["exporter"], BOE: ["exporter"],
   BKRQ: ["exporter"], SI: ["exporter"], EXPORTDECL: ["exporter", "forwarder"], ENTRYDECL: ["forwarder", "exporter"], VGM: ["exporter", "forwarder"],
   BKCF: ["forwarder"], MATE: ["forwarder"], MANIFEST: ["forwarder"], HAWB: ["forwarder"], DN: ["forwarder"], TIR: ["forwarder"],
-  DECL: ["broker"], RELEASE: ["broker"], DUTY: ["broker", "importer"], GATE: ["broker"],
+  DECL: ["broker"], RELEASE: ["broker"], DUTY: ["broker", "importer"], GATE: ["broker"], TAXAPP: ["importer"],
 };
 
 /** Documents that belong to one kind of transport. */

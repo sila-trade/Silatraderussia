@@ -7,7 +7,7 @@ import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -72,6 +72,8 @@ function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUnt
   if (m === "before_arrival") { const t = addDays(s.eta, -PERIODS.beforeArrivalDays[s.mode]); return s.etd && homeDay(t) < homeDay(s.etd) ? s.etd : t; }
   // an agency releases when it decides, in its own system: Sila sets no expected day
   if (m === "before_release") return undefined;
+  // (goods of the Union: by the 20th of the month after the importer takes them on its books, a day Sila doesn't know)
+  if (m === "after_arrival") return undefined;
   // the law's limit is the end of temporary storage (ТК ЕАЭС ст. 101: four months); what costs well before it is the
   // carrier's free time, which this shipment's delivery order states; until it does, no due date
   return s.freeUntil;
@@ -98,7 +100,19 @@ export const fromFiling = (it: Pick<ChecklistItem, "type">) => it.type === "PRE"
  * the customs system from the declaration sheet; what follows (customs' result, the duty, the release, the port) happens in the
  * systems that own it. Files recorded further along before Sila stopped there count as declared too.
  */
-export const isDeclared = (s: Pick<Shipment, "declaration">) => ["approved", "filed", "audited", "released"].includes(s.declaration.state);
+export const isDeclared = (s: Pick<Shipment, "declaration"> & Partial<Pick<Shipment, "origin" | "lines" | "checklist">>) =>
+  ["approved", "filed", "audited", "released"].includes(s.declaration.state)
+  // goods of the Union declare their import to the tax authority, not customs: done once the importer's заявление is in
+  || (!!s.origin && withinUnion(s as Pick<Shipment, "origin">) && !!s.checklist?.some((i) => i.type === "TAXAPP" && !i.question && !isOpen(i)));
+/**
+ * Goods of the Union from another member state (QA CW-06, RC-05): made in a member state other than Russia, shipping
+ * from one (not out of a free zone), and every goods line of that origin. They move to Russia without a customs
+ * declaration and without duty (Договор о ЕАЭС ст. 25 п. 1 пп. 5, ст. 28 п. 3); their import VAT is the tax
+ * authority's (приложение № 18, п. 13). Foreign goods shipped from a member state are imported as any others.
+ */
+export const withinUnion = (s: Pick<Shipment, "origin"> & { lines?: Pick<Line, "origin">[] }) =>
+  UNION_MEMBERS.includes(s.origin.country) && UNION_MEMBERS.includes(s.origin.from ?? s.origin.country) && !s.origin.freeZone
+  && (s.lines ?? []).every((l) => !l.origin || UNION_MEMBERS.includes(l.origin));
 export { chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf } from "./declared";
 export { orderOf } from "./stage";
 
@@ -129,8 +143,9 @@ function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origi
  * Whether a rule applies to a file. `kw` is the file's goods lines in the ТН ВЭД, when every one of them is a
  * line of it: then the agencies the tariff names decide the approvals, not the type of goods the importer chose.
  */
-export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true }, kw?: TnvedLine[]) {
+export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
   if (!r.active) return false;
+  if (r.when.union !== undefined && r.when.union !== withinUnion(s)) return false;
   if (r.when.invoiceUncertified && !s.invoiceUncertified) return false;
   if (r.when.bulk !== undefined && r.when.bulk !== !!s.bulk) return false;
   if (r.when.multimodal !== undefined && r.when.multimodal !== !!s.multimodal) return false;

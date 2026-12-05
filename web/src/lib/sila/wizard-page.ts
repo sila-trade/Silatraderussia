@@ -2,7 +2,7 @@ import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { HOME } from "./home";
 import { COUNTRY, docOn, originGroup, PAYMENTS, POSTS, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
-import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT } from "./engine";
+import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT, withinUnion } from "./engine";
 import { buyerCarries } from "./incoterms";
 import { incotermChoices } from "./incoterm-words";
 import { goodsName, tariffLines } from "./tariff";
@@ -76,8 +76,6 @@ export const emptyForm = (): WizardForm => ({
 
 /** The form for `importer` with its answers `f` so far, and the supplier search typed (`supQuery`). */
 export function wizardModel(st: State, importer: string, f: WizardForm, supQuery: string) {
-  const keys: Step[] = ["supplier", "goods", "deal", "transport", "broker"];
-  const last = keys.length - 1;
 
   // what the company already has on Sila
   const exporters = Object.values(st.orgs).filter((o) => o.kind === "trading" && o.profile === "exporter" && !o.removed);
@@ -98,8 +96,25 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // brokerages the importer invited that haven't registered yet, or asked and that haven't answered: a file can wait
   // for one, and goes to it once it has registered, the importer signed and it accepted
   const invited = st.mandates.filter((m) => m.importer === importer && st.orgs[m.broker] && ((m.state === "pending" && !st.orgs[m.broker].member) || m.state === "requested"));
+  // where the goods are made: the supplier's country unless the importer says otherwise (a trader re-exporting). A
+  // supplier's country that uses the EAEU's tariff preferences isn't assumed: that origin is a claim, so the importer states it
+  const supplierCountry = f.exporter === "__new" ? f.newCountry : st.orgs[f.exporter]?.country ?? "";
+  const claims = !!supplierCountry && originGroup(supplierCountry) !== "other";
+  const country = f.origin || (claims ? "" : supplierCountry);
+  const group = country ? originGroup(country) : undefined;
+  // where they ship from: a supplier selling goods made elsewhere ships them from wherever it holds them, any country (the
+  // transport document's port of loading then confirms it; for the tariff preference, the goods' direct consignment is
+  // the claim's to show, Решение Совета ЕЭК № 60, п. 67); a seller registered in a free zone ships from it
+  const asksFrom = !!supplierCountry && !!country && supplierCountry !== country;
+  const leaves = asksFrom ? (f.leaves ?? "") : supplierCountry || country;
+  const zone = f.exporter && f.exporter !== "__new" && st.orgs[f.exporter]?.country === leaves ? st.orgs[f.exporter]?.freeZone : undefined;
+  // goods of the Union from another member state are declared to no customs: no broker, and no step to choose one
+  // (QA CW-06, RC-05)
+  const union = !!country && withinUnion({ origin: { country, from: leaves || undefined, ...(zone ? { freeZone: true as const } : {}) } });
+  const keys: Step[] = ["supplier", "goods", "deal", "transport", ...(union ? [] : ["broker" as const])];
+  const last = keys.length - 1;
   // one appointed broker is the file's unless another is chosen; with more than one, the importer picks
-  const pick = f.broker || (brokers.length === 1 ? brokers[0].broker : brokers.length ? "" : "later");
+  const pick = union ? "later" : f.broker || (brokers.length === 1 ? brokers[0].broker : brokers.length ? "" : "later");
   const mandate = brokers.find((m) => m.broker === pick);
   const broker = mandate ? pick : "";
   const awaited = pick.startsWith("wait:") && invited.some((m) => `wait:${m.broker}` === pick) ? pick.slice(5) : "";
@@ -133,18 +148,6 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     && (o.exporter === "__new" ? !!o.newName.trim() && isEmail(o.newEmail) && !!o.newCountry : !!o.exporter && o.exporter !== f.exporter && others.filter((x) => x.exporter === o.exporter).length === 1));
   const category: Goods = kw ? goodsOf(kw) : "general";
   const goods: Bi = kw ? goodsName(kw) : { en: "", ru: "" };
-  // where the goods are made: the supplier's country unless the importer says otherwise (a trader re-exporting). A
-  // supplier's country that uses the EAEU's tariff preferences isn't assumed: that origin is a claim, so the importer states it
-  const supplierCountry = f.exporter === "__new" ? f.newCountry : st.orgs[f.exporter]?.country ?? "";
-  const claims = !!supplierCountry && originGroup(supplierCountry) !== "other";
-  const country = f.origin || (claims ? "" : supplierCountry);
-  const group = country ? originGroup(country) : undefined;
-  // where they ship from: a supplier selling goods made elsewhere ships them from wherever it holds them, any country (the
-  // transport document's port of loading then confirms it; for the tariff preference, the goods' direct consignment is
-  // the claim's to show, Решение Совета ЕЭК № 60, п. 67); a seller registered in a free zone ships from it
-  const asksFrom = !!supplierCountry && !!country && supplierCountry !== country;
-  const leaves = asksFrom ? (f.leaves ?? "") : supplierCountry || country;
-  const zone = f.exporter && f.exporter !== "__new" && st.orgs[f.exporter]?.country === leaves ? st.orgs[f.exporter]?.freeZone : undefined;
   // goods of an origin the law bars outright open no file either
   const barred = barredOrigin(country);
   const mode = f.mode || undefined;
@@ -250,6 +253,6 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);
-  return { keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found };
+  return { union, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found };
 }
 export type WizardModel = ReturnType<typeof wizardModel>;
