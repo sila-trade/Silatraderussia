@@ -74,7 +74,7 @@ describe("the registers' and the banks' own forms", () => {
     expect(accountOf("TR33 0006 1005 1978 6457 8413 26", "Barclays, BARCGB22").problem?.en).toMatch(/^The SWIFT code BARCGB22 is a bank in/);
   });
   it("an account in Iran or Cuba is no bar: Russia's law and the UN's, not the US Treasury's programmes; North Korea's is (RC-09)", () => {
-    const at = (country: string, bank: string) => givenProblems({ id: "x", kind: "trading", country, name: { en: "X" }, kyb: { checks: UNCHECKED(), alerts: [], given: { at: AT, iban: "0100 2003 0040 0500", bank } } } as Org).bank;
+    const at = (country: string, bank: string) => givenProblems({ id: "x", kind: "trading", country, name: { en: "X" }, kyb: { checks: UNCHECKED(), alerts: [], given: { at: AT, iban: "0100 2003 0040 0500", bank } } } as unknown as Org).bank;
     expect(at("IR", "Bank Melli Iran, MELIIRTH")).toBeUndefined();
     expect(at("CU", "Banco Nacional de Cuba, BNCUCUHH")).toBeUndefined();
     expect(at("KP", "Foreign Trade Bank, FTBDKPPY")?.en).toMatch(/^The bank account is in .*, under a comprehensive embargo$/);
