@@ -2958,7 +2958,7 @@ export const askedRecently = (requests: Request[], s: Shipment, org: string, now
 export const remindedToday = (requests: Request[], s: Shipment, org: string, now = clock()) =>
   requests.some((r) => r.shipment === s.id && r.to === org && !!r.reminded && now - new Date(r.reminded).getTime() < 864e5);
 
-export { arrivalAhead, arrivalCome, datesInOrder, hasArrived } from "./arrival";
+export { arrivalAhead, arrivalCome, datePlausible, datesInOrder, hasArrived } from "./arrival";
 
 /**
  * The goods travel under a forwarder's house bill (a house air waybill by air): the forwarder's agent at arrival takes
