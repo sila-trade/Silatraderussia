@@ -306,7 +306,7 @@ describe("FATF's lists of high-risk and monitored jurisdictions", () => {
     expect((await pool.query("select count(*)::int as n from ref_country_risk")).rows[0].n).toBe(1);
     // FATF's next plenary: Monaco, Bulgaria and Côte d'Ivoire off the monitored list, applied as read
     expect(await refreshCountryRisk(pool, riskFrom(url, answer(october)))).toMatchObject({ asOf: "2026-10-30", changed: true });
-    expect([countryRisk("MC"), countryRisk("BG"), countryRisk("CI"), countryRisk("LB"), countryRisk("IR")]).toEqual([undefined, undefined, undefined, "monitored", "embargo"]);
+    expect([countryRisk("MC"), countryRisk("BG"), countryRisk("CI"), countryRisk("LB"), countryRisk("IR")]).toEqual([undefined, undefined, undefined, "monitored", "callForAction"]);
     expect(fatfLists()).toMatchObject({ asOf: "2026-10-30", source: { en: "FATF's lists of 30 October 2026, as HM Treasury republishes them" } });
     expect((await latestCountryRisk(pool))?.monitored).toHaveLength(19);
     const st = await projection(pool, { kind: "seat", ws: "trade", org: "kap", person: "p-kap" });
