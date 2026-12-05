@@ -57,6 +57,19 @@ describe("a company's contact e-mail", () => {
     expect(rows.filter((r) => r.email === "sales@real-lamps.exmaple").every((r) => r.status === "expired")).toBe(true);
   });
 
+  it("the importer that added a party not on Sila sends its link again as a new one: the old one stops, and what waited to go with it doesn't (QA SEC-19)", async () => {
+    const other = await made(gorizont, "inviteOrg", ["Forwarded Lamps Co.", "CN", "sales@forwarded-lamps.example", "exporter"]);
+    const id = await made(gorizont, "createShipment", [{ mode: "sea", country: "CN", post: "spb", exporter: other, currency: "USD", incoterm: "FOB Tianjin", codes: ["9403301100"], share: false, payment: "open" }]);
+    const was = (await dbState(pool)).requests.find((r) => r.shipment === id && r.to === other)!.token;
+    await expect(run(kap, "reissueLink", [other])).rejects.toMatchObject({ refused: "not_yours" });
+    await run(gorizont, "reissueLink", [other]);
+    const now = (await dbState(pool)).requests.find((r) => r.shipment === id && r.to === other)!.token;
+    expect(now).not.toBe(was);
+    const { rows } = await pool.query<{ token: string; status: string }>("select m.data->>'token' as token, o.status from mails m join outbox o on o.ref = m.id where m.to_org = $1", [other]);
+    expect(rows.find((r) => r.token === now)?.status).toBe("pending");
+    expect(rows.filter((r) => r.token === was).every((r) => r.status === "skipped")).toBe(true);
+  });
+
   it("a company on Sila sets its own contact e-mail: any of its people, nobody else", async () => {
     await run(gorizont, "setContact", ["trade@gorizonttrade.example"]);
     expect((await dbState(pool)).orgs.gorizont.email).toBe("trade@gorizonttrade.example");

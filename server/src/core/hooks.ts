@@ -185,6 +185,8 @@ export const HOOKS: Partial<Record<CommandName, Hook>> = {
   addPersonAt: (c) => invitePerson(c),
   decideJoin: joinDecided,
   changeEmail: emailChanged,
+  // (QA SEC-19: what waited to go with the old link isn't sent; the new link's e-mail is queued after this)
+  reissueLink: async ({ q, args }) => { await q.query("update outbox set status = 'skipped', payload = payload || '{\"replaced\": true}' where status = 'pending' and kind = 'mail' and ref in (select id from mails where to_org = $1 and data ? 'token')", [args[0]]); },
   removeOrg: removed,
   removePersonAt: personRemoved,
   removeMember: seatEnded((c) => c.args[0] as string),

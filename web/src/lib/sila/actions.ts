@@ -5995,6 +5995,25 @@ export function changeEmail(st: State, a: Actor, org: string, email: string): st
   return invited;
 }
 
+/**
+ * A party not on Sila yet sent its link again, as a new one, by whoever may correct its address (canChangeEmail): the
+ * links it had stop working at once, and each file it is asked on goes to the same address with the new one (QA SEC-19:
+ * a link forwarded, or in a mailbox someone else now reads, worked to the end of the shipment).
+ */
+export function reissueLink(st: State, a: Actor, org: string) {
+  const o = st.orgs[org];
+  need(o, "no_company", "There is no such company", "Такой компании нет");
+  need(canChangeEmail(st, a, org), "not_yours", "Only the company that added it sends its link again, until it registers", "Ссылку заново отправляет только добавившая ее компания — до ее регистрации");
+  const open = st.requests.filter((r) => r.to === org && r.state === "open" && st.shipments.some((x) => x.id === r.shipment && !x.cancelled));
+  need(open.length > 0, "no_link", "It has no link open to send again", "У нее нет открытой ссылки, которую можно отправить заново");
+  for (const r of open) {
+    const s = st.shipments.find((x) => x.id === r.shipment)!;
+    r.token = newToken(); delete r.opened; r.sent = now();
+    addEvent(s, now(), renderBi(msg("history.reissueLink.1", { o: { text: o.short, owns: true } })), nameOf(st, a));
+    st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment: s.id, subject: renderBi(msg("mail.linkReissued", { file: { code: s.id } })), body: renderBi(msg("mail.linkReissued.body")), token: r.token, kind: "request" });
+  }
+}
+
 /** A company on Sila gives the address it is contacted at: its own, set by its people. */
 export function setContact(st: State, a: Actor, email: string) {
   need(canSetContact(st, a), "not_yours", "Only the company's own people set its contact e-mail", "Контактный адрес компании задают только ее сотрудники");
@@ -8563,7 +8582,7 @@ const RAW = {
   openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
   answerBl, issueBl, endorseEbl, transferEbl, nameSellerBank, askAmendment, endBlAmendment, addDocument, confirmCodes, requestItems, updateDates, addInvoice, dropInvoice,
   cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, listedAgain, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, inviteOrg,
-  papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem,
+  papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, reissueLink, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem,
   prepareDeclaration, approveDeclaration, recordFiled, recordAfterFiling,
   makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,
   markReviewed, undoReview, askQuestion, askDocuments, passOn, askOptional, viewAgencyFile, markAgencyChecked, planAgency,
