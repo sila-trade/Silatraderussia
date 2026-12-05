@@ -749,9 +749,10 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
   const say = isMessage(said) || sayBody ? { say: { ...(isMessage(said) ? { title: said } : {}), ...(sayBody ? { body: saidMore as Msg } : {}) } } : {};
   const subject = shipment && !title.en.includes(shipment) ? fragment(msg("notice.toldTaken.1", { what: { text: title }, file: { code: `${shipment}` } })) : title;
   if (byLink(st, org)) {
-    // a bank that hasn't joined the file hears from its customer, who sends it the link: never from Sila
+    // a bank that hasn't joined the file hears from its customer, who sends it the link: never from Sila; but a bank named
+    // to collect is asked at once to take the collection on or decline it, on its link (URC 522 Art. 1(c); QA CF-10)
     const on = shipment ? st.shipments.find((x) => x.id === shipment) : undefined;
-    if (st.orgs[org]?.kind === "bank" && !(on && bankJoined(st, on, org))) return;
+    if (st.orgs[org]?.kind === "bank" && !(on && bankJoined(st, on, org)) && to?.mail !== "collection_asked") return;
     const reqs = st.requests.filter((r) => r.to === org && r.shipment === shipment);
     const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1];
     st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment, subject, body, token: req?.token, ...(lines?.length ? { lines } : {}),
