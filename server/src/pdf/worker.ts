@@ -2,6 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parentPort, Worker, workerData } from "node:worker_threads";
 import { afterFilingOn, agenciesAct, agenciesOn, eblOn, helpOn, inSandbox, setEnv } from "@core/env";
+import { currencies, hasRate, ratesAsOf, setRates, toRub } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../core/env";
 import { bankSetPdf } from "./bank-set";
@@ -17,8 +18,10 @@ export type PdfJob = { kind: "filing"; st: State; file: string } | { kind: "set"
 type SealSettings = { SEAL_KEY?: string; SEAL_CERT?: string; SEAL_PASSPHRASE?: string; SEAL_NAME: string; TARIFF_FILE?: string };
 type Made = { bytes: Uint8Array; pages: number };
 
-/** what the drawing needs of the server's settings, as they are when it is asked */
+/** what the drawing needs of the server's settings, as they are when it is asked; and the exchange rates the declaration
+ * sheet converts with, as the server last read them (reference/fx.ts) */
 const flags = () => ({ sandbox: inSandbox(), ebl: eblOn(), agenciesAct: agenciesAct(), agencies: agenciesOn(), afterFiling: afterFilingOn(), help: helpOn() });
+const rates = () => ({ rub: Object.fromEntries(currencies().filter((c) => hasRate(c)).map((c) => [c, toRub(1, c)])), asOf: ratesAsOf() });
 
 /** The thread: beside the source (run through tsx) or beside the bundle (dist/pdf-worker.js, scripts/build.mjs). */
 function spawn(settings: SealSettings) {
@@ -55,7 +58,7 @@ export function pdfThread(settings: SealSettings) {
     make: (job: PdfJob, bytes: Bytes, publicUrl: string) => new Promise<Made>((ok, no) => {
       const id = ++n;
       jobs.set(id, { bytes, ok, no });
-      thread().postMessage({ job: id, ...job, publicUrl, flags: flags() });
+      thread().postMessage({ job: id, ...job, publicUrl, flags: flags(), rates: rates() });
     }),
     stop: async () => { const t = w; w = undefined; if (t) await t.terminate(); },
   };
@@ -69,7 +72,7 @@ async function serve(settings: SealSettings) {
   const seal: Seal | null = sealFrom(settings);
   let asked = 0;
   const waiting = new Map<number, { ok: (b: { bytes: Buffer; mime: string } | null) => void; no: (e: Error) => void }>();
-  port.on("message", async (m: { job: number; ask?: number; b?: { bytes: Uint8Array; mime: string } | null; error?: string } & Partial<PdfJob> & { publicUrl: string; flags: Record<string, boolean> }) => {
+  port.on("message", async (m: { job: number; ask?: number; b?: { bytes: Uint8Array; mime: string } | null; error?: string } & Partial<PdfJob> & { publicUrl: string; flags: Record<string, boolean>; rates: ReturnType<typeof rates> }) => {
     if (m.ask !== undefined) {
       const x = waiting.get(m.ask);
       waiting.delete(m.ask);
@@ -80,6 +83,7 @@ async function serve(settings: SealSettings) {
     const bytes: Bytes = (sha) => new Promise((ok, no) => { const id = ++asked; waiting.set(id, { ok, no }); port.postMessage({ job: m.job, ask: id, sha }); });
     try {
       setEnv(m.flags);
+      setRates(m.rates.rub, m.rates.asOf);
       const st = m.st!;
       let made: Made;
       if (m.kind === "filing") {

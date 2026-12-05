@@ -93,8 +93,10 @@ async function refetchChanged(r: Refresh) {
 export function wantPosts(p: string): Promise<void> {
   if (posts === p) return Promise.resolve();
   posts = p;
-  // (what was read already has them: the officer's own post, where the desk opens)
-  if (read === "all" || (p !== "all" && read?.includes(p))) return Promise.resolve();
+  // (what was read already has them, all of them: the officer's own post, where the desk opens; a read cut to a page
+  // asks the server for the post's own page: PP-08)
+  if (!more && (read === "all" || (p !== "all" && read?.includes(p)))) return Promise.resolve();
+  pages = 1;
   return refetch();
 }
 /** A customs or agency desk's open files at each post, as the server counts them. */

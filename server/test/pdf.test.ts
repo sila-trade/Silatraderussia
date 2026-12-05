@@ -10,6 +10,7 @@ import { createSession } from "../src/auth/sessions";
 import { readBlob, storeBlob } from "../src/core/blobs";
 import { filingPdf } from "../src/pdf/filing";
 import { pdfThread } from "../src/pdf/worker";
+import { FX_CBR, setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { execute, type Caller } from "../src/core/execute";
 import { loadScenario } from "../src/core/fixtures";
@@ -124,7 +125,9 @@ describe("the filing package's PDF, made by Sila", () => {
     expect(held.shipments.length).toBeGreaterThan(1);
     const made = async (st: typeof held) => createHash("sha256").update((await filingPdf(st, st.shipments.find((x) => x.id === "SF-26-0412")!, st.orgs.tpartner, (h) => readBlob(pool, h), config.PUBLIC_URL)).bytes).digest("hex");
     expect(await made(alone)).toBe(await made(held));
-    // drawn on a thread of its own, asking the server for each document's bytes: the same PDF (DR-09)
+    // drawn on a thread of its own, asking the server for each document's bytes, at the rates the server reads: the same
+    // PDF (DR-09)
+    setRates({ USD: 91.2345, EUR: 99.8765, CNY: 12.3456 }, { date: "2026-12-01", source: FX_CBR });
     const thread = pdfThread({ SEAL_NAME: config.SEAL_NAME });
     try {
       const off = await thread.make({ kind: "filing", st: alone, file: "SF-26-0412" }, (h) => readBlob(pool, h), config.PUBLIC_URL);

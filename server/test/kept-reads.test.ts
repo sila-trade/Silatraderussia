@@ -9,7 +9,7 @@ import { loadConfig } from "../src/config";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { execute } from "../src/core/execute";
 import { loadScenario } from "../src/core/fixtures";
-import { projection, type Viewer } from "../src/core/projection";
+import { FILES_PAGE, moreFiles, projection, type Viewer } from "../src/core/projection";
 import { freshDb } from "./db";
 import { norm } from "./delta";
 
@@ -66,6 +66,17 @@ describe("a whole read kept for a company's desk", () => {
       expect(norm(got.state), `${s.person} at ${s.org}`).toEqual(norm(alone));
       expect(got.state.notices.some((n) => n.id === "NT-kept-1")).toBe(s === seats.filter((x) => x.org === "gorizont")[1]);
     }
+  });
+
+  it("is a page of the desk's files, the rest counted; more pages when asked, kept apart (AR-03)", async () => {
+    const s = seats.find((x) => x.org === "gorizont")!;
+    const one = (await app.inject({ method: "GET", url: "/api/state", headers: { cookie: s.cookie } })).json() as { state: State; viewer: Viewer; more: number };
+    expect(one.more).toBe(await moreFiles(pool, one.viewer, { upTo: FILES_PAGE }));
+    expect(one.state.shipments.length).toBeLessThanOrEqual(FILES_PAGE);
+    const two = await app.inject({ method: "GET", url: "/api/state?pages=2", headers: { cookie: s.cookie } });
+    expect(two.statusCode).toBe(200);
+    expect(two.json().more).toBe(await moreFiles(pool, one.viewer, { upTo: 2 * FILES_PAGE }));
+    expect((two.json() as { state: State }).state.shipments.map((x) => x.id)).toEqual(one.state.shipments.map((x) => x.id));
   });
 
   it("is read again at once after a change by another person at the desk, and after a quiet one", async () => {
