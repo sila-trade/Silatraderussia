@@ -6,6 +6,7 @@ import { setEnv } from "@core/env";
 import { canReturn, leftFile, type Actor } from "@core/policy";
 import type { State, Ws } from "@core/types";
 import { execute, parseArgs, type Caller } from "../src/core/execute";
+import { FX_CBR, setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
 import { checkLedger } from "../src/ledger/check";
@@ -41,6 +42,8 @@ beforeAll(async () => {
   ({ pool, close } = await freshDb());
   installServerEnv();
   loadTariffFile(tariffPath());
+  // (the server's rate feed: without the Bank of Russia's rate no declaration is signed, DT-10)
+  setRates({ USD: 80, EUR: 92 }, { date: "2026-10-01", source: FX_CBR });
   world = await loadScenario(pool, "demo", { at: AT });
   deterministic();
 });

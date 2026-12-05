@@ -5,6 +5,7 @@ import { addsFor, agencyDecides, approveBlockers, outcomeBlockers, outOfOrder, p
 import type { Blocker } from "@core/refuse";
 import type { Shipment, State, Ws } from "@core/types";
 import { execute, type Caller } from "../src/core/execute";
+import { FX_CBR, setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario, scenarioState } from "../src/core/fixtures";
 import { freshDb } from "./db";
@@ -53,6 +54,8 @@ beforeAll(async () => {
   // (the agencies on Sila and their own acts, and what follows the filing: built for later, off in the MVP: env.ts)
   setEnv({ agenciesAct: true, agencies: true, afterFiling: true });
   loadTariffFile(tariffPath());
+  // (the server's rate feed: without the Bank of Russia's rate no declaration is signed, DT-10)
+  setRates({ USD: 80, EUR: 92 }, { date: "2026-10-01", source: FX_CBR });
   await loadScenario(pool, "demo");
   const one = async (org: string) => (await pool.query<{ id: string }>(`select id from people where org = $1 and not "left" order by id limit 1`, [org])).rows[0].id;
   viewers = [
