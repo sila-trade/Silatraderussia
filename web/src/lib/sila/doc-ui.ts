@@ -231,6 +231,10 @@ export const SIGN_UI = {
   signInAgainInThe: b("Sign in again in the window that opened. It closes by itself once you have.", "Войдите снова в открывшемся окне. После входа оно закроется само."),
   signInAsYourselfTo: b("Sign in as yourself to sign. Someone else's sign-in doesn't sign for you.", "Для подписания войдите под своей учетной записью. Подписать за вас под чужой учетной записью нельзя."),
   signature: b("Signature", "Подпись"),
+  // (what Sila's signature is, by the law's own name: a code or password confirms who signed, 63-ФЗ ст. 5 ч. 2; a
+  // qualified one through Goskey or an accredited centre isn't connected yet, PP-05)
+  signatureKind: b("Kind", "Вид подписи"),
+  simpleSignature: b("Simple electronic signature (Federal Law 63-FZ, Art. 5(2))", "Простая электронная подпись (ФЗ № 63-ФЗ, ст. 5, ч. 2)"),
   signedBy: b("Signed by", "Подписывает"),
   signedDigest: b("Signed digest", "Подписанный хеш"),
   thatIsnTTheCode: b("That isn't the code Sila e-mailed. Type the code from the latest e-mail.", "Это не тот код, который отправила Sila. Введите код из последнего письма."),

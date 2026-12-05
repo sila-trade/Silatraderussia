@@ -1,5 +1,4 @@
 "use client";
-import { isHome } from "@/lib/sila/home";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, ChevronDown, Fingerprint, KeyRound, LoaderCircle, Mail, PenLine, ShieldCheck, Smartphone, TriangleAlert, X } from "lucide-react";
 import { type Bi, initialsOf } from "@/lib/i18n";
@@ -91,8 +90,8 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
   const digest = LIVE ? begun?.digest ?? "" : demoDigest;
   const code = (parseInt(demoDigest.slice(0, 2), 16) % 90) + 10;
   const sigId = LIVE ? begun?.id.slice(0, 8).toUpperCase() ?? "" : `SIG-${demoDigest.slice(8, 12).toUpperCase()}-${demoDigest.slice(20, 26).toUpperCase()}`;
-  // (the demo's Госключ is a Russian signer's: a company abroad signs with its passkey)
-  const methods: ("passkey" | "mobileid" | Method)[] = LIVE ? begun?.methods ?? [] : isHome(signer?.country ?? me?.org.country) ? ["passkey", "mobileid"] : ["passkey"];
+  // (Госключ isn't connected: no method offered names a qualified signature it isn't, PP-05)
+  const methods: ("passkey" | "mobileid" | Method)[] = LIVE ? begun?.methods ?? [] : ["passkey"];
 
   const message = (e: unknown) => {
     if (e instanceof ApiError) {
@@ -218,7 +217,8 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
               )}
 
               <div>
-                <div className="mb-2 text-[13px] font-semibold">{t("signWith")}</div>
+                <div className="text-[13px] font-semibold">{t("signWith")}</div>
+                <p className="mb-2 text-[12px] text-muted">{say(SIGN_UI.simpleSignature)}</p>
                 {LIVE && !begun && !error && <p className="text-[12.5px] text-muted">{say(SIGN_UI.preparingTheStatement)}</p>}
                 <div className="grid gap-2">
                   {methods.map((k) => {
@@ -309,6 +309,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
                 <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.signature)}</dt><dd className="ltr font-mono">{sigId}</dd></div>
                 <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.time)}</dt><dd>{fmtDate(signedAt, lang, true)}</dd></div>
                 <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.method)}</dt><dd>{LIVE ? L(LIVE_METHODS[method as Method][1]) : method === "passkey" ? t("signingPasskey") : t("signingMobileId")}</dd></div>
+                <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.signatureKind)}</dt><dd className="text-end">{say(SIGN_UI.simpleSignature)}</dd></div>
                 <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.evidenceLedger)}</dt><dd className={LIVE ? "" : "text-warn"}>{LIVE ? say(SIGN_UI.recordedWithTheAct) : t("pendingAnchor")}</dd></div>
               </dl>
             </div>
