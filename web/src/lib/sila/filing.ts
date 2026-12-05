@@ -138,7 +138,8 @@ export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number
   const registered = s.checklist.some((i) => i.type === "REGCERT");
   const rates = new Set<number>();
   // (the excise Sila estimates on a line is in its base, НК РФ ст. 160 п. 1: DT-11)
-  const excise = lines.length ? sheetExcise(st, s).each : [];
+  // (only when every line's is: a VAT said "without the excise" holds none of it)
+  const xs = lines.length ? sheetExcise(st, s) : undefined, excise = xs?.whole ? xs.each : [];
   const exciseOf = (i: number) => { const x = excise[i]; return x && "rub" in x ? x.rub : 0; };
   const rub = est.each.reduce((a, x, i) => { if (free(i)) return a; const r = vatRateOn(lines[i]?.hs, registered); rates.add(r); return a + importVat(x.valueRub, x.rub, r, exciseOf(i)); }, 0);
   return { rub: Math.round(rub * 100) / 100, rates: [...rates].sort((p, q) => p - q) };

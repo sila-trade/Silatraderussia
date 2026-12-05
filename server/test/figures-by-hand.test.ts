@@ -133,6 +133,22 @@ describe("excise and the recycling fee on the sheet: the excise estimated at the
     expect(sheet(opened("8703231983", "Passenger cars", { year: 2026, model: "GZ-16", hp: 249 })).Excise).toMatch(/^RUB\s249,996,000\.00, Sila's estimate/);
   });
 
+  it("wine estimated and a car not yet: the VAT, said without the excise, holds none of the wine's either", () => {
+    const vatOf = (row: Record<string, string>) => row["Import VAT, Sila's estimate"];
+    const two = (wine: Record<string, unknown>) => {
+      const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+        codes: ["2204210600", "8703231983"], share: true, broker: "tpartner", payment: "open", billKind: "swb", etd: "2026-10-10", eta: "2026-10-30" } as NewShipment) as string;
+      const line = (hs: string, desc: string, x: Record<string, unknown>) => ({ hs, desc: { en: desc }, qty: 1000, unit: "PCE", unitPrice: 10, value: 10000, origin: "CN", packages: 100, grossKg: 2000, netKg: 1800, ...x });
+      FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(), "link", undefined, { number: `INV-${n}`, currency: "USD", incoterm: "CIF Saint Petersburg", total: 20000,
+        lines: [line("2204210600", "Red wine in bottles", { unit: "L", ...wine }), line("8703231983", "Passenger cars", { year: 2026, model: "GZ-16" })] } as Entered);
+      return sheet(id);
+    };
+    const stated = two({ excise: "wine" }), unstated = two({});
+    expect(stated.Excise).toMatch(/invoice line 2 has to state the engine's power$/);
+    expect(vatOf(stated)).toMatch(/, without the excise$/);
+    expect(vatOf(stated)).toBe(vatOf(unstated));
+  });
+
   it("water heaters: neither, and the VAT as estimated", () => {
     const id = open("CIF Saint Petersburg"); invoice(id, "CIF Saint Petersburg");
     expect(sheet(id).Excise).toBeUndefined();
