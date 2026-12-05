@@ -22,9 +22,9 @@ export function pngSize(b: Buffer): { w: number; h: number } | null {
   return { w, h };
 }
 /**
- * The most a PNG may be: libvips' standard limit, 268 megapixels (16,383 pixels square). Sila's PDFs carry one of up to
- * 25 megapixels as it is and shrink a larger one first, line by line (`lib/image.ts`); an interlaced PNG can't be read
- * line by line, so one of those is taken up to 25.
+ * The most a PNG may be: libvips' standard limit, 268 megapixels (16,383 pixels square). Sila's PDFs carry it as a
+ * JPEG made line by line (`lib/image.ts`); an interlaced PNG can't be read line by line, so one of those is taken up to
+ * 25.
  */
 export const PNG_MAX_PIXELS = 0x3fff * 0x3fff;
 export const PNG_EMBED_PIXELS = 25_000_000;

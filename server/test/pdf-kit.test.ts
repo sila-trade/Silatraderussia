@@ -3,6 +3,7 @@ import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { Doc, State } from "@core/types";
 import { documentPages, fontsOf } from "../src/pdf/kit";
+import { PAGES_PIXELS, pngPixels } from "../src/lib/image";
 
 // A document's own file in the PDFs Sila makes (the filing package, the bank set): its pages, or its photo on a page.
 
@@ -20,5 +21,21 @@ describe("a document's file in Sila's PDFs", () => {
     const saved = await PDFDocument.load(await out.save());
     const images = saved.context.enumerateIndirectObjects().filter(([, o]) => o instanceof PDFRawStream && o.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"));
     expect(images).toHaveLength(1);
+  });
+
+  it("puts a PNG on its page as a JPEG made off the main thread, and counts photos' pixels before decoding any (SEC-21)", async () => {
+    // a flat 25-megapixel PNG is a few KB, and decoded whole it would be 100 MB held until the PDF is saved
+    const png = await sharp({ create: { width: 5000, height: 5000, channels: 3, background: "#f0f0f0" } }).png().toBuffer();
+    expect(png.length).toBeLessThan(200_000);
+    const out = await PDFDocument.create();
+    const d = { id: "d-2", type: "INV", number: "INV-2", file: { sha256: "b".repeat(64) } } as unknown as Doc;
+    expect(await documentPages(out, await fontsOf(out), { shipments: [], orgs: {} } as unknown as State, d, async () => ({ bytes: png, mime: "image/png" }))).toBe(1);
+    const saved = await PDFDocument.load(await out.save());
+    const images = saved.context.enumerateIndirectObjects().map(([, o]) => o).filter((o): o is PDFRawStream => o instanceof PDFRawStream && o.dict.get(PDFName.of("Subtype")) === PDFName.of("Image"));
+    expect(images.map((o) => String(o.dict.get(PDFName.of("Filter"))))).toEqual(["/DCTDecode"]);
+    // ten such photos are past what one PDF of photos is made from (api.ts, /api/blobs/pages); a JPEG's aren't counted
+    const photo = { bytes: png, mime: "image/png" }, jpg = { bytes: await sharp(png).jpeg().toBuffer(), mime: "image/jpeg" };
+    expect(pngPixels(Array(10).fill(photo))).toBeGreaterThan(PAGES_PIXELS);
+    expect(pngPixels([photo, photo, jpg])).toBe(50_000_000);
   });
 });

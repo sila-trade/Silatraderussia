@@ -132,7 +132,7 @@ export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Do
     try {
       // (a copy of its own: pdf-lib reads a JPEG from the start of its memory, and Node keeps a small file inside a shared one)
       const own = new Uint8Array(pic.bytes);
-      const img = pic.mime === "image/png" ? await out.embedPng(own) : await out.embedJpg(own);
+      const img = await out.embedJpg(own);
       const page = out.addPage([A4.w, A4.h]);
       const scale = Math.min((A4.w - 2 * M) / img.width, (A4.h - 2 * M) / img.height, 1);
       page.drawImage(img, { x: (A4.w - img.width * scale) / 2, y: (A4.h - img.height * scale) / 2, width: img.width * scale, height: img.height * scale });

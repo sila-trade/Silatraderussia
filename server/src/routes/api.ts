@@ -23,7 +23,7 @@ import { sealFrom } from "../pdf/seal";
 import { reportIdOf } from "@core/filing";
 import { liveLink, seatOpens, sendError, sessionOf, who, type Who } from "../http/caller";
 import { admissible } from "../lib/scan";
-import { forPdf } from "../lib/image";
+import { forPdf, PAGES_PIXELS, pngPixels } from "../lib/image";
 import type { Bus } from "../http/bus";
 import { CHANGED_MAX, changeOf, refreshFor } from "../http/refresh";
 import { KeptReads } from "../http/kept";
@@ -470,15 +470,22 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     held += total;
     try {
       const pdf = await PDFDocument.create();
-      for (const sha of b.data.pages) {
+      const files: { sha: string; bytes: Buffer; mime: string }[] = [];
+      for (const sha of new Set(b.data.pages)) {
         const f = await readBlob(pool, sha);
         if (!f) throw new HttpError(422, "unknown_file");
-        // a photo as a page carries it: a large PNG shrunk first, line by line, never decoded whole (lib/image.ts)
+        files.push({ sha, ...f });
+      }
+      // their pixels, from their headers, before any is decoded (SEC-21)
+      if (pngPixels(b.data.pages.map((sha) => files.find((f) => f.sha === sha)!)) > PAGES_PIXELS) throw new HttpError(413, "too_large", "The photos are too large together. Save them as JPEG, or smaller.");
+      for (const sha of b.data.pages) {
+        const f = files.find((x) => x.sha === sha)!;
+        // a photo as a page carries it: a PNG made a JPEG first, line by line, never decoded whole (lib/image.ts)
         const pic = await forPdf(f.bytes, f.mime).catch(() => null);
         if (!pic) throw new HttpError(422, "image_too_large", "This photo is too large to take. Save it as a JPEG, or smaller.");
         // (a copy of its own: pdf-lib reads a JPEG from the start of its memory, and Node keeps a small file inside a shared one)
         const own = new Uint8Array(pic.bytes);
-        const img = await (pic.mime === "image/png" ? pdf.embedPng(own) : pdf.embedJpg(own)).catch(() => {
+        const img = await pdf.embedJpg(own).catch(() => {
           throw new HttpError(422, "unreadable_image", "A photo can't be read as an image. Take it again, or upload it as it is.");
         });
         const h = (img.height * 595) / img.width;
