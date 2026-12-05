@@ -16,9 +16,9 @@ export const pageRangeWords = (from: number, to: number, total: number): Bi => f
 /** A search's results. */
 export const matchesForWords = (n: number, q: string): Bi => fragment(msg("countWords.matchesForWords.1", { count: counted("match", n), q: { code: `${q}` } }));
 /** Files finished long ago, folded. */
-export const finishedLongAgoWords = (n: number): Bi => fragment(msg("countWords.finishedLongAgoWords.1", { count: counted("moreFile", n) }));
+export const finishedLongAgoWords = (n: number): Bi => fragment(msg("countWords.finishedLongAgoWords.1", { n: { n } }));
 /** Files changed earlier than those loaded, a page of which comes when asked for (AR-03). */
-export const changedEarlierWords = (n: number): Bi => fragment(msg("countWords.changedEarlierWords.1", { count: counted("moreFile", n) }));
+export const changedEarlierWords = (n: number): Bi => fragment(msg("countWords.changedEarlierWords.1", { n: { n } }));
 /** What a go-ahead lists as still open. */
 export const stillOpenThingsWords = (n: number): Bi => b(`${n} things listed here are still open.`, `Из перечисленных пунктов еще не закрыто: ${n}.`);
 /** A list cut short, and how many more. */

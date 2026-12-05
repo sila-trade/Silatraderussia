@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { jobsBehindWords, readAgreedWords, verifyQueueWords } from "@core/admin-words";
-import { filesWords, matchesForWords, pageRangeWords, quietChecksWords } from "@core/count-words";
+import { changedEarlierWords, filesWords, finishedLongAgoWords, matchesForWords, pageRangeWords, quietChecksWords } from "@core/count-words";
 import { billsReachedWords, heldByWords, sendsForYouWords, sentOnToWords } from "@core/file-words";
 import { datesNowWords } from "@core/link-words";
 import { learnMoreWords } from "@core/site-words";
@@ -21,6 +21,8 @@ describe("the last screen lines", () => {
     expect(verifyQueueWords(1).en).toBe("1 company waits for verification");
     expect(jobsBehindWords(3).en).toBe("3 of Sila's own jobs are behind");
     expect(readAgreedWords(2, 18, 20).en).toBe("2 documents · 18 of 20 fields as senders stated them");
+    // the list's line over the files the page leaves out opens a sentence: a capital, and the verb agrees with «досье»
+    expect([changedEarlierWords(12).ru, finishedLongAgoWords(3).ru]).toEqual(["Еще 12 досье изменены раньше.", "Еще 3 досье завершены более 90 дней назад."]);
   });
 
   it("say what goes where, who sends for whom, and what reached the reader", () => {
