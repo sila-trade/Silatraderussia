@@ -225,7 +225,6 @@ export const SIGN_UI = {
   method: b("Method", "Способ"),
   oneOfYourCompanyS: b("One of your company's authorised signatories", "Один из уполномоченных подписантов вашей компании"),
   preparingTheStatement: b("Preparing the statement…", "Подготовка заявления…"),
-  qualifiedCertificatePaci: b("Qualified certificate · accredited certification centre", "Квалифицированный сертификат · аккредитованный удостоверяющий центр"),
   recordedWithTheAct: b("Recorded with the act", "Сохранено вместе с действием"),
   reviewAndSign: b("Review and sign", "Проверка и подпись"),
   signInAgainInThe: b("Sign in again in the window that opened. It closes by itself once you have.", "Войдите снова в открывшемся окне. После входа оно закроется само."),

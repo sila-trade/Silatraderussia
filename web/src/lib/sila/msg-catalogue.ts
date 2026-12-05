@@ -1157,9 +1157,6 @@ export const MESSAGES = {
   "n.digit": { en: "{n, plural, one {# digit} other {# digits}}", ru: "{n, plural, one {# цифра} few {# цифры} many {# цифр} other {# цифры}}", p: { n: "n" } },
   "n.digit.of": { en: "{n, plural, one {# digit} other {# digits}}", ru: "{n, plural, one {# цифра} few {# цифры} many {# цифр} other {# цифры}}", p: { n: "n" } },
   "n.digit.obj": { en: "{n, plural, one {# digit} other {# digits}}", ru: "{n, plural, one {# цифра} few {# цифры} many {# цифр} other {# цифры}}", p: { n: "n" } },
-  "n.moreFile": { en: "{n, plural, one {# more file} other {# more files}}", ru: "{n, plural, one {еще # досье} few {еще # досье} many {еще # досье} other {еще # досье}}", p: { n: "n" } },
-  "n.moreFile.of": { en: "{n, plural, one {# more file} other {# more files}}", ru: "{n, plural, one {еще # досье} few {еще # досье} many {еще # досье} other {еще # досье}}", p: { n: "n" } },
-  "n.moreFile.obj": { en: "{n, plural, one {# more file} other {# more files}}", ru: "{n, plural, one {еще # досье} few {еще # досье} many {еще # досье} other {еще # досье}}", p: { n: "n" } },
   "n.moreCheck": { en: "{n, plural, one {# more check} other {# more checks}}", ru: "{n, plural, one {еще # проверка} few {еще # проверки} many {еще # проверок} other {еще # проверки}}", p: { n: "n" } },
   "n.moreCheck.of": { en: "{n, plural, one {# more check} other {# more checks}}", ru: "{n, plural, one {еще # проверка} few {еще # проверки} many {еще # проверок} other {еще # проверки}}", p: { n: "n" } },
   "n.moreCheck.obj": { en: "{n, plural, one {# more check} other {# more checks}}", ru: "{n, plural, one {еще # проверка} few {еще # проверки} many {еще # проверок} other {еще # проверки}}", p: { n: "n" } },
@@ -2984,7 +2981,6 @@ export const MESSAGES = {
 
   // ---------------------------------------------------------------- sign-words.ts, more as it says each
   "sign.codeSentToWords.1": { en: "Sent to {to}, then not asked again for 15 minutes", ru: "Отправлено на {to}; повторно код не запрашивается 15 минут", p: { to: "code" }, moved: true },
-  "sign.mobileIdCodeWords.1": { en: "Open Goskey on your phone and confirm the code {code}.", ru: "Откройте Госключ на телефоне и подтвердите код {code}.", p: { code: "code" } },
   "sign.rulebookAcceptWords.1": { en: "Your signature also accepts Sila's eBL Rulebook (version {version}) for {same}, once.", ru: "Ваша подпись также означает принятие Правил электронного коносамента Sila (версия {version}) для компании {same} — однократно.", p: { version: "code", same: "code" }, moved: true },
   "sign.rulebookAcceptedWords.1": { en: "Version {version}, accepted for {same}", ru: "Версия {version}, принята для компании {same}", p: { version: "code", same: "code" }, moved: true },
 
@@ -3487,5 +3483,5 @@ export const MESSAGES = {
 
 export type MsgId = keyof typeof MESSAGES;
 /** the nouns a count message counts (`n.<noun>`, `n.<noun>.of`) */
-export const COUNTED = ["document", "file", "openFile", "pastFile", "shipment", "day", "year", "tariffLine", "tariffCode", "row", "company", "problem", "step", "item", "time", "check", "change", "job", "field", "paper", "source", "view", "review", "question", "match", "finding", "screeningResult", "package", "original", "certificate", "message", "signedDocument", "person", "docProblem", "character", "digit", "moreFile", "moreCheck", "govSource", "moreDocument", "lateDocument", "correctedDocument", "earlierFile"] as const;
+export const COUNTED = ["document", "file", "openFile", "pastFile", "shipment", "day", "year", "tariffLine", "tariffCode", "row", "company", "problem", "step", "item", "time", "check", "change", "job", "field", "paper", "source", "view", "review", "question", "match", "finding", "screeningResult", "package", "original", "certificate", "message", "signedDocument", "person", "docProblem", "character", "digit", "moreCheck", "govSource", "moreDocument", "lateDocument", "correctedDocument", "earlierFile"] as const;
 export type CountNoun = (typeof COUNTED)[number];

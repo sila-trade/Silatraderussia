@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Check, ChevronDown, Fingerprint, KeyRound, LoaderCircle, Mail, PenLine, ShieldCheck, Smartphone, TriangleAlert, X } from "lucide-react";
+import { Check, ChevronDown, Fingerprint, KeyRound, LoaderCircle, Mail, PenLine, ShieldCheck, TriangleAlert, X } from "lucide-react";
 import { type Bi, initialsOf } from "@/lib/i18n";
 import { ApiError } from "@/lib/live/api";
 import { beginSigning, finishSigning, holdSignature, type Begun, type Method } from "@/lib/live/sign";
@@ -11,7 +11,7 @@ import { useMe } from "@/lib/sila/me";
 import { fmtDate, short } from "@/lib/format";
 import { useT } from "./i18n-provider";
 import { btn, cx, field, Layer, Select, useFocusTrap } from "./ui";
-import { codeConfirmedWords, codeSentToWords, mobileIdCodeWords, notAskedUntilWords, passwordConfirmedWords } from "@/lib/sila/sign-words";
+import { codeConfirmedWords, codeSentToWords, notAskedUntilWords, passwordConfirmedWords } from "@/lib/sila/sign-words";
 import { SIGN_UI } from "@/lib/sila/doc-ui";
 import { useSay } from "@/components/sila/bits";
 
@@ -55,7 +55,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
   const say = useSay();
   const { t, L, lang } = useT();
   const me = useMe();
-  const [method, setMethod] = useState<"passkey" | "mobileid" | Method>("passkey");
+  const [method, setMethod] = useState<"passkey" | Method>("passkey");
   const [begun, setBegun] = useState<Begun | null>(null);
   const [secret, setSecret] = useState("");
   const [mailed, setMailed] = useState("");
@@ -88,10 +88,9 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
     role: unnamed || again ? { en: "", ru: "" } : signer?.role ?? me?.person.role ?? { en: "", ru: "" }, org: signer?.org ?? me?.org.name ?? { en: "", ru: "" } };
   const demoDigest = useMemo(() => fakeHash(title + "|" + fields.map((f) => `${f.label}=${f.value}`).join("|")), [title, fields]);
   const digest = LIVE ? begun?.digest ?? "" : demoDigest;
-  const code = (parseInt(demoDigest.slice(0, 2), 16) % 90) + 10;
   const sigId = LIVE ? begun?.id.slice(0, 8).toUpperCase() ?? "" : `SIG-${demoDigest.slice(8, 12).toUpperCase()}-${demoDigest.slice(20, 26).toUpperCase()}`;
   // (Госключ isn't connected: no method offered names a qualified signature it isn't, PP-05)
-  const methods: ("passkey" | "mobileid" | Method)[] = LIVE ? begun?.methods ?? [] : ["passkey"];
+  const methods: ("passkey" | Method)[] = LIVE ? begun?.methods ?? [] : ["passkey"];
 
   const message = (e: unknown) => {
     if (e instanceof ApiError) {
@@ -147,7 +146,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
       setSignedAt(new Date().toISOString());
       setPhase("done");
       finish(1300);
-    }, method === "mobileid" ? 2600 : 1500);
+    }, 1500);
   };
 
   // what the act is called, by who signs it: an agency's official act is its own, not customs'; a company's own act is
@@ -222,8 +221,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
                 {LIVE && !begun && !error && <p className="text-[12.5px] text-muted">{say(SIGN_UI.preparingTheStatement)}</p>}
                 <div className="grid gap-2">
                   {methods.map((k) => {
-                    const [Icon, label, sub] = k === "mobileid" ? [Smartphone, t("signingMobileId"), say(SIGN_UI.qualifiedCertificatePaci)] as const
-                      : LIVE && k === "code" && begun?.confirmed ? [LIVE_METHODS.code[0], say(codeConfirmedWords(begun.confirmed.at)), say(notAskedUntilWords(begun.confirmed.until))] as const
+                    const [Icon, label, sub] = LIVE && k === "code" && begun?.confirmed ? [LIVE_METHODS.code[0], say(codeConfirmedWords(begun.confirmed.at)), say(notAskedUntilWords(begun.confirmed.until))] as const
                       : LIVE && k === "code" && begun?.to ? [LIVE_METHODS.code[0], L(LIVE_METHODS.code[1]), say(codeSentToWords(begun.to))] as const
                       : LIVE && k === "idp" && begun?.confirmed ? [LIVE_METHODS.idp[0], say(passwordConfirmedWords(begun.confirmed.at)), say(notAskedUntilWords(begun.confirmed.until, true))] as const
                       : LIVE && k === "name" && begun?.signatories?.length ? [LIVE_METHODS.name[0], L(LIVE_METHODS.name[1]), say(SIGN_UI.oneOfYourCompanyS)] as const
@@ -279,8 +277,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
                 <span className="absolute inset-6 rounded-full bg-white shadow-[0_12px_40px_-12px_rgb(43_92_158/0.6)]" />
                 {method === "passkey" || method === "idp"
                   ? <Fingerprint className="relative size-12 text-sea-600" strokeWidth={1.3} />
-                  : LIVE ? <LoaderCircle className="relative size-10 animate-spin text-sea-600" strokeWidth={1.5} />
-                  : <span className="ltr relative font-mono text-[34px] font-semibold tracking-wider text-navy-800">{code}</span>}
+                  : <LoaderCircle className="relative size-10 animate-spin text-sea-600" strokeWidth={1.5} />}
               </div>
               <div className="mt-6 text-[14px] font-semibold">{t("signing")}</div>
               <p className="mt-1.5 max-w-xs text-[12.5px] leading-relaxed text-muted">
@@ -289,12 +286,11 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
                   ? say(SIGN_UI.signInAgainInThe)
                   : method === "passkey"
                   ? say(SIGN_UI.confirmWithYourFingerprintFace)
-                  : LIVE ? say(SIGN_UI.checking)
-                  : say(mobileIdCodeWords(code))}
+                  : say(SIGN_UI.checking)}
               </p>
               {!LIVE && <>
                 <div className="mt-6 h-1 w-48 overflow-hidden rounded-full bg-surface-2">
-                  <div className="h-full origin-[0%_50%] rounded-full bg-sea-500" style={{ animation: `sila-sign ${method === "mobileid" ? 2.6 : 1.5}s linear forwards` }} />
+                  <div className="h-full origin-[0%_50%] rounded-full bg-sea-500" style={{ animation: "sila-sign 1.5s linear forwards" }} />
                 </div>
                 <style>{"@keyframes sila-sign{from{transform:scaleX(0)}to{transform:scaleX(1)}}"}</style>
               </>}
@@ -308,7 +304,7 @@ function Panel({ onClose, onSigned, title, fields, tone = "company", confirmLabe
               <dl className="mt-6 w-full divide-y divide-line rounded-xl border border-line bg-surface-solid/80 text-start text-[12px]">
                 <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.signature)}</dt><dd className="ltr font-mono">{sigId}</dd></div>
                 <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.time)}</dt><dd>{fmtDate(signedAt, lang, true)}</dd></div>
-                <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.method)}</dt><dd>{LIVE ? L(LIVE_METHODS[method as Method][1]) : method === "passkey" ? t("signingPasskey") : t("signingMobileId")}</dd></div>
+                <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.method)}</dt><dd>{LIVE ? L(LIVE_METHODS[method as Method][1]) : t("signingPasskey")}</dd></div>
                 <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.signatureKind)}</dt><dd className="text-end">{say(SIGN_UI.simpleSignature)}</dd></div>
                 <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(SIGN_UI.evidenceLedger)}</dt><dd className={LIVE ? "" : "text-warn"}>{LIVE ? say(SIGN_UI.recordedWithTheAct) : t("pendingAnchor")}</dd></div>
               </dl>
