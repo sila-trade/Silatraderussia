@@ -1604,16 +1604,25 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   // 3b. the transport document's references carry their own check digits: an air waybill's serial (IATA: its eighth
   //     digit is the first seven's remainder by seven) and each container's (ISO 6346); one that fails was mistyped or
   //     misprinted, and won't match the carrier's manifest
+  //     (QA DCT-01, DCT-02: every container the document names, read whole, on any transport document that names them, a
+  //     wagon's eight digits apart; an air waybill of other than 11 digits, and a flight that is no flight number, said)
   if (tr) {
     const awb = tr.type === "AWB" ? (tr.number ?? "").replace(/\D/g, "") : "";
     const serial = awb.length === 11 ? awb.slice(3) : "";
     const badAwb = !!serial && Number(serial.slice(0, 7)) % 7 !== Number(serial[7]);
-    const boxes = LADING_DOCS.includes(tr.type) ? containerList(s.refs.container).filter((c) => /^[A-Z]{4}\d{7}$/.test(c)) : [];
+    const shortAwb = !!awb && !serial;
+    // (the airline's designator, two characters or three letters, then up to four digits and a letter: "SU 205")
+    const badFlight = tr.type === "AWB" && !!tr.flight?.trim() && !/^([A-Z\d]{2}|[A-Z]{3})\s?\d{1,4}[A-Z]?$/i.test(tr.flight.trim());
+    const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
+    const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map((c) => c.replace(/[\s-]/g, "")).filter((c) => /^[A-Z]/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));
-    if (serial || boxes.length) {
+    if (awb || badFlight || boxes.length) {
       const name = docOn(s, tr.type, "short");
       const bad = [...(badAwb ? [fragment(msg("engine.runChecks.3", { number: { text: docRef(name, tr.number) }, slice: { code: `${Number(serial.slice(0, 7)) % 7}` } }))] : []),
-        ...badBoxes.map((c) => renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } })))];
+        ...(shortAwb ? [renderBi(msg("engine.awbDigits", { number: { text: docRef(name, tr.number) }, n: { code: `${awb.length}` } }))] : []),
+        ...(badFlight ? [renderBi(msg("engine.flightForm", { f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
+        ...badBoxes.map((c) => containerForm(c) ? renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } }))
+          : renderBi(msg("engine.containerForm", { c: { code: c }, v: { text: name, noun: true } })))];
       checks.push({ key: "references", label: b("Transport references are well formed", "Транспортные номера имеют правильный формат"), state: bad.length ? "warn" : "pass",
         // (one sentence: each note after the first starts in lower case, "…should be 2; container BCLU4012246…", manual
         // run M1 F23)
@@ -2822,7 +2831,9 @@ export function containerDigit(c: string) {
   const v = (ch: string) => (/\d/.test(ch) ? +ch : [10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38][ch.charCodeAt(0) - 65]);
   return ([...c.slice(0, 10)].reduce((t, ch, i) => t + v(ch) * 2 ** i, 0) % 11) % 10;
 }
-export const containerOk = (c: string) => /^[A-Z]{4}\d{7}$/.test(c) && containerDigit(c) === +c[10];
+/** ISO 6346's form: the owner's three letters, the category's U, J or Z, six digits and the check digit (QA DCT-01). */
+export const containerForm = (c: string) => /^[A-Z]{3}[UJZ]\d{7}$/.test(c);
+export const containerOk = (c: string) => containerForm(c) && containerDigit(c) === +c[10];
 /** Whether what a rail note gives as its wagon or container is containers, each as ISO 6346 writes it (owner code, six
  * digits and the check digit, with or without the space and the dash), not wagons' eight digits. */
 export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map((c) => c.replace(/[\s-]/g, "").toUpperCase()).filter(Boolean); return xs.length > 0 && xs.every((c) => /^[A-Z]{4}\d{7}$/.test(c)); };
@@ -2832,7 +2843,7 @@ export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map(
  */
 export function containerSlip(no: string): Bi | undefined {
   const c = no.replace(/[\s-]/g, "").toUpperCase();
-  return /^[A-Z]{4}\d{7}$/.test(c) && !containerOk(c) ? renderBi(msg("engine.containerSlip.1", { c: { code: `${containerDigit(c)}` } })) : undefined;
+  return containerForm(c) && !containerOk(c) ? renderBi(msg("engine.containerSlip.1", { c: { code: `${containerDigit(c)}` } })) : undefined;
 }
 
 export function containerList(text?: string): string[] {

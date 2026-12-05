@@ -429,6 +429,9 @@ describe("a transport document's references, by their own check digits", () => {
     expect(containerDigit("CSQU305438")).toBe(3);
     expect(containerOk("CSQU3054383")).toBe(true);
     expect(containerOk("CSQU3054384")).toBe(false);
+    // the fourth letter is the category, U, J or Z (QA DCT-01): PELA2647118's check digit holds, its category doesn't
+    expect(containerDigit("PELA264711")).toBe(8);
+    expect(containerOk("PELA2647118")).toBe(false);
   });
 
   it("an air waybill whose serial fails its check digit is flagged, never held: the next digit to look at is named", () => {
@@ -444,5 +447,26 @@ describe("a transport document's references, by their own check digits", () => {
     COMMANDS.returnItem(st, importer, id, awb().key, { en: "Check it" });
     FORM.submitDocument(st, supplier, id, awb().key, { name: "AWB.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "512-33018845" });
     expect(refs()).toMatchObject({ state: "pass" });
+    // a digit short, and a flight that is no flight number: both said, never let through unread (QA DCT-02)
+    COMMANDS.returnItem(st, importer, id, awb().key, { en: "Check it" });
+    FORM.submitDocument(st, supplier, id, awb().key, { name: "AWB.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "555-1234567", flight: "XX" });
+    expect(refs()).toMatchObject({ state: "warn" });
+    expect(refs()!.detail.en).toContain("has 11 digits, this one 10");
+    expect(refs()!.detail.en).toMatch(/flight XX on the air waybill isn't a flight number/i);
+  });
+
+  it("containers on any transport document, each read whole: four letters, the fourth U, J or Z, seven digits, the last the check digit", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); setEnv({ fabricate: false }); st = seed(AT);
+    // by rail (QA DCT-01): the note's containers are checked as a bill's are, its wagons' eight digits left alone
+    const id = COMMANDS.createShipment(st, importer, { mode: "rail", country: "CN", post: "zabaikalsk", exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const cim = s().checklist.find((i) => i.type === "CIM")!;
+    FORM.submitDocument(st, supplier, id, cim.key, { name: "CIM.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
+      { number: "SMGS-26-0047713", consignee: "gorizont", container: "PELA2647118, PELU264711, MSKU12345678, 95012345, TGHU 812044-2" });
+    const refs = runChecks(st, s()).find((c) => c.key === "references");
+    expect(refs).toMatchObject({ state: "warn" });
+    for (const c of ["PELA2647118", "PELU264711", "MSKU12345678"]) expect(refs!.detail.en).toMatch(new RegExp(`container ${c} on the rail consignment note isn't an ISO 6346 number`, "i"));
+    expect(refs!.detail.en).not.toContain("95012345");
+    expect(refs!.detail.en).not.toContain("TGHU8120442");
   });
 });
