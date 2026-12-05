@@ -289,7 +289,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const kind = kinds.length === 1 ? kinds[0] : undefined;
   const rows: Omit<SheetRow, "group">[][] = [
     [
-      { k: tx("Declaration type", "Тип декларации (гр. 1)"), v: tx("Import for home use", "Выпуск для внутреннего потребления") },
+      // (the symbol «ИМ» and the procedure's code, 40, Решение КТС № 257, графа 1; Решение КТС № 378, прил. 1)
+      { k: tx("Declaration type", "Тип декларации (гр. 1)"), v: tx("IM 40 · Import for home use", "ИМ 40 · Выпуск для внутреннего потребления"), id: true },
       // (the post the declaration is filed with, by its name and code in the classifier, never the port it serves: the
       // sheet said "Big Port of Saint Petersburg", by-hand review 29 November)
       { k: tx("Customs post", "Таможенный пост"), v: `${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}`, id: true },
@@ -311,7 +312,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
     [
       { k: tx("Mode of transport", "Вид транспорта на границе (гр. 25)"), v: `${L(MODE_CLASS[s.mode].name)} · ${MODE_CLASS[s.mode].code}` },
       { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 19, 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
-      { k: `${tx("Transport document", "Транспортный документ")} (${tx(L(MODE[s.mode]), lowerFirstRu(ruOf(MODE_CLASS[s.mode].name)))})`, v: tr?.number ?? "—", from: tr, id: true },
+      { k: `${tx("Transport document", "Транспортный документ")} (${tx(L(MODE[s.mode]), lowerFirstRu(ruOf(MODE_CLASS[s.mode].name)))})`, v: tr?.number?.trim() || "—", from: tr, id: true },
       { k: s.mode === "sea" ? tx("Port of loading", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "Аэропорт отправления") : s.mode === "rail" ? tx("Station of departure", "Станция отправления") : tx("Place of loading", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
       { k: tx("Country of export", "Страна отправления (гр. 15)"), v: country(s.origin.from ?? s.origin.country) },
       { k: tx("Departure", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "Пока неизвестно"), from: tr },

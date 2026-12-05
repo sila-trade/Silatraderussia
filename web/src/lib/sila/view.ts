@@ -12,6 +12,7 @@ import { advancePending, bankSetDefault, creditConfirmed, creditOf, creditPendin
 import { goodsName, tariffLines } from "./tariff";
 import type { Asked, ChecklistItem, DocType, LedgerEvent, Request, Shipment, State } from "./types";
 import { throughBanks } from "./types";
+import { checkSentBack, sentBack } from "./rows";
 import { wentAheadAudience } from "./went-ahead";
 
 import { ruOf } from "../i18n";
@@ -374,10 +375,15 @@ export function govShare(st: St, s: Shipment, by: string): { to: string[]; docs:
 
 /**
  * Everything waiting for the importer's release, each document to the parties that use it (toRelease): one act
- * sends them all. One returned for correction waits for it.
+ * sends them all. One returned for correction waits for it; one only a check sent back goes to the broker alone, who
+ * declares from it and may approve over the flag (WL-09: the sheet's transport rows were empty while it could sign).
  */
 export function releasePlan(st: St, s: Shipment): { docs: string[]; to: string[]; plan: { doc: string; to: string[] }[] } | undefined {
-  const plan = toRelease(st, s).filter((x) => s.checklist.find((i) => i.doc === x.doc)?.state !== "needs_correction");
+  const plan = toRelease(st, s).flatMap((x) => {
+    const it = s.checklist.find((i) => i.doc === x.doc);
+    const to = !sentBack(it) ? x.to : checkSentBack(it) ? x.to.filter((o) => o === s.broker) : [];
+    return to.length ? [{ ...x, to }] : [];
+  });
   if (!plan.length) return undefined;
   return { docs: plan.map((x) => x.doc), to: [...new Set(plan.flatMap((x) => x.to))], plan };
 }

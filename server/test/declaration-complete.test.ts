@@ -5,6 +5,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { box31, box44, declarationGaps, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
 import { approveBlockers } from "@core/procedure";
+import { releasePlan, seesDoc, viewFor } from "@core/view";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -130,5 +131,54 @@ describe("box 44", () => {
     expect(extra.map((d) => [d.ID, d.TypeCode])).toEqual(expect.arrayContaining([["TGS-26-11402", "04021"], ["ЕАЭС N RU Д-TR.РА01.В.58945/26", undefined]]));
     // (the presentation sign after the code, once its source is in: a fixture sign here, the real one needs the Порядок's current text)
     expect(box44(st, file(ID), () => "1")[0].line.ru).toBe("04021/1 MSE/EX/26/0457 ОТ 25.09.2026");
+  });
+});
+
+describe("the transport document only a check sent back (WL-09, LB-11)", () => {
+  const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
+  // the bill states 140 packages and 3 500 kg, the invoice and the packing list 150 and 3 750: the weights check sends it
+  // back, and only flags the approval (the broker decides)
+  const shortBill = () => {
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
+    const s = file(id);
+    if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
+    const line = { desc: { en: "LED lamps" }, hs: "9405420039", qty: 1500, unit: "pcs", unitPrice: 2, value: 3000, netKg: 3500, grossKg: 3750, packages: 150, origin: "CN" };
+    send(id, "INV", { number: "INV-1", date: "2026-09-20", currency: "USD", incoterm: "CFR Novorossiysk", total: 3000, packages: 150, grossKg: 3750, lines: [line] });
+    send(id, "PL", { number: "PL-1", date: "2026-09-20", packages: 150, grossKg: 3750, netKg: 3500, lines: [line] });
+    send(id, "BL", { number: "COSU6345678901", date: "2026-09-28", vessel: "COSCO TAURUS", voyage: "045W", pol: "Ningbo", polCode: "CNNGB", container: "CSNU1234567", packages: 140, grossKg: 3500, eta: "2026-10-20" });
+    expect(item(id, "BL")).toMatchObject({ state: "needs_correction", returnedBy: undefined });
+    return id;
+  };
+  const transport = (id: string) => { const v = viewFor(st, "tpartner"); return Object.fromEntries(sheetRows(v, v.shipments.find((x) => x.id === id)!, st.orgs.tpartner, W).filter((r) => r.group !== "goods" && r.group !== "value").map((r) => [r.k, r.v])); };
+
+  it("goes to the broker, who declares from it: the sheet states its number, vessel, port and container, and box 44 lists it", () => {
+    const id = shortBill(), bl = item(id, "BL").doc!;
+    // (to the broker alone: customs and the agencies wait for the corrected one)
+    expect(releasePlan(st, file(id))?.plan.find((x) => x.doc === bl)?.to).toEqual(["tpartner"]);
+    const before = transport(id);
+    expect(before["Транспортный документ (морской транспорт)"]).toBe("—");
+    // (until it is sent, the broker can't approve without it: never a sheet signed without its transport)
+    COMMANDS.prepareDeclaration(st, actor("tpartner"), id);
+    const hold = approveBlockers(st, file(id), actor("tpartner")).find((b) => b.on === item(id, "BL").key && b.code === "not_released");
+    expect(hold?.code).toBe("not_released");
+    expect(hold?.flag).toBeUndefined();
+    const plan = releasePlan(st, file(id))!;
+    COMMANDS.releaseDocuments(st, actor("gorizont"), id, plan.to, plan.docs, plan.plan);
+    expect(seesDoc(st, file(id), "tpartner", bl)).toBe(true);
+    expect(seesDoc(st, file(id), "fts", bl)).toBe(false);
+    const after = transport(id);
+    expect(after).toMatchObject({ "Тип декларации (гр. 1)": "ИМ 40 · Выпуск для внутреннего потребления", "Судно · рейс": "COSCO TAURUS · 045W", "Транспортный документ (морской транспорт)": "COSU6345678901", "Порт погрузки": "Ningbo (CNNGB)", "Контейнеры (гр. 19, 31)": "CSNU1234567" });
+    expect(Object.values(after)).toContain("02011 COSU6345678901 ОТ 28.09.2026");
+    // the shortfall still only flags: the broker may approve over it
+    const left = approveBlockers(st, file(id), actor("tpartner")).filter((b) => b.on === item(id, "BL").key);
+    expect(left.map((b) => [b.code, b.flag])).toEqual([["flagged", true]]);
+  });
+
+  it("returned by a person, it waits for the corrected one, as before", () => {
+    const id = shortBill();
+    // (as returnItem marks it: already back with its sender, a person's return only names who sent it back)
+    item(id, "BL").returnedBy = actor("gorizont").person;
+    expect(releasePlan(st, file(id))?.docs ?? []).not.toContain(item(id, "BL").doc);
   });
 });

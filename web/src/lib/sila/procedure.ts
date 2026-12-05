@@ -16,7 +16,7 @@ import { permitsFirst } from "./process";
 import { declarationGaps, gapsSaid } from "./filing";
 import { lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
-import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, toSend } from "./rows";
+import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, checkSentBack, toSend } from "./rows";
 import { isCancelled, orderAnswer, wentAheadOf } from "./stage";
 import { actsOf, bankHoldOf, bankSettledAt, holdingBank, inBankSet, replacementOf } from "./money";
 
@@ -296,8 +296,9 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
         fact: { en: `The ${lower(it.label.en)} is back with ${owner.en} for correction`, ru: `Документ «${ruOf(it.label)}» возвращен компании ${ruOf(owner)} на исправление` } });
     }
     // a required document the declaration is made from that isn't in, or isn't with the broker: approved once it is
+    // (one only a check sent back, too: the broker may approve over the flag, never without the document, WL-09)
     for (const it of declaredFrom(st, s, a.org)) {
-      if (sentBack(it) || gateOf(it) === "release" || fromFiling(it)) continue;
+      if ((sentBack(it) && !(checkSentBack(it) && rowDocId(it) && !seesDoc(st, s, a.org, rowDocId(it)!))) || gateOf(it) === "release" || fromFiling(it)) continue;
       const owner = short(st, it.owner, { en: "its sender", ru: "его отправитель" }), n = out.length;
       // a document no rule requires, that the importer chose to add, flags only
       const optional = optionalAsked(s, it.rule);
