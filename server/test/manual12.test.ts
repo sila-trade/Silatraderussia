@@ -126,7 +126,8 @@ describe("the declaration sheet names every supplier's invoice (D509, M8 F117)",
     const L = (x: { en: string }) => x.en;
     const rows = sheetRows(st, file(id), st.orgs.tpartner, { L, tx, lang: "en" } as never);
     const row = (k: string) => rows.find((r) => r.k === k)!;
-    expect(row("Exporter").v).toMatch(/^Ningbo .+ · China; Foshan Gaoming Tiles · China$/);
+    // (each with its address, ending in its country: DT-05)
+    expect(row("Exporter").v).toMatch(/^Ningbo .+ · (.+, )?China; Foshan Gaoming Tiles · (.+, )?China$/);
     expect(sheetSource(file(id), row("Invoice value"), L)).toBe("Invoices");
     expect(row("Marks and numbers").v).toBe("HTI-CZ-1/50, HTI-FS-1/50");
   });

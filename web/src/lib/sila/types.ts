@@ -34,6 +34,8 @@ export type Org = {
   ids: { cr?: string; brokerLicence?: string; vat?: string;
     /** a Russian company's taxpayer number (ИНН), which customs and the banks know it by */
     customsCode?: string;
+    /** a Russian company's registration reason code (КПП), which the declaration gives after its ИНН, «ИНН/КПП» (DR-16) */
+    kpp?: string;
     /** a bank's business identifier code (ISO 9362) and any company's legal entity identifier (ISO 17442), given with its papers */
     bic?: string; lei?: string };
   /** When the company first accepted Sila's eBL terms (eblRulebook says which version, and by whom). */
@@ -229,9 +231,9 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
-  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60,
+  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40,
 } as const;
-export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120 } as const;
+export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
  *  and the form says each before signing, with its field. */
 export const ENTERED_LIMITS = {
@@ -326,8 +328,13 @@ export type Line = {
   batch?: string;
   produced?: string;
   expires?: string;
-  /** a regulated product's model or size, as the inspection report names it */
+  /** a regulated product's model or size, as the inspection report names it; on the invoice, the goods' model or article */
   model?: string;
+  /** what the invoice line states of the goods beside their description, for box 31 of the declaration (Решение КТС № 257,
+   * графа 31): their maker, trademark and characteristics */
+  maker?: string;
+  brand?: string;
+  specs?: string;
   /** a vehicle's year of manufacture, as the invoice gives it: its tariff line and whether it may be imported turn on it
    * (the vehicle rules, Art. 2) */
   year?: number;
@@ -433,6 +440,9 @@ export type Doc = {
   /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
    * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */
   fileReads?: { field: "consigneeName" | "number" | "packages" | "grossKg" | "plate" | "container"; read: string }[];
+  /** a consignment note that stands as the transit declaration to a station inland (ТК ЕАЭС ст. 105): the registration
+   * number customs gave it, never the note's own number (DT-12) */
+  transitNo?: string;
   pol?: Bi;
   pod?: Bi;
   /** the ports or places of loading and discharge as UN/LOCODE codes, when the sender picked them from its list (an
@@ -677,6 +687,8 @@ export type Declaration = {
   releasedAt?: string;
   duty?: { amount: number; paidAt?: string }; // the customs payments the declaration assessed, in roubles; drawn from the importer's single personal account at the FCS
   inspection?: string; // when customs inspects the goods, if the declaration was referred for inspection
+  /** the method of customs valuation the broker chose (графа 43, classifiers.ts VALUATION_METHODS): a file with no sale has none until then (WL-10) */
+  method?: 1 | 2 | 3 | 4 | 5 | 6;
   /** After the filing, what customs decided as the customs system shows it, recorded on Sila by choice (by an officer or the
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */
@@ -1205,6 +1217,10 @@ export type Mandate = {
   /** who signed it for the importer, and when: one signature covers every shipment given to the broker (the owner, 7
    * November); each file it covers holds a copy of it (attachAppointment) */
   signed?: { by: string; at: string };
+  /** the broker's own contract with the importer as its customs representative, its number and date, as the broker
+   * records it: graph 54 of every declaration it files for the importer names it (Решение КТС № 257; RL-07). Sila's own
+   * appointment id is never that contract's number. */
+  contract?: { no: string; on: string };
 };
 
 /** A shipment an importer asks a broker to clear, as the broker sees it before answering: what it is, from whom, when. */

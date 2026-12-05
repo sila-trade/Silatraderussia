@@ -77,6 +77,10 @@ export const ENTRY_UI = {
   madeOutToAsThe: b("Made out to, as the invoice names the buyer", "Выставлен на имя (покупатель, как указано в инвойсе)"),
   makerAsTheInvoiceNames: b("Maker, as the invoice names it", "Изготовитель, как указано в инвойсе"),
   model: b("Model", "Модель"),
+  // (what the invoice line states beside its description, for box 31 of the declaration: DT-01)
+  maker: b("Maker", "Производитель"),
+  brand: b("Trademark", "Товарный знак"),
+  specs: b("Characteristics", "Характеристики"),
   modelsItApproves: b("Models it approves", "Одобренные модели"),
   modelsItCovers: b("Models it covers", "Модели, на которые он распространяется"),
   modelsItLists: b("Models it lists", "Перечисленные модели"),
@@ -140,6 +144,7 @@ export const ENTRY_UI = {
   stationOfDeparture: b("Station of departure", "Станция отправления"),
   stationOfDestination: b("Station of destination", "Станция назначения"),
   wagonOrContainerNumbers: b("Wagon or container numbers, as on the consignment note", "Номера вагонов или контейнеров, как в накладной"),
+  transitDeclarationNo: b("Transit declaration's registration number, as customs gave it (not the note's own)", "Регистрационный номер транзитной декларации, присвоенный таможней (не номер накладной)"),
   unit: b("Unit", "Единица"),
   unitPrice: b("Unit price", "Цена за единицу"),
   validUntil: b("Valid until", "Действителен до"),

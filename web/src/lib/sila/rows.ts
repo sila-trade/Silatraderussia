@@ -12,6 +12,8 @@ export const rowStage = (it: Pick<ChecklistItem, "state">): ItemState => it.stat
 export const toSend = (it: Row) => it?.state === "to_submit";
 /** Its document went back to its sender for correction (by a party, a failed check, or a bank). */
 export const sentBack = (it: Row) => it?.state === "needs_correction";
+/** Sent back by a failed check alone, not by a person or a bank: the broker may still declare from it (WL-09). */
+export const checkSentBack = (it: Pick<ChecklistItem, "state" | "returnedBy" | "bankReturn"> | undefined) => sentBack(it) && !it!.returnedBy && !it!.bankReturn;
 /** Its document is in and what Sila read of it waits for its sender to confirm. */
 export const awaitsConfirm = (it: Row) => it?.state === "in_review";
 /** Its document is in and confirmed (checked, where the checks read it). */

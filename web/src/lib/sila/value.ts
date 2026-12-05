@@ -25,6 +25,8 @@ export type CustomsValue = {
   complete: boolean;
   /** every amount is in a currency Sila has a rate for */
   rated: boolean;
+  /** the currencies it has no rate for: the declaration states no customs value or payments in them (DT-10) */
+  unrated: string[];
   /**
    * The price is delivered duty paid (DDP): it includes Russia's duty and the costs after import, which the customs value
    * leaves out where the invoice shows them apart (WTO Valuation Agreement, note to Art. 1, which the EAEU rules follow).
@@ -59,9 +61,10 @@ export function customsValue(st: Pick<State, "docs"> & Partial<Pick<State, "pape
   const rule = incotermOf(inv?.incoterm).rule || incotermOf(s.incoterm).rule;
   const cur = (d: Doc) => d.currency?.trim().toUpperCase() || s.currency;
   let rated = true;
+  const unrated = new Set<string>();
   const kwdOf = (amount: number, currency: string) => {
     const k = toRub(amount, currency);
-    if (!hasRate(currency) || !Number.isFinite(k)) { rated = false; return 0; }
+    if (!hasRate(currency) || !Number.isFinite(k)) { rated = false; unrated.add(currency); return 0; }
     return round3(k);
   };
   const amount = inv ? inv.total ?? (inv.lines ?? []).reduce((n, l) => n + (l.value || 0), 0) : 0;
@@ -86,12 +89,27 @@ export function customsValue(st: Pick<State, "docs"> & Partial<Pick<State, "pape
   // customs values the goods without it (WTO Valuation Agreement, note to Art. 1, which the EAEU rules follow)
   const off = inv?.afterImport;
   const afterImport = inv && /^D/.test(rule) && off !== undefined && off > 0 && off < amount ? { rub: kwdOf(off, cur(inv)), amount: off, currency: cur(inv) } : undefined;
-  return { rule, invoice, freight, insurance, rub: round3((invoice?.rub ?? 0) - (afterImport?.rub ?? 0) + freight.rub + insurance.rub), complete: !!invoice && freight.state !== "owed", rated,
+  return { rule, invoice, freight, insurance, rub: round3((invoice?.rub ?? 0) - (afterImport?.rub ?? 0) + freight.rub + insurance.rub), complete: !!invoice && freight.state !== "owed", rated, unrated: [...unrated],
     ...(termsOf(rule)?.sellerClears ? { dutyInPrice: true as const } : {}), ...(afterImport ? { afterImport } : {}) };
 }
 
-/** How much the freight and insurance add to the invoice's value: what each line's duty is multiplied by, apportioned by value. */
+/** How much the freight and insurance add to the invoice's value, the file's whole: its customs value over its price. */
+export { valuationMethod } from "./declared";
 export const valueUplift = (v: CustomsValue) => (v.invoice && v.invoice.rub > 0 ? v.rub / v.invoice.rub : 1);
+
+/**
+ * Each item's customs value in roubles (ТК ЕАЭС ст. 40 п. 1 пп. 4–6; Решение Коллегии ЕЭК от 22.05.2018 № 83, п. 1): its
+ * price, with its share of the carriage (the freight, with the loading, unloading and transshipment it pays) by its gross
+ * weight, and of the insurance and the rest (what a D-term price shows after import, taken off) by its price. `items`:
+ * each item's price in roubles and gross weight, in the declaration's order. None while there is carriage to share and an
+ * item states no gross weight: Sila never shares it by price instead (the declaration's gap is that weight).
+ */
+export function itemValues(v: CustomsValue, items: readonly { rub: number; grossKg?: number }[]): number[] | undefined {
+  const carriage = v.freight.rub, price = v.invoice?.rub ?? 0, rest = v.rub - carriage - price;
+  if (carriage > 0 && items.some((x) => !((x.grossKg ?? 0) > 0))) return undefined;
+  const weight = items.reduce((a, x) => a + (x.grossKg ?? 0), 0);
+  return items.map((x) => x.rub * (price > 0 ? (price + rest) / price : 1) + (carriage > 0 ? (carriage * (x.grossKg ?? 0)) / weight : 0));
+}
 
 /**
  * The documents the customs value rests on beyond the invoice: the freight invoice and the insurance certificate, where

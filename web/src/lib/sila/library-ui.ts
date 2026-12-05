@@ -146,7 +146,7 @@ export const L_RULEBOOK_UI = {
 } as const;
 
 export const L_WCO_UI = {
-  declarationDataWco: b("Declaration data (WCO)", "Данные декларации (ВТамО)"),
+  declarationDataWco: b("Declaration reference data (WCO, not the FCS format)", "Справочные данные декларации (ВТамО, не формат ФТС)"),
 } as const;
 
 export const L_GUIDE_UI = {

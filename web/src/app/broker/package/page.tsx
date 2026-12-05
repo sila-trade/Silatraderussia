@@ -7,7 +7,7 @@ import { unitIn } from "@/lib/i18n";
 import { useT } from "@/components/i18n-provider";
 import { Logo } from "@/components/logo";
 import { useSay, useTx } from "@/components/sila/bits";
-import { packagesIn, packedLines, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord } from "@/lib/sila/filing";
+import { declItems, itemQuantity, packagesIn, packedLines, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffUnitWord } from "@/lib/sila/filing";
 import { packagePage } from "@/lib/sila/package-page";
 import { useTariff } from "@/components/sila/tariff-codes";
 import { Original } from "@/components/live/original";
@@ -58,6 +58,8 @@ function Inner() {
   const n = (x: number) => fmtNum(x, lang);
   const lines = inv?.lines ?? [];
   const packed = packedLines(st, s, lines);
+  // (the declaration's items, the lines by code and origin, as the PDF lists them: RL-05)
+  const items = declItems(st, s, lines);
   const est = sheetDuty(st, s);
   const STATE = {
     pass: { icon: CircleCheck, cls: "text-ok" }, fail: { icon: CircleX, cls: "text-bad" },
@@ -175,21 +177,21 @@ function Inner() {
                 {["#", say(BROKER_PACKAGE_UI.description), say(BROKER_PACKAGE_UI.hsCode), say(BROKER_PACKAGE_UI.origin), say(BROKER_PACKAGE_UI.packages), say(BROKER_PACKAGE_UI.quantity), say(BROKER_PACKAGE_UI.netKg), say(BROKER_PACKAGE_UI.grossKg), `${say(BROKER_PACKAGE_UI.value)} (${inv?.currency ?? ""})`, say(BROKER_PACKAGE_UI.rate), say(dutyEstWords())].map((h, i) => <th key={i} className={cx("py-1.5 pe-2 font-medium", i >= 4 ? "text-end" : "text-start")}>{h}</th>)}
               </tr></thead>
               <tbody className="divide-y divide-line">
-                {lines.map((l, i) => (
+                {items.map((it, i) => { const e = est.each[it.lines[0]], q = itemQuantity(it, lines); return (
                   <tr key={i}>
                     <td className="py-1.5 pe-2 text-muted">{i + 1}</td>
-                    <td className="py-1.5 pe-2">{L(l.desc)}</td>
-                    <td className="ltr py-1.5 pe-2 text-start font-mono">{l.hs}</td>
-                    <td className="py-1.5 pe-2">{l.origin}</td>
-                    <td className="py-1.5 pe-2 text-end tabular-nums">{packagesIn(packed.lines[i].packages, packed.lines[i].kind, lang)}</td>
-                    <td className="py-1.5 pe-2 text-end tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)}{(() => { const tq = tariffQty(l, packed.lines[i]); return tq && tq.unit.en !== "kg" && tq.qty !== l.qty && <div className="text-muted">= {n(tq.qty)} {L(tariffUnitWord(tq.qty, tq.unit))}</div>; })()}</td>
-                    <td className="py-1.5 pe-2 text-end tabular-nums">{n(packed.lines[i].netKg)}</td>
-                    <td className="py-1.5 pe-2 text-end tabular-nums">{n(packed.lines[i].grossKg)}</td>
-                    <td className="py-1.5 pe-2 text-end tabular-nums">{n(l.value)}</td>
-                    <td className="py-1.5 pe-2 text-end tabular-nums">{`${est.each[i]?.rate ?? 0}%${est.each[i]?.pref ? ` · ${say(GOODS_UI.preference)}` : ""}`}</td>
-                    <td className="py-1.5 text-end tabular-nums">{fmtNum(est.each[i]?.rub ?? 0, lang)}</td>
+                    <td className="py-1.5 pe-2">{L(it.desc)}</td>
+                    <td className="ltr py-1.5 pe-2 text-start font-mono">{it.hs}</td>
+                    <td className="py-1.5 pe-2">{it.origin}</td>
+                    <td className="py-1.5 pe-2 text-end tabular-nums">{packagesIn(it.packages ?? 0, it.kind, lang)}</td>
+                    <td className="py-1.5 pe-2 text-end tabular-nums">{q.invoiced && <>{n(q.invoiced.qty)} {unitIn(q.invoiced.unit, lang)}</>}{q.tariff && <div className={q.invoiced ? "text-muted" : undefined}>{q.invoiced ? "= " : ""}{n(q.tariff.qty)} {L(tariffUnitWord(q.tariff.qty, q.tariff.unit))}</div>}</td>
+                    <td className="py-1.5 pe-2 text-end tabular-nums">{n(it.netKg ?? 0)}</td>
+                    <td className="py-1.5 pe-2 text-end tabular-nums">{n(it.grossKg ?? 0)}</td>
+                    <td className="py-1.5 pe-2 text-end tabular-nums">{n(it.value)}</td>
+                    <td className="py-1.5 pe-2 text-end tabular-nums">{`${e?.rate ?? 0}%${e?.pref ? ` · ${say(GOODS_UI.preference)}` : ""}`}</td>
+                    <td className="py-1.5 text-end tabular-nums">{fmtNum(it.lines.reduce((a, x) => a + (est.each[x]?.rub ?? 0), 0), lang)}</td>
                   </tr>
-                ))}
+                ); })}
               </tbody>
               <tfoot className="border-t border-line-strong font-semibold"><tr>
                 <td className="py-1.5" colSpan={4}>{say(BROKER_PACKAGE_UI.total)}</td>

@@ -63,7 +63,11 @@ describe("a file by rail", () => {
     FORM.submitDocument(st, seller, id, item(id, "CIM")!.key, pdf(`CIM-${id}`), "link", { dates: { etd: "2026-11-20T09:00:00.000Z", eta: "2026-12-10T09:00:00.000Z" } } as never,
       { number: "SMGS-2026-771", consignee: "gorizont", grossKg: 1200, packages: 40, pol: "Chongqing", pod: POSTS.moscow_rail.name.en, container: "TGHU1234567" } as unknown as Entered);
     const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
-    expect(rows.find((r) => r.k === "Transit declaration (previous document)")?.v).toBe("SMGS-2026-771");
+    // (by the number customs registered it under, its own field: never the note's number, DT-12)
+    expect(rows.find((r) => r.k === "Transit declaration (previous document)")?.v).toBe("—");
+    const cim = st.docs[item(id, "CIM")!.doc!];
+    cim.transitNo = "10719100/201126/0004471";
+    expect(sheetRows(st, file(id), st.orgs.tpartner, words as never).find((r) => r.k === "Transit declaration (previous document)")?.v).toBe("10719100/201126/0004471");
     // (the note's container: boxes 19 and 31; wagons would be box 18's, Решение КТС № 257)
     expect(rows.find((r) => r.k === "Containers")?.v).toBe("TGHU1234567");
     expect(rows.some((r) => r.k === "Wagons")).toBe(false);

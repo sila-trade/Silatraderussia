@@ -7,7 +7,7 @@ import { GoAhead } from "@/components/sila/go-ahead";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, CircleCheck, CircleX, Copy, FileCheck2, FileDown, FileUp, PenLine, ShieldAlert, TriangleAlert } from "lucide-react";
-import { btn, Card, CardHeader, cx, Empty, field, More } from "@/components/ui";
+import { btn, Card, CardHeader, cx, Empty, field, More, Select } from "@/components/ui";
 import { HasOwnBack } from "@/components/shell";
 import { OrgLine, RouteLine, useSay, useTx } from "@/components/sila/bits";
 import { dutyEstWords, printoutWords, usedBeforeWords } from "@/lib/sila/broker-words";
@@ -17,18 +17,20 @@ import { MetaLine, StepList } from "@/components/sila/steps";
 import { declarationSheetPage, declarationSteps } from "@/lib/sila/declaration-page";
 import { AfterFiling } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
-import { attachOnItsOwn, box31, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, type SheetRow } from "@/lib/sila/filing";
+import { attachOnItsOwn, box31, declItems, itemOfLine, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
 import { fmtDate, fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { dutyRateText, dutyUnsure, lineOf, isTariffCode } from "@/lib/sila/tariff";
 import { SaveFile } from "@/components/live/file";
 import {  COUNTRY, docNamed, docOn } from "@/lib/sila/catalog";
-import { declStage, docOf, goodsLines, shippedInvoice } from "@/lib/sila/engine";
+import { chosenMethod, declStage, docOf, goodsLines, shippedInvoice } from "@/lib/sila/engine";
 import { useMe } from "@/lib/sila/me";
 import { shipmentsAskedOf } from "@/components/sila/appoint";
 import { AskedOfYou } from "@/components/sila/asked-of-you";
-import { canRecordRelease } from "@/lib/sila/policy";
-import { approveDeclaration, prepareDeclaration, recordFiled } from "@/lib/sila/store";
+import { canChooseValuationMethod, canRecordRelease } from "@/lib/sila/policy";
+import { approveDeclaration, chooseValuationMethod, prepareDeclaration, recordFiled } from "@/lib/sila/store";
+import { VALUATION_METHODS, type ValuationMethod } from "@/lib/sila/classifiers";
+import { dts1 } from "@/lib/sila/dts";
 import { MarkReleasedButton } from "@/components/sila/released-mark";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { kgIn, plainText, unitIn, listIn } from "@/lib/i18n";
@@ -104,11 +106,14 @@ function Inner() {
   const inv = docOf(st, s, "INV"), shipped = shippedInvoice(st, s) ?? inv;
   const lines = inv?.lines?.length ? goodsLines(st, s) : [];
   const packed = packedLines(st, s, lines);
+  // (each invoice line under the declaration's item it is declared in: the lines by code and origin, RL-05)
+  const items = declItems(st, s, lines);
   const src = (r: SheetRow) => { const n = sheetSource(s, r, L); return n ? <span className="mt-0.5 block font-sans text-[12px] font-normal leading-snug text-faint">{n}</span> : null; };
   const history = (hs: string) => st.shipments.filter((o) => o.id !== s.id && o.importer === s.importer && o.checklist.some((i) => i.type === "INV" && rowDocId(i) && rowDoc(st, i)?.lines?.some((l) => l.hs === hs))).length;
   const n = (x: number) => fmtNum(x, lang);
   const header = sheetRows(st, s, me.org, { L, tx, lang });
   const est = sheetDuty(st, s);
+  const valuation = dts1(st, s);
   // (an EAEU line whose duty-free claim the certificate doesn't bear out says so beside its 0%, as the duty above does)
   const unmet = prefClaimUnmet(st, s);
   const prefWords = say(unmet ? GOODS_UI.preferenceUnmet : GOODS_UI.preference);
@@ -211,6 +216,18 @@ function Inner() {
             </Card>
           )}
 
+          {/* goods with no sale: the broker chooses the valuation method, графа 43 (WL-10) */}
+          {s.payment === "ncv" && canChooseValuationMethod(s, me.actor) && (
+            <Card>
+              <CardHeader title={say(DECLARATION_UI.valuationMethod)} sub={say(DECLARATION_UI.noSaleNoMethod1)} />
+              <div className="px-5 py-4">
+                <Select aria-label={say(DECLARATION_UI.valuationMethod)} className={field} value={chosenMethod(s) ?? ""} onChange={(e) => chooseValuationMethod(me.actor, s.id, Number(e.target.value) as ValuationMethod)}>
+                  {([2, 3, 4, 5, 6] as const).map((m) => <option key={m} value={m}>{m} · {L(VALUATION_METHODS[m])}</option>)}
+                </Select>
+              </div>
+            </Card>
+          )}
+
           <Card>
             <CardHeader title={say(DECLARATION_UI.valuesForTheCustomsSystem)} sub={say(DECLARATION_UI.groupedAsOnTheCustoms)} />
             <dl className="divide-y divide-line text-[13px]">
@@ -224,6 +241,33 @@ function Inner() {
               </div>))}
             </dl>
           </Card>
+
+          {/* the declaration of customs value by the first method, by item, in roubles (DT-09) */}
+          {valuation && (
+            <Card>
+              <CardHeader title={say(DECLARATION_UI.dts1)} sub={say(DECLARATION_UI.dts1Sub)} />
+              <div className="overflow-x-auto">
+                <table className="w-full text-[12.5px]">
+                  <thead className="text-[11.5px] text-muted"><tr>{DECLARATION_UI.dts1Columns.map((c, i) => <th key={i} className="px-3 py-2 text-start font-medium">{say(c)}</th>)}</tr></thead>
+                  <tbody className="divide-y divide-line">
+                    {valuation.map((x) => (
+                      <tr key={x.no} className="ltr font-mono">
+                        <td className="px-3 py-2">{x.no}</td>
+                        <td className="px-3 py-2">{x.hs}</td>
+                        <td className="px-3 py-2">{x.price.currency ? fmtMoney(x.price.amount ?? 0, x.price.currency, lang) : "—"}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box12, lang)}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box17, lang)}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box19, lang)}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box24, lang)}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box25.rub, lang)}</td>
+                        <td className="px-3 py-2">{x.box25.usd !== undefined ? fmtMoney(x.box25.usd, "USD", lang) : "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
         </div>
 
         <div className="space-y-6 xl:col-start-2 xl:row-start-2">
@@ -255,7 +299,7 @@ function Inner() {
         </div>
       </div>
       <Card className="mt-6">
-        <CardHeader title={say(DECLARATION_UI.items)} count={lines.length} sub={say(DECLARATION_UI.hsCodesFromTheGoods)} />
+        <CardHeader title={say(DECLARATION_UI.items)} count={items.length} sub={say(DECLARATION_UI.hsCodesFromTheGoods)} />
         {lines.length > 0 && (
           // on a phone, each line as a short block with the values to copy; the full table from md
           <ul className="divide-y divide-line text-[12.5px] md:hidden">
@@ -266,8 +310,8 @@ function Inner() {
               const kw = lineOf(l.hs);
               return (
                 <li key={i} className="space-y-1.5 px-5 py-3">
-                  <div className="flex items-start justify-between gap-2"><span className="font-medium"><span className="text-faint">{i + 1}. </span>{L(box31(l) ?? l.desc)}</span><CopyBtn value={L(box31(l) ?? l.desc)} /></div>
-                  {kw && <div className="text-[12px] text-muted">{say(DECLARATION_UI.asInvoiced)}: {L(l.desc)}</div>}
+                  <div className="flex items-start justify-between gap-2"><span className="font-medium"><span className="text-faint">{itemOfLine(items, i)}. </span>{L(box31(l))}</span><CopyBtn value={L(box31(l))} /></div>
+                  {kw && <div className="text-[12px] text-muted">{say(DECLARATION_UI.tnvedLine)}: {L(tnvedHint(l)!)}</div>}
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.hsCode)} · {L(COUNTRY[l.origin] ?? { en: l.origin })}</span><span className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.packagesTariffQuantity)}</span><span className="flex items-center gap-1 tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)} · {tq && tq.unit.en !== "kg" ? `${n(tq.qty)} ${L(tariffUnitWord(tq.qty, tq.unit))}` : "—"}{tq && tq.unit.en !== "kg" && <CopyBtn value={String(tq.qty)} />}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.quantityNetGross)}</span><span className="tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)} · {n(plLine.netKg)} · {kgIn(n(plLine.grossKg), lang)}</span></div>
@@ -293,8 +337,8 @@ function Inner() {
                   const kw = lineOf(l.hs);
                   return (
                     <tr key={i}>
-                      <td className="px-3 py-3 text-faint">{i + 1}</td>
-                      <td className="min-w-[200px] px-3 py-3"><div className="flex items-center gap-1.5"><span className="min-w-0">{L(box31(l) ?? l.desc)}</span><CopyBtn value={L(box31(l) ?? l.desc)} /></div>{kw && <div className="mt-0.5 text-[12px] text-muted">{say(DECLARATION_UI.asInvoiced)}: {L(l.desc)}</div>}</td>
+                      <td className="px-3 py-3 text-faint">{itemOfLine(items, i)}</td>
+                      <td className="min-w-[200px] px-3 py-3"><div className="flex items-center gap-1.5"><span className="min-w-0">{L(box31(l))}</span><CopyBtn value={L(box31(l))} /></div>{kw && <div className="mt-0.5 text-[12px] text-muted">{say(DECLARATION_UI.tnvedLine)}: {L(tnvedHint(l)!)}</div>}</td>
                       <td className="px-3 py-3"><div className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></div>{used > 0 && <div className="text-[12px] text-ok">{say(usedBeforeWords(used))}</div>}</td>
                       <td className="px-3 py-3">{L(COUNTRY[l.origin] ?? { en: l.origin })}</td>
                       <td className="px-3 py-3 text-end tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)}</td>

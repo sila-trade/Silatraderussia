@@ -190,6 +190,7 @@ export const A_CHANGE_EMAIL_UI = {
   contactEMail: b("Contact e-mail", "Контактный адрес электронной почты"),
   customsCode: b("Taxpayer number (INN)", "ИНН"),
   issuedOn: b("Issued on", "Дата выдачи"),
+  kpp: b("Registration reason code (KPP)", "КПП"),
   noneGiven: b("None given", "Не указано"),
   notGivenYet: b("Not given yet", "Еще не указано"),
   remove: b("Remove", "Удалить"),

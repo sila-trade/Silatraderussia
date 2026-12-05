@@ -21,7 +21,12 @@ export const REDUCED_VAT_RATE = 0.1;
  * medical devices (the file asks their registration certificate). */
 export const vatRateOn = (hs?: string, registered = false) =>
   hs && (onList(VAT_REDUCED_WHOLE, hs) || (registered && (onList(VAT_MEDICINES, hs) || onList(VAT_DEVICES, hs)))) ? REDUCED_VAT_RATE : IMPORT_VAT_RATE;
-export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_RATE) => Math.round((customsValue + duty) * rate * 100) / 100;
+/** The import VAT on an item, as the declaration works it: its customs value and duty each in roubles and kopecks, the
+ * VAT on their sum rounded half up to the kopeck, in whole kopecks (a binary 0.22 put 5.75 ₽ at 1.26, not 1.27: DR-12). */
+export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_RATE) => {
+  const base = Math.round(customsValue * 100) + Math.round(duty * 100), bp = Math.round(rate * 10_000);
+  return Math.floor((base * bp + 5_000) / 10_000) / 100;
+};
 
 /**
  * Goods excise is due on at import (НК РФ ст. 181 п. 1, ст. 185): alcohol (wine, beer, cider, spirits, ethyl alcohol),

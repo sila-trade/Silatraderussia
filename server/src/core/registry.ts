@@ -5,6 +5,7 @@ import { DECLARED } from "./rows";
 import type { Need } from "./slice";
 import { OPERATOR } from "@core/gov";
 import { TARIFF_DIGITS } from "@core/tariff";
+import { isCountryCode, isCurrencyCode } from "@core/classifiers";
 
 /** A full code of the home tariff (ТН ВЭД ЕАЭС: 10 digits). */
 const TARIFF_CODE = new RegExp(`^\\d{${TARIFF_DIGITS}}$`);
@@ -37,16 +38,19 @@ const email = z.string().email().max(254);
 const money = z.number().finite().min(0).max(1e12);
 /** an uploaded file, by the SHA-256 the upload returned */
 const file = z.object({ name: text(255), size: z.number().int().min(0).max(50 * 1024 * 1024), sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(), mime: text(100).optional() }).strict();
+/** a country and a currency by their classifiers' codes, in capitals (Решение КТС № 378, прил. 22, 23; DR-05) */
+const country = z.string().refine(isCountryCode, "a country code of the classifier");
+const currency = z.string().refine(isCurrencyCode, "a currency code of the classifier");
 const line = z.object({
   desc: z.object({ en: text(LINE_MAX.desc), ru: text(LINE_MAX.desc).optional() }), hs: z.string().regex(/^\d{4,12}$/), qty: money, unit: text(LINE_MAX.unit), unitPrice: money, value: money, netKg: money, grossKg: money, packages: z.number().int().min(0).max(1e9),
-  origin: z.string().length(2), batch: text(LINE_MAX.batch).optional(), produced: iso.optional(), expires: iso.optional(), model: text(LINE_MAX.model).optional(), estimate: z.literal(true).optional(),
+  origin: country, batch: text(LINE_MAX.batch).optional(), produced: iso.optional(), expires: iso.optional(), model: text(LINE_MAX.model).optional(), maker: text(LINE_MAX.maker).optional(), brand: text(LINE_MAX.brand).optional(), specs: text(LINE_MAX.specs).optional(), estimate: z.literal(true).optional(),
   // a vehicle's year of manufacture, as the invoice gives it (the invoice form asks it of a car's line: the vehicle rules)
   year: z.number().int().min(1900).max(2100).optional(),
   // the kind of its packages, a UN/ECE Recommendation 21 code
   kind: z.string().regex(/^[A-Z]{2}$/).optional(),
 }).strict();
 /** a document's line: a packing list may give no code and no origin for a line, only what the document states */
-const docLine = line.extend({ hs: z.string().regex(/^(\d{4,12})?$/), origin: z.string().regex(/^([A-Z]{2})?$/) }).strict();
+const docLine = line.extend({ hs: z.string().regex(/^(\d{4,12})?$/), origin: country.or(z.literal("")) }).strict();
 
 /** a UN/LOCODE: two letters for the country, three for the place */
 const locode = z.string().regex(/^[A-Z]{2}[A-Z2-9]{3}$/);
@@ -59,9 +63,9 @@ const briefFigures = z.object({
 }).strict();
 /** what the sender states about a document, typed from it (docs/adr/0007); the real product takes none without its number */
 const enteredFields = {
-  date: iso.optional(), currency: z.string().length(3).optional(), incoterm: text(M.incoterm).optional(), total: money.optional(),
+  date: iso.optional(), currency: currency.optional(), incoterm: text(M.incoterm).optional(), total: money.optional(),
   packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(), netKg: money.optional(), vessel: text(M.vessel).optional(), voyage: text(M.voyage).optional(),
-  flight: text(M.flight).optional(), plate: text(M.plate).optional(), container: text(M.container).optional(), validUntil: iso.optional(), issuedIn: z.string().length(2).optional(),
+  flight: text(M.flight).optional(), plate: text(M.plate).optional(), container: text(M.container).optional(), transitNo: text(M.transitNo).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
   issuingBody: text(M.issuingBody).optional(), form: z.enum(COO_FORMS).optional(), lines: z.array(docLine).max(L.lines).optional(),
   // (a party of the file, or "" for someone else, a party not on Sila: the document's table takes the blank as an
   // answer, doc-fields.ts; manual run 04, a bill to the order of the remitting bank refused here)
@@ -80,7 +84,7 @@ const enteredFields = {
 const entered = z.object({ number: text(M.number).optional(), ...enteredFields }).strict();
 const stated = z.object({ number: z.string().trim().min(1).max(M.number), ...enteredFields }).strict();
 /** a party named by e-mail, not on Sila yet */
-const newParty = z.object({ name: text(200), email, country: z.string().length(2) }).strict();
+const newParty = z.object({ name: text(200), email, country }).strict();
 /** A party named by e-mail: the slice loads any company of that kind with the address, so it is found, not made twice. */
 /** a party on another eBL platform, by a DCSA identifying code */
 const otherParty = z.object({ name: text(70), platform: z.string().regex(/^[A-Za-z0-9]{1,4}$/), code: text(150), codeList: text(100), codeListName: text(100).optional() }).strict();
@@ -125,7 +129,7 @@ const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ preference: z.literal(true) }).strict(),
   z.object({ fta: z.literal(true) }).strict(),
   z.object({ ftaOption: z.enum(["condition", "quota"]) }).strict(),
-  z.object({ country: z.array(z.string().regex(/^[A-Z]{2}$/)).min(1).max(250) }).strict(),
+  z.object({ country: z.array(country).min(1).max(250) }).strict(),
   z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict(),
   z.object({ mode: z.array(z.enum(MODES)).min(1).max(MODES.length) }).strict(),
   z.object({ firstImport: z.literal(true) }).strict(),
@@ -149,12 +153,12 @@ export const TYPED = {
   createShipment: spec(t(z.object({
     // the goods are their lines in the ТН ВЭД (codes): the rules name them and decide their kind
     goods: bi.optional(), category: z.enum(GOODS_KINDS).optional(), mode: z.enum(MODES),
-    country: z.string().length(2), from: z.string().length(2).optional(), place: bi.optional(), locode: locode.optional(), post: id, etd: iso.optional(), eta: iso.optional(), exporter: id.optional(), forwarder: id.optional(), broker: id.optional(),
-    currency: z.string().length(3), incoterm: text(80), termsCode: locode.optional(), invoice: text(80).optional(), lines: z.array(line).max(500).optional(), codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(),
+    country, from: country.optional(), place: bi.optional(), locode: locode.optional(), post: id, etd: iso.optional(), eta: iso.optional(), exporter: id.optional(), forwarder: id.optional(), broker: id.optional(),
+    currency, incoterm: text(80), termsCode: locode.optional(), invoice: text(80).optional(), lines: z.array(line).max(500).optional(), codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(),
     value: money.optional(), share: z.boolean(), transportRef: text(80).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), telex: z.boolean().optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), freeZone: z.boolean().optional(), credit: id.optional(), financing: z.enum(FINANCING).optional(), importer: id.optional(),
     awaitingBroker: id.optional(), autoRelease: z.boolean().optional(), asked: z.array(id).max(20).optional(),
     // further suppliers in the same shipment, each with its goods' lines in the ТН ВЭД
-    others: z.array(z.object({ exporter: id, codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200), origin: z.string().regex(/^[A-Z]{2}$/).optional() }).strict()).max(9).optional(),
+    others: z.array(z.object({ exporter: id, codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200), origin: country.optional() }).strict()).max(9).optional(),
     // the customs clearance left to the importer's forwarder, the shipping line (on Sila or by its e-mail) or the supplier
     clearance: z.object({ as: z.enum(["forwarder", "line", "supplier"]), org: z.union([id, newParty]).optional() }).strict().optional(),
   }).strict()), (a, actor) => {
@@ -168,7 +172,7 @@ export const TYPED = {
   correctDetails: spec(t(id, z.object({ codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), exporter: id.optional(), forwarder: id.nullable().optional(), broker: id.optional(), awaiting: id.optional(),
     agent: z.union([id, newParty]).optional(),
     terms: z.object({ rule: z.string().min(3).max(3), place: text(80).optional(), code: locode.optional() }).strict().optional(),
-    telex: z.boolean().optional(), credit: id.optional(), origin: z.string().regex(/^[A-Z]{2}$/).optional() }).strict()),
+    telex: z.boolean().optional(), credit: id.optional(), origin: country.optional() }).strict()),
     // (drawn under a credit on another file: that file, whose credit it takes)
     (a) => { const c = a[1] as { exporter?: string; forwarder?: string; broker?: string; agent?: unknown; credit?: string };
       return { files: [a[0] as string, ...(c.credit ? [c.credit] : [])], orgs: [c.exporter, c.forwarder, c.broker, typeof c.agent === "string" ? c.agent : undefined].filter((x): x is string => !!x), partyEmails: partyEmail(c.agent, "carrier") }; }, { ws: ["trade", "broker"] }),
@@ -196,7 +200,7 @@ export const TYPED = {
   closeBankSpace: spec(t(id, id), (a) => ({ files: [a[0] as string], orgs: [a[1] as string] }), { ws: ["trade"] }),
   requestItems: spec(t(id, id, z.array(id).max(100)), (a) => ({ files: [a[0] as string], orgs: [a[1] as string] }), { ws: ["trade", "broker"] }),
   updateDates: spec(t(id, iso.optional(), iso.optional()), onFile, { link: true }),
-  addInvoice: spec(t(id, z.union([id, newParty]).optional(), z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(), z.string().regex(/^[A-Z]{2}$/).optional()), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1] as string] : [], ...(typeof a[1] === "object" ? { orgEmail: (a[1] as { email: string }).email } : {}) }), { link: true }),
+  addInvoice: spec(t(id, z.union([id, newParty]).optional(), z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(), country.optional()), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1] as string] : [], ...(typeof a[1] === "object" ? { orgEmail: (a[1] as { email: string }).email } : {}) }), { link: true }),
   chooseSender: spec(t(id, id, id), (a) => ({ files: [a[0] as string], orgs: [a[2] as string] })),
   dropInvoice: spec(t(id, z.number().int().min(2).max(50)), onFile, { link: true }),
   answerQuestion: spec(t(id, id, bi), onFile, { ws: ["trade", "broker"] }),
@@ -334,6 +338,7 @@ export const TYPED = {
   answerBrokerAsk: spec(t(id, id, z.union([z.object({ seller: z.literal(true) }).strict(), z.object({ text: text(1000) }).strict()])), onFile, { ws: ["trade"] }),
   prepareDeclaration: spec(t(id), onFile, { ws: ["broker"] }),
   approveDeclaration: spec(t(id), onFile, { ws: ["broker"] }),
+  chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)])), onFile, { ws: ["broker"] }),
   recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.optional()), onFile, { ws: ["broker"] }),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
@@ -370,10 +375,11 @@ export const TYPED = {
   chooseBroker: spec(t(id, id, z.boolean()), (a, actor) => ({ files: [a[0] as string], orgs: [a[1] as string], mandatesOf: [actor.org] }), { ws: ["trade"] }),
   setMandateSharing: spec(t(id, z.boolean()), (a) => ({ mandates: [a[0] as string] }), { ws: ["trade"] }),
   // (with the client's files the brokerage has or is asked for that aren't declared: they come back to the client, D260)
+  recordBrokerContract: spec(t(id, text(60), z.string().max(40)), (a) => ({ mandates: [a[0] as string] }), { ws: ["broker"] }),
   endMandate: spec(t(id), (a) => ({ mandates: [a[0] as string], filesWhere: [{ where: `not cancelled and decl_state not in ${DECLARED} and importer = (select importer from mandates where id = $1) and (broker = (select broker from mandates where id = $1) or awaiting_broker = (select broker from mandates where id = $1))`, params: [a[0]] }] }), { ws: ["trade", "broker"] }),
   renewPaper: spec(t(docType, file.optional(), entered.optional(), paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] }), { ws: ["trade", "broker"] }),
   addPaper: spec(t(docType, file, stated, paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] }), { ws: ["trade", "broker"] }),
-  inviteOrg: spec(t(text(200), z.string().length(2), email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string }), { ws: ["trade", "broker"] }),
+  inviteOrg: spec(t(text(200), country, email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string }), { ws: ["trade", "broker"] }),
   inviteClient: spec(t(text(200), email), () => ({}), { ws: ["broker"] }),
   // the brokerage by its e-mail (one already on Sila is appointed, not invited), and the importer's appointments
   inviteBroker: spec(t(text(200), email, id.optional()), (a, actor) => ({ ...(a[2] ? { files: [a[2] as string] } : {}), mandatesOf: [actor.org], partyEmails: [{ email: a[1] as string, kind: "broker" as const }] }), { ws: ["trade"] }),
@@ -384,7 +390,7 @@ export const TYPED = {
   declineShipment: spec(t(id, text(500).optional()), onFile, { ws: ["broker"] }),
   setContact: spec(t(email), () => ({}), { ws: ["trade", "broker"] }),
   reissueLink: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] }), { ws: ["trade", "broker"] }),
-  setCustomsCode: spec(t(text(40)), () => ({}), { ws: ["trade"] }),
+  setCustomsCode: spec(t(text(40), text(9).optional()), () => ({}), { ws: ["trade"] }),
   // the importer's industrial exemption certificate from Minpromtorg, with the tariff codes or headings it lists; or none
   setIndustry: spec(t(z.object({ ref: text(80), on: iso, codes: z.array(z.string().regex(/^\d{4,12}$/)).min(1).max(300) }).strict().nullable()), () => ({}), { ws: ["trade"] }),
   setOwnEmail: spec(t(email), () => ({}), { system: true }),
@@ -397,8 +403,8 @@ export const TYPED = {
   changeEmail: spec(t(id, email), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] }), { ws: ["trade", "broker"] }),
   addMember: spec(t(z.object({ name: text(200), email, title: text(120).optional(), admin: z.boolean().optional(), licence: text(60).optional() }).strict()), () => ({})),
   addOrg: spec(t(z.union([
-    z.object({ kind: z.literal("carrier"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country: z.string().length(2), city: text(120).optional(), modes: z.array(z.enum(MODES)).max(3).optional() }).strict(),
-    z.object({ kind: z.literal("bank"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country: z.string().length(2), city: text(120).optional() }).strict(),
+    z.object({ kind: z.literal("carrier"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country, city: text(120).optional(), modes: z.array(z.enum(MODES)).max(3).optional() }).strict(),
+    z.object({ kind: z.literal("bank"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country, city: text(120).optional() }).strict(),
     z.object({ kind: z.literal("agency"), body: text(40), email }).strict(),
   ])), (a) => { const d = a[0] as { kind: string; email: string }; return d.kind === "carrier" || d.kind === "bank" ? { partyEmails: [{ email: d.email, kind: d.kind }] } : {}; }, { ws: ["admin"] }),
   addPersonAt: spec(t(id, z.object({ name: text(200), email, title: text(120).optional(), post: id.optional() }).strict()), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),

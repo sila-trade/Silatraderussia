@@ -2,7 +2,7 @@ import { CARRIAGE_TYPES, isBill } from "./catalog";
 import { stepOrderOf } from "./process";
 import { agencyDue, bodyOf, forAgency } from "./agency";
 import { authority } from "./law";
-import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOnly, fileParties, fromFiling, gateOf, importersAsk, inAsk, isAsk, isDeclared, isOpen, isReleased, issuerOf, owedBy, partiesOf, RELEASED_BY, strangersOn, UNNAMED_AGENT } from "./engine";
+import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOnly, fileParties, fromFiling, gateOf, importersAsk, inAsk, isAsk, isDeclared, isOpen, isReleased, issuerOf, owedBy, partiesOf, plainError, RELEASED_BY, strangersOn, UNNAMED_AGENT } from "./engine";
 import { answersFor, CUSTOMS, govNeeds, govSkips, isGov } from "./gov";
 import { valuationUses } from "./value";
 import { clock } from "./env";
@@ -12,6 +12,7 @@ import { advancePending, bankSetDefault, creditConfirmed, creditOf, creditPendin
 import { goodsName, tariffLines } from "./tariff";
 import type { Asked, ChecklistItem, DocType, LedgerEvent, Request, Shipment, State } from "./types";
 import { throughBanks } from "./types";
+import { checkSentBack, sentBack } from "./rows";
 import { wentAheadAudience } from "./went-ahead";
 
 import { ruOf } from "../i18n";
@@ -27,9 +28,11 @@ type St = Pick<State, "docs" | "orgs" | "mandates">;
 
 /** Transport documents a credit or a collection is presented with (an eBL passes by its holders instead). */
 
-/** The importer's appointment of a broker is in force: signed (active) and not ended. */
-export const inForce = (st: Pick<State, "mandates">, importer: string, broker: string) =>
-  st.mandates.some((m) => m.importer === importer && m.broker === broker && m.state === "active");
+/** The importer's appointment of a broker in force: signed (active) and not ended. */
+export const mandateInForce = (st: Pick<State, "mandates">, importer: string, broker: string) =>
+  st.mandates.find((m) => m.importer === importer && m.broker === broker && m.state === "active");
+/** The importer's appointment of a broker is in force. */
+export const inForce = (st: Pick<State, "mandates">, importer: string, broker: string) => !!mandateInForce(st, importer, broker);
 /** The file's broker, appointed by its importer and still appointed. */
 export const appointedOn = (st: Pick<State, "mandates">, s: Shipment, org: string) => !!s.broker && org === s.broker && inForce(st, s.importer, org);
 
@@ -374,10 +377,15 @@ export function govShare(st: St, s: Shipment, by: string): { to: string[]; docs:
 
 /**
  * Everything waiting for the importer's release, each document to the parties that use it (toRelease): one act
- * sends them all. One returned for correction waits for it.
+ * sends them all. One returned for correction waits for it; one only a check sent back goes to the broker alone, who
+ * declares from it and may approve over the flag (WL-09: the sheet's transport rows were empty while it could sign).
  */
 export function releasePlan(st: St, s: Shipment): { docs: string[]; to: string[]; plan: { doc: string; to: string[] }[] } | undefined {
-  const plan = toRelease(st, s).filter((x) => s.checklist.find((i) => i.doc === x.doc)?.state !== "needs_correction");
+  const plan = toRelease(st, s).flatMap((x) => {
+    const it = s.checklist.find((i) => i.doc === x.doc);
+    const to = !sentBack(it) ? x.to : checkSentBack(it) ? x.to.filter((o) => o === s.broker) : [];
+    return to.length ? [{ ...x, to }] : [];
+  });
   if (!plan.length) return undefined;
   return { docs: plan.map((x) => x.doc), to: [...new Set(plan.flatMap((x) => x.to))], plan };
 }
@@ -682,7 +690,10 @@ function releasedTo(st: State, org: string): State {
         // (nor a check that names a supplier it is a stranger to, or that one's forwarder: the issuers check names who
         // added a document for whom; the file's review, 9 November)
         .filter((c) => !apartNames.some((n) => c.detail.en.includes(n)))
-        .flatMap((c) => (c.docs.every(ok) ? [c] : c.key === CHECK.issuer ? [{ ...c, docs: c.docs.filter(ok) }] : [])),
+        // (nor a plain error that holds the broker's signing, on a document the importer hasn't sent it yet: the sheet says
+        // why the server refuses it, never "every document is in and checked" over the refusal, LB-09; what it found,
+        // without the document)
+        .flatMap((c) => (c.docs.every(ok) ? [c] : c.key === CHECK.issuer || (broker && plainError(c)) ? [{ ...c, docs: c.docs.filter(ok), ...(c.reused ? { reused: c.reused.filter(ok) } : {}) }] : [])),
       lines: (ownLines?.length ? ownLines : goodsSeen(s, !(invoice && hide.has(invoice))).lines).map((l) => (only ? { ...l, unitPrice: 0, value: 0 } : l)),
       // (a supplier of several: the lines the file opened with are its own too, never another supplier's codes; D252)
       opened: ownLines?.length && s.opened ? ownLines : s.opened,

@@ -113,7 +113,7 @@ export function writer(pdf: PDFDocument, f: Fonts) {
     cells.forEach((c, i) => lines[i].forEach((l, j) => page.drawText(l, { x: c.x, y: y - size - j * size * 1.3, size, font: c.font ?? f.r, color: c.color ?? INK })));
     y -= h;
   };
-  return { text, rule, row, space: (h: number) => { y -= h; }, pages: () => pdf.getPageCount() };
+  return { text, rule, row, space: (h: number) => { y -= h; }, keep: room, pages: () => pdf.getPageCount() };
 }
 
 /** One document's pages: its uploaded PDF as it is, a photo on a page, or (no file, or one a PDF can't carry) its details. */

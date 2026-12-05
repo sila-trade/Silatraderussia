@@ -1,6 +1,6 @@
 import { type Bi, listBi } from "../i18n";
 import { fmtMoney } from "../format";
-import { COMPANY_NUMBER, COUNTRY, orderedAs, paymentOf, termsWords } from "./catalog";
+import { COMPANY_NUMBER, orderedAs, orgPlace, paymentOf, termsWords } from "./catalog";
 import { dotted, lineName, lineOf } from "./tariff";
 import { UI } from "./ui-words";
 import { advanceWords } from "./acts-words";
@@ -142,10 +142,8 @@ export type MessagesCard = ReturnType<typeof messagesCard>;
  * the supplier will be asked for, and how it answers. */
 export function orderAnswerCard(st: State, s: Shipment) {
   const w = orderAnswerWords(st, s), o = st.orgs[s.importer];
-  // (a city that names its country already, "Saint Petersburg Industrial, Russia", isn't followed by it again)
-  const land = o && COUNTRY[o.country] && !o.city.en.endsWith(COUNTRY[o.country].en) ? COUNTRY[o.country] : undefined;
+  const place = o ? orgPlace(o) : undefined;
   const id = (x?: string) => (x ? b(x) : undefined);
-  const place = o ? listBi([id(o.address?.street), id(o.address?.postCode), o.city, land].filter((x): x is Bi => !!x?.en), { and: false }) : undefined;
   // (the order is its supplier's: its goods only, and the approximate value the importer gave only where the file has
   // no other supplier's goods, the value being the whole shipment's; manual run M8 F75)
   const own = s.lines.filter((l) => !l.part || l.part === 1), alone = own.length === s.lines.length;

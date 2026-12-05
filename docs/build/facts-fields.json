@@ -359,6 +359,7 @@
         "plate": "recorded",
         "container": "recorded",
         "fileReads": "recorded",
+        "transitNo": "recorded",
         "pol": "recorded",
         "pod": "recorded",
         "polCode": "recorded",

@@ -21,16 +21,17 @@ import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } 
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
-import { dutyOnFiling } from "./filing";
+import { declDay, dutyOnFiling } from "./filing";
+import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
 import { actName, actTo, advancePending, chargesOnImporter, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
 import { sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, submitBlockers } from "./procedure";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, openLinksTo, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl } from "./policy";
+import { canChooseValuationMethod, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
-import { acceptRulebook, byHand, entitledHolder, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
+import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
 import type { MailKind } from "./mail";
 import { financeable, throughBanks, DUTY_BASES, MODES, SHORTS } from "./types";
@@ -1311,7 +1312,7 @@ export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
-  | "payBank" | "payBic" | "payAccount" | "partials" | "consigneeAsked" | "charterParty" | "afterImport">> & {
+  | "payBank" | "payBic" | "payAccount" | "partials" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
   /** the ports or places of loading and discharge: picked from UN/LOCODE's list (the codes), or as the document words them */
@@ -5823,6 +5824,19 @@ function checksIn(st: State, org: string) {
   notify(st, "admin", OPERATOR, msg("notice.checksIn.1", { short: { text: o.short } }), msg("notice.checksIn.2", { found: { text: found } }), "/admin/verifications/");
 }
 
+/**
+ * The broker records its own contract with the importer as customs representative, its number and date, on the
+ * appointment: graph 54 of the declarations it files for the importer names it (Решение КТС № 257, графа 54; RL-07).
+ */
+export function recordBrokerContract(st: State, a: Actor, id: string, no: string, on: string) {
+  const m = st.mandates.find((x) => x.id === id);
+  need(m && canRecordBrokerContract(m, a), "no_appointment", "There is no such appointment of yours in force", "Такого действующего назначения у вас нет");
+  const n = no.trim(), day = on.trim().slice(0, 10);
+  need(n && /^\d{4}-\d{2}-\d{2}$/.test(day) && !Number.isNaN(Date.parse(day)), "bad_contract", "Give the contract's number and date", "Укажите номер и дату договора");
+  m.contract = { no: n, on: day };
+  audit(st, a, "broker", renderBi(msg("audit.recordBrokerContract.1", { no: { code: n }, on: { code: declDay(day) }, importer: { org: m.importer } }), { st }));
+}
+
 export function endMandate(st: State, a: Actor, id: string) {
   const m = st.mandates.find((x) => x.id === id);
   need(m, "no_appointment", "There is no such appointment", "Такого договора нет");
@@ -6033,15 +6047,28 @@ export function setContact(st: State, a: Actor, email: string) {
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setContact.1", { e: { code: `${e}` } })));
 }
 
-/** An importer gives its taxpayer number (ИНН): the number its declarations name it by (ДТ graphs 8 and 14). */
-export function setCustomsCode(st: State, a: Actor, code: string) {
+/**
+ * An importer gives its taxpayer number (ИНН) and, a company, its registration reason code (КПП): what its declarations
+ * name it by (ДТ графы 8 и 14, «ИНН/КПП», Решение КТС № 257). A number with its check digits wrong is refused; a
+ * verified company that changes it goes back to Sila's reviewer (DR-03). `kpp` left out keeps the one given; "" clears it.
+ */
+export function setCustomsCode(st: State, a: Actor, code: string, kpp?: string) {
   need(canSetCustomsCode(st, a), "not_yours", "Only the importer's own people give its taxpayer number", "ИНН импортера указывают только его сотрудники");
-  const c = code.trim();
-  need(c.length >= 2, "bad_customs_code", "Give the company's taxpayer number (INN)", "Укажите ИНН компании");
+  const c = code.trim(), k = kpp?.trim().toUpperCase();
+  need(innGiven(c), "bad_customs_code", "Give the company's taxpayer number (INN): 10 digits, or 12 for a sole trader, with its check digits right", "Укажите ИНН компании: 10 цифр, у индивидуального предпринимателя 12, с верными контрольными цифрами");
+  need(!k || kppGiven(c, k), "bad_kpp", "Give the company's registration reason code (KPP): 9 characters, as the tax office gave it; a sole trader has none", "Укажите КПП: 9 знаков, как его присвоила налоговая; у индивидуального предпринимателя КПП нет");
   const o = st.orgs[a.org];
-  if (o.ids.customsCode === c) return;
-  o.ids = { ...o.ids, customsCode: c };
-  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setCustomsCode.1", { c: { code: `${c}` } })));
+  const keep = k === undefined ? (c.length === 10 ? o.ids.kpp : undefined) : k || undefined;
+  if (o.ids.customsCode === c && o.ids.kpp === keep) return;
+  const was = o.ids.customsCode;
+  const { kpp: _was, ...ids } = o.ids;
+  o.ids = { ...ids, customsCode: c, ...(keep ? { kpp: keep } : {}) };
+  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setCustomsCode.1", { c: { code: keep ? `${c}/${keep}` : c } })));
+  // (a verified company's number changed: Sila's reviewer checks it again, as at registration)
+  if (was && was !== c && o.verified === "verified") {
+    st.verifications.unshift({ id: uid("KYB"), org: o.id, at: now(), state: "pending_review", evidence: [{ label: b("Taxpayer number (INN)", "ИНН"), ok: null, note: fragment(msg("act.registerCompany.2", { trim: { code: c } })) }] });
+    o.verified = "pending";
+  }
 }
 
 /**
@@ -6689,6 +6716,22 @@ export function approveDeclaration(st: State, a: Actor, shipId: string) {
     b(`${broker.en} files it in the customs system. ${agencyDecides(st, s).en}`.replace(/\s+/g, " ").trim(), `${ruOf(broker)} подает ее в таможенную систему. ${ruOf(agencyDecides(st, s))}`.replace(/\s+/g, " ").trim()), "update", "declaration.approve");
   if (atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.approveDeclaration.1", { file: { code: s.id } }), msg("notice.approveDeclaration.2", { broker: { text: broker } }), `/customs/pack/?id=${s.id}`, { post: s.post, act: "declaration.approve" });
   audit(st, a, "broker", renderBi(msg("audit.approveDeclaration.1", { id: { code: `${s.id}` } })));
+}
+
+/**
+ * The broker chooses the method of customs valuation the declaration states (графа 43), before it approves it: goods sent
+ * free of charge have no sale, so not the transaction value, the first (ТК ЕАЭС ст. 39 п. 1; WL-10).
+ */
+export function chooseValuationMethod(st: State, a: Actor, shipId: string, method: ValuationMethod) {
+  const s = ship(st, shipId);
+  stillOpen(s);
+  need(canChooseValuationMethod(s, a), "not_now", "Only the file's broker chooses the valuation method, before it approves the declaration", "Метод определения таможенной стоимости выбирает таможенный представитель по досье до подписания декларации");
+  need(method in VALUATION_METHODS, "bad_method", "Choose a valuation method from 1 to 6", "Выберите метод определения таможенной стоимости от 1 до 6");
+  need(method !== 1 || s.payment !== "ncv", "no_sale", "The goods weren't sold: the transaction value doesn't apply to them", "Товары не проданы: метод по стоимости сделки к ним не применяется");
+  s.declaration = { ...s.declaration, method };
+  const said = msg("declaration.methodChosen", { method: { text: VALUATION_METHODS[method] }, code: { code: String(method) } });
+  addEvent(s, now(), renderBi(said), nameOf(st, a), "gov");
+  audit(st, a, "broker", renderBi(msg("audit.chooseValuationMethod", { id: { code: s.id }, code: { code: String(method) } })));
 }
 
 /**
@@ -8600,10 +8643,10 @@ export const SIGNED = [
 export const isSigned = (name: string) => (SIGNED as readonly string[]).includes(name);
 
 const RAW = {
-  openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
+  chooseValuationMethod, openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
   answerBl, issueBl, endorseEbl, transferEbl, nameSellerBank, askAmendment, endBlAmendment, addDocument, confirmCodes, requestItems, updateDates, addInvoice, dropInvoice,
-  cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, listedAgain, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, inviteOrg,
-  papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, reissueLink, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem,
+  cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, listedAgain, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
+  papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
   prepareDeclaration, approveDeclaration, recordFiled, recordAfterFiling,
   makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,
   markReviewed, undoReview, askQuestion, askDocuments, passOn, askOptional, viewAgencyFile, markAgencyChecked, planAgency,

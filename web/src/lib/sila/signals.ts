@@ -6,14 +6,14 @@ import { atCustoms } from "./policy";
 import { clock } from "./env";
 import { docOf, noticeDays, exportGaps, gateOf, goodsLines, invoiceCurrency, isOpen, land, originClaim, postNotice, shipped, shippedInvoice, stakeRate, withOrigin, CHECK, meant } from "./engine";
 import { isApproval } from "./process";
-import { dutyLine, hasRate, lineOf } from "./tariff";
+import { dutyLine, hasRate, lineOf, toRub } from "./tariff";
 import type { Line, Shipment, State } from "./types";
 import { readOtherwiseWords } from "./form-reading";
 import { rowDoc } from "./rows";
 import { openAlerts } from "./kyb";
 import { measuresFor, measureText, sidesFor } from "./agency";
 import { FAR_ABOVE, LOOK_CLOSELY, lineKg, priceStand, valuationOf, valuationText, yearsSaid } from "./valuation";
-import { makers, sheetDuty } from "./filing";
+import { lineValues, makers, sheetDuty } from "./filing";
 import { antiDumpingSaid, measureSaid } from "./regulation/antidumping";
 import { customsValue, valueUplift } from "./value";
 import { daysToArrival } from "./arrival";
@@ -44,9 +44,14 @@ const count = (n: number) => countOf("day", n, "of");
  * What a line's value is compared at: its share of the file's CIF value, as customs values it and as the benchmarks
  * are; none until that value is complete (an FOB or EXW price waits for its freight invoice).
  */
-export function cifUplift(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): number | undefined {
+export function cifUplift(st: State, s: Shipment): number[] | undefined {
   const v = customsValue(st, s);
-  return v.complete && v.rated ? valueUplift(v) : undefined;
+  if (!v.complete || !v.rated) return undefined;
+  // (each line on its own customs value, as the declaration declares it: filing.ts lineValues)
+  // shortcut: while a line's gross weight is missing the carriage can't be shared by weight, and the line is compared at
+  // the file's whole uplift; a benchmark is a risk pointer, never the value
+  const values = lineValues(st, s), lines = weighedLines(st, s), cur = invoiceCurrency(st, s);
+  return lines.map((l, i) => { const rub = toRub(l.value, l.currency ?? cur); return values?.length === lines.length && rub > 0 ? values[i] / rub : valueUplift(v); });
 }
 
 /**
@@ -103,7 +108,7 @@ export function valueReview(st: State, s: Shipment) {
   const exported = exportGaps(st, s);
   const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
   const rateOf = stakeRate(st, s);
-  const lines = weighedLines(st, s).map((l: Line) => {
+  const lines = weighedLines(st, s).map((l: Line, i: number) => {
     const hs6 = l.hs.replace(/\D/g, "").slice(0, 6);
     const from = land(l.origin);
     let bench: ValueFinding;
@@ -115,7 +120,7 @@ export function valueReview(st: State, s: Shipment) {
     else if (!lineKg(l)) bench = { state: "none", text: b("No net weight on the invoice or packing list line to compare a price per kilo", "В строке инвойса или упаковочного листа нет веса нетто для сравнения цены за килограмм") };
     else {
       // (far above it is weighed on the measure kinder to the trader that way, as its signal is)
-      const terms = { currency: l.currency ?? currency, uplift, rate: rateOf(l) }, under = valuationOf(l, terms, st.benchmarks);
+      const terms = { currency: l.currency ?? currency, uplift: uplift[i], rate: rateOf(l) }, under = valuationOf(l, terms, st.benchmarks);
       const v = under && under.ratio > FAR_ABOVE ? valuationOf(l, terms, st.benchmarks, "over") ?? under : under;
       if (!v) bench = { state: "none", text: noBenchmark(st, hs6, l.origin, from) };
       else {
@@ -245,8 +250,8 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
   const uplift = cifUplift(st, s), level = LOOK_CLOSELY, pct = Math.round(level * 100), rateOf = stakeRate(st, s);
   const whose = b("the level of the EU's published method", "уровень по опубликованной методике ЕС");
-  for (const l of uplift === undefined ? [] : weighedLines(st, s)) {
-    const at = { currency: l.currency ?? invoiceCurrency(st, s), uplift, rate: rateOf(l) };
+  for (const [i, l] of (uplift === undefined ? [] : weighedLines(st, s)).entries()) {
+    const at = { currency: l.currency ?? invoiceCurrency(st, s), uplift: uplift![i], rate: rateOf(l) };
     // far above them, more than three times their price on the measure kinder to the trader, whatever the duty: medium,
     // nothing being at stake; what it means is customs' to judge (the owner, 30 October)
     const over = valuationOf(l, at, st.benchmarks, "over");

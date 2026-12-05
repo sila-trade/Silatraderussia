@@ -247,6 +247,7 @@ export const cancelGuarantee = (a: Actor, ...args: Args<"cancelGuarantee">) => {
 export const askAnotherBank = (a: Actor, ...args: Args<"askAnotherBank">) => { command("askAnotherBank", a, ...args); };
 export const setIndustry = (a: Actor, ...args: Args<"setIndustry">) => command("setIndustry", a, ...args);
 export const recordIndustry = (a: Actor, ...args: Args<"recordIndustry">) => { command("recordIndustry", a, ...args); };
+export const chooseValuationMethod = (a: Actor, ...args: Args<"chooseValuationMethod">) => { command("chooseValuationMethod", a, ...args); };
 export const recordDutyExempt = (a: Actor, ...args: Args<"recordDutyExempt">) => { command("recordDutyExempt", a, ...args); };
 export const confirmPayment = (a: Actor, ...args: Args<"confirmPayment">) => { command("confirmPayment", a, ...args); };
 export const markPaid = (a: Actor, ...args: Args<"markPaid">) => { command("markPaid", a, ...args); };
@@ -365,6 +366,7 @@ export const askSurrender = (a: Actor, ...args: Args<"askSurrender">) => { comma
 export const addOrg = (a: Actor, ...args: Args<"addOrg">) => { command("addOrg", a, ...args); };
 export const addPersonAt = (a: Actor, ...args: Args<"addPersonAt">) => { command("addPersonAt", a, ...args); };
 export const endMandate = (a: Actor, ...args: Args<"endMandate">) => { command("endMandate", a, ...args); };
+export const recordBrokerContract = (a: Actor, ...args: Args<"recordBrokerContract">) => command("recordBrokerContract", a, ...args);
 export const inviteClient = (a: Actor, ...args: Args<"inviteClient">) => command("inviteClient", a, ...args);
 export const inviteBroker = (a: Actor, ...args: Args<"inviteBroker">) => command("inviteBroker", a, ...args);
 export const changeEmail = (a: Actor, ...args: Args<"changeEmail">) => command("changeEmail", a, ...args);

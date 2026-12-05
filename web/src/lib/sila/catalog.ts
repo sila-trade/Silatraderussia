@@ -1,7 +1,7 @@
 import { HOME } from "./home";
 import { spellOut } from "./spell";
 import { eblOn } from "./env";
-import { type Bi, lowerFirst, ruOf, lowerFirstRu } from "../i18n";
+import { type Bi, listBi, lowerFirst, ruOf, lowerFirstRu } from "../i18n";
 import { ISO_COUNTRIES } from "./countries";
 import { LIBRARY } from "./library";
 import type { Tone } from "../labels";
@@ -359,9 +359,19 @@ import { financingGranted, financingKind } from "./money";
  * 23 November 2026 (`scripts/customs/kto.py` checks every post against it); the time zone its days count in; its place
  * by UN/LOCODE. A seaport's goods are declared to the electronic declaration centre (ЦЭД) that serves the port.
  */
+/** The customs body a file's declaration is registered with (the sheet's post, the declaration data's office): the post's
+ * electronic declaration centre where it has one, else the post (RF-04). */
+export const declaringOffice = (post: string): { customs: Bi; code: string } | undefined => {
+  const p = POSTS[post];
+  return p ? p.registers ?? { customs: p.customs, code: p.code } : undefined;
+};
 // (`customs`: customs at the post as a party, its one name in every list and sentence)
 const post = (en: string, ru: string) => b(en, ru);
 export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean; code: string; parent: Bi; zone: string; locode?: string; faces?: string;
+  /** the post that registers the declaration where it isn't the one the goods are at (an electronic declaration centre,
+   * ЦЭД), by its name and its code in the classifier of customs bodies (RF-04). None set until the library holds the
+   * FTS's orders that assign them (needs source): Vladivostok's and Sheremetyevo's posts declare at their own code. */
+  registers?: { customs: Bi; code: string };
   /** a station of destination inland: the goods come to it in customs transit from where they entered the Union (ТК ЕАЭС
    * ст. 143–145), by a crossing in the Far East or through Kazakhstan */
   inland?: true }> = {
@@ -423,6 +433,13 @@ export const COUNTRY: Record<string, Bi> = {
   LB: b("Lebanon", "Ливан"), IT: b("Italy", "Италия"), GB: b("United Kingdom", "Великобритания"), US: b("United States", "США"),
   JP: b("Japan", "Япония"), KR: b("South Korea", "Республика Корея"), VN: b("Vietnam", "Вьетнам"), PK: b("Pakistan", "Пакистан"), AT: b("Austria", "Австрия"), PL: b("Poland", "Польша"),
 };
+/** Where a company is, as an order or a declaration gives it: its street and postcode, city and country (a city that
+ * names its country already, "Saint Petersburg Industrial, Russia", isn't followed by it again). */
+export function orgPlace(o: Pick<Org, "address" | "city" | "country">): Bi {
+  const land = COUNTRY[o.country] && !o.city.en.endsWith(COUNTRY[o.country].en) ? COUNTRY[o.country] : undefined;
+  const id = (x?: string) => (x ? b(x) : undefined);
+  return listBi([id(o.address?.street), id(o.address?.postCode), o.city, land].filter((x): x is Bi => !!x?.en), { and: false });
+}
 /** The countries for a picker, in the reader's alphabetical order. */
 export const countriesBy = (name: (x: Bi) => string, except: string[] = []) =>
   Object.entries(COUNTRY).filter(([k]) => !except.includes(k)).sort((x, y) => name(x[1]).localeCompare(name(y[1])));

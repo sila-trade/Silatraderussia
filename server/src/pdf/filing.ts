@@ -1,9 +1,9 @@
 import { PDFDocument } from "pdf-lib";
 import { COUNTRY, docNamed, MODE, POSTS } from "@core/catalog";
 import { declarationOf, docOf, goodsLines, shippedInvoice } from "@core/engine";
-import { box31, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffQty, tariffUnitWord } from "@core/filing";
+import { declItems, itemQuantity, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffUnitWord, type DeclItem } from "@core/filing";
 import { HOME } from "@core/home";
-import type { Line, Org, Shipment, State } from "@core/types";
+import type { Org, Shipment, State } from "@core/types";
 import { fmtNum } from "../../../web/src/lib/format";
 import { unitIn } from "../../../web/src/lib/i18n";
 import { msg } from "@core/msg";
@@ -80,21 +80,25 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
   // the goods the declaration states: the file's lines (of an invoice shipped in parts, the part this file carries)
   const inv = docOf(st, s, "INV"), shipped = shippedInvoice(st, s) ?? inv, lines = inv?.lines?.length ? goodsLines(st, s) : [], est = sheetDuty(st, s);
   v.space(10);
+  // (the heading starts the page its table starts on: DR-10, "Товары" at the foot of page 2, its table on page 3)
+  v.keep(80);
   v.text(say(PDF_UI.items), { size: 12, font: f.b, gap: 2 });
   // the same columns as the sheet's items: origin, then the rate and Sila's duty estimate
-  const ic = [{ h: say(PDF_UI.itemNo), x: M, w: 12 }, { h: say(PDF_UI.description), x: M + 14, w: 84 }, { h: say(PDF_UI.hsCode), x: M + 100, w: 60 }, { h: say(PDF_UI.origin), x: M + 162, w: 26 }, { h: say(PDF_UI.packages), x: M + 190, w: 22 }, { h: say(PDF_UI.quantity), x: M + 214, w: 54 },
-    { h: say(PDF_UI.netKg), x: M + 270, w: 40 }, { h: say(PDF_UI.grossKg), x: M + 312, w: 40 }, { h: said(msg("pdf.valueIn", { currency: { code: inv?.currency ?? "-" } })), x: M + 354, w: 52 }, { h: say(PDF_UI.rate), x: M + 408, w: 34 }, { h: said(msg("pdf.dutyIn", { currency: { code: HOME.currency.code } })), x: M + 444, w: A4.w - 2 * M - 444 }];
-  // under the invoiced quantity, the quantity in the tariff code's unit when it is counted another way and not by weight (filing.ts)
-  const packed = packedLines(st, s, lines);
-  const qty = (l: Line, i: number) => { const q = tariffQty(l, packed.lines[i]); return `${num(l.qty)} ${unitIn(l.unit, HOME.language)}${q && q.unit.en !== "kg" && q.qty !== l.qty ? `\n= ${num(q.qty)} ${say(tariffUnitWord(q.qty, q.unit))}` : ""}`; };
+  const ic = ITEM_COLUMNS.map((c, i) => ({ ...c, h: [say(PDF_UI.itemNo), say(PDF_UI.description), say(PDF_UI.hsCode), say(PDF_UI.origin), say(PDF_UI.packages), say(PDF_UI.quantity), say(PDF_UI.netKg), say(PDF_UI.grossKg),
+    said(msg("pdf.valueIn", { currency: { code: inv?.currency ?? "-" } })), say(PDF_UI.rate), said(msg("pdf.dutyIn", { currency: { code: HOME.currency.code } }))][i] }));
+  // the declaration's items, the lines by code and origin (RL-05): the quantity in the tariff code's unit, the invoice's
+  // own where the item is one line counted so (filing.ts declItems)
+  const packed = packedLines(st, s, lines), items = declItems(st, s, lines);
+  const qty = (it: DeclItem) => { const { invoiced: a, tariff: q } = itemQuantity(it, lines);
+    return [a ? `${num(a.qty)} ${unitIn(a.unit, HOME.language)}` : "", q ? `${a ? "= " : ""}${num(q.qty)} ${say(tariffUnitWord(q.qty, q.unit))}` : ""].filter(Boolean).join("\n") || "—"; };
   v.row(ic.map((c) => ({ t: c.h, x: c.x, w: c.w, color: MUTED })), 8);
-  lines.forEach((l, i) => v.row([
-    { t: String(i + 1), x: ic[0].x, w: ic[0].w }, { t: say(box31(l) ?? l.desc), x: ic[1].x, w: ic[1].w }, { t: l.hs, x: ic[2].x, w: ic[2].w, font: f.m }, { t: l.origin, x: ic[3].x, w: ic[3].w },
-    { t: `${num(packed.lines[i].packages)}${packed.lines[i].kind ? ` ${packed.lines[i].kind}` : ""}`, x: ic[4].x, w: ic[4].w }, { t: qty(l, i), x: ic[5].x, w: ic[5].w },
-    { t: num(packed.lines[i].netKg), x: ic[6].x, w: ic[6].w },
-    { t: num(packed.lines[i].grossKg), x: ic[7].x, w: ic[7].w }, { t: num(l.value), x: ic[8].x, w: ic[8].w },
-    { t: `${num(est.each[i]?.rate ?? 0)}%${est.each[i]?.pref ? ` ${say(prefClaimUnmet(st, s) ? PDF_UI.prefNotBorneOut : PDF_UI.pref)}` : ""}`, x: ic[9].x, w: ic[9].w, ...(est.each[i]?.pref && prefClaimUnmet(st, s) ? { color: WARN } : {}) }, { t: num(est.each[i]?.rub ?? 0), x: ic[10].x, w: ic[10].w },
-  ], 8));
+  items.forEach((it, i) => { const e = est.each[it.lines[0]], rub = it.lines.reduce((a, x) => a + (est.each[x]?.rub ?? 0), 0); v.row([
+    { t: String(i + 1), x: ic[0].x, w: ic[0].w }, { t: say(it.desc), x: ic[1].x, w: ic[1].w }, { t: it.hs, x: ic[2].x, w: ic[2].w, font: f.m }, { t: it.origin, x: ic[3].x, w: ic[3].w },
+    { t: `${num(it.packages ?? 0)}${it.kind ? ` ${it.kind}` : ""}`, x: ic[4].x, w: ic[4].w }, { t: qty(it), x: ic[5].x, w: ic[5].w },
+    { t: num(it.netKg ?? 0), x: ic[6].x, w: ic[6].w },
+    { t: num(it.grossKg ?? 0), x: ic[7].x, w: ic[7].w }, { t: num(it.value), x: ic[8].x, w: ic[8].w },
+    { t: `${num(e?.rate ?? 0)}%${e?.pref ? ` ${say(prefClaimUnmet(st, s) ? PDF_UI.prefNotBorneOut : PDF_UI.pref)}` : ""}`, x: ic[9].x, w: ic[9].w, ...(e?.pref && prefClaimUnmet(st, s) ? { color: WARN } : {}) }, { t: num(rub), x: ic[10].x, w: ic[10].w },
+  ], 8); });
   v.row([{ t: say(PDF_UI.total), x: ic[0].x, w: 170, font: f.b }, { t: num(packed.total.packages), x: ic[4].x, w: ic[4].w, font: f.b },
     { t: num(packed.total.netKg), x: ic[6].x, w: ic[6].w, font: f.b },
     { t: num(packed.total.grossKg), x: ic[7].x, w: ic[7].w, font: f.b }, { t: num(shipped?.total ?? 0), x: ic[8].x, w: ic[8].w, font: f.b },
@@ -103,6 +107,14 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
 }
 
 /** The whole package as one PDF, for the file's current check report. */
+/**
+ * The goods table's columns, left to right: number, description, code, origin, packages, quantity, net, gross, value,
+ * rate, duty. The number holds three digits (a declaration has up to 999 items) and the packages a total such as
+ * "299 700" on one line (DR-10: "29" over "1").
+ */
+export const ITEM_COLUMNS = [{ x: M, w: 18 }, { x: M + 20, w: 76 }, { x: M + 98, w: 58 }, { x: M + 158, w: 22 }, { x: M + 182, w: 36 }, { x: M + 220, w: 50 },
+  { x: M + 272, w: 38 }, { x: M + 312, w: 40 }, { x: M + 354, w: 52 }, { x: M + 408, w: 34 }, { x: M + 444, w: A4.w - 2 * M - 444 }];
+
 export async function filingPdf(st: State, s: Shipment, broker: Org, bytes: Bytes, publicUrl: string, seal: Seal | null = null): Promise<{ bytes: Uint8Array; pages: number; report: string }> {
   const docs = filingDocs(st, s);
   const report = reportIdOf(s);

@@ -1154,9 +1154,10 @@ export type SpecificOpen = "engine" | "qty" | "rate";
  * part of the value the duty falls on (goods returned after processing abroad: the value the processing added).
  * `exempt`: an exemption from duty the file claims on the line's code (exemptions.ts).
  */
-export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who, uplift = 1, share = 1) {
+export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who, uplift = 1, share = 1, customsRub?: number) {
   const t = lineOf(l.hs);
-  const valueRub = toRub(l.value, l.currency ?? s.currency) * uplift * share;
+  // (its customs value where the declaration shares the carriage by weight, value.ts itemValues; else its price uplifted)
+  const valueRub = (customsRub ?? toRub(l.value, l.currency ?? s.currency) * uplift) * share;
   // the duty at a rate as the ЕТТ writes one: its percent on the value, its specific duty on the quantity at the Bank of
   // Russia's rate, or both as it combines them
   const at = (rate: number | null, note: string) => {
@@ -1234,8 +1235,9 @@ export const dutyRateText = (x: ReturnType<typeof dutyLine>, lang: Lang) =>
 /** The line's estimate is short of the duty it may owe: no tariff line, no specific duty worked out, or a minimum not checked. */
 export const dutyUnsure = (x: ReturnType<typeof dutyLine>) => !x.free && (!x.tariff || !x.estimated || !!x.minimumOpen);
 
-export function dutyEstimate(lines: Line[], s: Pick<Shipment, "currency">, uplift = 1, exempt: string[] = [], who?: Who | ((l: Line, at: number) => Who), share = 1) {
-  const each = lines.map((l, i) => dutyLine(l, s, exempt.some((c) => !!l.hs && l.hs.startsWith(c)), typeof who === "function" ? who(l, i) : who, uplift, share));
+/** `uplift`: what each line's price is multiplied by; or each line's customs value in roubles (value.ts itemValues). */
+export function dutyEstimate(lines: Line[], s: Pick<Shipment, "currency">, uplift: number | readonly number[] = 1, exempt: string[] = [], who?: Who | ((l: Line, at: number) => Who), share = 1) {
+  const each = lines.map((l, i) => dutyLine(l, s, exempt.some((c) => !!l.hs && l.hs.startsWith(c)), typeof who === "function" ? who(l, i) : who, typeof uplift === "number" ? uplift : 1, share, typeof uplift === "number" ? undefined : uplift[i]));
   return { rub: Math.round(each.reduce((a, x) => a + x.rub, 0) * 1000) / 1000, unknown: each.filter((x) => !x.tariff).length, open: each.filter((x) => x.tariff && !x.estimated).length, each,
     rated: lines.every((l) => hasRate(l.currency ?? s.currency)) && hasRate(s.currency) };
 }

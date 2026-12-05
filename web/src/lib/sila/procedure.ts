@@ -4,7 +4,7 @@ import { HOME } from "./home";
 import { finalFor, outcomeName } from "./agency";
 import { againstTerms, docsWithBank, heldForAdvance, heldForCredit, heldForProforma } from "./bank";
 import { eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
-import { arrivalCome, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, goodsLines, hasArrived, heldByBank, holdsApproval, isAsk, isDeclared, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
+import { arrivalCome, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isDeclared, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
 import { inChain, isLicensedOn, type Actor } from "./policy";
 import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
@@ -13,10 +13,11 @@ import { fabricating } from "./env";
 import { inForce, seesDoc, usersOf } from "./view";
 import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { permitsFirst } from "./process";
-import { declarationGaps, gapsSaid } from "./filing";
-import { lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
+import { declarationGaps, declItems, gapsSaid } from "./filing";
+import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
+import { customsValue, valuationMethod } from "./value";
 import { msg, renderBi } from "./msg";
-import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, toSend } from "./rows";
+import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, checkSentBack, toSend } from "./rows";
 import { isCancelled, orderAnswer, wentAheadOf } from "./stage";
 import { actsOf, bankHoldOf, bankSettledAt, holdingBank, inBankSet, replacementOf } from "./money";
 
@@ -277,6 +278,7 @@ const outForCorrection = (st: St, s: Shipment, broker: string) =>
 export const correctionsOpen = (st: St, s: Shipment, broker: string) => outForCorrection(st, s, broker).filter(holdsApproval);
 const flaggedOpen = (st: St, s: Shipment, broker: string) => outForCorrection(st, s, broker).filter((it) => !holdsApproval(it));
 
+const RATE_THEN: Bi = { en: "Approve it once the rate is in", ru: "Подпишите ее, когда курс будет загружен" };
 /** The authorised signatory approving the prepared declaration. */
 export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   const out = cancelled(s);
@@ -296,8 +298,10 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
         fact: { en: `The ${lower(it.label.en)} is back with ${owner.en} for correction`, ru: `Документ «${ruOf(it.label)}» возвращен компании ${ruOf(owner)} на исправление` } });
     }
     // a required document the declaration is made from that isn't in, or isn't with the broker: approved once it is
+    // (one only a check sent back, too: the broker may approve over the flag, never without the document, WL-09; in the
+    // broker's own view a document it isn't sent is on its row without its id, LB-09)
     for (const it of declaredFrom(st, s, a.org)) {
-      if (sentBack(it) || gateOf(it) === "release" || fromFiling(it)) continue;
+      if ((sentBack(it) && !(checkSentBack(it) && !(rowDocId(it) && seesDoc(st, s, a.org, rowDocId(it)!)))) || gateOf(it) === "release" || fromFiling(it)) continue;
       const owner = short(st, it.owner, { en: "its sender", ru: "его отправитель" }), n = out.length;
       // a document no rule requires, that the importer chose to add, flags only
       const optional = optionalAsked(s, it.rule);
@@ -326,18 +330,30 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
         : ruOf(c.detail)), check: c.key,
         ...(back ? { fact: { en: `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}`, ru: `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}»` } } : {}) });
     }
+    // goods with no sale have no transaction value: the broker chooses the method the declaration states (графа 43, ТК
+    // ЕАЭС ст. 39 п. 1; WL-10)
+    if (valuationMethod(s) === undefined) out.push(blocker("no_method", "The goods weren't sold, so their customs value isn't the transaction value: choose the valuation method (box 43) first",
+      "Товары не проданы, поэтому их таможенная стоимость определяется не по стоимости сделки: сначала выберите метод определения таможенной стоимости (гр. 43)"));
+    // the customs value and the payments in roubles, at the Bank of Russia's rate: never signed without one (ТК ЕАЭС ст. 38
+    // п. 8, ст. 52 п. 6: the rate on the day the declaration is registered; DT-10, RF-05)
+    const { unrated } = customsValue(st, s);
+    if (unrated.length) {
+      const fact = renderBi(msg("procedure.noRate", { currencies: { text: listBi(unrated.map((c) => ({ en: c })), { and: false }) } }));
+      out.push({ ...blocker("no_rate", `${fact.en}. ${RATE_THEN.en}`, `${ruOf(fact)}. ${ruOf(RATE_THEN)}`), fact });
+    }
     // what the law asks the declaration to state, once the documents it comes from are in (filing.ts declarationGaps):
     // no sheet is signed with an item at 0 kg, without its packages, origin, value or 10-digit code (manual runs M1 and
     // M10, 12-13 November)
     const gaps = declarationGaps(st, s);
     if (gaps.length) {
-      const said = gapsSaid(gaps, goodsLines(st, s).length), fact = { en: `The declaration doesn't state ${said.en} yet, which customs requires`, ru: `В декларации еще не указано: ${ruOf(said)} — этого требует таможня` };
+      const said = gapsSaid(gaps, declItems(st, s).length), fact = { en: `The declaration doesn't state ${said.en} yet, which customs requires`, ru: `В декларации еще не указано: ${ruOf(said)} — этого требует таможня` };
       out.push({ ...blocker("incomplete", `${fact.en}. Approve it once the file gives ${gaps.length > 1 ? "them" : "it"}`, `${ruOf(fact)}. Подпишите ее, когда в досье появятся эти сведения`), fact });
     }
     // and one a check asked its sender to correct for any other difference: the broker may approve without it
     const asked = flaggedOpen(st, s, a.org);
     for (const it of asked) {
-      if (plain.some((c) => docIn(it) && c.docs.includes(rowDocId(it)!))) continue;
+      // (nor one held above already: in the broker's view a document it isn't sent is on its row without its id, LB-09)
+      if (plain.some((c) => docIn(it) && c.docs.includes(rowDocId(it)!)) || out.some((x) => x.on === it.key)) continue;
       const owner = short(st, it.owner, { en: "its sender", ru: "его отправитель" });
       const why = rowReason(it) ?? { en: `The ${lower(it.label.en)} differs from the other documents`, ru: `Документ «${ruOf(it.label)}» расходится с другими документами` };
       // (about the document sent back: a page that lists it says it there, once: declaration-card.ts, D436)

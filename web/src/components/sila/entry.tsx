@@ -319,7 +319,11 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
                   {why && <RequiredNote why={why} />}
                 </div>;
               })()}
-              {(type === "INV" || kind === "packing") && kw?.decree !== undefined && <div className="mt-3 max-w-xs">
+              {/* what the invoice line states beside its description, for box 31 of the declaration (filing.ts box31) */}
+              {type === "INV" && <div className="mt-3 grid gap-3 sm:grid-cols-4">
+                {(["specs", "maker", "brand", "model"] as const).map((k) => <div key={k}><label htmlFor={`l${i}-${k}`} className={label}>{say(ENTRY_UI[k])}</label><input id={`l${i}-${k}`} value={l[k] ?? ""} onChange={(e) => put(i, { [k]: e.target.value || undefined })} className={cx(field, k !== "specs" && "ltr", mark(`lines.${i}.${k}`))} /><Check k={`lines.${i}.${k}`} /></div>)}
+              </div>}
+              {type !== "INV" && kind === "packing" && kw?.decree !== undefined && <div className="mt-3 max-w-xs">
                 <label htmlFor={`l${i}-model`} className={label}>{say(ENTRY_UI.model)}</label><input id={`l${i}-model`} value={l.model ?? ""} onChange={(e) => put(i, { model: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.model`))} /><Check k={`lines.${i}.model`} /></div>}
               {/* a vehicle's year of manufacture: its tariff line and whether it may be imported turn on it */}
               {type === "INV" && !!code && onList(VEHICLES, code) && <div className="mt-3 max-w-xs">

@@ -114,7 +114,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
   // corrected lines, never carried over from the version it replaces
   const summed = kindOf(prev.type) === "invoice" || kindOf(prev.type) === "packing" ? ["total", "packages", "grossKg", "netKg"] : [];
   for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "container", "issuedIn", "form", "lines",
-    "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount"]) {
+    "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount", "transitNo"]) {
     if (summed.includes(k)) continue;
     const v = was[k];
     if (v !== undefined && v !== null && v !== "" && !(k === "lines" && !(v as unknown[]).length)) out[k] = JSON.parse(JSON.stringify(v));
@@ -136,8 +136,8 @@ export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MA
   producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
   pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
   buyerName: ["The buyer", "Покупатель"], availableWith: ["Available with", "Исполняющий банк"], rules: ["The rules", "Правила"], amendment: ["The amendment", "Изменение"],
-  marks: ["The shipping marks", "Маркировка"], payBank: ["The bank", "Банк"], payAccount: ["The account", "Счет"],
-  desc: ["The description", "Описание"], unit: ["The unit", "Единица"], batch: ["The batch", "Партия"], model: ["The model", "Модель"],
+  marks: ["The shipping marks", "Маркировка"], payBank: ["The bank", "Банк"], payAccount: ["The account", "Счет"], transitNo: ["The transit declaration's number", "Номер транзитной декларации"],
+  desc: ["The description", "Описание"], unit: ["The unit", "Единица"], batch: ["The batch", "Партия"], model: ["The model", "Модель"], maker: ["The maker", "Производитель"], brand: ["The trademark", "Товарный знак"], specs: ["The characteristics", "Характеристики"],
 };
 /** The first field longer than Sila takes, with its line where it is a line's. */
 export function tooLong(e: Entered): { key: keyof typeof FIELD_NAMES; max: number; line?: number } | undefined {

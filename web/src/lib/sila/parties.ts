@@ -195,6 +195,12 @@ export function validInn(x: string): boolean {
   return false;
 }
 
+/** A taxpayer number as a company gives it to Sila: its digits alone, its check digits right (DR-03). */
+export const innGiven = (x: string) => /^\d+$/.test(x.trim()) && validInn(x.trim());
+/** A registration reason code (КПП): 9 characters, four digits, two digits or capital Latin letters, three digits; a
+ * company's alone (a 10-digit ИНН), never a sole trader's (DR-16). */
+export const kppGiven = (inn: string, kpp: string) => inn.trim().length === 10 && /^\d{4}[\dA-Z]{2}\d{3}$/.test(kpp.trim());
+
 /** A legal entity identifier: 18 characters and two check digits (ISO 17442, ISO 7064 mod 97-10). */
 export function validLei(x: string): boolean {
   const s = x.trim().toUpperCase();

@@ -33,6 +33,21 @@ describe("the server takes what is sent to it", () => {
     expect(() => parseArgs("submitDocument", sent(1850), seat)).toThrow(expect.objectContaining({ code: "invalid_arguments" }));
   });
 
+  // a country and a currency are codes of their classifiers, in capitals: never "12", "cn" or "€€€" on the declaration
+  // (Решение КТС № 378, прил. 22, 23; DR-05)
+  it("a file's country and currency, and a document's, by their classifiers' codes", () => {
+    const file = (country: string, currency: string, from?: string) => [{ mode: "sea", country, ...(from ? { from } : {}), post: "spb", currency, incoterm: "FOB Ningbo", codes: ["9405420039"], share: true }];
+    expect(() => parseArgs("createShipment", file("CN", "USD"), seat)).not.toThrow();
+    expect(() => parseArgs("createShipment", file("BY", "BYN", "VN"), seat)).not.toThrow();
+    for (const [c, cur, from] of [["12", "USD"], ["cn", "USD"], ["ZZ", "USD"], ["CN", "€€€"], ["CN", "ZZZ"], ["CN", "   "], ["CN", "usd"], ["CN", "USD", "XX"]])
+      expect(() => parseArgs("createShipment", file(c, cur, from), seat), `${c} ${cur} ${from ?? ""}`).toThrow(expect.objectContaining({ code: "invalid_arguments" }));
+    const invoice = (currency: string, origin: string) => ["SF-26-01001", "INV", { name: "invoice.pdf", size: 9000 }, undefined, undefined, { number: "INV-1", currency, total: 1,
+      lines: [{ desc: { en: "LED panels" }, hs: "9405420039", qty: 1, unit: "pcs", unitPrice: 1, value: 1, netKg: 1, grossKg: 2, packages: 1, origin }] }];
+    expect(() => parseArgs("submitDocument", invoice("EUR", "CN"), seat)).not.toThrow();
+    expect(() => parseArgs("submitDocument", invoice("ZZZ", "CN"), seat)).toThrow(expect.objectContaining({ code: "invalid_arguments" }));
+    expect(() => parseArgs("submitDocument", invoice("EUR", "12"), seat)).toThrow(expect.objectContaining({ code: "invalid_arguments" }));
+  });
+
   it("an eBL from a carrier or another platform with its day shipped on board and planned arrival (dcsa/pint.ts tdFields)", () => {
     const td = { transportDocumentReference: "ONEY123456", isToOrder: true, issueDate: "2026-10-03", shippedOnBoardDate: "2026-10-02",
       transports: { plannedArrivalDate: "2026-10-28", portOfLoading: { UNLocationCode: "CNNGB" }, vesselVoyages: [{ vesselName: "ONE Harmony", carrierExportVoyageNumber: "042W" }] },

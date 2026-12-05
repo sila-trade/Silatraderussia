@@ -31,6 +31,17 @@ export const COUNTS: Record<string, RegExp> = {
 export const unitKey = (unit?: string) => (unit ?? "").trim().toLowerCase().replace(/\.$/, "");
 
 /**
+ * A unit of the ТН ВЭД ЕАЭС (the tariff's own name, as tariff.ts keys it) by its code in the classifier of units of
+ * measurement (Решение КТС № 378, прил. 15, web/public/law/cu-378-2010.json provision A15), which the declaration
+ * states beside it (графы 31, 41; RF-08). None for a unit the classifier lists no code for ("1000 м", "шт, м").
+ */
+export const OKEI: Record<string, string> = {
+  kg: "166", unit: "796", "100 шт": "797", "1,000 pieces": "798", litre: "112", "л 100%": "831", metre: "006", "m²": "055",
+  "m³": "113", "1,000 kWh": "246", pairs: "715", carat: "162", "г": "163", "г Д/И": "306", "Ки": "305", "кг 90% с/в": "845",
+  "кг H2O2": "841", "кг K2O": "852", "кг KOH": "859", "кг N": "861", "кг P2O5": "865", "кг U": "867",
+};
+
+/**
  * A supplementary unit of the ТН ВЭД ЕАЭС (the tariff's own name) as UN/ECE Recommendation 20 codes it, for the
  * declaration's data in the WCO model; none for a code with no supplementary unit (the net weight, "–"), nor for one
  * counted two ways ("шт, м").

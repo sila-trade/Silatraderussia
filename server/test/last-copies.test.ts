@@ -20,16 +20,17 @@ describe("the declaration sheet's certificates and permits", () => {
     const s = st.shipments.find((x) => x.broker && x.checklist.some((i) => i.doc))!;
     st.docs["D-COO-1"] = { ...st.docs[s.checklist.find((i) => i.doc)!.doc!], id: "D-COO-1", type: "COO", number: "COO-0001", version: 1 } as never;
     s.checklist.push({ key: "COO-x", type: "COO", label: DOC.COO.name, owner: s.exporter, due: AT, state: "approved", doc: "D-COO-1", addedBy: "party" } as never);
-    expect(sheetRows(st, s, st.orgs[s.broker!], words).some((r) => String(r.v).startsWith("COO-0001") && r.group === "documents")).toBe(true);
+    // (each row reads its classifier code, then its number and date: box 44, DOP-01)
+    expect(sheetRows(st, s, st.orgs[s.broker!], words).some((r) => String(r.v).includes("COO-0001") && r.group === "documents")).toBe(true);
   });
-  it.each(["HBL", "HAWB", "BIMCO", "CIM"] as DocType[])("never list a transport document (%s) among them", (type) => {
+  // (box 44 lists the transport document as well, by its code: DOP-01, DT-08)
+  it.each(["HBL", "HAWB", "BIMCO", "CIM"] as DocType[])("list a transport document (%s) there once", (type) => {
     const s = st.shipments.find((x) => x.broker && x.checklist.some((i) => i.doc))!;
     const id = `D-${type}-1`;
     st.docs[id] = { ...st.docs[s.checklist.find((i) => i.doc)!.doc!], id, type, number: `${type}-0001`, version: 1 } as never;
     s.checklist.push({ key: `${type}-x`, type, label: DOC[type].name, owner: s.exporter, due: AT, state: "approved", doc: id, addedBy: "party" } as never);
     const rows = sheetRows(st, s, st.orgs[s.broker!], words);
-    // (each row reads its number, then its date)
-    expect(rows.filter((r) => String(r.v).startsWith(`${type}-0001`) && r.group === "documents")).toEqual([]);
+    expect(rows.filter((r) => String(r.v).includes(`${type}-0001`) && r.group === "documents")).toHaveLength(1);
   });
 });
 
