@@ -158,8 +158,9 @@ export function docFields(type: DocType): Row[] {
     if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }));
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }),
-      // (the note that stands as the transit declaration to a station inland: the number customs registered it under, DT-12)
-      text("transitNo", ui(ENTRY_UI.transitDeclarationNo), { ltr: true, wide: true, show: (c) => !!c.s?.transit && !!POSTS[c.s.post]?.inland }));
+      // (the note that stands as the transit declaration to a station inland: the number customs registered it under, typed
+      // by its sender, never read off the note, DT-12)
+      text("transitNo", ui(ENTRY_UI.transitDeclarationNo), { read: undefined, ltr: true, wide: true, show: (c) => !c.s?.post || !!POSTS[c.s.post]?.inland }));
     add(num("packages", ui(ENTRY_UI.packages)), num("grossKg", ui(ENTRY_UI.grossWeightKg)),
       { key: "consignee", widget: "consignee", label: ui(ENTRY_UI.consigneeNamedOnIt), read: "consigneeName", wide: true, empty: (v) => v === undefined,
         need: () => b("Pick the consignee the document names.", "Выберите грузополучателя, указанного в документе.") },
