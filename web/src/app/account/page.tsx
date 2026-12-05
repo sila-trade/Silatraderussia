@@ -129,7 +129,7 @@ export default function Account() {
           <a href={step("passkey")} className={cx(btn.primary, "mt-4")}><Fingerprint className="size-4" />{say(page.passkeys.act)}</a>
         </Card>
 
-        {seat && <ApiKeysCard orgName={L(seat.orgName)} />}
+        {page.keys && seat && <ApiKeysCard orgName={L(seat.orgName)} />}
 
         {page.daily && (
           <Card className="flex flex-wrap items-center justify-between gap-3 p-5">

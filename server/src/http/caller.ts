@@ -1,6 +1,7 @@
 import "@fastify/cookie";
 import type { FastifyReply, FastifyRequest } from "fastify";
 import type { Pool } from "pg";
+import { keySeat } from "@core/account-page";
 import { agenciesOn } from "@core/env";
 import type { Doc, Org, Person, Request, Shipment, Ws } from "@core/types";
 import { linkLive } from "@core/view";
@@ -140,6 +141,7 @@ async function byKey(pool: Pool, req: FastifyRequest, token: string, write: bool
     `select p.data as person, o.data as org, p.user_id, u.disabled_at as disabled from people p join orgs o on o.id = p.org
        join users u on u.id = p.user_id where p.id = $1`, [k.person])).rows[0];
   if (!r || r.person.left || r.user_id !== k.user_id || r.disabled || r.org.id !== k.org || !seatOpens(r.org)) throw new HttpError(403, "seat_gone");
+  if (!keySeat(wsOfKind(r.org.kind))) throw new HttpError(403, "no_keys_for_seat");
   const { person, org } = r;
   const ws = wsOfKind(org.kind);
   const actor = { org: org.id, person: person.id };

@@ -12,6 +12,12 @@ export type AccountCredentials = { password: boolean; codes: AccountCredential[]
 export type AccountKey = { id: string; name: string; access: "read" | "act"; hint: string; orgName: Bi | null; createdAt: string; expiresAt: string; lastUsedAt: string | null; live: boolean };
 type Seat = { ws: string; orgName: Bi };
 
+/**
+ * A seat a person's API key may be made in and used from: a trader's or a broker's, for their own systems (docs/adr/0027);
+ * never a customs officer's or Sila's own, whose sessions end after 30 idle minutes (QA SEC-16).
+ */
+export const keySeat = (ws: string) => ws === "trade" || ws === "broker";
+
 /** A key's access, as its row and the form name it. */
 export const KEY_ACCESS: Record<AccountKey["access"], { name: Bi; line: Bi }> = {
   read: { name: b("Read only", "Только чтение"), line: b("Reads your files and their changes, as you see them.", "Читает ваши досье и их изменения так, как их видите вы.") },
@@ -63,7 +69,7 @@ export function accountPage(o: { seat?: Seat; daily?: boolean; creds: AccountCre
       act: b("Add a passkey", "Добавить ключ доступа"),
     },
     // the person's API keys act as them in the seat they were made in (docs/adr/0027)
-    keys: seat ? apiKeysCard(L(seat.orgName), o.keys) : undefined,
+    keys: seat && keySeat(seat.ws) ? apiKeysCard(L(seat.orgName), o.keys) : undefined,
     daily: o.daily === undefined ? undefined : {
       title: b("Daily e-mail", "Ежедневное письмо"),
       sub: b("Once a morning, what is new for you on Sila, with a link. Never a document.", "Каждое утро — что нового для вас в Sila, со ссылкой. Сами документы в письмо не вкладываются."),
