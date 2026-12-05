@@ -519,11 +519,11 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     if (!/^[A-Za-z0-9-]{1,60}$/.test(id)) throw new HttpError(404, "not_found");
     const at = (await pool.query<{ shipment: string }>("select shipment from bank_sets where id = $1", [id])).rows[0];
     if (!at) throw new HttpError(404, "not_found");
-    const mine = (await projection(pool, w.viewer as Viewer, { files: [at.shipment] })).bankSets?.find((x) => x.id === id);
+    const mine = (await projection(pool, w.viewer as Viewer, { files: [at.shipment], alone: true })).bankSets?.find((x) => x.id === id);
     if (!mine) throw new HttpError(404, "not_found");
     let sha = mine.pdf?.sha256;
     if (!sha) sha = await building(`set:${id}`, async () => {
-      const all = await projection(pool, { kind: "seat", ws: "admin", org: OPERATOR, person: "system" }, { files: [at.shipment] });
+      const all = await projection(pool, { kind: "seat", ws: "admin", org: OPERATOR, person: "system" }, { files: [at.shipment], alone: true });
       const set = all.bankSets!.find((x) => x.id === id)!;
       await joinable(set.docs);
       const made = await bankSetPdf(all, set, (h) => readBlob(pool, h), config.PUBLIC_URL, seal);
@@ -545,10 +545,10 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const id = (req.params as { id: string }).id;
     if (!/^[A-Za-z0-9-]{1,40}$/.test(id)) throw new HttpError(404, "not_found");
     const v = w.viewer as Viewer;
-    const seen = (await projection(pool, v, { files: [id] })).shipments.find((x) => x.id === id);
+    const seen = (await projection(pool, v, { files: [id], alone: true })).shipments.find((x) => x.id === id);
     const admin = v.kind === "seat" && v.ws === "admin";
     if (!seen?.broker || !(admin || (v.kind === "seat" && v.ws === "broker" && v.org === seen.broker))) throw new HttpError(404, "not_found");
-    const held = await projection(pool, { kind: "seat", ws: "broker", org: seen.broker, person: v.kind === "seat" && !admin ? v.person : "system" }, { files: [id] });
+    const held = await projection(pool, { kind: "seat", ws: "broker", org: seen.broker, person: v.kind === "seat" && !admin ? v.person : "system" }, { files: [id], alone: true });
     const s = held.shipments.find((x) => x.id === id)!;
     const report = reportIdOf(s);
     const pkg = declarationOf(s).package;

@@ -52,7 +52,9 @@ const CURRENT = `((not cancelled and decl_state not in ${DECLARED}) or updated_a
 /** `only`: a change's files alone, for a screen that holds the rest (merge.ts): the files' rows those files', the rest
  * of the state as the whole state has it; with `since` (a read's `cursor`), of the viewer's own lists only what was
  * written after it. `posts`: the posts a customs or agency desk shows (deskPosts). */
-export type Reach = { files?: string[]; history?: boolean; only?: string[]; since?: string; posts?: string[] };
+export type Reach = { files?: string[]; history?: boolean; only?: string[]; since?: string; posts?: string[]; alone?: boolean };
+// `alone`: the `files` asked for and no other, with everything else they need, rules and posts too: one file's PDF is
+// made from that file, not from all the viewer's (AR-04)
 
 /**
  * The posts whose files a customs or agency desk reads: the ones its desk shows (the location picked) and its
@@ -181,7 +183,8 @@ function scopeOf(v: Viewer): [string, unknown[]] {
   return ["$1 = any(parties)", [v.org]];
 }
 
-async function project(q: Q, v: Viewer, reach: Reach = {}): Promise<State> {
+async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
+  const reach = asked.alone ? { ...asked, only: asked.files ?? [] } : asked;
   const st = emptyState("2026-01-01T00:00:00.000Z");
   st.v = VERSION;
   st.rules = inReleaseOrder(await rows<State["rules"][number]>(q, "rules", "true", []));
@@ -359,7 +362,7 @@ async function project(q: Q, v: Viewer, reach: Reach = {}): Promise<State> {
   seen.bankSets = (seen.bankSets ?? []).filter((x) => { const s = byId.get(x.shipment); return admin || x.org === v.org || x.to === v.org || x.via === v.org || (s && onImporterSide(s, v.org)); });
   // (Sila's rules and the posts change for everyone, and a screen then reads everything again: a change's files go
   // without them, refresh.ts)
-  return reach.only ? { ...seen, rules: [], posts: {} } : seen;
+  return asked.only ? { ...seen, rules: [], posts: {} } : seen;
 }
 
 /**
