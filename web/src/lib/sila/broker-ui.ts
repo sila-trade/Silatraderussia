@@ -212,6 +212,12 @@ export const BROKER_DESK_UI = {
 
 export const BROKER_CLIENTS_UI = {
   appointment: b("Appointment", "Назначение"),
+  contract: b("Your contract as customs representative", "Договор таможенного представителя"),
+  contractNo: b("Contract number", "Номер договора"),
+  contractOn: b("Contract date", "Дата договора"),
+  record: b("Record", "Записать"),
+  change: b("Change", "Изменить"),
+  notRecorded: b("Not recorded: box 54 of the declaration names it", "Не указан: его номер и дату называет графа 54 декларации"),
   appointmentAndPapers: b("Appointment and papers", "Назначение и документы"),
   backToTheDesk: b("Back to the desk", "Назад к рабочему месту"),
   client: b("Client", "Клиент"),

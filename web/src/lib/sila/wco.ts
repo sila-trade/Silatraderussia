@@ -1,9 +1,9 @@
-import { docOn, originGroup, POSTS, TRANSPORT_ITEMS } from "./catalog";
+import { docOn, originGroup, orgPlace, POSTS, TRANSPORT_ITEMS } from "./catalog";
 import { HOME } from "./home";
 import { ruOf } from "../i18n";
 import { nowIso } from "./env";
 import { docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } from "./engine";
-import { box31, box44, box44Code, marksDoc, packedLines, tariffQty } from "./filing";
+import { box31, box44, box44Code, exportCountry, marksDoc, packedLines, tariffQty } from "./filing";
 import type { Doc, Shipment, State } from "./types";
 import { replacedIn, rowDocId } from "./rows";
 import { REC20 } from "./units";
@@ -26,7 +26,7 @@ export function wcoDataset(st: State, s: Shipment) {
   const packed = packedLines(st, s, lines);
   const party = (id?: string) => {
     const o = id ? st.orgs[id] : undefined;
-    return o ? { Name: o.name.en, ID: o.ids.cr ?? o.ids.brokerLicence ?? o.kyb?.checks.registry.ref ?? o.id, Address: { Line: o.city.en, CountryCode: o.country } } : undefined;
+    return o ? { Name: o.name.en, ID: o.ids.cr ?? o.ids.brokerLicence ?? o.kyb?.checks.registry.ref ?? o.id, Address: { Line: orgPlace(o).en, CountryCode: o.country } } : undefined;
   };
   const docs = [...new Set([...s.checklist.map((i) => rowDocId(i)), ...s.docs])].filter(Boolean).map((id) => st.docs[id!]).filter((d): d is Doc => !!d)
     .filter((d) => !replacedIn(Object.values(st.docs), d.id));
@@ -52,7 +52,7 @@ export function wcoDataset(st: State, s: Shipment) {
       Importer: { ...party(s.importer), ID: st.orgs[s.importer]?.ids.customsCode, RegistrationID: st.orgs[s.importer]?.ids.cr },
       BorderTransportMeans: { ModeCode: MODE[s.mode], ID: s.refs.vessel ?? s.refs.flight ?? s.refs.plate, JourneyID: s.refs.voyage },
       GoodsShipment: {
-        ExportCountry: { ID: s.origin.from ?? s.origin.country },
+        ExportCountry: { ID: exportCountry(st, s) },
         Destination: { CountryCode: HOME.country },
         TradeTerms: { ConditionCode: s.incoterm.split(" ")[0], LocationName: s.incoterm.split(" ").slice(1).join(" ") },
         Invoice: inv ? { ID: inv.number, IssueDateTime: inv.date } : undefined,

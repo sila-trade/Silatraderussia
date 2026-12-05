@@ -4,10 +4,10 @@ import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { COUNTRY, docAs, docNamed, docOn, MODE, MODE_CLASS, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { COUNTRY, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agentRoleOf, containersOnly, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
-import { currentDocs, SALE_CHECKS } from "./view";
+import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
@@ -226,11 +226,13 @@ export const box44Code = (s: Shipment, d: Doc): string | undefined => (d.type ==
  * listed all the same, said without it. `sign`: the presentation sign after the code ("04021/1"), which the library's
  * text of the Порядок doesn't set yet (needs source): none until it does.
  */
+/** A day as the declaration writes it, ДД.ММ.ГГГГ. */
+export const declDay = (x?: string) => (x ? homeDay(x).split("-").reverse().join(".") : "");
+
 export function box44(st: State, s: Shipment, sign?: (d: Doc) => string | undefined): { doc: Doc; code?: string; line: Bi }[] {
   const forAgency = currentDocs(st, s).map((id) => st.docs[id]).filter((d): d is Doc => !!d && Object.values(st.orgs).some((o) => o.kind === "agency" && govUses(st, o.id).includes(d.type)));
   return [...new Map([...filingDocs(st, s), ...forAgency].map((d) => [d.id, d])).values()].filter((d) => !NOT_IN_BOX44.includes(d.type)).map((doc) => {
-    // (dates as the declaration writes them, ДД.ММ.ГГГГ)
-    const day = (x?: string) => (x ? homeDay(x).split("-").reverse().join(".") : "");
+    const day = declDay;
     const code = box44Code(s, doc), p = { number: { code: doc.number?.trim() || "—" }, date: { key: day(doc.date) || "none" }, on: { code: day(doc.date) }, until: { key: day(doc.validUntil) || "none" }, to: { code: day(doc.validUntil) } };
     const line = code ? renderBi(msg("filing.box44.line", { code: { code: sign?.(doc) ? `${code}/${sign(doc)}` : code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
     return { doc, code, line };
@@ -248,6 +250,17 @@ export function box44(st: State, s: Shipment, sign?: (d: Doc) => string | undefi
  */
 export const marksDoc = (st: State, s: Shipment): Doc | undefined => [docOf(st, s, "PL"), docOf(st, s, "INV")].find((d) => !!d?.marks?.trim());
 
+/**
+ * The country the goods were dispatched from (box 15, 15a): where the transport document says they were loaded, by its
+ * place's UN/LOCODE, else the file's (Решение КТС № 257, графа 15: from the transport documents the international
+ * carriage began under; DT-04).
+ */
+export function exportCountry(st: State, s: Shipment): string | undefined {
+  const tr = TRANSPORT_ITEMS.map((t) => docOf(st, s, t)).find(Boolean);
+  const code = tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined);
+  return code?.slice(0, 2).toUpperCase() || s.origin.from || s.origin.country;
+}
+
 export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words): SheetRow[] {
   const imp = st.orgs[s.importer], exp = st.orgs[s.exporter];
   const sellers = [...new Set([exp?.id, ...partDocs(st, s, "INV").map((d) => d.issuer)].filter((x): x is string => !!x && !!st.orgs[x]))].map((o) => st.orgs[o]);
@@ -264,6 +277,12 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const goodsHs = goodsLines(st, s).map((l) => l.hs), excise = exciseOn(goodsHs);
   const n = (x: number) => fmtNum(x, lang);
   const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c }) : "—");
+  // (a country as the declaration states it, by its name and its code, графы 11, 15 and 15a)
+  const coded = (cs: (string | undefined)[]) => [...new Set(cs.filter((c): c is string => !!c))].map((c) => `${country(c)} · ${c}`).join("; ") || "—";
+  // (a company by its name and address, Решение КТС № 257, графы 2, 8, 9 and 14; DT-05)
+  const party = (o: Org) => `${L(o.name)} · ${L(orgPlace(o))}`;
+  const shippers = suppliersOf(s).map((o) => st.orgs[o]).filter((o): o is Org => !!o);
+  const from = exportCountry(st, s), filed = s.origin.from ?? s.origin.country;
   // the value customs charges duty on: the invoice, with the freight and insurance its terms leave out (value.ts)
   const v = customsValue(st, s);
   const est = sheetDuty(st, s);
@@ -298,15 +317,24 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Sila reference (remarks)", "Номер Sila (примечания)"), v: s.id, id: true },
     ],
     [
-      { k: tx("Importer", "Получатель, импортер (гр. 8)"), v: L(imp.name) },
+      // (the importer is the consignee, the party to the contract who settles it, and the declarant: one company for the
+      // three boxes)
+      { k: tx("Importer", "Получатель, лицо, ответственное за финансовое урегулирование, декларант (гр. 8, 9, 14)"), v: party(imp) },
       { k: tx("State registration number (OGRN)", "ОГРН (гр. 8, 14)"), v: imp.ids.cr ?? "—", id: true },
       // the number the declaration names the importer by (its ИНН, ДТ graph 8 and 14), from its account
       // («ИНН/КПП», Решение КТС № 257, графы 8 и 14: a company's КПП after its ИНН, DR-16)
       { k: tx("Taxpayer number (INN)", "ИНН/КПП (гр. 8, 14)"), v: imp.ids.customsCode ? `${imp.ids.customsCode}${imp.ids.kpp ? `/${imp.ids.kpp}` : ""}` : "—", id: true },
-      // (each invoice's seller: a file with two suppliers has two exporters)
-      { k: tx("Exporter", "Отправитель, экспортер (гр. 2)"), v: sellers.length ? sellers.map((o) => `${L(o.name)} · ${country(o.country)}`).join("; ") : "—", from: inv },
+      // (the shipper the goods leave with, each supplier of a file with two: the file's exporters; the seller, who may be
+      // another company, is the valuation declaration's, DT-05)
+      { k: tx("Exporter", "Отправитель, экспортер (гр. 2)"), v: shippers.length ? shippers.map(party).join("; ") : "—", from: tr },
+      { k: tx("Seller", "Продавец (ДТС-1, гр. 1)"), v: sellers.length ? sellers.map(party).join("; ") : "—", from: inv },
+      // (the country of the seller, the importer's counterparty under the contract: Решение КТС № 257, графа 11; CW-07)
+      { k: tx("Trading country", "Торгующая страна (гр. 11)"), v: coded(sellers.map((o) => o.country)), from: inv },
       { k: tx("Customs broker", "Таможенный представитель (гр. 54)"), v: L(broker.name) },
       { k: tx("Customs representative register no.", "Номер в реестре таможенных представителей (гр. 54)"), v: broker.ids.brokerLicence ?? "—", id: true },
+      // (the broker's own contract with the importer, as the broker recorded it on the appointment, never Sila's id for
+      // the appointment: Решение КТС № 257, графа 54, номер 1; RL-07, DT-07)
+      { k: tx("Contract with the declarant", "Договор таможенного представителя с декларантом (гр. 54)"), v: (() => { const c = mandateInForce(st, s.importer, broker.id)?.contract; return c ? inLang(tx, msg("filing.box54.contract", { no: { code: c.no }, on: { code: declDay(c.on) } })) : inLang(tx, msg("filing.box54.noContract")); })(), id: true },
       ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, ruOf(agentRoleOf(st, s))), v: L(st.orgs[s.agent].name) }] : []),
       ...(overland(s.mode) && tr?.issuingBody?.en ? [{ k: tx("Carrier", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
     ],
@@ -315,7 +343,8 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 19, 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
       { k: `${tx("Transport document", "Транспортный документ")} (${tx(L(MODE[s.mode]), lowerFirstRu(ruOf(MODE_CLASS[s.mode].name)))})`, v: tr?.number?.trim() || "—", from: tr, id: true },
       { k: s.mode === "sea" ? tx("Port of loading", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "Аэропорт отправления") : s.mode === "rail" ? tx("Station of departure", "Станция отправления") : tx("Place of loading", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
-      { k: tx("Country of export", "Страна отправления (гр. 15)"), v: country(s.origin.from ?? s.origin.country) },
+      // (where the transport document says the goods were loaded; where the file gives another, it says so beside it)
+      { k: tx("Country of export", "Страна отправления (гр. 15, 15а)"), v: `${coded([from])}${from && filed && from !== filed ? inLang(tx, msg("filing.exportCountryFiled", { country: { text: COUNTRY[filed] ?? { en: filed } } })) : ""}`, from: from !== filed ? tr : undefined },
       { k: tx("Departure", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "Пока неизвестно"), from: tr },
       { k: tx("Arrival", "Прибытие"), v: s.eta ? fmtDate(s.eta, lang) : tx("Not known yet", "Пока неизвестно") },
       ...(s.mode === "sea" ? [{ k: tx("Containers", "Контейнеры (гр. 19, 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),

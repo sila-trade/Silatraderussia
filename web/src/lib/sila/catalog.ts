@@ -1,7 +1,7 @@
 import { HOME } from "./home";
 import { spellOut } from "./spell";
 import { eblOn } from "./env";
-import { type Bi, lowerFirst, ruOf, lowerFirstRu } from "../i18n";
+import { type Bi, listBi, lowerFirst, ruOf, lowerFirstRu } from "../i18n";
 import { ISO_COUNTRIES } from "./countries";
 import { LIBRARY } from "./library";
 import type { Tone } from "../labels";
@@ -423,6 +423,13 @@ export const COUNTRY: Record<string, Bi> = {
   LB: b("Lebanon", "Ливан"), IT: b("Italy", "Италия"), GB: b("United Kingdom", "Великобритания"), US: b("United States", "США"),
   JP: b("Japan", "Япония"), KR: b("South Korea", "Республика Корея"), VN: b("Vietnam", "Вьетнам"), PK: b("Pakistan", "Пакистан"), AT: b("Austria", "Австрия"), PL: b("Poland", "Польша"),
 };
+/** Where a company is, as an order or a declaration gives it: its street and postcode, city and country (a city that
+ * names its country already, "Saint Petersburg Industrial, Russia", isn't followed by it again). */
+export function orgPlace(o: Pick<Org, "address" | "city" | "country">): Bi {
+  const land = COUNTRY[o.country] && !o.city.en.endsWith(COUNTRY[o.country].en) ? COUNTRY[o.country] : undefined;
+  const id = (x?: string) => (x ? b(x) : undefined);
+  return listBi([id(o.address?.street), id(o.address?.postCode), o.city, land].filter((x): x is Bi => !!x?.en), { and: false });
+}
 /** The countries for a picker, in the reader's alphabetical order. */
 export const countriesBy = (name: (x: Bi) => string, except: string[] = []) =>
   Object.entries(COUNTRY).filter(([k]) => !except.includes(k)).sort((x, y) => name(x[1]).localeCompare(name(y[1])));

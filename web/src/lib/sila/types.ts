@@ -1209,6 +1209,10 @@ export type Mandate = {
   /** who signed it for the importer, and when: one signature covers every shipment given to the broker (the owner, 7
    * November); each file it covers holds a copy of it (attachAppointment) */
   signed?: { by: string; at: string };
+  /** the broker's own contract with the importer as its customs representative, its number and date, as the broker
+   * records it: graph 54 of every declaration it files for the importer names it (Решение КТС № 257; RL-07). Sila's own
+   * appointment id is never that contract's number. */
+  contract?: { no: string; on: string };
 };
 
 /** A shipment an importer asks a broker to clear, as the broker sees it before answering: what it is, from whom, when. */

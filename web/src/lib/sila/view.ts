@@ -28,9 +28,11 @@ type St = Pick<State, "docs" | "orgs" | "mandates">;
 
 /** Transport documents a credit or a collection is presented with (an eBL passes by its holders instead). */
 
-/** The importer's appointment of a broker is in force: signed (active) and not ended. */
-export const inForce = (st: Pick<State, "mandates">, importer: string, broker: string) =>
-  st.mandates.some((m) => m.importer === importer && m.broker === broker && m.state === "active");
+/** The importer's appointment of a broker in force: signed (active) and not ended. */
+export const mandateInForce = (st: Pick<State, "mandates">, importer: string, broker: string) =>
+  st.mandates.find((m) => m.importer === importer && m.broker === broker && m.state === "active");
+/** The importer's appointment of a broker is in force. */
+export const inForce = (st: Pick<State, "mandates">, importer: string, broker: string) => !!mandateInForce(st, importer, broker);
 /** The file's broker, appointed by its importer and still appointed. */
 export const appointedOn = (st: Pick<State, "mandates">, s: Shipment, org: string) => !!s.broker && org === s.broker && inForce(st, s.importer, org);
 

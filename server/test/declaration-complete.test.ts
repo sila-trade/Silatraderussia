@@ -182,3 +182,32 @@ describe("the transport document only a check sent back (WL-09, LB-11)", () => {
     expect(releasePlan(st, file(id))?.docs ?? []).not.toContain(item(id, "BL").doc);
   });
 });
+
+describe("the sheet's parties and countries, as the declaration states them (CW-07, DT-04, DT-05, DT-07, RL-07)", () => {
+  const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
+  it("dispatched from where the bill was loaded, the seller's country trading, each company with its address, box 54 with the broker's own contract", () => {
+    // Vietnamese goods loaded at Ningbo: box 15 is China, from the bill's port of loading, the file's country said beside it
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "VN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
+    const s = file(id);
+    if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
+    send(id, "BL", { number: "COSU6345678901", date: "2026-09-28", vessel: "COSCO TAURUS", voyage: "045W", pol: "Ningbo", polCode: "CNNGB", container: "CSNU1234567", eta: "2026-10-20" });
+    st.orgs.gorizont.address = { street: "ул. Лермонтова, 27", postCode: "357500" };
+    const rows = () => Object.fromEntries(sheetRows(st, file(id), st.orgs.tpartner, W).map((r) => [r.k, r.v]));
+    // (the bill's port fills in the file's place of departure; a file that says another country is told beside it)
+    expect(rows()["Страна отправления (гр. 15, 15а)"]).toBe("Китай · CN");
+    file(id).origin.from = "VN";
+    expect(rows()["Страна отправления (гр. 15, 15а)"]).toBe("Китай · CN (в досье — Вьетнам)");
+    expect(rows()["Торгующая страна (гр. 11)"]).toBe(`${st.orgs.ningbo.country === "CN" ? "Китай" : "?"} · CN`);
+    expect(rows()["Получатель, лицо, ответственное за финансовое урегулирование, декларант (гр. 8, 9, 14)"]).toMatch(/ · ул\. Лермонтова, 27, 357500, /);
+    expect(rows()["Отправитель, экспортер (гр. 2)"]).toMatch(/^Ningbo .+ · .+/);
+    expect(rows()["Продавец (ДТС-1, гр. 1)"]).toBe(rows()["Отправитель, экспортер (гр. 2)"]);
+    // box 54: the broker's own contract once it records it, never Sila's appointment id
+    expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("Не указан: внесите номер и дату договора в назначение на странице клиента");
+    const m = st.mandates.find((x) => x.importer === "gorizont" && x.broker === "tpartner" && x.state === "active")!;
+    expect(() => COMMANDS.recordBrokerContract(st, actor("gorizont"), m.id, "ТП-118/26", "2026-03-02")).toThrow(expect.objectContaining({ code: "no_appointment" }));
+    expect(() => COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2 марта")).toThrow(expect.objectContaining({ code: "bad_contract" }));
+    COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2026-03-02");
+    expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("№ ТП-118/26 от 02.03.2026");
+  });
+});
