@@ -1442,8 +1442,9 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
     out.push({ key: "measures", label: b("No ban on these goods", "Нет запрета на эти товары"), state: "fail", docs: [], bars: b("Only the body that imposed it can lift it.", "Снять его может только орган, который его ввел."), detail: { en: [...new Set(said.map((x) => x.en))].join(" "), ru: [...new Set(said.map((x) => ruOf(x)))].join(" ") } });
   }
   if (conditions.length) out.push({ key: "conditions", label: b("Conditions the law sets on these goods", "Условия, которые закон устанавливает для этих товаров"), state: "warn", docs: [],
-    detail: { en: conditions.map((r) => `${r.what.en.replace(/[.\s]+$/, "")} (${citeText(r.cite).en}).`).join(" "),
-      ru: conditions.map((r) => `${ruOf(r.what).replace(/[.\s]+$/, "")} (${ruOf(citeText(r.cite))}).`).join(" ") } });
+    // (with the list's own qualifier, the goods of the code it means: table knives aren't weapons, RG-06)
+    detail: { en: conditions.map((r) => `${r.what.en.replace(/[.\s]+$/, "")} (${citeText(r.cite).en}).${r.onList ? ` ${r.onList.en}.` : ""}`).join(" "),
+      ru: conditions.map((r) => `${ruOf(r.what).replace(/[.\s]+$/, "")} (${ruOf(citeText(r.cite))}).${r.onList ? ` ${ruOf(r.onList)}.` : ""}`).join(" ") } });
   return out;
 }
 
