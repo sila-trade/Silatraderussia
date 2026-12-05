@@ -7,7 +7,7 @@ import { GoAhead } from "@/components/sila/go-ahead";
 import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, CircleCheck, CircleX, Copy, FileCheck2, FileDown, FileUp, PenLine, ShieldAlert, TriangleAlert } from "lucide-react";
-import { btn, Card, CardHeader, cx, Empty, field, More } from "@/components/ui";
+import { btn, Card, CardHeader, cx, Empty, field, More, Select } from "@/components/ui";
 import { HasOwnBack } from "@/components/shell";
 import { OrgLine, RouteLine, useSay, useTx } from "@/components/sila/bits";
 import { dutyEstWords, printoutWords, usedBeforeWords } from "@/lib/sila/broker-words";
@@ -23,12 +23,14 @@ import { fmtDate, fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/fo
 import { dutyRateText, dutyUnsure, lineOf, isTariffCode } from "@/lib/sila/tariff";
 import { SaveFile } from "@/components/live/file";
 import {  COUNTRY, docNamed, docOn } from "@/lib/sila/catalog";
-import { declStage, docOf, goodsLines, shippedInvoice } from "@/lib/sila/engine";
+import { chosenMethod, declStage, docOf, goodsLines, shippedInvoice } from "@/lib/sila/engine";
 import { useMe } from "@/lib/sila/me";
 import { shipmentsAskedOf } from "@/components/sila/appoint";
 import { AskedOfYou } from "@/components/sila/asked-of-you";
-import { canRecordRelease } from "@/lib/sila/policy";
-import { approveDeclaration, prepareDeclaration, recordFiled } from "@/lib/sila/store";
+import { canChooseValuationMethod, canRecordRelease } from "@/lib/sila/policy";
+import { approveDeclaration, chooseValuationMethod, prepareDeclaration, recordFiled } from "@/lib/sila/store";
+import { VALUATION_METHODS, type ValuationMethod } from "@/lib/sila/classifiers";
+import { dts1 } from "@/lib/sila/dts";
 import { MarkReleasedButton } from "@/components/sila/released-mark";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { kgIn, plainText, unitIn, listIn } from "@/lib/i18n";
@@ -111,6 +113,7 @@ function Inner() {
   const n = (x: number) => fmtNum(x, lang);
   const header = sheetRows(st, s, me.org, { L, tx, lang });
   const est = sheetDuty(st, s);
+  const valuation = dts1(st, s);
   // (an EAEU line whose duty-free claim the certificate doesn't bear out says so beside its 0%, as the duty above does)
   const unmet = prefClaimUnmet(st, s);
   const prefWords = say(unmet ? GOODS_UI.preferenceUnmet : GOODS_UI.preference);
@@ -213,6 +216,18 @@ function Inner() {
             </Card>
           )}
 
+          {/* goods with no sale: the broker chooses the valuation method, графа 43 (WL-10) */}
+          {s.payment === "ncv" && canChooseValuationMethod(s, me.actor) && (
+            <Card>
+              <CardHeader title={say(DECLARATION_UI.valuationMethod)} sub={say(DECLARATION_UI.noSaleNoMethod1)} />
+              <div className="px-5 py-4">
+                <Select aria-label={say(DECLARATION_UI.valuationMethod)} className={field} value={chosenMethod(s) ?? ""} onChange={(e) => chooseValuationMethod(me.actor, s.id, Number(e.target.value) as ValuationMethod)}>
+                  {([2, 3, 4, 5, 6] as const).map((m) => <option key={m} value={m}>{m} · {L(VALUATION_METHODS[m])}</option>)}
+                </Select>
+              </div>
+            </Card>
+          )}
+
           <Card>
             <CardHeader title={say(DECLARATION_UI.valuesForTheCustomsSystem)} sub={say(DECLARATION_UI.groupedAsOnTheCustoms)} />
             <dl className="divide-y divide-line text-[13px]">
@@ -226,6 +241,33 @@ function Inner() {
               </div>))}
             </dl>
           </Card>
+
+          {/* the declaration of customs value by the first method, by item, in roubles (DT-09) */}
+          {valuation && (
+            <Card>
+              <CardHeader title={say(DECLARATION_UI.dts1)} sub={say(DECLARATION_UI.dts1Sub)} />
+              <div className="overflow-x-auto">
+                <table className="w-full text-[12.5px]">
+                  <thead className="text-[11.5px] text-muted"><tr>{DECLARATION_UI.dts1Columns.map((c, i) => <th key={i} className="px-3 py-2 text-start font-medium">{say(c)}</th>)}</tr></thead>
+                  <tbody className="divide-y divide-line">
+                    {valuation.map((x) => (
+                      <tr key={x.no} className="ltr font-mono">
+                        <td className="px-3 py-2">{x.no}</td>
+                        <td className="px-3 py-2">{x.hs}</td>
+                        <td className="px-3 py-2">{x.price.currency ? fmtMoney(x.price.amount ?? 0, x.price.currency, lang) : "—"}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box12, lang)}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box17, lang)}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box19, lang)}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box24, lang)}</td>
+                        <td className="px-3 py-2">{fmtHome(x.box25.rub, lang)}</td>
+                        <td className="px-3 py-2">{x.box25.usd !== undefined ? fmtMoney(x.box25.usd, "USD", lang) : "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
         </div>
 
         <div className="space-y-6 xl:col-start-2 xl:row-start-2">

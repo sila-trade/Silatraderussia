@@ -684,6 +684,8 @@ export type Declaration = {
   releasedAt?: string;
   duty?: { amount: number; paidAt?: string }; // the customs payments the declaration assessed, in roubles; drawn from the importer's single personal account at the FCS
   inspection?: string; // when customs inspects the goods, if the declaration was referred for inspection
+  /** the method of customs valuation the broker chose (графа 43, classifiers.ts VALUATION_METHODS): a file with no sale has none until then (WL-10) */
+  method?: 1 | 2 | 3 | 4 | 5 | 6;
   /** After the filing, what customs decided as the customs system shows it, recorded on Sila by choice (by an officer or the
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */

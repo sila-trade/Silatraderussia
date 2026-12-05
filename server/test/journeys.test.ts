@@ -14,7 +14,7 @@ import { extrasFor } from "@core/library";
 import { kindOf } from "@core/entry-rules";
 import { askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
 import { fileMeets, REQUIREMENTS } from "@core/regulation";
-import { lineOf, setTariff, tariffLines, type TariffData } from "@core/tariff";
+import { FX_CBR, lineOf, setRates, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { agenciesAct, resetEnv, setEnv, withEnv } from "@core/env";
 import { fileContacts, planFor, type Plan } from "@core/plan";
 import { originalsOwed } from "@core/originals";
@@ -3220,6 +3220,8 @@ function moveOnce(): boolean {
     // (the walks whose importer calls the deal off once the goods are in, or whose agent declines the delivery order: its
     // broker hasn't approved before they arrive, where the customs system would take it before, home.ts)
     const holdForArrival = (pace === "cancel-arrived" || pace === "agent-declines") && !hasArrived(s, now);
+    // (goods sent free of charge have no sale: the broker chooses the valuation method before it approves, WL-10)
+    if (go && d.state === "draft" && s.payment === "ncv" && !d.method) { doing(s.broker, "chooses the valuation method", () => COMMANDS.chooseValuationMethod(st, actor(s.broker!), id, 6)); return true; }
     if (go && d.state === "draft" && /approve/i.test(p!.title) && !holdForArrival && !refusals(approveBlockers(st, s, licensed(s.broker))).length) { doing(s.broker, "approves the declaration", () => COMMANDS.approveDeclaration(st, licensed(s.broker!), id)); return true; }
     // (with the filing package Sila made on the server for the file's check report: api.ts)
     // (where the walk records what the customs system shows after, the broker keeps the customs system's printout on the file with the number)
@@ -3309,6 +3311,8 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); if (OUT) fs.
 afterAll(() => flushRecorded());
 beforeEach(() => {
   if (tariffMoved) { loadTariffFile(tariffPath()); tariffMoved = false; }
+  // (the server's rate feed: without the Bank of Russia's rate no declaration is signed, DT-10)
+  setRates({ USD: 80, EUR: 92 }, { date: new Date(AT).toISOString().slice(0, 10), source: FX_CBR });
   resetEnv(); now = AT; n = 1; step = 0; changes = 0; viewsOf = { changes: -1, now: -1 }; views = new Map(); plans = new Map(); pagesKept = new Map(); log = []; texts = []; problems = []; seenPlans = {}; trace = new Map(); pace = "as-told"; turned = false; how = SETUP; lineOrigin = undefined; supplier = undefined; client = undefined; earlier = undefined; ncvUntil = undefined; declined = new Set(); once = new Set(); failed = new Set(); warned = new Set(); wasParties = []; everParties = new Set(); extra = ""; setEnv({ fabricate: false, now: () => now });
   st = seed(iso(AT));
   if (process.env.SILA_CAST === "other") recast(st);

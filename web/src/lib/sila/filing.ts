@@ -4,16 +4,16 @@ import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { COUNTRY, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agentRoleOf, containersOnly, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { agentRoleOf, containersOnly, declarationOf, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
-import { currencyCoded } from "./classifiers";
+import { currencyCoded, VALUATION_METHODS } from "./classifiers";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
 import { dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
-import { customsValue, itemValues, type ValuePart, valueRestsOn, valueUplift } from "./value";
+import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { docIn, fromQuestion, rowDoc, rowDocId } from "./rows";
 
@@ -286,9 +286,14 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const from = exportCountry(st, s), filed = s.origin.from ?? s.origin.country;
   // the value customs charges duty on: the invoice, with the freight and insurance its terms leave out (value.ts)
   const v = customsValue(st, s);
+  // (the method of valuation, графа 43: the first, the transaction value, is declared on ДТС-1, the others on ДТС-2; WL-10)
+  const method = valuationMethod(s), dts = method === 1 ? "ДТС-1" : "ДТС-2";
   const est = sheetDuty(st, s);
   const cur = inv?.currency?.trim().toUpperCase() || s.currency;
   const rate = cur && cur !== HOME.currency.code && hasRate(cur) ? toRub(1, cur) : undefined, fx = ratesAsOf();
+  // (the rate the sheet converts at is an estimate until it is the one of the day customs registers the declaration:
+  // ТК ЕАЭС ст. 38 п. 8, ст. 52 п. 6; RF-05)
+  const filedOn = declarationOf(s).filedAt, estimate = fx && filedOn && homeDay(filedOn) === fx.date ? "" : " — " + inLang(tx, msg("filing.rateEstimate"));
   const part = (p: ValuePart) => p.state === "in" ? { v: fmtMoney(p.amount ?? 0, p.currency, lang), from: p.doc }
     : { v: p.state === "included" ? inLang(tx, msg("filing.sheetRows.1", { rule: { code: `${v.rule}` } })) : p.state === "owed" ? tx("Waiting for the freight invoice", "Ожидается инвойс за фрахт")
       : p.doc ? tx("Not stated on the insurance document", "Не указано в страховом документе") : tx("None on the file", "В досье нет"), from: p.doc };
@@ -313,7 +318,10 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       { k: tx("Declaration type", "Тип декларации (гр. 1)"), v: tx("IM 40 · Import for home use", "ИМ 40 · Выпуск для внутреннего потребления"), id: true },
       // (the post the declaration is filed with, by its name and code in the classifier, never the port it serves: the
       // sheet said "Big Port of Saint Petersburg", by-hand review 29 November)
-      { k: tx("Customs post", "Таможенный пост"), v: `${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}`, id: true },
+      // (the electronic declaration centre that registers it, where the goods' post has one; the goods' post in box 30:
+      // RF-04)
+      { k: tx("Customs post", "Таможенный пост"), v: `${L(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}`, id: true },
+      { k: tx("Location of the goods", "Местонахождение товаров (гр. 30)"), v: `${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}`, id: true },
       // in the declaration's remarks: any officer gets from the declaration back to the file and its checked documents
       { k: tx("Sila reference (remarks)", "Номер Sila (примечания)"), v: s.id, id: true },
     ],
@@ -328,7 +336,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // (the shipper the goods leave with, each supplier of a file with two: the file's exporters; the seller, who may be
       // another company, is the valuation declaration's, DT-05)
       { k: tx("Exporter", "Отправитель, экспортер (гр. 2)"), v: shippers.length ? shippers.map(party).join("; ") : "—", from: tr },
-      { k: tx("Seller", "Продавец (ДТС-1, гр. 1)"), v: sellers.length ? sellers.map(party).join("; ") : "—", from: inv },
+      { k: tx("Seller", "Продавец (" + dts + ", гр. 1)"), v: sellers.length ? sellers.map(party).join("; ") : "—", from: inv },
       // (the country of the seller, the importer's counterparty under the contract: Решение КТС № 257, графа 11; CW-07)
       { k: tx("Trading country", "Торгующая страна (гр. 11)"), v: coded(sellers.map((o) => o.country)), from: inv },
       { k: tx("Customs broker", "Таможенный представитель (гр. 54)"), v: L(broker.name) },
@@ -341,14 +349,19 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
     ],
     [
       { k: tx("Mode of transport", "Вид транспорта на границе (гр. 25)"), v: `${L(MODE_CLASS[s.mode].name)} · ${MODE_CLASS[s.mode].code}` },
-      { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 19, 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
+      { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: tr, id: !!means },
       { k: `${tx("Transport document", "Транспортный документ")} (${tx(L(MODE[s.mode]), lowerFirstRu(ruOf(MODE_CLASS[s.mode].name)))})`, v: tr?.number?.trim() || "—", from: tr, id: true },
       { k: s.mode === "sea" ? tx("Port of loading", "Порт погрузки") : s.mode === "air" ? tx("Airport of departure", "Аэропорт отправления") : s.mode === "rail" ? tx("Station of departure", "Станция отправления") : tx("Place of loading", "Место погрузки"), v: place(tr?.pol ?? (tr && isSilaBill(s, tr.id) && draftBill(s)!.pol.trim() ? { en: draftBill(s)!.pol.trim() } : undefined), tr?.polCode ?? (tr && isSilaBill(s, tr.id) ? draftBill(s)!.polCode : undefined)), from: tr },
       // (where the transport document says the goods were loaded; where the file gives another, it says so beside it)
       { k: tx("Country of export", "Страна отправления (гр. 15, 15а)"), v: `${coded([from])}${from && filed && from !== filed ? " " + inLang(tx, msg("filing.exportCountryFiled", { country: { text: COUNTRY[filed] ?? { en: filed } } })) : ""}`, from: from !== filed ? tr : undefined },
+      // (the country the goods are consumed in: the importer's, the declaration's own, графа 17; DT-06)
+      { k: tx("Country of destination", "Страна назначения (гр. 17)"), v: coded([HOME.country]) },
       { k: tx("Departure", "Отправление"), v: s.etd ? fmtDate(s.etd, lang) : tx("Not known yet", "Пока неизвестно"), from: tr },
       { k: tx("Arrival", "Прибытие"), v: s.eta ? fmtDate(s.eta, lang) : tx("Not known yet", "Пока неизвестно") },
-      ...(s.mode === "sea" ? [{ k: tx("Containers", "Контейнеры (гр. 19, 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),
+      ...(s.mode === "sea" ? [{ k: tx("Containers", "Контейнеры (гр. 31)"), v: tr?.container ?? "—", from: tr, id: true }] : []),
+      // (box 19 is whether the goods crossed in a container, «1» or «0», their numbers box 31's: Решение КТС № 257, графа
+      // 19; a wagon's number is no container's; DT-06)
+      { k: tx("Container", "Контейнер (гр. 19)"), v: tr?.container?.trim() && (s.mode !== "rail" || containersOnly(tr.container)) ? "1" : "0", from: tr, id: true },
       // goods that came on in transit from where they entered the Union: the transit declaration, by the number customs
       // registered it under; a consignment note standing as one by that number, never the note's own (DT-12). In box 44:
       // box 40 takes the previous procedure's declaration, customs transit excepted (Решение КТС № 257, графа 40)
@@ -373,16 +386,17 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // how the importer pays the supplier, by the term's name alone: the credit and the banks are the sale's, not customs'
       ...(s.payment ? [{ k: tx("Terms of payment", "Условия оплаты"), v: L(paymentOf(s)!.name) }] : []),
       // (invoices in more than one currency: each with its own rate)
-      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toRub(1, x.currency) : undefined; return `${currencyCoded(x.currency)}${r ? ` · 1 ${x.currency} = ${fmtRate(r, lang)} ${tx(HOME.currency.code, HOME.currency.code)}` : ""}`; }).join(tx("; ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") }] : [
-      { k: tx("Currency", "Валюта (гр. 22)"), v: cur ? `${currencyCoded(cur)}${rate ? tx(` · 1 ${cur} = ${fmtRate(rate, "en")} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${fmtRate(rate, "ru")} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · курс не загружен") : ""}` : "—", from: inv }]),
+      ...(v.invoice?.byCurrency ? [{ k: tx("Currencies", "Валюты (гр. 22)"), v: v.invoice.byCurrency.map((x) => { const r = x.currency !== HOME.currency.code && hasRate(x.currency) ? toRub(1, x.currency) : undefined; return `${currencyCoded(x.currency)}${r ? ` · 1 ${x.currency} = ${fmtRate(r, lang)} ${tx(HOME.currency.code, HOME.currency.code)}` : ""}`; }).join(tx("; ", "; ")) + (fx ? (" " + inLang(tx, msg("filing.sheetRows.2", { source: { code: `${fx.source}` }, date: { date: fx.date } }))) : "") + estimate }] : [
+      { k: tx("Currency", "Валюта (гр. 22)"), v: cur ? `${currencyCoded(cur)}${rate ? tx(` · 1 ${cur} = ${fmtRate(rate, "en")} ${HOME.currency.code}${fx ? ` (${fx.source}, ${fmtDate(fx.date, "en")})` : " (indicative)"}`, ` · 1 ${cur} = ${fmtRate(rate, "ru")} ${HOME.currency.code}${fx ? ` (${fx.source === FX_CBR ? "Банк России" : fx.source}, ${fmtDate(fx.date, "ru")})` : " (ориентировочно)"}`) + estimate : cur !== HOME.currency.code ? tx(" · no exchange rate loaded", " · курс не загружен") : ""}` : "—", from: inv }]),
       // a partial shipment declares the part it carries, at the invoice's prices
       { k: tx("Invoice value", "Стоимость по инвойсу (гр. 22, 42)"), v: !v.invoice ? (inParts(st, s) ? tx("Waiting for the packing list", "Ожидается упаковочный лист") : "—")
         : inParts(st, s) && inv?.total !== undefined ? tx(`${fmtMoney(v.invoice.amount, v.invoice.currency, "en")}, this partial shipment's part of ${fmtMoney(inv.total, inv.currency?.trim().toUpperCase() || s.currency, "en")}`, `${fmtMoney(v.invoice.amount, v.invoice.currency, "ru")} — часть этой частичной отгрузки из ${fmtMoney(inv.total, inv.currency?.trim().toUpperCase() || s.currency, "ru")}`)
         : v.invoice.byCurrency ? v.invoice.byCurrency.map((x) => fmtMoney(x.amount, x.currency, lang)).join(" + ")
         : fmtMoney(v.invoice.amount, v.invoice.currency, lang), from: inv },
-      { k: tx("Freight", "Фрахт (ДТС-1)"), ...part(v.freight) },
-      { k: tx("Insurance", "Страхование (ДТС-1)"), ...part(v.insurance) },
-      { k: tx("Customs value (box 45), approximate", "Таможенная стоимость (гр. 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${v.complete ? "" : tx(" without the freight", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
+      { k: tx("Freight", "Фрахт (" + dts + ")"), ...part(v.freight) },
+      { k: tx("Insurance", "Страхование (" + dts + ")"), ...part(v.insurance) },
+      { k: tx("Valuation method", "Метод определения таможенной стоимости (гр. 43)"), v: method ? method + " · " + L(VALUATION_METHODS[method]) : inLang(tx, msg("filing.noMethod")), id: !!method },
+      { k: tx("Customs value (box 45), approximate", "Таможенная стоимость (гр. 12, 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${method === 1 ? "" : " — " + inLang(tx, msg("filing.valueByInvoice"))}${v.complete ? "" : tx(" without the freight", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
       { k: tx("Duty, Sila's estimate", "Пошлина, оценка Sila (гр. 47)"), v: dutySaid(st, s, { L, tx, lang }) ?? "—", from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [

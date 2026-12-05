@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { FX_CBR, setRates } from "@core/tariff";
 import { COMMANDS, type Entered, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
 import { advancePending, awaitingOriginals, docsWithBank, dueFrom, heldBack } from "@core/bank";
@@ -204,7 +205,7 @@ function bankActs(id: string, n: number): boolean {
 }
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); now = AT; setEnv({ fabricate: false, now: () => now }); st = seed(iso(AT)); st.orgs.severny.verified = "verified"; });
+beforeEach(() => { resetEnv(); setRates({ USD: 80, EUR: 92 }, { date: "2026-10-01", source: FX_CBR }); now = AT; setEnv({ fabricate: false, now: () => now }); st = seed(iso(AT)); st.orgs.severny.verified = "verified"; });
 
 describe("every kind of import, walked through", () => {
   for (const sc of SCENARIOS) it(sc.name, () => {

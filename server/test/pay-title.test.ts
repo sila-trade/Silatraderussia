@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { FX_CBR, setRates } from "@core/tariff";
 import { COMMANDS, type Confirmed, type Entered, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
 import { nextActs, presentationDue } from "@core/bank";
@@ -114,7 +115,8 @@ function check(where: string) {
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {
-  resetEnv(); now = AT; n = 1; problems = []; setEnv({ fabricate: false, now: () => now });
+  resetEnv(); setRates({ USD: 80, EUR: 92 }, { date: "2026-10-01", source: FX_CBR }); // (the server's rate feed: no declaration is signed without it, DT-10)
+   now = AT; n = 1; problems = []; setEnv({ fabricate: false, now: () => now });
   st = seed(iso(AT));
   // the importer's bank and the parties an eBL passes through are registered on Sila and accepted its eBL terms
   st.orgs.severny = { ...st.orgs.severny, member: true }; acceptRulebook(st.orgs.severny, "test", iso(AT));

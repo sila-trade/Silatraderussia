@@ -2,13 +2,20 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
+import { setRates } from "@core/tariff";
 import { box31, box44, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
+import { POSTS } from "@core/catalog";
 import { approveBlockers } from "@core/procedure";
 import { releasePlan, seesDoc, viewFor } from "@core/view";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { VALUATION_METHODS } from "@core/classifiers";
+import { dts1 } from "@core/dts";
+import { customsValue } from "@core/value";
+import fs from "node:fs";
+import path from "node:path";
 
 // A declaration is signed only once it states what customs requires of every item and of the file (the EAEU Common
 // Customs Law's declaration, Art. 59, and Russia's declaration form): code, description, origin, quantity, value,
@@ -68,6 +75,68 @@ describe("signing waits for a declaration that states what customs requires", ()
   it("the invoice's number is required as the file's own", () => {
     doc(ID, "INV")!.number = "";
     expect(held(ID)).toBe("The declaration doesn't state the invoice number yet, which customs requires. Approve it once the file gives it");
+  });
+
+  // the customs value and the payments are in roubles at the Bank of Russia's rate on the day customs registers the
+  // declaration: no sheet is signed without a rate, and the one it converts at is said to be an estimate (DT-10, RF-05)
+  it("signing waits for the rate, and the sheet's rate is an estimate", () => {
+    setEnv({ fabricate: false });
+    const codes = () => approveBlockers(st, file(ID), actor(file(ID).broker!)).map((b) => b.code);
+    expect(codes()).toContain("no_rate");
+    expect(approveBlockers(st, file(ID), actor(file(ID).broker!)).find((b) => b.code === "no_rate")!.reason.ru).toBe("Курс Банка России для USD не загружен: в декларации нет таможенной стоимости и платежей. Подпишите ее, когда курс будет загружен");
+    setRates({ USD: 80 }, { date: "2026-10-01", source: "Bank of Russia" });
+    expect(codes()).not.toContain("no_rate");
+    const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
+    expect(Object.fromEntries(sheetRows(st, file(ID), st.orgs.tpartner, W).map((r) => [r.k, r.v]))["Валюта (гр. 22)"]).toMatch(/ — оценка: таможня пересчитает по курсу на день регистрации ДТ$/);
+  });
+
+  // goods with no sale have no transaction value: the broker chooses the method (графа 43), declared on ДТС-2, before it
+  // signs; a sale's is the first, on ДТС-1 (ТК ЕАЭС ст. 39 п. 1; Решение КТС № 378, прил. 4; WL-10)
+  it("goods sent free of charge wait for the broker's valuation method, never the transaction value", () => {
+    const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
+    const rows = () => Object.fromEntries(sheetRows(st, file(ID), st.orgs.tpartner, W).map((r) => [r.k, r.v]));
+    const codes = () => approveBlockers(st, file(ID), actor(file(ID).broker!)).map((b) => b.code);
+    expect(rows()["Метод определения таможенной стоимости (гр. 43)"]).toBe("1 · Метод по стоимости сделки с ввозимыми товарами");
+    expect(rows()["Фрахт (ДТС-1)"]).toBeDefined();
+    expect(codes()).not.toContain("no_method");
+    file(ID).payment = "ncv";
+    expect(codes()).toContain("no_method");
+    expect(rows()["Метод определения таможенной стоимости (гр. 43)"]).toBe("Не выбран: товары не проданы, метод 1 (по стоимости сделки) не применяется");
+    expect(rows()["Продавец (ДТС-2, гр. 1)"]).toBeDefined();
+    expect(rows()["Таможенная стоимость (гр. 12, 45), приблизительно"]).toMatch(/ — по сумме инвойса, а не по стоимости сделки/);
+    expect(() => COMMANDS.chooseValuationMethod(st, actor(file(ID).broker!), ID, 1)).toThrow(/weren't sold: the transaction value doesn't apply/);
+    COMMANDS.chooseValuationMethod(st, actor(file(ID).broker!), ID, 6);
+    expect(codes()).not.toContain("no_method");
+    expect(rows()["Метод определения таможенной стоимости (гр. 43)"]).toBe("6 · Резервный метод");
+    // (the methods' names are the classifier's, as the law library holds it)
+    const a4 = (JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/cu-378-2010.json"), "utf8")).provisions as { id: string; text: { ru: string } }[]).find((p) => p.id === "A4")!.text.ru;
+    for (const [code, m] of Object.entries(VALUATION_METHODS)) expect(a4).toContain(`${code} ${m.ru}`);
+  });
+
+  // ДТС-1 by item from the one valuation: each item's price, its share of the carriage and the insurance, to the customs
+  // value in roubles and dollars, the items' values adding up to the file's (Решение Коллегии ЕЭК № 160, пп. 23–37; DT-09)
+  it("the declaration of customs value is made by item, adding up to the customs value", () => {
+    setRates({ USD: 80 }, { date: "2026-10-01", source: "Bank of Russia" });
+    const items = dts1(st, file(ID))!, v = customsValue(st, file(ID));
+    expect(items.length).toBe(declItems(st, file(ID)).length);
+    expect(items.reduce((a, x) => a + x.box25.rub, 0)).toBeCloseTo(v.rub, 1);
+    for (const x of items) {
+      expect(x.box12 + x.box20 - x.box24).toBeCloseTo(x.box25.rub, 1);
+      expect(x.box25.usd).toBeCloseTo(x.box25.rub / 80, 1);
+    }
+    // (the boxes are the order's: 11 the price, 12 with the indirect payments, 17 the carriage, 19 the insurance, 20 the
+    // additions, 24 what is taken off, 25 the customs value)
+    const p = Object.fromEntries((JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/eec-160-2018.json"), "utf8")).provisions as { id: string; text: { ru: string } }[]).map((x) => [x.id, x.text.ru]));
+    expect(p["A1-23"]).toMatch(/^Графа 11 [\s\S]*цена, фактически уплаченная/);
+    expect(p["A1-24"]).toMatch(/^Графа 12 /);
+    expect(p["A1-29"]).toMatch(/^Графа 17 [\s\S]*расходов\sна перевозку/);
+    expect(p["A1-31"]).toMatch(/^Графа 19 [\s\S]*расходов\sна страхование/);
+    expect(p["A1-32"]).toMatch(/^Графа 20 [\s\S]*графах 13 – 19/);
+    expect(p["A1-36"]).toMatch(/^Графа 24 [\s\S]*графах 21 – 23/);
+    expect(p["A1-37"]).toMatch(/^Графа 25 [\s\S]*таможенная стоимость/);
+    // (goods with no sale aren't valued by the first method: no ДТС-1)
+    file(ID).payment = "ncv";
+    expect(dts1(st, file(ID))).toBeUndefined();
   });
 
   it("a document still owed holds signing as missing, not as figures the file lacks", () => {
@@ -196,7 +265,7 @@ describe("the transport document only a check sent back (WL-09, LB-11)", () => {
     expect(seesDoc(st, file(id), "tpartner", bl)).toBe(true);
     expect(seesDoc(st, file(id), "fts", bl)).toBe(false);
     const after = transport(id);
-    expect(after).toMatchObject({ "Тип декларации (гр. 1)": "ИМ 40 · Выпуск для внутреннего потребления", "Судно · рейс": "COSCO TAURUS · 045W", "Транспортный документ (морской транспорт)": "COSU6345678901", "Порт погрузки": "Ningbo (CNNGB)", "Контейнеры (гр. 19, 31)": "CSNU1234567" });
+    expect(after).toMatchObject({ "Тип декларации (гр. 1)": "ИМ 40 · Выпуск для внутреннего потребления", "Судно · рейс": "COSCO TAURUS · 045W", "Транспортный документ (морской транспорт)": "COSU6345678901", "Порт погрузки": "Ningbo (CNNGB)", "Контейнеры (гр. 31)": "CSNU1234567", "Контейнер (гр. 19)": "1", "Страна назначения (гр. 17)": "Россия · RU" });
     expect(Object.values(after)).toContain("02011 COSU6345678901 ОТ 28.09.2026");
     // the shortfall still only flags: the broker may approve over it
     const left = approveBlockers(st, file(id), actor("tpartner")).filter((b) => b.on === item(id, "BL").key);
@@ -240,5 +309,15 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     // the currency and the country of origin by their classifiers' codes beside the words (RF-08)
     expect(rows()["Валюта (гр. 22)"]).toMatch(/^USD \(840\)/);
     expect(rows()["Страна происхождения (гр. 16, 34)"]).toBe("Вьетнам · VN");
+    // the post that registers the declaration, and the goods' own in box 30 (RF-04): a post with an electronic declaration
+    // centre of its own registers there (a fixture centre: the FTS's assignments aren't in the library yet)
+    expect(rows()["Таможенный пост"]).toBe("Новороссийский таможенный пост (центр электронного декларирования) · 10323020");
+    expect(rows()["Местонахождение товаров (гр. 30)"]).toBe(rows()["Таможенный пост"]);
+    POSTS.novorossiysk.registers = { customs: { en: "Fixture centre", ru: "Тестовый ЦЭД (фикстура)" }, code: "00000000" };
+    try {
+      expect(rows()["Таможенный пост"]).toBe("Тестовый ЦЭД (фикстура) · 00000000");
+      expect(rows()["Местонахождение товаров (гр. 30)"]).toBe("Новороссийский таможенный пост (центр электронного декларирования) · 10323020");
+      expect(wcoDataset(st, file(id)).Declaration.DeclarationOffice.ID).toBe("00000000");
+    } finally { delete POSTS.novorossiysk.registers; }
   });
 });

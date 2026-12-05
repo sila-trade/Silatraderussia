@@ -291,6 +291,8 @@ export const exemptLines = (st: Pick<State, "orgs">, s: Pick<Shipment, "importer
   basis === "industry" ? industryLines(st, s) : [...new Set(s.lines.map((l) => l.hs).filter((hs) => !!hs))].filter(dutiable);
 /** Recording a body's duty exemption for a shipment: the importer, once, while it isn't declared, for lines it may cover
  * (a file whose goods aren't classified yet may yet carry duty). */
+/** Choosing the valuation method (графа 43): the file's broker, before it approves the declaration (WL-10). */
+export const canChooseValuationMethod = (s: Shipment, a: Actor) => a.org === s.broker && !isCancelled(s) && (declStage(s) === "not_ready" || declStage(s) === "draft");
 export const canRecordDutyExempt = (st: Pick<State, "orgs" | "people">, s: Shipment, a: Actor, basis?: DutyBasis) =>
   a.org === s.importer && canSetCustomsCode(st, a) && !isCancelled(s) && !isClosed(s) && !isDeclared(s) && !s.dutyExempt
     && (basis ? exemptLines(st, s, basis).length > 0 : !s.lines.some((l) => !!l.hs) || exemptLines(st, s).length > 0);

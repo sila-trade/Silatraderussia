@@ -14,7 +14,8 @@ import { inForce, seesDoc, usersOf } from "./view";
 import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { permitsFirst } from "./process";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
-import { lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
+import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
+import { customsValue, valuationMethod } from "./value";
 import { msg, renderBi } from "./msg";
 import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, checkSentBack, toSend } from "./rows";
 import { isCancelled, orderAnswer, wentAheadOf } from "./stage";
@@ -277,6 +278,7 @@ const outForCorrection = (st: St, s: Shipment, broker: string) =>
 export const correctionsOpen = (st: St, s: Shipment, broker: string) => outForCorrection(st, s, broker).filter(holdsApproval);
 const flaggedOpen = (st: St, s: Shipment, broker: string) => outForCorrection(st, s, broker).filter((it) => !holdsApproval(it));
 
+const RATE_THEN: Bi = { en: "Approve it once the rate is in", ru: "Подпишите ее, когда курс будет загружен" };
 /** The authorised signatory approving the prepared declaration. */
 export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   const out = cancelled(s);
@@ -327,6 +329,17 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
         ? `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}». Подпишите декларацию после его поступления`
         : ruOf(c.detail)), check: c.key,
         ...(back ? { fact: { en: `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}`, ru: `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}»` } } : {}) });
+    }
+    // goods with no sale have no transaction value: the broker chooses the method the declaration states (графа 43, ТК
+    // ЕАЭС ст. 39 п. 1; WL-10)
+    if (valuationMethod(s) === undefined) out.push(blocker("no_method", "The goods weren't sold, so their customs value isn't the transaction value: choose the valuation method (box 43) first",
+      "Товары не проданы, поэтому их таможенная стоимость определяется не по стоимости сделки: сначала выберите метод определения таможенной стоимости (гр. 43)"));
+    // the customs value and the payments in roubles, at the Bank of Russia's rate: never signed without one (ТК ЕАЭС ст. 38
+    // п. 8, ст. 52 п. 6: the rate on the day the declaration is registered; DT-10, RF-05)
+    const { unrated } = customsValue(st, s);
+    if (unrated.length) {
+      const fact = renderBi(msg("procedure.noRate", { currencies: { text: listBi(unrated.map((c) => ({ en: c })), { and: false }) } }));
+      out.push({ ...blocker("no_rate", `${fact.en}. ${RATE_THEN.en}`, `${ruOf(fact)}. ${ruOf(RATE_THEN)}`), fact });
     }
     // what the law asks the declaration to state, once the documents it comes from are in (filing.ts declarationGaps):
     // no sheet is signed with an item at 0 kg, without its packages, origin, value or 10-digit code (manual runs M1 and

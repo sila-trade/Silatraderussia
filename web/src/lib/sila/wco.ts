@@ -1,4 +1,4 @@
-import { docOn, originGroup, orgPlace, POSTS, TRANSPORT_ITEMS } from "./catalog";
+import { declaringOffice, docOn, originGroup, orgPlace, TRANSPORT_ITEMS } from "./catalog";
 import { HOME } from "./home";
 import { ruOf } from "../i18n";
 import { nowIso } from "./env";
@@ -47,7 +47,7 @@ export function wcoDataset(st: State, s: Shipment) {
       // each post by its UN/LOCODE (catalog.ts POSTS); the land posts have none, and are named until the FCS' own
       // office codes replace these
       // (the customs body by its code in the classifier of customs bodies, eight digits, as graph 29 of the ДТ names it)
-      DeclarationOffice: { ID: POSTS[s.post]?.code, Name: POSTS[s.post] ? ruOf(POSTS[s.post].customs) : undefined },
+      DeclarationOffice: { ID: declaringOffice(s.post)?.code, Name: declaringOffice(s.post) ? ruOf(declaringOffice(s.post)!.customs) : undefined },
       Declarant: party(s.broker),
       Agent: s.broker ? { ...party(s.broker), FunctionCode: "2" } : undefined,
       Exporter: party(s.exporter),

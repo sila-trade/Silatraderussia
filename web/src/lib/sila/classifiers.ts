@@ -38,3 +38,18 @@ export const isCurrencyCode = (c?: string) => !!c && /^[A-Z]{3}$/.test(c) && (c 
 /** Whether a country is one of the classifier of the countries of the world, by its two capital letters (DR-05): the
  * ISO 3166-1 list Sila holds (countries.ts), the one the classifier follows. */
 export const isCountryCode = (c?: string) => !!c && /^[A-Z]{2}$/.test(c) && c in ISO_COUNTRIES;
+
+/**
+ * The classifier of the methods of customs valuation (Решение КТС № 378, прил. 4; cu-378-2010.json, provision A4): the
+ * code the declaration states in графа 43. The first, the transaction value, needs a sale (ТК ЕАЭС ст. 39 п. 1) and is
+ * declared on ДТС-1; the others on ДТС-2 (Решение Коллегии ЕЭК № 160). Code 0, the deferred valuation, Sila doesn't offer.
+ */
+export const VALUATION_METHODS = {
+  1: { en: "Transaction value of the imported goods", ru: "Метод по стоимости сделки с ввозимыми товарами" },
+  2: { en: "Transaction value of identical goods", ru: "Метод по стоимости сделки с идентичными товарами" },
+  3: { en: "Transaction value of similar goods", ru: "Метод по стоимости сделки с однородными товарами" },
+  4: { en: "Deductive value", ru: "Метод вычитания" },
+  5: { en: "Computed value", ru: "Метод сложения" },
+  6: { en: "Fall-back method", ru: "Резервный метод" },
+} as const;
+export type ValuationMethod = keyof typeof VALUATION_METHODS;
