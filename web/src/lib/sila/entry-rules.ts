@@ -185,7 +185,7 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
     if (k === "invoice" && lines.some((l) => !(l.qty > 0) || !(l.value > 0))) return tx("Each line needs its quantity and value.", "В каждой строке нужны количество и стоимость.");
     // (a weight certificate weighs goods in bulk, which come in no packages: its weight, net as a draft survey gives it or gross)
     if (weighsOnly(type) && lines.some((l) => !(l.grossKg > 0) && !(l.netKg > 0))) return tx("Each line needs its weight.", "В каждой строке нужен вес.");
-    if (k === "packing" && !weighsOnly(type) && lines.some((l) => !(l.packages > 0) || !(l.grossKg > 0))) return tx("Each line needs its packages and gross weight.", "В каждой строке нужны места и вес брутто.");
+    if (k === "packing" && !weighsOnly(type) && !totalsOnly(e) && lines.some((l) => !(l.packages > 0) || !(l.grossKg > 0))) return tx("Each line needs its packages and gross weight.", "В каждой строке нужны места и вес брутто.");
     // the gross weight is the goods and their packing: never less than the net (manual run E1 again: a packing list read
     // as printed, 13,976 kg gross against 14,400 net on one line, was signed into the file)
     const light = lines.findIndex((l) => l.grossKg > 0 && l.netKg > 0 && l.grossKg < l.netKg);
@@ -204,6 +204,9 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
   if (type === "LC" && e.cover !== undefined && !(Number(e.cover) >= 100 && Number(e.cover) <= 200)) return tx("The insurance cover is a percentage from 100 to 200.", "Страховое покрытие — процент от 100 до 200.");
   return null;
 }
+/** A packing list that states its packages and gross weight in total: its lines needn't each (many give them only in
+ * total, or by code; the broker splits them for the declaration: RD-09). */
+const totalsOnly = (e: Entered) => (e.packages ?? 0) > 0 && (e.grossKg ?? 0) > 0;
 /** A goods line's code is wrong when given and not 6 to 10 digits, or missing where neither the file nor a packing list has one. */
 export const badCode = (k: Kind, hs: string, file?: string) => (hs ? !/^\d{6,10}$/.test(hs) : k !== "packing" && !file);
 /** The codes of the file's goods, line by line: a document's line at the same place is that line. */
@@ -221,7 +224,7 @@ export function entryMissing(type: DocType, e: Entered, codes: string[] = [], pa
     if (k !== "packing" && type !== "INV" && !bareLine(type) && !l.origin) out.push(`lines.${i}.origin`);
     if (k === "invoice") { if (!(l.qty > 0)) out.push(`lines.${i}.qty`); if (!(l.value > 0)) out.push(`lines.${i}.value`); }
     if (weighsOnly(type)) { if (!(l.grossKg > 0) && !(l.netKg > 0)) out.push(`lines.${i}.netKg`); }
-    else if (k === "packing") { if (!(l.packages > 0)) out.push(`lines.${i}.packages`); if (!(l.grossKg > 0)) out.push(`lines.${i}.grossKg`); }
+    else if (k === "packing" && !totalsOnly(e)) { if (!(l.packages > 0)) out.push(`lines.${i}.packages`); if (!(l.grossKg > 0)) out.push(`lines.${i}.grossKg`); }
   });
   return [...stillNeeded({ type, value: e, payment }).map((x) => x.key), ...out];
 }
