@@ -5,7 +5,7 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, amendmentWaiting, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, datePlausible, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted } from "./engine";
+import { addDays, amendmentWaiting, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, datePlausible, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
 import { listedRowRef } from "./conformity-words";
 import { barredBy, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
@@ -22,7 +22,7 @@ import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } 
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
-import { declDay, dutyOnFiling, reviewRecord } from "./filing";
+import { consignments, declDay, dutyOnFiling, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
 import { actName, actTo, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
@@ -30,7 +30,7 @@ import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
 import { sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
 import { postToday } from "./arrival";
-import { declarationOf, declStage, filedInCustoms, undoneFilings } from "./declared";
+import { declAdvance, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, undoneFilings } from "./declared";
 import { flag, need, needNone, type Blocker } from "./refuse";
 import { canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
@@ -43,7 +43,7 @@ import { checkLabel } from "./monitoring";
 import { endingOf, type Recorded, recordable } from "./ending";
 import { originalsFor, originalsOwed, originalsSentBy, originalsWhat, certsToBank, sentSet } from "./originals";
 import { paidAbroad } from "./money";
-import type { FilingUndone, PaidOutcome, Request, DutyBasis, AgencyPath, BankActKind, Financing, BankSet, BlForm, ClearanceBy, Disposal, DdCheck, DdKey, KybGiven, BlKind, ChecklistItem, Doc, DocFile, DocType, Ebl, EblElsewhere, EblStep, Goods, Org, KybCheck, KybKey, Line, Measure, Message, Mode, Notice, OtherPlatformParty, Outcome, Question, PaperFinding, Payment, Person, RegChange, Rule, SanctionMatch, Shipment, State, Verification, Ws, Collection, CollectionInstruction, Short, UnpaidInstruction, OrderTerms } from "./types";
+import type { Declaration, FilingUndone, PaidOutcome, Request, DutyBasis, AgencyPath, BankActKind, Financing, BankSet, BlForm, ClearanceBy, Disposal, DdCheck, DdKey, KybGiven, BlKind, ChecklistItem, Doc, DocFile, DocType, Ebl, EblElsewhere, EblStep, Goods, Org, KybCheck, KybKey, Line, Measure, Message, Mode, Notice, OtherPlatformParty, Outcome, Question, PaperFinding, Payment, Person, RegChange, Rule, SanctionMatch, Shipment, State, Verification, Ws, Collection, CollectionInstruction, Short, UnpaidInstruction, OrderTerms } from "./types";
 import { fileLine, fileTitle, readyTitle } from "./titles";
 import { countOf, counted, fragment, isMessage, type Msg, msg, type Ref, type RefOf, renderBi, type Words, wordsOf, edged } from "./msg";
 import { flagsFor } from "./open";
@@ -89,6 +89,9 @@ export function applyTariff(st: State, s: Shipment, quiet?: string) {
  * and its owner is asked for it on its request, as for a document the rules add (applyRules). One the rules have just
  * put back (`fresh`) comes off unseen.
  */
+/** Goods of the Union from another member state are declared to no customs (Договор о ЕАЭС ст. 25 п. 1 пп. 5): no broker takes the file (QA CW-06, RC-05). */
+const UNION_NO_BROKER = ["union_no_broker", "Goods of the Union from another member state aren't declared to customs: no broker takes the file", "Товары Союза из другого государства-члена не декларируются в таможне: таможенный представитель им не нужен"] as const;
+
 export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []) {
   const packed = repack(st, s), origin = reorigin(st, s);
   const sila = b("Sila", "Sila");
@@ -113,7 +116,13 @@ export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []
   // (under the agreement's own article, never the Code's: QA DOP-06)
   for (const it of origin.under) off(it, b(""), renderBi(msg("origin.ftaUnder", { label: { text: it.label }, law: { text: citeText(FTA_PROOF[s.origin.country ?? ""]?.cite.none ?? []) } })));
   for (const it of origin.over) on(it, renderBi(msg("origin.ftaOver")));
-  return { added: [...packed.added, ...origin.added, ...origin.over], dropped: [...packed.dropped, ...origin.dropped, ...origin.under] };
+  // goods of the Union no longer, or now (the invoice states a line of another origin, or none): the customs rows back, or
+  // the заявление о ввозе in their place (QA CW-06, RC-05)
+  const union = withinUnion(s) !== s.checklist.some((i) => i.rule === "U-TAXAPP") ? [recarry(st, s), reterms(st, s)] : [];
+  const why = withinUnion(s) ? msg("origin.unionOnly") : msg("origin.unionNot");
+  for (const x of union) for (const it of x.dropped) off(it, b(""), renderBi(msg("origin.unionOff", { label: { text: it.label }, why: { msg: why } })));
+  for (const x of union) for (const it of x.added) on(it, renderBi(why));
+  return { added: [...packed.added, ...origin.added, ...origin.over, ...union.flatMap((x) => x.added)], dropped: [...packed.dropped, ...origin.dropped, ...origin.under, ...union.flatMap((x) => x.dropped)] };
 }
 
 /** The approvals the goods' tariff lines call for (retariff), as applyTariff takes them. */
@@ -1118,6 +1127,9 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   const arranging = d.clearance;
   need(!arranging || actsAsImporter(st, { importer }, a), "importer_arranges", "Only the importer leaves the clearance to another party", "Передать таможенное оформление другой стороне может только импортер");
   need(!arranging || (!d.broker && !d.awaitingBroker), "has_broker", "The shipment has its broker: the clearance isn't left to another party", "У поставки есть таможенный представитель: оформление другой стороне не передается");
+  // goods of the Union from another member state are declared to no customs (Договор о ЕАЭС ст. 25 п. 1 пп. 5): no broker
+  // takes the file (QA CW-06, RC-05)
+  need(!withinUnion({ origin: { country: d.country, from: d.from, ...(d.freeZone ? { freeZone: true as const } : {}) }, lines: d.lines }) || (!d.broker && !d.awaitingBroker && !arranging), ...UNION_NO_BROKER);
   const arranger = arranging ? arrangerOf(st, a, arranging, { exporter: d.exporter, incoterm: d.incoterm, mode: d.mode }) : undefined;
   // a further shipment under a letter of credit already on another of the importer's files, to this supplier, that
   // allows partial shipments and hasn't expired (UCP 600 Art. 31 a, 6 d)
@@ -3629,11 +3641,14 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     // the importer's own lines take it (the supplier's invoice states each line's own); the goods still leave from where
     // they did
     const from = s.origin.from ?? s.origin.country;
+    // (goods of the Union now: a file with its broker, or waiting for one, stays as it is)
+    need(!withinUnion({ origin: { country: c.origin, from, ...(s.origin.freeZone ? { freeZone: true as const } : {}) }, lines: s.lines.filter((l) => !l.estimate) }) || (!s.broker && !s.awaitingBroker && !s.clearance), ...UNION_NO_BROKER);
     s.origin = { country: c.origin, ...(from !== c.origin ? { from } : {}), ...(from !== c.origin && s.origin.freeZone ? { freeZone: true as const } : {}), ...(s.origin.place ? { place: s.origin.place } : {}), ...(s.origin.locode ? { locode: s.origin.locode } : {}) };
     s.lines = s.lines.map((l) => (l.estimate ? { ...l, origin: c.origin! } : l));
     // the certificate of origin's form follows (the tariff preference's or none), and the goods' approvals by origin
-    const moved = recarry(st, s), goods = retariff(st, s);
-    moved.added.push(...goods.added); moved.dropped.push(...goods.dropped);
+    // (and the freight and insurance customs adds to the value, which goods of the Union don't need: reterms)
+    const moved = recarry(st, s), goods = retariff(st, s), terms = reterms(st, s);
+    moved.added.push(...goods.added, ...terms.added); moved.dropped.push(...goods.dropped, ...terms.dropped);
     for (const it of moved.added) addEvent(s, now(), renderBi(msg("history.correctDetails.5", { label: { text: it.label } })), b("Sila", "Sila"));
     for (const it of moved.dropped) addEvent(s, now(), renderBi(msg("history.correctDetails.6", { label: { text: it.label } })), b("Sila", "Sila"));
     requestsFollow(st, s, s.importer, moved);
@@ -3721,7 +3736,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   const onSheet = ["goods", "payment", "delivery terms", "country of origin", "supplier", "transport document", "originals", "letter of credit"];
   const reprepare = s.declaration.state === "draft" && changed.some((x) => onSheet.includes(x.en));
   if (reprepare) {
-    s.declaration = { ...s.declaration, state: "not_ready", preparedBy: undefined, preparedAt: undefined };
+    eachDeclaration(s, (d) => (d.state === "draft" ? { ...d, state: "not_ready", preparedBy: undefined, preparedAt: undefined } : d));
     addEvent(s, now(), b("The declaration is to be prepared again: the file's details changed after it was prepared", "Декларацию нужно подготовить заново: данные досье изменились после ее подготовки"), b("Sila", "Sila"), "gov");
   }
   // (the goods' codes, each one changed from what to what: a classification is on record by its codes, never only by the
@@ -5963,8 +5978,7 @@ function brokerOff(st: State, importer: string, broker: string) {
     // is appointed as the first was and prepares its own (History keeps who prepared this one)
     if (s.declaration.state === "draft" || s.declaration.state === "approved") {
       const signed = s.declaration.state === "approved";
-      s.declaration = { ...s.declaration, state: "not_ready" };
-      delete s.declaration.preparedBy; delete s.declaration.preparedAt; delete s.declaration.approvedBy; delete s.declaration.approvedAt;
+      eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready" } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
       addEvent(s, now(), renderBi(msg(signed ? "history.brokerOff.signed" : "history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
     }
     notify(st, "trade", importer, msg("notice.brokerOff.1", { file: { code: `${s.id}` } }),
@@ -6766,9 +6780,33 @@ export function returnItem(st: State, a: Actor, shipId: string, key: string, rea
   if (a.org !== s.importer && it.owner !== s.importer) notify(st, "trade", s.importer, msg("notice.returnItem.3", { part2: { text: docOn(s, it.type, "short") }, owner: { org: it.owner }, file: { code: s.id } }), reason, `/trade/shipment/?id=${s.id}`, { act: `send.${key}` });
 }
 
-export function prepareDeclaration(st: State, a: Actor, shipId: string) {
-  const s = ship(st, shipId);
-  const open = needNone(prepareBlockers(st, s, a));
+/**
+ * A declaration command on one consignment's ДТ (QA CF-07): of a file with several consignors, the one named, else the
+ * least advanced, the first of them; it runs on the file with that ДТ's record in place of the file's, which then reads
+ * the least advanced of them again (declared.ts fileDeclaration). `v`: the consignment as its sheet shows it.
+ */
+function onConsignment<T>(st: State, shipId: string, consignor: string | undefined, run: (s: Shipment, v: Shipment) => T): T {
+  const s = ship(st, shipId), cs = consignments(st, s);
+  if (cs.length < 2) return run(s, s);
+  const v = consignor ? cs.find((c) => c.exporter === consignor) : [...cs].sort((x, y) => declAdvance(x.declaration) - declAdvance(y.declaration))[0];
+  need(!!v, "not_a_consignment", "Choose the declaration of one of the file's suppliers", "Выберите декларацию одного из поставщиков досье");
+  const was = s.declaration;
+  s.declaration = v!.declaration;
+  try {
+    const out = run(s, v!);
+    s.declarations = Object.fromEntries(cs.map((c) => [c.exporter, ownDeclaration(c === v ? s.declaration : c.declaration)]));
+    s.declaration = fileDeclaration(s.declaration, Object.values(s.declarations));
+    return out;
+  } catch (e) { s.declaration = was; throw e; }
+}
+/** A change to each of the file's declarations: the file's and every consignment's (QA CF-07). */
+function eachDeclaration(s: Shipment, change: (d: Declaration) => Declaration) {
+  s.declaration = change(s.declaration);
+  if (s.declarations) s.declarations = Object.fromEntries(Object.entries(s.declarations).map(([o, d]) => [o, change(d)]));
+}
+
+export function prepareDeclaration(st: State, a: Actor, shipId: string, consignor?: string) { onConsignment(st, shipId, consignor, (s, v) => {
+  const open = needNone(prepareBlockers(st, v, a));
   s.declaration = { ...s.declaration, state: "draft", preparedBy: a.person, preparedAt: now() };
   addEvent(s, now(), b("Declaration sheet prepared", "Проект декларации подготовлен"), nameOf(st, a), "gov");
   goneAhead(st, s, a, "prepare", open);
@@ -6776,11 +6814,10 @@ export function prepareDeclaration(st: State, a: Actor, shipId: string) {
   if (!isLicensed(st.people[a.person])) for (const p of Object.values(st.people).filter((x) => x.org === a.org && isLicensed(x)))
     notify(st, "broker", a.org, msg("notice.prepareDeclaration.1", { file: { code: s.id } }), msg("notice.prepareDeclaration.2", { part2: { text: nameOf(st, a) } }), `/broker/declaration/?id=${s.id}`, { person: p.id, mail: "approve" });
   audit(st, a, "broker", renderBi(msg("audit.prepareDeclaration.1", { id: { code: `${s.id}` } })));
-}
+}); }
 
-export function approveDeclaration(st: State, a: Actor, shipId: string) {
-  const s = ship(st, shipId);
-  const open = needNone(approveBlockers(st, s, a));
+export function approveDeclaration(st: State, a: Actor, shipId: string, consignor?: string) { onConsignment(st, shipId, consignor, (s, v) => {
+  const open = needNone(approveBlockers(st, v, a));
   s.declaration = { ...s.declaration, state: "approved", approvedBy: a.person, approvedAt: now() };
   addEvent(s, now(), b("Declaration approved by the authorised signatory", "Декларация подписана уполномоченным лицом"), nameOf(st, a), "gov");
   // approved past what only flags (a difference a check found, a reading its sender hasn't confirmed, a document the
@@ -6793,14 +6830,13 @@ export function approveDeclaration(st: State, a: Actor, shipId: string) {
     b(`${broker.en} files it in the customs system. ${agencyDecides(st, s).en}`.replace(/\s+/g, " ").trim(), `${ruOf(broker)} подает ее в таможенную систему. ${ruOf(agencyDecides(st, s))}`.replace(/\s+/g, " ").trim()), "update", "declaration.approve");
   if (atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.approveDeclaration.1", { file: { code: s.id } }), msg("notice.approveDeclaration.2", { broker: { text: broker } }), `/customs/pack/?id=${s.id}`, { post: s.post, act: "declaration.approve" });
   audit(st, a, "broker", renderBi(msg("audit.approveDeclaration.1", { id: { code: `${s.id}` } })));
-}
+}); }
 
 /**
  * The broker chooses the method of customs valuation the declaration states (графа 43), before it approves it: goods sent
  * free of charge have no sale, so not the transaction value, the first (ТК ЕАЭС ст. 39 п. 1; WL-10).
  */
-export function chooseValuationMethod(st: State, a: Actor, shipId: string, method: ValuationMethod) {
-  const s = ship(st, shipId);
+export function chooseValuationMethod(st: State, a: Actor, shipId: string, method: ValuationMethod, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
   stillOpen(s);
   need(canChooseValuationMethod(s, a), "not_now", "Only the file's broker chooses the valuation method, before it approves the declaration", "Метод определения таможенной стоимости выбирает таможенный представитель по досье до подписания декларации");
   need(method in VALUATION_METHODS, "bad_method", "Choose a valuation method from 1 to 6", "Выберите метод определения таможенной стоимости от 1 до 6");
@@ -6809,15 +6845,14 @@ export function chooseValuationMethod(st: State, a: Actor, shipId: string, metho
   const said = msg("declaration.methodChosen", { method: { text: VALUATION_METHODS[method] }, code: { code: String(method) } });
   addEvent(s, now(), renderBi(said), nameOf(st, a), "gov");
   audit(st, a, "broker", renderBi(msg("audit.chooseValuationMethod", { id: { code: s.id }, code: { code: String(method) } })));
-}
+}); }
 
 /**
  * The broker filed the approved declaration in the customs system and records the number the customs system gave it: the file is done
  * on Sila, with that reference. What customs decides on it (the duty, an inspection, the release) stays in the customs system.
  */
-export function recordFiled(st: State, a: Actor, shipId: string, number: string, printout?: DocFile) {
-  const s = ship(st, shipId);
-  needNone(fileBlockers(st, s, a, number));
+export function recordFiled(st: State, a: Actor, shipId: string, number: string, printout?: DocFile, consignor?: string) { onConsignment(st, shipId, consignor, (s, v) => {
+  needNone(fileBlockers(st, v, a, number));
   const no = number.trim().toUpperCase();
   s.declaration = { ...s.declaration, state: "filed", tempNo: no, filedAt: now() };
   // the customs system's printout, when the broker took the number from it: kept on the file as the declaration
@@ -6839,7 +6874,7 @@ export function recordFiled(st: State, a: Actor, shipId: string, number: string,
   // file reached hear its number, to find it there
   for (const o of s.customs.agencies ?? []) if (st.orgs[o]) notify(st, "agency", o, msg("notice.recordFiled.2", { file: { code: s.id } }), msg("notice.recordFiled.3", { no: { code: `${no}` } }), `/agency/file/?id=${s.id}`);
   audit(st, a, "broker", renderBi(msg("audit.recordFiled.1", { no: { code: `${no}` }, id: { code: `${s.id}` } })));
-}
+}); }
 
 /**
  * The filing came to nothing, as the customs system shows it: customs refused to register the declaration (it counts as
@@ -6848,8 +6883,7 @@ export function recordFiled(st: State, a: Actor, shipId: string, number: string,
  * the declaration goes back to a draft, kept with the number it had, and a new one is approved and filed under a new
  * number, or the file cancelled where the goods haven't come (ст. 113 п. 2; QA WL-03).
  */
-export function recordFilingUndone(st: State, a: Actor, shipId: string, how: FilingUndone, d: { ref: string; on?: string }) {
-  const s = ship(st, shipId);
+export function recordFilingUndone(st: State, a: Actor, shipId: string, how: FilingUndone, d: { ref: string; on?: string }, consignor?: string) { onConsignment(st, shipId, consignor, (s) => {
   const not = renderBi(msg("declaration.undoneNotNow"));
   need(canUndoFiling(st, a, s), "not_now", not.en, ruOf(not));
   const ref = d.ref?.trim().toUpperCase();
@@ -6863,7 +6897,7 @@ export function recordFilingUndone(st: State, a: Actor, shipId: string, how: Fil
   tellDeclarant(st, s, a.org, msg("notice.toldTaken.1", { what: { text: what }, file: { code: s.id } }), msg("declaration.undoneNext"), "update");
   if (atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.toldTaken.1", { what: { text: what }, file: { code: s.id } }), what, `/customs/pack/?id=${s.id}`, { post: s.post });
   audit(st, a, "broker", renderBi(msg("audit.recordAfterFiling.1", { id: { code: s.id }, what: { text: what } })));
-}
+}); }
 
 /**
  * Customs released the goods: the importer marks it, once its broker has approved the declaration (the owner, 1

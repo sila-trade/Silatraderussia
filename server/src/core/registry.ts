@@ -345,13 +345,13 @@ export const TYPED = {
   // answers: asks the seller (sent back, or added to the seller's correction of what the bank refused), or in its words
   askImporter: spec(t(id, id, bi), onFile, { ws: ["broker"] }),
   answerBrokerAsk: spec(t(id, id, z.union([z.object({ seller: z.literal(true) }).strict(), z.object({ text: text(1000) }).strict()])), onFile, { ws: ["trade"] }),
-  prepareDeclaration: spec(t(id), onFile, { ws: ["broker"] }),
-  approveDeclaration: spec(t(id), onFile, { ws: ["broker"] }),
-  chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)])), onFile, { ws: ["broker"] }),
-  recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.optional()), onFile, { ws: ["broker"] }),
+  prepareDeclaration: spec(t(id, id.nullish()), onFile, { ws: ["broker"] }),
+  approveDeclaration: spec(t(id, id.nullish()), onFile, { ws: ["broker"] }),
+  chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), id.nullish()), onFile, { ws: ["broker"] }),
+  recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.nullish(), id.nullish()), onFile, { ws: ["broker"] }),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
-  recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict()), onFile, { ws: ["broker"] }),
+  recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict(), id.nullish()), onFile, { ws: ["broker"] }),
   recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile, { ws: ["customs", "broker"] }),
 
   // ---- customs
@@ -536,7 +536,7 @@ export const TYPED = {
     // each condition a short list: every rule is weighed on every file, so none may be made heavy
     when: z.object({ modes: z.array(z.enum(MODES)).min(1).max(MODES.length).optional(), origin: z.enum(ORIGIN_GROUPS).optional(), goods: z.array(z.enum(GOODS_KINDS)).min(1).max(GOODS_KINDS.length).optional(), agencies: z.array(z.number().int().min(0).max(999)).max(50).optional(), hs: z.array(z.string().regex(/^\d{2,12}$/)).max(500).optional(), conformity: z.boolean().optional(), incoterms: z.array(text(10)).max(11).optional(), payments: z.array(z.enum(PAYMENT_KINDS)).min(1).max(PAYMENT_KINDS.length).optional(), collections: z.array(z.enum(COLLECTIONS)).min(1).max(COLLECTIONS.length).optional(),
       posts: z.array(id).min(1).max(20).optional(), trigger: trigger.refine((x) => JSON.stringify(x).length <= 20_000, "trigger too large").optional(),
-      bulk: z.boolean().optional(), multimodal: z.boolean().optional(), invoiceUncertified: z.literal(true).optional() }).strict(),
+      bulk: z.boolean().optional(), multimodal: z.boolean().optional(), invoiceUncertified: z.literal(true).optional(), union: z.boolean().optional() }).strict(),
     source: bi, note: bi, optional: bi.optional(),
     // a goods rule built from the requirements: the requirements it asks for, and the body that issues its permit
     law: z.array(z.string().regex(/^[a-z0-9-]{2,60}$/)).min(1).max(20).optional(), issuer: z.string().regex(/^[a-z-]{2,30}$/).optional(),

@@ -17,7 +17,7 @@ import { MetaLine, StepList } from "@/components/sila/steps";
 import { declarationSheetPage, declarationSteps } from "@/lib/sila/declaration-page";
 import { AfterFiling, FilingUndone } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
-import { attachOnItsOwn, box31, declItems, itemOfLine, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
+import { attachOnItsOwn, box31, consignmentOf, consignments, declItems, itemOfLine, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
 import { fmtDate, fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { dutyRateText, dutyUnsure, lineOf, isTariffCode } from "@/lib/sila/tariff";
@@ -42,6 +42,7 @@ import { TermHelp } from "@/components/sila/explain";
 import { useTariff } from "@/components/sila/tariff-codes";
 import { DECLARATION_UI, FILING_UNDONE_UI, GOODS_UI } from "@/lib/sila/broker-ui";
 import { rowDoc, rowDocId } from "@/lib/sila/rows";
+import { msg, renderBi } from "@/lib/sila/msg";
 
 /** A document's file saved under what it is: "SF-26-01016 Commercial invoice INV-0412.pdf". */
 const savedName = (s: Shipment, d: Doc) => {
@@ -67,7 +68,7 @@ function CopyBtn({ value }: { value: string }) {
  */
 
 function Inner() {
-  const id = useSearchParams().get("id") ?? "";
+  const params = useSearchParams(), id = params.get("id") ?? "";
   // a file finished long ago isn't in the state until asked for by its address
   const waiting = useFileById(id);
   // the whole tariff, for each line's rate and unit
@@ -97,9 +98,12 @@ function Inner() {
 
   if (!me) return null;
   const st = me.st;
-  const s = st.shipments.find((x) => x.id === id && x.broker === me.org.id);
+  const whole = st.shipments.find((x) => x.id === id && x.broker === me.org.id);
   // (one a client asked it to take on is in its requests until it answers, as on the file)
-  if (!s && shipmentsAskedOf(st, me.org.id).some((x) => x.id === id)) return <AskedOfYou id={id} />;
+  if (!whole && shipmentsAskedOf(st, me.org.id).some((x) => x.id === id)) return <AskedOfYou id={id} />;
+  // (a file with several suppliers' goods: a declaration for each consignment, its sheet shown one at a time; QA CF-07)
+  const cs = whole ? consignments(st, whole) : [], s = whole && (consignmentOf(st, whole, params.get("c") ?? undefined) ?? cs[0]);
+  const one = cs.length > 1 ? s?.exporter : undefined;
   if (!s) return waiting ? null : <Card><Empty icon="drafts" title={say(DECLARATION_UI.fileNotFound)} action={<Link href="/broker/" className={btn.secondary}>{say(DECLARATION_UI.backToTheDesk)}</Link>} /></Card>;
   const imp = st.orgs[s.importer];
   // the goods the declaration states: the file's lines (of an invoice shipped in parts, the part this file carries)
@@ -151,11 +155,11 @@ function Inner() {
       : declStage(s) === "draft"
         ? <p className="text-muted">{say(c.unlicensed)}</p>
         : <><p className="text-muted">{say(c.unlicensed)}</p>
-          <GoAhead open={flags(toPrepare)} listed anyway={say(DECLARATION_UI.sendItAnyway)} onGo={() => prepareDeclaration(me.actor, s.id)} className={cx(btn.primary, "w-full")}><FileCheck2 className="size-4" />{say(DECLARATION_UI.sendToALicensedBroker)}</GoAhead></>,
+          <GoAhead open={flags(toPrepare)} listed anyway={say(DECLARATION_UI.sendItAnyway)} onGo={() => prepareDeclaration(me.actor, s.id, one)} className={cx(btn.primary, "w-full")}><FileCheck2 className="size-4" />{say(DECLARATION_UI.sendToALicensedBroker)}</GoAhead></>,
     file: <>
       {text("file").map((x, i) => <p key={i} className="text-muted">{say(x)}</p>)}
       <Link href={pkg} className={cx(btn.secondary, "w-full")}><FileDown className="size-4" />{say(DECLARATION_UI.openTheFilingPackage)}</Link>
-      <form onSubmit={(e) => { e.preventDefault(); if (noOk) recordFiled(me.actor, s.id, filedNo.trim(), ...(printout ? [printout] : [])); }} className="mt-3 space-y-2 border-t border-line pt-3">
+      <form onSubmit={(e) => { e.preventDefault(); if (noOk) recordFiled(me.actor, s.id, filedNo.trim(), printout ?? undefined, one); }} className="mt-3 space-y-2 border-t border-line pt-3">
         <label htmlFor="filed-no" className="block text-[12.5px] font-medium text-fg">{say(DECLARATION_UI.temporaryDeclarationNumberInThe)}</label>
         <input id="filed-no" value={filedNo} onChange={(e) => setFiledNo(e.target.value)} autoComplete="off" spellCheck={false} aria-describedby="filed-no-why" className={cx(field, "ltr font-mono")} />
         {filedNo.trim() && wrongNo.map((x) => <p key={x.code} id="filed-no-why" className="text-[12px] text-warn">{say(x.reason)}</p>)}
@@ -192,6 +196,11 @@ function Inner() {
             <h1 className="title text-[22px] text-fg sm:text-[26px]">{say(DECLARATION_UI.declarationSheet)}</h1>
             <div className="mt-1.5 text-[14px]">{L(s.goods)} · <OrgLine org={imp} /></div>
             <div className="mt-1"><RouteLine s={s} /></div>
+            {cs.length > 1 && <div className="mt-3 max-w-2xl">
+              <p className="text-[13px] text-muted">{say(renderBi(msg("declaration.consignments")))}</p>
+              <nav className="mt-2 flex flex-wrap gap-2">{cs.map((x, k) => <Link key={x.exporter} href={`/broker/declaration/?id=${x.id}&c=${x.exporter}`} aria-current={x.exporter === s.exporter ? "page" : undefined}
+                className={cx(x.exporter === s.exporter ? btn.secondary : btn.ghost, "text-[13px]")}>{say(renderBi(msg("declaration.consignment", { n: { code: String(k + 1) }, of: { code: String(cs.length) }, org: { org: x.exporter } }), { st }))}</Link>)}</nav>
+            </div>}
           </div>
           <HasOwnBack /><Link href={`/broker/file/?id=${s.id}`} className={btn.ghost}><ArrowLeft className="size-4" />{say(DECLARATION_UI.backToTheFile)}</Link>
         </div>
@@ -226,7 +235,7 @@ function Inner() {
             <Card>
               <CardHeader title={say(DECLARATION_UI.valuationMethod)} sub={say(DECLARATION_UI.noSaleNoMethod1)} />
               <div className="px-5 py-4">
-                <Select aria-label={say(DECLARATION_UI.valuationMethod)} className={field} value={chosenMethod(s) ?? ""} onChange={(e) => chooseValuationMethod(me.actor, s.id, Number(e.target.value) as ValuationMethod)}>
+                <Select aria-label={say(DECLARATION_UI.valuationMethod)} className={field} value={chosenMethod(s) ?? ""} onChange={(e) => chooseValuationMethod(me.actor, s.id, Number(e.target.value) as ValuationMethod, one)}>
                   {chosenMethod(s) === undefined && <option value="" disabled>{say(DECLARATION_UI.noMethodYet)}</option>}
                   {([2, 3, 4, 5, 6] as const).map((m) => <option key={m} value={m}>{m} · {L(VALUATION_METHODS[m])}</option>)}
                 </Select>
@@ -378,9 +387,9 @@ function Inner() {
           </div>
         )}
       </Card>
-      <SignDrawer open={sign} onClose={() => setSign(false)} tone="broker" act={() => signedAct("approveDeclaration", s.id)} title={say(approveTitle(s))}
+      <SignDrawer open={sign} onClose={() => setSign(false)} tone="broker" act={() => signedAct("approveDeclaration", s.id, one)} title={say(approveTitle(s))}
         fields={[{ label: say(DECLARATION_UI.file), value: s.id, mono: true }, { label: say(DECLARATION_UI.importer), value: L(imp.name) }, { label: say(DECLARATION_UI.lines), value: String(lines.length) }, { label: say(DECLARATION_UI.hsCodes), value: listIn([...new Set(lines.map((l) => l.hs))], "en", { and: false }), mono: true }, { label: say(DECLARATION_UI.invoiceTotal), value: fmtMoney(shipped?.total ?? 0, inv?.currency, lang) }]}
-        confirmLabel={say(DECLARATION_UI.approveDeclaration)} onSigned={(a) => void (async () => { if (declStage(s) === "not_ready") await prepareDeclaration(me.actor, s.id); await runSigned(me.actor, a); })()} />
+        confirmLabel={say(DECLARATION_UI.approveDeclaration)} onSigned={(a) => void (async () => { if (declStage(s) === "not_ready") await prepareDeclaration(me.actor, s.id, one); await runSigned(me.actor, a); })()} />
     </>
   );
 }

@@ -83,8 +83,10 @@ export function customsValue(st: Pick<State, "docs"> & Partial<Pick<State, "pape
   // the insurance's premium, from whichever of the certificate and the policy states it
   const covers = [latest(st, s, "INSCERT"), latest(st, s, "INSPOL")].filter((d): d is Doc => !!d);
   const ins = covers.find((d) => d.premium !== undefined) ?? covers[0];
-  const freight = part(sellerCarries(rule), fr, fr?.total, true);
-  const insurance = part(insuranceInPrice(rule), ins, ins?.premium, false);
+  // (one consignment of several on the file: its share of the file's carriage and insurance, filing.ts consignments)
+  const k = s.consignment, of = (x: number | undefined, by = 1) => (x === undefined ? x : Math.round(x * by * 100) / 100);
+  const freight = part(sellerCarries(rule), fr, of(fr?.total, k?.carriage), true);
+  const insurance = part(insuranceInPrice(rule), ins, of(ins?.premium, k?.insurance), false);
   // a D-term price that shows apart what it includes after import (Russia's duty and taxes, the delivery after import):
   // customs values the goods without it (WTO Valuation Agreement, note to Art. 1, which the EAEU rules follow)
   const off = inv?.afterImport;

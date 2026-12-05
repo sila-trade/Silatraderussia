@@ -1,7 +1,7 @@
 import { type Bi, lowerFirst, lowerFirstRu, listIn, ruOf } from "../i18n";
 import { homeAt, homeDay } from "../format";
 import { triggerText } from "./regulation/words";
-import { AGENT_ISSUES, cmpDate, declarationOf, declStage, dueOf, fromFiling, hasArrived, isActionable, isDeclared, isOpen, issuerOf, orderOf, preparable, UNNAMED_AGENT } from "./engine";
+import { AGENT_ISSUES, cmpDate, declarationOf, declStage, dueOf, fromFiling, hasArrived, isActionable, isDeclared, isOpen, issuerOf, orderOf, preparable, UNNAMED_AGENT, withinUnion } from "./engine";
 import { agencyNames, agencyRef } from "./tariff";
 import { GOODS, MODE, PERMIT_DOCS, TRANSPORT_ITEMS } from "./catalog";
 import { modeTerms } from "./mode-words";
@@ -16,7 +16,7 @@ import { actsOf, advanceReceivedOf, bankReleaseOf, financingKind, financingOf, p
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
-export type StepKey = "papers" | "order" | "proforma" | "credit" | "advance" | "supplier" | "asked" | "approvals" | "shipping" | "payment" | "arrival" | "declaration";
+export type StepKey = "papers" | "order" | "proforma" | "credit" | "advance" | "supplier" | "asked" | "approvals" | "shipping" | "payment" | "arrival" | "declaration" | "taxes";
 export type StepState = "done" | "now" | "upcoming";
 /** One step of the import, in the order it happens: who acts, which documents belong to it, and where it stands. */
 /** `released`: the documents it holds are out (released, or against a draft accepted while it is still to pay): what
@@ -29,7 +29,7 @@ export { UNNAMED_AGENT } from "./engine";
 
 /** the broker's appointment (the company's own papers are its account's, not a file's) */
 // (the importer's for the declaration: its representative's appointment, and the contract the goods are bought under)
-const PAPERS: DocType[] = ["MANDATE", "CONTRACT"];
+const PAPERS: DocType[] = ["MANDATE", "CONTRACT", "TAXAPP"];
 const TRANSPORT = TRANSPORT_ITEMS;
 const APPROVALS: DocType[] = PERMIT_DOCS;
 /** the payment's own documents: a letter of credit */
@@ -229,7 +229,9 @@ export function stepsOf(s: Shipment, now: number, creditIn = true, sets: Pick<Ba
   // the broker's appointment: any time once the broker is named, and before it declares (where it was signed at
   // opening, the file's first step; not signed yet, where it is due)
   // (signed and waiting on the broker named to accept it, the step is the broker's: a first-time run read "By you", 7 November)
-  steps.push({ key: "papers", who: !s.broker && brokerAwaited(s) && brokerAskedOn(s) ? [brokerAwaited(s)!] : [s.importer], items: papers, state: docState(papers), when: firstDue(papers) });
+  // (goods of the Union: no broker; the importer's заявление о ввозе to the tax authority, with its contract, instead)
+  const union = withinUnion(s);
+  steps.push({ key: union ? "taxes" : "papers", who: !s.broker && brokerAwaited(s) && brokerAskedOn(s) ? [brokerAwaited(s)!] : [s.importer], items: papers, state: docState(papers), when: firstDue(papers) });
   // a finished step is dated by when it finished: its last document in (to a party that doesn't hold the documents, the
   // broker before the importer sends them on, when their senders sent them, as the file's history has it: never the day
   // they were due, which put the order after the documents it came before; review after batch AC, D312)
@@ -245,7 +247,8 @@ export function stepsOf(s: Shipment, now: number, creditIn = true, sets: Pick<Ba
   // paid for through the banks, the declaration follows the bank's release of the documents (docsWithBank): the broker
   // may prepare it from the copies on the file meanwhile
   const atBank = !!docsWithBank({ bankSets: sets }, s);
-  arranged.push(
+  // (goods of the Union are declared to no customs: no declaration step)
+  if (!union) arranged.push(
     { key: "declaration", who: s.broker ? [s.broker] : [], items: preclear, state: filed ? "done" : declStage(s) !== "not_ready" || (!atBank && (docsDone || preparable(s))) ? "now" : "upcoming", when: d.approvedAt ?? d.filedAt },
   );
   return arranged;
@@ -408,6 +411,11 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; r
     swb: b("When the goods arrive, the shipping agent issues the delivery order to the consignee the sea waybill names once its charges are paid: no original to hand over.", "Когда товары прибывают, морской агент выдает деливери-ордер грузополучателю, названному в морской накладной, после оплаты его сборов: передавать оригинал не нужно."),
     ebl: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and the eBL is surrendered for delivery.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и сдачи электронного коносамента для выдачи груза."),
     telex: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid: the bill was surrendered at origin (telex release), so no original is handed over.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов: коносамент сдан в месте отправления (телекс-релиз), поэтому оригинал не передается."),
+  },
+  taxes: {
+    title: b("Indirect taxes", "Косвенные налоги"),
+    detail: b("Goods of the Union move from another member state without a customs declaration and without duty. You pay the import VAT to your tax authority and file the application for the import of goods with your VAT return, by the 20th of the month after you take the goods on your books (EAEU Treaty, Annex 18, paras 13, 19 and 20).",
+      "Товары Союза перемещаются из другого государства-члена без таможенного декларирования и без пошлины. Вы уплачиваете НДС в свой налоговый орган и подаете заявление о ввозе товаров вместе с налоговой декларацией до 20-го числа месяца, следующего за месяцем принятия товаров на учет (Договор о ЕАЭС, приложение № 18, пп. 13, 19, 20)."),
   },
   declaration: {
     title: b("The customs declaration", "Таможенная декларация"),

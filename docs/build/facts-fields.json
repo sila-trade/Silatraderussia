@@ -108,6 +108,8 @@
         "eblHeldBy": "originals",
         "bl": "originals",
         "declaration": "declaration",
+        "declarations": "declaration",
+        "consignment": "recorded",
         "releases": "declaration",
         "autoRelease": "recorded",
         "toldReady": "recorded",

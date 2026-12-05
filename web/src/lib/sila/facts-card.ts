@@ -3,7 +3,7 @@ import { fmtDate } from "../format";
 import { financingWords } from "./acts-words";
 import { creditOf } from "./bank";
 import { BILL_KINDS, BILLS, DOC, docOn, paymentOf, POSTS, termsWords } from "./catalog";
-import { beingPrepared, declarationOf, docOf, goodsLines, hasArrived, releaseOf } from "./engine";
+import { beingPrepared, declarationOf, docOf, goodsLines, hasArrived, releaseOf, withinUnion } from "./engine";
 import { brokerLineWords, brokerMovingWords, dutyAboutWords, overviewWords } from "./file-words";
 import { dutySaid, ownDuty, sheetDuty } from "./filing";
 import { type Actor, brokerAsked, canAmend, onImporterSide } from "./policy";
@@ -44,7 +44,8 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     accepted: importerSide && orderAnswer(s) === "accepted" ? ov.accepted : undefined,
     change: importerSide && orderChange(s) ? { line: ov.change!, lines: orderChange(s)!.lines } : undefined,
     // the broker this file waits for: invited, registered (its appointment to sign) or asked (its answer to come)
-    broker: !s.broker && org === s.importer && amend ? {
+    // (goods of the Union are declared to no customs: no broker to choose)
+    broker: !s.broker && org === s.importer && amend && !withinUnion(s) ? {
       line: brokerLineWords(st, s, asked), invite: !!awaited && !awaited.member && !asked,
       act: asked ? b("Change the broker", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "Подтвердите таможенного представителя") : b("Choose the broker", "Выбрать таможенного представителя"),
     } : undefined,
@@ -62,7 +63,8 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     bill: !sent(...BILLS) && s.mode === "sea" ? (s.bulk && s.billKind === "paper" ? docOn(s, "BL") : billAgreed?.name) : undefined,
     // the declaration's number in the customs system, for the importer and its broker: filed, then released (the owner, 2 November)
     declaration: importerSide && (declarationOf(s).tempNo || releaseOf(s)) ? { name: DOC.DECL.name, line: ov.declaration } : undefined,
-    duty: gov && (est?.rated || said) ? said ?? (est!.rub > 0 ? dutyAboutWords({ rub: est!.rub, inPrice: !!customsValue(st, s).dutyInPrice }) : undefined) : undefined,
+    // (goods of the Union: no duty, and the VAT the tax authority's, said to the importer's side whatever customs sees)
+    duty: (gov || (importerSide && withinUnion(s))) && (est?.rated || said) ? said ?? (est!.rub > 0 ? dutyAboutWords({ rub: est!.rub, inPrice: !!customsValue(st, s).dutyInPrice }) : undefined) : undefined,
   };
 }
 export type FactsCard = ReturnType<typeof factsCard>;

@@ -203,8 +203,9 @@ export const MILESTONE: Record<Milestone, { label: Bi; hint: Bi }> = {
   before_arrival: { label: b("Before arrival", "До прибытия"), hint: b("before the goods reach the Union", "до прибытия товаров") },
   before_declaration: { label: b("Before declaration", "До декларирования"), hint: b("before the broker files in the customs system", "до подачи таможенным представителем в таможенной системе") },
   before_release: { label: b("Before release", "До выпуска"), hint: b("after the declaration, before customs releases the goods", "после декларации, до выпуска товаров таможней") },
+  after_arrival: { label: b("After arrival", "После прибытия"), hint: b("by the 20th of the month after the goods are taken on the books", "до 20-го числа месяца, следующего за месяцем принятия товаров на учет") },
 };
-export const MILESTONES: Milestone[] = ["before_shipping", "before_arrival", "before_declaration", "before_release"];
+export const MILESTONES: Milestone[] = ["before_shipping", "before_arrival", "before_declaration", "before_release", "after_arrival"];
 /** When a document is due, in words, as its milestone has it: none for the proforma, which the seller issues on accepting
  *  the order and no rule times (the owner's decision A1). */
 export const dueWords = (it: { type: DocType; due: Milestone }): Bi | undefined => (it.type === "PROFORMA" ? undefined : MILESTONE[it.due].label);
@@ -458,6 +459,10 @@ export const PREF_LEAST = ["AO", "AF", "BD", "BJ", "BF", "BI", "HT", "GM", "GN",
   "MM", "NP", "NE", "PS", "RW", "SN", "SY", "SB", "SO", "SD", "SL", "TZ", "TL", "TG", "TV", "UG", "CF", "TD", "ER", "ET", "SS"];
 /** How the goods' origin sets the document of origin and the duty: a developing country using the EAEU's tariff
  * preferences, a least developed one, or any other. */
+/** The Union's other member states, as law-ru.ts names the Union (the treaties of Armenia's and Kyrgyzstan's accession
+ * aren't in the library: needs source): goods of the Union move from them to Russia without a customs declaration and
+ * without duty (Договор о ЕАЭС ст. 25 п. 1 пп. 5, ст. 28 п. 3; engine.ts withinUnion). */
+export const UNION_MEMBERS = ["AM", "BY", "KZ", "KG"];
 export const originGroup = (cc: string): OriginGroup => (PREF_DEVELOPING.includes(cc) ? "developing" : PREF_LEAST.includes(cc) ? "least" : "other");
 
 export const LAYER: Record<Layer, Bi> = {
@@ -541,6 +546,8 @@ const S = {
   invoice: b("EAEU Customs Code, Art. 108(1)(1): the documents of the transaction, the contract and the commercial invoice", "ТК ЕАЭС, ст. 108 п. 1 подп. 1: документы, подтверждающие совершение сделки с товарами (контракт, инвойс)"),
   commercial: b("EAEU Customs Code, Art. 108(1)(1): the other commercial documents the declarant has, the packing list and the weight certificate among them", "ТК ЕАЭС, ст. 108 п. 1 подп. 1: иные коммерческие документы, имеющиеся в распоряжении декларанта, в том числе упаковочный лист и сертификат веса"),
   origin: b("EAEU Customs Code, Arts. 108(1)(5) and 314: the documents of origin, and customs' control of origin", "ТК ЕАЭС, ст. 108 п. 1 подп. 5 и ст. 314: документы о происхождении товаров и таможенный контроль происхождения"),
+  // goods of the Union from another member state: their indirect taxes, collected by the tax authority (приложение № 18)
+  union: b("EAEU Treaty, Annex 18 (Protocol on indirect taxes), paras 13, 14, 19 and 20", "Договор о ЕАЭС, приложение № 18 (Протокол о порядке взимания косвенных налогов), пп. 13, 14, 19, 20"),
   mandate: b("EAEU Customs Code, Arts. 401 and 108(1)(3): the customs representative acts in the declarant's name under their contract, on the document of its authority", "ТК ЕАЭС, ст. 401 и ст. 108 п. 1 подп. 3: таможенный представитель действует от имени и по поручению декларанта на основании договора; документ, подтверждающий его полномочия"),
   bl: b("Merchant Shipping Code, Arts. 142 and 144: the bill of lading; EAEU Customs Code, Art. 108(1)(2): the transport documents", "КТМ РФ, ст. 142, 144: коносамент; ТК ЕАЭС, ст. 108 п. 1 подп. 2: транспортные (перевозочные) документы"),
   order: b("Merchant Shipping Code, Arts. 147 and 160: the goods are delivered against the bill of lading; the delivery order is the line's release of them", "КТМ РФ, ст. 147, 160: груз выдается по коносаменту; деливери-ордер — распоряжение линии о выдаче груза"),
@@ -575,8 +582,15 @@ export const RULES: Rule[] = [
   { id: "B-CONTRACT", layer: "baseline", type: "CONTRACT", owner: "importer", due: "before_declaration", when: { payments: ["lc", "advance", "cad", "open"] }, active: true, source: S.invoice,
     note: b("The foreign trade contract and its specification for these goods; at 3 million roubles or more, with its unique contract number (UNK, Instruction 181-I)", "Внешнеторговый контракт и спецификация к нему на эти товары; при сумме от 3 млн руб. — с уникальным номером контракта (УНК, Инструкция Банка России № 181-И)") },
   // the importer's state registration and signatory are its account's, given when it registered
-  { id: "B-MANDATE", layer: "baseline", type: "MANDATE", owner: "importer", due: "before_declaration", when: {}, active: true, source: S.mandate,
+  { id: "B-MANDATE", layer: "baseline", type: "MANDATE", owner: "importer", due: "before_declaration", when: { union: false }, active: true, source: S.mandate,
     note: b("The importer's authority for its customs representative, signed once in Sila; it covers each shipment given to that representative (EAEU Customs Code, Arts. 401, 108(1)(3))", "Доверенность импортера своему таможенному представителю, подписанная один раз в Sila; она распространяется на каждую поставку, переданную этому представителю (ТК ЕАЭС, ст. 401, ст. 108 п. 1 подп. 3)") },
+  // goods of the Union from another member state are declared to no customs (Договор о ЕАЭС ст. 25 п. 1 пп. 5): the
+  // importer, their owner, declares their import to its tax authority, with its VAT return and the import VAT paid, by
+  // the 20th of the month after it takes them on its books (приложение № 18, пп. 13, 19, 20); its contract and the
+  // supplier's invoice and the transport document go with it (п. 20 пп. 3–5)
+  { id: "U-TAXAPP", layer: "baseline", type: "TAXAPP", owner: "importer", due: "after_arrival", when: { union: true }, active: true, source: S.union,
+    note: b("Filed with the tax authority with the VAT return by the 20th of the month after you take the goods on your books, once the import VAT is paid: with the bank's statement of the payment, the transport document, the supplier's invoice and the contract",
+      "Подается в налоговый орган вместе с налоговой декларацией до 20-го числа месяца, следующего за месяцем принятия товаров на учет, после уплаты НДС: с выпиской банка об уплате, транспортным документом, счетом поставщика и договором") },
   // origin
   // (customs needs none for goods of other origins: the invoice states each line's origin, its exporter's signature
   // certifying it, ТК ЕАЭС ст. 108; one names the producer, whose own anti-dumping rate is lower than the rate for the others: on
@@ -589,7 +603,7 @@ export const RULES: Rule[] = [
     optional: b("It names the producer: an anti-dumping duty in force on these goods is lower for the producers its instruction names", "Называет производителя: действующая на эти товары антидемпинговая пошлина ниже для производителей, названных в ее инструкции") },
   // (an invoice that doesn't give each line's origin doesn't stand for the certificate:
   // one is asked once such an invoice is in, and comes off while unsent once a corrected one does, engine.ts reorigin)
-  { id: "O-COO-INV", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { origin: "other", invoiceUncertified: true }, active: true, source: S.origin,
+  { id: "O-COO-INV", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { origin: "other", invoiceUncertified: true, union: false }, active: true, source: S.origin,
     note: b("The invoice doesn't give each line's origin: a certificate of origin from the chamber of commerce states it. Not needed once a corrected invoice does", "В инвойсе не указано происхождение каждой позиции: его указывает сертификат о происхождении торговой палаты. Не нужен, если исправленный инвойс это указывает") },
   // the tariff preference on goods of a developing or least developed country that the Commission's list covers
   // (Договор о ЕАЭС ст. 36): its proof is a certificate of origin on form A from the country's authorised body, or for a
@@ -690,7 +704,7 @@ export const RULES: Rule[] = [
   // insurance it leaves out, from actual figures (ТК ЕАЭС ст. 38–40). Under E
   // and F terms the buyer pays the freight: its forwarder's freight invoice. Where the buyer insures, or not, at its own
   // choice, its insurance certificate is an optional document (T-INSBUYER, below)
-  { id: "T-FREIGHT", layer: "terms", type: "FREIGHT", owner: "freight", due: "before_declaration", when: { incoterms: [...BUYER_CARRIES] }, active: true,
+  { id: "T-FREIGHT", layer: "terms", type: "FREIGHT", owner: "freight", due: "before_declaration", when: { incoterms: [...BUYER_CARRIES], union: false }, active: true,
     source: b("EAEU Customs Code, Art. 40(1)(4): the carriage to the place the goods arrive in the Union is added to the price", "ТК ЕАЭС, ст. 40 п. 1 подп. 4: расходы на перевозку до места прибытия товаров на таможенную территорию Союза добавляются к цене"),
     note: b("The freight to the place the goods arrive in the Union, which customs adds to the price for the value it charges duty on", "Фрахт до места прибытия на таможенную территорию ЕАЭС, который включается в таможенную стоимость (ст. 40 ТК ЕАЭС)") },
   // under CIF and CIP the seller insures the goods and gives the buyer the insurance document (Incoterms 2020, A5),
@@ -703,7 +717,7 @@ export const RULES: Rule[] = [
   // that didn't adds nothing (the EAEU rules on value set no notional rate). Optional: no law makes cargo insurance
   // compulsory for any goods or mode, and under a letter of credit on these terms the importer's bank has it insure, on the
   // credit application (docs/build/TRADE-FLOWS.md S3), not on this file
-  { id: "T-INSBUYER", layer: "terms", type: "INSCERT", owner: "importer", due: "before_declaration", when: { incoterms: INCOTERMS.filter((r) => !INCOTERM_RULES[r].insures && INCOTERM_RULES[r].transitRisk === "buyer") }, active: true,
+  { id: "T-INSBUYER", layer: "terms", type: "INSCERT", owner: "importer", due: "before_declaration", when: { incoterms: INCOTERMS.filter((r) => !INCOTERM_RULES[r].insures && INCOTERM_RULES[r].transitRisk === "buyer"), union: false }, active: true,
     label: b("Insurance certificate or policy", "Страховой сертификат или полис"),
     source: b("EAEU Customs Code, Art. 40(1)(6): the insurance of that carriage is added to the price; Incoterms 2020, B5: the buyer insures at its own choice", "ТК ЕАЭС, ст. 40 п. 1 подп. 6: расходы на страхование этой перевозки добавляются к цене; Инкотермс 2020, B5: покупатель страхует по своему выбору"),
     note: b("The cover you took out from shipment to the Union's border, with its premium", "Страхование, которое вы оформили от отгрузки до границы ЕАЭС, с премией"),

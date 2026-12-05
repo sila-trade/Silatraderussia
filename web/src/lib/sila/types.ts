@@ -17,7 +17,7 @@ export const PROFILES = ["importer", "exporter", "forwarder"] as const;
 export type Profile = (typeof PROFILES)[number];
 export const MODES = ["sea", "air", "land", "rail"] as const;
 export type Mode = (typeof MODES)[number];
-export const MILESTONES = ["before_shipping", "before_arrival", "before_declaration", "before_release"] as const;
+export const MILESTONES = ["before_shipping", "before_arrival", "before_declaration", "before_release", "after_arrival"] as const;
 export type Milestone = (typeof MILESTONES)[number];
 export type Verify = "verified" | "pending" | "unverified";
 
@@ -259,6 +259,8 @@ export const DOC_TYPES = [
   "CR", "SIG", "MANDATE", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
   "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "DO1", "VEHDOC", "TIRAPPR",
+  // the tax authority's, for goods of the Union from another member state
+  "TAXAPP",
   // general
   "COVER", "NOTE", "VCOPY", "WARRANTY", "CHARTER", "INTENT", "OTHER",
 ] as const;
@@ -1013,7 +1015,15 @@ export type Shipment = {
   /** The importer's word that the invoice's prices, where they differ from the proforma's, were agreed: the differences it
    * agreed to (engine.ts proformaCheck), and the invoices it was given on. */
   priceAgreed?: { at: string; by: string; invoices: string[]; prices?: string[] };
+  /** The file's declaration: of a file with several consignors, the one least advanced (declared.ts fileDeclaration), with
+   * what customs decided on the goods (examination, release, disposal) and the filing package, which are the file's. */
   declaration: Declaration;
+  /** Of a file with several consignors, each consignment's own declaration, by its consignor: one ДТ per consignment, goods
+   * from one consignor to one consignee under one contract (Решение КТС № 257, Инструкция, п. 2; QA CF-07). */
+  declarations?: Record<string, Declaration>;
+  /** Set on a consignment's view of the file only (filing.ts consignments), never stored: its share of the file's carriage,
+   * by gross weight, and of its insurance, by price (value.ts customsValue). */
+  consignment?: { carriage: number; insurance: number };
   /** What follows the declaration, recorded by the broker or the importer with the reference the body or system gave
    * it (ending.ts): the duty paid, a body's decision from its notice (`decision:<body>`), the gate pass, the goods
    * received, the printed-matter deposit, the antiquity report. */
@@ -1340,7 +1350,9 @@ export type Rule = {
     /** by road under one multimodal bill from origin (true), or under the road consignment note (false); absent, either */
     multimodal?: boolean;
     /** only while an invoice on the file doesn't state the goods' origin with its exporter's certification */
-    invoiceUncertified?: true };
+    invoiceUncertified?: true;
+    /** goods of the Union from another member state (true), or any others (false); absent, either (engine.ts withinUnion) */
+    union?: boolean };
   /** the requirements (regulation/requirements.ts) a goods rule asks the document for */
   law?: string[];
   /** the Russian body (law.ts) that issues a permit or approval the rule asks for */
