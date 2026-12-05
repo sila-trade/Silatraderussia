@@ -288,7 +288,7 @@ describe("a presentation", () => {
     expect(blDraft(st, file(), "line").consignee).toBe(bank);
   });
 
-  it("counts the bank's five banking days, the weekend aside; a refusal after them is recorded as it is, with no mark: how long the bank takes is its own to answer for (the owner, 6 November)", () => {
+  it("counts the bank's five banking days, the weekend aside; a refusal after them is recorded as it is, and flagged: the bank decides (UCP 600 Art. 16(f); QA CF-02)", () => {
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     // the originals received on a Thursday: Friday and Saturday aren't banking days, so the fifth falls on the next
     // Thursday (UCP 600 Art. 14(b): the days run from the presentation of the originals)
@@ -301,6 +301,7 @@ describe("a presentation", () => {
     setEnv({ now: () => thursday + 9 * 86_400_000 });
     COMMANDS.recordBankAct(st, bank, FILE, set, "discrepant", "QB-D-9", "Late shipment", [], { disposal: "returning" });
     expect(file().wentAhead?.some((w) => w.step === "bank:examined") ?? false).toBe(false);
+    expect(JSON.stringify(file().wentAhead?.find((w) => w.step === "bank:late"))).toContain("Отказ записан после 22 окт. 2026 г. — пятого банковского дня после получения документов: банк, не уведомивший об отказе в течение пяти банковских дней, не вправе ссылаться на несоответствие документов (UCP 600, ст. 14(b), 16(f))");
     expect(st.bankSets!.find((x) => x.id === set)!.acts![0].disposal).toBe("returning");
     // the documents go back: nothing more on this set
     COMMANDS.recordBankAct(st, bank, FILE, set, "returned", "QB-R-9");
