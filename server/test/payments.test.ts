@@ -26,6 +26,9 @@ describe("import VAT", () => {
     expect(IMPORT_VAT_RATE).toBe(0.22);
     expect(importVat(800_000, 80_000)).toBe(193_600);
     expect(importVat(1000.5, 0)).toBe(220.11);
+    // (half a kopeck rounds up, as the declaration's sums do; the duty counts to the kopeck: DR-12)
+    expect([5.75, 18.25, 39.75, 41.25].map((x) => importVat(x, 0))).toEqual([1.27, 4.02, 8.75, 9.08]);
+    expect(importVat(100, 0.004)).toBe(22);
   });
 });
 
