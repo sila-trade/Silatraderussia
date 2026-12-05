@@ -17,9 +17,7 @@ import { joinToken } from "../auth/join";
 import { briefsSeen, capsOf, deskPosts, lookupFiles, olderFiles, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
 import type { Brief, Doc, Org, Person, Shipment } from "@core/types";
 import { blobStream, keepBytes, readBlob, storeBlob } from "../core/blobs";
-import { bankSetPdf } from "../pdf/bank-set";
-import { filingPdf } from "../pdf/filing";
-import { sealFrom } from "../pdf/seal";
+import { pdfThread } from "../pdf/worker";
 import { reportIdOf } from "@core/filing";
 import { liveLink, seatOpens, sendError, sessionOf, who, type Who } from "../http/caller";
 import { admissible } from "../lib/scan";
@@ -59,7 +57,7 @@ const reading = new Map<string, ReturnType<typeof projectionSince>>();
 export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus: Bus, interop = false) {
   // whole reads kept for a company's desk until it hears of a change (http/kept.ts)
   const kept = new KeptReads(bus);
-  app.addHook("onClose", (_app, done) => { kept.stop(); done(); });
+  app.addHook("onClose", async () => { kept.stop(); await pdfs.stop(); });
   // stopping: the live streams end first (a browser reconnects to the next server), or closing waits on them for ever
   app.addHook("preClose", (done) => { for (const ends of [...streams.values()]) for (const end of [...ends]) end(); done(); });
   // the web build served, read once: the build id every page of it carries (a page compares its own, so one restored
@@ -81,8 +79,9 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   const route = (method: "GET" | "POST", url: string, handler: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>, opts: { bodyLimit?: number } = {}) =>
     app.route({ method, url, ...opts, handler: async (req, reply) => { try { return await handler(req, reply); } catch (e) { return sendError(reply, e); } } });
   const uploader = (w: Who) => (w.kind === "seat" ? `user:${w.session.userId}` : `link:${w.requestId}`);
-  // Sila's seal on the PDFs it makes, when a key and certificate are set (SEAL_KEY, SEAL_CERT); without, unsealed
-  const seal = sealFrom(config);
+  // the PDFs Sila makes from a file's documents, on a thread of their own (DR-09), with Sila's seal when a key and
+  // certificate are set (SEAL_KEY, SEAL_CERT); without, unsealed
+  const pdfs = pdfThread({ SEAL_KEY: config.SEAL_KEY, SEAL_CERT: config.SEAL_CERT, SEAL_PASSPHRASE: config.SEAL_PASSPHRASE, SEAL_NAME: config.SEAL_NAME, TARIFF_FILE: config.TARIFF_FILE });
   /**
    * A PDF Sila makes from many files (a bank set, a filing package): one built at a time, a second request for the
    * same one waiting for it, and none from more than the server can hold at once.
@@ -537,7 +536,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       const all = await projection(pool, { kind: "seat", ws: "admin", org: OPERATOR, person: "system" }, { files: [at.shipment], alone: true });
       const set = all.bankSets!.find((x) => x.id === id)!;
       await joinable(set.docs);
-      const made = await bankSetPdf(all, set, (h) => readBlob(pool, h), config.PUBLIC_URL, seal);
+      const made = await pdfs.make({ kind: "set", st: all, set: set.id }, (h) => readBlob(pool, h), config.PUBLIC_URL);
       const buf = Buffer.from(made.bytes);
       const h = createHash("sha256").update(buf).digest("hex");
       await storeBlob(pool, h, buf, "application/pdf", OPERATOR);
@@ -566,7 +565,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     let sha = pkg?.report === report ? pkg.sha256 : undefined;
     if (!sha) sha = await building(`pkg:${id}:${report}`, async () => {
       await joinable(s.docs);
-      const made = await filingPdf(held, s, held.orgs[s.broker!], (h) => readBlob(pool, h), config.PUBLIC_URL, seal);
+      const made = await pdfs.make({ kind: "filing", st: held, file: s.id }, (h) => readBlob(pool, h), config.PUBLIC_URL);
       const buf = Buffer.from(made.bytes);
       const h = createHash("sha256").update(buf).digest("hex");
       await storeBlob(pool, h, buf, "application/pdf", OPERATOR);

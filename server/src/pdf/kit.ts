@@ -35,12 +35,15 @@ export const WORDS = { L: say, tx: (en: string, ru?: string) => (HOME.language =
 /** Latin letters a font lacks with no accent to drop: written as the letter they stand for. */
 const BARE: Record<string, string> = { "ı": "i", "Ł": "L", "ł": "l", "Đ": "D", "đ": "d", "Ħ": "H", "ħ": "h", "ŀ": "l", "Ŀ": "L", "ĸ": "k", "ŉ": "n", "Ŋ": "N", "ŋ": "n", "Ŧ": "T", "ŧ": "t" };
 
+const CHARSETS = new WeakMap<PDFFont, Set<number>>();
 /**
  * The text as the embedded fonts can draw it. A letter they lack is written as its plain letter, as bank messages carry
  * such names (SWIFT's character set): "Sanayi A.S.", never "A.?."; what has no letter they hold becomes "?".
  */
 export function plain(f: PDFFont, x: string) {
-  const ok = new Set(f.getCharacterSet());
+  // (a font's letters read once, not for every line drawn: DR-09)
+  const ok = CHARSETS.get(f) ?? new Set(f.getCharacterSet());
+  CHARSETS.set(f, ok);
   const t = x.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/→/g, "->").replace(/ /g, " ");
   const fits = (c: string) => [...c].every((y) => ok.has(y.codePointAt(0)!));
   return [...t].map((c) => {
