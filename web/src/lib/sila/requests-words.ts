@@ -38,7 +38,7 @@ const reached = (iso: string, today: string) => homeDay(iso) <= today;
 const arrivalWords = (eta: string, today: string): Bi => (reached(eta, today) ? fragment(msg("requests.arrivalWords.1", { eta: { date: eta } })) : fragment(msg("requests.arrivalWords.2", { eta: { date: eta } })));
 
 /** A shipment's line, with the bar on its goods where a check states one (types.ts Asked.bar). */
-export const barred = (line: Bi, x: Pick<Asked, "bar">): Bi => (x.bar ? b(`${line.en} · ${x.bar.en}`, `${ruOf(line)} · ${ruOf(x.bar)}`) : line);
+export const barred = (line: Bi, x: Pick<Asked, "bar">): Bi => (x.bar ? fragment(msg("requests.askedDeskLine.1", { goods: { text: line }, at: { text: x.bar } })) : line);
 /** A shipment asked of the broker, in one line: the client (where `client`), the supplier, the post, the arrival.
  * `today`: the Moscow day. */
 export function askedLine(st: Pick<State, "orgs">, x: Asked, client: boolean, today = homeDay(clock())): Bi {
