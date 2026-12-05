@@ -77,11 +77,16 @@ describe("the importer's bank, named from the banks licensed in Russia", () => {
 
 describe("a set presented to the importer's bank, and the bank's own record of it", () => {
   it("under a credit: presented by the seller, examined by the bank, released to the applicant, each with the bank's reference", () => {
-    paidBy("lc");
-    const id = makeSet();
-    expect(() => COMMANDS.presentBankSet(st, seller, FILE, id, "Emirates NBD, Dubai")).toThrow(expect.objectContaining({ code: "no_bank" }));
+    paidBy("lc", false);
+    // the importer's own copy of the credit isn't the bank's: no set is made under it (QA CF-03)
+    FORM.submitDocument(st, imp, FILE, "LC", pdfOf("lc0"), "member", undefined, { number: "ILC-26-0418", currency: "USD", total: 30000 });
+    expect(() => makeSet()).toThrow(expect.objectContaining({ code: "no_credit" }));
     COMMANDS.nameBank(st, imp, FILE, NBK);
     const bank = bankOf(), desk = { org: bank.id, person: `p-${bank.id}` };
+    // the bank named, asked for it, sends the credit it issued in: the set follows its terms
+    COMMANDS.shareWithBank(st, imp, FILE, bank.id, [], ["LC"]);
+    FORM.submitDocument(st, desk, FILE, "LC", pdfOf("lc"), "link", undefined, { number: "ILC-26-0418", currency: "USD", total: 30000 });
+    const id = makeSet();
     expect(() => COMMANDS.presentBankSet(st, imp, FILE, id, "")).toThrow(expect.objectContaining({ code: "not_seller" }));
     COMMANDS.presentBankSet(st, seller, FILE, id, "Emirates NBD, Dubai");
     const set = sets().find((x) => x.id === id)!;

@@ -4058,7 +4058,8 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   // a bank works with the trade documents: never the broker's appointment or the company's own papers
   need(!ids.some((d) => notForBank(st.docs[d])), "not_for_bank", "A bank isn't sent the broker's appointment or the company's own papers", "Банку не направляются договор с таможенным представителем и учредительные документы компании");
   const items = keys.map((k) => s.checklist.find((i) => i.key === k));
-  need(items.every((i) => i && i.owner === s.importer && isOpen(i) && BANK_DOCS.includes(i.type)), "not_askable",
+  // (a credit the importer put in itself is asked of the bank still: only the bank's counts, QA CF-03)
+  need(items.every((i) => i && i.owner === s.importer && (isOpen(i) || (i.type === "LC" && !creditConfirmed(st, s))) && BANK_DOCS.includes(i.type)), "not_askable",
     "Ask the bank only for what a bank issues and you still owe on the file", "Запрашивайте у банка только то, что выдает банк и что вы еще должны по досье");
   licensedBank(st, a, bank);
   // a credit is applied for with the supplier's proforma invoice: asked without it, the file says so (the bank decides)

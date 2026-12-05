@@ -103,12 +103,15 @@ export function originalsLast(st: { bankSets?: BankSet[] }, s: Pick<Shipment, "i
 export const awaitingOriginals = (set: Pick<BankSet, "to" | "received" | "acts" | "replacedBy" | "declined">) => !!set.to && !set.received && !set.acts?.length && !set.replacedBy && !set.declined;
 
 /**
- * Whether the credit counts: it is in, from the importer's bank on its link (or the importer's own signed copy). Sila
- * doesn't vouch for the issuing bank: the beneficiary's own bank authenticates the credit when it advises it (UCP 600,
- * Art. 9), between the banks and outside Sila. So the supplier is asked for its documents as soon as the credit is in.
+ * Whether the credit counts: it is in from the bank that issued it, the file's bank, on its link or its seat. A copy the
+ * importer put in itself is the buyer's word, not the bank's undertaking (UCP 600 Art. 4(b), 7(b)): the supplier waits
+ * for its own bank's advice, and isn't asked to ship on it (QA CF-03). Sila doesn't vouch for the issuing bank: the
+ * beneficiary's own bank authenticates the credit when it advises it (Art. 9), between the banks and outside Sila. A file
+ * drawn under a credit already on another file holds Sila's copy of that bank's credit, which counts with it.
  */
 export function creditConfirmed(st: Pick<State, "docs" | "orgs">, s: Shipment): boolean {
-  return !!creditOf(st, s);
+  const k = creditOf(st, s), bank = creditBank(st, s);
+  return !!k && !!bank && (st.docs[k.doc]?.submittedBy === bank || s.drawnUnder?.ref === k.ref);
 }
 
 /**

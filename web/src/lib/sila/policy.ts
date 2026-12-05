@@ -932,15 +932,15 @@ export const exemptionFrom = (st: Pick<State, "docs">, s: Shipment) => {
 export const billsOnTheWay = (s: Shipment) => billsOut(s);
 /**
  * The letters of credit a new file to this supplier may be drawn under, as a further shipment: on the importer's other
- * live files, in, allowing partial shipments (field 43P; unstated, they are allowed: UCP 600 Art. 31 a) and not expired
+ * live files, in from the bank that issued them (QA CF-03), allowing partial shipments (field 43P; unstated, they are allowed: UCP 600 Art. 31 a) and not expired
  * (Art. 6 d). One per credit, from its first file.
  */
-export function creditsToDraw(st: Pick<State, "docs" | "shipments">, importer: string, exporter: string): { file: string; ref: string }[] {
+export function creditsToDraw(st: Pick<State, "docs" | "orgs" | "shipments">, importer: string, exporter: string): { file: string; ref: string }[] {
   const out: { file: string; ref: string }[] = [], today = homeDay(new Date(clock()).toISOString());
   for (const o of [...st.shipments].sort((x, y) => x.createdAt.localeCompare(y.createdAt))) {
     if (o.importer !== importer || o.exporter !== exporter || o.payment !== "lc" || isCancelled(o)) continue;
     const k = creditOf(st, o), d = k ? st.docs[k.doc] : undefined;
-    if (!k?.ref || !d || !k.partials || (k.expiry && homeDay(k.expiry) < today) || out.some((x) => x.ref === k.ref)) continue;
+    if (!k?.ref || !d || !creditConfirmed(st, o) || !k.partials || (k.expiry && homeDay(k.expiry) < today) || out.some((x) => x.ref === k.ref)) continue;
     out.push({ file: o.id, ref: k.ref });
   }
   return out;
