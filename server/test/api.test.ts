@@ -427,6 +427,17 @@ describe("invitations", () => {
     const st = (await nina.call("GET", "/api/state")).json();
     expect(st.viewer).toMatchObject({ ws: "customs" });
     expect(st.state.people[inv.person].invited).toBeUndefined();
+    // the same login at its other seat in a second session, both reading at once: each reads its own seat's files, never
+    // the other's (SEC-24)
+    const home = new Browser();
+    await home.login("nina@gorizont-trade.ru", "harbour-lights-2026-x");
+    expect((await home.call("POST", "/api/auth/seat", { person: me.seats[0].person })).statusCode).toBe(200);
+    for (let i = 0; i < 3; i++) {
+      const [atCustoms, atHome] = (await Promise.all([nina.call("GET", "/api/state"), home.call("GET", "/api/state")])).map((r) => r.json().state.shipments as { id: string; importer: string }[]);
+      const theirs = atCustoms.find((s) => s.importer !== "gorizont");
+      expect(theirs).toBeDefined();
+      expect(atHome.some((s) => s.id === theirs!.id)).toBe(false);
+    }
     // and the e-mail's link is used up with it
     expect((await new Browser().call("GET", `/api/auth/invite?token=${encodeURIComponent(tokenIn(await lastLink("nina@gorizont-trade.ru")))}`)).statusCode).toBe(410);
     expect((await nina.call("POST", "/api/auth/invitations/accept", { person: inv.person })).statusCode).toBe(410);

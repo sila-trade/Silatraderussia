@@ -201,7 +201,8 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const posts = q.success && q.data.posts ? q.data.posts.split(",").filter((p) => p === "all" || Object.hasOwn(POSTS, p)) : undefined;
     if (!(await hit(pool, LIMITS.state(uploader(w))))) throw new HttpError(429, "too_many_attempts");
     // the same read asked again while it runs (several tabs, a burst of changes) waits for the one under way
-    const key = `${uploader(w)}|${files.join(",")}|${history ? 1 : 0}|${only?.join(",") ?? "*"}|${since ?? ""}|${posts?.join(",") ?? ""}`;
+    // (only the same seat's, through the same session or key: one login at two seats reads two states, SEC-24)
+    const key = `${w.kind === "seat" ? (w.key ? `key:${w.key.id}` : `s:${w.session.id}`) : `l:${w.requestId}`}|${JSON.stringify(w.viewer)}|${files.join(",")}|${history ? 1 : 0}|${only?.join(",") ?? "*"}|${since ?? ""}|${posts?.join(",") ?? ""}`;
     let run = reading.get(key);
     if (!run) { run = kept.read(pool, w.viewer, { files, history, only, since, posts }).finally(() => reading.delete(key)); reading.set(key, run); }
     const { st, cursor } = await run;
