@@ -5,7 +5,7 @@ import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agentRoleOf, containersOnly, declarationOf, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { addedDocOf, agentRoleOf, containersOnly, declarationOf, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
@@ -274,7 +274,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // (an invoice that gives the packages and weights stands for the packing list, ТК ЕАЭС ст. 108)
   const packed = pl ?? (!s.bulk && inv && ((inv.packages ?? 0) > 0 || (inv.grossKg ?? 0) > 0) ? inv : undefined);
   const marked = marksDoc(st, s);
-  const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE");
+  const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE") ?? addedDocOf(st, s, "PRE");
   const goodsHs = goodsLines(st, s).map((l) => l.hs), excise = exciseOn(goodsHs);
   const n = (x: number) => fmtNum(x, lang);
   const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c }) : "—");
@@ -369,7 +369,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // (by road the preliminary information the declaration states; by sea the line's release at the terminal, not a
       // document the declaration lists in box 44: the declaration is filed without it, HOME.declaration; by air and rail
       // neither: the terminal and the station hand the goods out on customs' release)
-      ...(s.mode === "land" ? [{ k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "Номер самой декларации"), from: pre, id: !!pre }]
+      ...(s.mode === "land" ? [{ k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? "—", from: pre, id: !!pre }]
         : s.mode === "sea" ? [{ k: tx("Delivery order", "Деливери-ордер"), v: dO?.number ?? "—", from: dO, id: true }] : []),
     ],
     [

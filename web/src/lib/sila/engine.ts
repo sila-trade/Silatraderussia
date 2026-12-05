@@ -86,8 +86,9 @@ export const RELEASED_BY: Partial<Record<DocType, string>> = {};
 export type Gate = "declaration" | "release";
 export const gateOf = (it: Pick<ChecklistItem, "type">): Gate => (RELEASED_BY[it.type] ? "release" : "declaration");
 /**
- * Comes from the filing itself: by land the declaration is filed in the customs system before the truck reaches the border
- * (the FCS's practice), and its number is the pre-clearance reference the land post looks up.
+ * The preliminary information: the carrier files it with customs before the goods reach the border (ТК ЕАЭС ст. 11), and
+ * Sila records the number customs registered it under; it never holds the declaration up, and the declaration's own
+ * number never stands for it (QA DCT-06).
  */
 export const fromFiling = (it: Pick<ChecklistItem, "type">) => it.type === "PRE";
 /**
