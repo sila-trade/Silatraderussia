@@ -86,7 +86,7 @@ describe("the customs value and the duty, worked out by hand", () => {
     expect(sheet(id)["Invoice value"]).toMatch(/^USD\s10,000(\.00)? \+ EUR\s5,000/);
     expect(sheet(id)["Customs value (box 45), approximate"]).toMatch(/^RUB\s1,260,000\.00/);
     expect(sheet(id)["Duty, Sila's estimate"]).toMatch(/RUB\s126,000\.00/);
-    expect(sheet(id)["Currencies"]).toMatch(/USD · 1 USD = 80 RUB; EUR · 1 EUR = 92 RUB/);
+    expect(sheet(id)["Currencies"]).toMatch(/USD \(840\) · 1 USD = 80 RUB; EUR \(978\) · 1 EUR = 92 RUB/);
   });
 
   it("DDP: the import duties come out of the value only where the invoice shows it apart (WTO Valuation Agreement, note to Art. 1); here it doesn't: RUB 800,000.00, said so; duty RUB 80,000.00", () => {
