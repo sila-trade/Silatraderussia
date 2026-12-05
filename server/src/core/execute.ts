@@ -16,7 +16,7 @@ import { queueWorkflowMails } from "../mail/burst";
 import { queueMeasure } from "../reader/queue";
 import { HOOKS, PREPARE } from "./hooks";
 import type { Config } from "../config";
-import { QUIET, REGISTRY } from "./registry";
+import { noNul, QUIET, REGISTRY } from "./registry";
 import { Slice } from "./slice";
 import { HOME } from "@core/home";
 import { OPERATOR } from "@core/gov";
@@ -66,7 +66,7 @@ export function parseArgs(name: string, raw: unknown, caller: Caller): { name: C
   // JSON has no undefined: an argument left out in the middle of the list arrives as null. Where that position takes
   // undefined but not null, null means "not given".
   const items = ((spec.args as unknown as { _zod?: { def?: { items?: { safeParse: (v: unknown) => { success: boolean } }[] } } })._zod?.def?.items) ?? [];
-  const given = Array.isArray(raw) ? raw.map((v, i) => (v === null && items[i] && !items[i].safeParse(null).success && items[i].safeParse(undefined).success ? undefined : v)) : raw;
+  const given = Array.isArray(raw) ? (noNul(raw) as unknown[]).map((v, i) => (v === null && items[i] && !items[i].safeParse(null).success && items[i].safeParse(undefined).success ? undefined : v)) : raw;
   const parsed = spec.args.safeParse(given ?? []);
   if (!parsed.success) throw new HttpError(422, "invalid_arguments", parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
   const args = [...parsed.data];

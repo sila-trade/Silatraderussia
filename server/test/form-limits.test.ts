@@ -41,4 +41,12 @@ describe("the arguments the screens send", () => {
     expect(REGISTRY.issueBl!.args.safeParse(["SF-26-0001", "ebl", true, undefined, "not a day"]).success).toBe(false);
     expect(REGISTRY.answerCollection!.args.safeParse(["SF-26-0001", true, "CBR-IC-26-1121"]).success).toBe(true);
   });
+  // a day the calendar doesn't have, or a year no document names, is refused naming the field, never saved as another
+  // day or left for the database to refuse (QA DR-02: 29 February 2027 and "Feb 30 2027" ended in a server error)
+  it("a date is a day the calendar has, written as ISO 8601", () => {
+    const dates = (eta: string) => REGISTRY.updateDates!.args.safeParse(["SF-26-0001", undefined, eta]);
+    for (const ok of ["2028-02-29", "2027-03-01", "2026-11-04T05:00:00.000Z", "2026-11-04T08:00:00+03:00", "2026-11-04T05:00"]) expect(dates(ok).success, ok).toBe(true);
+    for (const bad of ["2027-02-29", "2027-02-30", "Feb 30 2027", "2027-13-01", "275760-01-01", "2027-03-01T24:00:00Z", "1 March 2027"]) expect(dates(bad).success, bad).toBe(false);
+    expect(dates("2027-02-29").error!.issues[0].path).toEqual([2]);
+  });
 });

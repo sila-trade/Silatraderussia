@@ -5,7 +5,7 @@ import { beginSigning, finishSigning, SIGNING_WINDOW, SITTING, type Proof } from
 import type { Config } from "../config";
 import type { Bus } from "../http/bus";
 import { HttpError } from "../core/execute";
-import { isSigned } from "../core/registry";
+import { isSigned, noNul } from "../core/registry";
 import { hit, LIMITS } from "../auth/ratelimit";
 import { sendError, who } from "../http/caller";
 
@@ -30,7 +30,7 @@ export function signRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
   const route = (method: "GET" | "POST", url: string, handler: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>) =>
     app.route({ method, url, handler: async (req, reply) => { try { return await handler(req, reply); } catch (e) { return sendError(reply, e); } } });
   const parse = <T>(schema: z.ZodType<T>, req: FastifyRequest) => {
-    const r = schema.safeParse(req.body);
+    const r = schema.safeParse(noNul(req.body));
     if (!r.success) throw new HttpError(422, "invalid", r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; "));
     return r.data;
   };
