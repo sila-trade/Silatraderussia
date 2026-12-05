@@ -5,6 +5,7 @@ import { countOf, counted, fragment, msg, renderBi } from "./msg";
 const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
+import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
@@ -13,7 +14,8 @@ import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtDate, fmtMoney, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
 import { authorityOf, batchedBy, BODY, BODY_BY_CODE, type BodyId, bodyShort, type Cite, cite, citeText, goodsOfNumber, INSTRUMENT, isFoodBy, numbersOf } from "./law";
-import { FTA_PROOF } from "./regulation/fta";
+import { customsValue } from "./value";
+import { FTA_PROOF, type FtaProof } from "./regulation/fta";
 import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, namesCountry, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
 import { eblReady, kybStatus } from "./kyb";
@@ -86,8 +88,9 @@ export const RELEASED_BY: Partial<Record<DocType, string>> = {};
 export type Gate = "declaration" | "release";
 export const gateOf = (it: Pick<ChecklistItem, "type">): Gate => (RELEASED_BY[it.type] ? "release" : "declaration");
 /**
- * Comes from the filing itself: by land the declaration is filed in the customs system before the truck reaches the border
- * (the FCS's practice), and its number is the pre-clearance reference the land post looks up.
+ * The preliminary information: the carrier files it with customs before the goods reach the border (ТК ЕАЭС ст. 11), and
+ * Sila records the number customs registered it under; it never holds the declaration up, and the declaration's own
+ * number never stands for it (QA DCT-06).
  */
 export const fromFiling = (it: Pick<ChecklistItem, "type">) => it.type === "PRE";
 /**
@@ -753,7 +756,7 @@ export const uncertifiedInvoices = (st: Pick<State, "docs">, s: Shipment) =>
  * answers it already. Before the declaration only. Returns what changed.
  */
 export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
-  const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[] };
+  const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[], under: [] as ChecklistItem[], over: [] as ChecklistItem[] };
   if (isClosed(s)) return out;
   const unsaid = uncertifiedInvoices(st, s);
   if (unsaid.length) s.invoiceUncertified = true; else delete s.invoiceUncertified;
@@ -770,6 +773,20 @@ export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
     const add: ChecklistItem = { ...base, owner: inv.owner, ...(n ? { key: `${base.key}-${n}`, label: partLabel(s, DOC.COO.name, n, inv.owner), part: n, ...(inv.dueAt ? { dueAt: inv.dueAt } : {}) } : {}) };
     s.checklist.push(add);
     out.added.push(add);
+  }
+  // (a consignment under a free trade agreement within the value it takes no proof of origin on: the agreement's
+  // certificate comes off while unsent, and back once the invoice is over it; QA DOP-06)
+  const cc = s.origin.country, ftaRule = cc && FTA_PROOF[cc]?.none ? rules.find((x) => x.id === `O-COO-${cc}`) : undefined;
+  if (ftaRule) {
+    const it = s.checklist.find((i) => i.type === "COO" && !i.part && !i.question && !isAsk(i));
+    if (it && it.rule === ftaRule.id && it.addedBy === "rules" && it.state === "to_submit" && !it.doc && !it.held && noProofNeeded(st, s, cc!)) {
+      s.checklist = s.checklist.filter((i) => i !== it);
+      out.under.push(it);
+    } else if (!it && !noProofNeeded(st, s, cc!) && ruleApplies(ftaRule, s) && wanted(ftaRule, s)) {
+      const add = itemFor(ftaRule, s);
+      s.checklist.push(add);
+      out.over.push(add);
+    }
   }
   return out;
 }
@@ -1128,6 +1145,8 @@ export function partDocs(st: Pick<State, "docs"> & Partial<Pick<State, "papers">
  * own: a packing list the invoice stood for, a certificate of origin the invoice's statement stood for (ТК ЕАЭС ст. 29,
  * Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257). Its check flags only (addedCheck).
  */
+/** A conformity document's applicant as it names it: a declaration's is its issuer (doc-fields.ts), a certificate's its own field. */
+export const applicantOf = (d: Pick<Doc, "type" | "applicant" | "issuingBody">) => (d.type === "DOCONF" ? d.issuingBody?.en : d.applicant)?.trim() || undefined;
 export function addedDocOf(st: Pick<State, "docs">, s: Shipment, type: DocType): Doc | undefined {
   if (s.checklist.some((i) => i.type === type && !i.question && !isAsk(i))) return undefined;
   const off = s.docs.filter((id) => offChecklist(s, id));
@@ -1467,7 +1486,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", certificateGoods: "certificate-goods", conditions: "conditions", consignee: "consignee", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1604,16 +1623,32 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   // 3b. the transport document's references carry their own check digits: an air waybill's serial (IATA: its eighth
   //     digit is the first seven's remainder by seven) and each container's (ISO 6346); one that fails was mistyped or
   //     misprinted, and won't match the carrier's manifest
+  //     (QA DCT-01, DCT-02: every container the document names, read whole, on any transport document that names them, a
+  //     wagon's eight digits apart; an air waybill of other than 11 digits, and a flight that is no flight number, said)
   if (tr) {
     const awb = tr.type === "AWB" ? (tr.number ?? "").replace(/\D/g, "") : "";
     const serial = awb.length === 11 ? awb.slice(3) : "";
     const badAwb = !!serial && Number(serial.slice(0, 7)) % 7 !== Number(serial[7]);
-    const boxes = LADING_DOCS.includes(tr.type) ? containerList(s.refs.container).filter((c) => /^[A-Z]{4}\d{7}$/.test(c)) : [];
+    const shortAwb = !!awb && !serial;
+    // (the airline's designator, two characters or three letters, then up to four digits and a letter: "SU 205")
+    const badFlight = tr.type === "AWB" && !!tr.flight?.trim() && !/^([A-Z\d]{2}|[A-Z]{3})\s?\d{1,4}[A-Z]?$/i.test(tr.flight.trim());
+    // (a road note's plates, the tractor's and the trailer's: each has digits, and letters, digits, spaces and dashes only;
+    // needs source: each country's own plate format, QA DCT-05)
+    const badPlates = [tr.plate, tr.trailer].filter((p): p is string => !!p?.trim()).filter((p) => !p.split(/[,;/]+/).every((x) => /\d/.test(x) && /^[\p{L}\d\s.-]+$/u.test(x.trim())));
+    const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
+    const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map((c) => c.replace(/[\s-]/g, "")).filter((c) => /^[A-Z]/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));
-    if (serial || boxes.length) {
+    // (a rail note's wagons: eight digits each; needs source: the wagon number's check digit, QA DCT-09)
+    const badWagons = tr.type === "CIM" ? (listed ?? "").split(/[,;\n]+/).map((x) => x.replace(/[\s-]/g, "")).filter((x) => /^\d+$/.test(x) && x.length !== 8) : [];
+    if (awb || badFlight || badPlates.length || badWagons.length || boxes.length) {
       const name = docOn(s, tr.type, "short");
       const bad = [...(badAwb ? [fragment(msg("engine.runChecks.3", { number: { text: docRef(name, tr.number) }, slice: { code: `${Number(serial.slice(0, 7)) % 7}` } }))] : []),
-        ...badBoxes.map((c) => renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } })))];
+        ...(shortAwb ? [renderBi(msg("engine.awbDigits", { number: { text: docRef(name, tr.number) }, n: { code: `${awb.length}` } }))] : []),
+        ...(badFlight ? [renderBi(msg("engine.flightForm", { craft: { text: modeTerms("air").journey }, f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
+        ...badPlates.map((p) => renderBi(msg("engine.plateForm", { p: { code: p.trim() }, v: { text: name, noun: true } }))),
+        ...badWagons.map((w) => renderBi(msg("engine.wagonForm", { w: { code: w }, v: { text: name, noun: true } }))),
+        ...badBoxes.map((c) => containerForm(c) ? renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } }))
+          : renderBi(msg("engine.containerForm", { c: { code: c }, v: { text: name, noun: true } })))];
       checks.push({ key: "references", label: b("Transport references are well formed", "Транспортные номера имеют правильный формат"), state: bad.length ? "warn" : "pass",
         // (one sentence: each note after the first starts in lower case, "…should be 2; container BCLU4012246…", manual
         // run M1 F23)
@@ -1687,14 +1722,33 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const by = declaredOn(s);
       const out = certs.filter((d) => homeDay(d.validUntil!) < by);
       const ran = (d: Doc) => homeDay(d.validUntil!) < homeDay(clock());
+      // (a certificate or declaration of conformity for serial production runs five years at most, unless its technical
+      // regulation says otherwise: Решение Коллегии ЕЭК № 44, пп. 79, 112; a flag, the regulation may allow longer, QA DOP-03)
+      const long = certs.filter((d) => (d.type === "COC" || d.type === "DOCONF") && !!d.date && d.validUntil!.slice(0, 10) > `${Number(d.date.slice(0, 4)) + 5}${d.date.slice(4, 10)}`);
       const said = { st, s };
-      checks.push({ key: "validity", label: b("Certificates in force on arrival", "Сертификаты действуют на момент прибытия"), state: out.length ? "fail" : "pass",
+      checks.push({ key: "validity", label: b("Certificates in force on arrival", "Сертификаты действуют на момент прибытия"), state: out.length ? "fail" : long.length ? "warn" : "pass",
         // each by name and date, as the one that runs out is: never a count, as the check is the file's and a viewer's
         // list names only the certificates released to it
         detail: out.length
           ? renderBi(msg("check.validity.pass", { certs: { list: out.map((d) => ({ msg: msg("check.validity.out", { doc: { doc: d.id, short: true, numbered: true }, ran: { key: ran(d) ? "yes" : "no" }, until: { date: d.validUntil } }) })), join: "semi" } }), said)
+          : long.length ? renderBi(msg("check.validity.pass", { certs: { list: long.map((d) => ({ msg: msg("check.validity.long", { doc: { doc: d.id, short: true, numbered: true }, until: { date: d.validUntil }, on: { date: d.date } }) })), join: "semi" } }), said)
           : renderBi(msg("check.validity.pass", { certs: { list: certs.map((d) => ({ msg: msg("check.validity.one", { doc: { doc: d.id, short: true, numbered: true }, until: { date: d.validUntil } }) })), join: "semi" } }), said),
-        docs: (out.length ? out : certs).map((d) => d.id) });
+        docs: (out.length ? out : long.length ? long : certs).map((d) => d.id) });
+    }
+  }
+  // 5b'. each conformity document's applicant: the importer, or the goods' maker (the seller where it makes them, a maker
+  //     the invoice's lines name), or the maker's authorised representative, which Sila can't tell: any other is flagged,
+  //     never held (Решение Совета ЕЭК № 130, п. 10; QA DOP-02)
+  {
+    const conf = s.checklist.filter((i) => i.doc && !isAsk(i) && (i.type === "COC" || i.type === "DOCONF")).map((i) => st.docs[i.doc!]).filter((d): d is Doc => !!d && !!applicantOf(d));
+    if (conf.length) {
+      const imp = st.orgs[s.importer], makers = [st.orgs[s.exporter], ...goodsLines(st, s).flatMap((l) => (l.maker ? [{ name: b(l.maker), short: b(l.maker) }] : []))];
+      const other = conf.filter((d) => !sameCompany(imp, applicantOf(d)) && !makers.some((m) => sameCompany(m, applicantOf(d))));
+      checks.push({ key: CHECK.applicant, label: b("Conformity documents issued to the importer or the maker", "Документы о соответствии выданы импортеру или изготовителю"), state: other.length ? "warn" : "pass",
+        detail: renderBi(msg("check.validity.pass", { certs: { list: (other.length ? other : conf).map((d) => ({ msg: other.length
+          ? msg("check.applicant.other", { doc: { doc: d.id, short: true, numbered: true }, name: { code: applicantOf(d)! }, imp: { text: imp?.name ?? b(s.importer) } })
+          : msg("check.applicant.ok", { doc: { doc: d.id, short: true, numbered: true }, name: { code: applicantOf(d)! } }) })), join: "semi" } }), { st, s }),
+        docs: (other.length ? other : conf).map((d) => d.id) });
     }
   }
   // 5c. the exporting country's certificate is for these goods: the veterinary certificate on goods under veterinary
@@ -1926,6 +1980,40 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const c = creditCheck(st, s, inv, tr);
     if (c) checks.push(c);
   }
+  // 9a. under any other payment, the same two of them (QA DCT-08, DCT-04): the invoice made out to the importer, the
+  //     declarant, a party to the deal (ТК ЕАЭС ст. 83 п. 1 пп. 1), else it goes back; under CIF and CIP the insurance for
+  //     110 % of the invoice in its currency (Incoterms 2020, A5), a flag only, the deal's matter and not customs'
+  if (s.payment !== "lc") {
+    const buyer = madeOutTo(st, s, inv);
+    if (buyer && inv) checks.push({ key: CHECK.buyer, label: b("Invoice made out to the importer", "Инвойс выставлен на импортера"), state: buyer.ok ? "pass" : "fail", detail: b(upperFirst(buyer.m.en), upperFirst(ruOf(buyer.m))), docs: [inv.id] });
+    const rule = incotermOf(inv?.incoterm || s.incoterm).rule, ins = insuranceDoc(st, s);
+    const cover = rule === "CIF" || rule === "CIP" ? insuranceAgainst(s, ins, inv, tr, { currency: inv?.currency?.trim().toUpperCase() || s.currency, rule }) : [];
+    if (cover.length) {
+      const bad = cover.filter((x) => !x.ok), m = (bad.length ? bad : cover)[0].m;
+      checks.push({ key: CHECK.insurance, label: b("Insurance as the Incoterms rule asks", "Страхование по правилу Инкотермс"), state: bad.length ? "warn" : "pass", detail: b(upperFirst(m.en), upperFirst(ruOf(m))), docs: [ins!.id] });
+    }
+  }
+  // 9b. the invoice against the foreign trade contract it is under (QA DCT-03): dated within the contract's term, in its
+  //     currency, for no more than its amount, under its Incoterms rule. A flag: the deal's terms are its parties', and
+  //     customs reads them from the contract in box 44 (Решение КТС № 257)
+  {
+    const k = docOf(st, s, "CONTRACT");
+    if (inv && k) {
+      const no = { code: k.number ?? "" }, ic = inv.currency?.trim().toUpperCase() || s.currency, cc = k.currency?.trim().toUpperCase();
+      const ir = incotermOf(inv.incoterm || s.incoterm).rule, cr = k.incoterm ? incotermOf(k.incoterm).rule : "";
+      const bad = [
+        ...(inv.date && k.validUntil && homeDay(inv.date) > homeDay(k.validUntil) ? [fragment(msg("check.contract.late", { date: { date: inv.date }, number: no, until: { date: k.validUntil } }))] : []),
+        ...(cc && cc !== ic ? [fragment(msg("check.contract.currency", { ic: { code: ic }, cc: { code: cc } }))] : []),
+        ...((!cc || cc === ic) && k.total && inv.total && inv.total > k.total + 0.005 ? [fragment(msg("check.contract.over", { total: { money: inv.total, currency: ic }, number: no, ctotal: { money: k.total, currency: ic } }))] : []),
+        ...(cr && ir && cr !== ir ? [fragment(msg("check.contract.rule", { ir: { code: ir }, cr: { code: cr } }))] : []),
+      ];
+      if (bad.length || k.validUntil || cc || k.total || cr) {
+        const said = bad.length ? bad : [fragment(msg("check.contract.pass", { number: no }))];
+        checks.push({ key: CHECK.contract, label: b("Invoice within the contract's terms", "Инвойс в рамках условий контракта"), state: bad.length ? "warn" : "pass",
+          detail: b(upperFirst(said.map((x) => x.en).join("; ")), upperFirst(said.map((x) => ruOf(x)).join("; "))), docs: [inv.id, k.id] });
+      }
+    }
+  }
   // 10. issuers verified, documents signed and unaltered
   {
     const ds = s.checklist.filter((i) => i.doc && !isAsk(i)).map((i) => st.docs[i.doc!]).filter(Boolean);
@@ -2091,20 +2179,29 @@ function termsCheck(s: Shipment, inv?: Doc): Check {
  */
 export const ONCE: DocType[] = ["INV", "PL", "WEIGHT", ...CARRIAGE_TYPES, "DO", "COO", "HEALTH", "VET", "PHYTO", "FUMIGATION", "INSPECTION", "INSCERT", "EXPORTDECL"];
 const sameKind = (x: DocType, y: DocType) => x === y || (CARRIAGE_TYPES.includes(x) && CARRIAGE_TYPES.includes(y));
-const refOf = (x?: string) => (x ?? "").replace(/[\s\-/.]/g, "").toUpperCase();
+/** The Cyrillic capitals that print as Latin ones, as the Latin they look like. */
+const LOOKALIKE: Record<string, string> = { А: "A", В: "B", Е: "E", К: "K", М: "M", Н: "H", О: "O", Р: "P", С: "C", Т: "T", У: "Y", Х: "X" };
+/**
+ * A paper's number as the reuse check compares it: letters and digits only, in capitals, a Cyrillic letter that prints as
+ * a Latin one read as that Latin. An invisible character, a soft hyphen, another dash or "_" and a Cyrillic «А» typed for
+ * a Latin "A" read the same on screen and in a PDF (QA DR-06). server/src/core/slice.ts PAPER_REF is the same in SQL.
+ */
+export const paperRef = (x?: string) => (x ?? "").toUpperCase().replace(/[^0-9A-ZА-ЯЁ]/g, "").replace(/[АВЕКМНОРСТУХ]/g, (c) => LOOKALIKE[c]);
+const refOf = paperRef;
 /**
  * Each paper on the file issued for one consignment that an earlier live file already carries: the same kind and number,
  * from the same supplier, or from the same issuer where both name it (a chamber's certificate, a carrier's bill). Another
  * supplier's invoice that happens to carry the same number is no duplicate; nor is an invoice both files ship in partial
  * shipments (lotsOver holds the parts to it).
  */
-export function reusedOn(st: Pick<State, "docs" | "shipments">, s: Shipment): { item: ChecklistItem; doc: Doc; other: Shipment }[] {
+export function reusedOn(st: Pick<State, "docs" | "shipments">, s: Shipment, later = false): { item: ChecklistItem; doc: Doc; other: Shipment }[] {
   const out: { item: ChecklistItem; doc: Doc; other: Shipment }[] = [];
   for (const item of s.checklist) {
     const doc = item.doc ? st.docs[item.doc] : undefined;
     if (!doc || isAsk(item) || !ONCE.includes(item.type) || !refOf(doc.number)) continue;
     const body = refOf(doc.issuingBody?.en);
-    const other = st.shipments.find((o) => o.id !== s.id && !o.cancelled && o.createdAt < s.createdAt && o.checklist.some((i) => {
+    // (`later`: a file opened after this one, whichever file the paper reached first: QA DR-07)
+    const other = st.shipments.find((o) => o.id !== s.id && !o.cancelled && (later ? o.createdAt > s.createdAt : o.createdAt < s.createdAt) && o.checklist.some((i) => {
       const d = i.doc ? st.docs[i.doc] : undefined;
       if (!d || isAsk(i) || !sameKind(i.type, item.type) || refOf(d.number) !== refOf(doc.number)) return false;
       if (item.type === "INV" && doc.partial && d.partial) return false;
@@ -2156,6 +2253,16 @@ function reuseCheck(st: Pick<State, "docs" | "shipments">, s: Shipment): Check {
   const found = reusedOn(st, s), over = lotsOver(st, s);
   // an invoice this file ships part of: what its parts come to so far
   const parted = invoicePairs(st, s).map((p) => p.inv).filter((d) => d.partial && refOf(d.number));
+  // the same papers on a file opened after this one: flagged here too, never "only on this file" (QA DR-07); it is the
+  // later file's copy that goes back, so nothing goes back from here
+  const after = !found.length && !over.length ? reusedOn(st, s, true) : [];
+  if (after.length) {
+    const groups = [...new Set(after.map((f) => f.other.id))].map((id) => after.filter((f) => f.other.id === id));
+    const parts = groups.map((g) => { const o = g[0].other, what = listOf(g.map((f, i) => paperNamed(f.item, f.doc, i === 0)));
+      return fragment(msg("engine.onLater", { many: { key: g.length > 1 ? "yes" : "no" }, what: { text: what }, same: { key: o.importer === s.importer ? "yes" : "no" }, id: { code: o.id } })); });
+    return { key: "duplicate", label, state: "warn", docs: [...new Set(after.map((f) => f.doc.id))],
+      detail: b(parts.map((x) => x.en).join("; "), parts.map((x) => ruOf(x)).join("; ")) };
+  }
   if (!found.length && !over.length) {
     const lots = parted.map((d) => { const k = new Set(earlierParts(st, s, d).map((x) => x.o.id)).size; return k
       ? b(`Invoice ${d.number} ships in partial shipments: this one and the ${k === 1 ? "one" : k} before it stay within its quantities`, `Инвойс ${d.number} отгружается частичными поставками: эта и ${k === 1 ? "предыдущая" : `${k} предыдущих`} не выходят за его количества`)
@@ -2194,7 +2301,7 @@ export function madeOutTo(st: Partial<Pick<State, "orgs">>, s: Shipment, inv?: D
   const named = inv?.buyerName?.trim(), imp = st.orgs?.[s.importer];
   if (!named || !imp) return undefined;
   return sameCompany(imp, named) ? { ok: true, m: fragment(msg("engine.madeOutTo.1", { imp: { text: imp.name } })) }
-    : { ok: false, m: fragment(msg("engine.madeOutTo.2", { named: { code: `${named}` }, imp: { text: imp.name } })) };
+    : { ok: false, m: fragment(msg(s.payment === "lc" ? "engine.madeOutTo.2" : "engine.madeOutTo.3", { named: { code: `${named}` }, imp: { text: imp.name } })) };
 }
 /** The file's insurance document (added beside its checklist too: the latest certificate or policy). */
 export const insuranceDoc = (st: Pick<State, "docs">, s: Shipment) =>
@@ -2206,15 +2313,18 @@ export const insuranceDoc = (st: Pick<State, "docs">, s: Shipment) =>
  * are loaded in to the country they are discharged in, as the transport document gives them (f)(iii): the places
  * themselves, and the risks covered, the bank reads. Each part said where the documents show it, `ok` or not.
  */
-export function insuranceAgainst(s: Shipment, ins: Doc | undefined, inv: Doc | undefined, tr: Doc | undefined, credit: { currency: string; cover?: number }): { ok: boolean; m: Bi }[] {
+export function insuranceAgainst(s: Shipment, ins: Doc | undefined, inv: Doc | undefined, tr: Doc | undefined, credit: { currency: string; cover?: number; rule?: string }): { ok: boolean; m: Bi }[] {
   if (!ins) return [];
-  const out: { ok: boolean; m: Bi }[] = [], cur = credit.currency;
+  const out: { ok: boolean; m: Bi }[] = [], cur = credit.currency, rule = credit.rule;
   if (ins.total !== undefined && inv?.total) {
     const pct = credit.cover ?? 110, nc = ins.currency?.trim().toUpperCase() || s.currency, min = Math.round(inv.total * pct) / 100;
-    if (nc !== cur) out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.1", { nc: { code: `${nc}` }, cur: { code: `${cur}` } })) });
-    else if (ins.total + 0.005 < min) out.push({ ok: false, m: fragment(msg("engine.insuranceAgainst.2", { total: { money: ins.total, currency: nc }, pct: { code: `${pct}` }, min: { money: min, currency: cur } })) });
+    if (nc !== cur) out.push({ ok: false, m: fragment(rule ? msg("engine.insuranceCover.1", { nc: { code: nc }, cur: { code: cur } }) : msg("engine.insuranceAgainst.1", { nc: { code: `${nc}` }, cur: { code: `${cur}` } })) });
+    else if (ins.total + 0.005 < min) out.push({ ok: false, m: fragment(rule ? msg("engine.insuranceCover.2", { total: { money: ins.total, currency: nc }, rule: { code: rule }, min: { money: min, currency: cur } })
+      : msg("engine.insuranceAgainst.2", { total: { money: ins.total, currency: nc }, pct: { code: `${pct}` }, min: { money: min, currency: cur } })) });
     else out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.3", { total: { money: ins.total, currency: nc } })) });
   }
+  // (outside a credit, the cover and its currency the Incoterms rule asks, CIF and CIP A5; its dates and places are the bank's reading)
+  if (rule) return out;
   if (tr?.date && ins.date && homeDay(ins.date) > homeDay(shippedOn(tr))) {
     const shipped = b(fmtDate(shippedOn(tr), "en"), fmtDate(shippedOn(tr), "ru"));
     if (ins.effective && homeDay(ins.effective) <= homeDay(shippedOn(tr))) out.push({ ok: true, m: fragment(msg("engine.insuranceAgainst.4", { effective: { date: ins.effective } })) });
@@ -2366,14 +2476,15 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
     // in the partner's country, within 12 months, the goods straight from it
     const form = deal.certificate, decl = proof.declaration;
     rule = [...proof.cite.proof, ...proof.cite.rates];
+    const none = !coo ? noProofNeeded(st, s, country) : undefined;
     const part = lines.filter((l) => ftaRate(deal, l.hs, Number(by.slice(0, 4))).part);
     proofs.push({ key: "listed", cite: proof.cite.rates,
       need: renderBi(msg("origin.ftaListedNeed", { law: { text: INSTRUMENT[deal.law]?.short ?? b(deal.law) } })),
       ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
         : { state: "ok" as const }) });
-    proofs.push({ key: "form", cite: [...proof.cite.proof, ...(proof.cite.declaration ?? [])],
+    proofs.push({ key: "form", cite: [...proof.cite.proof, ...(proof.cite.declaration ?? []), ...(none ? proof.cite.none ?? [] : [])],
       need: renderBi(msg("origin.ftaFormNeed", { form: { code: form }, declaration: { key: !decl ? "none" : decl === "approved" ? "approved" : "upTo" }, amount: { n: decl && decl !== "approved" ? decl.upTo : 0 }, currency: { key: decl && decl !== "approved" ? decl.currency : "EUR" } })),
-      ...(!coo ? { state: "missing" as const }
+      ...(!coo ? (none ? { state: "ok" as const, detail: renderBi(msg("origin.ftaNoneUpTo", { amount: { n: none.amount }, currency: { key: none.currency } })) } : { state: "missing" as const })
         : coo.form === "agreement" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
         : coo.form === "declaration" ? (!decl ? { state: "fails" as const, detail: renderBi(msg("origin.ftaNoDeclaration", { number: { code: `${coo.number}` }, form: { code: form } })) }
           // (an approved exporter's: whether its exporter is one, and the system in place, is customs' to see)
@@ -2433,7 +2544,19 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   const agreement = deal ? INSTRUMENT[deal.agreement]?.short ?? b(deal.agreement) : undefined;
   return { country, group, deal: deal ? { agreement: deal.agreement, law: deal.law, certificate: deal.certificate, name: agreement! } : undefined, lines, goods, stake, producer, proofs, rule,
     problems: bad.map(said), cautions: unsure.map(said),
-    state: !coo ? ("pending" as const) : bad.length ? ("fail" as const) : unsure.length ? ("warn" as const) : ("pass" as const) };
+    state: !coo && !proofs.some((p) => p.key === "form" && p.state === "ok") ? ("pending" as const) : bad.length ? ("fail" as const) : unsure.length ? ("warn" as const) : ("pass" as const) };
+}
+
+/**
+ * Whether a consignment of a country's goods under its free trade agreement is within the value the agreement takes no
+ * proof of origin on (regulation/fta.ts `none`): the agreements set it on the customs value, so only a customs value
+ * whose every part is known and rated takes the proof off; an invoice on EXW or FOB alone leaves it on (QA DOP-06).
+ */
+export function noProofNeeded(st: Pick<State, "docs">, s: Shipment, country: string): FtaProof["none"] {
+  const none = FTA_PROOF[country]?.none, cv = none && customsValue(st, s);
+  if (!none || !cv?.invoice || !cv.complete || !cv.rated) return undefined;
+  const v = cv.rub / toRub(1, none.currency);
+  return Number.isFinite(v) && v <= none.amount ? none : undefined;
 }
 
 /**
@@ -2693,7 +2816,8 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
   if (c.state !== "fail") return [];
   // (the invoice's own checks send it back only where they name it: a file line that isn't one of Russia's is the
   // importer's and its broker's to correct, never the supplier's; run E on Test, D350)
-  if (c.key === "hs" || c.key === "math" || c.key === "terms") return c.docs.length ? ["INV"] : [];
+  // (an invoice made out to another company than the importer, the declarant: QA DCT-08)
+  if (c.key === "hs" || c.key === "math" || c.key === "terms" || c.key === CHECK.buyer) return c.docs.length ? ["INV"] : [];
   // each paper used on another file, back to whoever sent it: by the row it is on (a sea waybill on the transport row)
   if (c.key === "duplicate") return c.docs.map((id) => s.checklist.find((i) => i.doc === id)?.type).filter((t): t is DocType => !!t);
   if (c.key === "consignee") return TRANSPORT.filter((t) => s.checklist.some((i) => i.type === t));
@@ -2806,7 +2930,9 @@ export function containerDigit(c: string) {
   const v = (ch: string) => (/\d/.test(ch) ? +ch : [10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38][ch.charCodeAt(0) - 65]);
   return ([...c.slice(0, 10)].reduce((t, ch, i) => t + v(ch) * 2 ** i, 0) % 11) % 10;
 }
-export const containerOk = (c: string) => /^[A-Z]{4}\d{7}$/.test(c) && containerDigit(c) === +c[10];
+/** ISO 6346's form: the owner's three letters, the category's U, J or Z, six digits and the check digit (QA DCT-01). */
+export const containerForm = (c: string) => /^[A-Z]{3}[UJZ]\d{7}$/.test(c);
+export const containerOk = (c: string) => containerForm(c) && containerDigit(c) === +c[10];
 /** Whether what a rail note gives as its wagon or container is containers, each as ISO 6346 writes it (owner code, six
  * digits and the check digit, with or without the space and the dash), not wagons' eight digits. */
 export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map((c) => c.replace(/[\s-]/g, "").toUpperCase()).filter(Boolean); return xs.length > 0 && xs.every((c) => /^[A-Z]{4}\d{7}$/.test(c)); };
@@ -2816,7 +2942,7 @@ export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map(
  */
 export function containerSlip(no: string): Bi | undefined {
   const c = no.replace(/[\s-]/g, "").toUpperCase();
-  return /^[A-Z]{4}\d{7}$/.test(c) && !containerOk(c) ? renderBi(msg("engine.containerSlip.1", { c: { code: `${containerDigit(c)}` } })) : undefined;
+  return containerForm(c) && !containerOk(c) ? renderBi(msg("engine.containerSlip.1", { c: { code: `${containerDigit(c)}` } })) : undefined;
 }
 
 export function containerList(text?: string): string[] {
@@ -3257,7 +3383,8 @@ export function docNumber(s: Shipment, type: DocType) {
     case "PL": return (s.refs.invoice ?? `${s.exporter.slice(0, 3).toUpperCase()}-INV-26-${k}`).replace("INV", "PL");
     case "COO": return `CO-${s.origin.country}-26-${hash(s.id + "co").slice(-6).toUpperCase()}`;
     case "ARRIVAL": return `AN-${s.refs.bl ?? k}`;
-    case "AWB": return s.refs.awb ?? `229-${k}`;
+    // (the made-up waybill is eleven digits with its own check digit: the references check never flags the demo's number)
+    case "AWB": { const ser = `1${k.replace(/\D/g, "").padStart(6, "0").slice(-6)}`; return s.refs.awb ?? `229-${ser}${Number(ser) % 7}`; }
     case "CMR": return s.refs.cmr ?? `CMR-${k}`;
     case "CIM": return s.refs.smgs ?? `SMGS-${k}`;
     case "DO": return s.refs.do ?? `DO-${s.post.slice(0, 3).toUpperCase()}-26-${k}`;

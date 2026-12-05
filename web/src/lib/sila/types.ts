@@ -230,9 +230,9 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
  * longer one (server/src/core/registry.ts), so the form says which field before it is signed.
  */
 export const ENTERED_MAX = {
-  number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, container: 500, issuingBody: 200,
+  number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
-  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200,
+  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, unk: 40, applicant: 200,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -442,6 +442,8 @@ export type Doc = {
   charterParty?: string;
   flight?: string;
   plate?: string;
+  /** a road consignment note's trailer or semi-trailer, by its plate, apart from the tractor's (QA DCT-05) */
+  trailer?: string;
   container?: string;
   /** the seal numbers a sea bill states for its containers, as printed (LB-05) */
   seal?: string;
@@ -451,6 +453,12 @@ export type Doc = {
   /** a consignment note that stands as the transit declaration to a station inland (ТК ЕАЭС ст. 105): the registration
    * number customs gave it, never the note's own number (DT-12) */
   transitNo?: string;
+  /** a contract's unique number, the one its authorised bank gave it on registering it (Инструкция Банка России № 181-И):
+   * box 44 carries it with the contract (QA WL-11) */
+  unk?: string;
+  /** a certificate of conformity's applicant, as it names it (a declaration names its own as its issuer): the importer, or
+   * the goods' maker or its authorised representative (Решение Совета ЕЭК № 130, п. 10; QA DOP-02) */
+  applicant?: string;
   pol?: Bi;
   pod?: Bi;
   /** the ports or places of loading and discharge as UN/LOCODE codes, when the sender picked them from its list (an

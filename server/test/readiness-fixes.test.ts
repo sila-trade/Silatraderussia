@@ -58,6 +58,12 @@ describe("the readiness sweep's fixes", () => {
     expect(stepTitle(s, "arrival").en).toBe("Arrival at the border");
     expect(stepDetail(s, "arrival").en).not.toMatch(/delivery order|shipping agent/);
     expect(s.checklist.some((i) => i.type === "DO")).toBe(false);
+    // the carrier's preliminary information, by the number customs registered it under: never the declaration's own
+    // number in its place, a document the declarant files (QA DCT-06)
+    const pre = () => sheetRows(st, s, st.orgs.tpartner, EN).find((r) => r.k === "Pre-clearance reference")!;
+    expect(pre().v).toBe("—");
+    FORM.addDocument(st, broker, s.id, "PRE", pdf("pre"), { number: "10716050/011026/П000123" });
+    expect(pre()).toMatchObject({ v: "10716050/011026/П000123", id: true });
   });
 
   it("a file a body's ban holds, and nothing else, reads as held, not as problems to fix (41)", () => {

@@ -5,7 +5,7 @@ import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agentRoleOf, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
+import { addedDocOf, agentRoleOf, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsLines, hash, inParts, invoiceCurrency, isAsk, originClaim, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
@@ -266,7 +266,9 @@ export function box44(st: State, s: Shipment, sign?: (d: Doc) => string | undefi
   return [...new Map([...filingDocs(st, s), ...forAgency].map((d) => [d.id, d])).values()].filter((d) => !NOT_IN_BOX44.includes(d.type)).map((doc) => {
     const day = declDay;
     const code = box44Code(s, doc), p = { number: { code: doc.number?.trim() || "—" }, date: { key: day(doc.date) || "none" }, on: { code: day(doc.date) }, until: { key: day(doc.validUntil) || "none" }, to: { code: day(doc.validUntil) } };
-    const line = code ? renderBi(msg("filing.box44.line", { code: { code: sign?.(doc) ? `${code}/${sign(doc)}` : code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
+    const said = code ? renderBi(msg("filing.box44.line", { code: { code: sign?.(doc) ? `${code}/${sign(doc)}` : code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
+    // (the contract with its unique number, the bank's: QA WL-11)
+    const line = doc.type === "CONTRACT" && doc.unk?.trim() ? renderBi(msg("filing.box44.unk", { line: { text: said }, unk: { code: doc.unk.trim() } })) : said;
     return { doc, code, line };
   });
 }
@@ -305,7 +307,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // (an invoice that gives the packages and weights stands for the packing list, ТК ЕАЭС ст. 108)
   const packed = pl ?? (!s.bulk && inv && ((inv.packages ?? 0) > 0 || (inv.grossKg ?? 0) > 0) ? inv : undefined);
   const marked = marksDoc(st, s);
-  const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE");
+  const dO = docOf(st, s, "DO"), pre = docOf(st, s, "PRE") ?? addedDocOf(st, s, "PRE");
   const goodsHs = goodsLines(st, s).map((l) => l.hs), excise = exciseOn(goodsHs), exciseEst = excise ? sheetExcise(st, s) : undefined;
   const n = (x: number) => fmtNum(x, lang);
   const country = (c?: string) => (c ? L(COUNTRY[c] ?? { en: c }) : "—");
@@ -331,7 +333,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // (by rail: the wagons' numbers in box 18, or the containers in boxes 19 and 31; box 21 names no train, Решение КТС
   // № 257, графы 18, 21)
   const means = s.mode === "sea" ? [tr?.vessel, tr?.voyage].filter(Boolean).join(" · ")
-    : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? tr?.container ?? "" : tr?.plate ?? "";
+    : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? tr?.container ?? "" : [tr?.plate, tr?.trailer].filter(Boolean).join(" / ");
   // the transit declaration the goods came on from where they entered the Union: its own, or by rail to a station inland
   // the consignment note and the commercial documents that serve as one (ТК ЕАЭС ст. 105)
   const td = docOf(st, s, "ENTRYDECL") ?? (s.mode === "rail" && POSTS[s.post]?.inland ? tr : undefined);
@@ -400,7 +402,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // (by road the preliminary information the declaration states; by sea the line's release at the terminal, not a
       // document the declaration lists in box 44: the declaration is filed without it, HOME.declaration; by air and rail
       // neither: the terminal and the station hand the goods out on customs' release)
-      ...(s.mode === "land" ? [{ k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? tx("The declaration's own number", "Номер самой декларации"), from: pre, id: !!pre }]
+      ...(s.mode === "land" ? [{ k: tx("Pre-clearance reference", "Предварительная информация (гр. 44)"), v: pre?.number ?? "—", from: pre, id: !!pre }]
         : s.mode === "sea" ? [{ k: tx("Delivery order", "Деливери-ордер"), v: dO?.number ?? "—", from: dO, id: true }] : []),
     ],
     [

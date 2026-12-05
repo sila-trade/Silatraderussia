@@ -126,8 +126,11 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
 
   for (let attempt = 1; ; attempt++) {
     const started = Date.now();
+    // the other files carrying a paper this command put on a file (read only here): checked again once it is saved, so
+    // the reuse check reads on both files at once, not at their next change (QA DR-07)
+    let twins: string[] = [];
     try {
-      return await tx(pool, async (q) => {
+      const out = await tx(pool, async (q) => {
         // the key taken first: the same command sent again while this one runs waits here, then answers as this one did,
         // never running twice nor taking a file number (AR-09, DR-04)
         await q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`command:${cmdId}`]);
@@ -197,6 +200,7 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         // the signature the act was signed with, used once, here, for its arguments as they were sent (docs/adr/0011)
         const sig = opts.signature ? await useSignature(q, opts.signature, { userId: caller.kind === "seat" ? caller.userId : null, request: caller.kind === "link" ? caller.requestId : null, org: caller.actor.org }, cmdId, { name, args: opts.sent ?? args }) : undefined;
         const written: Written = await write(q, changes, slice, work!);
+        if (caller.kind !== "system" && changes.some((c) => c.table === "docs")) twins = [...slice.readonly].filter((k) => k.startsWith("shipments:")).map((k) => k.slice("shipments:".length));
         // the evidence: each history the change touched gets its event, in the same transaction (docs/adr/0009)
         if (changes.length) await appendEvents(q, { at: new Date().toISOString(), cmd: name, by: { org: caller.actor.org, person: caller.actor.person, via: caller.kind, ...(sig ? { sig: { id: sig.id, digest: sig.digest, method: sig.method } } : {}), ...(caller.kind === "link" && caller.sandbox ? { sandbox: caller.sandbox.person } : {}), ...(caller.kind === "seat" && caller.key ? { key: caller.key.id } : {}) }, changes });
         await HOOKS[name]?.({ q, st: work!, caller, args, result, publicUrl: opts.publicUrl ?? "", config: opts.config });
@@ -211,8 +215,11 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
             JSON.stringify(args), JSON.stringify(result ?? null), changes.length ? "changed" : "unchanged",
             { orgs: written.orgs, shipments: written.shipments, tables, rows: changes.length }, Date.now() - started],
         );
-        return { result: result ?? null, changed: changes.length > 0, orgs: written.orgs, shipments: written.shipments, tables, gone, mails: written.mails, quiet: QUIET.includes(name) };
+        return { result: result ?? null, changed: changes.length > 0, orgs: written.orgs, shipments: written.shipments, tables, gone, mails: written.mails, quiet: QUIET.includes(name) } as Outcome;
       });
+      // (the command is saved whatever happens here: a recheck that fails waits for the files' next change or the restart's)
+      if (twins.length && !out.replay) await execute(pool, systemCaller(), "recheckFiles", [twins], `recheck-twins:${cmdId}`).catch(() => undefined);
+      return out;
     } catch (e) {
       // another writer got to the same rows first: try again on what they left, a moment later and not in step with them
       if (e instanceof Conflict && attempt < 6) { await new Promise((r) => setTimeout(r, attempt * 15 + Math.random() * 40)); continue; }

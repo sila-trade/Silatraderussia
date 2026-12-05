@@ -427,7 +427,7 @@ describe("the documents that make a file ready reach the broker in one notice, t
     FORM.submitDocument(st, actor(cmr.owner), id, cmr.key, pdf(`CMR-${id}`), "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "NCF-CMR-26-07714" });
     // (the importer's foreign trade contract, which it declares under, and Rosselkhoznadzor's import permit for the beef)
     send(id, "CONTRACT", { number: "RU-77/2026" });
-    send(id, "IMPPERMIT", { number: "RSN-ВП-26-30518" });
+    send(id, "IMPPERMIT", { number: "RSN-ВП-26-30518", validUntil: "2026-12-31" });
     // (and its declaration of conformity for the beef, which ТР ТС 034/2013's list asks: Решение Коллегии ЕЭК № 140/2022)
     send(id, "DOCONF", { number: "ЕАЭС N RU Д-BD.РА01.В.10234/26" });
     const before = new Set(st.notices);
@@ -484,7 +484,7 @@ describe("the importer's own overdue document leads before recording the origina
     const held = releasePlan(st, s);
     if (held) COMMANDS.releaseDocuments(st, imp, id, held.to, held.docs);
     expect(planOf("gorizont", id).title).toMatch(/import permit/i);
-    send(id, "IMPPERMIT", { number: "RSN-IMP-26-44718", date: "2026-09-27" });
+    send(id, "IMPPERMIT", { number: "RSN-IMP-26-44718", date: "2026-09-27", validUntil: "2026-12-31" });
     const plan = releasePlan(st, file(id));
     if (plan) COMMANDS.releaseDocuments(st, imp, id, plan.to, plan.docs);
     expect(planOf("gorizont", id).title).toMatch(/Record the original bills of lading received/);

@@ -2,8 +2,10 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
 import { exportGaps, recheck, runChecks } from "@core/engine";
+import { docFields } from "@core/doc-fields";
 import { briefOf } from "@core/brief";
 import { signalsOf } from "@core/signals";
+import { viewFor } from "@core/view";
 import { correctionsOpen } from "@core/procedure";
 import { sentBack } from "@core/rows";
 import { resetEnv, setEnv } from "@core/env";
@@ -64,6 +66,62 @@ describe("the checks on a file's documents", () => {
     expect(pl.total).toBeUndefined();
     expect(pl.packages).toBe(240);
     expect(pl.grossKg).toBe(6860);
+  });
+
+  // (QA DCT-08, DCT-04: both were read under a credit only, and an invoice made out to another company, insured for EUR 100
+  // under CIF at USD 23,520, passed on an open account)
+  it("the invoice made out to the importer, and under CIF or CIP its insurance for 110 % in its currency, whatever the payment", () => {
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = (k: string) => runChecks(st, s()).find((x) => x.key === k);
+    const imp = st.orgs.gorizont.name.en;
+    FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "INV")!.key, { name: "inv.pdf", size: 1000 }, "link", undefined,
+      { number: "NB-INV-26-0107", currency: "USD", incoterm: "CIF Saint Petersburg", total: 23520, buyerName: "Kolos Foods Co.", lines: [line(GOODS[0])] });
+    const inv = st.docs[s().checklist.find((i) => i.type === "INV")!.doc!];
+    expect(c("buyer")).toMatchObject({ state: "fail", docs: [inv.id] });
+    expect(c("buyer")!.detail.en).toBe(`The invoice is made out to Kolos Foods Co., not the importer ${imp}`);
+    // (sent back to its sender: the importer, the declarant, is a party to the deal)
+    expect(s().checklist.find((i) => i.type === "INV")!.state).toBe("needs_correction");
+    // the importer's name, its case and legal form aside: it stands
+    inv.buyerName = `${imp.toUpperCase()} LLC`;
+    expect(c("buyer")).toMatchObject({ state: "pass" });
+    // the insurance: in the invoice's currency, for at least 110 % of it (Incoterms 2020 CIF A5); a flag, the deal's matter
+    FORM.addDocument(st, supplier, id, "INSCERT", { name: "ins.pdf", size: 900 }, { number: "MC-26-0107", currency: "EUR", total: 100 });
+    const ins = Object.values(st.docs).find((d) => d.type === "INSCERT" && d.shipment === id)!;
+    expect(c("insurance")).toMatchObject({ state: "warn", docs: [ins.id] });
+    expect(c("insurance")!.detail.en).toBe("The insurance is in EUR, but the invoice is in USD");
+    ins.currency = "USD";
+    expect(c("insurance")!.detail.en).toMatch(/^The insurance covers USD 100(\.00)?, under the 110 % of the invoice CIF calls for \(USD 25,872(\.00)?\)$/);
+    ins.total = 25872;
+    expect(c("insurance")).toMatchObject({ state: "pass" });
+    // under CFR the seller insures nothing: no check
+    s().incoterm = "CFR Saint Petersburg"; inv.incoterm = "CFR Saint Petersburg";
+    expect(c("insurance")).toBeUndefined();
+  });
+
+  // (QA DCT-03: the contract's amount, currency, term and Incoterms rule were kept and read by no check: an invoice of USD
+  // 23,520 under CIF, dated after a contract of EUR 1,000 under FOB had run out, passed)
+  it("the invoice against the contract: within its term, in its currency, its amount and its Incoterms rule; a flag", () => {
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = () => runChecks(st, s()).find((x) => x.key === "contract");
+    const key = (t: string) => s().checklist.find((i) => i.type === t)!.key;
+    FORM.submitDocument(st, importer, id, key("CONTRACT"), { name: "contract.pdf", size: 1000 }, "member", undefined,
+      { number: "GT-NB-25/07", date: "2025-01-15", currency: "EUR", total: 1000, validUntil: "2026-01-01", incoterm: "FOB Shanghai" });
+    FORM.submitDocument(st, supplier, id, key("INV"), { name: "inv.pdf", size: 1000 }, "link", undefined,
+      { number: "NB-INV-26-0108", date: "2026-09-30", currency: "USD", incoterm: "CIF Saint Petersburg", total: 23520, lines: [line(GOODS[0])] });
+    const contract = st.docs[s().checklist.find((i) => i.type === "CONTRACT")!.doc!], inv = st.docs[s().checklist.find((i) => i.type === "INV")!.doc!];
+    expect(c()).toMatchObject({ state: "warn", docs: [inv.id, contract.id] });
+    expect(c()!.detail.en).toMatch(/dated 30 Sept? 2026, after contract GT-NB-25\/07 ran out on 1 Jan 2026/);
+    expect(c()!.detail.en).toMatch(/in USD, the contract in EUR/);
+    expect(c()!.detail.en).toMatch(/CIF, the contract FOB/);
+    // in its term, currency and rule, but for more than it: said too
+    contract.validUntil = "2027-12-31"; contract.currency = "USD"; contract.incoterm = "CIF Saint Petersburg";
+    expect(c()!.detail.en).toMatch(/^The invoice's USD 23,520(\.00)? is more than contract GT-NB-25\/07's USD 1,000(\.00)?$/);
+    contract.total = 50000;
+    expect(c()).toMatchObject({ state: "pass" });
+    // (flagged, never sent back: the deal's terms are the parties', customs reads them)
+    expect(s().checklist.find((i) => i.type === "INV")!.state).not.toBe("needs_correction");
   });
 
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
@@ -315,8 +373,18 @@ describe("the checks on a file's documents", () => {
     const dup = () => runChecks(st, later).find((c) => c.key === "duplicate")!;
     expect(dup().state).toBe("fail");
     expect(dup().detail.en).toContain(FILE);
-    expect(check("duplicate").state).toBe("pass");
+    // the earlier file is flagged too, naming the later one, whichever file the invoice reached first; nothing of its goes
+    // back (QA DR-07: both read "only on this file" when the invoice reached the newer file first)
+    expect(check("duplicate")).toMatchObject({ state: "warn", detail: { en: `Invoice NB-INV-26-0091 is also on file ${later.id}, opened after this one` } });
+    expect(itemOf("INV").state).not.toBe("needs_correction");
+    // the same number with an invisible character, a soft hyphen, another dash or "_", or Cyrillic letters for the Latin
+    // ones, is the same paper; another number isn't (QA DR-06)
+    const row = later.checklist.find((i) => i.type === "INV")!;
+    const as = (number: string) => { st.docs["DOC-AS-TYPED"] = { ...copy(docOf("INV")), id: "DOC-AS-TYPED", number }; row.doc = "DOC-AS-TYPED"; return dup().state; };
+    expect(["NB-INV-26\u200B-0091", "NB\u00ADINV\u201326_0091", "nb inv 26/0091", "N\u0412-INV-26-0091"].map(as)).toEqual(["fail", "fail", "fail", "fail"]);
+    expect(as("NB-INV-26-0092")).toBe("pass");
     // another supplier's invoice that happens to carry the same number is no duplicate
+    as("NB-INV-26-0091");
     later.exporter = "mumbai";
     expect(dup().state).toBe("pass");
   });
@@ -351,6 +419,12 @@ describe("the checks on a file's documents", () => {
     expect(row("PL")).toMatchObject({ state: "needs_correction", reason: { en: `Packing list NB-PL-26-0091 is also on file ${FILE}` } });
     expect(row("COO").reason?.en).toBe(`Certificate of origin CCPIT-NB-26-44120 is also on file ${FILE}`);
     expect(row("INV").reason?.en).toBe(`Invoice NB-INV-26-0091 is also on file ${FILE}`);
+    // customs, shown some of the papers or none, reads the reuse by the papers' numbers; so does their sender (QA LB-08,
+    // LB-07: the check went with the papers customs wasn't shown, and the supplier read only "Sent")
+    for (const org of ["fts", "ningbo"]) {
+      const seen = viewFor(st, org).shipments.find((x) => x.id === later.id)!;
+      expect(seen.checks.find((x) => x.key === "duplicate")).toMatchObject({ state: "fail", detail: c.detail });
+    }
     // a sea waybill on the transport row goes back on that row
     const tr = later.checklist.find((i) => i.type === "BL")!;
     const swb = { ...copy(docOf("INV")), id: "DOC-SWB-REUSED", type: "SWB", number: "GRL26DMM0533", lines: undefined, consignee: "gorizont" };
@@ -412,6 +486,9 @@ describe("a transport document's references, by their own check digits", () => {
     expect(containerDigit("CSQU305438")).toBe(3);
     expect(containerOk("CSQU3054383")).toBe(true);
     expect(containerOk("CSQU3054384")).toBe(false);
+    // the fourth letter is the category, U, J or Z (QA DCT-01): PELA2647118's check digit holds, its category doesn't
+    expect(containerDigit("PELA264711")).toBe(8);
+    expect(containerOk("PELA2647118")).toBe(false);
   });
 
   it("an air waybill whose serial fails its check digit is flagged, never held: the next digit to look at is named", () => {
@@ -427,5 +504,39 @@ describe("a transport document's references, by their own check digits", () => {
     COMMANDS.returnItem(st, importer, id, awb().key, { en: "Check it" });
     FORM.submitDocument(st, supplier, id, awb().key, { name: "AWB.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "512-33018845" });
     expect(refs()).toMatchObject({ state: "pass" });
+    // a digit short, and a flight that is no flight number: both said, never let through unread (QA DCT-02)
+    COMMANDS.returnItem(st, importer, id, awb().key, { en: "Check it" });
+    FORM.submitDocument(st, supplier, id, awb().key, { name: "AWB.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-02" } }, { number: "555-1234567", flight: "XX" });
+    expect(refs()).toMatchObject({ state: "warn" });
+    expect(refs()!.detail.en).toContain("has 11 digits, this one 10");
+    expect(refs()!.detail.en).toMatch(/flight XX on the air waybill isn't the airline's code and up to four digits/i);
+  });
+
+  it("containers on any transport document, each read whole: four letters, the fourth U, J or Z, seven digits, the last the check digit", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); setEnv({ fabricate: false }); st = seed(AT);
+    // by rail (QA DCT-01): the note's containers are checked as a bill's are, its wagons' eight digits left alone
+    const id = COMMANDS.createShipment(st, importer, { mode: "rail", country: "CN", post: "zabaikalsk", exporter: "ningbo", currency: "USD", incoterm: "CPT Zabaikalsk", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const cim = s().checklist.find((i) => i.type === "CIM")!;
+    FORM.submitDocument(st, supplier, id, cim.key, { name: "CIM.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
+      { number: "SMGS-26-0047713", consignee: "gorizont", container: "PELA2647118, PELU264711, MSKU12345678, 95012345, 9501234, TGHU 812044-2" });
+    const refs = runChecks(st, s()).find((c) => c.key === "references");
+    expect(refs).toMatchObject({ state: "warn" });
+    for (const c of ["PELA2647118", "PELU264711", "MSKU12345678"]) expect(refs!.detail.en).toMatch(new RegExp(`container ${c} on the rail consignment note isn't an ISO 6346 number`, "i"));
+    expect(refs!.detail.en).not.toContain("95012345");
+    // a wagon's number of other than eight digits is said (QA DCT-09)
+    expect(refs!.detail.en).toMatch(/wagon 9501234 on the rail consignment note isn't eight digits/i);
+    expect(refs!.detail.en).not.toContain("TGHU8120442");
+    // by road (QA DCT-05): the tractor's and the trailer's plates apart, each a registration number, and the day of loading
+    const road = COMMANDS.createShipment(st, importer, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const r = () => st.shipments.find((x) => x.id === road)!;
+    expect(docFields("CMR").map((f) => f.key)).toEqual(expect.arrayContaining(["plate", "trailer", "onBoard"]));
+    FORM.submitDocument(st, supplier, road, r().checklist.find((i) => i.type === "CMR")!.key, { name: "CMR.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-05" } },
+      { number: "CMR-26-0012", consignee: "gorizont", plate: "?? не помню", trailer: "AB 1234 25", onBoard: "2026-09-30" });
+    const plates = runChecks(st, r()).find((c) => c.key === "references");
+    expect(plates).toMatchObject({ state: "warn" });
+    expect(plates!.detail.en).toMatch(/plate \?\? не помню on the .* isn't a registration number/i);
+    expect(plates!.detail.en).not.toContain("AB 1234 25");
+    expect(st.docs[r().checklist.find((i) => i.type === "CMR")!.doc!]).toMatchObject({ trailer: "AB 1234 25", onBoard: "2026-09-30" });
   });
 });

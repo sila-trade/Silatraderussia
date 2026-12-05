@@ -139,6 +139,11 @@ export function docFields(type: DocType): Row[] {
   // the total the document prints, which its lines are checked against (engine.ts "Invoice adds up"): shown for its sender
   // to confirm, never kept unseen (manual run 29)
   if (inv) add(num("total", ui(ENTRY_UI.totalAsTheDocumentStates)));
+  // (the foreign trade contract's terms the invoice is checked against, and its unique number box 44 carries: QA DCT-03,
+  // LB-03, WL-11; a contract without a term or an amount leaves them blank)
+  if (type === "CONTRACT") add(currencyRow(), { key: "incoterm", widget: "incoterm", label: ui(ENTRY_UI.incotermAndPlace), read: "incoterm", start: () => "" },
+    num("total", ui(ENTRY_UI.contractAmount)), day("validUntil", ui(ENTRY_UI.contractRunsTo), { start: () => "" }),
+    text("unk", ui(ENTRY_UI.uniqueContractNumber), { read: undefined, ltr: true, start: () => "" }));
   if (type === "DO") add(day("freeUntil", ui(ENTRY_UI.lastDayOfFreeTime), { start: () => "" }),
     // (uploaded by the importer's side as received, it names who issued it, the agent or the cargo terminal)
     text("issuingBody", (c) => orderIssuerField(carried(c)), { wide: true, start: () => "", show: (c) => c.st?.orgs[c.by ?? ""]?.kind !== "carrier" }));
@@ -151,8 +156,9 @@ export function docFields(type: DocType): Row[] {
   if (type === "WEIGHT") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
   if (type === "INV") add(
     text("creditRef", ui(ENTRY_UI.letterOfCreditNumberAs), { ltr: true, show: (c) => c.s?.payment === "lc" }),
-    // (under a credit the invoice is made out to the applicant: UCP 600 Art. 18(a)(ii))
-    text("buyerName", ui(ENTRY_UI.madeOutToAsThe), { show: (c) => c.s?.payment === "lc" }),
+    // (made out to the importer, the declarant, a party to the deal, ТК ЕАЭС ст. 83 п. 1 пп. 1, whatever the payment; under
+    // a credit, the applicant: UCP 600 Art. 18(a)(ii); QA DCT-08)
+    text("buyerName", ui(ENTRY_UI.madeOutToAsThe)),
     // (shipped in parts, each on a file of its own: this file's part is what its packing list lists)
     { key: "partial", widget: "check", label: ui(ENTRY_UI.partialShipment), hint: ENTRY_UI.tickIfThisInvoiceCovers, wide: true },
     // (a D-term price: what it includes after import, where the invoice shows it apart; value.ts afterImport)
@@ -169,7 +175,9 @@ export function docFields(type: DocType): Row[] {
     // (bulk on a chartered vessel: the bill is subject to the charter party, of which date, UCP 600 Art. 22 a)
     if (type === "BL") add(day("charterParty", ui(ENTRY_UI.charterPartyDatedAsThe), { show: (c) => !!c.s?.bulk }));
     if (AIR.includes(type)) add(text("flight", () => craftField("air"), { ltr: true, start: () => "" }));
-    if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }));
+    // (the tractor and its trailer apart, and the day the carrier took the goods over, QA DCT-05)
+    if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { ltr: true, read: undefined, start: () => "" }),
+      day("onBoard", ui(ENTRY_UI.takenOverOn), { read: undefined }));
     add({ key: "pol", widget: "port", label: (c) => carried(c) === "rail" ? ENTRY_UI.stationOfDeparture : ENTRY_UI.loadedAt, read: "pol", start: () => "" },
       // (where the goods come in: the ports by sea, the airport by air, the border posts by land, the station of
       // destination by rail, a crossing's or one inland; by air Russia's one airport)
@@ -211,7 +219,11 @@ export function docFields(type: DocType): Row[] {
     { key: "legalised", widget: "check", label: ui(ENTRY_UI.stampedAndLegalised), read: "legalised" });
   if (CERTIFICATE.includes(type)) add(
     text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.applicantRegisteredInTheEaeu : ENTRY_UI.issuedBy), { start: () => "" }),
-    day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }));
+    // (an import permit's term is asked: one without it was never read against the arrival, QA DOP-03)
+    day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "", need: (c) => c.type === "IMPPERMIT" ? b("Enter the date the permit runs to.", "Укажите срок действия разрешения.") : undefined }));
+  // (the certificate's applicant, checked against the importer and the goods' maker: QA DOP-02; a declaration's is its
+  // issuer, above)
+  if (type === "COC") add(text("applicant", ui(ENTRY_UI.applicantAsTheCertificateNames), { read: undefined, wide: true, start: () => "" }));
   // a declaration of conformity to the EAEU's technical regulations, registered in Rosaccreditation's unified register by an
   // applicant registered in the EAEU, on the evidence the regulation's scheme asks: an accredited laboratory's test
   // reports, or the manufacturer's own where the scheme allows it (Решение Коллегии ЕЭК № 44 от 20.03.2018)

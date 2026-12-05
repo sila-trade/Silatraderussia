@@ -1,5 +1,5 @@
 import { DIGEST_DAYS } from "@core/actions";
-import { inReleaseOrder, ONCE } from "@core/engine";
+import { inReleaseOrder, ONCE, paperRef } from "@core/engine";
 import { registersPapers } from "@core/policy";
 import type { Shipment, State } from "@core/types";
 import type { Q } from "../db/q";
@@ -68,9 +68,12 @@ export type Need = {
 
 type Row = { id: string; data: unknown; version: number };
 
-/** A paper's number as the reuse check compares it (engine.ts): no spaces, dashes, slashes or dots, upper case. */
-const REF = "upper(regexp_replace(coalesce(number, ''), '[[:space:]/.-]', '', 'g'))";
-const refOf = (x?: string) => (x ?? "").replace(/[\s\-/.]/g, "").toUpperCase();
+/** A paper's number as the reuse check compares it (engine.ts paperRef), in SQL: capitals (Cyrillic by hand: upper() follows
+ * the database's locale), letters and digits only, a Cyrillic look-alike read as its Latin. */
+const LOWER_RU = "абвгдеёжзийклмнопрстуфхцчшщъыьэюя", UPPER_RU = "АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ";
+export const PAPER_REF = `translate(regexp_replace(upper(translate(coalesce(number, ''), '${LOWER_RU}', '${UPPER_RU}')), '[^0-9A-ZА-ЯЁ]', '', 'g'), 'АВЕКМНОРСТУХ', 'ABEKMHOPCTYX')`;
+const REF = PAPER_REF;
+const refOf = paperRef;
 /** Every number on the files' papers issued for one consignment (`once:number`), and on their letters of credit, which
  * other files may draw on too (`credit:number`, partial shipments). */
 const numbersOn = (st: State, files: Shipment[]) => [...new Set(files.flatMap((s) => [

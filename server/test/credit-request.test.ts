@@ -70,7 +70,9 @@ describe("goods that need an import permit before they ship, under a credit", ()
   it("the permit goes to the supplier: its country's certificate is issued to the permit's conditions", () => {
     const id = turkeys();
     expect(usersOf(st, file(id), "IMPPERMIT")).toContain("ningbo");
-    FORM.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-2" });
+    // (its term is asked: a permit without one was never read against the arrival, QA DOP-03)
+    expect(() => COMMANDS.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-2" })).toThrow(/Enter the date the permit runs to/);
+    FORM.submitDocument(st, imp, id, item(id, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-2", validUntil: "2026-12-31" });
     const permit = item(id, "IMPPERMIT")!.doc!;
     expect(seesDoc(st, file(id), "ningbo", permit) || toRelease(st, file(id)).some((r) => r.doc === permit && r.to.includes("ningbo"))).toBe(true);
   });
@@ -84,7 +86,7 @@ describe("goods that need an import permit before they ship, under a credit", ()
     // another file: the permit first, then the credit
     const id2 = turkeys();
     FORM.submitDocument(st, supplier, id2, item(id2, "PROFORMA")!.key, pdf("pf2"), "link", undefined, { number: "PI-2", currency: "USD", total: 30000 });
-    FORM.submitDocument(st, imp, id2, item(id2, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-1" });
+    FORM.submitDocument(st, imp, id2, item(id2, "IMPPERMIT")!.key, pdf("rsn"), "member", undefined, { number: "RSN-AH-26-1", validUntil: "2026-12-31" });
     const permitDoc = item(id2, "IMPPERMIT")!.doc!;
     expect(permitDoc).toBeTruthy();
     COMMANDS.shareWithBank(st, imp, id2, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id2, "PROFORMA")!.doc!], [item(id2, "LC")!.key]);

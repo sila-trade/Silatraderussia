@@ -198,7 +198,7 @@ const DEFS: Def[] = [
   { id: "SF-26-0421", goods: b("LED panel lights", "Светодиодные панели"), category: "regulated", mode: "rail", country: "CN", place: b("Chongqing, China", "Чунцин, Китай"), post: "zabaikalsk",
     etd: -6, eta: 5, created: -12, importer: "gorizont", exporter: "ningbo", broker: "tpartner", currency: "USD", incoterm: "CPT Zabaikalsk", payment: "open",
     lines: [line({ desc: b("LED panel lights, 600 × 600 mm, 40 W", "Светодиодные панели 600 × 600 мм, 40 Вт"), hs: "9405420039", qty: 4800, unit: "pcs", unitPrice: 9.4, netKg: 14400, grossKg: 16300, packages: 800, origin: "CN" })],
-    refs: { invoice: "NEL-INV-2611-203", smgs: "SMGS-26-0047713", container: "TGHU 812044-6" },
+    refs: { invoice: "NEL-INV-2611-203", smgs: "SMGS-26-0047713", container: "TGHU 812044-2" },
     submit: [{ type: "INV", at: -8 }, { type: "PL", at: -8 }, { type: "COC", at: -10, by: "gorizont" }, { type: "CIM", at: -6 }], shared: true },
 ];
 

@@ -70,7 +70,7 @@ const briefFigures = z.object({
 const enteredFields = {
   date: iso.optional(), currency: currency.optional(), incoterm: text(M.incoterm).optional(), total: money.optional(),
   packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(), netKg: money.optional(), vessel: text(M.vessel).optional(), voyage: text(M.voyage).optional(),
-  flight: text(M.flight).optional(), plate: text(M.plate).optional(), container: text(M.container).optional(), seal: text(M.seal).optional(), transitNo: text(M.transitNo).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
+  flight: text(M.flight).optional(), plate: text(M.plate).optional(), trailer: text(M.trailer).optional(), onBoard: iso.optional(), container: text(M.container).optional(), seal: text(M.seal).optional(), transitNo: text(M.transitNo).optional(), unk: text(M.unk).optional(), applicant: text(M.applicant).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
   issuingBody: text(M.issuingBody).optional(), form: z.enum(COO_FORMS).optional(), lines: z.array(docLine).max(L.lines).optional(),
   // (a party of the file, or "" for someone else, a party not on Sila: the document's table takes the blank as an
   // answer, doc-fields.ts; manual run 04, a bill to the order of the remitting bank refused here)
@@ -86,8 +86,11 @@ const enteredFields = {
   marks: text(M.marks).optional(),
   payBank: text(M.payBank).optional(), payBic: z.string().trim().toUpperCase().regex(/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/).optional().or(z.literal("")), payAccount: text(M.payAccount).optional(),
 };
-const entered = z.object({ number: text(M.number).optional(), ...enteredFields }).strict();
-const stated = z.object({ number: z.string().trim().min(1).max(M.number), ...enteredFields }).strict();
+/** a document's number as typed, without the invisible characters (format controls: a zero-width space, a soft hyphen) a
+ * copy carries in, which read as nothing on screen and made the same paper's number another (QA DR-06) */
+const unseen = (v: unknown) => (typeof v === "string" ? v.replace(/\p{Cf}/gu, "") : v);
+const entered = z.object({ number: z.preprocess(unseen, text(M.number)).optional(), ...enteredFields }).strict();
+const stated = z.object({ number: z.preprocess(unseen, z.string().trim().min(1).max(M.number)), ...enteredFields }).strict();
 /** a party named by e-mail, not on Sila yet */
 const newParty = z.object({ name: text(200), email, country }).strict();
 /** A party named by e-mail: the slice loads any company of that kind with the address, so it is found, not made twice. */
