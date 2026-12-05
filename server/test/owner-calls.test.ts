@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, onTestFinished } from "vitest";
 import { byLink, COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { nextActs, dueFrom } from "@core/bank";
+import { nextActs, dueFrom, examineBy } from "@core/bank";
+import { fmtDate } from "../../web/src/lib/format";
 import { isOpen, itemFor, runChecks } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -100,12 +101,18 @@ describe("a set presented to the importer's bank, and the bank's own record of i
     expect(nextActs(file(), set)).toEqual([]);
     COMMANDS.receiveOriginals(st, desk, FILE, id, "NBK-IN-1");
     expect(nextActs(file(), sets().find((x) => x.id === id)!)).toEqual(["complying", "discrepant"]);
+    // the parties read by when it examines them: the fifth banking day after receipt (UCP 600 Art. 14(b); QA CF-02)
+    const by = examineBy(sets().find((x) => x.id === id)!)!;
+    expect(st.notices.find((n) => n.org === "jebel" && n.body.ru.includes("Банк проверяет их"))?.body.ru).toContain(`до ${fmtDate(by, "ru")} — в течение пяти банковских дней`);
+    // received ten days ago, its refusal now is past them: recorded, and flagged (Art. 16(f): the bank decides)
+    sets().find((x) => x.id === id)!.received!.at = new Date(Date.now() - 10 * 86_400_000).toISOString();
     expect(() => COMMANDS.recordBankAct(st, imp, FILE, id, "complying", "NBK-1")).toThrow(expect.objectContaining({ code: "not_the_bank" }));
     expect(() => COMMANDS.recordBankAct(st, desk, FILE, id, "released", "NBK-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     expect(() => COMMANDS.recordBankAct(st, desk, FILE, id, "discrepant", "NBK-1")).toThrow(expect.objectContaining({ code: "no_discrepancies" }));
     // the refusal states what the bank does with the documents (UCP 600 Art. 16 c iii)
     expect(() => COMMANDS.recordBankAct(st, desk, FILE, id, "discrepant", "NBK-IMP-77", "Invoice doesn't state the credit number")).toThrow(expect.objectContaining({ code: "no_disposal" }));
     COMMANDS.recordBankAct(st, desk, FILE, id, "discrepant", "NBK-IMP-77", "Invoice doesn't state the credit number", [], { disposal: "waiver" });
+    expect(JSON.stringify(file().wentAhead?.find((w) => w.step === "bank:late"))).toContain("не вправе ссылаться на несоответствие документов (UCP 600, ст. 14(b), 16(f))");
     // after a refusal: honoured once the applicant waives (the bank's call: the waiver given in Sila or to the bank
     // itself), then released as the applicant settles; or returned to the presenter (UCP 600 Art. 16)
     expect(nextActs(file(), sets()[0])).toEqual(["complying", "returned"]);
