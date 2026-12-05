@@ -4,7 +4,7 @@ import { useT } from "../i18n-provider";
 import { btn, cx, field } from "../ui";
 import { useSay } from "./bits";
 import type { Me } from "@/lib/sila/me";
-import { canChangeEmail, canKeepPapers, canSetContact, canSetCustomsCode, invitesBroker, onImporterSide, remindable } from "@/lib/sila/policy";
+import { canChangeEmail, openLinksTo, canKeepPapers, canSetContact, canSetCustomsCode, invitesBroker, onImporterSide, remindable } from "@/lib/sila/policy";
 import { papersFor } from "@/lib/sila/catalog";
 import type { DocType } from "@/lib/sila/types";
 import { PaperUpload } from "./paper-upload";
@@ -133,7 +133,7 @@ export function EmailLine({ org, me, s, className }: { org: Org; me: Me; s?: Shi
   if (org.member || !org.email) return null;
   const may = canChangeEmail(me.st, me.actor, org.id);
   // a link of its open on a file: sent again as a new one, the old one closed (actions.ts reissueLink)
-  const linked = me.st.requests.some((r) => r.to === org.id && r.state === "open");
+  const linked = openLinksTo(me.st, org.id).length > 0;
   // once corrected, what went to the old address goes again only when asked: this shipment's request, or the invitation
   // (what waits for the proforma, the credit or the payment in advance is asked when its time comes, not again now)
   const owed = s ? s.checklist.filter((i) => i.owner === org.id && isOpen(i) && !heldBack(me.st, s, i)).map((i) => i.key) : [];
