@@ -2730,6 +2730,7 @@ export const MESSAGES = {
   "verify.deliveredTo": { en: "Delivered to {n, plural, one {# company} other {# companies}}", ru: "Доставлен {n, plural, =1 {одной компании} one {# компании} few {# компаниям} many {# компаниям} other {# компаниям}}", p: { n: "n" } },
   "verify.titleMoved": { en: "title moved {n, plural, one {# time} other {# times}}", ru: "права на груз переходили {n, plural, one {# раз} few {# раза} many {# раз} other {# раза}}", p: { n: "n" } },
   "verify.proof.pending": { en: "Recorded in Sila's ledger. It joins the next batch within minutes.", ru: "Записано в реестре доказательств Sila. Войдет в следующий пакет в течение нескольких минут." },
+  "verify.proof.registered": { en: "Recorded in Sila's ledger. The proof itself is for the file's parties: signed in, they download it here, and anyone can check it.", ru: "Записано в реестре доказательств Sila. Само доказательство — для участников досье: войдя в Sila, они скачают его здесь, а проверить его может любой." },
   "verify.proof.none": { en: "Not in Sila's ledger.", ru: "В реестре доказательств Sila не найдено." },
   "verify.proof.broken": { en: "The ledger proof doesn't hold: {detail}.", ru: "Доказательство по реестру не подтверждается: {detail}.", p: { detail: "code" } },
   "verify.proof.anchored": { en: "Recorded in Sila's ledger and anchored on a public blockchain{has, select, yes { on {at}} other {}}.", ru: "Записано в реестре доказательств Sila и закреплено в публичном блокчейне{has, select, yes { {at}} other {}}.", p: { has: "key", at: "text" } },

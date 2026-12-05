@@ -9,18 +9,19 @@ import { api } from "./api";
 installSha256((d) => sha256(d));
 
 export type Pending = { pending: true; event: ProofBundle["event"] };
-export type Proven = { bundle: ProofBundle | null; pending: boolean; checks: Check[]; chain: ChainCheck | null; explorer: string | null };
+/** `registered`: the ledger records the file; its proof (`bundle`) only for whoever sees the file's history */
+export type Proven = { bundle: ProofBundle | null; pending: boolean; registered: boolean; checks: Check[]; chain: ChainCheck | null; explorer: string | null };
 
 export async function proveFile(file: string): Promise<Proven> {
-  const [{ proofs }, chain] = await Promise.all([
-    api<{ proofs: (ProofBundle | Pending)[] }>("GET", `/api/ledger/proof?file=${file}`),
+  const [{ proofs, registered }, chain] = await Promise.all([
+    api<{ proofs: (ProofBundle | Pending)[]; registered: boolean }>("GET", `/api/ledger/proof?file=${file}`),
     api<{ chainId: number | null; contract: string | null; rpc: string | null; explorer: string | null }>("GET", "/api/ledger/chain"),
   ]);
   const bundle = proofs.find((p): p is ProofBundle => !("pending" in p)) ?? null;
-  if (!bundle) return { bundle: null, pending: proofs.length > 0, checks: [], chain: null, explorer: chain.explorer };
+  if (!bundle) return { bundle: null, pending: proofs.length > 0, registered, checks: [], chain: null, explorer: chain.explorer };
   const checks = verifyBundle(bundle, file);
   const onChain = bundle.batch.anchor && chain.rpc ? await checkOnChain(bundle, httpRpc(chain.rpc)) : null;
-  return { bundle, pending: false, checks, chain: onChain, explorer: chain.explorer };
+  return { bundle, pending: false, registered, checks, chain: onChain, explorer: chain.explorer };
 }
 
 /** The bundle as a file anyone can check again later, with Sila's open verifier or their own code. */

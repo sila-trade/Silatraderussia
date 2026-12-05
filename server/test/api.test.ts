@@ -758,7 +758,7 @@ describe("uploads", () => {
 });
 
 describe("ledger", () => {
-  it("proves a file to anyone holding it, no account needed; the file's history is for its parties", async () => {
+  it("tells anyone holding a file that Sila records it, and nothing more; its proof and history are for its parties (QA SEC-14)", async () => {
     const pdf = onePage("ledger api");
     const s = new Browser();
     s.link = "t-0412";
@@ -766,17 +766,22 @@ describe("ledger", () => {
     expect((await s.cmd("submitDocument", ["SF-26-0412", "PL", { name: "pl.pdf", size: pdf.length, sha256 }, null, null, { number: "NB-PL-LEDGER", packages: 10, grossKg: 100, lines: packed(10, 100) }])).json().changed).toBe(true);
 
     const anyone = new Browser();
-    const pending = (await anyone.call("GET", `/api/ledger/proof?file=${sha256}`)).json();
-    expect(pending.proofs).toEqual([expect.objectContaining({ pending: true })]);
-    // only Sila builds a batch on demand
     const imp = new Browser();
     await imp.login("e.sokolova@gorizont-trade.ru");
+    // without an account: recorded, no file, company or person named
+    expect((await anyone.call("GET", `/api/ledger/proof?file=${sha256}`)).json()).toEqual({ file: sha256, registered: true, proofs: [] });
+    expect((await anyone.call("GET", `/api/ledger/proof?file=${"0".repeat(64)}`)).json()).toEqual({ file: "0".repeat(64), registered: false, proofs: [] });
+    expect((await imp.call("GET", `/api/ledger/proof?file=${sha256}`)).json().proofs).toEqual([expect.objectContaining({ pending: true })]);
+    // only Sila builds a batch on demand
     expect((await imp.call("POST", "/api/ledger/batch")).statusCode).toBe(403);
     const admin = new Browser();
     await admin.login("a.grigorieva@sila.ru");
     expect((await admin.call("POST", "/api/ledger/batch")).json().batch.n).toBeGreaterThan(0);
-    const { proofs } = (await anyone.call("GET", `/api/ledger/proof?file=${sha256}`)).json();
+    const { proofs } = (await imp.call("GET", `/api/ledger/proof?file=${sha256}`)).json();
     expect(verifyBundle(proofs[0], sha256).map((c) => c.ok)).toEqual([true, true, true, null]);
+    const stranger = new Browser();
+    await stranger.login("p.morozov@avtodetal-import.ru");
+    expect((await stranger.call("GET", `/api/ledger/proof?file=${sha256}`)).json()).toMatchObject({ registered: true, proofs: [] });
     expect((await anyone.call("GET", "/api/ledger/batches")).json().batches.length).toBeGreaterThan(0);
     expect((await anyone.call("GET", "/api/ledger/proof?file=nope")).statusCode).toBe(422);
 
@@ -784,8 +789,6 @@ describe("ledger", () => {
     const h = (await imp.call("GET", "/api/ledger/history/file:SF-26-0412")).json();
     expect(h.verified.ok).toBe(true);
     expect(h.events.at(-1).body.docs[0].fp).toBe(sha256);
-    const stranger = new Browser();
-    await stranger.login("p.morozov@avtodetal-import.ru");
     expect((await stranger.call("GET", "/api/ledger/history/file:SF-26-0412")).statusCode).toBe(404);
     // one document is no key to the rest of the story: the event before it is the file's parties' to read
     const prev = proofs[0].event.body.prev as string;

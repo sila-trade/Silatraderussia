@@ -17,9 +17,14 @@ const fileHash = o.file ? createHash("sha256").update(fs.readFileSync(o.file)).d
 let bundle: ProofBundle | undefined;
 if (o.bundle) bundle = JSON.parse(fs.readFileSync(o.bundle, "utf8")) as ProofBundle;
 else if (o.from && fileHash) {
-  const r = (await (await fetch(`${o.from.replace(/\/$/, "")}/api/ledger/proof?file=${fileHash}`)).json()) as { proofs: (ProofBundle | { pending: true })[] };
+  const r = (await (await fetch(`${o.from.replace(/\/$/, "")}/api/ledger/proof?file=${fileHash}`)).json()) as { registered?: boolean; proofs: (ProofBundle | { pending: true })[] };
   bundle = r.proofs.find((p): p is ProofBundle => !("pending" in p));
-  if (!bundle) { console.log(r.proofs.length ? "PENDING the file is recorded; its batch isn't built yet" : "FAIL no event records this file"); process.exit(1); }
+  if (!bundle) {
+    console.log(r.proofs.length ? "PENDING the file is recorded; its batch isn't built yet"
+      : r.registered ? "RECORDED the ledger records this file; its proof is for the file's parties: check the bundle they give you with --bundle"
+      : "FAIL no event records this file");
+    process.exit(1);
+  }
 } else {
   console.log("usage: verify-proof --bundle proof.json [--file doc.pdf] [--rpc URL]  |  --from https://sila --file doc.pdf [--rpc URL]");
   process.exit(2);
