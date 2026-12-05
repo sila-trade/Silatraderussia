@@ -158,8 +158,8 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
   if (!est.each.length) return undefined;
   // (the freight is shared by gross weight: an item without one has no customs value of its own yet, DT-02)
   if (est.unweighed) {
-    const lines = goodsLines(st, s), gaps = packedLines(st, s, lines).lines.flatMap((p, i): DeclarationGap[] => ((p.grossKg ?? 0) > 0 ? [] : [{ field: "grossKg", line: i + 1 }]));
-    return inLang(tx, msg("filing.dutyUnweighed", { gaps: { text: gapsSaid(gaps, lines.length) } }));
+    const items = declItems(st, s), gaps = items.flatMap((p, i): DeclarationGap[] => ((p.grossKg ?? 0) > 0 ? [] : [{ field: "grossKg", line: i + 1 }]));
+    return inLang(tx, msg("filing.dutyUnweighed", { gaps: { text: gapsSaid(gaps, items.length) } }));
   }
   // a body's duty exemption for the shipment: none on the lines it covers (customs applies it on the declaration); goods
   // returned after repair, the duty on the value the repair added
@@ -360,12 +360,12 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
         : s.mode === "sea" ? [{ k: tx("Delivery order", "Деливери-ордер"), v: dO?.number ?? "—", from: dO, id: true }] : []),
     ],
     [
-      // (goods of more than one origin: each item's is on its line)
-      { k: tx("Country of origin", "Страна происхождения (гр. 16, 34)"), v: (() => { const cs = [...new Set(s.lines.map((l) => l.origin).filter(Boolean))]; return cs.length > 1 ? tx(`By item: ${listIn(cs.map((c) => coded([c])), "en", { and: false })}`, `По позициям: ${listIn(cs.map((c) => coded([c])), "ru", { and: false })}`) : coded([cs[0] ?? s.origin.country]); })(), from: coo ?? inv },
+      // (goods of more than one origin: «Разные» in box 16, each item's in its box 34, Решение КТС № 257, п. 15, графа 16; RL-05)
+      { k: tx("Country of origin", "Страна происхождения (гр. 16, 34)"), v: (() => { const cs = [...new Set(((shippedInvoice(st, s) ?? inv)?.lines?.length ? declItems(st, s) : s.lines).map((l) => l.origin).filter(Boolean))]; return cs.length > 1 ? tx(`Various: ${listIn(cs.map((c) => coded([c])), "en", { and: false })}`, `Разные: ${listIn(cs.map((c) => coded([c])), "ru", { and: false })}`) : coded([cs[0] ?? s.origin.country]); })(), from: coo ?? inv },
       { k: tx("Packages · gross · net", "Места · брутто · нетто (гр. 6, 35, 38)"), v: s.bulk && packedAll.total.grossKg ? `${tx("In bulk", "Навалом")} · ${n(packedAll.total.grossKg)} ${unitIn("kg", lang)} · ${packedAll.total.netKg ? `${n(packedAll.total.netKg)} ${unitIn("kg", lang)}` : "—"}`
         : packedAll.total.packages || packedAll.total.grossKg ? `${packagesIn(packedAll.total.packages ?? 0, kind, lang)} · ${n(packedAll.total.grossKg ?? 0)} ${unitIn("kg", lang)} · ${n(packedAll.total.netKg ?? 0)} ${unitIn("kg", lang)}` : "—", from: packed ?? bulkWeight?.doc },
       { k: tx("Marks and numbers", "Маркировка и номера (гр. 31)"), v: marked?.marks || "—", from: marked, id: !!marked },
-      { k: tx("Lines", "Товары (гр. 5, 32)"), v: String((shippedInvoice(st, s) ?? inv)?.lines?.length ?? 0), from: inv },
+      { k: tx("Items", "Товары (гр. 5, 32)"), v: String((shippedInvoice(st, s) ?? inv)?.lines?.length ? declItems(st, s).length : 0), from: inv },
     ],
     [
       // (the invoice that doesn't state its terms isn't their source: the file's apply, and the check says so)
@@ -446,6 +446,38 @@ export function packedLines(st: Pick<State, "docs"> & Partial<Pick<State, "paper
 }
 
 /**
+ * The declaration's items (графы 5, 32): the invoice lines grouped by their 10-digit code and origin, in the order the
+ * invoice first gives each (RL-05, the owner: by code and origin; Решение КТС № 257, п. 6, also asks one name and the
+ * same terms of regulation, which the broker sees in each item's description). Each with its lines (their indexes in
+ * goodsLines), its description (each line's box 31, said once), and its value, packages and weights summed: the weights
+ * are the item's, never asked of each line. Its quantity in the tariff's unit where every line gives one. One reading for
+ * the sheet, its PDF, the declaration data and what the declaration still lacks (declarationGaps).
+ */
+export type DeclItem = Packed & { lines: number[]; hs: string; origin: string; desc: Bi; value: number; tariff?: { qty: number; unit: Bi } };
+export function declItems(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, lines = goodsLines(st, s)): DeclItem[] {
+  const packed = packedLines(st, s, lines).lines, by = new Map<string, number[]>();
+  lines.forEach((l, i) => { const k = `${l.hs ?? ""} ${l.origin ?? ""}`; by.set(k, [...(by.get(k) ?? []), i]); });
+  return [...by.values()].map((at) => {
+    const ls = at.map((i) => lines[i]), ps = at.map((i) => packed[i]), sum = (xs: number[]) => Math.round(xs.reduce((a, x) => a + (x || 0), 0) * 1000) / 1000;
+    const qs = at.map((i) => tariffQty(lines[i], packed[i])), kinds = [...new Set(ps.map((p) => p.kind))];
+    const descs = [...new Map(ls.map((l) => box31(l)).map((d) => [d.en, d])).values()];
+    return { lines: at, hs: ls[0].hs, origin: ls[0].origin, desc: listBi(descs, { and: false }), value: Math.round(sum(ls.map((l) => l.value)) * 100) / 100,
+      packages: sum(ps.map((p) => p.packages ?? 0)), kind: kinds.length === 1 ? kinds[0] : undefined, netKg: sum(ps.map((p) => p.netKg ?? 0)), grossKg: sum(ps.map((p) => p.grossKg ?? 0)),
+      ...(qs.every((q) => q && q.unit.en === qs[0]!.unit.en) ? { tariff: { qty: sum(qs.map((q) => q!.qty)), unit: qs[0]!.unit } } : {}) };
+  });
+}
+/** An item's quantity as the sheet says it: an item of one line, as its invoice counts it, with the quantity in the
+ * tariff's unit under it where that is another count and not the weight (box 41); an item of several lines, in the
+ * tariff's unit alone (their invoice units may differ). */
+export function itemQuantity(it: DeclItem, lines: Line[]): { invoiced?: { qty: number; unit: string }; tariff?: { qty: number; unit: Bi } } {
+  const l = lines[it.lines[0]], q = it.tariff;
+  if (it.lines.length > 1) return q ? { tariff: q } : {};
+  return { invoiced: { qty: l.qty, unit: l.unit }, ...(q && q.unit.en !== "kg" && q.qty !== l.qty ? { tariff: q } : {}) };
+}
+/** The item a line of the invoice is declared in, by its number (1 for the first). */
+export const itemOfLine = (items: DeclItem[], line: number) => items.findIndex((it) => it.lines.includes(line)) + 1;
+
+/**
  * Box 31's description of an item (Решение КТС № 257, графа 31): the goods as the invoice line describes them, with the
  * characteristics, maker, trademark and model it states (a model or a trademark may stay in Latin letters). Its Russian
  * words are the invoice's Russian description where it gives one, else its own words: Sila doesn't translate. The ТН ВЭД
@@ -487,19 +519,20 @@ const GAP_WORDS: Record<DeclarationGap["field"], Bi> = {
 export function declarationGaps(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): DeclarationGap[] {
   const inv = docOf(st, s, "INV");
   if (!inv) return [];
-  const lines = goodsLines(st, s), packed = packedLines(st, s, lines);
+  const lines = goodsLines(st, s);
   // (a document still owed that would state it: the missing document holds the declaration, not its figures)
   const owed = (t: DocType) => s.checklist.some((i) => i.type === t && !fromQuestion(i) && !isAsk(i) && !docIn(i));
   const weighed = !owed("PL") && !(s.bulk && owed("WEIGHT"));
   const out: DeclarationGap[] = [];
-  lines.forEach((l, i) => {
-    const line = i + 1, p = packed.lines[i];
-    if (!isTariffCode(l.hs ?? "")) out.push({ field: "hs", line });
-    if (!(l.desc?.en ?? "").trim()) out.push({ field: "desc", line });
-    if (!l.origin) out.push({ field: "origin", line });
-    if (!(l.qty > 0)) out.push({ field: "qty", line });
-    if (!(l.value > 0)) out.push({ field: "value", line });
-    if (!weighed || !p) return;
+  // (by the declaration's items: the weights and packages are an item's, never each line's, RL-05)
+  declItems(st, s, lines).forEach((p, i) => {
+    const line = i + 1, ls = p.lines.map((x) => lines[x]);
+    if (!isTariffCode(p.hs ?? "")) out.push({ field: "hs", line });
+    if (ls.some((l) => !(l.desc?.en ?? "").trim())) out.push({ field: "desc", line });
+    if (!p.origin) out.push({ field: "origin", line });
+    if (ls.some((l) => !(l.qty > 0))) out.push({ field: "qty", line });
+    if (ls.some((l) => !(l.value > 0))) out.push({ field: "value", line });
+    if (!weighed) return;
     if (!s.bulk && !((p.packages ?? 0) > 0)) out.push({ field: "packages", line });
     if (!((p.grossKg ?? 0) > 0)) out.push({ field: "grossKg", line });
     if (!((p.netKg ?? 0) > 0)) out.push({ field: "netKg", line });

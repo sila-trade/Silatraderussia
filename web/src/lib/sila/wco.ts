@@ -3,7 +3,7 @@ import { HOME } from "./home";
 import { ruOf } from "../i18n";
 import { nowIso } from "./env";
 import { docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } from "./engine";
-import { box31, box44, box44Code, exportCountry, marksDoc, packedLines, tariffQty } from "./filing";
+import { box44, box44Code, declItems, exportCountry, marksDoc } from "./filing";
 import type { Doc, Shipment, State } from "./types";
 import { replacedIn, rowDocId } from "./rows";
 import { REC20 } from "./units";
@@ -24,7 +24,8 @@ export function wcoDataset(st: State, s: Shipment) {
   const inv = shippedInvoice(st, s), pl = docOf(st, s, "PL"), coo = docOf(st, s, "COO");
   const tr = TRANSPORT_ITEMS.map((t) => docOf(st, s, t)).find(Boolean);
   const lines = inv?.lines ? withOrigin(st, s, inv.lines) : linesOf(s);
-  const packed = packedLines(st, s, lines);
+  // (the declaration's items: the lines by code and origin, RL-05)
+  const items = declItems(st, s, lines);
   const party = (id?: string) => {
     const o = id ? st.orgs[id] : undefined;
     return o ? { Name: o.name.en, ID: o.ids.cr ?? o.ids.brokerLicence ?? o.kyb?.checks.registry.ref ?? o.id, Address: { Line: orgPlace(o).en, CountryCode: o.country } } : undefined;
@@ -66,17 +67,17 @@ export function wcoDataset(st: State, s: Shipment) {
           GrossMassMeasure: { value: tr?.grossKg ?? pl?.grossKg ?? docOf(st, s, "WEIGHT")?.grossKg, unitCode: "KGM" },
         },
         PreviousDocument: exported ? [{ ID: exported.number, TypeCode: box44Code(s, exported), IssuingCountryCode: s.origin.from ?? s.origin.country }] : [],
-        GovernmentAgencyGoodsItem: lines.map((l, i) => ({
+        GovernmentAgencyGoodsItem: items.map((it, i) => ({
           SequenceNumeric: i + 1,
-          StatisticalValueAmount: { value: l.value, currencyID: inv?.currency ?? s.currency },
+          StatisticalValueAmount: { value: it.value, currencyID: inv?.currency ?? s.currency },
           Commodity: {
-            Description: ruOf(box31(l)),
-            Classification: [{ ID: l.hs, IdentificationTypeCode: "TSP" }],
-            GoodsMeasure: { GrossMassMeasure: { value: packed.lines[i].grossKg, unitCode: "KGM" }, NetNetWeightMeasure: { value: packed.lines[i].netKg, unitCode: "KGM" }, TariffQuantity: ((q) => (q && REC20[ruOf(q.unit)] ? { value: q.qty, unitCode: REC20[ruOf(q.unit)] } : undefined))(tariffQty(l, packed.lines[i])) },
-            InvoiceLine: { ItemChargeAmount: { value: l.value, currencyID: inv?.currency ?? s.currency } },
+            Description: ruOf(it.desc),
+            Classification: [{ ID: it.hs, IdentificationTypeCode: "TSP" }],
+            GoodsMeasure: { GrossMassMeasure: { value: it.grossKg, unitCode: "KGM" }, NetNetWeightMeasure: { value: it.netKg, unitCode: "KGM" }, TariffQuantity: ((q) => (q && REC20[ruOf(q.unit)] ? { value: q.qty, unitCode: REC20[ruOf(q.unit)] } : undefined))(it.tariff) },
+            InvoiceLine: { ItemChargeAmount: { value: it.value, currencyID: inv?.currency ?? s.currency } },
           },
-          Origin: { CountryCode: l.origin, TypeCode: originGroup(l.origin) === "other" ? "1" : "2" },
-          Packaging: [{ SequenceNumeric: 1, QuantityQuantity: packed.lines[i].packages, TypeCode: packed.lines[i].kind, MarksNumbersID: marksDoc(st, s)?.marks }],
+          Origin: { CountryCode: it.origin, TypeCode: originGroup(it.origin) === "other" ? "1" : "2" },
+          Packaging: [{ SequenceNumeric: 1, QuantityQuantity: it.packages, TypeCode: it.kind, MarksNumbersID: marksDoc(st, s)?.marks }],
           AdditionalDocument: coo ? [{ ID: coo.number, TypeCode: box44Code(s, coo), CategoryCode: coo.form === "general" ? "N" : "P" }] : [],
         })),
       },

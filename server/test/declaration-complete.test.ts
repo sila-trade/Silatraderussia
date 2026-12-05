@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
-import { box31, box44, declarationGaps, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
+import { box31, box44, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
 import { approveBlockers } from "@core/procedure";
 import { releasePlan, seesDoc, viewFor } from "@core/view";
@@ -75,6 +75,32 @@ describe("signing waits for a declaration that states what customs requires", ()
     item(ID, "PL").state = "to_submit";
     expect(declarationGaps(st, file(ID))).toEqual([]);
     expect(approveBlockers(st, file(ID), actor(file(ID).broker!)).map((b) => b.code)).toContain("missing");
+  });
+});
+
+// the declaration's items are the invoice lines grouped by code and origin, each with its weights, packages and value
+// summed: the weights an item's, never asked of each line (Решение КТС № 257, п. 6; графа 16 «Разные», п. 15; RL-05)
+describe("the declaration's items, by code and origin (RL-05)", () => {
+  it("three lines of one code from one country are one item; another country, another item; box 16 says «Разные»", () => {
+    const id = COMMANDS.createShipment(st, { org: "gorizont", person: "p-sokolova" }, { mode: "sea", country: "CN", post: "novorossiysk", exporter: "ningbo", currency: "USD", incoterm: "CFR Novorossiysk",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "advance", billKind: "paper", etd: "2026-09-28", eta: "2026-10-20" } as never) as string;
+    const s = file(id);
+    if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
+    const lamp = (desc: string, origin: string, w: Record<string, number>) => ({ desc: { en: desc }, hs: "9405420039", qty: 100, unit: "pcs", unitPrice: 10, value: 1000, origin, packages: 10, ...w });
+    send(id, "INV", { number: "NB-1", date: "2026-09-25", currency: "USD", incoterm: "CFR Novorossiysk", lines: [
+      lamp("LED panel 600x600", "CN", { netKg: 50, grossKg: 60 }), lamp("LED panel 300x1200", "CN", { netKg: 0, grossKg: 0 }), lamp("LED panel 600x600", "VN", { netKg: 40, grossKg: 45 }), lamp("LED panel 1200x1200", "CN", { netKg: 30, grossKg: 35 })] });
+    const items = declItems(st, file(id));
+    expect(items.map((x) => [x.hs, x.origin, x.lines])).toEqual([["9405420039", "CN", [0, 1, 3]], ["9405420039", "VN", [2]]]);
+    expect(items[0]).toMatchObject({ value: 3000, packages: 30, netKg: 80, grossKg: 95 });
+    expect(items[0].desc.en).toBe("LED panel 600x600, LED panel 300x1200, LED panel 1200x1200");
+    // (a line without its own weight in an item that has one: the item states it)
+    expect(declarationGaps(st, file(id)).filter((g) => g.field === "grossKg" || g.field === "netKg")).toEqual([]);
+    const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
+    const rows = Object.fromEntries(sheetRows(st, file(id), st.orgs.tpartner, W).map((r) => [r.k, r.v]));
+    expect(rows["Товары (гр. 5, 32)"]).toBe("2");
+    expect(rows["Страна происхождения (гр. 16, 34)"]).toMatch(/^Разные: Китай · CN, Вьетнам · VN$/);
+    // the declaration data the same items
+    expect(wcoDataset(st, file(id)).Declaration.GoodsShipment.GovernmentAgencyGoodsItem.map((x) => [x.SequenceNumeric, x.Origin.CountryCode, x.StatisticalValueAmount.value])).toEqual([[1, "CN", 3000], [2, "VN", 1000]]);
   });
 });
 

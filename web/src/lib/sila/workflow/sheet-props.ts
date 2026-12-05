@@ -2,8 +2,8 @@ import type { Bi } from "../../i18n";
 import type { Actor } from "../policy";
 import { approveBlockers } from "../procedure";
 import { refusals } from "../refuse";
-import { declarationGaps, gapsSaid, sheetRows } from "../filing";
-import { declarationOf, declStage, goodsLines, isAsk } from "../engine";
+import { declarationGaps, declItems, gapsSaid, sheetRows } from "../filing";
+import { declarationOf, declStage, isAsk } from "../engine";
 import type { Shipment, State } from "../types";
 import { docIn, rowDoc } from "../rows";
 
@@ -23,7 +23,7 @@ export function signableSheetFault(st: State, s: Shipment, v: State, seen: Shipm
   const asDraft = { ...s, declaration: { ...d, state: "draft" as const } };
   if (refusals(approveBlockers(st, asDraft, a)).some((x) => x.code !== "not_licensed")) return undefined;
   const gaps = declarationGaps(v, seen);
-  if (gaps.length) return `the broker can sign it, but its sheet doesn't state ${gapsSaid(gaps, goodsLines(v, seen).length).en}`;
+  if (gaps.length) return `the broker can sign it, but its sheet doesn't state ${gapsSaid(gaps, declItems(v, seen).length).en}`;
   const broker = v.orgs[a.org] ?? st.orgs[a.org];
   if (!broker) return undefined;
   const rows = sheetRows(v, seen, broker, W as never), row = (k: string) => rows.find((r) => r.k === k)?.v ?? "";

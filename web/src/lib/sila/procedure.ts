@@ -4,7 +4,7 @@ import { HOME } from "./home";
 import { finalFor, outcomeName } from "./agency";
 import { againstTerms, docsWithBank, heldForAdvance, heldForCredit, heldForProforma } from "./bank";
 import { eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
-import { arrivalCome, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, goodsLines, hasArrived, heldByBank, holdsApproval, isAsk, isDeclared, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
+import { arrivalCome, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isDeclared, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
 import { inChain, isLicensedOn, type Actor } from "./policy";
 import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
@@ -13,7 +13,7 @@ import { fabricating } from "./env";
 import { inForce, seesDoc, usersOf } from "./view";
 import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { permitsFirst } from "./process";
-import { declarationGaps, gapsSaid } from "./filing";
+import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, checkSentBack, toSend } from "./rows";
@@ -333,7 +333,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     // M10, 12-13 November)
     const gaps = declarationGaps(st, s);
     if (gaps.length) {
-      const said = gapsSaid(gaps, goodsLines(st, s).length), fact = { en: `The declaration doesn't state ${said.en} yet, which customs requires`, ru: `В декларации еще не указано: ${ruOf(said)} — этого требует таможня` };
+      const said = gapsSaid(gaps, declItems(st, s).length), fact = { en: `The declaration doesn't state ${said.en} yet, which customs requires`, ru: `В декларации еще не указано: ${ruOf(said)} — этого требует таможня` };
       out.push({ ...blocker("incomplete", `${fact.en}. Approve it once the file gives ${gaps.length > 1 ? "them" : "it"}`, `${ruOf(fact)}. Подпишите ее, когда в досье появятся эти сведения`), fact });
     }
     // and one a check asked its sender to correct for any other difference: the broker may approve without it

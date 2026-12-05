@@ -17,7 +17,7 @@ import { MetaLine, StepList } from "@/components/sila/steps";
 import { declarationSheetPage, declarationSteps } from "@/lib/sila/declaration-page";
 import { AfterFiling } from "@/components/sila/after-filing";
 import { EndingCard } from "@/components/sila/ending";
-import { attachOnItsOwn, box31, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
+import { attachOnItsOwn, box31, declItems, itemOfLine, prefClaimUnmet, govChecks, packagesIn, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, sheetSource, tariffQty, tariffUnitWord, tnvedHint, type SheetRow } from "@/lib/sila/filing";
 import { SignDrawer } from "@/components/sign-drawer";
 import { fmtDate, fmtHome, fmtHomeNum, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { dutyRateText, dutyUnsure, lineOf, isTariffCode } from "@/lib/sila/tariff";
@@ -104,6 +104,8 @@ function Inner() {
   const inv = docOf(st, s, "INV"), shipped = shippedInvoice(st, s) ?? inv;
   const lines = inv?.lines?.length ? goodsLines(st, s) : [];
   const packed = packedLines(st, s, lines);
+  // (each invoice line under the declaration's item it is declared in: the lines by code and origin, RL-05)
+  const items = declItems(st, s, lines);
   const src = (r: SheetRow) => { const n = sheetSource(s, r, L); return n ? <span className="mt-0.5 block font-sans text-[12px] font-normal leading-snug text-faint">{n}</span> : null; };
   const history = (hs: string) => st.shipments.filter((o) => o.id !== s.id && o.importer === s.importer && o.checklist.some((i) => i.type === "INV" && rowDocId(i) && rowDoc(st, i)?.lines?.some((l) => l.hs === hs))).length;
   const n = (x: number) => fmtNum(x, lang);
@@ -255,7 +257,7 @@ function Inner() {
         </div>
       </div>
       <Card className="mt-6">
-        <CardHeader title={say(DECLARATION_UI.items)} count={lines.length} sub={say(DECLARATION_UI.hsCodesFromTheGoods)} />
+        <CardHeader title={say(DECLARATION_UI.items)} count={items.length} sub={say(DECLARATION_UI.hsCodesFromTheGoods)} />
         {lines.length > 0 && (
           // on a phone, each line as a short block with the values to copy; the full table from md
           <ul className="divide-y divide-line text-[12.5px] md:hidden">
@@ -266,7 +268,7 @@ function Inner() {
               const kw = lineOf(l.hs);
               return (
                 <li key={i} className="space-y-1.5 px-5 py-3">
-                  <div className="flex items-start justify-between gap-2"><span className="font-medium"><span className="text-faint">{i + 1}. </span>{L(box31(l))}</span><CopyBtn value={L(box31(l))} /></div>
+                  <div className="flex items-start justify-between gap-2"><span className="font-medium"><span className="text-faint">{itemOfLine(items, i)}. </span>{L(box31(l))}</span><CopyBtn value={L(box31(l))} /></div>
                   {kw && <div className="text-[12px] text-muted">{say(DECLARATION_UI.tnvedLine)}: {L(tnvedHint(l)!)}</div>}
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.hsCode)} · {L(COUNTRY[l.origin] ?? { en: l.origin })}</span><span className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.packagesTariffQuantity)}</span><span className="flex items-center gap-1 tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)} · {tq && tq.unit.en !== "kg" ? `${n(tq.qty)} ${L(tariffUnitWord(tq.qty, tq.unit))}` : "—"}{tq && tq.unit.en !== "kg" && <CopyBtn value={String(tq.qty)} />}</span></div>
@@ -293,7 +295,7 @@ function Inner() {
                   const kw = lineOf(l.hs);
                   return (
                     <tr key={i}>
-                      <td className="px-3 py-3 text-faint">{i + 1}</td>
+                      <td className="px-3 py-3 text-faint">{itemOfLine(items, i)}</td>
                       <td className="min-w-[200px] px-3 py-3"><div className="flex items-center gap-1.5"><span className="min-w-0">{L(box31(l))}</span><CopyBtn value={L(box31(l))} /></div>{kw && <div className="mt-0.5 text-[12px] text-muted">{say(DECLARATION_UI.tnvedLine)}: {L(tnvedHint(l)!)}</div>}</td>
                       <td className="px-3 py-3"><div className="flex items-center gap-1"><span className={cx("ltr font-mono", !isTariffCode(l.hs) && "text-bad")}>{l.hs}</span><CopyBtn value={l.hs} /></div>{used > 0 && <div className="text-[12px] text-ok">{say(usedBeforeWords(used))}</div>}</td>
                       <td className="px-3 py-3">{L(COUNTRY[l.origin] ?? { en: l.origin })}</td>

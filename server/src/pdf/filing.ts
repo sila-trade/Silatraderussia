@@ -1,9 +1,9 @@
 import { PDFDocument } from "pdf-lib";
 import { COUNTRY, docNamed, MODE, POSTS } from "@core/catalog";
 import { declarationOf, docOf, goodsLines, shippedInvoice } from "@core/engine";
-import { box31, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffQty, tariffUnitWord } from "@core/filing";
+import { declItems, itemQuantity, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffUnitWord, type DeclItem } from "@core/filing";
 import { HOME } from "@core/home";
-import type { Line, Org, Shipment, State } from "@core/types";
+import type { Org, Shipment, State } from "@core/types";
 import { fmtNum } from "../../../web/src/lib/format";
 import { unitIn } from "../../../web/src/lib/i18n";
 import { msg } from "@core/msg";
@@ -86,17 +86,19 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
   // the same columns as the sheet's items: origin, then the rate and Sila's duty estimate
   const ic = ITEM_COLUMNS.map((c, i) => ({ ...c, h: [say(PDF_UI.itemNo), say(PDF_UI.description), say(PDF_UI.hsCode), say(PDF_UI.origin), say(PDF_UI.packages), say(PDF_UI.quantity), say(PDF_UI.netKg), say(PDF_UI.grossKg),
     said(msg("pdf.valueIn", { currency: { code: inv?.currency ?? "-" } })), say(PDF_UI.rate), said(msg("pdf.dutyIn", { currency: { code: HOME.currency.code } }))][i] }));
-  // under the invoiced quantity, the quantity in the tariff code's unit when it is counted another way and not by weight (filing.ts)
-  const packed = packedLines(st, s, lines);
-  const qty = (l: Line, i: number) => { const q = tariffQty(l, packed.lines[i]); return `${num(l.qty)} ${unitIn(l.unit, HOME.language)}${q && q.unit.en !== "kg" && q.qty !== l.qty ? `\n= ${num(q.qty)} ${say(tariffUnitWord(q.qty, q.unit))}` : ""}`; };
+  // the declaration's items, the lines by code and origin (RL-05): the quantity in the tariff code's unit, the invoice's
+  // own where the item is one line counted so (filing.ts declItems)
+  const packed = packedLines(st, s, lines), items = declItems(st, s, lines);
+  const qty = (it: DeclItem) => { const { invoiced: a, tariff: q } = itemQuantity(it, lines);
+    return [a ? `${num(a.qty)} ${unitIn(a.unit, HOME.language)}` : "", q ? `${a ? "= " : ""}${num(q.qty)} ${say(tariffUnitWord(q.qty, q.unit))}` : ""].filter(Boolean).join("\n") || "—"; };
   v.row(ic.map((c) => ({ t: c.h, x: c.x, w: c.w, color: MUTED })), 8);
-  lines.forEach((l, i) => v.row([
-    { t: String(i + 1), x: ic[0].x, w: ic[0].w }, { t: say(box31(l)), x: ic[1].x, w: ic[1].w }, { t: l.hs, x: ic[2].x, w: ic[2].w, font: f.m }, { t: l.origin, x: ic[3].x, w: ic[3].w },
-    { t: `${num(packed.lines[i].packages)}${packed.lines[i].kind ? ` ${packed.lines[i].kind}` : ""}`, x: ic[4].x, w: ic[4].w }, { t: qty(l, i), x: ic[5].x, w: ic[5].w },
-    { t: num(packed.lines[i].netKg), x: ic[6].x, w: ic[6].w },
-    { t: num(packed.lines[i].grossKg), x: ic[7].x, w: ic[7].w }, { t: num(l.value), x: ic[8].x, w: ic[8].w },
-    { t: `${num(est.each[i]?.rate ?? 0)}%${est.each[i]?.pref ? ` ${say(prefClaimUnmet(st, s) ? PDF_UI.prefNotBorneOut : PDF_UI.pref)}` : ""}`, x: ic[9].x, w: ic[9].w, ...(est.each[i]?.pref && prefClaimUnmet(st, s) ? { color: WARN } : {}) }, { t: num(est.each[i]?.rub ?? 0), x: ic[10].x, w: ic[10].w },
-  ], 8));
+  items.forEach((it, i) => { const e = est.each[it.lines[0]], rub = it.lines.reduce((a, x) => a + (est.each[x]?.rub ?? 0), 0); v.row([
+    { t: String(i + 1), x: ic[0].x, w: ic[0].w }, { t: say(it.desc), x: ic[1].x, w: ic[1].w }, { t: it.hs, x: ic[2].x, w: ic[2].w, font: f.m }, { t: it.origin, x: ic[3].x, w: ic[3].w },
+    { t: `${num(it.packages ?? 0)}${it.kind ? ` ${it.kind}` : ""}`, x: ic[4].x, w: ic[4].w }, { t: qty(it), x: ic[5].x, w: ic[5].w },
+    { t: num(it.netKg ?? 0), x: ic[6].x, w: ic[6].w },
+    { t: num(it.grossKg ?? 0), x: ic[7].x, w: ic[7].w }, { t: num(it.value), x: ic[8].x, w: ic[8].w },
+    { t: `${num(e?.rate ?? 0)}%${e?.pref ? ` ${say(prefClaimUnmet(st, s) ? PDF_UI.prefNotBorneOut : PDF_UI.pref)}` : ""}`, x: ic[9].x, w: ic[9].w, ...(e?.pref && prefClaimUnmet(st, s) ? { color: WARN } : {}) }, { t: num(rub), x: ic[10].x, w: ic[10].w },
+  ], 8); });
   v.row([{ t: say(PDF_UI.total), x: ic[0].x, w: 170, font: f.b }, { t: num(packed.total.packages), x: ic[4].x, w: ic[4].w, font: f.b },
     { t: num(packed.total.netKg), x: ic[6].x, w: ic[6].w, font: f.b },
     { t: num(packed.total.grossKg), x: ic[7].x, w: ic[7].w, font: f.b }, { t: num(shipped?.total ?? 0), x: ic[8].x, w: ic[8].w, font: f.b },
