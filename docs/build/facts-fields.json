@@ -124,6 +124,7 @@
         "advanceReceived": "money",
         "advanceSent": "money",
         "advancePending": "money",
+        "paidOutcome": "money",
         "bankDocs": "money",
         "inBankSets": "money",
         "etd": "recorded",

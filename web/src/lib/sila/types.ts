@@ -1137,6 +1137,9 @@ export type Shipment = {
    * account either way (the owner, 1 November).
    */
   advanceSent?: { on: string; at: string; by: string };
+  /** cancelled after money went abroad for the goods: refunded (`on`, `amount` in the file's currency), or the goods to be
+   * imported under the contract by `on` (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09) */
+  paidOutcome?: PaidOutcome & { at: string; by: string };
   /** in the view of a party outside the sale: whether the file still waits for the seller to confirm the payment */
   advancePending?: boolean;
   /**
@@ -1545,6 +1548,8 @@ export type BankActKind = (typeof BANK_ACTS)[number];
 /** What a bank refusing a presentation does with the documents, as its notice must state (UCP 600 Art. 16 c iii). */
 export const DISPOSALS = ["holding", "waiver", "returning", "instructions"] as const;
 export type Disposal = (typeof DISPOSALS)[number];
+/** What became of money paid abroad on a file cancelled (types.ts Shipment.paidOutcome). */
+export type PaidOutcome = { kind: "refunded"; on: string; amount: number } | { kind: "importBy"; on: string };
 /** A collection's document the collecting bank didn't receive as its instruction lists it: missing, or other than listed
  * (URC 522 Art. 12(a)). */
 export const SHORTS = ["missing", "other"] as const;

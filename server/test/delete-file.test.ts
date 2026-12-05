@@ -98,6 +98,13 @@ describe("deleting a file, in the rules", () => {
     const answered = structuredClone(st);
     file(answered, id).order = { org: "ningbo", answer: "accepted", at: AT, by: "p-chen" };
     expect(closeDeletes(answered, file(answered, id), imp)).toBe(false);
+    // the advance it paid abroad comes back, or the goods follow by the contract's date: cancelled only saying which
+    // (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09)
+    file(answered, id).advanceSent = { on: AT, at: AT, by: imp.person };
+    expect(() => COMMANDS.cancelShipment(answered, imp, id, "Order fell through")).toThrow(expect.objectContaining({ code: "paid_abroad" }));
+    COMMANDS.cancelShipment(answered, imp, id, "Order fell through", { kind: "refunded", on: "2026-10-05", amount: 12000 });
+    expect(file(answered, id).paidOutcome).toMatchObject({ kind: "refunded", on: "2026-10-05", amount: 12000 });
+    expect(file(answered, id).events.some((e) => /^Оплата за товары ушла за рубеж: платеж возвращен .+ \(173-ФЗ ст\. 19 ч\. 1 п\. 2\)$/.test(e.action.ru ?? ""))).toBe(true);
     // a file the supplier has sent into: the seeded SF-26-0418 (Jebel Ali's documents in it) closes by being cancelled
     expect(closeDeletes(st, file(st, "SF-26-0418"), imp)).toBe(false);
     // never one already cancelled, nor anyone but who changes the file

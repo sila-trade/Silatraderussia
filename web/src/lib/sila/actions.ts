@@ -41,7 +41,8 @@ import { DUTY_BASIS, RETURNED } from "./exemptions";
 import { checkLabel } from "./monitoring";
 import { endingOf, type Recorded, recordable } from "./ending";
 import { originalsFor, originalsOwed, originalsSentBy, originalsWhat, certsToBank, sentSet } from "./originals";
-import type { Request, DutyBasis, AgencyPath, BankActKind, Financing, BankSet, BlForm, ClearanceBy, Disposal, DdCheck, DdKey, KybGiven, BlKind, ChecklistItem, Doc, DocFile, DocType, Ebl, EblElsewhere, EblStep, Goods, Org, KybCheck, KybKey, Line, Measure, Message, Mode, Notice, OtherPlatformParty, Outcome, Question, PaperFinding, Payment, Person, RegChange, Rule, SanctionMatch, Shipment, State, Verification, Ws, Collection, CollectionInstruction, Short, UnpaidInstruction, OrderTerms } from "./types";
+import { paidAbroad } from "./money";
+import type { PaidOutcome, Request, DutyBasis, AgencyPath, BankActKind, Financing, BankSet, BlForm, ClearanceBy, Disposal, DdCheck, DdKey, KybGiven, BlKind, ChecklistItem, Doc, DocFile, DocType, Ebl, EblElsewhere, EblStep, Goods, Org, KybCheck, KybKey, Line, Measure, Message, Mode, Notice, OtherPlatformParty, Outcome, Question, PaperFinding, Payment, Person, RegChange, Rule, SanctionMatch, Shipment, State, Verification, Ws, Collection, CollectionInstruction, Short, UnpaidInstruction, OrderTerms } from "./types";
 import { fileLine, fileTitle, readyTitle } from "./titles";
 import { countOf, counted, fragment, isMessage, type Msg, msg, type Ref, type RefOf, renderBi, type Words, wordsOf, edged } from "./msg";
 import { flagsFor } from "./open";
@@ -3038,7 +3039,7 @@ export function declineRequest(st: State, a: Actor, shipId: string, reason: stri
 }
 
 /** Cancelling a file (opened by mistake, the order fell through): its links stop working and everyone is told. */
-export function cancelShipment(st: State, a: Actor, shipId: string, reason: string) {
+export function cancelShipment(st: State, a: Actor, shipId: string, reason: string, paid?: PaidOutcome) {
   const s = ship(st, shipId);
   needAmend(st, s, a);
   // goods that have arrived are cleared, sent back or given up to customs under its rules: calling the deal off doesn't
@@ -3058,6 +3059,14 @@ export function cancelShipment(st: State, a: Actor, shipId: string, reason: stri
   const k = creditOf(st, s), issuer = k ? st.docs[k.doc]?.submittedBy ?? "" : "";
   need(!s.creditCancel || !!s.creditCancel.outcome, "cancelling", `The cancellation of letter of credit ${k?.ref ?? ""} is with ${orgName(st, issuer).en}: the file closes once it records it`, `Аннулирование аккредитива ${k?.ref ?? ""} рассматривает ${ruOf(orgName(st, issuer))}: досье закроется, когда банк отметит аннулирование`);
   need(reason.trim(), "no_reason", "Say why the file is cancelled", "Укажите причину отмены досье");
+  // money gone abroad for goods not imported comes back, or the goods follow by the contract's date: which, on record
+  // (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09)
+  if (paidAbroad(s)) {
+    const asked = renderBi(msg("cancel.paidAbroad")), ok = paid && (paid.kind === "importBy" || paid.amount > 0);
+    need(ok, "paid_abroad", asked.en, ruOf(asked));
+    s.paidOutcome = { ...paid!, at: now(), by: a.person };
+    addEvent(s, now(), renderBi(msg("history.paidOutcome", { kind: { key: paid!.kind }, on: { date: paid!.on }, amount: { money: paid!.kind === "refunded" ? paid!.amount : undefined, currency: s.currency } })), nameOf(st, a), "banks");
+  }
   const why = { en: reason.trim() };
   // a credit its bank issued stands until it is cancelled with its beneficiary's agreement (UCP 600 Art. 10(a)): the
   // file's cancellation asks the bank to cancel it, and the file closes once the bank records it cancelled

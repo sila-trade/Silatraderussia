@@ -15,7 +15,7 @@ import { commercialSet, seesDoc, usersOf } from "./view";
 import type { ChecklistItem, Doc, DocType, Shipment, State } from "./types";
 import { fileTitle } from "./titles";
 import { brokerAwaited, brokerLeft, clearanceNaming, clearanceOf, clearanceParty, namedBroker, orderAnswer, orderChange } from "./stage";
-import { amendmentOf, amendmentState, cancelOutcome, creditCancelled, holdingBank } from "./money";
+import { amendmentOf, amendmentState, cancelOutcome, creditCancelled, holdingBank, paidAbroad } from "./money";
 
 // What the importer's (and its broker's) view of a file says (file-view.tsx), as functions of the file and of who reads
 // it: the screen lays these out and composes none of its own (the owner, 5 November). The walks call them at every step
@@ -232,7 +232,8 @@ export function closeOf(st: State, s: Shipment, a: Actor) {
   const goods = !deletes && !bank && bankKeepsGoods(st, s) ? holdingBank(s) : undefined;
   const live = !deletes && !bank && !goods ? eblLive(st, s) : undefined;
   const credit = !deletes && !bank && !goods && creditStands(st, s) ? creditOf(st, s) : undefined;
-  return { deletes, bank, goods, holder: eblHolderOf(live), credit, byImporter: a.org === s.importer };
+  // (money gone abroad: what became of it is said as the file is cancelled, QA CF-09)
+  return { deletes, bank, goods, holder: eblHolderOf(live), credit, byImporter: a.org === s.importer, paid: !deletes && paidAbroad(s) };
 }
 export function closeWords(st: State, s: Shipment, a: Actor) {
   const c = closeOf(st, s, a), k = c.credit, seller = short(st, s.exporter, b("the supplier", "поставщик"));

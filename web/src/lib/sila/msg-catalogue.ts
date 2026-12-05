@@ -1232,6 +1232,7 @@ export const MESSAGES = {
   "audit.answerOrderChange.2": { en: "Declined the change to the order on {id}", ru: "Изменение заказа по досье {id} отклонено", p: { id: "code" } },
   "audit.withdrawOrderChange.1": { en: "Withdrew the change to the order on {id}", ru: "Изменение заказа по досье {id} отозвано", p: { id: "code" } },
   "audit.declineRequest.1": { en: "Declined {what} on {id}", ru: "Отклонено по досье {id}: {what}", p: { what: "text", id: "code" }, moved: true },
+  "history.paidOutcome": { en: "Paid abroad for the goods: {kind, select, refunded {the payment came back on {on}, {amount}} other {the goods are to be imported under the contract by {on}}} (173-FZ art. 19(1)(2))", ru: "Оплата за товары ушла за рубеж: {kind, select, refunded {платеж возвращен {on}, {amount}} other {товары будут ввезены по контракту до {on}}} (173-ФЗ ст. 19 ч. 1 п. 2)", p: { kind: "key", on: "date", amount: "money" } },
   "history.cancelShipment.1": { en: "Cancellation of {credit} {ref} asked of {issuer}: {why}", ru: "У банка-эмитента {issuer} запрошено аннулирование: {credit} {ref}. Причина: {why}", p: { ref: "code", issuer: "org", why: "text", credit: "docType" }, moved: true },
   "audit.cancelShipment.1": { en: "Asked for the cancellation of {credit} {ref} on {id}", ru: "Запрошено аннулирование по досье {id}: {credit} {ref}", p: { ref: "code", id: "code", credit: "docType" } },
   "history.closeFile.1": { en: "File cancelled: {why}", ru: "Досье отменено: {why}", p: { why: "text" }, moved: true },
@@ -2909,6 +2910,7 @@ export const MESSAGES = {
   "link.questionByWords.1": { en: "Asked by the {n}:", ru: "Вопрос ({n}):", p: { n: "text" }, moved: true },
 
   // ---------------------------------------------------------------- file-words.ts, more as it says each
+  "cancel.paidAbroad": { en: "Money has gone abroad for these goods: say whether it came back (the day and the amount) or the goods are still to be imported under the contract, and by when (173-FZ art. 19(1)(2))", ru: "За эти товары деньги ушли за рубеж: укажите, вернулся ли платеж (дату и сумму) или товары еще будут ввезены по контракту — и до какой даты (173-ФЗ ст. 19 ч. 1 п. 2)" },
   "fileWords.closeWords.5": { en: "{holder, select, yes {{holder2} holds} other {You hold}} this file's eBL. It is title to the goods already on board, and cancelling the sale doesn't end it. The file can be closed once the eBL ends: surrendered to the line for the goods, or replaced by paper originals from the line. Until then, tell the other side by message that the sale is off.", ru: "{holder, select, yes {Электронный коносамент этого досье находится у {holder2}} other {Электронный коносамент этого досье находится у вас}}. Он удостоверяет права на груз, уже погруженный на борт, и отмена сделки их не прекращает. Досье можно закрыть, когда электронный коносамент прекратит действие: будет сдан линии для получения товаров или заменен бумажными оригиналами от линии. До этого сообщите другой стороне через сообщения, что сделка отменена.", p: { holder: "key", holder2: "text" }, moved: true },
 
   // ---------------------------------------------------------------- bank.ts, more as it says each

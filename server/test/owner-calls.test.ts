@@ -103,7 +103,7 @@ describe("a set presented to the importer's bank, and the bank's own record of i
     expect(nextActs(file(), sets().find((x) => x.id === id)!)).toEqual(["complying", "discrepant"]);
     // the parties read by when it examines them: the fifth banking day after receipt (UCP 600 Art. 14(b); QA CF-02)
     const by = examineBy(sets().find((x) => x.id === id)!)!;
-    expect(st.notices.find((n) => n.org === "jebel" && n.body.ru.includes("Банк проверяет их"))?.body.ru).toContain(`до ${fmtDate(by, "ru")} — в течение пяти банковских дней`);
+    expect(st.notices.find((n) => n.org === "jebel" && n.body.ru?.includes("Банк проверяет их"))?.body.ru).toContain(`до ${fmtDate(by, "ru")} — в течение пяти банковских дней`);
     expect(() => COMMANDS.recordBankAct(st, imp, FILE, id, "complying", "NBK-1")).toThrow(expect.objectContaining({ code: "not_the_bank" }));
     expect(() => COMMANDS.recordBankAct(st, desk, FILE, id, "released", "NBK-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     expect(() => COMMANDS.recordBankAct(st, desk, FILE, id, "discrepant", "NBK-1")).toThrow(expect.objectContaining({ code: "no_discrepancies" }));
