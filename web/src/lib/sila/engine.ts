@@ -1637,12 +1637,15 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
     const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map((c) => c.replace(/[\s-]/g, "")).filter((c) => /^[A-Z]/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));
-    if (awb || badFlight || badPlates.length || boxes.length) {
+    // (a rail note's wagons: eight digits each; needs source: the wagon number's check digit, QA DCT-09)
+    const badWagons = tr.type === "CIM" ? (listed ?? "").split(/[,;\n]+/).map((x) => x.replace(/[\s-]/g, "")).filter((x) => /^\d+$/.test(x) && x.length !== 8) : [];
+    if (awb || badFlight || badPlates.length || badWagons.length || boxes.length) {
       const name = docOn(s, tr.type, "short");
       const bad = [...(badAwb ? [fragment(msg("engine.runChecks.3", { number: { text: docRef(name, tr.number) }, slice: { code: `${Number(serial.slice(0, 7)) % 7}` } }))] : []),
         ...(shortAwb ? [renderBi(msg("engine.awbDigits", { number: { text: docRef(name, tr.number) }, n: { code: `${awb.length}` } }))] : []),
         ...(badFlight ? [renderBi(msg("engine.flightForm", { craft: { text: modeTerms("air").journey }, f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
         ...badPlates.map((p) => renderBi(msg("engine.plateForm", { p: { code: p.trim() }, v: { text: name, noun: true } }))),
+        ...badWagons.map((w) => renderBi(msg("engine.wagonForm", { w: { code: w }, v: { text: name, noun: true } }))),
         ...badBoxes.map((c) => containerForm(c) ? renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } }))
           : renderBi(msg("engine.containerForm", { c: { code: c }, v: { text: name, noun: true } })))];
       checks.push({ key: "references", label: b("Transport references are well formed", "Транспортные номера имеют правильный формат"), state: bad.length ? "warn" : "pass",

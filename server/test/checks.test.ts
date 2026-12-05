@@ -519,11 +519,13 @@ describe("a transport document's references, by their own check digits", () => {
     const s = () => st.shipments.find((x) => x.id === id)!;
     const cim = s().checklist.find((i) => i.type === "CIM")!;
     FORM.submitDocument(st, supplier, id, cim.key, { name: "CIM.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
-      { number: "SMGS-26-0047713", consignee: "gorizont", container: "PELA2647118, PELU264711, MSKU12345678, 95012345, TGHU 812044-2" });
+      { number: "SMGS-26-0047713", consignee: "gorizont", container: "PELA2647118, PELU264711, MSKU12345678, 95012345, 9501234, TGHU 812044-2" });
     const refs = runChecks(st, s()).find((c) => c.key === "references");
     expect(refs).toMatchObject({ state: "warn" });
     for (const c of ["PELA2647118", "PELU264711", "MSKU12345678"]) expect(refs!.detail.en).toMatch(new RegExp(`container ${c} on the rail consignment note isn't an ISO 6346 number`, "i"));
     expect(refs!.detail.en).not.toContain("95012345");
+    // a wagon's number of other than eight digits is said (QA DCT-09)
+    expect(refs!.detail.en).toMatch(/wagon 9501234 on the rail consignment note isn't eight digits/i);
     expect(refs!.detail.en).not.toContain("TGHU8120442");
     // by road (QA DCT-05): the tractor's and the trailer's plates apart, each a registration number, and the day of loading
     const road = COMMANDS.createShipment(st, importer, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] }) as string;
