@@ -971,6 +971,8 @@ export const MESSAGES = {
 "lead.planOf.700": { en: "Add the {doc} from {givenBy}", ru: "Добавьте документ «{doc}» (выдает {givenBy})", p: { doc: "docType", givenBy: "text" }, moved: true },
   // (a certificate or declaration of conformity asked by the technical regulations' list rows: only where the goods are the
   // products a row names, which the importer answers row by row on its documents, engine.ts rowsAsking)
+  "filing.dutyUnweighed": { en: "Not worked out per item: the freight is shared by gross weight, and {gaps} isn't given", ru: "По товарам не рассчитана: фрахт распределяется по весу брутто, а {gaps} не указан", p: { gaps: "text" },
+    note: "The duty estimate where an item has no gross weight to share the freight by (ТК ЕАЭС ст. 40; Решение Коллегии ЕЭК № 83)." },
   "filing.dutyAtLeast": { en: "At least {duty}: Sila can't work out the specific part of a line's rate", ru: "Не менее {duty}: специфическую составляющую ставки по позиции Sila рассчитать не может", p: { duty: "code" } },
   "lead.planOf.listedRows": { en: "It is needed only where the goods are the products a list row names: on the Documents tab, say which rows they aren't.", ru: "Документ нужен, только если товары относятся к продукции, названной в позиции перечня: на вкладке «Документы» укажите позиции, к которым они не относятся." },
   "lead.planOf.702": { en: "{part2} gives it once the goods have arrived. Collect it there and add it as you received it.", ru: "{part2} выдает его после прибытия товаров. Получите его там и добавьте в том виде, в каком получили.", p: { part2: "text" }, moved: true },

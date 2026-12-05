@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { runChecks, samePlace } from "@core/engine";
-import { filingDocs } from "@core/filing";
+import { dutySaid, filingDocs, lineValues, sheetDuty } from "@core/filing";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -149,6 +149,27 @@ describe("the value customs charges duty on", () => {
     expect(valueUplift(v)).toBeCloseTo(31845 / 30000, 4);
     // the filing package carries the documents the value rests on, the insurance certificate among them
     expect(filingDocs(st, file(id)).map((d) => d.type)).toEqual(expect.arrayContaining(["FREIGHT", "INSCERT"]));
+  });
+
+  it("each item's: the freight shared by gross weight, the insurance by price; no item's value while one states no gross weight (DT-02)", () => {
+    // (FOB Ningbo: lamps USD 20,000 at 600 kg, steel structures USD 5,000 at 9,400 kg; freight USD 3,000, insurance USD 100)
+    setRates({ USD: 83.0415 }, { date: "2026-10-04", source: "Bank of Russia" });
+    const id = take(COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "FOB Ningbo",
+      codes: ["9405420039", "7308909809"], share: false, broker: "tpartner", payment: "open" }) as string);
+    const line = (hs: string, desc: string, value: number, grossKg: number) => ({ desc: { en: desc }, hs, qty: 1, unit: "set", unitPrice: value, value, netKg: grossKg - 50, grossKg, packages: 10, origin: "CN" });
+    const lines = [line("9405420039", "LED ceiling panels 600x600, 40 W", 20000, 600), line("7308909809", "Steel structures", 5000, 9400)];
+    FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, { name: "inv.pdf", size: 1000, sha256: "a".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", incoterm: "FOB Ningbo", total: 25000, lines });
+    FORM.submitDocument(st, imp, id, item(id, "FREIGHT")!.key, { name: "freight.pdf", size: 1000, sha256: "d".repeat(64) }, "member", undefined, { number: "FW-9", currency: "USD", total: 3000 });
+    FORM.addDocument(st, imp, id, "INSCERT", { name: "ins.pdf", size: 1000, sha256: "e".repeat(64) }, { number: "IC-3", currency: "USD", premium: 100 });
+    const [lamps, steel] = lineValues(st, file(id))!;
+    expect(lamps).toBeCloseTo(1_682_420.79, 1);
+    expect(steel).toBeCloseTo(651_045.36, 1);
+    expect(sheetDuty(st, file(id)).each.map((x) => Math.round(x.valueRub * 100) / 100)).toEqual([1_682_420.79, 651_045.36]);
+    // the second line's gross weight missing: no item's value, and the duty says why
+    for (const l of [st.docs[item(id, "INV")!.doc!].lines![1], file(id).lines[1]]) l.grossKg = 0;
+    expect(lineValues(st, file(id))).toBeUndefined();
+    expect(sheetDuty(st, file(id))).toMatchObject({ rated: false, unweighed: true });
+    expect(dutySaid(st, file(id), { L: (b) => b.ru ?? b.en, tx: (en, ru) => ru ?? en, lang: "ru" })).toBe("По товарам не рассчитана: фрахт распределяется по весу брутто, а вес брутто по позиции 2 не указан");
   });
 
   it("under CFR the freight is in the price; under CIF the insurance too", () => {

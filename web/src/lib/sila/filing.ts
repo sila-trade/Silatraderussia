@@ -12,7 +12,7 @@ import { COUNTS, kgPer, unitKey } from "./units";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
 import { dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
-import { customsValue, type ValuePart, valueRestsOn, valueUplift } from "./value";
+import { customsValue, itemValues, type ValuePart, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { docIn, fromQuestion, rowDoc, rowDocId } from "./rows";
 
@@ -102,9 +102,22 @@ export function sheetDuty(st: State, s: Shipment) {
   // review of the road shipment, 30 November)
   const lines = inv?.lines?.length ? goodsLines(st, s) : [], packed = packedLines(st, s, lines).lines;
   const weighed = lines.map((l, i) => (l.netKg || !packed[i]?.netKg ? l : { ...l, netKg: packed[i].netKg }));
-  const est = dutyEstimate(weighed, { currency: inv?.currency?.trim().toUpperCase() || s.currency }, valueUplift(customsValue(st, s)), free,
-    makers(st, s), share);
-  return est;
+  // (each item on its own customs value, the carriage shared by gross weight: none while an item's gross weight is
+  // missing, and the estimate waits for it, DT-02)
+  const values = lineValues(st, s), cur = inv?.currency?.trim().toUpperCase() || s.currency;
+  const est = dutyEstimate(weighed, { currency: cur }, values ?? valueUplift(customsValue(st, s)), free, makers(st, s), share);
+  return values || !lines.length ? { ...est, unweighed: false } : { ...est, rated: false, unweighed: true };
+}
+
+/**
+ * Each goods line's customs value in roubles, as the declaration declares it (value.ts itemValues: the carriage by the
+ * line's gross weight as filing.ts packedLines reads it, the insurance by its price); none while a line's gross weight is
+ * missing and there is carriage to share.
+ */
+export function lineValues(st: State, s: Shipment): number[] | undefined {
+  const inv = docOf(st, s, "INV"), lines = inv?.lines?.length ? goodsLines(st, s) : [], packed = packedLines(st, s, lines).lines;
+  const cur = inv?.currency?.trim().toUpperCase() || s.currency;
+  return itemValues(customsValue(st, s), lines.map((l, i) => ({ rub: toRub(l.value, l.currency ?? cur), grossKg: packed[i]?.grossKg })));
 }
 
 /** The bases under which the lines they cover pay no import VAT: process equipment (НК РФ ст. 150 п. 7), humanitarian and
@@ -142,6 +155,11 @@ export const ownDuty = (st: State, s: Shipment, w: Words): string | undefined =>
 export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | undefined {
   const est = sheetDuty(st, s);
   if (!est.each.length) return undefined;
+  // (the freight is shared by gross weight: an item without one has no customs value of its own yet, DT-02)
+  if (est.unweighed) {
+    const lines = goodsLines(st, s), gaps = packedLines(st, s, lines).lines.flatMap((p, i): DeclarationGap[] => ((p.grossKg ?? 0) > 0 ? [] : [{ field: "grossKg", line: i + 1 }]));
+    return inLang(tx, msg("filing.dutyUnweighed", { gaps: { text: gapsSaid(gaps, lines.length) } }));
+  }
   // a body's duty exemption for the shipment: none on the lines it covers (customs applies it on the declaration); goods
   // returned after repair, the duty on the value the repair added
   // (the process equipment's exemption is from VAT, not duty: the duty is said as for any file, sheetVat)

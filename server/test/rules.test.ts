@@ -9,7 +9,7 @@ import { blComplete, originClaim, recheck } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { currencies, dutyEstimate, hasRate, setRates, toRub } from "@core/tariff";
 import { valuationOf } from "@core/valuation";
-import { cifUplift, signalsOf } from "@core/signals";
+import { cifUplift, signalsOf, weighedLines } from "@core/signals";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { scenarioState } from "../src/core/fixtures";
 
@@ -77,7 +77,9 @@ describe("a value against Russia's imports of the same product", () => {
     const s = st.shipments.find((x) => x.id === "SF-26-0377")!;
     const inv = st.docs[s.checklist.find((i) => i.type === "INV")!.doc!];
     // on CFR terms the price carries the freight already
-    expect(cifUplift(st, s)).toBeCloseTo(1, 2);
+    // (each line's own: the freight is shared by gross weight, so the file's is the lines' mean by value, DT-02)
+    const mean = () => { const up = cifUplift(st, s)!, ls = weighedLines(st, s); return up.reduce((a, u, i) => a + u * ls[i].value, 0) / ls.reduce((a, l) => a + l.value, 0); };
+    expect(mean()).toBeCloseTo(1, 2);
     inv.incoterm = "FOB Ningbo";
     for (const id of s.docs) if (st.docs[id]?.type === "FREIGHT") delete st.docs[id];
     s.docs = s.docs.filter((id) => st.docs[id]);
@@ -87,7 +89,7 @@ describe("a value against Russia's imports of the same product", () => {
     const amount = inv.total ?? (inv.lines ?? []).reduce((n, l) => n + l.value, 0);
     st.docs["D-FREIGHT-T"] = { ...inv, id: "D-FREIGHT-T", type: "FREIGHT", total: amount / 4, lines: undefined, incoterm: undefined } as never;
     s.docs.push("D-FREIGHT-T");
-    expect(cifUplift(st, s)).toBeCloseTo(1.25, 2);
+    expect(mean()).toBeCloseTo(1.25, 2);
   });
 });
 

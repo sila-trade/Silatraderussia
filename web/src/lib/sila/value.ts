@@ -90,8 +90,22 @@ export function customsValue(st: Pick<State, "docs"> & Partial<Pick<State, "pape
     ...(termsOf(rule)?.sellerClears ? { dutyInPrice: true as const } : {}), ...(afterImport ? { afterImport } : {}) };
 }
 
-/** How much the freight and insurance add to the invoice's value: what each line's duty is multiplied by, apportioned by value. */
+/** How much the freight and insurance add to the invoice's value, the file's whole: its customs value over its price. */
 export const valueUplift = (v: CustomsValue) => (v.invoice && v.invoice.rub > 0 ? v.rub / v.invoice.rub : 1);
+
+/**
+ * Each item's customs value in roubles (ТК ЕАЭС ст. 40 п. 1 пп. 4–6; Решение Коллегии ЕЭК от 22.05.2018 № 83, п. 1): its
+ * price, with its share of the carriage (the freight, with the loading, unloading and transshipment it pays) by its gross
+ * weight, and of the insurance and the rest (what a D-term price shows after import, taken off) by its price. `items`:
+ * each item's price in roubles and gross weight, in the declaration's order. None while there is carriage to share and an
+ * item states no gross weight: Sila never shares it by price instead (the declaration's gap is that weight).
+ */
+export function itemValues(v: CustomsValue, items: readonly { rub: number; grossKg?: number }[]): number[] | undefined {
+  const carriage = v.freight.rub, price = v.invoice?.rub ?? 0, rest = v.rub - carriage - price;
+  if (carriage > 0 && items.some((x) => !((x.grossKg ?? 0) > 0))) return undefined;
+  const weight = items.reduce((a, x) => a + (x.grossKg ?? 0), 0);
+  return items.map((x) => x.rub * (price > 0 ? (price + rest) / price : 1) + (carriage > 0 ? (carriage * (x.grossKg ?? 0)) / weight : 0));
+}
 
 /**
  * The documents the customs value rests on beyond the invoice: the freight invoice and the insurance certificate, where
