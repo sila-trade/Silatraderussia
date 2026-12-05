@@ -1233,6 +1233,8 @@ export type Mandate = {
  */
 export type Asked = { id: string; importer: string; exporter: string; goods: Bi; mode: Mode; multimodal?: true; post: string; eta?: string; askedAt?: string;
   etd?: string; origin?: Shipment["origin"]; incoterm?: string; termsPlace?: Bi; lines?: { hs: string; desc: Bi }[]; docs?: { owner: string; items: Bi[]; who?: Bi }[]; customs?: boolean;
+  /** a bar on the goods, in the failed check's own words (a ban, an embargo; Check.bars): the broker reads it before it answers */
+  bar?: Bi;
   /** the importer sends the documents on itself (no autoRelease): they reach the broker as it does, not on accepting */
   sentOn?: true };
 

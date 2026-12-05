@@ -37,6 +37,8 @@ export const appointmentAskedWords = (from: string): Bi => renderBi(msg("request
 const reached = (iso: string, today: string) => homeDay(iso) <= today;
 const arrivalWords = (eta: string, today: string): Bi => (reached(eta, today) ? fragment(msg("requests.arrivalWords.1", { eta: { date: eta } })) : fragment(msg("requests.arrivalWords.2", { eta: { date: eta } })));
 
+/** A shipment's line, with the bar on its goods where a check states one (types.ts Asked.bar). */
+export const barred = (line: Bi, x: Pick<Asked, "bar">): Bi => (x.bar ? b(`${line.en} · ${x.bar.en}`, `${ruOf(line)} · ${ruOf(x.bar)}`) : line);
 /** A shipment asked of the broker, in one line: the client (where `client`), the supplier, the post, the arrival.
  * `today`: the Moscow day. */
 export function askedLine(st: Pick<State, "orgs">, x: Asked, client: boolean, today = homeDay(clock())): Bi {
@@ -72,9 +74,9 @@ export const unreadLabel = (n: number): Bi => renderBi(msg("label.newMessages", 
 export const appointmentAskWords = (st: Pick<State, "orgs">, importer: string): Bi => { const n = short(st, importer); return fragment(msg("requests.appointmentAskWords.1", { n: { text: n } })); };
 export const askedFilesWords = (files: { id: string }[]): Bi => (files.length === 1 ? renderBi(msg("docWords.mandateForWords.1", { shipment: { code: `${files[0].id}` } })) : files.length ? b(`${countOf("shipment", files.length).en}`, `${ruOf(countOf("shipment", files.length))}`) : b("No shipment yet", "Поставок пока нет"));
 /** Under a shipment a client asked the brokerage to clear, on its desk: the goods, and when they arrive (or arrived). */
-export const askedDeskLine = (x: Pick<Asked, "goods" | "eta">, today = homeDay(clock())): Bi => {
+export const askedDeskLine = (x: Pick<Asked, "goods" | "eta" | "bar">, today = homeDay(clock())): Bi => {
   const at = x.eta ? arrivalWords(x.eta, today) : b("arrival not known yet", "дата прибытия пока неизвестна");
-  return fragment(msg("requests.askedDeskLine.1", { goods: { text: x.goods }, at: { text: at } }));
+  return barred(fragment(msg("requests.askedDeskLine.1", { goods: { text: x.goods }, at: { text: at } })), x);
 };
 export const clearAskWords = (st: Pick<State, "orgs">, x: { importer: string; id: string }): Bi => { const n = short(st, x.importer); return fragment(msg("requests.clearAskWords.1", { n: { text: n }, id: { code: `${x.id}` } })); };
 export const inviteSentWords = (name: string): Bi => renderBi(msg("requests.inviteSentWords.1", { same: { code: `${name}` } }));
