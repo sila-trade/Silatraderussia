@@ -47,6 +47,8 @@
         "goods": "recorded",
         "goodsWhole": "recorded",
         "category": "recorded",
+        "kinds": "recorded",
+        "purpose": "recorded",
         "mode": "recorded",
         "origin": "recorded",
         "stepOrder": "recorded",

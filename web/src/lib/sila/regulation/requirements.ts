@@ -1,7 +1,7 @@
 import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
-import type { DocType, Goods, Milestone, Mode, RuleOwner } from "../types";
+import { type DocType, type Goods, type Milestone, type Mode, PURPOSES, type Purpose, type RuleOwner } from "../types";
 import { ALCOHOL, ALCOHOL_MARKED, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, MEDICINES, PET_FOOD_RETAIL, ROAD_VEHICLES, VEHICLES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
@@ -92,6 +92,8 @@ const R = (id: string, body: BodyId, when: Trigger, kind: Requirement["kind"], w
 // (the product speaks Russian: a requirement's words are Russian, its English the same words for Sila's own logs)
 const ru = (en: string, rus: string): Bi => ({ en: spellOut(en), ru: rus });
 
+/** The goods Decision No. 130's point 5 asks proof of conformity of, said to be imported for one of these purposes (point 6). */
+const forPurpose = (p: readonly Purpose[]): Trigger => ({ all: [{ any: [{ listed: "certificate" }, { listed: "declaration" }] }, { not: { hs: ROAD_VEHICLES } }, { purpose: p }] });
 const tk = (...a: string[]) => cite("eaeu-customs-code", ...a);
 /** the veterinary list and the Regulation on veterinary control (Решение КТС № 317): its points are named in the words */
 const vet317 = cite("cu-317-2010");
@@ -196,16 +198,48 @@ export const REQUIREMENTS: Requirement[] = [
   // (by the lists' rows that name the goods' code and that still stand for them: a certificate where any of them asks
   // one, a declaration where only declarations are asked, one document for every regulation the goods come under;
   // a row the declarant says its goods aren't the products of asks nothing, tariff.ts tariffLines)
-  R("conformity-certificate", "ru-rsa", { all: [{ listed: "certificate" }, { not: { hs: ROAD_VEHICLES } }] }, "document", ru("A certificate of conformity to the EAEU's technical regulations, in the unified register, valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
+  R("conformity-certificate", "ru-rsa", { all: [{ listed: "certificate" }, { not: { hs: ROAD_VEHICLES } }, { not: { purpose: PURPOSES } }] }, "document", ru("A certificate of conformity to the EAEU's technical regulations, in the unified register, valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
     "Сертификат соответствия техническим регламентам ЕАЭС, внесенный в единый реестр и действующий на дату регистрации декларации на товары (п. 2, 4, 9 Порядка)"),
     "with-documents", [...conformity("A1-2", "A1-4", "A1-9"), ...techLaw("29")], "secondary", { doc: "COC", by: "importer",
       unmet: { what: ru("The goods are not released for home use", "Товары не выпускаются для внутреннего потребления"), cite: conformity("A1-5") },
       ask: { rule: "G-COC", owner: "importer", due: "before_declaration", goods: ["regulated", "radio"], note: ru("Issued by an accredited certification body to an applicant registered in the EAEU", "Выдается аккредитованным органом по сертификации заявителю, зарегистрированному в ЕАЭС") } }),
-  R("conformity-declaration", "ru-rsa", { all: [{ listed: "declaration" }, { not: { listed: "certificate" } }, { not: { hs: ROAD_VEHICLES } }] }, "document", ru("A declaration of conformity to the EAEU's technical regulations, registered in the unified register and valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
+  R("conformity-declaration", "ru-rsa", { all: [{ listed: "declaration" }, { not: { listed: "certificate" } }, { not: { hs: ROAD_VEHICLES } }, { not: { purpose: PURPOSES } }] }, "document", ru("A declaration of conformity to the EAEU's technical regulations, registered in the unified register and valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
     "Декларация о соответствии техническим регламентам ЕАЭС, зарегистрированная в едином реестре и действующая на дату регистрации декларации на товары (п. 2, 4, 9 Порядка)"),
     "with-documents", [...conformity("A1-2", "A1-4", "A1-9"), ...techLaw("29")], "secondary", { doc: "DOCONF", by: "importer",
       unmet: { what: ru("The goods are not released for home use", "Товары не выпускаются для внутреннего потребления"), cite: conformity("A1-5") },
       ask: { rule: "G-DOCONF", owner: "importer", due: "before_declaration", goods: ["regulated", "food"], note: ru("The applicant registered in the EAEU registers it on test reports", "Регистрирует заявитель, зарегистрированный в ЕАЭС, на основании протоколов испытаний") } }),
+  // (the Procedure's point 6 lifts the proof of conformity for what the goods are imported for: the importer says it
+  // (the file's purpose), the certificate and the declaration above are then not asked, and point 7's notification of
+  // the declarant stands in their place, with the paper each subpoint names beside it; the form of the notification, the
+  // Procedure's annex, isn't in the corpus)
+  R("purpose-notice", "ru-rsa", forPurpose(PURPOSES), "document", ru("The declarant's notification that the goods are used for the needs and purposes of subpoints «а» to «л» of point 6: an electronic document with an electronic signature, or a paper one signed and sealed by the declarant, in the form of the Procedure's annex (point 7)",
+    "Уведомление декларанта о использовании продукции для нужд и целей, указанных в подпунктах «а» – «л» пункта 6: электронный документ, заверенный электронной подписью, или бумажный документ по форме согласно приложению, заверенный подписью и печатью декларанта (п. 7 Порядка)"),
+    "with-documents", conformity("A1-6", "A1-7"), "text", { doc: "DECLNOTICE", by: "importer",
+      ask: { rule: "G-PURPOSE-NOTICE", owner: "importer", due: "before_declaration", note: ru("The declarant's notification of what the goods are used for, in the form of the Procedure's annex", "Уведомление декларанта о том, для чего используются товары, по форме приложения к Порядку") } }),
+  R("purpose-tests", "ru-rsa", forPurpose(["tests"]), "document", ru("Samples brought in for research, tests and measurements: the declarant holds a contract with, or a letter of, the conformity assessment body (a certification body or a testing laboratory) confirming the number of samples needed (point 6, «а»)",
+    "Образцы (пробы) для проведения исследований (испытаний) и измерений: у декларанта договор с органом по оценке соответствия (органом по сертификации или испытательной лабораторией) или письмо такого органа, подтверждающие необходимое количество образцов (пп. «а» п. 6)"),
+    "with-documents", conformity("A1-6"), "text", { doc: "PURPBASIS", by: "importer",
+      ask: { rule: "G-PURPOSE-BASIS", owner: "importer", due: "before_declaration", note: ru("The contract with, or the letter of, the conformity assessment body that confirms the number of samples", "Договор с органом по оценке соответствия или письмо этого органа, подтверждающие количество образцов") } }),
+  R("purpose-calibration", "ru-rsa", forPurpose(["calibration"]), "document", ru("Samples brought in for interlaboratory comparison tests, verification or calibration of measuring instruments: the declarant holds the contract for them, confirming the number of samples needed (point 6, «б»)",
+    "Образцы (пробы) для межлабораторных сравнительных испытаний, поверки или калибровки средств измерений, сличения эталонов: у декларанта договор об их проведении, подтверждающий необходимое количество образцов (пп. «б» п. 6)"),
+    "with-documents", conformity("A1-6"), "text", { doc: "PURPBASIS", by: "importer",
+      ask: { rule: "G-PURPOSE-BASIS", owner: "importer", due: "before_declaration", note: ru("The contract for the comparison tests, verification or calibration, which confirms the number of samples", "Договор о проведении сравнительных испытаний, поверки или калибровки, подтверждающий количество образцов") } }),
+  R("purpose-deal", "ru-rsa", forPurpose(["research", "promo", "components", "single"]), "document", ru("Samples for research and development, souvenirs and advertising material, components for the declarant's own production, a single item for its own needs: in the quantity the deal sets, the declarant holds the document that confirms the deal, or without a deal, the right to own, use or dispose of them (point 6, «в», «г», «е», «л»)",
+    "Образцы для научно-исследовательских и опытно-конструкторских работ, сувениры и рекламные материалы, комплектующие для собственного производства, единичный экземпляр: в количестве, предусмотренном сделкой, при наличии у декларанта документа о сделке, а без сделки — документа о праве владения, пользования или распоряжения ими (пп. «в», «г», «е», «л» п. 6)"),
+    "with-documents", conformity("A1-6"), "text", { doc: "PURPBASIS", by: "importer",
+      ask: { rule: "G-PURPOSE-BASIS", owner: "importer", due: "before_declaration", note: ru("The document that confirms the deal, or without a deal the right to own, use or dispose of the goods", "Документ, подтверждающий сделку, а без сделки — право владения, пользования или распоряжения товарами") } }),
+  R("purpose-spares", "ru-rsa", forPurpose(["spares"]), "document", ru("Spare parts brought in for the service or repair of the finished product: the documents of conformity of that product, even expired, or particulars of them, go to customs (point 6, «д»)",
+    "Запасные части для обслуживания или ремонта готовой продукции: в таможенный орган представляются документы об оценке соответствия этой продукции (в том числе с истекшим сроком действия) или сведения о них (пп. «д» п. 6)"),
+    "with-documents", conformity("A1-6"), "text", { doc: "PURPBASIS", by: "importer",
+      ask: { rule: "G-PURPOSE-BASIS", owner: "importer", due: "before_declaration", note: ru("The conformity documents of the finished product the parts serve, or particulars of them", "Документы об оценке соответствия готовой продукции, для которой предназначены запасные части, или сведения о них") } }),
+  R("purpose-mission", "ru-rsa", forPurpose(["mission"]), "document", ru("Goods for a diplomatic mission, a consular office or an international organisation: its reasoned appeal to customs that they are used only by it (point 6, «ж»)",
+    "Товары для дипломатического представительства, консульского учреждения или международной организации: их мотивированное обращение в таможенный орган о потреблении товаров исключительно ими (пп. «ж» п. 6)"),
+    "with-documents", conformity("A1-6"), "text", { doc: "PURPBASIS", by: "importer",
+      ask: { rule: "G-PURPOSE-BASIS", owner: "importer", due: "before_declaration", note: ru("The mission's or organisation's reasoned appeal to customs", "Мотивированное обращение представительства или организации в таможенный орган") } }),
+  R("purpose-disaster", "ru-rsa", forPurpose(["disaster"]), "document", ru("Goods needed to clear the aftermath of a natural or man-made disaster: the written confirmation of the member state's emergency authority that they are meant for it (point 6, «и»)",
+    "Товары для ликвидации последствий стихийных бедствий, чрезвычайных ситуаций: письменное подтверждение государственного органа государства-члена в сфере чрезвычайных ситуаций, что товары предназначены для этих целей (пп. «и» п. 6)"),
+    "with-documents", conformity("A1-6"), "text", { doc: "PURPBASIS", by: "importer",
+      ask: { rule: "G-PURPOSE-BASIS", owner: "importer", due: "before_declaration", note: ru("The written confirmation of the emergency authority that the goods are meant for the disaster", "Письменное подтверждение органа в сфере чрезвычайных ситуаций, что товары предназначены для ликвидации последствий") } }),
   R("vehicle-type", "ru-rst", { hs: VEHICLES }, "document", ru("The vehicle's type approval (ОТТС) or the safety certificate of its design (СБКТС) under TR CU 018/2011",
     "Одобрение типа транспортного средства (ОТТС) или свидетельство о безопасности конструкции (СБКТС) по ТР ТС 018/2011"),
     "with-documents", [...conformity("A1-4"), ...cite("tr-ts-018")], "text", { doc: "TYPE", by: "importer",

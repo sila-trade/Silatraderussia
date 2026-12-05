@@ -9,7 +9,7 @@ import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
-import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Request, Rule, Shipment, Stage, State } from "./types";
+import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
 import { dayStart, fmtDate, fmtMoney, fmtPrice, homeDay, homeDays, minorUnits } from "../format";
@@ -135,13 +135,13 @@ const aboutGoods = (r: Rule) => !!(r.when.goods || r.when.trigger || r.when.agen
  * that day are the ones customs applies (ТК ЕАЭС ст. 51): an agreement's, a measure's, a list's in force. */
 export const declaredOn = (s: { eta?: string }) => homeDay(s.eta ?? clock());
 /** What a requirement's trigger reads of the file itself: where the goods come from, how they travel. */
-export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & { eta?: string }): FileFacts =>
-  ({ mode: s.mode, on: declaredOn(s), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}) });
+export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & { eta?: string; purpose?: Purpose }): FileFacts =>
+  ({ mode: s.mode, on: declaredOn(s), ...(s.purpose ? { purpose: s.purpose } : {}), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}) });
 /**
  * The tariff lines that bring a goods rule in, with the agencies behind it: the rule's trigger (the requirements it is
  * built from, regulation/), or for a rule Sila's staff added, the agencies, codes and conformity list it names.
  */
-function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origin">) {
+function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origin" | "purpose">) {
   if (r.when.trigger) {
     const named = agenciesNamed(r.when.trigger);
     const lines = linesMeeting(r.when.trigger, kw, factsOf(s));
@@ -156,7 +156,7 @@ function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origi
  * Whether a rule applies to a file. `kw` is the file's goods lines in the ТН ВЭД, when every one of them is a
  * line of it: then the agencies the tariff names decide the approvals, not the type of goods the importer chose.
  */
-export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
+export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category" | "purpose"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
   if (!r.active) return false;
   if (r.when.union !== undefined && r.when.union !== withinUnion(s)) return false;
   if (r.when.invoiceUncertified && !s.invoiceUncertified) return false;
@@ -615,6 +615,7 @@ export function retariff(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
   if (!kw) return out;
   nameGoods(st, s);
   s.category = goodsOf(kw);
+  s.kinds = kindsOf(kw);
   const want = rules.filter((r) => aboutGoods(r) && ruleApplies(r, s, kw) && wanted(r, s));
   for (const r of want) {
     const it = s.checklist.find((i) => i.rule === r.id) ?? s.checklist.find((i) => i.type === r.type);
@@ -3419,13 +3420,18 @@ export function standInLines(id: string, goods: Bi, origin: string, codes: strin
   });
 }
 
-/** The type of goods the agencies in the ТН ВЭД point to, for a file whose codes are known. */
+/** Each kind of goods the file's lines are, by the bodies that approve them (law.ts): a consolidated file holds several (QA RL-08). */
+export function kindsOf(kw: TnvedLine[]): Goods[] {
+  const kinds = new Set(kw.flatMap((l) => [...l.agencies.map(goodsOfNumber), ...(l.decree !== undefined ? ["regulated" as const] : [])]));
+  if (kinds.has("food") && kw.some((l) => onList(MEAT_HS, l.code))) kinds.add("meat");
+  return [...kinds].filter((g): g is Goods => !!g);
+}
+/** The type of goods the agencies in the ТН ВЭД point to, for a file whose codes are known: the most demanding kind
+ * (the file's requirements follow each line; this one names the file). */
 export function goodsOf(kw: TnvedLine[]): Goods {
-  // the kinds the lines' approving bodies mark them as (law.ts), the most demanding first
-  const kinds = new Set(kw.flatMap((l) => l.agencies.map(goodsOfNumber)));
-  if (kinds.has("food")) return kw.some((l) => onList(MEAT_HS, l.code)) ? "meat" : "food";
-  for (const g of ["agri", "medical", "radio", "chemicals"] as const) if (kinds.has(g)) return g;
-  if (kinds.has("regulated") || kw.some((l) => l.decree !== undefined)) return "regulated";
+  const kinds = kindsOf(kw);
+  if (kinds.includes("food")) return kinds.includes("meat") ? "meat" : "food";
+  for (const g of ["agri", "medical", "radio", "chemicals", "regulated"] as const) if (kinds.includes(g)) return g;
   return "general";
 }
 /** The customs administration that takes export declarations, by exporting country. */

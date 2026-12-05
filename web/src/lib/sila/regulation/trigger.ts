@@ -1,4 +1,4 @@
-import type { Mode, OriginGroup } from "../types";
+import type { Mode, OriginGroup, Purpose } from "../types";
 import { onList } from "./lists";
 
 /**
@@ -38,6 +38,8 @@ export type Trigger =
   /** the instrument is in force, on the day the goods arrive (today while that isn't known), from this Moscow day (YYYY-MM-DD) */
   | { from: string }
   | { mode: Mode[] }
+  /** the file says the goods are imported for one of these purposes (Решение Совета ЕЭК № 130, п. 6) */
+  | { purpose: readonly Purpose[] }
   /** the importer brings the product in for the first time */
   | { firstImport: true }
   | { all: Trigger[] }
@@ -50,7 +52,7 @@ export type TariffLine = { code: string; agencies: number[]; /** the ЕТТ's ra
   ftaOptions?: Record<string, { from: string; condition?: true; quota?: true }> };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
  * arrive, or today's. */
-export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; on?: string };
+export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; purpose?: Purpose; on?: string };
 
 /**
  * Whether a trigger holds for one line of a file: true, false, or undefined while what it reads isn't known (no tariff
@@ -80,6 +82,8 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   if ("from" in t) return file.on ? file.on >= t.from : undefined;
   if ("mode" in t) return file.mode ? t.mode.includes(file.mode) : undefined;
   if ("firstImport" in t) return file.firstImport;
+  // (a file that says no purpose is an ordinary import)
+  if ("purpose" in t) return !!file.purpose && t.purpose.includes(file.purpose);
   if ("all" in t) {
     const v = t.all.map((x) => meets(x, line, file));
     return v.includes(false) ? false : v.includes(undefined) ? undefined : true;

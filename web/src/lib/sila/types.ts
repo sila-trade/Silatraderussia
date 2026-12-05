@@ -261,10 +261,21 @@ export const DOC_TYPES = [
   "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "DO1", "VEHDOC", "TIRAPPR",
   // the tax authority's, for goods of the Union from another member state
   "TAXAPP",
+  // the purpose the goods are imported for, where the law lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6, 7)
+  "DECLNOTICE", "PURPBASIS",
   // general
   "COVER", "NOTE", "VCOPY", "WARRANTY", "CHARTER", "INTENT", "OTHER",
 ] as const;
 export type DocType = (typeof DOC_TYPES)[number];
+
+/**
+ * What the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6, subpoints а–л):
+ * test samples, interlaboratory comparison, research samples, souvenirs and advertising, spare parts, components for the
+ * declarant's own production, a diplomatic mission's goods, humanitarian aid, disaster relief, used goods, a single item
+ * for the declarant's own needs. A file with none is an ordinary import.
+ */
+export const PURPOSES = ["tests", "calibration", "research", "promo", "spares", "components", "mission", "aid", "disaster", "used", "single"] as const;
+export type Purpose = (typeof PURPOSES)[number];
 
 /** Goods types that add documents to the checklist (the FCS configures restrictions per HS code, note 13 §6.2 [K45]). */
 export const GOODS_KINDS = ["general", "food", "meat", "agri", "medical", "regulated", "radio", "chemicals"] as const;
@@ -882,6 +893,8 @@ export type Shipment = {
    * reads it (engine.ts nameGoods; owner, 13 November). */
   goodsWhole?: Bi;
   category: Goods;
+  /** Every kind of goods the lines are, where the file has several (engine.ts kindsOf); `category` is the most demanding. */
+  kinds?: Goods[];
   mode: Mode;
   /** `country`: where the goods are made (it decides the origin rules and the duty); `from`: the country the place is in, when the goods ship from somewhere else (re-exported from Jebel Ali) */
   /** where the goods are made (`country`), and where they leave from: `from` (when another country) and `place`, named
@@ -952,6 +965,9 @@ export type Shipment = {
   /** the conformity lists' rows the declarant (the importer or its broker) said a line's goods aren't the products of:
    * each asks nothing of them, on the record with who said it (tariff.ts Unlisted, actions.ts notListed) */
   unlisted?: import("./tariff").Unlisted[];
+  /** what the goods are imported for, where Решение Совета ЕЭК № 130 п. 6 lifts the conformity document (the importer or
+   * its broker says it; none: an ordinary import) */
+  purpose?: Purpose;
   /**
    * By road, carried from origin under one multimodal bill of lading the forwarder issues (FIATA FBL; UCP 600 Art. 19):
    * by sea to a port abroad, then on by truck to the border. It is the file's transport document in place of the road

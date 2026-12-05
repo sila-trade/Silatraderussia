@@ -16,6 +16,8 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 | G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 3889 | 3889 | conformity-declaration |
 | G-TYPE | Vehicle type approval (ОТТС) or design safety certificate (СБКТС) | importer | before_declaration | 606 | 606 | vehicle-type |
 | G-REGCERT | Registration certificate (medicine or medical device) | importer | before_shipping | 138 | 138 | medical-device, medicine |
+| G-PURPOSE-NOTICE | Declarant's notification of the goods' purpose | importer | before_declaration | 0 | 0 | purpose-notice |
+| G-PURPOSE-BASIS | Paper confirming the goods' purpose | importer | before_declaration | 0 | 0 | purpose-tests, purpose-calibration, purpose-deal, purpose-spares, purpose-mission, purpose-disaster |
 
 ## The agencies on the lines each rule asks on
 
@@ -27,6 +29,8 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 - **G-DOCONF**: none (2501), 1 (521), 15 (140), 2 (135), 8+15 (104), 8 (79), 13 (60), 11 (59), 5 (51), 1+4 (46), 6+8+15 (30), 5+11 (29), 9+11 (29), 7 (21), 6 (17), 8+13 (16), 6+8 (14), 4 (12), 2+13 (7), 3 (3), 1+2 (2), 13+14 (2), 3+13 (2), 1+14 (1), 1+3 (1), 13+15 (1), 14 (1), 6+13 (1), 6+7 (1), 7+8 (1), 7+8+15 (1), 8+13+14 (1)
 - **G-TYPE**: none (600), 13 (6)
 - **G-REGCERT**: 6+8 (41), 9 (41), 9+11 (29), 8+13 (14), 8+9 (6), 8+13+14 (3), 5+9 (2), 6+9 (1), 9+15 (1)
+- **G-PURPOSE-NOTICE**: 
+- **G-PURPOSE-BASIS**: 
 
 ## The documents asked on each agency's lines (other origin, sea)
 

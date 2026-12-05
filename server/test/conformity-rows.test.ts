@@ -76,4 +76,22 @@ describe("conformity by the lists' rows, each naming its products", () => {
     expect(refusal(() => COMMANDS.notListed(st, imp, id, fire.hs, fire.row.key))).toBe("already_said");
     expect(refusal(() => COMMANDS.listedAgain(st, imp, id, fire.hs, "017/2011#7#declaration"))).toBe("not_said");
   });
+
+  // Решение Совета ЕЭК № 130, п. 6, 7: what the goods are imported for lifts the proof of conformity (DOP-04)
+  it("samples for tests ask no certificate: the declarant's notification and the body's letter instead; taken back, the certificate again", () => {
+    const id = open();
+    const of = (...t: string[]) => file(id).checklist.filter((i) => t.includes(i.type)).map((i) => i.type).sort();
+    expect(of("COC", "DECLNOTICE", "PURPBASIS")).toEqual(["COC"]);
+    expect(refusal(() => COMMANDS.setPurpose(st, sup, id, "tests"))).toBe("not_yours");
+    COMMANDS.setPurpose(st, broker, id, "tests");
+    expect(file(id).purpose).toBe("tests");
+    expect(of("COC", "DOCONF", "DECLNOTICE", "PURPBASIS")).toEqual(["DECLNOTICE", "PURPBASIS"]);
+    expect(refusal(() => COMMANDS.setPurpose(st, imp, id, "tests"))).toBe("already_said");
+    // a purpose with no paper of its own beside the notification
+    COMMANDS.setPurpose(st, imp, id, "used");
+    expect(of("COC", "DECLNOTICE", "PURPBASIS")).toEqual(["DECLNOTICE"]);
+    COMMANDS.setPurpose(st, imp, id, "");
+    expect(file(id).purpose).toBeUndefined();
+    expect(of("COC", "DECLNOTICE", "PURPBASIS")).toEqual(["COC"]);
+  });
 });

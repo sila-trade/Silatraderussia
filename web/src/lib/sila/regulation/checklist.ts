@@ -11,7 +11,7 @@ import type { Trigger } from "./trigger";
 // requirement here asks it.
 
 /** The order the goods rules are listed in (the checklist keeps it): the long-standing rules first, then the newer. */
-export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-IMPPERMIT", "G-SGR", "G-COC", "G-DOCONF", "G-TYPE", "G-REGCERT", "G-CITES", "G-AGENCY"];
+export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-IMPPERMIT", "G-SGR", "G-COC", "G-DOCONF", "G-TYPE", "G-REGCERT", "G-CITES", "G-AGENCY", "G-PURPOSE-NOTICE", "G-PURPOSE-BASIS"];
 
 /**
  * A rule's note where the requirements behind it say different things (Rosselkhoznadzor's permit for plants, animals, fish or a
@@ -22,6 +22,7 @@ const GENERAL: Record<string, Bi> = {
   "G-IMPPERMIT": { en: "Rosselkhoznadzor's import permit, before the goods ship", ru: "Разрешение Россельхознадзора на ввоз, до отгрузки" },
   "G-REGCERT": { en: "The registration certificate of the medicine or the medical device", ru: "Регистрационное удостоверение лекарственного препарата или медицинского изделия" },
   "G-COA": { en: "The laboratory's analysis of the batch", ru: "Лабораторный анализ партии" },
+  "G-PURPOSE-BASIS": { en: "The paper that confirms what the goods are imported for", ru: "Документ, подтверждающий, для чего ввозятся товары" },
   "G-AGENCY": { en: "The approval of each body the item names, before the goods ship", ru: "Одобрение каждого органа, указанного в пункте, до отгрузки товаров" },
 };
 
