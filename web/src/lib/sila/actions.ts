@@ -7355,7 +7355,7 @@ export function markReviewed(st: State, a: Actor, shipId: string) {
  * is to review again on the desk, and the post hears what changed (QA WL-12). Its history keeps both.
  */
 function reviewChanged(st: State, s: Shipment, docs: string[]) {
-  const r = s.customs.reviewed, newer = r ? docs.map((d) => st.docs[d]).filter((d) => d && d.version > 1 && d.at > r.at) : [];
+  const r = s.customs.reviewed, newer = r ? docs.map((d) => st.docs[d]).filter((d) => d && d.version > 1) : [];
   if (!newer.length) return;
   const what = b(listIn(newer.map((d) => lowerFirst(docOn(s, d.type).en)), "en"), listIn(newer.map((d) => lowerFirstRu(ruOf(docOn(s, d.type)))), "ru"));
   delete s.customs.reviewed;
