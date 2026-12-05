@@ -615,6 +615,7 @@ export function retariff(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
   if (!kw) return out;
   nameGoods(st, s);
   s.category = goodsOf(kw);
+  s.kinds = kindsOf(kw);
   const want = rules.filter((r) => aboutGoods(r) && ruleApplies(r, s, kw) && wanted(r, s));
   for (const r of want) {
     const it = s.checklist.find((i) => i.rule === r.id) ?? s.checklist.find((i) => i.type === r.type);
@@ -3419,13 +3420,18 @@ export function standInLines(id: string, goods: Bi, origin: string, codes: strin
   });
 }
 
-/** The type of goods the agencies in the ТН ВЭД point to, for a file whose codes are known. */
+/** Each kind of goods the file's lines are, by the bodies that approve them (law.ts): a consolidated file holds several (QA RL-08). */
+export function kindsOf(kw: TnvedLine[]): Goods[] {
+  const kinds = new Set(kw.flatMap((l) => [...l.agencies.map(goodsOfNumber), ...(l.decree !== undefined ? ["regulated" as const] : [])]));
+  if (kinds.has("food") && kw.some((l) => onList(MEAT_HS, l.code))) kinds.add("meat");
+  return [...kinds].filter((g): g is Goods => !!g);
+}
+/** The type of goods the agencies in the ТН ВЭД point to, for a file whose codes are known: the most demanding kind
+ * (the file's requirements follow each line; this one names the file). */
 export function goodsOf(kw: TnvedLine[]): Goods {
-  // the kinds the lines' approving bodies mark them as (law.ts), the most demanding first
-  const kinds = new Set(kw.flatMap((l) => l.agencies.map(goodsOfNumber)));
-  if (kinds.has("food")) return kw.some((l) => onList(MEAT_HS, l.code)) ? "meat" : "food";
-  for (const g of ["agri", "medical", "radio", "chemicals"] as const) if (kinds.has(g)) return g;
-  if (kinds.has("regulated") || kw.some((l) => l.decree !== undefined)) return "regulated";
+  const kinds = kindsOf(kw);
+  if (kinds.includes("food")) return kinds.includes("meat") ? "meat" : "food";
+  for (const g of ["agri", "medical", "radio", "chemicals", "regulated"] as const) if (kinds.includes(g)) return g;
   return "general";
 }
 /** The customs administration that takes export declarations, by exporting country. */

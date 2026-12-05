@@ -882,6 +882,8 @@ export type Shipment = {
    * reads it (engine.ts nameGoods; owner, 13 November). */
   goodsWhole?: Bi;
   category: Goods;
+  /** Every kind of goods the lines are, where the file has several (engine.ts kindsOf); `category` is the most demanding. */
+  kinds?: Goods[];
   mode: Mode;
   /** `country`: where the goods are made (it decides the origin rules and the duty); `from`: the country the place is in, when the goods ship from somewhere else (re-exported from Jebel Ali) */
   /** where the goods are made (`country`), and where they leave from: `from` (when another country) and `place`, named

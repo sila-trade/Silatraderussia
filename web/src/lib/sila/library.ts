@@ -395,7 +395,7 @@ export function extrasFor(s: Shipment, role: FileRole, now: number): LibraryEntr
   return LIBRARY.filter((e) => e.handling !== "title" && !e.later && !onChecklist.has(e.type) && !GENERAL.includes(e.type)
     && (ADDED_BY[e.type] ?? []).includes(role)
     && (!FOR_MODES[e.type] || FOR_MODES[e.type]!.includes(s.mode))
-    && (!FOR_GOODS[e.type] || FOR_GOODS[e.type]!.includes(s.category))
+    && (!FOR_GOODS[e.type] || FOR_GOODS[e.type]!.some((g) => (s.kinds ?? [s.category]).includes(g)))
     && inTime(e.type, s, role, now))
     .sort((a, c) => order.indexOf(a.family) - order.indexOf(c.family));
 }

@@ -8,6 +8,7 @@ import { loadScenario } from "../src/core/fixtures";
 import { freshDb } from "./db";
 import { dbState } from "./state";
 import fs from "node:fs";
+import { extrasFor } from "@core/library";
 import { goodsName, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { deltaHolds, everyone } from "./delta";
 
@@ -125,6 +126,15 @@ describe("the goods are their lines in the EAEU tariff", () => {
     expect(s.lines.map((l) => l.hs)).toEqual(["0401201101", "0804100000"]);
     // the exporting country's veterinary certificate for the milk, its phytosanitary certificate for the dates
     expect(types(s)).toEqual(expect.arrayContaining(["VET", "PHYTO"]));
+  });
+
+  it("keeps every kind of goods the lines are, not the one the file is named by (RL-08)", async () => {
+    // plants (Rosselkhoznadzor) and bitumen oil (Rosprirodnadzor): the file is named by the first, offers the second's safety data sheet
+    const id = (await run(IMP, "createShipment", [{ ...base, codes: ["0601101000", "2707910000"] }])).result as string;
+    const s = await fileOf(id);
+    expect(s.category).toBe("agri");
+    expect(s.kinds).toEqual(expect.arrayContaining(["agri", "chemicals"]));
+    expect(extrasFor(s, "exporter", Date.now()).map((e) => e.type)).toContain("SDS");
   });
 
   it("corrects the goods as tariff lines, with the approvals following, until the invoice lists them", async () => {
