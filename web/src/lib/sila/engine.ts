@@ -1696,14 +1696,18 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const by = declaredOn(s);
       const out = certs.filter((d) => homeDay(d.validUntil!) < by);
       const ran = (d: Doc) => homeDay(d.validUntil!) < homeDay(clock());
+      // (a certificate or declaration of conformity for serial production runs five years at most, unless its technical
+      // regulation says otherwise: Решение Коллегии ЕЭК № 44, пп. 79, 112; a flag, the regulation may allow longer, QA DOP-03)
+      const long = certs.filter((d) => (d.type === "COC" || d.type === "DOCONF") && !!d.date && d.validUntil!.slice(0, 10) > `${Number(d.date.slice(0, 4)) + 5}${d.date.slice(4, 10)}`);
       const said = { st, s };
-      checks.push({ key: "validity", label: b("Certificates in force on arrival", "Сертификаты действуют на момент прибытия"), state: out.length ? "fail" : "pass",
+      checks.push({ key: "validity", label: b("Certificates in force on arrival", "Сертификаты действуют на момент прибытия"), state: out.length ? "fail" : long.length ? "warn" : "pass",
         // each by name and date, as the one that runs out is: never a count, as the check is the file's and a viewer's
         // list names only the certificates released to it
         detail: out.length
           ? renderBi(msg("check.validity.pass", { certs: { list: out.map((d) => ({ msg: msg("check.validity.out", { doc: { doc: d.id, short: true, numbered: true }, ran: { key: ran(d) ? "yes" : "no" }, until: { date: d.validUntil } }) })), join: "semi" } }), said)
+          : long.length ? renderBi(msg("check.validity.pass", { certs: { list: long.map((d) => ({ msg: msg("check.validity.long", { doc: { doc: d.id, short: true, numbered: true }, until: { date: d.validUntil }, on: { date: d.date } }) })), join: "semi" } }), said)
           : renderBi(msg("check.validity.pass", { certs: { list: certs.map((d) => ({ msg: msg("check.validity.one", { doc: { doc: d.id, short: true, numbered: true }, until: { date: d.validUntil } }) })), join: "semi" } }), said),
-        docs: (out.length ? out : certs).map((d) => d.id) });
+        docs: (out.length ? out : long.length ? long : certs).map((d) => d.id) });
     }
   }
   // 5c. the exporting country's certificate is for these goods: the veterinary certificate on goods under veterinary

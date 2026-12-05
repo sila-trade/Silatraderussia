@@ -212,6 +212,12 @@ export const MESSAGES = {
     en: "{doc} valid to {until}", ru: "{doc}: действует до {until}", p: { doc: "doc", until: "date" },
     note: "Named as the file names the document (an agency's approval by its own row, M55).",
   },
+  "check.validity.long": {
+    en: "{doc} runs to {until}, more than five years after its issue on {on}: for serial production five years at most, unless its technical regulation says otherwise",
+    ru: "{doc}: срок действия до {until} — больше пяти лет с даты выдачи {on}; для серийной продукции не более пяти лет, если иное не предусмотрено техническим регламентом",
+    p: { doc: "doc", until: "date", on: "date" },
+    note: "A certificate or declaration of conformity whose term runs past the five years Решение Коллегии ЕЭК № 44 (пп. 79, 112) sets for serial production: a flag (QA DOP-03).",
+  },
   "check.doc": {
     en: "{doc}", ru: "{doc}", p: { doc: "doc" },
     note: "A document by its name and number, where nothing more is to be said of it.",

@@ -207,7 +207,8 @@ export function docFields(type: DocType): Row[] {
     { key: "legalised", widget: "check", label: ui(ENTRY_UI.stampedAndLegalised), read: "legalised" });
   if (CERTIFICATE.includes(type)) add(
     text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.applicantRegisteredInTheEaeu : ENTRY_UI.issuedBy), { start: () => "" }),
-    day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }));
+    // (an import permit's term is asked: one without it was never read against the arrival, QA DOP-03)
+    day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "", need: (c) => c.type === "IMPPERMIT" ? b("Enter the date the permit runs to.", "Укажите срок действия разрешения.") : undefined }));
   // a declaration of conformity to the EAEU's technical regulations, registered in Rosaccreditation's unified register by an
   // applicant registered in the EAEU, on the evidence the regulation's scheme asks: an accredited laboratory's test
   // reports, or the manufacturer's own where the scheme allows it (Решение Коллегии ЕЭК № 44 от 20.03.2018)

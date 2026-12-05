@@ -40,6 +40,16 @@ describe("a body's registration or document of conformity is a document the impo
     const s = file(id);
     recheck(st, s);
     expect(s.checks.find((c) => c.key === "validity")).toMatchObject({ state: "fail" });
+    // one for serial production runs five years at most, unless its technical regulation says otherwise (Решение Коллегии
+    // ЕЭК № 44, пп. 79, 112): one dated to run twenty is flagged, never held (QA DOP-03)
+    const coc = st.docs[file(id).checklist.find((i) => i.type === "COC")!.doc!];
+    coc.date = AT; coc.validUntil = "2046-10-01";
+    recheck(st, s);
+    expect(s.checks.find((c) => c.key === "validity")).toMatchObject({ state: "warn", docs: [coc.id] });
+    expect(s.checks.find((c) => c.key === "validity")!.detail.en).toMatch(/runs to .*2046.*more than five years after its issue/);
+    coc.validUntil = "2031-10-01";
+    recheck(st, s);
+    expect(s.checks.find((c) => c.key === "validity")).toMatchObject({ state: "pass" });
   });
 
   it("goods no body's document is asked of need none on the file", () => {
