@@ -223,6 +223,7 @@ function Inner() {
               <CardHeader title={say(DECLARATION_UI.valuationMethod)} sub={say(DECLARATION_UI.noSaleNoMethod1)} />
               <div className="px-5 py-4">
                 <Select aria-label={say(DECLARATION_UI.valuationMethod)} className={field} value={chosenMethod(s) ?? ""} onChange={(e) => chooseValuationMethod(me.actor, s.id, Number(e.target.value) as ValuationMethod)}>
+                  {chosenMethod(s) === undefined && <option value="" disabled>{say(DECLARATION_UI.noMethodYet)}</option>}
                   {([2, 3, 4, 5, 6] as const).map((m) => <option key={m} value={m}>{m} · {L(VALUATION_METHODS[m])}</option>)}
                 </Select>
               </div>
@@ -248,21 +249,24 @@ function Inner() {
             <Card>
               <CardHeader title={say(DECLARATION_UI.dts1)} sub={say(DECLARATION_UI.dts1Sub)} />
               <div className="overflow-x-auto">
+                {/* (the boxes down, the items across, as the form ДТС-1 itself has them: nine columns across the sheet's
+                    narrow column hid the customs value behind a scroll) */}
                 <table className="w-full text-[12.5px]">
-                  {/* (amounts to the right, as the items' table has them, and on one line each: they wrapped mid-figure) */}
-                  <thead className="border-b border-line text-[11.5px] text-muted"><tr>{DECLARATION_UI.dts1Columns.map((c, i) => <th key={i} className={cx("px-3 py-2 align-bottom font-medium", i >= 2 ? "text-end" : "text-start")}>{say(c)}</th>)}</tr></thead>
+                  <thead className="border-b border-line text-[11.5px] text-muted">
+                    <tr>
+                      <th className="px-3 py-2 text-start font-medium">{say(DECLARATION_UI.dts1Columns[0])}</th>
+                      {valuation.map((x) => <th key={x.no} className="ltr whitespace-nowrap px-3 py-2 text-end font-mono font-medium">{x.no} · {x.hs}</th>)}
+                    </tr>
+                  </thead>
                   <tbody className="divide-y divide-line">
-                    {valuation.map((x) => (
-                      <tr key={x.no} className="ltr whitespace-nowrap font-mono">
-                        <td className="px-3 py-2">{x.no}</td>
-                        <td className="px-3 py-2">{x.hs}</td>
-                        <td className="px-3 py-2 text-end">{x.price.currency ? fmtMoney(x.price.amount ?? 0, x.price.currency, lang) : "—"}</td>
-                        <td className="px-3 py-2 text-end">{fmtHome(x.box12, lang)}</td>
-                        <td className="px-3 py-2 text-end">{fmtHome(x.box17, lang)}</td>
-                        <td className="px-3 py-2 text-end">{fmtHome(x.box19, lang)}</td>
-                        <td className="px-3 py-2 text-end">{fmtHome(x.box24, lang)}</td>
-                        <td className="px-3 py-2 text-end">{fmtHome(x.box25.rub, lang)}</td>
-                        <td className="px-3 py-2 text-end">{x.box25.usd !== undefined ? fmtMoney(x.box25.usd, "USD", lang) : "—"}</td>
+                    {([
+                      (x) => x.price.currency ? fmtMoney(x.price.amount ?? 0, x.price.currency, lang) : "—",
+                      (x) => fmtHome(x.box12, lang), (x) => fmtHome(x.box17, lang), (x) => fmtHome(x.box19, lang), (x) => fmtHome(x.box24, lang),
+                      (x) => fmtHome(x.box25.rub, lang), (x) => x.box25.usd !== undefined ? fmtMoney(x.box25.usd, "USD", lang) : "—",
+                    ] as ((x: NonNullable<typeof valuation>[number]) => string)[]).map((cell, i) => (
+                      <tr key={i} className={cx(i === 5 && "font-semibold")}>
+                        <td className="px-3 py-2 text-muted">{say(DECLARATION_UI.dts1Columns[i + 2])}</td>
+                        {valuation.map((x) => <td key={x.no} className="ltr whitespace-nowrap px-3 py-2 text-end font-mono">{cell(x)}</td>)}
                       </tr>
                     ))}
                   </tbody>

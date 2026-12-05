@@ -311,7 +311,7 @@ export const MESSAGES = {
     p: { org: "text", n: "n", names: "text" },
   },
   // the new-file form: the approximate value, where given, is a sum above zero (QA LB-17)
-  "wizard.valueAboveZero": { en: "The approximate value is a sum above zero, in figures, or leave it empty", ru: "Приблизительная стоимость — сумма больше нуля цифрами; или оставьте поле пустым" },
+  "wizard.valueAboveZero": { en: "Enter the approximate value in figures, above zero, or leave it empty", ru: "Укажите приблизительную стоимость цифрами, больше нуля, или оставьте поле пустым" },
   // the new-file form: who adds the sailing dates, from the booking
   "wizard.bookingDates": {
     en: "Dates and where the goods leave from come with the booking: {who, select, forwarder {your forwarder adds them} you {you add them} other {{sup} or its forwarder adds them}} to the file, and the {doc} confirms them.", ru: "Даты и место отправки товаров поступают вместе с букингом: {who, select, forwarder {их вносит в досье ваш экспедитор} you {их вносите в досье вы} other {их вносит в досье поставщик {sup} или его экспедитор}}, а документ «{doc}» их подтверждает.",

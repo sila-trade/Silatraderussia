@@ -2561,8 +2561,11 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
     // (past the day its decree sets, a ban stands until its extension is checked: the owner, RC-02)
     const detail = !barred.until ? msg("engine.originCheck.1", { what, cite })
       : msg(declaredOn(s) > barred.until ? "engine.originCheck.unchecked" : "engine.originCheck.until", { what, until: { date: barred.until }, cite });
+    // (before any document states the origin, it is the file's own, as the importer entered it: the file's action is to
+    // correct its details, never to wait for a supplier's document that isn't there; the walk of a Dutch cheese)
     return { key: "origin", label, state: "fail", docs: [], detail: fragment(detail),
-      bars: b("Only a document that states the origin wrongly, corrected by the supplier, lifts it.", "Снять это замечание может только исправленный поставщиком документ о происхождении.") };
+      bars: inv || coo ? b("Only a document that states the origin wrongly, corrected by the supplier, lifts it.", "Снять это замечание может только исправленный поставщиком документ о происхождении.")
+        : b("Only correcting an origin entered wrongly on the file lifts it.", "Снять это замечание может только исправление ошибочно указанной в досье страны происхождения.") };
   }
   if (!inv || owed) return { key: "origin", label, state: "pending", docs: [],
     detail: originWaitWords(s, !inv, owed) };

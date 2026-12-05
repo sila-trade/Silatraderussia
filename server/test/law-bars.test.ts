@@ -51,6 +51,8 @@ describe("the food embargo", () => {
     expect([c.state, plainError(c), !!check(nl, "conditions")?.detail.ru?.includes("№ 778")]).toEqual(["fail", true, false]);
     expect(c.detail.ru).toMatch(/Постановление Правительства № 778/);
     expect(c.detail.ru).not.toMatch(/продление не сверено/);
+    // no document states the origin yet: the importer entered it, so correcting the file lifts it, not a supplier's document
+    expect(c.bars?.ru).toMatch(/исправление ошибочно указанной в досье страны происхождения/);
     // a line's own origin decides, not the file's country: a Chinese file with a Dutch cheese line, and a German file of fans
     // with Swiss cheese
     const cn = open(["0406901300", "8414510000"], "CN");

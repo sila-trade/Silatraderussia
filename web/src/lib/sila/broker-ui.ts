@@ -13,6 +13,8 @@ export const DECLARATION_UI = {
   backToTheFile: b("Back to the file", "Назад к досье"),
   noSaleNoMethod1: b("The goods weren't sold, so their customs value isn't the transaction value (method 1). The declaration states the method you choose in box 43, and the declaration of customs value is ДТС-2.", "Товары не проданы, поэтому их таможенная стоимость определяется не по стоимости сделки (метод 1). Выбранный метод указывается в графе 43, декларация таможенной стоимости — ДТС-2."),
   valuationMethod: b("Valuation method (box 43)", "Метод определения таможенной стоимости (гр. 43)"),
+  // (the picker before a method is chosen: it showed method 2 as if chosen while the signing waited for a choice)
+  noMethodYet: b("Choose a method", "Выберите метод"),
   dts1: b("Declaration of customs value (DVD-1)", "Декларация таможенной стоимости (ДТС-1)"),
   dts1Columns: [b("Item", "Товар №"), b("Code", "Код ТН ВЭД"), b("Price (box 11a)", "Цена (гр. 11а)"), b("Price, RUB (box 12)", "Цена, руб. (гр. 12)"), b("Carriage (box 17)", "Перевозка (гр. 17)"),
     b("Insurance (box 19)", "Страхование (гр. 19)"), b("Taken off (box 24)", "Вычеты (гр. 24)"), b("Customs value, RUB (box 25a)", "Таможенная стоимость, руб. (гр. 25а)"), b("Customs value, USD (box 25b)", "Таможенная стоимость, долл. США (гр. 25б)")],
