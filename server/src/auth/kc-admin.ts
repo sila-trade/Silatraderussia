@@ -15,7 +15,7 @@ async function adminToken(c: Config) {
   const key = `${c.KEYCLOAK_URL}|${c.KEYCLOAK_ADMIN_CLIENT_ID}`;
   if (token && token.key === key && token.until > Date.now() + 10_000) return token.value;
   const r = await fetch(`${c.KEYCLOAK_URL!.replace(/\/$/, "")}/realms/${c.KEYCLOAK_REALM}/protocol/openid-connect/token`, {
-    method: "POST",
+    method: "POST", signal: AbortSignal.timeout(10_000),
     headers: { "content-type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ grant_type: "client_credentials", client_id: c.KEYCLOAK_ADMIN_CLIENT_ID, client_secret: c.KEYCLOAK_ADMIN_CLIENT_SECRET ?? "" }),
   });
@@ -34,7 +34,7 @@ const POLICY: Record<string, string> = {
 
 async function call<T>(c: Config, method: string, path: string, body?: unknown): Promise<{ status: number; data: T; location?: string }> {
   const r = await fetch(`${realmUrl(c)}${path}`, {
-    method, headers: { authorization: `Bearer ${await adminToken(c)}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) },
+    method, signal: AbortSignal.timeout(10_000), headers: { authorization: `Bearer ${await adminToken(c)}`, ...(body !== undefined ? { "content-type": "application/json" } : {}) },
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   const text = await r.text();
@@ -77,7 +77,6 @@ export const setKcEmail = (c: Config, id: string, email: string) => call(c, "PUT
 export const updateKcUser = (c: Config, id: string, u: { name?: string; credentials?: unknown[]; requiredActions?: string[] }) =>
   call(c, "PUT", `/users/${id}`, { ...(u.name ? { firstName: u.name } : {}), ...(u.credentials ? { credentials: u.credentials } : {}), ...(u.requiredActions ? { requiredActions: u.requiredActions } : {}) });
 export const kcUser = async (c: Config, id: string) => (await call<KcUser>(c, "GET", `/users/${id}`)).data;
-export const setKcEnabled = (c: Config, id: string, enabled: boolean) => call(c, "PUT", `/users/${id}`, { enabled });
 export const signOutKcUser = (c: Config, id: string) => call(c, "POST", `/users/${id}/logout`);
 export const deleteKcUser = (c: Config, id: string) => call(c, "DELETE", `/users/${id}`);
 

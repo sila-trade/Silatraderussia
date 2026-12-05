@@ -215,7 +215,8 @@ export const TYPED = {
   passOn: spec(t(id, z.array(id).min(1).max(30)), onFile, { ws: ["trade", "broker"] }),
   askOptional: spec(t(id, id), onFile, { ws: ["trade", "broker"] }),
   replyQuestion: spec(t(id, id, bi, id.optional()), onFile, { ws: ["trade", "broker", "customs", "agency"] }),
-  reuseContract: spec(t(id), onFile, { ws: ["trade"] }),
+  // the importer's other files with the same supplier: the contract on one of them is what fills this file's row
+  reuseContract: spec(t(id), (a, actor) => ({ files: [a[0] as string], filesWhere: [{ where: "importer = $1 and id <> $2 and exporter = (select exporter from shipments where id = $2)", params: [actor.org, a[0]], readonly: true }] }), { ws: ["trade"] }),
   confirmCodes: spec(t(id), onFile, { ws: ["broker"] }),
 
   // ---- documents into the file

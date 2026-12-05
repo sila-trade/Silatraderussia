@@ -50,6 +50,8 @@ export type Outcome = { result: unknown; changed: boolean; orgs: string[]; shipm
 
 const HOME_YEAR = () => Number(dateFormat("en-GB", { year: "2-digit", timeZone: HOME.timeZone }).format(new Date()));
 
+// a sequence isn't rolled back: a refused or retried create leaves a gap in the numbers, which is fine for Sila's
+// own file reference (no law asks it to run unbroken; the customs and bank numbers are theirs, not this)
 async function nextFileRef(q: Q) {
   const { rows } = await q.query<{ n: number }>("select nextval('file_seq') as n");
   return `SF-${HOME_YEAR()}-${String(rows[0].n).padStart(5, "0")}`;

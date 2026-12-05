@@ -10,10 +10,10 @@ import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequest
 import { fileTitle } from "../titles";
 import { billRevisedForGoods, doAgainstWords, eblOnFile, eblHeldDoc, eblPasser, lastEblStep, handOverBy, originalsAt, originalsRecord, originalsSending, originalsLine, originalsReceived, guaranteeStage, guaranteeLine, guaranteeBank, deliveredOnGuarantee, billIssuerOnFile, billShipper, billStage, draftBill, eblBackOnPaper, eblDocsOf, eblInSila, eblLive, eblOf, guaranteeOf, guaranteeReturned, isEbl, originalsToReturn, telexRelease, guaranteeOut, eblActiveHolder, eblHolderOf, eblActive, eblLastStep } from "../bills";
 import { actsOf, replacementOf, advanceSentOf, adviceOf, amendmentAnswer, amendmentOf, amendmentState, cancelAccepted, cancelOutcome, collectingAnswer, collectingOf, collectionDeclinedBy, creditCancelled, creditCancelOf, creditDeclinedOf, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionKind, instructionOf, keptOf, maturityAnswer, paysAtMaturity, presentedOn, waiverOf, waives } from "../money";
-import { byDue, stepTitle, type StepKey } from "../process";
+import { byDue } from "../process";
 import type { Bi } from "../../i18n";
 import { eblToAmend } from "./trace";
-import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, stepsNow, strayHold, TIMES, type ActNow, type Acts } from "./acts";
+import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, TIMES, type ActNow, type Acts } from "./acts";
 import { hadEarlier, releasePlan, seesDoc, usersOf } from "../view";
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy } from "../rows";
 import { customsQuestions, declarationOf, declStage } from "../declared";
@@ -1162,13 +1162,6 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   return { tone: "wait", title, ...(mine && on && on.act.id !== l.act.act.id ? { body: msg("plan.next", { act: { msg: actMsg(s, l.act, "other", st) } }) } : {}) };
 }
 
-/** One step of the file's list: its title, where it stands, and, while it is under way, who does what in it now. */
-export type StepWords = { key: StepKey; title: Bi; state: "done" | "now" | "upcoming"; now: Msg[] };
-
-export function stepWords(st: St, s: Shipment, now: number): StepWords[] {
-  return stepsNow(st, s, now).map((x) => ({ key: x.key, title: stepTitle(s, x.key), state: x.state,
-    now: x.state === "now" ? x.acts.filter((a) => a.state === "open" && !!a.org).map((a) => msg("plan.byWhom", { org: { org: a.org! }, act: { msg: actMsg(s, a, "other", st) } })) : [] }));
-}
 
 /** An act's notice form, where its opening is news to its doer before it is a task: who sends what (the order). */
 const NOTICE: Record<string, (s: Shipment, st: St) => Form | undefined | null> = {

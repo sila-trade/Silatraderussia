@@ -12,7 +12,7 @@ import { regulationState } from "../regulation/watch";
 import { screeningState } from "../screening/screening";
 import { latestRates } from "../reference/fx";
 import { latestCountryRisk } from "../reference/country-risk";
-import { COLL, DECLARED, emptyState } from "./rows";
+import { DECLARED, emptyState } from "./rows";
 import { clock } from "@core/env";
 import { HOME } from "@core/home";
 import { homeDay } from "../../../web/src/lib/format";
@@ -450,4 +450,3 @@ export async function seesBlob(pool: Pool, v: Viewer, sha256: string, uploader: 
   return false;
 }
 
-export const tableOf = (k: keyof State) => COLL[k].table;

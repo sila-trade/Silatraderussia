@@ -122,8 +122,6 @@ const read = (s: Spec) => ({
   },
 });
 
-export const readerKind = (t: DocType) => entryKind(t);
-
 /** The tool the model fills for a document type: only that type's fields, each with its confidence. */
 export function toolFor(type: DocType) {
   const kind = entryKind(type);

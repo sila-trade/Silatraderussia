@@ -752,8 +752,3 @@ export const suggestions = pgTable("suggestions", {
   handledAt: ts("handled_at"),
   handledBy: text("handled_by"),
 }, (t) => [index("suggestions_at").on(t.at)]);
-
-/** Which aggregate table holds which part of the rules' state. */
-export const AGGREGATES = {
-  orgs, people, shipments, docs, papers, mandates, requests, verifications, reviews, rules, posts, measures, bankSets, briefs, notices, messages, mails,
-} as const;

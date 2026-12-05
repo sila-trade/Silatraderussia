@@ -153,7 +153,8 @@ async function byKey(pool: Pool, req: FastifyRequest, token: string, write: bool
   };
 }
 
-const previewed = new Set<string>();
+// a preview is recorded once per session and desk a day: the set starts afresh each day, so it never grows past one
+let previewed = new Set<string>(), previewDay = "";
 
 /** A real officer's desk, as they see it, for Sila's admin: nothing written from it. */
 async function previewOf(pool: Pool, session: Session, target: string, write: boolean): Promise<Who> {
@@ -165,6 +166,8 @@ async function previewOf(pool: Pool, session: Session, target: string, write: bo
       where p.id = $1 and not p."left" and o.data->>'kind' in ('customs', 'agency')`, [target])).rows[0];
   if (!r || !seatOpens(r.o)) throw new HttpError(404, "no_such_desk");
   const { p: person, o: org } = r;
+  const day = new Date().toISOString().slice(0, 10);
+  if (day !== previewDay) { previewed = new Set(); previewDay = day; }
   const key = `${session.id}|${person.id}`;
   if (!previewed.has(key)) {
     previewed.add(key);

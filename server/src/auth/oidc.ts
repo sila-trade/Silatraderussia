@@ -96,7 +96,7 @@ export function signInUrl(idp: Idp, o: { redirect: string; state: string; nonce:
 
 async function tokenCall(idp: Idp, form: Record<string, string>): Promise<{ ok: true; tokens: Tokens } | { ok: false; status: number; error: string }> {
   const r = await fetch(idp.token, {
-    method: "POST",
+    method: "POST", signal: AbortSignal.timeout(10_000),
     headers: { "content-type": "application/x-www-form-urlencoded", authorization: `Basic ${Buffer.from(`${encodeURIComponent(idp.clientId)}:${encodeURIComponent(idp.secret)}`).toString("base64")}` },
     body: new URLSearchParams(form),
   });
@@ -123,7 +123,7 @@ export async function refresh(idp: Idp, refreshToken: string) {
 /** End the person's session at Keycloak too (back channel, with the refresh token). */
 export async function endAtIdp(idp: Idp, refreshToken: string) {
   await fetch(idp.logout, {
-    method: "POST",
+    method: "POST", signal: AbortSignal.timeout(10_000),
     headers: { "content-type": "application/x-www-form-urlencoded", authorization: `Basic ${Buffer.from(`${encodeURIComponent(idp.clientId)}:${encodeURIComponent(idp.secret)}`).toString("base64")}` },
     body: new URLSearchParams({ refresh_token: refreshToken }),
   }).catch(() => undefined);
@@ -150,7 +150,7 @@ export async function checkLogoutToken(idp: Idp, token: string): Promise<{ sid?:
 /** The public key an ID token was signed with, kept with a signature so it can be checked after Keycloak rotates. */
 export async function signingKeyOf(idp: Idp, token: string) {
   const kid = JSON.parse(Buffer.from(token.split(".")[0], "base64url").toString()).kid as string | undefined;
-  const r = await fetch(idp.jwksUri);
+  const r = await fetch(idp.jwksUri, { signal: AbortSignal.timeout(10_000) });
   const set = (await r.json()) as { keys: { kid: string }[] };
   return set.keys.find((k) => k.kid === kid) ?? null;
 }

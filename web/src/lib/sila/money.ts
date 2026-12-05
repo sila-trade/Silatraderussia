@@ -68,8 +68,6 @@ export const advanceReceivedOf = (s: Pick<Shipment, "advanceReceived"> | undefin
  * (173-ФЗ ст. 19 ч. 1 п. 2), so the file isn't cancelled without saying which (QA CF-09).
  */
 export const paidAbroad = (s: Pick<Shipment, "advanceSent" | "advanceReceived" | "bankSettled">) => !!s.advanceSent || !!s.advanceReceived || !!s.bankSettled;
-/** What became of the money paid abroad on a file cancelled: refunded (day, amount), or the goods to be imported by a day. */
-export const paidOutcomeOf = (s: Pick<Shipment, "paidOutcome"> | undefined) => s?.paidOutcome;
 
 // -- a set presented to a bank
 /** When the set was presented to the bank (none: still a draft). */
@@ -122,10 +120,6 @@ export const shortIn = (set: Pick<BankSet, "short"> | undefined) => set?.short?.
 export const keptOf = (set: Pick<BankSet, "kept"> | undefined) => set?.kept;
 /** Presented by Sila as the documents came in, the seller having set the file to. */
 export const autoPresented = (set: Pick<BankSet, "auto"> | undefined) => !!set?.auto;
-/** The seller's amendment to its instruction (the amount, the charges). */
-export const amendedOf = (set: Pick<BankSet, "amended"> | undefined) => set?.amended;
-/** When the seller last reminded the bank. */
-export const remindedOn = (set: Pick<BankSet, "remindedAt"> | undefined) => set?.remindedAt;
 
 /** In the view of a party that doesn't see the banks' sets (the line, the forwarder): the file's documents in one. */
 export const docsInBankSets = (s: Pick<Shipment, "inBankSets"> | undefined) => s?.inBankSets ?? [];

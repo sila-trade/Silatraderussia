@@ -10,8 +10,12 @@ import type { IdpCheck } from "./sessions";
 
 const EVERY = 5 * 60_000;
 
+// one refresh at a time per session: a page's parallel calls share it (with "revoke refresh token" on in the realm,
+// two refreshes with the same token would end the session: infra/keycloak/realm-sila.json leaves it off)
+const inFlight = new Map<string, Promise<boolean>>();
+
 export function idpCheck(pool: Pool, config: Config): IdpCheck {
-  return async (s) => {
+  const check: IdpCheck = async (s) => {
     if (!s.kcRefresh) return true;
     if (s.kcCheckedAt && Date.now() - Date.parse(s.kcCheckedAt) < EVERY) return true;
     // a refresh token Sila can't open any more (sealed under an earlier key) proves nothing: the session ends
@@ -25,6 +29,13 @@ export function idpCheck(pool: Pool, config: Config): IdpCheck {
     } catch {
       return true;
     }
+  };
+  return (s) => {
+    const going = inFlight.get(s.id);
+    if (going) return going;
+    const p = check(s).finally(() => inFlight.delete(s.id));
+    inFlight.set(s.id, p);
+    return p;
   };
 }
 

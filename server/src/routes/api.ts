@@ -431,10 +431,6 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     }
     const mime = ok.mime;
     const sha = createHash("sha256").update(buf).digest("hex");
-    // what one uploader may store in a day: far above a working day's documents, short of filling Sila's storage
-    const used = Number((await pool.query<{ n: string }>(
-      "select coalesce(sum(b.size), 0) as n from blob_uploads u join blobs b using (sha256) where u.by = $1 and u.created_at > now() - interval '1 day' and u.sha256 <> $2", [uploader(w), sha])).rows[0].n);
-    if (used + buf.length > UPLOAD_BYTES[w.kind]) throw new HttpError(429, "upload_budget", "You have uploaded as much as Sila takes in a day. Try again tomorrow, or write to team@sila.example.");
     // the database nearly full: uploads stop short of it, so every other change still writes (ops/storage.ts)
     if (await storageFull(pool, config.STORAGE_LIMIT_MB, buf.length)) {
       req.log.error({ limitMb: config.STORAGE_LIMIT_MB }, "storage nearly full: uploads stopped");
@@ -443,6 +439,12 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
+      // one uploader's uploads counted one at a time, so parallel ones can't all pass the day's budget
+      await client.query("select pg_advisory_xact_lock(hashtext($1))", [uploader(w)]);
+      // what one uploader may store in a day: far above a working day's documents, short of filling Sila's storage
+      const used = Number((await client.query<{ n: string }>(
+        "select coalesce(sum(b.size), 0) as n from blob_uploads u join blobs b using (sha256) where u.by = $1 and u.created_at > now() - interval '1 day' and u.sha256 <> $2", [uploader(w), sha])).rows[0].n);
+      if (used + buf.length > UPLOAD_BYTES[w.kind]) throw new HttpError(429, "upload_budget", "You have uploaded as much as Sila takes in a day. Try again tomorrow, or write to team@sila.example.");
       if (!(await keepBytes(client, sha, buf, mime, uploader(w)))) {
         // the same bytes uploaded again by someone else: they may now name it too
         await client.query("update blobs set created_by = $2 where sha256 = $1 and created_by is distinct from $2 and not exists (select 1 from docs where blob = $1)", [sha, uploader(w)]);

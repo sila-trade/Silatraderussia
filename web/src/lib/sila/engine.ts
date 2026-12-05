@@ -918,6 +918,8 @@ export const dueOf = (it: Pick<ChecklistItem, "dueAt" | "state" | "returnedAt"> 
 export const deadlineLapsed = (it: Pick<ChecklistItem, "dueAt" | "state" | "returnedAt">) => !!it.dueAt && !dueOf(it);
 export const isOverdue = (it: ChecklistItem, now: number) => { const due = dueOf(it); return (it.state === "to_submit" || it.state === "needs_correction") && !!due && homeDay(due) < homeDay(now); };
 export const isOpen = (it: ChecklistItem) => it.state === "to_submit" || it.state === "needs_correction";
+/** An open row with no document on it and no question pending: one still to fill. */
+export const toFill = (it: ChecklistItem) => isOpen(it) && !it.doc && !it.question;
 /**
  * The moment a document is due by has passed while it is still owed, with no day of its own: a document a party asked for
  * once the goods had arrived is needed now, never "before arrival" (manual run E1 again: a broker's request for a packing

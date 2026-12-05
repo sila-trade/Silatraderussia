@@ -47,7 +47,6 @@ export const WENT_AHEAD = {
   approve: { name: () => msg("lead.planOf.491"), audience: "gov" },
   outcome: { name: () => msg("wentAhead.outcome") },
 } satisfies Record<string, Kind>;
-export type WentKind = keyof typeof WENT_AHEAD;
 
 /** The kind of a step taken past something open, by its step ("submit:INV" is a submit). */
 export const wentKind = (step: string): Kind | undefined =>

@@ -56,6 +56,33 @@
    ]
   },
   {
+   "en": "{name} asks for the TIR carnet · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
+   "en": "{name} asks for the TIR certificate of approval of the vehicle · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
+   "en": "{name} asks for the vehicle registration documents · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "{n} overdue on {file}",
    "ru": "{file}: {n} документов не представлены в срок",
    "to": [

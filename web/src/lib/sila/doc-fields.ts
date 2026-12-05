@@ -333,8 +333,6 @@ export function stillNeeded(c: FieldCtx): { key: string; say: Bi }[] {
 
 /** The fields the reader reads of a type, as its own names them (server/src/reader/fields.ts): every row it reads. */
 export const readsOf = (type: DocType): string[] => [...new Set(docFields(type).flatMap((r) => (r.read ? [r.read] : [])))];
-/** What the form asks that its sender types or picks, the reader not reading it (a choice about its own document). */
-export const typedOf = (type: DocType): string[] => docFields(type).filter((r) => !r.read).map((r) => r.key.split(".")[0]);
 /** The fields the reader may lay over the form: its rows, where it reads them (the expected arrival and the originals
  *  issued too, which the sending step takes from there: submit.tsx). */
 export const laidOver = (type: DocType): string[] => [...new Set(docFields(type).filter((r) => r.read).map((r) => r.key.split(".")[0]))];
@@ -345,12 +343,3 @@ export const formKey = (type: DocType, read: string): string => {
   const r = docFields(type).find((x) => x.read === read);
   return r && r.widget !== "consignee" ? r.key : read;
 };
-/** The blank form: each row's starting value. */
-export function blankFields(c: FieldCtx): Partial<Entered> {
-  const out: Record<string, unknown> = {};
-  for (const r of docFields(c.type)) if (r.start && !r.key.includes(".")) out[r.key] = r.start(c);
-  const covers = docFields(c.type).filter((r) => r.place === "covers");
-  if (covers.length) out.covers = Object.fromEntries(covers.filter((r) => r.start).map((r) => [r.key.split(".")[1], r.start!(c)]));
-  if (docFields(c.type).some((r) => r.key.startsWith("ter."))) out.ter = { number: "", tested: "" };
-  return out as Partial<Entered>;
-}

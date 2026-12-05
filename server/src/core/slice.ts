@@ -14,7 +14,7 @@ export type Need = {
   /** files the command may change: each comes with everything on it */
   files?: string[];
   /** more files the command may change, found by a query on `shipments` (a WHERE clause over its columns) */
-  filesWhere?: { where: string; params: unknown[] }[];
+  filesWhere?: { where: string; params: unknown[]; readonly?: boolean }[];
   orgs?: string[];
   /** mandates where these companies are the importer or the broker */
   mandatesOf?: string[];
@@ -159,9 +159,9 @@ export class Slice {
     await this.fileParts(rows.map((r) => r.data as Shipment), ro);
   }
 
-  async filesWhere(where: string, params: unknown[]) {
+  async filesWhere(where: string, params: unknown[], ro = false) {
     const rows = await this.q.query<Row>(`select id from shipments where ${where}`, params);
-    await this.loadFiles(rows.rows.map((r) => r.id));
+    await this.loadFiles(rows.rows.map((r) => r.id), ro);
   }
 
   private async fileParts(files: Shipment[], ro: boolean) {
@@ -234,7 +234,7 @@ export class Slice {
     }
     if (need.orgs?.length) await this.orgs(need.orgs);
     if (need.files?.length) await this.loadFiles(need.files);
-    for (const f of need.filesWhere ?? []) await this.filesWhere(f.where, f.params);
+    for (const f of need.filesWhere ?? []) await this.filesWhere(f.where, f.params, f.readonly);
     // the appointments, and the companies on their other side with their people (who is told of an answer, or of a
     // brokerage now on Sila)
     if (need.mandatesOf?.length) {
