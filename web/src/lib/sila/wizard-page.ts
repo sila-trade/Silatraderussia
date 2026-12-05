@@ -152,9 +152,10 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // goods of an origin the law bars outright open no file either
   const barred = barredOrigin(country);
   const mode = f.mode || undefined;
-  const posts = Object.entries(POSTS).filter(([, p]) => p.mode === mode);
+  // (by rail under one multimodal bill, a station inland: QA WL-08)
+  const posts = Object.entries(POSTS).filter(([k, p]) => p.mode === mode && (mode !== "rail" || !f.multimodal || multimodalTo(mode, k)));
   // a mode with one customs post arrives there; by sea the importer says which port
-  const post = POSTS[f.post]?.mode === mode ? f.post : posts.length === 1 ? posts[0][0] : "";
+  const post = posts.some(([k]) => k === f.post) ? f.post : posts.length === 1 ? posts[0][0] : "";
   const terms = mode ? incotermChoices(mode) : [];
   const incoterm = terms.some((t) => t.k === f.incoterm) ? f.incoterm : "";
   // the customs clearance left to another party, which names the broker: the importer's forwarder (whatever the terms),

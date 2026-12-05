@@ -10,7 +10,7 @@ import { autoSendWords, dealMeansWords, openingWords, wizardWords, orderGoesWord
 import { GoodsPicker, useTariff } from "./tariff-codes";
 import { btn, Card, CardHeader, cx, field, label, PageHeader, Select } from "../ui";
 import { type Bi, lowerFirst, listBi } from "@/lib/i18n";
-import { billChoices, billHint, countriesBy, COUNTRY, DOC, docOn, dueWords, MODE, MODE_WAY, multimodalTo, originGroup, PAYMENTS, RULES } from "@/lib/sila/catalog";
+import { billChoices, billHint, countriesBy, COUNTRY, DOC, docOn, dueWords, MODE, MODE_WAY, originGroup, PAYMENTS, RULES } from "@/lib/sila/catalog";
 import { customsSide, packingKept } from "@/lib/sila/engine";
 import { citeText } from "@/lib/sila/law";
 import { buyerCarries } from "@/lib/sila/incoterms";
@@ -383,7 +383,7 @@ function Wizard() {
                 </div>}
                 {/* by road, the truck's own consignment note, or one multimodal bill from origin (by sea to a port abroad, then by truck: UCP 600 Art. 19);
                     by rail to a station inland, the railway's note, or one bill by sea to an EAEU port, then by rail in transit (QA WL-08) */}
-                {multimodalTo(mode, post) && incoterm && f.payment && <div>
+                {(mode === "land" || mode === "rail") && incoterm && f.payment && <div>
                   <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whichTransportDocument)}</h2>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {([[false, say(mode === "rail" ? DOC.CIM.name : DOC.CMR.name), say(mode === "rail" ? WIZARD_UI.theTrainSOwnNote : WIZARD_UI.theTruckSOwnDocument)],

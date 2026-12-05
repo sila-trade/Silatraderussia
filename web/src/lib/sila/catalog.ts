@@ -396,7 +396,7 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
 };
 /** Where one multimodal bill from origin brings the goods: by sea to a port abroad and on by road to the border post
  * they enter by, or by sea to an EAEU port and on by rail in customs transit to a station inland (TRADE-FLOWS S9b;
- * ТК ЕАЭС ст. 143–145; QA WL-08). Never to a seaport or a rail crossing: there the goods arrive on their own document. */
+ * ТК ЕАЭС ст. 142 п. 3 подп. 2, ст. 145 п. 2; QA WL-08). Never to a seaport or a rail crossing: there the goods arrive on their own document. */
 export const multimodalTo = (mode: Mode, post: string) => mode === "land" || (mode === "rail" && !!POSTS[post]?.inland);
 /** Customs at a post, as every party, list and sentence names it: "Customs at Pogranichny border", "Таможенный пост МАПП Пограничный".
  *  One name per party (manual run 6, M95: "Customs (Pogranichny border)" in the lead over "Customs at Pogranichny border"
@@ -703,10 +703,10 @@ export const RULES: Rule[] = [
   // covers both legs, and the goods move on from the port under the transit declaration, the declaration's previous
   // document; TRADE-FLOWS S9b, QA WL-08)
   { id: "M-FBL-RAIL", layer: "mode", type: "FBL", label: b("Multimodal bill of lading", "Мультимодальный коносамент"), owner: "forwarder", due: "before_arrival", when: { modes: ["rail"], multimodal: true }, active: true,
-    source: b("UCP 600 Art. 19: a transport document covering at least two modes of transport", "UCP 600, ст. 19: транспортный документ, охватывающий не менее двух видов транспорта"),
+    source: b("EAEU Customs Code, Art. 143(3): goods carried by two or more modes of transport under customs transit; Art. 145(2): by rail, the place of delivery is the customs control zone at the station of destination the transport documents name", "ТК ЕАЭС, ст. 143 п. 3: товары, перевозимые с использованием двух и более видов транспорта, под таможенной процедурой таможенного транзита; ст. 145 п. 2: место доставки товаров, перемещаемых железнодорожным транспортом, — зона таможенного контроля на станции назначения, указанной в транспортных документах"),
     note: b("Issued by the forwarder at origin, covering the sea leg to the EAEU port and the rail leg on to the station of destination. The originals go by courier or through the banks", "Выдается экспедитором в стране отправления и охватывает морское плечо до порта ЕАЭС и железнодорожное до станции назначения. Оригиналы идут курьером или через банки") },
   { id: "M-TRANSIT", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "forwarder", due: "before_declaration", when: { modes: ["rail"], multimodal: true }, active: true,
-    source: b("EAEU Customs Code, Art. 105(3): the transit declaration places the goods under customs transit; Arts. 143–145: transit from the customs office of departure to the place of delivery", "ТК ЕАЭС, ст. 105 п. 3: транзитная декларация используется при помещении товаров под таможенную процедуру таможенного транзита; ст. 143–145: транзит от таможенного органа отправления до места доставки"),
+    source: b("EAEU Customs Code, Art. 105(3): the transit declaration places the goods under customs transit; Art. 142(3)(2): from the customs office at the place of arrival to an inland customs office", "ТК ЕАЭС, ст. 105 п. 3: транзитная декларация используется при помещении товаров под таможенную процедуру таможенного транзита; ст. 142 п. 3 подп. 2: от таможенного органа в месте прибытия до внутреннего таможенного органа"),
     note: b("Filed at the EAEU port the goods entered by, for the rail leg on to the station of destination. Its registration number is the declaration's previous document", "Подается в порту ЕАЭС, через который ввезены товары, на железнодорожное плечо до станции назначения. Ее регистрационный номер — предшествующий документ декларации") },
   // (the line's release of the goods: the declaration is made against it where the customs system asks it, else it
   // collects the goods from the terminal once customs releases them; home.ts)
