@@ -110,12 +110,29 @@ export function valueAt(e: Entered, key: string): unknown {
 }
 const blankish = (v: unknown) => v === undefined || v === null || (typeof v === "string" && !v.trim()) || (Array.isArray(v) && !v.length);
 
+/**
+ * A conformity document's number in the unified register's form: the union's abbreviation («ЕАЭС», the Customs Union's
+ * «ТС» before it), a member state's code, then С- for a certificate and Д- for a declaration (Решение Коллегии ЕЭК № 293:
+ * the certificate's поле 2, the declaration's поле 9); a Latin letter typed for its Cyrillic twin reads the same.
+ */
+const CONFORMITY_NO: Partial<Record<DocType, { form: RegExp; say: Bi; sample: string }>> = {
+  COC: { form: /^(ЕАЭС|ТС)\s+(N\s+|№\s*)?(RU|BY|KZ|KG|AM)\s+[СC]-\S/i, sample: "ЕАЭС RU С-CN.АБ12.В.00001/26",
+    say: b("Enter the certificate's number as the EAEU's register writes it: «ЕАЭС RU С-…».", "Укажите номер сертификата так, как он записан в едином реестре: «ЕАЭС RU С-…».") },
+  DOCONF: { form: /^(ЕАЭС|ТС)\s+(N\s+|№\s*)?(RU|BY|KZ|KG|AM)\s+[ДD]-\S/i, sample: "ЕАЭС N RU Д-CN.РА01.В.10234/26",
+    say: b("Enter the declaration's number as the EAEU's register writes it: «ЕАЭС N RU Д-…».", "Укажите номер декларации так, как он записан в едином реестре: «ЕАЭС N RU Д-…».") },
+};
+
 /** Each row a type's form has, in the order the form lays them out. */
 export function docFields(type: DocType): Row[] {
   const rows: Row[] = [];
   const add = (...r: Row[]) => rows.push(...r);
   const inv = ofInvoice(type);
-  add(text("number", ui(ENTRY_UI.numberOnTheDocument), { ltr: true, need: () => b("Enter the number on the document.", "Укажите номер документа."), start: () => "" }));
+  // (a conformity document's number only as the unified register forms it, of its own kind: the register's record is
+  // checked later, RG-12)
+  const conformity = CONFORMITY_NO[type];
+  add(text("number", ui(ENTRY_UI.numberOnTheDocument), { ltr: true, start: () => "",
+    ...(conformity ? { need: () => conformity.say, empty: (v: unknown) => !conformity.form.test(String(v ?? "").trim()), placeholder: conformity.sample }
+      : { need: () => b("Enter the number on the document.", "Укажите номер документа.") }) }));
   add(day("date", ui(ENTRY_UI.dateOnTheDocument)));
   if (COMMERCIAL.includes(type)) add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")),
     { key: "incoterm", widget: "incoterm", label: ui(ENTRY_UI.incotermAndPlace), read: "incoterm", start: () => "" });
