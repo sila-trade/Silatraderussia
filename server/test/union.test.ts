@@ -56,6 +56,11 @@ describe("goods of the Union from another member state", () => {
     expect(steps(id)).not.toContain("declaration");
     expect(steps(id)).not.toContain("papers");
     expect(stepsOf(file(id), Date.parse(AT)).find((x) => x.key === "taxes")?.items.map((i) => i.type).sort()).toEqual(["CONTRACT", "TAXAPP"]);
+    // (no declaration to be due before: the contract is wanted with the заявление, after arrival)
+    expect(row(id, "CONTRACT")?.due).toBe("after_arrival");
+    // (by road, no customs transit inside the Union: no TIR carnet, its approval, or the vehicle papers for customs)
+    const road = file(open("KZ", undefined, { mode: "land", post: "kani_kurgan" })).checklist.map((i) => i.type);
+    expect(road.filter((t) => ["TIR", "TIRAPPR", "VEHDOC"].includes(t))).toEqual([]);
     // (and nothing asks the importer to choose a broker)
     expect(factsCard(st, file(id), "gorizont", imp).broker).toBeUndefined();
     expect(JSON.stringify(planOf("gorizont", id))).not.toMatch(/broker|customs declaration/i);
