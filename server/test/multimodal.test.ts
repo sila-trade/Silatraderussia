@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
-import { billOfTitle, billOn, givesSailing, transportRow, transportRowType } from "@core/catalog";
+import { billOfTitle, billOn, givesSailing, transportRow, transportRowType, travelsBy } from "@core/catalog";
+import { sheetRows } from "@core/filing";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { bankDocsFor, orderBill, shippedBy, transportDoc } from "@core/engine";
@@ -42,8 +43,36 @@ describe("one multimodal bill from origin", () => {
     const r = open({ multimodal: false, country: "TR", exporter: "toros" });
     expect(item(r, "CMR")).toBeDefined();
     expect(item(r, "FBL")).toBeUndefined();
-    // and only a file arriving by road takes one
+    // and only a file arriving by road, or by rail to a station inland: never at a port or a rail crossing
     expect(() => open({ mode: "sea", post: "spb", billKind: "paper", incoterm: "CIF Saint Petersburg" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
+    expect(() => open({ mode: "rail", post: "zabaikalsk", incoterm: "CPT Zabaikalsk" })).toThrow(expect.objectContaining({ code: "multimodal_road" }));
+  });
+
+  it("by sea to an EAEU port, then by rail in customs transit to a station inland: the transit declaration with it (QA WL-08)", () => {
+    // (TRADE-FLOWS S9b; ТК ЕАЭС ст. 105 п. 3, 142 п. 3 подп. 2, 145 п. 2)
+    const id = open({ mode: "rail", post: "moscow_rail" });
+    expect(file(id)).toMatchObject({ multimodal: true, transit: true });
+    expect(item(id, "FBL")).toMatchObject({ owner: "ningbo" });
+    expect(item(id, "CIM")).toBeUndefined();
+    expect(item(id, "ENTRYDECL")).toMatchObject({ owner: "ningbo", label: { ru: "Транзитная декларация" } });
+    expect(transportRowType(file(id))).toBe("FBL");
+    expect(billOfTitle(file(id))).toBe(true);
+    expect(travelsBy(file(id)).ru).toBe("Море и железная дорога");
+    // the transit declaration, by the number customs registered it under, is the declaration's previous document
+    const ningbo = { org: "ningbo", person: "p-chen" };
+    FORM.submitDocument(st, ningbo, id, item(id, "FBL")!.key, pdf("fbl"), "link", undefined,
+      { number: "FBL-26-0518", date: "2026-10-06", consignee: "gorizont", vessel: "Orient Star", voyage: "2611W", container: "TGHU1234567", grossKg: 3200, packages: 120, pod: "Moscow railway stations" } as never);
+    // (delivering at the station of destination, as the file's post)
+    expect(file(id).checks.find((c) => c.key === "place")?.state).toBe("pass");
+    const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
+    const td = () => sheetRows(st, file(id), st.orgs.tpartner, words as never).find((r) => r.k === "Transit declaration (previous document)");
+    expect(td()).toBeUndefined();
+    // (the goods entered the Union by sea: box 25 is the sea's, box 21 the vessel, Решение КТС № 257)
+    const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
+    expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Sea transport · 10");
+    expect(rows.find((r) => r.k === "Vessel and voyage")?.v).toBe("Orient Star · 2611W");
+    FORM.submitDocument(st, ningbo, id, item(id, "ENTRYDECL")!.key, pdf("td"), "link", undefined, { number: "10702030/081026/0012345", date: "2026-10-08" });
+    expect(td()?.v).toBe("10702030/081026/0012345");
   });
 
   it("is a document of title: its originals go by courier, or through the banks under a credit", () => {

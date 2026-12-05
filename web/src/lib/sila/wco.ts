@@ -2,7 +2,7 @@ import { declaringOffice, docOn, originGroup, orgPlace, TRANSPORT_ITEMS } from "
 import { HOME } from "./home";
 import { ruOf } from "../i18n";
 import { nowIso } from "./env";
-import { docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } from "./engine";
+import { arrivalVessel, docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } from "./engine";
 import { box44, box44Code, declItems, exportCountry, marksDoc } from "./filing";
 import type { Doc, Shipment, State } from "./types";
 import { replacedIn, rowDocId } from "./rows";
@@ -53,7 +53,8 @@ export function wcoDataset(st: State, s: Shipment) {
       Exporter: party(s.exporter),
       // (the importer by its taxpayer number and its state registration number, as graph 8 of the ДТ gives them)
       Importer: { ...party(s.importer), ID: st.orgs[s.importer]?.ids.customsCode, RegistrationID: st.orgs[s.importer]?.ids.cr },
-      BorderTransportMeans: { ModeCode: MODE[s.mode], ID: s.refs.vessel ?? s.refs.flight ?? s.refs.plate, JourneyID: s.refs.voyage },
+      // (by sea the vessel the goods arrive on, as the sheet states it: QA CF-08)
+      BorderTransportMeans: { ModeCode: MODE[s.mode], ID: (s.mode === "sea" ? arrivalVessel(st, s).vessel : undefined) ?? s.refs.vessel ?? s.refs.flight ?? s.refs.plate, JourneyID: (s.mode === "sea" ? arrivalVessel(st, s).voyage : undefined) ?? s.refs.voyage },
       GoodsShipment: {
         ExportCountry: { ID: exportCountry(st, s) },
         Destination: { CountryCode: HOME.country },

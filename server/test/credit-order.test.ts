@@ -205,6 +205,9 @@ describe("under a letter of credit", () => {
     // the same credit with partial shipments allowed changes its terms (field 43P): it goes as an amendment
     expect(() => FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc2"), "link", undefined, { ...lc, partials: "allowed" }))
       .toThrow(expect.objectContaining({ code: "terms_changed" }));
+    // so does transshipment prohibited (field 43T; QA CF-08)
+    expect(() => FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc2"), "link", undefined, { ...lc, transship: "not allowed" }))
+      .toThrow(expect.objectContaining({ code: "terms_changed" }));
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc2"), "link", undefined, { ...lc, partials: "allowed", amendment: "01" });
     const card = amendmentCard(st, file(id), supplier)!;
     expect(card.changes.map((c) => `${c.label.en}: ${c.was.en} → ${c.now.en}`)).toEqual(["Partial shipments: Not allowed → Allowed"]);

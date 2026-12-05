@@ -302,6 +302,25 @@ describe("a presentation", () => {
     expect(blDraft(st, file(), "line").consignee).toBe(bank);
   });
 
+  it("holds a bill transshipped against a credit that prohibits it (field 43T), unless the goods went in a container (UCP 600 Art. 20(b)-(c); QA CF-08)", () => {
+    const row = () => againstTerms(st, file()).find((r) => r.label.en === "Transshipment");
+    const bl = st.docs[itemOf("BL").doc!];
+    bl.transshipAt = "Busan"; bl.container = "";
+    // the credit doesn't prohibit it: transshipment allowed, nothing to check
+    expect(creditOf(st, file())!.transship).toBe(true);
+    expect(row()).toBeUndefined();
+    credit().transship = "not allowed";
+    expect(creditOf(st, file())!.transship).toBe(false);
+    expect(row()).toMatchObject({ ok: false, docs: [bl.id, credit().id], credit: true });
+    expect(row()!.detail.en).toBe(`${credit().number} prohibits transshipment (field 43T); the bill of lading states transshipment at Busan, and no container. The bank may refuse it`);
+    // shipped in a container, as the bill shows: acceptable even so (Art. 20(c)(ii))
+    bl.container = "MSKU1234565";
+    expect(row()?.ok).toBe(true);
+    // a bill without transshipment complies
+    delete bl.transshipAt; bl.container = "";
+    expect(row()?.ok).toBe(true);
+  });
+
   it("counts the bank's five banking days, the weekend aside; a refusal after them is recorded as it is, and flagged: the bank decides (UCP 600 Art. 16(f); QA CF-02)", () => {
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     // the originals received on a Thursday: Friday and Saturday aren't banking days, so the fifth falls on the next

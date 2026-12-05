@@ -5,7 +5,7 @@ import { seed } from "@core/seed";
 import { ruOf } from "../../web/src/lib/i18n";
 import { againstTerms } from "@core/bank";
 import { sheetRows } from "@core/filing";
-import { blComplete, originClaim, recheck } from "@core/engine";
+import { arrivalVessel, blComplete, originClaim, recheck } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { currencies, dutyEstimate, hasRate, setRates, toRub } from "@core/tariff";
 import { valuationOf } from "@core/valuation";
@@ -90,6 +90,18 @@ describe("a value against Russia's imports of the same product", () => {
     st.docs["D-FREIGHT-T"] = { ...inv, id: "D-FREIGHT-T", type: "FREIGHT", total: amount / 4, lines: undefined, incoterm: undefined } as never;
     s.docs.push("D-FREIGHT-T");
     expect(mean()).toBeCloseTo(1.25, 2);
+  });
+});
+
+describe("the vessel the goods arrive on (QA CF-08)", () => {
+  it("is the one the line's agent names on its delivery order, the goods transshipped onto it; else the bill's", () => {
+    const bl = { id: "D-BL", type: "BL", vessel: "MSC AURORA", voyage: "FA642W", transshipAt: "Busan" };
+    const file = { id: "SF-1", mode: "sea", checklist: [{ type: "BL", doc: "D-BL" }, { type: "DO", doc: "D-DO" }], docs: [], checks: [] } as never;
+    expect(arrivalVessel({ docs: { "D-BL": bl } } as never, file)).toMatchObject({ vessel: "MSC AURORA", voyage: "FA642W", doc: bl });
+    const order = { id: "D-DO", type: "DO", vessel: "SINOKOR VOSTOK", voyage: "2611N" };
+    expect(arrivalVessel({ docs: { "D-BL": bl, "D-DO": order } } as never, file)).toMatchObject({ vessel: "SINOKOR VOSTOK", voyage: "2611N", doc: order });
+    // (an order naming no vessel leaves the bill's)
+    expect(arrivalVessel({ docs: { "D-BL": bl, "D-DO": { ...order, vessel: " " } } } as never, file)).toMatchObject({ vessel: "MSC AURORA", doc: bl });
   });
 });
 

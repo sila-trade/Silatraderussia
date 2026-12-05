@@ -112,6 +112,11 @@ export const craftField = (m?: Mode): Bi => m === "air" ? b("Flight", "Рейс"
 export const SEA_BILL_FIELDS = {
   vessel: b("Vessel", "Судно"), voyage: b("Voyage", "Рейс"), vesselAndVoyage: VESSEL_VOYAGE,
   portOfLoading: b("Port of loading", "Порт погрузки"), portOfDischarge: b("Port of discharge", "Порт выгрузки"),
+  // (the goods moved onto another vessel on the way, as the bill states it, and the vessel they arrive on, as the line's
+  // agent names it: QA CF-08)
+  portOfTransshipment: b("Port of transshipment, if the bill states one", "Порт перегрузки, если указан в коносаменте"),
+  arrivalVessel: b("Vessel the goods arrived on, if not the bill's", "Судно, на котором прибыли товары, если не указанное в коносаменте"),
+  arrivalVoyage: b("Its voyage", "Его рейс"),
 } as const;
 
 /** Sea cargo carried loose in a chartered ship's hold, as an option beside containers. */
