@@ -11,6 +11,7 @@ import { resetEnv, setEnv } from "@core/env";
 import type { Actor } from "@core/policy";
 import type { State, Ws } from "@core/types";
 import { execute, parseArgs, systemCaller, type Caller } from "../src/core/execute";
+import { FX_CBR, setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadState } from "../src/core/fixtures";
 import { REGISTRY } from "../src/core/registry";
@@ -43,6 +44,8 @@ beforeAll(async () => {
   ({ pool, close } = await freshDb());
   installServerEnv();
   loadTariffFile(tariffPath());
+  // (the server's rate feed, as the walks recorded load it: without the Bank of Russia's rate no declaration is signed, DT-10)
+  setRates({ USD: 80, EUR: 92 }, { date: "2026-10-01", source: FX_CBR });
 });
 afterAll(async () => { await close?.(); resetEnv(); if (!process.env.SILA_RECORDED) fs.rmSync(DIR, { recursive: true, force: true }); });
 
