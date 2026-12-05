@@ -146,8 +146,12 @@ describe("signing in", () => {
     await pool.query("update sessions set kc_checked_at = now() - interval '10 minutes' where user_id = (select id from users where lower(email) = 'p.morozov@avtodetal-import.ru')");
     expect((await b.call("GET", "/api/state")).statusCode).toBe(401);
   });
-  it("a disabled person can't sign in, even with Keycloak's session open", async () => {
+  it("a disabled person can't sign in, even with Keycloak's session open, and a session already open ends at its next request (QA SEC-17)", async () => {
+    const open = new Browser();
+    expect((await open.login("n.belova@rsn.example")).ok).toBe(true);
     await pool.query("update users set disabled_at = now() where lower(email) = 'n.belova@rsn.example'");
+    expect((await open.call("GET", "/api/auth/me")).statusCode).toBe(401);
+    expect((await pool.query("select 1 from sessions s join users u on u.id = s.user_id where lower(u.email) = 'n.belova@rsn.example'")).rowCount).toBe(0);
     expect((await new Browser().login("n.belova@rsn.example")).error).toBe("no_account");
     await pool.query("update users set disabled_at = null where lower(email) = 'n.belova@rsn.example'");
     expect((await new Browser().login("n.belova@rsn.example")).ok).toBe(true);
