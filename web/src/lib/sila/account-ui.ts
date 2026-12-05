@@ -194,6 +194,8 @@ export const A_CHANGE_EMAIL_UI = {
   notGivenYet: b("Not given yet", "Еще не указано"),
   remove: b("Remove", "Удалить"),
   save: b("Save", "Сохранить"),
+  // (QA SEC-19: the links it had stop opening)
+  sendANewLink: b("Send a new link", "Отправить новую ссылку"),
   sendTheInvitationAgain: b("Send the invitation again", "Направить приглашение повторно"),
   sendTheRequestAgain: b("Send the request again", "Направить запрос повторно"),
   sent: b("Sent", "Отправлено"),
