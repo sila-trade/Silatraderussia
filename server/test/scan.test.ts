@@ -67,9 +67,16 @@ describe("active content in PDFs", () => {
     const d = await PDFDocument.create();
     d.addPage();
     d.catalog.set(PDFName.of("OpenAction"), d.context.obj({ S: "JavaScript", JS: PDFString.of("app.alert(1)") }));
-    const flat = Buffer.from(await d.save({ useObjectStreams: false })).toString("latin1");
-    const hidden = flat.replace("%PDF-1.7\n", "%PDF-1.7\n%stream\n").replace("%%EOF", "%endstream\n%%EOF");
-    expect(await admissible(Buffer.from(hidden, "latin1"))).toMatchObject({ ok: false, code: "active_content" });
+    const hide = (pdf: Uint8Array) => Buffer.from(Buffer.from(pdf).toString("latin1").replace("%PDF-1.7\n", "%PDF-1.7\n%stream\n").replace("%%EOF", "%endstream\n%%EOF"), "latin1");
+    expect(await admissible(hide(await d.save({ useObjectStreams: false })))).toMatchObject({ ok: false, code: "active_content" });
+    // and what no action leads to: a script named for the document, a file carried inside
+    const named = await PDFDocument.create();
+    named.addPage();
+    named.addJavaScript("main", "app.alert(1)");
+    const carried = await PDFDocument.create();
+    carried.addPage();
+    await carried.attach(Buffer.from("MZ"), "payload.exe", { mimeType: "application/octet-stream" });
+    for (const x of [named, carried]) expect(await admissible(hide(await x.save({ useObjectStreams: false })))).toMatchObject({ ok: false, code: "active_content" });
     // an object stream read through a predictor reads garbled: what it holds can't be checked
     const z = zlib.deflateSync(Buffer.from("5 0 << /S /JavaScript >>", "latin1"));
     const predicted = Buffer.concat([Buffer.from("%PDF-1.5\n4 0 obj\n<< /Type /ObjStm /N 1 /First 4 /Filter /FlateDecode /DecodeParms << /Predictor 12 /Columns 4 >> >>\nstream\n", "latin1"), z, Buffer.from("\nendstream\nendobj\n%%EOF\n", "latin1")]);

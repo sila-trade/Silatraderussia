@@ -104,9 +104,12 @@ export function pdfActions(doc: PDFDocument): string[] {
   const stack: unknown[] = doc.context.enumerateIndirectObjects().map(([, o]) => o);
   while (stack.length) {
     const o = stack.pop(), d = o instanceof PDFStream ? o.dict : o;
+    // what no action leads to, as the bytes are read too: a script named for the document, a file carried inside
+    if (d instanceof PDFName && ACTIVE.has(d.decodeText())) found.add(ACTIVE.get(d.decodeText())!);
     if (d instanceof PDFArray) stack.push(...d.asArray());
     else if (d instanceof PDFDict) for (const [k, v] of d.entries()) {
       const key = k.decodeText();
+      if (ACTIVE.has(key)) found.add(ACTIVE.get(key)!);
       if (key === "A" || key === "OpenAction") action(v, key === "A");
       else if (key === "AA") { const aa = look(v); if (aa instanceof PDFDict) for (const [, t] of aa.entries()) action(t, false); }
       else stack.push(v);
