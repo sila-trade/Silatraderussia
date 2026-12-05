@@ -691,8 +691,9 @@ function releasedTo(st: State, org: string): State {
         // added a document for whom; the file's review, 9 November)
         .filter((c) => !apartNames.some((n) => c.detail.en.includes(n)))
         // (nor a plain error that holds the broker's signing, on a document the importer hasn't sent it yet: the sheet says
-        // why the server refuses it, never "every document is in and checked" over the refusal, LB-09)
-        .flatMap((c) => (c.docs.every(ok) ? [c] : c.key === CHECK.issuer || (broker && plainError(c)) ? [{ ...c, docs: c.docs.filter(ok) }] : [])),
+        // why the server refuses it, never "every document is in and checked" over the refusal, LB-09; what it found,
+        // without the document)
+        .flatMap((c) => (c.docs.every(ok) ? [c] : c.key === CHECK.issuer || (broker && plainError(c)) ? [{ ...c, docs: c.docs.filter(ok), ...(c.reused ? { reused: c.reused.filter(ok) } : {}) }] : [])),
       lines: (ownLines?.length ? ownLines : goodsSeen(s, !(invoice && hide.has(invoice))).lines).map((l) => (only ? { ...l, unitPrice: 0, value: 0 } : l)),
       // (a supplier of several: the lines the file opened with are its own too, never another supplier's codes; D252)
       opened: ownLines?.length && s.opened ? ownLines : s.opened,

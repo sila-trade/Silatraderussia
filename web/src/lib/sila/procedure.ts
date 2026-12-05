@@ -339,7 +339,8 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     // and one a check asked its sender to correct for any other difference: the broker may approve without it
     const asked = flaggedOpen(st, s, a.org);
     for (const it of asked) {
-      if (plain.some((c) => docIn(it) && c.docs.includes(rowDocId(it)!))) continue;
+      // (nor one held above already: in the broker's view a document it isn't sent is on its row without its id, LB-09)
+      if (plain.some((c) => docIn(it) && c.docs.includes(rowDocId(it)!)) || out.some((x) => x.on === it.key)) continue;
       const owner = short(st, it.owner, { en: "its sender", ru: "его отправитель" });
       const why = rowReason(it) ?? { en: `The ${lower(it.label.en)} differs from the other documents`, ru: `Документ «${ruOf(it.label)}» расходится с другими документами` };
       // (about the document sent back: a page that lists it says it there, once: declaration-card.ts, D436)
