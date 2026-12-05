@@ -10,7 +10,7 @@ import { hit, hitBy, LIMITS, lookerOf, within } from "../auth/ratelimit";
 import type { Config } from "../config";
 import { execute, HttpError, parseArgs, type Outcome } from "../core/execute";
 import { deleteAccount } from "../auth/account-deletion";
-import { isSigned, REGISTRY } from "../core/registry";
+import { isSigned, noNul, REGISTRY } from "../core/registry";
 import { sandboxOn } from "../auth/sandbox";
 import { awaitsVerification, joinLinkOpen, mustRegister } from "@core/policy";
 import { joinToken } from "../auth/join";
@@ -282,7 +282,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     // a consequential act goes only with the signature made for it, and that is made by its person in Sila
     if (isSigned(name) && w.kind === "seat" && w.key) throw new HttpError(403, "sign_in_sila", "An act that needs your signature is signed in Sila, not through an API key");
     if (isSigned(name) && !b.data.signature) throw new HttpError(428, "signature_required", "sign the act first");
-    const out = await execute(pool, w.caller, name, args, b.data.key, { publicUrl: config.PUBLIC_URL, signature: isSigned(name) ? b.data.signature : undefined, sent: b.data.args, config });
+    const out = await execute(pool, w.caller, name, args, b.data.key, { publicUrl: config.PUBLIC_URL, signature: isSigned(name) ? b.data.signature : undefined, sent: noNul(b.data.args) as unknown[], config });
     // (a quiet change, something read or marked, goes to the reads kept, not to the screens)
     if (out.changed) bus.publish({ ...changeOf(out), ...(out.quiet ? { quiet: true } : {}) });
     // a supplier verified from a link changed only the link's file: Sila carries where it stands to its other files
