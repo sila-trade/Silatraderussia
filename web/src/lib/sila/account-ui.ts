@@ -197,6 +197,9 @@ export const A_CHANGE_EMAIL_UI = {
   save: b("Save", "Сохранить"),
   // (QA SEC-19: the links it had stop opening)
   sendANewLink: b("Send a new link", "Отправить новую ссылку"),
+  // (said before and after: a bare «Отправлено» left the person not knowing the old links stopped opening)
+  newLinkCloses: b("The links sent before stop opening", "Ранее отправленные ссылки перестанут открываться"),
+  newLinkSent: b("New link sent. The links sent before no longer open", "Новая ссылка отправлена. Ранее отправленные ссылки больше не открываются"),
   sendTheInvitationAgain: b("Send the invitation again", "Направить приглашение повторно"),
   sendTheRequestAgain: b("Send the request again", "Направить запрос повторно"),
   sent: b("Sent", "Отправлено"),
