@@ -94,6 +94,17 @@ const BASE: Source[] = [
     rules: ["O-COO-MD", "origin-fta-cis"],
     kind: "file",
   },
+  // (the CIS free trade area's treaty: its card on the CIS's register, the page the corpus read it from
+  // (scripts/law/sources.json), watched by its bytes beside the text in force (law:cis-fta-2011), so a change in who is
+  // party to it, Moldova's above all, reaches the reviewer. What the card lists wasn't read offline. CW-10)
+  {
+    id: "cis-fta-2011-parties",
+    publisher: { en: "CIS Executive Committee", ru: "Исполнительный комитет СНГ" },
+    title: { en: "Treaty on a Free Trade Area of 18 October 2011: the states party to it", ru: "Договор о зоне свободной торговли от 18.10.2011: участники" },
+    url: "https://cis.minsk.by/reestrv2/api/v1/document/3183",
+    rules: ["O-COO-MD", "O-COO-TJ", "O-COO-UZ", "origin-fta-cis"],
+    kind: "file",
+  },
   ...FTA_PAGES.map(([cc, url, from, title]): Source => ({ id: `eec-fta-${cc.toLowerCase()}`, publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" }, title, url,
     rules: [`O-COO-${cc}`, `origin-fta-${cc.toLowerCase()}`], from, until: /^Министерство экономики Республики Армения$/, files: /\/Preferences\/[^"]+\.(pdf|docx?|xlsx?)$/i })),
 ];

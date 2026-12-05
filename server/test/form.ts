@@ -6,11 +6,12 @@
 // document the form would refuse calls COMMANDS itself.
 import { COMMANDS, type Entered } from "@core/actions";
 import { lawRequires } from "@core/agency";
-import { asksBank, codesAt, partStart } from "@core/engine";
+import { asksBank, codesAt, docNumber, partStart } from "@core/engine";
 import { creditCallsOnFile } from "@core/bank";
 import { fabricating } from "@core/env";
 import { AIR, badCode, bareLine, kindOf, STATES_AMOUNT, TRANSPORT, weighsOnly } from "@core/entry-rules";
 import { POSTS } from "@core/catalog";
+import { stillNeeded } from "@core/doc-fields";
 import type { Actor } from "@core/policy";
 import type { DocType, Line, Shipment, State } from "@core/types";
 
@@ -47,7 +48,10 @@ export function formFilled(st: State, s: Shipment, _a: Actor, type: DocType, par
   if (fabricating()) return given;
   const e: Entered = { ...(given ?? {}) };
   // (its own number, as printed on it: the least a sender types; a test that cares gives its own)
-  if (!e.number?.trim()) e.number = `${type}-${s.id.slice(-4)}${part && part > 1 ? `-${part}` : ""}`;
+  // (a conformity document's in the unified register's form, as its form takes it: doc-fields.ts, RG-12; a test's own
+  // placeholder for one, "COC-1", means any number, and stands in that form. form-rule.test.ts holds the refusal)
+  if (!e.number?.trim() || ((type === "COC" || type === "DOCONF") && stillNeeded({ type, value: e }).some((x) => x.key === "number")))
+    e.number = type === "COC" || type === "DOCONF" ? docNumber(s, type) : `${type}-${s.id.slice(-4)}${part && part > 1 ? `-${part}` : ""}`;
   const k = kindOf(type), codes = codesAt(st, s, type, part), file = linesFor(st, s, part);
   if (k) {
     const typed = !e.lines?.length;

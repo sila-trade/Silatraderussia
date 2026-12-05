@@ -114,7 +114,7 @@ describe("a food import by land, step by step", () => {
     if ((await file()).checklist.some((i) => i.type === "CMR" && i.owner === "toros")) await send("CMR", { number: "CMR-TR-26-4410", plate: "33 TR 731", date: day(1), consignee: "dalprodukt", packages: 2000, grossKg: 26400 });
     // the importer's own: the foreign trade contract, and the conformity document a technical regulation asks (ТК ЕАЭС ст. 108)
     for (const it of (await file()).checklist.filter((i) => i.owner === "dalprodukt" && ["CONTRACT", "DOCONF", "COC"].includes(i.type) && !i.doc))
-      await run(IMP, "submitDocument", [FILE, it.key, pdf(it.type.toLowerCase()), null, null, { number: `${it.type}-26-3301`, date: day(-20), validUntil: day(700), issuingBody: it.type === "IMPPERMIT" ? "Rosselkhoznadzor" : "Dalprodukt LLC", ...(it.type === "DOCONF" ? { basis: "own" } : {}) }]);
+      await run(IMP, "submitDocument", [FILE, it.key, pdf(it.type.toLowerCase()), null, null, { number: it.type === "COC" ? "ЕАЭС RU С-TR.АБ12.В.03301/26" : it.type === "DOCONF" ? "ЕАЭС N RU Д-TR.РА01.В.03301/26" : `${it.type}-26-3301`, date: day(-20), validUntil: day(700), issuingBody: it.type === "IMPPERMIT" ? "Rosselkhoznadzor" : "Dalprodukt LLC", ...(it.type === "DOCONF" ? { basis: "own" } : {}) }]);
     // the importer's papers, uploaded as files
     for (const [t, n] of [["CR", "1127847377514"], ["SIG", "SIG-2026-38810"]] as const)
       await run(IMP, "addPaper", [t, pdf(t.toLowerCase()), { number: n, validUntil: day(300) }]);

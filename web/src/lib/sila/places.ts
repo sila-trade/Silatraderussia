@@ -140,6 +140,15 @@ function searchPlace(list: Place[], q: string, mode: Mode, limit: number): Place
     || Number(starts(b)) - Number(starts(a)) || a.name.length - b.name.length).slice(0, limit);
 }
 
+/**
+ * The places UN/LOCODE lists under Ukraine that Russia's law holds its own subjects (Республика Крым, Севастополь, the
+ * Donetsk and the Luhansk People's Republics: the subjects' list of Приказ Минсельхоза России № 862, the corpus'
+ * ru-msh-862-2022 A3-37): goods from there move within Russia, no import (RC-13). By UNECE's region, and Lugansk, listed
+ * without one, by its code.
+ */
+const HOME_REGIONS = ["Avtonomna Respublika Krym", "Donetska oblast", "Luhanska oblast"], HOME_PLACES = ["UAVSG"];
+export const inHomeLaw = (p?: Place | null) => !!p && (HOME_PLACES.includes(p.code) || HOME_REGIONS.includes(p.region ?? ""));
+
 /** A UN/LOCODE as five letters and digits: two for the country, three for the place. */
 export const isLocode = (x?: string) => !!x && /^[A-Z]{2}[A-Z2-9]{3}$/.test(x);
 

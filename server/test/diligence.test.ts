@@ -140,7 +140,11 @@ describe("the rules", () => {
     expect(nameMatch("company", words("Opple Lighting Co., Ltd."), words("Opple Lighting Youxian Gongsi"))?.unmatched).toEqual({ ours: [], listed: [] });
   });
   it("country risk: FATF's lists and comprehensive embargoes; Sila's home jurisdiction is its own assessment's", () => {
-    expect(countryRisk("IR")).toBe("embargo");
+    // the UN Security Council's sanctions, binding on Russia (North Korea); not the US Treasury's programmes: trade with
+    // Iran and Cuba is lawful for Russia, Iran stays on FATF's call for action (RC-09)
+    expect(countryRisk("KP")).toBe("embargo");
+    expect(countryRisk("IR")).toBe("callForAction");
+    expect(countryRisk("CU")).toBeUndefined();
     expect(countryRisk("MM")).toBe("callForAction");
     expect(countryRisk("LB")).toBe("monitored");
     expect(countryRisk("KW")).toBe("monitored");

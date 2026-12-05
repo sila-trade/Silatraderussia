@@ -1,12 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, onBoardYet, type Diligenced } from "@core/actions";
 import { docOf, runChecks } from "@core/engine";
-import { accountOf, bicOf } from "@core/diligence";
+import { accountOf, bicOf, givenProblems } from "@core/diligence";
 import { clock, resetEnv } from "@core/env";
 import { eblReady, kybKeysOf, kybStatus, UNCHECKED, verifiedAccounts } from "@core/kyb";
 import { handChecks, reviewOf, reviewSummary } from "@core/review";
 import { seed } from "@core/seed";
-import type { DdCheck, State } from "@core/types";
+import type { DdCheck, Org, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { readText } from "../src/diligence/extract";
 import { vatOf } from "../src/registries/vies";
@@ -72,6 +72,12 @@ describe("the registers' and the banks' own forms", () => {
     expect(accountOf("6222 0210 0112 3456 789", "Bank of Ningbo").problem?.en).toBe("Give the bank's SWIFT code beside an account number that isn't an IBAN");
     expect(accountOf("TR33 0006 1005 1978 6457 8413 26", "Ziraat Bankasi, TCZBTR2A")).toMatchObject({ country: "TR" });
     expect(accountOf("TR33 0006 1005 1978 6457 8413 26", "Barclays, BARCGB22").problem?.en).toMatch(/^The SWIFT code BARCGB22 is a bank in/);
+  });
+  it("an account in Iran or Cuba is no bar: Russia's law and the UN's, not the US Treasury's programmes; North Korea's is (RC-09)", () => {
+    const at = (country: string, bank: string) => givenProblems({ id: "x", kind: "trading", country, name: { en: "X" }, kyb: { checks: UNCHECKED(), alerts: [], given: { at: AT, iban: "0100 2003 0040 0500", bank } } } as unknown as Org).bank;
+    expect(at("IR", "Bank Melli Iran, MELIIRTH")).toBeUndefined();
+    expect(at("CU", "Banco Nacional de Cuba, BNCUCUHH")).toBeUndefined();
+    expect(at("KP", "Foreign Trade Bank, FTBDKPPY")?.en).toMatch(/^The bank account is in .*, under a comprehensive embargo$/);
   });
 });
 

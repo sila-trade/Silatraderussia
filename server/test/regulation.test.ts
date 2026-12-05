@@ -104,6 +104,9 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     const on = (code: string) => fileMeets(marking.when, [LINES.find((l) => l.code === code)!], OUTSIDE) === true;
     // leather shoes (6403), a cotton T-shirt (6109), eau de toilette (3303), ground pepper (0904), cheese (0406)
     for (const code of LINES.filter((l) => /^(6403|6109|3303|0904|0406)/.test(l.code)).slice(0, 5).map((l) => l.code)) expect(on(code), code).toBe(true);
+    // the items whose names hold a number of their own, once dropped by the list's reader: milk (items 10, 11), a laptop
+    // (73.13), dolls (78), and a fermented drink (8); lighting of 9405 11 (73.12), run into the next code (RG-01)
+    for (const code of ["0401201101", "8471300000", "9503002100", "2206003901", "9405110021"]) expect(on(code), code).toBe(true);
     // a desk (9403) and spare parts of engines (8409) aren't
     for (const code of LINES.filter((l) => /^(9403|8409)/.test(l.code)).slice(0, 4).map((l) => l.code)) expect(on(code), code).toBe(false);
     expect(marking).toMatchObject({ by: "importer", kind: "registration", stage: "before-import" });

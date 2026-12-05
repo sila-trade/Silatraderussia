@@ -280,3 +280,11 @@ describe("the declaration's notices", () => {
     expect(told.map((n) => n.org)).not.toContain("severput");
   });
 });
+
+describe("the contract's currency", () => {
+  it("is one the Bank of Russia rates: a file in a currency its table lacks doesn't open, else no duty or tax is estimated (CW-09)", () => {
+    expect(() => open("CIF Saint Petersburg", undefined, { currency: "ARS" })).toThrow(expect.objectContaining({ code: "no_rate" }));
+    expect(() => open("CIF Saint Petersburg", undefined, { currency: "MAD" })).toThrow(expect.objectContaining({ code: "no_rate" }));
+    expect(file(open("CIF Saint Petersburg", undefined, { currency: "EUR" })).currency).toBe("EUR");
+  });
+});

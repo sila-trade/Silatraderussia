@@ -55,6 +55,17 @@ describe("a document sent to the server is held to its form's rule", () => {
     expect(refusal(() => COMMANDS.addDocument(st, imp, id, "PL", PDF, { number: "PL-1", lines: [line(9600, 9984), line(14400, 14976)] }))).toBeUndefined();
   });
 
+  it("takes a conformity document's number only in the form the EAEU's register gives it, of its own kind (RG-12)", () => {
+    const said = (type: "COC" | "DOCONF", number: string) => entryProblem(type, { number }, (en) => en) ?? "";
+    expect(said("COC", "не помню номер")).toMatch(/^Enter the certificate's number as the EAEU's register writes it/);
+    // a declaration's number on the certificate's item
+    expect(said("COC", "ЕАЭС N RU Д-CN.РА01.В.10234/26")).toMatch(/^Enter the certificate's number/);
+    expect(said("DOCONF", "ЕАЭС RU С-CN.АБ12.В.00001/26")).toMatch(/^Enter the declaration's number as the EAEU's register writes it/);
+    // any member state's register, the Customs Union's numbers too, a Latin letter typed for its Cyrillic twin
+    for (const n of ["ЕАЭС RU С-CN.АБ12.В.00001/26", "ЕАЭС KZ C-DE.АЯ46.В.12345/24", "ТС BY С-TR.МН01.В.00321", "ЕАЭС AM С-CN.ЖЭ01.В.00001/25"]) expect(said("COC", n), n).not.toMatch(/register writes it/);
+    for (const n of ["ЕАЭС N RU Д-CN.РА01.В.10234/26", "ЕАЭС N KG Д-CN.ГГ01.В.00011/26", "ТС N RU Д-IT.АЯ79.В.06013"]) expect(said("DOCONF", n), n).not.toMatch(/register writes it/);
+  });
+
   it("isn't held where Sila makes the documents up (the demo), which fills no form", () => {
     setEnv({ fabricate: true });
     const id = COMMANDS.createShipment(st, imp, { ...OPEN, share: false }) as string;

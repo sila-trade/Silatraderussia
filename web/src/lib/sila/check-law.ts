@@ -43,6 +43,8 @@ export const CHECK_LAW: Record<string, { rule: Bi; cite: Cite[]; practice?: Bi }
     cite: [...cite("eaeu-customs-code", "28", "29"), ...cite("eec-60-2018")] },
   credit: { rule: b("The documents comply with the credit's terms and with each other.", "Документы соответствуют условиям аккредитива и согласуются между собой."),
     cite: cite("icc-ucp600", "14") },
+  banks: { rule: b("A payment through a seller's bank in a country on the list of unfriendly states carries a sanctions risk: the banks decide whether to make it.", "Платеж через банк продавца в стране из перечня недружественных государств несет санкционный риск: проводить ли его, решают банки."),
+    cite: cite("ru-rp-430-2022") },
   transfer: { rule: b("The importer's transfer matches the proforma: the amount and currency it asks before shipment, to the account it names.", "Перевод импортера соответствует проформе: сумма и валюта, которые она требует до отгрузки, на указанный в ней счет."),
     cite: [], practice: b("A seller ships on funds received; a changed beneficiary account is the mark of payment fraud.", "Продавец отгружает при поступлении средств; изменение счета получателя — признак платежного мошенничества.") },
   proforma: { rule: b("The invoice bills each line at the unit price, in the currency, of the seller's proforma for it, unless the importer confirms the change was agreed.", "Инвойс выставляет каждую позицию по цене за единицу и в валюте проформы продавца, если импортер не подтвердит, что изменение согласовано."),

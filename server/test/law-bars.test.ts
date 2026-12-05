@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { plainError, runChecks } from "@core/engine";
-import { EMBARGO_TO } from "@core/regulation/lists";
+import { EMBARGO_TO, UNFRIENDLY_COUNTRIES } from "@core/regulation/lists";
 import fs from "node:fs";
 import path from "node:path";
 import { planFor } from "@core/plan";
@@ -34,6 +34,8 @@ describe("the bans and restrictions of the EAEU's single list", () => {
     const c = check(open(["2903140000"], "DE"), "conditions")!;
     expect(c.state).toBe("warn");
     expect(c.detail.ru).toContain("Решение Коллегии ЕЭК № 30");
+    // with the list's qualifier: the goods of the code it means, not every one (RG-06)
+    expect(c.detail.ru).toContain("Запрет касается товаров, названных в разделах единого перечня, а не всех товаров позиции.");
     // goods no bar or condition touches carry no such check (fans; LED lamps carry the marking's, manual run 10); nor goods
     // the bans name only in part (hatching eggs: the waste of them)
     expect(check(open(["8414510000"]), "conditions")).toBeUndefined();
@@ -67,6 +69,38 @@ describe("the food embargo", () => {
     const law = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-pp-778-2014.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
     const d1 = law.provisions.find((p) => p.id === "D1")!.text.ru;
     expect(d1).toContain(`по ${new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(EMBARGO_TO))}`);
+  });
+});
+
+describe("a payment through the banks of a country on Распоряжение № 430-р", () => {
+  it("is the banks' to make: the file says the sanctions risk, as a warning, and bars nothing (CW-08)", () => {
+    // a letter of credit with a German supplier: its bank is in a country on the list; a Chinese one's isn't
+    const de = open(["8414510000"], "DE");
+    Object.assign(file(de), { payment: "lc", exporter: "hansa" });
+    const c = check(de, "banks")!;
+    expect([c.state, c.detail.ru]).toEqual(["warn", expect.stringMatching(/Германия.*Распоряжени.* № 430-р/)]);
+    expect(check(open(["8414510000"]), "banks")).toBeUndefined();
+    Object.assign(file(de), { payment: "open" });
+    expect(check(de, "banks")).toBeUndefined();
+    // the list is the order's, as the corpus holds it
+    const law = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-rp-430-2022.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
+    const a1 = law.provisions.find((p) => p.id === "A1")!.text.ru;
+    for (const name of ["Австралия", "Великобритания", "Государства - члены Европейского союза", "Республика Корея", "Сингапур", "Соединенные Штаты Америки", "Тайвань (Китай)", "Япония"]) expect(a1).toContain(name);
+    expect(UNFRIENDLY_COUNTRIES).toEqual(expect.arrayContaining(["AU", "GB", "DE", "KR", "SG", "US", "TW", "JP", "CH", "UA"]));
+    expect(UNFRIENDLY_COUNTRIES).not.toContain("CN");
+  });
+});
+
+describe("the places UN/LOCODE lists under Ukraine that Russia's law holds its own", () => {
+  it("send no import: Crimea, the Donetsk and the Luhansk People's Republics are Russia's subjects (RC-13)", () => {
+    const from = (locode: string) => () => COMMANDS.createShipment(st, importer, { mode: "land", country: "UA", locode, post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz", payment: "open", share: true, codes: ["8414510000"] });
+    // Simferopol, Donetsk, Mariupol, and Lugansk, which UN/LOCODE lists without its region
+    for (const code of ["UASIP", "UADOK", "UAMPW", "UAVSG"]) expect(from(code), code).toThrow(expect.objectContaining({ code: "not_import" }));
+    expect(from("UAODS")).not.toThrow(expect.objectContaining({ code: "not_import" }));
+    // the subjects as the corpus' official text lists them
+    const law = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-msh-862-2022.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
+    const a = law.provisions.find((p) => p.id === "A3-37")!.text.ru;
+    for (const name of ["Республика Крым", "Донецкая Народная Республика", "Луганская Народная Республика"]) expect(a).toContain(name);
   });
 });
 

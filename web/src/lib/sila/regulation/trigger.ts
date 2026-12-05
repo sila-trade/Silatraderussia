@@ -45,7 +45,7 @@ export type Trigger =
   | { not: Trigger };
 
 /** A goods line as a trigger reads it (tariff.ts TnvedLine has these). */
-export type TariffLine = { code: string; agencies: number[]; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">>;
+export type TariffLine = { code: string; agencies: number[]; /** the ЕТТ's rate, % (null: a specific duty) */ rate?: number | null; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">>;
   listed?: { key: string; doc: "certificate" | "declaration" }[]; fta?: Record<string, { from: string; gsp?: true }>;
   ftaOptions?: Record<string, { from: string; condition?: true; quota?: true }> };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
@@ -67,7 +67,8 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   if ("preference" in t) {
     const g = file.originGroup;
     if (!line || !g) return undefined;
-    return g !== "other" && !!line.pref?.[g] && !underAgreement(line, file);
+    // (only where it lowers the duty: none at the ЕТТ's 0 %, CA-04)
+    return g !== "other" && !!line.pref?.[g] && line.rate !== 0 && !underAgreement(line, file);
   }
   if ("fta" in t) return line && file.origin ? underAgreement(line, file) : undefined;
   if ("ftaOption" in t) {

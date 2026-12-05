@@ -7,10 +7,10 @@ import { issuesOriginals, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nt
 import { INCOTERM_RULES } from "./incoterms";
 import { addDays, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted } from "./engine";
 import { listedRowRef } from "./conformity-words";
-import { barredBy, dotted, goodsName, lineOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
+import { barredBy, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
-import { placeCheck, placeOf, placeOn } from "./places";
+import { inHomeLaw, placeCheck, placeOf, placeOn } from "./places";
 import { entryProblem } from "./entry-rules";
 import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
 import { agencyOf, permitsFirst } from "./process";
@@ -1072,6 +1072,10 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   const at = d.locode ? placeOf(d.locode) : undefined;
   need(!d.locode || !!at, "place_from_list", "Pick where the goods leave from in UN/LOCODE's list of places", "Выберите место отправления товаров из перечня UN/LOCODE");
   need(!d.locode || d.locode.slice(0, 2) === (d.from ?? d.country), "place_country", "That place isn't in the country the goods leave from", "Это место находится не в стране отправления товаров");
+  need(!inHomeLaw(at), "not_import", "Goods from there move within Russia: they aren't imported", "Товары оттуда перемещаются внутри России: это не ввоз");
+  // the contract's currency is one the Bank of Russia's table rates, once Sila has the table: else no duty or tax is
+  // estimated (CW-09)
+  need(!ratesAsOf() || hasRate(d.currency), "no_rate", "The Bank of Russia sets no official rate for this currency: pick one it does", "Банк России не устанавливает официальный курс этой валюты: выберите валюту, курс которой он устанавливает");
   // the delivery terms are one of Incoterms 2020's rules; their named place, when given from the list, is one of its places
   need(!!incotermOf(d.incoterm).rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "Укажите одно из правил Инкотермс 2020, затем его место");
   // under C and D terms the seller contracts the carriage: its forwarder is the seller's to name, on its link
@@ -1088,7 +1092,9 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // the post is one the goods can arrive at: a port by sea, the airport by air, and by land the border facing the
   // neighbour the truck comes from (China at Pogranichny and Kani-Kurgan, Georgia at Verkhny Lars)
   const post = POSTS[d.post], from = d.from ?? d.country;
-  need(!post || post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
+  // (one on Sila's list: the declaration's sheet takes its name and customs office from there, RL-02)
+  need(!!post, "no_post", "Pick one of the customs posts", "Выберите один из таможенных постов");
+  need(post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
   // (by rail the crossing facing the neighbour the train comes from: China at Zabaikalsk and Pogranichny, Mongolia at
   // Naushki; goods that entered the Union elsewhere come to a station inland)
   need(!post?.faces || !Object.values(POSTS).some((x) => x.faces === from && x.mode === post.mode) || post.faces === from, "post_border", post?.mode === "rail" ? "Goods by rail from there come in at another rail crossing" : "Goods by road from there come in at another border", post?.mode === "rail" ? "Железнодорожные грузы оттуда ввозятся через другой пункт пропуска" : "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");

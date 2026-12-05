@@ -76,8 +76,8 @@ export function findingOf(c: DdCheck, o?: Org): { title: Bi; lines: Bi[]; means?
  * (February, June, October); its own site turns automated readers away, and HM Treasury republishes both lists in full
  * a few days later. The server reads that notice every day (server/src/reference/country-risk.ts) and puts the latest
  * lists here (`setCountryRisk`), on the server and, through each viewer's state, in the browser; until its first read,
- * the lists as this release carries them. Countries under a comprehensive embargo: the US Treasury's country programmes
- * (Cuba, Iran, North Korea); Iran and North Korea are under UN sanctions too.
+ * the lists as this release carries them. Countries under a comprehensive embargo: the UN Security Council's, which
+ * bind Russia (North Korea).
  */
 export type FatfLists = {
   /** the day FATF published them */
@@ -94,8 +94,9 @@ const SHIPPED: FatfLists = {
   callForAction: ["KP", "IR", "MM"],
   monitored: ["AO", "BO", "BA", "BG", "CM", "CI", "CD", "HT", "IQ", "KE", "KW", "LA", "LB", "MC", "NP", "PG", "SS", "SY", "VE", "VN", "VG", "YE"],
 };
-/** comprehensive embargo: the US Treasury's (OFAC) country programmes */
-export const EMBARGO: readonly string[] = ["CU", "IR", "KP"];
+/** comprehensive embargo: the UN Security Council's sanctions, binding on Russia (North Korea); not the US Treasury's
+ * programmes, which aren't Russia's law: trade with Iran and Cuba is lawful (RC-09) */
+export const EMBARGO: readonly string[] = ["KP"];
 let fatf: FatfLists = SHIPPED;
 /** The FATF lists the rules weigh countries by now. */
 export const fatfLists = () => fatf;
