@@ -387,6 +387,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // only its own (the bill is no transit declaration, QA WL-08)
   const td = docOf(st, s, "ENTRYDECL") ?? (s.mode === "rail" && POSTS[s.post]?.inland && !s.multimodal ? tr : undefined);
   const place = (p?: Bi, code?: string) => (p ? `${L(p)}${code ? ` (${code})` : ""}` : code ?? "—");
+  const signer = st.people[declarationOf(s).approvedBy ?? ""];
   const pref = est.each.some((x) => x.pref || x.fta);
   // (the totals the declaration states: its items' as filing.ts packedLines reads them, one reading for the header and the
   // lines; manual run M10: a bulk header of 25,012,400 kg over lines at 0 kg)
@@ -428,6 +429,10 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // (the broker's own contract with the importer, as the broker recorded it on the appointment, never Sila's id for
       // the appointment: Решение КТС № 257, графа 54, номер 1; RL-07, DT-07)
       { k: tx("Contract with the declarant", "Договор таможенного представителя с декларантом (гр. 54)"), v: (() => { const c = mandateInForce(st, s.importer, broker.id)?.contract; return c ? inLang(tx, msg("filing.box54.contract", { no: { code: c.no }, on: { code: declDay(c.on) } })) : inLang(tx, msg("filing.box54.noContract")); })(), id: true },
+      // (the broker's person who signed the declaration, the box's filler, with the authority Sila holds for them: Решение КТС
+      // № 257, графа 54; their identity document, telephone and the power of attorney's date aren't held: DT-07)
+      ...(signer ? [{ k: tx("Declaration filled in by", "Лицо, заполнившее ДТ (гр. 54)"), v: `${L(signer.name)} · ${L(signer.role)}` },
+        ...(signer.licence ? [{ k: tx("Power of attorney or register entry", "Доверенность или запись в реестре (гр. 54)"), v: signer.licence, id: true }] : [])] : []),
       ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, ruOf(agentRoleOf(st, s))), v: L(st.orgs[s.agent].name) }] : []),
       ...(overland(s.mode) && tr?.issuingBody?.en ? [{ k: tx("Carrier", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
     ],

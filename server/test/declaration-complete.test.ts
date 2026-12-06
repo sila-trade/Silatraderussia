@@ -323,6 +323,11 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     expect(() => COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2 марта")).toThrow(expect.objectContaining({ code: "bad_contract" }));
     COMMANDS.recordBrokerContract(st, actor("tpartner"), m.id, "ТП-118/26", "2026-03-02");
     expect(rows()["Договор таможенного представителя с декларантом (гр. 54)"]).toBe("№ ТП-118/26 от 02.03.2026");
+    // box 54 also names the broker's person who signed it, with the authority Sila holds for them: none before it is signed
+    expect(rows()["Лицо, заполнившее ДТ (гр. 54)"]).toBeUndefined();
+    file(id).declaration.approvedBy = "p-orlov";
+    expect(rows()["Лицо, заполнившее ДТ (гр. 54)"]).toBe("Алексей Орлов · Уполномоченное лицо");
+    expect(rows()["Доверенность или запись в реестре (гр. 54)"]).toBe(st.people["p-orlov"].licence);
     // the currency and the country of origin by their classifiers' codes beside the words (RF-08)
     expect(rows()["Валюта (гр. 22)"]).toMatch(/^USD \(840\)/);
     expect(rows()["Страна происхождения (гр. 16, 34)"]).toBe("Вьетнам · VN");
