@@ -545,15 +545,13 @@ export function itemFor(r: Rule, s: Shipment, kw?: TnvedLine[]): ChecklistItem {
     // a sea waybill is not a bill of lading: the file calls it what the parties agreed (in bulk, a charter party bill)
     : (r.type === "BL" && (s.billKind === "swb" || s.bulk)) || (r.type === "INV" && invoiceIsProforma(s)) ? docOn(s, r.type)
     : r.label ?? DOC[r.type].name;
-  // goods of the Union have no declaration: what a rule wants before it is wanted with the заявление о ввозе, after arrival
-  const due = withinUnion(s) && (r.due === "before_declaration" || r.due === "before_release") ? "after_arrival" : r.due;
   return {
     key: r.type,
     type: r.type,
     label: name,
     owner: ownerOf(r.owner, s),
-    due,
-    dueAt: ruleDueAt({ type: r.type, due }, s),
+    due: r.due,
+    dueAt: ruleDueAt({ type: r.type, due: r.due }, s),
     state: "to_submit" as ItemState,
     rule: r.id,
     layer: r.layer,
