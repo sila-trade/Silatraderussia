@@ -53,16 +53,19 @@ describe("a file is done once cancelled or released", () => {
     expect(canDate(file(id), imp)).toBe(true);
     COMMANDS.updateDates(st, imp, id, undefined, "2026-11-18T00:00:00.000Z");
     expect(file(id).eta).toBe("2026-11-18T00:00:00.000Z");
-    // ... by the importer, its broker or the carrier's side, from what the carrier or customs says; the supplier abroad
-    // no longer (ТК ЕАЭС ст. 88; QA WL-04, LB-15)
+    // ... the arrival by the importer, its broker or the carrier's side, from what the carrier or customs says; the supplier
+    // abroad no longer moves the arrival (ТК ЕАЭС ст. 88; QA WL-04, LB-15), the other dates it does, as before
     const sup = { org: "ningbo", person: Object.values(st.people).find((p) => p.org === "ningbo")!.id };
-    expect(canDate(file(id), sup)).toBe(false);
+    expect(canDate(file(id), sup)).toBe(true);
+    COMMANDS.updateDates(st, sup, id, "2026-11-04T00:00:00.000Z", undefined);
+    expect(file(id).etd).toBe("2026-11-04T00:00:00.000Z");
     expect(() => COMMANDS.updateDates(st, sup, id, undefined, "2026-10-25T00:00:00.000Z")).toThrow(expect.objectContaining({ code: "arrival_after_filing" }));
     expect(canDate(file(id), imp)).toBe(true);
-    // ... nor through its bill of lading: the document stands, the arrival doesn't move
+    // ... nor through its bill of lading: the document's departure applies, the arrival doesn't move
     const bl = file(id).checklist.find((x) => x.type === "BL")!.key;
     COMMANDS.submitDocument(st, sup, id, bl, { name: "bl.pdf", size: 1000 }, "member", { dates: { etd: "2026-11-05T00:00:00.000Z", eta: "2026-10-25T00:00:00.000Z" } }, { number: "BL-1", consignee: "gorizont" });
     expect(file(id).eta).toBe("2026-11-18T00:00:00.000Z");
+    expect(file(id).etd).toBe("2026-11-05T00:00:00.000Z");
     // before filing, a supplier or a bank doesn't say the goods have come: the arrival they give is still to come
     file(id).declaration.state = "not_ready";
     expect(() => COMMANDS.updateDates(st, sup, id, undefined, "2026-10-25T00:00:00.000Z")).toThrow(expect.objectContaining({ code: "arrival_not_yours" }));

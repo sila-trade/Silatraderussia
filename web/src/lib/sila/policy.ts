@@ -386,13 +386,9 @@ export const declinedOrder = (s: Shipment, a: Actor) => a.org === s.exporter && 
 export const offOrder = (s: Shipment, a: Actor) => declinedOrder(s, a) || canAcceptOrder(s, a);
 /** Adding a document from the library: anyone on the file. */
 export const canAddDocument = (s: Shipment, a: Actor) => (isLive(s) || onBanksSide(s, a.org)) && isParty(s, a.org) && !declinedOrder(s, a);
-/**
- * Moving the dates: anyone on the file, until the goods are released (filed before arrival, they may come early or late).
- * Once the declaration is filed, only the importer, its broker and the carrier's side (the line, the agent at arrival):
- * the arrival is the carrier's notice to customs, which they hear of (ТК ЕАЭС ст. 88 п. 1; QA WL-04, LB-15).
- */
-export const canDate = (s: Shipment, a: Actor) => !isCancelled(s) && !isReleased(s) && isParty(s, a.org) && !declinedOrder(s, a) && (!filedInCustoms(s) || datesAfterFiling(s, a.org));
-/** Who moves the dates once the declaration is filed: the importer, its broker, the line and the agent at arrival. */
+/** Moving the dates: anyone on the file, until the goods are released (filed before arrival, they may come early or late). */
+export const canDate = (s: Shipment, a: Actor) => !isCancelled(s) && !isReleased(s) && isParty(s, a.org) && !declinedOrder(s, a);
+/** Who moves the arrival once the declaration is filed: the importer, its broker, the line and the agent at arrival. */
 export const datesAfterFiling = (s: Pick<Shipment, "importer" | "broker" | "line" | "agent">, org: string) => [s.importer, s.broker, s.line, s.agent].includes(org);
 /**
  * The importer or its broker asks the agent at arrival for the delivery order (by sea or air): the line on the file, or

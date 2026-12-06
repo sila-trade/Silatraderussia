@@ -27,7 +27,7 @@ export const MESSAGES = {
     p: { by: "org", changes: "list" },
     note: "Who moved the dates, then each date moved (dates.moved), listed without \"and\".",
   },
-  "dates.afterFiling": { en: "The declaration is filed: the dates are now moved by the importer, its broker or the carrier's side, from the carrier's notice of arrival to customs (EAEU Customs Code art. 88(1))", ru: "Декларация подана: теперь даты меняют импортер, его таможенный представитель или сторона перевозчика — по уведомлению перевозчика о прибытии в таможню (ТК ЕАЭС ст. 88 п. 1)" },
+  "dates.afterFiling": { en: "The declaration is filed: the arrival is now moved by the importer, its broker or the carrier's side, from the carrier's notice of arrival to customs (EAEU Customs Code art. 88(1))", ru: "Декларация подана: теперь прибытие меняют импортер, его таможенный представитель или сторона перевозчика — по уведомлению перевозчика о прибытии в таможню (ТК ЕАЭС ст. 88 п. 1)" },
   "dates.arrivalNotYours": { en: "The goods' arrival is the carrier's notice to customs (EAEU Customs Code art. 88(1)): give the day they are expected, or let the carrier's side or the importer record that they came", ru: "Прибытие товаров фиксирует уведомление перевозчика в таможню (ТК ЕАЭС ст. 88 п. 1): укажите ожидаемую дату или оставьте отметку о прибытии стороне перевозчика или импортеру" },
   "dates.history": {
     en: "{first, select, yes {Dates set} other {Dates changed}}: {changes}", ru: "{first, select, yes {Даты установлены} other {Даты изменены}}: {changes}",
