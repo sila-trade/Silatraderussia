@@ -124,6 +124,7 @@ export const DICT = {
   },
   signWith: { en: "Sign with", ru: "Подписать с помощью" },
   signingPasskey: { en: "Passkey on this device", ru: "Ключ доступа на этом устройстве" },
+  signingMobileId: { en: "Goskey (demonstration, connected later)", ru: "Госключ (демонстрация, подключение позже)" },
   confirmFinal: {
     en: "I understand that this action is final and will be recorded in the evidence ledger.", ru: "Я понимаю, что это действие окончательно и будет записано в реестр доказательств.",
   },
