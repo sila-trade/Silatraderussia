@@ -3373,7 +3373,7 @@ export function setDevice(st: State, a: Actor, shipId: string, hs: string, devic
 export function setProformaServes(st: State, a: Actor, shipId: string, on: boolean) {
   const s = ship(st, shipId);
   stillOpen(s);
-  need(canSetProformaServes(st, s, a), "not_now", "The importer or its broker says it before the proforma or the invoice is in, and not under a credit", "Это указывает импортер или его таможенный представитель, пока нет ни проформы, ни инвойса, и не при аккредитиве");
+  need(canSetProformaServes(st, s, a), "not_now", "The importer or its broker says it before the proforma or the invoice is in", "Это указывает импортер или его таможенный представитель, пока нет ни проформы, ни инвойса");
   need(!!s.proformaServes !== on, "already_said", "That is already stated", "Это уже указано");
   if (on) s.proformaServes = true; else delete s.proformaServes;
   const moved = repay(st, s);

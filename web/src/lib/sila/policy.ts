@@ -247,10 +247,9 @@ export const canRecordAfterFiling = (st: St, a: Actor, s: Shipment) => afterFili
 export const canReuseContract = (st: Pick<State, "docs" | "shipments">, s: Shipment, a: Actor, it?: ChecklistItem) =>
   !!it && it.type === "CONTRACT" && toFill(it) && a.org === s.importer && !isCancelled(s) && !!earlierContract(st, s);
 /** The importer or its broker says the goods are paid on the supplier's proforma, which is their invoice (or takes it back),
- * while neither the proforma nor the invoice is in; on open account or a collection only: a credit is opened on the proforma,
- * and an advance paid against it (QA RL-09). */
+ * while neither the proforma nor the invoice is in, under any payment term (QA RL-09). */
 export const canSetProformaServes = (st: St, s: Shipment, a: Actor, it?: ChecklistItem) =>
-  (!it || it.type === "INV") && canAnswerListed(st, s, a) && (s.payment === "open" || s.payment === "cad") && !saleDocIn(s);
+  (!it || it.type === "INV") && canAnswerListed(st, s, a) && !saleDocIn(s);
 /** The file's broker records that its filing came to nothing (registration refused, withdrawn, release refused) while
  * it stands filed and the goods unreleased: not tied to the after-filing records, which are off (QA WL-03). */
 export const canUndoFiling = (st: St, a: Actor, s: Shipment) => declStage(s) === "filed" && !releaseOf(s) && !isCancelled(s) && a.org === s.broker && !!person(st, a);
