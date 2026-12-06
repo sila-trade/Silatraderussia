@@ -21,5 +21,7 @@ fs.mkdirSync(path.join(root, "dist/data"), { recursive: true });
 fs.copyFileSync(path.resolve(root, "../web/public/data/ru-tariff.json"), path.join(root, "dist/data/ru-tariff.json"));
 // UN/LOCODE, for the places goods leave from
 fs.cpSync(path.resolve(root, "../web/public/data/locode"), path.join(root, "dist/data/locode"), { recursive: true });
+// the showcase's files (src/core/showcase.ts), loaded on a first start with the demo account
+fs.copyFileSync(path.join(root, "data/showcase.json.gz"), path.join(root, "dist/data/showcase.json.gz"));
 // the fonts Sila's PDFs are drawn in, Cyrillic included (src/pdf/kit.ts)
 fs.cpSync(path.join(root, "assets/fonts"), path.join(root, "dist/fonts"), { recursive: true });

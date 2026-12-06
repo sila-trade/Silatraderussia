@@ -4,6 +4,7 @@ import type { Pool } from "pg";
 import { accountsWorld } from "@core/demo-accounts";
 import type { Config } from "../config";
 import { loadState, scenarioState } from "../core/fixtures";
+import { showcaseSeats, withShowcase } from "../core/showcase";
 
 // The platform's own accounts, while Keycloak isn't set up (PASSWORD_SIGNIN=on, the owner, 1 December): each signs in with
 // its password and works every seat of the parties it holds, as the site's accounts do in a browser (web/src/lib/auth.ts,
@@ -13,7 +14,9 @@ import { loadState, scenarioState } from "../core/fixtures";
 export const passwordSignInOn = (c: Config) => c.PASSWORD_SIGNIN === "on";
 
 /** Each account: its password's PBKDF2 (SHA-256, 600 000 rounds, salt "sila:<name>"), as the site checks it, and its name. */
+// (the showcase first: the first account keeps the demo companies' ids, which the showcase's files name; core/showcase.ts)
 export const ACCOUNTS: Record<string, { hash: string; name: string }> = {
+  demo: { hash: "eaeb83ddf895f1bb31b7d68b5f1f3da582d6efd0b752887cde4d3afb389d8b2a", name: "Demo" },
   user: { hash: "c0b1e5e08f639a1849f519eec32d3b018342030f90c9225df01688bcf5afc750", name: "User" },
   broker: { hash: "97a1cb521996abb38b3f0254ae26a22e8f8c069b489287266c6b951c7ef08f40", name: "Broker" },
 };
@@ -39,7 +42,10 @@ export async function ensureAccounts(pool: Pool, config: Config) {
   const names = Object.keys(ACCOUNTS);
   const have = (await pool.query<{ n: number }>("select count(*)::int as n from users where username = any($1)", [names])).rows[0].n;
   if (have) return;
-  const { state, seats } = accountsWorld(scenarioState("demo"), names);
+  const full = scenarioState("demo");
+  const { state, seats } = accountsWorld(full, names);
+  // the showcase account: the demo's files and every case's, with a seat at each company of its world
+  if (seats.demo) { withShowcase(state, full); seats.demo = showcaseSeats(state, seats.demo); }
   await loadState(pool, state);
   for (const acct of names) {
     const { rows } = await pool.query<{ id: string }>(

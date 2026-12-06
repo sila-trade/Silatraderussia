@@ -1,0 +1,33 @@
+import { beforeAll, expect, it } from "vitest";
+import { accountsWorld } from "@core/demo-accounts";
+import { reusedOn } from "@core/engine";
+import { digest } from "@core/env";
+import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
+import { scenarioState } from "../src/core/fixtures";
+import { shifted, showcaseCases, showcaseSeats, withShowcase } from "../src/core/showcase";
+
+beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
+
+it("the showcase: the demo's files and one per case, as of the day it loads, each its own, seats at every company", () => {
+  const cases = showcaseCases(), full = scenarioState("demo");
+  const { state, seats } = accountsWorld(full, ["demo", "user"]);
+  const at = Date.parse("2027-03-01T09:00:00.000Z");
+  withShowcase(state, full, at, cases);
+  const ids = state.shipments.map((s) => s.id);
+  expect(ids.length).toBe(full.shipments.length + cases.length);
+  expect(new Set(ids).size).toBe(ids.length);
+  // (moved to the day: a case's walk day is the load day)
+  expect(shifted({ a: "2026-10-01T09:00:00.000Z", d: "2026-10-05", n: "INV-1" }, 3)).toEqual({ a: "2026-10-04T09:00:00.000Z", d: "2026-10-08", n: "INV-1" });
+  const c = cases[0], s = state.shipments.find((x) => x.id === c.n)!;
+  expect(Math.abs(Date.parse(s.createdAt) - Date.parse(c.part.shipments![0].createdAt) - Math.round((at - c.now) / 86_400_000) * 86_400_000)).toBe(0);
+  // (no paper of one case met again on another's file, and each history chained over its moved times)
+  const mine = state.shipments.filter((y) => cases.some((k) => k.n === y.id));
+  expect(mine.filter((x) => reusedOn(state, x).length).map((x) => x.id)).toEqual([]);
+  for (const x of mine) {
+    let prev = "0".repeat(64);
+    for (const e of x.events) { expect(e.hash).toBe(digest(prev + e.at + e.action.en)); prev = e.hash; }
+  }
+  // (a seat at each company of the account's world, the importer, the bank and customs among them)
+  const sat = showcaseSeats(state, seats.demo).map((p) => state.people[p]?.org);
+  for (const o of ["gorizont", "severny", "tpartner", "ningbo", "fts"]) expect(sat).toContain(o);
+});

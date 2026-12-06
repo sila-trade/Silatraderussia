@@ -1,0 +1,67 @@
+# Render blueprint for the showcase (the owner, 6 December: a site to show the product, not to work in): the app and its
+# database on Render's free plans, sign-in by password (no Keycloak). On its first start the database takes the demo's
+# companies and files and one file for each case (server/src/core/showcase.ts; the list: server/data/showcase-cases.md),
+# under the account `demo`, which opens every company's seat. Its password is set in the code (auth/password-signin.ts,
+# its hash). In the dashboard: New > Blueprint, this repository, Blueprint Path infra/render/showcase.yaml.
+# Render's free database expires 30 days after it is made: make a new one and deploy again, and the showcase loads anew.
+services:
+  - type: web
+    name: sila-showcase
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    autoDeploy: false
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sila-showcase-db
+          property: connectionString
+      - key: DB_DRIVER
+        value: pg
+      - key: DB_POOL
+        value: "5"
+      # PUBLIC_URL: Render's own address for the service (RENDER_EXTERNAL_URL, config.ts)
+      - key: APP_SECRET
+        generateValue: true
+      - key: FILES_KEY
+        generateValue: true
+      - key: PASSWORD_SIGNIN
+        value: "on"
+      # test data only: Sila's admins can open any party's seat and read the mail Sila sent
+      - key: SANDBOX
+        value: "on"
+      - key: EBL
+        value: "off"
+      - key: CLAMAV
+        value: "off"
+      - key: MAIL_TRANSPORT
+        value: log
+      - key: MAIL_FROM
+        value: Sila <mail@sila.example>
+      # the Bank of Russia's rates, for duty estimates and the declaration; the rest of the outside feeds stay off
+      - key: FX_RATES
+        value: "on"
+      - key: SCREENING
+        value: "off"
+      - key: DILIGENCE
+        value: "off"
+      - key: BENCHMARKS
+        value: "off"
+      - key: REGULATION_WATCH
+        value: "off"
+      # one proxy in front: Render's balancer
+      - key: TRUST_PROXY
+        value: "1"
+      - key: IDLE_AFTER_MINUTES
+        value: "10"
+databases:
+  - name: sila-showcase-db
+    plan: free
+    region: frankfurt
+    databaseName: sila
+    user: sila
