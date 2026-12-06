@@ -14,7 +14,7 @@ import { extrasFor } from "@core/library";
 import { kindOf } from "@core/entry-rules";
 import { askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
 import { fileMeets, REQUIREMENTS } from "@core/regulation";
-import { FX_CBR, lineOf, setRates, setTariff, tariffLines, type TariffData } from "@core/tariff";
+import { DEVICE_ROW, FX_CBR, lineOf, setRates, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { agenciesAct, clock, resetEnv, setEnv, withEnv } from "@core/env";
 import { paidAbroad } from "@core/money";
 import { fileContacts, planFor, type Plan } from "@core/plan";
@@ -579,7 +579,8 @@ function regOpening(c: Combo): [Partial<NewShipment>, Setup] {
     { ...SETUP, agencies: c.agencies as Setup["agencies"] }];
 }
 /** what a combination's file reads in the registry's triggers: its goods lines, carriage, origin and arrival day */
-const factsOfCombo = (c: Combo, codes: string[]) => ({ kw: tariffLines(codes.map((hs) => ({ hs }))), facts: { mode: CARRIAGE[c.carriage].mode, origin: SELLERS[c.seller].country,
+// (a device is asked its registration once the declarant says the goods are one, RG-08: every walk says it)
+const factsOfCombo = (c: Combo, codes: string[]) => ({ kw: tariffLines(codes.map((hs) => ({ hs })), codes.map((hs) => ({ hs, row: DEVICE_ROW, by: "", at: "" }))), facts: { mode: CARRIAGE[c.carriage].mode, origin: SELLERS[c.seller].country,
   originGroup: originGroup(SELLERS[c.seller].country), on: c.arrival === "2027" ? "2027-01-25" : "2026-10-31" } });
 const on = (part: string) => (part === PART.split(":")[0] ? describe : describe.skip);
 const DAY = 86_400_000, AT = Date.parse("2026-10-01T09:00:00.000Z"), ETD = AT + 10 * DAY, ETA = AT + 30 * DAY;

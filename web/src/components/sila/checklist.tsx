@@ -7,7 +7,7 @@ import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, reminde
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef } from "@/lib/sila/conformity-words";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, reuseContract, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, listedAgain, setDevice, setPurpose, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, listedAgain, setDevice, setProformaServes, setPurpose, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { PURPOSE_NAME } from "@/lib/sila/conformity-words";
 import { PURPOSES } from "@/lib/sila/types";
@@ -16,7 +16,7 @@ import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
 import { askedOnly, earlierContract, suppliersOf, unnamedIssuer } from "@/lib/sila/engine";
-import { askableOf, askRefusal, canReuseContract, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
+import { askableOf, askRefusal, canReuseContract, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
 import { AgentPicker, partyOk } from "./sailing";
@@ -480,6 +480,8 @@ function Row({ it, s, me, rule, onSubmit, onReturn, onView, onOpen, onBroker, re
       )}
       {!readOnly && canRecordExemption(me.st, s, me.actor, it) && <Exempt s={s} me={me} it={it} />}
       {/* the importer's contract with this supplier, held from an earlier file, stands for this one (QA RL-09) */}
+      {/* the goods are paid on a proforma and have no invoice of their own: the one document answers both rows (QA RL-09) */}
+      {!readOnly && canSetProformaServes(me.st, s, me.actor, it) && isOpen(it) && <div className="mt-2"><button onClick={() => setProformaServes(me.actor, s.id, !s.proformaServes)} className={cx(btn.secondary, "px-3 py-1.5")}>{say(s.proformaServes ? CHECKLIST_UI.proformaServesNot : CHECKLIST_UI.proformaServes)}</button></div>}
       {!readOnly && canReuseContract(me.st, s, me.actor, it) && <div className="mt-2"><button onClick={() => reuseContract(me.actor, s.id)} className={cx(btn.secondary, "px-3 py-1.5")}><FileUp className="size-4" />{say(CHECKLIST_UI.useTheContractFromAnEarlierFile)} <span className="ltr font-mono text-[12px] text-muted">{earlierContract(me.st, s)?.number}</span></button></div>}
       {(it.type === "COC" || it.type === "DOCONF") && isOpen(it) && <Listed s={s} me={me} it={it} readOnly={readOnly} />}
       {(it.type === "COC" || it.type === "DOCONF" || it.type === "DECLNOTICE") && isOpen(it) && <PurposeOf s={s} me={me} readOnly={readOnly} />}

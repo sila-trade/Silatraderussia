@@ -74,7 +74,7 @@ export const PERMIT_DOCS: DocType[] = ["COC", "TYPE", "IMPPERMIT", "REGCERT", "A
  * "Inspection report : …" (run G, 10 November). */
 export const docRef = (name: Bi, number?: string): Bi => (number?.trim() ? { en: `${name.en} ${number.trim()}`, ru: `${ruOf(name)} ${number.trim()}` } : name);
 
-export type OnFile = (Pick<Shipment, "mode" | "billKind"> & { collection?: Shipment["collection"]; payment?: Shipment["payment"]; bulk?: true; multimodal?: true; transit?: true; financing?: Shipment["financing"]; checklist?: FileRow[]; origin?: Pick<Shipment["origin"], "country"> }) | null | undefined;
+export type OnFile = (Pick<Shipment, "mode" | "billKind"> & { collection?: Shipment["collection"]; payment?: Shipment["payment"]; proformaServes?: true; bulk?: true; multimodal?: true; transit?: true; financing?: Shipment["financing"]; checklist?: FileRow[]; origin?: Pick<Shipment["origin"], "country"> }) | null | undefined;
 
 /**
  * One document named on its file: as its type is (docOn), but an agency's approval by its own row, as a file asking
@@ -86,6 +86,9 @@ export function docNamed(s: OnFile, d: { id: string; type: DocType }, form: "nam
   const own = d.type === "AGENCY" || d.type === "OTHER" ? s?.checklist?.find((i) => i.doc === d.id && i.label)?.label : undefined;
   return own ?? docOn(s, d.type, form);
 }
+
+/** The file's invoice is the supplier's proforma: goods of no commercial value, or goods paid on a proforma with no invoice of their own (Shipment.proformaServes, QA RL-09). */
+export const invoiceIsProforma = (s?: null | { payment?: string; proformaServes?: true }) => s?.payment === "ncv" || !!s?.proformaServes;
 
 /**
  * A document's name on a file, as the file was opened: by sea the transport document is the one the parties agreed on
@@ -116,7 +119,7 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // the bank's request to the importer is for acceptance of the draft under documents against acceptance
   if (t === "BANKADV" && s?.payment === "cad" && s.collection === "da") return form === "short" ? { en: "Request for acceptance", ru: "Требование об акцепте" } : { en: "Bank's request for acceptance", ru: "Требование банка об акцепте" };
   // goods of no commercial value come with no sale's invoice: the supplier's proforma invoice states their value for customs
-  if (t === "INV" && s?.payment === "ncv") return form === "short" ? { en: "Proforma invoice", ru: "Проформа-инвойс" } : { en: "Proforma invoice (no commercial value)", ru: "Проформа-инвойс (без коммерческой ценности)" };
+  if (t === "INV" && invoiceIsProforma(s)) return form === "short" || s?.payment !== "ncv" ? { en: "Proforma invoice", ru: "Проформа-инвойс" } : { en: "Proforma invoice (no commercial value)", ru: "Проформа-инвойс (без коммерческой ценности)" };
   return DOC[t]?.[form] ?? { en: t };
 }
 /**
@@ -130,7 +133,7 @@ const PLURAL: Partial<Record<DocType, { name: Bi; short: Bi }>> = {
 };
 export function docsNamed(s: Parameters<typeof docOn>[0], t: DocType, n: number, form: "name" | "short" = "name"): Bi {
   if (n < 2) return docOn(s, t, form);
-  if (t === "INV" && s?.payment === "ncv") return { en: "Proforma invoices", ru: "Проформы-инвойсы" };
+  if (t === "INV" && invoiceIsProforma(s)) return { en: "Proforma invoices", ru: "Проформы-инвойсы" };
   return PLURAL[t]?.[form] ?? docOn(s, t, form);
 }
 /**

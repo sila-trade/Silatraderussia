@@ -44,6 +44,8 @@ export const CHECKLIST_UI = {
   listedRows: b("The lists that name these goods' code: the document is needed where the goods are the products a row names", "Перечни, в которых указан код этих товаров: документ нужен, если товар относится к продукции, названной в позиции"),
   purposeOfImport: b("What the goods are imported for (Decision No. 130, point 6)", "Для чего ввозятся товары (Решение Совета ЕЭК № 130, п. 6)"),
   ordinaryImport: b("An ordinary import: the conformity document is asked", "Обычный ввоз: документ о соответствии запрашивается"),
+  proformaServes: b("The proforma invoice serves as the invoice", "Проформа-инвойс служит инвойсом"),
+  proformaServesNot: b("Take it back: the proforma and the invoice are separate", "Отменить: проформа и инвойс отдельно"),
   deviceQuestion: b("Are these goods registered as a medical device? A device is what the goods are for, not their code: say yes and the registration certificate is asked", "Зарегистрированы ли эти товары как медицинское изделие? Изделие определяется назначением товара, а не кодом: при ответе «да» запрашивается регистрационное удостоверение"),
   isDevice: b("Yes, a medical device", "Да, медицинское изделие"),
   notDevice: b("No, take it back", "Нет, отменить"),

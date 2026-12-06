@@ -2823,6 +2823,15 @@
    ]
   },
   {
+   "en": "{name} sent you the documents of direct delivery: route, transshipment, through transport document · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the sea waybill · {file}",
    "to": [
     "broker",

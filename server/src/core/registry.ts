@@ -198,6 +198,8 @@ export const TYPED = {
   listedAgain: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile, { ws: ["trade", "broker"] }),
   // whether the goods under a code are medical devices, asking Roszdravnadzor's registration (323-ФЗ ст. 38)
   setDevice: spec(t(id, z.string().regex(TARIFF_CODE), z.boolean()), onFile, { ws: ["trade", "broker"] }),
+  // the goods are paid on the supplier's proforma, which serves as their invoice (and taking it back)
+  setProformaServes: spec(t(id, z.boolean()), onFile, { ws: ["trade", "broker"] }),
   // what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6); "" takes it back
   setPurpose: spec(t(id, z.enum([...PURPOSES, ""])), onFile, { ws: ["trade", "broker"] }),
   // the file with everything on it, any file whose checks name it (checked again once it is gone), and its trail

@@ -7,7 +7,7 @@ import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -402,6 +402,9 @@ export function rowsAsking(st: Pick<State, "docs">, s: Shipment, type: DocType):
   return { asking, said };
 }
 
+/** The supplier's proforma or its invoice is already in (the proforma can no more be said to serve as the invoice, RL-09). */
+export const saleDocIn = (s: Pick<Shipment, "checklist">) => s.checklist.some((i) => (i.type === "INV" || i.type === "PROFORMA") && !!i.doc);
+
 /**
  * The codes of a file's goods where medical devices are found (the tariff names Roszdravnadzor for them), each with whether
  * the declarant said the goods are devices: the code is only a proxy, a device is what the goods are for (323-ФЗ ст. 38),
@@ -465,10 +468,11 @@ function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: P
 }
 
 /** A rule's document goes on the file when the law asks for it; an optional one, once the importer asked for it. */
-export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder">>) => !s.exemptions?.some((x) => x.rule === r.id)
+export const wanted = (r: Rule, s: Pick<Shipment, "asked" | "checklist" | "exemptions"> & Partial<Pick<Shipment, "drawnUnder" | "proformaServes">>) => !s.exemptions?.some((x) => x.rule === r.id)
   && (!r.optional || !!s.asked?.includes(r.id) || s.checklist.some((i) => i.rule === r.id))
-  // (a further shipment under a credit already on another file: the sale's proforma is on that one)
-  && !(r.id === "P-PROFORMA" && s.drawnUnder);
+  // (a further shipment under a credit already on another file: the sale's proforma is on that one; goods whose proforma
+  // is their invoice have the one document, QA RL-09)
+  && !(r.id === "P-PROFORMA" && (s.drawnUnder || s.proformaServes));
 
 /**
  * The requirement a body may lift behind an item, where it may: every requirement asking the item's document of these
@@ -539,7 +543,7 @@ export function itemFor(r: Rule, s: Shipment, kw?: TnvedLine[]): ChecklistItem {
     ? licence ? { en: `Import licence from ${listed(agencies.map((a) => agencyRef(a).en))}`, ru: `Лицензия на импорт: ${listIn(agencies.map((a) => ruOf(agencyRef(a))), "ru")}` }
       : { en: `Approval from ${listed(agencies.map((a) => agencyRef(a).en))}`, ru: `Разрешение: ${listIn(agencies.map((a) => ruOf(agencyRef(a))), "ru")}` }
     // a sea waybill is not a bill of lading: the file calls it what the parties agreed (in bulk, a charter party bill)
-    : (r.type === "BL" && (s.billKind === "swb" || s.bulk)) || (r.type === "INV" && s.payment === "ncv") ? docOn(s, r.type)
+    : (r.type === "BL" && (s.billKind === "swb" || s.bulk)) || (r.type === "INV" && invoiceIsProforma(s)) ? docOn(s, r.type)
     : r.label ?? DOC[r.type].name;
   // goods of the Union have no declaration: what a rule wants before it is wanted with the заявление о ввозе, after arrival
   const due = withinUnion(s) && (r.due === "before_declaration" || r.due === "before_release") ? "after_arrival" : r.due;
@@ -613,7 +617,7 @@ export function nameItems(st: Pick<State, "rules" | "posts">, s: Shipment) {
     const r = rules.find((x) => x.id === it.rule);
     // (a transport document's further invoice and packing list keep their number: "Commercial invoice 2")
     // (goods of no commercial value: their invoice is the supplier's proforma invoice for customs)
-    const name = r && r.type === it.type ? (it.type === "INV" && s.payment === "ncv" ? docOn(s, "INV") : r.label ?? DOC[r.type].name) : undefined;
+    const name = r && r.type === it.type ? (it.type === "INV" && invoiceIsProforma(s) ? docOn(s, "INV") : r.label ?? DOC[r.type].name) : undefined;
     if (name) it.label = partLabel(s, name, it.part, it.owner);
   }
 }
@@ -877,7 +881,7 @@ function relayer(s: Shipment, layer: "terms" | "payment", rules: Rule[]) {
   // (an optional document only where the importer's side added it: the buyer's own insurance certificate)
   // (with the payment, what any layer asks by payment: the sale's contract, which goods of no commercial value don't have)
   const ours = (r: Rule) => r.layer === layer || (layer === "payment" && !!r.when.payments);
-  const want = rules.filter((r) => ours(r) && ruleApplies(r, s) && (!r.optional || wanted(r, s)));
+  const want = rules.filter((r) => ours(r) && ruleApplies(r, s) && wanted(r, s));
   for (const r of want) if (!s.checklist.some((i) => i.rule === r.id)) { const it = itemFor(r, s); s.checklist.push(it); out.added.push(it); }
   const byPayment = new Set(rules.filter(ours).map((r) => r.id));
   const drop = (i: ChecklistItem) => i.addedBy === "rules" && (i.layer === layer || byPayment.has(i.rule ?? "")) && i.state === "to_submit" && !i.doc && !want.some((r) => r.id === i.rule);

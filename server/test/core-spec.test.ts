@@ -111,6 +111,8 @@ describe("the goods of the bodies that license before import", () => {
   // the importer's approval, from the body's own system, before the goods ship
   for (const c of LICENSING) it(`${c.body} (${c.number}): ${c.sample.goods}`, () => {
     const s = open({ ...{ mode: "sea", bill: "paper", origin: "other", incoterm: "CIF", payment: "open" } as Shape }, [c.sample.code]);
+    // (Roszdravnadzor's registration follows the declarant's word that the goods are medical devices, RG-08)
+    if (c.number === 9) COMMANDS.setDevice(st, imp, s.id, c.sample.code, true);
     const it = s.checklist.find((i) => i.type === (c.doc ?? "AGENCY") && (!!c.doc || i.agencies?.includes(c.number)));
     expect(it, "the body's approval on the checklist").toBeTruthy();
     expect([partOn(st, s, it!.owner), it!.due]).toEqual(["importer", c.due ?? "before_shipping"]);

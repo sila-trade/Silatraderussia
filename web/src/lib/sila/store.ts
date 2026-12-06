@@ -349,6 +349,7 @@ export const recordExemption = (a: Actor, ...args: Args<"recordExemption">) => {
 export const notListed = (a: Actor, ...args: Args<"notListed">) => { command("notListed", a, ...args); };
 export const listedAgain = (a: Actor, ...args: Args<"listedAgain">) => { command("listedAgain", a, ...args); };
 export const setDevice = (a: Actor, ...args: Args<"setDevice">) => { command("setDevice", a, ...args); };
+export const setProformaServes = (a: Actor, ...args: Args<"setProformaServes">) => { command("setProformaServes", a, ...args); };
 export const setPurpose = (a: Actor, ...args: Args<"setPurpose">) => { command("setPurpose", a, ...args); };
 export const correctDetails = (a: Actor, ...args: Args<"correctDetails">) => { command("correctDetails", a, ...args); };
 export const setShared = (a: Actor, ...args: Args<"setShared">) => { command("setShared", a, ...args); };
