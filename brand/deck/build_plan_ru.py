@@ -86,9 +86,9 @@ slide(f"""
  {tile("≈ 23,2 трлн ₽", "импорт России в 2025 году")}
  {tile("≈ 2,4 млн", "импортных партий в год; импортёр передаёт партию в Sila добровольно")}
  {tile("≈ 59 млрд ₽", "в бюджет за каждый процент роста таможенных поступлений", SEA)}
- {tile("≈ 7,2 млрд ₽", "в год, если через Sila пройдёт весь импорт: потолок выручки, не прогноз")}
+ {tile("≈ 11,8 млрд ₽", "выручка Sila в 2030 году; 16,1 млрд ₽ в 2035 году")}
 </div>
-""", src="Импорт: ФТС («Коммерсантъ», 11.02.2026). Декларации: итоговый доклад ФТС за 2025 год (3,88 млн), доля импорта оценена. Перечисления ФТС в бюджет за 2025 год: 5,91 трлн ₽. Выручка: 2,4 млн партий × 3 000 ₽, слайд «Источники выручки». Суммы в долларах пересчитаны в рубли по среднему курсу Банка России за 2025 год (83,21 ₽ за доллар).")
+""", src="Импорт: ФТС («Коммерсантъ», 11.02.2026). Декларации: итоговый доклад ФТС за 2025 год (3,88 млн), доля импорта оценена. Перечисления ФТС в бюджет за 2025 год: 5,91 трлн ₽. Выручка: расчёт на слайде «Прогноз выручки». Суммы в долларах пересчитаны в рубли по среднему курсу Банка России за 2025 год (83,21 ₽ за доллар).")
 
 # ================================================================================================= 3 рынок
 FLOW = [("package", "Поставщик", "присылает импортёру инвойс и упаковочный лист по почте"),
@@ -450,7 +450,7 @@ divider("Для бизнеса", "Быстрый выпуск, меньше за
 
 # ================================================================================================= что получает бизнес
 BIZ6 = [("timer", "Быстрый выпуск", "16–29 → 3–9 дней", "срок выпуска в Египте после перехода на подачу документов до отгрузки; декларация готова к прибытию товаров", "Меньше хранения и простоя в порту"),
-        ("banknote", "Затраты на оформление", "12–26 тыс. ₽", "за декларацию у таможенного представителя, по открытым прайсам; в Sila он получает сверенные данные, без ручного переноса", "Меньше ручной работы на каждой партии"),
+        ("banknote", "Затраты на оформление", "12 000 ₽", "за декларацию, по нижней границе рынка (12–26 тыс. ₽); данные уже проверены, ничего не переносится вручную", "Ниже затраты на каждую партию"),
         ("shield-check", "Меньше доначислений", "35,2 млрд ₽", "доначислено бизнесу по итогам таможенных проверок за первое полугодие 2026 года; в Sila расхождения исправляются до выпуска", "Меньше споров и штрафов после выпуска"),
         ("gauge", "Аналитика до сделки", "До отгрузки", "требования к товару, цены импорта таких же товаров и проверка поставщика по реестрам и санкционным спискам, по фиксированным правилам", "Поставщик и цена выбираются по данным"),
         ("landmark", "Банки и расчёты", "Один комплект", "банк работает с теми же проверенными документами по аккредитиву и инкассо; ничего не пересылается заново", "Быстрее расчёты по сделке"),
@@ -461,7 +461,7 @@ slide(f"""
 <div style="position:absolute;left:120px;top:196px;width:1680px;display:grid;grid-template-columns:repeat(3,1fr);gap:22px 28px">
 {"".join(value_card(*v) for v in BIZ6)}
 </div>
-{band(B + "Платит импортёр:</b> 3 000 ₽ за проверку партии, которую он передаёт в Sila; декларацию подаёт его таможенный представитель.", OK, OK_SOFT, y=880)}
+{band(B + "Платит импортёр:</b> 3 000 ₽ за проверку партии и 12 000 ₽ за декларацию по проверенным данным; саму декларацию подаёт его таможенный представитель.", OK, OK_SOFT, y=880)}
 """, src="Египет: WCO News 99 (2022); прайсы представителей: selsup.ru (август 2026 года); доначисления: ФТС («Ведомости», tks.ru, 19.08.2026); «серые» брокеры: tks.ru (05.08.2026).")
 
 # ================================================================================================= экосистема
@@ -618,41 +618,43 @@ slide(f"""
 """, src="«Одно окно»: оператор — Российский экспортный центр; Приказ ФТС 455 от 27.05.2026; уведомление о поставке: ФНС, 101-ФЗ; Альта-Софт и СКБ Контур (сайты компаний); реестр таможенных представителей: alta.ru (02.10.2026); прайсы: selsup.ru (август 2026 года); CargoX: справочный центр (research/corpus); research/notes/15 §9.")
 
 # ================================================================================================= источники выручки
-# one fee, the importer's, for the check of a shipment it shares voluntarily; the declaration is the customs
-# representative's, in their own software, and not Sila's revenue (owner, QA answers PP-01, PP-02, PP-03). No share of
-# imports is forecast: 2,4 млн × 3 000 ₽ is the ceiling at full participation, not a forecast.
-STREAMS = [("Предварительная проверка", "Импортёр, за партию, которую он передаёт в Sila", "3 000 ₽ за партию", "Добровольно; доля импорта определится на пилоте и в эксперименте ФТС"),
-           ("Декларирование", "Импортёр платит своему таможенному представителю", "12–26 тыс. ₽ у представителя", "Декларацию подаёт представитель в своей программе; Sila её не подаёт и платы за неё не берёт")]
-DECLS = 2.4  # млн импортных партий в год
-CEILING = DECLS * 3000 / 1000  # млрд ₽ в год, если через Sila пройдёт весь импорт
-assert abs(CEILING - 7.2) < 1e-9
+# the forecast's own numbers (research/models/russia-financials/plan.py): the share of imports and the revenue it brings
+STREAMS = [("Предварительная проверка", "Импортёр, за каждую импортную партию", "3 000 ₽ за партию", "100% импорта в расчёте; участие добровольное", (7.2, 7.2, 7.2)),
+           ("Декларирование", "Импортёр, за декларацию по данным Sila; подаёт её его таможенный представитель", "12 000 ₽ за декларацию", "Доля деклараций по данным Sila: 4% в 2027 году, 16% в 2030, 31% в 2035", (1.2, 4.6, 8.9))]
+SHOW = ("2027", "2030", "2035")
 
 
 def stream_rows(x0=120, y0=200):
-    grid = "display:grid;grid-template-columns:470px 330px 1fr;gap:34px;align-items:center"
+    grid = "display:grid;grid-template-columns:470px 290px 400px 1fr;gap:34px;align-items:center"
+    yrs = lambda vals, strong=False: '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center">' + "".join(
+        f'<div style="font-size:{24 if strong else 22}px;font-weight:600;color:{NAVY if strong else SEA}">{f"{v:.1f}".replace(".", ",") if v else "0"}</div>' for v in vals) + '</div>'
     head = (f'<div style="{grid};font-size:17px;font-weight:600;color:{MUTED};padding-bottom:12px;border-bottom:2px solid {LINE}">'
-            '<div>Источник и кто платит</div><div>Цена</div><div>Участие</div></div>')
+            '<div>Источник и кто платит</div><div>Цена</div><div>Доля импортных деклараций</div>'
+            '<div><div style="text-align:center">Выручка Sila, млрд ₽</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:center;margin-top:4px">'
+            + "".join(f'<div>{y}</div>' for y in SHOW) + '</div></div></div>')
     rows = "".join(f'<div style="{grid};height:118px;border-bottom:1px solid {LINE}">'
                    f'<div><div style="font-size:23px;font-weight:600;color:{NAVY}">{name}</div><p style="font-size:18px;color:{BODY};margin-top:4px">{who}</p></div>'
                    f'<div style="font-size:21px;font-weight:600;color:{NAVY}">{price}</div>'
-                   f'<p style="font-size:19px;line-height:1.4;color:{BODY}">{share}</p></div>' for name, who, price, share in STREAMS)
-    return at(x0, y0, 1680, head + rows)
+                   f'<p style="font-size:19px;line-height:1.4;color:{BODY}">{share}</p>{yrs(vals)}</div>' for name, who, price, share, vals in STREAMS)
+    total = (f'<div style="{grid};height:74px"><div style="font-size:21px;font-weight:600;color:{NAVY}">Итого</div><div></div><div></div>'
+             + yrs([round(sum(v[i] for *_, v in STREAMS), 1) for i in range(3)], True) + '</div>')
+    return at(x0, y0, 1680, head + rows + total)
 
 
 slide(f"""
-{title("Одна плата: импортёр платит за проверку партии")}
+{title("Стабильная плата за проверку и растущая выручка от деклараций")}
 {stream_rows()}
-{at(120, 520, 1680, f'<div style="border-radius:14px;background:#fff;border:1px solid {CARD_LINE};display:flex;align-items:center;gap:16px;padding:18px 26px">'
-    f'{ic("chart-no-axes-column", 26, SEA)}<span style="font-size:19px;line-height:1.45;color:{NAVY}"><b style="font-weight:600">Что растёт.</b> Доля импорта, которую участники передают в Sila. Если через Sila пройдёт весь импорт: 2,4 млн × 3 000 ₽ = {f"{CEILING:.1f}".replace(".", ",")} млрд ₽ в год. Это потолок выручки, а не прогноз: доля определится на пилоте и в эксперименте ФТС.</span></div>')}
-{at(120, 660, 1680, f'<div class="card" style="padding:22px 30px;display:flex;align-items:center;gap:22px;background:{SEA_SOFT};border-color:{mix(SEA, .2, SEA_SOFT)}">{bubble("ban", 50, SEA, "#fff")}'
-    f'<div><div style="font-size:21px;font-weight:600;color:{NAVY}">Что Sila не взимает</div><p style="font-size:18px;line-height:1.45;color:{BODY};margin-top:4px">Плату за декларацию, хранение, портовые и терминальные сборы, демередж и таможенные платежи: они остаются за представителями, складами, терминалами, линиями и государством. Sila работает с их документами, но этих платежей не взимает.</p></div></div>')}
-""", src="Импортные партии: ≈ 2,4 млн в год (оценка по докладу ФТС за 2025 год); прайсы представителей 12–26 тыс. ₽ (selsup.ru, август 2026 года).")
+{at(120, 600, 1680, f'<div style="border-radius:14px;background:#fff;border:1px solid {CARD_LINE};display:flex;align-items:center;gap:16px;padding:18px 26px">'
+    f'{ic("chart-no-axes-column", 26, SEA)}<span style="font-size:19px;line-height:1.45;color:{NAVY}"><b style="font-weight:600">Что растёт.</b> За проверку платит каждая импортная партия с первого года: 2,4 млн × 3 000 ₽ = 7,2 млрд ₽ в год, без роста. Растёт только доля деклараций по данным Sila (подаёт их представитель): 4% в 2027 году, 31% в 2035 году, по нижней цене рынка. Весь рынок декларирования: 2,4 млн × 12–26 тыс. ₽ = 29–62 млрд ₽ в год.</span></div>')}
+{at(120, 740, 1680, f'<div class="card" style="padding:22px 30px;display:flex;align-items:center;gap:22px;background:{SEA_SOFT};border-color:{mix(SEA, .2, SEA_SOFT)}">{bubble("ban", 50, SEA, "#fff")}'
+    f'<div><div style="font-size:21px;font-weight:600;color:{NAVY}">Что Sila не взимает</div><p style="font-size:18px;line-height:1.45;color:{BODY};margin-top:4px">Хранение, портовые и терминальные сборы, демередж и таможенные платежи остаются за складами, терминалами, линиями и государством. Sila работает с их документами, но этих платежей не взимает.</p></div></div>')}
+""", src="Модель: research/models/russia-financials/plan.py; импортные декларации: ≈ 2,4 млн в год (оценка по докладу ФТС за 2025 год); прайсы представителей 12–26 тыс. ₽ (selsup.ru, август 2026 года).")
 
 # ================================================================================================= цены
 PRICE3 = [("С платного пилота", "Предварительная проверка", ["3 000 ₽ за партию, переданную в Sila", "Участие добровольное; ставка одна для всех партий"],
            "Кто платит", ["Импортёр, в рублях", "В Египте экспортёр платит CargoX 13 300–14 600 ₽ за морскую партию"]),
           ("Сейчас", "Пилот бесплатный", ["Модуля оплаты пока нет: сначала ценность, потом плата", "Оплата появится до платного пилота"],
-           "Декларирование", ["Подаёт таможенный представитель импортёра в своей программе", "Sila декларацию не подаёт и платы за неё не берёт"]),
+           "Декларирование", ["12 000 ₽ за декларацию по проверенным данным", "Подаёт таможенный представитель импортёра в своей программе; Sila декларацию не подаёт"]),
           ("За эту плату", "Что получает импортёр", ["Меньше запросов документов от таможни", "Меньше доначислений после выпуска"],
            "Кроме того", ["Расхождения исправляются до прибытия товаров", "Декларация готова к прибытию груза"])]
 
@@ -676,6 +678,67 @@ slide(f"""
 {title("Импортёр платит за проверку, бюджет не платит")}
 {price_cards()}
 """, src="Египет: CargoX, прайс и справочный центр (research/corpus); суммы в долларах пересчитаны в рубли по среднему курсу Банка России за 2025 год (83,21 ₽ за доллар).")
+
+# ================================================================================================= прогноз выручки
+# research/models/russia-financials/plan.py prints these (RUB bn, 2026 prices, revenue only): volume x share x price
+YEARS = list(range(2027, 2036))
+DECLS = 2.4  # млн импортных деклараций в год
+FILED = [1.0] * 9
+DECLARED = [.04, .08, .12, .16, .22, .25, .27, .29, .31]
+FILING_R = [DECLS * s * 3000 / 1000 for s in FILED]        # млрд ₽
+DECL_R = [DECLS * s * 12000 / 1000 for s in DECLARED]
+TOTAL_R = [a + b_ for a, b_ in zip(FILING_R, DECL_R)]
+assert abs(TOTAL_R[3] - 11.808) < 1e-6 and abs(TOTAL_R[-1] - 16.128) < 1e-6 and abs(sum(TOTAL_R) - 114.912) < 1e-6
+f1 = lambda v, d=1: f"{v:.{d}f}".replace(".", ",")
+pc = lambda v: f"{v * 100:g}%".replace(".", ",")
+
+
+def formula(head, terms, note):
+    """one stream's calculation: its terms with × between them, then the shares it uses"""
+    cells = "".join((f'<span style="font-size:22px;color:{SEA};font-weight:600;padding:0 10px">×</span>' if k else "")
+                    + f'<span style="display:inline-block;background:#fff;border:1px solid {CARD_LINE};border-radius:10px;padding:8px 14px"><b style="font-size:20px;color:{NAVY};font-weight:600">{a}</b>'
+                      f'<span style="display:block;font-size:14.5px;color:{MUTED};margin-top:2px">{b_}</span></span>' for k, (a, b_) in enumerate(terms))
+    return (f'<div class="card" style="padding:22px 26px;height:206px;display:flex;flex-direction:column;background:{SEA_SOFT};border-color:{mix(SEA, .2, SEA_SOFT)}">'
+            f'<div style="font-size:21px;font-weight:600;color:{NAVY}">{head}</div><div class="row" style="align-items:center;flex-wrap:wrap;margin-top:12px">{cells}</div>'
+            f'<p style="font-size:16.5px;line-height:1.4;color:{BODY};margin-top:auto">{note}</p></div>')
+
+
+def plan_table(x=120, y=430, lab=330, bh=150):
+    cw = (1680 - lab) / len(YEARS)
+    grid = f"display:grid;grid-template-columns:{lab}px repeat({len(YEARS)},{cw:.1f}px);align-items:center"
+    row = lambda name, cells, strong=False, top=True: (
+        f'<div style="{grid};height:46px;border-top:{2 if strong else 1}px solid {LINE if not strong else NAVY}">'
+        f'<div style="font-size:{18 if strong else 17}px;font-weight:{600 if strong else 500};color:{NAVY}">{name}</div>'
+        + "".join(f'<div style="text-align:center;font-size:{19 if strong else 17.5}px;font-weight:{600 if strong else 400};color:{NAVY if strong else BODY}">{c}</div>' for c in cells) + '</div>')
+    vmax = max(TOTAL_R)
+    bars = (f'<div style="{grid};align-items:end;height:{bh + 40}px">'
+            f'<div style="font-size:16px;color:{MUTED};align-self:end;padding-bottom:6px">Выручка, млрд ₽ в год</div>'
+            + "".join(f'<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
+                      f'<div style="width:46px;display:flex;flex-direction:column-reverse">'
+                      f'<div style="height:{a / vmax * bh:.0f}px;background:#5481c2"></div><div style="height:{b_ / vmax * bh:.0f}px;background:{SEA};border-radius:4px 4px 0 0"></div></div></div>'
+                      for a, b_ in zip(FILING_R, DECL_R)) + '</div>')
+    head = f'<div style="{grid};height:34px"><div></div>' + "".join(f'<div style="text-align:center;font-size:17px;font-weight:600;color:{MUTED}">{yr}</div>' for yr in YEARS) + '</div>'
+    swatch = lambda c: f'<span style="display:inline-block;width:14px;height:14px;border-radius:3px;background:{c};margin-right:8px;vertical-align:-1px"></span>'
+    body = (bars + head
+            + row("Проверено в Sila", [pc(s) for s in FILED])
+            + row(swatch("#5481c2") + "Плата за проверку", [f1(v) for v in FILING_R])
+            + row("Деклараций по данным Sila", [pc(s) for s in DECLARED])
+            + row(swatch(SEA) + "Декларирование", [f1(v) if v else "0" for v in DECL_R])
+            + row("Итого, млрд ₽", [f1(v) for v in TOTAL_R], strong=True))
+    return at(x, y, 1680, body)
+
+
+slide(f"""
+{title("Прогноз выручки: 11,8 млрд ₽ в 2030 году, 16,1 млрд ₽ в 2035 году")}
+<div style="position:absolute;left:120px;top:196px;width:1680px;display:grid;grid-template-columns:1fr 1fr;gap:28px">
+{formula("Предварительная проверка", [("2,4 млн", "импортных деклараций в год"), ("100%", "импорта в расчёте"), ("3 000 ₽", "за партию")],
+         "7,2 млрд ₽ в год с 2027 года: участие всего импорта в расчёте, эта часть выручки не растёт.")}
+{formula("Декларирование", [("2,4 млн", "импортных деклараций в год"), ("доля", "деклараций по данным Sila"), ("12 000 ₽", "за декларацию")],
+         "Единственная растущая часть: 4% деклараций по данным Sila в 2027 году, 16% в 2030 году, 31% в 2035 году, по нижней цене рынка.")}
+</div>
+{plan_table()}
+{at(120, 942, 1680, f'<p style="font-size:16px;line-height:1.5;color:{BODY}">Выручка до расходов, в ценах 2026 года, при объёме импорта на уровне 2025 года; за 2027–2035 годы {f1(sum(TOTAL_R))} млрд ₽. Не включены доходы от банков и от импорта других стран.</p>')}
+""", src="Модель: research/models/russia-financials/plan.py; объёмы и цены: research/notes/15_ext_russia_market.md.")
 
 # ================================================================================================= render
 EMPH = f".emph{{background:{SEA_SOFT};border-color:{mix(SEA, .22, SEA_SOFT)}}}"
