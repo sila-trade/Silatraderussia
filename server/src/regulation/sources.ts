@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import type { Bi } from "../../../web/src/lib/i18n";
 import { BODY, INSTRUMENT } from "@core/law";
 import { REQUIREMENTS } from "@core/regulation";
+import { FTA_PROOF, type FtaProof } from "@core/regulation/fta";
 
 // The government sources Sila's document rules rest on, that the regulation watcher reads (ADR 0016). Each says who
 // publishes it, where, which rules cite it, and where on the page its content runs: the watcher compares that part,
@@ -114,6 +115,22 @@ function lawDir(): string | undefined {
   const here = path.dirname(fileURLToPath(import.meta.url));
   return [process.env.WEB_ROOT && path.join(process.env.WEB_ROOT, "law"), path.resolve(here, "../../../web/public/law"), path.resolve(here, "../../web/public/law")]
     .find((p): p is string => !!p && fs.existsSync(p));
+}
+
+/**
+ * The free trade regimes whose revision is stale: the corpus read an act the regime cites on a day after the day the
+ * regime was checked against its texts (`revised`). No term is set; the corpus' own read dates say it (CW-10).
+ */
+export function staleRegimes(regimes: Record<string, Pick<FtaProof, "revised" | "cite">> = FTA_PROOF, dir = lawDir()) {
+  const out: { regime: string; law: string; read: string; revised: string }[] = [];
+  for (const [regime, p] of Object.entries(regimes)) {
+    for (const law of new Set(Object.values(p.cite).flat().map((c) => c.law))) {
+      const f = dir && path.join(dir, `${law}.json`);
+      const read = f && fs.existsSync(f) ? (JSON.parse(fs.readFileSync(f, "utf8")) as { source: { read?: string } }).source.read : undefined;
+      if (read && read > p.revised) out.push({ regime, law, read, revised: p.revised });
+    }
+  }
+  return out;
 }
 
 /** pravo.gov.ru's data service, where an act's wordings in force are listed (scripts/law/official.py reads the same) */

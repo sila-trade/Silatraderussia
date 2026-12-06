@@ -1,5 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
 import { RULES } from "@core/catalog";
@@ -14,7 +16,7 @@ import { sheetRows } from "@core/filing";
 import { dutyLine, type FtaAgreement, type FtaRate, ftaQuota, ftaRate, lineOf, setRates, specificOf } from "@core/tariff";
 import type { Line, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
-import { SOURCES } from "../src/regulation/sources";
+import { SOURCES, staleRegimes } from "../src/regulation/sources";
 import { contentOf, fileLinks, pageLines } from "../src/regulation/watch";
 
 // The Union's free trade agreements on goods of a partner's origin (Договор о ЕАЭС ст. 35; each Board decision on the
@@ -322,15 +324,18 @@ describe("the claim, proof by proof (each agreement's rules of origin)", () => {
 
 describe("watched for changes (the regulation watcher)", () => {
   it("each regime carries the day it was last checked against its texts, each of them watched since, and the CIS treaty's parties too (CW-10)", () => {
-    const corpus = (id: string) => JSON.parse(readFileSync(new URL(`../../web/public/law/${id}.json`, import.meta.url), "utf8")) as { source: { read: string } };
     for (const [cc, p] of Object.entries(FTA_PROOF)) {
       expect(p.revised, cc).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      for (const c of p.cite.rates) {
-        // (read from the corpus no later than the regime's check, and watched at its source)
-        expect(corpus(c.law).source.read <= p.revised, `${cc} ${c.law}`).toBe(true);
-        expect(SOURCES.some((x) => x.id === `law:${c.law}`), `${cc} ${c.law}`).toBe(true);
-      }
+      // (and each act the rates are of is watched at its source)
+      for (const c of p.cite.rates) expect(SOURCES.some((x) => x.id === `law:${c.law}`), `${cc} ${c.law}`).toBe(true);
     }
+    // a regime is stale when the corpus read an act it cites after the day the regime was checked (no term is set: the
+    // data says so)
+    expect(staleRegimes()).toEqual([]);
+    const dir = mkdtempSync(path.join(tmpdir(), "stale-"));
+    writeFileSync(path.join(dir, "eaeu-vn-fta-2015.json"), JSON.stringify({ id: "eaeu-vn-fta-2015", source: { read: "2026-12-01" } })); // a fixture
+    expect(staleRegimes({ VN: { revised: "2026-11-29", cite: FTA_PROOF.VN.cite }, IR: { revised: "2026-12-01", cite: FTA_PROOF.VN.cite } }, dir))
+      .toEqual([{ regime: "VN", law: "eaeu-vn-fta-2015", read: "2026-12-01", revised: "2026-11-29" }]);
     // Moldova's: whether it is still a party to the CIS free trade area, as the CIS's register lists the treaty's parties
     expect(SOURCES.find((x) => x.id === "cis-fta-2011-parties")).toMatchObject({ kind: "file", url: "https://cis.minsk.by/reestrv2/api/v1/document/3183" });
     expect(SOURCES.find((x) => x.id === "cis-fta-2011-parties")?.rules).toContain("O-COO-MD");
