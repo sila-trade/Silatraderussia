@@ -6,7 +6,7 @@ import { sellerCarries } from "../incoterms";
 import { BEFORE_PAYMENT, eucp, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
 import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../stage";
 import { byDue, isApproval, permitsFirst, type StepKey } from "../process";
-import { AGENT_ISSUES, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL } from "../engine";
+import { AGENT_ISSUES, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
 import { isRequested, requestOpen } from "../rows";
 import { releasePlan } from "../view";
 import { atCustoms, bankJoined, bankSettlesOutside } from "../policy";
@@ -281,7 +281,7 @@ export const ACTS: Act[] = [
     // or an agency: those alone are no wait of its)
     by: "importer", asks: "broker", asksWhile: (st, s) => { const to = releasePlan({ docs: st.docs, orgs: st.orgs, mandates: st.mandates ?? [] }, s)?.to;
       return s.checklist.some((i) => i.held && i.state !== "needs_correction") || !to?.length || to.some((o) => !isGov(st, o)); },
-    stage: "papers", done: "docs:sent-on", entry: [], if: (st, s) => !!st.orgs && !!releasePlan({ docs: st.docs, orgs: st.orgs, mandates: st.mandates ?? [] }, s)?.plan.length },
+    stage: "papers", stageOn: (s) => (withinUnion(s) ? "taxes" : "papers"), done: "docs:sent-on", entry: [], if: (st, s) => !!st.orgs && !!releasePlan({ docs: st.docs, orgs: st.orgs, mandates: st.mandates ?? [] }, s)?.plan.length },
   { id: "documents.release", fromRow: true, quietOpen: true, name: b("Release the documents", "Выдать документы"), source: "UCP 600 Art. 16; URC 522 Art. 7",
     by: "bank", asks: "importer", tells: ["supplier"], stage: "payment", done: "bank:released|bank:accepted", due: ["financing:clear"], exit: ["importer:refused", "bank:returned", "bank:delivered"], when: { payment: BANKS }, if: (st, s) => !eblOnFile(st, s) && !eblInSila(s) },
   // (refused: the documents unpaid, the draft not accepted, or the accepted draft unpaid at maturity, the bank records it
@@ -535,13 +535,16 @@ function rowDue(s: Shipment, i: ChecklistItem): string[] {
 /** The file's steps, in the order the step list shows them (process.ts StepKey). */
 /** (the broker's papers come just before the declaration they are for; the permits a credit waits for, right after the proforma) */
 export const STAGES: StepKey[] = ["order", "proforma", "credit", "advance", "supplier", "asked", "approvals", "shipping", "payment", "arrival", "papers", "declaration"];
-export const stagesOf = (s: Shipment): StepKey[] => permitsFirst(s).length ? ["order", "proforma", "approvals", ...STAGES.filter((k) => !["order", "proforma", "approvals"].includes(k))] : STAGES;
+// (goods of the Union: no broker and no declaration; the importer's заявление о ввозе in their place, process.ts stepsOf)
+const unionStages = (s: Shipment, ks: StepKey[]): StepKey[] => withinUnion(s) ? ks.filter((k) => k !== "declaration").map((k) => (k === "papers" ? "taxes" : k)) : ks;
+export const stagesOf = (s: Shipment): StepKey[] => unionStages(s, permitsFirst(s).length ? ["order", "proforma", "approvals", ...STAGES.filter((k) => !["order", "proforma", "approvals"].includes(k))] : STAGES);
 const at = (s: Shipment, k: StepKey) => stagesOf(s).indexOf(k);
 const byStage = (s: Shipment) => (x: ActNow, y: ActNow) => at(s, x.act.stage) - at(s, y.act.stage);
 
 /** The step a checklist row's sending belongs to. */
 function stageOfRow(s: Shipment, i: ChecklistItem): StepKey {
   if (i.type === "MANDATE") return "papers";
+  if (withinUnion(s) && (i.type === "TAXAPP" || i.type === "CONTRACT")) return "taxes";
   // (the proforma is the credit's step under a credit, the advance's when paid in advance, the deal's own otherwise)
   if (i.type === "LC") return "credit";
   if (i.type === "PROFORMA") return permitsFirst(s).length || (s.payment !== "lc" && s.payment !== "advance") ? "proforma" : s.payment === "lc" ? "credit" : "advance";
@@ -574,7 +577,9 @@ export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   const ev = observe(st, s, now), c = choicesOf(s);
   const rows = new Map(s.checklist.map((i) => [`send.${i.key}`, i]));
   const acting = (r: Role) => { const o = orgIn(s, r); return !!o && (!st.orgs[o] || reachableOn(st, o, s)); };
-  const plan = ACTS.filter((a) => (!a.when || holds({ id: a.id, step: "", does: a.done, after: [], when: a.when, why: "", rule: "" }, c)) && (!a.onSila || acting(a.onSila)) && (!a.if || a.if(st, s)));
+  const plan = ACTS.filter((a) => (!a.when || holds({ id: a.id, step: "", does: a.done, after: [], when: a.when, why: "", rule: "" }, c)) && (!a.onSila || acting(a.onSila)) && (!a.if || a.if(st, s))
+    // (goods of the Union: no broker to name or answer, no declaration)
+    && !(withinUnion(s) && (a.stage === "declaration" || a.id.startsWith("broker."))));
   // (a checklist row for a document one of these acts produces is that act, not a second one: the credit's row is its issue)
   const made = new Set(plan.map((a) => a.doc).filter(Boolean));
   const list: ActNow[] = [...plan, ...docActs(s).filter((a) => !made.has(a.doc))].map((a) => onFile(a, s)).map((act) => {

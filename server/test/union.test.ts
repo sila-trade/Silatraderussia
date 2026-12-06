@@ -10,6 +10,7 @@ import { planFor } from "@core/plan";
 import { ownFilePage } from "@core/own-page";
 import { pageOpens } from "@core/page-opens";
 import { journeySteps } from "@core/journey";
+import { guideSteps } from "@core/file-page";
 import { viewFor } from "@core/view";
 import { vatRateOn } from "@core/payments";
 import { resetEnv, setEnv } from "@core/env";
@@ -94,17 +95,26 @@ describe("goods of the Union from another member state", () => {
   it("show on its screens no declaration and no customs switch, and end with the indirect taxes", () => {
     const id = open("KZ"), blocks = (i: string) => ownFilePage(st, file(i), "gorizont", imp, undefined, Date.parse(AT), "trade").customs;
     expect(blocks(id).find((b) => b.id === "the declaration")?.shown).toBe(false);
+    expect(blocks(id).find((b) => b.id === "customs")?.shown).toBe(false);
     expect(pageOpens(st, file(id), "gorizont", imp).some((b) => b.id === "the customs card")).toBe(false);
     const bar = () => journeySteps(st, file(id), Date.parse(AT)).at(-1)!;
     expect(bar().label.en).toBe("Indirect taxes");
+    // (the step list on the page, from the act table: the tax step, no broker's and no declaration's)
+    const guide = (i: string) => guideSteps(st, file(i), "gorizont", Date.parse(AT));
+    expect(guide(id).map((x) => x.key)).toContain("taxes");
+    expect(guide(id).map((x) => x.key)).not.toContain("papers");
+    expect(guide(id).map((x) => x.key)).not.toContain("declaration");
+    expect(guide(id).find((x) => x.key === "taxes")?.items.map((i) => i.type).sort()).toEqual(["CONTRACT", "TAXAPP"]);
     expect(bar().done).toBe(false);
     send(id, "TAXAPP", { number: "1", date: "2026-10-01" });
     expect(bar().done).toBe(true);
     // (foreign goods keep all three)
     const de = open("DE", "KZ");
     expect(blocks(de).find((b) => b.id === "the declaration")?.shown).toBe(true);
+    expect(blocks(de).find((b) => b.id === "customs")?.shown).toBe(true);
     expect(pageOpens(st, file(de), "gorizont", imp).some((b) => b.id === "the customs card")).toBe(true);
     expect(journeySteps(st, file(de), Date.parse(AT)).at(-1)!.label.en).toBe("Declaration");
+    expect(guide(de).map((x) => x.key)).toEqual(expect.arrayContaining(["papers", "declaration"]));
   });
 
   it("are done once the заявление is in", () => {
