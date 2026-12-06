@@ -56,7 +56,7 @@ describe("the agreements as the tariff holds them", () => {
   const readable = (r: FtaRate) => r === "ETT" || typeof r === "number" || (Array.isArray(r) ? (r[1] ? !!specificOf(r[0], r[1]) : r[0] !== null) : r.discount > 0 && r.discount < 100);
 
   it("holds the five agreements in force, each with its decision and agreement in the library, and every rate read", () => {
-    expect(Object.keys(fta).sort()).toEqual(["AE", "IR", "MD", "MN", "RS", "TJ", "UZ", "VN"]);
+    expect(Object.keys(fta).sort()).toEqual(["AE", "AZ", "GE", "IR", "MD", "MN", "RS", "TJ", "TM", "UZ", "VN"]);
     for (const [cc, a] of Object.entries(fta)) {
       expect(INSTRUMENT[a.law], `${cc} decision`).toBeDefined();
       expect(INSTRUMENT[a.agreement], `${cc} agreement`).toBeDefined();
@@ -167,6 +167,37 @@ describe("the CIS free trade area", () => {
     invoice(big, "1522001000", "TJ", 9000);
     certificate(big, "declaration", "TJ");
     expect(originClaim(st, file(big))!.proofs.find((p) => p.key === "form")).toMatchObject({ state: "fails", detail: { en: expect.stringContaining("above USD 5,000") } });
+  });
+});
+
+describe("the CIS states Russia trades with under its own agreements, and under the 1993 rules (QA4)", () => {
+  const d = (hs: string, cc: string) => dutyLine(line(hs, { origin: cc }), RUB, false, on("2026-11-29"));
+  it("sets no duty on goods of Azerbaijan, Georgia and Turkmenistan, but on the exemptions Azerbaijan's and Georgia's protocols list, at the ЕТТ's", () => {
+    for (const cc of ["AZ", "GE", "TM"]) expect(d("1522001000", cc), cc).toMatchObject({ rate: 0, free: true, fta: { country: cc, certificate: "СТ-1" } });
+    // white sugar, spirits and tobacco: the exemptions (Azerbaijan's protocol as amended on 29.11.2000, Georgia's on 10.07.2001)
+    for (const cc of ["AZ", "GE"]) for (const hs of ["1701991001", "2207100000", "2208909100", "2402100000"]) expect(d(hs, cc).fta, `${cc} ${hs}`).toBeUndefined();
+    // (Turkmenistan's go by documents of each year Sila doesn't hold: its requirement says customs applies them)
+    expect(d("2402100000", "TM").fta?.country).toBe("TM");
+    expect(REQUIREMENTS.find((r) => r.id === "origin-fta-tm")?.onList?.ru).toMatch(/изъяти/i);
+  });
+
+  it("proves origin by each agreement's own rules: CT-1 with no declaration and no term for Georgia, the 1993 rules' for Uzbekistan and Turkmenistan, the 2009 rules' for Azerbaijan", () => {
+    const proofs = (cc: string, form = "agreement") => {
+      const id = open(cc, "1522001000");
+      invoice(id, "1522001000", cc);
+      certificate(id, form, cc, "2025-01-10");
+      expect(item(id, "COO")?.rule, cc).toBe(`O-COO-${cc}`);
+      return Object.fromEntries(originClaim(st, file(id))!.proofs.map((p) => [p.key, p.state]));
+    };
+    // (a certificate issued nearly two years ago: the 2009 rules hold it valid twelve months, the 1993 rules and Georgia's note set no term)
+    expect(proofs("AZ")).toMatchObject({ form: "ok", valid: "fails" });
+    for (const cc of ["UZ", "TM", "GE"]) expect(Object.keys(proofs(cc)), cc).not.toContain("valid");
+    expect(Object.keys(proofs("UZ"))).not.toContain("direct");
+    expect(proofs("GE")).toHaveProperty("direct");
+    // a declaration of origin up to USD 5,000: the CIS rules allow it, Georgia's note doesn't
+    expect(proofs("UZ", "declaration").form).toBe("ok");
+    expect(proofs("GE", "declaration").form).toBe("fails");
+    expect(FTA_PROOF.UZ.cite.proof?.[0]?.law).toBe("cis-origin-1993");
   });
 });
 
@@ -326,8 +357,8 @@ describe("watched for changes (the regulation watcher)", () => {
   it("each regime carries the day it was last checked against its texts, each of them watched since, and the CIS treaty's parties too (CW-10)", async () => {
     for (const [cc, p] of Object.entries(FTA_PROOF)) {
       expect(p.revised, cc).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-      // (and each act the rates are of is watched at its source)
-      for (const c of p.cite.rates) expect(SOURCES.some((x) => x.id === `law:${c.law}`), `${cc} ${c.law}`).toBe(true);
+      // (and each act the rates are of is watched at its source: its text in the corpus, or the address it was read from)
+      for (const c of p.cite.rates) expect(SOURCES.some((x) => x.id === `law:${c.law}` || x.url === INSTRUMENT[c.law].source), `${cc} ${c.law}`).toBe(true);
     }
     // a regime is stale when the corpus read an act it cites after the day the regime was checked (no term is set: the
     // data says so)

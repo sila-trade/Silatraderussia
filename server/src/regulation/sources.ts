@@ -67,7 +67,7 @@ const BASE: Source[] = [
     publisher: { en: "Rosselkhoznadzor", ru: "Россельхознадзор" },
     title: { en: "News: restrictions on suppliers and countries, enhanced laboratory control", ru: "Новости: ограничения в отношении поставщиков и стран, усиленный лабораторный контроль" },
     url: "https://fsvps.gov.ru/news/",
-    rules: ["G-VET", "G-PHYTO", "G-IMPPERMIT"],
+    rules: ["G-VET", "G-PHYTO", "G-IMPPERMIT", "vet-register", "rsn-unfriendly"],
     homeOnly: true,
   },
   {
@@ -103,8 +103,47 @@ const BASE: Source[] = [
     publisher: { en: "CIS Executive Committee", ru: "Исполнительный комитет СНГ" },
     title: { en: "Treaty on a Free Trade Area of 18 October 2011: the states party to it", ru: "Договор о зоне свободной торговли от 18.10.2011: участники" },
     url: "https://cis.minsk.by/reestrv2/api/v1/document/3183",
-    rules: ["O-COO-MD", "O-COO-TJ", "O-COO-UZ", "origin-fta-cis"],
+    rules: ["O-COO-MD", "O-COO-TJ", "O-COO-UZ", "origin-fta-cis", "origin-fta-cis93"],
     kind: "file",
+  },
+  // (the FCS's pages on the CIS free trade area and on Georgia's: the agreements and rules of origin each applies, the
+  // bodies that issue form CT-1, and the notes; the files they link count, so a new wording under a new file's name is a
+  // change. QA4: Azerbaijan and Georgia under their bilateral agreements, Uzbekistan and Turkmenistan under the 1993 rules)
+  {
+    id: "fcs-fta-cis",
+    publisher: { en: "Federal Customs Service of Russia", ru: "Федеральная таможенная служба" },
+    title: { en: "Free trade areas: the CIS (agreements, rules of origin, bodies issuing form CT-1)", ru: "Зоны свободной торговли: СНГ (соглашения, правила происхождения, органы, выдающие сертификаты СТ-1)" },
+    url: "https://customs.gov.ru/uchastnikam-ved/informacziya-o-klassifikaczii-i-proisxozhdenii-tovara/zony-svobodnoj-torgovli/sng",
+    rules: ["O-COO-AZ", "O-COO-MD", "O-COO-TJ", "O-COO-TM", "O-COO-UZ", "origin-fta-cis", "origin-fta-cis93", "origin-fta-tm"],
+    from: /^СНГ$/, until: /^Ваш браузер устарел/, files: /\/storage\/document\/[^"]+\.(pdf|docx?|xlsx?)$/i, homeOnly: true,
+  },
+  {
+    id: "fcs-fta-ge",
+    publisher: { en: "Federal Customs Service of Russia", ru: "Федеральная таможенная служба" },
+    title: { en: "Free trade areas: Georgia (the agreement and the note on certificates of origin)", ru: "Зоны свободной торговли: Грузия (соглашение и нота о сертификатах происхождения)" },
+    url: "https://customs.gov.ru/uchastnikam-ved/informacziya-o-klassifikaczii-i-proisxozhdenii-tovara/zony-svobodnoj-torgovli/gruziya",
+    rules: ["O-COO-GE", "origin-fta-ge"],
+    from: /^Грузия$/, until: /^Ваш браузер устарел/, files: /\/storage\/document\/[^"]+\.(pdf|docx?|xlsx?)$/i, homeOnly: true,
+  },
+  // (the acts amending Government Decree 1716-83, the list of goods of Ukraine's origin or dispatch banned from import, as
+  // the official portal publishes them: its search by the decree's number, compared by its bytes; an act amending several
+  // at once names it only inside)
+  {
+    id: "pravo-pp-1716-83-amendments",
+    publisher: { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    title: { en: "Acts amending Government Decree No. 1716-83 of 29 December 2018 (goods banned from Ukraine)", ru: "Акты о внесении изменений в постановление Правительства РФ от 29.12.2018 № 1716-83 (запрет ввоза товаров из Украины)" },
+    url: `http://publication.pravo.gov.ru/api/Documents?Name=${encodeURIComponent("1716-83")}&PageSize=30&Index=1`,
+    rules: ["ua-ban", "ua-ban-named"],
+    kind: "file",
+  },
+  // (Rosselkhoznadzor's page of restrictions on Japan's goods: each instruction, with its number and day)
+  {
+    id: "fsvps-jp-restrictions",
+    publisher: { en: "Rosselkhoznadzor", ru: "Россельхознадзор" },
+    title: { en: "Japan: restrictions on imports", ru: "Япония: ограничения на ввоз" },
+    url: "https://fsvps.gov.ru/importexport/yaponiya/ogranicheniya-na-vvoz-174/",
+    rules: ["rsn-jp-fish", "rsn-unfriendly", "G-VET"],
+    from: /^Япония\. Ограничения на ввоз$/,
   },
   ...FTA_PAGES.map(([cc, url, from, title]): Source => ({ id: `eec-fta-${cc.toLowerCase()}`, publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" }, title, url,
     rules: [`O-COO-${cc}`, `origin-fta-${cc.toLowerCase()}`], from, until: /^Министерство экономики Республики Армения$/, files: /\/Preferences\/[^"]+\.(pdf|docx?|xlsx?)$/i })),
@@ -166,4 +205,16 @@ export function corpusSources(dir = lawDir()): Source[] {
   return out;
 }
 
-export const SOURCES: Source[] = [...BASE, ...corpusSources()];
+/**
+ * A free trade regime's act the corpus holds no text of (a reference, law.ts: an agreement of the 1990s as a partner's
+ * government or the Commission publishes it), watched at the address it was read from, by its bytes, where no source
+ * above already reads that address (QA4).
+ */
+export function regimeActSources(): Source[] {
+  const ids = [...new Set(Object.values(FTA_PROOF).flatMap((p) => Object.values(p.cite).flat().map((c) => c.law)))];
+  return ids.map((id) => INSTRUMENT[id]).filter((i) => i?.text === "reference" && !BASE.some((s) => s.url === i.source)).map((i): Source => ({
+    id: `law:${i.id}`, publisher: BODY[i.body]?.name ?? i.short, title: i.title, url: i.source,
+    rules: REQUIREMENTS.filter((r) => r.cite.some((c) => c.law === i.id)).map((r) => r.id), kind: "file", ...(i.homeOnly ? { homeOnly: true } : {}) }));
+}
+
+export const SOURCES: Source[] = [...BASE, ...corpusSources(), ...regimeActSources()];

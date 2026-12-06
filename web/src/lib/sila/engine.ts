@@ -135,8 +135,22 @@ const aboutGoods = (r: Rule) => !!(r.when.goods || r.when.trigger || r.when.agen
  * that day are the ones customs applies (ТК ЕАЭС ст. 51): an agreement's, a measure's, a list's in force. */
 export const declaredOn = (s: { eta?: string }) => homeDay(s.eta ?? clock());
 /** What a requirement's trigger reads of the file itself: where the goods come from, how they travel. */
-export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & { eta?: string; purpose?: Purpose }): FileFacts =>
-  ({ mode: s.mode, on: declaredOn(s), ...(s.purpose ? { purpose: s.purpose } : {}), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}) });
+export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & { eta?: string; purpose?: Purpose; post?: string }): FileFacts => {
+  const from = s.origin?.from ?? s.origin?.country;
+  return { mode: s.mode, on: declaredOn(s), ...(s.purpose ? { purpose: s.purpose } : {}), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}),
+    ...(from ? { from } : {}), ...(crossed(s, from) ? { through: crossed(s, from) } : {}) };
+};
+/**
+ * The countries goods cross between where they leave from and Russia, as far as the file shows: by road or rail, the
+ * neighbour the crossing faces where it isn't the country of dispatch (Turkey's trucks through Georgia at Verkhny Lars);
+ * by sea or air, none Sila can see. Unknown while a road or rail file has no crossing, or no country of dispatch.
+ */
+function crossed(s: Pick<Shipment, "mode"> & { post?: string }, from?: string): string[] | undefined {
+  if (s.mode === "sea" || s.mode === "air") return [];
+  const faces = s.post ? POSTS[s.post]?.faces : undefined;
+  if (!s.post || !from) return undefined;
+  return faces && faces !== from ? [faces] : [];
+}
 /**
  * The tariff lines that bring a goods rule in, with the agencies behind it: the rule's trigger (the requirements it is
  * built from, regulation/), or for a rule Sila's staff added, the agencies, codes and conformity list it names.
@@ -2520,9 +2534,10 @@ export const landIn = (cc: string): Bi => (["AE", "GB", "US"].includes(cc) ? b(`
 /** The origins the law bars outright: the requirements that prohibit every good of named countries (none today). A file
  * isn't opened with one. */
 const BARRED_ORIGINS = REQUIREMENTS.filter((r) => r.kind === "prohibition" && "country" in r.when).map((r) => ({ r, countries: (r.when as { country: string[] }).country }));
-/** The prohibitions on goods by their code and the country they are of (the food embargo, ПП РФ № 778): the file opens,
- * and the origin check bars them line by line. */
-const BARS_BY_ORIGIN = REQUIREMENTS.filter((r) => r.kind === "prohibition" && readsLines(r.when) && namesCountry(r.when));
+/** The prohibitions on goods by their code and the country they are of, leave from or cross (the food embargo, ПП РФ
+ * № 778; the Ukrainian goods of ПП РФ № 1716-83; Japan's fish): the file opens, and the origin check bars them line by
+ * line. A prohibition the code and country don't settle stays a condition on the goods (Requirement `condition`). */
+const BARS_BY_ORIGIN = REQUIREMENTS.filter((r) => r.kind === "prohibition" && !r.condition && readsLines(r.when) && namesCountry(r.when));
 /** The requirement barring every good of this origin, if one does. */
 export const barredOrigin = (cc?: string) => (cc ? BARRED_ORIGINS.find((x) => x.countries.includes(cc))?.r : undefined);
 /** A list of names in one sentence: the shared list builder (i18n.ts listBi). */
@@ -2653,16 +2668,20 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
     ...(!coo.issuedIn ? { state: "open" as const, detail: b("The document's place of issue isn't on Sila", "Место выдачи документа неизвестно Sila") }
       : coo.issuedIn !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.issuedIn", { at: { text: landIn(coo.issuedIn) } })) }
         : { state: "ok" as const, detail: land(country) }) });
-  // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then)
+  // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then), where
+  // the rules set a term (the CIS rules of 1993 and the MFA's note on Georgia's certificate don't)
   const expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
-  if (coo && coo.form !== "general") proofs.push({ key: "valid", cite: proof ? proof.cite.valid : pref("A1-32", "A1-42"),
+  const valid = proof ? proof.cite.valid : pref("A1-32", "A1-42");
+  if (coo && coo.form !== "general" && valid) proofs.push({ key: "valid", cite: valid,
     need: renderBi(msg("origin.validNeed")),
     ...(!expires ? { state: "open" as const }
       : expires < by ? { state: "fails" as const, detail: renderBi(msg("origin.expired", { date: { date: coo.date! }, until: { date: expires } })) }
         : { state: "ok" as const, detail: renderBi(msg("origin.validUntil", { date: { date: expires } })) }) });
-  // straight from that country: through another country only under its customs control, as the transport documents show
+  // straight from that country: through another country only under its customs control, as the transport documents
+  // show, where the rules ask it (the CIS rules of 1993 don't)
   const via = s.origin.from && s.origin.from !== country ? s.origin.from : undefined;
-  proofs.push({ key: "direct", cite: proof ? proof.cite.direct : pref("A1-23", "A1-24", "A1-26"),
+  const direct = proof ? proof.cite.direct : pref("A1-23", "A1-24", "A1-26");
+  if (direct) proofs.push({ key: "direct", cite: direct,
     need: renderBi(msg("origin.directNeed", { at: { text: at } })),
     ...(via ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(via) } })) }
       : { state: "ok" as const }) });

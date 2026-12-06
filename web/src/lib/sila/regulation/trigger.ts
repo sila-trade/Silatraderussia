@@ -44,6 +44,12 @@ export type Trigger =
   | { antiDumping: "named" | "other" }
   /** the goods' country of origin is one of these (ISO 3166 codes): a ban or a measure on named countries */
   | { country: string[] }
+  /** the goods are dispatched from one of these countries (the file's country of dispatch, its origin where none is
+   * given): a ban on goods by the country they leave from (Постановление № 1716-83, п. 1) */
+  | { dispatched: string[] }
+  /** the goods move through one of these countries on their way: a road or rail crossing's neighbour where it isn't the
+   * country of dispatch (catalog.ts POSTS `faces`) */
+  | { through: string[] }
   /** the instrument is in force, on the day the goods arrive (today while that isn't known), from this Moscow day (YYYY-MM-DD) */
   | { from: string }
   | { mode: Mode[] }
@@ -61,7 +67,9 @@ export type TariffLine = { code: string; agencies: number[]; /** the ЕТТ's ra
   ftaOptions?: Record<string, { from: string; condition?: true; quota?: true }> };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
  * arrive, or today's. */
-export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; purpose?: Purpose; on?: string };
+export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; purpose?: Purpose; on?: string;
+  /** the country the goods are dispatched from, and those they cross on the way (none known: empty) */
+  from?: string; through?: string[] };
 
 /**
  * Whether a trigger holds for one line of a file: true, false, or undefined while what it reads isn't known (no tariff
@@ -97,6 +105,8 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
     return antiDumpingReach(line.code, file.origin, file.on ?? "") === t.antiDumping;
   }
   if ("country" in t) return file.origin ? t.country.includes(file.origin) : undefined;
+  if ("dispatched" in t) return file.from ? t.dispatched.includes(file.from) : undefined;
+  if ("through" in t) return file.through ? file.through.some((c) => t.through.includes(c)) : undefined;
   if ("from" in t) return file.on ? file.on >= t.from : undefined;
   if ("mode" in t) return file.mode ? t.mode.includes(file.mode) : undefined;
   if ("firstImport" in t) return file.firstImport;
@@ -142,8 +152,8 @@ export function fileMeets(t: Trigger, lines: TariffLine[] | undefined, file: Fil
   return lines.some((l) => meets(t, l, file) === true);
 }
 
-/** The trigger names countries of origin (outside a `not`). */
-export const namesCountry = (t: Trigger): boolean => "country" in t || ("all" in t && t.all.some(namesCountry)) || ("any" in t && t.any.some(namesCountry));
+/** The trigger names countries the goods are of, leave from or cross (outside a `not`). */
+export const namesCountry = (t: Trigger): boolean => "country" in t || "dispatched" in t || "through" in t || ("all" in t && t.all.some(namesCountry)) || ("any" in t && t.any.some(namesCountry));
 
 /** The agencies a trigger names (outside a `not`): the bodies whose release brings it in. */
 export function agenciesNamed(t: Trigger): number[] {

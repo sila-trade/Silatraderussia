@@ -2981,6 +2981,8 @@ export const MESSAGES = {
   "regulation.triggerText.2": { en: "from {from}", ru: "с {from}", p: { from: "date" } },
   "regulation.triggerText.3": { en: "not {not}", ru: "не {not}", p: { not: "text" }, moved: true },
   "regulation.triggerText.4": { en: "({p})", ru: "({p})", p: { p: "text" }, moved: true },
+  "regulation.triggerText.5": { en: "goods dispatched from {countries}", ru: "товары, отправляемые из: {countries}", p: { countries: "list" } },
+  "regulation.triggerText.6": { en: "goods moving through {countries}", ru: "товары, перемещаемые через территорию: {countries}", p: { countries: "list" } },
 
   // ---------------------------------------------------------------- actions.ts, more as it says each
   "act.askAgent.1": { en: "(arriving {eta})", ru: "(прибытие {eta})", p: { eta: "date" } },

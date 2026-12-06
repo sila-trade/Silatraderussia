@@ -208,15 +208,22 @@ export function articleName(art: string, law?: string): Bi {
  */
 function ruArticleName(art: string, law: string): Bi {
   // (Russian law is cited in Russian only: the platform speaks Russian, and the act's own numbering is its name)
-  const label = ruArticleLabel(art, INSTRUMENT[law]?.kind !== "law" && INSTRUMENT[law]?.kind !== "agreement");
+  const i = INSTRUMENT[law];
+  const label = ruArticleLabel(art, i?.kind !== "law" && i?.kind !== "agreement" ? actOf(i?.title.ru) : undefined);
   return { en: label, ru: label };
 }
-function ruArticleLabel(art: string, decision: boolean): string {
+/** The act whose own point a "D" provision is, in the genitive, from its title: a Government decree's "постановления",
+ * the President's "указа", an order's "приказа", the Commission's "решения". */
+function actOf(title = ""): string {
+  const w = /^(Постановление|Указ|Приказ|Распоряжение|Решение|Рекомендация)(?=\s)/.exec(title)?.[1];
+  return w === "Постановление" ? "постановления" : w === "Указ" ? "указа" : w === "Приказ" ? "приказа" : w === "Распоряжение" ? "распоряжения" : w === "Рекомендация" ? "рекомендации" : "решения";
+}
+function ruArticleLabel(art: string, act?: string): string {
   const num = (x: string) => x.split("-").join(".");
   let m = /^(\d+(?:-\d+)?)$/.exec(art);
   if (m) return `ст. ${num(m[1])}`;
   m = /^D(\d+(?:-\d+)*)$/.exec(art);
-  if (m) return decision ? `п. ${num(m[1])} решения` : `ст. ${num(m[1])} договора о введении`;
+  if (m) return act ? `п. ${num(m[1])} ${act}` : `ст. ${num(m[1])} договора о введении`;
   m = /^A(\d+)(?:_(\d+))?(?:-(\d+(?:-\d+)*))?$/.exec(art);
   if (m) return `приложение ${m[1]}${m[2] ? `, приложение ${m[2]} к нему` : ""}${m[3] ? `, п. ${num(m[3])}` : ""}`;
   // (a chapter of an annex held whole, where its points are numbered afresh in each: "приложение 4, гл. 36")

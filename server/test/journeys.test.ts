@@ -561,8 +561,10 @@ const REGULATED: Record<string, string[]> = {
 };
 // goods each free trade agreement's partner sells at a rate its decision sets at nothing: degras of Vietnam and Serbia,
 // fluorspar of Mongolia, molasses of the UAE (ru-tariff.json "fta")
-// (and the CIS free trade area's, degras of Uzbekistan)
-const FTA_WALKS: [string, string][] = [["VN", "1522001000"], ["RS", "1522001000"], ["MN", "2529210001"], ["AE", "1703900000"], ["UZ", "1522001000"]];
+// (and the CIS free trade area's, degras of Uzbekistan; and Russia's own agreements', degras of Azerbaijan, Georgia and
+// Turkmenistan, QA4)
+const FTA_WALKS: [string, string][] = [["VN", "1522001000"], ["RS", "1522001000"], ["MN", "2529210001"], ["AE", "1703900000"], ["UZ", "1522001000"],
+  ["AZ", "1522001000"], ["GE", "1522001000"], ["TM", "1522001000"]];
 const REG_DIMS = { goods: Object.keys(REGULATED), carriage: Object.keys(CARRIAGE), seller: Object.keys(SELLERS), pay: Object.keys(PAYS), agencies: ["seed", "all"], arrival: ["2026", "2027"] };
 // (a credit is issued for a shipment in this walk's months: a 2027 arrival is walked on the other payments)
 const regValid = (c: Combo) => VALID.slice(0, 4).every(([ks, f]) => ks.some((k) => c[k] === undefined) || f({ ...c, post: c.post ?? regPost(c) }))
@@ -3706,6 +3708,10 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     // (the purposes of Решение Совета ЕЭК № 130, п. 6, by shoes a conformity list names)
     for (const purpose of PURPOSES) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "6403999300" }]), { mode: "sea", origin: "DE", originGroup: "other", on: "2026-10-31", purpose }) === true) hit.add(r.id);
     for (const [cc, code] of FTA_WALKS) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
+    // (the bars on Ukraine's goods, Decree 1716-83, by chocolate and plastic articles of its origin; Japan's fish,
+    // Rosselkhoznadzor's: each said on the file as law-bars.test.ts walks it, never held)
+    for (const [cc, code] of [["UA", "1806321000"], ["UA", "3926909200"], ["JP", "0303110000"]]) for (const r of REQUIREMENTS)
+      if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, from: cc, through: [], originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
     expect(REQUIREMENTS.filter((r) => !hit.has(r.id)).map((r) => r.id)).toEqual([]);
   });
   (SHARE === 1 ? it : it.skip)("food of an origin the embargo names opens a file the origin check bars, its decree named; walked, the importer closes it, as its step says", () => {

@@ -14,6 +14,9 @@ const MODE: Record<string, Bi> = { sea: b("sea", "море"), air: b("air", "в�
 const agencies = (ns: number[]): Bi => join([...new Map(ns.map((n) => { const id = BODY_BY_CODE[n]; return [id ?? `${n}`, id ? bodyShort(id) : fragment(msg("regulation.agencies.1", { n: { code: `${n}` } }))] as const; })).values()], ", ");
 const codes = (hs: readonly string[]): Bi => b(`codes ${listIn(hs.slice(0, 6), "en", { and: false })}${hs.length > 6 ? "…" : ""}`, `коды ${listIn(hs.slice(0, 6), "ru", { and: false })}${hs.length > 6 ? "…" : ""}`);
 
+/** Countries named in a trigger, by their names (a choice: "or"). */
+const countries = (cs: string[]) => ({ list: cs.map((c) => ({ text: COUNTRY[c] ?? b(c) })), join: "or" as const });
+
 /** A trigger in words: what on a file brings the requirement in. */
 export function triggerText(t: Trigger): Bi {
   if ("always" in t) return b("Every import", "Каждый ввоз");
@@ -35,6 +38,8 @@ export function triggerText(t: Trigger): Bi {
   if ("antiDumping" in t) return t.antiDumping === "named" ? b("Lines an EAEU anti-dumping duty in force sets for goods of their origin, lower for the producers it names", "Позиции, на которые действующая антидемпинговая пошлина ЕАЭС установлена для товаров их страны происхождения, ниже для названных в решении производителей")
     : b("Lines an EAEU anti-dumping duty in force covers for goods of other countries: their origin confirmed by a certificate of origin", "Позиции, на которые действующая антидемпинговая пошлина ЕАЭС установлена для товаров других стран: происхождение подтверждается сертификатом о происхождении товара");
   if ("country" in t) { const n = t.country.map((c) => COUNTRY[c] ?? b(c)); return b(`goods of ${listIn(n.map((x) => x.en), "en", { and: false })}`, `товары из: ${listIn(n.map((x) => x.ru ?? x.en), "ru", { and: false })}`); }
+  if ("dispatched" in t) return fragment(msg("regulation.triggerText.5", { countries: countries(t.dispatched) }));
+  if ("through" in t) return fragment(msg("regulation.triggerText.6", { countries: countries(t.through) }));
   if ("from" in t) return fragment(msg("regulation.triggerText.2", { from: { date: t.from } }));
   if ("mode" in t) return b(`by ${listIn(t.mode.map((m) => MODE[m].en), "en", { or: true })}`, `транспорт: ${listIn(t.mode.map((m) => MODE[m].ru ?? MODE[m].en), "ru", { or: true })}`);
   if ("firstImport" in t) return b("the product's first import", "первый ввоз продукции");

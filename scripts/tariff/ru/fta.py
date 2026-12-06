@@ -44,8 +44,24 @@ LISTS = {
            "wording": "Договор о зоне свободной торговли от 18.10.2011, ст. 2; ставки ЕТТ ЕАЭС на товары по перечню постановления Правительства РФ от 31.07.2014 № 736 (в ред. постановления от 26.04.2022 № 758)", "conditions": [],
            "ett": ["0201", "0203", "0207", "07", "0808", "0809", "1001", "1003", "1004", "1005", "1102", "1104", "120600", "1701", "2005",
                    "220300", "2204", "2208", "9403"]},
-    "UZ": {"file": None, "law": "cis-fta-uz-2013", "agreement": "cis-origin-2009", "from": "2014-05-16", "rest": 0, "certificate": "СТ-1",
+    # (Uzbekistan's goods are proved under the CIS rules of 1993, which it and Turkmenistan alone still apply: the EEC's
+    # and the FCS's pages on the CIS rules of origin)
+    "UZ": {"file": None, "law": "cis-fta-uz-2013", "agreement": "cis-origin-1993", "from": "2014-05-16", "rest": 0, "certificate": "СТ-1",
            "wording": "Протокол от 31.05.2013 о применении Договора между его Сторонами и Республикой Узбекистан, приложение 1, часть I, п. 1", "conditions": []},
+    # Russia's bilateral free trade agreements with the CIS states outside the 2011 treaty (in force from the WTO's
+    # register of regional trade agreements' dates): no duty on goods of the partner's origin (art. 1) but on the
+    # exemptions their protocols list, on which the ЕТТ's rates stand. Azerbaijan's (Протокол от 26.11.1992 в ред. от
+    # 29.11.2000, приложение 1) and Georgia's (Протокол от 11.05.1994 в ред. от 10.07.2001, приложение 1) are the same four:
+    # white sugar, ethyl alcohol (2207; 2208 90 910, 2208 90 990) and cigarettes. Turkmenistan's agreement leaves its
+    # exemptions to annual documents (art. 1 p. 1) Sila doesn't hold: customs applies them (origin-fta-cis93).
+    "AZ": {"file": None, "law": "ru-az-fta-1992", "agreement": "cis-origin-2009", "from": "1993-02-17", "rest": 0, "certificate": "СТ-1",
+           "wording": "Соглашение между Правительством РФ и Правительством Азербайджанской Республики о свободной торговле от 30.09.1992, ст. 1; Протокол об изъятиях от 26.11.1992 (в ред. Протокола от 29.11.2000), приложение 1", "conditions": [],
+           "ett": ["1701991", "2207", "22089091", "22089099", "2402"]},
+    "GE": {"file": None, "law": "ru-ge-fta-1994", "agreement": "ru-mid-note-ge-2010", "from": "1994-05-10", "rest": 0, "certificate": "СТ-1",
+           "wording": "Соглашение между Правительством РФ и Правительством Республики Грузия о свободной торговле от 03.02.1994, ст. 1; Протокол об изъятиях от 11.05.1994 (в ред. Протокола от 10.07.2001), приложение 1", "conditions": [],
+           "ett": ["1701991", "2207", "22089091", "22089099", "2402"]},
+    "TM": {"file": None, "law": "ru-tm-fta-1992", "agreement": "cis-origin-1993", "from": "1993-04-06", "rest": 0, "certificate": "СТ-1",
+           "wording": "Соглашение между Правительством РФ и Правительством Туркменистана о свободной торговле от 11.11.1992, ст. 1 (изъятия — ежегодными документами к Соглашению)", "conditions": []},
 }
 
 CODE = re.compile(r"^\d{4}$|^\d{2}$|^\d{3}$|^\d$")

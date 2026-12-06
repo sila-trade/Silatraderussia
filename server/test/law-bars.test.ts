@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { docOf, plainError, runChecks, stage } from "@core/engine";
+import { docOf, factsOf, plainError, runChecks, stage } from "@core/engine";
 import { EMBARGO_TO, UNFRIENDLY_COUNTRIES } from "@core/regulation/lists";
 import fs from "node:fs";
 import path from "node:path";
@@ -38,9 +38,9 @@ describe("the bans and restrictions of the EAEU's single list", () => {
     // with the list's qualifier: the goods of the code it means, not every one (RG-06)
     expect(c.detail.ru).toContain("Запрет касается только товаров, названных в разделах единого перечня.");
     // goods no bar or condition touches carry no such check (fans; LED lamps carry the marking's, manual run 10); nor goods
-    // the bans name only in part (hatching eggs: the waste of them)
+    // the bans name only in part (hatching eggs: the waste of them; their condition is the establishments' register alone)
     expect(check(open(["8414510000"]), "conditions")).toBeUndefined();
-    expect(check(open(["0407110000"]), "conditions")).toBeUndefined();
+    expect(check(open(["0407110000"]), "conditions")?.detail.ru).not.toMatch(/№ 30/);
   });
 });
 
@@ -125,6 +125,61 @@ describe("the triggers on the goods' country and the day an instrument comes int
     expect(meets({ country: ["CN"] }, undefined, {})).toBeUndefined();
     expect(meets({ from: "2027-01-01" }, undefined, { on: "2026-12-31" })).toBe(false);
     expect(meets({ from: "2027-01-01" }, undefined, { on: "2027-01-01" })).toBe(true);
+  });
+
+  it("read the country the goods are dispatched from, and the one a road crossing's neighbour puts on their way (QA4)", () => {
+    expect(meets({ dispatched: ["UA"] }, undefined, { from: "UA" })).toBe(true);
+    expect(meets({ dispatched: ["UA"] }, undefined, { from: "PL" })).toBe(false);
+    expect(meets({ dispatched: ["UA"] }, undefined, {})).toBeUndefined();
+    expect(meets({ through: ["GE"] }, undefined, { through: ["GE"] })).toBe(true);
+    expect(meets({ through: ["GE"] }, undefined, { through: [] })).toBe(false);
+    expect(meets({ through: ["GE"] }, undefined, {})).toBeUndefined();
+    // Turkish goods by road through Verkhny Lars cross Georgia; Georgia's own don't cross a third country; by sea, none
+    expect(factsOf({ mode: "land", origin: { country: "TR" }, post: "verkhny_lars" })).toMatchObject({ from: "TR", through: ["GE"] });
+    expect(factsOf({ mode: "land", origin: { country: "TR", from: "GE" }, post: "verkhny_lars" })).toMatchObject({ from: "GE", through: [] });
+    expect(factsOf({ mode: "sea", origin: { country: "TR" }, post: "spb" }).through).toEqual([]);
+    expect(factsOf({ mode: "land", origin: { country: "TR" } }).through).toBeUndefined();
+  });
+});
+
+describe("the goods of Ukraine's origin or dispatch Government Decree 1716-83 bans (QA4)", () => {
+  it("bars the list's line by its code and the goods' origin or dispatch, never held; its named rows stand as a condition; its exceptions don't", () => {
+    const at = (codes: string[], country: string, from?: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, ...(from ? { from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
+    // chocolate of Ukraine's origin, and of Poland's dispatched from Ukraine: barred, naming the decree
+    for (const id of [at(["1806321000"], "UA"), at(["1806321000"], "PL", "UA")]) {
+      const c = check(id, "origin")!;
+      expect([c.state, plainError(c)], id).toEqual(["fail", false]);
+      expect(c.detail.ru).toMatch(/Постановление Правительства № 1716-83/);
+    }
+    // Polish chocolate from Poland, and the decree's exception (sausages of 1602100099) from Ukraine: no bar
+    expect(check(at(["1806321000"], "PL"), "origin")?.state).not.toBe("fail");
+    expect(check(at(["1602100099"], "UA"), "origin")?.detail.ru ?? "").not.toMatch(/1716-83/);
+    // a row naming its goods besides the code (plastic articles of 3926): a condition customs applies
+    const named = at(["3926909200"], "UA");
+    expect(check(named, "origin")?.state).not.toBe("fail");
+    expect(check(named, "conditions")).toMatchObject({ state: "warn", detail: { ru: expect.stringMatching(/Постановление Правительства № 1716-83/) } });
+  });
+});
+
+describe("Rosselkhoznadzor's measures on a country's goods, and its register of establishments (QA4, CA-06)", () => {
+  it("bars Japan's fish by code and origin; stands the unfriendly states' goods under veterinary control as a condition from 7 October 2026; the register for every one", () => {
+    const fish = open(["0303110000"], "JP");
+    file(fish).eta = "2026-11-10T09:00:00.000Z";
+    expect(check(fish, "origin")).toMatchObject({ state: "fail", detail: { ru: expect.stringMatching(/ФС-КС-7\/24946/) } });
+    const beef = open(["0201100001"], "JP");
+    file(beef).eta = "2026-11-10T09:00:00.000Z";
+    expect(check(beef, "origin")?.state).not.toBe("fail");
+    const c = check(beef, "conditions")!;
+    expect(c.state).toBe("warn");
+    expect(c.detail.ru).toMatch(/ФС-РМ-7\/19420/);
+    expect(c.detail.ru).toMatch(/Реестр организаций и лиц/);
+    // before the day, only the register
+    file(beef).eta = "2026-10-06T09:00:00.000Z";
+    expect(check(beef, "conditions")?.detail.ru).not.toMatch(/19420/);
+    // Chinese beef: the register, no measure
+    const cn = open(["0201100001"], "CN");
+    expect(check(cn, "conditions")?.detail.ru).toMatch(/Реестр организаций и лиц/);
+    expect(check(cn, "conditions")?.detail.ru).not.toMatch(/19420/);
   });
 });
 
