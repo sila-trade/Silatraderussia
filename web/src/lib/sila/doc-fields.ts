@@ -271,6 +271,9 @@ export function docFields(type: DocType): Row[] {
       need: (c) => c.value.basis === "lab" ? b("Enter the test report's number.", "Укажите номер протокола испытаний.") : undefined },
     { key: "ter.tested", widget: "date", label: ui(ENTRY_UI.reportDate), show: (c) => !!c.value.ter?.number?.trim(),
       need: (c) => !c.value.ter?.number?.trim() ? undefined : b("Enter the date of the test report.", "Укажите дату протокола испытаний.") });
+  // (the plant the goods come from: Россельхознадзор allows imports only from plants on its register; the register is
+  // checked later, the owner's answer to QA RG-09)
+  if (type === "VET") add(text("plant", ui(ENTRY_UI.plantNumberAsTheCertificate), { read: undefined, ltr: true, start: () => "" }));
   if (type === "HEALTH" || type === "VET") add(text("verifyRef", ui(ENTRY_UI.referenceToVerifyItWith), { ltr: true, start: () => "" }), day("produced", ui(ENTRY_UI.latestProductionDateItCovers), { start: () => "" }));
   if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), ...(PAPER_RUNS_TO.includes(type) ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []),
     // (a bank's licence names its BIC, confirmed with the company's identifiers on its papers page)

@@ -1335,7 +1335,7 @@ export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "attached" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
-  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant">> & {
+  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant" | "plant">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
   /** the ports or places of loading and discharge: picked from UN/LOCODE's list (the codes), or as the document words them */
