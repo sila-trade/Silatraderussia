@@ -15,6 +15,9 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { VALUATION_METHODS } from "@core/classifiers";
 import { dts1 } from "@core/dts";
 import { customsValue } from "@core/value";
+import { fmtNum } from "../../web/src/lib/format";
+import { filingPdf } from "../src/pdf/filing";
+import { pdfText } from "../src/reader/text";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -116,7 +119,7 @@ describe("signing waits for a declaration that states what customs requires", ()
 
   // ДТС-1 by item from the one valuation: each item's price, its share of the carriage and the insurance, to the customs
   // value in roubles and dollars, the items' values adding up to the file's (Решение Коллегии ЕЭК № 160, пп. 23–37; DT-09)
-  it("the declaration of customs value is made by item, adding up to the customs value", () => {
+  it("the declaration of customs value is made by item, adding up to the customs value", async () => {
     setRates({ USD: 80 }, { date: "2026-10-01", source: "Bank of Russia" });
     const items = dts1(st, file(ID))!, v = customsValue(st, file(ID));
     expect(items.length).toBe(declItems(st, file(ID)).length);
@@ -135,6 +138,10 @@ describe("signing waits for a declaration that states what customs requires", ()
     expect(p["A1-32"]).toMatch(/^Графа 20 [\s\S]*графах 13 – 19/);
     expect(p["A1-36"]).toMatch(/^Графа 24 [\s\S]*графах 21 – 23/);
     expect(p["A1-37"]).toMatch(/^Графа 25 [\s\S]*таможенная стоимость/);
+    // (the PDF the broker downloads carries it too, each item's customs value in its row: DT-09)
+    const text = (await pdfText(Buffer.from((await filingPdf(st, file(ID), st.orgs.tpartner, async () => null, "https://sila.test")).bytes)))!.text.replace(/\s+/g, " ");
+    expect(text).toContain("Декларация таможенной стоимости (ДТС-1)");
+    for (const x of items) expect(text).toContain(fmtNum(x.box25.rub, "ru").replace(/\s/g, " "));
     // (goods with no sale aren't valued by the first method: no ДТС-1)
     file(ID).payment = "ncv";
     expect(dts1(st, file(ID))).toBeUndefined();
