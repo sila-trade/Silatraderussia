@@ -147,3 +147,10 @@ export const SEA_BILL_SCREEN = {
   preFilled: b("Pre-filled from the shipment file. Add the vessel, containers and seals, send it to the shipper to check, then issue it.", "Заполнено по данным досье. Укажите судно, контейнеры и пломбы, направьте проект грузоотправителю на проверку, затем выдайте коносамент."),
   dischargeAgent: b("Your agent at the port of discharge (issues the delivery order)", "Ваш агент в порту выгрузки (выдает деливери-ордер)"),
 } as const;
+
+/** The sea bill of lading of the first leg beside the railway's note on to a station inland (catalog.ts M-BL-RAIL, QA WL-08). */
+export const SEA_LEG_BILL = {
+  label: b("Sea bill of lading (sea leg)", "Морской коносамент (морское плечо)"),
+  note: b("The line's bill of lading for the sea leg to the EAEU port, beside the SMGS consignment note the goods travel on from the port, in customs transit, to the station of destination", "Коносамент линии на морское плечо до порта ЕАЭС рядом с накладной СМГС, по которой товары идут от порта под таможенным транзитом до станции назначения"),
+  optional: b("If the goods come to the EAEU port by sea first, on a bill of lading of their own and not one multimodal bill from origin: the sea bill, with the vessel the goods entered the Union on", "Если товары сначала прибывают морем в порт ЕАЭС по отдельному коносаменту, а не по одному мультимодальному коносаменту от места отправления: морской коносамент с судном, на котором товары ввезены в Союз"),
+};
