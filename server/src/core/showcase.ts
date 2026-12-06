@@ -48,8 +48,18 @@ export function withShowcase(st: State, full: State, at = Date.now(), cases = sh
   const own = new Set(Object.keys(st.docs));
   add({ shipments: full.shipments, docs: Object.fromEntries(Object.entries(full.docs).filter(([k]) => !own.has(k))), requests: full.requests, bankSets: full.bankSets, messages: full.messages,
     notices: full.notices, mails: full.mails, reviews: full.reviews, audit: full.audit });
+  // (each walk names its own forwarder; one company of that name and address stands for all of them, its partners
+  // joined: the owner's report, 6 December, «23 duplicate Origin Freight Ltd»)
+  const seen = new Map<string, string>();
   for (const c of cases) {
-    const part = shifted(c.part, Math.round((at - c.now) / DAY));
+    let part = shifted(c.part, Math.round((at - c.now) / DAY));
+    for (const o of Object.values(part.orgs ?? {})) {
+      const key = `${o.kind}|${o.profile ?? ""}|${o.email ?? ""}|${JSON.stringify(o.name)}`, first = seen.get(key);
+      if (!first) { seen.set(key, o.id); continue; }
+      const kept = st.orgs[first];
+      kept.partners = [...new Set([...(kept.partners ?? []), ...(o.partners ?? [])])];
+      part = JSON.parse(JSON.stringify(part).replaceAll(o.id, first));
+    }
     for (const s of part.shipments ?? []) {
       let prev = "0".repeat(64);
       for (const e of s.events) { e.hash = digest(prev + e.at + e.action.en); prev = e.hash; }

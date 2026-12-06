@@ -27,6 +27,9 @@ it("the showcase: the demo's files and one per case, as of the day it loads, eac
     let prev = "0".repeat(64);
     for (const e of x.events) { expect(e.hash).toBe(digest(prev + e.at + e.action.en)); prev = e.hash; }
   }
+  // (one company per name: the forwarder every walk names once, not once per case)
+  const names = Object.values(state.orgs).map((o) => `${o.world ?? ""}|${JSON.stringify(o.name)}`);
+  expect(names.filter((n, i) => names.indexOf(n) !== i)).toEqual([]);
   // (a seat at each company of the account's world, the importer, the bank and customs among them)
   const sat = showcaseSeats(state, seats.demo).map((p) => state.people[p]?.org);
   for (const o of ["gorizont", "severny", "tpartner", "ningbo", "fts"]) expect(sat).toContain(o);
