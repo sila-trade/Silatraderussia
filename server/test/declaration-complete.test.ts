@@ -114,9 +114,9 @@ describe("signing waits for a declaration that states what customs requires", ()
     } finally { file(ID).declaration = was; }
   });
 
-  // goods with no sale have no transaction value: the broker chooses the method (графа 43), declared on ДТС-2, before it
-  // signs; a sale's is the first, on ДТС-1 (ТК ЕАЭС ст. 39 п. 1; Решение КТС № 378, прил. 4; WL-10)
-  it("goods sent free of charge wait for the broker's valuation method, never the transaction value", () => {
+  // goods with no sale have no transaction value: the broker is asked the method (графа 43), declared on ДТС-2, and the
+  // signing doesn't wait for it; a sale's is the first, on ДТС-1 (ТК ЕАЭС ст. 39 п. 1; Решение КТС № 378, прил. 4; WL-10)
+  it("goods sent free of charge ask the broker's valuation method, never the transaction value, without holding the signing", () => {
     const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
     const rows = () => Object.fromEntries(sheetRows(st, file(ID), st.orgs.tpartner, W).map((r) => [r.k, r.v]));
     const codes = () => approveBlockers(st, file(ID), actor(file(ID).broker!)).map((b) => b.code);
@@ -124,7 +124,7 @@ describe("signing waits for a declaration that states what customs requires", ()
     expect(rows()["Фрахт (ДТС-1)"]).toBeDefined();
     expect(codes()).not.toContain("no_method");
     file(ID).payment = "ncv";
-    expect(codes()).toContain("no_method");
+    expect(codes()).not.toContain("no_method");
     expect(rows()["Метод определения таможенной стоимости (гр. 43)"]).toBe("Не выбран: товары не проданы, метод 1 (по стоимости сделки) не применяется");
     expect(rows()["Продавец (ДТС-2, гр. 1)"]).toBeDefined();
     expect(rows()["Таможенная стоимость (гр. 12, 45), приблизительно"]).toMatch(/ — по сумме инвойса, а не по стоимости сделки/);

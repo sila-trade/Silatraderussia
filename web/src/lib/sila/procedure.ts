@@ -19,7 +19,7 @@ import { releaseOf } from "./declared";
 import { permitsFirst } from "./process";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
-import { customsValue, valuationMethod } from "./value";
+import { customsValue } from "./value";
 import { msg, renderBi } from "./msg";
 import { askingBank, awaitsConfirm, docIn, fromQuestion, keptByImporter, optionalAsked, refusingBank, rowChecked, rowDoc, rowDocId, rowReason, sentBack, checkSentBack, toSend } from "./rows";
 import { isCancelled, orderAnswer, wentAheadOf } from "./stage";
@@ -334,10 +334,8 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
         : ruOf(c.detail)), check: c.key,
         ...(back ? { fact: { en: `${c.detail.en.replace(/\.?$/, ".")} Sila asked ${owner.en} for a corrected ${lower(back.label.en)}`, ru: `${ruOf(c.detail).replace(/\.?$/, ".")} Sila запросила у компании ${ruOf(owner)} исправленный документ «${ruOf(back.label)}»` } } : {}) });
     }
-    // goods with no sale have no transaction value: the broker chooses the method the declaration states (графа 43, ТК
-    // ЕАЭС ст. 39 п. 1; WL-10)
-    if (valuationMethod(s) === undefined) out.push(blocker("no_method", "The goods weren't sold, so their customs value isn't the transaction value: choose the valuation method (box 43) first",
-      "Товары не проданы, поэтому их таможенная стоимость определяется не по стоимости сделки: сначала выберите метод определения таможенной стоимости (гр. 43)"));
+    // (goods with no sale: the broker is asked the valuation method, графа 43, on the declaration page, and the sheet says
+    // it isn't chosen; the signing doesn't wait for it: the owner asked only that it be asked, WL-10)
     // the customs value and the payments in roubles, at the Bank of Russia's rate: never signed without one (ТК ЕАЭС ст. 38
     // п. 8, ст. 52 п. 6: the rate on the day the declaration is registered; DT-10, RF-05)
     const { unrated } = customsValue(st, s);
