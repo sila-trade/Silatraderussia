@@ -3,6 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { dutySaid, sheetDuty, sheetVatOf } from "@core/filing";
 import { factsCard } from "@core/facts-card";
+import { customsCardWords } from "@core/file-words";
 import { isClosed, runChecks } from "@core/engine";
 import { stepsOf } from "@core/process";
 import { planFor } from "@core/plan";
@@ -76,6 +77,7 @@ describe("goods of the Union from another member state", () => {
     const id = open("KZ", undefined, { post: undefined });
     expect(factsCard(st, file(id), "gorizont", imp).arrives?.value.en).toMatch(/Russia$/);
     expect(() => planOf("gorizont", id)).not.toThrow();
+    expect(customsCardWords(st, file(id), { canShare: false, now: Date.now() }).post.en).toBe("Customs");
   });
 
   it("pay no duty; the import VAT on the price, to the tax authority", () => {
