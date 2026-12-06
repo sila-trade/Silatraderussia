@@ -146,7 +146,7 @@ const VAT_FREE: readonly string[] = ["industry", "charity", "returned"];
  * rate (payments.ts vatRateOn: 22 %, or 10 % on the Government's lists), none on a line the file's exemption frees of
  * VAT; with the rates it used. Undefined until the duty is estimated.
  */
-export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number[] } | undefined {
+export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number[]; each: number[] } | undefined {
   const est = sheetDuty(st, s);
   if (!est.rated) return undefined;
   const ex = s.dutyExempt, lines = docOf(st, s, "INV")?.lines?.length ? goodsLines(st, s) : [];
@@ -158,8 +158,10 @@ export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number
   // (only when every line's is: a VAT said "without the excise" holds none of it)
   const xs = lines.length ? sheetExcise(st, s) : undefined, excise = xs?.whole ? xs.each : [];
   const exciseOf = (i: number) => { const x = excise[i]; return x && "rub" in x ? x.rub : 0; };
-  const rub = est.each.reduce((a, x, i) => { if (free(i)) return a; const r = vatRateOn(lines[i]?.hs, registered); rates.add(r); return a + importVat(x.valueRub, x.rub, r, exciseOf(i)); }, 0);
-  return { rub: Math.round(rub * 100) / 100, rates: [...rates].sort((p, q) => p - q) };
+  // (each line's own, for the items' box 47: item-boxes.ts)
+  const each = est.each.map((x, i) => { if (free(i)) return 0; const r = vatRateOn(lines[i]?.hs, registered); rates.add(r); return importVat(x.valueRub, x.rub, r, exciseOf(i)); });
+  const rub = each.reduce((a, x) => a + x, 0);
+  return { rub: Math.round(rub * 100) / 100, rates: [...rates].sort((p, q) => p - q), each };
 }
 export const sheetVat = (st: State, s: Shipment) => sheetVatOf(st, s)?.rub;
 /**
@@ -438,6 +440,10 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
     ],
     [
       { k: tx("Mode of transport", "Вид транспорта на границе (гр. 25)"), v: `${L(MODE_CLASS[atBorder].name)} · ${MODE_CLASS[atBorder].code}` },
+      // (the means that carried the goods on inland, where they came on in transit: by rail, the wagons of box 18 on the
+      // consignment note that stands as the transit declaration; where the declaration is another's, its means isn't held,
+      // and the box is the broker's: Решение КТС № 257, графа 26; DT-06)
+      ...(td && td.type !== "ENTRYDECL" ? [{ k: tx("Mode of transport inland", "Вид транспорта внутри страны (гр. 26)"), v: `${L(MODE_CLASS.rail.name)} · ${MODE_CLASS.rail.code}`, from: td }] : []),
       ...(s.mode !== "sea" && vessel ? [{ k: L(VESSEL_VOYAGE), v: [vessel.vessel, vessel.voyage].filter(Boolean).join(" · ") || "—", from: vessel.doc }] : []),
       { k: s.mode === "sea" ? tx("Vessel · voyage", "Судно · рейс") : s.mode === "air" ? tx("Flight", "Рейс") : s.mode === "rail" ? (containersOnly(means) ? tx("Containers", "Контейнеры (гр. 31)") : tx("Wagons", "Вагоны (гр. 18)")) : tx("Truck plate", "Госномер грузовика"), v: means || "—", from: vessel?.doc ?? tr, id: !!means },
       { k: `${tx("Transport document", "Транспортный документ")} (${tx(L(MODE[s.mode]), lowerFirstRu(ruOf(MODE_CLASS[s.mode].name)))})`, v: tr?.number?.trim() || "—", from: tr, id: true },

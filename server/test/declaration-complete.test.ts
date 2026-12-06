@@ -141,6 +141,9 @@ describe("signing waits for a declaration that states what customs requires", ()
     // (the PDF the broker downloads carries it too, each item's customs value in its row: DT-09)
     const text = (await pdfText(Buffer.from((await filingPdf(st, file(ID), st.orgs.tpartner, async () => null, "https://sila.test")).bytes)))!.text.replace(/\s+/g, " ");
     expect(text).toContain("Декларация таможенной стоимости (ДТС-1)");
+    // (and the items' own boxes: DT-06)
+    expect(text).toContain("Графы товаров");
+    expect(text).toContain("О/О/О/О");
     for (const x of items) expect(text).toContain(fmtNum(x.box25.rub, "ru").replace(/\s/g, " "));
     // (goods with no sale aren't valued by the first method: no ДТС-1)
     file(ID).payment = "ncv";

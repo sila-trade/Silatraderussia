@@ -19,6 +19,12 @@ export const DECLARATION_UI = {
   dts1Columns: [b("Item", "Товар №"), b("Code", "Код ТН ВЭД"), b("Price (box 11a)", "Цена (гр. 11а)"), b("Price, RUB (box 12)", "Цена, руб. (гр. 12)"), b("Carriage (box 17)", "Перевозка (гр. 17)"),
     b("Insurance (box 19)", "Страхование (гр. 19)"), b("Taken off (box 24)", "Вычеты (гр. 24)"), b("Customs value, RUB (box 25a)", "Таможенная стоимость, руб. (гр. 25а)"), b("Customs value, USD (box 25b)", "Таможенная стоимость, долл. США (гр. 25б)")],
   dts1Sub: b("Each item's price, with its share of the carriage by gross weight and of the insurance by price. The parties, the contract and the questions of boxes 7 to 9 are yours to fill.", "Цена каждого товара с его долей расходов на перевозку (по весу брутто) и на страхование (по цене). Стороны, контракт и ответы на вопросы граф 7–9 заполняет декларант."),
+  // the items' own boxes Sila fills from the file (DT-06): box 24, whose classifier the library lacks, is said to be the declarant's
+  itemBoxes: b("The items' boxes", "Графы товаров"),
+  itemBoxesColumns: [b("Item", "Товар №"), b("Code", "Код ТН ВЭД"), b("Benefit (box 36: fees / duty / excise / VAT)", "Льгота (гр. 36: сборы / пошлина / акциз / НДС)"), b("Procedure (box 37)", "Процедура (гр. 37)"),
+    b("Customs value, RUB (box 45)", "Таможенная стоимость, руб. (гр. 45)"), b("Statistical value, USD (box 46)", "Статистическая стоимость, долл. США (гр. 46)"), b("Duty, RUB (box 47)", "Пошлина, руб. (гр. 47)"),
+    b("VAT, RUB (box 47)", "НДС, руб. (гр. 47)"), b("Excise, RUB (box 47)", "Акциз, руб. (гр. 47)")],
+  itemBoxesSub: b("What Sila fills for each item from the file; a box it has no code or amount for is left blank. Box 24 (the nature of the transaction) is yours to fill: its classifier isn't in Sila's library. The customs fee is the declaration's, in the sheet above.", "Что Sila заполняет по каждому товару из досье; графа, для которой у Sila нет кода или суммы, остается пустой. Графу 24 (характер сделки) заполняет декларант: ее классификатора нет в библиотеке Sila. Таможенный сбор — на всю декларацию, в проекте выше."),
   declarationSheet: b("Declaration sheet", "Проект декларации"),
   description: b("Description", "Описание"),
   file: b("File", "Досье"),

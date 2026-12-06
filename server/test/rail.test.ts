@@ -65,6 +65,8 @@ describe("a file by rail", () => {
     const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
     // (by the number customs registered it under, its own field: never the note's number, DT-12)
     expect(rows.find((r) => r.k === "Transit declaration (previous document)")?.v).toBe("—");
+    // (the goods came on inland by rail in transit: box 26 is the rail's code, DT-06)
+    expect(rows.find((r) => r.k === "Mode of transport inland")?.v).toBe("Rail transport · 20");
     const cim = st.docs[item(id, "CIM")!.doc!];
     cim.transitNo = "10719100/201126/0004471";
     expect(sheetRows(st, file(id), st.orgs.tpartner, words as never).find((r) => r.k === "Transit declaration (previous document)")?.v).toBe("10719100/201126/0004471");
