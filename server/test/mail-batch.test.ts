@@ -190,6 +190,8 @@ describe("e-mails carrying a party's link to its file", () => {
   }, 60_000);
   it("one with a link waits for the mail to come back, never expiring; what didn't go in a day shows on the monitor (QA DR-13)", async () => {
     await pool.query("delete from rate_limits where key like 'mailnew:%'");
+    // (the hundred links the test above queued never expire: out of the way, or a drain of 20 never reaches these)
+    await pool.query("update outbox set status = 'sent' where kind = 'mail' and status = 'pending'");
     const [link] = await queue([{ ...named(200), subject: "You are named · late" }]);
     const [news] = await queue([{ subject: "New dates · late", kind: "request", email: "late-news@named.example.org" }]);
     await pool.query("update outbox set created_at = now() - interval '3 hours' where kind = 'mail' and ref = any($1)", [[link, news]]);
