@@ -15,7 +15,7 @@ import { creditNote } from "@/lib/sila/doc-words";
 import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
-import { askedOnly, earlierContract, suppliersOf, unnamedIssuer } from "@/lib/sila/engine";
+import { askedOnly, earlierContract, suppliersOf, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
 import { askableOf, askRefusal, canReuseContract, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
@@ -243,7 +243,7 @@ export function MoreInvoices({ s, me }: { s: Shipment; me: Me }) {
             <option value="" disabled={!!home && originGroup(home) !== "other"}>{originGroup(home) === "other" ? say(ow.madeInOwn) : say(ow.madeIn)}</option>
             {countriesBy(L, [HOME.country]).map(([k, v]) => <option key={k} value={k}>{L(v)}</option>)}
           </Select>
-          <div className="sm:col-span-2"><GoodsPicker codes={codes} onChange={setCodes} label={codes.length ? say(CHECKLIST_UI.addMoreOfItsGoods) : say(CHECKLIST_UI.findItsGoods)} /></div>
+          <div className="sm:col-span-2"><GoodsPicker union={withinUnion({ origin: s.origin, lines: [{ origin: origin || home }] })} codes={codes} onChange={setCodes} label={codes.length ? say(CHECKLIST_UI.addMoreOfItsGoods) : say(CHECKLIST_UI.findItsGoods)} /></div>
           <p className="text-[12px] text-faint sm:col-span-2">{say(CHECKLIST_UI.itGetsItsOwnLink)}</p>
           <div className="flex gap-2 sm:col-span-2">
             <button disabled={!ok} onClick={add} className={cx(btn.primary, "px-3 py-1.5")}>{say(CHECKLIST_UI.addItsInvoice)}</button>
