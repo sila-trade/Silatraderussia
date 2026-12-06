@@ -257,6 +257,14 @@ def segment_ru(lines, scheme="code", ranges=None):
             provs = _cut(part, chapters, title, whole=True)
         else:
             provs = _cut(part, _points(part, "D" if key == "" else f"A{key}-"), title)
+            if not provs and key == "" and scheme == "decision" and len(parts) == 1:
+                # (a decision that is one operative sentence, no points and no annex: a decree moving the days off, kept
+                # whole from the words that enact it)
+                at = next((i for i, l in enumerate(part) if re.search(r"постановля[ею]т:?$", l)), None)
+                # (to the electronic signature's stamp, which the portal's file prints after the text)
+                end = next((i for i, l in enumerate(part) if re.match(r"ДОКУМЕНТ ПОДПИСАН", l)), len(part))
+                if at is not None and part[at + 1:end]:
+                    provs = [{"id": "D", "marker": part[at], "chapter": None, "text": "\n".join(part[at + 1:end]).strip()}]
             if not provs and key:
                 provs = [{"id": f"A{key}", "marker": part[0], "chapter": title, "text": "\n".join(part[1:]).strip()}]
         for p in provs:

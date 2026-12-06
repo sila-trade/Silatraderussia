@@ -243,6 +243,12 @@ another market: no legalisation, no chamber's attestation, no other country's cu
 | Moldova's goods were estimated at the full rate | Russia's exceptions to the CIS treaty for them weren't held | ПП РФ от 31.07.2014 № 736 in the library as officially published, its six amendments read (its 0 % footnotes lapsed on 31 March 2021): no duty on Moldova's goods from 9 December 2012 (the CIS's register) but the ЕТТ's on the 19 headings of its list; СТ-1 asked as for the CIS; the official portal's acts amending it watched |
 | What an agreement takes off only on a further document was said nowhere | the lists' notes and the decisions' conditions weren't read | Vietnam's sports footwear (EAV marked «Sporting footwear»), Serbia's named cheeses (СТ-2 naming the cheese in box 8), the UAE's refined bars (the authorised body's document on further processing) and the tariff quotas of Vietnam's, Iran's and Serbia's lists, with each year's volume from the Board's decisions: each offered to the importer as a document good to add, the estimate at the ЕТТ's until customs grants the 0 % |
 | A rail note's stations and wagon were typed by the sender | the reader took its number and date only | the reader takes the stations of departure and destination and the container or the wagon, the wagon's number checked by its last digit; the demo has a file by rail (SF-26-0421, Chongqing to Zabaikalsk) |
+| Deadlines in working days ran through the public holidays (QA CF-01) | the production calendar was empty: its acts weren't in the library | ТК РФ ст. 112 and the decrees moving the days off in 2026 (№ 1466) and 2027 (№ 1187), read from the official portal; `home.ts` CALENDAR holds both years; each next year's is added once its decree is published, each autumn |
+| Bitumen, copper sulphate and air conditioners were said to be banned, while CFC-11 and R-22 passed with nothing asked (QA RG-02) | Decision 30's bans were marked by the codes they name whole, and its licences on the same goods not at all | every line the ozone and pollutant sections (1.1, 1.4) name, whole or in part; the wastes' sections (1.2, 2.3) only on lines the tariff names as waste, scrap or residue; said as a condition on the goods, never a bar on the code; the licence for sections 2.1–2.3 asked (`scripts/tariff/ru/ru_marks.py`) |
+| A bar on the goods (the food embargo, prohibited goods, a body's ban) held the broker's approval | the devs' QA round made it a plain error | said to every party, never held (the owner, 6 December: «мы не блокируем никаких ввозов»); customs and the bodies decide |
+| A declaration's registration number was refused for another office's code, a day before the approval or after the release (QA WL-02), and a departure or arrival date more than a year from today (DR-15) | the devs' QA round | only the number's form is checked: which office registered it and when is customs' record (the owner: «зачем нам эти решения брать на себя?»); the dates are the parties' own (the owner: «не наше дело») |
+| A file couldn't be cancelled until the money paid abroad was accounted for (QA CF-09) | the devs' QA round | cancelling takes the file off the platform; what became of the money is recorded where the importer gives it |
+| Sanctions screening ran against the UN, EU, US and UK lists | the platform screened what it could read | only Russia's own lists bear on an import into Russia (the owner, RC-10): screening is off until Rosfinmonitoring's lists are connected, which answer only from Russia |
 
 **Open, in order of weight:**
 
@@ -253,11 +259,12 @@ another market: no legalisation, no chamber's attestation, no other country's cu
    the full rate (СТ-1 under the CIS rules for Azerbaijan, as the FCS applies it). Their texts aren't in the library yet:
    none was found on an official portal Sila reads (pravo.gov.ru, the CIS register). Ukraine's: suspended (410-ФЗ of
    30.12.2015).
-3. **The food embargo bars the line, the file stays open** (ПП РФ № 778; the owner's answers to the QA findings, RC-01
-   to RC-03): a line of a listed code and a named origin fails the origin check, and the declaration isn't approved
-   past it. Its end is the decree's (lists.ts EMBARGO_TO); past it the bar stands, its extension flagged unchecked.
-   Open: its exceptions (seed, pedigree animals, lactose-free dairy for diets, baby-food ingredients) are customs' and
-   the Ministry's to apply, and Sila has no way yet to record one, so an exempt consignment can't be signed.
+3. **The food embargo is said, never held** (ПП РФ № 778; the owner, 6 December: «мы не блокируем никаких ввозов»;
+   RC-01 to RC-03): a line of a listed code and a named origin fails the origin check as a bar (Check.bars), which every
+   party reads, and the broker may still approve the declaration: customs decides. The same for prohibited goods and a
+   body's ban (engine.ts plainError). Its end is the decree's (lists.ts EMBARGO_TO); past it the bar stands, its
+   extension flagged unchecked. Its exceptions (seed, pedigree animals, lactose-free dairy for diets, baby-food
+   ingredients) are customs' and the Ministry's to apply.
 4. **Preliminary information** is shown by road; by sea and air it is the carrier's filing (ст. 11) and the file says
    nothing of it.
 

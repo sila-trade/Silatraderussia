@@ -21,12 +21,12 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 
 ## The agencies on the lines each rule asks on
 
-- **G-VET**: 1 (1471), 1+4 (47), 1+3 (33), 1+14 (6), 1+2 (3)
-- **G-PHYTO**: 2 (631), 2+13 (13), 1+2 (3), 2+6+13 (2), 2+6 (1)
-- **G-IMPPERMIT**: 1 (1459), 1+4 (47), 1+3 (33), 1+14 (6), 1+2 (3)
+- **G-VET**: 1 (1469), 1+4 (47), 1+3 (33), 1+14 (6), 1+2 (3), 1+6 (1), 1+6+7 (1)
+- **G-PHYTO**: 2 (629), 2+13 (13), 1+2 (3), 2+6+13 (2), 2+7 (2), 2+6 (1)
+- **G-IMPPERMIT**: 1 (1457), 1+4 (47), 1+3 (33), 1+14 (6), 1+2 (3), 1+6 (1), 1+6+7 (1)
 - **G-SGR**: 4 (81), 1+4 (47)
-- **G-COC**: none (2002), 15 (161), 11 (87), 5+11 (74), 13+15 (70), 6 (21), 13 (16), 4 (16), 7 (9), 7+13+15 (8), 9 (7), 14 (6), 5 (5), 3 (2), 10 (1), 3+14 (1), 5+9 (1), 9+15 (1)
-- **G-DOCONF**: none (2501), 1 (521), 15 (140), 2 (135), 8+15 (104), 8 (79), 13 (60), 11 (59), 5 (51), 1+4 (46), 6+8+15 (30), 5+11 (29), 9+11 (29), 7 (21), 6 (17), 8+13 (16), 6+8 (14), 4 (12), 2+13 (7), 3 (3), 1+2 (2), 13+14 (2), 3+13 (2), 1+14 (1), 1+3 (1), 13+15 (1), 14 (1), 6+13 (1), 6+7 (1), 7+8 (1), 7+8+15 (1), 8+13+14 (1)
+- **G-COC**: none (1979), 15 (160), 11 (83), 5+11 (74), 13+15 (39), 6+13+15 (31), 7 (31), 6 (22), 13 (16), 4 (16), 6+7+13+15 (8), 9 (7), 14 (6), 5 (5), 7+11 (4), 3 (2), 10 (1), 3+14 (1), 5+9 (1), 6+7+15 (1), 9+15 (1)
+- **G-DOCONF**: none (2472), 1 (521), 15 (138), 2 (135), 8+15 (104), 8 (79), 13 (60), 5 (51), 1+4 (46), 11 (38), 7 (37), 6+8+15 (30), 5+11 (29), 6 (29), 9+11 (29), 7+11 (21), 8+13 (16), 6+8 (14), 4 (12), 2+13 (7), 3 (3), 1+2 (2), 13+14 (2), 3+13 (2), 6+7 (2), 7+15 (2), 1+14 (1), 1+3 (1), 13+15 (1), 14 (1), 6+13 (1), 7+8 (1), 7+8+15 (1), 8+13+14 (1)
 - **G-TYPE**: none (600), 13 (6)
 - **G-REGCERT**: 6+8 (41), 9 (41), 9+11 (29), 8+13 (14), 8+9 (6), 8+13+14 (3), 5+9 (2), 6+9 (1), 9+15 (1)
 - **G-PURPOSE-NOTICE**: 
@@ -41,8 +41,8 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 | 3 Rosselkhoznadzor | 260 | G-VET (33), G-IMPPERMIT (33), G-COC (3), G-DOCONF (6) |
 | 4 Rospotrebnadzor | 128 | G-VET (47), G-IMPPERMIT (47), G-SGR (128), G-COC (16), G-DOCONF (58) |
 | 5 FSB of Russia | 201 | G-COC (80), G-DOCONF (80), G-REGCERT (2) |
-| 6 Minpromtorg | 335 | G-PHYTO (3), G-COC (21), G-DOCONF (63), G-REGCERT (42) |
-| 7 Rosprirodnadzor | 57 | G-COC (17), G-DOCONF (24) |
+| 6 Minpromtorg | 458 | G-VET (2), G-PHYTO (3), G-IMPPERMIT (2), G-COC (62), G-DOCONF (76), G-REGCERT (42) |
+| 7 Rosprirodnadzor | 184 | G-VET (1), G-PHYTO (2), G-IMPPERMIT (1), G-COC (44), G-DOCONF (64) |
 | 8 Minzdrav | 540 | G-DOCONF (246), G-REGCERT (64) |
 | 9 Roszdravnadzor | 80 | G-COC (9), G-DOCONF (29), G-REGCERT (80) |
 | 10 Rosgvardia | 35 | G-COC (1) |
@@ -56,9 +56,9 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 - embargo: Agricultural products, raw materials and food on the list, originating in the USA, the EU's states, Canada, Australia, Norway, Ukraine, Albania, Montenegro, Iceland, Liechtenstein, the United Kingdom or New Zealand, may not be imported into Russia (Government Decree 778/2014, п. 1 решения, приложение 1). Where: The list's exceptions (pedigree animals, seed potatoes and seed, lactose-free dairy for diets, baby food ingredients within the allowed volume) are the customs' and the Ministry of Agriculture's to apply.
 - sgr-part: Goods the list names as part of a heading are imported with a certificate of state registration in the EEC's unified register where they are those the list names (point 17 of the Procedure) (CU Commission Decision 299/2010, приложение 4, п. 17; Federal Law 52-FZ, Art. 43). Where: Where the goods are those section II of the list names.
 - marking: Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse (Government Decree 515/2019; Government Order 792-r). Where: The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them.
-- ntm-bans: Banned from import: ozone-depleting substances and products containing them (section 1.1), hazardous wastes (1.2), plant protection products and persistent organic pollutants (1.4) (EEC Board Decision 30/2015). Where: The ban covers the goods its sections name, not every good of the code.
+- ntm-bans: Not imported if the goods are ozone-depleting substances or products containing them the list names (section 1.1), hazardous wastes (1.2), or plant protection products and persistent organic pollutants (1.4) (EEC Board Decision 30/2015). Where: The ban covers only the goods the list's sections name.
 - cites: Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7) (EEC Board Decision 30/2015). Where: Where the goods are or contain a species the convention's appendices list.
-- licence-minpromtorg: Imported under a licence of the Ministry of Industry and Trade: precious stones and metals (sections 2.9, 2.10), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13) (EEC Board Decision 30/2015). Where: Where the goods are those the sections name.
+- licence-minpromtorg: Imported under a licence of the Ministry of Industry and Trade: ozone-depleting substances (section 2.1), plant protection products (2.2), hazardous wastes (2.3), precious stones and metals (2.9, 2.10), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13) (EEC Board Decision 30/2015). Where: Where the goods are those the sections name.
 - encryption: Encryption (cryptographic) goods are imported under a notification in the EEC's unified register or under a licence (section 2.19); special technical means for covert information gathering under a licence (2.17) (EEC Board Decision 30/2015). Where: Where the goods carry an encryption function or are such means.
 - radio: Radio-electronic means and high-frequency devices are imported on the radio frequency service's conclusion, unless the list exempts them (section 2.16) (EEC Board Decision 30/2015). Where: Where the goods are radio-electronic means the list doesn't exempt.
 - weapons: Service and civilian weapons, their main parts and cartridges are imported under a licence (section 2.22); those of section 1.6 are not imported (EEC Board Decision 30/2015). Where: Where the goods are weapons, their main parts or cartridges.

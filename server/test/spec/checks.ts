@@ -6,7 +6,9 @@
 // broker's approval until put right; every other difference FLAGS, and the broker may approve past it, the approval
 // recording what it went past (customs reads it where the file stands). A document a person sent back still holds the
 // approval. Preparing the declaration is never held. Decisions stay with whoever owns them: where an agency, customs or a
-// bank decides, Sila shows what it found and the decision stays theirs (CLAUDE.md).
+// bank decides, Sila shows what it found and the decision stays theirs (CLAUDE.md). A bar on the goods (prohibited goods,
+// a barred origin, a body's ban) is said to every party and FLAGS, never holds: Sila doesn't block an import, customs and
+// the bodies decide in their own systems (the owner, 6 December: «мы не блокируем никаких ввозов»).
 
 export type Ref = { law: string; art?: string[] };
 const r = (law: string, ...art: string[]): Ref => ({ law, ...(art.length ? { art } : {}) });
@@ -31,7 +33,7 @@ export const CHECKS: CheckCard[] = [
     cases: [
       { given: "a 10-digit code that is a line of ТН ВЭД ЕАЭС", then: "passes" },
       { given: "a 6- or 8-digit code, or 10 digits that are no line", then: "holds" },
-      { given: "a line whose goods are barred from import", then: "holds" },
+      { given: "a line whose goods are barred from import", then: "flags" },
     ],
     cite: [TK("20", "106"), r("eaeu-tariff"), TK("7")],
   },
@@ -86,10 +88,10 @@ export const CHECKS: CheckCard[] = [
   },
   {
     key: "measures", rule: "No ban the deciding body put on the goods, in its own system or its notice, covers them from where they come.",
-    fails: "holds", corrects: "body decides",
+    fails: "flags", corrects: "body decides",
     cases: [
       { given: "goods and an origin no ban covers", then: "passes" },
-      { given: "an origin a body's ban covers for these goods", then: "holds" },
+      { given: "an origin a body's ban covers for these goods", then: "flags" },
     ],
     cite: [r("eaeu-treaty", "46"), TK("7")],
   },

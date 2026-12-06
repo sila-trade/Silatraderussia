@@ -18,6 +18,8 @@ describe("each check holds or flags as its card says", () => {
       expect(plainError(failed(c.key))).toBe(c.fails === "holds");
     });
   }
-  // a barred origin (the boycott) names no document: it holds whatever the origin card says of the duty-free claim
-  it("a barred origin holds", () => expect(plainError(failed("origin", []))).toBe(true));
+  // a bar on the goods (a barred origin, prohibited goods, a body's ban) is said, never held (the owner, 6 December)
+  it("a bar on the goods never holds", () => {
+    for (const key of ["origin", "hs", "measures"]) expect(plainError({ ...failed(key, []), bars: { en: "" } })).toBe(false);
+  });
 });

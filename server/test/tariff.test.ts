@@ -129,8 +129,9 @@ describe("the goods are their lines in the EAEU tariff", () => {
   });
 
   it("keeps every kind of goods the lines are, not the one the file is named by (RL-08)", async () => {
-    // plants (Rosselkhoznadzor) and bitumen oil (Rosprirodnadzor): the file is named by the first, offers the second's safety data sheet
-    const id = (await run(IMP, "createShipment", [{ ...base, codes: ["0601101000", "2707910000"] }])).result as string;
+    // plants (Rosselkhoznadzor) and carbon tetrachloride (Rosprirodnadzor, Decision 30 section 1.1): the file is named by
+    // the first, offers the second's safety data sheet
+    const id = (await run(IMP, "createShipment", [{ ...base, codes: ["0601101000", "2903140000"] }])).result as string;
     const s = await fileOf(id);
     expect(s.category).toBe("agri");
     expect(s.kinds).toEqual(expect.arrayContaining(["agri", "chemicals"]));

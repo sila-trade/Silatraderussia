@@ -1659,9 +1659,13 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
             : tariffReady()
               ? renderBi(msg("check.tariffLines", { n: { n } }))
               : renderBi(msg("check.tariffDigits", { n: { n } }));
+      // (prohibited goods are a bar, said to every party and never held or sent back: the invoice states what was sold, and
+      // only a code corrected, the goods being in fact others, lifts it; the owner, 6 December)
+      const bar = !fileBad.length && banned.length > 0;
       checks.push({ key: "hs", label, state: fileBad.length || banned.length ? "fail" : short.length || unknown.length ? "warn" : "pass", detail,
         // (a file line to correct sends nothing back: the classification is the file's)
-        docs: fileBad.length ? [] : [inv.id] });
+        docs: fileBad.length || bar ? [] : [inv.id],
+        ...(bar ? { bars: b("Only a corrected code lifts it, where the goods are in fact others.", "Снять это замечание может только исправленный код, если товары на самом деле другие.") } : {}) });
     }
   }
   // 2b. what the law bars on these goods beyond the tariff's own marks: a vehicle's age, from the invoice's year of
@@ -2799,8 +2803,8 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
   const label = coo || owed ? b("Origin agrees and is certified", "Происхождение совпадает и подтверждено сертификатом") : b("Origin agrees", "Происхождение совпадает");
   const file = originFile(s, inv);
   const stated = [...file, ...(inv?.lines ?? []), ...(coo?.lines ?? [])];
-  // (every good of a barred origin; or goods by their code and their own origin, line by line: the food embargo. The file
-  // stays open, its declaration not approved past the bar: plainError; the owner, RC-01 and RC-03)
+  // (every good of a barred origin; or goods by their code and their own origin, line by line: the food embargo. A bar,
+  // said to every party and never held: the broker declares, customs decides; the owner, 6 December, RC-01 and RC-03)
   const bars = (lines: typeof stated) => BARRED_ORIGINS.find((x) => x.countries.some((c) => lines.some((l) => l.origin === c)))?.r ?? BARS_BY_ORIGIN.find((r) => lines.some((l) => lineMeets(r, l, s)));
   const barred = bars(stated);
   if (barred) {
@@ -2988,16 +2992,17 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
 export const holdsApproval = (it: ChecklistItem) => it.state === "needs_correction" && !!it.returnedBy;
 
 /**
- * A failed check that is a plain error, not a difference to weigh: the invoice doesn't add up, the consignee isn't the
- * importer, a certificate runs out before arrival, a health
- * certificate is for other batches or was issued after the goods left, a batch shipped has no certificate of analysis
- * or one is for a batch not shipped, a document was used on another file, a code isn't a line of the ТН ВЭД or its
- * goods are prohibited, or the origin is barred (a prohibition on a country's goods, which names no document); or a body's ban covers the
- * goods from their origin (ТК ЕАЭС ст. 7), until the body lifts it. The declaration isn't approved on
- * one until it is put right.
+ * A failed check that is a plain error in the documents, not a difference to weigh: the invoice doesn't add up, the
+ * consignee isn't the importer, a certificate runs out before arrival, a health certificate is for other batches or was
+ * issued after the goods left, a batch shipped has no certificate of analysis or one is for a batch not shipped, a
+ * document was used on another file, a code isn't a line of the ТН ВЭД. The declaration isn't approved on one until it is
+ * put right.
+ * A bar on the goods (Check.bars: prohibited goods, a barred origin, a body's ban) is never one: Sila doesn't block an
+ * import, it says where the goods stand and what lifts the bar, and customs and the bodies decide in their own systems
+ * (the owner, 6 December: «мы не блокируем никаких ввозов»).
  */
-export const plainError = (c: Check) => c.state === "fail"
-  && (["math", "consignee", "duplicate", "hs", "validity", "certificate-goods", "analysis-batches", "measures"].includes(c.key) || (c.key === "origin" && !c.docs.length));
+export const plainError = (c: Check) => c.state === "fail" && !c.bars
+  && ["math", "consignee", "duplicate", "hs", "validity", "certificate-goods", "analysis-batches"].includes(c.key);
 
 /** Re-run the checks and set item states: submitted items become checked, or need correction with the reason. */
 export function recheck(st: Pick<State, "docs" | "orgs" | "shipments" | "papers">, s: Shipment) {
@@ -3232,7 +3237,7 @@ export const askedRecently = (requests: Request[], s: Shipment, org: string, now
 export const remindedToday = (requests: Request[], s: Shipment, org: string, now = clock()) =>
   requests.some((r) => r.shipment === s.id && r.to === org && !!r.reminded && now - new Date(r.reminded).getTime() < 864e5);
 
-export { arrivalAhead, arrivalCome, datePlausible, datesInOrder, hasArrived } from "./arrival";
+export { arrivalAhead, arrivalCome, datesInOrder, hasArrived } from "./arrival";
 
 /**
  * The goods travel under a forwarder's house bill (a house air waybill by air): the forwarder's agent at arrival takes

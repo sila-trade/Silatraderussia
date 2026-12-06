@@ -145,7 +145,7 @@ export const FILE_UI = {
   whatNeedsCorrecting: b("What needs correcting", "Что нужно исправить"),
   whoSOnThisFile: b("Who's on this file", "Участники досье"),
   why: b("Why", "Причина"),
-  paidAbroad: b("The money paid abroad for the goods", "Деньги, уплаченные за товары за рубеж"),
+  paidAbroad: b("What became of the money paid abroad for the goods, if you want it on record", "Что стало с деньгами, уплаченными за товары за рубеж, — если хотите это записать"),
   paidRefunded: b("Came back", "Возвращены"),
   paidImportBy: b("The goods are still to be imported under the contract", "Товары еще будут ввезены по контракту"),
   refundedOn: b("Came back on", "Дата возврата"),

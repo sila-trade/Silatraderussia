@@ -5,7 +5,7 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, multimodalTo, postName, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, amendmentWaiting, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, datePlausible, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
+import { addDays, amendmentWaiting, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
 import { listedRowRef, PURPOSE_NAME } from "./conformity-words";
 import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
@@ -54,8 +54,6 @@ import { type Acts, actsNow, fromRow } from "./workflow/acts";
 import { orderAwaited } from "./stage";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, releaseHow } from "./bank-words";
 import { actNotices, askBrokerLine, billsInLine, eblMoved, originalsVia } from "./workflow/act-words";
-/** A shipping or arrival date past a year from today, either way (arrival.ts datePlausible). */
-const IMPLAUSIBLE = ["A date of departure or arrival is within a year of today: check the year", "Дата отправки или прибытия — в пределах года от сегодняшнего дня: проверьте год"] as const;
 
 // Every change Sila makes, as a pure function of the state: `(st, actor, ...args)`. Each checks who may act (policy.ts)
 // and what has to happen first (procedure.ts) before it changes anything, and refuses with the reason when it can't
@@ -1068,7 +1066,6 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // the supplier and the forwarder are companies of their kind in the importer's world, as the screens offer them
   need(importer !== a.org || (!!d.exporter && nameable(st, d.exporter, "exporter")), "not_a_supplier", "Pick the supplier from your list, or invite it by its e-mail", "Выберите поставщика из своего списка или пригласите его по электронной почте");
   need(!d.forwarder || nameable(st, d.forwarder, "forwarder"), "not_a_forwarder", "Pick the forwarder from the list, or name it by its e-mail", "Выберите экспедитора из списка или укажите его электронную почту");
-  need(datePlausible(d.etd) && datePlausible(d.eta), "date_implausible", ...IMPLAUSIBLE);
   need(datesInOrder(d.etd, d.eta), "dates_order", "The goods arrive after they leave: the arrival date is after the departure", "Товары прибывают после отправки: дата прибытия должна быть позже даты отправки");
   // what the goods are is what the ТН ВЭД says about their lines: their name, their kind, the approvals they need
   const others = d.others ?? [];
@@ -1511,7 +1508,6 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   // arrival, its other dates apply (QA WL-04, LB-15)
   if (confirmed?.dates?.eta && confirmed.dates.eta !== s.eta && !mayMoveArrival(st, s, a.org, confirmed.dates.eta)) confirmed = { ...confirmed, dates: { ...confirmed.dates, eta: undefined } };
   if (confirmed?.dates && (confirmed.dates.etd !== s.etd || (confirmed.dates.eta && confirmed.dates.eta !== s.eta))) {
-    need((confirmed.dates.etd === s.etd || datePlausible(confirmed.dates.etd)) && (confirmed.dates.eta === s.eta || datePlausible(confirmed.dates.eta)), "date_implausible", ...IMPLAUSIBLE);
     const was = s.eta;
     s.etd = confirmed.dates.etd; if (confirmed.dates.eta) s.eta = confirmed.dates.eta;
     for (const x of s.checklist) if (x.addedBy === "rules") x.dueAt = ruleDueAt(x, s);
@@ -2928,7 +2924,6 @@ export function updateDates(st: State, a: Actor, shipId: string, setEtd?: string
   need(eta === s.eta || !filedInCustoms(s) || datesAfterFiling(s, a.org), "arrival_after_filing", after.en, ruOf(after));
   need(eta === s.eta || !eta || !arrivalCome(eta, now(), s.post) || !(a.org === s.exporter || st.orgs[a.org]?.kind === "bank"), "arrival_not_yours", notYours.en, ruOf(notYours));
   need(!!etd || !!eta, "no_dates", "Give the date the goods ship or arrive", "Укажите дату отправки или прибытия товаров");
-  need((etd === s.etd || datePlausible(etd)) && (eta === s.eta || datePlausible(eta)), "date_implausible", ...IMPLAUSIBLE);
   need(datesInOrder(etd, eta), "dates_order", "The goods arrive after they leave: the arrival date is after the departure", "Товары прибывают после отправки: дата прибытия должна быть позже даты отправки");
   if (s.etd === etd && s.eta === eta) return;
   const was = { etd: s.etd, eta: s.eta };
@@ -3111,12 +3106,12 @@ export function cancelShipment(st: State, a: Actor, shipId: string, reason: stri
   const k = creditOf(st, s), issuer = k ? st.docs[k.doc]?.submittedBy ?? "" : "";
   need(!s.creditCancel || !!s.creditCancel.outcome, "cancelling", `The cancellation of letter of credit ${k?.ref ?? ""} is with ${orgName(st, issuer).en}: the file closes once it records it`, `Аннулирование аккредитива ${k?.ref ?? ""} рассматривает ${ruOf(orgName(st, issuer))}: досье закроется, когда банк отметит аннулирование`);
   need(reason.trim(), "no_reason", "Say why the file is cancelled", "Укажите причину отмены досье");
-  // money gone abroad for goods not imported comes back, or the goods follow by the contract's date: which, on record
-  // (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09)
-  if (paidAbroad(s)) {
-    const asked = renderBi(msg("cancel.paidAbroad")), ok = paid && (paid.kind === "importBy" || paid.amount > 0);
-    need(ok, "paid_abroad", asked.en, ruOf(asked));
-    s.paidOutcome = { ...paid!, at: now(), by: a.person };
+  // money gone abroad for goods not imported comes back, or the goods follow by the contract's date (173-ФЗ ст. 19 ч. 1
+  // п. 2): the importer's and its bank's matter under currency control. Cancelling takes the file off Sila and changes no
+  // obligation between the parties (the owner, 6 December, CF-09): what became of the advance is kept where the importer
+  // says it, never asked as a condition
+  if (paidAbroad(s) && paid && (paid.kind === "importBy" || paid.amount > 0)) {
+    s.paidOutcome = { ...paid, at: now(), by: a.person };
     addEvent(s, now(), renderBi(msg("history.paidOutcome", { kind: { key: paid!.kind }, on: { date: paid!.on }, amount: { money: paid!.kind === "refunded" ? paid!.amount : undefined, currency: s.currency } })), nameOf(st, a), "banks");
   }
   const why = { en: reason.trim() };

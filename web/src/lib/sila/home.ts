@@ -33,12 +33,25 @@ export const HOME: { country: string; language: "en" | "ru"; city: Bi; timeZone:
 };
 
 /**
- * The production calendar, by year: the public holidays and the days off moved onto weekdays (`off`), and the weekend
- * days worked in exchange (`on`), as the law and the Government's decree for the year set them, with that decree
- * (`source`). Empty until they are in the corpus (QA CF-01: needs source): a year without its
- * calendar counts the weekend alone.
+ * The production calendar, by year: the weekdays off (`off`: the public holidays of ТК РФ ст. 112, one on a weekend
+ * moved to the next working day by its part two, and the days off the Government's decree for the year moves), and the
+ * weekend days worked in exchange (`on`), with the acts that set them (`source`, both in the law library). A year
+ * without its calendar counts the weekend alone; the next year's is added once its decree is published (each autumn).
  */
-export const CALENDAR: Record<string, { off: string[]; on: string[]; source: string }> = {};
+export const CALENDAR: Record<string, { off: string[]; on: string[]; source: string }> = {
+  "2026": {
+    off: ["2026-01-01", "2026-01-02", "2026-01-05", "2026-01-06", "2026-01-07", "2026-01-08", "2026-01-09", "2026-02-23",
+      "2026-03-09", "2026-05-01", "2026-05-11", "2026-06-12", "2026-11-04", "2026-12-31"],
+    on: [],
+    source: "ru-tk-112, ru-pp-1466-2025",
+  },
+  "2027": {
+    off: ["2027-01-01", "2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-02-22", "2027-02-23",
+      "2027-03-08", "2027-05-03", "2027-05-10", "2027-06-14", "2027-11-04", "2027-11-05", "2027-12-31"],
+    on: ["2027-02-20"],
+    source: "ru-tk-112, ru-pp-1187-2026",
+  },
+};
 /** Whether banks and offices here are closed on a day (YYYY-MM-DD): a day off in its year's calendar, else its weekend;
  * a weekend day worked in exchange is open. */
 export function closedOn(day: string): boolean {

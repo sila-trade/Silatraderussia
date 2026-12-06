@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { COMMANDS, type NewShipment } from "@core/actions";
-import { arrivalAhead, arrivalCome, CHECK, checkMeaning, checkOf, datePlausible, datesInOrder, hasArrived, meant, runChecks } from "@core/engine";
+import { arrivalAhead, arrivalCome, CHECK, checkMeaning, checkOf, datesInOrder, hasArrived, meant, runChecks } from "@core/engine";
 import { agentToName } from "@core/catalog";
 import { accountsWorld } from "@core/demo-accounts";
 import { scenarioState } from "../src/core/fixtures";
@@ -73,14 +73,6 @@ describe("when the goods are here, one reading for every reader", () => {
     expect(datesInOrder(ahead(1), ahead(5))).toBe(true);
     expect(datesInOrder(ahead(5), ahead(1))).toBe(false);
     expect(datesInOrder(undefined, ahead(1))).toBe(true);
-  });
-  it("a date typed for the goods' departure or arrival is within a year of today, and the file says so when it isn't (QA DR-15)", () => {
-    expect([datePlausible(ahead(-360)), datePlausible(ahead(360)), datePlausible(undefined)]).toEqual([true, true, true]);
-    expect([datePlausible("2019-01-01"), datePlausible(ahead(400)), datePlausible(ahead(-400))]).toEqual([false, false, false]);
-    expect(() => open({ etd: "2019-01-01", eta: "2020-01-01" })).toThrow(/within a year of today/);
-    const id = open();
-    expect(() => COMMANDS.updateDates(st, imp, id, undefined, "2099-12-31")).toThrow(/within a year of today/);
-    expect(() => COMMANDS.updateDates(st, imp, id, undefined, ahead(60))).not.toThrow();
   });
 });
 

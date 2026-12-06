@@ -602,19 +602,6 @@
   ]
  },
  {
-  "id": "ru-pp-736-2014",
-  "expect": 3,
-  "sources": [
-   {
-    "kind": "publication",
-    "eo": "0001201407310006",
-    "scheme": "decision",
-    "lang": "ru",
-    "official": true
-   }
-  ]
- },
- {
   "id": "ru-pp-372-2009",
   "expect": 2,
   "sources": [
@@ -1008,6 +995,26 @@
      [
       226,
       226
+     ]
+    ]
+   }
+  ]
+ },
+ {
+  "id": "ru-tk-112",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "pravo",
+    "number": "197-ФЗ",
+    "date": "30.12.2001",
+    "scheme": "code",
+    "lang": "ru",
+    "official": true,
+    "articles": [
+     [
+      112,
+      112
      ]
     ]
    }
@@ -2623,6 +2630,19 @@
   ]
  },
  {
+  "id": "ru-pp-736-2014",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001201407310006",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "eec-47-2016",
   "expect": 1,
   "sources": [
@@ -4088,6 +4108,32 @@
      "https://cis.minsk.by/reestrv2/api/v1/document/actualText/3868"
     ],
     "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-pp-1466-2025",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001202509240023",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-pp-1187-2026",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001202609180037",
+    "scheme": "decision",
     "lang": "ru",
     "official": true
    }

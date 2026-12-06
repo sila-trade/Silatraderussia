@@ -11,11 +11,10 @@ import type { ChecklistItem, Shipment, State } from "./types";
 import { dateFormat } from "../format";
 import { fabricating } from "./env";
 import { inForce, seesDoc, usersOf } from "./view";
-import { declaringOffice, docOn, eblBill, POSTS, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
+import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { postToday } from "./arrival";
-import { homeDay, homeDays } from "../format";
+import { homeDays } from "../format";
 import { PERIODS } from "./periods";
-import { releaseOf } from "./declared";
 import { permitsFirst } from "./process";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
@@ -321,7 +320,7 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       for (const x of out.slice(n)) x.on = it.key;
     }
     // a plain error a check found (the invoice doesn't add up, another consignee, a document used on another file, a
-    // code not in the tariff or prohibited goods): approved once it is put right
+    // code not in the tariff): approved once it is put right. A bar on the goods is said, never held (engine.ts plainError)
     // (what the checks leave open, one list for every reader: open.ts flagsOnFile)
     const flags = flagsOnFile(st, s), plain = flags.filter((f) => f.holds).map((f) => f.check);
     for (const c of plain) {
@@ -471,22 +470,14 @@ export function registeredOn(number?: string): string | undefined {
 export const declarationNoOk = (number: string) => !!registeredOn(number);
 
 /**
- * What a registration number can't be for this file's declaration, each said with what is wrong (QA WL-02, LB-16): not
- * in customs' form; given by another customs body than the file's post or the electronic declaration centre that
- * registers for it; registered before the declaration was approved, after the goods were marked released (WL-01), or on
- * a day still to come at the post.
+ * What a registration number can't be: it must be in customs' form, read from the customs system as given. Which office
+ * registered it and on what day is customs' record, not Sila's to second-guess (the owner, 6 December, WL-02: «зачем нам
+ * эти решения брать на себя? Зачем в этот микроменеджмент входить»): an electronic declaration centre registers most
+ * declarations under its own code, not the post's.
  */
-export function numberBlockers(s: Shipment, number: string): Blocker[] {
-  const on = registeredOn(number);
-  if (!on) return [blocker("bad_number", "Give the declaration's registration number as the customs system shows it: the customs office's code, the date and the number, as 10228020/291126/0000417", "Укажите регистрационный номер декларации, как его показывает таможенная система: код таможенного органа, дата и номер, например 10228020/291126/0000417")];
-  const out: Blocker[] = [], said = (code: string, r: Bi) => out.push(blocker(code, r.en, ruOf(r)));
-  const code = number.trim().slice(0, 8), office = declaringOffice(s.post), codes = [...new Set([POSTS[s.post]?.code, office?.code].filter((x): x is string => !!x))];
-  if (office && !codes.includes(code)) said("other_office", renderBi(msg("procedure.numberOffice", { code: { code }, office: { text: office.customs }, codes: { code: codes.join(" / ") } })));
-  const d = declarationOf(s), released = releaseOf(s)?.on;
-  if (d.approvedAt && on < homeDay(d.approvedAt)) said("before_approval", renderBi(msg("procedure.numberBeforeApproval", { on: { date: on }, approved: { date: d.approvedAt } })));
-  if (released && on > homeDay(released)) said("after_release", renderBi(msg("procedure.numberAfterRelease", { on: { date: on }, released: { date: released } })));
-  if (on > postToday(s.post)) said("day_to_come", renderBi(msg("procedure.numberLater", { on: { date: on } })));
-  return out;
+export function numberBlockers(_s: Shipment, number: string): Blocker[] {
+  if (registeredOn(number)) return [];
+  return [blocker("bad_number", "Give the declaration's registration number as the customs system shows it: the customs office's code, the date and the number, as 10228020/291126/0000417", "Укажите регистрационный номер декларации, как его показывает таможенная система: код таможенного органа, дата и номер, например 10228020/291126/0000417")];
 }
 
 export const canPrepare = (st: St, s: Shipment, a: Actor) => !refusals(prepareBlockers(st, s, a)).length;

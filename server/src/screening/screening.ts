@@ -11,13 +11,24 @@ import { EXT, LISTS, PARSE, type ListId, type Listed } from "./lists";
 import { closer, Index, type Hit } from "./match";
 import { OPERATOR } from "@core/gov";
 
-// Sanctions screening (research/18 §6, docs/adr/0021): Sila fetches the UN, EU, US and UK lists every day, keeps who they name, and
+// Sanctions screening (research/18 §6, docs/adr/0021): Sila fetches the lists this deployment screens against (SCREENED) every day, keeps who they name, and
 // screens every company that trades on Sila, and the people who sign for them, against them: a company when it
 // arrives or changes its name, everyone again whenever a list changes. A possible match goes to Sila's reviewer once,
 // through the rules (`screened`); the reviewer decides. Nothing about a match is decided here.
 
 const SYSTEM = systemCaller();
-const ORDER: ListId[] = ["un", "eu", "ofac", "uk", "us"];
+/** Every list Sila can read, in the order it reads them. */
+const READABLE: readonly ListId[] = ["un", "eu", "ofac", "uk", "us"];
+/**
+ * The lists Sila screens against in this deployment: Russia's own only, as only they bear on an import into Russia (the
+ * owner, 6 December, RC-10: «нам единственные санкции которые важны это рф»). None is connected yet: Rosfinmonitoring's
+ * lists (115-ФЗ ст. 6, 7.4) answer only from Russia, and Sila isn't hosted there yet (AR-11). The UN, EU, US and UK
+ * lists Sila can read aren't Russia's law, and screening stays off until a Russian list is connected.
+ */
+const SCREENED: readonly ListId[] = [];
+/** the lists screened against: this deployment's (SCREENED); a test of the mechanism sets its own */
+let ORDER: readonly ListId[] = SCREENED;
+export function screenAgainst(ids: readonly ListId[] = READABLE) { ORDER = ids; cached = null; }
 type Log = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
 
 export type ScreeningCtx = {
@@ -28,7 +39,8 @@ export type ScreeningCtx = {
 };
 
 export function screeningFrom(config: Config, get: Getter = httpGet): ScreeningCtx | null {
-  if (config.SCREENING !== "on") return null;
+  // (on only where a list this deployment screens against is connected: none of Russia's yet, RC-10)
+  if (config.SCREENING !== "on" || !ORDER.length) return null;
   const base = config.SANCTIONS_MIRROR?.replace(/\/$/, "");
   const urls = Object.fromEntries(ORDER.map((id) => [id, base ? `${base}/${id}.${EXT[id]}` : LISTS[id].url])) as Record<ListId, string>;
   return { urls, everyHours: config.SCREENING_EVERY_HOURS, get };
@@ -37,8 +49,9 @@ export function screeningFrom(config: Config, get: Getter = httpGet): ScreeningC
 // ---------------------------------------------------------------- the lists
 
 type ListRow = { id: ListId; published: string; sha256: string; entries: number; fetched_at: string | null; checked_at: string | null; error: string | null };
+// (only the lists screened against: one read before, and no longer screened against here, matches nobody)
 const listRows = async (q: Q | Pool) => (await (q as Q).query<ListRow>("select id, published, sha256, entries, fetched_at, checked_at, error from sanction_lists")).rows
-  .sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  .filter((r) => ORDER.includes(r.id)).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
 /** Which versions of the lists a screening was made against. */
 const versionOf = (rows: ListRow[]) => rows.filter((r) => r.sha256).sort((a, b) => a.id.localeCompare(b.id)).map((r) => `${r.id}:${r.sha256.slice(0, 16)}`).join(",");
 

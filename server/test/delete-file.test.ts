@@ -98,15 +98,12 @@ describe("deleting a file, in the rules", () => {
     const answered = structuredClone(st);
     file(answered, id).order = { org: "ningbo", answer: "accepted", at: AT, by: "p-chen" };
     expect(closeDeletes(answered, file(answered, id), imp)).toBe(false);
-    // the advance it paid abroad comes back, or the goods follow by the contract's date: cancelled only saying which
-    // (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09)
-    // (a credit or collection the bank settled asks no such record: only a paid advance does)
-    const settled = structuredClone(answered);
-    file(settled, id).bankSettled = AT;
-    COMMANDS.cancelShipment(settled, imp, id, "Order fell through");
-    expect(file(settled, id).paidOutcome).toBeUndefined();
+    // the advance it paid abroad is the importer's and its bank's under currency control: cancelling never asks what
+    // became of it, and keeps it on record where the importer says it (173-ФЗ ст. 19 ч. 1 п. 2; the owner, CF-09)
     file(answered, id).advanceSent = { on: AT, at: AT, by: imp.person };
-    expect(() => COMMANDS.cancelShipment(answered, imp, id, "Order fell through")).toThrow(expect.objectContaining({ code: "paid_abroad" }));
+    const unsaid = structuredClone(answered);
+    COMMANDS.cancelShipment(unsaid, imp, id, "Order fell through");
+    expect(file(unsaid, id).paidOutcome).toBeUndefined();
     COMMANDS.cancelShipment(answered, imp, id, "Order fell through", { kind: "refunded", on: "2026-10-05", amount: 12000 });
     expect(file(answered, id).paidOutcome).toMatchObject({ kind: "refunded", on: "2026-10-05", amount: 12000 });
     expect(file(answered, id).events.some((e) => /^Оплата за товары ушла за рубеж: платеж возвращен .+ \(173-ФЗ ст\. 19 ч\. 1 п\. 2\)$/.test(e.action.ru ?? ""))).toBe(true);

@@ -105,13 +105,14 @@ describe("the file's ending", () => {
     // Thursday 1 October: ten working days run to Thursday 15 October; Friday 2 October's next working day is Monday 5
     expect(workingDaysAfter("2026-10-01T09:00:00.000Z", 10).slice(0, 10)).toBe("2026-10-15");
     expect(workingDaysAfter("2026-10-02T09:00:00.000Z", 1).slice(0, 10)).toBe("2026-10-05");
-    // a day off in the year's production calendar is closed, a Saturday worked in exchange open (QA CF-01), for the banks' days as for the offices'. FIXTURE, not the real calendar (its decrees need their source):
-    // Friday 2 October off, Saturday 3 October worked
-    CALENDAR["2026"] = { off: ["2026-10-02"], on: ["2026-10-03"], source: "test fixture" };
-    try {
-      expect(workingDaysAfter("2026-10-01T09:00:00.000Z", 1).slice(0, 10)).toBe("2026-10-03");
-      expect(addBankingDays("2026-10-01T09:00:00.000Z", 2).slice(0, 10)).toBe("2026-10-05");
-      expect(bankOpenFrom("2026-10-02T09:00:00.000Z").slice(0, 10)).toBe("2026-10-03");
-    } finally { delete CALENDAR["2026"]; }
+    // a day off in the year's production calendar is closed, a Saturday worked in exchange open (QA CF-01), for the banks'
+    // days as for the offices': from Wednesday 30 December 2026 the next working day is Monday 11 January 2027 (31
+    // December moved by Decree 1466, the New Year holidays); Saturday 20 February 2027 is worked, its day off moved to
+    // Monday 22 February (Decree 1187); 11 May 2026 is off for Victory Day on a Saturday (ТК РФ ст. 112 ч. 2)
+    expect(CALENDAR["2027"].source).toContain("ru-pp-1187-2026");
+    expect(workingDaysAfter("2026-12-30T09:00:00.000Z", 1).slice(0, 10)).toBe("2027-01-11");
+    expect(workingDaysAfter("2027-02-18T09:00:00.000Z", 2).slice(0, 10)).toBe("2027-02-20");
+    expect(addBankingDays("2027-02-19T09:00:00.000Z", 2).slice(0, 10)).toBe("2027-02-24");
+    expect(bankOpenFrom("2026-05-09T09:00:00.000Z").slice(0, 10)).toBe("2026-05-12");
   });
 });

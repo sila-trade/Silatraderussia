@@ -17,7 +17,7 @@ import { loadScenario } from "../src/core/fixtures";
 import { diligenceDue, diligenceFrom, type DiligenceCtx } from "../src/diligence/diligence";
 import { countryRiskCheck } from "../src/ops/status";
 import { importTariff } from "../src/reference/tariff";
-import { refreshLists, screenDue, screeningFrom } from "../src/screening/screening";
+import { refreshLists, screenAgainst, screenDue, screeningFrom } from "../src/screening/screening";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { nameMatch, words } from "../src/screening/match";
 import type { Getter } from "../src/lib/get";
@@ -101,6 +101,7 @@ beforeAll(async () => {
   await importTariff(pool, tariffPath());
   for (const u of await allKcUsers(config)) if (!u.username.startsWith("service-account-")) await deleteKcUser(config, u.id);
   await loadScenario(pool, "demo", { password: PW, config });
+  screenAgainst();
   const screening = screeningFrom(config, sources)!;
   await refreshLists(pool, screening, quiet, false, heard);
   ctx = diligenceFrom(config, sources, async () => {})!;

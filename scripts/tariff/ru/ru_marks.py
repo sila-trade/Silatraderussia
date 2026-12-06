@@ -10,8 +10,9 @@ force. The documents of conformity are conformity_marks.py's, from the Commissio
 A list read empty stops it, and the tariff keeps the marks it has.
 
 A list's row covers every line under its code. A row the act writes "из …" (part of a code) marks the whole code: the
-requirement says which goods it means, and the body decides. The agency numbers are Sila's own (law-ru.ts `codes`)."""
-import json, sys, os
+requirement says which goods it means, as a condition on the goods ("if the goods are …"), and the body decides. The
+agency numbers are Sila's own (law-ru.ts `codes`)."""
+import json, re, sys, os
 sys.path.insert(0, os.path.dirname(__file__))
 import lists_ru as L
 
@@ -43,12 +44,21 @@ def live(rows):
 
 # Решение № 30's sections that touch imports, and the body each marks (bans and permits alike: the requirement says
 # which). The bans (1.1 ozone-depleting substances, 1.2 hazardous waste, 1.4 the Stockholm Convention's persistent
-# organic pollutants) name their goods mostly as part of a code ("из 7204": the waste of it, not the line): only a line
-# one names whole is marked for the body, never barred whole, and the requirement leaves the goods to it.
-BANS = ("1.1", "1.2", "1.4")
+# organic pollutants) and the licences on the same goods (2.1 ozone-depleting substances, 2.2 plant protection
+# products, 2.3 hazardous waste) name their goods mostly as part of a code ("из 2903 77 600 0": CFC-11, not every
+# halogenated derivative; "из 7204": the waste of it) and some by a whole code that holds other goods too (2713 20,
+# bitumen, for its waste; 3808 59, every pesticide, for those with a persistent pollutant): every line any row names is
+# marked, whole or in part, and the requirement says it as a condition on the goods ("if the goods are …"), never as a
+# bar on the code (QA RG-02: bitumen and air conditioners were said to be banned, CFC-11 and R-22 passed unasked). The
+# wastes' sections (1.2, 2.3) name a waste by what it holds under the code of that substance or article ("из 29": waste
+# holding organic solvents; "из 8539": spent mercury lamps): their lines are those whose own name in the tariff is a
+# waste, scrap or residue, so vinyl acetate or a lamp is never asked whether it is waste.
+WASTES = ("1.2", "2.3")
+WASTE_NAME = re.compile(r"отход|\bлом\b|остатк|шлак|\bзол[аыу]\b|шлам|окалин|дросс|отработ|использованн|осадк|пыль", re.I)
 # (section 2.7, the species under CITES, names species, not codes: no line is marked from it)
-EEC30 = {"1.1": NATURE, "1.2": NATURE, "1.4": NATURE, "1.6": ROSGVARDIA, "2.9": MINPROMTORG, "2.10": MINPROMTORG,
-         "2.12": MINPROMTORG, "2.13": MINPROMTORG, "2.14": MINZDRAV, "2.16": RKN, "2.17": FSB, "2.19": FSB, "2.22": ROSGVARDIA}
+EEC30 = {"1.1": NATURE, "1.2": NATURE, "1.4": NATURE, "1.6": ROSGVARDIA, "2.1": MINPROMTORG, "2.2": MINPROMTORG, "2.3": MINPROMTORG,
+         "2.9": MINPROMTORG, "2.10": MINPROMTORG, "2.12": MINPROMTORG, "2.13": MINPROMTORG, "2.14": MINZDRAV, "2.16": RKN,
+         "2.17": FSB, "2.19": FSB, "2.22": ROSGVARDIA}
 # medical devices (ФЗ № 323-ФЗ ст. 38: registered by Росздравнадзор before they circulate): their headings
 MEDICAL_DEVICES = ["9018", "9019", "9020", "9021", "9022", "300510", "300590", "300610", "300620", "300630", "300640", "300650", "300670", "300691", "401511", "401512", "630790980"]
 # medicines (ФЗ № 61-ФЗ ст. 13, 47: registered medicines only are imported for circulation)
@@ -59,6 +69,9 @@ if __name__ == "__main__":
     B = json.load(open(bodies_json, encoding="utf-8"))
     ru = json.load(open(path))
     codes = [l[0] for l in ru["lines"]]
+    # (a line's name with its subheading's and group's: "отходы и лом" is often theirs, the line's own "прочие"; never the
+    # heading's, whose "прочие остатки" names bitumen and coke with the residues of refining)
+    names = {l[0]: " ".join([l[1], ru.get("subheadings", {}).get(l[0][:6], ""), ru.get("groups", {}).get(l[0][:5], "")]) for l in ru["lines"]}
     marks = {c: set() for c in codes}
     lists = {}
 
@@ -81,9 +94,15 @@ if __name__ == "__main__":
     }
     for n, body in EEC30.items():
         rows = B["eec30"].get(n, [])
-        # (the bans name their goods mostly in part, "из 5701": the waste of it, not the rug; only the lines they name
-        # whole are marked, so a ban never stands on goods it doesn't mean)
-        if n in BANS: rows = [r for r in rows if not r["part"]]
+        if n in WASTES:
+            before = {c: set(m) for c, m in marks.items()}
+            got = mark(rows, body, f"eec30-{n}")
+            for c in codes:
+                # (what a name leaves out isn't what it names: "…, за исключением отработанных нефтепродуктов")
+                named = re.sub(r"(?:за исключением|кроме)[^;]*", "", names.get(c, ""))
+                if body in marks[c] - before[c] and not WASTE_NAME.search(named): marks[c].discard(body)
+            stats[f"Решение № 30, раздел {n}"] = sum(1 for c in codes if body in marks[c] - before[c])
+            continue
         stats[f"Решение № 30, раздел {n}"] = mark(rows, body, f"eec30-{n}")
     for name, n, heads in [("medical devices", RZN, MEDICAL_DEVICES), ("medicines", MINZDRAV, MEDICINES)]:
         cov = [c for c in codes if any(c.startswith(h) for h in heads)]

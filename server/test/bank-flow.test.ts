@@ -76,16 +76,16 @@ describe("the documents a letter of credit calls for", () => {
   it("are due 21 days from the transport document's date; before it, by the credit's own expiry, nothing worked out from the plan", () => {
     const f = file(), lc = st.docs[itemOf("LC").doc!];
     // the transport document's date, 21 days on, whatever the plan said
-    lc.latestShipment = "2026-11-30"; lc.validUntil = "2026-12-31";
+    lc.latestShipment = "2026-11-30"; lc.validUntil = "2026-12-30";
     f.etd = "2026-10-20";
     const bl = st.docs[itemOf("BL").doc!];
     expect(Date.parse(presentBy(st, f)!) - Date.parse(bl.date!)).toBe(21 * 86_400_000);
     // before the date of shipment is on a transport document, the credit's own expiry: never a day worked out from the
     // day the file plans to ship (the owner, 15 November: "ship by 25 Dec and present by 8 Dec" read backwards)
     for (const t of ["BL", "EBL", "AWB", "CMR"] as const) { const d = docOf(st, f, t); if (d) Reflect.deleteProperty(d, "date"); }
-    expect(presentBy(st, f)).toMatch(/^2026-12-31/);
+    expect(presentBy(st, f)).toMatch(/^2026-12-30/);
     f.etd = "2026-12-15";
-    expect(presentBy(st, f)).toMatch(/^2026-12-31/);
+    expect(presentBy(st, f)).toMatch(/^2026-12-30/);
     lc.validUntil = "2026-12-01";
     expect(presentBy(st, f)).toMatch(/^2026-12-01/);
     // a last day on the issuing bank's weekend moves to its next banking day (UCP 600 Art. 29 a; ГК РФ ст. 193):

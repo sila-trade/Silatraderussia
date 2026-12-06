@@ -95,6 +95,8 @@ RU = [
     pravo("ru-ktm", "81-ФЗ", "30.04.1999", "code", 60, articles=[[115, 188], [232, 244]]),
     pravo("ru-koap-16", "195-ФЗ", "30.12.2001", "code", 20, only=["16-"]),
     pravo("ru-uk-customs", "63-ФЗ", "13.06.1996", "code", 5, articles=[[194, 194], [200, 200], [226, 226]]),
+    # (the production calendar, home.ts CALENDAR: the public holidays, and each year's decree moving the days off)
+    pravo("ru-tk-112", "197-ФЗ", "30.12.2001", "code", 1, articles=[[112, 112]]),
     # ---- the EAEU's acts, from the EAEU's legal portal
     eaeu("cu-130-2009", "/documents/217/593/", "decision", 5),
     eaeu("cu-257-2010", "/documents/214/946/", "decision", 20),

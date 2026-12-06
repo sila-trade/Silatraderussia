@@ -38,16 +38,12 @@ describe("recording the filing in the customs system", () => {
     // (customs' form: the office's 8-digit code, a real day as DDMMYY, the 7-digit number)
     for (const n of ["  ", "DT-2026-417", "1021617/111026/3118204", "10216170/311126/3118204", "10216170/111026/311820"])
       expect(() => COMMANDS.recordFiled(st, broker, OPEN, n), n).toThrow(/registration number/);
-    // given by the file's post (or the centre that registers for it), on a day from the approval to today there: each
-    // wrong part said, under the field and in the refusal (QA WL-02, LB-16)
+    // which office registered it and when is customs' record, not Sila's to second-guess (the owner, WL-02): an electronic
+    // declaration centre's code is taken as given
     const why = (n: string) => numberBlockers(file(), n).map((x) => x.code);
     expect(why(no())).toEqual([]);
-    expect(why(no(now, "10228020"))).toEqual(["other_office"]);
-    expect(numberBlockers(file(), no(now, "10228020"))[0].reason.ru).toBe("Номер присвоен таможенным органом с кодом 10228020, а декларацию по досье регистрирует Таможенный пост Аэропорт Шереметьево (грузовой) (10005020)");
-    expect(why("10005020/150199/0000001")).toEqual(["before_approval"]);
-    expect(why(no(now + DAY))).toEqual(["day_to_come"]);
-    expect(() => COMMANDS.recordFiled(st, broker, OPEN, "10702030/150199/0000001")).toThrow(expect.objectContaining({ code: "other_office" }));
-    expect(() => COMMANDS.recordFiled(st, broker, OPEN, no(now + DAY))).toThrow(expect.objectContaining({ code: "day_to_come" }));
+    expect(why(no(now, "10228020"))).toEqual([]);
+    expect(why("DT-2026-417")).toEqual(["bad_number"]);
   });
 
   it("records the number once; the file reads filed, still declared", () => {
@@ -162,13 +158,6 @@ describe("marking the goods released", () => {
     COMMANDS.recordFiled(st, broker, OPEN, no());
     expect(() => COMMANDS.recordRelease(st, owner, OPEN, { on: day(now - DAY) })).toThrow(expect.objectContaining({ code: "before_registration" }));
     COMMANDS.recordRelease(st, owner, OPEN, { on: day(now) });
-    // the other way: released first, a number registered after it doesn't fit
-    st = seed(AT);
-    approved();
-    COMMANDS.recordRelease(st, owner, OPEN, { on: day(now) });
-    now += DAY;
-    expect(() => COMMANDS.recordFiled(st, broker, OPEN, no())).toThrow(expect.objectContaining({ code: "after_release" }));
-    COMMANDS.recordFiled(st, broker, OPEN, no(now - DAY));
   });
 
   it("marked released straight after the approval, with no number recorded, the file reads released all the same", () => {

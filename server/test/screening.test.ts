@@ -15,7 +15,7 @@ import { loadScenario } from "../src/core/fixtures";
 import { importTariff } from "../src/reference/tariff";
 import { parseEU, parseOFAC, parseUK, parseUN, parseUS } from "../src/screening/lists";
 import { Index, nameMatch, skeleton, words } from "../src/screening/match";
-import { refreshLists, screenDue, screeningFrom, type ScreeningCtx } from "../src/screening/screening";
+import { refreshLists, screenAgainst, screenDue, screeningFrom, type ScreeningCtx } from "../src/screening/screening";
 import type { Getter } from "../src/lib/get";
 import { allKcUsers, deleteKcUser } from "../src/auth/kc-admin";
 import { browsers } from "./browser";
@@ -57,6 +57,9 @@ beforeAll(async () => {
   await importTariff(pool, tariffPath());
   for (const u of await allKcUsers(config)) if (!u.username.startsWith("service-account-")) await deleteKcUser(config, u.id);
   await loadScenario(pool, "demo", { password: PW, config });
+  // (the mechanism, on every list Sila can read: the Russian deployment screens against none of them, RC-10)
+  expect(screeningFrom(config, mirror)).toBeNull();
+  screenAgainst();
   ctx = screeningFrom(config, mirror)!;
   app = await buildApp(config, pool, bus, null, null, ctx);
 });

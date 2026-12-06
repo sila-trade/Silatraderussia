@@ -36,7 +36,7 @@ describe("the bans and restrictions of the EAEU's single list", () => {
     expect(c.state).toBe("warn");
     expect(c.detail.ru).toContain("Решение Коллегии ЕЭК № 30");
     // with the list's qualifier: the goods of the code it means, not every one (RG-06)
-    expect(c.detail.ru).toContain("Запрет касается товаров, названных в разделах единого перечня, а не всех товаров позиции.");
+    expect(c.detail.ru).toContain("Запрет касается только товаров, названных в разделах единого перечня.");
     // goods no bar or condition touches carry no such check (fans; LED lamps carry the marking's, manual run 10); nor goods
     // the bans name only in part (hatching eggs: the waste of them)
     expect(check(open(["8414510000"]), "conditions")).toBeUndefined();
@@ -45,11 +45,12 @@ describe("the bans and restrictions of the EAEU's single list", () => {
 });
 
 describe("the food embargo", () => {
-  it("bars a line by its code and its own origin: the file opens, the origin check fails and holds the signing, to the decree's day and past it", () => {
-    // Dutch Emmental: the file opens (Sila doesn't refuse the work), its origin check bars it, naming the decree and its day
+  it("bars a line by its code and its own origin: the file opens, the origin check fails and says so, never holding the signing, to the decree's day and past it", () => {
+    // Dutch Emmental: the file opens (Sila doesn't refuse the work), its origin check bars it, naming the decree and its
+    // day, and the signing is never held on it (the owner, 6 December: «мы не блокируем никаких ввозов»)
     const nl = open(["0406901300"], "NL");
     const c = check(nl, "origin")!;
-    expect([c.state, plainError(c), !!check(nl, "conditions")?.detail.ru?.includes("№ 778")]).toEqual(["fail", true, false]);
+    expect([c.state, plainError(c), !!check(nl, "conditions")?.detail.ru?.includes("№ 778")]).toEqual(["fail", false, false]);
     expect(c.detail.ru).toMatch(/Постановление Правительства № 778/);
     expect(c.detail.ru).not.toMatch(/продление не сверено/);
     // no document states the origin yet: the importer entered it, so correcting the file lifts it, not a supplier's document
