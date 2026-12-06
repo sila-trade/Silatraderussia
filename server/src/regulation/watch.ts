@@ -7,7 +7,7 @@ import type { Q } from "../db/q";
 import type { Change } from "../http/bus";
 import { changeOf } from "../http/refresh";
 import { get as httpGet, type Getter } from "../lib/get";
-import { SOURCES, type Source } from "./sources";
+import { SOURCES, staleRegimes, type Source } from "./sources";
 import { HOME } from "@core/home";
 import { OPERATOR } from "@core/gov";
 
@@ -194,9 +194,12 @@ export async function regulationState(q: Q | Pool, sources = SOURCES, everyHours
     if (waiting.has(s.id)) return { id: s.id, publisher: s.publisher, title: s.title, url: s.url, rules: s.rules, checked: iso(r?.checked_at ?? null), changed: iso(r?.changed_at ?? null), homeOnly: true as const };
     return { id: s.id, publisher: s.publisher, title: s.title, url: s.url, rules: s.rules, checked: iso(r?.checked_at ?? null), changed: iso(r?.changed_at ?? null), ...(r?.error ? { error: r.error } : {}) };
   });
-  return { every: everyHours ?? watchEvery, sources: out };
+  // (the corpus changes only when it is rebuilt and deployed: read once)
+  stale ??= staleRegimes();
+  return { every: everyHours ?? watchEvery, sources: out, stale };
 }
 
+let stale: ReturnType<typeof staleRegimes> | undefined;
 /** the interval the running server watches with, for the screens (set when the watcher starts) */
 let watchEvery = 168;
 export const watchingEvery = (hours: number) => { watchEvery = hours; };

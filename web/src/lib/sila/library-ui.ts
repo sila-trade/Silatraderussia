@@ -134,6 +134,7 @@ export const L_REGULATION_UI = {
   sources: b("Sources", "Источники"),
   theRulesChangedForIt: b("The rules changed for it", "Правила для него изменены"),
   theRulesChangedInThe: b("The rules changed (in the rules editor, or in a release)", "Правила изменены (в редакторе правил или в новой версии Sila)"),
+  regimesToRecheck: b("Free trade regimes to check again", "Режимы свободной торговли для повторной проверки"),
   unreachable: b("Unreachable", "Недоступен"),
   whatChangedAndWhyIt: b("What changed, and why it does or doesn't touch the rules", "Что изменилось и почему это затрагивает или не затрагивает правила"),
   whatItTouches: b("What it touches", "Что затрагивает"),

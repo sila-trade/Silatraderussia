@@ -17,7 +17,7 @@ import { dutyLine, type FtaAgreement, type FtaRate, ftaQuota, ftaRate, lineOf, s
 import type { Line, State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { SOURCES, staleRegimes } from "../src/regulation/sources";
-import { contentOf, fileLinks, pageLines } from "../src/regulation/watch";
+import { contentOf, fileLinks, pageLines, regulationState } from "../src/regulation/watch";
 
 // The Union's free trade agreements on goods of a partner's origin (Договор о ЕАЭС ст. 35; each Board decision on the
 // agreement's rates and its list, ru-tariff.json "fta"): the agreement's rate on the line where it is below the ЕТТ's
@@ -322,7 +322,7 @@ describe("the claim, proof by proof (each agreement's rules of origin)", () => {
 });
 
 describe("watched for changes (the regulation watcher)", () => {
-  it("each regime carries the day it was last checked against its texts, each of them watched since, and the CIS treaty's parties too (CW-10)", () => {
+  it("each regime carries the day it was last checked against its texts, each of them watched since, and the CIS treaty's parties too (CW-10)", async () => {
     for (const [cc, p] of Object.entries(FTA_PROOF)) {
       expect(p.revised, cc).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       // (and each act the rates are of is watched at its source)
@@ -335,6 +335,9 @@ describe("watched for changes (the regulation watcher)", () => {
     writeFileSync(path.join(dir, "eaeu-vn-fta-2015.json"), JSON.stringify({ id: "eaeu-vn-fta-2015", source: { read: "2026-12-01" } })); // a fixture
     expect(staleRegimes({ VN: { revised: "2026-11-29", cite: FTA_PROOF.VN.cite }, IR: { revised: "2026-12-01", cite: FTA_PROOF.VN.cite } }, dir))
       .toEqual([{ regime: "VN", law: "eaeu-vn-fta-2015", read: "2026-12-01", revised: "2026-11-29" }]);
+    // (the admin's sources page reads them from the state the server builds)
+    const q = { query: async () => ({ rows: [], rowCount: 0 }) } as never;
+    expect((await regulationState(q, [], 24)).stale).toEqual(staleRegimes());
     // Moldova's: whether it is still a party to the CIS free trade area, as the CIS's register lists the treaty's parties
     expect(SOURCES.find((x) => x.id === "cis-fta-2011-parties")).toMatchObject({ kind: "file", url: "https://cis.minsk.by/reestrv2/api/v1/document/3183" });
     expect(SOURCES.find((x) => x.id === "cis-fta-2011-parties")?.rules).toContain("O-COO-MD");
