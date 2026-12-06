@@ -1469,6 +1469,8 @@ export type State = {
   briefs?: Brief[];
   /** the Bank of Russia's exchange rates in use: roubles per unit of each currency, and the day they are for */
   fx?: { date: string; source: string; rub: Record<string, number> };
+  /** the Bank of Russia's tables of the days the filed declarations in view were registered on, by day, where Sila holds them (RF-05) */
+  fxDays?: Record<string, Record<string, number>>;
   /** FATF's lists as last read (server/src/reference/country-risk.ts), so the browser weighs countries as the server does */
   countryRisk?: { asOf: string; source: Bi; callForAction: string[]; monitored: string[] };
   /** what the regulation watcher found at the government sources Sila's rules rest on, for Sila's reviewer (ADR 0016) */

@@ -5,7 +5,7 @@ import { applyTariff, COMMANDS, type CommandName, Missing, type NewShipment, Ref
 import { reportProblem } from "../problems";
 import { openedSinceAsked, recheck } from "./engine";
 import { seed, VERSION } from "./seed";
-import { loadTariff, setRates } from "./tariff";
+import { loadTariff, setRates, setRatesByDay } from "./tariff";
 import { setCountryRisk } from "./diligence";
 import type { Notice, State, Ws } from "./types";
 import type { Actor } from "./policy";
@@ -102,6 +102,7 @@ let seedCache: State | null = null;
 export function replaceState(next: State) {
   // the rates the server converts with, so estimates here match its own
   if (next.fx) setRates(next.fx.rub, { date: next.fx.date, source: next.fx.source });
+  if (next.fxDays) setRatesByDay(next.fxDays);
   // and FATF's lists as the server last read them
   if (next.countryRisk) setCountryRisk(next.countryRisk);
   state = next;

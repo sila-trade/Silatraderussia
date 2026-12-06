@@ -347,6 +347,18 @@ describe("exchange rates from the Bank of Russia", () => {
     expect((await refreshRates(pool, fxFrom("https://fx.example", feed))).day).toBe("2026-10-04");
     expect((await pool.query("select count(*)::int as n from ref_fx_rates")).rows[0].n).toBe(TABLE.length);
   });
+  it("keeps each day's table, and hands out the days asked for, never one filled from another", async () => {
+    const { fxFrom, refreshRates, ratesOn } = await import("../src/reference/fx");
+    const { atRatesOf, toRub } = await import("@core/tariff");
+    const day = (d: string, usd: string): Getter => async (url) => ({ status: 200, type: "application/xml", url, body: Buffer.from(xml(d, TABLE.map((r) => (r[0] === "USD" ? ["USD", 1, usd] as const : r)))) });
+    await refreshRates(pool, fxFrom("https://fx.example", day("02.10.2026", "80,0000")));
+    await refreshRates(pool, fxFrom("https://fx.example", day("03.10.2026", "90,0000")));
+    const t = await ratesOn(pool, ["2026-10-02", "2026-10-03", "2026-09-01"]);
+    expect(Object.keys(t).sort()).toEqual(["2026-10-02", "2026-10-03"]);
+    expect(atRatesOf("2026-10-02", () => toRub(1, "USD"))).toBe(80);
+    expect(atRatesOf("2026-09-01", () => toRub(1, "USD"))).toBe(toRub(1, "USD"));
+    expect(await ratesOn(pool, [])).toEqual({});
+  });
   it("refuses a table that isn't the bank's", async () => {
     const { fxFrom, refreshRates } = await import("../src/reference/fx");
     const bad: Getter = async (url) => ({ status: 200, type: "application/json", url, body: Buffer.from(JSON.stringify([{ date: "2026-10-05", base: "EUR", quote: "USD", rate: 1.1 }])) });

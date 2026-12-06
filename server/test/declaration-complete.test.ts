@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
-import { setRates } from "@core/tariff";
+import { setRates, setRatesByDay } from "@core/tariff";
 import { box31, box44, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
 import { docFields } from "@core/doc-fields";
@@ -92,6 +92,26 @@ describe("signing waits for a declaration that states what customs requires", ()
     expect(codes()).not.toContain("no_rate");
     const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
     expect(Object.fromEntries(sheetRows(st, file(ID), st.orgs.tpartner, W).map((r) => [r.k, r.v]))["Валюта (гр. 22)"]).toMatch(/ — оценка: таможня пересчитает по курсу на день регистрации ДТ$/);
+  });
+
+  // once the broker records the declaration as filed, its figures use the table of that day where Sila holds it (not the
+  // latest), and say so; a day it holds none for stays the labelled estimate on the latest rates, never a guess (RF-05)
+  it("a filed declaration converts at its registration day's rates, else stays an estimate", () => {
+    setEnv({ fabricate: false });
+    setRates({ USD: 80 }, { date: "2026-10-01", source: "Bank of Russia" });
+    setRatesByDay({ "2026-09-15": { USD: 70 } });
+    const W = { L: (x: { en: string; ru?: string }) => x.ru ?? x.en, tx: (_en: string, ru: string) => ru, lang: "ru" } as never;
+    const row = () => Object.fromEntries(sheetRows(st, file(ID), st.orgs.tpartner, W).map((r) => [r.k, r.v]))["Валюта (гр. 22)"] as string;
+    const latest = customsValue(st, file(ID)).rub;
+    const was = file(ID).declaration;
+    try {
+      file(ID).declaration = { ...was, state: "filed", tempNo: "TEST-1", filedAt: "2026-09-15T09:00:00.000Z" };
+      expect(customsValue(st, file(ID)).rub).toBeCloseTo((latest * 70) / 80, 2);
+      expect(row()).toMatch(/1 USD = 70 RUB \(Банк России, 15 сент\. 2026 г\.\)$/);
+      file(ID).declaration = { ...was, state: "filed", tempNo: "TEST-1", filedAt: "2026-09-16T09:00:00.000Z" };
+      expect(customsValue(st, file(ID)).rub).toBeCloseTo(latest, 2);
+      expect(row()).toMatch(/ — оценка: таможня пересчитает по курсу на день регистрации ДТ$/);
+    } finally { file(ID).declaration = was; }
   });
 
   // goods with no sale have no transaction value: the broker chooses the method (графа 43), declared on ДТС-2, before it

@@ -1,9 +1,13 @@
+import { homeDay } from "../format";
 import type { Declaration, DeclState, Shipment } from "./types";
 
 // ---- the declaration's facts (docs/build/FACTS-PLAN.md): where it stands, and customs' side of the file. A reader takes
 // the declaration's record from here for what it states (its numbers, who prepared and approved it, when)
 /** The declaration's record. */
 export const declarationOf = (s: Pick<Shipment, "declaration">) => s.declaration;
+/** The day the broker recorded the declaration as filed, the day whose Bank of Russia rates its figures use (ТК ЕАЭС ст. 38 п. 8,
+ * ст. 52 п. 6; RF-05); none before. */
+export const registeredDay = (s: Pick<Shipment, "declaration">) => (s.declaration.filedAt ? homeDay(s.declaration.filedAt) : undefined);
 /** What each consignment's declaration records on its own (QA CF-07); the rest (what customs decided on the goods, the
  * filing package) is the file's. */
 export const OWN_DT: readonly (keyof Declaration)[] = ["state", "preparedBy", "preparedAt", "approvedBy", "approvedAt", "tempNo", "filedAt", "finalNo", "outcome", "auditedAt", "method", "undone"];
