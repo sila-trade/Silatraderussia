@@ -145,7 +145,8 @@ describe("the CIS free trade area", () => {
     expect(INSTRUMENT["ru-pp-736-2014"]).toBeDefined();
     expect(FTA_PROOF.MD.cite.rates.map((c) => c.law)).toEqual(["cis-fta-2011", "ru-pp-736-2014", "ru-pp-736-2014"]);
     expect(item(open("MD", "1522001000"), "COO")?.rule).toBe("O-COO-MD");
-    expect(item(open("MD", "2204217900"), "COO")).toBeUndefined();
+    // (wine is on the list of Russia's own rates, ПП РФ № 2240: the ЕТТ's rate on its certificate of origin under Decision 49)
+    expect(item(open("MD", "2204217900"), "COO")?.rule).toBe("O-COO-2240");
   });
 
   it("is backed by the CT-1 sold by a resident of a state party to the rules, or a declaration up to USD 5,000", () => {

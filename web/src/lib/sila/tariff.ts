@@ -6,6 +6,7 @@ import { clock, fabricating } from "./env";
 import { fmtPct, homeDay } from "../format";
 import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
 import { antiDumping } from "./regulation/antidumping";
+import { nationalRate } from "./regulation/national";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Line, Shipment } from "./types";
 
@@ -1198,14 +1199,20 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
     }
     return { rate, note, spec, duty, open, minimumOpen, qty };
   };
-  const ett = t ? at(t.rate, t.note) : undefined;
+  const day = who?.day ?? homeDay(clock());
+  // Russia's own rate on goods of an origin the decree's row names (ПП РФ № 2240, regulation/national.ts): in place of
+  // the ЕТТ's, so of an agreement's and the preferences' too, which are taken off the ЕТТ's. On goods of another origin,
+  // or none known, the ЕТТ's, on its certificate of origin (catalog O-COO-2240); the decree's rate without it, which the
+  // line says (`national`)
+  const nat = t ? nationalRate(t.code, l.origin, day) : undefined;
+  const ett = t ? (nat?.covered ? at(nat.row.rate, nat.row.note) : at(t.rate, t.note)) : undefined;
   // a free trade agreement with the country the goods are of, on the day (the decision on its rates, ftaOn): its rate
   // on the line, a discount off the ЕТТ's taking as much off its specific part; the ЕТТ's where that comes to less duty
   // (each decision's point 2)
-  const deal = t && ett && !exempt ? ftaOn(t, l.origin, who?.day ?? homeDay(clock())) : undefined;
+  const deal = t && ett && !exempt && !nat?.covered ? ftaOn(t, l.origin, day) : undefined;
   let own = ett, fta: { country: string; law: string; agreement: string; certificate: string; condition?: string } | undefined;
   if (deal && ett) {
-    const { rate: r, condition } = ftaRate(deal.agreement, t!.code, Number((who?.day ?? homeDay(clock())).slice(0, 4)));
+    const { rate: r, condition } = ftaRate(deal.agreement, t!.code, Number(day.slice(0, 4)));
     const off = typeof r === "object" && !Array.isArray(r) ? 1 - r.discount / 100 : undefined;
     const x = r === "ETT" ? undefined : typeof r === "object" && !Array.isArray(r)
       ? { ...ett, rate: ett.rate === null ? null : Math.round(ett.rate * off! * 100) / 100, note: scaledNote(ett.note, off!), duty: ett.duty === undefined ? undefined : ett.duty * off! }
@@ -1219,7 +1226,7 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
   // the Commission's list covers pay 75% of the ЕТТ's rates, of a least developed one none. A line the list names only
   // in part ("из") is estimated at the full rates: whether the goods are the ones it names is customs' to say
   const group = originGroup(l.origin);
-  const pref = !fta && group !== "other" && t?.pref?.[group] === "whole" ? group : undefined;
+  const pref = !fta && !nat?.covered && group !== "other" && t?.pref?.[group] === "whole" ? group : undefined;
   // (none by their origin: a least developed country's goods under the preference, or an agreement's rate of nothing)
   const free = pref === "least" || (!!fta && own?.duty === 0 && !own.spec);
   const part = pref === "least" || exempt ? 0 : pref === "developing" ? 0.75 : 1;
@@ -1231,6 +1238,9 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
   return {
     tariff: t, pref, fta, free, rate, note: own?.note ?? "", exempt: exempt && !free, specific: own?.spec, open: own?.open, minimumOpen: own?.minimumOpen, qty: own?.qty,
     agencies: agencyNames(t?.agencies ?? []), prohibited: t ? barredBy(t) : [], antiDumping: ad,
+    /** Russia's own rate where the decree's list holds the line: applied (`covered`), or the one owed without a
+     * certificate of origin */
+    national: nat,
     /** the line's customs value in roubles, as the duty is worked out on it */
     valueRub: Math.round(valueRub * 100) / 100,
     /** the duty estimated (none where the line is left out: `open`, or no tariff line) */
@@ -1252,9 +1262,10 @@ export type Who = { names: string[]; day: string };
  * line's own where the file's suppliers differ (filing.ts makers).
  */
 /** A line's duty rate as the declaration sheet shows it: the ЕТТ's percentage, its specific duty as the ЕТТ writes it, or
- * both as it combines them; "?" where the estimate leaves the line out. */
+ * both as it combines them; "?" where the estimate leaves the line out; the decree it comes from where it is Russia's own
+ * (ПП РФ № 2240). */
 export const dutyRateText = (x: ReturnType<typeof dutyLine>, lang: Lang) =>
-  `${x.specific?.how === "only" ? x.note : `${fmtPct(x.rate, lang)}${x.specific ? `, ${x.note}` : ""}`}${!x.tariff || !x.estimated ? "?" : ""}`;
+  `${x.specific?.how === "only" ? x.note : `${fmtPct(x.rate, lang)}${x.specific ? `, ${x.note}` : ""}`}${!x.tariff || !x.estimated ? "?" : ""}${x.national?.covered ? ` (${(lang === "ru" ? ruOf : (y: Bi) => y.en)(INSTRUMENT["ru-pp-2240-2022"].short)})` : ""}`;
 /** The line's estimate is short of the duty it may owe: no tariff line, no specific duty worked out, or a minimum not checked. */
 export const dutyUnsure = (x: ReturnType<typeof dutyLine>) => !x.free && (!x.tariff || !x.estimated || !!x.minimumOpen);
 

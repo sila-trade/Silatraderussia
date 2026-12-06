@@ -106,6 +106,7 @@ export function GoodsCard({ s, me, card }: { s: Shipment; me: Me; card?: unknown
               {r.short && <div className="mt-0.5 text-bad">{say(r.short)}</div>}
               {r.specific && <div className="mt-0.5 text-warn">{say(r.specific)}</div>}
               {r.antiDumping && <div className="mt-0.5 text-muted">{L(r.antiDumping)}</div>}
+              {r.national && <div className={cx("mt-0.5", r.national.applied ? "text-muted" : "text-warn")}>{L(r.national.words)}</div>}
               {x.prohibited.length > 0 && <div className="mt-0.5 font-medium text-bad">{say(GOODS_UI.importProhibited)} ({x.prohibited.map(L).join(say(GOODS_UI.text))})</div>}
               {((agenciesOn() && x.agencies.length > 0) || (x.tariff && conformityOf(x.tariff))) && <div className="mt-0.5 text-faint">{[agenciesOn() && x.agencies.length ? `${say(GOODS_UI.releasedBy)} ${x.agencies.map(L).join(say(GOODS_UI.text))}` : "", x.tariff && conformityOf(x.tariff) ? L(conformityOf(x.tariff)!) : ""].filter(Boolean).join(" · ")}</div>}
             </li>

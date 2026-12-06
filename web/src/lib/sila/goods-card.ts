@@ -2,6 +2,7 @@ import { declStage, dutyOf, goodsLines, isClosed, originClaim } from "./engine";
 import { govChecks, sheetDuty } from "./filing";
 import { checksCountWords, claimWords, codesConfirmedWords, dutyGapWords, goodsWaitingWords, moreChecksWords, shortCodeWords, specificDutyWords } from "./goods-words";
 import { antiDumpingSaid } from "./regulation/antidumping";
+import { nationalSaid } from "./regulation/national";
 import { isFileBroker } from "./policy";
 import { dutyGap, isTariffCode } from "./tariff";
 import type { Shipment, State } from "./types";
@@ -29,6 +30,8 @@ export function dutyCard(st: State, s: Shipment, org: string, ws?: string, ready
       short: !isTariffCode(lines[i].hs) ? shortCodeWords(lines[i].hs) : undefined,
       specific: x.specific ? specificDutyWords(x.note, x) : undefined,
       antiDumping: x.antiDumping ? antiDumpingSaid(x.antiDumping) : undefined,
+      // Russia's own rate on the line (ПП РФ № 2240): applied, or owed without a certificate of origin
+      national: x.national ? { words: nationalSaid(x.national), applied: x.national.covered } : undefined,
     })),
     claim: unbacked > 0 ? { fails: claim!.state === "fail", words: claim!.state === "fail" ? claimWords(unbacked, claim!.problems) : claimWords(unbacked) } : undefined,
     gap: dutyOf(s) && gap !== undefined ? dutyGapWords(gap) : undefined,

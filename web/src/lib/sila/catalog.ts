@@ -619,6 +619,23 @@ export const RULES: Rule[] = [
   // one is asked once such an invoice is in, and comes off while unsent once a corrected one does, engine.ts reorigin)
   { id: "O-COO-INV", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { origin: "other", invoiceUncertified: true }, active: true, source: S.origin,
     note: b("The invoice doesn't give each line's origin: a certificate of origin from the chamber of commerce states it. Not needed once a corrected invoice does", "В инвойсе не указано происхождение каждой позиции: его указывает сертификат о происхождении торговой палаты. Не нужен, если исправленный инвойс это указывает") },
+  // Russia's own duty rates on certain goods of the unfriendly states' origin (ПП РФ № 2240, regulation/national.ts): on
+  // goods its list holds, of any other origin, the ЕТТ's rate holds only once the origin is confirmed, by a certificate
+  // under the Union's non-preferential rules (Решение Совета ЕЭК № 49); unknown or unconfirmed, the decree's rate
+  // applies (пп. 1.1, 1.2; QA CW-01, CW-02, RF-03). One certificate of origin answers this and O-COO-INV
+  { id: "O-COO-2240", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", active: true,
+    when: { trigger: { all: [{ national: "other" }, { not: { fta: true } }, { not: { preference: true } }, { not: { country: UNION_MEMBERS } }] } },
+    source: b("Government Decree No. 2240 of 7 December 2022, points 1.1, 1.2; EEC Council Decision No. 49 of 13 July 2018, non-preferential rules of origin",
+      "Постановление Правительства РФ от 07.12.2022 № 2240, пп. 1.1, 1.2; Правила определения происхождения товаров, ввозимых на таможенную территорию ЕАЭС (Решение Совета ЕЭК от 13.07.2018 № 49)"),
+    note: b("These goods are on the list of Russia's own duty rates for goods of the unfriendly states. Goods of another origin pay the Common Customs Tariff's rate only on a certificate of origin under the EAEU's non-preferential rules; without it, the decree's rate. For goods of the parallel-import list and of the decree's annex, a certificate under the procedure of the Chamber of Commerce and Industry of Russia will do",
+      "Товары включены в перечень ставок ввозных пошлин ПП РФ № 2240 для товаров недружественных государств. Для товаров иного происхождения ставка ЕТТ ЕАЭС применяется только при подтверждении происхождения сертификатом по непреференциальным правилам ЕАЭС, без него — ставка постановления. Для товаров из перечня параллельного импорта и приложения к постановлению достаточно сертификата, оформленного в порядке ТПП РФ") },
+  // (goods under a free trade agreement or the Union's preferences keep its rate on that certificate and a declaration of
+  // origin under Decision No. 49 together: п. 1.2, paras 5 and 6)
+  { id: "O-DOO-2240", layer: "origin", type: "COO", label: COO_FORM.declaration, owner: "exporter", due: "before_shipping", active: true,
+    when: { trigger: { all: [{ national: "other" }, { any: [{ fta: true }, { preference: true }] }] } },
+    source: b("Government Decree No. 2240 of 7 December 2022, point 1.2, paras 5 and 6", "Постановление Правительства РФ от 07.12.2022 № 2240, п. 1.2, абз. 5, 6"),
+    note: b("Beside the agreement's or the form A certificate: on goods the list of Russia's own duty rates holds, the agreement's or the preference's rate applies on both together",
+      "Вместе с сертификатом по соглашению или формы «А»: на товары из перечня ставок ПП РФ № 2240 ставка по соглашению или преференции применяется при подтверждении происхождения обоими документами") },
   // the tariff preference on goods of a developing or least developed country that the Commission's list covers
   // (Договор о ЕАЭС ст. 36): its proof is a certificate of origin on form A from the country's authorised body, or for a
   // consignment of no more than EUR 5,000 the exporter's declaration of origin (Решение Совета ЕЭК № 60, пп. 24, 32)

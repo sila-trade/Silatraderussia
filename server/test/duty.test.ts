@@ -3,6 +3,8 @@ import { dutyEstimate, dutyLine, lineOf, setRates, specificOf, specificQty } fro
 import type { Line } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { readFileSync } from "node:fs";
+import { nationalRate, nationalSaid } from "@core/regulation/national";
+import { meets } from "@core/regulation/trigger";
 
 // The duty Sila estimates on a goods line, as the ЕТТ ЕАЭС sets it: the ad valorem rate on the customs value, the specific
 // duty on the goods' quantity at the Bank of Russia's rate, or both as the ЕТТ combines them ("но не менее", "плюс",
@@ -74,5 +76,40 @@ describe("the ЕТТ's specific and combined duties", () => {
     if (!code) return;
     const full = dutyLine(line(code, { origin: "CN", netKg: 1000 }), RUB).rub, pref = dutyLine(line(code, { origin: "EG", netKg: 1000 }), RUB).rub;
     expect(pref).toBeCloseTo(full * 0.75, 2);
+  });
+});
+
+describe("Russia's own rates on goods of the unfriendly states (ПП РФ № 2240)", () => {
+  it("puts the decree's rate in place of the ЕТТ's on goods of an origin its row names; others pay the ЕТТ's on a certificate of origin", () => {
+    const on = { names: [], day: "2026-12-06" };
+    // wine of Italy: 25 %, but not less than 2 US dollars a litre, in place of the ЕТТ's 12.5 %
+    const wine = dutyLine(line("2204210600", { origin: "IT", value: 100_000, qty: 1000, unit: "l" }), RUB, false, on);
+    expect(wine).toMatchObject({ rate: 25, note: "но не менее 2 долларов США за 1 л", national: { covered: true } });
+    expect(wine.rub).toBe(2 * 90 * 1000);
+    // plywood of Germany: 50 %; of China, the ЕТТ's 9 %, its origin confirmed (п. 1.2), the decree's rate without it
+    expect(dutyLine(line("4412100001", { origin: "DE", value: 100_000 }), RUB, false, on)).toMatchObject({ rate: 50, rub: 50_000, national: { covered: true } });
+    const cn = dutyLine(line("4412100001", { origin: "CN", value: 100_000 }), RUB, false, on);
+    expect(cn).toMatchObject({ rate: 9, rub: 9_000, national: { covered: false, row: { rate: 50 } } });
+    expect(nationalSaid(cn.national!).ru).toBe("В перечне ПП РФ № 2240: ставка ЕТТ ЕАЭС — если происхождение подтверждает сертификат о происхождении товара; без него 50\u00a0%.");
+    // perfume: 35 % for the list's states, 20 % for France, the ЕТТ's for Hungary, Slovakia and Korea, which it excepts
+    expect(dutyLine(line("3303001000", { origin: "DE" }), RUB, false, on).rate).toBe(35);
+    expect(dutyLine(line("3303001000", { origin: "FR" }), RUB, false, on).rate).toBe(20);
+    expect(dutyLine(line("3303001000", { origin: "KR" }), RUB, false, on)).toMatchObject({ rate: 6.5, national: { covered: false } });
+    // bulldozers: 30 % on the United States' alone
+    expect(dutyLine(line("8429110010", { origin: "US" }), RUB, false, on).rate).toBe(30);
+    expect(dutyLine(line("8429110010", { origin: "DE" }), RUB, false, on)).toMatchObject({ rate: 5, national: { covered: false } });
+    // chocolate: 50 %, but not less than 3.7 euros a kilo, from the Baltic states; 0.6 euros a kilo from the others
+    expect(dutyLine(line("1806321000", { origin: "EE", value: 10_000, netKg: 1000 }), RUB, false, on)).toMatchObject({ rate: 50, rub: 3.7 * 100 * 1000 });
+    expect(dutyLine(line("1806321000", { origin: "DE", value: 10_000, netKg: 1000 }), RUB, false, on)).toMatchObject({ note: "0,6 евро за 1 кг", rub: 0.6 * 100 * 1000 });
+    // no origin known yet: the ЕТТ's estimate, the decree's rate owed until a certificate confirms one; after its term, none
+    expect(nationalRate("4412100001", undefined, "2026-12-06")).toMatchObject({ covered: false });
+    expect(nationalRate("4412100001", "DE", "2028-01-01")).toBeUndefined();
+    // the footnotes: sports weapons for the national teams left out on the Ministry of Sport's confirmation
+    expect(nationalSaid(nationalRate("9303300000", "US", "2026-12-06")!).ru).toContain("Минспортом России");
+    // the certificate of origin is asked on goods of another origin only (catalog O-COO-2240)
+    const ply = { code: "4412100001", agencies: [] };
+    expect(meets({ national: "other" }, ply, { origin: "CN", on: "2026-12-06" })).toBe(true);
+    expect(meets({ national: "other" }, ply, { origin: "DE", on: "2026-12-06" })).toBe(false);
+    expect(meets({ national: "covered" }, ply, { origin: "DE", on: "2026-12-06" })).toBe(true);
   });
 });

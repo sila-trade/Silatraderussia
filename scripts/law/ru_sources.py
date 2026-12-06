@@ -77,6 +77,8 @@ RU = [
     pravo("ru-uk-79-2022", "79", "28.02.2022", "decision", 2),
     pravo("ru-uk-81-2022", "81", "01.03.2022", "decision", 2),
     pravo("ru-rp-430-2022", "430-р", "05.03.2022", "decision", 1),
+    # (the duty rates on goods of the unfriendly states' origin, other than the ЕТТ's: tariff.ts nationalRate, QA CW-01)
+    pravo("ru-pp-2240-2022", "2240", "07.12.2022", "decision", 3),
     pravo("ru-rp-792-2018", "792-р", "28.04.2018", "decision", 1),
     pravo("ru-pp-860-2019", "860", "05.07.2019", "decision", 3),
     pravo("ru-pp-1956-2019", "1956", "31.12.2019", "decision", 3),

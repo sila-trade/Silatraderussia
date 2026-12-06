@@ -672,6 +672,20 @@
   ]
  },
  {
+  "id": "ru-pp-2240-2022",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "pravo",
+    "number": "2240",
+    "date": "07.12.2022",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "ru-rp-792-2018",
   "expect": 1,
   "sources": [

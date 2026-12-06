@@ -2971,6 +2971,11 @@ export const MESSAGES = {
   "entry.fileDeclaresWords.1": { en: "The file declares {code}{v2, select, yes {, {v}} other {}}. A different code here is flagged on the file.", ru: "В досье заявлен код {code}{v2, select, yes {, {v}} other {}}. Другой код здесь будет отмечен в досье как расхождение.", p: { code: "code", v: "text", v2: "key" }, moved: true },
 
   // ---------------------------------------------------------------- regulation/words.ts, as it says each
+  "national.covered": { en: "Government Decree No. 2240: {rate} on goods of this origin, in place of the Common Customs Tariff's rate, until {until}", ru: "ПП РФ № 2240: {rate} на товары этого происхождения вместо ставки ЕТТ ЕАЭС, по {until}", p: { rate: "text", until: "date" } },
+  "national.other": { en: "On the list of Government Decree No. 2240: the Common Customs Tariff's rate where {coo} confirms the origin; without it, {rate}", ru: "В перечне ПП РФ № 2240: ставка ЕТТ ЕАЭС — если происхождение подтверждает {coo}; без него {rate}", p: { rate: "text", coo: "docType" } },
+  "national.foot.3": { en: "It doesn't apply to sports weapons and gear for Russia's national teams, on the Ministry of Sport's confirmation of their purpose", ru: "Не применяется к спортивному оружию и принадлежностям для сборных команд Российской Федерации при подтверждении Минспортом России целевого назначения" },
+  "national.foot.4": { en: "It doesn't apply to children's and dietary food and medical mineral waters, on their certificate of state registration", ru: "Не применяется к продуктам детского и диетического питания, лечебно-столовым и лечебным минеральным водам при представлении свидетельства о государственной регистрации" },
+  "national.foot.5": { en: "It applies to the goods the decree names under the code, not to every good under it", ru: "Применяется к товарам, названным в постановлении под этим кодом, а не ко всем товарам с этим кодом" },
   "regulation.agencies.1": { en: "agency {n}", ru: "контролирующий орган {n}", p: { n: "code" } },
   "regulation.triggerText.1": { en: "Lines the tariff names {agencies} on", ru: "Позиции, по которым ТН ВЭД указывает: {agencies}", p: { agencies: "text" }, moved: true },
   "regulation.triggerText.2": { en: "from {from}", ru: "с {from}", p: { from: "date" } },
