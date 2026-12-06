@@ -3073,6 +3073,7 @@ export const MESSAGES = {
 
   // ---------------------------------------------------------------- sign-words.ts, more as it says each
   "sign.codeSentToWords.1": { en: "Sent to {to}, then not asked again for 15 minutes", ru: "Отправлено на {to}; повторно код не запрашивается 15 минут", p: { to: "code" }, moved: true },
+  "sign.mobileIdCodeWords.1": { en: "Open Goskey on your phone and confirm the code {code}.", ru: "Откройте Госключ на телефоне и подтвердите код {code}.", p: { code: "code" } },
   "sign.rulebookAcceptWords.1": { en: "Your signature also accepts Sila's eBL Rulebook (version {version}) for {same}, once.", ru: "Ваша подпись также означает принятие Правил электронного коносамента Sila (версия {version}) для компании {same} — однократно.", p: { version: "code", same: "code" }, moved: true },
   "sign.rulebookAcceptedWords.1": { en: "Version {version}, accepted for {same}", ru: "Версия {version}, принята для компании {same}", p: { version: "code", same: "code" }, moved: true },
 

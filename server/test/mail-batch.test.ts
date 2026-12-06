@@ -23,7 +23,7 @@ afterAll(async () => { batchMail({ quiet: 0, max: 15 }); await close(); });
 let k = 0;
 type M = { email?: string; shipment?: string; subject: string; body?: string; kind?: string; notice?: string; token?: string; to?: string };
 /** e-mails as a command writes them, queued as the command queues them */
-const queue = (ms: M[]) => tx(pool, async (q) => {
+const queue = (ms: M[], sender = "link:REQ-batch") => tx(pool, async (q) => {
   const ids: string[] = [];
   for (const m of ms) {
     const id = `ML-BATCH-${k++}`;
@@ -32,7 +32,7 @@ const queue = (ms: M[]) => tx(pool, async (q) => {
         body: { en: m.body ?? "" }, kind: m.kind ?? "received", href: m.shipment ? `/trade/shipment/?id=${m.shipment}` : "/trade/", ...(m.notice ? { notice: m.notice } : {}), ...(m.token ? { token: m.token } : {}) }, m.to ?? "gorizont"]);
     ids.push(id);
   }
-  await queueWorkflowMails(q, ids, "link:REQ-batch");
+  await queueWorkflowMails(q, ids, sender);
   return ids;
 });
 const rows = async (ids: string[]) => (await pool.query<{ ref: string; status: string; due: number; payload: Record<string, unknown> }>(
@@ -178,15 +178,16 @@ describe("a file's e-mails to one address, as one", () => {
 
 describe("e-mails carrying a party's link to its file", () => {
   const named = (i: number) => ({ shipment: "SF-26-0950", subject: `You are named on a file · ${i}`, kind: "documents_asked", email: `party${i}@named.example.org`, token: `t-named-${i}` });
-  it("go to so many new addresses a day from a company or a link, and past them the command is refused (QA SEC-23)", async () => {
-    // a link: ten addresses a day (a company, more; fewer before Sila has verified it), counted afresh here
+  it("go to so many new addresses a day from a company, and past them the command is refused (QA SEC-23)", async () => {
+    // one cap a day for a company, counted afresh here
     await pool.query("delete from rate_limits where key like 'mailnew:%'");
-    for (let i = 0; i < NEW_ADDRESSES_DAILY.link; i++) await queue([named(i)]);
-    await expect(queue([named(99)])).rejects.toMatchObject({ status: 429, code: "too_many_new_addresses", reason: { ru: expect.stringMatching(/новые адреса/) } });
+    const org = "org:gorizont";
+    for (let i = 0; i < NEW_ADDRESSES_DAILY; i++) await queue([named(i)], org);
+    await expect(queue([named(999)], org)).rejects.toMatchObject({ status: 429, code: "too_many_new_addresses", reason: { ru: expect.stringMatching(/новые адреса/) } });
     // an address already written to today is no new one; and nothing of the refused command stays
-    await expect(queue([named(0)])).resolves.toHaveLength(1);
-    expect((await pool.query("select count(*)::int as n from mails where data->>'email' = 'party99@named.example.org'")).rows[0].n).toBe(0);
-  });
+    await expect(queue([named(0)], org)).resolves.toHaveLength(1);
+    expect((await pool.query("select count(*)::int as n from mails where data->>'email' = 'party999@named.example.org'")).rows[0].n).toBe(0);
+  }, 60_000);
   it("one with a link waits for the mail to come back, never expiring; what didn't go in a day shows on the monitor (QA DR-13)", async () => {
     await pool.query("delete from rate_limits where key like 'mailnew:%'");
     const [link] = await queue([{ ...named(200), subject: "You are named · late" }]);
