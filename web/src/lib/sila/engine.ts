@@ -367,7 +367,7 @@ export function buildChecklist(s: Shipment, rules: Rule[] = RULES): ChecklistIte
 /** The item already asks the document `r` asks: the same type, but a certificate of origin on a form of its own (CT-3, form A:
  *  one per regime the file claims, CA-01) is another document from a certificate on another form. */
 const holds = (i: Pick<ChecklistItem, "type" | "label">, r: Pick<Rule, "type" | "label">) =>
-  i.type === r.type && (r.type !== "COO" || !r.label || i.label.en === r.label.en || i.label.en === DOC.COO.name.en);
+  i.type === r.type && (r.type === "OTHER" ? i.label.en === r.label?.en : r.type !== "COO" || !r.label || i.label.en === r.label.en || i.label.en === DOC.COO.name.en);
 /** A second certificate on the file takes its rule's id in its key, so the two stay apart. */
 const keyed = (items: Pick<ChecklistItem, "key">[], it: ChecklistItem): ChecklistItem => (items.some((i) => i.key === it.key) && it.rule ? { ...it, key: `${it.key}-${it.rule}` } : it);
 
@@ -641,14 +641,14 @@ export function retariff(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
   s.kinds = kindsOf(kw);
   const want = rules.filter((r) => aboutGoods(r) && ruleApplies(r, s, kw) && wanted(r, s));
   for (const r of want) {
-    const it = s.checklist.find((i) => i.rule === r.id) ?? s.checklist.find((i) => i.type === r.type);
+    const it = s.checklist.find((i) => i.rule === r.id) ?? s.checklist.find((i) => holds(i, r));
     if (it) {
       // the agencies may be named now that the codes are known
       const fresh = itemFor(r, s, kw);
       if (it.addedBy === "rules" && JSON.stringify(fresh.agencies ?? []) !== JSON.stringify(it.agencies ?? [])) { it.agencies = fresh.agencies; it.label = fresh.label; }
       continue;
     }
-    const add = itemFor(r, s, kw);
+    const add = keyed(s.checklist, itemFor(r, s, kw));
     s.checklist.push(add);
     out.added.push(add);
   }
@@ -867,7 +867,7 @@ export function recarry(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment
   const drop = (i: ChecklistItem) => i.addedBy === "rules" && !!i.layer && layers.includes(i.layer) && i.state === "to_submit" && !i.doc && !want.some((r) => r.id === i.rule);
   out.dropped = s.checklist.filter(drop);
   if (out.dropped.length) s.checklist = s.checklist.filter((i) => !drop(i));
-  for (const r of want) if (!s.checklist.some((i) => i.rule === r.id || i.type === r.type)) { const it = itemFor(r, s); s.checklist.push(it); out.added.push(it); }
+  for (const r of want) if (!s.checklist.some((i) => i.rule === r.id || holds(i, r))) { const it = keyed(s.checklist, itemFor(r, s)); s.checklist.push(it); out.added.push(it); }
   for (const i of s.checklist) {
     const r = !i.doc && i.addedBy === "rules" ? want.find((x) => x.id === i.rule) : undefined;
     if (r) i.label = itemFor(r, s).label;
@@ -2553,7 +2553,8 @@ export type OriginProof = { key: string; need: Bi; state: "ok" | "missing" | "op
  */
 export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // (of an invoice shipped in parts, the part this file carries)
-  const inv = docOf(st, s, "INV"), coo = docOf(st, s, "COO"), shippedLines = inv?.lines ? shippedInvoice(st, s)?.lines ?? [] : undefined;
+  const inv = docOf(st, s, "INV"), shippedLines = inv?.lines ? shippedInvoice(st, s)?.lines ?? [] : undefined;
+  let coo = docOf(st, s, "COO");
   // the day the goods are declared (the day they arrive, until then): an agreement's rates apply from their own day
   const by = declaredOn(s);
   // the goods a preference can reach: under the free trade agreement with the country they are of, where its rate on
@@ -2568,6 +2569,8 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   const country = (claimed.find((l) => l.origin === s.origin.country) ?? claimed[0]).origin, group = originGroup(country) as PrefGroup;
   const deal = claimed.some((l) => l.origin === country && dealOf(l)) ? ftaWith(country) : undefined;
   const lines = claimed.filter((l) => l.origin === country && !!dealOf(l) === !!deal);
+  // (a file claiming both regimes holds a certificate for each: the claim reads the one on the form of the regime it checks, CA-01)
+  coo = s.checklist.filter((i) => i.type === "COO" && !!i.doc && !i.question).map((i) => st.docs[i.doc!]).find((d) => d && (deal ? d.form === "agreement" : d.form === "a") || d?.form === "declaration") ?? coo;
   const cur = { currency: inv?.lines ? invoiceCurrency(st, s) : s.currency };
   // each line's stake: what the preference takes off its duty (the whole of it on a least developed country's goods)
   const rateOf = stakeRate(st, s);
@@ -2649,7 +2652,8 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   const via = s.origin.from && s.origin.from !== country ? s.origin.from : undefined;
   proofs.push({ key: "direct", cite: proof ? proof.cite.direct : pref("A1-23", "A1-24", "A1-26"),
     need: renderBi(msg("origin.directNeed", { at: { text: at } })),
-    ...(via ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(via) } })) } : { state: "ok" as const }) });
+    ...(via ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(via) } })) }
+      : { state: "ok" as const }) });
   const bad = proofs.filter((p) => p.state === "fails"), unsure = proofs.filter((p) => p.state === "open" || (p.state === "missing" && p.key !== "form"));
   const said = (p: OriginProof): Bi => (p.detail ? fragment(msg("check.place.same", { doc: { text: p.need, noun: true }, here: { text: p.detail } })) : p.need);
   // what the preference gives: the agreement's rates, or the system of preferences' share of the ЕТТ's

@@ -2823,6 +2823,15 @@
    ]
   },
   {
+   "en": "Documents of direct delivery: route, transshipment, through transport document submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
+   ]
+  },
+  {
    "en": "{name} sent you the documents of direct delivery: route, transshipment, through transport document · {file}",
    "to": [
     "broker"

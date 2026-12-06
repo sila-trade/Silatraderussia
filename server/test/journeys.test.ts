@@ -12,7 +12,7 @@ import { EBL_RULEBOOK_VERSION } from "@core/parties";
 import { entryKind } from "@core/catalog";
 import { extrasFor } from "@core/library";
 import { kindOf } from "@core/entry-rules";
-import { askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
+import { deviceQuestions, askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
 import { fileMeets, REQUIREMENTS } from "@core/regulation";
 import { DEVICE_ROW, FX_CBR, lineOf, setRates, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { agenciesAct, clock, resetEnv, setEnv, withEnv } from "@core/env";
@@ -3428,6 +3428,8 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (p === "bulk" && file().bulk) turned = true;
   if (p === "multimodal" && file().multimodal) turned = true;
   if (p === "opened-arrived" || p === "opened-shipped") { askedAtOnce(); turned = !!file().shippedAtOpening; }
+  // (the importer says each device-coded line is a medical device, as the registration walks need, RG-08)
+  for (const x of deviceQuestions(st, file())) COMMANDS.setDevice(st, actor(by), id, x.hs, true);
   handsOver();
   if (setup.broker === "signed") COMMANDS.chooseBroker(st, actor("gorizont"), id, "tpartner", setup.share);
   log.push(`# ${name}`, `checklist: ${file().checklist.map((i) => `${i.type}(${nm(i.owner)})`).join(", ")}`);

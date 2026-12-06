@@ -430,6 +430,8 @@ describe("the documents that make a file ready reach the broker in one notice, t
     send(id, "IMPPERMIT", { number: "RSN-ВП-26-30518", validUntil: "2026-12-31" });
     // (and its declaration of conformity for the beef, which ТР ТС 034/2013's list asks: Решение Коллегии ЕЭК № 140/2022)
     send(id, "DOCONF", { number: "ЕАЭС N RU Д-BD.РА01.В.10234/26" });
+    // (and the documents of direct delivery the tariff preference asks, CA-03)
+    send(id, "OTHER", { number: "TD-26-0412" });
     const before = new Set(st.notices);
     const plan = releasePlan(st, file(id))!;
     COMMANDS.releaseDocuments(st, imp, id, plan.to, plan.docs);

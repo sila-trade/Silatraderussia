@@ -210,11 +210,15 @@ describe("goods paid on a proforma with no invoice of their own", () => {
     COMMANDS.setProformaServes(st, imp, id, true);
     expect(item(id, "PROFORMA")).toBeUndefined();
     expect(item(id, "INV")?.label.en).toBe("Proforma invoice");
+    expect(asked(id, "ningbo")).toContain(keyOf(id, "INV"));
     expect(refusal(() => COMMANDS.setProformaServes(st, imp, id, true))).toBe("already_said");
     COMMANDS.setProformaServes(st, imp, id, false);
     expect(item(id, "PROFORMA")).toBeDefined();
     expect(item(id, "INV")?.label.en).toBe("Commercial invoice");
-    expect(refusal(() => COMMANDS.setProformaServes(st, imp, open({ payment: "lc" }), true))).toBe("not_now");
+    for (const payment of ["lc", "advance"] as const) expect(refusal(() => COMMANDS.setProformaServes(st, imp, open({ payment }), true))).toBe("not_now");
+    const cad = open({ payment: "cad" });
+    COMMANDS.setProformaServes(st, imp, cad, true);
+    expect([item(cad, "PROFORMA"), proformaPending(file(cad))]).toEqual([undefined, false]);
   });
 });
 
