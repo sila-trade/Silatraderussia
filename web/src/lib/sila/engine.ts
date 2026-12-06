@@ -360,9 +360,16 @@ export function buildChecklist(s: Shipment, rules: Rule[] = RULES): ChecklistIte
   const kw = tariffLines(s.lines, s.unlisted);
   // one item per document: the first rule that asks it names it (two requirements answered by one certificate of analysis, say)
   const out: ChecklistItem[] = [];
-  for (const r of rules) if (ruleApplies(r, s, kw) && wanted(r, s) && !out.some((i) => i.type === r.type)) out.push(itemFor(r, s, kw));
+  for (const r of rules) if (ruleApplies(r, s, kw) && wanted(r, s) && !out.some((i) => holds(i, r))) out.push(keyed(out, itemFor(r, s, kw)));
   return out;
 }
+
+/** The item already asks the document `r` asks: the same type, but a certificate of origin on a form of its own (CT-3, form A:
+ *  one per regime the file claims, CA-01) is another document from a certificate on another form. */
+const holds = (i: Pick<ChecklistItem, "type" | "label">, r: Pick<Rule, "type" | "label">) =>
+  i.type === r.type && (r.type !== "COO" || !r.label || i.label.en === r.label.en || i.label.en === DOC.COO.name.en);
+/** A second certificate on the file takes its rule's id in its key, so the two stay apart. */
+const keyed = (items: Pick<ChecklistItem, "key">[], it: ChecklistItem): ChecklistItem => (items.some((i) => i.key === it.key) && it.rule ? { ...it, key: `${it.key}-${it.rule}` } : it);
 
 const REQUIREMENT = new Map(REQUIREMENTS.map((q) => [q.id, q]));
 
@@ -809,12 +816,12 @@ export function reorigin(st: Pick<State, "docs" | "rules" | "posts">, s: Shipmen
   // certificate comes off while unsent, and back once the invoice is over it; QA DOP-06)
   const cc = s.origin.country, ftaRule = cc && FTA_PROOF[cc]?.none ? rules.find((x) => x.id === `O-COO-${cc}`) : undefined;
   if (ftaRule) {
-    const it = s.checklist.find((i) => i.type === "COO" && !i.part && !i.question && !isAsk(i));
+    const it = s.checklist.find((i) => i.type === "COO" && !i.part && !i.question && !isAsk(i) && holds(i, ftaRule));
     if (it && it.rule === ftaRule.id && it.addedBy === "rules" && it.state === "to_submit" && !it.doc && !it.held && noProofNeeded(st, s, cc!)) {
       s.checklist = s.checklist.filter((i) => i !== it);
       out.under.push(it);
     } else if (!it && !noProofNeeded(st, s, cc!) && ruleApplies(ftaRule, s) && wanted(ftaRule, s)) {
-      const add = itemFor(ftaRule, s);
+      const add = keyed(s.checklist, itemFor(ftaRule, s));
       s.checklist.push(add);
       out.over.push(add);
     }
@@ -887,14 +894,14 @@ export function rerule(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment,
   const was = asks(before), now = asks(after);
   const text = (r: Rule) => { const { active: _, ...x } = r; return canonRule(x); };
   // one item per document: the first rule that asks it names it, as when the file was opened
-  for (const r of now.values()) if (!was.has(r.id) && !s.checklist.some((i) => i.type === r.type)) { const it = itemFor(r, s, kw); s.checklist.push(it); out.added.push(it); }
+  for (const r of now.values()) if (!was.has(r.id) && !s.checklist.some((i) => holds(i, r))) { const it = keyed(s.checklist, itemFor(r, s, kw)); s.checklist.push(it); out.added.push(it); }
   // an item whose own rule changed, was turned off or retired, while its document isn't in
   const prior = new Map(before.map((r) => [r.id, r])), later = new Map(after.map((r) => [r.id, r]));
   const moved = (id: string) => { const x = prior.get(id), y = later.get(id); return (!!x || !!y) && (!x || !y || x.active !== y.active || text(x) !== text(y)); };
   for (const it of [...s.checklist]) {
     if (it.addedBy !== "rules" || !it.rule || it.state !== "to_submit" || it.doc || !moved(it.rule)) continue;
     // another rule still asking the same document keeps it, under its own name
-    const next = now.get(it.rule) ?? [...now.values()].find((r) => r.type === it.type);
+    const next = now.get(it.rule) ?? [...now.values()].find((r) => holds(it, r));
     if (!next) { s.checklist = s.checklist.filter((i) => i !== it); out.dropped.push(it); continue; }
     const fresh = itemFor(next, s, kw), had = { ...it };
     Object.assign(it, { rule: fresh.rule, layer: fresh.layer, label: fresh.label, owner: fresh.owner, due: fresh.due, ...(fresh.due !== it.due ? { dueAt: notBefore(fresh.dueAt, it.owedSince) } : {}), agencies: fresh.agencies });

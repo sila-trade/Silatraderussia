@@ -618,6 +618,15 @@ export const RULES: Rule[] = [
       "Договор о ЕАЭС, ст. 36; Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 24, 32, 65"),
     note: b("For the tariff preference: 75% of the Common Customs Tariff's rate on goods of a developing country, none on goods of a least developed one, on the goods the Commission lists. For a consignment of no more than EUR 5,000, the exporter's declaration of origin on the invoice will do",
       "Для тарифной преференции: 75% ставки ЕТТ ЕАЭС на товары из развивающейся страны, 0% — из наименее развитой, по товарам из перечня Комиссии. Для партии стоимостью не более 5 000 евро достаточно декларации о происхождении товара в инвойсе") },
+  // the tariff preference goes only to goods that came directly: through a third country only for a reason of geography,
+  // transport, technique or economy, the goods under customs control there, proved by the through transport document or a
+  // third country's customs document (Решение Совета ЕЭК № 60, пп. 22, 24, 26, 28); asked of the forwarder whenever a
+  // preference is claimed, the route being the document's to show (QA CA-03)
+  { id: "O-DIRECT", layer: "origin", type: "OTHER", label: b("Documents of direct delivery: route, transshipment, through transport document", "Документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ"),
+    owner: "freight", due: "before_declaration", when: { trigger: { preference: true } }, active: true,
+    source: b("EEC Council Decision No. 60 of 14 June 2018, rules of origin for goods of developing and least developed countries, paras 22, 24, 26, 28", "Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 22, 24, 26, 28"),
+    note: b("For the tariff preference the goods must have come directly. Through third countries they may pass only for geographical, transport, technical or economic reasons, under customs control there, not traded or processed: the through transport document naming the route and transshipments, or a third country's customs document. Without them the preference is not granted",
+      "Для тарифной преференции товар должен быть ввезен напрямую. Через третьи страны он может следовать только по географическим, транспортным, техническим или экономическим причинам, под таможенным контролем, без торговли и обработки: сквозной транспортный документ с маршрутом и перегрузками либо документ таможенного органа третьей страны. Без них преференции не предоставляются") },
   // a free trade agreement's certificate of origin, for goods of the partner's origin the decision on its rates sets below
   // the ЕТТ's (tariff.ts ftaOn; regulation/requirements.ts origin-fta-…, the agreement's rules of origin, regulation/fta.ts)
   { id: "O-COO-VN", layer: "origin", type: "COO", label: b("Certificate of origin, form EAV", "Сертификат о происхождении товара формы EAV"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["VN"] }] } }, law: ["origin-fta-vn"], active: true,

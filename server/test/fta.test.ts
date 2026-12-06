@@ -181,6 +181,20 @@ describe("the trigger and the checklist", () => {
     expect(item(open("IR", "0201100001"), "COO")?.rule).toBe("O-COO-A");
     expect(item(open("CN", "0207141001"), "COO")).toBeUndefined();
   });
+
+  it("asks one certificate per regime the file claims: СТ-3 for the dates the agreement prefers, form A for the beef the system of preferences does (CA-01)", () => {
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["0804100000", "0201100001"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+    const coos = file(id).checklist.filter((i) => i.type === "COO");
+    expect(coos.map((i) => i.rule).sort()).toEqual(["O-COO-A", "O-COO-IR"]);
+    expect(new Set(coos.map((i) => i.key)).size).toBe(2);
+  });
+
+  it("asks the documents of direct delivery only where a preference is claimed (CA-03)", () => {
+    expect(item(open("IR", "0201100001"), "OTHER")?.rule).toBe("O-DIRECT");
+    expect(item(open("VN", "0207141001"), "OTHER")).toBeUndefined();
+    expect(item(open("CN", "0207141001"), "OTHER")).toBeUndefined();
+  });
 });
 
 describe("what an agreement takes off only on a further document (its decision's conditions, the lists' tariff quotas)", () => {
