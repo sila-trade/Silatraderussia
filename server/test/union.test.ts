@@ -7,6 +7,9 @@ import { customsCardWords } from "@core/file-words";
 import { isClosed, runChecks } from "@core/engine";
 import { stepsOf } from "@core/process";
 import { planFor } from "@core/plan";
+import { ownFilePage } from "@core/own-page";
+import { pageOpens } from "@core/page-opens";
+import { journeySteps } from "@core/journey";
 import { viewFor } from "@core/view";
 import { vatRateOn } from "@core/payments";
 import { resetEnv, setEnv } from "@core/env";
@@ -86,6 +89,22 @@ describe("goods of the Union from another member state", () => {
     expect(said).toMatch(/tax authority/);
     expect(said).toMatch(/20th of the month/);
     expect(factsCard(st, file(id), "gorizont", imp).duty?.en).toBe(said);
+  });
+
+  it("show on its screens no declaration and no customs switch, and end with the indirect taxes", () => {
+    const id = open("KZ"), blocks = (i: string) => ownFilePage(st, file(i), "gorizont", imp, undefined, Date.parse(AT), "trade").customs;
+    expect(blocks(id).find((b) => b.id === "the declaration")?.shown).toBe(false);
+    expect(pageOpens(st, file(id), "gorizont", imp).some((b) => b.id === "the customs card")).toBe(false);
+    const bar = () => journeySteps(st, file(id), Date.parse(AT)).at(-1)!;
+    expect(bar().label.en).toBe("Indirect taxes");
+    expect(bar().done).toBe(false);
+    send(id, "TAXAPP", { number: "1", date: "2026-10-01" });
+    expect(bar().done).toBe(true);
+    // (foreign goods keep all three)
+    const de = open("DE", "KZ");
+    expect(blocks(de).find((b) => b.id === "the declaration")?.shown).toBe(true);
+    expect(pageOpens(st, file(de), "gorizont", imp).some((b) => b.id === "the customs card")).toBe(true);
+    expect(journeySteps(st, file(de), Date.parse(AT)).at(-1)!.label.en).toBe("Declaration");
   });
 
   it("are done once the заявление is in", () => {

@@ -13,7 +13,7 @@ import { pageOpens } from "./page-opens";
 import { canReturnOriginals, canShare, type Actor } from "./policy";
 import type { Shipment, State } from "./types";
 import { govShare, seesGovSide } from "./view";
-import { customsQuestions, sharedWithCustoms } from "./engine";
+import { customsQuestions, sharedWithCustoms, withinUnion } from "./engine";
 import { isCancelled } from "./stage";
 import { wentAheadBlock } from "./went-ahead";
 import { readOtherwiseBlock } from "./form-reading";
@@ -71,7 +71,8 @@ export function ownFilePage(st: State, s: Shipment, org: string, a: Actor, lead?
   const gov = seesGovSide(st, s, org);
   const customs: PageBlock[] = gov ? [
     card("goods and duty", true, dutyCard(st, s, org, side)),
-    card("the declaration", true, declarationCard(st, s)),
+    // (goods of the Union are declared to no customs: no declaration card, no customs switch)
+    card("the declaration", !withinUnion(s), withinUnion(s) ? undefined : declarationCard(st, s)),
     card("customs", true, customsCardWords(st, s, { canShare: mayShare, share: mayShare && !sharedWithCustoms(s) ? govShare(st, s, org) : undefined, now })),
     card("the agencies", true),
     (() => { const m = endingCard(st, s, now); return card("how the file ends", !!m, m); })(),

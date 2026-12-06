@@ -1478,7 +1478,7 @@ export type State = {
   /** what the regulation watcher found at the government sources Sila's rules rest on, for Sila's reviewer (ADR 0016) */
   regChanges?: RegChange[];
   /** the sources the watcher reads and how each stood at its last check (the real product, Sila's own view) */
-  regulation?: { every: number; sources: RegSource[] };
+  regulation?: { every: number; sources: RegSource[]; /** the free trade regimes whose cited act the corpus read after the regime was last checked (server/src/regulation/sources.ts staleRegimes) */ stale?: { regime: string; law: string; read: string; revised: string }[] };
   /** the company this state was made for by the view (view.ts viewFor): what the view works out from what it then leaves
    * out (which documents went to a bank, whether the bank still holds them) is said once, where it was worked out */
   viewedFor?: string;

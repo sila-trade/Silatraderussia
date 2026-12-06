@@ -37,7 +37,7 @@ import { EmailLine } from "./change-email";
 import { PartyModal } from "./party";
 import { DocIcon, Journey, OrgLine, Parties, RouteLine, StageBadge,  useNow, useSay, useTx } from "./bits";
 import { WentAheadCard } from "./went-ahead";
-import { addDays, customsDeclined, customsQuestions, customsReview, DAY, declarationOf, docOf, hasArrived, houseBillExpected, inParts, isOpen, partDocs, partnersOf, sharedWithCustoms, shipped } from "@/lib/sila/engine";
+import { addDays, customsDeclined, customsQuestions, customsReview, DAY, declarationOf, docOf, hasArrived, houseBillExpected, inParts, isOpen, partDocs, partnersOf, sharedWithCustoms, shipped, withinUnion } from "@/lib/sila/engine";
 import { approvalsOf, lineOf, tariffLines, tariffReady, isTariffCode } from "@/lib/sila/tariff";
 import { dotted, GoodsPicker, useTariff } from "./tariff-codes";
 import { BankSetCard } from "./bank-set";
@@ -183,7 +183,7 @@ export function CustomsCard({ s, me, card }: { s: Shipment; me: Me; card?: unkno
 export function CustomsSwitch({ s, me }: { s: Shipment; me: Me }) {
   const say = useSay(), w = customsSwitchWords(me.st, s, me.org.id), pending = w.pending;
   const [asking, setAsking] = useState(false);
-  if (!mayShare(me.st, me.actor, s)) return null;
+  if (!mayShare(me.st, me.actor, s) || withinUnion(s)) return null;
   const turnOn = () => {
     const share = govShare(me.st, s, me.org.id);
     if (!share.docs.length) { setShared(me.actor, s.id, true); return; }
@@ -616,7 +616,7 @@ function BrokerModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => v
 
 /** Correcting what was entered when the file was opened. A party who already sent something stays. */
 /** One of the invoice's goods lines and the line of the ТН ВЭД it is classified in, changed by picking another. */
-function LineCode({ desc, code, onChange }: { desc: string; code: string; onChange: (code: string) => void }) {
+function LineCode({ desc, code, onChange, union }: { desc: string; code: string; onChange: (code: string) => void; union?: boolean }) {
   const say = useSay();
   const [open, setOpen] = useState(false);
   return (
@@ -625,7 +625,7 @@ function LineCode({ desc, code, onChange }: { desc: string; code: string; onChan
         <span className="min-w-0 flex-1"><span className="font-medium">{desc}</span> <span className="ltr font-mono text-[12.5px] text-muted">{dotted(code)}</span></span>
         <button type="button" onClick={() => setOpen(!open)} className="text-[12.5px] font-medium text-accent-text hover:underline">{open ? say(FILE_UI.done) : say(FILE_UI.change)}</button>
       </div>
-      {open && <div className="mt-2"><GoodsPicker codes={[code]} onChange={(codes) => { const next = codes.find((x) => x !== code); if (next) { onChange(next); setOpen(false); } }} label={say(FILE_UI.itsLineInTnved)} /></div>}
+      {open && <div className="mt-2"><GoodsPicker union={union} codes={[code]} onChange={(codes) => { const next = codes.find((x) => x !== code); if (next) { onChange(next); setOpen(false); } }} label={say(FILE_UI.itsLineInTnved)} /></div>}
     </div>
   );
 }
@@ -737,9 +737,9 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
         {fromInvoice
           ? <div className="space-y-2">
               <p className="text-[13px] text-muted">{say(FILE_UI.theGoodsAsTheSupplier)}</p>
-              {s.lines.map((l, i) => <LineCode key={i} desc={L(l.desc)} code={f.codes[i]} onChange={(code) => setF({ ...f, codes: f.codes.map((x, j) => (j === i ? code : x)) })} />)}
+              {s.lines.map((l, i) => <LineCode key={i} union={withinUnion(s)} desc={L(l.desc)} code={f.codes[i]} onChange={(code) => setF({ ...f, codes: f.codes.map((x, j) => (j === i ? code : x)) })} />)}
             </div>
-          : <GoodsPicker codes={f.codes} onChange={(codes) => setF({ ...f, codes })} label={say(FILE_UI.addGoods)} />}
+          : <GoodsPicker union={withinUnion(s)} codes={f.codes} onChange={(codes) => setF({ ...f, codes })} label={say(FILE_UI.addGoods)} />}
         {!codesOnly && <>
         <div className="grid gap-4 sm:grid-cols-2">
           {/* (FAS, FOB, CFR and CIF by sea only, Incoterms 2020) */}
@@ -750,7 +750,7 @@ function DetailsModal({ s, me, onClose, only }: { s: Shipment; me: Me; onClose: 
           {sel("cd-origin", say(FILE_UI.countryOfOrigin), origin, setOrigin, countriesBy(L).map(([k, v]) => ({ v: k, l: L(v) })))}
           {sel("cd-mode", say(FILE_UI.howTheGoodsTravel), way.mode, (v) => setWay({ mode: v as Mode, post: v === s.mode ? s.post : firstPost(v as Mode), bulk: false, multimodal: false }), MODES.map((m) => ({ v: m, l: L(MODE[m]) })), wayFixed ?? modeFixed)}
           {/* (by road, the border the goods come in at from where they leave: none other is offered, as Sila holds it) */}
-          {sel("cd-post", say(FILE_UI.arrivesAt), way.post, (v) => setWay({ ...way, post: v }), Object.entries(POSTS).filter(([, p]) => p.mode === way.mode && fromHere(p)).map(([k, p]) => ({ v: k, l: L(p.name) })), wayFixed)}
+          {!withinUnion(s) && sel("cd-post", say(FILE_UI.arrivesAt), way.post, (v) => setWay({ ...way, post: v }), [...(way.post ? [] : [{ v: "", l: "—" }]), ...Object.entries(POSTS).filter(([, p]) => p.mode === way.mode && fromHere(p)).map(([k, p]) => ({ v: k, l: L(p.name) }))], wayFixed)}
           {way.mode === "sea" && (bill || "paper") === "paper" && sel("cd-bulk", say(FILE_UI.cargo), way.bulk ? "bulk" : "containers", (v) => setWay({ ...way, bulk: v === "bulk" }), [{ v: "containers", l: say(FILE_UI.inContainers) }, { v: "bulk", l: say(BULK_CARGO) }], wayFixed)}
           {multimodalTo(way.mode, way.post) && sel("cd-multimodal", say(FILE_UI.transportDocument), way.multimodal ? "fbl" : "cmr", (v) => setWay({ ...way, multimodal: v === "fbl" }), [{ v: "cmr", l: say(way.mode === "rail" ? DOC.CIM.name : DOC.CMR.name) }, { v: "fbl", l: say(FILE_UI.multimodalBillOfLadingFrom) }], wayFixed)}
           {way.mode === "sea" && sel("cd-bill", say(FILE_UI.transportDocument), bill, (v) => setBill(v as BlKind), [...(s.billKind ? [] : [{ v: "", l: "—" }]), ...billChoices(s.billKind).map((k) => ({ v: k.k, l: L(k.name) }))], billFixed ? say(FILE_UI.itSInTheFile) : undefined)}

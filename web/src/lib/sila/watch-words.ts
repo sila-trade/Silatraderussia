@@ -20,6 +20,8 @@ export function readEveryWords(hours: number): Bi {
     : b(`every ${hours} hours`, `раз в ${hours} ч`);
   return renderBi(msg("watch.readEveryWords.1", { every: { text: every } }));
 }
+/** A free trade regime whose cited act the corpus read after the regime was last checked (CW-10). */
+export const staleRegimeWords = (r: { regime: string; law: string; read: string; revised: string }): Bi => fragment(msg("watch.staleRegimeWords.1", { regime: { code: r.regime }, law: { code: r.law }, read: { code: r.read }, revised: { code: r.revised } }));
 /** What a read found: the sources that changed, and those that couldn't be read. */
 export const readFoundWords = (changed: number, failed: number): Bi => {
   const c = changed ? fragment(msg("watch.readFoundWords.1", { changed: { code: `${changed}` } })) : b("Nothing changed", "Изменений нет");

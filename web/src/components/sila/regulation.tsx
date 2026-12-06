@@ -12,7 +12,7 @@ import { decideRegChange } from "@/lib/sila/store";
 import { canReviewRegulation } from "@/lib/sila/policy";
 import type { RegChange, State } from "@/lib/sila/types";
 import { approveReading, BanFormFor, ImpactOf, LiftForm, ReadingOf } from "./circulars";
-import { changeDecidedWords, linesChangedWords, moreAtSourceWords, readEveryWords, readFoundWords } from "@/lib/sila/watch-words";
+import { changeDecidedWords, linesChangedWords, moreAtSourceWords, readEveryWords, readFoundWords, staleRegimeWords } from "@/lib/sila/watch-words";
 import { L_REGULATION_UI } from "@/lib/sila/library-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { listIn } from "@/lib/i18n";
@@ -140,6 +140,12 @@ export function RegSources({ st }: { st: State }) {
           ))}
         </ul>
       </Card>
+      {!!r?.stale?.length && (
+        <Card>
+          <CardHeader title={say(L_REGULATION_UI.regimesToRecheck)} count={r.stale.length} />
+          <ul className="divide-y divide-line">{r.stale.map((x) => <li key={`${x.regime}-${x.law}`} className="px-5 py-3 text-[12.5px]">{say(staleRegimeWords(x))}</li>)}</ul>
+        </Card>
+      )}
       {!!decided.length && (
         <Card>
           <CardHeader title={say(L_REGULATION_UI.reviewed)} count={decided.length} />

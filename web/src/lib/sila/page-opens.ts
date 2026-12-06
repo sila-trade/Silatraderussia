@@ -5,7 +5,7 @@ import { titleNextNow } from "./bank";
 import { bankRole, CUSTOMS, seesDoc } from "./view";
 import { nowIso } from "./env";
 import { billIssuer, draftBill, eblOf, guaranteeLine, holdsActiveEbl, isEbl, originalsLine } from "./bills";
-import { fileParties, hasArrived, isOpen, owedBy } from "./engine";
+import { fileParties, hasArrived, isOpen, owedBy, withinUnion } from "./engine";
 import { askedByWords, askedItemLine, askedWords, cameInWords, forwarderSendsLine, originalsCardWords, requestedLine, declineAskedWords, linkClosedWords, linkHeadWords } from "./link-words";
 import { laterWords, notYet, usuallyWords } from "./item-words";
 import { brokerLineWords, closeWords, customsSwitchWords, overviewWords } from "./file-words";
@@ -129,7 +129,7 @@ export function pageOpens(st: State, s: Shipment, org: string, a: Actor): PageBl
   // the importer's (and its broker's) view of the file (file-view.tsx): the customs card's switch, the overview, the
   // broker, closing the file (its cards, the originals sent back among them, in its page model: own-page.ts)
   if (onImporterSide(s, org)) {
-    if (canShare(st, a, s)) add("the customs card", customsSwitchWords(st, s, org));
+    if (canShare(st, a, s) && !withinUnion(s)) add("the customs card", customsSwitchWords(st, s, org));
     add("the overview", overviewWords(st, s));
     if (org === s.importer && !s.broker) add("the overview", brokerLineWords(st, s, brokerAsked(st, s)));
     if (canAmend(st, s, a)) add("closing the file", closeWords(st, s, a));

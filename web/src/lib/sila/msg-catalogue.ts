@@ -2636,6 +2636,7 @@ export const MESSAGES = {
   "watch.readEveryWords.1": { en: "Read {every}", ru: "Читаются {every}", p: { every: "text" }, moved: true },
   "watch.readFoundWords.1": { en: "{changed} changed", ru: "Изменено: {changed}", p: { changed: "code" }, moved: true },
   "watch.readFoundWords.2": { en: "{c} · {failed} couldn't be read", ru: "{c} · не удалось прочитать: {failed}", p: { c: "text", failed: "code" }, moved: true },
+  "watch.staleRegimeWords.1": { en: "{regime}: the corpus read {law} on {read}, after the regime was last checked ({revised})", ru: "{regime}: перечень {law} прочитан {read}, после последней проверки режима ({revised})", p: { regime: "code", law: "code", read: "code", revised: "code" } },
   "watch.changeDecidedWords.1": { en: "ban recorded: {note}", ru: "запрет внесен: {note}", p: { note: "code" }, moved: true },
   "watch.couldntReadWords.1": { en: "Sila couldn't read {fields}: give them before you record it.", ru: "Sila не удалось прочитать: {fields}. Укажите эти сведения, прежде чем вносить запись.", p: { fields: "text" }, moved: true },
   "watch.removeCountryWords.1": { en: "Remove {country}", ru: "Удалить {country}", p: { country: "text" }, moved: true },
