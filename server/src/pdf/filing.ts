@@ -2,6 +2,9 @@ import { PDFDocument } from "pdf-lib";
 import { COUNTRY, docNamed, MODE, POSTS } from "@core/catalog";
 import { declarationOf, docOf, goodsLines, shippedInvoice } from "@core/engine";
 import { consignments, declItems, itemQuantity, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffUnitWord, type DeclItem } from "@core/filing";
+import { DECLARATION_UI } from "@core/broker-ui";
+import { dts1 } from "@core/dts";
+import { itemBoxes } from "@core/item-boxes";
 import { HOME } from "@core/home";
 import type { Org, Shipment, State } from "@core/types";
 import { fmtNum } from "../../../web/src/lib/format";
@@ -107,6 +110,33 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
     { t: num(packed.total.netKg), x: ic[6].x, w: ic[6].w, font: f.b },
     { t: num(packed.total.grossKg), x: ic[7].x, w: ic[7].w, font: f.b }, { t: num(shipped?.total ?? 0), x: ic[8].x, w: ic[8].w, font: f.b },
     { t: num(est.rub), x: ic[10].x, w: ic[10].w, font: f.b }], 8);
+  // the declaration of customs value by item, the broker's page's table turned to fit a page (items down, boxes across):
+  // none where the file isn't valued by the first method (DT-09)
+  const dts = dts1(st, s);
+  if (dts) {
+    v.space(10);
+    v.keep(80);
+    v.text(say(DECLARATION_UI.dts1), { size: 12, font: f.b, gap: 2 });
+    v.text(say(DECLARATION_UI.dts1Sub), { size: 8, color: MUTED, gap: 4 });
+    const dc = [{ x: M, w: 18 }, { x: M + 20, w: 64 }, ...[0, 1, 2, 3, 4, 5, 6].map((k) => ({ x: M + 90 + k * 58, w: 54 }))];
+    v.row(DECLARATION_UI.dts1Columns.map((h, i) => ({ t: say(i ? h : PDF_UI.itemNo), x: dc[i].x, w: dc[i].w, color: MUTED })), 7);
+    dts.forEach((x) => v.row([x.no, x.hs, x.price.currency ? `${num(x.price.amount ?? 0)} ${x.price.currency}` : "—", num(x.box12), num(x.box17), num(x.box19), num(x.box24), num(x.box25.rub), x.box25.usd !== undefined ? num(x.box25.usd) : "—"]
+      .map((t, i) => ({ t: String(t), x: dc[i].x, w: dc[i].w, font: i > 0 ? f.m : f.r })), 8));
+  }
+  // the items' own boxes, from the file's one reading of each (DT-06)
+  const boxes = itemBoxes(st, s);
+  if (boxes.length) {
+    const excise = boxes.some((x) => x.box47.excise !== undefined), cols = [0, 1, 2, 3, 4, 5, 6, 7, ...(excise ? [8] : [])];
+    const bc = cols.map((c, i) => (i === 0 ? { x: M, w: 18 } : i === 1 ? { x: M + 20, w: 64 } : { x: M + 90 + (i - 2) * 58, w: 54 }));
+    v.space(10);
+    v.keep(80);
+    v.text(say(DECLARATION_UI.itemBoxes), { size: 12, font: f.b, gap: 2 });
+    v.text(say(DECLARATION_UI.itemBoxesSub), { size: 8, color: MUTED, gap: 4 });
+    v.row(cols.map((c, i) => ({ t: say(i ? DECLARATION_UI.itemBoxesColumns[c] : PDF_UI.itemNo), x: bc[i].x, w: bc[i].w, color: MUTED })), 7);
+    const at = (n?: number) => (n !== undefined ? num(n) : "—");
+    boxes.forEach((x) => v.row([String(x.no), x.hs, x.box36 ?? "—", x.box37 ?? "—", at(x.box45), at(x.box46), at(x.box47.duty), at(x.box47.vat), ...(excise ? [at(x.box47.excise)] : [])]
+      .map((t, i) => ({ t, x: bc[i].x, w: bc[i].w, font: i > 0 ? f.m : f.r })), 8));
+  }
   });
   return pdf.getPageCount();
 }

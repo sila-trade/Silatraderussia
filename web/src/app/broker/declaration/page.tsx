@@ -31,6 +31,7 @@ import { canChooseValuationMethod, canRecordRelease, canUndoFiling } from "@/lib
 import { chooseValuationMethod, prepareDeclaration, recordFiled, signedAct, runSigned } from "@/lib/sila/store";
 import { VALUATION_METHODS, type ValuationMethod } from "@/lib/sila/classifiers";
 import { dts1 } from "@/lib/sila/dts";
+import { itemBoxes } from "@/lib/sila/item-boxes";
 import { MarkReleasedButton } from "@/components/sila/released-mark";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { kgIn, plainText, unitIn, listIn } from "@/lib/i18n";
@@ -117,7 +118,7 @@ function Inner() {
   const n = (x: number) => fmtNum(x, lang);
   const header = sheetRows(st, s, me.org, { L, tx, lang });
   const est = sheetDuty(st, s);
-  const valuation = dts1(st, s);
+  const valuation = dts1(st, s), boxes = itemBoxes(st, s);
   // (an EAEU line whose duty-free claim the certificate doesn't bear out says so beside its 0%, as the duty above does)
   const unmet = prefClaimUnmet(st, s);
   const prefWords = say(unmet ? GOODS_UI.preferenceUnmet : GOODS_UI.preference);
@@ -280,6 +281,36 @@ function Inner() {
                       <tr key={i} className={cx(i === 5 && "font-semibold")}>
                         <td className="sticky start-0 bg-surface-solid px-3 py-2 text-muted">{say(DECLARATION_UI.dts1Columns[i + 2])}</td>
                         {valuation.map((x) => <td key={x.no} className="ltr whitespace-nowrap px-3 py-2 text-end font-mono">{cell(x)}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          )}
+
+          {/* the items' own boxes, each from the file's one reading of its fact (DT-06) */}
+          {boxes.length > 0 && (
+            <Card>
+              <CardHeader title={say(DECLARATION_UI.itemBoxes)} sub={say(DECLARATION_UI.itemBoxesSub)} />
+              <div className="overflow-x-auto">
+                <table className="w-full text-[12.5px]">
+                  <thead className="border-b border-line text-[11.5px] text-muted">
+                    <tr>
+                      <th className="sticky start-0 bg-surface-solid px-3 py-2 text-start font-medium">{say(DECLARATION_UI.itemBoxesColumns[0])}</th>
+                      {boxes.map((x) => <th key={x.no} className="ltr whitespace-nowrap px-3 py-2 text-end font-mono font-medium">{x.no} · {x.hs}</th>)}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-line">
+                    {([
+                      [2, (x) => x.box36 ?? "—"], [3, (x) => x.box37 ?? "—"],
+                      [4, (x) => x.box45 !== undefined ? fmtHome(x.box45, lang) : "—"], [5, (x) => x.box46 !== undefined ? fmtMoney(x.box46, "USD", lang) : "—"],
+                      [6, (x) => x.box47.duty !== undefined ? fmtHome(x.box47.duty, lang) : "—"], [7, (x) => x.box47.vat !== undefined ? fmtHome(x.box47.vat, lang) : "—"],
+                      ...(boxes.some((x) => x.box47.excise !== undefined) ? [[8, (x: (typeof boxes)[number]) => x.box47.excise !== undefined ? fmtHome(x.box47.excise, lang) : "—"] as const] : []),
+                    ] as (readonly [number, (x: (typeof boxes)[number]) => string])[]).map(([col, cell]) => (
+                      <tr key={col}>
+                        <td className="sticky start-0 bg-surface-solid px-3 py-2 text-muted">{say(DECLARATION_UI.itemBoxesColumns[col])}</td>
+                        {boxes.map((x) => <td key={x.no} className="ltr whitespace-nowrap px-3 py-2 text-end font-mono">{cell(x)}</td>)}
                       </tr>
                     ))}
                   </tbody>

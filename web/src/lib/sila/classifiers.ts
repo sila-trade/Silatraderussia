@@ -53,3 +53,12 @@ export const VALUATION_METHODS = {
   6: { en: "Fall-back method", ru: "Резервный метод" },
 } as const;
 export type ValuationMethod = keyof typeof VALUATION_METHODS;
+
+/**
+ * The codes of the classifier of benefits (Решение КТС № 378, прил. 7; cu-378-2010.json, provision A7-1-1) that the
+ * declaration's box 36 takes for the tariff preference Sila estimates under the EAEU's own scheme: goods of a developing
+ * country, of a least developed one. «О»: no benefit asked (Решение КТС № 257, графа 36). The library holds the classifier
+ * as first published: the codes of the free trade agreements since are not in it (DT-06: needs source), so a line under
+ * one has no box 36 here.
+ */
+export const BENEFIT_CODES = { none: "О", developing: "ГГ", least: "НН" } as const;
