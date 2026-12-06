@@ -5,7 +5,7 @@ import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf
 import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
-import { amendmentWaiting, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn } from "./engine";
+import { amendmentWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
@@ -246,6 +246,11 @@ export const canRecordAfterFiling = (st: St, a: Actor, s: Shipment) => afterFili
 /** The importer fills an open contract row from its contract on an earlier file with the same supplier (QA RL-09). */
 export const canReuseContract = (st: Pick<State, "docs" | "shipments">, s: Shipment, a: Actor, it?: ChecklistItem) =>
   !!it && it.type === "CONTRACT" && toFill(it) && a.org === s.importer && !isCancelled(s) && !!earlierContract(st, s);
+/** The importer or its broker says the goods are paid on the supplier's proforma, which is their invoice (or takes it back),
+ * while neither the proforma nor the invoice is in; on open account or a collection only: a credit is opened on the proforma,
+ * and an advance paid against it (QA RL-09). */
+export const canSetProformaServes = (st: St, s: Shipment, a: Actor, it?: ChecklistItem) =>
+  (!it || it.type === "INV") && canAnswerListed(st, s, a) && (s.payment === "open" || s.payment === "cad") && !saleDocIn(s);
 /** The file's broker records that its filing came to nothing (registration refused, withdrawn, release refused) while
  * it stands filed and the goods unreleased: not tied to the after-filing records, which are off (QA WL-03). */
 export const canUndoFiling = (st: St, a: Actor, s: Shipment) => declStage(s) === "filed" && !releaseOf(s) && !isCancelled(s) && a.org === s.broker && !!person(st, a);
@@ -1093,6 +1098,8 @@ export const canAnswerListed = (st: St, s: Shipment, a: Actor) => !!person(st, a
 /** saying what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6): the
  * declarant's word, the importer's or its customs representative's, while the declaration isn't approved */
 export const canSetPurpose = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
+/** saying whether the goods under a code are medical devices (the registration certificate follows): the same declarant's word */
+export const canSetDevice = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 export const canRecordExemption = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor, it: ChecklistItem) =>
   amends(st, s, a) && isOpen(it) && !docIn(it) && !isClosed(s) && !!exemptible(st, s, it);
 /** clearing every shipment file at once: Sila's staff, in a sandbox only (files elsewhere are records others keep) */

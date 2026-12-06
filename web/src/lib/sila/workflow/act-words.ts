@@ -808,7 +808,7 @@ function owed(st: St, s: Shipment, org: string, owner: string, now: number): { l
  * sea waybill", never "…, asked by customs and sea waybill"; D256).
  */
 export const rowsList = (s: Shipment, items: ChecklistItem[]): Extract<Ref, { list: unknown }> => ({ list: items.map((i) => {
-  const x = items.length > 2 && !fromQuestion(i) ? docOn(s, i.type, "short") : i.label;
+  const twin = items.some((o) => o !== i && o.type === i.type && o.label.en !== i.label.en), x = items.length > 2 && !fromQuestion(i) && !twin ? docOn(s, i.type, "short") : i.label;
   const br = (t: string) => (items.length > 1 ? t.replace(/, ((?:asked by|по запросу) .+)$/, " ($1)") : t);
   return { text: { en: br(x.en), ru: br(ruOf(x)) }, noun: true as const }; }) });
 

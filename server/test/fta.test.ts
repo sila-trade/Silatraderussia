@@ -181,6 +181,41 @@ describe("the trigger and the checklist", () => {
     expect(item(open("IR", "0201100001"), "COO")?.rule).toBe("O-COO-A");
     expect(item(open("CN", "0207141001"), "COO")).toBeUndefined();
   });
+
+  it("asks one certificate per regime the file claims: СТ-3 for the dates the agreement prefers, form A for the beef the system of preferences does (CA-01)", () => {
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["0804100000", "0201100001"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+    const coos = file(id).checklist.filter((i) => i.type === "COO");
+    expect(coos.map((i) => i.rule).sort()).toEqual(["O-COO-A", "O-COO-IR"]);
+    expect(new Set(coos.map((i) => i.key)).size).toBe(2);
+  });
+
+  it("the second regime comes after opening, when the goods change (CA-01)", () => {
+    const id = open("IR", "0201100001");
+    expect(file(id).checklist.filter((i) => i.type === "COO").map((i) => i.rule)).toEqual(["O-COO-A"]);
+    COMMANDS.correctDetails(st, imp, id, { codes: ["0804100000", "0201100001"] });
+    expect(file(id).checklist.filter((i) => i.type === "COO").map((i) => i.rule).sort()).toEqual(["O-COO-A", "O-COO-IR"]);
+  });
+
+  it("both certificates in, СТ-3 and form A side by side: each row takes its own, and neither fails the other's (CA-01)", () => {
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg",
+      codes: ["0804100000", "0201100001"], share: true, broker: "tpartner", payment: "open", billKind: "swb" }) as string;
+    COMMANDS.appointBroker(st, imp, "tpartner", true, id);
+    COMMANDS.acceptShipment(st, broker, id);
+    const line = (hs: string) => ({ hs, desc: { en: "Goods" }, qty: 100, unit: "KGM", unitPrice: 20, value: 2000, origin: "IR", packages: 10, grossKg: 1100, netKg: 1000 });
+    FORM.submitDocument(st, seller, id, item(id, "INV")!.key, pdf(`INV-both-${n++}`), "link", undefined, { number: "INV-BOTH", currency: "USD", incoterm: "CIF Saint Petersburg", total: 4000, lines: [line("0804100000"), line("0201100001")] } as unknown as Entered);
+    for (const [rule, form] of [["O-COO-IR", "agreement"], ["O-COO-A", "a"]] as const)
+      FORM.submitDocument(st, seller, id, file(id).checklist.find((i) => i.rule === rule)!.key, pdf(`COO-${rule}-${n++}`), "link", undefined, { number: `CO-${rule}`, date: "2026-11-01", form, issuedIn: "IR", issuingBody: "Authorised body" } as unknown as Entered);
+    expect(file(id).checklist.filter((i) => i.type === "COO").every((i) => !!i.doc)).toBe(true);
+    expect(originClaim(st, file(id))?.problems).toEqual([]);
+  });
+
+  it("asks the documents of direct delivery where a preference or an agreement's rate is claimed, and the origin claim waits for them (CA-03)", () => {
+    expect(item(open("IR", "0201100001"), "OTHER")?.rule).toBe("O-DIRECT");
+    const vn = open("VN", "0207141001");
+    expect(item(vn, "OTHER")?.rule).toBe("O-DIRECT");
+    expect(item(open("CN", "0207141001"), "OTHER")).toBeUndefined();
+  });
 });
 
 describe("what an agreement takes off only on a further document (its decision's conditions, the lists' tariff quotas)", () => {

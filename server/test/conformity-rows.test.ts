@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { rowsAsking } from "@core/engine";
+import { deviceQuestions, rowsAsking } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { canAnswerListed } from "@core/policy";
 import { seed } from "@core/seed";
@@ -22,9 +22,9 @@ let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const asked = (id: string) => file(id).checklist.filter((i) => i.type === "COC" || i.type === "DOCONF").map((i) => i.type);
 const refusal = (f: () => unknown) => { try { f(); return "none"; } catch (e) { return (e as { code?: string }).code; } };
-const open = () => {
+const open = (code = SHOES) => {
   const id = COMMANDS.createShipment(st, imp, { mode: "land", country: "TR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Moscow",
-    codes: [SHOES], share: true, broker: "tpartner", payment: "advance" } as never) as string;
+    codes: [code], share: true, broker: "tpartner", payment: "advance" } as never) as string;
   if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
   return id;
 };
@@ -54,6 +54,22 @@ describe("conformity by the lists' rows, each naming its products", () => {
     // what was said stays on the file, with who said it, and in its history
     expect(file(id).unlisted!.map((u) => u.by)).toEqual(["gorizont", "gorizont", "gorizont", "tpartner"]);
     expect(file(id).events.some((e) => /^Указано, что товары по коду 6403 99 930 0 не относятся к продукции позиции: перечень ТР ЕАЭС 043\/2017, п\. 72/.test(e.action.ru ?? ""))).toBe(true);
+  });
+
+  // 323-ФЗ ст. 38: a medical device is what the goods are for, not their code (RG-08)
+  it("asks a medical device's registration certificate only once the declarant says the goods under the code are one", () => {
+    const BANDAGE = "3005100000", regcert = (id: string) => file(id).checklist.some((i) => i.type === "REGCERT");
+    const id = open(BANDAGE);
+    expect(regcert(id)).toBe(false);
+    expect(deviceQuestions(st, file(id))).toEqual([{ hs: BANDAGE, device: false }]);
+    expect(refusal(() => COMMANDS.setDevice(st, sup, id, BANDAGE, true))).toBe("not_yours");
+    COMMANDS.setDevice(st, imp, id, BANDAGE, true);
+    expect(regcert(id)).toBe(true);
+    expect(refusal(() => COMMANDS.setDevice(st, imp, id, BANDAGE, true))).toBe("already_said");
+    COMMANDS.setDevice(st, broker, id, BANDAGE, false);
+    expect(regcert(id)).toBe(false);
+    expect(file(id).unlisted).toBeUndefined();
+    expect(refusal(() => COMMANDS.setDevice(st, imp, open(SHOES), SHOES, true))).toBe("no_row");
   });
 
   it("taken back, the row asks its document again", () => {

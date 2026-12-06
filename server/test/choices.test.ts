@@ -202,6 +202,26 @@ describe("drawing under a credit already issued, after opening", () => {
   });
 });
 
+describe("goods paid on a proforma with no invoice of their own", () => {
+  it("one document for both rows: the proforma row goes, the invoice row is the proforma, taken back they are as they were (RL-09)", () => {
+    const id = open({ payment: "open" });
+    expect(item(id, "PROFORMA")).toBeDefined();
+    expect(refusal(() => COMMANDS.setProformaServes(st, sup, id, true))).toBe("not_now");
+    COMMANDS.setProformaServes(st, imp, id, true);
+    expect(item(id, "PROFORMA")).toBeUndefined();
+    expect(item(id, "INV")?.label.en).toBe("Proforma invoice");
+    expect(asked(id, "ningbo")).toContain(keyOf(id, "INV"));
+    expect(refusal(() => COMMANDS.setProformaServes(st, imp, id, true))).toBe("already_said");
+    COMMANDS.setProformaServes(st, imp, id, false);
+    expect(item(id, "PROFORMA")).toBeDefined();
+    expect(item(id, "INV")?.label.en).toBe("Commercial invoice");
+    for (const payment of ["lc", "advance"] as const) expect(refusal(() => COMMANDS.setProformaServes(st, imp, open({ payment }), true))).toBe("not_now");
+    const cad = open({ payment: "cad" });
+    COMMANDS.setProformaServes(st, imp, cad, true);
+    expect([item(cad, "PROFORMA"), proformaPending(file(cad))]).toEqual([undefined, false]);
+  });
+});
+
 describe("the payment to and from no commercial value", () => {
   it("to a sale on open account: the deal comes first, so the supplier is asked for its proforma, the rest once it is in", () => {
     const id = open({ payment: "ncv" });

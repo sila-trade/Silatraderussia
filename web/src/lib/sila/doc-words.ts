@@ -1,7 +1,7 @@
 import { CHECK } from "./engine";
 import { type Bi, type Lang, upperFirst, ruOf } from "../i18n";
 import { fmtAmount, fmtDate, fmtNum, fmtPrice } from "../format";
-import { docOn, readField } from "./catalog";
+import { docOn, invoiceIsProforma, readField } from "./catalog";
 import { fragment, msg, renderBi } from "./msg";
 import type { Check, ChecklistItem, Doc, DocType, Mode, Shipment, State } from "./types";
 import { eblOf, isEbl } from "./bills";
@@ -156,10 +156,10 @@ const kindOf = (t: DocType) => KIND[t] ?? t;
  * The file the sender chose names another document by its own title (server reader/rules.ts titleOf): said on the form
  * before signing, the sender deciding (the owner, 7 November: W5, a bill of lading uploaded as a proforma).
  */
-export function wrongTitleWords(s: (Pick<Shipment, "mode" | "billKind"> & { payment?: Shipment["payment"] }) | undefined, read: DocType | undefined, slot: DocType): Bi | undefined {
+export function wrongTitleWords(s: (Pick<Shipment, "mode" | "billKind" | "proformaServes"> & { payment?: Shipment["payment"] }) | undefined, read: DocType | undefined, slot: DocType): Bi | undefined {
   if (!read || kindOf(read) === kindOf(slot)) return undefined;
   // (goods of no commercial value: the invoice's place is the supplier's proforma invoice, stating their value for customs)
-  if (s?.payment === "ncv" && slot === "INV" && read === "PROFORMA") return undefined;
+  if (invoiceIsProforma(s) && slot === "INV" && read === "PROFORMA") return undefined;
   const r = docOn(s, read), w = docOn(s, slot);
   return renderBi(msg("docWords.wrongTitleWords.1", { r: { text: r }, w: { text: w, noun: true } }));
 }

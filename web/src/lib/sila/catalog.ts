@@ -74,7 +74,7 @@ export const PERMIT_DOCS: DocType[] = ["COC", "TYPE", "IMPPERMIT", "REGCERT", "A
  * "Inspection report : …" (run G, 10 November). */
 export const docRef = (name: Bi, number?: string): Bi => (number?.trim() ? { en: `${name.en} ${number.trim()}`, ru: `${ruOf(name)} ${number.trim()}` } : name);
 
-export type OnFile = (Pick<Shipment, "mode" | "billKind"> & { collection?: Shipment["collection"]; payment?: Shipment["payment"]; bulk?: true; multimodal?: true; transit?: true; financing?: Shipment["financing"]; checklist?: FileRow[]; origin?: Pick<Shipment["origin"], "country"> }) | null | undefined;
+export type OnFile = (Pick<Shipment, "mode" | "billKind"> & { collection?: Shipment["collection"]; payment?: Shipment["payment"]; proformaServes?: true; bulk?: true; multimodal?: true; transit?: true; financing?: Shipment["financing"]; checklist?: FileRow[]; origin?: Pick<Shipment["origin"], "country"> }) | null | undefined;
 
 /**
  * One document named on its file: as its type is (docOn), but an agency's approval by its own row, as a file asking
@@ -86,6 +86,9 @@ export function docNamed(s: OnFile, d: { id: string; type: DocType }, form: "nam
   const own = d.type === "AGENCY" || d.type === "OTHER" ? s?.checklist?.find((i) => i.doc === d.id && i.label)?.label : undefined;
   return own ?? docOn(s, d.type, form);
 }
+
+/** The file's invoice is the supplier's proforma: goods of no commercial value, or goods paid on a proforma with no invoice of their own (Shipment.proformaServes, QA RL-09). */
+export const invoiceIsProforma = (s?: null | { payment?: string; proformaServes?: true }) => s?.payment === "ncv" || !!s?.proformaServes;
 
 /**
  * A document's name on a file, as the file was opened: by sea the transport document is the one the parties agreed on
@@ -116,7 +119,7 @@ export function docOn(s: OnFile, t: DocType, form: "name" | "short" = "name"): B
   // the bank's request to the importer is for acceptance of the draft under documents against acceptance
   if (t === "BANKADV" && s?.payment === "cad" && s.collection === "da") return form === "short" ? { en: "Request for acceptance", ru: "Требование об акцепте" } : { en: "Bank's request for acceptance", ru: "Требование банка об акцепте" };
   // goods of no commercial value come with no sale's invoice: the supplier's proforma invoice states their value for customs
-  if (t === "INV" && s?.payment === "ncv") return form === "short" ? { en: "Proforma invoice", ru: "Проформа-инвойс" } : { en: "Proforma invoice (no commercial value)", ru: "Проформа-инвойс (без коммерческой ценности)" };
+  if (t === "INV" && invoiceIsProforma(s)) return form === "short" || s?.payment !== "ncv" ? { en: "Proforma invoice", ru: "Проформа-инвойс" } : { en: "Proforma invoice (no commercial value)", ru: "Проформа-инвойс (без коммерческой ценности)" };
   return DOC[t]?.[form] ?? { en: t };
 }
 /**
@@ -130,7 +133,7 @@ const PLURAL: Partial<Record<DocType, { name: Bi; short: Bi }>> = {
 };
 export function docsNamed(s: Parameters<typeof docOn>[0], t: DocType, n: number, form: "name" | "short" = "name"): Bi {
   if (n < 2) return docOn(s, t, form);
-  if (t === "INV" && s?.payment === "ncv") return { en: "Proforma invoices", ru: "Проформы-инвойсы" };
+  if (t === "INV" && invoiceIsProforma(s)) return { en: "Proforma invoices", ru: "Проформы-инвойсы" };
   return PLURAL[t]?.[form] ?? docOn(s, t, form);
 }
 /**
@@ -625,6 +628,16 @@ export const RULES: Rule[] = [
       "Договор о ЕАЭС, ст. 36; Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 24, 32, 65"),
     note: b("For the tariff preference: 75% of the Common Customs Tariff's rate on goods of a developing country, none on goods of a least developed one, on the goods the Commission lists. For a consignment of no more than EUR 5,000, the exporter's declaration of origin on the invoice will do",
       "Для тарифной преференции: 75% ставки ЕТТ ЕАЭС на товары из развивающейся страны, 0% — из наименее развитой, по товарам из перечня Комиссии. Для партии стоимостью не более 5 000 евро достаточно декларации о происхождении товара в инвойсе") },
+  // the tariff preference goes only to goods that came directly: through a third country only for a reason of geography,
+  // transport, technique or economy, the goods under customs control there, proved by the through transport document or a
+  // third country's customs document (Решение Совета ЕЭК № 60, пп. 22, 24, 26, 28); asked of the forwarder whenever a
+  // preference or an agreement's rate is claimed (each agreement's article on direct consignment, regulation/fta.ts), the
+  // route being the document's to show (QA CA-03)
+  { id: "O-DIRECT", layer: "origin", type: "OTHER", label: b("Documents of direct delivery: route, transshipment, through transport document", "Документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ"),
+    owner: "freight", due: "before_declaration", when: { trigger: { any: [{ preference: true }, { fta: true }] } }, active: true,
+    source: b("EEC Council Decision No. 60 of 14 June 2018, rules of origin for goods of developing and least developed countries, paras 22, 24, 26, 28", "Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 22, 24, 26, 28"),
+    note: b("For the tariff preference the goods must have come directly. Through third countries they may pass only for geographical, transport, technical or economic reasons, under customs control there, not traded or processed: the through transport document naming the route and transshipments, or a third country's customs document. Without them the preference is not granted",
+      "Для тарифной преференции товар должен быть ввезен напрямую. Через третьи страны он может следовать только по географическим, транспортным, техническим или экономическим причинам, под таможенным контролем, без торговли и обработки: сквозной транспортный документ с маршрутом и перегрузками либо документ таможенного органа третьей страны. Без них преференции не предоставляются") },
   // a free trade agreement's certificate of origin, for goods of the partner's origin the decision on its rates sets below
   // the ЕТТ's (tariff.ts ftaOn; regulation/requirements.ts origin-fta-…, the agreement's rules of origin, regulation/fta.ts)
   { id: "O-COO-VN", layer: "origin", type: "COO", label: b("Certificate of origin, form EAV", "Сертификат о происхождении товара формы EAV"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["VN"] }] } }, law: ["origin-fta-vn"], active: true,

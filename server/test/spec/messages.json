@@ -2823,6 +2823,24 @@
    ]
   },
   {
+   "en": "Documents of direct delivery: route, transshipment, through transport document submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
+   ]
+  },
+  {
+   "en": "{name} sent you the documents of direct delivery: route, transshipment, through transport document · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the sea waybill · {file}",
    "to": [
     "broker",
@@ -3448,6 +3466,15 @@
    "en": "Also needed: Certificate of origin, form A · {file}",
    "to": [
     "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
+   "en": "Also needed: Registration certificate (medicine or medical device) · {file}",
+   "to": [
+    "importer"
    ],
    "mail": [
     "documents_asked"

@@ -974,6 +974,9 @@ export type Shipment = {
   /** the conformity lists' rows the declarant (the importer or its broker) said a line's goods aren't the products of:
    * each asks nothing of them, on the record with who said it (tariff.ts Unlisted, actions.ts notListed) */
   unlisted?: import("./tariff").Unlisted[];
+  /** the goods are paid on the supplier's proforma and have no invoice of their own: the proforma stands as the invoice, one
+   * document for both rows (the importer or its broker says it, before either is in; QA RL-09) */
+  proformaServes?: true;
   /** what the goods are imported for, where Решение Совета ЕЭК № 130 п. 6 lifts the conformity document (the importer or
    * its broker says it; none: an ordinary import) */
   purpose?: Purpose;

@@ -49,6 +49,7 @@
         "category": "recorded",
         "kinds": "recorded",
         "purpose": "recorded",
+        "proformaServes": "recorded",
         "mode": "recorded",
         "origin": "recorded",
         "stepOrder": "recorded",
