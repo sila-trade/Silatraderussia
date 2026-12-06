@@ -3,11 +3,11 @@ import { useState } from "react";
 import { ArrowRightLeft, BellRing, Check, ChevronDown, Eye, FilePlus, FileUp, Handshake, MessageSquareText, Plus, RotateCcw, ScanText, Send, Share2, ShieldQuestion, Wrench } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 import { askedAgain, DOC } from "@/lib/sila/catalog";
-import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, rowsAsking, ruleNote } from "@/lib/sila/engine";
+import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, rowsAsking, deviceQuestions, ruleNote } from "@/lib/sila/engine";
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef } from "@/lib/sila/conformity-words";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, reuseContract, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, listedAgain, setPurpose, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, listedAgain, setDevice, setPurpose, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { PURPOSE_NAME } from "@/lib/sila/conformity-words";
 import { PURPOSES } from "@/lib/sila/types";
@@ -16,7 +16,7 @@ import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
 import { askedOnly, earlierContract, suppliersOf, unnamedIssuer } from "@/lib/sila/engine";
-import { askableOf, askRefusal, canReuseContract, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canSetPurpose, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
+import { askableOf, askRefusal, canReuseContract, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
 import { AgentPicker, partyOk } from "./sailing";
@@ -106,6 +106,8 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
           <Progress s={s} className="w-40" />
         </div>
       </div>
+
+      <DeviceQuestion s={s} me={me} readOnly={readOnly} />
 
       {toConfirm.length > 0 && (
         <section>
@@ -572,6 +574,27 @@ function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistIte
         <div key={`said${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2 text-muted">
           <div className="min-w-0 flex-1 basis-64">{row(x)}<div className="text-[12px]">{say(CHECKLIST_UI.saidNotListed)}</div></div>
           {may && <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The goods whose code is where medical devices are found: the registration certificate is asked only once the declarant
+ * says the goods are devices, a device being what the goods are for, not their code (actions.ts setDevice).
+ */
+function DeviceQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
+  const say = useSay();
+  const asked = deviceQuestions(me.st, s);
+  if (!asked.length || !canSetDevice(me.st, s, me.actor)) return null;
+  return (
+    <div className="space-y-1.5 border-b border-line bg-surface-2 px-5 py-2.5">
+      <div className="text-[12.5px] font-medium">{say(CHECKLIST_UI.deviceQuestion)}</div>
+      {asked.map((x) => (
+        <div key={x.hs} className="flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+          <span className="ltr font-mono text-[12px]">{dotted(x.hs)}</span>
+          {!readOnly && <button onClick={() => setDevice(me.actor, s.id, x.hs, !x.device)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(x.device ? CHECKLIST_UI.notDevice : CHECKLIST_UI.isDevice)}</button>}
         </div>
       ))}
     </div>

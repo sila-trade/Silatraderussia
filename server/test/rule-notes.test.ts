@@ -32,7 +32,10 @@ describe("what Sila says of a document several requirements ask", () => {
 
   it("a registration certificate: a medicine's or a medical device's, each by the requirement that asks it", () => {
     expect(askedHere(rule("G-REGCERT"), file("3004900008", "CH")).map((q) => q.id)).toEqual(["medicine"]);
-    expect(askedHere(rule("G-REGCERT"), file("3005100000", "CN")).map((q) => q.id)).toEqual(["medical-device"]);
+    // (a device by what it is for: the declarant says so of the code, RG-08)
+    const bandage = { ...file("3005100000", "CN"), unlisted: [{ hs: "3005100000", row: "device", by: "gorizont", at: "" }] } as Shipment;
+    expect(askedHere(rule("G-REGCERT"), file("3005100000", "CN")).map((q) => q.id)).toEqual([]);
+    expect(askedHere(rule("G-REGCERT"), bandage).map((q) => q.id)).toEqual(["medical-device"]);
     expect(ruleNote(rule("G-REGCERT"), file("3004900008", "CH")).ru).toMatch(/Регистрационное удостоверение/);
   });
 

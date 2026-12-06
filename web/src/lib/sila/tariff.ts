@@ -308,11 +308,19 @@ export function tariffLines(lines: { hs: string }[], unlisted?: Unlisted[]): Tnv
   if (!lines.length) return undefined;
   const out = lines.map((l) => lineOf(l.hs));
   if (!out.every(Boolean)) return undefined;
-  // (a conformity list's row the declarant said its goods aren't the products of: it asks nothing of them)
-  return unlisted?.length ? (out as TnvedLine[]).map((l) => (l.listed ? { ...l, listed: l.listed.filter((x) => !unlisted.some((u) => u.hs === l.code && u.row === x.key)) } : l)) : (out as TnvedLine[]);
+  // (a conformity list's row the declarant said its goods aren't the products of: it asks nothing of them; and Roszdravnadzor's
+  // registration only for goods the declarant said are medical devices: the code is a proxy, the purpose makes the device, QA RG-08)
+  return (out as TnvedLine[]).map((l) => {
+    const device = !l.agencies.includes(DEVICE_AGENCY) || !!unlisted?.some((u) => u.hs === l.code && u.row === DEVICE_ROW);
+    return !unlisted?.length && device ? l : { ...l, ...(device ? {} : { agencies: l.agencies.filter((a) => a !== DEVICE_AGENCY) }), ...(l.listed ? { listed: l.listed.filter((x) => !unlisted?.some((u) => u.hs === l.code && u.row === x.key)) } : {}) };
+  });
 }
+/** Roszdravnadzor's number among the agencies a line names (tariff marks every line of the codes where devices are found), and
+ * the `Unlisted` row that says, for a code, that the declarant confirmed the goods are medical devices (actions.ts setDevice). */
+export const DEVICE_AGENCY = 9;
+export const DEVICE_ROW = "device";
 /** A conformity list's row the declarant said a line's goods aren't the products of: the line's code, the row's key,
- * who said it and when (Shipment.unlisted). */
+ * who said it and when (Shipment.unlisted); or, with `DEVICE_ROW`, the declarant's word that the goods under the code are medical devices. */
 export type Unlisted = { hs: string; row: string; by: string; at: string };
 
 /** Every line under a shorter code (4, 6, 8 or 10 digits). */

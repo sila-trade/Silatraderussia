@@ -8,7 +8,7 @@ import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agencyRef, barredBy, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
@@ -400,6 +400,16 @@ export function rowsAsking(st: Pick<State, "docs">, s: Shipment, type: DocType):
   const said = (s.unlisted ?? []).flatMap((u) => { const row = (lineOf(u.hs)?.listed ?? []).find((x) => x.key === u.row); return row && row.doc === doc ? [{ hs: u.hs, row, by: u.by, at: u.at }] : []; });
   const asking = codes.flatMap((hs) => rows(hs).filter((row) => !said.some((x) => x.hs === hs && x.row.key === row.key)).map((row) => ({ hs, row })));
   return { asking, said };
+}
+
+/**
+ * The codes of a file's goods where medical devices are found (the tariff names Roszdravnadzor for them), each with whether
+ * the declarant said the goods are devices: the code is only a proxy, a device is what the goods are for (323-ФЗ ст. 38),
+ * so the registration certificate is asked only once it says so (actions.ts setDevice; tariff.ts tariffLines).
+ */
+export function deviceQuestions(st: Pick<State, "docs">, s: Shipment): { hs: string; device: boolean }[] {
+  return [...new Set(goodsLines(st, s).map((l) => l.hs))].filter((hs) => lineOf(hs)?.agencies.includes(DEVICE_AGENCY))
+    .map((hs) => ({ hs, device: !!s.unlisted?.some((u) => u.hs === hs && u.row === DEVICE_ROW) }));
 }
 
 /**
