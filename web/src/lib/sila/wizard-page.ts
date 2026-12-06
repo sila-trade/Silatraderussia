@@ -1,6 +1,6 @@
 import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { HOME } from "./home";
-import { COUNTRY, docOn, multimodalTo, originGroup, PAYMENTS, POSTS, transportRowType } from "./catalog";
+import { COUNTRY, docOn, multimodalTo, originGroup, PAYMENTS, POSTS, postTakes, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
 import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT, withinUnion } from "./engine";
 import { buyerCarries } from "./incoterms";
@@ -153,7 +153,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const barred = barredOrigin(country);
   const mode = f.mode || undefined;
   // (by rail under one multimodal bill, a station inland: QA WL-08)
-  const posts = Object.entries(POSTS).filter(([k, p]) => p.mode === mode && (mode !== "rail" || !f.multimodal || multimodalTo(mode, k)));
+  // (a crossing only for goods from its neighbour or through it: QA CA-02, RL-03)
+  const posts = Object.entries(POSTS).filter(([k, p]) => p.mode === mode && (mode !== "rail" || !f.multimodal || multimodalTo(mode, k)) && postTakes(k, leaves || undefined));
   // a mode with one customs post arrives there; by sea the importer says which port
   // (goods of the Union cross no customs border: no post, QA CW-06, RC-05)
   const post = union ? "" : posts.some(([k]) => k === f.post) ? f.post : posts.length === 1 ? posts[0][0] : "";

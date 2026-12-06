@@ -155,10 +155,17 @@ export const DESKS: DeskCard[] = [RSN];
  * bodies (КТО, nsi.eaeunion.org, dictionary 2054), and its place by UN/LOCODE (UNECE, the code list's Russian entries).
  * The road crossings have no UN/LOCODE of their own.
  */
-export const POSTS: { id: string; mode: "sea" | "air" | "land"; code: string; locode?: string }[] = [
+export const POSTS: { id: string; mode: "sea" | "air" | "land"; code: string; locode?: string; from?: string }[] = [
   { id: "spb", mode: "sea", code: "10228020", locode: "RULED" }, { id: "novorossiysk", mode: "sea", code: "10323020", locode: "RUNVS" },
   { id: "vladivostok", mode: "sea", code: "10702030", locode: "RUVVO" }, { id: "airport", mode: "air", code: "10005020", locode: "RUSVO" },
-  { id: "pogranichny", mode: "land", code: "10716060" }, { id: "verkhny_lars", mode: "land", code: "10803040" }, { id: "kani_kurgan", mode: "land", code: "10703200" },
+  // the Caspian ports (Распоряжение Правительства РФ № 1674-р, QA CW-05)
+  { id: "astrakhan", mode: "sea", code: "10311020", locode: "RUASF" }, { id: "olya", mode: "sea", code: "10311070", locode: "RUOYA" },
+  { id: "makhachkala", mode: "sea", code: "10801050", locode: "RUMCX" },
+  // a road crossing takes the trucks of the neighbour it faces, and of the states whose road runs through that neighbour
+  { id: "pogranichny", mode: "land", code: "10716060", from: "CN" }, { id: "verkhny_lars", mode: "land", code: "10803040", from: "GE" },
+  { id: "kani_kurgan", mode: "land", code: "10703200", from: "CN" }, { id: "yarag_kazmalyar", mode: "land", code: "10801060", from: "AZ" },
+  // the posts inland, where goods come on in customs transit from the border
+  { id: "lvovsky", mode: "land", code: "10132110" }, { id: "mineralnye_vody", mode: "land", code: "10802040" },
 ];
 
 export const CUSTOMS = {

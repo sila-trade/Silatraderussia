@@ -114,7 +114,7 @@ describe("the agent at arrival", () => {
   });
 
   it("by land there is none: the truck delivers to the consignee", () => {
-    const id = open({ mode: "land", post: "verkhny_lars", country: "SA", forwarder: undefined, billKind: undefined, incoterm: "DAP" });
+    const id = open({ mode: "land", post: "verkhny_lars", country: "GE", forwarder: undefined, billKind: undefined, incoterm: "DAP" });
     expect(() => COMMANDS.correctDetails(st, imp, id, { agent: "gma" })).toThrow(expect.objectContaining({ code: "no_agent_by_land" }));
   });
 });

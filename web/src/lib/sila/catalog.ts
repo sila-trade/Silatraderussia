@@ -372,20 +372,33 @@ export const declaringOffice = (post: string): { customs: Bi; code: string } | u
 // (`customs`: customs at the post as a party, its one name in every list and sentence)
 const post = (en: string, ru: string) => b(en, ru);
 export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean; code: string; parent: Bi; zone: string; locode?: string; faces?: string;
+  /** a crossing's other countries of dispatch: those whose roads or railways reach Russia through its neighbour (Turkey's
+   * and Iran's trucks through Georgia at Verkhny Lars, China's trains through Mongolia at Naushki); goods leaving from
+   * any other country come in at another crossing, or by way of a member state to a post inland (postTakes) */
+  through?: readonly string[];
   /** the post that registers the declaration where it isn't the one the goods are at (an electronic declaration centre,
    * ЦЭД), by its name and its code in the classifier of customs bodies (RF-04). None set until the library holds the
    * FTS's orders that assign them (needs source): Vladivostok's and Sheremetyevo's posts declare at their own code. */
   registers?: { customs: Bi; code: string };
-  /** a station of destination inland: the goods come to it in customs transit from where they entered the Union (ТК ЕАЭС
-   * ст. 143–145), by a crossing in the Far East or through Kazakhstan */
+  /** a post inland: the goods come to it in customs transit from where they entered the Union (ТК ЕАЭС ст. 142 п. 3
+   * подп. 2, ст. 143–145): by rail to a station of destination, by a crossing in the Far East or through Kazakhstan; by
+   * road from the border, through Belarus from the European Union's states, or from a crossing in the Caucasus */
   inland?: true }> = {
   spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED" },
   novorossiysk: { name: post("Port of Novorossiysk", "Морской порт Новороссийск"), customs: post("Novorossiysk customs post (electronic declaration centre)", "Новороссийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: false, code: "10323020", parent: post("Southern Electronic Customs", "Южная электронная таможня"), zone: "Europe/Moscow", locode: "RUNVS" },
   vladivostok: { name: post("Port of Vladivostok", "Морской порт Владивосток"), customs: post("Vladivostok Seaport customs post", "Таможенный пост Морской порт Владивосток"), mode: "sea", pilot: false, code: "10702030", parent: post("Vladivostok Customs", "Владивостокская таможня"), zone: "Asia/Vladivostok", locode: "RUVVO" },
   airport: { name: post("Sheremetyevo Airport", "Аэропорт Шереметьево"), customs: post("Sheremetyevo Airport customs post (cargo)", "Таможенный пост Аэропорт Шереметьево (грузовой)"), mode: "air", pilot: false, code: "10005020", parent: post("Sheremetyevo Customs", "Шереметьевская таможня"), zone: "Europe/Moscow", locode: "RUSVO" },
-  // the road crossings: China at Pogranichny (Primorye) and Kani-Kurgan (the Blagoveshchensk–Heihe bridge), Georgia at
-  // Verkhny Lars; road goods are declared at the post they enter by, after the preliminary information (ПИ) the carrier
-  // gives before arriving
+  // the Caspian ports, for goods by sea from Iran, Turkmenistan, Azerbaijan and Kazakhstan's ports (QA CA-02)
+  astrakhan: { name: post("Port of Astrakhan", "Морской порт Астрахань"), customs: post("Astrakhan customs post", "Астраханский таможенный пост"), mode: "sea", pilot: false, code: "10311020", parent: post("Astrakhan Customs", "Астраханская таможня"), zone: "Europe/Astrakhan", locode: "RUASF" },
+  olya: { name: post("Port of Olya", "Морской порт Оля"), customs: post("Port of Olya customs post", "Таможенный пост Морской порт Оля"), mode: "sea", pilot: false, code: "10311070", parent: post("Astrakhan Customs", "Астраханская таможня"), zone: "Europe/Astrakhan", locode: "RUOYA" },
+  makhachkala: { name: post("Makhachkala Sea Trade Port", "Морской торговый порт Махачкала"), customs: post("Makhachkala Sea Trade Port customs post", "Таможенный пост Морской торговый порт Махачкала"), mode: "sea", pilot: false, code: "10801050", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", locode: "RUMCX" },
+  // the road crossings, each with the neighbour it faces and the countries whose trucks reach it through that neighbour:
+  // China at Pogranichny (Primorye) and Kani-Kurgan (the Blagoveshchensk–Heihe bridge); Georgia at Verkhny Lars, and
+  // Turkey and Iran through it; Azerbaijan at Yarag-Kazmalyar (its post is Magaramkent's), and Iran through it on the
+  // North–South corridor. No crossing with Finland, Norway, the Baltic states or Poland is open to goods (Finland's
+  // road crossings closed since 2023, the railway's by Распоряжение Правительства РФ от 30.06.2026 № 1674-р, QA CW-05):
+  // goods from there come through Belarus to a post inland. Road goods are declared at the post they enter by, after the
+  // preliminary information (ПИ) the carrier gives before arriving, or at a post inland after customs transit
   pogranichny: { name: post("Pogranichny road crossing", "МАПП Пограничный"), customs: post("Pogranichny road crossing customs post", "Таможенный пост МАПП Пограничный"), mode: "land", pilot: false, code: "10716060", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", faces: "CN" },
   kani_kurgan: { name: post("Kani-Kurgan road crossing", "МАПП Кани-Курган"), customs: post("Kani-Kurgan road crossing customs post", "Таможенный пост МАПП Кани-Курган"), mode: "land", pilot: false, code: "10703200", parent: post("Khabarovsk Customs", "Хабаровская таможня"), zone: "Asia/Yakutsk", faces: "CN" },
   // the rail crossings: China at Zabaikalsk (Manzhouli) and Pogranichny (Grodekovo, from Suifenhe), Mongolia at Naushki;
@@ -393,9 +406,23 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   // Far East) are declared after customs transit (docs/build/RAIL.md)
   zabaikalsk: { name: post("Zabaikalsk rail crossing", "ЖДПП Забайкальск"), customs: post("Zabaikalsk rail crossing customs post", "Таможенный пост ЖДПП Забайкальск"), mode: "rail", pilot: false, code: "10719100", parent: post("Chita Customs", "Читинская таможня"), zone: "Asia/Chita", locode: "RUZBK", faces: "CN" },
   grodekovo: { name: post("Pogranichny rail crossing (Grodekovo)", "ЖДПП Пограничный (Гродеково)"), customs: post("Pogranichny rail crossing customs post", "Таможенный пост ЖДПП Пограничный"), mode: "rail", pilot: false, code: "10716070", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", locode: "RUGRK", faces: "CN" },
-  naushki: { name: post("Naushki rail crossing", "ЖДПП Наушки"), customs: post("Naushki rail crossing customs post", "Таможенный пост ЖДПП Наушки"), mode: "rail", pilot: false, code: "10718020", parent: post("Buryat Customs", "Бурятская таможня"), zone: "Asia/Irkutsk", locode: "RUNKI", faces: "MN" },
+  naushki: { name: post("Naushki rail crossing", "ЖДПП Наушки"), customs: post("Naushki rail crossing customs post", "Таможенный пост ЖДПП Наушки"), mode: "rail", pilot: false, code: "10718020", parent: post("Buryat Customs", "Бурятская таможня"), zone: "Asia/Irkutsk", locode: "RUNKI", faces: "MN", through: ["CN"] },
   moscow_rail: { name: post("Moscow railway stations", "Железнодорожные станции Москвы"), customs: post("Moscow railway customs post", "Московский железнодорожный таможенный пост"), mode: "rail", pilot: false, code: "10132150", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
-  verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE" },
+  verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE", through: ["TR", "IR"] },
+  yarag_kazmalyar: { name: post("Yarag-Kazmalyar road crossing", "МАПП Яраг-Казмаляр"), customs: post("Magaramkent customs post", "Магарамкентский таможенный пост"), mode: "land", pilot: false, code: "10801060", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR"] },
+  // (the railway to Azerbaijan, at Derbent: Iran's goods on the North–South corridor, and Turkey's and Georgia's on the
+  // Baku–Tbilisi–Kars line, come in through Azerbaijan)
+  derbent: { name: post("Derbent rail crossing", "ЖДПП Дербент"), customs: post("Derbent rail crossing customs post", "Таможенный пост ЖДПП Дербент"), mode: "rail", pilot: false, code: "10801040", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR", "GE"] },
+  // the posts inland that road goods are declared at after customs transit: the Moscow region's (Lvovsky, the
+  // European goods that came through Belarus) and Mineralnye Vody's (the trucks from Verkhny Lars) (QA RL-01, RC-12)
+  lvovsky: { name: post("Lvovsky customs post, Moscow region", "Львовский таможенный пост, Московская область"), customs: post("Lvovsky customs post", "Львовский таможенный пост"), mode: "land", pilot: false, code: "10132110", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
+  mineralnye_vody: { name: post("Mineralnye Vody customs post", "Минераловодский таможенный пост"), customs: post("Mineralnye Vody customs post", "Минераловодский таможенный пост"), mode: "land", pilot: false, code: "10802040", parent: post("Mineralnye Vody Customs", "Минераловодская таможня"), zone: "Europe/Moscow", inland: true },
+};
+/** Whether a post takes goods leaving from a country: a crossing those from its neighbour or through it (`through`); a
+ * port, the airport or a post inland, goods from anywhere (QA CA-02, CW-05, RL-03). */
+export const postTakes = (post: string, from: string | undefined) => {
+  const p = POSTS[post];
+  return !p?.faces || !from || p.faces === from || !!p.through?.includes(from);
 };
 /** Whether the goods came into the Union by sea before the rail leg: under one multimodal bill from origin, or on a sea bill of
  * lading of their own beside the railway's note (QA WL-08). */
@@ -744,6 +771,12 @@ export const RULES: Rule[] = [
   { id: "M-TRANSIT", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "forwarder", due: "before_declaration", when: { modes: ["rail"], multimodal: true }, active: true,
     source: b("EAEU Customs Code, Art. 105(3): the transit declaration places the goods under customs transit; Art. 142(3)(2): from the customs office at the place of arrival to an inland customs office", "ТК ЕАЭС, ст. 105 п. 3: транзитная декларация используется при помещении товаров под таможенную процедуру таможенного транзита; ст. 142 п. 3 подп. 2: от таможенного органа в месте прибытия до внутреннего таможенного органа"),
     note: b("Filed at the EAEU port the goods entered by, for the rail leg on to the station of destination. Its registration number is the declaration's previous document", "Подается в порту ЕАЭС, через который ввезены товары, на железнодорожное плечо до станции назначения. Ее регистрационный номер — предшествующий документ декларации") },
+  // (by road to a post inland: the goods come on from the border they entered the Union by under customs transit, on the
+  // transit declaration the carrier or its forwarder files there, the declaration's previous document; QA RL-01, RC-12)
+  { id: "M-TRANSIT-ROAD", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "forwarder", due: "before_declaration",
+    when: { modes: ["land"], posts: Object.keys(POSTS).filter((k) => POSTS[k].mode === "land" && POSTS[k].inland) }, active: true,
+    source: b("EAEU Customs Code, Art. 105(1)(2): the transit declaration; Art. 142(3)(2): from the customs office at the place of arrival to an inland customs office; Art. 144: the term of customs transit", "ТК ЕАЭС, ст. 105 п. 1 подп. 2: транзитная декларация; ст. 142 п. 3 подп. 2: от таможенного органа в месте прибытия до внутреннего таможенного органа; ст. 144: срок таможенного транзита"),
+    note: b("Filed at the post the truck enters the Union by (in Belarus, for goods from the European Union's states), for the road leg to the post inland, within the term customs sets; a TIR carnet may stand for it. Its registration number is the declaration's previous document", "Подается на посту, через который автомобиль въезжает на территорию Союза (для товаров из государств Евросоюза — в Беларуси), на перевозку до внутреннего таможенного поста в установленный таможней срок; ее может заменять книжка МДП. Ее регистрационный номер — предшествующий документ декларации") },
   // (by sea to an EAEU port, then by rail to a station inland on two documents: the sea bill of lading of the first leg,
   // beside the railway's note the goods travel on from the port under transit; asked by the importer, QA WL-08)
   { id: "M-BL-RAIL", layer: "mode", type: "BL", label: SEA_LEG_BILL.label, owner: "forwarder", due: "before_arrival",

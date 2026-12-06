@@ -30,8 +30,8 @@ const sila = { org: "sila", person: "" };
 let st: State;
 const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 /** A file for these goods, cleared by the importer's broker and shared with customs, its documents going out as they come in (the importer's consent). */
-const open = (codes: string[], x: { post?: string; mode?: "sea" | "air" | "land"; etd?: number; eta?: number } = {}) => {
-  const id = COMMANDS.createShipment(st, imp, { mode: x.mode ?? "sea", country: "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: (x.mode ?? "sea") === "sea" ? "CFR Saint Petersburg" : "CPT Saint Petersburg",
+const open = (codes: string[], x: { post?: string; mode?: "sea" | "air" | "land"; from?: string; etd?: number; eta?: number } = {}) => {
+  const id = COMMANDS.createShipment(st, imp, { mode: x.mode ?? "sea", country: x.from ?? "IN", post: x.post ?? "spb", exporter: "ningbo", currency: "USD", incoterm: (x.mode ?? "sea") === "sea" ? "CFR Saint Petersburg" : "CPT Saint Petersburg",
     codes, payment: "open", ...((x.mode ?? "sea") === "sea" ? { billKind: "paper" as const } : {}), etd: day(x.etd ?? 10), eta: day(x.eta ?? 30), share: true, broker: "tpartner" }) as string;
   // the broker takes it on, and with it the file is shared with customs
   const s = file(id);
@@ -122,9 +122,9 @@ for (const c of DESKS) {
     if (c.entry) part(`${c.body}:entry`, "goods its law admits only at named posts are stopped elsewhere, on the trader's side", () => {
       const all = POSTS.map((p) => p.id);
       for (const post of all.filter((p) => !c.entry!.posts.includes(p))) {
-        const mode = POSTS.find((p) => p.id === post)!.mode;
+        const { mode, from } = POSTS.find((p) => p.id === post)!;
         let stopped = false;
-        try { const s = file(open(c.entry!.on, { post, mode })); stopped = s.checks.some((x) => x.key === "entry" && x.state === "fail"); } catch { stopped = true; }
+        try { const s = file(open(c.entry!.on, { post, mode, from })); stopped = s.checks.some((x) => x.key === "entry" && x.state === "fail"); } catch { stopped = true; }
         expect(stopped, post).toBe(true);
       }
     });
@@ -176,7 +176,7 @@ describe("onboarding: one way for every desk", () => {
 describe("customs: every post against its card", () => {
   part("customs:office-codes", "every post is named in the declaration, by its code where it has one", () => {
     for (const p of POSTS) {
-      const office = wcoDataset(st, file(open(["8418102001"], { post: p.id, mode: p.mode }))).Declaration.DeclarationOffice;
+      const office = wcoDataset(st, file(open(["8418102001"], { post: p.id, mode: p.mode, from: p.from }))).Declaration.DeclarationOffice;
       expect(office.ID, p.id).toBe(p.code);
       expect(office.Name, p.id).toBeTruthy();
     }

@@ -39,8 +39,9 @@ const SCENARIOS: Scenario[] = [
   { name: "sea, advance, paper bill, EXW, importer's forwarder, food", d: { mode: "sea", country: "IN", incoterm: "EXW Mundra", codes: [RICE], payment: "advance", billKind: "paper", forwarder: "severput" } },
   { name: "air, open account, CPT, conformity goods", d: { mode: "air", country: "CN", incoterm: "CPT Moscow", codes: [LAMPS], payment: "open" } },
   { name: "air, letter of credit, FCA, importer's forwarder, food", d: { mode: "air", country: "FO", incoterm: "FCA Torshavn", codes: [SALMON], payment: "lc", forwarder: "severput" } },
-  { name: "land, documents against payment, DAP, CIS free-trade origin food", d: { mode: "land", country: "SA", incoterm: "DAP Pogranichny", codes: [RICE], payment: "cad", collection: "dp", post: "pogranichny" } },
-  { name: "land, advance, EXW, CIS free-trade origin", d: { mode: "land", country: "SA", incoterm: "EXW Riyadh", codes: [TYRES], payment: "advance", post: "pogranichny", forwarder: "severput" } },
+  // (Uzbekistan's trucks enter the Union at Kazakhstan's border and come on to a post inland in customs transit)
+  { name: "land, documents against payment, DAP, CIS free-trade origin food", d: { mode: "land", country: "UZ", incoterm: "DAP Moscow", codes: [RICE], payment: "cad", collection: "dp", post: "lvovsky" } },
+  { name: "land, advance, EXW, CIS free-trade origin", d: { mode: "land", country: "UZ", incoterm: "EXW Tashkent", codes: [TYRES], payment: "advance", post: "lvovsky", forwarder: "severput" } },
 ];
 
 let st: State;

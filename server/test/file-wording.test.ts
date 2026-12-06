@@ -40,7 +40,7 @@ const CONFIGS: Config[] = [
     { mode: "air" as Mode, ...p, incoterm: "CIP Russia" },
     { mode: "air" as Mode, ...p, incoterm: "FCA Shanghai", forwarder: "severput" },
     { mode: "land" as Mode, ...p, incoterm: "DAP Pogranichny" },
-    { mode: "land" as Mode, ...p, incoterm: "EXW Riyadh", forwarder: "severput" },
+    { mode: "land" as Mode, ...p, incoterm: "EXW Harbin", forwarder: "severput" },
   ]),
 ];
 const nameOf = (c: Config) => [c.mode, c.billKind, c.payment === "cad" ? `cad-${c.collection}` : c.payment, c.incoterm.split(" ")[0], c.forwarder ? "forwarder" : ""].filter(Boolean).join(", ");
@@ -179,7 +179,7 @@ beforeEach(() => { resetEnv(); now = AT; setEnv({ fabricate: false, now: () => n
 const hits: string[] = [];
 describe("every text on a file follows what the file is", () => {
   for (const c of CONFIGS) it(nameOf(c), () => {
-    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", country: c.mode === "land" ? "SA" : "CN",
+    const id = COMMANDS.createShipment(st, imp, { share: true, broker: "tpartner", exporter: "ningbo", currency: "USD", country: "CN",
       codes: [c.mode === "air" ? SALMON : LAMPS], post: c.mode === "air" ? "airport" : c.mode === "land" ? "pogranichny" : "spb", ...c,
       etd: iso(AT + 10 * DAY), eta: iso(AT + (c.mode === "sea" ? 30 : c.mode === "air" ? 12 : 14) * DAY) } as NewShipment) as string;
     const seen: { where: string; en: string; }[] = [...texts(id, "opened")];

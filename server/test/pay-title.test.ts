@@ -28,7 +28,7 @@ const FORMS: Record<Form, Partial<NewShipment>> = {
   swb: { mode: "sea", billKind: "swb", post: "spb", country: "CN", incoterm: "CIF Saint Petersburg" },
   ebl: { mode: "sea", billKind: "ebl", post: "spb", country: "CN", incoterm: "CFR Saint Petersburg" },
   air: { mode: "air", post: "airport", country: "CN", incoterm: "CIP Russia" },
-  land: { mode: "land", post: "pogranichny", country: "SA", incoterm: "DAP Pogranichny" },
+  land: { mode: "land", post: "pogranichny", country: "CN", incoterm: "DAP Pogranichny" },
 };
 const DAY = 86_400_000, AT = Date.parse("2026-10-01T09:00:00.000Z"), ETA = AT + 30 * DAY;
 const iso = (t: number) => new Date(t).toISOString();

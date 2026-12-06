@@ -51,8 +51,11 @@ describe("a file by rail", () => {
 
   it("comes in at the crossing facing the neighbour the train comes from, or at a station inland", () => {
     expect(Object.entries(POSTS).filter(([, p]) => p.mode === "rail").map(([k, p]) => [k, p.code, p.faces ?? (p.inland ? "inland" : "")])).toEqual([
-      ["zabaikalsk", "10719100", "CN"], ["grodekovo", "10716070", "CN"], ["naushki", "10718020", "MN"], ["moscow_rail", "10132150", "inland"]]);
-    expect(() => open("naushki")).toThrow(/another rail crossing/);
+      ["zabaikalsk", "10719100", "CN"], ["grodekovo", "10716070", "CN"], ["naushki", "10718020", "MN"], ["moscow_rail", "10132150", "inland"], ["derbent", "10801040", "AZ"]]);
+    // (China's trains through Mongolia come in at Naushki; Iran's, through Azerbaijan, at Derbent: the North–South corridor)
+    expect(file(open("naushki")).post).toBe("naushki");
+    expect(() => open("naushki", { country: "IR" })).toThrow(/another rail crossing/);
+    expect(file(open("derbent", { country: "IR" })).post).toBe("derbent");
     expect(() => open("pogranichny")).toThrow(/doesn't take goods arriving that way/);
     expect(file(open("grodekovo")).post).toBe("grodekovo");
   });

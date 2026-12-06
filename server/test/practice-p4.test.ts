@@ -110,12 +110,26 @@ describe("the post", () => {
     // (China's goods by road come in at the posts facing China, never at Verkhny Lars, which faces Georgia)
     expect(() => open({ mode: "land", post: "verkhny_lars", country: "CN", billKind: undefined, payment: "open", incoterm: "DAP Vladikavkaz" })).toThrow(expect.objectContaining({ code: "post_border" }));
     expect(() => open({ mode: "land", post: "pogranichny", country: "CN", billKind: undefined, payment: "open", incoterm: "DAP Ussuriysk" })).not.toThrow();
+    // a crossing takes goods from its neighbour or through it, and none from a country no crossing faces (QA CA-02,
+    // CW-05, RL-03): Turkey's trucks come in through Georgia at Verkhny Lars, never at Pogranichny; Iran's trains through
+    // Azerbaijan at Derbent, never at Zabaikalsk; Finland's and Estonia's goods through Belarus to a post inland
+    const road = { mode: "land" as const, billKind: undefined, payment: "open" as const };
+    expect(() => open({ ...road, post: "verkhny_lars", country: "TR", incoterm: "DAP Vladikavkaz" })).not.toThrow();
+    expect(() => open({ ...road, post: "pogranichny", country: "TR", incoterm: "DAP Ussuriysk" })).toThrow(expect.objectContaining({ code: "post_border" }));
+    expect(() => open({ mode: "rail", billKind: undefined, payment: "open", post: "zabaikalsk", country: "IR", incoterm: "DAP Zabaikalsk" })).toThrow(expect.objectContaining({ code: "post_border" }));
+    expect(() => open({ mode: "rail", billKind: undefined, payment: "open", post: "derbent", country: "IR", incoterm: "DAP Derbent" })).not.toThrow();
+    expect(() => open({ ...road, post: "pogranichny", country: "FI", incoterm: "DAP Ussuriysk" })).toThrow(expect.objectContaining({ code: "post_border" }));
+    expect(() => open({ ...road, post: "verkhny_lars", country: "EE", incoterm: "DAP Vladikavkaz" })).toThrow(expect.objectContaining({ code: "post_border" }));
+    // inland, the goods come in customs transit: the file says so, and the transit declaration is asked (RL-01, RC-12)
+    const inland = file(open({ ...road, post: "lvovsky", country: "FI", incoterm: "DAP Moscow" }));
+    expect(inland.transit).toBe(true);
+    expect(inland.checklist.find((i) => i.type === "ENTRYDECL")?.rule).toBe("M-TRANSIT-ROAD");
   });
 });
 
 describe("past the declaration", () => {
   it("the banks' side still runs: the importer names its bank for a collection on a file declared before arrival", () => {
-    const id = open({ mode: "land", post: "verkhny_lars", country: "SA", billKind: undefined, payment: "cad", collection: "dp", incoterm: "DAP Kani-Kurgan" });
+    const id = open({ mode: "land", post: "verkhny_lars", country: "TR", billKind: undefined, payment: "cad", collection: "dp", incoterm: "DAP Kani-Kurgan" });
     file(id).declaration.state = "approved";
     COMMANDS.nameBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" });
     expect(file(id).bank).toBeDefined();

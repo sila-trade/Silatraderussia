@@ -41,7 +41,7 @@ describe("one multimodal bill from origin", () => {
     expect(item(id, "CMR")).toBeUndefined();
     expect(billOn(file(id)).en).toBe("multimodal bill of lading");
     // a road file under the truck's own consignment note keeps it
-    const r = open({ multimodal: false, country: "TR", exporter: "toros" });
+    const r = open({ multimodal: false, country: "TR", exporter: "toros", post: "verkhny_lars" });
     expect(item(r, "CMR")).toBeDefined();
     expect(item(r, "FBL")).toBeUndefined();
     // and only a file arriving by road, or by rail to a station inland: never at a port or a rail crossing
@@ -155,7 +155,7 @@ describe("the multimodal bill is the transport document every reader takes (audi
     expect(tr.type).toBe("FBL");
     expect(orderBill(tr, file(id))).toBe(true);
     // a road file under the truck's consignment note has neither
-    const r = open({ multimodal: false, country: "TR", exporter: "toros" });
+    const r = open({ multimodal: false, country: "TR", exporter: "toros", post: "verkhny_lars" });
     expect(billOfTitle(file(r))).toBe(false);
   });
   it("the printed page and a credit's call take the catalogue's carriage documents", () => {

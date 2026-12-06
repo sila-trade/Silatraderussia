@@ -306,7 +306,7 @@ describe("documents' names listed: each after the first in lower case, and lists
 describe("a supplier's list takes its documents in the order its next step does (D681, manual run 6 M84)", () => {
   it("the road consignment note, due before arrival, after the certificates due before shipping, as the step's \"Then …\"", async () => {
     const { askedList } = await import("@core/file-page");
-    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo" });
+    const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo" });
     send(id, "PROFORMA", {});
     const s = file(id);
     const types = askedList(st, s, s.exporter, Date.parse(AT)).items.map((i) => i.type);
@@ -341,7 +341,7 @@ describe("the customs card says what turning the switch on sends only while it i
   it("on once the broker accepts: no \"They see Commercial invoice, …\" beside \"Once the broker accepts\"; off: the documents named in the sentence", async () => {
     const { customsCardWords } = await import("@core/file-words");
     const { govShare } = await import("@core/view");
-    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
+    const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     send(id, "COO", { number: "EPB-26-1", form: "a", issuedIn: "BD", issuingBody: "Export Promotion Bureau" });
     for (const t of ["PL", "HEALTH", "HALAL"]) if (file(id).checklist.some((i) => i.type === t && !i.doc)) send(id, t, {});
@@ -360,7 +360,7 @@ describe("a shipment asked of a broker: its documents listed as one line, and wh
   it("\"Commercial invoice, packing list, …\"; \"You get them as Gulf … sends them on to you\" while the importer sends them on itself", async () => {
     const { askedBrief } = await import("@core/view");
     const { briefCard } = await import("@core/requests-card");
-    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
+    const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
     const s = file(id);
     delete s.autoRelease;
     const card = () => briefCard(st, askedBrief(st, s), Date.parse(AT));
@@ -377,7 +377,7 @@ describe("customs has one name on a page: the lead's parties and the switch belo
   it("\"Pogranichny road crossing customs post\" in both, never \"Customs (Pogranichny road crossing)\"", async () => {
     const { partyLabel, partiesUsingWords } = await import("@core/plan");
     const { CUSTOMS } = await import("@core/gov");
-    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
+    const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
     const s = file(id);
     expect(partyLabel(st, s, CUSTOMS)).toEqual({ en: "Pogranichny road crossing customs post" });
     expect(partiesUsingWords(st, s, [CUSTOMS]).en).toContain("Pogranichny road crossing customs post");
@@ -390,7 +390,7 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
   it("the file's key facts: \"None, under the tariff preference on document of origin …\", never \"None, as the goods are duty-free\"", async () => {
     const { factsCard } = await import("@core/facts-card");
     const { dutySaid } = await import("@core/filing");
-    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
+    const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
     send(id, "PROFORMA", {});
     send(id, "INV", { lines: [{ hs: "0202309008", desc: "Frozen boneless beef", qty: 1000, unit: "kg", unitPrice: 30, amount: 30000, origin: "BD" }] });
     send(id, "COO", { number: "EPB-26-30518", form: "a", issuedIn: "BD", issuingBody: "Export Promotion Bureau" });
@@ -408,7 +408,7 @@ describe("no duty is said with its reason, as the declaration sheet says it, on 
 describe("the sheet's save buttons name the document in its place in the sentence (D692, manual run 6 M97)", () => {
   it("\"Save the commercial invoice\", never \"Save Commercial invoice\"", async () => {
     const { filingPackageWords } = await import("@core/broker-words");
-    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
+    const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
     send(id, "PROFORMA", {}); send(id, "INV", {});
     const s = file(id), inv = s.checklist.find((i) => i.type === "INV")!.doc!;
     expect(filingPackageWords(st, s, { attached: 1, passed: 1, toNote: 0 }).save({ id: inv }).en).toBe("Save the commercial invoice");
@@ -417,7 +417,7 @@ describe("the sheet's save buttons name the document in its place in the sentenc
 
 describe("the documents that make a file ready reach the broker in one notice, the one that says it is ready (D694, manual run 6 M99)", () => {
   it("sending the last documents on: \"Ready to declare\", naming who sent what, and no \"sent you\" notice beside it", async () => {
-    const id = open({ country: "BD", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
+    const id = open({ country: "BD", from: "CN", mode: "land", post: "pogranichny", codes: ["0202309008"], billKind: undefined, incoterm: "DAP Kotlyakovo", share: false });
     const s = file(id);
     delete s.autoRelease;
     send(id, "PROFORMA", {}); send(id, "INV", {});
