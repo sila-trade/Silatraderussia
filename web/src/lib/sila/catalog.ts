@@ -631,10 +631,9 @@ export const RULES: Rule[] = [
   // the tariff preference goes only to goods that came directly: through a third country only for a reason of geography,
   // transport, technique or economy, the goods under customs control there, proved by the through transport document or a
   // third country's customs document (Решение Совета ЕЭК № 60, пп. 22, 24, 26, 28); asked of the forwarder whenever a
-  // preference or an agreement's rate is claimed (each agreement's article on direct consignment, regulation/fta.ts), the
-  // route being the document's to show (QA CA-03)
+  // preference is claimed, the route being the document's to show (QA CA-03)
   { id: "O-DIRECT", layer: "origin", type: "OTHER", label: b("Documents of direct delivery: route, transshipment, through transport document", "Документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ"),
-    owner: "freight", due: "before_declaration", when: { trigger: { any: [{ preference: true }, { fta: true }] } }, active: true,
+    owner: "freight", due: "before_declaration", when: { trigger: { preference: true } }, active: true,
     source: b("EEC Council Decision No. 60 of 14 June 2018, rules of origin for goods of developing and least developed countries, paras 22, 24, 26, 28", "Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 22, 24, 26, 28"),
     note: b("For the tariff preference the goods must have come directly. Through third countries they may pass only for geographical, transport, technical or economic reasons, under customs control there, not traded or processed: the through transport document naming the route and transshipments, or a third country's customs document. Without them the preference is not granted",
       "Для тарифной преференции товар должен быть ввезен напрямую. Через третьи страны он может следовать только по географическим, транспортным, техническим или экономическим причинам, под таможенным контролем, без торговли и обработки: сквозной транспортный документ с маршрутом и перегрузками либо документ таможенного органа третьей страны. Без них преференции не предоставляются") },
