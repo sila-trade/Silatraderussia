@@ -23,12 +23,12 @@ export { dotted };
 
 /** Each body once: an authority isn't named again beside its own department ("…, Plant Resources Sector"). */
 
-/** One line's duty and releases, in a sentence. */
-export function useLineFacts() {
+/** One line's duty and releases, in a sentence; no duty for goods of the Union from another member state, which pay none on import (QA CW-06, RC-05). */
+export function useLineFacts(union = false) {
   const { L } = useT();
   const say = useSay();
   return (l: TnvedLine) => [
-    l.rate === null ? say(TARIFF_CODES_UI.specificDuty) : l.rate === 0 ? say(TARIFF_CODES_UI.freeOfDuty) : say(rateDutyWords(l.rate)),
+    union ? "" : l.rate === null ? say(TARIFF_CODES_UI.specificDuty) : l.rate === 0 ? say(TARIFF_CODES_UI.freeOfDuty) : say(rateDutyWords(l.rate)),
     // (which agencies release the goods: not in the MVP, with no agency on Sila)
     agenciesOn() && l.agencies.length ? `${say(TARIFF_CODES_UI.releasedBy)} ${agencyNames(l.agencies).map(L).join(say(TARIFF_CODES_UI.text))}` : "",
     conformityOf(l) ? L(conformityOf(l)!) : "",
@@ -42,11 +42,11 @@ export function useLineFacts() {
  * by one. Each line shows its duty and the authorities that release it, so what the file needs follows from what is
  * picked; a line Russia prohibits can't be picked.
  */
-export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab }: { id?: string; codes: string[]; onChange: (codes: string[]) => void; label: string }) {
+export function GoodsPicker({ id = "goods-search", codes, onChange, label: lab, union }: { id?: string; codes: string[]; onChange: (codes: string[]) => void; label: string; union?: boolean }) {
   const { L } = useT();
   const say = useSay();
   const ready = useTariff();
-  const facts = useLineFacts();
+  const facts = useLineFacts(union);
   const [q, setQ] = useState("");
   // the tariff's categories, always there under the search: a section's chapters, a chapter's headings, a heading's lines
   const [browse, setBrowse] = useState<TariffAt>({});

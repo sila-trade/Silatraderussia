@@ -281,7 +281,7 @@ function Wizard() {
                 <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whatAreYouImporting)}</h2>
                 <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.pickTheGoodsInTnved)}</p>
                 {others.length > 0 && <h3 className="mt-4 text-[13px] font-semibold text-fg">{say(ow.firstGoods)}</h3>}
-                <div className="mt-3"><GoodsPicker codes={f.codes} onChange={(codes) => set({ codes })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
+                <div className="mt-3"><GoodsPicker union={union} codes={f.codes} onChange={(codes) => set({ codes })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
                 {conditions.map((r) => <p key={r.id} role={r.kind === "prohibition" ? "alert" : undefined} className={cx("mt-2 text-[12px]", r.kind === "prohibition" ? "text-bad" : "text-fg")}>{L(r.what)} ({L(citeText(r.cite))}).{r.onList && <> {L(r.onList)}.</>}</p>)}
               </div>
               {/* goods from further suppliers, loaded together: each supplier with its goods from the tariff (the owner, 6 November) */}
@@ -440,7 +440,7 @@ function Wizard() {
             <div className="space-y-6">
               <div>
                 <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whereTheGoodsArrive)}</h2>
-                <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k, p]) => <option key={k} value={k}>{L(p.name)}</option>)}</Select></div>
+                {!union && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k, p]) => <option key={k} value={k}>{L(p.name)}</option>)}</Select></div>}
                 <p className="mt-2 text-[12px] text-faint">{say(openingWords.bookingDates(transportDoc(mode, f.bill, { bulk, multimodal }), buyerCarries(incoterm), supplierBi, !!f.forwarder))}</p>
               </div>
               {buyerCarries(incoterm) && <div className="max-w-sm">

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Check, CircleAlert, CircleCheck, CircleDashed, CircleX, FileSearch, FileText, Scale, ShieldAlert, ShieldCheck } from "lucide-react";
 import { fmtAmount, fmtDate, fmtMoney, fmtNum, fmtPct } from "@/lib/format";
-import { DOC, POSTS } from "@/lib/sila/catalog";
+import { customsAt, DOC, POSTS, postName } from "@/lib/sila/catalog";
 import { customsReview, docOf, land, shippedInvoice } from "@/lib/sila/engine";
 import { reviewRecordOf } from "@/lib/sila/declared";
 import type { Me } from "@/lib/sila/me";
@@ -99,7 +99,7 @@ export function PackRow({ s, st, ranked }: { s: Shipment; st: State; ranked?: bo
         <span className="shrink-0 text-[12.5px] font-medium">{s.eta ? fmtDate(s.eta, lang) : <span className="font-normal text-muted">{say(CUSTOMS_UI.arrivalNotKnown)}</span>}</span>
       </div>
       <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[12px] text-muted">
-        <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "", ru: "" })} → {L(imp?.short ?? { en: "", ru: "" })} · {L(POSTS[s.post].name)}</span>
+        <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "", ru: "" })} → {L(imp?.short ?? { en: "", ru: "" })} · {L(postName(s.post))}</span>
         {s.eta && <span className="shrink-0">{rel(s.eta, lang, now)}</span>}
       </div>
       <div className="mt-1.5 flex min-w-0 items-center gap-2 text-[12px]">

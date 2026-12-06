@@ -155,7 +155,8 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // (by rail under one multimodal bill, a station inland: QA WL-08)
   const posts = Object.entries(POSTS).filter(([k, p]) => p.mode === mode && (mode !== "rail" || !f.multimodal || multimodalTo(mode, k)));
   // a mode with one customs post arrives there; by sea the importer says which port
-  const post = posts.some(([k]) => k === f.post) ? f.post : posts.length === 1 ? posts[0][0] : "";
+  // (goods of the Union cross no customs border: no post, QA CW-06, RC-05)
+  const post = union ? "" : posts.some(([k]) => k === f.post) ? f.post : posts.length === 1 ? posts[0][0] : "";
   const terms = mode ? incotermChoices(mode) : [];
   const incoterm = terms.some((t) => t.k === f.incoterm) ? f.incoterm : "";
   // the customs clearance left to another party, which names the broker: the importer's forwarder (whatever the terms),
@@ -253,7 +254,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
     goods: codesOk && othersOk && !valueBad,
     deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && (mode !== "sea" || !!f.bill),
-    transport: !!post && fwdOk,
+    transport: (union || !!post) && fwdOk,
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);

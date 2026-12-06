@@ -2,7 +2,7 @@ import type { Bi } from "../i18n";
 import { fmtDate } from "../format";
 import { financingWords } from "./acts-words";
 import { creditOf } from "./bank";
-import { BILL_KINDS, BILLS, DOC, docOn, paymentOf, POSTS, termsWords } from "./catalog";
+import { BILL_KINDS, BILLS, DOC, docOn, paymentOf, postName, termsWords } from "./catalog";
 import { beingPrepared, declarationOf, docOf, goodsLines, hasArrived, releaseOf, withinUnion } from "./engine";
 import { brokerLineWords, brokerMovingWords, dutyAboutWords, overviewWords } from "./file-words";
 import { dutySaid, ownDuty, sheetDuty } from "./filing";
@@ -50,7 +50,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
       act: asked ? b("Change the broker", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "Подтвердите таможенного представителя") : b("Choose the broker", "Выбрать таможенного представителя"),
     } : undefined,
     changeBroker: change ? { moving: brokerAskedOn(s) && awaited ? brokerMovingWords(awaited.short) : undefined } : undefined,
-    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "Date once booked"} · ${POSTS[s.post].name.en}`, `${s.eta ? fmtDate(s.eta, "ru") : "Дата — после бронирования"} · ${ruOf(POSTS[s.post].name)}`) },
+    arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "Date once booked"} · ${postName(s.post).en}`, `${s.eta ? fmtDate(s.eta, "ru") : "Дата — после бронирования"} · ${ruOf(postName(s.post))}`) },
     freeUntil: s.freeUntil ? bi((lang) => fmtDate(s.freeUntil, lang)) : undefined,
     terms: termsWords(s),
     payment: pay?.name,

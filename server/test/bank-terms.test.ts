@@ -321,6 +321,19 @@ describe("a presentation", () => {
     expect(row()?.ok).toBe(true);
   });
 
+  it("holds a bill with cargo shut out against a credit that prohibits partial shipments (field 43P): the rest goes on another bill (QA CF-08; the article's text: needs source)", () => {
+    const row = () => againstTerms(st, file()).find((r) => r.label.en === "Cargo shut out");
+    const bl = st.docs[itemOf("BL").doc!];
+    bl.shutOut = 20;
+    // (partial shipments allowed, unstated: nothing to hold)
+    expect(row()).toBeUndefined();
+    credit().partials = "not allowed";
+    expect(row()).toMatchObject({ ok: false, docs: [bl.id, credit().id], credit: true });
+    expect(row()!.detail.en).toBe(`${credit().number} prohibits partial shipments (field 43P); the bill of lading states 20 packages shut out, the rest to go on another bill. The bank may refuse it`);
+    delete bl.shutOut;
+    expect(row()).toBeUndefined();
+  });
+
   it("counts the bank's five banking days, the weekend aside; a refusal after them is recorded as it is, and flagged: the bank decides (UCP 600 Art. 16(f); QA CF-02)", () => {
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     // the originals received on a Thursday: Friday and Saturday aren't banking days, so the fifth falls on the next

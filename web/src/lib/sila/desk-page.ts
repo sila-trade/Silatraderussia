@@ -4,7 +4,7 @@ import type { Bi } from "../i18n";
 import { paperExpiresWords, papersNeededWords, renewPaperWords } from "./account-words";
 import { creditOf } from "./bank";
 import { bankFileLine, setStandingWords, toActOn } from "./bank-words";
-import { DOC, POSTS } from "./catalog";
+import { DOC, postName } from "./catalog";
 import { DAY, cmpDate } from "./engine";
 import { dueAcross, liveFiles, whereNow, yours } from "./desk-card";
 import { signAppointmentWords } from "./org-words";
@@ -127,7 +127,7 @@ export function deskPage(me: Me, now: number): PageBlock[] {
     // marked). A step with nothing in it for the reader ("Nothing needed from you right now") says nothing the row's
     // status doesn't, and said again what "Needs you" says above it (the walks' desks, 14 November)
     // (nor the documents a file waits for that "Documents due" lists below, with who owes them: regulated walk, 23 November)
-    return { kind: fix ? "to fix" : "file", key: s.id, heading: s.goods, meta: { ref: s.id, status: whereNow(s, now), extra: POSTS[s.post].name, at: s.eta }, more: mine || done || owed.has(s.id) ? undefined : [p.title] };
+    return { kind: fix ? "to fix" : "file", key: s.id, heading: s.goods, meta: { ref: s.id, status: whereNow(s, now), extra: postName(s.post), at: s.eta }, more: mine || done || owed.has(s.id) ? undefined : [p.title] };
   });
   return [
     ...(carrier ? [papersBlock(me)] : []),

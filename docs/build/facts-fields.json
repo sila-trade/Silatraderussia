@@ -363,6 +363,8 @@
         "voyage": "recorded",
         "charterParty": "recorded",
         "transshipAt": "recorded",
+        "shutOut": "recorded",
+        "shutOutBill": "recorded",
         "flight": "recorded",
         "plate": "recorded",
         "trailer": "recorded",

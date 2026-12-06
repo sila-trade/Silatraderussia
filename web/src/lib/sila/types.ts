@@ -232,7 +232,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
-  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, unk: 40, applicant: 200, transshipAt: 120,
+  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, unk: 40, applicant: 200, transshipAt: 120, shutOutBill: 60,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -456,6 +456,10 @@ export type Doc = {
   voyage?: string;
   /** a bill by sea: the port it states the goods are transshipped at onto another vessel (QA CF-08) */
   transshipAt?: string;
+  /** a bill by sea: the packages of the goods it was booked for that were not loaded on the vessel, shut out (QA CF-08) */
+  shutOut?: number;
+  /** a bill by sea with cargo shut out: the number of the bill the rest goes on (QA CF-08) */
+  shutOutBill?: string;
   /** a bill of lading subject to a charter party: the charter party's date, as the bill states it ("freight payable as
    * per charter party dated ...", UCP 600 Art. 22 a) */
   charterParty?: string;

@@ -115,6 +115,9 @@ export const SEA_BILL_FIELDS = {
   // (the goods moved onto another vessel on the way, as the bill states it, and the vessel they arrive on, as the line's
   // agent names it: QA CF-08)
   portOfTransshipment: b("Port of transshipment, if the bill states one", "Порт перегрузки, если указан в коносаменте"),
+  // (the packages of the booking the vessel left behind: QA CF-08)
+  shutOut: b("Packages shut out, not loaded on the vessel", "Недогруженные на судно места"),
+  shutOutBill: b("Number of the bill the rest goes on", "Номер коносамента на остаток"),
   arrivalVessel: b("Vessel the goods arrived on, if not the bill's", "Судно, на котором прибыли товары, если не указанное в коносаменте"),
   arrivalVoyage: b("Its voyage", "Его рейс"),
 } as const;

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ChevronDown, FileUp, Wrench } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { btn, cx } from "@/components/ui";
-import { POSTS } from "@/lib/sila/catalog";
+import { postName } from "@/lib/sila/catalog";
 import { dueOf, hasArrived, isOpen, isOverdue, leavesFrom } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
 import type { ChecklistItem, Shipment } from "@/lib/sila/types";
@@ -61,7 +61,7 @@ function FileRow({ me, s, onSubmit }: { me: Me; s: Shipment; onSubmit: (file: st
           <div className="text-[14px] font-semibold leading-snug text-fg group-hover:underline">{L(s.goods)}</div>
           <div className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[12px] text-muted">
             <span className="ltr font-mono text-[12px]">{s.id}</span><span className="text-faint">·</span>
-            <Icon className="size-3.5 text-faint" /><span>{L(leavesFrom(s))} <span className="inline-block text-faint">→</span> {L(POSTS[s.post].name)}</span>
+            <Icon className="size-3.5 text-faint" /><span>{L(leavesFrom(s))} <span className="inline-block text-faint">→</span> {L(postName(s.post))}</span>
             <span className="text-faint max-sm:hidden">·</span><span className="max-sm:basis-full">{!s.eta ? say(T_CLIENT_UI.arrivalUnknown) : <>{say(hasArrived(s) ? T_CLIENT_UI.arrived : T_CLIENT_UI.arrives)} {rel(s.eta, lang)}</>}</span>
           </div>
         </Link>

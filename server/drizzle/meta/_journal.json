@@ -288,6 +288,13 @@
       "when": 1793465050412,
       "tag": "0040_fx_rub",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1793551450412,
+      "tag": "0041_shipment_post_optional",
+      "breakpoints": true
     }
   ]
 }

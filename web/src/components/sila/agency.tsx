@@ -6,7 +6,7 @@ import { useState } from "react";
 import { CalendarCheck, CheckCheck, ChevronDown, CircleCheck, CircleDashed, CircleX, FileText, ShieldBan, TriangleAlert } from "lucide-react";
 import { fmtDate, fmtNum, homeAt, homeDayOf } from "@/lib/format";
 import { decisionOf, agencyScope, agencyChecks, agencyItems, agencyLines, deciders, forAgency, BOOKING, checkSummary, isRefusal, lineRisk, measuresFor, measureText, needsBooking, outcomesOf, regimeOf, outcomeDetail, outcomeName, pathName, PLAN_RULES, planMeaning, refusals, RISK, sidesFor, suggestPath, type AgencyCheck } from "@/lib/sila/agency";
-import { docOn, POSTS } from "@/lib/sila/catalog";
+import { docOn, postName } from "@/lib/sila/catalog";
 import { seesDoc } from "@/lib/sila/view";
 import { hasArrived } from "@/lib/sila/engine";
 import { flags, outcomeBlockers } from "@/lib/sila/procedure";
@@ -58,7 +58,7 @@ export function AgencyRow({ s, st, inTodo }: { s: Shipment; st: State; inTodo?: 
         <span className="shrink-0 text-[12.5px] font-medium">{fmtDate(s.eta, lang)}</span>
       </div>
       <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[12px] text-muted">
-        <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "" })} → {L(POSTS[s.post].name)}</span>
+        <span className="min-w-0 truncate"><Flag cc={exp?.country ?? s.origin.country} /> {L(exp?.short ?? { en: "" })} → {L(postName(s.post))}</span>
         <span className="ltr shrink-0 font-mono text-faint">{s.id}</span>
       </div>
       {marks.length > 0 && <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px]">{marks}</div>}

@@ -2,7 +2,7 @@ import { ruOf } from "../i18n";
 import { msg, fragment, edged } from "./msg";
 import type { Bi } from "../i18n";
 import { fmtDate } from "../format";
-import { COUNTRY, MODE, POSTS } from "./catalog";
+import { COUNTRY, customsAt, MODE } from "./catalog";
 import { filingChecks, filingDocs, filingLeftOut, reportIdOf } from "./filing";
 import type { Org, Shipment, State } from "./types";
 import { declarationOf } from "./engine";
@@ -30,7 +30,7 @@ export function packagePage(st: State, s: Shipment, broker: Org) {
       { label: b("Shipment file", "Досье поставки"), value: b(s.id) },
       { label: b("Importer", "Импортер"), value: join(imp.name, ogrn ? edged(fragment(msg("packagePage.ogrn", { no: { code: ogrn } })), " ", "") : b("")) },
       { label: b("Customs broker", "Таможенный представитель"), value: join(broker.name, broker.ids.brokerLicence ? edged(fragment(msg("packagePage.packagePage.1", { cr: { code: `${broker.ids.brokerLicence}` } })), " ", "") : b("")) },
-      { label: b("Customs post", "Таможенный пост"), value: join(POSTS[s.post].customs, b(" · "), MODE[s.mode]) },
+      { label: b("Customs post", "Таможенный пост"), value: join(customsAt(s.post), b(" · "), MODE[s.mode]) },
       { label: b("Goods", "Товары"), value: join(s.goods, b(" · "), COUNTRY[s.origin.country] ?? b(s.origin.country)) },
       // (prepared and approved by the same authorised signatory is one act: its approval, the owner's decision of 2 November)
       ...(d.approvedBy && d.preparedBy === d.approvedBy ? [] : [{ label: b("Prepared", "Подготовлена"), value: join(who(d.preparedBy), at(d.preparedAt)) }]),

@@ -402,6 +402,9 @@ export const multimodalTo = (mode: Mode, post: string) => mode === "land" || (mo
  *  One name per party (manual run 6, M95: "Customs (Pogranichny border)" in the lead over "Customs at Pogranichny border"
  *  in the switch below it, from three namers). */
 export const customsAt = (at: string): Bi => POSTS[at]?.customs ?? b("Customs", "Таможня");
+/** Where a file arrives, as every party names it: its customs post; goods of the Union from another member state cross no
+ *  customs border and have none, so the home country (QA CW-06, RC-05). */
+export const postName = (post: string): Bi => POSTS[post]?.name ?? COUNTRY[HOME.country];
 
 /**
  * The named place an order states when the importer names none, as Incoterms 2020 sets each rule's place: under E and F

@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 import { Check, CircleAlert, Copy, FileDown, PackageCheck, ShieldCheck, X } from "lucide-react";
 import { fmtDate, fmtMoney, fmtNum, fmtPrice, short } from "@/lib/format";
 import { type Bi, initialsOf, kgIn, listIn, unitIn } from "@/lib/i18n";
-import { CARRIAGE_TYPES, COUNTRY, docOn, POSTS } from "@/lib/sila/catalog";
+import { CARRIAGE_TYPES, COUNTRY, docOn, postName } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import { leavesFrom, statesOrigin } from "@/lib/sila/engine";
 import { LIVE } from "@/lib/mode";
@@ -107,7 +107,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
           {/* the origin as the invoice states it: on each line, it stands for the certificate of origin
               (ТК ЕАЭС ст. 29, Решение Совета ЕЭК № 49 п. 23) */}
           {doc.type === "INV" && lines.length > 0 && <Box label={say(PAPER_UI.origin)}>{said.length ? listIn(said.map((cc) => L(COUNTRY[cc] ?? { en: cc })), lang, { and: false }) : say(PAPER_UI.notStated)}{said.length > 0 && !statesOrigin(doc) && <div className="text-[11.5px] text-muted">{say(PAPER_UI.notOnEveryLine)}</div>}</Box>}
-          {doc.type === "INV" && <>{/* (an invoice that states no delivery terms says so: it read "Terms: USD", the currency alone; audit of 15 November) */}<Box label={say(PAPER_UI.terms)}>{[doc.incoterm || say(PAPER_UI.notStated), doc.currency].filter(Boolean).join(" · ")}</Box><Box label={say(PAPER_UI.transport)}>{ship ? <>{L(leavesFrom(ship))} <span className="inline-block">→</span> {L(POSTS[ship.post].name)}</> : "—"}</Box></>}
+          {doc.type === "INV" && <>{/* (an invoice that states no delivery terms says so: it read "Terms: USD", the currency alone; audit of 15 November) */}<Box label={say(PAPER_UI.terms)}>{[doc.incoterm || say(PAPER_UI.notStated), doc.currency].filter(Boolean).join(" · ")}</Box><Box label={say(PAPER_UI.transport)}>{ship ? <>{L(leavesFrom(ship))} <span className="inline-block">→</span> {L(postName(ship.post))}</> : "—"}</Box></>}
           {doc.type === "COO" && <><Box label={say(PAPER_UI.countryOfOrigin)}>{ship ? L(COUNTRY[ship.origin.country] ?? { en: ship.origin.country }) : "—"}</Box>
             {doc.legalised !== undefined && <Box label={say(PAPER_UI.legalisation)}>{doc.legalised ? say(PAPER_UI.stampsPresent) : <span className="text-bad">{say(PAPER_UI.legalisationStampMissing)}</span>}</Box>}</>}
           {doc.type === "PL" && <><Box label={say(PAPER_UI.invoiceReference)}><span className="ltr font-mono">{ship?.refs.invoice}</span></Box><Box label={say(PAPER_UI.packagesGross)}>{doc.packages !== undefined ? n(doc.packages) : "—"} · {doc.grossKg !== undefined ? kgIn(n(doc.grossKg), lang) : "—"}</Box></>}
@@ -116,7 +116,7 @@ export function Paper({ doc, st }: { doc: Doc; st: State }) {
           <Box label={say(PAPER_UI.shipper)}>{eblOf(doc)?.dcsa?.shipper ?? L(st.orgs[ship?.exporter ?? doc.issuer]?.name ?? { en: "—", ru: "—" })}</Box>
           <Box label={say(PAPER_UI.consignee)}>{L(consigneeBox(st, doc) ?? { en: "—", ru: "—" })}</Box>
           <Box label={say(craftField(leg))}><span className="ltr">{doc.vessel ?? doc.flight ?? doc.plate ?? "—"}</span></Box>
-          <Box label={say(PAPER_UI.fromTo)}>{L(doc.pol ?? { en: "—", ru: "—" })} <span className="inline-block">→</span> {ship ? L(POSTS[ship.post].name) : "—"}</Box>
+          <Box label={say(PAPER_UI.fromTo)}>{L(doc.pol ?? { en: "—", ru: "—" })} <span className="inline-block">→</span> {ship ? L(postName(ship.post)) : "—"}</Box>
           {doc.onBoard && <Box label={say(PAPER_UI.shippedOnBoard)}>{fmtDate(doc.onBoard, lang)}</Box>}
           {doc.container && <Box label={say(PAPER_UI.containers)} className="@md:col-span-2"><span className="ltr font-mono text-[12px]">{doc.container}</span></Box>}
           {/* (what the document doesn't state shows as not stated, never as 0: audit 15 November, N11) */}
