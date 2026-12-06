@@ -1507,9 +1507,9 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   const issued = confirmed?.originals?.issued;
   need(issued === undefined || (Number.isInteger(issued) && issued >= 1 && issued <= 9), "bad_originals", "The originals issued are a whole number, one to nine", "Число выданных оригиналов — целое число от одного до девяти");
   // the transport document's sailing moves every deadline on the file
-  // after filing only the importer's and the carrier's side move the dates, and a supplier or a bank never says the goods
-  // have come: their document stands, the dates don't move (the same two rules as updateDates; QA WL-04, LB-15)
-  if (confirmed?.dates && ((filedInCustoms(s) && !datesAfterFiling(s, a.org)) || ((a.org === s.exporter || st.orgs[a.org]?.kind === "bank") && !!confirmed.dates.eta && confirmed.dates.eta !== s.eta && arrivalCome(confirmed.dates.eta, now(), s.post)))) confirmed = { ...confirmed, dates: undefined };
+  // the arrival is moved by the same two rules as in updateDates; a document that states one the actor may not give keeps the file's
+  // arrival, its other dates apply (QA WL-04, LB-15)
+  if (confirmed?.dates?.eta && confirmed.dates.eta !== s.eta && !mayMoveArrival(st, s, a.org, confirmed.dates.eta)) confirmed = { ...confirmed, dates: { ...confirmed.dates, eta: undefined } };
   if (confirmed?.dates && (confirmed.dates.etd !== s.etd || (confirmed.dates.eta && confirmed.dates.eta !== s.eta))) {
     need((confirmed.dates.etd === s.etd || datePlausible(confirmed.dates.etd)) && (confirmed.dates.eta === s.eta || datePlausible(confirmed.dates.eta)), "date_implausible", ...IMPLAUSIBLE);
     const was = s.eta;
@@ -2910,6 +2910,10 @@ function agenciesOnArrival(st: State, s: Shipment, was?: string) {
  * New dates for the goods (the supplier confirmed the sailing, the carrier moved the arrival): every deadline that
  * hangs off them moves too, and everyone on the file hears about it.
  */
+/** Whether `org` may move the file's arrival to `eta`: after filing only the importer's and the carrier's side, and never a supplier or a bank to a day
+ *  that has come (ТК ЕАЭС ст. 88 п. 1). */
+const mayMoveArrival = (st: State, s: Shipment, org: string, eta: string) =>
+  (!filedInCustoms(s) || datesAfterFiling(s, org)) && !(arrivalCome(eta, now(), s.post) && (org === s.exporter || st.orgs[org]?.kind === "bank"));
 /** The dates the goods ship and arrive: set once known, or moved, until the goods are released (a declaration filed
  *  before arrival leaves the truck, flight or ship to come early or late). A date left out stays as it is. */
 export function updateDates(st: State, a: Actor, shipId: string, setEtd?: string, setEta?: string) {
@@ -2921,7 +2925,7 @@ export function updateDates(st: State, a: Actor, shipId: string, setEtd?: string
   // the arrival is the carrier's notice to customs: once the declaration is filed, the importer, its broker and the
   // carrier's side move it; and a supplier or a bank never says the goods have come (ТК ЕАЭС ст. 88 п. 1; QA WL-04, LB-15)
   const after = renderBi(msg("dates.afterFiling")), notYours = renderBi(msg("dates.arrivalNotYours"));
-  need(!filedInCustoms(s) || datesAfterFiling(s, a.org), "arrival_after_filing", after.en, ruOf(after));
+  need(eta === s.eta || !filedInCustoms(s) || datesAfterFiling(s, a.org), "arrival_after_filing", after.en, ruOf(after));
   need(eta === s.eta || !eta || !arrivalCome(eta, now(), s.post) || !(a.org === s.exporter || st.orgs[a.org]?.kind === "bank"), "arrival_not_yours", notYours.en, ruOf(notYours));
   need(!!etd || !!eta, "no_dates", "Give the date the goods ship or arrive", "Укажите дату отправки или прибытия товаров");
   need((etd === s.etd || datePlausible(etd)) && (eta === s.eta || datePlausible(eta)), "date_implausible", ...IMPLAUSIBLE);
@@ -3369,7 +3373,7 @@ export function setDevice(st: State, a: Actor, shipId: string, hs: string, devic
 export function setProformaServes(st: State, a: Actor, shipId: string, on: boolean) {
   const s = ship(st, shipId);
   stillOpen(s);
-  need(canSetProformaServes(st, s, a), "not_now", "The importer or its broker says it before the proforma or the invoice is in, and not under a credit", "Это указывает импортер или его таможенный представитель, пока нет ни проформы, ни инвойса, и не при аккредитиве");
+  need(canSetProformaServes(st, s, a), "not_now", "The importer or its broker says it before the proforma or the invoice is in", "Это указывает импортер или его таможенный представитель, пока нет ни проформы, ни инвойса");
   need(!!s.proformaServes !== on, "already_said", "That is already stated", "Это уже указано");
   if (on) s.proformaServes = true; else delete s.proformaServes;
   const moved = repay(st, s);

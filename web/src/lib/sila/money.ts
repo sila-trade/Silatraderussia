@@ -63,11 +63,11 @@ export const advanceSentOf = (s: Pick<Shipment, "advanceSent"> | undefined) => s
 export const advanceReceivedOf = (s: Pick<Shipment, "advanceReceived"> | undefined) => s?.advanceReceived;
 
 /**
- * Money has gone to the seller abroad for the goods: the importer said it paid in advance, the seller confirmed it, or
- * the bank settled the credit or collection. Not imported, it comes back or the goods follow by the contract's date
- * (173-ФЗ ст. 19 ч. 1 п. 2), so the file isn't cancelled without saying which (QA CF-09).
+ * An advance has gone to the seller abroad for the goods: the importer said it paid, or the seller confirmed it. Not
+ * imported, it comes back or the goods follow by the contract's date (173-ФЗ ст. 19 ч. 1 п. 2), so the file isn't
+ * cancelled without saying which (QA CF-09).
  */
-export const paidAbroad = (s: Pick<Shipment, "advanceSent" | "advanceReceived" | "bankSettled">) => !!s.advanceSent || !!s.advanceReceived || !!s.bankSettled;
+export const paidAbroad = (s: Pick<Shipment, "advanceSent" | "advanceReceived">) => !!s.advanceSent || !!s.advanceReceived;
 
 // -- a set presented to a bank
 /** When the set was presented to the bank (none: still a draft). */

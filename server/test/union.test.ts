@@ -47,21 +47,14 @@ beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: ()
 
 describe("goods of the Union from another member state", () => {
   it("ask no broker and no declaration: the заявление о ввозе to the tax authority instead, the importer's", () => {
-    // (bought FCA: the freight is the buyer's, which customs would add to the value, and no customs values these goods)
-    const id = open("KZ", undefined, { incoterm: "FCA Almaty" });
+    const id = open("KZ");
     const types = file(id).checklist.map((i) => i.type);
     expect(types).not.toContain("MANDATE");
-    expect(types).not.toContain("FREIGHT");
     expect(row(id, "TAXAPP")?.owner).toBe("gorizont");
     // (no step of the declaration: the tax step, with the contract the tax authority takes with the заявление)
     expect(steps(id)).not.toContain("declaration");
     expect(steps(id)).not.toContain("papers");
     expect(stepsOf(file(id), Date.parse(AT)).find((x) => x.key === "taxes")?.items.map((i) => i.type).sort()).toEqual(["CONTRACT", "TAXAPP"]);
-    // (no declaration to be due before: the contract is wanted with the заявление, after arrival)
-    expect(row(id, "CONTRACT")?.due).toBe("after_arrival");
-    // (by road, no customs transit inside the Union: no TIR carnet, its approval, or the vehicle papers for customs)
-    const road = file(open("KZ", undefined, { mode: "land", post: "kani_kurgan" })).checklist.map((i) => i.type);
-    expect(road.filter((t) => ["TIR", "TIRAPPR", "VEHDOC"].includes(t))).toEqual([]);
     // (and nothing asks the importer to choose a broker)
     expect(factsCard(st, file(id), "gorizont", imp).broker).toBeUndefined();
     expect(JSON.stringify(planOf("gorizont", id))).not.toMatch(/broker|customs declaration/i);

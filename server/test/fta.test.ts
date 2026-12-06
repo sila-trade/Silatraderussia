@@ -212,10 +212,9 @@ describe("the trigger and the checklist", () => {
     expect(originClaim(st, file(id))?.problems).toEqual([]);
   });
 
-  it("asks the documents of direct delivery where a preference or an agreement's rate is claimed, and the origin claim waits for them (CA-03)", () => {
+  it("asks the documents of direct delivery only where a preference is claimed (CA-03)", () => {
     expect(item(open("IR", "0201100001"), "OTHER")?.rule).toBe("O-DIRECT");
-    const vn = open("VN", "0207141001");
-    expect(item(vn, "OTHER")?.rule).toBe("O-DIRECT");
+    expect(item(open("VN", "0207141001"), "OTHER")).toBeUndefined();
     expect(item(open("CN", "0207141001"), "OTHER")).toBeUndefined();
   });
 });
