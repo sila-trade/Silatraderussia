@@ -3472,6 +3472,15 @@
    ]
   },
   {
+   "en": "Also needed: Registration certificate (medicine or medical device) · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "Also needed: Certificate of state registration ({name}) · {file}",
    "to": [
     "importer"
