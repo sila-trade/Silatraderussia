@@ -27,5 +27,12 @@ export const autofillWords = (filled: number, unsure: number): Bi => {
 };
 /** A file longer than Sila reads: the pages it read (QA RD-08). */
 export const pagesReadWords = (read: number, of: number): Bi => renderBi(msg("upload.pagesReadWords.1", { read: { code: `${read}` }, of: { code: `${of}` } }));
+/** A PDF that holds several documents: what splitting it does (QA RD-08). */
+export const splitWords = (n: number): Bi => renderBi(msg("upload.splitWords.1", { n: { code: `${n}` } }));
+/** One part of it: its pages and the document it begins as. */
+export const splitPartWords = (from: number, to: number, doc?: Bi): Bi =>
+  renderBi(doc ? msg("upload.splitPartWords.1", { from: { code: `${from}` }, to: { code: `${to}` }, doc: { text: doc } }) : msg("upload.splitPartWords.2", { from: { code: `${from}` }, to: { code: `${to}` } }));
+/** The sender's confirmation of the split. */
+export const splitButtonWords = (): Bi => renderBi(msg("upload.splitButton.1"));
 /** A new version of one of the company's papers. */
 export const newPaperWords = (name: string): Bi => b(`New ${name.toLowerCase()}`, `${name}: новая версия`);

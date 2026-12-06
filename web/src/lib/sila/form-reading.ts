@@ -18,6 +18,8 @@ export type ReadForForm = { mode: "off" | "shadow" | "prefill"; entered?: Entere
   unfinished?: boolean;
   /** a file longer than Sila reads: the pages it read, of how many (QA RD-08) */
   pages?: { read: number; of: number };
+  /** a PDF that holds several documents: the pages of each, by the title it begins with (QA RD-08) */
+  split?: { from: number; to: number; type?: DocType }[];
   /** the document's own title, where Sila read one (server reader/rules.ts titleOf) */
   title?: DocType;
   /** the type the form is for: what its form asks decides how a value lands on it (a maker as a party or as printed) */

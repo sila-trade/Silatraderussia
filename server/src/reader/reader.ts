@@ -9,7 +9,7 @@ import { readBlob } from "../core/blobs";
 import { readWithClaude, Unreadable, type ReaderConfig } from "./claude";
 import { compare, prefill, sureReads, type Reading } from "./fields";
 import type { OcrConfig } from "./ocr";
-import { pagesRead, readWithRules, RULES_VERSION, titleIn } from "./rules";
+import { pagesRead, readWithRules, RULES_VERSION, splitOf, titleIn } from "./rules";
 import { Unfinished } from "./text";
 
 // The reader in Sila (research/21, docs/adr/0012). Sila's own reader reads a PDF's text, or a scan's through Sila's
@@ -124,7 +124,9 @@ export async function forForm(pool: Pool, r: ReaderCtx | null, sha256: string, t
   const title = blob ? await titleOfFile(r, sha256, blob.bytes) : undefined;
   // (a file longer than Sila reads: the sender told which pages it read, QA RD-08)
   const pages = blob ? await pagesRead(blob.bytes) : undefined;
-  return { mode: "prefill" as const, reading: row.id, ...prefill(row.reading, r.checkBelow), ...(title ? { title } : {}), ...(pages ? { pages } : {}) };
+  // (a PDF that holds several documents: where each begins, for the sender to confirm the split)
+  const split = blob ? await splitOf(blob.bytes) : undefined;
+  return { mode: "prefill" as const, reading: row.id, ...prefill(row.reading, r.checkBelow), ...(title ? { title } : {}), ...(pages ? { pages } : {}), ...(split ? { split } : {}) };
 }
 
 /** a file's title by its OCR, once per file while the server runs: a scan's is read again on every Autofill otherwise */

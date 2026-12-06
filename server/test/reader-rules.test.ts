@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { PDFDocument, StandardFonts, type PDFFont, type PDFPage } from "pdf-lib";
-import { amountIn, awbOk, backToFront, containerOk, countryIn, dateIn, originalsIn, payByIn, readLines, readRows, pagesRead, readWithRules, titleIn, titleOf } from "../src/reader/rules";
+import { amountIn, awbOk, backToFront, containerOk, countryIn, dateIn, originalsIn, payByIn, readLines, readRows, pagesRead, readWithRules, splitOf, titleIn, titleOf } from "../src/reader/rules";
 import { callsIn } from "../src/reader/fields";
 import { arabicText, garbled, linesOf, pdfText, readingOrder, Unfinished, type TextLine, type Word } from "../src/reader/text";
 import { Unreadable } from "../src/reader/claude";
@@ -1769,5 +1769,14 @@ describe("a file longer than Sila reads", () => {
     const pages = async (n: number) => { const d = await PDFDocument.create(); for (let i = 0; i < n; i++) d.addPage([595, 842]); return Buffer.from(await d.save()); };
     expect(await pagesRead(await pages(53))).toEqual({ read: 12, of: 53 });
     expect(await pagesRead(await pages(12))).toBeUndefined();
+  });
+  it("proposes the documents a combined PDF holds, by the title each begins with, past the pages it reads", async () => {
+    const d = await PDFDocument.create(), f = await d.embedFont(StandardFonts.Helvetica);
+    const titles: Record<number, string> = { 1: "Commercial invoice", 4: "Packing list", 13: "Certificate of origin" };
+    for (let i = 1; i <= 15; i++) { const pg = d.addPage([595, 842]); pg.drawText(titles[i] ?? `Continued page ${i}`, { x: 50, y: 780, size: 18, font: f }); }
+    const bytes = Buffer.from(await d.save());
+    expect(await splitOf(bytes)).toEqual([{ from: 1, to: 3, type: "INV" }, { from: 4, to: 12, type: "PL" }, { from: 13, to: 15, type: "COO" }]);
+    // (a PDF with one title holds one document: nothing to propose)
+    expect(await splitOf(Buffer.from(await (async () => { const o = await PDFDocument.create(), g = await o.embedFont(StandardFonts.Helvetica); for (let i = 0; i < 3; i++) o.addPage([595, 842]).drawText("Commercial invoice", { x: 50, y: 780, size: 18, font: g }); return o.save(); })()))).toBeUndefined();
   });
 });

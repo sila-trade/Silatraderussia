@@ -1459,6 +1459,25 @@ export async function pagesRead(bytes: Buffer): Promise<{ read: number; of: numb
   const t = await pdfText(bytes).catch(() => null);
   return t && t.pages > MAX_PAGES ? { read: MAX_PAGES, of: t.pages } : undefined;
 }
+/** The most pages of a combined PDF Sila looks through for where each document begins. */
+const SPLIT_PAGES = 60;
+/**
+ * The documents one PDF holds, proposed for the sender to confirm: a page whose own title (titleOf) names another document
+ * than the one running begins a new one; a page with no title, or the running document's own, belongs to the running one.
+ * Pages from the text the PDF carries, so a scan with no text proposes nothing (QA RD-08). Nothing proposed for one document.
+ */
+export async function splitOf(bytes: Buffer): Promise<{ from: number; to: number; type?: DocType }[] | undefined> {
+  const t = await pdfText(bytes, SPLIT_PAGES).catch(() => null);
+  if (!t || t.pages < 2 || t.pages > SPLIT_PAGES) return undefined;
+  const parts: { from: number; to: number; type?: DocType }[] = [];
+  for (let p = 1; p <= t.pages; p++) {
+    const type = titleOf(t.lines.filter((l) => l.page === p).map((l) => ({ ...l, page: 1 })));
+    const run = parts[parts.length - 1];
+    if (run && (!type || type === run.type)) run.to = p;
+    else parts.push({ from: p, to: p, ...(type ? { type } : {}) });
+  }
+  return parts.length > 1 ? parts : undefined;
+}
 
 /** the mark a figure the page doesn't show is taken out for (asShown): one no document prints (an ellipsis is a
  * document's own text, a description clipped as the tariff clips it, "…ПРИМЕЧАНИИ…", and its line was dropped:
