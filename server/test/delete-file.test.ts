@@ -100,6 +100,11 @@ describe("deleting a file, in the rules", () => {
     expect(closeDeletes(answered, file(answered, id), imp)).toBe(false);
     // the advance it paid abroad comes back, or the goods follow by the contract's date: cancelled only saying which
     // (173-ФЗ ст. 19 ч. 1 п. 2; QA CF-09)
+    // (a credit or collection the bank settled asks no such record: only a paid advance does)
+    const settled = structuredClone(answered);
+    file(settled, id).bankSettled = AT;
+    COMMANDS.cancelShipment(settled, imp, id, "Order fell through");
+    expect(file(settled, id).paidOutcome).toBeUndefined();
     file(answered, id).advanceSent = { on: AT, at: AT, by: imp.person };
     expect(() => COMMANDS.cancelShipment(answered, imp, id, "Order fell through")).toThrow(expect.objectContaining({ code: "paid_abroad" }));
     COMMANDS.cancelShipment(answered, imp, id, "Order fell through", { kind: "refunded", on: "2026-10-05", amount: 12000 });
