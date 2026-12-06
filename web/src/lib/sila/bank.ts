@@ -397,6 +397,10 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
       detail: renderBi(!at ? msg("bankRules.transship.none", { ref, type }) : msg(boxed ? "bankRules.transship.acceptable" : "bankRules.transship.refusable", { ref, type, at: { code: at } }), { s }),
       docs: [tr.id, k.doc], credit: true });
   }
+  // a credit that prohibits partial shipments (field 43P) and a bill with cargo shut out: the rest goes on another bill, a
+  // partial shipment (UCP 600 Art. 31(a); QA CF-08; the article's text: needs source). Sila warns, the bank examines
+  if (lc && k && !k.partials && tr?.shutOut) rows.push({ label: b("Cargo shut out", "Недогруз"), ok: false,
+    detail: renderBi(msg("bankRules.shutOut", { ref: { code: `${k.ref}` }, type: { docType: tr.type }, n: { n: tr.shutOut } })), docs: [tr.id, k.doc], credit: true });
   if (lc && k?.latestShipment) rows.push(tr
     ? { label: b("Shipped in time", "Отгружено в срок"), ok: homeDay(shippedOn(tr)) <= homeDay(k.latestShipment), detail: renderBi(msg("bankRules.shipped.latest", { type: { docType: tr.type }, shipped: { date: shippedOn(tr) }, latest: { date: k.latestShipment } }), { s }), docs: [tr.id], credit: true }
     : { label: b("Shipped in time", "Отгружено в срок"), ok: null, detail: renderBi(msg("bankRules.shipped.waiting", { latest: { date: k.latestShipment } })), docs: [] });

@@ -1,7 +1,7 @@
 import { ruOf } from "../i18n";
 import type { Bi } from "../i18n";
 import { waitingOnWords } from "./broker-words";
-import { docOn, POSTS, STAGE, STAGES, stageName } from "./catalog";
+import { docOn, postName, STAGE, STAGES, stageName } from "./catalog";
 import { docsWithBank } from "./bank";
 import type { Tone } from "../labels";
 import { BITS_UI } from "./shell-ui";
@@ -88,7 +88,7 @@ export function fileRow(st: Pick<State, "orgs" | "docs" | "bankSets">, s: Shipme
   const { done, total } = progress(s);
   return {
     key: s.id, heading: s.goods, badge: fileBadge(st, s, part ? me : undefined, now),
-    from: { org: from || undefined, place: leavesFrom(s) }, to: { org: s.importer, place: POSTS[s.post].name },
+    from: { org: from || undefined, place: leavesFrom(s) }, to: { org: s.importer, place: postName(s.post) },
     // (as the file's stage counts it: a document with the importer this party wasn't sent, or one a bank refused in
     // the seller's presentation, isn't this file's problem here)
     checked: { done, total, bad: s.checklist.some((i) => sentBack(i) && !keptByImporter(i) && !refusingBank(i)) },

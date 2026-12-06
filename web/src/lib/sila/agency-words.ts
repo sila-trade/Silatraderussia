@@ -2,7 +2,7 @@ import { countOf, msg, renderBi, fragment, counted } from "./msg";
 import { type Bi, inLangOf, lowerFirst, listIn, ruOf, ruN } from "../i18n";
 import { fmtDate } from "../format";
 import { agencyChecks, agencyScope, BOOKING, checkSummary, finalFor, outcomeName, pathName, PLACES, regimeOf, releaseOf, type AgencyCheck } from "./agency";
-import { againName, DOC, POSTS, reissuedByIssuer } from "./catalog";
+import { againName, DOC, postName, reissuedByIssuer } from "./catalog";
 import { hasArrived, isOpen } from "./engine";
 import { agencyDecides, outcomeBlockers } from "./procedure";
 import type { AgencyPath, AgencySide, DocType, Measure, Org, Outcome, Shipment, State } from "./types";
@@ -29,8 +29,8 @@ export const outcomeShort = (o: Pick<Org, "id" | "agencies"> | undefined, k: Out
 /** Where the agency checks the goods: the arrival post's inspection yard, or the importer's warehouse. */
 export const placesFor = (s: Pick<Shipment, "post">, path?: AgencyPath): Bi[] => path === "quarantine"
   // live animals go to veterinary quarantine (the Unified veterinary requirements, Решение КТС № 317)
-  ? [b(`Veterinary quarantine, ${POSTS[s.post].name.en}`, `Пункт ветеринарного контроля, ${ruOf(POSTS[s.post].name)}`)]
-  : [b(`Inspection yard, ${POSTS[s.post].name.en}`, `Зона досмотра, ${ruOf(POSTS[s.post].name)}`), PLACES[1]];
+  ? [b(`Veterinary quarantine, ${postName(s.post).en}`, `Пункт ветеринарного контроля, ${ruOf(postName(s.post))}`)]
+  : [b(`Inspection yard, ${postName(s.post).en}`, `Зона досмотра, ${ruOf(postName(s.post))}`), PLACES[1]];
 
 /** The checks by what they are about: each document in turn, then the goods themselves (shelf life, a measure). */
 export type About = { key: string; name: Bi; doc?: DocType; checks: AgencyCheck[] };

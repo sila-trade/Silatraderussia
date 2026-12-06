@@ -1,13 +1,13 @@
 import { type Bi, listBi } from "../i18n";
 import { fmtMoney } from "../format";
-import { COMPANY_NUMBER, orderedAs, orgPlace, paymentOf, termsWords } from "./catalog";
+import { COMPANY_NUMBER, orderedAs, orgPlace, paymentOf, POSTS, seaLeg, termsWords } from "./catalog";
 import { dotted, lineName, lineOf } from "./tariff";
 import { UI } from "./ui-words";
 import { advanceWords } from "./acts-words";
 import { creditOf } from "./bank";
 import { collectionTermsWords } from "./bank-words";
 import { isOpen, shipped, verifyAsk } from "./engine";
-import { carriageWords } from "./mode-words";
+import { carriageWords, railCarriageWords } from "./mode-words";
 import { KYB_NAME, KYB_STATUS, kybKeysOf, kybStatus, verifyOfferWords } from "./kyb";
 import { eblRegisterWords, orderAnswerWords, orderChangeWords } from "./link-words";
 import { givenOnWords } from "./screening-words";
@@ -44,8 +44,10 @@ export type PartyAdvanceCard = NonNullable<ReturnType<typeof partyAdvanceCard>>;
  * bulk on a chartered vessel by sea, by road or under one multimodal bill from origin. */
 export function carriageCard(st: State, s: Shipment) {
   const sea = s.mode === "sea" && (s.billKind ?? "paper") === "paper";
-  if (shipped(s) || (s.payment === "lc" && creditOf(st, s)) || (!sea && s.mode !== "land")) return undefined;
-  const w = carriageWords(sea, !!s.bulk, !!s.multimodal);
+  // (by rail to a station inland: the goods came in by sea, on one bill from origin or on their own sea bill, QA WL-08)
+  const rail = s.mode === "rail" && !!POSTS[s.post]?.inland;
+  if (shipped(s) || (s.payment === "lc" && creditOf(st, s)) || (!sea && s.mode !== "land" && !rail)) return undefined;
+  const w = rail ? railCarriageWords(!!s.multimodal, seaLeg(s)) : carriageWords(sea, !!s.bulk, !!s.multimodal);
   const next: { bulk?: boolean; multimodal?: boolean } = sea ? { bulk: !s.bulk } : { multimodal: !s.multimodal };
   return { data: { next }, now: w.now, ask: w.ask, then: w.then };
 }

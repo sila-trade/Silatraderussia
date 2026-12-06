@@ -3,7 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { dutySaid, sheetDuty, sheetVatOf } from "@core/filing";
 import { factsCard } from "@core/facts-card";
-import { isClosed } from "@core/engine";
+import { isClosed, runChecks } from "@core/engine";
 import { stepsOf } from "@core/process";
 import { planFor } from "@core/plan";
 import { viewFor } from "@core/view";
@@ -68,6 +68,16 @@ describe("goods of the Union from another member state", () => {
     expect(() => open("KZ", undefined, { broker: "tpartner" })).toThrow(expect.objectContaining({ code: "union_no_broker" }));
   });
 
+  it("cross no customs border: no post, though any other file needs one", () => {
+    // (the post the importer sent is dropped: a truck from Kazakhstan isn't received at the border with China)
+    for (const more of [{ post: undefined }, { mode: "land", post: "kani_kurgan" }]) expect(file(open("KZ", undefined, more)).post).toBe("");
+    expect(() => open("CN", undefined, { post: undefined })).toThrow(expect.objectContaining({ code: "no_post" }));
+    // (every party's view of it still reads: the arrival is the home country)
+    const id = open("KZ", undefined, { post: undefined });
+    expect(factsCard(st, file(id), "gorizont", imp).arrives?.value.en).toMatch(/Russia$/);
+    expect(() => planOf("gorizont", id)).not.toThrow();
+  });
+
   it("pay no duty; the import VAT on the price, to the tax authority", () => {
     const id = open("KZ");
     send(id, "INV", { number: "KZ-1", date: "2026-10-02", currency: "USD", incoterm: "CPT Moscow", packages: 20, grossKg: 220, lines: [knit("KZ")] });
@@ -113,5 +123,12 @@ describe("foreign goods shipped from a member state", () => {
     expect(file(id).checklist.map((i) => i.type)).toContain("MANDATE");
     expect(row(id, "TAXAPP")).toBeUndefined();
     expect(steps(id)).toContain("declaration");
+    // (it has no customs post, which customs files need: flagged until the importer names one)
+    const named = () => runChecks(st, file(id)).find((c) => c.key === "post")?.state;
+    expect(file(id).post).toBe("");
+    expect(named()).toBe("fail");
+    COMMANDS.setCarriage(st, imp, id, { post: "moscow_rail" });
+    expect(file(id).post).toBe("moscow_rail");
+    expect(named()).toBeUndefined();
   });
 });

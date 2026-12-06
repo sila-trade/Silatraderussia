@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useSyncExternalStore } from "react";
 import { CircleAlert, FileText, Plane, Ship, TrainFront, Truck, type LucideIcon } from "lucide-react";
 import { type Bi, type Lang, tidy } from "@/lib/i18n";
-import { COUNTRY, ITEM_STATE, OVERDUE, POSTS } from "@/lib/sila/catalog";
+import { COUNTRY, ITEM_STATE, OVERDUE, postName } from "@/lib/sila/catalog";
 import { gateOf, hasArrived, isAsk, isOverdue, kybNeed, leavesFrom } from "@/lib/sila/engine";
 import type { ChecklistItem, Me, Mode, Org, Shipment, State } from "@/lib/sila/types";
 import { throughBanks } from "@/lib/sila/types";
@@ -160,7 +160,7 @@ export function RouteLine({ s, compact }: { s: Shipment; compact?: boolean }) {
       <span className="min-w-0 max-w-full truncate">{L(leavesFrom(s))}</span>
       <span className="inline-block text-faint">→</span>
       {/* the arrival runs on after a comma, so a line that wraps never starts with a separator (the icon says the mode) */}
-      <span className="min-w-0 max-w-full truncate">{L(POSTS[s.post].name)}{!compact && s.eta ? (",") : ""}</span>
+      <span className="min-w-0 max-w-full truncate">{L(postName(s.post))}{!compact && s.eta ? (",") : ""}</span>
       {!compact && s.eta && <span className="text-faint">{lang === "ru" ? (hasArrived(s) ? "прибыло" : "прибывает") : hasArrived(s) ? "arrived" : "arrives"} {fmtDate(s.eta, lang)} ({rel(s.eta, lang)})</span>}
     </div>
   );
@@ -238,7 +238,7 @@ export function ShipSide({ s, st, side, self, extra, onParty }: { s: Shipment; s
       <div className="flex min-w-0 items-start gap-1 text-[12.5px] font-medium leading-snug text-fg"><span className="min-w-0 break-words"><PartyName o={o} self={self} onParty={onParty} /></span>{o?.id !== self && <TrustMark org={o} className="mt-0.5" />}</div>
       <div className="mt-0.5 flex min-w-0 items-start gap-1.5 text-muted">
         {side === "from" ? <Flag cc={s.origin.from ?? s.origin.country} /> : <Icon className="size-3.5 shrink-0 text-faint" strokeWidth={1.75} />}
-        <span className="min-w-0 break-words">{side === "from" ? L(leavesFrom(s)) : L(POSTS[s.post].name)}</span>
+        <span className="min-w-0 break-words">{side === "from" ? L(leavesFrom(s)) : L(postName(s.post))}</span>
       </div>
       {extra}
     </div>

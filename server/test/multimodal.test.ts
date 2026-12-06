@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
-import { billOfTitle, billOn, givesSailing, transportRow, transportRowType, travelsBy } from "@core/catalog";
+import { billOfTitle, billOn, givesSailing, seaLeg, transportRow, transportRowType, travelsBy } from "@core/catalog";
+import { carriageCard } from "@core/party-cards";
 import { sheetRows } from "@core/filing";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -73,6 +74,28 @@ describe("one multimodal bill from origin", () => {
     expect(rows.find((r) => r.k === "Vessel and voyage")?.v).toBe("Orient Star · 2611W");
     FORM.submitDocument(st, ningbo, id, item(id, "ENTRYDECL")!.key, pdf("td"), "link", undefined, { number: "10702030/081026/0012345", date: "2026-10-08" });
     expect(td()?.v).toBe("10702030/081026/0012345");
+  });
+
+  it("by sea to an EAEU port, then by rail: the sea bill and the rail note, two documents of one file, the carriage card naming both legs (QA WL-08)", () => {
+    const id = open({ mode: "rail", post: "moscow_rail", multimodal: false, asked: ["M-BL-RAIL"] } as never);
+    expect(item(id, "BL")).toMatchObject({ owner: "ningbo" });
+    expect(item(id, "CIM")).toBeDefined();
+    expect(item(id, "FBL")).toBeUndefined();
+    // (the rail note stays the transport document, in transit; the goods came in by sea: boxes 25 and 21 are the sea's)
+    expect(transportRowType(file(id))).toBe("CIM");
+    expect(seaLeg(file(id))).toBe(true);
+    // (both legs on the carriage card; the rule only where the goods come to a station inland, and only when asked)
+    expect(carriageCard(st, file(id))?.now.en).toMatch(/^By sea to an EAEU port under the sea bill of lading, then by rail/);
+    expect(carriageCard(st, file(open({ mode: "rail", post: "moscow_rail", multimodal: true })))?.now.en).toMatch(/^Under one multimodal bill of lading from origin: by sea to an EAEU port, then by rail/);
+    // (and once the bill is in, the goods are gone: nothing to change)
+    FORM.submitDocument(st, { org: "ningbo", person: "p-chen" }, id, item(id, "BL")!.key, pdf("bl"), "link", undefined,
+      { number: "BL-26-0518", date: "2026-10-06", consignee: "gorizont", vessel: "Orient Star", voyage: "2611W", container: "TGHU1234567", grossKg: 3200, packages: 120 } as never);
+    const words = { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" as const };
+    const rows = sheetRows(st, file(id), st.orgs.tpartner, words as never);
+    expect(rows.find((r) => r.k === "Mode of transport")?.v).toBe("Sea transport · 10");
+    expect(rows.find((r) => r.k === "Vessel and voyage")?.v).toBe("Orient Star · 2611W");
+    expect(item(open({ mode: "rail", post: "moscow_rail", multimodal: false }), "BL")).toBeUndefined();
+    expect(item(open({ mode: "rail", post: "zabaikalsk", multimodal: false, incoterm: "CPT Zabaikalsk", asked: ["M-BL-RAIL"] } as never), "BL")).toBeUndefined();
   });
 
   it("is a document of title: its originals go by courier, or through the banks under a credit", () => {

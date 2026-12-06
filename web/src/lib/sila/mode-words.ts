@@ -91,6 +91,13 @@ export const carriageWords = (sea: boolean, bulk: boolean, multimodal: boolean):
   : multimodal ? { now: b("Under one multimodal bill of lading from origin.", "По одному мультимодальному коносаменту от пункта отправления."), ask: b("The truck's consignment note instead?", "Или по накладной CMR?") }
     : { now: b("By road, under the truck's consignment note.", "Автомобильным транспортом по накладной CMR."), ask: b("One multimodal bill of lading from origin?", "Или по одному мультимодальному коносаменту от пункта отправления?"), then: b("By sea to a port abroad and on by truck, on one bill in place of the road consignment note.", "Морем до зарубежного порта и далее автомобилем — по одному коносаменту вместо накладной CMR.") };
 
+/** How the goods travel by rail to a station inland, both legs: by sea to an EAEU port, then by rail in customs transit, under
+ * one multimodal bill from origin, or under a sea bill of lading and the railway's note (party-cards.ts carriageCard; QA WL-08). */
+export const railCarriageWords = (multimodal: boolean, seaBill: boolean): { now: Bi; ask: Bi; then?: Bi } => multimodal
+  ? { now: b("Under one multimodal bill of lading from origin: by sea to an EAEU port, then by rail in customs transit.", "По одному мультимодальному коносаменту от места отправления: морем до порта ЕАЭС, далее железной дорогой под таможенным транзитом."), ask: b("The railway's note instead?", "Или по накладной СМГС?") }
+  : { now: seaBill ? b("By sea to an EAEU port under the sea bill of lading, then by rail in customs transit under the SMGS consignment note.", "Морем до порта ЕАЭС по коносаменту, далее железной дорогой под таможенным транзитом по накладной СМГС.") : b("By rail, under the SMGS consignment note.", "Железной дорогой по накладной СМГС."),
+    ask: b("One multimodal bill of lading from origin?", "Или по одному мультимодальному коносаменту от места отправления?") };
+
 /** An eBL's vessel and voyage, as its card lays them out (an eBL is a sea document: party-words.ts PARTY_UI.ebl). */
 /** What the importer's forwarder does when it arranges the clearance: by sea or air it collects the delivery order from
  * the carrier's agent too; by road there is none (manual run 27: a road file offered the forwarder "It collects the
@@ -115,6 +122,9 @@ export const SEA_BILL_FIELDS = {
   // (the goods moved onto another vessel on the way, as the bill states it, and the vessel they arrive on, as the line's
   // agent names it: QA CF-08)
   portOfTransshipment: b("Port of transshipment, if the bill states one", "Порт перегрузки, если указан в коносаменте"),
+  // (the packages of the booking the vessel left behind: QA CF-08)
+  shutOut: b("Packages shut out, not loaded on the vessel", "Недогруженные на судно места"),
+  shutOutBill: b("Number of the bill the rest goes on", "Номер коносамента на остаток"),
   arrivalVessel: b("Vessel the goods arrived on, if not the bill's", "Судно, на котором прибыли товары, если не указанное в коносаменте"),
   arrivalVoyage: b("Its voyage", "Его рейс"),
 } as const;

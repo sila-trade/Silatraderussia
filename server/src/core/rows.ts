@@ -44,7 +44,7 @@ export const COLLS: Coll[] = [
   c<State["docs"][string]>("docs", "docs", "record", (d) => d.id, (d) => ({ shipment: d.shipment ?? null, type: d.type, number: d.number ?? null, submitted_by: d.submittedBy ?? null, fingerprint: d.fingerprint ?? null, supersedes: d.supersedes ?? null, blob: (d as { file?: { sha256?: string } }).file?.sha256 ?? null })),
   c<Shipment>("shipments", "shipments", "array", (s) => s.id, (s, ctx) => ({
     importer: s.importer, exporter: s.exporter, broker: s.broker ?? null, forwarder: s.forwarder ?? null, agent: s.agent ?? null, line: s.line ?? null,
-    awaiting_broker: s.awaitingBroker ?? null, broker_asked: !!s.brokerAskedAt, post: s.post, parties: fileParties(s), agency_orgs: agencyOrgsOf(s, ctx), agencies_live: agenciesLiveOf(s, ctx),
+    awaiting_broker: s.awaitingBroker ?? null, broker_asked: !!s.brokerAskedAt, post: s.post || null, parties: fileParties(s), agency_orgs: agencyOrgsOf(s, ctx), agencies_live: agenciesLiveOf(s, ctx),
     // the file reached the post (policy: atCustoms): customs' seats read it from then
     shared: atCustoms(s), cancelled: !!s.cancelled, decl_state: s.declaration.state, stage: stage(s), eta: s.eta, opened_at: s.createdAt,
   })),

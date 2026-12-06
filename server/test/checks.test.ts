@@ -216,6 +216,24 @@ describe("the checks on a file's documents", () => {
     expect([itemOf("INV").state, itemOf("PL").state, itemOf(bl!.type).state]).toEqual(["checked", "needs_correction", "needs_correction"]);
   });
 
+  it("cargo shut out: the bill states the packages left behind, which warns and sends nothing back; the bill is no party to the weights then (QA CF-08)", () => {
+    send("PL", PL); send("INV", INV);
+    const bl = file().checklist.find((i) => ["BL", "AWB", "CMR"].includes(i.type))!.type;
+    const total = GOODS.reduce((n, g) => n + g.packages, 0);
+    // (a bill that carries them all: nothing shut out)
+    send(bl, { number: "BL-0091", packages: total });
+    expect(check("shut-out")).toBeUndefined();
+    // (a bill that carries 50 fewer, the rest shut out: warned, not sent back, and the bill's lesser weights no mismatch)
+    resend(bl, { number: "BL-0091-A", packages: total - 50, grossKg: 1, shutOut: 50, shutOutBill: "BL-0091-B" });
+    expect(check("shut-out")).toMatchObject({ state: "warn", docs: [docOf(bl).id] });
+    expect(check("shut-out").detail.en).toMatch(/states 50 packages.+bill BL-0091-B/);
+    expect(check("weights").state).toBe("pass");
+    expect(itemOf(bl).state).toBe("checked");
+    // (the packages it carries and the ones it left behind are all the invoice holds: fewer, and it is a difference)
+    resend(bl, { number: "BL-0091-C", packages: total - 50, shutOut: 40 });
+    expect(check("weights").state).toBe("fail");
+  });
+
   it("weights and packages: either sender can correct, whichever document was wrong", () => {
     // the packing list is in heavier than the invoice: both go back
     send("PL", { ...PL, lines: GOODS.map((g, i) => line(g, { qty: 0, unitPrice: 0, value: 0, grossKg: i === 0 ? g.grossKg + 400 : g.grossKg })) });

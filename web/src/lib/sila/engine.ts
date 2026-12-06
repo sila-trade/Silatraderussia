@@ -1146,7 +1146,8 @@ export const transportDoc = (st: Pick<State, "docs"> & Partial<Pick<State, "pape
 export function arrivalVessel(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { vessel?: string; voyage?: string; doc?: Doc } {
   const order = docOf(st, s, "DO");
   if (order?.vessel?.trim()) return { vessel: order.vessel, voyage: order.voyage, doc: order };
-  const tr = transportDoc(st, s);
+  // (by rail after a sea leg on a sea bill of its own: that bill, not the railway's note, WL-08)
+  const tr = (s.mode === "rail" && docOf(st, s, "BL")) || transportDoc(st, s);
   return { vessel: tr?.vessel, voyage: tr?.voyage, doc: tr };
 }
 
@@ -1540,7 +1541,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", shutOut: "shut-out", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1591,7 +1592,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     // (goods in bulk come in no packing list: the weight certificate weighs them, against the bill; manual run M10, 13
     // November: bulk cement's check waited on documents a bulk file never has, "1 waiting" beside "All in 8/8")
-    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr), addedDocOf(st, s, "DO1")].filter(Boolean) as Doc[]).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
+    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr), addedDocOf(st, s, "DO1")].filter(Boolean) as Doc[]).map((d) => (d.shutOut ? { ...d, packages: (d.packages ?? 0) + d.shutOut, grossKg: 0, netKg: 0 } : d)).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
     if (ds.length < 2) checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: "pending", detail: s.bulk
       ? b("Needs the weight certificate and the transport document", "Нужны сертификат веса и транспортный документ")
       : b("Needs at least two of invoice, packing list and transport document", "Нужны хотя бы два из трех: инвойс, упаковочный лист и транспортный документ"), docs: [] });
@@ -1603,6 +1604,15 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: ok ? "pass" : "fail", detail, docs: ds.map((d) => d.id) });
     }
   }
+  // 1b. cargo shut out: the bill states packages of its booking not loaded on the vessel, so the goods are not all shipped
+  // (QA CF-08). A warning, never sent back: the bill is right, the line states it; the credit's partial shipments are
+  // weighed in bank.ts. Against the invoice and packing list, which hold the whole,
+  // the bill counts the packages it left behind, and no weight (the line gives none for them)
+  if (tr?.shutOut) checks.push({ key: CHECK.shutOut, label: b("Cargo shut out", "Недогруз"), state: "warn", docs: [tr.id], detail: renderBi(tr.shutOutBill?.trim() ? msg("engine.shutOutBill", { type: { docType: tr.type }, n: { n: tr.shutOut }, bill: { code: tr.shutOutBill.trim() } }) : msg("engine.shutOut", { type: { docType: tr.type }, n: { n: tr.shutOut } })) });
+  // 1c. goods of the Union no longer (an invoice or a correction states another origin) come to customs, and a customs post:
+  // the importer names it, in how the goods travel (QA CW-06, RC-05)
+  if (!s.post && !withinUnion(s)) checks.push({ key: CHECK.post, label: b("Customs post named", "Таможенный пост указан"), state: "fail", docs: [],
+    detail: b("These goods are no longer goods of the Union: name the customs post they arrive at", "Это уже не товары Союза: укажите таможенный пост, на который они прибывают") });
   // 2. HS codes are lines of the 10-digit ТН ВЭД ЕАЭС (the format alone until the tariff has loaded)
   {
     const label = b("HS codes are in the ТН ВЭД", "Коды есть в ТН ВЭД ЕАЭС");

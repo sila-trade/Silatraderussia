@@ -210,7 +210,10 @@ export function docFields(type: DocType): Row[] {
       // (and the seals on them, as the bill states them: LB-05)
       text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, placeholder: "ML-CN1234567, ML-CN1234568", start: () => "" }),
       // (the port the goods are moved onto another vessel at, checked against a credit that prohibits it: QA CF-08)
-      text("transshipAt", ui(SEA_BILL_FIELDS.portOfTransshipment), { read: undefined, start: () => "" }));
+      text("transshipAt", ui(SEA_BILL_FIELDS.portOfTransshipment), { read: undefined, start: () => "" }),
+      // (the packages of the booking not loaded on the vessel, shut out: the line or its agent states them, QA CF-08)
+      num("shutOut", ui(SEA_BILL_FIELDS.shutOut), { read: undefined }),
+      text("shutOutBill", ui(SEA_BILL_FIELDS.shutOutBill), { read: undefined, ltr: true, start: () => "" }));
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }),
       // (the note that stands as the transit declaration to a station inland: the number customs registered it under, typed

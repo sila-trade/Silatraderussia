@@ -51,7 +51,8 @@ export const shipments = pgTable("shipments", {
   /** the brokerage asked to take the file on, and whether it was asked on the file (not by its client's appointment) */
   awaitingBroker: text("awaiting_broker"),
   brokerAsked: boolean("broker_asked").notNull().default(false),
-  post: text("post").notNull(),
+  /** the customs post the file arrives at; none for goods of the Union from another member state (0041) */
+  post: text("post"),
   /** every company on the file: importer, supplier, forwarder, agent, broker, the line, the bank */
   parties: text("parties").array().notNull(),
   /** the agencies (their organisations) that approve the goods: the files each agency sees */

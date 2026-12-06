@@ -4,7 +4,7 @@ import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { consignmentDeclaration } from "./declared";
@@ -380,7 +380,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   // (by sea the vessel the goods arrive on: the agent's, where they were transshipped onto another, QA CF-08; under one
   // multimodal bill by rail the goods entered the Union by sea, so box 21 is that vessel and box 25 the sea's code,
   // Решение КТС № 257, графы 21, 25; QA WL-08)
-  const atBorder = s.mode === "rail" && s.multimodal ? "sea" : s.mode;
+  const atBorder = seaLeg(s) ? "sea" : s.mode;
   const vessel = atBorder === "sea" ? arrivalVessel(st, s) : undefined;
   const means = s.mode === "sea" && vessel ? [vessel.vessel, vessel.voyage].filter(Boolean).join(" · ")
     : s.mode === "air" ? tr?.flight ?? "" : s.mode === "rail" ? tr?.container ?? "" : [tr?.plate, tr?.trailer].filter(Boolean).join(" / ");
@@ -406,9 +406,9 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
       // sheet said "Big Port of Saint Petersburg", by-hand review 29 November)
       // (the electronic declaration centre that registers it, where the goods' post has one; the goods' post in box 30:
       // RF-04)
-      { k: tx("Customs post", "Таможенный пост"), v: `${L(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}`, id: true },
+      { k: tx("Customs post", "Таможенный пост"), v: declaringOffice(s.post) ? `${L(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}` : "—", id: true },
       // (kept in temporary storage, the warehouse its DO-1 report names and the report: QA DCT-07)
-      { k: tx("Location of the goods", "Местонахождение товаров (гр. 30)"), v: [`${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}`, stored && [stored.warehouse, `${tx("DO-1 report", "отчет ДО-1")} ${stored.number}`].filter(Boolean).join(" · ")].filter(Boolean).join(" · "), id: true },
+      { k: tx("Location of the goods", "Местонахождение товаров (гр. 30)"), v: [POSTS[s.post] ? `${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}` : "—", stored && [stored.warehouse, `${tx("DO-1 report", "отчет ДО-1")} ${stored.number}`].filter(Boolean).join(" · ")].filter(Boolean).join(" · "), id: true },
       // in the declaration's remarks: any officer gets from the declaration back to the file and its checked documents
       { k: tx("Sila reference (remarks)", "Номер Sila (примечания)"), v: s.id, id: true },
     ],
