@@ -1146,7 +1146,8 @@ export const transportDoc = (st: Pick<State, "docs"> & Partial<Pick<State, "pape
 export function arrivalVessel(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { vessel?: string; voyage?: string; doc?: Doc } {
   const order = docOf(st, s, "DO");
   if (order?.vessel?.trim()) return { vessel: order.vessel, voyage: order.voyage, doc: order };
-  const tr = transportDoc(st, s);
+  // (by rail after a sea leg on a sea bill of its own: that bill, not the railway's note, WL-08)
+  const tr = (s.mode === "rail" && docOf(st, s, "BL")) || transportDoc(st, s);
   return { vessel: tr?.vessel, voyage: tr?.voyage, doc: tr };
 }
 
