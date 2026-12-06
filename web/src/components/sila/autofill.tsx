@@ -15,7 +15,9 @@ import { hiddenRows } from "@/lib/sila/doc-fields";
 import { DOC_GROUPS } from "@/lib/sila/catalog";
 import { voyagePlaces } from "@/lib/sila/entry-rules";
 import { Chosen } from "../live/original";
-import { autofillWords, pagesReadWords } from "@/lib/sila/upload-words";
+import { autofillWords, pagesReadWords, splitButtonWords, splitPartWords, splitWords } from "@/lib/sila/upload-words";
+import { splitFile } from "@/lib/live/state";
+import { DOC } from "@/lib/sila/catalog";
 import { T_AUTOFILL_UI } from "@/lib/sila/trade-ui";
 
 // Autofill, the same on every form a sender states an uploaded document on: Sila reads the file as it uploads, and
@@ -37,19 +39,25 @@ export function useAutofill() {
   const [title, setTitle] = useState<DocType | undefined>(undefined);
   // a file longer than Sila reads: the pages it read (QA RD-08)
   const [pages, setPages] = useState<ReadForForm["pages"]>(undefined);
+  // a file that holds several documents: where each begins, and the file it is of (QA RD-08)
+  const [split, setSplit] = useState<ReadForForm["split"]>(undefined);
+  const [sha, setSha] = useState<string | undefined>(undefined);
+  // the parts the sender split it into, kept for their own rows (they outlast the form's moving on to its own part)
+  const [kept, setKept] = useState<{ url: string; from: number; to: number; type?: DocType }[]>([]);
   const [fill, setFill] = useState<Fill>("idle");
   const [view, setView] = useState<{ url: string; image: boolean; name: string; file: Blob } | null>(null);
   const [showDoc, setShowDoc] = useState(true);
   useEffect(() => () => { if (view) URL.revokeObjectURL(view.url); }, [view]);
   return {
-    filled, doubt, stated, fill, view, showDoc, setShowDoc, title, pages,
+    filled, doubt, stated, fill, view, showDoc, setShowDoc, title, pages, split, sha, kept,
+    keep: setKept,
     /** the file put aside: nothing read, nothing shown */
-    reset() { reading.current = null; setFilled([]); setDoubt([]); setStated(0); setTitle(undefined); setPages(undefined); setFill("idle"); setView(null); },
+    reset() { reading.current = null; setFilled([]); setDoubt([]); setStated(0); setTitle(undefined); setPages(undefined); setSplit(undefined); setSha(undefined); kept.forEach((k) => URL.revokeObjectURL(k.url)); setKept([]); setFill("idle"); setView(null); },
     /** a file just uploaded: read it in the background (nothing filled yet), and show it beside the form */
     begin(f: File, sha256: string | undefined, type: DocType) {
       reading.current = sha256 ? readForForm(sha256, type) : null;
       again.current = sha256 ? () => readForForm(sha256, type) : null;
-      setFilled([]); setDoubt([]); setStated(0); setTitle(undefined); setPages(undefined); setFill("idle");
+      setFilled([]); setDoubt([]); setStated(0); setTitle(undefined); setPages(undefined); setSplit(undefined); setSha(sha256); setFill("idle");
       setView({ url: URL.createObjectURL(f), image: f.type.startsWith("image/"), name: f.name, file: f });
       // beside the form on a wide screen; on a phone, one tap away so the form comes first
       setShowDoc(typeof window === "undefined" || window.matchMedia("(min-width: 1024px)").matches);
@@ -58,7 +66,7 @@ export function useAutofill() {
     async run(entered: Entered, parties: FormParty[], set: (e: Entered) => void, from?: string, transport?: DocType, shipper?: string, air = false) {
       setFill("reading");
       const r = await (reading.current ?? Promise.resolve<ReadForForm>({ mode: "off" }));
-      setTitle(r.title); setPages(r.pages);
+      setTitle(r.title); setPages(r.pages); setSplit(r.split);
       if (r.unfinished && again.current) reading.current = again.current();
       const read = withReading(entered, r, parties, shipper);
       if (!read) { setFill(r.unfinished ? "unfinished" : r.unreadable ? "unreadable" : "off"); return; }
@@ -92,11 +100,38 @@ export type Autofill = ReturnType<typeof useAutofill>;
 /** The modal's width: the page's when the document shows beside the form. */
 export const autofillWidth = (a: Autofill) => (a.view && a.showDoc ? "page" as const : true);
 
+/** A file that holds several documents: the pages each begins on, and the split once the sender confirms it (QA RD-08). */
+function SplitOffer({ a, type, onSplit }: { a: Autofill; type: DocType; onSplit: (f: File, up: { name: string; size: number; sha256: string; mime: string }) => void }) {
+  const say = useSay();
+  const [busy, setBusy] = useState(false);
+  const list: { url?: string; from: number; to: number; type?: DocType }[] | undefined = a.kept.length ? a.kept : a.split;
+  if (!list || (!a.kept.length && !a.sha)) return null;
+  return (
+    <div className="mb-3 rounded-lg bg-surface-2 px-3 py-2 text-[12.5px]">
+      <p className="mb-1.5">{say(splitWords(list.length))}</p>
+      <ul className="mb-2 space-y-0.5">
+        {list.map((p) => { const w = say(splitPartWords(p.from, p.to, p.type && DOC[p.type].name)); return <li key={p.from}>{p.url ? <a href={p.url} download={`${p.from}-${p.to}.pdf`} className="underline">{w}</a> : w}</li>; })}
+      </ul>
+      {!a.kept.length && <button type="button" disabled={busy} className={cx(btn.secondary, "px-3 py-1 text-[12.5px]")} onClick={async () => {
+        setBusy(true);
+        try {
+          const parts = await splitFile(a.sha!, a.split!);
+          a.keep(parts.map((x, i) => ({ url: URL.createObjectURL(x.file), from: x.from, to: x.to, type: a.split![i].type })));
+          const mine = parts.find((_, i) => a.split![i].type === type);
+          if (mine) onSplit(mine.file, mine.up);
+        } finally { setBusy(false); }
+      }}>{say(splitButtonWords())}</button>}
+    </div>
+  );
+}
+
 /** The form of an uploaded document, with Autofill and the document beside it. */
-export function AutofillForm({ a, type, value, onChange, s, st, parties, title, law, by, part }: {
+export function AutofillForm({ a, type, value, onChange, s, st, parties, title, law, by, part, onSplit }: {
   a: Autofill; type: DocType; value: Entered; onChange: (e: Entered) => void; s?: Shipment; st: Pick<State, "orgs" | "docs">; parties: FormParty[]; title?: string; law?: LawField[];
   /** the company filling it in: a seller's own pro-forma asks for its own bank */
   by?: string;
+  /** the part of a split file that is this document's: the form carries on with it (QA RD-08) */
+  onSplit?: (f: File, up: { name: string; size: number; sha256: string; mime: string }) => void;
   /** a further invoice's document (ChecklistItem.part) */
   part?: number;
 }) {
@@ -145,6 +180,7 @@ export function AutofillForm({ a, type, value, onChange, s, st, parties, title, 
           : a.view?.name}
       </p>
       {/* the file names another document by its own title: said before signing, the sender deciding (doc-words.ts) */}
+      {a.fill === "done" && onSplit && <SplitOffer a={a} type={type} onSplit={onSplit} />}
       {a.fill === "done" && a.pages && <p className="mb-3 text-[12px] text-warn">{say(pagesReadWords(a.pages.read, a.pages.of))}</p>}
       {a.fill === "done" && wrongTitleWords(s, a.title, type) && <p role="alert" className="mb-3 rounded-lg bg-mark-soft px-3 py-2 text-[12.5px] text-mark">{say(wrongTitleWords(s, a.title, type)!)}</p>}
       <div className={cx(a.view && a.showDoc && "lg:grid lg:grid-cols-2 lg:gap-5")}>

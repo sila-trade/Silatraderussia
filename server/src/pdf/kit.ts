@@ -178,6 +178,21 @@ export async function addPages(out: PDFDocument, f: { bytes: Buffer; mime: strin
   } catch { return "unreadable_image"; }
 }
 
+/** A PDF cut into the page ranges given (1-based, in order, none overlapping), a PDF each; null when it can't be (QA RD-08). */
+export async function splitPdf(bytes: Buffer, ranges: { from: number; to: number }[]): Promise<Buffer[] | null> {
+  if (await pdfTooComplex(bytes)) return null;
+  try {
+    const src = await PDFDocument.load(bytes, { updateMetadata: false });
+    let end = 0;
+    if (ranges.some((r) => !(r.from > end && r.to >= r.from && r.to <= src.getPageCount() && (end = r.to)))) return null;
+    return await Promise.all(ranges.map(async (r) => {
+      const out = await PDFDocument.create();
+      (await out.copyPages(src, Array.from({ length: r.to - r.from + 1 }, (_, i) => r.from - 1 + i))).forEach((p) => out.addPage(p));
+      return Buffer.from(await out.save());
+    }));
+  } catch { return null; }
+}
+
 /** The fonts' files: beside the source (server/assets/fonts) or the bundle (dist/fonts, scripts/build.mjs). */
 let FONTS: { r: Buffer; b: Buffer; m: Buffer } | undefined;
 function fontFiles() {

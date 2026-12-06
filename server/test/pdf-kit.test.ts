@@ -2,7 +2,7 @@ import sharp from "sharp";
 import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { Doc, State } from "@core/types";
-import { addPages, documentPages, fontsOf } from "../src/pdf/kit";
+import { addPages, documentPages, fontsOf, splitPdf } from "../src/pdf/kit";
 import { PAGES_PIXELS, pngPixels } from "../src/lib/image";
 import { ITEM_COLUMNS } from "../src/pdf/filing";
 
@@ -49,6 +49,17 @@ describe("a document's file in Sila's PDFs", () => {
     expect(saved.getPages().map((p) => Math.round(p.getWidth()))).toEqual([300, 595, 500, 700]);
     // (a file that says it is a PDF and doesn't open: said, never a page short)
     expect(await addPages(out, { bytes: Buffer.from("not a pdf"), mime: "application/pdf" })).toBe("unreadable_pdf");
+  });
+  // QA RD-08: a combined PDF split into the pages of each document it holds
+  it("splits a PDF into the page ranges asked, each its own PDF", async () => {
+    const p = await PDFDocument.create();
+    [300, 400, 500, 600].forEach((w) => p.addPage([w, 800]));
+    const parts = await splitPdf(Buffer.from(await p.save()), [{ from: 1, to: 1 }, { from: 2, to: 4 }]);
+    const widths = await Promise.all(parts!.map(async (b) => (await PDFDocument.load(b)).getPages().map((g) => Math.round(g.getWidth()))));
+    expect(widths).toEqual([[300], [400, 500, 600]]);
+    // (ranges that overlap, run backwards or leave the file: no split)
+    expect(await splitPdf(Buffer.from(await p.save()), [{ from: 1, to: 2 }, { from: 2, to: 4 }])).toBeNull();
+    expect(await splitPdf(Buffer.from(await p.save()), [{ from: 3, to: 9 }])).toBeNull();
   });
 });
 

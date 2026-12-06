@@ -22,7 +22,7 @@ import { reportIdOf } from "@core/filing";
 import { liveLink, seatOpens, sendError, sessionOf, who, type Who } from "../http/caller";
 import { admissible } from "../lib/scan";
 import { PAGES_PIXELS, pngPixels } from "../lib/image";
-import { addPages } from "../pdf/kit";
+import { addPages, splitPdf } from "../pdf/kit";
 import type { Bus } from "../http/bus";
 import { CHANGED_MAX, changeOf, refreshFor } from "../http/refresh";
 import { KeptReads } from "../http/kept";
@@ -500,6 +500,29 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       reply.code(201);
       return { sha256: sha, size: bytes.length, mime: "application/pdf" };
     } finally { held -= total; }
+  });
+
+  // a combined PDF the sender confirmed the split of (the reader proposes it: reader.ts forForm `split`): each range of its
+  // pages kept as a file of its own, for the document's row (QA RD-08)
+  route("POST", "/api/blobs/split", async (req, reply) => {
+    const w = await who(pool, config, req, { write: true });
+    if (!(await hit(pool, LIMITS.upload(uploader(w))))) throw new HttpError(429, "too_many_attempts");
+    const b = z.object({ sha256: z.string().regex(/^[0-9a-f]{64}$/), parts: z.array(z.object({ from: z.number().int().min(1), to: z.number().int().min(1) })).min(2).max(30) }).safeParse(req.body);
+    if (!b.success) throw new HttpError(422, "invalid", "body is { sha256, parts: [{ from, to }, ...] }, 2 to 30 page ranges");
+    const own = (await pool.query("select 1 from blob_uploads where sha256 = $1 and by = $2", [b.data.sha256, uploader(w)])).rowCount;
+    const src = own ? await readBlob(pool, b.data.sha256) : null;
+    if (!src || src.mime !== "application/pdf") throw new HttpError(422, "unknown_file");
+    const cut = await splitPdf(src.bytes, b.data.parts);
+    if (!cut) throw new HttpError(422, "unreadable_pdf", "The file can't be split by these pages");
+    if (await storageFull(pool, config.STORAGE_LIMIT_MB, cut.reduce((n, x) => n + x.length, 0))) throw new HttpError(507, "storage_full", "Sila can't keep more files for now. Try again later, or write to team@sila.example.");
+    const parts = [];
+    for (const [i, bytes] of cut.entries()) {
+      const sha = createHash("sha256").update(bytes).digest("hex");
+      await storeBlob(pool, sha, bytes, "application/pdf", uploader(w));
+      parts.push({ sha256: sha, size: bytes.length, mime: "application/pdf", ...b.data.parts[i] });
+    }
+    reply.code(201);
+    return { parts };
   });
 
   route("GET", "/api/blobs/:sha", async (req, reply) => {

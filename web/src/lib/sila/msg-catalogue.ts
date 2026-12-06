@@ -2958,6 +2958,10 @@ export const MESSAGES = {
   "upload.refused.archive": { en: "Sila doesn't take archives (ZIP, RAR, 7z). Unpack it and upload each document on its own row.", ru: "Sila не принимает архивы (ZIP, RAR, 7z). Распакуйте архив и загрузите каждый документ в свою строку." },
   "upload.refused.heic": { en: "Sila doesn't take HEIC photos (an iPhone's own format). Save the photo as a JPEG (on an iPhone: Settings → Camera → Formats → Most Compatible) and upload that.", ru: "Sila не принимает фото в формате HEIC (формат iPhone). Сохраните фото в JPEG (на iPhone: «Настройки» → «Камера» → «Форматы» → «Наиболее совместимый») и загрузите его." },
   "upload.pagesReadWords.1": { en: "Sila read pages 1–{read} of {of}. Check the rest of the document against the form yourself.", ru: "Sila прочитала стр. 1–{read} из {of}. Остальное сверьте с формой сами.", p: { read: "code", of: "code" } },
+  "upload.splitWords.1": { en: "This file holds {n} documents. Split it by the pages below: the part for this row stays here, the others are kept for you to attach to their own rows.", ru: "В этом файле {n} документов. Разделите его по страницам ниже: часть для этой строки останется здесь, остальные сохранятся, чтобы вы приложили их к своим строкам.", p: { n: "code" } },
+  "upload.splitPartWords.1": { en: "Pages {from}–{to}: {doc}", ru: "Стр. {from}–{to}: {doc}", p: { from: "code", to: "code", doc: "text" } },
+  "upload.splitPartWords.2": { en: "Pages {from}–{to}: a document Sila can't name", ru: "Стр. {from}–{to}: документ, который Sila не смогла определить", p: { from: "code", to: "code" } },
+  "upload.splitButton.1": { en: "Split the file by these pages", ru: "Разделить файл по этим страницам" },
   "upload.docForFileWords.1": { en: "{doc} for {id}", ru: "{doc} для досье {id}", p: { doc: "text", id: "code" }, moved: true },
   "upload.autofillWords.1": { en: "What Sila read matches the form. Check each field against the document and edit any that differ.{m}", ru: "Прочитанное Sila совпадает с формой. Сверьте каждое поле с документом и исправьте расхождения.{m}", p: { m: "text" }, moved: true },
 

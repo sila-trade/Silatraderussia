@@ -351,6 +351,16 @@ export async function uploadChosen(files: File[]): Promise<{ file: File; up: { n
   return { file: new File([bytes], name, { type: "application/pdf" }), up: { name, size: r.size, sha256: r.sha256, mime: r.mime } };
 }
 
+/** A combined PDF the sender confirmed the split of: each range of its pages as a file of its own (QA RD-08). */
+export async function splitFile(sha256: string, parts: { from: number; to: number }[]): Promise<{ file: File; up: { name: string; size: number; sha256: string; mime: string }; from: number; to: number }[]> {
+  const r = await unlessBusy(() => api<{ parts: { sha256: string; size: number; mime: string; from: number; to: number }[] }>("POST", "/api/blobs/split", { sha256, parts: parts.map(({ from, to }) => ({ from, to })) }));
+  return Promise.all(r.parts.map(async (x) => {
+    const name = `${x.from}-${x.to}.pdf`;
+    const bytes = await fetch(`/api/blobs/${x.sha256}`, { credentials: "same-origin", headers: readHeaders() }).then((y) => y.blob());
+    return { file: new File([bytes], name, { type: "application/pdf" }), up: { name, size: x.size, sha256: x.sha256, mime: x.mime }, from: x.from, to: x.to };
+  }));
+}
+
 /** A file Sila joins with others into one document: a photo of a page, or a PDF of some. */
 const joinable = (f: File) => f.type.startsWith("image/") || f.type === "application/pdf";
 /** What Sila takes in one upload (server/src/routes/api.ts, MAX_UPLOAD). */

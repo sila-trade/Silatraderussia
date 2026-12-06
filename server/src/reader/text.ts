@@ -155,7 +155,7 @@ export function readingOrder(l: TextLine, width: number, rtl: boolean): TextLine
 }
 
 /** The text of a PDF, or null when it isn't a PDF pdf.js can open. Pages without text count, with no lines. */
-export async function pdfText(bytes: Buffer): Promise<PdfText | null> {
+export async function pdfText(bytes: Buffer, upTo = MAX_PAGES): Promise<PdfText | null> {
   if (bytes.subarray(0, 5).toString("latin1") !== "%PDF-") return null;
   // one that would take more than its reading is worth (too many objects, or parts that grow past reason) is not read
   if (await pdfTooComplex(bytes)) return null;
@@ -166,7 +166,7 @@ export async function pdfText(bytes: Buffer): Promise<PdfText | null> {
     const doc = await task.promise;
     const lines: TextLine[] = [], raw: Word[][] = [], sizes: { w: number; h: number }[] = [];
     let runs = 0;
-    for (let p = 1; p <= Math.min(doc.numPages, MAX_PAGES); p++) {
+    for (let p = 1; p <= Math.min(doc.numPages, upTo); p++) {
       const page = await doc.getPage(p);
       const tc = await page.getTextContent();
       runs += tc.items.length;
