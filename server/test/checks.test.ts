@@ -78,10 +78,10 @@ describe("the checks on a file's documents", () => {
     FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "INV")!.key, { name: "inv.pdf", size: 1000 }, "link", undefined,
       { number: "NB-INV-26-0107", currency: "USD", incoterm: "CIF Saint Petersburg", total: 23520, buyerName: "Kolos Foods Co.", lines: [line(GOODS[0])] });
     const inv = st.docs[s().checklist.find((i) => i.type === "INV")!.doc!];
-    expect(c("buyer")).toMatchObject({ state: "fail", docs: [inv.id] });
+    expect(c("buyer")).toMatchObject({ state: "warn", docs: [inv.id] });
     expect(c("buyer")!.detail.en).toBe(`The invoice is made out to Kolos Foods Co., not the importer ${imp}`);
-    // (sent back to its sender: the importer, the declarant, is a party to the deal)
-    expect(s().checklist.find((i) => i.type === "INV")!.state).toBe("needs_correction");
+    // (a flag, the invoice isn't sent back)
+    expect(s().checklist.find((i) => i.type === "INV")!.state).not.toBe("needs_correction");
     // the importer's name, its case and legal form aside: it stands
     inv.buyerName = `${imp.toUpperCase()} LLC`;
     expect(c("buyer")).toMatchObject({ state: "pass" });

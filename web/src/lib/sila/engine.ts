@@ -2101,11 +2101,11 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     if (c) checks.push(c);
   }
   // 9a. under any other payment, the same two of them (QA DCT-08, DCT-04): the invoice made out to the importer, the
-  //     declarant, a party to the deal (ТК ЕАЭС ст. 83 п. 1 пп. 1), else it goes back; under CIF and CIP the insurance for
+  //     declarant, a party to the deal (ТК ЕАЭС ст. 83 п. 1 пп. 1), else a flag; under CIF and CIP the insurance for
   //     110 % of the invoice in its currency (Incoterms 2020, A5), a flag only, the deal's matter and not customs'
   if (s.payment !== "lc") {
     const buyer = madeOutTo(st, s, inv);
-    if (buyer && inv) checks.push({ key: CHECK.buyer, label: b("Invoice made out to the importer", "Инвойс выставлен на импортера"), state: buyer.ok ? "pass" : "fail", detail: b(upperFirst(buyer.m.en), upperFirst(ruOf(buyer.m))), docs: [inv.id] });
+    if (buyer && inv) checks.push({ key: CHECK.buyer, label: b("Invoice made out to the importer", "Инвойс выставлен на импортера"), state: buyer.ok ? "pass" : "warn", detail: b(upperFirst(buyer.m.en), upperFirst(ruOf(buyer.m))), docs: [inv.id] });
     const rule = incotermOf(inv?.incoterm || s.incoterm).rule, ins = insuranceDoc(st, s);
     const cover = rule === "CIF" || rule === "CIP" ? insuranceAgainst(s, ins, inv, tr, { currency: inv?.currency?.trim().toUpperCase() || s.currency, rule }) : [];
     if (cover.length) {
@@ -2940,8 +2940,7 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
   if (c.state !== "fail") return [];
   // (the invoice's own checks send it back only where they name it: a file line that isn't one of Russia's is the
   // importer's and its broker's to correct, never the supplier's; run E on Test, D350)
-  // (an invoice made out to another company than the importer, the declarant: QA DCT-08)
-  if (c.key === "hs" || c.key === "math" || c.key === "terms" || c.key === CHECK.buyer) return c.docs.length ? ["INV"] : [];
+  if (c.key === "hs" || c.key === "math" || c.key === "terms") return c.docs.length ? ["INV"] : [];
   // each paper used on another file, back to whoever sent it: by the row it is on (a sea waybill on the transport row)
   if (c.key === "duplicate") return c.docs.map((id) => s.checklist.find((i) => i.doc === id)?.type).filter((t): t is DocType => !!t);
   if (c.key === "consignee") return TRANSPORT.filter((t) => s.checklist.some((i) => i.type === t));
