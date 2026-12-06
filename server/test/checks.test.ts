@@ -537,7 +537,10 @@ describe("a transport document's references, by their own check digits", () => {
     const s = () => st.shipments.find((x) => x.id === id)!;
     const cim = s().checklist.find((i) => i.type === "CIM")!;
     FORM.submitDocument(st, supplier, id, cim.key, { name: "CIM.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
-      { number: "SMGS-26-0047713", consignee: "gorizont", container: "PELA2647118, PELU264711, MSKU12345678, 95012345, 9501234, TGHU 812044-2" });
+      { number: "SMGS-26-0047713", consignee: "gorizont", container: "PELA2647118, PELU264711, MSKU12345678, 95012345, 9501234, TGHU 812044-2", seal: "ЗПУ 0123456" });
+    // the seals the note states, as a bill's are (QA DCT-09)
+    expect(docFields("CIM").map((f) => f.key)).toContain("seal");
+    expect(st.docs[cim.doc!]).toMatchObject({ seal: "ЗПУ 0123456" });
     const refs = runChecks(st, s()).find((c) => c.key === "references");
     expect(refs).toMatchObject({ state: "warn" });
     for (const c of ["PELA2647118", "PELU264711", "MSKU12345678"]) expect(refs!.detail.en).toMatch(new RegExp(`container ${c} on the rail consignment note isn't an ISO 6346 number`, "i"));
@@ -548,14 +551,14 @@ describe("a transport document's references, by their own check digits", () => {
     // by road (QA DCT-05): the tractor's and the trailer's plates apart, each a registration number, and the day of loading
     const road = COMMANDS.createShipment(st, importer, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] }) as string;
     const r = () => st.shipments.find((x) => x.id === road)!;
-    expect(docFields("CMR").map((f) => f.key)).toEqual(expect.arrayContaining(["plate", "trailer", "onBoard"]));
+    expect(docFields("CMR").map((f) => f.key)).toEqual(expect.arrayContaining(["plate", "trailer", "onBoard", "attached"]));
     FORM.submitDocument(st, supplier, road, r().checklist.find((i) => i.type === "CMR")!.key, { name: "CMR.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-05" } },
-      { number: "CMR-26-0012", consignee: "gorizont", plate: "?? не помню", trailer: "AB 1234 25", onBoard: "2026-09-30" });
+      { number: "CMR-26-0012", consignee: "gorizont", plate: "?? не помню", trailer: "AB 1234 25", onBoard: "2026-09-30", attached: "Invoice 26-0044, packing list" });
     const plates = runChecks(st, r()).find((c) => c.key === "references");
     expect(plates).toMatchObject({ state: "warn" });
     expect(plates!.detail.en).toMatch(/plate \?\? не помню on the .* isn't a registration number/i);
     expect(plates!.detail.en).not.toContain("AB 1234 25");
-    expect(st.docs[r().checklist.find((i) => i.type === "CMR")!.doc!]).toMatchObject({ trailer: "AB 1234 25", onBoard: "2026-09-30" });
+    expect(st.docs[r().checklist.find((i) => i.type === "CMR")!.doc!]).toMatchObject({ trailer: "AB 1234 25", onBoard: "2026-09-30", attached: "Invoice 26-0044, packing list" });
     // the vehicle's papers, added where they apply (QA RL-06): the consignment note's plates are read against them
     expect(r().checklist.map((i) => i.type)).not.toContain("VEHDOC");
     FORM.addDocument(st, importer, road, "VEHDOC", { name: "veh.pdf", size: 800 }, { number: "SRTS-77", plate: "A123BC 25", trailer: "AB 1234 25" });

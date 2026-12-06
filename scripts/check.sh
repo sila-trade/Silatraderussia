@@ -37,6 +37,9 @@ types() {
   # lint only the web files changed since the last commit (the whole tree when nothing is committed yet)
   local changed; changed=$( (git diff --name-only --diff-filter=d HEAD -- web/src; git ls-files --others --exclude-standard web/src) | grep -E '\.(ts|tsx)$' | sed 's#^web/##' | sort -u)
   (cd web && { [ -z "$changed" ] || npx eslint --max-warnings=-1 $changed; } > "$log/eslint" 2>&1) & c=$!
+  # (and the server's changed files the same way, by server/eslint.config.mjs, run with the web's ESLint)
+  local changed_s; changed_s=$( (git diff --name-only --diff-filter=d HEAD -- server/src; git ls-files --others --exclude-standard server/src) | grep -E '\.ts$' | sed 's#^server/##' | sort -u)
+  (cd server && { [ -z "$changed_s" ] || ../web/node_modules/.bin/eslint --max-warnings=-1 $changed_s; } > "$log/eslint-server" 2>&1) & j=$!
   # the rules stay plain TypeScript the server can run (the server's image build refuses otherwise)
   node server/scripts/check-core-boundary.mjs > "$log/boundary" 2>&1 & d=$!
   # (a sentence about a file is a function in the rules core: the screens may compose fewer, never more)
@@ -47,8 +50,8 @@ types() {
   node server/scripts/check-reads.mjs > "$log/reads" 2>&1 & i=$!
   # (the platform is Russia's: no name of the market it was adapted from, in code, tests or tools)
   node server/scripts/check-home.mjs > "$log/home" 2>&1 & h=$!
-  local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1; wait $h || r=1
-  cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads" "$log/home"; return $r
+  local r=0; wait $a || r=1; wait $b || r=1; wait $c || r=1; wait $j || r=1; wait $d || r=1; wait $e || r=1; wait $g || r=1; wait $i || r=1; wait $h || r=1
+  cat "$log/web-tsc" "$log/server-tsc"; grep -v "core boundary ok" "$log/boundary"; grep -E "error|✖" "$log/eslint" "$log/eslint-server"; sed 's/^/   /' "$log/wording" "$log/facts" "$log/reads" "$log/home"; return $r
 }
 tests() {
   case $lane in

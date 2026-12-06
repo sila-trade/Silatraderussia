@@ -230,7 +230,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
  * longer one (server/src/core/registry.ts), so the form says which field before it is signed.
  */
 export const ENTERED_MAX = {
-  number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, container: 500, issuingBody: 200,
+  number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, attached: 300, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
   rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, unk: 40, applicant: 200, transshipAt: 120, shutOutBill: 60,
 } as const;
@@ -467,6 +467,8 @@ export type Doc = {
   plate?: string;
   /** a road consignment note's trailer or semi-trailer, by its plate, apart from the tractor's (QA DCT-05) */
   trailer?: string;
+  /** a road consignment note's box 5: the documents attached to it, as it lists them (QA DCT-05) */
+  attached?: string;
   container?: string;
   /** the seal numbers a sea bill states for its containers, as printed (LB-05) */
   seal?: string;

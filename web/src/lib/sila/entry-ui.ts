@@ -159,6 +159,7 @@ export const ENTRY_UI = {
   freightCollect: b("Collect (payable by the consignee)", "К оплате получателем"),
   shippedOnBoardOn: b("Shipped on board on", "Дата погрузки на борт"),
   takenOverOn: b("Date of loading", "Дата погрузки"),
+  documentsAttached: b("Documents attached, as the note lists them", "Приложенные документы, как они указаны в накладной"),
   stationOfDeparture: b("Station of departure", "Станция отправления"),
   stationOfDestination: b("Station of destination", "Станция назначения"),
   wagonOrContainerNumbers: b("Wagon or container numbers, as on the consignment note", "Номера вагонов или контейнеров, как в накладной"),
