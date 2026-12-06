@@ -22,10 +22,10 @@ describe("the importer's taxpayer number (INN)", () => {
     expect(st.verifications.find((v) => v.org === reg.org)?.evidence.map((e) => e.label.en)).toContain("Taxpayer number (INN)");
     const s = st.shipments.find((x) => x.importer === "gorizont" && x.broker)!;
     const row = sheetRows(st, s, st.orgs[s.broker!], words).find((r) => r.k === "Taxpayer number (INN)");
-    expect(row).toMatchObject({ v: st.orgs.gorizont.ids.customsCode, group: "parties" });
+    expect(row).toMatchObject({ v: `${st.orgs.gorizont.ids.customsCode}/${st.orgs.gorizont.ids.kpp}`, group: "parties" });
   });
   it("is the importer's own to give later; a broker can't set one", () => {
-    delete st.orgs.gorizont.ids.customsCode;
+    delete st.orgs.gorizont.ids.customsCode; delete st.orgs.gorizont.ids.kpp;
     COMMANDS.setCustomsCode(st, { org: "gorizont", person: "p-sokolova" }, "7704123450");
     expect(st.orgs.gorizont.ids.customsCode).toBe("7704123450");
     expect(st.audit[0].what.en).toBe("Set the company's taxpayer number (INN) to 7704123450");
