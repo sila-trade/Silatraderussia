@@ -369,6 +369,7 @@
         "flight": "recorded",
         "plate": "recorded",
         "trailer": "recorded",
+        "attached": "recorded",
         "container": "recorded",
         "seal": "recorded",
         "shipper": "recorded",

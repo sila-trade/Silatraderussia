@@ -200,7 +200,9 @@ export function docFields(type: DocType): Row[] {
     if (AIR.includes(type)) add(text("flight", () => craftField("air"), { ltr: true, start: () => "" }));
     // (the tractor and its trailer apart, and the day the carrier took the goods over, QA DCT-05)
     if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { ltr: true, read: undefined, start: () => "" }),
-      day("onBoard", ui(ENTRY_UI.takenOverOn), { read: undefined }));
+      day("onBoard", ui(ENTRY_UI.takenOverOn), { read: undefined }),
+      // (box 5, the documents attached, which tie the note to its invoices: Convention on the CMR, Art. 6 § 1(e))
+      text("attached", ui(ENTRY_UI.documentsAttached), { read: undefined, wide: true, start: () => "" }));
     add({ key: "pol", widget: "port", label: (c) => carried(c) === "rail" ? ENTRY_UI.stationOfDeparture : ENTRY_UI.loadedAt, read: "pol", start: () => "" },
       // (where the goods come in: the ports by sea, the airport by air, the border posts by land, the station of
       // destination by rail, a crossing's or one inland; by air Russia's one airport)
@@ -216,6 +218,8 @@ export function docFields(type: DocType): Row[] {
       text("shutOutBill", ui(SEA_BILL_FIELDS.shutOutBill), { read: undefined, ltr: true, start: () => "" }));
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }),
+      // (and the seals on them, as the note states them: QA DCT-09)
+      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
       // (the note that stands as the transit declaration to a station inland: the number customs registered it under, typed
       // by its sender, never read off the note, DT-12)
       text("transitNo", ui(ENTRY_UI.transitDeclarationNo), { read: undefined, ltr: true, wide: true, show: (c) => !!c.s?.transit && !!POSTS[c.s.post]?.inland }));
