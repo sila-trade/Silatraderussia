@@ -8,7 +8,6 @@ import type { Tone } from "../labels";
 import { partyPapers, roleOf } from "./parties";
 import { goodsRules } from "./regulation/checklist";
 import { modeTerms, SEA_LEG_BILL } from "./mode-words";
-import { ANTI_DUMPING, namedOrigins } from "./regulation/antidumping";
 import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
 import { financeable } from "./types";
 
@@ -602,9 +601,6 @@ export { MEAT_HS, onList, VEHICLES } from "./regulation/lists";
  * Russia's document rules: the source of every checklist (07 §5.2). A baseline for every import, then layers for the
  * transport mode, the origin and the type of goods. Each is written from the law it cites, the same at every post (ADR 0029).
  */
-/** The day after a day (YYYY-MM-DD): a measure in force until a day is no longer from the next. */
-const addDay = (d: string) => new Date(Date.parse(`${d}T00:00:00Z`) + 864e5).toISOString().slice(0, 10);
-
 export const RULES: Rule[] = [
   // baseline: every import
   { id: "B-INV", layer: "baseline", type: "INV", owner: "exporter", due: "before_shipping", when: {}, active: true, source: S.invoice,
@@ -635,13 +631,22 @@ export const RULES: Rule[] = [
   // origin
   // (customs needs none for goods of other origins: the invoice states each line's origin, its exporter's signature
   // certifying it, ТК ЕАЭС ст. 108; one names the producer, whose own anti-dumping rate is lower than the rate for the others: on
-  // the lines a measure covers, from the countries it names, while it is in force)
+  // the lines a measure in force covers, from the countries it names producers for, regulation/antidumping.ts)
   { id: "O-COO", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", active: true, source: S.origin,
     // (only where the measure names producers for the origin: one rate for all of them makes the producer's name moot)
-    when: { trigger: { any: ANTI_DUMPING.filter((m) => namedOrigins(m).length).map((m) => ({ all: [{ hs: m.hs }, ...(m.except ? [{ not: { hs: m.except } }] : []), { country: namedOrigins(m) }, { from: m.from },
-      ...(m.until ? [{ not: { from: addDay(m.until) } }] : [])] })) } },
+    when: { trigger: { antiDumping: "named" } },
     note: b("Names the producer and is certified by the chamber of commerce", "Называет производителя и заверен торговой палатой"),
     optional: b("It names the producer: an anti-dumping duty in force on these goods is lower for the producers its instruction names", "Называет производителя: действующая на эти товары антидемпинговая пошлина ниже для производителей, названных в ее инструкции") },
+  // goods like those an anti-dumping measure in force covers, from a country it doesn't name: their origin is confirmed by
+  // a certificate of origin; for a consignment of a customs value of no more than EUR 1,500, by a declaration of origin
+  // (Правила, утв. Решением Совета ЕЭК № 49, п. 35, в ред. Решения Совета ЕЭК от 26.01.2024 № 3; QA RC-08, CA-05,
+  // DOP-05, CW-03). Goods under an agreement's or the preferences' certificate have their origin confirmed by it
+  { id: "O-COO-AD", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", active: true,
+    when: { trigger: { all: [{ antiDumping: "other" }, { not: { country: UNION_MEMBERS } }, { not: { fta: true } }, { not: { preference: true } }] } },
+    source: b("Rules for determining the origin of goods brought into the EAEU (EEC Council Decision No. 49 of 13 July 2018), point 35, as amended by EEC Council Decision No. 3 of 26 January 2024; EAEU Customs Code, Art. 314(6)(2)",
+      "Правила определения происхождения товаров, ввозимых на таможенную территорию ЕАЭС (Решение Совета ЕЭК от 13.07.2018 № 49), п. 35, в ред. Решения Совета ЕЭК от 26.01.2024 № 3; ТК ЕАЭС, ст. 314 п. 6 подп. 2"),
+    note: b("An EAEU anti-dumping duty applies to these goods from another country: their origin is confirmed by a certificate of origin. Without it the origin is held unconfirmed, and the highest anti-dumping rate set for these goods is charged. For a consignment of a customs value of no more than EUR 1,500, a declaration of origin will do",
+      "На такие товары из другой страны действует антидемпинговая пошлина ЕАЭС: их происхождение подтверждается сертификатом о происхождении товара. Без него происхождение считается неподтвержденным и взимается наибольшая ставка антидемпинговой пошлины, установленная для этих товаров. Для партии таможенной стоимостью не более 1 500 евро достаточно декларации о происхождении товара") },
   // (an invoice that doesn't give each line's origin doesn't stand for the certificate:
   // one is asked once such an invoice is in, and comes off while unsent once a corrected one does, engine.ts reorigin)
   { id: "O-COO-INV", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { origin: "other", invoiceUncertified: true }, active: true, source: S.origin,

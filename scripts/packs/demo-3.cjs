@@ -5,8 +5,9 @@
 //  1 LED panel lights from Ningbo Everbright Lighting by sea to Saint Petersburg, CIF, open account, a sea waybill;
 //    the line's agent, Нева Шиппинг, issues the delivery order;
 //  2 polyethylene made in the UAE, sold by Jebel Ali Distribution FZE, by sea to Saint Petersburg, CIF, a letter of credit
-//    from АКБ «Северный капитал», a paper bill of lading from Pearl Eurasia Line; no certificate of origin: the EAEU–UAE
-//    schedule lowers no duty on these codes, so Sila asks none (catalog.ts O-COO-AE, fta);
+//    from АКБ «Северный капитал», a paper bill of lading from Pearl Eurasia Line; a certificate of origin from the Dubai
+//    chamber: Uzbekistan's high-density polyethylene is under an anti-dumping duty, so the same goods of another origin
+//    confirm theirs (catalog.ts O-COO-AD); the EAEU–UAE schedule lowers no duty on these codes;
 //  3 LED bulbs from Ningbo Everbright Lighting, FOB Ningbo, paid in advance, booked by the importer's forwarder
 //    Северный путь Логистик on its own house bill; the forwarder issues the delivery order.
 // Nothing is planted: each set is consistent, so every check passes and each run goes through to release.
@@ -69,8 +70,9 @@ const S2 = {
     { desc: "Linear low density polyethylene (LLDPE), film grade, MFI 1.0, in 25 kg bags", ru: "полиэтилен линейный низкой плотности, пленочная марка, в мешках по 25 кг", hs: "3901101000", unit: "kg", qty: 24750, price: 1.15, packages: 990, net: 24750, gross: 24950, origin: "AE" },
     { desc: "High density polyethylene (HDPE), blow moulding grade, in 25 kg bags", ru: "полиэтилен высокой плотности, выдувная марка, в мешках по 25 кг", hs: "3901209009", unit: "kg", qty: 24750, price: 1.21, packages: 990, net: 24750, gross: 24950, origin: "AE" },
   ],
-  dates: { pi: D(-30), lc: D(-25), inv: D(-14), ins: D(-14), bl: D(-13), eta: D(0), do: D(0) },
+  dates: { pi: D(-30), lc: D(-25), inv: D(-14), ins: D(-14), coo: D(-14), bl: D(-13), eta: D(0), do: D(0) },
 };
+S2.cooNo = "DC-COO-26-0522187";
 S2.lcAmount = Math.ceil((total(S2) * 1.05) / 100) * 100;
 S2.payment = `Irrevocable documentary credit to be opened by ${ISSUING.name}, available by payment at sight against the documents it calls for.`;
 S2.from = S2.pol; S2.to = S2.pod;
@@ -142,16 +144,25 @@ const docs1 = [
   ["07 Сертификат соответствия.pdf", ownCert(S1, { no: S1.certNo, reg: REGS })],
   ["08 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S1, NEVA)],
 ];
+/** The chamber's certificate of origin, non-preferential, naming the producer (Решение Совета ЕЭК № 49, п. 35). */
+const originCert = (f) => ({ issuer: { name: "Dubai Chambers", lines: ["Baniyas Road, Deira", "Dubai, United Arab Emirates"], color: "#6b1f2a" },
+  title: "Certificate of Origin", subtitle: "Non-preferential",
+  meta: [["Reference No.", f.cooNo], ["Issued", enDay(f.dates.coo)], ["Country of origin", f.originName], ["Importing country", "Russian Federation"]],
+  parties: [{ label: "1. Exporter", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "2. Consignee", lines: pty(IMP) }, { label: "3. Producer", lines: [f.producer.name, ...f.producer.addr] }],
+  table: { cols: [["Marks"], ["Description"], ["HS code"], ["Quantity", "r"], ["Invoice"]], rows: f.lines.map((l) => [f.marks, l.desc, l.hs.slice(0, 6), `${num(l.qty, 0)} kg`, `${f.invoiceNo}, ${enDay(f.dates.inv)}`]) },
+  cert: "The undersigned authority certifies that the goods described above originate in the country shown.",
+  signer: { name: "Certification officer", role: "Dubai Chambers" }, place: "Dubai", date: f.dates.coo, stamp: { text: "DUBAI CHAMBERS · CERTIFIED", color: "#6b1f2a" } });
 const docs2 = [
   ["01 Proforma invoice.pdf", proforma(S2)],
   ["02 Аккредитив (банк).pdf", seaCredit(S2)],
   ["03 Commercial invoice.pdf", ownInvoice(S2, { credit: S2.lc })],
   ["04 Packing list.pdf", packingList(S2)],
   ["05 Insurance certificate.pdf", insuranceOf(S2)],
-  ["06 Bill of lading (Pearl Eurasia Line).pdf", seaDoc(S2, { kind: "Bill of Lading", consignee: [`To the order of ${ISSUING.name}`], containers: S2.containers, seals: S2.seals })],
-  ["07 Требование об оплате (банк).pdf", bankDemand(S2, { ref: S2.lc, own: S2.demandRef })],
-  ["08 Внешнеторговый контракт.pdf", ownContract(S2)],
-  ["09 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S2, NEVA)],
+  ["06 Certificate of origin (Dubai Chambers).pdf", originCert(S2)],
+  ["07 Bill of lading (Pearl Eurasia Line).pdf", seaDoc(S2, { kind: "Bill of Lading", consignee: [`To the order of ${ISSUING.name}`], containers: S2.containers, seals: S2.seals })],
+  ["08 Требование об оплате (банк).pdf", bankDemand(S2, { ref: S2.lc, own: S2.demandRef })],
+  ["09 Внешнеторговый контракт.pdf", ownContract(S2)],
+  ["10 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S2, NEVA)],
 ];
 const docs3 = [
   ["01 Proforma invoice.pdf", proforma(S3)],
@@ -194,9 +205,9 @@ const shipments = [
   ] } },
   { key: S2.key, docs: docs2, select: { title: S2.title, sub: `${S2.supplier.name} → ${IMP.name}. Полиэтилен производства ОАЭ (${S2.producer.name}). ${pk(sum(S2.lines, "packages"))}, ${S2.currency} ${ruNum(total(S2))}, аккредитив ${S2.lc} на ${S2.currency} ${ruNum(S2.lcAmount)}.`, sections: [
     { heading: importerAs, rows: deal(S2, { sup: "ОАЭ", pay: "Аккредитив", books: "Перевозку бронирует поставщик", doc: "Бумажный коносамент" }) },
-    { heading: "Что Sila спросит позже", rows: [["Банк-эмитент", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S2), ["Аккредитив (выпускает банк)", `${S2.lc}, ${S2.currency} ${ruNum(S2.lcAmount)}, по проформе ${S2.proformaNo}`], ["Коносамент", `${S2.bl}, ${S2.vessel} / ${S2.voyage}, приказу ${ISSUING.name}, контейнеры ${S2.containers.join(", ")}; морской агент — Нева Шиппинг`]] },
-    { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс с номером аккредитива, 04 упаковочный лист, 05 страховой сертификат"], [ISSUING.ru, "02 аккредитив; проверяет представленные документы; 07 требование об оплате импортеру"], [PEARL.name, "06 коносамент (кто направит: «Судоходная линия»; в форме — 3 оригинала и морской агент Нева Шиппинг)"], [IMP.name, "08 контракт"], [NEVA.name, "09 деливери-ордер, после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
-    { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: инвойс в пределах суммы аккредитива и с его номером, коносамент приказу банка, вес и места совпадают"], ["Пошлина", "3901 10 100 0 — 0 %, 3901 20 900 9 — 6,5 % по ЕТТ; сертификат о происхождении Sila не запрашивает: график соглашения ЕАЭС — ОАЭ на эти коды пошлину не снижает"], ["Порядок", `Документы представляются в банк, банк их проверяет и выдает импортеру против оплаты. ${after}`]] },
+    { heading: "Что Sila спросит позже", rows: [["Банк-эмитент", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S2), ["Аккредитив (выпускает банк)", `${S2.lc}, ${S2.currency} ${ruNum(S2.lcAmount)}, по проформе ${S2.proformaNo}`], ["Сертификат о происхождении", `${S2.cooNo}, Dubai Chambers, ${ruDay(S2.dates.coo)}; производитель ${S2.producer.name}`], ["Коносамент", `${S2.bl}, ${S2.vessel} / ${S2.voyage}, приказу ${ISSUING.name}, контейнеры ${S2.containers.join(", ")}; морской агент — Нева Шиппинг`]] },
+    { heading: "Кто загружает какой файл", rows: [[S2.supplier.name, "01 проформа-инвойс, 03 инвойс с номером аккредитива, 04 упаковочный лист, 05 страховой сертификат, 06 сертификат о происхождении"], [ISSUING.ru, "02 аккредитив; проверяет представленные документы; 08 требование об оплате импортеру"], [PEARL.name, "07 коносамент (кто направит: «Судоходная линия»; в форме — 3 оригинала и морской агент Нева Шиппинг)"], [IMP.name, "09 контракт"], [NEVA.name, "10 деливери-ордер, после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
+    { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: инвойс в пределах суммы аккредитива и с его номером, коносамент приказу банка, вес и места совпадают"], ["Пошлина", "3901 10 100 0 — 0 %, 3901 20 900 9 — 6,5 % по ЕТТ (график соглашения ЕАЭС — ОАЭ на эти коды пошлину не снижает). Сертификат о происхождении нужен: на полиэтилен высокой плотности из Узбекистана действует антидемпинговая пошлина (Решение Коллегии ЕЭК от 25.01.2022 № 17), такие же товары иного происхождения подтверждают его сертификатом (п. 35 Правил, Решение Совета ЕЭК № 49)"], ["Порядок", `Документы представляются в банк, банк их проверяет и выдает импортеру против оплаты. ${after}`]] },
   ] } },
   { key: S3.key, docs: docs3, select: { title: S3.title, sub: `${S3.supplier.name} → ${IMP.name}. ${pk(sum(S3.lines, "packages"))}, ${S3.currency} ${ruNum(total(S3))}, перевозку бронирует экспедитор импортера ${SEVPUT.ru}.`, sections: [
     { heading: importerAs, rows: deal(S3, { sup: "Китай", pay: "Предоплата", books: "Перевозку бронируете вы", more: [["Сделка", "Экспедитор", `${SEVPUT.ru} (${SEVPUT.email})`]] }) },
@@ -242,7 +253,7 @@ ${S1.supplier.name}, CIF Санкт-Петербург, открытый сче�
 
 ## ${S2.title}
 
-${S2.supplier.name}, полиэтилен производства ОАЭ, CIF Санкт-Петербург, аккредитив ${ISSUING.ru}, бумажный коносамент ${PEARL.name}; сертификат о происхождении не нужен: соглашение с ОАЭ пошлину на эти коды не снижает.
+${S2.supplier.name}, полиэтилен производства ОАЭ, CIF Санкт-Петербург, аккредитив ${ISSUING.ru}, бумажный коносамент ${PEARL.name}; сертификат о происхождении Торгово-промышленной палаты Дубая: на полиэтилен высокой плотности из Узбекистана действует антидемпинговая пошлина ЕАЭС, и такие же товары иного происхождения подтверждают его сертификатом.
 
 ## ${S3.title}
 

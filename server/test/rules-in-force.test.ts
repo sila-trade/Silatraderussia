@@ -4,7 +4,7 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { LIBRARY } from "@core/library";
-import { antiDumping } from "@core/regulation/antidumping";
+import { antiDumping, antiDumpingReach } from "@core/regulation/antidumping";
 import { seed } from "@core/seed";
 import { signalsOf } from "@core/signals";
 import type { State } from "@core/types";
@@ -60,6 +60,35 @@ describe("the rules in force (the Russia sources review)", () => {
     expect(antiDumping("7306402009", "TR", [], day)).toBeUndefined();
     expect(antiDumping("7306409000", "CN", [], day)).toBeUndefined();
     expect(antiDumping("7607119000", "CN", [], "2025-11-01")).toBeUndefined();
+    // the register in full (QA RC-08): China's crawler bulldozers of up to 250 hp, Shantui's own rate; the heading's
+    // machines over 250 hp aren't under the measure
+    const dec = "2026-12-06";
+    expect(antiDumping("8429110090", "CN", ["Shantui Construction Machinery Co., Ltd"], dec)).toMatchObject({ law: "eec-board-148-2015", rate: 11.31 });
+    expect(antiDumping("8429110090", "CN", [], dec)).toMatchObject({ rate: 44.65 });
+    expect(antiDumping("8429110010", "CN", [], dec)).toBeUndefined();
+    // India's graphite electrodes (QA CA-05): HEG's rate, every other producer's
+    expect(antiDumping("8545110020", "IN", ["HEG Limited"], dec)).toMatchObject({ law: "eec-board-156-2018", rate: 16.04 });
+    expect(antiDumping("8545110020", "IN", [], dec)).toMatchObject({ rate: 32.83 });
+    // a group's rate as the decision's table gives it (Fangda Carbon's: Hefei Carbon); one rate for Turkey's wheels
+    expect(antiDumping("8545110089", "CN", ["Hefei Carbon Co., Ltd."], dec)).toMatchObject({ rate: 14.04 });
+    expect(antiDumping("8708705009", "TR", [], dec)).toMatchObject({ law: "eec-board-7-2025", rate: 35.29, one: true });
+    // titanium dioxide: not applied while the Commission's suspension lasts (Решение № 124: 3 October 2026 to 10 August 2027)
+    expect(antiDumping("3206110000", "CN", [], "2026-10-02")).toMatchObject({ rate: 16.25 });
+    expect(antiDumping("3206110000", "CN", [], dec)).toBeUndefined();
+    expect(antiDumping("3206110000", "CN", [], "2027-08-11")).toMatchObject({ rate: 16.25 });
+  });
+
+  it("goods like those a measure covers, from a country it doesn't name, ask a certificate of origin (Decision 49, p. 35)", () => {
+    const coos = (id: string) => file(id).checklist.filter((i) => i.type === "COO" && !i.part && !i.question).map((i) => i.rule);
+    // German and Turkish foil, China's being under the measure (QA CW-03, DOP-05)
+    expect(antiDumpingReach("7607111909", "DE", "2026-10-01")).toBe("other");
+    expect(coos(open(["7607111909"], { country: "DE" }))).toEqual(["O-COO-AD"]);
+    expect(coos(open(["7607111109"], { country: "TR" }))).toEqual(["O-COO-AD"]);
+    // China's own foil: the certificate only offered, for a named producer's rate
+    expect(antiDumpingReach("7607111109", "CN", "2026-10-01")).toBe("named");
+    expect(coos(open(["7607111109"]))).toEqual([]);
+    // goods no measure covers
+    expect(antiDumpingReach("7607111909", "DE", "2025-11-01")).toBeUndefined();
   });
 
   it("customs sees the anti-dumping duty on the goods from the file's codes and origin, before any document; its amount once the invoice gives the value (the owner, 30 October)", () => {

@@ -1,5 +1,6 @@
 import type { Mode, OriginGroup, Purpose } from "../types";
 import { onList } from "./lists";
+import { antiDumpingReach } from "./antidumping";
 import { nationalRate } from "./national";
 
 /**
@@ -37,6 +38,10 @@ export type Trigger =
   /** a line Russia's own rates (ПП РФ № 2240, regulation/national.ts) list on the day: for the goods' origin
    * ("covered"), or for others only, so that the goods' origin is to be confirmed for the ЕТТ's rate ("other") */
   | { national: "covered" | "other" }
+  /** a line an EAEU anti-dumping measure in force on the day covers (regulation/antidumping.ts antiDumpingReach): for the
+   * goods' origin, with a lower rate for the producers it names ("named"), or for other origins only, so that the goods'
+   * origin is to be confirmed ("other") */
+  | { antiDumping: "named" | "other" }
   /** the goods' country of origin is one of these (ISO 3166 codes): a ban or a measure on named countries */
   | { country: string[] }
   /** the instrument is in force, on the day the goods arrive (today while that isn't known), from this Moscow day (YYYY-MM-DD) */
@@ -87,6 +92,10 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
     const n = nationalRate(line.code, file.origin, file.on ?? "");
     return !!n && n.covered === (t.national === "covered");
   }
+  if ("antiDumping" in t) {
+    if (!line || !file.origin) return undefined;
+    return antiDumpingReach(line.code, file.origin, file.on ?? "") === t.antiDumping;
+  }
   if ("country" in t) return file.origin ? t.country.includes(file.origin) : undefined;
   if ("from" in t) return file.on ? file.on >= t.from : undefined;
   if ("mode" in t) return file.mode ? t.mode.includes(file.mode) : undefined;
@@ -113,7 +122,7 @@ const underAgreement = (line: TariffLine, file: FileFacts) => {
 
 /** The trigger reads the goods lines (rather than only what the file says). */
 export function readsLines(t: Trigger): boolean {
-  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t || "fta" in t || "ftaOption" in t || "national" in t) return true;
+  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t || "fta" in t || "ftaOption" in t || "national" in t || "antiDumping" in t) return true;
   if ("all" in t) return t.all.some(readsLines);
   if ("any" in t) return t.any.some(readsLines);
   if ("not" in t) return readsLines(t.not);

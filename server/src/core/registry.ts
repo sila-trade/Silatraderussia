@@ -138,6 +138,7 @@ const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ fta: z.literal(true) }).strict(),
   z.object({ ftaOption: z.enum(["condition", "quota"]) }).strict(),
   z.object({ national: z.enum(["covered", "other"]) }).strict(),
+  z.object({ antiDumping: z.enum(["named", "other"]) }).strict(),
   z.object({ country: z.array(country).min(1).max(250) }).strict(),
   z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict(),
   z.object({ mode: z.array(z.enum(MODES)).min(1).max(MODES.length) }).strict(),

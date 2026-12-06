@@ -92,8 +92,10 @@ describe("the broker account's pack through Sila's rules", () => {
     inv(f.lc, "inv-v2");
     expect(check(id, "credit")?.state).toBe("pass");
     send(id, imp, "CONTRACT", "contract", { number: `ГТ-JAD/26-${f.n}`, date: "2026-10-11" });
-    // (no certificate of origin: the EAEU–UAE schedule lowers no duty on these codes)
-    expect(asks(id)).toEqual(["BL", "CONTRACT", "DO", "INSCERT", "INV", "LC", "PL", "PROFORMA"]);
+    // (the certificate of origin: Uzbekistan's high-density polyethylene is under an anti-dumping duty, so the same goods
+    // of another origin confirm theirs, catalog O-COO-AD; the EAEU–UAE schedule lowers no duty on these codes)
+    send(id, jebel, "COO", "coo", { number: f.cooNo, date: day(f.dates.coo), form: "general", issuedIn: "AE", issuingBody: "Dubai Chambers", producerName: f.producer.name }, "link");
+    expect(asks(id)).toEqual(["BL", "CONTRACT", "COO", "DO", "INSCERT", "INV", "LC", "PL", "PROFORMA"]);
     arrive(id);
     const doer = row(id, "DO").owner;
     send(id, { org: doer, person: Object.values(st.people).find((p) => p.org === doer)!.id }, "DO", "do", { number: f.doNo, date: day(NOW) });
