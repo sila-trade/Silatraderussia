@@ -67,13 +67,13 @@ export function ownFilePage(st: State, s: Shipment, org: string, a: Actor, lead?
     (() => { const m = importer ? creditRequestCard(st, s, org) : undefined; return card("the credit it asks for", !!m, m); })(),
     card("the sets for the bank", true, bankSetsCard(st, s, org, a)),
   ];
-  // (customs' and the agencies' side is the importer's, its broker's and theirs)
-  const gov = seesGovSide(st, s, org);
+  // (customs' and the agencies' side is the importer's, its broker's and theirs; goods of the Union go to no customs: no
+  // side at all, their taxes are the steps' "indirect taxes", live showcase 6 December)
+  const gov = seesGovSide(st, s, org) && !withinUnion(s);
   const customs: PageBlock[] = gov ? [
     card("goods and duty", true, dutyCard(st, s, org, side)),
-    // (goods of the Union are declared to no customs: no declaration card, no customs switch)
-    card("the declaration", !withinUnion(s), withinUnion(s) ? undefined : declarationCard(st, s)),
-    card("customs", !withinUnion(s), customsCardWords(st, s, { canShare: mayShare, share: mayShare && !sharedWithCustoms(s) ? govShare(st, s, org) : undefined, now })),
+    card("the declaration", true, declarationCard(st, s)),
+    card("customs", true, customsCardWords(st, s, { canShare: mayShare, share: mayShare && !sharedWithCustoms(s) ? govShare(st, s, org) : undefined, now })),
     card("the agencies", true),
     (() => { const m = endingCard(st, s, now); return card("how the file ends", !!m, m); })(),
     // (its card keeps its own id, drawn on customs', the agencies' and the broker's pages too: questions.tsx)

@@ -900,11 +900,13 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
   // invoice lines whose code is short, isn't a line of the ТН ВЭД, or is prohibited
   const invLines = docOf(me.st, s, "INV")?.lines ?? [];
   const badLines = invLines.filter((l) => { const t = lineOf(l.hs); return !isTariffCode(l.hs) || (tariffReady() && !t) || (t?.prohibited.length ?? 0) > 0; }).length;
+  // the file's own page, tab by tab, from the rules core (own-page.ts ownFilePage, what the walks read)
+  const lead = planBi(s, me, now), page = ownFilePage(me.st, s, me.org.id, me.actor, lead, now, me.ws);
   const tabs: { id: TabId; label: React.ReactNode; count?: number; tone?: "warn" | "bad" | "mark" }[] = [
     { id: "overview", label: say(FILE_UI.overview) },
     { id: "documents", label: say(FILE_UI.documents), count: open.length || undefined, tone: fails ? "bad" : mine ? "warn" : undefined },
-    // customs' and the agencies' side is the importer's, its broker's and theirs
-    ...(seesGovSide(me.st, s, me.org.id) ? [{ id: "customs" as const, label: say(FILE_UI.customs), count: badLines + openQs || undefined, tone: badLines ? "bad" as const : openQs ? "mark" as const : undefined }] : []),
+    // customs' and the agencies' side, where its model has one (own-page.ts: the importer's, its broker's and theirs)
+    ...(page.customs.length ? [{ id: "customs" as const, label: say(FILE_UI.customs), count: badLines + openQs || undefined, tone: badLines ? "bad" as const : openQs ? "mark" as const : undefined }] : []),
   ];
   const at = tabs.some((t) => t.id === tab) ? tab : "overview";
   const go = (t: TabId, reveal = false) => {
@@ -918,8 +920,6 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
   const folder = (org?: string) => `/${me.ws === "broker" ? "broker" : "trade"}/messages/?file=${s.id}${org ? `&with=${org}` : ""}`;
   const message = (org: string) => router.push(folder(org));
 
-  // the file's own page, tab by tab, from the rules core (own-page.ts ownFilePage, what the walks read)
-  const lead = planBi(s, me, now), page = ownFilePage(me.st, s, me.org.id, me.actor, lead, now, me.ws);
   const shown = (t: OwnTab) => page[t].filter((b) => b.shown);
   // (each card as its block draws it: its words from the block, its form and buttons its own)
   const draw = (b: PageBlock): React.ReactNode => {

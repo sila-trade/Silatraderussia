@@ -31,3 +31,15 @@ it("the showcase: the demo's files and one per case, as of the day it loads, eac
   const sat = showcaseSeats(state, seats.demo).map((p) => state.people[p]?.org);
   for (const o of ["gorizont", "severny", "tpartner", "ningbo", "fts"]) expect(sat).toContain(o);
 });
+
+it("an account added to a database that has the others: its own companies and seats, nothing of anyone else's, no files", async () => {
+  const { accountPart } = await import("../src/auth/password-signin");
+  const { state, seats } = accountsWorld(scenarioState("demo"), ["demo", "user", "start"]);
+  const part = accountPart(state, ["start"]);
+  expect(Object.values(part.orgs).every((o) => o.world === "start" && o.id.startsWith("start-"))).toBe(true);
+  expect(part.orgs["start-gorizont"]).toBeTruthy();
+  expect(seats.start.every((p) => part.people[p])).toBe(true);
+  expect(part.mandates.length).toBeGreaterThan(0);
+  expect(part.papers.every((x) => part.docs[x.doc])).toBe(true);
+  expect(part.shipments).toEqual([]);
+});

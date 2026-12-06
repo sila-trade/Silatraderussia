@@ -92,10 +92,9 @@ describe("goods of the Union from another member state", () => {
     expect(factsCard(st, file(id), "gorizont", imp).duty?.en).toBe(said);
   });
 
-  it("show on its screens no declaration and no customs switch, and end with the indirect taxes", () => {
+  it("show on its screens no customs side (no duty, declaration or customs switch), and end with the indirect taxes", () => {
     const id = open("KZ"), blocks = (i: string) => ownFilePage(st, file(i), "gorizont", imp, undefined, Date.parse(AT), "trade").customs;
-    expect(blocks(id).find((b) => b.id === "the declaration")?.shown).toBe(false);
-    expect(blocks(id).find((b) => b.id === "customs")?.shown).toBe(false);
+    expect(blocks(id)).toEqual([]);
     expect(pageOpens(st, file(id), "gorizont", imp).some((b) => b.id === "the customs card")).toBe(false);
     const bar = () => journeySteps(st, file(id), Date.parse(AT)).at(-1)!;
     expect(bar().label.en).toBe("Indirect taxes");
