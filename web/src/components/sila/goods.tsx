@@ -8,7 +8,8 @@ import { ownDuty } from "@/lib/sila/filing";
 import { customsValue, type ValuePart } from "@/lib/sila/value";
 import type { Me } from "@/lib/sila/me";
 import { confirmCodes } from "@/lib/sila/store";
-import { conformityOf, dutyEstimate, FX_CBR, lineName, ratesAsOf, isTariffCode } from "@/lib/sila/tariff";
+import { atRatesOf, conformityOf, dutyEstimate, FX_CBR, lineName, ratesAsOf, isTariffCode } from "@/lib/sila/tariff";
+import { registeredDay } from "@/lib/sila/declared";
 import type { Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { btn, Card, CardHeader, cx, Empty } from "../ui";
@@ -48,11 +49,12 @@ function PartLine({ name, p, rule, kind, rated }: { name: string; p: ValuePart; 
  * comes to, at approximate rates: the same figures for the trader and for customs; only the trader is told what it can add.
  */
 /** `said`: the duty in the sheet's words where the file pays on terms of its own (filing.ts `ownDuty`) */
-export function ValueAndDuty({ v, est, trader, said }: { v: ReturnType<typeof customsValue>; est: ReturnType<typeof dutyEstimate>; trader?: boolean; said?: string }) {
+export function ValueAndDuty({ s, v, est, trader, said }: { s: Shipment; v: ReturnType<typeof customsValue>; est: ReturnType<typeof dutyEstimate>; trader?: boolean; said?: string }) {
   const { lang } = useT();
   const say = useSay();
   // the Bank of Russia's official table, named with its date, once the server has it; approximate rates until then
-  const rates = ratesAsOf();
+  // (a filed declaration's figures are at its registration day's table where Sila holds it: customsValue, RF-05)
+  const rates = atRatesOf(registeredDay(s), ratesAsOf);
   return (
     <>
       <div className="flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.customsValueCif)}</span><span className="tabular-nums text-fg">{v.rated ? fmtHome(v.rub, lang) : "—"}</span></div>
@@ -111,7 +113,7 @@ export function GoodsCard({ s, me, card }: { s: Shipment; me: Me; card?: unknown
         })}
       </ul>
       <div className="border-t border-line px-5 py-3.5 text-[12.5px]">
-        <ValueAndDuty v={v} est={est} trader={!isClosed(s) && declStage(s) !== "approved"} said={said} />
+        <ValueAndDuty s={s} v={v} est={est} trader={!isClosed(s) && declStage(s) !== "approved"} said={said} />
         {m.claim && (m.claim.fails
           ? <p className="mt-1.5 flex items-start gap-1.5 text-bad"><TriangleAlert className="mt-0.5 size-3.5 shrink-0" />{say(m.claim.words)}</p>
           : <p className="mt-1.5 text-muted">{say(m.claim.words)}</p>)}

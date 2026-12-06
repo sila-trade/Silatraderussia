@@ -170,7 +170,7 @@ export function ValueCard({ s, st, me, card }: { s: Shipment; st: State; me?: Me
             <AnswerBy id="remit-by" value={by} onChange={setBy} /></>}</div>;
       })()}
       {/* what the duty comes to on the documents' figures, for the officer to set against the declaration */}
-      <div className="border-t border-line px-5 py-3.5 text-[12.5px]"><ValueAndDuty v={v} est={sheetDuty(st, s)} said={ownDuty(st, s, { L, tx, lang })} /></div>
+      <div className="border-t border-line px-5 py-3.5 text-[12.5px]"><ValueAndDuty s={s} v={v} est={sheetDuty(st, s)} said={ownDuty(st, s, { L, tx, lang })} /></div>
       {review && (
         <div className="border-t border-line px-5 py-3.5 text-[12.5px]">
           <h3 className="font-medium text-fg">{say(CUSTOMS_UI.whatSilaComparedItWith)}</h3>

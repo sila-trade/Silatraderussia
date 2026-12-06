@@ -7,14 +7,14 @@ import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
-import { consignmentDeclaration } from "./declared";
+import { consignmentDeclaration, registeredDay } from "./declared";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
 import { currencyCoded, VALUATION_METHODS } from "./classifiers";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
-import { dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
+import { atRatesOf, dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId } from "./rows";
@@ -104,7 +104,8 @@ export function makers(st: State, s: Shipment): (l: Pick<Line, "part">, at?: num
 export const prefClaimUnmet = (st: State, s: Shipment) => originClaim(st, s)?.state === "fail";
 
 /** Sila's duty estimate for the file's invoice lines, on the customs value (the same figure on the sheet, its items and the PDF). */
-export function sheetDuty(st: State, s: Shipment) {
+export const sheetDuty = (st: State, s: Shipment) => atRatesOf(registeredDay(s), () => sheetDutyAt(st, s));
+function sheetDutyAt(st: State, s: Shipment) {
   const inv = docOf(st, s, "INV");
   // (goods returned after repair abroad: the duty falls only on the value the repair added, a share of the invoice's)
   const ex = s.dutyExempt, total = inv?.total ?? (inv?.lines ?? []).reduce((a, l) => a + (l.value ?? 0), 0);
@@ -132,7 +133,8 @@ export function sheetDuty(st: State, s: Shipment) {
  * line's gross weight as filing.ts packedLines reads it, the insurance by its price); none while a line's gross weight is
  * missing and there is carriage to share.
  */
-export function lineValues(st: State, s: Shipment): number[] | undefined {
+export const lineValues = (st: State, s: Shipment) => atRatesOf(registeredDay(s), () => lineValuesAt(st, s));
+function lineValuesAt(st: State, s: Shipment): number[] | undefined {
   const inv = docOf(st, s, "INV"), lines = inv?.lines?.length ? goodsLines(st, s) : [], packed = packedLines(st, s, lines).lines;
   const cur = inv?.currency?.trim().toUpperCase() || s.currency;
   return itemValues(customsValue(st, s), lines.map((l, i) => ({ rub: toRub(l.value, l.currency ?? cur), grossKg: packed[i]?.grossKg })));
@@ -340,7 +342,8 @@ export function exportCountry(st: State, s: Shipment): string | undefined {
   return code?.slice(0, 2).toUpperCase() || s.origin.from || s.origin.country;
 }
 
-export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words): SheetRow[] {
+export const sheetRows = (st: State, s: Shipment, broker: Org, words: Words): SheetRow[] => atRatesOf(registeredDay(s), () => sheetRowsAt(st, s, broker, words));
+function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words): SheetRow[] {
   const imp = st.orgs[s.importer], exp = st.orgs[s.exporter];
   const sellers = [...new Set([exp?.id, ...partDocs(st, s, "INV").map((d) => d.issuer)].filter((x): x is string => !!x && !!st.orgs[x]))].map((o) => st.orgs[o]);
   const inv = docOf(st, s, "INV"), pl = docOf(st, s, "PL"), coo = docOf(st, s, "COO");
@@ -371,7 +374,7 @@ export function sheetRows(st: State, s: Shipment, broker: Org, { L, tx, lang }: 
   const rate = cur && cur !== HOME.currency.code && hasRate(cur) ? toRub(1, cur) : undefined, fx = ratesAsOf();
   // (the rate the sheet converts at is an estimate until it is the one of the day customs registers the declaration:
   // ТК ЕАЭС ст. 38 п. 8, ст. 52 п. 6; RF-05)
-  const filedOn = declarationOf(s).filedAt, estimate = fx && filedOn && homeDay(filedOn) === fx.date ? "" : " — " + inLang(tx, msg("filing.rateEstimate"));
+  const filedOn = registeredDay(s), estimate = fx && filedOn && filedOn === fx.date ? "" : " — " + inLang(tx, msg("filing.rateEstimate"));
   const part = (p: ValuePart) => p.state === "in" ? { v: fmtMoney(p.amount ?? 0, p.currency, lang), from: p.doc }
     : { v: p.state === "included" ? inLang(tx, msg("filing.sheetRows.1", { rule: { code: `${v.rule}` } })) : p.state === "owed" ? tx("Waiting for the freight invoice", "Ожидается инвойс за фрахт")
       : p.doc ? tx("Not stated on the insurance document", "Не указано в страховом документе") : tx("None on the file", "В досье нет"), from: p.doc };

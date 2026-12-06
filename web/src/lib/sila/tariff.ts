@@ -1107,6 +1107,21 @@ export function setRates(rub: Record<string, number>, asOf?: { date: string; sou
   RATES = { ...RATES, ...Object.fromEntries(Object.entries(rub).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && Number.isFinite(r) && r > 0).map(([c, r]) => [c, +r.toPrecision(6)])), [HOME.currency.code]: 1 };
   fxAsOf = asOf;
 }
+// the Bank of Russia's tables of past days the state carried, by day (RF-05): a registered declaration converts at its own day's
+const DAYS = new Map<string, Record<string, number>>();
+/** Keep the tables of days (roubles per unit of each currency): they add to those held, a day's table never changes. */
+export function setRatesByDay(days: Record<string, Record<string, number>>) { for (const [d, t] of Object.entries(days)) DAYS.set(d, t); }
+export const ratesByDay = () => Object.fromEntries(DAYS);
+/** Whether the table of a day is held. */
+export const hasRatesOn = (day?: string) => !!day && DAYS.has(day);
+/** Run `fn` at the rates of `day` where its table is held, else at the rates in use: never another day's at a guess. */
+export function atRatesOf<T>(day: string | undefined, fn: () => T): T {
+  const t = day ? DAYS.get(day) : undefined;
+  if (!t) return fn();
+  const was = { RATES, fxAsOf };
+  RATES = { ...t, [HOME.currency.code]: 1 }; fxAsOf = { date: day!, source: FX_CBR };
+  try { return fn(); } finally { RATES = was.RATES; fxAsOf = was.fxAsOf; }
+}
 const table = () => (fxAsOf || !fabricating() ? RATES : { ...DEMO_RATES, ...RATES });
 /** The day and source of the rates in use; none while there is no table (the demo's round figures aside). */
 export const ratesAsOf = () => fxAsOf;

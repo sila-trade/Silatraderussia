@@ -2,7 +2,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parentPort, Worker, workerData } from "node:worker_threads";
 import { afterFilingOn, agenciesAct, agenciesOn, eblOn, helpOn, inSandbox, setEnv } from "@core/env";
-import { currencies, hasRate, ratesAsOf, setRates, toRub } from "@core/tariff";
+import { currencies, hasRate, ratesAsOf, ratesByDay, setRates, setRatesByDay, toRub } from "@core/tariff";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../core/env";
 import { bankSetPdf } from "./bank-set";
@@ -21,7 +21,7 @@ type Made = { bytes: Uint8Array; pages: number };
 /** what the drawing needs of the server's settings, as they are when it is asked; and the exchange rates the declaration
  * sheet converts with, as the server last read them (reference/fx.ts) */
 const flags = () => ({ sandbox: inSandbox(), ebl: eblOn(), agenciesAct: agenciesAct(), agencies: agenciesOn(), afterFiling: afterFilingOn(), help: helpOn() });
-const rates = () => ({ rub: Object.fromEntries(currencies().filter((c) => hasRate(c)).map((c) => [c, toRub(1, c)])), asOf: ratesAsOf() });
+const rates = () => ({ rub: Object.fromEntries(currencies().filter((c) => hasRate(c)).map((c) => [c, toRub(1, c)])), asOf: ratesAsOf(), days: ratesByDay() });
 
 /** The thread: beside the source (run through tsx) or beside the bundle (dist/pdf-worker.js, scripts/build.mjs). */
 function spawn(settings: SealSettings) {
@@ -84,6 +84,7 @@ async function serve(settings: SealSettings) {
     try {
       setEnv(m.flags);
       setRates(m.rates.rub, m.rates.asOf);
+      setRatesByDay(m.rates.days);
       const st = m.st!;
       let made: Made;
       if (m.kind === "filing") {

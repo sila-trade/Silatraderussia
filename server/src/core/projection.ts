@@ -1,6 +1,7 @@
 import type { Pool } from "pg";
 import { onImporterSide } from "@core/policy";
 import { plainAccount, usListsOnly, verifiedAccounts } from "@core/kyb";
+import { registeredDay } from "@core/declared";
 import { askedOnly, askersOf, inReleaseOrder, nameGoods, nameItems, partiesOf, strangersOn } from "@core/engine";
 import { askedBrief, seesDoc, seesGovSide, viewFor } from "@core/view";
 import { carries, lookupKey, registered } from "@core/lookup";
@@ -10,7 +11,7 @@ import { snapshot, type Q } from "../db/q";
 import { benchmarkStatesFor, benchmarksFor } from "../reference/comtrade";
 import { regulationState } from "../regulation/watch";
 import { screeningState } from "../screening/screening";
-import { latestRates } from "../reference/fx";
+import { latestRates, ratesOn } from "../reference/fx";
 import { latestCountryRisk } from "../reference/country-risk";
 import { DECLARED, emptyState } from "./rows";
 import { clock } from "@core/env";
@@ -370,6 +371,8 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   st.screening = await screeningState(q, Object.keys(st.orgs));
   // the Bank of Russia's rates the estimates convert with, so the browser's match the server's
   st.fx = await latestRates(q);
+  // and the table of each day a filed declaration in view was registered on (RF-05)
+  st.fxDays = await ratesOn(q, [...new Set(st.shipments.map(registeredDay).filter((d): d is string => !!d))]);
   // and FATF's lists as last read, so the browser weighs countries as the server does
   { const r = await latestCountryRisk(q); if (r) st.countryRisk = { asOf: r.asOf, source: r.source, callForAction: r.callForAction, monitored: r.monitored }; }
   // each file's goods named as Sila names them now, from its tariff lines and invoice (not as when it was opened)
