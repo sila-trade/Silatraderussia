@@ -8,7 +8,7 @@
 # whether the last copy off the host worked: both for the monitor.
 set -eu
 : "${BACKUP_AGE_RECIPIENT:?the public key the backups are encrypted to}"
-KEEP="${BACKUP_KEEP_DAYS:-14}"
+KEEP="${BACKUP_KEEP_DAYS:-30}"
 AT="${BACKUP_AT:-01:30}"
 mkdir -p /backups/export /backups/base /backups/wal
 log() { printf '{"time":"%s","service":"backup","msg":"%s"}\n' "$(date -Iseconds)" "$1"; }

@@ -7,6 +7,8 @@
 //   backup     last night's backup finished within 26 hours, in BACKUP_MAX_MINUTES at most (30: past it, documents move
 //              out of the database to object storage, ARCHITECTURE.md §19, A11)
 //   offsite    the backups are copied off the host (BACKUP_SYNC), and the last copy worked
+//   drill      the restore drill (backup/drill.sh) ran within DRILL_MAX_DAYS (35): a backup no one has restored is
+//              not yet one (QA AR-08)
 // A check that goes wrong is posted to ALERT_WEBHOOK once (a Slack-style {"text": …} body, which most alerting tools
 // take), again every hour while it stays wrong, and once more when it is right again. Every look is a JSON line in the
 // log. Nothing is posted in the first MONITOR_GRACE_SECONDS after a start (180). No dependencies: Node's own fetch and DNS.
@@ -90,7 +92,17 @@ async function offsite() {
   return [sync.ok, sync.ok ? `copied off the host at ${sync.at}` : `copying the backups off the host failed at ${sync.at}`];
 }
 
-const CHECKS = { web, jobs, signin, errors, backup, offsite };
+async function drill() {
+  const [last, done] = [await json("/backups/last.json"), await json("/backups/drill.json")];
+  if (!last) return [true, "no backup yet"];
+  const max = Number(process.env.DRILL_MAX_DAYS || 35);
+  if (!done) return [false, "no restore drill on record: ./backup/drill.sh"];
+  const days = Math.floor((Date.now() - Date.parse(done.at)) / 86_400_000);
+  return [days <= max, days <= max ? `restored ${days} d ago, in ${done.export.seconds} s and ${done.recovered.seconds} s`
+    : `the last restore drill was ${days} d ago, more than ${max}: ./backup/drill.sh`];
+}
+
+const CHECKS = { web, jobs, signin, errors, backup, offsite, drill };
 
 async function round() {
   for (const [name, check] of Object.entries(CHECKS)) {

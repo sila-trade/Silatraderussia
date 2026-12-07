@@ -9,7 +9,8 @@
 #     docker compose run --rm --no-deps migrate node dist/scripts/seed.js base
 #     docker compose run --rm --no-deps -e ADMIN_PASSWORD=… web node dist/scripts/create-admin.js <e-mail> "<name>" [username]
 #     docker compose restart web worker
-#   ./backup/drill.sh <private key file>  the restore drill: a backup taken, restored two ways, timed and counted
+#   ./backup/drill.sh <private key file>  the restore drill: a backup taken, restored two ways, timed and counted; once a
+#                                         month at least (the monitor says when it is due)
 #
 # The migrations run once per start, under the login that owns the schema (`migrate`); the app serves under its own
 # login, which owns nothing (server/src/db/roles.ts).
@@ -197,7 +198,7 @@ services:
       PGPASSWORD: ${SILA_BACKUP_DB_PASSWORD}
       BACKUP_AGE_RECIPIENT: ${BACKUP_AGE_RECIPIENT}
       BACKUP_AT: ${BACKUP_AT:-01:30}
-      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-30}
       TZ: Europe/Moscow
     volumes:
       - backups:/backups
@@ -218,6 +219,7 @@ services:
       MONITOR_EVERY_SECONDS: ${MONITOR_EVERY_SECONDS:-60}
       WEB_EXPECTED: ${WEB_REPLICAS:-2}
       BACKUP_MAX_MINUTES: ${BACKUP_MAX_MINUTES:-30}
+      DRILL_MAX_DAYS: ${DRILL_MAX_DAYS:-35}
     volumes:
       - ./monitor:/monitor:ro
       - backups:/backups:ro

@@ -106,15 +106,15 @@ describe("a payment through the banks of a country on Распоряжение �
 });
 
 describe("the places UN/LOCODE lists under Ukraine that Russia's law holds its own", () => {
-  it("send no import: Crimea, the Donetsk and the Luhansk People's Republics are Russia's subjects (RC-13)", () => {
+  it("send no import: Crimea, the Donetsk and the Luhansk People's Republics, the Zaporozhye and the Kherson regions are Russia's subjects (RC-13)", () => {
     const from = (locode: string) => () => COMMANDS.createShipment(st, importer, { mode: "land", country: "UA", locode, post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz", payment: "open", share: true, codes: ["8414510000"] });
-    // Simferopol, Donetsk, Mariupol, and Lugansk, which UN/LOCODE lists without its region
-    for (const code of ["UASIP", "UADOK", "UAMPW", "UAVSG"]) expect(from(code), code).toThrow(expect.objectContaining({ code: "not_import" }));
+    // Simferopol, Donetsk, Mariupol, Lugansk, which UN/LOCODE lists without its region, Melitopol and Skadovsk
+    for (const code of ["UASIP", "UADOK", "UAMPW", "UAVSG", "UAZZO", "UASKD"]) expect(from(code), code).toThrow(expect.objectContaining({ code: "not_import" }));
     expect(from("UAODS")).not.toThrow(expect.objectContaining({ code: "not_import" }));
     // the subjects as the corpus' official text lists them
     const law = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/law/ru-msh-862-2022.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
     const a = law.provisions.find((p) => p.id === "A3-37")!.text.ru;
-    for (const name of ["Республика Крым", "Донецкая Народная Республика", "Луганская Народная Республика"]) expect(a).toContain(name);
+    for (const name of ["Республика Крым", "Севастополь", "Донецкая Народная Республика", "Луганская Народная Республика", "Запорожская область", "Херсонская область"]) expect(a).toContain(name);
   });
 });
 
