@@ -231,7 +231,8 @@ export function Circulars({ st }: { st: State }) {
           })}
         </ul>
       )}
-      <Modal open={checking} onClose={close} wide title={say(L_CIRCULARS_UI.checkACircular)}
+      {/* (one dialog at a time: the circular's reading steps aside while its measure or lift is recorded, and both close together) */}
+      <Modal open={checking && !recording && !lifting} onClose={close} wide title={say(L_CIRCULARS_UI.checkACircular)}
         footer={<><button onClick={close} className={btn.ghost}>{say(L_CIRCULARS_UI.close)}</button>
           <button disabled={!text.trim()} onClick={correct} className={complete ? btn.secondary : btn.primary}>{complete ? say(L_CIRCULARS_UI.correctIt) : reading?.action === "lift" ? say(L_CIRCULARS_UI.recordTheLift) : say(L_CIRCULARS_UI.recordAMeasureFromIt)}</button>
           {complete && <button onClick={() => { approveReading(me.actor, reading); close(); }} className={btn.primary}>{say(L_CIRCULARS_UI.approve)}</button>}</>}>
