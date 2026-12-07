@@ -7,14 +7,14 @@ const SILA = { name: "Людмила Соколова", email: "l.sokolova@sila.
 
 /** People Sila (or a head of post) brings in: customs, the agencies */
 const CUSTOMS = {
-  spbHead: { name: "Степан Гусев", email: "s.gusev@customs.example", title: "Начальник Санкт-Петербургской таможни", post: "spb" },
+  spbHead: { name: "Степан Гусев", email: "s.gusev@customs.example", title: "Начальник Балтийского таможенного поста (центр электронного декларирования)", post: "spb" },
   spbOfficer: { name: "Андрей Васильев", email: "a.vasiliev@customs.example", title: "Инспектор" },
   spbValuer: { name: "Раиса Фадеева", email: "r.fadeeva@customs.example", title: "Инспектор отдела контроля таможенной стоимости" },
   spbLeaver: { name: "Тарас Морозов", email: "t.morozov@customs.example", title: "Инспектор" },
   airportHead: { name: "Михаил Кондратьев", email: "m.kondratiev@customs.example", title: "Начальник таможенного поста Аэропорт Шереметьево (грузовой)", post: "airport" },
   airportOfficer: { name: "Дарья Шамшина", email: "d.shamshina@customs.example", title: "Инспектор, авиагрузы" },
   borderHead: { name: "Никита Антонов", email: "n.antonov@customs.example", title: "Начальник таможенного поста МАПП Верхний Ларс", post: "verkhny_lars" },
-  novorossiyskHead: { name: "Константин Белов", email: "k.belov@customs.example", title: "Начальник таможенного поста Новороссийский морской порт", post: "novorossiysk" },
+  novorossiyskHead: { name: "Константин Белов", email: "k.belov@customs.example", title: "Начальник Новороссийского таможенного поста (центр электронного декларирования)", post: "novorossiysk" },
   desk: { name: "Наталья Морозова", email: "n.morozova@customs.example", title: "Специалист по анализу рисков, предварительное информирование", post: "" },
 };
 const AGENCIES = {
@@ -35,20 +35,20 @@ const KOLOS = {
   color: "#1f6f43", addr: ["ул. Промышленная, д. 15", "Санкт-Петербург, Россия"],
 };
 const PROSTOR = {
-  kind: /Trading company/, name: "ООО «Простор Офисные Системы»", nameRu: "ООО «Простор Офисные Системы»", mark: "PROSTOR", cr: "1127847389217", city: "Котляково", email: "info@prostoroffice.example",
+  kind: /Trading company/, name: "ООО «Простор Офисные Системы»", nameRu: "ООО «Простор Офисные Системы»", mark: "PROSTOR", cr: "1127847389218", city: "Котляково", email: "info@prostoroffice.example",
   person: "Борис Котов", role: "Управляющий партнер", personEmail: "b.kotov@prostoroffice.example",
   colleague: { name: "Анна Савельева", email: "a.savelyeva@prostoroffice.example", title: "Менеджер по закупкам" },
   color: "#2f4d8c", addr: ["ул. Котляковская, д. 9", "Москва, Россия"],
 };
 const BROKER = {
-  kind: /Customs brokerage/, name: "ООО «Мытищи Таможенное Оформление»", nameRu: "ООО «Мытищи Таможенное Оформление»", mark: "MYTISHCHI", cr: "1127847512944", city: "Санкт-Петербург", email: "office@mytishchiclear.example", licence: "0612/00",
-  person: "Григорий Шаталов", role: "Уполномоченный подписант", personEmail: "grigory@mytishchiclear.example",
+  kind: /Customs brokerage/, name: "ООО «Мытищи Таможенное Оформление»", nameRu: "ООО «Мытищи Таможенное Оформление»", mark: "MYTISHCHI", cr: "1127847512946", city: "Санкт-Петербург", email: "office@mytishchiclear.example", licence: "0612/00",
+  person: "Григорий Шаталов", role: "Генеральный директор", personEmail: "grigory@mytishchiclear.example",
   clerk: { name: "Алексей Белоусов", email: "alexey@mytishchiclear.example", title: "Специалист по декларированию" },
   color: "#7a4b1c", addr: ["Московский пр., д. 14, оф. 3", "Санкт-Петербург, Россия"],
 };
 /** A client the broker brings in: it registers from the broker's invitation */
 const MAYAK = {
-  name: "ООО «Маяк Электро Трейдинг»", nameRu: "ООО «Маяк Электро Трейдинг»", mark: "MAYAK", cr: "1127847401388", city: "Колпино", email: "info@mayakelectro.example",
+  name: "ООО «Маяк Электро Трейдинг»", nameRu: "ООО «Маяк Электро Трейдинг»", mark: "MAYAK", cr: "1127847401384", city: "Колпино", email: "info@mayakelectro.example",
   person: "Яков Матвеенко", role: "Владелец", personEmail: "y.matveenko@mayakelectro.example", color: "#8a1f2d", addr: ["промзона «Ижорский завод», д. 3", "Колпино, Санкт-Петербург, Россия"],
 };
 

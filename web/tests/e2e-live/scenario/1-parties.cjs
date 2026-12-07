@@ -147,7 +147,7 @@ stage("parties", async (k) => {
     if (m?.link) {
       const fan = await k.page(C.MAYAK.personEmail);
       await go(fan, m.link, 1500);
-      for (const [id, v2] of [["#r-name", C.MAYAK.name], ["#r-cr", C.MAYAK.cr], ["#r-city", C.MAYAK.city], ["#r-email", C.MAYAK.email], ["#r-licence", C.MAYAK.licence], ["#r-customsCode", `1${C.MAYAK.cr.replace(/\D/g, "").slice(-5)}`], ["#r-person", C.MAYAK.person], ["#r-role", C.MAYAK.role], ["#r-personEmail", C.MAYAK.personEmail], ["#r-pw", PW], ["#r-pw2", PW]]) if (await fan.locator(id).count() && await fan.locator(id).isEditable()) await fan.fill(id, v2);
+      for (const [id, v2] of [["#r-name", C.MAYAK.name], ["#r-cr", C.MAYAK.cr], ["#r-city", C.MAYAK.city], ["#r-email", C.MAYAK.email], ["#r-licence", C.MAYAK.licence], ["#r-customsCode", require("../lib.cjs").innFor(C.MAYAK.cr)], ["#r-person", C.MAYAK.person], ["#r-role", C.MAYAK.role], ["#r-personEmail", C.MAYAK.personEmail], ["#r-pw", PW], ["#r-pw2", PW]]) if (await fan.locator(id).count() && await fan.locator(id).isEditable()) await fan.fill(id, v2);
       await shot(fan, "client-registers-from-invitation");
       await fan.getByRole("button", { name: T(/Register|Accept|Join/) }).last().click(); await fan.waitForTimeout(1500);
       const conf = await mail(C.MAYAK.personEmail, /confirm/i);

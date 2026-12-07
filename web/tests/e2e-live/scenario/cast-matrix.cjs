@@ -14,11 +14,11 @@ const AGENCIES = {
 
 /** two importers that register for the matrix: an agricultural and livestock trader, and a medical supplies company */
 const RIMAL = {
-  kind: /Trading company/, name: "ООО «Бархан Агро»", nameRu: "ООО «Бархан Агро»", mark: "BARKHAN", cr: "1127847467302", city: "Волжский", email: "info@barkhanagro.example",
+  kind: /Trading company/, name: "ООО «Бархан Агро»", nameRu: "ООО «Бархан Агро»", mark: "BARKHAN", cr: "1127847467307", city: "Волжский", email: "info@barkhanagro.example",
   person: "Максим Антонов", role: "Генеральный директор", personEmail: "m.antonov@barkhanagro.example", color: "#6b4f1d", addr: ["ул. Промышленная, д. 118", "Волжский, Волгоградская обл., Россия"],
 };
 const SHIFA = {
-  kind: /Trading company/, name: "ООО «Здоровье Медицинские Поставки»", nameRu: "ООО «Здоровье Медицинские Поставки»", mark: "ZDOROVYE", cr: "1127847471855", city: "Санкт-Петербург", email: "info@zdorovye-med.example",
+  kind: /Trading company/, name: "ООО «Здоровье Медицинские Поставки»", nameRu: "ООО «Здоровье Медицинские Поставки»", mark: "ZDOROVYE", cr: "1127847471850", city: "Санкт-Петербург", email: "info@zdorovye-med.example",
   person: "Галина Матвеева", role: "Генеральный директор", personEmail: "g.matveeva@zdorovye-med.example", color: "#1c5d7a", addr: ["ул. Медицинская, д. 22, корп. 3", "Санкт-Петербург, Россия"],
 };
 
@@ -45,7 +45,7 @@ const TECH = {
   key: "tech", goods: "Laptops and split air conditioners", importer: C.PROSTOR, payment: /^Documentary collection/, bill: /^Electronic bill of lading/, mode: /^Sea$/, incoterm: "FOB Shenzhen", currency: "RUB", post: "spb",
   supplier: supplier({ name: "Shenzhen Huaxin Digital Technology Co., Ltd.", email: "export@huaxindigital.example", country: "CN", contact: "Zhang Wei", addr: ["Building 6, Bao'an Tech Park", "Shenzhen, Guangdong 518101, China"], reg: "91440300MA5EQ2K81R",
     bank: { name: "South China Merchants Bank, Shenzhen branch", bic: "SCMBCNSZ", account: "7559 1234 5678 0012" } }),
-  forwarder: { name: "ООО «Нева Фрейт»", email: "ops@nevafreight.example", country: "RU", contact: "Юрий Банников", role: "Руководитель отдела операций", color: "#24526e", addr: ["ул. Портовая, д. 31", "Санкт-Петербург, Россия"], reg: "ОГРН 1127847455901" },
+  forwarder: { name: "ООО «Нева Фрейт»", email: "ops@nevafreight.example", country: "RU", contact: "Юрий Банников", role: "Руководитель отдела операций", color: "#24526e", addr: ["ул. Портовая, д. 31", "Санкт-Петербург, Россия"], reg: "ОГРН 1127847455900" },
   pol: "Shekou, Shenzhen", place: "Shenzhen", vessel: "OOCL BRISBANE", voyage: "061W", container: "OOLU7720416", seal: "CN8812041", bl: "GCF26SZX0631", booking: "GCF-BK-0631",
   lines: [
     { desc: "Laptop computer, 14 inch, Core i5, 16 GB, 512 GB SSD", hs: "8471300000", qty: 500, unit: "pcs", price: 31120, origin: "CN", model: "HX-BOOK-14I5", packages: 100, net: 900, gross: 1150 },
@@ -152,7 +152,7 @@ const SUNSCREEN = {
   key: "sunscreen", goods: "Sunscreen lotion", importer: SHIFA, payment: /open account/i, mode: /^Air$/, incoterm: "FCA Paris CDG", currency: "RUB", post: "airport",
   supplier: supplier({ name: "Laboratoires Soleil d'Azur SAS", email: "export@soleildazur.example", country: "FR", contact: "Claire Martin", addr: ["12 Avenue des Pins", "06600 Antibes, France"], reg: "RCS Antibes 812 204 118",
     bank: { name: "Banque Provençale de Commerce, Antibes", bic: "BPCOFRPP", account: "FR76 3000 4000 0312 3456 7890 143" } }),
-  forwarder: { name: "ООО «Шереметьево Эйр Логистикс»", email: "air@sheremetyevo-air.example", country: "RU", contact: "Артем Рыбаков", role: "Авиаимпорт", color: "#3c4f7a", addr: ["Аэропорт Шереметьево, Карго-сити, стр. 7", "Химки, Московская обл., Россия"], reg: "ОГРН 1127847449120" },
+  forwarder: { name: "ООО «Шереметьево Эйр Логистикс»", email: "air@sheremetyevo-air.example", country: "RU", contact: "Артем Рыбаков", role: "Авиаимпорт", color: "#3c4f7a", addr: ["Аэропорт Шереметьево, Карго-сити, стр. 7", "Химки, Московская обл., Россия"], reg: "ОГРН 1127847449124" },
   pol: "Paris (CDG)", place: "Paris", flight: "KU 104", awb: "229-41188206",
   lines: [{ desc: "Sunscreen lotion SPF 50, 200 ml tubes", hs: "3304990000", qty: 24000, unit: "pcs", price: 358.8, origin: "FR", packages: 500, net: 5520, gross: 6100, batch: "SDA-SPF50-2609-04", producedDays: -25, expiresDays: 900 }],
   certs: { coa: "SDA-COA-26-0904" },
@@ -168,7 +168,7 @@ const CHAIRS = {
   key: "chairs", goods: "Office swivel chairs", importer: C.PROSTOR, payment: /open account/i, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "EXW Foshan", currency: "RUB", post: "spb", originals: "telex",
   supplier: supplier({ name: "Foshan Shunde Meiya Seating Co., Ltd.", email: "export@meiyaseating.example", country: "CN", contact: "Huang Li", addr: ["No. 8 Longzhou Road, Longjiang Town", "Shunde, Foshan, Guangdong 528318, China"], reg: "91440606MA4UQ7X21K",
     bank: { name: "Pearl River Commercial Bank, Shunde branch", bic: "PRCBCNGS", account: "4400 1234 5678 9012" } }),
-  forwarder: { name: "ООО «Морской Фрейт Сервис»", email: "ops@morskoyfreight.example", country: "RU", contact: "Никита Васильев", role: "Руководитель отдела операций", color: "#1f4e79", addr: ["ул. Портовая, д. 12", "Санкт-Петербург, Россия"], reg: "ОГРН 1127847461207" },
+  forwarder: { name: "ООО «Морской Фрейт Сервис»", email: "ops@morskoyfreight.example", country: "RU", contact: "Никита Васильев", role: "Руководитель отдела операций", color: "#1f4e79", addr: ["ул. Портовая, д. 12", "Санкт-Петербург, Россия"], reg: "ОГРН 1127847461202" },
   pol: "Nansha, Guangzhou", place: "Foshan", vessel: "COSCO SHIPPING ROSE", voyage: "072W", container: "CSNU6620415", seal: "CN4471209", bl: "ABF26NSA0731",
   lines: [{ desc: "Office swivel chair, mesh back, adjustable height, nylon five-star base", hs: "9401390000", qty: 600, unit: "pcs", price: 3080, origin: "CN", packages: 600, net: 7800, gross: 9000 }],
 };
@@ -179,7 +179,7 @@ const TRANSFORMERS = {
   key: "transformers", goods: "Distribution transformers", importer: C.MAYAK, payment: /Letter of credit/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "FAS Mersin", currency: "RUB", post: "spb",
   supplier: supplier({ name: "Anadolu Trafo Elektrik Sanayi A.Ş.", email: "export@anadolutrafo.example", country: "TR", contact: "Burak Demir", addr: ["Ankara Sincan Organize Sanayi Bölgesi, 2. Cadde No: 14", "06935 Sincan, Ankara, Turkey"], reg: "Ankara Trade Registry 220417",
     bank: { name: "Anadolu Ticaret Bankası A.Ş., Ankara", bic: "ATBKTRIS", account: "TR29 0006 4000 0011 2345 6789 01" } }),
-  forwarder: { name: "ООО «Нева Хэвилифт Логистикс»", email: "projects@nevaheavylift.example", country: "RU", contact: "Константин Сидоров", role: "Проектные грузы", color: "#5a3e1b", addr: ["Морской порт Санкт-Петербург, ворота 4, оф. 21", "Санкт-Петербург, Россия"], reg: "ОГРН 1127847457730" },
+  forwarder: { name: "ООО «Нева Хэвилифт Логистикс»", email: "projects@nevaheavylift.example", country: "RU", contact: "Константин Сидоров", role: "Проектные грузы", color: "#5a3e1b", addr: ["Морской порт Санкт-Петербург, ворота 4, оф. 21", "Санкт-Петербург, Россия"], reg: "ОГРН 1127847457737" },
   pol: "Mersin", place: "Mersin", vessel: "BBC MERSIN", voyage: "26-07", bl: "GHL26MER0207",
   lines: [{ desc: "Oil-immersed distribution transformer, 1,000 kVA, 11/0.433 kV", hs: "8504221000", qty: 6, unit: "pcs", price: 1692800, origin: "TR", model: "AT-ONAN-1000", packages: 6, net: 15600, gross: 16800 }],
   lc: { ref: "GB-ILC-26-007488", bank: C.BANKS.gorizont, latestDays: 14, expiryDays: 45 },

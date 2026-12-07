@@ -35,7 +35,7 @@ function onboard(k) {
     await p.getByRole("button", { name: T(co.kind)}).click();
     await p.fill("#r-name", co.name); await p.fill("#r-cr", co.cr); await p.fill("#r-city", co.city); await p.fill("#r-email", co.email);
     if (co.licence && (await p.locator("#r-licence").count())) await p.fill("#r-licence", co.licence);
-    if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", co.customsCode ?? `1${co.cr.replace(/\D/g, "").slice(-5)}`);
+    if (await p.locator("#r-customsCode").count()) await p.fill("#r-customsCode", co.customsCode ?? require("../lib.cjs").innFor(co.cr));
     await p.fill("#r-person", co.person); await p.fill("#r-role", co.role); await p.fill("#r-personEmail", co.personEmail);
     await p.fill("#r-pw", PW); await p.fill("#r-pw2", PW);
     await shot(p, `register-${co.mark ?? co.name.split(" ")[0]}`);
