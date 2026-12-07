@@ -3713,8 +3713,9 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     // (the trademark by a line whose invoice names one, a fact of the line the walks' invoices don't give: licences.test.ts)
     for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "8516500000" }]), { mode: "sea", origin: "CN", originGroup: originGroup("CN"), on: "2026-10-31", branded: true }) === true) hit.add(r.id);
     // (the bars on Ukraine's goods, Decree 1716-83, by chocolate and plastic articles of its origin; Japan's fish,
-    // Rosselkhoznadzor's: each said on the file as law-bars.test.ts walks it, never held)
-    for (const [cc, code] of [["UA", "1806321000"], ["UA", "3926909200"], ["JP", "0303110000"]]) for (const r of REQUIREMENTS)
+    // Rosselkhoznadzor's; the DPRK's coal and copper, Decrees 729 and 484 (QA RC-04): each said on the file as
+    // law-bars.test.ts walks it, never held)
+    for (const [cc, code] of [["UA", "1806321000"], ["UA", "3926909200"], ["JP", "0303110000"], ["KP", "2701121000"], ["KP", "7403110000"]]) for (const r of REQUIREMENTS)
       if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, from: cc, through: [], originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
     expect(REQUIREMENTS.filter((r) => !hit.has(r.id)).map((r) => r.id)).toEqual([]);
   });
