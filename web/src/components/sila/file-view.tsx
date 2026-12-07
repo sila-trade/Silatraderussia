@@ -900,6 +900,8 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
   const invLines = docOf(me.st, s, "INV")?.lines ?? [];
   const badLines = invLines.filter((l) => { const t = lineOf(l.hs); return !isTariffCode(l.hs) || (tariffReady() && !t) || (t?.prohibited.length ?? 0) > 0; }).length;
   // the file's own page, tab by tab, from the rules core (own-page.ts ownFilePage, what the walks read)
+  // (built again once the whole tariff has loaded: a code the core's short table lacks is a line of it, own-page.ts)
+  useTariff();
   const lead = planBi(s, me, now), page = ownFilePage(me.st, s, me.org.id, me.actor, lead, now, me.ws);
   const tabs: { id: TabId; label: React.ReactNode; count?: number; tone?: "warn" | "bad" | "mark" }[] = [
     { id: "overview", label: say(FILE_UI.overview) },

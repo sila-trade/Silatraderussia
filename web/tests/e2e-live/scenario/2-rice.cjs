@@ -86,8 +86,8 @@ stage("rice", async (k) => {
     await imp.locator("[role=dialog]").getByRole("button", { name: T("Send back") }).click(); await imp.waitForTimeout(800);
     const r = await until(col, (st) => F.item(st, id, "PHYTO")?.state === "needs_correction");
     ok(F.item(r, id, "PHYTO")?.state === "needs_correction", "the importer sends the phytosanitary certificate back, with the reason");
-    const m = await mail(f.supplier.email, /исправ|верн|correct|back|Phyto|фитосанитар/i);
-    ok(!!m, `the supplier is e-mailed (${m?.subject ?? "no mail"})`);
+    const m = await mail(f.supplier.email, null, /(Требуется исправление|Correction needed): (Фитосанитарный сертификат|Phytosanitary certificate)[\s\S]*МСФМ 12/);
+    ok(!!m, `the supplier is e-mailed what to correct, with the importer's reason (${m?.subject ?? "no mail"})`);
     await F.onLink(sp, supTok, "Phytosanitary certificate", await k.pdf("rice-phyto-v2.pdf", phyto(true)), F.certFields("PQ/MUM/26/77412", "Plant Quarantine Station, Mumbai", day(60), D.phyto), f.supplier.contact);
     const fixed = await until(col, (st) => F.item(st, id, "PHYTO")?.state === "checked");
     ok(F.item(fixed, id, "PHYTO")?.state === "checked", "the supplier sends the certificate with the botanical name; it is checked");

@@ -36,13 +36,13 @@ async function stage(name, run) {
     /** sign in as someone in the scenario (an e-mail address, or the staff username) */
     as: async (who, home, opts) => { const p = await page(who, opts); await t.signIn(p, who, PW, home); return p; },
     /** the newest e-mail Sila sent an address (and its first link), from the test server's outbox; `subject` in the core's
-     * English, as T turns it */
-    mail: async (to, subject) => {
+     * English, as T turns it; `body`: a pattern its text has (a file's notices share the file's subject) */
+    mail: async (to, subject, body) => {
       for (let i = 0; i < 30; i++) {
         const r = await fetch(`${B}/api/test/mail?all=1&to=${encodeURIComponent(to)}`);
         const rows = r.ok ? await r.json() : [];
         const m = rows.map((x) => x.payload?.rendered).filter(Boolean).map((x) => ({ ...x, links: [...new Set(x.text.match(/https?:\/\/\S+/g) ?? [])] }))
-          .find((x) => !subject || T(subject).test(x.subject));
+          .find((x) => (!subject || T(subject).test(x.subject)) && (!body || body.test(x.text)));
         if (m) return { ...m, link: m.links[0] ? t.local(m.links[0]) : undefined };
         await new Promise((res) => setTimeout(res, 700));
       }

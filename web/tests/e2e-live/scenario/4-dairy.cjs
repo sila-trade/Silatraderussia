@@ -154,12 +154,31 @@ stage("dairy", async (k) => {
   // reference the land post looks up (preliminary information, ТК ЕАЭС ст. 11; Решение Коллегии ЕЭК № 56)
   const { est, rub } = await F.declare(clerk, brk, id);
   ok(rub > 0, `Sila's duty estimate: the tariff's duty on goods of Turkish origin (${est})`);
+  // filed in the customs system with its number before the truck reaches the post: Sila's part of the file ends there
+  // (docs/build/MVP-PLAN.md §1), but for the release, which customs gives once the goods have arrived (the owner, 6 November)
+  await k.filed(brk, id, "10216170/DDMMYY/0001188");
   await go(col, `/trade/shipment/?id=${id}`, 1800);
-  ok(T(/Mark the goods released once customs releases them/).test(await main(col)), `${id} is declared: its one step left is the importer marking the goods released`);
-  await go(col, `/trade/shipment/?id=${id}`, 2000);
+  ok(T(/Once they have and customs releases them, mark it/).test(await main(col)) && !(await col.getByRole("button", { name: T(/^Mark as released$/) }).count()),
+    `${id} is declared before the truck arrives: the importer is told it marks the release once the goods are in and customs releases them, and isn't offered it yet`);
+  await shot(col, "dairy-declared");
+  // the truck reaches Verkhny Lars: the importer moves the arrival to the day (the run's day, as the packs do: scripts/packs/README.md)
+  await col.getByRole("button", { name: T(/^Change dates$/) }).first().click(); await col.waitForTimeout(300);
+  const dates = col.getByRole("dialog");
+  await dates.locator("input[type=date]").nth(1).fill(day(0).slice(0, 10));
+  await dates.getByRole("button", { name: T(/^Save the new dates$/) }).click(); await col.waitForTimeout(1200);
+  await go(col, `/trade/shipment/?id=${id}`, 1800);
+  const rel = col.getByRole("button", { name: T(/^Mark as released$/) });
+  ok(await rel.count() > 0, "the truck is in: the importer's step is to mark the goods released once customs releases them");
+  if (await rel.count()) {
+    await rel.first().click(); await col.waitForTimeout(600);
+    const dlg = col.getByRole("dialog");
+    ok(T(/Only once customs has released the goods/).test(await dlg.innerText().catch(() => "")), "marking it released asks to confirm, with the day customs released them");
+    await dlg.locator("#rel-ref").fill("REL-10216170-0001188");
+    await dlg.getByRole("button", { name: T(/^Mark as released$/) }).click(); await col.waitForTimeout(1200);
+  }
+  const done = await until(col, (st) => !!F.fileOf(st, id)?.declaration.release);
+  ok(!!F.fileOf(done, id)?.declaration.release, "the importer marks its goods released by customs: the file closes on it");
   await shot(col, "dairy-done");
-  // filed in the customs system with its number: Sila's part of the file ends there (docs/build/MVP-PLAN.md §1)
-  await k.filed(brk, id, "10216170/DDMMYY/0001188", imp);
 
   // ---------------------------------------------------------------- the alert closes: Rospotrebnadzor's next circular lifts the measure
   await go(adm, "/admin/rules/", 1800);

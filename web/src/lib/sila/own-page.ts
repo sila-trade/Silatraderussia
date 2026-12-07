@@ -7,6 +7,7 @@ import { advanceCard, creditRequestCard, declarationCard, endingCard, otherDocsC
 import { importerBanksCard, bankSetsCard } from "./bank-card";
 import { checklistCard } from "./checklist-card";
 import { checksCard, dutyCard } from "./goods-card";
+import { tariffReady } from "./tariff";
 import { partiesCard } from "./parties-card";
 import { onePage, pageNames, pageThings, type PageBlock } from "./page";
 import { pageOpens } from "./page-opens";
@@ -71,7 +72,8 @@ export function ownFilePage(st: State, s: Shipment, org: string, a: Actor, lead?
   // side at all, their taxes are the steps' "indirect taxes", live showcase 6 December)
   const gov = seesGovSide(st, s, org) && !withinUnion(s);
   const customs: PageBlock[] = gov ? [
-    card("goods and duty", true, dutyCard(st, s, org, side)),
+    // (a code only the whole tariff holds isn't "not a line" while it loads: the page is built again once it has, file-view.tsx)
+    card("goods and duty", true, dutyCard(st, s, org, side, tariffReady())),
     card("the declaration", true, declarationCard(st, s)),
     card("customs", true, customsCardWords(st, s, { canShare: mayShare, share: mayShare && !sharedWithCustoms(s) ? govShare(st, s, org) : undefined, now })),
     card("the agencies", true),
