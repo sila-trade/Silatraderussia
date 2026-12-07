@@ -256,7 +256,8 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   };
   if (v.kind === "seat") {
     st.mandates = admin ? await rows(q, "mandates", "true", []) : await rows(q, "mandates", "importer = $1 or broker = $1", [v.org]);
-    st.verifications = admin ? await rows(q, "verifications", "org not in (select id from orgs where data->'removed' is not null)", []) : (await rows<State["verifications"][number]>(q, "verifications", "org = $1", [v.org])).map((x) => ({
+    // (in the order the applications came in: a row a reviewer marks keeps its place in the queue)
+    st.verifications = admin ? await rows(q, "verifications", "org not in (select id from orgs where data->'removed' is not null)", [], "order by created_at, id") : (await rows<State["verifications"][number]>(q, "verifications", "org = $1", [v.org], "order by created_at, id")).map((x) => ({
       // (its own application shows that it was screened, never the result: a possible match is the reviewer's alone)
       ...x, evidence: x.evidence.map((e) => (e.label.en === "Sanctions lists" ? { ...e, ok: null, note: SCREENED, matches: undefined } : e)),
     }));
