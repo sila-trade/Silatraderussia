@@ -34,11 +34,13 @@ const pass = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({
 const issue = (key: string, label: Bi, severity: Severity, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "issue", severity, note, ...(doc ? { doc } : {}) });
 const waiting = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "waiting", note, ...(doc ? { doc } : {}) });
 const manual = (key: string, label: Bi, note: Bi, doc?: string): ReviewCheck => ({ key, label, state: "manual", note, ...(doc ? { doc } : {}) });
-/** Who issues each Russian company paper: Sila can't ask any of them, so the reviewer checks the paper with them */
+/** Who issues each Russian company paper, as the sentences name them after "у" (genitive): Sila can't ask any of them,
+ * so the reviewer checks the paper with them. A signatory's authority is the company's own act: its head as the USRLE
+ * names them (Federal Law No. 129-ФЗ, art. 5 п. 1 "л"), or a power of attorney it gave. */
 const ISSUER: Partial<Record<DocType, Bi>> = {
   CR: b("the Federal Tax Service (USRLE)", "ФНС России (ЕГРЮЛ)"),
   CBL: b("the Federal Customs Service (register of customs representatives)", "ФТС России (реестр таможенных представителей)"),
-  SIG: b("the company's own decision appointing its head, or its power of attorney", "решение общества о назначении руководителя или доверенность"),
+  SIG: b("the company itself (its head as the USRLE names them, or the power of attorney it gave)", "самой организации (руководитель по ЕГРЮЛ или выданная ею доверенность)"),
 };
 
 /** The registrations Sila reviews line by line: a Russian trading company's or customs representative's own (not a person's licence, not a foreign supplier). */
@@ -73,7 +75,7 @@ function registrationLines(st: State, o: Org, today: string, v?: Verification): 
     if (!p) return out.push(waiting(key, name, registered ? fragment(msg("review.registrationLines.1", { registered: { code: `${registered}` } })) : b("Not uploaded yet", "Еще не загружено")));
     // every paper uploaded is the reviewer's to check with its issuer, whatever else Sila found on it: done, it says who
     // and when beside what was found
-    const who = ISSUER[type] ?? b("its issuer", "его эмитент"), done = v?.handChecked?.[key];
+    const who = ISSUER[type] ?? b("its issuer", "выдавшего его органа"), done = v?.handChecked?.[key];
     const by = done ? st.people[done.by]?.name ?? b("Sila's reviewer", "Проверяющий Sila") : undefined;
     const checkedNote = done && by ? renderBi(msg("review.registrationLines.2", { who: { text: who }, by: { text: by }, at: { date: done.at } })) : undefined;
     const found_ = (line: ReviewCheck): number => out.push({ ...line, ...(checkedNote && line.state === "issue" ? { note: fragment(msg("bank.collectionStepsWords.2", { dishonoured: { text: line.note }, acts: { text: checkedNote } })) } : {}), byHand: done ?? {} });
