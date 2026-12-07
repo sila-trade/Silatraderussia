@@ -312,13 +312,16 @@ another market: no legalisation, no chamber's attestation, no other country's cu
    ingredients) are customs' and the Ministry's to apply.
 4. **Preliminary information** is shown by road; by sea and air it is the carrier's filing (ст. 11) and the file says
    nothing of it.
-5. **Abkhazia and South Ossetia** (QA RC-13): states Russia recognises, outside the Union, so their goods are imported,
-   by the Psou crossing («таможенный пост МАПП Адлер», 10326040, Сочинская таможня) and Nizhny Zaramag («таможенный пост
-   МАПП Нижний Зарамаг», 10803050, Северо-Осетинская таможня), both in force in the classifier of customs bodies on
-   7 December 2026. Not built: neither is in the Union's classifier of countries (the register's dictionary 2021, 249
-   countries), and UN/LOCODE lists Sukhumi and Tskhinvali under Georgia; how a declaration codes their country, and
-   whether any trade agreement covers their goods, wait for the FTS's own guidance in the library (needs source).
-   Until then a file from there is opened as from Georgia, which Russia's law doesn't hold it to be.
+5. **Abkhazia and South Ossetia** (QA RC-13): built, 7 December 2026. Neither is in the Union's classifier of countries
+   (Решение КТС № 378, прил. 22) nor in ISO 3166-1; Russia's own ОКСМ codes them AB (895) and OS (896), and Sila now
+   holds both (`countries.ts` NATIONAL_COUNTRIES), so a file from Sukhum or Tskhinval is no longer Georgia's. Their goods
+   come in under Russia's agreements on the trade regime with each (28.05.2012, ratified 356-ФЗ; 02.03.2012, ratified
+   354-ФЗ; read from publication.pravo.gov.ru with all their protocols): no import duty but on Annex 1's white sugar,
+   ethyl alcohol and cigarettes, at the ЕТТ's rates; origin by the CIS rules of 2009 as Russia applies them (a CT-1, or
+   a declaration of origin up to USD 5,000). The posts they cross: «таможенный пост МАПП Адлер» (10326040) and «МАПП
+   Нижний Зарамаг» (10803050), checked against the classifier of customs bodies. The watcher reads the portal for new
+   protocols. Open: the ДТ's coding of the two by the FTS's own classifier rests on ОКСМ; the FTS's order adding them
+   (No. 1245 of 08.10.2008) isn't in the library from an official source.
 6. **Technical regulations whose customs list isn't checked** (QA RG-10; `regulation/tech-regs.ts` NOT_AT_IMPORT):
    ТР ТС 006/2011 (pyrotechnics), 012/2011 (equipment for explosive atmospheres), 021/2011 (food), 026/2012 (small
    craft) and ТР ЕАЭС 041/2017 (chemical products). Whether the Commission adopted a list of the products whose customs

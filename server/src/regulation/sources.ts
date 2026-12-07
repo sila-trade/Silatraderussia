@@ -157,6 +157,16 @@ const BASE: Source[] = [
     rules: ["O-COO-MD", "origin-fta-cis"],
     kind: "file",
   },
+  // (Russia's agreements on the trade regime with Abkhazia and South Ossetia: their protocols on the official publication
+  // portal, searched by the agreement's name, compared by its bytes; a new protocol is put to the reviewer, RC-13)
+  ...([["AB", "Абхазия", "Abkhazia"], ["OS", "Южная Осетия", "South Ossetia"]] as const).map(([cc, ru, en]) => ({
+    id: `pravo-${cc.toLowerCase()}-trade-protocols`,
+    publisher: { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    title: { en: `The agreement on the trade regime in goods with ${en} and the protocols amending it`, ru: `Соглашение о режиме торговли товарами с Республикой ${ru} и протоколы о внесении изменений в него` },
+    url: `http://publication.pravo.gov.ru/api/Documents?Name=${encodeURIComponent(`${ru} о режиме торговли товарами`)}&PageSize=30&Index=1`,
+    rules: [`O-COO-${cc}`, "origin-fta-ab-os"],
+    kind: "file" as const,
+  })),
   // (the CIS free trade area's treaty: its card on the CIS's register, the page the corpus read it from
   // (scripts/law/sources.json), watched by its bytes beside the text in force (law:cis-fta-2011), so a change in who is
   // party to it, Moldova's above all, reaches the reviewer. What the card lists wasn't read offline. CW-10)

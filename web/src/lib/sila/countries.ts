@@ -257,6 +257,17 @@ export const ISO_COUNTRIES: Record<string, readonly [alpha3: string, numeric: st
   ZW: ["ZWE", "716", "Zimbabwe", "Зимбабве"],
 };
 
+/** The countries Russia's own classifier of the countries of the world adds to the ISO list, which the Union's (Решение
+ * КТС № 378, прил. 22) lacks too: ОКСМ (ОК 025-2001), its amendment 8/2008 (приказ Ростехрегулирования от 03.12.2008
+ * № 352-ст). Russia trades with each under an agreement of its own (ru-ab-trade-2012, ru-os-trade-2012): a file from
+ * Sukhum or Tskhinval is of these, never Georgia's. */
+export const NATIONAL_COUNTRIES: Record<string, readonly [alpha3: string, numeric: string, en: string, ru: string]> = {
+  AB: ["ABH", "895", "Abkhazia", "Абхазия"],
+  OS: ["OST", "896", "South Ossetia", "Южная Осетия"],
+};
+/** Every country a Russian file names: the ISO list and Russia's own additions to it. */
+export const COUNTRIES = { ...ISO_COUNTRIES, ...NATIONAL_COUNTRIES };
+
 /** The language Sila writes to a company in first, until one of its people chooses their own: the deployment's
  * (home.ts), Russian first, wherever the company is; its e-mails carry English after it (server/src/mail/templates.ts). */
 export const langOfCountry = (_country?: string): "en" | "ru" => HOME.language;

@@ -1,4 +1,4 @@
-import { ISO_COUNTRIES } from "./countries";
+import { COUNTRIES } from "./countries";
 
 /**
  * The classifier of currencies (Решение КТС № 378, прил. 23), as Sila's law library holds it
@@ -36,8 +36,8 @@ export const currencyCoded = (c: string) => (OKV[c] ? `${c} (${OKV[c]})` : c);
 /** Whether a currency is one the classifier of currencies holds, by its letter code in capitals (DR-05). */
 export const isCurrencyCode = (c?: string) => !!c && /^[A-Z]{3}$/.test(c) && (c in OKV || SINCE.includes(c));
 /** Whether a country is one of the classifier of the countries of the world, by its two capital letters (DR-05): the
- * ISO 3166-1 list Sila holds (countries.ts), the one the classifier follows. */
-export const isCountryCode = (c?: string) => !!c && /^[A-Z]{2}$/.test(c) && c in ISO_COUNTRIES;
+ * ISO 3166-1 list Sila holds (countries.ts), the one the classifier follows, with the two Russia's ОКСМ adds (RC-13). */
+export const isCountryCode = (c?: string) => !!c && /^[A-Z]{2}$/.test(c) && c in COUNTRIES;
 
 /**
  * The classifier of the methods of customs valuation (Решение КТС № 378, прил. 4; cu-378-2010.json, provision A4): the

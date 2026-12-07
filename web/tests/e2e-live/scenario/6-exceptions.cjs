@@ -84,7 +84,7 @@ stage("exceptions", async (k) => {
   await col.fill("#cx-why", "Заказ отменен: фабрика не успевает выткать ткань до декабря, а это позже открытия шоурума");
   await col.locator("[role=dialog]").getByRole("button", { name: T(/^Close the file/) }).click(); await col.waitForTimeout(1000);
   const cancelled = await until(col, (st) => !!F.fileOf(st, id)?.cancelled);
-  ok(/mill can't weave/.test(F.fileOf(cancelled, id)?.cancelled?.reason?.en ?? ""), "the coordinator cancels the file with the reason; everyone on it is told");
+  ok(/фабрика не успевает/.test(JSON.stringify(F.fileOf(cancelled, id)?.cancelled?.reason ?? "")), "the coordinator cancels the file with the reason; everyone on it is told");
   await go(sp, `/request/?t=${o.supTok}`);
   ok(T(/cancelled this shipment|This shipment was cancelled/).test(await main(sp)), "the supplier's link says the shipment is cancelled");
   if (ctx.fabric.lineTok) { const ln = await k.page("line"); ln.link = ctx.fabric.lineTok; await go(ln, `/request/?t=${ctx.fabric.lineTok}`); ok(T(/cancelled/).test(await main(ln)), "and so does the line's"); await shot(ln, "fabric-line-link-cancelled"); }
@@ -98,7 +98,7 @@ stage("exceptions", async (k) => {
     await lic.check(); await brk.waitForTimeout(300);
     await brk.fill("#tm-promote", "CB-2026-0731");
     await brk.getByRole("button", { name: T("Send for checking") }).click(); await brk.waitForTimeout(1200);
-    ok(T(/Licence being checked/).test(await main(brk)), "the broker gives its clerk the licensed switch with his licence number: Sila checks it");
+    ok(T(/Power of attorney being checked/).test(await main(brk)), "the broker makes its clerk an authorised signatory with his power of attorney: Sila checks it");
     await go(adm, "/admin/verifications/", 1800);
     await shot(adm, "sila-licence-check");
     const row = adm.locator("div").filter({ hasText: T("CB-2026-0731") }).filter({ has: adm.getByRole("button", { name: T(/Confirm|Verify/) }) }).last();
@@ -106,7 +106,7 @@ stage("exceptions", async (k) => {
       await row.getByRole("button", { name: T(/Confirm|Verify/) }).first().click(); await adm.waitForTimeout(300);
       await adm.getByRole("dialog").getByRole("button").last().click(); await adm.waitForTimeout(1200);
       const lst = await until(brk, (st) => Object.values(st.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking));
-      ok(Object.values(lst.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking), "Sila confirms the licence against the FCS's register, signed: the clerk can now approve declarations");
+      ok(Object.values(lst.people).some((p) => p.name.en === C.BROKER.clerk.name && p.licence && !p.checking), "Sila confirms the power of attorney, signed: the clerk can now approve declarations");
     } else ok(false, `Sila has no licence to check: ${await seen(adm, 30)}`);
   } else ok(false, `no licensed switch for the clerk: ${await seen(brk, 30)}`);
   await shot(brk, "broker-team");
@@ -226,7 +226,7 @@ stage("exceptions", async (k) => {
   if (await adm.locator("#ru-mode").count()) await adm.selectOption("#ru-mode", "sea");
   await adm.fill("#ru-note", "Страхование груза при ввозе на условиях CIF и CIP с импортером в качестве выгодоприобретателя");
   await adm.fill("#ru-source", "Письмо ФТС России № 19/2026 о страховых документах (подтвердить с начальниками постов)");
-  await adm.getByRole("button", { name: T("Add the rule") }).click(); await adm.waitForTimeout(1500);
+  await adm.getByRole("dialog").getByRole("button", { name: T("Add the rule") }).click(); await adm.waitForTimeout(1500);
   const rules = await until(adm, (st) => st.rules.some((r) => /naming the importer as beneficiary/.test(r.note?.en ?? "")));
   const added = rules.rules.find((r) => /naming the importer as beneficiary/.test(r.note?.en ?? ""));
   ok(!!added, `Sila adds a rule (${added?.id}): it applies to new files, and waits for each post head's next signature`);

@@ -2,7 +2,7 @@ import { HOME } from "./home";
 import { spellOut } from "./spell";
 import { eblOn } from "./env";
 import { type Bi, listBi, lowerFirst, ruOf, lowerFirstRu } from "../i18n";
-import { ISO_COUNTRIES } from "./countries";
+import { COUNTRIES } from "./countries";
 import { LIBRARY } from "./library";
 import type { Tone } from "../labels";
 import { partyPapers, roleOf } from "./parties";
@@ -409,6 +409,10 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   moscow_rail: { name: post("Moscow railway stations", "Железнодорожные станции Москвы"), customs: post("Moscow railway customs post", "Московский железнодорожный таможенный пост"), mode: "rail", pilot: false, code: "10132150", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
   verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE", through: ["TR", "IR"] },
   yarag_kazmalyar: { name: post("Yarag-Kazmalyar road crossing", "МАПП Яраг-Казмаляр"), customs: post("Magaramkent customs post", "Магарамкентский таможенный пост"), mode: "land", pilot: false, code: "10801060", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR"] },
+  // (the road crossings to Abkhazia on the Psou, and to South Ossetia through the Roki tunnel: their goods are imported
+  // under Russia's agreement with each, RC-13)
+  adler: { name: post("Psou road crossing (Adler)", "МАПП Адлер (Псоу)"), customs: post("Adler road crossing customs post", "Таможенный пост МАПП Адлер"), mode: "land", pilot: false, code: "10326040", parent: post("Sochi Customs", "Сочинская таможня"), zone: "Europe/Moscow", faces: "AB" },
+  nizhny_zaramag: { name: post("Nizhny Zaramag road crossing", "МАПП Нижний Зарамаг"), customs: post("Nizhny Zaramag road crossing customs post", "Таможенный пост МАПП Нижний Зарамаг"), mode: "land", pilot: false, code: "10803050", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "OS" },
   // (the railway to Azerbaijan, at Derbent: Iran's goods on the North–South corridor, and Turkey's and Georgia's on the
   // Baku–Tbilisi–Kars line, come in through Azerbaijan)
   derbent: { name: post("Derbent rail crossing", "ЖДПП Дербент"), customs: post("Derbent rail crossing customs post", "Таможенный пост ЖДПП Дербент"), mode: "rail", pilot: false, code: "10801040", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR", "GE"] },
@@ -465,9 +469,9 @@ export const termsWords = (s: { incoterm?: string; termsPlace?: Bi }): Bi => {
 export const statedTermsWords = (s: { incoterm?: string; termsPlace?: Bi }, stated?: string): Bi =>
   (!stated?.trim() || stated.trim() === s.incoterm ? termsWords(s) : { en: stated.trim() });
 
-/** Every country in ISO 3166-1, with the short names Sila uses for the ones it sees most. */
+/** Every country in ISO 3166-1 and Russia's ОКСМ, with the short names Sila uses for the ones it sees most. */
 export const COUNTRY: Record<string, Bi> = {
-  ...Object.fromEntries(Object.entries(ISO_COUNTRIES).map(([k, v]) => [k, b(v[2], v[3])])),
+  ...Object.fromEntries(Object.entries(COUNTRIES).map(([k, v]) => [k, b(v[2], v[3])])),
   KW: b("Kuwait", "Кувейт"), CN: b("China", "Китай"), IN: b("India", "Индия"), TR: b("Türkiye", "Турция"), AE: b("United Arab Emirates", "Объединенные Арабские Эмираты"),
   SA: b("Saudi Arabia", "Саудовская Аравия"), DE: b("Germany", "Германия"), TH: b("Thailand", "Таиланд"), ES: b("Spain", "Испания"),
   OM: b("Oman", "Оман"), QA: b("Qatar", "Катар"), BH: b("Bahrain", "Бахрейн"), EG: b("Egypt", "Египет"), JO: b("Jordan", "Иордания"),
@@ -743,6 +747,12 @@ export const RULES: Rule[] = [
     source: cc === "UZ" ? b("Treaty on a Free Trade Area of 18 October 2011 (CIS), Art. 2, and its protocol with Uzbekistan of 31 May 2013; the CIS rules of origin of 24 September 1993, points 9, 10, 14, 17", "Договор о зоне свободной торговли от 18.10.2011 (СНГ), ст. 2, и Протокол о его применении с Узбекистаном от 31.05.2013; Правила определения страны происхождения товаров от 24.09.1993, пп. 9, 10, 14, 17")
       : b("Agreement between Russia and Turkmenistan on free trade of 11 November 1992, Art. 1; the CIS rules of origin of 24 September 1993, points 9, 10, 14, 17", "Соглашение между Правительством РФ и Правительством Туркменистана о свободной торговле от 11.11.1992, ст. 1; Правила определения страны происхождения товаров от 24.09.1993, пп. 9, 10, 14, 17"),
     note: b("The certificate on form CT-1 from the authorised body of the goods' state, in Russian without corrections; for a consignment worth up to USD 5,000, the exporter's declaration of origin on the invoice will do. Exported and imported by residents of the CIS free trade area's states", "Сертификат формы СТ-1 уполномоченного органа государства происхождения на русском языке без исправлений; для партии стоимостью до 5 000 долларов США достаточно декларирования страны происхождения экспортером в счете-фактуре. Экспорт и ввоз — резидентами государств зоны свободной торговли СНГ") })),
+  // Abkhazia's and South Ossetia's goods, on the CIS rules of 2009 as Russia applies them (origin-fta-ab-os; RC-13)
+  ...(["AB", "OS"] as const).map((cc): Rule => ({ id: `O-COO-${cc}`, layer: "origin", type: "COO", label: b("Certificate of origin, form CT-1", "Сертификат о происхождении товара формы СТ-1"), owner: "exporter", due: "before_shipping",
+    when: { trigger: { all: [{ fta: true }, { country: [cc] }] } }, law: ["origin-fta-ab-os"], active: true,
+    source: cc === "AB" ? b("Agreement between Russia and Abkhazia on the trade regime in goods of 28 May 2012, Arts. 1, 3; the CIS rules of origin of 20 November 2009, 5.1, 6.1–6.4", "Соглашение между Правительством РФ и Правительством Республики Абхазия о режиме торговли товарами от 28.05.2012, ст. 1, 3; Правила определения страны происхождения товаров в СНГ (Соглашение от 20.11.2009), пп. 5.1, 6.1–6.4")
+      : b("Agreement between Russia and South Ossetia on the trade regime in goods of 2 March 2012, Arts. 1, 2; the CIS rules of origin of 20 November 2009, 5.1, 6.1–6.4", "Соглашение между Правительством РФ и Правительством Республики Южная Осетия о режиме торговли товарами от 02.03.2012, ст. 1, 2; Правила определения страны происхождения товаров в СНГ (Соглашение от 20.11.2009), пп. 5.1, 6.1–6.4"),
+    note: b("The original certificate on form CT-1 from the Republic's authorised body; for goods of that origin worth no more than USD 5,000 in one consignment, a declaration of origin will do", "Оригинал сертификата формы СТ-1 уполномоченного органа республики; для товаров этого происхождения стоимостью не более 5 000 долларов США в одной партии достаточно декларации о происхождении товара") })),
   // Georgia's goods, on the certificate on form CT-1 the FCS takes under the MFA's note (origin-fta-ge)
   { id: "O-COO-GE", layer: "origin", type: "COO", label: b("Certificate of origin, form CT-1", "Сертификат о происхождении товара формы СТ-1"), owner: "exporter", due: "before_shipping",
     when: { trigger: { all: [{ fta: true }, { country: ["GE"] }] } }, law: ["origin-fta-ge"], active: true,

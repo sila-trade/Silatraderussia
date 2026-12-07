@@ -4,7 +4,8 @@ import { type Cite, cite } from "../law";
 // rates, as its rules of origin set it (the agreements in the corpus: eaeu-vn-fta-2015, eaeu-ir-fta-2023,
 // eaeu-rs-fta-2019, eaeu-mn-ita-2025, eaeu-ae-epa-2025, cis-fta-2011 with cis-origin-2009, and ru-pp-736-2014 for
 // Moldova's goods; read 29 November 2026), and Russia's own agreements with the CIS states outside the 2011 treaty
-// (ru-az-fta-1992, ru-ge-fta-1994 with the MFA's note on the certificate, ru-tm-fta-1992; the CIS rules of 1993, which
+// (ru-az-fta-1992, ru-ge-fta-1994 with the MFA's note on the certificate, ru-tm-fta-1992, and the agreements on the trade
+// regime with Abkhazia and South Ossetia, ru-ab-trade-2012 and ru-os-trade-2012; the CIS rules of 1993, which
 // Uzbekistan and Turkmenistan alone still apply, cis-origin-1993; read 6 December 2026). The rates themselves, the day
 // they apply from and the certificate's form are the decision on each agreement's rates, or the treaty (ru-tariff.json
 // "fta", scripts/tariff/ru/fta.py). Where the rules set it, a proof is valid 12 months from its issue and the goods come
@@ -81,6 +82,10 @@ export const FTA_PROOF: Record<string, FtaProof> = {
   // Georgia's: the certificate on form CT-1 of 12 boxes, in Russian, its original, the FCS takes under the MFA's note
   // until rules of origin are agreed under the agreement; no declaration of origin, no term
   GE: { revised: "2026-12-06", residents: ["GE"], cite: { rates: cite("ru-ge-fta-1994", "1"), proof: noteGe, issued: noteGe, direct: noteGe, residents: noteGe } },
+  // Abkhazia's and South Ossetia's goods, under Russia's agreements on the trade regime with each (Art. 1), proved under
+  // the CIS rules of 2009 as Russia applies them (Art. 3; Art. 2), between residents of Russia and the partner (RC-13)
+  AB: { ...CIS, residents: ["AB"], cite: { ...CIS.cite, rates: cite("ru-ab-trade-2012", "1") } },
+  OS: { ...CIS, residents: ["OS"], cite: { ...CIS.cite, rates: cite("ru-os-trade-2012", "1") } },
   // Moldova's goods too, but those of the headings on which Russia levies the ЕТТ's rates (ПП РФ от 31.07.2014 № 736,
   // п. 1 and its list)
   MD: { ...CIS, cite: { ...CIS.cite, rates: [...cite("cis-fta-2011", "2"), ...cite("ru-pp-736-2014", "D1", "A1")] } },

@@ -1,7 +1,7 @@
 import { msg, renderBi } from "../msg";
 import type { Bi } from "../../i18n";
 import { COUNTRY } from "../catalog";
-import { ISO_COUNTRIES } from "../countries";
+import { COUNTRIES } from "../countries";
 import { isDeclared } from "../engine";
 import { codeName, dotted, lineOf, linesUnder, type TnvedLine, TARIFF_DIGITS } from "../tariff";
 import type { Shipment, State } from "../types";
@@ -56,7 +56,7 @@ export function codesIn(text: string): string[] {
 const NAMES: { name: string; cc: string; ru?: boolean }[] = (() => {
   const all = new Map<string, { cc: string; ru?: boolean }>();
   const add = (name: string, cc: string) => { const n = name.trim(); if (n.length > 2) all.set(n.toLowerCase(), { cc, ...(/[А-Яа-яЁё]/.test(n) ? { ru: true } : {}) }); };
-  for (const [cc, v] of Object.entries(ISO_COUNTRIES)) { add(v[2], cc); if (v[3]) add(v[3], cc); }
+  for (const [cc, v] of Object.entries(COUNTRIES)) { add(v[2], cc); if (v[3]) add(v[3], cc); }
   for (const [cc, n] of Object.entries(COUNTRY)) { add(n.en, cc); if (n.ru) add(n.ru, cc); }
   for (const [n, cc] of [["USA", "US"], ["United States of America", "US"], ["UK", "GB"], ["Britain", "GB"], ["Turkey", "TR"], ["Korea", "KR"], ["Iran", "IR"], ["Russia", "RU"], ["Vietnam", "VN"], ["Viet Nam", "VN"], ["Lao PDR", "LA"], ["Iran (Islamic Republic of)", "IR"], ["Republic of Korea", "KR"], ["Türkiye", "TR"], ["Russian Federation", "RU"], ["США", "US"], ["Великобритания", "GB"], ["Южная Корея", "KR"]] as const) add(n, cc);
   return [...all].map(([name, x]) => ({ name, ...x })).sort((p, q) => q.name.length - p.name.length);

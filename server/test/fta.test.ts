@@ -56,7 +56,7 @@ describe("the agreements as the tariff holds them", () => {
   const readable = (r: FtaRate) => r === "ETT" || typeof r === "number" || (Array.isArray(r) ? (r[1] ? !!specificOf(r[0], r[1]) : r[0] !== null) : r.discount > 0 && r.discount < 100);
 
   it("holds the five agreements in force, each with its decision and agreement in the library, and every rate read", () => {
-    expect(Object.keys(fta).sort()).toEqual(["AE", "AZ", "GE", "IR", "MD", "MN", "RS", "TJ", "TM", "UZ", "VN"]);
+    expect(Object.keys(fta).sort()).toEqual(["AB", "AE", "AZ", "GE", "IR", "MD", "MN", "OS", "RS", "TJ", "TM", "UZ", "VN"]);
     for (const [cc, a] of Object.entries(fta)) {
       expect(INSTRUMENT[a.law], `${cc} decision`).toBeDefined();
       expect(INSTRUMENT[a.agreement], `${cc} agreement`).toBeDefined();
@@ -172,10 +172,11 @@ describe("the CIS free trade area", () => {
 
 describe("the CIS states Russia trades with under its own agreements, and under the 1993 rules (QA4)", () => {
   const d = (hs: string, cc: string) => dutyLine(line(hs, { origin: cc }), RUB, false, on("2026-11-29"));
-  it("sets no duty on goods of Azerbaijan, Georgia and Turkmenistan, but on the exemptions Azerbaijan's and Georgia's protocols list, at the ЕТТ's", () => {
-    for (const cc of ["AZ", "GE", "TM"]) expect(d("1522001000", cc), cc).toMatchObject({ rate: 0, free: true, fta: { country: cc, certificate: "СТ-1" } });
-    // white sugar, spirits and tobacco: the exemptions (Azerbaijan's protocol as amended on 29.11.2000, Georgia's on 10.07.2001)
-    for (const cc of ["AZ", "GE"]) for (const hs of ["1701991001", "2207100000", "2208909100", "2402100000"]) expect(d(hs, cc).fta, `${cc} ${hs}`).toBeUndefined();
+  it("sets no duty on goods of Azerbaijan, Georgia, Turkmenistan, Abkhazia and South Ossetia, but on the exemptions their protocols and annexes list, at the ЕТТ's", () => {
+    for (const cc of ["AZ", "GE", "TM", "AB", "OS"]) expect(d("1522001000", cc), cc).toMatchObject({ rate: 0, free: true, fta: { country: cc, certificate: "СТ-1" } });
+    // white sugar, spirits and tobacco: the exemptions (Azerbaijan's protocol as amended on 29.11.2000, Georgia's on
+    // 10.07.2001; Annex 1 to the agreements with Abkhazia and South Ossetia, RC-13)
+    for (const cc of ["AZ", "GE", "AB", "OS"]) for (const hs of ["1701991001", "2207100000", "2208909100", "2402100000"]) expect(d(hs, cc).fta, `${cc} ${hs}`).toBeUndefined();
     // (Turkmenistan's go by documents of each year Sila doesn't hold: its requirement says customs applies them)
     expect(d("2402100000", "TM").fta?.country).toBe("TM");
     expect(REQUIREMENTS.find((r) => r.id === "origin-fta-tm")?.onList?.ru).toMatch(/изъяти/i);

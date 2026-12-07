@@ -60,6 +60,15 @@ LISTS = {
     "GE": {"file": None, "law": "ru-ge-fta-1994", "agreement": "ru-mid-note-ge-2010", "from": "1994-05-10", "rest": 0, "certificate": "СТ-1",
            "wording": "Соглашение между Правительством РФ и Правительством Республики Грузия о свободной торговле от 03.02.1994, ст. 1; Протокол об изъятиях от 11.05.1994 (в ред. Протокола от 10.07.2001), приложение 1", "conditions": [],
            "ett": ["1701991", "2207", "22089091", "22089099", "2402"]},
+    # Russia's agreements on the trade regime with Abkhazia (28.05.2012) and South Ossetia (02.03.2012): no duty on goods
+    # of the partner's origin (art. 1) but the four of Annex 1 at the ЕТТ's rates, from the day art. 1 reaches back to
+    # (art. 17; art. 16); origin under the CIS rules of 2009 (publication.pravo.gov.ru 0001201401170004, 0001201401170003)
+    "AB": {"file": None, "law": "ru-ab-trade-2012", "agreement": "cis-origin-2009", "from": "2008-12-23", "rest": 0, "certificate": "СТ-1",
+           "wording": "Соглашение между Правительством РФ и Правительством Республики Абхазия о режиме торговли товарами от 28.05.2012, ст. 1, приложение № 1", "conditions": [],
+           "ett": ["1701991", "2207", "22089091", "22089099", "2402"]},
+    "OS": {"file": None, "law": "ru-os-trade-2012", "agreement": "cis-origin-2009", "from": "2009-01-20", "rest": 0, "certificate": "СТ-1",
+           "wording": "Соглашение между Правительством РФ и Правительством Республики Южная Осетия о режиме торговли товарами от 02.03.2012, ст. 1, приложение № 1", "conditions": [],
+           "ett": ["1701991", "2207", "22089091", "22089099", "2402"]},
     "TM": {"file": None, "law": "ru-tm-fta-1992", "agreement": "cis-origin-1993", "from": "1993-04-06", "rest": 0, "certificate": "СТ-1",
            "wording": "Соглашение между Правительством РФ и Правительством Туркменистана о свободной торговле от 11.11.1992, ст. 1 (изъятия — ежегодными документами к Соглашению)", "conditions": []},
 }
