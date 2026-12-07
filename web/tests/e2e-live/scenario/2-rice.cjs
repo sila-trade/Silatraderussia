@@ -64,44 +64,34 @@ stage("rice", async (k) => {
   // Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257)
   await go(sp, `/request/?t=${supTok}`);
   ok(!(await sp.locator("li").filter({ hasText: T("Certificate of origin") }).count()), "the supplier's link asks no certificate of origin: the invoice states the rice's origin");
-  // the health certificate: its code to verify it with the issuer is required, the batches it covers good to add; the
-  // first copy lists none
-  const batches = f.lines.map((l) => l.batch).join(", ");
-  const hc = (withBatches) => C.certificate(f, { title: "Health certificate for export of food", number: "EIC/HC/KNL/26/10944", date: D.hc, issuer: "Export Inspection Council of India", issuerColor: "#1e5a3a",
-    lines: ["Ministry of Commerce and Industry, Government of India", "Export Inspection Agency, Kochi-Karnal"],
-    text: "The products described were produced, processed and stored under conditions that meet the food safety requirements of India and of the importing country, were found fit for human consumption and are free from pests. Verify at eic.gov.in with code EIC-HC-KNL-10944-7Q2.",
-    extra: [["Latest production", f.lines[0].produced], ...(withBatches ? [["Batches", batches]] : [])] });
-  await F.onLink(sp, supTok, "Health certificate", await k.pdf("rice-health-v1.pdf", hc(false)), async (p) => {
-    await F.certFields("EIC/HC/KNL/26/10944", "Export Inspection Council of India", day(120), D.hc)(p);
-    const form = await p.locator("[role=dialog]").last().innerText();
-    ok(T(/Required in Russia, to check the certificate with the authority that issued it/).test(form), "the certificate's code to verify it is required, with why");
-    if (await p.locator("#e-verifyRef").count()) await p.fill("#e-verifyRef", "EIC-HC-KNL-10944-7Q2");
-  }, f.supplier.contact).then(async () => { await sp.waitForTimeout(300); });
-  await F.onLink(sp, supTok, "Phytosanitary certificate", await k.pdf("rice-phyto.pdf", C.certificate(f, { title: "Phytosanitary certificate", number: "PQ/MUM/26/77412", date: D.phyto, issuer: "Plant Quarantine Station, Mumbai", issuerColor: "#335c2e",
-    lines: ["Directorate of Plant Protection, Quarantine and Storage", "Government of India"], text: "This is to certify that the plants or plant products described have been inspected and found free from quarantine pests, and conform with the phytosanitary requirements of the importing country." })),
-    F.certFields("PQ/MUM/26/77412", "Plant Quarantine Station, Mumbai", day(60), D.phyto), f.supplier.contact);
-  const sent = await until(col, (st) => ["INV", "PL", "HEALTH", "PHYTO"].every((t) => F.item(st, id, t)?.doc));
-  ok(["INV", "PL", "HEALTH", "PHYTO"].every((t) => F.item(sent, id, t)?.doc), `the supplier's four documents are on the file (${["INV", "PL", "HEALTH", "PHYTO"].map((t) => `${t} ${F.item(sent, id, t)?.state}`).join(", ")})`);
+  // the phytosanitary certificate (rice is under quarantine phytosanitary control, Решение Совета ЕЭК № 157: the
+  // exporting country's certificate on each consignment; no health certificate, which the Union doesn't ask of plant
+  // products). The first copy names no botanical name, which ISPM 12 asks and the inspector checks the goods against
+  const phyto = (named) => C.certificate(f, { title: "Phytosanitary certificate", number: "PQ/MUM/26/77412", date: D.phyto, issuer: "Plant Quarantine Station, Mumbai", issuerColor: "#335c2e",
+    lines: ["Directorate of Plant Protection, Quarantine and Storage", "Government of India"], text: "This is to certify that the plants or plant products described have been inspected and found free from quarantine pests, and conform with the phytosanitary requirements of the importing country.",
+    ...(named ? { extra: [["Botanical name of plants", "Oryza sativa L."]] } : {}) });
+  await F.onLink(sp, supTok, "Phytosanitary certificate", await k.pdf("rice-phyto-v1.pdf", phyto(false)), F.certFields("PQ/MUM/26/77412", "Plant Quarantine Station, Mumbai", day(60), D.phyto), f.supplier.contact);
+  const sent = await until(col, (st) => ["INV", "PL", "PHYTO"].every((t) => F.item(st, id, t)?.doc));
+  ok(["INV", "PL", "PHYTO"].every((t) => F.item(sent, id, t)?.doc) && !F.item(sent, id, "HEALTH"), `the supplier's three documents are on the file, no health certificate asked (${["INV", "PL", "PHYTO", "HEALTH"].map((t) => `${t} ${F.item(sent, id, t)?.state}`).join(", ")})`);
 
-  // the importer reads the health certificate and sends it back: it lists no batches to match the packing list
+  // the importer reads the phytosanitary certificate and sends it back: it names no botanical name
   await go(imp, `/trade/shipment/?id=${id}#documents`, 2000);
   await shot(imp, "rice-importer-documents");
-  const done = imp.getByRole("button", { name: T(/^Done/) });
+  const done = imp.getByRole("button", { name: /^(Готово|Done)\s*\d+\s*(Показать|Show)/ });
   if (await done.count()) { await done.first().click(); await imp.waitForTimeout(400); }
-  const back = imp.locator("li").filter({ hasText: T("Health certificate") }).getByRole("button", { name: T(/Return for correction|Send back/) });
+  const back = imp.locator("li").filter({ hasText: T("Phytosanitary certificate") }).getByRole("button", { name: T(/Return for correction|Send back/) });
   if (await back.count()) {
     await back.first().click(); await imp.waitForTimeout(400);
-    await imp.locator("[role=dialog] textarea").fill("В сертификате не указаны партии: Роспотребнадзор сверяет сертификат с упаковочным листом. Пришлите экземпляр с перечнем партий.");
+    await imp.locator("[role=dialog] textarea").fill("В сертификате не указано ботаническое название продукции (МСФМ 12): инспектор Россельхознадзора сверяет с ним груз. Пришлите экземпляр с ботаническим названием.");
     await imp.locator("[role=dialog]").getByRole("button", { name: T("Send back") }).click(); await imp.waitForTimeout(800);
-    const r = await until(col, (st) => F.item(st, id, "HEALTH")?.state === "needs_correction");
-    ok(F.item(r, id, "HEALTH")?.state === "needs_correction", "the importer sends the health certificate back, with the reason");
-    const m = await mail(f.supplier.email, /correct|back|Health/i);
+    const r = await until(col, (st) => F.item(st, id, "PHYTO")?.state === "needs_correction");
+    ok(F.item(r, id, "PHYTO")?.state === "needs_correction", "the importer sends the phytosanitary certificate back, with the reason");
+    const m = await mail(f.supplier.email, /исправ|верн|correct|back|Phyto|фитосанитар/i);
     ok(!!m, `the supplier is e-mailed (${m?.subject ?? "no mail"})`);
-    await F.onLink(sp, supTok, "Health certificate", await k.pdf("rice-health-v2.pdf", hc(true)),
-      async (p) => { await F.certFields("EIC/HC/KNL/26/10944", "Export Inspection Council of India", day(120), D.hc)(p); if (await p.locator("#e-verifyRef").count()) await p.fill("#e-verifyRef", "EIC-HC-KNL-10944-7Q2"); if (await p.locator("#e-produced").count()) await p.fill("#e-produced", f.lines[0].produced); if (await p.locator("#c-batches").count()) await p.fill("#c-batches", batches); }, f.supplier.contact);
-    const fixed = await until(col, (st) => F.item(st, id, "HEALTH")?.state === "checked");
-    ok(F.item(fixed, id, "HEALTH")?.state === "checked", "the supplier sends the certificate listing the batches; it is checked");
-  } else ok(false, `the importer has no way to send the health certificate back: ${await seen(imp)}`);
+    await F.onLink(sp, supTok, "Phytosanitary certificate", await k.pdf("rice-phyto-v2.pdf", phyto(true)), F.certFields("PQ/MUM/26/77412", "Plant Quarantine Station, Mumbai", day(60), D.phyto), f.supplier.contact);
+    const fixed = await until(col, (st) => F.item(st, id, "PHYTO")?.state === "checked");
+    ok(F.item(fixed, id, "PHYTO")?.state === "checked", "the supplier sends the certificate with the botanical name; it is checked");
+  } else ok(false, `the importer has no way to send the phytosanitary certificate back: ${await seen(imp)}`);
 
   // ---------------------------------------------------------------- what came in, released to the broker, customs and Rospotrebnadzor
   const held = await k.state(brk);
@@ -117,8 +107,8 @@ stage("rice", async (k) => {
   ok((await main(officer)).includes(id), `the officer's desk lists the file at their own post, nobody assigns it: ${await seen(officer)}`);
   await go(officer, `/customs/pack/?id=${id}`, 2200);
   await shot(officer, "rice-customs-pack");
-  ok(T(/milled rice/i).test(await main(officer)), "the officer opens the shared file before arrival (the importer sees the visit)");
-  const review = officer.getByRole("button", { name: T(/Mark reviewed|Review before arrival|Reviewed/) });
+  ok(/обрушенный рис|milled rice/i.test(await main(officer)), "the officer opens the shared file before arrival (the importer sees the visit)");
+  const review = officer.getByRole("button", { name: /Записать проверку до прибытия|Record the pre-arrival review/ });
   if (await review.count()) {
     await review.first().click(); await officer.waitForTimeout(1200);
     const rv = await until(col, (st) => !!F.fileOf(st, id)?.customs?.reviewed);
@@ -158,7 +148,7 @@ stage("rice", async (k) => {
   await go(pub, "/verify/", 1500);
   await pub.locator("main input").first().fill(f.bl); await pub.keyboard.press("Enter"); await pub.waitForTimeout(2500);
   // (who holds the title stays between the eBL's parties: the public lookup names who issued it)
-  ok(T(/Found on Sila[\s\S]*WCFF2609881[\s\S]*Westcoast Freight Forwarders/).test(await main(pub)) && !T(/held by/).test(await main(pub)), `anyone can look the eBL up by its number: who issued it, not who holds it (${(await main(pub)).match(/held by\s+[^\n]+/)?.[0] ?? "not found"})`);
+  ok(/(Найден[оа]? в Sila|Found on Sila)[\s\S]*WCFF2609881[\s\S]*Westcoast Freight Forwarders/.test(await main(pub)) && !T(/held by/).test(await main(pub)), `anyone can look the eBL up by its number: who issued it, not who holds it (${(await main(pub)).match(/held by\s+[^\n]+/)?.[0] ?? "not found"})`);
   await shot(pub, "rice-ebl-public");
   // paid by transfer: the supplier endorses the eBL to the importer
   await go(sp, `/request/?t=${supTok}`);

@@ -60,27 +60,31 @@ stage("desks", async (k) => {
   await F.onLink(sp, o.supTok, "Certificate of origin", await k.pdf("desks-origin-v1.pdf", cooSpec({ name: "TO ORDER", addr: ["Russia"] })),
     async (p) => { await p.fill("#e-number", "CCPIT-FS-26-40177"); if (await p.locator("#e-issuingBody").count()) await p.fill("#e-issuingBody", "CCPIT Foshan Sub-Council"); if (await p.locator("#e-issuedIn").count()) await p.selectOption("#e-issuedIn", "CN"); await F.originLines(f)(p); }, f.supplier.contact);
   await until(col, (st) => ["INV", "PL", "COO"].every((t) => F.item(st, id, t)?.doc));
-  await F.release(col, id, [/^Customs/]);
-  await until(brk, (st) => !!F.item(st, id, "COO")?.doc);
-  // the broker reads the certificate: it should name the consignee, as the credit asks
-  await go(brk, `/broker/file/?id=${id}#documents`, 2000);
-  const done = brk.getByRole("button", { name: T(/^Done/) });
-  if (await done.count()) { await done.first().click(); await brk.waitForTimeout(400); }
-  const back = brk.locator("li").filter({ hasText: T("Certificate of origin") }).getByRole("button", { name: T(/Return for correction|Send back/) });
+  // the importer reads the certificate before it goes on: it should name the consignee, as the credit asks. (The
+  // certificate only the credit calls for, the invoice stating the origin, goes to the bank alone: the broker and
+  // customs don't use it, engine.ts creditOnly; the bank examines it, UCP 600 Art. 14)
+  await go(col, `/trade/shipment/?id=${id}#documents`, 2000);
+  const doneLine = col.getByRole("button", { name: /^(Готово|Done)\s*\d+\s*(Показать|Show)/ });
+  if (await doneLine.count()) { await doneLine.first().click(); await col.waitForTimeout(300); }
+  const back = col.locator("li").filter({ hasText: T("Certificate of origin") }).getByRole("button", { name: T(/Return for correction|Send back/) });
   if (await back.count()) {
-    await back.first().click(); await brk.waitForTimeout(400);
-    await brk.locator("[role=dialog] textarea").fill("Сертификат выдан «по приказу»: по аккредитиву грузополучателем должна быть указана компания ООО «Простор Офисные Системы», Котляково, Россия.");
-    await brk.locator("[role=dialog]").getByRole("button", { name: T("Send back") }).click(); await brk.waitForTimeout(800);
+    await back.first().click(); await col.waitForTimeout(400);
+    await col.locator("[role=dialog] textarea").fill("Сертификат выдан «по приказу»: по аккредитиву грузополучателем должна быть указана компания ООО «Простор Офисные Системы», Котляково, Россия.");
+    await col.locator("[role=dialog]").getByRole("button", { name: T("Send back") }).click(); await col.waitForTimeout(800);
     const r = await until(col, (st) => F.item(st, id, "COO")?.state === "needs_correction");
-    ok(F.item(r, id, "COO")?.state === "needs_correction" && /consignee/.test(F.item(r, id, "COO")?.reason?.en ?? ""), "the broker sends the certificate of origin back, with the reason");
+    const why = F.item(r, id, "COO")?.reason;
+    ok(F.item(r, id, "COO")?.state === "needs_correction" && /грузополучател|consignee/.test(`${why?.ru ?? ""} ${why?.en ?? ""}`), "the importer sends the certificate of origin back, with the reason");
     await go(sp, `/request/?t=${o.supTok}`);
-    ok(T(/the credit asks for the consignee/).test(await main(sp)), "the supplier's link shows what to correct");
+    ok(/грузополучател|consignee/.test(await main(sp)), "the supplier's link shows what to correct");
     await F.onLink(sp, o.supTok, "Certificate of origin", await k.pdf("desks-origin-v2.pdf", cooSpec(C.PROSTOR)),
       async (p) => { await p.fill("#e-number", "CCPIT-FS-26-40177-R1"); if (await p.locator("#e-issuingBody").count()) await p.fill("#e-issuingBody", "CCPIT Foshan Sub-Council"); if (await p.locator("#e-issuedIn").count()) await p.selectOption("#e-issuedIn", "CN"); await F.originLines(f)(p); }, f.supplier.contact);
     const fixed = await until(col, (st) => F.item(st, id, "COO")?.state === "checked" && st.docs[F.item(st, id, "COO")?.doc]?.number === "CCPIT-FS-26-40177-R1");
-    ok(!!fixed && fixed.docs[F.item(fixed, id, "COO")?.doc]?.number === "CCPIT-FS-26-40177-R1", "the corrected certificate replaces it, checked; it reaches the importer first");
-    await F.release(col, id, [/^Customs/]);
-  } else ok(false, `the broker has no way to send the certificate back: ${await seen(brk)}`);
+    ok(!!fixed && fixed.docs[F.item(fixed, id, "COO")?.doc]?.number === "CCPIT-FS-26-40177-R1", "the corrected certificate replaces it, checked");
+  } else ok(false, `the importer has no way to send the certificate back: ${await seen(col)}`);
+  await F.release(col, id, [/^Customs/]);
+  // the broker works from what customs uses: the credit's own certificate isn't on its file
+  const brkSees = await k.state(brk);
+  ok(!F.item(brkSees, id, "COO"), "the certificate only the credit calls for goes to the bank, not to the broker");
 
   // ---------------------------------------------------------------- the house bill: issued on paper by the forwarder, uploaded from its link
   // (a paper bill is issued in the forwarder's own system and uploaded; to the order of the issuing bank under the
@@ -135,7 +139,7 @@ stage("desks", async (k) => {
   if (bm?.link) {
     await go(bk, bm.link, 2000);
     const bt = await main(bk);
-    ok(new RegExp(`:\\s+${T("Letter of credit", { exact: true }).source.slice(1, -1)}`, "i").test(bt) && T(/The seller \{part2\} \{countOf\}\{under\}, and their scans are here/).test(bt) && T(/Presented under the credit/).test(bt), `Банк ВТБ has the documents presented under its credit, on its link (${bt.split("\n").slice(0, 4).join(" / ")})`);
+    ok(new RegExp(`:\\s+${T("Letter of credit", { exact: true }).source.slice(1, -1)}`, "i").test(bt) && /(Продавец представил|The seller presented) .+(их сканы уже здесь|and their scans are here)/.test(bt) && T(/Presented under the credit/).test(bt), `Банк ВТБ has the documents presented under its credit, on its link (${bt.split("\n").slice(0, 4).join(" / ")})`);
     ok(!T(/Record the discrepancies|Waive the discrepancies/).test(bt), "the bank's examination stays in its own system: nothing to decide in Sila");
     await shot(bk, "desks-bank-documents");
   }

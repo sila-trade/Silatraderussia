@@ -117,7 +117,8 @@ stage("parties", async (k) => {
   await appoint(raw, C.PROSTOR.name);
   // the brokerage answers each in its requests: accepted, the appointment is in force and the client hears it
   await go(brk, "/broker/requests/", 1500);
-  ok(T(/Kolos/).test(await main(brk)) && T(/Prostor/).test(await main(brk)), "the broker's requests: both appointments to answer");
+  const asked = await main(brk);
+  ok([C.KOLOS.name, C.PROSTOR.name].every((n) => asked.includes(n)), "the broker's requests: both appointments to answer");
   await shot(brk, "broker-requests");
   for (let i = 0; i < 2; i++) { await brk.getByRole("button", { name: T(/^Accept$/) }).first().click(); await brk.waitForTimeout(1200); }
   const acc = await until(brk, (s) => [ctx.orgs.kolos, ctx.orgs.prostor].every((o) => s.mandates.some((m) => m.importer === o && m.broker === ctx.orgs.broker && m.state === "active")));
@@ -125,7 +126,8 @@ stage("parties", async (k) => {
   const heard = await until(san, (s) => s.notices.some((n) => /accepted your appointment/.test(n.title.en)));
   ok(heard.notices.some((n) => /accepted your appointment/.test(n.title.en)), "Kolos is told the broker accepted");
   await go(brk, "/broker/clients/", 1500);
-  ok([C.KOLOS.name, C.PROSTOR.name].every((n) => (async () => true)()) && T(/Kolos/).test(await main(brk)) && T(/Prostor/).test(await main(brk)), "the broker sees both clients");
+  const clients = await main(brk);
+  ok([C.KOLOS.name, C.PROSTOR.name].every((n) => clients.includes(n)), "the broker sees both clients");
   await shot(brk, "broker-clients");
 
   // ---------------------------------------------------------------- the broker invites a client, who registers from the invitation

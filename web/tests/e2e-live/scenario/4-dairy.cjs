@@ -63,8 +63,8 @@ stage("dairy", async (k) => {
   await col.getByRole("button", { name: T("Save the corrections") }).click(); await col.waitForTimeout(1200);
   const corrected = await until(col, (st) => F.fileOf(st, id)?.lines?.length === 2);
   const cs = F.fileOf(corrected, id);
-  ok(cs?.lines?.map((l) => l.hs).join() === f.lines.map((l) => l.hs).join() && /плавлен/i.test(cs?.goods?.en ?? "") && cs.events.some((e) => /^Details corrected: goods/.test(e.action.en)),
-    `the coordinator adds the cheese to the goods from the EAEU tariff (${cs?.goods?.en}); everyone on the file is told`);
+  ok(cs?.lines?.map((l) => l.hs).join() === f.lines.map((l) => l.hs).join() && /плавлен/i.test(cs?.goods?.ru ?? cs?.goods?.en ?? "") && cs.events.some((e) => /^Details corrected: goods/.test(e.action.en)),
+    `the coordinator adds the cheese to the goods from the EAEU tariff (${cs?.goods?.ru ?? cs?.goods?.en}); everyone on the file is told`);
   // the forwarder hasn't sent its CMR yet; the coordinator would remind it a day on (asked today, so not yet)
   await go(col, `/trade/shipment/?id=${id}#documents`, 2000);
   ok(T(/Asked today/).test(await main(col)) || !(await col.getByRole("button", { name: T("Remind") }).count()), "a party asked today isn't reminded the same day");
@@ -89,12 +89,14 @@ stage("dairy", async (k) => {
   // ---------------------------------------------------------------- the producer's documents and the carrier's CMR
   await F.onLink(sp, o.supTok, "Commercial invoice", await k.pdf("dairy-invoice.pdf", C.invoice(f, { number: f.invoiceNo, date: D.inv, payment: "Paid in advance by transfer, 3 October" })), F.invoiceFields(f, f.invoiceNo, D.inv, "RUB"), f.supplier.contact);
   await F.onLink(sp, o.supTok, "Packing list", await k.pdf("dairy-packing.pdf", C.packing(f, { number: "TSU/PL/2026/1187", date: D.inv })), F.packingFields(f, "TSU/PL/2026/1187", D.inv), f.supplier.contact);
-  const hc = C.certificate(f, { title: "Health certificate for food exports", number: "TOB-HC-26-55318", date: D.inv, issuer: "Ministry of Agriculture and Forestry of Türkiye", issuerColor: "#2b5d34",
+  const hc = C.certificate(f, { title: "Veterinary certificate for milk and dairy products", number: "TOB-HC-26-55318", date: D.inv, issuer: "Ministry of Agriculture and Forestry of Türkiye", issuerColor: "#2b5d34",
     lines: ["Kırklareli Provincial Directorate of Agriculture and Forestry"], text: `The dairy products listed, batches ${f.lines.map((l) => l.batch).join(" and ")}, were produced in an approved establishment (TR-39-K-0418), stored and transported under hygienic conditions, and are fit for human consumption. Verify with code TOB-55318-QK.`, extra: [["Latest production", f.lines[0].produced]] });
-  await F.onLink(sp, o.supTok, "Health certificate", await k.pdf("dairy-health.pdf", hc), async (p) => {
+  // (dairy is under veterinary control, Решение КТС № 317: the exporting country's veterinary certificate)
+  await F.onLink(sp, o.supTok, "Veterinary certificate", await k.pdf("dairy-health.pdf", hc), async (p) => {
     await F.certFields("TOB-HC-26-55318", "Ministry of Agriculture and Forestry of Türkiye", day(90), D.inv)(p);
     if (await p.locator("#e-verifyRef").count()) await p.fill("#e-verifyRef", "TOB-55318-QK");
     if (await p.locator("#e-produced").count()) await p.fill("#e-produced", f.lines[0].produced);
+    if (await p.locator("#e-establishment").count()) await p.fill("#e-establishment", "TR-39-K-0418");
     if (await p.locator("#c-batches").count()) await p.fill("#c-batches", f.lines.map((l) => l.batch).join(", "));
     if (await p.locator("#c-packages").count()) await p.fill("#c-packages", "2200");
   }, f.supplier.contact);
@@ -107,8 +109,19 @@ stage("dairy", async (k) => {
     for (const [sel, v] of [["#e-packages", "2200"], ["#e-grossKg", "26120"]]) if (await p.locator(sel).count()) await p.fill(sel, v);
     if (await p.locator("#e-consignee").count()) await p.locator("#e-consignee").selectOption({ label: C.KOLOS.name }).catch(() => {});
   }, f.forwarder.contact);
-  const sent = await until(col, (st) => ["INV", "PL", "HEALTH", "CMR"].every((t) => F.item(st, id, t)?.doc));
-  ok(["INV", "PL", "HEALTH", "CMR"].every((t) => F.item(sent, id, t)?.state === "checked"), `the producer's documents and the CMR are in (${["INV", "PL", "HEALTH", "CMR"].map((t) => `${t} ${F.item(sent, id, t)?.state}`).join(", ")})`);
+  const sent = await until(col, (st) => ["INV", "PL", "VET", "CMR"].every((t) => F.item(st, id, t)?.doc));
+  ok(["INV", "PL", "VET", "CMR"].every((t) => F.item(sent, id, t)?.state === "checked"), `the producer's documents and the CMR are in (${["INV", "PL", "VET", "CMR"].map((t) => `${t} ${F.item(sent, id, t)?.state}`).join(", ")})`);
+  // the original veterinary certificate goes with the truck (Решение КТС № 317: each consignment travels with the
+  // exporting country's certificate, shown at the border post): the producer records it sent with the truck
+  await go(sp, `/request/?t=${o.supTok}`, 1800);
+  const sendOrig = sp.getByRole("button", { name: /Отметить отправку|Record sending them/ });
+  if (await sendOrig.count()) {
+    if (await sp.locator("#orig-ref").count()) await sp.fill("#orig-ref", f.cmr);
+    await sendOrig.first().click(); await sp.waitForTimeout(800);
+    const orig = await until(col, (st) => !!F.fileOf(st, id)?.originalsSent || !!Object.keys(F.fileOf(st, id)?.originalsSentBy ?? {}).length);
+    const fo = F.fileOf(orig, id);
+    ok(!!fo?.originalsSent || !!Object.keys(fo?.originalsSentBy ?? {}).length, "the producer records the original veterinary certificate sent with the truck; the importer and its broker are told");
+  } else ok(false, `the producer's link offers no way to record the originals sent: ${await seen(sp)}`);
   const s1 = F.fileOf(sent, id);
   ok(!F.item(sent, id, "COO") && s1.lines?.every((l) => l.origin === "TR"), `the invoice states the goods' Turkish origin: no certificate of origin is asked, no preference claimed (${s1.lines?.map((l) => l.origin).join(", ")})`);
   await F.release(col, id, [/^Customs/]);

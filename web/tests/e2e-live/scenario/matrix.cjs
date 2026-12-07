@@ -642,7 +642,7 @@ function matrix(k) {
           g.asked = true; R.log(g, "asks the importer and its broker about the value, in words"); acted = true;
         }
       }
-      const review = p.getByRole("button", { name: T(/Mark reviewed|Review before arrival/) });
+      const review = p.getByRole("button", { name: /Записать проверку до прибытия|Record the pre-arrival review/ });
       if (await review.count()) { await review.first().click(); await p.waitForTimeout(800); await signIfAsked(p, g); R.log(g, "reviews the file before arrival, signed"); g.done = true; acted = true; }
     }
     return acted;
