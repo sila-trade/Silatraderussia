@@ -255,11 +255,12 @@ describe("box 44", () => {
     const contract = box44(st, file(ID)).find((x) => x.doc.type === "CONTRACT")!.doc;
     contract.unk = "26010001/1481/0000/2/1";
     expect(lines(ID)).toContain("CONTRACT: 03011 DA-MUM/26-0398 ОТ 25.09.2026 · УНК 26010001/1481/0000/2/1");
-    // (a kind the library's classifier holds no code for is listed all the same, said without one: never dropped)
-    expect(lines("SF-26-0389")).toEqual(expect.arrayContaining([expect.stringMatching(/^DOCONF: ЕАЭС N RU Д-TR\.РА01\.В\.58945\/26 ОТ 29\.09\.2026 · код вида документа: в справочнике Sila пока нет$/), expect.stringMatching(/^PHYTO: /), "CMR: 02015 TR-CMR-0098231 ОТ 30.09.2026"]));
+    // (the declaration of conformity by Решение Коллегии № 90's code; a kind the library's classifier holds no code for,
+    // the phytosanitary certificate here, is listed all the same, said without one: never dropped)
+    expect(lines("SF-26-0389")).toEqual(expect.arrayContaining(["DOCONF: 01402 ЕАЭС N RU Д-TR.РА01.В.58945/26 ОТ 29.09.2026", expect.stringMatching(/^PHYTO: .* · код вида документа: в справочнике Sila пока нет$/), "CMR: 02015 TR-CMR-0098231 ОТ 30.09.2026"]));
     // the declaration data take the same documents and codes, the permits among them
     const extra = wcoDataset(st, file("SF-26-0389")).Declaration.AdditionalDocument;
-    expect(extra.map((d) => [d.ID, d.TypeCode])).toEqual(expect.arrayContaining([["TGS-26-11402", "04021"], ["ЕАЭС N RU Д-TR.РА01.В.58945/26", undefined]]));
+    expect(extra.map((d) => [d.ID, d.TypeCode])).toEqual(expect.arrayContaining([["TGS-26-11402", "04021"], ["ЕАЭС N RU Д-TR.РА01.В.58945/26", "01402"]]));
     // (the presentation sign after the code, once its source is in: a fixture sign here, the real one needs the Порядок's current text)
     expect(box44(st, file(ID), () => "1")[0].line.ru).toBe("04021/1 MSE/EX/26/0457 ОТ 25.09.2026");
     // (the data are a placeholder, for reference: never said to be what a customs system takes in, DT-03)

@@ -245,15 +245,20 @@ const NOT_IN_BOX44: DocType[] = ["DO", "PRE", "LC", "MANDATE", "DECL", "CHECKREP
 /**
  * Each kind of document's code in the classifier of the kinds of documents used for customs purposes (Решение КТС
  * № 378, прил. 8), as Sila's law library holds it (web/public/law/cu-378-2010.json: the consolidated text with Решения
- * 441, 719, 858, 906 and Решение Коллегии № 9). A kind that text gives no code, or one only for another member state
- * (the veterinary and phytosanitary papers, "для Республики Казахстан"), has none: box 44 says so, never a guess. The
- * conformity documents' 01191 is left out: the classifier's edition of 21.09.2026 replaced it, and the library doesn't
- * hold that edition yet (DOP-01: needs source), nor the packing list's or the customs representative contract's codes.
+ * 441, 719, 858, 906 and Решение Коллегии № 9, and the amending acts in web/public/law/amendments). A kind that text
+ * gives no code, or one only for another member state (the veterinary and phytosanitary papers, "для Республики
+ * Казахстан"), has none: box 44 says so, never a guess. The conformity documents' codes are Решение Коллегии ЕЭК от
+ * 27.07.2021 № 90's, which struck 01191 out: a certificate of conformity to a technical regulation 01401, a declaration
+ * 01402 (QA DOP-01, DT-08; Sila's numbers for both are the technical regulations' register's, «ЕАЭС RU С-…», «Д-…»). The
+ * type approval has none: the same paper is an approval of a vehicle's type (01405) or the safety certificate of one
+ * vehicle's design (01407), and Sila doesn't record which; nor the certificate of state registration (01411 is only the
+ * one a technical regulation requires, Sila's is the single sanitary requirements'), the packing list or the customs
+ * representative contract.
  */
 const DOC_KIND_CODE: Partial<Record<DocType, string>> = {
   INV: "04021", PROFORMA: "04021", CONTRACT: "03011", BL: "02011", EBL: "02011", HBL: "02011", FBL: "02011", SWB: "02012", CIM: "02013",
   CMR: "02015", AWB: "02017", HAWB: "02017", TIR: "02024", ATA: "02025", FREIGHT: "04031", INSCERT: "04111", INSPOL: "04111", REMIT: "04023",
-  ENTRYDECL: "09013", CITES: "01031",
+  ENTRYDECL: "09013", CITES: "01031", COC: "01401", DOCONF: "01402",
 };
 /** A certificate of origin's code by its form (the same classifier, section 6): form A, a declaration of origin, the CIS
  * form СТ-1 among the agreements' forms; any other certificate as "other documents confirming origin". */
