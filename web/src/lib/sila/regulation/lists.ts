@@ -50,6 +50,15 @@ export const KP_BAN = ["2701", "2702", "72", "73", "2601", "7108", "7112910000",
  * (9703). The code alone doesn't settle them.
  */
 export const KP_BAN_NAMED = ["2603", "74", "2604", "75", "261610", "7106", "2608", "79", "9703"] as const;
+/**
+ * Arms of every kind and their related materiel, which Russia's citizens may not buy from the DPRK, whatever their origin,
+ * nor carry on ships and aircraft under Russia's flag (Указ Президента РФ от 27.05.2007 № 665, п. 1 «б», which reaches the
+ * heavy arms and their spare parts of п. 1 «а»; Указ от 29.12.2016 № 729, п. 1 пп. 1, which extends it to all arms, small
+ * arms and light weapons included): arms and ammunition, their parts and accessories (group 93), tanks and other armoured
+ * fighting vehicles and their parts (8710), warships (8906 10). Combat aircraft and helicopters, and the items of the
+ * export-control lists (ПП РФ от 16.07.2022 № 1284–1288) the decree also names, have no code of their own.
+ */
+export const KP_ARMS = ["93", "8710", "890610"] as const;
 /** Live animals and fish: the veterinary import permit (Положение, утв. Решением КТС № 317, п. 6.1). */
 export const LIVE_ANIMALS = ["01", "0301"];
 /** Cat and dog food put up for retail sale: it comes in without an import permit (Решение КТС № 317, the Single

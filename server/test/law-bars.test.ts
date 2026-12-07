@@ -162,7 +162,7 @@ describe("the goods of Ukraine's origin or dispatch Government Decree 1716-83 ba
 });
 
 describe("the goods Russia's decrees bar buying from the DPRK, whatever their origin (QA RC-04)", () => {
-  it("bars coal of the DPRK's origin or dispatch by its code, never held; copper stands as a condition; seafood isn't barred", () => {
+  it("bars coal and arms of the DPRK's origin or dispatch by their code, never held; copper stands as a condition; seafood isn't barred", () => {
     const at = (codes: string[], country: string, from?: string) => COMMANDS.createShipment(st, importer, { mode: "sea", country, ...(from ? { from } : {}), post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "open", billKind: "swb", share: true, codes }) as string;
     // coal of the DPRK's origin, and of China's dispatched from the DPRK: barred, naming the decree
     for (const id of [at(["2701121000"], "KP"), at(["2701121000"], "CN", "KP")]) {
@@ -178,6 +178,12 @@ describe("the goods Russia's decrees bar buying from the DPRK, whatever their or
     expect(check(copper, "conditions")).toMatchObject({ state: "warn", detail: { ru: expect.stringMatching(/Указ Президента № 484/) } });
     // seafood: resolution 2371 has no decree of Russia's, so the DPRK's fish isn't barred here
     expect(check(at(["0303891010"], "KP"), "origin")?.detail.ru ?? "").not.toMatch(/Указ Президента № (729|484)/);
+    // a hunting rifle from the DPRK: arms of every kind, barred by Decree 665 п. 1 «б» as Decree 729 extends it; from
+    // China, no bar
+    const rifle = check(at(["9303201000"], "KP"), "origin")!;
+    expect([rifle.state, plainError(rifle)]).toEqual(["fail", false]);
+    expect(rifle.detail.ru).toMatch(/Указ Президента № 665/);
+    expect(check(at(["9303201000"], "CN"), "origin")?.detail.ru ?? "").not.toMatch(/Указ Президента № 665/);
   });
 });
 

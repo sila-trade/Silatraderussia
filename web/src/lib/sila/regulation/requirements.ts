@@ -2,7 +2,7 @@ import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
 import { type DocType, type Goods, type Milestone, type Mode, PURPOSES, type Purpose, type RuleOwner } from "../types";
-import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, KP_BAN, KP_BAN_NAMED, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
+import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, KP_ARMS, KP_BAN, KP_BAN_NAMED, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
@@ -200,6 +200,12 @@ export const REQUIREMENTS: Requirement[] = [
     "before-import", [...cite("ru-uk-729-2016"), ...cite("ru-uk-484-2017")], "text", { unmet: { what: ru("Not admitted", "Не допускается к ввозу"), cite: cite("ru-uk-729-2016") },
       onList: ru("The decree's exceptions (coal of another origin moved through the DPRK only for export from the port of Rajin; iron and iron ore bought only for the livelihood of the DPRK's citizens, unrelated to its nuclear or missile programmes) are customs' to apply",
         "Исключения указа (уголь иного происхождения, перемещаемый через КНДР исключительно для экспорта из порта Раджин; железо и железная руда, закупаемые исключительно для обеспечения средств к существованию граждан КНДР и не связанные с ее ядерной и ракетной программами) применяет таможня") }),
+  R("kp-arms", "ru-president", { all: [{ hs: KP_ARMS }, { any: [{ country: ["KP"] }, { dispatched: ["KP"] }] }] }, "prohibition",
+    ru("Arms of every kind and their related materiel (arms and ammunition, tanks and armoured fighting vehicles, warships, their parts) from the DPRK, whatever their origin, may not be bought by Russia's citizens, nor carried on ships and aircraft under Russia's flag",
+      "Все виды оружия и связанные с ним материальные средства (оружие и боеприпасы, танки и боевые бронированные машины, военные корабли, их части) из КНДР независимо от страны их происхождения не приобретаются гражданами Российской Федерации и не перевозятся морскими и воздушными судами под флагом Российской Федерации"),
+    "before-import", [...cite("ru-uk-665-2007"), ...cite("ru-uk-729-2016")], "text", { unmet: { what: ru("Not admitted", "Не допускается к ввозу"), cite: cite("ru-uk-665-2007") },
+      onList: ru("Combat aircraft and helicopters, and the items of the export-control lists (Government Decrees No. 1284–1288 of 16 July 2022) the decree also bars, have no code of their own: whether the goods are among them, customs decides",
+        "Боевые самолеты и вертолеты, а также предметы списков экспортного контроля (постановления Правительства РФ от 16.07.2022 № 1284–1288), которые указ также запрещает, своего кода не имеют: относятся ли товары к ним, решает таможня") }),
   R("kp-ban-named", "ru-president", { all: [{ hs: KP_BAN_NAMED }, { any: [{ country: ["KP"] }, { dispatched: ["KP"] }] }] }, "prohibition",
     ru("Copper, nickel, silver and zinc, and statues, from the DPRK, whatever their origin, may not be bought by Russia's citizens and companies",
       "Медь, никель, серебро и цинк, а также памятники из КНДР независимо от страны их происхождения не приобретаются гражданами и организациями Российской Федерации"),
