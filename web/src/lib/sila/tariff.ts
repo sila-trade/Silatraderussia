@@ -38,6 +38,12 @@ export type TariffData = {
   /** the lines the EAEU's tariff preferences cover (scripts/tariff/ru/preferences.py): "D" on the list for developing
    * countries, "L" on the one for the least developed, lower case where the list names the line's heading only in part ("из") */
   pref?: Record<string, string>;
+  /** each line's notes of the ЕТТ (Примечания к ЕТТ ЕАЭС) by their numbers; the rate the line prints, where a note may set
+   * another on some days; and each note's rates with the days they apply, ISO, "" where open (scripts/tariff/ru/
+   * build_ru_tariff.py; ettRateOn, QA RF-02) */
+  ett?: Record<string, string[]>;
+  ettBase?: Record<string, [rate: number | null, note: string]>;
+  ettRates?: Record<string, [rate: number, note: string, from: string, to: string][]>;
   /** rate: duty in percent, null for a specific duty (in note); decree: index into decrees, or -1 */
   lines: [code: string, en: string, alt: string, rate: number | null, unit: number, agencies: number[], prohibited: number[], note: string, decree: number][];
   /** the rows of the Commission's conformity lists (scripts/tariff/ru/conformity_marks.py): [regulation, item, the products
@@ -96,6 +102,8 @@ export type ListedRow = { key: string; reg: string; item?: number; name: string;
 /** One line of the ТН ВЭД. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
 export type TnvedLine = {
   code: string; desc: Bi; heading: Bi; sub?: string; group?: string; rate: number | null; note: string; unit: Bi;
+  /** the last day of the rate in force today, where a note of the ЕТТ sets it until then (ettRateOn) */
+  until?: string;
   /** the EAEU tariff's whole description, where the line's own name says little */
   full?: Bi;
   /** a line taken from the EAEU tariff: the Russian line whose agencies and marks it carries until the FCS's own is read */
@@ -169,20 +177,44 @@ export function setTariff(d: TariffData) {
 }
 /** The whole tariff is loaded: a code it doesn't have is not a line. */
 export const tariffReady = () => !!full;
+/** The day the tariff Sila reads was read from the Commission's files (its `source.asOf`), for the sheet beside the duty (QA RF-09). */
+export const tariffAsOf = (): string | undefined => full?.d.source.asOf;
 export const subscribeTariff = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const tariffVersion = () => version;
 
 /** A name as the tariff gives it: ТН ВЭД ЕАЭС is in Russian, its headings in English too, as the Harmonized System
  * gives them (scripts/tariff/ru/hs_english.py); a name with no English reads the same words in each slot. */
 const said = (d: TariffData, x: [string, string] | string[]): Bi => (d.source.lang === "ru" ? { en: x[1] || x[0], ru: x[0] } : { en: x[0] });
+/**
+ * The ЕТТ's rate on a line on a day: a note's where one of the line's notes sets one in force that day (the notes' rates
+ * with their days, ettRates), else the line's own as the tariff prints it (ettBase); a line no note touches, as stored.
+ * Never the rate of the day the tariff was read: a rate the notes set until 31 December 2026 isn't applied in January,
+ * nor one they set from a later day before it (QA RF-02). `until`: the last day of a note's rate in force.
+ */
+const ettOn = (d: TariffData, code: string, stored: [number | null, string], day: string): { rate: number | null; note: string; until?: string } => {
+  const base = d.ettBase?.[code];
+  if (!base) return { rate: stored[0], note: stored[1] };
+  let at: { rate: number | null; note: string; until?: string } = { rate: base[0], note: base[1] };
+  // (the notes' clauses in their order, the last in force winning, as the build reads them: notes_ett.py rate_on)
+  for (const n of d.ett?.[code] ?? []) for (const [rate, note, from, to] of d.ettRates?.[n] ?? [])
+    if ((!from || from <= day) && (!to || to >= day)) at = { rate, note, ...(to ? { until: to } : {}) };
+  return at;
+};
+/** The ЕТТ's rate on a code on a day (ettOn): undefined where the tariff doesn't hold the code. */
+export function ettRateOn(hs: string, day: string): { rate: number | null; note: string; until?: string } | undefined {
+  const src = full ?? core, i = src.index.get(digits(hs));
+  return i === undefined ? undefined : ettOn(src.d, src.d.lines[i][0], [src.d.lines[i][3], src.d.lines[i][7]], day);
+}
 const lineAt = ({ d }: Source, i: number): TnvedLine => {
-  const [code, en, , rate, unit, agencies, prohibited, note, decree] = d.lines[i];
+  const [code, en, , stored, unit, agencies, prohibited, storedNote, decree] = d.lines[i];
+  // (the rate in force today: ettOn)
+  const { rate, note, until } = ettOn(d, code, [stored, storedNote], homeDay(clock()));
   const h = d.headings[code.slice(0, 4)] ?? ["", ""];
   const u = d.units[unit] ?? ["", ""];
   const full = d.names?.[code];
   // (a unit of the ЕТТ: [the key the quantity rules read, its Russian name])
   const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ru: u[1] || u[0] } : { en: u[0] };
-  return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
+  return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, ...(until ? { until } : {}), unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
     ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}),
     ...(d.conformityOf?.[code] && d.conformityRows ? { listed: rowsOf(d.conformityRows, d.conformityOf[code]) } : {}),
     ...ftaMarks(d, code, rate, note, d.pref?.[code]) };
@@ -1213,7 +1245,9 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
   // or none known, the ЕТТ's, on its certificate of origin (catalog O-COO-2240); the decree's rate without it, which the
   // line says (`national`)
   const nat = t ? nationalRate(t.code, l.origin, day) : undefined;
-  const ett = t ? (nat?.covered ? at(nat.row.rate, nat.row.note) : at(t.rate, t.note)) : undefined;
+  // (the ЕТТ's rate on the day, never the one of the day the tariff was read: ettRateOn, QA RF-02)
+  const onDay = t ? ettRateOn(t.code, day) ?? t : undefined;
+  const ett = t ? (nat?.covered ? at(nat.row.rate, nat.row.note) : at(onDay!.rate, onDay!.note)) : undefined;
   // a free trade agreement with the country the goods are of, on the day (the decision on its rates, ftaOn): its rate
   // on the line, a discount off the ЕТТ's taking as much off its specific part; the ЕТТ's where that comes to less duty
   // (each decision's point 2)
@@ -1244,7 +1278,9 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
   const ad = who ? antiDumping(l.hs, l.origin, who.names, who.day) : undefined;
   const rate = own?.rate === null || own?.rate === undefined ? 0 : Math.round(own.rate * part * 100) / 100;
   return {
-    tariff: t, pref, fta, free, rate, note: own?.note ?? "", exempt: exempt && !free, specific: own?.spec, open: own?.open, minimumOpen: own?.minimumOpen, qty: own?.qty,
+    tariff: t, pref, fta, free, rate, note: own?.note ?? "", exempt: exempt && !free,
+    /** the last day of the ЕТТ's rate on the day, where a note sets it until then */
+    ...(!nat?.covered && onDay?.until ? { until: onDay.until } : {}), specific: own?.spec, open: own?.open, minimumOpen: own?.minimumOpen, qty: own?.qty,
     agencies: agencyNames(t?.agencies ?? []), prohibited: t ? barredBy(t) : [], antiDumping: ad,
     /** Russia's own rate where the decree's list holds the line: applied (`covered`), or the one owed without a
      * certificate of origin */

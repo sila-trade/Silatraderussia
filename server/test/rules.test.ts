@@ -162,7 +162,7 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
     expect(signalsOf(st, s).find((x) => x.key === "check-origin")).toMatchObject({ level: "high", stake: expect.any(Number) });
     // the declaration sheet says the duty without the preference, as the file does
     const row = sheetRows(st, s, st.orgs[s.broker ?? "tpartner"], { L: (x: { en: string }) => x.en, tx: (en: string) => en, lang: "en" }).find((r) => r.k === "Duty, Sila's estimate");
-    expect(row?.v).toMatch(/^About RUB\s.+: the tariff preference isn't borne out$/);
+    expect(row?.v).toMatch(/^About RUB\s.+: the tariff preference isn't borne out \(EAEU Common Customs Tariff as of .+\)$/);
   });
 
   it("the exporter's declaration of origin will do for a consignment of up to EUR 5,000, not above", () => {

@@ -127,7 +127,8 @@ export async function checkSources(pool: Pool, ctx: RegulationCtx, log: Log, for
   const changed: string[] = [], failed: string[] = [], first: string[] = [];
   for (const s of ctx.sources) {
     const was = rows.get(s.id);
-    if (ctx.waiting?.has(s.id) || (!force && !due(was, ctx.everyHours))) continue;
+    // (a source read more often than the usual interval: its own, the shorter, QA RF-09)
+    if (ctx.waiting?.has(s.id) || (!force && !due(was, Math.min(s.everyHours ?? ctx.everyHours, ctx.everyHours)))) continue;
     const url = ctx.urlOf(s);
     try {
       const read = s.kind === "pravo" && s.api && url === s.url ? s.api : url;

@@ -142,6 +142,24 @@ describe("the checks on a file's documents", () => {
     expect(c()!.detail.ru).toBe("У контракта есть УНК 26030001/1481/0000/2/1: он указывается в графе 44 ДТ вместе с контрактом");
   });
 
+  // (sugar's code turns on the day: flagged with the day's code, never held, QA RF-10)
+  it("a sugar line declared under another period's or band's code is flagged with the code of the day", () => {
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["1701131011"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = () => runChecks(st, s()).find((x) => x.key === "sugar");
+    s().eta = "2026-12-10T08:00:00.000Z";
+    expect(c()).toMatchObject({ state: "warn", docs: [] });
+    expect(c()!.detail.ru).toBe("1701 13 101 1: при ввозе 10 дек. 2026 г. код — 1701 13 103 5 (ввоз с 1 августа по 31 декабря, среднемесячная цена сахара-сырца на Нью-Йоркской бирже за октябрь 2026 г. по данным ЕЭК — 445,74 долл. США за 1 т)");
+    s().lines[0].hs = "1701131035";
+    expect(c()).toMatchObject({ state: "pass" });
+    // February 2027: the period's subheading is known, the band waits for December's price
+    s().eta = "2027-02-10T08:00:00.000Z";
+    expect(c()).toMatchObject({ state: "warn" });
+    s().lines[0].hs = "1701131012";
+    expect(c()).toMatchObject({ state: "pending" });
+    expect(c()!.detail.ru).toMatch(/^Среднемесячную цену сахара-сырца за декабрь 2026 г\. ЕЭК публикует до 15-го числа/);
+  });
+
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
     // opened from the EAEU tariff: a fungicide; the supplier's invoice prints an insecticide's code
     const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;

@@ -60,7 +60,9 @@ export function lineCard(r: LineReference) {
       value: line.rate === null ? specificDutyWords(line.note)
         : line.note ? fragment(msg("libraryPage.rateWithNote", { rate: { n: line.rate }, note: { code: line.note } }))
         : fragment(msg("libraryPage.lineCard.1", { rate: { n: line.rate } })),
-      note: line.pref ? prefNote(line.pref) : undefined,
+      // (a rate a note to the ЕТТ sets until a day says so: the duty estimate takes the rate of the declaration's day, QA RF-02)
+      note: line.until || line.pref ? listBi([line.until ? renderBi(msg("libraryPage.rateUntil", { date: { date: line.until } })) : undefined,
+        line.pref ? prefNote(line.pref) : undefined].filter((x): x is Bi => !!x), { and: false }) : undefined,
     },
     released: { label: b("Released by", "Выпуск разрешает"), value: r.agencies.length ? listBi(r.agencies, { and: false }) : b("Customs alone", "Только таможня"), conformity: r.conformity },
     unit: { label: b("Unit", "Единица"), value: line.unit },

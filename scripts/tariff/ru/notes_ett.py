@@ -64,7 +64,9 @@ def rate_on(text, today, home_ru=True):
 if __name__ == "__main__":
     n = notes_pdf(sys.argv[1])
     today = datetime.date.fromisoformat(sys.argv[2])
-    res = {k: {"text": v, "rate": rate_on(v, today), "read": clauses(v) is not None} for k, v in n.items()}
+    # (and each note's clauses with their days, so the rate is the one in force on the day the goods are declared, not
+    # this day's: build_ru_tariff.py ettRates, tariff.ts ettRateOn; QA RF-02)
+    res = {k: {"text": v, "rate": rate_on(v, today), "read": clauses(v) is not None, "clauses": clauses(v)} for k, v in n.items()}
     json.dump(res, open(sys.argv[3], "w"), ensure_ascii=False, indent=0)
     live = {k: v["rate"] for k, v in res.items() if v["rate"] is not None and v["rate"][1]}
     print(len(res), "notes;", sum(1 for v in res.values() if not v["read"]), "unread;", len(live), "set a rate today:", live)

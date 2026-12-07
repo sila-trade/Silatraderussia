@@ -25,6 +25,8 @@ import { PERIODS } from "./periods";
 import { VET_POSTS } from "./desk";
 import { LIVE_ANIMALS, ROAD_VEHICLES, UNFRIENDLY_COUNTRIES, VEHICLES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
+import { sugarCodeOn } from "./regulation/sugar";
+import { registeredDay } from "./declared";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
 import { offChecklist } from "./rows";
@@ -1658,7 +1660,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", listed: "listed", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", listed: "listed", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1764,6 +1766,30 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         // (a file line to correct sends nothing back: the classification is the file's)
         docs: fileBad.length || bar ? [] : [inv.id],
         ...(bar ? { bars: b("Only a corrected code lifts it, where the goods are in fact others.", "Снять это замечание может только исправленный код, если товары на самом деле другие.") } : {}) });
+    }
+  }
+  // 2a. sugar whose code turns on the day: the period of the year it is imported in and, for cane and flavoured sugar, the
+  //     band of the Commission's average price of raw sugar for the month before last (regulation/sugar.ts). A line
+  //     declared under another code is flagged with the code of the day, never held: the classification is the
+  //     declarant's (QA RF-10)
+  {
+    const day = registeredDay(s) ?? declaredOn(s);
+    // (the file's lines, the codes it was opened with among them: the code is the file's from the start)
+    const sugar = s.lines.map((l) => ({ hs: l.hs, on: sugarCodeOn(l.hs, day) })).filter((x) => !!x.on);
+    if (sugar.length) {
+      const c = (x: string) => dotted(x);
+      // (a month as the Commission names its price's, "октябрь 2026 г.")
+      const monthSaid = (ym: string) => msg("engine.sugar.month", { m: { key: `m${Number(ym.slice(5, 7))}` }, year: { code: ym.slice(0, 4) } });
+      const off = sugar.filter((x) => x.on!.code ? x.on!.code !== x.hs.replace(/\D/g, "") : !x.hs.replace(/\D/g, "").startsWith(x.on!.stem));
+      const priced = sugar.find((x) => x.on!.price !== undefined)?.on, waiting = sugar.find((x) => x.on!.month && x.on!.price === undefined)?.on;
+      const detail = off.length
+        ? listBi(off.map((x) => renderBi(x.on!.code
+          ? msg(x.on!.price !== undefined ? "engine.sugar.offPriced" : "engine.sugar.off", { hs: { code: c(x.hs) }, day: { date: day }, code: { code: c(x.on!.code) }, period: { text: x.on!.period },
+            ...(x.on!.price !== undefined ? { month: { msg: monthSaid(x.on!.month!) }, price: { n: x.on!.price } } : {}) })
+          : msg("engine.sugar.offPeriod", { hs: { code: c(x.hs) }, day: { date: day }, code: { code: c(x.on!.stem) }, period: { text: x.on!.period } }))), { and: false })
+        : waiting ? renderBi(msg("engine.sugar.waiting", { month: { msg: monthSaid(waiting.month!) } }))
+        : renderBi(priced ? msg("engine.sugar.pass", { day: { date: day }, month: { msg: monthSaid(priced.month!) }, price: { n: priced.price! } }) : msg("engine.sugar.passPeriod", { day: { date: day } }));
+      checks.push({ key: CHECK.sugar, label: b("Sugar's code is the day's", "Код сахара соответствует дню ввоза"), state: off.length ? "warn" : waiting ? "pending" : "pass", docs: [], detail });
     }
   }
   // 2b. what the law bars on these goods beyond the tariff's own marks: a vehicle's age, from the invoice's year of

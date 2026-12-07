@@ -36,6 +36,9 @@ export type Source = {
   /** a page's file links that count with its text, by their address: a list the publisher republishes in a new
    * wording under a new file's name changes the page by that name alone */
   files?: RegExp;
+  /** read this often, in hours, where it must be sooner than the watcher's usual interval: a page whose new file changes
+   * a rate from the day it is published */
+  everyHours?: number;
 };
 
 // (the Commission's page of each free trade agreement's rates: the decision, its list in its latest wording, the file's
@@ -76,6 +79,32 @@ const BASE: Source[] = [
     title: { en: "The single list of goods under bans or restrictions", ru: "Единый перечень товаров, к которым применяются запреты или ограничения" },
     url: "https://eec.eaeunion.org/comission/department/catr/nontariff/",
     rules: ["ntm-bans", "licence-minpromtorg", "encryption", "radio", "weapons", "cites"],
+  },
+  // (the ЕТТ ЕАЭС as the Commission publishes it: the decisions amending it, its chapters' and its notes' files by their
+  // names, which carry each one's date; a new file is a new wording of the tariff, rebuilt with scripts/tariff/ru/build.sh
+  // and imported as a version of its own. Read daily, as a rate changes from the day an act sets: QA RF-09)
+  {
+    id: "eec-ett",
+    publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" },
+    title: { en: "The EAEU Common Customs Tariff: its chapters and notes", ru: "Единый таможенный тариф ЕАЭС: группы и примечания" },
+    url: "https://eec.eaeunion.org/comission/department/catr/ett/",
+    rules: ["B-INV", "O-COO"],
+    from: /^от 14 сентября 2021 г\. № 80$/, until: /^Министерство экономики Республики Армения/,
+    files: /\/catr\/ett\/.*\.pdf$/i,
+    everyHours: 24,
+  },
+  // (the Commission's average monthly price of raw sugar on the New York exchange, a file a month by the 15th: it picks the
+  // code, and so the duty, of cane and flavoured sugar the month after. A new month's file is read into
+  // regulation/sugar-prices.ts with scripts/tariff/ru/sugar_prices.py: QA RF-10)
+  {
+    id: "eec-sugar-prices",
+    publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" },
+    title: { en: "Average monthly price of raw sugar on the New York exchange", ru: "Среднемесячная цена на сахар-сырец на Нью-Йоркской товарно-сырьевой бирже" },
+    url: "https://eec.eaeunion.org/comission/department/catr/monitoring/monitoring_sugar.php",
+    rules: ["B-INV"],
+    from: /^Мониторинг цен на сахар-сырец на Нью-Йоркской товарно-сырьевой бирже$/, until: /^Министерство экономики Республики Армения/,
+    files: /\/upload\/.*\.pdf$/i,
+    everyHours: 24,
   },
   {
     id: "eec-technical-regulations",

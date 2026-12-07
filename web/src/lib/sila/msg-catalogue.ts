@@ -2228,6 +2228,7 @@ export const MESSAGES = {
   "procedure.noRate": { en: "The Bank of Russia's rate for {currencies} isn't loaded, so the declaration states no customs value or payments", ru: "Курс Банка России для {currencies} не загружен: в декларации нет таможенной стоимости и платежей", p: { currencies: "text" }, note: "Signing waits for the rate (ТК ЕАЭС ст. 38 п. 8, ст. 52 п. 6; DT-10)." },
   "procedure.arrivesLate": { en: "The goods arrive on {eta}, more than {days} days after a declaration registered today: customs refuses their release where, within {days} calendar days from the day after its registration, they aren't placed in the customs control zone it names (ТК ЕАЭС ст. 114 п. 6). File it from {from}", ru: "Товары прибывают {eta} — позже чем через {days} дней после регистрации декларации, поданной сегодня: таможня отказывает в выпуске, если в течение {days} календарных дней со дня, следующего за днем регистрации, товары не размещены в зоне таможенного контроля (ТК ЕАЭС ст. 114 п. 6). Подавайте ее не ранее {from}", p: { eta: "date", days: "n", from: "date" }, note: "A flag on approving and filing a declaration before arrival (QA WL-06)." },
   "procedure.releaseBeforeRegistration": { en: "Customs releases the goods once the declaration is registered, on {on}: give a day from then", ru: "Таможня выпускает товары после регистрации декларации ({on}): укажите дату не ранее этой", p: { on: "date" }, note: "QA WL-01: the day of the release against the registration date in the ДТ number." },
+  "filing.tariffAsOf": { en: "EAEU Common Customs Tariff as of {date}", ru: "ЕТТ ЕАЭС на {date}", p: { date: "date" }, note: "Beside the duty on the declaration sheet: the day of the tariff Sila worked it out on (QA RF-09)." },
   "filing.rateEstimate": { en: "an estimate: customs converts at the rate on the day it registers the declaration", ru: "оценка: таможня пересчитает по курсу на день регистрации ДТ", note: "Beside the rate on the declaration sheet, until the rate is the registration day's (ТК ЕАЭС ст. 38 п. 8, ст. 52 п. 6; RF-05)." },
   "filing.noMethod": { en: "Not chosen: the goods weren't sold, so not the transaction value (method 1)", ru: "Не выбран: товары не проданы, метод 1 (по стоимости сделки) не применяется" },
   "filing.valueByInvoice": { en: "the invoice's figure, not a transaction value: the declaration of customs value (ДТС-2) sets out the value by the method chosen", ru: "по сумме инвойса, а не по стоимости сделки: таможенную стоимость по выбранному методу обосновывает ДТС-2" },
@@ -2466,6 +2467,37 @@ export const MESSAGES = {
   "engine.hs.digits": { en: "{hs} ({count})", ru: "{hs} ({count})", p: { hs: "code", count: "msg" } },
   "engine.hs.short": { en: "{codes} on the invoice: the file declares its own 10-digit line of the EAEU tariff", ru: "{codes} в инвойсе: в досье заявляется собственный 10-значный код ТН ВЭД ЕАЭС", p: { codes: "list" } },
   "engine.hs.unknown": { en: "{codes} on the invoice {one, select, yes {isn't a line} other {aren't lines}} of the EAEU tariff: the file declares its own", ru: "{codes} в инвойсе {one, select, yes {не является кодом} other {не являются кодами}} ТН ВЭД ЕАЭС: в досье заявляется собственный код", p: { codes: "list", one: "key" } },
+  "engine.sugar.month": {
+    en: "{m, select, m1 {January} m2 {February} m3 {March} m4 {April} m5 {May} m6 {June} m7 {July} m8 {August} m9 {September} m10 {October} m11 {November} other {December}} {year}",
+    ru: "{m, select, m1 {январь} m2 {февраль} m3 {март} m4 {апрель} m5 {май} m6 {июнь} m7 {июль} m8 {август} m9 {сентябрь} m10 {октябрь} m11 {ноябрь} other {декабрь}} {year} г.",
+    p: { m: "key", year: "code" }, note: "The month of the Commission's average price of raw sugar (regulation/sugar.ts).",
+  },
+  "engine.sugar.offPriced": {
+    en: "{hs}: imported on {day}, the code is {code} (imported {period}, at the Commission's average price of raw sugar for {month}, {price} US dollars a tonne)",
+    ru: "{hs}: при ввозе {day} код — {code} (ввоз {period}, среднемесячная цена сахара-сырца на Нью-Йоркской бирже за {month} по данным ЕЭК — {price} долл. США за 1 т)",
+    p: { hs: "code", day: "date", code: "code", period: "text", month: "msg", price: "n" },
+  },
+  "engine.sugar.off": {
+    en: "{hs}: imported on {day}, the code is {code} (imported {period})", ru: "{hs}: при ввозе {day} код — {code} (ввоз {period})",
+    p: { hs: "code", day: "date", code: "code", period: "text" },
+  },
+  "engine.sugar.offPeriod": {
+    en: "{hs}: imported on {day}, the code is under {code} (imported {period})", ru: "{hs}: при ввозе {day} код относится к подсубпозиции {code} (ввоз {period})",
+    p: { hs: "code", day: "date", code: "code", period: "text" },
+  },
+  "engine.sugar.waiting": {
+    en: "The Commission publishes the average price of raw sugar for {month} by the 15th of the month after it: the band in the code is checked then",
+    ru: "Среднемесячную цену сахара-сырца за {month} ЕЭК публикует до 15-го числа следующего месяца: ценовой диапазон в коде будет проверен после этого",
+    p: { month: "msg" },
+  },
+  "engine.sugar.pass": {
+    en: "The codes are the ones for import on {day}, at the Commission's average price of raw sugar for {month}, {price} US dollars a tonne",
+    ru: "Коды соответствуют ввозу {day} и среднемесячной цене сахара-сырца за {month} по данным ЕЭК — {price} долл. США за 1 т",
+    p: { day: "date", month: "msg", price: "n" },
+  },
+  "engine.sugar.passPeriod": {
+    en: "The codes are the ones for import on {day}", ru: "Коды соответствуют ввозу {day}", p: { day: "date" },
+  },
   "engine.hs.banned": { en: "{codes}: import prohibited ({by})", ru: "{codes}: ввоз запрещен ({by})", p: { codes: "list", by: "list" } },
   "engine.credit.drawn": { en: "the invoice is {total}, while {drawn} of the credit's {credit}{tol, select, none {} other { (±{tol}%)}} is drawn on {on}, leaving {left}", ru: "сумма инвойса {total}, а из суммы аккредитива {credit}{tol, select, none {} other { (±{tol}%)}} уже использовано {drawn} (досье {on}), остаток {left}", p: { total: "money", drawn: "money", credit: "money", tol: "code", on: "code", left: "money" } },
   "engine.credit.over": { en: "the invoice is {total}, but the credit is for {credit}{tol, select, none {} other { (±{tol}%)}}", ru: "сумма инвойса {total}, а аккредитив открыт на {credit}{tol, select, none {} other { (±{tol}%)}}", p: { total: "money", credit: "money", tol: "code" } },
@@ -3107,6 +3139,7 @@ export const MESSAGES = {
   "libraryPage.requirementRow.3": { en: "Applies where it is on {onList}", ru: "Применяется, если товар включен в перечень: {onList}", p: { onList: "text" }, moved: true },
   "libraryPage.lineCard.1": { en: "{rate}% of the customs value", ru: "{rate} % таможенной стоимости", p: { rate: "n" }, moved: true },
   "libraryPage.rateWithNote": { en: "{rate}% of the customs value, {note}", ru: "{rate} % таможенной стоимости, {note}", p: { rate: "n", note: "code" } },
+  "libraryPage.rateUntil": { en: "Set by a note to the EAEU Common Customs Tariff until {date}", ru: "Ставка установлена примечанием к ЕТТ ЕАЭС и действует по {date}", p: { date: "date" } },
   "libraryPage.lineCard.2": { en: "{fmtDate}; {only}", ru: "{fmtDate}; {only}", p: { fmtDate: "text", only: "text" }, moved: true },
 
   // ---------------------------------------------------------------- platform-words.ts, more as it says each

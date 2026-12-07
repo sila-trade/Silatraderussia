@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { dutyEstimate, dutyLine, lineOf, setRates, specificOf, specificQty } from "@core/tariff";
+import { dutyEstimate, dutyLine, ettRateOn, lineOf, setRates, specificOf, specificQty } from "@core/tariff";
 import type { Line } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { readFileSync } from "node:fs";
 import { nationalRate, nationalSaid } from "@core/regulation/national";
 import { meets } from "@core/regulation/trigger";
+import { sugarCodeOn, sugarPriceMonth } from "@core/regulation/sugar";
 
 // The duty Sila estimates on a goods line, as the ЕТТ ЕАЭС sets it: the ad valorem rate on the customs value, the specific
 // duty on the goods' quantity at the Bank of Russia's rate, or both as the ЕТТ combines them ("но не менее", "плюс",
@@ -76,6 +77,40 @@ describe("the ЕТТ's specific and combined duties", () => {
     if (!code) return;
     const full = dutyLine(line(code, { origin: "CN", netKg: 1000 }), RUB).rub, pref = dutyLine(line(code, { origin: "EG", netKg: 1000 }), RUB).rub;
     expect(pref).toBeCloseTo(full * 0.75, 2);
+  });
+});
+
+describe("the ЕТТ's rate on the declaration's day (QA RF-02)", () => {
+  it("takes a rate a note to the ЕТТ sets only on the days it sets it, and the line's own on every other", () => {
+    // sodium sulphides: 5% in the ЕТТ, 0% by its note 107С from 1 August 2025 to 31 December 2026
+    expect(ettRateOn("2830100000", "2026-12-15")).toEqual({ rate: 0, note: "", until: "2026-12-31" });
+    expect(ettRateOn("2830100000", "2027-01-15")).toEqual({ rate: 5, note: "" });
+    const on = (day: string) => dutyLine(line("2830100000", { value: 1_000_000 }), RUB, false, { names: [], day });
+    expect(on("2026-12-15")).toMatchObject({ rub: 0, until: "2026-12-31" });
+    expect(on("2027-01-15").rub).toBe(50_000);
+    // a line no note touches keeps the rate the tariff prints
+    expect(ettRateOn("8516500000", "2027-01-15")?.rate).toBe(lineOf("8516500000")?.rate);
+  });
+});
+
+describe("sugar's code on the day of import, by its period and the Commission's price (QA RF-10)", () => {
+  it("names the period's subheading, and the band of the average price for the month before last where the Commission has published it", () => {
+    // customs apply a month's price the month after next (Решение КТС № 131; ФТС, письмо от 25.12.2012 № 05-99/64181)
+    expect(sugarPriceMonth("2027-01-15")).toBe("2026-11");
+    expect(sugarPriceMonth("2026-02-01")).toBe("2025-12");
+    // cane sugar in December 2026: August–December, at October's 445,74 $/t, the top band (140 $ a tonne)
+    expect(sugarCodeOn("1701131011", "2026-12-10")).toMatchObject({ stem: "170113103", code: "1701131035", month: "2026-10", price: 445.74 });
+    expect(lineOf("1701131035")?.note).toMatch(/^140 долларов/);
+    // May 2026, at March's 326,20 $/t: the May–July bands, the second (up to 326,28), 248 $ a tonne
+    expect(sugarCodeOn("1701149021", "2026-05-20")).toMatchObject({ code: "1701149022", price: 326.2 });
+    // flavoured sugar, January–April, at the price of November 2025 (321,78 $/t): the second band
+    expect(sugarCodeOn("1701910015", "2026-01-12")?.code).toBe("1701910012");
+    // beet sugar: the half-year alone
+    expect(sugarCodeOn("1701121009", "2026-03-01")).toMatchObject({ code: "1701121001" });
+    // a month the Commission hasn't published yet: the period's subheading, no band
+    expect(sugarCodeOn("1701131035", "2027-02-10")).toEqual({ stem: "170113101", period: { en: "from 1 January to 30 April", ru: "с 1 января по 30 апреля" }, month: "2026-12" });
+    // white sugar and every other line: none
+    expect(sugarCodeOn("1701999001", "2026-12-10")).toBeUndefined();
   });
 });
 

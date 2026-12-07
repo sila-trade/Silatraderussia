@@ -9,6 +9,8 @@ def clean(n): return re.sub(r"\s+", " ", n).strip().rstrip(":").strip()
 # a line whose own words don't name its goods (tariff.ts ruLineName reads it the same way): "прочие", a qualifier, one adjective
 GENERIC = re.compile(r"^(прочи[еийх]|прочая|прочее|прочего|кроме|частей|части|с|со|из|в|во|для|без|не|на|по|при|массой|весом|стоимостью|мощностью|объемом|шириной|толщиной|длиной|диаметром|высотой|содержащи[еймх]|более|менее|бывши[ей]|новы[ей]|предназначенны[ей]|используемы[ей]|сорта|свежие|охлажденные|замороженные|сушеные)(?=[\s,:;.()]|$)|^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+или\s|\s+в\s|\s+для\s|$)|\d)", re.I)
 
+def iso(d): return f"{d[6:]}-{d[3:5]}-{d[:2]}" if d else ""
+
 def base_rate(t):
     t = re.sub(r"\s+", " ", t).strip()
     m = re.fullmatch(r"(\d+(?:,\d+)?)", t)
@@ -30,7 +32,7 @@ def unit_ix(u):
         if x[1] == u: return i
     units.append([EN.get(u, u), u]); return len(units) - 1
 
-headings, subheadings, groups, names, lines, ett, applied = {}, {}, {}, {}, [], {}, {}
+headings, subheadings, groups, names, lines, ett, applied, base = {}, {}, {}, {}, [], {}, {}, {}
 stack = []  # (level, name, code)
 pending_group = None
 heading = None
@@ -57,6 +59,8 @@ for it in items:
         spec += "²"
     refs = [re.sub(r"[)\s]", "", x).replace("C", "С") for x in it["notes"]]
     refs = [r for r in refs if re.fullmatch(r"\d+С", r)]
+    # (the line's own rate, as the tariff prints it, kept where a note may set another on some days: QA RF-02)
+    if refs: base[code] = [rate, spec]
     for r in refs:
         n = notes.get(r)
         if n and n.get("rate"):
@@ -79,6 +83,11 @@ src = {
 out = {"source": src, "agencies": {}, "units": units, "headings": headings, "subheadings": subheadings, "groups": groups,
        "decrees": [], "names": names, "added": {}, "marked": {}, "lines": lines,
        "ett": {k: v for k, v in ett.items()}, "ettApplied": applied,
-       "ettNotes": {k: v["text"] for k, v in notes.items()}}
+       "ettNotes": {k: v["text"] for k, v in notes.items()},
+       # (the rate each line prints, and each note's rates with the days they apply, ISO: tariff.ts ettRateOn picks the one in
+       # force on the declaration's day, so a rate that ends on 31 December isn't applied in January; a note whose clauses
+       # can't be read for sure has none, and its line keeps its own rate; QA RF-02)
+       "ettBase": base,
+       "ettRates": {k: [[c[0], c[1], iso(c[2]), iso(c[3])] for c in v["clauses"]] for k, v in notes.items() if v.get("clauses")}}
 json.dump(out, open(out_path, "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(lines), "lines;", len(headings), "headings;", len(subheadings), "subheadings;", len(groups), "groups;", len(names), "full names;", len(applied), "with a note's rate today")
