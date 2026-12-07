@@ -96,6 +96,24 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
 8. **The open reviews:** every screen of every configuration walked; the procedure checked against Russian practice
    step by step; each check's legal sentence; who may declare; the Russian routes in the demo; the law library's gaps by
    import step.
+9. **The QA round's open cards (201 cards, 7 December 2026).** Done in code: all but these.
+   - *Waiting on hosting* (step 4): AR-08, AR-10, AR-11, PP-04, PP-10, SEC-13.
+   - *RL-04, customs transit through Russia* (Turkey to Belarus): a file type of its own, not a variant of an import. Its
+     declarant is the carrier or the forwarder (ТК ЕАЭС ст. 83), its consignee anywhere, its route from the customs
+     office of departure to the office of destination, under a TIR carnet or a transit declaration, with security for
+     the duties and taxes the goods would bear (ст. 146), the delivery term (ст. 144) and the transit declaration's own
+     form (its filling rules still to be read from the EEC's official text). Until then the New shipment form says that
+     Sila opens a file for an import into Russia only, and that a transit is the carrier's or the broker's transit
+     declaration in customs' own system.
+   - *CF-06, the electronic bill of lading under Russian law:* eBLs issued in Sila are off on the hosted service
+     (`EBL=off`) and other platforms' eBLs are set aside. What carrying a Russian electronic bill (КТМ ст. 117, ГИС ЭПД,
+     the tax service's format) would take is `docs/architecture/EBL-RUSSIA.md`: an operator admitted to ГИС ЭПД and an
+     enhanced-signature check, both owner decisions.
+   - *Set aside with their features:* the sanctions screening (QA RC-10: Russia's lists only; none connected yet, and
+     every party's review says so; CI's live `screening` suite waits with it) and the eBL interop stage of the A-Z run
+     (5b-platforms).
+   - *Not verified:* the DPRK's arms and related goods (Decree 665, п. 1 б) are not in Sila's bars; only Decrees 729 and
+     484's goods are (QA RC-04).
 
 ## 4. Simulated runs
 
@@ -320,3 +338,6 @@ from their issuers before the goods leave and checks them against each other (`r
 1. The live test environment and its own database (step 3).
 2. CI's release run (step 2).
 3. Russian hosting, the legal entity and counsel (step 4).
+4. Customs transit as a file type of its own (step 9, RL-04).
+5. A Russian electronic bill of lading: an operator admitted to ГИС ЭПД and an enhanced-signature check (step 9, CF-06).
+6. Which of Rosfinmonitoring's lists Sila screens against, and how they reach it (step 9, RC-10).

@@ -62,7 +62,7 @@ services:
         value: Sila <mail@sila.example>
       - key: BREVO_API_KEY
         sync: false
-      # sanctions screening against the UN, EU, US and UK lists, fetched daily from each body
+      # sanctions screening against the lists Sila screens on (Russia's, once connected: QA RC-10), fetched daily
       - key: SCREENING
         value: "on"
       # due diligence on every party (docs/adr/0021): Wikidata, GLEIF, GDELT and RDAP, when a party comes into play and
