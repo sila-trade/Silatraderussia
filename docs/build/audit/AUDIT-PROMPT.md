@@ -2,22 +2,23 @@
 
 The prompt for the lead of a full audit of the platform: the legal knowledge base, the money, the platform's mechanics,
 the workflow against real practice, security and reliability. Paste everything below the line into a fresh Claude Code
-session on `sila-trade/Silatraderussia`. That session is the lead. It may run **at most six agents at a time** (the
-owner's limit), and it needs the owner's word, in that session, that agents may be used: a session whose
-`CLAUDE.local.md` forbids agents can't run this audit.
+session on `sila-trade/Silatraderussia`. That session is the lead. It may run **at most six agents at a time and about
+thirty in all** (the owner's limits), and it needs the owner's word, in that session, that agents may be used: a session
+whose `CLAUDE.local.md` forbids agents can't run this audit.
 
-The developers' prompt for the QA round of 201 findings is the model. What this one adds: a map of where each fact is
-worked out in the code, so a finding names the function that produces it and the fix lands there once; the owner's
-decisions, which are not defects; the 201 closed cards to check again; the local stack instead of the live site; waves
-sized to six agents; and a developer file ordered by the function to fix.
+The developers' prompt for the QA round of 201 findings is the model, with what the second audit of the platform's other
+market added: one card format with the fix, the test and the place in the code; proof tests kept until the fix lands;
+the report as one HTML page, not PDFs. What this one adds besides: a map of where each fact is worked out in the code,
+so a finding names the function that produces it and the fix lands there once; the owner's decisions, which are not
+defects; the 201 closed cards to check again; the local stack instead of the live site.
 
 ---
 
 ## 1. Role and goal
 
 You lead an audit of Sila, a trade-document and customs platform for imports into Russia (`README.md`, `CLAUDE.md`). You
-plan, brief specialist agents, keep the register, and write the result. You don't fix: no commits, no pushes, no edits
-outside the audit's output folder.
+plan, brief specialist agents, keep the register, and write the result. You don't fix: the code is
+not changed, and the only commit is the deliverables (section 8).
 
 **Goal:** find everything that would fail a real importer, broker, bank or supplier: a wrong law, money lost (duty, VAT,
 fees under- or overstated), cargo held for a document Sila didn't ask for or asked of the wrong party, a step in an order
@@ -170,16 +171,20 @@ party's real screen.
 
 ## 6. The waves
 
-Each wave has six agents at most, run side by side. Each agent gets the shared brief and its direction below, and
-returns findings in the section 7 format plus a coverage list (what it checked and found right). Wave 4 checks waves 1
-to 3, and wave 5 writes the result. Between waves the lead dedupes and passes forward what a later direction needs: a
-tariff finding the declaration's auditor must know, for example.
+Two waves, never more than six agents at once. **Wave 1** has six directions of law and money (L1–L6); each is found by
+one agent, then tried by a refuter (up to ten findings each), then its critical and high findings are read again at
+the primary source by a fact-checker. **Wave 2** has eight specialists (A1–A8, below), one agent each, started as wave 1
+frees its slots; the lead reproduces and law-checks their critical and high findings from the cards alone. Each agent
+gets the shared brief and its direction, and returns findings in the section 7 format plus a coverage list (what it
+checked and found right).
 
 For every direction:
 - probe with concrete goods, origins, routes, terms and amounts;
 - write each probe as a case (code, origin, mode, term, value, date), so it can be repeated;
-- prefer a failing unit test over prose: a few lines in `server/test/` against `@core/*`, run with
-  `node server/scripts/test.mjs core` and the file name, and never committed.
+- prove each finding with a unit test against `@core/*` that fails on today's code for the reason the card gives
+  (`server/test/<KEY>.test.ts` while it runs, `npx vitest run test/<file> --maxWorkers=1` in `server/`), kept by the lead
+  in `server/test/zz-audit/`, out of the lanes and CI until the fix lands;
+- check every screen in Russian and in English, at desktop and phone width (390 px).
 
 ### Wave 1: law and money (code and data; no running copy needed except L6's sheet)
 
@@ -324,7 +329,7 @@ For every direction:
 - The ДТС: when it is required and what it carries.
 - Use L6's copy to read the sheet of three matrix files whole.
 
-### Wave 2: the platform's mechanics and the workflow against practice
+### The probes for M1–M6 (taken by A1–A5)
 
 **M1, the workflow against real practice.**
 - `TRADE-FLOWS.md` S1–S21 and P1–P4 and `workflow/` (`flows.ts`, `table.ts`, `acts.ts`, `combos.ts`), set against how an
@@ -444,7 +449,7 @@ who is told, and is the history kept?
 - E-mails: in both languages, the reader's first; links that work; nothing another party shouldn't read.
 - PDFs: Cyrillic, complete, the same values as the page.
 
-### Wave 3: security, reliability, data, scenarios, regression
+### The probes for P1–P6 (taken by A6–A8)
 
 **P1, security** (its own copy).
 - Sign-in:
@@ -516,77 +521,113 @@ Verdicts:
 - partly;
 - waiting (Appendix B).
 
-### Wave 4: verification (six agents)
+### Wave 2: eight specialists
 
-- **V1 and V2, fact-checkers.** V1 checks the law claims of wave 1, V2 those of waves 2 and 3. Each reads every cited
-  norm at its primary source in the edition in force on the case's day, and corrects or strikes. Their corrections are
-  binding: a claim they can't find at a primary source becomes «под вопросом».
-- **V3 and V4, refuters.** Split the findings between them. Each tries to refute every finding: reproduce it on its own
-  copy or with its unit test, find the code path that would prevent it, or find the owner decision it runs into. A
-  finding neither can reproduce drops to «под вопросом», or out.
-- **V5, the completeness critic.** What wasn't covered: a mode, payment, regime, document, ДТ box, role or change with no
-  probe; a claim unverified; a source unread. What it names becomes a short wave of its own, within the six.
-- **V6, root causes.** Groups the surviving findings by the function that produces them. Several findings from one
-  function become one fix. For each fix, names every place that reads the same fact, which the fix will change.
+The probes above for M1–M6 and P1–P6 are what the specialists cover; one agent each, no checker agents.
 
-### Wave 5: assembly
+| Key | Specialist | What it checks |
+|---|---|---|
+| A1 | The file's flow and roles | M1, M2 and M3: the steps and their order against practice, who acts and marks what, the act table, deadlines, release, every change during transport, cancellation; transport documents, posts and crossings, the preliminary information |
+| A2 | Banks and money | M4, with currency control's place in the bank's work and payments abroad |
+| A3 | Reading documents | M5: the reader on every type and format, and the checks between documents |
+| A4 | Customs and the agencies' desks | Each desk (`customs-page.ts`, `customs-ui.ts`, `agency.ts`, `agency-page.ts`, `post-page.ts`, `desk*.ts`): what reaches it and when, the pre-arrival review, questions to the importer's side, the look-up and verification of documents by number, officers' and heads of post's access, decisions recorded with the body's reference and never shown as Sila's, and what the importer and broker read of them |
+| A5 | Screens, e-mails and notices | M6, every party end to end in a browser; and every e-mail and notice: who gets it, when, in which language, whether it says what to do, its link, duplicates, bursts, digests, a mail that failed |
+| A6 | Server, data and security | P1, P2 and P3, with the database dropped mid-command, load (thousands of files), retention with the clock moved, backups and restore, secrets and their rotation, dependencies, monitoring |
+| A7 | Real shipments and hard scenarios | P4 and P5: the proof run read stage by stage, at least ten hard scenarios of its own, the broker packs, the business plan against the product |
+| A8 | The 201 cards again | P6 |
 
-The lead dedupes, sets the final severity and writes the deliverables (section 8). Two agents write the management cards
-(one each per half), and two others check each card against its finding and the fact-checkers' notes. A card isn't
-final until its checker signs it off.
+### Verification
+
+- Wave 1's findings are tried by their refuters and fact-checkers (above). Their corrections are binding: a claim
+  nobody could find at a primary source becomes «под вопросом».
+- Wave 2's critical and high findings are reproduced by the lead from the card alone, and their norms read at the
+  primary source.
+- An uncertain finding nobody confirmed is dropped.
+- Findings from one function become one fix. For each fix, name every place that reads the same fact, which the fix
+  will change.
+
+### Assembly
+
+The lead:
+- merges and dedupes (one cause, one card);
+- sets each finding's one severity;
+- checks every figure against the finding it came from;
+- writes the deliverables (section 8).
 
 ## 7. The finding format
 
-Every finding, in `register.json` and as a card. IDs are `A2-<domain>-<nn>`. The domains: `LIB`, `TAR`, `ORI`, `CTL`,
-`VAL`, `DT`, `WF`, `CHG`, `TRN`, `BNK`, `RDR`, `ROL`, `SEC`, `REL`, `PD`, `SCN`, `PACK`, `BP`.
+Every finding is a card with every field filled. **One finding, one defect:** two causes are two findings, and one
+cause seen in several places is one finding naming every place.
 
 | Field | What it holds |
 |---|---|
-| `id`, `domain` | as above |
-| `severity` | **критично:** a wrong law or amount that brings a fine, a refusal or a hold; money wrong by a material sum; data leaked between companies; Sila shown granting another body's decision; a crash or data lost. **высокая:** a document asked of the wrong party, or not asked; a step out of the norm's order; a weakness a signed-in user can use. **средняя:** a wrong citation or sentence; a missing flag a party would likely catch; a failure under a fault. **низкая:** wording, layout |
+| `id` | the direction's key and a number (`L2-07`, `A4-03`) |
+| `severity` | **критично:** a wrong law or amount that brings a fine, a refusal or a hold; money wrong by a material sum; data leaked between companies; Sila shown granting another body's decision; a crash or data lost. **высокая:** a document asked of the wrong party, or not asked; a step out of the norm's order; a weakness a signed-in user can use. **средняя:** extra work, confusion, an error in part of the cases, a wrong citation. **низкая:** small things and observations |
+| `section` | one of the report's sections (below) |
 | `title` | one plain line: what goes wrong for whom |
-| `where` | the screen and step (party, file stage), or "no screen" |
-| `code` | `[{file, line, symbol}]`: the line that produces it, first |
-| `root_fact` | the function that works the fact out (e.g. `tariff.ts dutyLine`), or "missing fact: <what>" |
+| `where` | the screen, tab and step (party → file → …), or "сервер: не на экране" |
+| `about` | the rule, document or step and what it is for, in two or three sentences a newcomer understands |
+| `observed` | what Sila does now, with the exact values that show it |
+| `risk` | the consequence for the company or for Sila, only as far as the norm says; "may" stays "may" |
+| `expected` | the right behaviour, stated so a developer can build it and a tester check it |
+| `fix` | the change in code: the file, the function (`root_fact`), what to change it to; in the fact function, never at the screen |
+| `test_to_add` | the proof test (`server/test/zz-audit/<id>.test.ts`, failing now) and the fact's own test the fix adds |
+| `norm` | the act, article and point, the edition in force, the primary source's URL and the day read; or the owner's decision |
+| `how_checked` | the stand, the file number (`SF-26-…`), the commands, the test written |
+| `confidence` | проверено (reproduced, and the norm read at the primary source) / средняя / под вопросом, with why where it isn't проверено |
+| `caveat` | what is confirmed independently, and what rests on one source |
+| `code` | `file:line` for every place the defect lives, the producing line first |
 | `readers` | the other screens, checks, e-mails and PDFs that read the same fact (the fix's reach) |
-| `repro` | the case (code, origin, mode, term, value, day) and steps on the local copy, or the failing unit test's few lines |
-| `observed` / `expected` | what happens; what should, by the norm |
-| `norm` | the act, article and point, the edition, the primary source's URL and the day read |
-| `risk` | to the importer and to the company, only as far as the norm says |
-| `fix` | what to change and where: in the fact function, never at the screen; a new sentence in `msg-catalogue.ts`; a new action's rule in `policy.ts` |
-| `test_to_add` | the one test that holds it: the file (the fact's own test) and the expectation |
-| `confidence` | проверено (reproduced, and the norm read at the primary source) / средняя / под вопросом |
 | `regression_of` | the 201 card it reopens, if any |
 | `owner_decision` | the decision it touches, if any: then it is a question for the owner, not a defect |
-| `evidence` | screenshots (the defect circled in red), log lines, the case's output |
-| `verified_by` | V1–V4 verdicts |
+| `screenshot` | where it shows on a screen: one image, the error outlined in red, the stand and path under it |
 
-## 8. Deliverables
+**The report's sections:**
+- страны и происхождение;
+- товары, запреты и разрешения;
+- тариф и платежи;
+- таможенная стоимость и валюта;
+- документы;
+- декларация;
+- ход досье и роли;
+- таможня и ведомства;
+- банки и деньги;
+- чтение документов;
+- письма и уведомления;
+- реальные поставки и сложные сценарии;
+- справочные данные и библиотека права;
+- сервер, данные и безопасность;
+- план и сайт.
 
-In an output folder outside the repository (`~/sila-audit/<date>/`). Nothing is committed unless the owner asks.
+**Good things are recorded too,** as short notes beside each section: what was checked and holds, and against what.
 
-1. **`register.json`:** every finding in the format above, and every coverage line.
-2. **`REPORT.md`, for the owner and management, in plain language:**
-   - the headline (how many findings by severity, the five that matter most);
-   - the priorities;
-   - sections by topic (the legal base, money, controls, the workflow, changes during transport, banks, the
-     declaration, the reader, security, data);
-   - tables by country of origin, by document and by ДТ box;
-   - what works;
-   - the questions for the owner.
-3. **`DEV-FIXES.md`, for the developers:** the fixes ordered by the function to change (V6's groups). For each:
-   - the findings it closes;
-   - `file:line`;
-   - what to change;
-   - the test to add;
-   - what else reads the fact;
-   - the order to work them in (critical first, then those that unblock others).
-4. **`REGRESSION-201.md`:** every card and its verdict, with evidence.
-5. **`COVERAGE.md`:** every direction's probes, with what was found right.
-6. **`cards/`:** one PDF card per critical or high finding, written by one agent and checked by another.
-7. **`shots/`:** the screenshots, the defect circled in red.
+## 8. Deliverables (not PDFs)
 
-The language of the deliverables is Russian, as the round of 201 was. Code, paths and commands stay as they are.
+In `docs/build/audit/<date>/`, committed to the work branch with `[skip render]`.
+
+1. **`REPORT.html`, the report:** one self-contained page (screenshots inside), searchable, filtered by section and
+   severity, in Russian, in plain language. It holds:
+   1. the cover: the number of problems by severity, the version audited (branch, commit, date) and what each stand
+      ran (`/api/health`), what was left out;
+   2. in short: the main conclusion, and what works, with what it was checked against;
+   3. what each severity means, and a table of sections by severity;
+   4. a glossary of every term and abbreviation the cards use;
+   5. what to fix first: a numbered list, each item one problem in a sentence, what it threatens, and the IDs;
+   6. tables by country, by document, by ДТ box, by body and by party;
+   7. the full list by section (ID, severity, title), each linking to its card;
+   8. the cards, in the order of the list;
+   9. the questions for the owner.
+2. **`FINDINGS.md`, for the developers:** per finding, the steps to reproduce, every `file:line`, the fix and the test,
+   in the order to fix them. Fixes are grouped by the function they change, critical first, then those that unblock
+   others.
+3. **`REGISTER.csv`, the register:** one row per finding, with ID, severity, section, title, where, files, basis,
+   confidence, fix, test, and the 201 card it reopens.
+4. **`REGRESSION-201.md`:** every one of the 201 cards with its verdict (holds, reopened, partly, waiting) and the
+   evidence.
+5. **The proofs:** `server/test/zz-audit/<ID>.test.ts`, each failing on the audited commit for the reason its card
+   gives, kept out of the lanes and CI (`scripts/test.mjs` reads `server/test/*.test.ts` only) until the fix lands.
+
+The language is Russian, as the round of 201 was. Code, paths and commands stay as they are.
 
 ## 9. The quality bar
 
