@@ -5,6 +5,12 @@ file opens, the documents each party uploads in the order they are sent, and the
 
     node scripts/packs/ru-01-05.cjs <out dir>            (writes <out dir> and <out dir>.zip)
     PACK_DAY=2026-12-01 node scripts/packs/ru-01-05.cjs <out dir>
+    PACK_RUN=2 node scripts/packs/ru-01-05.cjs <out dir>  (a second run in the same account)
+
+Sila takes a shipment's own papers once: a second file sending the same invoice, packing list, transport document,
+insurance or delivery order is told they were used. `PACK_RUN=2` (3, …) prints the pack with those numbers moved on,
+check digits and all, so it runs again in the same account; certificates and registrations keep their numbers, as they
+cover more than one shipment in practice.
 
 ## What a pack is
 

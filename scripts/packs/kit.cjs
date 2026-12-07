@@ -17,14 +17,31 @@ const cyrillic = () => `url(data:font/woff2;base64,${fs.readFileSync(require.res
 
 // ------------------------------------------------------------------ numbers that check
 
-/** A container number with its check digit (ISO 6346). */
+/**
+ * The run a pack is printed for (PACK_RUN, else 1). Sila takes a shipment's own papers (its invoice, packing list,
+ * transport document, insurance, delivery order) once: a second file sending the same numbers is told they were used.
+ * So each later run moves those numbers on, and a pack runs again in the same account (QA LB-14). A certificate or a
+ * registration covers more than one shipment in practice, so it keeps its number.
+ */
+const RUN = Math.max(1, Math.trunc(Number(process.env.PACK_RUN ?? 1)) || 1);
+const step = (len) => ((RUN - 1) * 7919) % 10 ** len;
+/** A shipment's own document number for this run: the first run's as written, a later run's last group of digits moved on. */
+function fresh(no) {
+  if (RUN === 1) return no;
+  const groups = [...no.matchAll(/\d{2,}/g)];
+  if (!groups.length) return `${no}-${RUN}`;
+  const g = groups[groups.length - 1];
+  const moved = String((Number(g[0]) + step(g[0].length)) % 10 ** g[0].length).padStart(g[0].length, "0");
+  return no.slice(0, g.index) + moved + no.slice(g.index + g[0].length);
+}
+/** A container number with its check digit (ISO 6346), its serial this run's. */
 function container(owner, serial) {
   const v = (c) => { if (/\d/.test(c)) return +c; const n = c.charCodeAt(0) - 55; return n + Math.floor((n - 1) / 10); };
-  const s = owner + serial;
+  const s = owner + fresh(serial);
   return `${s}${([...s].reduce((a, c, i) => a + v(c) * 2 ** i, 0) % 11) % 10}`;
 }
-/** An air waybill number with its check digit (the serial mod 7). */
-const awb = (prefix, serial) => `${prefix}-${serial}${serial % 7}`;
+/** An air waybill number with its check digit (the serial mod 7), its serial this run's. */
+const awb = (prefix, serial) => { const s = fresh(String(serial).padStart(7, "0")); return `${prefix}-${s}${Number(s) % 7}`; };
 const sum = (lines, k) => lines.reduce((a, l) => a + l[k], 0);
 /** a day as Russian papers write it, "02.12.2026", and as English ones do, "2 Dec 2026" */
 const ruDay = (d) => d.split("-").reverse().join(".");
@@ -111,4 +128,4 @@ async function writePack({ out, readme, shipments }) {
   return zip;
 }
 
-module.exports = { num, ruNum, container, awb, sum, ruDay, enDay, dayFrom, PRINT_DAY, selectSheet, checkPack, writePack, SHEET, DEFECT };
+module.exports = { num, ruNum, container, awb, fresh, RUN, sum, ruDay, enDay, dayFrom, PRINT_DAY, selectSheet, checkPack, writePack, SHEET, DEFECT };

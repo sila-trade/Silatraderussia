@@ -13,7 +13,7 @@
 // Everything in them is made up, except the importer's bank, one of the platform's listed banks with a .example contact.
 //   PACK_DAY=2026-12-01 node scripts/packs/ru-06-10.cjs <out dir>
 const path = require("path");
-const { num, ruNum, container, awb, sum, ruDay, enDay, writePack } = require("./kit.cjs");
+const { num, ruNum, container, awb, sum, ruDay, enDay, writePack, fresh } = require("./kit.cjs");
 const P = require("./ru-01-05.cjs");
 const { IMP, ISSUING, BROKER, importerAs, D, pty, money, total, supplierHead, proforma, invoice, packingList, seaDoc, freightInvoice, contract, contractNo, doconf, bankDemand, deliveryOrder, deal, linesRu } = P;
 
@@ -25,8 +25,8 @@ const S6 = {
   forwarder: { name: "ООО «Норд Фрейт»", en: "Nord Freight LLC", addr: ["Санкт-Петербург, Россия"], email: "ops@nordfreight.example", color: "#22466b" },
   carrier: { name: "Pacific Reefer Line S.A.", addr: ["Av. Errázuriz 755", "Valparaíso, Chile"], color: "#13505b" },
   incoterm: "FOB", place: "San Antonio", currency: "USD", pol: "San Antonio (CLSAI)", pod: "Big Port Saint Petersburg (RULED)",
-  vessel: "PACIFIC FROST", voyage: "612E", containers: [container("PRLU", "612044")], seals: ["CL3390147"], bl: "PRLU26SAI04417",
-  proformaNo: "ASF-PI-26-3117", invoiceNo: "ASF-INV-26-3117", plNo: "ASF-PL-26-3117", vetNo: "SN-CL-26-0098214", permitNo: "ФС-ВП-26/77-0412",
+  vessel: "PACIFIC FROST", voyage: "612E", containers: [container("PRLU", "612044")], seals: ["CL3390147"], bl: fresh("PRLU26SAI04417"),
+  proformaNo: fresh("ASF-PI-26-3117"), invoiceNo: fresh("ASF-INV-26-3117"), plNo: fresh("ASF-PL-26-3117"), vetNo: fresh("SN-CL-26-0098214"), permitNo: "ФС-ВП-26/77-0412",
   marks: "BALTIKA / SPB / ASF-3117 / 1-1100", batch: "LT-2611-0412", badBatch: "LT-2611-0388", produced: D(-21), freight: 6400,
   lines: [{ desc: "Frozen Atlantic salmon, headed and gutted, 4-5 kg, 25 kg cartons", ru: "лосось атлантический мороженый, потрошеный, обезглавленный", hs: "0303130000", unit: "kg", qty: 27500, price: 8.9, packages: 1100, net: 27500, gross: 28600, origin: "CL" }],
   dates: { pi: D(-30), inv: D(-9), vet: D(-8), bl: D(-7), eta: D(26) },
@@ -36,8 +36,8 @@ const S7 = {
   supplier: { name: "Zlatna Malina d.o.o.", addr: ["Bulevar oslobođenja 21", "Arilje, Serbia"], email: "export@zlatnamalina.example", color: "#9b1b30", bank: "Banca Intesa a.d. Beograd", swift: "DBDBRSBG", account: "160-0000000418827-95" },
   carrier: { name: "Šumadija Trans d.o.o.", addr: ["Kneza Miloša 44", "Čačak, Serbia"], color: "#4b3f72", email: "dispo@sumtrans.example" },
   incoterm: "CPT", place: "Moscow", currency: "EUR", from: "Arilje, Serbia", to: "Moscow, Russia", border: "Verkhny Lars", truck: "ČA 118-KM / ČA 77-PR",
-  cmr: "RS-CMR-26-04412", proformaNo: "ZM-PI-26-0418", invoiceNo: "ZM-INV-26-0418", plNo: "ZM-PL-26-0418", cooNo: "RS-СТ2-26/AR/03371", coc: "PKS-26-118004",
-  marks: "BALTIKA / MOW / ZM-0418 / 1-1800", collRef: "BSPB-COL-26-140",
+  cmr: fresh("RS-CMR-26-04412"), proformaNo: fresh("ZM-PI-26-0418"), invoiceNo: fresh("ZM-INV-26-0418"), plNo: fresh("ZM-PL-26-0418"), cooNo: fresh("RS-СТ2-26/AR/03371"), coc: "PKS-26-118004",
+  marks: "BALTIKA / MOW / ZM-0418 / 1-1800", collRef: fresh("BSPB-COL-26-140"),
   lines: [{ desc: "Frozen raspberries, IQF, class Extra, 10 kg cartons", ru: "малина мороженая, сорт «Экстра»", hs: "0811203100", unit: "kg", qty: 18000, price: 2.85, packages: 1800, net: 18000, gross: 18900, origin: "RS" }],
   dates: { pi: D(-20), inv: D(-6), coo: D(-5), cmr: D(-4), eta: D(4) },
 };
@@ -46,8 +46,8 @@ const S8 = {
   supplier: { name: "Wuhu Everstar Automobile Export Co., Ltd.", addr: ["No. 8 Changchun Road, Economic Development Zone", "Wuhu, Anhui, China"], email: "export@everstar-auto.example", color: "#7a1f1f", bank: "Industrial and Commercial Bank of China, Wuhu Branch", swift: "ICBKCNBJAHI", account: "1307 0108 0902 4418 811" },
   carrier: { name: "Dalian Pacific Line Co., Ltd.", addr: ["16 Gangwan Street", "Dalian, China"], color: "#1d4f7c", email: "booking@dalianpacific.example" },
   incoterm: "FOB", place: "Shanghai", currency: "USD", pol: "Shanghai (CNSHA)", pod: "Vladivostok (RUVVO)",
-  vessel: "DALIAN PROGRESS", voyage: "2648N", containers: [], bl: "DPLS26SHA77120",
-  proformaNo: "EVS-PI-26-0771", invoiceNo: "EVS-INV-26-0771", plNo: "EVS-PL-26-0771", typeNo: "ТС RU E-CN.МТ02.00417", marks: "VIN on each vehicle",
+  vessel: "DALIAN PROGRESS", voyage: "2648N", containers: [], bl: fresh("DPLS26SHA77120"),
+  proformaNo: fresh("EVS-PI-26-0771"), invoiceNo: fresh("EVS-INV-26-0771"), plNo: fresh("EVS-PL-26-0771"), typeNo: "ТС RU E-CN.МТ02.00417", marks: "VIN on each vehicle",
   models: ["Everstar E5 2.0", "Everstar E7 2.0T"], badModels: ["Everstar E3 1.5", "Everstar E7 2.0T"],
   lines: [
     { desc: "New passenger car Everstar E5 2.0, petrol, 1,997 cc, model year 2026", ru: "автомобиль легковой новый Everstar E5, бензиновый, 1997 см³", hs: "8703231981", unit: "pcs", qty: 12, price: 14200, packages: 12, net: 16440, gross: 16440, origin: "CN", model: "Everstar E5 2.0" },
@@ -61,7 +61,7 @@ const S9 = {
   supplier: { name: "MediTech Systems GmbH", addr: ["Landsberger Straße 302", "München, Germany"], email: "export@meditech-systems.example", color: "#0d4d8b", bank: "HypoVereinsbank, München", swift: "HYVEDEMM", account: "DE08 7002 0270 0015 4182 44" },
   forwarder: { name: "ООО «Аэро Карго Сервис»", en: "Aero Cargo Service LLC", addr: ["Шереметьево, Московская область, Россия"], email: "ops@aerocargo.example", color: "#2f5d8a" },
   incoterm: "EXW", place: "Munich", currency: "EUR", from: "Munich (MUC)", to: "Moscow Sheremetyevo (SVO)", awb: awb("020", 4118827), flight: "SU 2331",
-  proformaNo: "MTS-PI-26-2207", invoiceNo: "MTS-INV-26-2207", plNo: "MTS-PL-26-2207", regNo: "РЗН 2024/22418", doconfNo: "DE.РА01.В.77310/26",
+  proformaNo: fresh("MTS-PI-26-2207"), invoiceNo: fresh("MTS-INV-26-2207"), plNo: fresh("MTS-PL-26-2207"), regNo: "РЗН 2024/22418", doconfNo: "DE.РА01.В.77310/26",
   marks: "BALTIKA / SVO / MTS-2207 / 1-24", packages: 24, freight: 3150,
   lines: [{ desc: "Patient monitors MTS-8, multi-parameter, with accessories", ru: "мониторы пациента прикроватные многофункциональные", hs: "9018199000", unit: "pcs", qty: 48, price: 2950, packages: 24, net: 312, gross: 398, origin: "DE", model: "MTS-8" }],
   dates: { pi: D(-15), inv: D(-3), awb: D(-1), eta: D(1) },
@@ -71,7 +71,7 @@ const S10 = {
   supplier: { name: "Kakheti Valley Wines LLC", addr: ["12 Chavchavadze Street", "Telavi, Georgia"], email: "export@kakhetivalley.example", color: "#6b1530", bank: "Bank of Georgia, Telavi Branch", swift: "BAGAGE22", account: "GE42 BG00 0000 0517 4188 12" },
   carrier: { name: "Caucasus Road Logistics LLC", addr: ["45 Aghmashenebeli Avenue", "Tbilisi, Georgia"], color: "#3c5a2a", email: "trucks@caucasusroad.example" },
   incoterm: "DAP", place: "Moscow", currency: "USD", from: "Telavi, Georgia", to: "Moscow, Russia", border: "Verkhny Lars", truck: "GE-118-TB / GE-071-TC",
-  cmr: "GE-CMR-26-07731", proformaNo: "KVW-PI-26-0912", invoiceNo: "KVW-INV-26-0912", plNo: "KVW-PL-26-0912", lc: "BSPB-ILC-26-005588", lcAmount: 52800,
+  cmr: fresh("GE-CMR-26-07731"), proformaNo: fresh("KVW-PI-26-0912"), invoiceNo: fresh("KVW-INV-26-0912"), plNo: fresh("KVW-PL-26-0912"), lc: fresh("BSPB-ILC-26-005588"), lcAmount: 52800,
   marks: "BALTIKA / MOW / KVW-0912 / 1-1100",
   lines: [{ desc: "Dry red wine Saperavi, PDO Kindzmarauli... no: Saperavi, 0.75 l bottles, 13%", ru: "вино красное сухое «Саперави», 0,75 л", hs: "2204210800", unit: "l", qty: 9900, price: 5.33, packages: 1100, net: 13200, gross: 15400, origin: "GE" }],
   dates: { pi: D(-24), lc: D(-21), latest: D(-8), inv: D(-6), cmr: D(-5), eta: D(1) },

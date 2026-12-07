@@ -14,7 +14,7 @@
 // Everything in them is made up; the companies and people are the demo's own.
 //   PACK_DAY=2026-12-01 node scripts/packs/demo-3.cjs <out dir>
 const path = require("path");
-const { num, ruNum, container, sum, ruDay, enDay, writePack } = require("./kit.cjs");
+const { num, ruNum, container, sum, ruDay, enDay, writePack, fresh } = require("./kit.cjs");
 const P = require("./ru-01-05.cjs");
 
 // the demo's importer and its bank, in place of the base pack's (its builders read these two objects)
@@ -52,8 +52,8 @@ const S1 = {
   supplier: NINGBO, supplierCode: "NEL", n: "01", signer: "Chen Wei", carrier: PEARL,
   insurer: { name: "Zhejiang Haitong Marine Insurance Co., Ltd.", addr: ["No. 66 Zhongshan East Road", "Ningbo, Zhejiang, China"], color: "#1f4f7a" },
   incoterm: "CIF", place: "Saint Petersburg", currency: "USD", pol: "Ningbo (CNNGB)", pod: "Saint Petersburg (RULED)",
-  vessel: "PEARL HORIZON", voyage: "2647W", containers: [container("PELU", "264711")], seals: ["PL4471182"], bl: "PELNGB26047118",
-  proformaNo: "NEL-PI-26-0611", invoiceNo: "NEL-INV-26-0611", plNo: "NEL-PL-26-0611", insNo: "ZHM-CC-26-061104", doNo: "НШ-ДО-26-0611", certNo: "CN.АБ12.В.06114/26",
+  vessel: "PEARL HORIZON", voyage: "2647W", containers: [container("PELU", "264711")], seals: ["PL4471182"], bl: fresh("PELNGB26047118"),
+  proformaNo: fresh("NEL-PI-26-0611"), invoiceNo: fresh("NEL-INV-26-0611"), plNo: fresh("NEL-PL-26-0611"), insNo: fresh("ZHM-CC-26-061104"), doNo: fresh("НШ-ДО-26-0611"), certNo: "CN.АБ12.В.06114/26",
   marks: "GORIZONT / SPB / NEL-0611 / 1-150",
   lines: [{ desc: "LED panel lights 600 x 600 mm, 40 W, 4000 K", ru: "светильники светодиодные потолочные 600 × 600 мм, 40 Вт", hs: "9405420039", unit: "pcs", qty: 1500, price: 31.2, packages: 150, net: 3300, gross: 3750, origin: "CN" }],
   dates: { pi: D(-20), inv: D(-12), ins: D(-12), bl: D(-11), eta: D(0), do: D(0) },
@@ -65,8 +65,8 @@ const S2 = {
   supplier: JEBEL, supplierCode: "JAD", n: "02", signer: "Rashid Khan", carrier: PEARL, originName: "United Arab Emirates", producer: { name: "Ruwais Polymers LLC", addr: ["Ruwais Industrial Area", "Abu Dhabi, United Arab Emirates"] },
   insurer: { name: "Gulf Marine Underwriters P.J.S.C.", addr: ["Sheikh Zayed Road, Tower 2", "Dubai, United Arab Emirates"], color: "#1f4f7a" },
   incoterm: "CIF", place: "Saint Petersburg", currency: "USD", pol: "Jebel Ali (AEJEA)", pod: "Saint Petersburg (RULED)",
-  vessel: "PEARL MERIDIAN", voyage: "2652N", containers: [container("PELU", "265210"), container("PELU", "265226")], seals: ["PL5521001", "PL5521002"], bl: "PELJEA26052210",
-  proformaNo: "JAD-PI-26-0522", invoiceNo: "JAD-INV-26-0522", plNo: "JAD-PL-26-0522", insNo: "GMU-MC-26-052219", lc: "SKB-ILC-26-001842", doNo: "НШ-ДО-26-0522",
+  vessel: "PEARL MERIDIAN", voyage: "2652N", containers: [container("PELU", "265210"), container("PELU", "265226")], seals: ["PL5521001", "PL5521002"], bl: fresh("PELJEA26052210"),
+  proformaNo: fresh("JAD-PI-26-0522"), invoiceNo: fresh("JAD-INV-26-0522"), plNo: fresh("JAD-PL-26-0522"), insNo: fresh("GMU-MC-26-052219"), lc: fresh("SKB-ILC-26-001842"), doNo: fresh("НШ-ДО-26-0522"),
   marks: "GORIZONT / SPB / JAD-0522 / 1-1980",
   lines: [
     { desc: "Linear low density polyethylene (LLDPE), film grade, MFI 1.0, in 25 kg bags", ru: "полиэтилен линейный низкой плотности, пленочная марка, в мешках по 25 кг", hs: "3901101000", unit: "kg", qty: 24750, price: 1.15, packages: 990, net: 24750, gross: 24950, origin: "AE" },
@@ -83,8 +83,8 @@ const S3 = {
   key: "3-lampy-more-fob-ekspeditor-predoplata", title: "3. Светодиодные лампы морем, FOB Нинбо, экспедитор с домовым коносаментом, предоплата", goods: "светодиодные лампы",
   supplier: NINGBO, supplierCode: "NEL", n: "03", signer: "Chen Wei", carrier: SEVPUT, forwarder: SEVPUT,
   incoterm: "FOB", place: "Ningbo", currency: "USD", pol: "Ningbo (CNNGB)", pod: "Saint Petersburg (RULED)",
-  vessel: "PEARL HORIZON", voyage: "2651W", containers: [container("SPLU", "265130")], seals: ["SP2651301"], bl: "SPL-HBL-26-0651", freight: 2850,
-  proformaNo: "NEL-PI-26-0651", invoiceNo: "NEL-INV-26-0651", plNo: "NEL-PL-26-0651", doNo: "СПЛ-ДО-26-0651", certNo: "CN.АБ12.В.06512/26",
+  vessel: "PEARL HORIZON", voyage: "2651W", containers: [container("SPLU", "265130")], seals: ["SP2651301"], bl: fresh("SPL-HBL-26-0651"), freight: 2850,
+  proformaNo: fresh("NEL-PI-26-0651"), invoiceNo: fresh("NEL-INV-26-0651"), plNo: fresh("NEL-PL-26-0651"), doNo: fresh("СПЛ-ДО-26-0651"), certNo: "CN.АБ12.В.06512/26",
   marks: "GORIZONT / SPB / NEL-0651 / 1-200",
   lines: [{ desc: "LED bulbs E27, 12 W, 3000 K", ru: "лампы светодиодные E27, 12 Вт", hs: "8539520001", unit: "pcs", qty: 24000, price: 0.95, packages: 200, net: 2640, gross: 3100, origin: "CN" }],
   dates: { pi: D(-24), pay: D(-21), inv: D(-12), bl: D(-11), fi: D(-10), eta: D(0), do: D(0) },

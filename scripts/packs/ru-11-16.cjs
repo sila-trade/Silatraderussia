@@ -15,7 +15,7 @@
 // Everything in them is made up, except the importer's bank, one of the platform's listed banks with a .example contact.
 //   PACK_DAY=2026-12-01 node scripts/packs/ru-11-16.cjs <out dir>
 const path = require("path");
-const { num, ruNum, container, awb, sum, ruDay, enDay, writePack } = require("./kit.cjs");
+const { num, ruNum, container, awb, sum, ruDay, enDay, writePack, fresh } = require("./kit.cjs");
 const P = require("./ru-01-05.cjs");
 const Q = require("./ru-06-10.cjs");
 const { IMP, ISSUING, BROKER, importerAs, D, pty, money, total, supplierHead, proforma, invoice, packingList, seaDoc, freightInvoice, contract, contractNo, doconf, cert, bankDemand, deal, linesRu, S5 } = P;
@@ -36,9 +36,9 @@ const S11 = {
   carrier: { name: "Euxine Container Line A.Ş.", addr: ["Liman Cad. No: 4", "Samsun, Türkiye"], color: "#17496b", email: "docs@euxineline.example" },
   insurer: { name: "Anadolu Marine Sigorta A.Ş.", addr: ["Büyükdere Cad. No: 121", "İstanbul, Türkiye"], color: "#7a2b2b" },
   incoterm: "CIF", place: "Novorossiysk", currency: "USD", pol: "Samsun (TRSSX)", pod: "Novorossiysk (RUNVS)",
-  vessel: "EUXINE STAR", voyage: "2611N", containers: [container("EUXU", "411820"), container("EUXU", "411836")], seals: ["TR0471182", "TR0471183"], bl: "EUXL26SSX01182",
-  proformaNo: "KFI-PI-26-1182", invoiceNo: "KFI-INV-26-1182", plNo: "KFI-PL-26-1182", phytoNo: "TR-PC-26/55-0918217", insNo: "AMS-CC-26-118204",
-  lc: "BSPB-ILC-26-005641", marks: "BALTIKA / NVS / KFI-1182 / 1-1600",
+  vessel: "EUXINE STAR", voyage: "2611N", containers: [container("EUXU", "411820"), container("EUXU", "411836")], seals: ["TR0471182", "TR0471183"], bl: fresh("EUXL26SSX01182"),
+  proformaNo: fresh("KFI-PI-26-1182"), invoiceNo: fresh("KFI-INV-26-1182"), plNo: fresh("KFI-PL-26-1182"), phytoNo: fresh("TR-PC-26/55-0918217"), insNo: fresh("AMS-CC-26-118204"),
+  lc: fresh("BSPB-ILC-26-005641"), marks: "BALTIKA / NVS / KFI-1182 / 1-1600",
   lines: [{ desc: "Shelled hazelnuts, natural, Giresun quality, 13-15 mm, crop 2026", ru: "фундук очищенный, сушеный, калибр 13-15 мм", hs: "0802220000", unit: "kg", qty: 40000, price: 8.4, packages: 1600, net: 40000, gross: 40800, origin: "TR" }],
   dates: { pi: D(-21), lc: D(-16), inv: D(-3), phyto: D(-3), ins: D(-3), bl: D(-2), eta: D(3) },
 };
@@ -49,8 +49,8 @@ const S12 = {
   carrier: { name: "Atlantic Bulk Carriers Inc.", addr: ["80 Broad Street", "Monrovia, Liberia"], color: "#28435a", email: "chartering@atlanticbulk.example" },
   surveyor: { name: "Santos Marine Surveyors Ltda.", addr: ["Rua Frei Gaspar 22", "Santos, SP, Brazil"], color: "#2b5d5d" },
   incoterm: "CFR", place: "Novorossiysk", currency: "USD", pol: "Santos (BRSSZ)", pod: "Novorossiysk (RUNVS)",
-  vessel: "MV SANTOS TRADER", voyage: "CP 2611", bl: "SNT-NVS-26-01", charterParty: D(-40), weightNo: "SMS-DS-26-4418",
-  proformaNo: "USH-PI-26-0441", invoiceNo: "USH-INV-26-0441", marks: "In bulk", shortBy: 150,
+  vessel: "MV SANTOS TRADER", voyage: "CP 2611", bl: fresh("SNT-NVS-26-01"), charterParty: D(-40), weightNo: fresh("SMS-DS-26-4418"),
+  proformaNo: fresh("USH-PI-26-0441"), invoiceNo: fresh("USH-INV-26-0441"), marks: "In bulk", shortBy: 150,
   lines: [{ desc: "Raw cane sugar VHP, in bulk, polarisation min. 98.9°, for refining", ru: "сахар тростниковый необработанный (сахар-сырец) для рафинирования, навалом", hs: "1701141015", unit: "kg", qty: 25000000, price: 0.405, packages: 1, net: 25000000, gross: 25000000, origin: "BR" }],
   dates: { pi: D(-35), inv: D(-12), bl: D(-12), ws: D(-12), eta: D(14) },
 };
@@ -60,8 +60,8 @@ const S13 = {
   forwarder: S6.forwarder,
   carrier: { name: "Yiwu Silk Road Rail Logistics Co., Ltd.", addr: ["188 Chengbei Road, Yiwu West Railway Station Area", "Yiwu, Zhejiang, China"], color: "#4a2f73", email: "rail@yiwusilkroad.example" },
   incoterm: "FCA", place: "Yiwu", currency: "USD", from: "Yiwu West station, China", to: "Elektrougli station, Moscow Region, Russia",
-  smgs: "YW-MOW-26-30418", wagon: "Platform 9454 3318, container YSRU 418220 3", boe: "BW-BE-26-1318", collRef: "BSPB-COL-26-152",
-  proformaNo: "BW-PI-26-1318", invoiceNo: "BW-INV-26-1318", badInvoiceNo: S5.invoiceNo, plNo: "BW-PL-26-1318", marks: "BALTIKA / MOW / BW-1318 / 1-300", freight: 7400,
+  smgs: fresh("YW-MOW-26-30418"), wagon: "Platform 9454 3318, container YSRU 418220 3", boe: fresh("BW-BE-26-1318"), collRef: fresh("BSPB-COL-26-152"),
+  proformaNo: fresh("BW-PI-26-1318"), invoiceNo: fresh("BW-INV-26-1318"), badInvoiceNo: S5.invoiceNo, plNo: fresh("BW-PL-26-1318"), marks: "BALTIKA / MOW / BW-1318 / 1-300", freight: 7400,
   lines: [{ desc: "LED panel lights 600 x 600 mm, 40 W", ru: "светильники светодиодные потолочные", hs: "9405420039", unit: "pcs", qty: 3000, price: 18.9, packages: 300, net: 7800, gross: 8580, origin: "CN" }],
   dates: { pi: D(-24), inv: D(-12), smgs: D(-11), fi: D(-11), eta: D(5) },
 };
@@ -71,7 +71,7 @@ const S14 = {
   carrier: { name: "Heihe Longjiang International Transport Co., Ltd.", addr: ["No. 3 Hailan Street", "Heihe, Heilongjiang, China"], color: "#5b3a1f", email: "dispatch@longjiangtrans.example" },
   insurer: { name: "Northern Pacific Property Insurance Co., Ltd., Heihe Branch", addr: ["No. 21 Wangsu Road", "Heihe, Heilongjiang, China"], color: "#1f4f7a" },
   incoterm: "CIP", place: "Blagoveshchensk", currency: "USD", from: "Heihe, China", to: "Blagoveshchensk, Russia", border: "Kani-Kurgan", truck: "黑N 41882 / 黑N 0418挂",
-  cmr: "HH-BQS-26-04182", proformaNo: "NST-PI-26-0418", invoiceNo: "NST-INV-26-0418", plNo: "NST-PL-26-0418", insNo: "NPI-HH-26-04182",
+  cmr: fresh("HH-BQS-26-04182"), proformaNo: fresh("NST-PI-26-0418"), invoiceNo: fresh("NST-INV-26-0418"), plNo: fresh("NST-PL-26-0418"), insNo: fresh("NPI-HH-26-04182"),
   certNo: "CN.АБ58.В.11804/23", newCertNo: "CN.АБ58.В.04418/26", marks: "BALTIKA / BQS / NST-0418 / 1-1200",
   lines: [
     { desc: "New pneumatic radial tyres for passenger cars, 205/55 R16 91V, summer", ru: "шины пневматические радиальные новые для легковых автомобилей 205/55 R16", hs: "4011100003", unit: "pcs", qty: 800, price: 36.5, packages: 800, net: 7360, gross: 7520, origin: "CN" },
@@ -84,7 +84,7 @@ const S15 = {
   supplier: { name: "Ceylon Highland Tea Exports (Pvt) Ltd.", addr: ["No. 112, Hyde Park Corner", "Colombo 02, Sri Lanka"], email: "export@ceylonhighlandtea.example", color: "#1d5b3a", bank: "Commercial Bank of Ceylon PLC, Colombo", swift: "CCEYLKLX", account: "8001 2244 1871" },
   forwarder: S9.forwarder,
   incoterm: "FCA", place: "Colombo Bandaranaike Airport", currency: "USD", from: "Colombo (CMB)", to: "Moscow Sheremetyevo (SVO)", awb: awb("157", 4118215), flight: "QR 663 / QR 233",
-  proformaNo: "CHT-PI-26-0782", invoiceNo: "CHT-INV-26-0782", plNo: "CHT-PL-26-0782", formANo: "LK/DOC/26/A/118204", badFormANo: "CCC/26/CO/04418",
+  proformaNo: fresh("CHT-PI-26-0782"), invoiceNo: fresh("CHT-INV-26-0782"), plNo: fresh("CHT-PL-26-0782"), formANo: fresh("LK/DOC/26/A/118204"), badFormANo: fresh("CCC/26/CO/04418"),
   marks: "BALTIKA / SVO / CHT-0782 / 1-180", packages: 180, freight: 5850,
   lines: [{ desc: "Ceylon black tea, BOP grade, in 100 g packets, 10 kg cartons", ru: "чай черный (ферментированный) цейлонский, в пачках по 100 г", hs: "0902300001", unit: "kg", qty: 1800, price: 14, packages: 180, net: 1800, gross: 2070, origin: "LK" }],
   dates: { pi: D(-12), inv: D(-3), coo: D(-2), awb: D(-1), eta: D(1) },
@@ -94,8 +94,8 @@ const S16 = {
   supplier: { name: "Rheinwerk Wälzlager GmbH", addr: ["Industriestraße 40", "Schweinfurt, Germany"], email: "export@rheinwerk-lager.example", color: "#0f3c6e", bank: "Commerzbank AG, Schweinfurt", swift: "COBADEFFXXX", account: iban("DE", "793400540418822007") },
   carrier: { name: "Hanseatic Feeder Line GmbH", addr: ["Am Sandtorkai 41", "Hamburg, Germany"], color: "#1b3f5e", email: "docs@hanseaticfeeder.example" },
   incoterm: "DDP", place: "Saint Petersburg, the buyer's warehouse", currency: "EUR", pol: "Hamburg (DEHAM)", pod: "Big Port Saint Petersburg (RULED)",
-  vessel: "HANSE BALTICA", voyage: "2648E", containers: [container("HFLU", "220418")], seals: ["DE4418220"], bl: "HFLU26HAM22041",
-  proformaNo: "RWL-PI-26-2204", invoiceNo: "RWL-INV-26-2204", plNo: "RWL-PL-26-2204", marks: "BALTIKA / SPB / RWL-2204 / 1-42",
+  vessel: "HANSE BALTICA", voyage: "2648E", containers: [container("HFLU", "220418")], seals: ["DE4418220"], bl: fresh("HFLU26HAM22041"),
+  proformaNo: fresh("RWL-PI-26-2204"), invoiceNo: fresh("RWL-INV-26-2204"), plNo: fresh("RWL-PL-26-2204"), marks: "BALTIKA / SPB / RWL-2204 / 1-42",
   lines: [
     { desc: "Deep groove ball bearings 6204-2RS, bore 20 mm", ru: "подшипники шариковые радиальные однорядные 6204-2RS, внутренний диаметр 20 мм", hs: "8482101009", unit: "pcs", qty: 12000, price: 1.85, packages: 24, net: 1320, gross: 1440, origin: "DE" },
     { desc: "Deep groove ball bearings 6205-2RS, bore 25 mm", ru: "подшипники шариковые радиальные однорядные 6205-2RS, внутренний диаметр 25 мм", hs: "8482101009", unit: "pcs", qty: 8000, price: 2.3, packages: 18, net: 1040, gross: 1130, origin: "DE" },
@@ -257,7 +257,7 @@ const docs11 = [
   ["07 Проект коносамента (линия).pdf", eblDraft(S11)],
   ["08 Внешнеторговый контракт.pdf", contract(S11)],
   ["09 Требование об оплате (банк).pdf", bankDemand(S11, { ref: S11.lc })],
-  ["10 Деливери-ордер.pdf", novoDeliveryOrder(S11, { no: "BSA-DO-26-11820", day: D(0), against: `eBL ${S11.bl}`, cargo: `${S11.containers.join(", ")}` })],
+  ["10 Деливери-ордер.pdf", novoDeliveryOrder(S11, { no: fresh("BSA-DO-26-11820"), day: D(0), against: `eBL ${S11.bl}`, cargo: `${S11.containers.join(", ")}` })],
 ];
 // the companies an electronic bill passes between, each checked by Sila before it does: the line and the supplier
 const docs11k = [
@@ -276,7 +276,7 @@ const docs12 = [
   ["04 Certificate of weight (исправлено).pdf", weightCert(S12, sum(S12.lines, "gross") / 1000)],
   ["05 Внешнеторговый контракт.pdf", contract(S12)],
   ["06 Декларация о соответствии.pdf", doconf(S12, { no: "BR.РА02.В.61418/26", reg: "ТР ТС 021/2011 «О безопасности пищевой продукции»" })],
-  ["07 Деливери-ордер.pdf", novoDeliveryOrder(S12, { no: "BSA-DO-26-12044", day: D(0), against: `Bill of lading ${S12.bl} (original, endorsed)`, cargo: "Raw cane sugar in bulk" })],
+  ["07 Деливери-ордер.pdf", novoDeliveryOrder(S12, { no: fresh("BSA-DO-26-12044"), day: D(0), against: `Bill of lading ${S12.bl} (original, endorsed)`, cargo: "Raw cane sugar in bulk" })],
 ];
 S13.payment = `Documentary collection, documents against acceptance (D/A) of a draft at 90 days after sight, through the buyer's bank: ${ISSUING.name}.`;
 const inv13bad = invoice({ ...S13, invoiceNo: S13.badInvoiceNo });

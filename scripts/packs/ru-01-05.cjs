@@ -15,7 +15,7 @@
 // Everything is made up. The pack's layout is kit.cjs's (README.md in this folder).
 //   node scripts/packs/ru-01-05.cjs <out dir>   (writes <out dir> and <out dir>.zip)
 const path = require("path");
-const { num, ruNum, container, awb, sum, ruDay, enDay, writePack, dayFrom, PRINT_DAY } = require("./kit.cjs");
+const { num, ruNum, container, awb, sum, ruDay, enDay, writePack, dayFrom, PRINT_DAY, fresh } = require("./kit.cjs");
 
 // every date counted from the day the pack is printed (PACK_DAY, else today): what is sent is dated that day or before,
 // as Sila takes no document dated ahead of the day it is sent; only the arrivals lie ahead
@@ -41,8 +41,8 @@ const S1 = {
   forwarder: { name: "Ningbo Ocean Link Logistics Co., Ltd.", addr: ["Room 1208, 6 Zhongshan East Road", "Ningbo, China"], email: "ops@nolink.example", color: "#0f4c5c" },
   carrier: { name: "COSCO Shipping Lines Co., Ltd.", addr: ["378 Dong Da Ming Road", "Shanghai, China"], color: "#174a7c" },
   incoterm: "FOB", place: "Ningbo", currency: "USD", pol: "Ningbo (CNNBO)", pod: "Big Port Saint Petersburg (RULED)",
-  vessel: "COSCO ARIES", voyage: "071W", container: container("CSNU", "641220"), seal: "CN7718204", bl: "COSU6412207714",
-  proformaNo: "NHOF-PI-26-1207", invoiceNo: "NHOF-INV-26-1207", plNo: "NHOF-PL-26-1207", marks: "BALTIKA / SPB / NHOF-1207 / 1-305",
+  vessel: "COSCO ARIES", voyage: "071W", container: container("CSNU", "641220"), seal: fresh("CN7718204"), bl: fresh("COSU6412207714"),
+  proformaNo: fresh("NHOF-PI-26-1207"), invoiceNo: fresh("NHOF-INV-26-1207"), plNo: fresh("NHOF-PL-26-1207"), marks: "BALTIKA / SPB / NHOF-1207 / 1-305",
   lines: [
     { desc: "Steel office desks, 140 x 70 cm", ru: "столы письменные металлические", hs: "9403105100", unit: "pcs", qty: 160, price: 96, packages: 160, net: 4480, gross: 5120 },
     { desc: "Wooden office desks with drawers, 120 x 60 cm", ru: "столы письменные деревянные с ящиками", hs: "9403301100", unit: "pcs", qty: 145, price: 72, packages: 145, net: 3770, gross: 4350 },
@@ -56,7 +56,7 @@ const S2 = {
   forwarder: { name: "Pearl River Air Logistics Ltd.", addr: ["Unit 5, Bao'an Airport Logistics Park", "Shenzhen, China"], email: "air@pearlriver.example", color: "#3b4a8c" },
   incoterm: "FCA", place: "Shenzhen Bao'an Airport", currency: "USD", from: "Shenzhen Bao'an (SZX)", to: "Moscow Sheremetyevo (SVO)",
   flight: "SU 205", awb: awb("555", 2604117), packages: 52,
-  proformaNo: "LW-PI-26-0912", invoiceNo: "LW-INV-26-0912", plNo: "LW-PL-26-0912", marks: "BALTIKA / SVO / LW-0912 / 1-52",
+  proformaNo: fresh("LW-PI-26-0912"), invoiceNo: fresh("LW-INV-26-0912"), plNo: fresh("LW-PL-26-0912"), marks: "BALTIKA / SVO / LW-0912 / 1-52",
   lines: [
     { desc: "Wi-Fi 6 routers, model LW-AX3000", ru: "Wi-Fi роутеры", hs: "8517620009", unit: "pcs", qty: 800, price: 38.5, packages: 40, net: 352, gross: 384, model: "LW-AX3000" },
     { desc: "Wi-Fi 6 access points, model LW-AP1800", ru: "точки доступа Wi-Fi", hs: "8517620009", unit: "pcs", qty: 240, price: 54, packages: 12, net: 74, gross: 84, model: "LW-AP1800" },
@@ -69,7 +69,7 @@ const S3 = {
   supplier: { name: "Denizli Havlu Tekstil A.Ş.", addr: ["Organize Sanayi Bölgesi, 7. Cadde No: 14", "Denizli, Türkiye"], email: "export@denizlihavlu.example", color: "#7b1f4b", bank: "Türkiye İş Bankası A.Ş., Denizli Branch", swift: "ISBKTRIS", account: "TR33 0006 4000 0011 2345 6789 01" },
   carrier: { name: "Anatolia Road Freight Ltd. Şti.", addr: ["Akçeşme Mah. 3. Sokak No: 9", "Denizli, Türkiye"], email: "trucks@anatoliaroad.example", color: "#5b4a1f" },
   incoterm: "CPT", place: "Moscow", currency: "USD", from: "Denizli, Türkiye", to: "Moscow, Russia", border: "Verkhny Lars road crossing",
-  cmr: "TR-CMR-26-55180", truck: "20 ADR 518 / 20 ADT 044", proformaNo: "DHT-PI-26-0388", invoiceNo: "DHT-INV-26-0388", plNo: "DHT-PL-26-0388", marks: "BALTIKA / MOW / DHT-0388 / 1-300",
+  cmr: fresh("TR-CMR-26-55180"), truck: "20 ADR 518 / 20 ADT 044", proformaNo: fresh("DHT-PI-26-0388"), invoiceNo: fresh("DHT-INV-26-0388"), plNo: fresh("DHT-PL-26-0388"), marks: "BALTIKA / MOW / DHT-0388 / 1-300",
   lines: [
     { desc: "Cotton terry towels, 70 x 140 cm, 500 g/m2", ru: "полотенца махровые хлопчатобумажные", hs: "6302600000", unit: "pcs", qty: 6000, price: 4.9, packages: 200, net: 2940, gross: 3120 },
     { desc: "Cotton terry hand towels, 50 x 90 cm", ru: "полотенца для рук махровые", hs: "6302600000", unit: "pcs", qty: 6000, price: 2.35, packages: 100, net: 1350, gross: 1440 },
@@ -83,8 +83,8 @@ const S4 = {
   carrier: { name: "Saigon Ocean Lines Co., Ltd.", addr: ["2 Ton Duc Thang, District 1", "Ho Chi Minh City, Vietnam"], color: "#0d5c63", email: "docs@saigonocean.example" },
   insurer: { name: "Bao Viet Insurance Corporation", addr: ["104 Tran Hung Dao", "Hanoi, Vietnam"], color: "#a1271f" },
   incoterm: "CIF", place: "Saint Petersburg", currency: "USD", pol: "Cat Lai, Ho Chi Minh City (VNCLI)", pod: "Big Port Saint Petersburg (RULED)",
-  vessel: "SAIGON PRIDE", voyage: "2650N", containers: [container("SOLU", "265011"), container("SOLU", "265012")], seals: ["VN50122", "VN50123"], bl: "SOLU26CLI08812",
-  proformaNo: "MDS-PI-26-0441", invoiceNo: "MDS-INV-26-0441", plNo: "MDS-PL-26-0441", cooNo: "VN-RU 26/04/0812", phytoNo: "VN-PHYTO-26-118402", insNo: "BV-MC-26-77304", draft: "MDS-BE-26-0441",
+  vessel: "SAIGON PRIDE", voyage: "2650N", containers: [container("SOLU", "265011"), container("SOLU", "265012")], seals: ["VN50122", "VN50123"], bl: fresh("SOLU26CLI08812"),
+  proformaNo: fresh("MDS-PI-26-0441"), invoiceNo: fresh("MDS-INV-26-0441"), plNo: fresh("MDS-PL-26-0441"), cooNo: fresh("VN-RU 26/04/0812"), phytoNo: fresh("VN-PHYTO-26-118402"), insNo: fresh("BV-MC-26-77304"), draft: fresh("MDS-BE-26-0441"),
   marks: "BALTIKA / SPB / MDS-0441 / 1-780",
   lines: [
     { desc: "Vietnamese black pepper, whole, neither crushed nor ground, 550 g/l, 50 kg bags", ru: "перец черный, не дробленый и не молотый", hs: "0904110000", unit: "kg", qty: 39000, price: 6.4, packages: 780, net: 39000, gross: 39390 },
@@ -96,8 +96,8 @@ const S5 = {
   supplier: { name: "Ningbo Brightway Lighting Co., Ltd.", addr: ["No. 15 Xingye Road, Beilun", "Ningbo, Zhejiang, China"], email: "export@brightway.example", color: "#b8860b", bank: "Bank of China, Ningbo Branch", swift: "BKCHCNBJ92A", account: "3586 2210 9918" },
   carrier: { name: "Manzhouli Rail Logistics Co., Ltd.", addr: ["12 Station Road", "Manzhouli, Inner Mongolia, China"], color: "#4a2f73", email: "rail@manzhouli.example" },
   incoterm: "DAP", place: "Zabaikalsk", currency: "USD", from: "Manzhouli station, China", to: "Zabaikalsk station, Russia",
-  smgs: "ZBK-26-117042", wagon: "Wagon 5321 8840", lc: "BSPB-ILC-26-005512", lcAmount: 46800,
-  proformaNo: "BW-PI-26-0501", invoiceNo: "BW-INV-26-0501", plNo: "BW-PL-26-0501", marks: "BALTIKA / ZBK / BW-0501 / 1-240",
+  smgs: fresh("ZBK-26-117042"), wagon: "Wagon 5321 8840", lc: fresh("BSPB-ILC-26-005512"), lcAmount: 46800,
+  proformaNo: fresh("BW-PI-26-0501"), invoiceNo: fresh("BW-INV-26-0501"), plNo: fresh("BW-PL-26-0501"), marks: "BALTIKA / ZBK / BW-0501 / 1-240",
   lines: [
     { desc: "LED panel lights 600 x 600 mm, 40 W", ru: "светильники светодиодные потолочные", hs: "9405420039", unit: "pcs", qty: 2400, price: 19.5, packages: 240, net: 6240, gross: 6860 },
   ],
@@ -241,7 +241,7 @@ const docs1 = [
   ["05 Freight invoice.pdf", freightInvoice(S1, S1.forwarder, S1.freight, S1.bl, `sea waybill ${S1.bl}`)],
   ["06 Внешнеторговый контракт.pdf", contract(S1)],
   ["07 Декларация о соответствии.pdf", doconf(S1, { no: "CN.РА01.В.24518/26", reg: "ТР ТС 025/2012 «О безопасности мебельной продукции»" })],
-  ["08 Деливери-ордер.pdf", deliveryOrder(S1, { no: "BMA-DO-26-04417", day: S1.dates.eta > PRINT_DAY ? PRINT_DAY : S1.dates.eta, against: `Sea waybill ${S1.bl}` })],
+  ["08 Деливери-ордер.pdf", deliveryOrder(S1, { no: fresh("BMA-DO-26-04417"), day: S1.dates.eta > PRINT_DAY ? PRINT_DAY : S1.dates.eta, against: `Sea waybill ${S1.bl}` })],
 ];
 
 // 02: paid in advance against the proforma; the air waybill's weight mistyped, and right
@@ -294,7 +294,7 @@ const docs3 = [
   ["03 Packing list.pdf", packingList(S3)],
   ["04 CMR (ОШИБКА - число мест).pdf", cmr(S3, S3.badPackages)],
   ["04 CMR (исправлено).pdf", cmr(S3, sum(S3.lines, "packages"))],
-  ["05 Требование об оплате (банк).pdf", bankDemand(S3, { ref: "BSPB-COL-26-118" })],
+  ["05 Требование об оплате (банк).pdf", bankDemand(S3, { ref: fresh("BSPB-COL-26-118") })],
   ["06 Внешнеторговый контракт.pdf", contract(S3)],
   ["07 Сертификат соответствия.pdf", cert(S3, { no: "TR.АЖ58.В.01934/26", reg: "ТР ТС 017/2011 «О безопасности продукции легкой промышленности»" })],
 ];
@@ -343,7 +343,7 @@ const docs4 = [
   ["06 Insurance certificate.pdf", insurance(S4)],
   ["07 Bill of lading.pdf", seaDoc(S4, { kind: "Bill of Lading", consignee: ["To order of the shipper", "(endorsed in blank)"], containers: S4.containers, seals: S4.seals })],
   ["08 Bill of exchange.pdf", draft(S4)],
-  ["09 Требование об акцепте (банк).pdf", bankDemand(S4, { ref: "BSPB-COL-26-131", accept: true, tenor: "60 days after sight" })],
+  ["09 Требование об акцепте (банк).pdf", bankDemand(S4, { ref: fresh("BSPB-COL-26-131"), accept: true, tenor: "60 days after sight" })],
   ["10 Внешнеторговый контракт.pdf", contract(S4)],
 ];
 
