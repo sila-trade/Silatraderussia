@@ -1,0 +1,18 @@
+import { describe, expect, it } from "vitest";
+import { admissible } from "../../src/lib/scan";
+import { readWithRules } from "../../src/reader/rules";
+
+// A3-05: a PDF encrypted with an empty user password (it opens without a password; an owner password only restricts
+// editing, ISO 32000-1:2008 §7.6.3.1) is refused at upload as "protected by a password", though Sila's reader reads it.
+// The file: an invoice (pdf-lib, Helvetica) encrypted by pypdf 'encrypt(user_password="", owner_password="owner-secret",
+// algorithm="AES-128", permissions_flag=0b0100)' (print only).
+const OWNER_ONLY = Buffer.from("JVBERi0xLjcKJeLjz9MKMSAwIG9iago8PAovUHJvZHVjZXIgPDg2MmJhZmJmZmMzYzAxODI5NjQ2MzUxMzk3OTVmN2I0YTFmMjNkZGZlMjMwYTI5NmZhZDRkNTA0MTUxYzU4Zjc+Cj4+CmVuZG9iagoyIDAgb2JqCjw8Ci9UeXBlIC9QYWdlcwovQ291bnQgMQovS2lkcyBbIDQgMCBSIF0KPj4KZW5kb2JqCjMgMCBvYmoKPDwKL1R5cGUgL0NhdGFsb2cKL1BhZ2VzIDIgMCBSCj4+CmVuZG9iago0IDAgb2JqCjw8Ci9UeXBlIC9QYWdlCi9SZXNvdXJjZXMgPDwKL0ZvbnQgPDwKL0hlbHZldGljYS03MDk4NDgwNzg5IDUgMCBSCi9IZWx2ZXRpY2EtOTc0MjY4MjU2OCA1IDAgUgovSGVsdmV0aWNhLTIwMDA4MDU5ODYgNSAwIFIKL0hlbHZldGljYS05NzUwNDY5MjA3IDUgMCBSCi9IZWx2ZXRpY2EtNzU3MjUzMzY4NiA1IDAgUgovSGVsdmV0aWNhLTg0NTAxODAxMDcgNSAwIFIKL0hlbHZldGljYS04NjU5ODcxODc4IDUgMCBSCi9IZWx2ZXRpY2EtNTgyNDY2MjMzOCA1IDAgUgovSGVsdmV0aWNhLTE4NDg1MjQxNzUgNSAwIFIKL0hlbHZldGljYS03ODg4OTExMDYzIDUgMCBSCj4+Ci9YT2JqZWN0IDw8Cj4+Ci9FeHRHU3RhdGUgPDwKPj4KPj4KL01lZGlhQm94IFsgMCAwIDU5NSA4NDIgXQovQW5ub3RzIFsgXQovQ29udGVudHMgWyA2IDAgUiBdCi9QYXJlbnQgMiAwIFIKPj4KZW5kb2JqCjUgMCBvYmoKPDwKL1R5cGUgL0ZvbnQKL1N1YnR5cGUgL1R5cGUxCi9CYXNlRm9udCAvSGVsdmV0aWNhCi9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nCj4+CmVuZG9iago2IDAgb2JqCjw8Ci9GaWx0ZXIgL0ZsYXRlRGVjb2RlCi9MZW5ndGggMzUyCj4+CnN0cmVhbQq/G7+RhAm7tZDnkqGZ44Ski2Rqdd2NspTcAKQNsZSAP5UxPG4vSHBZnb1ePxXU8G4/dP18Ji7n0uJnu4FY29zwCls2lubnwszbW6b+pU7ixt3klu2IT0cYFyDRPl5Nyr+EyEVsakHYcSxi7tsJklv87BpT1PVHFxD+Of45svT1/unEVqGNpUBcgauLFfDjm9cUAUZ2M1nrKaS/GsclzybfMmx/rG13Y5ap15kqPwfJG3YRHZB0YzCKX4q/3aYZLN094Wzk3AXWGKk+hoFvhK+V+IPgf46bka2kClhuJD/Q+KmeClrxxv426qkVu57y1DkSoLA3P+xnlsVHaMbb+yb7J0iemMSE266XNpSm05kdfl1xoNjmdd6kjyhnmq+R4kg8V8umLFXrbSDjDosFzgJoHOmdvWzcvty4gzCNwQe1H7mUSPvRtscE7FSs4R2o1gaizlZ6k5dS3tIbD/dtKftfCmVuZHN0cmVhbQplbmRvYmoKNyAwIG9iago8PAovViA0Ci9SIDQKL0xlbmd0aCAxMjgKL1AgNAovRmlsdGVyIC9TdGFuZGFyZAovTyA8OTEzYjA3M2Y1YjY1OTU0YzhiNmRhMjIxNjk5NzFhMTc3YjdlNmQ5NGExMDZmZjc1YzBjMTYyOTZiYzE1NDEyZT4KL1UgPDNhZDBjMzI4OWRjZjU1ZGYyNWNiMWY3NTk5ZmQ1ZmMxMjhiZjRlNWU0ZTc1OGE0MTY0MDA0ZTU2ZmZmYTAxMDg+Ci9DRiA8PAovU3RkQ0YgPDwKL0F1dGhFdmVudCAvRG9jT3BlbgovQ0ZNIC9BRVNWMgovTGVuZ3RoIDE2Cj4+Cj4+Ci9TdG1GIC9TdGRDRgovU3RyRiAvU3RkQ0YKPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAxNSAwMDAwMCBuIAowMDAwMDAwMTEzIDAwMDAwIG4gCjAwMDAwMDAxNzIgMDAwMDAgbiAKMDAwMDAwMDIyMSAwMDAwMCBuIAowMDAwMDAwNjY3IDAwMDAwIG4gCjAwMDAwMDA3NjQgMDAwMDAgbiAKMDAwMDAwMTE4OCAwMDAwMCBuIAp0cmFpbGVyCjw8Ci9TaXplIDgKL1Jvb3QgMyAwIFIKL0luZm8gMSAwIFIKL0lEIFsgPDM4MzQ2NjMyNjUzMzY1NjQzMDM2NjU2NTMwMzYzOTYyNjI2NTMwNjMzMDM2Mzk2MjM0Mzc2MzM0MzIzNjYyMzg+IDwzODM0NjYzMjY1MzM2NTY0MzAzNjY1NjUzMDM2Mzk2MjYyNjUzMDYzMzAzNjM5NjIzNDM3NjMzNDMyMzY2MjM4PiBdCi9FbmNyeXB0IDcgMCBSCj4+CnN0YXJ0eHJlZgoxNDg2CiUlRU9GCg==", "base64");
+
+describe("A3-05: a permissions-only encrypted PDF is admitted", () => {
+  it("opens without a password, so the reader reads it", async () => {
+    expect((await readWithRules("INV", OWNER_ONLY)).reading.number?.value).toBe("NBL-2026-0417");
+  });
+  it("is kept at upload, not refused as protected by a password", async () => {
+    expect(await admissible(OWNER_ONLY)).toMatchObject({ ok: true, mime: "application/pdf" });
+  });
+});
