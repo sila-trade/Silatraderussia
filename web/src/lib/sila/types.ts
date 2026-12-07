@@ -114,13 +114,15 @@ export type KybAlert = {
 };
 /** A name on a sanctions list that screening found close to a company's name or its signatory's. */
 /** the lists Sila screens against (docs/adr/0021) */
-export type SanctionList = "un" | "eu" | "ofac" | "uk" | "us";
+export type SanctionList = "rfm" | "un" | "pp851" | "eu" | "ofac" | "uk" | "us";
 /**
  * A possible match on a sanctions list, and why: the words of the two names matched one to one (`same`: the same word;
  * `spelling`: the same name in another spelling), and those left over on each side. No score: the rule is met or not.
  * (Matches recorded before the words were kept have none.)
  */
-export type SanctionMatch = { list: SanctionList; ref: string; listed: string; words?: { ours: string; listed: string; how: "same" | "spelling" }[]; unmatched?: { ours: string[]; listed: string[] }; countries?: string[]; programs?: string[] };
+export type SanctionMatch = { list: SanctionList; ref: string; listed: string; words?: { ours: string; listed: string; how: "same" | "spelling" }[]; unmatched?: { ours: string[]; listed: string[] }; countries?: string[]; programs?: string[];
+  /** what the list says of them beside the names: a person's birth date and place, a company's ИНН and ОГРН, the act */
+  details?: string };
 /**
  * `since`: verified (by Sila's reviewer, on its application) and monitored since. `asked`: Sila asked the supplier, on
  * its link, for what verifies it, with no period (`due` and `lapsed`: the period asks made before 18 October 2026 had).

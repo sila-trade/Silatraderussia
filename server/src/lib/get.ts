@@ -1,13 +1,19 @@
 import http from "node:http";
 import https from "node:https";
+import tls from "node:tls";
+import { RUSSIAN_TRUSTED_CA } from "./russian-ca";
 
 // Fetching public reference data (sanctions lists, the GLEIF register, UN Comtrade, Russia's registers): a GET, or a
 // register's search posted, with a time limit and a size cap, following redirects, through the HTTPS proxy when the
 // environment sets one (CI and sandboxes; production reaches out directly).
 
 export type Got = { status: number; body: Buffer; type: string; url: string };
-/** `proxy`: an HTTPS proxy to read this one through (Sila's gateway in Russia, RU_PROXY, for a site that answers only from there) */
-export type Getter = (url: string, opts?: { maxBytes?: number; timeoutMs?: number; accept?: string; proxy?: string }) => Promise<Got>;
+/**
+ * `proxy`: an HTTPS proxy to read this one through (Sila's gateway in Russia, RU_PROXY, for a site that answers only
+ * from there). `russianCA`: the site's certificate is from the Russian Trusted Root CA (Минцифры), trusted beside the
+ * usual roots for this request only (russian-ca.ts).
+ */
+export type Getter = (url: string, opts?: { maxBytes?: number; timeoutMs?: number; accept?: string; proxy?: string; russianCA?: boolean }) => Promise<Got>;
 
 const noProxy = (host: string) => (process.env.NO_PROXY ?? process.env.no_proxy ?? "").split(",").map((x) => x.trim()).filter(Boolean)
   .some((x) => host === x || (x.startsWith(".") ? host.endsWith(x) : host.endsWith(`.${x}`)));
@@ -39,7 +45,7 @@ async function request(method: "GET" | "POST", url: string, payload: string | un
     const lib = at.protocol === "http:" ? http : https;
     const agent = opts.proxy ? await gateway(opts.proxy) : at.protocol === "https:" ? await proxyAgent(at.hostname) : undefined;
     const res = await new Promise<http.IncomingMessage>((resolve, reject) => {
-      const req = lib.request(at, { method: verb, agent, headers: { "user-agent": UA, accept: opts.accept ?? "*/*", ...headers, ...(body !== undefined ? { "content-length": String(Buffer.byteLength(body)) } : {}) }, timeout, signal }, resolve);
+      const req = lib.request(at, { method: verb, agent, ...(opts.russianCA ? { ca: [...tls.getCACertificates("default"), ...RUSSIAN_TRUSTED_CA] } : {}), headers: { "user-agent": UA, accept: opts.accept ?? "*/*", ...headers, ...(body !== undefined ? { "content-length": String(Buffer.byteLength(body)) } : {}) }, timeout, signal }, resolve);
       req.on("timeout", () => req.destroy(new Error(`timed out after ${timeout} ms: ${at.host}`)));
       req.on("error", reject);
       req.end(body);

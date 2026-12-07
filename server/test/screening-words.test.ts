@@ -11,11 +11,11 @@ describe("the screening page's words", () => {
     const org = { en: "Ningbo" };
     expect(screeningActWords("clear", org).en).toBe("Clear the alert: Ningbo");
     expect(screeningActWords("suspend").en).toBe("Suspend the company");
-    // (none of Russia's lists connected yet, RC-10: it says so; once one is, the screening is only yet to run)
-    expect(lastScreenedWords(null).en).toBe("Not screened: Rosfinmonitoring's lists aren't connected to Sila yet");
-    screenAgainstLists(["un"]);
+    // (Russia's lists connected, RC-10: the screening is only yet to run; with none, it says so)
     expect(lastScreenedWords(null).en).toBe("Not screened yet");
     screenAgainstLists([]);
+    expect(lastScreenedWords(null).en).toBe("Not screened: Sila hasn't read the sanctions lists yet");
+    screenAgainstLists(["rfm", "un", "pp851"]);
     expect(screenedWords(40, 1)).toEqual({ en: "40 companies and signatories screened · 1 possible matches raised" });
   });
 

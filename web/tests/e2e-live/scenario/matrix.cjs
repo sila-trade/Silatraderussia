@@ -95,6 +95,9 @@ function matrix(k) {
         extra: [...(extra.batches ? [["Batches", extra.batches(v)]] : [])] }),
       fill: (v) => all(fields({ number: no, issuingBody: issuer, body: issuer, date: at(extra.date, v) ?? D.cert, validUntil: at(extra.valid, v) ?? day(180), verifyRef: extra.ref }), covers({ batches: extra.batches?.(v), models: extra.models, packages: extra.packages })),
     });
+    // a paper issued for this shipment only (engine.ts ONCE) the cast gives no number for: numbered as the run's own, as
+    // the cast's are (run(): a vet certificate "VET" on every run was the run before's, and Sila rightly sent it back)
+    const own = (tag) => `${f.key.toUpperCase()}-${tag}-${R.n}`;
     // the specs, by the name the checklist gives each
     const S = [];
     const add = (re, spec) => S.push({ re, ...spec });
@@ -110,6 +113,15 @@ function matrix(k) {
         async (p) => { if (f.uncertified && await p.locator("#l0-origin").count()) await p.selectOption("#l0-origin", ""); }) });
     add(/^Packing list/, { pdf: (v) => C.packing({ ...g, lines: f.lines.map((l, i) => ({ ...l, packages: pkgs(v)[i] })) }, { number: `${f.key.toUpperCase()}-PL-${R.n}`, date: D.inv }),
       fill: (v) => all(fields({ number: `${f.key.toUpperCase()}-PL-${R.n}`, date: D.inv }), lineFields(f.lines.map((l, i) => ({ ...l, packages: pkgs(v)[i] })), "packing")) });
+    // the importer's foreign trade contract with the supplier, the declaration's basis (ТК ЕАЭС ст. 108 п. 1 пп. 1; graph 44
+    // code 03011): its amount covers the year's supplies, its terms are the invoice's, and the bank that put it on record
+    // gave it its unique number (Инструкция Банка России № 181-И, from 3 million roubles: engine.ts UNK_FROM_RUB)
+    const contractNo = `${f.key.toUpperCase()}-KT-${R.n}`, contractSum = Math.ceil(R.value * 4);
+    const unk = `2612${String(R.n).padStart(4, "0").slice(-4)}/1000/0000/2/1`;
+    add(/^Sales contract/, { pdf: () => C.certificate(null, { title: "Foreign trade contract", number: contractNo, date: day(-40), issuer: imp.name,
+      text: `Foreign trade contract ${contractNo} between ${sup.name} (seller) and ${imp.name}, Russia (buyer): ${f.goods}, ${f.incoterm} (Incoterms 2020), total ${f.currency} ${contractSum}, valid to ${day(700)}. Unique contract number ${unk}.` }),
+      fill: () => all(fields({ number: contractNo, date: day(-40), currency: f.currency, total: contractSum, validUntil: day(700), unk }),
+        async (p) => { if (await p.locator("#e-incoterm-rule").count()) { const [r, ...at2] = f.incoterm.split(" "); await p.selectOption("#e-incoterm-rule", r); await p.fill("#e-incoterm", at2.join(" ")); } }) });
     // (the certificate's form as the file names it, read when it is printed: the file's checklist is known only once it
     // is open, after this set is made)
     const cooForm = () => /form A/.test(R.cooLabel ?? "") ? "a" : "general";
@@ -126,13 +138,13 @@ function matrix(k) {
       fill: () => fields({ number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuingBody: R.agentName }) });
     add(/^Freight invoice/, { pdf: () => C.certificate(null, { title: "Freight invoice", number: `${f.key.toUpperCase()}-FI-${R.n}`, date: D.etd, issuer: fw?.name ?? sup.name, text: `Ocean or air freight ${f.pol} to Russia, ${f.currency} ${Math.round(totalKg * 10)}.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-FI-${R.n}`, issuingBody: fw?.name ?? sup.name, date: D.etd, currency: f.currency, total: Math.round(totalKg * 10) }) });
-    add(/^Insurance certificate/, { pdf: () => C.certificate(null, { title: "Marine insurance certificate", number: f.certs?.ins ?? `${f.key.toUpperCase()}-INS`, date: D.etd, issuer: "Mutual Marine Assurance", text: `Institute Cargo Clauses (A), 110% of CIF value.` }),
-      fill: () => fields({ number: f.certs?.ins ?? `${f.key.toUpperCase()}-INS`, issuingBody: "Mutual Marine Assurance", date: D.etd, currency: f.currency, total: Math.round(R.value * 1.1), premium: Math.round(R.value * 0.002) }) });
-    add(/^Health certificate/, cert("Health certificate for export", f.certs?.health ?? "HC", `${sup.country} food safety authority`, { ref: f.certs?.healthRef ?? `${f.key}-hc-ref`,
+    add(/^Insurance certificate/, { pdf: () => C.certificate(null, { title: "Marine insurance certificate", number: f.certs?.ins ?? own("INS"), date: D.etd, issuer: "Mutual Marine Assurance", text: `Institute Cargo Clauses (A), 110% of CIF value.` }),
+      fill: () => fields({ number: f.certs?.ins ?? own("INS"), issuingBody: "Mutual Marine Assurance", date: D.etd, currency: f.currency, total: Math.round(R.value * 1.1), premium: Math.round(R.value * 0.002) }) });
+    add(/^Health certificate/, cert("Health certificate for export", f.certs?.health ?? own("HC"), `${sup.country} food safety authority`, { ref: f.certs?.healthRef ?? `${f.key}-hc-ref`,
       date: (v) => (d.hcLateDays && v === 1 ? day((f.etdDays ?? 0) + d.hcLateDays) : D.cert), batches: (v) => (d.hcBatches && v === 1 ? d.hcBatches : batches) }));
     add(/^Halal certificate/, cert("Halal certificate", f.certs?.halal ?? "HALAL", "Islamic certification centre"));
-    add(/^Phytosanitary certificate/, cert("Phytosanitary certificate", f.certs?.phyto ?? "PHYTO", `${sup.country} plant protection organisation`));
-    add(/^Veterinary certificate/, cert("Veterinary health certificate", f.certs?.vet ?? "VET", `${sup.country} veterinary authority`, { ref: `${f.certs?.vet ?? "VET"}-V` }));
+    add(/^Phytosanitary certificate/, cert("Phytosanitary certificate", f.certs?.phyto ?? own("PHYTO"), `${sup.country} plant protection organisation`));
+    add(/^Veterinary certificate/, cert("Veterinary health certificate", f.certs?.vet ?? own("VET"), `${sup.country} veterinary authority`, { ref: `${f.certs?.vet ?? own("VET")}-V` }));
     add(/^Certificate of analysis/, cert("Certificate of analysis", f.certs?.coa ?? "COA", "Accredited laboratory (ISO/IEC 17025)", { batches: () => batches }));
     add(/^Caviar export approval|CITES/, cert("CITES export permit", f.certs?.cites ?? "CITES", `${sup.country} CITES management authority`));
     // goods entering the EAEU by land at another member state's border come on to Russia under customs transit: the transit

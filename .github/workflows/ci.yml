@@ -322,9 +322,11 @@ jobs:
           export DCSA_PLATFORM=SILA DCSA_SIGNING_KEY="$(cat ../dcsa.pem)"
           # the reader against the live run's stand-in model (tests/e2e-live/reader.cjs), measured over one document
           export READER_PROVIDER=claude ANTHROPIC_API_KEY=ci-stand-in ANTHROPIC_BASE_URL=http://127.0.0.1:8098 READER_MIN=1 READER_BAR=0.9
-          # sanctions screening: Russia's lists only, and none connected yet (web/src/lib/sila/kyb.ts screenedLists, RC-10), so
-          # nothing screens and its live suite (screening) is set aside with it; the mechanism keeps its own test
-          # (server/test/screening.test.ts). When a list is connected, the suite returns against the stand-in mirror
+          # sanctions screening: Russia's lists only (web/src/lib/sila/kyb.ts screenedLists, RC-10): Rosfinmonitoring's and the
+          # UN's from the stand-in mirror, which is up only while the screening suite runs, and ПП № 851's kept in the code,
+          # so everyone is screened on that one meanwhile. The live suite (screening) is set aside until it is rebuilt on
+          # Russia's lists (it was written on the UN, EU, US and UK files); the mechanism and the lists keep their own tests
+          # (server/test/screening.test.ts, screening-russia.test.ts)
           export SCREENING=on SANCTIONS_MIRROR=http://127.0.0.1:8097
           # the regulation watcher against the live run's stand-in mirror of the sources (tests/e2e-live/regulation.cjs)
           export REGULATION_WATCH=on REGULATION_MIRROR=http://127.0.0.1:8096

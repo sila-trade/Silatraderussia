@@ -6,37 +6,37 @@ import { execute, systemCaller } from "../core/execute";
 import type { Q } from "../db/q";
 import type { Change } from "../http/bus";
 import { changeOf } from "../http/refresh";
-import { get as httpGet, type Getter } from "../lib/get";
+import { get as httpGet, type Getter, type Got } from "../lib/get";
 import { EXT, LISTS, PARSE, type ListId, type Listed } from "./lists";
 import { closer, Index, type Hit } from "./match";
 import { OPERATOR } from "@core/gov";
 import { screenAgainstLists, screenedLists } from "@core/kyb";
 
-// Sanctions screening (research/18 §6, docs/adr/0021): Sila fetches the lists this deployment screens against (`screenedLists` in the core) every day, keeps who they name, and
+// Sanctions screening (research/18 §6, docs/adr/0021): Sila fetches the lists this deployment screens against (`screenedLists` in the core: Russia's) every day, keeps who they name, and
 // screens every company that trades on Sila, and the people who sign for them, against them: a company when it
 // arrives or changes its name, everyone again whenever a list changes. A possible match goes to Sila's reviewer once,
 // through the rules (`screened`); the reviewer decides. Nothing about a match is decided here.
 
 const SYSTEM = systemCaller();
 /** Every list Sila can read, in the order it reads them. */
-const READABLE: readonly ListId[] = ["un", "eu", "ofac", "uk", "us"];
-/** the lists screened against: the core's (`screenedLists`, Russia's only, none connected yet: RC-10); a test of the mechanism sets its own */
+const READABLE: readonly ListId[] = ["rfm", "un", "pp851", "eu", "ofac", "uk", "us"];
+/** the lists screened against: the core's (`screenedLists`, Russia's only: RC-10); a test of the mechanism sets its own */
 const ORDER = (): readonly ListId[] => screenedLists();
 export function screenAgainst(ids: readonly ListId[] = READABLE) { screenAgainstLists(ids); cached = null; }
 type Log = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
 
 export type ScreeningCtx = {
-  /** where the lists come from: each body's own address, or a mirror serving un.xml, eu.xml, ofac.xml, uk.xml and us.csv */
+  /** where the lists come from: each body's own address, or a mirror serving rfm.html, un.xml, eu.xml, ofac.xml, uk.xml and
+   *  us.csv (a list kept in the code isn't fetched: `LISTS[id].bundled`) */
   urls: Record<ListId, string>;
   everyHours: number;
   get: Getter;
 };
 
 export function screeningFrom(config: Config, get: Getter = httpGet): ScreeningCtx | null {
-  // (on only where a list this deployment screens against is connected: none of Russia's yet, RC-10)
   if (config.SCREENING !== "on" || !ORDER().length) return null;
   const base = config.SANCTIONS_MIRROR?.replace(/\/$/, "");
-  const urls = Object.fromEntries(ORDER().map((id) => [id, base ? `${base}/${id}.${EXT[id]}` : LISTS[id].url])) as Record<ListId, string>;
+  const urls = Object.fromEntries(ORDER().map((id) => [id, base && !LISTS[id].bundled ? `${base}/${id}.${EXT[id]}` : LISTS[id].url])) as Record<ListId, string>;
   return { urls, everyHours: config.SCREENING_EVERY_HOURS, get };
 }
 
@@ -61,7 +61,7 @@ export async function refreshLists(pool: Pool, ctx: ScreeningCtx, log: Log, forc
     const was = rows.get(id);
     if (!force && was?.checked_at && Date.now() - Date.parse(was.checked_at) < ctx.everyHours * 3_600_000 && !was.error) continue;
     try {
-      const got = await ctx.get(ctx.urls[id], { maxBytes: 128 * 1024 * 1024, timeoutMs: 300_000, accept: EXT[id] === "csv" ? "text/csv" : "application/xml, text/xml" });
+      const got = await fetchList(ctx, id);
       if (got.status !== 200) throw new Error(`${got.status} from ${new URL(got.url).host}`);
       const sha256 = createHash("sha256").update(got.body).digest("hex");
       checked++;
@@ -89,6 +89,23 @@ export async function refreshLists(pool: Pool, ctx: ScreeningCtx, log: Log, forc
   return { changed, failed };
 }
 
+const ACCEPT = { xml: "application/xml, text/xml", csv: "text/csv", html: "text/html", json: "application/json" } as const;
+/**
+ * A list as its body publishes it, or as the code keeps it. A connection the site drops is tried twice more
+ * (Rosfinmonitoring's resets one now and then); an answer, whatever it is, is the answer.
+ */
+async function fetchList(ctx: ScreeningCtx, id: ListId): Promise<Got> {
+  const kept = LISTS[id].bundled;
+  if (kept) return { status: 200, body: Buffer.from(kept()), type: "application/json", url: LISTS[id].url };
+  for (let n = 1; ; n++) {
+    try {
+      return await ctx.get(ctx.urls[id], { maxBytes: 128 * 1024 * 1024, timeoutMs: 300_000, accept: ACCEPT[EXT[id]], ...(LISTS[id].russianCA ? { russianCA: true } : {}) });
+    } catch (e) {
+      if (n >= 3 || !/ECONNRESET|socket hang up|EPIPE|ECONNABORTED/.test((e as Error).message)) throw e;
+    }
+  }
+}
+
 /** Replace a list's entries with a new version, once: a second run fetching the same version at the same time waits, then skips. */
 async function replace(pool: Pool, id: ListId, url: string, published: string, sha256: string, entries: Listed[]): Promise<boolean> {
   const c = await pool.connect();
@@ -98,10 +115,10 @@ async function replace(pool: Pool, id: ListId, url: string, published: string, s
     if ((await c.query<{ sha256: string }>("select sha256 from sanction_lists where id = $1", [id])).rows[0]?.sha256 === sha256) { await c.query("commit"); return false; }
     await c.query("delete from sanction_entries where list = $1", [id]);
     for (let i = 0; i < entries.length; i += 2000) {
-      const chunk = entries.slice(i, i + 2000).map((e) => ({ ref: e.ref, kind: e.kind, names: e.names, countries: e.countries, programs: e.programs, listed_on: e.listedOn ?? null }));
-      await c.query(`insert into sanction_entries (list, ref, kind, names, countries, programs, listed_on)
-        select $1, x.ref, x.kind, array(select jsonb_array_elements_text(x.names)), array(select jsonb_array_elements_text(x.countries)), array(select jsonb_array_elements_text(x.programs)), x.listed_on
-        from jsonb_to_recordset($2::jsonb) as x(ref text, kind text, names jsonb, countries jsonb, programs jsonb, listed_on text)`, [id, JSON.stringify(chunk)]);
+      const chunk = entries.slice(i, i + 2000).map((e) => ({ ref: e.ref, kind: e.kind, names: e.names, countries: e.countries, programs: e.programs, listed_on: e.listedOn ?? null, details: e.details ?? null }));
+      await c.query(`insert into sanction_entries (list, ref, kind, names, countries, programs, listed_on, details)
+        select $1, x.ref, x.kind, array(select jsonb_array_elements_text(x.names)), array(select jsonb_array_elements_text(x.countries)), array(select jsonb_array_elements_text(x.programs)), x.listed_on, x.details
+        from jsonb_to_recordset($2::jsonb) as x(ref text, kind text, names jsonb, countries jsonb, programs jsonb, listed_on text, details text)`, [id, JSON.stringify(chunk)]);
     }
     await c.query(`insert into sanction_lists (id, url, published, sha256, entries, fetched_at, checked_at, error, error_at) values ($1, $2, $3, $4, $5, now(), now(), null, null)
       on conflict (id) do update set url = $2, published = $3, sha256 = $4, entries = $5, fetched_at = now(), checked_at = now(), error = null, error_at = null`, [id, url, published, sha256, entries.length]);
@@ -140,9 +157,9 @@ async function indexFor(pool: Pool, version: string): Promise<Index> {
   cached = null;
   const lists: { list: ListId; entries: Listed[] }[] = [];
   for (const id of ORDER()) {
-    const r = await pool.query<{ ref: string; kind: Listed["kind"]; names: string[]; countries: string[]; programs: string[]; listed_on: string | null }>(
-      "select ref, kind, names, countries, programs, listed_on from sanction_entries where list = $1 and kind in ('person', 'entity')", [id]);
-    lists.push({ list: id, entries: r.rows.map((x) => ({ ref: x.ref, kind: x.kind, names: x.names, countries: x.countries, programs: x.programs, listedOn: x.listed_on ?? undefined })) });
+    const r = await pool.query<{ ref: string; kind: Listed["kind"]; names: string[]; countries: string[]; programs: string[]; listed_on: string | null; details: string | null }>(
+      "select ref, kind, names, countries, programs, listed_on, details from sanction_entries where list = $1 and kind in ('person', 'entity')", [id]);
+    lists.push({ list: id, entries: r.rows.map((x) => ({ ref: x.ref, kind: x.kind, names: x.names, countries: x.countries, programs: x.programs, listedOn: x.listed_on ?? undefined, ...(x.details ? { details: x.details } : {}) })) });
   }
   cached = { version, index: new Index(lists), at: Date.now() };
   return cached.index;
@@ -171,7 +188,8 @@ export async function screenNames(pool: Pool, kind: "company" | "person", names:
 
 const cut = (ws: string[]) => ws.slice(0, 20).map((w) => w.slice(0, 80));
 const toMatch = (h: Hit): SanctionMatch => ({ list: h.list, ref: h.ref.slice(0, 60), listed: h.listed.slice(0, 300),
-  words: h.words.slice(0, 20).map((w) => ({ ours: w.ours.slice(0, 80), listed: w.listed.slice(0, 80), how: w.how })), unmatched: { ours: cut(h.unmatched.ours), listed: cut(h.unmatched.listed) }, countries: h.countries.slice(0, 20).map((c) => c.slice(0, 80)), programs: h.programs.slice(0, 20).map((p) => p.slice(0, 80)) });
+  words: h.words.slice(0, 20).map((w) => ({ ours: w.ours.slice(0, 80), listed: w.listed.slice(0, 80), how: w.how })), unmatched: { ours: cut(h.unmatched.ours), listed: cut(h.unmatched.listed) }, countries: h.countries.slice(0, 20).map((c) => c.slice(0, 80)), programs: h.programs.slice(0, 20).map((p) => p.slice(0, 80)),
+  ...(h.details ? { details: h.details.slice(0, 300) } : {}) });
 
 /**
  * Screen everyone who is due: new, renamed, or screened against older lists. New possible matches (never raised for

@@ -99,7 +99,8 @@ function flows(k) {
     const sup = named(f.supplier.name), fwd = f.forwarder ? named(f.forwarder.name) : undefined;
     // the broker the importer asked to clear it answers next: accepted, the file is the broker's too, and goes on to
     // customs and the agencies as consented
-    if (fileOf(st, id)?.awaitingBroker) { brokerSeat ??= await k.as(C.BROKER.personEmail, /\/broker\//); await brokerAccepts(brokerSeat, id); }
+    // (the seat is opened again once a file's windows are closed: the matrix closes each file's, the broker's among them)
+    if (fileOf(st, id)?.awaitingBroker) { if (!brokerSeat || brokerSeat.isClosed()) brokerSeat = await k.as(C.BROKER.personEmail, /\/broker\//); await brokerAccepts(brokerSeat, id); }
     return { id, st, s: fileOf(st, id), sup, fwd, supTok: tok(sup), fwdTok: tok(fwd), tok };
   }
 
@@ -296,6 +297,11 @@ function flows(k) {
    * the customs and agencies it was consented for see it */
   async function brokerAccepts(p, id) {
     await go(p, "/broker/requests/", 1500);
+    // the broker finds the shipment by its number: the list is paged, and a busy desk's runs to more than one page
+    // (stage 6 after the matrix: the request was on the second of 17)
+    const box = p.getByPlaceholder(T("Search by file, goods or company"));
+    await box.first().waitFor({ timeout: 20000 }).catch(() => {});
+    if (await box.count()) await box.first().fill(id);
     const row = p.locator("li").filter({ hasText: T(id)});
     // (the list fills once the page has its state: a busy server takes a moment, and the row is waited for, not read early)
     await row.first().waitFor({ timeout: 20000 }).catch(() => {});

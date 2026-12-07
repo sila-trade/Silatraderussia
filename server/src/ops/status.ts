@@ -10,6 +10,7 @@ import { benchmarksWaiting } from "../reference/comtrade";
 import type { Bi } from "../../../web/src/lib/i18n";
 import { isMessage, msg, renderBi, type Msg, type Ref, type RefOf } from "../../../web/src/lib/sila/msg";
 import { applicationComplete } from "../../../web/src/lib/sila/policy";
+import { screenedLists } from "../../../web/src/lib/sila/kyb";
 import type { Doc, Org, Paper, Verification } from "../../../web/src/lib/sila/types";
 import { STOP, WARN, storageUsed } from "./storage";
 
@@ -106,7 +107,8 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
   // the sanctions lists: each checked within twice its interval, without an error
   if (jobs.screening) {
     const lists = (await pool.query<{ id: string; checked_at: string | null; error: string | null }>("select id, checked_at, error from sanction_lists order by id")).rows;
-    for (const id of ["un", "eu", "ofac", "uk", "us"]) {
+    // (the lists this deployment screens against: Russia's, RC-10)
+    for (const id of screenedLists()) {
       const l = lists.find((x) => x.id === id);
       const m = ago(l?.checked_at);
       checks.push({ name: `sanctions:${id}`, ok: m !== null && m < 2 * 60 * jobs.screeningHours && !l?.error, detail: detail(join("semi", msg("ops.checked", { ago: mins(m) }), !!l?.error && msg("ops.fetchFailed", { error: { code: l.error } }))) });

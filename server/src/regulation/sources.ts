@@ -77,6 +77,13 @@ const NEW_ACTS: [id: string, body: string, word: string, publisher: Bi, title: B
   // Government implements each decree by a resolution "о мерах по реализации Указа", with its lists of goods and persons)
   ["gov-measures", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "реализации Указа Президента", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
     { en: "New acts of the Government implementing the President's decrees (special economic measures, their lists of goods and persons)", ru: "Новые акты Правительства о реализации указов Президента (специальные экономические меры, перечни товаров и лиц)" }, ["embargo", "rsn-unfriendly"]],
+  // (the companies under special economic measures, the lists of ПП № 851 Sila screens against, screening/pp851.ts: the
+  // acts amending them are named for the resolution, or for the list, never for the decree; both searches found every
+  // one to October 2025 on the portal, 7 December 2026)
+  ["gov-851", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "от 11 мая 2022 г. № 851", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    { en: "New acts of the Government amending Resolution No. 851 (the companies under special economic measures)", ru: "Новые акты Правительства об изменении постановления № 851 (юридические лица под специальными экономическими мерами)" }, []],
+  ["gov-851-lists", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "в отношении которых применяются специальные экономические меры", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    { en: "New acts of the Government amending the lists of companies under special economic measures", ru: "Новые акты Правительства об изменении перечней юридических лиц под специальными экономическими мерами" }, []],
   ["laws-measures", "225698f1-cfbc-4e42-9caa-32f9f7403211", "мерах воздействия", { en: "President of the Russian Federation", ru: "Президент Российской Федерации" },
     { en: "New federal laws on measures against unfriendly states' actions (127-ФЗ and its kin)", ru: "Новые федеральные законы о мерах воздействия (противодействия) на недружественные действия иностранных государств (127-ФЗ и связанные)" }, []],
   ["fcs", "fbd0ee1f-dbe6-471b-a56c-3d521e53ff16", "", { en: "Federal Customs Service of Russia", ru: "Федеральная таможенная служба" },

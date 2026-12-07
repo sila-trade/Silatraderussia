@@ -475,7 +475,7 @@ export const TYPED = {
   // ---- sanctions screening: what the daily screening found on a company or its signatory
   screened: spec(t(id, z.object({
     person: id.optional(), signatory: z.boolean().optional(), name: text(300),
-    matches: z.array(z.object({ list: z.enum(["un", "eu", "ofac", "uk", "us"]), ref: text(60), listed: text(300),
+    matches: z.array(z.object({ list: z.enum(["rfm", "un", "pp851", "eu", "ofac", "uk", "us"]), ref: text(60), listed: text(300), details: text(300).optional(),
       words: z.array(z.object({ ours: text(80), listed: text(80), how: z.enum(["same", "spelling"]) }).strict()).min(1).max(20),
       unmatched: z.object({ ours: z.array(text(80)).max(20), listed: z.array(text(80)).max(20) }).strict(), countries: z.array(text(80)).max(20).optional(), programs: z.array(text(80)).max(20).optional() }).strict()).max(50),
   }).strict()), (a) => {

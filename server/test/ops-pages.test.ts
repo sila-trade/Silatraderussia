@@ -47,9 +47,10 @@ describe("the monitoring page, every job on", () => {
     await pool.query(`insert into ledger_batches (n, root, prev, size, first_seq, last_seq, built_at, state, anchored_at) values
       (1, 'r1', 'p0', 1, 1, 1, now() - interval '3 hours', 'anchored', now() - interval '170 minutes'), (2, 'r2', 'r1', 1, 2, 2, now() - interval '2 hours', 'sent', null)`);
     // the sanctions lists: four read this morning, OFAC's last fetch failed
-    for (const id of ["un", "eu", "ofac", "uk", "us"])
+    // (the lists the deployment screens against, Russia's: RC-10)
+    for (const id of ["rfm", "un", "pp851"])
       await pool.query("insert into sanction_lists (id, url, checked_at, error) values ($1, $2, now() - interval '1 hour', $3) on conflict (id) do update set checked_at = excluded.checked_at, error = excluded.error",
-        [id, `https://lists.example/${id}`, id === "ofac" ? "HTTP 503" : null]);
+        [id, `https://lists.example/${id}`, id === "rfm" ? "HTTP 503" : null]);
     // the prices: one answered, one with none on Comtrade, one failing for two days
     await pool.query(`insert into ref_benchmarks (key, hs6, origin, usd_kg, fetched_at, checked_at, error, failed_since) values
       ('940542:CN', '940542', 'CN', 4.2, now() - interval '3 days', now() - interval '1 hour', null, null),
@@ -64,13 +65,13 @@ describe("the monitoring page, every job on", () => {
 
     const s = await opsStatus(pool, config, ALL);
     const by = Object.fromEntries(s.checks.map((c) => [c.name, c]));
-    for (const name of ["ledger:batches", "ledger:anchors", "sanctions:un", "sanctions:ofac", "benchmarks", "reference:fx", `regulation:${read.id}`, `regulation:${failed.id}`,
+    for (const name of ["ledger:batches", "ledger:anchors", "sanctions:un", "sanctions:rfm", "benchmarks", "reference:fx", `regulation:${read.id}`, `regulation:${failed.id}`,
       "regulation:review", "diligence", "verification", "reference:tariff", "reference:country-risk", "reference:rules", "storage"]) expect(by[name], name).toBeDefined();
     // (three anchor intervals and ten minutes: two hours is stuck)
     expect(by["ledger:anchors"]).toMatchObject({ ok: false });
     expect(by["ledger:anchors"].detail.en).toMatch(/^1 batch waiting for their anchor, oldest built 2 h ago; last anchored 3 h ago$/);
     expect(by["sanctions:un"].ok).toBe(true);
-    expect(by["sanctions:ofac"]).toMatchObject({ ok: false, detail: { en: "Checked 60 min ago; last fetch failed: HTTP 503", ru: "Проверено: 60 мин назад; последняя загрузка не удалась: HTTP 503" } });
+    expect(by["sanctions:rfm"]).toMatchObject({ ok: false, detail: { en: "Checked 60 min ago; last fetch failed: HTTP 503", ru: "Проверено: 60 мин назад; последняя загрузка не удалась: HTTP 503" } });
     expect(by.benchmarks.ok).toBe(false);
     expect(by.benchmarks.detail.en).toMatch(/^1 product and origin priced, 1 with none on Comtrade, 1 failing \(since 2 days ago\)/);
     expect(by["reference:fx"]).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/^Never fetched/) } });
@@ -112,8 +113,9 @@ describe("Sila's admin's pages on e-mail and the chain", () => {
     expect((await sokolova("/api/admin/connections")).statusCode).toBe(403);
     expect((await sokolova.post("/api/admin/connections/regulation", { on: true })).statusCode).toBe(403);
     const state = async () => Object.fromEntries(((await grigorieva("/api/admin/connections")).json().connections as { id: string; state: string }[]).map((c) => [c.id, c.state]));
-    // as the deployment starts them: the watcher off, the Russian registries waiting for Russia, the rest waiting for access
-    expect(await state()).toMatchObject({ regulation: "off", egrul: "waiting-russia", rosfinmonitoring: "needs-access", "fts-statuses": "needs-access", opensanctions: "needs-access" });
+    // as the deployment starts them: the watcher and the screening off, the Russian registries waiting for Russia, the rest
+    // waiting for access
+    expect(await state()).toMatchObject({ regulation: "off", egrul: "waiting-russia", rosfinmonitoring: "off", "fts-statuses": "needs-access", opensanctions: "needs-access" });
     // switched on by the admin: the watcher's page says so and reading it again on the admin's word runs
     expect((await grigorieva.post("/api/admin/connections/regulation", { on: true })).statusCode).toBe(200);
     expect((await grigorieva("/api/regulation")).json()).toMatchObject({ on: true });

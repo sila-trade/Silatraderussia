@@ -19,6 +19,9 @@ export const LEGAL_FORMS: ReadonlySet<string> = new Set([
   "sa", "sas", "sasu", "sarl", "eurl", "srl", "spa", "sl", "slu", "bv", "nv", "ag", "se", "gmbh", "mbh", "kg", "ohg", "as",
   "asa", "ab", "oy", "oyj", "aps", "ltda", "cia", "aie", "gesellschaft", "beschrankter", "haftung", "aktiengesellschaft",
   "sociedad", "sociedade", "anonima", "anonyme", "societe", "limitada",
+  // and Central and Eastern Europe's: Bulgaria's AD, EAD and EOOD, Hungary's Kft., the Czech and Slovak spol. s r.o.,
+  // Poland's Sp. z o.o., Lithuania's UAB, Estonia's OÜ; as a Russian text writes a foreign company's (ГмбХ, Лтд., Инк.)
+  "ad", "ead", "eood", "kft", "spol", "sro", "sp", "uab", "ou", "гмбх", "лтд", "инк", "аг", "еоод", "еад", "кфт", "срл", "сас", "ллс",
   // Turkey, China, Japan, South-East Asia
   "anonim", "sirketi", "sti", "şirketi", "şti", "aş", "youxian", "gongsi", "gufen", "kabushiki", "kaisha", "kk", "pte", "pty", "sdn", "bhd", "berhad",
   "tbk", "pt",

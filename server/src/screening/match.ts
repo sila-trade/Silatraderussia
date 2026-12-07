@@ -12,12 +12,17 @@ import type { ListId, Listed } from "./lists";
 /** Legal forms, joining words and name particles: never what makes a name. */
 // (the legal forms from the one list, legal-forms.ts)
 const STOP = new Set([...LEGAL_FORMS, ...("public and the of for de del la le les du des da van von der den et y e al el ul bin ibn bint ben "
-  + "شركه مؤسسه و").split(" ")]);
+  + "شركه مؤسسه و по на за от для из при").split(" ")]);
 /** Words many company names share: they count, but a match needs more than these. */
 const COMMON = new Set(("trading trade general international global group holding holdings industries industrial industry enterprise enterprises "
   + "import export services service logistics shipping commercial company commerce investment investments development "
   + "manufacturing factory products systems solutions technology technologies engineering construction contracting "
-  + "middle east gorizont united national new sons brothers partners ticaret sanayi sanayii comercio comercial industria industrias").split(" "));
+  + "middle east gorizont united national new sons brothers partners ticaret sanayi sanayii comercio comercial industria industrias "
+  // and as Russian names have them, in Cyrillic (folded: й as и)
+  + "торговыи торговая торговое дом трейд трейдинг групп группа холдинг импорт экспорт логистик логистика логистикс сервис "
+  + "международныи международная международное интернешнл интернешинел глобал компания инвест развития промышленныи "
+  + "промышленная производственныи производственная завод системз системы технологии инжиниринг строи национальныи "
+  + "национальная новыи новая партнер партнеры").split(" "));
 
 export function fold(s: string): string {
   return s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase()
@@ -32,13 +37,19 @@ export function words(s: string): string[] {
   return fold(s).split(" ").map((w) => (/^ال\p{L}{2,}/u.test(w) ? w.slice(2) : w)).filter((w) => w && !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
 }
 
+/** Russian letters in Latin, as Russian passports write them (ICAO Doc 9303; й and ё are already и and е, folded). */
+const LATIN: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ж: "zh", з: "z", и: "i", к: "k", л: "l", м: "m", н: "n",
+  о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ъ: "ie", ы: "y", ь: "", э: "e", ю: "iu", я: "ia" };
+
 /**
  * A word's transliteration skeleton: its consonants, doubled letters once, a leading vowel as "a" (Usama, Osama), a
- * diphthong with i or y as "y" (Hussein, Husayn, but not Hassan), and h and w dropped (Mohammed, Muhammad).
+ * diphthong with i or y as "y" (Hussein, Husayn, but not Hassan), and h and w dropped (Mohammed, Muhammad). A Russian
+ * word is first written in Latin as a passport writes it, so Петров is Petrov, and Абдукаримов Abdukerimov.
  */
 export function skeleton(w: string): string {
-  if (!/^[a-z]+$/.test(w)) return w;
-  const x = w.replace(/ph/g, "f").replace(/(.)\1+/g, "$1");
+  const l = /^[а-я]+$/.test(w) ? [...w].map((c) => LATIN[c] ?? c).join("") : w;
+  if (!/^[a-z]+$/.test(l)) return w;
+  const x = l.replace(/ph/g, "f").replace(/(.)\1+/g, "$1");
   const lead = /^[aeiouy]/.test(x);
   const rest = (lead ? x.replace(/^[aeiouy]+/, "") : x.slice(1)).replace(/[aeiouy]+/g, (c) => (c.length > 1 && /[iy]/.test(c) ? "y" : "")).replace(/[hw]/g, "");
   return (lead ? "a" : x[0]) + rest;
@@ -55,7 +66,7 @@ export type WordMatch = { ours: string; listed: string; how: "same" | "spelling"
 export type NameMatch = { words: WordMatch[]; unmatched: { ours: string[]; listed: string[] } };
 
 export type Subject = { kind: "company" | "person"; name: string };
-export type Hit = { list: ListId; ref: string; kind: Listed["kind"]; listed: string; programs: string[]; countries: string[] } & NameMatch;
+export type Hit = { list: ListId; ref: string; kind: Listed["kind"]; listed: string; programs: string[]; countries: string[]; details?: string } & NameMatch;
 
 /**
  * Whether two names match under the rule for the subject's kind, and on which words; null when they don't. Words are
@@ -146,7 +157,7 @@ export class Index {
     }
     return [...best].map(([ei, b]) => {
       const { list, e } = this.entries[ei];
-      return { list, ref: e.ref, kind: e.kind, listed: e.names[b.name], ...b.m, programs: e.programs, countries: e.countries };
+      return { list, ref: e.ref, kind: e.kind, listed: e.names[b.name], ...b.m, programs: e.programs, countries: e.countries, ...(e.details ? { details: e.details } : {}) };
     }).sort(closer);
   }
 }

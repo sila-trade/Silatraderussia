@@ -123,7 +123,8 @@ const Schema = z.object({
   // fetched every SCREENING_EVERY_HOURS, from each body or a mirror
   SCREENING: z.enum(["off", "on"]).default("off"),
   SCREENING_EVERY_HOURS: z.coerce.number().min(1).max(168).default(24),
-  /** a mirror serving un.xml, eu.xml, ofac.xml, uk.xml and us.csv (an in-country copy, or a stand-in in tests) */
+  /** a mirror serving rfm.html and un.xml (and eu.xml, ofac.xml, uk.xml and us.csv, for a test of the mechanism): an
+   *  in-country copy, or a stand-in in tests */
   SANCTIONS_MIRROR: z.string().url().optional(),
   // the regulation watcher (ADR 0016): the government sources Sila's rules rest on, read every
   // REGULATION_WATCH_EVERY_HOURS (a week; 24 reads them daily), from each publisher or a mirror serving them by id

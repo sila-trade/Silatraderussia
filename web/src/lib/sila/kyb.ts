@@ -55,16 +55,20 @@ export const ALERT_KIND: Record<KybAlert["kind"], Bi> = {
 /** The lists every company is screened against each morning. */
 /**
  * The sanctions lists Sila screens against here: Russia's own only, as only they bear on an import into Russia (the
- * owner, 6 December, RC-10: «нам единственные санкции которые важны это рф»). None is connected yet: Rosfinmonitoring's
- * lists (115-ФЗ ст. 6, 7.4) answer only from Russia, and Sila isn't hosted there yet (AR-11). The UN, EU, US and UK
- * lists Sila can read aren't Russia's law. The server screens against these and no others (server/src/screening).
+ * owner, 6 December, RC-10: «нам единственные санкции которые важны это рф»). Rosfinmonitoring's list of organisations
+ * and individuals involved in extremist activity or terrorism (115-ФЗ ст. 6 п. 2.1); the UN Security Council's
+ * consolidated list, which Russia applies as its own (115-ФЗ ст. 7.5 п. 6); and the companies under Russia's special
+ * economic measures (Указ № 252, постановление Правительства № 851). A match is a flag for Sila's reviewer; it holds
+ * nothing. The EU, US and UK lists Sila can read aren't Russia's law. The server screens against these and no others
+ * (server/src/screening); the interdepartmental commission's freezing decisions (115-ФЗ ст. 7.4) reach only those who
+ * report under 115-ФЗ, through Rosfinmonitoring's personal account.
  */
-let SCREENED: readonly SanctionMatch["list"][] = [];
+let SCREENED: readonly SanctionMatch["list"][] = ["rfm", "un", "pp851"];
 export const screenedLists = (): readonly SanctionMatch["list"][] => SCREENED;
 /** A test of the screening mechanism screens against lists of its own. */
 export function screenAgainstLists(ids: readonly SanctionMatch["list"][]) { SCREENED = ids; }
-/** Why nothing is screened while no list is connected. */
-export const NOT_CONNECTED = b("Not screened: Rosfinmonitoring's lists aren't connected to Sila yet", "Не проверено: перечни Росфинмониторинга к Sila еще не подключены");
+/** Why nothing is screened: no list connected, or none read yet where the server screens. */
+export const NOT_CONNECTED = b("Not screened: Sila hasn't read the sanctions lists yet", "Не проверено: Sila еще не получила санкционные перечни");
 /** What stands where a company has no screening: that it hasn't run yet (`yet`), or that no list is connected to run it on. */
 export const notScreened = (yet: Bi): Bi => (SCREENED.length ? yet : NOT_CONNECTED);
 /** The lists by name: "the UN Security Council list and the EU sanctions list". */
@@ -81,7 +85,9 @@ export const closerMatch = (a: SanctionMatch, b: SanctionMatch) => {
   return same(b) - same(a) || (b.words?.length ?? 0) - (a.words?.length ?? 0) || left(a) - left(b);
 };
 export const SANCTION_LIST: Record<SanctionMatch["list"], Bi> = {
+  rfm: b("Rosfinmonitoring's list of extremists and terrorists", "Перечень террористов и экстремистов Росфинмониторинга"),
   un: b("UN Security Council list", "Список Совета Безопасности ООН"),
+  pp851: b("Special economic measures list (Resolution No. 851)", "Перечень лиц под специальными экономическими мерами (ПП № 851)"),
   eu: b("EU sanctions list", "Санкционный список ЕС"),
   ofac: b("US SDN list", "Список SDN США"),
   uk: b("UK Sanctions List", "Санкционный список Великобритании"),

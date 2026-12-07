@@ -669,6 +669,8 @@ export const sanctionEntries = pgTable("sanction_entries", {
   countries: text("countries").array().notNull(),
   programs: text("programs").array().notNull(),
   listedOn: text("listed_on"),
+  /** what the list says of them beside the names: a person's birth date and place, a company's ИНН and ОГРН, the act */
+  details: text("details"),
 }, (t) => [index("sanction_entries_list").on(t.list)]);
 
 /** Each company and signatory screened: the name screened, against which versions of the lists, and when. */

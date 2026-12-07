@@ -57,9 +57,8 @@ beforeAll(async () => {
   await importTariff(pool, tariffPath());
   for (const u of await allKcUsers(config)) if (!u.username.startsWith("service-account-")) await deleteKcUser(config, u.id);
   await loadScenario(pool, "demo", { password: PW, config });
-  // (the mechanism, on every list Sila can read: the Russian deployment screens against none of them, RC-10)
-  expect(screeningFrom(config, mirror)).toBeNull();
-  screenAgainst();
+  // (the mechanism, on the lists whose files it has; Russia's own are read in screening-russia.test.ts)
+  screenAgainst(["un", "eu", "ofac", "uk", "us"]);
   ctx = screeningFrom(config, mirror)!;
   app = await buildApp(config, pool, bus, null, null, ctx);
 });

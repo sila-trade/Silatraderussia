@@ -94,6 +94,7 @@ export function Matches({ a, matches }: { a?: KybAlert; matches?: SanctionMatch[
             <span className="text-muted"> · {L(SANCTION_LIST[m.list])} <span className="ltr font-mono">{m.ref}</span></span>
             {m.words?.length ? <span className="block text-[12px] text-muted">{say(KYB_UI.matched)}{m.words.map((w, i) => <span key={i}>{i > 0 && " · "}<bdi>{w.ours}</bdi>{w.how === "same" ? say(KYB_UI.theSameWord) : <> = <bdi>{w.listed}</bdi>{say(KYB_UI.anotherSpelling)}</>}</span>)}</span> : null}
             {m.unmatched && (m.unmatched.ours.length || m.unmatched.listed.length) ? <span className="block text-[12px] text-muted">{say(KYB_UI.notMatched)}{say(unmatchedWords(m.unmatched.ours, m.unmatched.listed))}</span> : null}
+            {m.details ? <span className="block text-[12px] text-muted">{m.details}</span> : null}
             {(m.countries?.length || m.programs?.length) ? <span className="block text-[12px] text-faint">{[...(m.countries ?? []), ...(m.programs ?? [])].join(" · ")}</span> : null}
           </li>
         ))}

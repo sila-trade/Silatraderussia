@@ -110,7 +110,7 @@ beforeAll(async () => {
   await importTariff(pool, tariffPath());
   for (const u of await allKcUsers(config)) if (!u.username.startsWith("service-account-")) await deleteKcUser(config, u.id);
   await loadScenario(pool, "demo", { password: PW, config });
-  screenAgainst();
+  screenAgainst(["un", "eu", "ofac", "uk", "us"]);
   const screening = screeningFrom(config, sources)!;
   await refreshLists(pool, screening, quiet, false, heard);
   ctx = diligenceFrom(config, sources, async () => {})!;

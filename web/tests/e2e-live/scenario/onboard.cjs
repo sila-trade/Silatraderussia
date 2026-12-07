@@ -94,12 +94,11 @@ function onboard(k) {
     return accept(who.email, new RegExp(`\\${base}\\/`));
   };
   const verify = async (name) => {
-    // the reviewer decides once the sanctions screening (every two minutes) has put its result on the evidence; while no
-    // list is connected to screen on (Russia's only, none yet: RC-10), the evidence says so and nothing waits for it
+    // the reviewer decides once the sanctions screening (every two minutes) has put its result on the evidence: Russia's
+    // lists (RC-10), ПП № 851's kept in the code, so there is always one to screen on
     const line = (st) => { const o = Object.values(st.orgs).find((x) => x.name.en === name); const v = o && st.verifications.find((x) => x.org === o.id && !x.person && x.state === "pending_review"); return v?.evidence.find((e) => e.label.en === "Sanctions lists"); };
-    const NONE = /^Not screened: Rosfinmonitoring's lists aren't connected/;
-    const sc = line(await until(k.admin, (st) => line(st)?.ok === true || line(st)?.ok === false || NONE.test(line(st)?.note.en ?? ""), 240000));
-    ok(sc?.ok === true ? sc.note.en === "No match on the lists" : sc?.ok === null && NONE.test(sc.note.en), `${name}: Sila's reviewer sees its sanctions screening before deciding (${sc ? sc.note.en : "no screening line"})`);
+    const sc = line(await until(k.admin, (st) => line(st)?.ok === true || line(st)?.ok === false, 240000));
+    ok(sc?.ok === true && sc.note.en === "No match on the lists", `${name}: Sila's reviewer sees its sanctions screening before deciding (${sc ? sc.note.en : "no screening line"})`);
     await go(k.admin, "/admin/verifications/", 1500);
     const row = k.admin.locator("div").filter({ has: k.admin.getByText(T(name), { exact: true }) }).filter({ has: k.admin.getByRole("button", { name: T("Verify") }) }).last();
     if (!(await row.count())) return ok(false, `Sila has no ${name} to verify: ${await seen(k.admin)}`);
