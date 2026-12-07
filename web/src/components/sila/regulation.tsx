@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ExternalLink } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { useSay } from "@/components/sila/bits";
-import { Badge, btn, Card, CardHeader, cx, field, label, Modal } from "@/components/ui";
+import { btn, Card, CardHeader, cx, field, label, Modal } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import { api } from "@/lib/live/api";
 import { DOC } from "@/lib/sila/catalog";
@@ -132,10 +132,10 @@ export function RegSources({ st }: { st: State }) {
                 {s.error && <p className="mt-1 text-[12px] text-bad">{say(L_REGULATION_UI.couldnTBeRead)}: <span className="ltr">{s.error}</span></p>}
               </div>
               <div className="w-48 text-[12px] text-muted">
-                <div>{s.checked ? <>{say(L_REGULATION_UI.read)} {fmtDate(s.checked, lang, true)}</> : say(L_REGULATION_UI.notReadYet)}</div>
+                {/* (its state once: the last read, or not read yet; a failed read is the red line beside it) */}
+                {s.checked ? <div>{say(L_REGULATION_UI.read)} {fmtDate(s.checked, lang, true)}</div> : !s.error && <div>{say(L_REGULATION_UI.notReadYet)}</div>}
                 {s.changed && <div className="text-faint">{say(L_REGULATION_UI.lastChanged)} {fmtDate(s.changed, lang)}</div>}
               </div>
-              {s.error && <Badge tone="bad">{say(L_REGULATION_UI.unreachable)}</Badge>}
             </li>
           ))}
         </ul>
