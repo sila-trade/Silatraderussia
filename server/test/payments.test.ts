@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { customsFee, exciseLine, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeOn, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
+import { customsFee, exciseLine, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeBy, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
 import { EXCISE_KINDS } from "@core/regulation/excise";
 
 // The customs payments besides the duty: import VAT at 22 % (НК РФ ст. 164 п. 3, 425-ФЗ) on the value with the duty, and
@@ -104,8 +104,11 @@ describe("excise and the recycling fee, said where the goods carry them (НК Р
     for (const [key, k] of Object.entries(EXCISE_KINDS)) for (const r of k.rates) expect(sub(k.sub), `${key} ${r}`).toMatch(new RegExp(`(- |отношение )${r} рубл`));
   });
 
-  it("the recycling fee is due on cars, buses, lorries, road tractors and semi-trailers; not on furniture or farm tractors", () => {
-    for (const hs of ["8703231983", "8702101110", "8704212000", "8701219090", "8716393001"]) expect(recyclingFeeOn([hs])).toBe(true);
-    for (const hs of ["9403301100", "8701911000"]) expect(recyclingFeeOn([hs])).toBe(false);
+  // (QA RG-11: an excavator, a loader, a tractor and a combine came in without a word of the fee, ПП № 81's machines)
+  it("the recycling fee: cars, buses and lorries by Decree 1291; excavators, loaders, farm tractors and combines by Decree 81; a code both name, both; not furniture", () => {
+    for (const hs of ["8703231983", "8702101110", "8704212000"]) expect(recyclingFeeBy([hs]), hs).toEqual(["ru-pp-1291-2013"]);
+    for (const hs of ["8429521001", "8427201901", "8701911000", "8433510001", "8429200010"]) expect(recyclingFeeBy([hs]), hs).toEqual(["ru-pp-81-2016"]);
+    for (const hs of ["8701219090", "8716393009", "8704100000"]) expect(recyclingFeeBy([hs]), hs).toEqual(["ru-pp-1291-2013", "ru-pp-81-2016"]);
+    expect(recyclingFeeBy(["9403301100"])).toEqual([]);
   });
 });

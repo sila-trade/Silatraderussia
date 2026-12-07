@@ -135,7 +135,7 @@ const TARIFF = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public
   { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; marked?: Record<string, string[]>; added?: Record<string, string>; corrected?: Record<string, string>; pref?: Record<string, string>;
     conformityRows?: [string, number | null, string, "certificate" | "declaration", number, string][]; conformityOf?: Record<string, string> };
 /** a line's conformity list rows, as tariff.ts reads them */
-const ROWS = (code: string) => (TARIFF.conformityOf?.[code] ?? "").split(",").filter(Boolean).map((i) => TARIFF.conformityRows![Number(i)]).map(([reg, item, , doc]) => ({ key: `${reg}#${item ?? ""}#${doc}`, doc }));
+const ROWS = (code: string) => (TARIFF.conformityOf?.[code] ?? "").split(",").filter(Boolean).map((i) => TARIFF.conformityRows![Number(i)]).map(([reg, item, , doc, part]) => ({ key: `${reg}#${item ?? ""}#${doc}`, reg, doc, part: !!part }));
 // (the EAEU's tariff preferences on a line: "D" the developing countries' list, "L" the least developed ones', lower case in part)
 const prefOf = (m?: string): TariffLine["pref"] => (m ? { ...(/d/i.test(m) ? { developing: /D/.test(m) ? "whole" as const : "part" as const } : {}), ...(/l/i.test(m) ? { least: /L/.test(m) ? "whole" as const : "part" as const } : {}) } : undefined);
 // (and the free trade agreements whose rate on a line is below the ЕТТ's, as tariff.ts works them out)
@@ -159,7 +159,9 @@ describe("the registry's connections", () => {
   it("every requirement that reads the goods fires on some line, by sea, land or air, from an origin it names before it ends", () => {
     // (and from each country a requirement names, a free trade agreement's partner among them, by its own group)
     const named = (t: Trigger): string[] => ("country" in t ? [...t.country] : "all" in t ? t.all.flatMap(named) : "any" in t ? t.any.flatMap(named) : "not" in t ? named(t.not) : []);
+    // (and a line whose invoice names a trademark, a fact of the line: engine.ts lineMeets)
     const files: FileFacts[] = [{ originGroup: "other", mode: "sea", on: "2027-06-01" }, { originGroup: "developing", mode: "land", on: "2027-06-01" }, { originGroup: "other", mode: "air", firstImport: true, on: "2027-06-01" },
+      { originGroup: "other", mode: "sea", on: "2027-06-01", branded: true },
       { originGroup: "other", mode: "sea", origin: "DE", on: "2026-11-01" },
       ...PURPOSES.map((purpose): FileFacts => ({ originGroup: "other", mode: "sea", on: "2027-06-01", purpose })),
       ...[...new Set(REQUIREMENTS.flatMap((r) => named(r.when)))].map((c): FileFacts => ({ originGroup: originGroup(c), mode: "sea", origin: c, on: "2026-11-01" }))];

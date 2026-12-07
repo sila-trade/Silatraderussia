@@ -124,6 +124,24 @@ describe("the checks on a file's documents", () => {
     expect(s().checklist.find((i) => i.type === "INV")!.state).not.toBe("needs_correction");
   });
 
+  // (QA RC-11: an import contract of 3 million roubles or more is registered with the authorised bank, and box 44 states
+  // its unique number with it; the registration is the bank's, so Sila only flags a missing number)
+  it("a contract of 3 million roubles or more at the day's rate asks its unique number (УНК); a smaller one asks nothing", () => {
+    const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const c = () => runChecks(st, s()).find((x) => x.key === "unk");
+    FORM.submitDocument(st, importer, id, s().checklist.find((i) => i.type === "CONTRACT")!.key, { name: "contract.pdf", size: 1000 }, "member", undefined,
+      { number: "GT-NB-26/03", date: "2026-03-01", currency: "RUB", total: 1_000_000, validUntil: "2027-12-31", incoterm: "CIF Saint Petersburg" });
+    const contract = st.docs[s().checklist.find((i) => i.type === "CONTRACT")!.doc!];
+    expect(c()).toBeUndefined();
+    contract.total = 4_500_000;
+    expect(c()).toMatchObject({ state: "warn", docs: [contract.id] });
+    expect(c()!.detail.ru).toMatch(/^Сумма контракта по курсу на сегодня — [\d\s\u00a0]+(,\d\d)?\s?₽: импортный контракт на сумму от 3 млн рублей ставится на учет/);
+    contract.unk = "26030001/1481/0000/2/1";
+    expect(c()).toMatchObject({ state: "pass" });
+    expect(c()!.detail.ru).toBe("У контракта есть УНК 26030001/1481/0000/2/1: он указывается в графе 44 ДТ вместе с контрактом");
+  });
+
   it("an invoice that codes a line differently keeps the file's code, and the declared check shows the difference", () => {
     // opened from the EAEU tariff: a fungicide; the supplier's invoice prints an insecticide's code
     const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "DE", post: "spb", exporter: "ningbo", currency: "EUR", incoterm: "CIF", payment: "open", billKind: "swb", share: true, codes: ["3808928000"] }) as string;

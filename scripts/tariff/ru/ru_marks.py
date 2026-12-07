@@ -24,6 +24,10 @@ VET, PHYTO, PHYTO_LOW, SGR, FSB, MINPROMTORG, NATURE, MINZDRAV, RZN, ROSGVARDIA,
 # for animal products, not every article of iron; "из 2915": the potentially dangerous substances among the acids): the
 # body's control is shown, its certificate or registration isn't asked
 VET_PART, PHYTO_PART, SGR_PART = 13, 14, 15
+# the bodies whose state control the goods of sections 2.9 and 2.10 are released on (Решение № 30, приложения 13 и 14:
+# the act of state control, not a licence, which those sections ask only for export; Указ Президента РФ от 20.09.2010
+# № 1137: Gokhran for the precious stones, the Federal Assay Chamber for the precious metals; QA RG-03)
+GOKHRAN, ASSAY = 16, 17
 AGENCIES = {
     VET: "Россельхознадзор (ветеринарный контроль)", PHYTO: "Россельхознадзор (карантинный фитосанитарный контроль)",
     PHYTO_LOW: "Россельхознадзор (карантинный фитосанитарный контроль, низкий риск)", SGR: "Роспотребнадзор (государственная регистрация)",
@@ -31,6 +35,7 @@ AGENCIES = {
     RZN: "Росздравнадзор", ROSGVARDIA: "Росгвардия", RKN: "Роскомнадзор (радиочастотная служба)",
     VET_PART: "Россельхознадзор (ветеринарный контроль: часть позиции)", PHYTO_PART: "Россельхознадзор (карантинный фитосанитарный контроль: часть позиции)",
     SGR_PART: "Роспотребнадзор (государственная регистрация: часть позиции)",
+    GOKHRAN: "Гохран России (государственный контроль драгоценных камней)", ASSAY: "Федеральная пробирная палата (государственный контроль драгоценных металлов)",
 }
 
 
@@ -57,8 +62,25 @@ WASTES = ("1.2", "2.3")
 WASTE_NAME = re.compile(r"отход|\bлом\b|остатк|шлак|\bзол[аыу]\b|шлам|окалин|дросс|отработ|использованн|осадк|пыль", re.I)
 # (section 2.7, the species under CITES, names species, not codes: no line is marked from it)
 EEC30 = {"1.1": NATURE, "1.2": NATURE, "1.4": NATURE, "1.6": ROSGVARDIA, "2.1": MINPROMTORG, "2.2": MINPROMTORG, "2.3": MINPROMTORG,
-         "2.9": MINPROMTORG, "2.10": MINPROMTORG, "2.12": MINPROMTORG, "2.13": MINPROMTORG, "2.14": MINZDRAV, "2.16": RKN,
+         "2.9": GOKHRAN, "2.10": ASSAY, "2.12": MINPROMTORG, "2.13": MINPROMTORG, "2.14": MINZDRAV, "2.16": RKN,
          "2.17": FSB, "2.19": FSB, "2.22": ROSGVARDIA}
+# (a section's tables, as the list prints them: the row before a table's heading carries it at the end of its words.
+# Section 2.10's table 2, ores and semi-products of non-ferrous metals holding precious metals, asks a licence for
+# export only: on import nothing (приложение 14, п. 5, 6, 8); its tables 1 and 3 the act of state control. Section
+# 2.9's table 1, the rough diamonds, the Kimberley Process certificate besides (приложение 13, п. 4, 6).)
+IMPORT_TABLES = {"2.10": (1, 3)}
+
+
+def tables(rows):
+    """Each row with the number of the section's table it is in."""
+    out, t = [], 1
+    for r in rows:
+        out.append((t, r))
+        m = re.search(r"Таблица (\d+)", r["words"])
+        if m: t = int(m.group(1))
+    return out
+
+
 # medical devices (ФЗ № 323-ФЗ ст. 38: registered by Росздравнадзор before they circulate): their headings
 MEDICAL_DEVICES = ["9018", "9019", "9020", "9021", "9022", "300510", "300590", "300610", "300620", "300630", "300640", "300650", "300670", "300691", "401511", "401512", "630790980"]
 # medicines (ФЗ № 61-ФЗ ст. 13, 47: registered medicines only are imported for circulation)
@@ -103,7 +125,9 @@ if __name__ == "__main__":
                 if body in marks[c] - before[c] and not WASTE_NAME.search(named): marks[c].discard(body)
             stats[f"Решение № 30, раздел {n}"] = sum(1 for c in codes if body in marks[c] - before[c])
             continue
+        if n in IMPORT_TABLES: rows = [r for t, r in tables(rows) if t in IMPORT_TABLES[n]]
         stats[f"Решение № 30, раздел {n}"] = mark(rows, body, f"eec30-{n}")
+        if n == "2.9": lists["eec30-2.9-table1"] = sorted({r["code"] for t, r in tables(live(rows)) if t == 1})
     for name, n, heads in [("medical devices", RZN, MEDICAL_DEVICES), ("medicines", MINZDRAV, MEDICINES)]:
         cov = [c for c in codes if any(c.startswith(h) for h in heads)]
         for c in cov: marks[c].add(n)

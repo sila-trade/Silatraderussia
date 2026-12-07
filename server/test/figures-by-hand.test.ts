@@ -128,7 +128,7 @@ describe("excise and the recycling fee on the sheet: the excise estimated at the
     const row = sheet(opened("8703231983", "Passenger cars", { year: 2026, model: "GZ-16" }));
     expect(row.Excise).toMatch(/^Due on these goods/);
     expect(row.Excise).toMatch(/invoice line 1 has to state the engine's power$/);
-    expect(row["Recycling fee"]).toMatch(/^Due on the vehicles before release/);
+    expect(row["Recycling fee"]).toMatch(/^Not estimated by Sila: the payer works the amount out by the list of Government Decree 1291 \(/);
     // (1,000 cars of 249 hp: 1,004 RUB a horsepower in 2026)
     expect(sheet(opened("8703231983", "Passenger cars", { year: 2026, model: "GZ-16", hp: 249 })).Excise).toMatch(/^RUB\s249,996,000\.00, Sila's estimate/);
   });

@@ -183,9 +183,10 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     // (the importer booking under EXW, the dates on the file: it tells the seller when its carrier collects)
     const exw = open({ incoterm: "EXW Ningbo", payment: "open" });
     FORM.submitDocument(st, sup, exw, item(exw, "PROFORMA").key, pdf("pi2"), "link", undefined, { number: "PI-2", currency: "USD", total: 9000 });
-    // (its certificate of conformity sent: of its own acts, the one in Sila leads, and this is about the booking's words)
+    // (its certificate of conformity sent, to every regulation the lamps' rows name: of its own acts, the one in Sila
+    // leads, and this is about the booking's words)
     const coc = file(exw).checklist.find((i) => i.type === "COC" && i.owner === "gorizont");
-    if (coc) FORM.submitDocument(st, { org: "gorizont", person: "p-sokolova" }, exw, coc.key, pdf("coc"), "member", undefined, { number: "ЕАЭС RU C-CN.АБ12.В.00001/26" });
+    if (coc) FORM.submitDocument(st, { org: "gorizont", person: "p-sokolova" }, exw, coc.key, pdf("coc"), "member", undefined, { number: "ЕАЭС RU C-CN.АБ12.В.00001/26", regs: "ТР ТС 004/2011, ТР ТС 020/2011, ТР ЕАЭС 037/2016, ТР ЕАЭС 048/2019" });
     expect(told("gorizont", exw)).toBe("Tell Ningbo Everbright Lighting when your carrier collects the goods");
   });
 

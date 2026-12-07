@@ -13,7 +13,8 @@ import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
 import { currencyCoded, VALUATION_METHODS } from "./classifiers";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
-import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeOn, vatRateOn } from "./payments";
+import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeBy, vatRateOn } from "./payments";
+import { INSTRUMENT } from "./law";
 import { atRatesOf, dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
@@ -502,10 +503,12 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
         { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})${excise && !exciseEst?.whole ? inLang(tx, msg("filing.vatWithoutExcise")) : ""}` : "—" },
         { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub, goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
         // excise where the goods carry it: Sila's estimate at the Tax Code's rates, or what a line still has to say for it,
-        // or said where the rates aren't Sila's to work out (payments.ts); the recycling fee is said, not estimated
+        // or said where the rates aren't Sila's to work out (payments.ts); the recycling fee is said, not estimated: its payer
+        // works it out by the decree's list and customs checks it
         ...(excise ? [{ k: tx("Excise", "Акциз (гр. 47)"), v: inLang(tx, exciseEst?.need ? msg("filing.exciseNeeds", { line: { n: exciseEst.need.line }, need: { key: exciseEst.need.need } })
           : exciseEst?.whole ? msg("filing.exciseEstimate", { rub: { code: fmtHome(exciseEst.rub, lang) } }) : msg(excise === "due" ? "filing.exciseDue" : "filing.exciseMaybe")) }] : []),
-        ...(recyclingFeeOn(goodsHs) ? [{ k: tx("Recycling fee", "Утилизационный сбор"), v: inLang(tx, msg("filing.recyclingFeeDue")) }] : []),
+        ...(recyclingFeeBy(goodsHs).length ? [{ k: tx("Recycling fee", "Утилизационный сбор"),
+          v: inLang(tx, msg("filing.recyclingFeeDue", { by: { list: recyclingFeeBy(goodsHs).map((d) => ({ text: INSTRUMENT[d].short })), join: "or" } })) }] : []),
       ] : []),
     ],
     [

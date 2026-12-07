@@ -2,7 +2,7 @@ import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
 import { type DocType, type Goods, type Milestone, type Mode, PURPOSES, type Purpose, type RuleOwner } from "../types";
-import { ALCOHOL, ALCOHOL_MARKED, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, MEDICINES, PET_FOOD_RETAIL, ROAD_VEHICLES, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
+import { ALCOHOL, ALCOHOL_MARKED, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
@@ -67,7 +67,7 @@ export type Requirement = {
   /** who gives it */
   by?: "exporter" | "importer" | "broker" | "carrier" | "agency" | "customs";
   /** when it is due */
-  stage: "before-import" | "before-shipment" | "with-documents" | "on-arrival" | "before-release";
+  stage: "before-import" | "before-shipment" | "with-documents" | "on-arrival" | "before-release" | "after-release";
   /** what follows when it isn't met, and where that is written */
   unmet?: { what: Bi; cite: Cite[] };
   cite: Cite[];
@@ -109,6 +109,8 @@ const conformity = (...a: string[]) => cite("eec-130-2021", ...a);
 const techLaw = (...a: string[]) => cite("ru-fz-184-2002", ...a);
 /** the Unified list of goods under bans or restrictions (Решение Коллегии ЕЭК № 30): its sections are named in the words */
 const ntm = cite("eec-30-2015");
+/** a point of a regulation Decision 30 approves, in its wording in force ("A14-8": annex 14, point 8) */
+const nt = (...pts: string[]) => cite("eec-30-2015-current", ...pts);
 /** the rules of origin for the tariff preferences (Решение Совета ЕЭК № 60) */
 const pref = (...a: string[]) => cite("eec-60-2018", ...a);
 const embargo = (...a: string[]) => cite("ru-pp-778-2014", ...a);
@@ -213,6 +215,25 @@ export const REQUIREMENTS: Requirement[] = [
       "Ввоз подконтрольных товаров разрешается с предприятий-экспортеров, включенных в Реестр организаций и лиц, осуществляющих производство, переработку и (или) хранение подконтрольных товаров, ввозимых на таможенную территорию Союза (п. 3.16 Положения)"),
     "before-import", cite("cu-317-2010", "A2-1-4"), "list", { by: "exporter",
       onList: ru("Whether the establishment is on the register on the day of shipment, for the goods it ships, Rosselkhoznadzor sees in FGIS Cerberus", "Включено ли предприятие в Реестр на день отгрузки по отгружаемой продукции, Россельхознадзор проверяет во ФГИС «Цербер»") }),
+  // (goods bearing a trademark come in with its rightholder's consent; without it, only goods of the groups the Ministry of
+  // Industry and Trade lists that the rightholder or another with its consent put on the market abroad (parallel import).
+  // Customs suspends the release of goods whose trademark is on a customs register of intellectual property where it
+  // finds signs of infringement. Whose trademark it is and whether the brand is listed Sila can't tell: a condition on the
+  // goods whose invoice names a trademark, never a bar. QA RC-11)
+  R("trademark", "ru-fts", { branded: true }, "approval",
+    ru("Goods bearing a trademark are imported with its rightholder's consent; without it, only goods of the groups on the Ministry of Industry and Trade's list, put on the market abroad by the rightholder or with its consent (parallel import). Where the trademark is on a customs register of intellectual property and customs finds signs of infringement, the release is suspended for 10 working days",
+      "Товары с товарным знаком ввозятся с согласия правообладателя; без него — только товары (группы товаров) из перечня Минпромторга России, введенные в оборот за рубежом правообладателем или с его согласия (параллельный импорт). Если товарный знак включен в таможенный реестр объектов интеллектуальной собственности и таможня обнаружит признаки нарушения, срок выпуска приостанавливается на 10 рабочих дней"),
+    "before-import", [...cite("ru-gk-4", "1487"), ...cite("ru-pp-506-2022", "D1"), ...cite("ru-mpt-2701-2023"), ...tk("124")], "text", { by: "importer", condition: true,
+      onList: ru("Whose trademark it is, whether its rightholder consented and whether its goods are on the list the importer knows; customs checks its register", "Кому принадлежит товарный знак, есть ли согласие правообладателя и включены ли товары в перечень, знает импортер; таможенный реестр проверяет таможня") }),
+  // (once the goods are delivered, the consignee closes the veterinary accompanying document they came under in FGIS
+  // Mercury: it accepts the consignment, in full or as delivered, or refuses it, within 24 hours of delivery; Order 862,
+  // the Procedure for electronic veterinary documents, points 21, 22. The goods the list of Order No. 648 names travel
+  // under one, and Rosselkhoznadzor's official issues it at import: Sila can't tell which. QA RG-09)
+  R("vet-mercury", "ru-rsn", { agency: [1] }, "document",
+    ru("The consignee cancels the transport veterinary accompanying document in FGIS Mercury within 24 hours of the consignment's delivery, stating the volume it accepted (points 21, 22)",
+      "Получатель гасит транспортный ветеринарный сопроводительный документ во ФГИС «Меркурий» в течение 24 часов после доставки партии, указав фактически принятый объем (п. 21, 22 Порядка оформления ВСД в электронной форме)"),
+    "after-release", cite("ru-msh-862-2022", "A2-21", "A2-22"), "text", { by: "importer",
+      onList: ru("Whether the goods travel under a veterinary accompanying document (the list of Order of the Ministry of Agriculture No. 648), Rosselkhoznadzor's official sees in issuing it", "Сопровождаются ли товары ВСД (Перечень, утвержденный приказом Минсельхоза России № 648), определяет должностное лицо Россельхознадзора при его оформлении") }),
   // (Rosselkhoznadzor's measures on a country's goods: a request to its veterinary service to suspend certification
   // leaves the goods without the certificate they come in on (points 3.8, 6.3). Japan's fish and seafood from
   // 16.10.2023 by code and origin, a bar; the unfriendly states' goods from 07.10.2026, sparing named goods and the
@@ -249,15 +270,16 @@ export const REQUIREMENTS: Requirement[] = [
 
   // ---------------------------------------------------------------- the technical regulations' conformity document (ФГИС Росаккредитации)
   // (a wheeled vehicle's conformity is its type approval, vehicle-type below: lists.ts ROAD_VEHICLES)
-  // (by the lists' rows that name the goods' code and that still stand for them: a certificate where any of them asks
-  // one, a declaration where only declarations are asked, one document for every regulation the goods come under;
-  // a row the declarant says its goods aren't the products of asks nothing, tariff.ts tariffLines)
+  // (per regulation, in the form its own list asks: a certificate to the regulations whose rows that stand ask one, a
+  // declaration to those whose rows ask only declarations; a certificate to one regulation never stands for another's
+  // declaration. A row stands where its code settles it or the declarant says the goods are its products; one it says
+  // they aren't asks nothing: regulation/rows.ts, tariff.ts tariffLines; QA RG-07)
   R("conformity-certificate", "ru-rsa", { all: [{ listed: "certificate" }, { not: { hs: ROAD_VEHICLES } }, { not: { purpose: PURPOSES } }] }, "document", ru("A certificate of conformity to the EAEU's technical regulations, in the unified register, valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
     "Сертификат соответствия техническим регламентам ЕАЭС, внесенный в единый реестр и действующий на дату регистрации декларации на товары (п. 2, 4, 9 Порядка)"),
     "with-documents", [...conformity("A1-2", "A1-4", "A1-9"), ...techLaw("29")], "secondary", { doc: "COC", by: "importer",
       unmet: { what: ru("The goods are not released for home use", "Товары не выпускаются для внутреннего потребления"), cite: conformity("A1-5") },
       ask: { rule: "G-COC", owner: "importer", due: "before_declaration", goods: ["regulated", "radio"], note: ru("Issued by an accredited certification body to an applicant registered in the EAEU", "Выдается аккредитованным органом по сертификации заявителю, зарегистрированному в ЕАЭС") } }),
-  R("conformity-declaration", "ru-rsa", { all: [{ listed: "declaration" }, { not: { listed: "certificate" } }, { not: { hs: ROAD_VEHICLES } }, { not: { purpose: PURPOSES } }] }, "document", ru("A declaration of conformity to the EAEU's technical regulations, registered in the unified register and valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
+  R("conformity-declaration", "ru-rsa", { all: [{ listed: "declaration" }, { not: { hs: ROAD_VEHICLES } }, { not: { purpose: PURPOSES } }] }, "document", ru("A declaration of conformity to the EAEU's technical regulations, registered in the unified register and valid on the day the declaration is registered (points 2, 4, 9 of the Procedure)",
     "Декларация о соответствии техническим регламентам ЕАЭС, зарегистрированная в едином реестре и действующая на дату регистрации декларации на товары (п. 2, 4, 9 Порядка)"),
     "with-documents", [...conformity("A1-2", "A1-4", "A1-9"), ...techLaw("29")], "secondary", { doc: "DOCONF", by: "importer",
       unmet: { what: ru("The goods are not released for home use", "Товары не выпускаются для внутреннего потребления"), cite: conformity("A1-5") },
@@ -298,6 +320,15 @@ export const REQUIREMENTS: Requirement[] = [
     "Одобрение типа транспортного средства (ОТТС) или свидетельство о безопасности конструкции (СБКТС) по ТР ТС 018/2011"),
     "with-documents", [...conformity("A1-4"), ...cite("tr-ts-018")], "text", { doc: "TYPE", by: "importer",
       ask: { rule: "G-TYPE", owner: "importer", due: "before_declaration", note: ru("The manufacturer's type approval, or the safety certificate of the vehicle's design", "ОТТС изготовителя или СБКТС на транспортное средство") } }),
+  // (a vehicle or a self-propelled machine the recycling fee is due on is registered on its electronic passport, which
+  // becomes current once customs reports the release and the fee paid on its receipt order: EEC Board Decision 122/2015,
+  // the Procedure's point 6 «б»; the fee's calculation is filed with customs before release, ПП № 1291 and № 81, the
+  // Rules' point 11. The sheet says the fee, filing.ts; QA RG-11)
+  R("recycling-passport", "ru-fts", { hs: RECYCLING_FEE_CODES }, "document",
+    ru("The vehicle's or machine's electronic passport (ЭПТС for a vehicle, ЭПСМ for a self-propelled machine) becomes current once the passport system has customs' report of the goods' release and of the recycling fee paid on its receipt order (ТПО): without a current passport the vehicle or machine is not registered",
+      "Электронный паспорт (ЭПТС — транспортного средства, ЭПСМ — самоходной машины) получает статус «действующий» после поступления в систему электронных паспортов сведений таможни о выпуске товара и об уплате утилизационного сбора по ТПО: без действующего электронного паспорта машину не зарегистрировать"),
+    "after-release", [...cite("eec-board-122-2015"), ...cite("ru-pp-1291-2013", "A1-11"), ...cite("ru-pp-81-2016", "A1-11")], "text", { by: "importer",
+      onList: ru("Which passport the goods take, and whether the fee is the vehicles' (Decree 1291) or the machines' (Decree 81), the importer knows by what the goods are; the passport is drawn up by the manufacturer or an authorised organisation", "Какой паспорт оформляется и чей сбор уплачивается — колесных транспортных средств (ПП № 1291) или самоходных машин (ПП № 81), — импортер знает по тому, что это за машина; электронный паспорт оформляет изготовитель или уполномоченная организация") }),
 
   // ---------------------------------------------------------------- medicines and medical devices
   R("medical-device", "ru-rzn", { agency: [9] }, "registration", ru("Medical devices circulate once registered, by Roszdravnadzor or under the EAEU's rules: the registration certificate",
@@ -340,18 +371,29 @@ export const REQUIREMENTS: Requirement[] = [
   R("cites", "ru-rpn-nature", { all: [{ agency: [1, 2, 3] }, { hs: ["01", "03", "05", "06", "0208", "0210", "1211", "1301", "1604", "4101", "4102", "4103", "4301", "44"] }] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7)",
     "Виды дикой фауны и флоры, подпадающие под действие СИТЕС, ввозятся с разрешением СИТЕС страны-экспортера и разрешением Росприроднадзора на ввоз (раздел 2.7)"),
     "before-import", ntm, "list", { doc: "CITES", by: "exporter", onList: ru("Where the goods are or contain a species the convention's appendices list", "Где товар является видом из приложений конвенции или содержит его"), paper: ru("CITES permit, where the species is listed", "разрешение СИТЕС, если вид включен в приложения") }),
-  R("licence-minpromtorg", "ru-minpromtorg", { agency: [6] }, "licence", ru("Imported under a licence of the Ministry of Industry and Trade: ozone-depleting substances (section 2.1), plant protection products (2.2), hazardous wastes (2.3), precious stones and metals (2.9, 2.10), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13)",
-    "Ввозятся по лицензии Минпромторга России: озоноразрушающие вещества (раздел 2.1), средства защиты растений (2.2), опасные отходы (2.3), драгоценные камни и металлы (2.9, 2.10), наркотические средства, психотропные вещества и их прекурсоры (2.12), ядовитые вещества (2.13)"),
-    "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are those the sections name", "Где товар относится к названным в разделах единого перечня") }),
+  // (each section's own document, as its regulation (Decision 30's annexes in force) asks it for release for domestic
+  // consumption: a licence for these; the act of state control for precious stones and metals, whose licence is for
+  // export; a record in the unified register for radio; a conclusion for weapons. QA RG-03, RG-04, RG-05)
+  R("licence-minpromtorg", "ru-minpromtorg", { agency: [6] }, "licence", ru("Released for domestic consumption on a licence of the Ministry of Industry and Trade: ozone-depleting substances (section 2.1), plant protection products (2.2), hazardous wastes (2.3), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13)",
+    "Помещаются под выпуск для внутреннего потребления по лицензии Минпромторга России: озоноразрушающие вещества (раздел 2.1), средства защиты растений (2.2), опасные отходы (2.3), наркотические средства, психотропные вещества и их прекурсоры (2.12), ядовитые вещества (2.13)"),
+    "before-import", [...ntm, ...nt("A20-6", "A11-5", "A7-5", "A10-5", "A19-5")], "list", { by: "importer", onList: ru("Where the goods are those the sections name", "Где товар относится к названным в разделах единого перечня") }),
+  R("precious-stones", "ru-gokhran", { agency: [16] }, "approval", ru("Precious stones are released for domestic consumption on the act of state control Gokhran issues (annex 13, point 7); rough natural diamonds on it and on the Kimberley Process certificate, without which they are not admitted (points 4, 6)",
+    "Драгоценные камни помещаются под выпуск для внутреннего потребления при представлении акта государственного контроля, который выдает Гохран России (приложение 13, п. 7); необработанные природные алмазы — также сертификата Кимберлийского процесса, без которого их ввоз не допускается (пп. 4, 6)"),
+    "before-import", [...nt("A13-4", "A13-6", "A13-7"), ...cite("ru-uk-1137-2010", "P19"), ...cite("ru-fz-41-1998", "26-2")], "list", { by: "importer",
+      onList: ru("Where the goods are the stones the section names, by their code and their name both", "Где товар относится к драгоценным камням раздела 2.9 — и по коду, и по наименованию") }),
+  R("precious-metals", "ru-assay", { agency: [17] }, "approval", ru("Precious metals, their articles and raw materials holding them are released for domestic consumption on the act of state control the Federal Assay Chamber issues after its control in the customs control zone of a specialised customs post, before the declaration is filed (annex 14, point 8)",
+    "Драгоценные металлы, изделия из них и сырьевые товары, содержащие драгоценные металлы, помещаются под выпуск для внутреннего потребления при представлении акта государственного контроля, который Федеральная пробирная палата выдает по результатам контроля в зоне таможенного контроля специализированного таможенного поста до подачи декларации (приложение 14, п. 8)"),
+    "before-import", [...nt("A14-8"), ...cite("ru-uk-1137-2010", "P19", "P19-1"), ...cite("ru-fz-41-1998", "26-2"), ...cite("ru-fts-971-2011")], "list", { by: "importer",
+      onList: ru("Where the goods are of the precious metals tables 1 and 3 of section 2.10 name, by their code and their name both (watches, cables and spectacle frames only of precious metals); the declaration is filed at a specialised customs post, by a company on the Assay Chamber's special register", "Где товар относится к драгоценным металлам таблиц 1 и 3 раздела 2.10 — и по коду, и по наименованию (часы, кабели и оправы — только из драгоценных металлов); декларация подается на специализированный таможенный пост лицом, состоящим на специальном учете в Федеральной пробирной палате") }),
   R("encryption", "ru-fsb", { agency: [5] }, "licence", ru("Encryption (cryptographic) goods are imported under a notification in the EEC's unified register or under a licence (section 2.19); special technical means for covert information gathering under a licence (2.17)",
     "Шифровальные (криптографические) средства ввозятся по нотификации, зарегистрированной в едином реестре ЕЭК, или по лицензии (раздел 2.19); специальные технические средства для негласного получения информации — по лицензии (раздел 2.17)"),
     "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods carry an encryption function or are such means", "Где товар выполняет шифровальную функцию или относится к таким средствам"), paper: ru("notification or licence", "нотификация или лицензия") }),
-  R("radio", "ru-rkn", { agency: [11] }, "approval", ru("Radio-electronic means and high-frequency devices are imported on the radio frequency service's conclusion, unless the list exempts them (section 2.16)",
-    "Радиоэлектронные средства и высокочастотные устройства ввозятся по заключению радиочастотной службы, если они не освобождены перечнем (раздел 2.16)"),
-    "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are radio-electronic means the list doesn't exempt", "Где товар является радиоэлектронным средством, не освобожденным перечнем") }),
-  R("weapons", "ru-rosgvardia", { agency: [10] }, "licence", ru("Service and civilian weapons, their main parts and cartridges are imported under a licence (section 2.22); those of section 1.6 are not imported",
-    "Служебное и гражданское оружие, его основные части и патроны к нему ввозятся по лицензии (раздел 2.22); оружие раздела 1.6 не ввозится"),
-    "before-import", ntm, "list", { by: "importer", onList: ru("Where the goods are weapons, their main parts or cartridges", "Где товар является оружием, его основными частями или патронами") }),
+  R("radio", "ru-rkn", { agency: [11] }, "approval", ru("Radio-electronic means and high-frequency devices are released for domestic consumption on their record in the EEC's unified register or on a licence (annex 15, point 7); the radio frequency service's conclusion is for processing, temporary import and the free zones (point 8); with an encryption function, its notification besides (point 10)",
+    "Радиоэлектронные средства и высокочастотные устройства помещаются под выпуск для внутреннего потребления при представлении сведений о включении в единый реестр ЕЭК или лицензии (приложение 15, п. 7); заключение радиочастотной службы — для переработки, временного ввоза и свободных зон (п. 8); при шифровальной функции — также нотификация (п. 10)"),
+    "before-import", [...ntm, ...nt("A15-7", "A15-8", "A15-10")], "list", { by: "importer", onList: ru("Where the goods are radio-electronic means the regulation's annex 2 doesn't exempt", "Где товар является радиоэлектронным средством, не освобожденным приложением 2 к Положению") }),
+  R("weapons", "ru-rosgvardia", { agency: [10] }, "approval", ru("Civilian and service weapons, their main parts and cartridges are imported on the conclusion (permit document) on the form of EEC Board Decision No. 45 of 16 May 2012 (annex 17, point 5); those of section 1.6 are not imported",
+    "Гражданское и служебное оружие, его основные (составные) части и патроны ввозятся при наличии заключения (разрешительного документа) по форме, утвержденной Решением Коллегии ЕЭК от 16.05.2012 № 45 (приложение 17, п. 5); оружие раздела 1.6 не ввозится"),
+    "before-import", [...ntm, ...nt("A17-5")], "list", { by: "importer", onList: ru("Where the goods are weapons, their main parts or cartridges: knives of 8211 and antiques only if they are weapons", "Где товар является оружием, его основными частями или патронами: ножи товарной позиции 8211 и антиквариат — только если они являются оружием") }),
 ];
 
 /** A requirement by its id. */

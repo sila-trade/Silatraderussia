@@ -3,11 +3,11 @@ import { useState } from "react";
 import { ArrowRightLeft, BellRing, Check, ChevronDown, Eye, FilePlus, FileUp, Handshake, MessageSquareText, Plus, RotateCcw, ScanText, Send, Share2, ShieldQuestion, Wrench } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 import { askedAgain, DOC } from "@/lib/sila/catalog";
-import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, rowsAsking, deviceQuestions, ruleNote } from "@/lib/sila/engine";
+import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, rowsAsking, deviceQuestions, listQuestions, ruleNote } from "@/lib/sila/engine";
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef } from "@/lib/sila/conformity-words";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, reuseContract, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, listedAgain, setDevice, setProformaServes, setPurpose, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { PURPOSE_NAME } from "@/lib/sila/conformity-words";
 import { PURPOSES } from "@/lib/sila/types";
@@ -108,6 +108,7 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
       </div>
 
       <DeviceQuestion s={s} me={me} readOnly={readOnly} />
+      <ListQuestion s={s} me={me} readOnly={readOnly} />
 
       {toConfirm.length > 0 && (
         <section>
@@ -576,6 +577,39 @@ function Listed({ s, me, it, readOnly }: { s: Shipment; me: Me; it: ChecklistIte
         <div key={`said${x.hs}${x.row.key}`} className="flex flex-wrap items-start justify-between gap-2 text-muted">
           <div className="min-w-0 flex-1 basis-64">{row(x)}<div className="text-[12px]">{say(CHECKLIST_UI.saidNotListed)}</div></div>
           {may && <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/**
+ * The technical regulations' list rows the goods' code doesn't settle (named «из», or of a regulation whose products are
+ * what they are for): the declarant says whether the goods are each row's products, and a row they are asks its
+ * certificate or declaration (actions.ts isListed, notListed). What it said stays here, to take back (QA RG-07).
+ */
+function ListQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
+  const say = useSay();
+  const asked = listQuestions(me.st, s);
+  if (!asked.length || !canAnswerListed(me.st, s, me.actor)) return null;
+  return (
+    <div className="space-y-1.5 border-b border-line bg-surface-2 px-5 py-2.5">
+      <div className="text-[12.5px] font-medium">{say(CHECKLIST_UI.listQuestion)}</div>
+      {asked.map((x) => (
+        <div key={`${x.hs}${x.row.key}`} className={cx("flex flex-wrap items-start justify-between gap-2 text-[12.5px]", x.said && "text-muted")}>
+          <div className="min-w-0 flex-1 basis-64">
+            <details>
+              <summary className="cursor-pointer"><span className="ltr font-mono text-[12px] text-fg">{dotted(x.hs)}</span> · {say(listedRowRef(x.row))}</summary>
+              <p className="mt-1 text-[12px] text-muted">{say(CHECKLIST_UI.theWholeRow)}: {x.row.name}</p>
+            </details>
+            {x.said && <div className="text-[12px]">{say(x.said.yes ? CHECKLIST_UI.saidListed : CHECKLIST_UI.saidNotListed)}</div>}
+          </div>
+          {!readOnly && (x.said
+            ? <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>
+            : <div className="flex shrink-0 gap-1.5">
+                <button onClick={() => isListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.theseAreTheGoods)}</button>
+                <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>
+              </div>)}
         </div>
       ))}
     </div>

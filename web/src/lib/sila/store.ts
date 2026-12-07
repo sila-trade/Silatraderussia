@@ -348,6 +348,7 @@ export const deleteShipment = (a: Actor, ...args: Args<"deleteShipment">) => com
 export const clearFiles = (a: Actor, ...args: Args<"clearFiles">) => command("clearFiles", a, ...args);
 export const recordExemption = (a: Actor, ...args: Args<"recordExemption">) => { command("recordExemption", a, ...args); };
 export const notListed = (a: Actor, ...args: Args<"notListed">) => { command("notListed", a, ...args); };
+export const isListed = (a: Actor, ...args: Args<"isListed">) => { command("isListed", a, ...args); };
 export const listedAgain = (a: Actor, ...args: Args<"listedAgain">) => { command("listedAgain", a, ...args); };
 export const setDevice = (a: Actor, ...args: Args<"setDevice">) => { command("setDevice", a, ...args); };
 export const setProformaServes = (a: Actor, ...args: Args<"setProformaServes">) => { command("setProformaServes", a, ...args); };

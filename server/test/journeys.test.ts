@@ -3705,9 +3705,13 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     const hit = new Set(REQUIREMENTS.filter((r) => walked.some(([c, codes]) => { const { kw, facts } = factsOfCombo(c, codes); return !!kw && fileMeets(r.when, kw, facts) === true; })).map((r) => r.id));
     // (the embargo by the walk of food of an origin it names, below; each agreement by the walk of its partner's goods)
     for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "0201300004" }]), { mode: "sea", origin: "DE", originGroup: "other", on: "2026-10-31" }) === true) hit.add(r.id);
-    // (the purposes of Решение Совета ЕЭК № 130, п. 6, by shoes a conformity list names)
-    for (const purpose of PURPOSES) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "6403999300" }]), { mode: "sea", origin: "DE", originGroup: "other", on: "2026-10-31", purpose }) === true) hit.add(r.id);
+    // (the purposes of Решение Совета ЕЭК № 130, п. 6, by shoes a conformity list names, the declarant having said they
+    // are its products: the code alone doesn't settle shoes, regulation/rows.ts)
+    const shoes = "6403999300", said = (lineOf(shoes)?.listed ?? []).map((x) => ({ hs: shoes, row: x.key, by: "p-sokolova", at: "2026-10-31", yes: true as const }));
+    for (const purpose of PURPOSES) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: shoes }], said), { mode: "sea", origin: "DE", originGroup: "other", on: "2026-10-31", purpose }) === true) hit.add(r.id);
     for (const [cc, code] of FTA_WALKS) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
+    // (the trademark by a line whose invoice names one, a fact of the line the walks' invoices don't give: licences.test.ts)
+    for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "8516500000" }]), { mode: "sea", origin: "CN", originGroup: originGroup("CN"), on: "2026-10-31", branded: true }) === true) hit.add(r.id);
     // (the bars on Ukraine's goods, Decree 1716-83, by chocolate and plastic articles of its origin; Japan's fish,
     // Rosselkhoznadzor's: each said on the file as law-bars.test.ts walks it, never held)
     for (const [cc, code] of [["UA", "1806321000"], ["UA", "3926909200"], ["JP", "0303110000"]]) for (const r of REQUIREMENTS)

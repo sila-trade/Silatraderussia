@@ -7,6 +7,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { BODY_BY_CODE, bodyShort, citeText } from "@core/law";
 import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
 import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, ROAD_VEHICLES, VEHICLES } from "@core/regulation/lists";
+import { regsAsking } from "@core/regulation/rows";
 import { stepDetail, stepTitle } from "@core/process";
 import { permitsFor } from "@core/engine";
 import { lineOf } from "@core/tariff";
@@ -22,7 +23,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; added?: Record<string, string>; pref?: Record<string, string>;
   conformityRows?: [string, number | null, string, "certificate" | "declaration", number, string][]; conformityOf?: Record<string, string> };
 /** a line's conformity list rows, as tariff.ts reads them */
-const ROWS = (code: string) => (tariff.conformityOf?.[code] ?? "").split(",").filter(Boolean).map((i) => tariff.conformityRows![Number(i)]).map(([reg, item, , doc]) => ({ key: `${reg}#${item ?? ""}#${doc}`, doc }));
+const ROWS = (code: string) => (tariff.conformityOf?.[code] ?? "").split(",").filter(Boolean).map((i) => tariff.conformityRows![Number(i)]).map(([reg, item, , doc, part]) => ({ key: `${reg}#${item ?? ""}#${doc}`, reg, doc, part: !!part }));
 const PREF = (m?: string): TariffLine["pref"] => (m ? { ...(/D/i.test(m) ? { developing: /D/.test(m) ? "whole" as const : "part" as const } : {}), ...(/L/i.test(m) ? { least: /L/.test(m) ? "whole" as const : "part" as const } : {}) } : undefined);
 const LINES: (TariffLine & { desc: string })[] = tariff.lines.map((l) => ({ code: l[0], desc: l[1], agencies: l[5], prohibited: l[6], ...(l[8] >= 0 ? { decree: tariff.decrees[l[8]] } : {}), ...(tariff.pref?.[l[0]] ? { pref: PREF(tariff.pref[l[0]]) } : {}), ...(tariff.conformityOf?.[l[0]] ? { listed: ROWS(l[0]) } : {}) }));
 const goods = RULES.filter((r) => r.layer === "goods");
@@ -118,15 +119,18 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     expect(sgr.every((l) => has(l, 4))).toBe(true);
   });
 
-  it("the documents of conformity: a certificate where the technical regulations ask one, a declaration otherwise, never both", () => {
-    const coc = hits("G-COC"), doc = hits("G-DOCONF");
+  // Решение Совета ЕЭК № 130, п. 2: the document each technical regulation's list asks, per regulation (QA RG-07)
+  it("the documents of conformity: per regulation, in the form its own list asks; a row the code doesn't settle asks nothing until the declarant says", () => {
+    const coc = hits("G-COC"), doc = hits("G-DOCONF"), at = (code: string) => LINES.find((l) => l.code === code)!;
     expect(coc.length).toBeGreaterThan(500);
     expect(doc.length).toBeGreaterThan(500);
-    // (each on a list row asking it, as the row names the code: a certificate stands for every regulation the goods
-    // come under, so a declaration only where no row asks a certificate)
-    expect(coc.every((l) => l.listed?.some((x) => x.doc === "certificate"))).toBe(true);
-    expect(doc.every((l) => l.listed?.some((x) => x.doc === "declaration") && !l.listed.some((x) => x.doc === "certificate"))).toBe(true);
-    expect(coc.some((l) => doc.includes(l))).toBe(false);
+    // a washing machine: the certificate to ТР ТС 004/2011 and 020/2011 and the declaration to ТР ЕАЭС 037/2016 and 048/2019
+    expect([coc.includes(at("8450111100")), doc.includes(at("8450111100"))]).toEqual([true, true]);
+    expect(regsAsking(at("8450111100").listed, "declaration")).toEqual(["037/2016", "048/2019"]);
+    // men's trousers, shoes, a face cream: their rows are «из», or of children's goods or protective equipment: the declarant's
+    for (const code of ["6203423100", "6403999300", "3304990000"]) expect([coc.includes(at(code)), doc.includes(at(code))], code).toEqual([false, false]);
+    // no regulation asks both of one line: its certificate stands for its declaration
+    for (const l of doc) expect(regsAsking(l.listed, "declaration").filter((g) => regsAsking(l.listed, "certificate").includes(g))).toEqual([]);
   });
 
   it("the vehicle's type approval: wheeled vehicles only", () => {
@@ -142,7 +146,10 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     for (const id of ["G-COC", "G-DOCONF"]) expect(hits(id).filter((l) => onList(ROAD_VEHICLES, l.code))).toEqual([]);
     const special = LINES.filter((l) => l.code.startsWith("8705") && l.decree?.startsWith("сертификат"));
     expect(special.length).toBeGreaterThan(0);
-    expect(special.every((l) => hits("G-COC").some((x) => x.code === l.code))).toBe(true);
+    // (a crane lorry's row names its code whole; a drilling rig's names it «из»: the declarant's question, QA RG-07)
+    const coc = (l: TariffLine) => hits("G-COC").some((x) => x.code === l.code);
+    expect(special.filter((l) => l.code.startsWith("870510")).every(coc)).toBe(true);
+    expect(special.filter((l) => l.code.startsWith("870520")).some(coc)).toBe(false);
   });
 
   // (a wine from Italy was asked for nothing beyond the invoice, 29 November)
@@ -208,13 +215,17 @@ describe("a file's checklist from its goods and choices", () => {
     expect(types(s)).not.toContain("PHYTO");
   });
 
-  it("LED lamps: the certificate of conformity; lipstick: the declaration of conformity; toothpaste: the declaration and its state registration; medicines: the registration certificate", () => {
+  it("LED lamps: the certificate of conformity; lipstick: the declaration of conformity, once the declarant says it is cosmetics; toothpaste: its state registration; medicines: the registration certificate", () => {
     expect(types(open(["9405420039"]))).toContain("COC");
     // (cosmetics left the sanitary list's section II for ТР ТС 009/2011: lipstick is declared, not registered; the oral
     // hygiene products the list names are both)
-    expect(types(open(["3304100000"]))).toContain("DOCONF");
-    expect(types(open(["3304100000"]))).not.toContain("SGR");
-    expect(types(open(["3306100000"]))).toEqual(expect.arrayContaining(["DOCONF", "SGR"]));
+    // (ТР ТС 009/2011's list names them «из»: the declaration once the declarant says the goods are its products, QA RG-07)
+    const lips = open(["3304100000"]);
+    expect(types(lips)).not.toContain("SGR");
+    expect(types(lips)).not.toContain("DOCONF");
+    COMMANDS.isListed(st, { org: "gorizont", person: "p-sokolova" }, lips.id, "3304100000", lineOf("3304100000")!.listed![0].key);
+    expect(types(lips)).toContain("DOCONF");
+    expect(types(open(["3306100000"]))).toContain("SGR");
     expect(types(open(["3004900008"], { country: "IN" }))).toContain("REGCERT");
   });
 });

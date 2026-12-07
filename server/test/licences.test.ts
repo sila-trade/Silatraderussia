@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { factsOf, recheck } from "@core/engine";
+import { establishmentOnPermit, factsOf, lawConditions, recheck } from "@core/engine";
 import { docFields } from "@core/doc-fields";
 import { requirementsAt } from "@core/regulation";
 import { tariffLines } from "@core/tariff";
@@ -79,5 +79,78 @@ describe("a licence the single list sets on goods it names only in part", () => 
     expect(fsb.map((r) => r.id)).toEqual(["encryption"]);
     expect(rkn.map((r) => r.id)).toEqual(["radio"]);
     for (const r of [...fsb, ...rkn]) expect([r.id, !!r.onList, !!r.ask]).toEqual([r.id, true, false]);
+  });
+});
+
+// Решение Коллегии ЕЭК № 30's own regulations say which document releases each section's goods for domestic consumption:
+// a licence of the Ministry of Industry and Trade for some; for precious stones and metals the act of state control (their
+// licence is for export), by Gokhran and the Federal Assay Chamber (Указ Президента РФ № 1137, Положение, п. 19); for
+// radio-electronic means their record in the EEC's register or a licence; for weapons the conclusion on Decision No. 45's
+// form (QA RG-03, RG-04, RG-05). Each stands as a condition on the goods, never held.
+describe("each section's goods released on the document its own regulation names", () => {
+  const at = (body: string, codes: string[]) => { const s = file(open(codes)); return requirementsAt(body, tariffLines(s.lines)!, factsOf(s)).map((x) => x.r); };
+  it("gold in bars: the Assay Chamber's act of state control at a specialised post, no licence; rough diamonds: Gokhran's act and the Kimberley certificate", () => {
+    const gold = at("ru-assay", ["7108120001"]);
+    expect(gold.map((r) => r.id)).toEqual(["precious-metals"]);
+    expect(gold[0].what.ru).toMatch(/акта государственного контроля/);
+    expect(gold[0].onList!.ru).toMatch(/подается на специализированный таможенный пост лицом, состоящим на специальном учете/);
+    expect(at("ru-minpromtorg", ["7108120001"])).toEqual([]);
+    expect(lawConditions(file(open(["7108120001"]))).map((r) => r.id)).toContain("precious-metals");
+    const stones = at("ru-gokhran", ["7102100000"]);
+    expect(stones.map((r) => r.id)).toEqual(["precious-stones"]);
+    expect(stones[0].what.ru).toMatch(/Кимберлийского процесса/);
+    // (an ore of non-ferrous metals holding precious metals, section 2.10's table 2: a licence for export only, nothing on import)
+    expect(at("ru-assay", ["2603000000"])).toEqual([]);
+  });
+
+  it("radio: the register's record or a licence for release, the conclusion for other procedures; weapons: the conclusion, not a licence", () => {
+    const radio = at("ru-rkn", ["8517130000"])[0];
+    expect(radio.what.ru).toMatch(/единый реестр ЕЭК или лицензии.*заключение радиочастотной службы — для переработки, временного ввоза/);
+    const arms = at("ru-rosgvardia", ["9302000000"])[0];
+    expect([arms.id, arms.kind]).toEqual(["weapons", "approval"]);
+    expect(arms.what.ru).toMatch(/заключения \(разрешительного документа\) по форме, утвержденной Решением Коллегии ЕЭК от 16\.05\.2012 № 45/);
+    expect(arms.onList!.ru).toMatch(/ножи товарной позиции 8211 и антиквариат — только если они являются оружием/);
+  });
+});
+
+// Goods bearing a trademark come in with its rightholder's consent, or, without it, as parallel import of the groups the
+// Ministry of Industry and Trade lists (ГК РФ ст. 1487; ПП РФ № 506; ТК ЕАЭС ст. 124). Whose mark it is and whether it
+// consented the importer knows, so it stands as a condition on a line whose invoice names a trademark (QA RC-11).
+describe("goods bearing a trademark", () => {
+  it("a line whose invoice names a trademark carries the rightholder's consent or the parallel-import list as a condition; one naming none, nothing", () => {
+    const s = file(open(["8516500000"]));
+    expect(lawConditions(s).map((r) => r.id)).not.toContain("trademark");
+    s.lines[0].brand = "Midea";
+    const tm = lawConditions(s).find((r) => r.id === "trademark")!;
+    expect([tm.kind, tm.condition]).toEqual(["approval", true]);
+    expect(tm.what.ru).toMatch(/^Товары с товарным знаком ввозятся с согласия правообладателя; без него — только товары \(группы товаров\) из перечня Минпромторга России/);
+  });
+});
+
+// A vehicle or self-propelled machine the recycling fee is due on (ПП № 1291, № 81) is registered on its electronic
+// passport, current once customs reports its release and the fee paid (Решение Коллегии ЕЭК № 122, п. 6 «б»; QA RG-11).
+describe("a vehicle or machine the recycling fee is due on", () => {
+  it("an excavator's file says its electronic passport becomes current on customs' report of release and of the fee paid; a fan's, nothing", () => {
+    const ep = lawConditions(file(open(["8429521001"]))).find((r) => r.id === "recycling-passport");
+    expect([ep?.stage, ep?.what.ru]).toEqual(["after-release", expect.stringMatching(/^Электронный паспорт \(ЭПТС — транспортного средства, ЭПСМ — самоходной машины\) получает статус «действующий»/)]);
+    expect(lawConditions(file(open(["8414510000"]))).map((r) => r.id)).not.toContain("recycling-passport");
+  });
+});
+
+describe("goods under veterinary control: the establishment and the consignment's veterinary document", () => {
+  // (frozen beef: Rosselkhoznadzor's goods; QA RG-09)
+  it("the certificate's establishment is checked against the permit's; once delivered, the consignee closes the eVSD in Mercury within 24 hours", () => {
+    const id = open(["0202309008"]);
+    const s = file(id);
+    expect(lawConditions(s).find((r) => r.id === "vet-mercury")?.what.ru).toMatch(/^Получатель гасит транспортный ветеринарный сопроводительный документ во ФГИС «Меркурий» в течение 24 часов/);
+    const send = (t: string, e: Record<string, unknown>) => FORM.submitDocument(st, imp, id, file(id).checklist.find((i) => i.type === t)!.key, { name: `${t}.pdf`, size: 1000 }, "member", undefined, { number: `${t}-1`, ...e });
+    send("IMPPERMIT", { validUntil: day(300).slice(0, 10), establishments: "BR-SIF 1234; BR-SIF 4400" });
+    expect(establishmentOnPermit(st, file(id))).toBeUndefined();
+    send("VET", { establishment: "br sif-4400" });
+    expect(establishmentOnPermit(st, file(id))).toMatchObject({ est: "br sif-4400", ok: true });
+    send("VET", { establishment: "BR-SIF 9001" });
+    recheck(st, file(id));
+    expect(file(id).checks.find((c) => c.key === "establishment")).toMatchObject({ state: "warn" });
+    expect(file(id).checks.find((c) => c.key === "establishment")!.detail.ru).toBe("В документе «ветеринарный сертификат» указано предприятие BR-SIF 9001, а в документе «разрешение на ввоз (Россельхознадзор)» — BR-SIF 1234 или BR-SIF 4400. Ввоз допускается с предприятий, включенных в Реестр и указанных в разрешении: Россельхознадзор проверяет это в пункте пропуска (Положение о едином порядке ветеринарного контроля, п. 3.16, 6.1)");
   });
 });

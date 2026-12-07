@@ -20,7 +20,7 @@ import { L_LAW_KINDS_UI } from "@/lib/sila/library-ui";
 
 const STAGE: Record<Requirement["stage"], Bi> = {
   "before-import": L_LAW_KINDS_UI.beforeImporting, "before-shipment": L_LAW_KINDS_UI.beforeShipping, "with-documents": L_LAW_KINDS_UI.withTheDocuments,
-  "on-arrival": L_LAW_KINDS_UI.onArrival, "before-release": L_LAW_KINDS_UI.beforeRelease,
+  "on-arrival": L_LAW_KINDS_UI.onArrival, "before-release": L_LAW_KINDS_UI.beforeRelease, "after-release": L_LAW_KINDS_UI.afterRelease,
 };
 
 /** The instruments by what they are, as practice sorts them: the EAEU's Treaty, Code and decisions, its technical

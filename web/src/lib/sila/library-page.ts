@@ -16,7 +16,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 const STAGE: Record<Requirement["stage"], Bi> = {
   "before-import": b("before importing", "до ввоза"), "before-shipment": b("before shipping", "до отгрузки"), "with-documents": b("with the documents", "вместе с документами"),
-  "on-arrival": b("on arrival", "по прибытии"), "before-release": b("before release", "до выпуска"),
+  "on-arrival": b("on arrival", "по прибытии"), "before-release": b("before release", "до выпуска"), "after-release": b("after release", "после выпуска"),
 };
 const bodyOf = (body: string): Bi => (BODY[body as keyof typeof BODY] ? bodyName(body as never) : b(body));
 

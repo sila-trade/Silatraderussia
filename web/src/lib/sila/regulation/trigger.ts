@@ -1,5 +1,6 @@
 import type { Mode, OriginGroup, Purpose } from "../types";
 import { onList } from "./lists";
+import { regsAsking, type RowAsk } from "./rows";
 import { antiDumpingReach } from "./antidumping";
 import { nationalRate } from "./national";
 
@@ -57,17 +58,21 @@ export type Trigger =
   | { purpose: readonly Purpose[] }
   /** the importer brings the product in for the first time */
   | { firstImport: true }
+  /** the invoice names the goods' trademark (Line.brand: what box 31 states of them) */
+  | { branded: true }
   | { all: Trigger[] }
   | { any: Trigger[] }
   | { not: Trigger };
 
 /** A goods line as a trigger reads it (tariff.ts TnvedLine has these). */
 export type TariffLine = { code: string; agencies: number[]; /** the ЕТТ's rate, % (null: a specific duty) */ rate?: number | null; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">>;
-  listed?: { key: string; doc: "certificate" | "declaration" }[]; fta?: Record<string, { from: string; gsp?: true }>;
+  listed?: (RowAsk & { key: string })[]; fta?: Record<string, { from: string; gsp?: true }>;
   ftaOptions?: Record<string, { from: string; condition?: true; quota?: true }> };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
  * arrive, or today's. */
 export type FileFacts = { originGroup?: OriginGroup; origin?: string; mode?: Mode; firstImport?: boolean; purpose?: Purpose; on?: string;
+  /** the goods line's invoice names a trademark (read per line: engine.ts lineMeets) */
+  branded?: boolean;
   /** the country the goods are dispatched from, and those they cross on the way (none known: empty) */
   from?: string; through?: string[] };
 
@@ -81,7 +86,8 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   if ("hs" in t) return line ? onList(t.hs, line.code) : undefined;
   if ("prohibited" in t) return line ? (line.prohibited?.length ?? 0) > 0 : undefined;
   if ("decree" in t) return line ? (t.decree === true ? line.decree !== undefined : !!line.decree?.startsWith(t.decree)) : undefined;
-  if ("listed" in t) return line ? !!line.listed?.some((x) => x.doc === t.listed) : undefined;
+  // (a regulation's document in the form its own rows ask, the rows the code settles or the declarant confirmed: rows.ts)
+  if ("listed" in t) return line ? regsAsking(line.listed, t.listed).length > 0 : undefined;
   if ("origin" in t) return file.originGroup ? file.originGroup === t.origin : undefined;
   if ("preference" in t) {
     const g = file.originGroup;
@@ -110,6 +116,7 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
   if ("from" in t) return file.on ? file.on >= t.from : undefined;
   if ("mode" in t) return file.mode ? t.mode.includes(file.mode) : undefined;
   if ("firstImport" in t) return file.firstImport;
+  if ("branded" in t) return file.branded;
   // (a file that says no purpose is an ordinary import)
   if ("purpose" in t) return !!file.purpose && t.purpose.includes(file.purpose);
   if ("all" in t) {
@@ -132,7 +139,7 @@ const underAgreement = (line: TariffLine, file: FileFacts) => {
 
 /** The trigger reads the goods lines (rather than only what the file says). */
 export function readsLines(t: Trigger): boolean {
-  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t || "fta" in t || "ftaOption" in t || "national" in t || "antiDumping" in t) return true;
+  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t || "fta" in t || "ftaOption" in t || "national" in t || "antiDumping" in t || "branded" in t) return true;
   if ("all" in t) return t.all.some(readsLines);
   if ("any" in t) return t.any.some(readsLines);
   if ("not" in t) return readsLines(t.not);

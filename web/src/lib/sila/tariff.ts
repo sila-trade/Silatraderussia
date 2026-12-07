@@ -88,7 +88,10 @@ export type FtaOption = { from: string; condition?: true; quota?: true };
  * code, whether the code is written whole or "из" (ТР ЕАЭС 043/2017 names heading 6403 for firefighters' boots, not
  * every shoe). `key` names it on a file, where the importer may say its goods aren't those products.
  */
-export type ListedRow = { key: string; reg: string; item?: number; name: string; doc: "certificate" | "declaration"; part: boolean; act: string };
+/** A row of a technical regulation's list that names a line's code: its key, regulation, item, products, the document it
+ * asks, whether the list names the code only in part («из»), the act that lists it; `yes`, on a file, where the declarant
+ * said the goods are its products (regulation/rows.ts). */
+export type ListedRow = { key: string; reg: string; item?: number; name: string; doc: "certificate" | "declaration"; part: boolean; act: string; yes?: true };
 
 /** One line of the ТН ВЭД. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
 export type TnvedLine = {
@@ -309,20 +312,25 @@ export function tariffLines(lines: { hs: string }[], unlisted?: Unlisted[]): Tnv
   if (!lines.length) return undefined;
   const out = lines.map((l) => lineOf(l.hs));
   if (!out.every(Boolean)) return undefined;
-  // (a conformity list's row the declarant said its goods aren't the products of: it asks nothing of them; and Roszdravnadzor's
-  // registration only for goods the declarant said are medical devices: the code is a proxy, the purpose makes the device, QA RG-08)
+  // (a conformity list's row the declarant said its goods aren't the products of: it asks nothing of them; one it said they
+  // are: it asks its document, QA RG-07; and Roszdravnadzor's registration only for goods the declarant said are medical
+  // devices: the code is a proxy, the purpose makes the device, QA RG-08)
   return (out as TnvedLine[]).map((l) => {
     const device = !l.agencies.includes(DEVICE_AGENCY) || !!unlisted?.some((u) => u.hs === l.code && u.row === DEVICE_ROW);
-    return !unlisted?.length && device ? l : { ...l, ...(device ? {} : { agencies: l.agencies.filter((a) => a !== DEVICE_AGENCY) }), ...(l.listed ? { listed: l.listed.filter((x) => !unlisted?.some((u) => u.hs === l.code && u.row === x.key)) } : {}) };
+    return !unlisted?.length && device ? l : { ...l, ...(device ? {} : { agencies: l.agencies.filter((a) => a !== DEVICE_AGENCY) }), ...(l.listed ? { listed: saidOf(l.code, l.listed, unlisted) } : {}) };
   });
 }
+/** A line's list rows as the declarant answered them on a file: a row it said its goods aren't the products of is off, one
+ * it said they are carries `yes` (regulation/rows.ts). */
+export const saidOf = (hs: string, rows: ListedRow[], unlisted?: Unlisted[]): ListedRow[] =>
+  rows.flatMap((x) => { const u = unlisted?.find((v) => v.hs === hs && v.row === x.key); return !u ? [x] : u.yes ? [{ ...x, yes: true as const }] : []; });
 /** Roszdravnadzor's number among the agencies a line names (tariff marks every line of the codes where devices are found), and
  * the `Unlisted` row that says, for a code, that the declarant confirmed the goods are medical devices (actions.ts setDevice). */
 export const DEVICE_AGENCY = 9;
 export const DEVICE_ROW = "device";
-/** A conformity list's row the declarant said a line's goods aren't the products of: the line's code, the row's key,
- * who said it and when (Shipment.unlisted); or, with `DEVICE_ROW`, the declarant's word that the goods under the code are medical devices. */
-export type Unlisted = { hs: string; row: string; by: string; at: string };
+/** A conformity list's row the declarant said a line's goods aren't the products of, or, with `yes`, are (a row the code
+ * doesn't settle, regulation/rows.ts): the line's code, the row's key, who said it and when (Shipment.unlisted); or, with `DEVICE_ROW`, the declarant's word that the goods under the code are medical devices. */
+export type Unlisted = { hs: string; row: string; by: string; at: string; /** of a row the code doesn't settle: the goods are its products */ yes?: true };
 
 /** Every line under a shorter code (4, 6, 8 or 10 digits). */
 export function linesUnder(prefix: string, limit = 200): TnvedLine[] {

@@ -10,6 +10,8 @@ import { withEnv } from "./env";
 import { reviewRecord } from "./filing";
 import type { DocType, Doc, KybAlert, KybCheck, KybKey, Line, Mandate, Org, Payment, Person, Shipment, State } from "./types";
 import { throughBanks } from "./types";
+import { lineOf } from "./tariff";
+import { rowQuestion } from "./regulation/rows";
 
 // Seed data for the prototype. All companies, people, documents and numbers are fictional. Dates are relative to
 // the moment the demo is (re)seeded, so the story always reads "now".
@@ -104,6 +106,9 @@ type Def = {
   flaws?: string[]; shared?: boolean; decl?: Partial<Shipment["declaration"]> & { at?: number }; reviewed?: number;
   /** the exporting country's export declaration: sent by the exporter, or asked for by customs; its price when it differs */
   exported?: { at: number; unitPrice?: number; asked?: { at: number; by: string; text: Bi } };
+  /** what the importer said of the conformity lists' rows the goods' code alone doesn't settle (regulation/rows.ts):
+   * whether the goods are that regulation's products (QA RG-07) */
+  said?: { hs: string; reg: string; yes: boolean; at: number }[];
 };
 
 const DEFS: Def[] = [
@@ -142,7 +147,9 @@ const DEFS: Def[] = [
       line({ desc: b("Pomegranate juice, 12 × 900 ml", "Гранатовый сок, 12 × 900 мл"), hs: "2009891100", qty: 700, unit: "ctn", unitPrice: 96, netKg: 7560, grossKg: 8120, packages: 700, origin: "TR" }),
     ],
     refs: { invoice: "TGS-26-11402", cmr: "TR-CMR-0098231", plate: "33 ABC 734", pre: "PC-26-004418" },
-    submit: [{ type: "INV", at: -3 }, { type: "PL", at: -3 }, { type: "COO", at: -3 }, { type: "PHYTO", at: -2 }, { type: "DOCONF", at: -2, by: "dalprodukt" }, { type: "CMR", at: -1, flaws: ["cmr-weight"] }, { type: "PRE", at: -1, by: "tpartner" }], shared: true },
+    submit: [{ type: "INV", at: -3 }, { type: "PL", at: -3 }, { type: "COO", at: -3 }, { type: "PHYTO", at: -2 }, { type: "DOCONF", at: -2, by: "dalprodukt" }, { type: "CMR", at: -1, flaws: ["cmr-weight"] }, { type: "PRE", at: -1, by: "tpartner" }], shared: true,
+    // (pomegranate juice: the juice products ТР ТС 023/2011's row names «из 2009»)
+    said: [{ hs: "2009891100", reg: "023/2011", yes: true, at: -4 }] },
   // declared yesterday; customs reviewed it before arrival
   { id: "SF-26-0377", goods: b("Refrigerators and freezers", "Холодильники и морозильники"), category: "regulated", mode: "sea", country: "TR", from: "AE", place: b("Jebel Ali, UAE", "Джебель-Али, ОАЭ"), post: "spb",
     etd: -6, eta: -1, created: -14, importer: "gorizont", exporter: "jebel", agent: "gma", broker: "tpartner", currency: "USD", incoterm: "CFR Saint Petersburg", payment: "advance",
@@ -151,7 +158,9 @@ const DEFS: Def[] = [
       line({ desc: b("Chest freezers, 300 L", "Морозильные лари, 300 л"), hs: "8418302001", qty: 90, unit: "pcs", unitPrice: 214, netKg: 3780, grossKg: 4230, packages: 90, origin: "TR" }),
     ],
     refs: { invoice: "JAD-26-7731", bl: "PGLU2690550", do: "DO-SWK-26-18820", container: "PGLU 448120-4" },
-    submit: [{ type: "INV", at: -9 }, { type: "PL", at: -9 }, { type: "BL", at: -6, ebl: { surrendered: -2 } }, { type: "COC", at: -11, by: "gorizont" }, { type: "DO", at: -1, by: "gma" }],
+    submit: [{ type: "INV", at: -9 }, { type: "PL", at: -9 }, { type: "BL", at: -6, ebl: { surrendered: -2 } }, { type: "COC", at: -11, by: "gorizont" }, { type: "DOCONF", at: -11, by: "gorizont" }, { type: "DO", at: -1, by: "gma" }],
+    // (household refrigerators and freezers: not the trade or industrial refrigerating equipment ТР ТС 010/2011's rows name)
+    said: [{ hs: "8418102001", reg: "010/2011", yes: false, at: -12 }, { hs: "8418302001", reg: "010/2011", yes: false, at: -12 }],
     shared: true, reviewed: -3, decl: { state: "approved", preparedBy: "p-popov", approvedBy: "p-orlov", at: -1 } },
   // released last week
   { id: "SF-26-0361", goods: b("Cotton woven fabrics", "Хлопчатобумажные ткани"), category: "general", mode: "sea", country: "CN", place: b("Ningbo-Zhoushan, China", "Нинбо-Чжоушань, Китай"), post: "spb",
@@ -506,6 +515,10 @@ function buildShipment(st: State, d: Def, at: (days: number, hour?: number) => s
   // the demo's files asked for every optional document their goods would take (not the importer's own insurance: its
   // own choice, T-INSBUYER)
   s.asked = st.rules.filter((r) => r.optional && r.layer !== "terms").map((r) => r.id);
+  // (the importer's word on the rows of the lists the code doesn't settle, in before the list of documents)
+  const said = (d.said ?? []).flatMap((x) => (lineOf(x.hs)?.listed ?? []).filter((r) => r.reg === x.reg && rowQuestion(r))
+    .map((r) => ({ hs: x.hs, row: r.key, by: signer(d.importer), at: at(x.at, 9), ...(x.yes ? { yes: true as const } : {}) })));
+  if (said.length) s.unlisted = said;
   // (its files paid in advance, by collection or on open account are well under way, opened before the proforma came
   // first: they run as such files do)
   s.checklist = buildChecklist(s, st.rules.filter((r) => d.payment === "lc" || (r.id !== "P-PROFORMA" && r.id !== "P-SETTLE")));

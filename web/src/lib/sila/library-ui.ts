@@ -264,6 +264,7 @@ export const L_VERIFY_BOX_UI = {
 export const L_LAW_KINDS_UI = {
   beforeImporting: b("Before importing", "До ввоза"),
   beforeRelease: b("Before release", "До выпуска"),
+  afterRelease: b("After release", "После выпуска"),
   beforeShipping: b("Before shipping", "До отгрузки"),
   eaeuTreatyCodeAndDecisions: b("EAEU: the treaty, the customs code and the Commission's decisions", "ЕАЭС: Договор, Таможенный кодекс и решения Комиссии"),
   eaeuTechnicalRegulations: b("EAEU technical regulations", "Технические регламенты ЕАЭС"),

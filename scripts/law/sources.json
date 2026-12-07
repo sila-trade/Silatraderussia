@@ -546,6 +546,20 @@
   ]
  },
  {
+  "id": "ru-pp-81-2016",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "pravo",
+    "number": "81",
+    "date": "06.02.2016",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "ru-pp-908-2004",
   "expect": 2,
   "sources": [

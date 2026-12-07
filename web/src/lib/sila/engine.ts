@@ -8,7 +8,7 @@ import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
@@ -18,10 +18,12 @@ import { customsValue } from "./value";
 import { FTA_PROOF, type FtaProof } from "./regulation/fta";
 import { agenciesNamed, type FileFacts, fileMeets, linesMeeting, meets, namesCountry, readsLines } from "./regulation/trigger";
 import { REQUIREMENTS, type Requirement } from "./regulation/requirements";
+import { regsAsking, regsNamed, rowQuestion, rowsStanding } from "./regulation/rows";
+import { regName } from "./conformity-words";
 import { eblReady, kybStatus } from "./kyb";
 import { PERIODS } from "./periods";
 import { VET_POSTS } from "./desk";
-import { LIVE_ANIMALS, UNFRIENDLY_COUNTRIES, VEHICLES } from "./regulation/lists";
+import { LIVE_ANIMALS, ROAD_VEHICLES, UNFRIENDLY_COUNTRIES, VEHICLES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
@@ -401,19 +403,92 @@ export function askedHere(r: Pick<Rule, "law">, s: Pick<Shipment, "lines" | "mod
 
 /**
  * The rows of the technical regulations' lists that ask this document (a certificate of conformity, a declaration) of a
- * file's goods, each with the goods' code: the products each row names, which the declarant confirms its goods are by
- * sending the document, or says they aren't (actions.ts notListed). `said` holds the rows it said so of, still on the
- * record. A certificate stands for every regulation the goods come under, so a declaration is asked only where no row
- * asks a certificate (requirements.ts).
+ * file's goods, each with the goods' code: the rows that stand (the code settles them, or the declarant said the goods
+ * are their products) of the regulations whose document in this form the goods need (regulation/rows.ts regsAsking).
+ * The declarant confirms its goods are their products by sending the document, or says they aren't (actions.ts
+ * notListed). `said` holds the rows the code settles that it said aren't, still on the record (the rows the code
+ * doesn't settle are its questions, listQuestions).
  */
 export function rowsAsking(st: Pick<State, "docs">, s: Shipment, type: DocType): { asking: { hs: string; row: ListedRow }[]; said: { hs: string; row: ListedRow; by: string; at: string }[] } {
   const doc = type === "COC" ? "certificate" : type === "DOCONF" ? "declaration" : undefined;
   if (!doc) return { asking: [], said: [] };
   const codes = [...new Set(goodsLines(st, s).map((l) => l.hs))];
-  const rows = (hs: string) => (lineOf(hs)?.listed ?? []).filter((x) => x.doc === doc);
-  const said = (s.unlisted ?? []).flatMap((u) => { const row = (lineOf(u.hs)?.listed ?? []).find((x) => x.key === u.row); return row && row.doc === doc ? [{ hs: u.hs, row, by: u.by, at: u.at }] : []; });
-  const asking = codes.flatMap((hs) => rows(hs).filter((row) => !said.some((x) => x.hs === hs && x.row.key === row.key)).map((row) => ({ hs, row })));
+  const said = (s.unlisted ?? []).flatMap((u) => { const row = u.yes ? undefined : (lineOf(u.hs)?.listed ?? []).find((x) => x.key === u.row); return row && row.doc === doc && !rowQuestion(row) ? [{ hs: u.hs, row, by: u.by, at: u.at }] : []; });
+  const certified = doc === "declaration" ? certRegs(st, s) : [];
+  const asking = codes.flatMap((hs) => {
+    const live = saidOf(hs, lineOf(hs)?.listed ?? [], s.unlisted), regs = regsAsking(live, doc, certified);
+    return rowsStanding(live).filter((row) => row.doc === doc && regs.includes(row.reg)).map((row) => ({ hs, row }));
+  });
   return { asking, said };
+}
+
+/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.2). */
+export const UNK_FROM_RUB = 3_000_000;
+/**
+ * The file's foreign trade contract where it is one the bank registers: its amount, or the invoice's where it states
+ * none or less, at the rate of the day, 3 million roubles or more (UNK_FROM_RUB); with the unique number it carries, if
+ * any. Undefined for a smaller one, or one in a currency without a rate (nothing is estimated at a guessed one).
+ */
+export function contractToRegister(st: Pick<State, "docs">, s: Shipment): { doc: string; rub: number; unk?: string } | undefined {
+  const k = docOf(st, s, "CONTRACT"), inv = docOf(st, s, "INV");
+  if (!k) return undefined;
+  const rub = (x?: number, c?: string) => (x && c && hasRate(c) ? toRub(x, c) : 0);
+  const sum = Math.max(rub(k.total, k.currency || s.currency), rub(inv?.total, inv?.currency || s.currency));
+  return sum >= UNK_FROM_RUB ? { doc: k.id, rub: Math.round(sum), ...(k.unk?.trim() ? { unk: k.unk.trim() } : {}) } : undefined;
+}
+
+/** An establishment's register number as written: case, spaces and dashes aside ("CN 3500/02005" is "cn-3500/02005"). */
+const estKey = (x: string) => x.toUpperCase().replace(/[\s\-–—.]+/g, "");
+/**
+ * The exporting establishment the veterinary certificate names, against those the import permit names (Doc.establishment,
+ * Doc.establishments): undefined until both give them (QA RG-09).
+ */
+export function establishmentOnPermit(st: Pick<State, "docs">, s: Shipment): { est: string; named: string[]; ok: boolean; docs: string[] } | undefined {
+  const vet = docOf(st, s, "VET"), permit = docOf(st, s, "IMPPERMIT"), est = vet?.establishment?.trim();
+  const named = (permit?.establishments ?? "").split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
+  if (!vet || !permit || !est || !named.length) return undefined;
+  return { est, named, ok: named.some((x) => estKey(x) === estKey(est)), docs: [vet.id, permit.id] };
+}
+
+/** The technical regulations the certificates of conformity on a file are issued to, as each names them (Doc.regs). */
+export const certRegs = (st: Pick<State, "docs">, s: Pick<Shipment, "checklist">): string[] =>
+  [...new Set(s.checklist.filter((i) => i.type === "COC" && !!i.doc).flatMap((i) => regsNamed(st.docs[i.doc!]?.regs)))];
+
+/**
+ * The declaration of conformity a certificate on the file stands for (regulation/rows.ts regsAsking): it comes off,
+ * while unsent, once a certificate in is issued to every regulation it was asked for, and comes back where one is
+ * asked again (a corrected certificate naming fewer). Its rule's own trigger reads the goods' rows alone, so the rows
+ * put it back on a change of the goods and this takes it off again, as repack does the packing list.
+ */
+export function recert(st: Pick<State, "docs" | "rules" | "posts">, s: Shipment, rules: Rule[] = rulesAt(st)) {
+  const out = { added: [] as ChecklistItem[], dropped: [] as ChecklistItem[] };
+  if (isClosed(s)) return out;
+  const owed = regsOnFile(st, s, "DOCONF").length > 0, it = s.checklist.find((i) => i.type === "DOCONF" && !i.question && !isAsk(i));
+  if (!owed && it && certRegs(st, s).length && it.addedBy === "rules" && it.state === "to_submit" && !it.doc && !it.held) {
+    s.checklist = s.checklist.filter((i) => i !== it);
+    out.dropped.push(it);
+  }
+  const r = rules.find((x) => x.id === "G-DOCONF");
+  if (owed && !it && r && ruleApplies(r, s, tariffLines(s.lines, s.unlisted)) && wanted(r, s)) { const add = itemFor(r, s); s.checklist.push(add); out.added.push(add); }
+  return out;
+}
+
+/** The regulations whose document of a kind a file's goods need, in the order the lists first name them ("ТР ТС 004/2011"). */
+export const regsOnFile = (st: Pick<State, "docs">, s: Shipment, type: DocType): string[] => [...new Set(rowsAsking(st, s, type).asking.map((x) => x.row.reg))];
+
+/**
+ * The rows of the technical regulations' lists the code of a file's goods doesn't settle (named «из», or of a regulation
+ * whose products are what they are for: regulation/rows.ts rowQuestion), each with the goods' code and what the declarant
+ * said of it, if anything: whether the goods are its products is the declarant's to say (ТК ЕАЭС ст. 84), and until it
+ * says so the row asks nothing (QA RG-07).
+ */
+export function listQuestions(st: Pick<State, "docs">, s: Shipment): { hs: string; row: ListedRow; said?: { yes: boolean; by: string; at: string } }[] {
+  // (none for a wheeled vehicle, whose conformity is its type approval; goods imported for a purpose that lifts the proof
+  // are asked all the same: the purpose's conditions are the list's products', Решение Совета ЕЭК № 130, п. 6)
+  return [...new Set(goodsLines(st, s).map((l) => l.hs))].filter((hs) => !onList(ROAD_VEHICLES, hs)).flatMap((hs) => (lineOf(hs)?.listed ?? []).filter(rowQuestion).map((row) => {
+    const u = s.unlisted?.find((x) => x.hs === hs && x.row === row.key);
+    return { hs, row, ...(u ? { said: { yes: !!u.yes, by: u.by, at: u.at } } : {}) };
+  }));
 }
 
 /** The supplier's proforma or its invoice is already in (the proforma can no more be said to serve as the invoice, RL-09). */
@@ -476,6 +551,10 @@ function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: P
   // a sea waybill has no originals and is never to order: the bill's note isn't its own (a line read "Shows the number
   // of originals… to order and endorsed" on a sea waybill, 7 November)
   if (r.id === "M-BL" && s?.billKind === "swb") return SWB_NOTE;
+  // a certificate or declaration of conformity: the regulations it is asked to, each in the form its own list asks (QA RG-07)
+  const conf = r.id === "G-COC" ? "COC" : r.id === "G-DOCONF" ? "DOCONF" : undefined;
+  const regs = conf && s && st && "id" in s ? regsOnFile(st, s as Shipment, conf) : [];
+  if (regs.length) return renderBi(msg("conformity.note.regs", { note: { text: r.note }, regs: { list: regs.map((g) => ({ text: regName(g) })), join: "and" } }));
   if (!s || !r.law || r.law.length < 2) return r.note;
   const notes = [...new Map(askedHere(r, s).flatMap((q) => (q.ask ? [[q.ask.note.en, q.ask.note] as const] : []))).values()];
   return notes.length === 1 ? notes[0] : r.note;
@@ -1541,16 +1620,21 @@ export function lawConditions(s: Pick<Shipment, "lines" | "mode" | "origin"> & {
   // licence, the excise stamps applied for through EGAIS, the marking's registration, the radio approval; manual run 10
   // had wine open, declared and released with no word of either)
   const before = (r: Requirement) => r.stage === "before-import" && !r.doc && (r.kind === "licence" || r.kind === "registration" || r.kind === "approval");
-  return REQUIREMENTS.filter((r) => (r.kind === "prohibition" || before(r)) && readsLines(r.when) && !("prohibited" in r.when) && s.lines.some((l) => lineMeets(r, l, s)));
+  // (and what it must do once the goods are released, which no document on the file shows: the veterinary document
+  // closed in FGIS Mercury, QA RG-09)
+  const after = (r: Requirement) => r.stage === "after-release" && !r.doc;
+  return REQUIREMENTS.filter((r) => (r.kind === "prohibition" || before(r) || after(r)) && readsLines(r.when) && !("prohibited" in r.when) && s.lines.some((l) => lineMeets(r, l, s)));
 }
 /**
  * Whether a goods line meets a requirement: its tariff line (one the tariff doesn't already bar), with the file's facts
  * but the line's own origin, the one customs declares for it (ТК ЕАЭС ст. 28; the owner, RC-03), the file's while the
- * line names none.
+ * line names none, and the trademark its invoice names.
  */
-function lineMeets(r: Requirement, l: Pick<Line, "hs" | "origin">, s: Pick<Shipment, "mode" | "origin"> & { eta?: string }) {
+function lineMeets(r: Requirement, l: Pick<Line, "hs" | "origin" | "brand">, s: Pick<Shipment, "mode" | "origin"> & { eta?: string }) {
   const t = l.hs ? lineOf(l.hs) : undefined;
-  return !!t && !t.prohibited.length && meets(r.when, t, factsOf(l.origin ? { ...s, origin: { ...s.origin, country: l.origin } } : s)) === true;
+  // (and whether its invoice names the goods' trademark, a fact of the line: QA RC-11)
+  const facts = { ...factsOf(l.origin ? { ...s, origin: { ...s.origin, country: l.origin } } : s), ...(l.brand?.trim() ? { branded: true } : {}) };
+  return !!t && !t.prohibited.length && meets(r.when, t, facts) === true;
 }
 function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measures">>, s: Shipment): Check[] {
   // (a prohibition by the goods' code and origin is a bar, the origin check's: said there, not again as a condition)
@@ -1574,7 +1658,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", shelfLife: "shelf-life", shutOut: "shut-out", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", listed: "listed", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1685,6 +1769,14 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   // 2b. what the law bars on these goods beyond the tariff's own marks: a vehicle's age, from the invoice's year of
   //     manufacture; a bar that turns on what Sila can't read from the file, as a condition every party sees
   checks.push(...lawBars(st, s));
+  // 2b. the rows of the technical regulations' lists the goods' code doesn't settle, not yet answered: whether the goods
+  //     are their products is the declarant's to say, and a row that names them asks its certificate or declaration.
+  //     Flagged, never held (QA RG-07)
+  {
+    const open = [...new Set(listQuestions(st, s).filter((x) => !x.said).map((x) => x.hs))];
+    if (open.length) checks.push({ key: CHECK.listed, label: b("The goods' conformity lists answered", "Позиции перечней технических регламентов указаны"), state: "warn", docs: [],
+      detail: renderBi(msg("engine.listed.open", { codes: { list: open.map((hs) => ({ code: dotted(hs) })), join: "and" } })) });
+  }
   // 2c. a letter of credit or a collection through the seller's bank (its own, else the seller's country) in a country on
   //     Распоряжение № 430-р: not barred, the banks decide; the file says the sanctions risk (CW-08)
   {
@@ -1925,6 +2017,15 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         docs: [hc.id] });
     }
   }
+  // 5c. the exporting establishment the veterinary certificate names is one the import permit names, where the permit
+  //     names them: goods come in only from establishments on the register and the permit (the Regulation on veterinary
+  //     control, points 3.16, 6.1). Rosselkhoznadzor decides at the border; a flag (QA RG-09)
+  {
+    const e = establishmentOnPermit(st, s);
+    if (e) checks.push({ key: CHECK.establishment, label: b("The certificate's establishment on the import permit", "Предприятие из ветеринарного сертификата указано в разрешении на ввоз"), state: e.ok ? "pass" : "warn", docs: e.docs,
+      detail: renderBi(e.ok ? msg("check.establishment.pass", { est: { code: e.est }, vet: { docType: "VET" }, permit: { docType: "IMPPERMIT" } })
+        : msg("check.establishment.off", { est: { code: e.est }, list: { list: e.named.map((x) => ({ code: x })), join: "or" }, vet: { docType: "VET" }, permit: { docType: "IMPPERMIT" } })) });
+  }
   // 5d. a certificate of analysis reports on one batch: every batch the packing list ships has one naming it, and none
   //     names a batch not shipped (Federal Law No. 61-FZ: the batch's quality certificate; Rospotrebnadzor: the batch's analysis).
   //     One document may carry the certificates of several batches
@@ -2151,6 +2252,14 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           detail: b(upperFirst(said.map((x) => x.en).join("; ")), upperFirst(said.map((x) => ruOf(x)).join("; "))), docs: [inv.id, k.id] });
       }
     }
+  }
+  // 9c. an import contract of 3 million roubles or more is registered with the authorised bank, which gives it its unique
+  //     number, and the declaration carries the number with the contract in box 44 (Инструкция Банка России № 181-И,
+  //     п. 4.1, 4.2; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
+  {
+    const u = contractToRegister(st, s);
+    if (u) checks.push({ key: CHECK.unk, label: b("The contract's unique number (UNK)", "Уникальный номер контракта (УНК)"), state: u.unk ? "pass" : "warn", docs: [u.doc],
+      detail: renderBi(u.unk ? msg("check.unk.pass", { unk: { code: u.unk } }) : msg("check.unk.none", { rub: { money: u.rub, currency: HOME.currency.code } })) });
   }
   // 10. issuers verified, documents signed and unaltered
   {

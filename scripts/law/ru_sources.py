@@ -68,6 +68,8 @@ RU = [
     pravo("ru-fz-412-2013", "412-ФЗ", "28.12.2013", "code", 25),
     pravo("ru-pp-1637-2024", "1637", "28.11.2024", "decision", 3),
     pravo("ru-pp-1291-2013", "1291", "26.12.2013", "decision", 3),
+    # (the recycling fee on self-propelled machines and their trailers, beside 1291's on wheeled vehicles: QA RG-11)
+    pravo("ru-pp-81-2016", "81", "06.02.2016", "decision", 3),
     pravo("ru-pp-908-2004", "908", "31.12.2004", "decision", 2),
     pravo("ru-pp-688-2008", "688", "15.09.2008", "decision", 2),
     pravo("ru-pp-1816-2024", "1816", "18.12.2024", "decision", 2),

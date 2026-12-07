@@ -255,7 +255,9 @@ export function docFields(type: DocType): Row[] {
     day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "", need: (c) => c.type === "IMPPERMIT" ? b("Enter the date the permit runs to.", "Укажите срок действия разрешения.") : undefined }));
   // (the certificate's applicant, checked against the importer and the goods' maker: QA DOP-02; a declaration's is its
   // issuer, above)
-  if (type === "COC") add(text("applicant", ui(ENTRY_UI.applicantAsTheCertificateNames), { read: undefined, wide: true, start: () => "" }));
+  if (type === "COC") add(text("applicant", ui(ENTRY_UI.applicantAsTheCertificateNames), { read: undefined, wide: true, start: () => "" }),
+    // (the regulations it is issued to: one certificate may stand for another regulation's declaration, QA RG-07)
+    text("regs", ui(ENTRY_UI.regulationsTheCertificateNames), { read: undefined, wide: true, start: () => "" }));
   // a declaration of conformity to the EAEU's technical regulations, registered in Rosaccreditation's unified register by an
   // applicant registered in the EAEU, on the evidence the regulation's scheme asks: an accredited laboratory's test
   // reports, or the manufacturer's own where the scheme allows it (Решение Коллегии ЕЭК № 44 от 20.03.2018)
@@ -272,6 +274,10 @@ export function docFields(type: DocType): Row[] {
     { key: "ter.tested", widget: "date", label: ui(ENTRY_UI.reportDate), show: (c) => !!c.value.ter?.number?.trim(),
       need: (c) => !c.value.ter?.number?.trim() ? undefined : b("Enter the date of the test report.", "Укажите дату протокола испытаний.") });
   if (type === "HEALTH" || type === "VET") add(text("verifyRef", ui(ENTRY_UI.referenceToVerifyItWith), { ltr: true, start: () => "" }), day("produced", ui(ENTRY_UI.latestProductionDateItCovers), { start: () => "" }));
+  // (the exporting establishment, by its register number, and those an import permit names: checked against each other,
+  // QA RG-09)
+  if (type === "VET") add(text("establishment", ui(ENTRY_UI.establishmentOnTheRegister), { read: undefined, ltr: true, start: () => "" }));
+  if (type === "IMPPERMIT") add(text("establishments", ui(ENTRY_UI.establishmentsThePermitNames), { read: undefined, wide: true, ltr: true, start: () => "" }));
   if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), ...(PAPER_RUNS_TO.includes(type) ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []),
     // (a bank's licence names its BIC, confirmed with the company's identifiers on its papers page)
     ...(type === "BANKLIC" ? [{ key: "bic", widget: "text" as const, label: ui(ENTRY_UI.swiftCodeBic), read: "bic", confirmed: "papers" as const }] : []));

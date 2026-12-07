@@ -204,7 +204,8 @@ export function articleName(art: string, law?: string): Bi {
 /**
  * A provision of a Russian or EAEU act named as Russian practice names it (segment_ru.py gives the ids): "Art. 24.1"
  * ("ст. 24.1"), a decision's own point ("п. 3 решения"), an annex's point ("приложение 8, п. 34"), an annex to an annex
- * ("приложение 8, приложение 1, п. 5").
+ * ("приложение 8, приложение 1, п. 5"), a point of the regulation the act approves ("Положение, п. 19"); a decree's or an
+ * order's own point by its own word ("п. 1 постановления", "п. 3 приказа").
  */
 function ruArticleName(art: string, law: string): Bi {
   // (Russian law is cited in Russian only: the platform speaks Russian, and the act's own numbering is its name)
@@ -224,6 +225,9 @@ function ruArticleLabel(art: string, act?: string): string {
   if (m) return `ст. ${num(m[1])}`;
   m = /^D(\d+(?:-\d+)*)$/.exec(art);
   if (m) return act ? `п. ${num(m[1])} ${act}` : `ст. ${num(m[1])} договора о введении`;
+  // (a point of the regulation (Положение) the act approves, where it approves one: "Положение, п. 19.1")
+  m = /^P(\d+(?:-\d+)*)$/.exec(art);
+  if (m) return `Положение, п. ${num(m[1])}`;
   m = /^A(\d+)(?:_(\d+))?(?:-(\d+(?:-\d+)*))?$/.exec(art);
   if (m) return `приложение ${m[1]}${m[2] ? `, приложение ${m[2]} к нему` : ""}${m[3] ? `, п. ${num(m[3])}` : ""}`;
   // (a chapter of an annex held whole, where its points are numbered afresh in each: "приложение 4, гл. 36")
@@ -258,7 +262,8 @@ export function citeText(cs: Cite[]): Bi {
     if (!arts.length) return s;
     const u = unitOf(law);
     const plain = arts.every((a) => /^\d+(\(\d+\))?$/.test(a));
-    const list = u === "item" ? b(`item ${listIn(arts, "en", { and: false })}`, `п. ${listIn(arts, "ru", { and: false })}`)
+    // (a list's own items by their numbers; an annex's point of a list held with its regulations by its name: "приложение 14, п. 8")
+    const list = u === "item" && arts.every((a) => !/^[A-Z]/.test(a)) ? b(`item ${listIn(arts, "en", { and: false })}`, `п. ${listIn(arts, "ru", { and: false })}`)
       : u === "sec" ? b(listIn(arts.map((a) => `§${a}`), "en", { and: false }), listIn(arts.map((a) => `§${a}`), "ru", { and: false }))
         : plain ? b(`Art. ${listIn(arts, "en", { and: false })}`, `ст. ${listIn(arts, "ru", { and: false })}`)
           : { en: listIn(samePart(arts.map((a) => articleName(a, law).en)), "en", { and: false }), ru: listIn(samePart(arts.map((a) => ruOf(articleName(a, law)))), "ru", { and: false }) };

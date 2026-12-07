@@ -1,10 +1,10 @@
 // The customs payments a Russian import owes besides the import duty (ЕТТ ЕАЭС, tariff.ts dutyEstimate): the import VAT
 // and the customs fee for the customs operations. One function per fact (docs/build/FACTS-PLAN.md); every screen and
 // sheet reads these. Excise (НК РФ гл. 22) is estimated where ст. 193 gives a rate a line's quantity works out
-// (exciseLine), and said where it doesn't (exciseOn); the vehicles' recycling fee is said (recyclingFeeOn): customs
-// assesses it.
+// (exciseLine), and said where it doesn't (exciseOn); the recycling fee on vehicles and self-propelled machines is said
+// (recyclingFeeBy): the payer works it out and customs checks its calculation.
 import { EXCISE_KINDS, exciseRule, type ExciseChoice, type ExciseKey, type ExciseKind } from "./regulation/excise";
-import { onList, RADIO_FEE } from "./regulation/lists";
+import { onList, RADIO_FEE, RECYCLING_FEE } from "./regulation/lists";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Line } from "./types";
 import { VAT_DEVICES, VAT_MEDICINES } from "./regulation/vat-medical";
@@ -80,12 +80,16 @@ export function exciseLine(l: Pick<Line, "hs" | "qty" | "unit" | "netKg" | "abv"
   return typeof base === "string" ? { need: base } : { kind, rub: Math.round(base * rate * 100) / 100 };
 }
 /**
- * Vehicles the recycling fee is due on at import, paid to customs before release (Федеральный закон № 89-ФЗ ст. 24.1;
- * Постановление Правительства РФ № 1291): buses, passenger cars, lorries and special vehicles, road tractors for
- * semi-trailers, and trailers and semi-trailers, by their codes. Its amount, by category, engine and age, is customs'.
+ * The decrees whose recycling fee a file's goods are due by their codes (regulation/lists.ts RECYCLING_FEE), paid to
+ * customs before release; none where the goods are no decree's. A code both lists name (a road tractor, a trailer, a
+ * road maintenance machine, an off-road dump truck) is the one decree's or the other's by what the goods are, a wheeled
+ * vehicle or a self-propelled machine: the declarant says which in its calculation, so both are named. Its amount, by the
+ * machine's kind, its engine's power or capacity and its age, the payer works out by the decree's list and customs
+ * checks (the Rules of each decree, points 5, 11): Sila estimates none (QA RG-11: an excavator, a loader, a tractor and a
+ * combine came in without a word of it, and a car's row said customs assessed it).
  */
-const RECYCLING_FEE = ["8702", "8703", "8704", "8705", "870121", "870122", "870123", "870124", "870129", "871631", "871639", "871640"];
-export const recyclingFeeOn = (codes: (string | undefined)[]) => codes.some((c) => !!c && onList(RECYCLING_FEE, c));
+export const recyclingFeeBy = (codes: (string | undefined)[]): ("ru-pp-1291-2013" | "ru-pp-81-2016")[] =>
+  (Object.keys(RECYCLING_FEE) as (keyof typeof RECYCLING_FEE)[]).filter((d) => codes.some((c) => !!c && onList(RECYCLING_FEE[d], c)));
 
 /**
  * The customs fee for the customs operations of the release of goods imported into Russia, by the total customs value

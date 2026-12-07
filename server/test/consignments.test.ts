@@ -70,6 +70,7 @@ describe("the broker's signing and filing", () => {
     send(id, "FREIGHT", { number: "FR-1", date: "2026-09-28", currency: "USD", total: 1000 });
     send(id, "CONTRACT", { number: "GT-26-17", date: "2026-08-01" });
     send(id, "COC", { number: "ЕАЭС RU С-CN.АБ12.В.00001/26", date: "2026-08-01", validUntil: "2028-08-01" });
+    send(id, "DOCONF", { number: "ЕАЭС N RU Д-CN.РА01.В.00002/26", date: "2026-08-01", validUntil: "2028-08-01" });
     send(id, "DO", { number: "DO-1", date: "2026-10-01" });
     // (the importer releases the documents to its broker)
     const plan = releasePlan(st, file(id))!;

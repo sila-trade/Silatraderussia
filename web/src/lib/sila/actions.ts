@@ -5,8 +5,8 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, multimodalTo, postName, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, postTakes, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, amendmentWaiting, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
-import { listedRowRef, PURPOSE_NAME } from "./conformity-words";
+import { addDays, amendmentWaiting, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
+import { listedRowRef, PURPOSE_NAME, regName } from "./conformity-words";
 import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { FTA_PROOF } from "./regulation/fta";
@@ -49,6 +49,7 @@ import { countOf, counted, fragment, isMessage, type Msg, msg, type Ref, type Re
 import { flagsFor } from "./open";
 import { flagTitle } from "./flag-words";
 import { amendmentAsked, brokerAskOpen, brokerRequest, keptByImporter, rowChecked, sentBack } from "./rows";
+import { rowQuestion } from "./regulation/rows";
 import { wentAheadAudience, wentAheadSaid } from "./went-ahead";
 import { type Acts, actsNow, fromRow } from "./workflow/acts";
 import { orderAwaited } from "./stage";
@@ -83,7 +84,8 @@ export function applyTariff(st: State, s: Shipment, quiet?: string) {
 /**
  * What the invoice stands for follows it (ТК ЕАЭС ст. 108): the packing list, once it gives each line's
  * packages and weights (repack), and the certificate of origin, once it gives each line's origin, which its sender's
- * signature certifies (reorigin). Each comes off while unsent, or back where it is owed again; the file's history says why,
+ * signature certifies (reorigin); and what the certificate of conformity stands for follows it: the declaration of each
+ * regulation it is issued to (recert, regulation/rows.ts regsAsking). Each comes off while unsent, or back where it is owed again; the file's history says why,
  * and its owner is asked for it on its request, as for a document the rules add (applyRules). One the rules have just
  * put back (`fresh`) comes off unseen.
  */
@@ -91,7 +93,7 @@ export function applyTariff(st: State, s: Shipment, quiet?: string) {
 const UNION_NO_BROKER = ["union_no_broker", "Goods of the Union from another member state aren't declared to customs: no broker takes the file", "Товары Союза из другого государства-члена не декларируются в таможне: таможенный представитель им не нужен"] as const;
 
 export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []) {
-  const packed = repack(st, s), origin = reorigin(st, s);
+  const packed = repack(st, s), origin = reorigin(st, s), cert = recert(st, s);
   const sila = b("Sila", "Sila");
   const off = (it: ChecklistItem, why: Bi, said?: Bi) => {
     if (fresh.includes(it)) return;
@@ -114,13 +116,16 @@ export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []
   // (under the agreement's own article, never the Code's: QA DOP-06)
   for (const it of origin.under) off(it, b(""), renderBi(msg("origin.ftaUnder", { label: { text: it.label }, law: { text: citeText(FTA_PROOF[s.origin.country ?? ""]?.cite.none ?? []) } })));
   for (const it of origin.over) on(it, renderBi(msg("origin.ftaOver")));
+  // (the certificate of conformity in stands for the declaration of each regulation it is issued to: QA RG-07)
+  for (const it of cert.dropped) off(it, b(""), renderBi(msg("conformity.certCovers", { label: { text: it.label }, regs: { list: certRegs(st, s).map((g) => ({ text: regName(g) })), join: "and" } })));
+  for (const it of cert.added) on(it, renderBi(msg("conformity.certShort")));
   // goods of the Union no longer, or now (the invoice states a line of another origin, or none): the customs rows back, or
   // the заявление о ввозе in their place (QA CW-06, RC-05)
   const union = withinUnion(s) !== s.checklist.some((i) => i.rule === "U-TAXAPP") ? [recarry(st, s), reterms(st, s)] : [];
   const why = withinUnion(s) ? msg("origin.unionOnly") : msg("origin.unionNot");
   for (const x of union) for (const it of x.dropped) off(it, b(""), renderBi(msg("origin.unionOff", { label: { text: it.label }, why: { msg: why } })));
   for (const x of union) for (const it of x.added) on(it, renderBi(why));
-  return { added: [...packed.added, ...origin.added, ...origin.over, ...union.flatMap((x) => x.added)], dropped: [...packed.dropped, ...origin.dropped, ...origin.under, ...union.flatMap((x) => x.dropped)] };
+  return { added: [...packed.added, ...origin.added, ...origin.over, ...cert.added, ...union.flatMap((x) => x.added)], dropped: [...packed.dropped, ...origin.dropped, ...origin.under, ...cert.dropped, ...union.flatMap((x) => x.dropped)] };
 }
 
 /** The approvals the goods' tariff lines call for (retariff), as applyTariff takes them. */
@@ -1333,7 +1338,7 @@ export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "attached" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
-  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant">> & {
+  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant" | "regs" | "establishment" | "establishments">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
   /** the ports or places of loading and discharge: picked from UN/LOCODE's list (the codes), or as the document words them */
@@ -3316,10 +3321,33 @@ export function notListed(st: State, a: Actor, shipId: string, hs: string, row: 
   need(canAnswerListed(st, s, a), "not_yours", "Only the importer or its customs representative, as declarant, states what the goods are", "Что представляют собой товары, указывает только импортер или его таможенный представитель как декларант");
   const r = goodsLines(st, s).some((l) => l.hs === hs) ? lineOf(hs)?.listed?.find((x) => x.key === row) : undefined;
   need(r, "no_row", "No list names these goods by that row", "Ни один перечень не называет эти товары в такой позиции");
-  need(!s.unlisted?.some((u) => u.hs === hs && u.row === row), "already_said", "That is already stated for these goods", "Это уже указано для этих товаров");
+  // (a row it said the goods are the products of, it may still say they aren't: its statement is replaced)
+  const was = s.unlisted?.find((u) => u.hs === hs && u.row === row);
+  need(!was || was.yes, "already_said", "That is already stated for these goods", "Это уже указано для этих товаров");
   const t = now();
-  s.unlisted = [...(s.unlisted ?? []), { hs, row, by: a.org, at: t }];
+  s.unlisted = [...(s.unlisted ?? []).filter((u) => u !== was), { hs, row, by: a.org, at: t }];
   addEvent(s, t, renderBi(msg("history.notListed.1", { code: { code: dotted(hs) }, row: { text: listedRowRef(r!) } })), nameOf(st, a));
+  applyGoods(st, s);
+  recheck(st, s);
+}
+
+/**
+ * The declarant says the goods under a code are the products a technical regulation's list row names, of a row the code
+ * doesn't settle (named «из», or of a regulation whose products are what they are for, regulation/rows.ts rowQuestion):
+ * the row asks its document, the certificate or declaration its regulation's list asks (QA RG-07). What the goods are is
+ * the declarant's to state (ТК ЕАЭС ст. 84); the statement stays on the file with who made it.
+ */
+export function isListed(st: State, a: Actor, shipId: string, hs: string, row: string) {
+  const s = ship(st, shipId);
+  stillOpen(s);
+  need(canAnswerListed(st, s, a), "not_yours", "Only the importer or its customs representative, as declarant, states what the goods are", "Что представляют собой товары, указывает только импортер или его таможенный представитель как декларант");
+  const r = goodsLines(st, s).some((l) => l.hs === hs) ? lineOf(hs)?.listed?.find((x) => x.key === row) : undefined;
+  need(r && rowQuestion(r), "no_row", "No list asks the declarant of these goods by that row", "Ни один перечень не требует указать это для этих товаров по такой позиции");
+  const was = s.unlisted?.find((u) => u.hs === hs && u.row === row);
+  need(!was?.yes, "already_said", "That is already stated for these goods", "Это уже указано для этих товаров");
+  const t = now();
+  s.unlisted = [...(s.unlisted ?? []).filter((u) => u !== was), { hs, row, by: a.org, at: t, yes: true }];
+  addEvent(s, t, renderBi(msg("history.isListed.1", { code: { code: dotted(hs) }, row: { text: listedRowRef(r!) } })), nameOf(st, a));
   applyGoods(st, s);
   recheck(st, s);
 }
@@ -3379,7 +3407,8 @@ export function setProformaServes(st: State, a: Actor, shipId: string, on: boole
   recheck(st, s);
 }
 
-/** The declarant takes back its statement that the goods aren't a row's products: the row asks its document again. */
+/** The declarant takes back its statement on a row: that the goods aren't its products (the row asks its document again), or,
+ * of a row the code doesn't settle, that they are (it is the declarant's question again). */
 export function listedAgain(st: State, a: Actor, shipId: string, hs: string, row: string) {
   const s = ship(st, shipId);
   stillOpen(s);
@@ -3389,7 +3418,7 @@ export function listedAgain(st: State, a: Actor, shipId: string, hs: string, row
   s.unlisted = s.unlisted!.filter((u) => u !== was);
   if (!s.unlisted.length) delete s.unlisted;
   const r = lineOf(hs)?.listed?.find((x) => x.key === row);
-  addEvent(s, now(), renderBi(msg("history.listedAgain.1", { code: { code: dotted(hs) }, row: { text: r ? listedRowRef(r) : b(row) } })), nameOf(st, a));
+  addEvent(s, now(), renderBi(msg(was!.yes ? "history.listedAgain.2" : "history.listedAgain.1", { code: { code: dotted(hs) }, row: { text: r ? listedRowRef(r) : b(row) } })), nameOf(st, a));
   applyGoods(st, s);
   recheck(st, s);
 }
@@ -8864,7 +8893,7 @@ export const isSigned = (name: string) => (SIGNED as readonly string[]).includes
 const RAW = {
   chooseValuationMethod, openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
   answerBl, issueBl, endorseEbl, transferEbl, nameSellerBank, askAmendment, endBlAmendment, addDocument, reuseContract, confirmCodes, requestItems, updateDates, addInvoice, dropInvoice,
-  cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, listedAgain, setDevice, setProformaServes, setPurpose, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
+  cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
   papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
   prepareDeclaration, approveDeclaration, recordFiled, recordFilingUndone, recordAfterFiling,
   makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,

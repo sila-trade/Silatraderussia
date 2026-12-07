@@ -68,7 +68,10 @@ describe("the broker account's pack through Sila's rules", () => {
     swb(sum(f, "gross"), "swb-v2", false);
     expect(check(id, "weights")?.state).toBe("pass");
     send(id, imp, "CONTRACT", "contract", { number: `ГТ-NEL/26-${f.n}`, date: "2026-10-21" });
-    send(id, imp, "COC", "coc", { number: `ЕАЭС RU С-${f.certNo}`, date: "2026-11-21", validUntil: "2029-11-30" });
+    // (one certificate for the panels' four regulations: ТР ЕАЭС 037/2016 asks a declaration, which its point 25 lets
+    // certification replace, so the certificate stands for it, Решение Совета ЕЭК № 44, п. 76 «б»)
+    expect(asks(id)).toContain("DOCONF");
+    send(id, imp, "COC", "coc", { number: `ЕАЭС RU С-${f.certNo}`, date: "2026-11-21", validUntil: "2029-11-30", regs: "ТР ТС 004/2011, ТР ТС 020/2011, ТР ЕАЭС 037/2016, ТР ЕАЭС 048/2019" });
     expect(asks(id)).toEqual(["BL", "COC", "CONTRACT", "DO", "INSCERT", "INV", "PL", "PROFORMA"]);
     arrive(id);
     send(id, agent, "DO", "do", { number: f.doNo, date: day(NOW) });
