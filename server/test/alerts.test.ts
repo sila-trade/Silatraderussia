@@ -37,6 +37,13 @@ describe("the admin told when a monitoring check goes red or comes back", () => 
     const red = changes([check(false)], {}, "t1").seen;
     expect(changes([check(false)], red, "t2")).toEqual({ tell: [], seen: red });
     expect(changes([check(true)], red, "t2").tell.map((c) => c.ok)).toEqual([true]);
+    // the regulation watcher's sources, none read yet: one notice for the line, never one per source
+    const source = (id: string): Check => ({ name: `regulation:${id}`, ok: false, detail: { en: `${id}: read never`, ru: `${id}: прочитано никогда` } });
+    expect(changes([source("fts-news"), source("eec-list"), check(false)], {}, "t1").tell).toEqual([
+      { name: "regulation:sources", ok: false, detail: { en: "2 sources, among them fts-news: read never", ru: "Источников: 2, среди них fts-news: прочитано никогда" } },
+      check(false),
+    ]);
+    expect(changes([source("fts-news")], {}, "t1").tell.map((c) => c.name)).toEqual(["regulation:fts-news"]);
   });
 
   it("notifies Sila's admin, on the server, once a check goes red and once it comes back", async () => {

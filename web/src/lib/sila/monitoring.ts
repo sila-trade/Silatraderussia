@@ -2,6 +2,13 @@ import type { Bi } from "../i18n";
 import { SANCTION_LIST } from "./kyb";
 import type { SanctionList } from "./types";
 
+/** The monitoring line a check is part of: the regulation watcher keeps a check per source, and they are one line in
+ * the admin's alerts and on the overview, never one per source (the A–Z run, 7 December: 275 sources told at once and
+ * counted as 275 of Sila's jobs behind). */
+export const lineOf = (name: string) => (name.startsWith("regulation:") && name !== "regulation:review" ? "regulation:sources" : name);
+/** The monitoring lines with a check behind, each once, in the checks' order. */
+export const linesBehind = (checks: { name: string; ok: boolean }[]) => [...new Set(checks.filter((c) => !c.ok).map((c) => lineOf(c.name)))];
+
 /** A check of the server's own running (server/src/ops/status.ts), by its name ("outbox:mail") in words: the admin's
  * monitoring page and its alerts. */
 export function checkLabel(n: string): Bi {

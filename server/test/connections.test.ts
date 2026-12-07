@@ -24,6 +24,17 @@ describe("a connection's state", () => {
   });
 });
 
+describe("the monitoring lines behind", () => {
+  it("are each line once: the regulation watcher's sources one line, its review and every other check their own", async () => {
+    // (the A–Z run, 7 December: the overview read "271 of Sila's jobs are behind: Regulation watcher · Regulation watcher · …")
+    const { linesBehind } = await import("@core/monitoring");
+    const check = (name: string, ok = false) => ({ name, ok });
+    expect(linesBehind([check("regulation:fts-news"), check("regulation:eec-list"), check("regulation:review"), check("reference:fx"), check("outbox:mail", true)]))
+      .toEqual(["regulation:sources", "regulation:review", "reference:fx"]);
+    expect(linesBehind([check("regulation:fts-news", true)])).toEqual([]);
+  });
+});
+
 describe("the bodies' newest acts", () => {
   it("are watched daily at the official portal, one body and word a search, and a new act is a line of its own for the reviewer", () => {
     const feeds = SOURCES.filter((s) => s.kind === "acts");

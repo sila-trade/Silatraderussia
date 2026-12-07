@@ -3551,6 +3551,7 @@ export const MESSAGES = {
   "ops.reg.away": { en: "{source} ({publisher}): answers only from Russia; read once Sila runs there", ru: "{source} ({publisher}): доступен только из России; будет читаться, когда Sila будет размещена в России", p: { source: "text", publisher: "text" } },
   "ops.reg.read": { en: "{source} ({publisher}): read {ago}", ru: "{source} ({publisher}): прочитано {ago}", p: { source: "text", publisher: "text", ago: "msg" } },
   "ops.reg.failed": { en: "last read failed: {error}", ru: "последнее чтение не удалось: {error}", p: { error: "code" } },
+  "ops.reg.sources": { en: "{n, plural, one {# source} other {# sources}}, among them {first}", ru: "источников: {n}, среди них {first}", p: { n: "n", first: "text" } },
   "ops.reg.review": { en: "{n, plural, one {# change} other {# changes}} waiting for a reviewer", ru: "изменений ждут проверки: {n}", p: { n: "n" } },
   "ops.dd.checked": {
     en: "{checked} of {parties} parties checked (people in public office, the LEI register, ownership, the e-mail domain, the papers)",

@@ -9,7 +9,7 @@ import type { Bi } from "@/lib/i18n";
 import { api, ApiError } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { CONNECTIONS, type Access, type ConnectionState } from "@/lib/sila/connections";
-import { checkLabel } from "@/lib/sila/monitoring";
+import { checkLabel, lineOf } from "@/lib/sila/monitoring";
 import { chainCountsWords, chainKeysWords, chainRefusedWords, chainStateWords, chainSums, type ChainStatus, mailConnectedOnWords, mailConnectedWords, mailCountsWords, mailProposedWords, mailSendsWords, type MailStatus, mailStatusWords, mailTextGoneWords, mailWaiting, type SentMail, sourcesOnTimeWords } from "@/lib/sila/platform-words";
 import { L_PLATFORM_UI } from "@/lib/sila/library-ui";
 
@@ -138,7 +138,7 @@ export function System() {
   ];
   const all = s?.checks ?? [];
   // the government sources the regulation watcher reads on time fold to one line (a source behind stays listed)
-  const source = (n: string) => n.startsWith("regulation:") && n !== "regulation:review";
+  const source = (n: string) => lineOf(n) === "regulation:sources";
   const [sources, setSources] = useState(false);
   const row = (c: Ops["checks"][number], label = name(c.name)) => (
     <li key={c.name} className="flex items-start gap-3 px-5 py-3">

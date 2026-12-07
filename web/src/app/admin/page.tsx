@@ -13,6 +13,7 @@ import { LIVE } from "@/lib/mode";
 import { openFindings } from "@/lib/sila/diligence";
 import { stage } from "@/lib/sila/engine";
 import { alertsOf } from "@/lib/sila/kyb";
+import { linesBehind } from "@/lib/sila/monitoring";
 import { useMe } from "@/lib/sila/me";
 import { atCustoms, reviewQueue } from "@/lib/sila/policy";
 import { useT } from "@/components/i18n-provider";
@@ -36,7 +37,7 @@ export default function AdminHome() {
   const orgs = listedOrgs(st.orgs);
   const toDecide = orgs.reduce((n, o) => n + alertsOf(o).filter((a) => a.state === "open").length + openFindings(o).length, 0);
   const changes = (st.regChanges ?? []).filter((c) => c.state === "open").length;
-  const behind = (ops?.checks ?? []).filter((c) => !c.ok);
+  const behind = linesBehind(ops?.checks ?? []);
   const needs: Need[] = [
     ...(queue.length ? [{ key: "verify", icon: ShieldCheck, href: "/admin/verifications/", act: say(AD_ADMIN_UI.review),
       what: say(verifyQueueWords(queue.length)),
@@ -76,7 +77,7 @@ export default function AdminHome() {
                 <div className="min-w-0 flex-1 basis-60">
                   <div className="text-[13.5px] font-medium text-fg">{n.what}</div>
                   {n.when && <div className="text-[12px] text-muted">{n.when}</div>}
-                  {n.key === "health" && <div className="text-[12px] text-muted">{behind.slice(0, 3).map((c) => checkName(c.name, L)).join(" · ")}</div>}
+                  {n.key === "health" && <div className="text-[12px] text-muted">{behind.slice(0, 3).map((n) => checkName(n, L)).join(" · ")}</div>}
                 </div>
                 <Link href={n.href} className={cx(btn.primary, "shrink-0 px-3 py-1.5 text-[12.5px]")}>{n.act}</Link>
               </li>
