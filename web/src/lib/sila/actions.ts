@@ -8012,14 +8012,15 @@ export function liftBan(st: State, a: Actor, c: { body: string; lifts: string[];
   const change = c.change ? st.regChanges?.find((x) => x.id === c.change) : undefined;
   need(!c.change || change?.state === "open", "already_decided", "The change is already reviewed", "Изменение уже рассмотрено");
   const issued = c.issued ? new Date(c.issued).toISOString() : now();
-  const files = st.shipments.filter((s) => measuresFor(st, s).some((m) => ms.includes(m)));
+  // (the open files: as for the ban, a declared or cancelled file is past it, and the server loads only the open ones)
+  const files = st.shipments.filter((s) => !s.cancelled && !isDeclared(s) && measuresFor(st, s).some((m) => ms.includes(m)));
   for (const m of ms) m.lifted = { by: a.person, at: now(), circular: { ref, issued, ...(c.url ? { url: c.url } : {}), ...(change ? { change: change.id } : {}) } };
   const o = st.orgs[c.body], short = o?.short ?? b(c.body), lifted = [...new Set(ms.map((m) => m.ref))];
   if (change) { change.state = "measure"; change.decided = { by: a.person, at: now(), note: `${short.en} ${ref}: lifts ${listIn(lifted, "en", { and: false })}`, rules: [], measures: ms.map((m) => m.id) }; }
   // every open file it was on: on its history, to its importer and broker, and its checks run again
   const what = b(`${short.en} ${ref} lifts ${listIn(lifted, "en", { and: false })}: the measure no longer applies to these goods.`, `${ruOf(short)} ${ref} отменяет ${listIn(lifted, "ru", { and: false })}: мера больше не применяется к этим товарам.`);
   for (const s of files) {
-    if (!isClosed(s) && !s.cancelled) { addEvent(s, now(), what, short, "gov"); tellImporter(st, s, fileTitle(s, renderBi(msg("title.liftBan.1", { ms: { text: measureKind(ms) }, v: { text: short }, ref: { code: `${ref}` } }))), what, "update"); }
+    if (!isClosed(s)) { addEvent(s, now(), what, short, "gov"); tellImporter(st, s, fileTitle(s, renderBi(msg("title.liftBan.1", { ms: { text: measureKind(ms) }, v: { text: short }, ref: { code: `${ref}` } }))), what, "update"); }
     recheck(st, s);
   }
   const how = readingTaken(change?.proposal, { action: "lift", body: c.body, ref, issued: homeDay(issued), lifts: lifted });
