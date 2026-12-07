@@ -41,9 +41,11 @@ A study of what Russian law makes an electronic bill of lading, how the state sy
 
 ## Where Sila stands
 
-- **eBLs issued in Sila are off on the hosted service** (`EBL=off` in `render.yaml`, QA CF-06): a carrier issues a bill
-  on paper or a sea waybill. The code stays built; "on" turns it back on, and must not be turned on for Russia before
-  the steps below.
+- **eBLs issued in Sila are on, as Sila's own record of the bill between the file's parties** (`EBL=on` in
+  `render.yaml`, the owner, 7 December 2026): the carrier issues it, the holder endorses it and surrenders it for
+  delivery, each step signed in Sila. It is not a Russian electronic bill (no tax-service format, no UID from ГИС ЭПД,
+  no enhanced signature), and the file never says it is; its standing under Russian law, the ledger and other platforms'
+  eBLs come later, by the steps below. `EBL=off` leaves paper bills and sea waybills only.
 - **eBLs from other platforms** (DCSA PINT, `server/src/dcsa/pint.ts`) are set aside (`EBL_INTEROP = false`).
 - Nothing in Sila signs with an enhanced electronic signature, holds a UID from ГИС ЭПД, or exchanges the tax service's
   XML.

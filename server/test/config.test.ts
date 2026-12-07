@@ -66,9 +66,10 @@ describe("configuration", () => {
   it("keeps eBL interop set aside whatever is configured (the owner, 5 November)", async () => {
     const base = { DATABASE_URL: "postgresql://u:p@h/x", APP_SECRET: "x".repeat(40) };
     expect(EBL_INTEROP).toBe(false);
-    // and eBLs issued in Sila off unless turned on: no basis in Russian law yet, a bill on paper or a sea waybill (QA CF-06)
-    expect(loadConfig(base).EBL).toBe("off");
-    expect(loadConfig({ ...base, EBL: "on" }).EBL).toBe("on");
+    // and eBLs issued in Sila on: Sila's own record of the bill between the file's parties; its standing as a Russian
+    // electronic bill (ГИС ЭПД) comes later, and "off" leaves paper bills and sea waybills only (QA CF-06)
+    expect(loadConfig(base).EBL).toBe("on");
+    expect(loadConfig({ ...base, EBL: "off" }).EBL).toBe("off");
     expect(await dcsaFrom(loadConfig({ ...base, DCSA_PLATFORM: "SILA", DCSA_SIGNING_KEY: "not read while set aside" }))).toBeNull();
   });
 });

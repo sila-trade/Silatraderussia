@@ -108,10 +108,10 @@ services:
       # mail Sila sent. Off wherever real companies work.
       - key: SANDBOX
         value: "on"
-      # eBLs issued in Sila: off until Russian law gives an eBL kept in Sila a basis (КТМ РФ ст. 117); a bill on paper or
-      # a sea waybill (QA CF-06). The code stays built: "on" turns them back on
+      # eBLs issued in Sila: Sila's own record of the bill between the file's parties on Sila; its standing as a Russian
+      # electronic bill (КТМ РФ ст. 117, ГИС ЭПД) and other platforms' eBLs come later (docs/architecture/EBL-RUSSIA.md)
       - key: EBL
-        value: "off"
+        value: "on"
       # the client's address: two proxies in front (Cloudflare, then Render's balancer)
       - key: TRUST_PROXY
         value: "2"
