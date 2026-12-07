@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { CircleAlert, CircleCheck } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
 import { useSay, useTx } from "@/components/sila/bits";
-import { btn, Card, CardHeader, cx, field, More } from "@/components/ui";
+import { btn, Card, CardHeader, cx, field, More, Switch } from "@/components/ui";
 import { fmtDate, fmtWhen } from "@/lib/format";
 import type { Bi } from "@/lib/i18n";
 import { api, ApiError } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
-import { PENDING } from "@/lib/sila/connections";
+import { CONNECTIONS, type Access, type ConnectionState } from "@/lib/sila/connections";
 import { checkLabel } from "@/lib/sila/monitoring";
 import { chainCountsWords, chainKeysWords, chainRefusedWords, chainStateWords, chainSums, type ChainStatus, mailConnectedOnWords, mailConnectedWords, mailCountsWords, mailProposedWords, mailSendsWords, type MailStatus, mailStatusWords, mailTextGoneWords, mailWaiting, type SentMail, sourcesOnTimeWords } from "@/lib/sila/platform-words";
 import { L_PLATFORM_UI } from "@/lib/sila/library-ui";
@@ -180,18 +180,57 @@ export function System() {
           );
         })}
       </Card>
-      <Card>
-        <CardHeader title={say(L_PLATFORM_UI.notConnectedYet)} count={PENDING.length} sub={say(L_PLATFORM_UI.theSourcesSilaShouldBe)} />
-        <ul className="divide-y divide-line">
-          {PENDING.map((p) => (
-            <li key={p.name.en} className="px-5 py-3">
-              <div className="text-[13.5px] font-semibold">{L(p.name)}</div>
-              <div className="text-[12.5px] text-muted">{L(p.gives)}</div>
-              <div className="mt-0.5 text-[12px] text-faint">{say(L_PLATFORM_UI.needs)}: {L(p.needs)}</div>
-            </li>
-          ))}
-        </ul>
-      </Card>
+      <ConnectionsCard />
     </div>
+  );
+}
+
+type ConnectionRow = { id: string; state: ConnectionState; switchable: boolean; on: boolean; switched?: { on: boolean; by: string; at: string } };
+const STATE_ORDER: ConnectionState[] = ["behind", "waiting-russia", "off", "needs-access", "reading"];
+const STATE_WORDS: Record<ConnectionState, Bi> = { reading: L_PLATFORM_UI.stateReading, behind: L_PLATFORM_UI.stateBehind, off: L_PLATFORM_UI.stateOff,
+  "waiting-russia": L_PLATFORM_UI.stateWaitingRussia, "needs-access": L_PLATFORM_UI.stateNeedsAccess };
+const ACCESS_WORDS: Record<Access, Bi> = { open: L_PLATFORM_UI.accessOpen, russia: L_PLATFORM_UI.accessRussia, key: L_PLATFORM_UI.accessKey,
+  agreement: L_PLATFORM_UI.accessAgreement, subscription: L_PLATFORM_UI.accessSubscription, account: L_PLATFORM_UI.accessAccount };
+
+/**
+ * Every source Sila's checks and signals are fed by (QA RF-06), what needs attention first: behind, waiting for Russia,
+ * switched off, waiting for access; the ones reading open on demand. Sila's admin switches the ones Sila reads itself.
+ */
+export function ConnectionsCard() {
+  const { L, lang } = useT();
+  const say = useSay();
+  const [rows, setRows] = useState<ConnectionRow[] | null>(null);
+  const [problem, setProblem] = useState("");
+  useEffect(() => { api<{ connections: ConnectionRow[] }>("GET", "/api/admin/connections").then((r) => setRows(r.connections)).catch((e: Error) => setProblem(e.message)); }, []);
+  const turn = (id: string, on: boolean) => api<{ connections: ConnectionRow[] }>("POST", `/api/admin/connections/${id}`, { on }).then((r) => { setProblem(""); setRows(r.connections); })
+    .catch((e: unknown) => setProblem(e instanceof ApiError && e.reason ? say(e.reason) : e instanceof Error ? e.message : String(e)));
+  const sorted = (rows ?? []).slice().sort((a, b) => STATE_ORDER.indexOf(a.state) - STATE_ORDER.indexOf(b.state));
+  const row = (r: ConnectionRow) => {
+    const c = CONNECTIONS.find((x) => x.id === r.id);
+    if (!c) return null;
+    return (
+      <li key={r.id} className="flex items-start gap-3 px-5 py-3">
+        <div className="min-w-0 flex-1">
+          <div className="text-[13.5px] font-semibold">{L(c.name)} <span className={cx("ms-1 text-[12px] font-medium", r.state === "reading" ? "text-ok" : r.state === "behind" ? "text-bad" : "text-warn")}>{L(STATE_WORDS[r.state])}</span></div>
+          <div className="text-[12.5px] text-muted">{L(c.gives)}</div>
+          <div className="mt-0.5 text-[12px] text-faint">{L(ACCESS_WORDS[c.access])}{c.needs && r.state !== "reading" ? <> · {L(c.needs)}</> : null}</div>
+          {r.switched && <div className="mt-0.5 text-[12px] text-faint">{say(r.switched.on ? L_PLATFORM_UI.switchedOn : L_PLATFORM_UI.switchedOff)} · {fmtWhen(r.switched.at, lang)}</div>}
+        </div>
+        {r.switchable && <Switch checked={r.on} onChange={(on) => void turn(r.id, on)} label={`${say(L_PLATFORM_UI.switchConnection)}: ${L(c.name)}`} />}
+      </li>
+    );
+  };
+  const attention = sorted.filter((r) => r.state !== "reading"), reading = sorted.filter((r) => r.state === "reading");
+  return (
+    <Card>
+      <CardHeader title={say(L_PLATFORM_UI.connections)} count={CONNECTIONS.length} sub={say(L_PLATFORM_UI.connectionsSub)} />
+      {problem && <p role="alert" className="px-5 pt-3 text-[12.5px] text-bad">{problem}</p>}
+      <ul className="divide-y divide-line">{attention.map(row)}</ul>
+      {reading.length > 0 && (
+        <div className="border-t border-line px-5 py-3">
+          <More show={say(L_PLATFORM_UI.showReading)} hide={say(L_PLATFORM_UI.hideReading)}><ul className="-mx-5 mb-2 divide-y divide-line">{reading.map(row)}</ul></More>
+        </div>
+      )}
+    </Card>
   );
 }

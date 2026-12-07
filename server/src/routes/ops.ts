@@ -8,6 +8,11 @@ import { clients } from "../ledger/anchor";
 import { HttpError } from "../core/execute";
 import { sendError, who } from "../http/caller";
 import { opsStatus, type Jobs } from "../ops/status";
+import { connectionsView, jobsNow, setSwitch } from "../ops/connections";
+import { CONNECTIONS, switchable } from "../../../web/src/lib/sila/connections";
+import { z } from "zod";
+import { randomUUID } from "node:crypto";
+import { ruOf } from "../../../web/src/lib/i18n";
 import { approveGmail, connectGmail, consentUrl, gmailLink, gmailProposed, pendingConsent, spendConsent, stateOk } from "../mail/gmail";
 
 // Is the background work keeping up? An uptime monitor asks `/api/health/jobs` (503 and the names of what is stuck);
@@ -15,7 +20,7 @@ import { approveGmail, connectGmail, consentUrl, gmailLink, gmailProposed, pendi
 // connects the Gmail account Sila sends from (once, on Google's consent page).
 
 export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs: Jobs) {
-  const route = (method: "GET", url: string, handler: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>) =>
+  const route = (method: "GET" | "POST", url: string, handler: (req: FastifyRequest, reply: FastifyReply) => Promise<unknown>) =>
     app.route({ method, url, handler: async (req, reply) => { try { return await handler(req, reply); } catch (e) { return sendError(reply, e); } } });
 
   // the public probe answers from one look every 30 seconds, however often it is asked (and never wakes the database
@@ -23,7 +28,7 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
   let probed: { at: number; p: ReturnType<typeof opsStatus> } | null = null;
   const probe = () => {
     if (!probed || Date.now() - probed.at > 30_000) {
-      const p = opsStatus(pool, config, jobs);
+      const p = jobsNow(pool, config, jobs).then((j) => opsStatus(pool, config, j));
       probed = { at: Date.now(), p };
       p.catch(() => { if (probed?.p === p) probed = null; });
     }
@@ -36,15 +41,38 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
     return { ok: s.ok, stuck: s.checks.filter((c) => !c.ok).map((c) => c.name) };
   });
 
-  const admin = async (req: FastifyRequest) => {
-    const w = await who(pool, config, req, { link: false });
+  const admin = async (req: FastifyRequest, write = false) => {
+    const w = await who(pool, config, req, { link: false, write });
     if (w.viewer.kind !== "seat" || w.viewer.ws !== "admin") throw new HttpError(403, "forbidden");
     return w.viewer;
   };
 
   route("GET", "/api/ops", async (req) => {
     await admin(req);
-    return opsStatus(pool, config, jobs);
+    return opsStatus(pool, config, await jobsNow(pool, config, jobs));
+  });
+
+  // every source Sila's signals are fed by, where each stands, and the admin's switch on the ones Sila reads (QA RF-06)
+  route("GET", "/api/admin/connections", async (req) => {
+    await admin(req);
+    const now = await jobsNow(pool, config, jobs);
+    return { connections: await connectionsView(pool, config, (await opsStatus(pool, config, now)).checks, now) };
+  });
+  route("POST", "/api/admin/connections/:id", async (req) => {
+    const w = await who(pool, config, req, { link: false, write: true });
+    if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin") throw new HttpError(403, "forbidden");
+    const c = CONNECTIONS.find((x) => x.id === (req.params as { id: string }).id);
+    const b = z.object({ on: z.boolean() }).strict().safeParse(req.body);
+    if (!c) throw new HttpError(404, "not_found");
+    if (!b.success) throw new HttpError(422, "invalid", "body is { on }");
+    if (!switchable(c) || !c.job) throw new HttpError(409, "not_switchable", "this source waits for access: it can't be switched on");
+    await setSwitch(pool, c.job, b.data.on, w.person.id);
+    const id = `AU-${randomUUID()}`, at = new Date().toISOString();
+    const entry = { id, at, who: { en: `${w.person.name.en} (${w.org.short.en})`, ru: `${ruOf(w.person.name)} (${ruOf(w.org.short)})` },
+      what: b.data.on ? { en: `Switched on: ${c.name.en}`, ru: `Включено: ${c.name.ru ?? c.name.en}` } : { en: `Switched off: ${c.name.en}`, ru: `Выключено: ${c.name.ru ?? c.name.en}` }, ws: "admin", org: w.org.id };
+    await pool.query("insert into audit (id, at, org, ws, post, data) values ($1, $2, $3, 'admin', null, $4)", [id, at, w.org.id, entry]);
+    const now = await jobsNow(pool, config, jobs);
+    return { connections: await connectionsView(pool, config, (await opsStatus(pool, config, now)).checks, now) };
   });
 
   // how Sila's e-mail goes out: the transport, the account it sends from, where replies go, what is waiting or failing

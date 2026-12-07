@@ -147,7 +147,7 @@ export async function buildApp(config: Config, pool: Pool, bus = new Bus(), dcsa
   signRoutes(app, pool, config, bus);
   readerRoutes(app, pool, config, reader === undefined ? readerFrom(config) : reader);
   screeningRoutes(app, pool, config, bus, screening === undefined ? screeningFrom(config) : screening, diligence === undefined ? diligenceFrom(config) : diligence);
-  regulationRoutes(app, pool, config, bus, regulation === undefined ? regulationFrom(config) : regulation);
+  regulationRoutes(app, pool, config, bus, regulation === undefined ? regulationFrom(config) : regulation, regulation === undefined ? config.REGULATION_WATCH === "on" : !!regulation);
   opsRoutes(app, pool, config, {
     anchoring: !!(config.ANCHOR_RPC_URL && config.ANCHOR_CONTRACT && config.ANCHOR_KEY),
     screening: screening === undefined ? config.SCREENING === "on" : !!screening,

@@ -22,8 +22,9 @@ export type Source = {
   /** the rules whose `source` this is */
   rules: string[];
   /** a page read as text (the default), a document compared by its bytes, an act on pravo.gov.ru compared by its list
-   * of wordings (`api`), or an act on the EAEU's legal portal compared by its files and the acts it lists as amending it */
-  kind?: "page" | "file" | "pravo" | "eaeu";
+   * of wordings (`api`), an act on the EAEU's legal portal compared by its files and the acts it lists as amending it, or
+   * the official portal's newest acts of a body (`acts`), compared act by act, so a new act is a line of its own */
+  kind?: "page" | "file" | "pravo" | "eaeu" | "acts";
   /** pravo.gov.ru's data service address for the act's wordings */
   api?: string;
   /** the page's content starts after the first line matching `from`, and stops at the first after it matching `until` */
@@ -55,6 +56,38 @@ const FTA_PAGES: [cc: string, url: string, from: RegExp, title: Bi][] = [
   ["AE", "https://eec.eaeunion.org/comission/department/catr/ttr/Preferences/UAE/index.php", /^Объединенные Арабские Эмираты$/,
     { en: "Rates of duty on goods from the United Arab Emirates: the decision and its list", ru: "Ставки пошлин на товары из Объединенных Арабских Эмиратов: решение и перечень" }],
 ];
+
+// (the official publication portal's newest acts of the bodies whose acts change what an import takes, a search by the
+// signing body and a word of the act's name, read daily: a new act is a new line, with its day, number and name, for
+// the reviewer, before any act Sila already watches is amended by it (QA RF-06). The portal answers from abroad.)
+const PRAVO_PUBLICATION = "http://publication.pravo.gov.ru/api/Documents";
+const NEW_ACTS: [id: string, body: string, word: string, publisher: Bi, title: Bi, rules: string[]][] = [
+  ["gov-import", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "ввоз", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    { en: "New acts of the Government on imports (bans, restrictions, quotas)", ru: "Новые акты Правительства о ввозе (запреты, ограничения, квоты)" }, ["restricted", "embargo", "ua-ban", "ntm-bans", "licence-minpromtorg"]],
+  ["gov-duties", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "таможенных", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    { en: "New acts of the Government on customs duties and rates", ru: "Новые акты Правительства о таможенных пошлинах и ставках" }, []],
+  ["gov-recycling", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "утилизационного сбора", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    { en: "New acts of the Government on the recycling fee", ru: "Новые акты Правительства об утилизационном сборе" }, ["recycling-passport"]],
+  ["gov-marking", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "маркировки", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    { en: "New acts of the Government on goods marking", ru: "Новые акты Правительства о маркировке товаров" }, ["marking"]],
+  ["president-measures", "225698f1-cfbc-4e42-9caa-32f9f7403211", "экономических мер", { en: "President of the Russian Federation", ru: "Президент Российской Федерации" },
+    { en: "New decrees of the President on special economic measures", ru: "Новые указы Президента о специальных экономических мерах" }, ["embargo", "rsn-unfriendly"]],
+  ["fcs", "fbd0ee1f-dbe6-471b-a56c-3d521e53ff16", "", { en: "Federal Customs Service of Russia", ru: "Федеральная таможенная служба" },
+    { en: "New orders of the Federal Customs Service", ru: "Новые приказы ФТС России" }, ["declaration", "invoice"]],
+  ["minpromtorg-goods", "852b803d-4d5b-4ed1-aaca-03284c0bc35e", "товаров", { en: "Ministry of Industry and Trade", ru: "Министерство промышленности и торговли Российской Федерации" },
+    { en: "New orders of the Ministry of Industry and Trade on goods (parallel import list, licences)", ru: "Новые приказы Минпромторга о товарах (перечень параллельного импорта, лицензии)" }, ["trademark", "licence-minpromtorg"]],
+  ["minfin-customs", "d9083206-f107-40ab-bdb3-92ffd465ecfe", "таможенных", { en: "Ministry of Finance", ru: "Министерство финансов Российской Федерации" },
+    { en: "New orders of the Ministry of Finance on customs payments", ru: "Новые приказы Минфина о таможенных платежах" }, []],
+  ["fsvps", "b5457ff1-b295-467f-8926-c268b6272b9c", "", { en: "Rosselkhoznadzor", ru: "Россельхознадзор" },
+    { en: "New orders of Rosselkhoznadzor", ru: "Новые приказы Россельхознадзора" }, ["vet-control", "vet-certificate", "vet-permit", "vet-register", "phyto-control"]],
+  ["minselkhoz-vet", "9cfe6042-6bc2-449a-8190-779123113d73", "ветеринарных", { en: "Ministry of Agriculture", ru: "Министерство сельского хозяйства Российской Федерации" },
+    { en: "New orders of the Ministry of Agriculture on veterinary rules", ru: "Новые приказы Минсельхоза о ветеринарных правилах" }, ["vet-control", "vet-certificate"]],
+  ["rosfinmonitoring", "8d31525e-fafc-4590-8580-422f588d20c9", "", { en: "Rosfinmonitoring", ru: "Федеральная служба по финансовому мониторингу" },
+    { en: "New orders of Rosfinmonitoring", ru: "Новые приказы Росфинмониторинга" }, []],
+];
+const newActs = (): Source[] => NEW_ACTS.map(([id, body, word, publisher, title, rules]) => ({
+  id: `acts:${id}`, publisher, title, rules, kind: "acts", everyHours: 24,
+  url: `${PRAVO_PUBLICATION}?${new URLSearchParams({ SignatoryAuthorityId: body, ...(word ? { Name: word } : {}), PageSize: "30", Index: "1" })}` }));
 
 const BASE: Source[] = [
   {
@@ -246,4 +279,4 @@ export function regimeActSources(): Source[] {
     rules: REQUIREMENTS.filter((r) => r.cite.some((c) => c.law === i.id)).map((r) => r.id), kind: "file", ...(i.homeOnly ? { homeOnly: true } : {}) }));
 }
 
-export const SOURCES: Source[] = [...BASE, ...corpusSources(), ...regimeActSources()];
+export const SOURCES: Source[] = [...BASE, ...newActs(), ...corpusSources(), ...regimeActSources()];

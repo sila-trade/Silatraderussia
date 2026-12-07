@@ -122,6 +122,13 @@ const Schema = z.object({
   REGULATION_MIRROR: z.string().url().optional(),
   /** where Sila's server runs (ISO country): the FCS's, Rosselkhoznadzor's and pravo.gov.ru's services answer only from Russia, so they are read when this is RU */
   HOST_COUNTRY: z.string().length(2).toUpperCase().optional(),
+  /** Sila's gateway in Russia, an HTTPS proxy the sites that answer only from Russia are read through while the server
+   * runs elsewhere (the watcher's sources, the registries: ЕГРЮЛ, the FCS's register, Rosaccreditation's; QA RF-06, RF-07) */
+  RU_PROXY: z.string().url().optional(),
+  /** the Russian registries (ЕГРЮЛ, the FCS's register of customs representatives, Rosaccreditation's register), read
+   * from Russia or through RU_PROXY: on by default once one of those is set; Sila's admin switches it either way */
+  REGISTRIES: z.enum(["off", "on"]).optional(),
+  REGISTRIES_EVERY_DAYS: z.coerce.number().min(1).max(90).default(7),
   /** GLEIF's API (the due diligence's look-up), or a stand-in in tests */
   GLEIF_BASE: z.string().url().default("https://api.gleif.org/api/v1"),
   /** the EU's VAT register (VIES), the European Commission's REST service */

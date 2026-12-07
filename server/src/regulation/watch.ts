@@ -24,15 +24,19 @@ const KEEP = 100;
 /** a source that failed is tried again after this long, or its usual interval when that is shorter */
 const RETRY_HOURS = 6;
 
-/** `waiting`: the sources this server can't read from where it runs, left until it can */
-export type RegulationCtx = { everyHours: number; sources: Source[]; urlOf: (s: Source) => string; get: Getter; waiting?: Set<string> };
+/** `waiting`: the sources this server can't read from where it runs, left until it can; `proxyFor`: the gateway a source
+ * that answers only from Russia is read through */
+export type RegulationCtx = { everyHours: number; sources: Source[]; urlOf: (s: Source) => string; get: Getter; waiting?: Set<string>; proxyFor?: (s: Source) => string | undefined };
 
-export function regulationFrom(config: Config, get: Getter = httpGet, sources = SOURCES): RegulationCtx | null {
-  if (config.REGULATION_WATCH !== "on") return null;
-  const mirror = config.REGULATION_MIRROR?.replace(/\/$/, "");
-  // a site that answers only from Russia waits for a server there (or a mirror): read from abroad, it only ever fails
-  const here = (s: Source) => !s.homeOnly || !!mirror || config.HOST_COUNTRY === HOME.country;
-  return { everyHours: config.REGULATION_WATCH_EVERY_HOURS, sources, get, urlOf: (s) => (mirror ? `${mirror}/${s.id}` : s.url), waiting: new Set(sources.filter((s) => !here(s)).map((s) => s.id)) };
+/** The watcher as this server can run it, whether or not it runs now: Sila's admin switches it (ops/connections.ts,
+ * QA RF-06), and REGULATION_WATCH is where it starts. */
+export function regulationFrom(config: Config, get: Getter = httpGet, sources = SOURCES): RegulationCtx {
+  const mirror = config.REGULATION_MIRROR?.replace(/\/$/, ""), gateway = !mirror && config.HOST_COUNTRY !== HOME.country ? config.RU_PROXY : undefined;
+  // a site that answers only from Russia waits for a server there (or a mirror, or the gateway there): read from abroad,
+  // it only ever fails
+  const here = (s: Source) => !s.homeOnly || !!mirror || !!gateway || config.HOST_COUNTRY === HOME.country;
+  return { everyHours: config.REGULATION_WATCH_EVERY_HOURS, sources, get, urlOf: (s) => (mirror ? `${mirror}/${s.id}` : s.url), waiting: new Set(sources.filter((s) => !here(s)).map((s) => s.id)),
+    ...(gateway ? { proxyFor: (s: Source) => (s.homeOnly ? gateway : undefined) } : {}) };
 }
 /** the sources the running server can't read from where it runs, for Sila's screens and its checks (set when the watcher starts) */
 let waiting = new Set<string>();
@@ -88,6 +92,13 @@ export function officialLines(kind: "pravo" | "eaeu", body: string): string[] {
   return [...new Set(files)].sort().map((f) => `file ${f}`).concat(amended ? [`amended by: ${amended[1].trim()}`] : []);
 }
 
+/** The official portal's acts in a search's answer, a line each: the day it was published, then its name with its number
+ * and day ("2026-11-01 · Постановление Правительства Российской Федерации от 31.10.2026 № 1444 «О введении запрета…»"). */
+export function actLines(body: string): string[] {
+  const items = (JSON.parse(body) as { items?: { publishDateShort?: string; complexName?: string; name?: string }[] }).items ?? [];
+  return items.map((x) => `${(x.publishDateShort ?? "").slice(0, 10)} · ${(x.complexName ?? x.name ?? "").replace(/\s+/g, " ").trim()}`).filter((l) => l.length > 13);
+}
+
 /** The files a page links to that count with its text (Source.files), a line each by its name: "file перечень Вьетнам на 22-01-2026.pdf". */
 export function fileLinks(html: string, files: RegExp): string[] {
   const name = (h: string) => { try { return decodeURIComponent(h); } catch { return h; } };
@@ -132,11 +143,16 @@ export async function checkSources(pool: Pool, ctx: RegulationCtx, log: Log, for
     const url = ctx.urlOf(s);
     try {
       const read = s.kind === "pravo" && s.api && url === s.url ? s.api : url;
-      const got = await ctx.get(read, { maxBytes: 32 * 1024 * 1024, timeoutMs: 90_000, accept: s.kind === "file" ? "*/*" : s.kind === "pravo" ? "application/json" : "text/html, application/xhtml+xml" });
+      const proxy = ctx.proxyFor?.(s);
+      const got = await ctx.get(read, { ...(proxy ? { proxy } : {}), maxBytes: 32 * 1024 * 1024, timeoutMs: 90_000, accept: s.kind === "file" ? "*/*" : s.kind === "pravo" || s.kind === "acts" ? "application/json" : "text/html, application/xhtml+xml" });
       if (got.status !== 200) throw new Error(`${got.status} from ${new URL(got.url).host}`);
       let text: string, digest: string;
       if (s.kind === "file") { text = ""; digest = sha(got.body); }
-      else if (s.kind === "pravo" || s.kind === "eaeu") {
+      else if (s.kind === "acts") {
+        const lines = actLines(got.body.toString("utf8"));
+        if (!lines.length) throw new Error("the official portal listed no act for the search");
+        text = lines.join("\n"); digest = sha(text);
+      } else if (s.kind === "pravo" || s.kind === "eaeu") {
         const lines = officialLines(s.kind, got.body.toString("utf8"));
         if (!lines.length) throw new Error(s.kind === "pravo" ? "pravo.gov.ru listed no wording of the act" : "the EAEU's legal portal listed no file of the act");
         text = lines.join("\n"); digest = sha(text);

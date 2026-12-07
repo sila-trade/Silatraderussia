@@ -19,7 +19,8 @@ import { STOP, WARN, storageUsed } from "./storage";
 
 /** `detail` in every language the platform speaks, from the catalogue's `ops.*` */
 export type Check = { name: string; ok: boolean; detail: Bi };
-export type Jobs = { anchoring: boolean; screening: boolean; benchmarks: boolean; fx?: boolean; screeningHours: number; regulationHours?: number; diligenceDays?: number };
+export type Jobs = { anchoring: boolean; screening: boolean; benchmarks: boolean; fx?: boolean; countryRisk?: boolean; screeningHours: number; regulationHours?: number; diligenceDays?: number;
+  /** the Russian registries (QA RF-07), read this many days apart */ registriesDays?: number };
 
 const ago = (iso: string | null | undefined) => (iso ? Math.round((Date.now() - Date.parse(iso)) / 60_000) : null);
 /** how long ago, from minutes (none: never): minutes under an hour and a half, hours under two days, then days */
@@ -172,7 +173,7 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
   checks.push(t && version ? { name: "reference:tariff", ok: age === null || age <= 120,
     detail: detail(t.source?.tariff ? msg("ops.tariff.versionOf", { ...version, file: { code: t.source.tariff } }) : msg("ops.tariff.version", version), age !== null && age > 120 && msg("ops.tariff.old", { days: n(age) })) }
     : { name: "reference:tariff", ok: false, detail: detail(msg("ops.tariff.none")) });
-  checks.push(countryRiskCheck(fatfLists(), (await latestCountryRisk(pool))?.fetchedAt, config.COUNTRY_RISK === "on"));
+  checks.push(countryRiskCheck(fatfLists(), (await latestCountryRisk(pool))?.fetchedAt, jobs.countryRisk ?? config.COUNTRY_RISK === "on"));
   // the document rules: every rule this release carries, as it carries it (the server publishes them on start)
   const r = await rulesDrift(pool);
   const stale = [...r.off, ...r.retire, ...r.back];

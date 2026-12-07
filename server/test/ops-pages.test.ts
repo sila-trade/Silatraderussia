@@ -37,7 +37,7 @@ async function seat(email: string, person: string) {
   const cookie = `sila_session=${s.token}`;
   const csrf = (await app.inject({ method: "GET", url: "/api/auth/me", headers: { cookie } })).json().csrf as string;
   const call = (url: string) => app.inject({ method: "GET", url, headers: { cookie } });
-  call.post = (url: string) => app.inject({ method: "POST", url, payload: {}, headers: { cookie, "x-sila-csrf": csrf } });
+  call.post = (url: string, payload: object = {}) => app.inject({ method: "POST", url, payload, headers: { cookie, "x-sila-csrf": csrf } });
   return call;
 }
 
@@ -106,5 +106,24 @@ describe("Sila's admin's pages on e-mail and the chain", () => {
     expect((await grigorieva("/api/regulation")).json()).toMatchObject({ on: false });
     expect((await grigorieva.post("/api/regulation/check")).json()).toMatchObject({ error: "regulation_watch_off" });
     expect((await grigorieva.post("/api/screening/run")).json()).toMatchObject({ error: "screening_off" });
+  });
+  it("list every source Sila is fed by, where each stands, and switch on the ones Sila reads, for good and on the record (QA RF-06)", async () => {
+    const sokolova = await seat("fatima3@ops.example", "p-sokolova"), grigorieva = await seat("mariam3@ops.example", "p-grigorieva");
+    expect((await sokolova("/api/admin/connections")).statusCode).toBe(403);
+    expect((await sokolova.post("/api/admin/connections/regulation", { on: true })).statusCode).toBe(403);
+    const state = async () => Object.fromEntries(((await grigorieva("/api/admin/connections")).json().connections as { id: string; state: string }[]).map((c) => [c.id, c.state]));
+    // as the deployment starts them: the watcher off, the Russian registries waiting for Russia, the rest waiting for access
+    expect(await state()).toMatchObject({ regulation: "off", egrul: "waiting-russia", rosfinmonitoring: "needs-access", "fts-statuses": "needs-access", opensanctions: "needs-access" });
+    // switched on by the admin: the watcher's page says so and reading it again on the admin's word runs
+    expect((await grigorieva.post("/api/admin/connections/regulation", { on: true })).statusCode).toBe(200);
+    expect((await grigorieva("/api/regulation")).json()).toMatchObject({ on: true });
+    expect((await state()).regulation).not.toBe("off");
+    // a source that waits for an agreement can't be switched on
+    expect((await grigorieva.post("/api/admin/connections/fts-statuses", { on: true })).json()).toMatchObject({ error: "not_switchable" });
+    // and off again, each switch on the audit
+    await grigorieva.post("/api/admin/connections/regulation", { on: false });
+    expect((await grigorieva("/api/regulation")).json()).toMatchObject({ on: false });
+    const audit = (await pool.query<{ what: string }>("select data->'what'->>'en' as what from audit where ws = 'admin' and data->'what'->>'en' like 'Switched%' order by at")).rows.map((r) => r.what);
+    expect(audit).toEqual(["Switched on: Official acts and the bodies' pages", "Switched off: Official acts and the bodies' pages"]);
   });
 });

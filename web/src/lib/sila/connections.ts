@@ -2,44 +2,114 @@ import type { Bi } from "../i18n";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
-// The sources Sila should be fed by that it can't read yet, each with what it would give and what connecting it takes
-// (an agreement with the body that keeps it, or a subscription). What it already reads is on the server's status
-// (ops/status.ts); this is the list worked down to make Sila industrial.
+// Every source Sila's signals are fed by (QA RF-06): what each gives, and what reading it takes. The open ones Sila reads
+// by itself, and Sila's admin turns each on or off (server/src/ops/connections.ts); a source that answers only from
+// Russia is read once Sila runs there or through its gateway there (RU_PROXY); the others wait for an agreement, a
+// subscription, a personal account or a key. Sila's admin sees them all in one list, each with where it stands.
 
-export type Pending = { name: Bi; gives: Bi; needs: Bi };
+/** What reading a source takes: nothing (`open`); a server in Russia or the gateway there (`russia`); a key or account
+ * set on the server (`key`); an agreement with the body that keeps it; a paid subscription; the personal account of an
+ * organisation the law obliges to check it. */
+export type Access = "open" | "russia" | "key" | "agreement" | "subscription" | "account";
+/** The server's job that reads a source, switched on or off by Sila's admin as one. */
+export type ConnectionJob = "regulation" | "screening" | "diligence" | "registries" | "fx" | "country-risk" | "benchmarks" | "anchoring";
 
-export const PENDING: Pending[] = [
-  { name: b("Unified State Register of Legal Entities (Federal Tax Service)", "ЕГРЮЛ и ЕГРИП (ФНС России)"),
-    gives: b("A Russian company's registration, OGRN, INN and KPP, address, activities and who acts for it without a power of attorney, confirmed at the source", "Регистрация российской компании, ОГРН, ИНН и КПП, адрес, виды деятельности и лицо, действующее без доверенности, подтвержденные в первоисточнике"),
-    needs: b("The Federal Tax Service's extract service (egrul.nalog.ru), or a data provider that re-publishes the register", "Сервис выписок ФНС (egrul.nalog.ru) или поставщик данных, предоставляющий сведения реестра") },
-  { name: b("Qualified electronic signatures and machine-readable powers of attorney", "Квалифицированная электронная подпись и машиночитаемые доверенности"),
-    gives: b("The identity of whoever signs for a company, from their qualified certificate, and the power of attorney they sign under, checked in the register of machine-readable powers of attorney", "Личность подписанта по его квалифицированному сертификату и доверенность, по которой он подписывает, с проверкой в реестре машиночитаемых доверенностей (ФЗ № 63-ФЗ)"),
-    needs: b("A connection to an accredited certification centre's verification service and to the register of machine-readable powers of attorney", "Подключение к сервису проверки аккредитованного удостоверяющего центра и к реестру МЧД") },
-  { name: b("Federal Customs Service", "ФТС России"),
-    gives: b("The register of customs representatives, and each declaration's status and release from the customs system", "Реестр таможенных представителей, статус каждой ДТ и выпуск товаров из информационной системы таможни"),
-    needs: b("The register as the Service publishes it; an agreement with the Service, or a declaration software operator's connection, for the statuses", "Реестр в публикации ФТС; для статусов — соглашение с ФТС или подключение через оператора программ декларирования") },
-  { name: b("Rosfinmonitoring's list of terrorists and extremists", "Перечень террористов и экстремистов Росфинмониторинга"),
-    gives: b("The organisations and people Rosfinmonitoring lists as involved in extremism or terrorism, screened with the UN, EU, US and UK lists", "Организации и физические лица, которых Росфинмониторинг включил в перечень причастных к экстремизму или терроризму (ФЗ № 115-ФЗ, ст. 6), проверяемые вместе со списками ООН, ЕС, США и Великобритании"),
+export type Connection = { id: string; name: Bi; gives: Bi; access: Access; needs?: Bi; job?: ConnectionJob; /** the checks on the monitoring page that say how it reads */ checks?: string };
+
+export const CONNECTIONS: Connection[] = [
+  // ---------------------------------------------------------------- read by Sila itself
+  { id: "regulation", job: "regulation", access: "open", checks: "regulation:",
+    name: b("Official acts and the bodies' pages", "Официальные акты и страницы органов"),
+    gives: b("Every act Sila's rules rest on, watched at its official source for a new wording, and the bodies' newest acts (the Government, the President, the FCS, the ministries, Rosselkhoznadzor, the Eurasian Economic Commission), each change for Sila's reviewer",
+      "Каждый акт, на котором стоят правила Sila, под наблюдением в официальном источнике (новая редакция), и новые акты органов (Правительство, Президент, ФТС, министерства, Россельхознадзор, Евразийская экономическая комиссия); каждое изменение — проверяющему Sila"),
+    needs: b("The FCS's, Rosselkhoznadzor's and pravo.gov.ru's data service answer only from Russia: read through the gateway there, or once Sila runs there",
+      "Сайты ФТС, Россельхознадзора и сервис данных pravo.gov.ru отвечают только из России: чтение через шлюз в России или после переноса Sila в Россию") },
+  { id: "fx", job: "fx", access: "open", checks: "reference:fx",
+    name: b("Bank of Russia exchange rates", "Курсы валют Банка России"),
+    gives: b("The official rates customs value and duties are worked out at", "Официальные курсы для таможенной стоимости и платежей") },
+  { id: "diligence", job: "diligence", access: "open", checks: "diligence",
+    name: b("Due diligence sources (GLEIF, VIES, RDAP, DNS)", "Источники проверки контрагентов (GLEIF, VIES, RDAP, DNS)"),
+    gives: b("A foreign party's registration at the LEI register and the EU's VAT register, and its contact domain's age and mail records",
+      "Регистрация иностранного контрагента в реестре LEI и реестре НДС ЕС, возраст его домена и почтовые записи") },
+  { id: "country-risk", job: "country-risk", access: "open", checks: "reference:country-risk",
+    name: b("FATF's lists of high-risk jurisdictions", "Списки ФАТФ: юрисдикции высокого риска"),
+    gives: b("The countries the due diligence weighs a party by", "Страны, по которым взвешивается риск контрагента") },
+  { id: "benchmarks", job: "benchmarks", access: "open", checks: "benchmarks",
+    name: b("UN Comtrade import prices", "Цены импорта UN Comtrade"),
+    gives: b("A price per kilogram by product and origin, beside a declared value", "Цена за килограмм по товару и происхождению рядом с заявленной стоимостью") },
+  { id: "egrul", job: "registries", access: "russia", checks: "registry:egrul",
+    name: b("Unified State Register of Legal Entities (Federal Tax Service)", "ЕГРЮЛ и ЕГРИП (ФНС России)"),
+    gives: b("A Russian company's registration, OGRN, INN and KPP, address, who acts for it without a power of attorney, and whether it is being wound up, checked at the source with the day of the check",
+      "Регистрация российской компании, ОГРН, ИНН и КПП, адрес, лицо, действующее без доверенности, и не ликвидируется ли она, по первоисточнику и с датой сверки"),
+    needs: b("egrul.nalog.ru answers only from Russia: the gateway there, or Sila running there", "egrul.nalog.ru отвечает только из России: шлюз в России или перенос Sila в Россию") },
+  { id: "fts-representatives", job: "registries", access: "russia", checks: "registry:fts-representatives",
+    name: b("Register of customs representatives (FCS)", "Реестр таможенных представителей (ФТС России)"),
+    gives: b("That a broker is a customs representative in the register, and since when, checked with the day of the check", "Что брокер включен в реестр таможенных представителей и с какой даты, с датой сверки"),
+    needs: b("The FCS's open data answer only from Russia: the gateway there, or Sila running there", "Открытые данные ФТС отвечают только из России: шлюз в России или перенос Sila в Россию") },
+  { id: "fsa", job: "registries", access: "russia", checks: "registry:fsa",
+    name: b("Unified register of certificates and declarations of conformity (Rosaccreditation)", "Единый реестр сертификатов соответствия и деклараций о соответствии (Росаккредитация)"),
+    gives: b("Whether a certificate or declaration of conformity on a file is in force, ended or suspended, checked with the day of the check",
+      "Действует, прекращен или приостановлен сертификат или декларация о соответствии в досье, с датой сверки"),
+    needs: b("pub.fsa.gov.ru answers only from Russia: the gateway there, or Sila running there", "pub.fsa.gov.ru отвечает только из России: шлюз в России или перенос Sila в Россию") },
+  { id: "anchoring", job: "anchoring", access: "key", checks: "ledger:anchors",
+    name: b("Public chain", "Публичный блокчейн"),
+    gives: b("Each batch of the evidence ledger fixed on a public chain, so no record can be rewritten unseen", "Каждый пакет журнала доказательств закрепляется в публичном блокчейне, чтобы запись нельзя было незаметно переписать"),
+    needs: b("A funded key and the contracts on the chain (ANCHOR_*)", "Ключ с балансом и контракты в сети (ANCHOR_*)") },
+  // ---------------------------------------------------------------- waiting for access
+  { id: "rosfinmonitoring", job: "screening", access: "account", checks: "sanctions:",
+    name: b("Rosfinmonitoring's list of terrorists and extremists", "Перечень террористов и экстремистов Росфинмониторинга"),
+    gives: b("The organisations and people Rosfinmonitoring lists as involved in extremism or terrorism, screened name by name", "Организации и физические лица из перечня Росфинмониторинга (ФЗ № 115-ФЗ, ст. 6), проверка по каждому имени"),
     needs: b("The list as Rosfinmonitoring publishes it, through its personal account for the organisations that must check it", "Перечень в публикации Росфинмониторинга, через личный кабинет организаций, обязанных по нему проверять") },
-  { name: b("Accredited bodies and the registers of conformity documents", "Аккредитованные лица и реестры документов о соответствии"),
-    gives: b("Which certification bodies and laboratories are accredited, and each certificate and declaration of conformity as registered, kept current", "Какие органы по сертификации и лаборатории аккредитованы, и каждый сертификат и декларация о соответствии в реестре, в актуальном виде"),
-    needs: b("Rosaccreditation's open data (the register of accredited persons and the unified register of certificates and declarations)", "Открытые данные Росаккредитации (реестр аккредитованных лиц и единый реестр сертификатов соответствия и деклараций о соответствии)") },
-  { name: b("Company registries abroad", "Реестры компаний за рубежом"),
-    gives: b("A foreign supplier's registration number looked up at its country's registry (China's enterprise credit publicity system, Türkiye's MERSIS, India's MCA21), and refused at once when the registry doesn't hold it", "Регистрационный номер иностранного поставщика проверяется в реестре его страны (система публикации кредитной информации о предприятиях Китая, MERSIS в Турции, MCA21 в Индии) и сразу отклоняется, если в реестре его нет"),
+  { id: "fts-statuses", access: "agreement",
+    name: b("Declaration statuses from the customs system (FCS)", "Статусы ДТ из информационной системы таможни (ФТС России)"),
+    gives: b("Each declaration's registration, decisions and release as customs records them", "Регистрация каждой ДТ, решения и выпуск так, как их фиксирует таможня"),
+    needs: b("An agreement with the Service, or a declaration software operator's connection", "Соглашение с ФТС или подключение через оператора программ декларирования") },
+  { id: "signatures", access: "agreement",
+    name: b("Qualified electronic signatures and machine-readable powers of attorney", "Квалифицированная электронная подпись и машиночитаемые доверенности"),
+    gives: b("The identity of whoever signs for a company, from their qualified certificate, and the power of attorney they sign under", "Личность подписанта по его квалифицированному сертификату и доверенность, по которой он подписывает (ФЗ № 63-ФЗ)"),
+    needs: b("A connection to an accredited certification centre's verification service and to the register of machine-readable powers of attorney", "Подключение к сервису проверки аккредитованного удостоверяющего центра и к реестру МЧД") },
+  { id: "foreign-registries", access: "subscription",
+    name: b("Company registries abroad", "Реестры компаний за рубежом"),
+    gives: b("A foreign supplier's registration number looked up at its country's registry (China's enterprise credit publicity system, Türkiye's MERSIS, India's MCA21)", "Регистрационный номер иностранного поставщика в реестре его страны (система публикации кредитной информации о предприятиях Китая, MERSIS в Турции, MCA21 в Индии)"),
     needs: b("A subscription to each registry's service, or to a company-data provider covering the suppliers' countries", "Подписка на сервис каждого реестра или на поставщика корпоративных данных, охватывающего страны поставщиков") },
-  { name: b("OpenSanctions: sanctions, politically exposed people and ownership", "OpenSanctions: санкции, публичные должностные лица и собственность"),
-    gives: b("More lists and spellings than the public lists Sila reads, politically exposed people with relatives and close associates, and companies a listed party controls; screened name by name: the company, who signs for it, and the account holder on its invoices", "Больше списков и вариантов написания, чем в публичных списках, которые читает Sila, публичные должностные лица с родственниками и близкими лицами, а также компании, контролируемые лицом из списка; проверка по каждому имени: компания, ее подписант и владелец счета в ее инвойсах"),
+  { id: "opensanctions", access: "subscription",
+    name: b("OpenSanctions: sanctions, politically exposed people and ownership", "OpenSanctions: санкции, публичные должностные лица и собственность"),
+    gives: b("More lists and spellings, politically exposed people with relatives and close associates, and companies a listed party controls", "Больше списков и вариантов написания, публичные должностные лица с родственниками и близкими лицами, компании под контролем лица из списка"),
     needs: b("Pay per query (about €0.10 each), or a data licence to run it on Sila's own servers", "Оплата за запрос (около 0,10 € за каждый) или лицензия на данные для работы на собственных серверах Sila") },
-  { name: b("Dun & Bradstreet (D-U-N-S)", "Dun & Bradstreet (D-U-N-S)"),
-    gives: b("A foreign supplier matched to one company record by its name, address, registration and tax number, in most countries, with its payment record", "Иностранный поставщик сопоставляется с одной записью компании по наименованию, адресу, регистрационному и налоговому номеру в большинстве стран, с его платежной историей"),
+  { id: "dnb", access: "subscription",
+    name: b("Dun & Bradstreet (D-U-N-S)", "Dun & Bradstreet (D-U-N-S)"),
+    gives: b("A foreign supplier matched to one company record by its name, address, registration and tax number, with its payment record", "Иностранный поставщик сопоставляется с одной записью компании по наименованию, адресу, регистрационному и налоговому номеру, с его платежной историей"),
     needs: b("A subscription", "Подписка") },
-  { name: b("Account ownership with the banks", "Принадлежность счетов по данным банков"),
+  { id: "bank-accounts", access: "agreement",
+    name: b("Account ownership with the banks", "Принадлежность счетов по данным банков"),
     gives: b("That the account on a supplier's invoices is the supplier's own, confirmed by its bank", "Что счет в инвойсах поставщика принадлежит самому поставщику, подтверждено его банком"),
     needs: b("Bank partnerships, or a payment network's account confirmation service", "Партнерства с банками или сервис подтверждения счета платежной сети") },
-  { name: b("Animal disease outbreaks (WOAH)", "Вспышки болезней животных (ВОЗЖ)"),
-    gives: b("The outbreaks a country notifies to the World Organisation for Animal Health (avian influenza, foot-and-mouth disease and its other listed diseases), shown to Sila's admin as an early signal against the open files with animal goods from that country; a ban counts only once Rosselkhoznadzor issues it", "Вспышки, о которых страна уведомляет Всемирную организацию здравоохранения животных (птичий грипп, ящур и другие болезни из ее перечня), показываются администратору Sila как ранний сигнал по открытым досье с товарами животного происхождения из этой страны; запрет учитывается только после его издания Rosselkhoznadzor"),
-    needs: b("A feed from WAHIS, the organisation's information system (its public site has no documented data feed), or its agreement to reuse the notifications", "Поток данных из WAHIS, информационной системы организации (на ее публичном сайте нет документированного потока данных), или ее согласие на повторное использование уведомлений") },
-  { name: b("Where the goods are (carriers and vessels)", "Где находятся товары (перевозчики и суда)"),
+  { id: "woah", access: "agreement",
+    name: b("Animal disease outbreaks (WOAH)", "Вспышки болезней животных (ВОЗЖ)"),
+    gives: b("The outbreaks a country notifies to the World Organisation for Animal Health, shown to Sila's admin as an early signal against the open files with animal goods from that country; a ban counts only once Rosselkhoznadzor issues it",
+      "Вспышки, о которых страна уведомляет Всемирную организацию здравоохранения животных, — ранний сигнал администратору Sila по открытым досье с товарами животного происхождения из этой страны; запрет учитывается только после его издания Россельхознадзором"),
+    needs: b("A feed from WAHIS, the organisation's information system, or its agreement to reuse the notifications", "Поток данных из WAHIS, информационной системы организации, или ее согласие на повторное использование уведомлений") },
+  { id: "carriers", access: "subscription",
+    name: b("Where the goods are (carriers and vessels)", "Где находятся товары (перевозчики и суда)"),
     gives: b("Sailings, arrivals and container events from the carriers, so dates move by themselves", "Отплытия, прибытия и события по контейнерам от перевозчиков, чтобы даты менялись сами"),
     needs: b("The carriers' track-and-trace connections, or a vessel-position subscription", "Подключения к системам отслеживания перевозчиков или подписка на позиции судов") },
 ];
+
+/** What the admin can switch: a source Sila reads itself, or through its gateway in Russia. */
+export const switchable = (c: Connection) => !!c.job && (c.access === "open" || c.access === "russia");
+
+/** Where a connection stands, as the server sees it: read and keeping up; read but behind or failing; switched off;
+ * waiting for Russia (the gateway or a server there); waiting for access (an agreement, a subscription, an account, a
+ * key). */
+export type ConnectionState = "reading" | "behind" | "off" | "waiting-russia" | "needs-access";
+
+/**
+ * A connection's state from what the server has: its job switched on, whether it can reach Russia's sites, whether its
+ * key or account is set, and its checks on the monitoring page (none failing is keeping up).
+ */
+export function connectionState(c: Connection, s: { on: boolean; inRussia: boolean; keyed: boolean; checks: { ok: boolean }[] }): ConnectionState {
+  if (c.access === "agreement" || c.access === "subscription" || ((c.access === "key" || c.access === "account") && !s.keyed)) return "needs-access";
+  if (c.access === "russia" && !s.inRussia) return "waiting-russia";
+  if (!s.on) return "off";
+  return s.checks.some((x) => !x.ok) ? "behind" : "reading";
+}

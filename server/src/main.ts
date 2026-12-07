@@ -26,6 +26,7 @@ import { chainFrom, chainRound, recordRound, recordsFrom } from "./chain/chain";
 import { buildBatch } from "./ledger/batch";
 import { ensureGenesis } from "./ledger/genesis";
 import { checkSources, regulationFrom, waitingFor, watchingEvery } from "./regulation/watch";
+import { jobOn, jobsNow } from "./ops/connections";
 import { diligenceDue, diligenceFrom } from "./diligence/diligence";
 import { execute, systemCaller } from "./core/execute";
 import { endedSignIns } from "./core/hooks";
@@ -92,6 +93,8 @@ const reader = readerFrom(config);
 // sanctions screening, when it is on: the lists fetched daily, everyone screened against them
 const screening = screeningFrom(config);
 const diligence = diligenceFrom(config);
+// (the job's own, built whether or not it runs: Sila's admin switches it, DILIGENCE is where it starts)
+const diligenceJob = diligence ?? diligenceFrom({ ...config, DILIGENCE: "on" })!;
 const app = await buildApp(config, pool, bus, dcsa, reader, screening, undefined, diligence);
 const log = app.log;
 // rest while nobody uses Sila, so a database that sleeps when idle can (ops/idle.ts)
@@ -187,18 +190,18 @@ if (config.ROLE !== "web") {
   // is left; a wake while it runs runs it again after
   let diligent = false, diligenceAgain = false;
   const diligenceRun = async () => {
-    if (!diligence) return;
+    if (!(await jobOn(pool, "diligence", !!diligence))) return;
     if (diligent) { diligenceAgain = true; return; }
     diligent = true;
     try {
       do {
         diligenceAgain = false;
-        while (!stopping && (await diligenceDue(pool, diligence, log, (c) => bus.publish(c))).checked.length > 0);
+        while (!stopping && (await diligenceDue(pool, diligenceJob, log, (c) => bus.publish(c))).checked.length > 0);
       } while (diligenceAgain && !stopping);
     } catch (e) { log.error({ err: (e as Error).message }, "due diligence"); }
     finally { diligent = false; }
   };
-  const diligences = diligence ? setInterval(() => { if (awake()) void diligenceRun(); }, 120_000) : undefined;
+  const diligences = setInterval(() => { if (awake()) void diligenceRun(); }, 120_000);
   // a company came into play or changed: screened and checked now, not at the next round (a burst of changes runs once)
   let checksSoon: ReturnType<typeof setTimeout> | null = null;
   bus.onChecks(() => {
@@ -206,21 +209,21 @@ if (config.ROLE !== "web") {
     checksSoon = setTimeout(() => { checksSoon = null; void screen().then(() => diligenceRun()); }, 300);
   });
   // valuation benchmarks for the products and origins on files, a few at a time (Comtrade's public rate limit)
-  const comtrade = config.BENCHMARKS === "on" ? benchmarksFrom(config.COMTRADE_BASE) : null;
+  const comtrade = benchmarksFrom(config.COMTRADE_BASE);
   let valuing = false;
   const value = async () => {
-    if (!comtrade || valuing) return;
+    if (valuing || !(await jobOn(pool, "benchmarks", config.BENCHMARKS === "on"))) return;
     valuing = true;
     try { await refreshBenchmarks(pool, comtrade, log); }
     catch (e) { log.error({ err: (e as Error).message }, "valuation benchmarks"); }
     finally { valuing = false; }
   };
-  const values = comtrade ? setInterval(() => { if (awake()) void value(); }, 600_000) : undefined;
+  const values = setInterval(() => { if (awake()) void value(); }, 600_000);
   // the Bank of Russia's exchange rates: its table once a day (checked hourly, so a missed day is soon made up)
-  const fx = config.FX_RATES === "on" ? fxFrom(config.FX_BASE) : null;
+  const fx = fxFrom(config.FX_BASE);
   let rating = false;
   const rate = async () => {
-    if (!fx || rating) return;
+    if (rating || !(await jobOn(pool, "fx", config.FX_RATES === "on"))) return;
     rating = true;
     try {
       const last = await pool.query<{ at: string | null }>("select max(fetched_at) as at from ref_fx_rates");
@@ -230,13 +233,13 @@ if (config.ROLE !== "web") {
     } catch (e) { log.error({ err: (e as Error).message }, "exchange rates"); }
     finally { rating = false; }
   };
-  const rates = fx ? setInterval(() => { if (awake()) void rate(); }, 3_600_000) : undefined;
+  const rates = setInterval(() => { if (awake()) void rate(); }, 3_600_000);
   // FATF's lists, as HM Treasury republishes them after each plenary: read once a day (checked hourly, and soon after
   // starting), applied as read; a change is logged with what came and went
-  const risk = config.COUNTRY_RISK === "on" ? riskFrom(config.COUNTRY_RISK_URL) : null;
+  const risk = riskFrom(config.COUNTRY_RISK_URL);
   let weighing = false;
   const weigh = async () => {
-    if (!risk || weighing) return;
+    if (weighing || !(await jobOn(pool, "country-risk", config.COUNTRY_RISK === "on"))) return;
     weighing = true;
     try {
       const last = await pool.query<{ at: string | null }>("select max(fetched_at) as at from ref_country_risk");
@@ -246,14 +249,15 @@ if (config.ROLE !== "web") {
     } catch (e) { log.error({ err: (e as Error).message }, "country risk"); }
     finally { weighing = false; }
   };
-  const weighs = risk ? setInterval(() => { if (awake()) void weigh(); }, 3_600_000) : undefined;
-  if (risk) setTimeout(() => void weigh(), 60_000).unref();
+  const weighs = setInterval(() => { if (awake()) void weigh(); }, 3_600_000);
+  setTimeout(() => void weigh(), 60_000).unref();
   // the regulation watcher: the government sources Sila's rules rest on, each read when due (a week apart unless set)
+  // (built whether or not it runs: Sila's admin switches it, REGULATION_WATCH is where it starts; ops/connections.ts)
   const regulation = regulationFrom(config);
-  if (regulation) { watchingEvery(regulation.everyHours); waitingFor(regulation); }
+  watchingEvery(regulation.everyHours); waitingFor(regulation);
   let watching = false;
   const watch = async () => {
-    if (!regulation || watching) return;
+    if (watching || !(await jobOn(pool, "regulation", config.REGULATION_WATCH === "on"))) return;
     watching = true;
     try {
       const r = await checkSources(pool, regulation, log, false, (c) => bus.publish(c));
@@ -261,7 +265,7 @@ if (config.ROLE !== "web") {
     } catch (e) { log.error({ err: (e as Error).message }, "regulation watch"); }
     finally { watching = false; }
   };
-  const watches = regulation ? setInterval(() => { if (awake()) void watch(); }, 600_000) : undefined;
+  const watches = setInterval(() => { if (awake()) void watch(); }, 600_000);
   // Sila's daily round, from 07:00 in Moscow: each post's integrity brief for the month just ended (once, the first
   // round of the month), the day's reminders on open files, then the day's e-mail to the people working in Sila (which
   // tells a head their brief is in). Each runs once a day (its command's key carries the date, a brief's its month), and
@@ -297,13 +301,14 @@ if (config.ROLE !== "web") {
   // minutes while awake, and in each window
   const jobs: Jobs = {
     anchoring: !!(config.ANCHOR_RPC_URL && config.ANCHOR_CONTRACT && config.ANCHOR_KEY), screening: !!screening, benchmarks: config.BENCHMARKS === "on", fx: config.FX_RATES === "on",
-    screeningHours: config.SCREENING_EVERY_HOURS, regulationHours: regulation ? config.REGULATION_WATCH_EVERY_HOURS : undefined, diligenceDays: diligence ? config.DILIGENCE_EVERY_DAYS : undefined,
+    countryRisk: config.COUNTRY_RISK === "on", screeningHours: config.SCREENING_EVERY_HOURS, regulationHours: config.REGULATION_WATCH === "on" ? config.REGULATION_WATCH_EVERY_HOURS : undefined,
+    diligenceDays: diligence ? config.DILIGENCE_EVERY_DAYS : undefined,
   };
   let alerting = false;
   const alert = async () => {
     if (alerting) return;
     alerting = true;
-    try { const told = await alertOps(pool, config, jobs, (c) => bus.publish(c)); if (told.length) log.warn({ told }, "monitoring alerts"); }
+    try { const told = await alertOps(pool, config, await jobsNow(pool, config, jobs), (c) => bus.publish(c)); if (told.length) log.warn({ told }, "monitoring alerts"); }
     catch (e) { log.error({ err: (e as Error).message }, "monitoring alerts"); }
     finally { alerting = false; }
   };
@@ -349,10 +354,11 @@ if (config.ROLE !== "web") {
   if (dcsa) log.info({ platform: dcsa.platform, kid: dcsa.signer.kid }, "eBL interop on");
   else if (config.DCSA_PLATFORM && !EBL_INTEROP) log.info({}, "eBL interop set aside: DCSA_PLATFORM is not used");
   log.info({ reader: reader.id, ...(reader.cfg ? { endpoint: new URL(reader.cfg.baseUrl).host } : {}) }, "reader on");
-  if (comtrade) log.info({ from: new URL(comtrade.base).host }, "valuation benchmarks on");
-  if (fx) log.info({ from: new URL(fx.base).host }, "exchange rates on");
+  // (each job that reads an outside source as it starts: switched by Sila's admin from then on, ops/connections.ts)
+  void Promise.all((["benchmarks", "fx", "country-risk", "regulation", "diligence"] as const).map(async (j) => [j, await jobOn(pool, j, j === "benchmarks" ? config.BENCHMARKS === "on" : j === "fx" ? config.FX_RATES === "on" : j === "country-risk" ? config.COUNTRY_RISK === "on" : j === "regulation" ? config.REGULATION_WATCH === "on" : !!diligence)] as const))
+    .then((on) => log.info(Object.fromEntries(on), "outside sources"), () => {});
   if (screening) log.info({ every: `${screening.everyHours} h`, from: [...new Set(Object.values(screening.urls).map((u) => new URL(u).host))] }, "sanctions screening on");
-  if (regulation) log.info({ every: `${regulation.everyHours} h`, sources: regulation.sources.length }, "regulation watcher on");
+  log.info({ every: `${regulation.everyHours} h`, sources: regulation.sources.length, waiting: regulation.waiting?.size ?? 0, gateway: !!regulation.proxyFor }, "regulation watcher");
   if (diligence) log.info({ every: `${diligence.everyDays} d`, from: [diligence.src.wikidata, diligence.src.gleif, diligence.src.rdap].map((u) => new URL(u).host) }, "due diligence on");
   process.once("beforeExit", () => { clearInterval(alerts); clearInterval(tick); clearInterval(sweep); clearInterval(batch); clearInterval(anchor); clearInterval(chained); clearInterval(screens); clearInterval(diligences); clearInterval(values); clearInterval(rates); clearInterval(weighs); clearInterval(watches); clearInterval(rounds); clearInterval(windows); });
   void work();

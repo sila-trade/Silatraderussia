@@ -386,6 +386,9 @@ export const tariffLines = pgTable("ref_tariff_lines", {
   version: integer("version").notNull(),
   code: text("code").notNull(),
   en: text("en").notNull(),
+  // (the line's name in the tariff's own language, the Russian of ТН ВЭД ЕАЭС: the column kept its first name, and the
+  // importer writes it, reference/tariff.ts)
+  ar: text("ar").notNull(),
   rate: doublePrecision("rate"),
   unit: integer("unit").notNull(),
   agencies: integer("agencies").array().notNull(),
@@ -753,3 +756,14 @@ export const suggestions = pgTable("suggestions", {
   handledAt: ts("handled_at"),
   handledBy: text("handled_by"),
 }, (t) => [index("suggestions_at").on(t.at)]);
+
+/**
+ * Sila's admin's switch on each job that reads an outside source (web/src/lib/sila/connections.ts): on or off, who set
+ * it and when. A job with no row runs as the deployment's settings say (QA RF-06).
+ */
+export const connectionSwitches = pgTable("connection_switches", {
+  id: text("id").primaryKey(),
+  on: boolean("on").notNull(),
+  by: text("by").notNull(),
+  at: ts("at").notNull().defaultNow(),
+});
