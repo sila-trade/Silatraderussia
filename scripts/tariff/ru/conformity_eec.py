@@ -132,13 +132,28 @@ def pdf_tables(raw):
     return out
 
 
+def files_of(page, cache):
+    """An act's files: those on its page on the portal (docs.eaeunion.org), in the page's order; or, for an act the portal
+    can't be found to hold, the Commission's own file of it, linked from the regulation's page on eec.eaeunion.org."""
+    if page.startswith("https://eec.eaeunion.org/"):
+        return [page]
+    return [official.EAEU + f for f in official.eaeu_files(page, cache)[1]]
+
+
+def lines_of(page, cache):
+    """An act's text, line by line."""
+    if page.startswith("https://eec.eaeunion.org/"):
+        return official.pdf_lines(official._get(page, cache))
+    return official.eaeu_text(page, cache)[0]
+
+
 def tables(page, cache):
-    """The act's tables, from its files on the portal in the page's order: the Word files where it has them, else its PDFs."""
-    _, files = official.eaeu_files(page, cache)
+    """The act's tables, from its files in the page's order: the Word files where it has them, else its PDFs."""
+    files = files_of(page, cache)
     words = [f for f in files if f.lower().endswith((".docx", ".doc", ".zip"))]
     out = []
     for f in (words or [f for f in files if f.lower().endswith(".pdf")]):
-        raw = official._get(official.EAEU + f, cache)
+        raw = official._get(f, cache)
         ext = f.rsplit(".", 1)[-1].lower()
         if ext == "zip":
             with zipfile.ZipFile(io.BytesIO(raw)) as z:
@@ -287,6 +302,9 @@ LISTS = [
     ("003/2011", ("/documents/429/8085/", "Решение Коллегии ЕЭК от 06.05.2024 № 47"), []),
     ("004/2011", ("/documents/251/9458/", "Решение Коллегии ЕЭК от 24.04.2013 № 91"), []),
     ("005/2011", ("/documents/251/1146/", "Решение Коллегии ЕЭК от 19.03.2013 № 47"), [("/documents/254/8762/", "Решение Коллегии ЕЭК от 06.03.2014 № 35")]),
+    # (the portal's page of this decision isn't found: the Commission's own file of it, from the regulation's page on
+    # eec.eaeunion.org, "Перечень продукции с кодами ТН ВЭД")
+    ("006/2011", ("https://eec.eaeunion.org/upload/medialibrary/e41/P_30.pdf", "Решение Коллегии ЕЭК от 19.04.2012 № 30"), []),
     ("007/2011", ("/documents/251/9400/", "Решение Коллегии ЕЭК от 05.03.2013 № 28"), []),
     ("008/2011", ("/documents/446/10145/", "Решение Коллегии ЕЭК от 26.08.2025 № 76"), []),
     ("009/2011", ("/documents/251/1083/", "Решение Коллегии ЕЭК от 31.01.2013 № 12"), [("/documents/254/8668/", "Решение Коллегии ЕЭК от 25.08.2014 № 145")]),
@@ -417,6 +435,46 @@ def text_groups(lines, reg, act):
     return out
 
 
+def heading_groups(lines, reg, act):
+    """A list that names its form in a heading over each table ("Пиротехнические изделия, подлежащие обязательной
+    сертификации" / "… обязательному декларированию") and its codes once for the whole table, beside its items (ТР ТС
+    006/2011, Decision No. 30 of 2012): each item of the table under each of its codes, with the heading's form. An item
+    starts with a capital letter (its "— " kinds and the lines that run on don't); its name is its words up to ", в том
+    числе" or the colon."""
+    out, sec = [], None
+    def close():
+        if sec and sec["codes"]:
+            for pos, item in enumerate(sec["items"], 1):
+                name = re.split(r",\s*в том\s+числе|:", re.sub(r"\s+", " ", item))[0].strip(" ,;")
+                for c, part in sec["codes"]:
+                    out.append({"code": c, "part": part, "doc": sec["doc"], "regs": [reg], "act": act, "pos": pos, "name": name})
+    for l in lines:
+        t = l.strip()
+        if re.search(r"подлежащ\w*\s+обязательн", t) and doc_of(t):
+            close()
+            sec = {"doc": doc_of(t), "codes": [], "items": []}
+            continue
+        if sec is None:
+            continue
+        # (the table's header, set again over a page: not an item)
+        if re.search(r"ТН ВЭД|п/п|Перечень", t):
+            continue
+        for c in codes_of(t):
+            if c not in sec["codes"]:
+                sec["codes"].append(c)
+        # (the line without its codes and the items' numbers the layout sets in it)
+        w = re.sub(r"\s+", " ", re.sub(r"(?<!\S)\d{1,2}(?!\S)", " ", CODE.sub(" ", t))).strip()
+        if not w:
+            continue
+        if re.match(r"^[А-ЯЁ]", w):
+            sec["items"].append(w)
+        elif sec["items"] and not w.startswith("—") and not re.search(r",\s*в том\s+числе|:", sec["items"][-1]):
+            # (a compound split at its hyphen, "учебно-" / "имитационные", joined whole)
+            sec["items"][-1] += ("" if sec["items"][-1].endswith("-") else " ") + w
+    close()
+    return out
+
+
 def amendment_lines(page, cache):
     """An amending act's text: its annex of changes from the Word file where the portal has one (a PDF's digits may be
     set apart wrongly, and the same changes would be read twice), else every file's text."""
@@ -435,7 +493,7 @@ def read(cache=None):
     """Every list in force: its groups, and what could not be applied."""
     gs, warn, acts = [], [], []
     for reg, (page, name), amendments in LISTS:
-        mine = groups(tables(page, cache), reg, name) or text_groups(official.eaeu_text(page, cache)[0], reg, name)
+        mine = groups(tables(page, cache), reg, name) or text_groups(lines_of(page, cache), reg, name) or heading_groups(lines_of(page, cache), reg, name)
         if not mine:
             warn.append(f"ТР {reg}: no rows read from {name}")
         for apage, aname in amendments:

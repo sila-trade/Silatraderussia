@@ -350,7 +350,8 @@ function matrix(k) {
     const p = who.page, url = p.url();
     if (/\/broker\/declaration\//.test(url)) return await declaration(R, who);
     if (/\/broker\/requests\//.test(url)) { await F.brokerAccepts(p, R.id); R.log(who, "accepts the shipment"); return true; }
-    if (/\/request\/bl\//.test(url)) return await issueBill(R, who);
+    // (the eBL's editor, on the link or in the account it registered: the same screen, components/sila/bl-screen)
+    if (/\/(request|trade)\/bl\//.test(url)) return await issueBill(R, who);
     // the bank's request for payment: the importer pays through its bank, outside Sila, and marks it paid here
     if (/\/bank-set\//.test(url)) {
       const mark = p.getByRole("button", { name: T(/^Mark it (paid|accepted|settled)$/) });
