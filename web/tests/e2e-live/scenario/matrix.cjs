@@ -56,7 +56,7 @@ function matrix(k) {
     const fields = (o) => async (p) => {
       for (const [key, v] of Object.entries(o)) {
         if (v === undefined || v === null) continue;
-        // (by its id whole: a part of a field, "ter.number", is a dot in it)
+        // (by its id as the form gives it, doc-fields.ts fieldId: the test report's number is `e-ter`, its date `e-ter-tested`)
         const el = p.locator(`[id="e-${key}"]`);
         if (!(await el.count())) continue;
         if ((await el.evaluate((e) => e.tagName)) === "SELECT") await el.selectOption(String(v)).catch(async () => el.selectOption({ label: String(v) }).catch(() => {}));
@@ -151,7 +151,7 @@ function matrix(k) {
     add(/^Declaration of conformity/, {
       pdf: () => C.certificate(R.fx, { title: "Declaration of conformity (EAEU technical regulations)", number: declNo, date: day(-400), issuer: imp.name, lines: imp.addr ?? [],
         text: `The applicant ${imp.name}, registered in the EAEU, declares that the goods described conform to the EAEU technical regulations. Basis: test report ${ter} of ${day(-410)} by ${lab}.` }),
-      fill: (v) => all(fields({ number: declNo, issuingBody: imp.name, date: day(-400), validUntil: confValid(v), basis: "lab", body: lab, "ter.number": ter, "ter.tested": day(-410) }), covers({ models })),
+      fill: (v) => all(fields({ number: declNo, issuingBody: imp.name, date: day(-400), validUntil: confValid(v), basis: "lab", body: lab, ter, "ter-tested": day(-410) }), covers({ models })),
     });
     add(/^Temperature records/, cert("Reefer temperature records", f.certs?.temp ?? "TEMP", fw?.name ?? "Shipping line"));
     add(/^Master's report/, cert("Master's report on live animals", f.certs?.master ?? "MASTER", `Master, ${f.vessel ?? "vessel"}`));
@@ -564,7 +564,8 @@ function matrix(k) {
           text: `${who.name} is registered under number ${who.reg ?? cast.reg ?? `REG-${R.n}`} and is active. Authorised signatory: ${who.signer}, Director. Registered address: ${(cast.addr ?? []).join(", ")}.` })),
         letter: await k.pdf(`letter-${who.key}-${R.n}.pdf`, C.certificate(null, { title: "Bank account confirmation", number: `BAC-${R.n}`, date: day(-10),
           issuer: bk.name ?? "Its bank", lines: bk.bic ? [`SWIFT ${bk.bic}`] : [],
-          text: `We confirm that ${who.name} holds account ${account} with us${bk.bic ? `, SWIFT ${bk.bic}` : ""}. The account is open and in the company's own name.` })) }).catch(() => {});
+          text: `We confirm that ${who.name} holds account ${account} with us${bk.bic ? `, SWIFT ${bk.bic}` : ""}. The account is open and in the company's own name.` })) })
+        .catch((e) => R.gap(`${who.name}: its company's details couldn't be given on its link: ${String(e.message ?? e).split("\n")[0]}`));
     }
     // Sila's reviewer verifies it: a run with the reviewer signed in does it, a hosted run has none (it says so)
     if (k.admin) {

@@ -131,6 +131,10 @@ describe("the release by a bank not on Sila", () => {
     COMMANDS.resolveReview(st, { org: "siam", person: "p-somchai" }, "RV-0415-COO");
     st.bankSets = [...(st.bankSets ?? []), { id: "BDS-TEST", shipment: FILE, to: s.bank!, docs: s.checklist.filter((i) => i.owner === "siam" && i.doc).map((i) => i.doc!), presentedAt: AT, by: "p-somchai" } as never];
     const planOf = () => { const v = viewFor(st, "kap"); return planFor(v.shipments.find((x) => x.id === FILE)!, meFor("kap", v), Date.parse(AT), EN as never); };
+    // the bank releases the originals it holds: still with the seller, there is nothing to release (matrix run, 7 December)
+    expect(canRecordBankRelease(st, file(), imp)).toBe(false);
+    expect(planOf().primary?.kind).not.toBe("bankRelease");
+    st.bankSets.find((x) => x.id === "BDS-TEST")!.originalsSent = { at: AT, by: "p-somchai", courier: "DHL", ref: "1234567890" };
     expect(planOf()).toMatchObject({ title: "Settle with Severny Kapital Bank to receive the documents", primary: { kind: "bankRelease" } });
     COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
     expect(planOf().title).not.toMatch(/Settle with|Waiting for the (originals|presentation)|examining/);

@@ -736,8 +736,14 @@ type OriginalsSet = Pick<BankSet, "to" | "received" | "acts" | "replacedBy" | "d
  * once, while it holds the documents (URC 522 Art. 12(a)). */
 export const canSendSetOriginals = (st: St, s: Shipment, a: Actor, set: OriginalsSet) =>
   bankingLive(s) && a.org === s.exporter && !!person(st, a)
-  && ((awaitingOriginals(set) && !setOriginalsSent(set) && (!onRegister(st, s) || certsToBank(st, s, set.docs ?? []).length > 0) && !(s.payment === "lc" && eucp(st, s))) || shortOwed(set)
-    || (paperOptional(st, s, set) && !setOriginalsSent(set)));
+  && (originalsOwedToBank(st, s, set) || shortOwed(set) || (paperOptional(st, s, set) && !setOriginalsSent(set)));
+/**
+ * A set at the importer's bank whose originals are still the seller's to send: the bank hasn't recorded them received,
+ * the seller hasn't recorded sending them, and they go on paper (not under an eUCP credit, whose presentation is the
+ * documents in Sila; on the eBL register, only the certificates an agency takes on paper).
+ */
+export const originalsOwedToBank = (st: Pick<State, "docs">, s: Shipment, set: OriginalsSet) =>
+  awaitingOriginals(set) && !setOriginalsSent(set) && (!onRegister(st, s) || certsToBank(st, s, set.docs ?? []).length > 0) && !(s.payment === "lc" && eucp(st, s));
 /**
  * Under an eUCP credit the documents in Sila are the presentation, and the bank examines them without waiting for paper.
  * A presentation may still be partly on paper (eUCP 2.1 Art. e5): the seller may send paper originals to the bank and
@@ -748,7 +754,7 @@ const paperOptional = (st: St, s: Shipment, set: OriginalsSet) => s.payment === 
   && !(actsOf(set) ?? []).some((k) => k.kind === "released" || k.kind === "returned");
 /** The file's bill is an eBL issued in Sila: it reaches the bank on the register, and that is the set received, but
  * for the certificates an agency takes only on paper, which still go by courier. */
-const onRegister = (st: St, s: Shipment) => eblOnFile(st, s);
+const onRegister = (st: Pick<State, "docs">, s: Shipment) => eblOnFile(st, s);
 /** The bank the set went to records its originals received, under its own reference, before it examines or presents them;
  * and the ones it advised missing or other than listed, once the seller sent them. */
 export const canReceiveOriginals = (st: St, s: Shipment, a: Actor, set: OriginalsSet) => bankingLive(s) && canActOnSet(st, a, set)
@@ -890,6 +896,10 @@ const bankReleaseDue = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets"
   if (s.billKind === "ebl" || !s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && docIn(i))) return false;
   const w = docsWithBank({ bankSets: st.bankSets ?? [] }, s);
   if (!w || w.bank !== s.bank || w.ended) return false;
+  // the bank releases the originals it holds: a set presented here whose originals are still with the seller holds
+  // nothing to release yet, on Sila or off it (matrix run, 7 December: the importer was led to record the issuing bank's
+  // release while the bank's page awaited the originals)
+  if ((st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank && originalsOwedToBank(st, s, x))) return false;
   // a set the bank has acted on is released only where its next act may be the release: refused under the credit and
   // not honoured, it is returned, never released (UCP 600 Art. 16; bank.ts nextActs; manual run E5 offered "Record its
   // release" once the importer had declined to waive)
