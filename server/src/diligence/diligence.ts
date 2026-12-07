@@ -8,7 +8,12 @@ import type { Config } from "../config";
 import { execute, systemCaller } from "../core/execute";
 import type { Change } from "../http/bus";
 import { changeOf } from "../http/refresh";
-import { get as httpGet, type Getter } from "../lib/get";
+import { get as httpGet, post as httpPost, type Getter, type Sender } from "../lib/get";
+import { EGRUL, egrulKey, egrulLookup } from "../registries/egrul";
+import { readRepresentatives } from "../registries/representatives";
+import { readsRussia } from "../ops/connections";
+import { nameWords } from "@core/legal-forms";
+import { HOME } from "@core/home";
 import { lookUpLei, type LeiRecord } from "../registries/gleif";
 import { checkVat, vatOf } from "../registries/vies";
 import { readBlob } from "../core/blobs";
@@ -34,7 +39,20 @@ const SYSTEM = systemCaller();
 type Log = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
 const b = (en: string, ru?: string) => ({ en, ru });
 
-export type DiligenceCtx = { everyDays: number; retryHours: number; src: Sources };
+/**
+ * Russia's registers (QA RF-07): the Unified State Register for every Russian party and the FCS register of customs
+ * representatives for a broker, read when the server can reach Russia's sites (it runs there, or reads through the
+ * gateway, `proxy`) and Sila's admin has them on (`on`); each party's read again `everyDays` apart.
+ */
+export type Russia = { on: () => Promise<boolean>; everyDays: number; post: Sender; proxy?: string; egrul: string; representatives: string };
+export type DiligenceCtx = { everyDays: number; retryHours: number; src: Sources; russia?: Russia };
+
+/** Russia's registers for the diligence, where the server can reach them; `on`: whether Sila's admin has them on now. */
+export function russiaFrom(config: Config, on: () => Promise<boolean>, post: Sender = httpPost): Russia | undefined {
+  if (!readsRussia(config)) return undefined;
+  return { on, everyDays: config.REGISTRIES_EVERY_DAYS, post, egrul: config.EGRUL_BASE, representatives: config.FTS_REPRESENTATIVES_URL,
+    ...(config.HOST_COUNTRY !== HOME.country && config.RU_PROXY ? { proxy: config.RU_PROXY } : {}) };
+}
 
 /**
  * A public source asked again when it stumbles (the network, a busy answer, its own error): twice more, after one and
@@ -62,7 +80,7 @@ type Party = { org: Org; people: { id: string; en: string; ru?: string }[]; pape
 // the LEI the company gave with its papers (a bank, on its licence), else the one its registry check rests on
 const leiOf = (o: Org) => o.ids?.lei ?? /^LEI\s+([A-Z0-9]{18}[0-9]{2})$/.exec(o.kyb?.checks.registry.ref?.trim() ?? "")?.[1];
 /** the checks' own version: a change to what they read or how makes every party due once */
-const CHECKS_VERSION = "7";
+const CHECKS_VERSION = "8";
 /** what a run is made on: when it changes, the party is checked again */
 const inputOf = (p: Party) => createHash("sha256").update(JSON.stringify([CHECKS_VERSION, p.org.name.en, p.org.email, p.org.country, leiOf(p.org) ?? "", p.people.map((x) => [x.en]).sort(),
   [...p.papers].sort(), p.org.kyb?.given?.at ?? "", p.org.ids ?? {}])).digest("hex").slice(0, 32);
@@ -84,9 +102,14 @@ async function partiesDue(pool: Pool, ctx: DiligenceCtx, only?: string): Promise
   const all = orgs.map((r) => ({ org: { ...r.data, id: r.id }, people: ((ps) => [...ps, ...signatory(r.data, ps)])(people.filter((p) => p.org === r.id).map((p) => ({ id: p.id, en: p.en ?? "", ...(p.ru ? { ru: p.ru } : {}) }))),
     papers: [...papers.filter((x) => x.org === r.id && x.doc).map((x) => x.doc), ...[r.data.kyb?.given?.extract, r.data.kyb?.given?.letter, ...(r.data.kyb?.accounts ?? []).map((x) => x.letter)].filter((x): x is string => !!x)] }));
   if (only) return all;
+  // a Russian party never read at its registers, or last checked longer ago than their interval, while they are read
+  // (no sooner than a retry apart, whatever happens to the run)
+  const ru = ctx.russia && (await ctx.russia.on()) ? ctx.russia : undefined;
+  const registersDue = (o: Org, at: string) => !!ru && o.country === HOME.country && hours(at) >= ctx.retryHours
+    && (!o.dd?.checks.some((x) => x.key === "egrul") || hours(at) >= ru.everyDays * 24);
   return all.filter((p) => {
     const run = runs.get(p.org.id);
-    return !run || run.input !== inputOf(p) || hours(run.at) >= ctx.everyDays * 24 || (!!run.failed && hours(run.at) >= ctx.retryHours);
+    return !run || run.input !== inputOf(p) || hours(run.at) >= ctx.everyDays * 24 || (!!run.failed && hours(run.at) >= ctx.retryHours) || registersDue(p.org, run.at);
   }).sort((x, y) => Number(runs.has(x.org.id)) - Number(runs.has(y.org.id)) || (runs.get(x.org.id)?.at ?? "").localeCompare(runs.get(y.org.id)?.at ?? ""));
 }
 
@@ -278,10 +301,91 @@ async function vatCheck(ctx: DiligenceCtx, p: Party): Promise<VatRead | undefine
   } catch { return undefined; }
 }
 
+const EGRUL_SRC = b("Unified State Register of Legal Entities (Federal Tax Service), egrul.nalog.ru", "ЕГРЮЛ (ФНС России), egrul.nalog.ru");
+const REPRESENTATIVES_SRC = b("Register of customs representatives (FCS), open data", "Реестр таможенных представителей (ФТС России), открытые данные");
+/** an ISO day as Russian practice writes it */
+const ruDay = (d?: string) => (d ? d.slice(0, 10).split("-").reverse().join(".") : "—");
+/** a name's own words, in any order: the same whatever its legal form, quotes and case */
+const ownWords = (s?: string) => nameWords(s ?? "").sort().join(" ");
+
+/**
+ * A Russian party at the Unified State Register, by the INN it gave (else the OGRN): the record's name, OGRN, INN, KPP,
+ * address and head, the day it was registered; struck off, under another name than the company's own in Russian, or
+ * under another OGRN than the one it gave, for Sila's reviewer. Never decides anything (QA RF-07).
+ */
+async function egrulCheck(ctx: DiligenceCtx, ru: Russia, p: Party): Promise<Omit<DdCheck, "review">> {
+  const at = new Date().toISOString(), o = p.org;
+  // (a Russian company's OGRN is its registration number, `cr`; a foreign supplier's, the number it gave)
+  const inn = egrulKey(o.ids?.customsCode), given = egrulKey(o.ids?.cr) ?? egrulKey(o.kyb?.given?.registryNo), key = inn ?? given;
+  if (!key) return { key: "egrul", state: "none", at, source: EGRUL_SRC, note: b("No INN or OGRN given", "ИНН или ОГРН не указаны") };
+  try {
+    const rows = await egrulLookup(ctx.src.get, ru.post, key, { base: ru.egrul, ...(ru.proxy ? { proxy: ru.proxy } : {}), pause: ctx.src.pause });
+    const r = rows.find((x) => x.inn === key || x.ogrn === key);
+    if (!r) return { key: "egrul", state: "found", at, source: EGRUL_SRC, mismatch: "absent", note: b(`The register holds no company or entrepreneur under ${key}`, `В реестре нет организации или индивидуального предпринимателя с номером ${key}`) };
+    const said = `${r.short ?? r.name}, ОГРН ${r.ogrn ?? "—"}, ИНН ${r.inn ?? "—"}${r.kpp ? `, КПП ${r.kpp}` : ""}`;
+    const base = { key: "egrul" as const, at, source: EGRUL_SRC, ...(r.ogrn ? { entry: r.ogrn } : {}), ...(r.registered ? { since: r.registered } : {}),
+      items: [{ label: said.slice(0, 300), ...(r.address || r.head ? { detail: [r.address, r.head].filter(Boolean).join("; ").slice(0, 500) } : {}), url: `${EGRUL}/` }] };
+    if (r.struckOff) return { ...base, state: "found", mismatch: "ended", ended: r.struckOff, note: b(`${said}: struck off on ${r.struckOff}`, `${said}: прекратила деятельность ${ruDay(r.struckOff)}`) };
+    // the name: the register's (full or short) against the company's own in Russian, whatever the legal form and quotes
+    const ours = ownWords(o.name.ru);
+    const otherName = /\p{Script=Cyrillic}/u.test(o.name.ru ?? "") && !!ours && ours !== ownWords(r.name) && ours !== ownWords(r.short);
+    // an OGRN given beside the INN that isn't the record's
+    const otherNumber = !!inn && !!given && given !== inn && given !== r.ogrn;
+    if (otherName) return { ...base, state: "found", mismatch: "other-name", note: b(`${said}: the register's name isn't ${o.name.ru}`, `${said}: в реестре наименование не «${o.name.ru}»`) };
+    if (otherNumber) return { ...base, state: "found", mismatch: "other-number", note: b(`${said}: the OGRN given is ${given}`, `${said}: указан ОГРН ${given}`) };
+    return { ...base, state: "clear", note: b(`${said}; registered ${r.registered ?? "—"}`, `${said}; дата регистрации ${ruDay(r.registered)}`) };
+  } catch (e) { return failed("egrul", EGRUL_SRC, e); }
+}
+
+/**
+ * A broker at the FCS register of customs representatives, by its INN (and the number it gave): its entry, since when,
+ * as of the day of the register's file; out of the register, under another number, or its number another company's,
+ * for Sila's reviewer (QA RF-07).
+ */
+async function representativeCheck(ctx: DiligenceCtx, ru: Russia, p: Party): Promise<Omit<DdCheck, "review">> {
+  const at = new Date().toISOString(), o = p.org;
+  const inn = (o.ids?.customsCode ?? "").replace(/\D/g, ""), given = (o.ids?.brokerLicence ?? "").trim();
+  if (!inn && !given) return { key: "representative", state: "none", at, source: REPRESENTATIVES_SRC, note: b("No INN or register number given", "ИНН или номер в реестре не указаны") };
+  try {
+    const reg = await readRepresentatives(ctx.src.get, { base: ru.representatives, ...(ru.proxy ? { proxy: ru.proxy } : {}) });
+    // (an entry's number, whatever its leading zeros and the reissue suffix older certificates carried: 0384/00 is 384)
+    const no = (x: string) => (x.split("/")[0] ?? "").replace(/\D/g, "").replace(/^0+/, "");
+    const same = (x: string, y: string) => !!no(x) && no(x) === no(y);
+    const today = new Date().toISOString().slice(0, 10), live = (r: { ended?: string }) => !r.ended || r.ended > today;
+    const base = { key: "representative" as const, at, source: REPRESENTATIVES_SRC, asOf: reg.asOf };
+    const item = (r: (typeof reg.rows)[number]) => ({ label: `№ ${r.entry}: ${r.name}`.slice(0, 300), detail: [r.inn && `ИНН ${r.inn}`, r.since && `с ${ruDay(r.since)}`, r.ended && `по ${ruDay(r.ended)}`].filter(Boolean).join(", "),
+      url: `https://customs.gov.ru/registers/customs-representatives?number=${encodeURIComponent(r.entry)}` });
+    // (a file without INNs is matched by the number given)
+    const byInn = !!inn && reg.rows.some((r) => r.inn);
+    const mine = byInn ? reg.rows.filter((r) => r.inn === inn) : given ? reg.rows.filter((r) => same(r.entry, given)) : [];
+    if (mine.length) {
+      const r = mine.find(live) ?? [...mine].sort((x, y) => (y.ended ?? "").localeCompare(x.ended ?? ""))[0];
+      const facts = { entry: r.entry, ...(r.since ? { since: r.since } : {}), items: [item(r)] };
+      if (!live(r)) return { ...base, ...facts, state: "found", mismatch: "ended", ended: r.ended!, note: b(`No. ${r.entry}: out of the register since ${r.ended}, as of ${reg.asOf}`, `№ ${r.entry}: исключен из реестра с ${ruDay(r.ended)}, по состоянию на ${ruDay(reg.asOf)}`) };
+      if (given && !same(given, r.entry)) return { ...base, ...facts, state: "found", mismatch: "other-number", note: b(`The register holds it under no. ${r.entry}; it gave ${given}, as of ${reg.asOf}`, `В реестре значится под № ${r.entry}; указан № ${given}, по состоянию на ${ruDay(reg.asOf)}`) };
+      return { ...base, ...facts, state: "clear", note: b(`No. ${r.entry} in the register since ${r.since ?? "—"}, as of ${reg.asOf}`, `№ ${r.entry} в реестре с ${ruDay(r.since)}, по состоянию на ${ruDay(reg.asOf)}`) };
+    }
+    const theirs = byInn && given ? reg.rows.filter((r) => same(r.entry, given)) : [];
+    if (theirs.length) return { ...base, state: "found", mismatch: "other-name", entry: theirs[0].entry, items: [item(theirs[0])], note: b(`No. ${given} in the register is ${theirs[0].name}'s, as of ${reg.asOf}`, `№ ${given} в реестре принадлежит ${theirs[0].name}, по состоянию на ${ruDay(reg.asOf)}`) };
+    return { ...base, state: "found", mismatch: "absent", note: b(`The register holds no entry under ${[inn && `INN ${inn}`, given && `no. ${given}`].filter(Boolean).join(" or ")}, as of ${reg.asOf}`, `В реестре нет записи ${[inn && `с ИНН ${inn}`, given && `под № ${given}`].filter(Boolean).join(" или ")}, по состоянию на ${ruDay(reg.asOf)}`) };
+  } catch (e) { return failed("representative", REPRESENTATIVES_SRC, e); }
+}
+
+/**
+ * Russia's registers on a Russian party, where Sila reads them now; where it doesn't, what they found last stays as it
+ * was (dated), so switching them off never wipes a finding.
+ */
+async function russianChecks(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "review">[]> {
+  if (p.org.country !== HOME.country) return [];
+  const ru = ctx.russia && (await ctx.russia.on()) ? ctx.russia : undefined;
+  if (!ru) return (p.org.dd?.checks ?? []).filter((c) => c.key === "egrul" || c.key === "representative").map(({ review: _, ...c }) => c);
+  return Promise.all([egrulCheck(ctx, ru, p), ...(p.org.kind === "broker" ? [representativeCheck(ctx, ru, p)] : [])]);
+}
+
 /** Every check on one party, then what they found through the rules. */
 async function checkParty(pool: Pool, ctx: DiligenceCtx, p: Party, publish?: (c: Change) => void) {
   // every source at once; the ownership follows the registry record
-  const [pep, [reg, own], dom, papers, vat, extract, letter, accounts] = await Promise.all([
+  const [pep, [reg, own], dom, papers, vat, extract, letter, accounts, russian] = await Promise.all([
     pepCheck(ctx, p),
     registryCheck(ctx, p).then(async (r) => [r, await ownershipCheck(ctx, pool, r.record)] as const),
     domainCheck(ctx, p),
@@ -290,13 +394,15 @@ async function checkParty(pool: Pool, ctx: DiligenceCtx, p: Party, publish?: (c:
     readExtract(pool, p.org).catch(() => undefined),
     readLetter(pool, p.org).catch(() => undefined),
     readAccountLetters(pool, p.org).catch(() => []),
+    russianChecks(ctx, p),
   ]);
-  const checks = [pep, reg.check, own, dom, papers];
+  const checks = [pep, reg.check, own, dom, papers, ...russian];
   const r: Diligenced = { checks, ...(extract ? { extract } : {}), ...(letter ? { letter } : {}), ...(vat ? { vat } : {}), ...(accounts.length ? { accounts } : {}) };
   const key = `dd:${p.org.id}:${createHash("sha256").update(JSON.stringify([checks.map(({ at: _, ...c }) => c), extract ?? null, letter ?? null, vat ?? null, accounts])).digest("hex").slice(0, 16)}`;
   const out = await execute(pool, SYSTEM, "diligenced", [p.org.id, r], key);
   if (out.changed) publish?.({ ...changeOf(out), orgs: [...out.orgs, OPERATOR] });
-  const bad = checks.filter((c) => c.state === "failed").map((c) => c.key);
+  const fresh = (c: Omit<DdCheck, "review">) => Date.now() - Date.parse(c.at) < 3_600_000;
+  const bad = checks.filter((c) => c.state === "failed" && fresh(c)).map((c) => c.key);
   await pool.query(`insert into diligence_runs (org, input, at, failed) values ($1, $2, now(), $3)
     on conflict (org) do update set input = $2, at = now(), failed = $3`, [p.org.id, inputOf(p), bad.length ? bad.join(",") : null]);
   return bad;

@@ -129,6 +129,9 @@ const Schema = z.object({
    * from Russia or through RU_PROXY: on by default once one of those is set; Sila's admin switches it either way */
   REGISTRIES: z.enum(["off", "on"]).optional(),
   REGISTRIES_EVERY_DAYS: z.coerce.number().min(1).max(90).default(7),
+  /** where the Unified State Register's search and the FCS register of customs representatives' open data are read (QA RF-07) */
+  EGRUL_BASE: z.string().url().default("https://egrul.nalog.ru"),
+  FTS_REPRESENTATIVES_URL: z.string().url().default("https://customs.gov.ru/opendata/7730176610-reesrtampredst"),
   /** GLEIF's API (the due diligence's look-up), or a stand-in in tests */
   GLEIF_BASE: z.string().url().default("https://api.gleif.org/api/v1"),
   /** the EU's VAT register (VIES), the European Commission's REST service */

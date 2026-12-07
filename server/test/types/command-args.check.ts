@@ -33,7 +33,7 @@ type Internal =
   // Sila's admin adds a person by name, e-mail, title and post; their rights are set by the company (setAccess)
   | `addPersonAt[1].${"licence" | "admin"}`
   // the server sends the due-diligence result to the rules itself (diligence.ts), not through the command endpoint
-  | `diligenced[1].${"checks[].items[].doc" | "checks[].scans" | "accounts"}`
+  | `diligenced[1].${"checks[].items[].doc" | "accounts"}`
   // the rules page adds a rule by its mode, origin or goods; a rule's trigger and its being off come from the catalog
   | `addRule[0].when.trigger.${"always" | "agency" | "hs" | "prohibited" | "decree" | "listed" | "origin" | "preference" | "fta" | "ftaOption" | "national" | "antiDumping" | "country" | "dispatched" | "through" | "from" | "mode" | "firstImport" | "purpose" | "branded" | "all" | "any" | "not"}`
   | "addRule[0].offByAdmin"

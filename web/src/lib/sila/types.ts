@@ -142,7 +142,7 @@ export type KybGiven = { at: string; extract?: string; letter?: string; registry
  * politically exposed people among those who act for it, its record at the Global LEI register, who owns it, adverse
  * media, and its contact domain. Country risk and the bank account are read from what Sila already holds.
  */
-export type DdKey = "pep" | "registry" | "ownership" | "media" | "domain" | "papers";
+export type DdKey = "pep" | "registry" | "ownership" | "media" | "domain" | "papers" | "egrul" | "representative";
 /**
  * What the papers check found on one paper, from the files Sila holds: a file Sila made itself, not one the issuer
  * issued (`made`); a file another company gave Sila first (`copied`); a registry extract issued more than six months
@@ -172,6 +172,12 @@ export type DdCheck = {
   /** papers: the papers (their documents' ids) whose number is printed in the file's own text, as Sila read it; and
    * those that carry no text to read (a scan or a photo) */
   read?: string[]; scans?: string[];
+  /** egrul and representative (Russia's registers, QA RF-07): the party's number there (its OGRN; its entry in the
+   * register of customs representatives), since when, the day it was struck off or left the register, the day the
+   * register's file is as of; and what doesn't fit: no record under the number given (`absent`), struck off or out of the
+   * register (`ended`), the record under another name or company (`other-name`), the entry under another number than
+   * the one given (`other-number`) */
+  entry?: string; since?: string; ended?: string; asOf?: string; mismatch?: "absent" | "ended" | "other-name" | "other-number";
   /** Sila's reviewer on what was found: relevant (the same person, a real concern) or not */
   review?: { relevant: boolean; by: string; at: string; note: string };
 };

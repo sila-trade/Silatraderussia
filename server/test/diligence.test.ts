@@ -4,9 +4,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { FastifyInstance } from "fastify";
 import type { Pool } from "pg";
 import { resetEnv, setEnv } from "@core/env";
-import { accountProblem, countryRisk, fatfLists, iban, registryProblem, riskOf } from "@core/diligence";
+import { accountProblem, countryRisk, fatfLists, iban, registryProblem, riskOf, verdict } from "@core/diligence";
 import { handChecks, reviewOf, reviewSummary } from "@core/review";
-import type { Org, State, Verification } from "@core/types";
+import type { DdCheck, Org, State, Verification } from "@core/types";
 import { Bus, type Change } from "../src/http/bus";
 import { buildApp } from "../src/app";
 import { storeBlob } from "../src/core/blobs";
@@ -20,7 +20,7 @@ import { importTariff } from "../src/reference/tariff";
 import { refreshLists, screenAgainst, screenDue, screeningFrom } from "../src/screening/screening";
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { nameMatch, words } from "../src/screening/match";
-import type { Getter } from "../src/lib/get";
+import type { Getter, Sender } from "../src/lib/get";
 import { allKcUsers, deleteKcUser } from "../src/auth/kc-admin";
 import { browsers } from "./browser";
 import { freshDb, lastSignCode } from "./db";
@@ -39,6 +39,13 @@ const quiet = { info: () => {}, warn: () => {} };
 // the jobs tell the app what they changed, as main.ts wires them
 const bus = new Bus(), heard = (c: Change) => bus.publish(c);
 const asked: string[] = [];
+/** Russia's registers as stand-ins (QA RF-07): the Unified State Register's record for ВЭД Партнер, by its OGRN; the FCS
+ * register of customs representatives, its passport and its newest file */
+const VED_ROW = { k: "ul", n: "ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ \"ВЭД ПАРТНЕР\"", c: "ООО \"ВЭД ПАРТНЕР\"", i: "7801234567", o: "1147847268117", p: "780101001", a: "199106, ГОРОД САНКТ-ПЕТЕРБУРГ", g: "ГЕНЕРАЛЬНЫЙ ДИРЕКТОР: Орлов Павел Сергеевич", r: "14.05.2014", e: "" };
+const PASSPORT = "property,title,value\nsource,Гиперссылка (URL) на набор,data-20261128T0000-structure-20191220T0928.csv\n";
+const REPRESENTATIVES = "\"Номер регистрации\";\"Наименование организации / филиала\";\"Дата начала деятельности\";\"Дата окончания деятельности\";\"ИНН\";\"КПП\"\n"
+  + "\"384\";\"ООО \"\"ВЭД ПАРТНЕР\"\"\";\"14.05.2014\";\"\";\"7801234567\";\"780101001\"\n"
+  + "\"217\";\"ООО \"\"ДЕКЛАРАНТ СЕРВИС\"\"\";\"02.02.2016\";\"01.03.2025\";\"7802345678\";\"780201001\"\n";
 /** each source as a stand-in, answering as the real one did */
 let registerDown = false;
 const sources: Getter = async (url) => {
@@ -80,6 +87,8 @@ const sources: Getter = async (url) => {
   // the DNS over HTTPS: every domain is there but the one made up for the test
   // (and its mail servers: inboxly.com's mail goes to a throwaway mail service's)
   if (u.host === "dns.test" && u.searchParams.get("type") === "MX") return ok(/inboxly/.test(u.searchParams.get("name") ?? "") ? '{"Status":0,"Answer":[{"name":"inboxly.com.","type":15,"data":"10 in.mail.tm."}]}' : '{"Status":0}', "application/dns-json");
+  if (u.host === "egrul.test") return ok(JSON.stringify({ rows: u.pathname.endsWith("/T1147847268117") ? [VED_ROW] : [] }));
+  if (u.host === "customs.test") return ok(u.pathname.endsWith("/meta.csv") ? PASSPORT : REPRESENTATIVES, "text/csv");
   if (u.host === "dns.test") return ok(/ghost/.test(u.searchParams.get("name") ?? "") ? '{"Status":3}' : '{"Status":0}', "application/dns-json");
   throw new Error(`no stand-in for ${url}`);
 };
@@ -160,6 +169,16 @@ describe("the rules", () => {
     expect(countryRiskCheck(lists, at(10), true, day(14))).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/The daily read has failed for three days/) } });
     expect(countryRiskCheck(lists, undefined, true, day(10), 60).ok).toBe(true);
     expect(countryRiskCheck(lists, undefined, true, day(10), 7200)).toMatchObject({ ok: false, detail: { en: expect.stringMatching(/not read yet$/) } });
+  });
+  it("Russia's registers: a Russian company the Unified State Register doesn't hold or holds struck off, and a broker out of the register of customs representatives, weigh high, each a reason it can't be so as given; another name or number needs a look; a finding the reviewer dismissed no longer counts (QA RF-07)", () => {
+    const at = "2026-12-01T00:00:00.000Z", source = { en: "a register" }, note = { en: "what it holds" };
+    const ru = (checks: DdCheck[]) => ({ id: "ru1", kind: "broker", country: "RU", email: "desk@vedpartner.ru", name: { en: "VED Partner LLC", ru: "ООО «ВЭД Партнер»" }, dd: { at, checks } }) as Org;
+    const on = (o: Org) => riskOf(o)!.factors.map((f) => `${f.risk}:${f.on}`);
+    const out = ru([{ key: "egrul", state: "found", at, source, note, mismatch: "ended", ended: "2025-03-01" }, { key: "representative", state: "found", at, source, note, mismatch: "absent" }]);
+    expect(on(out)).toEqual(["high:egrul", "high:representative"]);
+    expect(verdict(out).fail.map((x) => x.en)).toEqual([expect.stringMatching(/^Struck off the Unified State Register on \S/), "The FCS register of customs representatives doesn't hold it"]);
+    expect(on(ru([{ key: "egrul", state: "found", at, source, note, mismatch: "other-name" }, { key: "representative", state: "found", at, source, note, mismatch: "other-number" }]))).toEqual(["medium:egrul", "medium:representative"]);
+    expect(on(ru([{ key: "egrul", state: "clear", at, source, note }, { key: "representative", state: "found", at, source, note, mismatch: "absent", review: { relevant: false, by: "a.grigorieva", at, note: "Joined the register this week" } }]))).toEqual([]);
   });
   it("a party with nothing against it is low risk; a government body isn't checked", () => {
     const o = { id: "x", kind: "trading", country: "DE", email: "a@b.de", name: { en: "X" } } as Org;
@@ -242,6 +261,31 @@ describe("every party that comes into play", () => {
     await pool.query("update diligence_runs set at = now() - interval '2 hours' where org = $1", [org]);
     expect((await diligenceDue(pool, ctx, quiet, heard, 50)).checked).toEqual([org]);
     expect((await admin.state()).orgs[org].dd!.checks.find((x) => x.key === "registry")?.state).toBe("none");
+  });
+
+  it("a Russian party at Russia's registers, through the gateway: its Unified State Register record and a broker's entry in the register of customs representatives, each dated; out of the register weighs high; switched off, what they found stays (QA RF-07)", async () => {
+    const via: string[] = [];
+    const post: Sender = async (url, body, _h, opts) => { via.push(`${new URL(url).host} ${new URLSearchParams(body).get("query")} via ${opts?.proxy}`); return { status: 200, body: Buffer.from(JSON.stringify({ t: `T${new URLSearchParams(body).get("query")}` })), type: "application/json", url }; };
+    let on = true;
+    ctx.russia = { on: async () => on, everyDays: 7, post, proxy: "http://gw.test:3128", egrul: "https://egrul.test", representatives: "https://customs.test/od" };
+    try {
+      for (const id of ["tpartner", "deklarant"]) await diligenceDue(pool, ctx, quiet, heard, 1, id);
+      const st = await admin.state(), of = (id: string) => Object.fromEntries(st.orgs[id].dd!.checks.map((c) => [c.key, c]));
+      // ВЭД Партнер by its OGRN: the record under its own name, registered in 2014; its entry 0384/00 is the register's no. 384
+      expect(of("tpartner").egrul).toMatchObject({ state: "clear", entry: "1147847268117", since: "2014-05-14", note: { ru: "ООО \"ВЭД ПАРТНЕР\", ОГРН 1147847268117, ИНН 7801234567, КПП 780101001; дата регистрации 14.05.2014" } });
+      expect(of("tpartner").representative).toMatchObject({ state: "clear", entry: "384", since: "2014-05-14", asOf: "2026-11-28", note: { ru: "№ 384 в реестре с 14.05.2014, по состоянию на 28.11.2026" } });
+      // Декларант Сервис gave no INN or OGRN, and left the register in March 2025: for Sila's reviewer, weighing high
+      expect(of("deklarant").egrul).toMatchObject({ state: "none" });
+      expect(of("deklarant").representative).toMatchObject({ state: "found", mismatch: "ended", entry: "217", ended: "2025-03-01" });
+      expect(riskOf(st.orgs.deklarant)!.factors.map((f) => `${f.risk}:${f.on}`)).toContain("high:representative");
+      expect(via).toEqual(["egrul.test 1147847268117 via http://gw.test:3128"]);
+      // switched off by Sila's admin: the next check keeps what the registers found, as of the day they were read
+      on = false;
+      const was = of("deklarant").representative.at;
+      await diligenceDue(pool, ctx, quiet, heard, 1, "deklarant");
+      expect((await admin.state()).orgs.deklarant.dd!.checks.find((c) => c.key === "representative")).toMatchObject({ mismatch: "ended", at: was });
+      expect(via).toHaveLength(1);
+    } finally { delete ctx.russia; }
   });
 
   it("customs and the agencies are never checked; every trading, broking, carrying and banking party is", async () => {

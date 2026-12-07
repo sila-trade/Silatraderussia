@@ -2677,6 +2677,10 @@ export const MESSAGES = {
   "diligence.riskOf.2": { en: "On {on} (US export controls), confirmed by Sila's reviewer", ru: "В списке {on} (экспортный контроль США), подтверждено специалистом Sila", p: { on: "text" }, moved: true },
   "diligence.riskOf.3": { en: "The IBAN {iban} fails its check digits", ru: "IBAN {iban} не проходит проверку контрольных цифр", p: { iban: "code" }, moved: true },
   "diligence.riskOf.4": { en: "The bank account is in {country}, not where the company is", ru: "Страна банковского счета — {country}, а не страна компании", p: { country: "text" }, moved: true },
+  "diligence.egrul.ended": { en: "Struck off the Unified State Register on {date}", ru: "Прекратила деятельность по данным ЕГРЮЛ {date}", p: { date: "date" } },
+  "ops.registry.read": { en: "{source}: read at each party's check", ru: "{source}: читается при каждой проверке контрагента", p: { source: "text" } },
+  "ops.registry.failing": { en: "{source}: couldn't be read at the last check of some parties; Sila tries again", ru: "{source}: не удалось прочитать при последней проверке части контрагентов; Sila попробует снова", p: { source: "text" } },
+  "diligence.representative.ended": { en: "Out of the register of customs representatives since {date}", ru: "Исключен из реестра таможенных представителей с {date}", p: { date: "date" } },
 
   // ---------------------------------------------------------------- watch-words.ts, as it says each
   "watch.moreAtSourceWords.1": { en: "and {n} more at the source", ru: "и еще {n} в источнике", p: { n: "code" } },

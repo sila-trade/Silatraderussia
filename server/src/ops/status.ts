@@ -3,7 +3,7 @@ import type { Config } from "../config";
 import { rulesDrift } from "../reference/rules";
 import { SOURCES } from "../regulation/sources";
 import { waitingForRussia } from "../regulation/watch";
-import { fatfLists } from "../../../web/src/lib/sila/diligence";
+import { DD_NAME as REGISTER, fatfLists } from "../../../web/src/lib/sila/diligence";
 import { latestCountryRisk } from "../reference/country-risk";
 import { benchmarksWaiting } from "../reference/comtrade";
 
@@ -147,6 +147,12 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
       detail: detail(join("semi", msg("ops.dd.checked", { checked: n(d.checked), parties: n(d.parties) }), msg("ops.dd.lastRun", { ago: mins(ago(d.last)) }),
         missing > 0 && msg("ops.dd.first", { n: n(missing) }), d.late > 0 && msg("ops.dd.late", { n: n(d.late) }),
         (d.failing ?? []).length > 0 && msg("ops.dd.failing", { sources: { list: d.failing!.map((f) => ({ code: f })), join: "bare" } }))) });
+  }
+  // Russia's registers (QA RF-07): read at each party's check while they are on; one that couldn't be read last time
+  if (jobs.registriesDays && jobs.diligenceDays) {
+    const failing = new Set((await pool.query<{ f: string }>("select distinct unnest(string_to_array(failed, ',')) as f from diligence_runs where failed is not null")).rows.map((r) => r.f));
+    for (const [name, key, source] of [["registry:egrul", "egrul", REGISTER.egrul], ["registry:fts-representatives", "representative", REGISTER.representative]] as const)
+      checks.push({ name, ok: !failing.has(key), detail: detail(msg(failing.has(key) ? "ops.registry.failing" : "ops.registry.read", { source: { text: source } })) });
   }
   // verification: what waits for a reviewer, as the reviewer's list holds it (policy.ts reviewQueue): complete
   // applications only. One still being completed is the company's to finish, however old, and a company Sila removed

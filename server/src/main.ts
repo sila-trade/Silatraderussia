@@ -26,8 +26,8 @@ import { chainFrom, chainRound, recordRound, recordsFrom } from "./chain/chain";
 import { buildBatch } from "./ledger/batch";
 import { ensureGenesis } from "./ledger/genesis";
 import { checkSources, regulationFrom, waitingFor, watchingEvery } from "./regulation/watch";
-import { jobOn, jobsNow } from "./ops/connections";
-import { diligenceDue, diligenceFrom } from "./diligence/diligence";
+import { jobByDefault, jobOn, jobsNow } from "./ops/connections";
+import { diligenceDue, diligenceFrom, russiaFrom } from "./diligence/diligence";
 import { execute, systemCaller } from "./core/execute";
 import { endedSignIns } from "./core/hooks";
 import { makeBriefs } from "./ops/briefs";
@@ -95,6 +95,9 @@ const screening = screeningFrom(config);
 const diligence = diligenceFrom(config);
 // (the job's own, built whether or not it runs: Sila's admin switches it, DILIGENCE is where it starts)
 const diligenceJob = diligence ?? diligenceFrom({ ...config, DILIGENCE: "on" })!;
+// Russia's registers ride on the party checks, while Sila's admin has them on (QA RF-07)
+const russia = russiaFrom(config, () => jobOn(pool, "registries", jobByDefault(config, "registries")));
+if (russia) diligenceJob.russia = russia;
 const app = await buildApp(config, pool, bus, dcsa, reader, screening, undefined, diligence);
 const log = app.log;
 // rest while nobody uses Sila, so a database that sleeps when idle can (ops/idle.ts)

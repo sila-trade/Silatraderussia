@@ -26,6 +26,8 @@ export const DD_NAME: Record<DdKey, Bi> = {
   media: b("Adverse media", "Негативные публикации"),
   domain: b("E-mail address", "Адрес электронной почты"),
   papers: b("Company papers", "Документы компании"),
+  egrul: b("Unified State Register of Legal Entities", "ЕГРЮЛ"),
+  representative: b("Register of customs representatives", "Реестр таможенных представителей"),
 };
 
 /**
@@ -273,6 +275,7 @@ export const RULES: { refuse: Bi[]; confirm: Bi[]; review: Bi[] } = {
     b("A registration number not in its register's form (Saudi Arabia, China, the UK), or not on the registry extract given", "Регистрационный номер не в формате реестра (Саудовская Аравия, Китай, Великобритания) или отсутствующий в представленной выписке из реестра"),
     b("An account number that fails its check digits, is SWIFT's example IBAN, or isn't on the bank's letter; a SWIFT code in another country than the IBAN", "Номер счета, не проходящий проверку контрольных цифр, являющийся примером IBAN от SWIFT или отсутствующий в письме банка; код SWIFT в другой стране, чем IBAN"),
     b("A bank account in a country under a comprehensive embargo", "Банковский счет в стране под всеобъемлющим эмбарго"),
+    b("A Russian company the Unified State Register doesn't hold under the INN or OGRN it gave, or holds as struck off; a broker the FCS register of customs representatives doesn't hold, or holds as out of it", "Российская компания, которой нет в ЕГРЮЛ под указанными ИНН или ОГРН или которая прекратила деятельность; брокер, которого нет в реестре таможенных представителей ФТС России или который из него исключен"),
     b("A possible match on the UN, EU, UK or US SDN sanctions lists, or a politically exposed person acting for it", "Возможное совпадение с санкционными списками ООН, ЕС, Великобритании или списком SDN США либо публичное должностное лицо, действующее от ее имени"),
   ],
   confirm: [
@@ -287,6 +290,7 @@ export const RULES: { refuse: Bi[]; confirm: Bi[]; review: Bi[] } = {
     b("An LEI record under the registration number given but another name, or under its name but another number", "Запись LEI под указанным регистрационным номером, но с другим наименованием, или под ее наименованием, но с другим номером"),
     b("A match on a US export-control or investment list (Entity List, CMIC list): it doesn't bar importing into Russia", "Совпадение со списком экспортного контроля или инвестиционных ограничений США (Entity List, список CMIC): оно не запрещает ввоз в Россию"),
     b("A country on FATF's lists", "Страна из списков ФАТФ"),
+    b("The Unified State Register holds another name under the INN or OGRN given; the register of customs representatives holds the broker under another number", "В ЕГРЮЛ под указанными ИНН или ОГРН значится другое наименование; в реестре таможенных представителей брокер значится под другим номером"),
     b("A registry extract older than six months; a signatory the extract doesn't name; no bank letter", "Выписка из реестра старше шести месяцев; подписант, не названный в выписке; нет письма банка"),
   ],
 };
@@ -306,6 +310,7 @@ export function verdict(o?: Org): { fail: Bi[]; review: Bi[] } {
   const given = givenProblems(o);
   if (given.registry) fail.push(given.registry);
   if (given.bank) fail.push(given.bank);
+  for (const k of ["egrul", "representative"] as const) { const c = check(o, k), x = c && russianRegister(c); if (x?.risk === "high") fail.push(x.text); }
   if (alertsOf(o).some((a) => a.kind === "sanctions" && a.state === "confirmed" && !usListsOnly(a))) fail.push(b("A sanctions match Sila's reviewer confirmed", "Совпадение с санкционным списком, подтвержденное проверяющим Sila"));
   const said = new Set(fail.map((x) => x.en));
   for (const x of riskOf(o)?.factors ?? []) if (!said.has(x.text.en)) { said.add(x.text.en); review.push(x.text); }
@@ -326,6 +331,27 @@ export function givenProblems(o: Org): { registry?: Bi; bank?: Bi } {
     ? renderBi(msg("diligence.givenProblems.1", { country: { text: countryName(at.country) }, embargo: { text: RISK_TEXT.embargo } })) : undefined;
   const bank = acct ?? at?.problem ?? embargo;
   return { ...(registry ? { registry } : {}), ...(bank ? { bank } : {}) };
+}
+
+/**
+ * What Russia's registers found against a party, by fixed rules on what each holds (QA RF-07): no record under the
+ * number given, or struck off or out of the register, weighs high; another name, or another number, needs a look. A
+ * finding the reviewer found not relevant no longer counts.
+ */
+function russianRegister(c: DdCheck): { risk: "medium" | "high"; text: Bi } | undefined {
+  if (c.state !== "found" || dismissed(c) || !c.mismatch) return undefined;
+  if (c.key === "egrul") switch (c.mismatch) {
+    case "absent": return { risk: "high", text: b("The Unified State Register holds no company under the INN or OGRN it gave", "В ЕГРЮЛ нет организации с указанными ИНН или ОГРН") };
+    case "ended": return { risk: "high", text: renderBi(msg("diligence.egrul.ended", { date: { date: c.ended } })) };
+    case "other-name": return { risk: "medium", text: b("The Unified State Register holds another name under the INN or OGRN it gave", "В ЕГРЮЛ под указанными ИНН или ОГРН значится другое наименование") };
+    default: return { risk: "medium", text: b("The Unified State Register holds another OGRN under the INN it gave", "В ЕГРЮЛ под указанным ИНН значится другой ОГРН") };
+  }
+  switch (c.mismatch) {
+    case "absent": return { risk: "high", text: b("The FCS register of customs representatives doesn't hold it", "Нет в реестре таможенных представителей ФТС России") };
+    case "ended": return { risk: "high", text: renderBi(msg("diligence.representative.ended", { date: { date: c.ended } })) };
+    case "other-name": return { risk: "high", text: b("The register of customs representatives holds the number it gave under another company", "Указанный номер в реестре таможенных представителей принадлежит другой организации") };
+    default: return { risk: "medium", text: b("The register of customs representatives holds it under another number than the one it gave", "В реестре таможенных представителей значится под другим номером, чем указан") };
+  }
 }
 
 /** What an LEI record that isn't kept up says: the company no longer active, its LEI lapsed (not renewed) or retired. */
@@ -393,6 +419,9 @@ export function riskOf(o?: Org): { risk: Risk; level: DdLevel; factors: Factor[]
     f.push({ risk: "medium", on: "registry", text: leiState(reg.entity, reg.registration) });
   // a record under the number it gave but another name, or under its name but another number
   else if (open(reg) || relevant(reg)) f.push({ risk: "medium", on: "registry", text: b("Its LEI record doesn't match the name or registration number it gave", "Ее запись LEI не совпадает с указанными наименованием или регистрационным номером") });
+  // Russia's registers: a Russian company the Unified State Register doesn't hold, or holds as struck off or under
+  // another name; a broker out of the register of customs representatives, or under another number
+  for (const k of ["egrul", "representative"] as const) { const c = check(o, k), x = c && russianRegister(c); if (x) f.push({ on: k, ...x }); }
   // ownership: a parent on a list, or in a high-risk country
   const own = check(o, "ownership");
   if (open(own)) f.push({ risk: "high", on: "ownership", text: b("A parent company may be on a sanctions list, not yet reviewed", "Материнская компания может быть в санкционном списке, еще не рассмотрено") });
