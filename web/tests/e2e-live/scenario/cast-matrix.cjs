@@ -53,10 +53,10 @@ const TECH = {
     { desc: "Split air conditioner, 18,000 BTU, R32, inverter", hs: "8415109000", qty: 200, unit: "set", price: 4880, origin: "CN", model: "HX-AC-18R32", packages: 400, net: 7600, gross: 8800 },
   ],
   collection: { bank: C.BANKS.cbr, tenorDays: 90, da: true },
-  certs: { conformity: "EAEU RU C-CN.AB12.B.04411/26" },
+  certs: { conformity: "04411" },
   // what the documents get wrong, as printed and typed: the laptops' line amount (500 × 31 120 ₽ is 15 560 000 ₽, the
-  // invoice says 14 760 000 ₽), the packing list's package count against the bill (520 against 500), the certificate of
-  // conformity lapsed before shipment, and the air conditioners declared at 4 880 ₽ a set
+  // invoice says 14 760 000 ₽), the packing list's package count against the bill (520 against 500), the conformity
+  // document lapsed before shipment, and the air conditioners declared at 4 880 ₽ a set
   defects: { lineValue: 14760000, plPackages: [120, 400], conformityValidDays: -20 },
 };
 
@@ -145,7 +145,7 @@ const FRIDGES = {
   pol: "Izmir (Alsancak)", place: "Izmir", vessel: "ASCL AEGEAN", voyage: "26E14", container: "ASCU4471105", seal: "TR5520871",
   lines: [{ desc: "Refrigerator, two doors, 450 L, R600a, A++", hs: "8418211000", qty: 220, unit: "pcs", price: 21440, origin: "TR", model: "EBE-NF450", packages: 220, net: 14300, gross: 15620 }],
   lc: { ref: "GB-ILC-26-007455", bank: C.BANKS.gorizont, latestDays: 14, expiryDays: 45 },
-  certs: { conformity: "EAEU RU C-TR.AB12.B.20418/26", ins: "ANA-MC-26-55120" },
+  certs: { conformity: "20418", ins: "ANA-MC-26-55120" },
 };
 
 /** M10: sunscreen from France by air, open account, the importer's own forwarder (FCA) */

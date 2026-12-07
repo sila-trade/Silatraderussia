@@ -56,7 +56,8 @@ function matrix(k) {
     const fields = (o) => async (p) => {
       for (const [key, v] of Object.entries(o)) {
         if (v === undefined || v === null) continue;
-        const el = p.locator(`#e-${key}`);
+        // (by its id whole: a part of a field, "ter.number", is a dot in it)
+        const el = p.locator(`[id="e-${key}"]`);
         if (!(await el.count())) continue;
         if ((await el.evaluate((e) => e.tagName)) === "SELECT") await el.selectOption(String(v)).catch(async () => el.selectOption({ label: String(v) }).catch(() => {}));
         else await el.fill(String(v));
@@ -139,7 +140,19 @@ function matrix(k) {
     add(/^Transit declaration/, cert("Transit declaration", f.certs?.fpe ?? `${f.key.toUpperCase()}-TD-${R.n}`, "State Revenue Committee of Kazakhstan, Khorgos customs post",
       { text: `Transit declaration: goods consigned to ${imp.name}, Russia, placed under customs transit at Khorgos for the customs office of destination in Russia; customs payments secured, not collected.` }));
     add(/^Safety data sheet/, cert("Safety data sheet", f.certs?.sds ?? "SDS", sup.name));
-    add(/^Certificate of conformity|^Declaration of conformity/, cert("Certificate of conformity (EAEU technical regulations)", f.certs?.conformity ?? `EAEU RU C-${sup.country}.AB12.B.${String(R.n).padStart(5, "0")}/26`, "Accredited certification body", { valid: (v) => (d.conformityValidDays && v === 1 ? day(d.conformityValidDays) : day(500)), date: day(-400), models: f.lines.map((l) => l.model).filter(Boolean).join(", ") }));
+    // a conformity document as the EAEU's unified register numbers it: a certificate «ЕАЭС RU С-…» a certification body
+    // issues, or a declaration «ЕАЭС N RU Д-…» the applicant registered in the EAEU (here the importer) registers, on an
+    // accredited laboratory's test report (Решение Коллегии ЕЭК от 20.03.2018 № 44); a planted lapse dates either
+    const serial = f.certs?.conformity ?? String(R.n).padStart(5, "0").slice(-5);
+    const confValid = (v) => (d.conformityValidDays && v === 1 ? day(d.conformityValidDays) : day(500));
+    const models = f.lines.map((l) => l.model).filter(Boolean).join(", ");
+    add(/^Certificate of conformity/, cert("Certificate of conformity (EAEU technical regulations)", `ЕАЭС RU С-${sup.country}.АБ12.В.${serial}/26`, "Accredited certification body", { valid: confValid, date: day(-400), models }));
+    const declNo = `ЕАЭС N RU Д-${sup.country}.РА01.В.${serial}/26`, lab = "ООО «ТестЭксперт», испытательная лаборатория RA.RU.21АБ01", ter = `${f.key.toUpperCase()}-TR-${serial}`;
+    add(/^Declaration of conformity/, {
+      pdf: () => C.certificate(R.fx, { title: "Declaration of conformity (EAEU technical regulations)", number: declNo, date: day(-400), issuer: imp.name, lines: imp.addr ?? [],
+        text: `The applicant ${imp.name}, registered in the EAEU, declares that the goods described conform to the EAEU technical regulations. Basis: test report ${ter} of ${day(-410)} by ${lab}.` }),
+      fill: (v) => all(fields({ number: declNo, issuingBody: imp.name, date: day(-400), validUntil: confValid(v), basis: "lab", body: lab, "ter.number": ter, "ter.tested": day(-410) }), covers({ models })),
+    });
     add(/^Temperature records/, cert("Reefer temperature records", f.certs?.temp ?? "TEMP", fw?.name ?? "Shipping line"));
     add(/^Master's report/, cert("Master's report on live animals", f.certs?.master ?? "MASTER", `Master, ${f.vessel ?? "vessel"}`));
     add(/^Import permit \(Rosselkhoznadzor\)/, cert("Import permit", f.certs?.permit ?? "Rosselkhoznadzor", "Federal Service for Veterinary and Phytosanitary Surveillance", { lines: ["Russian Federation"] }));

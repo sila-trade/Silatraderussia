@@ -300,27 +300,46 @@ LISTS = [
     ("001/2011", ("/documents/429/8084/", "Решение Коллегии ЕЭК от 06.05.2024 № 46"), []),
     ("002/2011", ("/documents/429/8086/", "Решение Коллегии ЕЭК от 06.05.2024 № 48"), []),
     ("003/2011", ("/documents/429/8085/", "Решение Коллегии ЕЭК от 06.05.2024 № 47"), []),
-    ("004/2011", ("/documents/251/9458/", "Решение Коллегии ЕЭК от 24.04.2013 № 91"), []),
+    # (004's and 020's lists restated in full in 2023, under the order of bringing in goods of Council Decision No. 130 of
+    # 2021: each list as restated, the amendments before it spent)
+    ("004/2011", ("/documents/414/7301/", "Решение Коллегии ЕЭК от 24.04.2013 № 91 (в ред. Решения Коллегии ЕЭК от 14.03.2023 № 29)"), []),
     ("005/2011", ("/documents/251/1146/", "Решение Коллегии ЕЭК от 19.03.2013 № 47"), [("/documents/254/8762/", "Решение Коллегии ЕЭК от 06.03.2014 № 35")]),
     # (the portal's page of this decision isn't found: the Commission's own file of it, from the regulation's page on
     # eec.eaeunion.org, "Перечень продукции с кодами ТН ВЭД")
     ("006/2011", ("https://eec.eaeunion.org/upload/medialibrary/e41/P_30.pdf", "Решение Коллегии ЕЭК от 19.04.2012 № 30"), []),
-    ("007/2011", ("/documents/251/9400/", "Решение Коллегии ЕЭК от 05.03.2013 № 28"), []),
+    ("007/2011", ("/documents/251/9400/", "Решение Коллегии ЕЭК от 05.03.2013 № 28"), [("/documents/251/9432/", "Решение Коллегии ЕЭК от 14.05.2013 № 104"),
+                                                                                   ("/documents/292/1791/", "Решение Коллегии ЕЭК от 01.09.2015 № 109"),
+                                                                                   ("/documents/305/2605/", "Решение Коллегии ЕЭК от 15.11.2016 № 149"),
+                                                                                   ("/documents/315/2971/", "Решение Коллегии ЕЭК от 16.05.2017 № 54"),
+                                                                                   ("/documents/335/4893/", "Решение Коллегии ЕЭК от 24.12.2019 № 235")]),
     ("008/2011", ("/documents/446/10145/", "Решение Коллегии ЕЭК от 26.08.2025 № 76"), []),
-    ("009/2011", ("/documents/251/1083/", "Решение Коллегии ЕЭК от 31.01.2013 № 12"), [("/documents/254/8668/", "Решение Коллегии ЕЭК от 25.08.2014 № 145")]),
-    ("010/2011", ("/documents/253/3433/", "Решение Коллегии ЕЭК от 16.01.2018 № 6"), [("/documents/379/6235/", "Решение Коллегии ЕЭК от 23.11.2021 № 151")]),
+    ("009/2011", ("/documents/251/1083/", "Решение Коллегии ЕЭК от 31.01.2013 № 12"), [("/docs/ru-ru/0043735/clcd_26062013_140", "Решение Коллегии ЕЭК от 25.06.2013 № 140"), ("/documents/254/8668/", "Решение Коллегии ЕЭК от 25.08.2014 № 145")]),
+    ("010/2011", ("/documents/253/3433/", "Решение Коллегии ЕЭК от 16.01.2018 № 6"), [("/documents/335/4809/", "Решение Коллегии ЕЭК от 26.11.2019 № 203"), ("/documents/379/6235/", "Решение Коллегии ЕЭК от 23.11.2021 № 151")]),
     ("011/2011", ("/documents/251/9473/", "Решение Коллегии ЕЭК от 19.03.2013 № 44"), []),
-    ("013/2011", ("/documents/277/1170/", "Решение Коллегии ЕЭК от 25.12.2012 № 298"), []),
+    ("013/2011", ("/documents/277/1170/", "Решение Коллегии ЕЭК от 25.12.2012 № 298"), [("/docs/ru-ru/0043931/clcd_11062014_88", "Решение Коллегии ЕЭК от 10.06.2014 № 88")]),
     ("015/2011", ("/documents/254/298/", "Решение Коллегии ЕЭК от 11.02.2014 № 20"), []),
-    ("016/2011", ("/documents/251/1154/", "Решение Коллегии ЕЭК от 24.04.2013 № 92"), []),
-    ("017/2011", ("/documents/251/195/", "Решение Коллегии ЕЭК от 15.10.2013 № 228"), []),
-    ("018/2011", ("/documents/292/1711/", "Решение Коллегии ЕЭК от 14.07.2015 № 77"), []),
-    ("019/2011", ("/documents/277/1185/", "Решение Коллегии ЕЭК от 13.06.2012 № 79"), [("/documents/379/6304/", "Решение Коллегии ЕЭК от 21.12.2021 № 177")]),
-    ("020/2011", ("/documents/254/8504/", "Решение Коллегии ЕЭК от 16.01.2014 № 2"), []),
-    ("023/2011", ("/documents/254/8561/", "Решение Коллегии ЕЭК от 26.05.2014 № 76"), []),
+    ("016/2011", ("/documents/251/1154/", "Решение Коллегии ЕЭК от 24.04.2013 № 92"), [("/docs/ru-ru/0043735/clcd_26062013_140", "Решение Коллегии ЕЭК от 25.06.2013 № 140"),
+                                                                                   ("/documents/254/8482/", "Решение Коллегии ЕЭК от 23.09.2014 № 175"),
+                                                                                   ("/documents/254/8449/", "Решение Коллегии ЕЭК от 02.12.2014 № 214"),
+                                                                                   ("/docs/ru-ru/0143544/clcd_03122014_215", "Решение Коллегии ЕЭК от 02.12.2014 № 215"),
+                                                                                   ("/documents/292/1791/", "Решение Коллегии ЕЭК от 01.09.2015 № 109"),
+                                                                                   ("/documents/315/2971/", "Решение Коллегии ЕЭК от 16.05.2017 № 54")]),
+    ("017/2011", ("/documents/251/195/", "Решение Коллегии ЕЭК от 15.10.2013 № 228"), [("/documents/292/1791/", "Решение Коллегии ЕЭК от 01.09.2015 № 109"), ("/documents/399/6965/", "Решение Коллегии ЕЭК от 04.10.2022 № 136")]),
+    ("018/2011", ("/documents/292/1711/", "Решение Коллегии ЕЭК от 14.07.2015 № 77"), [("/documents/315/2858/", "Решение Коллегии ЕЭК от 21.03.2017 № 30")]),
+    ("019/2011", ("/documents/277/1185/", "Решение Коллегии ЕЭК от 13.06.2012 № 79"), [("/docs/ru-ru/0043735/clcd_26062013_140", "Решение Коллегии ЕЭК от 25.06.2013 № 140"),
+                                                                                   ("/docs/ru-ru/0143544/clcd_03122014_215", "Решение Коллегии ЕЭК от 02.12.2014 № 215"),
+                                                                                   ("/documents/315/2858/", "Решение Коллегии ЕЭК от 21.03.2017 № 30"),
+                                                                                   ("/documents/335/4820/", "Решение Коллегии ЕЭК от 03.12.2019 № 210"),
+                                                                                   ("/documents/379/6304/", "Решение Коллегии ЕЭК от 21.12.2021 № 177")]),
+    ("020/2011", ("/docs/ru-ru/01441021/err_17032023", "Решение Коллегии ЕЭК от 16.01.2014 № 2 (в ред. Решения Коллегии ЕЭК от 14.03.2023 № 28)"), []),
+    ("023/2011", ("/documents/254/8561/", "Решение Коллегии ЕЭК от 26.05.2014 № 76"), [("/documents/305/2327/", "Решение Коллегии ЕЭК от 07.06.2016 № 70"),
+                                                                                   ("/documents/315/2971/", "Решение Коллегии ЕЭК от 16.05.2017 № 54"),
+                                                                                   ("/documents/379/6251/", "Решение Коллегии ЕЭК от 29.11.2021 № 159")]),
     ("024/2011", ("/documents/429/8050/", "Решение Коллегии ЕЭК от 16.04.2024 № 39"), []),
-    ("025/2012", ("/documents/254/207/", "Решение Коллегии ЕЭК от 18.03.2014 № 44"), []),
-    ("027/2012", ("/documents/253/3911/", "Решение Коллегии ЕЭК от 16.10.2018 № 166"), []),
+    ("025/2012", ("/documents/254/207/", "Решение Коллегии ЕЭК от 18.03.2014 № 44"), [("/documents/292/1791/", "Решение Коллегии ЕЭК от 01.09.2015 № 109"),
+                                                                                   ("/documents/315/2971/", "Решение Коллегии ЕЭК от 16.05.2017 № 54"),
+                                                                                   ("/documents/379/6341/", "Решение Коллегии ЕЭК от 28.12.2021 № 191")]),
+    ("027/2012", ("/documents/253/3911/", "Решение Коллегии ЕЭК от 16.10.2018 № 166"), [("/documents/379/6269/", "Решение Коллегии ЕЭК от 29.11.2021 № 164")]),
     ("028/2012", ("/documents/254/8634/", "Решение Коллегии ЕЭК от 13.05.2014 № 70"), []),
     ("029/2012", ("/documents/335/4722/", "Решение Коллегии ЕЭК от 08.10.2019 № 172"), [("/documents/379/6292/", "Решение Коллегии ЕЭК от 14.12.2021 № 175")]),
     ("030/2012", ("/documents/254/315/", "Решение Коллегии ЕЭК от 06.03.2014 № 37"), []),
@@ -332,7 +351,7 @@ LISTS = [
     ("035/2014", ("/documents/305/2322/", "Решение Коллегии ЕЭК от 07.06.2016 № 66"), []),
     ("036/2016", ("/documents/399/6724/", "Решение Коллегии ЕЭК от 14.06.2022 № 91"), []),
     ("037/2016", ("/documents/253/3910/", "Решение Коллегии ЕЭК от 16.10.2018 № 167"), [("/documents/379/6309/", "Решение Коллегии ЕЭК от 21.12.2021 № 180")]),
-    ("038/2016", ("/documents/335/4126/", "Решение Коллегии ЕЭК от 15.01.2019 № 3"), []),
+    ("038/2016", ("/documents/335/4126/", "Решение Коллегии ЕЭК от 15.01.2019 № 3"), [("/documents/379/6341/", "Решение Коллегии ЕЭК от 28.12.2021 № 191")]),
     ("039/2016", ("/documents/253/3830/", "Решение Коллегии ЕЭК от 21.08.2018 № 133"), []),
     ("040/2016", ("/documents/414/7404/", "Решение Коллегии ЕЭК от 11.05.2023 № 58"), []),
     ("042/2017", ("/documents/253/3706/", "Решение Коллегии ЕЭК от 29.05.2018 № 91"), []),
@@ -355,12 +374,14 @@ def amend(gs, lines, reg, act, warn):
     text = re.sub(r"\s+", " ", " ".join(lines))
     text = text[:text.find("_____")] if "ИЗМЕНЕНИЯ," in text[:400] and "_____" in text else text
     cut = lambda c: [x for x, _ in codes_of(c)]
-    item = lambda t: (lambda m: int(m.group(1)) if m else None)(re.search(r"(?:^|\s)(?:[Вв] )?(?:[Пп]ункт(?:е|ах)?|[Пп]озици(?:и|ях|я)) (\d{1,3})\b", t))
+    # (the items a clause names: "в позиции 5", "в позициях 48, 64 и 88")
+    items = lambda t: (lambda m: [int(x) for x in re.findall(r"\d{1,3}", m.group(1))] if m else [])(re.search(r"(?:^|\s)(?:[Вв] )?(?:[Пп]ункт(?:е|ах)?|[Пп]озици(?:и|ях|я)) (\d{1,3}(?:(?:,\s*|\s+и\s+)\d{1,3})*)\b", t))
     clauses = []
     for top in re.split(r"\s(?=\d{1,2}\. (?:В |Пункт|Позици|Дополнить|Наименование|Примечани|Внести))", text):
-        parts = re.split(r"\s(?=[а-я]\) )", top)
-        head = item(parts[0])
-        clauses += [(item(x) or head, x) for x in parts]
+        # (a clause's lettered parts, and within one the items it changes in turn: "…; в позиции 7: …; в позиции 12 …")
+        parts = [q for x in re.split(r"\s(?=[а-я]\) )", top) for q in re.split(r";\s(?=[Вв] (?:позици|пункт))", x)]
+        head = items(parts[0])
+        clauses += [(pos, x) for x in parts for pos in (items(x) or head or [None])]
     # (only text of codes is a code added: "дополнить словами «(ТР ТС 019/2011)»" names the list)
     coded = lambda q: bool(codes_of(q)) and len(re.sub(r"(из\s+)?\d[\d\s]*|[,;]|ТН ВЭД (ЕАЭС|ТС)", "", q).strip()) < 3
     for pos, clause in clauses:
@@ -371,7 +392,7 @@ def amend(gs, lines, reg, act, warn):
                 continue
             hit = [g for g in gs if scope(g) and g["code"] in [c for c, _ in olds]]
             if not hit:
-                warn.append(f"{act}: «{old}» not in the list" + (f" (item {pos})" if pos else ""))
+                warn.append(f"ТР {reg} · {act}: «{old}» not in the list" + (f" (item {pos})" if pos else ""))
                 continue
             for h in {(g["pos"], g["doc"], g.get("name", "")) for g in hit}:
                 gs[:] = [g for g in gs if not (scope(g) and g["code"] in [c for c, _ in olds] and (g["pos"], g["doc"], g.get("name", "")) == h)]
@@ -380,10 +401,10 @@ def amend(gs, lines, reg, act, warn):
             if not coded(m2.group(1)):
                 continue
             if pos is None:
-                warn.append(f"{act}: codes «{m2.group(1)}» added, but to which item not read"); continue
+                warn.append(f"ТР {reg} · {act}: codes «{m2.group(1)}» added, but to which item not read"); continue
             docs = {g["doc"] for g in gs if scope(g)}
             if not docs:
-                warn.append(f"{act}: item {pos} not in the list"); continue
+                warn.append(f"ТР {reg} · {act}: item {pos} not in the list"); continue
             named = next((g.get("name") for g in gs if scope(g) and g.get("name")), "")
             gs += [{"code": c, "part": part, "doc": sorted(docs)[0], "regs": [reg], "act": act, "pos": pos, "name": named} for c, part in codes_of(m2.group(1))]
         for m2 in re.finditer(r"(?:в графе 2 )?(?:слова|коды?) ((?:«[^»]+»(?:,| и)? ?)+)(?:ТН ВЭД (?:ЕАЭС|ТС) )?исключить", clause):
@@ -475,6 +496,34 @@ def heading_groups(lines, reg, act):
     return out
 
 
+MONTHS = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+
+
+def approved_by(act):
+    """The decision that approved a list, as an amending act names it: "от 24 апреля 2013 г. № 91"."""
+    d = re.search(r"от (\d{2})\.(\d{2})\.(\d{4}) № (\d+)", act)
+    return f"от {int(d.group(1))} {MONTHS[int(d.group(2)) - 1]} {d.group(3)} г. № {d.group(4)}" if d else None
+
+
+def own_part(lines, reg, act):
+    """An act amending several lists at once ("О внесении изменений в некоторые решения Коллегии…", the ТН ВЭД's new
+    editions): only its sections about this list. Each section opens on the list it changes, by the decision that
+    approved it ("1. В Решении Коллегии … от 24 апреля 2013 г. № 91 …") or by its regulation ("6. В пунктах 1, 3 и 7
+    перечня … (ТР ТС 007/2011)"): the first list of LISTS its opening words name (another act cited in passing isn't
+    one). A section naming none of them changes something else (such acts amend the tariff, the benefits and the bodies'
+    lists in the same annex) and is no list's; nor is the act's own preamble. An act about one list is read whole."""
+    text = re.sub(r"\s+", " ", " ".join(lines))
+    known = {r: r for r, _, _ in LISTS} | {approved_by(n): r for r, (_, n), _ in LISTS if approved_by(n)}
+    target = re.compile("|".join(re.escape(k) for k in sorted(known, key=len, reverse=True)))
+    secs = []
+    for i, sec in enumerate(re.split(r"\s(?=\d{1,2}\. В )", text)):
+        m = target.search(sec[:700]) if i else None
+        secs.append([known[m.group(0)] if m else None, [sec]])
+    if len({a for a, _ in secs if a}) <= 1:
+        return lines
+    return [" ".join(" ".join(parts) for a, parts in secs if a == reg)]
+
+
 def amendment_lines(page, cache):
     """An amending act's text: its annex of changes from the Word file where the portal has one (a PDF's digits may be
     set apart wrongly, and the same changes would be read twice), else every file's text."""
@@ -497,7 +546,7 @@ def read(cache=None):
         if not mine:
             warn.append(f"ТР {reg}: no rows read from {name}")
         for apage, aname in amendments:
-            mine = amend(mine, amendment_lines(apage, cache), reg, aname, warn)
+            mine = amend(mine, own_part(amendment_lines(apage, cache), reg, name), reg, aname, warn)
         gs += mine
         acts.append({"reg": reg, "act": name, "amendedBy": [n for _, n in amendments], "rows": len(mine)})
         print(f"  ТР {reg}: {len(mine)} codes", file=sys.stderr, flush=True)

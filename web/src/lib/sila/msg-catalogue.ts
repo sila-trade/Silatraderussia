@@ -1058,7 +1058,7 @@ export const MESSAGES = {
   "lead.planOf.749": { en: "Correct the documents you can, and ask {name} to have the credit amended for the rest. They then go to the bank. Or present them as they are, and the bank decides whether to take them up.", ru: "Исправьте то, что можете, а по остальным расхождениям попросите компанию {name} обеспечить изменение аккредитива. Затем документы будут направлены в банк. Либо представьте их как есть — банк решит, принимать ли их.", p: { name: "text" }, moved: true },
   "lead.planOf.750": { en: "Correct the documents, and they go to the bank as corrected. Or present them as they are, and the bank decides whether to take them up.", ru: "Исправьте документы, и они будут направлены в банк в исправленном виде. Либо представьте их как есть — банк решит, принимать ли их.", moved: true },
   "lead.planOf.751": { en: "Review and decide", ru: "Рассмотреть и принять решение", moved: true },
-  "lead.planOf.755": { en: "Present them", ru: "Представить", moved: true },
+  "lead.planOf.755": { en: "Present them", ru: "Представить в банк", moved: true },
   "lead.planOf.756": { en: "{where}{courier, select, none {} other { by {courier}}}. {name2} collects the {order} from you against one of them, endorsed by {name3}.", ru: "{where}{courier, select, none {} other {, курьерская служба {courier}}}. {name2} получит у вас {order} в обмен на один из них с индоссаментом компании {name3}.", p: { where: "text", courier: "code", name2: "org", name3: "org", order: "docType" }, moved: true },
   "lead.planOf.757": { en: "Nothing needed from you right now", ru: "Сейчас от вас ничего не требуется", moved: true },
   // (the importer's transfer differs from the proforma: what it can do while the seller waits on the money; manual run

@@ -337,6 +337,13 @@ another market: no legalisation, no chamber's attestation, no other country's cu
      (the register's and notification's procedures, Council Decision No. 61 of 01.08.2025), and it has no list.
    042's list is carried as 042/2017. A list the Commission adopts later reaches Sila by the watcher of the
    Commission's list of technical regulations (`eec-technical-regulations`), and the guard asks for its row.
+   Every list is read as amended (`scripts/tariff/ru/conformity_eec.py` LISTS: 41 amending decisions of 2013–2021 added
+   on 7 December 2026, each applied to its own list's section of the act, every item a clause names). 004's and 020's
+   lists are read as the Commission restated them in 2023 (Решения Коллегии ЕЭК от 14.03.2023 № 29 и № 28, under the
+   order of bringing in goods of Council Decision No. 130 of 2021): 004's no longer names hand-held power tools,
+   woodworking machines and the control apparatus, which stay under 010 and 020. The compiler prints each amendment
+   clause it couldn't apply (31: mostly a code an earlier act had already replaced, or a code of an earlier edition of
+   ТН ВЭД), and the list codes today's tariff doesn't hold (64): both are for a by-hand reading against the acts.
 
 ## 6. The way to a consolidated platform
 
