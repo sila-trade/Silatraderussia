@@ -552,12 +552,13 @@ function matrix(k) {
       // each run's company its own account and its own papers, as Sila refuses SWIFT's example IBAN and a paper another
       // company gave first)
       const cast = R.f[who.key] ?? {}, bk = cast.bank ?? {};
-      // (a party the cast gives no bank, a line, an account in its own country's form)
+      // (a party the cast gives no bank, a line, an account in its own country's form; the bank with its SWIFT code, which an
+      // account that isn't an IBAN is refused without: diligence.ts accountOf, matrix run, 7 December, the tech supplier)
       const home = { DE: ["DE89370400440532013000", "Commerzbank AG, Hamburg", "COBADEFF"], GB: ["GB29NWBK60161331926819", "NatWest, London", "NWBKGB2L"], AE: ["AE070331234567890123456", "Emirates NBD, Dubai", "EBILAEAD"] }[who.country ?? cast.country ?? ""];
       if (!bk.account && home) { bk.account = home[0]; bk.name = home[1]; bk.bic = home[2]; }
       const account = runAccount(who.iban ?? bk.account ?? "6222021001123456", R.n);
       await k.giveChecklist(p, `/request/?t=${who.token}`, PW, { registryNo: who.reg ?? cast.reg ?? "REG-1", authority: "Registrar of companies", issued: day(-60), signatory: who.signer, title: "Director",
-        iban: account, bank: who.bankName ?? (bk.name ? `${bk.name}${bk.bic ? `, SWIFT ${bk.bic}` : ""}` : `Its bank, SWIFT ABCD${(cast.country ?? "GB").slice(0, 2)}22`),
+        iban: account, bank: bk.name ? `${bk.name}${bk.bic ? `, SWIFT ${bk.bic}` : ""}` : who.bankName ?? `Its bank, SWIFT ABCD${(cast.country ?? "GB").slice(0, 2)}22`,
         // (printed as their issuers print them, with a text Sila reads: a blank scan never completes an application)
         extract: await k.pdf(`extract-${who.key}-${R.n}.pdf`, C.certificate(null, { title: "Trade registry extract", number: who.reg ?? cast.reg ?? `REG-${R.n}`, date: day(-60),
           issuer: `${cast.country ?? ""} trade registry`.trim(), lines: cast.addr ?? [],
@@ -690,6 +691,14 @@ function matrix(k) {
     // same), and its credit has its own number, so no run's file draws on another run's credit or names another account
     f = { ...f, ...(f.supplier?.bank?.account ? { supplier: { ...f.supplier, bank: { ...f.supplier.bank, account: runAccount(f.supplier.bank.account, n) } } } : {}),
       ...(f.lc ? { lc: { ...f.lc, ref: f.lc.ref.replace(/\d+$/, (d) => String(n).padStart(d.length, "0").slice(-d.length)) } } : {}) };
+    // and the papers issued for one shipment only (engine.ts ONCE) numbered as the run's own: the cast's numbers on a file
+    // run again on the same database are another file's, which Sila rightly sends back (matrix run, 7 December: the fish
+    // file's bill of lading went back four times, on the file of the run before); the air waybill keeps its check digit
+    // (IATA: the serial modulo 7). The import permit and the declaration of conformity cover many shipments: kept.
+    const own = (x) => x.replace(/\d+(?=\D*$)/, (d) => String(n).padStart(d.length, "0").slice(-d.length));
+    const awb = (x) => { const [pre] = x.split("-"), serial = String(n).padStart(7, "0").slice(-7); return `${pre}-${serial}${Number(serial) % 7}`; };
+    f = { ...f, ...(f.bl ? { bl: own(f.bl) } : {}), ...(f.awb ? { awb: awb(f.awb) } : {}), ...(f.cmr ? { cmr: own(f.cmr) } : {}),
+      ...(f.certs ? { certs: Object.fromEntries(Object.entries(f.certs).map(([k, v]) => [k, ["health", "vet", "phyto", "coo", "ins", "cites", "coa", "halal"].includes(k) ? own(v) : v])) } : {}) };
     const J = [], gaps = [], views = {};
     const imp = f.importer;
     const value = Math.round(f.lines.reduce((a, l) => a + l.qty * l.price, 0) * 100) / 100;

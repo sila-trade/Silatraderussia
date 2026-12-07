@@ -42,7 +42,7 @@ export const ENTRY_UI = {
   expires: b("Expires", "Истекает"),
   expiry: b("Expiry", "Срок действия"),
   form: b("Form", "Форма"),
-  freightToTheBorder: b("Freight to Russia", "Фрахт до границы ЕАЭС"),
+  freightCharged: b("Freight charged", "Сумма фрахта по счету"),
   formACertificateOfOrigin: b("Certificate of origin, form A", "Сертификат о происхождении товара формы «А»"),
   gctsNumberUnderItsQr: b("GCTS number (under its QR code)", "Номер GCTS (под QR-кодом)"),
   generalCertificateOfOrigin: b("General certificate of origin", "Общий сертификат о происхождении"),

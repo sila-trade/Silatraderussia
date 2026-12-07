@@ -31,7 +31,7 @@ const FISH = {
   supplier: supplier({ name: "Qingdao Haiyang Aquatic Foods Co., Ltd.", email: "export@haiyangaquatic.example", country: "CN", contact: "Liu Yang", addr: ["No. 18 Haier Road, Laoshan District", "Qingdao, Shandong 266061, China"], reg: "91370212MA3C4R7X2K",
     bank: { name: "Bank of China, Qingdao branch", bic: "BKCHCNBJ500", account: "2236 0418 7720 4471" } }),
   forwarder: { name: "Qingdao Bluesea Logistics Co., Ltd.", email: "docs@bluesealogistics.example", country: "CN", contact: "Wang Fang", role: "Documentation", color: "#16506b", addr: ["No. 7 Xianggang Middle Road, Shinan District", "Qingdao, Shandong 266071, China"], reg: "91370202MA3D8K1W5P" },
-  pol: "Qingdao", place: "Qingdao", vessel: "SINO STAR", voyage: "SS2649W", container: "TGHU8412206", seal: "CN4471802", bl: "BLS26QDS0418",
+  pol: "Qingdao", place: "Qingdao", vessel: "SINO STAR", voyage: "SS2649W", container: "TGHU8412207", seal: "CN4471802", bl: "BLS26QDS0418",
   lines: [
     { desc: "Frozen sea bass fillets (Lateolabrax maculatus), skin on, IQF, 10 kg cartons", hs: "0304898000", qty: 12000, unit: "kg", price: 864.8, origin: "CN", packages: 1200, net: 12000, gross: 13080, batch: "CN-SB-2609-22", producedDays: -12, expiresDays: 540 },
     { desc: "Oscietra caviar, farmed Acipenser gueldenstaedtii, 50 g tins", hs: "1604310000", qty: 40, unit: "kg", price: 151800, origin: "CN", packages: 8, net: 40, gross: 62, batch: "CN-CV-2609-03", producedDays: -20, expiresDays: 120 },

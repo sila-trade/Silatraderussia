@@ -297,12 +297,20 @@ another market: no legalisation, no chamber's attestation, no other country's cu
 
 **Open, in order of weight:**
 
-1. **Rail, what's left** (the mode itself is built: below). The freight's place of arrival in the Union through
-   Kazakhstan (Kazakhstan's border, ТК ЕАЭС ст. 40) is the freight invoice's to state; Sila doesn't split a freight
-   invoice by border.
-2. **Rosselkhoznadzor's own restrictions** by disease and country (its pages per country, its news) change weekly:
-   Japan's page and the news are watched and a change goes to the reviewer; only Japan's fish and the unfriendly
-   states' suspension are rules. Turkmenistan's yearly exemptions aren't held. Ukraine's CIS treaty: suspended (410-ФЗ
+1. **Rail, done 7 December** (the mode itself is built: below). Through Kazakhstan the goods arrive in the Union at
+   Kazakhstan's border, and the carriage from there on stays out of the customs value where it is shown apart (ТК ЕАЭС
+   ст. 40 п. 1 пп. 4, п. 2 пп. 2): a freight invoice for the whole route takes the carriage after arrival it shows
+   apart, and only the rest is added; a CPT or CIP price to a place in the Union, like a D-term one, takes off what it
+   shows apart for after arrival (`incoterms.ts carriesPastArrival`, `value.ts`). The sheet and the goods card say
+   what was left out.
+2. **Rosselkhoznadzor's own restrictions** by disease and country (its pages per country, its news) change weekly
+   and fall on single establishments, which Rosselkhoznadzor holds in FGIS Cerberus (its public register of
+   third-country establishments, `cerberus.vetrf.ru/cerberus/certified/exporter/pub`): Japan's page and the news are
+   watched and a change goes to the reviewer; Japan's fish, the unfriendly states' suspension, the establishment's
+   place on the register (a condition) and the certificate's establishment against the permit's are rules. Checking an
+   establishment against Cerberus is a register connection, with the others (ЕГРЮЛ, the accreditation register), not
+   a rule. Turkmenistan's exemptions are set by the agreement's annual documents (Art. 1(1)), which no official portal
+   publishes: the requirement says customs applies them. Ukraine's CIS treaty: suspended (410-ФЗ
    of 30.12.2015); its goods on Decree 1716-83's list are barred (above).
 3. **The food embargo is said, never held** (ПП РФ № 778; the owner, 6 December: «мы не блокируем никаких ввозов»;
    RC-01 to RC-03): a line of a listed code and a named origin fails the origin check as a bar (Check.bars), which every

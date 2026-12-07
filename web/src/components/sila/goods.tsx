@@ -14,7 +14,7 @@ import type { Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { btn, Card, CardHeader, cx, Empty } from "../ui";
 import { useSay, useTx } from "./bits";
-import { afterImportWords, ratesWords,     inPriceWords } from "@/lib/sila/goods-words";
+import { afterImportWords, freightBeyondWords, ratesWords,     inPriceWords } from "@/lib/sila/goods-words";
 import { useTariff } from "./tariff-codes";
 import { dutyCard } from "@/lib/sila/goods-card";
 import { GOODS_UI } from "@/lib/sila/broker-ui";
@@ -32,7 +32,7 @@ function PartLine({ name, p, rule, kind, rated }: { name: string; p: ValuePart; 
   const { L, lang } = useT();
   const say = useSay();
   const what = p.state === "included" ? say(inPriceWords(rule))
-    : p.state === "in" ? `${fmtMoney(p.amount ?? 0, p.currency, lang)} · ${L(DOC[p.doc!.type].name)} ${p.doc!.number}`
+    : p.state === "in" ? `${fmtMoney(p.amount ?? 0, p.currency, lang)}${p.beyond ? `, ${L(freightBeyondWords(p.beyond))}` : ""} · ${L(DOC[p.doc!.type].name)} ${p.doc!.number}`
     : p.state === "owed" ? say(GOODS_UI.waitingForTheFreightInvoice)
     : p.doc ? say(GOODS_UI.theDocumentDoesnTState) : say(GOODS_UI.noneOnTheFile);
   return (

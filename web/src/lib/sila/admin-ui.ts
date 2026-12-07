@@ -220,7 +220,7 @@ export const AD_REVIEWS_UI = {
 export const AD_RULES_UI = {
   aBaselineForEveryImport: b("A baseline for every import, then layers for origin, transport and goods type, each written from the law it cites and the same at every post. Changes apply to new files and to open ones, where the document isn't in yet.", "Базовые правила для любого импорта, затем уровни по происхождению, транспорту и виду товаров; каждое правило основано на указанной в нем норме и действует одинаково на всех постах. Изменения применяются к новым досье и к открытым, если документ в них еще не поступил."),
   addARule: b("Add a rule", "Добавить правило"),
-  addTheRule: b("Add the rule", "Добавить правило"),
+  addTheRule: b("Add the rule", "Добавить"),
   appliesTo: b("Applies to", "Применяется к"),
   broker: b("Broker", "Таможенный представитель"),
   document: b("Document", "Документ"),

@@ -1,4 +1,4 @@
-import { incotermOf, insuranceInPrice, sellerCarries, termsOf } from "./catalog";
+import { carriesPastArrival, incotermOf, insuranceInPrice, sellerCarries, termsOf } from "./catalog";
 import { docOf, shippedInvoice } from "./engine";
 import { atRatesOf, hasRate, toRub } from "./tariff";
 import { registeredDay } from "./declared";
@@ -12,7 +12,9 @@ import type { Doc, Shipment, State } from "./types";
 // that didn't insure the goods has no insurance to add.
 
 /** One part of the value: in the price already, in from its document, owed (the freight under E and F terms), or none. */
-export type ValuePart = { state: "included" | "in" | "owed" | "none"; rub: number; doc?: Doc; amount?: number; currency?: string };
+export type ValuePart = { state: "included" | "in" | "owed" | "none"; rub: number; doc?: Doc; amount?: number; currency?: string;
+  /** of a freight invoice for the whole route, the carriage on from the place of arrival it shows apart, left out */
+  beyond?: { amount: number; currency: string } };
 export type CustomsValue = {
   /** the Incoterms rule the price is on: the invoice's, else the file's */
   rule: string;
@@ -34,8 +36,9 @@ export type CustomsValue = {
    * Sila takes the price as it stands and says so: it doesn't work the duty out of it.
    */
   dutyInPrice?: true;
-  /** what a D-term price includes after import and the invoice shows apart (Russia's duty and taxes, the delivery after
-   * import): taken off the value (the owner, 8 November) */
+  /** what a price carrying the goods past their arrival in the Union (the D rules, CPT and CIP) includes after it and the
+   * invoice shows apart (the carriage within the Union, Russia's duty and taxes): taken off the value (the owner, 8
+   * November; ТК ЕАЭС ст. 40 п. 2 пп. 2, 3) */
   afterImport?: { rub: number; amount: number; currency: string };
 };
 
@@ -88,12 +91,17 @@ function customsValueAt(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>
   const ins = covers.find((d) => d.premium !== undefined) ?? covers[0];
   // (one consignment of several on the file: its share of the file's carriage and insurance, filing.ts consignments)
   const k = s.consignment, of = (x: number | undefined, by = 1) => (x === undefined ? x : Math.round(x * by * 100) / 100);
-  const freight = part(sellerCarries(rule), fr, of(fr?.total, k?.carriage), true);
+  // (a freight invoice for the whole route that shows apart the carriage within the Union from the place of arrival, as
+  // rail from China through Kazakhstan to Moscow: only the carriage to the place of arrival is added, ТК ЕАЭС ст. 40 п. 1
+  // пп. 4, п. 2 пп. 2)
+  const ft = fr?.total, fa = fr?.afterImport ?? 0, beyond = ft !== undefined && fa > 0 && fa < ft ? fa : undefined;
+  const freight = part(sellerCarries(rule), fr, of(ft !== undefined && beyond !== undefined ? Math.round((ft - beyond) * 100) / 100 : ft, k?.carriage), true);
+  if (fr && freight.state === "in" && beyond !== undefined) freight.beyond = { amount: of(beyond, k?.carriage) ?? beyond, currency: cur(fr) };
   const insurance = part(insuranceInPrice(rule), ins, of(ins?.premium, k?.insurance), false);
-  // a D-term price that shows apart what it includes after import (Russia's duty and taxes, the delivery after import):
-  // customs values the goods without it (WTO Valuation Agreement, note to Art. 1, which the EAEU rules follow)
+  // a price carrying the goods past their arrival in the Union that shows apart what it includes after it (the carriage
+  // within the Union, Russia's duty and taxes): customs values the goods without it (ТК ЕАЭС ст. 40 п. 2 пп. 2, 3)
   const off = inv?.afterImport;
-  const afterImport = inv && /^D/.test(rule) && off !== undefined && off > 0 && off < amount ? { rub: kwdOf(off, cur(inv)), amount: off, currency: cur(inv) } : undefined;
+  const afterImport = inv && carriesPastArrival(rule) && off !== undefined && off > 0 && off < amount ? { rub: kwdOf(off, cur(inv)), amount: off, currency: cur(inv) } : undefined;
   return { rule, invoice, freight, insurance, rub: round3((invoice?.rub ?? 0) - (afterImport?.rub ?? 0) + freight.rub + insurance.rub), complete: !!invoice && freight.state !== "owed", rated, unrated: [...unrated],
     ...(termsOf(rule)?.sellerClears ? { dutyInPrice: true as const } : {}), ...(afterImport ? { afterImport } : {}) };
 }

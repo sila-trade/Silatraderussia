@@ -797,7 +797,27 @@ describe("a D-term price's duty and delivery after import come off the customs v
     expect(whole.afterImport).toBeUndefined();
     expect(whole.rub).toBeCloseTo(whole.invoice!.rub, 3);
   });
-  it("not on an E, F or C term, whatever the invoice states", () => {
+  it("on CPT and CIP to a place in the Union, the carriage on from the place of arrival the invoice shows apart; of a freight invoice to there, only the carriage to that place (ТК ЕАЭС ст. 40 п. 1 пп. 4, п. 2 пп. 2; rail through Kazakhstan, 7 December)", () => {
+    const lines = [{ desc: b("LED lamps"), hs: "9405420039", qty: 10, unit: "pcs", unitPrice: 100, value: 1000, netKg: 5, grossKg: 6, packages: 1, origin: "CN" }];
+    const rail = (incoterm: string, n: string) => {
+      const id = open({ mode: "rail", post: "zabaikalsk", incoterm, billKind: undefined });
+      FORM.submitDocument(st, supplier, id, file(id).checklist.find((i) => i.type === "INV")!.key, { name: "inv.pdf", size: 1000, sha256: n.repeat(64) }, "link", undefined,
+        { number: `INV-${n}`, currency: "USD", total: 1000, incoterm, ...(incoterm.startsWith("CPT") ? { afterImport: 150 } : {}), marks: "M", lines });
+      return id;
+    };
+    // the supplier carries the goods to Moscow: its price, less the carriage on from the border it shows apart
+    const cpt = rail("CPT Moscow", "a");
+    expect(customsValue(st, file(cpt)).afterImport?.amount).toBe(150);
+    // the importer's forwarder carries them to Moscow: of its USD 300, the USD 120 from the border on stays out
+    const fca = rail("FCA Chengdu", "c");
+    st.docs["DOC-FR-FCA"] = { id: "DOC-FR-FCA", type: "FREIGHT", number: "SP-FR-1", date: "2026-10-01", at: "2026-10-01T09:00:00.000Z", version: 1, fingerprint: "x", source: "link", currency: "USD", total: 300, afterImport: 120 } as never;
+    file(fca).docs.push("DOC-FR-FCA");
+    expect(customsValue(st, file(fca)).freight).toMatchObject({ state: "in", amount: 180 });
+    // shown not apart, the whole freight
+    delete st.docs["DOC-FR-FCA"].afterImport;
+    expect(customsValue(st, file(fca)).freight.amount).toBe(300);
+  });
+  it("not on an E or F term, nor CFR or CIF, whose place is the port of arrival, whatever the invoice states", () => {
     const id = open({ incoterm: "CIF Saint Petersburg" });
     const inv = file(id).checklist.find((i) => i.type === "INV")!;
     FORM.submitDocument(st, supplier, id, inv.key, { name: "inv.pdf", size: 1000, sha256: "e".repeat(64) }, "link", undefined,

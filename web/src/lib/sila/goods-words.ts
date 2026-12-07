@@ -31,12 +31,20 @@ export function goodsWaitingWords(st: Pick<State, "orgs">, s: Shipment) {
 
 /** A part of the customs value the delivery terms already include. */
 export const inPriceWords = (rule: string): Bi => fragment(msg("goods.goodsWaitingWords.3", { rule: { code: `${rule}` } }));
-/** The invoice form's field for a D-term price's costs after import, shown apart on the invoice (value.ts afterImport). */
-export const afterImportField: Bi = b("Duty and delivery after import included in the price, if the invoice shows them apart", "Пошлины и расходы на перевозку после ввоза, включенные в цену, если в инвойсе они выделены отдельно");
+/** The invoice form's field for what a price carrying the goods past their arrival in the Union (the D rules, CPT, CIP)
+ * includes after it, shown apart on the invoice (value.ts afterImport). */
+export const afterImportField: Bi = b("Duty and carriage after arrival in the Union included in the price, if the invoice shows them apart", "Пошлины и перевозка после прибытия на таможенную территорию ЕАЭС, включенные в цену, если в инвойсе они выделены отдельно");
+/** The freight invoice form's field for the carriage within the Union from the place of arrival, shown apart (value.ts
+ * freight: ТК ЕАЭС ст. 40 п. 2 пп. 2). */
+export const freightAfterArrivalField: Bi = b("Of it, carriage within the Union from the place of arrival, if the invoice shows it apart", "В том числе перевозка по таможенной территории ЕАЭС от места прибытия, если в счете она выделена отдельно");
 /** A D-term price's costs after import, shown apart on the invoice and taken off the customs value (value.ts afterImport). */
 export const afterImportWords = (a: { amount: number; currency: string }): { line: Bi; note: Bi } => ({
   line: renderBi(msg("goods.afterImportOff", { amount: { text: { en: fmtMoney(a.amount, a.currency, "en"), ru: fmtMoney(a.amount, a.currency, "ru") } } })),
   note: b("The duty and the delivery after import that the invoice shows apart are taken off the value. ", "Пошлины и расходы на перевозку после ввоза, выделенные в инвойсе отдельно, вычитаются из стоимости. ") });
+/** A freight invoice's carriage on from the place of arrival in the Union, shown apart and left out of the value
+ * (value.ts freight). */
+export const freightBeyondWords = (a: { amount: number; currency: string }): Bi =>
+  renderBi(msg("goods.freightBeyondOff", { amount: { text: { en: fmtMoney(a.amount, a.currency, "en"), ru: fmtMoney(a.amount, a.currency, "ru") } } }));
 /** A line's code that isn't the ТН ВЭД's ten digits. */
 export const shortCodeWords = (hs: string): Bi => renderBi(msg("goods.goodsWaitingWords.4", { length: { code: `${hs.length}` } }));
 // (a specific duty's unit as a quantity says it)

@@ -423,9 +423,10 @@ export type Doc = {
   /** a commercial invoice whose goods ship in parts, each part on a file of its own (partial shipments): the part a file
    * carries is what its own packing list lists, at the invoice's prices (engine: lotOf) */
   partial?: boolean;
-  /** an invoice on a D term (DAP, DPU, DDP): what its price includes after import and it shows apart (Russia's duty and
-   * taxes, the delivery after import), in its currency; customs values the goods without it (WTO Valuation Agreement,
-   * note to Art. 1, which the EAEU rules follow) */
+  /** an invoice whose price carries the goods past their arrival in the Union (DAP, DPU, DDP, CPT, CIP): what it includes
+   * after it and shows apart (the carriage within the Union, Russia's duty and taxes); a freight invoice for the whole
+   * route: the carriage on from the place of arrival it shows apart. In its currency; customs values the goods without
+   * it (ТК ЕАЭС ст. 40 п. 2 пп. 2, 3) */
   afterImport?: number;
   /** a commercial invoice: the buyer it is made out to, as it prints it (under a credit, the applicant: UCP 600 Art. 18(a)(ii)) */
   buyerName?: string;

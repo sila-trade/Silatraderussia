@@ -1,11 +1,11 @@
 import type { Bi } from "../i18n";
 import type { Entered } from "./actions";
 import { financedBy } from "./bank";
-import { DOC_GROUPS, ftaCooName, incotermOf, issuesOriginals, PAPER_RUNS_TO, POSTS } from "./catalog";
+import { carriesPastArrival, DOC_GROUPS, ftaCooName, issuesOriginals, PAPER_RUNS_TO, POSTS } from "./catalog";
 import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
-import { afterImportField } from "./goods-words";
+import { afterImportField, freightAfterArrivalField } from "./goods-words";
 import { BILL_UI } from "./bill-ui";
 import { BORDER_OF_ENTRY, craftField, orderIssuerField, SEA_BILL_FIELDS } from "./mode-words";
 import type { DocType, Mode, Payment, Shipment, State } from "./types";
@@ -178,8 +178,9 @@ export function docFields(type: DocType): Row[] {
     text("buyerName", ui(ENTRY_UI.madeOutToAsThe)),
     // (shipped in parts, each on a file of its own: this file's part is what its packing list lists)
     { key: "partial", widget: "check", label: ui(ENTRY_UI.partialShipment), hint: ENTRY_UI.tickIfThisInvoiceCovers, wide: true },
-    // (a D-term price: what it includes after import, where the invoice shows it apart; value.ts afterImport)
-    { key: "afterImport", widget: "number", label: () => afterImportField, wide: true, show: (c) => /^D/.test(incotermOf(c.value.incoterm || c.s?.incoterm).rule) },
+    // (a price carrying the goods past their arrival in the Union, the D rules, CPT and CIP: what it includes after it,
+    // where the invoice shows it apart; value.ts afterImport)
+    { key: "afterImport", widget: "number", label: () => afterImportField, wide: true, show: (c) => carriesPastArrival(c.value.incoterm || c.s?.incoterm) },
     // (medicines come in on an invoice naming their maker, each batch on its maker's quality certificate: 61-FZ)
     text("producerName", ui(ENTRY_UI.makerAsTheInvoiceNames), { show: (c) => !!c.s && carriesMedicines(c.s) }));
   if (type === "INV" || type === "PROFORMA") add(
@@ -284,7 +285,10 @@ export function docFields(type: DocType): Row[] {
   if (CHARGES.includes(type)) {
     add(text("issuingBody", ui(type === "FREIGHT" ? ENTRY_UI.issuedByTheForwarderOr : ENTRY_UI.insurer), { start: () => "" }),
       currencyRow(type === "FREIGHT" ? amountNeed : undefined),
-      num("total", ui(type === "FREIGHT" ? ENTRY_UI.freightToTheBorder : ENTRY_UI.sumInsured), type === "FREIGHT" ? { need: amountNeed, empty: positive } : {}));
+      num("total", ui(type === "FREIGHT" ? ENTRY_UI.freightCharged : ENTRY_UI.sumInsured), type === "FREIGHT" ? { need: amountNeed, empty: positive } : {}));
+    // (a freight invoice for the whole route: the carriage on from the place of arrival in the Union, where it shows it
+    // apart, which the customs value leaves out; value.ts freight)
+    if (type === "FREIGHT") add({ key: "afterImport", widget: "number", label: () => freightAfterArrivalField, wide: true });
     // (the voyage the insurance covers, and the day its cover takes effect: UCP 600 Art. 28(e), (f)(iii))
     if (type !== "FREIGHT") add(num("premium", ui(ENTRY_UI.premiumPaidIfItStates)),
       { key: "pol", widget: "port", label: ui(ENTRY_UI.voyageFrom), read: "pol" },

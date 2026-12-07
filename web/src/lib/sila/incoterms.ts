@@ -30,6 +30,12 @@ export const sellerCarries = (x?: string) => termsOf(x)?.carriage === "seller";
 export const insuranceInPrice = (x?: string) => { const t = termsOf(x); return t?.insures === "seller" || t?.transitRisk === "seller"; };
 /** The buyer contracts the main carriage (E and F rules): it books the transport and names the forwarder. */
 export const buyerCarries = (x?: string) => termsOf(x)?.carriage === "buyer";
+/**
+ * The price can carry the goods on past their arrival in the Union: the D rules and the C rules for any mode (CPT, CIP)
+ * name a place of destination, which may lie inside it (rail from China through Kazakhstan to Moscow); the sea C rules
+ * name the port of arrival. What such a price shows apart for after arrival stays out of the customs value (value.ts).
+ */
+export const carriesPastArrival = (x?: string) => { const r = incotermOf(x).rule; return r === "CPT" || r === "CIP" || r.startsWith("D"); };
 /** The rules under which the buyer contracts the main carriage (E and F). */
 export const BUYER_CARRIES = INCOTERMS.filter((r) => INCOTERM_RULES[r].carriage === "buyer");
 

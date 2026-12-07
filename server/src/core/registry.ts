@@ -81,7 +81,8 @@ const enteredFields = {
   pol: text(M.pol).optional(), pod: text(M.pod).optional(), polCode: locode.optional(), podCode: locode.optional(),
   latestShipment: iso.optional(), creditBy: iso.optional(), freeUntil: iso.optional(), calls: z.array(docType).max(L.calls).optional(), creditRef: text(M.creditRef).optional(), buyerName: text(M.buyerName).optional(), premium: money.optional(), effective: iso.optional(), cover: z.number().min(L.coverMin).max(L.coverMax).optional(), availableWith: text(M.availableWith).optional(), rules: text(M.rules).optional(), presentationDays: z.number().int().min(L.presentationMin).max(L.presentationMax).optional(), tolerance: z.number().min(0).max(L.toleranceMax).optional(), partials: z.enum(["allowed", "not allowed"]).optional(), transship: z.enum(["allowed", "not allowed"]).optional(), transshipAt: text(M.transshipAt).optional(), shutOutBill: text(M.shutOutBill).optional(), shutOut: z.number().int().min(0).max(1e9).optional(), consigneeAsked: z.enum(["order_issuing_bank", "issuing_bank", "applicant", "order_shipper"]).optional(), charterParty: iso.optional(),
   amendment: text(M.amendment).optional(),
-  // (a D-term invoice: what its price includes after import, shown apart: value.ts afterImport)
+  // (what a price carrying the goods past their arrival in the Union includes after it, or a freight invoice's carriage on
+  // from the place of arrival, shown apart: value.ts)
   afterImport: money.optional(),
   marks: text(M.marks).optional(),
   payBank: text(M.payBank).optional(), payBic: z.string().trim().toUpperCase().regex(/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/).optional().or(z.literal("")), payAccount: text(M.payAccount).optional(),

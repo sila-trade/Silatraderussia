@@ -1,5 +1,6 @@
 import { counted, fragment, msg, renderBi, inLang } from "./msg";
 import { fmtDate, fmtHome, fmtMoney, fmtNum, fmtRate, homeDay } from "../format";
+import { freightBeyondWords } from "./goods-words";
 import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
@@ -381,7 +382,7 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
   // (the rate the sheet converts at is an estimate until it is the one of the day customs registers the declaration:
   // ТК ЕАЭС ст. 38 п. 8, ст. 52 п. 6; RF-05)
   const filedOn = registeredDay(s), estimate = fx && filedOn && filedOn === fx.date ? "" : " — " + inLang(tx, msg("filing.rateEstimate"));
-  const part = (p: ValuePart) => p.state === "in" ? { v: fmtMoney(p.amount ?? 0, p.currency, lang), from: p.doc }
+  const part = (p: ValuePart) => p.state === "in" ? { v: fmtMoney(p.amount ?? 0, p.currency, lang) + (p.beyond ? `, ${L(freightBeyondWords(p.beyond))}` : ""), from: p.doc }
     : { v: p.state === "included" ? inLang(tx, msg("filing.sheetRows.1", { rule: { code: `${v.rule}` } })) : p.state === "owed" ? tx("Waiting for the freight invoice", "Ожидается инвойс за фрахт")
       : p.doc ? tx("Not stated on the insurance document", "Не указано в страховом документе") : tx("None on the file", "В досье нет"), from: p.doc };
   // (by rail: the wagons' numbers in box 18, or the containers in boxes 19 and 31; box 21 names no train, Решение КТС
