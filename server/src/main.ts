@@ -20,6 +20,7 @@ import { sweepRateLimits } from "./auth/ratelimit";
 import { sweepSessions } from "./auth/sessions";
 import { sweepSignatures } from "./auth/signing";
 import { rewrapFiles, sealOldFiles, sweepBlobs, useFilesKey } from "./core/blobs";
+import { eraseOldCommands } from "./core/command-log";
 import { sealOldTokens, tokensUnopened, useRowSecret } from "./core/sealed";
 import { anchoringFrom, anchorPending } from "./ledger/anchor";
 import { chainFrom, chainRound, recordRound, recordsFrom } from "./chain/chain";
@@ -321,6 +322,7 @@ if (config.ROLE !== "web") {
   const sweep = setInterval(() => {
     if (!awake()) return;
     for (const f of [sweepSessions, sweepRateLimits, sweepMail, sweepSignatures, sweepBlobs]) void f(pool).catch(() => {});
+    void eraseOldCommands(pool, config.COMMAND_LOG_DAYS).catch(() => {});
   }, 3_600_000);
   // resting, the day's jobs still run: a short window every six hours, each job once as it opens
   const windows = config.IDLE_AFTER_MINUTES ? setInterval(() => {

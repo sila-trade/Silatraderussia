@@ -12,6 +12,7 @@ import { queueMail } from "../mail/outbox";
 import type { Caller } from "./execute";
 import { HttpError } from "./http-error";
 import { eblStage } from "@core/bills";
+import { eraseCommandsOf } from "./command-log";
 
 // What the server does beside the rules when a command lands, in the same transaction: invitations become one-time
 // links by e-mail, a client's invitation to register carries a token instead of the company's id, and an eBL sent to
@@ -88,6 +89,8 @@ async function signInsGo(q: Q, kc: Config | undefined, people: string[]) {
   await q.query("update api_keys set revoked_at = now() where revoked_at is null and user_id = any($1)", [ids]);
   await q.query("update people set user_id = null where user_id = any($1)", [ids]);
   await q.query("delete from users where id = any($1)", [ids]);
+  // what their commands carried goes with the sign-in; the name, company, outcome and time stay (core/command-log.ts)
+  await eraseCommandsOf(q, { users: ids });
   if (kc && keycloakOn(kc)) for (const u of gone) if (u.kc_id) await deleteKcUser(kc, u.kc_id).catch(() => undefined);
   return gone.length;
 }

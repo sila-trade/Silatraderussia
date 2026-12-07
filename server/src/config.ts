@@ -53,6 +53,9 @@ const Schema = z.object({
    * at most MAIL_BATCH_MAX_MINUTES after the first; 0 sends each at once (the default where the test routes are on) */
   MAIL_BATCH_MINUTES: z.coerce.number().min(0).max(60).optional(),
   MAIL_BATCH_MAX_MINUTES: z.coerce.number().min(0).max(120).default(15),
+  /** the command log keeps what each command carried and answered this many days, then only its name, company,
+   * person, outcome and time (core/command-log.ts, isms/privacy.md; QA AR-11) */
+  COMMAND_LOG_DAYS: z.coerce.number().int().min(30).max(3650).default(180),
   ROLE: z.enum(["all", "web", "worker"]).default("all"),
   // how a change reaches the viewers: within this instance, or through Postgres for more than one (or a worker apart)
   BUS: z.enum(["memory", "pg"]).default("memory"),
@@ -116,7 +119,8 @@ const Schema = z.object({
   READER_OCR_AT_ONCE: z.coerce.number().int().min(1).max(8).default(1),
   READER_WAIT_SECONDS: z.coerce.number().int().min(5).max(90).default(25),
   READER_OCR_TOKEN: z.string().min(1).optional(),
-  // sanctions screening: the UN, EU, US and UK lists fetched every SCREENING_EVERY_HOURS, from each body or a mirror
+  // sanctions screening: the lists this deployment screens against (screening/screening.ts SCREENED: Russia's own),
+  // fetched every SCREENING_EVERY_HOURS, from each body or a mirror
   SCREENING: z.enum(["off", "on"]).default("off"),
   SCREENING_EVERY_HOURS: z.coerce.number().min(1).max(168).default(24),
   /** a mirror serving un.xml, eu.xml, ofac.xml, uk.xml and us.csv (an in-country copy, or a stand-in in tests) */
@@ -257,6 +261,9 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (kc !== 0 && kc !== 3) throw new Error("Sign-in needs KEYCLOAK_URL, KEYCLOAK_CLIENT_SECRET and KEYCLOAK_ADMIN_CLIENT_SECRET together");
   if (c.PASSWORD_SIGNIN === "on" && kc !== 0) throw new Error("PASSWORD_SIGNIN is for a platform without Keycloak: not both");
   if (c.NODE_ENV === "production" && kc === 0 && c.PASSWORD_SIGNIN !== "on") throw new Error("Sign-in needs Keycloak in production: KEYCLOAK_URL, KEYCLOAK_CLIENT_SECRET, KEYCLOAK_ADMIN_CLIENT_SECRET");
+  // a deployment where real companies work never rests: its health check reads the database each time, and the
+  // background work never waits for a request (ops/idle.ts; QA AR-10)
+  if (c.NODE_ENV === "production" && c.SANDBOX !== "on" && c.IDLE_AFTER_MINUTES) throw new Error("IDLE_AFTER_MINUTES is for a sandbox: a deployment with real companies never rests");
   // cookies marked Secure and HSTS come from an https address: production never runs without them
   if (c.NODE_ENV === "production" && !c.PUBLIC_URL.startsWith("https://")) throw new Error("PUBLIC_URL must be https in production");
   if (c.NODE_ENV === "production" && c.READER_OCR_URL && !c.READER_OCR_TOKEN) throw new Error("READER_OCR_URL needs READER_OCR_TOKEN in production");

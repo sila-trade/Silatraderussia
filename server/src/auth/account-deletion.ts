@@ -2,6 +2,7 @@ import type { Pool } from "pg";
 import type { Org, Person, Shipment, State } from "@core/types";
 import { seatEndBlock } from "@core/policy";
 import type { Config } from "../config";
+import { eraseCommandsOf } from "../core/command-log";
 import { execute, HttpError, type Caller, type Outcome } from "../core/execute";
 import { wsOfKind } from "../http/caller";
 import { keycloakOn } from "./accounts";
@@ -58,6 +59,9 @@ export async function deleteAccount(pool: Pool, config: Config, userId: string, 
     heard?.(await execute(pool, caller, by ? "deleteAccountOf" : "closeAccount", by ? [p.id, by.reason] : [], `delete-account:${p.id}`, { publicUrl: config.PUBLIC_URL, config }));
   }
   const u = (await pool.query<{ kc_id: string | null }>(`delete from users u where id = $1 and not exists (select 1 from people p where p.user_id = u.id and not p."left") returning kc_id`, [userId])).rows[0];
+  // what the account's commands carried goes with it, the commands that ended its seats too (a seat's hook may have
+  // taken the sign-in already); their name, company, outcome and time stay (core/command-log.ts)
+  if (u || !(await pool.query("select 1 from users where id = $1", [userId])).rowCount) await eraseCommandsOf(pool, { users: [userId] });
   if (!u) return;
   await pool.query("delete from sessions where user_id = $1", [userId]);
   await pool.query("update auth_tokens set used_at = now() where used_at is null and user_id = $1", [userId]);

@@ -217,6 +217,10 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
             JSON.stringify(args), JSON.stringify(result ?? null), changes.length ? "changed" : "unchanged",
             { orgs: written.orgs, shipments: written.shipments, tables, rows: changes.length }, Date.now() - started],
         );
+        // the uploads it named, marked on the upload itself: the sweep keeps them without reading the log, whose
+        // arguments are erased past their days (core/blobs.ts sweepBlobs, core/command-log.ts; QA AR-11)
+        const named = [...new Set(JSON.stringify(args).match(/\b[0-9a-f]{64}\b/g) ?? [])];
+        if (named.length) await q.query("update blobs set named_at = now() where sha256 = any($1) and named_at is null", [named]);
         return { result: result ?? null, changed: changes.length > 0, orgs: written.orgs, shipments: written.shipments, tables, gone, mails: written.mails, quiet: QUIET.includes(name) } as Outcome;
       });
       // (the command is saved whatever happens here: a recheck that fails waits for the files' next change or the restart's)

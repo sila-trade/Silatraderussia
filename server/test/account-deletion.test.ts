@@ -71,6 +71,10 @@ describe("deleting one's own account", () => {
     expect(await userGone(a.user)).toBe(true);
     expect((await pool.query("select 1 from sessions where user_id = $1", [a.user])).rowCount).toBe(0);
     expect((await pool.query("select 1 from api_keys where user_id = $1 and revoked_at is null", [a.user])).rowCount).toBe(0);
+    // what its commands carried goes; their name, company, outcome and time stay (QA AR-11)
+    const log = (await pool.query<{ args: unknown; erased_at: string | null }>("select args, erased_at from commands where user_id = $1", [a.user])).rows;
+    expect(log.length).toBeGreaterThan(0);
+    expect(log.every((r) => r.erased_at && JSON.stringify(r.args) === '{"erased":true}')).toBe(true);
     expect((await a.call("GET", "/api/auth/me")).statusCode).toBe(401);
     // the token works once, and only for that session
     expect((await a.call("POST", "/api/auth/delete/confirm", { token: ready })).statusCode).toBe(401);

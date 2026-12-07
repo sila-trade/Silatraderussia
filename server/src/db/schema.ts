@@ -322,7 +322,9 @@ export const commands = pgTable("commands", {
   at: created(),
   /** the transaction it was written in: whether a read was taken before it (http/kept.ts) */
   xact: xid8("xact").default(sql`pg_current_xact_id()`),
-}, (t) => [index("commands_at").on(t.at), index("commands_org").on(t.org, t.at)]);
+  /** when what it carried and answered was erased: past the days kept, or when its account was deleted (QA AR-11) */
+  erasedAt: ts("erased_at"),
+}, (t) => [index("commands_at").on(t.at), index("commands_org").on(t.org, t.at), index("commands_kept").on(t.at).where(sql`${t.erasedAt} is null`)]);
 
 /** Sila's own settings that change at run time, not in its configuration: the mailbox it sends from, connected by its admin. */
 export const settings = pgTable("settings", {
@@ -356,6 +358,8 @@ export const blobs = pgTable("blobs", {
   key: text("key"),
   createdBy: text("created_by"),
   createdAt: created(),
+  /** when a command first named the file: one never named is swept two days on (core/blobs.ts sweepBlobs; QA AR-11) */
+  namedAt: ts("named_at"),
 });
 /** Everyone who uploaded a file, the first (`blobs.created_by`) and any who uploaded the same bytes after: each may name it. */
 export const blobUploads = pgTable("blob_uploads", {

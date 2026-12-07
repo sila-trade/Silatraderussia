@@ -3,6 +3,7 @@ import type { Shipment } from "@core/types";
 import type { Config } from "../config";
 import { keycloakOn } from "../auth/accounts";
 import { deleteKcUser } from "../auth/kc-admin";
+import { eraseCommandsOf } from "../core/command-log";
 import type { Change } from "../core/persist";
 import { COLLS } from "../core/rows";
 import { tx, type Q } from "../db/q";
@@ -13,7 +14,8 @@ import { appendEvents } from "../ledger/events";
 // the files it opened as the importer and what they carry, its papers, appointments, links, notices, e-mails, messages
 // and bytes. A file of another company only waiting on one of them as its broker waits no more; anything else of
 // another company that names one of them stops the removal. The append-only evidence stays: the ledger (each row
-// removed or changed goes with an event that says so, in the history it belongs to), the log and the signatures.
+// removed or changed goes with an event that says so, in the history it belongs to), the log (what its commands carried
+// erased: core/command-log.ts) and the signatures.
 
 type Row = { id: string; data: unknown };
 export type CompanyRemoval = {
@@ -112,6 +114,7 @@ export async function removeCompanies(pool: Pool, config: Config, o: { orgs: str
       await del("oidc_flows", "user_id = any($1::uuid[])", [userIds]);
       await del("auth_tokens", "user_id = any($1::uuid[]) or person = any($2) or data->>'org' in (select id from gone_orgs)", [userIds, ids.people ?? []]);
       await del("users", "id = any($1::uuid[])", [userIds]);
+      r.counts.commands = await eraseCommandsOf(q, { users: userIds, orgs: o.orgs });
       await del("outbox", `status not in ('sent', 'skipped') and ((kind = 'mail' and ref = any($1)) or (kind = 'account' and lower(coalesce(payload->'rendered'->>'to', payload->>'to')) = any($2)))`,
         [ids.mails ?? [], emails]);
       await del("readings", "doc = any($1)", [ids.docs ?? []]);

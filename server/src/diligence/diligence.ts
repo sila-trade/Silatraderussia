@@ -80,7 +80,7 @@ type Party = { org: Org; people: { id: string; en: string; ru?: string }[]; pape
 // the LEI the company gave with its papers (a bank, on its licence), else the one its registry check rests on
 const leiOf = (o: Org) => o.ids?.lei ?? /^LEI\s+([A-Z0-9]{18}[0-9]{2})$/.exec(o.kyb?.checks.registry.ref?.trim() ?? "")?.[1];
 /** the checks' own version: a change to what they read or how makes every party due once */
-const CHECKS_VERSION = "8";
+const CHECKS_VERSION = "9";
 /** what a run is made on: when it changes, the party is checked again */
 const inputOf = (p: Party) => createHash("sha256").update(JSON.stringify([CHECKS_VERSION, p.org.name.en, p.org.email, p.org.country, leiOf(p.org) ?? "", p.people.map((x) => [x.en]).sort(),
   [...p.papers].sort(), p.org.kyb?.given?.at ?? "", p.org.ids ?? {}])).digest("hex").slice(0, 32);
@@ -127,10 +127,14 @@ const GLEIF_SRC = b("Global LEI register (GLEIF)", "Глобальный рее�
 const GLEIF_OWN = b("GLEIF's relationship records, the parents screened against the sanctions lists", "Записи GLEIF о связях; материнские компании проверены по санкционным спискам");
 const DOMAIN_SRC = b("The company's e-mail address; the domain's RDAP record", "Адрес электронной почты компании; запись RDAP домена");
 
-/** Politically exposed people among those who act for the company. */
+/**
+ * Politically exposed people among those who act for the company. Wikidata answers from abroad: the names of people
+ * acting for a company in Russia aren't sent there (152-ФЗ ст. 12, cross-border transfer; QA AR-11).
+ */
 async function pepCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "review">> {
   const at = new Date().toISOString();
   if (!p.people.length) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("No one acts for it on Sila yet", "От ее имени в Sila пока никто не действует") };
+  if (p.org.country === HOME.country) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("Not checked: the names of people acting for a company in Russia aren't sent to a source abroad (152-ФЗ, art. 12)", "Не проверялось: имена лиц, действующих от имени российской компании, в зарубежный источник не передаются (152-ФЗ, ст. 12)") };
   try {
     const items: NonNullable<DdCheck["items"]> = [];
     for (const person of p.people) {

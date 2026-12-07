@@ -302,6 +302,13 @@
       "when": 1796606667031,
       "tag": "0042_connection_switches",
       "breakpoints": true
+    },
+    {
+      "idx": 43,
+      "version": "7",
+      "when": 1796610899979,
+      "tag": "0043_command_retention",
+      "breakpoints": true
     }
   ]
 }

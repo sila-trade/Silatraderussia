@@ -46,6 +46,14 @@ describe("configuration", () => {
     expect(loadConfig({ DATABASE_URL: "postgresql://u:p@h/x", APP_SECRET: "x".repeat(40) }).CLAMAV).toBeUndefined();
   });
 
+  it("rests when idle only in a sandbox: a deployment with real companies reads its database at every health check (QA AR-10)", () => {
+    const base = { DATABASE_URL: "postgresql://u:p@h/x", APP_SECRET: "x".repeat(40), PUBLIC_URL: "https://sila.example", NODE_ENV: "production", CLAMAV: "off",
+      KEYCLOAK_URL: "https://id.sila.example", KEYCLOAK_CLIENT_SECRET: "c".repeat(32), KEYCLOAK_ADMIN_CLIENT_SECRET: "a".repeat(32) };
+    expect(() => loadConfig({ ...base, IDLE_AFTER_MINUTES: "10" })).toThrow(/IDLE_AFTER_MINUTES is for a sandbox/);
+    expect(loadConfig({ ...base, IDLE_AFTER_MINUTES: "10", SANDBOX: "on" }).IDLE_AFTER_MINUTES).toBe(10);
+    expect(loadConfig(base).IDLE_AFTER_MINUTES).toBe(0);
+  });
+
   it("takes a variable left empty as not set, and wants eBL interop's code and key together", () => {
     const base = { DATABASE_URL: "postgresql://u:p@h/x", APP_SECRET: "x".repeat(40) };
     const c = loadConfig({ ...base, ANCHOR_RPC_URL: "", ANCHOR_CHAIN_ID: "", DCSA_PLATFORM: " ", DCSA_SIGNING_KEY: "" });

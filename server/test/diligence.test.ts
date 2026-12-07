@@ -190,6 +190,8 @@ describe("the rules", () => {
 describe("every party that comes into play", () => {
   const admin = new Browser();
   const imp = new Browser();
+  /** a supplier abroad whose director held a public position */
+  let abroad = "";
   beforeAll(async () => { await admin.login("a.grigorieva@sila.ru"); await imp.login("e.sokolova@gorizont-trade.ru"); });
 
   it("is checked automatically: people, registry, ownership and domain, each with where the check was made", async () => {
@@ -200,8 +202,9 @@ describe("every party that comes into play", () => {
     const o = Object.values(st.orgs).find((x) => x.name.en === "Severny Sklad Warehousing Company")!;
     expect(run.checked).toContain(o.id);
     const c = Object.fromEntries(o.dd!.checks.map((x) => [x.key, x]));
-    // a minister of commerce today; the namesakes whose offices ended long ago are not
-    expect(c.pep).toMatchObject({ state: "found", items: [{ label: "Kirill Rodionov: Kirill Rodionov (Q90000001)", detail: "Deputy Minister of Industry and Trade of the Russian Federation (2022–)", url: "https://www.wikidata.org/wiki/Q90000001" }] });
+    // the names of the people acting for a company in Russia aren't sent abroad (152-ФЗ ст. 12; QA AR-11)
+    expect(c.pep).toMatchObject({ state: "none", note: { en: expect.stringMatching(/^Not checked: the names of people acting for a company in Russia aren't sent to a source abroad/) } });
+    expect(asked.some((u) => u.includes("wikidata.test") && /Rodionov|Родионов/.test(decodeURIComponent(u)))).toBe(false);
     expect(c.registry).toMatchObject({ state: "clear", lei: "5493000SEVSKLAD00141", entity: "ACTIVE", registration: "ISSUED", note: { en: expect.stringMatching(/^LEI 5493000SEVSKLAD00141: SEVERNY SKLAD WAREHOUSING COMPANY LLC, registered at Federal Tax Service \(Ministry of Finance\): Unified State Register of Legal Entities as 1027700289253/) } });
     // its parent, screened: on the EU and US lists, and in a country under embargo
     expect(c.ownership).toMatchObject({ state: "found", countries: ["IR"], items: [{ label: "MAHAN AIR (IR)", detail: expect.stringMatching(/^Possible match: .*(EU\.12240\.1|SDN-12927)/) }] });
@@ -212,9 +215,18 @@ describe("every party that comes into play", () => {
     // the risk, by fixed rules: high, enhanced diligence, each factor said
     const r = riskOf(o)!;
     expect(r).toMatchObject({ risk: "high", level: "enhanced" });
-    expect(r.factors.map((f) => `${f.risk}:${f.on}`)).toEqual(["high:pep", "high:ownership", "high:ownership", "medium:domain"]);
+    expect(r.factors.map((f) => `${f.risk}:${f.on}`)).toEqual(["high:ownership", "high:ownership", "medium:domain"]);
     // Sila's reviewers hear once
-    expect(st.notices.some((n) => n.title.en === "Due diligence found something: Severny Sklad Warehousing Company" && /people, ownership, e-mail address/i.test(n.body.en))).toBe(true);
+    expect(st.notices.some((n) => n.title.en === "Due diligence found something: Severny Sklad Warehousing Company" && /ownership, e-mail address/i.test(n.body.en))).toBe(true);
+  });
+
+  it("the people acting for a company abroad are looked up among public office holders: a minister today, not the namesakes whose offices ended long ago", async () => {
+    abroad = (await imp.cmd("inviteOrg", ["Caspian Optics FZE", "AE", "k.rodionov@caspianoptics.ae", "exporter"])).json().result as string;
+    await pool.query(`update people set data = jsonb_set(data, '{name}', '{"en":"Kirill Rodionov"}') where org = $1`, [abroad]);
+    await diligenceDue(pool, ctx, quiet, heard, 1, abroad);
+    const o = (await admin.state()).orgs[abroad];
+    expect(o.dd!.checks.find((x) => x.key === "pep")).toMatchObject({ state: "found", items: [{ label: "Kirill Rodionov: Kirill Rodionov (Q90000001)", detail: "Deputy Minister of Industry and Trade of the Russian Federation (2022–)", url: "https://www.wikidata.org/wiki/Q90000001" }] });
+    expect(riskOf(o)!.factors.map((f) => `${f.risk}:${f.on}`)).toContain("high:pep");
   });
 
   it("the findings and the risk are Sila's reviewers' alone: the company and its counterparties never see them", async () => {
@@ -227,8 +239,9 @@ describe("every party that comes into play", () => {
 
   it("the reviewer decides each finding, signed and with a reason; the risk follows from what is left", async () => {
     const id = Object.values((await admin.state()).orgs).find((x) => x.name.en === "Severny Sklad Warehousing Company")!.id;
-    expect((await admin.cmd("reviewFinding", [id, "pep", false, ""])).statusCode).toBe(409);
-    expect((await admin.cmd("reviewFinding", [id, "pep", false, "A different Kirill Rodionov: date of birth and passport number don't match the deputy minister's"])).json().changed).toBe(true);
+    expect((await admin.cmd("reviewFinding", [abroad, "pep", false, ""])).statusCode).toBe(409);
+    expect((await admin.cmd("reviewFinding", [abroad, "pep", false, "A different Kirill Rodionov: date of birth and passport number don't match the deputy minister's"])).json().changed).toBe(true);
+    expect(riskOf((await admin.state()).orgs[abroad])!.factors.map((f) => f.on)).not.toContain("pep");
     expect((await admin.cmd("reviewFinding", [id, "ownership", false, "GLEIF's parent record for this LEI was corrected; the parent is Severny Sklad Holdings"])).json().changed).toBe(true);
     // nobody but Sila's staff reviews
     expect((await imp.cmd("reviewFinding", [id, "domain", false, "fine"])).statusCode).toBe(403);
@@ -236,11 +249,11 @@ describe("every party that comes into play", () => {
     // the parent's country still counts, and the new domain
     expect(riskOf(o)?.factors.map((f) => `${f.risk}:${f.on}`)).toEqual(["high:ownership", "medium:domain"]);
     // checked again (Sila's admin asks): the same findings keep the reviewer's call
-    const again = await admin.call("POST", "/api/diligence/run", { org: id });
+    const again = await admin.call("POST", "/api/diligence/run", { org: abroad });
     expect(again.statusCode).toBe(200);
-    o = (await admin.state()).orgs[id];
+    o = (await admin.state()).orgs[abroad];
     expect(o.dd!.checks.find((c) => c.key === "pep")?.review).toMatchObject({ relevant: false, note: expect.stringMatching(/^A different Kirill/) });
-    expect((await imp.call("POST", "/api/diligence/run", { org: id })).statusCode).toBe(403);
+    expect((await imp.call("POST", "/api/diligence/run", { org: abroad })).statusCode).toBe(403);
   });
 
   it("a supplier the importer names is checked the same way; a source that can't be read is said, and tried again", async () => {

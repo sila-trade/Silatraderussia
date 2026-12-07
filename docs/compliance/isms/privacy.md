@@ -16,8 +16,9 @@ them and who receives them; Sila holds and carries them on its instructions (a p
 | Signatures and the audit log | Users | Who acted, when, the method, IP address and browser, the digest signed | Evidence that holds under 63-ФЗ (electronic signature) | Legal obligation; legitimate interest (evidence) | As trade records |
 | Request links | Link recipients (supplier, forwarder, bank staff) | E-mail address, what they did through the link | Let parties without a seat send and receive documents | Legitimate interest of the company that asked | With the file |
 | E-mail notices | Users, link recipients | Address, the notice | Tell people what needs them | Contract; legitimate interest | 12 months |
-| Sanctions screening | People at each party; companies | Names (English, Russian), the lists matched, the score, the reviewer's decision | Not deal with sanctioned persons (Federal Law No. 115-FZ of 7 August 2001; UN, EU, US, UK lists) | Legal obligation of Sila's users; legitimate interest | 5 years after the relationship ends |
-| Due diligence | Companies (people only where named in public records) | Public registry, LEI, domain and news results | Know who a party is before it comes into play (ADR 0021) | Legitimate interest; users' legal obligations | 5 years after the relationship ends |
+| Sanctions screening | People at each party; companies | Names (English, Russian), the lists matched, the score, the reviewer's decision | Not deal with sanctioned persons (Federal Law No. 115-FZ of 7 August 2001; Russia's own lists only, screening off until one is connected) | Legal obligation of Sila's users; legitimate interest | 5 years after the relationship ends |
+| Due diligence | Companies; the people acting for a company abroad | Public registry, LEI and domain results; for a company abroad, whether the people acting for it hold or held a public position (Wikidata) | Know who a party is before it comes into play (ADR 0021) | Legitimate interest; users' legal obligations | 5 years after the relationship ends |
+| The command log | Users, link recipients | Each command: what it carried and answered (it can repeat what the files hold, names and papers among them), who sent it, when, the outcome | Answer a request sent twice once; trace a fault | Legitimate interest (integrity, security) | What it carried and answered: 180 days (`COMMAND_LOG_DAYS`), then only the command's name, company, person, outcome and time, as trade records; erased at once when the account or the company leaves (`core/command-log.ts`) |
 | The reader | People named in documents | The document's content, sent to read fields that the sender then confirms | Save typing (research/21) | Contract | Not kept by the model's provider beyond the request; the reading kept with the document |
 | On the public chain | Users | A per-person address derived for signing, and hashes; no name, e-mail or document | Proof of deliveries and eBL title moves (ADR 0022) | Legitimate interest (evidence) | Permanent; the link from an address to a person exists only in Sila's database |
 
@@ -30,7 +31,7 @@ period customs and AML law ask of the parties for their records, unless a compan
 |---|---|
 | Access and portability (Art. 15, 20) | Self-service: Account → Your data → Download (`GET /api/auth/my-data`), in JSON: the account, seats, sessions, signatures, documents sent, messages written, the chain signing keys of their seats, how they sign in (kinds and names from Keycloak, never a secret), notices addressed to them, the commands they sent (without their contents) and the e-mails Sila sent them (what and when, without links). Anything more on request |
 | Rectification (Art. 16) | Name and language in the account; a seat's role by the company's admin; anything else on request |
-| Erasure (Art. 17) | Self-service: Account → Delete your account, after signing in again. Every seat the account holds ends, its sign-in, sessions and API keys go, and the e-mail address is erased; the name stays on the files' records, kept for their period (Art. 17(3)(b), (e)). A company's admin closes the company's account once no file it is on is in progress. On request, Sila's admin does the same (Organisations → People → Delete account), with the reason on Sila's log. Past audit entries keep the text they were written with. The chain holds no personal data |
+| Erasure (Art. 17) | Self-service: Account → Delete your account, after signing in again. Every seat the account holds ends, its sign-in, sessions and API keys go, and the e-mail address is erased, with what the commands it sent carried (their name, company, outcome and time stay); the name stays on the files' records, kept for their period (Art. 17(3)(b), (e)). A company's admin closes the company's account once no file it is on is in progress. On request, Sila's admin does the same (Organisations → People → Delete account), with the reason on Sila's log. Past audit entries keep the text they were written with. The chain holds no personal data |
 | Objection and restriction (Art. 18, 21) | On request, to screening and due diligence included; weighed against the users' legal obligations |
 | Automated decisions (Art. 22) | None. A screening match goes to a Sila reviewer; decisions on a file stay with customs, the agencies and the banks in their own systems |
 | Complaint | To Roskomnadzor, or the person's data protection authority in the EU or UK |
@@ -49,22 +50,25 @@ when, the answer.
 | Google (Gmail API) | Sending e-mail notices | Recipient address, the notice | Google's infrastructure, United States included | Google's data processing terms with standard contractual clauses |
 | Anthropic | The reader, where it is on | The content of the document being read | United States in the sandbox; production only through an in-country gateway (`config.ts` refuses otherwise) | Anthropic's commercial terms and data processing addendum; no training on the content |
 
-Not processors, but sources Sila queries: the UN, EU, US and UK sanctions lists (downloaded; nothing sent), and
-Wikidata, GLEIF, GDELT and RDAP (Sila sends a company's name, LEI or domain; never a person's details). The public
-chain, once connected, receives only hashes and addresses.
+Not processors, but sources Sila queries: Russia's sanctions lists once connected (downloaded; nothing sent); GLEIF
+and RDAP (Sila sends a company's name, LEI or domain); and Wikidata (in the United States), which is sent the names of
+the people acting for a company abroad to find public office holders, never those of a company in Russia
+(`diligence/diligence.ts`, 152-ФЗ ст. 12). The public chain, once connected, receives only hashes and addresses.
 
 A new sub-processor is added here before it receives any data, and the users told 30 days ahead.
 
 ## Transfers out of Russia, the EU and the UK
 
 The sandbox runs in Frankfurt. Production is to be hosted in Russia (152-ФЗ, ст. 18 п. 5: Russian citizens' data collected into databases in Russia); the
-transfers above are then to Google for e-mail only, under its standard contractual clauses, and data leaves Russia
-only as 152-ФЗ ст. 12 allows (cross-border transfers, notified to Roskomnadzor).
+transfers above are then to Google for e-mail and to Wikidata for the names of people acting for companies abroad, and
+data leaves Russia only as 152-ФЗ ст. 12 allows: the cross-border transfer notified to Roskomnadzor before due diligence
+is switched on there.
 
 ## Assessment: sanctions screening and due diligence (DPIA, Art. 35)
 
-- **What**: every party's company and people checked daily against the UN, EU, US and UK lists, and each company against
-  public registries, its LEI, its domain and news, on coming into play and every 30 days.
+- **What**: every party's company and people checked daily against Russia's own lists once one is connected, and each
+  company against public registries, its LEI and its domain, and the people acting for a company abroad among public
+  office holders, on coming into play and every 30 days.
 - **Necessary and proportionate**: Sila's users are bound to it (Federal Law No. 115-FZ of 7 August 2001; their banks and customs expect
   it); only names are compared, only official lists and public records used; no special category data.
 - **Risks to people**: a false match harms someone's business; a result seen by those it does not concern; a stale list.
