@@ -2,7 +2,7 @@ import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
 import { type DocType, type Goods, type Milestone, type Mode, PURPOSES, type Purpose, type RuleOwner } from "../types";
-import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
+import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, KP_BAN, KP_BAN_NAMED, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
@@ -191,6 +191,21 @@ export const REQUIREMENTS: Requirement[] = [
     "before-import", cite("ru-pp-1716-83-2018", "D1", "A1"), "text", { condition: true,
       onList: ru("Whether the goods are the list's (by their name, beside their code), and crushed stone the Ministry of Industry and Trade confirms meets GOST 8267-93, customs decides", "Относятся ли товары к перечню (по наименованию, помимо кода) и подтверждено ли Минпромторгом соответствие щебня ГОСТ 8267-93, решает таможня") }),
 
+  // (the special economic measures implementing the UN Security Council's resolutions on the DPRK: what may not be bought
+  // from it, whatever the goods' origin. A bar by the code and the country, said to every party, never held; the metals
+  // and statues the decree names without codes stand as a condition. QA RC-04)
+  R("kp-ban", "ru-president", { all: [{ hs: KP_BAN }, { any: [{ country: ["KP"] }, { dispatched: ["KP"] }] }] }, "prohibition",
+    ru("Coal, iron and iron ore, gold, titanium and vanadium ores and rare earth metals from the DPRK, whatever their origin, may not be bought by Russia's citizens and companies",
+      "Уголь, железо и железная руда, золото, титановая и ванадиевая руды и редкоземельные металлы из КНДР независимо от страны их происхождения не приобретаются гражданами и организациями Российской Федерации"),
+    "before-import", [...cite("ru-uk-729-2016"), ...cite("ru-uk-484-2017")], "text", { unmet: { what: ru("Not admitted", "Не допускается к ввозу"), cite: cite("ru-uk-729-2016") },
+      onList: ru("The decree's exceptions (coal of another origin moved through the DPRK only for export from the port of Rajin; iron and iron ore bought only for the livelihood of the DPRK's citizens, unrelated to its nuclear or missile programmes) are customs' to apply",
+        "Исключения указа (уголь иного происхождения, перемещаемый через КНДР исключительно для экспорта из порта Раджин; железо и железная руда, закупаемые исключительно для обеспечения средств к существованию граждан КНДР и не связанные с ее ядерной и ракетной программами) применяет таможня") }),
+  R("kp-ban-named", "ru-president", { all: [{ hs: KP_BAN_NAMED }, { any: [{ country: ["KP"] }, { dispatched: ["KP"] }] }] }, "prohibition",
+    ru("Copper, nickel, silver and zinc, and statues, from the DPRK, whatever their origin, may not be bought by Russia's citizens and companies",
+      "Медь, никель, серебро и цинк, а также памятники из КНДР независимо от страны их происхождения не приобретаются гражданами и организациями Российской Федерации"),
+    "before-import", cite("ru-uk-484-2017"), "text", { condition: true,
+      onList: ru("The decree names these goods without codes: whether the goods are its copper, nickel, silver, zinc or statues, customs decides",
+        "Указ называет эти товары без кодов: относятся ли товары к меди, никелю, серебру, цинку или памятникам, решает таможня") }),
   // ---------------------------------------------------------------- veterinary control (Россельхознадзор, mark 1)
   R("vet-control", "ru-rsn", { agency: [1, 13] }, "inspection", ru("Veterinary control at the border post: documentary, physical and laboratory (the Regulation on veterinary control, points 3.6, 3.14, 7.2), and the decision on the import",
     "Ветеринарный контроль в пункте пропуска: документарный, физический и лабораторный (Положение о едином порядке ветеринарного контроля, п. 3.6, 3.14, 7.2), и решение о ввозе"),

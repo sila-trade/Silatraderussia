@@ -34,6 +34,22 @@ export const UNFRIENDLY_COUNTRIES = ["AU", "AL", "AD", "BS", "GB", "GG", "JE", "
  * ru-pp-778-2014 D1; a test reads it there). Past it the ban stands, flagged until a decree extending it is checked. */
 export const EMBARGO_TO = "2028-12-31";
 
+/**
+ * What Russia's citizens and companies may not buy from the DPRK, whatever the goods' origin, under the special economic
+ * measures implementing the UN Security Council's resolutions 2270 and 2321 (Указ Президента РФ от 29.12.2016 № 729,
+ * п. 1 пп. 13–14, as amended by Указ от 14.10.2017 № 484): coal (2701, 2702), iron (groups 72, 73) and iron ore (2601);
+ * gold (7108, 7112 91 000 0), titanium ore (2614 00 000 0), vanadium ore (2615 90 000 9) and rare earth metals
+ * (2805 30 100 0, 2805 30 900 0, 2844, 2846, 3606), by the codes the decree gives (its two of 2805 30 are the whole
+ * subheading, which today's nomenclature splits otherwise). (The 2017 resolutions 2371, 2375 and 2397 have no decree of
+ * Russia's: their goods aren't barred here.)
+ */
+export const KP_BAN = ["2701", "2702", "72", "73", "2601", "7108", "7112910000", "2614000000", "2615900009", "280530", "2844", "2846", "3606"] as const;
+/**
+ * Copper, nickel, silver and zinc, and statues, which Указ № 484 (п. 1 пп. 19–20) bars buying from the DPRK and names
+ * without codes: their ores, the metals and their articles (2603, 74; 2604, 75; 2616 10, 7106; 2608, 79), and statuary
+ * (9703). The code alone doesn't settle them.
+ */
+export const KP_BAN_NAMED = ["2603", "74", "2604", "75", "261610", "7106", "2608", "79", "9703"] as const;
 /** Live animals and fish: the veterinary import permit (Положение, утв. Решением КТС № 317, п. 6.1). */
 export const LIVE_ANIMALS = ["01", "0301"];
 /** Cat and dog food put up for retail sale: it comes in without an import permit (Решение КТС № 317, the Single
