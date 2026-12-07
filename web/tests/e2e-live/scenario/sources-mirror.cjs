@@ -11,6 +11,12 @@ const SERVER = path.resolve(__dirname, "../../../../server");
 const { HttpsProxyAgent } = require(path.join(SERVER, "node_modules/https-proxy-agent"));
 const list = fs.readFileSync(path.join(SERVER, "src/regulation/sources.ts"), "utf8");
 const URLS = Object.fromEntries([...list.matchAll(/id: "([^"]+)",[\s\S]*?url: "([^"]+)"/g)].map((m) => [m[1], m[2]]));
+// the bodies' newest acts (sources.ts NEW_ACTS), each a search of the official portal by its signatory and a word of the
+// title, built as the server builds it (newActs): without them every acts:<id> source went unread on the scenario's server
+const PRAVO = list.match(/const PRAVO_PUBLICATION = "([^"]+)"/)?.[1];
+const acts = list.slice(list.indexOf("NEW_ACTS"), list.indexOf("const newActs"));
+for (const [, id, body, word] of acts.matchAll(/\["([a-z0-9-]+)", "([0-9a-f-]{36})", "([^"]*)"/g))
+  URLS[`acts:${id}`] = `${PRAVO}?${new URLSearchParams({ SignatoryAuthorityId: body, ...(word ? { Name: word } : {}), PageSize: "30", Index: "1" })}`;
 const EDITIONS = path.resolve(__dirname, "../out/scenario/sources");
 const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
 const agent = proxy ? new HttpsProxyAgent(proxy) : undefined;
