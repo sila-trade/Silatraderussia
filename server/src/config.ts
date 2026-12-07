@@ -109,6 +109,12 @@ const Schema = z.object({
   READER_OCR: z.enum(["local", "off"]).default("local"),
   /** or Sila's OCR service at an address (infra/ocr) instead */
   READER_OCR_URL: z.string().url().optional(),
+  /** what Sila's own engine takes on (QA RD-10): the pages of a scan it reads (12; fewer on a small server), the files it
+   * reads at once (1), and how long the sender's Autofill waits on a reading before the form says Sila is reading it and
+   * asks again */
+  READER_OCR_PAGES: z.coerce.number().int().min(1).max(12).default(12),
+  READER_OCR_AT_ONCE: z.coerce.number().int().min(1).max(8).default(1),
+  READER_WAIT_SECONDS: z.coerce.number().int().min(5).max(90).default(25),
   READER_OCR_TOKEN: z.string().min(1).optional(),
   // sanctions screening: the UN, EU, US and UK lists fetched every SCREENING_EVERY_HOURS, from each body or a mirror
   SCREENING: z.enum(["off", "on"]).default("off"),

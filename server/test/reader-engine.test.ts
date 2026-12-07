@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "vitest";
 import { PDFDocument, StandardFonts } from "pdf-lib";
-import { checked, drawSize, engineText, eraseRules, fitImage, leanOf, MAX_SIDE, merged, mixedCode, nearTwins, ownWords, specksOf, tsvWords, unboxed, unevenLight, type Seen } from "../src/reader/engine";
+import { checked, drawSize, engineLimits, engineText, eraseRules, inBackground, inTurn, fitImage, leanOf, MAX_SIDE, merged, mixedCode, nearTwins, ownWords, specksOf, tsvWords, unboxed, unevenLight, type Seen } from "../src/reader/engine";
 import { readRows } from "../src/reader/rules";
 import { linesOf, readingOrder, type Word } from "../src/reader/text";
 
@@ -320,5 +320,23 @@ describe("the size a page is read at", () => {
     expect(fitImage(2480, 3508)).toBeUndefined();
     expect(fitImage(6000, 8000)).toEqual({ height: MAX_SIDE });
     expect(fitImage(8000, 6000)).toEqual({ width: MAX_SIDE });
+  });
+});
+
+describe("the engine's turns", () => {
+  it("reads as many files at once as it is set to, a sender's before the ones nobody waits on", async () => {
+    // (a sender's Autofill waited behind every stated document's background read on a small server, QA RD-10)
+    const started: string[] = [], finish: Record<string, () => void> = {};
+    const read = (name: string) => () => new Promise<void>((done) => { started.push(name); finish[name] = done; });
+    const settle = () => new Promise((r) => setImmediate(r));
+    engineLimits({ atOnce: 1 });
+    const all = [inBackground(() => inTurn(read("stated-1"))), inBackground(() => inTurn(read("stated-2"))), inTurn(read("sender"))];
+    await settle();
+    expect(started).toEqual(["stated-1"]);
+    finish["stated-1"](); await settle();
+    expect(started).toEqual(["stated-1", "sender"]);
+    finish.sender(); await settle();
+    expect(started).toEqual(["stated-1", "sender", "stated-2"]);
+    finish["stated-2"](); await Promise.all(all);
   });
 });

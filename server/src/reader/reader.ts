@@ -11,6 +11,7 @@ import { compare, prefill, sureReads, type Reading } from "./fields";
 import type { OcrConfig } from "./ocr";
 import { pagesRead, readWithRules, RULES_VERSION, splitOf, titleIn } from "./rules";
 import { Unfinished } from "./text";
+import { engineLimits, inBackground } from "./engine";
 
 // The reader in Sila (research/21, docs/adr/0012). Sila's own reader reads a PDF's text, or a scan's through Sila's
 // OCR, by fixed rules on its server (reader/rules.ts: nothing leaves it) onto the sender's form for every type, unless
@@ -23,16 +24,20 @@ import { Unfinished } from "./text";
 
 /** The version of the fields and the instructions: a change makes a new reader, measured from scratch. */
 export const FIELDS_VERSION = "v10";
-export type ReaderCtx = { engine: "rules" | "claude"; cfg?: ReaderConfig; ocr?: OcrConfig; id: string; bar: number; min: number; checkBelow: number; fetcher?: typeof fetch };
+export type ReaderCtx = { engine: "rules" | "claude"; cfg?: ReaderConfig; ocr?: OcrConfig; id: string; bar: number; min: number; checkBelow: number; fetcher?: typeof fetch;
+  /** how long the sender's Autofill waits on a reading before the form says Sila is reading it (QA RD-10) */
+  waitMs?: number };
 
 export function readerFrom(c: Config): ReaderCtx {
   // with the OCR, a scan read before as unreadable is read again: the reader's name says it reads scans
   const ocr: OcrConfig | undefined = c.READER_OCR_URL ? { url: c.READER_OCR_URL, token: c.READER_OCR_TOKEN } : c.READER_OCR === "local" ? { local: true } : undefined;
+  engineLimits({ pages: c.READER_OCR_PAGES, atOnce: c.READER_OCR_AT_ONCE });
+  const waitMs = c.READER_WAIT_SECONDS * 1000;
   if (c.READER_PROVIDER === "claude" && c.ANTHROPIC_API_KEY) return {
     engine: "claude", cfg: { apiKey: c.ANTHROPIC_API_KEY, model: c.READER_MODEL, baseUrl: c.ANTHROPIC_BASE_URL, version: FIELDS_VERSION }, ocr,
-    id: `claude:${c.READER_MODEL}:${FIELDS_VERSION}`, bar: c.READER_BAR, min: c.READER_MIN, checkBelow: c.READER_CHECK_BELOW,
+    id: `claude:${c.READER_MODEL}:${FIELDS_VERSION}`, bar: c.READER_BAR, min: c.READER_MIN, checkBelow: c.READER_CHECK_BELOW, waitMs,
   };
-  return { engine: "rules", ocr, id: rulesId(ocr), bar: c.READER_BAR, min: c.READER_MIN, checkBelow: c.READER_CHECK_BELOW };
+  return { engine: "rules", ocr, id: rulesId(ocr), bar: c.READER_BAR, min: c.READER_MIN, checkBelow: c.READER_CHECK_BELOW, waitMs };
 }
 const rulesId = (ocr?: OcrConfig) => `rules:${RULES_VERSION}${ocr ? "+ocr" : ""}:${FIELDS_VERSION}`;
 /** Where a type's readings go unless Sila chose: Sila's own reader onto the form, a model's to the background. */
@@ -107,16 +112,28 @@ export async function forForm(pool: Pool, r: ReaderCtx | null, sha256: string, t
   if (!r || (!entryKind(type) && r.engine !== "rules")) return { mode: "off" as const };
   const mode = (await pool.query<{ mode: string }>("select mode from reader_types where type = $1", [type])).rows[0]?.mode ?? byDefault(r);
   if (mode !== "prefill") return { mode: "shadow" as const };
-  // a model out of reach as the sender presses Autofill: Sila's own rules read the file instead, as they read every type
-  // (it read "Sila doesn't read this kind of document" on a first-time run, 7 November)
-  const row = await readFile(pool, r, sha256, type).catch((e) => {
-    if (r.engine === "rules" || e instanceof HttpError) throw e;
-    return readFile(pool, { ...r, engine: "rules", cfg: undefined, id: rulesId(r.ocr) }, sha256, type);
-  }).catch((e) => {
-    // (the OCR stopped before it finished: nothing kept, the sender told to try again later: QA RD-13)
-    if (e instanceof Unfinished) return null;
-    throw e;
-  });
+  // one reading of a file at a time, whoever asks: a sender asking again joins the reading under way (QA RD-10)
+  const key = `${r.id}:${sha256}:${type}`;
+  let reading = underWay.get(key);
+  if (!reading) {
+    // a model out of reach as the sender presses Autofill: Sila's own rules read the file instead, as they read every type
+    // (it read "Sila doesn't read this kind of document" on a first-time run, 7 November)
+    reading = readFile(pool, r, sha256, type).catch((e) => {
+      if (r.engine === "rules" || e instanceof HttpError) throw e;
+      return readFile(pool, { ...r, engine: "rules", cfg: undefined, id: rulesId(r.ocr) }, sha256, type);
+    }).catch((e) => {
+      // (the OCR stopped before it finished: nothing kept, the sender told to try again later: QA RD-13)
+      if (e instanceof Unfinished) return null;
+      throw e;
+    }).finally(() => underWay.delete(key));
+    underWay.set(key, reading);
+    reading.catch(() => {});
+  }
+  // a scan read slowly (minutes on a small server) holds no request open: past the wait, the form says Sila is reading
+  // it and asks again, and the reading goes on (QA RD-10)
+  let timer: NodeJS.Timeout | undefined;
+  const row = await Promise.race([reading, new Promise<"reading">((res) => { timer = setTimeout(() => res("reading"), r.waitMs ?? 25_000); })]).finally(() => clearTimeout(timer));
+  if (row === "reading") return { mode: "prefill" as const, pending: true };
   if (!row) return { mode: "prefill" as const, unfinished: true };
   if (!row.reading) return { mode: "prefill" as const, unreadable: true };
   // (the document's own title, for the form to say when the file names another document: rules.ts titleOf)
@@ -128,6 +145,9 @@ export async function forForm(pool: Pool, r: ReaderCtx | null, sha256: string, t
   const split = blob ? await splitOf(blob.bytes) : undefined;
   return { mode: "prefill" as const, reading: row.id, ...prefill(row.reading, r.checkBelow), ...(title ? { title } : {}), ...(pages ? { pages } : {}), ...(split ? { split } : {}) };
 }
+
+/** the readings under way, by reader, file and type */
+const underWay = new Map<string, Promise<Row | null>>();
 
 /** a file's title by its OCR, once per file while the server runs: a scan's is read again on every Autofill otherwise */
 const titles = new Map<string, DocType | undefined>();
@@ -152,7 +172,8 @@ export async function drainReads(pool: Pool, r: ReaderCtx | null, log: Log, max 
       "update outbox set status = 'working', attempts = attempts + 1, next_at = now() + interval '10 minutes' where id = (select id from outbox where kind = 'reader' and status in ('pending', 'working') and attempts < 6 and next_at <= now() order by id limit 1 for update skip locked) returning id, ref, attempts")).rows[0];
     if (!row) break;
     try {
-      const code = await measure(pool, r, row.ref);
+      // (nobody waits on it: a sender's read goes first, QA RD-10)
+      const code = await inBackground(() => measure(pool, r, row.ref));
       await pool.query("update outbox set status = $2, sent_at = now(), last_error = null, payload = payload || $3 where id = $1", [row.id, code === "OFF" ? "skipped" : "sent", { code }]);
       if (code !== "OFF") log.info({ doc: row.ref, code }, "reader");
     } catch (e) {

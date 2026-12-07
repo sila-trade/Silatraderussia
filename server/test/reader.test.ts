@@ -25,10 +25,13 @@ const config = loadConfig();
 const quiet = { info: () => {}, warn: () => {} };
 const asked: { url: string; body: any }[] = [];
 let answer: (type: string) => Reading = () => ({});
+/** what the model waits on before it answers: a slow reading */
+let hold: Promise<void> = Promise.resolve();
 /** Anthropic's Messages API, as the stand-in: it records what it was sent and answers with a filled tool. */
 const stub = (async (url: string, init: RequestInit) => {
   const body = JSON.parse(String(init.body));
   asked.push({ url, body });
+  await hold;
   const type = /This is an? (.+?)\./.exec(body.messages[0].content[1].text)?.[1] ?? "";
   return new Response(JSON.stringify({ model: "claude-test", content: [{ type: "tool_use", id: "t1", name: "record_fields", input: answer(type) }], usage: { input_tokens: 1200, output_tokens: 300 } }), { status: 200 });
 }) as unknown as typeof fetch;
@@ -150,6 +153,29 @@ describe("the reader in Sila", () => {
     const res = await sup.call("POST", "/api/reader/read", { sha256: f.sha256, type: "PL" });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({ mode: "prefill", entered: { number: expect.stringMatching(/^NB-PL-/) } });
+  });
+
+  it("answers that it is reading a file read longer than the sender waits, reads it once, and gives it when asked again", async () => {
+    // (a scan read slowly held the sender's request open for minutes, QA RD-10)
+    let release!: () => void;
+    hold = new Promise((r) => { release = r; });
+    reader.waitMs = 300;
+    try {
+      answer = () => ({ number: v("NB-PL-0005"), date: v("2026-10-01"), lines: [{ desc: v("LED lamps"), hs: v("9405420039"), packages: v(30), grossKg: v(400) }] });
+      const before = asked.length;
+      const f = await sup.upload(pdf("pl-5"));
+      const ask = async () => (await sup.call("POST", "/api/reader/read", { sha256: f.sha256, type: "PL" })).json();
+      expect(await ask()).toEqual({ mode: "prefill", pending: true });
+      expect(await ask()).toEqual({ mode: "prefill", pending: true });
+      release();
+      let read = await ask();
+      for (let i = 0; read.pending && i < 20; i++) read = await ask();
+      expect(read).toMatchObject({ mode: "prefill", entered: { number: "NB-PL-0005", lines: [{ packages: 30, grossKg: 400 }] } });
+      expect(asked.length).toBe(before + 1);
+    } finally {
+      hold = Promise.resolve();
+      delete reader.waitMs;
+    }
   });
 
   it("reads only files the caller uploaded, and keeps nobody but Sila in its statistics", async () => {

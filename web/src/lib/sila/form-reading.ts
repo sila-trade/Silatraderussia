@@ -16,6 +16,8 @@ export type FormParty = Pick<Org, "id" | "name" | "short" | "ids">;
 export type ReadForForm = { mode: "off" | "shadow" | "prefill"; entered?: Entered & { consigneeName?: string; producerName?: string }; doubt?: string[]; unreadable?: boolean;
   /** the OCR stopped before it finished reading the file: to try again later (QA RD-13) */
   unfinished?: boolean;
+  /** Sila is still reading the file (a scan, on a small server): the form asks again (QA RD-10) */
+  pending?: boolean;
   /** a file longer than Sila reads: the pages it read, of how many (QA RD-08) */
   pages?: { read: number; of: number };
   /** a PDF that holds several documents: the pages of each, by the title it begins with (QA RD-08) */

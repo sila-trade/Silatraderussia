@@ -9,7 +9,7 @@ import { linesUnder, tariffReady } from "@core/tariff";
 import { AR_TITLES } from "./titles-ar";
 import { Unreadable } from "./claude";
 import { flightsIn, LINE_FIELDS, ONLY, SCALARS, scalarsOf, type ReadLine, type ReadValue, type Reading } from "./fields";
-import { engineText } from "./engine";
+import { engineText, ocrPages } from "./engine";
 import { ocrText, type OcrConfig } from "./ocr";
 import { garbled, hasText, joined, junkLayer, MAX_PAGES, pdfText, type TextLine } from "./text";
 
@@ -177,7 +177,7 @@ const halves = (raw: string) => {
 /** a label without the words in a script no pattern is in, where a Latin one is printed beside them: "发票号码 Invoice No."
  * is "Invoice No." (RD-17); a label in that script alone stays as it is */
 const latinPart = (s: string) => (/[A-Za-z]/.test(s) && /[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(s)
-  ? s.replace(/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}　-〿！-／：-＠]+/gu, " ").replace(/\s+/g, " ").trim() : undefined);
+  ? s.replace(/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}\u3000-〿！-／：-＠]+/gu, " ").replace(/\s+/g, " ").trim() : undefined);
 const fits = (re: RegExp, s: string) => fitsOne(re, s) || halves(s).some((h) => fitsOne(re, h)) || (latinPart(s) !== undefined && fitsOne(re, latinPart(s)!));
 const overlap = (a: Cell, b: Cell) => Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
 
@@ -718,9 +718,9 @@ export function kgIn(s: string): number | undefined {
 export function amountIn(s: string): number | undefined {
   // a scan's figures as an OCR may misread them: a letter O for a zero, an l or I for a one, inside a number ("3,2O0")
   s = s.replace(/(?<=\d[,.]?)[Oo]+(?=[\d,.\s]|$)/g, (m) => "0".repeat(m.length)).replace(/(?<=\d[,.]?)[lI|]+(?=[\d,.\s]|$)/g, (m) => "1".repeat(m.length));
-  const m = /-?\d{1,3}(?:[ ,.  ]\d{3})+(?:[.,]\d{1,3})?|-?\d+(?:[.,]\d{1,3})?/.exec(s.replace(/(?<=\d) (?=\d{3}\b)/g, " "));
+  const m = /-?\d{1,3}(?:[ ,.\u00A0\u202F]\d{3})+(?:[.,]\d{1,3})?|-?\d+(?:[.,]\d{1,3})?/.exec(s.replace(/(?<=\d) (?=\d{3}\b)/g, "\u00A0"));
   if (!m) return undefined;
-  let x = m[0].replace(/[   ]/g, "");
+  let x = m[0].replace(/[\u00A0\u202F ]/g, "");
   const dot = x.lastIndexOf("."), comma = x.lastIndexOf(",");
   if (dot >= 0 && comma >= 0) x = dot > comma ? x.replace(/,/g, "") : x.replace(/\./g, "").replace(",", ".");
   // a comma groups thousands only where every group before it is one ("2,010", "1,250,000"); after five figures it is the
@@ -1457,7 +1457,9 @@ export async function titleIn(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof f
 /** A PDF longer than Sila reads: the pages it read of how many, for the sender to check the rest (QA RD-08). */
 export async function pagesRead(bytes: Buffer): Promise<{ read: number; of: number } | undefined> {
   const t = await pdfText(bytes).catch(() => null);
-  return t && t.pages > MAX_PAGES ? { read: MAX_PAGES, of: t.pages } : undefined;
+  // (a scan, by the pages the engine reads now: a small server may read fewer, QA RD-10)
+  const read = t && !hasText(t) ? Math.min(MAX_PAGES, ocrPages()) : MAX_PAGES;
+  return t && t.pages > read ? { read, of: t.pages } : undefined;
 }
 /** The most pages of a combined PDF Sila looks through for where each document begins. */
 const SPLIT_PAGES = 60;
@@ -1491,7 +1493,7 @@ const figuresIn = (text: string) => new Set(text.replace(/(?<=\d)[,\u066C](?=\d{
  */
 function asShown(l: TextLine, shown?: Set<string>): TextLine {
   if (!ARABIC.test(l.text) || l.words.some((w) => w.c !== undefined)) return l;
-  const keep = (s: string) => s.replace(/\d(?:[\d,.\/-\u066C]*\d)?/g, (n) => ([...figuresIn(n)].every((f) => shown?.has(f)) ? n : UNSHOWN));
+  const keep = (s: string) => s.replace(/\d(?:[\d,./-\u066C]*\d)?/g, (n) => ([...figuresIn(n)].every((f) => shown?.has(f)) ? n : UNSHOWN));
   const words = l.words.map((w) => ({ ...w, s: keep(w.s) }));
   return { ...l, words, text: keep(l.text) };
 }
@@ -2673,7 +2675,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // else as running text names them ("approves the following model: SM-A155F, SM-A155F/DS"), for the sender to check
     // (a model number has letters and digits: "SM-A155F", not a year or a count)
     const code = (x: string) => /[A-Za-z]/.test(x) && /\d/.test(x);
-    const said = /\bmodels?(?:\s+(?:no\.?|numbers?))?\s*[:\-]?\s*((?:[A-Za-z0-9][\w\-/.]*)(?:\s*(?:,|;|\band\b|&)\s*[A-Za-z0-9][\w\-/.]*)*)/i.exec(text.replace(/\s+/g, " "));
+    const said = /\bmodels?(?:\s+(?:no\.?|numbers?))?\s*[:-]?\s*((?:[A-Za-z0-9][\w\-/.]*)(?:\s*(?:,|;|\band\b|&)\s*[A-Za-z0-9][\w\-/.]*)*)/i.exec(text.replace(/\s+/g, " "));
     const named = said ? said[1].split(/\s*(?:,|;|\band\b|&)\s*/i).map((x) => x.replace(/[.]+$/, "")).filter(code) : [];
     // (the table's model column over the one value under its heading read as a label: every row's model, M51)
     if (tm.length) cov.models = rv([...new Set(tm)].join(", "), 0.85);

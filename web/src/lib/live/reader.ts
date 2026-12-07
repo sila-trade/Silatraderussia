@@ -11,9 +11,17 @@ export { withReading, type ReadForForm } from "../sila/form-reading";
 // reads onto the form gets values; every other type the sender types, and the reader is measured in the background.
 // Either way the sender confirms every field before signing.
 
-export const readForForm = (sha256: string, type: DocType) =>
-  // (a request that failed is a file Sila couldn't read just now, never "Sila doesn't read this kind of document")
-  api<ReadForForm>("POST", "/api/reader/read", { sha256, type }).then((r): ReadForForm => ({ ...r, type })).catch((): ReadForForm => ({ mode: "prefill", unreadable: true, type }));
+export async function readForForm(sha256: string, type: DocType): Promise<ReadForForm> {
+  // (a scan Sila is still reading: asked again every few seconds, the form saying Sila is reading it, for up to half an
+  // hour; then it is a file Sila couldn't read yet, QA RD-10)
+  for (let i = 0; ; i++) {
+    // (a request that failed is a file Sila couldn't read just now, never "Sila doesn't read this kind of document")
+    const r = await api<ReadForForm>("POST", "/api/reader/read", { sha256, type }).catch((): ReadForForm => ({ mode: "prefill", unreadable: true }));
+    if (!r.pending) return { ...r, type };
+    if (i >= 60) return { mode: "prefill", unfinished: true, type };
+    await new Promise((res) => setTimeout(res, 3000));
+  }
+}
 
 const norm = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 // the words that don't tell one Russian post from the others ("Big Port of Saint Petersburg", "Pogranichny road crossing")

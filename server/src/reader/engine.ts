@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
@@ -36,8 +37,18 @@ export const fitImage = (w: number, h: number): { width?: number; height?: numbe
     : Math.max(w, h) > MAX_SIDE ? (w >= h ? { width: MAX_SIDE } : { height: MAX_SIDE })
     : undefined;
 const TIMEOUT_MS = 60_000;
-/** pages read by OCR, a document: as many as Sila reads of a PDF's own text */
-const MAX_PAGES = 12;
+/**
+ * How much the engine takes on (QA RD-10): the pages it reads of one document (as many as Sila reads of a PDF's own
+ * text, unless a small server is set to fewer), and the files it reads at once (one: about 150 MB a page, and the CPU's
+ * time). Set from the server's settings (reader.ts readerFrom).
+ */
+const LIMITS = { pages: 12, atOnce: 1 };
+export function engineLimits(x: { pages?: number; atOnce?: number }) {
+  if (x.pages) LIMITS.pages = Math.max(1, Math.min(12, Math.floor(x.pages)));
+  if (x.atOnce) LIMITS.atOnce = Math.max(1, Math.floor(x.atOnce));
+}
+/** the pages the engine reads of a document now */
+export const ocrPages = () => LIMITS.pages;
 
 /** a program the system stopped: its time ran out (SIGKILL at TIMEOUT_MS), or it was killed for memory */
 const stopped = (e: unknown) => !!e && typeof e === "object" && (!!(e as { killed?: boolean }).killed || (e as { signal?: string }).signal === "SIGKILL");
@@ -52,9 +63,26 @@ export const HOME_MODEL = "rus";
 export const engineHere = () => (probed ??= Promise.all([run("tesseract", ["--list-langs"], 10_000), run("pdftoppm", ["-v"], 10_000).catch((e: { stderr?: string }) => e.stderr ?? "")])
   .then(([langs]) => new RegExp(`\\b${HOME_MODEL}\\b`).test(langs) && /\beng\b/.test(langs)).catch(() => false));
 
-/** one file at a time: the engine's memory (about 150 MB a page) stays within a small server's */
-let queue: Promise<unknown> = Promise.resolve();
-const oneAtATime = <T>(f: () => Promise<T>): Promise<T> => { const p = queue.then(f, f); queue = p.catch(() => {}); return p; };
+/** a read nobody is waiting on (the background measure of a stated document): it waits while a sender's read is queued */
+const behind = new AsyncLocalStorage<boolean>();
+export const inBackground = <T>(f: () => Promise<T>): Promise<T> => behind.run(true, f);
+/**
+ * The engine's turns (QA RD-10): as many files at once as it is set to, a sender's read (Autofill, a filed declaration's
+ * number) first, then the background's in the order they came. A read the background started is never stopped for a
+ * sender's; the sender's goes next.
+ */
+let busy = 0;
+const waiting: { background: boolean; go: () => void }[] = [];
+const next = () => {
+  while (busy < LIMITS.atOnce && waiting.length) {
+    const i = waiting.findIndex((w) => !w.background);
+    waiting.splice(i >= 0 ? i : 0, 1)[0].go();
+  }
+};
+export const inTurn = <T>(f: () => Promise<T>): Promise<T> => new Promise<T>((resolve, reject) => {
+  waiting.push({ background: !!behind.getStore(), go: () => { busy++; f().then(resolve, reject).finally(() => { busy--; next(); }); } });
+  next();
+});
 
 /** A word as Tesseract gives it (a TSV row of level 5): its box in the image's pixels, from the top left. */
 export type Seen = { s: string; x0: number; y0: number; x1: number; y1: number; c: number };
@@ -71,7 +99,7 @@ export function tsvWords(tsv: string): Seen[] {
 }
 
 /** Arabic letters: a PDF may store them (a supplier's document), read right to left; no model here reads them */
-const AR = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/;
+const AR = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-\uFEFF]/;
 /** the country's own script, the one HOME_MODEL reads */
 const HOME = /\p{Script=Cyrillic}/u;
 const LATIN = /\p{Script=Latin}/u;
@@ -244,7 +272,7 @@ export function merged(home: Seen[], en: Seen[]): Seen[] {
   const kept = out.filter((w) => !(bare(w.s).length <= 2 && out.some((o) => o !== w && (o.x1 - o.x0) * (o.y1 - o.y0) >= (w.x1 - w.x0) * (w.y1 - w.y0) && overlap(o, w) >= 0.6
     && (asLatin(o.s).includes(asLatin(w.s)) || (bare(o.s).length <= 2 && asLatin(o.s) === asLatin(w.s) && (o.c > w.c || (o.c === w.c && out.indexOf(o) < out.indexOf(w))))))));
   // (a table's rules and a stamp's specks read as marks, or as a letter or two neither model is sure of: not words)
-  return kept.flatMap(unboxed).filter((w) => !/^[|¦[\]{}=_~—–\<>«»©®°*•]+$/.test(w.s) && !(bare(w.s).length <= 2 && w.c < 0.4)).sort((a, b) => a.y0 - b.y0 || byX(a, b));
+  return kept.flatMap(unboxed).filter((w) => !/^[|¦[\]{}=_~—–<>«»©®°*•]+$/.test(w.s) && !(bare(w.s).length <= 2 && w.c < 0.4)).sort((a, b) => a.y0 - b.y0 || byX(a, b));
 }
 
 /**
@@ -514,14 +542,14 @@ async function readImage(file: string, uneven = false): Promise<{ home: Seen[]; 
  */
 export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: Word[][]; sizes: { w: number; h: number }[] }): Promise<PdfText | null> {
   if (!(await engineHere())) return null;
-  return oneAtATime(async () => {
+  return inTurn(async () => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "sila-ocr-"));
     try {
       const isPdf = bytes.subarray(0, 5).toString("latin1") === "%PDF-";
       const lines: TextLine[] = [];
       if (isPdf) {
         await fs.writeFile(path.join(dir, "in.pdf"), bytes);
-        const want = (pages?.length ? pages : Array.from({ length: own?.sizes.length ?? MAX_PAGES }, (_, i) => i + 1)).slice(0, MAX_PAGES);
+        const want = (pages?.length ? pages : Array.from({ length: own?.sizes.length ?? LIMITS.pages }, (_, i) => i + 1)).slice(0, LIMITS.pages);
         for (const p of want) {
           const out = path.join(dir, `p${p}`);
           const pt = own?.sizes[p - 1];
@@ -542,7 +570,7 @@ export async function engineText(bytes: Buffer, pages?: number[], own?: { raw: W
       // an image: upright as the camera held it, in grey, at a size to read (fitImage); each page of a TIFF a scanner's
       // feeder saved several in (a covering letter first, the document after it)
       const { default: sharp } = await import("sharp");
-      const count = Math.max(1, Math.min(MAX_PAGES, (await sharp(bytes, { limitInputPixels: 40_000_000 }).metadata()).pages ?? 1));
+      const count = Math.max(1, Math.min(LIMITS.pages, (await sharp(bytes, { limitInputPixels: 40_000_000 }).metadata()).pages ?? 1));
       for (let p = 0; p < count; p++) {
         const img = sharp(bytes, { limitInputPixels: 40_000_000, page: p }).rotate();
         const meta = await img.metadata();
