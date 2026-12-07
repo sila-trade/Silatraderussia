@@ -13,11 +13,11 @@ export type Access = { member: { name: Bi; can: Bi }; admin: { name: Bi; can: Bi
 
 export const ACCESS: Record<Ws, Access> = {
   trade: {
-    member: { name: b("Everyone", "Все"), can: b("Opens shipment files, requests and checks documents, and messages the parties.", "Открывает досье поставок, запрашивает и проверяет документы, переписывается со сторонами.") },
+    member: { name: b("Everyone", "Каждый сотрудник"), can: b("Opens shipment files, requests and checks documents, and messages the parties.", "Открывает досье поставок, запрашивает и проверяет документы, переписывается со сторонами.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
   },
   broker: {
-    member: { name: b("Everyone", "Все"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "Ведет все досье клиентов: проверяет документы, готовит проекты деклараций и записывает номер из таможенной системы.") },
+    member: { name: b("Everyone", "Каждый сотрудник"), can: b("Works every client file: checks documents, prepares declaration sheets and records the customs system's number.", "Ведет все досье клиентов: проверяет документы, готовит проекты деклараций и записывает номер из таможенной системы.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
     licensed: { name: b("Authorised signatory", "Уполномоченный сотрудник"), can: b("Also approves and signs declarations, under a power of attorney from the company that Sila checks.", "Также подписывает декларации по доверенности компании, проверенной Sila.") },
   },
@@ -30,7 +30,7 @@ export const ACCESS: Record<Ws, Access> = {
     admin: { name: b("Head", "Руководитель"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
   },
   admin: {
-    member: { name: b("Everyone", "Все"), can: b("Reviews verifications and readings, and turns document rules on and off.", "Рассматривает проверки и прочтения, включает и выключает правила для документов.") },
+    member: { name: b("Everyone", "Каждый сотрудник"), can: b("Reviews verifications and readings, and turns document rules on and off.", "Рассматривает проверки и прочтения, включает и выключает правила для документов.") },
     admin: { name: b("Admin", "Администратор"), can: b("Also adds and removes people.", "Также добавляет и удаляет сотрудников.") },
   },
 };
@@ -38,6 +38,9 @@ export const ACCESS: Record<Ws, Access> = {
 export const isAdmin = (p?: Person) => !!p && !!p.admin && !p.left;
 /** Approves declarations: holds a licence Sila has checked. */
 export const isLicensed = (p?: Person) => !!p && !!p.licence && !p.checking && !p.left;
+/** The number of a person's own power of attorney to sign declarations. The one who registered a brokerage signs as its
+ * head, on the paper Sila checked with the company (its licence is the brokerage's register entry): none of their own. */
+export const powerOfAttorney = (st: Pick<State, "orgs">, p: Person) => (p.licence && p.licence !== st.orgs[p.org]?.ids.brokerLicence ? p.licence : undefined);
 
 /** Who works together: the company's people, or for customs the post's people (the pre-arrival desk has no post). */
 export function teamOf(st: State, p: Pick<Person, "org" | "post">): Person[] {

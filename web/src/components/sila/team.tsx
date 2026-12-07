@@ -4,7 +4,7 @@ import { initialsOf } from "@/lib/i18n";
 import { UserPlus } from "lucide-react";
 import { POSTS } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
-import { ACCESS, isAdmin, titleOf } from "@/lib/sila/roles";
+import { ACCESS, isAdmin, powerOfAttorney, titleOf } from "@/lib/sila/roles";
 import { addMember, removeMember, setAccess } from "@/lib/sila/store";
 import { changesAccess, isTeamAdmin } from "@/lib/sila/policy";
 import { useT } from "../i18n-provider";
@@ -104,7 +104,7 @@ export function TeamCard({ me }: { me: Me }) {
                     {p.checking && <Badge tone="warn">{say(A_TEAM_UI.licenceBeingChecked)}</Badge>}
                   </span>
                   <span className="block truncate text-[12px] text-muted">{L(titleOf(me.ws, p))}</span>
-                  <span className="ltr block truncate text-start text-[12px] text-faint">{p.email}{p.licence ? ` · ${p.licence}` : ""}</span>
+                  <span className="ltr block truncate text-start text-[12px] text-faint">{p.email}{powerOfAttorney(me.st, p) ? ` · ${powerOfAttorney(me.st, p)}` : ""}</span>
                 </span>
                 {(edit || remove) && (
                   <span className="flex flex-wrap items-center gap-x-3 gap-y-1">

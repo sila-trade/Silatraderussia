@@ -14,6 +14,18 @@ describe("the page of the companies a trading company works with", () => {
   });
 });
 
+describe("a brokerage person's own power of attorney", () => {
+  it("is the number they were given, never the brokerage's register entry its head signs under", async () => {
+    // (the A–Z run, 7 December: the head's row read "grigory@… · 0612/00", the brokerage's register number as theirs)
+    const { powerOfAttorney } = await import("@core/roles");
+    const st = { orgs: { b1: { ids: { brokerLicence: "0612/00" } } } } as never;
+    const person = (licence?: string) => ({ id: "p", org: "b1", name: { en: "" }, role: { en: "" }, email: "", licence });
+    expect(powerOfAttorney(st, person("0612/00"))).toBeUndefined();
+    expect(powerOfAttorney(st, person("МЧД 7c1f-0042"))).toBe("МЧД 7c1f-0042");
+    expect(powerOfAttorney(st, person())).toBeUndefined();
+  });
+});
+
 describe("the opening form's line on the order going to the supplier", () => {
   it("names the supplier with its e-mail", async () => {
     const { orderGoesWords } = await import("@core/goods-words");
