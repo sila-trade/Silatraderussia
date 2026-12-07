@@ -28,8 +28,9 @@ export const TECH_REGS: readonly (readonly [no: string, law: string])[] = [
 ];
 
 const r = (en: string, ru: string): Bi => ({ en, ru });
-const TO_CHECK = r("Not yet checked whether the Commission has a list of the products whose customs declaration is filed with its document of conformity: until it is, Sila asks for nothing under it (docs/NEXT-STEPS.md)",
-  "Не проверено, утвердила ли Комиссия перечень продукции, в отношении которой подача таможенной декларации сопровождается представлением документа об оценке соответствия: до проверки Sila по нему ничего не запрашивает (docs/NEXT-STEPS.md)");
+// (the Commission's page of each regulation, eec.eaeunion.org, read 7 December 2026, names the decisions it has taken on
+// it: a customs list is among them as "Перечень продукции с кодами ТН ВЭД")
+const NO_LIST = { en: "The Commission has adopted no list of the products whose customs declaration is filed with its document of conformity (its page at the Commission names none)", ru: "Перечень продукции, в отношении которой подача таможенной декларации сопровождается представлением документа об оценке соответствия, Комиссия не утверждала (на ее странице регламента он не назван)" };
 
 /** Why a regulation brings nothing into a file: no customs list read and no requirement of its own. */
 export const NOT_AT_IMPORT: Readonly<Record<string, Bi>> = {
@@ -38,9 +39,11 @@ export const NOT_AT_IMPORT: Readonly<Record<string, Bi>> = {
     "Устанавливает требования к маркировке пищевой продукции и собственной формы оценки соответствия не предусматривает: соответствие маркировки обеспечивается выполнением его требований и требований технических регламентов на отдельные виды пищевой продукции (ст. 5)"),
   "049/2020": r("It governs main pipelines as facilities, not goods brought in as such", "Устанавливает требования к магистральным трубопроводам как объектам, а не к ввозимым товарам"),
   "053/2026": r("It comes into force in Russia on 1 January 2028, and the Commission has not yet adopted its customs list", "Вступает в силу на территории Российской Федерации с 1 января 2028 г.; таможенный перечень к нему Комиссия еще не утвердила"),
-  "006/2011": TO_CHECK,
-  "012/2011": TO_CHECK,
-  "021/2011": TO_CHECK,
-  "026/2012": TO_CHECK,
-  "041/2017": TO_CHECK,
+  "012/2011": r("The Commission has adopted no list of the products whose customs declaration is filed with its document of conformity: Rostekhnadzor's position, put to the Commission's Consultative Committee on technical regulation on 26 May 2023 (the Ministry of Industry and Trade's letter of 17 March 2023 No. 25469/10), is that none can be drawn up, the regulation's scope being open",
+    "Перечень продукции, в отношении которой подача таможенной декларации сопровождается представлением документа об оценке соответствия, Комиссия не утверждала: по позиции Ростехнадзора, представленной Консультативному комитету по техническому регулированию 26 мая 2023 г. (письмо Минпромторга России от 17 марта 2023 г. № 25469/10), сформировать его невозможно ввиду открытой области применения регламента"),
+  "021/2011": r(`${NO_LIST.en}: food comes into a file by the lists of the regulations on its kinds and by the veterinary and phytosanitary controls`,
+    `${NO_LIST.ru}: пищевая продукция входит в досье по перечням технических регламентов на ее отдельные виды и по ветеринарному и фитосанитарному контролю`),
+  "026/2012": r(NO_LIST.en, NO_LIST.ru),
+  "041/2017": r("Its coming into force rests on the condition of point 4 of Council Decision No. 19 of 3 March 2017 (the procedures for the register of chemical substances and mixtures and for notifying new substances, adopted by Council Decision No. 61 of 1 August 2025), and the Commission has adopted no list of the products whose customs declaration is filed with its document of conformity",
+    "Вступление в силу зависит от условия пункта 4 Решения Совета ЕЭК от 3 марта 2017 г. № 19 (порядки ведения реестра химических веществ и смесей и нотификации новых химических веществ утверждены Решением Совета ЕЭК от 1 августа 2025 г. № 61); перечень продукции, в отношении которой подача таможенной декларации сопровождается представлением документа об оценке соответствия, Комиссия не утверждала"),
 };

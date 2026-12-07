@@ -192,7 +192,9 @@ async function start() {
   const expectRefusal = (re) => { expected.push(re); };
   // (SHOTS=<dir>: every person's window kept after each step, for the review by hand: shots.cjs)
   const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); if (process.env.SHOTS) require("./shots.cjs").step(pages, `${c ? "" : "FAIL "}${m}`); return c; };
-  const browser = await chromium.launch();
+  // (in a UTF-8 locale, as a person's computer runs: under POSIX, Chromium drops a file whose name isn't ASCII, and a
+  // Russian document named in Cyrillic never reaches the form)
+  const browser = await chromium.launch({ env: { ...process.env, LANG: process.env.LANG || "C.UTF-8" } });
   /** a browser for one person: English on a laptop, or (opts) another language and screen */
   // every person's browser, for a picture of each when a run stops
   const pages = [];

@@ -12,7 +12,7 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 | G-PHYTO | Phytosanitary certificate | exporter | before_shipping | 650 | 650 | phyto-certificate |
 | G-IMPPERMIT | Import permit (Rosselkhoznadzor) | importer | before_shipping | 1548 | 1548 | vet-permit |
 | G-SGR | Certificate of state registration (Rospotrebnadzor) | importer | before_declaration | 128 | 128 | sgr |
-| G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 1226 | 1226 | conformity-certificate |
+| G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 1228 | 1228 | conformity-certificate |
 | G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 2440 | 2440 | conformity-declaration |
 | G-TYPE | Vehicle type approval (ОТТС) or design safety certificate (СБКТС) | importer | before_declaration | 606 | 606 | vehicle-type |
 | G-REGCERT | Registration certificate (medicine or medical device) | importer | before_shipping | 138 | 138 | medical-device, medicine |
@@ -25,7 +25,7 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 - **G-PHYTO**: 2 (629), 2+13 (13), 1+2 (3), 2+6+13 (2), 2+7 (2), 2+6 (1)
 - **G-IMPPERMIT**: 1 (1457), 1+4 (47), 1+3 (33), 1+14 (6), 1+2 (3), 1+6 (1), 1+6+7 (1)
 - **G-SGR**: 4 (81), 1+4 (47)
-- **G-COC**: none (928), 15 (93), 11 (70), 5+11 (60), 7 (22), 13+15 (15), 17 (14), 14 (5), 5 (5), 13 (3), 7+11 (3), 3 (2), 9 (2), 10 (1), 3+14 (1), 5+9 (1), 9+15 (1)
+- **G-COC**: none (930), 15 (93), 11 (70), 5+11 (60), 7 (22), 13+15 (15), 17 (14), 14 (5), 5 (5), 13 (3), 7+11 (3), 3 (2), 9 (2), 10 (1), 3+14 (1), 5+9 (1), 9+15 (1)
 - **G-DOCONF**: none (1149), 1 (517), 15 (202), 2 (117), 5+11 (90), 11 (84), 5 (49), 1+4 (46), 13 (36), 9+11 (29), 7 (27), 17 (18), 8+15 (18), 6+8+15 (12), 6+13+15 (9), 8 (9), 2+13 (5), 13+15 (4), 7+11 (4), 8+13 (2), 9 (2), 1+2 (1), 1+3 (1), 10 (1), 13+14 (1), 14 (1), 3 (1), 4 (1), 6+17 (1), 6+7+13+15 (1), 8+13+14 (1), 9+15 (1)
 - **G-TYPE**: none (600), 13 (6)
 - **G-REGCERT**: 6+8 (41), 9 (41), 9+11 (29), 8+13 (14), 8+9 (6), 8+13+14 (3), 5+9 (2), 9+15 (1), 9+17 (1)

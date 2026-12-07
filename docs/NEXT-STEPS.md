@@ -322,12 +322,21 @@ another market: no legalisation, no chamber's attestation, no other country's cu
    Нижний Зарамаг» (10803050), checked against the classifier of customs bodies. The watcher reads the portal for new
    protocols. Open: the ДТ's coding of the two by the FTS's own classifier rests on ОКСМ; the FTS's order adding them
    (No. 1245 of 08.10.2008) isn't in the library from an official source.
-6. **Technical regulations whose customs list isn't checked** (QA RG-10; `regulation/tech-regs.ts` NOT_AT_IMPORT):
-   ТР ТС 006/2011 (pyrotechnics), 012/2011 (equipment for explosive atmospheres), 021/2011 (food), 026/2012 (small
-   craft) and ТР ЕАЭС 041/2017 (chemical products). Whether the Commission adopted a list of the products whose customs
-   declaration carries their document is to be found on docs.eaeunion.org (the portal has no search: by the decision's
-   date and number, from each regulation's page on eec.eaeunion.org) and read into `conformity_eec.py` LISTS; until
-   then Sila asks for nothing under them, and the guard says so. The next tariff rebuild carries 042's list as 042/2017.
+6. **Technical regulations without a customs list** (QA RG-10; `regulation/tech-regs.ts` NOT_AT_IMPORT), each read on 7
+   December 2026 from the regulation's page at the Commission (eec.eaeunion.org), which names a customs list among its
+   decisions as «Перечень продукции с кодами ТН ВЭД»:
+   - ТР ТС 006/2011 (pyrotechnics) has one: Решение Коллегии ЕЭК от 19.04.2012 № 30, the Commission's own file of it
+     (the portal's page isn't found), read into the tariff (3604 10 000 0 and 3604 90 000 0, a certificate or a
+     declaration by kind);
+   - ТР ТС 012/2011 (equipment for explosive atmospheres) has none, and none is coming: Rostekhnadzor's position, put
+     to the Commission's Consultative Committee on technical regulation on 26 May 2023 (the agenda of its 50th meeting,
+     eec.eaeunion.org KK-50.pdf; Minpromtorg's letter of 17.03.2023 No. 25469/10), is that its open scope admits no list;
+   - ТР ТС 021/2011 (food), 026/2012 (small craft): no list on their pages; food comes in by the lists of the
+     regulations on its kinds and by the veterinary and phytosanitary controls;
+   - ТР ЕАЭС 041/2017 (chemical products): its coming into force rests on point 4 of Council Decision No. 19 of 2017
+     (the register's and notification's procedures, Council Decision No. 61 of 01.08.2025), and it has no list.
+   042's list is carried as 042/2017. A list the Commission adopts later reaches Sila by the watcher of the
+   Commission's list of technical regulations (`eec-technical-regulations`), and the guard asks for its row.
 
 ## 6. The way to a consolidated platform
 

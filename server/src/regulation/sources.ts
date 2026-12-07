@@ -72,6 +72,13 @@ const NEW_ACTS: [id: string, body: string, word: string, publisher: Bi, title: B
     { en: "New acts of the Government on goods marking", ru: "Новые акты Правительства о маркировке товаров" }, ["marking"]],
   ["president-measures", "225698f1-cfbc-4e42-9caa-32f9f7403211", "экономических мер", { en: "President of the Russian Federation", ru: "Президент Российской Федерации" },
     { en: "New decrees of the President on special economic measures", ru: "Новые указы Президента о специальных экономических мерах" }, ["embargo", "rsn-unfriendly"]],
+  // (who sets Russia's sanctions and how, RC-10: the President decides special economic measures by decree (281-ФЗ,
+  // above) and measures against unfriendly states' actions under 127-ФЗ, whose amendments come as federal laws; the
+  // Government implements each decree by a resolution "о мерах по реализации Указа", with its lists of goods and persons)
+  ["gov-measures", "8005d8c9-4b6d-48d3-861a-2a37e69fccb3", "реализации Указа Президента", { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    { en: "New acts of the Government implementing the President's decrees (special economic measures, their lists of goods and persons)", ru: "Новые акты Правительства о реализации указов Президента (специальные экономические меры, перечни товаров и лиц)" }, ["embargo", "rsn-unfriendly"]],
+  ["laws-measures", "225698f1-cfbc-4e42-9caa-32f9f7403211", "мерах воздействия", { en: "President of the Russian Federation", ru: "Президент Российской Федерации" },
+    { en: "New federal laws on measures against unfriendly states' actions (127-ФЗ and its kin)", ru: "Новые федеральные законы о мерах воздействия (противодействия) на недружественные действия иностранных государств (127-ФЗ и связанные)" }, []],
   ["fcs", "fbd0ee1f-dbe6-471b-a56c-3d521e53ff16", "", { en: "Federal Customs Service of Russia", ru: "Федеральная таможенная служба" },
     { en: "New orders of the Federal Customs Service", ru: "Новые приказы ФТС России" }, ["declaration", "invoice"]],
   ["minpromtorg-goods", "852b803d-4d5b-4ed1-aaca-03284c0bc35e", "товаров", { en: "Ministry of Industry and Trade", ru: "Министерство промышленности и торговли Российской Федерации" },

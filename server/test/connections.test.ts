@@ -38,7 +38,7 @@ describe("the monitoring lines behind", () => {
 describe("the bodies' newest acts", () => {
   it("are watched daily at the official portal, one body and word a search, and a new act is a line of its own for the reviewer", () => {
     const feeds = SOURCES.filter((s) => s.kind === "acts");
-    expect(feeds.map((s) => s.id)).toEqual(["acts:gov-import", "acts:gov-duties", "acts:gov-recycling", "acts:gov-marking", "acts:president-measures", "acts:fcs",
+    expect(feeds.map((s) => s.id)).toEqual(["acts:gov-import", "acts:gov-duties", "acts:gov-recycling", "acts:gov-marking", "acts:president-measures", "acts:gov-measures", "acts:laws-measures", "acts:fcs",
       "acts:minpromtorg-goods", "acts:minfin-customs", "acts:fsvps", "acts:minselkhoz-vet", "acts:rosfinmonitoring"]);
     expect(feeds.every((s) => s.everyHours === 24 && !s.homeOnly && s.url.startsWith("http://publication.pravo.gov.ru/api/Documents?SignatoryAuthorityId="))).toBe(true);
     const page = (...acts: [string, string][]) => JSON.stringify({ items: acts.map(([day, n]) => ({ publishDateShort: `${day}T00:00:00`, complexName: n })) });
