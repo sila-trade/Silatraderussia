@@ -2,7 +2,7 @@ import { countOf, msg, renderBi } from "./msg";
 import { type Bi, owns, ruOf } from "../i18n";
 import { fmtDate, fmtTime } from "../format";
 import { DD_NAME } from "./diligence";
-import { usListsOf } from "./kyb";
+import { notScreened, usListsOf } from "./kyb";
 import type { DdKey, KybAlert } from "./types";
 
 // What Sila's screening page says to its reviewer (app/admin/monitoring/page.tsx): when the parties were last screened,
@@ -13,7 +13,7 @@ import type { DdKey, KybAlert } from "./types";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 /** When the parties were last screened against the sanctions lists. */
-export const lastScreenedWords = (at?: string | null): Bi => at ? b(`Last screened ${fmtDate(at, "en")}, ${fmtTime(at, "en")}`, `Последняя проверка ${fmtDate(at, "ru")}, ${fmtTime(at, "ru")}`) : b("Not screened yet", "Проверка еще не проводилась");
+export const lastScreenedWords = (at?: string | null): Bi => at ? b(`Last screened ${fmtDate(at, "en")}, ${fmtTime(at, "en")}`, `Последняя проверка ${fmtDate(at, "ru")}, ${fmtTime(at, "ru")}`) : notScreened(b("Not screened yet", "Проверка еще не проводилась"));
 /** When a company was last screened, and the sanctions lists it was screened against. */
 export const screenedOnWords = (at: string, lists: Bi): Bi => renderBi(msg("screening.screenedOnWords", { at: { text: b(fmtDate(at, "en", true), fmtDate(at, "ru", true)) }, lists: { text: lists } }));
 /** A supplier's verification: rejected, asked for its papers, or its registry extract given; and when. */

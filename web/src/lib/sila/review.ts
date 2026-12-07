@@ -6,7 +6,7 @@ import { type Bi, inLangOf, owns, ruOf, listIn } from "../i18n";
 import { DOC } from "./catalog";
 import { validInn, validOgrn } from "./parties";
 import { checked as ddChecked, DD_NAME, givenProblems, paperNote, riskOf } from "./diligence";
-import { alertsOf, kybByHand, kybKeysOf, KYB_NAME, screenedOn, usListsOnly } from "./kyb";
+import { alertsOf, kybByHand, kybKeysOf, KYB_NAME, NOT_CONNECTED, screenedLists, screenedOn, usListsOnly } from "./kyb";
 import type { DocType, Org, SanctionMatch, Severity, State, Verification } from "./types";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
@@ -182,7 +182,9 @@ function sanctionsLine(st: State, o: Org, v: Verification | undefined, now: numb
   const on = st.screening || !v ? screenedOn(st, o, now) : undefined;
   if (line?.ok === true || on) return pass("sanctions", SANCTIONS, on
     ? renderBi(msg("review.sanctionsLine.2", { lists: { text: on.lists }, at: { date: on.at } }))
-    : b("No match for the company or its people on the UN, EU, US and UK lists", "Нет совпадений компании или ее сотрудников со списками ООН, ЕС, США и Великобритании"));
+    : b("No match for the company or its people on the sanctions lists", "Нет совпадений компании или ее сотрудников с санкционными списками"));
+  // (no list connected to screen on, RC-10: the reviewer's own look, never a wait for a screening that won't run)
+  if (!screenedLists().length) return manual("sanctions", SANCTIONS, NOT_CONNECTED);
   return waiting("sanctions", SANCTIONS, b("Screening runs within minutes", "Проверка проводится в течение нескольких минут"));
 }
 

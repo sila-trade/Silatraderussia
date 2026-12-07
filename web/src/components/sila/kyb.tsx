@@ -5,7 +5,7 @@ import { LIVE } from "@/lib/mode";
 import { useRef, useState } from "react";
 import { CircleAlert, CircleCheck, CircleDashed, CirclePause } from "lucide-react";
 import { fmtDate } from "@/lib/format";
-import { ALERT_KIND, kybKeysOf, KYB_NAME, kybStatus, kybTone, openAlerts, SANCTION_LIST, screenedOn, verifiedAccounts } from "@/lib/sila/kyb";
+import { ALERT_KIND, kybKeysOf, KYB_NAME, kybStatus, kybTone, notScreened, openAlerts, SANCTION_LIST, screenedOn, verifiedAccounts } from "@/lib/sila/kyb";
 import { useMe, type Me } from "@/lib/sila/me";
 import { addAccount, pickAccount } from "@/lib/sila/store";
 import { actsAsSeller, verifiedAsSupplier } from "@/lib/sila/policy";
@@ -73,7 +73,7 @@ export function Monitoring({ o, className }: { o: Org; className?: string }) {
   const on = screenedOn(me.st, o, now);
   return (
     <p className={cx("text-[12px] text-muted", className)}>
-      {on ? say(screenedOnWords(on.at, on.lists)) : say(KYB_UI.notScreenedAgainstTheSanctions)}
+      {on ? say(screenedOnWords(on.at, on.lists)) : say(notScreened(KYB_UI.notScreenedAgainstTheSanctions))}
     </p>
   );
 }

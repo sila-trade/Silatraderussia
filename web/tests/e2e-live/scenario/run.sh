@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The A–Z scenario: every stage in order, from an empty database (stage 1 resets it), against a running Sila server set
-# up as README.md "The A–Z scenario" says (sandbox and test routes on, the outside feeds on, eBL interop, a local chain,
+# up as README.md "The A–Z scenario" says (sandbox and test routes on, the outside feeds on, a local chain,
 # Keycloak, the sources mirror). Each stage's checks go to out/scenario/<stage>.log, its screenshots to shots/ and the
 # documents it printed to docs/; the run fails if any check failed or a stage stopped.
 #
@@ -16,7 +16,9 @@ cd "$(dirname "$0")/../../.."
 : "${SCENARIO_DB:?set SCENARIO_DB: the database URL the server uses}"
 export SCENARIO_PW SCENARIO_DB
 OUT=tests/e2e-live/out/scenario
-STAGES="${STAGES:-1-parties 2-rice 3-desks 4-dairy 5-breakers 5b-platforms 5c-repeat 6-exceptions}"
+# (5b-platforms, an eBL between two platforms, is set aside with eBL interop: server/src/dcsa/pint.ts EBL_INTEROP; run it
+# by STAGES when interop returns)
+STAGES="${STAGES:-1-parties 2-rice 3-desks 4-dairy 5-breakers 5c-repeat 6-exceptions}"
 if [ "${1:-}" = "--fresh" ]; then
   rm -rf "$OUT/shots" "$OUT/docs" "$OUT/sources" "$OUT/dcsa"
   rm -f "$OUT/ctx.json" "$OUT/coverage.json" "$OUT"/*.log "$OUT"/*.err

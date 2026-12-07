@@ -22,7 +22,9 @@ describe("Sila's review of a brokerage's registration", () => {
   it("checks its papers against what it registered, as they come in", () => {
     const { org, person } = registerCompany(st, null, brokerage);
     const a = { org, person };
-    expect(states(st, org)).toMatchObject({ cr: "waiting", sig: "waiting", licence: "pass", unique: "pass", sanctions: "waiting", dd: "waiting" });
+    // (no Russian list connected to screen on, RC-10: the reviewer looks for themselves, told why)
+    expect(states(st, org)).toMatchObject({ cr: "waiting", sig: "waiting", licence: "pass", unique: "pass", sanctions: "manual", dd: "waiting" });
+    expect(lines(st, org).find((c) => c.key === "sanctions")?.note.en).toBe("Not screened: Rosfinmonitoring's lists aren't connected to Sila yet");
     // the registration paper with another number, then expired, then right
     addPaper(st, a, "CR", pdf("cr1"), { number: "1127847771021", validUntil: "2027-01-01T00:00:00.000Z" });
     expect(states(st, org).cr).toBe("high");

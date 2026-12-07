@@ -53,7 +53,25 @@ export const ALERT_KIND: Record<KybAlert["kind"], Bi> = {
 };
 
 /** The lists every company is screened against each morning. */
-export const LISTS = b("UN, EU, US and UK sanctions and restricted-party lists", "Санкционные списки и списки лиц с ограничениями ООН, ЕС, США и Великобритании");
+/**
+ * The sanctions lists Sila screens against here: Russia's own only, as only they bear on an import into Russia (the
+ * owner, 6 December, RC-10: «нам единственные санкции которые важны это рф»). None is connected yet: Rosfinmonitoring's
+ * lists (115-ФЗ ст. 6, 7.4) answer only from Russia, and Sila isn't hosted there yet (AR-11). The UN, EU, US and UK
+ * lists Sila can read aren't Russia's law. The server screens against these and no others (server/src/screening).
+ */
+let SCREENED: readonly SanctionMatch["list"][] = [];
+export const screenedLists = (): readonly SanctionMatch["list"][] => SCREENED;
+/** A test of the screening mechanism screens against lists of its own. */
+export function screenAgainstLists(ids: readonly SanctionMatch["list"][]) { SCREENED = ids; }
+/** Why nothing is screened while no list is connected. */
+export const NOT_CONNECTED = b("Not screened: Rosfinmonitoring's lists aren't connected to Sila yet", "Не проверено: перечни Росфинмониторинга к Sila еще не подключены");
+/** What stands where a company has no screening: that it hasn't run yet (`yet`), or that no list is connected to run it on. */
+export const notScreened = (yet: Bi): Bi => (SCREENED.length ? yet : NOT_CONNECTED);
+/** The lists by name: "the UN Security Council list and the EU sanctions list". */
+function listNames(ids: readonly SanctionMatch["list"][]): Bi {
+  const join = (xs: string[], and: string, sep: string) => (xs.length < 2 ? xs[0] ?? "" : `${xs.slice(0, -1).join(sep)}${and}${xs[xs.length - 1]}`);
+  return { en: join(ids.map((id) => SANCTION_LIST[id].en), " and the ", ", the "), ru: join(ids.map((id) => ruOf(SANCTION_LIST[id])), " и ", ", ") };
+}
 
 /** Each sanctions list Sila screens against, by name. */
 /** Closer matches first: more words the same, then more words matched, then fewer left over (an order, never a number shown). */
@@ -98,15 +116,20 @@ export function usListsOf(a: KybAlert): Bi {
 
 /**
  * The lists a company was screened against and when: what the server last checked (the real product), or the
- * morning's run (the demo). Undefined when it hasn't been screened yet.
+ * morning's run (the demo). Undefined when it hasn't been screened yet, or no list is connected (`screenedLists`).
  */
 export function screenedOn(st: Pick<State, "screening">, o: Org, now: number): { at: string; lists: Bi } | undefined {
-  if (!st.screening) return { at: lastScreening(now), lists: LISTS };
+  if (!st.screening) return SCREENED.length ? { at: lastScreening(now), lists: listNames(SCREENED) } : undefined;
   const at = st.screening.orgs[o.id];
   const ls = st.screening.lists.filter((l) => l.published);
   if (!at || !ls.length) return undefined;
-  const join = (xs: string[], and: string, sep: string) => (xs.length < 2 ? xs[0] : `${xs.slice(0, -1).join(sep)}${and}${xs[xs.length - 1]}`);
-  return { at, lists: { en: join(ls.map((l) => SANCTION_LIST[l.id].en), " and the ", ", the "), ru: join(ls.map((l) => ruOf(SANCTION_LIST[l.id])), " и ", ", ") } };
+  return { at, lists: listNames(ls.map((l) => l.id)) };
+}
+
+/** When the parties were last screened: what the server last checked (the real product), or the morning's run (the demo); none while no list is connected. */
+export function lastScreened(st: Pick<State, "screening">, now: number): string | undefined {
+  if (st.screening) return st.screening.lists.map((l) => l.checked ?? "").sort().pop() || undefined;
+  return SCREENED.length ? lastScreening(now) : undefined;
 }
 
 /**

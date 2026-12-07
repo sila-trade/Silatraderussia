@@ -10,8 +10,9 @@ import { get as httpGet, type Getter } from "../lib/get";
 import { EXT, LISTS, PARSE, type ListId, type Listed } from "./lists";
 import { closer, Index, type Hit } from "./match";
 import { OPERATOR } from "@core/gov";
+import { screenAgainstLists, screenedLists } from "@core/kyb";
 
-// Sanctions screening (research/18 §6, docs/adr/0021): Sila fetches the lists this deployment screens against (SCREENED) every day, keeps who they name, and
+// Sanctions screening (research/18 §6, docs/adr/0021): Sila fetches the lists this deployment screens against (`screenedLists` in the core) every day, keeps who they name, and
 // screens every company that trades on Sila, and the people who sign for them, against them: a company when it
 // arrives or changes its name, everyone again whenever a list changes. A possible match goes to Sila's reviewer once,
 // through the rules (`screened`); the reviewer decides. Nothing about a match is decided here.
@@ -19,16 +20,9 @@ import { OPERATOR } from "@core/gov";
 const SYSTEM = systemCaller();
 /** Every list Sila can read, in the order it reads them. */
 const READABLE: readonly ListId[] = ["un", "eu", "ofac", "uk", "us"];
-/**
- * The lists Sila screens against in this deployment: Russia's own only, as only they bear on an import into Russia (the
- * owner, 6 December, RC-10: «нам единственные санкции которые важны это рф»). None is connected yet: Rosfinmonitoring's
- * lists (115-ФЗ ст. 6, 7.4) answer only from Russia, and Sila isn't hosted there yet (AR-11). The UN, EU, US and UK
- * lists Sila can read aren't Russia's law, and screening stays off until a Russian list is connected.
- */
-const SCREENED: readonly ListId[] = [];
-/** the lists screened against: this deployment's (SCREENED); a test of the mechanism sets its own */
-let ORDER: readonly ListId[] = SCREENED;
-export function screenAgainst(ids: readonly ListId[] = READABLE) { ORDER = ids; cached = null; }
+/** the lists screened against: the core's (`screenedLists`, Russia's only, none connected yet: RC-10); a test of the mechanism sets its own */
+const ORDER = (): readonly ListId[] => screenedLists();
+export function screenAgainst(ids: readonly ListId[] = READABLE) { screenAgainstLists(ids); cached = null; }
 type Log = { info: (o: object, m?: string) => void; warn: (o: object, m?: string) => void };
 
 export type ScreeningCtx = {
@@ -40,9 +34,9 @@ export type ScreeningCtx = {
 
 export function screeningFrom(config: Config, get: Getter = httpGet): ScreeningCtx | null {
   // (on only where a list this deployment screens against is connected: none of Russia's yet, RC-10)
-  if (config.SCREENING !== "on" || !ORDER.length) return null;
+  if (config.SCREENING !== "on" || !ORDER().length) return null;
   const base = config.SANCTIONS_MIRROR?.replace(/\/$/, "");
-  const urls = Object.fromEntries(ORDER.map((id) => [id, base ? `${base}/${id}.${EXT[id]}` : LISTS[id].url])) as Record<ListId, string>;
+  const urls = Object.fromEntries(ORDER().map((id) => [id, base ? `${base}/${id}.${EXT[id]}` : LISTS[id].url])) as Record<ListId, string>;
   return { urls, everyHours: config.SCREENING_EVERY_HOURS, get };
 }
 
@@ -51,7 +45,7 @@ export function screeningFrom(config: Config, get: Getter = httpGet): ScreeningC
 type ListRow = { id: ListId; published: string; sha256: string; entries: number; fetched_at: string | null; checked_at: string | null; error: string | null };
 // (only the lists screened against: one read before, and no longer screened against here, matches nobody)
 const listRows = async (q: Q | Pool) => (await (q as Q).query<ListRow>("select id, published, sha256, entries, fetched_at, checked_at, error from sanction_lists")).rows
-  .filter((r) => ORDER.includes(r.id)).sort((a, b) => ORDER.indexOf(a.id) - ORDER.indexOf(b.id));
+  .filter((r) => ORDER().includes(r.id)).sort((a, b) => ORDER().indexOf(a.id) - ORDER().indexOf(b.id));
 /** Which versions of the lists a screening was made against. */
 const versionOf = (rows: ListRow[]) => rows.filter((r) => r.sha256).sort((a, b) => a.id.localeCompare(b.id)).map((r) => `${r.id}:${r.sha256.slice(0, 16)}`).join(",");
 
@@ -63,7 +57,7 @@ export async function refreshLists(pool: Pool, ctx: ScreeningCtx, log: Log, forc
   const rows = new Map((await listRows(pool)).map((r) => [r.id, r]));
   const changed: ListId[] = [], failed: ListId[] = [];
   let checked = 0;
-  for (const id of ORDER) {
+  for (const id of ORDER()) {
     const was = rows.get(id);
     if (!force && was?.checked_at && Date.now() - Date.parse(was.checked_at) < ctx.everyHours * 3_600_000 && !was.error) continue;
     try {
@@ -145,7 +139,7 @@ async function indexFor(pool: Pool, version: string): Promise<Index> {
   if (cached?.version === version) { cached.at = Date.now(); return cached.index; }
   cached = null;
   const lists: { list: ListId; entries: Listed[] }[] = [];
-  for (const id of ORDER) {
+  for (const id of ORDER()) {
     const r = await pool.query<{ ref: string; kind: Listed["kind"]; names: string[]; countries: string[]; programs: string[]; listed_on: string | null }>(
       "select ref, kind, names, countries, programs, listed_on from sanction_entries where list = $1 and kind in ('person', 'entity')", [id]);
     lists.push({ list: id, entries: r.rows.map((x) => ({ ref: x.ref, kind: x.kind, names: x.names, countries: x.countries, programs: x.programs, listedOn: x.listed_on ?? undefined })) });

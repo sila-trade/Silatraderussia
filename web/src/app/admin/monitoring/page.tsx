@@ -11,7 +11,7 @@ import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { COUNTRY } from "@/lib/sila/catalog";
 import { checked as ddChecked, findingOf, openFindings, riskOf, RULES } from "@/lib/sila/diligence";
-import { ALERT_KIND, alertsOf, kybKeysOf, KYB_NAME, KYB_STATUS, kybStatus, kybTone, lastScreening, SANCTION_LIST, usListsOnly } from "@/lib/sila/kyb";
+import { ALERT_KIND, alertsOf, kybKeysOf, KYB_NAME, KYB_STATUS, kybStatus, kybTone, lastScreened, SANCTION_LIST, usListsOnly } from "@/lib/sila/kyb";
 import { useMe } from "@/lib/sila/me";
 import { OpenFile } from "@/components/live/file";
 import { Paged } from "@/components/sila/pages";
@@ -49,7 +49,7 @@ export default function MonitoringPage() {
   // what monitoring found on any company: on a foreign company's checks, or (sanctions screening) on the company itself
   const alerts = Object.values(st.orgs).filter((o) => !o.removed).flatMap((o) => alertsOf(o).map((a) => ({ o, a }))).sort((x, y) => Number(y.a.state === "open") - Number(x.a.state === "open") || y.a.at.localeCompare(x.a.at));
   // the last screening: when the server last checked the lists (the real product), or this morning's run (the demo)
-  const checked = st.screening ? st.screening.lists.map((l) => l.checked ?? "").sort().pop() || undefined : lastScreening(now);
+  const checked = lastScreened(st, now);
   const open = alerts.filter((x) => x.a.state === "open").length + findings.length;
   const decided = alerts.filter((x) => x.a.state !== "open");
   // (a party found by its name in either language, its e-mail or its country)

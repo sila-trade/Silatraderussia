@@ -237,7 +237,7 @@ jobs:
           # eight groups of about twelve minutes each, by the suites' times in release run 357 (the run under twenty
           # minutes: the owner, 11 November); each suite's time is printed after it ("── <suite>: <s>s"), to keep them even
           - group: features
-            suites: live stale apikeys reader screening regulation empty credit-draws public
+            suites: live stale apikeys reader regulation empty credit-draws public
           - group: ebl
             suites: everyone-ebl-credit everyone-ebl
           - group: imports-sea-air
@@ -322,7 +322,9 @@ jobs:
           export DCSA_PLATFORM=SILA DCSA_SIGNING_KEY="$(cat ../dcsa.pem)"
           # the reader against the live run's stand-in model (tests/e2e-live/reader.cjs), measured over one document
           export READER_PROVIDER=claude ANTHROPIC_API_KEY=ci-stand-in ANTHROPIC_BASE_URL=http://127.0.0.1:8098 READER_MIN=1 READER_BAR=0.9
-          # sanctions screening against the live run's stand-in mirror of the lists (tests/e2e-live/screening.cjs)
+          # sanctions screening: Russia's lists only, and none connected yet (web/src/lib/sila/kyb.ts screenedLists, RC-10), so
+          # nothing screens and its live suite (screening) is set aside with it; the mechanism keeps its own test
+          # (server/test/screening.test.ts). When a list is connected, the suite returns against the stand-in mirror
           export SCREENING=on SANCTIONS_MIRROR=http://127.0.0.1:8097
           # the regulation watcher against the live run's stand-in mirror of the sources (tests/e2e-live/regulation.cjs)
           export REGULATION_WATCH=on REGULATION_MIRROR=http://127.0.0.1:8096
@@ -342,7 +344,7 @@ jobs:
           name: zap-baseline
           path: zap/
           if-no-files-found: ignore
-      - name: Live end-to-end (accounts, API keys, links, uploads, live updates, the ledger proven to the chain, the reader, sanctions screening, the regulation watcher, a whole import from an empty database, one with every kind of party from start to end, the turns a file takes when something is wrong, and every page as each of them)
+      - name: Live end-to-end (accounts, API keys, links, uploads, live updates, the ledger proven to the chain, the reader, the regulation watcher, a whole import from an empty database, one with every kind of party from start to end, the turns a file takes when something is wrong, and every page as each of them)
         working-directory: web
         env:
           ANCHOR_TEST_RPC: http://127.0.0.1:8545

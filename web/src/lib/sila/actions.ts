@@ -17,7 +17,7 @@ import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, he
 import { agencyOf, permitsFirst } from "./process";
 import { agencyDecides, agencyDue, agencyScope, agencyWhen, bodyOf, BOOKING, bookingKind, finalFor, forAgency, isRefusal, lawRequires, measuresFor, measureText, outcomeName, outcomesOf, pathName } from "./agency";
 import { citeText, AGENCY_BODIES, authority, bodyShort, DESKS } from "./law";
-import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, plainAccount, SANCTION_LIST, UNCHECKED, usListsOf, usListsOnly, verifiedAccounts } from "./kyb";
+import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOf, usListsOnly, verifiedAccounts } from "./kyb";
 import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } from "./diligence";
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
@@ -8172,8 +8172,8 @@ function bankLetter(st: State, a: Actor, o: Org, account: string, bank: string |
 /** `person`: one who acts for the company on Sila; `signatory`: the person a supplier named as signing for it. */
 export type Screened = { person?: string; signatory?: boolean; name: string; matches: SanctionMatch[] };
 const SCREENING = b("Sanctions lists", "Санкционные списки");
-/** a new verification's sanctions line until the screening has run, so the reviewer sees it hasn't */
-function NOT_SCREENED() { return { label: SCREENING, ok: null, note: b("Not screened yet", "Еще не проверено") }; }
+/** a new verification's sanctions line until the screening has run, so the reviewer sees it hasn't (or that no list is connected to run it on) */
+function NOT_SCREENED() { return { label: SCREENING, ok: null, note: notScreened(b("Not screened yet", "Еще не проверено")) }; }
 
 /**
  * Sanctions screening found possible matches for a company or the person who signs for it, or nothing. A match is only
