@@ -116,6 +116,9 @@ export const WIZARD_UI = {
   whenDocumentsComeIn: b("When documents come in", "Когда поступают документы"),
   whereDoTheGoodsShip: b("Where do the goods ship from?", "Откуда отгружаются товары?"),
   whereTheGoodsArrive: b("Where the goods arrive", "Куда прибывают товары"),
+  // (QA RL-04: a file is an import into Russia, release for domestic consumption; goods consigned on to another country
+  // cross Russia under customs transit, which Sila doesn't open a file for yet: said before a transit is filed as an import)
+  aFileIsAnImport: b("Sila opens a file for an import into Russia: release for domestic consumption. Goods passing through Russia to another country move under customs transit (EAEU Customs Code, chapter 22): the carrier or the broker files the transit declaration in the customs system; Sila doesn't open a file for a transit yet.", "Sila открывает досье на ввоз в Россию — выпуск для внутреннего потребления. Товары, которые следуют через Россию в другую страну, перевозятся в таможенной процедуре таможенного транзита (глава 22 ТК ЕАЭС): транзитную декларацию перевозчик или таможенный представитель подает в информационной системе таможенных органов; досье на транзит Sila пока не открывает."),
   whereTheGoodsWereMade: b("Where the goods were made, as the supplier's invoice will state: goods of a developing or least developed country using the EAEU's tariff preferences pay 75% of the rate, or none, on their document of origin.", "Страна производства товаров, как она будет указана в инвойсе поставщика: товары из развивающихся и наименее развитых стран — пользователей системы тарифных преференций ЕАЭС облагаются по ставке 75% от базовой или освобождаются от пошлины при наличии документа о происхождении."),
   whichTransportDocument: b("Which transport document?", "Какой транспортный документ?"),
   whoArrangesTheCustomsClearance: b("Who arranges the customs clearance?", "Кто организует таможенное оформление?"),
