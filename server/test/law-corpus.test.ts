@@ -12,6 +12,7 @@ import { EBL_TERMS_BASIS, PAPER_BASIS, PARTY, titleNext } from "@core/parties";
 import { authorityOf, BODY, BODY_BY_CODE, citeText, INSTRUMENT, INSTRUMENTS, type Cite } from "@core/law";
 import { meets, readsLines, REQUIREMENTS, type FileFacts, type TariffLine, type Trigger } from "@core/regulation";
 import * as LISTS from "@core/regulation/lists";
+import { NOT_AT_IMPORT, TECH_REGS } from "@core/regulation/tech-regs";
 import { PURPOSES } from "@core/types";
 import { seed } from "@core/seed";
 import { spellOut } from "@core/spell";
@@ -116,6 +117,24 @@ describe("the corpus", () => {
       if (!named) missing.push(`agency ${n} (${body}): no requirement`);
     }
     expect(missing).toEqual([]);
+  });
+
+  it("every technical regulation is in the library and comes into a file by its customs list or a requirement, or says why not (QA RG-10)", () => {
+    const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lists: { conformity: string[] } };
+    // (by number: a list's label may carry another year than the regulation's own, as 042 did)
+    const listed = new Set(tariff.lists.conformity.map((l) => l.match(/(\d{3})\/\d{4}/)?.[1]));
+    const cited = new Set(REQUIREMENTS.flatMap((r) => r.cite.map((c) => c.law)));
+    const wrong: string[] = [];
+    for (const [no, law] of TECH_REGS) {
+      if (!INSTRUMENT[law]) wrong.push(`${no}: ${law} not in the library`);
+      const comes = listed.has(no.slice(0, 3)) || cited.has(law);
+      if (!comes && !NOT_AT_IMPORT[no]) wrong.push(`${no}: no customs list read, no requirement, no reason`);
+      if (comes && NOT_AT_IMPORT[no]) wrong.push(`${no}: comes in, yet kept as not coming in`);
+    }
+    const regs = new Set(TECH_REGS.map(([, law]) => law));
+    for (const i of INSTRUMENTS) if (i.kind === "technical-regulation" && !regs.has(i.id)) wrong.push(`${i.id}: not in TECH_REGS`);
+    for (const no of Object.keys(NOT_AT_IMPORT)) if (!TECH_REGS.some(([n]) => n === no)) wrong.push(`${no}: a reason for no regulation`);
+    expect(wrong).toEqual([]);
   });
 
   it("every requirement cites the corpus (a practice rule says where it comes from), says who decides, and reads in Russian", () => {

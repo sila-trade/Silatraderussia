@@ -64,6 +64,15 @@ export const ROAD_VEHICLES = ["870121", "870122", "870123", "870124", "870129", 
 export const ALCOHOL = ["2204", "2205", "2207", "2208"];
 /** The alcohol products of those that carry federal special marks (171-ФЗ ст. 12 п. 1): ethyl alcohol carries none. */
 export const ALCOHOL_MARKED = ["2204", "2205", "2208"];
+/** The goods Rosalkogoltabakkontrol's licence covers when imported for circulation (203-ФЗ ст. 8 ч. 1 пп. 3–4, from
+ * 1 March 2024): tobacco raw material (2401), tobacco products (2402, 2403), nicotine-containing products (2404), and the
+ * electronic nicotine delivery systems sold filled with a nicotine liquid (8543 40). Nicotine raw material, liquids and
+ * salts of nicotine over 20 mg/ml, is declared under headings that hold other goods too (2939, 3824): not read by code. */
+export const TOBACCO = ["2401", "2402", "2403", "2404", "854340"];
+/** The alcohol products ТР ЕАЭС 047/2018 governs (its point 5: food with more than 0.5 % ethyl alcohol by volume, of the
+ * kinds it names, ethyl alcohol from food raw material among them): beer, wine, vermouth, cider, perry and mead, undenatured
+ * ethyl alcohol, spirits. What its annex No. 1 leaves out is not food of these headings. */
+export const ALCOHOL_PRODUCTS = ["2203", "2204", "2205", "2206", "220710", "2208"];
 
 /** Meat of all kinds, poultry and their products (the veterinary list's meat headings): the goods a file names meat. */
 export const MEAT_HS = ["0201", "0202", "0203", "0204", "0205", "0206", "0207", "0208", "0209", "0210", "1601", "1602"];

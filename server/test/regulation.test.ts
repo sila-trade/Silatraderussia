@@ -166,6 +166,22 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     expect(permitsFor(lineOf("2204210600")!).map((x) => x.ru).join(" ")).toMatch(/лиценз/i);
   });
 
+  // (cigarettes were asked a declaration of conformity and labelling, nicotine products labelling, neither the licence;
+  // wine and whisky nothing under ТР ЕАЭС 047/2018: QA RG-10)
+  it("tobacco and nicotine: Rosalkogoltabakkontrol's licence (203-ФЗ ст. 8); alcohol: the declaration under ТР ЕАЭС 047/2018 for what arrives from 1 January 2027", () => {
+    const req = (id: string) => REQUIREMENTS.find((r) => r.id === id)!;
+    const line = (code: string) => LINES.find((l) => l.code === code)!;
+    const [cigarettes, eLiquid, vape, wine, whisky, beer, juice] = ["2402209000", "2404120000", "8543400000", "2204217900", "2208301100", "2203000900", "2009111100"].map(line);
+    for (const l of [cigarettes, eLiquid, vape]) expect(fileMeets(req("tobacco-licence").when, [l], OUTSIDE)).toBe(true);
+    for (const l of [wine, juice]) expect(fileMeets(req("tobacco-licence").when, [l], OUTSIDE)).toBe(false);
+    const on = (day: string): FileFacts => ({ ...OUTSIDE, on: day });
+    for (const l of [wine, whisky, beer]) {
+      expect(fileMeets(req("alcohol-conformity").when, [l], on("2027-01-01"))).toBe(true);
+      expect(fileMeets(req("alcohol-conformity").when, [l], on("2026-12-31"))).toBe(false);
+    }
+    expect(fileMeets(req("alcohol-conformity").when, [juice], on("2027-03-01"))).toBe(false);
+  });
+
   it("the registration certificate: medicines and medical devices", () => {
     expect(hits("G-REGCERT").every((l) => has(l, 8, 9))).toBe(true);
   });

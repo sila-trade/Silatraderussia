@@ -274,12 +274,20 @@ def doc_lines(raw):
 
 
 def zip_lines(raw):
-    """A zip of the act's Word files (the portal's "in Word format", where its PDF is a scan): each file in order."""
+    """A zip of the act's Word files (the portal's "in Word format", where its PDF is a scan): the act first, then its
+    annexes in order. A name the archive doesn't mark as UTF-8 is in the DOS Cyrillic code page (cp866)."""
     import zipfile
     out = []
     with zipfile.ZipFile(io.BytesIO(raw)) as z:
-        for name in sorted(n for n in z.namelist() if n.lower().endswith((".docx", ".doc"))):
-            out += docx_lines(z.read(name)) if name.lower().endswith(".docx") else doc_lines(z.read(name))
+        named = [(i.filename if i.flag_bits & 0x800 else i.filename.encode("cp437").decode("cp866", "replace"), i.filename)
+                 for i in z.infolist() if i.filename.lower().endswith((".docx", ".doc"))]
+        for name, raw_name in sorted(named, key=lambda n: (not re.match(r"(Решение|Распоряжение)", n[0]), n[0])):
+            got = docx_lines(z.read(raw_name)) if name.lower().endswith(".docx") else doc_lines(z.read(raw_name))
+            # (the act the decision adopts, "Приложение (технический регламент)": its "ПРИНЯТ / Решением …" sits in a
+            # frame the conversion drops, so its file's name says where it starts)
+            if re.match(r"Приложение \(", name) and not any(re.match(r"(ПРИНЯТ|Принят|УТВЕРЖДЕН|Утвержден|ПРИЛОЖЕНИЕ|Приложение)", x) for x in got[:5]):
+                got = ["ПРИНЯТ", "Решением Евразийской экономической комиссии"] + got
+            out += got
     return out
 
 
@@ -402,7 +410,7 @@ def files_text(urls, cache=None, page=None, lang="rus", pages=None, columns=Fals
             digest.update(raw)
             continue
         head = raw[:5]
-        got = (docx_lines(raw) if ext == "docx" or head.startswith(b"PK") else doc_lines(raw) if ext == "doc" or head.startswith(b"\xd0\xcf")
+        got = (zip_lines(raw) if ext == "zip" else docx_lines(raw) if ext == "docx" or head.startswith(b"PK") else doc_lines(raw) if ext == "doc" or head.startswith(b"\xd0\xcf")
                else pdf_lines(raw) if head.startswith(b"%PDF") else html_lines(raw))
         lines += got
     meta = {"url": page or urls[0], "files": list(urls), "sha256": digest.hexdigest(), **({"ocr": True} if OCR["used"] else {})}

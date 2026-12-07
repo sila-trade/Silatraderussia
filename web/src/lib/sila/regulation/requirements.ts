@@ -2,7 +2,7 @@ import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
 import { type BodyId, type Cite, cite } from "../law";
 import { type DocType, type Goods, type Milestone, type Mode, PURPOSES, type Purpose, type RuleOwner } from "../types";
-import { ALCOHOL, ALCOHOL_MARKED, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
+import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
@@ -115,6 +115,7 @@ const nt = (...pts: string[]) => cite("eec-30-2015-current", ...pts);
 const pref = (...a: string[]) => cite("eec-60-2018", ...a);
 const embargo = (...a: string[]) => cite("ru-pp-778-2014", ...a);
 const alcohol = (...a: string[]) => cite("ru-fz-171-1995", ...a);
+const tobacco = (...a: string[]) => cite("ru-fz-203-2023", ...a);
 const NOT_ADMITTED = { what: ru("Not admitted", "Не допускается к ввозу"), cite: tk("7") };
 
 export const REQUIREMENTS: Requirement[] = [
@@ -357,6 +358,19 @@ export const REQUIREMENTS: Requirement[] = [
   R("alcohol-marks", "ru-ratk", { hs: ALCOHOL_MARKED }, "registration", ru("Federal special marks: the importer applies for them through EGAIS before the goods are imported, and they are applied in Russia, unless the producer is on the Government's list and applies them where it produces; none under customs transit",
     "Федеральные специальные марки: импортер подает заявление на их получение через ЕГАИС до ввоза, и марки наносятся на территории России, если производитель не включен в перечень Правительства и не наносит их в местах производства; не наносятся при таможенном транзите"),
     "before-import", alcohol("12"), "text", { by: "importer" }),
+  // (ТР ЕАЭС 047/2018 comes into force on 1 January 2027; the documents of conformity given before lapse that day, and what
+  // was put on the market before circulates to the end of its shelf life; the Commission has adopted no list of the
+  // products whose customs declaration carries its document, so customs doesn't ask for it: QA RG-10; tech-regs.ts)
+  R("alcohol-conformity", "ru-rsa", { all: [{ hs: ALCOHOL_PRODUCTS }, { from: "2027-01-01" }] }, "document", ru("Alcohol products are put on the market with a declaration of conformity to TR EAEU 047/2018 registered in the unified register: for a batch the importer may declare it (scheme 4d), for products made in series the producer or the person it authorises (3d, 6d); a certificate instead, if the applicant chooses; a new kind of alcohol product is registered by the state. Documents of conformity given before 1 January 2027 lapse that day",
+    "Алкогольная продукция выпускается в обращение с декларацией о соответствии ТР ЕАЭС 047/2018, зарегистрированной в едином реестре: для партии ее может принять импортер (схема 4д), для продукции, выпускаемой серийно, — изготовитель или уполномоченное им лицо (схемы 3д, 6д); по выбору заявителя — сертификат соответствия; алкогольная продукция нового вида проходит государственную регистрацию. Документы об оценке соответствия, выданные или принятые до 1 января 2027 г., действуют не позднее этого дня"),
+    "after-release", [...cite("tr-eaeu-047", "A1-42", "A1-44", "A1-45", "A1-46"), ...cite("eec-council-62-2026", "D1"), ...cite("eec-board-61-2019", "D1"), ...cite("eec-board-99-2022")], "text", { by: "importer" }),
+  // ---------------------------------------------------------------- tobacco and nicotine (Росалкогольтабакконтроль, 203-ФЗ)
+  // (cigarettes were asked a declaration of conformity and their labelling, nicotine products only their labelling, and
+  // neither the importer's licence: QA RG-10; lists.ts TOBACCO says which goods. Transit, temporary storage and what a
+  // person brings for their own use are not put into circulation: the licence is the importer's who puts them in)
+  R("tobacco-licence", "ru-ratk", { hs: TOBACCO }, "licence", ru("Put into circulation on import only by an organisation holding Rosalkogoltabakkontrol's licence for importing tobacco products and nicotine-containing products, or tobacco raw material and nicotine raw material; for an electronic nicotine delivery system, where it is sold filled with a nicotine liquid",
+    "Вводится в оборот при ввозе только организацией, имеющей лицензию Росалкогольтабакконтроля на ввод в оборот при ввозе табачной продукции и никотинсодержащей продукции либо сырья и никотинового сырья; для электронной системы доставки никотина — если она поставляется заправленной никотинсодержащей жидкостью"),
+    "before-import", tobacco("8", "14"), "text", { by: "importer" }),
   // (a condition on the goods, never a bar on the code: the list names ozone-depleting substances and wastes under codes
   // that hold other goods too, bitumen, air conditioners, every pesticide; QA RG-02)
   R("ntm-bans", "ru-rpn-nature", { agency: [7] }, "prohibition", ru("Not imported if the goods are ozone-depleting substances or products containing them the list names (section 1.1), hazardous wastes (1.2), or plant protection products and persistent organic pollutants (1.4)",

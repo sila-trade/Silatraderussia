@@ -280,6 +280,20 @@
   ]
  },
  {
+  "id": "ru-fz-203-2023",
+  "expect": 15,
+  "sources": [
+   {
+    "kind": "pravo",
+    "number": "203-ФЗ",
+    "date": "13.06.2023",
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "ru-fz-126-2003",
   "expect": 70,
   "sources": [
@@ -1938,6 +1952,111 @@
     "amendments": [
      "/documents/447/10013/"
     ]
+   }
+  ]
+ },
+ {
+  "id": "tr-eaeu-047",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://docs.eaeunion.org/documents/326/4052/",
+    "files": [
+     "https://docs.eaeunion.org/upload/iblock/847/4w1umw9u5qa0vhtdrjs6ghr19gsodxz2/cncd_10122018_98_att.zip"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-61-2019",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/335/4311/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-99-2022",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/399/6779/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-council-62-2026",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://docs.eaeunion.org/documents/461/10761/",
+    "files": [
+     "https://docs.eaeunion.org/upload/iblock/b99/qu0lx8pv72wjcwq54s01jjnva61f9b28/Reshenie-Soveta-_-62-ot-20-maya-2026-g.doc"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "tr-eaeu-039",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "eec",
+    "pages": [
+     "https://eec.eaeunion.org/comission/department/deptexreg/tr/TR_EEC_039_2016.php"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "tr-eaeu-048",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://docs.eaeunion.org/documents/248/4875/",
+    "files": [
+     "https://docs.eaeunion.org/upload/iblock/a21/e3uyog1w9rzw3exlw2jxgvw87g6ekwmb/cncd_24122019_114_att.zip"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "tr-eaeu-053",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://docs.eaeunion.org/documents/461/10768/",
+    "files": [
+     "https://docs.eaeunion.org/upload/iblock/c1d/74b0wkwrzf2lcwb6rkxtn7j0lmyyb4vr/Skachat-v-word.zip"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
    }
   ]
  },

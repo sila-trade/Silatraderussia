@@ -49,6 +49,7 @@ RU = [
     pravo("ru-fz-323-2011", "323-ФЗ", "21.11.2011", "code", 100),
     pravo("ru-fz-15-2013", "15-ФЗ", "23.02.2013", "code", 20),
     pravo("ru-fz-171-1995", "171-ФЗ", "22.11.1995", "code", 30),
+    pravo("ru-fz-203-2023", "203-ФЗ", "13.06.2023", "code", 15),
     pravo("ru-fz-126-2003", "126-ФЗ", "07.07.2003", "code", 70),
     pravo("ru-fz-63-2011", "63-ФЗ", "06.04.2011", "code", 25),
     pravo("ru-fz-149-2006", "149-ФЗ", "27.07.2006", "code", 30),
@@ -147,6 +148,17 @@ RU = [
     eaeu("tr-eaeu-044", "/documents/317/3141/", "decision", 2),  # (no text on the Commission's page: the portal's)
     eaeu("tr-eaeu-045", "/documents/317/3401/", "decision", 2),  # (no text on the Commission's page: the portal's)
     eaeu("tr-eaeu-046", "/documents/326/3935/", "decision", 2),  # (no text on the Commission's page: the portal's)
+    # (the text layer of the portal's PDF reads «3д» as «Зд»: its Word files in Russian, in their archive)
+    {"id": "tr-eaeu-047", "expect": 2, "sources": [{"kind": "files", "page": "https://docs.eaeunion.org/documents/326/4052/", "files": ["https://docs.eaeunion.org/upload/iblock/847/4w1umw9u5qa0vhtdrjs6ghr19gsodxz2/cncd_10122018_98_att.zip"], "scheme": "decision", "lang": "ru", "official": True}]},
+    eaeu("eec-board-61-2019", "/documents/335/4311/", "decision", 2),
+    eaeu("eec-board-99-2022", "/documents/399/6779/", "decision", 1),
+    # (its PDF is a scan with the signatures: the Word file)
+    {"id": "eec-council-62-2026", "expect": 1, "sources": [{"kind": "files", "page": "https://docs.eaeunion.org/documents/461/10761/", "files": ["https://docs.eaeunion.org/upload/iblock/b99/qu0lx8pv72wjcwq54s01jjnva61f9b28/Reshenie-Soveta-_-62-ot-20-maya-2026-g.doc"], "scheme": "decision", "lang": "ru", "official": True}]},
+    eec("tr-eaeu-039", ["https://eec.eaeunion.org/comission/department/deptexreg/tr/TR_EEC_039_2016.php"], 2),
+    # (no text on the Commission's page; the portal's PDF and its Word archive hold the same text: the archive)
+    {"id": "tr-eaeu-048", "expect": 2, "sources": [{"kind": "files", "page": "https://docs.eaeunion.org/documents/248/4875/", "files": ["https://docs.eaeunion.org/upload/iblock/a21/e3uyog1w9rzw3exlw2jxgvw87g6ekwmb/cncd_24122019_114_att.zip"], "scheme": "decision", "lang": "ru", "official": True}]},
+    # (adopted on 20 May 2026, in force in Russia from 1 January 2028: the portal's Word archive)
+    {"id": "tr-eaeu-053", "expect": 2, "sources": [{"kind": "files", "page": "https://docs.eaeunion.org/documents/461/10768/", "files": ["https://docs.eaeunion.org/upload/iblock/c1d/74b0wkwrzf2lcwb6rkxtn7j0lmyyb4vr/Skachat-v-word.zip"], "scheme": "decision", "lang": "ru", "official": True}]},
     eaeu("tr-eaeu-049", "/documents/248/5574/", "decision", 2),  # (no text on the Commission's page: the portal's)
     eaeu("tr-eaeu-050", "/documents/386/6163/", "decision", 2),  # (no text on the Commission's page: the portal's)
     eaeu("tr-eaeu-051", "/documents/386/6193/", "decision", 2),  # (no text on the Commission's page: the portal's)
