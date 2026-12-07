@@ -57,7 +57,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
           : allDone ? undefined : <button onClick={() => setSharing("")} className={cx(btn.secondary, "shrink-0 px-2.5 py-1.5 text-[12.5px]")}><Plus className="size-4" />{say(BANK_SPACE_UI.send)}</button>} />
       {m.banks.length > 0 && (
         <ul className="divide-y divide-line">
-          {m.banks.map(({ bank, row, last, sendMore, close, another, notOnSila }) => {
+          {m.banks.map(({ bank, row, last, sendMore, close, another, notOnSila, collectionMailed }) => {
             return (
               <li key={bank} className="space-y-1 px-5 py-3 text-[12.5px]">
                 <div className="flex items-center justify-between gap-2">
@@ -75,6 +75,7 @@ export function BankSpaceCard({ s, me, card }: { s: Shipment; me: Me; card?: unk
                 </div>
                 {/* the bank's link, sent however the bank already talks (one that hasn't joined the file hears of it only so) */}
                 {notOnSila && <div className="text-muted">{say(BANK_SPACE_UI.itIsnTOnSila)}</div>}
+                {collectionMailed && <div className="text-muted">{say(collectionMailed)}</div>}
                 {sendMore && last && (() => {
                   const url = `${location.origin}/request/?t=${last.token}`, m = requestMessage(st, s, last, url);
                   return <ShareLink url={url} chat={requestChat(st, s, last, url)} title={m.subject} className="pt-1.5" />;

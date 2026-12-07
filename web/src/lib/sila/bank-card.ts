@@ -1,4 +1,5 @@
 import { type Bi, listBi, ruOf } from "../i18n";
+import { msg, renderBi } from "./msg";
 import { eblActive, isEbl } from "./bills";
 import { docAs } from "./catalog";
 import type { Meta, PageStep } from "./page";
@@ -120,8 +121,10 @@ export function importerBanksCard(st: State, s: Shipment, org: string, a: Actor)
         sendMore: space && !finished, close: (space || owed) && !finished && !bankAtWork(st, s, bank),
         // the credit asked of this bank, not issued yet: the importer may ask another bank instead (askAnotherBank)
         another: bank === s.bank && canAskAnotherBank(st, s, a),
-        // (a bank that hasn't joined the file hears of it only by the link the importer sends it)
-        notOnSila: space && !!last && !finished && !bankJoined(st, s, bank) };
+        // (a bank that hasn't joined the file hears of it only by the link the importer sends it; but the bank named to
+        // collect is e-mailed the request to take the collection on, on that link: actions.ts notify, QA CF-10)
+        ...(() => { const off = space && !!last && !finished && !bankJoined(st, s, bank), collects = bank === s.bank && s.payment === "cad";
+          return { notOnSila: off && !collects, collectionMailed: off && collects ? renderBi(msg("plan.bank.link.mailed")) : undefined }; })() };
     }),
   };
 }

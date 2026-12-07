@@ -37,8 +37,9 @@ stage("exceptions", async (k) => {
   const file = await k.pdf("fabric-proforma.pdf", { ...C.invoice(pf, { number: "EGE-PI-2026-0388", date: day(-6), payment: "30% advance, 70% against copy B/L" }), title: "Proforma invoice" });
   await F.onLink(sp, o.supTok, "Proforma invoice", file, async (p) => {
     await F.invoiceFields(pf, "EGE-PI-2026-0388", day(-6), "RUB")(p);
-    // the bank details the pro-forma prints: the seller's bank, its SWIFT code and the account
-    await p.fill("#e-payBank", pf.supplier.bank.name); await p.fill("#e-payBic", pf.supplier.bank.bic); await p.fill("#e-payAccount", pf.supplier.bank.account);
+    // the bank details the pro-forma prints, where its form asks them: paid on open account, they are the invoice's
+    // (engine.ts asksBank), so the proforma's form has none
+    if (await p.locator("#e-payBank").count()) { await p.fill("#e-payBank", pf.supplier.bank.name); await p.fill("#e-payBic", pf.supplier.bank.bic); await p.fill("#e-payAccount", pf.supplier.bank.account); }
     await shot(p, "fabric-supplier-sends-proforma");
   }, pf.supplier.contact);
   const withPf = await until(col, (st) => Object.values(st.docs).some((d) => d.shipment === id && d.number === "EGE-PI-2026-0388"));

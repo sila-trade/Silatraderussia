@@ -1,4 +1,6 @@
 import { homeDay } from "../../format";
+import { choicesOf, holds, ORDERS } from "./flows";
+
 import { BEFORE_PAYMENT, callsOnFile, shortAsked, shortIn, shortSentOf, docsWithBank, eucp, nextActs, readyForBank, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind } from "../bank";
 import { CARRIAGE_TYPES } from "../catalog";
 import { certsToBank, paperOnly } from "../originals";
@@ -12,6 +14,9 @@ import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId, sentBack, sentBa
 import { betweenTheSale, billsOut, DAY, declStage, isOpen, isReleased, preparable } from "../engine";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, isCancelled, openedShipped, orderAnswer } from "../stage";
 import { financingAnswer, financingGranted, financingOf, actsOf, bankSettledAt, instructionOf, instructionKind, holdInstruction, holdingBank, adviceOf, replacementOf, bankHoldOf, holdReleased, paysAtMaturity, advanceReceivedOf, advanceSentOf, amendmentOf, amendmentState, bankReleaseOf, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, creditCancelOf, paperInOf, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "../money";
+
+/** The orders of what the seller ships against (TRADE-FLOWS P4.9, P1.3). */
+const SHIPS_AGAINST = ["loaded-after-credit", "loaded-after-advance"];
 
 /**
  * What a file shows has happened, as the events the orders (flows.ts) are written in. Read from the state at a moment;
@@ -246,7 +251,10 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   if (cancelOutcome(s)) e.add("cancel:recorded");
   if (isCancelled(s)) e.add("cancelled");
   if (isCancelled(s) && cc) e.add("cancelled:credit");
-  if (s.etd && now >= Date.parse(s.etd)) e.add("loaded");
+  // (the day of loading come, the goods count as loaded only once the seller has what it ships against: under a credit
+  // the credit, paid in advance the money; an ETD passed before then loads nothing, and the seller isn't asked for its
+  // bill of lading yet; flows.ts loaded-after-credit, loaded-after-advance)
+  if (s.etd && now >= Date.parse(s.etd) && ORDERS.filter((o) => SHIPS_AGAINST.includes(o.id) && holds(o, choicesOf(s))).every((o) => o.after.every((x) => x.split("|").some((y) => e.has(y))))) e.add("loaded");
   if (s.eta && now >= Date.parse(s.eta)) e.add("arrived");
   // (the file's own record of it, which a screen brought up to date from the file alone reads too; else, on a file told
   // before it kept one, the broker's notice)

@@ -99,29 +99,33 @@ stage("breakers", async (k) => {
   } else ok(false, `no way to add a document from the supplier's link: ${await seen(sp, 30)}`);
   await until(fan, (st) => Object.values(st.docs).some((d) => d.shipment === id && d.type === "EXPORTDECL"));
   await F.release(fan, id, [/^Customs/]);
-  const answered = await until(air, (st) => Object.values(st.docs).some((d) => d.shipment === id && d.type === "EXPORTDECL"));
-  const s2 = F.fileOf(answered, id);
-  ok(Object.values(answered.docs).some((d) => d.shipment === id && d.type === "EXPORTDECL" && d.number === "26DE355004417A1B2"), "the supplier adds its export declaration from its link, signed; released, customs has it");
-  ok(s2?.checks?.some((c) => /export/i.test(c.label?.en ?? c.key)), `Sila compares the invoice with the export declaration (${s2?.checks?.filter((c) => /export/i.test(c.label?.en ?? c.key)).map((c) => `${c.state}: ${c.detail?.en}`).join("; ")})`);
-  // the question was asked in words: it stays open until the importer's side answers it, here the broker from its list
+  // the question was asked in words: it stays open until the importer's side answers it, here the broker from its list,
+  // sending the export declaration with the answer (customs gets only a document someone sent it, gov.ts answersFor)
   await go(brk, "/broker/questions/", 1800);
-  await brk.getByPlaceholder(T(/Answer in words/)).first().fill("The German export declaration 26DE355004417A1B2 is on the file, sent by Rheinwerk from its link.");
-  await brk.getByRole("button", { name: T("Answer") }).first().click(); await brk.waitForTimeout(1200);
-  const exAnswered = await until(air, (st) => (F.fileOf(st, id)?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en) && x.state === "answered"));
-  ok((F.fileOf(exAnswered, id)?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en) && x.state === "answered"), "the broker answers the airport officer's question: nothing waits on the importer's side");
+  const exRow = brk.locator("li[data-row]").filter({ hasText: /export declaration|экспортн/i }).first();
+  await exRow.getByPlaceholder(T(/Answer in words/)).fill("The German export declaration 26DE355004417A1B2, sent by Rheinwerk from its link.");
+  const exOpt = await exRow.locator("select option").filter({ hasText: "26DE355004417A1B2" }).first().getAttribute("value").catch(() => null);
+  if (exOpt) await exRow.locator("select").selectOption(exOpt);
+  await exRow.getByRole("button", { name: T("Answer") }).click(); await brk.waitForTimeout(1200);
+  const answered = await until(air, (st) => (F.fileOf(st, id)?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en) && x.state === "answered")
+    && Object.values(st.docs).some((d) => d.shipment === id && d.type === "EXPORTDECL"));
+  const s2 = F.fileOf(answered, id);
+  ok(Object.values(answered.docs).some((d) => d.shipment === id && d.type === "EXPORTDECL" && d.number === "26DE355004417A1B2"), "the supplier adds its export declaration from its link, signed; the broker sends it with its answer, and customs has it");
+  ok((s2?.customs?.questions ?? []).some((x) => /export declaration/i.test(x.text.en) && x.state === "answered"), "the broker answers the airport officer's question: nothing waits on the importer's side");
+  ok(s2?.checks?.some((c) => /export/i.test(c.label?.en ?? c.key)), `Sila compares the invoice with the export declaration (${s2?.checks?.filter((c) => /export/i.test(c.label?.en ?? c.key)).map((c) => `${c.state}: ${c.detail?.en}`).join("; ")})`);
 
   // ---------------------------------------------------------------- the bank, the approvals, the declaration
   // the collection: Mayak names Alfa-Bank; the documents reach it by link as they come in, presented with
   // the last of them; it hands them over against payment in its own system (Sila carries the documents, not its decision)
   const SB = C.BANKS.cbr;
   await k.shareWithBank(fan, k.PW, id, { name: SB.name, email: SB.email, nameOnly: true });
-  // a bank not on Sila isn't e-mailed by Sila: Mayak's next step is to send it the link to the file, which it does
-  // by its own e-mail to the bank's collections desk
+  // the bank named to collect is e-mailed the request to take the collection on, on its link (URC 522 Art. 1(c); QA
+  // CF-10); a bank not on Sila hears nothing else from Sila until it opens it, and the file shows Mayak that link
   const bankUrl = await k.bankLink(fan, id, SB.email);
   await go(fan, `/trade/shipment/?id=${id}#documents`, 1800);
   const yourBank = await fan.locator("#bank").innerText().catch(() => "");
-  ok(!!bankUrl && T(/Sila doesn't e-mail it, so send it the link/).test(yourBank) && await fan.locator("#bank").getByRole("button", { name: T(/Copy link/) }).count() > 0 && !(await k.mailTo(SB.email)),
-    `Mayak names its bank for the collection and sends it the link from the file; Sila doesn't e-mail a bank that isn't on Sila (${yourBank.split("\n").slice(0, 6).join(" / ")})`);
+  ok(!!bankUrl && T(/Sila e-mailed it the request to take the collection on/).test(yourBank) && await fan.locator("#bank").getByRole("button", { name: T(/Copy link/) }).count() > 0 && !!(await k.mail(SB.email, null, /names you as its bank for the collection/)),
+    `Mayak names its bank for the collection: Sila e-mails the bank the request to take it on, on its link, and the file shows that link (${yourBank.split("\n").slice(0, 12).join(" / ")})`);
   await shot(fan, "breakers-send-bank-link");
   const bm = bankUrl ? { link: k.local(bankUrl) } : undefined;
   if (bm?.link) {
@@ -197,12 +201,11 @@ stage("breakers", async (k) => {
   }
   const sig = F.item(await k.state(fan), id, "SIG");
   ok(!sig || sig.state === "checked", `Mayak's signature authentication comes from its company papers (${sig ? sig.state : "not asked per file"})`);
-  // the flight lands: the forwarder updates the dates on its link; the broker collects the delivery order at the terminal
+  // the flight lands: the forwarder updates the dates on its link (by air the cargo terminal hands the goods over on
+  // customs' release: no delivery order is asked, catalog.ts M-DO is by sea)
   await go(fw, `/request/?t=${o.fwdTok}`);
   await fw.getByLabel(T("New arrival date")).fill(day(0));
   await fw.getByRole("button", { name: T(/^Update$/) }).click(); await fw.waitForTimeout(1500);
-  await F.onFile(brk, "/broker/file/", id, "Delivery order", await k.pdf("breakers-do.pdf", C.russiaPaper(C.MAYAK, { title: "Delivery order", titleRu: "Распоряжение на выдачу груза", number: "KAC-DO-26-88214", date: day(0), validUntil: day(5), issuer: "Sheremetyevo Airport, cargo terminal", issuerRu: "Аэропорт Шереметьево, грузовой терминал", text: `Release 70 pieces under HAWB HAF-FRA-26-118204 / MAWB ${f.awb} to ${C.BROKER.name}.`, textRu: "Выдать таможенному представителю." })),
-    F.certFields("KAC-DO-26-88214", "Russia airport cargo terminal", day(5), day(0)), "the broker");
   await F.release(fan, id, [/^Customs/]);
   const ready = await until(brk, (st) => F.fileOf(st, id)?.checklist.every((i) => i.state === "checked"), 20000);
   ok(F.fileOf(ready, id)?.checklist.every((i) => i.state === "checked"), `every document is in and checked (${F.fileOf(ready, id)?.checklist.filter((i) => i.state !== "checked").map((i) => i.type).join(", ") || "all"})`);

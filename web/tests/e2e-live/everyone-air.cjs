@@ -95,12 +95,13 @@ let t;
   // (URC 522, Art. 1(c)); the documents then go to it, presented in the seller's name; it hands them over against
   // payment in its own system: Sila carries the documents, not the decision
   await t.shareWithBank(col, PW.colleague, fileId, { name: "Банк «Санкт-Петербург»", email: "tradefinance@bspb.example", nameOnly: true });
-  // (a bank not on Sila isn't e-mailed by Sila: the importer's next step is to send it the link)
+  // (the bank named to collect is e-mailed the request to take the collection on, on its link: QA CF-10; a bank not on
+  // Sila hears nothing else from Sila until it opens it)
   const bankUrl = await t.bankLink(col, fileId, "tradefinance@bspb.example");
   await col.goto("about:blank"); await col.goto(`${B}/trade/shipment/?id=${fileId}#documents`); await col.waitForTimeout(1800);
   const yourBank = await col.locator("#bank").innerText().catch(() => "");
-  ok(!!bankUrl && !(await t.mailTo("tradefinance@bspb.example")) && T(/Sila doesn't e-mail it, so send it the link/).test(yourBank) && await col.locator("#bank").getByRole("button", { name: T(/Copy link/) }).count() > 0,
-    `the importer sends its bank the link to the collection from the file; Sila doesn't e-mail a bank that isn't on Sila (${yourBank.split("\n").slice(0, 6).join(" / ")})`);
+  ok(!!bankUrl && !!(await t.mailTo("tradefinance@bspb.example")) && T(/Sila e-mailed it the request to take the collection on/).test(yourBank) && await col.locator("#bank").getByRole("button", { name: T(/Copy link/) }).count() > 0,
+    `the importer names its bank: Sila e-mails it the request to take the collection on, on its link, and the file shows that link (${yourBank.split("\n").slice(0, 12).join(" / ")})`);
   const bk = await page("bank"); bk.link = bankUrl ? new URL(t.local(bankUrl)).searchParams.get("t") : undefined;
   // its link opens on its clients' files: the file it acts on, opened from there
   const openBankFile = async () => {

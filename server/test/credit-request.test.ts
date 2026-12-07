@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
+import { observe } from "@core/workflow/trace";
 import { creditDetails } from "@core/credit";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -92,6 +93,16 @@ describe("goods that need an import permit before they ship, under a credit", ()
     COMMANDS.shareWithBank(st, imp, id2, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id2, "PROFORMA")!.doc!], [item(id2, "LC")!.key]);
     expect(file(id2).wentAhead?.some((w) => w.step === "bank:permit")).toBeFalsy();
     expect(seesDoc(st, file(id2), file(id2).bank!, permitDoc)).toBe(true);
+  });
+});
+
+describe("the goods loaded under a credit", () => {
+  it("the sailing day passed before the credit is in loads nothing: the seller ships against the credit (TRADE-FLOWS P4.9)", () => {
+    const { id, desk } = asked();
+    file(id).etd = "2026-09-30T09:00:00.000Z";
+    expect([...observe(st, file(id), Date.parse(AT))]).not.toContain("loaded");
+    FORM.submitDocument(st, desk, id, item(id, "LC")!.key, pdf("lc"), "link", undefined, { number: "LC-1", currency: "USD", total: 30000 });
+    expect([...observe(st, file(id), Date.parse(AT))]).toEqual(expect.arrayContaining(["credit:in", "loaded"]));
   });
 });
 

@@ -6,7 +6,7 @@ import { resetEnv, setEnv } from "@core/env";
 import { collectingOf, isOpen, orderOf } from "@core/engine";
 import { askRefusal, bankJoined, canAnswerCollection, canAnswerPresentation, canRecordBankRelease } from "@core/policy";
 import { bankSpace, seesDoc, viewFor } from "@core/view";
-import { presentCard } from "@core/bank-card";
+import { importerBanksCard, presentCard } from "@core/bank-card";
 import { approveBlockers, submitBlockers } from "@core/procedure";
 import { planFor } from "@core/plan";
 import { onSilaWords, presentationAnswerWords, presentToBankWords, setStandingWords } from "@core/bank-words";
@@ -193,6 +193,8 @@ describe("the collecting bank", () => {
     expect(st.mails.filter((m) => m.to === desk.org).map((m) => m.kind)).toEqual(["collection_asked"]);
     const link = bankSpace(st, file(id), desk.org)!;
     expect(planOf(id, "gorizont")).toMatchObject({ tone: "do", title: "Send Sila Test Bank the link to this file", primary: { kind: "share", request: link.id } });
+    // and the importer's card says so, never that Sila doesn't e-mail it
+    expect(importerBanksCard(st, file(id), "gorizont", imp)!.banks.find((x) => x.bank === desk.org)).toMatchObject({ notOnSila: false, collectionMailed: { en: expect.stringMatching(/^Sila e-mailed it the request to take the collection on/) } });
     sendListed(id);
     // (and sent what came in on to the parties that use it)
     COMMANDS.releaseDocuments(st, imp, id, ["tpartner", "fts"], file(id).checklist.filter((i) => i.doc).map((i) => i.doc!));

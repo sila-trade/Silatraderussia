@@ -365,7 +365,9 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // (a bank not on Sila: the importer reaches it as it usually does, and what it does there; manual runs M6 and M9)
   "bank.link": (st, s) => { const bank = bankToLink(st, s); if (!bank) return undefined;
     const asked = s.checklist.filter((i) => i.owner === bank && isOpen(i));
-    return [msg("lead.planOf.655"), s.payment === "cad" && bank === s.bank && !collectingOf(s) ? msg("lead.planOf.656", { owns: { text: shortOf(st, s.exporter), owns: true } })
+    // (the bank named to collect was e-mailed the request to take it on, on its link: actions.ts notify, QA CF-10)
+    const collects = s.payment === "cad" && bank === s.bank;
+    return [msg(collects ? "plan.bank.link.mailed" : "lead.planOf.655"), collects && !collectingOf(s) ? msg("lead.planOf.656", { owns: { text: shortOf(st, s.exporter), owns: true } })
       : msg("plan.bank.link.sends", { what: { list: asked.map((i) => ({ text: i.label, noun: true as const })) } })]; },
   "collection.take": (st, s) => msg("plan.collection.take.body", { importer: { org: s.importer }, sellerOwns: { org: s.exporter, owns: true }, da: { key: s.collection === "da" ? "yes" : "no" }, consigned: { key: !!s.bank && holdingBank(s) === s.bank ? "yes" : "no" } }),
   // (the documents taken up under the credit: the bank sends the applicant its request, or its drawdown request, as its

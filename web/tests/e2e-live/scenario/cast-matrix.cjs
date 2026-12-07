@@ -24,19 +24,20 @@ const SHIFA = {
 
 const supplier = (o) => ({ role: "Export manager", color: "#34495e", ...o });
 
-/** M1: frozen sea bass fillets and farmed caviar from Italy by sea, under a letter of credit, on a paper bill (CFR) */
+/** M1: frozen sea bass fillets and farmed caviar from China by sea, under a letter of credit, on a paper bill (CFR); from
+ * China, not the EU: Russia's food embargo bars the EU's fish (Указ 560, ПП 778) */
 const FISH = {
   key: "fish", goods: "Frozen sea bass fillets and caviar", importer: C.KOLOS, payment: /Letter of credit/, bill: /^Paper bill of lading/, mode: /^Sea$/, incoterm: "CFR Saint Petersburg", currency: "RUB", post: "spb",
-  supplier: supplier({ name: "Ittica Tirrena S.p.A.", email: "export@itticatirrena.example", country: "IT", contact: "Marco Bellini", addr: ["Via del Porto 14", "19126 La Spezia, Italy"], reg: "IT 01893450114",
-    bank: { name: "Banca Ligure di Commercio, La Spezia", bic: "BLCOITM1", account: "IT60 X054 2811 1010 0000 0123 456" } }),
-  forwarder: { name: "Spezia Ocean Logistics S.r.l.", email: "docs@speziaocean.example", country: "IT", contact: "Giulia Ferri", role: "Documentation", color: "#16506b", addr: ["Molo Garibaldi 3", "19121 La Spezia, Italy"], reg: "IT 01477820117" },
-  pol: "La Spezia", place: "La Spezia", vessel: "MSC ARIANE", voyage: "AR642E", container: "MSCU8412206", seal: "IT4471802", bl: "SOL26SPZ0418",
+  supplier: supplier({ name: "Qingdao Haiyang Aquatic Foods Co., Ltd.", email: "export@haiyangaquatic.example", country: "CN", contact: "Liu Yang", addr: ["No. 18 Haier Road, Laoshan District", "Qingdao, Shandong 266061, China"], reg: "91370212MA3C4R7X2K",
+    bank: { name: "Bank of China, Qingdao branch", bic: "BKCHCNBJ500", account: "2236 0418 7720 4471" } }),
+  forwarder: { name: "Qingdao Bluesea Logistics Co., Ltd.", email: "docs@bluesealogistics.example", country: "CN", contact: "Wang Fang", role: "Documentation", color: "#16506b", addr: ["No. 7 Xianggang Middle Road, Shinan District", "Qingdao, Shandong 266071, China"], reg: "91370202MA3D8K1W5P" },
+  pol: "Qingdao", place: "Qingdao", vessel: "SINO STAR", voyage: "SS2649W", container: "TGHU8412206", seal: "CN4471802", bl: "BLS26QDS0418",
   lines: [
-    { desc: "Frozen sea bass fillets, skin on, IQF, 10 kg cartons", hs: "0304898000", qty: 12000, unit: "kg", price: 864.8, origin: "IT", packages: 1200, net: 12000, gross: 13080, batch: "IT-SB-2609-22", producedDays: -12, expiresDays: 540 },
-    { desc: "Oscietra caviar, farmed Acipenser gueldenstaedtii, 50 g tins", hs: "1604310000", qty: 40, unit: "kg", price: 151800, origin: "IT", packages: 8, net: 40, gross: 62, batch: "IT-CV-2609-03", producedDays: -20, expiresDays: 120 },
+    { desc: "Frozen sea bass fillets (Lateolabrax maculatus), skin on, IQF, 10 kg cartons", hs: "0304898000", qty: 12000, unit: "kg", price: 864.8, origin: "CN", packages: 1200, net: 12000, gross: 13080, batch: "CN-SB-2609-22", producedDays: -12, expiresDays: 540 },
+    { desc: "Oscietra caviar, farmed Acipenser gueldenstaedtii, 50 g tins", hs: "1604310000", qty: 40, unit: "kg", price: 151800, origin: "CN", packages: 8, net: 40, gross: 62, batch: "CN-CV-2609-03", producedDays: -20, expiresDays: 120 },
   ],
   lc: { ref: "GB-ILC-26-007402", bank: C.BANKS.gorizont, latestDays: 12, expiryDays: 40 },
-  certs: { health: "IZSPLV-HC-26-0418", healthRef: "TRACES-IT-26-118204", cites: "IT-CITES-26-B0417", temp: "SOL-REEFER-0418", permit: "RSN-FIP-26-20418" },
+  certs: { health: "GACC-HC-26-370418", healthRef: "GACC-370418-QD", cites: "CN-CITES-26-B0417", temp: "BLS-REEFER-0418", permit: "RSN-FIP-26-20418" },
 };
 
 /** M2 (planted defects): laptops and split air conditioners from China by sea, documents against acceptance, the
