@@ -18,6 +18,7 @@ import { Chosen } from "../live/original";
 import { autofillWords, pagesReadWords, splitButtonWords, splitPartWords, splitWords } from "@/lib/sila/upload-words";
 import { splitFile } from "@/lib/live/state";
 import { DOC } from "@/lib/sila/catalog";
+import { keepParts } from "./split-tray";
 import { T_AUTOFILL_UI } from "@/lib/sila/trade-ui";
 
 // Autofill, the same on every form a sender states an uploaded document on: Sila reads the file as it uploads, and
@@ -117,6 +118,8 @@ function SplitOffer({ a, type, onSplit }: { a: Autofill; type: DocType; onSplit:
         try {
           const parts = await splitFile(a.sha!, a.split!);
           a.keep(parts.map((x, i) => ({ url: URL.createObjectURL(x.file), from: x.from, to: x.to, type: a.split![i].type })));
+          // (each part kept for the other rows and files it belongs to: one truck's scan for several buyers, QA RD-07)
+          keepParts(parts.map((x, i) => ({ ...x, type: a.split![i].type })));
           const mine = parts.find((_, i) => a.split![i].type === type);
           if (mine) onSplit(mine.file, mine.up);
         } finally { setBusy(false); }

@@ -382,7 +382,9 @@ export type Doc = {
   /** a new version of a letter of credit its bank sent as an amendment: it binds the beneficiary once it accepts it
    * (UCP 600, Art. 10); until then the credit stands as before */
   /** `presented`: accepted by presenting documents that comply with it (UCP 600 Art. 10(c)) */
-  amendment?: { no: string; state: "pending" | "accepted" | "rejected"; at?: string; by?: string; presented?: true };
+  /** an amendment to a credit: its number, the beneficiary's answer, and the credit's terms it changes (CREDIT_TERMS, from
+   * the version the bank issued it over), which alone it changes once accepted (UCP 600, Art. 10; QA CF-04) */
+  amendment?: { no: string; state: "pending" | "accepted" | "rejected"; at?: string; by?: string; presented?: true; changed?: string[] };
   fingerprint: string;
   source: "member" | "link" | "papers";
   /** the uploaded file (live mode: the fingerprint is its SHA-256) */
@@ -732,6 +734,11 @@ export type Check = { key: string; label: Bi; state: CheckState; detail: Bi; doc
 
 /** How a filing came to nothing (Declaration.undone). */
 export type FilingUndone = "refused" | "withdrawn" | "releaseRefused";
+/** Why goods may be released before their declaration is filed (ТК ЕАЭС ст. 120 п. 1, ст. 441 п. 1): the declarant is an
+ * authorised economic operator; goods whose customs operations go first (ст. 81 п. 1: disaster relief, perishables, live
+ * animals and the like); goods imported under an investment project; goods of the Commission's list imported by a company
+ * meeting its criteria. Customs decides on the application; Sila records what it was filed on. */
+export type EarlyReleaseBasis = "aeo" | "priority" | "investment" | "listed";
 export type DeclState = "not_ready" | "draft" | "approved" | "filed" | "audited" | "released";
 export type Declaration = {
   state: DeclState;
@@ -759,7 +766,10 @@ export type Declaration = {
    * importer may only have its broker's word (the owner, 1 November). The release is customs' decision; the file's story
    * ends on it.
    */
-  release?: { ref?: string; on: string; by: string; org: string; at: string };
+  release?: { ref?: string; on: string; by: string; org: string; at: string;
+    /** released before the declaration was filed, on the declarant's application (ТК ЕАЭС ст. 120), `ref` its number: the
+     * declaration is then owed by the 10th of the next month (п. 16; QA WL-05) */
+    early?: { basis: EarlyReleaseBasis } };
   /** goods an agency refused: their re-export declared, or their destruction under customs' supervision, as the customs system shows it */
   disposal?: { how: "reexport" | "destroy"; ref: string; on: string; by: string; org: string; at: string };
   /** Filings that came to nothing, as the customs system shows them, each with the number it was filed under and customs'

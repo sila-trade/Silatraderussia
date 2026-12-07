@@ -26,7 +26,7 @@ import { VET_POSTS } from "./desk";
 import { LIVE_ANIMALS, ROAD_VEHICLES, UNFRIENDLY_COUNTRIES, VEHICLES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
-import { registeredDay } from "./declared";
+import { declarationOwed, registeredDay } from "./declared";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
 import { offChecklist } from "./rows";
@@ -130,7 +130,7 @@ export const isDeclared = (s: Pick<Shipment, "declaration"> & Partial<Pick<Shipm
 export const withinUnion = (s: Pick<Shipment, "origin"> & { lines?: Pick<Line, "origin">[] }) =>
   UNION_MEMBERS.includes(s.origin.country) && UNION_MEMBERS.includes(s.origin.from ?? s.origin.country) && !s.origin.freeZone
   && (s.lines ?? []).every((l) => !l.origin || UNION_MEMBERS.includes(l.origin));
-export { chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf } from "./declared";
+export { declarationDueBy, declarationOwed, releasedEarly, chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf } from "./declared";
 export { orderOf } from "./stage";
 
 /** A rule about the goods: it reads the tariff once the codes are known, the type of goods until then. */
@@ -221,9 +221,10 @@ export const isReleased = (s: Pick<Shipment, "declaration">) => !!s.declaration.
 /**
  * The file is done: cancelled, or its goods released. Done is done for every party (the owner, 1 November: "if it
  * closes or it's done it's closed and done"): off every desk, under past files. (isClosed is narrower: the documents'
- * work is over once the declaration is approved, but the file isn't done until the goods are released.)
+ * work is over once the declaration is approved, but the file isn't done until the goods are released.) Goods released
+ * before their declaration leave it owed: the file is done once it is filed (ТК ЕАЭС ст. 120 п. 16; QA WL-05).
  */
-export const isDone = (s: Pick<Shipment, "declaration" | "cancelled">) => !!s.cancelled || isReleased(s);
+export const isDone = (s: Pick<Shipment, "declaration" | "cancelled">) => !!s.cancelled || (isReleased(s) && !declarationOwed(s));
 /** Approved by the authorised signatory (filed in the customs system from there) and not yet marked released: the file stays on
  * the importer's and the broker's desks until the importer marks its goods released (the owner, 6 November). */
 export const awaitingRelease = (s: Pick<Shipment, "declaration" | "cancelled">) => !s.cancelled && (s.declaration.state === "approved" || s.declaration.state === "filed") && !s.declaration.release;
@@ -1476,15 +1477,79 @@ export function cooLines(coo: Doc | undefined, file: Line[]): (Line | undefined)
 /** The letter of credit as it stands: its latest version, but for an amendment the beneficiary hasn't accepted (UCP 600,
  * Art. 10), when the version before it stands. */
 export function creditDoc(st: Pick<State, "docs">, s: Shipment): Doc | undefined {
-  let d = docOf(st, s, "LC");
-  while (d?.amendment && d.amendment.state !== "accepted") d = d.supersedes ? st.docs[d.supersedes] : undefined;
-  return d;
+  // (the last version sent whole, then each amendment the beneficiary accepted, in the order issued, with the terms it
+  // changes; an amendment rejected, or not answered yet, changes nothing, whatever came after it: UCP 600 Art. 10 (c);
+  // QA CF-04)
+  let base: Doc | undefined, last: Doc | undefined, over: Record<string, unknown> = {}, passed = false, apart = false;
+  for (const d of creditVersions(st, s)) {
+    if (!d.amendment) { base = d; last = d; over = {}; passed = false; apart = false; continue; }
+    if (d.amendment.state !== "accepted") { passed = true; continue; }
+    // (an amendment from before its changes were recorded stood for the whole credit as amended)
+    for (const k of d.amendment.changed ?? CREDIT_TERMS) over[k] = d[k as keyof Doc];
+    if (passed) apart = true;
+    last = d;
+  }
+  if (!last || !apart) return last;
+  return { ...last, ...Object.fromEntries(CREDIT_TERMS.map((k) => [k, k in over ? over[k] : base?.[k as keyof Doc]])) } as Doc;
 }
-/** An amendment to the credit that waits for the beneficiary's answer: its bank sends nothing else on the credit until
- * it is answered, and corrects its upload of it by sending it again (UCP 600, Art. 10(b); D438). */
-export function amendmentWaiting(st: Pick<State, "docs">, s: Shipment): Doc | undefined {
-  const d = docOf(st, s, "LC");
-  return d?.amendment?.state === "pending" ? d : undefined;
+/** The terms of a letter of credit, as its bank enters them (doc-fields.ts LC): what an amendment changes. */
+export const CREDIT_TERMS: readonly string[] = ["issuingBody", "currency", "total", "availableWith", "rules", "latestShipment", "validUntil", "tolerance", "partials", "transship", "consigneeAsked", "presentationDays", "cover", "calls"];
+const sameAmendment = (x?: string, y?: string) => !!x && !!y && x.trim().toUpperCase() === y.trim().toUpperCase();
+/** The credit as its bank sent it, version by version from the first, each amendment once: an amendment sent again
+ * (the bank correcting its upload of it) stands in for the upload it replaced (D438, D439). */
+export function creditVersions(st: Pick<State, "docs">, s: Shipment): Doc[] {
+  const out: Doc[] = [];
+  for (let d = docOf(st, s, "LC"); d; d = d.supersedes ? st.docs[d.supersedes] : undefined)
+    if (!(d.amendment && out[0]?.amendment && sameAmendment(d.amendment.no, out[0].amendment.no))) out.unshift(d);
+  return out;
+}
+/** The amendments to the credit waiting for the beneficiary's answer, in the order issued: each is answered on its own,
+ * accepted or rejected whole (UCP 600, Art. 10 (c), (e); QA CF-04). */
+export const amendmentsWaiting = (st: Pick<State, "docs">, s: Shipment): Doc[] => creditVersions(st, s).filter((d) => d.amendment?.state === "pending");
+/** The amendment the beneficiary is asked to answer next: the first issued of those waiting. */
+export const amendmentWaiting = (st: Pick<State, "docs">, s: Shipment): Doc | undefined => amendmentsWaiting(st, s)[0];
+/** The credit's terms an amendment the bank is sending changes: against the amendment before it that still waits, which
+ * the bank's form starts from (it states the credit as amended by those before it), else against the credit in force
+ * (QA CF-04). */
+export function amendmentChanges(st: Pick<State, "docs">, s: Shipment, d: Doc, no: string): string[] {
+  let before: Doc | undefined = docOf(st, s, "LC");
+  while (before?.amendment && sameAmendment(before.amendment.no, no)) before = before.supersedes ? st.docs[before.supersedes] : undefined;
+  const over = before?.amendment?.state === "pending" ? before : creditDoc(st, s);
+  return CREDIT_TERMS.filter((k) => JSON.stringify(d[k as keyof Doc] ?? null) !== JSON.stringify(over?.[k as keyof Doc] ?? null));
+}
+/** The documents of the truck rather than of one buyer's goods (QA RD-07): its registration papers, its TIR carnet and
+ * the certificate of approval, and the transit declaration it runs inland under, which covers every consignment on it. */
+export const TRIP_DOCS: readonly DocType[] = ["VEHDOC", "TIR", "TIRAPPR", "ENTRYDECL"];
+const tripRef = (x?: string) => x?.replace(/[\s-]/g, "").toUpperCase() || undefined;
+/** What ties a file to its truck: the TIR carnet's or the transit declaration's number, and the tractor's plate with the
+ * day the carrier took the goods over, as its consignment note states them. */
+function tripKeys(st: Pick<State, "docs">, s: Shipment): string[] {
+  const out: string[] = [];
+  for (const t of ["TIR", "ENTRYDECL"] as DocType[]) { const n = tripRef(docOf(st, s, t)?.number); if (n) out.push(`${t}:${n}`); }
+  const cmr = docOf(st, s, "CMR"), plate = tripRef(cmr?.plate);
+  if (plate && cmr?.onBoard) out.push(`truck:${plate}:${cmr.onBoard.slice(0, 10)}`);
+  return out;
+}
+/**
+ * The other files that came on the same truck, of those the reader sees (QA RD-07): one truck carries consignments for
+ * several buyers, each its own file with its own consignment note, invoice and declaration, under one TIR carnet or transit
+ * declaration and one set of the truck's papers (CMR Convention Art. 4–6; TIR Convention Art. 3; ТК ЕАЭС ст. 89, 105).
+ */
+export function tripFiles(st: Pick<State, "docs" | "shipments">, s: Shipment): Shipment[] {
+  if (s.mode !== "land") return [];
+  const mine = new Set(tripKeys(st, s));
+  if (!mine.size) return [];
+  return st.shipments.filter((o) => o.id !== s.id && !o.cancelled && o.mode === "land" && tripKeys(st, o).some((k) => mine.has(k)));
+}
+/** A truck's document of a type on the other files of its trip, each with its file. */
+export const tripDocs = (st: Pick<State, "docs" | "shipments">, s: Shipment, type: DocType): { file: Shipment; doc: Doc }[] =>
+  !TRIP_DOCS.includes(type) ? [] : tripFiles(st, s).flatMap((o) => { const d = docOf(st, o, type); return d?.file ? [{ file: o, doc: d }] : []; });
+
+/** The credit in force as an amendment would leave it once accepted: the terms it changes, and the others as they stand
+ * (an amendment from before its changes were recorded states the whole credit as amended; QA CF-04). */
+export function creditAmendedBy(st: Pick<State, "docs">, s: Shipment, d: Doc): Doc {
+  const was = creditDoc(st, s), terms = d.amendment?.changed;
+  return was && terms ? ({ ...was, ...Object.fromEntries(terms.map((k) => [k, d[k as keyof Doc]])) } as Doc) : d;
 }
 /**
  * The importer's other live files under a letter of credit of the same number (partial shipments, UCP 600 Art. 31 a),

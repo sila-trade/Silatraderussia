@@ -1,7 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { blDraft, deliveredAgainst } from "@core/engine";
+import { blDraft, deliveredAgainst, docOf, tripFiles } from "@core/engine";
+import { tripDocFor } from "@core/policy";
 import type { Confirmed } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -116,5 +117,38 @@ describe("the agent at arrival", () => {
   it("by land there is none: the truck delivers to the consignee", () => {
     const id = open({ mode: "land", post: "verkhny_lars", country: "GE", forwarder: undefined, billKind: undefined, incoterm: "DAP" });
     expect(() => COMMANDS.correctDetails(st, imp, id, { agent: "gma" })).toThrow(expect.objectContaining({ code: "no_agent_by_land" }));
+  });
+});
+
+describe("one truck for several buyers (QA RD-07)", () => {
+  const broker = { org: "tpartner", person: "p-orlov" }, other = { org: "dalprodukt", person: "p-slebedev" };
+  const WHEN = { dates: { etd: "2026-09-28T06:00:00.000Z", eta: "2026-10-03T06:00:00.000Z" } };
+  const road = (by: typeof imp) => {
+    const id = COMMANDS.createShipment(st, by, { mode: "land", country: "TR", post: "lvovsky", exporter: "ningbo", currency: "USD",
+      incoterm: "DAP", codes: ["1006302100"], share: false, broker: "tpartner", payment: "open" } as never) as string;
+    COMMANDS.acceptShipment(st, broker, id);
+    const cmr = file(id).checklist.find((i) => i.type === "CMR")!;
+    FORM.submitDocument(st, supplier, id, cmr.key, { name: "cmr.pdf", size: 900 }, "member", WHEN,
+      { number: `CMR-${id}`, plate: "34 TR 0417", trailer: "34 AB 220", onBoard: "2026-09-28" });
+    return id;
+  };
+
+  it("the truck's papers sent on one buyer's file serve the others on the same truck, each seeing only its own", () => {
+    const a = road(imp), b = road(other);
+    expect(tripFiles(st, file(a)).map((s) => s.id)).toEqual([b]);
+    const row = (id: string) => file(id).checklist.find((i) => i.type === "ENTRYDECL")!;
+    FORM.submitDocument(st, broker, a, row(a).key, { name: "td.pdf", size: 900 }, "member", undefined, { number: "10216100/280926/0012345" });
+    // the broker on both files takes the transit declaration over; neither importer reaches the other's file
+    expect(tripDocFor(st, file(b), broker, row(b))?.file.id).toBe(a);
+    expect(tripDocFor(st, file(b), other, row(b))).toBeUndefined();
+    COMMANDS.takeTripDoc(st, broker, b, row(b).key);
+    expect(docOf(st, file(b), "ENTRYDECL")?.number).toBe("10216100/280926/0012345");
+    expect(tripDocFor(st, file(b), broker, row(b))).toBeUndefined();
+    // a truck taken over on another day is another trip
+    const c = road(imp);
+    const cmr = file(c).checklist.find((i) => i.type === "CMR")!;
+    FORM.submitDocument(st, supplier, c, cmr.key, { name: "cmr.pdf", size: 900 }, "member", WHEN,
+      { number: `CMR-${c}`, plate: "34 TR 0417", trailer: "34 AB 220", onBoard: "2026-10-05" });
+    expect(tripFiles(st, file(c)).map((s) => s.id)).toEqual([]);
   });
 });

@@ -4,7 +4,8 @@ import { FileUp, LoaderCircle, ScanText, Sparkles } from "lucide-react";
 import { fmtMoney, fmtNum, homeDayOf } from "@/lib/format";
 import { madeUpSailing, readDocument } from "@/lib/sila/engine";
 import { agentAsk, departureDateAsk, modeTerms } from "@/lib/sila/mode-words";
-import { billForm, DOC_GROUPS, givesSailing, issuesOriginals } from "@/lib/sila/catalog";
+import { billForm, DOC, DOC_GROUPS, givesSailing, issuesOriginals } from "@/lib/sila/catalog";
+import { useSplitParts } from "./split-tray";
 import type { Me } from "@/lib/sila/me";
 import { shareAsk, signedAct, runSigned } from "@/lib/sila/store";
 import { ShareAsked } from "./checklist";
@@ -13,12 +14,12 @@ import { useT } from "../i18n-provider";
 import { SignDrawer } from "../sign-drawer";
 import { btn, cx, label, Modal } from "../ui";
 import { submitOpen, useTx, useSay } from "./bits";
-import { addedForWords, docForFileWords, pagesWords } from "@/lib/sila/upload-words";
+import { addedForWords, docForFileWords, pagesWords, splitPartWords } from "@/lib/sila/upload-words";
 import { onDay, partyOk, readContainers, SailingFields, type SailingValue } from "./sailing";
 import { OriginalsCount, originalsRoute } from "./bill";
 import { LIVE } from "@/lib/mode";
 import { uploadChosen, uploadTrouble } from "@/lib/live/state";
-import { amendmentWaiting, codesAt, creditDoc, docOf, isOpen, formParties, reasonNow, ruleNote } from "@/lib/sila/engine";
+import { amendmentsWaiting, codesAt, creditDoc, docOf, isOpen, formParties, reasonNow, ruleNote } from "@/lib/sila/engine";
 import type { Entered } from "@/lib/sila/actions";
 import type { DocFile } from "@/lib/sila/types";
 import { AutofillForm, autofillWidth, useAutofill } from "./autofill";
@@ -71,6 +72,19 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
   // closed and opened again, or for another document: from the start, with no file chosen
   // (a document a party asked for: who else on the file its sender shares it with as it sends it, ShareAsked)
   const [shareTo, setShareTo] = useState<string[]>([]);
+  // the chosen file, uploaded, read into the form: a correction starts from the version it replaces; so does a document
+  // asked for again in a question (a credit's bank sending an amendment starts from the credit as it stands, and says
+  // which amendment it is; an amendment starts from the credit in force, never from an amendment not accepted; while some
+  // wait for the beneficiary, from the last of them, as the bank's own form does, D438, QA CF-04)
+  const take = (f: File, up: { name: string; size: number; sha256: string; mime: string }) => {
+    if (!it) return;
+    const was = it.type === "LC" && !isOpen(it) && rowDocId(it) ? amendmentsWaiting(me.st, s).at(-1) ?? creditDoc(me.st, s) ?? rowDoc(me.st, it) : (sentBack(it) || !isOpen(it)) && rowDocId(it) ? rowDoc(me.st, it) : fromQuestion(it) && it.type !== "OTHER" ? docOf(me.st, s, it.type) : undefined;
+    const start = was ? fromPrevious(startEntry(it.type, s, me.st, me.org.id, it.rule), was) : startEntry(it.type, s, me.st, me.org.id, it.rule);
+    auto.begin(f, up.sha256, it.type);
+    setFile(up); setEntered(start); setPhase("read");
+  };
+  // the parts of a scan split in this visit (QA RD-07)
+  const tray = useSplitParts();
   const restart = () => { setFile(null); setEntered(null); setPhase("choose"); setUploadProblem(null); auto.reset(); setShareTo([]); setSail(sailingStart()); setIssued(originalsRecord(s)?.issued); };
   const [openFor, setOpenFor] = useState(itemKey);
   if (openFor !== itemKey) { setOpenFor(itemKey); restart(); setSign(false); }
@@ -158,19 +172,14 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
                 if (!fs.length) return;
                 if (!LIVE) { setFile({ name: fs.length > 1 ? say(pagesWords(fs.length)) : fs[0].name, size: fs.reduce((n, f) => n + f.size, 0) }); setPhase("reading"); return; }
                 setUploadProblem(null); setPhase("reading");
-                try {
-                  // a correction starts from the version it replaces; so does a document asked for again in a question
-                  // (a credit's bank sending an amendment starts from the credit as it stands, and says which amendment it is)
-                  // (an amendment starts from the credit in force, never from an amendment not accepted; while one
-                  // waits for the beneficiary, its correction starts from it, D438)
-                  // (a corrected version, asked for or of the sender's own accord, starts from the one it replaces)
-                  const was = it.type === "LC" && !isOpen(it) && rowDocId(it) ? amendmentWaiting(me.st, s) ?? creditDoc(me.st, s) ?? rowDoc(me.st, it) : (sentBack(it) || !isOpen(it)) && rowDocId(it) ? rowDoc(me.st, it) : fromQuestion(it) && it.type !== "OTHER" ? docOf(me.st, s, it.type) : undefined;
-                  const { file: f, up } = await uploadChosen(fs), start = was ? fromPrevious(startEntry(it.type, s, me.st, me.org.id, it.rule), was) : startEntry(it.type, s, me.st, me.org.id, it.rule);
-                  auto.begin(f, up.sha256, it.type);
-                  setFile(up); setEntered(start); setPhase("read");
-                }
+                try { const { file: f, up } = await uploadChosen(fs); take(f, up); }
                 catch (e) { setUploadProblem(uploadTrouble(fs, tx, e)); setPhase("choose"); }
               }} />
+              {/* a part of a scan split in this visit: one truck's documents for several buyers, each to its own row (QA RD-07) */}
+              {LIVE && tray.length > 0 && <div>
+                <p className="mb-1 text-[12.5px] text-muted">{say(SUBMIT_UI.fromTheScanYouSplit)}</p>
+                <ul className="space-y-0.5">{tray.map((p) => <li key={p.up.sha256}><button type="button" onClick={() => take(p.file, p.up)} className={cx(btn.ghost, "px-2 py-1 text-[12.5px]")}><FileUp className="size-4" />{say(splitPartWords(p.from, p.to, p.type && DOC[p.type].name))}</button></li>)}</ul>
+              </div>}
               {uploadProblem && <p role="alert" className="text-[12.5px] text-bad">{uploadProblem}</p>}
               {!LIVE && <button onClick={() => { setFile(null); setPhase("reading"); }} className={cx(btn.secondary, "w-full")}>
                 <Sparkles className="size-4" />{say(SUBMIT_UI.useAnExampleDocument)}

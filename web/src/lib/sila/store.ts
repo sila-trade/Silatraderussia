@@ -259,6 +259,7 @@ export const confirmPayment = (a: Actor, ...args: Args<"confirmPayment">) => { c
 export const markPaid = (a: Actor, ...args: Args<"markPaid">) => { command("markPaid", a, ...args); };
 export const confirmPriceChange = (a: Actor, ...args: Args<"confirmPriceChange">) => { command("confirmPriceChange", a, ...args); };
 export const recordRelease = (a: Actor, ...args: Args<"recordRelease">) => { command("recordRelease", a, ...args); };
+export const recordEarlyRelease = (a: Actor, ...args: Args<"recordEarlyRelease">) => { command("recordEarlyRelease", a, ...args); };
 export const openAsked = (a: Actor, ...args: Args<"openAsked">) => { command("openAsked", a, ...args); };
 export const receiveBills = (a: Actor, ...args: Args<"receiveBills">) => { command("receiveBills", a, ...args); };
 export const sendAdvice = (a: Actor, ...args: Args<"sendAdvice">) => { command("sendAdvice", a, ...args); };
@@ -332,6 +333,7 @@ export const askAmendment = (a: Actor, ...args: Args<"askAmendment">) => { comma
 export const endBlAmendment = (a: Actor, ...args: Args<"endBlAmendment">) => { command("endBlAmendment", a, ...args); };
 export const addDocument = (a: Actor, ...args: Args<"addDocument">) => { command("addDocument", a, ...args); };
 export const reuseContract = (a: Actor, ...args: Args<"reuseContract">) => { command("reuseContract", a, ...args); };
+export const takeTripDoc = (a: Actor, ...args: Args<"takeTripDoc">) => { command("takeTripDoc", a, ...args); };
 export const confirmCodes = (a: Actor, ...args: Args<"confirmCodes">) => { command("confirmCodes", a, ...args); };
 export const requestItems = (a: Actor, ...args: Args<"requestItems">) => { command("requestItems", a, ...args); };
 export const updateDates = (a: Actor, ...args: Args<"updateDates">) => { command("updateDates", a, ...args); };

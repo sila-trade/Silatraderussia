@@ -6,7 +6,7 @@ import { creditNote } from "@core/doc-words";
 import { canRecordCreditCancel, canReturn } from "@core/policy";
 import { amendmentCard } from "@core/bank-card";
 import { askedItemLine } from "@core/link-words";
-import { amendmentWaiting, isActionable } from "@core/engine";
+import { amendmentWaiting, amendmentsWaiting, isActionable } from "@core/engine";
 import { fromPrevious } from "@core/entry-rules";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -167,7 +167,7 @@ describe("under a letter of credit", () => {
     expect(JSON.stringify(sup.events)).not.toContain("STB-DEC-2");
   });
 
-  it("an amendment asked of the bank leaves the credit standing: one at a time, from the credit in force", () => {
+  it("an amendment asked of the bank leaves the credit standing, from the credit in force", () => {
     setEnv({ sandbox: true });
     const id = open();
     const { bank, desk } = bankOn(id);
@@ -182,8 +182,6 @@ describe("under a letter of credit", () => {
     expect(viewFor(st, "ningbo").shipments.find((x) => x.id === id)!.checklist.find((i) => i.type === "LC")?.amendAsked).toBeUndefined();
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc2"), "link", undefined, { number: "STB-ILC-3", currency: "USD", total: 36000, amendment: "1" });
     expect(item(id, "LC").amendAsked).toBeUndefined();
-    expect(() => FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc3"), "link", undefined, { number: "STB-ILC-3", currency: "USD", total: 30000, amendment: "2" }))
-      .toThrow(expect.objectContaining({ code: "amendment_open" }));
     // nor does an upload without its number replace it while it waits: the bank is bound by it (UCP 600, Art. 10(b); D438)
     expect(() => FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc2"), "link", undefined, { number: "STB-ILC-3", currency: "USD", total: 30000 }))
       .toThrow(expect.objectContaining({ code: "amendment_open" }));
@@ -193,6 +191,31 @@ describe("under a letter of credit", () => {
     expect(fromPrevious({}, amendmentWaiting(st, file(id))!)).toMatchObject({ amendment: "1", total: 36000 });
     COMMANDS.answerAmendment(st, supplier, id, item(id, "LC").doc!, false);
     expect(creditOf(st, file(id))?.amount).toBe(30000);
+  });
+
+  it("several amendments wait at once, each answered whole: the credit is the one issued with those accepted (UCP 600 Art. 10; QA CF-04)", () => {
+    setEnv({ sandbox: true });
+    const id = open();
+    const { bank, desk } = bankOn(id);
+    st.orgs[bank].verified = "verified";
+    const lc = { number: "STB-ILC-8", currency: "USD", total: 30000, latestShipment: "2026-11-10" };
+    FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, lc);
+    FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc2"), "link", undefined, { ...lc, total: 36000, amendment: "1" });
+    // the bank's form for the next starts from the one before it, waiting or not, and records what it changes
+    FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc3"), "link", undefined, { ...lc, total: 36000, latestShipment: "2026-11-30", amendment: "2" });
+    expect(amendmentsWaiting(st, file(id)).map((d) => [d.amendment?.no, d.amendment?.changed])).toEqual([["1", ["total"]], ["2", ["latestShipment"]]]);
+    // a number on the credit already is not a new amendment; an upload without one corrects nothing while they wait
+    expect(() => FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc4"), "link", undefined, { ...lc, total: 40000, amendment: "1" }))
+      .toThrow(expect.objectContaining({ code: "amendment_open" }));
+    expect(() => FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc4"), "link", undefined, lc)).toThrow(expect.objectContaining({ code: "amendment_open" }));
+    // the supplier answers the first issued, reading only what it changes against the credit in force
+    expect(amendmentCard(st, file(id), supplier)!.changes.map((c) => c.label.en)).toEqual(["Amount"]);
+    const [a1, a2] = amendmentsWaiting(st, file(id));
+    COMMANDS.answerAmendment(st, supplier, id, a1.id, false);
+    expect(amendmentCard(st, file(id), supplier)!.changes.map((c) => `${c.label.en}: ${c.now.en}`)).toEqual([expect.stringMatching(/^Latest shipment: 30 /)]);
+    COMMANDS.answerAmendment(st, supplier, id, a2.id, true);
+    // the amount the first would have raised stays as issued; the second's date stands
+    expect(creditOf(st, file(id))).toMatchObject({ amount: 30000, latestShipment: "2026-11-30" });
   });
 
   it("an amendment that only allows partial shipments: an amendment, never a correction, and the supplier reads what it changes (B1)", () => {
@@ -271,14 +294,14 @@ describe("a credit's exceptions, each where the parties read them (manual run E5
     return { bank, desk };
   };
 
-  it("an amendment asked waits for its bank: it isn't asked again over it, and the bank's decline stays on the credit's row with its reference (F31, F33)", () => {
+  it("an amendment asked again while its bank has the first adds to it, and the bank's decline stays on the credit's row with its reference (F31, F33, QA CF-04)", () => {
     setEnv({ sandbox: true });
     const id = open();
     const { desk } = issued(id, "STB-ILC-7");
-    COMMANDS.returnItem(st, imp, id, item(id, "LC").key, { en: "Extend the latest shipment date" });
-    // (a second ask silently replaced the first, under the same button: F31)
-    expect(canReturn(st, imp, file(id), item(id, "LC"))).toBe(false);
-    expect(() => COMMANDS.returnItem(st, imp, id, item(id, "LC").key, { en: "Raise the amount" })).toThrow(expect.objectContaining({ code: "amendment_asked" }));
+    COMMANDS.returnItem(st, imp, id, item(id, "LC").key, { en: "Extend the latest shipment date." });
+    // (a second ask silently replaced the first, under the same button: F31; it now adds to it)
+    COMMANDS.returnItem(st, imp, id, item(id, "LC").key, { en: "Raise the amount" });
+    expect(item(id, "LC").amendAsked?.reason.en).toBe("Extend the latest shipment date and raise the amount");
     COMMANDS.declineAmendment(st, desk, id, item(id, "LC").key, "STB-ILC-7/AR1", "The new date runs past the facility");
     // (the row read "In" with "Ask for an amendment", as if never asked: F33)
     const note = creditNote(st, file(id), item(id, "LC"));

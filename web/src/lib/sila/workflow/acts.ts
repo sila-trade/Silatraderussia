@@ -420,8 +420,9 @@ export const ACTS: Act[] = [
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)
     by: "importer", stage: "declaration", done: "goods:released", due: ["decl:approved"], fromRow: true, quietOpen: true, saysWhen: true },
   { id: "declaration.file", tells: ["customs"], name: b("File the declaration in the customs system", "Подать декларацию в информационную систему таможни"), source: "ТК ЕАЭС ст. 104, 105 (the declaration filed electronically); TRADE-FLOWS S14",
-    // (customs released the goods: the filing is past, whether or not its number was recorded; arrival)
-    by: "broker", stage: "declaration", done: "decl:filed", exit: ["goods:released"], fromRow: true, quietOpen: true },
+    // (customs released the goods on it: the filing is past, whether or not its number was recorded; released before it,
+    // the declaration is still owed, by the 10th of the next month: ТК ЕАЭС ст. 120 п. 16, QA WL-05)
+    by: "broker", stage: "declaration", done: "decl:filed", exit: ["goods:released-on-declaration"], fromRow: true, quietOpen: true },
 ];
 
 /** A company that acts on the file in Sila: a member, one sent a link for it, or a bank that has worked on it here. */

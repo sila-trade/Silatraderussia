@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { awaitingRelease, isClosed, stage } from "@core/engine";
+import { awaitingRelease, declarationDueBy, declarationOwed, isClosed, isDone, isReleased, stage } from "@core/engine";
 import { planFor } from "@core/plan";
-import { canRecordRelease } from "@core/policy";
+import { canRecordEarlyRelease, canRecordRelease } from "@core/policy";
 import { viewFor } from "@core/view";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -160,10 +160,46 @@ describe("marking the goods released", () => {
     COMMANDS.recordRelease(st, owner, OPEN, { on: day(now) });
   });
 
-  it("marked released straight after the approval, with no number recorded, the file reads released all the same", () => {
+  it("marked released straight after the approval, it is marked on the declaration's number, which records the filing (ТК ЕАЭС ст. 118; QA WL-05)", () => {
     approved();
-    COMMANDS.recordRelease(st, owner, OPEN);
-    expect(file().declaration).toMatchObject({ state: "approved", release: { org: "dalprodukt" } });
+    expect(() => COMMANDS.recordRelease(st, owner, OPEN)).toThrow(expect.objectContaining({ code: "not_filed" }));
+    expect(() => COMMANDS.recordRelease(st, owner, OPEN, { no: "DT-1" })).toThrow(expect.objectContaining({ code: "bad_number" }));
+    COMMANDS.recordRelease(st, owner, OPEN, { no: no() });
+    expect(file().declaration).toMatchObject({ state: "filed", tempNo: no(), release: { org: "dalprodukt" } });
     expect(awaitingRelease(file())).toBe(false);
+    expect(isDone(file())).toBe(true);
+  });
+
+  it("released before the declaration was filed, on the declarant's application, the declaration is owed by the 10th of the next month and the file stays open till it is filed (ТК ЕАЭС ст. 120; QA WL-05)", () => {
+    // (not prepared yet: no ДТ at all, the goods here)
+    expect(canRecordEarlyRelease(st, owner, file())).toBe(true);
+    expect(canRecordEarlyRelease(st, broker, file())).toBe(true);
+    expect(canRecordEarlyRelease(st, { org: "ningbo", person: "p-chen" }, file())).toBe(false);
+    expect(() => COMMANDS.recordEarlyRelease(st, broker, OPEN, { ref: "a b", basis: "aeo" })).toThrow(expect.objectContaining({ code: "bad_number" }));
+    COMMANDS.recordEarlyRelease(st, broker, OPEN, { ref: "10005020/011026/В000123", basis: "aeo", on: "2026-11-30" });
+    expect(isReleased(file())).toBe(true);
+    expect(declarationOwed(file())).toBe(true);
+    expect(isDone(file())).toBe(false);
+    // (30 November: by 10 December, a Thursday)
+    expect(declarationDueBy(file())).toBe("2026-12-10");
+    expect(file().events.at(-1)?.action.en).toMatch(/^Released before the declaration was filed \(ТК ЕАЭС ст\. 120\), application 10005020\/011026\/В000123, the declarant an authorised economic operator: the declaration is due by 10 /);
+    expect(st.notices.some((n) => n.org === "dalprodukt" && /released before the declaration/.test(n.title.en))).toBe(true);
+    // no second release, nor a release on the declaration over it; the declaration is approved and filed after it
+    expect(canRecordEarlyRelease(st, broker, file())).toBe(false);
+    approved();
+    expect(canRecordRelease(st, owner, file())).toBe(false);
+    COMMANDS.recordFiled(st, broker, OPEN, no());
+    expect(declarationOwed(file())).toBe(false);
+    expect(isDone(file())).toBe(true);
+  });
+
+  it("the declaration owed on goods released before it is due by the 10th of the next month, or the next working day (ТК ЕАЭС ст. 120 п. 16, ст. 4 п. 6)", () => {
+    const due = (on: string) => declarationDueBy({ declaration: { state: "draft", release: { ref: "X1", on, by: "p", org: "o", at: on, early: { basis: "aeo" } } } } as never);
+    expect(due("2026-11-30")).toBe("2026-12-10");
+    // (10 January 2027 is a Sunday, and the New Year holidays run to the 10th: the 11th)
+    expect(due("2026-12-15")).toBe("2027-01-11");
+    // (10 October 2026 is a Saturday: Monday the 12th)
+    expect(due("2026-09-01")).toBe("2026-10-12");
+    expect(declarationDueBy({ declaration: { state: "filed", release: { on: "2026-11-30", by: "p", org: "o", at: "2026-11-30" } } } as never)).toBeUndefined();
   });
 });

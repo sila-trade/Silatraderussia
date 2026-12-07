@@ -228,6 +228,8 @@ export const TYPED = {
   askOptional: spec(t(id, id), onFile, { ws: ["trade", "broker"] }),
   replyQuestion: spec(t(id, id, bi, id.optional()), onFile, { ws: ["trade", "broker", "customs", "agency"] }),
   // the importer's other files with the same supplier: the contract on one of them is what fills this file's row
+  // (the files of the same truck the importer's side works on: their documents, read; QA RD-07)
+  takeTripDoc: spec(t(id, z.string().trim().min(1).max(80)), (a, actor) => ({ files: [a[0] as string], filesWhere: [{ where: "(importer = $1 or broker = $1) and id <> $2 and cancelled = false and data->>'mode' = 'land'", params: [actor.org, a[0]], readonly: true }] }), { ws: ["trade", "broker"] }),
   reuseContract: spec(t(id), (a, actor) => ({ files: [a[0] as string], filesWhere: [{ where: "importer = $1 and id <> $2 and exporter = (select exporter from shipments where id = $2)", params: [actor.org, a[0]], readonly: true }] }), { ws: ["trade"] }),
   confirmCodes: spec(t(id), onFile, { ws: ["broker"] }),
 
@@ -268,7 +270,8 @@ export const TYPED = {
   confirmPayment: spec(t(id), onFile, { link: true }),
   markPaid: spec(t(id), onFile, { link: true }),
   confirmPriceChange: spec(t(id), onFile, { ws: ["trade"] }),
-  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional() }).strict().optional()), onFile, { ws: ["trade"] }),
+  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional(), no: z.string().trim().max(40).optional() }).strict().optional()), onFile, { ws: ["trade"] }),
+  recordEarlyRelease: spec(t(id, z.object({ ref: z.string().trim().min(3).max(40), basis: z.enum(["aeo", "priority", "investment", "listed"]), on: iso.optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
   openAsked: spec(t(id, z.string().min(1).max(60)), onFile, { link: true }),
   receiveBills: spec(t(id), onFile, { ws: ["trade"] }),
   // the importer's record of what it did at its bank (paid, accepted, settled there): the day and its own reference

@@ -209,6 +209,20 @@ export const RELEASED_MARK_UI = {
   notYet: b("Not yet", "Пока нет"),
   onlyOnceCustomsHasReleased: b("Only once customs has released the goods in its system. This ends the file's customs part and can't be undone.", "Только после выпуска товаров таможней в ее системе. Это действие завершает таможенную часть досье и не может быть отменено."),
   releasedOn: b("Released on", "Дата выпуска"),
+  // released before the declaration was filed (ТК ЕАЭС ст. 120; QA WL-05)
+  onTheDeclaration: b("On the declaration", "По декларации на товары"),
+  beforeTheDeclaration: b("Before the declaration was filed (ТК ЕАЭС ст. 120)", "До подачи ДТ (ТК ЕАЭС ст. 120)"),
+  declarationNumber: b("Declaration's registration number", "Регистрационный номер ДТ"),
+  declarationNumberForm: b("As customs registered it: office code/DDMMYY/number", "Как зарегистрировала таможня: код поста/ДДММГГ/номер"),
+  applicationNumber: b("Number of the application for release before the declaration", "Номер заявления о выпуске товаров до подачи ДТ"),
+  filedOn: b("Filed as", "Основание"),
+  basis: {
+    aeo: b("The declarant is an authorised economic operator (ст. 441)", "Декларант — уполномоченный экономический оператор (ст. 441)"),
+    priority: b("Goods whose customs operations go first (ст. 81 п. 1)", "Товары, операции с которыми совершаются в первоочередном порядке (ст. 81 п. 1)"),
+    investment: b("Goods of an investment project (ст. 120 п. 1 пп. 2)", "Товары инвестиционного проекта (ст. 120 п. 1 пп. 2)"),
+    listed: b("Goods of the Commission's list, by a company meeting its criteria (ст. 120 п. 1 пп. 3)", "Товары по перечню Комиссии, ввозимые лицом, отвечающим ее критериям (ст. 120 п. 1 пп. 3)"),
+  },
+  declarationOwedAfter: b("Only once customs has released the goods on the application. The declaration is then due by the 10th of the month after the release (ст. 120 п. 16): the file stays open until it is filed.", "Только после выпуска товаров таможней по заявлению. ДТ подается не позднее 10-го числа месяца, следующего за месяцем выпуска (ст. 120 п. 16): досье остается открытым до ее подачи."),
 } as const;
 
 export const BROKER_DESK_UI = {

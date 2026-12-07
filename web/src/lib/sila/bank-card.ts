@@ -4,16 +4,16 @@ import { docAs } from "./catalog";
 import type { Meta, PageStep } from "./page";
 import { againstTerms, awaitingOriginals, bankOpen, shortList, heldBack, bankSetDocs, callsOnFile, creditConfirmed, eblWithPresentation, nextActs, presentationDue, setFooter, setTransport } from "./bank";
 import { actMatures, adviceWords, amendmentWords, creditChanges, answerCollectionWords, callStatus, collectionSetOf, collectionStepsWords, collectionTermsLine, comingToBankWords, docsCount, draweeSaidWords, goodsAtBankWords, importerBankRow, importerBanksSub, instructBankWords, presentationAnswerWords, presentedSetOf, presentSetWords, presentToBankWords, receiveOriginalsWords, recordActWords, replacedSince, sellerBankWords, setCardSub, setPageWords, sendAdviceWords, sendOriginalsWords, setAtBankWords, setStandingWords, waiverAnswerWords } from "./bank-words";
-import { amendmentWaiting, collectingOf, isOpen } from "./engine";
+import { amendmentWaiting, collectingOf, creditAmendedBy, creditDoc, isOpen } from "./engine";
 import { eblReady } from "./kyb";
 import { type Actor, bankJoined, billNotHeld, canAskAnotherBank, canActOnSet, canAnswerAmendment, canAnswerCollection, canMakeBankSet, onImporterSide, canAnswerPresentation, canAnswerWaiver, canInstructCollection, canNameBank, canPresentNow, canPresentSet, canReceiveOriginals, canReleaseGoods, canSendAdvice, canSendSetOriginals } from "./policy";
 import type { BankAct, BankActKind, BankSet, Doc, Shipment, State } from "./types";
 import { throughBanks } from "./types";
 import { bankAtWork, bankSpace } from "./view";
 import { BANK_ACTS_UI } from "./bank-ui";
-import { newerIn, previousVersion, requestOpen } from "./rows";
+import { newerIn, requestOpen } from "./rows";
 import { isCancelled } from "./stage";
-import { actsOf, lastAct, shortOf, adviceOf, amendmentOf, amendmentState, bankHoldOf, bankSettledAt, collectingAnswer, holdingBank, holdReleased, instructionOf, maturityAnswer, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "./money";
+import { actsOf, lastAct, shortOf, adviceOf, bankHoldOf, bankSettledAt, collectingAnswer, holdingBank, holdReleased, instructionOf, maturityAnswer, presentedOn, receivedOf, setOriginalsSent, waiverOf } from "./money";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
@@ -149,10 +149,10 @@ export function goodsCard(st: State, s: Shipment, org: string, a: Actor) {
 export function amendmentCard(st: State, s: Shipment, a: Actor) {
   const w = amendmentWaiting(st, s), d = w && canAnswerAmendment(st, s, a, w.id) ? w : undefined;
   if (!d) return undefined;
-  // what it changes, against the credit in force: an amendment the beneficiary rejected never changed it (UCP 600, Art. 10)
-  let was = previousVersion(st, d);
-  while (amendmentOf(was) && amendmentState(was) !== "accepted") was = previousVersion(st, was);
-  return { doc: d, was, words: amendmentWords(st, d), changes: was ? creditChanges(was, d) : [] };
+  // what it changes, against the credit in force: an amendment the beneficiary rejected, or one still waiting, never
+  // changed it, and this one changes only the terms the bank changed in sending it (UCP 600, Art. 10; QA CF-04)
+  const was = creditDoc(st, s);
+  return { doc: d, was, words: amendmentWords(st, d), changes: was ? creditChanges(was, creditAmendedBy(st, s, d)) : [] };
 }
 
 /** On the bank's link: the sets presented to it, or (the seller's bank) those that went through it (bank-acts.tsx

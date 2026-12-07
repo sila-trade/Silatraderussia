@@ -6,7 +6,7 @@ import { eblReady } from "../kyb";
 import { isApproval, permitsFirst } from "../process";
 import { BANK_ACTS, throughBanks, type BankSet, type Shipment, type State } from "../types";
 import { readyTitle } from "../titles";
-import { customsReview } from "../declared";
+import { customsReview, releasedEarly } from "../declared";
 import { billAmendAsked, deliveredOnGuarantee, isActiveEbl, originalsAt, billIssuedOnce, eblLive, originalsToReturn, eblHolderOf, eblPasser, billIssuerOnFile, billShipper, billStage, eblInSila, eblActiveHolder, eblBackOnPaper, eblDocsOf, eblOnFile, eblReached, guaranteeOf, guaranteeOut, guaranteeStage, eblOffSila, isSurrenderedEbl, isSurrenderingEbl, originalsReceived, originalsSending, surrenderAsk, telexRelease } from "../bills";
 import { amendmentAsked, docIn, refusingBank, rowDoc, rowDocId, sentBack, sentBackAt, sentBackBy } from "../rows";
 import { betweenTheSale, billsOut, DAY, declStage, isOpen, isReleased, preparable } from "../engine";
@@ -255,6 +255,8 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // every document but the delivery order in and checked: the declaration can be prepared (engine.ts preparable)
   if (preparable(s) || d === "draft" || d === "approved" || d === "filed") e.add("docs:ready");
   if (isReleased(s)) e.add("goods:released");
+  // (released on the declaration: the filing is past; released before it, the declaration is owed, ТК ЕАЭС ст. 120 п. 16)
+  if (isReleased(s) && !releasedEarly(s)) e.add("goods:released-on-declaration");
   if (d === "draft" || d === "approved" || d === "filed") e.add("decl:draft");
   if (d === "approved" || d === "filed") e.add("decl:approved");
   if (d === "filed") e.add("decl:filed");
@@ -297,7 +299,7 @@ export const eblToAmend = (st: Partial<Pick<State, "docs">>, s: Shipment) => {
 /** Whether `observe` records this event: what an order may be written in (a document type by the catalog's names). */
 export function recorded(ev: string, types: string[]): boolean {
   const [k, v = ""] = ev.split(":");
-  if (["open", "loaded", "arrived", "guarantee", "cancelled", "cancelled:credit", "order:accepted", "docs:ready", "goods:released", "maturing", "matured", "draft:paid", "originals:sent", "set:originals", "originals:held", "bank:advised", "bill:issuer", "issuer:verified", "shipper:verified", "holder:verified", "bank:verified", "bill:checking", "bill:approved", "bill:amended", "in:invoices", "bill:amend-asked", "ebl:amended", "docs:sent-on", "in:approvals", "ebl:to-bank", "ebl:with-importer", "ebl:surrendering", "ebl:surrendered", "ebl:paper", "ebl:outside", "goods:free"].includes(ev)) return true;
+  if (["open", "loaded", "arrived", "guarantee", "cancelled", "cancelled:credit", "order:accepted", "docs:ready", "goods:released", "goods:released-on-declaration", "maturing", "matured", "draft:paid", "originals:sent", "set:originals", "originals:held", "bank:advised", "bill:issuer", "issuer:verified", "shipper:verified", "holder:verified", "bank:verified", "bill:checking", "bill:approved", "bill:amended", "in:invoices", "bill:amend-asked", "ebl:amended", "docs:sent-on", "in:approvals", "ebl:to-bank", "ebl:with-importer", "ebl:surrendering", "ebl:surrendered", "ebl:paper", "ebl:outside", "goods:free"].includes(ev)) return true;
   if (k === "guarantee") return ["free", "handedIn", "returned", "cancelled"].includes(v);
   if (k === "amend") return ["asked", "issued", "answered"].includes(v);
   if (k === "cancel") return ["asked", "sent", "answered", "recorded"].includes(v);

@@ -80,6 +80,7 @@ export const CHECKLIST_UI = {
   toConfirm: b("To confirm", "Требуется подтверждение"),
   uploadAsReceivedOutsideSila: b("Upload as received outside Sila", "Загрузить как полученный вне Sila"),
   useTheContractFromAnEarlierFile: b("Use the contract from an earlier file", "Взять договор из более раннего досье"),
+  useTheSameTrucks: b("Use the one on the same truck's file", "Взять из досье по той же машине"),
   waitingOnOthers: b("Waiting on others", "Ожидает других сторон"),
   whichSupplier: b("Which supplier", "Поставщик"),
   whoSendsIt: b("Who sends it", "Кто направляет"),
@@ -187,6 +188,8 @@ export const ADD_DOC_UI = {
 } as const;
 
 export const SUBMIT_UI = {
+  // a part of a scan split in this visit, for this row (QA RD-07)
+  fromTheScanYouSplit: b("Or a part of the scan you split", "Или часть разделенного вами скана"),
   aPdfOrPhotosOf: b("A PDF, or photos of its pages. Sila fingerprints it and checks it against the rest of the file.", "PDF или фотографии его страниц. Sila вычисляет цифровой отпечаток документа и сверяет его с остальным досье."),
   aPdfOrPhotosAsked: b("A PDF, or photos of its pages. Sila fingerprints it.", "PDF или фотографии его страниц. Sila вычисляет цифровой отпечаток документа."),
   afterYouSignTheChecks: b("After you sign, the checks run straight away. Everyone on the file sees the result.", "После подписания проверки запускаются сразу. Результат видят все участники досье."),

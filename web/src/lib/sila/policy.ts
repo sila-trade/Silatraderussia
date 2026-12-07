@@ -5,7 +5,7 @@ import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf
 import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
-import { amendmentWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn } from "./engine";
+import { amendmentsWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
@@ -17,7 +17,7 @@ import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink
 import { financeable, throughBanks } from "./types";
 import { bankAtWork, bankSpace, CUSTOMS, docsOn, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
-import { addedPoint, amendmentAsked, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
+import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
 import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, presentedOn, receivedOf, replacementOf, setOriginalsSent } from "./money";
 
@@ -241,8 +241,19 @@ export const releaseDue = (st: St, a: Actor, s: Shipment) => (declStage(s) === "
   && a.org === s.importer && !!person(st, a);
 /** Marked once the goods have arrived: customs releases goods that are here (the owner, 6 November). */
 export const canRecordRelease = (st: St, a: Actor, s: Shipment) => releaseDue(st, a, s) && hasArrived(s);
+/** Goods released before their declaration was filed, on the declarant's application (ТК ЕАЭС ст. 120): recorded by the
+ * importer or its broker while no declaration is filed and none released, once the goods are here (п. 8; QA WL-05). */
+export const canRecordEarlyRelease = (st: St, a: Actor, s: Shipment) => !isCancelled(s) && !releaseOf(s) && !filedInCustoms(s) && hasArrived(s)
+  && (a.org === s.importer || (!!s.broker && a.org === s.broker)) && !!person(st, a);
 export const canRecordAfterFiling = (st: St, a: Actor, s: Shipment) => afterFilingOn() && declStage(s) === "filed" && !isCancelled(s)
   && (customsSees(st, a, s) || (a.org === s.broker && !!person(st, a)));
+/** The truck's document for an open row of one buyer's file, from another file of the same truck the importer or its
+ * broker sees it on (QA RD-07): the one it may use, if any. */
+export const tripDocFor = (st: St & Pick<State, "shipments">, s: Shipment, a: Actor, it?: ChecklistItem) =>
+  // (the importer's side adds a document for a party in the chain as procedure.ts addsFor lets it)
+  !it || rowDocId(it) || !isOpen(it) || isCancelled(s) || !onImporterSide(s, a.org) || !person(st, a)
+  || (it.owner !== a.org && (it.owner === s.importer || it.owner === s.broker || !inChain(st, it.owner))) ? undefined
+    : tripDocs(st, s, it.type).find((x) => seesDoc(st, x.file, a.org, x.doc.id));
 /** The importer fills an open contract row from its contract on an earlier file with the same supplier (QA RL-09). */
 export const canReuseContract = (st: Pick<State, "docs" | "shipments">, s: Shipment, a: Actor, it?: ChecklistItem) =>
   !!it && it.type === "CONTRACT" && toFill(it) && a.org === s.importer && !isCancelled(s) && !!earlierContract(st, s);
@@ -631,9 +642,6 @@ export const canReturn = (st: StB, a: Actor, s: Shipment, it: ChecklistItem) =>
   isLive(s) && docIn(it) && !sentBack(it) && it.owner !== a.org && (a.org === s.importer || a.org === s.broker) && !!person(st, a) && seesDoc(st, s, a.org, rowDocId(it)!)
   // an eBL is corrected as the carrier's amendment, which only the one holding it asks
   && (!isEbl(rowDoc(st, it)) || holdsActiveEbl(rowDoc(st, it), a.org))
-  // a credit's amendment, asked once while its bank hasn't answered it: a second ask isn't a new request on top of the
-  // first (manual run E5: it silently took the first one's place)
-  && !(bankCredit(st, it) && !!amendmentAsked(it))
   // a credit's document presented to the bank is the importer's to have corrected: its broker asks the importer
   // (canAskImporter), and never learns what the bank found in it (manual run E5, D854)
   && !(a.org !== s.importer && presentedUnderCredit(st, s, it));
@@ -751,7 +759,7 @@ export const canSendAdvice = (st: St & { bankSets?: BankSet[] }, s: Shipment, a:
 /** An amendment to the credit binds its beneficiary once it accepts it: the seller answers it (UCP 600, Art. 10), as it
  * stands: an upload its bank corrected is answered as corrected, never as first sent (D439). */
 export const canAnswerAmendment = (st: St, s: Shipment, a: Actor, docId: string) =>
-  bankingLive(s) && a.org === s.exporter && !!person(st, a) && amendmentWaiting(st, s)?.id === docId;
+  bankingLive(s) && a.org === s.exporter && !!person(st, a) && amendmentsWaiting(st, s).some((d) => d.id === docId);
 /** The bank refused the presentation: the applicant tells it whether it waives the discrepancies (UCP 600, Art. 16 (b));
  * whether to take the documents remains the bank's decision. */
 export const canAnswerWaiver = (st: St, s: Shipment, a: Actor, set: { to?: string; acts?: { kind: string; disposal?: string }[]; waiver?: unknown }) =>

@@ -5,14 +5,14 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, multimodalTo, postName, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, postTakes, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, amendmentWaiting, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
+import { addDays, amendmentChanges, amendmentsWaiting, creditVersions, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
 import { listedRowRef, PURPOSE_NAME, regName } from "./conformity-words";
 import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { FTA_PROOF } from "./regulation/fta";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
 import { inHomeLaw, placeCheck, placeOf, placeOn } from "./places";
-import { entryProblem } from "./entry-rules";
+import { entryProblem, fromPrevious } from "./entry-rules";
 import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
 import { agencyOf, permitsFirst } from "./process";
 import { agencyDecides, agencyDue, agencyScope, agencyWhen, bodyOf, BOOKING, bookingKind, finalFor, forAgency, isRefusal, lawRequires, measuresFor, measureText, outcomeName, outcomesOf, pathName } from "./agency";
@@ -28,11 +28,11 @@ import { actName, actTo, advancePending, chargesOnImporter, examineBy, shortAdvi
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
-import { sendsFor, addsFor, approveBlockers, fileBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
+import { sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
 import { postToday } from "./arrival";
-import { declAdvance, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, undoneFilings } from "./declared";
+import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, undoneFilings } from "./declared";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
+import { canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
@@ -43,7 +43,7 @@ import { checkLabel } from "./monitoring";
 import { endingOf, type Recorded, recordable } from "./ending";
 import { originalsFor, originalsOwed, originalsSentBy, originalsWhat, certsToBank, sentSet } from "./originals";
 import { paidAbroad } from "./money";
-import type { Purpose, Declaration, FilingUndone, PaidOutcome, Request, DutyBasis, AgencyPath, BankActKind, Financing, BankSet, BlForm, ClearanceBy, Disposal, DdCheck, DdKey, KybGiven, BlKind, ChecklistItem, Doc, DocFile, DocType, Ebl, EblElsewhere, EblStep, Goods, Org, KybCheck, KybKey, Line, Measure, Message, Mode, Notice, OtherPlatformParty, Outcome, Question, PaperFinding, Payment, Person, RegChange, Rule, SanctionMatch, Shipment, State, Verification, Ws, Collection, CollectionInstruction, Short, UnpaidInstruction, OrderTerms } from "./types";
+import type { Purpose, Declaration, EarlyReleaseBasis, FilingUndone, PaidOutcome, Request, DutyBasis, AgencyPath, BankActKind, Financing, BankSet, BlForm, ClearanceBy, Disposal, DdCheck, DdKey, KybGiven, BlKind, ChecklistItem, Doc, DocFile, DocType, Ebl, EblElsewhere, EblStep, Goods, Org, KybCheck, KybKey, Line, Measure, Message, Mode, Notice, OtherPlatformParty, Outcome, Question, PaperFinding, Payment, Person, RegChange, Rule, SanctionMatch, Shipment, State, Verification, Ws, Collection, CollectionInstruction, Short, UnpaidInstruction, OrderTerms } from "./types";
 import { fileLine, fileTitle, readyTitle } from "./titles";
 import { countOf, counted, fragment, isMessage, type Msg, msg, type Ref, type RefOf, renderBi, type Words, wordsOf, edged } from "./msg";
 import { flagsFor } from "./open";
@@ -1560,17 +1560,21 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     const terms = (d: Doc) => JSON.stringify([d.total, d.currency?.trim().toUpperCase(), d.validUntil?.slice(0, 10), d.latestShipment?.slice(0, 10), d.tolerance ?? 0, d.presentationDays, [...(d.calls ?? [])].sort(), d.partials ?? "", d.transship ?? ""]);
     need(terms(doc) === terms(was), "terms_changed", "This changes the credit's terms: send it as an amendment, with its number, for the beneficiary to accept", "Это меняет условия аккредитива: направьте его как изменение, с номером, для акцепта бенефициаром");
   }
-  // one amendment at a time: each is accepted or rejected on its own before the next (UCP 600, Art. 10(c), (e))
-  // (the same amendment sent again while it waits is the bank correcting its own upload to match its paper, as any sender
-  // corrects its own: the one sent stays on the record, and the beneficiary answers the corrected one; the owner, 31
-  // October. Only a new amendment changes the credit, UCP 600 Art. 10)
-  const reamends = amends && prev?.amendment?.state === "pending" && prev.amendment.no.trim().toUpperCase() === entered!.amendment!.trim().toUpperCase();
-  need(!amends || reamends || prev?.amendment?.state !== "pending", "amendment_open", `Amendment ${prev?.amendment?.no ?? ""} waits for the beneficiary's answer: send the next once it has answered, or send amendment ${prev?.amendment?.no ?? ""} again to correct your upload of it`, `Изменение ${prev?.amendment?.no ?? ""} ждет ответа бенефициара: направьте следующее после его ответа или направьте изменение ${prev?.amendment?.no ?? ""} повторно, чтобы исправить загрузку`);
+  // several amendments may wait for the beneficiary at once, each answered on its own, accepted or rejected whole, and the
+  // credit is the one issued with those accepted (UCP 600, Art. 10 (c), (e); QA CF-04). The same amendment sent again
+  // while it waits is the bank correcting its own upload to match its paper, as any sender corrects its own: the one sent
+  // stays on the record, and the beneficiary answers the corrected one (the owner, 31 October); an amendment answered
+  // already, or one before the last sent, is never sent again under its number: a new amendment takes a new one
+  const no = entered?.amendment?.trim() ?? "", same = (x?: string) => !!x && x.trim().toUpperCase() === no.toUpperCase();
+  const reamends = amends && prev?.amendment?.state === "pending" && same(prev.amendment.no);
+  need(!amends || reamends || !creditVersions(st, s).some((d) => same(d.amendment?.no)), "amendment_open",
+    `Amendment ${no} is on the credit already: give the new amendment its own number`, `Изменение ${no} уже есть по аккредитиву: присвойте новому изменению свой номер`);
   // an amendment its bank issued binds the bank until the beneficiary answers it (UCP 600, Art. 10(b)): no upload
   // without its number replaces it while it waits (D438, run L1: a correction sent then superseded amendment 1, and the
   // beneficiary was never asked)
-  need(type !== "LC" || amends || prev?.amendment?.state !== "pending", "amendment_open", `Amendment ${prev?.amendment?.no ?? ""} waits for the beneficiary's answer: send amendment ${prev?.amendment?.no ?? ""} again, with its number, to correct your upload of it`, `Изменение ${prev?.amendment?.no ?? ""} ждет ответа бенефициара: направьте изменение ${prev?.amendment?.no ?? ""} повторно, с его номером, чтобы исправить загрузку`);
-  if (amends) { doc.amendment = { no: entered!.amendment!.trim(), state: "pending" }; it.amendAsked = undefined; it.amendDeclined = undefined; }
+  const waits = type === "LC" ? amendmentsWaiting(st, s).at(-1) : undefined;
+  need(type !== "LC" || amends || !waits, "amendment_open", `Amendment ${waits?.amendment?.no ?? ""} waits for the beneficiary's answer: send amendment ${waits?.amendment?.no ?? ""} again, with its number, to correct your upload of it`, `Изменение ${waits?.amendment?.no ?? ""} ждет ответа бенефициара: направьте изменение ${waits?.amendment?.no ?? ""} повторно, с его номером, чтобы исправить загрузку`);
+  if (amends) { doc.amendment = { no, state: "pending", changed: amendmentChanges(st, s, doc, no) }; it.amendAsked = undefined; it.amendDeclined = undefined; }
   if (file) { doc.fingerprint = file.sha256 ?? digest(`${file.name}|${file.size}|${doc.id}`); doc.file = file; }
   // the very file already in, sent again with nothing in it changed, isn't a corrected version: a correction changes the
   // file or what is entered from it (W5: the same invoice sent twice made a third version, every party told of it)
@@ -2854,6 +2858,19 @@ export function reuseContract(st: State, a: Actor, shipId: string) {
   const from = earlierContract(st, s)!;
   const { number, date, currency, incoterm, total, validUntil, unk } = from;
   submitDocument(st, a, shipId, it!.key, from.file, "member", undefined, { number, date, currency, incoterm, total, validUntil, unk });
+}
+
+/**
+ * A truck's document for one buyer's file, from another file of the same truck (QA RD-07): the transit declaration, the
+ * TIR carnet, its certificate of approval and the truck's papers cover every consignment on it, so the importer's side
+ * sends the one it holds as this file's, the same upload with the fields its sender confirmed (policy.ts tripDocFor).
+ */
+export function takeTripDoc(st: State, a: Actor, shipId: string, key: string) {
+  const s = ship(st, shipId);
+  const from = tripDocFor(st, s, a, s.checklist.find((i) => i.key === key));
+  const not = renderBi(msg("trip.notNow"));
+  need(from, "not_now", not.en, ruOf(not));
+  submitDocument(st, a, shipId, key, from!.doc.file!, "member", undefined, fromPrevious({}, from!.doc));
 }
 
 /** The broker confirms the HS codes on the invoice against the tariff; the importer sees who confirmed them and when. */
@@ -4486,8 +4503,8 @@ export function presentBankSet(st: State, a: Actor, shipId: string, setId: strin
   // following an amendment the seller hasn't answered where it departs from the credit, the presentation accepts it
   // (UCP 600 Art. 10(c); QA CF-05): recorded so, and checked against the credit as amended. (Read as: terms the set
   // misses under the credit and meets under the amendment, and none it meets under the credit and misses under it.)
-  const waiting = s.payment === "lc" ? amendmentWaiting(st, s) : undefined;
-  if (waiting) {
+  // (each amendment waiting, in the order issued, against the credit as the ones before it left it: QA CF-04)
+  for (const waiting of s.payment === "lc" ? amendmentsWaiting(st, s) : []) {
     const off = () => new Set(againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false).map((r) => r.label.en)), before = off();
     waiting.amendment!.state = "accepted";
     const after = off();
@@ -6837,7 +6854,6 @@ export function returnItem(st: State, a: Actor, shipId: string, key: string, rea
   need(it.doc, "nothing_sent", "Nothing was sent yet to send back", "Еще ничего не направлено, возвращать нечего");
   need(a.org === s.importer || a.org === s.broker, "not_importer_side", "Only the importer, or the broker it released the document to, sends a document back", "Вернуть документ может только импортер или таможенный представитель, которому он передан");
   need(it.owner !== a.org, "own_document", "A document isn't sent back by its own sender: send the corrected one", "Отправитель не возвращает собственный документ: направьте исправленный");
-  need(!(bankCredit(st, it) && amendmentAsked(it)), "amendment_asked", "An amendment you asked is with the bank: it answers that one first", "Запрошенное вами изменение находится в банке: сначала он ответит на него");
   need(!sentBack(it), "already_returned", "It is already back with its sender for correction", "Документ уже возвращен отправителю на исправление");
   need(canReturn(st, a, s, it), "not_released", "The document hasn't been sent to you", "Документ вам не направлялся");
   need(reason.en.trim(), "no_reason", "Say what to correct", "Укажите, что исправить");
@@ -6845,7 +6861,10 @@ export function returnItem(st: State, a: Actor, shipId: string, key: string, rea
   // stands and binds as issued until the beneficiary accepts one (UCP 600, Art. 7(b), 10)
   if (bankCredit(st, it)) {
     need(actsAsImporter(st, s, a), "not_importer", "Only the applicant asks its bank for an amendment", "Изменение в банке запрашивает только приказодатель");
-    it.amendAsked = { reason, at: now(), by: a.person }; it.amendDeclined = undefined;
+    // (asked again while its bank has the first: what it asks now is added to it, for the bank to issue as one amendment
+    // or several; QA CF-04)
+    const was = amendmentAsked(it);
+    it.amendAsked = { reason: was ? listBi([was.reason, reason].map((r) => ({ en: noStop(r.en), ru: noStop(r.ru ?? r.en) })), { things: true }) : reason, at: now(), by: a.person }; it.amendDeclined = undefined;
     addEvent(s, now(), renderBi(msg("history.returnItem.1", { credit: { docType: "LC" }, owner: { org: it.owner } }), { st, s }), nameOf(st, a), "applicant");
     notify(st, wsOf(st, it.owner), it.owner, msg("notice.returnItem.1", { credit: { docType: "LC" }, org: { org: a.org }, file: { code: s.id } }), reason, fileHref(wsOf(st, it.owner), s.id), { mail: "correction" });
     return;
@@ -6996,15 +7015,26 @@ export function recordFilingUndone(st: State, a: Actor, shipId: string, how: Fil
  * desks until then, and its story ends on it. The release is customs' decision, in the customs system; Sila records who
  * marked it and when.
  */
-export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string; ref?: string } = {}) {
+export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string; ref?: string; no?: string } = {}) {
   const s = ship(st, shipId);
   need(releaseDue(st, a, s), "not_now", "Only the importer marks its goods released, once its broker has approved the declaration, once", "Выпуск товаров отмечает только импортер — после подписания декларации таможенным представителем, один раз");
   need(hasArrived(s), "not_arrived", "The goods haven't arrived yet: customs releases them once they have. If they came early, change the arrival date first", "Товары еще не прибыли: таможня выпускает их после прибытия. Если они пришли раньше, сначала измените дату прибытия");
   const t = now(), ref = d.ref?.trim().toUpperCase();
   need(!d.on || homeDay(d.on) <= postToday(s.post, t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
   need(!d.on || !s.declaration.approvedAt || homeDay(d.on) >= homeDay(s.declaration.approvedAt), "before_approval", "Customs releases the goods after the declaration is approved: give a day from then", "Таможня выпускает товары после подачи декларации: укажите дату не ранее этого");
-  releasedOnceRegistered(s, d.on);
+  // customs releases goods on a declaration it registered (ТК ЕАЭС ст. 118 п. 1): where the broker hasn't recorded the
+  // filing, the release is marked with the declaration's number, which records it; goods released before a declaration
+  // was filed are recorded as that (recordEarlyRelease, ст. 120; QA WL-05)
+  const filed = filedInCustoms(s), no = filed ? s.declaration.tempNo : d.no?.trim().toUpperCase();
+  const noDt = renderBi(msg("release.declarationNumber")), each = renderBi(msg("release.eachFiled"));
+  need(filed || consignments(st, s).length < 2, "not_filed", each.en, ruOf(each));
+  needNone(filed ? [] : !no ? [{ code: "not_filed", reason: noDt }] : numberBlockers(s, no));
+  releasedOnceRegistered(no, d.on);
   need(!ref || /^[A-Z0-9][A-Z0-9/.-]{2,39}$/.test(ref), "bad_ref", "The customs reference is letters and numbers as the customs system shows it", "Таможенный номер — буквы и цифры, как в таможенной системе");
+  if (!filed) {
+    s.declaration = { ...s.declaration, state: "filed", tempNo: no, filedAt: t };
+    addEvent(s, t, renderBi(msg("history.recordFiled.1", { no: { code: no! } })), nameOf(st, a), "gov");
+  }
   s.declaration.release = { ...(ref ? { ref } : {}), on: d.on ?? t, by: a.person, org: a.org, at: t };
   const what = ref ? renderBi(msg("act.recordRelease.1", { ref: { code: `${ref}` } })) : b("Released by customs", "Выпущено таможней");
   addEvent(s, t, what, nameOf(st, a), "gov");
@@ -7017,10 +7047,36 @@ export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: str
 
 /** Customs releases goods on a registered declaration: a release day, where the filing is recorded, is no earlier than the
  * registration day its number states (QA WL-01; ТК ЕАЭС ст. 118 п. 1). No number recorded, nothing to hold it to. */
-function releasedOnceRegistered(s: Shipment, on?: string) {
-  const reg = registeredOn(s.declaration.tempNo), said = renderBi(msg("procedure.releaseBeforeRegistration", { on: { date: reg } }));
+function releasedOnceRegistered(no: string | undefined, on?: string) {
+  const reg = registeredOn(no), said = renderBi(msg("procedure.releaseBeforeRegistration", { on: { date: reg } }));
   need(!reg || homeDay(on ?? now()) >= reg, "before_registration", said.en, ruOf(said));
 }
+
+/**
+ * Goods released before their declaration was filed, on the declarant's application (ТК ЕАЭС ст. 120; ст. 441 for an
+ * authorised economic operator): the importer or its broker records it from the customs system, with the application's
+ * number, what it was filed on and the day of the release. Customs decided it there, Sila records it; the declaration is
+ * owed by the 10th of the next month (п. 16), and the file stays open until it is filed (QA WL-05).
+ */
+export function recordEarlyRelease(st: State, a: Actor, shipId: string, d: { ref: string; basis: EarlyReleaseBasis; on?: string }) {
+  const s = ship(st, shipId);
+  const not = renderBi(msg("release.earlyNotNow"));
+  need(canRecordEarlyRelease(st, a, s), "not_now", not.en, ruOf(not));
+  need(EARLY_RELEASE_BASES.includes(d.basis), "bad_basis", "Say what the application was filed on", "Укажите, на каком основании подано заявление");
+  const ref = d.ref?.trim().toUpperCase();
+  // (as the customs system shows it: its letters may be Cyrillic)
+  need(/^[A-ZА-ЯЁ0-9][A-ZА-ЯЁ0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the application's number as the customs system shows it", "Укажите номер заявления из таможенной системы");
+  const t = now();
+  need(!d.on || homeDay(d.on) <= postToday(s.post, t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
+  s.declaration.release = { ref: ref!, on: d.on ?? t, by: a.person, org: a.org, at: t, early: { basis: d.basis } };
+  const due = declarationDueBy(s)!;
+  addEvent(s, t, renderBi(msg("act.recordEarlyRelease", { ref: { code: ref! }, basis: { key: d.basis }, date: { date: due } })), nameOf(st, a), "gov");
+  tellDeclarant(st, s, a.org, msg("notice.recordEarlyRelease.1", { org: { org: a.org, role: true }, file: { code: s.id } }), msg("notice.recordEarlyRelease.2", { date: { date: due } }), "update", "release.record");
+  if (a.org !== CUSTOMS && atCustoms(s)) notify(st, "customs", CUSTOMS, msg("notice.recordRelease.2", { file: { code: s.id } }), msg("notice.recordRelease.3", { org: { org: a.org, role: true } }), `/customs/pack/?id=${s.id}`, { post: s.post, act: "release.record" });
+  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.recordEarlyRelease", { id: { code: s.id } })));
+}
+/** What an application for release before the declaration may be filed on (ТК ЕАЭС ст. 120 п. 1, ст. 441 п. 1). */
+export const EARLY_RELEASE_BASES: readonly EarlyReleaseBasis[] = ["aeo", "priority", "investment", "listed"];
 
 /**
  * After the filing, what customs decided as the customs system shows it, recorded on Sila by choice: the goods' physical
@@ -7031,7 +7087,7 @@ export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "ex
   const s = ship(st, shipId);
   need(canRecordAfterFiling(st, a, s), "not_yours", "Customs or the file's broker records what the customs system shows, once the declaration is filed", "Данные таможенной системы записывает таможня или таможенный представитель досье — после подачи декларации");
   need(!d.on || homeDay(d.on) <= postToday(s.post), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
-  if (kind === "release") releasedOnceRegistered(s, d.on);
+  if (kind === "release") releasedOnceRegistered(s.declaration.tempNo, d.on);
   const t = now(), on = d.on ?? t, who = { by: a.person, org: a.org, at: t };
   const note = d.note?.trim(), ref = d.ref?.trim().toUpperCase();
   const wasFree = endingOf(st, s).find((x) => x.id === "free")?.state === "done";
@@ -8893,7 +8949,7 @@ export const isSigned = (name: string) => (SIGNED as readonly string[]).includes
 const RAW = {
   chooseValuationMethod, openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
   answerBl, issueBl, endorseEbl, transferEbl, nameSellerBank, askAmendment, endBlAmendment, addDocument, reuseContract, confirmCodes, requestItems, updateDates, addInvoice, dropInvoice,
-  cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
+  cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, recordEarlyRelease, takeTripDoc, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
   papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
   prepareDeclaration, approveDeclaration, recordFiled, recordFilingUndone, recordAfterFiling,
   makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,

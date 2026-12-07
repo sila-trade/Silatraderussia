@@ -1,4 +1,5 @@
 import { homeDay } from "../format";
+import { closedOn } from "./home";
 import type { Declaration, DeclState, Shipment } from "./types";
 
 // ---- the declaration's facts (docs/build/FACTS-PLAN.md): where it stands, and customs' side of the file. A reader takes
@@ -6,8 +7,32 @@ import type { Declaration, DeclState, Shipment } from "./types";
 /** The declaration's record. */
 export const declarationOf = (s: Pick<Shipment, "declaration">) => s.declaration;
 /** The day the broker recorded the declaration as filed, the day whose Bank of Russia rates its figures use (ТК ЕАЭС ст. 38 п. 8,
- * ст. 52 п. 6; RF-05); none before. */
-export const registeredDay = (s: Pick<Shipment, "declaration">) => (s.declaration.filedAt ? homeDay(s.declaration.filedAt) : undefined);
+ * ст. 52 п. 6; RF-05); none before. Goods released before their declaration take the rates of the day the application
+ * was registered (ст. 120 п. 18), which its number states, else the release's, given within hours of it (п. 19, ст. 119). */
+export const registeredDay = (s: Pick<Shipment, "declaration">) => {
+  const r = s.declaration.release;
+  if (r?.early) return appliedOn(r.ref) ?? homeDay(r.on);
+  return s.declaration.filedAt ? homeDay(s.declaration.filedAt) : undefined;
+};
+/** The day a customs number in the form code/DDMMYY/number states, "2026-11-29" (procedure.ts registeredOn reads a
+ * declaration's alike). */
+const appliedOn = (no?: string) => {
+  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\S+$/.exec((no ?? "").trim());
+  return m ? `20${m[3]}-${m[2]}-${m[1]}` : undefined;
+};
+/** Released before the declaration was filed, on the declarant's application (ТК ЕАЭС ст. 120): what it was filed on. */
+export const releasedEarly = (s: Pick<Shipment, "declaration">) => s.declaration.release?.early;
+/** The declaration still owed on goods released before it, until it is filed (ТК ЕАЭС ст. 120 п. 16; QA WL-05). */
+export const declarationOwed = (s: Pick<Shipment, "declaration">) => !!releasedEarly(s) && !filedInCustoms(s);
+/** The last day to file the declaration on goods released before it: the 10th of the month after the release, or the
+ * next working day where that is a day off (ТК ЕАЭС ст. 120 п. 16, ст. 4 п. 6); none for any other release. */
+export function declarationDueBy(s: Pick<Shipment, "declaration">): string | undefined {
+  const r = s.declaration.release;
+  if (!r?.early) return undefined;
+  const [y, m] = homeDay(r.on).split("-").map(Number), t = new Date(Date.UTC(m === 12 ? y + 1 : y, m === 12 ? 0 : m, 10));
+  while (closedOn(t.toISOString().slice(0, 10))) t.setUTCDate(t.getUTCDate() + 1);
+  return t.toISOString().slice(0, 10);
+}
 /** What each consignment's declaration records on its own (QA CF-07); the rest (what customs decided on the goods, the
  * filing package) is the file's. */
 export const OWN_DT: readonly (keyof Declaration)[] = ["state", "preparedBy", "preparedAt", "approvedBy", "approvedAt", "tempNo", "filedAt", "finalNo", "outcome", "auditedAt", "method", "undone"];

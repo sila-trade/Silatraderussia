@@ -27,7 +27,7 @@ import { chosenMethod, declStage, docOf, goodsLines, shippedInvoice } from "@/li
 import { useMe } from "@/lib/sila/me";
 import { shipmentsAskedOf } from "@/components/sila/appoint";
 import { AskedOfYou } from "@/components/sila/asked-of-you";
-import { canChooseValuationMethod, canRecordRelease, canUndoFiling } from "@/lib/sila/policy";
+import { canChooseValuationMethod, canRecordEarlyRelease, canRecordRelease, canUndoFiling } from "@/lib/sila/policy";
 import { chooseValuationMethod, prepareDeclaration, recordFiled, signedAct, runSigned } from "@/lib/sila/store";
 import { VALUATION_METHODS, type ValuationMethod } from "@/lib/sila/classifiers";
 import { dts1 } from "@/lib/sila/dts";
@@ -179,7 +179,7 @@ function Inner() {
         <button disabled={!noOk} className={cx(btn.primary, "w-full")}><Check className="size-4" />{say(DECLARATION_UI.recordAsFiled)}</button>
       </form>
     </>,
-    release: canRecordRelease(st, me.actor, s) ? <MarkReleasedButton s={s} me={me} className={cx(btn.primary, "w-full")} />
+    release: canRecordRelease(st, me.actor, s) || canRecordEarlyRelease(st, me.actor, s) ? <MarkReleasedButton s={s} me={me} className={cx(btn.primary, "w-full")} />
       : text("release").length ? <>{text("release").map((x, i) => <p key={i} className="text-muted">{say(x)}</p>)}</> : undefined,
   };
 

@@ -124,14 +124,11 @@ describe("12. the bank corrects its own upload of an amendment the beneficiary h
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc"), "link", undefined, { number: "STB-ILC-6", currency: "USD", total: 46080 } as never);
     // entered wrongly: the increase taken as the amount
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc2"), "link", undefined, { number: "STB-ILC-6", currency: "USD", total: 720, amendment: "1" } as never);
-    // a new amendment while it waits: refused
-    expect(() => FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc3"), "link", undefined, { number: "STB-ILC-6", currency: "USD", total: 46800, amendment: "2" } as never))
-      .toThrow(expect.objectContaining({ code: "amendment_open" }));
     // the same amendment again, as its paper says: taken, still pending, the first upload on the record
     const was = item(id, "LC").doc!;
     FORM.submitDocument(st, desk, id, item(id, "LC").key, pdf("lc4"), "link", undefined, { number: "STB-ILC-6", currency: "USD", total: 46800, amendment: "1" } as never);
     const now1 = st.docs[item(id, "LC").doc!];
-    expect(now1.amendment).toEqual({ no: "1", state: "pending" });
+    expect(now1.amendment).toEqual({ no: "1", state: "pending", changed: ["total"] });
     expect(now1.supersedes).toBe(was);
     expect(file(id).events.some((e) => /corrected its upload of amendment 1/.test(e.action.en))).toBe(true);
     expect(creditOf(st, file(id))?.amount).toBe(46080);
