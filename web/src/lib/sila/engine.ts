@@ -425,7 +425,7 @@ export function rowsAsking(st: Pick<State, "docs">, s: Shipment, type: DocType):
   return { asking, said };
 }
 
-/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.2). */
+/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.3, in the wording of the Указание № 6819-У). */
 export const UNK_FROM_RUB = 3_000_000;
 /**
  * The file's foreign trade contract where it is one the bank registers: its amount, or the invoice's where it states
@@ -2346,7 +2346,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 9c. an import contract of 3 million roubles or more is registered with the authorised bank, which gives it its unique
   //     number, and the declaration carries the number with the contract in box 44 (Инструкция Банка России № 181-И,
-  //     п. 4.1, 4.2; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
+  //     п. 4.3 (as the Указание № 6819-У wrote it), 5.1; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
   {
     const u = contractToRegister(st, s);
     if (u) checks.push({ key: CHECK.unk, label: b("The contract's unique number (UNK)", "Уникальный номер контракта (УНК)"), state: u.unk ? "pass" : "warn", docs: [u.doc],

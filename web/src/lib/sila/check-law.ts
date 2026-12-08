@@ -41,7 +41,7 @@ export const CHECK_LAW: Record<CheckKey, { rule: Bi; cite: Cite[]; practice?: Bi
   contract: { rule: b("The invoice is dated within the foreign trade contract's term, in its currency, for no more than its amount, under its Incoterms rule.", "Инвойс датирован в пределах срока внешнеторгового контракта, в его валюте, на сумму не более суммы контракта, на его условиях поставки (Инкотермс)."),
     cite: cite("eaeu-customs-code", "108") },
   unk: { rule: b("A contract of 3 million roubles or more is registered with the authorised bank, and the declaration carries the unique number it gives.", "Контракт на 3 млн рублей и более поставлен на учет в уполномоченном банке, а декларация указывает присвоенный им уникальный номер."),
-    cite: cite("ru-cbr-181i", "D4-3") },
+    cite: [...cite("ru-cbr-6819u", "D1-7"), ...cite("ru-cbr-181i", "D5-1")] },
   duplicate: { rule: b("Each consignment's own invoice, transport document and the other documents it carries, on no other file.", "У каждой партии свой инвойс, транспортный документ и прочие документы, не используемые в другом досье."),
     cite: cite("eaeu-customs-code", "108") },
   // (a simple e-signature says who signed, 63-ФЗ ст. 5 ч. 2; it stands for a handwritten one only where the participants have agreed so, ст. 6 ч. 2, ст. 9:

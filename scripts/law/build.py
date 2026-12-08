@@ -90,7 +90,7 @@ def finish(src, provs, meta):
     body = [{"id": p["id"], "marker": clean(p["marker"]), **({"chapter": clean(p["chapter"])} if p.get("chapter") else {}),
              "text": {src.get("lang", "ru"): "\n".join(clean(x) for x in p["text"].split("\n"))}, **({} if p["text"].strip() else {"blank": True})} for p in provs]
     source = {"url": meta["url"], "lang": src.get("lang", "ru"), "official": True, "sha256": meta["sha256"], "read": datetime.date.today().isoformat()}
-    for k in ("wording", "state", "publication", "published", "files", "amendedBy", "ocr"):
+    for k in ("wording", "title", "state", "publication", "published", "files", "amendedBy", "ocr"):
         if meta.get(k):
             source[k] = meta[k]
     if "wordingOfficial" in meta:

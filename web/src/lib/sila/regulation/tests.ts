@@ -15,8 +15,8 @@ const b = (en: string, ru?: string): Bi => ({ en: spellOut(en), ru });
 const r = (en: string, ru: string): Bi => b(en, ru);
 
 /** the acts the groups rest on, by their provisions */
-const vet = (...a: string[]) => cite("cu-317-2010", ...a);
-const plant = (...a: string[]) => cite("cu-318-2010", ...a);
+const vet = (...a: string[]) => cite("cu-317-2010-current", ...a);
+const plant = (...a: string[]) => cite("cu-318-2010-current", ...a);
 const phyto = (...a: string[]) => cite("eec-157-2016", ...a);
 const food = (...a: string[]) => cite("tr-ts-021", ...a);
 const milk = (...a: string[]) => cite("tr-ts-033", ...a);

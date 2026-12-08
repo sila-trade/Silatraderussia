@@ -117,6 +117,8 @@ def pravo_text(number, date, cache=None):
         "publication": doc.get("docimagepath") or "",
         "state": doc.get("docstate") or "",
         "wording": red.get("redcaption", "").strip(),
+        # (the act's title as the portal prints it: the library's own title for the act is checked against it, L1-06)
+        "title": re.sub(r"\s+", " ", doc.get("docnames") or "").strip(),
         # (true: the text as officially published; false: the portal's consolidation of it with its amendments)
         "wordingOfficial": bool(red.get("redofficial")),
         "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
