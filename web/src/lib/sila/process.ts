@@ -39,7 +39,7 @@ export const isApproval = (t: DocType) => APPROVALS.includes(t);
 /** The agency that grants each approval. */
 export const AGENCY: Partial<Record<DocType, Bi>> = {
   COC: b("an accredited certification body (Rosaccreditation's register)", "аккредитованный орган по сертификации (реестр Росаккредитации)"),
-  TYPE: b("Roskomnadzor", "Роскомнадзор"),
+  TYPE: b("an accredited certification body (type approval) or a testing laboratory (certificate of the construction's safety)", "аккредитованный орган по сертификации (ОТТС) или испытательная лаборатория (СБКТС)"),
   IMPPERMIT: b("Rosselkhoznadzor", "Россельхознадзор"),
   REGCERT: b("Roszdravnadzor", "Росздравнадзор"),
 };

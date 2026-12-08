@@ -129,6 +129,9 @@ def pravo_text(number, date, cache=None):
 def _get(url, cache):
     # (an address with Cyrillic in its path, as the Commission's site has, sent percent-encoded)
     safe = urllib.parse.quote(url, safe=":/?&=%#+,;@!$'()*~")
+    # (the Bank of Russia's site answers a machine outside Russia over plain http only; the file is the same)
+    if urllib.parse.urlparse(safe).hostname in ("www.cbr.ru", "cbr.ru"):
+        safe = safe.replace("https://", "http://", 1)
     return _cached(cache, url, lambda: _retry(lambda: urllib.request.urlopen(urllib.request.Request(safe, headers={"User-Agent": UA}), timeout=180).read()))
 
 
@@ -171,6 +174,10 @@ def pdf_lines(raw):
     pages = text.split("\f")
     # (a scan, with no text layer: read by OCR, and said so where the act is recorded)
     if len(re.sub(r"\s", "", text)) < 100 * max(1, len(pages) - 1):
+        return ocr_lines(raw)
+    # (a Russian text whose layer is a poor earlier recognition, its Cyrillic letters set as Latin look-alikes: read again)
+    lat, cyr = len(re.findall(r"[A-Za-z]", text)), len(re.findall(r"[А-Яа-яЁё]", text))
+    if (OCR.get("lang") or "rus") == "rus" and not span and lat > 0.1 * (lat + cyr):
         return ocr_lines(raw)
     if span:
         pages = [pg for pg in pages if in_language(pg)]

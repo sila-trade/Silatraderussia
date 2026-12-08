@@ -22,6 +22,6 @@ describe("L1-13: every check Sila runs shows its rule and the norm (or practice)
     resetEnv(); setEnv({ fabricate: false, now: () => Date.parse("2026-12-07T09:00:00.000Z") });
     const st = seed("2026-12-07T09:00:00.000Z") as State;
     const keys = new Set(st.shipments.flatMap((s) => runChecks(st, s).map((c) => c.key)));
-    expect([...keys].filter((k) => !CHECK_LAW[k]).sort()).toEqual([]);
+    expect([...keys].filter((k) => !(CHECK_LAW as Record<string, unknown>)[k]).sort()).toEqual([]);
   });
 });

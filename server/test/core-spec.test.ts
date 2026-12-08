@@ -8,7 +8,9 @@ import { usersOf } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { partOn } from "./catalogue";
 import fs from "node:fs";
-import { CHECK_LAW } from "@core/check-law";
+import { CHECK_LAW, checkLaw } from "@core/check-law";
+import { CHECK } from "@core/engine";
+import { citeText } from "@core/law";
 import { needed, SEES, SHAPES, type Shape } from "./spec/core";
 import { LICENSING } from "./spec/goods";
 import { DECLARATION } from "./spec/declaration";
@@ -124,9 +126,18 @@ describe("every check Sila runs on the documents", () => {
     // the checks the engine makes (an origin claim's own proofs aside: they cite their agreement's articles themselves)
     const src = fs.readFileSync(new URL("../../web/src/lib/sila/engine.ts", import.meta.url), "utf8");
     const proofs = new Set(["listed", "form", "issued", "valid", "direct", "residents"]);
-    const keys = [...new Set([...src.matchAll(/key: "([a-z][a-z0-9-]*)"/g)].map((m) => m[1]))].filter((k) => !proofs.has(k));
-    expect(keys.length).toBeGreaterThan(20);
-    expect(keys.filter((k) => !CHECK_LAW[k] || (!CHECK_LAW[k].cite.length && !CHECK_LAW[k].practice))).toEqual([]);
+    const kinds = new Set<string>(Object.values(CHECK));
+    const literal = [...new Set([...src.matchAll(/key: "([a-z][a-z0-9-]*)"/g)].map((m) => m[1]))].filter((k) => !proofs.has(k));
+    expect(literal.length).toBeGreaterThan(20);
+    // (a check's key is one of CHECK's, which CHECK_LAW is keyed by: a key written out in the engine that isn't there fails here)
+    expect(literal.filter((k) => !kinds.has(k))).toEqual([]);
+    expect([...kinds].filter((k) => !(CHECK_LAW as Record<string, (typeof CHECK_LAW)[keyof typeof CHECK_LAW]>)[k] || (!CHECK_LAW[k as keyof typeof CHECK_LAW].cite.length && !CHECK_LAW[k as keyof typeof CHECK_LAW].practice))).toEqual([]);
+    expect(Object.keys(CHECK_LAW).filter((k) => !kinds.has(k))).toEqual([]);
+  });
+
+  it("the sender check cites the simple signature's own article until the user agreement is accepted (63-ФЗ, B-13)", () => {
+    expect(citeText(checkLaw("issuer")!.cite).ru).toContain("ст. 5(2)");
+    expect(citeText(checkLaw("issuer", true)!.cite).ru).toContain("ст. 6(2)");
   });
 });
 

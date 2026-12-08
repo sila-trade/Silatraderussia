@@ -122,6 +122,7 @@ def main():
     ap.add_argument("--cache", default=os.environ.get("LAW_CACHE"))
     # (the acts that amend an instrument only: its own text kept as last built, its amendments read and indexed)
     ap.add_argument("--amendments-only", action="store_true")
+    ap.add_argument("--keep-amendments", action="store_true")
     args = ap.parse_args()
     manifest = json.load(open(os.path.join(os.path.dirname(__file__), "sources.json")))
     os.makedirs(OUT, exist_ok=True)
@@ -143,7 +144,12 @@ def main():
             print(f"{inst['id']}: not built ({e})", file=sys.stderr, flush=True)
             continue
         if inst["sources"][0].get("amendments"):
-            doc["amendments"] = amendments(inst["sources"][0]["amendments"], args.cache)
+            old = os.path.join(OUT, f"{inst['id']}.json")
+            # (--keep-amendments: the text only is read again; the index of its amending acts stays as it was)
+            if args.keep_amendments and os.path.exists(old):
+                doc["amendments"] = json.load(open(old, encoding="utf-8")).get("amendments", [])
+            else:
+                doc["amendments"] = amendments(inst["sources"][0]["amendments"], args.cache)
         want = inst.get("expect")
         n = len(doc["provisions"])
         flag = "" if not want or n >= want else f"  (expected at least {want})"

@@ -9,7 +9,7 @@ import { CHECK_STATE, docNamed, docOn, STAGE, stageName } from "@/lib/sila/catal
 import { asksCorrected, docOf, reusedOn, stage, CHECK } from "@/lib/sila/engine";
 import type { Me } from "@/lib/sila/me";
 import { askDocuments, confirmPriceChange, returnItem } from "@/lib/sila/store";
-import { CHECK_LAW } from "@/lib/sila/check-law";
+import { checkLaw } from "@/lib/sila/check-law";
 import type { Check, CheckState, Shipment, State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
 import { Card, cx, Flag } from "../ui";
@@ -100,12 +100,13 @@ function Explain({ c, s, st, me }: { c: Check; s: Shipment; st: State; me?: Me }
   // country's customs recorded on departure and no one corrects on request
   const askable = c.state === "fail" ? [...new Set(c.docs.map((d) => st.docs[d]?.type).filter((t): t is NonNullable<typeof t> => !!t))]
     .filter((t) => t !== "EXPORTDECL" && !s.checklist.some((i) => i.type === t && (sentBack(i) || (fromQuestion(i) && !rowChecked(i) && !docIn(i))))) : [];
+  const law = checkLaw(c.key);
   return (
     <div className={cx("mt-3 overflow-hidden rounded-xl border bg-white/70 text-[12.5px]", c.state === "fail" ? "border-bad/20" : "border-warn/25")}>
       {other && <OtherFile s={s} other={other} st={st} me={me} />}
       <dl className="divide-y divide-line">
         {/* the rule the check applies, and the law it rests on (check-law.ts) */}
-        {CHECK_LAW[c.key] && <Fact k={say(CHECKS_UI.rule)}>{L(CHECK_LAW[c.key].rule)} {CHECK_LAW[c.key].cite.length > 0 && <Cites cs={CHECK_LAW[c.key].cite} />}{CHECK_LAW[c.key].practice && <span className="block text-muted">{say(CHECKS_UI.practice)}{L(CHECK_LAW[c.key].practice!)}</span>}</Fact>}
+        {law && <Fact k={say(CHECKS_UI.rule)}>{L(law.rule)} {law.cite.length > 0 && <Cites cs={law.cite} />}{law.practice && <span className="block text-muted">{say(CHECKS_UI.practice)}{L(law.practice)}</span>}</Fact>}
         {(returned || c.key === CHECK.issuer) && (
           <Fact k={say(CHECKS_UI.status)}>
             {returned
