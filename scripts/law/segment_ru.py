@@ -27,7 +27,7 @@ ARTICLE = re.compile(r"^(?:Стать[яи]|СТАТЬЯ|Article|ARTICLE)\.?\s+(
 TOC = re.compile(r"^(?:Статья\s+\d+(?:\.\d+)?\.?\s*){2,}$")
 # (a contents line, its heading run out to its page number by dot leaders: "Статья 15 Накладная............ 12")
 TOC_LEADER = re.compile(r"(?:\.{4,}|…{2,}|(?:\.\s?){5,})[.…\s]*\d{0,3}$")
-CHAPTER = re.compile(r"^(?:Глава|ГЛАВА|Раздел|РАЗДЕЛ|Подраздел|ПОДРАЗДЕЛ|Часть|ЧАСТЬ)\s+[\dIVXLC]+(?:\.\d+)?\.?(?:\s|$)|^[IVXLC]+\.\s+\S")
+CHAPTER = re.compile(r"^(?:Глава|ГЛАВА|Раздел|РАЗДЕЛ|Подраздел|ПОДРАЗДЕЛ|Часть|ЧАСТЬ|CHAPTER)\s+[\dIVXLC]+(?:\.\d+)?\.?(?:\s|$)|^[IVXLC]+\.\s+\S")
 ANNEX = re.compile(r"^(?:ПРИЛОЖЕНИЕ|Приложение)(?:\s*(?:N|№)?\s*(\d+))?\.?$")
 # (a technical regulation the Commission adopts is headed "Принят" / "ПРИНЯТ" where an act it approves is "УТВЕРЖДЕН")
 APPROVED = re.compile(r"^(?:УТВЕРЖДЕН[АОЫ]?|УТВЕРЖДЕНЫ|УТВЕРЖДЕНО|Утвержден[аоы]?|ПРИНЯТ[АОЫ]?|Принят[аоы]?)$")
@@ -39,6 +39,22 @@ POINT_BARE = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){0,2})\.$")
 # (a point whose number OCR read up against its first word, "1.Ввести": a capital and a small letter after it)
 POINT_TIGHT = re.compile(r"^(\d{1,2})\.(?=[А-ЯЁ][а-яё])(.*)$")
 SIGNED = re.compile(r"^(?:Члены (?:Совета|Коллегии|Комиссии)|Председатель (?:Коллегии|Совета|Комиссии|Правительства)|Президент Российской Федерации|От Республики|За Республику|За Российскую Федерацию)", re.I)
+
+
+# (an English treaty's chapter or section title set in capitals on the line of the article that follows it, "CHAPTER IV
+# LIABILITY OF THE CARRIER Article 17", and the article's number as OCR reads it, "Article I1" for 11)
+HEAD_THEN_ARTICLE = re.compile(r"^([A-Z][A-Z0-9 ,.'-]{5,}?)\s+((?:Article|ARTICLE)\s+[\dIl|!]+)$")
+OCR_NUMBER = re.compile(r"^((?:Article|ARTICLE)\s+)([\dIl|!]+)(?=\s|$)")
+
+
+def _heads(lines):
+    out = []
+    for l in lines:
+        m = HEAD_THEN_ARTICLE.match(l)
+        for x in ([m.group(1), m.group(2)] if m else [l]):
+            n = OCR_NUMBER.match(x)
+            out.append(n.group(1) + re.sub(r"[Il|!]", "1", n.group(2)) + x[n.end():] if n else x)
+    return out
 
 
 def norm(l: str) -> str:
@@ -241,7 +257,7 @@ def segment_ru(lines, scheme="code", ranges=None, annex=None, lang="ru"):
     a technical regulation a decision adopts. `annex`: the text is one file of an act whose annexes the act numbers itself
     (the Commission's current wording of a decision, a file to an annex): its first annex takes that number.
     """
-    lines = [norm(l) for l in lines if norm(l)]
+    lines = _heads([norm(l) for l in lines if norm(l)])
     lines = [l for l in lines if not TOC.match(l) and not TOC_LEADER.search(l)]
     annexes = _annexes(lines, plain=scheme == "treaty")
     if annex and annexes:

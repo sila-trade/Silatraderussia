@@ -173,7 +173,7 @@ def pdf_lines(raw):
                               capture_output=True, check=True).stdout.decode("utf-8", "ignore")
     pages = text.split("\f")
     # (a scan, with no text layer: read by OCR, and said so where the act is recorded)
-    if len(re.sub(r"\s", "", text)) < 100 * max(1, len(pages) - 1):
+    if OCR.get("force") or len(re.sub(r"\s", "", text)) < 100 * max(1, len(pages) - 1):
         return ocr_lines(raw)
     # (a Russian text whose layer is a poor earlier recognition, its Cyrillic letters set as Latin look-alikes: read again)
     lat, cyr = len(re.findall(r"[A-Za-z]", text)), len(re.findall(r"[А-Яа-яЁё]", text))
@@ -353,7 +353,7 @@ def eaeu_text(page, cache=None):
     m = re.search(r"имеются изменения и дополнения:([^)]{0,4000})\)", t)
     meta = {"url": EAEU + page, "files": [EAEU + f for f in files], "amendedBy": m.group(1).strip() if m else "",
             "sha256": digest.hexdigest(), **({"ocr": True} if OCR["used"] else {})}
-    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"] = False, None, None, False
+    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"], OCR["force"] = False, None, None, False, False
     return split_heads(lines), meta
 
 
@@ -391,19 +391,20 @@ def publication_text(eo, cache=None):
     lines = pdf_lines(raw)
     meta = {"url": f"{PUB}/document/{eo}", "files": [url], "sha256": hashlib.sha256(raw).hexdigest(),
             "wording": "как официально опубликовано", **({"ocr": True} if OCR["used"] else {})}
-    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"] = False, None, None, False
+    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"], OCR["force"] = False, None, None, False, False
     return split_heads(lines), meta
 
 
 # ---------------------------------------------------------------- an act's official files by their links
 
-def files_text(urls, cache=None, page=None, lang="rus", pages=None, columns=False):
+def files_text(urls, cache=None, page=None, lang="rus", pages=None, columns=False, reocr=False):
     """An act read from its official files, in order (the Commission's own current wording of a list on its site, the
     Bank of Russia's act on cbr.ru, a treaty's authentic text at its depositary): Word, PDF (by OCR where a scan) or
     HTML. `page`, where given, is the page that publishes them, recorded as the source; `lang`, the language a scan is
     read in (tesseract's: "rus", "eng"); `pages`, a scan's span of pages to read ([first, last]), of which those in Russian
-    are kept where the language is Russian."""
-    OCR["used"], OCR["cache"], OCR["lang"], OCR["pages"], OCR["columns"] = False, cache, lang, pages, columns
+    are kept where the language is Russian; `reocr`, a file whose text layer is a poor earlier recognition (a treaty's copy
+    in two columns) is read again by OCR whatever the layer holds."""
+    OCR["used"], OCR["cache"], OCR["lang"], OCR["pages"], OCR["columns"], OCR["force"] = False, cache, lang, pages, columns, reocr
     lines, digest = [], hashlib.sha256()
     for u in urls:
         raw = _get(u, cache)
@@ -420,7 +421,8 @@ def files_text(urls, cache=None, page=None, lang="rus", pages=None, columns=Fals
         head = raw[:5]
         got = (zip_lines(raw) if ext == "zip" else docx_lines(raw) if ext == "docx" or head.startswith(b"PK") else doc_lines(raw) if ext == "doc" or head.startswith(b"\xd0\xcf")
                else pdf_lines(raw) if head.startswith(b"%PDF") else html_lines(raw))
-        lines += got
+        # (a commercial publisher's own notes the Commission's file keeps from the copy it was made from are not the act's text)
+        lines += [l for l in got if not l.startswith("КонсультантПлюс")]
     meta = {"url": page or urls[0], "files": list(urls), "sha256": digest.hexdigest(), **({"ocr": True} if OCR["used"] else {})}
-    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"] = False, None, None, False
+    OCR["used"], OCR["lang"], OCR["pages"], OCR["columns"], OCR["force"] = False, None, None, False, False
     return split_heads(lines), meta

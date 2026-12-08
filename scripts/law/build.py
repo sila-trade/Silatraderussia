@@ -53,7 +53,7 @@ def build(src, cache):
             raise ValueError(f"not an official host: {bad}")
         if src.get("annexes"):
             return build_files_by_annex(src, cache)
-        lines, meta = files_text(src["files"], cache, src.get("page"), src.get("ocr", "rus"), src.get("pages"), src.get("columns", False))
+        lines, meta = files_text(src["files"], cache, src.get("page"), src.get("ocr", "rus"), src.get("pages"), src.get("columns", False), src.get("reocr", False))
     else:
         lines, meta = eaeu_text(src["page"], cache)
     ranges = src.get("articles")
@@ -72,7 +72,7 @@ def build_files_by_annex(src, cache):
     order of the files."""
     provs, used, shas, files, ocr = [], set(), [], [], False
     for u, tag in zip(src["files"], src["annexes"]):
-        lines, meta = files_text([u], cache, src.get("page"), src.get("ocr", "rus"), src.get("pages"), src.get("columns", False))
+        lines, meta = files_text([u], cache, src.get("page"), src.get("ocr", "rus"), src.get("pages"), src.get("columns", False), src.get("reocr", False))
         got = segment_ru(lines, src.get("scheme", "code"), src.get("articles"), annex=tag if tag.isdigit() else None, lang=src.get("lang", "ru"))
         if not tag.isdigit():
             got = [{**p, "id": f"{tag}-{p['id']}"} for p in got]
