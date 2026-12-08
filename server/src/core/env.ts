@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { uid } from "@core/engine";
 import { setEnv } from "@core/env";
 import { setTariff, type TariffData } from "@core/tariff";
-import { type CountryFile, type Place, placesIn, setPlaceLookup } from "@core/places";
+import { type CountryFile, type Place, placesIn, searchPlaces, setPlaceLookup, setPlaceScan } from "@core/places";
 import { installSha256 } from "@ledger/index";
 import { HOME } from "@core/home";
 
@@ -52,14 +52,16 @@ export function installServerEnv() {
   // places goods leave from: UN/LOCODE's, read from the country's file when a code from it comes in
   const dir = locodeDir();
   const lists = new Map<string, Place[]>();
-  setPlaceLookup((code) => {
-    const c = code.slice(0, 2);
+  const listOf = (c: string) => {
     if (!lists.has(c)) {
       const f = path.join(dir, `${c}.json`);
       lists.set(c, fs.existsSync(f) ? placesIn(c, JSON.parse(fs.readFileSync(f, "utf8")) as CountryFile) : []);
     }
-    return lists.get(c)!.find((p) => p.code === code) ?? null;
-  });
+    return lists.get(c)!;
+  };
+  setPlaceLookup((code) => listOf(code.slice(0, 2)).find((p) => p.code === code) ?? null);
+  // (a place a delivery term names without its code: the countries whose files carry that name; the browser holds only the lists it loaded)
+  setPlaceScan((q) => fs.readdirSync(dir).filter((f) => /^[A-Z]{2}\.json$/.test(f)).map((f) => f.slice(0, 2)).filter((c) => searchPlaces(listOf(c), q, "sea", 1).length));
 }
 
 /** UN/LOCODE's files: LOCODE_DIR, or the web app's copy next to the source or the bundle. */

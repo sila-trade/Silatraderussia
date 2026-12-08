@@ -109,7 +109,12 @@ describe("signing waits for a declaration that states what customs requires", ()
       file(ID).declaration = { ...was, state: "filed", tempNo: "TEST-1", filedAt: "2026-09-15T09:00:00.000Z" };
       expect(customsValue(st, file(ID)).rub).toBeCloseTo((latest * 70) / 80, 2);
       expect(row()).toMatch(/1 USD = 70 RUB \(Банк России, 15 сент\. 2026 г\.\)$/);
+      // (the bank's table of the 15th stands on the days after it, until the next: the day after it is no estimate)
       file(ID).declaration = { ...was, state: "filed", tempNo: "TEST-1", filedAt: "2026-09-16T09:00:00.000Z" };
+      expect(customsValue(st, file(ID)).rub).toBeCloseTo((latest * 70) / 80, 2);
+      expect(row()).toMatch(/1 USD = 70 RUB \(Банк России, 15 сент\. 2026 г\.\)$/);
+      // (a day no table held stands for: more than the longest the bank's table stands, the New Year's holidays)
+      file(ID).declaration = { ...was, state: "filed", tempNo: "TEST-1", filedAt: "2026-09-30T09:00:00.000Z" };
       expect(customsValue(st, file(ID)).rub).toBeCloseTo(latest, 2);
       expect(row()).toMatch(/ — оценка: таможня пересчитает по курсу на день регистрации ДТ$/);
     } finally { file(ID).declaration = was; }

@@ -46,7 +46,7 @@ const addDoc = (id: string, type: Doc["type"], fields: Record<string, unknown>) 
   if (type === "CONTRACT" && row) row.doc = doc;
   return doc;
 };
-const CBR = { "2025-12-31": { USD: 78.2267 }, "2026-01-13": { USD: 78.7913 }, "2026-12-04": { USD: 82.838 }, "2026-12-05": { USD: 83.3782 }, "2026-12-08": { USD: 83.2502 } };
+const CBR = { "2024-11-27": { USD: 105.0604 }, "2025-12-31": { USD: 78.2267 }, "2026-01-13": { USD: 78.7913 }, "2026-12-04": { USD: 82.838 }, "2026-12-05": { USD: 83.3782 }, "2026-12-08": { USD: 83.2502 } };
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => {

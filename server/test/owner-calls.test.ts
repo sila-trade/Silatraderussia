@@ -34,7 +34,8 @@ const docOfType = (t: string) => file().checklist.find((i) => i.type === t)!.doc
 const sets = () => (st.bankSets ?? []).filter((x) => x.shipment === FILE);
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); st = seed(AT); });
+// (the rates and measures of the day a file is declared on are the later of today and its arrival: the day the file is made on)
+beforeEach(() => { resetEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(AT); });
 
 const paidBy = (payment: "lc" | "cad", credit = true) => {
   const s = file();

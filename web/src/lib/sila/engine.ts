@@ -6,9 +6,10 @@ const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
+import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { invoiceIsProforma, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
-import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
@@ -25,7 +26,7 @@ import { PERIODS } from "./periods";
 import { LIVE_ANIMALS, ROAD_VEHICLES, TYPE_APPROVED, UNFRIENDLY_COUNTRIES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
-import { declarationOwed, registeredDay } from "./declared";
+import { arrivesOn, declarationOwed, ratesDay, validOn } from "./declared";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
 import { offChecklist } from "./rows";
@@ -152,11 +153,11 @@ export { orderOf } from "./stage";
 
 /** A rule about the goods: it reads the tariff once the codes are known, the type of goods until then. */
 const aboutGoods = (r: Rule) => !!(r.when.goods || r.when.trigger || r.when.agencies || r.when.hs || r.when.conformity);
-/** The day the goods are declared, as the file can tell it: the day they arrive, today until it is known. The rates
- * that day are the ones customs applies (ТК ЕАЭС ст. 51): an agreement's, a measure's, a list's in force. */
-export const declaredOn = (s: { eta?: string }) => homeDay(s.eta ?? clock());
+/** The day whose rates and measures apply (ТК ЕАЭС ст. 6 п. 1): the day the declaration is registered, before it the later
+ * of today and the day the goods arrive (declared.ts ratesDay): an agreement's, a measure's, a list's in force. */
+export const declaredOn = ratesDay;
 /** What a requirement's trigger reads of the file itself: where the goods come from, how they travel. */
-export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & { eta?: string; purpose?: Purpose; post?: string }): FileFacts => {
+export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & Partial<Pick<Shipment, "declaration">> & { eta?: string; purpose?: Purpose; post?: string }): FileFacts => {
   const from = s.origin?.from ?? s.origin?.country;
   return { mode: s.mode, on: declaredOn(s), ...(s.purpose ? { purpose: s.purpose } : {}), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}),
     ...(from ? { from } : {}), ...(crossed(s, from) ? { through: crossed(s, from) } : {}) };
@@ -196,7 +197,7 @@ function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origi
  * Whether a rule applies to a file. `kw` is the file's goods lines in the ТН ВЭД, when every one of them is a
  * line of it: then the agencies the tariff names decide the approvals, not the type of goods the importer chose.
  */
-export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category" | "purpose"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
+export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category" | "purpose"> & { post?: string; incoterm?: string; termsCode?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
   if (!r.active) return false;
   if (r.when.union !== undefined && r.when.union !== withinUnion(s)) return false;
   if (r.when.toRelease && !toRelease(s)) return false;
@@ -208,6 +209,7 @@ export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "cate
   if (r.when.payments && !(s.payment && r.when.payments.includes(s.payment))) return false;
   if (r.when.collections && !(s.payment === "cad" && r.when.collections.includes(s.collection ?? "dp"))) return false;
   if (r.when.incoterms && !r.when.incoterms.some((t) => (s.incoterm ?? "").toUpperCase().startsWith(t))) return false;
+  if (r.when.buyerPays && !buyerPays(s.incoterm, s.termsCode, r.when.buyerPays)) return false;
   if (r.when.modes && !r.when.modes.includes(s.mode)) return false;
   if (r.when.origin && originGroup(s.origin.country) !== r.when.origin) return false;
   if (!aboutGoods(r)) return true;
@@ -450,19 +452,43 @@ export function rowsAsking(st: Pick<State, "docs">, s: Shipment, type: DocType):
   return { asking, said };
 }
 
-/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.2). */
+/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.1, 4.3). */
 export const UNK_FROM_RUB = 3_000_000;
 /**
- * The file's foreign trade contract where it is one the bank registers: its amount, or the invoice's where it states
- * none or less, at the rate of the day, 3 million roubles or more (UNK_FROM_RUB); with the unique number it carries, if
- * any. Undefined for a smaller one, or one in a currency without a rate (nothing is estimated at a guessed one).
+ * Whether a unique contract number is in the form the bank gives it, YYMMNNNN/BBBB/FFFF/K/L (Инструкция Банка России
+ * № 181-И, приложение 4, примечания, п. 1.1–1.1.4): year and month of registration (a real month, not before the month
+ * the contract was signed, `contractOn`), the bank's and branch's codes, the contract's kind (any digit: mixed, agency and
+ * leasing contracts have theirs) and its sign, 1 to 3.
  */
-export function contractToRegister(st: Pick<State, "docs">, s: Shipment): { doc: string; rub: number; unk?: string } | undefined {
-  const k = docOf(st, s, "CONTRACT"), inv = docOf(st, s, "INV");
+export const unkForm = (unk: string, contractOn?: string) => {
+  const m = /^(\d{2})(\d{2})\d{4}\/\d{4}\/\d{4}\/\d\/[123]$/.exec(unk.trim());
+  return !!m && +m[2] >= 1 && +m[2] <= 12 && (!contractOn || `${m[1]}${m[2]}` >= `${contractOn.slice(2, 4)}${contractOn.slice(5, 7)}`);
+};
+/**
+ * The file's foreign trade contract where it is one the bank registers (181-И п. 4.1, 4.3, 5.7): its amount, or the
+ * invoice's where it states none or less, 3 million roubles or more (UNK_FROM_RUB), each at the Bank of Russia's rate of
+ * its own day: the contract's, the invoice's. A contract with no amount is registered once the deliveries on it reach
+ * that sum (п. 5.7.4): those on the importer's files with its number and date, the invoice of each at the rate of its day,
+ * said of the file that takes the sum across it and of no other (`running`); deliveries outside Sila aren't counted. With
+ * the unique number it carries, if any. Undefined for a smaller one, or one in a currency without a rate.
+ */
+export function contractToRegister(st: Pick<State, "docs" | "shipments">, s: Shipment): { doc: string; rub: number; unk?: string; running?: true } | undefined {
+  const k = docOf(st, s, "CONTRACT");
   if (!k) return undefined;
-  const rub = (x?: number, c?: string) => (x && c && hasRate(c) ? toRub(x, c) : 0);
-  const sum = Math.max(rub(k.total, k.currency || s.currency), rub(inv?.total, inv?.currency || s.currency));
-  return sum >= UNK_FROM_RUB ? { doc: k.id, rub: Math.round(sum), ...(k.unk?.trim() ? { unk: k.unk.trim() } : {}) } : undefined;
+  const dayOf = (d?: Doc) => (d?.date ? homeDay(d.date) : undefined);
+  const rub = (x: number | undefined, c: string | undefined, day?: string) => atRatesOf(day, () => (x && c && hasRate(c) ? toRub(x, c) : 0));
+  const invoiceOf = (f: Shipment) => { const i = docOf(st, f, "INV"); return { day: dayOf(i) ?? homeDay(f.createdAt), rub: rub(i?.total, i?.currency || f.currency, dayOf(i)), at: f.createdAt, id: f.id }; };
+  const of = { unk: k.unk?.trim() ? { unk: k.unk.trim() } : {} };
+  if (k.total) {
+    const sum = Math.max(rub(k.total, k.currency || s.currency, dayOf(k)), invoiceOf(s).rub);
+    return sum >= UNK_FROM_RUB ? { doc: k.id, rub: Math.round(sum), ...of.unk } : undefined;
+  }
+  // (the same contract: its number and date, on the importer's files)
+  const same = (f: Shipment) => { const c = docOf(st, f, "CONTRACT"); return !!c?.number?.trim() && c.number.trim().toLowerCase() === k.number?.trim().toLowerCase() && dayOf(c) === dayOf(k); };
+  const mine = [invoiceOf(s), ...(k.number?.trim() ? st.shipments.filter((f) => f.id !== s.id && f.importer === s.importer && !f.cancelled && same(f)).map(invoiceOf) : [])]
+    .sort((a, c) => a.day.localeCompare(c.day) || a.at.localeCompare(c.at) || a.id.localeCompare(c.id));
+  const at = mine.findIndex((x) => x.id === s.id), sum = mine.slice(0, at + 1).reduce((a, x) => a + x.rub, 0);
+  return sum >= UNK_FROM_RUB && sum - mine[at].rub < UNK_FROM_RUB ? { doc: k.id, rub: Math.round(sum), running: true, ...of.unk } : undefined;
 }
 
 /** An establishment's register number as written: case, spaces and dashes aside ("CN 3500/02005" is "cn-3500/02005"). */
@@ -1336,6 +1362,21 @@ export function partDocs(st: Pick<State, "docs"> & Partial<Pick<State, "papers">
 }
 
 /**
+ * Every current document of a type on the file, for a type a file can carry more of than its checklist asks (a freight
+ * invoice for each carrier): the checklist's own (oneDocOf: an answer to a question replaces it), the others its rows
+ * hold, and those added beside the checklist, each replaced by its newer version (supersedes); a number twice is one.
+ */
+export function docsOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, type: DocType): Doc[] {
+  const own = s.checklist.find((i) => i.type === type && i.doc && !i.question && !i.part && !isAsk(i));
+  const more = s.checklist.filter((i) => i.type === type && i.doc && !i.question && !i.part && i !== own).map((i) => st.docs[i.doc!]);
+  const off = s.docs.filter((id) => offChecklist(s, id)).map((id) => st.docs[id]).filter((d) => d?.type === type);
+  const all = [oneDocOf(st, s, type), ...more, ...off].filter((d): d is Doc => !!d);
+  const replaced = new Set(all.map((d) => d.supersedes).filter(Boolean));
+  const live = all.filter((d, i) => !replaced.has(d.id) && all.findIndex((x) => x.id === d.id) === i);
+  return [...new Map(live.sort((a, c) => a.at.localeCompare(c.at)).map((d) => [d.number.trim().toLowerCase(), d])).values()];
+}
+
+/**
  * The latest version of a document of this type a party added beyond the checklist, where the checklist asks none of its
  * own: a packing list the invoice stood for, a certificate of origin the invoice's statement stood for (ТК ЕАЭС ст. 29,
  * Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257). Its check flags only (addedCheck).
@@ -1877,7 +1918,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     declared under another code is flagged with the code of the day, never held: the classification is the
   //     declarant's (QA RF-10)
   {
-    const day = registeredDay(s) ?? declaredOn(s);
+    const day = ratesDay(s);
     // (the file's lines, the codes it was opened with among them: the code is the file's from the start)
     const sugar = s.lines.map((l) => ({ hs: l.hs, on: sugarCodeOn(l.hs, day) })).filter((x) => !!x.on);
     if (sugar.length) {
@@ -2083,19 +2124,19 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 5. no paper issued for one consignment is on another file
   checks.push(reuseCheck(st, s));
-  // 5b. every certificate on the file in force when the goods arrive (through its last day), or today while the arrival
-  //     isn't known: one that has run out is no certificate for these goods
+  // 5b. every certificate on the file in force on its day (declared.ts validOn: the day the declaration is registered for a
+  //     certificate or declaration of conformity, the day the goods arrive for the rest): one that has run out is no
+  //     certificate for these goods
   {
     const certs = s.checklist.filter((i) => i.doc && !isAsk(i) && entryKind(i.type) === "certificate").map((i) => st.docs[i.doc!]).filter((d): d is Doc => !!d?.validUntil);
     if (certs.length) {
-      const by = declaredOn(s);
-      const out = certs.filter((d) => homeDay(d.validUntil!) < by);
+      const out = certs.filter((d) => homeDay(d.validUntil!) < validOn(s, d.type));
       const ran = (d: Doc) => homeDay(d.validUntil!) < homeDay(clock());
       // (a certificate or declaration of conformity for serial production runs five years at most, unless its technical
       // regulation says otherwise: Решение Коллегии ЕЭК № 44, пп. 79, 112; a flag, the regulation may allow longer, QA DOP-03)
       const long = certs.filter((d) => (d.type === "COC" || d.type === "DOCONF") && !!d.date && d.validUntil!.slice(0, 10) > `${Number(d.date.slice(0, 4)) + 5}${d.date.slice(4, 10)}`);
       const said = { st, s };
-      checks.push({ key: "validity", label: b("Certificates in force on arrival", "Сертификаты действуют на момент прибытия"), state: out.length ? "fail" : long.length ? "warn" : "pass",
+      checks.push({ key: "validity", label: b("Certificates in force on the day the declaration is registered", "Сертификаты действуют на день регистрации ДТ"), state: out.length ? "fail" : long.length ? "warn" : "pass",
         // each by name and date, as the one that runs out is: never a count, as the check is the file's and a viewer's
         // list names only the certificates released to it
         detail: out.length
@@ -2238,7 +2279,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const foods = (pl?.lines ?? []).filter((l, i) => isFoodLine(goods[i]?.hs || l.hs));
     const food = foods.filter((l) => !!l.expires), undated = foods.filter((l) => !l.expires);
     if (pl && foods.length) {
-      const by = declaredOn(s);
+      const by = arrivesOn(s);
       const gone = food.filter((l) => homeDay(l.expires!) <= by);
       const soonest = [...food].sort((a, c) => a.expires!.localeCompare(c.expires!))[0];
       const lapsed = gone.length ? b(gone.map((l) => `${l.desc.en} runs out on ${fmtDate(l.expires!, "en")}`).join("; ") + (s.eta ? `, by the time it arrives (${fmtDate(s.eta, "en")})` : ""), gone.map((l) => `срок годности «${ruOf(l.desc)}» истекает ${fmtDate(l.expires!, "ru")}`).join("; ") + (s.eta ? `, к моменту прибытия (${fmtDate(s.eta, "ru")})` : "")) : undefined;
@@ -2398,11 +2439,11 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 9c. an import contract of 3 million roubles or more is registered with the authorised bank, which gives it its unique
   //     number, and the declaration carries the number with the contract in box 44 (Инструкция Банка России № 181-И,
-  //     п. 4.1, 4.2; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
+  //     п. 4.1, 4.3, 5.7; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
   {
     const u = contractToRegister(st, s);
-    if (u) checks.push({ key: CHECK.unk, label: b("The contract's unique number (UNK)", "Уникальный номер контракта (УНК)"), state: u.unk ? "pass" : "warn", docs: [u.doc],
-      detail: renderBi(u.unk ? msg("check.unk.pass", { unk: { code: u.unk } }) : msg("check.unk.none", { rub: { money: u.rub, currency: HOME.currency.code } })) });
+    if (u) checks.push({ key: CHECK.unk, label: b("The contract's unique number (UNK)", "Уникальный номер контракта (УНК)"), state: u.unk && unkForm(u.unk, st.docs[u.doc]?.date) ? "pass" : "warn", docs: [u.doc],
+      detail: renderBi(u.unk ? (unkForm(u.unk, st.docs[u.doc]?.date) ? msg("check.unk.pass", { unk: { code: u.unk } }) : msg("check.unk.form", { unk: { code: u.unk } })) : msg(u.running ? "check.unk.running" : "check.unk.none", { rub: { money: u.rub, currency: HOME.currency.code } })) });
   }
   // 10. issuers verified, documents signed and unaltered
   {
@@ -2437,10 +2478,6 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
 const GENERIC_PLACE = /\b(port|seaport|airport|international|intl|terminal|city|border|container|the|of)\b/g;
 const placeWords = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ")
   .replace(GENERIC_PLACE, " ").split(/\s+/).filter((w) => w.length > 1);
-const countryNamed = (x: string) => {
-  const t = x.trim().toLowerCase();
-  return Object.entries(COUNTRY).find(([k, v]) => k.toLowerCase() === t || v.en.toLowerCase() === t || (v.ru ?? "").toLowerCase() === t)?.[0];
-};
 const isCountry = (x: string) => !!countryNamed(x);
 /**
  * The rules that name a place of destination, which can be the buyer's own door (Incoterms 2020: CPT, CIP, DAP, DPU,
@@ -2544,9 +2581,12 @@ function termsOfAll(s: Shipment, invs: Doc[]): Check {
   return { ...worst.c, detail: b(`Invoice ${worst.d.number}: ${lowerFirst(en)}`, `Инвойс ${worst.d.number}: ${lowerFirstRu(worst.c.detail.ru ?? en)}`) };
 }
 
-function termsCheck(s: Shipment, inv?: Doc): Check {
+function termsCheck(file: Shipment, inv?: Doc): Check {
   const label = b("Invoice on the deal's terms", "Инвойс на условиях сделки");
   if (!inv) return { key: "terms", label, state: "pending", detail: b("Waiting for the invoice", "Ожидается инвойс"), docs: [] };
+  // (each supplier sells on its own terms where it has them: the sale its invoice is, not the file's first)
+  const own = file.supplierTerms?.[file.checklist.find((x) => x.doc === inv.id)?.owner ?? inv.submittedBy]?.incoterm;
+  const s = own ? { ...file, incoterm: own, termsCode: undefined, termsFrom: undefined } : file;
   const f = incotermOf(s.incoterm), i = incotermOf(inv.incoterm);
   if (!i.rule) return { key: "terms", label, state: "warn", docs: [inv.id],
     detail: renderBi(msg("engine.termsCheck.1", { incoterm: { text: termsWords(s) } })) };

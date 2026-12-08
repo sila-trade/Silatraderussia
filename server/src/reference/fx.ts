@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 import type { Q } from "../db/q";
-import { FX_CBR, setRates, setRatesByDay } from "@core/tariff";
+import { FX_CBR, setRates, setRatesByDay, TABLE_STANDS } from "@core/tariff";
 import { HOME } from "@core/home";
 import { get as httpGet, type Getter } from "../lib/get";
 
@@ -52,11 +52,14 @@ export async function latestRates(q: Q | Pool): Promise<{ date: string; source: 
   return { date: rows[0].day, source: rows[0].source, rub: Object.fromEntries(rows.map((x) => [x.currency, x.rub])) };
 }
 
-/** The tables of the given days, by day, as the viewer's state carries them (a filed declaration converts at its registration
- * day's, RF-05); a day the bank's table was never kept for is left out, never filled from another. Held by the rules this server runs. */
+/** The tables in force on the given days, each under its own day, as the viewer's state carries them (a filed declaration
+ * converts at its registration day's, RF-05): the bank publishes a table under the day it takes effect from, so a Sunday, a
+ * Monday or a day after the holidays has the last table before it (ТК ЕАЭС ст. 38 п. 8). A day before the first table kept
+ * has none. Held by the rules this server runs. */
 export async function ratesOn(q: Q | Pool, days: string[]): Promise<Record<string, Record<string, number>>> {
   if (!days.length) return {};
-  const { rows } = await (q as Q).query<{ day: string; currency: string; rub: number }>("select day, currency, rub from ref_fx_rates where day = any($1::text[])", [days]);
+  const { rows } = await (q as Q).query<{ day: string; currency: string; rub: number }>(
+    "select day, currency, rub from ref_fx_rates where day in (select (select max(day) from ref_fx_rates where day <= d and day::date >= d::date - $2::int) from unnest($1::text[]) d)", [days, TABLE_STANDS]);
   const out: Record<string, Record<string, number>> = {};
   for (const x of rows) (out[x.day] ??= {})[x.currency] = x.rub;
   setRatesByDay(out);

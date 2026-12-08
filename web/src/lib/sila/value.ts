@@ -1,5 +1,6 @@
-import { carriesPastArrival, incotermOf, insuranceInPrice, sellerCarries, termsOf } from "./catalog";
-import { docOf, shippedInvoice } from "./engine";
+import { carriesPastArrival, carriesToArrival, incotermOf, insuredToArrival, termsOf, transportDocType } from "./catalog";
+import { docOf, docsOf, partDocs, shippedInvoice } from "./engine";
+import { placeInUnion } from "./places";
 import { atRatesOf, hasRate, toRub } from "./tariff";
 import { registeredDay } from "./declared";
 import type { Doc, Shipment, State } from "./types";
@@ -8,11 +9,14 @@ import type { Doc, Shipment, State } from "./types";
 // bringing the goods to their place of arrival in the Union's customs territory, the freight and the insurance. Each
 // addition is an actual figure on a document, never a percentage (ТК ЕАЭС ст. 38–40: the freight, and the loading,
 // handling and insurance, to the airport, port or other place of arrival in the Union). Which of them the price already
-// includes follows the invoice's Incoterm: C terms the freight, CIF and CIP the insurance too, D terms both. A buyer
-// that didn't insure the goods has no insurance to add.
+// includes follows the invoice's Incoterm and the place it names: C terms the freight, CIF and CIP the insurance too, D
+// terms both, to that place: where it lies outside the Union, the carriage from it to the Union is the buyer's, and added
+// (carriesToArrival). A buyer that didn't insure the goods has no insurance to add.
 
 /** One part of the value: in the price already, in from its document, owed (the freight under E and F terms), or none. */
 export type ValuePart = { state: "included" | "in" | "owed" | "none"; rub: number; doc?: Doc; amount?: number; currency?: string;
+  /** every document the figure is made of (a freight invoice for each carrier), each with its own amount and currency */
+  docs?: Doc[]; items?: { doc: Doc; amount: number; currency: string }[];
   /** of a freight invoice for the whole route, the carriage on from the place of arrival it shows apart, left out */
   beyond?: { amount: number; currency: string } };
 export type CustomsValue = {
@@ -44,18 +48,44 @@ export type CustomsValue = {
 
 
 /**
- * Whether the freight invoice or the insurance paper counts toward the customs value: only when the price leaves that
- * cost out (freight under the E and F terms; insurance under those and CFR and CPT). The invoice's terms, else the
- * file's; terms not known yet: it counts.
+ * What each invoice's terms leave to the buyer (E and F rules; the C and D rules where their place is outside the Union):
+ * its rule, whether its price carries the freight and the insurance to the place of arrival, and its gross weight. The
+ * invoice's own terms, else the file's: one entry for the file's alone until an invoice is in.
+ */
+function termsOfInvoices(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment) {
+  const one = (text: string | undefined, kg?: number) => {
+    const t = incotermOf(text), inUnion = placeInUnion(t.place, text?.trim() === s.incoterm?.trim() ? s.termsCode : undefined);
+    return { rule: t.rule, freight: carriesToArrival(t.rule, inUnion), insurance: insuredToArrival(t.rule, inUnion), kg };
+  };
+  const invs = partDocs(st, s, "INV");
+  return invs.length ? invs.map((d) => one(d.incoterm?.trim() || s.incoterm, d.grossKg ?? (d.lines?.some((l) => l.grossKg > 0) ? d.lines.reduce((n, l) => n + (l.grossKg || 0), 0) : undefined))) : [one(s.incoterm)];
+}
+/**
+ * The share of what the buyer pays for the carriage that belongs to the goods whose price leaves it out: none where every
+ * invoice's price carries it to the place of arrival (undefined); all where none does; else the gross weight of the
+ * invoices that leave it out over the whole (a groupage truck of suppliers on different terms: ТК ЕАЭС ст. 39 п. 1, one
+ * sale each). shortcut: an invoice without its gross weight makes it all, never a share by price; upgrade with the weights.
+ */
+function leftOutShare(terms: ReturnType<typeof termsOfInvoices>, what: "freight" | "insurance"): number | undefined {
+  const out = terms.filter((t) => !t[what]);
+  if (!out.length) return undefined;
+  if (out.length === terms.length || terms.some((t) => !(t.kg! > 0))) return 1;
+  return out.reduce((n, t) => n + t.kg!, 0) / terms.reduce((n, t) => n + t.kg!, 0);
+}
+
+/**
+ * Whether the freight invoice or the insurance paper counts toward the customs value: only when the price of some invoice
+ * leaves that cost out (freight under the E and F terms and under C and D terms naming a place outside the Union;
+ * insurance under those and CFR and CPT). The invoices' terms, else the file's; terms not known yet: it counts.
  */
 export function valuationUses(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, type: Doc["type"]): boolean {
   if (type !== "FREIGHT" && type !== "INSCERT" && type !== "INSPOL") return true;
-  const rule = incotermOf(docOf(st, s, "INV")?.incoterm).rule || incotermOf(s.incoterm).rule;
-  if (!rule) return true;
-  return type === "FREIGHT" ? !sellerCarries(rule) : !insuranceInPrice(rule);
+  const terms = termsOfInvoices(st, s);
+  if (!terms.some((t) => t.rule)) return true;
+  return leftOutShare(terms, type === "FREIGHT" ? "freight" : "insurance") !== undefined;
 }
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
-/** The file's document of a kind: its checklist's, else the newest one added to the file (an insurance certificate). */
+/** The file's document of a kind: its checklist's, else the newest one added to the file (the insurance certificate). */
 const latest = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, type: Doc["type"]) =>
   docOf(st, s, type) ?? s.docs.map((id) => st.docs[id]).filter((d): d is Doc => d?.type === type).sort((a, b) => b.at.localeCompare(a.at))[0];
 
@@ -80,29 +110,48 @@ function customsValueAt(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>
   const byCurrency = sums.size > 1 ? [...sums].map(([currency, sum]) => ({ currency, amount: Math.round(sum * 100) / 100 })) : undefined;
   const invoice = !inv ? undefined : byCurrency ? { rub: round3(byCurrency.reduce((n, x) => n + kwdOf(x.amount, x.currency), 0)), amount, currency: cur(inv), doc: inv, byCurrency }
     : { rub: kwdOf(amount, cur(inv)), amount, currency: cur(inv), doc: inv };
-  const part = (included: boolean, d: Doc | undefined, figure: number | undefined, owed: boolean): ValuePart => {
+  // what each part is made of: the documents' figures (each in its own currency), `figure` of each; owed where one lacks
+  // its figure (the freight without an invoice; the insurance document with no premium: the buyer insured, so it is due)
+  const part = (included: boolean, ds: Doc[], figure: (d: Doc) => number | undefined, owed: boolean): ValuePart => {
     if (included) return { state: "included", rub: 0 };
-    if (d && figure !== undefined && figure >= 0) return { state: "in", rub: kwdOf(figure, cur(d)), doc: d, amount: figure, currency: cur(d) };
-    return { state: owed ? "owed" : "none", rub: 0, doc: d };
+    const xs = ds.map(figure);
+    if (ds.length && xs.every((x) => x !== undefined && x >= 0)) {
+      const items = ds.map((doc, i) => ({ doc, amount: xs[i]!, currency: cur(doc) }));
+      return { state: "in", rub: round3(items.reduce((n, x) => n + kwdOf(x.amount, x.currency), 0)), doc: ds[0], docs: ds, amount: items[0].amount, currency: items[0].currency, items };
+    }
+    return { state: owed ? "owed" : "none", rub: 0, doc: ds[0], docs: ds };
   };
-  const fr = latest(st, s, "FREIGHT");
+  // (every freight invoice the file holds, a carrier's each: the pre-carriage and the sea freight; an invoice for the whole
+  // truck, with other buyers' goods, is shared out below, and the buyer's own invoice for its part replaces the share)
+  const frs = docsOf(st, s, "FREIGHT"), own = frs.filter((d) => !d.truckKg), frAll = own.length ? own : frs;
   // the insurance's premium, from whichever of the certificate and the policy states it
   const covers = [latest(st, s, "INSCERT"), latest(st, s, "INSPOL")].filter((d): d is Doc => !!d);
   const ins = covers.find((d) => d.premium !== undefined) ?? covers[0];
   // (one consignment of several on the file: its share of the file's carriage and insurance, filing.ts consignments)
   const k = s.consignment, of = (x: number | undefined, by = 1) => (x === undefined ? x : Math.round(x * by * 100) / 100);
+  // the invoices whose price leaves the freight and the insurance out, and the share of the goods they are (A7-04, В-44)
+  const terms = termsOfInvoices(st, s), leftOut = { freight: leftOutShare(terms, "freight"), insurance: leftOutShare(terms, "insurance") };
+  // (the goods' gross weight, from the transport document, else the invoice's: the share of a truck's freight one buyer
+  // pays, ТК ЕАЭС ст. 40 п. 3, ст. 38 п. 10; В-17)
+  const fileKg = docOf(st, s, transportDocType(s))?.grossKg ?? inv?.grossKg;
   // (a freight invoice for the whole route that shows apart the carriage within the Union from the place of arrival, as
   // rail from China through Kazakhstan to Moscow: only the carriage to the place of arrival is added, ТК ЕАЭС ст. 40 п. 1
   // пп. 4, п. 2 пп. 2)
-  const ft = fr?.total, fa = fr?.afterImport ?? 0, beyond = ft !== undefined && fa > 0 && fa < ft ? fa : undefined;
-  const freight = part(sellerCarries(rule), fr, of(ft !== undefined && beyond !== undefined ? Math.round((ft - beyond) * 100) / 100 : ft, k?.carriage), true);
-  if (fr && freight.state === "in" && beyond !== undefined) freight.beyond = { amount: of(beyond, k?.carriage) ?? beyond, currency: cur(fr) };
-  const insurance = part(insuranceInPrice(rule), ins, of(ins?.premium, k?.insurance), false);
+  const frFigure = (d: Doc) => {
+    const ft = d.total, fa = d.afterImport ?? 0, to = ft !== undefined && fa > 0 && fa < ft ? Math.round((ft - fa) * 100) / 100 : ft;
+    const truck = d.truckKg ? (fileKg && fileKg > 0 ? Math.min(1, fileKg / d.truckKg) : NaN) : 1;
+    return Number.isNaN(truck) ? undefined : of(to, (k?.carriage ?? 1) * truck * (leftOut.freight ?? 1));
+  };
+  const freight = part(leftOut.freight === undefined, frAll, frFigure, true);
+  const beyondOf = (d: Doc) => { const fa = d.afterImport ?? 0; return d.total !== undefined && fa > 0 && fa < d.total ? fa : undefined; };
+  const cut = frAll.find((d) => beyondOf(d) !== undefined);
+  if (cut && freight.state === "in") freight.beyond = { amount: of(beyondOf(cut), k?.carriage) ?? beyondOf(cut)!, currency: cur(cut) };
+  const insurance = part(leftOut.insurance === undefined, ins ? [ins] : [], (d) => of(d.premium, (k?.insurance ?? 1) * (leftOut.insurance ?? 1)), !!ins);
   // a price carrying the goods past their arrival in the Union that shows apart what it includes after it (the carriage
   // within the Union, Russia's duty and taxes): customs values the goods without it (ТК ЕАЭС ст. 40 п. 2 пп. 2, 3)
   const off = inv?.afterImport;
   const afterImport = inv && carriesPastArrival(rule) && off !== undefined && off > 0 && off < amount ? { rub: kwdOf(off, cur(inv)), amount: off, currency: cur(inv) } : undefined;
-  return { rule, invoice, freight, insurance, rub: round3((invoice?.rub ?? 0) - (afterImport?.rub ?? 0) + freight.rub + insurance.rub), complete: !!invoice && freight.state !== "owed", rated, unrated: [...unrated],
+  return { rule, invoice, freight, insurance, rub: round3((invoice?.rub ?? 0) - (afterImport?.rub ?? 0) + freight.rub + insurance.rub), complete: !!invoice && freight.state !== "owed" && insurance.state !== "owed", rated, unrated: [...unrated],
     ...(termsOf(rule)?.sellerClears ? { dutyInPrice: true as const } : {}), ...(afterImport ? { afterImport } : {}) };
 }
 
@@ -131,5 +180,5 @@ export function itemValues(v: CustomsValue, items: readonly { rub: number; gross
  */
 export const valueRestsOn = (st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): Doc[] => {
   const v = customsValue(st, s);
-  return [v.freight.doc, v.insurance.doc].filter((d): d is Doc => !!d);
+  return [...(v.freight.docs ?? []), ...(v.insurance.docs ?? [])];
 };

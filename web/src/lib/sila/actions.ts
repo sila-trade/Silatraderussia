@@ -37,7 +37,7 @@ import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
 import type { MailKind } from "./mail";
-import { financeable, throughBanks, DUTY_BASES, MODES, SHORTS } from "./types";
+import { financeable, throughBanks, DUTY_BASES, MAX_OTHER_SUPPLIERS, MODES, SHORTS } from "./types";
 import { DUTY_BASIS, RETURNED } from "./exemptions";
 import { checkLabel } from "./monitoring";
 import { endingOf, type Recorded, recordable } from "./ending";
@@ -952,7 +952,7 @@ export type NewShipment = {
   importer?: string;
   /** further suppliers whose goods share the shipment, each with its goods' lines in the ТН ВЭД (the owner, 6
    * November): each sends its own invoice, asked at once. Not under a credit or a collection (one beneficiary, one drawer) */
-  others?: { exporter: string; codes: string[]; origin?: string }[];
+  others?: { exporter: string; codes: string[]; origin?: string; incoterm?: string; currency?: string }[];
   /** a brokerage the importer invited, not on Sila yet: the file goes to it once the importer signs its appointment */
   awaitingBroker?: string;
   /** the importer asks its bank to finance the goods (types.ts FINANCING), on a file paid through a credit or a
@@ -1080,6 +1080,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(datesInOrder(d.etd, d.eta), "dates_order", "The goods arrive after they leave: the arrival date is after the departure", "Товары прибывают после отправки: дата прибытия должна быть позже даты отправки");
   // what the goods are is what the ТН ВЭД says about their lines: their name, their kind, the approvals they need
   const others = d.others ?? [];
+  need(others.length <= MAX_OTHER_SUPPLIERS, "not_a_supplier", `A file takes ${MAX_OTHER_SUPPLIERS} further suppliers at most`, `В досье не больше ${MAX_OTHER_SUPPLIERS} дополнительных поставщиков`);
   need(!others.length || ["open", "advance", "ncv"].includes(d.payment ?? ""), "not_now", "Goods from several suppliers go on a file paid on open account, in advance or of no commercial value: under a credit or a collection, one supplier", "Товары нескольких поставщиков допускаются в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности; по аккредитиву или инкассо — один поставщик");
   need(others.every((o) => o.codes.length && !!o.exporter && o.exporter !== d.exporter && nameable(st, o.exporter, "exporter")) && new Set(others.map((o) => o.exporter)).size === others.length,
     "not_a_supplier", "Name each other supplier once, from your list or invited by its e-mail, with its goods", "Укажите каждого другого поставщика один раз — из своего списка или по электронной почте — с его товарами");
@@ -1217,7 +1218,11 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   }
   // each further supplier: its invoice (and what goes with it) on the file, asked of it at once, with the certificates
   // only its goods call for; the first supplier is asked for its own after
-  for (const o of others) addInvoice(st, a, id, o.exporter);
+  for (const o of others) {
+    addInvoice(st, a, id, o.exporter);
+    // (its own sale: its terms and currency, where they aren't the file's)
+    if (o.incoterm?.trim() || o.currency) s.supplierTerms = { ...s.supplierTerms, [o.exporter]: { ...(o.incoterm?.trim() ? { incoterm: o.incoterm.trim() } : {}), ...(o.currency ? { currency: o.currency } : {}) } };
+  }
   if (s.exporter) askSupplier(st, s, a);
   if (!s.exporter) addEvent(s, now(), renderBi(msg("history.createShipment.2", { importer: { org: importer } }), { st }), nameOf(st, a));
   if (s.clearance) clearanceAsked(st, s, a);
@@ -1348,7 +1353,7 @@ export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "attached" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse" | "svhNo" | "controlPost" | "entryPost"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "retro" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "availableBy" | "tenorDays" | "tenorFrom" | "transferable" | "rules" | "presentationDays" | "tolerance" | "marks"
-  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "procedure" | "unk" | "applicant" | "regs" | "establishment" | "establishments" | "species" | "appendix">> & {
+  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "truckKg" | "transitNo" | "procedure" | "unk" | "applicant" | "regs" | "establishment" | "establishments" | "species" | "appendix">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
   /** the ports or places of loading and discharge: picked from UN/LOCODE's list (the codes), or as the document words them */

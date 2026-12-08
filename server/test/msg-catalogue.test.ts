@@ -145,7 +145,7 @@ describe("each kind of value reads one way", () => {
   });
   it("a value with nothing to say leaves no gap: a document not numbered yet", () => {
     const m = msg("check.validity.out", { doc: { doc: "plain", numbered: true }, ran: { key: "no" }, until: { date: "2026-11-19T00:00:00Z" } });
-    expect(renderBi(m, { st, s })).toEqual({ en: "Certificate of origin runs out on 19 Nov 2026, before the goods arrive" });
+    expect(renderBi(m, { st, s })).toEqual({ en: "Certificate of origin runs out on 19 Nov 2026" });
   });
   it("a date set for the first time says no earlier one", () => {
     const m = msg("dates.moved", { which: { key: "ship" }, tense: { key: "future" }, to: { date: "2026-12-01T00:00:00Z", year: false }, from: { date: undefined } });

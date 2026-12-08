@@ -1,25 +1,48 @@
 import { homeDay } from "../format";
 import { closedOn } from "./home";
-import type { Declaration, DeclState, Shipment } from "./types";
+import { clock } from "./env";
+import type { Declaration, DeclState, DocType, Shipment } from "./types";
 
 // ---- the declaration's facts (docs/build/FACTS-PLAN.md): where it stands, and customs' side of the file. A reader takes
 // the declaration's record from here for what it states (its numbers, who prepared and approved it, when)
 /** The declaration's record. */
 export const declarationOf = (s: Pick<Shipment, "declaration">) => s.declaration;
-/** The day the broker recorded the declaration as filed, the day whose Bank of Russia rates its figures use (ТК ЕАЭС ст. 38 п. 8,
- * ст. 52 п. 6; RF-05); none before. Goods released before their declaration take the rates of the day the application
- * was registered (ст. 120 п. 18), which its number states, else the release's, given within hours of it (п. 19, ст. 119). */
+/** The day a customs number in the form code/DDMMYY/number states, "2026-11-29": none where the number isn't in the form
+ * customs gives it, or names no real day. The record of customs' own, read, not checked (Приложение A п. 2). */
+export function registeredOn(number?: string): string | undefined {
+  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\d{7}$/.exec((number ?? "").trim());
+  if (!m) return undefined;
+  // (a two-digit year: 70 to 99 the last century's, so "99" reads 1999, not a day 73 years to come)
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), (Number(m[3]) >= 70 ? 1900 : 2000) + Number(m[3])], t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? `${y}-${m[2]}-${m[1]}` : undefined;
+}
+/** The day the declaration was registered, the day whose Bank of Russia rates its figures use (ТК ЕАЭС ст. 38 п. 8,
+ * ст. 52 п. 6; RF-05): the one its number states, else the day the broker recorded it as filed; none before. Goods released
+ * before their declaration take the rates of the day the application was registered (ст. 120 п. 18), which its number
+ * states, else the release's, given within hours of it (п. 19, ст. 119). */
 export const registeredDay = (s: Pick<Shipment, "declaration">) => {
   const r = s.declaration.release;
-  if (r?.early) return appliedOn(r.ref) ?? homeDay(r.on);
-  return s.declaration.filedAt ? homeDay(s.declaration.filedAt) : undefined;
+  if (r?.early) return registeredOn(r.ref) ?? homeDay(r.on);
+  return s.declaration.filedAt ? registeredOn(s.declaration.tempNo) ?? registeredOn(s.declaration.finalNo) ?? homeDay(s.declaration.filedAt) : undefined;
 };
-/** The day a customs number in the form code/DDMMYY/number states, "2026-11-29" (procedure.ts registeredOn reads a
- * declaration's alike). */
-const appliedOn = (no?: string) => {
-  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\S+$/.exec((no ?? "").trim());
-  return m ? `20${m[3]}-${m[2]}-${m[1]}` : undefined;
+/** The day the goods arrive as the file can tell it: the expected day, today until it is known. */
+export const arrivesOn = (s: { eta?: string }) => homeDay(s.eta ?? clock());
+/**
+ * The day whose rates and measures apply (ТК ЕАЭС ст. 6 п. 1: those in force on the day the declaration is registered):
+ * its day once it is, before it the later of today and the day the goods arrive. Sila invents no "planned filing day"
+ * (the owner, 7 December 2026, В-03).
+ */
+export const ratesDay = (s: { eta?: string; declaration?: Pick<Declaration, "release" | "filedAt" | "tempNo" | "finalNo"> }) => {
+  const filed = s.declaration ? registeredDay({ declaration: s.declaration as Declaration }) : undefined, arrives = arrivesOn(s), today = homeDay(clock());
+  return filed ?? (arrives > today ? arrives : today);
 };
+/**
+ * The day a document must be in force on (Решение Совета ЕЭК № 130, Порядок, п. 9): a certificate or declaration of
+ * conformity, and a type approval, on the day the declaration is registered (ratesDay); any other certificate, the day
+ * the goods arrive.
+ */
+export const validOn = (s: { eta?: string; declaration?: Pick<Declaration, "release" | "filedAt" | "tempNo" | "finalNo"> }, type: DocType) =>
+  type === "COC" || type === "DOCONF" || type === "TYPE" ? ratesDay(s) : arrivesOn(s);
 /** Released before the declaration was filed, on the declarant's application (ТК ЕАЭС ст. 120): what it was filed on. */
 export const releasedEarly = (s: Pick<Shipment, "declaration">) => s.declaration.release?.early;
 /** The declaration still owed on goods released before it, until it is filed (ТК ЕАЭС ст. 120 п. 16; QA WL-05). */
