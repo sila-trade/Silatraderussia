@@ -2558,7 +2558,8 @@ function moveOnce(): boolean {
   if (pace === "auto-off" && !turned && started && s.autoRelease) { taking(imp, "sets the file to hold its documents for it to send", () => COMMANDS.setDistribution(st, actor(imp), id, false)); return true; }
   // ---- Sila's monitoring: its daily screening finds a possible match for the supplier on a sanctions list, and its due
   // diligence a news report; Sila's reviewer looks at both: another company of that name (cleared), or the same company
-  // (confirmed: the supplier is flagged, not suspended, and the importer calls the sale off while no bank is bound to it)
+  // (confirmed: the supplier is flagged, not suspended, and the importer calls the sale off while no bank is bound to it:
+  // its own decision on a flag (B-06), never a step its plan set it)
   const watch = pace === "monitoring-cleared" || pace === "monitoring-confirmed" ? s.exporter : undefined;
   if (watch && st.orgs[watch] && !turned && started && !rules.bankHolds(st, s) && !isDeclared(s)) {
     const o = st.orgs[watch];
@@ -2578,7 +2579,7 @@ function moveOnce(): boolean {
     });
     return true;
   }
-  if (pace === "monitoring-confirmed" && turned && [...(st.orgs[s.exporter]?.kyb?.alerts ?? []), ...(st.orgs[s.exporter]?.alerts ?? [])].some((x) => x.state === "confirmed") && !st.orgs[s.exporter]?.suspended && !rules.bankHolds(st, s) && !eblLive(st, s)) { doing(imp, "calls the sale off: the file is cancelled", () => COMMANDS.cancelShipment(st, actor(imp), id, "The supplier is on a sanctions list", paidBack(st, id))); return true; }
+  if (pace === "monitoring-confirmed" && turned && [...(st.orgs[s.exporter]?.kyb?.alerts ?? []), ...(st.orgs[s.exporter]?.alerts ?? [])].some((x) => x.state === "confirmed") && !st.orgs[s.exporter]?.suspended && !rules.bankHolds(st, s) && !eblLive(st, s)) { ofItsOwn(imp, "calls the sale off: the file is cancelled", () => COMMANDS.cancelShipment(st, actor(imp), id, "The supplier is on a sanctions list", paidBack(st, id))); return true; }
   // ---- the bank's people, kept by Sila's team (a bank joins by getting in touch): someone added, their name corrected,
   // and the person who acted for it until now removed
   if (pace === "bank-staff" && !turned && s.bank && st.orgs[s.bank]?.member && started) {
