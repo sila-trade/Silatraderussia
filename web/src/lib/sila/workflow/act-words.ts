@@ -16,7 +16,7 @@ import { eblToAmend } from "./trace";
 import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, TIMES, type ActNow, type Acts } from "./acts";
 import { hadEarlier, releasePlan, seesDoc, usersOf } from "../view";
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy } from "../rows";
-import { customsQuestions, declarationOf, declStage } from "../declared";
+import { customsQuestions, declarationOf, declStage, draftDropped } from "../declared";
 import { dutyOnFiling } from "../filing";
 import { listIn, lowerFirst, lowerFirstRu, ruOf, upperFirst } from "../../i18n";
 import { versionChanges } from "../doc-words";
@@ -89,7 +89,7 @@ export function actMsg(s: Shipment, a: ActNow, form: "do" | "other" | "done" | "
   // (a company's verification: as it stands with Sila, its own step)
   if (a.act.id.endsWith(".verify")) return verifyMsg(a, form, st);
   // (the declaration nobody has prepared on this file, as when the importer moved it to another broker: that broker's step is to prepare it)
-  if (a.act.id === "declaration.approve" && form === "do" && s.declaration.state === "not_ready" && s.declaration.droppedFrom) return { id: "plan.declaration.prepare", p: { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, ...ACT_VALUES["declaration.prepare"]!(s, st) } };
+  if (a.act.id === "declaration.approve" && form === "do" && draftDropped(s)) return { id: "plan.declaration.prepare", p: { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, ...ACT_VALUES["declaration.prepare"]!(s, st) } };
   // (an act's entry is its id's, with the values it names: held to the table by the act words test)
   return { id: `plan.${a.act.id}` as Msg["id"], p: { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, ...(ACT_VALUES[a.act.id]?.(s, st) ?? {}) } };
 }

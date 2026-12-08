@@ -7,7 +7,7 @@ import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtSt
 import { testsOwed } from "./conformity";
 import { afterFilingOn } from "./env";
 import { govChecks } from "./filing";
-import { CHECK, customsQuestions, customsReview, customsSide, declarationOf, declStage, docOf, exportGaps, fromFiling, gateOf, hasArrived, isDeclared, isOpen, land, noticeDays, originClaim, originWaitWords, progress, reachedCustomsAt, releaseOf, statesOrigin } from "./engine";
+import { CHECK, customsQuestions, customsReview, reviewChanges, customsSide, declarationOf, declStage, docOf, exportGaps, fromFiling, gateOf, hasArrived, isDeclared, isOpen, land, noticeDays, originClaim, originWaitWords, progress, reachedCustomsAt, releaseOf, statesOrigin } from "./engine";
 import { govName } from "./law";
 import { type Actor, atCustoms, canMarkReviewed, canUndoReview } from "./policy";
 import { attentionOf, dutyAtStake, signalsOf, valueReview } from "./signals";
@@ -114,7 +114,7 @@ export function exportCard(st: State, s: Shipment, ws?: string) {
  * pre-arrival review; then the declaration as the broker's office prepared, approved and filed it, with what the
  * authorised signatory approved it past. What customs decides after the filing is decided in its own system (docs/adr/0028). */
 export function standsCard(st: State, s: Shipment, a: Actor) {
-  const r = customsReview(s), arrived = hasArrived(s), declared = isDeclared(s), d = declarationOf(s);
+  const r = customsReview(s), changed = reviewChanges(s), arrived = hasArrived(s), declared = isDeclared(s), d = declarationOf(s);
   const person = (id?: string): Bi => (id ? st.people[id]?.name ?? b("") : b(""));
   const broker = st.orgs[s.broker ?? ""]?.short ?? b("the broker", "таможенный представитель");
   const open = s.checklist.filter((i) => isOpen(i) && gateOf(i) !== "release" && !fromFiling(i)).length;
@@ -128,8 +128,8 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
   // without the licence that sent it to be signed shows on its own line)
   if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "Подготовлена"), value: byOn(person(d.preparedBy), d.preparedAt) });
   // (a review done is one line, who and when; none recorded says nothing: the officer reading this is the review)
-  if (r && (arrived || declared || d.preparedAt || r.changed)) rows.push({ label: reviewedAsWords(r), value: byOn(person(r.by), r.at) });
-  if (r?.changed) rows.push({ label: renderBi(msg("customs.reviewChangedRow")), value: reviewChangedWords(r.changed.keys) });
+  if (r && (arrived || declared || d.preparedAt || changed)) rows.push({ label: reviewedAsWords(r), value: byOn(person(r.by), r.at) });
+  if (changed) rows.push({ label: renderBi(msg("customs.reviewChangedRow")), value: reviewChangedWords(changed) });
   // (the review as a record: its number, what it covered, what it found, PP-01)
   const rec = reviewRecordWords(s);
   if (rec) rows.push({ label: b("Review record", "Запись о проверке"), value: b(rec.no, rec.no) }, { label: b("Covered", "Объем"), value: rec.scope }, { label: b("Result", "Результат"), value: rec.result });

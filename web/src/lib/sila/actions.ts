@@ -7195,7 +7195,7 @@ export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "ex
   } else if (kind === "amendment") {
     // an amendment to the declaration's particulars (КДТ, ТК ЕАЭС ст. 112), by choice, before or after the release: the
     // declarant's own, with the number the customs system gives it
-    need(a.org === s.broker, "not_yours", "The declarant's broker records an amendment to its declaration", "Изменение сведений декларации записывает таможенный представитель — декларант");
+    need(isFileBroker(s, a), "not_yours", "The declarant's broker records an amendment to its declaration", "Изменение сведений декларации записывает таможенный представитель — декларант");
     need(/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the number of the amendment as the customs system shows it", "Укажите номер изменения из таможенной системы");
     s.declaration.amendments = [...(s.declaration.amendments ?? []), { ref: ref!, on, ...(note ? { note } : {}), ...who }];
     what = renderBi(msg("act.recordAfterFiling.5", { ref: { code: `${ref}` } }));

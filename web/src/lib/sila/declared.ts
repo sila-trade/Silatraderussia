@@ -125,6 +125,12 @@ export const reviewStale = (s: Pick<Shipment, "customs" | "origin" | "incoterm" 
   return [...new Set(keys)].filter((k) => !r.changed?.keys.includes(k));
 };
 /** Customs' review stands: made, and none of what it covered has changed since. */
+/** A review customs recorded in time, before the goods arrived (brief.ts counts them). */
+export const reviewedInTime = (s: Pick<Shipment, "customs">) => !!s.customs?.reviewed && !s.customs.reviewed.late;
+/** What changed on the file after customs' review, by its fields; undefined while the review stands or none was made. */
+export const reviewChanges = (s: Pick<Shipment, "customs">) => s.customs?.reviewed?.changed?.keys;
+/** The declaration nobody prepared on this file because the broker who had was replaced (actions.ts dropBrokersDraft, A7-02). */
+export const draftDropped = (s: Pick<Shipment, "declaration">) => s.declaration.state === "not_ready" && !!s.declaration.droppedFrom;
 export const reviewStands = (s: Pick<Shipment, "customs">) => !!s.customs?.reviewed && !s.customs.reviewed.changed;
 /** Customs' review as its record (PP-01, filing.ts reviewRecord): its number, how many documents and checks it covered,
  * customs' questions open then; none for a mark recorded before it had a number. */

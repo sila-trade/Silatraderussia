@@ -357,8 +357,8 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     // Sila reads the invoice line's Russian description, never translates it, so an item without one is said to the broker,
     // who writes it in the declaration (Решение КТС № 257, раздел I п. 7; В-19). It holds nothing
     const bare = declItems(st, s).flatMap((it, i) => (/[А-Яа-яЁё]/.test(ruOf(it.desc)) ? [] : [i + 1]));
-    if (bare.length) out.push(flag("description_ru", `The description in box 31 of item ${bare.join(", ")} has no Russian words: only names written in Latin letters in the documents may stay in them, so write the description in Russian`,
-      `В описании товара в графе 31 (позиция ${bare.join(", ")}) нет русского текста: латиницей пишутся только наименования, так написанные в документах, поэтому напишите описание по-русски`));
+    if (bare.length) out.push(flag("description_ru", `The description in box 31 of item ${listIn(bare, "en")} has no Russian words: only names written in Latin letters in the documents may stay in them, so write the description in Russian`,
+      `В описании товара в графе 31 (позиция ${listIn(bare, "ru")}) нет русского текста: латиницей пишутся только наименования, так написанные в документах, поэтому напишите описание по-русски`));
     // and one a check asked its sender to correct for any other difference: the broker may approve without it
     const asked = flaggedOpen(st, s, a.org);
     for (const it of asked) {
@@ -435,7 +435,7 @@ export function preliminaryLapse(s: Pick<Shipment, "declaration" | "eta" | "post
  * is due by `last` (ТК ЕАЭС ст. 114 п. 3). The reminder (actions.ts) and the broker's plan read this one fact. */
 export function placementDue(s: Shipment): { last: string; no: string; broker: string } | undefined {
   const lapse = preliminaryLapse(s), no = s.declaration.tempNo;
-  return no && lapse?.registered && s.broker && !s.cancelled && !isReleased(s) && hasArrived(s) && homeDay(s.eta!) > lapse.from ? { last: lapse.last, no, broker: s.broker } : undefined;
+  return no && lapse?.registered && s.broker && !isCancelled(s) && !isReleased(s) && hasArrived(s) && homeDay(s.eta!) > lapse.from ? { last: lapse.last, no, broker: s.broker } : undefined;
 }
 
 /**
