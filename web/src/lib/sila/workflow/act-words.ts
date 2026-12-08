@@ -350,7 +350,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // (the seller's instruction on the documents unpaid, as the bank acts on it; URC 522 Art. 26(c)(iii))
   "unpaid.act": (st, s) => { const x = setAtBank(st, s), ins = x ? unpaidInstruction(x) : undefined; if (!x || !ins) return undefined;
     // (what the seller instructed is the step's heading: here only how the bank records it)
-    return msg("plan.unpaid.act.body", { what: { text: instructionWhat(st, s, x, ins) }, kind: { key: unpaidInstructionKind(x) === "amend" ? "amend" : "other" }, request: { text: requestName(s) } }); },
+    return msg("plan.unpaid.act.body", { what: { text: instructionWhat(st, s, x, ins) }, day: { date: ins.at }, kind: { key: unpaidInstructionKind(x) === "amend" ? "amend" : "other" }, request: { text: requestName(s) } }); },
   // (paid, by the importer or the party the seller had the documents released to: the proceeds to the seller's account, less
   // the bank's charges unless the importer bears them; URC 522 Art. 16, 21)
   "proceeds.remit": (st, s) => { const x = setAtBank(st, s), last = x ? actsOf(x)?.at(-1) : undefined; if (!x) return undefined;
