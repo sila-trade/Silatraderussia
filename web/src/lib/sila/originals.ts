@@ -2,7 +2,7 @@
 import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { bankCalls, eucp } from "./bank";
 import { billOn, CARRIAGE_TYPES, docOn, ORIGINAL_CERTS, ORIGINALS_BILLS } from "./catalog";
-import { originalsHow } from "./engine";
+import { isReleased, originalsHow } from "./engine";
 import type { DocType, OriginalsSet, Shipment, State } from "./types";
 import { throughBanks } from "./types";
 
@@ -78,6 +78,9 @@ export function originalsOwed(st: Pick<State, "docs"> & Partial<Pick<State, "ban
 
 /** The originals `org` sends: another supplier its own certificates, anyone else the file's (the bills and the rest). */
 export const originalsFor = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, org: string) => originalsOwed(st, s, org);
+/** The originals `org` is still to send: those it owes (originalsFor), none once customs released the goods, what they
+ * were for being past. The act table, the card and the right to record sending read it. */
+export const originalsExpected = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, org: string) => (isReleased(s) ? undefined : originalsFor(st, s, org));
 /** Whether `org` still sends originals it holds: owed by it and not yet recorded sent (its link stays open for it, view.ts
  *  linkLive). */
 export const owesOriginals = (st: Pick<State, "docs"> & Partial<Pick<State, "bankSets">>, s: Shipment, org: string) =>

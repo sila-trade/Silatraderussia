@@ -10,7 +10,7 @@ import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
 import { eblReady } from "./kyb";
-import { certsToBank, originalsOwed } from "./originals";
+import { certsToBank, originalsExpected, originalsOwed } from "./originals";
 import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHolderOf, eblOnFile, eblParties, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
 import { isAdmin, isLicensed } from "./roles";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Person, Shipment, State, Verification } from "./types";
@@ -120,8 +120,8 @@ export const actsAsSeller = (st: St, s: Pick<Shipment, "exporter">, a: Actor) =>
 export const ownsBill = (s: Shipment, a: Actor) => billRow(s)?.owner === a.org;
 /** Issues an eBL in Sila: a shipping line, or a forwarder for its own house bill. */
 export const issuesEbl = (st: St, a: Actor) => kind(st, a) === "carrier" || st.orgs[a.org]?.profile === "forwarder";
-/** Records sending the originals: whoever holds them, by one of its own people. */
-export const canSendOriginals = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => originalsOwed(st, s, a.org)?.from === a.org && !!person(st, a);
+/** Records sending the originals: whoever holds them, by one of its own people, until customs releases the goods. */
+export const canSendOriginals = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => originalsExpected(st, s, a.org)?.from === a.org && !!person(st, a);
 /** Appoints a customs broker, for one file or for all: a trading company. */
 export const appointsBroker = (st: St, a: Actor) => kind(st, a) === "trading";
 /** Invites its customs broker by e-mail: an importer. */
