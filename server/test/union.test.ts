@@ -148,7 +148,8 @@ describe("goods of the Union through a country outside it (A8-05)", () => {
 });
 
 describe("goods made outside the Union, shipped from a member state (В-46, A8-06)", () => {
-  const released = (id: string, procedure: string) => send(id, "RELDECL", { number: "50508010/011026/0012345", date: "2026-09-28", issuedIn: "KZ", procedure });
+  let k = 0;
+  const released = (id: string, procedure: string) => send(id, "RELDECL", { number: `50508010/011026/00123${k++}`, date: "2026-09-28", issuedIn: "KZ", procedure });
 
   it("are goods of the Union, with no question asked: the ДТ of the country of dispatch is asked, and the заявление and the statistical form", () => {
     const id = open("DE", "KZ");
