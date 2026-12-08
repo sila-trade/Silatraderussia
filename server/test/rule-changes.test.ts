@@ -34,9 +34,9 @@ beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, sandbox: true, now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("a change to the document rules on running files", () => {
-  it("a new rule asks its document on files running, not on one whose declaration is approved", () => {
+  it("a new rule asks its document on files running, not on one whose declaration is filed", () => {
     const id = open(), done = open();
-    file(done).declaration.state = "approved";
+    file(done).declaration.state = "filed";
     COMMANDS.addRule(st, editor, sds("baseline"));
     expect(item(id, "SDS")).toMatchObject({ owner: "ningbo", state: "to_submit", addedBy: "rules" });
     expect(item(done, "SDS")).toBeUndefined();

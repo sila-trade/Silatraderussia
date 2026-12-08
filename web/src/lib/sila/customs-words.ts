@@ -1,7 +1,8 @@
 import { countOf, msg, renderBi, fragment, edged } from "./msg";
-import { type Bi, lowerFirst, noStop, ruOf, lowerFirstRu } from "../i18n";
+import { type Bi, listIn, lowerFirst, noStop, ruOf, lowerFirstRu } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
-import { declarationOf, declStage, isDeclared, landIn, progress, releaseOf } from "./engine";
+import { declarationOf, declStage, isDeclared, land, landIn, progress, releaseOf } from "./engine";
+import { landInRu } from "./countries";
 import { reviewRecordOf } from "./declared";
 import { HOME } from "./home";
 import type { Shipment, State } from "./types";
@@ -52,6 +53,9 @@ export function exportDeclWords(st: Pick<State, "orgs">, s: Shipment, asked?: { 
     : b(`Not on the file. The export declaration filed in ${landIn(where).en} states the goods and their value on leaving.`, `В досье отсутствует. В экспортной декларации, поданной в стране вывоза (${ruOf(landIn(where))}), указаны товары и их стоимость при вывозе.`);
 }
 
+/** The officer's request to the importer for the export declaration filed where the goods leave from (cc: that country). */
+export const exportAskWords = (cc: string): Bi => renderBi(msg("customs.exportCard.ask", { country: { text: b(land(cc).en, landInRu(ruOf(land(cc)))) } }));
+
 /** The customs pack's head (customs/pack/page.tsx): where the file stands in one line, and what the broker does next. */
 export function packWords(st: Pick<State, "orgs">, s: Shipment, { arrived, reviewed, open }: { arrived: boolean; reviewed: boolean; open: number }) {
   const d = declarationOf(s), broker = st.orgs[s.broker ?? ""]?.short ?? b("the broker", "таможенный представитель");
@@ -65,6 +69,13 @@ export function packWords(st: Pick<State, "orgs">, s: Shipment, { arrived, revie
     preparing: open ? renderBi(msg("desk.preparing", { broker: { text: broker }, n: { n: open } })) : renderBi(msg("customs.packWords.4", { broker: { text: broker } })),
     files: fragment(msg("customs.packWords.5", { broker: { text: broker } })),
   };
+}
+/** How the review reads on the file's card: when it was made, or that what it covered has changed since. */
+export const reviewedAsWords = (r: { late?: true; changed?: unknown }): Bi => renderBi(msg(r.changed ? "customs.reviewedAs.changed" : r.late ? "customs.reviewedAs.after" : "customs.reviewedAs.before"));
+/** What of the file customs' review covered has changed, as a list ("the country of origin and the value"). */
+export function reviewChangedWords(keys: string[]): Bi {
+  const said = (k: string) => renderBi(msg(({ origin: "customs.reviewKey.origin", terms: "customs.reviewKey.terms", codes: "customs.reviewKey.codes", value: "customs.reviewKey.value", parties: "customs.reviewKey.parties", documents: "customs.reviewKey.documents" } as const)[k as "origin"]));
+  return b(listIn(keys.map((k) => said(k).en), "en"), listIn(keys.map((k) => ruOf(said(k))), "ru"));
 }
 /**
  * Customs' pre-arrival review as its record reads (PP-01, filing.ts reviewRecord): its number, what it covered, what it

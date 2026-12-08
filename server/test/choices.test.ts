@@ -85,6 +85,10 @@ describe("how the goods travel, after opening", () => {
     const bl = item(id, "BL")!;
     FORM.submitDocument(st, as(bl.owner), id, bl.key, pdf("cpbl"), "link", undefined, { number: "CP-1", date: "2026-09-30", vessel: "MV Baltic Harvest", voyage: "12", consignee: "gorizont", grossKg: 24_800_000 });
     expect(refusal(() => COMMANDS.setCarriage(st, imp, id, { bulk: false }))).toBe("transport_in");
+    // (only the port may change once it is in, by the importer, until the goods arrive: the carrier diverts the consignment; A1-08)
+    expect(refusal(() => COMMANDS.setCarriage(st, sup, id, { post: "novorossiysk" }))).toBe("not_yours");
+    COMMANDS.setCarriage(st, imp, id, { post: "novorossiysk" });
+    expect(file(id).post).toBe("novorossiysk");
   });
 
   it("one multimodal bill: the forwarder that issues the transport document says so from its link", () => {

@@ -83,7 +83,7 @@ export function briefOf(st: State, files: Shipment[], now: number): BriefFigures
   const count = (x: Stage) => files.filter((s) => stage(s) === x).length;
   return {
     files: files.length,
-    reviewed: files.filter((s) => customsReview(s)).length,
+    reviewed: files.filter((s) => !!customsReview(s) && !customsReview(s)!.late).length,
     noticeDays: Math.round(notice.reduce((a, x) => a + x, 0) / Math.max(1, notice.length)),
     problems, caught: Object.values(problems).reduce((a, n) => a + n, 0),
     signals,

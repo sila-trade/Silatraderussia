@@ -797,6 +797,8 @@ export type Declaration = {
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */
   examination?: { result: "matches" | "differs"; note?: string; on: string; by: string; org: string; at: string };
+  /** amendments to its particulars the broker recorded, by the number the customs system gave each (КДТ, ТК ЕАЭС ст. 112) */
+  amendments?: { ref: string; note?: string; on: string; by: string; org: string; at: string }[];
   /**
    * Customs released the goods, as the customs system shows it: marked on Sila by the importer or its broker (or an officer),
    * with the day and the customs system's reference where the one marking it has it — the broker reads it in the customs system, the
@@ -867,9 +869,11 @@ export type CustomsSide = {
   /** The importer said no: as it opened the file with its broker named, or since. An appointment it signs for the file
    * asks again, unticked. */
   declined?: boolean;
-  /** customs' pre-arrival review, as a record (filing.ts reviewRecord): its number, the documents and checks it covered,
-   * customs' questions open at the time (its remarks); a mark recorded before PP-01 has who and when only */
-  reviewed?: { by: string; at: string; no?: string; docs?: string[]; checks?: number; remarks?: number };
+  /** customs' review, a mark for its own officers (the importer and the others never read it), as a record (filing.ts
+   * reviewRecord): its number, the documents and checks it covered, customs' questions open at the time (its remarks); a
+   * mark recorded before PP-01 has who and when only. `late`: made after the goods arrived, before their release; `as`: the
+   * particulars it covered (declared.ts reviewedAs); `changed`: which of them changed since, when they first did */
+  reviewed?: { by: string; at: string; no?: string; docs?: string[]; checks?: number; remarks?: number; late?: true; as?: Record<string, string>; changed?: { at: string; keys: string[] } };
   questions: Question[];
   notes: { by: string; at: string; text: Bi }[];
   views: { by: string; at: string }[];
@@ -896,12 +900,12 @@ export type AgencyPath = (typeof AGENCY_PATHS)[number];
 /**
  * `audience`: a step between the parties to the sale and their banks ("banks"; "release" also the agent that delivers
  * on it; "applicant" only the importer and the bank it applies to for its credit), which nobody else sees; "gov": a step on
- * customs' or an agency's side (and the declaration), seen by the importer, its broker, customs and the agencies only; `docType`: the kind of document the step was on (whoever doesn't see that kind
+ * customs' or an agency's side (and the declaration), seen by the importer, its broker, customs and the agencies only; "customs": a step for customs' own officers alone (its review mark); `docType`: the kind of document the step was on (whoever doesn't see that kind
  * doesn't see the step); `prev`: in a reader's view, the fingerprint of the step before when that step isn't shown to
  * it, so the history still checks; `withheld`: a step shown without its words (views made before steps were left out).
  */
 /** `by`: the company that took the step (`actor` is how it reads: the person, or the company) */
-export type LedgerEvent = { seq: number; at: string; action: Bi; actor: Bi; by?: string; hash: string; anchored: boolean; audience?: "banks" | "release" | "applicant" | "gov"; withheld?: true; docType?: DocType; prev?: string };
+export type LedgerEvent = { seq: number; at: string; action: Bi; actor: Bi; by?: string; hash: string; anchored: boolean; audience?: "banks" | "release" | "applicant" | "gov" | "customs"; withheld?: true; docType?: DocType; prev?: string };
 
 export type Request = {
   id: string;
@@ -991,6 +995,8 @@ export type Shipment = {
   /** the broker whose appointment ended while the file was in its hands or waited for it, and when (actions.ts brokerOff):
    * the file says so until another takes it (file-words.ts brokerLineWords) */
   brokerLeft?: { org: string; at: string };
+  /** the broker was reminded, once, to notify customs that goods arrived under a declaration filed before them (procedure.ts preliminaryLapse) */
+  placementTold?: string;
   /** when the importer, its appointment for this shipment signed, asked its broker to take the shipment on */
   brokerAskedAt?: string;
   /** the last brokerage asked that declined the shipment, with its reason: said on the file until another broker has it */

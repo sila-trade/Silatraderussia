@@ -3,13 +3,13 @@ import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { docAs, POSTS, termsWords } from "./catalog";
 import { fmtDate, relDays } from "../format";
 import { deciders, decisionOf, forAgency, outcomeName, pathName, regimeOf } from "./agency";
-import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
+import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportAskWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewChangedWords, reviewedAsWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
 import { testsOwed } from "./conformity";
 import { afterFilingOn } from "./env";
 import { govChecks } from "./filing";
 import { CHECK, customsQuestions, customsReview, customsSide, declarationOf, declStage, docOf, exportGaps, fromFiling, gateOf, hasArrived, isDeclared, isOpen, land, noticeDays, originClaim, originWaitWords, progress, reachedCustomsAt, releaseOf, statesOrigin } from "./engine";
 import { govName } from "./law";
-import { type Actor, atCustoms, canUndoReview } from "./policy";
+import { type Actor, atCustoms, canMarkReviewed, canUndoReview } from "./policy";
 import { attentionOf, dutyAtStake, signalsOf, valueReview } from "./signals";
 import type { DocType, Shipment, State, Me } from "./types";
 import { fromQuestion, questionOpen, rowQuestion } from "./rows";
@@ -101,11 +101,10 @@ export function exportCard(st: State, s: Shipment, ws?: string) {
   const asked = customsQuestions(s).find((q) => q.type === "EXPORTDECL" && questionOpen(q));
   // customs asks the importer's side, which passes the request to the supplier who filed it
   const passed = !!asked && s.checklist.some((i) => rowQuestion(i) === asked.id && i.owner === s.exporter);
-  const where = land(s.origin.from ?? s.origin.country);
-  return {
+    return {
     data: { gaps: g },
     sub: g ? undefined : exportDeclWords(st, s, asked, passed),
-    ask: ws === "customs" && !asked && atCustoms(s) && !g ? b(`Please send the export declaration filed in ${where.en} for these goods, with its reference.`, `Пожалуйста, пришлите экспортную декларацию на эти товары, поданную в ${ruOf(where)}, с ее номером.`) : undefined,
+    ask: ws === "customs" && !asked && atCustoms(s) && !g ? exportAskWords(s.origin.from ?? s.origin.country) : undefined,
     badge: g && check ? { tone: check.state === "pass" ? "ok" as const : "bad" as const, words: check.state === "pass" ? b("Matches the invoice", "Совпадает с инвойсом") : b("Differs from the invoice", "Отличается от инвойса") } : undefined,
     lines: g ? g.groups.map((x) => { const under = g.values.includes(x) || g.qty.includes(x); return { data: { x }, under, stake: under && x.stake > 0 ? lineAtStakeWords(x.stake) : undefined }; }) : [],
   };
@@ -129,7 +128,8 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
   // without the licence that sent it to be signed shows on its own line)
   if (d.preparedAt && !(declared && d.preparedBy === d.approvedBy)) rows.push({ label: b("Prepared", "Подготовлена"), value: byOn(person(d.preparedBy), d.preparedAt) });
   // (a review done is one line, who and when; none recorded says nothing: the officer reading this is the review)
-  if (r && (arrived || declared || d.preparedAt)) rows.push({ label: b("Reviewed before arrival", "Проверено до прибытия"), value: byOn(person(r.by), r.at) });
+  if (r && (arrived || declared || d.preparedAt || r.changed)) rows.push({ label: reviewedAsWords(r), value: byOn(person(r.by), r.at) });
+  if (r?.changed) rows.push({ label: renderBi(msg("customs.reviewChangedRow")), value: reviewChangedWords(r.changed.keys) });
   // (the review as a record: its number, what it covered, what it found, PP-01)
   const rec = reviewRecordWords(s);
   if (rec) rows.push({ label: b("Review record", "Запись о проверке"), value: b(rec.no, rec.no) }, { label: b("Covered", "Объем"), value: rec.scope }, { label: b("Result", "Результат"), value: rec.result });
@@ -137,7 +137,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
     recordNote: rec?.note,
     title: pw.title, before: !declared && !arrived,
     sub: r && !arrived && !declared && !d.preparedAt ? byOn(person(r.by), r.at) : undefined,
-    canReview: !r && !arrived && !declared, canUndo: !!r && canUndoReview(s, a),
+    canReview: canMarkReviewed(st, a, s), canUndo: !!r && canUndoReview(s, a),
     preparing: declStage(s) === "not_ready" ? pw.preparing : undefined,
     rows,
     // what the authorised signatory signed it past: what to weigh against the declaration in the customs system

@@ -53,7 +53,7 @@ describe("taking back a review mark", () => {
     expect(w.note.ru).toMatch(/О выпуске таможня решает в своей системе/);
   });
 
-  it("a new version of a document customs sees lifts it, and the post hears what changed (QA WL-12)", () => {
+  it("a new version of a document customs sees leaves the mark as made before the change, and the post alone hears it (QA WL-12, В-33)", () => {
     COMMANDS.markReviewed(st, officer, FILE);
     clock += 300_000;
     const inv = file().checklist.find((i) => i.type === "INV")!, d = st.docs[inv.doc!];
@@ -67,9 +67,9 @@ describe("taking back a review mark", () => {
       const imp = { org: file().importer, person: Object.values(st.people).find((p) => p.org === file().importer && !p.left)!.id };
       COMMANDS.releaseDocuments(st, imp, FILE, ["fts"], [v2]);
     }
-    expect(file().customs.reviewed).toBeUndefined();
-    expect(file().events.at(-1)!.action.ru).toMatch(/^Отметка таможни о проверке до прибытия снята: поступила новая версия — /);
-    expect(st.notices.find((n) => n.org === "fts")).toMatchObject({ title: { ru: `Изменено после проверки до прибытия · ${FILE}` }, post: file().post });
+    expect(file().customs.reviewed?.changed?.keys).toEqual(["documents"]);
+    expect(file().events.at(-1)!.action.ru).toMatch(/^Отметка таможни о проверке относится к досье до изменений: новая версия документа/);
+    expect(st.notices.find((n) => n.org === "fts")).toMatchObject({ title: { ru: `Изменено после проверки · ${FILE}` }, post: file().post });
   });
 
   it("not the next day in Russia", () => {

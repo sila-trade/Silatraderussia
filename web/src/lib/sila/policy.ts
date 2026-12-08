@@ -5,12 +5,12 @@ import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf
 import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
-import { amendmentsWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
+import { amendmentsWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
 import { eblReady } from "./kyb";
-import { certsToBank, originalsOwed } from "./originals";
+import { certsToBank, originalsExpected, originalsOwed } from "./originals";
 import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHolderOf, eblOnFile, eblParties, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
 import { isAdmin, isLicensed } from "./roles";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Person, Shipment, State, Verification } from "./types";
@@ -120,8 +120,8 @@ export const actsAsSeller = (st: St, s: Pick<Shipment, "exporter">, a: Actor) =>
 export const ownsBill = (s: Shipment, a: Actor) => billRow(s)?.owner === a.org;
 /** Issues an eBL in Sila: a shipping line, or a forwarder for its own house bill. */
 export const issuesEbl = (st: St, a: Actor) => kind(st, a) === "carrier" || st.orgs[a.org]?.profile === "forwarder";
-/** Records sending the originals: whoever holds them, by one of its own people. */
-export const canSendOriginals = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => originalsOwed(st, s, a.org)?.from === a.org && !!person(st, a);
+/** Records sending the originals: whoever holds them, by one of its own people, until customs releases the goods. */
+export const canSendOriginals = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => originalsExpected(st, s, a.org)?.from === a.org && !!person(st, a);
 /** Appoints a customs broker, for one file or for all: a trading company. */
 export const appointsBroker = (st: St, a: Actor) => kind(st, a) === "trading";
 /** Invites its customs broker by e-mail: an importer. */
@@ -180,6 +180,12 @@ export const canSendDoc = (st: St, s: Shipment, a: Actor, doc: string) => seesDo
 export const canNameBroker = (s: Shipment, a: Actor) => clearanceOpen(s) && clearanceParty(s) === a.org;
 /** The buyer's side of the file: the importer and its broker. */
 export const onImporterSide = (s: Shipment, org: string) => org === s.importer || org === s.broker;
+/**
+ * Customs marks the file reviewed (an internal mark for its own officers, changing no step, term or status of anyone
+ * else's): while the file is at its desk and the goods aren't released, before or after they arrive; once, until what
+ * it covered changes. The button reads it as the command does.
+ */
+export const canMarkReviewed = (st: St, a: Actor, s: Shipment) => customsSees(st, a, s) && !isCancelled(s) && !reviewStands(s) && !isReleased(s);
 /** The officer who marked a file reviewed before arrival takes the mark back, the same day in Russia (a slip; the owner, 1 November). */
 export const canUndoReview = (s: Shipment, a: Actor) =>
   !!customsReview(s) && customsReview(s)!.by === a.person && !isCancelled(s) && homeDay(customsReview(s)!.at) === homeDay(new Date(clock()).toISOString())
@@ -439,6 +445,9 @@ export const canNameForwarder = (s: Shipment, a: Actor) => isLive(s) && a.org ==
  */
 export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a)
   && (amends(st, s, a) || (a.org === s.exporter && sellerCarries(s.incoterm)) || (a.org !== s.exporter && (a.org === s.line || s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && i.owner === a.org && !docIn(i)))));
+/** Re-forwards goods whose transport document is in to another post: the importer's side, until the goods arrive (СМГС ст. 25;
+ * a sea consignment diverted to another port through the carrier). */
+export const canRedirect = (st: Pick<State, "mandates">, s: Shipment, a: Actor) => amends(st, s, a) && !hasArrived(s);
 /**
  * Whoever holds a paper bill's originals, no bank holding title through them, has it released by telex at origin in
  * place of sending them: by sea, while they are still with it.

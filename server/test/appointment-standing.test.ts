@@ -172,6 +172,18 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(file(b).events.some((e) => /signed and hadn't recorded filed is withdrawn/.test(e.action.en))).toBe(true);
   });
 
+  it("a file given to another broker doesn't carry the first broker's draft declaration (A7-02)", () => {
+    const id = COMMANDS.createShipment(st, yugstroy, { ...FILE, broker: "tpartner" }) as string;
+    COMMANDS.appointBroker(st, yugstroy, "tpartner", true, id);
+    COMMANDS.acceptShipment(st, broker, id);
+    Object.assign(file(id).declaration, { state: "draft", preparedBy: broker.person, preparedAt: AT });
+    COMMANDS.correctDetails(st, yugstroy, id, { broker: "deklarant" });
+    COMMANDS.acceptShipment(st, { org: "deklarant", person: "p-belov" }, id);
+    expect(file(id).broker).toBe("deklarant");
+    expect(file(id).declaration).toMatchObject({ state: "not_ready" });
+    expect(file(id).declaration.preparedBy).toBeUndefined();
+  });
+
   it("a brokerage ends its appointment while a file waits for its answer: the file waits for another, and the importer is told (manual run E2)", () => {
     const a = COMMANDS.createShipment(st, imp, { ...FILE, broker: "tpartner" }) as string;
     expect(file(a).awaitingBroker).toBe("tpartner");

@@ -173,6 +173,7 @@ describe("a finished file's documents and goods (D201 to D203)", () => {
   const gorizont = () => actor("gorizont");
   it("a declared file's documents say nothing of being sent on; a live file's still do (D201)", () => {
     const done = file("SF-26-0377"), live = file("SF-26-0412");
+    done.declaration.state = "filed"; // (closed once filed: a signed one is still open, A1-02)
     expect(done.checklist.filter((i) => i.doc).map((i) => checklistRowWords(st, done, i, gorizont()).seenBy)).toEqual(done.checklist.filter((i) => i.doc).map(() => undefined));
     expect(live.checklist.filter((i) => i.doc && i.state !== "to_submit").some((i) => !!checklistRowWords(st, live, i, gorizont()).seenBy)).toBe(true);
   });
@@ -218,8 +219,9 @@ describe("a list of owed documents with one customs asked for (D256, R19 on Test
       return planFor(s, me, Date.parse(AT), words as never).body ?? "";
     };
     const en = body("en");
-    expect(en).toMatch(/export declaration \(asked by [^)]+\)/);
-    expect(en).not.toMatch(/asked by [^.()]* and /);
+    // (customs sets no due day of its own: the row reads "asked by customs, with no due date yet", A4-02)
+    expect(en).toMatch(/export declaration(,| \()\s?asked by [^),.]+/);
+    expect(en).not.toMatch(/asked by [^.,()]* and /);
     // the supplier sends it: the importer's step is to send it to customs, which answers the request (D258), not a
     // question to answer in words
     FORM.submitDocument(st, supplier, id, asked.key, { name: "ed.pdf", size: 1000, sha256: "e".repeat(64) }, "link", undefined, { number: "ED-1", date: AT });

@@ -1,5 +1,5 @@
 import { homeDay } from "../format";
-import { closedOn } from "./home";
+import { nextWorkingDay } from "./home";
 import { clock } from "./env";
 import type { Declaration, DeclState, DocType, Shipment } from "./types";
 
@@ -53,8 +53,7 @@ export function declarationDueBy(s: Pick<Shipment, "declaration">): string | und
   const r = s.declaration.release;
   if (!r?.early) return undefined;
   const [y, m] = homeDay(r.on).split("-").map(Number), t = new Date(Date.UTC(m === 12 ? y + 1 : y, m === 12 ? 0 : m, 10));
-  while (closedOn(t.toISOString().slice(0, 10))) t.setUTCDate(t.getUTCDate() + 1);
-  return t.toISOString().slice(0, 10);
+  return nextWorkingDay(t.toISOString().slice(0, 10));
 }
 /** What each consignment's declaration records on its own (QA CF-07); the rest (what customs decided on the goods, the
  * filing package) is the file's. */
@@ -111,6 +110,22 @@ export const customsDeclined = (s: Pick<Shipment, "customs">) => !!s.customs?.de
 export const sharesOnAccept = (s: Pick<Shipment, "customs">) => !!s.customs?.shareOnAccept;
 export const reachedCustomsAt = (s: Pick<Shipment, "customs">) => s.customs?.reachedAt;
 export const customsReview = (s: Pick<Shipment, "customs">) => s.customs?.reviewed;
+/** What customs' review covers, as the file states it (ТК ЕАЭС ст. 108 п. 1): the goods' origin, the delivery terms, the
+ * codes, the value, and the parties (supplier, forwarder, broker). */
+export const reviewedAs = (s: Pick<Shipment, "origin" | "incoterm" | "lines" | "exporter" | "importer" | "forwarder" | "broker">): Record<string, string> => ({
+  origin: `${s.origin.country}|${s.origin.from ?? ""}`, terms: s.incoterm, codes: s.lines.map((l) => l.hs).join(","), value: s.lines.map((l) => l.value).join(","),
+  parties: [s.importer, s.exporter, s.forwarder ?? "", s.broker ?? ""].join("|"),
+});
+/** What of the particulars it covered has changed since customs reviewed the file, not said yet (`extra`: what the caller
+ * knows changed, a new version of a document); none where the review has no record of them. */
+export const reviewStale = (s: Pick<Shipment, "customs" | "origin" | "incoterm" | "lines" | "exporter" | "importer" | "forwarder" | "broker">, extra: string[] = []): string[] => {
+  const r = s.customs?.reviewed;
+  if (!r) return [];
+  const now = reviewedAs(s), keys = [...Object.keys(now).filter((k) => !!r.as && now[k] !== r.as[k]), ...extra];
+  return [...new Set(keys)].filter((k) => !r.changed?.keys.includes(k));
+};
+/** Customs' review stands: made, and none of what it covered has changed since. */
+export const reviewStands = (s: Pick<Shipment, "customs">) => !!s.customs?.reviewed && !s.customs.reviewed.changed;
 /** Customs' review as its record (PP-01, filing.ts reviewRecord): its number, how many documents and checks it covered,
  * customs' questions open then; none for a mark recorded before it had a number. */
 export const reviewRecordOf = (s: Pick<Shipment, "customs">) => {

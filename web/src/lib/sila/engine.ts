@@ -4,7 +4,7 @@ import { countOf, counted, fragment, msg, renderBi } from "./msg";
 /** "batch" or "batches" before their numbers, in both languages */
 const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi, Lang } from "../i18n";
-import { HOME } from "./home";
+import { HOME, nextWorkingDay } from "./home";
 import { modeTerms } from "./mode-words";
 import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
@@ -71,13 +71,13 @@ export function owedFrom(it: ChecklistItem, at: string) {
 /**
  * The last day goods can wait in temporary storage: four months from the day after the customs office registered the
  * documents they were placed on storage with (ТК ЕАЭС ст. 101 п. 1), which, a term in months, ends on the same date of
- * the fourth month after, or the last day of a month without it (ст. 4 п. 3, 5). The declaration is filed before it ends
- * (ст. 110 п. 1). Not carried to the next working day (ст. 4 п. 6): that needs the working-day calendar, which isn't kept.
+ * the fourth month after, or the last day of a month without it (ст. 4 п. 3, 5), carried to the next working day where
+ * that is a day off (ст. 4 п. 6). The declaration is filed before it ends (ст. 110 п. 1).
  */
 export function storageEnds(storedOn: string): string {
   const [y, m, d] = homeDay(storedOn).split("-").map(Number);
   const last = new Date(Date.UTC(y, m - 1 + 5, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m - 1 + 4, Math.min(d, last))).toISOString();
+  return `${nextWorkingDay(new Date(Date.UTC(y, m - 1 + 4, Math.min(d, last))).toISOString().slice(0, 10))}T00:00:00.000Z`;
 }
 function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil"> & Partial<Pick<Shipment, "storedOn">>): string | undefined {
   if (m === "before_shipping") return s.etd;
@@ -148,7 +148,7 @@ export const releasedAbroad = (st: Pick<State, "docs">, s: Shipment): boolean | 
   const p = docOf(st, s, "RELDECL")?.procedure?.replace(/\D/g, "");
   return p ? p.startsWith("40") : undefined;
 };
-export { declarationDueBy, declarationOwed, releasedEarly, chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf } from "./declared";
+export { declarationDueBy, declarationOwed, releasedEarly, chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf, reviewStale, reviewStands } from "./declared";
 export { orderOf } from "./stage";
 
 /** A rule about the goods: it reads the tariff once the codes are known, the type of goods until then. */
@@ -239,8 +239,10 @@ export function ownerOf(owner: Rule["owner"], s: Pick<Shipment, "importer" | "ex
   return s.broker ?? s.importer;
 }
 
-/** Finished: declared (or cancelled). A finished file is closed and archived: kept as it is, with nothing more added to it. */
-export const isClosed = (s: Pick<Shipment, "declaration" | "cancelled">) => !!s.cancelled || isDeclared(s);
+/** Finished: filed (or cancelled). A finished file is closed and archived: kept as it is, with nothing more added to it.
+ * A declaration approved and not filed keeps it open: the broker may take the signature back, and a corrected document
+ * comes in (ТК ЕАЭС ст. 112, 113); the file is done once its goods are released (isDone). */
+export const isClosed = (s: Pick<Shipment, "declaration" | "cancelled"> & Partial<Pick<Shipment, "origin" | "lines" | "checklist">>) => !!s.cancelled || isReleased(s) || (isDeclared(s) && s.declaration.state !== "approved");
 /** Released by customs: marked so on the file by the importer or its broker (the owner, 1 November), or recorded with the
  * customs system's release reference; a file from before those kept it as its declaration's state. */
 export const isReleased = (s: Pick<Shipment, "declaration">) => !!s.declaration.release || s.declaration.state === "released";
@@ -906,6 +908,9 @@ export const statesOrigin = (d?: Pick<Doc, "lines">) => !(d?.lines ?? []).some((
  * own copy: it asks again where it wouldn't get the file's).
  */
 export const isAsk = (i: Pick<ChecklistItem, "addedBy" | "question">) => i.addedBy === "asked" && !i.question;
+/** A row customs or an agency asked for before the declaration (askDocuments): its question to the importer's side, answered to
+ * it, never one of the documents the declaration is made from (ТК ЕАЭС ст. 108, 325). */
+export const askedByOrgan = (i: Pick<ChecklistItem, "addedBy" | "question">) => i.addedBy === "customs" && !!i.question;
 /** Whether `org` takes part in this ask: it asked, it was asked, or one of them shared it with `org` (shareAsk). */
 export const inAsk = (i: Pick<ChecklistItem, "addedBy" | "question" | "asker" | "owner" | "sharedWith">, org: string) =>
   !isAsk(i) || i.asker === org || i.owner === org || !!i.sharedWith?.includes(org);
@@ -1231,7 +1236,7 @@ export function stage(s: Shipment): Stage {
   if (s.checklist.some((i) => i.held) || s.openElsewhere) return "collecting";
   // ready to declare: everything the declaration is made from (an agency's release follows the declaration; what the
   // importer's bank asked it for is between the two of them)
-  if (s.checklist.every((i) => i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i))) return "ready";
+  if (s.checklist.every((i) => i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i) || askedByOrgan(i))) return "ready";
   return "collecting";
 }
 
@@ -1244,7 +1249,7 @@ export function preparable(s: Shipment): boolean {
   const k = stage(s);
   if (k === "ready") return true;
   if (k !== "collecting" || s.openElsewhere || s.checklist.some((i) => i.held && i.type !== "DO")) return false;
-  return s.checklist.every((i) => i.type === "DO" || i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i));
+  return s.checklist.every((i) => i.type === "DO" || i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i) || askedByOrgan(i));
 }
 
 // ------------------------------------------------------------------ checks (07 §5.3)
