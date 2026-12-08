@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { agencyChecks, PLAN_RULES, suggestPath } from "@core/agency";
 import { originGroup, RULES } from "@core/catalog";
+import { DTS1_LAW } from "@core/broker-ui";
 import { CHECK_LAW } from "@core/check-law";
 import { LIBRARY } from "@core/library";
 import { GROUPS } from "@core/conformity";
@@ -47,7 +48,7 @@ function cites(x: unknown, out: Cite[] = [], seen = new Set<unknown>()): Cite[] 
 describe("the corpus", () => {
   const st = seed();
   const all = [
-    ...cites(REQUIREMENTS), ...cites(PLAN_RULES), ...cites(GROUPS), ...cites(CHECK_LAW),
+    ...cites(REQUIREMENTS), ...cites(PLAN_RULES), ...cites(GROUPS), ...cites(CHECK_LAW), ...cites(DTS1_LAW),
     // and what the rules say on the example files
     ...st.shipments.flatMap((s) => [st.orgs.rsn, st.orgs.rpn].filter(Boolean).flatMap((o) => cites([suggestPath(st, s, o), agencyChecks(st, s, o)]))),
     ...st.shipments.flatMap((s) => cites(originClaim(st, s))),
@@ -325,6 +326,8 @@ describe("the corpus's texts", () => {
     const title = INSTRUMENT["ru-pp-778-2014"].title.ru ?? "";
     expect(heading.source.title!.split(/,\s|\sи\s/).filter((seg) => !title.includes(seg.replace(/^от\s/, "от ").trim()))).toEqual([]);
     for (const id of ["eec-board-83-2018", "eec-board-137-2024", "eec-board-11-2023"]) expect(INSTRUMENT[id], id).toBeTruthy();
+    // (the DVD-1 sheet's subtitle cites the decision it shares the carriage and the insurance by)
+    expect(DTS1_LAW.map((c) => c.law)).toEqual(["eec-board-83-2018"]);
     expect(INSTRUMENT["eec-board-83-2018"].note?.ru).toContain("№ 137");
   });
 });

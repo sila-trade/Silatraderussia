@@ -1,9 +1,13 @@
 import type { Bi } from "../i18n";
+import { cite } from "./law";
 
 // The fixed words of page.tsx, said here once: the screen holds none of its own (the owner's
 // consolidation plan, step 2).
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
+
+/** The decision the DVD-1 sheet shares the carriage and the insurance by (EEC Board Decision 83/2018, point 1): cited beside its subtitle. */
+export const DTS1_LAW = cite("eec-board-83-2018");
 
 export const DECLARATION_UI = {
   afterTheFiling: b("After the filing", "После подачи"),
