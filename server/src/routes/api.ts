@@ -23,6 +23,7 @@ import { liveLink, seatOpens, sendError, sessionOf, who, type Who } from "../htt
 import { admissible } from "../lib/scan";
 import { PAGES_PIXELS, pngPixels } from "../lib/image";
 import { addPages, splitPdf } from "../pdf/kit";
+import { isWorkbook } from "../lib/workbook";
 import type { Bus } from "../http/bus";
 import { CHANGED_MAX, changeOf, refreshFor } from "../http/refresh";
 import { KeptReads } from "../http/kept";
@@ -521,6 +522,21 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     body.on("end", free); body.on("close", free); body.on("error", free);
     reply.header("content-type", meta.rows[0].mime).header("content-length", String(meta.rows[0].size)).header("cache-control", "private, no-store").header("x-content-type-options", "nosniff").header("content-disposition", "inline");
     return reply.send(body);
+  });
+
+  // an Excel workbook's print form (В-43): a PDF Sila draws from its cells for the document's page, to whoever sees the
+  // workbook; drawn when asked, never kept (the workbook is the document)
+  route("GET", "/api/blobs/:sha/print", async (req, reply) => {
+    const w = await who(pool, config, req);
+    const sha = (req.params as { sha: string }).sha;
+    if (!/^[0-9a-f]{64}$/.test(sha)) throw new HttpError(404, "not_found");
+    if (!(await seesBlob(pool, w.viewer as Viewer, sha, uploader(w)))) throw new HttpError(404, "not_found");
+    if (!(await hit(pool, LIMITS.download(uploader(w))))) throw new HttpError(429, "too_many_attempts");
+    const meta = await pool.query<{ mime: string }>("select mime from blobs where sha256 = $1", [sha]);
+    if (!meta.rows[0] || !isWorkbook(meta.rows[0].mime)) throw new HttpError(404, "not_found");
+    const made = await pdfs.make({ kind: "sheet", sha }, (h) => readBlob(pool, h), config.PUBLIC_URL);
+    reply.header("content-type", "application/pdf").header("cache-control", "private, no-store").header("x-content-type-options", "nosniff").header("content-disposition", "inline");
+    return reply.send(Buffer.from(made.bytes));
   });
 
   // a bank document set as one PDF, made by Sila from the documents' own files (server/src/pdf/bank-set.ts). Whoever

@@ -7,6 +7,7 @@ import { PDFDocument, PDFName, PDFString } from "pdf-lib";
 import { activePdf, admissible, clamScan, pdfObjects, pdfUnopened } from "../src/lib/scan";
 import { onePage } from "./one-page";
 import { XLSX_MIME } from "../src/lib/xlsx";
+import { XLS_MIME } from "../src/lib/xls";
 import { workbook } from "./xlsx-fixture";
 
 // What an upload may carry: a PDF that only shows pages passes; one that runs JavaScript, launches a program or carries
@@ -207,8 +208,16 @@ describe("a file of a kind Sila doesn't take", () => {
     expect(await code(Buffer.from("Rar!\x1a\x07\x01\x00", "latin1"))).toBe("archive_file");
     expect(await code(Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic", "latin1"), Buffer.alloc(16)]))).toBe("heic_file");
     expect(await code(Buffer.from("plain text"))).toBe("unsupported_file");
-    // (В-43: an Excel workbook is taken, .xlsx; one with macros, .xlsm, is refused with its own words, as one carrying objects or links to other files; the old .xls stays refused)
+    // (В-43: an Excel workbook is taken, .xlsx and the old .xls; one with macros, .xlsm or an .xls with a VBA project, is refused with its own words, as one carrying objects or links to other files; an .xls Sila can't read, Excel 5's or under a password, is refused with what to do)
     expect(await admissible(workbook([["Invoice no.", "X-1"]]), undefined, true)).toMatchObject({ ok: true, mime: XLSX_MIME });
+    const xls = readFileSync(path.join(import.meta.dirname, "fixtures/xls/pl.xls"));
+    expect(await admissible(xls, undefined, true)).toMatchObject({ ok: true, mime: XLS_MIME });
+    // (its summary's stream renamed as a VBA project's; its first record's version made Excel 5's)
+    const named = (name: string) => { const b = Buffer.from(xls), at = b.indexOf(Buffer.from("\x05SummaryInformation", "utf16le")); b.fill(0, at, at + 64); b.write(name, at, "utf16le"); b.writeUInt16LE((name.length + 1) * 2, at + 64); return b; };
+    const excel5 = Buffer.from(xls); excel5.writeUInt16LE(0x0500, excel5.indexOf(Buffer.from([0x09, 0x08, 0x10, 0x00])) + 4);
+    expect(await admissible(named("_VBA_PROJECT_CUR"), undefined, true)).toMatchObject({ ok: false, code: "macro_file" });
+    expect(await admissible(excel5, undefined, true)).toMatchObject({ ok: false, code: "spreadsheet_file" });
+    expect(await code(xls)).toBe("spreadsheet_file");
     // (not where a carrier sends an eBL: a PDF or an image)
     expect(await code(workbook([["Invoice no.", "X-1"]]))).toBe("spreadsheet_file");
     expect(await code(workbook([["Invoice no.", "X-1"]], { macros: true }))).toBe("macro_file");

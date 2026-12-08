@@ -1,8 +1,9 @@
 // Files are what their first bytes say, never what a name or a sender claims.
 
 import { workbookKind, XLSX_MIME } from "./xlsx";
+import { XLS_MIME, xlsKind } from "./xls";
 
-/** What an upload may be, by its first bytes: PDF, PNG, JPEG, TIFF, WebP, an Excel workbook (.xlsx, without macros). */
+/** What an upload may be, by its first bytes: PDF, PNG, JPEG, TIFF, WebP, an Excel workbook (.xlsx or .xls, without macros). */
 export function sniff(b: Buffer): string | null {
   if (b.subarray(0, 5).toString("latin1") === "%PDF-") return "application/pdf";
   if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
@@ -10,6 +11,7 @@ export function sniff(b: Buffer): string | null {
   if ((b[0] === 0x49 && b[1] === 0x49 && b[2] === 0x2a && b[3] === 0) || (b[0] === 0x4d && b[1] === 0x4d && b[2] === 0 && b[3] === 0x2a)) return "image/tiff";
   if (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
   if (b[0] === 0x50 && b[1] === 0x4b && workbookKind(b) === "xlsx") return XLSX_MIME;
+  if (b[0] === 0xd0 && b[1] === 0xcf && xlsKind(b) === "xls") return XLS_MIME;
   return null;
 }
 
@@ -34,8 +36,10 @@ export function otherKind(b: Buffer): "spreadsheet" | "macro" | "word" | "archiv
   // (an Office file of the 1997-2003 format names its main part in the directory, in UTF-16)
   const ole = b.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
   if (xmlStart(b)) return "xml";
-  // (an Excel workbook that carries macros, .xlsm, or is binary, .xlsb: not the workbook Sila takes; any other of the old .xls)
+  // (an Excel workbook that carries macros, .xlsm or an .xls with a VBA project or macro sheets, or is binary, .xlsb: not
+  // the workbook Sila takes; an .xls it can't read, Excel 5/95's or one under a password)
   if (zip && workbookKind(b) === "macro") return "macro";
+  if (ole && xlsKind(b) === "macro") return "macro";
   if (zip && b.includes("xl/")) return "spreadsheet";
   if (zip && b.includes("word/")) return "word";
   if (ole && b.includes(Buffer.from("WordDocument", "utf16le"))) return "word";

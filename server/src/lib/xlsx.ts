@@ -5,8 +5,8 @@ import type { TextLine, Word } from "../reader/text";
 // An Excel workbook (.xlsx), the form in which brokers' invoices, packing lists and breakdowns mostly arrive (В-43). It is a
 // ZIP of XML parts; Sila reads it from the ZIP's own directory, each part inflated within a cap, and never runs it: cached
 // values only (no formula is calculated), no entity is expanded. A workbook with macros (.xlsm, a VBA project), links to other
-// files, or embedded objects or controls is refused as a PDF with active content is. The older .xls is another format and
-// stays a spreadsheet Sila doesn't take.
+// files, or embedded objects or controls is refused as a PDF with active content is. The older .xls (Excel 97-2003) is
+// read into the same sheets by xls.ts.
 
 export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
@@ -88,19 +88,29 @@ const tx = (t: unknown): string => (t === undefined || t === null ? "" : typeof 
 /** a shared or inline string: its text, or its rich runs' */
 const si = (n: { t?: unknown; r?: { t?: unknown }[] }): string => (n.r?.length ? n.r.map((r) => tx(r.t)).join("") : tx(n.t));
 
-/** the most a sheet may hold that Sila reads */
-const MAX_SHEETS = 12, MAX_ROWS = 3000, MAX_CELLS = 60_000, MAX_COLS = 200;
-const BUILTIN_DATES = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58]);
+/**
+ * One sheet of a workbook as Sila reads it, whatever the file's format (.xlsx here, .xls in xls.ts): its name, its columns'
+ * widths in characters where the sheet sets them, and its rows in order, each with its cells' text as the cell holds it and
+ * whether the cell is a number.
+ */
+export type Sheet = { name: string; widths: (number | undefined)[]; rows: { r: number; cells: { col: number; text: string; num: boolean }[] }[] };
+/** the most a workbook may hold that Sila reads (sheets, rows, cells, columns), whatever its format */
+export const SHEET_LIMITS = { sheets: 12, rows: 3000, cells: 60_000, cols: 200 } as const;
+const { sheets: MAX_SHEETS, rows: MAX_ROWS, cells: MAX_CELLS, cols: MAX_COLS } = SHEET_LIMITS;
+export const BUILTIN_DATES = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58]);
+/** whether a number format shows a date or a time: a built-in one of them, or a custom code with day, month, year or time in it */
+export const dateFormat = (id: number, code?: string) => BUILTIN_DATES.has(id) || (code !== undefined && /[dmyhs]/i.test(code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, "")));
 const colNo = (ref: string) => [...ref.replace(/\d+$/, "")].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
-const isoDay = (serial: number) => new Date(Math.round((Math.floor(serial) - 25569) * 86_400_000)).toISOString().slice(0, 10);
+/** A day from a spreadsheet's serial (the 1900 system; `y1904`, a workbook in the 1904 one). */
+export const isoDay = (serial: number, y1904 = false) => new Date(Math.round((Math.floor(serial) + (y1904 ? 1462 : 0) - 25569) * 86_400_000)).toISOString().slice(0, 10);
 /** A number as the cell holds it, never as a spreadsheet shows it: whole, or with a point and the places it has. */
-const figure = (v: string) => {
+export const figure = (v: string) => {
   const n = Number(v);
   return Number.isFinite(n) ? String(Number(n.toPrecision(12))) : v;
 };
 
-/** A workbook's sheets as the lines of pages, each non-empty row a line and each cell a word where its column stands, so the rules read them as they read a PDF's. */
-export function workbookLines(b: Buffer): TextLine[] {
+/** A workbook's visible sheets, read from its cells (cached values only), within SHEET_LIMITS. */
+export function workbookSheets(b: Buffer): Sheet[] {
   const parts = zipEntries(b);
   if (!parts) return [];
   const budget = { left: MAX_PARTS };
@@ -109,38 +119,53 @@ export function workbookLines(b: Buffer): TextLine[] {
   const strings = arr<{ t?: unknown; r?: { t?: unknown }[] }>(read("xl/sharedStrings.xml")?.sst?.si).map(si);
   const styles = read("xl/styles.xml")?.styleSheet;
   const custom = new Map(arr<{ "@numFmtId": string; "@formatCode": string }>(styles?.numFmts?.numFmt).map((f) => [Number(f["@numFmtId"]), f["@formatCode"]]));
-  const dateStyle = arr<{ "@numFmtId"?: string }>(styles?.cellXfs?.xf).map((x) => {
-    const id = Number(x["@numFmtId"] ?? 0), code = custom.get(id);
-    return BUILTIN_DATES.has(id) || (code !== undefined && /[dmyhs]/i.test(code.replace(/"[^"]*"|\[[^\]]*\]|\\./g, "")));
-  });
-  const lines: TextLine[] = [];
-  let cells = 0, page = 0;
+  const dateStyle = arr<{ "@numFmtId"?: string }>(styles?.cellXfs?.xf).map((x) => { const id = Number(x["@numFmtId"] ?? 0); return dateFormat(id, custom.get(id)); });
+  const out: Sheet[] = [];
+  let cells = 0;
   for (const sh of arr<Record<string, string>>(book?.sheets?.sheet).slice(0, MAX_SHEETS)) {
     const target = rels.get(sh["@r:id"]);
     if (!target || sh["@state"] === "hidden" || sh["@state"] === "veryHidden") continue;
     const sheet = read(`xl/${target.replace(/^\/?(?:xl\/)?/, "")}`)?.worksheet;
     if (!sheet) continue;
-    // the columns' left edges, from their widths (a character is about 5 points)
-    const widths: number[] = [];
-    for (const c of arr<Record<string, string>>(sheet.cols?.col)) for (let i = Number(c["@min"]) - 1; i < Math.min(Number(c["@max"]), MAX_COLS); i++) widths[i] = Number(c["@width"]) * 5.2;
-    const left: number[] = [];
-    for (let i = 0, x = 0; i <= MAX_COLS; i++) { left[i] = x; x += widths[i] ?? 8.43 * 5.2; }
-    page++;
+    const widths: (number | undefined)[] = [];
+    for (const c of arr<Record<string, string>>(sheet.cols?.col)) for (let i = Number(c["@min"]) - 1; i < Math.min(Number(c["@max"]), MAX_COLS); i++) widths[i] = Number(c["@width"]);
+    const one: Sheet = { name: tx(sh["@name"]), widths, rows: [] };
+    out.push(one);
     for (const row of arr<{ "@r"?: string; c?: Record<string, unknown>[] }>(sheet.sheetData?.row).slice(0, MAX_ROWS)) {
-      const words: Word[] = [], y = 20_000 - (Number(row["@r"]) || 0) * 12;
+      const got: Sheet["rows"][number]["cells"] = [];
       for (const c of arr<Record<string, unknown>>(row.c)) {
-        if (++cells > MAX_CELLS) return lines;
+        // (past the cells any sheet holds, the reading stops where it is: the row being read is not kept)
+        if (++cells > MAX_CELLS) return out;
         const ref = String(c["@r"] ?? ""), at = colNo(ref), t = c["@t"] as string | undefined, v = c.v === undefined ? undefined : tx(c.v);
         if (!ref || at < 0 || at > MAX_COLS || (v === undefined && t !== "inlineStr")) continue;
         const isNumber = !t || t === "n" ? !dateStyle[Number(c["@s"] ?? 0)] : false;
         const s = t === "s" ? strings[Number(v)] ?? "" : t === "inlineStr" ? si(c.is as { t?: unknown }) : t === "str" || t === "d" ? v! : t === "b" || t === "e" ? "" : dateStyle[Number(c["@s"] ?? 0)] && Number.isFinite(Number(v)) ? isoDay(Number(v)) : figure(v!);
         const text = s.replace(/\s+/g, " ").trim();
-        if (!text) continue;
-        const w = Math.max(4, Math.min(text.length * 4.6, (widths[at] ?? 8.43 * 5.2) - 12));
-        words.push({ s: text, x: left[at] + 1, y, w, h: 9, ...(isNumber ? { num: true as const } : {}) });
+        if (text) got.push({ col: at, text, num: isNumber });
       }
-      if (words.length) lines.push({ page, y, words, text: words.map((x) => x.s).join("\t") });
+      if (got.length) one.rows.push({ r: Number(row["@r"]) || 0, cells: got });
     }
   }
+  return out;
+}
+
+/** A column's width in points, from its width in characters (a character is about 5 points); Excel's default where unset. */
+export const columnPoints = (chars?: number) => (chars ?? 8.43) * 5.2;
+
+/** Sheets as the lines of pages, a sheet a page, each row a line and each cell a word where its column stands, so the rules read them as they read a PDF's. */
+export function sheetLines(sheets: Sheet[]): TextLine[] {
+  const lines: TextLine[] = [];
+  sheets.forEach((sh, i) => {
+    const left: number[] = [];
+    for (let c = 0, x = 0; c <= MAX_COLS; c++) { left[c] = x; x += columnPoints(sh.widths[c]); }
+    for (const row of sh.rows) {
+      const y = 20_000 - row.r * 12;
+      const words: Word[] = row.cells.map((c) => ({ s: c.text, x: left[c.col] + 1, y, w: Math.max(4, Math.min(c.text.length * 4.6, columnPoints(sh.widths[c.col]) - 12)), h: 9, ...(c.num ? { num: true as const } : {}) }));
+      if (words.length) lines.push({ page: i + 1, y, words, text: words.map((x) => x.s).join("\t") });
+    }
+  });
   return lines;
 }
+
+/** A workbook's sheets as the lines of pages (sheetLines). */
+export const workbookLines = (b: Buffer): TextLine[] => sheetLines(workbookSheets(b));

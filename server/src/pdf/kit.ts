@@ -12,6 +12,8 @@ import { PDF_UI } from "@core/pdf-ui";
 import type { Doc, State } from "@core/types";
 import { pdfEncrypted, pdfTooComplex } from "../lib/scan";
 import { forPdf } from "../lib/image";
+import { isWorkbook, sheetsOf } from "../lib/workbook";
+import { columnPoints, type Sheet } from "../lib/xlsx";
 
 // What Sila's PDFs are drawn with (ADR 0020): A4 pages, Inter (and JetBrains Mono for numbers and fingerprints)
 // embedded with their Cyrillic, text that flows down pages, rows of cells, and a document's own pages as its sender
@@ -44,7 +46,7 @@ export function plain(f: PDFFont, x: string) {
   // (a font's letters read once, not for every line drawn: DR-09)
   const ok = CHARSETS.get(f) ?? new Set(f.getCharacterSet());
   CHARSETS.set(f, ok);
-  const t = x.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/→/g, "->").replace(/ /g, " ");
+  const t = x.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/→/g, "->").replace(/\u00a0/g, " ");
   const fits = (c: string) => [...c].every((y) => ok.has(y.codePointAt(0)!));
   return [...t].map((c) => {
     if (ok.has(c.codePointAt(0)!)) return c;
@@ -55,9 +57,10 @@ export function plain(f: PDFFont, x: string) {
 
 /** the most a cell says: a longer text is cut, so one row never outgrows a page */
 const CELL = 600;
-function wrap(f: PDFFont, size: number, text: string, width: number): string[] {
+/** A text as the lines it takes in `width`; one longer than CELL is cut unless `whole` (a print form cuts nothing). */
+function wrap(f: PDFFont, size: number, text: string, width: number, whole = false): string[] {
   const out: string[] = [];
-  for (const para of plain(f, text.length > CELL ? `${text.slice(0, CELL)}...` : text).split("\n")) {
+  for (const para of plain(f, text.length > CELL && !whole ? `${text.slice(0, CELL)}...` : text).split("\n")) {
     let line = "";
     // (a no-break space holds a figure's groups and its sign together: "3 696 000 ₽" never breaks)
     for (const word of para.split(/[ \t]+/).filter(Boolean)) {
@@ -120,6 +123,8 @@ export function writer(pdf: PDFDocument, f: Fonts) {
 export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Doc, bytes: Bytes): Promise<number> {
   const sha = d.file?.sha256;
   const file = sha ? await bytes(sha) : null;
+  // an Excel workbook by its print form, drawn from its cells (В-43)
+  if (file && isWorkbook(file.mime)) { const n = sheetPages(out, f, sheetsOf(file.bytes, file.mime)); if (n) return n; }
   // a PDF opened only when its objects and parts are within reason (one stored before the upload check was there may not be)
   // (and not one that is encrypted, whose pages would be copied as they are kept: its details instead)
   if (file?.mime === "application/pdf" && !pdfEncrypted(file.bytes) && !(await pdfTooComplex(file.bytes))) {
@@ -151,6 +156,75 @@ export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Do
     [PDF_UI.sentBy, name(st.orgs[d.submittedBy]?.name)], [PDF_UI.fingerprint, d.file?.sha256 ?? d.fingerprint ?? "-", true]];
   for (const [l, v, mono] of rows) w.row([{ t: say(l), x: M, w: 130, color: MUTED }, { t: v, x: M + 140, w: A4.w - 2 * M - 140, font: mono ? f.m : f.r }], 9.5);
   return w.pages();
+}
+
+/**
+ * A workbook's print form (В-43): each visible sheet on pages of its own, its cells' values in their columns as Excel lays
+ * them out (each column's width; a text running on over the empty cells to its right, to the page's edge when the row has
+ * nothing further right; a number at its column's right edge),
+ * the sheet's name and what the pages are at the head of each. Nothing is cut: a text longer than its room wraps, and a row
+ * taller than a page runs on to the next. A sheet wider than a page is drawn across, on pages turned on their side if that
+ * holds it better, scaled to fit. The pages added.
+ */
+export function sheetPages(out: PDFDocument, f: Fonts, sheets: Sheet[]): number {
+  const before = out.getPageCount();
+  for (const sh of sheets) {
+    if (!sh.rows.length) continue;
+    const last = Math.max(...sh.rows.flatMap((r) => r.cells.map((c) => c.col)));
+    const widths = Array.from({ length: last + 1 }, (_, c) => columnPoints(sh.widths[c]));
+    const total = widths.reduce((a, w) => a + w, 0);
+    const [pw, ph] = total > A4.w - 2 * M ? [A4.h, A4.w] : [A4.w, A4.h];
+    const k = Math.min(1, (pw - 2 * M) / total), size = Math.max(5, 8 * k), lead = size * 1.4;
+    const left: number[] = [];
+    for (let c = 0, x = M; c <= last + 1; c++) { left[c] = x; x += (widths[c] ?? 0) * k; }
+    let page!: PDFPage, y = 0;
+    const head = () => {
+      page = out.addPage([pw, ph]);
+      y = ph - M;
+      page.drawText(plain(f.b, sh.name), { x: M, y: y - 10, size: 10, font: f.b, color: INK });
+      page.drawText(plain(f.r, say(PDF_UI.workbookPrint)), { x: M, y: y - 22, size: 7, font: f.r, color: MUTED });
+      y -= 34;
+    };
+    head();
+    let prev: number | undefined;
+    for (const row of sh.rows) {
+      // (a run of empty rows shows as one)
+      if (prev !== undefined && row.r - prev > 1) y -= lead;
+      prev = row.r;
+      const taken = new Set(row.cells.map((c) => c.col));
+      const cells = row.cells.map((c) => {
+        let end = c.col + 1;
+        if (!c.num) while (end <= last && !taken.has(end)) end++;
+        // (nothing to its right in the row: on to the page's edge)
+        const room = Math.max(10, (end > last && !c.num ? pw - M : left[end]) - left[c.col] - 4);
+        return { c, lines: c.num ? [plain(f.r, c.text)] : wrap(f.r, size, c.text, room, true) };
+      });
+      const n = Math.max(...cells.map((x) => x.lines.length));
+      for (let i = 0; i < n; i++) {
+        if (y - lead < M) head();
+        for (const { c, lines } of cells) {
+          const t = lines[i];
+          if (!t) continue;
+          const x = c.num ? left[c.col] + Math.max(2, widths[c.col] * k - 2 - f.r.widthOfTextAtSize(t, size)) : left[c.col] + 2;
+          page.drawText(t, { x, y: y - size, size, font: f.r, color: INK });
+        }
+        y -= lead;
+      }
+      page.drawLine({ start: { x: M, y: y + lead * 0.15 }, end: { x: pw - M, y: y + lead * 0.15 }, thickness: 0.3, color: LINE });
+    }
+  }
+  return out.getPageCount() - before;
+}
+
+/** A workbook Sila holds as its print form alone (sheetPages), for the document's page to show it as it shows a PDF. */
+export async function sheetPdf(bytes: Bytes, sha: string): Promise<{ bytes: Uint8Array; pages: number }> {
+  const file = await bytes(sha);
+  if (!file || !isWorkbook(file.mime)) throw new Error("not a workbook");
+  const out = await PDFDocument.create();
+  const pages = sheetPages(out, await fontsOf(out), sheetsOf(file.bytes, file.mime));
+  if (!pages) throw new Error("an empty workbook");
+  out.setTitle(say(PDF_UI.workbookPrint)); out.setCreator("Sila"); out.setProducer("Sila"); out.setLanguage(HOME.locale[HOME.language]);
+  return { bytes: await out.save(), pages };
 }
 
 /**

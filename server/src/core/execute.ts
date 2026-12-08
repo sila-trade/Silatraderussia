@@ -19,7 +19,7 @@ import type { Config } from "../config";
 import { noNul, QUIET, REGISTRY } from "./registry";
 import { HttpError } from "./http-error";
 import { SHEET_TYPES } from "@core/catalog";
-import { XLSX_MIME } from "../lib/xlsx";
+import { WORKBOOK_MIMES } from "../lib/workbook";
 import { Slice } from "./slice";
 import { HOME } from "@core/home";
 import { OPERATOR } from "@core/gov";
@@ -204,7 +204,7 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         // an Excel workbook is the file of an invoice, a packing list or a weight list, whatever the sender says its type is (В-43)
         for (const ch of changes) {
           const doc = ch.table === "docs" && ch.op !== "delete" ? ch.row as { type?: DocType; file?: { sha256?: string } } : undefined;
-          if (doc?.file?.sha256 && !SHEET_TYPES.includes(doc.type as DocType) && (await q.query("select 1 from blobs where sha256 = $1 and mime = $2", [doc.file.sha256, XLSX_MIME])).rowCount)
+          if (doc?.file?.sha256 && !SHEET_TYPES.includes(doc.type as DocType) && (await q.query("select 1 from blobs where sha256 = $1 and mime = any($2)", [doc.file.sha256, WORKBOOK_MIMES])).rowCount)
             throw new HttpError(422, "sheet_not_here", "An Excel workbook is the file of an invoice, a packing list or a weight list; save this document as a PDF and upload that");
         }
         // the signature the act was signed with, used once, here, for its arguments as they were sent (docs/adr/0011)

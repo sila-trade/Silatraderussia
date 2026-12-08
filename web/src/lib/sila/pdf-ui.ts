@@ -26,6 +26,7 @@ export const PDF_UI = {
   importer: b("Importer", "Импортер"),
   customsBroker: b("Customs broker", "Таможенный представитель"),
   registeringPost: b("Customs office of registration", "Таможенный орган регистрации"),
+  workbookPrint: b("Print form of an Excel workbook, drawn by Sila from the values its cells hold", "Печатная форма книги Excel, составленная Sila по значениям ее ячеек"),
   arrivalPlace: b("Place of arrival", "Место прибытия"),
   prepared: b("Prepared", "Подготовлена"),
   approvedBySignatory: b("Approved by the authorised signatory", "Подписана уполномоченным лицом"),

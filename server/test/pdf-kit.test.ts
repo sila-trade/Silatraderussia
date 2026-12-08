@@ -1,10 +1,15 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import sharp from "sharp";
 import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { Doc, State } from "@core/types";
-import { addPages, documentPages, fontsOf, splitPdf } from "../src/pdf/kit";
+import { addPages, documentPages, fontsOf, say, splitPdf } from "../src/pdf/kit";
 import { PAGES_PIXELS, pngPixels } from "../src/lib/image";
 import { ITEM_COLUMNS } from "../src/pdf/filing";
+import { XLS_MIME } from "../src/lib/xls";
+import { pdfText } from "../src/reader/text";
+import { PDF_UI } from "@core/pdf-ui";
 
 // A document's own file in the PDFs Sila makes (the filing package, the bank set): its pages, or its photo on a page.
 
@@ -38,6 +43,21 @@ describe("a document's file in Sila's PDFs", () => {
     const photo = { bytes: png, mime: "image/png" }, jpg = { bytes: await sharp(png).jpeg().toBuffer(), mime: "image/jpeg" };
     expect(pngPixels(Array(10).fill(photo))).toBeGreaterThan(PAGES_PIXELS);
     expect(pngPixels([photo, photo, jpg])).toBe(50_000_000);
+  });
+
+  it("puts an Excel workbook on its pages as its print form: each visible sheet under its name, its cells' values, nothing cut (В-43)", async () => {
+    const xls = readFileSync(path.join(import.meta.dirname, "fixtures/xls/pl.xls"));
+    const out = await PDFDocument.create();
+    const d = { id: "d-3", type: "PL", number: "PL-26-0217", file: { sha256: "c".repeat(64) } } as unknown as Doc;
+    const pages = await documentPages(out, await fontsOf(out), { shipments: [], orgs: {} } as unknown as State, d, async () => ({ bytes: xls, mime: XLS_MIME }));
+    const text = await pdfText(Buffer.from(await out.save()));
+    expect(text!.pages).toBe(pages);
+    const words = text!.lines.map((l) => l.text).join(" ").replace(/\s+/g, " ");
+    for (const w of ["Упаковочный лист", "PL-26-0217", "2026-11-12", "0406908800", "1.234", "Примечания", say(PDF_UI.workbookPrint)]) expect(words).toContain(w);
+    expect(words).not.toContain("не читать");
+    // (the note's 700 phrases, wrapped over the lines and pages it takes, every one of them)
+    expect(words.match(/длинный текст/g)).toHaveLength(700);
+    expect(pages).toBeGreaterThan(2);
   });
 
   it("joins a document sent a page a file into one PDF in the order chosen: scanned PDFs' pages as they are, photos on pages (RD-16)", async () => {

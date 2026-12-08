@@ -15,7 +15,7 @@ import { engineText, ocrPages } from "./engine";
 import { ocrText, type OcrConfig } from "./ocr";
 import { garbled, hasText, joined, junkLayer, MAX_PAGES, pdfText, type TextLine } from "./text";
 import { sniff } from "../lib/sniff";
-import { workbookLines, XLSX_MIME } from "../lib/xlsx";
+import { isWorkbook, workbookCells } from "../lib/workbook";
 
 // Sila's own reader: nothing leaves Sila's machines (research/21). It reads the text a PDF carries (reader/text.ts), or
 // that Sila's OCR reads off a scan or a photo (reader/ocr.ts), by fixed rules: a field is the value printed beside or under its label ("Invoice no.", "Port of loading"…), a goods
@@ -1260,8 +1260,9 @@ export async function readWithRules(type: DocType, bytes: Buffer, ocr?: OcrConfi
 /** A file's text as the rules read it: a PDF's own lines, and its OCR's where it has none or can't be read as written. */
 export async function textLinesOf(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof fetch): Promise<TextLine[]> {
   // an Excel workbook: its cells, as they are (В-43), no OCR for them
-  if (sniff(bytes) === XLSX_MIME) {
-    const cells = workbookLines(bytes);
+  const mime = sniff(bytes);
+  if (isWorkbook(mime)) {
+    const cells = workbookCells(bytes, mime!);
     // a cell's number is held with a point; where the sheet's own words write their decimals with a comma (a Russian one), it is
     // written so, as the rules read a PDF's: "162.845" is not one hundred sixty-two thousand there
     if (decimalsIn(cells.flatMap((l) => l.words.filter((w) => !w.num).map((w) => w.s)).join("\n")) === ",")
@@ -1492,7 +1493,8 @@ const ABOUT = /\b(?:terms|conditions|clauses|instructions?|application|request)\
 /** The title of a file Sila holds, from its own text, or a scan's or a photo's from its OCR (QA RD-15: an invoice's
  * photo on the CMR's row went unnoticed). */
 export async function titleIn(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof fetch): Promise<DocType | undefined> {
-  if (sniff(bytes) === XLSX_MIME) { const first = workbookLines(bytes).filter((l) => l.page === 1); return first.length ? titleOf(first) : undefined; }
+  const mime = sniff(bytes);
+  if (isWorkbook(mime)) { const first = workbookCells(bytes, mime!).filter((l) => l.page === 1); return first.length ? titleOf(first) : undefined; }
   const t = await pdfText(bytes).catch(() => null);
   const first = (t?.lines ?? []).filter((l) => l.page === 1), own = first.map((l) => l.text).join("\n");
   if (!ocr || (own.replace(/\s+/g, "").length >= 40 && !garbled(own))) return first.length ? titleOf(first) : undefined;
@@ -1502,7 +1504,7 @@ export async function titleIn(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof f
 }
 /** A PDF longer than Sila reads: the pages it read of how many, for the sender to check the rest (QA RD-08). */
 export async function pagesRead(bytes: Buffer): Promise<{ read: number; of: number } | undefined> {
-  if (sniff(bytes) === XLSX_MIME) return undefined;
+  if (isWorkbook(sniff(bytes))) return undefined;
   const t = await pdfText(bytes).catch(() => null);
   // (a scan, by the pages the engine reads now: a small server may read fewer, QA RD-10)
   const read = t && !hasText(t) ? Math.min(MAX_PAGES, ocrPages()) : MAX_PAGES;
@@ -1516,7 +1518,7 @@ const SPLIT_PAGES = 60;
  * Pages from the text the PDF carries, so a scan with no text proposes nothing (QA RD-08). Nothing proposed for one document.
  */
 export async function splitOf(bytes: Buffer): Promise<{ from: number; to: number; type?: DocType }[] | undefined> {
-  if (sniff(bytes) === XLSX_MIME) return undefined;
+  if (isWorkbook(sniff(bytes))) return undefined;
   const t = await pdfText(bytes, SPLIT_PAGES).catch(() => null);
   if (!t || t.pages < 2 || t.pages > SPLIT_PAGES) return undefined;
   const parts: { from: number; to: number; type?: DocType }[] = [];

@@ -2,7 +2,7 @@ import net from "node:net";
 import zlib from "node:zlib";
 import { EncryptedPDFError, PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef, PDFStream, PDFString } from "pdf-lib";
 import { otherKind, pngTooBig, sniff } from "./sniff";
-import { workbookActive, XLSX_MIME } from "./xlsx";
+import { isWorkbook, workbookRefused } from "./workbook";
 
 // What an upload may carry. A trade document is a page to read: a PDF that runs code (JavaScript), starts a program
 // (Launch), carries other files (embedded files), submits or imports data, or holds rich media or an XFA form is refused,
@@ -270,7 +270,7 @@ export type Refusal = { code: "unsupported_file" | "spreadsheet_file" | "word_fi
  */
 export async function admissible(bytes: Buffer, clamav?: string, workbooks = false): Promise<{ ok: true; mime: string } | ({ ok: false } & Refusal)> {
   // (an Excel workbook only where the caller takes one: a sender's invoice or packing list; a carrier's eBL is a PDF or an image, DCSA)
-  const mime = sniff(bytes) === XLSX_MIME && !workbooks ? null : sniff(bytes);
+  const mime = isWorkbook(sniff(bytes)) && !workbooks ? null : sniff(bytes);
   // (a spreadsheet, a Word document, an archive or a HEIC photo: named, for the sender to know what to do, QA RD-01)
   const other = mime ? null : otherKind(bytes);
   if (!mime) return { ok: false, code: other ? `${other}_file` as const : "unsupported_file", status: 415, message: "PDF, PNG, JPEG, TIFF or WebP" };
@@ -284,8 +284,8 @@ export async function admissible(bytes: Buffer, clamav?: string, workbooks = fal
     if (acts.length) return { ok: false, code: "active_content", status: 422, message: `The PDF carries ${acts.join(", ")}. Save it as a plain PDF (print to PDF) and upload that.` };
   }
   // an Excel workbook is read as cells: one with objects, or links to other files, is refused as a PDF with active content is
-  const active = mime === XLSX_MIME ? workbookActive(bytes) : undefined;
-  if (active) return { ok: false, code: "macro_file", status: 422, message: `The workbook ${active}. Save it as a plain .xlsx without them, or as a PDF, and upload that.` };
+  const active = isWorkbook(mime) ? workbookRefused(bytes, mime) : undefined;
+  if (active) return { ok: false, code: "macro_file", status: 422, message: `The workbook ${active}. Save it as a plain workbook without them, or as a PDF, and upload that.` };
   if (mime === "image/png" && pngTooBig(bytes)) return { ok: false, code: "image_too_large", status: 422, message: "This image is too large to take. Save it as a JPEG, or smaller." };
   if (clamav) {
     const [host, port] = clamav.split(":");

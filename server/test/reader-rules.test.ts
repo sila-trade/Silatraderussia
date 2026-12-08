@@ -9,6 +9,7 @@ import { Unreadable } from "../src/reader/claude";
 import { mended, ocrText } from "../src/reader/ocr";
 import { sniff } from "../src/lib/sniff";
 import { XLSX_MIME } from "../src/lib/xlsx";
+import { sheetsOf, XLS_MIME } from "../src/lib/workbook";
 import { workbook } from "./xlsx-fixture";
 
 // Sila's own reader, by fixed rules on a PDF's own text: the values printed beside or under their labels, the goods
@@ -1816,6 +1817,19 @@ describe("an Excel workbook", () => {
     expect(Math.min(reading.number!.confidence, reading.date!.confidence, reading.lines![0].netKg!.confidence)).toBeGreaterThanOrEqual(0.85);
     // and its title, for the sender's form to say when it names another document
     expect(await titleIn(book)).toBe("PL");
+  });
+
+  it("an old .xls (Excel 97-2003) is read as its .xlsx is: the cells' values, a formula's result as Excel saved it, a hidden sheet not read, a long text whole", async () => {
+    const xls = readFileSync(path.join(import.meta.dirname, "fixtures/xls/pl.xls"));
+    expect(sniff(xls)).toBe(XLS_MIME);
+    const { reading } = await readWithRules("PL", xls);
+    expect(reading.number?.value).toBe("PL-26-0217");
+    expect(reading.date?.value).toBe("2026-11-12");
+    expect(reading.lines?.[0]).toMatchObject({ hs: { value: "0406908800" }, packages: { value: 12 }, netKg: { value: 1.234 }, grossKg: { value: 1.5 } });
+    const sheets = sheetsOf(xls, XLS_MIME);
+    expect(sheets.map((x) => x.name)).toEqual(["Упаковочный лист", "Примечания"]);
+    expect(sheets[0].rows.at(-1)!.cells.map((c) => c.text)).toEqual(["Итого", "12", "1.234", "1.5"]);
+    expect(sheets[1].rows[0].cells[0].text).toBe(`Примечание: ${"длинный текст, ".repeat(700)}`.trimEnd());
   });
 
   it("a number is the cell's own, whatever the sheet's words write their decimals with: three places on a Russian or an English sheet are places, not thousands", async () => {

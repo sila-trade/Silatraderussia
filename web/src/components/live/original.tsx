@@ -4,6 +4,7 @@ import { LoaderCircle } from "lucide-react";
 import { readHeaders } from "@/lib/live/api";
 
 type Shown = { kind: "pages"; urls: string[] } | { kind: "none" };
+const WORKBOOK = /^application\/(?:vnd\.openxmlformats-officedocument\.spreadsheetml\.sheet|vnd\.ms-excel)$/;
 
 /** A file's pages as pictures: a photo as it is, a PDF drawn page by page (pdf.js), at the width it is shown at. Every
  *  browser shows these, a phone's too, which shows no PDF inside a page. */
@@ -41,11 +42,14 @@ function PagesOf({ src, own, file, fallback }: { src: string; own: boolean; file
     const urls: string[] = [];
     (async () => {
       // (a file just chosen is read as it is: the page's content policy lets no fetch reach a blob: address)
-      const blob = file ?? await (async () => {
-        const res = await fetch(src, own ? { credentials: "same-origin", headers: readHeaders() } : undefined);
+      const got = async (at: string) => {
+        const res = await fetch(at, own ? { credentials: "same-origin", headers: readHeaders() } : undefined);
         if (!res.ok) throw new Error(String(res.status));
         return res.blob();
-      })();
+      };
+      let blob = file ?? await got(src);
+      // an Excel workbook of Sila's shows as its print form, drawn by the server from its cells (В-43)
+      if (own && !file && WORKBOOK.test(blob.type)) blob = await got(`${src}/print`);
       await pagesOf(blob, box.current?.clientWidth ?? 794, () => gone, urls);
       if (!gone) setShown({ kind: "pages", urls: [...urls] });
     })().catch(() => { if (!gone) setShown({ kind: "none" }); });
@@ -64,7 +68,7 @@ function PagesOf({ src, own, file, fallback }: { src: string; own: boolean; file
 
 /**
  * A document as its sender uploaded it, page by page: the same pages the filing package's PDF carries (a PDF's own
- * pages, or the photo), fetched with the session or the link. A file that can't be shown leaves `fallback` in its place.
+ * pages, the photo, or a workbook's print form), fetched with the session or the link. A file that can't be shown leaves `fallback` in its place.
  */
 export function Original({ sha256, fallback }: { sha256: string; fallback: React.ReactNode }) {
   return <PagesOf key={sha256} src={`/api/blobs/${sha256}`} own fallback={fallback} />;
