@@ -779,6 +779,8 @@ export type EarlyReleaseBasis = "aeo" | "priority" | "investment" | "listed";
 export type DeclState = "not_ready" | "draft" | "approved" | "filed" | "audited" | "released";
 export type Declaration = {
   state: DeclState;
+  /** the broker whose draft was dropped when its appointment ended or the file went to another: nobody has prepared this one (actions.ts dropBrokersDraft) */
+  droppedFrom?: string;
   preparedBy?: string;
   preparedAt?: string;
   approvedBy?: string;

@@ -29,7 +29,7 @@ import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy,
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
-import { preliminaryLapse, sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
+import { placementDue, preliminaryLapse, sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
 import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
@@ -6112,7 +6112,7 @@ export function endMandate(st: State, a: Actor, id: string) {
 function dropBrokersDraft(st: State, s: Shipment, broker: string) {
   if (s.declaration.state !== "draft" && s.declaration.state !== "approved") return;
   const signed = s.declaration.state === "approved";
-  eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready" } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
+  eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready", droppedFrom: broker } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
   addEvent(s, now(), renderBi(msg(signed ? "history.brokerOff.signed" : "history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
 }
 
@@ -7471,10 +7471,10 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
   // goods arrived under a declaration filed before them: the broker is reminded once to notify customs of their placement
   // (ТК ЕАЭС ст. 114 п. 3), by the day its 30 days end; a reminder, never a step: nothing waits on it
   for (const s of files) {
-    const no = s.declaration.tempNo, lapse = preliminaryLapse(s);
-    if (!no || !lapse?.registered || s.placementTold || !s.broker || !st.orgs[s.broker] || s.cancelled || isReleased(s) || !hasArrived(s) || homeDay(s.eta!) <= lapse.from) continue;
+    const due = placementDue(s);
+    if (!due || s.placementTold || !st.orgs[due.broker]) continue;
     s.placementTold = now();
-    notify(st, wsOf(st, s.broker), s.broker, msg("procedure.placement.title", { file: { code: s.id } }), msg("procedure.placement", { no: { code: no }, last: { date: lapse.last } }), fileHref(wsOf(st, s.broker), s.id), { mail: "reminder" });
+    notify(st, wsOf(st, due.broker), due.broker, msg("procedure.placement.title", { file: { code: s.id } }), msg("procedure.placement", { no: { code: due.no }, last: { date: due.last } }), fileHref(wsOf(st, due.broker), s.id), { mail: "reminder" });
   }
   // a collection gone unpaid with no instruction from the seller: the seller a month and a week before the 60 days are
   // up, the bank on the day it may return the documents (URC 522 Art. 26(c)(iii))
