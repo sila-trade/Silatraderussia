@@ -1,5 +1,5 @@
 import { homeDay } from "../format";
-import { closedOn } from "./home";
+import { nextWorkingDay } from "./home";
 import type { Declaration, DeclState, Shipment } from "./types";
 
 // ---- the declaration's facts (docs/build/FACTS-PLAN.md): where it stands, and customs' side of the file. A reader takes
@@ -30,8 +30,7 @@ export function declarationDueBy(s: Pick<Shipment, "declaration">): string | und
   const r = s.declaration.release;
   if (!r?.early) return undefined;
   const [y, m] = homeDay(r.on).split("-").map(Number), t = new Date(Date.UTC(m === 12 ? y + 1 : y, m === 12 ? 0 : m, 10));
-  while (closedOn(t.toISOString().slice(0, 10))) t.setUTCDate(t.getUTCDate() + 1);
-  return t.toISOString().slice(0, 10);
+  return nextWorkingDay(t.toISOString().slice(0, 10));
 }
 /** What each consignment's declaration records on its own (QA CF-07); the rest (what customs decided on the goods, the
  * filing package) is the file's. */

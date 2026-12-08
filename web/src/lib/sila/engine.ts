@@ -4,7 +4,7 @@ import { countOf, counted, fragment, msg, renderBi } from "./msg";
 /** "batch" or "batches" before their numbers, in both languages */
 const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi, Lang } from "../i18n";
-import { HOME } from "./home";
+import { HOME, nextWorkingDay } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
@@ -71,13 +71,13 @@ export function owedFrom(it: ChecklistItem, at: string) {
 /**
  * The last day goods can wait in temporary storage: four months from the day after the customs office registered the
  * documents they were placed on storage with (ТК ЕАЭС ст. 101 п. 1), which, a term in months, ends on the same date of
- * the fourth month after, or the last day of a month without it (ст. 4 п. 3, 5). The declaration is filed before it ends
- * (ст. 110 п. 1). Not carried to the next working day (ст. 4 п. 6): that needs the working-day calendar, which isn't kept.
+ * the fourth month after, or the last day of a month without it (ст. 4 п. 3, 5), carried to the next working day where
+ * that is a day off (ст. 4 п. 6). The declaration is filed before it ends (ст. 110 п. 1).
  */
 export function storageEnds(storedOn: string): string {
   const [y, m, d] = homeDay(storedOn).split("-").map(Number);
   const last = new Date(Date.UTC(y, m - 1 + 5, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m - 1 + 4, Math.min(d, last))).toISOString();
+  return `${nextWorkingDay(new Date(Date.UTC(y, m - 1 + 4, Math.min(d, last))).toISOString().slice(0, 10))}T00:00:00.000Z`;
 }
 function dueBy(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "freeUntil"> & Partial<Pick<Shipment, "storedOn">>): string | undefined {
   if (m === "before_shipping") return s.etd;
