@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { PDFDocument, PDFName, PDFRawStream } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import type { Doc, State } from "@core/types";
-import { addPages, documentPages, fontsOf, say, splitPdf } from "../src/pdf/kit";
+import { addPages, documentPages, fontsOf, plainPdf, say, splitPdf } from "../src/pdf/kit";
 import { PAGES_PIXELS, pngPixels } from "../src/lib/image";
 import { ITEM_COLUMNS } from "../src/pdf/filing";
 import { XLS_MIME } from "../src/lib/xls";
@@ -58,6 +58,19 @@ describe("a document's file in Sila's PDFs", () => {
     // (the note's 700 phrases, wrapped over the lines and pages it takes, every one of them)
     expect(words.match(/длинный текст/g)).toHaveLength(700);
     expect(pages).toBeGreaterThan(2);
+  });
+
+  it("puts a PDF protected only against changes on its pages, from a copy without the protection; one needing a password, its details (A3-05)", async () => {
+    const pdf = (n: string) => readFileSync(path.join(import.meta.dirname, `fixtures/pdf/${n}.pdf`));
+    for (const n of ["owner-only-aes128", "owner-only-aes256"]) {
+      const out = await PDFDocument.create();
+      const d = { id: "d-4", type: "INV", number: "INV-1", file: { sha256: "d".repeat(64) } } as unknown as Doc;
+      expect(await documentPages(out, await fontsOf(out), { shipments: [], orgs: {} } as unknown as State, d, async () => ({ bytes: pdf(n), mime: "application/pdf" })), n).toBe(1);
+      const text = (await pdfText(Buffer.from(await out.save())))!.text;
+      expect(text, n).toContain("Invoice INV-1");
+      expect(text, n).not.toContain(say(PDF_UI.imageNotCarried));
+    }
+    expect(await plainPdf(pdf("user-password-aes128"))).toBeUndefined();
   });
 
   it("joins a document sent a page a file into one PDF in the order chosen: scanned PDFs' pages as they are, photos on pages (RD-16)", async () => {

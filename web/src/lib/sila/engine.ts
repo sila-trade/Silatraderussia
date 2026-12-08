@@ -256,9 +256,13 @@ export const isDone = (s: Pick<Shipment, "declaration" | "cancelled">) => !!s.ca
 /** Approved by the authorised signatory (filed in the customs system from there) and not yet marked released: the file stays on
  * the importer's and the broker's desks until the importer marks its goods released (the owner, 6 November). */
 export const awaitingRelease = (s: Pick<Shipment, "declaration" | "cancelled">) => !s.cancelled && (s.declaration.state === "approved" || s.declaration.state === "filed") && !s.declaration.release;
-/** When a declared file closed: the authorised signatory's approval. */
-export const closedAt = (s: Pick<Shipment, "declaration" | "cancelled">) =>
-  !s.cancelled && isDeclared(s) ? s.declaration.approvedAt ?? s.declaration.filedAt : undefined;
+/**
+ * When the file closed, from which its records are kept TRADE_RECORDS_YEARS and then destroyed (A6-08, В-38): its
+ * cancellation, its goods' release, else the authorised signatory's approval of its declaration (or its filing); none
+ * while it is open. The server keeps it as the file's `closed_at` (rows.ts).
+ */
+export const closedAt = (s: Pick<Shipment, "declaration" | "cancelled"> & Partial<Pick<Shipment, "origin" | "lines" | "checklist">>): string | undefined =>
+  s.cancelled ? s.cancelled.at : isDeclared(s) ? s.declaration.release?.at ?? s.declaration.approvedAt ?? s.declaration.filedAt : undefined;
 
 /** The answer the file's collecting bank gave to the collection (one a bank no longer on the file gave doesn't count). */
 export { collectingOf } from "./money";

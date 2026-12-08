@@ -795,7 +795,7 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
   }
   const told = lines?.length ? b(`${body.en} ${sentences(lines.map((x) => x.en))}`.trim(), `${ruOf(body)} ${sentences(lines.map((x) => ruOf(x)))}`.trim()) : body;
   const desk = (ws === "customs" || ws === "agency") && !to?.person;
-  const n: Notice = { id: uid("N"), ws, org, at: now(), title, body: told, href, read: false, ...say, ...(to?.post ? { post: to.post } : {}), ...(to?.person ? { person: to.person } : {}), ...(desk ? { desk: true as const } : {}) };
+  const n: Notice = { id: uid("N"), ws, org, at: now(), title, body: told, href, read: false, ...say, ...(shipment ? { shipment } : {}), ...(to?.post ? { post: to.post } : {}), ...(to?.person ? { person: to.person } : {}), ...(desk ? { desk: true as const } : {}) };
   st.notices.unshift(n);
   if (to?.mail && !desk && mailPeople(st, org, subject, body, href, to.mail, shipment, { ...to, lines }, n.id)) {
     n.mailed = true;
@@ -847,6 +847,8 @@ const wsOf = (st: State, org: string): Ws => {
 };
 /** Where a file opens for a workspace: the one link every notice, e-mail and screen points to. */
 export const fileHref = (ws: Ws, id: string) => (ws === "broker" ? `/broker/file/?id=${id}` : ws === "customs" ? `/customs/pack/?id=${id}` : ws === "agency" ? `/agency/file/?id=${id}` : `/trade/shipment/?id=${id}`);
+/** The file a notice is about: the one it names, else the one its link opens (fileHref: `?id=`); it goes with the file (A6-08). */
+export const fileOfNotice = (n: Pick<Notice, "shipment" | "href">) => { const id = n.shipment ?? hrefId(n.href); return id ? decodeURIComponent(id) : undefined; };
 
 /**
  * The file reaches the post with the first documents customs is sent (the supplier's invoice among them: view.ts
@@ -7569,10 +7571,10 @@ export function noteWork(st: State, a: Actor | null, files: unknown[]) {
   }
 }
 
-/** The file a notice is about, by the link it carries (fileHref: `?id=`), where the file is at hand. */
-const noticeFile = (st: Pick<State, "shipments">, n: Pick<Notice, "href">) => {
-  const id = hrefId(n.href);
-  return id ? st.shipments.find((s) => s.id === decodeURIComponent(id)) : undefined;
+/** The file a notice is about (fileOfNotice), where the file is at hand. */
+const noticeFile = (st: Pick<State, "shipments">, n: Pick<Notice, "shipment" | "href">) => {
+  const id = fileOfNotice(n);
+  return id ? st.shipments.find((s) => s.id === id) : undefined;
 };
 
 /**
@@ -9022,7 +9024,7 @@ export const noticesFor = (st: State, ws: Ws, org: string, person?: Person): Not
  */
 export function noticeWords(st: State, n: Notice): Notice {
   if (!n.say) return n;
-  const id = hrefId(n.href);
+  const id = fileOfNotice(n);
   const ctx = { st, s: id ? st.shipments.find((x) => x.id === id) : undefined, viewer: n.org };
   try {
     return { ...n, ...(n.say.title ? { title: renderBi(n.say.title, ctx) } : {}), ...(n.say.body ? { body: renderBi(n.say.body, ctx) } : {}) };

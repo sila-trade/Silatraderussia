@@ -46,6 +46,10 @@ describe("the bodies' newest acts", () => {
     expect(feeds.map((s) => s.id)).toEqual(["acts:gov-import", "acts:gov-duties", "acts:gov-recycling", "acts:gov-marking", "acts:president-measures", "acts:gov-measures", "acts:gov-851", "acts:gov-851-lists", "acts:laws-measures", "acts:fcs",
       "acts:minpromtorg-goods", "acts:minfin-customs", "acts:fsvps", "acts:minselkhoz-vet", "acts:rosfinmonitoring", "acts:rospotrebnadzor", "acts:fsrar", "acts:cbr"]);
     expect(feeds.every((s) => s.everyHours === 24 && !s.homeOnly && s.url.startsWith("http://publication.pravo.gov.ru/api/Documents?SignatoryAuthorityId="))).toBe(true);
+    // (every body the audit names, L1-10: the Bank of Russia's currency-control acts at its own site too, and the Board's and
+    // the Council's decisions on the Union's legal portal, each with the rules a new act of theirs would change)
+    expect(SOURCES.filter((s) => ["cbr-currency-control", "eaeu-new-decisions", "eaeu-trade-defence"].includes(s.id)).map((s) => [new URL(s.url).host, s.rules.length > 0]))
+      .toEqual([["www.cbr.ru", true], ["docs.eaeunion.org", true], ["docs.eaeunion.org", true]]);
     const page = (...acts: [string, string][]) => JSON.stringify({ items: acts.map(([day, n]) => ({ publishDateShort: `${day}T00:00:00`, complexName: n })) });
     const old: [string, string] = ["2026-04-30", "Постановление Правительства Российской Федерации от 29.04.2026 № 488\n \"О введении запрета на ввоз\""];
     const before = actLines(page(old));
@@ -74,7 +78,7 @@ describe("the Union's acts and the official texts the corpus holds", () => {
     const LAW = path.join(__dirname, "../../web/public/law");
     const held = fs.readdirSync(LAW).filter((f) => f.endsWith(".json")).map((f) => JSON.parse(fs.readFileSync(path.join(LAW, f), "utf8")) as { id: string; source: { official?: boolean; url: string } }).filter((t) => t.source.official).map((t) => `law:${t.id}`);
     const watched = new Set(SOURCES.map((s) => s.id));
-    expect(held.filter((id) => !watched.has(id) && !/^law:ru-(?!cbr)/.test(id) && !/^law:eaeu-customs-code$/.test(id))).toEqual([]);
+    expect(held.filter((id) => !watched.has(id))).toEqual([]);
     expect(["law:ru-cbr-181i", "law:ru-cbr-7489u", "law:smgs"].filter((id) => !watched.has(id))).toEqual([]);
   });
 });

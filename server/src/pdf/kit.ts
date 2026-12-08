@@ -1,4 +1,6 @@
+import { execFile } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import fontkit from "@pdf-lib/fontkit";
@@ -119,6 +121,24 @@ export function writer(pdf: PDFDocument, f: Fonts) {
   return { text, rule, row, space: (h: number) => { y -= h; }, keep: room, pages: () => pdf.getPageCount() };
 }
 
+/**
+ * A PDF whose pages can be copied: as it is, or, encrypted though it opens with no password (its owner's password only
+ * restricts what it allows: ISO 32000-1, 7.6.3.1; A3-05), a copy with the same pages and no encryption, drawn by poppler
+ * (the reader's engine, reader/engine.ts) in a process of its own within a time limit. Undefined for one that needs a
+ * password, or where poppler isn't installed.
+ */
+export async function plainPdf(bytes: Buffer): Promise<Buffer | undefined> {
+  if (!pdfEncrypted(bytes)) return bytes;
+  const dir = await fs.promises.mkdtemp(path.join(os.tmpdir(), "sila-pdf-"));
+  try {
+    const [from, to] = [path.join(dir, "in.pdf"), path.join(dir, "out.pdf")];
+    await fs.promises.writeFile(from, bytes);
+    await new Promise<void>((ok, no) => execFile("pdftocairo", ["-pdf", from, to], { timeout: 60_000, killSignal: "SIGKILL" }, (e) => (e ? no(e) : ok())));
+    const copy = await fs.promises.readFile(to);
+    return pdfEncrypted(copy) ? undefined : copy;
+  } catch { return undefined; } finally { await fs.promises.rm(dir, { recursive: true, force: true }).catch(() => {}); }
+}
+
 /** One document's pages: its uploaded PDF as it is, a photo on a page, or (no file, or one a PDF can't carry) its details. */
 export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Doc, bytes: Bytes): Promise<number> {
   const sha = d.file?.sha256;
@@ -126,10 +146,12 @@ export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Do
   // an Excel workbook by its print form, drawn from its cells (В-43)
   if (file && isWorkbook(file.mime)) { const n = sheetPages(out, f, sheetsOf(file.bytes, file.mime)); if (n) return n; }
   // a PDF opened only when its objects and parts are within reason (one stored before the upload check was there may not be)
-  // (and not one that is encrypted, whose pages would be copied as they are kept: its details instead)
-  if (file?.mime === "application/pdf" && !pdfEncrypted(file.bytes) && !(await pdfTooComplex(file.bytes))) {
+  // (one encrypted though it opens with no password, its owner's password only restricting it: its pages from a copy
+  // without the encryption, A3-05; one that can't be copied so, its details instead)
+  const pdf = file?.mime === "application/pdf" && !(await pdfTooComplex(file.bytes)) ? await plainPdf(file.bytes) : undefined;
+  if (pdf) {
     try {
-      const src = await PDFDocument.load(file.bytes, { ignoreEncryption: true, updateMetadata: false });
+      const src = await PDFDocument.load(pdf, { updateMetadata: false });
       const pages = await out.copyPages(src, src.getPageIndices());
       pages.forEach((p) => out.addPage(p));
       if (pages.length) return pages.length;
@@ -234,9 +256,10 @@ export async function sheetPdf(bytes: Bytes, sha: string): Promise<{ bytes: Uint
  */
 export async function addPages(out: PDFDocument, f: { bytes: Buffer; mime: string }): Promise<"unreadable_pdf" | "image_too_large" | "unreadable_image" | undefined> {
   if (f.mime === "application/pdf") {
-    if (await pdfTooComplex(f.bytes)) return "unreadable_pdf";
+    const pdf = (await pdfTooComplex(f.bytes)) ? undefined : await plainPdf(f.bytes);
+    if (!pdf) return "unreadable_pdf";
     try {
-      const src = await PDFDocument.load(f.bytes, { updateMetadata: false });
+      const src = await PDFDocument.load(pdf, { updateMetadata: false });
       (await out.copyPages(src, src.getPageIndices())).forEach((p) => out.addPage(p));
       return undefined;
     } catch { return "unreadable_pdf"; }
@@ -255,9 +278,10 @@ export async function addPages(out: PDFDocument, f: { bytes: Buffer; mime: strin
 
 /** A PDF cut into the page ranges given (1-based, in order, none overlapping), a PDF each; null when it can't be (QA RD-08). */
 export async function splitPdf(bytes: Buffer, ranges: { from: number; to: number }[]): Promise<Buffer[] | null> {
-  if (await pdfTooComplex(bytes)) return null;
+  const pdf = (await pdfTooComplex(bytes)) ? undefined : await plainPdf(bytes);
+  if (!pdf) return null;
   try {
-    const src = await PDFDocument.load(bytes, { updateMetadata: false });
+    const src = await PDFDocument.load(pdf, { updateMetadata: false });
     let end = 0;
     if (ranges.some((r) => !(r.from > end && r.to >= r.from && r.to <= src.getPageCount() && (end = r.to)))) return null;
     return await Promise.all(ranges.map(async (r) => {

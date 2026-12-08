@@ -1480,6 +1480,8 @@ export type Rule = {
 
 /** `post` and `person`: at customs, a notice for one post's officers, or for one officer (an assignment). */
 export type Notice = { id: string; ws: Ws; org: string; at: string; title: Bi; body: Bi; href: string; read: boolean; post?: string; person?: string;
+  /** the file it is about, if any: it goes with the file when the file's records are destroyed (A6-08) */
+  shipment?: string;
   /** what it says as catalogue messages with their values (docs/build/WORDING-ARCHITECTURE.md): drawn for the reader
    * when read (actions.ts noticesFor); `title` and `body` keep the words as they were first said, and what was e-mailed */
   say?: { title?: Msg; body?: Msg };

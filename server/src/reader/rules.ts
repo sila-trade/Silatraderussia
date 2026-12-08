@@ -162,11 +162,15 @@ const BOX_NO = /^\s*\d{1,2}(?:\.\d{1,2})*\.?\s*(?=\p{Lu}\p{L}{2})/u;
 // the label is the words before; a unit, "(kg)", or a box's number, "(2)", stays)
 const explained = (s: string) => s.replace(/\s*\((?![^()]*\d)[^()]{4,}\)/gu, "");
 const fitsOne = (re: RegExp, s: string) => [s, explained(s)].some((x) => { const k = key(x.replace(BOX_NO, "")); return re.test(k) || (plain(k) !== k && re.test(plain(k))); });
+/** the longest a label printed beside its translation is taken to be */
+const LABEL_MAX = 200;
 /** "Номер счета / Invoice No.", "Invoice No. / رقم الفاتورة": a label printed beside its translation, either first */
 const halves = (raw: string) => {
   // (a form's box keeps its number before both halves: "16 Перевозчик / Carrier")
   const s = explained(raw).replace(BOX_NO, "").replace(/^\d{1,2}[.)]\s+(?=\p{L}{3})/u, "");
-  if (/\d/.test(s)) return [];
+  // (a label is a few words in each language: a longer line is text, and the patterns below would take minutes on a
+  // workbook cell of ten thousand characters)
+  if (/\d/.test(s) || s.length > LABEL_MAX) return [];
   // (beside its Chinese, as an SMGS waybill prints its boxes: "Отправка № / 运单号码")
   const han = /^(.*?\p{L}.*?)\s*[/|]\s*(\p{Script=Han}[^/|]*)$/u.exec(s) ?? /^(\p{Script=Han}[^/|]*?)\s*[/|]\s*(.*\p{L}.*)$/u.exec(s);
   if (han && !/\p{Script=Han}/u.test(han[1] + (han[0].startsWith(han[1]) ? "" : han[2]))) return han[0].startsWith(han[1]) && !/\p{Script=Han}/u.test(han[1]) ? [han[1].trim(), han[2].trim()] : [han[2].trim(), han[1].trim()];

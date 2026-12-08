@@ -43,9 +43,9 @@ def clauses(text, forces=None):
     out = []
     if "утратило силу" in text: return out
     for c in re.split(r"(?=Ставка ввозной)|;|(?<=включительно),", text):
-        # (a clause naming an entry into force it can't read stops the build: it would be applied from a wrong day)
-        if "вступления в силу" in c and not re.search(DEC, c):
-            raise SystemExit("a note's clause starts at an entry into force it doesn't date: " + c)
+        # (a clause starting at an entry into force it can't date is kept unapplied, named by its words: the build stops on it
+        # below only while it is still to apply, an ended one doesn't, QA L2-04)
+        undated = "вступления в силу" in c and not re.search(DEC, c)
         m = re.search(r"в размере (\d+(?:,\d+)?)\s?(?:\(ноль\) )?% от таможенной стоимости(" + SPEC + r")?(?=[,.\s]|$)", c)
         if not m:
             if re.search(r"в размере [\d,]+ (?:евро|доллар)", c): return None
@@ -56,7 +56,10 @@ def clauses(text, forces=None):
         ru = "Российскую Федерацию" in c
         body, signed, no, f, t = ranges[0] if ranges else ("", "", "", "", "")
         dec = ""
-        if body:
+        if undated:
+            dec, f = re.sub(r"\s+", " ", c[c.index("с даты вступления") if "с даты вступления" in c else c.index("вступления в силу"):]).strip()[:120], ""
+            t = (re.search(r"по " + D + r" включительно", c) or [None, ""])[1]
+        elif body:
             dec = f"Решение {body} ЕЭК № {no} от {signed}"
             f = (forces or {}).get((body, signed, no)) or ""
             f = f"{f[8:]}.{f[5:7]}.{f[:4]}" if f else ""

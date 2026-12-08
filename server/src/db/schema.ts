@@ -65,7 +65,10 @@ export const shipments = pgTable("shipments", {
   stage: text("stage").notNull(),
   eta: ts("eta"),
   openedAt: ts("opened_at").notNull(),
+  /** when it closed (engine.ts closedAt): its records are destroyed TRADE_RECORDS_YEARS after (closed-files.ts); none while open */
+  closedAt: ts("closed_at"),
 }, (t) => [
+  index("shipments_closed_at").on(t.closedAt),
   index("shipments_parties").using("gin", t.parties),
   index("shipments_agency_orgs").using("gin", t.agencyOrgs),
   index("shipments_agencies_live").using("gin", t.agenciesLive),
@@ -146,7 +149,9 @@ export const notices = pgTable("notices", {
   person: text("person"),
   at: ts("at").notNull(),
   read: boolean("read").notNull().default(false),
-}, (t) => [index("notices_owner").on(t.org, t.ws, t.at), index("notices_updated").on(t.updatedAt)]);
+  /** the file it is about: it goes with the file (closed-files.ts) */
+  shipment: text("shipment"),
+}, (t) => [index("notices_owner").on(t.org, t.ws, t.at), index("notices_updated").on(t.updatedAt), index("notices_shipment").on(t.shipment)]);
 
 export const messages = pgTable("messages", {
   ...aggregate<Message>(),

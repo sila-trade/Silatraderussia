@@ -3292,6 +3292,7 @@ export const MESSAGES = {
   "libraryPage.requirementRow.3": { en: "Applies where it is on {onList}", ru: "Применяется, если товар включен в перечень: {onList}", p: { onList: "text" }, moved: true },
   "libraryPage.lineCard.1": { en: "{rate}% of the customs value", ru: "{rate} % таможенной стоимости", p: { rate: "n" }, moved: true },
   "libraryPage.rateWithNote": { en: "{rate}% of the customs value, {note}", ru: "{rate} % таможенной стоимости, {note}", p: { rate: "n", note: "code" } },
+  "libraryPage.ratePending": { en: "A note to the EAEU Common Customs Tariff changes the rate from the day a decision enters into force ({decision}); until the EAEU legal portal gives that day, the rate above applies", ru: "Примечание к ЕТТ ЕАЭС меняет ставку с даты вступления в силу решения ({decision}); пока правовой портал ЕАЭС эту дату не указывает, применяется ставка выше", p: { decision: "code" } },
   "libraryPage.rateUntil": { en: "Set by a note to the EAEU Common Customs Tariff until {date}", ru: "Ставка установлена примечанием к ЕТТ ЕАЭС и действует по {date}", p: { date: "date" } },
   "libraryPage.lineCard.2": { en: "{fmtDate}; {only}", ru: "{fmtDate}; {only}", p: { fmtDate: "text", only: "text" }, moved: true },
 

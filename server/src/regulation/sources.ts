@@ -106,7 +106,7 @@ const NEW_ACTS: [id: string, body: string, word: string, publisher: Bi, title: B
   ["fsrar", "db81d9bd-0f08-4fea-a8db-f67b8f9ce5d2", "алкогольной", { en: "Rosalkogoltabakkontrol", ru: "Росалкогольтабакконтроль" },
     { en: "New orders of Rosalkogoltabakkontrol on alcohol products", ru: "Новые приказы Росалкогольтабакконтроля об алкогольной продукции" }, ["alcohol-licence", "alcohol-marks"]],
   ["cbr", "28f01466-a630-4a8d-8478-944896e73d2a", "Указание", { en: "Bank of Russia", ru: "Банк России" },
-    { en: "New Directions of the Bank of Russia published on the official portal", ru: "Новые указания Банка России, опубликованные на официальном портале" }, []],
+    { en: "New Directions of the Bank of Russia published on the official portal", ru: "Новые указания Банка России, опубликованные на официальном портале" }, ["B-CONTRACT"]],
 ];
 const newActs = (): Source[] => NEW_ACTS.map(([id, body, word, publisher, title, rules]) => ({
   id: `acts:${id}`, publisher, title, rules, kind: "acts", everyHours: 24,
@@ -170,7 +170,8 @@ const BASE: Source[] = [
     publisher: { en: "Bank of Russia", ru: "Банк России" },
     title: { en: "Legal acts of the Bank of Russia on currency control (Instruction 181-I and its amendments)", ru: "Правовые акты Банка России: валютный контроль (Инструкция 181-И и изменяющие её указания)" },
     url: "https://www.cbr.ru/na/?la.Search=&la.TagId=52&la.VidId=&la.Date.Time=Any&la.Date.DateFrom=&la.Date.DateTo=",
-    rules: [],
+    // (the contract a declaration rests on carries the unique number its bank gives under 181-И: catalog.ts B-CONTRACT)
+    rules: ["B-CONTRACT"],
     from: /^Любая тема$/, until: /^Архив$/, ignore: [/^Загрузка/], homeOnly: true,
   },
   // (the Union's legal portal's newest acts of the Council, the Board and the Commission, where the Board's and the

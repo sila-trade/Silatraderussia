@@ -1,5 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { COMMANDS } from "@core/actions";
+import { COMMANDS, fileOfNotice } from "@core/actions";
 import { dtNo, FORM } from "./form";
 import { closedAt, isClosed, stage } from "@core/engine";
 import { resetEnv } from "@core/env";
@@ -11,7 +11,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // A file is finished on Sila once the authorised signatory approves its declaration: it is declared and goes to the archive,
 // kept as it is. The broker files it in the customs system from the declaration sheet; what follows (customs' check, the duty,
 // the release, the port) is in the systems that own it. Nothing more is added to the file; the documents stay to read,
-// and its parties can still message about it.
+// and its parties can still message about it. When it closed (its cancellation, its goods' release, else the approval)
+// starts the time its records are kept (A6-08).
 
 const AT = "2026-10-01T09:00:00.000Z";
 const DONE = "SF-26-0361"; // declared and released before Sila stopped at the declaration
@@ -29,6 +30,7 @@ describe("a declared file is closed and archived", () => {
     expect(s.declaration.state).toBe("draft");
     expect(stage(s)).not.toBe("declared");
     expect(isLive(s)).toBe(true);
+    expect(closedAt(s)).toBeUndefined();
     COMMANDS.approveDeclaration(st, broker, OPEN);
     expect(stage(file(OPEN))).toBe("declared");
     expect(closedAt(file(OPEN))).toBe(file(OPEN).declaration.approvedAt);
@@ -41,6 +43,10 @@ describe("a declared file is closed and archived", () => {
     // released, or cancelled: closed
     expect(isClosed({ declaration: { state: "released" } } as never)).toBe(true);
     expect(isClosed({ declaration: { state: "draft" }, cancelled: true } as never)).toBe(true);
+    // when it closed, from which its records are kept (A6-08): the release once its goods are out, or the cancellation
+    const release = { on: "2026-10-20", by: "p-sokolova", org: "gorizont", at: "2026-10-20T09:00:00.000Z" };
+    expect(closedAt({ ...file(OPEN), declaration: { ...file(OPEN).declaration, release } })).toBe(release.at);
+    expect(closedAt({ declaration: { state: "draft" }, cancelled: { at: AT, by: "p-sokolova", reason: { en: "x" } } } as never)).toBe(AT);
   });
 
   it("a file recorded further along before counts as declared", () => {
@@ -56,5 +62,12 @@ describe("a declared file is closed and archived", () => {
     expect(() => FORM.addDocument(st, imp, DONE, "OTHER", { name: "x.pdf", size: 10 }, { number: "X-1" })).toThrow(/closed and archived/);
     COMMANDS.sendMessage(st, imp, broker.org, { en: "The duty on this one" }, DONE);
     expect(st.messages.at(-1)?.shipment).toBe(DONE);
+  });
+  it("a notice goes with the file it names, else the one its link opens (A6-08)", () => {
+    expect([
+      fileOfNotice({ shipment: "SF-1", href: "/shipment?id=SF-2" }),
+      fileOfNotice({ href: "/shipment?tab=docs&id=SF-26%2F2#doc" }),
+      fileOfNotice({ href: "/messages" }),
+    ]).toEqual(["SF-1", "SF-26/2", undefined]);
   });
 });

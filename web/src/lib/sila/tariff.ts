@@ -209,7 +209,7 @@ const ettOn = (d: TariffData, code: string, stored: [number | null, string], day
   // (the notes' clauses in their order, the last in force winning, as the build reads them: notes_ett.py rate_on)
   for (const n of d.ett?.[code] ?? []) for (const [rate, note, from, to, decision] of d.ettRates?.[n] ?? []) {
     if (decision && !from) { if (!to || to >= day) at = { ...at, pending: decision }; }
-    else if ((!from || from <= day) && (!to || to >= day)) at = { rate, note, ...(to ? { until: to } : {}) };
+    else if ((!from || from <= day) && (!to || to >= day)) at = { rate, note, ...(to ? { until: to } : {}), ...(at.pending ? { pending: at.pending } : {}) };
   }
   return at;
 };

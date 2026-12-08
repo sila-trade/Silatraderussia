@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { dutyEstimate, dutyLine, ettRateOn, lineOf, setRates, specificOf, specificQty } from "@core/tariff";
+import { dutyEstimate, dutyLine, ettRateOn, lineOf, setRates, setTariff, specificOf, specificQty } from "@core/tariff";
 import type { Line } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { readFileSync } from "node:fs";
@@ -98,6 +98,11 @@ describe("the ЕТТ's rate on the declaration's day (QA RF-02)", () => {
     // a coat, 6102 30 100 0: 10 %; 15 % by note 800С from the entry into force of Решение Совета ЕЭК № 110 of 09.09.2026, which is 01.11.2026
     expect(ettRateOn("6102301000", "2026-10-15")?.rate).toBe(10);
     expect(ettRateOn("6102301000", "2026-11-01")?.rate).toBe(15);
+    // while the portal gives no day for the decision, the note's rate isn't applied, and the decision it waits for is named
+    const d = loadTariffFile(tariffPath());
+    setTariff({ ...d, ettRates: { ...d.ettRates, "800С": d.ettRates!["800С"].map(([r, n, , to, dec]) => [r, n, "", to, dec]) } });
+    expect(ettRateOn("6102301000", "2026-11-15")).toMatchObject({ rate: 10, pending: "Решение Совета ЕЭК № 110 от 09.09.2026" });
+    setTariff(d);
   });
 });
 

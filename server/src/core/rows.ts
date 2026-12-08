@@ -1,5 +1,6 @@
 import { agencyLive, forAgency } from "@core/agency";
-import { fileParties, stage } from "@core/engine";
+import { fileOfNotice } from "@core/actions";
+import { closedAt, fileParties, stage } from "@core/engine";
 import { atCustoms } from "@core/policy";
 import type { AuditEntry, BillingEntry, Org, Shipment, State } from "@core/types";
 import { sha256 } from "./env";
@@ -47,6 +48,8 @@ export const COLLS: Coll[] = [
     awaiting_broker: s.awaitingBroker ?? null, broker_asked: !!s.brokerAskedAt, post: s.post || null, parties: fileParties(s), agency_orgs: agencyOrgsOf(s, ctx), agencies_live: agenciesLiveOf(s, ctx),
     // the file reached the post (policy: atCustoms): customs' seats read it from then
     shared: atCustoms(s), cancelled: !!s.cancelled, decl_state: s.declaration.state, stage: stage(s), eta: s.eta, opened_at: s.createdAt,
+    // (when it closed, for how long its records are kept: closed-files.ts)
+    closed_at: closedAt(s) ?? null,
   })),
   c<State["papers"][number]>("papers", "papers", "array", (p) => `${p.org}:${p.type}`, (p) => ({ org: p.org, type: p.type })),
   c<State["mandates"][number]>("mandates", "mandates", "array", (m) => m.id, (m) => ({ importer: m.importer, broker: m.broker, state: m.state })),
@@ -59,7 +62,7 @@ export const COLLS: Coll[] = [
   c<NonNullable<State["bankSets"]>[number]>("bankSets", "bank_sets", "array", (x) => x.id, (x) => ({ shipment: x.shipment, org: x.org })),
   c<NonNullable<State["briefs"]>[number]>("briefs", "briefs", "array", (x) => x.id, (x) => ({ post: x.post })),
   c<NonNullable<State["regChanges"]>[number]>("regChanges", "reg_changes", "array", (x) => x.id, (x) => ({ source: x.source, state: x.state, at: x.at })),
-  c<State["notices"][number]>("notices", "notices", "array", (n) => n.id, (n) => ({ org: n.org, ws: n.ws, post: n.post ?? null, person: n.person ?? null, at: n.at, read: !!n.read })),
+  c<State["notices"][number]>("notices", "notices", "array", (n) => n.id, (n) => ({ org: n.org, ws: n.ws, post: n.post ?? null, person: n.person ?? null, at: n.at, read: !!n.read, shipment: fileOfNotice(n) ?? null })),
   c<State["messages"][number]>("messages", "messages", "array", (m) => m.id, (m) => ({ from_org: m.from, to_org: m.to, by_person: m.by || null, to_person: m.toPerson ?? null, shipment: m.shipment ?? null, at: m.at })),
   c<State["mails"][number]>("mails", "mails", "array", (m) => m.id, (m) => ({ to_org: m.to, shipment: m.shipment ?? null, at: m.at })),
   c<BillingEntry>("billing", "billing_ledger", "array", (e) => e.id, (e) => ({ org: e.org, kind: e.kind, rub: e.rub, at: e.at, shipment: e.shipment ?? null, invoice: e.invoice ?? null }), true),
