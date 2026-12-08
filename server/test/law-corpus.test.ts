@@ -310,7 +310,8 @@ describe("the corpus's texts", () => {
   it("an act cut into articles keeps each as its own, in numbers that rise without a gap, and blank only where the publisher prints none", () => {
     for (const [id, last] of [["tr-ts-012", 8], ["cmr-1956", 51]] as const) {
       const p = prov(id);
-      expect(p.filter((x) => x.blank && (x.marker ?? "").replace(/\D+/g, "") !== (x.marker ?? "").replace(/\D+/g, "") || (x.blank && /[a-zа-я]{4,}/i.test((x.marker ?? "").replace(/^(Статья|Article)\.?\s*\d+/i, "")))).map((x) => x.id), id).toEqual([]);
+      // (blank only where the publisher prints the number alone: a marker with the article's words in it is text cut into the marker)
+      expect(p.filter((x) => x.blank && /[a-zа-я]{4,}/i.test((x.marker ?? "").replace(/^(Статья|Article)\.?\s*\d+/i, ""))).map((x) => x.id), id).toEqual([]);
       expect(Array.from({ length: last }, (_, i) => String(i + 1)).filter((n) => !p.some((x) => x.id === n)), id).toEqual([]);
       expect(p.filter((x) => /^\d+$/.test(x.id) && !ru(x).length && !x.text.en).map((x) => x.id), id).toEqual([]);
     }
