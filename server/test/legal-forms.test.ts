@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { endsInForm, LEGAL_FORMS, nameWords } from "@core/legal-forms";
+import { endsInForm, isSoleTrader, LEGAL_FORMS, nameWords } from "@core/legal-forms";
 import { printedParty, sameCompany } from "@core/parties";
 import { withReading } from "@core/form-reading";
 import { seed } from "@core/seed";
@@ -12,6 +12,13 @@ import { nameKey } from "@core/review";
 const org = (en: string) => ({ name: { en }, short: { en } });
 
 describe("company legal forms", () => {
+  it("a sole trader is known by its form or by its ОГРНИП, a company by neither (A6-04)", () => {
+    expect(isSoleTrader({ name: { en: "Gorizont Trade LLC", ru: "ООО «Горизонт Трейд»" }, ids: { cr: "1027700132195" } })).toBe(false);
+    for (const name of [{ en: "IP Ivanov Ivan Ivanovich", ru: "ИП Иванов Иван Иванович" }, { en: "Ivanov I. I. IP" }, { en: "x", ru: "Индивидуальный предприниматель Иванов И. И." }, { en: "Sole trader Ivanov" }])
+      expect(isSoleTrader({ name })).toBe(true);
+    expect(isSoleTrader({ name: { en: "Ivanov Ivan" }, ids: { cr: "3 04500116000157" } })).toBe(true);
+  });
+
   it("a name ends in its form however it is written", () => {
     for (const n of ["Maison Lumière Cosmétiques SAS", "Neva Bridge Co., Ltd.", "Krepost Freight Services W.L.L.", "Nordic Line A/S", "Hsinchu NetLink Sdn. Bhd.", "Allianz Global SE"]) expect(endsInForm(n)).toBe(true);
     for (const n of ["Lyon, France", "Maison Lumière", "Sheremetyevo Airport"]) expect(endsInForm(n)).toBe(false);

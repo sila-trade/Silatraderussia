@@ -33,6 +33,16 @@ export const LEGAL_FORMS: ReadonlySet<string> = new Set([
 const asForm = (w: string) => w.toLowerCase().replace(/[./]/g, "").replace(/[,;:]+$/, "");
 /** A word that is a legal form, or part of one. */
 export const isLegalForm = (w: string) => LEGAL_FORMS.has(asForm(w));
+/**
+ * Whether a party is an individual entrepreneur (ИП) or other sole trader: its name is a person's name, so no source abroad
+ * is asked for it (152-ФЗ ст. 12; A6-04). By its form ("ИП Иванов И. И.", "Иванов И. И. ИП", "IP Ivanov", "индивидуальный
+ * предприниматель") or by its ОГРНИП, the 15 digits an entrepreneur's registration number has (a company's OGRN has 13).
+ */
+export function isSoleTrader(o: { name: { en: string; ru?: string }; ids?: { cr?: string } }): boolean {
+  const form = /^\s*(?:ип|ip)(?=[\s«"“])|(?:^|\s)(?:ип|ip)\s*$|индивидуальн\p{L}* предпринимател|individual entrepreneur|sole (?:trader|proprietor)/iu;
+  return [o.name.ru, o.name.en].some((n) => !!n && form.test(n)) || /^\d{15}$/.test((o.ids?.cr ?? "").replace(/\D/g, ""));
+}
+
 /** A name that ends in its legal form ("Maison Lumière Cosmétiques SAS", "Neva Bridge Co., Ltd."). */
 export const endsInForm = (s: string) => { const w = s.trim().split(/\s+/); return w.length > 0 && isLegalForm(w[w.length - 1]); };
 /** A legal form written out in words, as a Russian company's full name begins with it ("Общество с ограниченной

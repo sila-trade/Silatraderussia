@@ -6,7 +6,7 @@ import { closer, nameMatch, type NameMatch, words } from "../screening/match";
 // the source returns: Wikidata for politically exposed people, GLEIF for a company's parents, RDAP for when a domain
 // was registered and DNS for whether it exists. Each throws when its source can't be read, so the check says so.
 
-export type Sources = { get: Getter; wikidata: string; rdap: string; gleif: string; vies?: string; doh?: string; pause: (ms: number) => Promise<void> };
+export type Sources = { get: Getter; wikidata?: string; rdap: string; gleif: string; vies?: string; doh?: string; pause: (ms: number) => Promise<void> };
 
 const json = async (get: Getter, url: string, accept = "application/json", maxBytes = 4 * 1024 * 1024) => {
   const r = await get(url, { accept, maxBytes, timeoutMs: 30_000 });
@@ -29,7 +29,7 @@ export const PEP_YEARS = 5;
  */
 export async function peps(src: Sources, name: string, lang: "en" | "ru", now = Date.now()): Promise<PepHit[]> {
   const ours = words(name);
-  if (ours.length < 2) return [];
+  if (ours.length < 2 || !src.wikidata) return [];
   const q = `SELECT ?item ?name ?position ?positionLabel ?start ?end WHERE {
   SERVICE wikibase:mwapi { bd:serviceParam wikibase:api "EntitySearch"; wikibase:endpoint "www.wikidata.org"; mwapi:search "${plain(name)}"; mwapi:language "${lang}"; mwapi:limit "10" . ?item wikibase:apiOutputItem mwapi:item . }
   ?item wdt:P31 wd:Q5 .

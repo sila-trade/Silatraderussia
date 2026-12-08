@@ -364,7 +364,7 @@ if (config.ROLE !== "web") {
     .then((on) => log.info(Object.fromEntries(on), "outside sources"), () => {});
   if (screening) log.info({ every: `${screening.everyHours} h`, from: [...new Set(Object.values(screening.urls).map((u) => new URL(u).host))] }, "sanctions screening on");
   log.info({ every: `${regulation.everyHours} h`, sources: regulation.sources.length, waiting: regulation.waiting?.size ?? 0, gateway: !!regulation.proxyFor }, "regulation watcher");
-  if (diligence) log.info({ every: `${diligence.everyDays} d`, from: [diligence.src.wikidata, diligence.src.gleif, diligence.src.rdap].map((u) => new URL(u).host) }, "due diligence on");
+  if (diligence) log.info({ every: `${diligence.everyDays} d`, from: [diligence.src.wikidata, diligence.src.gleif, diligence.src.rdap].filter((u): u is string => !!u).map((u) => new URL(u).host) }, "due diligence on");
   process.once("beforeExit", () => { clearInterval(alerts); clearInterval(tick); clearInterval(sweep); clearInterval(batch); clearInterval(anchor); clearInterval(chained); clearInterval(screens); clearInterval(diligences); clearInterval(values); clearInterval(rates); clearInterval(weighs); clearInterval(watches); clearInterval(rounds); clearInterval(windows); });
   void work();
   void transfers();

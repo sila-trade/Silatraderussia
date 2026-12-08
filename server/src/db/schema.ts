@@ -571,20 +571,6 @@ export const regSources = pgTable("reg_sources", {
 });
 
 /**
- * A verified company's record at the Global LEI register, as the registry watch last read it. Sila no longer re-reads
- * these records: nothing reads or writes the table, kept until a migration drops it.
- */
-export const registryWatch = pgTable("registry_watch", {
-  org: text("org").primaryKey(),
-  lei: text("lei").notNull(),
-  record: jsonb("record").notNull(),
-  checkedAt: ts("checked_at"),
-  changedAt: ts("changed_at"),
-  error: text("error"),
-  errorAt: ts("error_at"),
-});
-
-/**
  * Due diligence on each party (docs/adr/0021): what the last run was made on (the names, the e-mail, the LEI), when,
  * and how it went. A party is due again when what it ran on changes, every DILIGENCE_EVERY_DAYS, or, when a source
  * couldn't be read, a few hours later. What the checks found is on the party itself (orgs.data.dd).
