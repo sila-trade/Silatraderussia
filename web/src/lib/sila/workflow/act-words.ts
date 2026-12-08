@@ -88,6 +88,8 @@ export function actMsg(s: Shipment, a: ActNow, form: "do" | "other" | "done" | "
   if (a.act.id === "broker.name" && form === "do") return msg("lead.planOf.71", { file: { code: s.id } });
   // (a company's verification: as it stands with Sila, its own step)
   if (a.act.id.endsWith(".verify")) return verifyMsg(a, form, st);
+  // (the declaration nobody has prepared on this file, as when the importer moved it to another broker: that broker's step is to prepare it)
+  if (a.act.id === "declaration.approve" && form === "do" && s.declaration.state === "not_ready") return { id: "plan.declaration.prepare", p: { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, ...ACT_VALUES["declaration.prepare"]!(s, st) } };
   // (an act's entry is its id's, with the values it names: held to the table by the act words test)
   return { id: `plan.${a.act.id}` as Msg["id"], p: { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, ...(ACT_VALUES[a.act.id]?.(s, st) ?? {}) } };
 }
