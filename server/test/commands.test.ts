@@ -119,6 +119,8 @@ const CASES: [string, Caller, string, unknown[]][] = [
   ["Sila adds a shipping agent already named on a file: the same company", seat("admin", "sila", "p-grigorieva"), "addOrg", [{ kind: "carrier", name: { en: "Nevsky Shipping Agency" }, email: "do@nevsky-agency.ru", country: "RU" }]],
   ["importer uploads its renewed authority to sign", seat("trade", "gorizont", "p-sokolova"), "addPaper", ["SIG", { name: "sig.pdf", size: 40_000, sha256: "b".repeat(64) }, { number: "SIG-2026-4471", validUntil: "2027-09-30T06:00:00.000Z" }]],
   ["Sila adds a rule", seat("admin", "sila", "p-grigorieva"), "addRule", [{ layer: "goods", type: "SDS", owner: "exporter", due: "before_shipping", when: { goods: ["chemicals"] }, source: { en: "FCS circular" }, note: { en: "Safety data sheet" } }]],
+  // (a declaration signed and not filed keeps its file open: the rule reaches SF-26-0398, approved above; release run of 8 December)
+  ["Sila adds a rule a signed, unfiled file takes too", seat("admin", "sila", "p-grigorieva"), "addRule", [{ layer: "goods", type: "INSPECTION", owner: "exporter", due: "before_shipping", when: { hs: ["0910"] }, source: { en: "FCS circular" }, note: { en: "A pre-shipment inspection certificate" } }]],
   ["importer cancels a file", seat("trade", "gorizont", "p-sokolova"), "cancelShipment", ["SF-26-0418", "Order cancelled by the buyer"]],
 ];
 

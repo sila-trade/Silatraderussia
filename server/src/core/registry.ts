@@ -2,7 +2,7 @@ import { z } from "zod";
 import type { CommandName } from "@core/actions";
 import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MAX_OTHER_SUPPLIERS, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
 import { HELD, HELD_LINE } from "@core/doc-fields";
-import { DECLARED } from "./rows";
+import { FILED } from "./rows";
 import type { Need } from "./slice";
 import { OPERATOR } from "@core/gov";
 import { TARIFF_DIGITS } from "@core/tariff";
@@ -120,13 +120,13 @@ type Spec = {
 const t = <T extends [z.ZodType, ...z.ZodType[]] | []>(...items: T) => z.tuple(items as never) as unknown as z.ZodTuple<T, null>;
 /** The files the daily reminders look at: those still moving, and the D/A collections whose accepted draft falls due
  * after the declaration. */
-export const REMINDED = `not cancelled and (decl_state not in ${DECLARED} or (data->>'payment' = 'cad' and data->>'bankSettled' is null))`;
+export const REMINDED = `not cancelled and (decl_state not in ${FILED} or (data->>'payment' = 'cad' and data->>'bankSettled' is null))`;
 const onFile = (a: never[]): Need => ({ files: [a[0] as string] });
 const spec = <A extends z.ZodType>(args: A, need: Spec["need"] = onFile, more: Partial<Spec> = {}) => ({ args, need, ...more }) as Omit<Spec, "args"> & { args: A };
 /** An importer's appointments, and its files waiting for a broker: what decides whether an unsigned one stays. */
 const unsignedOf = (org: string) => ({ mandatesOf: [org], filesWhere: [{ where: "importer = $1 and awaiting_broker is not null and broker is null and not cancelled", params: [org] as unknown[] }] });
 /** The files still running (not cancelled, the declaration not approved): what a change to the rules reaches. */
-const running = () => ({ filesWhere: [{ where: `not cancelled and decl_state not in ${DECLARED}`, params: [] as unknown[] }] });
+const running = () => ({ filesWhere: [{ where: `not cancelled and decl_state not in ${FILED}`, params: [] as unknown[] }] });
 
 /** What a paper states beside its number (actions.ts PaperDetails): a registration's name and address, a bank's BIC and LEI, a carrier's code, the people an authority to sign names. */
 const paperDetails = z.object({ name: text(200).optional(), address: text(300).optional(), bic: text(11).optional(), lei: text(20).optional(), code: text(4).optional(), provider: z.enum(["SMDG", "NMFTA"]).optional(),
@@ -415,7 +415,7 @@ export const TYPED = {
   // (with the client's files the brokerage has or is asked for that aren't declared: they come back to the client, D260)
   recordBrokerContract: spec(t(id, text(60), z.string().max(40)), (a) => ({ mandates: [a[0] as string] }), { ws: ["broker"] }),
   // (a declaration signed and not yet recorded filed goes back with the file: actions.ts brokerOff, QA WL-13)
-  endMandate: spec(t(id), (a) => ({ mandates: [a[0] as string], filesWhere: [{ where: `not cancelled and (decl_state not in ${DECLARED} or decl_state = 'approved') and importer = (select importer from mandates where id = $1) and (broker = (select broker from mandates where id = $1) or awaiting_broker = (select broker from mandates where id = $1))`, params: [a[0]] }] }), { ws: ["trade", "broker"] }),
+  endMandate: spec(t(id), (a) => ({ mandates: [a[0] as string], filesWhere: [{ where: `not cancelled and decl_state not in ${FILED} and importer = (select importer from mandates where id = $1) and (broker = (select broker from mandates where id = $1) or awaiting_broker = (select broker from mandates where id = $1))`, params: [a[0]] }] }), { ws: ["trade", "broker"] }),
   renewPaper: spec(t(docType, file.optional(), entered.optional(), paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] }), { ws: ["trade", "broker"] }),
   addPaper: spec(t(docType, file, stated, paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] }), { ws: ["trade", "broker"] }),
   inviteOrg: spec(t(text(200), country, email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string }), { ws: ["trade", "broker"] }),
@@ -434,11 +434,11 @@ export const TYPED = {
   setIndustry: spec(t(z.object({ ref: text(80), on: iso, codes: z.array(z.string().regex(/^\d{4,12}$/)).min(1).max(300) }).strict().nullable()), () => ({}), { ws: ["trade"] }),
   setOwnEmail: spec(t(email), () => ({}), { system: true }),
   // the files still being prepared that list the company papers as shipment documents, from before they were the account's
-  papersToAccounts: spec(t(), () => ({ filesWhere: [{ where: `decl_state not in ${DECLARED} and not cancelled and data->'checklist' @> '[{"fromPapers": true}]'`, params: [] }] }), { system: true }),
+  papersToAccounts: spec(t(), () => ({ filesWhere: [{ where: `decl_state not in ${FILED} and not cancelled and data->'checklist' @> '[{"fromPapers": true}]'`, params: [] }] }), { system: true }),
   // (both in pages of the files' ids, as ops/papers.ts takes them in the background: AR-05)
   recheckFiles: spec(t(z.array(id).max(1000).optional()), (a) => ({ filesWhere: [a[0] ? { where: "id = any($1)", params: [a[0]] } : { where: "not cancelled and decl_state <> 'released' and data->'declaration'->'release' is null", params: [] }] }), { system: true }),
   // a new version of the ТН ВЭД active: the files not yet declared take it (actions.ts retariffFiles)
-  retariffFiles: spec(t(z.array(id).max(1000).optional()), (a) => ({ filesWhere: [a[0] ? { where: "id = any($1)", params: [a[0]] } : { where: `not cancelled and decl_state not in ${DECLARED}`, params: [] }] }), { system: true }),
+  retariffFiles: spec(t(z.array(id).max(1000).optional()), (a) => ({ filesWhere: [a[0] ? { where: "id = any($1)", params: [a[0]] } : { where: `not cancelled and decl_state not in ${FILED}`, params: [] }] }), { system: true }),
   changeEmail: spec(t(id, email), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] }), { ws: ["trade", "broker"] }),
   addMember: spec(t(z.object({ name: text(200), email, title: text(120).optional(), admin: z.boolean().optional(), licence: text(60).optional() }).strict()), () => ({})),
   addOrg: spec(t(z.union([
@@ -454,7 +454,7 @@ export const TYPED = {
   // Sila deleting someone's account at their request: each seat, with that seat's company and its people (routes/admin.ts)
   deleteAccountOf: spec(t(id, text(500)), (a) => ({ colleaguesOf: [a[0] as string] }), { ws: ["admin"] }),
   // a company's admin closing its account: its files still in progress (any stops it) and its appointments
-  closeCompany: spec(t(), (_a, actor) => ({ mandatesOf: [actor.org], filesWhere: [{ where: `($1 = any(parties) or awaiting_broker = $1) and not cancelled and decl_state not in ${DECLARED}`, params: [actor.org] }] }), { ws: ["trade", "broker"] }),
+  closeCompany: spec(t(), (_a, actor) => ({ mandatesOf: [actor.org], filesWhere: [{ where: `($1 = any(parties) or awaiting_broker = $1) and not cancelled and decl_state not in ${FILED}`, params: [actor.org] }] }), { ws: ["trade", "broker"] }),
   removePersonAt: spec(t(id, id), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),
   renamePersonAt: spec(t(id, id, bi), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),
   joined: spec(t(), () => ({})),
@@ -602,10 +602,10 @@ export const TYPED = {
     body: id, ref: text(80), issued: iso, url: z.string().url().max(500).optional(), change: id.optional(), product: bi, hazard: bi,
     hs: z.array(z.string().regex(/^(\d{2}|\d{4}|\d{6}|\d{8}|\d{10}|\d{12})$/)).min(1).max(100), countries: z.array(z.string().length(2)).max(250),
     action: z.enum(["ban", "test"]).optional(),
-  }).strict()), (a) => ({ ...((a[0] as { change?: string }).change ? { regChanges: [(a[0] as { change: string }).change] } : {}), filesWhere: [{ where: `not cancelled and decl_state not in ${DECLARED}`, params: [] }] }), { ws: ["admin"] }),
+  }).strict()), (a) => ({ ...((a[0] as { change?: string }).change ? { regChanges: [(a[0] as { change: string }).change] } : {}), filesWhere: [{ where: `not cancelled and decl_state not in ${FILED}`, params: [] }] }), { ws: ["admin"] }),
   // the body's circular lifting its measure, recorded by Sila's reviewer: every open file it can be on is loaded
   liftBan: spec(t(z.object({ body: id, lifts: z.array(text(80)).min(1).max(20), ref: text(80), issued: iso, url: z.string().url().max(500).optional(), change: id.optional() }).strict()),
-    (a) => ({ ...((a[0] as { change?: string }).change ? { regChanges: [(a[0] as { change: string }).change] } : {}), filesWhere: [{ where: `not cancelled and decl_state not in ${DECLARED}`, params: [] }] }), { ws: ["admin"] }),
+    (a) => ({ ...((a[0] as { change?: string }).change ? { regChanges: [(a[0] as { change: string }).change] } : {}), filesWhere: [{ where: `not cancelled and decl_state not in ${FILED}`, params: [] }] }), { ws: ["admin"] }),
 } satisfies Partial<Record<CommandName, unknown>>;
 export const REGISTRY: Partial<Record<CommandName, Spec>> = TYPED;
 

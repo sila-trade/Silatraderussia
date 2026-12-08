@@ -36,7 +36,13 @@ export { fileParties };
 const c = <T>(key: keyof State, table: string, shape: Coll["shape"], id: (row: T) => string, cols: (row: T, ctx: Ctx) => Cols, appendOnly?: boolean): Coll =>
   ({ key, table, shape, id: id as Coll["id"], cols: cols as Coll["cols"], appendOnly });
 
-/** Declared, as a query reads it: approved by the authorised signatory (or recorded further along before Sila stopped there). */
+/** Filed, as a query reads it: the declaration filed in the customs system (or recorded further along). A declaration
+ * approved and not filed keeps its file open, as the rules core has it (engine.ts isClosed: a corrected document or a new
+ * rule still reaches it; В-22): every query for the files still running reads this, never the approval. */
+export const FILED = "('filed', 'audited', 'released')";
+/** Declared, as a query reads it: approved by the authorised signatory or further along. For what a viewer loads by
+ * default (projection.ts: a file signed long ago comes when opened) and an importer's goods declared before (the
+ * agencies' first-import rule); never for the files a command reaches, which read FILED. */
 export const DECLARED = "('approved', 'filed', 'audited', 'released')";
 
 export const COLLS: Coll[] = [

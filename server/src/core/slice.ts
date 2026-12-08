@@ -4,7 +4,7 @@ import { registersPapers } from "@core/policy";
 import type { Shipment, State } from "@core/types";
 import type { Q } from "../db/q";
 import { sha256 } from "./env";
-import { COLL, DECLARED, emptyState, type Coll } from "./rows";
+import { COLL, emptyState, FILED, type Coll } from "./rows";
 import { openRow } from "./sealed";
 
 // A slice: the part of the database a command reads, loaded into the State shape the rules work on, with the version of
@@ -293,7 +293,7 @@ export class Slice {
       await this.filesWhere("shared and not cancelled and eta > now() - interval '1 day' and eta < now() + interval '31 days'", []);
       // each person's own work leads their e-mail (the owner, 7 November): the files with a document owed due by the end
       // of the day, or goods arriving today, and the files the news is about, to tell whose each is (actions.ts ownFile)
-      await this.filesWhere(`not cancelled and decl_state not in ${DECLARED} and ((eta > now() - interval '1 day' and eta < now() + interval '2 days')
+      await this.filesWhere(`not cancelled and decl_state not in ${FILED} and ((eta > now() - interval '1 day' and eta < now() + interval '2 days')
         or exists (select 1 from jsonb_array_elements(data->'checklist') i where i->>'state' in ('to_submit', 'needs_correction') and i ? 'dueAt' and (i->>'dueAt')::timestamptz < now() + interval '1 day'))`, []);
       const about = [...new Set(this.st.notices.map((n) => /[?&]id=([^&#]+)/.exec(n.href)?.[1]).filter((x): x is string => !!x).map(decodeURIComponent))];
       if (about.length) await this.loadFiles(about.filter((id) => !this.files.has(id)));
