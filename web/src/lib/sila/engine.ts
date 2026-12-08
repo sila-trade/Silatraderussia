@@ -2401,7 +2401,7 @@ const isCountry = (x: string) => !!countryNamed(x);
  * openingPlace) is no place the importer named: the invoice's own place is the deal's ("DDP Khimki,
  * Leningradskaya 4"), unless it lies in another country (a delivery abroad, which leaves the carriage to Russia to the buyer).
  */
-const DESTINATION_PLACE = /^(CPT|CIP|DAP|DPU|DDP)$/;
+const DESTINATION_PLACE = /^(CPT|CIP|DAP|DAT|DPU|DDP)$/;
 function invoiceNamesPlace(s: Pick<Shipment, "incoterm" | "post" | "termsFrom">, invoicePlace: string): boolean {
   const f = incotermOf(s.incoterm);
   if (!f.place || s.termsFrom === "invoice") return true;
@@ -3098,7 +3098,7 @@ export function exportDeclOf(st: Pick<State, "docs">, s: Shipment): Doc | undefi
 
 /** How much of the cost of getting the goods to the buyer a price on each Incoterms rule includes, from the seller's
  * door (EXW) to the buyer's (DDP); rules on one step include the same costs. */
-const COSTS_IN: Record<string, number> = { EXW: 0, FCA: 1, FAS: 2, FOB: 3, CFR: 4, CPT: 4, CIF: 5, CIP: 5, DAP: 6, DPU: 6, DDP: 7 };
+const COSTS_IN: Record<string, number> = { EXW: 0, FCA: 1, FAS: 2, FOB: 3, CFR: 4, CPT: 4, CIF: 5, CIP: 5, DAP: 6, DAT: 6, DPU: 6, DDP: 7 };
 
 /**
  * The export declaration against the invoice, product by product (6-digit HS), on the same basis

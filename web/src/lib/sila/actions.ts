@@ -1101,7 +1101,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // estimated (CW-09)
   need(!ratesAsOf() || hasRate(d.currency), "no_rate", "The Bank of Russia sets no official rate for this currency: pick one it does", "Банк России не устанавливает официальный курс этой валюты: выберите валюту, курс которой он устанавливает");
   // the delivery terms are one of Incoterms 2020's rules; their named place, when given from the list, is one of its places
-  need(!!incotermOf(d.incoterm).rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "Укажите одно из правил Инкотермс 2020, затем его место");
+  need(!!incotermOf(d.incoterm).rule, "incoterm_rule", "Name one of the Incoterms rules (2020, or DAT of 2010), then its place", "Укажите одно из правил Инкотермс 2020 (или DAT редакции 2010), затем его место");
   termsByMode(incotermOf(d.incoterm).rule!, d.mode);
   // under C and D terms the seller contracts the carriage: its forwarder is the seller's to name, on its link
   need(!d.forwarder || !sellerCarries(d.incoterm), "seller_books", "Under these terms the seller books the carriage and names its forwarder", "На этих условиях перевозку бронирует продавец и указывает своего экспедитора");
@@ -1363,7 +1363,7 @@ function enteredSound(e: Entered) {
   // (Russia's calendar days, as the sender's form counts them: not hours, which refused a document dated tomorrow at night)
   need(fabricating() || !e.date || homeDay(e.date) <= homeDay(new Date(clock() + DAY).toISOString()), "dated_ahead", "The document is dated after today: correct the date to sign it", "Документ датирован позже сегодняшнего дня: исправьте дату, чтобы подписать его");
   // an incoterm is one of Incoterms 2020's rules with its place
-  need(!e.incoterm?.trim() || !!incotermOf(e.incoterm).rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "Укажите одно из правил Инкотермс 2020, затем его место");
+  need(!e.incoterm?.trim() || !!incotermOf(e.incoterm).rule, "incoterm_rule", "Name one of the Incoterms rules (2020, or DAT of 2010), then its place", "Укажите одно из правил Инкотермс 2020 (или DAT редакции 2010), затем его место");
 }
 
 function applyEntered(doc: Doc, e?: Entered) {
@@ -3509,7 +3509,7 @@ function termsByMode(rule: string, mode: Mode) {
  *  the port or place the goods arrive at). */
 function termsNamed(s: Shipment, t: NonNullable<Correction["terms"]>) {
   const rule = incotermOf(t.rule).rule;
-  need(!!rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "Укажите одно из правил Инкотермс 2020, затем его место");
+  need(!!rule, "incoterm_rule", "Name one of the Incoterms rules (2020, or DAT of 2010), then its place", "Укажите одно из правил Инкотермс 2020 (или DAT редакции 2010), затем его место");
   termsByMode(rule, s.mode);
   need(!t.code || placeCheck(t.code) !== null, "place_from_list", "Pick the delivery terms' place in UN/LOCODE's list of places", "Выберите место условий поставки из перечня UN/LOCODE");
   const arrival = !t.code && /^C/.test(rule) ? POSTS[s.post] : undefined;

@@ -203,7 +203,7 @@ export function brokerModalWords(st: Pick<State, "orgs">, s: Shipment, { changin
  * (Incoterms 2020 B7): the supplier's forwarder clears them as a service, the importer stays the importer of record and
  * pays the duty (the owner, 8 November).
  */
-export const supplierClearsWords = (rule: string): Bi => /^(DAP|DPU)\b/i.test(rule)
+export const supplierClearsWords = (rule: string): Bi => /^(DAP|DAT|DPU)\b/i.test(rule)
   ? b("Your supplier's forwarder clears the goods for you, and names the broker. You remain the importer and pay the duty", "Экспедитор вашего поставщика оформляет товары от вашего имени и указывает таможенного представителя. Вы остаетесь импортером и уплачиваете пошлину")
   : renderBi(msg("fileWords.brokerModalWords.4", { rule: { code: `${rule}` } }));
 
