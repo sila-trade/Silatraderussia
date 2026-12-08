@@ -1728,7 +1728,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", coverWeights: "cover-weights", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", listed: "listed", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", coverWeights: "cover-weights", seals: "seals", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", listed: "listed", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1959,6 +1959,15 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         detail: bad.length ? b(bad.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), bad.map((x, i) => (i ? lowerFirstRu(ruOf(x)) : ruOf(x))).join("; "))
           : b(listIn([serial ? `Air waybill ${tr.number}` : "", boxes.length ? `${fragment(msg("word.container", { n: { n: boxes.length } })).en} ${listIn(boxes, "en", { and: false })}` : ""].filter(Boolean), "en", { and: false }) + ": check digits hold", listIn([serial ? `Авианакладная ${tr.number}` : "", boxes.length ? `${ruOf(fragment(msg("word.container", { n: { n: boxes.length } })))} ${listIn(boxes, "ru", { and: false })}` : ""].filter(Boolean), "ru", { and: false }) + ": контрольные цифры верны"),
         docs: [tr.id] });
+    }
+  }
+  // 3b1. the seals the documents name are the same ones (В-29): a flag, never held: customs reads them on the vehicle
+  {
+    const { docs, agree } = sealsAgree(st, s);
+    if (docs.length > 1) {
+      const said = (l: "en" | "ru") => docs.map((d) => `${l === "en" ? docOn(s, d.type, "short").en : ruOf(docOn(s, d.type, "short"))} ${d.seal!.trim()}`).join("; ");
+      checks.push({ key: CHECK.seals, label: b("Seals are the same on the documents", "Пломбы совпадают в документах"), state: agree ? "pass" : "warn", docs: docs.map((d) => d.id),
+        detail: renderBi(msg(agree ? "engine.sealsAgree" : "engine.sealsDiffer", { docs: { text: b(said("en"), said("ru")) } })) });
     }
   }
   // 3b2. the bill's freight, prepaid or collect, against the delivery terms: C and D rules have the seller carry the goods
@@ -3301,6 +3310,19 @@ export const containerOk = (c: string) => containerForm(c) && containerDigit(c) 
 /** A number as the Latin letters it looks like: a Cyrillic М, А or С typed on a Russian keyboard, or read so by the OCR, is the
  * Latin letter (ISO 6346 and the plates' look-alikes), upper case. */
 export const latinLookalike = (v: string) => v.toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => "ABEKMHOPCTYX"["АВЕКМНОРСТУХ".indexOf(c)]);
+/**
+ * The seals the file's documents name: the transport document's, the transit declaration's and the warehouse's report
+ * (ДО-1), each as it states them. Seals are customs' means of identification, which only customs changes or removes (ТК ЕАЭС
+ * ст. 341, 143); the same numbers on every document that names them, or the ones that differ (В-29). Fewer than two
+ * documents naming seals: nothing to compare.
+ */
+export function sealsAgree(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { docs: Doc[]; agree: boolean } {
+  const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
+  const nos = (d: Doc) => new Set((d.seal ?? "").split(/[,;\n]+/).map((x) => latinLookalike(x.replace(/^\s*(?:ЗПУ|SEALS?|ПЛОМБ[АЫ]?|NO|№)[\s.:№#-]*/i, "")).replace(/[^A-Z\d]/g, "")).filter(Boolean));
+  const docs = ([tr, docOf(st, s, "ENTRYDECL"), addedDocOf(st, s, "DO1")].filter((d): d is Doc => !!d && nos(d).size > 0));
+  const first = docs[0] && nos(docs[0]);
+  return { docs, agree: docs.length < 2 || docs.every((d) => nos(d).size === first!.size && [...nos(d)].every((x) => first!.has(x))) };
+}
 /** A container number as one function writes it: its look-alike letters Latin, no spaces or dashes (the check of the
  * references, the delivery order's, the slip beside a form's field, what a file's reading is set against). */
 export const containerNo = (c: string) => latinLookalike(c).replace(/[\s-]/g, "");

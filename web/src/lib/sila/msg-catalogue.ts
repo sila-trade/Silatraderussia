@@ -1907,6 +1907,8 @@ export const MESSAGES = {
   "engine.containerForm": { en: "Container {c} on the {v} isn't an ISO 6346 number: four letters, the fourth U, J or Z, then seven digits", ru: "Контейнер {c} в документе «{v}» не соответствует ISO 6346: четыре буквы, четвертая — U, J или Z, затем семь цифр", p: { c: "code", v: "text" } },
   "engine.awbDigits": { en: "{number}: the number has 11 digits, this one {n}", ru: "{number}: в номере 11 цифр, здесь {n}", p: { number: "text", n: "code" } },
   "engine.plateForm": { en: "Plate {p} on the {v} isn't a registration number: letters and digits", ru: "Госномер {p} в документе «{v}»: не регистрационный номер из букв и цифр", p: { p: "code", v: "text" } },
+  "engine.sealsAgree": { en: "The same seals on every document that names them: {docs}", ru: "Одни и те же пломбы во всех документах, где они указаны: {docs}", p: { docs: "text" } },
+  "engine.sealsDiffer": { en: "The seals aren't the same on the documents: {docs}. Customs reads them on the vehicle", ru: "Номера пломб в документах различаются: {docs}. Таможня сверяет их на транспортном средстве", p: { docs: "text" } },
   "engine.wagonDigit": { en: "Wagon {w} on the {v}: its check digit should be {d}", ru: "Вагон {w} в документе «{v}»: контрольная цифра должна быть {d}", p: { w: "code", v: "text", d: "code" } },
   "engine.wagonForm": { en: "Wagon {w} on the {v} isn't eight digits", ru: "Вагон {w} в документе «{v}»: номер не из восьми цифр", p: { w: "code", v: "text" } },
   "engine.freightCollect": { en: "The {v} has the freight collect, but under {rule} the seller pays the carriage", ru: "В документе «{v}» фрахт к оплате получателем, но по условию {rule} перевозку оплачивает продавец", p: { v: "text", rule: "code" } },

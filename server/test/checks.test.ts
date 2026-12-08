@@ -700,6 +700,23 @@ describe("a transport document's references, by their own check digits", () => {
     expect(weights()).toMatchObject({ state: "fail" });
     expect(weights().detail.en).toBe("The sea waybill states 150 packages and the temporary-storage acceptance report (DO-1) states 148 packages.");
   });
+  // (В-29: the seals are customs' means of identification, ТК ЕАЭС ст. 341, 143; a number that differs between the documents is a flag)
+  it("seals: the same numbers on every document that names them; a CMR's and the warehouse report's that differ are flagged, never held", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
+    const id = COMMANDS.createShipment(st, importer, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const seals = () => runChecks(st, s()).find((x) => x.key === "seals");
+    expect(docFields("CMR").map((f) => f.key)).toContain("seal");
+    FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "CMR")!.key, { name: "cmr.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-05" } },
+      { number: "CMR-26-0012", consignee: "gorizont", plate: "A123BC 77", onBoard: "2026-09-30", seal: "ЗПУ 0123456, 0123457" });
+    expect(seals()).toBeUndefined(); // (one document names seals: nothing to compare)
+    FORM.addDocument(st, importer, id, "DO1", { name: "do1.pdf", size: 900 }, { number: "DO1-77", storedOn: "2026-10-21T09:00:00.000Z", warehouse: "SVH Test", packages: 148, grossKg: 6000, seal: "0123457; 0123456" });
+    expect(seals()).toMatchObject({ state: "pass" }); // (any order, with or without the word before the number)
+    st.docs[s().docs.map((d) => st.docs[d]).find((d) => d?.type === "DO1")!.id].seal = "0123456, 0999999";
+    expect(seals()).toMatchObject({ state: "warn" });
+    expect(seals()!.detail.en).toMatch(/^The seals aren't the same on the documents: .*ЗПУ 0123456, 0123457; .*0123456, 0999999/);
+    expect(s().checklist.find((i) => i.type === "CMR")!.state).not.toBe("needs_correction");
+  });
   // (QA RL-09: the importer's contract with its supplier, held from an earlier file, was asked for again on every file)
   it("the importer's contract on an earlier file with the same supplier fills this file's contract row, while it runs", () => {
     installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); setEnv({ now: () => Date.parse("2026-10-05T09:00:00.000Z") }); st = seed(AT);

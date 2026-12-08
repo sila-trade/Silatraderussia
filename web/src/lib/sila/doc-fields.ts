@@ -159,6 +159,7 @@ export function docFields(type: DocType): Row[] {
   if (type === "DO1") add(day("storedOn", ui(ENTRY_UI.placedInStorageOn), { read: undefined, start: () => "", need: () => b("Enter the day the goods were placed in storage.", "Укажите день помещения товаров на хранение.") }),
     text("warehouse", ui(ENTRY_UI.warehouseAsNamed), { read: undefined, wide: true, start: () => "" }),
     text("against", ui(ENTRY_UI.transportDocumentNumber), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
     num("packages", ui(ENTRY_UI.packages), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { read: undefined }));
   // (the road carrier's papers: the plates the vehicle documents and the approval name, which the consignment note's are
   // checked against, and the approval's term: QA RL-06)
@@ -202,6 +203,8 @@ export function docFields(type: DocType): Row[] {
     // (the tractor and its trailer apart, and the day the carrier took the goods over, QA DCT-05)
     if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { ltr: true, read: undefined, start: () => "" }),
       day("onBoard", ui(ENTRY_UI.takenOverOn), { read: undefined }),
+      // (the seals on the vehicle, as the note states them, read where it has them: customs compares them, В-29)
+      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, start: () => "" }),
       // (box 5, the documents attached, which tie the note to its invoices: Convention on the CMR, Art. 6 § 1(e))
       text("attached", ui(ENTRY_UI.documentsAttached), { read: undefined, wide: true, start: () => "" }));
     add({ key: "pol", widget: "port", label: (c) => carried(c) === "rail" ? ENTRY_UI.stationOfDeparture : ENTRY_UI.loadedAt, read: "pol", start: () => "" },
@@ -220,7 +223,7 @@ export function docFields(type: DocType): Row[] {
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }),
       // (and the seals on them, as the note states them: QA DCT-09)
-      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
+      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, start: () => "" }),
       // (the note that stands as the transit declaration to a station inland: the number customs registered it under, typed
       // by its sender, never read off the note, DT-12)
       text("transitNo", ui(ENTRY_UI.transitDeclarationNo), { read: undefined, ltr: true, wide: true, show: (c) => !!c.s?.transit && !!POSTS[c.s.post]?.inland }));
@@ -235,6 +238,8 @@ export function docFields(type: DocType): Row[] {
   // the transit declaration the goods came on from where they entered the Union (ТК ЕАЭС ст. 143, 144): the country and
   // the customs office of departure it was registered at; under customs transit nothing is paid there, the payments
   // are secured and fall due in Russia, on the declaration for release (ст. 146)
+  // (the seals the declaration names, compared with the transport document's and the warehouse's report: В-29)
+  if (type === "ENTRYDECL") add(text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }));
   if (type === "ENTRYDECL") add(
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "" },
     // (its customs office is the body it was registered with, never the authority heading the page: read as customsOffice)
