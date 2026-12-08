@@ -24,7 +24,7 @@ import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
 import { consignments, declDay, dutyOnFiling, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
-import { actName, actTo, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
+import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
@@ -1231,7 +1231,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
 const creditEntered = (k: Doc): Entered => ({
   number: k.number, date: k.date, ...(k.currency ? { currency: k.currency } : {}), ...(k.total !== undefined ? { total: k.total } : {}),
   ...(k.issuingBody ? { issuingBody: k.issuingBody.en } : {}), ...(k.latestShipment ? { latestShipment: k.latestShipment } : {}), ...(k.validUntil ? { validUntil: k.validUntil } : {}),
-  ...(k.calls?.length ? { calls: k.calls } : {}), ...(k.availableWith ? { availableWith: k.availableWith } : {}), ...(k.rules ? { rules: k.rules } : {}),
+  ...(k.calls?.length ? { calls: k.calls } : {}), ...(k.availableWith ? { availableWith: k.availableWith } : {}), ...(k.rules ? { rules: k.rules } : {}), ...(k.availableBy ? { availableBy: k.availableBy } : {}), ...(k.tenorDays !== undefined ? { tenorDays: k.tenorDays } : {}), ...(k.tenorFrom ? { tenorFrom: k.tenorFrom } : {}), ...(k.transferable ? { transferable: true } : {}),
   ...(k.presentationDays !== undefined ? { presentationDays: k.presentationDays } : {}), ...(k.tolerance !== undefined ? { tolerance: k.tolerance } : {}),
   ...(k.cover !== undefined ? { cover: k.cover } : {}), ...(k.partials ? { partials: k.partials } : {}), ...(k.transship ? { transship: k.transship } : {}), ...(k.consigneeAsked ? { consigneeAsked: k.consigneeAsked } : {}) });
 
@@ -1337,7 +1337,7 @@ export type Confirmed = {
 export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "attached" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
-  | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
+  | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "availableBy" | "tenorDays" | "tenorFrom" | "transferable" | "rules" | "presentationDays" | "tolerance" | "marks"
   | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant" | "regs" | "establishment" | "establishments">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
@@ -1557,7 +1557,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   if (type === "LC" && prev && !amends && fromBank(st, prev.id)) {
     const was = creditDoc(st, s) ?? prev;
     // (partial shipments and transshipment too: fields 43P and 43T are terms of the credit, B1, QA CF-08)
-    const terms = (d: Doc) => JSON.stringify([d.total, d.currency?.trim().toUpperCase(), d.validUntil?.slice(0, 10), d.latestShipment?.slice(0, 10), d.tolerance ?? 0, d.presentationDays, [...(d.calls ?? [])].sort(), d.partials ?? "", d.transship ?? ""]);
+    const terms = (d: Doc) => JSON.stringify([d.total, d.currency?.trim().toUpperCase(), d.validUntil?.slice(0, 10), d.latestShipment?.slice(0, 10), d.tolerance ?? 0, d.presentationDays, [...(d.calls ?? [])].sort(), d.partials ?? "", d.transship ?? "", d.availableBy ?? "", d.tenorDays ?? "", d.tenorFrom ?? "", !!d.transferable]);
     need(terms(doc) === terms(was), "terms_changed", "This changes the credit's terms: send it as an amendment, with its number, for the beneficiary to accept", "Это меняет условия аккредитива: направьте его как изменение, с номером, для акцепта бенефициаром");
   }
   // several amendments may wait for the beneficiary at once, each answered on its own, accepted or rejected whole, and the
@@ -4690,7 +4690,7 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
     ...(kind === "discrepant" && extra.disposal ? { disposal: extra.disposal } : {}), ...(kind === "accepted" && extra.maturity ? { maturity: extra.maturity, ...off } : {}),
     // (returned where the seller called for the draft to be protested: the bank records it protested, URC 522 Art. 24)
     ...(kind === "returned" && protestOnReturn(s, set) ? { protested: true as const } : {}) }];
-  const what = actName(s, kind, set.acts), bank = orgName(st, a.org);
+  const what = actName(s, kind, set.acts, undefined, honourOf(st, s, set)), bank = orgName(st, a.org);
   // the documents returned (refused under a credit, or unpaid under a collection): the eBL among them goes back with
   // them, to whoever passed it to the bank, under the same reference (UCP 600 Art. 16(c)(iii)(b); URC 522 Art. 26)
   const title = kind === "returned" ? s.docs.map((id) => st.docs[id]).find((d) => d?.ebl?.state === "active" && d.ebl.holder === a.org) : undefined;

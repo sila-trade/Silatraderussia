@@ -447,6 +447,14 @@ export type Doc = {
   cover?: number;
   /** a letter of credit: the bank it is available with, as it names it ("Any bank" when any bank may take the documents) */
   availableWith?: string;
+  /** a letter of credit: how it is honoured, as field 41a of the MT700 says it (UCP 600 Art. 6 b): at sight by payment, by
+   * deferred payment, by acceptance of a draft, by negotiation, or mixed; and, for a term one (fields 42C, 42P), the days
+   * it runs and the day they run from (decision В-26) */
+  availableBy?: "payment" | "deferred" | "acceptance" | "negotiation" | "mixed";
+  tenorDays?: number;
+  tenorFrom?: "sight" | "bl" | "invoice" | "presentation";
+  /** a letter of credit: a transferable one (field 40A names it so, UCP 600 Art. 38) */
+  transferable?: boolean;
   /** a letter of credit: the rules it is subject to, as field 40E of the MT700 states them ("UCP LATEST VERSION"; "EUCP
    * LATEST VERSION" where documents may be presented electronically, the eBL among them: eUCP 2.1) */
   rules?: string;

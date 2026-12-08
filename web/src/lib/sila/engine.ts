@@ -1493,7 +1493,7 @@ export function creditDoc(st: Pick<State, "docs">, s: Shipment): Doc | undefined
   return { ...last, ...Object.fromEntries(CREDIT_TERMS.map((k) => [k, k in over ? over[k] : base?.[k as keyof Doc]])) } as Doc;
 }
 /** The terms of a letter of credit, as its bank enters them (doc-fields.ts LC): what an amendment changes. */
-export const CREDIT_TERMS: readonly string[] = ["issuingBody", "currency", "total", "availableWith", "rules", "latestShipment", "validUntil", "tolerance", "partials", "transship", "consigneeAsked", "presentationDays", "cover", "calls"];
+export const CREDIT_TERMS: readonly string[] = ["issuingBody", "currency", "total", "availableWith", "availableBy", "tenorDays", "tenorFrom", "transferable", "rules", "latestShipment", "validUntil", "tolerance", "partials", "transship", "consigneeAsked", "presentationDays", "cover", "calls"];
 const sameAmendment = (x?: string, y?: string) => !!x && !!y && x.trim().toUpperCase() === y.trim().toUpperCase();
 /** The credit as its bank sent it, version by version from the first, each amendment once: an amendment sent again
  * (the bank correcting its upload of it) stands in for the upload it replaced (D438, D439). */

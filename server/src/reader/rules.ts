@@ -1796,6 +1796,16 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const avail = (at("41A") ?? at("41D"))?.split(/\n|\bby (?:negotiation|payment|acceptance|def(?:erred)? payment|mixed p(?:ay)?me?nt)\b/i)[0].replace(/^(?:[\s.…,]*(?:with|by)\b)+[\s.…,]*/i, "").replace(/^[\s.…,]+/, "").trim();
     if (avail) field("availableWith", /^any bank\b/i.test(avail) ? "Any bank" : avail.replace(/[\s,;]+$/, ""), ["41A", "41D"], 0.9);
     field("rules", at("40E")?.split("\n")[0].trim().toUpperCase(), ["40E"]);
+    // how it is honoured (UCP 600 Art. 6 b: field 41a's manner), the term of a deferred or accepted one (42P, 42C: "90 DAYS
+    // AFTER B/L DATE", "AT SIGHT") and a transferable one (40A, Art. 38)
+    const by = /\bby\s+(negotiation|payment|acceptance|def(?:erred)?\s+payment|mixed\s+p(?:ay)?me?nt)\b/i.exec(`${at("41A") ?? at("41D") ?? ""}`.replace(/\s+/g, " "))?.[1].toLowerCase();
+    field("availableBy", by && (by.startsWith("def") ? "deferred" : by.startsWith("mixed") ? "mixed" : by), ["41A", "41D"], 0.9);
+    const term = (at("42P") ?? at("42C") ?? "").replace(/\s+/g, " ").toUpperCase(), n = /(\d{1,3})\s*DAYS?\b/.exec(term);
+    if (n || /\bAT SIGHT\b/.test(term)) {
+      field("tenorDays", n ? Number(n[1]) : 0, ["42P", "42C"], 0.9);
+      field("tenorFrom", /\b(?:B\/?L|BILL OF LADING|SHIPMENT|SHIPPING|TRANSPORT DOCUMENT|WAYBILL|AWB|CMR|CONSIGNMENT NOTE)\b/.test(term) ? "bl" : /\bINVOICE\b/.test(term) ? "invoice" : /\bPRESENT/.test(term) ? "presentation" : /\bSIGHT\b/.test(term) ? "sight" : undefined, ["42P", "42C"], 0.9);
+    }
+    if (/\bTRANSFERABLE\b/i.test(at("40A") ?? "") && !/\bNON[\s-]?TRANSFERABLE\b/i.test(at("40A") ?? "")) field("transferable", true, ["40A"]);
     // the bank that issued it: the message's sender, as its print heads it ("Sender: PJSC SEVERNY BANK  Receiver: …"),
     // never the message's title (simulated runs, 29 November: "MT 700 ISSUE OF A DOCUMENTARY CREDIT" read as its issuer)
     const sender = lines.slice(0, 8).map((l) => /\bsender\s*:\s*(.+?)(?:\s+receiver\s*:.*)?$/i.exec(l.text.replace(/\t/g, " "))?.[1].trim()).find((x) => x && /\p{L}{3}/u.test(x));

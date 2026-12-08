@@ -1,7 +1,8 @@
-import { msg, renderBi, fragment } from "./msg";
+import { counted, msg, renderBi, fragment } from "./msg";
 import { fmtAmount, fmtNum, fmtPrice } from "../format";
 import { type Bi, listIn, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { COUNTRY, docOn, POSTS, CARRIAGE_TYPES, statedTermsWords, travelsBy } from "./catalog";
+import { creditOf, honourOf } from "./bank";
 import { creditCallsFor, docOf } from "./engine";
 import { incotermOf, termsOf } from "./incoterms";
 import type { DocType, Shipment, State } from "./types";
@@ -98,6 +99,9 @@ export function creditDetails(st: Pick<State, "docs" | "orgs" | "papers">, s: Sh
   // an eBL is presented electronically: the credit says so in its rules (eUCP 2.1), or the bank may want paper
   if (s.billKind === "ebl") rows.push({ k: b("Applicable rules (field 40E)", "Применимые правила (поле 40E)"),
     v: b("EUCP LATEST VERSION: the eBL is presented electronically", "EUCP LATEST VERSION: eBL представляется в электронном виде") });
+  // how the credit on the file is honoured and when it falls due (decision В-26; fields 41a, 42C, 42P, 40A)
+  const k = creditOf(st, s);
+  if (k?.availableBy) rows.push({ k: b("Honoured (field 41a)", "Исполнение (поле 41a)"), v: fragment(msg("bankRules.honouredBy", { by: { key: k.availableBy }, hasTerm: { key: k.tenor ? "yes" : "no" }, count: counted("day", k.tenor?.days ?? 0), from: { key: k.tenor?.from ?? "sight" }, hasDue: { key: honourOf(st, s).due ? "yes" : "no" }, due: { date: honourOf(st, s).due }, transferable: { key: k.transferable ? "yes" : "no" } })) });
   const calls = creditCallsFor(st, s).map(call);
   rows.push({ k: b("Documents required (field 46A)", "Требуемые документы (поле 46A)"), v: b(`${exp?.short.en ?? "The beneficiary"} presents them after shipment: ${calls.map((x) => x.en).join("; ")}`, `${exp ? ruOf(exp.short) : "Бенефициар"} представляет их после отгрузки: ${calls.map((x) => lowerFirstRu(ruOf(x))).join("; ")}`) });
   return rows.filter((r): r is CreditRow => !!r);

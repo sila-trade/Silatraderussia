@@ -38,7 +38,11 @@ export type Credit = { doc: string; ref: string; amount?: number; currency: stri
   /** the insurance cover it calls for, in % of the CIF or CIP value, where it says (else 110: UCP 600 Art. 28(f)(ii)) */
   cover?: number;
   /** who it asks the transport document to be made out to (field 46A), where it says */
-  consignee?: Doc["consigneeAsked"] };
+  consignee?: Doc["consigneeAsked"];
+  /** how it is honoured, and for a term one the days and what they run from (fields 41a, 42C, 42P: UCP 600 Art. 6 b); unstated, not known */
+  availableBy?: Doc["availableBy"]; tenor?: { days: number; from: NonNullable<Doc["tenorFrom"]> };
+  /** a transferable credit (field 40A: UCP 600 Art. 38) */
+  transferable?: true };
 export function creditOf(st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>, s: Shipment): Credit | undefined {
   if (s.payment !== "lc") return undefined;
   const d = creditDoc(st, s);
@@ -48,7 +52,8 @@ export function creditOf(st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>,
   const own = s.bank && d.submittedBy === s.bank ? st.orgs?.[s.bank]?.name : undefined;
   return { doc: d.id, ref: d.number, amount: d.total, currency: d.currency?.trim().toUpperCase() || s.currency, latestShipment: d.latestShipment, expiry: d.validUntil,
     calls: d.calls?.length ? d.calls : undefined, bank: own ?? d.issuingBody, availableWith: d.availableWith, rules: d.rules?.trim() || undefined,
-    presentationDays: d.presentationDays ?? PERIODS.presentationDays, tolerance: d.tolerance ?? 0, partials: d.partials !== "not allowed", transship: d.transship !== "not allowed", ...(d.cover ? { cover: d.cover } : {}), ...(d.consigneeAsked ? { consignee: d.consigneeAsked } : {}) };
+    presentationDays: d.presentationDays ?? PERIODS.presentationDays, tolerance: d.tolerance ?? 0, partials: d.partials !== "not allowed", transship: d.transship !== "not allowed", ...(d.cover ? { cover: d.cover } : {}), ...(d.consigneeAsked ? { consignee: d.consigneeAsked } : {}),
+    ...(d.availableBy ? { availableBy: d.availableBy } : {}), ...(d.tenorDays !== undefined && d.tenorFrom ? { tenor: { days: d.tenorDays, from: d.tenorFrom } } : {}), ...(d.transferable ? { transferable: true as const } : {}) };
 }
 /**
  * The credit is subject to eUCP (field 40E): the documents presented in Sila are the presentation, examined from when
@@ -236,6 +241,25 @@ export function lastToPresent(st: Pick<State, "docs"> & Partial<Pick<State, "org
   return { expiry, period, last: expiry && period ? (homeDay(period) < homeDay(expiry) ? period : expiry) : period ?? expiry };
 }
 export const presentBy = (st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>, s: Shipment, through?: string) => lastToPresent(st, s, through).last;
+/**
+ * The day a credit's honour falls due, as one fact (decision В-26): at sight (by payment, by negotiation), the day of the
+ * complying presentation; a term one (deferred payment, acceptance, mixed), its days from the transport document's date,
+ * the invoice's, the presentation's or sight (the day the documents are taken up). None where the credit doesn't say
+ * how it is honoured, or the day it runs from isn't known yet.
+ */
+export function creditMaturity(k: Pick<Credit, "availableBy" | "tenor"> | undefined, on: { bl?: string; invoice?: string; presentation?: string }): string | undefined {
+  if (!k?.availableBy) return undefined;
+  if (!k.tenor) return k.availableBy === "payment" || k.availableBy === "negotiation" ? on.presentation : undefined;
+  const from = k.tenor.from === "bl" ? on.bl : k.tenor.from === "invoice" ? on.invoice : on.presentation;
+  return from ? addDays(from, k.tenor.days) : undefined;
+}
+/** How the credit on the file is honoured on a set, and the day it falls due (what actName names it by). */
+export function honourOf(st: Pick<State, "docs">, s: Shipment, set?: Pick<BankSet, "acts" | "presentedAt">): { by?: Credit["availableBy"]; due?: string } {
+  const k = creditOf(st, s);
+  if (!k?.availableBy) return {};
+  const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
+  return { by: k.availableBy, due: creditMaturity(k, { bl: tr?.date, invoice: docOf(st, s, "INV")?.date, presentation: set?.acts?.find((x) => x.kind === "complying")?.at ?? set?.presentedAt }) };
+}
 /** The day itself, or the first banking day after it where the deployment's banks close on it (home.ts). */
 export function bankOpenFrom(iso: string): string {
   let t = new Date(iso).getTime();
@@ -513,7 +537,7 @@ export function heldBy(st: Pick<State, "orgs" | "bankSets">, s: Shipment, holder
 
 /** What a bank records on a set presented to it, by what the file is paid under (the decision is the bank's). */
 export const BANK_ACT: Record<BankActKind, { name: Bi; lc?: Bi; cad?: Bi; da?: Bi }> = {
-  complying: { name: b("Complying presentation, honoured", "Соответствующее представление, оплачено") },
+  complying: { name: b("Complying presentation, honoured", "Соответствующее представление, аккредитив исполнен") },
   discrepant: { name: b("Discrepant, refused", "С расхождениями, отказано") },
   presented: { name: b("Presented to the importer for payment", "Представлено импортеру для оплаты"), da: b("Presented to the importer for acceptance", "Представлено импортеру для акцепта") },
   released: { name: b("Documents released to the importer", "Документы выданы импортеру"), cad: b("Paid, documents released to the importer", "Оплачено, документы выданы импортеру") },
@@ -729,9 +753,13 @@ export const goodsInstructionWhat = (ins: { kind: "release" | "keep"; to?: strin
 export const returnFreeFrom = (set: Pick<BankSet, "acts">) => { const a = unpaidAdvice(set); return a ? addDays(a.at, UNPAID_WAIT_DAYS) : undefined; };
 export const actName = (s: Pick<Shipment, "payment" | "collection">, k: BankActKind, acts?: { kind: BankActKind; protested?: true }[],
   // (returned protested: as recorded, or, before it is, as the seller called for it: protestOnReturn)
-  protest = !!acts?.some((x) => x.kind === "returned" && x.protested)): Bi =>
+  protest = !!acts?.some((x) => x.kind === "returned" && x.protested),
+  // (how the credit is honoured and when it falls due, where known: honourOf; a deferred payment or an acceptance is no payment yet)
+  honour?: { by?: Credit["availableBy"]; due?: string }): Bi =>
   // honoured after a refusal: on the applicant's waiver, which the bank accepted (UCP 600 Art. 16 (b))
-  k === "complying" && s.payment === "lc" && acts?.some((x) => x.kind === "discrepant") ? b("Honoured on the applicant's waiver", "Оплачено после отказа приказодателя от возражений")
+  k === "complying" && s.payment === "lc" && (honour?.by === "deferred" || honour?.by === "acceptance")
+    ? renderBi(msg(acts?.some((x) => x.kind === "discrepant") ? "bankRules.honouredWaived" : "bankRules.honoured", { by: { key: honour.by }, hasDue: { key: honour.due ? "yes" : "no" }, due: { date: honour.due } }))
+  : k === "complying" && s.payment === "lc" && acts?.some((x) => x.kind === "discrepant") ? b("Honoured on the applicant's waiver", "Исполнено после отказа приказодателя от возражений")
     // unpaid at maturity, what goes back is the accepted draft: the documents went to the drawee on its acceptance (URC 522 Art. 7)
     : k === "returned" && acts?.some((x) => x.kind === "dishonoured") ? protest ? b("Accepted draft protested and returned to the seller", "Акцептованная тратта опротестована и возвращена продавцу") : b("Accepted draft returned to the seller", "Акцептованная тратта возвращена продавцу")
     // (the draft protested as the seller instructed, then the documents returned: URC 522 Art. 24)

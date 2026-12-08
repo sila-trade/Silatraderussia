@@ -115,7 +115,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
   // corrected lines, never carried over from the version it replaces
   const summed = kindOf(prev.type) === "invoice" || kindOf(prev.type) === "packing" ? ["total", "packages", "grossKg", "netKg"] : [];
   for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "trailer", "attached", "container", "seal", "shipper", "notify", "freight", "against", "warehouse", "issuedIn", "form", "lines",
-    "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "transship", "transshipAt", "shutOut", "shutOutBill", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount", "transitNo", "unk", "applicant", "regs", "establishment", "establishments"]) {
+    "consignee", "covers", "legalised", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "availableBy", "tenorDays", "tenorFrom", "transferable", "rules", "presentationDays", "tolerance", "partials", "transship", "transshipAt", "shutOut", "shutOutBill", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount", "transitNo", "unk", "applicant", "regs", "establishment", "establishments"]) {
     if (summed.includes(k)) continue;
     const v = was[k];
     if (v !== undefined && v !== null && v !== "" && !(k === "lines" && !(v as unknown[]).length)) out[k] = JSON.parse(JSON.stringify(v));
