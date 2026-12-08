@@ -293,6 +293,14 @@ export function canChangeEmail(st: Pick<State, "orgs" | "mandates" | "shipments"
 export const openLinksTo = (st: Pick<State, "requests" | "shipments">, org: string) =>
   st.requests.filter((r) => r.to === org && requestOpen(r) && st.shipments.some((x) => x.id === r.shipment && !isCancelled(x)));
 
+/** An importer asks for an invoice to top up its balance with Sila (decision В-41): its company's administrator. */
+export function canTopUp(st: Pick<State, "orgs" | "people">, a: Actor) {
+  const o = st.orgs[a.org], p = st.people[a.person];
+  return !!o?.member && o.kind === "trading" && o.profile === "importer" && !!p && p.org === a.org && isAdmin(p);
+}
+/** Sila records a top-up as paid, from the bank's statement: its own administrator. */
+export const canRecordTopUp = (st: Pick<State, "orgs" | "people">, a: Actor) => st.orgs[a.org]?.kind === "operator" && st.people[a.person]?.org === a.org && isAdmin(st.people[a.person]);
+
 /** A company on Sila sets the address it is contacted at: any of its own people. */
 export function canSetContact(st: Pick<State, "orgs" | "people">, a: Actor) {
   const o = st.orgs[a.org], p = st.people[a.person];

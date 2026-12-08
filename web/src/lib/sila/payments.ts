@@ -6,7 +6,7 @@
 import { EXCISE_KINDS, exciseRule, type ExciseChoice, type ExciseKey, type ExciseKind } from "./regulation/excise";
 import { onList, RADIO_FEE, RECYCLING_FEE } from "./regulation/lists";
 import { COUNTS, kgPer, unitKey } from "./units";
-import type { Line } from "./types";
+import type { Line, State } from "./types";
 import { VAT_DEVICES, VAT_MEDICINES } from "./regulation/vat-medical";
 import { VAT_REDUCED_WHOLE } from "./regulation/vat-reduced";
 
@@ -113,5 +113,8 @@ export const customsFee = (customsValueRub: number, codes: readonly (string | un
  */
 const SETUP_FEE = [1_000, 1_500, 2_500, 4_000, 6_000, 8_000, 10_000, 15_000] as const;
 export const setupFee = (valueRub: number) => SETUP_FEE[FEE_SCALE.findIndex(([upTo]) => valueRub <= upTo)];
+/** An importer's balance with Sila, in roubles: the top-ups recorded less the fees charged (its journal, State.billing). */
+export const balanceOf = (st: Pick<State, "billing">, org: string) =>
+  (st.billing ?? []).reduce((sum, e) => (e.org !== org ? sum : e.kind === "topup" ? sum + e.rub : e.kind === "charge" ? sum - e.rub : sum), 0);
 /** The VAT inside a fee Sila charged: 22 / 122 of it, to the kopeck (the invoice and the books show it apart). */
 export const vatInFee = (rub: number) => Math.round((rub * IMPORT_VAT_RATE * 100) / (1 + IMPORT_VAT_RATE)) / 100;
