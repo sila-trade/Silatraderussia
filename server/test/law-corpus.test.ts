@@ -142,6 +142,8 @@ describe("the corpus", () => {
       expect(r.cite.length > 0 || (r.basis === "practice" && !!r.ask?.source), r.id).toBe(true);
       expect(BODY[r.body], r.id).toBeDefined();
       expect(r.what.en && r.what.ru, r.id).toBeTruthy();
+      // (its basis is "text" only where an act it cites is held in the library, in full or in part)
+      if (r.basis === "text") expect(r.cite.some((c) => INSTRUMENT[c.law]?.text !== "reference"), r.id).toBe(true);
     }
   });
 });

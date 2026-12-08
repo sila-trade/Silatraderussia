@@ -80,6 +80,12 @@ export const VEHICLES = ["8701", "8702", "8703", "8704", "8705", "8711", "871631
  * (29 November).
  */
 export const ROAD_VEHICLES = ["870121", "870122", "870123", "870124", "870129", "8702", "8703", "8704", "8711", "871631", "871639", "871640"];
+/**
+ * The vehicles asked the type approval (ОТТС) or the safety certificate of the design (СБКТС): the road vehicles and the
+ * special-purpose ones (8705). VEHICLES names heading 8701 whole, farm and track-laying tractors too, which ТР ТС 018/2011
+ * leaves out (its п. 2: categories L, M, N, O); their conformity is ТР ТС 031/2012's certificate (Решение Коллегии ЕЭК № 136).
+ */
+export const TYPE_APPROVED = [...ROAD_VEHICLES, "8705"];
 
 /**
  * Alcohol under Federal Law 171-ФЗ: wine and sparkling wine, vermouth and spirits (alcohol products), and ethyl alcohol.

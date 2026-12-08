@@ -6,7 +6,7 @@ import { DOC, RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { BODY_BY_CODE, bodyShort, citeText } from "@core/law";
 import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
-import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, ROAD_VEHICLES, VEHICLES } from "@core/regulation/lists";
+import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, ROAD_VEHICLES, TYPE_APPROVED } from "@core/regulation/lists";
 import { regsAsking } from "@core/regulation/rows";
 import { stepDetail, stepTitle } from "@core/process";
 import { permitsFor } from "@core/engine";
@@ -133,8 +133,11 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     for (const l of doc) expect(regsAsking(l.listed, "declaration").filter((g) => regsAsking(l.listed, "certificate").includes(g))).toEqual([]);
   });
 
-  it("the vehicle's type approval: wheeled vehicles only", () => {
-    expect(hits("G-TYPE").every((l) => onList(VEHICLES, l.code))).toBe(true);
+  it("the vehicle's type approval: wheeled vehicles only; a farm tractor is asked the certificate, not the approval (ТР ТС 018/2011 п. 2)", () => {
+    expect(hits("G-TYPE").every((l) => onList(TYPE_APPROVED, l.code))).toBe(true);
+    const at = (code: string) => LINES.find((l) => l.code === code)!;
+    for (const code of ["8701921000", "8701300009"]) expect([hits("G-TYPE").includes(at(code)), hits("G-COC").includes(at(code))], code).toEqual([false, true]);
+    expect(hits("G-TYPE").includes(at("8701211011"))).toBe(true);
   });
 
   // (a passenger car was asked a certificate under ТР ТС 010/2011 beside its ОТТС, 29 November: ТР ТС 010/2011 leaves

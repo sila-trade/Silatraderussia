@@ -1,8 +1,8 @@
 import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
-import { type BodyId, type Cite, cite } from "../law";
+import { type BodyId, type Cite, cite, INSTRUMENT } from "../law";
 import { type DocType, type Goods, type Milestone, type Mode, PURPOSES, type Purpose, type RuleOwner } from "../types";
-import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, KP_ARMS, KP_BAN, KP_BAN_NAMED, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
+import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, KP_ARMS, KP_BAN, KP_BAN_NAMED, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, TYPE_APPROVED, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
@@ -90,11 +90,16 @@ export type Requirement = {
   condition?: true;
 };
 
+/** What a requirement rests on, from the library: "text" only where an act it cites is held in full or in part, else the secondary source the instrument names. */
+const basisOf = (citeTo: Cite[], declared: Requirement["basis"]): Requirement["basis"] =>
+  declared !== "text" || citeTo.some((c) => INSTRUMENT[c.law]?.text !== "reference") ? declared : "secondary";
 const R = (id: string, body: BodyId, when: Trigger, kind: Requirement["kind"], what: Bi, stage: Requirement["stage"], citeTo: Cite[], basis: Requirement["basis"], x: Partial<Requirement> = {}): Requirement =>
-  ({ id, body, when, kind, what, stage, cite: citeTo, basis, ...x });
+  ({ id, body, when, kind, what, stage, cite: citeTo, basis: basisOf(citeTo, basis), ...x });
 // (the product speaks Russian: a requirement's words are Russian, its English the same words for Sila's own logs)
 const ru = (en: string, rus: string): Bi => ({ en: spellOut(en), ru: rus });
 
+/** Medicines for human use: the headings of medicaments a line comes under the Ministry of Health's control for (lists.ts MEDICINES). */
+const MEDICINE: Trigger = { all: [{ agency: [8] }, { hs: MEDICINES }] };
 /** The goods Decision No. 130's point 5 asks proof of conformity of, said to be imported for one of these purposes (point 6). */
 const forPurpose = (p: readonly Purpose[]): Trigger => ({ all: [{ any: [{ listed: "certificate" }, { listed: "declaration" }] }, { not: { hs: ROAD_VEHICLES } }, { purpose: p }] });
 const tk = (...a: string[]) => cite("eaeu-customs-code", ...a);
@@ -343,7 +348,7 @@ export const REQUIREMENTS: Requirement[] = [
     "Товары для ликвидации последствий стихийных бедствий, чрезвычайных ситуаций: письменное подтверждение государственного органа государства-члена в сфере чрезвычайных ситуаций, что товары предназначены для этих целей (пп. «и» п. 6)"),
     "with-documents", conformity("A1-6"), "text", { doc: "PURPBASIS", by: "importer",
       ask: { rule: "G-PURPOSE-BASIS", owner: "importer", due: "before_declaration", note: ru("The written confirmation of the emergency authority that the goods are meant for the disaster", "Письменное подтверждение органа в сфере чрезвычайных ситуаций, что товары предназначены для ликвидации последствий") } }),
-  R("vehicle-type", "ru-rst", { hs: VEHICLES }, "document", ru("The vehicle's type approval (ОТТС) or the safety certificate of its design (СБКТС) under TR CU 018/2011",
+  R("vehicle-type", "ru-rst", { hs: TYPE_APPROVED }, "document", ru("The vehicle's type approval (ОТТС) or the safety certificate of its design (СБКТС) under TR CU 018/2011",
     "Одобрение типа транспортного средства (ОТТС) или свидетельство о безопасности конструкции (СБКТС) по ТР ТС 018/2011"),
     "with-documents", [...conformity("A1-4"), ...cite("tr-ts-018")], "text", { doc: "TYPE", by: "importer",
       ask: { rule: "G-TYPE", owner: "importer", due: "before_declaration", note: ru("The manufacturer's type approval, or the safety certificate of the vehicle's design", "ОТТС изготовителя или СБКТС на транспортное средство") } }),
@@ -362,18 +367,25 @@ export const REQUIREMENTS: Requirement[] = [
     "Медицинские изделия обращаются после регистрации Росздравнадзором или по правилам ЕАЭС: регистрационное удостоверение"),
     "before-import", cite("ru-fz-323-2011", "38"), "text", { doc: "REGCERT", by: "importer",
       ask: { rule: "G-REGCERT", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
-  R("medicine", "ru-minzdrav", { all: [{ agency: [8] }, { hs: MEDICINES }] }, "registration", ru("Medicines are imported under the Government's procedure; medicinal products for circulation, registered ones only",
+  R("medicine", "ru-minzdrav", MEDICINE, "registration", ru("Medicines are imported under the Government's procedure; medicinal products for circulation, registered ones only",
     "Лекарственные средства ввозятся в порядке, установленном Правительством; лекарственные препараты для обращения — только зарегистрированные"),
     "before-import", cite("ru-fz-61-2010", "47"), "text", { doc: "REGCERT", by: "importer",
       ask: { rule: "G-REGCERT", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
+
+  // (who may import them, 61-ФЗ ст. 48)
+  R("medicine-importer", "ru-minzdrav", MEDICINE, "licence", ru("Medicines are imported only by their producers, for their own production, and by organisations of wholesale trade in medicines; others, for a given consignment, by the permission of the Ministry of Health (a developer or foreign producer for research or registration, a research or educational organisation, a medical organisation for its patients)",
+    "Лекарственные средства ввозят только производители лекарственных средств для собственного производства и организации оптовой торговли лекарственными средствами; иные лица — конкретную партию по разрешению Минздрава России (разработчик или иностранный производитель для исследований и регистрации, научная или образовательная организация, медицинская организация для своих пациентов)"),
+    "before-import", cite("ru-fz-61-2010", "48"), "text", { by: "importer" }),
 
   // ---------------------------------------------------------------- the Unified list of goods under bans and restrictions (Решение № 30)
   // ---------------------------------------------------------------- mandatory labelling («Честный знак»)
   // (the goods the Government's list names, item by item from the day it became mandatory: regulation/marking.ts, read
   // from Распоряжение № 792-р by scripts/tariff/ru/marking.py; each item's exceptions are the list's to apply)
-  R("marking", "ru-crpt", { hs: MARKED.flatMap((m) => m.codes) }, "registration", ru("Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse",
-    "Товары, подлежащие обязательной маркировке средствами идентификации: импортер регистрируется в государственной информационной системе мониторинга («Честный знак»), заказывает коды идентификации и наносит их до выпуска товаров для внутреннего потребления: до ввоза или на таможенном складе"),
-    "before-import", [...cite("ru-pp-515-2019"), ...cite("ru-rp-792-2018")], "list", { by: "importer",
+  // (medicines for human use are labelled under the Government's Decree No. 1556 and the Law's ст. 67 ч. 4, not under the
+  // list, whose item 77 is the veterinary medicines' and holds heading 3004 whole: a medicine line comes in on its own)
+  R("marking", "ru-crpt", { any: [{ hs: MARKED.flatMap((m) => m.codes) }, MEDICINE] }, "registration", ru("Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse; for medicines for medical use the producer applies them and the importer, or the party shipping the medicines to Russia, enters the data in the monitoring system (Decree No. 1556), before the declaration is filed or at a customs warehouse",
+    "Товары, подлежащие обязательной маркировке средствами идентификации: импортер регистрируется в государственной информационной системе мониторинга («Честный знак»), заказывает коды идентификации и наносит их до выпуска товаров для внутреннего потребления: до ввоза или на таможенном складе; для лекарственных препаратов для медицинского применения средства идентификации наносит производитель, а сведения в систему мониторинга вносит импортер или отправитель в Россию (постановление № 1556) до подачи декларации либо на таможенном складе"),
+    "before-import", [...cite("ru-pp-515-2019"), ...cite("ru-rp-792-2018"), ...cite("ru-pp-1556-2018", "A1-4", "A1-9-1", "A1-37"), ...cite("ru-fz-61-2010", "67")], "list", { by: "importer",
       onList: ru("The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them", "Перечень указывает товары каждой позиции, дату начала обязательной маркировки и исключения: их применяет импортер") }),
   // ---------------------------------------------------------------- alcohol (Росалкогольтабакконтроль, 171-ФЗ)
   // (a wine from Italy was asked for nothing beyond the invoice: neither the importer's licence nor the special marks,

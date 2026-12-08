@@ -23,7 +23,7 @@ import { regName } from "./conformity-words";
 import { eblReady, kybStatus } from "./kyb";
 import { PERIODS } from "./periods";
 import { VET_POSTS } from "./desk";
-import { LIVE_ANIMALS, ROAD_VEHICLES, UNFRIENDLY_COUNTRIES, VEHICLES } from "./regulation/lists";
+import { LIVE_ANIMALS, ROAD_VEHICLES, TYPE_APPROVED, UNFRIENDLY_COUNTRIES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
 import { declarationOwed, registeredDay } from "./declared";
@@ -2208,7 +2208,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     п. 14: a vehicle type is released for circulation on the approval of its type; manual run 08 had an approval for
   //     other models pass); the document covers every unit of the models it names (its validity is 5b's)
   {
-    const radio = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(RADIO_AGENCY) || onList(VEHICLES, l.hs));
+    const radio = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(RADIO_AGENCY) || onList(TYPE_APPROVED, l.hs));
     const t = docOf(st, s, "TYPE");
     if (radio.length && t?.covers?.models?.length) {
       const approved = t.covers.models;
