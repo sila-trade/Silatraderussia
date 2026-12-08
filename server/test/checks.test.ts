@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
-import { exportGaps, recheck, runChecks } from "@core/engine";
+import { exportGaps, recheck, runChecks, sealsAgree } from "@core/engine";
 import { docFields } from "@core/doc-fields";
 import { briefOf } from "@core/brief";
 import { signalsOf, weighedLines } from "@core/signals";
@@ -338,6 +338,11 @@ describe("the checks on a file's documents", () => {
     expect(check("cover-weights")).toBeUndefined();
     hc.covers = { packages: 440, netKg: 9740 };
     expect(check("cover-weights")).toMatchObject({ state: "warn", docs: ["D-HC", docOf("PL").id] });
+    // (a permit covers a quota, not these packages: no weights asked of it)
+    const permit = { ...hc, id: "D-PERMIT", type: "IMPPERMIT" as const, covers: { packages: 1, netKg: 1 } } as Doc;
+    st.docs[permit.id] = permit; file().checklist.push({ ...itemOf("PL"), key: "x-permit", type: "IMPPERMIT", doc: permit.id } as never);
+    hc.covers = { packages: 450, netKg: 9740 };
+    expect(check("cover-weights")).toBeUndefined();
     hc.covers = { packages: 450, netKg: 9000 };
     expect(check("cover-weights").detail.en).toMatch(/9,000 kg net, and the packing list states/);
   });
@@ -712,8 +717,10 @@ describe("a transport document's references, by their own check digits", () => {
     expect(seals()).toBeUndefined(); // (one document names seals: nothing to compare)
     FORM.addDocument(st, importer, id, "DO1", { name: "do1.pdf", size: 900 }, { number: "DO1-77", storedOn: "2026-10-21T09:00:00.000Z", warehouse: "SVH Test", packages: 148, grossKg: 6000, seal: "0123457; 0123456" });
     expect(seals()).toMatchObject({ state: "pass" }); // (any order, with or without the word before the number)
+    expect(sealsAgree(st, s())).toMatchObject({ agree: true, docs: [expect.objectContaining({ type: "CMR" }), expect.objectContaining({ type: "DO1" })] });
     st.docs[s().docs.map((d) => st.docs[d]).find((d) => d?.type === "DO1")!.id].seal = "0123456, 0999999";
     expect(seals()).toMatchObject({ state: "warn" });
+    expect(sealsAgree(st, s()).agree).toBe(false);
     expect(seals()!.detail.en).toMatch(/^The seals aren't the same on the documents: .*ЗПУ 0123456, 0123457; .*0123456, 0999999/);
     expect(s().checklist.find((i) => i.type === "CMR")!.state).not.toBe("needs_correction");
   });

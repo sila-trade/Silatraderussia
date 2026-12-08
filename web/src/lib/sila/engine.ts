@@ -7,7 +7,7 @@ import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { DOC_GROUPS, invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -1795,7 +1795,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   // графа 38; ТК ЕАЭС ст. 108). A warning: the certificate's sender and the packing list's settle which is right
   {
     const pl = wholeDocOf(st, s, "PL");
-    const bad = pl ? (DOC_GROUPS.coversGoods as DocType[]).map((t) => docOf(st, s, t)).find((c) => !!c?.covers && ((c.covers.packages && pl.packages && c.covers.packages !== pl.packages) || (c.covers.netKg && netOf(pl) && !kgAgree(c.covers.netKg, netOf(pl))))) : undefined;
+    const bad = pl ? (["HEALTH", "PHYTO", "VET", "HALAL", "FUMIGATION"] as DocType[]).map((t) => docOf(st, s, t)).find((c) => !!c?.covers && ((c.covers.packages && pl.packages && c.covers.packages !== pl.packages) || (c.covers.netKg && netOf(pl) && !kgAgree(c.covers.netKg, netOf(pl))))) : undefined;
     if (pl && bad?.covers) {
       const says = (pk?: number, kg?: number, l: "en" | "ru" = "en") => listIn([pk ? (l === "en" ? countOf("package", pk).en : `мест: ${pk}`) : "", kg ? (l === "en" ? `${fmt(kg)} kg net` : `${fmt(kg, "ru")} кг нетто`) : ""].filter(Boolean), l);
       checks.push({ key: CHECK.coverWeights, label: b("Certificate covers the packing list's goods", "Сертификат охватывает товары упаковочного листа"), state: "warn", docs: [bad.id, pl.id],
@@ -3317,9 +3317,8 @@ export const latinLookalike = (v: string) => v.toUpperCase().replace(/[АВЕК�
  * documents naming seals: nothing to compare.
  */
 export function sealsAgree(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { docs: Doc[]; agree: boolean } {
-  const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
   const nos = (d: Doc) => new Set((d.seal ?? "").split(/[,;\n]+/).map((x) => latinLookalike(x.replace(/^\s*(?:ЗПУ|SEALS?|ПЛОМБ[АЫ]?|NO|№)[\s.:№#-]*/i, "")).replace(/[^A-Z\d]/g, "")).filter(Boolean));
-  const docs = ([tr, docOf(st, s, "ENTRYDECL"), addedDocOf(st, s, "DO1")].filter((d): d is Doc => !!d && nos(d).size > 0));
+  const docs = ([...TRANSPORT.map((t) => docOf(st, s, t)), docOf(st, s, "ENTRYDECL"), addedDocOf(st, s, "DO1")].filter((d): d is Doc => !!d && nos(d).size > 0));
   const first = docs[0] && nos(docs[0]);
   return { docs, agree: docs.length < 2 || docs.every((d) => nos(d).size === first!.size && [...nos(d)].every((x) => first!.has(x))) };
 }

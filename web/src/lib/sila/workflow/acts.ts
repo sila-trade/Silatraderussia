@@ -5,7 +5,7 @@ import { CARRIAGE_TYPES } from "../catalog";
 import { sellerCarries } from "../incoterms";
 import { BEFORE_PAYMENT, eucp, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
 import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../stage";
-import { byDue, isApproval, permitsFirst, type StepKey } from "../process";
+import { byDue, isApproval, type StepKey } from "../process";
 import { AGENT_ISSUES, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
 import { isRequested, requestOpen } from "../rows";
 import { releasePlan } from "../view";
@@ -534,11 +534,11 @@ function rowDue(s: Shipment, i: ChecklistItem): string[] {
 }
 
 /** The file's steps, in the order the step list shows them (process.ts StepKey). */
-/** (the broker's papers come just before the declaration they are for; the permits a credit waits for, right after the proforma) */
+/** (the broker's papers come just before the declaration they are for) */
 export const STAGES: StepKey[] = ["order", "proforma", "credit", "advance", "supplier", "asked", "approvals", "shipping", "payment", "arrival", "papers", "declaration"];
 // (goods of the Union: no broker and no declaration; the importer's заявление о ввозе in their place, process.ts stepsOf)
 const unionStages = (s: Shipment, ks: StepKey[]): StepKey[] => withinUnion(s) ? ks.filter((k) => k !== "declaration").map((k) => (k === "papers" ? "taxes" : k)) : ks;
-export const stagesOf = (s: Shipment): StepKey[] => unionStages(s, permitsFirst(s).length ? ["order", "proforma", "approvals", ...STAGES.filter((k) => !["order", "proforma", "approvals"].includes(k))] : STAGES);
+export const stagesOf = (s: Shipment): StepKey[] => unionStages(s, STAGES);
 const at = (s: Shipment, k: StepKey) => stagesOf(s).indexOf(k);
 const byStage = (s: Shipment) => (x: ActNow, y: ActNow) => at(s, x.act.stage) - at(s, y.act.stage);
 
@@ -548,7 +548,7 @@ function stageOfRow(s: Shipment, i: ChecklistItem): StepKey {
   if (withinUnion(s) && (i.type === "TAXAPP" || i.type === "CONTRACT")) return "taxes";
   // (the proforma is the credit's step under a credit, the advance's when paid in advance, the deal's own otherwise)
   if (i.type === "LC") return "credit";
-  if (i.type === "PROFORMA") return permitsFirst(s).length || (s.payment !== "lc" && s.payment !== "advance") ? "proforma" : s.payment === "lc" ? "credit" : "advance";
+  if (i.type === "PROFORMA") return s.payment !== "lc" && s.payment !== "advance" ? "proforma" : s.payment === "lc" ? "credit" : "advance";
   if (i.type === "SETTLE") return "advance";
   if (CARRIAGE_TYPES.includes(i.type as never) || i.type === "FREIGHT") return "shipping";
   if (AGENT_ISSUES.includes(i.type)) return "arrival";

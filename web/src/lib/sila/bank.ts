@@ -228,12 +228,13 @@ export function creditAsks(st: Pick<State, "docs">, s: Shipment): DocType[] {
  * plans to ship (the owner, 15 November). A day on which the bank presented to is closed moves to its next banking day
  * (UCP 600 Art. 29 a; ГК РФ ст. 193): a bank Sila knows the calendar of, that is the file's bank, presented to direct
  * or through a bank at home; sent through the seller's bank abroad, the days stay, as that bank's week isn't Sila's to
- * know. The date of shipment (field 44C) is never moved (Art. 29 c).
+ * know. The date of shipment (field 44C) is never moved (Art. 29 c). `transport`: the transport document a set holds, where
+ * it is not the file's current one.
  */
-export function lastToPresent(st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>, s: Shipment, through?: string): { expiry?: string; period?: string; last?: string } {
+export function lastToPresent(st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>, s: Shipment, through?: string, transport?: Doc): { expiry?: string; period?: string; last?: string } {
   const k = creditOf(st, s);
   if (!k) return {};
-  const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
+  const tr = transport ?? TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
   const shipped = tr ? shippedOn(tr) : undefined;
   const abroad = s.sellerBank && st.orgs?.[s.sellerBank] ? !isHome(st.orgs[s.sellerBank].country) : !!through?.trim();
   const move = (d?: string) => (d && !abroad ? bankOpenFrom(d) : d);
@@ -253,6 +254,9 @@ export function creditMaturity(k: Pick<Credit, "availableBy" | "tenor"> | undefi
   const from = k.tenor.from === "bl" ? on.bl : k.tenor.from === "invoice" ? on.invoice : on.presentation;
   return from ? addDays(from, k.tenor.days) : undefined;
 }
+/** How a credit is honoured in a line: its form, the days and what they run from, the day it falls due, whether it is transferable. */
+export const honouredWords = (by: NonNullable<Credit["availableBy"]>, tenor?: Credit["tenor"], transferable?: boolean, due?: string): Bi =>
+  fragment(msg("bankRules.honouredBy", { by: { key: by }, hasTerm: { key: tenor ? "yes" : "no" }, count: counted("day", tenor?.days ?? 0), from: { key: tenor?.from ?? "sight" }, hasDue: { key: due ? "yes" : "no" }, due: { date: due }, transferable: { key: transferable ? "yes" : "no" } }));
 /** How the credit on the file is honoured on a set, and the day it falls due (what actName names it by). */
 export function honourOf(st: Pick<State, "docs">, s: Shipment, set?: Pick<BankSet, "acts" | "presentedAt">): { by?: Credit["availableBy"]; due?: string } {
   const k = creditOf(st, s);
@@ -385,7 +389,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   const tr = TRANSPORT.map(pick).find(Boolean);
   const rows: TermRow[] = [];
   const lc = s.payment === "lc";
-  const presented = set?.at, until = lastToPresent(st, s, set?.through);
+  const presented = set?.at, until = lastToPresent(st, s, set?.through, tr);
   // everything the credit calls for (or a credit or a collection usually lists) is in the set
   if (set) {
     const gone = notIn(st, s, set.docs), n = bankCalls(st, s).length;
@@ -439,7 +443,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
         : renderBi(msg("bankRules.againstTerms.4", { rule: { code: `${rule}` } })), docs: [tr.id], credit: true });
   }
   if (lc && k?.expiry) rows.push(presented
-    ? { label: b("Presented before expiry", "Представлено до истечения срока"), ok: homeDay(presented) <= homeDay(until.expiry!), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: until.expiry! } })), docs: [], credit: true }
+    ? { label: b("Presented before expiry", "Представлено до истечения срока"), ok: homeDay(presented) <= homeDay(until.expiry!), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: k.expiry } })), docs: [], credit: true }
     : { label: b("Presented before expiry", "Представлено до истечения срока"), ok: null, detail: renderBi(msg("bankRules.expiry.only", { expiry: { date: k.expiry } })), docs: [] });
   // an eBL is presented electronically, which the bank takes only under a credit subject to eUCP (field 40E; eUCP 2.1 Art. e1)
   if (lc && k && s.billKind === "ebl") {

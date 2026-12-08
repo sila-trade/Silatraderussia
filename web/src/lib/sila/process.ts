@@ -115,13 +115,6 @@ export const stepRank = (i: Pick<ChecklistItem, "type"> & Partial<Pick<Checklist
  * (manual run 6, M84).
  */
 export const byDue = (a: ChecklistItem, b: ChecklistItem) => cmpDate(dueOf(a), dueOf(b)) || stepRank(a) - stepRank(b) || Number(b.type === "INV") - Number(a.type === "INV");
-/**
- * Under a credit or paid in advance, the permits the goods need before they ship: the importer's order of work, the
- * permit applied for with the seller's proforma (a permit has a term of its own). No bank or payment waits for it: a bank
- * deals with documents (UCP 600 Art. 4, 5), the permit is the importer's matter with Rosselkhoznadzor and customs.
- */
-export const permitsFirst = (s: Pick<Shipment, "payment" | "checklist">) =>
-  s.payment === "lc" || s.payment === "advance" ? s.checklist.filter((i) => APPROVALS.includes(i.type) && i.due === "before_shipping") : [];
 
 /**
  * The import as a sequence of steps, worked out from the file: the supplier's documents, approvals from Russian

@@ -499,6 +499,14 @@ describe("the last day to present under the credit (UCP 600 Art. 29 a, c)", () =
     expect(lastToPresent(st, file()).period?.slice(0, 10)).toBe("2027-01-11");
     expect(lastToPresent(st, file()).last?.slice(0, 10)).toBe("2027-01-11");
   });
+  it("the period runs from the transport document the set holds, not the file's current one", () => {
+    setUp(undefined); credit().validUntil = "2027-03-31"; credit().presentationDays = 21;
+    const bl = docOf("BL"); bl.onBoard = "2026-11-01"; bl.date = "2026-11-01";
+    st.docs["D-OLD-BL"] = { ...bl, id: "D-OLD-BL", onBoard: "2026-12-13", date: "2026-12-13" };
+    const set = { docs: ["INV", "PL", "COO"].map((t) => docOf(t).id).concat("D-OLD-BL"), at: "2027-01-11T09:00:00.000Z" };
+    const period = againstTerms(st, file(), set).find((r) => /21/.test(r.label.en))!;
+    expect(period.ok).toBe(true);
+  });
   it("never moves the latest date of shipment (Art. 29 c)", () => {
     setUp(undefined); credit().latestShipment = "2027-01-03";
     const bl = docOf("BL"); bl.onBoard = "2027-01-05"; bl.date = "2027-01-05";

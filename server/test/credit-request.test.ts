@@ -6,7 +6,7 @@ import { creditDetails } from "@core/credit";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
-import { permitsFirst, stepRank, stepsOf } from "@core/process";
+import { stepRank, stepsOf } from "@core/process";
 import { seesDoc, toRelease, usersOf } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -46,9 +46,10 @@ describe("goods that need an import permit before they ship, under a credit", ()
     codes: ["0105120000"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
   }) as string);
 
-  it("the permit comes after the proforma and before the credit, in the importer's order and in the steps", () => {
+  it("the permit comes after the proforma and before the credit, in the importer's order of work and in the steps", () => {
     const id = turkeys();
-    const permit = permitsFirst(file(id));
+    // (the permit is the importer's own item with its own term: no bank or payment waits for it, A2-02)
+    const permit = file(id).checklist.filter((i) => i.type === "IMPPERMIT" && i.due === "before_shipping");
     expect(permit.map((i) => i.type)).toEqual(["IMPPERMIT"]);
     expect(stepRank(item(id, "PROFORMA")!)).toBeLessThan(stepRank(permit[0]));
     expect(stepRank(permit[0])).toBeLessThan(stepRank(item(id, "LC")!));

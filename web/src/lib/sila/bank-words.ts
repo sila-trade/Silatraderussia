@@ -3,7 +3,7 @@ import { fileTitle } from "./titles";
 import { type Bi, inLangOf, lowerFirst, owns, upperFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
 import { fmtDate, fmtMoney, homeDay } from "../format";
 import { clock } from "./env";
-import { actName, actTo, honourOf, adviceLine, adviceTotal, callsOnFile, chargesOnImporter, creditNames, creditOf, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, importerAsk, type ImporterAsk, instructionWhat, maturityOf, nextActs, payByOf, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, shortAsked, shortDue, shortIn, shortList, shortOwed, tenorText, type TermRow, titleBankStep, titleNextNow, unpaidAdvice, unpaidInstruction, unpaidInstructionKind } from "./bank";
+import { actName, actTo, honouredWords, honourOf, adviceLine, adviceTotal, callsOnFile, chargesOnImporter, creditNames, creditOf, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, importerAsk, type ImporterAsk, instructionWhat, maturityOf, nextActs, payByOf, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, shortAsked, shortDue, shortIn, shortList, shortOwed, tenorText, type TermRow, titleBankStep, titleNextNow, unpaidAdvice, unpaidInstruction, unpaidInstructionKind } from "./bank";
 import { billAmendingDoc, billIssuer, eblActive, eblHolderOf, eblOf, eblOnFile, eblStage, guaranteeBank, guaranteeGivenBack, guaranteeLine, guaranteeOf, guaranteeStage, holdsActiveEbl, surrenderAsk } from "./bills";
 import { docAs, docOn, billOfTitle, CARRIAGE_TYPES, itemsNamed } from "./catalog";
 import { agentOf, isOpen, orderBill, transportDoc } from "./engine";
@@ -617,6 +617,8 @@ export function creditChanges(was: Doc, now: Doc): { label: Bi; was: Bi; now: Bi
     [b("Partial shipments", "Частичные отгрузки"), (x) => (x.partials === "allowed" ? b("Allowed", "Разрешены") : x.partials === "not allowed" ? b("Not allowed", "Не разрешены") : none), (x) => x.partials ?? ""],
     [b("Transshipment", "Перегрузка"), (x) => (x.transship === "allowed" ? b("Allowed", "Разрешена") : x.transship === "not allowed" ? b("Not allowed", "Не разрешена") : none), (x) => x.transship ?? ""],
     [b("Available with", "Исполняется в"), (x) => (x.availableWith ? same(x.availableWith) : none), (x) => x.availableWith ?? ""],
+    [b("Honoured (field 41a)", "Исполнение (поле 41a)"), (x) => (x.availableBy ? honouredWords(x.availableBy, x.tenorDays !== undefined && x.tenorFrom ? { days: x.tenorDays, from: x.tenorFrom } : undefined, x.transferable) : none),
+      (x) => [x.availableBy, x.tenorDays, x.tenorFrom, x.transferable].join("|")],
     // (the documents called for are a set: the same ones in another order change nothing)
     [b("Documents called for", "Требуемые документы"), calls, (x) => [...(x.calls ?? [])].sort().join()],
     [b("Insurance cover", "Страховое покрытие"), (x) => (x.cover ? same(`${x.cover}%`) : none), (x) => String(x.cover ?? "")],

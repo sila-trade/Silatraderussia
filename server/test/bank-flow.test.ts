@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyCredit, COMMANDS } from "@core/actions";
 import { FORM } from "./form";
+import { creditDetails } from "@core/credit";
+import { creditChanges } from "@core/bank-words";
 import { actName, againstTerms, creditMaturity, honourOf, presentBy, dueFrom } from "@core/bank";
 import { docOf } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
@@ -235,6 +237,9 @@ describe("how a credit is honoured, and the day it falls due (UCP 600 Art. 2 Hon
     expect(term("presentation")).toBe("2027-03-10");
     expect(term("sight")).toBe("2027-03-10");
     expect(creditMaturity({ availableBy: "acceptance", tenor: { days: 60, from: "bl" } }, { presentation: "2026-12-10" })).toBeUndefined(); // (the transport document isn't in yet)
+    expect(creditMaturity({ availableBy: "acceptance", tenor: { days: 60, from: "presentation" } }, on)?.slice(0, 10)).toBe("2027-02-08");
+    expect(creditMaturity({ availableBy: "mixed", tenor: { days: 30, from: "invoice" } }, on)?.slice(0, 10)).toBe("2026-12-28");
+    expect(creditMaturity({ availableBy: "mixed" }, on)).toBeUndefined(); // (a mixed credit with no term of its own: nothing to count)
   });
   it("actName: the credit is honoured; a deferred payment or an acceptance says what the bank took up, and its due day", () => {
     const lc = { payment: "lc" } as never;
@@ -250,5 +255,8 @@ describe("how a credit is honoured, and the day it falls due (UCP 600 Art. 2 Hon
     Object.assign(k, { availableBy: "deferred", tenorDays: 30, tenorFrom: "invoice" });
     const inv = st.docs[f.checklist.find((i) => i.type === "INV")!.doc!]; inv.date = "2026-11-28";
     expect(honourOf(st, f)).toEqual({ by: "deferred", due: expect.stringMatching(/^2026-12-28/) });
+    // (said in the credit's data once it is in, and in an amendment's changes)
+    expect(creditDetails(st, f).find((r) => /Honoured/.test(r.k.en))?.v.en).toBe("By deferred payment, 30 days after the invoice's date; due 28 Dec 2026");
+    expect(creditChanges({ ...k, availableBy: "payment", tenorDays: undefined, tenorFrom: undefined } as never, k).map((r) => r.label.en)).toContain("Honoured (field 41a)");
   });
 });
