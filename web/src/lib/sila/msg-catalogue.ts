@@ -2073,7 +2073,7 @@ export const MESSAGES = {
   "orgWords.top.11": { en: "Open the link Sila sent to {email} within 24 hours to send your ask.", ru: "Откройте ссылку, которую Sila направила на {email}, в течение 24 часов, чтобы отправить запрос.", p: { email: "code" } },
   "orgWords.top.12": { en: "Addresses at {domain} only.", ru: "Только адреса домена {domain}.", p: { domain: "code" }, moved: true },
   "orgWords.top.13": { en: "The link works until {until}.", ru: "Ссылка действует до {until}.", p: { until: "text" }, moved: true },
-  "orgWords.top.14": { en: "Invite colleagues to {where} with a link. Nobody joins without a head's approval.", ru: "Пригласите коллег в компанию {where} по ссылке. Никто не получит доступ без одобрения руководителя.", p: { where: "code" }, moved: true },
+  "orgWords.top.14": { en: "Invite colleagues to {where} with a link. Nobody joins without a head's approval.", ru: "Пригласите коллег в {where} по ссылке. Никто не получит доступ без одобрения руководителя.", p: { where: "code" }, moved: true },
   "orgWords.top.16": { en: "Ask to join {where} on Sila: {url}", ru: "Запросите доступ к компании {where} в Sila: {url}", p: { where: "code", url: "code" }, moved: true },
   "orgWords.top.18": { en: "asked {at}{by}", ru: "запрошено {at}{by}", p: { at: "text", by: "text" }, moved: true },
   "orgWords.top.19": { en: "Sent to {to}.", ru: "Направлено: {to}.", p: { to: "text" }, moved: true },
