@@ -194,6 +194,26 @@ const BASE: Source[] = [
     rules: ["B-INV"],
     from: /^Номер документа$/, until: /^Ответственный департамент$/, everyHours: 24,
   },
+  // (the Commission's Department of Internal Market Protection: its notices of investigations opened, extended and ended, and
+  // of the reports published, which come before the Board's decision that sets or ends a measure; a page of text, read daily)
+  {
+    id: "eec-trade-defence-notices",
+    publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" },
+    title: { en: "Department of Internal Market Protection: notices on anti-dumping, countervailing and safeguard investigations", ru: "Департамент защиты внутреннего рынка: уведомления о расследованиях (антидемпинговых, компенсационных и специальных защитных)" },
+    url: "https://eec.eaeunion.org/comission/department/podm/",
+    rules: ["B-INV"],
+    everyHours: 24,
+  },
+  // (the Commission's register of measures in force, «Действующие меры»: an application that draws its list in the browser, so
+  // the page read as text holds no list; it is listed so the connections show it, and a change is read from the two sources
+  // above. A page that can't be read as text is reported, not trusted, so no change is ever missed silently)
+  {
+    id: "eaeu-trade-defence-register",
+    publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" },
+    title: { en: "The register of trade-defence measures in force (an application: its list is drawn in the browser)", ru: "Реестр действующих мер защиты внутреннего рынка (приложение: перечень строится в браузере)" },
+    url: "https://remedies.eaeunion.org/dimd/ru/security",
+    rules: ["B-INV"],
+  },
   // (the protocols that amend the Union Customs Code, as the official portal publishes the treaties, searched by the treaty's
   // name, compared by its bytes: a new protocol is put to the reviewer, B-01)
   {
