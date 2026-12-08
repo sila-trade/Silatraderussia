@@ -107,12 +107,12 @@ export function partyOwesWords(st: Pick<State, "orgs">, s: Shipment, o: string):
   return b("All in", "Все получено");
 }
 /** A party reached by a link: whether it opened it, whether Sila e-mailed it, and the link to see what it sees. */
-export function partyLinkWords(st: Pick<State, "orgs">, r: { to: string; opened?: string; sent?: string }, now: number) {
+export function partyLinkWords(st: Pick<State, "orgs">, r: { to: string; opened?: string; sent?: string; undelivered?: string }, now: number) {
   const n = short(st, r.to);
   return {
     opened: r.opened ? b(`Opened ${relDays(r.opened, "en", now)}`, `Ссылка открыта ${relDays(r.opened, "ru", now)}`) : b("Not opened yet", "Ссылка еще не открыта"),
     // only what Sila itself sent: an e-mail from the importer's own mailbox, Sila can't see
-    emailed: r.sent ? b(`E-mailed by Sila ${relDays(r.sent, "en", now)}`, `Sila направила письмо ${relDays(r.sent, "ru", now)}`) : b("Not e-mailed by Sila", "Sila письмо не направляла"),
+    emailed: r.undelivered ? renderBi(msg("fileWords.partyLinkWords.3")) : r.sent ? b(`E-mailed by Sila ${relDays(r.sent, "en", now)}`, `Sila направила письмо ${relDays(r.sent, "ru", now)}`) : b("Not e-mailed by Sila", "Sila письмо не направляла"),
     seesWhat: renderBi(msg("fileWords.partyLinkWords.1", { n: { text: n } })) };
 }
 /** How many of the documents a party uses it has been sent. */

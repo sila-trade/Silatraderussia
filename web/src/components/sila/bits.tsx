@@ -1,4 +1,5 @@
 "use client";
+import { said } from "@/lib/sila/msg";
 import { BANK_DOCS } from "@/lib/sila/bank";
 import { spellOut } from "@/lib/sila/spell";
 import Link from "next/link";
@@ -213,7 +214,7 @@ export function TrustMark({ org, className }: { org?: Org; className?: string })
 
 /** A party by name, or "You" for the company looking; its verification mark when it isn't verified. */
 function partyName(o: Org | undefined, self: string | undefined, L: (b: Bi) => string, lang: Lang) {
-  return o && o.id === self ? (lang === "ru" ? "Вы" : "You") : L(o?.short ?? { en: "—", ru: "—" });
+  return o && o.id === self ? (said(lang, "shell.you")) : L(o?.short ?? { en: "—", ru: "—" });
 }
 /** A party by name that opens its profile (`onParty`), where one is shown. */
 function PartyName({ o, self, onParty }: { o?: Org; self?: string; onParty?: (id: string) => void }) {
