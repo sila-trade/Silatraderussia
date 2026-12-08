@@ -4,7 +4,7 @@ import { HOME } from "./home";
 import { finalFor, outcomeName } from "./agency";
 import { againstTerms, docsWithBank, heldForAdvance, heldForCredit, heldForProforma } from "./bank";
 import { eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
-import { addDays, arrivalCome, askedByOrgan, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isClosed, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
+import { addDays, arrivalCome, askedByOrgan, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isClosed, isReleased, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
 import { inChain, isLicensedOn, type Actor } from "./policy";
 import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
@@ -13,7 +13,7 @@ import { fabricating } from "./env";
 import { inForce, seesDoc, usersOf } from "./view";
 import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { postToday } from "./arrival";
-import { homeDays } from "../format";
+import { homeDay, homeDays } from "../format";
 import { PERIODS } from "./periods";
 import { registeredOn } from "./declared";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
@@ -429,6 +429,13 @@ export function preliminaryLapse(s: Pick<Shipment, "declaration" | "eta" | "post
   if (!HOME.declaration.beforeArrival || !s.eta) return undefined;
   const day = registeredOn(s.declaration.tempNo), from = day ?? postToday(s.post);
   return { from, last: addDays(from, PERIODS.preArrivalDays), late: homeDays(s.eta, from) > PERIODS.preArrivalDays, registered: !!day };
+}
+
+/** The goods are in under a declaration registered ahead of them and not yet released: the broker's notice of their placement
+ * is due by `last` (ТК ЕАЭС ст. 114 п. 3). The reminder (actions.ts) and the broker's plan read this one fact. */
+export function placementDue(s: Shipment): { last: string; no: string; broker: string } | undefined {
+  const lapse = preliminaryLapse(s), no = s.declaration.tempNo;
+  return no && lapse?.registered && s.broker && !s.cancelled && !isReleased(s) && hasArrived(s) && homeDay(s.eta!) > lapse.from ? { last: lapse.last, no, broker: s.broker } : undefined;
 }
 
 /**

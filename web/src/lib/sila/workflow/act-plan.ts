@@ -18,6 +18,7 @@ import { advanceSentOf, holdInstruction, holdingBank } from "../money";
 import { setAtBank } from "./act-rules";
 import { bankToLink, leadAct, orgIn, stepsNow, type ActNow } from "./acts";
 import { leadWords } from "./act-words";
+import { placementDue } from "../procedure";
 
 /** The collecting bank's step on its collection's list (bank-card.ts collectionStepList) that each of its acts is. */
 const COLLECTION_STEP: Record<string, NonNullable<Plan["step"]>> = {
@@ -85,6 +86,9 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   // (the seller that instructed the bank holding the goods: it may change its instruction until the bank releases them;
   // URC 522 Art. 10; owner, 13 November)
   const regoods: Action | undefined = holdInstruction(s) && instructsBankOnGoods(st, s, me.actor) ? { kind: "goodsInstruction", label: label(msg("lead.planOf.299")) } : undefined;
+  // (the goods in under a declaration registered ahead of them: the broker's step is the notice of their placement, ст. 114 п. 3)
+  const placing = l.tone === "done" && org === s.broker ? placementDue(s) : undefined;
+  if (placing) return { ...base, tone: "do", title: capital(label(msg("procedure.placement.title", { file: { code: s.id } }))), body: label(msg("procedure.placement", { no: { code: placing.no }, last: { date: placing.last } })) };
   if (l.tone === "done") { const to = regoods ? message(holdingBank(s)) : undefined; return regoods ? { ...base, ...(to ? { primary: to } : {}), secondary: regoods } : base; }
   // (nobody at the brokerage holds a licence Sila has checked: said wherever the declaration waits on one, from preparing it
   // to approving it; one being checked, it waits for that; D236, R18)
