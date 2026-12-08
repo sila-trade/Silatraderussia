@@ -3741,6 +3741,58 @@
   ]
  },
  {
+  "id": "ru-mf-45n-2025",
+  "expect": 5,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001202509040003",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-mf-19n-2026",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001202604060006",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-mf-126n-2026",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001202609220003",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "ru-mf-130n-2025",
+  "expect": 2,
+  "sources": [
+   {
+    "kind": "publication",
+    "eo": "0001202510140007",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "ru-cbr-181i",
   "expect": 20,
   "sources": [

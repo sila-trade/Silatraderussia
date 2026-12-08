@@ -36,8 +36,9 @@ BY = re.compile(r"^(?:[Рр]ешением|[Пп]остановлением|[П�
 FORM = re.compile(r"^(?:ФОРМА|Форма)\s*(?:N|№)\s*(\d+)\b")
 POINT = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){0,2})\.\s+(\S.*)$")
 POINT_BARE = re.compile(r"^(\d{1,3}(?:\.\d{1,3}){0,2})\.$")
-# (a point whose number OCR read up against its first word, "1.Ввести": a capital and a small letter after it)
-POINT_TIGHT = re.compile(r"^(\d{1,2})\.(?=[А-ЯЁ][а-яё])(.*)$")
+# (a point whose number OCR read up against its first word, "1.Ввести", "3.В случае": a capital and a small letter after
+# it, or a word of one capital letter; only the point that follows the last one counts, _points)
+POINT_TIGHT = re.compile(r"^(\d{1,2})\.(?=[А-ЯЁ](?:[а-яё]|\s))(.*)$")
 SIGNED = re.compile(r"^(?:Члены (?:Совета|Коллегии|Комиссии)|Председатель (?:Коллегии|Совета|Комиссии|Правительства)|Президент Российской Федерации|От Республики|За Республику|За Российскую Федерацию)", re.I)
 
 

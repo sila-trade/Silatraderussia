@@ -293,6 +293,18 @@ const BASE: Source[] = [
     rules: ["ua-ban", "ua-ban-named"],
     kind: "file",
   },
+  // (which customs post registers a declaration, В-24: the orders of the Ministry of Finance on it are in the corpus as
+  // published; the acts amending each, found on the official portal by the order's day and number, compared by their
+  // bytes, so a new one reaches the reviewer. On 8 December 2026 the search for № 45н found its two, № 19н and № 126н)
+  ...([["45n", "от 8 апреля 2025 г. № 45н", "No. 45n of 8 April 2025 (the posts that register declarations; customs' system distributes electronic declarations among them)", "от 08.04.2025 № 45н (полномочия таможенных органов по регистрации деклараций; распределение электронных деклараций)"],
+    ["130n", "от 12 сентября 2025 г. № 130н", "No. 130n of 12 September 2025 (the posts that register declarations under the free customs zone procedure)", "от 12.09.2025 № 130н (таможенные посты, регистрирующие декларации при процедуре свободной таможенной зоны)"]] as const).map(([k, name, en, ru]) => ({
+    id: `pravo-minfin-${k}-amendments`,
+    publisher: { en: "Ministry of Finance", ru: "Министерство финансов Российской Федерации" },
+    title: { en: `Acts amending the Ministry of Finance's Order ${en}`, ru: `Акты о внесении изменений в приказ Минфина России ${ru}` },
+    url: `http://publication.pravo.gov.ru/api/Documents?Name=${encodeURIComponent(name)}&PageSize=30&Index=1`,
+    rules: [],
+    kind: "file" as const,
+  })),
   // (Rosselkhoznadzor's page of restrictions on Japan's goods: each instruction, with its number and day)
   {
     id: "fsvps-jp-restrictions",
