@@ -7,6 +7,8 @@ import type { Declaration, DeclState, DocType, Shipment } from "./types";
 // the declaration's record from here for what it states (its numbers, who prepared and approved it, when)
 /** The declaration's record. */
 export const declarationOf = (s: Pick<Shipment, "declaration">) => s.declaration;
+/** the number customs gave the declaration on filing, before its release number */
+export const tempNoOf = (s: Pick<Shipment, "declaration">) => s.declaration.tempNo;
 /** The day a customs number in the form code/DDMMYY/number states, "2026-11-29": none where the number isn't in the form
  * customs gives it, or names no real day. The record of customs' own, read, not checked (Приложение A п. 2). */
 export function registeredOn(number?: string): string | undefined {

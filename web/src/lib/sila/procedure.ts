@@ -15,7 +15,7 @@ import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { postToday } from "./arrival";
 import { homeDay, homeDays } from "../format";
 import { PERIODS } from "./periods";
-import { registeredOn } from "./declared";
+import { registeredOn, tempNoOf } from "./declared";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { customsValue, valuationMethod } from "./value";
@@ -427,14 +427,14 @@ const NOT_APPOINTED = blocker("not_appointed", "The importer's appointment of th
  */
 export function preliminaryLapse(s: Pick<Shipment, "declaration" | "eta" | "post">): { from: string; last: string; late: boolean; registered: boolean } | undefined {
   if (!HOME.declaration.beforeArrival || !s.eta) return undefined;
-  const day = registeredOn(s.declaration.tempNo), from = day ?? postToday(s.post);
+  const day = registeredOn(tempNoOf(s)), from = day ?? postToday(s.post);
   return { from, last: addDays(from, PERIODS.preArrivalDays), late: homeDays(s.eta, from) > PERIODS.preArrivalDays, registered: !!day };
 }
 
 /** The goods are in under a declaration registered ahead of them and not yet released: the broker's notice of their placement
  * is due by `last` (ТК ЕАЭС ст. 114 п. 3). The reminder (actions.ts) and the broker's plan read this one fact. */
 export function placementDue(s: Shipment): { last: string; no: string; broker: string } | undefined {
-  const lapse = preliminaryLapse(s), no = s.declaration.tempNo;
+  const lapse = preliminaryLapse(s), no = tempNoOf(s);
   return no && lapse?.registered && s.broker && !isCancelled(s) && !isReleased(s) && hasArrived(s) && homeDay(s.eta!) > lapse.from ? { last: lapse.last, no, broker: s.broker } : undefined;
 }
 
