@@ -1,4 +1,5 @@
 "use client";
+import { said } from "@/lib/sila/msg";
 import { useState } from "react";
 import { HOME } from "@/lib/sila/home";
 import { fmtMoney } from "@/lib/format";
@@ -38,7 +39,7 @@ export default function Brief() {
   // the brief as its model has it (brief-page.ts briefPage): every figure counted there, the page draws them
   const page = briefPage(st, files, now), { g, weekly, flagged } = page.data;
   const live = g.files, totalCaught = g.caught, stake = g.stake;
-  const labels = weekly.map((_, i) => (i === 7 ? say(BRIEF_UI.thisWeek) : lang === "ru" ? `−${7 - i} нед.` : `−${7 - i}w`));
+  const labels = weekly.map((_, i) => (i === 7 ? say(BRIEF_UI.thisWeek) : said(lang, "shell.weeksBack", { n: { code: String(7 - i) } })));
   // the briefs Sila kept for each month just ended, newest first
   const months = (st.briefs ?? []).filter((x) => !me.person.post || x.post === me.person.post);
 

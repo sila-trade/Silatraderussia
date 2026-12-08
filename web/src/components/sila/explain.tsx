@@ -1,4 +1,5 @@
 "use client";
+import { said } from "@/lib/sila/msg";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { CircleHelp } from "lucide-react";
@@ -50,7 +51,7 @@ export function Explain({ title, body, className }: { title: Bi; body: Bi[]; cla
   return (
     <>
       <button ref={btnRef} type="button" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setOpen(!open); }} aria-expanded={open} aria-controls={id}
-        aria-label={lang === "ru" ? `Что такое «${L(title)}»?` : `What is ${L(title)}?`}
+        aria-label={said(lang, "shell.whatIs", { title: { text: title } })}
         className={cx("inline-flex size-5 shrink-0 items-center justify-center rounded-full align-middle text-faint transition hover:text-fg focus-visible:text-fg", open && "text-fg", className)}>
         <CircleHelp className="size-[15px]" strokeWidth={1.8} />
       </button>

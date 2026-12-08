@@ -1,6 +1,7 @@
 "use client";
 // Pure HTML/CSS charts for the customs desk: one hue (sea), thin marks with 4px rounded data ends,
 // hairline grid, a hover/focus tooltip on every mark, and a table view for each.
+import { said } from "@/lib/sila/msg";
 import type { Tone } from "@/lib/labels";
 import { useT } from "@/components/i18n-provider";
 import type { Lang } from "@/lib/i18n";
@@ -54,7 +55,7 @@ export function DailyBars({ data, labels, tips, height = 168, avg = false, accen
           {avg && (
             <div className="absolute inset-x-0 z-[1] h-px bg-sea-600/70" style={{ bottom: `${(mean / top) * 100}%` }} aria-hidden>
               <span className="absolute -top-5 end-0 rounded bg-white/80 px-1.5 text-[10px] font-medium text-sea-600">
-                {lang === "ru" ? "среднее" : "avg"} {fmt(Math.round(mean), lang)}
+                {said(lang, "shell.average")} {fmt(Math.round(mean), lang)}
               </span>
             </div>
           )}
@@ -87,7 +88,7 @@ export function DailyBars({ data, labels, tips, height = 168, avg = false, accen
         </div>
       </div>
       {!labels && (
-        <div className="mt-2 flex justify-between text-[12px] text-muted"><span>{lang === "ru" ? `${data.length} дн. назад` : `${data.length} days ago`}</span><span>{lang === "ru" ? "Сегодня" : "Today"}</span></div>
+        <div className="mt-2 flex justify-between text-[12px] text-muted"><span>{said(lang, "shell.daysAgo", { n: { code: String(data.length) } })}</span><span>{said(lang, "shell.today")}</span></div>
       )}
     </div>
   );

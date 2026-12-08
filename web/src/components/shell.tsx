@@ -1,4 +1,5 @@
 "use client";
+import { said } from "@/lib/sila/msg";
 import { openFindings } from "@/lib/sila/diligence";
 import { alertsOf, turnedDown, verifyingWords } from "@/lib/sila/kyb";
 import Link from "next/link";
@@ -182,21 +183,21 @@ function Notifications({ me }: { me: Me }) {
             <span className="block text-[13px] font-medium text-fg">{L(fresh.title)}</span>
             <span className="block truncate text-xs text-muted">{L(fresh.body)}</span>
           </Link>
-          <button onClick={() => setFresh(null)} className="shrink-0 rounded p-0.5 text-faint hover:text-fg" aria-label={lang === "ru" ? "Закрыть" : "Close"}><X className="size-4" /></button>
+          <button onClick={() => setFresh(null)} className="shrink-0 rounded p-0.5 text-faint hover:text-fg" aria-label={said(lang, "shell.close")}><X className="size-4" /></button>
         </div>, document.body,
       )}
-      <button onClick={() => { setOpen(!open); if (!open && unread) setTimeout(() => markRead(me.ws, me.org.id, me.person.id), 1500); }} className="relative rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-fg" aria-label={lang === "ru" ? "Уведомления" : "Notifications"}>
+      <button onClick={() => { setOpen(!open); if (!open && unread) setTimeout(() => markRead(me.ws, me.org.id, me.person.id), 1500); }} className="relative rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-fg" aria-label={said(lang, "shell.notifications")}>
         <Bell className="size-[18px]" />
         {unread > 0 && <span className="absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-sea-500 px-1 text-[10px] font-semibold text-white">{unread}</span>}
       </button>
       {open && (
         <div className="rise absolute end-0 top-12 z-40 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-xl border border-line bg-surface-solid shadow-2xl max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto">
           <div className="flex items-center justify-between border-b border-line px-4 py-3">
-            <span className="text-[13px] font-semibold">{lang === "ru" ? "Уведомления" : "Notifications"}</span>
-            <span className="text-[12.5px] text-muted">{lang === "ru" ? `новых: ${unread}` : `${unread} new`}</span>
+            <span className="text-[13px] font-semibold">{said(lang, "shell.notifications")}</span>
+            <span className="text-[12.5px] text-muted">{said(lang, "shell.newCount", { n: { code: String(unread) } })}</span>
           </div>
           <ul className="max-h-[380px] divide-y divide-line overflow-y-auto">
-            {list.length === 0 && <li className="px-4 py-8 text-center text-sm text-muted">{lang === "ru" ? "Нового нет" : "Nothing new"}</li>}
+            {list.length === 0 && <li className="px-4 py-8 text-center text-sm text-muted">{said(lang, "shell.nothingNew")}</li>}
             {list.slice(0, 30).map((n) => (
               <li key={n.id}>
                 <Link href={n.href} onClick={() => setOpen(false)} className="flex gap-3 px-4 py-3 hover:bg-surface-2">
@@ -241,7 +242,7 @@ function Back({ me, path }: { me: Me; path: string }) {
   const atHome = path === home;
   const to = !atHome ? `${home}/` : !session?.scope && (!LIVE || seats > 1) ? "/workspaces/" : null;
   if (!to) return null;
-  const label = to === "/workspaces/" ? (lang === "ru" ? "Выберите компанию" : "Choose company") : lang === "ru" ? "Назад" : "Back";
+  const label = to === "/workspaces/" ? (said(lang, "shell.chooseCompany")) : said(lang, "shell.back");
   return (
     <Link href={to} aria-label={label} title={label} className="-ms-1 flex shrink-0 items-center gap-1.5 rounded-lg p-2 text-[13px] font-medium text-muted hover:bg-surface-2 hover:text-fg">
       <ArrowLeft className="size-5" /><span className="hidden sm:inline">{label}</span>
@@ -362,13 +363,13 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-ice print:bg-white">
-      <aside ref={drawer} tabIndex={-1} inert={!wide && !open} aria-label={lang === "ru" ? "Меню" : "Menu"} className={cx(
+      <aside ref={drawer} tabIndex={-1} inert={!wide && !open} aria-label={said(lang, "shell.menu")} className={cx(
         "fixed inset-y-0 start-0 z-40 flex w-[248px] print:hidden flex-col border-e border-line bg-white/85 text-fg outline-none backdrop-blur-xl transition-transform",
         !open && "max-lg:-translate-x-full",
       )}>
         <div className="flex h-[60px] items-center gap-3 px-5">
           <Logo lang={lang} size="sm" />
-          <button className="-me-2 ms-auto rounded-lg p-2.5 text-muted hover:bg-surface-2 lg:hidden" onClick={() => setOpen(false)} aria-label={lang === "ru" ? "Закрыть меню" : "Close menu"}><X className="size-5" /></button>
+          <button className="-me-2 ms-auto rounded-lg p-2.5 text-muted hover:bg-surface-2 lg:hidden" onClick={() => setOpen(false)} aria-label={said(lang, "shell.closeMenu")}><X className="size-5" /></button>
         </div>
         <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-2">
           {NAV[me.ws].map((g, i) => {
@@ -410,7 +411,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
       <div className="lg:ps-[248px] print:ps-0">
         <header className="sticky top-0 z-20 print:hidden border-b border-line bg-white/70 backdrop-blur-xl">
           <div className="mx-auto flex h-[60px] max-w-[1320px] items-center gap-2 px-4 sm:px-8">
-            <button className="-ms-2.5 rounded-lg p-2.5 text-muted hover:bg-surface-2 lg:hidden" onClick={() => setOpen(true)} aria-label={lang === "ru" ? "Открыть меню" : "Open menu"} aria-expanded={open}><Menu className="size-5" /></button>
+            <button className="-ms-2.5 rounded-lg p-2.5 text-muted hover:bg-surface-2 lg:hidden" onClick={() => setOpen(true)} aria-label={said(lang, "shell.openMenu")} aria-expanded={open}><Menu className="size-5" /></button>
             {!backSay && !viewing && <Back me={me} path={path} />}
             <span className="hidden truncate text-[13.5px] font-medium text-muted sm:block">{L(me.org.name)}</span>
             <div className="ms-auto flex items-center gap-1">
@@ -426,8 +427,8 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
           {viewing && (
             <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-sea-300/60 bg-sea-300/10 px-4 py-3 text-[13px]">
               <Eye className="size-4 shrink-0 text-sea-600" />
-              <span className="min-w-0 flex-1">{lang === "ru" ? `Просмотр от имени: ${viewing.name.ru ?? viewing.name.en}, ${viewing.orgName.ru ?? viewing.orgName.en}. Только чтение.` : `Viewing as ${viewing.name.en}, ${viewing.orgName.en}. Read-only.`}</span>
-              <button onClick={endPreview} className="font-medium text-accent-text">{lang === "ru" ? "Назад в администрирование Sila" : "Back to Sila admin"}</button>
+              <span className="min-w-0 flex-1">{said(lang, "shell.viewingAs", { name: { text: viewing.name }, org: { text: viewing.orgName } })}</span>
+              <button onClick={endPreview} className="font-medium text-accent-text">{said(lang, "shell.backToAdmin")}</button>
             </div>
           )}
           {verifying && ownPages && (
@@ -438,9 +439,9 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
           )}
           {me.org.suspended ? (
             <div className="rounded-xl border border-bad/30 bg-bad-soft px-5 py-4 text-[13.5px] text-bad">
-              <div className="font-semibold">{lang === "ru" ? "Учетная запись вашей компании приостановлена" : "Your company's account is suspended"}</div>
+              <div className="font-semibold">{said(lang, "shell.suspended.title")}</div>
               <p className="mt-1 text-fg">{me.org.suspended.reason}</p>
-              <p className="mt-1 text-muted">{lang === "ru" ? "Свяжитесь с Sila, чтобы восстановить ее. Ваши досье сохраняются без изменений." : "Contact Sila to reinstate it. Your files are kept as they are."}</p>
+              <p className="mt-1 text-muted">{said(lang, "shell.suspended.body")}</p>
             </div>
           ) : registering ? <FinishRegistering me={me} /> : verifying && !ownPages ? <BeingVerified me={me} /> : <OwnBack.Provider value={setBackSay}>{children}</OwnBack.Provider>}
         </main>

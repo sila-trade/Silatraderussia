@@ -1,4 +1,5 @@
 "use client";
+import { said } from "@/lib/sila/msg";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -85,11 +86,11 @@ function Workspaces() {
         <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
           <div className="ms-auto flex items-center gap-1">
-            <span className="hidden text-[13px] text-muted sm:inline">{lang === "ru" ? "Вы вошли как" : "Signed in as"} <span className="ltr font-mono text-fg">{s.user}</span></span>
+            <span className="hidden text-[13px] text-muted sm:inline">{said(lang, "workspaces.signedInAs")} <span className="ltr font-mono text-fg">{s.user}</span></span>
             <LangToggle className="rounded-lg text-muted hover:bg-surface-2" />
             <button onClick={() => void logout().then(() => router.replace("/login/"))}
               className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-muted hover:bg-surface-2 hover:text-fg">
-              <LogOut className="size-4" /><span className="hidden sm:inline">{lang === "ru" ? "Выйти" : "Sign out"}</span>
+              <LogOut className="size-4" /><span className="hidden sm:inline">{said(lang, "workspaces.signOut")}</span>
             </button>
           </div>
         </div>
@@ -97,11 +98,11 @@ function Workspaces() {
 
       <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-10 sm:px-8">
         <div className="rise max-w-2xl">
-          <h1 className="title text-[24px] text-fg sm:text-[28px]">{customsOnly ? (lang === "ru" ? "Выберите таможенный пост" : "Choose a customs post") : lang === "ru" ? "Выберите рабочее пространство" : "Choose a workspace"}</h1>
+          <h1 className="title text-[24px] text-fg sm:text-[28px]">{customsOnly ? (said(lang, "workspaces.chooseCustomsPost")) : said(lang, "workspaces.chooseWorkspace")}</h1>
           <p className="mt-2 text-[14px] leading-relaxed text-muted">
             {customsOnly
-              ? (lang === "ru" ? "Таможня работает по постам: досье, которые участники ВЭД направляют до прибытия, вопросы стороне импортера и показатели поста. Рабочее место проверки до прибытия охватывает все посты." : "Customs works post by post: the files traders send before arrival, questions to the importer's side, and the post's numbers. The pre-arrival desk covers every post.")
-              : lang === "ru" ? "Каждое рабочее пространство принадлежит компании, которая входит в систему. Поставщик, линия, ее агент, экспедитор и банк могут работать здесь как зарегистрированные компании или отвечать на запросы по защищенной ссылке, без регистрации." : "Each workspace belongs to the company that signs in. The supplier, the line, its agent, the forwarder and the bank can work here as registered companies, or answer requests by secure link without registering."}
+              ? (said(lang, "workspaces.customsAbout"))
+              : said(lang, "workspaces.about")}
           </p>
         </div>
 
@@ -113,9 +114,9 @@ function Workspaces() {
               <p className="mb-5 mt-1 text-[13px] leading-relaxed text-muted">{L(o.desc)}</p>
               {o.ws === "customs" && posts.length > 1 && (
                 <div className="-mt-2 mb-3">
-                  <label htmlFor="ws-post" className={label}>{lang === "ru" ? "Пост" : "Post"}</label>
+                  <label htmlFor="ws-post" className={label}>{said(lang, "workspaces.post")}</label>
                   <Select id="ws-post" value={post || posts[0]?.person} onChange={(e) => setPost(e.target.value)} className={field}>
-                    {posts.map((h) => <option key={h.person} value={h.person}>{h.post ? L(POSTS[h.post].customs) : lang === "ru" ? "Все посты (проверка до прибытия)" : "Every post (pre-arrival desk)"}</option>)}
+                    {posts.map((h) => <option key={h.person} value={h.person}>{h.post ? L(POSTS[h.post].customs) : said(lang, "workspaces.everyPost")}</option>)}
                   </Select>
                 </div>
               )}
@@ -129,14 +130,14 @@ function Workspaces() {
               )}
               {o.ws === "agency" && (
                 <div className="-mt-2 mb-3">
-                  <label htmlFor="ws-agency" className={label}>{lang === "ru" ? "Контролирующий орган" : "Agency"}</label>
+                  <label htmlFor="ws-agency" className={label}>{said(lang, "workspaces.agency")}</label>
                   <Select id="ws-agency" value={agency} onChange={(e) => setAgency(e.target.value)} className={field}>
                     {AGENCY_HEADS.map((h) => <option key={h.person} value={h.person}>{L(h.name)}</option>)}
                   </Select>
                 </div>
               )}
               <button onClick={() => open(o.ws)} className={cx(btn.secondary, "mt-auto w-full justify-between")}>
-                {lang === "ru" ? "Открыть" : "Open"}<ArrowRight className="size-4 text-faint" />
+                {said(lang, "workspaces.open")}<ArrowRight className="size-4 text-faint" />
               </button>
             </section>
           ))}
@@ -150,15 +151,15 @@ function Workspaces() {
                 <p className="mt-1 text-[13px] leading-relaxed text-muted">{L(A_WORKSPACES_UI.partyDoes[x.role])}</p>
                 <p className="mb-5 mt-2 text-[13px] font-medium">{L(o.short)} · {L(who.name)}</p>
                 <button onClick={() => { enterAs("trade", x.org, x.person); router.push(HOME.trade); }} className={cx(btn.secondary, "mt-auto w-full justify-between")}>
-                  {lang === "ru" ? "Открыть" : "Open"}<ArrowRight className="size-4 text-faint" />
+                  {said(lang, "workspaces.open")}<ArrowRight className="size-4 text-faint" />
                 </button>
               </section>
             );
           })}
         </div>
         {!customsOnly && <p className="mt-6 text-[13.5px] text-muted">
-          {lang === "ru" ? "Новая торговая компания или таможенный представитель? " : "A new trading company or brokerage? "}
-          <Link href="/register/" className="font-medium text-accent-text">{lang === "ru" ? "Зарегистрируйте компанию" : "Register your company"}</Link>
+          {said(lang, "workspaces.newCompany") + " "}
+          <Link href="/register/" className="font-medium text-accent-text">{said(lang, "workspaces.registerCompany")}</Link>
         </p>}
       </div>
     </main>
@@ -221,10 +222,10 @@ function Seats() {
         <div className="mx-auto flex h-[60px] max-w-[1200px] items-center gap-3 px-4 sm:px-8">
           <Logo lang={lang} size="sm" />
           <div className="ms-auto flex items-center gap-1">
-            <span className="hidden text-[13px] text-muted sm:inline">{lang === "ru" ? "Вы вошли как" : "Signed in as"} <span className="ltr text-fg">{me.user.email}</span></span>
+            <span className="hidden text-[13px] text-muted sm:inline">{said(lang, "workspaces.signedInAs")} <span className="ltr text-fg">{me.user.email}</span></span>
             <LangToggle className="rounded-lg text-muted hover:bg-surface-2" />
             <button onClick={() => void logout().then(() => router.replace("/login/"))} className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[13px] font-medium text-muted hover:bg-surface-2 hover:text-fg">
-              <LogOut className="size-4" /><span className="hidden sm:inline">{lang === "ru" ? "Выйти" : "Sign out"}</span>
+              <LogOut className="size-4" /><span className="hidden sm:inline">{said(lang, "workspaces.signOut")}</span>
             </button>
           </div>
         </div>
@@ -240,14 +241,14 @@ function Seats() {
                 <h2 className="mt-4 text-[16px] font-semibold">{L(page.regulators.title)}<span className="ms-2 font-normal tabular-nums text-faint">{page.regulators.count}</span></h2>
                 <p className="mb-5 mt-1 text-[13px] text-muted">{L(page.regulators.line)}</p>
                 <button aria-expanded={folder} onClick={() => setFolder(!folder)} className={cx(btn.secondary, "mt-auto w-full justify-between", folder && "sm:w-auto sm:gap-8 sm:self-start")}>
-                  {folder ? (lang === "ru" ? "Закрыть" : "Close") : lang === "ru" ? "Открыть" : "Open"}<ChevronDown className={cx("size-4 text-faint transition-transform", folder && "rotate-180")} />
+                  {folder ? (said(lang, "shell.close")) : said(lang, "workspaces.open")}<ChevronDown className={cx("size-4 text-faint transition-transform", folder && "rotate-180")} />
                 </button>
                 {folder && <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">{page.regulators.cards.map(card)}</div>}
               </section>
             )}
           </div>
         ) : page.none && (
-          <p className="mt-3 max-w-xl text-[14px] text-muted">{L(page.none)}<Link href="/register/" className="font-medium text-accent-text">{lang === "ru" ? "Зарегистрируйте компанию" : "Register your company"}</Link></p>
+          <p className="mt-3 max-w-xl text-[14px] text-muted">{L(page.none)}<Link href="/register/" className="font-medium text-accent-text">{said(lang, "workspaces.registerCompany")}</Link></p>
         )}
         {page.invitations && (
           <>
