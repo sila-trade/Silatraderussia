@@ -6094,7 +6094,7 @@ export function endMandate(st: State, a: Actor, id: string) {
 function dropBrokersDraft(st: State, s: Shipment, broker: string) {
   if (s.declaration.state !== "draft" && s.declaration.state !== "approved") return;
   const signed = s.declaration.state === "approved";
-  eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready" } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
+  eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready", droppedFrom: broker } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
   addEvent(s, now(), renderBi(msg(signed ? "history.brokerOff.signed" : "history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
 }
 
