@@ -57,7 +57,7 @@ describe("configuration", () => {
     expect(loadConfig(base).IDLE_AFTER_MINUTES).toBe(0);
   });
 
-  it("says in production where it runs, how many proxies stand in front and how much storage it has, and trusts no proxy unless told (A6-02, A6-06, В-39)", () => {
+  it("says in production where it runs, how many proxies stand in front and how much storage it has (a sandbox may leave where and how much out for now), and trusts no proxy unless told (A6-02, A6-06, В-39)", () => {
     const { TRUST_PROXY: _t, HOST_COUNTRY: _h, STORAGE_LIMIT_MB: _s, ...none } = { ...HOSTED, NODE_ENV: "production", CLAMAV: "off", DATABASE_URL: "postgresql://u:p@h/x", APP_SECRET: "x".repeat(40), PUBLIC_URL: "https://sila.example",
       KEYCLOAK_URL: "https://id.sila.example", KEYCLOAK_CLIENT_SECRET: "c".repeat(32), KEYCLOAK_ADMIN_CLIENT_SECRET: "a".repeat(32) };
     const said = (extra: Record<string, string>) => { try { loadConfig({ ...none, ...extra }); return ""; } catch (e) { return (e as Error).message; } };
@@ -66,6 +66,7 @@ describe("configuration", () => {
     expect(said({ TRUST_PROXY: "1", STORAGE_LIMIT_MB: "100" })).toMatch(/HOST_COUNTRY/);
     expect(said({ TRUST_PROXY: "1", RU_PROXY: "https://gw.sila.example", STORAGE_LIMIT_MB: "100" })).toBe("");
     expect(said({ ...HOSTED })).toBe("");
+    expect([said({ TRUST_PROXY: "2", SANDBOX: "on" }), said({ SANDBOX: "on" })]).toEqual(["", expect.stringMatching(/^Production needs: TRUST_PROXY[^;]*$/)]);
     // outside production nothing is trusted unless said
     expect(loadConfig({ DATABASE_URL: "postgresql://u:p@h/x", APP_SECRET: "x".repeat(40) }).TRUST_PROXY).toBe("false");
   });

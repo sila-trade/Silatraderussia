@@ -278,10 +278,12 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   if (c.NODE_ENV === "production" && !c.CLAMAV) throw new Error("CLAMAV is needed in production: clamd's host:port, or off where the host has no antivirus");
   if (c.CLAMAV === "off") c.CLAMAV = undefined;
   if (c.NODE_ENV === "production") {
-    // what a production host says outright, never by leaving it out: every missing one named at once
+    // what a production host says outright, never by leaving it out: every missing one named at once. A sandbox (the
+    // test stand that shows the product) may leave where it runs and its storage out for now (the owner, 8 December)
+    const sandbox = c.SANDBOX === "on";
     const missing = [!env.TRUST_PROXY && "TRUST_PROXY (the proxies in front of the server: 1, a list of addresses, or false)",
-      !c.HOST_COUNTRY && !c.RU_PROXY && "HOST_COUNTRY (RU where the server runs in Russia) or RU_PROXY",
-      !c.STORAGE_LIMIT_MB && "STORAGE_LIMIT_MB (0.8 of the uploads volume, in MB)"].filter(Boolean);
+      !sandbox && !c.HOST_COUNTRY && !c.RU_PROXY && "HOST_COUNTRY (RU where the server runs in Russia) or RU_PROXY",
+      !sandbox && !c.STORAGE_LIMIT_MB && "STORAGE_LIMIT_MB (0.8 of the uploads volume, in MB)"].filter(Boolean);
     if (missing.length) throw new Error(`Production needs: ${missing.join("; ")}`);
     // Russian participants' data stays in Russia (В-37): mail goes through the host's own SMTP, never a service abroad
     if ((c.MAIL_TRANSPORT === "gmail" || c.MAIL_TRANSPORT === "brevo") && c.SANDBOX !== "on") throw new Error(`MAIL_TRANSPORT=${c.MAIL_TRANSPORT} sends e-mail through a service abroad: production uses smtp to a server in Russia (only a sandbox may use it)`);
