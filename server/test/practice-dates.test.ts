@@ -69,8 +69,8 @@ describe("days no rule sets", () => {
   it("the declaration is due before four months from the day the warehouse's DO-1 report places the goods, or the free time if that ends sooner", () => {
     const due = (storedOn: string, freeUntil?: string) => dueAt("before_declaration", { etd: day(5), eta: day(20), mode: "sea", storedOn, freeUntil })?.slice(0, 10);
     expect(due("2026-10-10T06:00:00.000Z")).toBe("2027-02-10");
-    // a month without the date ends on its last day (ТК ЕАЭС ст. 4 п. 5)
-    expect(due("2026-10-31T06:00:00.000Z")).toBe("2027-02-28");
+    // a month without the date ends on its last day (ТК ЕАЭС ст. 4 п. 5), and a day off on the next working day (п. 6: Sunday 28 February)
+    expect(due("2026-10-31T06:00:00.000Z")).toBe("2027-03-01");
     expect(due("2026-10-10T06:00:00.000Z", "2026-11-05T06:00:00.000Z")).toBe("2026-11-05");
     const id = COMMANDS.createShipment(st, imp, { ...BASE, codes: ["1006302100"], payment: "open", etd: day(5), eta: day(20) }) as string;
     const stored = new Date(now + 21 * DAY).toISOString();

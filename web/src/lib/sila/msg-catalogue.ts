@@ -2744,7 +2744,7 @@ export const MESSAGES = {
   "customs.declaredGapWords.1": { en: "Declared {gap}% below the exporter's invoice. Possible undervaluation.", ru: "Заявлено на {gap}% ниже инвойса экспортера. Возможно занижение таможенной стоимости.", p: { gap: "code" }, moved: true },
   "customs.declaredGapWords.2": { en: "Declared {gap}% above the invoice. Freight or insurance may be included.", ru: "Заявлено на {gap}% выше инвойса. Возможно, включены фрахт или страхование.", p: { gap: "code" }, moved: true },
   "customs.exportDeclWords.1": { en: "Asked of {imp} on {at}{passed, select, yes {, passed to {exp}} other {}}", ru: "Запрошено у компании {imp} {at}{passed, select, yes {, передано экспортеру {exp}} other {}}", p: { imp: "text", at: "date", exp: "text", passed: "key" }, moved: true },
-  "customs.exportCard.ask": { en: "Please send the export declaration filed in {country} for these goods, with its reference.", ru: "Пожалуйста, пришлите экспортную декларацию на эти товары, поданную в {country}, с ее номером.", p: { country: "text" } },
+  "customs.exportCard.ask": { en: "Please send the declaration filed in {country} for the export of these goods, with its reference.", ru: "Пожалуйста, пришлите экспортную декларацию на эти товары, поданную в {country}, с ее номером.", p: { country: "text" } },
   "customs.packWords.1": { en: "Released · {ref}", ru: "Выпуск товаров · {ref}", p: { ref: "code" } },
   "customs.packWords.2": { en: "Released on {on}", ru: "Выпуск товаров {on}", p: { on: "date" } },
   "customs.packWords.4": { en: "Every document is in: {broker} prepares the declaration.", ru: "Все документы получены: {broker} готовит декларацию.", p: { broker: "text" }, moved: true },
