@@ -167,16 +167,20 @@ describe("goods made outside the Union, shipped from a member state (В-46, A8-0
 
   it("go back to customs where the ДТ shows a customs warehouse, and the importer is told; out of a free zone they were never released", () => {
     const id = open("DE", "KZ");
-    released(id, "71");
+    released(id, "70");
     expect(file(id).origin.unreleased).toBe(true);
     expect(file(id).checklist.map((i) => i.type)).toContain("MANDATE");
     expect(row(id, "TAXAPP")).toBeUndefined();
     expect(row(id, "STATFORM")).toBeUndefined();
     expect(steps(id)).toContain("declaration");
     expect(st.notices.some((x) => x.org === "gorizont" && /not released/i.test(JSON.stringify(x)))).toBe(true);
-    // (a ДТ corrected to release for domestic consumption brings it back)
-    released(id, "40");
-    expect(file(id).origin.unreleased).toBeUndefined();
+    // (a ДТ corrected to release for domestic consumption brings it back, however its procedure is written)
+    for (const written of ["40", "ИМ 40 ЭД", "40 00 000", "4000000"]) {
+      released(id, "70");
+      expect(file(id).origin.unreleased, written).toBe(true);
+      released(id, written);
+      expect(file(id).origin.unreleased, written).toBeUndefined();
+    }
     expect(row(id, "TAXAPP")).toBeDefined();
     const zone = open("DE", "KZ", { freeZone: true });
     expect(file(zone).checklist.map((i) => i.type)).toContain("MANDATE");
@@ -192,7 +196,7 @@ describe("goods made outside the Union, shipped from a member state (В-46, A8-0
 
   it("are asked their post once they are foreign: flagged until the importer names one", () => {
     const id = open("DE", "KZ");
-    released(id, "71");
+    released(id, "70");
     // (it has no customs post, which customs files need: flagged until the importer names one)
     const named = () => runChecks(st, file(id)).find((c) => c.key === "post")?.state;
     expect(file(id).post).toBe("");

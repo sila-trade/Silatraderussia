@@ -144,8 +144,9 @@ export const viaThird = (s: Pick<Shipment, "mode" | "origin">) =>
  * (procedure 40, Решение КТС № 378); undefined until one with its procedure is on the file.
  */
 export const releasedAbroad = (st: Pick<State, "docs">, s: Shipment): boolean | undefined => {
-  const p = docOf(st, s, "RELDECL")?.procedure?.replace(/\s+/g, "");
-  return p ? /(^|\D)40$/.test(p) : undefined;
+  // (box 1 «ИМ 40 ЭД», box 37 «40 00 000», or the bare code: its first two digits are the procedure's)
+  const p = docOf(st, s, "RELDECL")?.procedure?.replace(/\D/g, "");
+  return p ? p.startsWith("40") : undefined;
 };
 export { declarationDueBy, declarationOwed, releasedEarly, chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf } from "./declared";
 export { orderOf } from "./stage";
