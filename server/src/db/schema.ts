@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { bigint, bigserial, boolean, customType, doublePrecision, index, integer, jsonb, pgSequence, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
-import type { AuditEntry, BankSet, Brief, Doc, Mail, Mandate, Measure, Message, Notice, Org, Paper, Person, PostConfig, RegChange, Request, Review, Rule, Shipment, Verification } from "@core/types";
+import type { AuditEntry, BankSet, BillingEntry, Brief, Doc, Mail, Mandate, Measure, Message, Notice, Org, Paper, Person, PostConfig, RegChange, Request, Review, Rule, Shipment, Verification } from "@core/types";
 
 // The database (docs/architecture/ARCHITECTURE.md §4). Objects the rules use are rows with their key, the object as
 // JSONB, a version for optimistic writes, and real columns for everything a query filters on, written from the object
@@ -124,6 +124,19 @@ export const briefs = pgTable("briefs", { ...aggregate<Brief>(), post: text("pos
 /** What the regulation watcher found at a source, for Sila's reviewer (ADR 0016). */
 export const regChanges = pgTable("reg_changes", { ...aggregate<RegChange>(), source: text("source").notNull(), state: text("state").notNull(), at: ts("at").notNull() },
   (t) => [index("reg_changes_state").on(t.state)]);
+
+/** Each importer's journal with Sila (decision В-41): invoices asked for, payments recorded, fees charged. Rows are only added. */
+export const billingLedger = pgTable("billing_ledger", {
+  ...aggregate<BillingEntry>(),
+  org: text("org").notNull(),
+  kind: text("kind").notNull(),
+  rub: integer("rub").notNull(),
+  at: ts("at").notNull(),
+  shipment: text("shipment"),
+  invoice: text("invoice"),
+}, (t) => [index("billing_ledger_org").on(t.org, t.at),
+  // a file is charged once; an invoice is paid once (a race of two commands ends in a conflict, not a second row)
+  uniqueIndex("billing_ledger_charge").on(t.shipment).where(sql`kind = 'charge'`), uniqueIndex("billing_ledger_topup").on(t.invoice).where(sql`kind = 'topup'`)]);
 
 export const notices = pgTable("notices", {
   ...aggregate<Notice>(),

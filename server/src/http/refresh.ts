@@ -10,7 +10,7 @@ export const CHANGED_MAX = 20;
 /** what a screen merges: its files' rows, the latest of its own lists, and the lists it is sent whole (a company or a
  * person changed is read again whole: who sees whose address follows from all of them; so are Sila's rules and the
  * posts, which a screen merging changes keeps) */
-const MERGED = new Set(["shipments", "docs", "requests", "reviews", "bank_sets", "notices", "messages", "mails", "audit", "mandates", "verifications", "papers", "briefs", "reg_changes", "measures"]);
+const MERGED = new Set(["shipments", "docs", "requests", "reviews", "bank_sets", "notices", "messages", "mails", "audit", "mandates", "verifications", "papers", "briefs", "reg_changes", "billing_ledger", "measures"]);
 /** the lists a screen is sent what changed in since its last read: a row gone from one isn't among them */
 const LISTS = new Set(["notices", "messages", "mails", "audit"]);
 

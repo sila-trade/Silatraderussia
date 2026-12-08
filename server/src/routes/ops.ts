@@ -11,6 +11,7 @@ import { opsStatus, type Jobs } from "../ops/status";
 import { connectionsView, jobsNow, setSwitch } from "../ops/connections";
 import { CONNECTIONS, switchable } from "../../../web/src/lib/sila/connections";
 import { z } from "zod";
+import { vatInFee } from "../../../web/src/lib/sila/payments";
 import { randomUUID } from "node:crypto";
 import { ruOf } from "../../../web/src/lib/i18n";
 import { approveGmail, connectGmail, consentUrl, gmailLink, gmailProposed, pendingConsent, spendConsent, stateOk } from "../mail/gmail";
@@ -73,6 +74,19 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
     await pool.query("insert into audit (id, at, org, ws, post, data) values ($1, $2, $3, 'admin', null, $4)", [id, at, w.org.id, entry]);
     const now = await jobsNow(pool, config, jobs);
     return { connections: await connectionsView(pool, config, (await opsStatus(pool, config, now)).checks, now) };
+  });
+
+  // Sila's fee (decision В-41): the invoices waiting for their payment, and the books' data from the journal: each top-up with
+  // the day its advance invoice (счет-фактура) is due (five days after, as the decision records НК РФ ст. 168 п. 3), and
+  // each month's fees by company, with the VAT in them. Payments are recorded by the command recordTopUp.
+  route("GET", "/api/admin/billing", async (req) => {
+    await admin(req);
+    const open = await pool.query(`select i.id, i.org, i.rub, i.at from billing_ledger i where i.kind = 'invoice'
+      and not exists (select 1 from billing_ledger t where t.kind = 'topup' and t.invoice = i.id) order by i.at`);
+    const topups = await pool.query(`select id, org, rub, at, invoice, data->>'order' as "order", at + interval '5 days' as "invoiceDue" from billing_ledger where kind = 'topup' order by at desc limit 500`);
+    const fees = await pool.query<{ month: string; org: string; n: number; rub: number }>(`select to_char(at at time zone 'Europe/Moscow', 'YYYY-MM') as month, org, count(*)::int as n, sum(rub)::int as rub
+      from billing_ledger where kind = 'charge' group by 1, 2 order by 1 desc, 2`);
+    return { unpaid: open.rows, topups: topups.rows, fees: fees.rows.map((r) => ({ ...r, vat: Math.round(vatInFee(r.rub) * 100) / 100 })) };
   });
 
   // how Sila's e-mail goes out: the transport, the account it sends from, where replies go, what is waiting or failing

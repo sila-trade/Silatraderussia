@@ -180,7 +180,7 @@ export const TYPED = {
     const importer = d.importer ?? actor.org;
     const by = d.clearance?.org;
     // (a further shipment under a credit on another file: that file, whose credit it takes)
-    return { ...(d.credit ? { files: [d.credit] } : {}), orgs: [importer, d.exporter, d.forwarder, d.broker, d.awaitingBroker, typeof by === "string" ? by : undefined, ...(d.others ?? []).map((o) => o.exporter)].filter((x): x is string => !!x), mandatesOf: [importer], papersOf: [...new Set([importer, actor.org])],
+    return { billingOf: [importer], ...(d.credit ? { files: [d.credit] } : {}), orgs: [importer, d.exporter, d.forwarder, d.broker, d.awaitingBroker, typeof by === "string" ? by : undefined, ...(d.others ?? []).map((o) => o.exporter)].filter((x): x is string => !!x), mandatesOf: [importer], papersOf: [...new Set([importer, actor.org])],
       ...(by && typeof by === "object" ? d.clearance?.as === "line" ? { partyEmails: partyEmail(by, "carrier") } : { orgEmail: (by as { email: string }).email } : {}) };
   }, { ws: ["trade", "broker"] }),
   correctDetails: spec(t(id, z.object({ codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), exporter: id.optional(), forwarder: id.nullable().optional(), broker: id.optional(), awaiting: id.optional(),
@@ -575,6 +575,9 @@ export const TYPED = {
     source: id, publisher: bi, title: bi, url: z.string().url().max(500), rules: z.array(id).max(200),
     added: z.array(text(1000)).max(200), removed: z.array(text(1000)).max(200), more: z.number().int().min(0).optional(), file: z.literal(true).optional(),
   }).strict()), () => ({ orgs: [OPERATOR] }), { system: true }),
+  // Sila's fee: the importer's administrator asks for an invoice (a bank transfer); Sila's administrator records it paid from the statement
+  requestInvoice: spec(t(z.number().int().min(1).max(10_000_000)), (_a, actor) => ({ billingOf: [actor.org] }), { ws: ["trade"] }),
+  recordTopUp: spec(t(id, text(80)), (a) => ({ invoices: [a[0] as string] }), { ws: ["admin"] }),
   decideRegChange: spec(t(id, z.enum(["no_change", "rules_changed"]), z.string().trim().min(1).max(2000), z.array(id).max(200).optional()), (a) => ({ regChanges: [a[0] as string] }), { ws: ["admin"] }),
   // a body's ban from its circular, recorded by Sila's reviewer: every open file reads it, so every one is loaded
   publishBan: spec(t(z.object({
