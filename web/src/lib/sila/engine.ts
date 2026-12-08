@@ -130,7 +130,7 @@ export const isDeclared = (s: Pick<Shipment, "declaration"> & Partial<Pick<Shipm
 export const withinUnion = (s: Pick<Shipment, "origin"> & { lines?: Pick<Line, "origin">[] }) =>
   UNION_MEMBERS.includes(s.origin.country) && UNION_MEMBERS.includes(s.origin.from ?? s.origin.country) && !s.origin.freeZone
   && (s.lines ?? []).every((l) => !l.origin || UNION_MEMBERS.includes(l.origin));
-export { declarationDueBy, declarationOwed, releasedEarly, chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf } from "./declared";
+export { declarationDueBy, declarationOwed, releasedEarly, chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf, reviewStale, reviewStands } from "./declared";
 export { orderOf } from "./stage";
 
 /** A rule about the goods: it reads the tariff once the codes are known, the type of goods until then. */
@@ -855,6 +855,9 @@ export const statesOrigin = (d?: Pick<Doc, "lines">) => !(d?.lines ?? []).some((
  * own copy: it asks again where it wouldn't get the file's).
  */
 export const isAsk = (i: Pick<ChecklistItem, "addedBy" | "question">) => i.addedBy === "asked" && !i.question;
+/** A row customs or an agency asked for before the declaration (askDocuments): its question to the importer's side, answered to
+ * it, never one of the documents the declaration is made from (ТК ЕАЭС ст. 108, 325). */
+export const askedByOrgan = (i: Pick<ChecklistItem, "addedBy" | "question">) => i.addedBy === "customs" && !!i.question;
 /** Whether `org` takes part in this ask: it asked, it was asked, or one of them shared it with `org` (shareAsk). */
 export const inAsk = (i: Pick<ChecklistItem, "addedBy" | "question" | "asker" | "owner" | "sharedWith">, org: string) =>
   !isAsk(i) || i.asker === org || i.owner === org || !!i.sharedWith?.includes(org);
@@ -1180,7 +1183,7 @@ export function stage(s: Shipment): Stage {
   if (s.checklist.some((i) => i.held) || s.openElsewhere) return "collecting";
   // ready to declare: everything the declaration is made from (an agency's release follows the declaration; what the
   // importer's bank asked it for is between the two of them)
-  if (s.checklist.every((i) => i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i))) return "ready";
+  if (s.checklist.every((i) => i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i) || askedByOrgan(i))) return "ready";
   return "collecting";
 }
 
@@ -1193,7 +1196,7 @@ export function preparable(s: Shipment): boolean {
   const k = stage(s);
   if (k === "ready") return true;
   if (k !== "collecting" || s.openElsewhere || s.checklist.some((i) => i.held && i.type !== "DO")) return false;
-  return s.checklist.every((i) => i.type === "DO" || i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i));
+  return s.checklist.every((i) => i.type === "DO" || i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i) || askedByOrgan(i));
 }
 
 // ------------------------------------------------------------------ checks (07 §5.3)

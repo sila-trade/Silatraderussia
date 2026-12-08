@@ -1519,8 +1519,6 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
   "guarantee.handIn": (s, st, to, by) => { if (to !== s.agent || by !== s.importer) return null;
     const imp = { ...shortOf(st, s.importer), org: s.importer }, bank = guaranteeBank(s) ? { ...shortOf(st, guaranteeBank(s)!), org: guaranteeBank(s)! } : fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } }));
     return { title: msg("notice.returnGuarantee.1", { bill: { docType: "BL" }, imp: { text: imp }, file: { code: s.id } }), body: msg("notice.returnGuarantee.2", { bank: { text: bank, owns: true }, ref: { code: `${guaranteeOf(s)?.ref ?? ""}` } }) }; },
-  // (customs' review is news on the desk alone: no e-mail)
-  "customs.review": (s) => ({ title: msg("notice.markReviewed.1", { file: { code: s.id } }), mail: null }),
   // (customs' desk hears who files it; the importer, the agencies' decisions with it)
   "declaration.approve": (s, st, to, by) => to === CUSTOMS ? { title: msg("notice.approveDeclaration.1", { file: { code: s.id } }), body: msg("notice.approveDeclaration.2", { broker: { text: shortOf(st, by) } }) } : approvedNews(st, s, by),
   // (its temporary number: to the importer with the duty and the agencies' decisions)

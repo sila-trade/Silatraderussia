@@ -8,7 +8,7 @@ import { DUTY_BASIS, inSentence } from "./exemptions";
 import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
-import { consignmentDeclaration, registeredDay } from "./declared";
+import { consignmentDeclaration, registeredDay, reviewedAs } from "./declared";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
@@ -58,6 +58,7 @@ export const reportIdOf = (s: Shipment) =>
  * remarks). A record for the parties: customs decides the release in its own system (PP-11).
  */
 export const reviewRecord = (st: State, s: Shipment, at: string) => ({
+  as: reviewedAs(s),
   no: `REV-${s.id.slice(3)}-${hash(`${s.id}|${at}`).slice(-6).toUpperCase()}`,
   // (the documents in and checked: the ones the line "N of M" counts, none sent back for correction)
   docs: s.checklist.filter(rowChecked).map(rowDocId).filter((id): id is string => !!id), checks: govChecks(s).length,

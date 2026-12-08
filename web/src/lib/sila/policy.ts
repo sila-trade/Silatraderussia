@@ -5,7 +5,7 @@ import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf
 import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
-import { amendmentsWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
+import { amendmentsWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
@@ -180,6 +180,12 @@ export const canSendDoc = (st: St, s: Shipment, a: Actor, doc: string) => seesDo
 export const canNameBroker = (s: Shipment, a: Actor) => clearanceOpen(s) && clearanceParty(s) === a.org;
 /** The buyer's side of the file: the importer and its broker. */
 export const onImporterSide = (s: Shipment, org: string) => org === s.importer || org === s.broker;
+/**
+ * Customs marks the file reviewed (an internal mark for its own officers, changing no step, term or status of anyone
+ * else's): while the file is at its desk and the goods aren't released, before or after they arrive; once, until what
+ * it covered changes. The button reads it as the command does.
+ */
+export const canMarkReviewed = (st: St, a: Actor, s: Shipment) => customsSees(st, a, s) && !isCancelled(s) && !reviewStands(s) && !isReleased(s);
 /** The officer who marked a file reviewed before arrival takes the mark back, the same day in Russia (a slip; the owner, 1 November). */
 export const canUndoReview = (s: Shipment, a: Actor) =>
   !!customsReview(s) && customsReview(s)!.by === a.person && !isCancelled(s) && homeDay(customsReview(s)!.at) === homeDay(new Date(clock()).toISOString())

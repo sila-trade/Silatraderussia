@@ -105,6 +105,8 @@ export type Act = {
   fix?: true;
   /** One a party may take and is never waited on for (CMMN's discretionary item): the broker's working draft. */
   optional?: true;
+  /** a mark for its own side alone: the others' step list never shows it */
+  ownOnly?: true;
   /** One taken up before the time it waits for: the transport document is booked and drafted before the goods are on board. */
   early?: true;
   /** One done outside Sila and shown by what it brings into the file (the delivery order collected at the agent's counter). */
@@ -409,9 +411,10 @@ export const ACTS: Act[] = [
     by: "clearing", stage: "arrival", done: "in:DO", when: { mode: ["sea", "air"] }, outside: true, onSila: "agent" },
   { id: "declaration.prepare", fromRow: true, quietOpen: true, name: b("Prepare the customs declaration", "Подготовить декларацию на товары"), source: "ТК ЕАЭС ст. 104–106 (the goods declaration and its particulars); TRADE-FLOWS S14",
     by: "broker", asks: "importer", stage: "declaration", done: "decl:draft", due: ["docs:ready"], optional: true, inner: true },
-  // (customs reviews the file it was sent before the goods arrive, at its own choice: the importer and its broker are told)
-  { id: "customs.review", tells: ["importer", "broker"], name: b("Review the file before arrival", "Проверить досье до прибытия"), source: "ТК ЕАЭС ст. 114 (the declaration before arrival), 378 (risk management); WCO SAFE Framework (advance information)",
-    by: "customs", stage: "arrival", done: "customs:reviewed", optional: true, if: (_st, s) => atCustoms(s), fromRow: true },
+  // (customs reviews the file it was sent, before the goods are released, at its own choice: a mark for its own officers,
+  // on its own desk alone; no one else is told or waits on it)
+  { id: "customs.review", ownOnly: true, name: b("Review the file", "Проверить досье"), source: "ТК ЕАЭС ст. 114 (the declaration before arrival), 378 (risk management); WCO SAFE Framework (advance information)",
+    by: "customs", stage: "arrival", done: "customs:reviewed", exit: ["goods:released"], optional: true, if: (_st, s) => atCustoms(s), fromRow: true },
   // (never waiting for a bank's release of goods consigned to it: the importer declares on the copies the file holds, the
   // bank's hold is the delivery order's, procedure.ts bankHolds; ТК ЕАЭС ст. 83 п. 1 пп. 1, ст. 80 п. 6, ст. 108 п. 3)
   { id: "declaration.approve", tells: ["customs"], name: b("Approve and sign the customs declaration", "Подписать декларацию на товары"), source: "ТК ЕАЭС ст. 104, 105 (the declaration, signed with the declarant's electronic signature), 108 (the documents confirming it); TRADE-FLOWS S14",
@@ -779,7 +782,7 @@ export type StepNow = { key: StepKey; state: "done" | "now" | "upcoming"; acts: 
  */
 export function stepsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "docs" | "orgs">, s: Shipment, now: number): StepNow[] {
   // (an act a party may take, never waited on, puts its step under way when it is open, and never holds it)
-  const all = actsNow(st, s, now), acts = all.filter((a) => !a.act.optional);
+  const all = actsNow(st, s, now).filter((a) => !a.act.ownOnly), acts = all.filter((a) => !a.act.optional);
   return stagesOf(s).map((key) => ({ key, acts: acts.filter((a) => a.act.stage === key), may: all.filter((a) => a.act.optional && a.act.stage === key) })).filter((x) => x.acts.length)
     // (a step is under way from its first act open or done until its last is done, as a stage in Pega's case life cycle)
     .map(({ key, acts: xs, may }) => ({ key, acts: xs, state: xs.every((a) => a.state === "done") ? "done" as const

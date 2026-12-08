@@ -14,7 +14,7 @@ import { refusals } from "../refuse";
 import {
   canAcceptOrder, canActOnSet, canAnswerCollection, canAnswerPresentation, canAnswerShipment, canConfirmPayment, canMarkPaid,
   canNameBank, canPresentNow, canReceiveBills, canReceiveOriginals, canRecordRelease, canSendAdvice, canSendOriginals,
-  canSendSetOriginals, canSetCollectionTerms, customsSees, releaseTargets, canAnswerFinancing, canAnswerAppointment, actsAsImporter, canInstructCollection, canClose, instructsBankOnGoods, canReturnOriginals, canNameBroker, canAnswerAmendment, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canShare, canTransferEbl, canAnswerSurrender, canAnswerWaiver, issuesTheBill, ownsBill, checksDraftBill, canReleaseGoods, type Actor,
+  canSendSetOriginals, canSetCollectionTerms, customsSees, releaseTargets, canMarkReviewed, canAnswerFinancing, canAnswerAppointment, actsAsImporter, canInstructCollection, canClose, instructsBankOnGoods, canReturnOriginals, canNameBroker, canAnswerAmendment, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canShare, canTransferEbl, canAnswerSurrender, canAnswerWaiver, issuesTheBill, ownsBill, checksDraftBill, canReleaseGoods, type Actor,
 } from "../policy";
 
 /**
@@ -83,7 +83,7 @@ export const ACT_RULES: Record<string, Rule> = {
   // (a bank's account is opened by Sila's team: no one on the file takes it)
   "bank.account": () => false,
   // (customs reviews a file sent to it, at its own choice, before the goods arrive)
-  "customs.review": (st, s, a) => customsSees(st, a, s) && !isCancelled(s),
+  "customs.review": (st, s, a) => canMarkReviewed(st, a, s),
   "issuer.verify": (st, s, a) => !eblReady(st, a.org),
   "shipper.verify": (st, s, a) => !eblReady(st, a.org),
   "bl.issue": (_st, s, a) => issuesTheBill(s, a) && billStage(s) === "approved",

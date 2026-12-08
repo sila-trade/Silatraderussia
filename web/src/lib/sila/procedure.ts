@@ -4,7 +4,7 @@ import { HOME } from "./home";
 import { finalFor, outcomeName } from "./agency";
 import { againstTerms, docsWithBank, heldForAdvance, heldForCredit, heldForProforma } from "./bank";
 import { eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
-import { addDays, arrivalCome, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isDeclared, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
+import { addDays, arrivalCome, askedByOrgan, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isDeclared, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
 import { inChain, isLicensedOn, type Actor } from "./policy";
 import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
@@ -239,7 +239,7 @@ export const eblHeld = (st: Pick<State, "orgs" | "docs">, s: Shipment, org?: str
  * Sila, approveBlockers).
  */
 const declaredFrom = (st: St, s: Shipment, broker: string) => s.checklist.filter((it) => (it.owner === broker || usersOf(st, s, it.type).includes(broker))
-  && !askingBank(it) && !isAsk(it) && (it.type !== "DO" || sentBack(it)) && !(refusingBank(it) && sentBack(it)) && it.type !== "MANDATE");
+  && !askingBank(it) && !isAsk(it) && !askedByOrgan(it) && (it.type !== "DO" || sentBack(it)) && !(refusingBank(it) && sentBack(it)) && it.type !== "MANDATE");
 
 export function prepareBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   const out = cancelled(s);
@@ -253,7 +253,7 @@ export function prepareBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     if (it.owner !== a.org && !usersOf(st, s, it.type).includes(a.org)) continue;
     // what the importer's bank asked the importer for is between them: the broker doesn't see it; nor what a party asked
     // for beyond the law's (between it and the company it asked)
-    if (askingBank(it) || isAsk(it)) continue;
+    if (askingBank(it) || isAsk(it) || askedByOrgan(it)) continue;
     // the delivery order is what the declaration is filed against, after arrival: it is prepared without it (the
     // approval waits for it, beforeGoods)
     if (it.type === "DO" && !sentBack(it)) continue;
@@ -318,6 +318,12 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       else if (!rowChecked(it)) held("missing", { en: `${it.owner === a.org ? "You haven't" : `${upperFirst(owner.en)} hasn't`} sent the ${lower(it.label.en)} yet`, ru: `${it.owner === a.org ? "Вы еще не направили" : `${upperFirst(ruOf(owner))} еще не направила`} документ «${ruOf(it.label)}»` },
         { en: "Approve the declaration once it is in", ru: "Подпишите декларацию после его поступления" });
       for (const x of out.slice(n)) x.on = it.key;
+    }
+    // what customs or an agency asked for is said, never held: it is answered to them, and the declaration is made from
+    // the documents of ТК ЕАЭС ст. 108 (the question is theirs, ст. 325, and carries their own day to answer by)
+    for (const it of s.checklist.filter((x) => askedByOrgan(x) && isOpen(x))) {
+      const fact = renderBi(msg("procedure.organAsked", { doc: { docType: it.type } }));
+      out.push({ ...flag("organ_asked", fact.en, ruOf(fact)), fact, hold: false });
     }
     // a plain error a check found (the invoice doesn't add up, another consignee, a document used on another file, a
     // code not in the tariff): approved once it is put right. A bar on the goods is said, never held (engine.ts plainError)

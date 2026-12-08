@@ -456,7 +456,7 @@ function seedWorld(nowIso: string): State {
   // marked it reviewed), so the log and the officers' activity agree
   for (const x of st.shipments) if (x.customs.reviewed) {
     const who = b("Natalia Ivanova (Customs)", "Наталья Иванова (таможня)"), when = x.customs.reviewed.at;
-    st.audit.push({ at: when, who, what: b(`Marked ${x.id} reviewed before arrival`, `Досье ${x.id} отмечено проверенным до прибытия`), ws: "customs", post: x.post },
+    st.audit.push({ at: when, who, what: b(`Marked ${x.id} reviewed`, `Досье ${x.id} отмечено как проверенное`), ws: "customs", post: x.post },
       { at: when, who, what: b(`Opened the pack for ${x.id}`, `Открыт пакет для ${x.id}`), ws: "customs", post: x.post });
   }
   st.audit.sort((p, q) => q.at.localeCompare(p.at));

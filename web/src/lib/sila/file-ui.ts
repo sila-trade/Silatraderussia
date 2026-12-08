@@ -104,7 +104,6 @@ export const FILE_UI = {
   registeredOnSilaSignIts: b("Registered on Sila: sign its appointment. This shipment goes to it once it accepts", "Зарегистрирован в Sila: подпишите назначение. Поставка перейдет к нему, когда он ее примет"),
   releasedByTelexAtOrigin: b("Released by telex at origin", "Оформлен телекс-релиз в месте отправления"),
   returnForCorrection: b("Return for correction", "Вернуть на исправление"),
-  reviewedBeforeArrivalBy: b("Reviewed before arrival by", "Проверено до прибытия, должностное лицо:"),
   saveTheCorrections: b("Save the corrections", "Сохранить исправления"),
   saveTheNewDates: b("Save the new dates", "Сохранить новые даты"),
   sendAReminder: b("Send a reminder", "Направить напоминание"),

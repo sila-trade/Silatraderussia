@@ -19,7 +19,7 @@ import { fmtDate } from "@/lib/format";
 import { type Bi, inLangOf, initialsOf } from "@/lib/i18n";
 import { POSTS } from "@/lib/sila/catalog";
 import { isHome } from "@/lib/sila/home";
-import { customsQuestions, customsReview, DAY } from "@/lib/sila/engine";
+import { customsQuestions, DAY, reviewStands } from "@/lib/sila/engine";
 import { agenciesAct, agenciesOn, helpOn, inSandbox } from "@/lib/sila/env";
 import { type Me } from "@/lib/sila/me";
 import { partnersName, teamOf, titleOf } from "@/lib/sila/roles";
@@ -94,7 +94,7 @@ const NAV: Record<Ws, Group[]> = {
     { items: [
       // the files still to review before they arrive at the officer's own post (every post for the pre-arrival desk)
       { href: "/customs", label: SHELL_NAV_UI.preArrival, icon: LayoutDashboard, exact: true, also: ["/customs/arrivals", "/customs/pack"],
-        count: (me) => me.st.shipments.filter((s) => atCustoms(s) && ownPosts(me).includes(s.post) && !customsReview(s) && isOpenForCustoms(s)).length },
+        count: (me) => me.st.shipments.filter((s) => atCustoms(s) && ownPosts(me).includes(s.post) && !reviewStands(s) && isOpenForCustoms(s)).length },
       { href: "/customs/lookup", label: SHELL_NAV_UI.lookUpAndVerify, icon: ScanSearch },
       { href: "/customs/questions", label: SHELL_NAV_UI.questions, icon: MessageSquareText },
       { href: "/customs/library", label: SHELL_NAV_UI.library, icon: BookOpen },

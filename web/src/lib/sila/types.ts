@@ -839,9 +839,11 @@ export type CustomsSide = {
   /** The importer said no: as it opened the file with its broker named, or since. An appointment it signs for the file
    * asks again, unticked. */
   declined?: boolean;
-  /** customs' pre-arrival review, as a record (filing.ts reviewRecord): its number, the documents and checks it covered,
-   * customs' questions open at the time (its remarks); a mark recorded before PP-01 has who and when only */
-  reviewed?: { by: string; at: string; no?: string; docs?: string[]; checks?: number; remarks?: number };
+  /** customs' review, a mark for its own officers (the importer and the others never read it), as a record (filing.ts
+   * reviewRecord): its number, the documents and checks it covered, customs' questions open at the time (its remarks); a
+   * mark recorded before PP-01 has who and when only. `late`: made after the goods arrived, before their release; `as`: the
+   * particulars it covered (declared.ts reviewedAs); `changed`: which of them changed since, when they first did */
+  reviewed?: { by: string; at: string; no?: string; docs?: string[]; checks?: number; remarks?: number; late?: true; as?: Record<string, string>; changed?: { at: string; keys: string[] } };
   questions: Question[];
   notes: { by: string; at: string; text: Bi }[];
   views: { by: string; at: string }[];
@@ -868,12 +870,12 @@ export type AgencyPath = (typeof AGENCY_PATHS)[number];
 /**
  * `audience`: a step between the parties to the sale and their banks ("banks"; "release" also the agent that delivers
  * on it; "applicant" only the importer and the bank it applies to for its credit), which nobody else sees; "gov": a step on
- * customs' or an agency's side (and the declaration), seen by the importer, its broker, customs and the agencies only; `docType`: the kind of document the step was on (whoever doesn't see that kind
+ * customs' or an agency's side (and the declaration), seen by the importer, its broker, customs and the agencies only; "customs": a step for customs' own officers alone (its review mark); `docType`: the kind of document the step was on (whoever doesn't see that kind
  * doesn't see the step); `prev`: in a reader's view, the fingerprint of the step before when that step isn't shown to
  * it, so the history still checks; `withheld`: a step shown without its words (views made before steps were left out).
  */
 /** `by`: the company that took the step (`actor` is how it reads: the person, or the company) */
-export type LedgerEvent = { seq: number; at: string; action: Bi; actor: Bi; by?: string; hash: string; anchored: boolean; audience?: "banks" | "release" | "applicant" | "gov"; withheld?: true; docType?: DocType; prev?: string };
+export type LedgerEvent = { seq: number; at: string; action: Bi; actor: Bi; by?: string; hash: string; anchored: boolean; audience?: "banks" | "release" | "applicant" | "gov" | "customs"; withheld?: true; docType?: DocType; prev?: string };
 
 export type Request = {
   id: string;

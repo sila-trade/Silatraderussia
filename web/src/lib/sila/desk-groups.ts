@@ -1,5 +1,5 @@
 import type { Bi } from "../i18n";
-import { cmpDate, customsReview } from "./engine";
+import { cmpDate, customsReview, reviewStands } from "./engine";
 import type { PageBlock } from "./page";
 import { agencyChecks, checkSummary, deskTab } from "./agency";
 import { attentionOf, signalsOf } from "./signals";
@@ -49,7 +49,7 @@ export function customsDesk(st: State, files: Shipment[], now: number, arrived: 
   const sorted = [...files].sort((a, z) => cmpDate(a.eta, z.eta));
   const level = (x: Shipment) => attentionOf(signalsOf(st, x, now));
   // a file a colleague reviewed stays on the desk with a tick, after those still to review
-  const open = [...sorted.filter((x) => !customsReview(x)), ...sorted.filter((x) => customsReview(x))];
+  const open = [...sorted.filter((x) => !reviewStands(x)), ...sorted.filter((x) => reviewStands(x))];
   const lists = {
     all: open,
     close: open.filter((x) => level(x) === "high"),
@@ -63,7 +63,7 @@ export function customsDesk(st: State, files: Shipment[], now: number, arrived: 
   // signals 12" over a group headed "No signals 12")
   const minor = lists.none.filter((x) => level(x) === "low").length;
   const noneLabel = minor === 0 ? b("No signals", "Сигналов нет") : minor === lists.none.length ? b("Minor signals", "Незначительные сигналы") : b("Minor or no signals", "Незначительные сигналы или их нет");
-  return { lists, noneLabel, toReview: (xs: Shipment[]) => xs.filter((x) => !customsReview(x)).length,
+  return { lists, noneLabel, toReview: (xs: Shipment[]) => xs.filter((x) => !reviewStands(x)).length,
     // all of them: one card per level, in rank order; a tab by arrival day
     groups: (tab: keyof typeof lists) => (tab === "all" ? signalGroups(st, open, now) : arrivalGroups(lists[tab], now, tab === "arrived")) };
 }
