@@ -227,7 +227,7 @@ def ocr_lines(raw):
     # (the pages' text as OCR read them, kept beside the cache's files, so a change below needs no second reading)
     span = OCR.get("pages")
     keep = os.path.join(OCR["cache"], "ocr-" + hashlib.sha1(raw).hexdigest()[:20] + ("" if (OCR.get("lang") or "rus") == "rus" else "-" + OCR["lang"])
-                        + (f"-{span[0]}-{span[1]}" if span else "") + ".json") if OCR.get("cache") else None
+                        + (f"-{span[0]}-{span[1]}" if span else "") + ("-cols" if OCR.get("columns") else "") + ".json") if OCR.get("cache") else None
     if keep and os.path.exists(keep):
         pages = json.load(open(keep, encoding="utf-8"))
     if pages is None:
@@ -239,8 +239,9 @@ def ocr_lines(raw):
             subprocess.run(["pdftoppm", "-r", "300", "-gray", "-png", *(["-f", str(span[0]), "-l", str(span[1])] if span else []), src, os.path.join(d, "p")],
                            capture_output=True, check=True, timeout=3600)
             for png in sorted(glob.glob(os.path.join(d, "p-*.png")), key=lambda x: int(re.findall(r"(\d+)\.png$", x)[0])):
+                # (a page set in two columns, a treaty's, is read with page segmentation 3, which finds the columns and the margin's headings; a single column, with 4)
                 # (one thread each: tesseract's threads slow to a crawl when two readings share the machine)
-                pages.append(subprocess.run(["tesseract", png, "-", "-l", OCR.get("lang") or "rus", "--psm", "4"], capture_output=True, timeout=600,
+                pages.append(subprocess.run(["tesseract", png, "-", "-l", OCR.get("lang") or "rus", "--psm", "3" if OCR.get("columns") else "4"], capture_output=True, timeout=600,
                                             env={**os.environ, "OMP_THREAD_LIMIT": "1"}).stdout.decode("utf-8", "ignore"))
         if keep:
             json.dump(pages, open(keep, "w", encoding="utf-8"), ensure_ascii=False)

@@ -23,12 +23,12 @@ import re
 
 NBSP = re.compile(r"[     ]")
 # ("Article 4", in a treaty Sila holds in its authentic English text)
-ARTICLE = re.compile(r"^(?:Стать[яи]|СТАТЬЯ|Article|ARTICLE)\s+(\d+)(?:\.(\d+))?\.?(?:\s+(.*))?$")
+ARTICLE = re.compile(r"^(?:Стать[яи]|СТАТЬЯ|Article|ARTICLE)\.?\s+(\d+)(?:\.(\d+))?\.?(?:\s+(.*))?$")
 TOC = re.compile(r"^(?:Статья\s+\d+(?:\.\d+)?\.?\s*){2,}$")
 # (a contents line, its heading run out to its page number by dot leaders: "Статья 15 Накладная............ 12")
-TOC_LEADER = re.compile(r"(?:\.{4,}|…{2,}|(?:\.\s?){5,})\s*\d{0,3}$")
+TOC_LEADER = re.compile(r"(?:\.{4,}|…{2,}|(?:\.\s?){5,})[.…\s]*\d{0,3}$")
 CHAPTER = re.compile(r"^(?:Глава|ГЛАВА|Раздел|РАЗДЕЛ|Подраздел|ПОДРАЗДЕЛ|Часть|ЧАСТЬ)\s+[\dIVXLC]+(?:\.\d+)?\.?(?:\s|$)|^[IVXLC]+\.\s+\S")
-ANNEX = re.compile(r"^(?:ПРИЛОЖЕНИЕ|Приложение)(?:\s*(?:N|№)\s*(\d+))?\.?$")
+ANNEX = re.compile(r"^(?:ПРИЛОЖЕНИЕ|Приложение)(?:\s*(?:N|№)?\s*(\d+))?\.?$")
 # (a technical regulation the Commission adopts is headed "Принят" / "ПРИНЯТ" where an act it approves is "УТВЕРЖДЕН")
 APPROVED = re.compile(r"^(?:УТВЕРЖДЕН[АОЫ]?|УТВЕРЖДЕНЫ|УТВЕРЖДЕНО|Утвержден[аоы]?|ПРИНЯТ[АОЫ]?|Принят[аоы]?)$")
 TOP_TO = re.compile(r"^к\s+(?:Договору|договору|Решению|решению|Кодексу|Соглашению|соглашению|постановлению|Постановлению|Закону|закону|приказу|Приказу|Указу|распоряжению|Распоряжению|Инструкции)\b")
@@ -60,6 +60,14 @@ def _follows(a, b):
     return False
 
 
+ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII", "XIX", "XX"]
+
+
+def _section(line, n):
+    """Whether a line heads section n of a text whose points are numbered by section ("Раздел 2", "Глава 2.", "II. Термины")."""
+    return bool(re.match(rf"^(?:(?:Раздел|РАЗДЕЛ|Глава|ГЛАВА) {n}(-\d+)?|{ROMAN[n] if n < len(ROMAN) else '-'})\.?(\s|$)", line))
+
+
 def _points(lines, prefix):
     """The numbered points of a part (a decision's own text, an annex): [(start, id, marker)]."""
     out, last = [], None
@@ -70,7 +78,7 @@ def _points(lines, prefix):
         num = tuple(int(x) for x in m.group(1).split("."))
         # (rules in sections whose points the section numbers, "Раздел 2" then "2.1.", where the first section's own
         # are unnumbered: the CIS rules of origin)
-        opens = len(num) == 2 and num[1] == 1 and (last is None or num[0] > last[0]) and any(re.match(rf"^Раздел {num[0]}(-\d+)?\.?(\s|$)", x) for x in lines[max(0, i - 3):i])
+        opens = len(num) == 2 and num[1] == 1 and (last is None or num[0] > last[0]) and any(_section(x, num[0]) for x in lines[max(0, i - 3):i])
         if opens or _follows(last, num):
             last = num
             out.append((i, f"{prefix}{'-'.join(map(str, num))}", m.group(1) + "."))
@@ -98,20 +106,22 @@ def _chapters(lines, prefix):
 def _articles(lines, prefix="", ranges=None):
     """The articles of a part: [(start, id, marker)], in the order the numbering expects. `ranges`: the [from, to] runs
     of a code read in part (its other articles not read), where the numbering jumps from one run to the next."""
-    out, last = [], 0
+    out, last, seen = [], 0, set()
     within = lambda n: any(a <= n <= b for a, b in ranges or [])
     for i, l in enumerate(lines):
         m = ARTICLE.match(l)
         if not m:
             continue
         n, sub = int(m.group(1)), m.group(2)
-        if sub or 0 < n - last <= 6 or n == last or (n == 1 and last > 1) or (within(n) and n > last):
+        # (a page set in two columns may read an article a few places late: one not yet read, just before the last, counts)
+        if sub or 0 < n - last <= 6 or n == last or (n == 1 and last > 1) or (within(n) and n > last) or (n < last and n not in seen and last - n <= 3):
             last = n
+            seen.add(n)
             out.append((i, f"{prefix}{n}-{sub}" if sub else f"{prefix}{n}", l))
     return out
 
 
-def _cut(lines, starts, chapter_of=None, whole=False):
+def _cut(lines, starts, chapter_of=None, whole=False, inline=False):
     """The provisions from their starts: each runs to the next; a chapter heading before it names its chapter. `whole`:
     the starts are the chapters themselves, each its heading and title, then its text."""
     out, chapter = [], chapter_of
@@ -132,7 +142,10 @@ def _cut(lines, starts, chapter_of=None, whole=False):
                 break
         head = ARTICLE.match(lines[i])
         point = None if head else POINT.match(lines[i]) or POINT_TIGHT.match(lines[i])
-        body = ([point.group(2)] if point else []) + [l for l in lines[i + 1:end] if not CHAPTER.match(l)]
+        # (a convention in English sets the article's text on its heading's line, "Article 10 The sender shall …": the
+        # tail is the text's start, not a title)
+        said = inline and head and head.group(3)
+        body = ([point.group(2)] if point else [head.group(3)] if said else []) + [l for l in lines[i + 1:end] if not CHAPTER.match(l)]
         out.append({"id": pid, "marker": lines[i] if head else mark, "chapter": chapter, "text": "\n".join(body).strip()})
     best = {}
     for p in out:
@@ -220,16 +233,19 @@ def _own_numbers(lines, at, approved):
     return [(i, rename.get(k.split("_")[0], k.split("_")[0]) + ("_" + k.split("_", 1)[1] if "_" in k else "")) for i, k in at]
 
 
-def segment_ru(lines, scheme="code", ranges=None):
+def segment_ru(lines, scheme="code", ranges=None, annex=None, lang="ru"):
     """
     The provisions of a Russian or EAEU text. `scheme`: "code" (a code, a law or a treaty: its articles, then its
     annexes), "treaty" (a convention whose annexes are headed by their number alone, "Приложение 6") or "decision" (an EEC, a Customs Union Commission or a government decision: its own points, then each
     annex). The part with the most articles is the main text, its articles unprefixed: a code the treaty puts in force,
-    a technical regulation a decision adopts.
+    a technical regulation a decision adopts. `annex`: the text is one file of an act whose annexes the act numbers itself
+    (the Commission's current wording of a decision, a file to an annex): its first annex takes that number.
     """
     lines = [norm(l) for l in lines if norm(l)]
     lines = [l for l in lines if not TOC.match(l) and not TOC_LEADER.search(l)]
     annexes = _annexes(lines, plain=scheme == "treaty")
+    if annex and annexes:
+        annexes = [(a, annex if k == 0 else f"{annex}_{k}") for k, (a, _) in enumerate(annexes)]
     parts = [("", 0, annexes[0][0] if annexes else len(lines))]
     for k, (a, key) in enumerate(annexes):
         parts.append((key, a, annexes[k + 1][0] if k + 1 < len(annexes) else len(lines)))
@@ -252,7 +268,7 @@ def segment_ru(lines, scheme="code", ranges=None):
         arts = _articles(part, prefix, ranges) if counts[k] >= 3 or (key == "" and scheme in ("code", "treaty")) else []
         chapters = _chapters(part, f"A{key}-") if key and not arts else []
         if arts:
-            provs = _cut(part, arts, title)
+            provs = _cut(part, arts, title, inline=lang == "en")
         elif chapters:
             provs = _cut(part, chapters, title, whole=True)
         else:

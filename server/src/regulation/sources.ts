@@ -98,6 +98,15 @@ const NEW_ACTS: [id: string, body: string, word: string, publisher: Bi, title: B
     { en: "New orders of the Ministry of Agriculture on veterinary rules", ru: "Новые приказы Минсельхоза о ветеринарных правилах" }, ["vet-control", "vet-certificate"]],
   ["rosfinmonitoring", "8d31525e-fafc-4590-8580-422f588d20c9", "", { en: "Rosfinmonitoring", ru: "Федеральная служба по финансовому мониторингу" },
     { en: "New orders of Rosfinmonitoring", ru: "Новые приказы Росфинмониторинга" }, []],
+  // (the bodies whose new acts change a document Sila asks for, B-01: a word of the act's name keeps the searches off the
+  // bodies' staff orders. The Bank of Russia's own Directions come to the portal only where registered with the Ministry
+  // of Justice or signed jointly: its currency-control acts are read at its own site, `cbr-currency-control` below)
+  ["rospotrebnadzor", "301a6637-bc92-4bb5-9333-88df74026192", "регистрации", { en: "Rospotrebnadzor", ru: "Роспотребнадзор" },
+    { en: "New orders of Rospotrebnadzor on state registration", ru: "Новые приказы Роспотребнадзора о государственной регистрации" }, ["sgr", "sgr-part"]],
+  ["fsrar", "db81d9bd-0f08-4fea-a8db-f67b8f9ce5d2", "алкогольной", { en: "Rosalkogoltabakkontrol", ru: "Росалкогольтабакконтроль" },
+    { en: "New orders of Rosalkogoltabakkontrol on alcohol products", ru: "Новые приказы Росалкогольтабакконтроля об алкогольной продукции" }, ["alcohol-licence", "alcohol-marks"]],
+  ["cbr", "28f01466-a630-4a8d-8478-944896e73d2a", "Указание", { en: "Bank of Russia", ru: "Банк России" },
+    { en: "New Directions of the Bank of Russia published on the official portal", ru: "Новые указания Банка России, опубликованные на официальном портале" }, []],
 ];
 const newActs = (): Source[] => NEW_ACTS.map(([id, body, word, publisher, title, rules]) => ({
   id: `acts:${id}`, publisher, title, rules, kind: "acts", everyHours: 24,
@@ -152,6 +161,48 @@ const BASE: Source[] = [
     from: /^Мониторинг цен на сахар-сырец на Нью-Йоркской товарно-сырьевой бирже$/, until: /^Министерство экономики Республики Армения/,
     files: /\/upload\/.*\.pdf$/i,
     everyHours: 24,
+  },
+  // (the Bank of Russia's acts on currency control, 181-И and the Directions that amend it: its site's list of legal acts under
+  // the topic «Валютный контроль», newest first. The Bank's site answers from outside Russia over plain http only, and not
+  // for the watcher's HTTPS: read once Sila runs there, B-01)
+  {
+    id: "cbr-currency-control",
+    publisher: { en: "Bank of Russia", ru: "Банк России" },
+    title: { en: "Legal acts of the Bank of Russia on currency control (Instruction 181-I and its amendments)", ru: "Правовые акты Банка России: валютный контроль (Инструкция 181-И и изменяющие её указания)" },
+    url: "https://www.cbr.ru/na/?la.Search=&la.TagId=52&la.VidId=&la.Date.Time=Any&la.Date.DateFrom=&la.Date.DateTo=",
+    rules: [],
+    from: /^Любая тема$/, until: /^Архив$/, ignore: [/^Загрузка/], homeOnly: true,
+  },
+  // (the Union's legal portal's newest acts of the Council, the Board and the Commission, where the Board's and the
+  // Council's new decisions are published, B-01; legalacts.eaeunion.org is not used. A new decision is a new block of lines.)
+  {
+    id: "eaeu-new-decisions",
+    publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" },
+    title: { en: "The Union's legal portal: the newest decisions and orders of the Board and the Council", ru: "Правовой портал Союза: новые решения и распоряжения Коллегии и Совета Комиссии" },
+    url: "https://docs.eaeunion.org/documents/",
+    rules: ["ntm-bans", "licence-minpromtorg", "conformity-certificate", "vet-control", "B-INV"],
+    from: /^Дата опубликования документа$/, until: /^Ответственный департамент$/, everyHours: 24,
+  },
+  // (the decisions that introduce, extend, review or end a measure of the Union's trade defence: the Commission's register
+  // of measures, remedies.eaeunion.org, is an application with no public text to read, so the decisions that set them are
+  // read where they are published, in a search of the legal portal, newest first)
+  {
+    id: "eaeu-trade-defence",
+    publisher: { en: "Eurasian Economic Commission", ru: "Евразийская экономическая комиссия" },
+    title: { en: "Decisions on anti-dumping, countervailing and safeguard measures", ru: "Решения об антидемпинговых, компенсационных и специальных защитных мерах" },
+    url: `https://docs.eaeunion.org/documents/search/?q=${encodeURIComponent("антидемпинговой пошлины")}&sort=1&sort_direction=desc`,
+    rules: ["B-INV"],
+    from: /^Номер документа$/, until: /^Ответственный департамент$/, everyHours: 24,
+  },
+  // (the protocols that amend the Union Customs Code, as the official portal publishes the treaties, searched by the treaty's
+  // name, compared by its bytes: a new protocol is put to the reviewer, B-01)
+  {
+    id: "pravo-tk-eaeu-protocols",
+    publisher: { en: "Government of the Russian Federation", ru: "Правительство Российской Федерации" },
+    title: { en: "The Treaty on the Union Customs Code and the protocols amending it", ru: "Договор о Таможенном кодексе Евразийского экономического союза и протоколы о внесении изменений" },
+    url: `http://publication.pravo.gov.ru/api/Documents?Name=${encodeURIComponent("Договор о Таможенном кодексе")}&PageSize=30&Index=1`,
+    rules: ["declaration", "invoice"],
+    kind: "file",
   },
   {
     id: "eec-technical-regulations",
@@ -258,6 +309,16 @@ export function staleRegimes(regimes: Record<string, Pick<FtaProof, "revised" | 
   return out;
 }
 
+// (the Commission's pages of the current wordings of the lists and regulations it keeps beside the decisions as adopted: each
+// page's text and its files by their names, so a new wording posted under a new file's name is seen, not only a change of the
+// first file's bytes (B-01, L1-11). Where each page's content starts; all end at the member states' ministries)
+const CURRENT_PAGES: Record<string, RegExp> = {
+  "sanitarnye-mery.php": /^Санитарные меры$/,
+  "veterinarno-sanitarnye-mery.php": /^Ветеринарно-санитарные меры$/,
+  "karantinnye-fitosanitarnye-mery.php": /^Карантинные фитосанитарные меры$/,
+  "ep.new.php": /^Единый перечень товаров, к которым применяются меры нетарифного регулирования/,
+};
+
 /** pravo.gov.ru's data service, where an act's wordings in force are listed (scripts/law/official.py reads the same) */
 export const PRAVO_API = "http://actual.pravo.gov.ru:8000/api/ebpi/";
 
@@ -283,10 +344,16 @@ export function corpusSources(dir = lawDir()): Source[] {
       out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "pravo", homeOnly: true,
         api: `${PRAVO_API}redactions/?bpa=ebpi&t=${encodeURIComponent(JSON.stringify({ hash, ttl: 0 }))}` });
     else if (u.host === "docs.eaeunion.org") out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, kind: "eaeu" });
-    // (an act as the portal's publication service published it, as the Commission's site keeps it, or a CIS act as the
-    // CIS's register keeps its text in force: its file, watched by its bytes)
-    else if ((u.host === "publication.pravo.gov.ru" || u.host === "eec.eaeunion.org" || u.host === "cis.minsk.by") && t.source.files?.[0])
-      out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.files[0], rules, kind: "file" });
+    // (the current wording of a list or regulation the Commission keeps on its page: the page, by its text and the names of
+    // the files it links)
+    else if (t.id.endsWith("-current") && u.host === "eec.eaeunion.org" && CURRENT_PAGES[u.pathname.split("/").pop()!])
+      out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.url, rules, from: CURRENT_PAGES[u.pathname.split("/").pop()!], until: /^Министерство экономики Республики Армения/,
+        files: /\/upload\/.*\.(pdf|docx?)$/i });
+    // (an act as the portal's publication service published it, as the Commission's site keeps it, as the CIS's register
+    // keeps its text in force, as the Bank of Russia, the railways' organisation or a treaty's depositary publishes it: its
+    // file, watched by its bytes. The Bank's site answers from outside Russia over plain http only: read once Sila runs there)
+    else if (t.source.files?.[0])
+      out.push({ id: `law:${t.id}`, publisher, title: inst.title, url: t.source.files[0], rules, kind: "file", ...(/(^|\.)cbr\.ru$/.test(new URL(t.source.files[0]).host) ? { homeOnly: true } : {}) });
   }
   return out;
 }
