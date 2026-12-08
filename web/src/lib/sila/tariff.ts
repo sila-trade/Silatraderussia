@@ -787,7 +787,8 @@ const ruBalanced = (x: string) => {
 };
 const ruCap = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x);
 function ruLineName(l: TnvedLine, whole = false): string {
-  const own = ruClause(l.desc.ru ?? l.desc.en);
+  // (a rate's season at its end is no part of the goods' name, "молодой, с 1 января по 30 июня"; QA A5-08)
+  const own = ruClause(l.desc.ru ?? l.desc.en).replace(/,?\s*с \d{1,2} [а-яё]+ по (?:\d{1,2} [а-яё]+|конец [а-яё]+)\s*$/i, "");
   // (a Latin name alone, "Mytilus spp", is the species of the goods above it)
   // (a relative clause qualifies the goods of the level above, «наибольший наружный диаметр которых не более 30 мм» of
   // 8482 10: manual run 16)
