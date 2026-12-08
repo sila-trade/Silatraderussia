@@ -4505,13 +4505,13 @@ export function presentBankSet(st: State, a: Actor, shipId: string, setId: strin
   // misses under the credit and meets under the amendment, and none it meets under the credit and misses under it.)
   // (each amendment waiting, in the order issued, against the credit as the ones before it left it: QA CF-04)
   for (const waiting of s.payment === "lc" ? amendmentsWaiting(st, s) : []) {
-    const off = () => new Set(againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false).map((r) => r.label.en)), before = off();
+    const off = () => new Set(againstTerms(st, s, { docs: set.docs, at: now(), through }).filter((r) => r.ok === false).map((r) => r.label.en)), before = off();
     waiting.amendment!.state = "accepted";
     const after = off();
     waiting.amendment!.state = "pending";
     if ([...before].some((x) => !after.has(x)) && [...after].every((x) => before.has(x))) amendmentAnswered(st, a, s, waiting, "presented");
   }
-  const held = againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false);
+  const held = againstTerms(st, s, { docs: set.docs, at: now(), through }).filter((r) => r.ok === false);
   if (held.length) goneAhead(st, s, a, "bank:present", held.map((r, i) => flag(`precheck_${i}`, `${r.label.en}: ${r.detail.en}`, `${ruOf(r.label)}: ${ruOf(r.detail)}`)));
   presentSet(st, a, s, set, through);
 }
@@ -4535,7 +4535,7 @@ function presentSet(st: State, a: Actor, s: Shipment, set: BankSet, through: str
   if (kept.length) set.kept = kept;
   for (const x of earlier) x.replacedBy = set.id;
   // presented after the last day to present, or the credit's expiry: the seller's call, on the file (UCP 600 Art. 14 c, 6 d)
-  const last = presentBy(st, s);
+  const last = presentBy(st, s, through);
   if (s.payment === "lc" && last && homeDay(t) > homeDay(last))
     goneAhead(st, s, a, "bank:present", [flag("presented_late", `Presented after ${fmtDate(last, "en")}, the last day to present under the credit`, `Представлено после ${fmtDate(last, "ru")} — последнего дня представления по аккредитиву`)]);
   const space = spaceFor(st, s, s.importer, bank);
@@ -4550,7 +4550,7 @@ function presentSet(st: State, a: Actor, s: Shipment, set: BankSet, through: str
   const electronic = eucp(st, s), eblAway = s.docs.some((d) => st.docs[d]?.ebl?.state === "active" && st.docs[d]?.ebl?.holder !== bank);
   if (electronic && !eblAway) set.received = { at: t, by: a.person };
   // the pre-check as of the day it is presented, not the day the set was made
-  set.terms = againstTerms(st, s, { docs: set.docs, at: t });
+  set.terms = againstTerms(st, s, { docs: set.docs, at: t, through });
   // through the seller's own bank: the one it named on the file, else the one it says
   const own = s.sellerBank ? orgName(st, s.sellerBank).en : "";
   if (own || through.trim()) set.through = own || through.trim();
@@ -4952,7 +4952,7 @@ export function receiveOriginals(st: State, a: Actor, shipId: string, setId: str
     return;
   }
   set.received = { at: t, by: a.person, ...(yours ? { ref: yours } : {}) };
-  const by = s.payment === "lc" ? presentBy(st, s) : undefined;
+  const by = s.payment === "lc" ? presentBy(st, s, set.through) : undefined;
   if (by && !set.through && homeDay(t) > homeDay(by))
     goneAhead(st, s, a, "bank:received", [flag("received_late", `Received after ${fmtDate(by, "en")}, the last day for presenting under the credit`, `Получено после ${fmtDate(by, "ru")} — последнего дня представления по аккредитиву`)]);
   addEvent(s, t, renderBi(msg("history.receiveOriginals.6", { bank: { text: bank }, id: { code: `${set.id}` }, yours: { code: `${refIn(yours)}` } })), bank, "banks");

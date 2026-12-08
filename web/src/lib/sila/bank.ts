@@ -6,7 +6,7 @@ import { financeable, throughBanks, SHORTS, type Advice, type BankActKind, type 
 import { fmtDate, fmtMoney, homeDay, homeDays } from "../format";
 import { nowIso } from "./env";
 import { PERIODS } from "./periods";
-import { closedOn } from "./home";
+import { closedOn, isHome } from "./home";
 import { byHand, titleNext, type TitleStep } from "./parties";
 import { collectingAnswer, releasedToImporter } from "./money";
 
@@ -217,23 +217,25 @@ export function creditAsks(st: Pick<State, "docs">, s: Shipment): DocType[] {
 }
 
 /**
- * The last day the seller presents under the credit: 21 days after the date of shipment, or the credit's own period, and
- * never after the credit expires (UCP 600 Art. 14 c, 6 d). The date of shipment is the transport document's; before it
- * is in, the last day is the credit's own expiry. Nothing is worked out from the day the file plans to ship: the owner,
- * 15 November ("ship by 25 Dec and present the documents by 8 Dec" read backwards, the second day guessed from the plan).
+ * The last day to present under the credit, as one fact: the expiry, the end of the period after shipment (21 days, or
+ * the credit's own: UCP 600 Art. 14 c), and the earlier of them, `last`. The date of shipment is the transport
+ * document's; before it is in, the last day is the credit's own expiry. Nothing is worked out from the day the file
+ * plans to ship (the owner, 15 November). A day on which the bank presented to is closed moves to its next banking day
+ * (UCP 600 Art. 29 a; ГК РФ ст. 193): a bank Sila knows the calendar of, that is the file's bank, presented to direct
+ * or through a bank at home; sent through the seller's bank abroad, the days stay, as that bank's week isn't Sila's to
+ * know. The date of shipment (field 44C) is never moved (Art. 29 c).
  */
-export function presentBy(st: Pick<State, "docs">, s: Shipment): string | undefined {
+export function lastToPresent(st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>, s: Shipment, through?: string): { expiry?: string; period?: string; last?: string } {
   const k = creditOf(st, s);
-  if (!k) return undefined;
+  if (!k) return {};
   const tr = TRANSPORT.map((t) => docOf(st, s, t)).find(Boolean);
   const shipped = tr ? shippedOn(tr) : undefined;
-  const by = shipped ? addDays(shipped, k.presentationDays) : undefined;
-  const last = by && k.expiry ? (homeDay(by) < homeDay(k.expiry) ? by : k.expiry) : by ?? k.expiry;
-  // a last day on which the issuing bank is closed moves to its next banking day (UCP 600 Art. 29 a; ГК РФ ст. 193, a
-  // term ending on a day off ends on the next working day); a credit available with a bank abroad keeps the day: that
-  // bank's week isn't Sila's to know
-  return last && !k.availableWith?.trim() ? bankOpenFrom(last) : last;
+  const abroad = s.sellerBank && st.orgs?.[s.sellerBank] ? !isHome(st.orgs[s.sellerBank].country) : !!through?.trim();
+  const move = (d?: string) => (d && !abroad ? bankOpenFrom(d) : d);
+  const expiry = move(k.expiry), period = move(shipped ? addDays(shipped, k.presentationDays) : undefined);
+  return { expiry, period, last: expiry && period ? (homeDay(period) < homeDay(expiry) ? period : expiry) : period ?? expiry };
 }
+export const presentBy = (st: Pick<State, "docs"> & Partial<Pick<State, "orgs">>, s: Shipment, through?: string) => lastToPresent(st, s, through).last;
 /** The day itself, or the first banking day after it where the deployment's banks close on it (home.ts). */
 export function bankOpenFrom(iso: string): string {
   let t = new Date(iso).getTime();
@@ -351,7 +353,7 @@ export type TermRow = { label: Bi; ok: boolean | null; detail: Bi; docs: string[
   /** settled on the credit (an amendment: its amount, latest shipment date, expiry or presentation period), not by
    * correcting a document */
   credit?: true };
-export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs" | "shipments">>, s: Shipment, set?: { docs: string[]; at: string }): TermRow[] {
+export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs" | "shipments">>, s: Shipment, set?: { docs: string[]; at: string; through?: string }): TermRow[] {
   const k = creditOf(st, s);
   if (!k && !set) return [];
   const pick = (t: DocType) => (set ? set.docs.map((id) => st.docs[id]).find((d) => d?.type === t) : docOf(st, s, t));
@@ -359,7 +361,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   const tr = TRANSPORT.map(pick).find(Boolean);
   const rows: TermRow[] = [];
   const lc = s.payment === "lc";
-  const presented = set?.at;
+  const presented = set?.at, until = lastToPresent(st, s, set?.through);
   // everything the credit calls for (or a credit or a collection usually lists) is in the set
   if (set) {
     const gone = notIn(st, s, set.docs), n = bankCalls(st, s).length;
@@ -413,7 +415,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
         : renderBi(msg("bankRules.againstTerms.4", { rule: { code: `${rule}` } })), docs: [tr.id], credit: true });
   }
   if (lc && k?.expiry) rows.push(presented
-    ? { label: b("Presented before expiry", "Представлено до истечения срока"), ok: homeDay(presented) <= homeDay(k.expiry), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: k.expiry } })), docs: [], credit: true }
+    ? { label: b("Presented before expiry", "Представлено до истечения срока"), ok: homeDay(presented) <= homeDay(until.expiry!), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: until.expiry! } })), docs: [], credit: true }
     : { label: b("Presented before expiry", "Представлено до истечения срока"), ok: null, detail: renderBi(msg("bankRules.expiry.only", { expiry: { date: k.expiry } })), docs: [] });
   // an eBL is presented electronically, which the bank takes only under a credit subject to eUCP (field 40E; eUCP 2.1 Art. e1)
   if (lc && k && s.billKind === "ebl") {
@@ -433,7 +435,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
   // UCP 600 Art. 14 c: original transport documents are presented within 21 days of shipment, unless the credit sets another period
   if (lc && k && tr && presented) {
     const days = homeDays(presented, shippedOn(tr)), n = k.presentationDays;
-    rows.push({ label: renderBi(msg("bankRules.period.label", { count: counted("day", n, "of") })), ok: days <= n,
+    rows.push({ label: renderBi(msg("bankRules.period.label", { count: counted("day", n, "of") })), ok: homeDay(presented) <= homeDay(until.period!),
       detail: renderBi(msg("bankRules.period.detail", { type: { docType: tr.type }, shipped: { date: shippedOn(tr) }, count: counted("day", days, "of") }), { s }), docs: [tr.id], credit: true });
   }
   // a document that states a credit's number states this credit's (UCP 600 Art. 14(d))
