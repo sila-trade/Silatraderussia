@@ -8,7 +8,7 @@ import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
-import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
+import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
 import { listBi, lowerFirst, noStop, listIn, ruOf, lowerFirstRu, upperFirst } from "../i18n";
@@ -425,19 +425,43 @@ export function rowsAsking(st: Pick<State, "docs">, s: Shipment, type: DocType):
   return { asking, said };
 }
 
-/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.2). */
+/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.1, 4.3). */
 export const UNK_FROM_RUB = 3_000_000;
 /**
- * The file's foreign trade contract where it is one the bank registers: its amount, or the invoice's where it states
- * none or less, at the rate of the day, 3 million roubles or more (UNK_FROM_RUB); with the unique number it carries, if
- * any. Undefined for a smaller one, or one in a currency without a rate (nothing is estimated at a guessed one).
+ * Whether a unique contract number is in the form the bank gives it, YYMMNNNN/BBBB/FFFF/K/L (Инструкция Банка России
+ * № 181-И, приложение 4, примечания, п. 1.1–1.1.4): year and month of registration (a real month, not before the month
+ * the contract was signed, `contractOn`), the bank's and branch's codes, the contract's kind (any digit: mixed, agency and
+ * leasing contracts have theirs) and its sign, 1 to 3.
  */
-export function contractToRegister(st: Pick<State, "docs">, s: Shipment): { doc: string; rub: number; unk?: string } | undefined {
-  const k = docOf(st, s, "CONTRACT"), inv = docOf(st, s, "INV");
+export const unkForm = (unk: string, contractOn?: string) => {
+  const m = /^(\d{2})(\d{2})\d{4}\/\d{4}\/\d{4}\/\d\/[123]$/.exec(unk.trim());
+  return !!m && +m[2] >= 1 && +m[2] <= 12 && (!contractOn || `${m[1]}${m[2]}` >= `${contractOn.slice(2, 4)}${contractOn.slice(5, 7)}`);
+};
+/**
+ * The file's foreign trade contract where it is one the bank registers (181-И п. 4.1, 4.3, 5.7): its amount, or the
+ * invoice's where it states none or less, 3 million roubles or more (UNK_FROM_RUB), each at the Bank of Russia's rate of
+ * its own day: the contract's, the invoice's. A contract with no amount is registered once the deliveries on it reach
+ * that sum (п. 5.7.4): those on the importer's files with its number and date, the invoice of each at the rate of its day,
+ * said of the file that takes the sum across it and of no other (`running`); deliveries outside Sila aren't counted. With
+ * the unique number it carries, if any. Undefined for a smaller one, or one in a currency without a rate.
+ */
+export function contractToRegister(st: Pick<State, "docs" | "shipments">, s: Shipment): { doc: string; rub: number; unk?: string; running?: true } | undefined {
+  const k = docOf(st, s, "CONTRACT");
   if (!k) return undefined;
-  const rub = (x?: number, c?: string) => (x && c && hasRate(c) ? toRub(x, c) : 0);
-  const sum = Math.max(rub(k.total, k.currency || s.currency), rub(inv?.total, inv?.currency || s.currency));
-  return sum >= UNK_FROM_RUB ? { doc: k.id, rub: Math.round(sum), ...(k.unk?.trim() ? { unk: k.unk.trim() } : {}) } : undefined;
+  const dayOf = (d?: Doc) => (d?.date ? homeDay(d.date) : undefined);
+  const rub = (x: number | undefined, c: string | undefined, day?: string) => atRatesOf(day, () => (x && c && hasRate(c) ? toRub(x, c) : 0));
+  const invoiceOf = (f: Shipment) => { const i = docOf(st, f, "INV"); return { day: dayOf(i) ?? homeDay(f.createdAt), rub: rub(i?.total, i?.currency || f.currency, dayOf(i)), at: f.createdAt, id: f.id }; };
+  const of = { unk: k.unk?.trim() ? { unk: k.unk.trim() } : {} };
+  if (k.total) {
+    const sum = Math.max(rub(k.total, k.currency || s.currency, dayOf(k)), invoiceOf(s).rub);
+    return sum >= UNK_FROM_RUB ? { doc: k.id, rub: Math.round(sum), ...of.unk } : undefined;
+  }
+  // (the same contract: its number and date, on the importer's files)
+  const same = (f: Shipment) => { const c = docOf(st, f, "CONTRACT"); return !!c?.number?.trim() && c.number.trim().toLowerCase() === k.number?.trim().toLowerCase() && dayOf(c) === dayOf(k); };
+  const mine = [invoiceOf(s), ...(k.number?.trim() ? st.shipments.filter((f) => f.id !== s.id && f.importer === s.importer && !f.cancelled && same(f)).map(invoiceOf) : [])]
+    .sort((a, c) => a.day.localeCompare(c.day) || a.at.localeCompare(c.at) || a.id.localeCompare(c.id));
+  const at = mine.findIndex((x) => x.id === s.id), sum = mine.slice(0, at + 1).reduce((a, x) => a + x.rub, 0);
+  return sum >= UNK_FROM_RUB && sum - mine[at].rub < UNK_FROM_RUB ? { doc: k.id, rub: Math.round(sum), running: true, ...of.unk } : undefined;
 }
 
 /** An establishment's register number as written: case, spaces and dashes aside ("CN 3500/02005" is "cn-3500/02005"). */
@@ -2346,11 +2370,11 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 9c. an import contract of 3 million roubles or more is registered with the authorised bank, which gives it its unique
   //     number, and the declaration carries the number with the contract in box 44 (Инструкция Банка России № 181-И,
-  //     п. 4.1, 4.2; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
+  //     п. 4.1, 4.3, 5.7; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
   {
     const u = contractToRegister(st, s);
-    if (u) checks.push({ key: CHECK.unk, label: b("The contract's unique number (UNK)", "Уникальный номер контракта (УНК)"), state: u.unk ? "pass" : "warn", docs: [u.doc],
-      detail: renderBi(u.unk ? msg("check.unk.pass", { unk: { code: u.unk } }) : msg("check.unk.none", { rub: { money: u.rub, currency: HOME.currency.code } })) });
+    if (u) checks.push({ key: CHECK.unk, label: b("The contract's unique number (UNK)", "Уникальный номер контракта (УНК)"), state: u.unk && unkForm(u.unk, st.docs[u.doc]?.date) ? "pass" : "warn", docs: [u.doc],
+      detail: renderBi(u.unk ? (unkForm(u.unk, st.docs[u.doc]?.date) ? msg("check.unk.pass", { unk: { code: u.unk } }) : msg("check.unk.form", { unk: { code: u.unk } })) : msg(u.running ? "check.unk.running" : "check.unk.none", { rub: { money: u.rub, currency: HOME.currency.code } })) });
   }
   // 10. issuers verified, documents signed and unaltered
   {

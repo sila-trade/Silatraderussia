@@ -1,6 +1,6 @@
 import type { Pool } from "pg";
 import type { Q } from "../db/q";
-import { FX_CBR, setRates, setRatesByDay } from "@core/tariff";
+import { FX_CBR, setRates, setRatesByDay, TABLE_STANDS } from "@core/tariff";
 import { HOME } from "@core/home";
 import { get as httpGet, type Getter } from "../lib/get";
 
@@ -59,7 +59,7 @@ export async function latestRates(q: Q | Pool): Promise<{ date: string; source: 
 export async function ratesOn(q: Q | Pool, days: string[]): Promise<Record<string, Record<string, number>>> {
   if (!days.length) return {};
   const { rows } = await (q as Q).query<{ day: string; currency: string; rub: number }>(
-    "select day, currency, rub from ref_fx_rates where day in (select (select max(day) from ref_fx_rates where day <= d) from unnest($1::text[]) d)", [days]);
+    "select day, currency, rub from ref_fx_rates where day in (select (select max(day) from ref_fx_rates where day <= d and day::date >= d::date - $2::int) from unnest($1::text[]) d)", [days, TABLE_STANDS]);
   const out: Record<string, Record<string, number>> = {};
   for (const x of rows) (out[x.day] ??= {})[x.currency] = x.rub;
   setRatesByDay(out);

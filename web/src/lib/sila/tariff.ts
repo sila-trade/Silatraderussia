@@ -1153,10 +1153,16 @@ const DAYS = new Map<string, Record<string, number>>();
 /** Keep the tables of days (roubles per unit of each currency): they add to those held, a day's table never changes. */
 export function setRatesByDay(days: Record<string, Record<string, number>>) { for (const [d, t] of Object.entries(days)) DAYS.set(d, t); }
 export const ratesByDay = () => Object.fromEntries(DAYS);
+/** The longest the bank's table stands, in days: from 31 December to the 12th of January, the New Year's holidays. A table
+ * older than that is not the one in force on a day (a gap in the tables held, never filled from another day's). */
+export const TABLE_STANDS = 14;
 /** The day of the table in force on a day: the bank publishes a table under the day it takes effect from, so Saturday's is in
- * force on the Sunday and the Monday, and the last working day's through the holidays (ТК ЕАЭС ст. 38 п. 8); none before
- * the first table held. */
-export const rateDayOf = (day?: string) => day ? [...DAYS.keys()].filter((d) => d <= day).sort().pop() : undefined;
+ * force on the Sunday and the Monday, and the last working day's through the holidays (ТК ЕАЭС ст. 38 п. 8); none where no
+ * table held stands for the day. */
+export const rateDayOf = (day?: string) => {
+  const d = day ? [...DAYS.keys()].filter((x) => x <= day).sort().pop() : undefined;
+  return d && (Date.parse(day!) - Date.parse(d)) / 86_400_000 <= TABLE_STANDS ? d : undefined;
+};
 /** Whether a table is held that is in force on a day. */
 export const hasRatesOn = (day?: string) => !!rateDayOf(day);
 /** Run `fn` at the rates in force on `day` where a table is held for it, else at the rates in use: never a guess. */
