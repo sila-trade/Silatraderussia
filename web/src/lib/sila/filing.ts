@@ -261,27 +261,31 @@ export function dutySaid(st: State, s: Shipment, { tx, lang }: Words): string | 
  * broker's appointment on Sila (not the contract with the declarant: RL-07), the credit and the bill of exchange. */
 const NOT_IN_BOX44: DocType[] = ["DO", "PRE", "LC", "MANDATE", "DECL", "CHECKREP", "BOE"];
 /**
- * Each kind of document's code in the classifier of the kinds of documents used for customs purposes (Решение КТС
- * № 378, прил. 8), as Sila's law library holds it (web/public/law/cu-378-2010.json: the consolidated text with Решения
- * 441, 719, 858, 906 and Решение Коллегии № 9, and the amending acts in web/public/law/amendments). A kind that text
- * gives no code, or one only for another member state (the veterinary and phytosanitary papers, "для Республики
- * Казахстан"), has none: box 44 says so, never a guess. The conformity documents' codes are Решение Коллегии ЕЭК от
- * 27.07.2021 № 90's, which struck 01191 out: a certificate of conformity to a technical regulation 01401, a declaration
- * 01402 (QA DOP-01, DT-08; Sila's numbers for both are the technical regulations' register's, «ЕАЭС RU С-…», «Д-…»). The
- * type approval has none: the same paper is an approval of a vehicle's type (01405) or the safety certificate of one
- * vehicle's design (01407), and Sila doesn't record which; nor the certificate of state registration (01411 is only the
- * one a technical regulation requires, Sila's is the single sanitary requirements'), the packing list or the customs
- * representative contract.
+ * Each kind of document's code in the classifier of the kinds of documents and data used in declaring (Решение КТС № 378,
+ * прил. 8), as Sila's law library holds it: the first text (web/public/law/cu-378-2010.json) and the acts that amend it
+ * which the library reads (web/public/law/amendments: Решения Коллегии ЕЭК № 22/2013, № 54/2016, № 5/2018, № 90/2021).
+ * The packing list is 04131 (№ 5/2018), the insurance policy 04113 (№ 22/2013), the proforma invoice 04025 (№ 22/2013),
+ * the conformity documents 01401 and 01402 (№ 90/2021, which struck 01191 out); the veterinary certificate 01201, the
+ * import permit 01202, the certificate of state registration 01206 and the phytosanitary certificate 01207 stand in the
+ * first text; Решение Коллегии № 27/2014 struck «для Республики Казахстан и Российской Федерации» off 01201 and 01207, and
+ * 01202 and 01206 keep their «(для Республики Казахстан)» in the text the library holds (a later act may have struck it:
+ * needs source). A kind the library gives no code, or two between which the file doesn't say (the type approval: 01405 or
+ * 01407), has none: box 44 says so, never a guess. Every code here is in the library's classifier: one test of the fact
+ * (declaration-complete.test.ts) reads each in it.
  */
-const DOC_KIND_CODE: Partial<Record<DocType, string>> = {
-  INV: "04021", PROFORMA: "04021", CONTRACT: "03011", BL: "02011", EBL: "02011", HBL: "02011", FBL: "02011", SWB: "02012", CIM: "02013",
-  CMR: "02015", AWB: "02017", HAWB: "02017", TIR: "02024", ATA: "02025", FREIGHT: "04031", INSCERT: "04111", INSPOL: "04111", REMIT: "04023",
-  ENTRYDECL: "09013", CITES: "01031", COC: "01401", DOCONF: "01402",
+export const DOC_KIND_CODE: Partial<Record<DocType, string>> = {
+  INV: "04021", PROFORMA: "04025", PL: "04131", CONTRACT: "03011", BL: "02011", EBL: "02011", HBL: "02011", FBL: "02011", SWB: "02012", CIM: "02013",
+  CMR: "02015", AWB: "02017", HAWB: "02017", TIR: "02024", ATA: "02025", FREIGHT: "04031", INSCERT: "04113", INSPOL: "04113", REMIT: "04023",
+  ENTRYDECL: "09013", CITES: "01031", COC: "01401", DOCONF: "01402", VET: "01201", IMPPERMIT: "01202", SGR: "01206", PHYTO: "01207",
 };
 /** A certificate of origin's code by its form (the same classifier, section 6): form A, a declaration of origin, the CIS
- * form СТ-1 among the agreements' forms; any other certificate as "other documents confirming origin". */
-const cooCode = (s: Shipment, d: Doc): string | undefined =>
-  d.form === "a" ? "06013" : d.form === "declaration" ? "06016" : d.form === "agreement" ? (/СТ-1/.test(ruOf(docAs(s, d))) ? "06011" : undefined) : "06999";
+ * form СТ-1 and Vietnam's EAV (06018, № 54/2016); any other certificate as "other documents confirming origin". */
+const cooCode = (s: Shipment, d: Doc): string => {
+  if (d.form === "a") return "06013";
+  if (d.form === "declaration") return "06016";
+  const name = ruOf(docAs(s, d));
+  return d.form === "agreement" ? (/СТ-1/.test(name) ? "06011" : /EAV/.test(name) ? "06018" : "06999") : "06999";
+};
 /** A document's code in box 44 (the classifier as Sila's library holds it); none where it holds none. */
 export const box44Code = (s: Shipment, d: Doc): string | undefined => (d.type === "COO" ? cooCode(s, d) : DOC_KIND_CODE[d.type]);
 
@@ -290,13 +294,19 @@ export const box44Code = (s: Shipment, d: Doc): string | undefined => (d.type ==
  * own, by its code in the classifier, its number, its date and, where it is limited, its term: the commercial and
  * transport documents, the contract, the freight and insurance the value rests on, the certificate of origin, the
  * permits and certificates (an agency's too), the transit declaration. A kind whose code the library doesn't hold is
- * listed all the same, said without it. `sign`: the presentation sign after the code ("04021/1"), which the library's
- * text of the Порядок doesn't set yet (needs source): none until it does.
+ * listed all the same, said without it. Each code is followed by the sign of presentation (box44Sign).
  */
+/**
+ * The sign of presentation after a document's code in box 44 (Решение КТС № 257, графа 44): 1, the document is presented
+ * with the declaration, uploaded and accepted on the file. 2 (presented with an earlier declaration, its number after the
+ * date) and 3 (to be presented later, with the date of the undertaking) need what the file doesn't record yet (needs
+ * source: the earlier declaration's number; the law's leave to present later): none is said.
+ */
+export const box44Sign = (_doc: Doc): "1" | "2" | "3" => "1";
 /** A day as the declaration writes it, ДД.ММ.ГГГГ. */
 export const declDay = (x?: string) => (x ? homeDay(x).split("-").reverse().join(".") : "");
 
-export function box44(st: State, s: Shipment, sign?: (d: Doc) => string | undefined): { doc: Doc; code?: string; line: Bi }[] {
+export function box44(st: State, s: Shipment, sign: (d: Doc) => string | undefined = box44Sign): { doc: Doc; code?: string; line: Bi }[] {
   const forAgency = currentDocs(st, s).map((id) => st.docs[id]).filter((d): d is Doc => !!d && Object.values(st.orgs).some((o) => o.kind === "agency" && govUses(st, o.id).includes(d.type)));
   return [...new Map([...filingDocs(st, s), ...forAgency].map((d) => [d.id, d])).values()].filter((d) => !NOT_IN_BOX44.includes(d.type)).map((doc) => {
     const day = declDay;
