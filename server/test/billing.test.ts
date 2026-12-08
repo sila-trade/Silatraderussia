@@ -1,6 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { balanceOf } from "@core/payments";
+import { canSeeBalance } from "@core/policy";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import { setRates } from "@core/tariff";
@@ -49,6 +50,15 @@ describe("switching the fee on («Финансы»)", () => {
     topUp(5_000);
     COMMANDS.setBilling(st, admin(), false);
     expect([st.finance?.sila.on, balanceOf(st, "gorizont")]).toEqual([false, 5_000]);
+  });
+  it("the balance and invoices show to an importer's own people while the fee is on, or once it has a journal; to no one else", () => {
+    const sees = (org: string, person: string) => canSeeBalance(st, { org, person });
+    expect([sees("gorizont", "p-sokolova"), sees("gorizont", "p-slebedev"), sees("ningbo", "p-chen"), sees("tpartner", "p-orlov"), sees(OPERATOR, admin().person)])
+      .toEqual([true, false, false, false, false]);
+    topUp(5_000);
+    COMMANDS.setBilling(st, admin(), false);
+    // (off again: the importer with a journal still sees it, one without doesn't)
+    expect([sees("gorizont", "p-volkov"), sees("dalprodukt", "p-slebedev")]).toEqual([true, false]);
   });
 });
 
