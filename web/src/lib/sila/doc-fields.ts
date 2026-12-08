@@ -1,6 +1,7 @@
 import type { Bi } from "../i18n";
 import type { Entered } from "./actions";
 import { financedBy } from "./bank";
+import { msg, renderBi } from "./msg";
 import { carriesPastArrival, DOC_GROUPS, ftaCooName, issuesOriginals, PAPER_RUNS_TO, POSTS } from "./catalog";
 import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
@@ -162,7 +163,7 @@ export function docFields(type: DocType): Row[] {
     // control its region is the port's, by the posts the classifier of customs bodies names there; В-20)
     text("svhNo", ui(ENTRY_UI.svhRegisterNo), { read: undefined, ltr: true, wide: true, start: () => "" }),
     { key: "controlPost", widget: "choice", label: ui(ENTRY_UI.controlPostOfWarehouse), unpicked: ENTRY_UI.notStated, put: (v) => ({ controlPost: v || undefined }),
-      options: (c) => (POSTS[c.s?.post ?? ""]?.controls ?? []).map((p) => ({ value: p.code, label: { en: `${p.customs.en} · ${p.code}`, ru: `${p.customs.ru} · ${p.code}` } })), show: (c) => !!POSTS[c.s?.post ?? ""]?.controls },
+      options: (c) => (POSTS[c.s?.post ?? ""]?.controls ?? []).map((p) => ({ value: p.code, label: renderBi(msg("notice.toldTaken.1", { what: { text: p.customs }, file: { code: p.code } })) })), show: (c) => !!POSTS[c.s?.post ?? ""]?.controls },
     text("against", ui(ENTRY_UI.transportDocumentNumber), { read: undefined, ltr: true, wide: true, start: () => "" }),
     text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
     num("packages", ui(ENTRY_UI.packages), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { read: undefined }));

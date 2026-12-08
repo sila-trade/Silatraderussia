@@ -74,7 +74,7 @@ describe("a food import by land, step by step", () => {
       etd: day(3), eta: day(1), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", codes: ["0401201101"], share: true }])).rejects.toMatchObject({ status: 409, refused: "dates_order" });
     FILE = (await run(IMP, "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
       etd: day(1), eta: day(3), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", share: true,
-      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] }])).result as string;
+      lines: [{ desc: { en: "UHT milk 1 L, full cream", ru: "Молоко питьевое ультрапастеризованное 1 л, жирное" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] }])).result as string;
     // the importer signs its broker's appointment for this shipment
     await run(IMP, "appointBroker", ["tpartner", true, FILE]);
     // and the broker takes the shipment on
@@ -105,7 +105,7 @@ describe("a food import by land, step by step", () => {
     const send = async (type: string, entered: Record<string, unknown>) => run(supplier, "submitDocument", [FILE, (await item(type)).key, pdf(type.toLowerCase()), null, null, entered]);
     await refused(supplier, "submitDocument", [FILE, (await item("INV")).key, pdf("inv"), null, null, {}], "no_number");
     await send("INV", { number: "TGS-INV-26-3301", date: day(0), currency: "USD", incoterm: "DAP Moscow", total: 76800,
-      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] });
+      lines: [{ desc: { en: "UHT milk 1 L, full cream", ru: "Молоко питьевое ультрапастеризованное 1 л, жирное" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] });
     await send("PL", { number: "TGS-PL-26-3301", packages: 2000, grossKg: 26400, netKg: 24720,
       lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "", qty: 24000, unit: "L", unitPrice: 0, value: 0, netKg: 24720, grossKg: 26400, packages: 2000, origin: "", batch: "NFI-B-3301", expires: day(180) }] });
     // Rosselkhoznadzor's import permit, which every controlled good needs (Решение КТС № 317, Положение, п. 6.1): the
@@ -115,6 +115,9 @@ describe("a food import by land, step by step", () => {
     await run(IMP, "submitDocument", [FILE, permit!.key, pdf("imppermit"), null, null, { number: "RSN-IP-26-3301", date: day(-30), validUntil: day(300), issuingBody: "Rosselkhoznadzor" }]);
     await send("VET", { number: "TR-VC-26-77120", issuingBody: "Ministry of Agriculture and Forestry of the Republic of Türkiye", date: day(0), verifyRef: "TR-77120-QK",
       covers: { packages: 2000, netKg: 24720, batches: ["NFI-B-3301"] } });
+    // (the certificate of origin goods on the list of ПП № 778 ask whatever their origin, В-07: milk is on it)
+    await send("COO", { number: "TR-CO-26-3301", date: day(0), issuedIn: "TR", issuingBody: "Union of Chambers and Commodity Exchanges of Türkiye",
+      lines: [{ desc: { en: "UHT milk 1 L, full cream" }, hs: "040110", qty: 0, unit: "L", unitPrice: 0, value: 0, netKg: 0, grossKg: 0, packages: 0, origin: "TR" }] });
     if ((await file()).checklist.some((i) => i.type === "CMR" && i.owner === "toros")) await send("CMR", { number: "CMR-TR-26-4410", plate: "33 TR 731", date: day(1), consignee: "dalprodukt", packages: 2000, grossKg: 26400 });
     // the importer's own: the foreign trade contract, and the conformity document a technical regulation asks (ТК ЕАЭС ст. 108)
     for (const it of (await file()).checklist.filter((i) => i.owner === "dalprodukt" && ["CONTRACT", "DOCONF", "COC"].includes(i.type) && !i.doc))
@@ -144,7 +147,7 @@ describe("a food import by land, step by step", () => {
     expect(s.declaration).toMatchObject({ state: "approved", approvedBy: "p-orlov" });
     await refused(LICENSED, "approveDeclaration", [FILE], "already_approved");
     // declared: its details stay as declared, and nothing more is asked of anyone on it
-    await refused(IMP, "cancelShipment", [FILE, "Changed our mind"], "closed");
+    await refused(IMP, "cancelShipment", [FILE, "Changed our mind"], "declared");
     // (its dates still move until the goods are released: the truck may yet come early or late, D241)
     await run(IMP, "updateDates", [FILE, day(-1), day(-0.005)]);
     // the importer and the broker are told, with the declaration sheet to file from

@@ -397,7 +397,7 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; r
     title: b("Arrival and the delivery order", "Прибытие и деливери-ордер"),
     // (by road no delivery order is issued and no shipping agent acts: the truck reaches the border post)
     land: b("Arrival at the border", "Прибытие на границу"),
-    air: b("Arrival of the flight", "Прибытие рейса"),
+    air: b("Arrival by air", "Прибытие самолетом"),
     rail: b("Arrival at the station of destination", "Прибытие на станцию назначения"),
     detailBy: {
       land: b("The truck reaches the road crossing with its documents. The preliminary information, and the declaration where it was filed, are in before it arrives, so customs and the agencies check the goods there and release them.", "Грузовик прибывает в пункт пропуска с документами. Предварительная информация и декларация поданы до прибытия, поэтому таможня и контролирующие органы проверяют товары на месте и выпускают их."),
