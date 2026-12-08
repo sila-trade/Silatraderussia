@@ -19,7 +19,7 @@ import { bankAtWork, bankSpace, CUSTOMS, docsOn, seesDoc, sentFromFile, getsLate
 import { listIn, ruOf } from "../i18n";
 import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
-import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, presentedOn, receivedOf, replacementOf, setOriginalsSent } from "./money";
+import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, receivedOf, replacementOf, setOriginalsSent } from "./money";
 
 /** A party in the trade chain outside the importer's side and the government: a supplier, forwarder, line, agent or bank. */
 export const inChain = (st: Pick<State, "orgs">, org: string) => {
@@ -870,17 +870,16 @@ export const bankJoined = (st: Pick<State, "orgs" | "requests"> & Partial<Pick<S
 /** Whom Sila may remind by e-mail on a file: anyone but a bank that hasn't joined it. */
 export const remindable = (st: Pick<State, "orgs" | "requests"> & Partial<Pick<State, "bankSets" | "docs">>, s: Pick<Shipment, "id" | "collecting" | "docs">, org: string) =>
   st.orgs[org]?.kind !== "bank" || bankJoined(st, s, org);
-export const canRecordBankRelease = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
-  bankReleaseOpen(st, s, a) && !bankWorksHere(st, s);
 /**
  * The importer records its bank's release of the paper documents from the bank's notice, under the bank's reference,
- * once, while they are with that bank: whether or not the bank works on Sila, so the file never waits on a bank acting
- * here (docs/build/MVP-PLAN.md §1). A bank working on Sila has them once they were presented to it there and it holds
- * the originals (it releases the paper it received, not the copies), and may record its release first; an eBL is
- * released by the bank endorsing it.
+ * once, while they are with that bank outside Sila: the file never waits on a bank that doesn't act here
+ * (docs/build/MVP-PLAN.md §1). While the set lies with a bank working on Sila, the bank's own act is the record: it
+ * presents and releases the documents (URC 522 Art. 7), and an importer's record beside it could contradict a refusal
+ * the bank still gives (В-25). An eBL is released by the bank endorsing it. The button and the command read this one rule.
  */
-export const canRecordBankReleaseFromNotice = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
-  bankReleaseOpen(st, s, a) && (!bankWorksHere(st, s) || (st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank && !!presentedOn(x) && !replacementOf(x) && !awaitingOriginals(x)));
+export const canRecordBankRelease = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
+  bankReleaseOpen(st, s, a) && !bankWorksHere(st, s);
+export const canRecordBankReleaseFromNotice = canRecordBankRelease;
 const bankReleaseOpen = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
   a.org === s.importer && !!person(st, a) && bankReleaseDue(st, s);
 /**

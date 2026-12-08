@@ -7,7 +7,7 @@ import { Check, Circle, FileStack, FileText, FileUp, Landmark, PackageCheck, Pri
 import { fmtDate } from "@/lib/format";
 import { clock } from "@/lib/sila/env";
 import { actMatures, adviceWords, answerLine,  answerCollectionWords,   collectionTermsLine, collectionTermsWords, decisionWords,  goodsAtBankWords, goodsInstructionWords, instructBankWords, instructionLine, presentationAnswerWords, presentSetWords, receiveOriginalsWords, recordActWords, sendAdviceWords, sendOriginalsWords,  toBankLabel, unpaidDo, waiverAnswerWords } from "@/lib/sila/bank-words";
-import { actName, chargesOnImporter, instructionChoices, protestOnReturn, callsOnFile, DISPOSAL, dueFrom, importerAsk, maturityDiffers, nextActs, presetAct, SHORT, shortAdviceOk, shortDue, shortOwed, tenorText, unpaidInstruction, eucp } from "@/lib/sila/bank";
+import { actName, honourOf, chargesOnImporter, instructionChoices, protestOnReturn, callsOnFile, DISPOSAL, dueFrom, importerAsk, maturityDiffers, nextActs, presetAct, SHORT, shortAdviceOk, shortDue, shortOwed, tenorText, unpaidInstruction, eucp } from "@/lib/sila/bank";
 import { DOC, docAs, paymentOf } from "@/lib/sila/catalog";
 import type { Me } from "@/lib/sila/me";
 import {      canAnswerCollection,   canDeclineAmendment, canDeclineCredit,   canReleaseGoods } from "@/lib/sila/policy";
@@ -532,7 +532,7 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
   const [disposal, setDisposal] = useState<Disposal | null>(null);
   const chosen = kind && acts.includes(kind) ? kind : choose ? undefined : acts[0], pick = chosen ?? acts[0];
   // (a collection's documents returned where the seller called for the draft to be protested: the bank signs to both)
-  const nameOf = (k: BankActKind) => actName(s, k, actsOf(set), k === "returned" && protestOnReturn(s, set));
+  const nameOf = (k: BankActKind) => actName(s, k, actsOf(set), k === "returned" && protestOnReturn(s, set), honourOf(me.st, s, set));
   const ok = !!chosen && (pick !== "discrepant" || (!!note.trim() && !!disposal)) && (pick !== "accepted" || !!maturity);
   const said = note.trim();
   // the last day to examine, the seller's instruction it acts on, what it signs (bank-words.ts)

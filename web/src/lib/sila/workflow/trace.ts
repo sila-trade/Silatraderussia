@@ -5,7 +5,7 @@ import { BEFORE_PAYMENT, callsOnFile, shortAsked, shortIn, shortSentOf, docsWith
 import { CARRIAGE_TYPES } from "../catalog";
 import { certsToBank, paperOnly } from "../originals";
 import { eblReady } from "../kyb";
-import { isApproval, permitsFirst } from "../process";
+import { isApproval } from "../process";
 import { BANK_ACTS, throughBanks, type BankSet, type Shipment, type State } from "../types";
 import { readyTitle } from "../titles";
 import { customsReview, releasedEarly } from "../declared";
@@ -102,7 +102,8 @@ export function observe(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   // doesn't take, which goes to the importer direct; bank.ts readyForBank)
   if (throughBanks(s) && readyForBank(st, s)) e.add("in:bank-docs");
   if (s.checklist.some((i) => transport(i.type) && docIn(i))) e.add("in:transport");
-  if (permitsFirst(s).every((i) => docIn(i))) e.add("in:permits-first");
+  // (the permits the goods need before they ship, the importer's to get with its own term; no payment waits for them: A2-02)
+  if (s.checklist.filter((i) => isApproval(i.type) && i.due === "before_shipping").every((i) => docIn(i))) e.add("in:permits-first");
   // (every approval the declaration needs: those due before the release are the release's own)
   if (s.checklist.filter((i) => isApproval(i.type) && i.due !== "before_release").every((i) => docIn(i))) e.add("in:approvals");
   if (s.bank) e.add("bank:named");

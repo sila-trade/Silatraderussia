@@ -1518,7 +1518,7 @@ export function creditDoc(st: Pick<State, "docs">, s: Shipment): Doc | undefined
   return { ...last, ...Object.fromEntries(CREDIT_TERMS.map((k) => [k, k in over ? over[k] : base?.[k as keyof Doc]])) } as Doc;
 }
 /** The terms of a letter of credit, as its bank enters them (doc-fields.ts LC): what an amendment changes. */
-export const CREDIT_TERMS: readonly string[] = ["issuingBody", "currency", "total", "availableWith", "rules", "latestShipment", "validUntil", "tolerance", "partials", "transship", "consigneeAsked", "presentationDays", "cover", "calls"];
+export const CREDIT_TERMS: readonly string[] = ["issuingBody", "currency", "total", "availableWith", "availableBy", "tenorDays", "tenorFrom", "transferable", "rules", "latestShipment", "validUntil", "tolerance", "partials", "transship", "consigneeAsked", "presentationDays", "cover", "calls"];
 const sameAmendment = (x?: string, y?: string) => !!x && !!y && x.trim().toUpperCase() === y.trim().toUpperCase();
 /** The credit as its bank sent it, version by version from the first, each amendment once: an amendment sent again
  * (the bank correcting its upload of it) stands in for the upload it replaced (D438, D439). */
@@ -1643,15 +1643,17 @@ export const invoiceCurrency = (st: Pick<State, "docs">, s: Shipment) => docOf(s
 // what a document doesn't state (0) is neither a match nor a difference
 // (a weight certificate's draft survey gives the net weight of goods in bulk, which have no tare: its weight either way)
 const kgOf = (d: Doc) => d.grossKg || (d.type === "WEIGHT" ? d.netKg ?? 0 : 0) || 0, pkOf = (d: Doc) => d.packages ?? 0;
+/** The net weight a document states: its total, else its lines' (compared between the documents that state it, ГТД графа 38). */
+const netOf = (d: Doc) => d.netKg || (d.lines ?? []).reduce((a, l) => a + (l.netKg || 0), 0);
 // weights agree when they differ only by rounding to the whole kilogram (ICC DOCDEX 241 took 1,627.7 kg and 1,627 kg as
 // one weight; UCP 600 Art. 14(d): data need not be identical, only not conflict); packages exactly
 const kgAgree = (x: number, y: number) => Math.abs(x - y) < 1;
 /** The documents' gross weights agree (to the kilogram) and their package counts are one, among those that state them. */
 const weightsAgree = (ds: Doc[]) => {
-  const kg = ds.map(kgOf).filter((x) => x > 0), pk = ds.map(pkOf).filter((x) => x > 0);
-  return (kg.length < 2 || kgAgree(Math.max(...kg), Math.min(...kg))) && new Set(pk).size <= 1;
+  const kg = ds.map(kgOf).filter((x) => x > 0), pk = ds.map(pkOf).filter((x) => x > 0), net = ds.map(netOf).filter((x) => x > 0);
+  return (kg.length < 2 || kgAgree(Math.max(...kg), Math.min(...kg))) && (net.length < 2 || kgAgree(Math.max(...net), Math.min(...net))) && new Set(pk).size <= 1;
 };
-const sameWeights = (x: Doc, y: Doc) => (!kgOf(x) || !kgOf(y) || kgAgree(kgOf(x), kgOf(y))) && (!pkOf(x) || !pkOf(y) || pkOf(x) === pkOf(y));
+const sameWeights = (x: Doc, y: Doc) => (!kgOf(x) || !kgOf(y) || kgAgree(kgOf(x), kgOf(y))) && (!netOf(x) || !netOf(y) || kgAgree(netOf(x), netOf(y))) && (!pkOf(x) || !pkOf(y) || pkOf(x) === pkOf(y));
 /** The one document that disagrees with every other, while those agree with each other (none with two documents). */
 const oddWeights = (ds: Doc[]) => ds.length > 2 ? ds.find((d) => {
   const rest = ds.filter((e) => e !== d);
@@ -1661,16 +1663,17 @@ const oddWeights = (ds: Doc[]) => ds.length > 2 ? ds.find((d) => {
 /** What disagrees among documents' weights and packages, and the documents party to it: those that state the figure
  *  that differs (a weight the others agree on, or don't state, isn't the fault). */
 const weightsAtOdds = (all: Doc[]) => {
-  const kgs = all.map(kgOf).filter((x) => x > 0), pks = all.map(pkOf).filter((x) => x > 0);
-  const kgOff = kgs.length > 1 && !kgAgree(Math.max(...kgs), Math.min(...kgs)), pkOff = new Set(pks).size > 1;
-  return { kgOff, pkOff, ds: all.filter((d) => (kgOff && kgOf(d) > 0) || (pkOff && pkOf(d) > 0)) };
+  const kgs = all.map(kgOf).filter((x) => x > 0), pks = all.map(pkOf).filter((x) => x > 0), nets = all.map(netOf).filter((x) => x > 0);
+  const kgOff = kgs.length > 1 && !kgAgree(Math.max(...kgs), Math.min(...kgs)), pkOff = new Set(pks).size > 1, netOff = nets.length > 1 && !kgAgree(Math.max(...nets), Math.min(...nets));
+  return { kgOff, pkOff, netOff, ds: all.filter((d) => (kgOff && kgOf(d) > 0) || (pkOff && pkOf(d) > 0) || (netOff && netOf(d) > 0)) };
 };
 
 export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[]): Bi {
-  const { kgOff, pkOff, ds } = weightsAtOdds(all);
+  const { kgOff, pkOff, netOff, ds } = weightsAtOdds(all);
+  const net = (d: Doc, l: "en" | "ru") => renderBi(msg("engine.weights.net", { kg: { code: fmt(netOf(d), l) } }))[l] ?? "";
   const says = (d: Doc) => ({
-    en: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} kg` : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).en : ""].filter(Boolean), "en"),
-    ru: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d), "ru")} кг` : "", pkOff && pkOf(d) ? `мест: ${pkOf(d)}` : ""].filter(Boolean), "ru"),
+    en: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d))} kg` : "", netOff && netOf(d) ? net(d, "en") : "", pkOff && pkOf(d) ? countOf("package", pkOf(d)).en : ""].filter(Boolean), "en"),
+    ru: listIn([kgOff && kgOf(d) ? `${fmt(kgOf(d), "ru")} кг` : "", netOff && netOf(d) ? net(d, "ru") : "", pkOff && pkOf(d) ? `мест: ${pkOf(d)}` : ""].filter(Boolean), "ru"),
   });
   const name = (d: Doc) => ({ en: docOn(s, d.type).en.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()), ru: lowerFirstRu(ruOf(docOn(s, d.type))) });
   // the odd one out: matches none of the others, while the others all match each other
@@ -1682,11 +1685,11 @@ export function weightMismatch(s: Pick<Shipment, "mode" | "billKind">, all: Doc[
     };
   }
   const rest = ds.filter((d) => d !== odd), ref = rest[0];
-  const dkg = kgOff && kgOf(odd) && kgOf(ref) ? kgOf(odd) - kgOf(ref) : 0, dpk = pkOff && pkOf(odd) && pkOf(ref) ? pkOf(odd) - pkOf(ref) : 0;
-  const diffEn = listIn([dkg ? `${fmt(Math.abs(dkg))} kg ${dkg > 0 ? "more" : "less"}` : "", dpk ? `${countOf("package", Math.abs(dpk)).en} ${dpk > 0 ? "more" : "fewer"}` : ""].filter(Boolean), "en");
+  const dkg = kgOff && kgOf(odd) && kgOf(ref) ? kgOf(odd) - kgOf(ref) : 0, dnet = netOff && netOf(odd) && netOf(ref) ? netOf(odd) - netOf(ref) : 0, dpk = pkOff && pkOf(odd) && pkOf(ref) ? pkOf(odd) - pkOf(ref) : 0;
+  const diffEn = listIn([dkg ? `${fmt(Math.abs(dkg))} kg ${dkg > 0 ? "more" : "less"}` : "", dnet ? `${fmt(Math.abs(dnet))} kg net ${dnet > 0 ? "more" : "less"}` : "", dpk ? `${countOf("package", Math.abs(dpk)).en} ${dpk > 0 ? "more" : "fewer"}` : ""].filter(Boolean), "en");
   return {
     en: `The ${name(odd).en} states ${says(odd).en}, while the ${listIn(rest.map((d) => name(d).en), "en")} state ${says(ref).en}. That is ${diffEn}.`,
-    ru: `В документе «${name(odd).ru}» указано ${says(odd).ru}, а в документах ${listIn(rest.map((d) => `«${name(d).ru}»`), "ru")} — ${says(ref).ru}. Разница: ${listIn([dkg ? `${fmt(Math.abs(dkg), "ru")} кг ${dkg > 0 ? "больше" : "меньше"}` : "", dpk ? `мест на ${Math.abs(dpk)} ${dpk > 0 ? "больше" : "меньше"}` : ""].filter(Boolean), "ru")}.`,
+    ru: `В документе «${name(odd).ru}» указано ${says(odd).ru}, а в документах ${listIn(rest.map((d) => `«${name(d).ru}»`), "ru")} — ${says(ref).ru}. Разница: ${listIn([dkg ? `${fmt(Math.abs(dkg), "ru")} кг ${dkg > 0 ? "больше" : "меньше"}` : "", dnet ? `${fmt(Math.abs(dnet), "ru")} кг нетто ${dnet > 0 ? "больше" : "меньше"}` : "", dpk ? `мест на ${Math.abs(dpk)} ${dpk > 0 ? "больше" : "меньше"}` : ""].filter(Boolean), "ru")}.`,
   };
 }
 
@@ -1750,7 +1753,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", listed: "listed", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", coverWeights: "cover-weights", seals: "seals", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", listed: "listed", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -1801,16 +1804,27 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     // (goods in bulk come in no packing list: the weight certificate weighs them, against the bill; manual run M10, 13
     // November: bulk cement's check waited on documents a bulk file never has, "1 waiting" beside "All in 8/8")
-    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr), addedDocOf(st, s, "DO1")].filter(Boolean) as Doc[]).map((d) => (d.shutOut ? { ...d, packages: (d.packages ?? 0) + d.shutOut, grossKg: 0, netKg: 0 } : d)).filter((d) => kgOf(d) > 0 || pkOf(d) > 0);
+    const ds = ([inParts(st, s) ? undefined : wholeDocOf(st, s, "INV"), wholeDocOf(st, s, "PL"), s.bulk ? docOf(st, s, "WEIGHT") : undefined, roadNotes(st, s, tr), addedDocOf(st, s, "DO1")].filter(Boolean) as Doc[]).map((d) => (d.shutOut ? { ...d, packages: (d.packages ?? 0) + d.shutOut, grossKg: 0, netKg: 0 } : d)).filter((d) => kgOf(d) > 0 || netOf(d) > 0 || pkOf(d) > 0);
     if (ds.length < 2) checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: "pending", detail: s.bulk
       ? b("Needs the weight certificate and the transport document", "Нужны сертификат веса и транспортный документ")
       : b("Needs at least two of invoice, packing list and transport document", "Нужны хотя бы два из трех: инвойс, упаковочный лист и транспортный документ"), docs: [] });
     else {
       const ok = weightsAgree(ds);
-      const parts = ds.map((d) => `${docOn(s, d.type, "short").en} ${[kgOf(d) ? `${fmt(kgOf(d))} kg` : "", d.packages ? `${d.packages} pkgs` : ""].filter(Boolean).join(" / ")}`).join(" · ");
+      const parts = ds.map((d) => `${docOn(s, d.type, "short").en} ${[kgOf(d) ? `${fmt(kgOf(d))} kg` : "", netOf(d) ? `${fmt(netOf(d))} kg net` : "", d.packages ? `${d.packages} pkgs` : ""].filter(Boolean).join(" / ")}`).join(" · ");
       let detail = b(parts);
       if (!ok) detail = weightMismatch(s, ds);
       checks.push({ key: "weights", label: b("Weights and packages agree", "Вес и места совпадают"), state: ok ? "pass" : "fail", detail, docs: ds.map((d) => d.id) });
+    }
+  }
+  // 1a. a certificate on the consignment states the packages and the net weight it covers: the packing list's (Решение КТС № 257
+  // графа 38; ТК ЕАЭС ст. 108). A warning: the certificate's sender and the packing list's settle which is right
+  {
+    const pl = wholeDocOf(st, s, "PL");
+    const bad = pl ? (["HEALTH", "PHYTO", "VET", "HALAL", "FUMIGATION"] as DocType[]).map((t) => docOf(st, s, t)).find((c) => !!c?.covers && ((c.covers.packages && pl.packages && c.covers.packages !== pl.packages) || (c.covers.netKg && netOf(pl) && !kgAgree(c.covers.netKg, netOf(pl))))) : undefined;
+    if (pl && bad?.covers) {
+      const says = (pk?: number, kg?: number, l: "en" | "ru" = "en") => listIn([pk ? (l === "en" ? countOf("package", pk).en : `мест: ${pk}`) : "", kg ? (l === "en" ? `${fmt(kg)} kg net` : `${fmt(kg, "ru")} кг нетто`) : ""].filter(Boolean), l);
+      checks.push({ key: CHECK.coverWeights, label: b("Certificate covers the packing list's goods", "Сертификат охватывает товары упаковочного листа"), state: "warn", docs: [bad.id, pl.id],
+        detail: renderBi(msg("engine.coverWeights", { type: { docType: bad.type }, pl: { docType: "PL" }, covers: { text: b(says(bad.covers.packages, bad.covers.netKg), says(bad.covers.packages, bad.covers.netKg, "ru")) }, packing: { text: b(says(pl.packages, netOf(pl)), says(pl.packages, netOf(pl), "ru")) } })) });
     }
   }
   // 1b. cargo shut out: the bill states packages of its booking not loaded on the vessel, so the goods are not all shipped
@@ -1937,7 +1951,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   if (tr) {
     const awb = tr.type === "AWB" ? (tr.number ?? "").replace(/\D/g, "") : "";
     const serial = awb.length === 11 ? awb.slice(3) : "";
-    const badAwb = !!serial && Number(serial.slice(0, 7)) % 7 !== Number(serial[7]);
+    const badAwb = !!serial && !awbOk(serial);
     const shortAwb = !!awb && !serial;
     // (the airline's designator, two characters or three letters, then up to four digits and a letter: "SU 205")
     const badFlight = tr.type === "AWB" && !!tr.flight?.trim() && !/^([A-Z\d]{2}|[A-Z]{3})\s?\d{1,4}[A-Z]?$/i.test(tr.flight.trim());
@@ -1950,10 +1964,10 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const notOnVehicleDocs = tr.type !== "CMR" ? [] : (["VEHDOC", "TIRAPPR"] as const).flatMap((t) => { const d = docOf(st, s, t) ?? addedDocOf(st, s, t), has = new Set([...plateSet(d?.plate), ...plateSet(d?.trailer)]);
       return d && has.size ? [...plateSet(tr.plate), ...plateSet(tr.trailer)].filter((p) => !has.has(p)).map((p) => ({ p, d })) : []; });
     const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
-    const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map((c) => c.replace(/[\s-]/g, "")).filter((c) => /^[A-Z]/.test(c));
+    const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(containerNo).filter((c) => !/^\d+$/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));
-    // (a rail note's wagons: eight digits each; needs source: the wagon number's check digit, QA DCT-09)
-    const badWagons = tr.type === "CIM" ? (listed ?? "").split(/[,;\n]+/).map((x) => x.replace(/[\s-]/g, "")).filter((x) => /^\d+$/.test(x) && x.length !== 8) : [];
+    // (a rail note's wagons: eight digits each, the eighth their check digit, QA DCT-09)
+    const badWagons = tr.type === "CIM" ? (listed ?? "").split(/[,;\n]+/).map((x) => x.replace(/[\s-]/g, "")).filter((x) => /^\d+$/.test(x) && !wagonOk(x)) : [];
     if (awb || badFlight || badPlates.length || notOnVehicleDocs.length || badWagons.length || boxes.length) {
       const name = docOn(s, tr.type, "short");
       const bad = [...(badAwb ? [fragment(msg("engine.runChecks.3", { number: { text: docRef(name, tr.number) }, slice: { code: `${Number(serial.slice(0, 7)) % 7}` } }))] : []),
@@ -1961,7 +1975,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         ...(badFlight ? [renderBi(msg("engine.flightForm", { craft: { text: modeTerms("air").journey }, f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
         ...badPlates.map((p) => renderBi(msg("engine.plateForm", { p: { code: p.trim() }, v: { text: name, noun: true } }))),
         ...notOnVehicleDocs.map((x) => renderBi(msg("engine.plateNotOnVehicleDocs", { p: { code: x.p }, v: { text: name, noun: true }, d: { docType: x.d.type, short: true } }))),
-        ...badWagons.map((w) => renderBi(msg("engine.wagonForm", { w: { code: w }, v: { text: name, noun: true } }))),
+        ...badWagons.map((w) => renderBi(w.length === 8 ? msg("engine.wagonDigit", { w: { code: w }, v: { text: name, noun: true }, d: { code: `${wagonDigit(w)}` } }) : msg("engine.wagonForm", { w: { code: w }, v: { text: name, noun: true } }))),
         ...badBoxes.map((c) => containerForm(c) ? renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } }))
           : renderBi(msg("engine.containerForm", { c: { code: c }, v: { text: name, noun: true } })))];
       checks.push({ key: "references", label: b("Transport references are well formed", "Транспортные номера имеют правильный формат"), state: bad.length ? "warn" : "pass",
@@ -1970,6 +1984,15 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         detail: bad.length ? b(bad.map((x, i) => (i ? lowerFirst(x.en) : x.en)).join("; "), bad.map((x, i) => (i ? lowerFirstRu(ruOf(x)) : ruOf(x))).join("; "))
           : b(listIn([serial ? `Air waybill ${tr.number}` : "", boxes.length ? `${fragment(msg("word.container", { n: { n: boxes.length } })).en} ${listIn(boxes, "en", { and: false })}` : ""].filter(Boolean), "en", { and: false }) + ": check digits hold", listIn([serial ? `Авианакладная ${tr.number}` : "", boxes.length ? `${ruOf(fragment(msg("word.container", { n: { n: boxes.length } })))} ${listIn(boxes, "ru", { and: false })}` : ""].filter(Boolean), "ru", { and: false }) + ": контрольные цифры верны"),
         docs: [tr.id] });
+    }
+  }
+  // 3b1. the seals the documents name are the same ones (В-29): a flag, never held: customs reads them on the vehicle
+  {
+    const { docs, agree } = sealsAgree(st, s);
+    if (docs.length > 1) {
+      const said = (l: "en" | "ru") => docs.map((d) => `${l === "en" ? docOn(s, d.type, "short").en : ruOf(docOn(s, d.type, "short"))} ${d.seal!.trim()}`).join("; ");
+      checks.push({ key: CHECK.seals, label: b("Seals are the same on the documents", "Пломбы совпадают в документах"), state: agree ? "pass" : "warn", docs: docs.map((d) => d.id),
+        detail: renderBi(msg(agree ? "engine.sealsAgree" : "engine.sealsDiffer", { docs: { text: b(said("en"), said("ru")) } })) });
     }
   }
   // 3b2. the bill's freight, prepaid or collect, against the delivery terms: C and D rules have the seller carry the goods
@@ -2042,7 +2065,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     const o = docOf(st, s, "DO");
     if (o && tr && (o.against?.trim() || o.consignee !== undefined || o.container?.trim() || o.packages)) {
-      const d = { docType: "DO" as const, short: true as const }, v = { text: docOn(s, tr.type, "short"), noun: true as const }, norm = (x?: string) => (x ?? "").replace(/[\s-]/g, "").toUpperCase();
+      const d = { docType: "DO" as const, short: true as const }, v = { text: docOn(s, tr.type, "short"), noun: true as const }, norm = (x?: string) => containerNo(x ?? "");
       const heldBy = [tr.consignee, s.importer, tr.ebl?.holder];
       const had = new Set((tr.container || s.refs.container || "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(norm));
       const names = (o.container ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(norm).filter(Boolean);
@@ -2355,12 +2378,16 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const k = docOf(st, s, "CONTRACT");
     if (inv && k) {
       const no = { code: k.number ?? "" }, ic = inv.currency?.trim().toUpperCase() || s.currency, cc = k.currency?.trim().toUpperCase();
-      const ir = incotermOf(inv.incoterm || s.incoterm).rule, cr = k.incoterm ? incotermOf(k.incoterm).rule : "";
+      const iw = incotermOf(inv.incoterm || s.incoterm), cw = k.incoterm ? incotermOf(k.incoterm) : undefined, ir = iw.rule, cr = cw?.rule ?? "";
       const bad = [
         ...(inv.date && k.validUntil && homeDay(inv.date) > homeDay(k.validUntil) ? [fragment(msg("check.contract.late", { date: { date: inv.date }, number: no, until: { date: k.validUntil } }))] : []),
         ...(cc && cc !== ic ? [fragment(msg("check.contract.currency", { ic: { code: ic }, cc: { code: cc } }))] : []),
         ...((!cc || cc === ic) && k.total && inv.total && inv.total > k.total + 0.005 ? [fragment(msg("check.contract.over", { total: { money: inv.total, currency: ic }, number: no, ctotal: { money: k.total, currency: ic } }))] : []),
         ...(cr && ir && cr !== ir ? [fragment(msg("check.contract.rule", { ir: { code: ir }, cr: { code: cr } }))] : []),
+        // the same rule at another place (graph 20 of the declaration carries the rule and the geographical point)
+        ...(cr && cr === ir && cw?.place && iw.place && !samePlace(cw.place, iw.place) ? [fragment(msg("check.contract.place", { rule: { code: ir }, ip: { code: iw.place }, cp: { code: cw.place } }))] : []),
+        // an invoice dated before its contract: a flag, never an error (ГК РФ ст. 425 п. 2: the contract may reach back)
+        ...(inv.date && k.date && homeDay(inv.date) < homeDay(k.date) ? [fragment(msg("check.contract.before", { date: { date: inv.date }, number: no, cdate: { date: k.date } }))] : []),
       ];
       if (bad.length || k.validUntil || cc || k.total || cr) {
         const said = bad.length ? bad : [fragment(msg("check.contract.pass", { number: no }))];
@@ -3235,7 +3262,7 @@ function blame(st: Pick<State, "docs">, s: Shipment, c: Check): DocType[] {
     // (only the documents that state the figure that differs: an invoice stating the packages alone went back with the
     // packing list and the waybill for the waybill's weight, same run)
     const { ds } = weightsAtOdds([...new Map((["INV", "PL", ...TRANSPORT] as DocType[]).filter((t) => t !== "INV" || !inParts(st, s)).map((t) => wholeDocOf(st, s, t))
-      .filter((d): d is Doc => !!d && (kgOf(d) > 0 || pkOf(d) > 0)).map((d) => [d.id, d] as const)).values()]);
+      .filter((d): d is Doc => !!d && (kgOf(d) > 0 || netOf(d) > 0 || pkOf(d) > 0)).map((d) => [d.id, d] as const)).values()]);
     const rowOf = (d: Doc) => s.checklist.find((i) => i.doc === d.id)?.type ?? d.type;
     const odd = oddWeights(ds);
     if (odd) return [rowOf(odd)];
@@ -3324,6 +3351,30 @@ export function containerDigit(c: string) {
 /** ISO 6346's form: the owner's three letters, the category's U, J or Z, six digits and the check digit (QA DCT-01). */
 export const containerForm = (c: string) => /^[A-Z]{3}[UJZ]\d{7}$/.test(c);
 export const containerOk = (c: string) => containerForm(c) && containerDigit(c) === +c[10];
+/** A number as the Latin letters it looks like: a Cyrillic М, А or С typed on a Russian keyboard, or read so by the OCR, is the
+ * Latin letter (ISO 6346 and the plates' look-alikes), upper case. */
+export const latinLookalike = (v: string) => v.toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => "ABEKMHOPCTYX"["АВЕКМНОРСТУХ".indexOf(c)]);
+/**
+ * The seals the file's documents name: the transport document's, the transit declaration's and the warehouse's report
+ * (ДО-1), each as it states them. Seals are customs' means of identification, which only customs changes or removes (ТК ЕАЭС
+ * ст. 341, 143); the same numbers on every document that names them, or the ones that differ (В-29). Fewer than two
+ * documents naming seals: nothing to compare.
+ */
+export function sealsAgree(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment): { docs: Doc[]; agree: boolean } {
+  const nos = (d: Doc) => new Set((d.seal ?? "").split(/[,;\n]+/).map((x) => latinLookalike(x.replace(/^\s*(?:ЗПУ|SEALS?|ПЛОМБ[АЫ]?|NO|№)[\s.:№#-]*/i, "")).replace(/[^A-Z\d]/g, "")).filter(Boolean));
+  const docs = ([...TRANSPORT.map((t) => docOf(st, s, t)), docOf(st, s, "ENTRYDECL"), addedDocOf(st, s, "DO1")].filter((d): d is Doc => !!d && nos(d).size > 0));
+  const first = docs[0] && nos(docs[0]);
+  return { docs, agree: docs.length < 2 || docs.every((d) => nos(d).size === first!.size && [...nos(d)].every((x) => first!.has(x))) };
+}
+/** A container number as one function writes it: its look-alike letters Latin, no spaces or dashes (the check of the
+ * references, the delivery order's, the slip beside a form's field, what a file's reading is set against). */
+export const containerNo = (c: string) => latinLookalike(c).replace(/[\s-]/g, "");
+/** A 1520 mm railway's wagon number is eight digits, the eighth the check the seven before make: each in turn doubled or
+ * not from the left, the digits of the products summed, to the next ten (the СМГС note's box for the wagon; OSJD leaflet О 913). */
+export const wagonDigit = (w: string) => (10 - ([...w.slice(0, 7)].reduce((t, ch, i) => { const p = +ch * (i % 2 ? 1 : 2); return t + Math.floor(p / 10) + (p % 10); }, 0) % 10)) % 10;
+export const wagonOk = (w: string) => /^\d{8}$/.test(w) && wagonDigit(w) === +w[7];
+/** IATA: an air waybill's serial number, its eighth digit the first seven's remainder by seven. */
+export const awbOk = (serial: string) => /^\d{8}$/.test(serial) && Number(serial.slice(0, 7)) % 7 === +serial[7];
 /** Whether what a rail note gives as its wagon or container is containers, each as ISO 6346 writes it (owner code, six
  * digits and the check digit, with or without the space and the dash), not wagons' eight digits. */
 export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map((c) => c.replace(/[\s-]/g, "").toUpperCase()).filter(Boolean); return xs.length > 0 && xs.every((c) => /^[A-Z]{4}\d{7}$/.test(c)); };
@@ -3332,13 +3383,13 @@ export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map(
  * file's check says it once the document is in (the issuer decides; manual run 4, M43).
  */
 export function containerSlip(no: string): Bi | undefined {
-  const c = no.replace(/[\s-]/g, "").toUpperCase();
+  const c = containerNo(no);
   return containerForm(c) && !containerOk(c) ? renderBi(msg("engine.containerSlip.1", { c: { code: `${containerDigit(c)}` } })) : undefined;
 }
 
 export function containerList(text?: string): string[] {
   const t = (text ?? "").toUpperCase();
-  const iso = [...t.matchAll(/\b([A-Z]{4})\s*(\d{6})\s*-?\s*(\d)\b/g)].map((m) => `${m[1]}${m[2]}${m[3]}`);
+  const iso = [...latinLookalike(t).matchAll(/\b([A-Z]{4})\s*(\d{6})\s*-?\s*(\d)\b/g)].map((m) => `${m[1]}${m[2]}${m[3]}`);
   return iso.length ? [...new Set(iso)] : t.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
 }
 

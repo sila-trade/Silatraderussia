@@ -238,9 +238,8 @@ export const openingWords = {
   /** a further shipment under a credit already issued: the importer's copy of it goes on the file, with its bank */
   creditCopy: (ref: string, file: string): Bi => renderBi(msg("goods.dealMeansWords.11", { doc: { docType: "LC", short: true }, ref: { code: `${ref}` }, file: { code: `${file}` } })),
   /** the credit asked for with the proforma; the permits the goods need before they ship applied for first */
-  creditAsked: (permits: Bi[]): Bi => permits.length
-    ? b(`With the supplier's proforma invoice, apply for the ${listIn(permits.map((x) => lowerFirst(x.en)), "en")}, then ask your bank for the letter of credit from the file: it uploads it through its own link.`, `Получив проформу-инвойс поставщика, подайте заявления на разрешительные документы (${listIn(permits.map((x) => lowerFirstRu(ruOf(x))), "ru")}), затем поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке.`)
-    : b("With the supplier's proforma invoice, ask your bank for the letter of credit from the file: it uploads it through its own link.", "Получив проформу-инвойс поставщика, поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке."),
+  creditAsked: (): Bi =>
+    b("With the supplier's proforma invoice, ask your bank for the letter of credit from the file: it uploads it through its own link.", "Получив проформу-инвойс поставщика, поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке."),
   appointed: (broker: string): Bi => renderBi(msg("goods.dealMeansWords.12", { broker: { code: `${broker}` } })) };
 
 /** The new-file wizard's questions and choices that name the deal (new-shipment.tsx). */

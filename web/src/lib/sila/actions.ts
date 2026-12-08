@@ -14,7 +14,7 @@ import { type CircularReading, proposes, readCircular } from "./regulation/circu
 import { inHomeLaw, placeCheck, placeOf, placeOn } from "./places";
 import { entryProblem, fromPrevious } from "./entry-rules";
 import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
-import { agencyOf, permitsFirst } from "./process";
+import { agencyOf } from "./process";
 import { agencyDecides, agencyDue, agencyScope, agencyWhen, bodyOf, BOOKING, bookingKind, finalFor, forAgency, isRefusal, lawRequires, measuresFor, measureText, outcomeName, outcomesOf, pathName } from "./agency";
 import { citeText, AGENCY_BODIES, authority, bodyShort, DESKS } from "./law";
 import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, listsOf, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOnly, verifiedAccounts } from "./kyb";
@@ -24,7 +24,7 @@ import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
 import { consignments, declDay, dutyOnFiling, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
-import { actName, actTo, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
+import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
@@ -1241,7 +1241,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
 const creditEntered = (k: Doc): Entered => ({
   number: k.number, date: k.date, ...(k.currency ? { currency: k.currency } : {}), ...(k.total !== undefined ? { total: k.total } : {}),
   ...(k.issuingBody ? { issuingBody: k.issuingBody.en } : {}), ...(k.latestShipment ? { latestShipment: k.latestShipment } : {}), ...(k.validUntil ? { validUntil: k.validUntil } : {}),
-  ...(k.calls?.length ? { calls: k.calls } : {}), ...(k.availableWith ? { availableWith: k.availableWith } : {}), ...(k.rules ? { rules: k.rules } : {}),
+  ...(k.calls?.length ? { calls: k.calls } : {}), ...(k.availableWith ? { availableWith: k.availableWith } : {}), ...(k.rules ? { rules: k.rules } : {}), ...(k.availableBy ? { availableBy: k.availableBy } : {}), ...(k.tenorDays !== undefined ? { tenorDays: k.tenorDays } : {}), ...(k.tenorFrom ? { tenorFrom: k.tenorFrom } : {}), ...(k.transferable ? { transferable: true } : {}),
   ...(k.presentationDays !== undefined ? { presentationDays: k.presentationDays } : {}), ...(k.tolerance !== undefined ? { tolerance: k.tolerance } : {}),
   ...(k.cover !== undefined ? { cover: k.cover } : {}), ...(k.partials ? { partials: k.partials } : {}), ...(k.transship ? { transship: k.transship } : {}), ...(k.consigneeAsked ? { consigneeAsked: k.consigneeAsked } : {}) });
 
@@ -1347,7 +1347,7 @@ export type Confirmed = {
 export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "attached" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse" | "svhNo" | "controlPost" | "entryPost"
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "retro" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
-  | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
+  | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "availableBy" | "tenorDays" | "tenorFrom" | "transferable" | "rules" | "presentationDays" | "tolerance" | "marks"
   | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "procedure" | "unk" | "applicant" | "regs" | "establishment" | "establishments" | "species" | "appendix">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
@@ -1567,7 +1567,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   if (type === "LC" && prev && !amends && fromBank(st, prev.id)) {
     const was = creditDoc(st, s) ?? prev;
     // (partial shipments and transshipment too: fields 43P and 43T are terms of the credit, B1, QA CF-08)
-    const terms = (d: Doc) => JSON.stringify([d.total, d.currency?.trim().toUpperCase(), d.validUntil?.slice(0, 10), d.latestShipment?.slice(0, 10), d.tolerance ?? 0, d.presentationDays, [...(d.calls ?? [])].sort(), d.partials ?? "", d.transship ?? ""]);
+    const terms = (d: Doc) => JSON.stringify([d.total, d.currency?.trim().toUpperCase(), d.validUntil?.slice(0, 10), d.latestShipment?.slice(0, 10), d.tolerance ?? 0, d.presentationDays, [...(d.calls ?? [])].sort(), d.partials ?? "", d.transship ?? "", d.availableBy ?? "", d.tenorDays ?? "", d.tenorFrom ?? "", !!d.transferable]);
     need(terms(doc) === terms(was), "terms_changed", "This changes the credit's terms: send it as an amendment, with its number, for the beneficiary to accept", "Это меняет условия аккредитива: направьте его как изменение, с номером, для акцепта бенефициаром");
   }
   // several amendments may wait for the beneficiary at once, each answered on its own, accepted or rejected whole, and the
@@ -4243,10 +4243,6 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   // a credit is applied for with the supplier's proforma invoice: asked without it, the file says so (the bank decides)
   const proforma = ids.map((d) => st.docs[d]).find((d) => d?.type === "PROFORMA");
   const lcAsk = items.some((i) => i!.type === "LC");
-  // and with the permits the goods need before they ship (Rosselkhoznadzor's import permit for animals and plants): the bank opens
-  // the credit for goods that may come in; asked before they are in, the file says so (the bank decides)
-  const permits = lcAsk ? permitsFirst(s) : [];
-  for (const it of permits) if (it.doc && !isOpen(it) && !ids.includes(it.doc)) ids.push(it.doc);
   const id = named(st, bank, "bank");
   if (throughBanks(s) && !s.bank) s.bank = id;
   // one space per bank on the file, open for SPACE_DAYS from when it opened
@@ -4266,8 +4262,6 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   const lower = (x: Bi) => { const ns = x.en.split(", ").map((n) => `the ${lowerFirst(n)}`); return { en: listIn(ns, "en"), ru: listIn(ns, "ru") }; };
   addEvent(s, now(), b([ids.length && `Sent ${lower(shared).en} to ${bankName.en}`, keys.length && (ids.length ? `asked it for ${lower(asked).en}` : `Asked ${bankName.en} for ${lower(asked).en}`)].filter(Boolean).join("; "), [ids.length && `Направлено банку ${ruOf(bankName)}: ${ruOf(lower(shared))}`, keys.length && (ids.length ? `запрошено у него: ${ruOf(lower(asked))}` : `Запрошено у банка ${ruOf(bankName)}: ${ruOf(lower(asked))}`)].filter(Boolean).join("; ")), nameOf(st, a), "applicant");
   if (lcAsk && !proforma) goneAhead(st, s, a, "bank:lc", [flag("no_proforma", "The credit was asked for without the supplier's proforma invoice", "Аккредитив запрошен без проформы-инвойса поставщика")]);
-  const missing = permits.filter(isOpen);
-  if (missing.length) goneAhead(st, s, a, "bank:permit", [flag("no_permit", `The credit was asked for before ${listIn(itemsNamed(s, missing).map((x) => `the ${lowerFirst(x.en)}`), "en")} ${missing.length > 1 ? "were" : "was"} in`, `Аккредитив запрошен до поступления: ${listIn(itemsNamed(s, missing).map((x) => `«${ruOf(x)}»`), "ru")}`)]);
   const against = lcAsk && proforma ? b(`, against proforma invoice ${proforma.number}`, `, по проформе-инвойсу ${proforma.number}`) : b("");
   notify(st, "trade", id, keys.length ? b(`${orgName(st, a.org).en} asks you for ${listIn(items.map((i) => `the ${lowerFirst(i!.label.en)}`), "en")}${against.en}`, `${ruOf(orgName(st, a.org))} запрашивает у вас: ${listIn(items.map((i) => lowerFirstRu(ruOf(i!.label))), "ru")}${ruOf(against)}`) : msg("notice.shareWithBank.1", { actor: { org: a.org } }),
     ids.length ? shared : asked, `/trade/shipment/?id=${s.id}`, { mail: "bank" });
@@ -4515,13 +4509,13 @@ export function presentBankSet(st: State, a: Actor, shipId: string, setId: strin
   // misses under the credit and meets under the amendment, and none it meets under the credit and misses under it.)
   // (each amendment waiting, in the order issued, against the credit as the ones before it left it: QA CF-04)
   for (const waiting of s.payment === "lc" ? amendmentsWaiting(st, s) : []) {
-    const off = () => new Set(againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false).map((r) => r.label.en)), before = off();
+    const off = () => new Set(againstTerms(st, s, { docs: set.docs, at: now(), through }).filter((r) => r.ok === false).map((r) => r.label.en)), before = off();
     waiting.amendment!.state = "accepted";
     const after = off();
     waiting.amendment!.state = "pending";
     if ([...before].some((x) => !after.has(x)) && [...after].every((x) => before.has(x))) amendmentAnswered(st, a, s, waiting, "presented");
   }
-  const held = againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false);
+  const held = againstTerms(st, s, { docs: set.docs, at: now(), through }).filter((r) => r.ok === false);
   if (held.length) goneAhead(st, s, a, "bank:present", held.map((r, i) => flag(`precheck_${i}`, `${r.label.en}: ${r.detail.en}`, `${ruOf(r.label)}: ${ruOf(r.detail)}`)));
   presentSet(st, a, s, set, through);
 }
@@ -4545,7 +4539,7 @@ function presentSet(st: State, a: Actor, s: Shipment, set: BankSet, through: str
   if (kept.length) set.kept = kept;
   for (const x of earlier) x.replacedBy = set.id;
   // presented after the last day to present, or the credit's expiry: the seller's call, on the file (UCP 600 Art. 14 c, 6 d)
-  const last = presentBy(st, s);
+  const last = presentBy(st, s, through);
   if (s.payment === "lc" && last && homeDay(t) > homeDay(last))
     goneAhead(st, s, a, "bank:present", [flag("presented_late", `Presented after ${fmtDate(last, "en")}, the last day to present under the credit`, `Представлено после ${fmtDate(last, "ru")} — последнего дня представления по аккредитиву`)]);
   const space = spaceFor(st, s, s.importer, bank);
@@ -4560,7 +4554,7 @@ function presentSet(st: State, a: Actor, s: Shipment, set: BankSet, through: str
   const electronic = eucp(st, s), eblAway = s.docs.some((d) => st.docs[d]?.ebl?.state === "active" && st.docs[d]?.ebl?.holder !== bank);
   if (electronic && !eblAway) set.received = { at: t, by: a.person };
   // the pre-check as of the day it is presented, not the day the set was made
-  set.terms = againstTerms(st, s, { docs: set.docs, at: t });
+  set.terms = againstTerms(st, s, { docs: set.docs, at: t, through });
   // through the seller's own bank: the one it named on the file, else the one it says
   const own = s.sellerBank ? orgName(st, s.sellerBank).en : "";
   if (own || through.trim()) set.through = own || through.trim();
@@ -4706,7 +4700,7 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
     ...(kind === "discrepant" && extra.disposal ? { disposal: extra.disposal } : {}), ...(kind === "accepted" && extra.maturity ? { maturity: extra.maturity, ...off } : {}),
     // (returned where the seller called for the draft to be protested: the bank records it protested, URC 522 Art. 24)
     ...(kind === "returned" && protestOnReturn(s, set) ? { protested: true as const } : {}) }];
-  const what = actName(s, kind, set.acts), bank = orgName(st, a.org);
+  const what = actName(s, kind, set.acts, undefined, honourOf(st, s, set)), bank = orgName(st, a.org);
   // the documents returned (refused under a credit, or unpaid under a collection): the eBL among them goes back with
   // them, to whoever passed it to the bank, under the same reference (UCP 600 Art. 16(c)(iii)(b); URC 522 Art. 26)
   const title = kind === "returned" ? s.docs.map((id) => st.docs[id]).find((d) => d?.ebl?.state === "active" && d.ebl.holder === a.org) : undefined;
@@ -4962,7 +4956,7 @@ export function receiveOriginals(st: State, a: Actor, shipId: string, setId: str
     return;
   }
   set.received = { at: t, by: a.person, ...(yours ? { ref: yours } : {}) };
-  const by = s.payment === "lc" ? presentBy(st, s) : undefined;
+  const by = s.payment === "lc" ? presentBy(st, s, set.through) : undefined;
   if (by && !set.through && homeDay(t) > homeDay(by))
     goneAhead(st, s, a, "bank:received", [flag("received_late", `Received after ${fmtDate(by, "en")}, the last day for presenting under the credit`, `Получено после ${fmtDate(by, "ru")} — последнего дня представления по аккредитиву`)]);
   addEvent(s, t, renderBi(msg("history.receiveOriginals.6", { bank: { text: bank }, id: { code: `${set.id}` }, yours: { code: `${refIn(yours)}` } })), bank, "banks");

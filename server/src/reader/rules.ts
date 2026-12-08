@@ -1,6 +1,7 @@
 import { COUNTRY, DOC_GROUPS, entryKind, PACKAGE_KINDS, packageKindOf, type EntryKind } from "@core/catalog";
 import { validIban } from "@core/parties";
 import type { DocType } from "@core/types";
+import { awbOk, containerOk, wagonOk } from "@core/engine";
 import { coversOn } from "@core/entry-rules";
 import { endsInForm } from "@core/legal-forms";
 import { declarationNoOk } from "@core/procedure";
@@ -762,21 +763,8 @@ const INCOTERMS = /\b(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b[ ,]*([A-Za-
 const placeOf = (s?: string) => (s ?? "").split(/\s*[^\s:：]+(?:\s[^\s:：]+){0,2}\s*[:：]/)[0].split(/[.;]/)[0].replace(/[,\s]*\(?\s*(?:incoterms|инкотермс)\b.*$/iu, "").trim();
 /** A place printed with its translation, "Стамбул, Турция / Istanbul, Türkiye": its Russian half, as the file holds it. */
 const bilingualPlace = (s: string) => s.replace(/\s*\/(?:\s*\/)+\s*/g, " / ").replace(/^([^/]*\p{Script=Cyrillic}[^/]*?)\s*\/\s*[A-Za-z][^/\p{Script=Cyrillic}]*$/u, "$1").replace(/^([A-Za-z][^/\p{Script=Cyrillic}]*?)\s*\/\s*([^/]*\p{Script=Cyrillic}[^/]*)$/u, "$2").trim();
-/** ISO 6346: a container's owner code, serial and the check digit they make. */
-export function containerOk(c: string) {
-  const v = (ch: string) => (/\d/.test(ch) ? +ch : [10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38][ch.charCodeAt(0) - 65]);
-  const sum = [...c.slice(0, 10)].reduce((t, ch, i) => t + v(ch) * 2 ** i, 0);
-  return (sum % 11) % 10 === +c[10];
-}
-/** A 1520 mm railway's wagon number: eight digits, the last the check the seven before make, each in turn doubled or
- * not from the left, the digits of the products summed, to the next ten (the СМГС note's box for the wagon). */
-export function wagonOk(w: string) {
-  if (!/^\d{8}$/.test(w)) return false;
-  const sum = [...w.slice(0, 7)].reduce((t, ch, i) => { const p = +ch * (i % 2 ? 1 : 2); return t + Math.floor(p / 10) + (p % 10); }, 0);
-  return (10 - (sum % 10)) % 10 === +w[7];
-}
-/** IATA: an air waybill's serial number, its eighth digit the first seven's remainder by seven. */
-export const awbOk = (serial: string) => /^\d{8}$/.test(serial) && Number(serial.slice(0, 7)) % 7 === +serial[7];
+// (the check digits of containers, wagons and air waybills are the core engine's: one function each, the file's own checks read them too)
+export { awbOk, containerOk, wagonOk };
 const COUNTRY_BY_NAME = new Map<string, string>([...Object.entries(COUNTRY).flatMap(([code, n]) => [[n.en.toLowerCase(), code], ...(n.ru ? [[n.ru.toLowerCase(), code]] : [])] as [string, string][]),
   ["turkey", "TR"], ["türkiye", "TR"], ["turkiye", "TR"], ["usa", "US"], ["united states of america", "US"], ["uk", "GB"], ["great britain", "GB"], ["uae", "AE"], ["prc", "CN"],
   ["people's republic of china", "CN"], ["китайская народная республика", "CN"], ["кнр", "CN"], ["кыргызская республика", "KG"], ["кыргызстан", "KG"], ["киргизия", "KG"],
@@ -1796,6 +1784,16 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const avail = (at("41A") ?? at("41D"))?.split(/\n|\bby (?:negotiation|payment|acceptance|def(?:erred)? payment|mixed p(?:ay)?me?nt)\b/i)[0].replace(/^(?:[\s.…,]*(?:with|by)\b)+[\s.…,]*/i, "").replace(/^[\s.…,]+/, "").trim();
     if (avail) field("availableWith", /^any bank\b/i.test(avail) ? "Any bank" : avail.replace(/[\s,;]+$/, ""), ["41A", "41D"], 0.9);
     field("rules", at("40E")?.split("\n")[0].trim().toUpperCase(), ["40E"]);
+    // how it is honoured (UCP 600 Art. 6 b: field 41a's manner), the term of a deferred or accepted one (42P, 42C: "90 DAYS
+    // AFTER B/L DATE", "AT SIGHT") and a transferable one (40A, Art. 38)
+    const by = /\bby\s+(negotiation|payment|acceptance|def(?:erred)?\s+payment|mixed\s+p(?:ay)?me?nt)\b/i.exec(`${at("41A") ?? at("41D") ?? ""}`.replace(/\s+/g, " "))?.[1].toLowerCase();
+    field("availableBy", by && (by.startsWith("def") ? "deferred" : by.startsWith("mixed") ? "mixed" : by), ["41A", "41D"], 0.9);
+    const term = (at("42P") ?? at("42C") ?? "").replace(/\s+/g, " ").toUpperCase(), n = /(\d{1,3})\s*DAYS?\b/.exec(term);
+    if (n || /\bAT SIGHT\b/.test(term)) {
+      field("tenorDays", n ? Number(n[1]) : 0, ["42P", "42C"], 0.9);
+      field("tenorFrom", /\b(?:B\/?L|BILL OF LADING|SHIPMENT|SHIPPING|TRANSPORT DOCUMENT|WAYBILL|AWB|CMR|CONSIGNMENT NOTE)\b/.test(term) ? "bl" : /\bINVOICE\b/.test(term) ? "invoice" : /\bPRESENT/.test(term) ? "presentation" : /\bSIGHT\b/.test(term) ? "sight" : undefined, ["42P", "42C"], 0.9);
+    }
+    if (/\bTRANSFERABLE\b/i.test(at("40A") ?? "") && !/\bNON[\s-]?TRANSFERABLE\b/i.test(at("40A") ?? "")) field("transferable", true, ["40A"]);
     // the bank that issued it: the message's sender, as its print heads it ("Sender: PJSC SEVERNY BANK  Receiver: …"),
     // never the message's title (simulated runs, 29 November: "MT 700 ISSUE OF A DOCUMENTARY CREDIT" read as its issuer)
     const sender = lines.slice(0, 8).map((l) => /\bsender\s*:\s*(.+?)(?:\s+receiver\s*:.*)?$/i.exec(l.text.replace(/\t/g, " "))?.[1].trim()).find((x) => x && /\p{L}{3}/u.test(x));

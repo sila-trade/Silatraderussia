@@ -1,7 +1,7 @@
 import { msg, renderBi, fragment, counted } from "./msg";
 import { type Bi, owns, upperFirst, ruOf } from "../i18n";
 import { fmtDate } from "../format";
-import { actName, actTo, collectionDueOf, financedBy, presentationDue, presentBy, refIn, requestName } from "./bank";
+import { actName, actTo, honourOf, collectionDueOf, financedBy, presentationDue, presentBy, refIn, requestName } from "./bank";
 import { toBank, toBankYou } from "./bank-words";
 import { originalsLine } from "./bills";
 import { availableFrom, customsQuestions, dueOf, isLater, isOpen } from "./engine";
@@ -142,7 +142,7 @@ export function paymentStepWords(st: State, s: Shipment, org: string, nowIso: st
   }
   // (the bank reading it is "you": its own acts need no name; and the importer or the seller its act names reads "you")
   const mine = org === s.bank, reader = org === s.importer ? "importer" as const : org === s.exporter ? "seller" as const : undefined;
-  if (act) { const n = actTo(actName(s, act.kind, actsOf(last)), reader); return { text: fragment(msg("guide.paymentStepWords.13", { mine: { key: mine ? "yes" : "no" }, bank: { text: bank }, n: { text: n }, inside: { text: n, noun: true }, ref: { code: `${refIn(act.ref)}` } })) }; }
+  if (act) { const n = actTo(actName(s, act.kind, actsOf(last), undefined, honourOf(st, s, last)), reader); return { text: fragment(msg("guide.paymentStepWords.13", { mine: { key: mine ? "yes" : "no" }, bank: { text: bank }, n: { text: n }, inside: { text: n, noun: true }, ref: { code: `${refIn(act.ref)}` } })) }; }
   const w = mine ? toBankYou(s) : toBank(s, bank);
   return { text: fragment(msg("guide.paymentStepWords.11", { w: { text: w }, presentedAt: { date: presentedOn(last)! } })) };
 }

@@ -16,7 +16,7 @@ against them. Sources: docs/build/TRADE-FLOWS.md.
 | P1.3 | the seller confirms the payment reached it | the importer's transfer confirmation is in, or the importer says it has paid | paid in advance | TRADE-FLOWS P1.2–P1.3 |
 | P1.3 | the seller is asked for its shipping documents | the seller confirms the payment reached it | paid in advance | TRADE-FLOWS P1.3 |
 | P1.3 | the importer's forwarder is asked for the transport document | the seller confirms the payment reached it | paid in advance, the importer's forwarder books | TRADE-FLOWS P1.3, S5 |
-| P4.2 | the importer applies to its bank for the credit | the seller's proforma invoice is in; the permits the goods need before they ship are in | paid by credit, not a further shipment under a credit on another file | TRADE-FLOWS P4.2; the banks' credit application forms |
+| P4.2 | the importer applies to its bank for the credit | the seller's proforma invoice is in | paid by credit, not a further shipment under a credit on another file | TRADE-FLOWS P4.2; the banks' credit application forms |
 | P4.4 | the bank's credit is in | the importer applies to its bank for the credit | paid by credit, not a further shipment under a credit on another file | UCP 600 Art. 7(b); TRADE-FLOWS P4.4 |
 | P4.9 | the seller is asked for its shipping documents | the bank's credit is in | paid by credit | UCP 600 Art. 14(d), 18; TRADE-FLOWS P4.7–P4.9 |
 | P4.9 | the importer's forwarder is asked for the transport document | the bank's credit is in | paid by credit, the importer's forwarder books | UCP 600 Art. 19–25; TRADE-FLOWS S5 |

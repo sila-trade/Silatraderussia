@@ -24,7 +24,6 @@ import { emptyForm, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardFor
 import type { Mode, Org, Payment, Shipment, State } from "@/lib/sila/types";
 import { financeable, throughBanks } from "@/lib/sila/types";
 import { autoRoute } from "@/lib/sila/view";
-import { permitsFirst } from "@/lib/sila/process";
 import { partyLabel } from "./release";
 import { HOME } from "@/lib/sila/home";
 import { packingAskedWords } from "@/lib/sila/doc-words";
@@ -555,11 +554,7 @@ function Wizard() {
                   {/* paid by a credit: the bank's part comes from the file, through its own link */}
                   {/* a further shipment under a credit already issued: the importer's copy of it goes on the file, with its bank */}
                   {f.payment === "lc" && drawing && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditCopy(drawing.ref, drawing.file))}</li>}
-                  {f.payment === "lc" && !drawing && (() => {
-                    // the permits the goods need before they ship are applied for with the proforma, before the credit
-                    const permits = permitsFirst({ payment: f.payment, checklist }).map((i) => i.label);
-                    return <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditAsked(permits))}</li>;
-                  })()}
+                  {f.payment === "lc" && !drawing && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditAsked())}</li>}
                   <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(WIZARD_UI.deadlinesThatCountFromDeparture)}</li>
                 </ul>
               </div>

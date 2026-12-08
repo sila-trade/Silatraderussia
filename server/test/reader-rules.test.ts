@@ -314,6 +314,17 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(r.number?.confidence).toBe(1);
   });
 
+  it("how a credit is honoured, its term and that it is transferable (fields 41a, 42P, 42C, 40A; UCP 600 Art. 6 b, 38; В-26)", async () => {
+    const read = async (rows: string[][]) => (await readWithRules("LC", await pdf([{ x: 48, y: 50, s: "Issue of a documentary credit", size: 13 },
+      ...rows.flatMap(([t, v]) => (t ? [t, v] : [v])).map((s, i) => ({ x: 48, y: 80 + i * 13, s, size: 9 }))]))).reading;
+    const base = [[":27: Sequence of Total", "1/1"], [":20: Documentary Credit Number", "STB-ILC-26-9"], [":31C: Date of Issue", "261107"], [":32B: Currency Code, Amount", "EUR42000,00"]];
+    const r = await read([...base, [":40A: Form of Documentary Credit", "IRREVOCABLE TRANSFERABLE"], [":41A: Available With ... By ...", "SBERRUMM"], ["", "BY DEF PAYMENT"], [":42P: Deferred Payment Details", "90 DAYS AFTER B/L DATE"]]);
+    expect(r).toMatchObject({ availableBy: { value: "deferred" }, tenorDays: { value: 90 }, tenorFrom: { value: "bl" }, transferable: { value: true } });
+    const d = await read([...base, [":40A: Form of Documentary Credit", "IRREVOCABLE"], [":41D: Available With ... By ...", "ANY BANK"], ["", "BY ACCEPTANCE"], [":42C: Drafts at ...", "60 DAYS AFTER INVOICE DATE"]]);
+    expect(d).toMatchObject({ availableBy: { value: "acceptance" }, tenorDays: { value: 60 }, tenorFrom: { value: "invoice" } });
+    expect(d.transferable).toBeUndefined();
+  });
+
   it("a credit's copy printed as SWIFT prints it, each tag with its field's name and the value under it (W4)", async () => {
     // (on Test, SF-26-01161: the issuing bank's MT700 copy read "..." for the bank it is available with, and neither the
     // partial shipments, the tolerance nor the days to present in, each field's name taken for its value)
@@ -327,7 +338,7 @@ describe("a document's fields and goods, read where they are printed", () => {
     const bytes = await pdf([{ x: 48, y: 50, s: "Issue of a documentary credit", size: 13 }, ...lines.map((s, i) => ({ x: 48, y: 80 + i * 13, s, size: 9 }))]);
     const { reading: r } = await readWithRules("LC", bytes);
     expect(r).toMatchObject({ number: { value: "STB-ILC-26-1161" }, latestShipment: { value: "2026-12-10" }, validUntil: { value: "2026-12-31" }, total: { value: 42000 },
-      availableWith: { value: "Any bank" }, partials: { value: "not allowed" }, tolerance: { value: 5 }, presentationDays: { value: 21 }, consigneeAsked: { value: "order_issuing_bank" } });
+      availableWith: { value: "Any bank" }, partials: { value: "not allowed" }, tolerance: { value: 5 }, presentationDays: { value: 21 }, consigneeAsked: { value: "order_issuing_bank" }, availableBy: { value: "negotiation" } });
     // (B6, 8 Nov: an eBL to the shipper's order, endorsed to the bank, and a plain "to order" bill, are the shipper's order)
     for (const [clause, want] of [["+ELECTRONIC BILL OF LADING MADE OUT TO THE ORDER OF THE SHIPPER AND ENDORSED TO SILA TEST BANK", "order_shipper"],
       ["+FULL SET 3/3 CLEAN ON BOARD OCEAN BILLS OF LADING MADE OUT TO ORDER AND BLANK ENDORSED, MARKED FREIGHT PREPAID", "order_shipper"],

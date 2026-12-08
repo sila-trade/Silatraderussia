@@ -43,7 +43,9 @@ describe("where the original bills are", () => {
     expect(originalsLine(st, file(), "deklarant")?.en).toMatch(/^the original bills of lading are on their way to Severny Kapital Bank$/);
     set.received = { at: AT, by: "p-x" } as never;
     expect(originalsAt(st, file())).toBe("bank");
-    COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
+    // (the bank's release, as its own act records it: while the set lies with a bank on Sila the importer's record is refused, В-25)
+    expect(() => COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1")).toThrow(expect.objectContaining({ code: "not_now" }));
+    file().bankRelease = { bank: "severny", ref: "QB-REL-1", on: AT, at: AT, by: "p-x" } as never;
     expect(originalsAt(st, file())).toBe("importer");
     expect(originalsLine(st, file(), "kap")?.en).toBe("you have the original bills of lading");
   });

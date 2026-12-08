@@ -4,7 +4,7 @@ import { agencyDecides } from "../agency";
 import { byHand, surrenderee } from "../parties";
 import { throughBanks, type BankAct, type BankActKind, type BankSet, type ChecklistItem, type Doc, type DocType, type Shipment, type State, type Ebl } from "../types";
 import { billForm, billOn, customsAt, DOC, docOn, docsNamed, dueWords, incotermOf, papersFor, sellerCarries, TRANSPORT_ITEMS } from "../catalog";
-import { actName, actTo, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk } from "../bank";
+import { actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk } from "../bank";
 import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
@@ -500,7 +500,7 @@ function honouredWords(st: St, s: Shipment, org: string): LeadWords | undefined 
   // (under a credit the seller is paid on the bank's honour, never on the documents' release to the applicant; UCP 600
   // Art. 7, 15: the act it reads is the honour, whatever the bank did with the documents since; D300)
   const last = s.payment === "lc" ? [...(actsOf(x) ?? [])].reverse().find((k) => k.kind === "complying" || k.kind === "paid") ?? tail : tail;
-  return { tone: "done", title: msg("lead.planOf.191", { part2: { text: actName(s, last.kind, actsOf(x)) } }),
+  return { tone: "done", title: msg("lead.planOf.191", { part2: { text: actName(s, last.kind, actsOf(x), undefined, honourOf(st, s, x)) } }),
     body: msg("plan.presenter.paid", { bank: { org: x.to! }, hasRef: { key: last.ref ? "yes" : "no" }, ref: { code: last.ref ?? "" }, day: { date: last.at } }) };
 }
 
@@ -1289,7 +1289,7 @@ const bankActNews = (act: string) => (s: Shipment, st: St, to: string, by: strin
   const told = [s.exporter, s.importer, set.via].filter((o): o is string => known(o) && o !== by && !(kind === "discrepant" && o === s.exporter) && !(presenting && o === s.importer)
     && !(unpaid && o === s.exporter) && !(applicant && o === s.importer) && !(handed && o === s.importer));
   if (!told.includes(to)) return null;
-  const what = actName(s, kind, actsOf(set)), bank = { ...shortOf(st, by), org: by }, ref = k.ref.trim(), note = k.note?.trim() ?? "";
+  const what = actName(s, kind, actsOf(set), undefined, honourOf(st, s, set)), bank = { ...shortOf(st, by), org: by }, ref = k.ref.trim(), note = k.note?.trim() ?? "";
   const also = kind === "discrepant" && k.disposal ? fragment(msg("act.bankAct.disposal", { what: { text: DISPOSAL[k.disposal] } }))
     : kind === "accepted" && k.maturity ? fragment(msg("act.bankAct.1", { maturity: { date: k.maturity } })) : { en: "", ru: "" };
   return { title: msg("notice.instructBankOnGoods.1", { seller: { text: bank }, what: { text: actTo(what, to === s.importer ? "importer" : to === s.exporter ? "seller" : undefined), noun: true }, file: { code: s.id } }),

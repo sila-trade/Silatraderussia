@@ -18,6 +18,7 @@ import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeBy, vatRateOn 
 import { INSTRUMENT } from "./law";
 import { onAppendix1 } from "./regulation/lists";
 import { atRatesOf, dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, tariffAsOf, toRub, type Who, isTariffCode } from "./tariff";
+import { statedNetKg } from "./valuation";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { powerOfAttorney } from "./roles";
@@ -612,8 +613,8 @@ export function packedLines(st: Pick<State, "docs"> & Partial<Pick<State, "paper
   const tr = s.bulk && !pl ? TRANSPORT_ITEMS.map((t) => docOf(st, s, t)).find(Boolean) : undefined;
   const out = lines.map((l, i): Packed => {
     const p = pl?.lines?.[i];
-    if (p) return { packages: p.packages || l.packages || 0, kind: p.kind, netKg: p.netKg ?? l.netKg ?? 0, grossKg: p.grossKg ?? l.grossKg ?? 0 };
-    if (!s.bulk) return { packages: l.packages || 0, netKg: l.netKg || 0, grossKg: l.grossKg || 0 };
+    if (p) return { packages: p.packages || l.packages || 0, kind: p.kind, netKg: statedNetKg(l, p), grossKg: p.grossKg ?? l.grossKg ?? 0 };
+    if (!s.bulk) return { packages: l.packages || 0, netKg: statedNetKg(l), grossKg: l.grossKg || 0 };
     const w = weight?.lines?.[i], one = lines.length === 1;
     const stated = l.qty * (kgPer(l.unit) ?? 0);
     const netKg = l.netKg || w?.netKg || (one ? weight?.netKg : 0) || stated || 0;
