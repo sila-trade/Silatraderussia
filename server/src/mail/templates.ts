@@ -89,6 +89,12 @@ export const TEMPLATES = {
   passwordChanged: (_d: Record<string, never>, lang: Lang) => render(lang, b("Your password was changed", "Ваш пароль изменен"),
     [b("The password for your Sila account was just changed, and every other session was signed out.", "Пароль вашей учетной записи Sila только что изменен, все остальные сеансы завершены.")], null,
     b("If this wasn't you, reset your password now and contact Sila.", "Если это были не вы, сбросьте пароль сейчас и свяжитесь с Sila.")),
+  // a closed file's records are destroyed after their period; the importer may download what it needs first (A6-08, В-38)
+  retention: (d: { file: string; closed: string; on: string; url: string }, lang: Lang) => render(lang, b(`File ${d.file}: Sila deletes its records on ${d.on}`, `Досье ${d.file}: Sila удалит его записи ${d.on}`),
+    [b(`The file ${d.file} closed on ${d.closed}. Sila keeps a closed file's records for five years, then deletes the file, its documents and their stored files. Names and contacts in the log of commands and in the evidence ledger's records are made anonymous; the fingerprints and numbers stay.`,
+      `Досье ${d.file} закрыто ${d.closed}. Sila хранит записи закрытого досье пять лет, затем удаляет досье, его документы и сохраненные файлы. Имена и контакты в журнале команд и в записях реестра доказательств обезличиваются; отпечатки и номера остаются.`),
+      b("Download the documents you need before then: the law asks a company to keep its own records for five years (Tax Code art. 23, Federal Law 402-FZ art. 29).", "Скачайте нужные документы до этой даты: закон обязывает саму компанию хранить свои записи пять лет (НК РФ ст. 23, 402-ФЗ ст. 29).")],
+    { url: d.url, label: b("Open the file", "Открыть досье") }),
   mfaChanged: (d: { on: boolean }, lang: Lang) => render(lang, d.on ? b("Two-step sign-in is on", "Двухэтапный вход включен") : b("Two-step sign-in is off", "Двухэтапный вход выключен"),
     [d.on ? b("Signing in now also asks for a code from your authenticator app.", "Теперь при входе также запрашивается код из приложения-аутентификатора.") : b("Signing in no longer asks for a code.", "Код при входе больше не запрашивается.")], null,
     b("If this wasn't you, reset your password now and contact Sila.", "Если это были не вы, сбросьте пароль сейчас и свяжитесь с Sila.")),

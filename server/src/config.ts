@@ -175,7 +175,7 @@ const Schema = z.object({
    * are still refused when they carry active content (lib/scan.ts). Production needs it given, `off` included */
   CLAMAV: z.string().regex(/^([\w.-]+:\d{2,5}|off)$/, "CLAMAV is host:port, or off").optional(),
   /** the storage the database may use, in MB (the hosting plan's; uploads are kept in the database): Sila's admin is
-   * warned from 80%, and uploads stop at 95% so every other change still writes (ops/storage.ts). Unset: no limit known */
+   * warned from 70%, and uploads stop at 95% so every other change still writes (ops/storage.ts). Unset: no limit known */
   STORAGE_LIMIT_MB: z.coerce.number().int().positive().optional(),
   /** a file's papers, uploads and files are destroyed this many years after it closes; its log entries are anonymised
    * (core/closed.ts, isms/privacy.md; A6-08) */

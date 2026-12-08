@@ -10,7 +10,7 @@ import { api, ApiError } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { CONNECTIONS, type Access, type ConnectionState } from "@/lib/sila/connections";
 import { checkLabel, lineOf } from "@/lib/sila/monitoring";
-import { chainCountsWords, chainKeysWords, chainRefusedWords, chainStateWords, chainSums, type ChainStatus, mailConnectedOnWords, mailConnectedWords, mailCountsWords, mailProposedWords, mailSendsWords, type MailStatus, mailStatusWords, mailTextGoneWords, mailWaiting, type SentMail, sourcesOnTimeWords } from "@/lib/sila/platform-words";
+import { chainCountsWords, chainKeysWords, chainRefusedWords, chainStateWords, chainSums, type ChainStatus, mailConnectedOnWords, mailConnectedWords, mailCountsWords, mailProposedWords, mailSendsWords, type MailStatus, mailStatusWords, mailTextGoneWords, mailWaiting, type SentMail, sourcesAwayWords, sourcesOnTimeWords } from "@/lib/sila/platform-words";
 import { L_PLATFORM_UI } from "@/lib/sila/library-ui";
 
 // What Sila does by itself, and whether it keeps up (the admin's platform health page): how its e-mail goes out, the
@@ -116,7 +116,7 @@ export function checkName(n: string, L: (b: Bi) => string) {
   return L(checkLabel(n));
 }
 
-export type Ops = { ok: boolean; at: string; checks: { name: string; ok: boolean; detail: Bi; }[] };
+export type Ops = { ok: boolean; at: string; checks: { name: string; ok: boolean; waiting?: boolean; detail: Bi; }[] };
 
 /**
  * Everything Sila does by itself, by area (the rules and regulations it checks against, what it knows of every party,
@@ -159,8 +159,22 @@ export function System() {
               <h3 className="bg-surface-2 px-5 py-2 text-[12.5px] font-semibold text-muted">{tx(a.title[0], a.title[1])}</h3>
               <ul className="divide-y divide-line">
                 {checks.filter((c) => !c.ok || !source(c.name)).map((c) => row(c))}
-                {checks.some((c) => c.ok && source(c.name)) && (() => {
-                  const fine = checks.filter((c) => c.ok && source(c.name));
+                {checks.some((c) => c.ok && c.waiting && source(c.name)) && (() => {
+                  const away = checks.filter((c) => c.ok && c.waiting && source(c.name));
+                  return (
+                    <li key="away">
+                      <div className="flex items-start gap-3 px-5 py-3">
+                        <CircleAlert className="mt-0.5 size-4 shrink-0 text-warn" />
+                        <div className="min-w-0 flex-1">
+                          <div className="text-[13.5px] font-semibold">{say(L_PLATFORM_UI.regulationWatcher)}</div>
+                          <div className="text-[12px] text-muted">{say(sourcesAwayWords(away.length))}</div>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })()}
+                {checks.some((c) => c.ok && !c.waiting && source(c.name)) && (() => {
+                  const fine = checks.filter((c) => c.ok && !c.waiting && source(c.name));
                   return (
                     <li key="sources">
                       <div className="flex items-start gap-3 px-5 py-3">
@@ -185,7 +199,7 @@ export function System() {
   );
 }
 
-type ConnectionRow = { id: string; state: ConnectionState; switchable: boolean; on: boolean; switched?: { on: boolean; by: string; at: string } };
+type ConnectionRow = { id: string; state: ConnectionState; switchable: boolean; on: boolean; switched?: { on: boolean; by: string; at: string }; checks?: { waiting?: boolean }[] };
 const STATE_ORDER: ConnectionState[] = ["behind", "waiting-russia", "off", "needs-access", "reading"];
 const STATE_WORDS: Record<ConnectionState, Bi> = { reading: L_PLATFORM_UI.stateReading, behind: L_PLATFORM_UI.stateBehind, off: L_PLATFORM_UI.stateOff,
   "waiting-russia": L_PLATFORM_UI.stateWaitingRussia, "needs-access": L_PLATFORM_UI.stateNeedsAccess };
@@ -213,7 +227,7 @@ export function ConnectionsCard() {
         <div className="min-w-0 flex-1">
           <div className="text-[13.5px] font-semibold">{L(c.name)} <span className={cx("ms-1 text-[12px] font-medium", r.state === "reading" ? "text-ok" : r.state === "behind" ? "text-bad" : "text-warn")}>{L(STATE_WORDS[r.state])}</span></div>
           <div className="text-[12.5px] text-muted">{L(c.gives)}</div>
-          <div className="mt-0.5 text-[12px] text-faint">{L(ACCESS_WORDS[c.access])}{c.needs && r.state !== "reading" ? <> · {L(c.needs)}</> : null}</div>
+          <div className="mt-0.5 text-[12px] text-faint">{L(ACCESS_WORDS[c.access])}{c.needs && r.state !== "reading" ? <> · {L(c.needs)}</> : null}{(r.checks ?? []).some((x) => x.waiting) ? <> · {say(sourcesAwayWords((r.checks ?? []).filter((x) => x.waiting).length))}</> : null}</div>
           {r.switched && <div className="mt-0.5 text-[12px] text-faint">{say(r.switched.on ? L_PLATFORM_UI.switchedOn : L_PLATFORM_UI.switchedOff)} · {fmtWhen(r.switched.at, lang)}</div>}
         </div>
         {r.switchable && <Switch checked={r.on} onChange={(on) => void turn(r.id, on)} label={`${say(L_PLATFORM_UI.switchConnection)}: ${L(c.name)}`} />}

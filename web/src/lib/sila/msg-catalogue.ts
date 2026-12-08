@@ -3582,7 +3582,9 @@ export const MESSAGES = {
   "ops.storage.uploads": { en: "uploads {mb} MB in {files, plural, one {# file} other {# files}}", ru: "загрузки: {mb} МБ в {files, plural, one {# файле} few {# файлах} many {# файлах} other {# файла}}", p: { mb: "n", files: "n" } },
   "ops.storage.noLimit": { en: "the plan's limit isn't set (STORAGE_LIMIT_MB)", ru: "лимит тарифа не задан (STORAGE_LIMIT_MB)" },
   "ops.storage.full": { en: "Full: uploads have stopped; raise the plan's storage", ru: "Хранилище заполнено: загрузка остановлена; увеличьте объем по тарифу" },
-  "ops.storage.nearly": { en: "Nearly full: uploads stop at 95%; raise the plan's storage", ru: "Хранилище почти заполнено: загрузка остановится на 95 %; увеличьте объем по тарифу" },
+  "ops.storage.nearly": { en: "Filling up (over 70%): uploads stop at 95%; raise the plan's storage", ru: "Хранилище заполняется (больше 70 %): загрузка остановится на 95 %; увеличьте объем по тарифу" },
+  "ops.retention.soon": { en: "{n, plural, one {# closed file reaches} other {# closed files reach}} the end of the retention period within 90 days: its importer is told and can download it first", ru: "{n, plural, one {# закрытое досье достигает} few {# закрытых досье достигают} many {# закрытых досье достигают} other {# закрытого досье достигает}} конца срока хранения в ближайшие 90 дней: импортер уведомлен и может скачать его заранее", p: { n: "n" } },
+  "ops.retention.overdue": { en: "{n, plural, one {# file is} other {# files are}} more than 30 days past the retention period and not deleted", ru: "{n, plural, one {# досье не удалено} few {# досье не удалены} many {# досье не удалены} other {# досье не удалено}} более чем через 30 дней после срока хранения", p: { n: "n" } },
   // ---------------------------------------------------------------- the act table: leads, steps and notices (PROCESS-MODEL step 5)
   "notice.submitDocument.in": { en: "{what} submitted · {file}", ru: "Представлено: {what} · {file}", p: { what: "text", file: "code" } },
   "notice.submitDocument.fixed": { en: "{what} corrected · {file}", ru: "Исправлено: {what} · {file}", p: { what: "text", file: "code" } },

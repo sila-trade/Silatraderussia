@@ -92,5 +92,8 @@ export const chainKeysWords = (c: ChainStatus): Bi => b(`${c.tokens} tokens · $
 /** Acts the chain's contract refused. */
 export const chainRefusedWords = (n: number): Bi => fragment(msg("platform.chainRefusedWords.1", { n: { code: `${n}` } }));
 
+/** The government sources that answer only from Russia and are not read from here (L1-12). */
+export const sourcesAwayWords = (n: number): Bi => b(`${countOf("govSource", n).en} not read from abroad`, `Не читаются из-за рубежа: ${ruOf(countOf("govSource", n))}`);
+
 /** The government sources the regulation watcher read on time, folded to one line. */
 export const sourcesOnTimeWords = (n: number): Bi => b(`${countOf("govSource", n).en} read on time`, `Прочитано вовремя: ${ruOf(countOf("govSource", n))}`);
