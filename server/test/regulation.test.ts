@@ -6,6 +6,7 @@ import { DOC, RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { BODY_BY_CODE, bodyShort, citeText } from "@core/law";
 import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
+import { MARKED } from "@core/regulation/marking";
 import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, ROAD_VEHICLES, VEHICLES } from "@core/regulation/lists";
 import { regsAsking } from "@core/regulation/rows";
 import { stepDetail, stepTitle } from "@core/process";
@@ -21,7 +22,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // docs/build/REQUIREMENTS-TABLE.md: it is rebuilt here, and a change to it fails until reviewed (vitest -u).
 
 const tariff = JSON.parse(fs.readFileSync(path.join(__dirname, "../../web/public/data/ru-tariff.json"), "utf8")) as { lines: [string, string, string, number, number, number[], number[], string, number][]; decrees: string[]; added?: Record<string, string>; pref?: Record<string, string>;
-  conformityRows?: [string, number | null, string, "certificate" | "declaration", number, string][]; conformityOf?: Record<string, string> };
+  conformityRows?: [string, number | null, string, "certificate" | "declaration" | "sgr", number, string][]; conformityOf?: Record<string, string> };
 /** a line's conformity list rows, as tariff.ts reads them */
 const ROWS = (code: string) => (tariff.conformityOf?.[code] ?? "").split(",").filter(Boolean).map((i) => tariff.conformityRows![Number(i)]).map(([reg, item, , doc, part]) => ({ key: `${reg}#${item ?? ""}#${doc}`, reg, doc, part: !!part }));
 const PREF = (m?: string): TariffLine["pref"] => (m ? { ...(/D/i.test(m) ? { developing: /D/.test(m) ? "whole" as const : "part" as const } : {}), ...(/L/i.test(m) ? { least: /L/.test(m) ? "whole" as const : "part" as const } : {}) } : undefined);
@@ -113,10 +114,35 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     expect(marking).toMatchObject({ by: "importer", kind: "registration", stage: "before-import" });
   });
 
+  // Распоряжение № 792-р: the codes of an item are those it names outside its brackets, whatever the exceptions run to (L4-01)
+  it("mandatory labelling: each item takes every code its column names, and none an exception's", () => {
+    const marking = REQUIREMENTS.find((r) => r.id === "marking")!;
+    const on = (code: string) => fileMeets(marking.when, [LINES.find((l) => l.code === code)!], OUTSIDE) === true;
+    // biscuits (24.3), canned tomatoes and fruit (23), ketchup (24.2), toothpaste (39.1), noodles (24.5), cosmetics (39.1), soap (39.1), a concrete additive (79)
+    for (const code of ["1905311100", "2002101000", "2008701900", "2103200000", "3305100000", "3306100000", "3401110001", "1902191000", "3824509000"]) expect(on(code), code).toBe(true);
+    const item = (n: string) => MARKED.find((m) => m.item === n)!;
+    // 1604 32 001 0 is item 23's exception, 9006 99 000 0 item 73's
+    expect(item("23").codes).not.toContain("1604320010");
+    expect(item("73").codes).not.toContain("9006990000");
+    // an item with exceptions or read with a further classification is the list's only in part
+    for (const n of ["19", "23", "24-2", "24-3", "24-5", "24-6", "33", "35", "39-1", "71-3", "73", "79"]) expect(item(n).partial, n).toBe(true);
+  });
+
   it("state registration: the goods the single list names for it, and no others", () => {
     const sgr = hits("G-SGR");
     expect(sgr.length).toBeGreaterThan(50);
     expect(sgr.every((l) => has(l, 4))).toBe(true);
+    // (the rows of the specialised food list, Решение Коллегии ЕЭК № 166, are the declarant's question: «Сыры и творог» names
+    // the specialised cheeses, not every cheese, L4-08) an ordinary cheese carries no state registration, until the declarant
+    // says the goods are the row's products
+    const cheese = LINES.find((l) => l.code === "0406907800")!, sgrRule = goods.find((x) => x.id === "G-SGR")!;
+    expect(has(cheese, 4)).toBe(false);
+    expect(cheese.listed?.some((r) => r.doc === "sgr" && r.reg === "027/2012")).toBe(true);
+    expect(fileMeets(sgrRule.when.trigger!, [cheese], OUTSIDE)).toBe(false);
+    expect(hits("G-DOCONF")).toContain(cheese);
+    expect(fileMeets(sgrRule.when.trigger!, [{ ...cheese, listed: cheese.listed!.map((r) => ({ ...r, yes: true as const })) }], OUTSIDE)).toBe(true);
+    // baby food keeps the mark, until it is read against ТР ТС 021/2011 and the Решение КТС № 299
+    expect(has(LINES.find((l) => l.code === "1901100000")!, 4)).toBe(true);
   });
 
   // Решение Совета ЕЭК № 130, п. 2: the document each technical regulation's list asks, per regulation (QA RG-07)

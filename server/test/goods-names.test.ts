@@ -26,6 +26,11 @@ describe("a line by its own words", () => {
     // (a Latin species alone is the goods above it)
     expect(ru("0307311000")).not.toMatch(/^Mytilus/);
   });
+  it("a rate's season is no part of the name, and a heading that lists its goods names none of them alone in English (A5-08)", () => {
+    expect(ru("0702000007")).toBe("Томаты свежие или охлажденные");
+    expect(goodsName([lineOf("0702000007")!]).en).toBe("Tomatoes");
+    expect(goodsName([lineOf("0804201000")!]).en).toBe("Dates, figs, pineapples, avocados, guavas, mangoes and mangosteens");
+  });
   it("is cut at a word past 70 characters, never inside a bracket", () => {
     for (const l of linesUnder("29", 2000)) {
       const n = goodsName([l]).ru!;

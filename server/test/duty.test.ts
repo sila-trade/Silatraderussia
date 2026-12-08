@@ -91,6 +91,14 @@ describe("the ЕТТ's rate on the declaration's day (QA RF-02)", () => {
     // a line no note touches keeps the rate the tariff prints
     expect(ettRateOn("8516500000", "2027-01-15")?.rate).toBe(lineOf("8516500000")?.rate);
   });
+
+  it("reads a rate a note writes without a space before the «%» (32С), and starts a rate «с даты вступления в силу Решения» on the day the decision enters into force, not the day it was signed (L2-02, L2-04)", () => {
+    // seats for industrial assembly, 9401 20 000 1: 10 % plus 0,17 EUR/kg by note 32С
+    expect(ettRateOn("9401200001", "2026-12-07")).toMatchObject({ rate: 10, note: "плюс 0,17 евро за 1 кг" });
+    // a coat, 6102 30 100 0: 10 %; 15 % by note 800С from the entry into force of Решение Совета ЕЭК № 110 of 09.09.2026, which is 01.11.2026
+    expect(ettRateOn("6102301000", "2026-10-15")?.rate).toBe(10);
+    expect(ettRateOn("6102301000", "2026-11-01")?.rate).toBe(15);
+  });
 });
 
 describe("sugar's code on the day of import, by its period and the Commission's price (QA RF-10)", () => {
