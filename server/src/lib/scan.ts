@@ -233,9 +233,30 @@ async function pdfOpened(bytes: Buffer): Promise<{ doc: PDFDocument } | { why: s
     return doc.getPageCount() > 0 ? { doc } : { why: "The PDF has no pages. Save the document as a PDF again and upload that." };
   } catch (e) {
     // (one whose objects are encrypted too may fail to parse before it says it is protected)
-    return { why: e instanceof EncryptedPDFError || /\/Encrypt\b/.test(bytes.toString("latin1")) ? "The PDF is protected by a password. Save it without one (print to PDF) and upload that."
-      : "The PDF is damaged and can't be opened. Save the document as a PDF again and upload that." };
+    if (!(e instanceof EncryptedPDFError) && !pdfEncrypted(bytes)) return { why: "The PDF is damaged and can't be opened. Save the document as a PDF again and upload that." };
+    // one that opens with no password (only its owner's restricts it) is kept as it is: the names that make a PDF act are
+    // never encrypted, so its structure is checked as any file's, and one whose objects can't be read that way is refused (A3-05)
+    if (!(await opensWithoutPassword(bytes))) return { why: "The PDF is protected by a password. Save it without one (print to PDF) and upload that." };
+    try {
+      const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+      if (doc.getPageCount() > 0) return { doc };
+    } catch { /* refused below */ }
+    return { why: "The PDF is protected (encrypted) and can't be checked. Save it without protection (print to PDF) and upload that." };
   }
+}
+
+/** Whether a PDF is encrypted (its trailer names an encryption dictionary): a file kept so is read, never copied page by page. */
+export const pdfEncrypted = (bytes: Buffer) => /\/Encrypt\b/.test(bytes.toString("latin1"));
+
+/**
+ * Whether pdf.js opens a PDF with no password: one whose user password is empty does, whatever its owner password
+ * restricts (ISO 32000-1:2008, 7.6.3.1: such a file opens at once, and the owner password only governs what it allows).
+ */
+async function opensWithoutPassword(bytes: Buffer): Promise<boolean> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), disableFontFace: true, enableXfa: false, useSystemFonts: false, verbosity: 0 });
+  const timer = setTimeout(() => { void task.destroy(); }, 20_000);
+  try { return (await task.promise).numPages > 0; } catch { return false; } finally { clearTimeout(timer); await task.destroy().catch(() => {}); }
 }
 
 /** Why a file isn't kept: a type Sila doesn't take, a PDF that does something or opens as no document, or what the antivirus says. */

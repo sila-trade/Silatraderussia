@@ -10,7 +10,7 @@ import { type Bi, inLangOf } from "../../../web/src/lib/i18n";
 import { type Msg, msg, renderBi } from "@core/msg";
 import { PDF_UI } from "@core/pdf-ui";
 import type { Doc, State } from "@core/types";
-import { pdfTooComplex } from "../lib/scan";
+import { pdfEncrypted, pdfTooComplex } from "../lib/scan";
 import { forPdf } from "../lib/image";
 
 // What Sila's PDFs are drawn with (ADR 0020): A4 pages, Inter (and JetBrains Mono for numbers and fingerprints)
@@ -121,7 +121,8 @@ export async function documentPages(out: PDFDocument, f: Fonts, st: State, d: Do
   const sha = d.file?.sha256;
   const file = sha ? await bytes(sha) : null;
   // a PDF opened only when its objects and parts are within reason (one stored before the upload check was there may not be)
-  if (file?.mime === "application/pdf" && !(await pdfTooComplex(file.bytes))) {
+  // (and not one that is encrypted, whose pages would be copied as they are kept: its details instead)
+  if (file?.mime === "application/pdf" && !pdfEncrypted(file.bytes) && !(await pdfTooComplex(file.bytes))) {
     try {
       const src = await PDFDocument.load(file.bytes, { ignoreEncryption: true, updateMetadata: false });
       const pages = await out.copyPages(src, src.getPageIndices());

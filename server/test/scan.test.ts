@@ -169,10 +169,23 @@ describe("a PDF that opens as no document (QA RD-12)", () => {
     const good = await plain();
     expect(await admissible(good)).toMatchObject({ ok: true });
     expect(await admissible(onePage("tag"))).toMatchObject({ ok: true });
-    expect(await pdfUnopened(readFileSync(path.join(import.meta.dirname, "fixtures/pdf/secured-aes128-script.pdf")))).toMatch(/password/);
+    // (one whose objects are encrypted and can't be read to check them is refused as protected, not as damaged)
+    expect(await pdfUnopened(readFileSync(path.join(import.meta.dirname, "fixtures/pdf/secured-aes128-script.pdf")))).toMatch(/protected/);
+    expect(await pdfUnopened(readFileSync(path.join(import.meta.dirname, "fixtures/pdf/user-password-aes128.pdf")))).toMatch(/password/);
     // (cut short: refused, by whichever check reaches it first)
     expect(await admissible(good.subarray(0, Math.floor(good.length / 3)))).toMatchObject({ ok: false });
     expect(await admissible(Buffer.from("%PDF-1.7\n% nothing\n%%EOF\n"))).toMatchObject({ ok: false, code: "unreadable_pdf" });
+  });
+});
+
+// A3-05: a PDF protected only against changes or copying (an owner password; its user password empty) opens without a
+// password, so it is kept; one that asks for a password to open is refused. qpdf wrote them from one page.
+describe("a PDF encrypted with an empty user password", () => {
+  it("is kept as it is, AES-128 or AES-256, while one needing its user password is refused", async () => {
+    const fixture = (n: string) => readFileSync(path.join(import.meta.dirname, `fixtures/pdf/${n}.pdf`));
+    expect(await admissible(fixture("owner-only-aes128"))).toMatchObject({ ok: true, mime: "application/pdf" });
+    expect(await admissible(fixture("owner-only-aes256"))).toMatchObject({ ok: true, mime: "application/pdf" });
+    expect(await admissible(fixture("user-password-aes128"))).toMatchObject({ ok: false, code: "unreadable_pdf" });
   });
 });
 
