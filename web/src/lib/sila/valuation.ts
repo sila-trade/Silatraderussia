@@ -69,6 +69,12 @@ const UNIT_OF: Record<string, "item" | "m2"> = { pcs: "item", sets: "item", "m²
 /** A line's net weight: as the document states it, else its quantity where that is a weight (goods sold by the kilo or the tonne). */
 export const lineKg = (l: Pick<Line, "netKg" | "qty" | "unit">): number =>
   l.netKg || l.qty * (kgPer(l.unit) ?? 0) || 0;
+/**
+ * The net weight a goods line states, as one fact: the packing list's line where it states one (the packer weighs the
+ * goods), else the line's own (the invoice's). The declaration's box 38 (filing.ts packedLines) and the value checks
+ * (signals.ts weighedLines) both read it; where the two documents differ, the weights check says so (engine.ts runChecks 1).
+ */
+export const statedNetKg = (own: Pick<Line, "netKg">, packing?: Pick<Line, "netKg">): number => packing?.netKg || own.netKg || 0;
 
 /** `rate`: the line's rate as the file pays duty (engine.ts `stakeRate`); the tariff's where not given. `side`: which
  * way the value is weighed, under the benchmark or over it, each on the measure kinder to the trader that way. */

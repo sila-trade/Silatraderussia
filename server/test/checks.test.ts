@@ -4,7 +4,9 @@ import { FORM } from "./form";
 import { exportGaps, recheck, runChecks } from "@core/engine";
 import { docFields } from "@core/doc-fields";
 import { briefOf } from "@core/brief";
-import { signalsOf } from "@core/signals";
+import { signalsOf, weighedLines } from "@core/signals";
+import { packedLines } from "@core/filing";
+import { statedNetKg } from "@core/valuation";
 import { viewFor } from "@core/view";
 import { correctionsOpen } from "@core/procedure";
 import { sentBack } from "@core/rows";
@@ -299,6 +301,32 @@ describe("the checks on a file's documents", () => {
     expect(check("weights").state).toBe("pass");
     resend("PL", { ...PL, lines: GOODS.map((g, i) => line(g, { qty: 0, unitPrice: 0, value: 0, grossKg: i === 0 ? g.grossKg + 30 : g.grossKg })) });
     expect(check("weights").state).toBe("fail");
+  });
+
+  it("weights: the net weight is compared between the documents that state it (графа 38), and one function gives a line's net to the declaration and to the value checks", () => {
+    send("PL", { ...PL, lines: GOODS.map((g, i) => line(g, { qty: 0, unitPrice: 0, value: 0, netKg: i === 0 ? g.netKg + 560 : g.netKg })) });
+    send("INV", INV);
+    expect(check("weights").state).toBe("fail");
+    expect(check("weights").detail.en).toMatch(/10,300 kg net/);
+    // (the packing list's net, where it states one, is the line's for both the declaration and the value checks)
+    expect(statedNetKg({ netKg: 6240 }, { netKg: 6800 })).toBe(6800);
+    expect(statedNetKg({ netKg: 6240 }, { netKg: 0 })).toBe(6240);
+    expect(statedNetKg({ netKg: 6240 })).toBe(6240);
+    expect(weighedLines(st, file())[0].netKg).toBe(6800); // (the first line, 560 kg over)
+    expect(packedLines(st, file(), file().lines).lines[0].netKg).toBe(6800);
+  });
+
+  it("a certificate on the consignment states other packages or net weight than the packing list: a warning that sends nothing back", () => {
+    send("PL", PL);
+    send("INV", INV);
+    expect(check("cover-weights")).toBeUndefined();
+    const hc = { ...docOf("PL"), id: "D-HC", type: "VET" as const, covers: { packages: 450, netKg: 9740 } } as Doc;
+    st.docs[hc.id] = hc; file().checklist.push({ ...itemOf("PL"), key: "x-vet", type: "VET", doc: hc.id } as never);
+    expect(check("cover-weights")).toBeUndefined();
+    hc.covers = { packages: 440, netKg: 9740 };
+    expect(check("cover-weights")).toMatchObject({ state: "warn", docs: ["D-HC", docOf("PL").id] });
+    hc.covers = { packages: 450, netKg: 9000 };
+    expect(check("cover-weights").detail.en).toMatch(/9,000 kg net, and the packing list states/);
   });
 
   it("a check only flags: its documents go back to their senders, but the declaration's approval isn't held; a document sent back by hand holds it", () => {
