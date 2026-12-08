@@ -205,6 +205,13 @@ describe("a file of a kind Sila doesn't take", () => {
     expect(await code(Buffer.from("Rar!\x1a\x07\x01\x00", "latin1"))).toBe("archive_file");
     expect(await code(Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic", "latin1"), Buffer.alloc(16)]))).toBe("heic_file");
     expect(await code(Buffer.from("plain text"))).toBe("unsupported_file");
+    // (В-28: an electronic waybill or a UPD as the tax service's XML, in its windows-1251 or UTF-8, with a byte order mark or none, or in UTF-16)
+    const fns = (decl: string, enc: BufferEncoding) => Buffer.from(`${decl}<Файл/>`, enc);
+    expect(await code(Buffer.concat([Buffer.from('<?xml version="1.0" encoding="windows-1251"?>', "latin1"), Buffer.from([0x3c, 0xd4, 0xe0, 0xe9, 0xeb]), Buffer.from("/>", "latin1")]))).toBe("xml_file");
+    expect(await code(fns('<?xml version="1.0" encoding="UTF-8"?>', "utf8"))).toBe("xml_file");
+    expect(await code(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), fns("", "utf8")]))).toBe("xml_file");
+    expect(await code(Buffer.concat([Buffer.from([0x3c, 0xd4, 0xe0, 0xe9, 0xeb]), Buffer.from('/>', "latin1")]))).toBe("xml_file");
+    expect(await code(Buffer.concat([Buffer.from([0xff, 0xfe]), fns('<?xml version="1.0"?>', "utf16le")]))).toBe("xml_file");
   });
 });
 

@@ -260,7 +260,7 @@ async function opensWithoutPassword(bytes: Buffer): Promise<boolean> {
 }
 
 /** Why a file isn't kept: a type Sila doesn't take, a PDF that does something or opens as no document, or what the antivirus says. */
-export type Refusal = { code: "unsupported_file" | "spreadsheet_file" | "word_file" | "archive_file" | "heic_file" | "active_content" | "too_complex" | "unreadable_pdf" | "image_too_large" | "infected" | "scan_unavailable"; status: number; message: string; signature?: string };
+export type Refusal = { code: "unsupported_file" | "spreadsheet_file" | "word_file" | "archive_file" | "heic_file" | "xml_file" | "active_content" | "too_complex" | "unreadable_pdf" | "image_too_large" | "infected" | "scan_unavailable"; status: number; message: string; signature?: string };
 
 /**
  * Whether a file may be kept, wherever it comes from (an upload, a partner platform's eBL, a carrier's issuance): what
