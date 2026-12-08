@@ -89,6 +89,12 @@ describe("who may act: the refusals no test provoked", () => {
     expect(st.orgs.deklarant.alerts![0].state).toBe("confirmed");
     expect(st.orgs.deklarant.suspended).toBeUndefined();
     expect(code(() => COMMANDS.nameBroker(st, as("p-smirnov"), id, "deklarant"))).toBe("none");
+    // (the file's other parties hear it as a flag, with the list, the entry and the day)
+    st.orgs.ningbo.alerts = [{ id: "KA-2", at: AT, kind: "sanctions", state: "open", text: { en: "Possible match" }, matches: [{ list: "rfm", ref: "RFM-7", listed: "NINGBO" }] }];
+    COMMANDS.decideAlert(st, { org: "sila", person: Object.values(st.people).find((p) => p.org === "sila")!.id }, "ningbo", "KA-2", false, "Same company");
+    expect(st.orgs.ningbo.suspended).toBeUndefined();
+    const told = st.notices.find((n) => /is on .*Rosfinmonitoring/.test(n.title.en));
+    expect(told?.body.en).toMatch(/^Entry RFM-7, confirmed .+It is a flag: Sila suspends nothing/);
   });
   it("a file whose eBL title sits on it isn't deleted", () => {
     const s = st.shipments.find((x) => x.bl?.kind === "ebl" && x.bl.doc);

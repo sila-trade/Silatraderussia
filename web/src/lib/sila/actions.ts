@@ -8056,11 +8056,11 @@ export function decideAlert(st: State, a: Actor, org: string, alert: string, cle
   // the same company, on a list: on its record and in its risk, suspending nothing; its buyers and brokers hear it on
   // each file, with the entry and the day, as the flag it is
   if (!clear) {
-    const on = listsOf(al), usOnly = usListsOnly(al), refs = (al.matches ?? []).map((m) => m.ref).join(", ");
+    const on = listsOf(al), usOnly = usListsOnly(al), refs = (al.matches ?? []).map((m) => ({ code: m.ref }));
     for (const s of st.shipments) if (partiesOf(s).includes(org)) {
       recheck(st, s);
       tellParties(st, s, org, msg("notice.decideAlert.1", { short: { text: o.short }, on: { text: on }, file: { code: s.id } }),
-        usOnly ? msg("notice.decideAlert.2") : msg("notice.decideAlert.3", { refs: { code: refs }, day: { date: now() } }), "update");
+        usOnly ? msg("notice.decideAlert.2") : msg("notice.decideAlert.3", { refs: { list: refs, join: "bare" }, day: { date: now() } }), "update");
     }
     audit(st, a, "admin", renderBi(msg("audit.decideAlert.1", { short: { text: o.short }, on: { text: on }, note: { code: `${note}` } })));
     return;
