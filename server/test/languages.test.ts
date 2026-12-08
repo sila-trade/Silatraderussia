@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { langOfCountry, langsOfCountry } from "@core/countries";
+import { langOfCountry, langsOfCountry, mailLang } from "@core/countries";
 import { inviteChat, requestChat } from "@core/request-message";
 import { seed } from "@core/seed";
 import { enHeadingName, goodsName, lineOf } from "@core/tariff";
@@ -12,7 +12,12 @@ const st0 = seed("2026-11-30T09:00:00Z");
 describe("the languages a company is written to in", () => {
   it("Russian first wherever it is; a message the importer sends abroad carries English after it", () => {
     // (Sila's e-mails: both languages, Russian first unless the reader chose English; server/src/mail/templates.ts)
-    for (const c of ["RU", "KZ", "CN", "DE", undefined]) expect(langOfCountry(c)).toBe("ru");
+    // (В-34: Russian first in Russia and the CIS, English first elsewhere; the address's remembered choice before either)
+    for (const c of ["RU", "KZ", "AM", undefined]) expect(langOfCountry(c)).toBe("ru");
+    for (const c of ["CN", "DE", "TR"]) expect(langOfCountry(c)).toBe("en");
+    expect(mailLang("CN", "ru")).toBe("ru");
+    expect(mailLang("RU", "en")).toBe("en");
+    expect(mailLang("CN", undefined)).toBe("en");
     // (the importer's own message: Russian alone where business is done in it, Russian then English elsewhere)
     for (const c of ["RU", "BY", "KZ", "KG", "AM", "UZ", "TJ", "AZ", "MD", undefined]) expect(langsOfCountry(c)).toEqual(["ru"]);
     for (const c of ["CN", "IN", "TR", "DE"]) expect(langsOfCountry(c)).toEqual(["ru", "en"]);

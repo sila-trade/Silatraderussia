@@ -673,6 +673,13 @@ export const sanctionEntries = pgTable("sanction_entries", {
   details: text("details"),
 }, (t) => [index("sanction_entries_list").on(t.list)]);
 
+/** The language a party chose for the e-mails to its address (the line at the top of an e-mail with its link): they start in it. */
+export const mailLang = pgTable("mail_lang", {
+  email: text("email").primaryKey(),
+  lang: text("lang").notNull(),
+  at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** Each company and signatory screened: the name screened, against which versions of the lists, and when. */
 export const screened = pgTable("screened", {
   subject: text("subject").primaryKey(),

@@ -175,7 +175,9 @@ export function workflowMail(d: { kind: MailKind; subject: Bi; body?: Bi; lines?
     [l === "ru" ? "Товары" : "Goods", at(d.file.goods, l)],
     ...(d.file.arrives && !arrivalSaid ? [[l === "ru" ? (d.file.arrived ? "Прибыло" : "Прибытие") : d.file.arrived ? "Arrived" : "Arrives", `${at(d.file.arrives, l)}${d.file.at ? ` · ${at(d.file.at, l)}` : ""}`] as [string, string]] : []),
   ] : [];
-  const text = order.map((l) => [at(hello, l), "", at(head, l), ...(said ? [at(said, l)] : []), ...facts(l).map(([k, v]) => `${k}: ${v}`), ...lines.map((x) => `- ${at(x, l)}`),
+  // (a link's e-mail opens on the choice of language: the link opens the same request in it and remembers it for the address, В-34)
+  const choose = d.link && d.url.includes("?t=") ? [{ lang: "en" as Lang, label: "Read in English", url: `${d.url}&lang=en` }, { lang: "ru" as Lang, label: "Читать по-русски", url: `${d.url}&lang=ru` }] : [];
+  const text = (choose.length ? `${choose.map((c) => `${c.label}: ${c.url}`).join(" · ")}\n\n` : "") + order.map((l) => [at(hello, l), "", at(head, l), ...(said ? [at(said, l)] : []), ...facts(l).map(([k, v]) => `${k}: ${v}`), ...lines.map((x) => `- ${at(x, l)}`),
     ...(ask ? ["", at(ask, l)] : []), "", `${at(t.cta, l)}: ${d.url}`, "", at(foot, l)].join("\n")).join("\n\n— — —\n\n");
   const block = (l: Lang) => `<div dir="ltr" style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0b1b33;margin:0 0 28px;text-align:left">
 <p style="margin:0 0 10px;color:#5b6b82">${esc(at(hello, l))}</p>
@@ -188,6 +190,7 @@ ${ask ? `<p style="margin:12px 0 0">${esc(at(ask, l))}</p>` : ""}
 ${foot ? `<p style="margin:16px 0 0;color:#5b6b82;font-size:13px">${esc(at(foot, l))}</p>` : ""}</div>`;
   const html = `<!doctype html><html><body style="background:#f4f8fc;padding:24px"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:28px">
 <p style="font-family:Inter,Arial,sans-serif;font-weight:600;font-size:18px;color:#0b1b33;margin:0 0 20px">Sila</p>
+${choose.length ? `<p style="font-family:Inter,Arial,sans-serif;font-size:13px;margin:0 0 20px">${choose.map((c) => `<a href="${esc(c.url)}" style="color:#0f5fd7">${esc(c.label)}</a>`).join(" · ")}</p>` : ""}
 ${order.map(block).join('<hr style="border:none;border-top:1px solid #dbe5f0;margin:0 0 24px">')}
 </div></body></html>`;
   // (about a shipment, its conversation names it: the news is the e-mail's first line under the greeting)

@@ -4,7 +4,7 @@ import nodemailer from "nodemailer";
 import type { Doc, Mail, Org, Person, Shipment } from "@core/types";
 import { worksWithoutAccount } from "@core/policy";
 import { reservedEmail } from "@core/banks";
-import { langOfCountry } from "@core/countries";
+import { mailLang } from "@core/countries";
 import { LEADS, mailKind } from "@core/mail";
 import type { Bi } from "../../../web/src/lib/i18n";
 import { ruOf, ruN } from "../../../web/src/lib/i18n";
@@ -120,7 +120,9 @@ async function renderMails(pool: Pool | PoolClient, c: Config, ms: Mail[]): Prom
     // the person it is for, and the language they use Sila in; a party without an account by its company
     const person = m.person ? (await pool.query<{ data: Person; lang: string | null }>("select p.data, u.lang from people p left join users u on u.id = p.user_id where p.id = $1", [m.person])).rows[0] : undefined;
     const ship = m.shipment ? (await pool.query<{ data: Shipment }>("select data from shipments where id = $1", [m.shipment])).rows[0]?.data : undefined;
-    const lang: "en" | "ru" = person?.lang === "en" || person?.lang === "ru" ? person.lang : langOfCountry(org?.country);
+    // (the language its person chose, else the one chosen for the address from a link's top line, else its country's)
+    const chosen = person?.lang ?? (await pool.query<{ lang: string }>("select lang from mail_lang where email = $1", [m.email.trim().toLowerCase()])).rows[0]?.lang;
+    const lang = mailLang(org?.country, chosen);
     const url = m.token ? `${c.PUBLIC_URL}/request/?t=${encodeURIComponent(m.token)}` : `${c.PUBLIC_URL}${m.href ?? "/"}`;
     // (a contact who gave the company's name as their own is greeted as the company, by its own name on Sila)
     const asOrg = !!person && !!org && [org.name.en, org.short.en].some((n) => n.trim().toLowerCase() === person.data.name.en.trim().toLowerCase());
