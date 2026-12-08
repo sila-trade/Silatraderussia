@@ -237,6 +237,8 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
  * The most characters each field a sender states about a document takes, and each of its lines: the server refuses a
  * longer one (server/src/core/registry.ts), so the form says which field before it is signed.
  */
+/** The further suppliers a file takes: a groupage truck from Turkey carries goods of dozens of senders (one limit for the server and the wizard). */
+export const MAX_OTHER_SUPPLIERS = 50;
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, attached: 300, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
@@ -430,6 +432,9 @@ export type Doc = {
    * route: the carriage on from the place of arrival it shows apart. In its currency; customs values the goods without
    * it (ТК ЕАЭС ст. 40 п. 2 пп. 2, 3) */
   afterImport?: number;
+  /** a freight invoice for a whole truck with other buyers' goods: the gross weight of the truck, in kg; the file's share of
+   * the invoice is its goods' gross weight over it (value.ts, В-17); none where the invoice is the buyer's own */
+  truckKg?: number;
   /** a commercial invoice: the buyer it is made out to, as it prints it (under a credit, the applicant: UCP 600 Art. 18(a)(ii)) */
   buyerName?: string;
   /** a pro-forma or an invoice: the seller's bank as it states it (the bank, its BIC, the account): where a credit is
@@ -1040,6 +1045,9 @@ export type Shipment = {
    * has one supplier (the credit's beneficiary, the collection's drawer).
    */
   suppliers?: string[];
+  /** what each further supplier sells on, where it isn't the file's own terms and currency: each is a sale of its own
+   * (ТК ЕАЭС ст. 39 п. 1), its invoice checked against it (engine.ts termsCheck); by the supplier's organisation */
+  supplierTerms?: Record<string, { incoterm?: string; currency?: string }>;
   originals?: Originals;
   /** the originals sent on paper by whoever holds them (the bill's full set, the certificates an agency takes as
    * originals): by courier with its tracking number, through the banks, or with the truck */
@@ -1400,7 +1408,7 @@ export type Rule = {
    * the lines fall under) and `conformity` (a line on Minpromtorg's conformity list). Until then, `goods` (the type of goods the
    * importer chose) stands in for them.
    */
-  when: { modes?: Mode[]; posts?: string[]; origin?: OriginGroup; goods?: Goods[]; trigger?: Trigger; agencies?: number[]; hs?: string[]; conformity?: boolean; incoterms?: string[]; payments?: Payment[]; collections?: Collection[];
+  when: { modes?: Mode[]; posts?: string[]; origin?: OriginGroup; goods?: Goods[]; trigger?: Trigger; agencies?: number[]; hs?: string[]; conformity?: boolean; incoterms?: string[]; buyerPays?: "freight" | "insurance"; payments?: Payment[]; collections?: Collection[];
     /** bulk on a chartered vessel (true), or packed goods (false); absent, either */
     bulk?: boolean;
     /** by road under one multimodal bill from origin (true), or under the road consignment note (false); absent, either */

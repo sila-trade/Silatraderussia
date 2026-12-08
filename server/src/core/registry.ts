@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { CommandName } from "@core/actions";
-import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
+import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MAX_OTHER_SUPPLIERS, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
 import { DECLARED } from "./rows";
 import type { Need } from "./slice";
 import { OPERATOR } from "@core/gov";
@@ -84,6 +84,7 @@ const enteredFields = {
   // (what a price carrying the goods past their arrival in the Union includes after it, or a freight invoice's carriage on
   // from the place of arrival, shown apart: value.ts)
   afterImport: money.optional(),
+  truckKg: money.optional(),
   marks: text(M.marks).optional(),
   payBank: text(M.payBank).optional(), payBic: z.string().trim().toUpperCase().regex(/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/).optional().or(z.literal("")), payAccount: text(M.payAccount).optional(),
 };
@@ -172,7 +173,7 @@ export const TYPED = {
     value: money.optional(), share: z.boolean(), transportRef: text(80).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), telex: z.boolean().optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), freeZone: z.boolean().optional(), credit: id.optional(), financing: z.enum(FINANCING).optional(), importer: id.optional(),
     awaitingBroker: id.optional(), autoRelease: z.boolean().optional(), asked: z.array(id).max(20).optional(),
     // further suppliers in the same shipment, each with its goods' lines in the ТН ВЭД
-    others: z.array(z.object({ exporter: id, codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200), origin: country.optional() }).strict()).max(9).optional(),
+    others: z.array(z.object({ exporter: id, codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200), origin: country.optional(), incoterm: text(M.incoterm).optional(), currency: currency.optional() }).strict()).max(MAX_OTHER_SUPPLIERS).optional(),
     // the customs clearance left to the importer's forwarder, the shipping line (on Sila or by its e-mail) or the supplier
     clearance: z.object({ as: z.enum(["forwarder", "line", "supplier"]), org: z.union([id, newParty]).optional() }).strict().optional(),
   }).strict()), (a, actor) => {
@@ -553,7 +554,7 @@ export const TYPED = {
     // the enums are the core's own lists, so a rule Sila's catalog holds is always one the command takes
     layer: z.enum(LAYERS), type: docType, label: bi.optional(), owner: z.enum(RULE_OWNERS), due: z.enum(MILESTONES),
     // each condition a short list: every rule is weighed on every file, so none may be made heavy
-    when: z.object({ modes: z.array(z.enum(MODES)).min(1).max(MODES.length).optional(), origin: z.enum(ORIGIN_GROUPS).optional(), goods: z.array(z.enum(GOODS_KINDS)).min(1).max(GOODS_KINDS.length).optional(), agencies: z.array(z.number().int().min(0).max(999)).max(50).optional(), hs: z.array(z.string().regex(/^\d{2,12}$/)).max(500).optional(), conformity: z.boolean().optional(), incoterms: z.array(text(10)).max(11).optional(), payments: z.array(z.enum(PAYMENT_KINDS)).min(1).max(PAYMENT_KINDS.length).optional(), collections: z.array(z.enum(COLLECTIONS)).min(1).max(COLLECTIONS.length).optional(),
+    when: z.object({ modes: z.array(z.enum(MODES)).min(1).max(MODES.length).optional(), origin: z.enum(ORIGIN_GROUPS).optional(), goods: z.array(z.enum(GOODS_KINDS)).min(1).max(GOODS_KINDS.length).optional(), agencies: z.array(z.number().int().min(0).max(999)).max(50).optional(), hs: z.array(z.string().regex(/^\d{2,12}$/)).max(500).optional(), conformity: z.boolean().optional(), incoterms: z.array(text(10)).max(11).optional(), buyerPays: z.enum(["freight", "insurance"]).optional(), payments: z.array(z.enum(PAYMENT_KINDS)).min(1).max(PAYMENT_KINDS.length).optional(), collections: z.array(z.enum(COLLECTIONS)).min(1).max(COLLECTIONS.length).optional(),
       posts: z.array(id).min(1).max(20).optional(), trigger: trigger.refine((x) => JSON.stringify(x).length <= 20_000, "trigger too large").optional(),
       bulk: z.boolean().optional(), multimodal: z.boolean().optional(), invoiceUncertified: z.literal(true).optional(), union: z.boolean().optional() }).strict(),
     source: bi, note: bi, optional: bi.optional(),

@@ -28,6 +28,15 @@ export const termsOf = (x?: string) => INCOTERM_RULES[incotermOf(x).rule as (typ
 export const sellerCarries = (x?: string) => termsOf(x)?.carriage === "seller";
 /** The price covers the insurance: the seller insures (CIF, CIP) or bears the risk to the destination (D rules). */
 export const insuranceInPrice = (x?: string) => { const t = termsOf(x); return t?.insures === "seller" || t?.transitRisk === "seller"; };
+/**
+ * The price carries the goods to their place of arrival in the Union (ТК ЕАЭС ст. 40 п. 1 пп. 4–6, п. 3): a C or D rule
+ * pays the carriage only to the place it names, so one outside the Union leaves the carriage from there to the Union's
+ * border to the buyer, and it is added to the value. `inUnion`: whether the named place lies in the Union (places.ts
+ * placeInUnion); where Sila can't tell, the price is taken to carry them.
+ */
+export const carriesToArrival = (x?: string, inUnion?: boolean) => sellerCarries(x) && inUnion !== false;
+/** The price covers the insurance to the place of arrival in the Union: as carriesToArrival, of the rules that insure or bear the risk. */
+export const insuredToArrival = (x?: string, inUnion?: boolean) => insuranceInPrice(x) && inUnion !== false;
 /** The buyer contracts the main carriage (E and F rules): it books the transport and names the forwarder. */
 export const buyerCarries = (x?: string) => termsOf(x)?.carriage === "buyer";
 /**

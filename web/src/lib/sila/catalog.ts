@@ -349,8 +349,8 @@ export const PROFILE: Record<Profile, Bi> = {
   forwarder: b("Forwarder", "Экспедитор"),
 };
 
-export { BUYER_CARRIES, carriesPastArrival, INCOTERM_RULES, INCOTERMS, incotermOf, insuranceInPrice, sellerCarries, termsOf } from "./incoterms";
-import { BUYER_CARRIES, INCOTERM_RULES, INCOTERMS, incotermOf } from "./incoterms";
+export { carriesPastArrival, carriesToArrival, INCOTERM_RULES, INCOTERMS, incotermOf, insuranceInPrice, insuredToArrival, sellerCarries, termsOf } from "./incoterms";
+import { INCOTERM_RULES, INCOTERMS, incotermOf } from "./incoterms";
 import { fromQuestion, questionAnswer, questionThread } from "./rows";
 import { declStage, releaseOf } from "./declared";
 import { financingGranted, financingKind } from "./money";
@@ -818,9 +818,10 @@ export const RULES: Rule[] = [
       : b("The line's release to collect the goods from the terminal, issued after arrival against the bill of lading or the sea waybill", "Распоряжение линии о выдаче груза с терминала, выдается после прибытия по коносаменту или морской накладной") },
   // terms of sale: customs values the goods CIF at the port or place of import, adding to the price the freight and the
   // insurance it leaves out, from actual figures (ТК ЕАЭС ст. 38–40). Under E
-  // and F terms the buyer pays the freight: its forwarder's freight invoice. Where the buyer insures, or not, at its own
+  // and F terms, and C and D terms whose place lies outside the Union, the buyer pays the freight (to the place, from it):
+  // its forwarder's freight invoice. Where the buyer insures, or not, at its own
   // choice, its insurance certificate is an optional document (T-INSBUYER, below)
-  { id: "T-FREIGHT", layer: "terms", type: "FREIGHT", owner: "freight", due: "before_declaration", when: { incoterms: [...BUYER_CARRIES] }, active: true,
+  { id: "T-FREIGHT", layer: "terms", type: "FREIGHT", owner: "freight", due: "before_declaration", when: { buyerPays: "freight" }, active: true,
     source: b("EAEU Customs Code, Art. 40(1)(4): the carriage to the place the goods arrive in the Union is added to the price", "ТК ЕАЭС, ст. 40 п. 1 подп. 4: расходы на перевозку до места прибытия товаров на таможенную территорию Союза добавляются к цене"),
     note: b("The freight to the place the goods arrive in the Union, which customs adds to the price for the value it charges duty on", "Фрахт до места прибытия на таможенную территорию ЕАЭС, который включается в таможенную стоимость (ст. 40 ТК ЕАЭС)") },
   // under CIF and CIP the seller insures the goods and gives the buyer the insurance document (Incoterms 2020, A5),
@@ -833,7 +834,7 @@ export const RULES: Rule[] = [
   // that didn't adds nothing (the EAEU rules on value set no notional rate). Optional: no law makes cargo insurance
   // compulsory for any goods or mode, and under a letter of credit on these terms the importer's bank has it insure, on the
   // credit application (docs/build/TRADE-FLOWS.md S3), not on this file
-  { id: "T-INSBUYER", layer: "terms", type: "INSCERT", owner: "importer", due: "before_declaration", when: { incoterms: INCOTERMS.filter((r) => !INCOTERM_RULES[r].insures && INCOTERM_RULES[r].transitRisk === "buyer") }, active: true,
+  { id: "T-INSBUYER", layer: "terms", type: "INSCERT", owner: "importer", due: "before_declaration", when: { buyerPays: "insurance" }, active: true,
     label: b("Insurance certificate or policy", "Страховой сертификат или полис"),
     source: b("EAEU Customs Code, Art. 40(1)(6): the insurance of that carriage is added to the price; Incoterms 2020, B5: the buyer insures at its own choice", "ТК ЕАЭС, ст. 40 п. 1 подп. 6: расходы на страхование этой перевозки добавляются к цене; Инкотермс 2020, B5: покупатель страхует по своему выбору"),
     note: b("The cover you took out from shipment to the Union's border, with its premium", "Страхование, которое вы оформили от отгрузки до границы ЕАЭС, с премией"),

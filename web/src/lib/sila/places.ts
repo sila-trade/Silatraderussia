@@ -1,5 +1,7 @@
 import type { Mode } from "./types";
-import { POSTS } from "./catalog";
+import { COUNTRY, POSTS, UNION_MEMBERS } from "./catalog";
+import { HOME } from "./home";
+import { carriesToArrival, incotermOf, insuredToArrival } from "./incoterms";
 
 // Where goods leave from: UN/LOCODE, the UN's code list of trade locations (web/public/data/locode, refreshed by
 // `npm run ref:locations`), one file per country, loaded when that country is picked. A place is its five-character
@@ -26,10 +28,10 @@ export function spelt(name: string): string {
  * UNECE lists under another name it goes by isn't added again. Manual run 8, M118: a crossing's name found only a town.
  * (The posts' country is the one their coded places are in: RULED, RUSVO.)
  */
-const POSTS_IN = Object.values(POSTS).find((p) => p.locode)?.locode?.slice(0, 2);
+const postsIn = () => Object.values(POSTS).find((p) => p.locode)?.locode?.slice(0, 2);
 const bareOf = (n: string) => n.replace(/\s+(border|port|road crossing)$/i, "");
 function postsMissing(country: string, list: Place[]): Place[] {
-  if (country !== POSTS_IN) return [];
+  if (country !== postsIn()) return [];
   const word = (n: string) => bareName(bareOf(n));
   const listed = new Set(list.flatMap((p) => [p.name, ...(p.aliases ?? [])].map(word)));
   return Object.values(POSTS).filter((p) => !p.locode && !listed.has(word(p.name.en)))
@@ -172,3 +174,47 @@ export const CARRIER_PORTS: Record<string, string> = { CNSHA: "Shanghai", CNNGB:
 /** The place a code names on a document: by air, UN/LOCODE's; otherwise a code its carrier prints for a port is that port. */
 export const placeOn = (code: string, air: boolean): Place | null | undefined =>
   !air && CARRIER_PORTS[code] ? { code, name: CARRIER_PORTS[code], fn: "s" } : placeCheck(code);
+
+// Where a place a delivery term names lies: in the Union or outside it, for the carriage the price leaves to the buyer
+// (incoterms.ts carriesToArrival).
+/** A country as a document names it: its code, its name in either language. */
+export const countryNamed = (x: string) => {
+  const t = x.trim().toLowerCase();
+  return Object.entries(COUNTRY).find(([k, v]) => k.toLowerCase() === t || v.en.toLowerCase() === t || (v.ru ?? "").toLowerCase() === t)?.[0];
+};
+let scan: ((q: string) => string[]) | undefined;
+/** Install a search across every country's places (the server reads all the files); the browser holds only the lists loaded. */
+export const setPlaceScan = (f: (q: string) => string[]) => { scan = f; seen.clear(); };
+const seen = new Map<string, string[]>();
+/** The countries whose UN/LOCODE places carry a name (a place a term names without its code). */
+export function countriesOfPlace(q: string): string[] {
+  const key = `${version}|${q}`;
+  if (!seen.has(key)) seen.set(key, scan ? scan(q) : [...lists].filter(([, l]) => searchPlaces(l, q, "sea", 1).length).map(([c]) => c));
+  return seen.get(key)!;
+}
+/**
+ * Whether the place a delivery term names lies in the Union (Russia or a member): by its UN/LOCODE, else the country its
+ * words name, else a customs post of Russia's, else the countries whose places carry that name (a place in the Union wins
+ * a namesake abroad). Undefined where none says.
+ */
+export function placeInUnion(place?: string, code?: string): boolean | undefined {
+  const home = (c: string) => c === HOME.country || UNION_MEMBERS.includes(c);
+  if (isLocode(code)) return home(code!.slice(0, 2));
+  if (!place?.trim()) return undefined;
+  const country = place.split(",").map(countryNamed).find((c) => !!c);
+  if (country) return home(country);
+  const t = bareName(place);
+  if (Object.values(POSTS).some((p) => bareName(p.name.en) === t || bareName(bareOf(p.name.en)) === t)) return true;
+  const where = countriesOfPlace(place);
+  return where.length ? where.some(home) : undefined;
+}
+
+/**
+ * Whether the buyer pays the freight or the insurance that the customs value adds (ТК ЕАЭС ст. 40 п. 1 пп. 4–6): under
+ * the E and F rules; under the C and D rules too where the place they name lies outside the Union, from it to the border.
+ * Not before the file names a rule.
+ */
+export const buyerPays = (incoterm: string | undefined, termsCode: string | undefined, what: "freight" | "insurance") => {
+  const t = incotermOf(incoterm);
+  return !!t.rule && !(what === "freight" ? carriesToArrival : insuredToArrival)(t.rule, placeInUnion(t.place, termsCode));
+};

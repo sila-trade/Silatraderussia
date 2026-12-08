@@ -6,6 +6,7 @@ const batchWord = (n: number) => fragment(msg("word.batch", { n: { n } }));
 import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
+import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
@@ -174,7 +175,7 @@ function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origi
  * Whether a rule applies to a file. `kw` is the file's goods lines in the ТН ВЭД, when every one of them is a
  * line of it: then the agencies the tariff names decide the approvals, not the type of goods the importer chose.
  */
-export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category" | "purpose"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
+export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category" | "purpose"> & { post?: string; incoterm?: string; termsCode?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
   if (!r.active) return false;
   if (r.when.union !== undefined && r.when.union !== withinUnion(s)) return false;
   if (r.when.invoiceUncertified && !s.invoiceUncertified) return false;
@@ -184,6 +185,7 @@ export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "cate
   if (r.when.payments && !(s.payment && r.when.payments.includes(s.payment))) return false;
   if (r.when.collections && !(s.payment === "cad" && r.when.collections.includes(s.collection ?? "dp"))) return false;
   if (r.when.incoterms && !r.when.incoterms.some((t) => (s.incoterm ?? "").toUpperCase().startsWith(t))) return false;
+  if (r.when.buyerPays && !buyerPays(s.incoterm, s.termsCode, r.when.buyerPays)) return false;
   if (r.when.modes && !r.when.modes.includes(s.mode)) return false;
   if (r.when.origin && originGroup(s.origin.country) !== r.when.origin) return false;
   if (!aboutGoods(r)) return true;
@@ -1335,6 +1337,21 @@ export function partDocs(st: Pick<State, "docs"> & Partial<Pick<State, "papers">
 }
 
 /**
+ * Every current document of a type on the file, for a type a file can carry more of than its checklist asks (a freight
+ * invoice for each carrier): the checklist's own (oneDocOf: an answer to a question replaces it), the others its rows
+ * hold, and those added beside the checklist, each replaced by its newer version (supersedes); a number twice is one.
+ */
+export function docsOf(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, type: DocType): Doc[] {
+  const own = s.checklist.find((i) => i.type === type && i.doc && !i.question && !i.part && !isAsk(i));
+  const more = s.checklist.filter((i) => i.type === type && i.doc && !i.question && !i.part && i !== own).map((i) => st.docs[i.doc!]);
+  const off = s.docs.filter((id) => offChecklist(s, id)).map((id) => st.docs[id]).filter((d) => d?.type === type);
+  const all = [oneDocOf(st, s, type), ...more, ...off].filter((d): d is Doc => !!d);
+  const replaced = new Set(all.map((d) => d.supersedes).filter(Boolean));
+  const live = all.filter((d, i) => !replaced.has(d.id) && all.findIndex((x) => x.id === d.id) === i);
+  return [...new Map(live.sort((a, c) => a.at.localeCompare(c.at)).map((d) => [d.number.trim().toLowerCase(), d])).values()];
+}
+
+/**
  * The latest version of a document of this type a party added beyond the checklist, where the checklist asks none of its
  * own: a packing list the invoice stood for, a certificate of origin the invoice's statement stood for (ТК ЕАЭС ст. 29,
  * Решение Совета ЕЭК № 49 п. 23; графы 31, 35 и 38 ДТ, Решение КТС № 257). Its check flags only (addedCheck).
@@ -2409,10 +2426,6 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
 const GENERIC_PLACE = /\b(port|seaport|airport|international|intl|terminal|city|border|container|the|of)\b/g;
 const placeWords = (x: string) => x.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/[^\p{L}\p{N}\s]/gu, " ")
   .replace(GENERIC_PLACE, " ").split(/\s+/).filter((w) => w.length > 1);
-const countryNamed = (x: string) => {
-  const t = x.trim().toLowerCase();
-  return Object.entries(COUNTRY).find(([k, v]) => k.toLowerCase() === t || v.en.toLowerCase() === t || (v.ru ?? "").toLowerCase() === t)?.[0];
-};
 const isCountry = (x: string) => !!countryNamed(x);
 /**
  * The rules that name a place of destination, which can be the buyer's own door (Incoterms 2020: CPT, CIP, DAP, DPU,
@@ -2516,9 +2529,12 @@ function termsOfAll(s: Shipment, invs: Doc[]): Check {
   return { ...worst.c, detail: b(`Invoice ${worst.d.number}: ${lowerFirst(en)}`, `Инвойс ${worst.d.number}: ${lowerFirstRu(worst.c.detail.ru ?? en)}`) };
 }
 
-function termsCheck(s: Shipment, inv?: Doc): Check {
+function termsCheck(file: Shipment, inv?: Doc): Check {
   const label = b("Invoice on the deal's terms", "Инвойс на условиях сделки");
   if (!inv) return { key: "terms", label, state: "pending", detail: b("Waiting for the invoice", "Ожидается инвойс"), docs: [] };
+  // (each supplier sells on its own terms where it has them: the sale its invoice is, not the file's first)
+  const own = file.supplierTerms?.[file.checklist.find((x) => x.doc === inv.id)?.owner ?? inv.submittedBy]?.incoterm;
+  const s = own ? { ...file, incoterm: own, termsCode: undefined, termsFrom: undefined } : file;
   const f = incotermOf(s.incoterm), i = incotermOf(inv.incoterm);
   if (!i.rule) return { key: "terms", label, state: "warn", docs: [inv.id],
     detail: renderBi(msg("engine.termsCheck.1", { incoterm: { text: termsWords(s) } })) };

@@ -115,6 +115,7 @@ export const GOODS_UI = {
   theDocumentDoesnTState: b("the document doesn't state the premium", "в документе не указана страховая премия"),
   waitingForTheFreightInvoice: b("waiting for the freight invoice", "ожидается счет за фрахт"),
   withTheDutyFreeOrigin: b("With the duty-free origin as claimed. ", "С учетом заявленного происхождения, дающего право на беспошлинный ввоз. "),
+  withoutThePremiumStillTo: b("Without the insurance premium, which its document doesn't state, so the duty will be higher. ", "Без учета страховой премии (в документе она не указана), поэтому фактическая пошлина будет выше. "),
   withoutTheFreightStillTo: b("Without the freight, still to come, so the duty will be higher. ", "Без учета фрахта (счет еще не поступил), поэтому фактическая пошлина будет выше. "),
   yourBrokerConfirmsTheCodes: b("Your broker confirms the codes before declaring.", "Ваш таможенный представитель подтверждает коды перед декларированием."),
 } as const;
