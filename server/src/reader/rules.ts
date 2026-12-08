@@ -191,7 +191,8 @@ const KIND_WORDS = Object.entries(PACKAGE_KINDS).filter(([k]) => k !== "NE").map
 const COUNTED = new RegExp(`^(\\d[\\d,.]*)\\s*(?:${KIND_WORDS})(?![\\p{L}\\p{N}])`, "iu");
 /** a value that is a figure first ("5,400 cartons", "56,700 kg"): not a heading's neighbour that only holds one ("CS"
  * over a logo's address, "Crescent Star House, 22 Marina Walk") */
-const figureFirst = (x: string) => /^\d/.test(x.trim());
+// (and no tax number or code of seven figures or more: "TIN: 1234567890" is no count of tins)
+const figureFirst = (x: string) => /^\d/.test(x.trim()) && !/^\d{7,}$/.test(x.trim());
 const KIND_LABEL = new RegExp(`^(total |no\\.? of |number of |total number of |quantity of |qty of )?(${KIND_WORDS})$`);
 const either = (a: RegExp, b: RegExp) => new RegExp(`(?:${a.source})|(?:${b.source})`);
 // The labels documents print, in the wordings suppliers, carriers and chambers use (English first, then the French,
@@ -363,7 +364,7 @@ const TYPE_NO: Partial<Record<DocType, RegExp>> = {
   CIM: /^(отправка no|номер отправки|накладная( смгс| цим\/смгс)? no|номер накладной|(cim|smgs|cim\/smgs|rail) (consignment note|waybill)( no| number)?|consignment note (no|number)\.?|waybill (no|number)\.?)$/,
 };
 /** a table's total row, as it starts: "Total", "الإجمالي", "المجموع" */
-const TOTAL_ROW = /^(total\b|итого|всего|الإجمالي|المجموع|合计|总计|genel toplam\b|toplam\b)/i;
+const TOTAL_ROW = /^(total\b|general total\b|итого|всего|الإجمالي|المجموع|合计|总计|genel toplam\b|toplam\b)/i;
 const ORIGIN_LABEL = /^(country of origin|origin|made in|origin of goods|pays d'origine|ursprungsland|país de origen|menşe ülkesi|страна происхождения|страна изготовления|страна производства|происхождение|بلد المنشأ)$/;
 /** the headings of a document's parties and blocks, which are labels too (a value is never one) */
 const BLOCK = /^(shipper|exporter|seller|seller \/ exporter|shipper \/ exporter|consignee|buyer|sold to|bill to|ship to|notify|notify party|also notify|applicant|beneficiary|advising bank|issuing bank|carrier|agent|marks|shipping marks|marks and numbers|transport|invoice|freight|payment|payment terms|containers|models|result|terms of payment|purchase order no\.?|po no\.?|order no\.?|customer no\.?|tax id|vat no\.?|tax id\/vat no\.?|reason for export|booking no\.?|export references|contact name|telephone no\.?|e-mail|email|iban|swift|bank)$/;
@@ -817,7 +818,7 @@ const COLUMNS: [keyof ReadLine, RegExp][] = [
   ["origin", /^(origin|country of origin|coo|c\/o|origin country|made in|pays d'origine|origine|ursprung|ursprungsland|origen|país de origen|menşe|المنشأ|بلد المنشأ)$/],
   ["kind", /^(kind|kind of packages?|type of packages?|package type|packing|packaging|type of packing|pkg\.? type|nature of packages|emballage|verpackung|embalaje|ambalaj|نوع الطرود|نوع التعبئة|التعبئة)$/],
   ["batch", /^(batch|lot|batch no\.?|lot no\.?|lot number|batch number|التشغيلة|رقم التشغيلة|الدفعة|رقم الدفعة|اللوط)$/],
-  ["model", /^(model|model no\.?|model number|type|type no\.?|article no\.?|art\.? no\.?|الطراز|الموديل)$/],
+  ["model", /^(model|model no\.?|model number|type|type no\.?|article|article no\.?|article code|art\.? no\.?|الطراز|الموديل)$/],
   ["year", /^(year|model year|year of manufacture|year of make|manufacturing year|make year|yom|سنة الصنع|سنة الصنع\/الموديل)$/],
   ["produced", /^(produced|production|production date|date of production|prod\.? date|manufactured|manufacturing date|mfg\.? date|mfd\.?|date of manufacture|slaughtered|slaughter date|date of slaughter|packed on|packing date|تاريخ الإنتاج|تاريخ التصنيع|تاريخ الذبح)$/],
   ["expires", /^(expires|expiry|expiry date|exp\.? date|exp\.?|best before|best before date|bbd|use by|use-by date|date of expiry|shelf life until|تاريخ الانتهاء|تاريخ انتهاء الصلاحية|ينتهي في)$/],
@@ -885,9 +886,17 @@ function table(rows: Row[]): { cols: Col[]; body: Row[]; total?: Row } | undefin
       && !rows[j].cells.some((c) => FIGURE.test(c.s))
       && (rows[j].cells.some((c) => column(c.s)) || rows[j].cells.every((c) => !/\d/.test(c.s) && c.s.split(" ").length <= 3))) j++;
     const head = rows.slice(i, j), found: Col[] = [], used = new Set<Cell>();
-    const add = (k: keyof ReadLine, cell: Cell) => { if (!found.some((c) => c.k === k || overlap(c.cell, cell) > 0)) found.push({ k, cell }); };
+    // (a heading of a column on a line under another's of the same name that stands over none of this one's, "DESCRIPTION" set
+    // over the columns of "ARTICLE", "PRODUCT" and "QUANTITY", is that group's: the column is the lower one, A7-05)
+    const rowOf = new Map<Cell, number>();
+    const add = (k: keyof ReadLine, cell: Cell) => {
+      const same = found.find((c) => c.k === k);
+      if (same && rowOf.get(same.cell)! < rowOf.get(cell)! && overlap(same.cell, cell) <= 0 && !found.some((c) => c !== same && overlap(c.cell, cell) > 0)) found.splice(found.indexOf(same), 1, { k, cell });
+      else if (!same && !found.some((c) => overlap(c.cell, cell) > 0)) found.push({ k, cell });
+    };
     // each heading read top to bottom with the cells under it, as one; a cell that names a column alone, as itself
     head.forEach((r, at) => r.cells.forEach((top) => {
+      rowOf.set(top, at);
       if (used.has(top)) return;
       const stack = [top];
       // (a heading set over lines may skip the line between: "Best" over "before" with the other headings on the line in the middle)
@@ -983,6 +992,14 @@ function table(rows: Row[]): { cols: Col[]; body: Row[]; total?: Row } | undefin
       break;
     }
     body.push(row);
+  }
+  // an article code alone on a line above its goods row (a Turkish exporter's invoice, A7-05): the row's own, under the same heading
+  const art = cols.find((c) => c.k === "model");
+  if (art) for (let i = body.length - 2; i >= 0; i--) {
+    const [a, next] = [body[i], body[i + 1]];
+    if (a.cells.length === 1 && colOf(cols, a.cells[0]) === art && /\d/.test(a.cells[0].s) && a.y - next.y < 3 * Math.max(a.h, next.h) && !next.cells.some((c) => colOf(cols, c) === art)) {
+      body.splice(i, 2, { ...next, cells: [...a.cells, ...next.cells].sort((x, y) => x.x0 - y.x0) });
+    }
   }
   // codes no heading names ("Код ТН ВЭД" a photo reads as "Код TH Bon"): a column of goods codes, one on each goods row,
   // set one under another, is the codes' column

@@ -170,7 +170,8 @@ export function docFields(type: DocType): Row[] {
   // (a packing list's totals, which stand for its lines' where it gives them only in total: entry-rules.ts totalsOnly, RD-09;
   // typed by its sender, the reader's totals being the lines' sum)
   if (type === "PL") add(num("packages", ui(ENTRY_UI.packagesInTotal), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightInTotal), { read: undefined }), num("netKg", ui(ENTRY_UI.netWeightInTotal), { read: undefined }));
-  if (type === "WEIGHT") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
+  // (an invoice that gives its packages and weights only in total, a Turkish exporter's: read and kept as a weight certificate's are, A7-05)
+  if (type === "WEIGHT" || type === "INV") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
   if (type === "INV") add(
     text("creditRef", ui(ENTRY_UI.letterOfCreditNumberAs), { ltr: true, show: (c) => c.s?.payment === "lc" }),
     // (made out to the importer, the declarant, a party to the deal, ТК ЕАЭС ст. 83 п. 1 пп. 1, whatever the payment; under
