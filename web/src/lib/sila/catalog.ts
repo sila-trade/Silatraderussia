@@ -8,6 +8,7 @@ import type { Tone } from "../labels";
 import { partyPapers, roleOf } from "./parties";
 import { goodsRules } from "./regulation/checklist";
 import { FTA_PROOF } from "./regulation/fta";
+import { EMBARGO } from "./regulation/lists";
 import type { Trigger } from "./regulation/trigger";
 import { modeTerms, SEA_LEG_BILL } from "./mode-words";
 import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
@@ -712,6 +713,13 @@ export const RULES: Rule[] = [
     source: b("Government Decree No. 2240 of 7 December 2022, point 1.2, paras 5 and 6", "Постановление Правительства РФ от 07.12.2022 № 2240, п. 1.2, абз. 5, 6"),
     note: b("Beside the agreement's or the form A certificate: on goods the list of Russia's own duty rates holds, the agreement's or the preference's rate applies on both together",
       "Вместе с сертификатом по соглашению или формы «А»: на товары из перечня ставок ПП РФ № 2240 ставка по соглашению или преференции применяется при подтверждении происхождения обоими документами") },
+  // goods on the list of Government Decree No. 778 (the ban on goods of the states it names, which depends on the origin alone):
+  // customs asks to confirm the origin where it doubts it, and the release waits for it, so the certificate comes before
+  // shipping whatever the origin; the declaration of origin on the invoice stands for it only where customs doesn't ask (В-07)
+  { id: "O-COO-778", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { union: false, trigger: { all: [{ hs: EMBARGO }, { not: { country: UNION_MEMBERS } }] } }, active: true,
+    source: b("Government Decree No. 778 of 7 August 2014; EAEU Customs Code, Art. 29(3): customs may ask the documents confirming the origin", "Постановление Правительства РФ от 07.08.2014 № 778; ТК ЕАЭС, ст. 29 п. 3: таможенный орган вправе потребовать документы, подтверждающие происхождение товаров"),
+    note: b("These goods are on the list of goods barred from the states the decree names, by their origin alone. Customs asks for proof of the origin where it has signs of doubt, and the release is held up without it: the certificate of origin, issued in the country of origin, comes before shipping",
+      "Эти товары включены в перечень товаров, запрещенных к ввозу из стран, названных в постановлении, только по стране происхождения. При признаках сомнения таможня требует подтверждение происхождения, и без него выпуск задерживается: сертификат о происхождении товара, выданный в стране происхождения, нужен до отгрузки") },
   // the tariff preference on goods of a developing or least developed country that the Commission's list covers
   // (Договор о ЕАЭС ст. 36): its proof is a certificate of origin on form A from the country's authorised body, or for a
   // consignment of no more than EUR 5,000 the exporter's declaration of origin (Решение Совета ЕЭК № 60, пп. 24, 32)
