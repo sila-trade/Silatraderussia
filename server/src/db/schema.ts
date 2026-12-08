@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { bigint, bigserial, boolean, customType, doublePrecision, index, integer, jsonb, pgSequence, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { bigint, bigserial, boolean, customType, doublePrecision, index, integer, jsonb, numeric, pgSequence, pgTable, primaryKey, serial, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import type { Finance } from "@core/finance";
 import type { AuditEntry, BankSet, BillingEntry, Brief, Doc, Mail, Mandate, Measure, Message, Notice, Org, Paper, Person, PostConfig, RegChange, Request, Review, Rule, Shipment, Verification } from "@core/types";
 
 // The database (docs/architecture/ARCHITECTURE.md §4). Objects the rules use are rows with their key, the object as
@@ -133,13 +134,17 @@ export const billingLedger = pgTable("billing_ledger", {
   ...aggregate<BillingEntry>(),
   org: text("org").notNull(),
   kind: text("kind").notNull(),
-  rub: integer("rub").notNull(),
+  /** roubles to the kopeck: a payment is credited as the bank's statement shows it */
+  rub: numeric("rub", { precision: 14, scale: 2, mode: "number" }).notNull(),
   at: ts("at").notNull(),
   shipment: text("shipment"),
   invoice: text("invoice"),
 }, (t) => [index("billing_ledger_org").on(t.org, t.at),
   // a file is charged once; an invoice is paid once (a race of two commands ends in a conflict, not a second row)
   uniqueIndex("billing_ledger_charge").on(t.shipment).where(sql`kind = 'charge'`), uniqueIndex("billing_ledger_topup").on(t.invoice).where(sql`kind = 'topup'`)]);
+
+/** Sila's fee settings and its details for invoices (core finance.ts): one row, set by Sila's administrator in «Финансы». */
+export const finance = pgTable("finance", { ...aggregate<Finance>() });
 
 export const notices = pgTable("notices", {
   ...aggregate<Notice>(),

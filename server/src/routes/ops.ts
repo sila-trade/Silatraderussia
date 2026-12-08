@@ -11,7 +11,7 @@ import { opsStatus, type Jobs } from "../ops/status";
 import { connectionsView, jobsNow, setSwitch } from "../ops/connections";
 import { CONNECTIONS, switchable } from "../../../web/src/lib/sila/connections";
 import { z } from "zod";
-import { vatInFee } from "../../../web/src/lib/sila/payments";
+import { FINANCE_ID, vatIn, type Finance } from "../../../web/src/lib/sila/finance";
 import { randomUUID } from "node:crypto";
 import { ruOf } from "../../../web/src/lib/i18n";
 import { approveGmail, connectGmail, consentUrl, gmailLink, gmailProposed, pendingConsent, spendConsent, stateOk } from "../mail/gmail";
@@ -81,12 +81,14 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
   // each month's fees by company, with the VAT in them. Payments are recorded by the command recordTopUp.
   route("GET", "/api/admin/billing", async (req) => {
     await admin(req);
-    const open = await pool.query(`select i.id, i.org, i.rub, i.at from billing_ledger i where i.kind = 'invoice'
+    const open = await pool.query(`select i.id, i.org, i.rub::float8 as rub, i.at from billing_ledger i where i.kind = 'invoice'
       and not exists (select 1 from billing_ledger t where t.kind = 'topup' and t.invoice = i.id) order by i.at`);
-    const topups = await pool.query(`select id, org, rub, at, invoice, data->>'order' as "order", at + interval '5 days' as "invoiceDue" from billing_ledger where kind = 'topup' order by at desc limit 500`);
-    const fees = await pool.query<{ month: string; org: string; n: number; rub: number }>(`select to_char(at at time zone 'Europe/Moscow', 'YYYY-MM') as month, org, count(*)::int as n, sum(rub)::int as rub
+    const topups = await pool.query(`select id, org, rub::float8 as rub, at, invoice, data->>'order' as "order", at + interval '5 days' as "invoiceDue" from billing_ledger where kind = 'topup' order by at desc limit 500`);
+    const fees = await pool.query<{ month: string; org: string; n: number; rub: number }>(`select to_char(at at time zone 'Europe/Moscow', 'YYYY-MM') as month, org, count(*)::int as n, sum(rub)::float8 as rub
       from billing_ledger where kind = 'charge' group by 1, 2 order by 1 desc, 2`);
-    return { unpaid: open.rows, topups: topups.rows, fees: fees.rows.map((r) => ({ ...r, vat: Math.round(vatInFee(r.rub) * 100) / 100 })) };
+    // (the VAT at Sila's tax system as its details in «Финансы» state it)
+    const regime = ((await pool.query<{ data: Finance }>("select data from finance where id = $1", [FINANCE_ID])).rows[0]?.data.seller?.vat);
+    return { unpaid: open.rows, topups: topups.rows, fees: fees.rows.map((r) => ({ ...r, vat: vatIn(r.rub, regime) })) };
   });
 
   // how Sila's e-mail goes out: the transport, the account it sends from, where replies go, what is waiting or failing

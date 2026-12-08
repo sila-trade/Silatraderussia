@@ -9,7 +9,7 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 export type MailKind =
   | "request" | "invite_client" | "invite_broker" | "registered" | "appointed" | "appointment_asked" | "appointment_answered" | "new_file" | "order" | "order_change" | "amendment" | "documents_asked" | "reminder"
   | "received" | "released" | "correction" | "ready" | "approve" | "bill_of_lading" | "ebl" | "bank" | "bank_act" | "collection_asked" | "presented" | "paid" | "decision" | "customs_file"
-  | "question" | "answered" | "agency_file" | "message" | "verification" | "account" | "update" | "digest" | "clearance_asked" | "broker_named" | "declined";
+  | "question" | "answered" | "agency_file" | "message" | "verification" | "account" | "update" | "digest" | "clearance_asked" | "broker_named" | "declined" | "balance";
 
 /** `seat`: what someone working in Sila is asked instead, where a link party is asked something else. */
 export type MailTemplate = { ask?: Bi; cta: Bi; seat?: { ask?: Bi; cta: Bi } };
@@ -59,6 +59,8 @@ export const MAIL: Record<MailKind, MailTemplate> = {
   message: { ask: b("Reply in Sila, where the conversation stays with the file.", "Ответьте в Sila, где переписка хранится вместе с досье."), cta: b("Read the message", "Прочитать сообщение") },
   verification: { cta: b("Open Sila", "Открыть Sila") },
   account: { cta: b("Open Sila", "Открыть Sila") },
+  // (an importer's balance topped up from the bank's statement: decision В-41, actions.ts recordTopUp)
+  balance: { cta: b("Open the balance", "Открыть баланс") },
   update: { cta: b("Open the file", "Открыть досье") },
   // a party declined what it was asked on the file (the order, a booking, a bill, a delivery order): the notice says why
   // and who names the next one; nothing was sent to correct (they went as "correction" e-mails, 9 November)

@@ -18,6 +18,9 @@ export const WIZARD_UI = {
   anotherLineOrAgent: b("Another line or agent", "Другая линия или агент"),
   approximateValueIfYouKnow: b("Approximate value, if you know it", "Приблизительная стоимость, если известна"),
   approximateValueAllIfYouKnow: b("Approximate value of the whole shipment, if you know it", "Приблизительная стоимость всей поставки, если известна"),
+  // (with Sila's fee on, the value is asked: the fee is by it, decision В-41)
+  approximateValue: b("Approximate value", "Приблизительная стоимость"),
+  approximateValueAll: b("Approximate value of the whole shipment", "Приблизительная стоимость всей поставки"),
   arrivingAt: b("Arriving at", "Место прибытия"),
   asAgreedWithTheSupplier: b("As agreed with the supplier. You ask the carrier or your forwarder for it when booking.", "Как согласовано с поставщиком. Вы запрашиваете его у перевозчика или экспедитора при бронировании."),
   asOnTheSupplierS: b("As on the supplier's proforma or your contract (Incoterms 2020). They decide who books and pays the transport.", "Как в проформе-инвойсе поставщика или в вашем контракте (Инкотермс 2020). Условия поставки определяют, кто бронирует и оплачивает перевозку."),

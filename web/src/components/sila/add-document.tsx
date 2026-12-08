@@ -2,7 +2,7 @@
 import { useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, FileUp, Sparkles } from "lucide-react";
 import { fmtDate, fmtMoney } from "@/lib/format";
-import { docOn } from "@/lib/sila/catalog";
+import { docOn, pickerAccept } from "@/lib/sila/catalog";
 import { cmpDate, dueOf, isOpen, formParties } from "@/lib/sila/engine";
 import { extrasFor, fileRoleOf, GENERAL, LIBRARY } from "@/lib/sila/library";
 import type { Me } from "@/lib/sila/me";
@@ -145,7 +145,7 @@ export function AddDocument({ s, me, open, onClose, onSubmit, replace, send }: {
                 {!LIVE && <button onClick={() => { setFile(null); setReady(true); }} className={btn.secondary}><Sparkles className="size-4" />{say(ADD_DOC_UI.useAnExampleDocument)}</button>}
                 {uploading === "yes" && <span className="self-center text-[12.5px] text-muted">{say(ADD_DOC_UI.uploading)}</span>}
                 {uploading === "failed" && <span role="alert" className="text-[12.5px] text-bad sm:col-span-2">{trouble}</span>}
-                <input ref={input} type="file" multiple className="hidden" accept={LIVE ? ".pdf,image/*" : ".pdf,image/*,.xml,.json"} onChange={async (e) => {
+                <input ref={input} type="file" multiple className="hidden" accept={LIVE ? pickerAccept(type) : ".pdf,image/*,.xml,.json"} onChange={async (e) => {
                   const fs = Array.from(e.target.files ?? []);
                   e.target.value = "";
                   if (!fs.length) return;

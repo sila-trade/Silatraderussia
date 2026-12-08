@@ -7,14 +7,16 @@ import { issuesOriginals, multimodalTo, postName, CONSIGNMENT_NOTES, customsAt, 
 import { INCOTERM_RULES } from "./incoterms";
 import { addDays, amendmentChanges, amendmentsWaiting, creditVersions, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion, releasedAbroad, viaThird } from "./engine";
 import { listedRowRef, PURPOSE_NAME, regName } from "./conformity-words";
-import { balanceOf, setupFee } from "./payments";
-import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, toRub, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
+import { balanceOf, openingFee } from "./payments";
+import { financeOf, FINANCE_ID, sellerGaps, VAT_REGIMES, type Seller } from "./finance";
+import { SELLER_LABEL } from "./finance-ui";
+import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { FTA_PROOF } from "./regulation/fta";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
 import { inHomeLaw, placeCheck, placeOf, placeOn } from "./places";
 import { entryProblem, fromPrevious } from "./entry-rules";
-import { billingOn, agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
+import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
 import { agencyOf } from "./process";
 import { agencyDecides, agencyDue, agencyScope, agencyWhen, bodyOf, BOOKING, bookingKind, finalFor, forAgency, isRefusal, lawRequires, measuresFor, measureText, outcomeName, outcomesOf, pathName } from "./agency";
 import { citeText, AGENCY_BODIES, authority, bodyShort, DESKS } from "./law";
@@ -34,7 +36,7 @@ import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { canRecordTopUp, canTopUp, canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
+import { canManageFinances, canTopUp, canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
@@ -926,6 +928,9 @@ function tellDeclarant(st: State, s: Shipment, except: string, title: Words, bod
   for (const p of new Set([s.importer, s.broker].filter((x): x is string => !!x && x !== except))) notify(st, wsOf(st, p), p, title, body, fileHref(wsOf(st, p), s.id), mail || act ? { ...(mail ? { mail } : {}), ...(act ? { act } : {}) } : undefined);
 }
 
+/** An amount in roubles as a sentence carries it, in each language's money format. */
+const rubles = (n: number) => ({ money: n, currency: "RUB" });
+
 // ------------------------------------------------------------------ trading company
 
 export type NewShipment = {
@@ -972,6 +977,9 @@ export type NewShipment = {
   autoRelease?: boolean;
   /** the optional documents (their rules' ids) the importer asks for as it opens the file */
   asked?: string[];
+  /** Sila's fee the wizard showed for opening the file, in roubles (decision В-41): the file opens only at the fee shown,
+   * so one changed since (the day's rate moved) is shown again first */
+  fee?: number;
   /**
    * the customs clearance left to another party, which names the brokerage: the importer's forwarder or the shipping
    * line (on Sila, or named by its e-mail), or the supplier under D terms (Shipment.clearance)
@@ -1166,12 +1174,14 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // Sila's fee, once, from the importer's balance, by the value stated at the rate of the day: a file the balance doesn't
   // cover isn't opened (the draft stays with the importer), and nothing after this changes or returns the fee (decision В-41)
   let fee: Shipment["fee"];
-  if (billingOn()) {
-    need(!!d.value && d.value > 0, "value_needed", "State the goods' approximate value: Sila's fee for opening the file depends on it", "Укажите ориентировочную стоимость товаров: от нее зависит плата Sila за открытие досье");
-    const valueRub = toRub(d.value!, d.currency);
-    need(Number.isFinite(valueRub) && valueRub > 0, "no_rate", "The Bank of Russia's rate for this currency isn't available: the fee can't be worked out", "Курс Банка России для этой валюты недоступен: плату рассчитать нельзя");
-    fee = { rub: setupFee(valueRub), valueRub, rate: valueRub / d.value!, at: now() };
-    need(balanceOf(st, importer) >= fee.rub, "no_balance", `Top up the balance: the fee for opening a file is ${fee.rub} ₽ (VAT 22 % included)`, `Пополните баланс: плата за открытие досье — ${fee.rub} ₽ (с НДС 22 %)`);
+  const due = openingFee(st, importer, d.value, d.currency);
+  if (due) {
+    need(!("missing" in due && due.missing === "value"), "value_needed", "State the goods' approximate value: Sila's fee for opening the file depends on it", "Укажите ориентировочную стоимость товаров: от нее зависит плата Sila за открытие досье");
+    need(!("missing" in due), "no_rate", "The Bank of Russia's rate for this currency isn't available: the fee can't be worked out", "Курс Банка России для этой валюты недоступен: плату рассчитать нельзя");
+    const changed = renderBi(msg("finance.feeChanged", { fee: rubles(due.rub) })), short = renderBi(msg("finance.noBalance", { fee: rubles(due.rub), balance: rubles(due.balance) }));
+    need(d.fee === undefined || d.fee === due.rub, "fee_changed", changed.en, changed.ru);
+    need(due.covered, "no_balance", short.en, short.ru);
+    fee = { rub: due.rub, valueRub: due.valueRub, rate: due.rate, at: now() };
   }
   // the server numbers files from a sequence; the demo counts its own
   id = fileRef() ?? "";
@@ -6410,27 +6420,92 @@ export function setOwnEmail(st: State, a: Actor, email: string) {
 
 /**
  * The importer asks for an invoice to top up its balance with Sila (a bank transfer; decision В-41): a whole number of
- * roubles. The invoice is the journal's `invoice` line; Sila records the payment against it (recordTopUp).
+ * roubles. The invoice is the journal's `invoice` line, with Sila's details as it carries them (an invoice issued doesn't
+ * change when they do); none is issued until Sila's administrator has filled them in. Sila records the payment against
+ * it (recordTopUp).
  */
 export function requestInvoice(st: State, a: Actor, rub: number) {
   need(canTopUp(st, a), "not_now", "Your company's administrator tops up the balance", "Баланс пополняет администратор компании");
+  const seller = financeOf(st)?.seller;
+  need(seller && !sellerGaps(seller).length, "no_details", "Sila isn't issuing invoices yet: its details are being filled in", "Sila пока не выставляет счета: реквизиты заполняются");
   need(Number.isInteger(rub) && rub >= 1 && rub <= 10_000_000, "bad_amount", "Give a whole number of roubles, from 1 to 10 000 000", "Укажите целое число рублей — от 1 до 10 000 000");
   const id = uid("INV");
-  (st.billing ??= []).push({ id, org: a.org, kind: "invoice", rub, at: now(), by: a.person });
+  (st.billing ??= []).push({ id, org: a.org, kind: "invoice", rub, at: now(), by: a.person, seller: { ...seller } });
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.requestInvoice.1", { invoice: { code: id }, rub: { code: `${rub}` } })));
   return id;
 }
 
-/** Sila's administrator records an invoice paid, from the bank's statement (its payment order's number): the top-up, once. */
-export function recordTopUp(st: State, a: Actor, invoice: string, order: string) {
-  need(canRecordTopUp(st, a), "not_now", "Sila's administrator records a payment", "Оплату отмечает администратор Sila");
+/** A payment as the bank's statement shows it: its payment order's number, the day it was paid, the amount (to the kopeck)
+ * and, for a top-up, the payer's ИНН. */
+export type TopUpPayment = { order: string; paidOn: string; rub: number; payerInn?: string };
+/** An amount in roubles to the kopeck, more than nothing and at most ten million. */
+const kopecks = (rub: number) => Number.isFinite(rub) && rub > 0 && rub <= 10_000_000 && Math.abs(Math.round(rub * 100) - rub * 100) < 1e-6;
+/** A payment's day: a date, not after today in Moscow. */
+const paidDay = (d: string) => /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(d)) && d <= homeDay(now());
+
+/**
+ * Sila's administrator records an invoice paid, from the bank's statement: the balance is topped up by the amount the
+ * statement shows (an importer paying more or less than invoiced gets what it paid), once per invoice, and the company
+ * hears it by e-mail. A payer other than the company may pay for it (ГК РФ ст. 313): the window says so; it isn't refused.
+ */
+export function recordTopUp(st: State, a: Actor, invoice: string, pay: TopUpPayment) {
+  need(canManageFinances(st, a), "not_now", "Sila's administrator records a payment", "Оплату отмечает администратор Sila");
   const inv = (st.billing ?? []).find((e) => e.id === invoice && e.kind === "invoice");
   if (!inv) throw new Missing(invoice);
   need(!(st.billing ?? []).some((e) => e.kind === "topup" && e.invoice === invoice), "already_paid", "That invoice is already recorded as paid", "Этот счет уже отмечен как оплаченный");
-  const o = order.trim();
+  const o = pay.order.trim(), inn = pay.payerInn?.trim();
   need(!!o, "order_needed", "Give the number of the payment order from the bank's statement", "Укажите номер платежного поручения из выписки банка");
-  st.billing!.push({ id: uid("BL"), org: inv.org, kind: "topup", rub: inv.rub, at: now(), by: a.person, invoice, order: o });
-  audit(st, a, "admin", renderBi(msg("audit.recordTopUp.1", { invoice: { code: invoice }, rub: { code: `${inv.rub}` }, order: { code: o } })));
+  need(kopecks(pay.rub), "bad_amount", "Give the amount from the statement, in roubles and kopecks", "Укажите сумму из выписки в рублях и копейках");
+  need(paidDay(pay.paidOn), "bad_day", "Give the day of the payment from the statement, not after today", "Укажите дату платежа из выписки — не позднее сегодняшней");
+  need(!inn || /^(\d{10}|\d{12})$/.test(inn), "bad_inn", "The payer's ИНН has 10 or 12 digits", "ИНН плательщика — 10 или 12 цифр");
+  const rub = Math.round(pay.rub * 100) / 100;
+  st.billing!.push({ id: uid("BL"), org: inv.org, kind: "topup", rub, at: now(), by: a.person, invoice, order: o, paidOn: pay.paidOn, ...(inn ? { payerInn: inn } : {}) });
+  audit(st, a, "admin", renderBi(msg("audit.recordTopUp.1", { invoice: { code: invoice }, rub: { code: `${rub}` }, order: { code: o } })));
+  notify(st, "trade", inv.org, msg("finance.toppedUp", { sum: rubles(rub) }), msg("finance.toppedUpMore", { invoice: { code: invoice }, order: { code: o }, balance: rubles(balanceOf(st, inv.org)) }), "/trade/balance", { mail: "balance" });
+}
+
+/**
+ * Sila's administrator records a refund of what is left on an importer's balance, paid back by transfer on the company's
+ * letter (a company that leaves Sila gets its unused advance back): at most the balance; the journal keeps it.
+ */
+export function recordRefund(st: State, a: Actor, org: string, pay: Omit<TopUpPayment, "payerInn">) {
+  need(canManageFinances(st, a), "not_now", "Sila's administrator records a refund", "Возврат записывает администратор Sila");
+  need(!!st.orgs[org], "not_found", "No such company", "Такой компании нет");
+  const o = pay.order.trim();
+  need(!!o, "order_needed", "Give the number of Sila's payment order for the refund", "Укажите номер платежного поручения Sila на возврат");
+  need(kopecks(pay.rub), "bad_amount", "Give the amount refunded, in roubles and kopecks", "Укажите сумму возврата в рублях и копейках");
+  need(paidDay(pay.paidOn), "bad_day", "Give the day of the transfer, not after today", "Укажите дату перевода — не позднее сегодняшней");
+  const rub = Math.round(pay.rub * 100) / 100;
+  need(rub <= balanceOf(st, org), "over_balance", "A refund can't be more than what is left on the balance", "Возврат не может быть больше остатка на балансе");
+  (st.billing ??= []).push({ id: uid("BL"), org, kind: "refund", rub, at: now(), by: a.person, order: o, paidOn: pay.paidOn });
+  audit(st, a, "admin", renderBi(msg("audit.recordRefund.1", { org: { org }, rub: { code: `${rub}` }, order: { code: o } })));
+}
+
+/** Sila's administrator keeps Sila's details for its invoices: only whole and holding their check digits and keys. */
+export function saveSeller(st: State, a: Actor, seller: Seller) {
+  need(canManageFinances(st, a), "not_now", "Sila's administrator keeps Sila's details", "Реквизиты Sila ведет администратор Sila");
+  const clean = Object.fromEntries(Object.entries(seller).map(([k, v]) => [k, typeof v === "string" ? v.trim() : v]).filter(([, v]) => v !== "" && v !== undefined)) as Seller;
+  const gaps = sellerGaps(clean);
+  const why = renderBi(msg("finance.missing", { fields: { list: gaps.map((g) => ({ text: SELLER_LABEL[g] })), join: "bare" } }));
+  need(!gaps.length, "details_incomplete", why.en, why.ru);
+  need(VAT_REGIMES.includes(clean.vat), "bad_vat", "Choose Sila's tax system", "Выберите систему налогообложения Sila");
+  const fin = financeOf(st) ?? { on: false };
+  (st.finance ??= {})[FINANCE_ID] = { ...fin, seller: clean };
+  audit(st, a, "admin", renderBi(msg("audit.saveSeller.1", { name: { code: clean.name }, inn: { code: clean.inn } })));
+}
+
+/**
+ * Sila's administrator switches the fee for opening a file on or off (decision В-41: from launch, the owner, 8
+ * December). On only with Sila's details whole, so every importer can top up; files opened before don't pay, and
+ * switching it off keeps the balances, the invoices and the journal.
+ */
+export function setBilling(st: State, a: Actor, on: boolean) {
+  need(canManageFinances(st, a), "not_now", "Sila's administrator switches the fee", "Плату включает администратор Sila");
+  const fin = financeOf(st) ?? { on: false };
+  if (fin.on === on) return;
+  need(!on || (fin.seller && !sellerGaps(fin.seller).length), "no_details", "Fill in Sila's details first: invoices are issued with them", "Сначала заполните реквизиты Sila: по ним выставляются счета");
+  (st.finance ??= {})[FINANCE_ID] = { ...fin, on, at: now(), by: a.person };
+  audit(st, a, "admin", renderBi(msg(on ? "audit.setBilling.on" : "audit.setBilling.off")));
 }
 
 /** A supplier who answered a request link finishes the pre-filled sign-up; Sila admin then verifies the company. */
@@ -9059,7 +9134,7 @@ const RAW = {
   chooseValuationMethod, openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
   answerBl, issueBl, endorseEbl, transferEbl, nameSellerBank, askAmendment, endBlAmendment, addDocument, reuseContract, confirmCodes, requestItems, updateDates, addInvoice, dropInvoice,
   cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, recordEarlyRelease, takeTripDoc, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
-  requestInvoice, recordTopUp, papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
+  requestInvoice, recordTopUp, recordRefund, saveSeller, setBilling, papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
   prepareDeclaration, approveDeclaration, recordFiled, recordFilingUndone, recordAfterFiling,
   makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,
   markReviewed, undoReview, askQuestion, askDocuments, passOn, askOptional, viewAgencyFile, markAgencyChecked, planAgency,

@@ -180,6 +180,8 @@ export const TYPED = {
     currency, incoterm: text(80), termsCode: locode.optional(), invoice: text(80).optional(), lines: z.array(line).max(500).optional(), codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(),
     value: money.optional(), share: z.boolean(), transportRef: text(80).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), telex: z.boolean().optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), freeZone: z.boolean().optional(), credit: id.optional(), financing: z.enum(FINANCING).optional(), importer: id.optional(),
     awaitingBroker: id.optional(), autoRelease: z.boolean().optional(), asked: z.array(id).max(20).optional(),
+    // (Sila's fee the wizard showed: the file opens only at it)
+    fee: z.number().int().min(0).max(1_000_000).optional(),
     // further suppliers in the same shipment, each with its goods' lines in the ТН ВЭД
     others: z.array(z.object({ exporter: id, codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200), origin: country.optional(), incoterm: text(M.incoterm).optional(), currency: currency.optional() }).strict()).max(MAX_OTHER_SUPPLIERS).optional(),
     // the customs clearance left to the importer's forwarder, the shipping line (on Sila or by its e-mail) or the supplier
@@ -248,7 +250,7 @@ export const TYPED = {
     dates: z.object({ etd: iso, eta: iso.optional() }).strict().optional(), agent: z.union([id, newParty]).optional(),
     containers: text(500).optional(),
     originals: z.object({ issued: z.number().int().min(1).max(9).optional() }).strict().optional(),
-  }).strict().optional(), stated), (a, actor) => {
+  }).strict().optional(), stated), (a) => {
     const ag = (a[4] as { agent?: unknown } | undefined)?.agent;
     return { files: [a[0] as string], orgs: typeof ag === "string" ? [ag] : [], partyEmails: partyEmail(ag, "carrier") };
   }, { link: true }),
@@ -585,7 +587,15 @@ export const TYPED = {
   }).strict()), () => ({ orgs: [OPERATOR] }), { system: true }),
   // Sila's fee: the importer's administrator asks for an invoice (a bank transfer); Sila's administrator records it paid from the statement
   requestInvoice: spec(t(z.number().int().min(1).max(10_000_000)), (_a, actor) => ({ billingOf: [actor.org] }), { ws: ["trade"] }),
-  recordTopUp: spec(t(id, text(80)), (a) => ({ invoices: [a[0] as string] }), { ws: ["admin"] }),
+  recordTopUp: spec(t(id, z.object({ order: text(80), paidOn: iso, rub: z.number().finite().positive().max(10_000_000), payerInn: z.string().regex(/^\d{10}(\d{2})?$/).optional() }).strict()),
+    (a) => ({ invoices: [a[0] as string] }), { ws: ["admin"] }),
+  // ... and records a refund of an importer's balance, keeps Sila's details for invoices, and switches the fee («Финансы»)
+  recordRefund: spec(t(id, z.object({ order: text(80), paidOn: iso, rub: z.number().finite().positive().max(10_000_000) }).strict()), (a) => ({ billingOf: [a[0] as string], orgs: [a[0] as string] }), { ws: ["admin"] }),
+  saveSeller: spec(t(z.object({
+    name: text(300), inn: text(12), kpp: text(9), ogrn: text(15), address: text(500), bik: text(9), bank: text(300), account: text(20), corrAccount: text(20),
+    head: text(200), accountant: text(200).optional(), vat: z.enum(["osn22", "usn5", "usn7", "none"]),
+  }).strict()), () => ({}), { ws: ["admin"] }),
+  setBilling: spec(t(z.boolean()), () => ({}), { ws: ["admin"] }),
   decideRegChange: spec(t(id, z.enum(["no_change", "rules_changed"]), z.string().trim().min(1).max(2000), z.array(id).max(200).optional()), (a) => ({ regChanges: [a[0] as string] }), { ws: ["admin"] }),
   // a body's ban from its circular, recorded by Sila's reviewer: every open file reads it, so every one is loaded
   publishBan: spec(t(z.object({

@@ -4,6 +4,7 @@ import type { CircularReading } from "./regulation/circular";
 import type { ExciseChoice } from "./regulation/excise";
 import type { Bi } from "../i18n";
 import type { MailKind } from "./mail";
+import type { Finance, Seller } from "./finance";
 
 // The Sila data model (research/07_PLATFORM.md). One shipment file per import; documents are submitted into
 // its checklist through Sila; customs reads shared files; Sila admin keeps the rules and verifies parties.
@@ -1518,7 +1519,16 @@ export type AuditEntry = { id?: string; at: string; who: Bi; what: Bi; ws: Ws; o
  * an `invoice` the importer asked for (a bank transfer to pay it), a `topup` Sila recorded as paid against it (its
  * payment order in `order`), a `charge` for opening a file. The balance is the top-ups less the charges.
  */
-export type BillingEntry = { id: string; org: string; kind: "invoice" | "topup" | "charge"; rub: number; at: string; by: string; invoice?: string; shipment?: string; order?: string };
+/**
+ * A line of an importer's journal with Sila (decision В-41, finance.ts): an invoice it asked for (with Sila's details as
+ * the invoice carries them, so an invoice issued doesn't change when they do), a top-up recorded from the bank's statement
+ * against an invoice (the payment order, its day, the payer's ИНН), a fee charged for opening a file, or a refund of
+ * the balance paid back. `rub`: the roubles, to the kopeck.
+ */
+export type BillingEntry = {
+  id: string; org: string; kind: "invoice" | "topup" | "charge" | "refund"; rub: number; at: string; by: string;
+  invoice?: string; shipment?: string; order?: string; paidOn?: string; payerInn?: string; seller?: Seller;
+};
 export type State = {
   v: number;
   /** the demo: the build fingerprint of what its data was seeded from (next.config.ts); a browser holding another reseeds */
@@ -1541,6 +1551,8 @@ export type State = {
   audit: AuditEntry[];
   /** each importer's journal of Sila's fee: invoices it asked for, payments recorded against them, and the fees charged (billing.ts) */
   billing?: BillingEntry[];
+  /** Sila's fee settings and its details for invoices, set in «Финансы» (finance.ts; one record, FINANCE_ID) */
+  finance?: Record<string, Finance>;
   /** the agencies' precautionary measures on products, by country or company */
   measures?: Measure[];
   /** UN Comtrade's benchmarks for the products and origins on the files in view, by `hs6-CC` (the real product) */

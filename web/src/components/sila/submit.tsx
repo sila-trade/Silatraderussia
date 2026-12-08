@@ -4,7 +4,7 @@ import { FileUp, LoaderCircle, ScanText, Sparkles } from "lucide-react";
 import { fmtMoney, fmtNum, homeDayOf } from "@/lib/format";
 import { madeUpSailing, readDocument } from "@/lib/sila/engine";
 import { agentAsk, departureDateAsk, modeTerms } from "@/lib/sila/mode-words";
-import { billForm, DOC, DOC_GROUPS, givesSailing, issuesOriginals } from "@/lib/sila/catalog";
+import { billForm, DOC, DOC_GROUPS, givesSailing, issuesOriginals, pickerAccept, takesSheet } from "@/lib/sila/catalog";
 import { useSplitParts } from "./split-tray";
 import type { Me } from "@/lib/sila/me";
 import { shareAsk, signedAct, runSigned } from "@/lib/sila/store";
@@ -164,9 +164,9 @@ export function SubmitModal({ s, itemKey, me, onClose, via = "member" }: { s: Sh
               <button onClick={() => input.current?.click()} className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-line-strong bg-surface-solid/60 px-6 py-8 text-center hover:border-sea-400">
                 <FileUp className="size-7 text-sea-500" strokeWidth={1.5} />
                 <span className="text-[13.5px] font-semibold">{say(SUBMIT_UI.chooseTheFile)}</span>
-                <span className="text-[12px] text-muted">{say(isRequested(it) ? SUBMIT_UI.aPdfOrPhotosAsked : SUBMIT_UI.aPdfOrPhotosOf)}</span>
+                <span className="text-[12px] text-muted">{say(takesSheet(it.type) ? (isRequested(it) ? SUBMIT_UI.aPdfPhotosOrSheetAsked : SUBMIT_UI.aPdfPhotosOrSheetOf) : isRequested(it) ? SUBMIT_UI.aPdfOrPhotosAsked : SUBMIT_UI.aPdfOrPhotosOf)}</span>
               </button>
-              <input ref={input} type="file" multiple className="hidden" accept=".pdf,image/*" onChange={async (e) => {
+              <input ref={input} type="file" multiple className="hidden" accept={pickerAccept(it.type)} onChange={async (e) => {
                 const fs = Array.from(e.target.files ?? []);
                 e.target.value = "";
                 if (!fs.length) return;

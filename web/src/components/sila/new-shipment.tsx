@@ -29,6 +29,10 @@ import { HOME } from "@/lib/sila/home";
 import { packingAskedWords } from "@/lib/sila/doc-words";
 import { supplierClearsWords } from "@/lib/sila/file-words";
 import { WIZARD_UI } from "@/lib/sila/wizard-ui";
+import { FINANCE_UI } from "@/lib/sila/finance-ui";
+import { msg, renderBi } from "@/lib/sila/msg";
+import { canTopUp } from "@/lib/sila/policy";
+import Link from "next/link";
 import { UI, APPOINTMENT } from "@/lib/sila/ui-words";
 import { NewCompanyFields } from "./new-company";
 
@@ -80,7 +84,10 @@ function Wizard() {
 
   const importer = me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { union, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad } = wizardModel(st, importer, f, supQuery);
+  const { union, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery);
+  // Sila's fee for opening the file, while it is on (decision В-41): shown before the file opens, and the opening carries it
+  const due = fee && "rub" in fee ? fee : undefined;
+  const m = (x: Parameters<typeof renderBi>[0]) => say(renderBi(x));
   const at = keys[step];
   // (the parties by name, in the reader's language)
   const setOther = (k: number, x: Partial<Other>) => set({ others: others.map((o, j) => (j === k ? { ...o, ...x } : o)) });
@@ -122,7 +129,7 @@ function Wizard() {
     const id = await createShipment(me.actor, {
       mode: mode!, country, from: leaves || undefined, post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
       // (the rule alone: the place follows from it as the file opens, catalog.ts openingPlace)
-      currency: f.currency, incoterm, codes: f.codes, value: amount || undefined,
+      currency: f.currency, incoterm, codes: f.codes, value: amount || undefined, ...(due ? { fee: due.rub } : {}),
       // with a broker still to accept, the file is shared once they do
       // (a broker invited now: its appointment, signed once it registers, carries the consent)
       // (the clearance left to another party: the importer's own answer, for the broker it names)
@@ -312,7 +319,7 @@ function Wizard() {
                 ))}
                 {others.length < MAX_OTHER_SUPPLIERS && <button onClick={() => set({ others: [...others, { exporter: "", newName: "", newEmail: "", newCountry: "", codes: [] }] })} className={cx(btn.secondary, "px-3 py-1.5")}>{say(ow.add)}</button>}
               </div>
-              <div className="max-w-sm"><label className={label} htmlFor="value">{say(others.length ? WIZARD_UI.approximateValueAllIfYouKnow : WIZARD_UI.approximateValueIfYouKnow)}</label><div className="flex gap-2"><Select value={f.currency} onChange={(e) => set({ currency: e.target.value })} className={cx(field, "w-24")} aria-label={say(WIZARD_UI.currency)}>{currencies().map((c) => <option key={c}>{c}</option>)}</Select><input id="value" value={f.value} onChange={(e) => set({ value: e.target.value })} inputMode="decimal" aria-invalid={valueBad} aria-describedby={valueBad ? "value-bad" : undefined} className={field} /></div>{valueBad && <p id="value-bad" role="alert" className="mt-1 text-[12px] text-bad">{say(wizardWords.valueAboveZero())}</p>}</div>
+              <div className="max-w-sm"><label className={label} htmlFor="value">{say(fee ? (others.length ? WIZARD_UI.approximateValueAll : WIZARD_UI.approximateValue) : others.length ? WIZARD_UI.approximateValueAllIfYouKnow : WIZARD_UI.approximateValueIfYouKnow)}</label><div className="flex gap-2"><Select value={f.currency} onChange={(e) => set({ currency: e.target.value })} className={cx(field, "w-24")} aria-label={say(WIZARD_UI.currency)}>{currencies().map((c) => <option key={c}>{c}</option>)}</Select><input id="value" value={f.value} onChange={(e) => set({ value: e.target.value })} inputMode="decimal" aria-invalid={valueBad} aria-describedby={valueBad ? "value-bad" : undefined} className={field} /></div>{valueBad && <p id="value-bad" role="alert" className="mt-1 text-[12px] text-bad">{say(wizardWords.valueAboveZero())}</p>}</div>
             </div>
           )}
 
@@ -527,6 +534,13 @@ function Wizard() {
           )}
 
           {step === last && <div className="mt-6">
+              {/* Sila's fee: what the file costs to open, from the balance, or what stands before it (SCREENS.html §1) */}
+              {due && (
+                <div className={cx("mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-[13.5px]", due.covered ? "border-line bg-white" : "border-warn/40 bg-warn/5")}>
+                  <p className="min-w-0 flex-1">{m(msg(due.covered ? "finance.feeLine" : canTopUp(st, me.actor) ? "finance.feeShort" : "finance.feeShortAsk", { fee: { money: due.rub, currency: "RUB" }, balance: { money: due.balance, currency: "RUB" } }))}</p>
+                  {!due.covered && canTopUp(st, me.actor) && <Link href="/trade/balance" className={btn.secondary}>{say(FINANCE_UI.topUp)}</Link>}
+                </div>
+              )}
               <div className="rounded-xl bg-ice-100/70 px-4 py-4">
                 <h3 className="text-[14px] font-semibold">{say(WIZARD_UI.whatHappensWhenYouOpen)}</h3>
                 <ul className="mt-2 space-y-1.5 text-[13.5px] text-fg">
@@ -586,7 +600,7 @@ function Wizard() {
             {step > 0 ? <button onClick={() => setStep(step - 1)} className={btn.ghost}><ArrowLeft className="size-4" />{say(WIZARD_UI.back)}</button> : <span />}
             {step < last
               ? <button disabled={!valid[step]} onClick={() => setStep(step + 1)} className={btn.primary}>{say(WIZARD_UI.continue)}<ArrowRight className="size-4" /></button>
-              : <button disabled={!valid.every(Boolean) || busy} onClick={submit} className={btn.primary}><FilePlus2 className="size-4" />{busy ? say(WIZARD_UI.openingTheFile) : say(WIZARD_UI.openTheFileAndAsk)}</button>}
+              : <button disabled={!valid.every(Boolean) || busy || (!!due && !due.covered)} onClick={submit} className={btn.primary}><FilePlus2 className="size-4" />{busy ? say(WIZARD_UI.openingTheFile) : say(WIZARD_UI.openTheFileAndAsk)}</button>}
           </div>
         </Card>
 

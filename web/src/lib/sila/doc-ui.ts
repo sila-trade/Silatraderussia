@@ -192,6 +192,8 @@ export const SUBMIT_UI = {
   fromTheScanYouSplit: b("Or a part of the scan you split", "Или часть разделенного вами скана"),
   aPdfOrPhotosOf: b("A PDF, or photos of its pages. Sila fingerprints it and checks it against the rest of the file.", "PDF или фотографии его страниц. Sila вычисляет цифровой отпечаток документа и сверяет его с остальным досье."),
   aPdfOrPhotosAsked: b("A PDF, or photos of its pages. Sila fingerprints it.", "PDF или фотографии его страниц. Sila вычисляет цифровой отпечаток документа."),
+  aPdfPhotosOrSheetOf: b("A PDF, photos of its pages, or an Excel workbook (.xlsx, .xls). Sila fingerprints it and checks it against the rest of the file.", "PDF, фотографии его страниц или книга Excel (.xlsx, .xls). Sila вычисляет цифровой отпечаток документа и сверяет его с остальным досье."),
+  aPdfPhotosOrSheetAsked: b("A PDF, photos of its pages, or an Excel workbook (.xlsx, .xls). Sila fingerprints it.", "PDF, фотографии его страниц или книга Excel (.xlsx, .xls). Sila вычисляет цифровой отпечаток документа."),
   afterYouSignTheChecks: b("After you sign, the checks run straight away. Everyone on the file sees the result.", "После подписания проверки запускаются сразу. Результат видят все участники досье."),
   afterYouSignAsked: b("After you sign, it goes to the company that asked for it and to any you tick above.", "После подписания он направляется компании, которая его запросила, и тем, кого вы отметите выше."),
   chooseAnotherFile: b("Choose another file", "Выбрать другой файл"),

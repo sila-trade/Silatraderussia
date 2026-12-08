@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { setupFee, vatInFee, customsFee, exciseLine, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeBy, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
+import { FEE_BANDS, setupFee, customsFee, exciseLine, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeBy, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
 import { EXCISE_KINDS } from "@core/regulation/excise";
 
 // The customs payments besides the duty: import VAT at 22 % (НК РФ ст. 164 п. 3, 425-ФЗ) on the value with the duty, and
@@ -118,5 +118,8 @@ describe("Sila's fee for opening a shipment file, by the goods' approximate valu
     expect([1, 200_000, 200_000.01, 450_000, 450_000.01, 1_200_000, 1_200_000.01, 2_700_000, 2_700_000.01, 4_200_000, 4_200_000.01, 5_500_000, 5_500_000.01, 10_000_000, 10_000_000.01, 900_000_000].map(setupFee))
       .toEqual([1_000, 1_000, 1_500, 1_500, 2_500, 2_500, 4_000, 4_000, 6_000, 6_000, 8_000, 8_000, 10_000, 10_000, 15_000, 15_000]);
   });
-  it("holds 22 / 122 of it as VAT", () => { expect(vatInFee(2_500)).toBe(450.82); });
+  it("its bands as «Финансы» lists them: each from the last band's edge, the first from nothing", () => {
+    expect(FEE_BANDS.map(([from, upTo, fee]) => [from, upTo, fee])).toEqual([[0, 200_000, 1_000], [200_000, 450_000, 1_500], [450_000, 1_200_000, 2_500],
+      [1_200_000, 2_700_000, 4_000], [2_700_000, 4_200_000, 6_000], [4_200_000, 5_500_000, 8_000], [5_500_000, 10_000_000, 10_000], [10_000_000, Infinity, 15_000]]);
+  });
 });

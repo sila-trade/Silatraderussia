@@ -6,6 +6,7 @@ import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, lawCondition
 import { buyerCarries } from "./incoterms";
 import { incotermChoices } from "./incoterm-words";
 import { goodsName, tariffLines } from "./tariff";
+import { openingFee } from "./payments";
 import { openingWords, SUPPLIERS_SHOWN, supplierPickWords, wizardWords } from "./goods-words";
 import type { BlKind, ChecklistItem, Financing, Goods, Layer, Mode, Payment, Shipment, State } from "./types";
 import { throughBanks } from "./types";
@@ -251,14 +252,16 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // ("1 000,50" as it is typed in Russia)
   const amount = Number(f.value.replace(/\s/g, "").replace(",", "."));
   const valueBad = !!f.value.trim() && !(amount > 0);
+  // Sila's fee for opening the file, while it is on: by the value, which it then asks for (payments.ts openingFee)
+  const fee = openingFee(st, importer, amount > 0 ? amount : undefined, f.currency);
   const ok: Record<Step, boolean> = {
     supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
-    goods: codesOk && othersOk && !valueBad,
+    goods: codesOk && othersOk && !valueBad && !(fee && "missing" in fee && fee.missing === "value"),
     deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && (mode !== "sea" || !!f.bill),
     transport: (union || !!post) && fwdOk,
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);
-  return { union, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found };
+  return { union, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
 }
 export type WizardModel = ReturnType<typeof wizardModel>;

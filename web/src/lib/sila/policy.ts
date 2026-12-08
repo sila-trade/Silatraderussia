@@ -13,6 +13,7 @@ import { eblReady } from "./kyb";
 import { certsToBank, originalsExpected, originalsOwed } from "./originals";
 import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHolderOf, eblOnFile, eblParties, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
 import { isAdmin, isLicensed } from "./roles";
+import { feeOn } from "./finance";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Person, Shipment, State, Verification } from "./types";
 import { financeable, throughBanks } from "./types";
 import { bankAtWork, bankSpace, CUSTOMS, docsOn, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
@@ -304,8 +305,15 @@ export function canTopUp(st: Pick<State, "orgs" | "people">, a: Actor) {
   const o = st.orgs[a.org], p = st.people[a.person];
   return !!o?.member && o.kind === "trading" && o.profile === "importer" && !!p && p.org === a.org && isAdmin(p);
 }
-/** Sila records a top-up as paid, from the bank's statement: its own administrator. */
-export const canRecordTopUp = (st: Pick<State, "orgs" | "people">, a: Actor) => st.orgs[a.org]?.kind === "operator" && st.people[a.person]?.org === a.org && isAdmin(st.people[a.person]);
+/** Sila's fee and its books (the «Финансы» window): switching the fee, Sila's details, recording payments and refunds.
+ * Sila's own administrator. */
+export const canManageFinances = (st: Pick<State, "orgs" | "people">, a: Actor) => st.orgs[a.org]?.kind === "operator" && st.people[a.person]?.org === a.org && isAdmin(st.people[a.person]);
+/** An importer's balance and invoices with Sila («Баланс и счета»): every one of its people, once the fee is on or its
+ * company has a journal with Sila. */
+export function canSeeBalance(st: Pick<State, "orgs" | "people" | "billing" | "finance">, a: Actor) {
+  const o = st.orgs[a.org], p = st.people[a.person];
+  return !!o?.member && o.kind === "trading" && o.profile === "importer" && !!p && p.org === a.org && (feeOn(st) || (st.billing ?? []).some((e) => e.org === a.org));
+}
 
 /** A company on Sila sets the address it is contacted at: any of its own people. */
 export function canSetContact(st: Pick<State, "orgs" | "people">, a: Actor) {

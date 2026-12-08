@@ -211,6 +211,8 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   st.rules = inReleaseOrder(await rows<State["rules"][number]>(q, "rules", "true", []));
   st.measures = await rows(q, "measures", "true", []);
   for (const r of (await q.query<Row>("select id, data from posts")).rows) st.posts[r.id] = r.data as State["posts"][string];
+  // whether Sila's fee is on and its details for invoices (finance.ts): the wizard's fee line and the balance read them
+  for (const r of (await q.query<Row>("select id, data from finance")).rows) st.finance![r.id] = r.data as NonNullable<State["finance"]>[string];
 
   const admin = v.kind === "seat" && v.ws === "admin";
   // the files: the ones the viewer may read (filesWhere), a screen's up to its page

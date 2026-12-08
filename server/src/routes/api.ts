@@ -15,7 +15,9 @@ import { sandboxOn } from "../auth/sandbox";
 import { awaitsVerification, joinLinkOpen, mustRegister } from "@core/policy";
 import { joinToken } from "../auth/join";
 import { briefsSeen, capsOf, deskPosts, lookupFiles, FILES_PAGE, moreFiles, olderFiles, PAGES_MAX, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
-import type { Brief, Doc, Org, Person, Shipment } from "@core/types";
+import type { BillingEntry, Brief, Doc, Org, Person, Shipment } from "@core/types";
+import { FINANCE_ID, type Finance } from "@core/finance";
+import { invoicePdf } from "../pdf/invoice";
 import { blobStream, keepWithinBudget, readBlob, storeBlob } from "../core/blobs";
 import { pdfThread } from "../pdf/worker";
 import { reportIdOf } from "@core/filing";
@@ -604,6 +606,23 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const brief = seen ? (await pool.query<{ data: Brief }>(`select data from briefs where id = $${seen[1].length + 1} and (${seen[0]})`, [...seen[1], id])).rows[0]?.data : undefined;
     if (!brief) throw new HttpError(404, "not_found");
     return servePdf(reply, brief.pdf.sha256, `${id}.pdf`);
+  });
+
+  // an invoice for a top-up of an importer's balance (decision В-41, pdf/invoice.ts): for the importer's own people and
+  // Sila's administrator, made from Sila's details as the invoice carries them
+  route("GET", "/api/billing/invoices/:id/pdf", async (req, reply) => {
+    const w = await who(pool, config, req);
+    const id = (req.params as { id: string }).id;
+    const v = w.viewer as Viewer;
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || v.kind !== "seat") throw new HttpError(404, "not_found");
+    const inv = (await pool.query<{ data: BillingEntry }>("select data from billing_ledger where id = $1 and kind = 'invoice'", [id])).rows[0]?.data;
+    const silaAdmin = v.ws === "admin" && v.org === OPERATOR;
+    if (!inv || (inv.org !== v.org && !silaAdmin)) throw new HttpError(404, "not_found");
+    const seller = inv.seller ?? (await pool.query<{ data: Finance }>("select data from finance where id = $1", [FINANCE_ID])).rows[0]?.data.seller;
+    const buyer = (await pool.query<{ data: Org }>("select data from orgs where id = $1", [inv.org])).rows[0]?.data;
+    if (!seller || !buyer) throw new HttpError(404, "not_found");
+    const bytes = await invoicePdf(inv, seller, buyer);
+    return reply.header("content-type", "application/pdf").header("content-disposition", `inline; filename="${id}.pdf"`).send(Buffer.from(bytes));
   });
 
   // ---------------------------------------------------------------- reference data

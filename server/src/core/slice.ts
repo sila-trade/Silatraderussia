@@ -120,7 +120,7 @@ export class Slice {
   }
 
   /**
-   * The reference data every command may read: rules, posts, measures, and the public bodies (customs, the agencies,
+   * The reference data every command may read: rules, posts, measures, Sila's fee settings, and the public bodies (customs, the agencies,
    * Sila) with their people, whom a file shared before arrival reaches. Every other company (brokers, banks, carriers,
    * traders) comes in only as a command needs it: on its files, named in its arguments, or found by e-mail or code.
    */
@@ -130,6 +130,8 @@ export class Slice {
     this.st.rules = inReleaseOrder(this.st.rules);
     await this.rows("posts", "true", []);
     await this.rows("measures", "true", []);
+    // (whether Sila's fee is on, and its details for invoices: the opening and the invoice read them)
+    await this.rows("finance", "true", []);
     await this.rows("orgs", "kind in ('customs', 'agency', 'operator')", []);
     await this.rows("people", "org in (select id from orgs where kind in ('customs', 'agency', 'operator'))", []);
   }
@@ -257,6 +259,8 @@ export class Slice {
       const inv = await this.rows("billing", "id = any($1) or invoice = any($1)", [need.invoices]);
       const orgs = [...new Set(inv.map((r) => (r.data as { org: string }).org))];
       for (const org of orgs.sort()) await this.q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`billing:${org}`]);
+      // (the company's whole journal: the balance its e-mail states)
+      if (orgs.length) await this.rows("billing", "org = any($1)", [orgs]);
       await this.orgs(orgs);
     }
     if (need.regChanges?.length) await this.rows("regChanges", "id = any($1)", [need.regChanges]);

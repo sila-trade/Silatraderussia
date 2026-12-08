@@ -385,6 +385,12 @@ export const inviteBroker = (a: Actor, ...args: Args<"inviteBroker">) => command
 export const changeEmail = (a: Actor, ...args: Args<"changeEmail">) => command("changeEmail", a, ...args);
 export const reissueLink = (a: Actor, ...args: Args<"reissueLink">) => command("reissueLink", a, ...args);
 export const setContact = (a: Actor, ...args: Args<"setContact">) => command("setContact", a, ...args);
+// Sila's fee (decision В-41): the importer's invoice for a top-up; Sila's «Финансы»
+export const requestInvoice = (a: Actor, ...args: Args<"requestInvoice">) => command("requestInvoice", a, ...args);
+export const recordTopUp = (a: Actor, ...args: Args<"recordTopUp">) => { command("recordTopUp", a, ...args); };
+export const recordRefund = (a: Actor, ...args: Args<"recordRefund">) => { command("recordRefund", a, ...args); };
+export const saveSeller = (a: Actor, ...args: Args<"saveSeller">) => { command("saveSeller", a, ...args); };
+export const setBilling = (a: Actor, ...args: Args<"setBilling">) => { command("setBilling", a, ...args); };
 export const setCustomsCode = (a: Actor, ...args: Args<"setCustomsCode">) => command("setCustomsCode", a, ...args);
 export const addMember = (a: Actor, ...args: Args<"addMember">) => { command("addMember", a, ...args); };
 export const openJoinLink = (a: Actor, ...args: Args<"openJoinLink">) => command("openJoinLink", a, ...args);

@@ -134,6 +134,6 @@ function touched(ch: Change, orgs: Set<string>, shipments: Set<string>) {
     case "billing_ledger": add(r.org); orgs.add(OPERATOR); break;
     case "briefs": orgs.add(CUSTOMS); orgs.add(OPERATOR); break;
     case "measures": add(r.org); break;
-    case "rules": case "posts": orgs.add("*"); break;
+    case "rules": case "posts": case "finance": orgs.add("*"); break;
   }
 }

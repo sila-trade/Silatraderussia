@@ -61,11 +61,6 @@ export type Env = {
    * under Help. Off until the owner decides to deploy it (27 October); built and tested meanwhile.
    */
   help?: boolean;
-  /**
-   * Sila charges the importer once, when it opens a shipment file (decision В-41, payments.ts setupFee). Off in the
-   * sandbox, the demo and the tests; on in production only by the owner's word (server config BILLING).
-   */
-  billing?: boolean;
 };
 
 /**
@@ -98,7 +93,6 @@ export const agenciesAct = () => !!env.agenciesAct;
 export const agenciesOn = () => !!env.agencies;
 export const afterFilingOn = () => env.afterFiling !== false;
 export const helpOn = () => !!env.help;
-export const billingOn = () => !!env.billing;
 export function resetEnv() { env = DEFAULTS; }
 /** Run with some settings changed, then put them back (the demo's scenario is built with the demo's own). */
 export function withEnv<T>(e: Partial<Env>, fn: () => T): T {

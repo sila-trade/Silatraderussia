@@ -7,6 +7,8 @@ import { EXCISE_KINDS, exciseRule, type ExciseChoice, type ExciseKey, type Excis
 import { onList, RADIO_FEE, RECYCLING_FEE } from "./regulation/lists";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Line, State } from "./types";
+import { balanceMove, feeOn } from "./finance";
+import { toRub } from "./tariff";
 import { VAT_DEVICES, VAT_MEDICINES } from "./regulation/vat-medical";
 import { VAT_REDUCED_WHOLE } from "./regulation/vat-reduced";
 
@@ -108,13 +110,30 @@ export const customsFee = (customsValueRub: number, codes: readonly (string | un
 
 /**
  * Sila's own price (the owner, 8 December 2026; decision В-41): the importer pays once, when it opens a shipment file, by
- * the goods' approximate value it states, in roubles, VAT (22 %) included. The bands are the customs fee's (FEE_SCALE's
+ * the goods' approximate value it states, in roubles, VAT included at Sila's tax system (finance.ts vatIn). The bands are the customs fee's (FEE_SCALE's
  * bounds, one list), so the edge of a band belongs to the lower one. Nothing else in the file is charged for.
  */
 const SETUP_FEE = [1_000, 1_500, 2_500, 4_000, 6_000, 8_000, 10_000, 15_000] as const;
 export const setupFee = (valueRub: number) => SETUP_FEE[FEE_SCALE.findIndex(([upTo]) => valueRub <= upTo)];
-/** An importer's balance with Sila, in roubles: the top-ups recorded less the fees charged (its journal, State.billing). */
+/** The fee's bands as «Финансы» lists them: from (exclusive, but the first), up to (inclusive), the fee. */
+export const FEE_BANDS: readonly [from: number, upTo: number, fee: number][] = FEE_SCALE.map(([upTo], i) => [i ? FEE_SCALE[i - 1][0] : 0, upTo, SETUP_FEE[i]]);
+/** An importer's balance with Sila, in roubles: the top-ups recorded less the fees charged and the refunds paid (its
+ * journal, State.billing; finance.ts balanceMove). */
 export const balanceOf = (st: Pick<State, "billing">, org: string) =>
-  (st.billing ?? []).reduce((sum, e) => (e.org !== org ? sum : e.kind === "topup" ? sum + e.rub : e.kind === "charge" ? sum - e.rub : sum), 0);
-/** The VAT inside a fee Sila charged: 22 / 122 of it, to the kopeck (the invoice and the books show it apart). */
-export const vatInFee = (rub: number) => Math.round((rub * IMPORT_VAT_RATE * 100) / (1 + IMPORT_VAT_RATE)) / 100;
+  Math.round((st.billing ?? []).reduce((sum, e) => (e.org !== org ? sum : sum + balanceMove(e)), 0) * 100) / 100;
+
+/**
+ * Sila's fee for opening a file of the importer's with goods of this approximate value (decision В-41), as the wizard
+ * shows it and the opening takes it: none while the fee is off; else the value in roubles at the Bank of Russia's rate
+ * of the day, its band's fee, the balance and whether it covers the fee; or what is missing to work it out (the value,
+ * or the day's rate for its currency).
+ */
+export function openingFee(st: Pick<State, "billing" | "finance">, importer: string, value: number | undefined, currency: string):
+  undefined | { missing: "value" | "rate" } | { rub: number; valueRub: number; rate: number; balance: number; covered: boolean } {
+  if (!feeOn(st)) return undefined;
+  if (!value || !(value > 0)) return { missing: "value" };
+  const valueRub = toRub(value, currency);
+  if (!Number.isFinite(valueRub) || !(valueRub > 0)) return { missing: "rate" };
+  const rub = setupFee(valueRub), balance = balanceOf(st, importer);
+  return { rub, valueRub, rate: valueRub / value, balance, covered: balance >= rub };
+}

@@ -143,3 +143,20 @@ describe("the filing package's PDF, made by Sila", () => {
     expect((await get("/api/files/SF-26-0412/package", await sessionOf("p-ivanova"))).statusCode).toBe(404);
   });
 });
+
+describe("an invoice for a top-up of an importer's balance (decision В-41)", () => {
+  it("is made from Sila's details as the invoice carries them, for the importer's own people only", async () => {
+    const sila = seat("admin", "sila", "p-grigorieva"), imp = seat("trade", "gorizont", "p-sokolova");
+    await run(sila, "saveSeller", [{ name: "ООО «Сила»", inn: "7701234507", kpp: "770101001", ogrn: "1027700123406", address: "г. Москва, ул. Тверская, д. 1",
+      bik: "044525225", bank: "ПАО Сбербанк", account: "40702810938000012345", corrAccount: "30101810400000000225", head: "Генеральный директор Иванов И. И.", vat: "osn22" }]);
+    const inv = (await run(imp, "requestInvoice", [10_000])).result as string;
+    // (a person who already has a session here gets another)
+    const tokenOf = async (person: string) => { const u = (await pool.query<{ user_id: string | null }>("select user_id from people where id = $1", [person])).rows[0]?.user_id;
+      return u ? (await createSession(pool, u, { mfaDone: true, person })).token : sessionOf(person); };
+    const r = await get(`/api/billing/invoices/${inv}/pdf`, await tokenOf("p-sokolova"));
+    expect([r.statusCode, r.headers["content-type"]]).toEqual([200, "application/pdf"]);
+    const pdf = await PDFDocument.load(r.rawPayload);
+    expect([pdf.getPageCount(), pdf.getTitle()]).toEqual([1, expect.stringContaining(inv)]);
+    expect((await get(`/api/billing/invoices/${inv}/pdf`, await tokenOf("p-slebedev"))).statusCode).toBe(404);
+  });
+});

@@ -171,9 +171,6 @@ const Schema = z.object({
    * on Sila. Its standing as a Russian electronic bill (КТМ РФ ст. 117, ГИС ЭПД), a ledger and other platforms' eBLs come
    * later (docs/architecture/EBL-RUSSIA.md); `off` leaves paper bills and sea waybills only */
   EBL: z.enum(["off", "on"]).default("on"),
-  /** Sila's fee when an importer opens a shipment file (core env.ts billing, decision В-41). Off, and never on in a sandbox;
-   * turned on in production only by the owner's word (docs/build/RELEASES.md records it) */
-  BILLING: z.enum(["off", "on"]).default("off"),
   /** an antivirus daemon (ClamAV's clamd, host:port) every upload is scanned by before it is kept; unset or `off`, PDFs
    * are still refused when they carry active content (lib/scan.ts). Production needs it given, `off` included */
   CLAMAV: z.string().regex(/^([\w.-]+:\d{2,5}|off)$/, "CLAMAV is host:port, or off").optional(),
@@ -266,7 +263,6 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   // government-grade hosting: in production, documents reach the model only through the in-country endpoint
   if (c.READER_PROVIDER === "claude" && c.NODE_ENV === "production" && c.ANTHROPIC_BASE_URL === "https://api.anthropic.com" && !c.READER_ALLOW_ABROAD)
     throw new Error("The reader would send documents outside Russia: set ANTHROPIC_BASE_URL to the in-country gateway (or READER_ALLOW_ABROAD=true on staging)");
-  if (c.BILLING === "on" && c.SANDBOX === "on") throw new Error("BILLING is for the platform where real companies work: not a sandbox");
   if (!c.DCSA_PLATFORM !== !c.DCSA_SIGNING_KEY) throw new Error("eBL interop needs DCSA_PLATFORM and DCSA_SIGNING_KEY together");
   const kc = [c.KEYCLOAK_URL, c.KEYCLOAK_CLIENT_SECRET, c.KEYCLOAK_ADMIN_CLIENT_SECRET].filter((x) => x !== undefined).length;
   if (kc !== 0 && kc !== 3) throw new Error("Sign-in needs KEYCLOAK_URL, KEYCLOAK_CLIENT_SECRET and KEYCLOAK_ADMIN_CLIENT_SECRET together");

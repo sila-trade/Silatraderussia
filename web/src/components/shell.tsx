@@ -10,8 +10,11 @@ import {
   Activity,
   Archive, ArrowLeft, ArrowLeftRight, BarChart3, Bell, BookOpen, Building2, Check, ChevronDown, FilePlus2, Files, FolderOpen, House,
   Eye, Inbox, Landmark, LayoutDashboard, LifeBuoy, Lightbulb, ListChecks, LogOut, type LucideIcon, Menu, MessageSquareText, MessagesSquare, Package, Radar, RotateCcw, ScanSearch, ShieldBan, ShieldCheck,
-  SlidersHorizontal, UserCog, Users, UsersRound, X,
+  SlidersHorizontal, UserCog, Users, UsersRound, Wallet, X,
 } from "lucide-react";
+import { unpaidInvoices } from "@/lib/sila/finance";
+import { FINANCE_UI } from "@/lib/sila/finance-ui";
+import { canManageFinances, canSeeBalance } from "@/lib/sila/policy";
 import { chooseWorkspace, enterAs, logout, PERSONAS, useSession } from "@/lib/auth";
 import { LIVE, SHOWING } from "@/lib/mode";
 import { currentMe, subscribeMe } from "@/lib/live/session";
@@ -73,6 +76,8 @@ const NAV: Record<Ws, Group[]> = {
     ] },
     { title: SHELL_NAV_UI.organisation, items: [
       { href: "/trade/partners", label: (me) => partnersName(me.org), icon: Users, show: (me) => me.org.kind !== "bank" },
+      // the importer's balance with Sila and its invoices, once the fee is on (decision В-41)
+      { href: "/trade/balance", label: FINANCE_UI.balanceAndInvoices, icon: Wallet, show: (me) => canSeeBalance(me.st, me.actor) },
       { href: "/trade/settings", label: SHELL_NAV_UI.companyAndTeam, icon: Building2 },
     ] },
   ],
@@ -137,6 +142,8 @@ const NAV: Record<Ws, Group[]> = {
       { href: "/admin/reviews", label: SHELL_NAV_UI.autofill, icon: ListChecks },
       // customs and the agencies as their officers see Sila, read-only (live/preview.ts)
       ...(LIVE ? [{ href: "/admin/desks", label: agenciesOn() ? SHELL_NAV_UI.customsAndAgencies : SHELL_NAV_UI.customsDesks, icon: Landmark }] : []),
+      // Sila's fee: switching it on, its details for invoices, payments to record (decision В-41)
+      { href: "/admin/finances", label: FINANCE_UI.finances, icon: Wallet, show: (me) => canManageFinances(me.st, me.actor), count: (me) => unpaidInvoices(me.st).length },
       { href: "/admin/audit", label: SHELL_NAV_UI.auditLog, icon: Archive },
       // live, only a sandbox starts over (by clearing its files)
       { href: "/admin/reset", label: SHELL_NAV_UI.startOver, icon: RotateCcw, show: () => !LIVE || inSandbox() },
