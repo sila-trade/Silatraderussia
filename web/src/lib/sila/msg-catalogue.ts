@@ -3549,6 +3549,7 @@ export const MESSAGES = {
     ru: "Банк России: курсы {n, plural, one {# валюты} few {# валют} many {# валют} other {# валюты}} на {day}; загружены {ago}",
     p: { n: "n", day: "date", ago: "msg" } },
   "ops.fx.never": { en: "Never fetched: no duty estimates or value comparisons until it is", ru: "Курсы ни разу не загружены: до загрузки нет расчета пошлин и сравнения стоимости" },
+  "ops.reg.awayCount": { en: "Not read from abroad: {n, plural, one {# government source} other {# government sources}}", ru: "Не читаются из-за рубежа: {n, plural, one {# государственный источник} few {# государственных источника} many {# государственных источников} other {# государственных источника}}", p: { n: "n" } },
   "ops.reg.away": { en: "{source} ({publisher}): answers only from Russia; read once Sila runs there", ru: "{source} ({publisher}): доступен только из России; будет читаться, когда Sila будет размещена в России", p: { source: "text", publisher: "text" } },
   "ops.reg.read": { en: "{source} ({publisher}): read {ago}", ru: "{source} ({publisher}): прочитано {ago}", p: { source: "text", publisher: "text", ago: "msg" } },
   "ops.reg.failed": { en: "last read failed: {error}", ru: "последнее чтение не удалось: {error}", p: { error: "code" } },
