@@ -240,7 +240,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, attached: 300, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
-  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, unk: 40, applicant: 200, regs: 400, establishment: 60, establishments: 600, transshipAt: 120, shutOutBill: 60,
+  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, unk: 40, procedure: 40, applicant: 200, regs: 400, establishment: 60, establishments: 600, transshipAt: 120, shutOutBill: 60,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -267,8 +267,9 @@ export const DOC_TYPES = [
   "CR", "SIG", "MANDATE", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
   "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "DO1", "VEHDOC", "TIRAPPR",
-  // the tax authority's, for goods of the Union from another member state
-  "TAXAPP",
+  // the tax authority's and customs', for goods of the Union from another member state: the заявление о ввозе, the statistical
+  // form of mutual trade (ПП РФ № 891), and the declaration of the member state that released the goods (foreign goods)
+  "TAXAPP", "STATFORM", "RELDECL",
   // the purpose the goods are imported for, where the law lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6, 7)
   "DECLNOTICE", "PURPBASIS",
   // general
@@ -499,6 +500,8 @@ export type Doc = {
   /** a consignment note that stands as the transit declaration to a station inland (ТК ЕАЭС ст. 105): the registration
    * number customs gave it, never the note's own number (DT-12) */
   transitNo?: string;
+  /** the declaration of the country that released the goods: its customs procedure, as the ДТ states it (the code, «40» for release for domestic consumption) */
+  procedure?: string;
   /** a contract's unique number, the one its authorised bank gave it on registering it (Инструкция Банка России № 181-И):
    * box 44 carries it with the contract (QA WL-11) */
   unk?: string;
@@ -519,6 +522,8 @@ export type Doc = {
   polCode?: string;
   podCode?: string;
   legalised?: boolean;
+  /** a certificate of origin: whether it carries the mark «ВЫДАН ВПОСЛЕДСТВИИ» (issued after the goods were shipped); not stated, none said */
+  retro?: "yes" | "no";
   /**
    * What an invoice's sender ticked, from 30 October to 1 November 2026, about its exporter certifying the origin. No
    * longer asked or read: an invoice states the origin when each line gives one, and its sender's signature certifies
@@ -939,7 +944,9 @@ export type Shipment = {
   /** where the goods leave from: the place once known (the importer may not know it when it opens the file; the
    * transport document's port of loading fills it in) */
   /** `freeZone`: the goods leave from a free zone in the `from` country, never entered there (EAEU customs union: imports from outside) */
-  origin: { country: string; place?: Bi; from?: string; locode?: string; freeZone?: true };
+  origin: { country: string; place?: Bi; from?: string; locode?: string; freeZone?: true;
+    /** the declaration of the member state they leave from, as read, shows they weren't released there for domestic consumption (a customs warehouse, transit): imported as any foreign goods (engine.ts withinUnion) */
+    unreleased?: true };
   /** (in a party's view of the file only, view.ts releasedTo) the file's steps in the order the whole file has them,
    * worked out from everything on it: every party reads its steps in that one order, whatever it is not shown */
   stepOrder?: string[];
@@ -1408,7 +1415,11 @@ export type Rule = {
     /** only while an invoice on the file doesn't state the goods' origin with its exporter's certification */
     invoiceUncertified?: true;
     /** goods of the Union from another member state (true), or any others (false); absent, either (engine.ts withinUnion) */
-    union?: boolean };
+    union?: boolean;
+    /** goods made outside the Union that leave a member state, not a free zone (true): the ones that must be released there for domestic consumption first (engine.ts toRelease) */
+    toRelease?: true;
+    /** goods of the Union that reach Russia only through a country outside it (true; engine.ts viaThird) */
+    viaThird?: true };
   /** the requirements (regulation/requirements.ts) a goods rule asks the document for */
   law?: string[];
   /** the Russian body (law.ts) that issues a permit or approval the rule asks for */

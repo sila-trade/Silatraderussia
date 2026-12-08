@@ -26,7 +26,9 @@ export type FtaProof = {
   revised: string;
   /** the articles: the rates (the decision on them, or the treaty), the proofs it takes, the certificate's issue, the
    * declaration, their 12 months and direct consignment (where the rules set them), and the residents */
-  cite: { rates: Cite[]; proof: Cite[]; issued: Cite[]; declaration?: Cite[]; valid?: Cite[]; direct?: Cite[]; residents?: Cite[]; none?: Cite[] };
+  cite: { rates: Cite[]; proof: Cite[]; issued: Cite[]; declaration?: Cite[]; valid?: Cite[]; direct?: Cite[]; residents?: Cite[]; none?: Cite[];
+    /** the certificate issued after the goods were shipped, with the mark «ВЫДАН ВПОСЛЕДСТВИИ», where the rules allow it; none: not asked */
+    retro?: Cite[] };
 };
 
 const vn = (...a: string[]) => cite("eaeu-vn-fta-2015", ...a), ir = (...a: string[]) => cite("eaeu-ir-fta-2023", ...a),
@@ -39,7 +41,7 @@ const vn = (...a: string[]) => cite("eaeu-vn-fta-2015", ...a), ir = (...a: strin
 // Kazakhstan, Kyrgyzstan, Moldova, Tajikistan and Ukraine (the CIS's register; Uzbekistan and Turkmenistan aren't))
 const CIS: Omit<FtaProof, "cite"> & { cite: Omit<FtaProof["cite"], "rates"> } = {
   declaration: { upTo: 5000, currency: "USD" }, revised: "2026-12-06", residents: ["AM", "AZ", "BY", "KZ", "KG", "MD", "TJ", "UA"],
-  cite: { proof: cis("A1-6-1"), issued: cis("A1-6-3"), declaration: cis("A1-6-2"), valid: cis("A1-6-4"), direct: cis("A1-5-1"), residents: cis("A1-5-1") },
+  cite: { proof: cis("A1-6-1"), issued: cis("A1-6-3"), declaration: cis("A1-6-2"), valid: cis("A1-6-4"), direct: cis("A1-5-1"), residents: cis("A1-5-1"), retro: cis("A1-8-1") },
 };
 // (the CIS rules of 1993, in trade with Uzbekistan and Turkmenistan: the certificate on form CT-1 issued by the
 // authorised body of the country of origin (points 10, 11), or for a consignment worth up to USD 5,000 the exporter's
@@ -54,7 +56,7 @@ const noteGe = cite("ru-mid-note-ge-2010");
 
 export const FTA_PROOF: Record<string, FtaProof> = {
   // the certificate on form EAV only (art. 4.16), issued before or at export (4.18); none up to USD 200 (4.17)
-  VN: { revised: "2026-11-29", none: { amount: 200, currency: "USD" }, cite: { rates: cite("eec-board-36-2016", "D1", "D2"), proof: vn("4-16"), issued: vn("4-18"), valid: vn("4-16"), direct: vn("4-9"), none: vn("4-17") } },
+  VN: { revised: "2026-11-29", none: { amount: 200, currency: "USD" }, cite: { rates: cite("eec-board-36-2016", "D1", "D2"), proof: vn("4-16"), issued: vn("4-18"), valid: vn("4-16"), direct: vn("4-9"), none: vn("4-17"), retro: vn("4-18") } },
   // the certificate on form CT-3, or the producer's or exporter's declaration up to EUR 5,000 (art. 6.15, 6.17); none
   // up to EUR 200 (6.16)
   IR: { revised: "2026-11-29", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },
@@ -62,7 +64,7 @@ export const FTA_PROOF: Record<string, FtaProof> = {
   // the paper certificate on form CT-2 (Rules, art. 10, 12), or a declaration up to EUR 5,000 (art. 13); none up to
   // EUR 200 (art. 14)
   RS: { revised: "2026-11-29", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },
-    cite: { rates: cite("eec-board-122-2020", "D1", "D2"), proof: rs("A3-10", "A3-12"), issued: rs("A3-12"), declaration: rs("A3-13"), valid: rs("A3-12", "A3-13"), direct: rs("A3-9"), none: rs("A3-14") } },
+    cite: { rates: cite("eec-board-122-2020", "D1", "D2"), proof: rs("A3-10", "A3-12"), issued: rs("A3-12"), declaration: rs("A3-13"), valid: rs("A3-12", "A3-13"), direct: rs("A3-9"), none: rs("A3-14"), retro: rs("A3-12", "A3-18") } },
   // the paper certificate on form EAM, or the producer's or exporter's declaration up to EUR 5,000 (Rules, art. 17, 19,
   // 21); none up to EUR 200 (art. 18)
   MN: { revised: "2026-11-29", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },

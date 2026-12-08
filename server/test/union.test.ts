@@ -22,8 +22,10 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 // Goods of the Union from another member state (QA CW-06, RC-05): they move to Russia without a customs declaration and
 // without duty (Договор о ЕАЭС ст. 25 п. 1 пп. 5, ст. 28 п. 3), so no broker and no ДТ; the importer files its
 // заявление о ввозе товаров и уплате косвенных налогов with the tax authority and pays the import VAT there, by the 20th
-// of the month after it takes the goods on its books (приложение № 18, пп. 13, 14, 19, 20). Foreign goods shipped from a
-// member state are imported as any foreign goods.
+// of the month after it takes the goods on its books (приложение № 18, пп. 13, 14, 19, 20), and reports the receipt to
+// customs on the statistical form (ПП РФ № 891). Goods made outside the Union and released for domestic consumption in a
+// member state are goods of the Union (ТК ЕАЭС ст. 134): nobody is asked whether they were, the file's data say it, and the
+// ДТ of that country, once read, can show otherwise (В-46). Armenia's goods by road go through Georgia, under transit.
 
 const AT = "2026-10-01T09:00:00.000Z";
 const imp = { org: "gorizont", person: "p-sokolova" };
@@ -58,7 +60,7 @@ describe("goods of the Union from another member state", () => {
     // (no step of the declaration: the tax step, with the contract the tax authority takes with the заявление)
     expect(steps(id)).not.toContain("declaration");
     expect(steps(id)).not.toContain("papers");
-    expect(stepsOf(file(id), Date.parse(AT)).find((x) => x.key === "taxes")?.items.map((i) => i.type).sort()).toEqual(["CONTRACT", "TAXAPP"]);
+    expect(stepsOf(file(id), Date.parse(AT)).find((x) => x.key === "taxes")?.items.map((i) => i.type).sort()).toEqual(["CONTRACT", "STATFORM", "TAXAPP"]);
     // (and nothing asks the importer to choose a broker)
     expect(factsCard(st, file(id), "gorizont", imp).broker).toBeUndefined();
     expect(JSON.stringify(planOf("gorizont", id))).not.toMatch(/broker|customs declaration/i);
@@ -103,12 +105,14 @@ describe("goods of the Union from another member state", () => {
     expect(guide(id).map((x) => x.key)).toContain("taxes");
     expect(guide(id).map((x) => x.key)).not.toContain("papers");
     expect(guide(id).map((x) => x.key)).not.toContain("declaration");
-    expect(guide(id).find((x) => x.key === "taxes")?.items.map((i) => i.type).sort()).toEqual(["CONTRACT", "TAXAPP"]);
+    expect(guide(id).find((x) => x.key === "taxes")?.items.map((i) => i.type).sort()).toEqual(["CONTRACT", "STATFORM", "TAXAPP"]);
     expect(bar().done).toBe(false);
     send(id, "TAXAPP", { number: "1", date: "2026-10-01" });
+    expect(bar().done).toBe(false);
+    send(id, "STATFORM", { number: "2", date: "2026-10-02" });
     expect(bar().done).toBe(true);
     // (foreign goods keep all three)
-    const de = open("DE", "KZ");
+    const de = open("DE", "KZ", { freeZone: true });
     expect(blocks(de).find((b) => b.id === "the declaration")?.shown).toBe(true);
     expect(blocks(de).find((b) => b.id === "customs")?.shown).toBe(true);
     expect(pageOpens(st, file(de), "gorizont", imp).some((b) => b.id === "the customs card")).toBe(true);
@@ -116,36 +120,79 @@ describe("goods of the Union from another member state", () => {
     expect(guide(de).map((x) => x.key)).toEqual(expect.arrayContaining(["papers", "declaration"]));
   });
 
-  it("are done once the заявление is in", () => {
+  it("are done once the заявление and the statistical form are in (A8-04)", () => {
     const id = open("KZ");
     expect(isClosed(file(id))).toBe(false);
     send(id, "TAXAPP", { number: "1", date: "2026-10-01" });
+    expect(isClosed(file(id)), "the statistical form of ПП № 891 is still owed").toBe(false);
+    expect(row(id, "STATFORM")?.owner).toBe("gorizont");
+    send(id, "STATFORM", { number: "2", date: "2026-10-02" });
     expect(isClosed(file(id))).toBe(true);
     // (as every party sees it: the supplier too)
     expect(isClosed(viewFor(st, "ningbo").shipments.find((x) => x.id === id)!)).toBe(true);
   });
 });
 
-describe("foreign goods shipped from a member state", () => {
-  it("are declared as any foreign goods: a broker, a declaration", () => {
+describe("goods of the Union through a country outside it (A8-05)", () => {
+  it("Armenia's by road come through Georgia: they keep the crossing and ask the transit declaration, and are still goods of the Union", () => {
+    const id = open("AM", undefined, { mode: "land", post: "verkhny_lars", incoterm: "DAP Vladikavkaz", codes: ["2208201200"] });
+    expect(file(id).post).toBe("verkhny_lars");
+    expect(file(id).checklist.map((i) => i.type)).toEqual(expect.arrayContaining(["ENTRYDECL", "TAXAPP", "STATFORM"]));
+    expect(file(id).checklist.map((i) => i.type)).not.toContain("MANDATE");
+    expect(row(id, "ENTRYDECL")?.rule).toBe("M-TRANSIT-UNION");
+    // (no crossing named: the file can't open, as any other crossing's)
+    expect(() => open("AM", undefined, { mode: "land", post: undefined, incoterm: "DAP Vladikavkaz" })).toThrow(expect.objectContaining({ code: "no_post" }));
+    // (Kazakhstan's by road touch no third country: no crossing, no transit declaration)
+    expect(file(open("KZ", undefined, { mode: "land", post: "kani_kurgan" })).checklist.map((i) => i.type)).not.toContain("ENTRYDECL");
+  });
+});
+
+describe("goods made outside the Union, shipped from a member state (В-46, A8-06)", () => {
+  const released = (id: string, procedure: string) => send(id, "RELDECL", { number: "50508010/011026/0012345", date: "2026-09-28", issuedIn: "KZ", procedure });
+
+  it("are goods of the Union, with no question asked: the ДТ of the country of dispatch is asked, and the заявление and the statistical form", () => {
     const id = open("DE", "KZ");
-    expect(file(id).checklist.map((i) => i.type)).toContain("MANDATE");
-    expect(row(id, "TAXAPP")).toBeUndefined();
-    expect(steps(id)).toContain("declaration");
+    const types = file(id).checklist.map((i) => i.type);
+    expect(types).not.toContain("MANDATE");
+    expect(types).toEqual(expect.arrayContaining(["TAXAPP", "STATFORM", "RELDECL"]));
+    expect(row(id, "RELDECL")).toMatchObject({ owner: "ningbo", due: "before_shipping" });
+    expect(steps(id)).not.toContain("declaration");
+    // (Kazakhstan's own goods need no ДТ of release)
+    expect(file(open("KZ")).checklist.map((i) => i.type)).not.toContain("RELDECL");
+    // (the ДТ shows release for domestic consumption: they stay goods of the Union)
+    released(id, "ИМ40");
+    expect(file(id).checklist.map((i) => i.type)).not.toContain("MANDATE");
+    expect(file(id).origin.unreleased).toBeUndefined();
   });
 
-  it("a file with its broker isn't turned into goods of the Union", () => {
-    const id = open("CN", "KZ", { broker: "tpartner" });
-    expect(() => COMMANDS.correctDetails(st, imp, id, { origin: "KZ" } as never)).toThrow(expect.objectContaining({ code: "union_no_broker" }));
-    expect(file(id).origin.country).toBe("CN");
-  });
-
-  it("an invoice with a line of foreign origin takes the file back to customs", () => {
-    const id = open("KZ");
-    send(id, "INV", { number: "KZ-2", date: "2026-10-02", currency: "USD", incoterm: "CPT Moscow", packages: 20, grossKg: 220, lines: [knit("KZ"), { ...knit("DE"), desc: { en: "Cotton knitted polo shirts" } }] });
+  it("go back to customs where the ДТ shows a customs warehouse, and the importer is told; out of a free zone they were never released", () => {
+    const id = open("DE", "KZ");
+    released(id, "71");
+    expect(file(id).origin.unreleased).toBe(true);
     expect(file(id).checklist.map((i) => i.type)).toContain("MANDATE");
     expect(row(id, "TAXAPP")).toBeUndefined();
+    expect(row(id, "STATFORM")).toBeUndefined();
     expect(steps(id)).toContain("declaration");
+    expect(st.notices.some((x) => x.org === "gorizont" && /not released/i.test(JSON.stringify(x)))).toBe(true);
+    // (a ДТ corrected to release for domestic consumption brings it back)
+    released(id, "40");
+    expect(file(id).origin.unreleased).toBeUndefined();
+    expect(row(id, "TAXAPP")).toBeDefined();
+    const zone = open("DE", "KZ", { freeZone: true });
+    expect(file(zone).checklist.map((i) => i.type)).toContain("MANDATE");
+    expect(row(zone, "TAXAPP")).toBeUndefined();
+    expect(steps(zone)).toContain("declaration");
+  });
+
+  it("take no broker while they are goods of the Union", () => {
+    expect(() => open("DE", "KZ", { broker: "tpartner" })).toThrow(expect.objectContaining({ code: "union_no_broker" }));
+    expect(() => open("CN", "KZ", { broker: "tpartner" })).toThrow(expect.objectContaining({ code: "union_no_broker" }));
+    expect(() => open("CN", "KZ", { broker: "tpartner", freeZone: true })).not.toThrow();
+  });
+
+  it("are asked their post once they are foreign: flagged until the importer names one", () => {
+    const id = open("DE", "KZ");
+    released(id, "71");
     // (it has no customs post, which customs files need: flagged until the importer names one)
     const named = () => runChecks(st, file(id)).find((c) => c.key === "post")?.state;
     expect(file(id).post).toBe("");

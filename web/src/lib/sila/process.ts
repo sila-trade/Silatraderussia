@@ -29,7 +29,7 @@ export { UNNAMED_AGENT } from "./engine";
 
 /** the broker's appointment (the company's own papers are its account's, not a file's) */
 // (the importer's for the declaration: its representative's appointment, and the contract the goods are bought under)
-const PAPERS: DocType[] = ["MANDATE", "CONTRACT", "TAXAPP"];
+const PAPERS: DocType[] = ["MANDATE", "CONTRACT", "TAXAPP", "STATFORM"];
 const TRANSPORT = TRANSPORT_ITEMS;
 const APPROVALS: DocType[] = PERMIT_DOCS;
 /** the payment's own documents: a letter of credit */

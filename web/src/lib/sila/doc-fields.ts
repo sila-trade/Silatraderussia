@@ -239,6 +239,12 @@ export function docFields(type: DocType): Row[] {
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "" },
     // (its customs office is the body it was registered with, never the authority heading the page: read as customsOffice)
     text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }));
+  // the declaration of the member state the goods were released in (В-46): the country, and the procedure it shows; one other
+  // than release for domestic consumption takes the file back to customs (engine.ts releasedAbroad)
+  if (type === "RELDECL") add(
+    { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfRelease), read: undefined, start: () => "" },
+    text("procedure", ui(ENTRY_UI.customsProcedureCode), { read: undefined, ltr: true, start: () => "",
+      need: () => b("Enter the customs procedure code the declaration shows (40 is release for domestic consumption).", "Укажите код таможенной процедуры из ДТ (40 — выпуск для внутреннего потребления).") }));
   if (type === "COO") add(
     { key: "form", widget: "choice", label: ui(ENTRY_UI.form), read: "form", unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
       // (and, for goods of a country the Union has a free trade agreement with, the certificate on the form it sets)
@@ -249,7 +255,10 @@ export function docFields(type: DocType): Row[] {
     // (the producer the certificate names: the supplier sending it where it made the goods, else its name as printed)
     { key: "producer", widget: "producer", label: (c) => namesProducerWords(c.st?.orgs[formSeller(c.s!, c.by)]?.name), wide: true, show: (c) => !!c.s },
     text("producerName", ui(ENTRY_UI.producerAsTheCertificateNames), { wide: true, show: (c) => !!c.s && c.value.producer !== formSeller(c.s, c.by) }),
-    { key: "legalised", widget: "check", label: ui(ENTRY_UI.stampedAndLegalised), read: "legalised" });
+    { key: "legalised", widget: "check", label: ui(ENTRY_UI.stampedAndLegalised), read: "legalised" },
+    // (a certificate dated after the goods were shipped holds only with the mark; not stated, the claim waits for it: engine.ts originClaim)
+    { key: "retro", widget: "choice", label: ui(ENTRY_UI.issuedAfterShipment), read: undefined, unpicked: ENTRY_UI.notStated, put: (v) => ({ retro: (v || undefined) as Entered["retro"] }),
+      options: () => [{ value: "yes", label: ENTRY_UI.yes }, { value: "no", label: ENTRY_UI.no }] });
   if (CERTIFICATE.includes(type)) add(
     text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.applicantRegisteredInTheEaeu : ENTRY_UI.issuedBy), { start: () => "" }),
     // (an import permit's term is asked: one without it was never read against the arrival, QA DOP-03)
