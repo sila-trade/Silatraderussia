@@ -5785,7 +5785,7 @@ function attachAppointment(st: State, s: Shipment, broker: string) {
 /** A file goes to its broker: what the one before owed on it moves to them, and a copy of its appointment in force is the file's paper. */
 function giveToBroker(st: State, s: Shipment, broker: string) {
   delete s.brokerDeclined;
-  if (s.broker && s.broker !== broker) swapParty(st, s, s.broker, broker);
+  if (s.broker && s.broker !== broker) { dropBrokersDraft(st, s, s.broker); swapParty(st, s, s.broker, broker); }
   // the file had no broker: what the rules give the broker (the agencies' approvals, collecting the delivery order
   // with no agent known) the importer held meanwhile, unless it has applied already; it is the broker's now
   if (!s.broker) for (const it of s.checklist) {
@@ -6059,6 +6059,18 @@ export function endMandate(st: State, a: Actor, id: string) {
 }
 
 /**
+ * The declaration a broker's people prepared (or its signatory approved and nobody filed) was an act under its
+ * appointment: it doesn't pass to the next broker, which is appointed as the first was and prepares its own (History
+ * keeps who prepared this one). Read by the end of an appointment and by a file given to another broker.
+ */
+function dropBrokersDraft(st: State, s: Shipment, broker: string) {
+  if (s.declaration.state !== "draft" && s.declaration.state !== "approved") return;
+  const signed = s.declaration.state === "approved";
+  eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready" } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
+  addEvent(s, now(), renderBi(msg(signed ? "history.brokerOff.signed" : "history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
+}
+
+/**
  * An appointment that ended authorises nothing (ТК ЕАЭС ст. 401, 405): the broker comes off the importer's
  * files not yet declared, what it held goes back to the importer, and each file waits for a broker again.
  */
@@ -6081,13 +6093,7 @@ function brokerOff(st: State, importer: string, broker: string) {
     }
     delete s.broker; s.brokerLeft = { org: broker, at: now() };
     addEvent(s, now(), renderBi(msg("history.brokerOff.1", { broker: { org: broker } }), { st }), b("Sila", "Sila"));
-    // the declaration its people prepared was an act under the appointment: it doesn't pass to the next broker, which
-    // is appointed as the first was and prepares its own (History keeps who prepared this one)
-    if (s.declaration.state === "draft" || s.declaration.state === "approved") {
-      const signed = s.declaration.state === "approved";
-      eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready" } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
-      addEvent(s, now(), renderBi(msg(signed ? "history.brokerOff.signed" : "history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
-    }
+    dropBrokersDraft(st, s, broker);
     notify(st, "trade", importer, msg("notice.brokerOff.1", { file: { code: `${s.id}` } }),
       msg("notice.brokerOff.2", { broker: { org: broker, owns: true } }), fileHref("trade", s.id), { mail: "update" });
   }
