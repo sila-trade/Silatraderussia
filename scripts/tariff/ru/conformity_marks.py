@@ -8,13 +8,19 @@ A line under a code of any list takes its regulation; a certificate where any li
 otherwise ("either" lets the applicant choose: the declaration is the least asked); a mineral fertiliser's registration
 certificate and oil's passport where a list asks only those. A code the tariff no longer holds as such (a list older
 than the tariff's codes) covers the lines under its first eight digits, else its first six; part of a whole chapter
-("из 40") marks none. A list that asks a state
-registration certificate (ТР ТС 027/2012) marks the line for Rospotrebnadzor's state registration (mark 4), where it
-names the code whole. The
+("из 40") marks none. The rows of the specialised food list (ТР ТС 027/2012) that ask a state registration certificate are
+rows of their own (conformityRows, document "sgr") the declarant answers, and mark no line; another list's row that names
+a code whole marks it for Rospotrebnadzor's state registration (mark 4). The
 requirements registry (web/src/lib/sila/regulation/requirements.ts) fires on the document's first word."""
 import json, sys
 
 SGR = 4  # Sila's number for Rospotrebnadzor's state registration (ru_marks.py, law-ru.ts)
+# (the rows of the list of specialised food, ТР ТС 027/2012, Решение Коллегии ЕЭК № 166: «Сыры и творог | 0406 | свидетельство
+# о государственной регистрации» names the specialised (dietetic) goods under the code, as its note 1 says, not every cheese.
+# Each is a question the declarant answers (regulation/rows.ts BY_PURPOSE), and the line carries no mark 4 for it; the one
+# whole-code row that keeps it is baby food, until it is read against ТР ТС 021/2011 and the Решение КТС № 299, QA L4-08)
+SPECIALISED = "027/2012"
+KEEP_SGR = {"1901100000"}
 LEAD = (("certificate", "сертификат"), ("declaration", "декларация"), ("registration", "свидетельство о регистрации"), ("passport", "паспорт"))
 
 if __name__ == "__main__":
@@ -38,8 +44,10 @@ if __name__ == "__main__":
         for c in hit:
             if g["doc"] == "sgr":
                 # (only a code the list names whole: "из 2202" is the specialised foods among the drinks, which the
-                # requirement can't tell from the rest)
-                if not g["part"]:
+                # requirement can't tell from the rest; the specialised food list's rows are the declarant's question)
+                if g["regs"] == [SPECIALISED] and (g["part"] or c not in KEEP_SGR):
+                    rows_of.setdefault(c, []).append(g)
+                elif not g["part"]:
                     sgr.add(c)
                 continue
             k = conf.setdefault(c, {"doc": set(), "regs": set()})

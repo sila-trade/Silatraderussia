@@ -28,12 +28,13 @@ def parse(path):
     out = []          # items: dict(code, level, name, unit, rate, notes)
     started = False
     cur = None
-    unitL, rateL = 402.0, 435.0
+    unitL, rateL = 399.0, 435.0
     for page in pdf.pages:
         # column bounds from this page's header, else the last known
         rows = lines_of(page)
         dop = [w for r in rows for w in r["w"] if w["text"] == "Доп."]
-        if dop: unitL = dop[0]["x0"] - 4; rateL = unitL + 33
+        # (the unit column starts a few points before its header: «1000 л» and a formula's «NaOH» begin at x0 - 5, QA L2-05)
+        if dop: unitL = dop[0]["x0"] - 7; rateL = dop[0]["x0"] + 29
         for r in rows:
             texts = [w["text"] for w in r["w"]]
             if texts and all(t in HEADER_WORDS for t in texts):

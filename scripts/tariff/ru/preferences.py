@@ -177,16 +177,23 @@ def country_lists(cache=None):
         if s.startswith("«ПРИЛОЖЕНИЕ № 3"): kind = "ldc"; continue
         m = re.match(r"^(\d+)\.\s+(.+?)(»\.?)?$", s)
         if kind and m:
-            lists[kind].append([int(m.group(1)), m.group(2).strip()])
+            # (a list the page carries twice, in its PDF and again in its Word file, is read once: a number is a country's)
+            if int(m.group(1)) not in [x[0] for x in lists[kind]]:
+                lists[kind].append([int(m.group(1)), m.group(2).strip()])
             if m.group(3): kind = None
     if not lists["dev"] or not lists["ldc"]:
         sys.exit(f"{COUNTRIES_BASE[1]}: the lists not read")
     for page, name in COUNTRIES_AMENDMENTS:
         text = re.sub(r"\s+", " ", " ".join(official.eaeu_text(page, cache)[0]))
         text = text[:text.find("_____")] if "ИЗМЕНЕНИЯ," in text[:300] else text
-        done = 0
-        # (each clause, "а) …" or "1. …", amends the list it names first)
-        for clause in re.split(r"\s(?=[а-я]\) (?:в перечне|пункты)|\d\. (?:В перечне|Дополнить перечень))", text):
+        done, seen = 0, set()
+        # (each clause, "а) …" or "1. …", amends the list it names first; the portal's page may carry the act's text twice,
+        # in its files and again as an annex, and a clause is applied once: the last copy first, the Word file's, whose text is clean)
+        for clause in reversed(re.split(r"\s(?=[а-я]\) (?:в перечне|пункты)|\d\. (?:В перечне|Дополнить перечень))", text)):
+            flat, before = re.sub(r"\W+", "", clause)[:150], done
+            # (the copy may differ by a stray letter: the clause's opening is its key; a copy the layout leaves unread
+            # changes nothing and doesn't stand for the other)
+            if flat in seen: continue
             k = next((k for k, w in KINDS if re.search(r"переч(?:ень|н\w*) " + w + r" стран", clause)), None)
             if not k or not re.search(r"исключить|дополнить|изложить", clause, re.I):
                 continue
@@ -210,6 +217,7 @@ def country_lists(cache=None):
                 hit = [x for x in lists[k] if x[1] == m.group(1)]
                 if not hit: sys.exit(f"{name}: no «{m.group(1)}» to restate")
                 hit[0][1] = m.group(2); done += 1
+            if done > before: seen.add(flat)
         if not done:
             sys.exit(f"{name}: no change to the lists read")
     return lists

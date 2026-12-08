@@ -45,12 +45,12 @@ export type TariffData = {
    * build_ru_tariff.py; ettRateOn, QA RF-02) */
   ett?: Record<string, string[]>;
   ettBase?: Record<string, [rate: number | null, note: string]>;
-  ettRates?: Record<string, [rate: number, note: string, from: string, to: string][]>;
+  ettRates?: Record<string, [rate: number, note: string, from: string, to: string, decision?: string][]>;
   /** rate: duty in percent, null for a specific duty (in note); decree: index into decrees, or -1 */
   lines: [code: string, en: string, alt: string, rate: number | null, unit: number, agencies: number[], prohibited: number[], note: string, decree: number][];
   /** the rows of the Commission's conformity lists (scripts/tariff/ru/conformity_marks.py): [regulation, item, the products
    * as the row names them, the document, 1 where it writes the code "из", the act], and each line's rows by index */
-  conformityRows?: [reg: string, item: number | null, name: string, doc: "certificate" | "declaration", part: 0 | 1, act: string][];
+  conformityRows?: [reg: string, item: number | null, name: string, doc: "certificate" | "declaration" | "sgr", part: 0 | 1, act: string][];
   conformityOf?: Record<string, string>;
   /** the Union's free trade agreements, by the partner's ISO code (scripts/tariff/ru/fta.py) */
   fta?: Record<string, FtaAgreement>;
@@ -99,7 +99,7 @@ export type FtaOption = { from: string; condition?: true; quota?: true };
 /** A row of a technical regulation's list that names a line's code: its key, regulation, item, products, the document it
  * asks, whether the list names the code only in part («из»), the act that lists it; `yes`, on a file, where the declarant
  * said the goods are its products (regulation/rows.ts). */
-export type ListedRow = { key: string; reg: string; item?: number; name: string; doc: "certificate" | "declaration"; part: boolean; act: string; yes?: true };
+export type ListedRow = { key: string; reg: string; item?: number; name: string; doc: "certificate" | "declaration" | "sgr"; part: boolean; act: string; yes?: true };
 
 /** One line of the ТН ВЭД. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
 export type TnvedLine = {
@@ -110,6 +110,8 @@ export type TnvedLine = {
   code: string; desc: Bi; heading: Bi; sub?: string; group?: string; rate: number | null; note: string; unit: Bi;
   /** the last day of the rate in force today, where a note of the ЕТТ sets it until then (ettRateOn) */
   until?: string;
+  /** a note's rate «с даты вступления в силу Решения …» that isn't applied yet, the decision named, because the portal's card of it gives no day (ettOn) */
+  pending?: string;
   /** the EAEU tariff's whole description, where the line's own name says little */
   full?: Bi;
   /** a line taken from the EAEU tariff: the Russian line whose agencies and marks it carries until the FCS's own is read */
@@ -195,32 +197,37 @@ const said = (d: TariffData, x: [string, string] | string[]): Bi => (d.source.la
  * The ЕТТ's rate on a line on a day: a note's where one of the line's notes sets one in force that day (the notes' rates
  * with their days, ettRates), else the line's own as the tariff prints it (ettBase); a line no note touches, as stored.
  * Never the rate of the day the tariff was read: a rate the notes set until 31 December 2026 isn't applied in January,
- * nor one they set from a later day before it (QA RF-02). `until`: the last day of a note's rate in force.
+ * nor one they set from a later day before it (QA RF-02). `until`: the last day of a note's rate in force. A rate that
+ * starts «с даты вступления в силу Решения …» starts on the day the portal's card of that decision gives, not the day it
+ * was signed; where the card has none (`decision` and no `from`) it isn't applied, and `pending` names the decision (QA L2-04).
  */
-const ettOn = (d: TariffData, code: string, stored: [number | null, string], day: string): { rate: number | null; note: string; until?: string } => {
+type EttAt = { rate: number | null; note: string; until?: string; pending?: string };
+const ettOn = (d: TariffData, code: string, stored: [number | null, string], day: string): EttAt => {
   const base = d.ettBase?.[code];
   if (!base) return { rate: stored[0], note: stored[1] };
-  let at: { rate: number | null; note: string; until?: string } = { rate: base[0], note: base[1] };
+  let at: EttAt = { rate: base[0], note: base[1] };
   // (the notes' clauses in their order, the last in force winning, as the build reads them: notes_ett.py rate_on)
-  for (const n of d.ett?.[code] ?? []) for (const [rate, note, from, to] of d.ettRates?.[n] ?? [])
-    if ((!from || from <= day) && (!to || to >= day)) at = { rate, note, ...(to ? { until: to } : {}) };
+  for (const n of d.ett?.[code] ?? []) for (const [rate, note, from, to, decision] of d.ettRates?.[n] ?? []) {
+    if (decision && !from) { if (!to || to >= day) at = { ...at, pending: decision }; }
+    else if ((!from || from <= day) && (!to || to >= day)) at = { rate, note, ...(to ? { until: to } : {}) };
+  }
   return at;
 };
 /** The ЕТТ's rate on a code on a day (ettOn): undefined where the tariff doesn't hold the code. */
-export function ettRateOn(hs: string, day: string): { rate: number | null; note: string; until?: string } | undefined {
+export function ettRateOn(hs: string, day: string): EttAt | undefined {
   const src = full ?? core, i = src.index.get(digits(hs));
   return i === undefined ? undefined : ettOn(src.d, src.d.lines[i][0], [src.d.lines[i][3], src.d.lines[i][7]], day);
 }
 const lineAt = ({ d }: Source, i: number): TnvedLine => {
   const [code, en, , stored, unit, agencies, prohibited, storedNote, decree] = d.lines[i];
   // (the rate in force today: ettOn)
-  const { rate, note, until } = ettOn(d, code, [stored, storedNote], homeDay(clock()));
+  const { rate, note, until, pending } = ettOn(d, code, [stored, storedNote], homeDay(clock()));
   const h = d.headings[code.slice(0, 4)] ?? ["", ""];
   const u = d.units[unit] ?? ["", ""];
   const full = d.names?.[code];
   // (a unit of the ЕТТ: [the key the quantity rules read, its Russian name])
   const unitSaid: Bi = d.source.lang === "ru" ? { en: u[0], ru: u[1] || u[0] } : { en: u[0] };
-  return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, ...(until ? { until } : {}), unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
+  return { code, desc: said(d, [en]), heading: said(d, h), sub: d.subheadings[code.slice(0, 6)], group: d.groups[code.slice(0, 5)], rate, note, ...(until ? { until } : {}), ...(pending ? { pending } : {}), unit: unitSaid, agencies, prohibited, decree: decree >= 0 ? d.decrees[decree] : undefined,
     ...(full ? { full: said(d, full) } : {}), ...(d.added?.[code] ? { like: d.added[code] } : {}), ...(d.marked?.[code] ? { law: d.marked[code] } : {}), ...(d.pref?.[code] ? { pref: prefOf(d.pref[code]) } : {}),
     ...(d.conformityOf?.[code] && d.conformityRows ? { listed: rowsOf(d.conformityRows, d.conformityOf[code]) } : {}),
     ...ftaMarks(d, code, rate, note, d.pref?.[code]) };
@@ -757,7 +764,8 @@ const vagueWords = (x?: string) => !x || /^others?\b/i.test(x) || onlyUse(x) || 
  */
 // (Cyrillic words end at a space or a stop: JavaScript's \b knows only Latin letters)
 const RU_END = "(?=[\\s,:;.()]|$)";
-const RU_VAGUE = new RegExp(`^(прочи[еийх]|прочая|прочее|прочего|кроме|частей|части)${RU_END}`, "i");
+// (nor does a rate's season name the goods, "с 1 ноября по 20 декабря" of the tomatoes of 0702: QA A5-08)
+const RU_VAGUE = new RegExp(`^(прочи[еийх]|прочая|прочее|прочего|кроме|частей|части|с \\d{1,2} [а-яё]+ по)${RU_END}`, "i");
 const RU_QUALIFIER = new RegExp(`^(с|со|из|в|во|для|без|не|на|по|при|массой|весом|стоимостью|мощностью|объемом|шириной|толщиной|длиной|диаметром|высотой|содержащи[еймх]|более|менее|бывши[ей]|новы[ей]|предназначенны[ей]|используемы[ей]|сорта|свежие|охлажденные|замороженные|сушеные)${RU_END}`, "i");
 /** one word that only qualifies the goods above it: an adjective ("короткозерный", "женская") */
 // (or a list of them, "настольные, настенные, напольные…", "расфасованные в формы…"; or a size, "24 см или более")
@@ -788,7 +796,8 @@ const ruBalanced = (x: string) => {
 };
 const ruCap = (x: string) => (x ? x[0].toUpperCase() + x.slice(1) : x);
 function ruLineName(l: TnvedLine, whole = false): string {
-  const own = ruClause(l.desc.ru ?? l.desc.en);
+  // (a rate's season at its end is no part of the goods' name, "молодой, с 1 января по 30 июня"; QA A5-08)
+  const own = ruClause(l.desc.ru ?? l.desc.en).replace(/,?\s*с \d{1,2} [а-яё]+ по (?:\d{1,2} [а-яё]+|конец [а-яё]+)\s*$/i, "");
   // (a Latin name alone, "Mytilus spp", is the species of the goods above it)
   // (a relative clause qualifies the goods of the level above, «наибольший наружный диаметр которых не более 30 мм» of
   // 8482 10: manual run 16)
@@ -809,6 +818,10 @@ const ruBi = (x: string): Bi => ({ en: x, ru: x });
  * first comma ("Automatic data processing machines and units thereof"). */
 export function enHeadingName(h: string): string {
   const first = h.split(";")[0].replace(/\s*\([^)]*\)/g, "").replace(/,?\s*n\.e\.c\..*$/i, "").replace(/[.,:]\s*$/, "").trim();
+  // (a heading that lists its goods, "Dates, figs, pineapples, avocados, guavas, mangoes and mangosteens", names none of them
+  // alone: a line of it is any of them, so it is the list whole, never its first item; QA A5-08)
+  const items = first.split(/,\s*|\s+(?:and|or)\s+/);
+  if (items.length >= 3 && first.length <= 80 && items.every((x) => x.trim().split(/\s+/).length <= 2)) return first;
   return first.length > 48 && first.includes(",") ? first.slice(0, first.indexOf(",")).trim() : first;
 }
 

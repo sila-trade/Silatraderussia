@@ -24,7 +24,7 @@ export type Trigger =
   | { decree: true | string }
   /** a line a technical regulation's list names, by a row asking this document that still stands for it (the
    * declarant hasn't said its goods aren't the row's products: tariff.ts tariffLines) */
-  | { listed: "certificate" | "declaration" }
+  | { listed: RowAsk["doc"] }
   /** the goods' origin as the EAEU's tariff preferences group it: a developing country, a least developed one (both
    * users of the Union's system of preferences), or any other */
   | { origin: OriginGroup }
