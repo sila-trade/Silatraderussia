@@ -65,8 +65,9 @@ export function messageProblems(st: State, s: Shipment, notices: Notice[], mails
   // only to a company with a part in the file
   for (const n of mine) if (!partOf(st, s, n.org) && !was.includes(n.org)) out.push(`${name(n.org)} is told "${n.title.en}" about a file it has no part in`);
   for (const m of sent) if (!partOf(st, s, m.to) && !was.includes(m.to)) out.push(`${name(m.to)} is e-mailed "${m.subject.en}" about a file it has no part in`);
-  // customs and the agencies get no e-mail per file: their desks list the files
-  for (const m of sent) if (m.to === CUSTOMS || st.orgs[m.to]?.kind === "agency") out.push(`${name(m.to)} is e-mailed "${m.subject.en}" for one file`);
+  // customs and the agencies get no e-mail per file: their desks list the files; but for the one e-mail an officer gets,
+  // that his question was answered, naming its file (tellAsker, A5-01)
+  for (const m of sent) if ((m.to === CUSTOMS || st.orgs[m.to]?.kind === "agency") && m.kind !== "answered") out.push(`${name(m.to)} is e-mailed "${m.subject.en}" for one file`);
   // each is written for its reader: "you" to the company it tells, never its own name (TEXT-AUDIT.md, address)
   for (const n of mine) for (const where of selfNamed(st, n.org, [n.title, n.body])) out.push(`${name(n.org)} is named in a notice to it: "${where}"`);
   for (const m of sent) for (const where of selfNamed(st, m.to, [m.subject, m.body ?? { en: "" }, ...(m.lines ?? [])])) out.push(`${name(m.to)} is named in an e-mail to it: "${where}"`);
