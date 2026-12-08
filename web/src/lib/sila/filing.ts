@@ -16,6 +16,7 @@ import { currencyCoded, VALUATION_METHODS } from "./classifiers";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeBy, vatRateOn } from "./payments";
 import { INSTRUMENT } from "./law";
+import { onAppendix1 } from "./regulation/lists";
 import { atRatesOf, dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, tariffAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
@@ -634,7 +635,10 @@ export function packedLines(st: Pick<State, "docs"> & Partial<Pick<State, "paper
 export type DeclItem = Packed & { lines: number[]; hs: string; origin: string; desc: Bi; value: number; tariff?: { qty: number; unit: Bi } };
 export function declItems(st: Pick<State, "docs"> & Partial<Pick<State, "papers">>, s: Shipment, lines = goodsLines(st, s)): DeclItem[] {
   const packed = packedLines(st, s, lines).lines, by = new Map<string, number[]>();
-  lines.forEach((l, i) => { const k = `${l.hs ?? ""} ${l.origin ?? ""}`; by.set(k, [...(by.get(k) ?? []), i]); });
+  // (a good of the Instruction's Appendix 1 is one item with another only if it has the same trademark and model or article
+  // too: п. 6, regulation/lists.ts onAppendix1; В-18)
+  const same = (x?: string) => (x ?? "").trim().toLowerCase();
+  lines.forEach((l, i) => { const k = `${l.hs ?? ""} ${l.origin ?? ""}${onAppendix1(l.hs ?? "") ? ` ${same(l.brand)} ${same(l.model)}` : ""}`; by.set(k, [...(by.get(k) ?? []), i]); });
   return [...by.values()].map((at) => {
     const ls = at.map((i) => lines[i]), ps = at.map((i) => packed[i]), sum = (xs: number[]) => Math.round(xs.reduce((a, x) => a + (x || 0), 0) * 1000) / 1000;
     const qs = at.map((i) => tariffQty(lines[i], packed[i])), kinds = [...new Set(ps.map((p) => p.kind))];

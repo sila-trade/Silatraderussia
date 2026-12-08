@@ -246,6 +246,25 @@ describe("box 31", () => {
   });
 });
 
+describe("the declaration's items (В-18) and the description in box 31 (В-19)", () => {
+  it("tells apart by model the items of a code of the Instruction's Appendix 1, and not those of any other code", () => {
+    const line = (hs: string, model: string) => ({ desc: { en: "Goods" }, hs, model, qty: 1, unit: "pcs", unitPrice: 1, value: 1, origin: "CN", packages: 1, netKg: 1, grossKg: 1 });
+    const s = file(ID);
+    // (water heaters, 8516 10 110 0, are on the list: two models are two items; shoes are not: one item)
+    expect(declItems(st, s, [line("8516101100", "A-1"), line("8516101100", "B-2"), line("8516101100", "a-1")] as never).map((x) => x.lines)).toEqual([[0, 2], [1]]);
+    expect(declItems(st, s, [line("6403999800", "A-1"), line("6403999800", "B-2")] as never)).toHaveLength(1);
+  });
+
+  it("flags to the broker an item whose description has no Russian words, and holds nothing", () => {
+    const id = ID, s = file(id);
+    const blockers = () => approveBlockers(st, { ...s, declaration: { ...s.declaration, state: "draft" as const } }, actor(s.broker!)).filter((b) => b.code === "description_ru");
+    for (const d of Object.values(st.docs)) if (d.shipment === id) for (const l of d.lines ?? []) l.desc = { en: "Basmati rice 1121" };
+    expect(blockers().map((b) => b.flag)).toEqual([true]);
+    for (const d of Object.values(st.docs)) if (d.shipment === id) for (const l of d.lines ?? []) l.desc = { en: "Basmati rice 1121", ru: "Рис басмати 1121" };
+    expect(blockers()).toEqual([]);
+  });
+});
+
 describe("box 44", () => {
   it("lists every document the declaration is made from, by its code in the classifier Sila's library holds, number and date (DOP-01, DT-08)", () => {
     const lines = (id: string) => box44(st, file(id)).map((x) => `${x.doc.type}: ${x.line.ru}`);

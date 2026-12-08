@@ -7,6 +7,37 @@
 export const onList = (list: readonly string[], hs: string) => { const code = hs.replace(/\D/g, ""); return list.some((p) => code.startsWith(p)); };
 
 /**
+ * The goods of Appendix 1 to the Instruction on filling in the declaration (Решение КТС № 257, «Перечень товаров»; the
+ * portal's text, docs.eaeunion.org/documents/214/946/, read 8 December 2026), which, entered for home use, are declared as
+ * one item only if they also share a trademark, make, model and article and the same technical and commercial
+ * characteristics (Инструкция, раздел I, п. 6). Each row is a code prefix of the list with the codes the list excepts
+ * («кроме»); the list itself says to read it by the code alone. Row 33, «из 8523» (blank media, in part), is read as the
+ * whole heading: the declarant's to narrow.
+ */
+const APPENDIX_1: readonly { codes: readonly string[]; except?: readonly string[] }[] = [
+  { codes: ["2204"] },
+  { codes: ["2710197100", "2710197500", "2710198100", "2710198300", "2710198500", "2710198700", "2710199100", "2710199300", "2710199900"] },
+  { codes: ["3403191000", "3403199100", "3403991000", "3403999000"] }, { codes: ["4011"] }, { codes: ["732111", "732181"] },
+  { codes: ["841451000", "841459", "8414600000"] }, { codes: ["841510", "841520000", "84158100", "8415820009", "8415830009"] },
+  { codes: ["841810", "841821", "8418290000", "841830", "841840", "841850"] }, { codes: ["8421120000"] }, { codes: ["8422110000", "8422190000"] },
+  { codes: ["8423"] }, { codes: ["8427"] }, { codes: ["8429"] }, { codes: ["8430200000"] }, { codes: ["844331", "844332", "844339"] },
+  { codes: ["845011", "8450120000", "8450190000", "8450200000"] }, { codes: ["845210", "8452210000", "8452290000"] },
+  { codes: ["846711", "8467190000", "846721", "846722", "846729", "8467810000", "8467890000"] }, { codes: ["8470"] }, { codes: ["8471"] }, { codes: ["8472"] },
+  { codes: ["8476"], except: ["8476900000"] }, { codes: ["8509400000", "8508110000", "850819000"] }, { codes: ["8508600000", "8509800000"] },
+  { codes: ["8510100000", "8510200000", "8510300000"] }, { codes: ["8513100000"] }, { codes: ["8515"], except: ["8515900000"] },
+  { codes: ["8516"], except: ["851680", "8516900000"] }, { codes: ["8517110000", "8517120000", "8517180000", "851761000", "851762000", "8517691000"] },
+  { codes: ["8518"], except: ["8518900000"] }, { codes: ["8519"] }, { codes: ["8521"] }, { codes: ["8523"] }, { codes: ["8525"] },
+  { codes: ["8526"], except: ["8526100001", "8526920001"] }, { codes: ["8527"], except: ["8527212001", "8527215201", "8527215901", "8527290001"] },
+  { codes: ["8528"] }, { codes: ["8542"] }, { codes: ["8703101100"] }, { codes: ["890391", "890392", "890399"], except: ["8903991000"] },
+  { codes: ["9005"], except: ["9005900000"] }, { codes: ["9006100000", "9006300000", "9006400000", "9006510000", "900652000", "900653", "900659000"] },
+  { codes: ["9007110000", "9007190000", "9007200000"] }, { codes: ["9008"], except: ["9008900000"] }, { codes: ["9013"], except: ["901390"] },
+  { codes: ["9014"], except: ["9014900000"] }, { codes: ["9015"], except: ["9015900000"] }, { codes: ["9101", "9102"] }, { codes: ["9207"] },
+  { codes: ["9504100000", "9504301000", "9504909002"] },
+];
+/** Whether a code is a good of Appendix 1 to the Instruction: its items are told apart by trademark, make, model and article. */
+export const onAppendix1 = (hs: string) => APPENDIX_1.some((r) => onList(r.codes, hs) && !(r.except && onList(r.except, hs)));
+
+/**
  * The agricultural products, raw materials and food Russia bars from the countries below to EMBARGO_TO
  * (Постановление Правительства РФ от 07.08.2014 № 778: its list, read by scripts/tariff/ru/ru_marks.py into
  * ru-tariff.json `lists.embargo`). The list's own exceptions (pedigree pigs, seed potatoes, lactose-free milk for
