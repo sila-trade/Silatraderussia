@@ -62,7 +62,7 @@ export function ShipmentTable({ rows, st, href, me }: { rows: Shipment[]; st: St
       <div className="mb-4 space-y-3">
         <div className="relative max-w-xl">
           <Search className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-faint" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={say(L_TABLE_UI.searchByFileInvoiceB)}
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={say(L_TABLE_UI.searchByFileInvoiceB)} aria-label={say(L_TABLE_UI.searchByFileInvoiceB)}
             className="w-full rounded-xl border border-line bg-surface py-2.5 pe-3 ps-10 text-[13px] outline-none placeholder:text-faint focus:border-sea-400" />
         </div>
         {/* (the first tab holds the files still open; the declared and closed ones are in the archive) */}

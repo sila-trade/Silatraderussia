@@ -147,7 +147,7 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
  * rate, duty. The number holds three digits (a declaration has up to 999 items) and the packages a total such as
  * "299 700" on one line (DR-10: "29" over "1").
  */
-export const ITEM_COLUMNS = [{ x: M, w: 18 }, { x: M + 20, w: 76 }, { x: M + 98, w: 58 }, { x: M + 158, w: 22 }, { x: M + 182, w: 36 }, { x: M + 220, w: 50 },
+export const ITEM_COLUMNS = [{ x: M, w: 18 }, { x: M + 20, w: 62 }, { x: M + 84, w: 58 }, { x: M + 144, w: 36 }, { x: M + 182, w: 36 }, { x: M + 220, w: 50 },
   { x: M + 272, w: 38 }, { x: M + 312, w: 40 }, { x: M + 354, w: 52 }, { x: M + 408, w: 34 }, { x: M + 444, w: A4.w - 2 * M - 444 }];
 
 export async function filingPdf(st: State, s: Shipment, broker: Org, bytes: Bytes, publicUrl: string, seal: Seal | null = null): Promise<{ bytes: Uint8Array; pages: number; report: string }> {

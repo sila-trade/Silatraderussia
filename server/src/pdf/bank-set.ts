@@ -38,7 +38,7 @@ function schedule(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, set: BankS
   const org = (id?: string) => st.orgs[id ?? ""];
   const short = (id?: string) => (org(id) ? say(org(id)!.short) : "-");
   const named = (id?: string) => (org(id) ? say(org(id)!.name) : undefined);
-  const at = (id?: string) => (named(id) ? `${named(id)}${org(id)?.city ? `, ${say(org(id)!.city!)}` : ""}` : "-");
+  const at = (id?: string) => (named(id) ? `${named(id)}${say(org(id)?.city ?? { en: "" }).trim() ? `, ${say(org(id)!.city!)}` : ""}` : "-");
   const inv = docs.find((d) => d.type === "INV") ?? docOf(st, s, "INV");
   const amount = k?.amount ?? inv?.total;
   const transport = setTransport(docs);
