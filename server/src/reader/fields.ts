@@ -1,6 +1,6 @@
 import type { Entered } from "@core/actions";
 import { DOC, entryKind, packageKindOf, type EntryKind } from "@core/catalog";
-import { readsOf } from "@core/doc-fields";
+import { HELD, HELD_LINE, readsOf } from "@core/doc-fields";
 import type { FileReads } from "@core/form-reading";
 import type { DocType, Line } from "@core/types";
 
@@ -170,7 +170,11 @@ function same(k: string, a: unknown, b: unknown): boolean {
  * holds against what the sender stated (web/src/lib/sila/form-reading.ts readOtherwise; QA RD-02). */
 export function sureReads(r: Reading, checkBelow: number): FileReads {
   const out: Record<string, unknown> = {};
-  for (const k of ["consigneeName", "number", "packages", "grossKg", "plate", "container"] as const) { const v = r[k]; if (v && v.value !== "" && v.confidence >= checkBelow) out[k] = v.value; }
+  const sure = (v?: ReadValue) => (v && v.value !== "" && v.confidence >= checkBelow ? v.value : undefined);
+  for (const [k, how] of Object.entries(HELD)) { const v = sure((r as Record<string, ReadValue | undefined>)[k]); if (v !== undefined) out[k] = how === "amount" ? Number(v) : String(v); }
+  // (a goods line by its place, only the fields it read sure)
+  const lines = (r.lines ?? []).map((l) => Object.fromEntries(Object.entries(HELD_LINE).flatMap(([k, how]) => { const v = sure(l[k as keyof typeof l] as ReadValue | undefined); return v === undefined ? [] : [[k, how === "amount" ? Number(v) : String(v)]]; })));
+  if (lines.some((l) => Object.keys(l).length)) out.lines = lines;
   return out as FileReads;
 }
 

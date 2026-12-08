@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Entered } from "@core/actions";
 import { DOC, entryKind, issuesOriginals } from "@core/catalog";
-import { docFields, readsOf, shownRows, stillNeeded, STATES_AMOUNT, valueAt, type FieldCtx, type Row } from "@core/doc-fields";
+import { docFields, HELD, readsOf, shownRows, stillNeeded, STATES_AMOUNT, valueAt, type FieldCtx, type Row } from "@core/doc-fields";
 import { entryMissing, entryProblem } from "@core/entry-rules";
 import type { DocType, Payment, Shipment } from "@core/types";
 import { SCALARS, scalarsOf } from "../src/reader/fields";
@@ -107,6 +107,10 @@ describe("each document type's one table", () => {
   // same ones (submit.tsx, actions.ts read issuesOriginals). Before 18 November the reader read them on the paper and
   // house bills, the sending step asked them on the paper bill alone, and the action kept them on the paper and
   // multimodal bills
+  it("every field the checks hold a file's reading against (HELD) is a row some type's table reads, from the reader's own fields", () => {
+    for (const k of Object.keys(HELD)) expect(TYPES.some((t) => readsOf(t).includes(k)), k).toBe(true);
+  });
+
   it("a bill's originals are read on exactly the bills issued in originals", () => {
     for (const t of TYPES) expect(readsOf(t).includes("originals"), t).toBe(issuesOriginals(t));
     expect(TYPES.filter((t) => issuesOriginals(t))).toEqual(expect.arrayContaining(["BL", "FBL"]));

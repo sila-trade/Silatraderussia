@@ -355,6 +355,21 @@ export function stillNeeded(c: FieldCtx): { key: string; say: Bi }[] {
   return out;
 }
 
+/**
+ * The fields Sila's checks hold across a file's documents (engine.ts: the consignee, the number, the packages, the weights,
+ * the plate and container, the date, the currency, the total, the terms of delivery), each with how a file's reading of it
+ * is held against what the sender stated: a reference as its letters and figures alone, an amount to the cent, a day and a
+ * currency exactly, an Incoterm by its rule and its place, a party as the company on the file. What a file reads sure
+ * of these, otherwise than stated, stays on the document for customs to see (form-reading.ts readOtherwise; A3-02): the
+ * reader's sure reading, the command that keeps it, its words and the signal are all made from this one table.
+ */
+export const HELD = { consigneeName: "party", number: "ref", plate: "ref", container: "ref", date: "day", currency: "code", incoterm: "incoterm",
+  total: "amount", packages: "amount", grossKg: "amount", netKg: "amount" } as const;
+export type HeldField = keyof typeof HELD;
+/** and a goods line's, held by its place in the list of goods: its code by its digits */
+export const HELD_LINE = { hs: "digits", qty: "amount", value: "amount", netKg: "amount" } as const;
+export type HeldLineField = keyof typeof HELD_LINE;
+
 /** The fields the reader reads of a type, as its own names them (server/src/reader/fields.ts): every row it reads. */
 export const readsOf = (type: DocType): string[] => [...new Set(docFields(type).flatMap((r) => (r.read ? [r.read] : [])))];
 /** The fields the reader may lay over the form: its rows, where it reads them (the expected arrival and the originals

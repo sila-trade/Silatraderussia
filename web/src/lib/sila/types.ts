@@ -495,7 +495,7 @@ export type Doc = {
   freight?: "prepaid" | "collect";
   /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
    * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */
-  fileReads?: { field: "consigneeName" | "number" | "packages" | "grossKg" | "plate" | "container"; read: string }[];
+  fileReads?: { field: import("./doc-fields").HeldField | `lines.${number}.${import("./doc-fields").HeldLineField}`; read: string }[];
   /** a consignment note that stands as the transit declaration to a station inland (ТК ЕАЭС ст. 105): the registration
    * number customs gave it, never the note's own number (DT-12) */
   transitNo?: string;
