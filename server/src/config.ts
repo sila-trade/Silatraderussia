@@ -21,8 +21,9 @@ const Schema = z.object({
   PUBLIC_URL: z.string().url().default("http://localhost:8080"),
   // which proxies in front of the server are trusted to say the client's address: a number of hops (the hosted app
   // sits behind Cloudflare and Render's balancer: 2), a list of their addresses, or "true" for every proxy (a client
-  // can then name its own address, so only where the last proxy overwrites the header)
-  TRUST_PROXY: z.string().default("true"),
+  // can then name its own address, so only where the last proxy overwrites the header). None trusted unless said;
+  // production must say (A6-06)
+  TRUST_PROXY: z.string().default("false"),
   WEB_ROOT: z.string().optional(),
   MAIL_TRANSPORT: z.enum(["log", "smtp", "brevo", "gmail"]).default("log"),
   MAIL_FROM: z.string().default("Sila <no-reply@sila.example>"),
@@ -153,11 +154,13 @@ const Schema = z.object({
   DILIGENCE: z.enum(["off", "on"]).default("off"),
   DILIGENCE_EVERY_DAYS: z.coerce.number().min(1).max(365).default(30),
   DILIGENCE_RETRY_HOURS: z.coerce.number().min(1).max(168).default(1),
-  /** Wikidata's query service and the RDAP bootstrap, or stand-ins in tests */
-  WIKIDATA_SPARQL: z.string().url().default("https://query.wikidata.org/sparql"),
+  /** the RDAP bootstrap (a foreign company's domain only), or a stand-in in tests */
   RDAP_BASE: z.string().url().default("https://rdap.org"),
-  /** a DNS-over-HTTPS resolver's JSON API: whether a company's e-mail domain exists */
-  DOH_BASE: z.string().url().default("https://dns.google/resolve"),
+  /** Wikidata's query service: off unless set (the owner's decision of 8 December: no source abroad by default, В-37); a
+   * stand-in in tests */
+  WIKIDATA_SPARQL: z.string().url().optional(),
+  /** a DNS-over-HTTPS resolver's JSON API in Russia: whether a company's e-mail domain exists; unset: not checked (В-37) */
+  DOH_BASE: z.string().url().optional(),
   // a sandbox (ADR 0017): a deployment holding test data only, where Sila's admins can open any party's seat and read
   // every e-mail Sila sent. Never on a deployment that holds real companies' data.
   SANDBOX: z.enum(["off", "on"]).default("off"),
@@ -174,6 +177,9 @@ const Schema = z.object({
   /** the storage the database may use, in MB (the hosting plan's; uploads are kept in the database): Sila's admin is
    * warned from 80%, and uploads stop at 95% so every other change still writes (ops/storage.ts). Unset: no limit known */
   STORAGE_LIMIT_MB: z.coerce.number().int().positive().optional(),
+  /** a file's papers, uploads and files are destroyed this many years after it closes; its log entries are anonymised
+   * (core/closed.ts, isms/privacy.md; A6-08) */
+  TRADE_RECORDS_YEARS: z.coerce.number().int().min(5).max(30).default(5),
   // valuation benchmarks from UN Comtrade's public data, for the products and origins on files
   BENCHMARKS: z.enum(["off", "on"]).default("off"),
   /** Comtrade's address, or a stand-in in tests */
@@ -271,5 +277,14 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   // every upload is scanned in production: a host without an antivirus says so outright (CLAMAV=off), never by leaving it out
   if (c.NODE_ENV === "production" && !c.CLAMAV) throw new Error("CLAMAV is needed in production: clamd's host:port, or off where the host has no antivirus");
   if (c.CLAMAV === "off") c.CLAMAV = undefined;
+  if (c.NODE_ENV === "production") {
+    // what a production host says outright, never by leaving it out: every missing one named at once
+    const missing = [!env.TRUST_PROXY && "TRUST_PROXY (the proxies in front of the server: 1, a list of addresses, or false)",
+      !c.HOST_COUNTRY && !c.RU_PROXY && "HOST_COUNTRY (RU where the server runs in Russia) or RU_PROXY",
+      !c.STORAGE_LIMIT_MB && "STORAGE_LIMIT_MB (0.8 of the uploads volume, in MB)"].filter(Boolean);
+    if (missing.length) throw new Error(`Production needs: ${missing.join("; ")}`);
+    // Russian participants' data stays in Russia (В-37): mail goes through the host's own SMTP, never a service abroad
+    if ((c.MAIL_TRANSPORT === "gmail" || c.MAIL_TRANSPORT === "brevo") && c.SANDBOX !== "on") throw new Error(`MAIL_TRANSPORT=${c.MAIL_TRANSPORT} sends e-mail through a service abroad: production uses smtp to a server in Russia (only a sandbox may use it)`);
+  }
   return { ...c, secure: c.PUBLIC_URL.startsWith("https://") };
 }

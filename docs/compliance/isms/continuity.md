@@ -34,7 +34,8 @@ hosting accounts.
 1. Declare the incident (`incident-response.md`) and stop writes: suspend the app service.
 2. Restore the database to a new branch or instance at the chosen point; never over the damaged one.
 3. Check it: `npm run --silent check-order` (every file in the procedure's order), then the ledger against the chain
-   (`/api/ledger/check`): every anchored batch must match. A mismatch means the restore point is wrong or the data was
+   (`npm run ledger -- check` in `server/`, with the restored database's `DATABASE_URL` and the `APP_SECRET` of the
+   deployment): every anchored batch must match. A mismatch means the restore point is wrong or the data was
    altered: stop and investigate.
 4. Point the app at it (`DATABASE_URL`), start, run the health checks (`/api/health`, `/api/health/jobs`).
 5. Anything after the restore point: the parties are told which steps to repeat; documents re-sent through Sila keep

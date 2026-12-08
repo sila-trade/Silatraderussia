@@ -57,6 +57,11 @@ services:
       # one proxy in front: Render's balancer
       - key: TRUST_PROXY
         value: "1"
+      # where it runs (not Russia) and the free database's size
+      - key: HOST_COUNTRY
+        value: DE
+      - key: STORAGE_LIMIT_MB
+        value: "1024"
       - key: IDLE_AFTER_MINUTES
         value: "10"
 databases:

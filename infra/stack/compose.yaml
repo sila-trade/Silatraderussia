@@ -45,6 +45,8 @@ x-app-env: &app-env
   PUBLIC_URL: https://${SILA_HOST}
   # one proxy in front: the TLS front end (two where a load balancer stands before it)
   TRUST_PROXY: ${TRUST_PROXY:-1}
+  # this stack runs in Russia: the registers and sources that answer only from Russia are read (A6-02)
+  HOST_COUNTRY: ${HOST_COUNTRY:-RU}
   KEYCLOAK_URL: http://keycloak:8080
   KEYCLOAK_PUBLIC_URL: https://${SIGNIN_HOST}
   KEYCLOAK_CLIENT_SECRET: ${KC_CLIENT_SECRET}
