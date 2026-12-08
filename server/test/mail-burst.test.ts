@@ -42,11 +42,14 @@ describe("e-mail without bursts", () => {
     // other dates are other news (A5-03): e-mailed
     const moved = await run(chen, "updateDates", ["SF-26-0412", day(4), day(25)]);
     expect((await fate(moved.mails)).every((r) => r.status === "pending")).toBe(true);
-    // the same news to the same people, minutes later: in Sila, not in their inbox again
-    const again = await run(chen, "updateDates", ["SF-26-0412", day(3), day(24)]);
-    const second = await fate(again.mails);
-    expect(second.length).toBe(again.mails.length);
-    expect(second.every((r) => r.status === "held" && r.held === "same")).toBe(true);
+    // the same words to the same address, minutes later: in Sila, not in their inbox again
+    const twice = await tx(pool, async (q) => {
+      for (const id of ["ML-SAME-1", "ML-SAME-2"]) await q.query("insert into mails (id, data, version, to_org, at) values ($1, $2, 1, 'gorizont', now())",
+        [id, { id, at: new Date().toISOString(), to: "gorizont", email: "ops@same.example", subject: { en: "Same news" }, body: { en: "Arrives 17 Dec" }, kind: "update" }]);
+      return ["ML-SAME-1", "ML-SAME-2"];
+    });
+    for (const id of twice) await tx(pool, (q) => queueWorkflowMails(q, [id], "org:burst-same"));
+    expect((await fate(twice)).map((r) => r.held ?? r.status)).toEqual(["pending", "same"]);
   });
 
   it("e-mails a conversation once until it is read, however many messages", async () => {
