@@ -26,7 +26,7 @@ import { VET_POSTS } from "./desk";
 import { LIVE_ANIMALS, ROAD_VEHICLES, UNFRIENDLY_COUNTRIES, VEHICLES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
-import { declarationOwed, registeredDay } from "./declared";
+import { arrivesOn, declarationOwed, ratesDay, registeredDay, validOn } from "./declared";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
 import { offChecklist } from "./rows";
@@ -135,11 +135,11 @@ export { orderOf } from "./stage";
 
 /** A rule about the goods: it reads the tariff once the codes are known, the type of goods until then. */
 const aboutGoods = (r: Rule) => !!(r.when.goods || r.when.trigger || r.when.agencies || r.when.hs || r.when.conformity);
-/** The day the goods are declared, as the file can tell it: the day they arrive, today until it is known. The rates
- * that day are the ones customs applies (ТК ЕАЭС ст. 51): an agreement's, a measure's, a list's in force. */
-export const declaredOn = (s: { eta?: string }) => homeDay(s.eta ?? clock());
+/** The day whose rates and measures apply (ТК ЕАЭС ст. 6 п. 1): the day the declaration is registered, before it the later
+ * of today and the day the goods arrive (declared.ts ratesDay): an agreement's, a measure's, a list's in force. */
+export const declaredOn = ratesDay;
 /** What a requirement's trigger reads of the file itself: where the goods come from, how they travel. */
-export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & { eta?: string; purpose?: Purpose; post?: string }): FileFacts => {
+export const factsOf = (s: Pick<Shipment, "mode" | "origin"> & Partial<Pick<Shipment, "declaration">> & { eta?: string; purpose?: Purpose; post?: string }): FileFacts => {
   const from = s.origin?.from ?? s.origin?.country;
   return { mode: s.mode, on: declaredOn(s), ...(s.purpose ? { purpose: s.purpose } : {}), ...(s.origin?.country ? { originGroup: originGroup(s.origin.country), origin: s.origin.country } : {}),
     ...(from ? { from } : {}), ...(crossed(s, from) ? { through: crossed(s, from) } : {}) };
@@ -1838,7 +1838,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     declared under another code is flagged with the code of the day, never held: the classification is the
   //     declarant's (QA RF-10)
   {
-    const day = registeredDay(s) ?? declaredOn(s);
+    const day = ratesDay(s);
     // (the file's lines, the codes it was opened with among them: the code is the file's from the start)
     const sugar = s.lines.map((l) => ({ hs: l.hs, on: sugarCodeOn(l.hs, day) })).filter((x) => !!x.on);
     if (sugar.length) {
@@ -2035,19 +2035,19 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 5. no paper issued for one consignment is on another file
   checks.push(reuseCheck(st, s));
-  // 5b. every certificate on the file in force when the goods arrive (through its last day), or today while the arrival
-  //     isn't known: one that has run out is no certificate for these goods
+  // 5b. every certificate on the file in force on its day (declared.ts validOn: the day the declaration is registered for a
+  //     certificate or declaration of conformity, the day the goods arrive for the rest): one that has run out is no
+  //     certificate for these goods
   {
     const certs = s.checklist.filter((i) => i.doc && !isAsk(i) && entryKind(i.type) === "certificate").map((i) => st.docs[i.doc!]).filter((d): d is Doc => !!d?.validUntil);
     if (certs.length) {
-      const by = declaredOn(s);
-      const out = certs.filter((d) => homeDay(d.validUntil!) < by);
+      const out = certs.filter((d) => homeDay(d.validUntil!) < validOn(s, d.type));
       const ran = (d: Doc) => homeDay(d.validUntil!) < homeDay(clock());
       // (a certificate or declaration of conformity for serial production runs five years at most, unless its technical
       // regulation says otherwise: Решение Коллегии ЕЭК № 44, пп. 79, 112; a flag, the regulation may allow longer, QA DOP-03)
       const long = certs.filter((d) => (d.type === "COC" || d.type === "DOCONF") && !!d.date && d.validUntil!.slice(0, 10) > `${Number(d.date.slice(0, 4)) + 5}${d.date.slice(4, 10)}`);
       const said = { st, s };
-      checks.push({ key: "validity", label: b("Certificates in force on arrival", "Сертификаты действуют на момент прибытия"), state: out.length ? "fail" : long.length ? "warn" : "pass",
+      checks.push({ key: "validity", label: b("Certificates in force on the day the declaration is registered", "Сертификаты действуют на день регистрации ДТ"), state: out.length ? "fail" : long.length ? "warn" : "pass",
         // each by name and date, as the one that runs out is: never a count, as the check is the file's and a viewer's
         // list names only the certificates released to it
         detail: out.length
@@ -2190,7 +2190,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const foods = (pl?.lines ?? []).filter((l, i) => isFoodLine(goods[i]?.hs || l.hs));
     const food = foods.filter((l) => !!l.expires), undated = foods.filter((l) => !l.expires);
     if (pl && foods.length) {
-      const by = declaredOn(s);
+      const by = arrivesOn(s);
       const gone = food.filter((l) => homeDay(l.expires!) <= by);
       const soonest = [...food].sort((a, c) => a.expires!.localeCompare(c.expires!))[0];
       const lapsed = gone.length ? b(gone.map((l) => `${l.desc.en} runs out on ${fmtDate(l.expires!, "en")}`).join("; ") + (s.eta ? `, by the time it arrives (${fmtDate(s.eta, "en")})` : ""), gone.map((l) => `срок годности «${ruOf(l.desc)}» истекает ${fmtDate(l.expires!, "ru")}`).join("; ") + (s.eta ? `, к моменту прибытия (${fmtDate(s.eta, "ru")})` : "")) : undefined;

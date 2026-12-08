@@ -1144,8 +1144,8 @@ const DEMO_RATES: Record<string, number> = { USD: 80, EUR: 92, GBP: 105, CNY: 11
 let RATES: Record<string, number> = { [HOME.currency.code]: 1 };
 let fxAsOf: { date: string; source: string } | undefined;
 export function setRates(rub: Record<string, number>, asOf?: { date: string; source: string }) {
-  // to six significant figures: the rate the declaration sheet shows is the one it converts with
-  RATES = { ...RATES, ...Object.fromEntries(Object.entries(rub).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && Number.isFinite(r) && r > 0).map(([c, r]) => [c, +r.toPrecision(6)])), [HOME.currency.code]: 1 };
+  // as the Bank of Russia publishes it (its Value over its Nominal), never rounded: the sheet shows the rate it converts with
+  RATES = { ...RATES, ...Object.fromEntries(Object.entries(rub).filter(([c, r]) => /^[A-Z]{3}$/.test(c) && Number.isFinite(r) && r > 0)), [HOME.currency.code]: 1 };
   fxAsOf = asOf;
 }
 // the Bank of Russia's tables of past days the state carried, by day (RF-05): a registered declaration converts at its own day's
@@ -1153,14 +1153,18 @@ const DAYS = new Map<string, Record<string, number>>();
 /** Keep the tables of days (roubles per unit of each currency): they add to those held, a day's table never changes. */
 export function setRatesByDay(days: Record<string, Record<string, number>>) { for (const [d, t] of Object.entries(days)) DAYS.set(d, t); }
 export const ratesByDay = () => Object.fromEntries(DAYS);
-/** Whether the table of a day is held. */
-export const hasRatesOn = (day?: string) => !!day && DAYS.has(day);
-/** Run `fn` at the rates of `day` where its table is held, else at the rates in use: never another day's at a guess. */
+/** The day of the table in force on a day: the bank publishes a table under the day it takes effect from, so Saturday's is in
+ * force on the Sunday and the Monday, and the last working day's through the holidays (ТК ЕАЭС ст. 38 п. 8); none before
+ * the first table held. */
+export const rateDayOf = (day?: string) => day ? [...DAYS.keys()].filter((d) => d <= day).sort().pop() : undefined;
+/** Whether a table is held that is in force on a day. */
+export const hasRatesOn = (day?: string) => !!rateDayOf(day);
+/** Run `fn` at the rates in force on `day` where a table is held for it, else at the rates in use: never a guess. */
 export function atRatesOf<T>(day: string | undefined, fn: () => T): T {
-  const t = day ? DAYS.get(day) : undefined;
+  const on = rateDayOf(day), t = on ? DAYS.get(on) : undefined;
   if (!t) return fn();
   const was = { RATES, fxAsOf };
-  RATES = { ...t, [HOME.currency.code]: 1 }; fxAsOf = { date: day!, source: FX_CBR };
+  RATES = { ...t, [HOME.currency.code]: 1 }; fxAsOf = { date: on!, source: FX_CBR };
   try { return fn(); } finally { RATES = was.RATES; fxAsOf = was.fxAsOf; }
 }
 const table = () => (fxAsOf || !fabricating() ? RATES : { ...DEMO_RATES, ...RATES });

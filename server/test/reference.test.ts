@@ -353,8 +353,10 @@ describe("exchange rates from the Bank of Russia", () => {
     const day = (d: string, usd: string): Getter => async (url) => ({ status: 200, type: "application/xml", url, body: Buffer.from(xml(d, TABLE.map((r) => (r[0] === "USD" ? ["USD", 1, usd] as const : r)))) });
     await refreshRates(pool, fxFrom("https://fx.example", day("02.10.2026", "80,0000")));
     await refreshRates(pool, fxFrom("https://fx.example", day("03.10.2026", "90,0000")));
-    const t = await ratesOn(pool, ["2026-10-02", "2026-10-03", "2026-09-01"]);
+    const t = await ratesOn(pool, ["2026-10-02", "2026-10-03", "2026-09-01", "2026-10-05"]);
+    // (5 October 2026 is a Monday: the table in force is the one published under the 3rd)
     expect(Object.keys(t).sort()).toEqual(["2026-10-02", "2026-10-03"]);
+    expect(atRatesOf("2026-10-05", () => toRub(1, "USD"))).toBe(90);
     expect(atRatesOf("2026-10-02", () => toRub(1, "USD"))).toBe(80);
     expect(atRatesOf("2026-09-01", () => toRub(1, "USD"))).toBe(toRub(1, "USD"));
     expect(await ratesOn(pool, [])).toEqual({});

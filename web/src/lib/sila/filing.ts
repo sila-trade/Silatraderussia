@@ -16,7 +16,7 @@ import { currencyCoded, VALUATION_METHODS } from "./classifiers";
 import type { Doc, DocType, Line, Org, Shipment, State } from "./types";
 import { customsFee, exciseLine, exciseOn, importVat, recyclingFeeBy, vatRateOn } from "./payments";
 import { INSTRUMENT } from "./law";
-import { atRatesOf, dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, tariffAsOf, toRub, type Who, isTariffCode } from "./tariff";
+import { atRatesOf, dutyEstimate, FX_CBR, hasRate, lineName, lineOf, rateDayOf, ratesAsOf, tariffAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId } from "./rows";
@@ -170,12 +170,12 @@ export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number
 export const sheetVat = (st: State, s: Shipment) => sheetVatOf(st, s)?.rub;
 /**
  * Sila's estimate of the excise at import (НК РФ ст. 193 п. 1; payments.ts exciseLine): each goods line's, at the rates
- * of the year the goods arrive (the file's ETA, else today). `need`: the first line that still has to say something for
+ * of the year the declaration is registered (declared.ts ratesDay). `need`: the first line that still has to say something for
  * it (which kind the goods are, their strength, the engine's power, the quantity), the one question the importer answers
  * on the invoice line; `whole` when every line excise may be due on is estimated. DT-11.
  */
-export function sheetExcise(st: State, s: Shipment, today = new Date().toISOString()) {
-  const lines = goodsLines(st, s), each = lines.map((l) => exciseLine(l, s.eta ?? today));
+export function sheetExcise(st: State, s: Shipment) {
+  const lines = goodsLines(st, s), each = lines.map((l) => exciseLine(l, declaredOn(s)));
   const at = each.findIndex((x) => !!x && "need" in x), x = each[at];
   return {
     each, rub: Math.round(each.reduce((a, x) => a + (x && "rub" in x ? x.rub : 0), 0) * 100) / 100,
@@ -381,7 +381,7 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
   const rate = cur && cur !== HOME.currency.code && hasRate(cur) ? toRub(1, cur) : undefined, fx = ratesAsOf();
   // (the rate the sheet converts at is an estimate until it is the one of the day customs registers the declaration:
   // ТК ЕАЭС ст. 38 п. 8, ст. 52 п. 6; RF-05)
-  const filedOn = registeredDay(s), estimate = fx && filedOn && filedOn === fx.date ? "" : " — " + inLang(tx, msg("filing.rateEstimate"));
+  const filedOn = registeredDay(s), estimate = fx && filedOn && rateDayOf(filedOn) === fx.date ? "" : " — " + inLang(tx, msg("filing.rateEstimate"));
   const part = (p: ValuePart) => p.state === "in" ? { v: fmtMoney(p.amount ?? 0, p.currency, lang) + (p.beyond ? `, ${L(freightBeyondWords(p.beyond))}` : ""), from: p.doc }
     : { v: p.state === "included" ? inLang(tx, msg("filing.sheetRows.1", { rule: { code: `${v.rule}` } })) : p.state === "owed" ? tx("Waiting for the freight invoice", "Ожидается инвойс за фрахт")
       : p.doc ? tx("Not stated on the insurance document", "Не указано в страховом документе") : tx("None on the file", "В досье нет"), from: p.doc };

@@ -219,9 +219,9 @@ export const MESSAGES = {
     note: "Each certificate by its name and number (check.validity.one), each a clause: never a count, as the check is the file's and a viewer's list names only the certificates released to it (M54). Any list said on its own uses it too: a check's findings, the documents a reminder names (actions.ts remindDue).",
   },
   "check.validity.out": {
-    en: "{doc} {ran, select, yes {ran out} other {runs out}} on {until}{ran, select, yes {} other {, before the goods arrive}}", ru: "{doc}: срок действия {ran, select, yes {истек} other {истекает}} {until}{ran, select, yes {} other {, еще до прибытия товаров}}",
+    en: "{doc} {ran, select, yes {ran out} other {runs out}} on {until}", ru: "{doc}: срок действия {ran, select, yes {истек} other {истекает}} {until}",
     p: { doc: "doc", ran: "key", until: "date" },
-    note: "A certificate, by its name and number, that runs out before the goods arrive: `ran` yes when its day has passed.",
+    note: "A certificate, by its name and number, that runs out before the day it must be in force on (check-law.ts validity): `ran` yes when its day has passed.",
   },
   "check.validity.one": {
     en: "{doc} valid to {until}", ru: "{doc}: действует до {until}", p: { doc: "doc", until: "date" },

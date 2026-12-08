@@ -16,6 +16,7 @@ import { postToday } from "./arrival";
 import { homeDays } from "../format";
 import { PERIODS } from "./periods";
 import { permitsFirst } from "./process";
+import { registeredOn } from "./declared";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { customsValue, valuationMethod } from "./value";
@@ -456,15 +457,7 @@ export function fileBlockers(st: St, s: Shipment, a: Actor, number: string): Blo
   return out;
 }
 
-/** The day a goods declaration was registered, read from its number (DDMMYY between the slashes), "2026-11-29": none
- *  where the number isn't in the form customs gives it, or names no real day. */
-export function registeredOn(number?: string): string | undefined {
-  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\d{7}$/.exec((number ?? "").trim());
-  if (!m) return undefined;
-  // (a two-digit year: 70 to 99 the last century's, so "99" reads 1999, not a day 73 years to come)
-  const [d, mo, y] = [Number(m[1]), Number(m[2]), (Number(m[3]) >= 70 ? 1900 : 2000) + Number(m[3])], t = new Date(Date.UTC(y, mo - 1, d));
-  return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? `${y}-${m[2]}-${m[1]}` : undefined;
-}
+export { registeredOn };
 /** A goods declaration's registration number has the form customs gives it: the 8-digit code of the customs office, the
  *  registration date (DDMMYY, a real day) and the 7-digit number, slash-separated. */
 export const declarationNoOk = (number: string) => !!registeredOn(number);
