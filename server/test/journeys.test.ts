@@ -1225,7 +1225,9 @@ function screenProps(where: string, who: string, words: { screen: string; words:
     // to the other ("Transport document: Bill of lading → Sea waybill")
     const bill = s.mode === "sea" && s.billKind === "swb" ? /\bbills? of lading\b|\bB\/L\b/i.exec(w.words.en.replace(/[^.:;]*\b(?:not|no|nor|instead of|rather than)\b[^.:;]*\bbills? of lading\b[^.:;]*|[^.:;\n]*\bbills? of lading\b[^.:;\n]*→[^.:;\n]*/gi, "")) : null;
     if (bill) problems.push(`${where}: ${at(w)} says "${bill[0]}" on a file under a sea waybill: "${w.words.en.slice(0, 200)}"`);
-    const other = OTHER_MODES_WORDS[s.mode]?.exec(w.words.en);
+    // (a rail file may go by sea first, on a bill of lading of the sea leg or one multimodal bill, QA WL-08: the sentences that
+    // say so (the sea leg, the multimodal bill, by sea first) keep the sea words; the rest of a rail file's texts do not)
+    const other = OTHER_MODES_WORDS[s.mode]?.exec(s.mode === "rail" ? w.words.en.split(/(?<=[.!?])\s+/).filter((x) => !/(multimodal|sea leg|sea bill|by sea)/i.test(x)).join(" ") : w.words.en);
     if (other) problems.push(`${where}: ${at(w)} says "${other[0]}" on a file by ${s.mode}: "${w.words.en.slice(0, 200)}"`);
     // (a record that names every party by name, the reader too: the eBL's chain of title, as printed with it)
     const selfLine = w.screen === "the eBL's chain of title" ? undefined : opensWithSelf(w.words.en);
