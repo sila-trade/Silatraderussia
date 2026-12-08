@@ -130,8 +130,9 @@ export const btnLg = {
 export const field = "block w-full rounded-lg border border-line-strong bg-surface-solid px-3 py-2 text-[13.5px] max-sm:text-[16px] text-fg outline-none transition placeholder:text-faint focus:border-sea-400 focus:ring-4 focus:ring-sea-400/15";
 export const label = "mb-1.5 block text-[12px] font-medium text-muted";
 
-export function Th({ children, className }: { children?: React.ReactNode; className?: string }) {
-  return <th className={cx("px-4 py-2.5 text-start text-[12.5px] font-medium text-muted", className)}>{children}</th>;
+/** A column's heading; `end` for a column of amounts or counts, set to the end as its figures are. */
+export function Th({ children, className, end }: { children?: React.ReactNode; className?: string; end?: boolean }) {
+  return <th className={cx("px-4 py-2.5 text-[12.5px] font-medium text-muted", end ? "text-end" : "text-start", className)}>{children}</th>;
 }
 export function Td({ children, className }: { children?: React.ReactNode; className?: string }) {
   return <td className={cx("px-4 py-3.5 align-middle text-[13.5px]", className)}>{children}</td>;

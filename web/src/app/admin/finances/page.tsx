@@ -35,7 +35,7 @@ export default function Finances() {
   const st = me.st, fin = financeOf(st), seller = fin?.seller, gaps = sellerGaps(seller), on = feeOn(st);
   const rub = (n: number) => fmtMoney(n, "RUB", lang);
   const day = (iso?: string) => (iso ? fmtDate(iso, lang) : "—");
-  const m = (key: string, p: Record<string, unknown>) => say(renderBi(msg(key as never, p as never)));
+  const m = (key: string, p: Record<string, unknown>) => say(renderBi(msg(key as never, p as never), { st, viewer: me.org.id }));
   const f = draft ?? { ...BLANK, ...seller };
   const draftGaps = sellerGaps(f);
   const unpaid = unpaidInvoices(st);
@@ -81,7 +81,7 @@ export default function Finances() {
         <Card className="mb-6">
           <CardHeader title={say(F.unpaid)} count={unpaid.length} sub={say(F.unpaidSub)} />
           <div className="overflow-x-auto"><table className="w-full text-[13px]">
-            <thead><tr><Th>{say(F.invoice)}</Th><Th>{say(F.company)}</Th><Th className="text-end">{say(F.amount)}</Th><Th>{say(F.issued)}</Th><Th /></tr></thead>
+            <thead><tr><Th>{say(F.invoice)}</Th><Th>{say(F.company)}</Th><Th end>{say(F.amount)}</Th><Th>{say(F.issued)}</Th><Th /></tr></thead>
             <tbody>{unpaid.map((i) => (
               <tr key={i.id} className="border-t border-line">
                 <Td>{i.id}</Td><Td><div>{say(st.orgs[i.org]?.short)}</div><div className="text-[12px] text-muted">ИНН {st.orgs[i.org]?.ids.customsCode ?? "—"}</div></Td>
@@ -96,7 +96,7 @@ export default function Finances() {
       <Card className="mb-6">
         <CardHeader title={say(F.balances)} count={importers.length} action={<button className={btn.ghost} onClick={exportCsv}>{say(F.exportCsv)}</button>} />
         <div className="overflow-x-auto"><table className="w-full text-[13px]">
-          <thead><tr><Th>{say(F.company)}</Th><Th className="text-end">{say(F.balance)}</Th><Th className="text-end">{say(F.filesInMonth)}</Th><Th className="text-end">{say(F.feesInMonth)}</Th><Th>{say(F.lastTopUp)}</Th></tr></thead>
+          <thead><tr><Th>{say(F.company)}</Th><Th end>{say(F.balance)}</Th><Th end>{say(F.filesInMonth)}</Th><Th end>{say(F.feesInMonth)}</Th><Th>{say(F.lastTopUp)}</Th></tr></thead>
           <tbody>{importers.map((o) => { const mm = feesInMonth(st, o.id, month), t = lastTopUp(st, o.id); return (
             <tr key={o.id} className="cursor-pointer border-t border-line hover:bg-surface-2" onClick={() => setJournal(o.id)}>
               <Td><div>{say(o.short)}</div><div className="text-[12px] text-muted">ИНН {o.ids.customsCode ?? "—"}</div></Td>
@@ -114,7 +114,7 @@ export default function Finances() {
         <div className="px-5 pb-4 text-[12.5px] text-muted">
           {on && fin?.at ? m("finance.onSince", { date: { date: fin.at }, person: { person: fin.by ?? "" } }) : !on && gaps.length ? say(F.onceDetails) : null}
           <details className="mt-2"><summary className="cursor-pointer text-fg">{say(F.bands)}</summary>
-            <table className="mt-2 w-full max-w-md text-[13px]"><thead><tr><Th>{say(F.value)}</Th><Th className="text-end">{say(F.feeWithVat)}</Th></tr></thead>
+            <table className="mt-2 w-full max-w-md text-[13px]"><thead><tr><Th>{say(F.value)}</Th><Th end>{say(F.feeWithVat)}</Th></tr></thead>
               <tbody>{FEE_BANDS.map(([from, upTo, fee]) => (
                 <tr key={fee} className="border-t border-line"><Td>{upTo === Infinity ? m("finance.bandOver", { from: { code: rub(from) } }) : from ? `${rub(from)} — ${rub(upTo)}` : m("finance.bandUpTo", { upTo: { code: rub(upTo) } })}</Td><Td className="text-end tabular-nums">{rub(fee)}</Td></tr>))}
               </tbody></table>

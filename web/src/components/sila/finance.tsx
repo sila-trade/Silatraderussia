@@ -12,9 +12,10 @@ export function JournalTable({ rows }: { rows: ReturnType<typeof journalOf> }) {
   const say = useSay();
   const { lang } = useT();
   const rub = (n: number) => fmtMoney(n, "RUB", lang);
+  if (!rows.length) return <p className="px-5 pb-4 text-[12.5px] text-muted">{say(F.noEntries)}</p>;
   return (
     <div className="overflow-x-auto"><table className="w-full text-[13px]">
-      <thead><tr><Th>{say(F.date)}</Th><Th>{say(F.operation)}</Th><Th className="text-end">{say(F.amount)}</Th><Th className="text-end">{say(F.left)}</Th></tr></thead>
+      <thead><tr><Th>{say(F.date)}</Th><Th>{say(F.operation)}</Th><Th end>{say(F.amount)}</Th><Th end>{say(F.left)}</Th></tr></thead>
       <tbody>{rows.map((e) => (
         <tr key={e.id} className="border-t border-line">
           <Td>{fmtDate(e.at, lang)}</Td>

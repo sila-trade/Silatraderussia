@@ -29,7 +29,7 @@ export default function Balance() {
   if (!me || !canSeeBalance(me.st, me.actor)) return null;
   const st = me.st, org = me.org.id, seller = financeOf(st)?.seller, invoicing = !!seller && !sellerGaps(seller).length;
   const rub = (n: number) => fmtMoney(n, "RUB", lang);
-  const m = (key: string, p: Record<string, unknown>) => say(renderBi(msg(key as never, p as never)));
+  const m = (key: string, p: Record<string, unknown>) => say(renderBi(msg(key as never, p as never), { st, viewer: me.org.id }));
   const rows = journalOf(st, org), last = rows.find((e) => e.kind === "charge"), waiting = unpaidInvoices(st, org).reverse();
   const n = Number(amount.replace(/\s/g, ""));
   return (
