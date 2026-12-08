@@ -1,5 +1,5 @@
 import { PDFDocument } from "pdf-lib";
-import { COUNTRY, docNamed, MODE, POSTS } from "@core/catalog";
+import { COUNTRY, declaringOffice, docNamed, MODE, POSTS, postName } from "@core/catalog";
 import { declarationOf, docOf, goodsLines, shippedInvoice } from "@core/engine";
 import { consignments, declItems, itemQuantity, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffUnitWord, type DeclItem } from "@core/filing";
 import { DECLARATION_UI } from "@core/broker-ui";
@@ -36,7 +36,9 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
     [say(PDF_UI.shipmentFile), s.id],
     [say(PDF_UI.importer), `${imp ? say(imp.name) : "-"}${imp?.ids.cr ? ` · ${imp.ids.cr}` : ""}`],
     [say(PDF_UI.customsBroker), `${say(broker.name)}${broker.ids.brokerLicence ? ` · ${broker.ids.brokerLicence}` : ""}`],
-    [say(PDF_UI.customsPost), `${POSTS[s.post] ? say(POSTS[s.post].name) : s.post} · ${say(MODE[s.mode])}`],
+    // (the post the declaration is filed with, as the sheet says it; the place the goods arrive at is its own line)
+    [say(PDF_UI.customsPost), declaringOffice(s.post) ? `${say(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}` : s.post],
+    [say(PDF_UI.arrivalPlace), `${POSTS[s.post] ? say(postName(s.post)) : s.post} · ${say(MODE[s.mode])}`],
     [say(PDF_UI.goods), `${say(s.goods)} · ${COUNTRY[s.origin.country] ? say(COUNTRY[s.origin.country]) : s.origin.country}`],
     // (prepared and approved by the same authorised signatory is one act: its approval, the owner's decision of 2 November)
     ...(d.approvedBy && d.preparedBy === d.approvedBy ? [] : [[say(PDF_UI.prepared), `${who(d.preparedBy)}${d.preparedAt ? ` · ${day(d.preparedAt)}` : ""}`] as [string, string]]),

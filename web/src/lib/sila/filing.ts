@@ -19,6 +19,7 @@ import { INSTRUMENT } from "./law";
 import { atRatesOf, dutyEstimate, FX_CBR, hasRate, lineName, lineOf, ratesAsOf, tariffAsOf, toRub, type Who, isTariffCode } from "./tariff";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
+import { powerOfAttorney } from "./roles";
 import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId } from "./rows";
 
 /** One value of the declaration, with the checked document it comes from. `id` marks real identifiers (set in mono). */
@@ -398,6 +399,11 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
   // (a company by its name and address, Решение КТС № 257, графы 2, 8, 9 and 14; DT-05)
   const party = (o: Org) => `${L(o.name)} · ${L(orgPlace(o))}`;
   const shippers = suppliersOf(s).map((o) => st.orgs[o]).filter((o): o is Org => !!o);
+  // (box 2: the shipper the transport document names, by the company it is where the file knows one by that name, else the
+  // document's own words; the file's suppliers where the document names none or the file has several, L6-06)
+  const shipperName = (x: string) => x.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").replace(/\b(co|ltd|llc|inc|limited|company|ооо|ао|зао)\b/g, "").replace(/\s+/g, " ").trim();
+  const named = shippers.length < 2 ? tr?.shipper?.trim() : undefined;
+  const sender = named ? (Object.values(st.orgs).find((o) => [o.name.en, o.name.ru].some((n) => !!n && shipperName(n) === shipperName(named))) ?? undefined) : undefined;
   const from = exportCountry(st, s), filed = s.origin.from ?? s.origin.country;
   // the value customs charges duty on: the invoice, with the freight and insurance its terms leave out (value.ts)
   const v = customsValue(st, s);
@@ -459,7 +465,7 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       { k: tx("Taxpayer number (INN)", "ИНН/КПП (гр. 8, 14)"), v: imp.ids.customsCode ? `${imp.ids.customsCode}${imp.ids.kpp ? `/${imp.ids.kpp}` : ""}` : "—", id: true },
       // (the shipper the goods leave with, each supplier of a file with two: the file's exporters; the seller, who may be
       // another company, is the valuation declaration's, DT-05)
-      { k: tx("Exporter", "Отправитель, экспортер (гр. 2)"), v: shippers.length ? shippers.map(party).join("; ") : "—", from: tr },
+      { k: tx("Exporter", "Отправитель, экспортер (гр. 2)"), v: named ? (sender ? party(sender) : named) : shippers.length ? shippers.map(party).join("; ") : "—", ...(named ? { from: tr } : {}) },
       { k: tx("Seller", "Продавец (" + dts + ", гр. 1)"), v: sellers.length ? sellers.map(party).join("; ") : "—", from: inv },
       // (the country of the seller, the importer's counterparty under the contract: Решение КТС № 257, графа 11; CW-07)
       { k: tx("Trading country", "Торгующая страна (гр. 11)"), v: coded(sellers.map((o) => o.country)), from: inv },
@@ -471,7 +477,9 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       // (the broker's person who signed the declaration, the box's filler, with the authority Sila holds for them: Решение КТС
       // № 257, графа 54; their identity document, telephone and the power of attorney's date aren't held: DT-07)
       ...(signer ? [{ k: tx("Declaration filled in by", "Лицо, заполнившее ДТ (гр. 54)"), v: `${L(signer.name)} · ${L(signer.role)}` },
-        ...(signer.licence ? [{ k: tx("Power of attorney or register entry", "Доверенность или запись в реестре (гр. 54)"), v: signer.licence, id: true }] : [])] : []),
+        // (their own power of attorney's number; the head signs on the company's own authority, whose register number is never
+        // theirs: roles.ts powerOfAttorney, L6-08)
+        ...(signer.licence ? [{ k: tx("Power of attorney or register entry", "Доверенность или запись в реестре (гр. 54)"), v: powerOfAttorney(st, signer) ?? inLang(tx, msg("filing.box54.headAuthority")), id: !!powerOfAttorney(st, signer) }] : [])] : []),
       ...(s.agent && st.orgs[s.agent] ? [{ k: tx(agentRoleOf(st, s).en, ruOf(agentRoleOf(st, s))), v: L(st.orgs[s.agent].name) }] : []),
       ...(overland(s.mode) && tr?.issuingBody?.en ? [{ k: tx("Carrier", "Перевозчик"), v: L(tr.issuingBody), from: tr }] : []),
     ],
