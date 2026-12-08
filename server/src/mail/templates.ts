@@ -1,5 +1,5 @@
 import { notSaid, sentencesOf } from "@core/workflow/text-props";
-import { type Bi, type Lang, inLangOf, tidy, ruOf } from "../../../web/src/lib/i18n";
+import { type Bi, type Lang, inLangOf, tidy, ruOf, ruN } from "../../../web/src/lib/i18n";
 import { MAIL, type MailKind } from "@core/mail";
 import type { Doc, Shipment } from "@core/types";
 import { goodsSeenBy } from "@core/view";
@@ -95,6 +95,13 @@ export const TEMPLATES = {
       `Досье ${d.file} закрыто ${d.closed}. Sila хранит записи закрытого досье пять лет, затем удаляет досье, его документы и сохраненные файлы. Имена и контакты в журнале команд и в записях реестра доказательств обезличиваются; отпечатки и номера остаются.`),
       b("Download the documents you need before then: the law asks a company to keep its own records for five years (Tax Code art. 23, Federal Law 402-FZ art. 29).", "Скачайте нужные документы до этой даты: закон обязывает саму компанию хранить свои записи пять лет (НК РФ ст. 23, 402-ФЗ ст. 29).")],
     { url: d.url, label: b("Open the file", "Открыть досье") }),
+  // past the hour's e-mails to an address (burst.ts RECIPIENT_HOURLY), one at the hour's end says how many more there
+  // were; they are in Sila (A5-05, В-36)
+  heldHour: (d: { n: number; max: number; url: string }, lang: Lang) => render(lang,
+    b(`${d.n} more ${d.n === 1 ? "update" : "updates"} on Sila`, `Еще ${d.n} ${ruN(d.n, ["событие", "события", "событий"])} в Sila`),
+    [b(`Sila sends an address at most ${d.max} e-mails an hour, and this hour's were used. The ${d.n} ${d.n === 1 ? "update" : "updates"} after them ${d.n === 1 ? "was" : "were"} not e-mailed: you will find them in Sila.`,
+      `Sila отправляет на один адрес не больше ${d.max} ${ruN(d.max, ["письма", "писем", "писем"])} в час, и за этот час они исчерпаны. О ${d.n} ${ruN(d.n, ["событии", "событиях", "событиях"])} после них писем не было: они в Sila.`)],
+    { url: d.url, label: b("Open Sila", "Открыть Sila") }),
   mfaChanged: (d: { on: boolean }, lang: Lang) => render(lang, d.on ? b("Two-step sign-in is on", "Двухэтапный вход включен") : b("Two-step sign-in is off", "Двухэтапный вход выключен"),
     [d.on ? b("Signing in now also asks for a code from your authenticator app.", "Теперь при входе также запрашивается код из приложения-аутентификатора.") : b("Signing in no longer asks for a code.", "Код при входе больше не запрашивается.")], null,
     b("If this wasn't you, reset your password now and contact Sila.", "Если это были не вы, сбросьте пароль сейчас и свяжитесь с Sila.")),

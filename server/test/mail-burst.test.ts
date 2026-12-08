@@ -7,6 +7,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
 import { tx } from "../src/db/q";
 import { queueWorkflowMails, RECIPIENT_HOURLY, SENDER_HOURLY } from "../src/mail/burst";
+import { drainOutbox } from "../src/mail/outbox";
+import { loadConfig } from "../src/config";
 import { freshDb } from "./db";
 import { deltaHolds, everyone } from "./delta";
 
@@ -15,6 +17,7 @@ import { deltaHolds, everyone } from "./delta";
 // Past these an e-mail is held, not sent; the work itself goes on.
 
 let pool: Pool, close: () => Promise<void>;
+const quiet = { info: () => {}, warn: () => {}, error: () => {} };
 beforeAll(async () => {
   resetEnv();
   ({ pool, close } = await freshDb());
@@ -82,6 +85,13 @@ describe("e-mail without bursts", () => {
     const many = await insert(RECIPIENT_HOURLY + 5, () => "ops@burst-one.example");
     expect(await tx(pool, (q) => queueWorkflowMails(q, many, "org:burst-a"))).toBe(RECIPIENT_HOURLY);
     expect((await fate(many)).filter((r) => r.held === "recipient")).toHaveLength(5);
+    // and at the hour's end one e-mail tells the address how many more there were (A5-05, В-36)
+    const told = async () => (await pool.query<{ next_at: string; template: string; status: string; subject: string | null }>(
+      "select next_at, payload->>'template' as template, status, payload->'rendered'->>'subject' as subject from outbox where kind = 'account' and ref = 'ops@burst-one.example'")).rows;
+    expect((await told()).map((r) => [r.template, r.status, new Date(r.next_at).getTime() % 3_600_000])).toEqual([["heldHour", "pending", 0]]);
+    await pool.query("update outbox set next_at = now() where kind = 'account' and ref = 'ops@burst-one.example'");
+    await drainOutbox(pool, loadConfig({ ...process.env, MAIL_TRANSPORT: "log", SANDBOX: "on", TEST_ROUTES: "false" }), quiet, 1);
+    expect(await told()).toMatchObject([{ status: "sent", subject: "Еще 5 событий в Sila · 5 more updates on Sila" }]);
     // one company, many addresses
     const wide = await insert(SENDER_HOURLY + 3, (i) => `p${i}@burst-wide.example`);
     expect(await tx(pool, (q) => queueWorkflowMails(q, wide, "org:burst-b"))).toBe(SENDER_HOURLY);

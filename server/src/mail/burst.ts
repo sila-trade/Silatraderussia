@@ -59,6 +59,19 @@ export async function noteMail(q: Q, mailId: string, status: "held" | "expired" 
 }
 
 /**
+ * The e-mail that tells an address, at the end of the hour, how many of Sila's e-mails the hour's limit held (A5-05,
+ * В-36): queued once, at the hour's first held, to go when the hour (bump's window) ends; it counts them as it goes
+ * (outbox.ts renderRow). `org`, `person`: whom the first held one was for, for its language.
+ */
+async function heldHour(q: Q, to: string, org?: string, person?: string) {
+  const since = Math.floor(Date.now() / 3_600_000) * 3_600_000, until = since + 3_600_000;
+  await q.query("insert into outbox (kind, ref, payload, next_at) values ('account', $1, $2, $3)",
+    [to, { to, template: "heldHour", data: { since: new Date(since).toISOString(), until: new Date(until).toISOString(), ...(org ? { org } : {}), ...(person ? { person } : {}) } }, new Date(until)]);
+  // a server that rests when idle stays up until it is out
+  wakeFor(until - Date.now() + 60_000);
+}
+
+/**
  * Queue a command's workflow e-mails (rows of `mails`), holding those past the limits. `sender`: whose command it was
  * (`org:<id>` or `link:<request>`), or null for Sila's own rounds. Returns how many will go out.
  */
@@ -87,7 +100,12 @@ export async function queueWorkflowMails(q: Q, ids: string[], sender: string | n
       else if ((await bump(q, `mailsame:${same}`, SAME_MINUTES * 60)) > 1) held = "same";
       // an e-mail joining one already waiting adds no e-mail to the address's hour
       // (what asks the reader to act is never held back by the hour: customs' question, the declaration to approve)
-      else if (!joins && !m?.link && !(m?.kind && AT_ONCE.has(m.kind)) && (await bump(q, `mailto:${to}`, 3600)) > RECIPIENT_HOURLY) held = "recipient";
+      else if (!joins && !m?.link && !(m?.kind && AT_ONCE.has(m.kind))) {
+        const n = await bump(q, `mailto:${to}`, 3600);
+        if (n > RECIPIENT_HOURLY) held = "recipient";
+        // the hour's first held: one e-mail at the hour's end says how many more there were (A5-05, В-36)
+        if (n === RECIPIENT_HOURLY + 1) await heldHour(q, to, m?.org ?? undefined, m?.person ?? undefined);
+      }
     }
     if (held) { await q.query("insert into outbox (kind, ref, payload, status) values ('mail', $1, $2, 'held')", [id, { mail: id, held }]); if (held !== "same") await noteMail(q, id, "held"); continue; }
     if (!batch) { await q.query("insert into outbox (kind, ref, payload) values ('mail', $1, $2)", [id, { mail: id }]); out++; continue; }

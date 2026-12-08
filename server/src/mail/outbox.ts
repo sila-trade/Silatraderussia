@@ -13,7 +13,7 @@ import { gmailLink, gmailSender, type Out as GmailOut } from "./gmail";
 import { Later, laterUntil, MaybeSent, sendOnce } from "./once";
 import { fileFacts, fileTopic, TEMPLATES, workflowMail, type Rendered, type Template } from "./templates";
 import { openRow } from "../core/sealed";
-import { noteMail } from "./burst";
+import { noteMail, RECIPIENT_HOURLY } from "./burst";
 import { rowDocId } from "@core/rows";
 
 // The outbox: every e-mail is a row written in the same transaction as the change that caused it, then sent here,
@@ -86,6 +86,7 @@ function transport(c: Config, q: Pool | PoolClient): Send | null {
 async function renderRow(pool: Pool | PoolClient, c: Config, r: Row): Promise<{ to: string; mail: Rendered; thread?: string } | null> {
   if (r.kind === "account") {
     const p = r.payload as { to: string; template: Template; data: Record<string, unknown>; lang: "en" | "ru" };
+    if (p.template === "heldHour") return heldHourMail(pool, c, p.to, p.data as { since: string; until: string; org?: string; person?: string });
     return { to: p.to, mail: (TEMPLATES[p.template] as (d: unknown, l: "en" | "ru") => Rendered)(p.data, p.lang) };
   }
   if (r.kind === "mail") {
@@ -93,6 +94,21 @@ async function renderRow(pool: Pool | PoolClient, c: Config, r: Row): Promise<{ 
     return renderMails(pool, c, rows.map((x) => openRow("mails", x.data)));
   }
   return null;
+}
+
+/**
+ * The hour's-end e-mail to an address (burst.ts heldHour): how many of Sila's e-mails to it the hour's limit held, in the
+ * language its e-mails are in (the person's, else the one chosen for the address, else its company's country's). None
+ * when none is held any more (a company removed meanwhile).
+ */
+async function heldHourMail(pool: Pool | PoolClient, c: Config, to: string, d: { since: string; until: string; org?: string; person?: string }) {
+  const { n } = (await pool.query<{ n: number }>(`select count(*)::int as n from outbox o join mails m on m.id = o.ref where o.kind = 'mail' and o.status = 'held'
+    and o.payload->>'held' = 'recipient' and lower(trim(m.data->>'email')) = $1 and o.created_at >= $2 and o.created_at < $3`, [to, d.since, d.until])).rows[0];
+  if (!n) return null;
+  const person = d.person ? (await pool.query<{ lang: string | null }>("select u.lang from people p left join users u on u.id = p.user_id where p.id = $1", [d.person])).rows[0]?.lang : undefined;
+  const chosen = person ?? (await pool.query<{ lang: string }>("select lang from mail_lang where email = $1", [to])).rows[0]?.lang;
+  const country = d.org ? (await pool.query<{ data: Org }>("select data from orgs where id = $1", [d.org])).rows[0]?.data.country : undefined;
+  return { to, mail: TEMPLATES.heldHour({ n, max: RECIPIENT_HOURLY, url: `${c.PUBLIC_URL}/` }, mailLang(country, chosen)) };
 }
 
 /**
