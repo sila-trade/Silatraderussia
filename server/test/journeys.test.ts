@@ -176,7 +176,7 @@ const UNPAID: Pace[] = ["unpaid-held", "unpaid-lapsed", "unpaid-delivered", "unp
  * contact, taxpayer number and a person's own e-mail changed; the supplier's account changed; every file cleared in a
  * sandbox. The importer's choices as the file runs: sent to customs after all, or withdrawn; its documents switched to
  * go automatically, or held for it to send. Sila's monitoring:
- * a possible sanctions match and a news report on the supplier, cleared, or confirmed (the supplier suspended, the sale
+ * a possible sanctions match and a news report on the supplier, cleared, or confirmed (a flag on the supplier, the sale
  * called off); a supplier's application refused once and given again; the bank's people changed by Sila's team. The
  * transport document covering two invoices, the importer adding the second as the file opens. The goods in before the
  * original bills, still with the importer's bank: the importer records the bank's shipping guarantee, the delivery order
@@ -2555,7 +2555,7 @@ function moveOnce(): boolean {
   if (pace === "auto-off" && !turned && started && s.autoRelease) { taking(imp, "sets the file to hold its documents for it to send", () => COMMANDS.setDistribution(st, actor(imp), id, false)); return true; }
   // ---- Sila's monitoring: its daily screening finds a possible match for the supplier on a sanctions list, and its due
   // diligence a news report; Sila's reviewer looks at both: another company of that name (cleared), or the same company
-  // (confirmed: the supplier is suspended, and the importer calls the sale off while no bank is bound to it)
+  // (confirmed: the supplier is flagged, not suspended, and the importer calls the sale off while no bank is bound to it)
   const watch = pace === "monitoring-cleared" || pace === "monitoring-confirmed" ? s.exporter : undefined;
   if (watch && st.orgs[watch] && !turned && started && !rules.bankHolds(st, s) && !isDeclared(s)) {
     const o = st.orgs[watch];
@@ -2569,13 +2569,13 @@ function moveOnce(): boolean {
   const alert = watch ? [...(st.orgs[watch]?.kyb?.alerts ?? []), ...(st.orgs[watch]?.alerts ?? [])].find((x) => x.state === "open") : undefined;
   if (watch && turned && alert) {
     const clear = pace === "monitoring-cleared", note = clear ? "Another company of the same name" : "The same company, listed by the Security Council";
-    ofItsOwn("sila", clear ? "Sila's reviewer clears the match and the report: another company of that name" : `Sila's reviewer confirms the match: ${nm(watch)} is suspended`, () => {
+    ofItsOwn("sila", clear ? "Sila's reviewer clears the match and the report: another company of that name" : `Sila's reviewer confirms the match: ${nm(watch)} is flagged`, () => {
       COMMANDS.decideAlert(st, actor("sila"), watch, alert.id, clear, note);
       if (st.orgs[watch]?.dd?.checks.some((c) => c.key === "media" && c.state === "found" && !c.review)) COMMANDS.reviewFinding(st, actor("sila"), watch, "media", !clear, note);
     });
     return true;
   }
-  if (pace === "monitoring-confirmed" && turned && st.orgs[s.exporter]?.suspended && !rules.bankHolds(st, s) && !eblLive(st, s)) { doing(imp, "calls the sale off: the file is cancelled", () => COMMANDS.cancelShipment(st, actor(imp), id, "The supplier is on a sanctions list", paidBack(st, id))); return true; }
+  if (pace === "monitoring-confirmed" && turned && [...(st.orgs[s.exporter]?.kyb?.alerts ?? []), ...(st.orgs[s.exporter]?.alerts ?? [])].some((x) => x.state === "confirmed") && !st.orgs[s.exporter]?.suspended && !rules.bankHolds(st, s) && !eblLive(st, s)) { doing(imp, "calls the sale off: the file is cancelled", () => COMMANDS.cancelShipment(st, actor(imp), id, "The supplier is on a sanctions list", paidBack(st, id))); return true; }
   // ---- the bank's people, kept by Sila's team (a bank joins by getting in touch): someone added, their name corrected,
   // and the person who acted for it until now removed
   if (pace === "bank-staff" && !turned && s.bank && st.orgs[s.bank]?.member && started) {

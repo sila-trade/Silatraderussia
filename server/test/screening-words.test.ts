@@ -10,7 +10,7 @@ describe("the screening page's words", () => {
   it("names each decision by what it is, with the party", () => {
     const org = { en: "Ningbo" };
     expect(screeningActWords("clear", org).en).toBe("Clear the alert: Ningbo");
-    expect(screeningActWords("suspend").en).toBe("Suspend the company");
+    expect(screeningActWords("listing", org).en).toBe("Confirm the listing: Ningbo");
     // (Russia's lists connected, RC-10: the screening is only yet to run; with none, it says so)
     expect(lastScreenedWords(null).en).toBe("Not screened yet");
     screenAgainstLists([]);
@@ -22,5 +22,7 @@ describe("the screening page's words", () => {
   it("says a confirmed US listing stays on the record and suspends nothing", () => {
     const a = { id: "a1", kind: "sanctions", state: "open", at: "2026-11-01T09:00:00Z", matches: [{ list: "us" }] } as unknown as KybAlert;
     expect(listingMeansWords(a).en).toMatch(/^The same company, on .+\. It stays on its record and raises its risk\. Nothing is suspended/);
+    // any other list, Rosfinmonitoring's among them: a flag too, and the banks, not Sila, freeze property
+    expect(listingMeansWords({ ...a, matches: [{ list: "rfm" }] } as unknown as KybAlert).en).toMatch(/^The same company, on Rosfinmonitoring.+It is a flag on its record.+nothing is suspended/);
   });
 });

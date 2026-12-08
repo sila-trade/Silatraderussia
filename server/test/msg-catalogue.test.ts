@@ -309,7 +309,6 @@ describe("every count from the catalogue", () => {
       ["history.instructBankOnGoods.1", "history.instructCollection.1"],
       ["history.answerSurrender.1", "history.surrenderAnswered.accepted"],
       ["history.askSurrender.1", "ebl.eblStepWords.11"],
-      ["audit.decideAlert.3", "audit.suspendOrg.suspended"],
       ["history.passOn.1", "history.financingAsked.bank"],
       ["history.recordGuarantee.named", "history.recordGuarantee.unnamed"],
       ["title.submitDocument.submitted", "act.answerWith.1"],

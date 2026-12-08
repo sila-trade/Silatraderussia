@@ -17,7 +17,7 @@ import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, he
 import { agencyOf, permitsFirst } from "./process";
 import { agencyDecides, agencyDue, agencyScope, agencyWhen, bodyOf, BOOKING, bookingKind, finalFor, forAgency, isRefusal, lawRequires, measuresFor, measureText, outcomeName, outcomesOf, pathName } from "./agency";
 import { citeText, AGENCY_BODIES, authority, bodyShort, DESKS } from "./law";
-import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOf, usListsOnly, verifiedAccounts } from "./kyb";
+import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, listsOf, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOnly, verifiedAccounts } from "./kyb";
 import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } from "./diligence";
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
@@ -8039,8 +8039,10 @@ function readingTaken(read: CircularReading | undefined, got: Omit<CircularReadi
 // ------------------------------------------------------------------ verification of foreign companies
 
 /**
- * A reviewer at Sila decides what monitoring found. Cleared: the check it held is made again and stands. Confirmed: the
- * company is suspended, and every file it is on shows it.
+ * A reviewer at Sila decides what monitoring found. Cleared: the check it held is made again and stands. Confirmed: a
+ * flag on the company, with the list, the entry and the day, and every file it is on shows it. Never a block: the
+ * banks and others the law names freeze property (115-ФЗ ст. 5, 7), not Sila; its buyers and brokers decide what to do on
+ * a file, and only Sila's admin suspends a company, by a separate act (suspendOrg).
  */
 export function decideAlert(st: State, a: Actor, org: string, alert: string, clear: boolean, note: string) {
   need(isSila(st, a), "not_sila", "Only Sila's staff decide what monitoring found", "Решения по результатам мониторинга принимают только сотрудники Sila");
@@ -8048,27 +8050,23 @@ export function decideAlert(st: State, a: Actor, org: string, alert: string, cle
   const al = [...(o?.kyb?.alerts ?? []), ...(o?.alerts ?? [])].find((x) => x.id === alert);
   need(o && al, "no_alert", "There is no such alert", "Такого оповещения нет");
   need(al.state === "open", "already_decided", "The alert is already decided", "По оповещению уже принято решение");
-  need(clear || note.trim(), "no_reason", "Say why the company is suspended", "Укажите причину приостановления компании");
+  need(clear || note.trim(), "no_reason", "Say why the match is confirmed", "Укажите, почему совпадение подтверждено");
   al.state = clear ? "cleared" : "confirmed";
   al.decided = { by: a.person, at: now(), note };
-  // the same company, on a US export-control list only: on its record and in its risk, suspending nothing; its buyers
-  // hear it on each file, as the public fact it is
-  if (!clear && usListsOnly(al)) {
-    const on = usListsOf(al);
+  // the same company, on a list: on its record and in its risk, suspending nothing; its buyers and brokers hear it on
+  // each file, with the entry and the day, as the flag it is
+  if (!clear) {
+    const on = listsOf(al), usOnly = usListsOnly(al), refs = (al.matches ?? []).map((m) => m.ref).join(", ");
     for (const s of st.shipments) if (partiesOf(s).includes(org)) {
       recheck(st, s);
       tellParties(st, s, org, msg("notice.decideAlert.1", { short: { text: o.short }, on: { text: on }, file: { code: s.id } }),
-        msg("notice.decideAlert.2"), "update");
+        usOnly ? msg("notice.decideAlert.2") : msg("notice.decideAlert.3", { refs: { code: refs }, day: { date: now() } }), "update");
     }
     audit(st, a, "admin", renderBi(msg("audit.decideAlert.1", { short: { text: o.short }, on: { text: on }, note: { code: `${note}` } })));
     return;
   }
-  if (!clear) o.suspended = { at: now(), reason: note };
-  for (const s of st.shipments) if (partiesOf(s).includes(org)) {
-    recheck(st, s);
-    if (!clear) tellParties(st, s, org, msg("notice.suspendOrg.1", { o: { text: o.short }, id: { code: s.id } }), { en: note }, "update");
-  }
-  audit(st, a, "admin", clear ? renderBi(msg("audit.decideAlert.2", { short: { text: o.short }, text: { text: al.text } })) : renderBi(msg("audit.decideAlert.3", { short: { text: o.short }, note: { code: `${note}` } })));
+  for (const s of st.shipments) if (partiesOf(s).includes(org)) recheck(st, s);
+  audit(st, a, "admin", renderBi(msg("audit.decideAlert.2", { short: { text: o.short }, text: { text: al.text } })));
 }
 
 /**

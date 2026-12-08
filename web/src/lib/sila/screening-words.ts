@@ -2,7 +2,7 @@ import { countOf, msg, renderBi } from "./msg";
 import { type Bi, owns, ruOf } from "../i18n";
 import { fmtDate, fmtTime } from "../format";
 import { DD_NAME } from "./diligence";
-import { notScreened, usListsOf } from "./kyb";
+import { listsOf, notScreened, usListsOnly } from "./kyb";
 import type { DdKey, KybAlert } from "./types";
 
 // What Sila's screening page says to its reviewer (app/admin/monitoring/page.tsx): when the parties were last screened,
@@ -21,19 +21,16 @@ export const refusedOnWords = (at: string): Bi => renderBi(msg("screening.refuse
 export const askedPapersOnWords = (at: string): Bi => renderBi(msg("screening.askedPapersOnWords.1", { at: { date: at } }));
 export const gaveExtractOnWords = (at: string): Bi => renderBi(msg("screening.gaveExtractOnWords.1", { at: { date: at } }));
 
-/** The reviewer's decision, by what it is: a due-diligence finding, clearing an alert, confirming a US listing, suspending. */
-export type ScreeningAct = { review: DdKey } | "clear" | "listing" | "suspend";
+/** The reviewer's decision, by what it is: a due-diligence finding, clearing an alert, confirming a listing. */
+export type ScreeningAct = { review: DdKey } | "clear" | "listing";
 export function screeningActWords(act: ScreeningAct, org?: Bi): Bi {
   if (typeof act === "object") return b(`${DD_NAME[act.review].en}: ${org?.en ?? ""}`, `${DD_NAME[act.review].ru ?? DD_NAME[act.review].en}: ${org?.ru ?? org?.en ?? ""}`);
   if (act === "clear") return b(`Clear the alert: ${org?.en ?? ""}`, `Снять предупреждение: ${org ? ruOf(org) : ""}`);
-  if (act === "listing") return b(`Confirm the listing: ${org?.en ?? ""}`, `Подтвердить включение в список: ${org ? ruOf(org) : ""}`);
-  return b(`Suspend ${org?.en ?? "the company"}`, `Приостановить доступ ${org ? `компании ${ruOf(org)}` : "компании"}`);
+  return b(`Confirm the listing: ${org?.en ?? ""}`, `Подтвердить включение в список: ${org ? ruOf(org) : ""}`);
 }
-/** What confirming a match on a US export-control list does: recorded, never a suspension. */
-export const listingMeansWords = (a: KybAlert): Bi => {
-  const lists = usListsOf(a);
-  return renderBi(msg("screening.listingMeansWords.1", { lists: { text: lists } }));
-};
+/** What confirming a match on a list does: a flag on the record, never a suspension. */
+export const listingMeansWords = (a: KybAlert): Bi =>
+  renderBi(msg(usListsOnly(a) ? "screening.listingMeansWords.1" : "screening.listingMeansWords.2", { lists: { text: listsOf(a) } }));
 
 /** What the last screening covered, and what it raised. */
 export const screenedWords = (screened: number, hits: number): Bi => b(`${screened} companies and signatories screened · ${hits} possible matches raised`, `Проверено компаний и подписантов: ${screened} · возможных совпадений: ${hits}`);
