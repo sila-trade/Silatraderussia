@@ -73,4 +73,33 @@ describe("Russia's sanctions lists", () => {
     expect(index.screen({ kind: "company", name: "ООО «Торговый дом Глобал Трейд»" })).toEqual([]);
     expect(index.screen({ kind: "company", name: "АО «Международная логистика»" })).toEqual([]);
   });
+
+  it("screens the members of an «объединение» under their own names, and a legal form written out is no part of a name", () => {
+    // (entries as the page prints them: a member company with its Latin name and registration tail, and a member person)
+    const li = "<li>1. ОБЪЕДИНЕНИЕ, ЧЛЕНАМИ КОТОРОГО ЯВЛЯЮТСЯ: ПРИМЕРОВ ПЁТР ИВАНОВИЧ, РОДИВШИЙСЯ 01.02.1970 В Г. ТВЕРИ, ЧАСТНАЯ АКЦИОНЕРНАЯ КОМПАНИЯ С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ ВЫМЫШЛЕННЫЙ ГРУП С.А.Р.Л.(NORTHWIND BEVERAGE S.A.R.L.,СТРАНА-ЛЮКСЕМБУРГ,РЕГ.НОМЕР-В1) , ;</li>"
+      + "<li>2. АВТОНОМНАЯ НЕКОММЕРЧЕСКАЯ ОРГАНИЗАЦИЯ ТЕСТОВЫЙ ЦЕНТР , , ИНН: 1, ОГРН: 2;</li>";
+    const html = `<div id="russianFL"><ol></ol></div><div class="panel-collapse"></div><div id="russianUL"><ol>${li}</ol></div><div class="panel-collapse"></div><div id="foreignFL"><ol></ol></div><div class="panel-collapse"></div><div id="foreignUL"><ol></ol></div><div class="panel-collapse"></div>`;
+    const index = new Index([{ list: "rfm", entries: parseRFM(html, "2026-12-07").entries }]);
+    expect(index.screen({ kind: "company", name: "Northwind Beverage S.A.R.L." })[0]).toMatchObject({ list: "rfm", ref: expect.stringMatching(/^RFM-\w+-2$/) });
+    expect(index.screen({ kind: "person", name: "Пётр Примеров" })[0]).toMatchObject({ ref: expect.stringMatching(/-1$/), details: "родившийся 01.02.1970 В Г. ТВЕРИ" });
+    // the full form and the short one are the same company; АНО, НП, ГУП, МУП, ФГУП and SIA are forms
+    expect(words("Общество с ограниченной ответственностью «Василек»")).toEqual(["василек"]);
+    expect(words("Автономная некоммерческая организация «Х Центр»")).toEqual(["центр"]);
+    for (const f of ["АНО", "НП", "ГУП", "МУП", "ФГУП", "SIA"]) expect(words(`${f} «Ромашка»`), f).toEqual(["ромашка"]);
+    expect(nameMatch("company", words("ООО «Баядера Холдинг»"), words("ОБЩЕСТВО С ОГРАНИЧЕННОЙ ОТВЕТСТВЕННОСТЬЮ БАЯДЕРА ХОЛДИНГ"))).not.toBeNull();
+    expect(index.screen({ kind: "company", name: "АНО «Тестовый центр»" })[0]).toMatchObject({ list: "rfm" });
+  });
+
+  it("keeps Russian names one letter apart apart, and a one-word name matches its passport spelling exactly", () => {
+    expect(skeleton("котов")).not.toBe(skeleton("хотов"));
+    expect(skeleton("жуков")).not.toBe(skeleton("зуков"));
+    expect(skeleton("шаров")).not.toBe(skeleton("саров"));
+    expect(skeleton("khotov")).not.toBe(skeleton("kotov"));
+    expect(skeleton("khotov")).toBe(skeleton("хотов"));
+    for (const [a, b] of [["Борис Котов", "ХОТОВ БОРИС ПЕТРОВИЧ"], ["Борис Котов", "Борис Китов"]]) expect(nameMatch("person", words(a), words(b)), `${a} / ${b}`).toBeNull();
+    // one word, Latin and Cyrillic: the passport spelling is a possible match, a near one is not
+    expect(nameMatch("company", words("Ivanov"), words("Иванов"))).not.toBeNull();
+    expect(nameMatch("company", words("Иванов"), words("Ivanov"))).not.toBeNull();
+    expect(nameMatch("company", words("Ivanova"), words("Иванов"))).toBeNull();
+  });
 });

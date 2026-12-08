@@ -219,6 +219,42 @@ export function parseUS(csv: string, today = dateFormat("en-CA", { timeZone: HOM
   return { published: today, entries: entries.filter((e) => e.names.length) };
 }
 
+/** What is inside brackets and «» blanked (same length), so a separator found in it is only one at the top level. */
+const outer = (s: string) => { let d = 0; return s.split("").map((c) => { if (c === "(" || c === "«") { d++; return c; } if (c === ")" || c === "»") { d = Math.max(0, d - 1); return c; } return d ? "_" : c; }).join(""); };
+const cutTop = (s: string, re: RegExp) => { const out: string[] = []; let from = 0; for (const m of outer(s).matchAll(re)) { out.push(s.slice(from, m.index)); from = m.index! + m[0].length; } return [...out, s.slice(from)]; };
+const ASSOCIATION = /^ОБЪЕДИНЕНИЕ,?\s*(?:ЧЛЕНАМИ КОТОРОГО ЯВЛЯЮТСЯ|ВКЛЮЧАЮЩЕЕ)\s*:?\s*/;
+/** A person member: the name (after a citizenship), then «родившийся …» or the birth date; the place after it goes with them. */
+const MEMBER_PERSON = /(?:^|,\s*)(?:ГРАЖДАН(?:ИН|КА)\s+[А-ЯЁ]+\s+)?([А-ЯЁ]+(?:[ -][А-ЯЁ]+){1,3})\s*,\s*(?:РОДИВШИЙСЯ\s+([^,;]+)|(\d{2}\.\d{2}\.\d{4})\s*(?:Г\.?\s*Р\.?|ГОДА РОЖДЕНИЯ)(?:\s*,\s*УРОЖ[^,;]*)?)/gu;
+const MEMBER_TAIL = /,\s*(?:СТРАНА|ДАТА РЕГ|РЕГ\.|РЕГИСТРАЦИОН|ЕГРПОУ|ИНН|ЗАРЕГИСТР|Г\. )/;
+
+/**
+ * The members of an «объединение» entry («ОБЪЕДИНЕНИЕ, ЧЛЕНАМИ КОТОРОГО ЯВЛЯЮТСЯ …»): the list names the association and
+ * its members in one line, separated by «;» or «, И», each person with a birth date or «родившийся», each organisation
+ * by its name (after its form, or in «») and its Latin name in brackets, cut off before its registration particulars.
+ * A member is screened under its own name.
+ */
+function members(x: string): { kind: "person" | "entity"; names: string[]; details?: string }[] {
+  const out: ReturnType<typeof members> = [];
+  const body = x.replace(ASSOCIATION, "");
+  for (const piece of cutTop(body, /;|,\s*И\s+(?=[А-ЯЁ«"])/g)) {
+    let rest = piece;
+    for (const m of piece.matchAll(MEMBER_PERSON)) {
+      out.push({ kind: "person", names: [m[1]], details: m[2] ? `родившийся ${m[2].trim()}` : `${m[3]} г.р.` });
+      rest = rest.replace(m[0], " ");
+    }
+    rest = rest.replace(/^[\s,;]*(?:И\s+)?/, "").replace(/[\s,;]+$/, "");
+    if (!/\p{L}{2}/u.test(rest)) continue;
+    const groups = [...rest.matchAll(/\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g)].map((g) => g[1]);
+    const bare = rest.replace(/\(([^()]*(?:\([^()]*\)[^()]*)*)\)/g, " ");
+    const main = bare.split(MEMBER_TAIL)[0].replace(/[\s,;]+$/, "").replace(/\s+/g, " ").trim();
+    const quoted = /«([^»]+)»/.exec(main)?.[1];
+    const inn = groups.map((g) => /^ИНН\s*(\d+)/.exec(g)?.[1]).find(Boolean) ?? /ИНН\s*:?\s*(\d+)/.exec(rest)?.[1];
+    const aka = groups.filter((g) => !/^(?:ИНН|ЕГРПОУ|ОГРН)/.test(g)).flatMap((g) => g.split(MEMBER_TAIL)[0].split(";")).map((g) => g.replace(/^\s*(?:ЛАТ|УКР|АНГЛ)\.\s*/, ""));
+    out.push({ kind: "entity", names: uniq([quoted ?? main, ...aka].map((n) => n.replace(/[«»"]/g, "").replace(/\s+/g, " "))), details: inn ? `ИНН ${inn}` : undefined });
+  }
+  return out;
+}
+
 /**
  * Rosfinmonitoring's list of organisations and individuals involved in extremist activity or terrorism, as its page
  * publishes it in full (the national part, Russia's own listings, and the international part): each organisation with
@@ -255,9 +291,12 @@ export function parseRFM(html: string, today = dateFormat("en-CA", { timeZone: H
     const main = unstar(named.replace(/\([^)]*\)/g, " ")).replace(/[\s,]+$/, "");
     // (a name followed by its country, "…, ГЕРМАНИЯ": the name alone too)
     const first = main.includes(",") ? main.split(",")[0].trim() : "";
-    entries.push({ ref: ref("entity", main, inn ?? ogrn ?? ""), kind: "entity", programs: [part], countries: [],
+    const eref = ref("entity", main, inn ?? ogrn ?? "");
+    entries.push({ ref: eref, kind: "entity", programs: [part], countries: [],
       names: uniq([main, ...(first.split(" ").length >= 2 ? [first] : []), ...aka.map(unstar)]),
       details: [inn && `ИНН ${inn}`, ogrn && `ОГРН ${ogrn}`].filter(Boolean).join(", ") || undefined });
+    // (an «объединение» lists its members: each is screened under its own name, with the association's ref and a number)
+    if (ASSOCIATION.test(x)) members(x).forEach((mem, i) => entries.push({ ref: `${eref}-${i + 1}`, kind: mem.kind, programs: [part], countries: [], names: mem.names, details: mem.details }));
   }
   // (an organisation the list names twice, each time with other names: one entry, with all of them)
   const one = new Map<string, Listed>();

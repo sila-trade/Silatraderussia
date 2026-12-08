@@ -14,7 +14,7 @@ export const LEGAL_FORMS: ReadonlySet<string> = new Set([
   // Russia and its neighbours, in Latin letters as a supplier abroad prints them, and in Cyrillic as the company does:
   // ООО, АО, ПАО, НАО, ОАО, ЗАО, ИП; Kazakhstan's ТОО, Kyrgyzstan's ОсОО, Belarus's ОДО and ЧУП, Uzbekistan's МЧЖ
   "ooo", "oao", "zao", "pao", "ao", "liability",
-  "ооо", "оао", "зао", "пао", "ао", "нао", "ип", "тоо", "осоо", "одо", "чуп", "мчж",
+  "ооо", "оао", "зао", "пао", "ао", "нао", "ип", "ано", "нп", "гуп", "муп", "фгуп", "sia", "тоо", "осоо", "одо", "чуп", "мчж",
   // Europe
   "sa", "sas", "sasu", "sarl", "eurl", "srl", "spa", "sl", "slu", "bv", "nv", "ag", "se", "gmbh", "mbh", "kg", "ohg", "as",
   "asa", "ab", "oy", "oyj", "aps", "ltda", "cia", "aie", "gesellschaft", "beschrankter", "haftung", "aktiengesellschaft",
@@ -38,7 +38,7 @@ export const endsInForm = (s: string) => { const w = s.trim().split(/\s+/); retu
 /** A legal form written out in words, as a Russian company's full name begins with it ("Общество с ограниченной
  *  ответственностью «Горизонт Трейд»") and its English rendering ends with it ("… Joint Stock Company"): words that
  *  are a form only together ("с", "общество", "stock"). */
-const FULL_FORMS = /(?<!\p{L})(?:(?:общество|товарищество) с (?:ограниченной|дополнительной) ответственностью|(?:(?:не)?публичное |закрытое |открытое )?акционерное общество|индивидуальный предприниматель|(?:(?:public|closed|open) )?joint[ -]stock company)(?!\p{L})/gu;
+export const FULL_FORMS = /(?<!\p{L})(?:(?:общество|товарищество|(?:частная акционерная )?компания) с (?:ограниченной|дополнительной) ответственностью|(?:(?:не)?публичное |закрытое |открытое )?акционерное общество|индивидуальный предприниматель|автономная некоммерческая организация|некоммерческое партнерство|(?:(?:федеральное )?государственное|муниципальное) унитарное предприятие|(?:(?:public|closed|open) )?joint[ -]stock company)(?!\p{L})/gu;
 /** A name's words in lower case without its legal form or punctuation: "Gorizont Trade LLC", "ООО «Горизонт Трейд»"
  *  and "Общество с ограниченной ответственностью «Горизонт Трейд»" each give their name's own words. */
 export const nameWords = (s: string): string[] =>
