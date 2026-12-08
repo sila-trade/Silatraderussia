@@ -83,6 +83,7 @@
         "workers": "recorded",
         "createdAt": "recorded",
         "createdBy": "recorded",
+        "fee": "recorded",
         "demoFlaws": "recorded",
         "collectionTerms": "recorded",
         "line": "recorded",
