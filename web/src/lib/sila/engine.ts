@@ -3189,6 +3189,10 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
       detail: fragment(msg("said.itemsMore", { items: { list: each.map((x) => ({ text: x })), join: "semi" }, more: { code: more ? `${more}` : "" } })) };
   }
   const body = coo.issuingBody ?? b("the issuing body", "орган, выдавший документ");
+  // (an invoice that puts the goods in another country than the file was opened with is the importer's to settle first:
+  // the preference is judged on the origin the file then holds, never over it)
+  const opened = originOpened(s, inv);
+  if (opened) return { ...opened, label };
   // a preference the document of origin doesn't back is customs' to decide: flagged with the duty at stake, the
   // document never sent back for it; what is in question then is the claim, not the document's agreement
   if (claim?.state === "fail" || claim?.state === "warn") return { key: "origin", label: b("Tariff preference", "Тарифная преференция"), state: "warn", docs: [coo.id], detail: originLine(claim) };
@@ -3196,8 +3200,6 @@ function originCheck(st: Pick<State, "docs" | "orgs">, s: Shipment, inv?: Doc): 
   const named = docAs(s, coo), form = claim ? { ...named, en: lowerFirst(named.en) } : b("certificate", "сертификат");
   const via = s.origin.from && s.origin.from !== s.origin.country ? b(`, shipped from ${landIn(s.origin.from).en}`, `, страна отправления — ${ruOf(land(s.origin.from))}`) : b("");
   const free = claim ? b(", under the tariff preference", ", с тарифной преференцией") : b("");
-  const opened = originOpened(s, inv);
-  if (opened) return { ...opened, label };
   return { key: "origin", label, state: "pass", docs: [inv.id, coo.id],
     detail: fragment(msg("engine.originCheck.4", { where: { text: where }, form: { text: form }, body: { text: body }, free: { text: free }, via: { text: via } })) };
 }
