@@ -7,6 +7,9 @@ import { callsIn } from "../src/reader/fields";
 import { arabicText, garbled, linesOf, pdfText, readingOrder, Unfinished, type TextLine, type Word } from "../src/reader/text";
 import { Unreadable } from "../src/reader/claude";
 import { mended, ocrText } from "../src/reader/ocr";
+import { sniff } from "../src/lib/sniff";
+import { XLSX_MIME } from "../src/lib/xlsx";
+import { workbook } from "./xlsx-fixture";
 
 // Sila's own reader, by fixed rules on a PDF's own text: the values printed beside or under their labels, the goods
 // table under its headings, and the values with their own checks (a container's check digit, an air waybill's, dates,
@@ -1778,5 +1781,49 @@ describe("a file longer than Sila reads", () => {
     expect(await splitOf(bytes)).toEqual([{ from: 1, to: 3, type: "INV" }, { from: 4, to: 12, type: "PL" }, { from: 13, to: 15, type: "COO" }]);
     // (a PDF with one title holds one document: nothing to propose)
     expect(await splitOf(Buffer.from(await (async () => { const o = await PDFDocument.create(), g = await o.embedFont(StandardFonts.Helvetica); for (let i = 0; i < 3; i++) o.addPage([595, 842]).drawText("Commercial invoice", { x: 50, y: 780, size: 18, font: g }); return o.save(); })()))).toBeUndefined();
+  });
+});
+
+// В-43: brokers' invoices and packing lists mostly come as Excel workbooks. Sila reads the cells as it reads a PDF's text:
+// the number as the cell holds it, a date from its serial, a weight with its places as the cell holds them.
+describe("an Excel workbook", () => {
+  const serial = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) / 86_400_000 + 25_569;
+  it("is read from its cells: labels, a date from its serial, figures as held (1.234 is one and a bit), the goods under their headings", async () => {
+    const book = workbook([
+      ["Упаковочный лист"], [],
+      ["Номер упаковочного листа", "PL-26-0217", undefined, "Дата", { date: serial(2026, 11, 12) }], [],
+      ["Наименование товара", "Код ТН ВЭД", "Мест", "Нетто, кг", "Брутто, кг"],
+      ["Сыр полутвердый", "0406908800", 12, 1.234, 1.5],
+      ["Итого", undefined, 12, 1.234, 1.5],
+    ], { widths: [28, 14, 8, 12, 12] });
+    expect(sniff(book)).toBe(XLSX_MIME);
+    const { reading } = await readWithRules("PL", book);
+    expect(reading.number?.value).toBe("PL-26-0217");
+    expect(reading.date?.value).toBe("2026-11-12");
+    expect(reading.lines?.[0]).toMatchObject({ hs: { value: "0406908800" }, packages: { value: 12 }, netKg: { value: 1.234 }, grossKg: { value: 1.5 } });
+    // the same sheet as the second file: the readings are as sure as a PDF's own text
+    expect(Math.min(reading.number!.confidence, reading.date!.confidence, reading.lines![0].netKg!.confidence)).toBeGreaterThanOrEqual(0.85);
+    // and its title, for the sender's form to say when it names another document
+    expect(await titleIn(book)).toBe("PL");
+  });
+
+  it("an exporter's invoice made in Excel gives its number, total, weights, packages and goods (A7-05, as a workbook)", async () => {
+    const book = workbook([
+      ["COMMERCIAL INVOICE"], ["NO: EXP2026000000042"], ["DATE: 31.07.2026"], [],
+      ["No", "ARTICLE", "PRODUCT", "QUANTITY", "UNIT PRICE", "TOTAL PRICE"],
+      [undefined, "100000000001"], [1, undefined, "Water heater COMFORT 100", 10, 1000, 10000],
+      [undefined, "100000000002"], [2, undefined, "Water heater SMART 200", 5, 2000, 10000],
+      [undefined, undefined, undefined, undefined, "GENERAL TOTAL :", 20000], [],
+      ["TOTAL NET WEIGHT, KGS :", 150.5], ["TOTAL GROSS WEIGHT, KGS :", 170], ["TOTAL PACKAGES, PCS :", 15], ["Delivery terms : FCA - ISTANBUL"],
+    ], { widths: [26, 16, 28, 12, 14, 14] });
+    const { reading } = await readWithRules("INV", book);
+    expect([reading.number?.value, reading.total?.value, reading.netKg?.value, reading.grossKg?.value, reading.packages?.value]).toEqual(["EXP2026000000042", 20000, 150.5, 170, 15]);
+    expect(reading.lines?.map((l) => [l.desc?.value, l.qty?.value, l.value?.value])).toEqual([["Water heater COMFORT 100", 10, 10000], ["Water heater SMART 200", 5, 10000]]);
+  });
+
+  it("an empty workbook is unreadable, not read as nothing", async () => {
+    await expect(readWithRules("INV", workbook([[], []]))).rejects.toBeInstanceOf(Unreadable);
+    // (nor does a sheet that inflates past what any sheet holds, 40 MB of nothing, take the server's memory: it is read as nothing)
+    await expect(readWithRules("INV", workbook([["Invoice no.", "X-1"]], { bomb: true }))).rejects.toBeInstanceOf(Unreadable);
   });
 });

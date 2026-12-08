@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { Pool } from "pg";
 import { COMMANDS, type CommandName, Missing, noteWork, Refused } from "@core/actions";
 import { agencySees, customsSees, isParty, mustRegister, type Actor } from "@core/policy";
-import type { State, Ws } from "@core/types";
+import type { DocType, State, Ws } from "@core/types";
 import type { Bi } from "../../../web/src/lib/i18n";
 import { dateFormat } from "../../../web/src/lib/format";
 import { Conflict, tx, type Q } from "../db/q";
@@ -18,6 +18,8 @@ import { HOOKS, PREPARE } from "./hooks";
 import type { Config } from "../config";
 import { noNul, QUIET, REGISTRY } from "./registry";
 import { HttpError } from "./http-error";
+import { SHEET_TYPES } from "@core/catalog";
+import { XLSX_MIME } from "../lib/xlsx";
 import { Slice } from "./slice";
 import { HOME } from "@core/home";
 import { OPERATOR } from "@core/gov";
@@ -199,6 +201,12 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         }
         await PREPARE[name]?.({ q, st: work!, caller, args, result, publicUrl: opts.publicUrl ?? "" });
         const changes = diff(pristine, work!, slice);
+        // an Excel workbook is the file of an invoice, a packing list or a weight list, whatever the sender says its type is (В-43)
+        for (const ch of changes) {
+          const doc = ch.table === "docs" && ch.op !== "delete" ? ch.row as { type?: DocType; file?: { sha256?: string } } : undefined;
+          if (doc?.file?.sha256 && !SHEET_TYPES.includes(doc.type as DocType) && (await q.query("select 1 from blobs where sha256 = $1 and mime = $2", [doc.file.sha256, XLSX_MIME])).rowCount)
+            throw new HttpError(422, "sheet_not_here", "An Excel workbook is the file of an invoice, a packing list or a weight list; save this document as a PDF and upload that");
+        }
         // the signature the act was signed with, used once, here, for its arguments as they were sent (docs/adr/0011)
         const sig = opts.signature ? await useSignature(q, opts.signature, { userId: caller.kind === "seat" ? caller.userId : null, request: caller.kind === "link" ? caller.requestId : null, org: caller.actor.org }, cmdId, { name, args: opts.sent ?? args }) : undefined;
         const written: Written = await write(q, changes, slice, work!);

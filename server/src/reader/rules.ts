@@ -12,6 +12,8 @@ import { flightsIn, LINE_FIELDS, ONLY, SCALARS, scalarsOf, type ReadLine, type R
 import { engineText, ocrPages } from "./engine";
 import { ocrText, type OcrConfig } from "./ocr";
 import { garbled, hasText, joined, junkLayer, MAX_PAGES, pdfText, type TextLine } from "./text";
+import { sniff } from "../lib/sniff";
+import { workbookLines, XLSX_MIME } from "../lib/xlsx";
 
 // Sila's own reader: nothing leaves Sila's machines (research/21). It reads the text a PDF carries (reader/text.ts), or
 // that Sila's OCR reads off a scan or a photo (reader/ocr.ts), by fixed rules: a field is the value printed beside or under its label ("Invoice no.", "Port of loading"…), a goods
@@ -21,7 +23,7 @@ import { garbled, hasText, joined, junkLayer, MAX_PAGES, pdfText, type TextLine 
 // without a label, a date that could be read two ways, or one the OCR wasn't sure of, is marked for the sender to check.
 // Without the OCR a scan is unreadable and the sender types it. The sender checks every field either way.
 
-export const RULES_VERSION = "r55";
+export const RULES_VERSION = "r56";
 
 /** a cell's text, where it stands, and how sure the text itself is (1 for a PDF's own text; an OCR's own score for a scan) */
 type Cell = { s: string; x0: number; x1: number; c: number; ws?: { s: string; x0: number; x1: number }[] }; // (ws: its words, where they stand)
@@ -1268,6 +1270,12 @@ export async function readWithRules(type: DocType, bytes: Buffer, ocr?: OcrConfi
 
 /** A file's text as the rules read it: a PDF's own lines, and its OCR's where it has none or can't be read as written. */
 export async function textLinesOf(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof fetch): Promise<TextLine[]> {
+  // an Excel workbook: its cells, as they are (В-43), no OCR for them
+  if (sniff(bytes) === XLSX_MIME) {
+    const cells = workbookLines(bytes);
+    if (!hasText({ pages: 0, lines: cells, text: cells.map((l) => l.text).join("\n") })) throw new Unreadable("no text to read (an empty workbook)");
+    return cells;
+  }
   const t = await pdfText(bytes);
   let lines = t?.lines ?? [];
   // a scan, a photo, or the pages of a PDF that carry no text of their own (a scanned invoice with a printed annex) or
@@ -1489,6 +1497,7 @@ const ABOUT = /\b(?:terms|conditions|clauses|instructions?|application|request)\
 /** The title of a file Sila holds, from its own text, or a scan's or a photo's from its OCR (QA RD-15: an invoice's
  * photo on the CMR's row went unnoticed). */
 export async function titleIn(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof fetch): Promise<DocType | undefined> {
+  if (sniff(bytes) === XLSX_MIME) { const first = workbookLines(bytes).filter((l) => l.page === 1); return first.length ? titleOf(first) : undefined; }
   const t = await pdfText(bytes).catch(() => null);
   const first = (t?.lines ?? []).filter((l) => l.page === 1), own = first.map((l) => l.text).join("\n");
   if (!ocr || (own.replace(/\s+/g, "").length >= 40 && !garbled(own))) return first.length ? titleOf(first) : undefined;
@@ -1498,6 +1507,7 @@ export async function titleIn(bytes: Buffer, ocr?: OcrConfig, fetcher?: typeof f
 }
 /** A PDF longer than Sila reads: the pages it read of how many, for the sender to check the rest (QA RD-08). */
 export async function pagesRead(bytes: Buffer): Promise<{ read: number; of: number } | undefined> {
+  if (sniff(bytes) === XLSX_MIME) return undefined;
   const t = await pdfText(bytes).catch(() => null);
   // (a scan, by the pages the engine reads now: a small server may read fewer, QA RD-10)
   const read = t && !hasText(t) ? Math.min(MAX_PAGES, ocrPages()) : MAX_PAGES;
@@ -1511,6 +1521,7 @@ const SPLIT_PAGES = 60;
  * Pages from the text the PDF carries, so a scan with no text proposes nothing (QA RD-08). Nothing proposed for one document.
  */
 export async function splitOf(bytes: Buffer): Promise<{ from: number; to: number; type?: DocType }[] | undefined> {
+  if (sniff(bytes) === XLSX_MIME) return undefined;
   const t = await pdfText(bytes, SPLIT_PAGES).catch(() => null);
   if (!t || t.pages < 2 || t.pages > SPLIT_PAGES) return undefined;
   const parts: { from: number; to: number; type?: DocType }[] = [];
