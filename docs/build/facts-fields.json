@@ -390,6 +390,8 @@
         "polCode": "recorded",
         "podCode": "recorded",
         "legalised": "recorded",
+        "retro": "recorded",
+        "procedure": "recorded",
         "originCertified": "recorded",
         "asker": "recorded",
         "issuingBody": "recorded",
