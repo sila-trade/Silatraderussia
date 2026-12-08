@@ -105,3 +105,13 @@ const FEE_SCALE: readonly [upTo: number, fee: number][] = [
  * list (№ 1637, п. 4, приложение № 1), whatever the value. */
 export const customsFee = (customsValueRub: number, codes: readonly (string | undefined)[] = []) =>
   codes.some((c) => !!c && onList(RADIO_FEE, c)) ? 73_860 : FEE_SCALE.find(([upTo]) => customsValueRub <= upTo)![1];
+
+/**
+ * Sila's own price (the owner, 8 December 2026; decision В-41): the importer pays once, when it opens a shipment file, by
+ * the goods' approximate value it states, in roubles, VAT (22 %) included. The bands are the customs fee's (FEE_SCALE's
+ * bounds, one list), so the edge of a band belongs to the lower one. Nothing else in the file is charged for.
+ */
+const SETUP_FEE = [1_000, 1_500, 2_500, 4_000, 6_000, 8_000, 10_000, 15_000] as const;
+export const setupFee = (valueRub: number) => SETUP_FEE[FEE_SCALE.findIndex(([upTo]) => valueRub <= upTo)];
+/** The VAT inside a fee Sila charged: 22 / 122 of it, to the kopeck (the invoice and the books show it apart). */
+export const vatInFee = (rub: number) => Math.round((rub * IMPORT_VAT_RATE * 100) / (1 + IMPORT_VAT_RATE)) / 100;
