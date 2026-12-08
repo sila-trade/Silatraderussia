@@ -212,7 +212,7 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
   const viaEbl = eblActive(st, s);
   const note = ins?.note ? `. ${ins.note}` : "";
   // (under the step its heading names the seller in: "The seller's instruction", never its name again)
-  const instructed = ins && set ? renderBi(msg("bank.collectionStepsWords.1", { at: { date: ins.at }, ins: { text: instructionWhat(st, s, set, ins) }, note: { code: `${note}` } })) : undefined;
+  const instructed = ins && set ? renderBi(msg("bank.collectionStepsWords.1", { at: { date: ins.at }, ins: { text: ((w) => b(upperFirst(w.en), w.ru && upperFirst(w.ru)))(instructionWhat(st, s, set, ins)) }, note: { code: `${note}` } })) : undefined;
   // financed by the bank: the importer's drawdown request, in place of the payment
   const fin = financedBy(s);
   const due = maturityAnswer(set);

@@ -292,6 +292,15 @@
    ]
   },
   {
+   "en": "{name} asks for a correction to the electronic bill of lading (eBL) · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "correction"
+   ]
+  },
+  {
    "en": "{name} asks for a correction to the rail consignment note (CIM / SMGS) · {file}",
    "ru": "ВЭД Партнер просит исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}",
    "to": [
@@ -2213,6 +2222,15 @@
    ]
   },
   {
+   "en": "{name} sent you the corrected certificate of origin, form EAV · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the corrected certificate of state registration ({name}) · {file}",
    "to": [
     "broker"
@@ -3971,6 +3989,15 @@
     "importer"
    ],
    "mail": []
+  },
+  {
+   "en": "Certificate of origin, form EAV corrected · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
   },
   {
    "en": "Certificate of origin, form EAV submitted · {file}",

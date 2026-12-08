@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (194)
+## To the broker (195)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -153,6 +153,7 @@ for the file's particulars.
 | {name} sent you the corrected certificate of conformity (EAEU technical regulations) · {file} |  | released |
 | {name} sent you the corrected certificate of origin · {file} |  | released |
 | {name} sent you the corrected certificate of origin, form A · {file} |  | released |
+| {name} sent you the corrected certificate of origin, form EAV · {file} |  | released |
 | {name} sent you the corrected certificate of state registration ({name}) · {file} |  | released |
 | {name} sent you the corrected charter party bill of lading · {file} |  | released |
 | {name} sent you the corrected CITES permit · {file} |  | released |
@@ -411,7 +412,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (285)
+## To the importer (287)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -436,6 +437,7 @@ for the file's particulars.
 | {name} asks for {n} documents · {file} |  | question |
 | {name} asks for a correction to the air waybill · {file} |  | correction |
 | {name} asks for a correction to the bill of lading · {file} |  | correction |
+| {name} asks for a correction to the electronic bill of lading (eBL) · {file} |  | correction |
 | {name} asks for a correction to the rail consignment note (CIM / SMGS) · {file} | ВЭД Партнер просит исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} asks for a correction to the road consignment note (CMR) · {file} |  | correction |
 | {name} asks for a correction to the sea waybill · {file} |  | correction |
@@ -567,6 +569,7 @@ for the file's particulars.
 | Certificate of origin, form A submitted · {file} |  | received |
 | Certificate of origin, form EAE submitted · {file} | Сертификат о происхождении товара формы EAE: представлено · {file} | notice only |
 | Certificate of origin, form EAM submitted · {file} | Сертификат о происхождении товара формы EAM: представлено · {file} | notice only |
+| Certificate of origin, form EAV corrected · {file} |  | update |
 | Certificate of origin, form EAV submitted · {file} | Сертификат о происхождении товара формы EAV: представлено · {file} | notice only |
 | Certificate of state registration needs correction · {file} |  | correction, update |
 | Charter party bill of lading submitted · {file} |  | received |
