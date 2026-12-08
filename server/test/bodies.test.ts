@@ -174,9 +174,11 @@ describe("onboarding: one way for every desk", () => {
 });
 
 describe("customs: every post against its card", () => {
-  part("customs:office-codes", "every post is named in the declaration, by its code where it has one", () => {
+  part("customs:office-codes", "every post is in the classifier of customs bodies, and a declaration it registers is named by it", () => {
     for (const p of POSTS) {
-      const office = wcoDataset(st, file(open(["8418102001"], { post: p.id, mode: p.mode, from: p.from }))).Declaration.DeclarationOffice;
+      const s = file(open(["8418102001"], { post: p.id, mode: p.mode, from: p.from }));
+      s.declaration.tempNo = `${p.code}/011026/0000001`;
+      const office = wcoDataset(st, s).Declaration.DeclarationOffice!;
       expect(office.ID, p.id).toBe(p.code);
       expect(office.Name, p.id).toBeTruthy();
     }

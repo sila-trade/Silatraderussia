@@ -25,7 +25,7 @@ export const PDF_UI = {
   checkReport: b("Check report", "Отчет о проверке"),
   importer: b("Importer", "Импортер"),
   customsBroker: b("Customs broker", "Таможенный представитель"),
-  customsPost: b("Customs post", "Таможенный пост"),
+  registeringPost: b("Customs office of registration", "Таможенный орган регистрации"),
   arrivalPlace: b("Place of arrival", "Место прибытия"),
   prepared: b("Prepared", "Подготовлена"),
   approvedBySignatory: b("Approved by the authorised signatory", "Подписана уполномоченным лицом"),

@@ -3,7 +3,7 @@
 // Kept out of the lanes (scripts/test.mjs reads server/test/*.test.ts only): npx vitest run test/zz-audit/L6-05.test.ts
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sheetRows } from "@core/filing";
-import { declaringOffice } from "@core/catalog";
+import { POSTS } from "@core/catalog";
 import { fresh, file, p1, RU, setup, world } from "./l6-file";
 
 beforeAll(setup);
@@ -14,6 +14,6 @@ describe("L6-05: box 30 names the customs office of the region the goods are in"
   it("goods in Saint Petersburg's port: not the electronic declaration centre 10228020", () => {
     const r = rows(p1());
     expect(r["Местонахождение товаров (гр. 30)"]).toBeDefined();
-    expect(r["Местонахождение товаров (гр. 30)"], "the ЦЭД is not where the goods are").not.toContain(declaringOffice("spb")!.code);
+    expect(r["Местонахождение товаров (гр. 30)"], "the ЦЭД is not where the goods are").not.toContain(POSTS.spb.code);
   });
 });

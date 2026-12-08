@@ -26,6 +26,7 @@ import { verifiedAccounts } from "@core/kyb";
 import { ownFilePage } from "@core/own-page";
 import { customsFilePage } from "@core/customs-page";
 import { declarationSheetPage } from "@core/declaration-page";
+import { registeringPostOf } from "@core/declared";
 import { bankSetPage } from "@core/set-page";
 import { agencyFilePage, agencyRowCard } from "@core/agency-page";
 import { deskPage } from "@core/desk-page";
@@ -3372,7 +3373,8 @@ function wcoProblems(s: ReturnType<typeof file>): string[] {
   if (!d.Importer?.ID || !d.Importer.RegistrationID) out.push("the importer's INN or OGRN is missing");
   if (!d.Exporter?.Name) out.push("no exporter");
   if (s.checklist.some((i) => TRANSPORT.includes(i.type) && !!i.doc) && !d.GoodsShipment.Consignment.TransportContractDocument?.ID) out.push("no transport document");
-  if (!d.DeclarationOffice.Name) out.push("no office");
+  // (the office is the post that registered it, from its number: none before, В-24)
+  if (registeringPostOf(s) && !d.DeclarationOffice?.Name) out.push("no office");
   return out;
 }
 /** One file opened with these choices, walked to the end of Sila's part, and what must hold checked. */

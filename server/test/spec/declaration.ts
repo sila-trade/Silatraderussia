@@ -6,7 +6,7 @@
 /** The declaration's fields, by part, each as the sheet names it (a pattern on its English label). */
 export const DECLARATION: { part: string; field: string; label: RegExp; modes?: string[] }[] = [
   { part: "header", field: "procedure", label: /^Declaration type$/ },
-  { part: "header", field: "customs office", label: /^Customs post$/ },
+  { part: "header", field: "customs office of registration (the post the declaration number begins with)", label: /^Customs office of registration$/ },
   { part: "header", field: "consignee, by its taxpayer number (graph 8)", label: /^Taxpayer number \(INN\)$/ },
   { part: "header", field: "consignor / exporter", label: /^Exporter$/ },
   { part: "header", field: "declarant (the customs representative and its register entry, graph 14)", label: /^Customs representative register no\.$/ },

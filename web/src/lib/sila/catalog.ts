@@ -363,14 +363,9 @@ import { financingGranted, financingKind } from "./money";
  * by the classifier of customs bodies (КТО, ЕК 054, the EAEU's register of reference data, nsi.eaeunion.org, dictionary
  * 2054): its eight-digit code, its name, and the customs office above it (the same code ending 000), as in force on
  * 23 November 2026 (`scripts/customs/kto.py` checks every post against it); the time zone its days count in; its place
- * by UN/LOCODE. A seaport's goods are declared to the electronic declaration centre (ЦЭД) that serves the port.
+ * by UN/LOCODE. A seaport's post here is the electronic declaration centre (ЦЭД) of its region; which centre registers a
+ * declaration customs' system decides at registration (declared.ts registeringPost).
  */
-/** The customs body a file's declaration is registered with (the sheet's post, the declaration data's office): the post's
- * electronic declaration centre where it has one, else the post (RF-04). */
-export const declaringOffice = (post: string): { customs: Bi; code: string } | undefined => {
-  const p = POSTS[post];
-  return p ? p.registers ?? { customs: p.customs, code: p.code } : undefined;
-};
 // (`customs`: customs at the post as a party, its one name in every list and sentence)
 const post = (en: string, ru: string) => b(en, ru);
 export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean;
@@ -382,10 +377,6 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
    * and Iran's trucks through Georgia at Verkhny Lars, China's trains through Mongolia at Naushki); goods leaving from
    * any other country come in at another crossing, or by way of a member state to a post inland (postTakes) */
   through?: readonly string[];
-  /** the post that registers the declaration where it isn't the one the goods are at (an electronic declaration centre,
-   * ЦЭД), by its name and its code in the classifier of customs bodies (RF-04). None set until the library holds the
-   * FTS's orders that assign them (needs source): Vladivostok's and Sheremetyevo's posts declare at their own code. */
-  registers?: { customs: Bi; code: string };
   /** the posts of actual control a port's goods are at, by the warehouse they are kept in (the customs house's posts at
    * the port, in the classifier of customs bodies КТО, ЕК 054, nsi.eaeunion.org dictionary 2054, read 1 December 2026): set
    * where the post above is an electronic declaration centre, which is where the declaration is filed and not where the

@@ -2,6 +2,8 @@ import { homeDay } from "../format";
 import { nextWorkingDay } from "./home";
 import { clock } from "./env";
 import type { Declaration, DeclState, DocType, Shipment } from "./types";
+import type { Bi } from "../i18n";
+import { CUSTOMS_POSTS } from "./customs-bodies";
 
 // ---- the declaration's facts (docs/build/FACTS-PLAN.md): where it stands, and customs' side of the file. A reader takes
 // the declaration's record from here for what it states (its numbers, who prepared and approved it, when)
@@ -18,6 +20,22 @@ export function registeredOn(number?: string): string | undefined {
   const [d, mo, y] = [Number(m[1]), Number(m[2]), (Number(m[3]) >= 70 ? 1900 : 2000) + Number(m[3])], t = new Date(Date.UTC(y, mo - 1, d));
   return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? `${y}-${m[2]}-${m[1]}` : undefined;
 }
+/**
+ * The customs post that registered a declaration: the code its registration number begins with (the post's eight digits
+ * in the classifier of customs bodies, КТО) and the post's name there. Since 1 December 2025 customs' system gives an
+ * electronic declaration to an electronic declaration centre itself (by the kind of transport, the goods, where the
+ * declarant is registered for tax and the centres' load; приказ Минфина России от 08.04.2025 № 45н), so Sila names none
+ * before the declaration is registered (decision В-24): none for a number not in the form customs gives it.
+ */
+export function registeringPost(number?: string): { code: string; name?: Bi } | undefined {
+  if (!registeredOn(number)) return undefined;
+  const code = number!.trim().slice(0, 8), name = CUSTOMS_POSTS[code];
+  // (the classifier writes some names from a small letter: «таможенный пост Аэропорт Внуково (пассажирский)»)
+  const named = name ? name[0].toUpperCase() + name.slice(1) : undefined;
+  return { code, ...(named ? { name: { en: named, ru: named } } : {}) };
+}
+/** The post that registered the file's declaration, by its number once it has one (registeringPost). */
+export const registeringPostOf = (s: Pick<Shipment, "declaration">) => registeringPost(s.declaration.tempNo) ?? registeringPost(s.declaration.finalNo);
 /** The day the declaration was registered, the day whose Bank of Russia rates its figures use (ТК ЕАЭС ст. 38 п. 8,
  * ст. 52 п. 6; RF-05): the one its number states, else the day the broker recorded it as filed; none before. Goods released
  * before their declaration take the rates of the day the application was registered (ст. 120 п. 18), which its number

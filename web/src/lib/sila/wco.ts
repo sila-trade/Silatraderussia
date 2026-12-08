@@ -1,4 +1,5 @@
-import { declaringOffice, docOn, originGroup, orgPlace, TRANSPORT_ITEMS } from "./catalog";
+import { docOn, originGroup, orgPlace, TRANSPORT_ITEMS } from "./catalog";
+import { registeringPostOf } from "./declared";
 import { HOME } from "./home";
 import { ruOf } from "../i18n";
 import { nowIso } from "./env";
@@ -44,10 +45,9 @@ export function wcoDataset(st: State, s: Shipment) {
       GoodsItemQuantity: items.length,
       TotalPackageQuantity: pl?.packages ?? inv?.packages ?? lines.reduce((a, l) => a + l.packages, 0),
       InvoiceAmount: { value: inv?.total ?? lines.reduce((a, l) => a + l.value, 0), currencyID: inv?.currency ?? s.currency },
-      // each post by its UN/LOCODE (catalog.ts POSTS); the land posts have none, and are named until the FCS' own
-      // office codes replace these
-      // (the customs body by its code in the classifier of customs bodies, eight digits, as graph 29 of the ДТ names it)
-      DeclarationOffice: { ID: declaringOffice(s.post)?.code, Name: declaringOffice(s.post) ? ruOf(declaringOffice(s.post)!.customs) : undefined },
+      // (the post that registered the declaration, by its number's code in the classifier of customs bodies, eight digits,
+      // and its name there: none before, as customs' system assigns it at registration, В-24)
+      DeclarationOffice: (() => { const r = registeringPostOf(s); return r ? { ID: r.code, Name: r.name ? ruOf(r.name) : undefined } : undefined; })(),
       Declarant: party(s.broker),
       Agent: s.broker ? { ...party(s.broker), FunctionCode: "2" } : undefined,
       Exporter: party(s.exporter),

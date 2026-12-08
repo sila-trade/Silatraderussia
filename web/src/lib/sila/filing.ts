@@ -5,10 +5,10 @@ import { HOME } from "./home";
 import { withVersion } from "./doc-words";
 import { inLangOf, listBi, lowerFirstRu, unitIn, type Bi, type Lang, listIn, ruOf } from "../i18n";
 import { DUTY_BASIS, inSentence } from "./exemptions";
-import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { COUNTRY, docAs, docNamed, docOn, MODE, MODE_CLASS, orgPlace, overland, PACKAGE_KINDS, paymentOf, POSTS, seaLeg, statedTermsWords, termsOf, TRANSPORT_ITEMS } from "./catalog";
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
-import { consignmentDeclaration, registeredDay, reviewedAs } from "./declared";
+import { consignmentDeclaration, registeredDay, registeringPostOf, reviewedAs } from "./declared";
 import { valueInDt } from "./dts";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
@@ -450,11 +450,12 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
     [
       // (the symbol «ИМ» and the procedure's code, 40, Решение КТС № 257, графа 1; Решение КТС № 378, прил. 1)
       { k: tx("Declaration type", "Тип декларации (гр. 1)"), v: tx("IM 40 · Import for home use", "ИМ 40 · Выпуск для внутреннего потребления"), id: true },
-      // (the post the declaration is filed with, by its name and code in the classifier, never the port it serves: the
-      // sheet said "Big Port of Saint Petersburg", by-hand review 29 November)
-      // (the electronic declaration centre that registers it, where the goods' post has one; the goods' post in box 30:
-      // RF-04)
-      { k: tx("Customs post", "Таможенный пост"), v: declaringOffice(s.post) ? `${L(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}` : "—", id: true },
+      // (the post that registered the declaration, by its number's code and the classifier's name: none named before, as
+      // customs' system assigns it at registration, В-24; the goods' post is in box 30)
+      { k: tx("Customs office of registration", "Таможенный орган регистрации"), v: (() => {
+        const r = registeringPostOf(s);
+        return r ? [r.name ? L(r.name) : undefined, r.code].filter(Boolean).join(" · ") : inLang(tx, msg("filing.registeringPost.notYet"));
+      })(), id: true },
       // (kept in temporary storage, the warehouse its DO-1 report names and the report: QA DCT-07)
       // (the customs office the goods arrived at on the Union's territory: the post itself where the file arrives at one on the
       // border, a port's post of actual control the DO-1 report names, or for a file at a post inland the office its transit

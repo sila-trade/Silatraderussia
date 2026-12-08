@@ -6,7 +6,6 @@ import { setRates, setRatesByDay } from "@core/tariff";
 import { box31, box44, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
 import { docFields } from "@core/doc-fields";
-import { POSTS } from "@core/catalog";
 import { approveBlockers } from "@core/procedure";
 import { releasePlan, seesDoc, viewFor } from "@core/view";
 import { seed } from "@core/seed";
@@ -384,9 +383,9 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     // the currency and the country of origin by their classifiers' codes beside the words (RF-08)
     expect(rows()["Валюта (гр. 22)"]).toMatch(/^USD \(840\)/);
     expect(rows()["Страна происхождения (гр. 16, 34)"]).toBe("Вьетнам · VN");
-    // the post that registers the declaration, and the goods' own in box 30 (RF-04): a post with an electronic declaration
-    // centre of its own registers there (a fixture centre: the FTS's assignments aren't in the library yet)
-    expect(rows()["Таможенный пост"]).toBe("Новороссийский таможенный пост (центр электронного декларирования) · 10323020");
+    // the post that registers the declaration, and the goods' own in box 30 (RF-04): customs' system assigns a centre at
+    // registration, so none is named before it (В-24), then the post its number begins with
+    expect(rows()["Таможенный орган регистрации"]).toBe("Определяется при регистрации: таможенная система сама распределяет декларацию в центр электронного декларирования");
     // (box 30 is where the goods are, never the centre: at the port, the post of actual control the warehouse is in the
     // region of, and the warehouse's register document, which the DO-1 report gives; В-20)
     expect(rows()["Местонахождение товаров (гр. 30)"]).not.toContain("10323020");
@@ -398,11 +397,8 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     file(id).docs.push("do1-t");
     expect(rows()["Орган въезда (гр. 29)"]).toBe("Новороссийский центральный таможенный пост · 10317100");
     expect(rows()["Местонахождение товаров (гр. 30)"]).toBe("Новороссийский центральный таможенный пост · 10317100 · документ о включении в реестр 10317/200818/10025/7 · ООО «Терминал»");
-    POSTS.novorossiysk.registers = { customs: { en: "Fixture centre", ru: "Тестовый ЦЭД (фикстура)" }, code: "00000000" };
-    try {
-      expect(rows()["Таможенный пост"]).toBe("Тестовый ЦЭД (фикстура) · 00000000");
-      expect(rows()["Местонахождение товаров (гр. 30)"]).toMatch(/^Новороссийский центральный таможенный пост · 10317100/);
-      expect(wcoDataset(st, file(id)).Declaration.DeclarationOffice.ID).toBe("00000000");
-    } finally { delete POSTS.novorossiysk.registers; }
+    file(id).declaration.tempNo = "10323020/011026/3000001";
+    expect(rows()["Таможенный орган регистрации"]).toBe("Новороссийский таможенный пост (центр электронного декларирования) · 10323020");
+    expect(rows()["Местонахождение товаров (гр. 30)"]).toMatch(/^Новороссийский центральный таможенный пост · 10317100/);
   });
 });

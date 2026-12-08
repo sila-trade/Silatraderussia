@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { ratesDay, registeredDay, registeredOn, validOn } from "@core/declared";
+import { ratesDay, registeredDay, registeredOn, registeringPost, registeringPostOf, validOn } from "@core/declared";
 import { resetEnv, setEnv } from "@core/env";
 import { atRatesOf, hasRatesOn, rateDayOf, setRates, setRatesByDay, toRub } from "@core/tariff";
 
@@ -18,6 +18,22 @@ describe("the day a declaration was registered", () => {
     expect(registeredDay(file(undefined, { filedAt: "2026-12-07T07:00:00.000Z", tempNo: "10702070/041226/5012345" }))).toBe("2026-12-04");
     expect(registeredDay(file(undefined, { filedAt: "2026-12-07T07:00:00.000Z", tempNo: "no number" }))).toBe("2026-12-07");
     expect(registeredDay(file(undefined, { release: { ref: "10702070/050127/0000001", on: "2027-01-05T09:00:00.000Z", early: { basis: "aeo" } } }))).toBe("2027-01-05");
+  });
+});
+
+describe("the post that registered a declaration", () => {
+  // (В-24: customs' system assigns an electronic declaration to a centre at registration, приказ Минфина № 45н; Sila
+  // names it from the number, and none before)
+  it("is the post its number begins with, by the classifier's name; none before the declaration has its number", () => {
+    expect(registeringPost("10323020/011126/3001234")).toEqual({ code: "10323020", name: { en: "Новороссийский таможенный пост (центр электронного декларирования)", ru: "Новороссийский таможенный пост (центр электронного декларирования)" } });
+    // (a name the classifier writes from a small letter reads from a capital)
+    expect(registeringPost("10001010/011126/3001234")?.name?.ru).toBe("Таможенный пост Аэропорт Внуково (пассажирский)");
+    // a code not a post in force: the code alone
+    expect(registeringPost("10999990/011126/3001234")).toEqual({ code: "10999990" });
+    expect(registeringPost(undefined)).toBeUndefined();
+    expect(registeringPost("not a number")).toBeUndefined();
+    expect(registeringPostOf(file(undefined))).toBeUndefined();
+    expect(registeringPostOf(file(undefined, { state: "filed", tempNo: "10228020/041226/5012345" }))?.code).toBe("10228020");
   });
 });
 
