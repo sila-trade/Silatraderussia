@@ -439,6 +439,9 @@ export const canNameForwarder = (s: Shipment, a: Actor) => isLive(s) && a.org ==
  */
 export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a)
   && (amends(st, s, a) || (a.org === s.exporter && sellerCarries(s.incoterm)) || (a.org !== s.exporter && (a.org === s.line || s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && i.owner === a.org && !docIn(i)))));
+/** Re-forwards goods whose transport document is in to another post: the importer's side, until the goods arrive (СМГС ст. 25;
+ * a sea consignment diverted to another port through the carrier). */
+export const canRedirect = (st: Pick<State, "mandates">, s: Shipment, a: Actor) => amends(st, s, a) && !hasArrived(s);
 /**
  * Whoever holds a paper bill's originals, no bank holding title through them, has it released by telex at origin in
  * place of sending them: by sea, while they are still with it.
