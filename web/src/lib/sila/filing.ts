@@ -451,6 +451,16 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       // RF-04)
       { k: tx("Customs post", "Таможенный пост"), v: declaringOffice(s.post) ? `${L(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}` : "—", id: true },
       // (kept in temporary storage, the warehouse its DO-1 report names and the report: QA DCT-07)
+      // (the customs office the goods arrived at on the Union's territory: the post itself where the file arrives at one on the
+      // border, a port's post of actual control the DO-1 report names, or for a file at a post inland the office its transit
+      // declaration names, by its code; Решение КТС № 257, графа 29; A8-02, В-23)
+      { k: tx("Customs office of entry", "Орган въезда (гр. 29)"), v: (() => {
+        const at = POSTS[s.post], td0 = docOf(st, s, "ENTRYDECL"), none = inLang(tx, msg("filing.box29.notRecorded"));
+        if (!at) return "—";
+        if (at.inland) return td0?.entryPost?.trim() ? [td0.issuingBody ? L(td0.issuingBody) : undefined, td0.entryPost.trim()].filter(Boolean).join(" · ") : none;
+        const ctrl = at.controls?.find((p) => p.code === stored?.controlPost);
+        return at.controls ? (ctrl ? `${L(ctrl.customs)} · ${ctrl.code}` : none) : `${L(at.customs)} · ${at.code}`;
+      })(), id: true },
       // (where the goods are, never the centre that registers the declaration: at a port the post of actual control the
       // warehouse is in the region of, and the document that includes the warehouse in the register, not the DO-1 report's
       // own number; В-20)

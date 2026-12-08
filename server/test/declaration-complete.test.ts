@@ -367,9 +367,12 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     // region of, and the warehouse's register document, which the DO-1 report gives; В-20)
     expect(rows()["Местонахождение товаров (гр. 30)"]).not.toContain("10323020");
     expect(rows()["Местонахождение товаров (гр. 30)"]).toContain("Не внесен пост фактического контроля");
+    // (box 29, the office the goods arrived at on the Union's territory: the port's post of actual control, once recorded; A8-02)
+    expect(rows()["Орган въезда (гр. 29)"]).toContain("Не внесен таможенный орган");
     st.docs["do1-t"] = { id: "do1-t", type: "DO1", number: "ДО1-1", shipment: id, issuer: file(id).importer, submittedBy: file(id).importer, person: "p-sokolova", at: "2026-09-25T00:00:00.000Z", version: 1, fingerprint: "x", source: "link",
       storedOn: "2026-09-25", warehouse: "ООО «Терминал»", svhNo: "10317/200818/10025/7", controlPost: "10317100" } as never;
     file(id).docs.push("do1-t");
+    expect(rows()["Орган въезда (гр. 29)"]).toBe("Новороссийский центральный таможенный пост · 10317100");
     expect(rows()["Местонахождение товаров (гр. 30)"]).toBe("Новороссийский центральный таможенный пост · 10317100 · документ о включении в реестр 10317/200818/10025/7 · ООО «Терминал»");
     POSTS.novorossiysk.registers = { customs: { en: "Fixture centre", ru: "Тестовый ЦЭД (фикстура)" }, code: "00000000" };
     try {

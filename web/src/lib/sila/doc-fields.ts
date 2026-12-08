@@ -243,7 +243,9 @@ export function docFields(type: DocType): Row[] {
   if (type === "ENTRYDECL") add(
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "" },
     // (its customs office is the body it was registered with, never the authority heading the page: read as customsOffice)
-    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }));
+    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }),
+    // (the box 29 of the declaration: the code of that office, by its state's classifier of customs bodies; В-23)
+    text("entryPost", ui(ENTRY_UI.entryPostCode), { read: undefined, ltr: true, start: () => "" }));
   if (type === "COO") add(
     { key: "form", widget: "choice", label: ui(ENTRY_UI.form), read: "form", unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
       // (and, for goods of a country the Union has a free trade agreement with, the certificate on the form it sets)
