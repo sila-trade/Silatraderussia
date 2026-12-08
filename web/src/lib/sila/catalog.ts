@@ -7,6 +7,9 @@ import { LIBRARY } from "./library";
 import type { Tone } from "../labels";
 import { partyPapers, roleOf } from "./parties";
 import { goodsRules } from "./regulation/checklist";
+import { FTA_PROOF } from "./regulation/fta";
+import { EMBARGO } from "./regulation/lists";
+import type { Trigger } from "./regulation/trigger";
 import { modeTerms, SEA_LEG_BILL } from "./mode-words";
 import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
 import { financeable } from "./types";
@@ -411,7 +414,7 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   grodekovo: { name: post("Pogranichny rail crossing (Grodekovo)", "ЖДПП Пограничный (Гродеково)"), customs: post("Pogranichny rail crossing customs post", "Таможенный пост ЖДПП Пограничный"), mode: "rail", pilot: false, sanitary: "fts", code: "10716070", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", locode: "RUGRK", faces: "CN" },
   naushki: { name: post("Naushki rail crossing", "ЖДПП Наушки"), customs: post("Naushki rail crossing customs post", "Таможенный пост ЖДПП Наушки"), mode: "rail", pilot: false, sanitary: "fts", code: "10718020", parent: post("Buryat Customs", "Бурятская таможня"), zone: "Asia/Irkutsk", locode: "RUNKI", faces: "MN", through: ["CN"] },
   moscow_rail: { name: post("Moscow railway stations", "Железнодорожные станции Москвы"), customs: post("Moscow railway customs post", "Московский железнодорожный таможенный пост"), mode: "rail", pilot: false, code: "10132150", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
-  verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, sanitary: "fsvps", code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE", through: ["TR", "IR"] },
+  verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, sanitary: "fsvps", code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE", through: ["TR", "IR", "AM"] },
   yarag_kazmalyar: { name: post("Yarag-Kazmalyar road crossing", "МАПП Яраг-Казмаляр"), customs: post("Magaramkent customs post", "Магарамкентский таможенный пост"), mode: "land", pilot: false, sanitary: "fts", code: "10801060", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR"] },
   // (the road crossings to Abkhazia on the Psou, and to South Ossetia through the Roki tunnel: their goods are imported
   // under Russia's agreement with each, RC-13)
@@ -511,6 +514,17 @@ export const PREF_LEAST = ["AO", "AF", "BD", "BJ", "BF", "BI", "HT", "GM", "GN",
  * aren't in the library: needs source): goods of the Union move from them to Russia without a customs declaration and
  * without duty (Договор о ЕАЭС ст. 25 п. 1 пп. 5, ст. 28 п. 3; engine.ts withinUnion). */
 export const UNION_MEMBERS = ["AM", "BY", "KZ", "KG"];
+/** The member states whose goods by road or rail reach Russia only through a country outside the Union (Armenia's, through
+ * Georgia): goods of the Union carried through a third country go under customs transit (ТК ЕАЭС ст. 142 п. 2 пп. 2,
+ * ст. 302 п. 3), so they keep the crossing and ask the transit declaration. */
+export const UNION_VIA_THIRD = ["AM"];
+/** The countries whose goods are proved under the CIS rules of origin of 2009 (cis-origin-2009: Russia's agreements with
+ * Azerbaijan, Abkhazia and South Ossetia, the CIS treaty with Tajikistan and Moldova). */
+const CIS_2009 = ["TJ", "AZ", "MD", "AB", "OS"];
+/** The countries goods of `cc` pass without a third country's customs control: Russia and the Union's other member
+ * states, and where the CIS rules of 2009 apply (п. 5.1 г: goods not leaving the parties' territories), their other parties;
+ * any other country on the way is a third country (the direct delivery the agreements and the rules of origin ask). */
+export const insideRules = (cc: string): string[] => ["RU", ...UNION_MEMBERS, cc, ...(CIS_2009.includes(cc) ? FTA_PROOF[cc]?.residents ?? [] : [])];
 export const originGroup = (cc: string): OriginGroup => (PREF_DEVELOPING.includes(cc) ? "developing" : PREF_LEAST.includes(cc) ? "least" : "other");
 
 export const LAYER: Record<Layer, Bi> = {
@@ -613,6 +627,15 @@ export const VET_POSTS = Object.keys(POSTS).filter((p) => POSTS[p].sanitary);
  * Russia's document rules: the source of every checklist (07 §5.2). A baseline for every import, then layers for the
  * transport mode, the origin and the type of goods. Each is written from the law it cites, the same at every post (ADR 0029).
  */
+/**
+ * The goods that come under a rule of direct delivery: those claiming a tariff preference or an agreement's rate (each
+ * agreement's own article, the Rules of origin for the preferences), but not the CIS rules of 1993, Uzbekistan's and
+ * Turkmenistan's, which set none; under the CIS rules of 2009 only where the way shown runs through a country they don't
+ * cover (the country of dispatch, or the neighbour the crossing faces).
+ */
+const DIRECT_DELIVERY: Trigger = { all: [{ any: [{ preference: true }, { fta: true }] }, { not: { country: ["UZ", "TM"] } },
+  { any: [{ not: { country: CIS_2009 } }, ...CIS_2009.map((cc): Trigger => ({ all: [{ country: [cc] },
+    { any: [{ not: { dispatched: insideRules(cc) } }, { through: Object.keys(COUNTRY).filter((c) => !insideRules(cc).includes(c)) }] }] }))] }] };
 export const RULES: Rule[] = [
   // baseline: every import
   { id: "B-INV", layer: "baseline", type: "INV", owner: "exporter", due: "before_shipping", when: {}, active: true, source: S.invoice,
@@ -637,9 +660,27 @@ export const RULES: Rule[] = [
   // importer, their owner, declares their import to its tax authority, with its VAT return and the import VAT paid, by
   // the 20th of the month after it takes them on its books (приложение № 18, пп. 13, 19, 20); its contract and the
   // supplier's invoice and the transport document go with it (п. 20 пп. 3–5)
+  // (goods made outside the Union that leave a member state: released there for domestic consumption first, the declaration
+  // the exporter gives; a ДТ that shows otherwise sends the file back to customs: engine.ts applyReleased; QA CW-06, В-46)
+  { id: "U-RELDECL", layer: "baseline", type: "RELDECL", owner: "exporter", due: "before_shipping", when: { toRelease: true }, active: true,
+    source: b("EAEU Customs Code, Art. 134 and Art. 2(1)(47): goods released for domestic consumption in a member state are goods of the Union", "ТК ЕАЭС, ст. 134 и ст. 2 п. 1 подп. 47: товары, выпущенные для внутреннего потребления в государстве-члене, являются товарами Союза"),
+    note: b("The declaration of the member state the goods leave from, under which they were released there for domestic consumption (procedure 40), with its number; for goods subject to traceability, the traceability number as well. A declaration that shows another procedure (a customs warehouse, a free zone, transit) takes the file back to customs here",
+      "ДТ государства-члена, из которого отправляются товары, по которой они выпущены там для внутреннего потребления (процедура 40), с ее номером; для товаров, подлежащих прослеживаемости, — также номер прослеживаемости. ДТ с другой процедурой (таможенный склад, свободная зона, транзит) возвращает досье на таможенное оформление в России") },
   { id: "U-TAXAPP", layer: "baseline", type: "TAXAPP", owner: "importer", due: "after_arrival", when: { union: true }, active: true, source: S.union,
     note: b("Filed with the tax authority with the VAT return by the 20th of the month after you take the goods on your books, once the import VAT is paid: with the bank's statement of the payment, the transport document, the supplier's invoice and the contract",
       "Подается в налоговый орган вместе с налоговой декларацией до 20-го числа месяца, следующего за месяцем принятия товаров на учет, после уплаты НДС: с выпиской банка об уплате, транспортным документом, счетом поставщика и договором") },
+  // (and the statistical form of mutual trade to customs, through the Federal Customs Service's personal account, by the
+  // 10th working day of the month after the goods are received: ПП РФ № 891, Правила, пп. 5, 8, 9)
+  { id: "U-STATFORM", layer: "baseline", type: "STATFORM", owner: "importer", due: "after_arrival", when: { union: true }, active: true,
+    source: b("Government Decree No. 891 of 19 June 2020, rules of keeping the statistics of mutual trade, paras 5, 8 and 9", "Постановление Правительства РФ от 19.06.2020 № 891, Правила ведения статистики взаимной торговли, пп. 5, 8, 9"),
+    note: b("Filed with customs through the Federal Customs Service's personal account by the 10th working day of the month after you receive the goods; the file is done with the заявление о ввозе and this form both in",
+      "Подается в таможенный орган через личный кабинет ФТС России не позднее 10-го рабочего дня месяца, следующего за месяцем получения товаров; досье закрыто, когда поданы и заявление о ввозе, и эта форма") },
+  // (goods of the Union from Armenia by road or rail come through Georgia: under customs transit from the customs office of
+  // departure to the one of destination, where the goods cross the border, ТК ЕАЭС ст. 142 п. 2 пп. 2, ст. 302 п. 3)
+  { id: "M-TRANSIT-UNION", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "exporter", due: "before_shipping", when: { viaThird: true }, active: true,
+    source: b("EAEU Customs Code, Art. 142(2)(2) and Art. 302(3): goods of the Union carried from one part of the Union's territory to another through a non-member state go under customs transit", "ТК ЕАЭС, ст. 142 п. 2 подп. 2 и ст. 302 п. 3: товары Союза, перемещаемые с одной части таможенной территории Союза на другую через территорию третьего государства, помещаются под таможенную процедуру таможенного транзита"),
+    note: b("Filed at the customs office of departure for the carriage through Georgia, to the customs post at the Union's border where the goods come back in; its registration number is the transit declaration the post is shown",
+      "Подается в таможенном органе отправления на перевозку через территорию Грузии до таможенного поста на границе Союза, где товары возвращаются на его территорию; ее регистрационный номер предъявляется на посту") },
   // origin
   // (customs needs none for goods of other origins: the invoice states each line's origin, its exporter's signature
   // certifying it, ТК ЕАЭС ст. 108; one names the producer, whose own anti-dumping rate is lower than the rate for the others: on
@@ -689,15 +730,17 @@ export const RULES: Rule[] = [
       "Договор о ЕАЭС, ст. 36; Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 24, 32, 65"),
     note: b("For the tariff preference: 75% of the Common Customs Tariff's rate on goods of a developing country, none on goods of a least developed one, on the goods the Commission lists. For a consignment of no more than EUR 5,000, the exporter's declaration of origin on the invoice will do",
       "Для тарифной преференции: 75% ставки ЕТТ ЕАЭС на товары из развивающейся страны, 0% — из наименее развитой, по товарам из перечня Комиссии. Для партии стоимостью не более 5 000 евро достаточно декларации о происхождении товара в инвойсе") },
-  // the tariff preference goes only to goods that came directly: through a third country only for a reason of geography,
-  // transport, technique or economy, the goods under customs control there, proved by the through transport document or a
-  // third country's customs document (Решение Совета ЕЭК № 60, пп. 22, 24, 26, 28); asked of the forwarder whenever a
-  // preference is claimed, the route being the document's to show (QA CA-03)
+  // the tariff preference and an agreement's rate go only to goods that came directly: through a third country only with
+  // the goods under customs control there, not traded or consumed, proved by the through transport document or a third
+  // country's customs document (Решение Совета ЕЭК № 60 в ред. № 49, пп. 65, 67, 69; each agreement's own article, its
+  // FTA_PROOF cite.direct); asked of the forwarder whenever one is claimed, the route being the document's to show
+  // (QA CA-03; the owner, 8 December: for the agreements' rates too, L3-02, A8-08)
   { id: "O-DIRECT", layer: "origin", type: "OTHER", label: b("Documents of direct delivery: route, transshipment, through transport document", "Документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ"),
-    owner: "freight", due: "before_declaration", when: { trigger: { preference: true } }, active: true,
-    source: b("EEC Council Decision No. 60 of 14 June 2018, rules of origin for goods of developing and least developed countries, paras 22, 24, 26, 28", "Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 22, 24, 26, 28"),
-    note: b("For the tariff preference the goods must have come directly. Through third countries they may pass only for geographical, transport, technical or economic reasons, under customs control there, not traded or processed: the through transport document naming the route and transshipments, or a third country's customs document. Without them the preference is not granted",
-      "Для тарифной преференции товар должен быть ввезен напрямую. Через третьи страны он может следовать только по географическим, транспортным, техническим или экономическим причинам, под таможенным контролем, без торговли и обработки: сквозной транспортный документ с маршрутом и перегрузками либо документ таможенного органа третьей страны. Без них преференции не предоставляются") },
+    owner: "freight", due: "before_declaration", when: { trigger: DIRECT_DELIVERY }, active: true,
+    source: b("EEC Council Decision No. 60 of 14 June 2018, rules of origin for goods of developing and least developed countries (as amended by Decision No. 49 of 14 May 2024), paras 65(3), 67, 69, 70; for an agreement's rate, its article on direct consignment",
+      "Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60, в ред. Решения Совета ЕЭК от 14.05.2024 № 49), подп. 3 п. 65, пп. 67, 69, 70; для ставок по соглашению — его статья о прямой поставке"),
+    note: b("For the tariff preference or the agreement's rate the goods must have come directly. Through third countries they may pass only under customs control there, not traded, consumed or processed beyond keeping them safe and transshipping: the through transport document naming the route and transshipments, or a third country's customs document. Without them the preference is not granted: customs decides",
+      "Для тарифной преференции или ставки по соглашению товар должен быть ввезен напрямую. Через третьи страны он может следовать только под таможенным контролем, без торговли, потребления и обработки, кроме обеспечения сохранности и перегрузки: сквозной транспортный документ с маршрутом и перегрузками либо документ таможенного органа третьей страны. Без них преференции не предоставляются: решает таможня") },
   // a free trade agreement's certificate of origin, for goods of the partner's origin the decision on its rates sets below
   // the ЕТТ's (tariff.ts ftaOn; regulation/requirements.ts origin-fta-…, the agreement's rules of origin, regulation/fta.ts)
   { id: "O-COO-VN", layer: "origin", type: "COO", label: b("Certificate of origin, form EAV", "Сертификат о происхождении товара формы EAV"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["VN"] }] } }, law: ["origin-fta-vn"], active: true,
@@ -766,6 +809,14 @@ export const RULES: Rule[] = [
     when: { trigger: { all: [{ fta: true }, { country: ["GE"] }] } }, law: ["origin-fta-ge"], active: true,
     source: b("Agreement between Russia and Georgia on free trade of 3 February 1994, Arts. 1, 2; the MFA's note of 16 March 2010 No. 1968/4дснг", "Соглашение между Правительством РФ и Правительством Республики Грузия о свободной торговле от 03.02.1994, ст. 1, 2; нота МИД России от 16.03.2010 № 1968/4дснг"),
     note: b("The original certificate on form CT-1 of 12 boxes from Georgia's authorised body, printed in Russian on a protected form, no facsimile signatures; no declaration of origin in its place", "Оригинал сертификата формы СТ-1 (12 граф) уполномоченного органа Грузии, в печатном виде на русском языке на защищенном бланке, без факсимиле подписей; декларация о происхождении его не заменяет") },
+  // (last of the certificates of origin: where an agreement's or the preferences' certificate is asked, it stands for this one, the first rule that asks a document naming it)
+  // goods on the list of Government Decree No. 778 (the ban on goods of the states it names, which depends on the origin alone):
+  // customs asks to confirm the origin where it doubts it, and the release waits for it, so the certificate comes before
+  // shipping whatever the origin; the declaration of origin on the invoice stands for it only where customs doesn't ask (В-07)
+  { id: "O-COO-778", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { union: false, trigger: { all: [{ hs: EMBARGO }, { not: { country: UNION_MEMBERS } }] } }, active: true,
+    source: b("Government Decree No. 778 of 7 August 2014; EAEU Customs Code, Art. 29(3): customs may ask the documents confirming the origin", "Постановление Правительства РФ от 07.08.2014 № 778; ТК ЕАЭС, ст. 29 п. 3: таможенный орган вправе потребовать документы, подтверждающие происхождение товаров"),
+    note: b("These goods are on the list of goods barred from the states the decree names, by their origin alone. Customs asks for proof of the origin where it has signs of doubt, and the release is held up without it: the certificate of origin, issued in the country of origin, comes before shipping",
+      "Эти товары включены в перечень товаров, запрещенных к ввозу из стран, названных в постановлении, только по стране происхождения. При признаках сомнения таможня требует подтверждение происхождения, и без него выпуск задерживается: сертификат о происхождении товара, выданный в стране происхождения, нужен до отгрузки") },
   // transport mode
   { id: "M-BL", layer: "mode", type: "BL", owner: "forwarder", due: "before_arrival", when: { modes: ["sea"] }, active: true, source: S.bl,
     note: b("Shows the number of originals and the on-board note. The consignee is the importer or, paid through the banks, as the credit or the collection says: to the bank's order, or to order and endorsed", "Указывает число оригиналов и отметку о погрузке на борт. Грузополучатель — российский импортер или, при оплате через банки, как указано в аккредитиве или инкассо: приказу банка либо ордерный с индоссаментом") },

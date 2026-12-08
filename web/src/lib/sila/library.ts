@@ -300,6 +300,12 @@ export const LIBRARY: LibraryEntry[] = [
   E("TAXAPP", "finance", "signed", b("Application for the import of goods and payment of indirect taxes", "Заявление о ввозе товаров и уплате косвенных налогов"), b("Application for import", "Заявление о ввозе"),
     b("The importer's application to its tax authority for goods of the Union brought in from another member state, filed with the VAT return once the import VAT is paid.", "Заявление импортера в налоговый орган о товарах Союза, ввезенных из другого государства-члена; подается вместе с налоговой декларацией после уплаты НДС."),
     b("Goods of the Union from another member state (EAEU Treaty, Annex 18, para 20).", "Товары Союза из другого государства-члена (Договор о ЕАЭС, приложение № 18, п. 20).")),
+  E("STATFORM", "customs", "signed", b("Statistical form of the movement of goods", "Статистическая форма учета перемещения товаров"), b("Statistical form", "Статистическая форма"),
+    b("The importer's statistical form of mutual trade, filed with customs through the Federal Customs Service's personal account by the 10th working day of the month after it received goods of the Union from another member state.", "Статистическая форма учета перемещения товаров, которую импортер подает в таможенный орган через личный кабинет ФТС России не позднее 10-го рабочего дня месяца, следующего за месяцем получения товаров Союза из другого государства-члена."),
+    b("Goods of the Union from another member state (Government Decree No. 891 of 19 June 2020, paras 5, 8, 9).", "Товары Союза из другого государства-члена (Постановление Правительства РФ от 19.06.2020 № 891, пп. 5, 8, 9).")),
+  E("RELDECL", "customs", "signed", b("Declaration of the country the goods were released in", "ДТ страны, в которой выпущены товары"), b("Release declaration", "ДТ страны выпуска"),
+    b("The customs declaration of the member state the goods leave from, under which they were released for domestic consumption there: its number, the customs procedure and the day of release.", "Таможенная декларация государства-члена, из которого отправляются товары, по которой они выпущены там для внутреннего потребления: ее номер, таможенная процедура и день выпуска."),
+    b("Goods made outside the Union and released in another member state (EAEU Customs Code, Art. 134).", "Товары, произведенные вне Союза и выпущенные в другом государстве-члене (ТК ЕАЭС, ст. 134).")),
   E("TIR", "customs", "signed", b("TIR carnet", "Книжка МДП"), b("TIR carnet", "Книжка МДП"),
     b("The international transit document for road freight under customs seal.", "Международный транзитный документ для автомобильной перевозки под таможенными пломбами.")),
   E("ATA", "customs", "signed", b("ATA carnet", "Карнет АТА"), b("ATA carnet", "Карнет АТА"),
@@ -344,7 +350,7 @@ const ADDED_BY: Partial<Record<DocType, FileRole[]>> = {
   DUALUSE: ["exporter"], FREESALE: ["exporter"], SDS: ["exporter"], WARRANTY: ["exporter"], DGD: ["exporter"], PAYREQ: ["exporter"], BOE: ["exporter"],
   BKRQ: ["exporter"], SI: ["exporter"], EXPORTDECL: ["exporter", "forwarder"], ENTRYDECL: ["forwarder", "exporter"], VGM: ["exporter", "forwarder"],
   BKCF: ["forwarder"], MATE: ["forwarder"], MANIFEST: ["forwarder"], HAWB: ["forwarder"], DN: ["forwarder"], TIR: ["forwarder"],
-  DECL: ["broker"], DO1: ["broker", "importer"], VEHDOC: ["forwarder", "importer", "broker"], TIRAPPR: ["forwarder", "importer", "broker"], RELEASE: ["broker"], DUTY: ["broker", "importer"], GATE: ["broker"], TAXAPP: ["importer"],
+  DECL: ["broker"], DO1: ["broker", "importer"], VEHDOC: ["forwarder", "importer", "broker"], TIRAPPR: ["forwarder", "importer", "broker"], RELEASE: ["broker"], DUTY: ["broker", "importer"], GATE: ["broker"], TAXAPP: ["importer"], STATFORM: ["importer"], RELDECL: ["exporter"],
 };
 
 /** Documents that belong to one kind of transport. */

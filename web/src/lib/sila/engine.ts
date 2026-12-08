@@ -7,7 +7,7 @@ import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
+import { invoiceIsProforma, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
 import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -118,17 +118,35 @@ export const fromFiling = (it: Pick<ChecklistItem, "type">) => it.type === "PRE"
  */
 export const isDeclared = (s: Pick<Shipment, "declaration"> & Partial<Pick<Shipment, "origin" | "lines" | "checklist">>) =>
   ["approved", "filed", "audited", "released"].includes(s.declaration.state)
-  // goods of the Union declare their import to the tax authority, not customs: done once the importer's заявление is in
-  || (!!s.origin && withinUnion(s as Pick<Shipment, "origin">) && !!s.checklist?.some((i) => i.type === "TAXAPP" && !i.question && !isOpen(i)));
+  // goods of the Union declare their import to the tax authority and report it to customs, not declare it: done once the importer's
+  // заявление and its statistical form are in (ПП РФ № 891)
+  || (!!s.origin && withinUnion(s as Pick<Shipment, "origin">) && !!s.checklist?.some((i) => i.type === "TAXAPP" && !i.question)
+    && s.checklist.every((i) => (i.type !== "TAXAPP" && i.type !== "STATFORM") || !!i.question || !isOpen(i)));
 /**
- * Goods of the Union from another member state (QA CW-06, RC-05): made in a member state other than Russia, shipping
- * from one (not out of a free zone), and every goods line of that origin. They move to Russia without a customs
- * declaration and without duty (Договор о ЕАЭС ст. 25 п. 1 пп. 5, ст. 28 п. 3); their import VAT is the tax
- * authority's (приложение № 18, п. 13). Foreign goods shipped from a member state are imported as any others.
+ * Goods of the Union from another member state (QA CW-06, RC-05; the owner, 8 December): shipping from a member state
+ * other than Russia, not out of a free zone, whoever made them. Goods made outside the Union and released for domestic
+ * consumption in a member state are goods of the Union (ТК ЕАЭС ст. 2 п. 1 пп. 47, ст. 134; Договор о ЕАЭС ст. 25 п. 1 пп. 5):
+ * they move to Russia without a customs declaration and without duty (ст. 28 п. 3); their import VAT is the tax authority's
+ * (приложение № 18, п. 13). Nobody is asked whether they were released: the file's own data say it, and the declaration of
+ * that country, once read, can show they weren't (applyInvoice, `unreleased`): then they are imported as any foreign goods.
  */
-export const withinUnion = (s: Pick<Shipment, "origin"> & { lines?: Pick<Line, "origin">[] }) =>
-  UNION_MEMBERS.includes(s.origin.country) && UNION_MEMBERS.includes(s.origin.from ?? s.origin.country) && !s.origin.freeZone
-  && (s.lines ?? []).every((l) => !l.origin || UNION_MEMBERS.includes(l.origin));
+export const withinUnion = (s: Pick<Shipment, "origin">) =>
+  UNION_MEMBERS.includes(s.origin.from ?? s.origin.country) && !s.origin.freeZone && !s.origin.unreleased;
+/** Goods made outside the Union that leave a member state and its customs: the ones released there for domestic consumption first. */
+export const toRelease = (s: Pick<Shipment, "origin">) =>
+  UNION_MEMBERS.includes(s.origin.from ?? s.origin.country) && !s.origin.freeZone && s.origin.country !== HOME.country && !UNION_MEMBERS.includes(s.origin.country);
+/** Goods of the Union that reach Russia by road or rail only through a country outside it (Armenia's, through Georgia): under customs transit (ТК ЕАЭС ст. 142 п. 2 пп. 2, ст. 302 п. 3). */
+export const viaThird = (s: Pick<Shipment, "mode" | "origin">) =>
+  withinUnion(s) && (s.mode === "land" || s.mode === "rail") && UNION_VIA_THIRD.includes(s.origin.from ?? s.origin.country);
+/**
+ * Whether the declaration of the country the goods were released in, as read, shows release for domestic consumption
+ * (procedure 40, Решение КТС № 378); undefined until one with its procedure is on the file.
+ */
+export const releasedAbroad = (st: Pick<State, "docs">, s: Shipment): boolean | undefined => {
+  // (box 1 «ИМ 40 ЭД», box 37 «40 00 000», or the bare code: its first two digits are the procedure's)
+  const p = docOf(st, s, "RELDECL")?.procedure?.replace(/\D/g, "");
+  return p ? p.startsWith("40") : undefined;
+};
 export { declarationDueBy, declarationOwed, releasedEarly, chosenMethod, declarationOf, declStage, beingPrepared, filedInCustoms, releaseOf, disposalOf, examinationOf, dutyOf, dutyPaid, customsSide, sharedWithCustoms, customsDeclined, sharesOnAccept, reachedCustomsAt, customsReview, customsQuestions, releasesOf } from "./declared";
 export { orderOf } from "./stage";
 
@@ -176,6 +194,8 @@ function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origi
 export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category" | "purpose"> & { post?: string; incoterm?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
   if (!r.active) return false;
   if (r.when.union !== undefined && r.when.union !== withinUnion(s)) return false;
+  if (r.when.toRelease && !toRelease(s)) return false;
+  if (r.when.viaThird && !viaThird(s)) return false;
   if (r.when.invoiceUncertified && !s.invoiceUncertified) return false;
   if (r.when.bulk !== undefined && r.when.bulk !== !!s.bulk) return false;
   if (r.when.multimodal !== undefined && r.when.multimodal !== !!s.multimodal) return false;
@@ -1795,7 +1815,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   if (tr?.shutOut) checks.push({ key: CHECK.shutOut, label: b("Cargo shut out", "Недогруз"), state: "warn", docs: [tr.id], detail: renderBi(tr.shutOutBill?.trim() ? msg("engine.shutOutBill", { type: { docType: tr.type }, n: { n: tr.shutOut }, bill: { code: tr.shutOutBill.trim() } }) : msg("engine.shutOut", { type: { docType: tr.type }, n: { n: tr.shutOut } })) });
   // 1c. goods of the Union no longer (an invoice or a correction states another origin) come to customs, and a customs post:
   // the importer names it, in how the goods travel (QA CW-06, RC-05)
-  if (!s.post && !withinUnion(s)) checks.push({ key: CHECK.post, label: b("Customs post named", "Таможенный пост указан"), state: "fail", docs: [],
+  if (!s.post && (!withinUnion(s) || viaThird(s))) checks.push({ key: CHECK.post, label: b("Customs post named", "Таможенный пост указан"), state: "fail", docs: [],
     detail: b("These goods are no longer goods of the Union: name the customs post they arrive at", "Это уже не товары Союза: укажите таможенный пост, на который они прибывают") });
   // 2. HS codes are lines of the 10-digit ТН ВЭД ЕАЭС (the format alone until the tariff has loaded)
   {
@@ -2841,18 +2861,18 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
       need: renderBi(msg("origin.ftaResidentsNeed")),
       ...(proof.residents.includes(seller.country) ? { state: "ok" as const } : { state: "fails" as const, detail: renderBi(msg("origin.ftaSellerIn", { seller: { org: seller.id }, at: { text: landIn(seller.country) } }), { st, s }) }) });
   } else {
-    const pref = (...a: string[]) => cite("eec-60-2018", ...a);
-    rule = [...cite("eaeu-treaty", "36"), ...pref("A1-1", "A1-22")];
+    const pref = (...a: string[]) => cite("eec-60-2018-current", ...a);
+    rule = [...cite("eaeu-treaty", "36"), ...pref("A1-1", "A1-65")];
     // the goods are on the Commission's list: wholly, or under a heading it names in part ("из"), where their
     // description decides
     const part = lines.filter((l) => listedFor(l) === "part");
-    proofs.push({ key: "listed", cite: pref("A1-1"),
+    proofs.push({ key: "listed", cite: pref("A1-65"),
       need: renderBi(msg("origin.listedNeed", { group: { key: group } })),
       ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
         : { state: "ok" as const }) });
     // the document of origin: a certificate on form A, or for a consignment of no more than EUR 5,000 the exporter's
     // declaration of origin
-    proofs.push({ key: "form", cite: pref("A1-30", "A1-41", "A1-42"),
+    proofs.push({ key: "form", cite: pref("A1-24", "A1-32", "A1-39"),
       need: renderBi(msg("origin.formNeed")),
       ...(!coo ? { state: "missing" as const }
         : coo.form === "a" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
@@ -2861,30 +2881,49 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
           : { state: "open" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) })
         : { state: "fails" as const, detail: renderBi(msg("origin.generalCertificate", { number: { code: `${coo.number}` } })) }) });
   }
-  const pref = (...a: string[]) => cite("eec-60-2018", ...a);
+  // (the Rules of origin for the preferences in the wording in force, Decision No. 60 as amended by No. 49 of 14 May 2024)
+  const pref = (...a: string[]) => cite("eec-60-2018-current", ...a);
   // issued in the country the goods are of (by its authorised body; a declaration, by its producer, seller or sender there)
-  if (coo) proofs.push({ key: "issued", cite: proof ? proof.cite.issued : pref("A1-31", "A1-42"),
+  // (one dated after the goods were shipped holds only with the mark «ВЫДАН ВПОСЛЕДСТВИИ», where the rules allow such a
+  // certificate; the mark not said is asked, never taken as given)
+  const transport = transportDoc(st, s), sent = transport ? homeDay(shippedOn(transport)) : undefined;
+  const retro = proof ? proof.cite.retro : pref("A1-26", "A1_3-6");
+  const late = !!retro && coo?.form !== "declaration" && !!coo?.date && !!sent && homeDay(coo.date) > sent;
+  const lateOn = { date: { date: coo?.date ?? "" }, shipped: { date: sent ?? "" } };
+  if (coo) proofs.push({ key: "issued", cite: [...(proof ? proof.cite.issued : pref("A1-25", "A1-27", "A1-34")), ...(late ? retro! : [])],
     need: renderBi(msg("engine.origin.issuedNeed", { at: { text: at } })),
     ...(!coo.issuedIn ? { state: "open" as const, detail: b("The document's place of issue isn't on Sila", "Место выдачи документа неизвестно Sila") }
       : coo.issuedIn !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.issuedIn", { at: { text: landIn(coo.issuedIn) } })) }
+        : late ? (coo.retro === "yes" ? { state: "ok" as const, detail: renderBi(msg("origin.retroMarked")) }
+          : coo.retro === "no" ? { state: "fails" as const, detail: renderBi(msg("origin.retroMissing", lateOn)) } : { state: "open" as const, detail: renderBi(msg("origin.retroAsk", lateOn)) })
         : { state: "ok" as const, detail: land(country) }) });
   // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then), where
   // the rules set a term (the CIS rules of 1993 and the MFA's note on Georgia's certificate don't)
   const expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
-  const valid = proof ? proof.cite.valid : pref("A1-32", "A1-42");
+  const valid = proof ? proof.cite.valid : pref("A1-29", "A1-35");
   if (coo && coo.form !== "general" && valid) proofs.push({ key: "valid", cite: valid,
     need: renderBi(msg("origin.validNeed")),
     ...(!expires ? { state: "open" as const }
       : expires < by ? { state: "fails" as const, detail: renderBi(msg("origin.expired", { date: { date: coo.date! }, until: { date: expires } })) }
         : { state: "ok" as const, detail: renderBi(msg("origin.validUntil", { date: { date: expires } })) }) });
   // straight from that country: through another country only under its customs control, as the transport documents
-  // show, where the rules ask it (the CIS rules of 1993 don't)
-  const via = s.origin.from && s.origin.from !== country ? s.origin.from : undefined;
-  const direct = proof ? proof.cite.direct : pref("A1-23", "A1-24", "A1-26");
-  if (direct) proofs.push({ key: "direct", cite: direct,
-    need: renderBi(msg("origin.directNeed", { at: { text: at } })),
-    ...(via ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(via) } })) }
-      : { state: "ok" as const }) });
+  // show, where the rules ask it (the CIS rules of 1993 don't). The transport document shows where the goods were loaded
+  // and whether they were transshipped, the post where a truck came in from; or the documents of direct delivery are in.
+  // Never "fails": the documents can be given until the declaration, and customs decides (the owner, 8 December)
+  const direct = proof ? proof.cite.direct : pref("A1-65", "A1-67", "A1-69");
+  if (direct) {
+    const inside = insideRules(country), outside = (cc: string) => !inside.includes(cc), from = s.origin.from ?? country;
+    const loaded = transport?.polCode?.slice(0, 2).toUpperCase() || from, crossing = (crossed(s, from) ?? []).find(outside);
+    const delivery = s.checklist.some((i) => i.rule === "O-DIRECT" && !!i.doc && !i.question);
+    proofs.push({ key: "direct", cite: direct,
+      need: renderBi(msg(proof ? "origin.ftaDirectNeed" : "origin.directNeed", { at: { text: at } })),
+      ...(delivery ? { state: "ok" as const }
+        : outside(loaded) ? { state: "open" as const, detail: renderBi(msg("origin.shippedFrom", { at: { text: landIn(loaded) } })) }
+        : crossing ? { state: "open" as const, detail: renderBi(msg("origin.crossedThrough", { at: { text: landIn(crossing) } })) }
+        : transport?.transshipAt?.trim() ? { state: "open" as const, detail: renderBi(msg("origin.transshippedAt", { at: { text: b(transport.transshipAt.trim(), transport.transshipAt.trim()) } })) }
+        : !transport ? { state: "open" as const, detail: renderBi(msg("origin.noTransportYet")) }
+        : { state: "ok" as const }) });
+  }
   const bad = proofs.filter((p) => p.state === "fails"), unsure = proofs.filter((p) => p.state === "open" || (p.state === "missing" && p.key !== "form"));
   const said = (p: OriginProof): Bi => (p.detail ? fragment(msg("check.place.same", { doc: { text: p.need, noun: true }, here: { text: p.detail } })) : p.need);
   // what the preference gives: the agreement's rates, or the system of preferences' share of the ЕТТ's

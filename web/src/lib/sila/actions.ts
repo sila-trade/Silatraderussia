@@ -5,7 +5,7 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, multimodalTo, postName, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, postTakes, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, amendmentChanges, amendmentsWaiting, creditVersions, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
+import { addDays, amendmentChanges, amendmentsWaiting, creditVersions, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion, releasedAbroad, viaThird } from "./engine";
 import { listedRowRef, PURPOSE_NAME, regName } from "./conformity-words";
 import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
@@ -93,6 +93,10 @@ export function applyTariff(st: State, s: Shipment, quiet?: string) {
 const UNION_NO_BROKER = ["union_no_broker", "Goods of the Union from another member state aren't declared to customs: no broker takes the file", "Товары Союза из другого государства-члена не декларируются в таможне: таможенный представитель им не нужен"] as const;
 
 export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []) {
+  // the declaration of the country the goods were released in, as read: one that shows another procedure than release for
+  // domestic consumption takes the file back to customs (the owner, 8 December: nobody is asked whether they were released)
+  const unreleased = releasedAbroad(st, s) === false;
+  if (unreleased !== !!s.origin.unreleased) { if (unreleased) s.origin.unreleased = true; else delete s.origin.unreleased; }
   const packed = repack(st, s), origin = reorigin(st, s), cert = recert(st, s);
   const sila = b("Sila", "Sila");
   const off = (it: ChecklistItem, why: Bi, said?: Bi) => {
@@ -125,6 +129,8 @@ export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []
   const why = withinUnion(s) ? msg("origin.unionOnly") : msg("origin.unionNot");
   for (const x of union) for (const it of x.dropped) off(it, b(""), renderBi(msg("origin.unionOff", { label: { text: it.label }, why: { msg: why } })));
   for (const x of union) for (const it of x.added) on(it, renderBi(why));
+  // (the importer is told once: the broker it takes for the file is its to choose)
+  if (union.length && s.origin.unreleased) notify(st, wsOf(st, s.importer), s.importer, msg("notice.unreleased.1", { file: { code: s.id } }), why, fileHref(wsOf(st, s.importer), s.id));
   return { added: [...packed.added, ...origin.added, ...origin.over, ...cert.added, ...union.flatMap((x) => x.added)], dropped: [...packed.dropped, ...origin.dropped, ...origin.under, ...cert.dropped, ...union.flatMap((x) => x.dropped)] };
 }
 
@@ -1118,11 +1124,15 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // the post is one the goods can arrive at: a port by sea, the airport by air, and by land the border facing the
   // neighbour the truck comes from, or a state whose road runs through it (catalog.ts postTakes)
   // (goods of the Union cross no customs border: no post to pick, and none kept: QA CW-06, RC-05)
-  const union = withinUnion({ origin: { country: d.country, from: d.from, ...(d.freeZone ? { freeZone: true as const } : {}) }, lines: d.lines }), at0 = union ? "" : d.post;
+  // (a free zone: said by the importer, or the seller's own, which it always ships from)
+  const inZone = !!d.from && d.from !== d.country && (!!d.freeZone || (!!d.exporter && !!st.orgs[d.exporter]?.freeZone && st.orgs[d.exporter].country === d.from));
+  const origin0 = { country: d.country, from: d.from, ...(inZone ? { freeZone: true as const } : {}) };
+  // (goods of the Union through a third country, Armenia's by road, keep their crossing: under customs transit, ТК ЕАЭС ст. 302 п. 3)
+  const union = withinUnion({ origin: origin0 }), keepsPost = viaThird({ mode: d.mode, origin: origin0 }), at0 = union && !keepsPost ? "" : d.post;
   const post = POSTS[at0], from = d.from ?? d.country;
   // (one on Sila's list: the declaration's sheet takes its name and customs office from there, RL-02)
-  need(union || !!post, "no_post", "Pick one of the customs posts", "Выберите один из таможенных постов");
-  need(union || post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
+  need(!!post || (union && !keepsPost), "no_post", "Pick one of the customs posts", "Выберите один из таможенных постов");
+  need((union && !keepsPost) || post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
   // (by rail the crossing facing the neighbour the train comes from: China at Zabaikalsk and Pogranichny, Mongolia at
   // Naushki; goods that entered the Union elsewhere come to a station inland)
   // (under a multimodal bill the road leg starts at the port abroad the ship called at, whatever the goods' country)
@@ -1150,7 +1160,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   }
   const s: Shipment = {
     id, goods, category: kw ? goodsOf(kw) : d.category ?? "general", ...(kw ? { kinds: kindsOf(kw) } : {}), mode: d.mode, origin: { country: d.country, ...(at ? { place: { en: at.name }, locode: at.code } : {}), ...(d.from && d.from !== d.country ? { from: d.from } : {}),
-      ...(d.from && d.from !== d.country && (d.freeZone || (!!d.exporter && !!st.orgs[d.exporter]?.freeZone && st.orgs[d.exporter].country === d.from)) ? { freeZone: true as const } : {}) }, post: at0,
+      ...(inZone ? { freeZone: true as const } : {}) }, post: at0,
     ...(d.etd ? { etd: d.etd } : {}), ...(d.eta ? { eta: d.eta } : {}),
     importer, exporter: d.exporter ?? "", forwarder: d.forwarder, broker: asking ? undefined : d.broker, ...(d.awaitingBroker ? { awaitingBroker: d.awaitingBroker } : {}), currency: d.currency, ...termsAtOpening(st, { ...d, post: at0 }, importer), payment: d.payment, ...(d.payment === "cad" ? { collection: d.collection ?? "dp" } : {}), ...(d.billKind ? { billKind: d.billKind } : {}),
     // (each further supplier's goods stand in for its invoice too, under that invoice's number: addInvoice numbers them so)
@@ -1336,9 +1346,9 @@ export type Confirmed = {
  */
 export type Entered = Partial<Pick<Doc,
   | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "attached" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse"
-  | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
+  | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "retro" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
-  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant" | "regs" | "establishment" | "establishments" | "species" | "appendix">> & {
+  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "procedure" | "unk" | "applicant" | "regs" | "establishment" | "establishments" | "species" | "appendix">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
   /** the ports or places of loading and discharge: picked from UN/LOCODE's list (the codes), or as the document words them */
@@ -3746,7 +3756,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     // they did
     const from = s.origin.from ?? s.origin.country;
     // (goods of the Union now: a file with its broker, or waiting for one, stays as it is)
-    need(!withinUnion({ origin: { country: c.origin, from, ...(s.origin.freeZone ? { freeZone: true as const } : {}) }, lines: s.lines.filter((l) => !l.estimate) }) || (!s.broker && !s.awaitingBroker && !s.clearance), ...UNION_NO_BROKER);
+    need(!withinUnion({ origin: { country: c.origin, from, ...(s.origin.freeZone ? { freeZone: true as const } : {}) } }) || (!s.broker && !s.awaitingBroker && !s.clearance), ...UNION_NO_BROKER);
     s.origin = { country: c.origin, ...(from !== c.origin ? { from } : {}), ...(from !== c.origin && s.origin.freeZone ? { freeZone: true as const } : {}), ...(s.origin.place ? { place: s.origin.place } : {}), ...(s.origin.locode ? { locode: s.origin.locode } : {}) };
     s.lines = s.lines.map((l) => (l.estimate ? { ...l, origin: c.origin! } : l));
     // the certificate of origin's form follows (the tariff preference's or none), and the goods' approvals by origin
@@ -3908,8 +3918,8 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   need(canSetCarriage(st, s, a) && (!moving || amends(st, s, a)), "not_yours", "The importer, the seller contracting the carriage, or the forwarder issuing the transport document states how the goods travel", "Вид перевозки указывает импортер, продавец, заключающий договор перевозки, или экспедитор, выдающий транспортный документ");
   need(!shipped(s) && s.bl?.state !== "issued", "transport_in", `The ${lowerFirst(transportName(s).en)} is in: the goods travel as it says`, `Документ «${ruOf(transportName(s))}» получен: товары перевозятся так, как в нем указано`);
   need(s.payment !== "lc" || !creditOf(st, s), "credit_in", "The letter of credit states the transport document: it changes by an amendment to the credit", "Транспортный документ указан в аккредитиве: он меняется изменением аккредитива");
-  const union = withinUnion(s), mode = c.mode ?? s.mode, post = union ? "" : c.post ?? (mode === s.mode ? s.post : ""), at = POSTS[post], from = s.origin.from ?? s.origin.country;
-  need(union || (!!at && at.mode === mode), "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
+  const mode = c.mode ?? s.mode, noPost = withinUnion(s) && !viaThird({ mode, origin: s.origin }), post = noPost ? "" : c.post ?? (mode === s.mode ? s.post : ""), at = POSTS[post], from = s.origin.from ?? s.origin.country;
+  need(noPost || (!!at && at.mode === mode), "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
   need(!!(c.multimodal ?? s.multimodal) || postTakes(post, from), "post_border", at?.mode === "rail" ? "Goods by rail from there come in at another rail crossing" : "Goods by road from there come in at another border", at?.mode === "rail" ? "Железнодорожные грузы оттуда ввозятся через другой пункт пропуска" : "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
   const rule = incotermOf(s.incoterm).rule as keyof typeof INCOTERM_RULES;
   need(mode === "sea" || !INCOTERM_RULES[rule]?.seaOnly, "terms_by_sea", `Under ${rule} the goods go by sea: correct the delivery terms first`, `По ${rule} товары идут морем: сначала исправьте условия поставки`);

@@ -545,7 +545,7 @@ const byStage = (s: Shipment) => (x: ActNow, y: ActNow) => at(s, x.act.stage) - 
 /** The step a checklist row's sending belongs to. */
 function stageOfRow(s: Shipment, i: ChecklistItem): StepKey {
   if (i.type === "MANDATE") return "papers";
-  if (withinUnion(s) && (i.type === "TAXAPP" || i.type === "CONTRACT")) return "taxes";
+  if (withinUnion(s) && (i.type === "TAXAPP" || i.type === "STATFORM" || i.type === "CONTRACT")) return "taxes";
   // (the proforma is the credit's step under a credit, the advance's when paid in advance, the deal's own otherwise)
   if (i.type === "LC") return "credit";
   if (i.type === "PROFORMA") return permitsFirst(s).length || (s.payment !== "lc" && s.payment !== "advance") ? "proforma" : s.payment === "lc" ? "credit" : "advance";

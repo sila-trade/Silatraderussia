@@ -224,6 +224,20 @@
   ]
  },
  {
+  "id": "ru-pp-891-2020",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "pravo",
+    "number": "891",
+    "date": "19.06.2020",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "ru-fz-61-2010",
   "expect": 80,
   "sources": [
@@ -1625,6 +1639,21 @@
      "/documents/401/6505/",
      "/documents/435/8155/"
     ]
+   }
+  ]
+ },
+ {
+  "id": "eec-60-2018-current",
+  "expect": 60,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://eec.eaeunion.org/upload/medialibrary/dc8/kz4432n8enb7uyp83hshzcagsi3wm1gj/Pravila-proiskhozhdeniya-dlya-razvivayushchikhsya-i-naimenee-razvitykh-stran_GSP_obnovlen.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
    }
   ]
  },
@@ -4098,7 +4127,16 @@
     ],
     "scheme": "code",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "repairs": [
+     {"id": "4-18", "old": "\n. Каждый", "new": "\n4. Каждый"},
+     {"id": "4-18", "old": "\n. Если все", "new": "\n5. Если все"},
+     {"id": "4-18", "old": "\nСертификат о происхождении товара должен быть выполнен", "new": "\n6. Сертификат о происхождении товара должен быть выполнен"},
+     {"id": "4-18", "old": "\nОдна копия сертификата", "new": "\n7. Одна копия сертификата"},
+     {"id": "4-18", "old": "\n. Без ущерба", "new": "\n8. Без ущерба"},
+     {"id": "4-18", "old": "(\"15 ЧЕБ КЕТКОЗРЕСТТУЕГУ\")", "new": "(\"ISSUED RETROACTIVELY\")"},
+     {"id": "4-18", "old": "\n. Представленные", "new": "\n9. Представленные"}
+    ]
    }
   ]
  },

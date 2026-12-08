@@ -101,14 +101,49 @@ export const MESSAGES = {
     en: "Applies until {date}", ru: "Действует до {date}", p: { date: "date" },
   },
   "origin.directNeed": {
-    en: "Shipped straight from {at}, or through another country under its customs control, as the transport documents show",
-    ru: "Прямая поставка из страны происхождения ({at}) или транзит через третьи страны под таможенным контролем, что подтверждают транспортные документы",
+    en: "Shipped from {at} by any route; through other countries only if the goods stayed under customs control there, not traded or consumed, and not processed beyond keeping them safe and transshipping, as the transport document or a third country's customs document shows",
+    ru: "Поставка из страны происхождения ({at}) любым маршрутом; через третьи страны — только если товар там находился под таможенным контролем, не был объектом торговли или потребления и не подвергался операциям, кроме обеспечения сохранности и перегрузки, что подтверждает транспортный документ или документ таможенного органа третьей страны",
+    p: { at: "text" },
+  },
+  "origin.ftaDirectNeed": {
+    en: "Shipped straight from {at}; through other countries only as the agreement allows, with the documents of direct delivery that show the goods stayed under customs control there",
+    ru: "Прямая поставка из страны происхождения ({at}); через другие страны — только как допускает соглашение, с документами прямой поставки, подтверждающими нахождение товара там под таможенным контролем",
     p: { at: "text" },
   },
   "origin.shippedFrom": {
     en: "Shipped from {at}: its transport documents must show the goods stayed under customs control there",
     ru: "Страна отгрузки: {at}. Транспортные документы должны подтвердить, что там товары оставались под таможенным контролем",
     p: { at: "text" },
+  },
+  // (a road or rail crossing that faces another country than the goods' own: the truck came through it)
+  "origin.crossedThrough": {
+    en: "The crossing faces {at}: the goods came through it, and the transport documents must show they stayed under customs control there",
+    ru: "Пункт пропуска обращен к стране {at}: товары прошли через ее территорию, транспортные документы должны подтвердить, что там они оставались под таможенным контролем",
+    p: { at: "text" },
+  },
+  "origin.transshippedAt": {
+    en: "Transshipped at {at}: the through transport document, or the customs document of the country there, must show the goods stayed under customs control",
+    ru: "Перегрузка в порту {at}: сквозной транспортный документ или документ таможенного органа страны порта должен подтвердить, что товары оставались под таможенным контролем",
+    p: { at: "text" },
+  },
+  "origin.noTransportYet": {
+    en: "No transport document yet: it shows where the goods were loaded and whether they were transshipped",
+    ru: "Транспортного документа еще нет: он покажет, где погружены товары и была ли перегрузка",
+  },
+  // (a certificate dated after the goods were shipped: the mark «ВЫДАН ВПОСЛЕДСТВИИ»)
+  "origin.retroAsk": {
+    en: "Issued on {date}, after the goods were shipped on {shipped}: say whether it carries the mark «ISSUED RETROACTIVELY»",
+    ru: "Выдан {date}, после отгрузки товаров {shipped}: укажите, есть ли на нем отметка «ВЫДАН ВПОСЛЕДСТВИИ»",
+    p: { date: "date", shipped: "date" },
+  },
+  "origin.retroMissing": {
+    en: "Issued on {date}, after the goods were shipped on {shipped}, without the mark «ISSUED RETROACTIVELY»",
+    ru: "Выдан {date}, после отгрузки товаров {shipped}, без отметки «ВЫДАН ВПОСЛЕДСТВИИ»",
+    p: { date: "date", shipped: "date" },
+  },
+  "origin.retroMarked": {
+    en: "Issued after the goods were shipped, with the mark «ISSUED RETROACTIVELY»",
+    ru: "Выдан после отгрузки товаров, с отметкой «ВЫДАН ВПОСЛЕДСТВИИ»",
   },
   // (a free trade agreement's rates: engine.ts originClaim, regulation/fta.ts)
   "origin.ftaGives": {
@@ -136,10 +171,11 @@ export const MESSAGES = {
   "origin.ftaOver": { en: "The consignment's value is over what the agreement takes no proof of origin on", ru: "Стоимость партии выше порога, при котором соглашение не требует документа о происхождении" },
   "origin.unionOff": { en: "No longer needed: {label}; {why}", ru: "Больше не требуется: {label}; {why}", p: { label: "text", why: "msg" },
     note: "A file's row the goods' origin, as the invoice states it, no longer calls for (QA CW-06, RC-05)." },
-  "origin.unionOnly": { en: "The invoice states goods of the Union only, which aren't declared to customs (EAEU Treaty, Art. 25(1)(5))", ru: "В инвойсе только товары Союза, которые не декларируются в таможне (Договор о ЕАЭС, ст. 25 п. 1 подп. 5)",
-    note: "A file's goods turn out to be all of the Union from another member state (QA CW-06, RC-05)." },
-  "origin.unionNot": { en: "The invoice states goods of another origin than the Union: they are declared to customs", ru: "В инвойсе есть товары не союзного происхождения: они декларируются в таможне",
-    note: "A file opened for goods of the Union whose invoice states a line of foreign origin (QA CW-06, RC-05)." },
+  "origin.unionOnly": { en: "The declaration of the country of dispatch shows the goods released there for domestic consumption: goods of the Union aren't declared to customs (EAEU Customs Code, Art. 134)", ru: "ДТ страны отправления показывает выпуск товаров там для внутреннего потребления: товары Союза не декларируются в таможне (ТК ЕАЭС, ст. 134)",
+    note: "A file's goods turn out released in the member state they leave from (В-46, QA CW-06, RC-05)." },
+  "origin.unionNot": { en: "The goods aren't released in the country of dispatch (its declaration shows another customs procedure): they are declared to customs in Russia", ru: "Товары не выпущены в стране отправления (в ее ДТ другая таможенная процедура): они декларируются в таможне в России",
+    note: "A file opened for goods of the Union whose declaration of the country of dispatch shows no release for domestic consumption (В-46)." },
+  "notice.unreleased.1": { en: "Goods not released in the country of dispatch · {file}", ru: "Товары не выпущены в стране отправления · {file}", p: { file: "code" } },
   "origin.ftaWrongForm": {
     en: "{number} is {form, select, a {a certificate on form A} other {a general certificate}}: the agreement's rates need a certificate on form {need}",
     ru: "{number} — {form, select, a {сертификат формы «А»} other {общий сертификат о происхождении}}: для ставок по соглашению нужен сертификат формы {need}",

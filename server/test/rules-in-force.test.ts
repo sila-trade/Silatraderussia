@@ -91,6 +91,15 @@ describe("the rules in force (the Russia sources review)", () => {
     expect(antiDumpingReach("7607111909", "DE", "2025-11-01")).toBeUndefined();
   });
 
+  it("goods on the list of Decree No. 778 ask a certificate of origin from any origin outside the Union; the same goods off it don't (В-07)", () => {
+    const coos = (id: string) => file(id).checklist.filter((i) => i.type === "COO" && !i.part && !i.question).map((i) => i.rule);
+    // melons from Turkey, a country the decree doesn't name: the ban depends on the origin alone, so customs may ask it proved
+    expect(coos(open(["0807110000"], { country: "TR" }))).toEqual(["O-COO-778"]);
+    expect(coos(open(["0807110000"], { country: "DE" }))).toEqual(["O-COO-778"]);
+    // knitwear is on no such list
+    expect(coos(open(["6109100000"], { country: "TR" }))).toEqual([]);
+  });
+
   it("customs sees the anti-dumping duty on the goods from the file's codes and origin, before any document; its amount once the invoice gives the value (the owner, 30 October)", () => {
     const id = open(["7306402009"]);
     const sig = () => signalsOf(st, file(id)).find((x) => x.key === "antidumping-7306402009");

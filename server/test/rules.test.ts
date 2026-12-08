@@ -1,4 +1,7 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
+import { RULES } from "@core/catalog";
 import { COMMANDS, type NewShipment } from "@core/actions";
 import { FORM } from "./form";
 import { seed } from "@core/seed";
@@ -137,6 +140,15 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
     FORM.submitDocument(st, seller, id, item("INV").key, pdf(`INV-${id}`), "link", undefined, { number: `INV-${id}`, currency: "USD", incoterm: "CIF Saint Petersburg", total, grossKg: 2000, packages: 100, marks: "GULF / SPB", lines } as never);
     if (o.coo !== false) FORM.submitDocument(st, seller, id, item("COO").key, pdf(`COO-${id}`), "link", undefined,
       { number: `A-${id}`, date: "2026-09-20", form: "a", issuedIn: "EG", issuingBody: "General Organization for Export and Import Control", lines: [brushes("EG", o.value)], ...o.coo } as never);
+    // (the transport document: loaded at Alexandria, not transshipped, which is what shows the goods came straight from Egypt)
+    if (!o.from) {
+      const bl = item("BL");
+      for (const p of [seller, imp, { org: "tpartner", person: "p-orlov" }]) {
+        try { FORM.submitDocument(st, p, id, bl.key, pdf(`BL-${id}`), "link", { dates: { etd: "2026-09-25", eta: "2026-10-30" } } as never,
+          { number: "BL-1", date: "2026-09-25", onBoard: "2026-09-25", consignee: "gorizont", pol: "Alexandria", polCode: "EGALY", vessel: "X", voyage: "1", container: "MSKU1234565", packages: 100, grossKg: 2000 } as never); } catch { continue; }
+        if (s.checklist.find((i) => i.key === bl.key)?.doc) break;
+      }
+    }
     return { st, s: st.shipments.find((x) => x.id === id)! };
   };
   const proof = (c: NonNullable<ReturnType<typeof originClaim>>, key: string) => c.proofs.find((p) => p.key === key)!;
@@ -146,7 +158,7 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
     const c = originClaim(st, s)!;
     expect([c.state, c.group, c.country]).toEqual(["pass", "developing", "EG"]);
     expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "ok"]]);
-    expect(proof(c, "form").cite).toEqual([{ law: "eec-60-2018", art: "A1-30" }, { law: "eec-60-2018", art: "A1-41" }, { law: "eec-60-2018", art: "A1-42" }]);
+    expect(proof(c, "form").cite).toEqual([{ law: "eec-60-2018-current", art: "A1-24" }, { law: "eec-60-2018-current", art: "A1-32" }, { law: "eec-60-2018-current", art: "A1-39" }]);
     expect(c.goods[0].rate).toBe(2.75);
     expect(c.stake).toBe(Math.round(c.goods.reduce((a, g) => a + g.rub, 0)));
   });
@@ -174,9 +186,22 @@ describe("the tariff preference, proof by proof (EAEU Treaty Art. 36; Решен
 
   it("a document issued more than 12 months before the goods arrive fails; one issued elsewhere than the goods are of fails", () => {
     const old = make({ coo: { date: "2025-09-01" } });
-    expect(proof(originClaim(old.st, old.s)!, "valid")).toMatchObject({ state: "fails", cite: [{ law: "eec-60-2018", art: "A1-32" }, { law: "eec-60-2018", art: "A1-42" }] });
+    expect(proof(originClaim(old.st, old.s)!, "valid")).toMatchObject({ state: "fails", cite: [{ law: "eec-60-2018-current", art: "A1-29" }, { law: "eec-60-2018-current", art: "A1-35" }] });
     const abroad = make({ coo: { issuedIn: "AE" } });
     expect(proof(originClaim(abroad.st, abroad.s)!, "issued")).toMatchObject({ state: "fails" });
+  });
+
+  it("direct delivery cites the points of the Rules in force, as Decision No. 49 amended them, whose text speaks of the carriage (L3-05)", () => {
+    const law = JSON.parse(readFileSync(path.join(__dirname, "../../web/public/law/eec-60-2018-current.json"), "utf8")) as { provisions: { id: string; text: { ru: string } }[] };
+    const { st, s } = make();
+    const direct = proof(originClaim(st, s)!, "direct");
+    expect(direct.cite.map((c) => c.art)).toEqual(["A1-65", "A1-67", "A1-69"]);
+    for (const c of direct.cite) {
+      expect(c.law).toBe("eec-60-2018-current");
+      expect(law.provisions.find((x) => x.id === c.art)?.text.ru, c.art).toMatch(/транспортировк|третьи[хм]? стран|таможенн\w+ контрол/i);
+    }
+    // (the rule's own source names the wording in force)
+    expect(RULES.find((r) => r.id === "O-DIRECT")!.source.ru).toMatch(/№ 49/);
   });
 
   it("goods shipped from another country leave direct consignment to be shown by the transport documents", () => {
