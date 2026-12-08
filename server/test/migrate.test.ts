@@ -25,7 +25,7 @@ describe("the migrations", () => {
 
   it("the last steps taken back, newest first, and applied again after", async () => {
     expect(await columns()).toContain("by_person");
-    expect(await migrateDown(a.db, 6)).toEqual(["0044_sanction_details", "0043_command_retention", "0042_connection_switches", "0041_shipment_post_optional", "0040_fx_rub", "0039_messages_people"]);
+    expect(await migrateDown(a.db, 7)).toEqual(["0045_billing_ledger", "0044_sanction_details", "0043_command_retention", "0042_connection_switches", "0041_shipment_post_optional", "0040_fx_rub", "0039_messages_people"]);
     expect(await columns()).not.toContain("by_person");
     await migrate(a.db, "pg");
     expect(await columns()).toContain("by_person");
