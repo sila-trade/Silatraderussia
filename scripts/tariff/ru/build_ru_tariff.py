@@ -29,8 +29,8 @@ def base_rate(t):
 # weight in kilograms, which every line declares
 EN = {"кг": "kg", "шт": "unit", "л": "litre", "1000 шт": "1,000 pieces", "1000 л": "1,000 litres", "пар": "pairs", "м": "metre", "м2": "m²", "м²": "m²", "м3": "m³", "м³": "m³", "1000 кВт·ч": "1,000 kWh", "кар": "carat"}
 units = [["kg", "кг"]]
-# the formulas whose subscripts the PDF's text drops (and «л 100% спирта», which the tariff keys «л 100%»: units.ts OKEI, REC20)
-FORMULA = {"кг P O": "кг P2O5", "кг K O": "кг K2O", "кг H O": "кг H2O2", "кг N": "кг N", "кг U": "кг U", "кг KOH": "кг KOH", "кг NaOH": "кг NaOH", "л 100% спирта": "л 100%"}
+# the formulas whose subscripts the PDF's text drops (and «л 100% спирта», which the tariff keys «л 100%»: units.ts OKEI, REC20; playing cards' «шт» with «(колод)» under it)
+FORMULA = {"кг P O": "кг P2O5", "кг K O": "кг K2O", "кг H O": "кг H2O2", "кг N": "кг N", "кг U": "кг U", "кг KOH": "кг KOH", "кг NaOH": "кг NaOH", "л 100% спирта": "л 100%", "шт (колод)": "шт"}
 # the supplementary units the ЕТТ prints, as the Commission lists them («Единицы измерения, применяемые в ТН ВЭД», in the
 # file of the abbreviations the page of the ЕТТ links, eec.eaeunion.org/comission/department/catr/ett), as the chapters'
 # «Доп. ед. изм.» column writes them (a superscript dropped, «л 100%» for «л 100% спирта»): a unit this build
