@@ -54,6 +54,8 @@ installServerEnv();
 if (sandboxOn(config)) setEnv({ sandbox: true });
 // no eBLs in Sila until its rulebook is in force, where the deployment says so
 if (config.EBL === "off") setEnv({ ebl: false });
+// Sila charges for opening a file only where the deployment says so, never in a sandbox
+if (config.BILLING === "on" && !sandboxOn(config)) setEnv({ billing: true });
 loadTariffFile(tariffPath(config.TARIFF_FILE));
 useFilesKey(config);
 useRowSecret(config.APP_SECRET, config.APP_SECRET_PREVIOUS);

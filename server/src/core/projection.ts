@@ -247,6 +247,9 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
     st.regulation = await regulationState(q);
   }
 
+  // the viewer's journal with Sila (decision В-41): a company's own; Sila's administrator reads every company's
+  if (v.kind === "seat") st.billing = await rows(q, "billing_ledger", admin ? "true" : "org = $1", admin ? [] : [v.org], "order by at desc limit 500");
+
   // the viewer's own lists, newest first; to a screen that holds them, what was written since its last read (merge.ts)
   const caps = capsOf(v), since = reach.only && reach.since ? reach.since : undefined;
   const recent = <T>(table: keyof typeof caps, where: string, params: unknown[]) => {

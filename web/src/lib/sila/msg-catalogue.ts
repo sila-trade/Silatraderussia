@@ -1488,6 +1488,8 @@ export const MESSAGES = {
   "audit.setContact.1": { en: "Set the company's contact e-mail to {e}", ru: "Указан контактный адрес электронной почты компании: {e}", p: { e: "code" } },
   "audit.setCustomsCode.1": { en: "Set the company's taxpayer number (INN) to {c}", ru: "Указан ИНН компании: {c}", p: { c: "code" } },
   "audit.setIndustry.1": { en: "Removed the industrial exemption certificate {was}", ru: "Удален документ об освобождении {was}", p: { was: "code" } },
+  "audit.requestInvoice.1": { en: "Asked for invoice {invoice} to top up the balance by {rub} ₽", ru: "Запрошен счет {invoice} на пополнение баланса на {rub} ₽", p: { invoice: "code", rub: "code" } },
+  "audit.recordTopUp.1": { en: "Recorded invoice {invoice} paid: {rub} ₽, payment order {order}", ru: "Счет {invoice} отмечен оплаченным: {rub} ₽, платежное поручение {order}", p: { invoice: "code", rub: "code", order: "code" } },
   "audit.setOwnEmail.1": { en: "Changed their e-mail from {was} to {e}", ru: "Адрес электронной почты изменен с {was} на {e}", p: { was: "code", e: "code" } },
   "audit.addMember.1": { en: "Added {name} ({email})", ru: "Добавлен сотрудник: {name} ({email})", p: { name: "text", email: "code" }, moved: true },
   "audit.decideJoin.1": { en: "Added {name} ({email}), who asked to join from a link", ru: "Добавлен сотрудник, запросивший доступ по ссылке: {name} ({email})", p: { name: "code", email: "code" } },

@@ -58,6 +58,10 @@ export type Need = {
   briefsOf?: string;
   /** changes the regulation watcher found, by id */
   regChanges?: string[];
+  /** these companies' journals with Sila (the fee at opening, a top-up): the company's one command at a time, so two openings never spend one balance twice */
+  billingOf?: string[];
+  /** these invoices with the payments recorded against them, and the companies they are for */
+  invoices?: string[];
   /** the companies holding the same registration or register entry as these (a registration review's duplicates) */
   twinsOf?: string[];
   /** the foreign suppliers Sila verifies (the daily round asks them, and refuses those that gave nothing by the day) */
@@ -247,6 +251,14 @@ export class Slice {
       await this.orgs(ms.flatMap((m) => { const d = m.data as { importer?: string; broker?: string }; return [d.importer ?? "", d.broker ?? ""]; }));
     }
     if (need.papersOf?.length) await this.rows("papers", "org = any($1)", [need.papersOf]);
+    for (const org of [...new Set(need.billingOf ?? [])].sort()) await this.q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`billing:${org}`]);
+    if (need.billingOf?.length) await this.rows("billing", "org = any($1)", [need.billingOf]);
+    if (need.invoices?.length) {
+      const inv = await this.rows("billing", "id = any($1) or invoice = any($1)", [need.invoices]);
+      const orgs = [...new Set(inv.map((r) => (r.data as { org: string }).org))];
+      for (const org of orgs.sort()) await this.q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`billing:${org}`]);
+      await this.orgs(orgs);
+    }
     if (need.regChanges?.length) await this.rows("regChanges", "id = any($1)", [need.regChanges]);
     if (need.briefsOf) {
       await this.rows("briefs", "post = $1", [need.briefsOf]);

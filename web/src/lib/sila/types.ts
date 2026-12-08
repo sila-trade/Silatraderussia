@@ -1134,6 +1134,9 @@ export type Shipment = {
   workers?: Record<string, string[]>;
   createdAt: string;
   createdBy: string;
+  /** Sila's fee for opening the file, charged once and never changed or returned (payments.ts setupFee; billing on only): the
+   * roubles, the value stated and its roubles, the Bank of Russia's rate of the day, and when */
+  fee?: { rub: number; valueRub: number; rate: number; at: string };
   demoFlaws?: string[]; // sample documents carry these until corrected (demo only)
   /** Cancelled before it was declared (opened by mistake, the order fell through): kept, with the reason. */
   cancelled?: { at: string; by: string; reason: Bi };
@@ -1506,6 +1509,12 @@ export type Message = {
 /** `org`: the company that acted (absent on entries from before it was kept). */
 export type AuditEntry = { id?: string; at: string; who: Bi; what: Bi; ws: Ws; org?: string; post?: string };
 
+/**
+ * A line of an importer's journal with Sila (decision В-41), whole roubles, VAT included, never changed once written:
+ * an `invoice` the importer asked for (a bank transfer to pay it), a `topup` Sila recorded as paid against it (its
+ * payment order in `order`), a `charge` for opening a file. The balance is the top-ups less the charges.
+ */
+export type BillingEntry = { id: string; org: string; kind: "invoice" | "topup" | "charge"; rub: number; at: string; by: string; invoice?: string; shipment?: string; order?: string };
 export type State = {
   v: number;
   /** the demo: the build fingerprint of what its data was seeded from (next.config.ts); a browser holding another reseeds */
@@ -1526,6 +1535,8 @@ export type State = {
   mails: Mail[];
   posts: Record<string, PostConfig>;
   audit: AuditEntry[];
+  /** each importer's journal of Sila's fee: invoices it asked for, payments recorded against them, and the fees charged (billing.ts) */
+  billing?: BillingEntry[];
   /** the agencies' precautionary measures on products, by country or company */
   measures?: Measure[];
   /** UN Comtrade's benchmarks for the products and origins on the files in view, by `hs6-CC` (the real product) */
