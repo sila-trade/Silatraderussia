@@ -3461,7 +3461,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   const ended = endingOf(st, s, now).at(-1);
   // (filed, or marked released by the importer straight after the approval: the number is the broker's to record if it
   // wants, and the file closes on the release; the owner, 6 November)
-  const finished = !!s.cancelled || ((s.declaration.state === "filed" || (s.declaration.state === "approved" && isReleased(s))) && (!ended || ended.state === "done") && (!s.bank || !!s.bankSettled || s.payment === "open" || s.payment === "advance"));
+  const finished = !!s.cancelled || ((s.declaration.state === "filed" || (s.declaration.state === "approved" && isReleased(s))) && (!s.bank || !!s.bankSettled || s.payment === "open" || s.payment === "advance"));
   if (s.cancelled) for (const r of st.requests.filter((x) => x.shipment === id && x.state === "open")) problems.push(`the file is cancelled, but ${owns(nm(r.to))} link still asks for ${r.keys.length} document(s)`);
   // (on its desk, or on its link by e-mail)
   const heard = (org: string) => st.notices.some((x) => x.org === org && x.title.en === `Cancelled · ${id}`) || st.mails.some((m) => m.to === org && m.subject.en === `Cancelled · ${id}`);

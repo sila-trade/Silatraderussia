@@ -5297,14 +5297,6 @@
    ]
   },
   {
-   "en": "Reviewed by customs before arrival · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": []
-  },
-  {
    "en": "Road consignment note (CMR) corrected · {file}",
    "to": [
     "importer"
@@ -5795,12 +5787,33 @@
    ]
   },
   {
-   "en": "Changed after the review before arrival · {file}",
-   "ru": "Изменено после проверки до прибытия · {file}",
+   "en": "Changed after the review · {file}",
+   "ru": "Изменено после проверки · {file}",
    "to": [
     "customs"
    ],
    "mail": []
+  },
+  {
+   "en": "The goods arrived: notify customs of their placement · {file}",
+   "ru": "Товары прибыли: уведомите таможню о размещении · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "reminder"
+   ]
+  },
+  {
+   "en": "Arrival moved past the declaration's 30 days · {file}",
+   "ru": "Прибытие перенесено за 30 дней декларации · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
   }
  ]
 }
