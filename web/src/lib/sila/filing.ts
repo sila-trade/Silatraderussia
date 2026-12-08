@@ -707,6 +707,7 @@ export function tariffQty(l: Line, packed?: Packed): { qty: number; unit: Bi } |
   }
   if (key === "packages") { const qty = packed?.packages || l.packages; return qty ? { qty, unit } : undefined; }
   if (key === "1,000 pieces") return COUNTS.unit.test(u) && l.qty ? { qty: l.qty / 1000, unit } : undefined;
+  if (key === "1,000 litres") return COUNTS.litre.test(u) && l.qty ? { qty: l.qty / 1000, unit } : undefined;
   return COUNTS[key]?.test(u) && l.qty ? { qty: l.qty, unit } : undefined;
 }
 
@@ -715,7 +716,7 @@ export function tariffQty(l: Line, packed?: Packed): { qty: number; unit: Bi } |
 const UNIT_COUNT: Record<string, [string, string]> = {
   unit: ["unit", "units"], litre: ["litre", "litres"], metre: ["metre", "metres"], carat: ["carat", "carats"],
   pairs: ["pair", "pairs"], packages: ["package", "packages"], kg: ["kg", "kg"], "m³": ["m³", "m³"], "m²": ["m²", "m²"],
-  "1,000 kWh": ["thousand kWh", "thousand kWh"], "1,000 pieces": ["thousand pieces", "thousand pieces"],
+  "1,000 kWh": ["thousand kWh", "thousand kWh"], "1,000 pieces": ["thousand pieces", "thousand pieces"], "1,000 litres": ["thousand litres", "thousand litres"],
 };
 // (the ЕТТ's own unit in Russian, "кг", "шт", "л": a unit's abbreviation reads the same for any count; with its code in
 // the classifier of units beside it, "пар (715)": RF-08)

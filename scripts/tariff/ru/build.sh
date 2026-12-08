@@ -10,7 +10,7 @@
 set -euo pipefail
 src="$1"; day="${2:-$(date +%F)}"; here="$(cd "$(dirname "$0")" && pwd)"; work="$(mktemp -d)"; cache="${3:-$work/cache}"
 python3 -I "$here/parse_ett.py" $(ls "$src"/ru.[0-9]*.pdf | sort -t. -k2 -n) "$work/items.json"
-python3 -I "$here/notes_ett.py" "$(ls "$src"/Примечания_к_ЕТТ_*.pdf | sort | tail -1)" "$day" "$work/notes.json"
+python3 -I "$here/notes_ett.py" "$(ls "$src"/Примечания_к_ЕТТ_*.pdf | sort | tail -1)" "$day" "$work/notes.json" "$cache"
 python3 -I "$here/build_ru_tariff.py" "$work/items.json" "$work/notes.json" "$day" "$here/../../../web/public/data/ru-tariff.json"
 # the bodies' marks, from the Commission's lists in force (ru_marks.py stops on a list read empty, and the tariff keeps its
 # marks); then the documents of conformity, from the Commission's lists
@@ -23,3 +23,5 @@ python3 -I "$here/preferences.py" "$here/../../../web/public/data/ru-tariff.json
 # the lines the seed uses, for the browser before the full tariff loads
 python3 -I "$here/hs_english.py" "$here/../../../web/public/data/ru-tariff.json"
 (cd "$here/../../.." && python3 -I scripts/tariff/ru/core.py)
+# the goods under mandatory labelling (Распоряжение № 792-р), by the codes this tariff holds
+python3 -I "$here/marking.py"

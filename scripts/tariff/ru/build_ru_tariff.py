@@ -5,6 +5,12 @@ import json, re, sys, datetime
 
 items, notes, today, out_path = json.load(open(sys.argv[1])), json.load(open(sys.argv[2])), sys.argv[3], sys.argv[4]
 
+# (a note in force that states a rate «в размере … % от таможенной стоимости» and has no clause read from it would leave its
+# lines at the tariff's own rate unseen: the build stops, QA L2-02)
+for k, n in notes.items():
+    if n.get("clauses") == [] and "утратило силу" not in n["text"] and re.search(r"в размере [\d,]+\s?(?:\(ноль\) )?% от таможенной стоимости", n["text"]):
+        sys.exit(f"note {k} states a rate and no clause was read from it: {n['text']}")
+
 def clean(n): return re.sub(r"\s+", " ", n).strip().rstrip(":").strip()
 # a line whose own words don't name its goods (tariff.ts ruLineName reads it the same way): "прочие", a qualifier, one adjective
 GENERIC = re.compile(r"^(прочи[еийх]|прочая|прочее|прочего|кроме|частей|части|с|со|из|в|во|для|без|не|на|по|при|массой|весом|стоимостью|мощностью|объемом|шириной|толщиной|длиной|диаметром|высотой|содержащи[еймх]|более|менее|бывши[ей]|новы[ей]|предназначенны[ей]|используемы[ей]|сорта|свежие|охлажденные|замороженные|сушеные)(?=[\s,:;.()]|$)|^([а-яё-]+(ый|ий|ой|ая|яя|ое|ее|ые|ие)(,|\s+или\s|\s+в\s|\s+для\s|$)|\d)", re.I)
@@ -21,12 +27,19 @@ def base_rate(t):
 
 # [the key Sila's quantity rules read (filing.ts tariffQty), the ЕТТ's own name]: "–" (no supplementary unit) is the net
 # weight in kilograms, which every line declares
-EN = {"кг": "kg", "шт": "unit", "л": "litre", "1000 шт": "1,000 pieces", "пар": "pairs", "м": "metre", "м2": "m²", "м²": "m²", "м3": "m³", "м³": "m³", "1000 кВт·ч": "1,000 kWh", "кар": "carat"}
+EN = {"кг": "kg", "шт": "unit", "л": "litre", "1000 шт": "1,000 pieces", "1000 л": "1,000 litres", "пар": "pairs", "м": "metre", "м2": "m²", "м²": "m²", "м3": "m³", "м³": "m³", "1000 кВт·ч": "1,000 kWh", "кар": "carat"}
 units = [["kg", "кг"]]
 # the formulas whose subscripts the PDF's text drops
 FORMULA = {"кг P O": "кг P2O5", "кг K O": "кг K2O", "кг H O": "кг H2O2", "кг N": "кг N", "кг U": "кг U", "кг KOH": "кг KOH", "кг NaOH": "кг NaOH"}
+# the supplementary units the ЕТТ prints, as the Commission lists them («Единицы измерения, применяемые в ТН ВЭД», in the
+# file of the abbreviations the page of the ЕТТ links, eec.eaeunion.org/comission/department/catr/ett), as the chapters'
+# «Доп. ед. изм.» column writes them (a superscript dropped, «л 100%» for «л 100% спирта»): a unit this build
+# doesn't know stops it, so a unit cut or merged by the column's bounds isn't taken for another (QA L2-05)
+UNITS = {"кг", "шт", "1000 шт", "100 шт", "л", "л 100%", "1000 л", "м", "1000 м", "м²", "м³", "1000 м³", "1000 кВт·ч", "пар", "кар", "г", "г Д/И", "Ки", "шт, м",
+         "кг P2O5", "кг K2O", "кг H2O2", "кг N", "кг U", "кг KOH", "кг NaOH", "кг 90% с/в"}
 def unit_ix(u):
     u = FORMULA.get(re.sub(r"\s+", " ", u.strip()), re.sub(r"\s+", " ", u.strip()))
+    if u and u != "–" and u not in UNITS: sys.exit(f"a unit of the ЕТТ the build doesn't know: {u!r}")
     if not u or u == "–": return 0
     for i, x in enumerate(units):
         if x[1] == u: return i
@@ -40,6 +53,10 @@ for it in items:
     code, lvl, nm = it["code"], it["level"], clean(it["name"])
     if len(code) == 4:
         heading = code; headings[code] = [nm, ""]; stack = [(0, nm, code)]; continue
+    # (a heading the chapter prints in one row with its code, "0409 00 000 0 Мед натуральный", "0702 00 000 Томаты свежие или
+    # охлажденные:", has no 4-digit row: that row names it, and what is above it is another heading's, QA A5-08)
+    if lvl == 0 and len(code) > 4 and code[:4] not in headings:
+        headings[code[:4]] = [nm, ""]; stack = []
     while stack and stack[-1][0] >= lvl and lvl > 0: stack.pop()
     if not code:
         stack.append((lvl, nm, ""))
@@ -75,6 +92,10 @@ for it in items:
     if code[6:] == "0000" and code[:6] not in subheadings:
         subheadings[code[:6]] = nm if not GENERIC.match(nm) else (chain[-1] if chain else nm)
 
+# (a line whose heading has no name leaves the file's goods unnamed in English: the build stops, QA A5-08)
+nameless = sorted({l[0][:4] for l in lines} - {c for c, h in headings.items() if h[0]})
+if nameless: sys.exit(f"lines under headings with no name: {nameless[:20]}")
+
 src = {
     "tariff": "Единая Товарная номенклатура внешнеэкономической деятельности ЕАЭС и Единый таможенный тариф ЕАЭС (Решение Совета ЕЭК от 14.09.2021 № 80), по главам, как их публикует ЕЭК (eec.eaeunion.org/comission/department/catr/ett, главы в редакциях по 01.11.2026)",
     "notes": "Примечания к Единому таможенному тарифу ЕАЭС (редакция от 01.11.2026): ставки, которые они устанавливают для товаров, ввозимых в Российскую Федерацию, на " + today,
@@ -86,8 +107,10 @@ out = {"source": src, "agencies": {}, "units": units, "headings": headings, "sub
        "ettNotes": {k: v["text"] for k, v in notes.items()},
        # (the rate each line prints, and each note's rates with the days they apply, ISO: tariff.ts ettRateOn picks the one in
        # force on the declaration's day, so a rate that ends on 31 December isn't applied in January; a note whose clauses
-       # can't be read for sure has none, and its line keeps its own rate; QA RF-02)
+       # can't be read for sure has none, and its line keeps its own rate; QA RF-02. A clause that starts with a decision's
+       # entry into force names the decision as a fifth item and has that day as its "from": "" while the portal's card of
+       # it has none, and tariff.ts ettOn applies it only from a day, L2-04)
        "ettBase": base,
-       "ettRates": {k: [[c[0], c[1], iso(c[2]), iso(c[3])] for c in v["clauses"]] for k, v in notes.items() if v.get("clauses")}}
+       "ettRates": {k: [[c[0], c[1], iso(c[2]), iso(c[3])] + ([c[5]] if c[5] else []) for c in v["clauses"]] for k, v in notes.items() if v.get("clauses")}}
 json.dump(out, open(out_path, "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(lines), "lines;", len(headings), "headings;", len(subheadings), "subheadings;", len(groups), "groups;", len(names), "full names;", len(applied), "with a note's rate today")

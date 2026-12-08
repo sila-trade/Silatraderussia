@@ -286,7 +286,7 @@ export const REQUIREMENTS: Requirement[] = [
       ask: { rule: "G-PHYTO", owner: "exporter", due: "before_shipping", goods: ["agri"], note: ru("Issued by the exporting country's plant protection organisation", "Выдается органом по карантину растений страны-экспортера") } }),
 
   // ---------------------------------------------------------------- state registration (Роспотребнадзор, mark 4)
-  R("sgr", "ru-rpn", { agency: [4] }, "registration", ru("A certificate of state registration in the EEC's unified register: goods subject to state registration are imported only with it (point 17 of the Procedure)",
+  R("sgr", "ru-rpn", { any: [{ agency: [4] }, { listed: "sgr" }] }, "registration", ru("A certificate of state registration in the EEC's unified register: goods subject to state registration are imported only with it (point 17 of the Procedure)",
     "Свидетельство о государственной регистрации, внесенное в Единый реестр ЕЭК: продукция, подлежащая государственной регистрации, ввозится только при его наличии (п. 17 Порядка)"),
     "before-import", [...san("A4-17"), ...sanLaw("43")], "text", { doc: "SGR", by: "importer",
       ask: { rule: "G-SGR", owner: "importer", due: "before_declaration", goods: ["food", "chemicals"], note: ru("The registration's number in the EEC's register: the manufacturer or the importer obtains it", "Номер СГР из Единого реестра ЕЭК: получает изготовитель или импортер") } }),

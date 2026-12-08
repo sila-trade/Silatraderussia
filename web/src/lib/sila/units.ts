@@ -39,6 +39,8 @@ export const OKEI: Record<string, string> = {
   kg: "166", unit: "796", "100 шт": "797", "1,000 pieces": "798", litre: "112", "л 100%": "831", metre: "006", "m²": "055",
   "m³": "113", "1,000 kWh": "246", pairs: "715", carat: "162", "г": "163", "г Д/И": "306", "Ки": "305", "кг 90% с/в": "845",
   "кг H2O2": "841", "кг K2O": "852", "кг KOH": "859", "кг N": "861", "кг P2O5": "865", "кг U": "867",
+  // (and two the Commission's own list of the ТН ВЭД's units gives, «Единицы измерения, применяемые в ТН ВЭД», eec.eaeunion.org/comission/department/catr/ett: 1000 литров 130, кг NaOH 863; QA L2-05)
+  "1,000 litres": "130", "кг NaOH": "863",
 };
 
 /**
