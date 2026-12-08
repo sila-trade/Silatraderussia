@@ -724,20 +724,22 @@ function tellActs(st: State, s: Shipment, before: Acts, by?: string): { to: stri
   }
   return told.map((n) => ({ to: n.to, acts: n.act.split(",").map((k) => k.split("|")[0]) }));
 }
+/** The file a link names (`?id=`), without the anchor after it (`#questions`). */
+const hrefId = (href: string) => /[?&]id=([^&#]+)/.exec(href)?.[1];
 /** What a notice says, or, for one asking for documents, what it says of those asked of its reader (their count). */
-type Said = Words | ((asks: string[]) => Words);
+type Said =Words | ((asks: string[]) => Words);
 function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, href: string, to?: NoticeTo) {
   // a company Sila removed hears nothing more; nor does an agency's desk while agencies are set aside (none opens: it
   // would only gather notices, and its people e-mails, from the files it was on before)
   if (st.orgs[org]?.removed || (st.orgs[org]?.kind === "agency" && !agenciesOn())) return;
   // (a command's notice of an act told from its row: the row tells it (tellActs))
   // (kept aside while the command runs, and sent after it unless the table told that company of that act: tellActs)
-  if (to?.act && held && fromRow(to.act)) { const id = to.shipment ?? href.match(/[?&]id=([^&]+)/)?.[1];
+  if (to?.act && held && fromRow(to.act)) { const id = to.shipment ?? hrefId(href);
     if (id && (id === tableFile || (tableKnown && !tableKnown.has(id) && st.shipments.some((x) => x.id === id)))) {
       held.push({ file: id, org, act: to.act, send: () => notify(st, ws, org, saying, sayingMore, href, { ...to, act: undefined }) }); return; } }
   // the shipment it is about, when the link is to one (a link to a client or a company is not)
   // (or the one named, for a link to a list: a broker's requests)
-  const id = to?.shipment ?? href.match(/[?&]id=([^&]+)/)?.[1];
+  const id = to?.shipment ?? hrefId(href);
   const shipment = id && st.shipments.some((x) => x.id === id) ? id : undefined;
   // documents asked are asked of whoever sends each (engine.ts rowSender): those another company sends for the reader,
   // of that company, on its own e-mail; a reader all of whose are sent for it is told who sends them (manual run E2: the
@@ -772,7 +774,9 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
     if (st.orgs[org]?.kind === "bank" && !(on && bankJoined(st, on, org)) && to?.mail !== "collection_asked") return;
     const reqs = st.requests.filter((r) => r.to === org && r.shipment === shipment);
     const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1];
-    st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment, subject, body, token: req?.token, ...(lines?.length ? { lines } : {}),
+    // nothing is asked of it yet: no link to give it, so no news by e-mail (it hears with its first request)
+    if (!req) return;
+    st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment, subject, body, token: req.token, ...(lines?.length ? { lines } : {}),
       // a bank: its act to take (documents presented, a collection to take on, a draft falling due), news of the file, or
       // else its exchange space; anyone else: what it is asked, or news (the link opens from either), or else its request
       kind: st.orgs[org]?.kind === "bank" ? (to?.mail && (["bank_act", "update", "collection_asked", "decision", "reminder", "correction"] as MailKind[]).includes(to.mail) ? to.mail : "bank") : to?.mail ?? "request" });
@@ -2240,8 +2244,9 @@ export function nameForwarder(st: State, a: Actor, shipId: string, fwd: string |
   // (its freight invoice follows the loading, as for the first forwarder: askFreight; manual run M4 F42, the second
   // forwarder asked for 3 documents where the first was asked for 1)
   const keys = askedNow(st, s, id).map((i) => i.key);
+  // (its link to the file is made as it is named, with or without an ask: the file's news reaches it on that link)
+  requestOf(st, s, id, a.org, keys);
   if (keys.length) {
-    requestOf(st, s, id, a.org, keys);
     notify(st, wsOf(st, id), id, msg("notice.nameForwarder.1", { org: { org: a.org, role: true }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, id), s.id), { mail: "documents_asked", asks: keys });
   }
   addEvent(s, now(), renderBi(msg("history.nameForwarder.1", { id: { org: id } }), { st }), nameOf(st, a));
@@ -7467,7 +7472,7 @@ export function noteWork(st: State, a: Actor | null, files: unknown[]) {
 
 /** The file a notice is about, by the link it carries (fileHref: `?id=`), where the file is at hand. */
 const noticeFile = (st: Pick<State, "shipments">, n: Pick<Notice, "href">) => {
-  const id = /[?&]id=([^&#]+)/.exec(n.href)?.[1];
+  const id = hrefId(n.href);
   return id ? st.shipments.find((s) => s.id === decodeURIComponent(id)) : undefined;
 };
 
@@ -8916,7 +8921,7 @@ export const noticesFor = (st: State, ws: Ws, org: string, person?: Person): Not
  */
 export function noticeWords(st: State, n: Notice): Notice {
   if (!n.say) return n;
-  const id = n.href.match(/[?&]id=([^&]+)/)?.[1];
+  const id = hrefId(n.href);
   const ctx = { st, s: id ? st.shipments.find((x) => x.id === id) : undefined, viewer: n.org };
   try {
     return { ...n, ...(n.say.title ? { title: renderBi(n.say.title, ctx) } : {}), ...(n.say.body ? { body: renderBi(n.say.body, ctx) } : {}) };

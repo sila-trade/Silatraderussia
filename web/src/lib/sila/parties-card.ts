@@ -86,7 +86,8 @@ export function partiesCard(st: State, s: Shipment, org: string, a: Actor, ws: s
         link: (link || (!!r && fabricating())) && requestOpen(r!) ? { emailed: lw!.emailed, seesWhat: lw!.seesWhat } : undefined,
         // (as the documents' list: a party asked or reminded today isn't reminded again that day)
         remind: !keys.length ? undefined : today(requestReminded(r!)) ? b("Reminded today", "Напоминание отправлено сегодня") : today(r!.at) ? b("Asked today", "Запрошено сегодня") : undefined,
-        canRemind: keys.length > 0 && !today(requestReminded(r!)) && !today(r!.at),
+        // (or its e-mail didn't go: a reminder is then sent again, whatever the day)
+        canRemind: keys.length > 0 && (!!r!.undelivered || (!today(requestReminded(r!)) && !today(r!.at))),
       };
     }),
   };

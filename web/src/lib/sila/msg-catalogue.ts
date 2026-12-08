@@ -2028,6 +2028,7 @@ export const MESSAGES = {
   "fileWords.partyOwesWords.1": { en: "Named {n} as the customs broker", ru: "Назначен таможенный представитель: {n}", p: { n: "text" }, moved: true },
   "fileWords.partyLinkWords.1": { en: "See what {n} sees", ru: "Что видит {n}", p: { n: "text" }, moved: true },
   "fileWords.partyLinkWords.2": { en: "{n} of {same}", ru: "{n} из {same}", p: { n: "code", same: "code" }, moved: true },
+  "fileWords.partyLinkWords.3": { en: "Sila's e-mail with this link didn't go out: send a reminder", ru: "Письмо Sila со ссылкой не ушло: отправьте напоминание", note: "A5-06: the request's e-mail was held, expired or refused; the reminder button is on the row." },
   "fileWords.originalsBackWords.1": { en: "Send the original bills of lading back to {to}", ru: "Верните оригиналы коносамента компании {to}", p: { to: "text" }, moved: true },
   "fileWords.overviewWords.1": { en: "Cancelled {at}", ru: "Отменено {at}", p: { at: "date" } },
   "fileWords.overviewWords.2": { en: "Expires {expiry}", ru: "Срок действия истекает {expiry}", p: { expiry: "date" } },
