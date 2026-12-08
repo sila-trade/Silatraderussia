@@ -267,6 +267,19 @@ export const NATIONAL_COUNTRIES: Record<string, readonly [alpha3: string, numeri
 };
 /** Every country a Russian file names: the ISO list and Russia's own additions to it. */
 export const COUNTRIES = { ...ISO_COUNTRIES, ...NATIONAL_COUNTRIES };
+/** A country's Russian name after «в» («в Индии», «в Китае»). A name that can't be put in the case by its ending is
+ * named as «стране «X»», which reads right after the same «в». */
+export function landInRu(ru: string): string {
+  const exact: Record<string, string> = { "Объединенные Арабские Эмираты": "Объединенных Арабских Эмиратах", "Республика Корея": "Республике Корея", "Египет": "Египте" };
+  if (exact[ru]) return exact[ru];
+  if (ru.toUpperCase() === ru) return ru; // США
+  if (/[^А-Яа-яЁё-]/.test(ru)) return `стране «${ru}»`;
+  if (ru.endsWith("ия")) return `${ru.slice(0, -2)}ии`;
+  if (/[аяйь]$/.test(ru)) return `${ru.slice(0, -1)}е`;
+  if (/ы$/.test(ru)) return `${ru.slice(0, -1)}ах`;
+  if (/[аеёиоуыэюя]$/.test(ru)) return ru; // Лесото, Конго, Перу: not declined
+  return `${ru}е`;
+}
 
 /** The language Sila writes to a company in first, until one of its people chooses their own: the deployment's
  * (home.ts), Russian first, wherever the company is; its e-mails carry English after it (server/src/mail/templates.ts). */

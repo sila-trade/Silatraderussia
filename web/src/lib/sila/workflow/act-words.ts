@@ -111,7 +111,7 @@ function askerOf(s: Shipment, row: ChecklistItem, st?: Partial<Pick<State, "orgs
   return (q?.org && st?.orgs?.[q.org]?.short) || customsAt(s.post);
 }
 /** The document asked for, as its row names it without who asked ("Amended commercial invoice"). */
-const askedName = (row: ChecklistItem): Bi => ({ en: lowerFirst(row.label.en.replace(/, asked by .*$/, "")) });
+const askedName = (row: ChecklistItem): Bi => ({ en: lowerFirst(row.label.en.replace(/, asked by .*$/, "")), ru: row.label.ru?.replace(/, запрашивает .*$/, "") });
 
 /** A company's verification for the eBL, as it stands: to register from its link, to give its papers, to give what
  * verifies it, to give it again once refused; once given, Sila's reviewer is verifying it (kyb.ts kybStatus). */

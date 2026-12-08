@@ -3,7 +3,7 @@ import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { docAs, POSTS, termsWords } from "./catalog";
 import { fmtDate, relDays } from "../format";
 import { deciders, decisionOf, forAgency, outcomeName, pathName, regimeOf } from "./agency";
-import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
+import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportAskWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
 import { testsOwed } from "./conformity";
 import { afterFilingOn } from "./env";
 import { govChecks } from "./filing";
@@ -101,11 +101,10 @@ export function exportCard(st: State, s: Shipment, ws?: string) {
   const asked = customsQuestions(s).find((q) => q.type === "EXPORTDECL" && questionOpen(q));
   // customs asks the importer's side, which passes the request to the supplier who filed it
   const passed = !!asked && s.checklist.some((i) => rowQuestion(i) === asked.id && i.owner === s.exporter);
-  const where = land(s.origin.from ?? s.origin.country);
-  return {
+    return {
     data: { gaps: g },
     sub: g ? undefined : exportDeclWords(st, s, asked, passed),
-    ask: ws === "customs" && !asked && atCustoms(s) && !g ? b(`Please send the export declaration filed in ${where.en} for these goods, with its reference.`, `Пожалуйста, пришлите экспортную декларацию на эти товары, поданную в ${ruOf(where)}, с ее номером.`) : undefined,
+    ask: ws === "customs" && !asked && atCustoms(s) && !g ? exportAskWords(s.origin.from ?? s.origin.country) : undefined,
     badge: g && check ? { tone: check.state === "pass" ? "ok" as const : "bad" as const, words: check.state === "pass" ? b("Matches the invoice", "Совпадает с инвойсом") : b("Differs from the invoice", "Отличается от инвойса") } : undefined,
     lines: g ? g.groups.map((x) => { const under = g.values.includes(x) || g.qty.includes(x); return { data: { x }, under, stake: under && x.stake > 0 ? lineAtStakeWords(x.stake) : undefined }; }) : [],
   };

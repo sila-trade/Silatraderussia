@@ -1,7 +1,8 @@
 import { countOf, msg, renderBi, fragment, edged } from "./msg";
 import { type Bi, lowerFirst, noStop, ruOf, lowerFirstRu } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
-import { declarationOf, declStage, isDeclared, landIn, progress, releaseOf } from "./engine";
+import { declarationOf, declStage, isDeclared, land, landIn, progress, releaseOf } from "./engine";
+import { landInRu } from "./countries";
 import { reviewRecordOf } from "./declared";
 import { HOME } from "./home";
 import type { Shipment, State } from "./types";
@@ -51,6 +52,9 @@ export function exportDeclWords(st: Pick<State, "orgs">, s: Shipment, asked?: { 
   return asked ? renderBi(msg("customs.exportDeclWords.1", { imp: { text: imp }, at: { date: asked.at }, exp: { text: exp }, passed: { key: passed ? "yes" : "no" } }))
     : b(`Not on the file. The export declaration filed in ${landIn(where).en} states the goods and their value on leaving.`, `В досье отсутствует. В экспортной декларации, поданной в стране вывоза (${ruOf(landIn(where))}), указаны товары и их стоимость при вывозе.`);
 }
+
+/** The officer's request to the importer for the export declaration filed where the goods leave from (cc: that country). */
+export const exportAskWords = (cc: string): Bi => renderBi(msg("customs.exportCard.ask", { country: { text: b(land(cc).en, landInRu(ruOf(land(cc)))) } }));
 
 /** The customs pack's head (customs/pack/page.tsx): where the file stands in one line, and what the broker does next. */
 export function packWords(st: Pick<State, "orgs">, s: Shipment, { arrived, reviewed, open }: { arrived: boolean; reviewed: boolean; open: number }) {
