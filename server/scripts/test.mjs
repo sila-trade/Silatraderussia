@@ -20,9 +20,11 @@ const here = new URL("..", import.meta.url).pathname;
 const named = ["core", "db", "both"].includes(process.argv[2]);
 const lane = named ? process.argv[2] : "both";
 const extra = process.argv.slice(named ? 3 : 2);
-const files = readdirSync(`${here}test`).filter((f) => f.endsWith(".test.ts"));
+// (every test file, in its folders too: the audit's proofs in test/zz-audit wipe the database as the top-level files do,
+// and listed only at the top they ran in the core lane, side by side, without a database or racing the db lane's)
+const files = readdirSync(`${here}test`, { recursive: true }).filter((f) => f.endsWith(".test.ts")).sort();
 // (a file that wipes the test database, or connects to Postgres itself)
-const db = files.filter((f) => /freshDb|from "\.\.\/src\/db\/client"/.test(readFileSync(`${here}test/${f}`, "utf8"))).map((f) => `test/${f}`);
+const db = files.filter((f) => /freshDb|from "(\.\.\/)+src\/db\/client"/.test(readFileSync(`${here}test/${f}`, "utf8"))).map((f) => `test/${f}`);
 
 // SILA_PART=k/n (CI's release run, its walks in n jobs side by side): this part's share of the core files, the walks
 // dealt apart from the rest, so each part has its share of both

@@ -9,7 +9,8 @@ export async function dbState(pool: Pool): Promise<State> {
     const { rows } = await pool.query<{ id: string; data: unknown }>(`select id, data from ${c.table}`);
     for (const r of rows) {
       if (c.shape === "record") (st[c.key] as Record<string, unknown>)[r.id] = r.data;
-      else (st[c.key] as unknown[]).push(r.data);
+      // (a collection a State may lack, as the fee's journal, starts when its first row comes: as the slice does, slice.ts put)
+      else ((st[c.key] ??= [] as never) as unknown[]).push(r.data);
     }
   }
   return st;
