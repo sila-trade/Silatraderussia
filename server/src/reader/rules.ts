@@ -726,8 +726,8 @@ export function decimalsIn(text: string): "," | "." | undefined {
 /** A weight in kilograms: a figure printed in tonnes ("5,000.000 t", "5,000 MT", "metric tonnes") is a thousand each. */
 export function kgIn(s: string): number | undefined {
   // a figure in pounds, "22,046 LBS": a pound is 0.45359237 kg; where the same cell prints kilograms too ("22046 LBS / 10000 KGS"), those
-  const kg = /(-?\d[\d,.  ]*?)\s*(?:kgs?|кг)(?![\p{L}\d])/iu.exec(s)?.[1];
-  const lb = /(-?\d[\d,.  ]*?)\s*(?:lbs?|pounds?)(?![\p{L}\d])/iu.exec(s)?.[1];
+  const kg = /(-?\d[\d,. \u00A0]*?)\s*(?:kgs?|кг)(?![\p{L}\d])/iu.exec(s)?.[1];
+  const lb = /(-?\d[\d,. \u00A0]*?)\s*(?:lbs?|pounds?)(?![\p{L}\d])/iu.exec(s)?.[1];
   if (lb && !kg) { const p = amountIn(lb); return p === undefined ? undefined : Math.round(p * 453.59237) / 1000; }
   const n = amountIn(kg ?? s);
   return n !== undefined && /^[^\d]*\d[\d,. ]*?\s*(?:t|mt|tonnes?|tons?|metric (?:tonnes?|tons?))\.?(?![\p{L}\d])/iu.test(s) ? Math.round(n * 1e6) / 1e3 : n;
