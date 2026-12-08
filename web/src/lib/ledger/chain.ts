@@ -5,7 +5,11 @@ import type { ProofBundle } from "./proof";
 // event names this batch and this root. Nothing here goes through Sila.
 
 export type Rpc = (method: string, params: unknown[]) => Promise<unknown>;
-export type ChainCheck = { ok: boolean | null; detail: string; block?: number; at?: string };
+/** Why the chain didn't confirm a proof: the verify page says it in the reader's language (verify-words.ts), the open
+ * verifier prints the detail. */
+export type ChainWhy = "unanchored" | "notSila" | "otherChain" | "noRoot" | "revoked" | "noTx" | "blockDiffers" | "unasked";
+/** (node: the chain the asked node serves, where it isn't the anchor's) */
+export type ChainCheck = { ok: boolean | null; detail: string; why?: ChainWhy; node?: number; block?: number; at?: string };
 
 /** SilaAnchor's selectors and event topic (checked against the compiled contract in a test). */
 export const SELECTORS = { isIssued: "0x163aa631", isRevoked: "0x4294857f", documentIssued: "0x33358d2d", batchRoot: "0x623263e9" } as const;
@@ -37,25 +41,25 @@ export const SILA_ANCHORS: readonly { chainId: number; contract: string }[] = pi
 
 export async function checkOnChain(b: ProofBundle, rpc: Rpc, pinned = SILA_ANCHORS): Promise<ChainCheck> {
   const a = b.batch.anchor;
-  if (!a) return { ok: null, detail: "the batch isn't anchored yet" };
-  if (!pinned.some((p) => p.chainId === a.chainId && p.contract.toLowerCase() === a.contract.toLowerCase())) return { ok: false, detail: `the anchor's contract ${a.contract} on chain ${a.chainId} isn't Sila's` };
+  if (!a) return { ok: null, why: "unanchored", detail: "the batch isn't anchored yet" };
+  if (!pinned.some((p) => p.chainId === a.chainId && p.contract.toLowerCase() === a.contract.toLowerCase())) return { ok: false, why: "notSila", detail: `the anchor's contract ${a.contract} on chain ${a.chainId} isn't Sila's` };
   try {
     const chainId = parseInt(String(await rpc("eth_chainId", [])), 16);
-    if (chainId !== a.chainId) return { ok: false, detail: `the node serves chain ${chainId}; the anchor is on chain ${a.chainId}` };
+    if (chainId !== a.chainId) return { ok: false, why: "otherChain", node: chainId, detail: `the node serves chain ${chainId}; the anchor is on chain ${a.chainId}` };
     const call = async (sel: string) => String(await rpc("eth_call", [{ to: a.contract, data: sel + b.batch.root }, "latest"]));
     const issuedIn = BigInt(await call(SELECTORS.documentIssued));
-    if (issuedIn === BigInt(0)) return { ok: false, detail: "the contract doesn't hold this batch's root" };
-    if (BigInt(await call(SELECTORS.isRevoked)) !== BigInt(0)) return { ok: false, detail: "the contract holds this root, but it has been revoked" };
+    if (issuedIn === BigInt(0)) return { ok: false, why: "noRoot", detail: "the contract doesn't hold this batch's root" };
+    if (BigInt(await call(SELECTORS.isRevoked)) !== BigInt(0)) return { ok: false, why: "revoked", detail: "the contract holds this root, but it has been revoked" };
     const r = (await rpc("eth_getTransactionReceipt", [a.tx])) as Receipt;
     const log = r?.logs?.find((l) => l.address.toLowerCase() === a.contract.toLowerCase() && l.topics[0] === BATCH_ANCHORED
       && BigInt(l.topics[1]) === BigInt(b.batch.n) && l.topics[2]?.toLowerCase() === `0x${b.batch.root}`);
-    if (!r || r.status !== "0x1" || !log) return { ok: false, detail: "the anchoring transaction doesn't record this batch and root" };
+    if (!r || r.status !== "0x1" || !log) return { ok: false, why: "noTx", detail: "the anchoring transaction doesn't record this batch and root" };
     const block = Number(BigInt(r.blockNumber ?? "0x0"));
     const blk = (await rpc("eth_getBlockByNumber", [r.blockNumber, false])) as { timestamp?: string } | null;
     const at = blk?.timestamp ? new Date(Number(BigInt(blk.timestamp)) * 1000).toISOString() : undefined;
-    if (BigInt(block) !== issuedIn) return { ok: false, detail: "the contract and the transaction disagree on the block" };
+    if (BigInt(block) !== issuedIn) return { ok: false, why: "blockDiffers", detail: "the contract and the transaction disagree on the block" };
     return { ok: true, detail: `anchored in block ${block} on chain ${chainId}`, block, at };
   } catch (e) {
-    return { ok: null, detail: `the chain couldn't be asked: ${(e as Error).message}` };
+    return { ok: null, why: "unasked", detail: `the chain couldn't be asked: ${(e as Error).message}` };
   }
 }

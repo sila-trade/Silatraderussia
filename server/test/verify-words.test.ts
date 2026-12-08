@@ -18,13 +18,19 @@ describe("Sila Verify's words", () => {
     expect(proofLineWords({ bundle: null, pending: true, checks: [], chain: null }).en).toBe("Recorded in Sila's ledger. It joins the next batch within minutes.");
     expect(proofLineWords({ bundle: null, pending: false, checks: [], chain: null }).en).toBe("Not in Sila's ledger.");
     const broken = { bundle: batch(), pending: false, checks: [{ key: "batch" as const, ok: false, detail: "root differs" }], chain: null };
-    expect(proofLineWords(broken).en).toBe("The ledger proof doesn't hold: root differs.");
+    expect(proofLineWords(broken)).toEqual({ en: "The ledger proof doesn't hold. The Merkle path doesn't lead to batch 14's root.", ru: "Доказательство по реестру не подтверждается. Путь Меркла не ведет к корню пакета 14." });
     expect(proofLineWords({ bundle: batch(), pending: false, checks: [], chain: null })).toEqual({ en: "Recorded in Sila's ledger, batch 14. Anchoring on a public blockchain follows.", ru: "Записано в реестре доказательств Sila, пакет 14. Закрепление в публичном блокчейне последует." });
     expect(proofLineWords({ bundle: batch({ chainId: 137 }), pending: false, checks: [], chain: null }).en).toBe("Recorded in Sila's ledger, batch 14, anchored on chain 137.");
     const anchored = { bundle: batch({ chainId: 137 }), pending: false, checks: [], chain: { ok: true, detail: "", block: 900 } };
     expect(proofCheckWords(anchored, "anchor", true)?.en).toBe("The contract holds the root, anchored in block 900 on chain 137");
     expect(proofCheckWords(anchored, "batch", false)?.en).toBe("The Merkle path doesn't lead to batch 14's root");
-    // a failure the chain explains keeps its own words
+    // why the chain didn't confirm it, in the reader's language too (never the open verifier's English detail); that
+    // detail only for a failure with no words
+    const notSila = { ...anchored, chain: { ok: false, why: "notSila", detail: "the anchor's contract 0xc on chain 137 isn't Sila's" } };
+    expect(proofCheckWords(notSila, "anchor", false)).toEqual({ en: "The anchor's contract 0xc on chain 137 isn't Sila's", ru: "Контракт 0xc в сети 137, в котором сделано закрепление, не принадлежит Sila" });
+    expect(proofCheckWords({ ...anchored, chain: { ok: false, why: "otherChain", node: 1, detail: "" } }, "anchor", false)?.ru).toBe("Узел работает в сети 1, а закрепление сделано в сети 137");
+    expect(proofCheckWords({ ...anchored, chain: { ok: null, why: "unasked", detail: "the chain couldn't be asked: fetch failed" } }, "anchor", null)?.ru).toBe("Не удалось обратиться к блокчейну");
+    expect(proofLineWords({ ...anchored, chain: { ok: false, why: "noRoot", detail: "" } }).ru).toBe("Доказательство по реестру не подтверждается. Контракт не хранит корень этого пакета.");
     expect(proofCheckWords({ ...anchored, chain: { ok: false, detail: "no such root" } }, "anchor", false)).toBeUndefined();
     expect(proofCheckWords({ bundle: batch(), pending: false, checks: [], chain: null }, "anchor", null)?.en).toBe("Not anchored yet");
   });

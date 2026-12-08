@@ -173,7 +173,7 @@ function LedgerProof({ proof, name }: { proof: Proven; name: string }) {
   const broken = proofBroken(proof);
   const line = sayT(proofLineWords(proof));
   const label: Record<string, string> = { file: tx("The file", "Файл"), event: tx("Its event", "Его событие"), batch: tx("The batch", "Пакет"), anchor: tx("The anchor", "Закрепление") };
-  // each check in the reader's language; a failure the chain explains keeps its own words
+  // each check in the reader's language (the chain's failures too); the verifier's detail only for one with no words
   const say = (key: string, ok: boolean | null, detail: string) => { const w = proofCheckWords(proof, key, ok); return w ? sayT(w) : detail; };
   const rows = b ? [...proof.checks.filter((c) => c.key !== "anchor"), { key: "anchor", ok: proof.chain?.ok ?? null, detail: proof.chain?.detail ?? proof.checks.find((c) => c.key === "anchor")?.detail ?? "" }] : [];
   return (

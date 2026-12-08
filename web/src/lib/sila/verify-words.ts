@@ -24,16 +24,21 @@ export function onChainWords(deliveries: number, moves: number): Tri | undefined
 
 /** The ledger proof as checked in the browser, as the page holds it (lib/live/ledger.ts Proven; the rules core doesn't
  * import the ledger's code, so its shape is stated here). */
-type Proof = { bundle: { batch: { n: number; anchor?: { chainId: number } | null } } | null; pending: boolean; registered?: boolean; checks: { key: string; ok: boolean | null; detail: string }[]; chain: { ok: boolean | null; detail: string; block?: number; at?: string } | null };
+type Proof = { bundle: { batch: { n: number; anchor?: { chainId: number; contract?: string } | null } } | null; pending: boolean; registered?: boolean; checks: { key: string; ok: boolean | null; detail: string }[]; chain: { ok: boolean | null; detail: string; why?: string; node?: number; block?: number; at?: string } | null };
 /** The check that failed, if one did: the ledger's own, or the chain's. */
-export const proofBroken = (p: Proof) => p.checks.find((c) => c.ok === false) ?? (p.chain?.ok === false ? { detail: p.chain.detail } : undefined);
+export const proofBroken = (p: Proof) => p.checks.find((c) => c.ok === false) ?? (p.chain?.ok === false ? { key: "anchor", detail: p.chain.detail } : undefined);
 
 /** The ledger proof in one line: not recorded, recorded and batching, broken, anchored, or recorded and anchoring next. */
 export function proofLineWords(p: Proof): Tri {
   const b = p.bundle;
   if (!b) return renderBi(p.pending ? msg("verify.proof.pending") : p.registered ? msg("verify.proof.registered") : msg("verify.proof.none"));
   const broken = proofBroken(p);
-  if (broken) return renderBi(msg("verify.proof.broken", { detail: { code: broken.detail } }));
+  // (the failing check in the reader's language: the ledger's own and the chain's alike; the open verifier's English
+  // detail only for a failure with no words)
+  if (broken) {
+    const w = proofCheckWords(p, broken.key, false);
+    return renderBi(msg("verify.proof.broken", { detail: { text: w ? { en: w.en, ru: w.ru ?? w.en } : { en: broken.detail, ru: broken.detail } } }));
+  }
   if (p.chain?.ok) {
     const at = p.chain.at;
     // (the Russian day ends with its own full stop, "30 ноября 2026 г.": the renderer keeps one)
@@ -44,7 +49,7 @@ export function proofLineWords(p: Proof): Tri {
     : renderBi(msg("verify.proof.batchAnchoring", { n: { code: n } }));
 }
 
-/** Each check of the proof in the reader's language; a failure the chain explains keeps its own words (undefined). */
+/** Each check of the proof in the reader's language; undefined only for a failure with no words of its own. */
 export function proofCheckWords(p: Proof, key: string, ok: boolean | null): Tri | undefined {
   const b = p.bundle;
   if (!b) return undefined;
@@ -54,6 +59,12 @@ export function proofCheckWords(p: Proof, key: string, ok: boolean | null): Tri 
   if (key === "batch") return renderBi(msg("verify.check.batch", { ok: yes, n: { code: `${b.batch.n}` } }));
   if (ok && p.chain?.block !== undefined) return renderBi(msg("verify.check.contract", { block: { code: `${p.chain.block}` }, chain: { code: `${b.batch.anchor?.chainId ?? ""}` } }));
   if (ok === null && !b.batch.anchor) return renderBi(msg("verify.check.notAnchored"));
+  // why the chain didn't confirm it (lib/ledger/chain.ts ChainWhy), in the reader's language: never the verifier's English
+  const why = key === "anchor" && ok !== true ? p.chain?.why : undefined;
+  if (why && why !== "unanchored") {
+    const a = b.batch.anchor;
+    return renderBi(msg("verify.check.chainFailed", { why: { key: why }, contract: { code: a?.contract ?? "" }, chain: { code: `${a?.chainId ?? ""}` }, node: { code: `${p.chain?.node ?? ""}` } }));
+  }
   return undefined;
 }
 
