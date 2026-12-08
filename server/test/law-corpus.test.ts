@@ -64,6 +64,16 @@ describe("the corpus", () => {
     expect(all.length).toBeGreaterThan(150);
   });
 
+  // (section 2.16 once came out empty of the OCR: the radio-electronic means built into other goods, whatever their code, are
+  // asked their permit document by it, regulation/radio.ts)
+  it("Decision 30's section 2.16 is in the corpus whole: its three rows of codes, and the note that it holds what is built into other goods", () => {
+    const held = text("eec-30-2015-current").provisions as unknown as { text: { ru: string } }[];
+    const section = held.map((p) => p.text.ru).find((t) => t.includes("2.16. Радиоэлектронные средства и (или) высокочастотные устройства")) ?? "";
+    expect(section).not.toBe("");
+    for (const code of ["из 8419", "из 8517", "из 8526", "из 90"]) expect(section, code).toContain(code);
+    expect(section).toMatch(/встроены либо входят в состав товаров, вне\s+зависимости от кодов ТН ВЭД ЕАЭС/);
+  });
+
   it("every citation names an instrument Sila lists, and an article its text has", () => {
     const bad: string[] = [];
     for (const c of all) {
@@ -186,8 +196,8 @@ describe("the registry's connections", () => {
       { originGroup: "other", mode: "sea", origin: "DE", on: "2026-11-01" },
       ...PURPOSES.map((purpose): FileFacts => ({ originGroup: "other", mode: "sea", on: "2027-06-01", purpose })),
       ...[...new Set(REQUIREMENTS.flatMap((r) => named(r.when)))].map((c): FileFacts => ({ originGroup: originGroup(c), mode: "sea", origin: c, on: "2026-11-01" }))];
-    // (and a line whose invoice names a species of CITES Appendix I, a fact of the line: tariff.ts tariffLines)
-    const lines: TariffLine[] = [...LINES, { ...LINES.find((l) => l.code.startsWith("0106"))!, cites: 1 }];
+    // (and a line whose invoice names a species of CITES Appendix I, or a drone's built-in transmitter, facts of the line: tariff.ts tariffLines)
+    const lines: TariffLine[] = [...LINES, { ...LINES.find((l) => l.code.startsWith("0106"))!, cites: 1 }, { ...LINES.find((l) => l.code.startsWith("8806"))!, radio: true }];
     const dead = REQUIREMENTS.filter((r) => readsLines(r.when) && !lines.some((l) => files.some((f) => meets(r.when, l, f) === true))).map((r) => r.id);
     expect(dead).toEqual([]);
   });

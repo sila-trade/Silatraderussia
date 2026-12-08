@@ -7,6 +7,7 @@ import { fmtPct, homeDay } from "../format";
 import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
 import { antiDumping } from "./regulation/antidumping";
 import { citesOf } from "./regulation/cites";
+import { builtInRadio } from "./regulation/radio";
 import { nationalRate } from "./regulation/national";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Line, Shipment } from "./types";
@@ -104,6 +105,8 @@ export type ListedRow = { key: string; reg: string; item?: number; name: string;
 export type TnvedLine = {
   /** the CITES appendix the goods are of, where the file's description of them names a species the table lists (tariffLines) */
   cites?: 1 | 2 | 3;
+  /** the file's description of the goods names a built-in radio transmitter, and the code is of goods that carry one (tariffLines) */
+  radio?: true;
   code: string; desc: Bi; heading: Bi; sub?: string; group?: string; rate: number | null; note: string; unit: Bi;
   /** the last day of the rate in force today, where a note of the ЕТТ sets it until then (ettRateOn) */
   until?: string;
@@ -343,7 +346,7 @@ export function lineOf(hs: string): TnvedLine | undefined {
  * Every goods line found in the tariff, or undefined when any of them isn't (a short code, a typo, or the tariff
  * still loading): then the type of goods the importer chose decides the approvals instead.
  */
-export function tariffLines(lines: { hs: string; desc?: Bi }[], unlisted?: Unlisted[]): TnvedLine[] | undefined {
+export function tariffLines(lines: { hs: string; desc?: Bi; model?: string; specs?: string }[], unlisted?: Unlisted[]): TnvedLine[] | undefined {
   if (!lines.length) return undefined;
   const out = lines.map((l) => lineOf(l.hs));
   if (!out.every(Boolean)) return undefined;
@@ -352,7 +355,8 @@ export function tariffLines(lines: { hs: string; desc?: Bi }[], unlisted?: Unlis
   // devices: the code is a proxy, the purpose makes the device, QA RG-08)
   return (out as TnvedLine[]).map((tl, i) => {
     // (and the CITES appendix the goods are of, where the description on the file names a species the table lists)
-    const cites = citesOf(tl.code, lines[i].desc?.en, lines[i].desc?.ru), l = cites ? { ...tl, cites } : tl;
+    const cites = citesOf(tl.code, lines[i].desc?.en, lines[i].desc?.ru), radio = builtInRadio(tl.code, lines[i].desc?.en, lines[i].desc?.ru, lines[i].model, lines[i].specs);
+    const l = cites || radio ? { ...tl, ...(cites ? { cites } : {}), ...(radio ? { radio: true as const } : {}) } : tl;
     const device = !l.agencies.includes(DEVICE_AGENCY) || !!unlisted?.some((u) => u.hs === l.code && u.row === DEVICE_ROW);
     return !unlisted?.length && device ? l : { ...l, ...(device ? {} : { agencies: l.agencies.filter((a) => a !== DEVICE_AGENCY) }), ...(l.listed ? { listed: saidOf(l.code, l.listed, unlisted) } : {}) };
   });

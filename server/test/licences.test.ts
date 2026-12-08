@@ -66,6 +66,23 @@ describe("a body's registration or document of conformity is a document the impo
     expect(rules(file(open(["1001990000"])))).not.toContain("G-CITES");
   });
 
+  it("radio-electronic means built into other goods (section 2.16, note 2): an unmanned aircraft whose invoice names its transmitter asks the permit document; one that names none, or other goods, nothing", () => {
+    const drone = file(open(["8806210009"]));
+    expect(drone.checklist.map((i) => i.rule)).not.toContain("G-AGENCY");
+    drone.lines[0].desc = { en: "Quadcopter with a built-in 2.4 GHz radio transmitter", ru: "Квадрокоптер со встроенным радиопередатчиком 2,4 ГГц" };
+    retariff(st, drone);
+    const it = drone.checklist.find((i) => i.rule === "G-AGENCY");
+    expect(it).toMatchObject({ type: "AGENCY", owner: "gorizont", due: "before_shipping", agencies: [11] });
+    drone.lines[0].desc = { en: "Quadcopter airframe, spare" };
+    retariff(st, drone);
+    expect(drone.checklist.map((i) => i.rule)).not.toContain("G-AGENCY");
+    // (a radio transmitter named of goods that aren't aircraft is the code's own question: the tariff names them)
+    const shoes = file(open(["6403999300"]));
+    shoes.lines[0].desc = { en: "Shoes with a radio transmitter" };
+    retariff(st, shoes);
+    expect(shoes.checklist.map((i) => i.rule)).not.toContain("G-AGENCY");
+  });
+
   it("LED lamps: the certificate of conformity, before the declaration; one that runs out before the goods arrive is no certificate for them", () => {
     const id = open(["9405420039"]);
     const it = file(id).checklist.find((i) => i.type === "COC")!;

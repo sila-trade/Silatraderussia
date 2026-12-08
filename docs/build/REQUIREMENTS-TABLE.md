@@ -14,8 +14,11 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 | G-SGR | Certificate of state registration (Rospotrebnadzor) | importer | before_declaration | 128 | 128 | sgr |
 | G-COC | Certificate of conformity (EAEU technical regulations) | importer | before_declaration | 1177 | 1177 | conformity-certificate |
 | G-DOCONF | Declaration of conformity (EAEU technical regulations) | importer | before_declaration | 2436 | 2436 | conformity-declaration |
-| G-TYPE | Vehicle type approval (ОТТС) or design safety certificate (СБКТС) | importer | before_declaration | 606 | 606 | vehicle-type |
+| G-TYPE | Vehicle type approval (ОТТС) or design safety certificate (СБКТС) | importer | before_declaration | 586 | 586 | vehicle-type |
 | G-REGCERT | Registration certificate (medicine or medical device) | importer | before_shipping | 138 | 138 | medical-device, medicine |
+| G-CITES | CITES permit | exporter | before_shipping | 9 | 9 | cites-species, cites-sturgeon |
+| G-CITES-IMP | CITES import permit | importer | before_shipping | 0 | 0 | cites-import |
+| G-AGENCY | Approval from another agency | importer | before_shipping | 0 | 0 | radio-builtin |
 | G-PURPOSE-NOTICE | Declarant's notification of the goods' purpose | importer | before_declaration | 0 | 0 | purpose-notice |
 | G-PURPOSE-BASIS | Paper confirming the goods' purpose | importer | before_declaration | 0 | 0 | purpose-tests, purpose-calibration, purpose-deal, purpose-spares, purpose-mission, purpose-disaster |
 
@@ -27,8 +30,11 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 - **G-SGR**: 4 (81), 1+4 (47)
 - **G-COC**: none (919), 15 (73), 11 (60), 5+11 (55), 7 (21), 13+15 (15), 17 (12), 5 (5), 14 (4), 13 (3), 7+11 (3), 3 (2), 9 (2), 10 (1), 3+14 (1), 9+15 (1)
 - **G-DOCONF**: none (1145), 1 (517), 15 (202), 2 (117), 5+11 (90), 11 (84), 5 (49), 1+4 (46), 13 (36), 9+11 (29), 7 (27), 17 (18), 8+15 (18), 6+8+15 (12), 6+13+15 (9), 8 (9), 2+13 (5), 13+15 (4), 7+11 (4), 8+13 (2), 9 (2), 1+2 (1), 1+3 (1), 10 (1), 13+14 (1), 14 (1), 3 (1), 4 (1), 6+17 (1), 6+7+13+15 (1), 8+13+14 (1), 9+15 (1)
-- **G-TYPE**: none (600), 13 (6)
+- **G-TYPE**: none (580), 13 (6)
 - **G-REGCERT**: 6+8 (41), 9 (41), 9+11 (29), 8+13 (14), 8+9 (6), 8+13+14 (3), 5+9 (2), 9+15 (1), 9+17 (1)
+- **G-CITES**: 1 (9)
+- **G-CITES-IMP**: 
+- **G-AGENCY**: 
 - **G-PURPOSE-NOTICE**: 
 - **G-PURPOSE-BASIS**: 
 
@@ -36,7 +42,7 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 
 | Agency | Lines | Documents asked (lines) |
 |---|---|---|
-| 1 Rosselkhoznadzor | 1560 | G-VET (1560), G-PHYTO (3), G-IMPPERMIT (1548), G-SGR (47), G-DOCONF (565) |
+| 1 Rosselkhoznadzor | 1560 | G-VET (1560), G-PHYTO (3), G-IMPPERMIT (1548), G-SGR (47), G-DOCONF (565), G-CITES (9) |
 | 2 Rosselkhoznadzor | 650 | G-VET (3), G-PHYTO (650), G-IMPPERMIT (3), G-DOCONF (123) |
 | 3 Rosselkhoznadzor | 260 | G-VET (33), G-IMPPERMIT (33), G-COC (3), G-DOCONF (2) |
 | 4 Rospotrebnadzor | 128 | G-VET (47), G-IMPPERMIT (47), G-SGR (128), G-DOCONF (47) |
@@ -68,9 +74,9 @@ Tariff lines: 13294. Lines are counted for goods of a country outside the EAEU's
 - rsn-unfriendly: Goods under veterinary control from the unfriendly states on Rosselkhoznadzor's list: their veterinary services were asked to suspend certification for import and transit from 7 October 2026, from all their establishments but those Rosselkhoznadzor has inspected since 2014 and the EU's on its foot-and-mouth list (Rosselkhoznadzor instruction ФС-РМ-7/19420; CU Commission Decision 317/2010). Where: Not breeding animals, hatching eggs, day-old chicks, genetic material, veterinary medicines, companion, zoo and circus animals, entomophages, fish roe and fry, mollusc spat, non-productive horses, and from 23 November 2026 animal glues, laboratory animal feed and feed additive samples of up to 15 kg; goods shipped before 7 October 2026 are accepted as usual. Which states and establishments its lists name, Rosselkhoznadzor applies.
 - sgr-part: Goods the list names as part of a heading are imported with a certificate of state registration in the EEC's unified register where they are those the list names (point 17 of the Procedure) (CU Commission Decision 299/2010, приложение 4, п. 17; Federal Law 52-FZ, Art. 43). Where: Where the goods are those section II of the list names.
 - recycling-passport: The vehicle's or machine's electronic passport (ЭПТС for a vehicle, ЭПСМ for a self-propelled machine) becomes current once the passport system has customs' report of the goods' release and of the recycling fee paid on its receipt order (ТПО): without a current passport the vehicle or machine is not registered (EEC Board Decision 122/2015; Government Decree 1291, приложение 1, п. 11; Government Decree 81, приложение 1, п. 11). Where: Which passport the goods take, and whether the fee is the vehicles' (Decree 1291) or the machines' (Decree 81), the importer knows by what the goods are; the passport is drawn up by the manufacturer or an authorised organisation.
-- marking: Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse (Government Decree 515/2019; Government Order 792-r). Where: The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them.
+- marking: Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse; for medicines for medical use the producer applies them and the importer, or the party shipping the medicines to Russia, enters the data in the monitoring system (Decree No. 1556), before the declaration is filed or at a customs warehouse (Government Decree 515/2019; Government Order 792-r; Government Decree 1556, приложение 1, пп. 4, 9.1, 37; Federal Law 61-FZ, Art. 67). Where: The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them.
 - ntm-bans: Not imported if the goods are ozone-depleting substances or products containing them the list names (section 1.1), hazardous wastes (1.2), or plant protection products and persistent organic pollutants (1.4) (EEC Board Decision 30/2015). Where: The ban covers only the goods the list's sections name.
-- cites: Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7) (EEC Board Decision 30/2015). Where: Where the goods are or contain a species the convention's appendices list.
+- cites: Species of wild fauna and flora under CITES are imported with the CITES permit of the exporting country (a re-export certificate for specimens re-exported); for species of Appendix I also with the import permit of Russia's CITES administrative authority (section 2.7) (EEC Board Decision 30/2015; CITES, III, IV). Where: Where the goods are or contain a species the convention's appendices list.
 - licence-minpromtorg: Released for domestic consumption on a licence of the Ministry of Industry and Trade: ozone-depleting substances (section 2.1), plant protection products (2.2), hazardous wastes (2.3), narcotic drugs, psychotropic substances and their precursors (2.12), poisonous substances (2.13) (EEC Board Decision 30/2015; EEC Board Decision 30/2015, in force, приложение 20, п. 6, приложение 11, п. 5, приложение 7, п. 5, приложение 10, п. 5, приложение 19, п. 5). Where: Where the goods are those the sections name.
 - precious-stones: Precious stones are released for domestic consumption on the act of state control Gokhran issues (annex 13, point 7); rough natural diamonds on it and on the Kimberley Process certificate, without which they are not admitted (points 4, 6) (EEC Board Decision 30/2015, in force, приложение 13, пп. 4, 6, 7; Presidential Decree 1137, Положение, п. 19; Federal Law 41-FZ, ст. 26.2). Where: Where the goods are the stones the section names, by their code and their name both.
 - precious-metals: Precious metals, their articles and raw materials holding them are released for domestic consumption on the act of state control the Federal Assay Chamber issues after its control in the customs control zone of a specialised customs post, before the declaration is filed (annex 14, point 8) (EEC Board Decision 30/2015, in force, приложение 14, п. 8; Presidential Decree 1137, Положение, пп. 19, 19.1; Federal Law 41-FZ, ст. 26.2; Federal Customs Service of Russia (FCS) Order 971). Where: Where the goods are of the precious metals tables 1 and 3 of section 2.10 name, by their code and their name both (watches, cables and spectacle frames only of precious metals); the declaration is filed at a specialised customs post, by a company on the Assay Chamber's special register.
