@@ -6,6 +6,8 @@ import { describe, expect, it } from "vitest";
 import { PDFDocument, PDFName, PDFString } from "pdf-lib";
 import { activePdf, admissible, clamScan, pdfObjects, pdfUnopened } from "../src/lib/scan";
 import { onePage } from "./one-page";
+import { XLSX_MIME } from "../src/lib/xlsx";
+import { workbook } from "./xlsx-fixture";
 
 // What an upload may carry: a PDF that only shows pages passes; one that runs JavaScript, launches a program or carries
 // another file is refused, however its objects are stored. And the antivirus daemon's answer is read as clamd gives it.
@@ -169,10 +171,23 @@ describe("a PDF that opens as no document (QA RD-12)", () => {
     const good = await plain();
     expect(await admissible(good)).toMatchObject({ ok: true });
     expect(await admissible(onePage("tag"))).toMatchObject({ ok: true });
-    expect(await pdfUnopened(readFileSync(path.join(import.meta.dirname, "fixtures/pdf/secured-aes128-script.pdf")))).toMatch(/password/);
+    // (one whose objects are encrypted and can't be read to check them is refused as protected, not as damaged)
+    expect(await pdfUnopened(readFileSync(path.join(import.meta.dirname, "fixtures/pdf/secured-aes128-script.pdf")))).toMatch(/protected/);
+    expect(await pdfUnopened(readFileSync(path.join(import.meta.dirname, "fixtures/pdf/user-password-aes128.pdf")))).toMatch(/password/);
     // (cut short: refused, by whichever check reaches it first)
     expect(await admissible(good.subarray(0, Math.floor(good.length / 3)))).toMatchObject({ ok: false });
     expect(await admissible(Buffer.from("%PDF-1.7\n% nothing\n%%EOF\n"))).toMatchObject({ ok: false, code: "unreadable_pdf" });
+  });
+});
+
+// A3-05: a PDF protected only against changes or copying (an owner password; its user password empty) opens without a
+// password, so it is kept; one that asks for a password to open is refused. qpdf wrote them from one page.
+describe("a PDF encrypted with an empty user password", () => {
+  it("is kept as it is, AES-128 or AES-256, while one needing its user password is refused", async () => {
+    const fixture = (n: string) => readFileSync(path.join(import.meta.dirname, `fixtures/pdf/${n}.pdf`));
+    expect(await admissible(fixture("owner-only-aes128"))).toMatchObject({ ok: true, mime: "application/pdf" });
+    expect(await admissible(fixture("owner-only-aes256"))).toMatchObject({ ok: true, mime: "application/pdf" });
+    expect(await admissible(fixture("user-password-aes128"))).toMatchObject({ ok: false, code: "unreadable_pdf" });
   });
 });
 
@@ -192,6 +207,19 @@ describe("a file of a kind Sila doesn't take", () => {
     expect(await code(Buffer.from("Rar!\x1a\x07\x01\x00", "latin1"))).toBe("archive_file");
     expect(await code(Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic", "latin1"), Buffer.alloc(16)]))).toBe("heic_file");
     expect(await code(Buffer.from("plain text"))).toBe("unsupported_file");
+    // (В-43: an Excel workbook is taken, .xlsx; one with macros, .xlsm, is refused with its own words, as one carrying objects or links to other files; the old .xls stays refused)
+    expect(await admissible(workbook([["Invoice no.", "X-1"]]), undefined, true)).toMatchObject({ ok: true, mime: XLSX_MIME });
+    // (not where a carrier sends an eBL: a PDF or an image)
+    expect(await code(workbook([["Invoice no.", "X-1"]]))).toBe("spreadsheet_file");
+    expect(await code(workbook([["Invoice no.", "X-1"]], { macros: true }))).toBe("macro_file");
+    expect(await admissible(workbook([["Invoice no.", "X-1"]], { links: true }), undefined, true)).toMatchObject({ ok: false, code: "macro_file", message: expect.stringMatching(/links to other files/) });
+    // (В-28: an electronic waybill or a UPD as the tax service's XML, in its windows-1251 or UTF-8, with a byte order mark or none, or in UTF-16)
+    const fns = (decl: string, enc: BufferEncoding) => Buffer.from(`${decl}<Файл/>`, enc);
+    expect(await code(Buffer.concat([Buffer.from('<?xml version="1.0" encoding="windows-1251"?>', "latin1"), Buffer.from([0x3c, 0xd4, 0xe0, 0xe9, 0xeb]), Buffer.from("/>", "latin1")]))).toBe("xml_file");
+    expect(await code(fns('<?xml version="1.0" encoding="UTF-8"?>', "utf8"))).toBe("xml_file");
+    expect(await code(Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), fns("", "utf8")]))).toBe("xml_file");
+    expect(await code(Buffer.concat([Buffer.from([0x3c, 0xd4, 0xe0, 0xe9, 0xeb]), Buffer.from('/>', "latin1")]))).toBe("xml_file");
+    expect(await code(Buffer.concat([Buffer.from([0xff, 0xfe]), fns('<?xml version="1.0"?>', "utf16le")]))).toBe("xml_file");
   });
 });
 

@@ -5,6 +5,7 @@
 //
 //   npx tsx scripts/sim/corpus.ts <kept dir> [<per group, 3>]   build it from a run's documents (scripts/sim/service.ts)
 //   npx tsx scripts/sim/corpus.ts --rescore                      keep the counts the rules read now (after a fix)
+//   npx tsx scripts/sim/corpus.ts --add <file.json>              append documents ([{ name, type, format, stated, lines }]) a fix is shown on, by name
 import fs from "node:fs";
 import path from "node:path";
 import zlib from "node:zlib";
@@ -42,6 +43,11 @@ if (process.argv[1]?.endsWith("corpus.ts")) {
     const c = JSON.parse(zlib.gunzipSync(fs.readFileSync(CORPUS)).toString("utf8")) as Corpus;
     c.counts = counts(c.docs); save(c);
     console.log(`kept: ${c.counts.right} of ${c.counts.fields} fields right, ${c.counts.wrong} wrong as sure`);
+  } else if (dir === "--add") {
+    const c = JSON.parse(zlib.gunzipSync(fs.readFileSync(CORPUS)).toString("utf8")) as Corpus;
+    const more = (JSON.parse(fs.readFileSync(per, "utf8")) as CorpusDoc[]).filter((d) => !c.docs.some((x) => x.name === d.name));
+    c.docs.push(...more); c.counts = counts(c.docs); save(c);
+    console.log(`${more.length} added, ${c.docs.length} kept: ${c.counts.right} of ${c.counts.fields} fields right, ${c.counts.wrong} wrong as sure`);
   } else if (dir) {
     // a few of each type, format and layout, the same ones every time (by name)
     const groups = new Map<string, string[]>();

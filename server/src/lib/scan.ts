@@ -2,6 +2,7 @@ import net from "node:net";
 import zlib from "node:zlib";
 import { EncryptedPDFError, PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFRef, PDFStream, PDFString } from "pdf-lib";
 import { otherKind, pngTooBig, sniff } from "./sniff";
+import { workbookActive, XLSX_MIME } from "./xlsx";
 
 // What an upload may carry. A trade document is a page to read: a PDF that runs code (JavaScript), starts a program
 // (Launch), carries other files (embedded files), submits or imports data, or holds rich media or an XFA form is refused,
@@ -233,21 +234,43 @@ async function pdfOpened(bytes: Buffer): Promise<{ doc: PDFDocument } | { why: s
     return doc.getPageCount() > 0 ? { doc } : { why: "The PDF has no pages. Save the document as a PDF again and upload that." };
   } catch (e) {
     // (one whose objects are encrypted too may fail to parse before it says it is protected)
-    return { why: e instanceof EncryptedPDFError || /\/Encrypt\b/.test(bytes.toString("latin1")) ? "The PDF is protected by a password. Save it without one (print to PDF) and upload that."
-      : "The PDF is damaged and can't be opened. Save the document as a PDF again and upload that." };
+    if (!(e instanceof EncryptedPDFError) && !pdfEncrypted(bytes)) return { why: "The PDF is damaged and can't be opened. Save the document as a PDF again and upload that." };
+    // one that opens with no password (only its owner's restricts it) is kept as it is: the names that make a PDF act are
+    // never encrypted, so its structure is checked as any file's, and one whose objects can't be read that way is refused (A3-05)
+    if (!(await opensWithoutPassword(bytes))) return { why: "The PDF is protected by a password. Save it without one (print to PDF) and upload that." };
+    try {
+      const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false });
+      if (doc.getPageCount() > 0) return { doc };
+    } catch { /* refused below */ }
+    return { why: "The PDF is protected (encrypted) and can't be checked. Save it without protection (print to PDF) and upload that." };
   }
 }
 
+/** Whether a PDF is encrypted (its trailer names an encryption dictionary): a file kept so is read, never copied page by page. */
+export const pdfEncrypted = (bytes: Buffer) => /\/Encrypt\b/.test(bytes.toString("latin1"));
+
+/**
+ * Whether pdf.js opens a PDF with no password: one whose user password is empty does, whatever its owner password
+ * restricts (ISO 32000-1:2008, 7.6.3.1: such a file opens at once, and the owner password only governs what it allows).
+ */
+async function opensWithoutPassword(bytes: Buffer): Promise<boolean> {
+  const pdfjs = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = pdfjs.getDocument({ data: new Uint8Array(bytes), disableFontFace: true, enableXfa: false, useSystemFonts: false, verbosity: 0 });
+  const timer = setTimeout(() => { void task.destroy(); }, 20_000);
+  try { return (await task.promise).numPages > 0; } catch { return false; } finally { clearTimeout(timer); await task.destroy().catch(() => {}); }
+}
+
 /** Why a file isn't kept: a type Sila doesn't take, a PDF that does something or opens as no document, or what the antivirus says. */
-export type Refusal = { code: "unsupported_file" | "spreadsheet_file" | "word_file" | "archive_file" | "heic_file" | "active_content" | "too_complex" | "unreadable_pdf" | "image_too_large" | "infected" | "scan_unavailable"; status: number; message: string; signature?: string };
+export type Refusal = { code: "unsupported_file" | "spreadsheet_file" | "word_file" | "archive_file" | "heic_file" | "xml_file" | "macro_file" | "active_content" | "too_complex" | "unreadable_pdf" | "image_too_large" | "infected" | "scan_unavailable"; status: number; message: string; signature?: string };
 
 /**
  * Whether a file may be kept, wherever it comes from (an upload, a partner platform's eBL, a carrier's issuance): what
  * its bytes are, never what it claims; a PDF with active content refused; the antivirus, when configured, has the
  * last word and refuses when it can't be reached.
  */
-export async function admissible(bytes: Buffer, clamav?: string): Promise<{ ok: true; mime: string } | ({ ok: false } & Refusal)> {
-  const mime = sniff(bytes);
+export async function admissible(bytes: Buffer, clamav?: string, workbooks = false): Promise<{ ok: true; mime: string } | ({ ok: false } & Refusal)> {
+  // (an Excel workbook only where the caller takes one: a sender's invoice or packing list; a carrier's eBL is a PDF or an image, DCSA)
+  const mime = sniff(bytes) === XLSX_MIME && !workbooks ? null : sniff(bytes);
   // (a spreadsheet, a Word document, an archive or a HEIC photo: named, for the sender to know what to do, QA RD-01)
   const other = mime ? null : otherKind(bytes);
   if (!mime) return { ok: false, code: other ? `${other}_file` as const : "unsupported_file", status: 415, message: "PDF, PNG, JPEG, TIFF or WebP" };
@@ -260,6 +283,9 @@ export async function admissible(bytes: Buffer, clamav?: string): Promise<{ ok: 
     const acts = pdfActions(opened.doc);
     if (acts.length) return { ok: false, code: "active_content", status: 422, message: `The PDF carries ${acts.join(", ")}. Save it as a plain PDF (print to PDF) and upload that.` };
   }
+  // an Excel workbook is read as cells: one with objects, or links to other files, is refused as a PDF with active content is
+  const active = mime === XLSX_MIME ? workbookActive(bytes) : undefined;
+  if (active) return { ok: false, code: "macro_file", status: 422, message: `The workbook ${active}. Save it as a plain .xlsx without them, or as a PDF, and upload that.` };
   if (mime === "image/png" && pngTooBig(bytes)) return { ok: false, code: "image_too_large", status: 422, message: "This image is too large to take. Save it as a JPEG, or smaller." };
   if (clamav) {
     const [host, port] = clamav.split(":");

@@ -976,6 +976,8 @@ export const DOC_GROUPS = {
   /** certificates that cover the consignment's packages, weight and batches */
   coversGoods: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "FUMIGATION", "INSPECTION", "COC"],
 } satisfies Record<string, DocType[]>;
+/** The documents an Excel workbook may be the file of: an invoice, a packing list, a weight list (В-43; the others come as PDFs or photos). */
+export const SHEET_TYPES: DocType[] = [...DOC_GROUPS.commercial, ...DOC_GROUPS.packing];
 /** Every mode's transport documents as the groups hold them, the TIR carnet with the road's: one list for whatever asks
  * "a transport document of any mode" (a list of its own once left the rail note out, simulated runs 29 November). */
 export const MODE_DOCS: DocType[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DOC_GROUPS.road, ...DOC_GROUPS.rail];

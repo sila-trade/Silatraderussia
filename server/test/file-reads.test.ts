@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
-import { readOtherwiseBlock } from "@core/form-reading";
+import { readOtherwiseBlock, readOtherwiseWords } from "@core/form-reading";
 import { signalsOf } from "@core/signals";
 import { scenarioState } from "../src/core/fixtures";
 import { sureReads } from "../src/reader/fields";
@@ -11,8 +11,9 @@ import { sureReads } from "../src/reader/fields";
 describe("a file that reads otherwise than its sender stated", () => {
   it("what the reader read sure of the compared fields is held against the form; customs and the broker see where they differ", () => {
     // only the fields the checks compare across the file, and only those read sure
-    expect(sureReads({ consigneeName: { value: "Bosphorus Test Lojistik", confidence: 0.95 }, number: { value: "CMR-7", confidence: 0.95 }, packages: { value: 24, confidence: 0.85 }, date: { value: "2026-07-28", confidence: 1 } }, 0.9))
-      .toEqual({ consigneeName: "Bosphorus Test Lojistik", number: "CMR-7" });
+    expect(sureReads({ consigneeName: { value: "Bosphorus Test Lojistik", confidence: 0.95 }, number: { value: "CMR-7", confidence: 0.95 }, packages: { value: 24, confidence: 0.85 }, date: { value: "2026-07-28", confidence: 1 }, marks: { value: "GORIZONT", confidence: 1 },
+      lines: [{ hs: { value: "9405420039", confidence: 1 }, qty: { value: 5, confidence: 0.6 }, desc: { value: "Lamps", confidence: 1 } }] }, 0.9))
+      .toEqual({ consigneeName: "Bosphorus Test Lojistik", number: "CMR-7", date: "2026-07-28", lines: [{ hs: "9405420039" }] });
 
     const st = scenarioState("demo");
     const s = st.shipments[0];
@@ -36,6 +37,21 @@ describe("a file that reads otherwise than its sender stated", () => {
     // the broker, on the file's documents
     expect(readOtherwiseBlock(st, s)).toMatchObject({ shown: true, rows: [{ heading: expect.anything() }] });
     expect(readOtherwiseBlock(st, s).rows![0].more![0].ru).toMatch(/получатель Bosphorus Test Lojistik/);
+
+    // the file's currency, total, terms and net weight read otherwise (A3-02), a goods line's code and amount by their place, and the
+    // terms by their rule and place: "CFR Saint Petersburg" is what the form says, "CFR St. Petersburg" is the same place
+    const inv = Object.values(st.docs).find((x) => x.type === "INV" && x.lines?.length)!;
+    Object.assign(inv, { date: "2026-10-01", currency: "EUR", total: 2352, incoterm: "CFR Saint Petersburg", netKg: 150.5 });
+    const line = inv.lines![0];
+    COMMANDS.fileRead(st, null, inv.id, { date: "2026-10-01", currency: "eur", total: 2352.004, incoterm: "CFR St. Petersburg", netKg: 150.5, lines: [{ hs: line.hs, value: line.value }] });
+    expect(inv.fileReads).toBeUndefined();
+    COMMANDS.fileRead(st, null, inv.id, { date: "2026-10-02", currency: "USD", total: 23520, incoterm: "FOB Ningbo", netKg: 160, lines: [{ hs: "0101010101", value: line.value + 1 }] });
+    expect(inv.fileReads?.map((x) => x.field).sort()).toEqual(["currency", "date", "incoterm", "lines.0.hs", "lines.0.value", "netKg", "total"]);
+    expect(readOtherwiseWords(inv).en).toMatch(/the terms of delivery FOB Ningbo/);
+    expect(readOtherwiseWords(inv).en).toMatch(/line 1, the tariff code 0101010101/);
+    // the same rule, another place: a different one
+    COMMANDS.fileRead(st, null, inv.id, { incoterm: "CFR Novorossiysk" });
+    expect(inv.fileReads?.map((x) => x.field)).toEqual(["incoterm"]);
 
     // read again as the form states it: the signal goes
     COMMANDS.fileRead(st, null, d.id, { consigneeName: importer });

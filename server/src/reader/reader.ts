@@ -11,6 +11,7 @@ import { compare, prefill, sureReads, type Reading } from "./fields";
 import type { OcrConfig } from "./ocr";
 import { pagesRead, readWithRules, RULES_VERSION, splitOf, titleIn } from "./rules";
 import { Unfinished } from "./text";
+import { XLSX_MIME } from "../lib/xlsx";
 import { engineLimits, inBackground } from "./engine";
 
 // The reader in Sila (research/21, docs/adr/0012). Sila's own reader reads a PDF's text, or a scan's through Sila's
@@ -23,7 +24,7 @@ import { engineLimits, inBackground } from "./engine";
 // file's fingerprint and the reader's version, so a file is read once.
 
 /** The version of the fields and the instructions: a change makes a new reader, measured from scratch. */
-export const FIELDS_VERSION = "v10";
+export const FIELDS_VERSION = "v11";
 export type ReaderCtx = { engine: "rules" | "claude"; cfg?: ReaderConfig; ocr?: OcrConfig; id: string; bar: number; min: number; checkBelow: number; fetcher?: typeof fetch;
   /** how long the sender's Autofill waits on a reading before the form says Sila is reading it (QA RD-10) */
   waitMs?: number };
@@ -56,7 +57,8 @@ export async function readFile(pool: Pool, r: ReaderCtx, sha256: string, type: D
   const { bytes, mime } = file;
   const id = randomUUID();
   try {
-    const read = r.engine === "claude" ? await readWithClaude(r.cfg!, type, bytes, mime, r.fetcher) : await readWithRules(type, bytes, r.ocr, r.fetcher);
+    // (a workbook's cells are read by Sila's own rules, whoever reads the rest: a model takes pictures and PDFs)
+    const read = r.engine === "claude" && mime !== XLSX_MIME ? await readWithClaude(r.cfg!, type, bytes, mime, r.fetcher) : await readWithRules(type, bytes, r.ocr, r.fetcher);
     await pool.query("insert into readings (id, sha256, type, reader, reading, ms, tokens) values ($1, $2, $3, $4, $5, $6, $7) on conflict do nothing", [id, sha256, type, r.id, read.reading, read.ms, ("tokens" in read && read.tokens) || null]);
   } catch (e) {
     // a file the reader can't take is kept as such (and not tried again); anything else is tried again later

@@ -176,7 +176,8 @@ export function docFields(type: DocType): Row[] {
   // (a packing list's totals, which stand for its lines' where it gives them only in total: entry-rules.ts totalsOnly, RD-09;
   // typed by its sender, the reader's totals being the lines' sum)
   if (type === "PL") add(num("packages", ui(ENTRY_UI.packagesInTotal), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightInTotal), { read: undefined }), num("netKg", ui(ENTRY_UI.netWeightInTotal), { read: undefined }));
-  if (type === "WEIGHT") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
+  // (an invoice that gives its packages and weights only in total, a Turkish exporter's: read and kept as a weight certificate's are, A7-05)
+  if (type === "WEIGHT" || type === "INV") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
   if (type === "INV") add(
     text("creditRef", ui(ENTRY_UI.letterOfCreditNumberAs), { ltr: true, show: (c) => c.s?.payment === "lc" }),
     // (made out to the importer, the declarant, a party to the deal, ТК ЕАЭС ст. 83 п. 1 пп. 1, whatever the payment; under
@@ -386,6 +387,24 @@ export function stillNeeded(c: FieldCtx): { key: string; say: Bi }[] {
   }
   return out;
 }
+
+/**
+ * The fields Sila's checks hold across a file's documents (engine.ts: the consignee, the number, the packages, the weights,
+ * the plate and container, the date, the currency, the total, the terms of delivery), each with how a file's reading of it
+ * is held against what the sender stated: a reference as its letters and figures alone, an amount to the cent, a day and a
+ * currency exactly, an Incoterm by its rule and its place, a party as the company on the file. What a file reads sure
+ * of these, otherwise than stated, stays on the document for customs to see (form-reading.ts readOtherwise; A3-02): the
+ * reader's sure reading, the command that keeps it, its words and the signal are all made from this one table.
+ */
+export const HELD = { consigneeName: "party", number: "ref", plate: "ref", container: "ref", date: "day", currency: "code", incoterm: "incoterm",
+  total: "amount", packages: "amount", grossKg: "amount", netKg: "amount" } as const;
+export type HeldField = keyof typeof HELD;
+/** and a goods line's, held by its place in the list of goods: its code by its digits */
+export const HELD_LINE = { hs: "digits", qty: "amount", value: "amount", netKg: "amount" } as const;
+export type HeldLineField = keyof typeof HELD_LINE;
+
+/** What the reader reads of a type that its form doesn't show (the rows kept beside the goods lines): its sender never sees these, so only a sure reading may be kept. */
+export const keptReads = (type: DocType): string[] => docFields(type).flatMap((r) => (r.kept && r.read ? [r.read] : []));
 
 /** The fields the reader reads of a type, as its own names them (server/src/reader/fields.ts): every row it reads. */
 export const readsOf = (type: DocType): string[] => [...new Set(docFields(type).flatMap((r) => (r.read ? [r.read] : [])))];
