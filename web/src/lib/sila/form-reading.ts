@@ -2,6 +2,7 @@ import { type Bi, listBi, ruOf } from "../i18n";
 import type { Entered } from "./actions";
 import { carriedOn, docFields, formKey, laidOver, postIn } from "./doc-fields";
 import { printedParty } from "./parties";
+import { latinLookalike } from "./engine";
 import { fragment, msg, renderBi } from "./msg";
 import type { PageBlock } from "./page";
 import { rowDoc } from "./rows";
@@ -103,7 +104,7 @@ export type FileReads = { consigneeName?: string; number?: string; packages?: nu
 export function readOtherwise(st: Pick<State, "orgs">, d: Doc, reads: FileReads): NonNullable<Doc["fileReads"]> {
   const out: NonNullable<Doc["fileReads"]> = [];
   // (a plate's Cyrillic letters are the Latin ones they look like: А123ВС is A123BC)
-  const plain = (v: unknown) => String(v ?? "").toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => "ABEKMHOPCTYX"["АВЕКМНОРСТУХ".indexOf(c)]).replace(/[^\p{L}\d]/gu, "");
+  const plain = (v: unknown) => latinLookalike(String(v ?? "")).replace(/[^\p{L}\d]/gu, "");
   for (const k of ["number", "plate", "container"] as const) if (reads[k] && d[k] && plain(reads[k]) !== plain(d[k])) out.push({ field: k, read: reads[k]! });
   for (const k of ["packages", "grossKg"] as const) if (reads[k] !== undefined && d[k] && Math.abs(reads[k]! - d[k]!) >= 0.005) out.push({ field: k, read: String(reads[k]) });
   // (a bill "to order" names no consignee to hold against the form's: withReading puts the shipper there)

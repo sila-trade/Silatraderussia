@@ -1926,7 +1926,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   if (tr) {
     const awb = tr.type === "AWB" ? (tr.number ?? "").replace(/\D/g, "") : "";
     const serial = awb.length === 11 ? awb.slice(3) : "";
-    const badAwb = !!serial && Number(serial.slice(0, 7)) % 7 !== Number(serial[7]);
+    const badAwb = !!serial && !awbOk(serial);
     const shortAwb = !!awb && !serial;
     // (the airline's designator, two characters or three letters, then up to four digits and a letter: "SU 205")
     const badFlight = tr.type === "AWB" && !!tr.flight?.trim() && !/^([A-Z\d]{2}|[A-Z]{3})\s?\d{1,4}[A-Z]?$/i.test(tr.flight.trim());
@@ -1939,10 +1939,10 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const notOnVehicleDocs = tr.type !== "CMR" ? [] : (["VEHDOC", "TIRAPPR"] as const).flatMap((t) => { const d = docOf(st, s, t) ?? addedDocOf(st, s, t), has = new Set([...plateSet(d?.plate), ...plateSet(d?.trailer)]);
       return d && has.size ? [...plateSet(tr.plate), ...plateSet(tr.trailer)].filter((p) => !has.has(p)).map((p) => ({ p, d })) : []; });
     const listed = tr.container || (LADING_DOCS.includes(tr.type) ? s.refs.container : "");
-    const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map((c) => c.replace(/[\s-]/g, "")).filter((c) => /^[A-Z]/.test(c));
+    const boxes = (listed ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(containerNo).filter((c) => !/^\d+$/.test(c));
     const badBoxes = boxes.filter((c) => !containerOk(c));
-    // (a rail note's wagons: eight digits each; needs source: the wagon number's check digit, QA DCT-09)
-    const badWagons = tr.type === "CIM" ? (listed ?? "").split(/[,;\n]+/).map((x) => x.replace(/[\s-]/g, "")).filter((x) => /^\d+$/.test(x) && x.length !== 8) : [];
+    // (a rail note's wagons: eight digits each, the eighth their check digit, QA DCT-09)
+    const badWagons = tr.type === "CIM" ? (listed ?? "").split(/[,;\n]+/).map((x) => x.replace(/[\s-]/g, "")).filter((x) => /^\d+$/.test(x) && !wagonOk(x)) : [];
     if (awb || badFlight || badPlates.length || notOnVehicleDocs.length || badWagons.length || boxes.length) {
       const name = docOn(s, tr.type, "short");
       const bad = [...(badAwb ? [fragment(msg("engine.runChecks.3", { number: { text: docRef(name, tr.number) }, slice: { code: `${Number(serial.slice(0, 7)) % 7}` } }))] : []),
@@ -1950,7 +1950,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         ...(badFlight ? [renderBi(msg("engine.flightForm", { craft: { text: modeTerms("air").journey }, f: { code: tr.flight!.trim() }, v: { text: name, noun: true } }))] : []),
         ...badPlates.map((p) => renderBi(msg("engine.plateForm", { p: { code: p.trim() }, v: { text: name, noun: true } }))),
         ...notOnVehicleDocs.map((x) => renderBi(msg("engine.plateNotOnVehicleDocs", { p: { code: x.p }, v: { text: name, noun: true }, d: { docType: x.d.type, short: true } }))),
-        ...badWagons.map((w) => renderBi(msg("engine.wagonForm", { w: { code: w }, v: { text: name, noun: true } }))),
+        ...badWagons.map((w) => renderBi(w.length === 8 ? msg("engine.wagonDigit", { w: { code: w }, v: { text: name, noun: true }, d: { code: `${wagonDigit(w)}` } }) : msg("engine.wagonForm", { w: { code: w }, v: { text: name, noun: true } }))),
         ...badBoxes.map((c) => containerForm(c) ? renderBi(msg("engine.runChecks.4", { c: { code: `${c}` }, v: { text: name, noun: true }, c2: { code: `${containerDigit(c)}` } }))
           : renderBi(msg("engine.containerForm", { c: { code: c }, v: { text: name, noun: true } })))];
       checks.push({ key: "references", label: b("Transport references are well formed", "Транспортные номера имеют правильный формат"), state: bad.length ? "warn" : "pass",
@@ -2031,7 +2031,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   {
     const o = docOf(st, s, "DO");
     if (o && tr && (o.against?.trim() || o.consignee !== undefined || o.container?.trim() || o.packages)) {
-      const d = { docType: "DO" as const, short: true as const }, v = { text: docOn(s, tr.type, "short"), noun: true as const }, norm = (x?: string) => (x ?? "").replace(/[\s-]/g, "").toUpperCase();
+      const d = { docType: "DO" as const, short: true as const }, v = { text: docOn(s, tr.type, "short"), noun: true as const }, norm = (x?: string) => containerNo(x ?? "");
       const heldBy = [tr.consignee, s.importer, tr.ebl?.holder];
       const had = new Set((tr.container || s.refs.container || "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(norm));
       const names = (o.container ?? "").split(/[,;\n]+/).flatMap((x) => containerList(x)).map(norm).filter(Boolean);
@@ -3294,6 +3294,18 @@ export function containerDigit(c: string) {
 /** ISO 6346's form: the owner's three letters, the category's U, J or Z, six digits and the check digit (QA DCT-01). */
 export const containerForm = (c: string) => /^[A-Z]{3}[UJZ]\d{7}$/.test(c);
 export const containerOk = (c: string) => containerForm(c) && containerDigit(c) === +c[10];
+/** A number as the Latin letters it looks like: a Cyrillic М, А or С typed on a Russian keyboard, or read so by the OCR, is the
+ * Latin letter (ISO 6346 and the plates' look-alikes), upper case. */
+export const latinLookalike = (v: string) => v.toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => "ABEKMHOPCTYX"["АВЕКМНОРСТУХ".indexOf(c)]);
+/** A container number as one function writes it: its look-alike letters Latin, no spaces or dashes (the check of the
+ * references, the delivery order's, the slip beside a form's field, what a file's reading is set against). */
+export const containerNo = (c: string) => latinLookalike(c).replace(/[\s-]/g, "");
+/** A 1520 mm railway's wagon number is eight digits, the eighth the check the seven before make: each in turn doubled or
+ * not from the left, the digits of the products summed, to the next ten (the СМГС note's box for the wagon; OSJD leaflet О 913). */
+export const wagonDigit = (w: string) => (10 - ([...w.slice(0, 7)].reduce((t, ch, i) => { const p = +ch * (i % 2 ? 1 : 2); return t + Math.floor(p / 10) + (p % 10); }, 0) % 10)) % 10;
+export const wagonOk = (w: string) => /^\d{8}$/.test(w) && wagonDigit(w) === +w[7];
+/** IATA: an air waybill's serial number, its eighth digit the first seven's remainder by seven. */
+export const awbOk = (serial: string) => /^\d{8}$/.test(serial) && Number(serial.slice(0, 7)) % 7 === +serial[7];
 /** Whether what a rail note gives as its wagon or container is containers, each as ISO 6346 writes it (owner code, six
  * digits and the check digit, with or without the space and the dash), not wagons' eight digits. */
 export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map((c) => c.replace(/[\s-]/g, "").toUpperCase()).filter(Boolean); return xs.length > 0 && xs.every((c) => /^[A-Z]{4}\d{7}$/.test(c)); };
@@ -3302,13 +3314,13 @@ export const containersOnly = (v: string) => { const xs = v.split(/[,;\n]/).map(
  * file's check says it once the document is in (the issuer decides; manual run 4, M43).
  */
 export function containerSlip(no: string): Bi | undefined {
-  const c = no.replace(/[\s-]/g, "").toUpperCase();
+  const c = containerNo(no);
   return containerForm(c) && !containerOk(c) ? renderBi(msg("engine.containerSlip.1", { c: { code: `${containerDigit(c)}` } })) : undefined;
 }
 
 export function containerList(text?: string): string[] {
   const t = (text ?? "").toUpperCase();
-  const iso = [...t.matchAll(/\b([A-Z]{4})\s*(\d{6})\s*-?\s*(\d)\b/g)].map((m) => `${m[1]}${m[2]}${m[3]}`);
+  const iso = [...latinLookalike(t).matchAll(/\b([A-Z]{4})\s*(\d{6})\s*-?\s*(\d)\b/g)].map((m) => `${m[1]}${m[2]}${m[3]}`);
   return iso.length ? [...new Set(iso)] : t.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean);
 }
 

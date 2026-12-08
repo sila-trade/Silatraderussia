@@ -1,6 +1,7 @@
 import { COUNTRY, DOC_GROUPS, entryKind, PACKAGE_KINDS, packageKindOf, type EntryKind } from "@core/catalog";
 import { validIban } from "@core/parties";
 import type { DocType } from "@core/types";
+import { awbOk, containerOk, wagonOk } from "@core/engine";
 import { coversOn } from "@core/entry-rules";
 import { endsInForm } from "@core/legal-forms";
 import { declarationNoOk } from "@core/procedure";
@@ -762,21 +763,8 @@ const INCOTERMS = /\b(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b[ ,]*([A-Za-
 const placeOf = (s?: string) => (s ?? "").split(/\s*[^\s:：]+(?:\s[^\s:：]+){0,2}\s*[:：]/)[0].split(/[.;]/)[0].replace(/[,\s]*\(?\s*(?:incoterms|инкотермс)\b.*$/iu, "").trim();
 /** A place printed with its translation, "Стамбул, Турция / Istanbul, Türkiye": its Russian half, as the file holds it. */
 const bilingualPlace = (s: string) => s.replace(/\s*\/(?:\s*\/)+\s*/g, " / ").replace(/^([^/]*\p{Script=Cyrillic}[^/]*?)\s*\/\s*[A-Za-z][^/\p{Script=Cyrillic}]*$/u, "$1").replace(/^([A-Za-z][^/\p{Script=Cyrillic}]*?)\s*\/\s*([^/]*\p{Script=Cyrillic}[^/]*)$/u, "$2").trim();
-/** ISO 6346: a container's owner code, serial and the check digit they make. */
-export function containerOk(c: string) {
-  const v = (ch: string) => (/\d/.test(ch) ? +ch : [10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 34, 35, 36, 37, 38][ch.charCodeAt(0) - 65]);
-  const sum = [...c.slice(0, 10)].reduce((t, ch, i) => t + v(ch) * 2 ** i, 0);
-  return (sum % 11) % 10 === +c[10];
-}
-/** A 1520 mm railway's wagon number: eight digits, the last the check the seven before make, each in turn doubled or
- * not from the left, the digits of the products summed, to the next ten (the СМГС note's box for the wagon). */
-export function wagonOk(w: string) {
-  if (!/^\d{8}$/.test(w)) return false;
-  const sum = [...w.slice(0, 7)].reduce((t, ch, i) => { const p = +ch * (i % 2 ? 1 : 2); return t + Math.floor(p / 10) + (p % 10); }, 0);
-  return (10 - (sum % 10)) % 10 === +w[7];
-}
-/** IATA: an air waybill's serial number, its eighth digit the first seven's remainder by seven. */
-export const awbOk = (serial: string) => /^\d{8}$/.test(serial) && Number(serial.slice(0, 7)) % 7 === +serial[7];
+// (the check digits of containers, wagons and air waybills are the core engine's: one function each, the file's own checks read them too)
+export { awbOk, containerOk, wagonOk };
 const COUNTRY_BY_NAME = new Map<string, string>([...Object.entries(COUNTRY).flatMap(([code, n]) => [[n.en.toLowerCase(), code], ...(n.ru ? [[n.ru.toLowerCase(), code]] : [])] as [string, string][]),
   ["turkey", "TR"], ["türkiye", "TR"], ["turkiye", "TR"], ["usa", "US"], ["united states of america", "US"], ["uk", "GB"], ["great britain", "GB"], ["uae", "AE"], ["prc", "CN"],
   ["people's republic of china", "CN"], ["китайская народная республика", "CN"], ["кнр", "CN"], ["кыргызская республика", "KG"], ["кыргызстан", "KG"], ["киргизия", "KG"],

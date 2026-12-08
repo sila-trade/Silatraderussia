@@ -1907,6 +1907,7 @@ export const MESSAGES = {
   "engine.containerForm": { en: "Container {c} on the {v} isn't an ISO 6346 number: four letters, the fourth U, J or Z, then seven digits", ru: "Контейнер {c} в документе «{v}» не соответствует ISO 6346: четыре буквы, четвертая — U, J или Z, затем семь цифр", p: { c: "code", v: "text" } },
   "engine.awbDigits": { en: "{number}: the number has 11 digits, this one {n}", ru: "{number}: в номере 11 цифр, здесь {n}", p: { number: "text", n: "code" } },
   "engine.plateForm": { en: "Plate {p} on the {v} isn't a registration number: letters and digits", ru: "Госномер {p} в документе «{v}»: не регистрационный номер из букв и цифр", p: { p: "code", v: "text" } },
+  "engine.wagonDigit": { en: "Wagon {w} on the {v}: its check digit should be {d}", ru: "Вагон {w} в документе «{v}»: контрольная цифра должна быть {d}", p: { w: "code", v: "text", d: "code" } },
   "engine.wagonForm": { en: "Wagon {w} on the {v} isn't eight digits", ru: "Вагон {w} в документе «{v}»: номер не из восьми цифр", p: { w: "code", v: "text" } },
   "engine.freightCollect": { en: "The {v} has the freight collect, but under {rule} the seller pays the carriage", ru: "В документе «{v}» фрахт к оплате получателем, но по условию {rule} перевозку оплачивает продавец", p: { v: "text", rule: "code" } },
   "engine.freightPrepaid": { en: "The {v} has the freight prepaid, but under {rule} the buyer pays the carriage", ru: "В документе «{v}» фрахт оплачен, но по условию {rule} перевозку оплачивает покупатель", p: { v: "text", rule: "code" } },
