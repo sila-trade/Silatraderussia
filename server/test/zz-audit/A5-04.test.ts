@@ -12,7 +12,8 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env
 // «Оригиналы для ООО «Колос Фудс»» with courier, tracking number and «Отметить отправку» (file-page.ts originalsCard reads
 // originalsFor and canSendOriginals only). Stack A copy, SF-26-01001, Shree Annapurna (the supplier's own view, /api/state).
 
-const VIEW = "/tmp/claude-0/-home-user/1f47945b-a91c-5058-93e9-a4bb627ec68a/scratchpad/audit/tests/A5/A5-04-supplier-view.json";
+// The supplier's /api/state, saved on Stack A (link tokens removed).
+const VIEW = new URL("./fixtures/A5-04-supplier-view.json", import.meta.url);
 let st: State;
 beforeAll(() => { resetEnv(); installServerEnv(); loadTariffFile(tariffPath()); st = JSON.parse(readFileSync(VIEW, "utf8")).state; });
 

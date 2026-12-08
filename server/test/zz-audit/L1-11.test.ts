@@ -9,7 +9,8 @@ import { officialLines } from "../../src/regulation/watch";
 // Audit L1 (temporary): the regulation watcher. Which bodies' new acts it reads, whether a list republished under a new
 // file's name is seen, whether a change reaches the reviewer, and whether a source it can't read shows.
 
-const SCRATCH = "/tmp/claude-0/-home-user/1f47945b-a91c-5058-93e9-a4bb627ec68a/scratchpad/audit/l1/dl";
+// The EAEU legal portal's pages for ТК ЕАЭС and Decision 30, saved on 7 December 2026.
+const page = (name: string) => fs.readFileSync(new URL(`./fixtures/L1-11-${name}.html`, import.meta.url), "utf8");
 
 
 describe("L1 watcher: a list republished under a new file's name", () => {
@@ -21,8 +22,8 @@ describe("L1 watcher: a list republished under a new file's name", () => {
     expect(unwatched, "a new wording posted as a new file (e.g. «…_v-red.-Resh.-_102.pdf» → «…_150.pdf») is never read").toEqual([]);
   });
   it("the EAEU legal portal's page lists the acts amending ТК ЕАЭС and Decision 30 (what kind 'eaeu' compares)", () => {
-    const tk = officialLines("eaeu", fs.readFileSync(`${SCRATCH}/../tk.html`, "utf8"));
-    const d30 = officialLines("eaeu", fs.readFileSync(`${SCRATCH}/eec30.html`, "utf8"));
+    const tk = officialLines("eaeu", page("tk"));
+    const d30 = officialLines("eaeu", page("eec30"));
     console.log("ТК ЕАЭС:", tk, "| Decision 30:", d30);
     expect(d30.some((l) => l.startsWith("amended by")), "Decision 30 has been amended over a hundred times; the page lists none").toBe(true);
   });
