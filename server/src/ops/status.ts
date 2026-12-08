@@ -13,13 +13,15 @@ import { applicationComplete } from "../../../web/src/lib/sila/policy";
 import { screenedLists } from "../../../web/src/lib/sila/kyb";
 import type { Doc, Org, Paper, Verification } from "../../../web/src/lib/sila/types";
 import { STOP, WARN, storageUsed } from "./storage";
+import { retentionDue } from "../core/closed-files";
 
 // Whether the background work is keeping up: e-mail, eBL transfers and readings waiting in the outbox, the ledger's
 // batches and anchors, the sanctions lists, the valuation benchmarks and the government sources. For Sila's admin (`GET /api/ops`) and for an
 // uptime monitor (`GET /api/health?deep=1` answers 503 when something is stuck).
 
 /** `detail` in every language the platform speaks, from the catalogue's `ops.*` */
-export type Check = { name: string; ok: boolean; detail: Bi };
+/** `waiting`: a source that answers only from Russia and is not read from here: not behind, but not read (L1-12) */
+export type Check = { name: string; ok: boolean; waiting?: true; detail: Bi };
 export type Jobs = { anchoring: boolean; screening: boolean; benchmarks: boolean; fx?: boolean; countryRisk?: boolean; screeningHours: number; regulationHours?: number; diligenceDays?: number;
   /** the Russian registries (QA RF-07), read this many days apart */ registriesDays?: number };
 
@@ -130,7 +132,7 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
     const src = (await pool.query<{ id: string; checked_at: string | null; error: string | null }>("select id, checked_at, error from reg_sources order by id")).rows;
     const open = (await pool.query<{ n: number; oldest: string | null }>("select count(*)::int as n, min(at) as oldest from reg_changes where state = 'open'")).rows[0];
     for (const s of SOURCES) {
-      if (waitingForRussia(s.id)) { checks.push({ name: `regulation:${s.id}`, ok: true, detail: detail(msg("ops.reg.away", { source: { text: s.title }, publisher: { text: s.publisher } })) }); continue; }
+      if (waitingForRussia(s.id)) { checks.push({ name: `regulation:${s.id}`, ok: true, waiting: true, detail: detail(msg("ops.reg.away", { source: { text: s.title }, publisher: { text: s.publisher } })) }); continue; }
       const r = src.find((x) => x.id === s.id);
       const m = ago(r?.checked_at);
       checks.push({ name: `regulation:${s.id}`, ok: m !== null && m < 2 * 60 * jobs.regulationHours && !r?.error, detail: detail(join("semi", msg("ops.reg.read", { source: { text: s.title }, publisher: { text: s.publisher }, ago: mins(m) }), !!r?.error && msg("ops.reg.failed", { error: { code: r.error } }))) });
@@ -187,7 +189,10 @@ export async function opsStatus(pool: Pool, config: Config, jobs: Jobs) {
   const stale = [...r.off, ...r.retire, ...r.back];
   checks.push({ name: "reference:rules", ok: !stale.length, detail: stale.length ? detail(msg("ops.rules.differ", { n: n(stale.length), which: { list: stale.map((x) => ({ code: x })), join: "bare" } }))
     : detail(join("bare", msg("ops.rules.same", { n: n(r.rules), release: { code: r.release.slice(0, 12) } }), r.own > 0 && msg("ops.rules.own", { n: n(r.own) }))) });
-  // the database's storage, uploads included, against the plan's (STORAGE_LIMIT_MB): warned from 80%, uploads stop at 95%
+  // closed files reaching the end of their retention period, and any left past it (the hourly sweep deletes them)
+  const due = await retentionDue(pool, config.TRADE_RECORDS_YEARS);
+  checks.push({ name: "retention", ok: due.overdue === 0, detail: detail(msg("ops.retention.soon", { n: n(due.soon) }), due.overdue > 0 && msg("ops.retention.overdue", { n: n(due.overdue) })) });
+  // the database's storage, uploads included, against the plan's (STORAGE_LIMIT_MB): warned from 70%, uploads stop at 95%
   const st = await storageUsed(pool, true), limit = config.STORAGE_LIMIT_MB;
   const mb = (n: number) => Math.round(n / 1024 ** 2), share = limit ? st.bytes / (limit * 1024 ** 2) : 0;
   checks.push({ name: "storage", ok: share < WARN,

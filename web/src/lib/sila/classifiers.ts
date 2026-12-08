@@ -56,9 +56,18 @@ export type ValuationMethod = keyof typeof VALUATION_METHODS;
 
 /**
  * The codes of the classifier of benefits (Решение КТС № 378, прил. 7; cu-378-2010.json, provision A7-1-1) that the
- * declaration's box 36 takes for the tariff preference Sila estimates under the EAEU's own scheme: goods of a developing
- * country, of a least developed one. «О»: no benefit asked (Решение КТС № 257, графа 36). The library holds the classifier
- * as first published: the codes of the free trade agreements since are not in it (DT-06: needs source), so a line under
- * one has no box 36 here.
+ * declaration's box 36 takes (Решение КТС № 257, графа 36: four elements, written together: the customs fees', the duty's,
+ * the excise's and the VAT's). «ОО»: no benefit asked from the fees, the duty or the VAT; «О» for the excise where it is
+ * due; «-» where no excise is due or no rate is set. `developing` and `least`: the EAEU's own scheme of preferences.
  */
-export const BENEFIT_CODES = { none: "О", developing: "ГГ", least: "НН" } as const;
+export const BENEFIT_CODES = { none: "ОО", developing: "ГГ", least: "НН", exciseNone: "О", unset: "-" } as const;
+/**
+ * A free trade agreement's code, by the partner's country: only those the library's texts hold. Vietnam's «ВТ» is from
+ * Решение Коллегии ЕЭК от 02.06.2016 № 54 (web/public/law/amendments/documents-305-2297.json); the other agreements'
+ * codes (Iran, Serbia, Mongolia, the UAE, the CIS) are in acts the library doesn't hold yet (needs source): a line under
+ * one has no box 36 here, the broker's.
+ */
+export const FTA_BENEFIT: Record<string, string> = { VN: "ВТ" };
+/** The exemption bases whose benefit code the library's classifier names without doubt: «УК» (a foreign founder's
+ * contribution to the charter capital) and «МД» (diplomatic missions), provision A7-1-1; the others read two codes or none. */
+export const EXEMPT_BENEFIT: Record<string, string> = { investment: "УК", diplomatic: "МД" };

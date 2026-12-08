@@ -224,6 +224,20 @@
   ]
  },
  {
+  "id": "ru-pp-891-2020",
+  "expect": 3,
+  "sources": [
+   {
+    "kind": "pravo",
+    "number": "891",
+    "date": "19.06.2020",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "ru-fz-61-2010",
   "expect": 80,
   "sources": [
@@ -1327,6 +1341,11 @@
     "official": true,
     "amendments": [
      "/documents/200/9029/",
+     "/documents/251/9537/",
+     "/documents/305/2297/",
+     "/documents/253/3432/",
+     "/documents/254/8514/",
+     "/documents/247/5483/",
      "/documents/379/5959/"
     ]
    }
@@ -1625,6 +1644,21 @@
      "/documents/401/6505/",
      "/documents/435/8155/"
     ]
+   }
+  ]
+ },
+ {
+  "id": "eec-60-2018-current",
+  "expect": 60,
+  "sources": [
+   {
+    "kind": "files",
+    "files": [
+     "https://eec.eaeunion.org/upload/medialibrary/dc8/kz4432n8enb7uyp83hshzcagsi3wm1gj/Pravila-proiskhozhdeniya-dlya-razvivayushchikhsya-i-naimenee-razvitykh-stran_GSP_obnovlen.pdf"
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
    }
   ]
  },
@@ -3314,6 +3348,48 @@
   ]
  },
  {
+  "id": "eec-board-83-2018",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/253/3684/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true,
+    "amendments": [
+     "/documents/429/9721/"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "eec-board-137-2024",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/429/9721/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
+  "id": "eec-board-11-2023",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "eaeu",
+    "page": "/documents/414/7233/",
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "eec-board-136-2023",
   "expect": 1,
   "sources": [
@@ -3755,6 +3831,26 @@
   ]
  },
  {
+  "id": "ru-cbr-6819u",
+  "expect": 1,
+  "sources": [
+   {
+    "kind": "files",
+    "page": "https://www.cbr.ru/Queries/XsltBlock/File/131643/-1/2524",
+    "files": [
+     "https://www.cbr.ru/Queries/XsltBlock/File/131643/-1/2524"
+    ],
+    "pages": [
+     22,
+     35
+    ],
+    "scheme": "decision",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "basel-1989",
   "expect": 20,
   "sources": [
@@ -3935,6 +4031,18 @@
      "https://eec.eaeunion.org/upload/medialibrary/b87/646rm2u50ik3qswgbsh6c6ef4lp5upzq/Pravila-DS-Soyuza.docx",
      "https://eec.eaeunion.org/upload/medialibrary/68c/ak279749cy3f2z9sgn5l36ww8mi862fk/Reshenie-KTS-ot-18-oktyabrya-2011-_-835.pdf"
     ],
+    "annexes": [
+     "1",
+     "4",
+     "2",
+     "x3",
+     "x4",
+     "x5",
+     "x6",
+     "x7",
+     "x8",
+     "x9"
+    ],
     "scheme": "decision",
     "lang": "ru",
     "official": true
@@ -3959,6 +4067,18 @@
      "https://eec.eaeunion.org/upload/medialibrary/52b/Reshenie-Soveta-EEK-ot-16-maya-2016-_-149_Poryadok-vzaimodeystviya.pdf",
      "https://eec.eaeunion.org/upload/medialibrary/9fc/Reshenie-Soveta-ot-14.10.2015-_-92.pdf",
      "https://eec.eaeunion.org/upload/medialibrary/bfa/Reshenie-Kollegii-_43-ot-28-marta-2023-g.pdf"
+    ],
+    "annexes": [
+     "1",
+     "2",
+     "3",
+     "x3",
+     "x4",
+     "x5",
+     "x6",
+     "x7",
+     "x8",
+     "x9"
     ],
     "scheme": "decision",
     "lang": "ru",
@@ -4024,7 +4144,8 @@
     "scheme": "code",
     "lang": "en",
     "official": true,
-    "columns": true
+    "columns": true,
+    "reocr": true
    }
   ]
  },
@@ -4098,7 +4219,16 @@
     ],
     "scheme": "code",
     "lang": "ru",
-    "official": true
+    "official": true,
+    "repairs": [
+     {"id": "4-18", "old": "\n. Каждый", "new": "\n4. Каждый"},
+     {"id": "4-18", "old": "\n. Если все", "new": "\n5. Если все"},
+     {"id": "4-18", "old": "\nСертификат о происхождении товара должен быть выполнен", "new": "\n6. Сертификат о происхождении товара должен быть выполнен"},
+     {"id": "4-18", "old": "\nОдна копия сертификата", "new": "\n7. Одна копия сертификата"},
+     {"id": "4-18", "old": "\n. Без ущерба", "new": "\n8. Без ущерба"},
+     {"id": "4-18", "old": "(\"15 ЧЕБ КЕТКОЗРЕСТТУЕГУ\")", "new": "(\"ISSUED RETROACTIVELY\")"},
+     {"id": "4-18", "old": "\n. Представленные", "new": "\n9. Представленные"}
+    ]
    }
   ]
  },

@@ -1,4 +1,4 @@
-import { LEGAL_FORMS } from "@core/legal-forms";
+import { FULL_FORMS, LEGAL_FORMS } from "@core/legal-forms";
 import type { ListId, Listed } from "./lists";
 
 // Matching a name against the lists: fixed rules on the names, checked word by word, with no model and no score in it
@@ -32,32 +32,40 @@ export function fold(s: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-/** A name's words, without legal forms or particles (and Arabic's definite article). */
+/** A name's words, without legal forms (written out in full or short) or particles (and Arabic's definite article). */
 export function words(s: string): string[] {
-  return fold(s).split(" ").map((w) => (/^ال\p{L}{2,}/u.test(w) ? w.slice(2) : w)).filter((w) => w && !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
+  return fold(s.toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").replace(FULL_FORMS, " ")).split(" ").map((w) => (/^ال\p{L}{2,}/u.test(w) ? w.slice(2) : w)).filter((w) => w && !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
 }
 
 /** Russian letters in Latin, as Russian passports write them (ICAO Doc 9303; й and ё are already и and е, folded). */
 const LATIN: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ж: "zh", з: "z", и: "i", к: "k", л: "l", м: "m", н: "n",
   о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ъ: "ie", ы: "y", ь: "", э: "e", ю: "iu", я: "ia" };
 
+/** A Russian word and a Latin one that is exactly how a passport writes it (either way round). */
+const passport = (a: string, b: string) => { const [c, l] = cyrillic(a) ? [a, b] : [b, a]; return cyrillic(c) && l === [...c].map((x) => LATIN[x] ?? x).join(""); };
+
 /**
  * A word's transliteration skeleton: its consonants, doubled letters once, a leading vowel as "a" (Usama, Osama), a
  * diphthong with i or y as "y" (Hussein, Husayn, but not Hassan), and h and w dropped (Mohammed, Muhammad). A Russian
  * word is first written in Latin as a passport writes it, so Петров is Petrov, and Абдукаримов Abdukerimov.
  */
+const cyrillic = (w: string) => /^[а-я]+$/.test(w);
 export function skeleton(w: string): string {
-  const l = /^[а-я]+$/.test(w) ? [...w].map((c) => LATIN[c] ?? c).join("") : w;
+  const l = cyrillic(w) ? [...w].map((c) => LATIN[c] ?? c).join("") : w;
   if (!/^[a-z]+$/.test(l)) return w;
-  const x = l.replace(/ph/g, "f").replace(/(.)\1+/g, "$1");
+  // the digraphs a Russian letter makes (х kh, ж zh, ш sh, щ shch, ч ch, ц ts) are kept as one letter each before h is
+  // dropped: Хотов is not Котов, Жуков not Зуков, Шаров not Саров
+  const x = l.replace(/shch/g, "Q").replace(/sh/g, "S").replace(/ch/g, "C").replace(/kh/g, "X").replace(/zh/g, "Z").replace(/ts/g, "T").replace(/ph/g, "f").replace(/(.)\1+/g, "$1");
   const lead = /^[aeiouy]/.test(x);
   const rest = (lead ? x.replace(/^[aeiouy]+/, "") : x.slice(1)).replace(/[aeiouy]+/g, (c) => (c.length > 1 && /[iy]/.test(c) ? "y" : "")).replace(/[hw]/g, "");
   return (lead ? "a" : x[0]) + rest;
 }
 
 // two words are one name when they are the same word, or long enough to carry a name (four letters) and the same
-// skeleton: in a short word one letter is another name (Khalid, Khalil), and a near spelling is never enough
+// skeleton: in a short word one letter is another name (Khalid, Khalil), and a near spelling is never enough; two
+// Russian words are one name only when they are the same word (Котов is not Китов)
 const howSame = (a: string, b: string): WordMatch["how"] | undefined => (a === b ? "same"
+  : cyrillic(a) && cyrillic(b) ? undefined
   : a.length >= 4 && b.length >= 4 && skeleton(a).length >= 3 && skeleton(a) === skeleton(b) ? "spelling" : undefined);
 
 /** A word of the name screened and the listed word it matched: the same word, or the same name in another spelling. */
@@ -96,7 +104,8 @@ export function nameMatch(kind: Subject["kind"], s: string[], l: string[]): Name
   const distinct = pairs.filter((p) => !COMMON.has(p.ours)).length;
   if (!distinct || distinct < Math.min(ds.length, dl.length) || Math.max(ds.length, dl.length) - distinct > (distinct >= 2 ? 1 : 0)) return null;
   // one distinctive word on each side: only the same word, and a long enough one to mean something
-  if (ds.length === 1 && dl.length === 1 && (ds[0] !== dl[0] || ds[0].length < 4)) return null;
+  // (or its passport transliteration exactly: Ivanov is Иванов, Ivanova isn't)
+  if (ds.length === 1 && dl.length === 1 && ((ds[0] !== dl[0] && !passport(ds[0], dl[0])) || ds[0].length < 4)) return null;
   return { words: pairs, unmatched };
 }
 

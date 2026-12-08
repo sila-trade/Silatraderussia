@@ -14,6 +14,7 @@ const SAMPLE: Record<Template, Record<string, unknown>> = {
   signCode: { code: "481 205", what: { en: "the invoice NB-INV-1" }, org },
   emailChange: { url: URL, name: "Irina" }, emailChanged: { to: "new@gorizont.example", url: URL },
   registerExisting: { signIn: URL }, passwordChanged: {}, mfaChanged: { on: true },
+  retention: { file: "SF-26-0353", closed: "2021-11-13", on: "2026-11-13", url: URL },
 };
 
 describe("the account e-mails", () => {

@@ -24,12 +24,12 @@ const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 const ORGS: Org[] = [
   // trading companies: Russian importers
-  { id: "gorizont", kind: "trading", profile: "importer", name: b("Gorizont Trade LLC", "ООО «Горизонт Трейд»"), short: b("Gorizont Trade", "Горизонт Трейд"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "import@gorizont-trade.ru", ids: { cr: "1187746512348", customsCode: "7714052367" },
+  { id: "gorizont", kind: "trading", profile: "importer", name: b("Gorizont Trade LLC", "ООО «Горизонт Трейд»"), short: b("Gorizont Trade", "Горизонт Трейд"), country: "RU", city: b("Moscow", "Москва"), verified: "verified", member: true, email: "import@gorizont-trade.ru", ids: { cr: "1187746512348", customsCode: "7714052367", kpp: "771401001" },
     // (its bank: the demo's own, so a credit or a collection it opens reaches the bank's seat; the owner, 1 December)
     partners: ["severny"] },
-  { id: "dalprodukt", kind: "trading", profile: "importer", name: b("Dalprodukt LLC", "ООО «Дальпродукт»"), short: b("Dalprodukt", "Дальпродукт"), country: "RU", city: b("Vladivostok", "Владивосток"), verified: "verified", member: true, email: "ops@dalprodukt.ru", ids: { cr: "1192536018740", customsCode: "2540238410" } },
-  { id: "yugstroy", kind: "trading", profile: "importer", name: b("Yugstroy Materials LLC", "ООО «Югстрой Материалы»"), short: b("Yugstroy Materials", "Югстрой Материалы"), country: "RU", city: b("Novorossiysk", "Новороссийск"), verified: "verified", member: true, email: "logistics@yugstroy-m.ru", ids: { cr: "1172315004410", customsCode: "2315196640" } },
-  { id: "kap", kind: "trading", profile: "importer", name: b("Avtodetal Import LLC", "ООО «Автодеталь Импорт»"), short: b("Avtodetal Import", "Автодеталь Импорт"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "import@avtodetal-import.ru", ids: { cr: "1167847220980", customsCode: "7810612879" } },
+  { id: "dalprodukt", kind: "trading", profile: "importer", name: b("Dalprodukt LLC", "ООО «Дальпродукт»"), short: b("Dalprodukt", "Дальпродукт"), country: "RU", city: b("Vladivostok", "Владивосток"), verified: "verified", member: true, email: "ops@dalprodukt.ru", ids: { cr: "1192536018740", customsCode: "2540238410", kpp: "254001001" } },
+  { id: "yugstroy", kind: "trading", profile: "importer", name: b("Yugstroy Materials LLC", "ООО «Югстрой Материалы»"), short: b("Yugstroy Materials", "Югстрой Материалы"), country: "RU", city: b("Novorossiysk", "Новороссийск"), verified: "verified", member: true, email: "logistics@yugstroy-m.ru", ids: { cr: "1172315004410", customsCode: "2315196640", kpp: "231501001" } },
+  { id: "kap", kind: "trading", profile: "importer", name: b("Avtodetal Import LLC", "ООО «Автодеталь Импорт»"), short: b("Avtodetal Import", "Автодеталь Импорт"), country: "RU", city: b("Saint Petersburg", "Санкт-Петербург"), verified: "verified", member: true, email: "import@avtodetal-import.ru", ids: { cr: "1167847220980", customsCode: "7810612879", kpp: "781001001" } },
   // trading companies: foreign exporters and forwarders
   { id: "ningbo", kind: "trading", profile: "exporter", activity: "maker", name: b("Ningbo Everbright Lighting Co., Ltd.", "Ningbo Everbright Lighting Co., Ltd."), short: b("Ningbo Everbright Lighting", "Ningbo Everbright Lighting"), country: "CN", city: b("Ningbo, Zhejiang, China", "Нинбо, Чжэцзян, Китай"), verified: "verified", member: true, email: "export@everbright-light.cn", ids: {} },
   { id: "mumbai", kind: "trading", profile: "exporter", activity: "maker", name: b("Mumbai Spice Exports Pvt. Ltd.", "Mumbai Spice Exports Pvt. Ltd."), short: b("Mumbai Spice Exports", "Mumbai Spice Exports"), country: "IN", city: b("Navi Mumbai, India", "Нави-Мумбаи, Индия"), verified: "verified", member: true, email: "docs@mumbaispice.in", ids: {} },
@@ -456,7 +456,7 @@ function seedWorld(nowIso: string): State {
   // marked it reviewed), so the log and the officers' activity agree
   for (const x of st.shipments) if (x.customs.reviewed) {
     const who = b("Natalia Ivanova (Customs)", "Наталья Иванова (таможня)"), when = x.customs.reviewed.at;
-    st.audit.push({ at: when, who, what: b(`Marked ${x.id} reviewed before arrival`, `Досье ${x.id} отмечено проверенным до прибытия`), ws: "customs", post: x.post },
+    st.audit.push({ at: when, who, what: b(`Marked ${x.id} reviewed`, `Досье ${x.id} отмечено как проверенное`), ws: "customs", post: x.post },
       { at: when, who, what: b(`Opened the pack for ${x.id}`, `Открыт пакет для ${x.id}`), ws: "customs", post: x.post });
   }
   st.audit.sort((p, q) => q.at.localeCompare(p.at));

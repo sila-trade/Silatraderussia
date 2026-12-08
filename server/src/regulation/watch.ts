@@ -80,7 +80,7 @@ export function contentOf(lines: string[], s: Pick<Source, "from" | "until" | "i
 /**
  * What an official source says of an act, a line each, for comparing with the last read: on pravo.gov.ru, its wordings
  * (each with the day it takes effect and whether it is the one in force); on the EAEU's legal portal, its files (a new
- * wording is a new file) and the acts the portal lists as amending it.
+ * wording is a new file) and its related documents, the acts the portal lists as amending it.
  */
 export function officialLines(kind: "pravo" | "eaeu", body: string): string[] {
   if (kind === "pravo") {
@@ -88,8 +88,12 @@ export function officialLines(kind: "pravo" | "eaeu", body: string): string[] {
     return reds.map((r) => `${(r.redcaption ?? "").trim()} [${r.redid}]${r.actual ? " · in force" : ""}`);
   }
   const files = [...body.matchAll(/href="(\/upload\/[^"]+)"/g)].map((m) => m[1].split("/").pop()!);
+  // (the portal's page of an act lists "Связанные документы": the decisions that amend it, each a link to its own page; the
+  // phrase "имеются изменения и дополнения" the first reader looked for is no longer on the pages)
+  const block = /Связанные документы([\s\S]*?)(?:DocDetail_Row|DocDetail_Files)/.exec(body)?.[1] ?? "";
+  const related = [...block.matchAll(/<a[^>]+href="(\/documents\/\d+\/\d+\/)"[^>]*>([^<]+)<\/a>/g)].map((m) => `amended by ${decode(m[2]).replace(/\s+/g, " ").trim()} ${m[1]}`);
   const amended = /имеются изменения и дополнения:([^)]{0,4000})\)/.exec(decode(body.replace(/<[^>]+>/g, " ")).replace(/\s+/g, " "));
-  return [...new Set(files)].sort().map((f) => `file ${f}`).concat(amended ? [`amended by: ${amended[1].trim()}`] : []);
+  return [...new Set(files)].sort().map((f) => `file ${f}`).concat(related.sort(), amended ? [`amended by: ${amended[1].trim()}`] : []);
 }
 
 /** The official portal's acts in a search's answer, a line each: the day it was published, then its name with its number

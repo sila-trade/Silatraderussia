@@ -1,6 +1,6 @@
 import { type Bi, type Lang } from "../i18n";
 import { atCustoms } from "./policy";
-import { arrivalAhead, customsReview, customsSide, docOf, isDone, noticeDays, reachedCustomsAt, stage } from "./engine";
+import { arrivalAhead, customsSide, reviewedInTime, docOf, isDone, noticeDays, reachedCustomsAt, stage } from "./engine";
 import { kybStatus } from "./kyb";
 import { dutyAtStake, signalsOf } from "./signals";
 import type { Shipment, Stage, State } from "./types";
@@ -83,7 +83,7 @@ export function briefOf(st: State, files: Shipment[], now: number): BriefFigures
   const count = (x: Stage) => files.filter((s) => stage(s) === x).length;
   return {
     files: files.length,
-    reviewed: files.filter((s) => customsReview(s)).length,
+    reviewed: files.filter(reviewedInTime).length,
     noticeDays: Math.round(notice.reduce((a, x) => a + x, 0) / Math.max(1, notice.length)),
     problems, caught: Object.values(problems).reduce((a, n) => a + n, 0),
     signals,

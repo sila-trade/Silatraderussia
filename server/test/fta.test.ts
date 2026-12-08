@@ -48,6 +48,19 @@ const invoice = (id: string, hs: string, origin: string, value = 4000) =>
 const certificate = (id: string, form: string, issuedIn: string, date = "2026-11-01") =>
   FORM.submitDocument(st, seller, id, item(id, "COO")!.key, pdf(`COO-${id}-${n++}`), "link", undefined, { number: `CO-${n}`, date, form, issuedIn, issuingBody: "Authorised body" } as unknown as Entered);
 
+/** The transport document, sent by whoever holds its row, with what it states beyond the number and the day on board. */
+const bill = (id: string, more: Record<string, unknown> = {}, type = "BL") => {
+  const key = item(id, type)!.key;
+  for (const p of [seller, imp, broker]) {
+    try { FORM.submitDocument(st, p, id, key, pdf(`${type}-${id}-${n++}`), "link", { dates: { etd: "2026-11-01", eta: "2026-12-20" } } as never,
+      { number: `${type}-${n}`, date: "2026-11-01", onBoard: "2026-11-01", consignee: "gorizont", ...more } as unknown as Entered); } catch { continue; }
+    if (file(id).checklist.find((i) => i.key === key)?.doc) return;
+  }
+  throw new Error("no party could send the transport document");
+};
+const direct = (id: string) => originClaim(st, file(id))!.proofs.find((p) => p.key === "direct");
+const loaded = (code: string, name: string, more: Record<string, unknown> = {}) => ({ pol: name, polCode: code, vessel: "X", voyage: "1", container: "MSKU1234565", packages: 10, grossKg: 1100, ...more });
+
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); setRates({ EUR: 100, USD: 90 }, { date: "2026-11-24", source: "Bank of Russia" }); });
 beforeEach(() => { resetEnv(); setEnv({ fabricate: false, now: () => Date.parse(AT) }); st = seed(AT); });
 
@@ -214,7 +227,9 @@ describe("the trigger and the checklist", () => {
     expect(item(open("VN", "0207141001"), "COO")?.rule).toBe("O-COO-VN");
     expect(item(open("MN", "0201202001"), "COO")?.rule).toBe("O-COO-MN");
     expect(item(open("IR", "0201100001"), "COO")?.rule).toBe("O-COO-A");
-    expect(item(open("CN", "0207141001"), "COO")).toBeUndefined();
+    // (China's poultry: no agreement, no preference; the certificate the list of Decree No. 778 asks of any origin, В-07)
+    expect(item(open("CN", "0207141001"), "COO")?.rule).toBe("O-COO-778");
+    expect(item(open("CN", "6109100000"), "COO")).toBeUndefined();
   });
 
   it("asks one certificate per regime the file claims: СТ-3 for the dates the agreement prefers, form A for the beef the system of preferences does (CA-01)", () => {
@@ -245,10 +260,75 @@ describe("the trigger and the checklist", () => {
     expect(originClaim(st, file(id))?.problems).toEqual([]);
   });
 
-  it("asks the documents of direct delivery only where a preference is claimed (CA-03)", () => {
+  it("asks the documents of direct delivery where a preference or an agreement's rate is claimed, not under the CIS rules of 1993 (CA-03, L3-02)", () => {
     expect(item(open("IR", "0201100001"), "OTHER")?.rule).toBe("O-DIRECT");
-    expect(item(open("VN", "0207141001"), "OTHER")).toBeUndefined();
+    expect(item(open("VN", "0207141001"), "OTHER")?.rule).toBe("O-DIRECT");
     expect(item(open("CN", "0207141001"), "OTHER")).toBeUndefined();
+    // (Uzbekistan's and Turkmenistan's goods: rules that set no direct delivery; Tajikistan's, under the rules of 2009, only
+    // where the way shown runs through a country they don't cover)
+    const trigger = RULES.find((r) => r.id === "O-DIRECT")!.when.trigger!;
+    const goods = (cc: string) => ({ code: "0207141001", agencies: [], rate: 15, fta: { [cc]: { from: "2000-01-01" } } });
+    const facts = (cc: string, from: string, through?: string[]) => ({ origin: cc, originGroup: "other" as const, on: "2026-11-29", from, ...(through ? { through } : {}) });
+    expect(meets(trigger, goods("UZ"), facts("UZ", "UZ"))).toBe(false);
+    expect(meets(trigger, goods("TM"), facts("TM", "TM"))).toBe(false);
+    expect(meets(trigger, goods("TJ"), facts("TJ", "TJ", []))).toBe(false);
+    expect(meets(trigger, goods("TJ"), facts("TJ", "KZ", ["KZ"]))).toBe(false);
+    expect(meets(trigger, goods("TJ"), facts("TJ", "TJ", ["GE"]))).toBe(true);
+    expect(meets(trigger, goods("TJ"), facts("TJ", "TR"))).toBe(true);
+    expect(meets(trigger, goods("VN"), facts("VN", "VN", []))).toBe(true);
+  });
+
+  it("proves direct delivery by the transport document: loaded in the partner's country, not transshipped, the way the post shows (L3-02, A8-08)", () => {
+    // (the transport document is not in: open)
+    const vn = open("VN", "0207141001");
+    invoice(vn, "0207141001", "VN");
+    certificate(vn, "agreement", "VN");
+    expect(direct(vn)?.state).toBe("open");
+    // (loaded at Ho Chi Minh City, no transshipment: shown)
+    bill(vn, loaded("VNSGN", "Ho Chi Minh City"));
+    expect(direct(vn)?.state).toBe("ok");
+    // (transshipped at Rotterdam: the documents of the agreement's art. 4.9 are asked: open, never failed)
+    const rot = open("VN", "0207141001");
+    invoice(rot, "0207141001", "VN");
+    certificate(rot, "agreement", "VN");
+    bill(rot, loaded("VNSGN", "Ho Chi Minh City", { transshipAt: "Rotterdam" }));
+    expect(direct(rot)).toMatchObject({ state: "open", detail: { en: expect.stringContaining("Rotterdam") } });
+    expect(originClaim(st, file(rot))!.state).toBe("warn");
+    // (the documents of direct delivery in: shown whatever the route)
+    FORM.submitDocument(st, imp, rot, item(rot, "OTHER")!.key, pdf(`DIRECT-${n++}`), "link", undefined, { number: "DD-1", date: "2026-11-20" } as unknown as Entered);
+    expect(direct(rot)?.state).toBe("ok");
+    // (a preference: the same, by the Rules of origin)
+    const ir = open("IR", "0201100001");
+    invoice(ir, "0201100001", "IR");
+    bill(ir, loaded("IRBND", "Bandar Abbas", { transshipAt: "Jebel Ali" }));
+    expect(direct(ir)?.state).toBe("open");
+  });
+
+  it("reads the crossing a truck came in at: Iran's goods at Verkhny Lars came through Georgia, by sea to Astrakhan they didn't (A8-08)", () => {
+    const road = COMMANDS.createShipment(st, imp, { mode: "land", country: "IR", post: "verkhny_lars", exporter: "ningbo", currency: "USD", incoterm: "DAP Vladikavkaz",
+      codes: ["0804100000"], share: true, broker: "tpartner", payment: "open" } as never) as string;
+    expect(direct(road)).toMatchObject({ state: "open", detail: { en: expect.stringContaining("Georgia") } });
+    const sea = COMMANDS.createShipment(st, imp, { mode: "sea", country: "IR", post: "astrakhan", exporter: "ningbo", currency: "USD", incoterm: "CIF Astrakhan",
+      codes: ["0804100000"], share: true, broker: "tpartner", payment: "open", billKind: "swb" } as never) as string;
+    COMMANDS.appointBroker(st, imp, "tpartner", true, sea);
+    COMMANDS.acceptShipment(st, broker, sea);
+    bill(sea, loaded("IRBND", "Bandar Abbas"));
+    expect(direct(sea)).toMatchObject({ state: "ok" });
+  });
+
+  it("holds a certificate issued after the goods were shipped only with the mark «ВЫДАН ВПОСЛЕДСТВИИ» (L3-03)", () => {
+    const retro = (retro?: "yes" | "no", date = "2026-11-20") => {
+      const id = open("VN", "0207141001");
+      invoice(id, "0207141001", "VN");
+      bill(id, loaded("VNSGN", "Ho Chi Minh City"));
+      FORM.submitDocument(st, seller, id, item(id, "COO")!.key, pdf(`COO-${id}-${n++}`), "link", undefined, { number: `CO-${n}`, date, form: "agreement", issuedIn: "VN", issuingBody: "Authorised body", ...(retro ? { retro } : {}) } as unknown as Entered);
+      return originClaim(st, file(id))!.proofs.find((p) => p.key === "issued")?.state;
+    };
+    // (goods on board on 1 November)
+    expect(retro()).toBe("open");
+    expect(retro("no")).toBe("fails");
+    expect(retro("yes")).toBe("ok");
+    expect(retro(undefined, "2026-11-01")).toBe("ok");
   });
 });
 
@@ -297,8 +377,9 @@ describe("the claim, proof by proof (each agreement's rules of origin)", () => {
     certificate(id, "agreement", "VN");
     const c = originClaim(st, file(id))!;
     expect(c.deal).toMatchObject({ agreement: "eaeu-vn-fta-2015", certificate: "EAV" });
-    expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "ok"]]);
-    expect(c.state).toBe("pass");
+    expect(c.proofs.map((p) => [p.key, p.state])).toEqual([["listed", "ok"], ["form", "ok"], ["issued", "ok"], ["valid", "ok"], ["direct", "open"]]);
+    // (the transport document not in: how the goods travelled isn't shown yet)
+    expect(c.state).toBe("warn");
     expect(c.stake).toBeGreaterThan(0);
   });
 

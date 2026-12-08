@@ -22,9 +22,8 @@ import { appointBroker, appointBrokerByEmail, createShipment, inviteOrg, signedA
 import { SignDrawer } from "../sign-drawer";
 import { emptyForm, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
 import type { Mode, Org, Payment, Shipment, State } from "@/lib/sila/types";
-import { financeable, throughBanks } from "@/lib/sila/types";
+import { financeable, MAX_OTHER_SUPPLIERS, throughBanks } from "@/lib/sila/types";
 import { autoRoute } from "@/lib/sila/view";
-import { permitsFirst } from "@/lib/sila/process";
 import { partyLabel } from "./release";
 import { HOME } from "@/lib/sila/home";
 import { packingAskedWords } from "@/lib/sila/doc-words";
@@ -311,7 +310,7 @@ function Wizard() {
                     <div className="mt-3"><GoodsPicker id={`goods-search-${k + 2}`} codes={o.codes} onChange={(codes) => setOther(k, { codes })} label={say(o.codes.length ? ow.moreGoods : ow.goods)} /></div>
                   </div>
                 ))}
-                <button onClick={() => set({ others: [...others, { exporter: "", newName: "", newEmail: "", newCountry: "", codes: [] }] })} className={cx(btn.secondary, "px-3 py-1.5")}>{say(ow.add)}</button>
+                {others.length < MAX_OTHER_SUPPLIERS && <button onClick={() => set({ others: [...others, { exporter: "", newName: "", newEmail: "", newCountry: "", codes: [] }] })} className={cx(btn.secondary, "px-3 py-1.5")}>{say(ow.add)}</button>}
               </div>
               <div className="max-w-sm"><label className={label} htmlFor="value">{say(others.length ? WIZARD_UI.approximateValueAllIfYouKnow : WIZARD_UI.approximateValueIfYouKnow)}</label><div className="flex gap-2"><Select value={f.currency} onChange={(e) => set({ currency: e.target.value })} className={cx(field, "w-24")} aria-label={say(WIZARD_UI.currency)}>{currencies().map((c) => <option key={c}>{c}</option>)}</Select><input id="value" value={f.value} onChange={(e) => set({ value: e.target.value })} inputMode="decimal" aria-invalid={valueBad} aria-describedby={valueBad ? "value-bad" : undefined} className={field} /></div>{valueBad && <p id="value-bad" role="alert" className="mt-1 text-[12px] text-bad">{say(wizardWords.valueAboveZero())}</p>}</div>
             </div>
@@ -555,11 +554,7 @@ function Wizard() {
                   {/* paid by a credit: the bank's part comes from the file, through its own link */}
                   {/* a further shipment under a credit already issued: the importer's copy of it goes on the file, with its bank */}
                   {f.payment === "lc" && drawing && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditCopy(drawing.ref, drawing.file))}</li>}
-                  {f.payment === "lc" && !drawing && (() => {
-                    // the permits the goods need before they ship are applied for with the proforma, before the credit
-                    const permits = permitsFirst({ payment: f.payment, checklist }).map((i) => i.label);
-                    return <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditAsked(permits))}</li>;
-                  })()}
+                  {f.payment === "lc" && !drawing && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.creditAsked())}</li>}
                   <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(WIZARD_UI.deadlinesThatCountFromDeparture)}</li>
                 </ul>
               </div>

@@ -213,7 +213,6 @@ export function NameBank({ s, me, open, onClose }: { s: Shipment; me: Me; open: 
         <p className="text-[13px] text-muted">{say(nb.body)}</p>
         {/* financing chosen with the file: the bank named is asked for it at the same time, and decides it first */}
         {financingOf(s) && !financingAnswer(s) && <p className="text-[13px] text-muted">{say(BANK_SPACE_UI.itIsAskedForThe)}</p>}
-        {nb.permitsOut && <p className="text-[13px] text-muted">{say(nb.permitsOut)}</p>}
         <BankChoice id="nb" known={known} me={me} bank={bank} setBank={setBank} name={name} setName={setName} email={email} setEmail={setEmail} />
       </div>
     </Modal>

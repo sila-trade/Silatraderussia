@@ -29,7 +29,7 @@ export { UNNAMED_AGENT } from "./engine";
 
 /** the broker's appointment (the company's own papers are its account's, not a file's) */
 // (the importer's for the declaration: its representative's appointment, and the contract the goods are bought under)
-const PAPERS: DocType[] = ["MANDATE", "CONTRACT", "TAXAPP"];
+const PAPERS: DocType[] = ["MANDATE", "CONTRACT", "TAXAPP", "STATFORM"];
 const TRANSPORT = TRANSPORT_ITEMS;
 const APPROVALS: DocType[] = PERMIT_DOCS;
 /** the payment's own documents: a letter of credit */
@@ -39,7 +39,7 @@ export const isApproval = (t: DocType) => APPROVALS.includes(t);
 /** The agency that grants each approval. */
 export const AGENCY: Partial<Record<DocType, Bi>> = {
   COC: b("an accredited certification body (Rosaccreditation's register)", "аккредитованный орган по сертификации (реестр Росаккредитации)"),
-  TYPE: b("Roskomnadzor", "Роскомнадзор"),
+  TYPE: b("an accredited certification body (type approval) or a testing laboratory (certificate of the construction's safety)", "аккредитованный орган по сертификации (ОТТС) или испытательная лаборатория (СБКТС)"),
   IMPPERMIT: b("Rosselkhoznadzor", "Россельхознадзор"),
   REGCERT: b("Roszdravnadzor", "Росздравнадзор"),
 };
@@ -99,7 +99,7 @@ const ARRIVAL: DocType[] = AGENT_ISSUES;
 /**
  * Where a document falls in the import's order (stepsOf): of two with no due date, the earlier step's comes first. The
  * supplier's proforma comes first, then the permits the goods need before they ship (Rosselkhoznadzor's import permit is applied
- * for with the proforma, and a bank opens a credit against it), then the credit. The broker's appointment is due before
+ * for with the proforma: the importer's order of work, never a bank's rule: UCP 600 Art. 4, 5), then the credit. The broker's appointment is due before
  * the declaration: of two due the same day, it comes last, as in the steps. The bill of exchange is drawn once the goods
  * are shipped, with the transport document, and goes with the documents for collection (URC 522 Art. 2): after the
  * transport document (run C, D347).
@@ -115,12 +115,6 @@ export const stepRank = (i: Pick<ChecklistItem, "type"> & Partial<Pick<Checklist
  * (manual run 6, M84).
  */
 export const byDue = (a: ChecklistItem, b: ChecklistItem) => cmpDate(dueOf(a), dueOf(b)) || stepRank(a) - stepRank(b) || Number(b.type === "INV") - Number(a.type === "INV");
-/**
- * Under a credit or paid in advance, the permits the goods need before they ship: the importer gets them, with the
- * seller's proforma, before it asks its bank for the credit or sends the money.
- */
-export const permitsFirst = (s: Pick<Shipment, "payment" | "checklist">) =>
-  s.payment === "lc" || s.payment === "advance" ? s.checklist.filter((i) => APPROVALS.includes(i.type) && i.due === "before_shipping") : [];
 
 /**
  * The import as a sequence of steps, worked out from the file: the supplier's documents, approvals from Russian
@@ -403,10 +397,14 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; r
     title: b("Arrival and the delivery order", "Прибытие и деливери-ордер"),
     // (by road no delivery order is issued and no shipping agent acts: the truck reaches the border post)
     land: b("Arrival at the border", "Прибытие на границу"),
+    air: b("Arrival by air", "Прибытие самолетом"),
+    rail: b("Arrival at the station of destination", "Прибытие на станцию назначения"),
     detailBy: {
       land: b("The truck reaches the road crossing with its documents. The preliminary information, and the declaration where it was filed, are in before it arrives, so customs and the agencies check the goods there and release them.", "Грузовик прибывает в пункт пропуска с документами. Предварительная информация и декларация поданы до прибытия, поэтому таможня и контролирующие органы проверяют товары на месте и выпускают их."),
-      air: b("When the flight lands, the airline's cargo agent issues the delivery order once its charges are paid and the air waybill is presented.", "Когда рейс приземляется, грузовой агент авиакомпании выдает деливери-ордер после оплаты его сборов и предъявления авианакладной."),
+      air: b("When the flight lands, the goods go to the airport's temporary storage warehouse. The consignee the air waybill names takes them there on paying the charges due, once customs has released them.", "Когда рейс приземляется, товары помещаются на склад временного хранения аэропорта. Получатель, названный в авианакладной, забирает их там после оплаты причитающихся платежей и выпуска товаров таможней."),
+      rail: b("When the wagons reach the station of destination, the railway hands the goods over to the consignee the consignment note names, once the charges are paid and the note is presented.", "Когда вагоны прибывают на станцию назначения, железная дорога выдает груз получателю, названному в накладной, после оплаты провозных платежей и предъявления накладной."),
     },
+    // (the sea's: every other mode has its own above)
     detail: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and the original bill of lading, or the electronic one, is handed over.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и передачи оригинала коносамента или электронного коносамента."),
     swb: b("When the goods arrive, the shipping agent issues the delivery order to the consignee the sea waybill names once its charges are paid: no original to hand over.", "Когда товары прибывают, морской агент выдает деливери-ордер грузополучателю, названному в морской накладной, после оплаты его сборов: передавать оригинал не нужно."),
     ebl: b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and the eBL is surrendered for delivery.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и сдачи электронного коносамента для выдачи груза."),
@@ -423,8 +421,10 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; r
     detailBy: {
       land: b("The carrier or the broker sends the preliminary information on the goods before the truck reaches the border (EAEU Customs Code, Art. 11). The broker prepares the declaration from the checked documents, the authorised signatory approves it, and it is filed in the customs system, before the goods arrive if it will (Art. 114); customs releases them once they have (Art. 119).",
         "Перевозчик или таможенный представитель направляет предварительную информацию о товарах до прибытия грузовика на границу (ТК ЕАЭС, ст. 11). Таможенный представитель готовит декларацию на товары по проверенным документам, уполномоченное лицо ее подписывает, и она подается в таможенную систему, в том числе до прибытия товаров (ст. 114); таможня выпускает товары после их прибытия (ст. 119)."),
-      air: b("The broker prepares the declaration from the checked documents as soon as they are in. The authorised signatory approves it and it is filed in the customs system, before the flight lands if it will (EAEU Customs Code, Art. 114); customs releases the goods once they have arrived (Art. 119). The delivery order the airline's cargo agent issues then collects them.",
-        "Таможенный представитель готовит декларацию на товары по проверенным документам, как только они поступили. Уполномоченное лицо ее подписывает, и она подается в таможенную систему, в том числе до прибытия рейса (ТК ЕАЭС, ст. 114); таможня выпускает товары после их прибытия (ст. 119). Затем товары получают по распоряжению грузового агента авиакомпании."),
+      rail: b("The broker prepares the declaration from the checked documents as soon as they are in. The authorised signatory approves it and it is filed in the customs system, before the train arrives if it will (EAEU Customs Code, Art. 114); customs releases the goods once they have arrived (Art. 119). The railway then hands them to the consignee the consignment note names.",
+        "Таможенный представитель готовит декларацию на товары по проверенным документам, как только они поступили. Уполномоченное лицо ее подписывает, и она подается в таможенную систему, в том числе до прибытия поезда (ТК ЕАЭС, ст. 114); таможня выпускает товары после их прибытия (ст. 119). Затем железная дорога выдает их получателю, названному в накладной."),
+      air: b("The broker prepares the declaration from the checked documents as soon as they are in. The authorised signatory approves it and it is filed in the customs system, before the flight lands if it will (EAEU Customs Code, Art. 114); customs releases the goods once they have arrived (Art. 119). The airport's temporary storage warehouse then hands them to the consignee the air waybill names.",
+        "Таможенный представитель готовит декларацию на товары по проверенным документам, как только они поступили. Уполномоченное лицо ее подписывает, и она подается в таможенную систему, в том числе до прибытия рейса (ТК ЕАЭС, ст. 114); таможня выпускает товары после их прибытия (ст. 119). Затем склад временного хранения аэропорта выдает их получателю, названному в авианакладной."),
     },
     detail: b("The broker prepares the declaration from the checked documents as soon as they are in. The authorised signatory approves it and it is filed in the customs system, before the ship arrives if it will (EAEU Customs Code, Art. 114); customs releases the goods once they have arrived (Art. 119). The delivery order the shipping agent issues then collects them from the terminal.",
       "Таможенный представитель готовит декларацию на товары по проверенным документам, как только они поступили. Уполномоченное лицо ее подписывает, и она подается в таможенную систему, в том числе до прибытия судна (ТК ЕАЭС, ст. 114); таможня выпускает товары после их прибытия (ст. 119). Затем товары забирают с терминала по деливери-ордеру морского агента."),

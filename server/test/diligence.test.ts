@@ -205,19 +205,15 @@ describe("every party that comes into play", () => {
     // the names of the people acting for a company in Russia aren't sent abroad (152-ФЗ ст. 12; QA AR-11)
     expect(c.pep).toMatchObject({ state: "none", note: { en: expect.stringMatching(/^Not checked: the names of people acting for a company in Russia aren't sent to a source abroad/) } });
     expect(asked.some((u) => u.includes("wikidata.test") && /Rodionov|Родионов/.test(decodeURIComponent(u)))).toBe(false);
-    expect(c.registry).toMatchObject({ state: "clear", lei: "5493000SEVSKLAD00141", entity: "ACTIVE", registration: "ISSUED", note: { en: expect.stringMatching(/^LEI 5493000SEVSKLAD00141: SEVERNY SKLAD WAREHOUSING COMPANY LLC, registered at Federal Tax Service \(Ministry of Finance\): Unified State Register of Legal Entities as 1027700289253/) } });
-    // its parent, screened: on the EU and US lists, and in a country under embargo
-    expect(c.ownership).toMatchObject({ state: "found", countries: ["IR"], items: [{ label: "MAHAN AIR (IR)", detail: expect.stringMatching(/^Possible match: .*(EU\.12240\.1|SDN-12927)/) }] });
+    // no source abroad is asked about a Russian party, its name or its number: it is checked at ЕГРЮЛ where Russia's registers are read (В-37, A6-04)
+    expect(c.registry).toMatchObject({ state: "none", note: { en: expect.stringMatching(/^Not read: a Russian party's name and number aren't sent to a register abroad/) } });
+    expect(c.ownership).toMatchObject({ state: "none" });
+    expect(c.domain).toMatchObject({ state: "clear", note: { en: expect.stringMatching(/RDAP is abroad/) } });
+    expect(asked.filter((u) => /wikidata\.test|gleif\.test|rdap\.test/.test(u) && /severny|SEVSKLAD|1027700289253|Rodionov/i.test(decodeURIComponent(u)))).toEqual([]);
     // the news isn't read: the lists, the registers and the domain are what the checks rest on
     expect(c.media).toBeUndefined();
-    expect(c.domain).toMatchObject({ state: "found", ageDays: 40 });
     expect(Object.values(c).every((x) => x.source.en.length > 0)).toBe(true);
-    // the risk, by fixed rules: high, enhanced diligence, each factor said
-    const r = riskOf(o)!;
-    expect(r).toMatchObject({ risk: "high", level: "enhanced" });
-    expect(r.factors.map((f) => `${f.risk}:${f.on}`)).toEqual(["high:ownership", "high:ownership", "medium:domain"]);
-    // Sila's reviewers hear once
-    expect(st.notices.some((n) => n.title.en === "Due diligence found something: Severny Sklad Warehousing Company" && /ownership, e-mail address/i.test(n.body.en))).toBe(true);
+    expect(riskOf(o)).toEqual({ risk: "low", level: "standard", factors: [] });
   });
 
   it("the people acting for a company abroad are looked up among public office holders: a minister today, not the namesakes whose offices ended long ago", async () => {
@@ -238,20 +234,15 @@ describe("every party that comes into play", () => {
   });
 
   it("the reviewer decides each finding, signed and with a reason; the risk follows from what is left", async () => {
-    const id = Object.values((await admin.state()).orgs).find((x) => x.name.en === "Severny Sklad Warehousing Company")!.id;
     expect((await admin.cmd("reviewFinding", [abroad, "pep", false, ""])).statusCode).toBe(409);
     expect((await admin.cmd("reviewFinding", [abroad, "pep", false, "A different Kirill Rodionov: date of birth and passport number don't match the deputy minister's"])).json().changed).toBe(true);
     expect(riskOf((await admin.state()).orgs[abroad])!.factors.map((f) => f.on)).not.toContain("pep");
-    expect((await admin.cmd("reviewFinding", [id, "ownership", false, "GLEIF's parent record for this LEI was corrected; the parent is Severny Sklad Holdings"])).json().changed).toBe(true);
     // nobody but Sila's staff reviews
-    expect((await imp.cmd("reviewFinding", [id, "domain", false, "fine"])).statusCode).toBe(403);
-    let o = (await admin.state()).orgs[id];
-    // the parent's country still counts, and the new domain
-    expect(riskOf(o)?.factors.map((f) => `${f.risk}:${f.on}`)).toEqual(["high:ownership", "medium:domain"]);
+    expect((await imp.cmd("reviewFinding", [abroad, "domain", false, "fine"])).statusCode).toBe(403);
     // checked again (Sila's admin asks): the same findings keep the reviewer's call
     const again = await admin.call("POST", "/api/diligence/run", { org: abroad });
     expect(again.statusCode).toBe(200);
-    o = (await admin.state()).orgs[abroad];
+    const o = (await admin.state()).orgs[abroad];
     expect(o.dd!.checks.find((c) => c.key === "pep")?.review).toMatchObject({ relevant: false, note: expect.stringMatching(/^A different Kirill/) });
     expect((await imp.call("POST", "/api/diligence/run", { org: abroad })).statusCode).toBe(403);
   });
@@ -435,7 +426,7 @@ describe("a company that can't be what it says", () => {
 
   it("an LEI another company holds (a valid one copied from elsewhere): never confirmed, its owners not taken for this company's", async () => {
     const imp = new Browser(); await imp.login("e.sokolova@gorizont-trade.ru");
-    const org = (await imp.cmd("inviteOrg", ["Neva Test Bank", "RU", "trade@nevatestbank.example", "exporter"])).json().result as string;
+    const org = (await imp.cmd("inviteOrg", ["Neva Test Bank", "AE", "trade@nevatestbank.example", "exporter"])).json().result as string;
     // the LEI its papers gave
     await pool.query("update orgs set data = jsonb_set(data, '{ids,lei}', '\"5493001KJTIIGC8Y1R12\"') where id = $1", [org]);
     await diligenceDue(pool, ctx, quiet, heard, 50);

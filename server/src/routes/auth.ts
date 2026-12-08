@@ -271,6 +271,22 @@ export function authRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     return { ok: true };
   });
 
+  /**
+   * The language chosen on a request link (the e-mail's "Read in English · Читать по-русски" line): kept for the address
+   * the link's e-mails go to, so the next ones start in it (В-34). The link is its proof; nothing else is learned.
+   */
+  route("POST", "/api/auth/link-lang", async (req) => {
+    const b = body(z.object({ link: z.string().max(100), lang: z.enum(["en", "ru"]) }), req);
+    await limited(LIMITS.register(ipOf(req)));
+    const request = await liveLink(pool, b.link);
+    if (!request) throw new HttpError(404, "link_not_found");
+    // (the address Sila's e-mails to the company go to: its admin's, else the company's own)
+    const to = request.data.to;
+    const email = (await pool.query<{ email: string | null }>(`select coalesce((select data->>'email' from people where org = $1 and not "left" and (data->>'admin')::boolean is true limit 1), (select data->>'email' from orgs where id = $1)) as email`, [to])).rows[0]?.email;
+    if (email) await pool.query("insert into mail_lang (email, lang) values ($1, $2) on conflict (email) do update set lang = $2, at = now()", [email.trim().toLowerCase(), b.lang]);
+    return { ok: true };
+  });
+
   /** An invitation waiting for the signed-in address, taken without its e-mail: the seat joins the account. */
   route("POST", "/api/auth/invitations/accept", async (req) => {
     const s = await sessionFor(req);

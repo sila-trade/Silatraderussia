@@ -1,6 +1,6 @@
 import type { Entered } from "@core/actions";
 import { DOC, entryKind, packageKindOf, type EntryKind } from "@core/catalog";
-import { readsOf } from "@core/doc-fields";
+import { HELD, HELD_LINE, readsOf } from "@core/doc-fields";
 import type { FileReads } from "@core/form-reading";
 import type { DocType, Line } from "@core/types";
 
@@ -15,7 +15,7 @@ export type Reading = Partial<Record<Scalar, ReadValue>> & { lines?: ReadLine[];
 
 type Scalar = "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container" | "seal"
   | "pol" | "pod" | "consigneeName" | "producerName" | "issuingBody" | "validUntil" | "issuedIn" | "legalised" | "verifyRef" | "produced" | "latestShipment" | "creditBy" | "freeUntil" | "premium" | "marks"
-  | "creditRef" | "calls" | "cover" | "availableWith" | "rules" | "amendment" | "eta" | "bic" | "payBank" | "payBic" | "payAccount" | "effective" | "buyerName"
+  | "creditRef" | "calls" | "cover" | "availableWith" | "availableBy" | "tenorDays" | "tenorFrom" | "transferable" | "rules" | "amendment" | "eta" | "bic" | "payBank" | "payBic" | "payAccount" | "effective" | "buyerName"
   | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "customsOffice" | "originals" | "charterParty" | "inspectedAt" | "form";
 type Spec = { type: "string" | "number" | "boolean"; about: string; format?: string };
 
@@ -62,6 +62,10 @@ const F: Record<Scalar, Spec> = {
   eta: { type: "string", format: "date", about: "the expected date of arrival the transport document states (YYYY-MM-DD), only when it prints one" },
   bic: { type: "string", about: "the bank's BIC (SWIFT code) a banking licence states, as printed" },
   availableWith: { type: "string", about: "the bank the credit is available with, as it names it (\"Any bank\" when it is freely available), without the manner (\"by negotiation\")" },
+  availableBy: { type: "string", about: "on a letter of credit: how it is honoured, as field 41a of an MT700 says it: \"payment\" (BY PAYMENT), \"deferred\" (BY DEF PAYMENT), \"acceptance\" (BY ACCEPTANCE), \"negotiation\" (BY NEGOTIATION) or \"mixed\" (BY MIXED PYMT), only when it states it" },
+  tenorDays: { type: "number", about: "on a letter of credit honoured by deferred payment or acceptance: the days after which it is paid (field 42C, \"90 DAYS AFTER BILL OF LADING DATE\", or field 42P), only when it states them; 0 for at sight" },
+  tenorFrom: { type: "string", about: "on a letter of credit with a term (tenorDays): the day the days run from, as \"bl\" (the transport document's date), \"invoice\" (the invoice's date), \"presentation\" (the presentation of the documents) or \"sight\", only when it states it" },
+  transferable: { type: "boolean", about: "on a letter of credit: true when field 40A says it is transferable" },
   rules: { type: "string", about: "the rules the credit is subject to, as field 40E states them: \"UCP LATEST VERSION\" or \"EUCP LATEST VERSION\"" },
   amendment: { type: "string", about: "on a credit as amended: the amendment's number (MT707 field 26E), only when it prints one" },
   payBank: { type: "string", about: "the seller's bank its bank details name (the beneficiary's bank), as printed" },
@@ -82,7 +86,7 @@ export const SCALARS: Record<EntryKind, Scalar[]> = {
   transport: ["number", "date", "vessel", "voyage", "flight", "plate", "container", "seal", "pol", "pod", "packages", "grossKg", "consigneeName", "issuingBody", "eta"],
   certificate: ["number", "date", "issuingBody", "validUntil", "verifyRef", "produced"],
   paper: ["number", "date", "issuingBody", "validUntil", "bic"],
-  credit: ["number", "date", "issuingBody", "currency", "total", "latestShipment", "validUntil", "calls", "cover", "availableWith", "rules", "amendment", "presentationDays", "tolerance", "partials", "consigneeAsked"],
+  credit: ["number", "date", "issuingBody", "currency", "total", "latestShipment", "validUntil", "calls", "cover", "availableWith", "availableBy", "tenorDays", "tenorFrom", "transferable", "rules", "amendment", "presentationDays", "tolerance", "partials", "consigneeAsked"],
   charges: ["number", "date", "issuingBody", "currency", "total", "premium"],
 };
 /**
@@ -170,7 +174,11 @@ function same(k: string, a: unknown, b: unknown): boolean {
  * holds against what the sender stated (web/src/lib/sila/form-reading.ts readOtherwise; QA RD-02). */
 export function sureReads(r: Reading, checkBelow: number): FileReads {
   const out: Record<string, unknown> = {};
-  for (const k of ["consigneeName", "number", "packages", "grossKg", "plate", "container"] as const) { const v = r[k]; if (v && v.value !== "" && v.confidence >= checkBelow) out[k] = v.value; }
+  const sure = (v?: ReadValue) => (v && v.value !== "" && v.confidence >= checkBelow ? v.value : undefined);
+  for (const [k, how] of Object.entries(HELD)) { const v = sure((r as Record<string, ReadValue | undefined>)[k]); if (v !== undefined) out[k] = how === "amount" ? Number(v) : String(v); }
+  // (a goods line by its place, only the fields it read sure)
+  const lines = (r.lines ?? []).map((l) => Object.fromEntries(Object.entries(HELD_LINE).flatMap(([k, how]) => { const v = sure(l[k as keyof typeof l] as ReadValue | undefined); return v === undefined ? [] : [[k, how === "amount" ? Number(v) : String(v)]]; })));
+  if (lines.some((l) => Object.keys(l).length)) out.lines = lines;
   return out as FileReads;
 }
 

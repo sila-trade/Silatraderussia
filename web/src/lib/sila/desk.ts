@@ -125,12 +125,6 @@ export const DESK: Record<string, Desk> = {
 /** Each desk's plan rules, in the order applied (what a screen lists under "All the rules"). */
 export const PLAN_RULES: Record<string, PlanRule[]> = Object.fromEntries(Object.entries(DESK).map(([id, d]) => [id, d.plan.map((x) => x.rule)]));
 
-/**
- * The posts live animals may enter at: goods under veterinary control come in only through posts equipped for it
- * (Решение КТС № 317, the Regulation on veterinary control), and every post Sila knows is one where Россельхознадзор
- * controls them. A post added without it stops a file of live animals on the trader's side.
- */
-export const VET_POSTS = ["spb", "novorossiysk", "vladivostok", "airport", "pogranichny", "verkhny_lars", "kani_kurgan"];
 /** Semen, embryos and hatching eggs: sampled on every consignment. */
 export const GERMPLASM = ["040711", "040719", "051110", "051199"];
 /** Medical devices, supplies and consumables (ФЗ № 323-ФЗ, ст. 38). */

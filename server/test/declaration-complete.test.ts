@@ -3,7 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
 import { setRates, setRatesByDay } from "@core/tariff";
-import { box31, box44, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
+import { box31, box44, DOC_KIND_CODE, declarationGaps, declItems, gapsSaid, sheetRows, tnvedHint } from "@core/filing";
 import { wcoDataset } from "@core/wco";
 import { docFields } from "@core/doc-fields";
 import { POSTS } from "@core/catalog";
@@ -20,6 +20,7 @@ import { filingPdf } from "../src/pdf/filing";
 import { pdfText } from "../src/reader/text";
 import fs from "node:fs";
 import path from "node:path";
+const law = (n: string) => Object.fromEntries((JSON.parse(fs.readFileSync(path.join(__dirname, `../../web/public/law/${n}.json`), "utf8")).provisions as { id: string; text: { ru: string } }[]).map((x) => [x.id, x.text.ru]));
 
 // A declaration is signed only once it states what customs requires of every item and of the file (the EAEU Common
 // Customs Law's declaration, Art. 59, and Russia's declaration form): code, description, origin, quantity, value,
@@ -108,7 +109,12 @@ describe("signing waits for a declaration that states what customs requires", ()
       file(ID).declaration = { ...was, state: "filed", tempNo: "TEST-1", filedAt: "2026-09-15T09:00:00.000Z" };
       expect(customsValue(st, file(ID)).rub).toBeCloseTo((latest * 70) / 80, 2);
       expect(row()).toMatch(/1 USD = 70 RUB \(Банк России, 15 сент\. 2026 г\.\)$/);
+      // (the bank's table of the 15th stands on the days after it, until the next: the day after it is no estimate)
       file(ID).declaration = { ...was, state: "filed", tempNo: "TEST-1", filedAt: "2026-09-16T09:00:00.000Z" };
+      expect(customsValue(st, file(ID)).rub).toBeCloseTo((latest * 70) / 80, 2);
+      expect(row()).toMatch(/1 USD = 70 RUB \(Банк России, 15 сент\. 2026 г\.\)$/);
+      // (a day no table held stands for: more than the longest the bank's table stands, the New Year's holidays)
+      file(ID).declaration = { ...was, state: "filed", tempNo: "TEST-1", filedAt: "2026-09-30T09:00:00.000Z" };
       expect(customsValue(st, file(ID)).rub).toBeCloseTo(latest, 2);
       expect(row()).toMatch(/ — оценка: таможня пересчитает по курсу на день регистрации ДТ$/);
     } finally { file(ID).declaration = was; }
@@ -163,7 +169,7 @@ describe("signing waits for a declaration that states what customs requires", ()
     expect(text).toContain("Декларация таможенной стоимости (ДТС-1)");
     // (and the items' own boxes: DT-06)
     expect(text).toContain("Графы товаров");
-    expect(text).toContain("О/О/О/О");
+    expect(text).toContain("ОООО-ОО");
     for (const x of items) expect(text).toContain(fmtNum(x.box25.rub, "ru").replace(/\s/g, " "));
     // (goods with no sale aren't valued by the first method: no ДТС-1)
     file(ID).payment = "ncv";
@@ -245,24 +251,47 @@ describe("box 31", () => {
   });
 });
 
+describe("the declaration's items (В-18) and the description in box 31 (В-19)", () => {
+  it("tells apart by model the items of a code of the Instruction's Appendix 1, and not those of any other code", () => {
+    const line = (hs: string, model: string) => ({ desc: { en: "Goods" }, hs, model, qty: 1, unit: "pcs", unitPrice: 1, value: 1, origin: "CN", packages: 1, netKg: 1, grossKg: 1 });
+    const s = file(ID);
+    // (water heaters, 8516 10 110 0, are on the list: two models are two items; shoes are not: one item)
+    expect(declItems(st, s, [line("8516101100", "A-1"), line("8516101100", "B-2"), line("8516101100", "a-1")] as never).map((x) => x.lines)).toEqual([[0, 2], [1]]);
+    expect(declItems(st, s, [line("6403999800", "A-1"), line("6403999800", "B-2")] as never)).toHaveLength(1);
+  });
+
+  it("flags to the broker an item whose description has no Russian words, and holds nothing", () => {
+    const id = ID, s = file(id);
+    const blockers = () => approveBlockers(st, { ...s, declaration: { ...s.declaration, state: "draft" as const } }, actor(s.broker!)).filter((b) => b.code === "description_ru");
+    for (const d of Object.values(st.docs)) if (d.shipment === id) for (const l of d.lines ?? []) l.desc = { en: "Basmati rice 1121" };
+    expect(blockers().map((b) => b.flag)).toEqual([true]);
+    for (const d of Object.values(st.docs)) if (d.shipment === id) for (const l of d.lines ?? []) l.desc = { en: "Basmati rice 1121", ru: "Рис басмати 1121" };
+    expect(blockers()).toEqual([]);
+  });
+});
+
 describe("box 44", () => {
   it("lists every document the declaration is made from, by its code in the classifier Sila's library holds, number and date (DOP-01, DT-08)", () => {
     const lines = (id: string) => box44(st, file(id)).map((x) => `${x.doc.type}: ${x.line.ru}`);
     // (the invoice and the transport document on lines of their own, with their codes)
-    expect(lines(ID)).toEqual(expect.arrayContaining(["INV: 04021 MSE/EX/26/0457 ОТ 25.09.2026", "CONTRACT: 03011 DA-MUM/26-0398 ОТ 25.09.2026", "AWB: 02017 229-41877301 ОТ 28.09.2026"]));
+    expect(lines(ID)).toEqual(expect.arrayContaining(["INV: 04021/1 MSE/EX/26/0457 ОТ 25.09.2026", "CONTRACT: 03011/1 DA-MUM/26-0398 ОТ 25.09.2026", "AWB: 02017/1 229-41877301 ОТ 28.09.2026"]));
     // (the contract's unique number, the bank's, entered on its form, goes with it: QA WL-11, LB-03)
     expect(docFields("CONTRACT").map((r) => r.key)).toEqual(expect.arrayContaining(["currency", "incoterm", "total", "validUntil", "unk"]));
     const contract = box44(st, file(ID)).find((x) => x.doc.type === "CONTRACT")!.doc;
     contract.unk = "26010001/1481/0000/2/1";
-    expect(lines(ID)).toContain("CONTRACT: 03011 DA-MUM/26-0398 ОТ 25.09.2026 · УНК 26010001/1481/0000/2/1");
+    expect(lines(ID)).toContain("CONTRACT: 03011/1 DA-MUM/26-0398 ОТ 25.09.2026 · УНК 26010001/1481/0000/2/1");
     // (the declaration of conformity by Решение Коллегии № 90's code; a kind the library's classifier holds no code for,
     // the phytosanitary certificate here, is listed all the same, said without one: never dropped)
-    expect(lines("SF-26-0389")).toEqual(expect.arrayContaining(["DOCONF: 01402 ЕАЭС N RU Д-TR.РА01.В.58945/26 ОТ 29.09.2026", expect.stringMatching(/^PHYTO: .* · код вида документа: в справочнике Sila пока нет$/), "CMR: 02015 TR-CMR-0098231 ОТ 30.09.2026"]));
+    expect(lines("SF-26-0389")).toEqual(expect.arrayContaining(["DOCONF: 01402/1 ЕАЭС N RU Д-TR.РА01.В.58945/26 ОТ 29.09.2026", expect.stringMatching(/^PHYTO: 01207\/1 /), "CMR: 02015/1 TR-CMR-0098231 ОТ 30.09.2026"]));
     // the declaration data take the same documents and codes, the permits among them
     const extra = wcoDataset(st, file("SF-26-0389")).Declaration.AdditionalDocument;
     expect(extra.map((d) => [d.ID, d.TypeCode])).toEqual(expect.arrayContaining([["TGS-26-11402", "04021"], ["ЕАЭС N RU Д-TR.РА01.В.58945/26", "01402"]]));
-    // (the presentation sign after the code, once its source is in: a fixture sign here, the real one needs the Порядок's current text)
-    expect(box44(st, file(ID), () => "1")[0].line.ru).toBe("04021/1 MSE/EX/26/0457 ОТ 25.09.2026");
+    // (the sign of presentation after the code: «1», the document held and accepted on the file, L6-02)
+    expect(box44(st, file(ID))[0].line.ru).toBe("04021/1 MSE/EX/26/0457 ОТ 25.09.2026");
+    expect(box44(st, file(ID), () => "3")[0].line.ru).toBe("04021/3 MSE/EX/26/0457 ОТ 25.09.2026");
+    // (each code box 44 gives a kind is in the classifier the library holds: its first text or an act that amends it; L6-01)
+    const classifier = [law("cu-378-2010"), ...["254-8514", "251-9537", "253-3432", "305-2297", "379-5959"].map((n) => law(`amendments/documents-${n}`))].flatMap((p) => Object.values(p)).join(" ");
+    for (const [type, code] of Object.entries({ ...DOC_KIND_CODE, COO: "06018" })) expect(classifier, `${type} ${code}`).toContain(code);
     // (the data are a placeholder, for reference: never said to be what a customs system takes in, DT-03)
     expect(wcoDataset(st, file(ID)).notice).toMatch(/^Reference data only: not the FCS electronic declaration format/);
   });
@@ -303,7 +332,7 @@ describe("the transport document only a check sent back (WL-09, LB-11)", () => {
     expect(seesDoc(st, file(id), "fts", bl)).toBe(false);
     const after = transport(id);
     expect(after).toMatchObject({ "Тип декларации (гр. 1)": "ИМ 40 · Выпуск для внутреннего потребления", "Судно · рейс": "COSCO TAURUS · 045W", "Транспортный документ (морской транспорт)": "COSU6345678901", "Порт погрузки": "Ningbo (CNNGB)", "Контейнеры (гр. 31)": "CSNU1234567", "Контейнер (гр. 19)": "1 · в контейнере", "Страна назначения (гр. 17)": "Россия · RU" });
-    expect(Object.values(after)).toContain("02011 COSU6345678901 ОТ 28.09.2026");
+    expect(Object.values(after)).toContain("02011/1 COSU6345678901 ОТ 28.09.2026");
     // the shortfall still only flags: the broker may approve over it
     const left = approveBlockers(st, file(id), actor("tpartner")).filter((b) => b.on === item(id, "BL").key);
     expect(left.map((b) => [b.code, b.flag])).toEqual([["flagged", true]]);
@@ -358,11 +387,21 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     // the post that registers the declaration, and the goods' own in box 30 (RF-04): a post with an electronic declaration
     // centre of its own registers there (a fixture centre: the FTS's assignments aren't in the library yet)
     expect(rows()["Таможенный пост"]).toBe("Новороссийский таможенный пост (центр электронного декларирования) · 10323020");
-    expect(rows()["Местонахождение товаров (гр. 30)"]).toBe(rows()["Таможенный пост"]);
+    // (box 30 is where the goods are, never the centre: at the port, the post of actual control the warehouse is in the
+    // region of, and the warehouse's register document, which the DO-1 report gives; В-20)
+    expect(rows()["Местонахождение товаров (гр. 30)"]).not.toContain("10323020");
+    expect(rows()["Местонахождение товаров (гр. 30)"]).toContain("Не внесен пост фактического контроля");
+    // (box 29, the office the goods arrived at on the Union's territory: the port's post of actual control, once recorded; A8-02)
+    expect(rows()["Орган въезда (гр. 29)"]).toContain("Не внесен таможенный орган");
+    st.docs["do1-t"] = { id: "do1-t", type: "DO1", number: "ДО1-1", shipment: id, issuer: file(id).importer, submittedBy: file(id).importer, person: "p-sokolova", at: "2026-09-25T00:00:00.000Z", version: 1, fingerprint: "x", source: "link",
+      storedOn: "2026-09-25", warehouse: "ООО «Терминал»", svhNo: "10317/200818/10025/7", controlPost: "10317100" } as never;
+    file(id).docs.push("do1-t");
+    expect(rows()["Орган въезда (гр. 29)"]).toBe("Новороссийский центральный таможенный пост · 10317100");
+    expect(rows()["Местонахождение товаров (гр. 30)"]).toBe("Новороссийский центральный таможенный пост · 10317100 · документ о включении в реестр 10317/200818/10025/7 · ООО «Терминал»");
     POSTS.novorossiysk.registers = { customs: { en: "Fixture centre", ru: "Тестовый ЦЭД (фикстура)" }, code: "00000000" };
     try {
       expect(rows()["Таможенный пост"]).toBe("Тестовый ЦЭД (фикстура) · 00000000");
-      expect(rows()["Местонахождение товаров (гр. 30)"]).toBe("Новороссийский таможенный пост (центр электронного декларирования) · 10323020");
+      expect(rows()["Местонахождение товаров (гр. 30)"]).toMatch(/^Новороссийский центральный таможенный пост · 10317100/);
       expect(wcoDataset(st, file(id)).Declaration.DeclarationOffice.ID).toBe("00000000");
     } finally { delete POSTS.novorossiysk.registers; }
   });

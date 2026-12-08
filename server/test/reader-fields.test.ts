@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import type { Entered } from "@core/actions";
 import { DOC, entryKind, issuesOriginals } from "@core/catalog";
-import { docFields, readsOf, shownRows, stillNeeded, STATES_AMOUNT, valueAt, type FieldCtx, type Row } from "@core/doc-fields";
+import { docFields, HELD, readsOf, shownRows, stillNeeded, STATES_AMOUNT, valueAt, type FieldCtx, type Row } from "@core/doc-fields";
 import { entryMissing, entryProblem } from "@core/entry-rules";
 import type { DocType, Payment, Shipment } from "@core/types";
 import { SCALARS, scalarsOf } from "../src/reader/fields";
@@ -79,7 +79,9 @@ describe("each document type's one table", () => {
       // (a file of medicines: the invoice names their maker, 61-FZ; 3004 10 000 1 is on the Ministry of Health's list)
       // (and by rail in transit to a station inland: the transit declaration's number, DT-12)
       const files = (["sea", "air", "land"] as const).flatMap((mode) => PAYMENTS.map((payment) => ({ mode, payment, bulk: true, incoterm: "DAP Moscow", checklist: [], lines: [{ hs: "3004100001" }] } as unknown as Shipment)))
-        .concat([{ mode: "rail", post: "moscow_rail", transit: true, incoterm: "DAP Moscow", checklist: [], lines: [] } as unknown as Shipment]);
+        .concat([{ mode: "rail", post: "moscow_rail", transit: true, incoterm: "DAP Moscow", checklist: [], lines: [] } as unknown as Shipment,
+          // (and a port whose region has posts of actual control: the warehouse report's post, В-20)
+          { mode: "sea", post: "spb", incoterm: "CIF Saint Petersburg", checklist: [], lines: [] } as unknown as Shipment]);
       const values: Entered[] = [{}, complete(t), { ...complete(t), basis: "lab" } as Entered, { ...complete(t), amendment: "1" }];
       const st = { orgs: {}, docs: {} };
       const shown = files.some((s) => values.some((value) => shows({ type: t, value, s, st, payment: s.payment }, r)));
@@ -107,6 +109,10 @@ describe("each document type's one table", () => {
   // same ones (submit.tsx, actions.ts read issuesOriginals). Before 18 November the reader read them on the paper and
   // house bills, the sending step asked them on the paper bill alone, and the action kept them on the paper and
   // multimodal bills
+  it("every field the checks hold a file's reading against (HELD) is a row some type's table reads, from the reader's own fields", () => {
+    for (const k of Object.keys(HELD)) expect(TYPES.some((t) => readsOf(t).includes(k)), k).toBe(true);
+  });
+
   it("a bill's originals are read on exactly the bills issued in originals", () => {
     for (const t of TYPES) expect(readsOf(t).includes("originals"), t).toBe(issuesOriginals(t));
     expect(TYPES.filter((t) => issuesOriginals(t))).toEqual(expect.arrayContaining(["BL", "FBL"]));

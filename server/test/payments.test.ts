@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { customsFee, exciseLine, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeBy, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
+import { setupFee, vatInFee, customsFee, exciseLine, exciseOn, importVat, IMPORT_VAT_RATE, recyclingFeeBy, REDUCED_VAT_RATE, vatRateOn } from "@core/payments";
 import { EXCISE_KINDS } from "@core/regulation/excise";
 
 // The customs payments besides the duty: import VAT at 22 % (НК РФ ст. 164 п. 3, 425-ФЗ) on the value with the duty, and
@@ -111,4 +111,12 @@ describe("excise and the recycling fee, said where the goods carry them (НК Р
     for (const hs of ["8701219090", "8716393009", "8704100000"]) expect(recyclingFeeBy([hs]), hs).toEqual(["ru-pp-1291-2013", "ru-pp-81-2016"]);
     expect(recyclingFeeBy(["9403301100"])).toEqual([]);
   });
+});
+
+describe("Sila's fee for opening a shipment file, by the goods' approximate value in roubles (decision В-41)", () => {
+  it("at each band of the customs fee's scale, the edge in the lower band, and the cap above 10 million", () => {
+    expect([1, 200_000, 200_000.01, 450_000, 450_000.01, 1_200_000, 1_200_000.01, 2_700_000, 2_700_000.01, 4_200_000, 4_200_000.01, 5_500_000, 5_500_000.01, 10_000_000, 10_000_000.01, 900_000_000].map(setupFee))
+      .toEqual([1_000, 1_000, 1_500, 1_500, 2_500, 2_500, 4_000, 4_000, 6_000, 6_000, 8_000, 8_000, 10_000, 10_000, 15_000, 15_000]);
+  });
+  it("holds 22 / 122 of it as VAT", () => { expect(vatInFee(2_500)).toBe(450.82); });
 });

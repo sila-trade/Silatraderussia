@@ -88,7 +88,7 @@ export default function Organisations() {
       <div className="mb-4 space-y-3">
         <div className="relative max-w-xl">
           <Search className="pointer-events-none absolute inset-y-0 start-3.5 my-auto size-4 text-faint" />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={say(AD_ORGANISATIONS_UI.searchByNameEMail)}
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder={say(AD_ORGANISATIONS_UI.searchByNameEMail)} aria-label={say(AD_ORGANISATIONS_UI.searchByNameEMail)}
             className="w-full rounded-xl border border-line bg-surface py-2.5 pe-3 ps-10 text-[13px] outline-none placeholder:text-faint focus:border-sea-400" />
         </div>
         <Tabs value={tab} onChange={setTab} items={[

@@ -7,6 +7,9 @@ import { callsIn } from "../src/reader/fields";
 import { arabicText, garbled, linesOf, pdfText, readingOrder, Unfinished, type TextLine, type Word } from "../src/reader/text";
 import { Unreadable } from "../src/reader/claude";
 import { mended, ocrText } from "../src/reader/ocr";
+import { sniff } from "../src/lib/sniff";
+import { XLSX_MIME } from "../src/lib/xlsx";
+import { workbook } from "./xlsx-fixture";
 
 // Sila's own reader, by fixed rules on a PDF's own text: the values printed beside or under their labels, the goods
 // table under its headings, and the values with their own checks (a container's check digit, an air waybill's, dates,
@@ -314,6 +317,17 @@ describe("a document's fields and goods, read where they are printed", () => {
     expect(r.number?.confidence).toBe(1);
   });
 
+  it("how a credit is honoured, its term and that it is transferable (fields 41a, 42P, 42C, 40A; UCP 600 Art. 6 b, 38; В-26)", async () => {
+    const read = async (rows: string[][]) => (await readWithRules("LC", await pdf([{ x: 48, y: 50, s: "Issue of a documentary credit", size: 13 },
+      ...rows.flatMap(([t, v]) => (t ? [t, v] : [v])).map((s, i) => ({ x: 48, y: 80 + i * 13, s, size: 9 }))]))).reading;
+    const base = [[":27: Sequence of Total", "1/1"], [":20: Documentary Credit Number", "STB-ILC-26-9"], [":31C: Date of Issue", "261107"], [":32B: Currency Code, Amount", "EUR42000,00"]];
+    const r = await read([...base, [":40A: Form of Documentary Credit", "IRREVOCABLE TRANSFERABLE"], [":41A: Available With ... By ...", "SBERRUMM"], ["", "BY DEF PAYMENT"], [":42P: Deferred Payment Details", "90 DAYS AFTER B/L DATE"]]);
+    expect(r).toMatchObject({ availableBy: { value: "deferred" }, tenorDays: { value: 90 }, tenorFrom: { value: "bl" }, transferable: { value: true } });
+    const d = await read([...base, [":40A: Form of Documentary Credit", "IRREVOCABLE"], [":41D: Available With ... By ...", "ANY BANK"], ["", "BY ACCEPTANCE"], [":42C: Drafts at ...", "60 DAYS AFTER INVOICE DATE"]]);
+    expect(d).toMatchObject({ availableBy: { value: "acceptance" }, tenorDays: { value: 60 }, tenorFrom: { value: "invoice" } });
+    expect(d.transferable).toBeUndefined();
+  });
+
   it("a credit's copy printed as SWIFT prints it, each tag with its field's name and the value under it (W4)", async () => {
     // (on Test, SF-26-01161: the issuing bank's MT700 copy read "..." for the bank it is available with, and neither the
     // partial shipments, the tolerance nor the days to present in, each field's name taken for its value)
@@ -327,7 +341,7 @@ describe("a document's fields and goods, read where they are printed", () => {
     const bytes = await pdf([{ x: 48, y: 50, s: "Issue of a documentary credit", size: 13 }, ...lines.map((s, i) => ({ x: 48, y: 80 + i * 13, s, size: 9 }))]);
     const { reading: r } = await readWithRules("LC", bytes);
     expect(r).toMatchObject({ number: { value: "STB-ILC-26-1161" }, latestShipment: { value: "2026-12-10" }, validUntil: { value: "2026-12-31" }, total: { value: 42000 },
-      availableWith: { value: "Any bank" }, partials: { value: "not allowed" }, tolerance: { value: 5 }, presentationDays: { value: 21 }, consigneeAsked: { value: "order_issuing_bank" } });
+      availableWith: { value: "Any bank" }, partials: { value: "not allowed" }, tolerance: { value: 5 }, presentationDays: { value: 21 }, consigneeAsked: { value: "order_issuing_bank" }, availableBy: { value: "negotiation" } });
     // (B6, 8 Nov: an eBL to the shipper's order, endorsed to the bank, and a plain "to order" bill, are the shipper's order)
     for (const [clause, want] of [["+ELECTRONIC BILL OF LADING MADE OUT TO THE ORDER OF THE SHIPPER AND ENDORSED TO SILA TEST BANK", "order_shipper"],
       ["+FULL SET 3/3 CLEAN ON BOARD OCEAN BILLS OF LADING MADE OUT TO ORDER AND BLANK ENDORSED, MARKED FREIGHT PREPAID", "order_shipper"],
@@ -1778,5 +1792,56 @@ describe("a file longer than Sila reads", () => {
     expect(await splitOf(bytes)).toEqual([{ from: 1, to: 3, type: "INV" }, { from: 4, to: 12, type: "PL" }, { from: 13, to: 15, type: "COO" }]);
     // (a PDF with one title holds one document: nothing to propose)
     expect(await splitOf(Buffer.from(await (async () => { const o = await PDFDocument.create(), g = await o.embedFont(StandardFonts.Helvetica); for (let i = 0; i < 3; i++) o.addPage([595, 842]).drawText("Commercial invoice", { x: 50, y: 780, size: 18, font: g }); return o.save(); })()))).toBeUndefined();
+  });
+});
+
+// В-43: brokers' invoices and packing lists mostly come as Excel workbooks. Sila reads the cells as it reads a PDF's text:
+// the number as the cell holds it, a date from its serial, a weight with its places as the cell holds them.
+describe("an Excel workbook", () => {
+  const serial = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) / 86_400_000 + 25_569;
+  it("is read from its cells: labels, a date from its serial, figures as held (1.234 is one and a bit), the goods under their headings", async () => {
+    const book = workbook([
+      ["Упаковочный лист"], [],
+      ["Номер упаковочного листа", "PL-26-0217", undefined, "Дата", { date: serial(2026, 11, 12) }], [],
+      ["Наименование товара", "Код ТН ВЭД", "Мест", "Нетто, кг", "Брутто, кг"],
+      ["Сыр полутвердый", "0406908800", 12, 1.234, 1.5],
+      ["Итого", undefined, 12, 1.234, 1.5],
+    ], { widths: [28, 14, 8, 12, 12] });
+    expect(sniff(book)).toBe(XLSX_MIME);
+    const { reading } = await readWithRules("PL", book);
+    expect(reading.number?.value).toBe("PL-26-0217");
+    expect(reading.date?.value).toBe("2026-11-12");
+    expect(reading.lines?.[0]).toMatchObject({ hs: { value: "0406908800" }, packages: { value: 12 }, netKg: { value: 1.234 }, grossKg: { value: 1.5 } });
+    // the same sheet as the second file: the readings are as sure as a PDF's own text
+    expect(Math.min(reading.number!.confidence, reading.date!.confidence, reading.lines![0].netKg!.confidence)).toBeGreaterThanOrEqual(0.85);
+    // and its title, for the sender's form to say when it names another document
+    expect(await titleIn(book)).toBe("PL");
+  });
+
+  it("a number is the cell's own, whatever the sheet's words write their decimals with: three places on a Russian or an English sheet are places, not thousands", async () => {
+    for (const [title, head, goods] of [["Упаковочный лист", ["Наименование товара", "Мест", "Нетто, кг", "Брутто, кг"], "Сыр"], ["Packing list", ["Description", "Packages", "Net kg", "Gross kg"], "Cheese"]] as const) {
+      const { reading } = await readWithRules("PL", workbook([[title], [], [...head], [goods, 12, 162.845, 177.125]], { widths: [28, 8, 12, 12] }));
+      expect(reading.lines?.[0], title).toMatchObject({ packages: { value: 12 }, netKg: { value: 162.845 }, grossKg: { value: 177.125 } });
+    }
+  });
+
+  it("an exporter's invoice made in Excel gives its number, total, weights, packages and goods (A7-05, as a workbook)", async () => {
+    const book = workbook([
+      ["COMMERCIAL INVOICE"], ["NO: EXP2026000000042"], ["DATE: 31.07.2026"], [],
+      ["No", "ARTICLE", "PRODUCT", "QUANTITY", "UNIT PRICE", "TOTAL PRICE"],
+      [undefined, "100000000001"], [1, undefined, "Water heater COMFORT 100", 10, 1000, 10000],
+      [undefined, "100000000002"], [2, undefined, "Water heater SMART 200", 5, 2000, 10000],
+      [undefined, undefined, undefined, undefined, "GENERAL TOTAL :", 20000], [],
+      ["TOTAL NET WEIGHT, KGS :", 150.5], ["TOTAL GROSS WEIGHT, KGS :", 170], ["TOTAL PACKAGES, PCS :", 15], ["Delivery terms : FCA - ISTANBUL"],
+    ], { widths: [26, 16, 28, 12, 14, 14] });
+    const { reading } = await readWithRules("INV", book);
+    expect([reading.number?.value, reading.total?.value, reading.netKg?.value, reading.grossKg?.value, reading.packages?.value]).toEqual(["EXP2026000000042", 20000, 150.5, 170, 15]);
+    expect(reading.lines?.map((l) => [l.desc?.value, l.qty?.value, l.value?.value])).toEqual([["Water heater COMFORT 100", 10, 10000], ["Water heater SMART 200", 5, 10000]]);
+  });
+
+  it("an empty workbook is unreadable, not read as nothing", async () => {
+    await expect(readWithRules("INV", workbook([[], []]))).rejects.toBeInstanceOf(Unreadable);
+    // (nor does a sheet that inflates past what any sheet holds, 40 MB of nothing, take the server's memory: it is read as nothing)
+    await expect(readWithRules("INV", workbook([["Invoice no.", "X-1"]], { bomb: true }))).rejects.toBeInstanceOf(Unreadable);
   });
 });

@@ -51,8 +51,9 @@ export type Env = {
    */
   agencies?: boolean;
   /**
-   * What follows the filing (ending.ts): each body's decision, customs' release, the port, the holds after release. Off
-   * in the MVP: Sila can't know them, so the file's part ends with the declaration filed in the customs system.
+   * What follows the filing (ending.ts): each body's decision, customs' release, the port, the holds after release. On
+   * (the owner, 8 December): records by choice of what the customs system shows, never steps, reminders or terms; the
+   * file closes when the goods are released. `false` turns them off.
    */
   afterFiling?: boolean;
   /**
@@ -60,6 +61,11 @@ export type Env = {
    * under Help. Off until the owner decides to deploy it (27 October); built and tested meanwhile.
    */
   help?: boolean;
+  /**
+   * Sila charges the importer once, when it opens a shipment file (decision В-41, payments.ts setupFee). Off in the
+   * sandbox, the demo and the tests; on in production only by the owner's word (server config BILLING).
+   */
+  billing?: boolean;
 };
 
 /**
@@ -90,8 +96,9 @@ export const inSandbox = () => !!env.sandbox;
 export const eblOn = () => env.ebl !== false;
 export const agenciesAct = () => !!env.agenciesAct;
 export const agenciesOn = () => !!env.agencies;
-export const afterFilingOn = () => !!env.afterFiling;
+export const afterFilingOn = () => env.afterFiling !== false;
 export const helpOn = () => !!env.help;
+export const billingOn = () => !!env.billing;
 export function resetEnv() { env = DEFAULTS; }
 /** Run with some settings changed, then put them back (the demo's scenario is built with the demo's own). */
 export function withEnv<T>(e: Partial<Env>, fn: () => T): T {

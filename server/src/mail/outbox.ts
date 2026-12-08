@@ -4,7 +4,7 @@ import nodemailer from "nodemailer";
 import type { Doc, Mail, Org, Person, Shipment } from "@core/types";
 import { worksWithoutAccount } from "@core/policy";
 import { reservedEmail } from "@core/banks";
-import { langOfCountry } from "@core/countries";
+import { mailLang } from "@core/countries";
 import { LEADS, mailKind } from "@core/mail";
 import type { Bi } from "../../../web/src/lib/i18n";
 import { ruOf, ruN } from "../../../web/src/lib/i18n";
@@ -13,6 +13,7 @@ import { gmailLink, gmailSender, type Out as GmailOut } from "./gmail";
 import { Later, laterUntil, MaybeSent, sendOnce } from "./once";
 import { fileFacts, fileTopic, TEMPLATES, workflowMail, type Rendered, type Template } from "./templates";
 import { openRow } from "../core/sealed";
+import { noteMail } from "./burst";
 import { rowDocId } from "@core/rows";
 
 // The outbox: every e-mail is a row written in the same transaction as the change that caused it, then sent here,
@@ -119,7 +120,9 @@ async function renderMails(pool: Pool | PoolClient, c: Config, ms: Mail[]): Prom
     // the person it is for, and the language they use Sila in; a party without an account by its company
     const person = m.person ? (await pool.query<{ data: Person; lang: string | null }>("select p.data, u.lang from people p left join users u on u.id = p.user_id where p.id = $1", [m.person])).rows[0] : undefined;
     const ship = m.shipment ? (await pool.query<{ data: Shipment }>("select data from shipments where id = $1", [m.shipment])).rows[0]?.data : undefined;
-    const lang: "en" | "ru" = person?.lang === "en" || person?.lang === "ru" ? person.lang : langOfCountry(org?.country);
+    // (the language its person chose, else the one chosen for the address from a link's top line, else its country's)
+    const chosen = person?.lang ?? (await pool.query<{ lang: string }>("select lang from mail_lang where email = $1", [m.email.trim().toLowerCase()])).rows[0]?.lang;
+    const lang = mailLang(org?.country, chosen);
     const url = m.token ? `${c.PUBLIC_URL}/request/?t=${encodeURIComponent(m.token)}` : `${c.PUBLIC_URL}${m.href ?? "/"}`;
     // (a contact who gave the company's name as their own is greeted as the company, by its own name on Sila)
     const asOrg = !!person && !!org && [org.name.en, org.short.en].some((n) => n.trim().toLowerCase() === person.data.name.en.trim().toLowerCase());
@@ -185,8 +188,10 @@ const LEASE = "10 minutes";
  * them all until the time it names, spending no try.
  */
 export async function drainOutbox(pool: Pool, c: Config, log: Log, max = 20, stop: () => boolean = () => false): Promise<number> {
-  await pool.query(`update outbox set status = 'expired', payload = case when kind = 'account' and not $1 then payload - 'data' else payload end where status = 'pending' and kind in ('account', 'mail') and created_at < now() - interval '${FRESH_FOR}'
-      and not (kind = 'mail' and exists (select 1 from mails m where m.id = outbox.ref and (m.data ? 'token' or m.data ? 'tokenSealed')))`, [c.SANDBOX === "on" || c.TEST_ROUTES]);
+  const expired = await pool.query<{ ref: string; kind: string }>(`update outbox set status = 'expired', payload = case when kind = 'account' and not $1 then payload - 'data' else payload end where status = 'pending' and kind in ('account', 'mail') and created_at < now() - interval '${FRESH_FOR}'
+      and not (kind = 'mail' and exists (select 1 from mails m where m.id = outbox.ref and (m.data ? 'token' or m.data ? 'tokenSealed'))) returning ref, kind`, [c.SANDBOX === "on" || c.TEST_ROUTES]);
+  // (what didn't go is told to whoever sent it: the request says so, A5-06)
+  for (const x of expired.rows) if (x.kind === "mail") await noteMail(pool, x.ref, "expired");
   await pool.query("update outbox set status = 'unsure', last_error = 'Sila stopped while sending it: it may have gone, so it isn''t sent again' where status = 'sending' and kind in ('account', 'mail') and next_at < now()");
   // Gmail without an account connected yet: the e-mail waits, untouched, rather than spending its tries
   if (c.MAIL_TRANSPORT === "gmail" && !(await gmailLink(pool))) return 0;
@@ -198,6 +203,7 @@ export async function drainOutbox(pool: Pool, c: Config, log: Log, max = 20, sto
   const done = async (r: Row, status: "sent" | "skipped", rendered: Record<string, unknown> | null) => {
     const drop = !keepLinks && r.kind === "account" ? " - 'data'" : "";
     await pool.query(`update outbox set status = $2, sent_at = now()${status === "sent" ? ", attempts = attempts + 1" : ""}, payload = (payload${drop}) || $3 where id = $1`, [r.id, status, rendered ?? {}]);
+    if (status === "sent" && r.kind === "mail" && r.ref) await noteMail(pool, r.ref, "sent");
     // a client's invitation to register carries its token in the e-mail's link: not kept once it is out
     // (and a screen that holds the e-mail is sent it again: projection.ts, recent)
     if (!keepLinks && r.kind === "mail" && r.ref) await pool.query("update mails set data = jsonb_set(data, '{href}', '\"/register/\"'), version = version + 1, updated_at = now() where id = $1 and data->>'href' like '/register/?invite=%'", [r.ref]);
@@ -226,6 +232,7 @@ export async function drainOutbox(pool: Pool, c: Config, log: Log, max = 20, sto
           [g.id, attempts, String((e as Error).message).slice(0, 500), out.gone ? "sent" : why ?? (attempts >= 8 ? "failed" : "pending"), String(Math.min(3600, 2 ** attempts * 15))])
           // the database itself failing: the claim stays, and runs out as unsure
           .catch(() => {});
+        if (attempts >= 8 && !out.gone && !why && g.kind === "mail" && g.ref) await noteMail(pool, g.ref, "failed").catch(() => {});
       }
       log.warn({ outbox: claim[0].id, err: (e as Error).message }, out.gone ? "e-mail sent; recording it failed" : "e-mail failed");
     }

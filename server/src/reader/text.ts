@@ -9,7 +9,9 @@ import { pdfTooComplex } from "../lib/scan";
 
 /** a word where it stands; `c` is how sure the text is when an OCR read it from an image (a PDF's own text is sure) */
 /** (`word`: one word as Sila's own OCR reads it, where an OCR service's box is a phrase) */
-export type Word = { s: string; x: number; y: number; w: number; h: number; c?: number; word?: true };
+export type Word = { s: string; x: number; y: number; w: number; h: number; c?: number; word?: true;
+  /** a workbook's number, as its cell holds it: with a point for its decimal mark, whatever the sheet's other text writes */
+  num?: true };
 export type TextLine = { page: number; y: number; words: Word[]; text: string };
 /** (and, from a PDF, each page's pieces of text where they stand, before they are read into lines, and its size in
  * points: what Sila's OCR checks its reading against, reader/engine.ts) */

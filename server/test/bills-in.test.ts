@@ -5,7 +5,8 @@ import { billsAwaited, isActionable } from "@core/engine";
 import { originalsAt } from "@core/bills";
 import { resetEnv, setEnv } from "@core/env";
 import { planFor } from "@core/plan";
-import { billsOnTheWay, canReceiveBills, canRecordGuarantee, canReturnGuarantee } from "@core/policy";
+import { originalsCard } from "@core/file-page";
+import { billsOnTheWay, canReceiveBills, canSendOriginals, canRecordGuarantee, canReturnGuarantee } from "@core/policy";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
@@ -152,5 +153,18 @@ describe("the original bills outside the banks", () => {
     now += 25 * DAY;
     expect(billsAwaited(file(t))).toBe(false);
     expect(isActionable(item(t, "DO"), file(t), now)).toBe(true);
+  });
+});
+
+describe("the originals still expected from the supplier", () => {
+  it("are asked of it until customs releases the goods, then neither the card nor the right to record sending remains", () => {
+    const id = open();
+    shipped(id);
+    const s = file(id), sup = by(s.exporter);
+    expect(canSendOriginals(st, s, sup)).toBe(true);
+    expect(originalsCard(st, s, s.exporter, sup)?.sent).toBe(false);
+    s.declaration.release = { on: AT.slice(0, 10), by: "p-vasiliev", org: "fts", at: AT };
+    expect(canSendOriginals(st, s, sup)).toBe(false);
+    expect(originalsCard(st, s, s.exporter, sup)).toBeUndefined();
   });
 });

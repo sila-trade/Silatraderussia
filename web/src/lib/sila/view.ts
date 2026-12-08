@@ -490,7 +490,7 @@ const inBankSetsOf = (st: Pick<State, "bankSets">, s: Shipment) => {
 /** What a step went past that is the sale's and its banks' to know. */
 const BANK_FLAGS = ["bill_at_bank"];
 /** Steps taken past a flag that are the sale's and its banks' (a telex release under the banks, a credit asked for). */
-const BANK_STEPS = ["telex", "consigned", "bank:lc", "bank:permit", "credit:early", "payment:early", "bank:present", "bank:examined", "bank:received", "bank:maturity"];
+const BANK_STEPS = ["telex", "consigned", "bank:lc", "credit:early", "payment:early", "bank:present", "bank:examined", "bank:received", "bank:maturity"];
 /** Whether `org` reads a step taken past something open, by its kind's audience (went-ahead.ts): the declaration's, the
  * importer's side and customs (seesGovSide); a credit's asks or one asked for early, the applicant and its bank. */
 const readsWent = (st: Pick<State, "orgs">, s: Shipment, org: string, w: { step: string; org: string }) => {
@@ -506,7 +506,7 @@ const bankReturned = (st: Pick<State, "orgs" | "people">, i: ChecklistItem) =>
   i.state === "needs_correction" && (!!i.bankReturn || (!!i.returnedBy && st.orgs[st.people[i.returnedBy]?.org ?? ""]?.kind === "bank"));
 /** A step of that kind: marked when written, or (written before the mark) one that names the file's bank or credit. */
 function bankStep(st: Pick<State, "orgs">, s: Shipment, e: LedgerEvent) {
-  if (e.audience) return e.audience !== "gov";
+  if (e.audience) return e.audience !== "gov" && e.audience !== "customs";
   const banks = [s.bank, s.bankHold?.bank].filter((x): x is string => !!x).map((id) => st.orgs[id]?.short.en).filter(Boolean) as string[];
   return /letter of credit|document set|exchange space|space opened for/i.test(e.action.en) || banks.some((n) => e.action.en.includes(n) || e.actor.en === n);
 }
@@ -529,7 +529,7 @@ const ownAfter = (s: Shipment, body: string) => {
 const govNames = (st: Pick<State, "orgs">) => new Set(Object.values(st.orgs).filter((o) => o.kind === "customs" || o.kind === "agency").map((o) => o.short.en));
 /** A step on customs' or an agency's side: marked when written, or (written before the mark) taken by customs or an agency. */
 const govStep = (names: Set<string>, e: LedgerEvent) =>
-  e.audience ? e.audience === "gov" : GOV_STEP.test(e.action.en) || names.has(e.actor.en) || (e.actor.en === "Customs" && names.size > 0);
+  e.audience ? e.audience === "gov" || e.audience === "customs" : GOV_STEP.test(e.action.en) || names.has(e.actor.en) || (e.actor.en === "Customs" && names.size > 0);
 
 /** Whether a document of the file went to someone: in a release, or in a bank's set (the file's own documents: the
  *  broker's appointment and the company's papers outlive it, wherever they went). */
@@ -649,7 +649,7 @@ function releasedTo(st: State, org: string): State {
       : Object.values(st.orgs).some((o) => o.id !== org && (o.kind === "customs" || o.kind === "agency") && o.short.en === x.actor.en) || (x.actor.en === "Customs" && st.orgs[org]?.kind !== "customs");
     // steps taken past a flag that are the sale's and its banks': a telex release under the banks, a credit asked for
     // early, and (to customs, the agencies and the broker) anything sent for the credit or its proforma
-    const bankWent = (w: { step: string; open: { code: string }[] }, o: string) => (BANK_STEPS.includes(w.step) && (outside || ((w.step === "bank:lc" || w.step === "bank:permit") && st.orgs[o]?.kind !== "bank")))
+    const bankWent = (w: { step: string; open: { code: string }[] }, o: string) => (BANK_STEPS.includes(w.step) && (outside || (w.step === "bank:lc" && st.orgs[o]?.kind !== "bank")))
       // (the credit's own documents, and a step taken before the credit was in, are the sale's and its banks': every
       // party outside them, customs, the broker, the forwarder, the agent and the line, never reads them; the forwarder
       // read "Letter of credit sent" on its link: by-hand review, 29 November)
@@ -770,6 +770,14 @@ function releasedTo(st: State, org: string): State {
       // supplier, the first supplier's order is that supplier's)
       ...(apart.length && !only ? strangersLeft(s, apart) : {}),
     };
+  }).map((s) => {
+    // customs' review mark is for its own officers: no one else reads it, the importer and its broker included (its
+    // steps carry the audience "customs"; the one after a step left out carries its fingerprint, so the history checks)
+    const side = s.customs as Shipment["customs"];
+    if (st.orgs[org]?.kind === "customs" || (!side.reviewed && !s.events.some((e) => e.audience === "customs"))) return s;
+    changed = true;
+    const { reviewed: _review, ...customs } = side;
+    return { ...s, customs, events: s.events.flatMap((e, n) => (e.audience === "customs" ? [] : n > 0 && s.events[n - 1].audience === "customs" ? [{ ...e, prev: s.events[n - 1].hash }] : [e])) };
   });
   // company papers: the viewer's own, a broker's clients', and any other only where the viewer sees it on a file
   const papers = st.papers.filter((p) => p.org === org || seen.has(p.doc) || st.mandates.some((m) => m.importer === p.org && m.broker === org && m.state === "active"));

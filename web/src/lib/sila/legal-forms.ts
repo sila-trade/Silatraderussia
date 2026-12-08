@@ -14,7 +14,7 @@ export const LEGAL_FORMS: ReadonlySet<string> = new Set([
   // Russia and its neighbours, in Latin letters as a supplier abroad prints them, and in Cyrillic as the company does:
   // ООО, АО, ПАО, НАО, ОАО, ЗАО, ИП; Kazakhstan's ТОО, Kyrgyzstan's ОсОО, Belarus's ОДО and ЧУП, Uzbekistan's МЧЖ
   "ooo", "oao", "zao", "pao", "ao", "liability",
-  "ооо", "оао", "зао", "пао", "ао", "нао", "ип", "тоо", "осоо", "одо", "чуп", "мчж",
+  "ооо", "оао", "зао", "пао", "ао", "нао", "ип", "ано", "нп", "гуп", "муп", "фгуп", "sia", "тоо", "осоо", "одо", "чуп", "мчж",
   // Europe
   "sa", "sas", "sasu", "sarl", "eurl", "srl", "spa", "sl", "slu", "bv", "nv", "ag", "se", "gmbh", "mbh", "kg", "ohg", "as",
   "asa", "ab", "oy", "oyj", "aps", "ltda", "cia", "aie", "gesellschaft", "beschrankter", "haftung", "aktiengesellschaft",
@@ -33,12 +33,22 @@ export const LEGAL_FORMS: ReadonlySet<string> = new Set([
 const asForm = (w: string) => w.toLowerCase().replace(/[./]/g, "").replace(/[,;:]+$/, "");
 /** A word that is a legal form, or part of one. */
 export const isLegalForm = (w: string) => LEGAL_FORMS.has(asForm(w));
+/**
+ * Whether a party is an individual entrepreneur (ИП) or other sole trader: its name is a person's name, so no source abroad
+ * is asked for it (152-ФЗ ст. 12; A6-04). By its form ("ИП Иванов И. И.", "Иванов И. И. ИП", "IP Ivanov", "индивидуальный
+ * предприниматель") or by its ОГРНИП, the 15 digits an entrepreneur's registration number has (a company's OGRN has 13).
+ */
+export function isSoleTrader(o: { name: { en: string; ru?: string }; ids?: { cr?: string } }): boolean {
+  const form = /^\s*(?:ип|ip)(?=[\s«"“])|(?:^|\s)(?:ип|ip)\s*$|индивидуальн\p{L}* предпринимател|individual entrepreneur|sole (?:trader|proprietor)/iu;
+  return [o.name.ru, o.name.en].some((n) => !!n && form.test(n)) || /^\d{15}$/.test((o.ids?.cr ?? "").replace(/\D/g, ""));
+}
+
 /** A name that ends in its legal form ("Maison Lumière Cosmétiques SAS", "Neva Bridge Co., Ltd."). */
 export const endsInForm = (s: string) => { const w = s.trim().split(/\s+/); return w.length > 0 && isLegalForm(w[w.length - 1]); };
 /** A legal form written out in words, as a Russian company's full name begins with it ("Общество с ограниченной
  *  ответственностью «Горизонт Трейд»") and its English rendering ends with it ("… Joint Stock Company"): words that
  *  are a form only together ("с", "общество", "stock"). */
-const FULL_FORMS = /(?<!\p{L})(?:(?:общество|товарищество) с (?:ограниченной|дополнительной) ответственностью|(?:(?:не)?публичное |закрытое |открытое )?акционерное общество|индивидуальный предприниматель|(?:(?:public|closed|open) )?joint[ -]stock company)(?!\p{L})/gu;
+export const FULL_FORMS = /(?<!\p{L})(?:(?:общество|товарищество|(?:частная акционерная )?компания) с (?:ограниченной|дополнительной) ответственностью|(?:(?:не)?публичное |закрытое |открытое )?акционерное общество|индивидуальный предприниматель|автономная некоммерческая организация|некоммерческое партнерство|(?:(?:федеральное )?государственное|муниципальное) унитарное предприятие|(?:(?:public|closed|open) )?joint[ -]stock company)(?!\p{L})/gu;
 /** A name's words in lower case without its legal form or punctuation: "Gorizont Trade LLC", "ООО «Горизонт Трейд»"
  *  and "Общество с ограниченной ответственностью «Горизонт Трейд»" each give their name's own words. */
 export const nameWords = (s: string): string[] =>

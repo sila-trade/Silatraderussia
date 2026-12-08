@@ -23,6 +23,8 @@ export function need(ok: unknown, code: string, en: string, ru?: string): assert
 // (`on`: the checklist item it is about, where it is about one, so a screen listing what is open and what holds the
 // signing says each document once)
 export type Blocker = { code: string; reason: Bi; flag?: true; on?: string;
+  /** `false`: said on the sheet, never held and never one the step goes past (an open question of customs' or an agency's) */
+  hold?: false;
   /** the check it comes from (a check that fails, a plain error a check found): a page says it once (declaration-card.ts) */
   check?: string;
   /** what stands, without what to do about it ("The importer hasn't sent the delivery order yet"): a page listing several
@@ -50,5 +52,5 @@ export const flags = (bs: readonly Blocker[]) => bs.filter((x) => x.flag);
 export function needNone(blockers: readonly Blocker[]): Blocker[] {
   const first = blockers.find((x) => !x.flag);
   if (first) throw new Refused(first.code, first.reason);
-  return flags(blockers);
+  return flags(blockers).filter((x) => x.hold !== false);
 }

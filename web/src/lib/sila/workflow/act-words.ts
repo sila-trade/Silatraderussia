@@ -4,7 +4,7 @@ import { agencyDecides } from "../agency";
 import { byHand, surrenderee } from "../parties";
 import { throughBanks, type BankAct, type BankActKind, type BankSet, type ChecklistItem, type Doc, type DocType, type Shipment, type State, type Ebl } from "../types";
 import { billForm, billOn, customsAt, DOC, docOn, docsNamed, dueWords, incotermOf, papersFor, sellerCarries, TRANSPORT_ITEMS } from "../catalog";
-import { actName, actTo, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk } from "../bank";
+import { actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk } from "../bank";
 import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
@@ -16,7 +16,7 @@ import { eblToAmend } from "./trace";
 import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, TIMES, type ActNow, type Acts } from "./acts";
 import { hadEarlier, releasePlan, seesDoc, usersOf } from "../view";
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy } from "../rows";
-import { customsQuestions, declarationOf, declStage } from "../declared";
+import { customsQuestions, declarationOf, declStage, draftDropped } from "../declared";
 import { dutyOnFiling } from "../filing";
 import { listIn, lowerFirst, lowerFirstRu, ruOf, upperFirst } from "../../i18n";
 import { versionChanges } from "../doc-words";
@@ -88,6 +88,8 @@ export function actMsg(s: Shipment, a: ActNow, form: "do" | "other" | "done" | "
   if (a.act.id === "broker.name" && form === "do") return msg("lead.planOf.71", { file: { code: s.id } });
   // (a company's verification: as it stands with Sila, its own step)
   if (a.act.id.endsWith(".verify")) return verifyMsg(a, form, st);
+  // (the declaration nobody has prepared on this file, as when the importer moved it to another broker: that broker's step is to prepare it)
+  if (a.act.id === "declaration.approve" && form === "do" && draftDropped(s)) return { id: "plan.declaration.prepare", p: { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, ...ACT_VALUES["declaration.prepare"]!(s, st) } };
   // (an act's entry is its id's, with the values it names: held to the table by the act words test)
   return { id: `plan.${a.act.id}` as Msg["id"], p: { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, ...(ACT_VALUES[a.act.id]?.(s, st) ?? {}) } };
 }
@@ -111,7 +113,7 @@ function askerOf(s: Shipment, row: ChecklistItem, st?: Partial<Pick<State, "orgs
   return (q?.org && st?.orgs?.[q.org]?.short) || customsAt(s.post);
 }
 /** The document asked for, as its row names it without who asked ("Amended commercial invoice"). */
-const askedName = (row: ChecklistItem): Bi => ({ en: lowerFirst(row.label.en.replace(/, asked by .*$/, "")) });
+const askedName = (row: ChecklistItem): Bi => ({ en: lowerFirst(row.label.en.replace(/, asked by .*$/, "")), ru: row.label.ru?.replace(/, запрашивает .*$/, "") });
 
 /** A company's verification for the eBL, as it stands: to register from its link, to give its papers, to give what
  * verifies it, to give it again once refused; once given, Sila's reviewer is verifying it (kyb.ts kybStatus). */
@@ -348,7 +350,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // (the seller's instruction on the documents unpaid, as the bank acts on it; URC 522 Art. 26(c)(iii))
   "unpaid.act": (st, s) => { const x = setAtBank(st, s), ins = x ? unpaidInstruction(x) : undefined; if (!x || !ins) return undefined;
     // (what the seller instructed is the step's heading: here only how the bank records it)
-    return msg("plan.unpaid.act.body", { what: { text: instructionWhat(st, s, x, ins) }, kind: { key: unpaidInstructionKind(x) === "amend" ? "amend" : "other" }, request: { text: requestName(s) } }); },
+    return msg("plan.unpaid.act.body", { what: { text: instructionWhat(st, s, x, ins) }, day: { date: ins.at }, kind: { key: unpaidInstructionKind(x) === "amend" ? "amend" : "other" }, request: { text: requestName(s) } }); },
   // (paid, by the importer or the party the seller had the documents released to: the proceeds to the seller's account, less
   // the bank's charges unless the importer bears them; URC 522 Art. 16, 21)
   "proceeds.remit": (st, s) => { const x = setAtBank(st, s), last = x ? actsOf(x)?.at(-1) : undefined; if (!x) return undefined;
@@ -500,7 +502,7 @@ function honouredWords(st: St, s: Shipment, org: string): LeadWords | undefined 
   // (under a credit the seller is paid on the bank's honour, never on the documents' release to the applicant; UCP 600
   // Art. 7, 15: the act it reads is the honour, whatever the bank did with the documents since; D300)
   const last = s.payment === "lc" ? [...(actsOf(x) ?? [])].reverse().find((k) => k.kind === "complying" || k.kind === "paid") ?? tail : tail;
-  return { tone: "done", title: msg("lead.planOf.191", { part2: { text: actName(s, last.kind, actsOf(x)) } }),
+  return { tone: "done", title: msg("lead.planOf.191", { part2: { text: actName(s, last.kind, actsOf(x), undefined, honourOf(st, s, x)) } }),
     body: msg("plan.presenter.paid", { bank: { org: x.to! }, hasRef: { key: last.ref ? "yes" : "no" }, ref: { code: last.ref ?? "" }, day: { date: last.at } }) };
 }
 
@@ -1289,7 +1291,7 @@ const bankActNews = (act: string) => (s: Shipment, st: St, to: string, by: strin
   const told = [s.exporter, s.importer, set.via].filter((o): o is string => known(o) && o !== by && !(kind === "discrepant" && o === s.exporter) && !(presenting && o === s.importer)
     && !(unpaid && o === s.exporter) && !(applicant && o === s.importer) && !(handed && o === s.importer));
   if (!told.includes(to)) return null;
-  const what = actName(s, kind, actsOf(set)), bank = { ...shortOf(st, by), org: by }, ref = k.ref.trim(), note = k.note?.trim() ?? "";
+  const what = actName(s, kind, actsOf(set), undefined, honourOf(st, s, set)), bank = { ...shortOf(st, by), org: by }, ref = k.ref.trim(), note = k.note?.trim() ?? "";
   const also = kind === "discrepant" && k.disposal ? fragment(msg("act.bankAct.disposal", { what: { text: DISPOSAL[k.disposal] } }))
     : kind === "accepted" && k.maturity ? fragment(msg("act.bankAct.1", { maturity: { date: k.maturity } })) : { en: "", ru: "" };
   return { title: msg("notice.instructBankOnGoods.1", { seller: { text: bank }, what: { text: actTo(what, to === s.importer ? "importer" : to === s.exporter ? "seller" : undefined), noun: true }, file: { code: s.id } }),
@@ -1519,8 +1521,6 @@ const DONE: Record<string, (s: Shipment, st: St, to: string, by: string, now?: n
   "guarantee.handIn": (s, st, to, by) => { if (to !== s.agent || by !== s.importer) return null;
     const imp = { ...shortOf(st, s.importer), org: s.importer }, bank = guaranteeBank(s) ? { ...shortOf(st, guaranteeBank(s)!), org: guaranteeBank(s)! } : fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } }));
     return { title: msg("notice.returnGuarantee.1", { bill: { docType: "BL" }, imp: { text: imp }, file: { code: s.id } }), body: msg("notice.returnGuarantee.2", { bank: { text: bank, owns: true }, ref: { code: `${guaranteeOf(s)?.ref ?? ""}` } }) }; },
-  // (customs' review is news on the desk alone: no e-mail)
-  "customs.review": (s) => ({ title: msg("notice.markReviewed.1", { file: { code: s.id } }), mail: null }),
   // (customs' desk hears who files it; the importer, the agencies' decisions with it)
   "declaration.approve": (s, st, to, by) => to === CUSTOMS ? { title: msg("notice.approveDeclaration.1", { file: { code: s.id } }), body: msg("notice.approveDeclaration.2", { broker: { text: shortOf(st, by) } }) } : approvedNews(st, s, by),
   // (its temporary number: to the importer with the duty and the agencies' decisions)

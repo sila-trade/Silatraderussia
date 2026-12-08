@@ -74,6 +74,11 @@ describe("recording the filing in the customs system", () => {
     // the decision stays customs': the file stays filed, and the history says who recorded what
     expect(d.state).toBe("filed");
     expect(file().events.at(-1)?.action.en).toBe("Released by customs · REL-2026-1");
+    // an amendment to its particulars (КДТ, ст. 112) is the broker's record by choice, before and after the release (A1-02)
+    expect(() => COMMANDS.recordAfterFiling(st, broker, OPEN, "amendment", { ref: "x" })).toThrow(expect.objectContaining({ code: "bad_number" }));
+    COMMANDS.recordAfterFiling(st, broker, OPEN, "amendment", { ref: "kdt-26-5", note: "gross weight" });
+    expect(file().declaration.amendments).toEqual([expect.objectContaining({ ref: "KDT-26-5", note: "gross weight", org: "tpartner" })]);
+    expect(file().events.at(-1)?.action.en).toBe("Amendment to the declaration recorded · KDT-26-5");
   });
 
   it("a filing that came to nothing is the broker's to record, with customs' decision: the declaration is a draft again, its number kept, and a new one is filed (ТК ЕАЭС ст. 111 п. 7, 113 п. 1, 2, 7, 125; QA WL-03)", () => {

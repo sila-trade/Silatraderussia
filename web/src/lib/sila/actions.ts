@@ -5,39 +5,41 @@ import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, multimodalTo, postName, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, postTakes, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
 import { INCOTERM_RULES } from "./incoterms";
-import { addDays, amendmentChanges, amendmentsWaiting, creditVersions, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion } from "./engine";
+import { addDays, amendmentChanges, amendmentsWaiting, creditVersions, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion, releasedAbroad, viaThird } from "./engine";
 import { listedRowRef, PURPOSE_NAME, regName } from "./conformity-words";
-import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
+import { balanceOf, setupFee } from "./payments";
+import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, toRub, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
 import { filesUnder } from "./regulation/impact";
 import { FTA_PROOF } from "./regulation/fta";
 import { type CircularReading, proposes, readCircular } from "./regulation/circular";
 import { inHomeLaw, placeCheck, placeOf, placeOn } from "./places";
 import { entryProblem, fromPrevious } from "./entry-rules";
-import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
-import { agencyOf, permitsFirst } from "./process";
+import { billingOn, agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
+import { agencyOf } from "./process";
 import { agencyDecides, agencyDue, agencyScope, agencyWhen, bodyOf, BOOKING, bookingKind, finalFor, forAgency, isRefusal, lawRequires, measuresFor, measureText, outcomeName, outcomesOf, pathName } from "./agency";
 import { citeText, AGENCY_BODIES, authority, bodyShort, DESKS } from "./law";
-import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOf, usListsOnly, verifiedAccounts } from "./kyb";
+import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, listsOf, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOnly, verifiedAccounts } from "./kyb";
 import { accountOf, accountProblem, checked as ddChecked, DD_NAME, findingKey } from "./diligence";
 import { isGov, OPERATOR } from "./gov";
 import { handChecks, highOn, reviewOf, reviewSummary } from "./review";
 import { PERIODS } from "./periods";
 import { consignments, declDay, dutyOnFiling, reviewRecord } from "./filing";
 import { VALUATION_METHODS, type ValuationMethod } from "./classifiers";
-import { actName, actTo, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
+import { actName, actTo, honourOf, advancePending, chargesOnImporter, examineBy, shortAdviceOk, maturityFrom, againstTerms, askedNow, awaitingOriginals, BANK_DOCS, bankCalls, bankSetDocs, BEFORE_PAYMENT, collectionDueOf, creditAsks, creditConfirmed, creditOf, DISPOSAL, dueFrom, eblWithPresentation, eucp, goodsInstructionWhat, heldBack, heldForAdvance, heldForCredit, heldForProforma, heldOn, importerAsk, instructionWhat, maturityDiffers, maturityOf, nextActs, notForBank, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, returnFreeFrom, shortDue, shortList, shortOwed, titleNextNow, UNPAID_WAIT_DAYS, unpaidAdvice, unpaidCalls, unpaidInstruction } from "./bank";
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
-import { sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
+import { placementDue, preliminaryLapse, sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
 import { postToday } from "./arrival";
-import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, undoneFilings } from "./declared";
+import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
+import { reviewChangedWords } from "./customs-words";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
+import { canRecordTopUp, canTopUp, canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
 import type { MailKind } from "./mail";
-import { financeable, throughBanks, DUTY_BASES, MODES, SHORTS } from "./types";
+import { financeable, throughBanks, DUTY_BASES, MAX_OTHER_SUPPLIERS, MODES, SHORTS } from "./types";
 import { DUTY_BASIS, RETURNED } from "./exemptions";
 import { checkLabel } from "./monitoring";
 import { endingOf, type Recorded, recordable } from "./ending";
@@ -93,6 +95,10 @@ export function applyTariff(st: State, s: Shipment, quiet?: string) {
 const UNION_NO_BROKER = ["union_no_broker", "Goods of the Union from another member state aren't declared to customs: no broker takes the file", "Товары Союза из другого государства-члена не декларируются в таможне: таможенный представитель им не нужен"] as const;
 
 export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []) {
+  // the declaration of the country the goods were released in, as read: one that shows another procedure than release for
+  // domestic consumption takes the file back to customs (the owner, 8 December: nobody is asked whether they were released)
+  const unreleased = releasedAbroad(st, s) === false;
+  if (unreleased !== !!s.origin.unreleased) { if (unreleased) s.origin.unreleased = true; else delete s.origin.unreleased; }
   const packed = repack(st, s), origin = reorigin(st, s), cert = recert(st, s);
   const sila = b("Sila", "Sila");
   const off = (it: ChecklistItem, why: Bi, said?: Bi) => {
@@ -125,6 +131,8 @@ export function applyInvoice(st: State, s: Shipment, fresh: ChecklistItem[] = []
   const why = withinUnion(s) ? msg("origin.unionOnly") : msg("origin.unionNot");
   for (const x of union) for (const it of x.dropped) off(it, b(""), renderBi(msg("origin.unionOff", { label: { text: it.label }, why: { msg: why } })));
   for (const x of union) for (const it of x.added) on(it, renderBi(why));
+  // (the importer is told once: the broker it takes for the file is its to choose)
+  if (union.length && s.origin.unreleased) notify(st, wsOf(st, s.importer), s.importer, msg("notice.unreleased.1", { file: { code: s.id } }), why, fileHref(wsOf(st, s.importer), s.id));
   return { added: [...packed.added, ...origin.added, ...origin.over, ...cert.added, ...union.flatMap((x) => x.added)], dropped: [...packed.dropped, ...origin.dropped, ...origin.under, ...cert.dropped, ...union.flatMap((x) => x.dropped)] };
 }
 
@@ -479,6 +487,7 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
     msg("notice.addInvoice.2"), fileHref(wsOf(st, inv!.owner), s.id));
   audit(st, a, a.org === s.broker ? "broker" : "trade", fileTitle(s, what));
   recheck(st, s);
+  reviewMoved(st, s);
 }
 
 /**
@@ -724,20 +733,22 @@ function tellActs(st: State, s: Shipment, before: Acts, by?: string): { to: stri
   }
   return told.map((n) => ({ to: n.to, acts: n.act.split(",").map((k) => k.split("|")[0]) }));
 }
+/** The file a link names (`?id=`), without the anchor after it (`#questions`). */
+const hrefId = (href: string) => /[?&]id=([^&#]+)/.exec(href)?.[1];
 /** What a notice says, or, for one asking for documents, what it says of those asked of its reader (their count). */
-type Said = Words | ((asks: string[]) => Words);
+type Said =Words | ((asks: string[]) => Words);
 function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, href: string, to?: NoticeTo) {
   // a company Sila removed hears nothing more; nor does an agency's desk while agencies are set aside (none opens: it
   // would only gather notices, and its people e-mails, from the files it was on before)
   if (st.orgs[org]?.removed || (st.orgs[org]?.kind === "agency" && !agenciesOn())) return;
   // (a command's notice of an act told from its row: the row tells it (tellActs))
   // (kept aside while the command runs, and sent after it unless the table told that company of that act: tellActs)
-  if (to?.act && held && fromRow(to.act)) { const id = to.shipment ?? href.match(/[?&]id=([^&]+)/)?.[1];
+  if (to?.act && held && fromRow(to.act)) { const id = to.shipment ?? hrefId(href);
     if (id && (id === tableFile || (tableKnown && !tableKnown.has(id) && st.shipments.some((x) => x.id === id)))) {
       held.push({ file: id, org, act: to.act, send: () => notify(st, ws, org, saying, sayingMore, href, { ...to, act: undefined }) }); return; } }
   // the shipment it is about, when the link is to one (a link to a client or a company is not)
   // (or the one named, for a link to a list: a broker's requests)
-  const id = to?.shipment ?? href.match(/[?&]id=([^&]+)/)?.[1];
+  const id = to?.shipment ?? hrefId(href);
   const shipment = id && st.shipments.some((x) => x.id === id) ? id : undefined;
   // documents asked are asked of whoever sends each (engine.ts rowSender): those another company sends for the reader,
   // of that company, on its own e-mail; a reader all of whose are sent for it is told who sends them (manual run E2: the
@@ -771,8 +782,11 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
     const on = shipment ? st.shipments.find((x) => x.id === shipment) : undefined;
     if (st.orgs[org]?.kind === "bank" && !(on && bankJoined(st, on, org)) && to?.mail !== "collection_asked") return;
     const reqs = st.requests.filter((r) => r.to === org && r.shipment === shipment);
-    const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1];
-    st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment, subject, body, token: req?.token, ...(lines?.length ? { lines } : {}),
+    // (one still owing a document and with no request yet is given its link: the e-mail is its way in, A5-02)
+    const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1] ?? (on && on.checklist.some((i) => rowSender(on, i) === org && isOpen(i)) ? requestOf(st, on, org, on.importer) : undefined);
+    // nothing is asked of it: no link to give it, so no news by e-mail
+    if (!req) return;
+    st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment, subject, body, token: req.token, ...(lines?.length ? { lines } : {}),
       // a bank: its act to take (documents presented, a collection to take on, a draft falling due), news of the file, or
       // else its exchange space; anyone else: what it is asked, or news (the link opens from either), or else its request
       kind: st.orgs[org]?.kind === "bank" ? (to?.mail && (["bank_act", "update", "collection_asked", "decision", "reminder", "correction"] as MailKind[]).includes(to.mail) ? to.mail : "bank") : to?.mail ?? "request" });
@@ -946,7 +960,7 @@ export type NewShipment = {
   importer?: string;
   /** further suppliers whose goods share the shipment, each with its goods' lines in the ТН ВЭД (the owner, 6
    * November): each sends its own invoice, asked at once. Not under a credit or a collection (one beneficiary, one drawer) */
-  others?: { exporter: string; codes: string[]; origin?: string }[];
+  others?: { exporter: string; codes: string[]; origin?: string; incoterm?: string; currency?: string }[];
   /** a brokerage the importer invited, not on Sila yet: the file goes to it once the importer signs its appointment */
   awaitingBroker?: string;
   /** the importer asks its bank to finance the goods (types.ts FINANCING), on a file paid through a credit or a
@@ -1074,6 +1088,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(datesInOrder(d.etd, d.eta), "dates_order", "The goods arrive after they leave: the arrival date is after the departure", "Товары прибывают после отправки: дата прибытия должна быть позже даты отправки");
   // what the goods are is what the ТН ВЭД says about their lines: their name, their kind, the approvals they need
   const others = d.others ?? [];
+  need(others.length <= MAX_OTHER_SUPPLIERS, "not_a_supplier", `A file takes ${MAX_OTHER_SUPPLIERS} further suppliers at most`, `В досье не больше ${MAX_OTHER_SUPPLIERS} дополнительных поставщиков`);
   need(!others.length || ["open", "advance", "ncv"].includes(d.payment ?? ""), "not_now", "Goods from several suppliers go on a file paid on open account, in advance or of no commercial value: under a credit or a collection, one supplier", "Товары нескольких поставщиков допускаются в досье с оплатой по открытому счету, предоплатой или без коммерческой ценности; по аккредитиву или инкассо — один поставщик");
   need(others.every((o) => o.codes.length && !!o.exporter && o.exporter !== d.exporter && nameable(st, o.exporter, "exporter")) && new Set(others.map((o) => o.exporter)).size === others.length,
     "not_a_supplier", "Name each other supplier once, from your list or invited by its e-mail, with its goods", "Укажите каждого другого поставщика один раз — из своего списка или по электронной почте — с его товарами");
@@ -1101,7 +1116,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // estimated (CW-09)
   need(!ratesAsOf() || hasRate(d.currency), "no_rate", "The Bank of Russia sets no official rate for this currency: pick one it does", "Банк России не устанавливает официальный курс этой валюты: выберите валюту, курс которой он устанавливает");
   // the delivery terms are one of Incoterms 2020's rules; their named place, when given from the list, is one of its places
-  need(!!incotermOf(d.incoterm).rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "Укажите одно из правил Инкотермс 2020, затем его место");
+  need(!!incotermOf(d.incoterm).rule, "incoterm_rule", "Name one of the Incoterms rules (2020, or DAT of 2010), then its place", "Укажите одно из правил Инкотермс 2020 (или DAT редакции 2010), затем его место");
   termsByMode(incotermOf(d.incoterm).rule!, d.mode);
   // under C and D terms the seller contracts the carriage: its forwarder is the seller's to name, on its link
   need(!d.forwarder || !sellerCarries(d.incoterm), "seller_books", "Under these terms the seller books the carriage and names its forwarder", "На этих условиях перевозку бронирует продавец и указывает своего экспедитора");
@@ -1118,11 +1133,15 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // the post is one the goods can arrive at: a port by sea, the airport by air, and by land the border facing the
   // neighbour the truck comes from, or a state whose road runs through it (catalog.ts postTakes)
   // (goods of the Union cross no customs border: no post to pick, and none kept: QA CW-06, RC-05)
-  const union = withinUnion({ origin: { country: d.country, from: d.from, ...(d.freeZone ? { freeZone: true as const } : {}) }, lines: d.lines }), at0 = union ? "" : d.post;
+  // (a free zone: said by the importer, or the seller's own, which it always ships from)
+  const inZone = !!d.from && d.from !== d.country && (!!d.freeZone || (!!d.exporter && !!st.orgs[d.exporter]?.freeZone && st.orgs[d.exporter].country === d.from));
+  const origin0 = { country: d.country, from: d.from, ...(inZone ? { freeZone: true as const } : {}) };
+  // (goods of the Union through a third country, Armenia's by road, keep their crossing: under customs transit, ТК ЕАЭС ст. 302 п. 3)
+  const union = withinUnion({ origin: origin0 }), keepsPost = viaThird({ mode: d.mode, origin: origin0 }), at0 = union && !keepsPost ? "" : d.post;
   const post = POSTS[at0], from = d.from ?? d.country;
   // (one on Sila's list: the declaration's sheet takes its name and customs office from there, RL-02)
-  need(union || !!post, "no_post", "Pick one of the customs posts", "Выберите один из таможенных постов");
-  need(union || post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
+  need(!!post || (union && !keepsPost), "no_post", "Pick one of the customs posts", "Выберите один из таможенных постов");
+  need((union && !keepsPost) || post.mode === d.mode, "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
   // (by rail the crossing facing the neighbour the train comes from: China at Zabaikalsk and Pogranichny, Mongolia at
   // Naushki; goods that entered the Union elsewhere come to a station inland)
   // (under a multimodal bill the road leg starts at the port abroad the ship called at, whatever the goods' country)
@@ -1142,6 +1161,16 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   const drawn = d.credit ? creditsToDraw(st, importer, d.exporter ?? "").find((x) => x.file === d.credit) : undefined;
   need(!d.credit || (d.payment === "lc" && importer === a.org && !!drawn), "no_credit_to_draw",
     "Pick a letter of credit on one of your files to this supplier that allows partial shipments and hasn't expired", "Выберите аккредитив из ваших досье с этим поставщиком, который допускает частичные отгрузки и не истек");
+  // Sila's fee, once, from the importer's balance, by the value stated at the rate of the day: a file the balance doesn't
+  // cover isn't opened (the draft stays with the importer), and nothing after this changes or returns the fee (decision В-41)
+  let fee: Shipment["fee"];
+  if (billingOn()) {
+    need(!!d.value && d.value > 0, "value_needed", "State the goods' approximate value: Sila's fee for opening the file depends on it", "Укажите ориентировочную стоимость товаров: от нее зависит плата Sila за открытие досье");
+    const valueRub = toRub(d.value!, d.currency);
+    need(Number.isFinite(valueRub) && valueRub > 0, "no_rate", "The Bank of Russia's rate for this currency isn't available: the fee can't be worked out", "Курс Банка России для этой валюты недоступен: плату рассчитать нельзя");
+    fee = { rub: setupFee(valueRub), valueRub, rate: valueRub / d.value!, at: now() };
+    need(balanceOf(st, importer) >= fee.rub, "no_balance", `Top up the balance: the fee for opening a file is ${fee.rub} ₽ (VAT 22 % included)`, `Пополните баланс: плата за открытие досье — ${fee.rub} ₽ (с НДС 22 %)`);
+  }
   // the server numbers files from a sequence; the demo counts its own
   id = fileRef() ?? "";
   if (!id) {
@@ -1150,7 +1179,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   }
   const s: Shipment = {
     id, goods, category: kw ? goodsOf(kw) : d.category ?? "general", ...(kw ? { kinds: kindsOf(kw) } : {}), mode: d.mode, origin: { country: d.country, ...(at ? { place: { en: at.name }, locode: at.code } : {}), ...(d.from && d.from !== d.country ? { from: d.from } : {}),
-      ...(d.from && d.from !== d.country && (d.freeZone || (!!d.exporter && !!st.orgs[d.exporter]?.freeZone && st.orgs[d.exporter].country === d.from)) ? { freeZone: true as const } : {}) }, post: at0,
+      ...(inZone ? { freeZone: true as const } : {}) }, post: at0,
     ...(d.etd ? { etd: d.etd } : {}), ...(d.eta ? { eta: d.eta } : {}),
     importer, exporter: d.exporter ?? "", forwarder: d.forwarder, broker: asking ? undefined : d.broker, ...(d.awaitingBroker ? { awaitingBroker: d.awaitingBroker } : {}), currency: d.currency, ...termsAtOpening(st, { ...d, post: at0 }, importer), payment: d.payment, ...(d.payment === "cad" ? { collection: d.collection ?? "dp" } : {}), ...(d.billKind ? { billKind: d.billKind } : {}),
     // (each further supplier's goods stand in for its invoice too, under that invoice's number: addInvoice numbers them so)
@@ -1158,7 +1187,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
       ...others.flatMap((o, k) => standInLines(id, goods, madeIn(o), o.codes).map((l) => ({ ...l, part: k + 2 })))],
     refs: { ...(d.invoice ? { invoice: d.invoice } : {}), ...(d.mode === "sea" ? { bl: d.transportRef } : d.mode === "air" ? { awb: d.transportRef } : d.mode === "rail" ? { smgs: d.transportRef } : { cmr: d.transportRef }) },
     checklist: [], docs: [], checks: [], declaration: { state: "not_ready" }, customs: { shared: false, questions: [], notes: [], views: [] },
-    events: [], createdAt: now(), createdBy: a.org,
+    events: [], createdAt: now(), createdBy: a.org, ...(fee ? { fee } : {}),
     ...(d.autoRelease && importer === a.org ? { autoRelease: { by: a.person, at: now() } } : {}),
     ...(d.telex ? { originals: { how: "telex" as const } } : {}),
     // (opened once the goods had left: the deal and its payment are behind it)
@@ -1173,6 +1202,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     ...(d.asked?.length ? { asked: [...new Set(d.asked)].filter((r) => st.rules.some((x) => x.id === r && x.optional)) } : {}),
     ...(arranger ? { clearance: { by: arranger, as: arranging!.as, at: now() } } : {}),
     ...(drawn ? { drawnUnder: { file: drawn.file, ref: drawn.ref } } : {}) };
+  if (fee) (st.billing ??= []).push({ id: uid("BL"), org: importer, kind: "charge", rub: fee.rub, at: fee.at, by: a.person, shipment: id });
   if (kw) nameFileGoods(s, kw);
   const agent = agentAtOpening(d.mode, d.forwarder, d.forwarder ? st.orgs[d.forwarder]?.country : undefined);
   if (agent) s.agent = agent;
@@ -1207,7 +1237,11 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   }
   // each further supplier: its invoice (and what goes with it) on the file, asked of it at once, with the certificates
   // only its goods call for; the first supplier is asked for its own after
-  for (const o of others) addInvoice(st, a, id, o.exporter);
+  for (const o of others) {
+    addInvoice(st, a, id, o.exporter);
+    // (its own sale: its terms and currency, where they aren't the file's)
+    if (o.incoterm?.trim() || o.currency) s.supplierTerms = { ...s.supplierTerms, [o.exporter]: { ...(o.incoterm?.trim() ? { incoterm: o.incoterm.trim() } : {}), ...(o.currency ? { currency: o.currency } : {}) } };
+  }
   if (s.exporter) askSupplier(st, s, a);
   if (!s.exporter) addEvent(s, now(), renderBi(msg("history.createShipment.2", { importer: { org: importer } }), { st }), nameOf(st, a));
   if (s.clearance) clearanceAsked(st, s, a);
@@ -1231,7 +1265,7 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
 const creditEntered = (k: Doc): Entered => ({
   number: k.number, date: k.date, ...(k.currency ? { currency: k.currency } : {}), ...(k.total !== undefined ? { total: k.total } : {}),
   ...(k.issuingBody ? { issuingBody: k.issuingBody.en } : {}), ...(k.latestShipment ? { latestShipment: k.latestShipment } : {}), ...(k.validUntil ? { validUntil: k.validUntil } : {}),
-  ...(k.calls?.length ? { calls: k.calls } : {}), ...(k.availableWith ? { availableWith: k.availableWith } : {}), ...(k.rules ? { rules: k.rules } : {}),
+  ...(k.calls?.length ? { calls: k.calls } : {}), ...(k.availableWith ? { availableWith: k.availableWith } : {}), ...(k.rules ? { rules: k.rules } : {}), ...(k.availableBy ? { availableBy: k.availableBy } : {}), ...(k.tenorDays !== undefined ? { tenorDays: k.tenorDays } : {}), ...(k.tenorFrom ? { tenorFrom: k.tenorFrom } : {}), ...(k.transferable ? { transferable: true } : {}),
   ...(k.presentationDays !== undefined ? { presentationDays: k.presentationDays } : {}), ...(k.tolerance !== undefined ? { tolerance: k.tolerance } : {}),
   ...(k.cover !== undefined ? { cover: k.cover } : {}), ...(k.partials ? { partials: k.partials } : {}), ...(k.transship ? { transship: k.transship } : {}), ...(k.consigneeAsked ? { consigneeAsked: k.consigneeAsked } : {}) });
 
@@ -1311,6 +1345,7 @@ export function nameSupplier(st: State, a: Actor, shipId: string, pick: string |
   addEvent(s, now(), renderBi(msg("history.nameSupplier.1", { id: { org: id } }), { st }), nameOf(st, a));
   askSupplier(st, s, a);
   recheck(st, s);
+  reviewMoved(st, s);
   tellParties(st, s, [a.org, id], msg("notice.nameSupplier.1", { file: { org: id }, fileId: { code: s.id } }), msg("notice.nameSupplier.2", { org: { org: a.org, role: true } }));
 }
 
@@ -1335,10 +1370,10 @@ export type Confirmed = {
  * bar for the type: docs/adr/0007). It replaces what Sila would otherwise take from the file.
  */
 export type Entered = Partial<Pick<Doc,
-  | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "attached" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse"
-  | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
-  | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "rules" | "presentationDays" | "tolerance" | "marks"
-  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "transitNo" | "unk" | "applicant" | "regs" | "establishment" | "establishments">> & {
+  | "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "trailer" | "attached" | "onBoard" | "container" | "seal" | "shipper" | "notify" | "freight" | "against" | "storedOn" | "warehouse" | "svhNo" | "controlPost" | "entryPost"
+  | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "retro" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
+  | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "availableBy" | "tenorDays" | "tenorFrom" | "transferable" | "rules" | "presentationDays" | "tolerance" | "marks"
+  | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "truckKg" | "transitNo" | "procedure" | "unk" | "applicant" | "regs" | "establishment" | "establishments" | "species" | "appendix">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
   /** the ports or places of loading and discharge: picked from UN/LOCODE's list (the codes), or as the document words them */
@@ -1363,7 +1398,7 @@ function enteredSound(e: Entered) {
   // (Russia's calendar days, as the sender's form counts them: not hours, which refused a document dated tomorrow at night)
   need(fabricating() || !e.date || homeDay(e.date) <= homeDay(new Date(clock() + DAY).toISOString()), "dated_ahead", "The document is dated after today: correct the date to sign it", "Документ датирован позже сегодняшнего дня: исправьте дату, чтобы подписать его");
   // an incoterm is one of Incoterms 2020's rules with its place
-  need(!e.incoterm?.trim() || !!incotermOf(e.incoterm).rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "Укажите одно из правил Инкотермс 2020, затем его место");
+  need(!e.incoterm?.trim() || !!incotermOf(e.incoterm).rule, "incoterm_rule", "Name one of the Incoterms rules (2020, or DAT of 2010), then its place", "Укажите одно из правил Инкотермс 2020 (или DAT редакции 2010), затем его место");
 }
 
 function applyEntered(doc: Doc, e?: Entered) {
@@ -1557,7 +1592,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   if (type === "LC" && prev && !amends && fromBank(st, prev.id)) {
     const was = creditDoc(st, s) ?? prev;
     // (partial shipments and transshipment too: fields 43P and 43T are terms of the credit, B1, QA CF-08)
-    const terms = (d: Doc) => JSON.stringify([d.total, d.currency?.trim().toUpperCase(), d.validUntil?.slice(0, 10), d.latestShipment?.slice(0, 10), d.tolerance ?? 0, d.presentationDays, [...(d.calls ?? [])].sort(), d.partials ?? "", d.transship ?? ""]);
+    const terms = (d: Doc) => JSON.stringify([d.total, d.currency?.trim().toUpperCase(), d.validUntil?.slice(0, 10), d.latestShipment?.slice(0, 10), d.tolerance ?? 0, d.presentationDays, [...(d.calls ?? [])].sort(), d.partials ?? "", d.transship ?? "", d.availableBy ?? "", d.tenorDays ?? "", d.tenorFrom ?? "", !!d.transferable]);
     need(terms(doc) === terms(was), "terms_changed", "This changes the credit's terms: send it as an amendment, with its number, for the beneficiary to accept", "Это меняет условия аккредитива: направьте его как изменение, с номером, для акцепта бенефициаром");
   }
   // several amendments may wait for the beneficiary at once, each answered on its own, accepted or rejected whole, and the
@@ -1695,6 +1730,9 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     }
     answerWith(st, s, doc.id);
   }
+  // a document the declaration signed and not filed stands on, sent again: the sheet goes back to a draft, changed after signing
+  if (s.declaration.state === "approved" && s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker))
+    takeSignatureBack(st, s, b("Sila", "Sila"), msg("history.takeSignatureBack.2", { doc: { docType: type } }));
   // a document the prepared declaration is made from, sent again: the broker checks the sheet against it before approving
   if (s.declaration.state === "draft" && s.broker && a.org !== s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker) && st.orgs[s.broker])
     notify(st, "broker", s.broker, msg("notice.submitDocument.1", { doc: { docType: type }, file: { code: s.id } }),
@@ -2240,8 +2278,9 @@ export function nameForwarder(st: State, a: Actor, shipId: string, fwd: string |
   // (its freight invoice follows the loading, as for the first forwarder: askFreight; manual run M4 F42, the second
   // forwarder asked for 3 documents where the first was asked for 1)
   const keys = askedNow(st, s, id).map((i) => i.key);
+  // (its link to the file is made as it is named, with or without an ask: the file's news reaches it on that link)
+  requestOf(st, s, id, a.org, keys);
   if (keys.length) {
-    requestOf(st, s, id, a.org, keys);
     notify(st, wsOf(st, id), id, msg("notice.nameForwarder.1", { org: { org: a.org, role: true }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, id), s.id), { mail: "documents_asked", asks: keys });
   }
   addEvent(s, now(), renderBi(msg("history.nameForwarder.1", { id: { org: id } }), { st }), nameOf(st, a));
@@ -2963,6 +3002,12 @@ export function updateDates(st: State, a: Actor, shipId: string, setEtd?: string
   // (the parties hear who moved them, as the file's history says: "By Formosa Pacific Container Line: arrived 15 Nov, not 5 Dec")
   tellParties(st, s, a.org, msg("dates.new.title", { file: { code: s.id } }), msg("dates.new.body", { by: { org: a.org }, changes }), "update");
   agenciesOnArrival(st, s, was.eta);
+  // a declaration filed before the goods arrive: an arrival moved past its 30 days is told to the broker and the importer
+  // once, as the release refusal it brings (ст. 114 п. 6); a warning, never a step
+  const lapse = preliminaryLapse(s), no = s.declaration.tempNo;
+  if (lapse?.late && lapse.registered && no && !preliminaryLapse({ ...s, eta: was.eta })?.late)
+    for (const p of [s.broker, s.importer].filter((x, i, xs): x is string => !!x && !!st.orgs[x] && xs.indexOf(x) === i && x !== a.org))
+      notify(st, wsOf(st, p), p, msg("procedure.lapse.title", { file: { code: s.id } }), msg("procedure.lapse", { no: { code: no }, on: { date: lapse.from }, last: { date: lapse.last }, eta: { date: eta! } }), fileHref(wsOf(st, p), s.id), { mail: "update" });
   audit(st, a, wsOf(st, a.org), renderBi(msg("dates.audit", { file: { code: s.id } })));
 }
 
@@ -3509,7 +3554,7 @@ function termsByMode(rule: string, mode: Mode) {
  *  the port or place the goods arrive at). */
 function termsNamed(s: Shipment, t: NonNullable<Correction["terms"]>) {
   const rule = incotermOf(t.rule).rule;
-  need(!!rule, "incoterm_rule", "Name one of the Incoterms 2020 rules, then its place", "Укажите одно из правил Инкотермс 2020, затем его место");
+  need(!!rule, "incoterm_rule", "Name one of the Incoterms rules (2020, or DAT of 2010), then its place", "Укажите одно из правил Инкотермс 2020 (или DAT редакции 2010), затем его место");
   termsByMode(rule, s.mode);
   need(!t.code || placeCheck(t.code) !== null, "place_from_list", "Pick the delivery terms' place in UN/LOCODE's list of places", "Выберите место условий поставки из перечня UN/LOCODE");
   const arrival = !t.code && /^C/.test(rule) ? POSTS[s.post] : undefined;
@@ -3746,7 +3791,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     // they did
     const from = s.origin.from ?? s.origin.country;
     // (goods of the Union now: a file with its broker, or waiting for one, stays as it is)
-    need(!withinUnion({ origin: { country: c.origin, from, ...(s.origin.freeZone ? { freeZone: true as const } : {}) }, lines: s.lines.filter((l) => !l.estimate) }) || (!s.broker && !s.awaitingBroker && !s.clearance), ...UNION_NO_BROKER);
+    need(!withinUnion({ origin: { country: c.origin, from, ...(s.origin.freeZone ? { freeZone: true as const } : {}) } }) || (!s.broker && !s.awaitingBroker && !s.clearance), ...UNION_NO_BROKER);
     s.origin = { country: c.origin, ...(from !== c.origin ? { from } : {}), ...(from !== c.origin && s.origin.freeZone ? { freeZone: true as const } : {}), ...(s.origin.place ? { place: s.origin.place } : {}), ...(s.origin.locode ? { locode: s.origin.locode } : {}) };
     s.lines = s.lines.map((l) => (l.estimate ? { ...l, origin: c.origin! } : l));
     // the certificate of origin's form follows (the tariff preference's or none), and the goods' approvals by origin
@@ -3835,6 +3880,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   if (put) putOrderChange(st, a, s, put);
   if (!changed.length) return;
   recheck(st, s);
+  reviewMoved(st, s);
   // a declaration prepared from the file as it was is prepared again from the corrected one: back to be prepared, with
   // what changed said to its broker (the authorised signatory approves it on the file as it now stands)
   const onSheet = ["goods", "payment", "delivery terms", "country of origin", "supplier", "transport document", "originals", "letter of credit"];
@@ -3906,15 +3952,18 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   need(s.declaration.state === "not_ready" || s.declaration.state === "draft", "declared", "The declaration is approved: the file stays as declared", "Декларация подписана: досье зафиксировано в задекларированном виде");
   const moving = (c.mode !== undefined && c.mode !== s.mode) || (c.post !== undefined && c.post !== s.post);
   need(canSetCarriage(st, s, a) && (!moving || amends(st, s, a)), "not_yours", "The importer, the seller contracting the carriage, or the forwarder issuing the transport document states how the goods travel", "Вид перевозки указывает импортер, продавец, заключающий договор перевозки, или экспедитор, выдающий транспортный документ");
-  need(!shipped(s) && s.bl?.state !== "issued", "transport_in", `The ${lowerFirst(transportName(s).en)} is in: the goods travel as it says`, `Документ «${ruOf(transportName(s))}» получен: товары перевозятся так, как в нем указано`);
+  // (the transport document in, the goods travel as it says: only the post changes, by the importer, until they arrive, where the
+  // consignee re-forwards them within the country, SMGS Art. 25, or a carrier diverts a sea consignment to another port)
+  const inDoc = shipped(s) || s.bl?.state === "issued";
   need(s.payment !== "lc" || !creditOf(st, s), "credit_in", "The letter of credit states the transport document: it changes by an amendment to the credit", "Транспортный документ указан в аккредитиве: он меняется изменением аккредитива");
-  const union = withinUnion(s), mode = c.mode ?? s.mode, post = union ? "" : c.post ?? (mode === s.mode ? s.post : ""), at = POSTS[post], from = s.origin.from ?? s.origin.country;
-  need(union || (!!at && at.mode === mode), "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
+  const mode = c.mode ?? s.mode, noPost = withinUnion(s) && !viaThird({ mode, origin: s.origin }), post = noPost ? "" : c.post ?? (mode === s.mode ? s.post : ""), at = POSTS[post], from = s.origin.from ?? s.origin.country;
+  need(noPost || (!!at && at.mode === mode), "post_mode", "That post doesn't take goods arriving that way: pick one for how they travel", "Этот таможенный пост не принимает товары с таким видом транспорта: выберите пост по виду перевозки");
   need(!!(c.multimodal ?? s.multimodal) || postTakes(post, from), "post_border", at?.mode === "rail" ? "Goods by rail from there come in at another rail crossing" : "Goods by road from there come in at another border", at?.mode === "rail" ? "Железнодорожные грузы оттуда ввозятся через другой пункт пропуска" : "Автомобильные грузы оттуда ввозятся через другой пункт пропуска");
   const rule = incotermOf(s.incoterm).rule as keyof typeof INCOTERM_RULES;
   need(mode === "sea" || !INCOTERM_RULES[rule]?.seaOnly, "terms_by_sea", `Under ${rule} the goods go by sea: correct the delivery terms first`, `По ${rule} товары идут морем: сначала исправьте условия поставки`);
   need(mode === "sea" || s.clearance?.as !== "line", "line_by_sea", "A shipping line arranges the clearance of goods by sea", "Поручить таможенное оформление судоходной линии можно только при морской перевозке");
   const bulk = c.bulk ?? (mode === "sea" && !!s.bulk), multimodal = c.multimodal ?? (multimodalTo(mode, post) && !!s.multimodal);
+  need(!inDoc || (canRedirect(st, s, a) && mode === s.mode && bulk === !!s.bulk && multimodal === !!s.multimodal), "transport_in", `The ${lowerFirst(transportName(s).en)} is in: the goods travel as it says`, `Документ «${ruOf(transportName(s))}» получен: товары перевозятся так, как в нем указано`);
   need(!c.multimodal || multimodalTo(mode, post), "multimodal_road", "A multimodal bill of lading carries the goods by sea and on by road to the border, or by rail to a station inland: the file arrives there", "Мультимодальный коносамент охватывает перевозку морем и далее автотранспортом до границы или железной дорогой до внутренней станции: досье прибывает туда");
   need(!bulk || (mode === "sea" && (s.billKind ?? "paper") === "paper"), "bulk_paper", "Bulk on a chartered vessel goes by sea, under a charter party bill of lading on paper", "Навалочный груз на зафрахтованном судне идет морем, по бумажному коносаменту на условиях чартер-партии");
   const was = { mode: s.mode, post: s.post, bulk: !!s.bulk, multimodal: !!s.multimodal, way: carriageName(s) };
@@ -3945,7 +3994,8 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   if (bulk) s.bulk = true; else delete s.bulk;
   if (multimodal) s.multimodal = true; else delete s.multimodal;
   // (by rail to a station inland the goods come on in customs transit, as on opening)
-  if (at.inland) s.transit = true;
+  // (and no longer where the new post is not inland, unless a transit declaration came in)
+  if (at?.inland) s.transit = true; else if (!s.checklist.some((i) => i.type === "ENTRYDECL" && !!i.doc)) delete s.transit;
   const moved = recarry(st, s), goods = retariff(st, s);
   moved.added.push(...goods.added); moved.dropped.push(...goods.dropped);
   // a document the new carriage asks of the agent at arrival goes to it, or to the broker until one is named
@@ -3954,6 +4004,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
   for (const it of moved.dropped) addEvent(s, now(), renderBi(msg("history.setCarriage.2", { label: { text: it.label } })), b("Sila", "Sila"));
   requestsFollow(st, s, s.importer, moved);
   recheck(st, s);
+  reviewMoved(st, s);
   const way = carriageName(s);
   const lines = [
     (was.mode !== s.mode || was.post !== s.post) && b(`Arrives: ${POSTS[was.post]?.name.en ?? was.post} → ${postName(s.post).en}`, `Прибытие: ${POSTS[was.post] ? ruOf(POSTS[was.post].name) : was.post} → ${ruOf(postName(s.post))}`),
@@ -4140,7 +4191,7 @@ function sendDocs(st: State, a: Actor, s: Shipment, to: string[], docs: string[]
   for (const d of ids) answerWith(st, s, d);
   // what reached the broker may make the file ready for it; what went only to others leaves it as it was (it heard)
   if (s.broker && fresh.get(s.broker)?.length) tellBrokerIfReady(st, s, undefined, readyWith);
-  reviewChanged(st, s, fresh.get(CUSTOMS) ?? []);
+  reviewMoved(st, s, fresh.get(CUSTOMS) ?? []);
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.sendDocs.1", { verb: { text: verb }, count: { text: count }, id: { code: `${s.id}` }, parties: { text: parties } })));
 }
 
@@ -4233,10 +4284,6 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   // a credit is applied for with the supplier's proforma invoice: asked without it, the file says so (the bank decides)
   const proforma = ids.map((d) => st.docs[d]).find((d) => d?.type === "PROFORMA");
   const lcAsk = items.some((i) => i!.type === "LC");
-  // and with the permits the goods need before they ship (Rosselkhoznadzor's import permit for animals and plants): the bank opens
-  // the credit for goods that may come in; asked before they are in, the file says so (the bank decides)
-  const permits = lcAsk ? permitsFirst(s) : [];
-  for (const it of permits) if (it.doc && !isOpen(it) && !ids.includes(it.doc)) ids.push(it.doc);
   const id = named(st, bank, "bank");
   if (throughBanks(s) && !s.bank) s.bank = id;
   // one space per bank on the file, open for SPACE_DAYS from when it opened
@@ -4256,8 +4303,6 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   const lower = (x: Bi) => { const ns = x.en.split(", ").map((n) => `the ${lowerFirst(n)}`); return { en: listIn(ns, "en"), ru: listIn(ns, "ru") }; };
   addEvent(s, now(), b([ids.length && `Sent ${lower(shared).en} to ${bankName.en}`, keys.length && (ids.length ? `asked it for ${lower(asked).en}` : `Asked ${bankName.en} for ${lower(asked).en}`)].filter(Boolean).join("; "), [ids.length && `Направлено банку ${ruOf(bankName)}: ${ruOf(lower(shared))}`, keys.length && (ids.length ? `запрошено у него: ${ruOf(lower(asked))}` : `Запрошено у банка ${ruOf(bankName)}: ${ruOf(lower(asked))}`)].filter(Boolean).join("; ")), nameOf(st, a), "applicant");
   if (lcAsk && !proforma) goneAhead(st, s, a, "bank:lc", [flag("no_proforma", "The credit was asked for without the supplier's proforma invoice", "Аккредитив запрошен без проформы-инвойса поставщика")]);
-  const missing = permits.filter(isOpen);
-  if (missing.length) goneAhead(st, s, a, "bank:permit", [flag("no_permit", `The credit was asked for before ${listIn(itemsNamed(s, missing).map((x) => `the ${lowerFirst(x.en)}`), "en")} ${missing.length > 1 ? "were" : "was"} in`, `Аккредитив запрошен до поступления: ${listIn(itemsNamed(s, missing).map((x) => `«${ruOf(x)}»`), "ru")}`)]);
   const against = lcAsk && proforma ? b(`, against proforma invoice ${proforma.number}`, `, по проформе-инвойсу ${proforma.number}`) : b("");
   notify(st, "trade", id, keys.length ? b(`${orgName(st, a.org).en} asks you for ${listIn(items.map((i) => `the ${lowerFirst(i!.label.en)}`), "en")}${against.en}`, `${ruOf(orgName(st, a.org))} запрашивает у вас: ${listIn(items.map((i) => lowerFirstRu(ruOf(i!.label))), "ru")}${ruOf(against)}`) : msg("notice.shareWithBank.1", { actor: { org: a.org } }),
     ids.length ? shared : asked, `/trade/shipment/?id=${s.id}`, { mail: "bank" });
@@ -4505,13 +4550,13 @@ export function presentBankSet(st: State, a: Actor, shipId: string, setId: strin
   // misses under the credit and meets under the amendment, and none it meets under the credit and misses under it.)
   // (each amendment waiting, in the order issued, against the credit as the ones before it left it: QA CF-04)
   for (const waiting of s.payment === "lc" ? amendmentsWaiting(st, s) : []) {
-    const off = () => new Set(againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false).map((r) => r.label.en)), before = off();
+    const off = () => new Set(againstTerms(st, s, { docs: set.docs, at: now(), through }).filter((r) => r.ok === false).map((r) => r.label.en)), before = off();
     waiting.amendment!.state = "accepted";
     const after = off();
     waiting.amendment!.state = "pending";
     if ([...before].some((x) => !after.has(x)) && [...after].every((x) => before.has(x))) amendmentAnswered(st, a, s, waiting, "presented");
   }
-  const held = againstTerms(st, s, { docs: set.docs, at: now() }).filter((r) => r.ok === false);
+  const held = againstTerms(st, s, { docs: set.docs, at: now(), through }).filter((r) => r.ok === false);
   if (held.length) goneAhead(st, s, a, "bank:present", held.map((r, i) => flag(`precheck_${i}`, `${r.label.en}: ${r.detail.en}`, `${ruOf(r.label)}: ${ruOf(r.detail)}`)));
   presentSet(st, a, s, set, through);
 }
@@ -4535,7 +4580,7 @@ function presentSet(st: State, a: Actor, s: Shipment, set: BankSet, through: str
   if (kept.length) set.kept = kept;
   for (const x of earlier) x.replacedBy = set.id;
   // presented after the last day to present, or the credit's expiry: the seller's call, on the file (UCP 600 Art. 14 c, 6 d)
-  const last = presentBy(st, s);
+  const last = presentBy(st, s, through);
   if (s.payment === "lc" && last && homeDay(t) > homeDay(last))
     goneAhead(st, s, a, "bank:present", [flag("presented_late", `Presented after ${fmtDate(last, "en")}, the last day to present under the credit`, `Представлено после ${fmtDate(last, "ru")} — последнего дня представления по аккредитиву`)]);
   const space = spaceFor(st, s, s.importer, bank);
@@ -4550,7 +4595,7 @@ function presentSet(st: State, a: Actor, s: Shipment, set: BankSet, through: str
   const electronic = eucp(st, s), eblAway = s.docs.some((d) => st.docs[d]?.ebl?.state === "active" && st.docs[d]?.ebl?.holder !== bank);
   if (electronic && !eblAway) set.received = { at: t, by: a.person };
   // the pre-check as of the day it is presented, not the day the set was made
-  set.terms = againstTerms(st, s, { docs: set.docs, at: t });
+  set.terms = againstTerms(st, s, { docs: set.docs, at: t, through });
   // through the seller's own bank: the one it named on the file, else the one it says
   const own = s.sellerBank ? orgName(st, s.sellerBank).en : "";
   if (own || through.trim()) set.through = own || through.trim();
@@ -4696,7 +4741,7 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
     ...(kind === "discrepant" && extra.disposal ? { disposal: extra.disposal } : {}), ...(kind === "accepted" && extra.maturity ? { maturity: extra.maturity, ...off } : {}),
     // (returned where the seller called for the draft to be protested: the bank records it protested, URC 522 Art. 24)
     ...(kind === "returned" && protestOnReturn(s, set) ? { protested: true as const } : {}) }];
-  const what = actName(s, kind, set.acts), bank = orgName(st, a.org);
+  const what = actName(s, kind, set.acts, undefined, honourOf(st, s, set)), bank = orgName(st, a.org);
   // the documents returned (refused under a credit, or unpaid under a collection): the eBL among them goes back with
   // them, to whoever passed it to the bank, under the same reference (UCP 600 Art. 16(c)(iii)(b); URC 522 Art. 26)
   const title = kind === "returned" ? s.docs.map((id) => st.docs[id]).find((d) => d?.ebl?.state === "active" && d.ebl.holder === a.org) : undefined;
@@ -4952,7 +4997,7 @@ export function receiveOriginals(st: State, a: Actor, shipId: string, setId: str
     return;
   }
   set.received = { at: t, by: a.person, ...(yours ? { ref: yours } : {}) };
-  const by = s.payment === "lc" ? presentBy(st, s) : undefined;
+  const by = s.payment === "lc" ? presentBy(st, s, set.through) : undefined;
   if (by && !set.through && homeDay(t) > homeDay(by))
     goneAhead(st, s, a, "bank:received", [flag("received_late", `Received after ${fmtDate(by, "en")}, the last day for presenting under the credit`, `Получено после ${fmtDate(by, "ru")} — последнего дня представления по аккредитиву`)]);
   addEvent(s, t, renderBi(msg("history.receiveOriginals.6", { bank: { text: bank }, id: { code: `${set.id}` }, yours: { code: `${refIn(yours)}` } })), bank, "banks");
@@ -5724,6 +5769,7 @@ export function acceptShipment(st: State, a: Actor, shipId: string) {
   addEvent(s, now(), renderBi(msg("history.acceptAppointment.1", { actor: { org: a.org, role: true } }), { st, s }), nameOf(st, a));
   if (s.customs.shareOnAccept) { if (!s.customs.shared) shareOpened(st, s, a); else delete s.customs.shareOnAccept; }
   recheck(st, s);
+  reviewMoved(st, s);
   audit(st, a, "broker", renderBi(msg("audit.acceptShipment.1", { id: { code: `${s.id}` }, importer: { org: s.importer } }), { st }));
   notify(st, "trade", s.importer, msg("notice.acceptShipment.1", { org: { org: a.org, role: true }, file: { code: `${s.id}` } }),
     msg("notice.acceptShipment.2"), `/trade/shipment/?id=${s.id}`, { mail: "appointment_answered", act: "broker.accept" });
@@ -5785,7 +5831,7 @@ function attachAppointment(st: State, s: Shipment, broker: string) {
 /** A file goes to its broker: what the one before owed on it moves to them, and a copy of its appointment in force is the file's paper. */
 function giveToBroker(st: State, s: Shipment, broker: string) {
   delete s.brokerDeclined;
-  if (s.broker && s.broker !== broker) swapParty(st, s, s.broker, broker);
+  if (s.broker && s.broker !== broker) { dropBrokersDraft(st, s, s.broker); swapParty(st, s, s.broker, broker); }
   // the file had no broker: what the rules give the broker (the agencies' approvals, collecting the delivery order
   // with no agent known) the importer held meanwhile, unless it has applied already; it is the broker's now
   if (!s.broker) for (const it of s.checklist) {
@@ -6059,6 +6105,18 @@ export function endMandate(st: State, a: Actor, id: string) {
 }
 
 /**
+ * The declaration a broker's people prepared (or its signatory approved and nobody filed) was an act under its
+ * appointment: it doesn't pass to the next broker, which is appointed as the first was and prepares its own (History
+ * keeps who prepared this one). Read by the end of an appointment and by a file given to another broker.
+ */
+function dropBrokersDraft(st: State, s: Shipment, broker: string) {
+  if (s.declaration.state !== "draft" && s.declaration.state !== "approved") return;
+  const signed = s.declaration.state === "approved";
+  eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready", droppedFrom: broker } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
+  addEvent(s, now(), renderBi(msg(signed ? "history.brokerOff.signed" : "history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
+}
+
+/**
  * An appointment that ended authorises nothing (ТК ЕАЭС ст. 401, 405): the broker comes off the importer's
  * files not yet declared, what it held goes back to the importer, and each file waits for a broker again.
  */
@@ -6081,13 +6139,7 @@ function brokerOff(st: State, importer: string, broker: string) {
     }
     delete s.broker; s.brokerLeft = { org: broker, at: now() };
     addEvent(s, now(), renderBi(msg("history.brokerOff.1", { broker: { org: broker } }), { st }), b("Sila", "Sila"));
-    // the declaration its people prepared was an act under the appointment: it doesn't pass to the next broker, which
-    // is appointed as the first was and prepares its own (History keeps who prepared this one)
-    if (s.declaration.state === "draft" || s.declaration.state === "approved") {
-      const signed = s.declaration.state === "approved";
-      eachDeclaration(s, ({ preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }) => (d.state === "draft" || d.state === "approved" ? { ...d, state: "not_ready" } : { preparedBy: _p, preparedAt: _pa, approvedBy: _a, approvedAt: _aa, ...d }));
-      addEvent(s, now(), renderBi(msg(signed ? "history.brokerOff.signed" : "history.brokerOff.2", { broker: { org: broker } }), { st }), b("Sila", "Sila"), "gov");
-    }
+    dropBrokersDraft(st, s, broker);
     notify(st, "trade", importer, msg("notice.brokerOff.1", { file: { code: `${s.id}` } }),
       msg("notice.brokerOff.2", { broker: { org: broker, owns: true } }), fileHref("trade", s.id), { mail: "update" });
   }
@@ -6352,6 +6404,31 @@ export function setOwnEmail(st: State, a: Actor, email: string) {
   const was = p.email;
   p.email = e;
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.setOwnEmail.1", { was: { code: `${was}` }, e: { code: `${e}` } })));
+}
+
+/**
+ * The importer asks for an invoice to top up its balance with Sila (a bank transfer; decision В-41): a whole number of
+ * roubles. The invoice is the journal's `invoice` line; Sila records the payment against it (recordTopUp).
+ */
+export function requestInvoice(st: State, a: Actor, rub: number) {
+  need(canTopUp(st, a), "not_now", "Your company's administrator tops up the balance", "Баланс пополняет администратор компании");
+  need(Number.isInteger(rub) && rub >= 1 && rub <= 10_000_000, "bad_amount", "Give a whole number of roubles, from 1 to 10 000 000", "Укажите целое число рублей — от 1 до 10 000 000");
+  const id = uid("INV");
+  (st.billing ??= []).push({ id, org: a.org, kind: "invoice", rub, at: now(), by: a.person });
+  audit(st, a, wsOf(st, a.org), renderBi(msg("audit.requestInvoice.1", { invoice: { code: id }, rub: { code: `${rub}` } })));
+  return id;
+}
+
+/** Sila's administrator records an invoice paid, from the bank's statement (its payment order's number): the top-up, once. */
+export function recordTopUp(st: State, a: Actor, invoice: string, order: string) {
+  need(canRecordTopUp(st, a), "not_now", "Sila's administrator records a payment", "Оплату отмечает администратор Sila");
+  const inv = (st.billing ?? []).find((e) => e.id === invoice && e.kind === "invoice");
+  if (!inv) throw new Missing(invoice);
+  need(!(st.billing ?? []).some((e) => e.kind === "topup" && e.invoice === invoice), "already_paid", "That invoice is already recorded as paid", "Этот счет уже отмечен как оплаченный");
+  const o = order.trim();
+  need(!!o, "order_needed", "Give the number of the payment order from the bank's statement", "Укажите номер платежного поручения из выписки банка");
+  st.billing!.push({ id: uid("BL"), org: inv.org, kind: "topup", rub: inv.rub, at: now(), by: a.person, invoice, order: o });
+  audit(st, a, "admin", renderBi(msg("audit.recordTopUp.1", { invoice: { code: invoice }, rub: { code: `${inv.rub}` }, order: { code: o } })));
 }
 
 /** A supplier who answered a request link finishes the pre-filled sign-up; Sila admin then verifies the company. */
@@ -6914,8 +6991,20 @@ function eachDeclaration(s: Shipment, change: (d: Declaration) => Declaration) {
   if (s.declarations) s.declarations = Object.fromEntries(Object.entries(s.declarations).map(([o, d]) => [o, change(d)]));
 }
 
+/**
+ * A declaration approved and not filed goes back to a draft, its signature taken back (ТК ЕАЭС ст. 112, 113): by the broker
+ * preparing it again, or by a document it stands on coming in again. The sheet is the broker's to approve once more.
+ */
+function takeSignatureBack(st: State, s: Shipment, by: Bi, why: Msg) {
+  if (s.declaration.state !== "approved") return;
+  s.declaration = { ...s.declaration, state: "draft", approvedBy: undefined, approvedAt: undefined };
+  if (s.declarations) s.declarations = Object.fromEntries(Object.entries(s.declarations).map(([o, d]) => [o, d.state === "approved" ? { ...d, state: "draft" as const, approvedBy: undefined, approvedAt: undefined } : d]));
+  addEvent(s, now(), renderBi(why, { st, s }), by, "gov");
+}
+
 export function prepareDeclaration(st: State, a: Actor, shipId: string, consignor?: string) { onConsignment(st, shipId, consignor, (s, v) => {
   const open = needNone(prepareBlockers(st, v, a));
+  takeSignatureBack(st, s, nameOf(st, a), msg("history.takeSignatureBack.1"));
   s.declaration = { ...s.declaration, state: "draft", preparedBy: a.person, preparedAt: now() };
   addEvent(s, now(), b("Declaration sheet prepared", "Проект декларации подготовлен"), nameOf(st, a), "gov");
   goneAhead(st, s, a, "prepare", open);
@@ -7083,7 +7172,7 @@ export const EARLY_RELEASE_BASES: readonly EarlyReleaseBasis[] = ["aeo", "priori
  * examination and its result, or their release with the customs system's reference. An officer or the file's broker records
  * it, and the importer's side and customs read it on the file; the decision stays customs', in the customs system (docs/adr/0028).
  */
-export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy", d: { result?: "matches" | "differs"; note?: string; ref?: string; on?: string }) {
+export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy" | "amendment", d: { result?: "matches" | "differs"; note?: string; ref?: string; on?: string }) {
   const s = ship(st, shipId);
   need(canRecordAfterFiling(st, a, s), "not_yours", "Customs or the file's broker records what the customs system shows, once the declaration is filed", "Данные таможенной системы записывает таможня или таможенный представитель досье — после подачи декларации");
   need(!d.on || homeDay(d.on) <= postToday(s.post), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
@@ -7103,6 +7192,13 @@ export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "ex
     need(/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the release reference the customs system shows", "Укажите номер выпуска из таможенной системы");
     s.declaration.release = { ref: ref!, on, ...who };
     what = renderBi(msg("act.recordAfterFiling.2", { ref: { code: `${ref}` } }));
+  } else if (kind === "amendment") {
+    // an amendment to the declaration's particulars (КДТ, ТК ЕАЭС ст. 112), by choice, before or after the release: the
+    // declarant's own, with the number the customs system gives it
+    need(isFileBroker(s, a), "not_yours", "The declarant's broker records an amendment to its declaration", "Изменение сведений декларации записывает таможенный представитель — декларант");
+    need(/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the number of the amendment as the customs system shows it", "Укажите номер изменения из таможенной системы");
+    s.declaration.amendments = [...(s.declaration.amendments ?? []), { ref: ref!, on, ...(note ? { note } : {}), ...who }];
+    what = renderBi(msg("act.recordAfterFiling.5", { ref: { code: `${ref}` } }));
   } else {
     // goods an agency refused: what the broker filed in the customs system for them, the re-export or the destruction
     need(Object.values(s.agencies ?? {}).some((x) => !!x.outcome && isRefusal(x.outcome.kind)) || Object.entries(s.after ?? {}).some(([k, x]) => (k.startsWith("decision:") || k.startsWith("hold:")) && x.kind === "refused"), "not_refused", "No agency refused these goods", "Ни один орган не отказал в отношении этих товаров");
@@ -7372,6 +7468,14 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
       set.remindedAt = now();
     }
   }
+  // goods arrived under a declaration filed before them: the broker is reminded once to notify customs of their placement
+  // (ТК ЕАЭС ст. 114 п. 3), by the day its 30 days end; a reminder, never a step: nothing waits on it
+  for (const s of files) {
+    const due = placementDue(s);
+    if (!due || s.placementTold || !st.orgs[due.broker]) continue;
+    s.placementTold = now();
+    notify(st, wsOf(st, due.broker), due.broker, msg("procedure.placement.title", { file: { code: s.id } }), msg("procedure.placement", { no: { code: due.no }, last: { date: due.last } }), fileHref(wsOf(st, due.broker), s.id), { mail: "reminder" });
+  }
   // a collection gone unpaid with no instruction from the seller: the seller a month and a week before the 60 days are
   // up, the bank on the day it may return the documents (URC 522 Art. 26(c)(iii))
   for (const set of st.bankSets ?? []) {
@@ -7467,7 +7571,7 @@ export function noteWork(st: State, a: Actor | null, files: unknown[]) {
 
 /** The file a notice is about, by the link it carries (fileHref: `?id=`), where the file is at hand. */
 const noticeFile = (st: Pick<State, "shipments">, n: Pick<Notice, "href">) => {
-  const id = /[?&]id=([^&#]+)/.exec(n.href)?.[1];
+  const id = hrefId(n.href);
   return id ? st.shipments.find((s) => s.id === decodeURIComponent(id)) : undefined;
 };
 
@@ -7571,26 +7675,30 @@ export function markReviewed(st: State, a: Actor, shipId: string) {
   const s = ship(st, shipId);
   need(customsSees(st, a, s), "not_sent", "The file isn't sent to customs", "Досье не направлено в таможню");
   need(!s.cancelled, "cancelled", "The importer cancelled the file: there is nothing to review", "Импортер отменил досье: проверять нечего");
-  if (s.customs.reviewed) return;
-  const at = now();
-  s.customs.reviewed = { by: a.person, at, ...reviewRecord(st, s, at) };
-  addEvent(s, now(), b("Reviewed by customs before arrival", "Проверено таможней до прибытия"), { ...b("Customs", "Таможня"), org: a.org }, "gov");
-  // (the act whole in the title, the line the file: the line said the title again)
-  tellDeclarant(st, s, a.org, msg("notice.markReviewed.1", { file: { code: s.id } }), fileLine(s), undefined, "customs.review");
+  if (reviewStands(s)) return;
+  need(canMarkReviewed(st, a, s), "not_due", "The goods are released: there is nothing left to review", "Товары выпущены: проверять нечего");
+  const at = now(), late = hasArrived(s);
+  s.customs.reviewed = { by: a.person, at, ...reviewRecord(st, s, at), ...(late ? { late: true as const } : {}) };
+  // (a mark for customs' own officers: no one else is told, and no step, term or status of anyone else's moves)
+  addEvent(s, at, renderBi(msg(late ? "history.markReviewed.2" : "history.markReviewed.1")), { ...b("Customs", "Таможня"), org: a.org }, "customs");
   audit(st, a, "customs", renderBi(msg("audit.markReviewed.1", { id: { code: `${s.id}` } })), s.post);
 }
 
 /**
- * A new version of a document reaching customs after it marked the file reviewed before arrival: the mark goes, the file
- * is to review again on the desk, and the post hears what changed (QA WL-12). Its history keeps both.
+ * What customs' review covered changing after it marked the file (a new version of a document reaching it, or the
+ * file's origin, terms, codes, value or parties): the mark stays, as made before the changes with what changed, and the
+ * post alone hears it, the file being to review again on the desk (declared.ts reviewStale; QA WL-12, A4-03). `docs`: the
+ * documents that reached customs now; the rest is read from the file itself, so every command that changes it calls this.
  */
-function reviewChanged(st: State, s: Shipment, docs: string[]) {
-  const r = s.customs.reviewed, newer = r ? docs.map((d) => st.docs[d]).filter((d) => d && d.version > 1) : [];
-  if (!newer.length) return;
-  const what = b(listIn(newer.map((d) => lowerFirst(docOn(s, d.type).en)), "en"), listIn(newer.map((d) => lowerFirstRu(ruOf(docOn(s, d.type)))), "ru"));
-  delete s.customs.reviewed;
-  addEvent(s, now(), renderBi(msg("history.reviewChanged", { what: { text: what } })), b("Sila", "Sila"), "gov");
-  notify(st, "customs", CUSTOMS, msg("notice.reviewChanged.1", { file: { code: s.id } }), msg("notice.reviewChanged.2", { what: { text: what } }), `/customs/pack/?id=${s.id}`, { post: s.post });
+function reviewMoved(st: State, s: Shipment, docs: string[] = []) {
+  const r = s.customs.reviewed;
+  if (!r) return;
+  const keys = reviewStale(s, docs.some((d) => (st.docs[d]?.version ?? 1) > 1) ? ["documents"] : []);
+  if (!keys.length) return;
+  r.changed = { at: now(), keys: [...(r.changed?.keys ?? []), ...keys] };
+  const what = reviewChangedWords(keys);
+  addEvent(s, now(), renderBi(msg("history.reviewChanged", { what: { text: what, noun: true } })), b("Sila", "Sila"), "customs");
+  notify(st, "customs", CUSTOMS, msg("notice.reviewChanged.1", { file: { code: s.id } }), msg("notice.reviewChanged.2", { what: { text: what, noun: true } }), `/customs/pack/?id=${s.id}`, { post: s.post });
 }
 
 /** The officer who marked the file reviewed takes the mark back the same day: the file is to review again on the desk; its history keeps both. */
@@ -7656,7 +7764,7 @@ export function askDocuments(st: State, a: Actor, shipId: string, asks: { type: 
       : renderBi(msg("act.askDocuments.1", { type: { docType: type }, by: { text: by } }), { st, s });
     const item: ChecklistItem = {
       key: `Q-${qid}`, type, label,
-      owner, due: "before_arrival", ...(answerBy ? { dueAt: answerBy } : {}), state: "to_submit", addedBy: "customs", reason: text, question: qid,
+      owner, due: "before_release", ...(answerBy ? { dueAt: answerBy } : {}), state: "to_submit", addedBy: "customs", reason: text, question: qid,
       ...(issuer && !onImporterSide(s, issuer) ? { from: issuer } : {}) };
     s.checklist.push(item);
     addEvent(s, now(), renderBi(msg("history.askDocuments.1", { who: { text: who }, owner: { org: owner }, label: { text: label, noun: true }, text: { text } }), { st }), who, "gov");
@@ -8039,8 +8147,10 @@ function readingTaken(read: CircularReading | undefined, got: Omit<CircularReadi
 // ------------------------------------------------------------------ verification of foreign companies
 
 /**
- * A reviewer at Sila decides what monitoring found. Cleared: the check it held is made again and stands. Confirmed: the
- * company is suspended, and every file it is on shows it.
+ * A reviewer at Sila decides what monitoring found. Cleared: the check it held is made again and stands. Confirmed: a
+ * flag on the company, with the list, the entry and the day, and every file it is on shows it. Never a block: the
+ * banks and others the law names freeze property (115-ФЗ ст. 5, 7), not Sila; its buyers and brokers decide what to do on
+ * a file, and only Sila's admin suspends a company, by a separate act (suspendOrg).
  */
 export function decideAlert(st: State, a: Actor, org: string, alert: string, clear: boolean, note: string) {
   need(isSila(st, a), "not_sila", "Only Sila's staff decide what monitoring found", "Решения по результатам мониторинга принимают только сотрудники Sila");
@@ -8048,27 +8158,23 @@ export function decideAlert(st: State, a: Actor, org: string, alert: string, cle
   const al = [...(o?.kyb?.alerts ?? []), ...(o?.alerts ?? [])].find((x) => x.id === alert);
   need(o && al, "no_alert", "There is no such alert", "Такого оповещения нет");
   need(al.state === "open", "already_decided", "The alert is already decided", "По оповещению уже принято решение");
-  need(clear || note.trim(), "no_reason", "Say why the company is suspended", "Укажите причину приостановления компании");
+  need(clear || note.trim(), "no_reason", "Say why the match is confirmed", "Укажите, почему совпадение подтверждено");
   al.state = clear ? "cleared" : "confirmed";
   al.decided = { by: a.person, at: now(), note };
-  // the same company, on a US export-control list only: on its record and in its risk, suspending nothing; its buyers
-  // hear it on each file, as the public fact it is
-  if (!clear && usListsOnly(al)) {
-    const on = usListsOf(al);
+  // the same company, on a list: on its record and in its risk, suspending nothing; its buyers and brokers hear it on
+  // each file, with the entry and the day, as the flag it is
+  if (!clear) {
+    const on = listsOf(al), usOnly = usListsOnly(al), refs = (al.matches ?? []).map((m) => ({ code: m.ref }));
     for (const s of st.shipments) if (partiesOf(s).includes(org)) {
       recheck(st, s);
       tellParties(st, s, org, msg("notice.decideAlert.1", { short: { text: o.short }, on: { text: on }, file: { code: s.id } }),
-        msg("notice.decideAlert.2"), "update");
+        usOnly ? msg("notice.decideAlert.2") : msg("notice.decideAlert.3", { refs: { list: refs, join: "bare" }, day: { date: now() } }), "update");
     }
     audit(st, a, "admin", renderBi(msg("audit.decideAlert.1", { short: { text: o.short }, on: { text: on }, note: { code: `${note}` } })));
     return;
   }
-  if (!clear) o.suspended = { at: now(), reason: note };
-  for (const s of st.shipments) if (partiesOf(s).includes(org)) {
-    recheck(st, s);
-    if (!clear) tellParties(st, s, org, msg("notice.suspendOrg.1", { o: { text: o.short }, id: { code: s.id } }), { en: note }, "update");
-  }
-  audit(st, a, "admin", clear ? renderBi(msg("audit.decideAlert.2", { short: { text: o.short }, text: { text: al.text } })) : renderBi(msg("audit.decideAlert.3", { short: { text: o.short }, note: { code: `${note}` } })));
+  for (const s of st.shipments) if (partiesOf(s).includes(org)) recheck(st, s);
+  audit(st, a, "admin", renderBi(msg("audit.decideAlert.2", { short: { text: o.short }, text: { text: al.text } })));
 }
 
 /**
@@ -8916,7 +9022,7 @@ export const noticesFor = (st: State, ws: Ws, org: string, person?: Person): Not
  */
 export function noticeWords(st: State, n: Notice): Notice {
   if (!n.say) return n;
-  const id = n.href.match(/[?&]id=([^&]+)/)?.[1];
+  const id = hrefId(n.href);
   const ctx = { st, s: id ? st.shipments.find((x) => x.id === id) : undefined, viewer: n.org };
   try {
     return { ...n, ...(n.say.title ? { title: renderBi(n.say.title, ctx) } : {}), ...(n.say.body ? { body: renderBi(n.say.body, ctx) } : {}) };
@@ -8951,7 +9057,7 @@ const RAW = {
   chooseValuationMethod, openedLink, createShipment, submitDocument, surrenderEbl, eblToPaper, answerSurrender, sendEblAway, surrenderElsewhere, eblAnswered, askSurrender, surrenderAnswered, receiveEbl, eblIssuedByCarrier, attachEbl, askLine, askForOrder, nameForwarder, nameSupplier, startBl, saveBl, sendBlForCheck,
   answerBl, issueBl, endorseEbl, transferEbl, nameSellerBank, askAmendment, endBlAmendment, addDocument, reuseContract, confirmCodes, requestItems, updateDates, addInvoice, dropInvoice,
   cancelShipment, sendCreditCancel, answerCreditCancel, recordCreditCancel, deleteShipment, clearFiles, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, correctDetails, answerOrder, answerOrderChange, withdrawOrderChange, declineRequest, answerCollection, confirmPayment, markPaid, confirmPriceChange, recordRelease, recordEarlyRelease, takeTripDoc, openAsked, sendAdvice, sendSetOriginals, receiveOriginals, setShared, releaseDocuments, shareWithBank, closeBankSpace, releaseGoods, instructBankOnGoods, appointBroker, appointBrokerByEmail, chooseBroker, setMandateSharing, renewPaper, addPaper, endMandate, recordBrokerContract, inviteOrg,
-  papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
+  requestInvoice, recordTopUp, papersToAccounts, recheckFiles, retariffFiles, inviteClient, inviteBroker, askImporter, answerBrokerAsk, changeEmail, setContact, setCustomsCode, setOwnEmail, acceptAppointment, declineAppointment, acceptShipment, declineShipment, nameBroker, claimAccount, registerCompany, addMember, addPersonAt, renamePersonAt, addOrg, setAccess, removeMember, closeAccount, deleteAccountOf, closeCompany, joined, openJoinLink, closeJoinLink, askToJoin, decideJoin, returnItem, reissueLink,
   prepareDeclaration, approveDeclaration, recordFiled, recordFilingUndone, recordAfterFiling,
   makeBankSet, nameBank, askFinancing, answerFinancing, sendOriginals, receiveBills, handOver, takeBack, chooseSender, returnOriginals, setCarriage, releaseByTelex, arrangeClearance, askDocument, withdrawAsk, shareAsk, sendDoc, setCollectionTerms, instructCollection, declineAmendment, presentBankSet, presentAsTheyAre, recordBankAct, answerAmendment, answerWaiver, honourCollection, refuseCollection, recordBankRelease, recordGuarantee, returnGuarantee, returnGuaranteeToBank, cancelGuarantee, askAnotherBank, setIndustry, recordIndustry, recordDutyExempt, declineCredit, recordSetPdf, recordPackagePdf, recordBrief, opsAlert, answerQuestion, replyQuestion, viewPack, setDigest, setPostConfig, setBackstop, recordStep,
   markReviewed, undoReview, askQuestion, askDocuments, passOn, askOptional, viewAgencyFile, markAgencyChecked, planAgency,

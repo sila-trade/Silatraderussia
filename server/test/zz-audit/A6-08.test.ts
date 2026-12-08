@@ -7,6 +7,7 @@ import { sweepSessions } from "../../src/auth/sessions";
 import { sweepSignatures } from "../../src/auth/signing";
 import { loadConfig } from "../../src/config";
 import { storeBlob, sweepBlobs, useFilesKey } from "../../src/core/blobs";
+import { sweepClosedFiles } from "../../src/core/closed-files";
 import { eraseOldCommands } from "../../src/core/command-log";
 import { installServerEnv, loadTariffFile, tariffPath } from "../../src/core/env";
 import { loadScenario } from "../../src/core/fixtures";
@@ -44,6 +45,7 @@ describe("A6-08: a file closed past its records period is deleted", () => {
     for (let i = 0; i < 3; i++) {
       for (const f of [sweepSessions, sweepRateLimits, sweepMail, sweepSignatures, sweepBlobs]) await f(pool);
       await eraseOldCommands(pool, loadConfig().COMMAND_LOG_DAYS);
+      await sweepClosedFiles(pool, loadConfig().TRADE_RECORDS_YEARS);
     }
     const left = (await pool.query<{ files: string; docs: string; blobs: string }>(`select
       (select count(*) from shipments where id = $1) as files,

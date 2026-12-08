@@ -1,8 +1,8 @@
 import { spellOut } from "../spell";
 import type { Bi } from "../../i18n";
-import { type BodyId, type Cite, cite } from "../law";
+import { type BodyId, type Cite, cite, INSTRUMENT } from "../law";
 import { type DocType, type Goods, type Milestone, type Mode, PURPOSES, type Purpose, type RuleOwner } from "../types";
-import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, KP_ARMS, KP_BAN, KP_BAN_NAMED, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES, VEHICLES } from "./lists";
+import { ALCOHOL, ALCOHOL_MARKED, ALCOHOL_PRODUCTS, EMBARGO, EMBARGO_COUNTRIES, EMBARGO_TO, FISH_SEAFOOD, KP_ARMS, KP_BAN, KP_BAN_NAMED, MEDICINES, PET_FOOD_RETAIL, RECYCLING_FEE_CODES, ROAD_VEHICLES, TOBACCO, STURGEON, TYPE_APPROVED, UA_BAN, UA_BAN_EXCEPT, UA_BAN_NAMED, UNFRIENDLY_COUNTRIES } from "./lists";
 import { MARKED } from "./marking";
 import type { Trigger } from "./trigger";
 
@@ -90,11 +90,18 @@ export type Requirement = {
   condition?: true;
 };
 
+/** What a requirement rests on, from the library: "text" only where an act it cites is held in full or in part, else the secondary source the instrument names. */
+const basisOf = (citeTo: Cite[], declared: Requirement["basis"]): Requirement["basis"] =>
+  declared !== "text" || citeTo.some((c) => INSTRUMENT[c.law]?.text !== "reference") ? declared : "secondary";
 const R = (id: string, body: BodyId, when: Trigger, kind: Requirement["kind"], what: Bi, stage: Requirement["stage"], citeTo: Cite[], basis: Requirement["basis"], x: Partial<Requirement> = {}): Requirement =>
-  ({ id, body, when, kind, what, stage, cite: citeTo, basis, ...x });
+  ({ id, body, when, kind, what, stage, cite: citeTo, basis: basisOf(citeTo, basis), ...x });
 // (the product speaks Russian: a requirement's words are Russian, its English the same words for Sila's own logs)
 const ru = (en: string, rus: string): Bi => ({ en: spellOut(en), ru: rus });
 
+/** The CITES permit of the exporting country, asked of the goods of a listed species (cites-species, cites-sturgeon). */
+const CITES_ASK: Ask = { rule: "G-CITES", owner: "exporter", due: "before_shipping", note: ru("The exporting country's CITES permit, or its re-export certificate, before the goods ship", "Разрешение СИТЕС страны-экспортера или ее сертификат на реэкспорт, до отгрузки товаров") };
+/** Medicines for human use: the headings of medicaments a line comes under the Ministry of Health's control for (lists.ts MEDICINES). */
+const MEDICINE: Trigger = { all: [{ agency: [8] }, { hs: MEDICINES }] };
 /** The goods Decision No. 130's point 5 asks proof of conformity of, said to be imported for one of these purposes (point 6). */
 const forPurpose = (p: readonly Purpose[]): Trigger => ({ all: [{ any: [{ listed: "certificate" }, { listed: "declaration" }] }, { not: { hs: ROAD_VEHICLES } }, { purpose: p }] });
 const tk = (...a: string[]) => cite("eaeu-customs-code", ...a);
@@ -103,7 +110,8 @@ const vet317 = cite("cu-317-2010");
 const vetLaw = (...a: string[]) => cite("ru-law-4979-1", ...a);
 const phyto = (...a: string[]) => cite("eec-157-2016", ...a);
 const plantLaw = (...a: string[]) => cite("ru-fz-206-2014", ...a);
-const san = (...a: string[]) => cite("cu-299-2010", ...a);
+/** a point of the sanitary measures Decision 299 approves, in its wording in force (the Procedure, annex 2 of the current text) */
+const san = (...a: string[]) => cite("cu-299-2010-current", ...a);
 const sanLaw = (...a: string[]) => cite("ru-fz-52-1999", ...a);
 const conformity = (...a: string[]) => cite("eec-130-2021", ...a);
 const techLaw = (...a: string[]) => cite("ru-fz-184-2002", ...a);
@@ -112,7 +120,7 @@ const ntm = cite("eec-30-2015");
 /** a point of a regulation Decision 30 approves, in its wording in force ("A14-8": annex 14, point 8) */
 const nt = (...pts: string[]) => cite("eec-30-2015-current", ...pts);
 /** the rules of origin for the tariff preferences (Решение Совета ЕЭК № 60) */
-const pref = (...a: string[]) => cite("eec-60-2018", ...a);
+const pref = (...a: string[]) => cite("eec-60-2018-current", ...a);
 const embargo = (...a: string[]) => cite("ru-pp-778-2014", ...a);
 const alcohol = (...a: string[]) => cite("ru-fz-171-1995", ...a);
 const tobacco = (...a: string[]) => cite("ru-fz-203-2023", ...a);
@@ -129,7 +137,7 @@ export const REQUIREMENTS: Requirement[] = [
   // goods of a developing or least developed country on the Commission's list, Договор о ЕАЭС ст. 36)
   R("origin-proof", "ru-fts", { preference: true }, "document", ru("For the tariff preference: a certificate of origin on form A issued by the authorised body of the country the goods are of, or, for a consignment whose customs value is no more than the equivalent of EUR 5,000, a declaration of origin on the commercial documents",
     "Для тарифной преференции: сертификат о происхождении товара формы «А», выданный уполномоченным органом страны происхождения, либо для партии таможенной стоимостью не более суммы, эквивалентной 5 000 евро, декларация о происхождении товара в коммерческих документах"),
-    "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-30", "A1-41", "A1-42")], "text", { doc: "COO", by: "exporter" }),
+    "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-24", "A1-32", "A1-33")], "text", { doc: "COO", by: "exporter" }),
   // (a free trade agreement's rates, on goods of the partner's origin the decision on its rates sets below the ЕТТ's:
   // proved by the document of origin the agreement's rules of origin set, presented with the declaration; tariff.ts ftaOn)
   R("origin-fta-vn", "ru-fts", { all: [{ fta: true }, { country: ["VN"] }] }, "document", ru("For the rates under the EAEU–Vietnam Free Trade Agreement: the original certificate of origin on form EAV for this consignment, issued by Vietnam's authorised body before or at export, valid 12 months from its issue and presented no later than the declaration is filed. Not needed where the goods' customs value is no more than USD 200",
@@ -240,7 +248,7 @@ export const REQUIREMENTS: Requirement[] = [
   R("vet-register", "ru-rsn", { agency: [1] }, "registration",
     ru("Goods under veterinary control come in only from exporting establishments on the register of organisations and persons producing, processing or storing them for import into the Union (point 3.16)",
       "Ввоз подконтрольных товаров разрешается с предприятий-экспортеров, включенных в Реестр организаций и лиц, осуществляющих производство, переработку и (или) хранение подконтрольных товаров, ввозимых на таможенную территорию Союза (п. 3.16 Положения)"),
-    "before-import", cite("cu-317-2010", "A2-1-4"), "list", { by: "exporter",
+    "before-import", cite("cu-317-2010-current", "A2-3-16"), "list", { by: "exporter",
       onList: ru("Whether the establishment is on the register on the day of shipment, for the goods it ships, Rosselkhoznadzor sees in FGIS Cerberus", "Включено ли предприятие в Реестр на день отгрузки по отгружаемой продукции, Россельхознадзор проверяет во ФГИС «Цербер»") }),
   // (goods bearing a trademark come in with its rightholder's consent; without it, only goods of the groups the Ministry of
   // Industry and Trade lists that the rightholder or another with its consent put on the market abroad (parallel import).
@@ -286,14 +294,14 @@ export const REQUIREMENTS: Requirement[] = [
       ask: { rule: "G-PHYTO", owner: "exporter", due: "before_shipping", goods: ["agri"], note: ru("Issued by the exporting country's plant protection organisation", "Выдается органом по карантину растений страны-экспортера") } }),
 
   // ---------------------------------------------------------------- state registration (Роспотребнадзор, mark 4)
-  R("sgr", "ru-rpn", { agency: [4] }, "registration", ru("A certificate of state registration in the EEC's unified register: goods subject to state registration are imported only with it (point 17 of the Procedure)",
+  R("sgr", "ru-rpn", { any: [{ agency: [4] }, { listed: "sgr" }] }, "registration", ru("A certificate of state registration in the EEC's unified register: goods subject to state registration are imported only with it (point 17 of the Procedure)",
     "Свидетельство о государственной регистрации, внесенное в Единый реестр ЕЭК: продукция, подлежащая государственной регистрации, ввозится только при его наличии (п. 17 Порядка)"),
-    "before-import", [...san("A4-17"), ...sanLaw("43")], "text", { doc: "SGR", by: "importer",
+    "before-import", [...san("A2-17"), ...sanLaw("43")], "text", { doc: "SGR", by: "importer",
       ask: { rule: "G-SGR", owner: "importer", due: "before_declaration", goods: ["food", "chemicals"], note: ru("The registration's number in the EEC's register: the manufacturer or the importer obtains it", "Номер СГР из Единого реестра ЕЭК: получает изготовитель или импортер") } }),
   // (a line the list names only in part, "из 2915": the registration where the goods are those it names; not asked)
   R("sgr-part", "ru-rpn", { agency: [15] }, "registration", ru("Goods the list names as part of a heading are imported with a certificate of state registration in the EEC's unified register where they are those the list names (point 17 of the Procedure)",
     "Товары, которые перечень называет частью позиции, ввозятся со свидетельством о государственной регистрации, внесенным в Единый реестр ЕЭК, если относятся к названным в перечне (п. 17 Порядка)"),
-    "before-import", [...san("A4-17"), ...sanLaw("43")], "list", { doc: "SGR", by: "importer", onList: ru("Where the goods are those section II of the list names", "Где товар относится к названным в разделе II перечня") }),
+    "before-import", [...san("A2-17"), ...sanLaw("43")], "list", { doc: "SGR", by: "importer", onList: ru("Where the goods are those section II of the list names", "Где товар относится к названным в разделе II перечня") }),
 
   // ---------------------------------------------------------------- the technical regulations' conformity document (ФГИС Росаккредитации)
   // (a wheeled vehicle's conformity is its type approval, vehicle-type below: lists.ts ROAD_VEHICLES)
@@ -343,7 +351,7 @@ export const REQUIREMENTS: Requirement[] = [
     "Товары для ликвидации последствий стихийных бедствий, чрезвычайных ситуаций: письменное подтверждение государственного органа государства-члена в сфере чрезвычайных ситуаций, что товары предназначены для этих целей (пп. «и» п. 6)"),
     "with-documents", conformity("A1-6"), "text", { doc: "PURPBASIS", by: "importer",
       ask: { rule: "G-PURPOSE-BASIS", owner: "importer", due: "before_declaration", note: ru("The written confirmation of the emergency authority that the goods are meant for the disaster", "Письменное подтверждение органа в сфере чрезвычайных ситуаций, что товары предназначены для ликвидации последствий") } }),
-  R("vehicle-type", "ru-rst", { hs: VEHICLES }, "document", ru("The vehicle's type approval (ОТТС) or the safety certificate of its design (СБКТС) under TR CU 018/2011",
+  R("vehicle-type", "ru-rst", { hs: TYPE_APPROVED }, "document", ru("The vehicle's type approval (ОТТС) or the safety certificate of its design (СБКТС) under TR CU 018/2011",
     "Одобрение типа транспортного средства (ОТТС) или свидетельство о безопасности конструкции (СБКТС) по ТР ТС 018/2011"),
     "with-documents", [...conformity("A1-4"), ...cite("tr-ts-018")], "text", { doc: "TYPE", by: "importer",
       ask: { rule: "G-TYPE", owner: "importer", due: "before_declaration", note: ru("The manufacturer's type approval, or the safety certificate of the vehicle's design", "ОТТС изготовителя или СБКТС на транспортное средство") } }),
@@ -362,18 +370,25 @@ export const REQUIREMENTS: Requirement[] = [
     "Медицинские изделия обращаются после регистрации Росздравнадзором или по правилам ЕАЭС: регистрационное удостоверение"),
     "before-import", cite("ru-fz-323-2011", "38"), "text", { doc: "REGCERT", by: "importer",
       ask: { rule: "G-REGCERT", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
-  R("medicine", "ru-minzdrav", { all: [{ agency: [8] }, { hs: MEDICINES }] }, "registration", ru("Medicines are imported under the Government's procedure; medicinal products for circulation, registered ones only",
+  R("medicine", "ru-minzdrav", MEDICINE, "registration", ru("Medicines are imported under the Government's procedure; medicinal products for circulation, registered ones only",
     "Лекарственные средства ввозятся в порядке, установленном Правительством; лекарственные препараты для обращения — только зарегистрированные"),
     "before-import", cite("ru-fz-61-2010", "47"), "text", { doc: "REGCERT", by: "importer",
       ask: { rule: "G-REGCERT", owner: "importer", due: "before_shipping", goods: ["medical"], note: ru("The registration certificate: a medicine's, from the Ministry of Health, or a medical device's, from Roszdravnadzor", "Регистрационное удостоверение: лекарственного препарата — Минздрава России, медицинского изделия — Росздравнадзора") } }),
+
+  // (who may import them, 61-ФЗ ст. 48)
+  R("medicine-importer", "ru-minzdrav", MEDICINE, "licence", ru("Medicines are imported only by their producers, for their own production, and by organisations of wholesale trade in medicines; others, for a given consignment, by the permission of the Ministry of Health (a developer or foreign producer for research or registration, a research or educational organisation, a medical organisation for its patients)",
+    "Лекарственные средства ввозят только производители лекарственных средств для собственного производства и организации оптовой торговли лекарственными средствами; иные лица — конкретную партию по разрешению Минздрава России (разработчик или иностранный производитель для исследований и регистрации, научная или образовательная организация, медицинская организация для своих пациентов)"),
+    "before-import", cite("ru-fz-61-2010", "48"), "text", { by: "importer" }),
 
   // ---------------------------------------------------------------- the Unified list of goods under bans and restrictions (Решение № 30)
   // ---------------------------------------------------------------- mandatory labelling («Честный знак»)
   // (the goods the Government's list names, item by item from the day it became mandatory: regulation/marking.ts, read
   // from Распоряжение № 792-р by scripts/tariff/ru/marking.py; each item's exceptions are the list's to apply)
-  R("marking", "ru-crpt", { hs: MARKED.flatMap((m) => m.codes) }, "registration", ru("Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse",
-    "Товары, подлежащие обязательной маркировке средствами идентификации: импортер регистрируется в государственной информационной системе мониторинга («Честный знак»), заказывает коды идентификации и наносит их до выпуска товаров для внутреннего потребления: до ввоза или на таможенном складе"),
-    "before-import", [...cite("ru-pp-515-2019"), ...cite("ru-rp-792-2018")], "list", { by: "importer",
+  // (medicines for human use are labelled under the Government's Decree No. 1556 and the Law's ст. 67 ч. 4, not under the
+  // list, whose item 77 is the veterinary medicines' and holds heading 3004 whole: every line of the medicaments' headings is the tariff's own medicine line)
+  R("marking", "ru-crpt", { hs: [...MARKED.flatMap((m) => m.codes), ...MEDICINES] }, "registration", ru("Goods under mandatory labelling with identification means: the importer registers in the national labelling system («Честный знак»), orders the goods' identification codes and has them applied before the goods are released for domestic consumption, abroad before import or at a customs warehouse; for medicines for medical use the producer applies them and the importer, or the party shipping the medicines to Russia, enters the data in the monitoring system (Decree No. 1556), before the declaration is filed or at a customs warehouse",
+    "Товары, подлежащие обязательной маркировке средствами идентификации: импортер регистрируется в государственной информационной системе мониторинга («Честный знак»), заказывает коды идентификации и наносит их до выпуска товаров для внутреннего потребления: до ввоза или на таможенном складе; для лекарственных препаратов для медицинского применения средства идентификации наносит производитель, а сведения в систему мониторинга вносит импортер или отправитель в Россию (постановление № 1556) до подачи декларации либо на таможенном складе"),
+    "before-import", [...cite("ru-pp-515-2019"), ...cite("ru-rp-792-2018"), ...cite("ru-pp-1556-2018", "A1-4", "A1-9-1", "A1-37"), ...cite("ru-fz-61-2010", "67")], "list", { by: "importer",
       onList: ru("The list names each item's goods, the day labelling became mandatory for it and the goods it leaves out: the importer applies them", "Перечень указывает товары каждой позиции, дату начала обязательной маркировки и исключения: их применяет импортер") }),
   // ---------------------------------------------------------------- alcohol (Росалкогольтабакконтроль, 171-ФЗ)
   // (a wine from Italy was asked for nothing beyond the invoice: neither the importer's licence nor the special marks,
@@ -402,15 +417,27 @@ export const REQUIREMENTS: Requirement[] = [
   R("ntm-bans", "ru-rpn-nature", { agency: [7] }, "prohibition", ru("Not imported if the goods are ozone-depleting substances or products containing them the list names (section 1.1), hazardous wastes (1.2), or plant protection products and persistent organic pollutants (1.4)",
     "Не ввозятся, если товар — озоноразрушающие вещества или содержащая их продукция, названные в перечне (раздел 1.1), опасные отходы (раздел 1.2), средства защиты растений и стойкие органические загрязнители (раздел 1.4)"),
     "before-import", ntm, "list", { unmet: NOT_ADMITTED, onList: ru("The ban covers only the goods the list's sections name", "Запрет касается только товаров, названных в разделах единого перечня") }),
-  // (section 2.7 names species, not codes, and the tariff marks no line from it: the question is asked of the goods of
-  // animal or plant origin, the lines the veterinary and the quarantine lists name; a specimen is an animal or a plant,
-  // alive or dead, or a part or derivative of one, the convention's art. I. No body's decision is awaited on them for it.)
-  // (the convention lists species, not codes, so Decision 30's section 2.7 isn't read: the goods a body's control and a
-  // chapter in which listed species are traded as such bring it in, live animals and plants, fish, caviar, ivory and
-  // horn, medicinal plants and resins, raw hides and furs, wood; never milled rice or tea; manual run 04)
-  R("cites", "ru-rpn-nature", { all: [{ agency: [1, 2, 3] }, { hs: ["01", "03", "05", "06", "0208", "0210", "1211", "1301", "1604", "4101", "4102", "4103", "4301", "44"] }] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the exporting country's CITES permit and Rosprirodnadzor's import permit (section 2.7)",
-    "Виды дикой фауны и флоры, подпадающие под действие СИТЕС, ввозятся с разрешением СИТЕС страны-экспортера и разрешением Росприроднадзора на ввоз (раздел 2.7)"),
-    "before-import", ntm, "list", { doc: "CITES", by: "exporter", onList: ru("Where the goods are or contain a species the convention's appendices list", "Где товар является видом из приложений конвенции или содержит его"), paper: ru("CITES permit, where the species is listed", "разрешение СИТЕС, если вид включен в приложения") }),
+  // (section 2.7 names species, not codes, and the tariff marks no line from it. A line whose code is sturgeon, or whose
+  // description names a species the table lists, asks the CITES permit (cites-species, cites-sturgeon) and, for
+  // Appendix I, the import permit of Russia's authority (cites-import): rules on the code and the words of the line,
+  // regulation/cites.ts. Where the code holds listed species and others (live animals and plants, fish, ivory and horn,
+  // medicinal plants and resins, raw hides and furs, wood; never milled rice or tea; manual run 04) and the description
+  // names none, the goods search says the permit may be needed: `cites`.)
+  R("cites", "ru-rpn-nature", { all: [{ agency: [1, 2, 3] }, { hs: ["01", "03", "05", "06", "0208", "0210", "1211", "1301", "1604", "4101", "4102", "4103", "4301", "44"] }, { not: { hs: STURGEON } }] }, "licence", ru("Species of wild fauna and flora under CITES are imported with the CITES permit of the exporting country (a re-export certificate for specimens re-exported); for species of Appendix I also with the import permit of Russia's CITES administrative authority (section 2.7)",
+    "Виды дикой фауны и флоры, подпадающие под действие СИТЕС, ввозятся с разрешением СИТЕС страны-экспортера (сертификатом на реэкспорт — для реэкспортируемых образцов); для видов приложения I — также с разрешением на импорт административного органа СИТЕС России (раздел 2.7)"),
+    "before-import", [...ntm, ...cite("cites-1973", "III", "IV")], "list", { onList: ru("Where the goods are or contain a species the convention's appendices list", "Где товар является видом из приложений конвенции или содержит его"), paper: ru("CITES permit, where the species is listed", "разрешение СИТЕС, если вид включен в приложения") }),
+  R("cites-species", "ru-rpn-nature", { all: [{ cites: "any" }, { not: { hs: STURGEON } }] }, "licence", ru("Goods of a species the CITES appendices list move on the CITES permit of the exporting country, or its re-export certificate, issued before the goods ship; the species is read from the Latin name on the invoice, the appendix from the table of section 2.7",
+    "Товары видов, включенных в приложения к СИТЕС, перемещаются по разрешению СИТЕС страны-экспортера или ее сертификату на реэкспорт, выданному до отгрузки; вид определяется по латинскому названию в инвойсе, приложение — по таблице раздела 2.7"),
+    "before-import", [...ntm, ...cite("cites-1973", "III", "IV", "V")], "text", { doc: "CITES", by: "exporter", ask: CITES_ASK }),
+  // (sturgeon, caviar among it, is Acipenseriformes: all in Appendix II, and its administrative authority is
+  // Rosrybolovstvo's, not Rosprirodnadzor's: the code says it, the goods search names that body)
+  R("cites-sturgeon", "ru-rosrybolovstvo", { hs: STURGEON }, "licence", ru("Sturgeon and its products, caviar included, are Appendix II of CITES: they move on the CITES permit of the exporting country, or its re-export certificate, issued before the goods ship; Russia's administrative authority for them is Rosrybolovstvo",
+    "Осетровые виды рыб и продукция из них, включая икру, включены в приложение II СИТЕС: они перемещаются по разрешению СИТЕС страны-экспортера или ее сертификату на реэкспорт, выданному до отгрузки; административный орган СИТЕС России для них — Росрыболовство"),
+    "before-import", [...ntm, ...cite("cites-1973", "IV")], "text", { doc: "CITES", by: "exporter", ask: CITES_ASK, paper: ru("CITES permit of the exporting country", "разрешение СИТЕС страны-экспортера") }),
+  R("cites-import", "ru-rpn-nature", { cites: 1 }, "licence", ru("Goods of a species in Appendix I of CITES also need the import permit of Russia's CITES administrative authority, issued before the goods ship (and the exporting country's export permit)",
+    "Товары видов приложения I СИТЕС требуют также разрешения на импорт административного органа СИТЕС России, выданного до отгрузки (и разрешения на экспорт страны-экспортера)"),
+    "before-import", [...ntm, ...cite("cites-1973", "III")], "text", { doc: "CITES", by: "importer", ask: { rule: "G-CITES-IMP", owner: "importer", due: "before_shipping", issuer: "ru-rpn-nature",
+      label: ru("CITES import permit", "Разрешение СИТЕС на импорт"), note: ru("The import permit of Russia's CITES administrative authority for a species of Appendix I, before the goods ship", "Разрешение на импорт административного органа СИТЕС России для вида приложения I, до отгрузки товаров") } }),
   // (each section's own document, as its regulation (Decision 30's annexes in force) asks it for release for domestic
   // consumption: a licence for these; the act of state control for precious stones and metals, whose licence is for
   // export; a record in the unified register for radio; a conclusion for weapons. QA RG-03, RG-04, RG-05)
@@ -431,6 +458,13 @@ export const REQUIREMENTS: Requirement[] = [
   R("radio", "ru-rkn", { agency: [11] }, "approval", ru("Radio-electronic means and high-frequency devices are released for domestic consumption on their record in the EEC's unified register or on a licence (annex 15, point 7); the radio frequency service's conclusion is for processing, temporary import and the free zones (point 8); with an encryption function, its notification besides (point 10)",
     "Радиоэлектронные средства и высокочастотные устройства помещаются под выпуск для внутреннего потребления при представлении сведений о включении в единый реестр ЕЭК или лицензии (приложение 15, п. 7); заключение радиочастотной службы — для переработки, временного ввоза и свободных зон (п. 8); при шифровальной функции — также нотификация (п. 10)"),
     "before-import", [...ntm, ...nt("A15-7", "A15-8", "A15-10")], "list", { by: "importer", onList: ru("Where the goods are radio-electronic means the regulation's annex 2 doesn't exempt", "Где товар является радиоэлектронным средством, не освобожденным приложением 2 к Положению") }),
+  // (radio-electronic means built into other goods are in section 2.16 whatever the goods' code, its note 2: an unmanned
+  // aircraft whose invoice names its transmitter is asked the permit document the section names, as a radio-electronic
+  // means is: the record in the unified register or a licence, or the radio frequency service's conclusion)
+  R("radio-builtin", "ru-rkn", { radio: true }, "approval", ru("Radio-electronic means built into other goods, an unmanned aircraft's transmitter among them, come under section 2.16 whatever the goods' code (its note 2): the goods are released for domestic consumption on the record in the EEC's unified register or on a licence, or, for processing, temporary import and the free zones, on the conclusion (permit document) of the radio frequency service (annex 15)",
+    "Радиоэлектронные средства, встроенные в другие товары, в том числе радиопередатчик беспилотного аппарата, относятся к разделу 2.16 вне зависимости от кода товара (примечание 2 к разделу): товары помещаются под выпуск для внутреннего потребления при представлении сведений о включении в единый реестр ЕЭК или лицензии, а для переработки, временного ввоза и свободных зон — заключения (разрешительного документа) радиочастотной службы (приложение 15)"),
+    "before-import", [...ntm, ...nt("A15-7", "A15-8")], "text", { doc: "AGENCY", by: "importer",
+      ask: { rule: "G-AGENCY", owner: "importer", due: "before_shipping", issuer: "ru-rkn", note: ru("The permit document of section 2.16 for the transmitter built into the goods: the record in the unified register, a licence or the radio frequency service's conclusion", "Разрешительный документ раздела 2.16 на встроенный в товар передатчик: сведения о включении в единый реестр, лицензия или заключение радиочастотной службы") } }),
   R("weapons", "ru-rosgvardia", { agency: [10] }, "approval", ru("Civilian and service weapons, their main parts and cartridges are imported on the conclusion (permit document) on the form of EEC Board Decision No. 45 of 16 May 2012 (annex 17, point 5); those of section 1.6 are not imported",
     "Гражданское и служебное оружие, его основные (составные) части и патроны ввозятся при наличии заключения (разрешительного документа) по форме, утвержденной Решением Коллегии ЕЭК от 16.05.2012 № 45 (приложение 17, п. 5); оружие раздела 1.6 не ввозится"),
     "before-import", [...ntm, ...nt("A17-5")], "list", { by: "importer", onList: ru("Where the goods are weapons, their main parts or cartridges: knives of 8211 and antiques only if they are weapons", "Где товар является оружием, его основными частями или патронами: ножи товарной позиции 8211 и антиквариат — только если они являются оружием") }),

@@ -120,6 +120,9 @@ export function usListsOf(a: KybAlert): Bi {
   return names.length ? { en: `the US ${join(names.map((n) => n.en), " and the ")}`, ru: `американские списки: ${join(names.map((n) => ruOf(n)), " и ")}` } : SANCTION_LIST.us;
 }
 
+/** The lists an alert's matches are on, by name: the US ones as they are called, any others as "the UN Security Council list and …". */
+export const listsOf = (a: KybAlert): Bi => (usListsOnly(a) ? usListsOf(a) : listNames([...new Set((a.matches ?? []).map((m) => m.list))]));
+
 /**
  * The lists a company was screened against and when: what the server last checked (the real product), or the
  * morning's run (the demo). Undefined when it hasn't been screened yet, or no list is connected (`screenedLists`).

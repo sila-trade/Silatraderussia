@@ -30,6 +30,18 @@ describe("every line of the tariff", () => {
     expect(bad.slice(0, 60), `${bad.length} lines`).toEqual([]);
   });
 
+  // (A5-08: a heading the chapter prints in one row with its code had no name, and the file's goods were named in Russian in
+  // English, with the season of a rate: «Томаты свежие или охлажденные: с 1 ноября по 20 декабря»)
+  it("has a heading with its English, and a name that is no rate's season", () => {
+    const bad: string[] = [];
+    for (const code of codes) {
+      const l = lineOf(code)!, n = goodsName([l]);
+      if (!l.heading.en || !l.heading.ru || l.heading.en === l.heading.ru) bad.push(`${code}: heading ${JSON.stringify(l.heading)}`);
+      if (/[А-Яа-яЁё]/.test(n.en) || /\sс \d+ [а-яё]+ по /i.test(n.ru ?? "")) bad.push(`${code}: ${JSON.stringify(n)}`);
+    }
+    expect(bad.slice(0, 40), `${bad.length} lines`).toEqual([]);
+  });
+
   it("is a ten-digit code with its own words from the Commission's text", () => {
     expect(codes.filter((c) => !/^\d{10}$/.test(c))).toEqual([]);
     expect(codes.filter((c) => !lineOf(c)?.desc.ru?.trim())).toEqual([]);

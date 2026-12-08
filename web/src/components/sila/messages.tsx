@@ -1,4 +1,5 @@
 "use client";
+import { said } from "@/lib/sila/msg";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowUp, Check, CheckCheck, FileText, Link2, MessageSquarePlus, Search, X } from "lucide-react";
@@ -73,8 +74,8 @@ function groupsOf(msgs: Message[], mine: string, oneFile: boolean): Group[] {
 
 /** "Today", "Yesterday", "30 Sept". */
 function dayLabel(day: string, lang: Lang, now: number) {
-  if (day === homeDay(now)) return lang === "ru" ? "Сегодня" : "Today";
-  if (day === homeDay(now - 864e5)) return lang === "ru" ? "Вчера" : "Yesterday";
+  if (day === homeDay(now)) return said(lang, "shell.today");
+  if (day === homeDay(now - 864e5)) return said(lang, "shell.yesterday");
   return fmtWhen(homeAt(day, "12:00"), lang, now, false);
 }
 

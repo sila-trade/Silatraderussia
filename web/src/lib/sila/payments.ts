@@ -6,7 +6,7 @@
 import { EXCISE_KINDS, exciseRule, type ExciseChoice, type ExciseKey, type ExciseKind } from "./regulation/excise";
 import { onList, RADIO_FEE, RECYCLING_FEE } from "./regulation/lists";
 import { COUNTS, kgPer, unitKey } from "./units";
-import type { Line } from "./types";
+import type { Line, State } from "./types";
 import { VAT_DEVICES, VAT_MEDICINES } from "./regulation/vat-medical";
 import { VAT_REDUCED_WHOLE } from "./regulation/vat-reduced";
 
@@ -37,8 +37,8 @@ export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_
  * Goods excise is due on at import (НК РФ ст. 181 п. 1, ст. 185): alcohol (wine, beer, cider, spirits, ethyl alcohol),
  * tobacco and nicotine products and the devices that deliver them, and passenger cars, by their codes; "maybe" where
  * the article adds what a code doesn't tell (a motorcycle's power over 112.5 kW, a drink's sugar over 5 g in 100 ml,
- * the motor fuels and oils among mineral oils). Customs assesses it with the other payments; Sila says it is due, it
- * doesn't estimate it.
+ * the motor fuels and oils among mineral oils). Customs assesses it with the other payments; this says it is due,
+ * exciseLine estimates it where the Tax Code's rate gives an amount (В-04).
  */
 const EXCISE_DUE = ["2203", "2204", "2205", "2206", "2207", "2208", "2402", "2403", "2404", "854340", "8703"];
 const EXCISE_MAYBE = ["8711", "2202", "2710"];
@@ -105,3 +105,16 @@ const FEE_SCALE: readonly [upTo: number, fee: number][] = [
  * list (№ 1637, п. 4, приложение № 1), whatever the value. */
 export const customsFee = (customsValueRub: number, codes: readonly (string | undefined)[] = []) =>
   codes.some((c) => !!c && onList(RADIO_FEE, c)) ? 73_860 : FEE_SCALE.find(([upTo]) => customsValueRub <= upTo)![1];
+
+/**
+ * Sila's own price (the owner, 8 December 2026; decision В-41): the importer pays once, when it opens a shipment file, by
+ * the goods' approximate value it states, in roubles, VAT (22 %) included. The bands are the customs fee's (FEE_SCALE's
+ * bounds, one list), so the edge of a band belongs to the lower one. Nothing else in the file is charged for.
+ */
+const SETUP_FEE = [1_000, 1_500, 2_500, 4_000, 6_000, 8_000, 10_000, 15_000] as const;
+export const setupFee = (valueRub: number) => SETUP_FEE[FEE_SCALE.findIndex(([upTo]) => valueRub <= upTo)];
+/** An importer's balance with Sila, in roubles: the top-ups recorded less the fees charged (its journal, State.billing). */
+export const balanceOf = (st: Pick<State, "billing">, org: string) =>
+  (st.billing ?? []).reduce((sum, e) => (e.org !== org ? sum : e.kind === "topup" ? sum + e.rub : e.kind === "charge" ? sum - e.rub : sum), 0);
+/** The VAT inside a fee Sila charged: 22 / 122 of it, to the kopeck (the invoice and the books show it apart). */
+export const vatInFee = (rub: number) => Math.round((rub * IMPORT_VAT_RATE * 100) / (1 + IMPORT_VAT_RATE)) / 100;

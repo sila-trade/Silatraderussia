@@ -16,7 +16,7 @@ import { awaitsVerification, joinLinkOpen, mustRegister } from "@core/policy";
 import { joinToken } from "../auth/join";
 import { briefsSeen, capsOf, deskPosts, lookupFiles, FILES_PAGE, moreFiles, olderFiles, PAGES_MAX, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
 import type { Brief, Doc, Org, Person, Shipment } from "@core/types";
-import { blobStream, keepBytes, readBlob, storeBlob } from "../core/blobs";
+import { blobStream, keepWithinBudget, readBlob, storeBlob } from "../core/blobs";
 import { pdfThread } from "../pdf/worker";
 import { reportIdOf } from "@core/filing";
 import { liveLink, seatOpens, sendError, sessionOf, who, type Who } from "../http/caller";
@@ -44,8 +44,6 @@ import { ruOf } from "../../../web/src/lib/i18n";
 // tariff for look-ups.
 
 const MAX_UPLOAD = 25 * 1024 * 1024;
-/** what one person (or one request link) may upload in a day */
-const UPLOAD_BYTES = { seat: 2 * 1024 ** 3, link: 1024 ** 3 } as const;
 /** upload bodies held at once, by the size each declares: two of the largest (each is held whole while it is checked) */
 const HELD_MAX = 2 * MAX_UPLOAD;
 let held = 0;
@@ -424,7 +422,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const buf = req.body as Buffer;
     if (!Buffer.isBuffer(buf) || !buf.length) throw new HttpError(422, "empty_file");
     // a document is a page to read: one that runs code, starts a program or carries other files is refused
-    const ok = await admissible(buf, config.CLAMAV);
+    const ok = await admissible(buf, config.CLAMAV, true);
     if (!ok.ok) {
       if (ok.code === "infected") req.log.warn({ signature: ok.signature, by: uploader(w) }, "upload refused by the antivirus");
       throw new HttpError(ok.status, ok.code, ok.message);
@@ -436,23 +434,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       req.log.error({ limitMb: config.STORAGE_LIMIT_MB }, "storage nearly full: uploads stopped");
       throw new HttpError(507, "storage_full", "Sila can't keep more files for now. Try again later, or write to team@sila.example.");
     }
-    const client = await pool.connect();
-    try {
-      await client.query("BEGIN");
-      // one uploader's uploads counted one at a time, so parallel ones can't all pass the day's budget
-      await client.query("select pg_advisory_xact_lock(hashtext($1))", [uploader(w)]);
-      // what one uploader may store in a day: far above a working day's documents, short of filling Sila's storage
-      const used = Number((await client.query<{ n: string }>(
-        "select coalesce(sum(b.size), 0) as n from blob_uploads u join blobs b using (sha256) where u.by = $1 and u.created_at > now() - interval '1 day' and u.sha256 <> $2", [uploader(w), sha])).rows[0].n);
-      if (used + buf.length > UPLOAD_BYTES[w.kind]) throw new HttpError(429, "upload_budget", "You have uploaded as much as Sila takes in a day. Try again tomorrow, or write to team@sila.example.");
-      if (!(await keepBytes(client, sha, buf, mime, uploader(w)))) {
-        // the same bytes uploaded again by someone else: they may now name it too
-        await client.query("update blobs set created_by = $2 where sha256 = $1 and created_by is distinct from $2 and not exists (select 1 from docs where blob = $1)", [sha, uploader(w)]);
-      }
-      // whoever uploads the same bytes again may name them too (the first uploader stays `created_by`)
-      await client.query("insert into blob_uploads (sha256, by) values ($1, $2) on conflict do nothing", [sha, uploader(w)]);
-      await client.query("COMMIT");
-    } catch (e) { await client.query("ROLLBACK"); throw e; } finally { client.release(); }
+    await keepWithinBudget(pool, uploader(w), w.kind, [{ sha256: sha, bytes: buf, mime }]);
     reply.code(201);
     return { sha256: sha, size: buf.length, mime };
     } catch (e) { return sendError(reply, e); } } });
@@ -496,7 +478,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       if (bytes.length > MAX_UPLOAD) throw new HttpError(413, "too_large", "The pages come to more than 25 MB together");
       if (await storageFull(pool, config.STORAGE_LIMIT_MB, bytes.length)) throw new HttpError(507, "storage_full", "Sila can't keep more files for now. Try again later, or write to team@sila.example.");
       const sha = createHash("sha256").update(bytes).digest("hex");
-      await storeBlob(pool, sha, bytes, "application/pdf", uploader(w));
+      await keepWithinBudget(pool, uploader(w), w.kind, [{ sha256: sha, bytes, mime: "application/pdf" }]);
       reply.code(201);
       return { sha256: sha, size: bytes.length, mime: "application/pdf" };
     } finally { held -= total; }
@@ -515,12 +497,9 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const cut = await splitPdf(src.bytes, b.data.parts);
     if (!cut) throw new HttpError(422, "unreadable_pdf", "The file can't be split by these pages");
     if (await storageFull(pool, config.STORAGE_LIMIT_MB, cut.reduce((n, x) => n + x.length, 0))) throw new HttpError(507, "storage_full", "Sila can't keep more files for now. Try again later, or write to team@sila.example.");
-    const parts = [];
-    for (const [i, bytes] of cut.entries()) {
-      const sha = createHash("sha256").update(bytes).digest("hex");
-      await storeBlob(pool, sha, bytes, "application/pdf", uploader(w));
-      parts.push({ sha256: sha, size: bytes.length, mime: "application/pdf", ...b.data.parts[i] });
-    }
+    const files = cut.map((bytes) => ({ sha256: createHash("sha256").update(bytes).digest("hex"), bytes, mime: "application/pdf" }));
+    await keepWithinBudget(pool, uploader(w), w.kind, files);
+    const parts = files.map((f, i) => ({ sha256: f.sha256, size: f.bytes.length, mime: "application/pdf", ...b.data.parts[i] }));
     reply.code(201);
     return { parts };
   });

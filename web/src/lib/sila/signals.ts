@@ -12,7 +12,7 @@ import { readOtherwiseWords } from "./form-reading";
 import { rowDoc } from "./rows";
 import { openAlerts } from "./kyb";
 import { measuresFor, measureText, sidesFor } from "./agency";
-import { FAR_ABOVE, LOOK_CLOSELY, lineKg, priceStand, valuationOf, valuationText, yearsSaid } from "./valuation";
+import { FAR_ABOVE, LOOK_CLOSELY, lineKg, priceStand, statedNetKg, valuationOf, valuationText, yearsSaid } from "./valuation";
 import { lineValues, makers, sheetDuty } from "./filing";
 import { antiDumpingSaid, measureSaid } from "./regulation/antidumping";
 import { customsValue, valueUplift } from "./value";
@@ -66,10 +66,10 @@ export function weighedLines(st: Pick<State, "docs">, s: Shipment): Line[] {
   const hs6 = (x: Line) => x.hs.replace(/\D/g, "").slice(0, 6);
   const key = (x: Line) => x.desc.en.trim().toLowerCase();
   return inv.map((l) => {
-    if (lineKg(l)) return l;
     const same = pl.filter((p) => p.netKg && hs6(p) && hs6(p) === hs6(l));
     const match = same.length === 1 ? same[0] : pl.find((p) => p.netKg && key(p) === key(l));
-    return match ? { ...l, netKg: match.netKg } : l;
+    const kg = statedNetKg(l, match);
+    return match && kg !== l.netKg ? { ...l, netKg: kg } : l;
   });
 }
 
@@ -234,7 +234,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     const key = `${l.hs}|${ad.rate}`, g = groups.get(key) ?? { hs: l.hs, ad, descs: [], due: 0, priced: true };
     if (!g.descs.some((d) => d.en === noStop(l.desc.en))) g.descs.push({ en: noStop(l.desc.en), ru: noStop(ruOf(l.desc)) });
     // (its share of the line's estimate, the tariff's duty and it being charged on the same value)
-    if (est.each.length === lines.length && est.rated && x.rub > 0) g.due += (x.rub * ad.rate) / (x.rate + ad.rate); else g.priced = false;
+    if (est.each.length === lines.length && est.rated && x.adRub > 0) g.due += x.adRub; else g.priced = false;
     groups.set(key, g);
   }
   for (const g of groups.values()) {

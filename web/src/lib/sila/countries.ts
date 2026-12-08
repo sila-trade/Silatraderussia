@@ -267,10 +267,26 @@ export const NATIONAL_COUNTRIES: Record<string, readonly [alpha3: string, numeri
 };
 /** Every country a Russian file names: the ISO list and Russia's own additions to it. */
 export const COUNTRIES = { ...ISO_COUNTRIES, ...NATIONAL_COUNTRIES };
+/** A country's Russian name after «в» («в Индии», «в Китае»). A name that can't be put in the case by its ending is
+ * named as «стране «X»», which reads right after the same «в». */
+export function landInRu(ru: string): string {
+  const exact: Record<string, string> = { "Объединенные Арабские Эмираты": "Объединенных Арабских Эмиратах", "Республика Корея": "Республике Корея", "Египет": "Египте" };
+  if (exact[ru]) return exact[ru];
+  if (ru.toUpperCase() === ru) return ru; // США
+  if (/[^А-Яа-яЁё-]/.test(ru)) return `стране «${ru}»`;
+  if (ru.endsWith("ия")) return `${ru.slice(0, -2)}ии`;
+  if (/[аяйь]$/.test(ru)) return `${ru.slice(0, -1)}е`;
+  if (/ы$/.test(ru)) return `${ru.slice(0, -1)}ах`;
+  if (/[аеёиоуыэюя]$/.test(ru)) return ru; // Лесото, Конго, Перу: not declined
+  return `${ru}е`;
+}
 
 /** The language Sila writes to a company in first, until one of its people chooses their own: the deployment's
- * (home.ts), Russian first, wherever the company is; its e-mails carry English after it (server/src/mail/templates.ts). */
-export const langOfCountry = (_country?: string): "en" | "ru" => HOME.language;
+ * (home.ts) in Russia and the countries that do business in Russian, English elsewhere (the owner, 8 December, В-34);
+ * its e-mails carry the other language after it (server/src/mail/templates.ts). */
+export const langOfCountry = (country?: string): "en" | "ru" => (!country || RUSSIAN_SPEAKING.has(country) ? HOME.language : "en");
+/** The language an e-mail to a party starts in: the one it chose for its address, else its country's. */
+export const mailLang = (country?: string, chosen?: string): "en" | "ru" => (chosen === "en" || chosen === "ru" ? chosen : langOfCountry(country));
 /** the EAEU's states and their neighbours that do business in Russian */
 const RUSSIAN_SPEAKING = new Set(["RU", "BY", "KZ", "KG", "AM", "UZ", "TJ", "AZ", "MD"]);
 /** The languages of a message the importer sends a company itself (a request's text, an invitation): Russian alone

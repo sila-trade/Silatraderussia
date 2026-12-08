@@ -1,7 +1,9 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { applyCredit, COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { againstTerms, presentBy, dueFrom } from "@core/bank";
+import { creditDetails } from "@core/credit";
+import { creditChanges } from "@core/bank-words";
+import { actName, againstTerms, creditMaturity, honourOf, presentBy, dueFrom } from "@core/bank";
 import { docOf } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { flags, submitBlockers } from "@core/procedure";
@@ -89,11 +91,12 @@ describe("the documents a letter of credit calls for", () => {
     lc.validUntil = "2026-12-01";
     expect(presentBy(st, f)).toMatch(/^2026-12-01/);
     // a last day on the issuing bank's weekend moves to its next banking day (UCP 600 Art. 29 a; ГК РФ ст. 193):
-    // Saturday 5 December to Monday 7; available with a bank abroad, the day stays
+    // Saturday 5 December to Monday 7, whatever field 41a names; sent through the seller's bank abroad, the day stays (A2-01)
     lc.validUntil = "2026-12-05";
     expect(presentBy(st, f)).toMatch(/^2026-12-07/);
     lc.availableWith = "Bank of China, Ningbo Branch";
-    expect(presentBy(st, f)).toMatch(/^2026-12-05/);
+    expect(presentBy(st, f)).toMatch(/^2026-12-07/);
+    expect(presentBy(st, f, "Bank of China, Ningbo Branch")).toMatch(/^2026-12-05/);
   });
 
   it("are never asked twice: what the checklist holds already isn't added", () => {
@@ -217,5 +220,43 @@ describe("a company Sila hasn't verified", () => {
     expect(() => COMMANDS.markRead(st, imp, "trade")).not.toThrow();
     st.orgs.kap.verified = "verified";
     expect(() => COMMANDS.setDistribution(st, imp, FILE, true)).not.toThrow();
+  });
+});
+
+describe("how a credit is honoured, and the day it falls due (UCP 600 Art. 2 Honour, 6 b; В-26)", () => {
+  const on = { bl: "2026-12-01", invoice: "2026-11-28", presentation: "2026-12-10" };
+  it("creditMaturity: every form, and every day the term runs from", () => {
+    expect(creditMaturity(undefined, on)).toBeUndefined();
+    expect(creditMaturity({}, on)).toBeUndefined(); // (no form stated, no date)
+    expect(creditMaturity({ availableBy: "payment" }, on)).toBe("2026-12-10");
+    expect(creditMaturity({ availableBy: "negotiation" }, on)).toBe("2026-12-10");
+    expect(creditMaturity({ availableBy: "payment" }, {})).toBeUndefined();
+    const term = (from: "sight" | "bl" | "invoice" | "presentation") => creditMaturity({ availableBy: "deferred", tenor: { days: 90, from } }, on)?.slice(0, 10);
+    expect(term("bl")).toBe("2027-03-01");
+    expect(term("invoice")).toBe("2027-02-26");
+    expect(term("presentation")).toBe("2027-03-10");
+    expect(term("sight")).toBe("2027-03-10");
+    expect(creditMaturity({ availableBy: "acceptance", tenor: { days: 60, from: "bl" } }, { presentation: "2026-12-10" })).toBeUndefined(); // (the transport document isn't in yet)
+    expect(creditMaturity({ availableBy: "acceptance", tenor: { days: 60, from: "presentation" } }, on)?.slice(0, 10)).toBe("2027-02-08");
+    expect(creditMaturity({ availableBy: "mixed", tenor: { days: 30, from: "invoice" } }, on)?.slice(0, 10)).toBe("2026-12-28");
+    expect(creditMaturity({ availableBy: "mixed" }, on)).toBeUndefined(); // (a mixed credit with no term of its own: nothing to count)
+  });
+  it("actName: the credit is honoured; a deferred payment or an acceptance says what the bank took up, and its due day", () => {
+    const lc = { payment: "lc" } as never;
+    expect(actName(lc, "complying").ru).toBe("Соответствующее представление, аккредитив исполнен"); // (no form: no «оплачено»)
+    expect(actName(lc, "complying", undefined, undefined, { by: "payment" }).ru).not.toMatch(/оплачен/);
+    expect(actName(lc, "complying", undefined, undefined, { by: "deferred", due: "2027-03-01" }).ru).toMatch(/^Соответствующее представление, принято обязательство отсроченного платежа, срок .*2027/);
+    expect(actName(lc, "complying", undefined, undefined, { by: "acceptance" }).en).toBe("Complying presentation, draft accepted");
+    expect(actName(lc, "complying", [{ kind: "discrepant" }, { kind: "complying" }], undefined, { by: "deferred", due: "2027-03-01" }).ru).toMatch(/^Исполнено после отказа приказодателя от возражений: принято обязательство отсроченного платежа/);
+  });
+  it("the file's own credit gives its form and the day: honourOf", () => {
+    const f = st.shipments.find((x) => x.id === "SF-26-0415")!, k = st.docs[f.checklist.find((i) => i.type === "LC")!.doc!];
+    expect(honourOf(st, f)).toEqual({});
+    Object.assign(k, { availableBy: "deferred", tenorDays: 30, tenorFrom: "invoice" });
+    const inv = st.docs[f.checklist.find((i) => i.type === "INV")!.doc!]; inv.date = "2026-11-28";
+    expect(honourOf(st, f)).toEqual({ by: "deferred", due: expect.stringMatching(/^2026-12-28/) });
+    // (said in the credit's data once it is in, and in an amendment's changes)
+    expect(creditDetails(st, f).find((r) => /Honoured/.test(r.k.en))?.v.en).toBe("By deferred payment, 30 days after the invoice's date; due 28 Dec 2026");
+    expect(creditChanges({ ...k, availableBy: "payment", tenorDays: undefined, tenorFrom: undefined } as never, k).map((r) => r.label.en)).toContain("Honoured (field 41a)");
   });
 });

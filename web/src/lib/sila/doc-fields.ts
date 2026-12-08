@@ -1,11 +1,12 @@
 import type { Bi } from "../i18n";
 import type { Entered } from "./actions";
 import { financedBy } from "./bank";
+import { msg, renderBi } from "./msg";
 import { carriesPastArrival, DOC_GROUPS, ftaCooName, issuesOriginals, PAPER_RUNS_TO, POSTS } from "./catalog";
 import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
-import { afterImportField, freightAfterArrivalField } from "./goods-words";
+import { afterImportField, freightAfterArrivalField, freightTruckField } from "./goods-words";
 import { BILL_UI } from "./bill-ui";
 import { BORDER_OF_ENTRY, craftField, orderIssuerField, SEA_BILL_FIELDS } from "./mode-words";
 import type { DocType, Mode, Payment, Shipment, State } from "./types";
@@ -158,7 +159,13 @@ export function docFields(type: DocType): Row[] {
   // what it accepted, read against the transport document: QA DCT-07)
   if (type === "DO1") add(day("storedOn", ui(ENTRY_UI.placedInStorageOn), { read: undefined, start: () => "", need: () => b("Enter the day the goods were placed in storage.", "Укажите день помещения товаров на хранение.") }),
     text("warehouse", ui(ENTRY_UI.warehouseAsNamed), { read: undefined, wide: true, start: () => "" }),
+    // (box 30 of the declaration: the document that includes the warehouse in the register, and the customs post of actual
+    // control its region is the port's, by the posts the classifier of customs bodies names there; В-20)
+    text("svhNo", ui(ENTRY_UI.svhRegisterNo), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    { key: "controlPost", widget: "choice", label: ui(ENTRY_UI.controlPostOfWarehouse), unpicked: ENTRY_UI.notStated, put: (v) => ({ controlPost: v || undefined }),
+      options: (c) => (POSTS[c.s?.post ?? ""]?.controls ?? []).map((p) => ({ value: p.code, label: renderBi(msg("notice.toldTaken.1", { what: { text: p.customs }, file: { code: p.code } })) })), show: (c) => !!POSTS[c.s?.post ?? ""]?.controls },
     text("against", ui(ENTRY_UI.transportDocumentNumber), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
     num("packages", ui(ENTRY_UI.packages), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { read: undefined }));
   // (the road carrier's papers: the plates the vehicle documents and the approval name, which the consignment note's are
   // checked against, and the approval's term: QA RL-06)
@@ -170,7 +177,8 @@ export function docFields(type: DocType): Row[] {
   // (a packing list's totals, which stand for its lines' where it gives them only in total: entry-rules.ts totalsOnly, RD-09;
   // typed by its sender, the reader's totals being the lines' sum)
   if (type === "PL") add(num("packages", ui(ENTRY_UI.packagesInTotal), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightInTotal), { read: undefined }), num("netKg", ui(ENTRY_UI.netWeightInTotal), { read: undefined }));
-  if (type === "WEIGHT") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
+  // (an invoice that gives its packages and weights only in total, a Turkish exporter's: read and kept as a weight certificate's are, A7-05)
+  if (type === "WEIGHT" || type === "INV") add(num("packages", ui(ENTRY_UI.packages), { kept: true }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { kept: true }), num("netKg", ui(ENTRY_UI.netWeightKg), { kept: true }));
   if (type === "INV") add(
     text("creditRef", ui(ENTRY_UI.letterOfCreditNumberAs), { ltr: true, show: (c) => c.s?.payment === "lc" }),
     // (made out to the importer, the declarant, a party to the deal, ТК ЕАЭС ст. 83 п. 1 пп. 1, whatever the payment; under
@@ -202,6 +210,8 @@ export function docFields(type: DocType): Row[] {
     // (the tractor and its trailer apart, and the day the carrier took the goods over, QA DCT-05)
     if (ROAD.includes(type)) add(text("plate", ui(ENTRY_UI.truckPlate), { ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { ltr: true, read: undefined, start: () => "" }),
       day("onBoard", ui(ENTRY_UI.takenOverOn), { read: undefined }),
+      // (the seals on the vehicle, as the note states them, read where it has them: customs compares them, В-29)
+      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, start: () => "" }),
       // (box 5, the documents attached, which tie the note to its invoices: Convention on the CMR, Art. 6 § 1(e))
       text("attached", ui(ENTRY_UI.documentsAttached), { read: undefined, wide: true, start: () => "" }));
     add({ key: "pol", widget: "port", label: (c) => carried(c) === "rail" ? ENTRY_UI.stationOfDeparture : ENTRY_UI.loadedAt, read: "pol", start: () => "" },
@@ -220,7 +230,7 @@ export function docFields(type: DocType): Row[] {
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
     if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }),
       // (and the seals on them, as the note states them: QA DCT-09)
-      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
+      text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, start: () => "" }),
       // (the note that stands as the transit declaration to a station inland: the number customs registered it under, typed
       // by its sender, never read off the note, DT-12)
       text("transitNo", ui(ENTRY_UI.transitDeclarationNo), { read: undefined, ltr: true, wide: true, show: (c) => !!c.s?.transit && !!POSTS[c.s.post]?.inland }));
@@ -235,10 +245,20 @@ export function docFields(type: DocType): Row[] {
   // the transit declaration the goods came on from where they entered the Union (ТК ЕАЭС ст. 143, 144): the country and
   // the customs office of departure it was registered at; under customs transit nothing is paid there, the payments
   // are secured and fall due in Russia, on the declaration for release (ст. 146)
+  // (the seals the declaration names, compared with the transport document's and the warehouse's report: В-29)
+  if (type === "ENTRYDECL") add(text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }));
   if (type === "ENTRYDECL") add(
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "" },
     // (its customs office is the body it was registered with, never the authority heading the page: read as customsOffice)
-    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }));
+    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }),
+    // (the box 29 of the declaration: the code of that office, by its state's classifier of customs bodies; В-23)
+    text("entryPost", ui(ENTRY_UI.entryPostCode), { read: undefined, ltr: true, start: () => "" }));
+  // the declaration of the member state the goods were released in (В-46): the country, and the procedure it shows; one other
+  // than release for domestic consumption takes the file back to customs (engine.ts releasedAbroad)
+  if (type === "RELDECL") add(
+    { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfRelease), read: undefined, start: () => "" },
+    text("procedure", ui(ENTRY_UI.customsProcedureCode), { read: undefined, ltr: true, start: () => "",
+      need: () => b("Enter the customs procedure code the declaration shows (40 is release for domestic consumption).", "Укажите код таможенной процедуры из ДТ (40 — выпуск для внутреннего потребления).") }));
   if (type === "COO") add(
     { key: "form", widget: "choice", label: ui(ENTRY_UI.form), read: "form", unpicked: "none", get: (e) => e.form ?? "general", put: (v) => ({ form: v as Entered["form"] }),
       // (and, for goods of a country the Union has a free trade agreement with, the certificate on the form it sets)
@@ -249,7 +269,10 @@ export function docFields(type: DocType): Row[] {
     // (the producer the certificate names: the supplier sending it where it made the goods, else its name as printed)
     { key: "producer", widget: "producer", label: (c) => namesProducerWords(c.st?.orgs[formSeller(c.s!, c.by)]?.name), wide: true, show: (c) => !!c.s },
     text("producerName", ui(ENTRY_UI.producerAsTheCertificateNames), { wide: true, show: (c) => !!c.s && c.value.producer !== formSeller(c.s, c.by) }),
-    { key: "legalised", widget: "check", label: ui(ENTRY_UI.stampedAndLegalised), read: "legalised" });
+    { key: "legalised", widget: "check", label: ui(ENTRY_UI.stampedAndLegalised), read: "legalised" },
+    // (a certificate dated after the goods were shipped holds only with the mark; not stated, the claim waits for it: engine.ts originClaim)
+    { key: "retro", widget: "choice", label: ui(ENTRY_UI.issuedAfterShipment), read: undefined, unpicked: ENTRY_UI.notStated, put: (v) => ({ retro: (v || undefined) as Entered["retro"] }),
+      options: () => [{ value: "yes", label: ENTRY_UI.yes }, { value: "no", label: ENTRY_UI.no }] });
   if (CERTIFICATE.includes(type)) add(
     text("issuingBody", ui(type === "DOCONF" ? ENTRY_UI.applicantRegisteredInTheEaeu : ENTRY_UI.issuedBy), { start: () => "" }),
     // (an import permit's term is asked: one without it was never read against the arrival, QA DOP-03)
@@ -279,6 +302,10 @@ export function docFields(type: DocType): Row[] {
   // QA RG-09)
   if (type === "VET") add(text("establishment", ui(ENTRY_UI.establishmentOnTheRegister), { read: undefined, ltr: true, start: () => "" }));
   if (type === "IMPPERMIT") add(text("establishments", ui(ENTRY_UI.establishmentsThePermitNames), { read: undefined, wide: true, ltr: true, start: () => "" }));
+  // (a CITES permit names the species it is issued for and the Convention's appendix: the Convention's art. III–V)
+  if (type === "CITES") add(text("species", ui(ENTRY_UI.speciesThePermitCovers), { read: undefined, wide: true, ltr: true, start: () => "" }),
+    { key: "appendix", widget: "choice", label: ui(ENTRY_UI.appendixOfTheConvention), put: (v) => ({ appendix: (v || undefined) as Entered["appendix"] }),
+      options: () => [{ value: "I", label: b("I") }, { value: "II", label: b("II") }, { value: "III", label: b("III") }] });
   if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), ...(PAPER_RUNS_TO.includes(type) ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []),
     // (a bank's licence names its BIC, confirmed with the company's identifiers on its papers page)
     ...(type === "BANKLIC" ? [{ key: "bic", widget: "text" as const, label: ui(ENTRY_UI.swiftCodeBic), read: "bic", confirmed: "papers" as const }] : []));
@@ -288,7 +315,9 @@ export function docFields(type: DocType): Row[] {
       num("total", ui(type === "FREIGHT" ? ENTRY_UI.freightCharged : ENTRY_UI.sumInsured), type === "FREIGHT" ? { need: amountNeed, empty: positive } : {}));
     // (a freight invoice for the whole route: the carriage on from the place of arrival in the Union, where it shows it
     // apart, which the customs value leaves out; value.ts freight)
-    if (type === "FREIGHT") add({ key: "afterImport", widget: "number", label: () => freightAfterArrivalField, wide: true });
+    if (type === "FREIGHT") add({ key: "afterImport", widget: "number", label: () => freightAfterArrivalField, wide: true },
+      // (an invoice for the whole truck, with other buyers' goods in it: the file pays the share its goods' weight is of it)
+      { key: "truckKg", widget: "number", label: () => freightTruckField, wide: true });
     // (the voyage the insurance covers, and the day its cover takes effect: UCP 600 Art. 28(e), (f)(iii))
     if (type !== "FREIGHT") add(num("premium", ui(ENTRY_UI.premiumPaidIfItStates)),
       { key: "pol", widget: "port", label: ui(ENTRY_UI.voyageFrom), read: "pol" },
@@ -308,6 +337,12 @@ export function docFields(type: DocType): Row[] {
     currencyRow(amountNeed),
     num("total", ui(ENTRY_UI.amount), { need: amountNeed, empty: positive }),
     text("availableWith", ui(ENTRY_UI.availableWithTheBankIt), { start: () => "" }),
+    { key: "availableBy", widget: "choice", label: ui(ENTRY_UI.honouredByField41a), read: "availableBy", unpicked: ENTRY_UI.notStated, put: (v) => ({ availableBy: (v || undefined) as Entered["availableBy"] }),
+      options: () => [{ value: "payment", label: ENTRY_UI.byPayment }, { value: "deferred", label: ENTRY_UI.byDeferredPayment }, { value: "acceptance", label: ENTRY_UI.byAcceptance }, { value: "negotiation", label: ENTRY_UI.byNegotiation }, { value: "mixed", label: ENTRY_UI.byMixedPayment }] },
+    num("tenorDays", ui(ENTRY_UI.daysToPayAfterFields42c)),
+    { key: "tenorFrom", widget: "choice", label: ui(ENTRY_UI.daysRunFrom), read: "tenorFrom", unpicked: ENTRY_UI.notStated, put: (v) => ({ tenorFrom: (v || undefined) as Entered["tenorFrom"] }),
+      options: () => [{ value: "bl", label: ENTRY_UI.fromTransportDocument }, { value: "invoice", label: ENTRY_UI.fromInvoice }, { value: "presentation", label: ENTRY_UI.fromPresentation }, { value: "sight", label: ENTRY_UI.fromSight }] },
+    { key: "transferable", widget: "check", label: ui(ENTRY_UI.transferableField40a), read: "transferable" },
     { key: "rules", widget: "choice", label: ui(ENTRY_UI.applicableRulesField40e), read: "rules", ltr: true, put: (v) => ({ rules: v || undefined }),
       options: () => [{ value: "UCP LATEST VERSION", label: b("UCP LATEST VERSION") }, { value: "EUCP LATEST VERSION", label: b("EUCP LATEST VERSION") }, { value: "OTHR", label: ENTRY_UI.other }] },
     day("latestShipment", ui(ENTRY_UI.latestShipmentDate), { start: () => "" }),
@@ -353,6 +388,24 @@ export function stillNeeded(c: FieldCtx): { key: string; say: Bi }[] {
   }
   return out;
 }
+
+/**
+ * The fields Sila's checks hold across a file's documents (engine.ts: the consignee, the number, the packages, the weights,
+ * the plate and container, the date, the currency, the total, the terms of delivery), each with how a file's reading of it
+ * is held against what the sender stated: a reference as its letters and figures alone, an amount to the cent, a day and a
+ * currency exactly, an Incoterm by its rule and its place, a party as the company on the file. What a file reads sure
+ * of these, otherwise than stated, stays on the document for customs to see (form-reading.ts readOtherwise; A3-02): the
+ * reader's sure reading, the command that keeps it, its words and the signal are all made from this one table.
+ */
+export const HELD = { consigneeName: "party", number: "ref", plate: "ref", container: "ref", date: "day", currency: "code", incoterm: "incoterm",
+  total: "amount", packages: "amount", grossKg: "amount", netKg: "amount" } as const;
+export type HeldField = keyof typeof HELD;
+/** and a goods line's, held by its place in the list of goods: its code by its digits */
+export const HELD_LINE = { hs: "digits", qty: "amount", value: "amount", netKg: "amount" } as const;
+export type HeldLineField = keyof typeof HELD_LINE;
+
+/** What the reader reads of a type that its form doesn't show (the rows kept beside the goods lines): its sender never sees these, so only a sure reading may be kept. */
+export const keptReads = (type: DocType): string[] => docFields(type).flatMap((r) => (r.kept && r.read ? [r.read] : []));
 
 /** The fields the reader reads of a type, as its own names them (server/src/reader/fields.ts): every row it reads. */
 export const readsOf = (type: DocType): string[] => [...new Set(docFields(type).flatMap((r) => (r.read ? [r.read] : [])))];

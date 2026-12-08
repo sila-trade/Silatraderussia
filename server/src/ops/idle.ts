@@ -19,6 +19,16 @@ export const wakeFor = (ms: number) => { until = Math.max(until, Date.now() + ms
 /** Whether the background work, and the health check's query, may touch the database now. */
 export const awake = () => !after || Date.now() - last < after || Date.now() < until;
 
+/**
+ * The hourly sweeps (sessions, e-mail, uploads, the command log, closed files) as one gate: true the first time it is
+ * asked while awake and an hour after the last pass. A sandbox that rested through the hours gets one pass on its first
+ * request, never one for each hour it missed (В-40).
+ */
+export function sweepGate(everyMs = 3_600_000, from = Date.now()) {
+  let passed = from;
+  return (now = Date.now()) => (awake() && now - passed >= everyMs ? ((passed = now), true) : false);
+}
+
 /** The six-hourly window opens at these hours of the home day, in its first two minutes: the daily round's hour, and
  *  every six hours from it. */
 const WINDOW_HOURS = [0, 6, 12, 18].map((h) => (PERIODS.dailyRoundHour + h) % 24);

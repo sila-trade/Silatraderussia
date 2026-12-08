@@ -8,7 +8,7 @@ import { planFor } from "@core/plan";
 import { signalsOf } from "@core/signals";
 import { askedBrief, viewFor } from "@core/view";
 import { briefCard, requestsPage } from "@core/requests-card";
-import { resetEnv } from "@core/env";
+import { resetEnv, setEnv } from "@core/env";
 import { meets } from "@core/regulation";
 import { seed } from "@core/seed";
 import type { Doc, Measure, State } from "@core/types";
@@ -27,7 +27,7 @@ const file = (id: string) => st.shipments.find((s) => s.id === id)!;
 const check = (id: string, key: string) => runChecks(st, file(id)).find((c) => c.key === key);
 
 beforeAll(() => { installServerEnv(); loadTariffFile(tariffPath()); });
-beforeEach(() => { resetEnv(); installServerEnv(); st = seed(AT); });
+beforeEach(() => { resetEnv(); installServerEnv(); setEnv({ now: () => Date.parse(AT) }); st = seed(AT); });
 
 describe("the bans and restrictions of the EAEU's single list", () => {
   it("stand on the file as a condition, with the decision that sets them, from the file's codes", () => {

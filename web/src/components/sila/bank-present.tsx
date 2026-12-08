@@ -38,7 +38,7 @@ function Calls({ s, calls }: { s: Shipment; calls: CardCall[] }) {
           <div className="flex items-center gap-2.5">
             {c.in && !finding ? <CircleCheck className="size-4 shrink-0 text-ok" /> : c.in ? <TriangleAlert className="size-4 shrink-0 text-warn" /> : <CircleDashed className="size-4 shrink-0 text-faint" />}
             <span className="min-w-0 flex-1 truncate">{L(docAs(s, c.doc, c.type))}</span>
-            <span className="shrink-0 text-muted">{say(status)}</span>
+            <span className="min-w-0 truncate text-muted">{say(status)}</span>
           </div>
           {/* (what Sila's pre-check against the credit finds on it: the bank examines the documents itself) */}
           {finding && <p className="mt-0.5 ps-[26px] text-warn">{say(finding)}</p>}

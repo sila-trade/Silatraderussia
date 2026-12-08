@@ -33,20 +33,23 @@ def item(text):
     while k < len(lines) and not re.match(r"\s*\d{4}", lines[k]):
         k += 1
     name = " ".join(l.strip() for l in lines[:k] if l.strip())
-    codes, partial = [], bool(re.search(r"кроме|за исключением", text))
-    while k < len(lines):
-        line = lines[k]
-        if re.search(r"\d{2}\.\d{1,2}", line) or DATE.search(line) or re.fullmatch(r"\s*\d{1,2}\s*", line):
-            break
-        cleaned = re.sub(r"\((?:кроме|за исключением)[^)]*\)?", " ", line)
-        # (a code run into the next, "9405 11 009405 19 00", "1507 10 9001507 90 900": the next one's four digits part
-        # them, or both were lost)
-        cleaned = re.sub(r"(?<=\d)(?=\d{4}(?:\s|$))", "|", cleaned)
-        found = [m.group(0).replace(" ", "") for m in CODE.finditer(cleaned)]
-        if not found:
-            break
-        codes += found
-        k += 1
+    # (the codes' column runs to the first line of the ОКПД 2 column or the day; what the list puts in brackets there, an
+    # exception "(кроме …", "(за исключением …", a limit "(в части …", "(в виде …", may run over several lines and holds
+    # codes of its own, which are not the item's: cut whole before any code is read, QA L4-01)
+    j = k
+    while j < len(lines) and not (re.search(r"\d{2}\.\d{1,2}", lines[j]) or DATE.search(lines[j]) or re.fullmatch(r"\s*\d{1,2}\s*", lines[j])):
+        j += 1
+    column = "\n".join(lines[k:j])
+    cleaned = re.sub(r"\([^)]*\)", " ", column)
+    if "(" in cleaned or ")" in cleaned:
+        raise SystemExit(f"an exception of an item of the list isn't closed: {column!r}")
+    # (a code run into the next, "9405 11 009405 19 00", "1507 10 9001507 90 900": the next one's four digits part
+    # them, or both were lost)
+    cleaned = re.sub(r"(?<=\d)(?=\d{4}(?:\s|$))", "|", cleaned)
+    found = [m.group(0).replace(" ", "") for m in CODE.finditer(cleaned)]
+    partial = "(" in column or bool(re.search(r"кроме|за исключением|в части|руководствоваться", text))
+    k = j
+    codes = found
     rest = re.sub(r"\s+", " ", "\n".join(lines[k:]))
     m = DATE.search(rest)
     since = datetime.date(int(m.group(3)), MONTHS[m.group(2)], int(m.group(1))) if m else None
@@ -54,8 +57,13 @@ def item(text):
     # names its goods only with it: a heading alone, 9403's furniture, would take in goods the item doesn't mean)
     if "дополнительно следует руководствоваться" in text:
         codes = [c for c in codes if len(c) >= 8]
-    codes = [c for c in dict.fromkeys(codes) if known(c)]
-    return name, since, codes, partial
+    read = [c for c in dict.fromkeys(codes) if known(c)]
+    # (an item that took fewer codes than its column holds outside the brackets stops the build: a code the tariff doesn't
+    # hold, or one lost to the column's layout, is never dropped silently, QA L4-01)
+    lost = [c for c in dict.fromkeys(codes) if c not in read]
+    if lost:
+        raise SystemExit(f"codes of an item of the list read from its column but not taken: {lost}: {column!r}")
+    return name, since, read, partial
 
 d = json.load(open(SRC, encoding="utf-8"))
 items = []

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { CommandName } from "@core/actions";
-import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
+import { AGENCY_PATHS, BANK_ACTS, COO_FORMS, COLLECTIONS, DISPOSALS, DOC_TYPES, DUTY_BASES, ENTERED_LIMITS as L, ENTERED_MAX as M, FINANCING, GOODS_KINDS, LAYERS, LINE_MAX, MAX_OTHER_SUPPLIERS, MILESTONES, MODES, ORIGIN_GROUPS, OUTCOMES, PAYMENT_KINDS, PURPOSES, RULE_OWNERS, SHORTS, WORKSPACES, type Ws } from "@core/types";
+import { HELD, HELD_LINE } from "@core/doc-fields";
 import { DECLARED } from "./rows";
 import type { Need } from "./slice";
 import { OPERATOR } from "@core/gov";
@@ -37,6 +38,10 @@ export const noNul = (v: unknown): unknown =>
 const docType = z.enum(DOC_TYPES);
 const email = z.string().email().max(254);
 const money = z.number().finite().min(0).max(1e12);
+/** what a file's sure reading of a field the checks compare is, as the command that keeps it takes it (doc-fields.ts HELD, HELD_LINE) */
+const held = <T extends Record<string, string>>(t: T, wide: (k: string) => number) => Object.fromEntries(Object.entries(t).map(([k, how]) => [k, (how === "amount" ? money : text(wide(k))).optional()])) as unknown as { [K in keyof T]: z.ZodOptional<T[K] extends "amount" ? typeof money : z.ZodString> };
+const FILE_READ = held(HELD, (k) => (k === "consigneeName" ? M.buyerName : 120));
+const FILE_READ_LINE = held(HELD_LINE, () => 40);
 /** an uploaded file, by the SHA-256 the upload returned */
 const file = z.object({ name: text(255), size: z.number().int().min(0).max(50 * 1024 * 1024), sha256: z.string().regex(/^[0-9a-f]{64}$/).optional(), mime: text(100).optional() }).strict();
 /** a country and a currency by their classifiers' codes, in capitals (Решение КТС № 378, прил. 22, 23; DR-05) */
@@ -70,20 +75,21 @@ const briefFigures = z.object({
 const enteredFields = {
   date: iso.optional(), currency: currency.optional(), incoterm: text(M.incoterm).optional(), total: money.optional(),
   packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(), netKg: money.optional(), vessel: text(M.vessel).optional(), voyage: text(M.voyage).optional(),
-  flight: text(M.flight).optional(), plate: text(M.plate).optional(), trailer: text(M.trailer).optional(), attached: text(M.attached).optional(), onBoard: iso.optional(), container: text(M.container).optional(), seal: text(M.seal).optional(), shipper: text(M.shipper).optional(), against: text(M.against).optional(), warehouse: text(M.warehouse).optional(), storedOn: iso.optional(), notify: text(M.notify).optional(), freight: z.enum(["prepaid", "collect"]).optional(), transitNo: text(M.transitNo).optional(), unk: text(M.unk).optional(), applicant: text(M.applicant).optional(), regs: text(M.regs).optional(), establishment: text(M.establishment).optional(), establishments: text(M.establishments).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
+  flight: text(M.flight).optional(), plate: text(M.plate).optional(), trailer: text(M.trailer).optional(), attached: text(M.attached).optional(), onBoard: iso.optional(), container: text(M.container).optional(), seal: text(M.seal).optional(), shipper: text(M.shipper).optional(), against: text(M.against).optional(), warehouse: text(M.warehouse).optional(), svhNo: text(M.svhNo).optional(), controlPost: text(M.controlPost).optional(), entryPost: text(M.entryPost).optional(), storedOn: iso.optional(), notify: text(M.notify).optional(), freight: z.enum(["prepaid", "collect"]).optional(), transitNo: text(M.transitNo).optional(), unk: text(M.unk).optional(), applicant: text(M.applicant).optional(), regs: text(M.regs).optional(), establishment: text(M.establishment).optional(), establishments: text(M.establishments).optional(), species: text(M.species).optional(), appendix: z.enum(["I", "II", "III"]).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
   issuingBody: text(M.issuingBody).optional(), form: z.enum(COO_FORMS).optional(), lines: z.array(docLine).max(L.lines).optional(),
   // (a party of the file, or "" for someone else, a party not on Sila: the document's table takes the blank as an
   // answer, doc-fields.ts; manual run 04, a bill to the order of the remitting bank refused here)
   consignee: z.union([id, z.literal("")]).optional(),
   covers: z.object({ packages: z.number().int().min(0).max(1e9).optional(), netKg: money.optional(), batches: z.array(text(LINE_MAX.batch)).max(L.batches).optional(), models: z.array(text(LINE_MAX.model)).max(L.models).optional(), qty: money.optional() }).strict().optional(),
-  legalised: z.boolean().optional(), originCertified: z.boolean().optional(), partial: z.boolean().optional(), holder: id.optional(), producer: id.optional(), producerName: text(M.producerName).optional(), verifyRef: text(M.verifyRef).optional(), produced: iso.optional(), body: text(M.body).optional(),
+  legalised: z.boolean().optional(), retro: z.enum(["yes", "no"]).optional(), procedure: text(M.procedure).optional(), originCertified: z.boolean().optional(), partial: z.boolean().optional(), holder: id.optional(), producer: id.optional(), producerName: text(M.producerName).optional(), verifyRef: text(M.verifyRef).optional(), produced: iso.optional(), body: text(M.body).optional(),
   inspectedAt: iso.optional(), ter: z.object({ number: text(L.terNumber), tested: iso, cb: z.boolean().optional() }).strict().optional(), basis: z.enum(["lab", "own"]).optional(),
   pol: text(M.pol).optional(), pod: text(M.pod).optional(), polCode: locode.optional(), podCode: locode.optional(),
-  latestShipment: iso.optional(), creditBy: iso.optional(), freeUntil: iso.optional(), calls: z.array(docType).max(L.calls).optional(), creditRef: text(M.creditRef).optional(), buyerName: text(M.buyerName).optional(), premium: money.optional(), effective: iso.optional(), cover: z.number().min(L.coverMin).max(L.coverMax).optional(), availableWith: text(M.availableWith).optional(), rules: text(M.rules).optional(), presentationDays: z.number().int().min(L.presentationMin).max(L.presentationMax).optional(), tolerance: z.number().min(0).max(L.toleranceMax).optional(), partials: z.enum(["allowed", "not allowed"]).optional(), transship: z.enum(["allowed", "not allowed"]).optional(), transshipAt: text(M.transshipAt).optional(), shutOutBill: text(M.shutOutBill).optional(), shutOut: z.number().int().min(0).max(1e9).optional(), consigneeAsked: z.enum(["order_issuing_bank", "issuing_bank", "applicant", "order_shipper"]).optional(), charterParty: iso.optional(),
+  latestShipment: iso.optional(), creditBy: iso.optional(), freeUntil: iso.optional(), calls: z.array(docType).max(L.calls).optional(), creditRef: text(M.creditRef).optional(), buyerName: text(M.buyerName).optional(), premium: money.optional(), effective: iso.optional(), cover: z.number().min(L.coverMin).max(L.coverMax).optional(), availableWith: text(M.availableWith).optional(), availableBy: z.enum(["payment", "deferred", "acceptance", "negotiation", "mixed"]).optional(), tenorDays: z.number().int().min(0).max(L.presentationMax).optional(), tenorFrom: z.enum(["sight", "bl", "invoice", "presentation"]).optional(), transferable: z.boolean().optional(), rules: text(M.rules).optional(), presentationDays: z.number().int().min(L.presentationMin).max(L.presentationMax).optional(), tolerance: z.number().min(0).max(L.toleranceMax).optional(), partials: z.enum(["allowed", "not allowed"]).optional(), transship: z.enum(["allowed", "not allowed"]).optional(), transshipAt: text(M.transshipAt).optional(), shutOutBill: text(M.shutOutBill).optional(), shutOut: z.number().int().min(0).max(1e9).optional(), consigneeAsked: z.enum(["order_issuing_bank", "issuing_bank", "applicant", "order_shipper"]).optional(), charterParty: iso.optional(),
   amendment: text(M.amendment).optional(),
   // (what a price carrying the goods past their arrival in the Union includes after it, or a freight invoice's carriage on
   // from the place of arrival, shown apart: value.ts)
   afterImport: money.optional(),
+  truckKg: money.optional(),
   marks: text(M.marks).optional(),
   payBank: text(M.payBank).optional(), payBic: z.string().trim().toUpperCase().regex(/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/).optional().or(z.literal("")), payAccount: text(M.payAccount).optional(),
 };
@@ -133,7 +139,7 @@ const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ hs: z.array(z.string().regex(/^\d{2,12}$/)).min(1).max(500) }).strict(),
   z.object({ prohibited: z.literal(true) }).strict(),
   z.object({ decree: z.union([z.literal(true), z.string().min(1)]) }).strict(),
-  z.object({ listed: z.enum(["certificate", "declaration"]) }).strict(),
+  z.object({ listed: z.enum(["certificate", "declaration", "sgr"]) }).strict(),
   z.object({ origin: z.enum(ORIGIN_GROUPS) }).strict(),
   z.object({ preference: z.literal(true) }).strict(),
   z.object({ fta: z.literal(true) }).strict(),
@@ -146,6 +152,9 @@ const trigger: z.ZodType<unknown> = z.lazy(() => z.union([
   z.object({ from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/) }).strict(),
   z.object({ mode: z.array(z.enum(MODES)).min(1).max(MODES.length) }).strict(),
   z.object({ firstImport: z.literal(true) }).strict(),
+  z.object({ cites: z.union([z.literal("any"), z.literal(1)]) }).strict(),
+  z.object({ radio: z.literal(true) }).strict(),
+  z.object({ branded: z.literal(true) }).strict(),
   z.object({ purpose: z.array(z.enum(PURPOSES)).min(1).max(PURPOSES.length) }).strict(),
   z.object({ all: z.array(trigger).min(1).max(20) }).strict(),
   z.object({ any: z.array(trigger).min(1).max(20) }).strict(),
@@ -172,7 +181,7 @@ export const TYPED = {
     value: money.optional(), share: z.boolean(), transportRef: text(80).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), telex: z.boolean().optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), freeZone: z.boolean().optional(), credit: id.optional(), financing: z.enum(FINANCING).optional(), importer: id.optional(),
     awaitingBroker: id.optional(), autoRelease: z.boolean().optional(), asked: z.array(id).max(20).optional(),
     // further suppliers in the same shipment, each with its goods' lines in the ТН ВЭД
-    others: z.array(z.object({ exporter: id, codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200), origin: country.optional() }).strict()).max(9).optional(),
+    others: z.array(z.object({ exporter: id, codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200), origin: country.optional(), incoterm: text(M.incoterm).optional(), currency: currency.optional() }).strict()).max(MAX_OTHER_SUPPLIERS).optional(),
     // the customs clearance left to the importer's forwarder, the shipping line (on Sila or by its e-mail) or the supplier
     clearance: z.object({ as: z.enum(["forwarder", "line", "supplier"]), org: z.union([id, newParty]).optional() }).strict().optional(),
   }).strict()), (a, actor) => {
@@ -180,7 +189,7 @@ export const TYPED = {
     const importer = d.importer ?? actor.org;
     const by = d.clearance?.org;
     // (a further shipment under a credit on another file: that file, whose credit it takes)
-    return { ...(d.credit ? { files: [d.credit] } : {}), orgs: [importer, d.exporter, d.forwarder, d.broker, d.awaitingBroker, typeof by === "string" ? by : undefined, ...(d.others ?? []).map((o) => o.exporter)].filter((x): x is string => !!x), mandatesOf: [importer], papersOf: [...new Set([importer, actor.org])],
+    return { billingOf: [importer], ...(d.credit ? { files: [d.credit] } : {}), orgs: [importer, d.exporter, d.forwarder, d.broker, d.awaitingBroker, typeof by === "string" ? by : undefined, ...(d.others ?? []).map((o) => o.exporter)].filter((x): x is string => !!x), mandatesOf: [importer], papersOf: [...new Set([importer, actor.org])],
       ...(by && typeof by === "object" ? d.clearance?.as === "line" ? { partyEmails: partyEmail(by, "carrier") } : { orgEmail: (by as { email: string }).email } : {}) };
   }, { ws: ["trade", "broker"] }),
   correctDetails: spec(t(id, z.object({ codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), exporter: id.optional(), forwarder: id.nullable().optional(), broker: id.optional(), awaiting: id.optional(),
@@ -369,7 +378,7 @@ export const TYPED = {
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
   recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
   recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict(), id.nullish()), onFile, { ws: ["broker"] }),
-  recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile, { ws: ["customs", "broker"] }),
+  recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy", "amendment"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile, { ws: ["customs", "broker"] }),
 
   // ---- customs
   viewPack: spec(t(id), onFile, { ws: ["customs"] }),
@@ -511,8 +520,7 @@ export const TYPED = {
     (_a, actor, link) => (link ? { orgs: [actor.org], files: [link] } : { orgs: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] }), { ws: ["trade"], link: true }),
   kybCarried: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] }), { system: true }),
   // what Sila's reader read sure off a stated document's file (reader/reader.ts measure), on the document's own file
-  fileRead: spec(t(id, z.object({ consigneeName: text(M.buyerName).optional(), number: text(120).optional(), packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(),
-    plate: text(M.plate).optional(), container: text(M.container).optional() }).strict()), (a) => ({ filesWhere: [{ where: "id = (select shipment from docs where id = $1)", params: [a[0]] }] }), { system: true }),
+  fileRead: spec(t(id, z.object({ ...FILE_READ, lines: z.array(z.object(FILE_READ_LINE).strict()).max(500).optional() }).strict()), (a) => ({ filesWhere: [{ where: "id = (select shipment from docs where id = $1)", params: [a[0]] }] }), { system: true }),
   // ---- eBLs between platforms (DCSA PINT): the holder sends one away; the server records the answer and what arrives
   // the eBL's own file only, with the eBL: another file id finds nothing
   sendEblAway: spec(t(id, id, otherParty), (a) => ({ docs: [a[1] as string] }), { ws: ["trade", "broker"] }),
@@ -553,9 +561,9 @@ export const TYPED = {
     // the enums are the core's own lists, so a rule Sila's catalog holds is always one the command takes
     layer: z.enum(LAYERS), type: docType, label: bi.optional(), owner: z.enum(RULE_OWNERS), due: z.enum(MILESTONES),
     // each condition a short list: every rule is weighed on every file, so none may be made heavy
-    when: z.object({ modes: z.array(z.enum(MODES)).min(1).max(MODES.length).optional(), origin: z.enum(ORIGIN_GROUPS).optional(), goods: z.array(z.enum(GOODS_KINDS)).min(1).max(GOODS_KINDS.length).optional(), agencies: z.array(z.number().int().min(0).max(999)).max(50).optional(), hs: z.array(z.string().regex(/^\d{2,12}$/)).max(500).optional(), conformity: z.boolean().optional(), incoterms: z.array(text(10)).max(11).optional(), payments: z.array(z.enum(PAYMENT_KINDS)).min(1).max(PAYMENT_KINDS.length).optional(), collections: z.array(z.enum(COLLECTIONS)).min(1).max(COLLECTIONS.length).optional(),
+    when: z.object({ modes: z.array(z.enum(MODES)).min(1).max(MODES.length).optional(), origin: z.enum(ORIGIN_GROUPS).optional(), goods: z.array(z.enum(GOODS_KINDS)).min(1).max(GOODS_KINDS.length).optional(), agencies: z.array(z.number().int().min(0).max(999)).max(50).optional(), hs: z.array(z.string().regex(/^\d{2,12}$/)).max(500).optional(), conformity: z.boolean().optional(), incoterms: z.array(text(10)).max(11).optional(), buyerPays: z.enum(["freight", "insurance"]).optional(), payments: z.array(z.enum(PAYMENT_KINDS)).min(1).max(PAYMENT_KINDS.length).optional(), collections: z.array(z.enum(COLLECTIONS)).min(1).max(COLLECTIONS.length).optional(),
       posts: z.array(id).min(1).max(20).optional(), trigger: trigger.refine((x) => JSON.stringify(x).length <= 20_000, "trigger too large").optional(),
-      bulk: z.boolean().optional(), multimodal: z.boolean().optional(), invoiceUncertified: z.literal(true).optional(), union: z.boolean().optional() }).strict(),
+      bulk: z.boolean().optional(), multimodal: z.boolean().optional(), invoiceUncertified: z.literal(true).optional(), union: z.boolean().optional(), toRelease: z.literal(true).optional(), viaThird: z.literal(true).optional() }).strict(),
     source: bi, note: bi, optional: bi.optional(),
     // a goods rule built from the requirements: the requirements it asks for, and the body that issues its permit
     law: z.array(z.string().regex(/^[a-z0-9-]{2,60}$/)).min(1).max(20).optional(), issuer: z.string().regex(/^[a-z-]{2,30}$/).optional(),
@@ -575,6 +583,9 @@ export const TYPED = {
     source: id, publisher: bi, title: bi, url: z.string().url().max(500), rules: z.array(id).max(200),
     added: z.array(text(1000)).max(200), removed: z.array(text(1000)).max(200), more: z.number().int().min(0).optional(), file: z.literal(true).optional(),
   }).strict()), () => ({ orgs: [OPERATOR] }), { system: true }),
+  // Sila's fee: the importer's administrator asks for an invoice (a bank transfer); Sila's administrator records it paid from the statement
+  requestInvoice: spec(t(z.number().int().min(1).max(10_000_000)), (_a, actor) => ({ billingOf: [actor.org] }), { ws: ["trade"] }),
+  recordTopUp: spec(t(id, text(80)), (a) => ({ invoices: [a[0] as string] }), { ws: ["admin"] }),
   decideRegChange: spec(t(id, z.enum(["no_change", "rules_changed"]), z.string().trim().min(1).max(2000), z.array(id).max(200).optional()), (a) => ({ regChanges: [a[0] as string] }), { ws: ["admin"] }),
   // a body's ban from its circular, recorded by Sila's reviewer: every open file reads it, so every one is loaded
   publishBan: spec(t(z.object({

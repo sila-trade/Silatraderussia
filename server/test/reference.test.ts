@@ -355,6 +355,9 @@ describe("exchange rates from the Bank of Russia", () => {
     await refreshRates(pool, fxFrom("https://fx.example", day("03.10.2026", "90,0000")));
     const t = await ratesOn(pool, ["2026-10-02", "2026-10-03", "2026-09-01"]);
     expect(Object.keys(t).sort()).toEqual(["2026-10-02", "2026-10-03"]);
+    // a day with no table of its own has the last one before it (a Sunday, a Monday, a day after the holidays), kept under its own day
+    const last = (await pool.query<{ d: string }>("select max(day) as d from ref_fx_rates where day <= '2026-10-05'")).rows[0].d;
+    expect(Object.keys(await ratesOn(pool, ["2026-10-05"]))).toEqual([last]);
     expect(atRatesOf("2026-10-02", () => toRub(1, "USD"))).toBe(80);
     expect(atRatesOf("2026-09-01", () => toRub(1, "USD"))).toBe(toRub(1, "USD"));
     expect(await ratesOn(pool, [])).toEqual({});

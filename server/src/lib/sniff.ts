@@ -1,23 +1,41 @@
 // Files are what their first bytes say, never what a name or a sender claims.
 
-/** What an upload may be, by its first bytes: PDF, PNG, JPEG, TIFF, WebP. */
+import { workbookKind, XLSX_MIME } from "./xlsx";
+
+/** What an upload may be, by its first bytes: PDF, PNG, JPEG, TIFF, WebP, an Excel workbook (.xlsx, without macros). */
 export function sniff(b: Buffer): string | null {
   if (b.subarray(0, 5).toString("latin1") === "%PDF-") return "application/pdf";
   if (b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return "image/png";
   if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
   if ((b[0] === 0x49 && b[1] === 0x49 && b[2] === 0x2a && b[3] === 0) || (b[0] === 0x4d && b[1] === 0x4d && b[2] === 0 && b[3] === 0x2a)) return "image/tiff";
   if (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
+  if (b[0] === 0x50 && b[1] === 0x4b && workbookKind(b) === "xlsx") return XLSX_MIME;
   return null;
+}
+
+/**
+ * An XML file by its first bytes (В-28: the electronic waybill, ЭТрН, and the UPD exist as XML in the tax service's formats,
+ * windows-1251 or UTF-8, with a byte order mark or none, UTF-16 too): its declaration, or the tax service's root element
+ * "Файл" in either encoding.
+ */
+function xmlStart(b: Buffer): boolean {
+  const h = b.subarray(0, 256);
+  const t = h[0] === 0xff && h[1] === 0xfe ? h.subarray(2).toString("utf16le") : h[0] === 0xfe && h[1] === 0xff ? Buffer.from(h.subarray(2)).swap16().toString("utf16le")
+    : h.toString("latin1").replace(/^\xEF\xBB\xBF/, "");
+  return /^\s*<\?xml\b/.test(t) || /^\s*<(?:Ð¤Ð°Ð¹Ð»|Ôàéë|Файл)/.test(t);
 }
 
 /**
  * A file Sila doesn't take, by its first bytes, for the sender to be told what to do with it (QA RD-01): a spreadsheet
  * or a Word document saved as PDF, an archive unpacked, an iPhone's HEIC photo saved as JPEG.
  */
-export function otherKind(b: Buffer): "spreadsheet" | "word" | "archive" | "heic" | null {
+export function otherKind(b: Buffer): "spreadsheet" | "macro" | "word" | "archive" | "heic" | "xml" | null {
   const zip = b.subarray(0, 4).equals(Buffer.from([0x50, 0x4b, 0x03, 0x04]));
   // (an Office file of the 1997-2003 format names its main part in the directory, in UTF-16)
   const ole = b.subarray(0, 8).equals(Buffer.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
+  if (xmlStart(b)) return "xml";
+  // (an Excel workbook that carries macros, .xlsm, or is binary, .xlsb: not the workbook Sila takes; any other of the old .xls)
+  if (zip && workbookKind(b) === "macro") return "macro";
   if (zip && b.includes("xl/")) return "spreadsheet";
   if (zip && b.includes("word/")) return "word";
   if (ole && b.includes(Buffer.from("WordDocument", "utf16le"))) return "word";

@@ -1,9 +1,13 @@
 import type { Bi } from "../i18n";
+import { cite } from "./law";
 
 // The fixed words of page.tsx, said here once: the screen holds none of its own (the owner's
 // consolidation plan, step 2).
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
+
+/** The decision the DVD-1 sheet shares the carriage and the insurance by (EEC Board Decision 83/2018, point 1): cited beside its subtitle. */
+export const DTS1_LAW = cite("eec-board-83-2018");
 
 export const DECLARATION_UI = {
   afterTheFiling: b("After the filing", "После подачи"),
@@ -23,7 +27,7 @@ export const DECLARATION_UI = {
   itemBoxes: b("The items' boxes", "Графы товаров"),
   itemBoxesColumns: [b("Item", "Товар №"), b("Code", "Код ТН ВЭД"), b("Benefit (box 36: fees / duty / excise / VAT)", "Льгота (гр. 36: сборы / пошлина / акциз / НДС)"), b("Procedure (box 37)", "Процедура (гр. 37)"),
     b("Customs value, RUB (box 45)", "Таможенная стоимость, руб. (гр. 45)"), b("Statistical value, USD (box 46)", "Статистическая стоимость, долл. США (гр. 46)"), b("Duty, RUB (box 47)", "Пошлина, руб. (гр. 47)"),
-    b("VAT, RUB (box 47)", "НДС, руб. (гр. 47)"), b("Excise, RUB (box 47)", "Акциз, руб. (гр. 47)")],
+    b("VAT, RUB (box 47)", "НДС, руб. (гр. 47)"), b("Excise, RUB (box 47)", "Акциз, руб. (гр. 47)"), b("Anti-dumping duty, RUB (box 47)", "Антидемпинговая пошлина, руб. (гр. 47)")],
   itemBoxesSub: b("What Sila fills for each item from the file; a box it has no code or amount for is left blank. Box 24 (the nature of the transaction) is yours to fill: its classifier isn't in Sila's library. The customs fee is the declaration's, in the sheet above.", "Что Sila заполняет по каждому товару из досье; графа, для которой у Sila нет кода или суммы, остается пустой. Графу 24 (характер сделки) заполняет декларант: ее классификатора нет в библиотеке Sila. Таможенный сбор — на всю декларацию, в проекте выше."),
   declarationSheet: b("Declaration sheet", "Проект декларации"),
   description: b("Description", "Описание"),
@@ -115,6 +119,7 @@ export const GOODS_UI = {
   theDocumentDoesnTState: b("the document doesn't state the premium", "в документе не указана страховая премия"),
   waitingForTheFreightInvoice: b("waiting for the freight invoice", "ожидается счет за фрахт"),
   withTheDutyFreeOrigin: b("With the duty-free origin as claimed. ", "С учетом заявленного происхождения, дающего право на беспошлинный ввоз. "),
+  withoutThePremiumStillTo: b("Without the insurance premium, which its document doesn't state, so the duty will be higher. ", "Без учета страховой премии (в документе она не указана), поэтому фактическая пошлина будет выше. "),
   withoutTheFreightStillTo: b("Without the freight, still to come, so the duty will be higher. ", "Без учета фрахта (счет еще не поступил), поэтому фактическая пошлина будет выше. "),
   yourBrokerConfirmsTheCodes: b("Your broker confirms the codes before declaring.", "Ваш таможенный представитель подтверждает коды перед декларированием."),
 } as const;

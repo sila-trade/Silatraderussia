@@ -107,12 +107,12 @@ export function partyOwesWords(st: Pick<State, "orgs">, s: Shipment, o: string):
   return b("All in", "Все получено");
 }
 /** A party reached by a link: whether it opened it, whether Sila e-mailed it, and the link to see what it sees. */
-export function partyLinkWords(st: Pick<State, "orgs">, r: { to: string; opened?: string; sent?: string }, now: number) {
+export function partyLinkWords(st: Pick<State, "orgs">, r: { to: string; opened?: string; sent?: string; undelivered?: string }, now: number) {
   const n = short(st, r.to);
   return {
     opened: r.opened ? b(`Opened ${relDays(r.opened, "en", now)}`, `Ссылка открыта ${relDays(r.opened, "ru", now)}`) : b("Not opened yet", "Ссылка еще не открыта"),
     // only what Sila itself sent: an e-mail from the importer's own mailbox, Sila can't see
-    emailed: r.sent ? b(`E-mailed by Sila ${relDays(r.sent, "en", now)}`, `Sila направила письмо ${relDays(r.sent, "ru", now)}`) : b("Not e-mailed by Sila", "Sila письмо не направляла"),
+    emailed: r.undelivered ? renderBi(msg("fileWords.partyLinkWords.3")) : r.sent ? b(`E-mailed by Sila ${relDays(r.sent, "en", now)}`, `Sila направила письмо ${relDays(r.sent, "ru", now)}`) : b("Not e-mailed by Sila", "Sila письмо не направляла"),
     seesWhat: renderBi(msg("fileWords.partyLinkWords.1", { n: { text: n } })) };
 }
 /** How many of the documents a party uses it has been sent. */
@@ -203,7 +203,7 @@ export function brokerModalWords(st: Pick<State, "orgs">, s: Shipment, { changin
  * (Incoterms 2020 B7): the supplier's forwarder clears them as a service, the importer stays the importer of record and
  * pays the duty (the owner, 8 November).
  */
-export const supplierClearsWords = (rule: string): Bi => /^(DAP|DPU)\b/i.test(rule)
+export const supplierClearsWords = (rule: string): Bi => /^(DAP|DAT|DPU)\b/i.test(rule)
   ? b("Your supplier's forwarder clears the goods for you, and names the broker. You remain the importer and pay the duty", "Экспедитор вашего поставщика оформляет товары от вашего имени и указывает таможенного представителя. Вы остаетесь импортером и уплачиваете пошлину")
   : renderBi(msg("fileWords.brokerModalWords.4", { rule: { code: `${rule}` } }));
 

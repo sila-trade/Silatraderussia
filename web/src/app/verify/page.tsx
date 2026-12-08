@@ -32,7 +32,7 @@ function Inner() {
 
       <Section tone="white" title={tx("Two checks", "Две проверки")}>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Card icon={ShieldCheck} title={tx("Is it real?", "Документ подлинный?")}>{tx("Its number shows who sent and signed it, when, and whether a newer version exists.", "По номеру видно, кто отправил и подписал документ, когда, и есть ли более новая версия.")}</Card>
+          <Card icon={ShieldCheck} title={tx("Is it real?", "Документ подлинный?")}>{tx("Its number shows who sent it, when, and whether a newer version exists. Who signed it shows when you check its PDF.", "По номеру видно, кто отправил документ, когда и есть ли более новая версия. Кто подписал — видно по PDF-файлу.")}</Card>
           <Card icon={FileCheck2} title={tx("Is my copy unchanged?", "Моя копия не изменена?")}>{tx("Its PDF is compared with the file that was signed, by its fingerprint. The file stays on your device.", "PDF-файл сравнивается с подписанным файлом по цифровому отпечатку. Файл остается на вашем устройстве.")}</Card>
         </div>
         <p className="mt-6 max-w-3xl text-small text-muted">{tx("Verification shows who sent a document and that it hasn't changed. It doesn't prove that what the document says is correct.", "Проверка показывает, кто отправил документ и что он не изменялся. Она не доказывает, что содержание документа верно.")}</p>

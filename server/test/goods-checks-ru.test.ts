@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { POSTS, VET_POSTS } from "@core/catalog";
 import { recheck } from "@core/engine";
 import { resetEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -136,10 +137,17 @@ describe("medicines (Federal Law No. 61-FZ)", () => {
   });
 });
 
-describe("radio-electronic means (Решение Коллегии ЕЭК № 30)", () => {
-  it("the type approval covers the models invoiced; a model it doesn't name fails", () => {
+describe("vehicles and radio-electronic means: the type approval (ТР ТС 018/2011, пп. 7, 8)", () => {
+  it("a radio-electronic model is not matched against a vehicle's type approval", () => {
     const s = file();
-    goods(s, ["8517620009", "8517620009"], { model: ["RT-AX58", "RT-AX88"] });
+    goods(s, ["8517620009"], { model: ["RT-AX58"] });
+    attach(s, "TYPE", { date: "2026-06-01", validUntil: "2029-06-01", covers: { models: ["OTHER"] } });
+    expect(checkOf(s, "type-approval")).toBeUndefined();
+  });
+
+  it("the type approval covers the vehicle models invoiced; a model it doesn't name fails", () => {
+    const s = file();
+    goods(s, ["8703231900", "8703231900"], { model: ["RT-AX58", "RT-AX88"] });
     const t = attach(s, "TYPE", { date: "2026-06-01", validUntil: "2029-06-01", covers: { models: ["RT-AX58", "RT-AX88"] } });
     expect(checkOf(s, "type-approval")?.state).toBe("pass");
     t.covers = { models: ["RT-AX58"] };
@@ -164,13 +172,20 @@ describe("paid in advance", () => {
 });
 
 describe("live animals (Решение КТС № 317)", () => {
-  it("enter only through a post with veterinary control: every post Sila knows has it, another is flagged", () => {
+  it("enter only through a post Rosselkhoznadzor's list gives veterinary control, whoever carries it out; a post inland is flagged, goods of the Union come to no post", () => {
+    // (the list's border posts Sila serves: its own service's, and the free port of Vladivostok's and Order 1255-р's, customs' officials')
+    for (const p of ["naushki", "derbent", "zabaikalsk", "astrakhan", "grodekovo", "yarag_kazmalyar", "olya", "makhachkala", "adler", "nizhny_zaramag"]) expect(VET_POSTS, p).toContain(p);
+    expect(["vladivostok", "pogranichny", "grodekovo", "zabaikalsk", "naushki", "yarag_kazmalyar"].map((p) => POSTS[p].sanitary)).toEqual(Array(6).fill("fts"));
+    expect(POSTS.spb.sanitary).toBe("fsvps");
+    expect(VET_POSTS).not.toContain("moscow_rail");
     const s = file();
     goods(s, ["0102291000"]);
     expect(checkOf(s, "entry")).toBeUndefined();
-    s.post = "moscow-rail";
+    s.post = "moscow_rail";
     const c = checkOf(s, "entry")!;
     expect(c.state).toBe("fail");
-    expect(c.detail.en).toMatch(/veterinary/);
+    expect(c.detail.en).toMatch(/veterinary control/);
+    s.post = "";
+    expect(checkOf(s, "entry")).toBeUndefined();
   });
 });

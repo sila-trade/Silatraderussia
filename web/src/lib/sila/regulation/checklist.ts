@@ -11,7 +11,7 @@ import type { Trigger } from "./trigger";
 // requirement here asks it.
 
 /** The order the goods rules are listed in (the checklist keeps it): the long-standing rules first, then the newer. */
-export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-IMPPERMIT", "G-SGR", "G-COC", "G-DOCONF", "G-TYPE", "G-REGCERT", "G-CITES", "G-AGENCY", "G-PURPOSE-NOTICE", "G-PURPOSE-BASIS"];
+export const GOODS_RULE_ORDER = ["G-VET", "G-PHYTO", "G-IMPPERMIT", "G-SGR", "G-COC", "G-DOCONF", "G-TYPE", "G-REGCERT", "G-CITES", "G-CITES-IMP", "G-AGENCY", "G-PURPOSE-NOTICE", "G-PURPOSE-BASIS"];
 
 /**
  * A rule's note where the requirements behind it say different things (Rosselkhoznadzor's permit for plants, animals, fish or a

@@ -11,7 +11,7 @@ import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { COUNTRY } from "@/lib/sila/catalog";
 import { checked as ddChecked, findingOf, openFindings, riskOf, RULES } from "@/lib/sila/diligence";
-import { ALERT_KIND, alertsOf, kybKeysOf, KYB_NAME, KYB_STATUS, kybStatus, kybTone, lastScreened, SANCTION_LIST, usListsOnly } from "@/lib/sila/kyb";
+import { ALERT_KIND, alertsOf, kybKeysOf, KYB_NAME, KYB_STATUS, kybStatus, kybTone, lastScreened, SANCTION_LIST } from "@/lib/sila/kyb";
 import { useMe } from "@/lib/sila/me";
 import { OpenFile } from "@/components/live/file";
 import { Paged } from "@/components/sila/pages";
@@ -55,8 +55,6 @@ export default function MonitoringPage() {
   // (a party found by its name in either language, its e-mail or its country)
   const parties = orgs.filter((o) => found(q, o.name, o.short, o.email, COUNTRY[o.country]));
   const target = decide ? alerts.find((x) => x.a.id === decide.alert) : undefined;
-  // confirming a match on a US export-control list records it; it suspends nothing
-  const listing = !!decide && !decide.clear && !!target && usListsOnly(target.a);
   const reviewOrg = review ? st.orgs[review.org] : undefined;
   const close = () => { setDecide(null); setReview(null); setNote(""); };
   const save = () => { if (review) reviewFinding(me.actor, review.org, review.key, review.relevant, note.trim()); else if (decide) decideAlert(me.actor, decide.org, decide.alert, decide.clear, note.trim()); close(); };
@@ -101,14 +99,12 @@ export default function MonitoringPage() {
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] text-muted"><span className="text-[13px] font-semibold text-fg"><OrgLine org={o} /></span><span>· {L(ALERT_KIND[a.kind])} · {fmtDate(a.at, lang, true)}</span></div>
                     <p className="mt-1 text-[13px]">{L(a.text)}</p>
                     <Matches a={a} />
-                    {a.decided && <p className="mt-1 text-[12px] text-muted">{a.state === "cleared" ? say(AD_MONITORING_UI.cleared) : say(AD_MONITORING_UI.confirmedCompanySuspended)} · {L(st.people[a.decided.by]?.name ?? { en: "", ru: "" })} · {fmtDate(a.decided.at, lang)}{a.decided.note ? ` · ${a.decided.note}` : ""}</p>}
+                    {a.decided && <p className="mt-1 text-[12px] text-muted">{a.state === "cleared" ? say(AD_MONITORING_UI.cleared) : say(AD_MONITORING_UI.confirmedFlagged)} · {L(st.people[a.decided.by]?.name ?? { en: "", ru: "" })} · {fmtDate(a.decided.at, lang)}{a.decided.note ? ` · ${a.decided.note}` : ""}</p>}
                   </div>
                   {a.state === "open" && (
                     <div className="flex gap-2">
                       <button onClick={() => { setNote(""); setDecide({ org: o.id, alert: a.id, clear: true }); }} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{a.kind === "sanctions" ? say(AD_MONITORING_UI.notAMatch) : say(AD_MONITORING_UI.noConcern)}</button>
-                      {usListsOnly(a)
-                        ? <button onClick={() => { setNote(""); setDecide({ org: o.id, alert: a.id, clear: false }); }} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{say(AD_MONITORING_UI.confirmTheListing)}</button>
-                        : <button onClick={() => { setNote(""); setDecide({ org: o.id, alert: a.id, clear: false }); }} className={cx(btn.danger, "px-3 py-1.5 text-[12.5px]")}>{a.kind === "sanctions" ? say(AD_MONITORING_UI.aMatchSuspendTheCompany) : say(AD_MONITORING_UI.suspendTheCompany)}</button>}
+                      <button onClick={() => { setNote(""); setDecide({ org: o.id, alert: a.id, clear: false }); }} className={cx(btn.secondary, "px-3 py-1.5 text-[12.5px]")}>{say(AD_MONITORING_UI.confirmTheListing)}</button>
                     </div>
                   )}
                 </li>
@@ -173,13 +169,12 @@ export default function MonitoringPage() {
       </>)}
 
       <Modal open={!!decide || !!review} onClose={close}
-        title={say(review ? screeningActWords({ review: review.key }, reviewOrg?.short) : screeningActWords(decide?.clear ? "clear" : listing ? "listing" : "suspend", target?.o.short))}
-        footer={<><button onClick={close} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!note.trim()} onClick={save} className={decide && !decide.clear && !listing ? btn.danger : btn.primary}>{decide ? (decide.clear ? say(AD_MONITORING_UI.clearTheAlert) : listing ? say(AD_MONITORING_UI.confirm) : say(AD_MONITORING_UI.suspend)) : say(AD_MONITORING_UI.save)}</button></>}>
+        title={say(review ? screeningActWords({ review: review.key }, reviewOrg?.short) : screeningActWords(decide?.clear ? "clear" : "listing", target?.o.short))}
+        footer={<><button onClick={close} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!note.trim()} onClick={save} className={btn.primary}>{decide ? (decide.clear ? say(AD_MONITORING_UI.clearTheAlert) : say(AD_MONITORING_UI.confirm)) : say(AD_MONITORING_UI.save)}</button></>}>
         <p className="mb-3 text-[12.5px] text-muted">{review ? (review.relevant ? say(AD_MONITORING_UI.countedAsARiskIt) : say(AD_MONITORING_UI.notAConcernItNo)) : decide?.clear ? say(AD_MONITORING_UI.notTheListedPartyThe)
-          : listing ? say(listingMeansWords(target!.a))
-          : say(AD_MONITORING_UI.itsPeopleCanTAct)}</p>
+          : say(listingMeansWords(target!.a))}</p>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} aria-label={say(AD_MONITORING_UI.note)} className={field}
-          placeholder={review ? say(AD_MONITORING_UI.eGADifferentPerson) : decide?.clear ? say(AD_MONITORING_UI.eGADifferentCompany) : listing ? say(AD_MONITORING_UI.eGSameNameAddress) : say(AD_MONITORING_UI.reasonTheCompanyAndIts)} />
+          placeholder={review ? say(AD_MONITORING_UI.eGADifferentPerson) : decide?.clear ? say(AD_MONITORING_UI.eGADifferentCompany) : say(AD_MONITORING_UI.eGSameNameAddress)} />
       </Modal>
       <DocModal docId={view} st={me.st} onClose={() => setView(null)} />
     </>

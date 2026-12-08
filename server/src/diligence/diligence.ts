@@ -12,7 +12,7 @@ import { get as httpGet, post as httpPost, type Getter, type Sender } from "../l
 import { EGRUL, egrulKey, egrulLookup } from "../registries/egrul";
 import { readRepresentatives } from "../registries/representatives";
 import { readsRussia } from "../ops/connections";
-import { nameWords } from "@core/legal-forms";
+import { isSoleTrader, nameWords } from "@core/legal-forms";
 import { HOME } from "@core/home";
 import { lookUpLei, type LeiRecord } from "../registries/gleif";
 import { checkVat, vatOf } from "../registries/vies";
@@ -75,12 +75,19 @@ export function diligenceFrom(config: Config, raw: Getter = httpGet, pause = (ms
   return { everyDays: config.DILIGENCE_EVERY_DAYS, retryHours: config.DILIGENCE_RETRY_HOURS, src: { get, pause, wikidata: config.WIKIDATA_SPARQL, rdap: config.RDAP_BASE, gleif: config.GLEIF_BASE, vies: config.VIES_BASE, doh: config.DOH_BASE } };
 }
 
+/**
+ * Whether a source abroad may be asked about a party (В-37): never a Russian company, and never a sole trader, whose name
+ * is a person's (152-ФЗ ст. 12). GLEIF, VIES and RDAP take a foreign company's name and number only; the Russian ones go
+ * to ЕГРЮЛ and the FCS's register (`russianChecks`).
+ */
+export const mayAskAbroad = (o: Org) => o.country !== HOME.country && !isSoleTrader(o);
+
 /** a party, the people who act for it, and the papers it gave (the documents' ids) */
 type Party = { org: Org; people: { id: string; en: string; ru?: string }[]; papers: string[] };
 // the LEI the company gave with its papers (a bank, on its licence), else the one its registry check rests on
 const leiOf = (o: Org) => o.ids?.lei ?? /^LEI\s+([A-Z0-9]{18}[0-9]{2})$/.exec(o.kyb?.checks.registry.ref?.trim() ?? "")?.[1];
 /** the checks' own version: a change to what they read or how makes every party due once */
-const CHECKS_VERSION = "9";
+const CHECKS_VERSION = "10";
 /** what a run is made on: when it changes, the party is checked again */
 const inputOf = (p: Party) => createHash("sha256").update(JSON.stringify([CHECKS_VERSION, p.org.name.en, p.org.email, p.org.country, leiOf(p.org) ?? "", p.people.map((x) => [x.en]).sort(),
   [...p.papers].sort(), p.org.kyb?.given?.at ?? "", p.org.ids ?? {}])).digest("hex").slice(0, 32);
@@ -134,7 +141,8 @@ const DOMAIN_SRC = b("The company's e-mail address; the domain's RDAP record", "
 async function pepCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "review">> {
   const at = new Date().toISOString();
   if (!p.people.length) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("No one acts for it on Sila yet", "От ее имени в Sila пока никто не действует") };
-  if (p.org.country === HOME.country) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("Not checked: the names of people acting for a company in Russia aren't sent to a source abroad (152-ФЗ, art. 12)", "Не проверялось: имена лиц, действующих от имени российской компании, в зарубежный источник не передаются (152-ФЗ, ст. 12)") };
+  if (!mayAskAbroad(p.org)) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("Not checked: the names of people acting for a company in Russia aren't sent to a source abroad (152-ФЗ, art. 12)", "Не проверялось: имена лиц, действующих от имени российской компании, в зарубежный источник не передаются (152-ФЗ, ст. 12)") };
+  if (!ctx.src.wikidata) return { key: "pep", state: "none", at, source: WIKIDATA, note: b("Not checked: no source is set (Wikidata is off)", "Не проверялось: источник не задан (Wikidata выключен)") };
   try {
     const items: NonNullable<DdCheck["items"]> = [];
     for (const person of p.people) {
@@ -158,6 +166,7 @@ const plainNo = (x?: string) => (x ?? "").replace(/[\s\-–./]/g, "").toUpperCas
  */
 async function registryCheck(ctx: DiligenceCtx, p: Party): Promise<{ check: Omit<DdCheck, "review">; record?: LeiRecord }> {
   const at = new Date().toISOString(), o = p.org;
+  if (!mayAskAbroad(o)) return { check: { key: "registry", state: "none", at, source: GLEIF_SRC, note: b("Not read: a Russian party's name and number aren't sent to a register abroad; it is checked at ЕГРЮЛ (152-ФЗ, art. 12)", "Не проверялось: наименование и номер российского участника в реестр за рубежом не передаются; проверка — по ЕГРЮЛ (152-ФЗ, ст. 12)") } };
   try {
     const lei = leiOf(o), given = o.kyb?.given?.registryNo?.trim();
     const ours = words(o.name.en), same = ours.join(" ");
@@ -232,12 +241,16 @@ async function domainCheck(ctx: DiligenceCtx, p: Party): Promise<Omit<DdCheck, "
   if (FREE_MAIL.has(domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, freeMail: true, note: b(`Writes from ${domain}, a free mail service`, `Пишет с ${domain}, бесплатного почтового сервиса`) };
   // a domain reserved for examples, or one not in the DNS, belongs to no company
   if (RESERVED.test(domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, reserved: true, note: b(`${domain} is reserved for examples: no company can hold it`, `${domain} зарезервирован для примеров: ни одна компания не может им владеть`) };
+  // no resolver in Russia set: not checked (a resolver abroad is never asked for a Russian party, В-37)
+  if (!ctx.src.doh) return { key: "domain", state: "none", at, source: DOMAIN_SRC, note: b(`${domain}: not checked, no DNS resolver is set`, `${domain}: не проверялось, DNS-резолвер не задан`) };
   try {
     if (!await domainExists(ctx.src, domain)) return { key: "domain", state: "found", at, source: DOMAIN_SRC, exists: false, note: b(`${domain} doesn't exist in the DNS`, `${domain} нет в DNS`) };
   } catch (e) { return failed("domain", DOMAIN_SRC, e); }
   // its mail goes to a throwaway mail service: an inbox anyone can make, not a company's
   const host = await throwawayHost(ctx.src, domain);
   if (host) return { key: "domain", state: "found", at, source: DOMAIN_SRC, throwaway: host, note: b(`Mail for ${domain} goes to ${host}, a throwaway mail service`, `Почта для ${domain} уходит на ${host}, сервис одноразовой почты`) };
+  // RDAP is abroad: a Russian party's domain is not asked about there
+  if (!mayAskAbroad(p.org)) return { key: "domain", state: "clear", at, source: DOMAIN_SRC, note: b(`${domain}: its registration date isn't read (RDAP is abroad)`, `${domain}: дата регистрации не читалась (RDAP за рубежом)`) };
   try {
     const age = await domainAge(ctx.src, domain);
     if (age === undefined) return { key: "domain", state: "clear", at, source: DOMAIN_SRC, note: b(`${domain}: its registry publishes no registration date`, `${domain}: реестр не публикует дату регистрации`) };
@@ -295,7 +308,7 @@ async function papersCheck(pool: Pool, p: Party): Promise<Omit<DdCheck, "review"
  * (the registry check then rests on the other sources).
  */
 async function vatCheck(ctx: DiligenceCtx, p: Party): Promise<VatRead | undefined> {
-  const given = p.org.kyb?.given?.registryNo, vat = given ? vatOf(given, p.org.country) : undefined;
+  const given = p.org.kyb?.given?.registryNo, vat = given && mayAskAbroad(p.org) ? vatOf(given, p.org.country) : undefined;
   if (!vat) return undefined;
   try {
     const r = await checkVat(ctx.src.get, vat.code, vat.number, ctx.src.vies);

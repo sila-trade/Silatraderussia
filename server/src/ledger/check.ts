@@ -1,7 +1,7 @@
 import type { Pool } from "pg";
 import { GENESIS, merkleRoot, rowDigest, verifyChain, type EventBody } from "@ledger/index";
 import { COLLS } from "../core/rows";
-import { openRow } from "../core/sealed";
+import { openRow, sealedWithoutKey } from "../core/sealed";
 
 // The ledger checked against itself and against the data: each history link by link, each batch's root from its
 // leaves and its link to the batch before, and each row against the digest its latest event recorded. A row changed
@@ -13,6 +13,8 @@ export type LedgerReport = {
 };
 
 export async function checkLedger(pool: Pool, opts: { chain?: string } = {}): Promise<LedgerReport> {
+  // without the key their links are sealed under the rows read wrong, and a sound database would be reported changed
+  if (await sealedWithoutKey(pool)) throw new Error("The ledger check needs the row key: install it with useRowSecret(APP_SECRET) first");
   const problems: LedgerReport["problems"] = [];
   const where = opts.chain ? "where chain = $1" : "";
   const params = opts.chain ? [opts.chain] : [];

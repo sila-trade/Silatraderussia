@@ -7,6 +7,9 @@ import { LIBRARY } from "./library";
 import type { Tone } from "../labels";
 import { partyPapers, roleOf } from "./parties";
 import { goodsRules } from "./regulation/checklist";
+import { FTA_PROOF } from "./regulation/fta";
+import { EMBARGO } from "./regulation/lists";
+import type { Trigger } from "./regulation/trigger";
 import { modeTerms, SEA_LEG_BILL } from "./mode-words";
 import type { BlKind, CheckState, ChecklistItem, CooForm, DeclState, DocType, Goods, ItemState, Layer, Milestone, Mode, Org, OriginGroup, Payment, Profile, Question, Rule, Shipment, Stage } from "./types";
 import { financeable } from "./types";
@@ -349,8 +352,8 @@ export const PROFILE: Record<Profile, Bi> = {
   forwarder: b("Forwarder", "Экспедитор"),
 };
 
-export { BUYER_CARRIES, carriesPastArrival, INCOTERM_RULES, INCOTERMS, incotermOf, insuranceInPrice, sellerCarries, termsOf } from "./incoterms";
-import { BUYER_CARRIES, INCOTERM_RULES, INCOTERMS, incotermOf } from "./incoterms";
+export { carriesPastArrival, carriesToArrival, INCOTERM_RULES, INCOTERMS, incotermOf, insuranceInPrice, insuredToArrival, sellerCarries, termsOf } from "./incoterms";
+import { INCOTERM_RULES, INCOTERMS, incotermOf } from "./incoterms";
 import { fromQuestion, questionAnswer, questionThread } from "./rows";
 import { declStage, releaseOf } from "./declared";
 import { financingGranted, financingKind } from "./money";
@@ -370,7 +373,11 @@ export const declaringOffice = (post: string): { customs: Bi; code: string } | u
 };
 // (`customs`: customs at the post as a party, its one name in every list and sentence)
 const post = (en: string, ru: string) => b(en, ru);
-export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean; code: string; parent: Bi; zone: string; locode?: string; faces?: string;
+export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: boolean;
+  /** who carries out the veterinary and quarantine phytosanitary control at the post, where Rosselkhoznadzor's list of border
+   * posts says it is carried out there: its own service (fsvps), or customs' officials (fts: the posts of the Vladivostok free
+   * port, 212-ФЗ ст. 22 ч. 2, and those of Government Order No. 1255-р, in force from 1 September 2025); none at a post inland */
+  sanitary?: "fsvps" | "fts"; code: string; parent: Bi; zone: string; locode?: string; faces?: string;
   /** a crossing's other countries of dispatch: those whose roads or railways reach Russia through its neighbour (Turkey's
    * and Iran's trucks through Georgia at Verkhny Lars, China's trains through Mongolia at Naushki); goods leaving from
    * any other country come in at another crossing, or by way of a member state to a post inland (postTakes) */
@@ -379,18 +386,34 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
    * ЦЭД), by its name and its code in the classifier of customs bodies (RF-04). None set until the library holds the
    * FTS's orders that assign them (needs source): Vladivostok's and Sheremetyevo's posts declare at their own code. */
   registers?: { customs: Bi; code: string };
+  /** the posts of actual control a port's goods are at, by the warehouse they are kept in (the customs house's posts at
+   * the port, in the classifier of customs bodies КТО, ЕК 054, nsi.eaeunion.org dictionary 2054, read 1 December 2026): set
+   * where the post above is an electronic declaration centre, which is where the declaration is filed and not where the
+   * goods are (box 30; L6-05, В-20) */
+  controls?: { customs: Bi; code: string }[];
   /** a post inland: the goods come to it in customs transit from where they entered the Union (ТК ЕАЭС ст. 142 п. 3
    * подп. 2, ст. 143–145): by rail to a station of destination, by a crossing in the Far East or through Kazakhstan; by
    * road from the border, through Belarus from the European Union's states, or from a crossing in the Caucasus */
   inland?: true }> = {
-  spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED" },
-  novorossiysk: { name: post("Port of Novorossiysk", "Морской порт Новороссийск"), customs: post("Novorossiysk customs post (electronic declaration centre)", "Новороссийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: false, code: "10323020", parent: post("Southern Electronic Customs", "Южная электронная таможня"), zone: "Europe/Moscow", locode: "RUNVS" },
-  vladivostok: { name: post("Port of Vladivostok", "Морской порт Владивосток"), customs: post("Vladivostok Seaport customs post", "Таможенный пост Морской порт Владивосток"), mode: "sea", pilot: false, code: "10702030", parent: post("Vladivostok Customs", "Владивостокская таможня"), zone: "Asia/Vladivostok", locode: "RUVVO" },
-  airport: { name: post("Sheremetyevo Airport", "Аэропорт Шереметьево"), customs: post("Sheremetyevo Airport customs post (cargo)", "Таможенный пост Аэропорт Шереметьево (грузовой)"), mode: "air", pilot: false, code: "10005020", parent: post("Sheremetyevo Customs", "Шереметьевская таможня"), zone: "Europe/Moscow", locode: "RUSVO" },
+  spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, sanitary: "fsvps", code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED",
+    controls: [post("Kronshtadt customs post", "Кронштадтский таможенный пост"), post("Shkiperskiy customs post", "Шкиперский таможенный пост"), post("Turukhtannyy customs post", "Турухтанный таможенный пост"),
+      post("Lesnoy Port customs post", "Таможенный пост Лесной порт"), post("Gavan customs post", "Таможенный пост Гавань"), post("Bronka customs post", "Таможенный пост Бронка"), post("Ust-Luga customs post", "Усть-Лужский таможенный пост")]
+      .map((customs, i) => ({ customs, code: ["10216020", "10216050", "10216100", "10216110", "10216120", "10216160", "10216180"][i] })) },
+  novorossiysk: { name: post("Port of Novorossiysk", "Морской порт Новороссийск"), customs: post("Novorossiysk customs post (electronic declaration centre)", "Новороссийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: false, sanitary: "fsvps", code: "10323020", parent: post("Southern Electronic Customs", "Южная электронная таможня"), zone: "Europe/Moscow", locode: "RUNVS",
+    controls: [post("Novorossiysk western customs post", "Новороссийский западный таможенный пост"), post("Novorossiysk central customs post", "Новороссийский центральный таможенный пост"), post("Novorossiysk south-eastern customs post", "Новороссийский юго-восточный таможенный пост")]
+      .map((customs, i) => ({ customs, code: ["10317090", "10317100", "10317110"][i] })) },
+  vladivostok: { name: post("Port of Vladivostok", "Морской порт Владивосток"), customs: post("Vladivostok Seaport customs post", "Таможенный пост Морской порт Владивосток"), mode: "sea", pilot: false, sanitary: "fts", code: "10702030", parent: post("Vladivostok Customs", "Владивостокская таможня"), zone: "Asia/Vladivostok", locode: "RUVVO" },
+  vostochny: { name: post("Port of Vostochny", "Морской порт Восточный"), customs: post("Vostochny Seaport customs post", "Таможенный пост Морской порт Восточный"), mode: "sea", pilot: false, code: "10714040", parent: post("Nakhodka Customs", "Находкинская таможня"), zone: "Asia/Vladivostok" },
+  nakhodka: { name: post("Port of Nakhodka", "Морской порт Находка"), customs: post("Nakhodka Seaport customs post", "Таможенный пост Морской порт Находка"), mode: "sea", pilot: false, code: "10714060", parent: post("Nakhodka Customs", "Находкинская таможня"), zone: "Asia/Vladivostok" },
+  airport: { name: post("Sheremetyevo Airport", "Аэропорт Шереметьево"), customs: post("Sheremetyevo Airport customs post (cargo)", "Таможенный пост Аэропорт Шереметьево (грузовой)"), mode: "air", pilot: false, sanitary: "fsvps", code: "10005020", parent: post("Sheremetyevo Customs", "Шереметьевская таможня"), zone: "Europe/Moscow", locode: "RUSVO" },
+  vnukovo: { name: post("Vnukovo Airport", "Аэропорт Внуково"), customs: post("Vnukovo Airport customs post (cargo)", "Таможенный пост Аэропорт Внуково (грузовой)"), mode: "air", pilot: false, code: "10001020", parent: post("Vnukovo Customs", "Внуковская таможня"), zone: "Europe/Moscow" },
+  domodedovo: { name: post("Domodedovo Airport", "Аэропорт Домодедово"), customs: post("Domodedovo Airport customs post (cargo)", "Таможенный пост Аэропорт Домодедово (грузовой)"), mode: "air", pilot: false, code: "10002010", parent: post("Domodedovo Customs", "Домодедовская таможня"), zone: "Europe/Moscow" },
+  pulkovo: { name: post("Pulkovo Airport", "Аэропорт Пулково"), customs: post("Pulkovo Airport customs post", "Таможенный пост Аэропорт Пулково"), mode: "air", pilot: false, code: "10221020", parent: post("Pulkovo Customs", "Пулковская таможня"), zone: "Europe/Moscow" },
+  tolmachevo: { name: post("Tolmachevo Airport", "Аэропорт Толмачево"), customs: post("Tolmachevo Airport customs post", "Таможенный пост Аэропорт Толмачево"), mode: "air", pilot: false, code: "10609060", parent: post("Novosibirsk Customs", "Новосибирская таможня"), zone: "Asia/Novosibirsk" },
   // the Caspian ports, for goods by sea from Iran, Turkmenistan, Azerbaijan and Kazakhstan's ports (QA CA-02)
-  astrakhan: { name: post("Port of Astrakhan", "Морской порт Астрахань"), customs: post("Astrakhan customs post", "Астраханский таможенный пост"), mode: "sea", pilot: false, code: "10311020", parent: post("Astrakhan Customs", "Астраханская таможня"), zone: "Europe/Astrakhan", locode: "RUASF" },
-  olya: { name: post("Port of Olya", "Морской порт Оля"), customs: post("Port of Olya customs post", "Таможенный пост Морской порт Оля"), mode: "sea", pilot: false, code: "10311070", parent: post("Astrakhan Customs", "Астраханская таможня"), zone: "Europe/Astrakhan", locode: "RUOYA" },
-  makhachkala: { name: post("Makhachkala Sea Trade Port", "Морской торговый порт Махачкала"), customs: post("Makhachkala Sea Trade Port customs post", "Таможенный пост Морской торговый порт Махачкала"), mode: "sea", pilot: false, code: "10801050", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", locode: "RUMCX" },
+  astrakhan: { name: post("Port of Astrakhan", "Морской порт Астрахань"), customs: post("Astrakhan customs post", "Астраханский таможенный пост"), mode: "sea", pilot: false, sanitary: "fsvps", code: "10311020", parent: post("Astrakhan Customs", "Астраханская таможня"), zone: "Europe/Astrakhan", locode: "RUASF" },
+  olya: { name: post("Port of Olya", "Морской порт Оля"), customs: post("Port of Olya customs post", "Таможенный пост Морской порт Оля"), mode: "sea", pilot: false, sanitary: "fsvps", code: "10311070", parent: post("Astrakhan Customs", "Астраханская таможня"), zone: "Europe/Astrakhan", locode: "RUOYA" },
+  makhachkala: { name: post("Makhachkala Sea Trade Port", "Морской торговый порт Махачкала"), customs: post("Makhachkala Sea Trade Port customs post", "Таможенный пост Морской торговый порт Махачкала"), mode: "sea", pilot: false, sanitary: "fsvps", code: "10801050", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", locode: "RUMCX" },
   // the road crossings, each with the neighbour it faces and the countries whose trucks reach it through that neighbour:
   // China at Pogranichny (Primorye) and Kani-Kurgan (the Blagoveshchensk–Heihe bridge); Georgia at Verkhny Lars, and
   // Turkey and Iran through it; Azerbaijan at Yarag-Kazmalyar (its post is Magaramkent's), and Iran through it on the
@@ -398,24 +421,28 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
   // road crossings closed since 2023, the railway's by Распоряжение Правительства РФ от 30.06.2026 № 1674-р, QA CW-05):
   // goods from there come through Belarus to a post inland. Road goods are declared at the post they enter by, after the
   // preliminary information (ПИ) the carrier gives before arriving, or at a post inland after customs transit
-  pogranichny: { name: post("Pogranichny road crossing", "МАПП Пограничный"), customs: post("Pogranichny road crossing customs post", "Таможенный пост МАПП Пограничный"), mode: "land", pilot: false, code: "10716060", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", faces: "CN" },
-  kani_kurgan: { name: post("Kani-Kurgan road crossing", "МАПП Кани-Курган"), customs: post("Kani-Kurgan road crossing customs post", "Таможенный пост МАПП Кани-Курган"), mode: "land", pilot: false, code: "10703200", parent: post("Khabarovsk Customs", "Хабаровская таможня"), zone: "Asia/Yakutsk", faces: "CN" },
+  pogranichny: { name: post("Pogranichny road crossing", "МАПП Пограничный"), customs: post("Pogranichny road crossing customs post", "Таможенный пост МАПП Пограничный"), mode: "land", pilot: false, sanitary: "fts", code: "10716060", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", faces: "CN" },
+  zabaikalsk_road: { name: post("Zabaikalsk road crossing", "МАПП Забайкальск"), customs: post("Zabaikalsk road crossing customs post", "Таможенный пост МАПП Забайкальск"), mode: "land", pilot: false, code: "10719110", parent: post("Chita Customs", "Читинская таможня"), zone: "Asia/Chita", faces: "CN" },
+  kraskino: { name: post("Kraskino road crossing", "МАПП Краскино"), customs: post("Kraskino road crossing customs post", "Таможенный пост МАПП Краскино"), mode: "land", pilot: false, code: "10716100", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", faces: "CN" },
+  poltavka: { name: post("Poltavka road crossing", "ДАПП Полтавка"), customs: post("Poltavka road crossing customs post", "Таможенный пост ДАПП Полтавка"), mode: "land", pilot: false, code: "10716030", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", faces: "CN" },
+  kyakhta: { name: post("Kyakhta road crossing", "МАПП Кяхта"), customs: post("Kyakhta road crossing customs post", "Таможенный пост МАПП Кяхта"), mode: "land", pilot: false, code: "10718030", parent: post("Buryat Customs", "Бурятская таможня"), zone: "Asia/Irkutsk", faces: "MN", through: ["CN"] },
+  kani_kurgan: { name: post("Kani-Kurgan road crossing", "МАПП Кани-Курган"), customs: post("Kani-Kurgan road crossing customs post", "Таможенный пост МАПП Кани-Курган"), mode: "land", pilot: false, sanitary: "fsvps", code: "10703200", parent: post("Khabarovsk Customs", "Хабаровская таможня"), zone: "Asia/Yakutsk", faces: "CN" },
   // the rail crossings: China at Zabaikalsk (Manzhouli) and Pogranichny (Grodekovo, from Suifenhe), Mongolia at Naushki;
   // and the stations of Moscow, where goods that entered the Union elsewhere (through Kazakhstan, or a crossing in the
   // Far East) are declared after customs transit (docs/build/RAIL.md)
-  zabaikalsk: { name: post("Zabaikalsk rail crossing", "ЖДПП Забайкальск"), customs: post("Zabaikalsk rail crossing customs post", "Таможенный пост ЖДПП Забайкальск"), mode: "rail", pilot: false, code: "10719100", parent: post("Chita Customs", "Читинская таможня"), zone: "Asia/Chita", locode: "RUZBK", faces: "CN" },
-  grodekovo: { name: post("Pogranichny rail crossing (Grodekovo)", "ЖДПП Пограничный (Гродеково)"), customs: post("Pogranichny rail crossing customs post", "Таможенный пост ЖДПП Пограничный"), mode: "rail", pilot: false, code: "10716070", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", locode: "RUGRK", faces: "CN" },
-  naushki: { name: post("Naushki rail crossing", "ЖДПП Наушки"), customs: post("Naushki rail crossing customs post", "Таможенный пост ЖДПП Наушки"), mode: "rail", pilot: false, code: "10718020", parent: post("Buryat Customs", "Бурятская таможня"), zone: "Asia/Irkutsk", locode: "RUNKI", faces: "MN", through: ["CN"] },
+  zabaikalsk: { name: post("Zabaikalsk rail crossing", "ЖДПП Забайкальск"), customs: post("Zabaikalsk rail crossing customs post", "Таможенный пост ЖДПП Забайкальск"), mode: "rail", pilot: false, sanitary: "fts", code: "10719100", parent: post("Chita Customs", "Читинская таможня"), zone: "Asia/Chita", locode: "RUZBK", faces: "CN" },
+  grodekovo: { name: post("Pogranichny rail crossing (Grodekovo)", "ЖДПП Пограничный (Гродеково)"), customs: post("Pogranichny rail crossing customs post", "Таможенный пост ЖДПП Пограничный"), mode: "rail", pilot: false, sanitary: "fts", code: "10716070", parent: post("Ussuriysk Customs", "Уссурийская таможня"), zone: "Asia/Vladivostok", locode: "RUGRK", faces: "CN" },
+  naushki: { name: post("Naushki rail crossing", "ЖДПП Наушки"), customs: post("Naushki rail crossing customs post", "Таможенный пост ЖДПП Наушки"), mode: "rail", pilot: false, sanitary: "fts", code: "10718020", parent: post("Buryat Customs", "Бурятская таможня"), zone: "Asia/Irkutsk", locode: "RUNKI", faces: "MN", through: ["CN"] },
   moscow_rail: { name: post("Moscow railway stations", "Железнодорожные станции Москвы"), customs: post("Moscow railway customs post", "Московский железнодорожный таможенный пост"), mode: "rail", pilot: false, code: "10132150", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
-  verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE", through: ["TR", "IR"] },
-  yarag_kazmalyar: { name: post("Yarag-Kazmalyar road crossing", "МАПП Яраг-Казмаляр"), customs: post("Magaramkent customs post", "Магарамкентский таможенный пост"), mode: "land", pilot: false, code: "10801060", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR"] },
+  verkhny_lars: { name: post("Verkhny Lars road crossing", "МАПП Верхний Ларс"), customs: post("Verkhny Lars road crossing customs post", "Таможенный пост МАПП Верхний Ларс"), mode: "land", pilot: false, sanitary: "fsvps", code: "10803040", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "GE", through: ["TR", "IR", "AM"] },
+  yarag_kazmalyar: { name: post("Yarag-Kazmalyar road crossing", "МАПП Яраг-Казмаляр"), customs: post("Magaramkent customs post", "Магарамкентский таможенный пост"), mode: "land", pilot: false, sanitary: "fts", code: "10801060", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR"] },
   // (the road crossings to Abkhazia on the Psou, and to South Ossetia through the Roki tunnel: their goods are imported
   // under Russia's agreement with each, RC-13)
-  adler: { name: post("Psou road crossing (Adler)", "МАПП Адлер (Псоу)"), customs: post("Adler road crossing customs post", "Таможенный пост МАПП Адлер"), mode: "land", pilot: false, code: "10326040", parent: post("Sochi Customs", "Сочинская таможня"), zone: "Europe/Moscow", faces: "AB" },
-  nizhny_zaramag: { name: post("Nizhny Zaramag road crossing", "МАПП Нижний Зарамаг"), customs: post("Nizhny Zaramag road crossing customs post", "Таможенный пост МАПП Нижний Зарамаг"), mode: "land", pilot: false, code: "10803050", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "OS" },
+  adler: { name: post("Psou road crossing (Adler)", "МАПП Адлер (Псоу)"), customs: post("Adler road crossing customs post", "Таможенный пост МАПП Адлер"), mode: "land", pilot: false, sanitary: "fsvps", code: "10326040", parent: post("Sochi Customs", "Сочинская таможня"), zone: "Europe/Moscow", faces: "AB" },
+  nizhny_zaramag: { name: post("Nizhny Zaramag road crossing", "МАПП Нижний Зарамаг"), customs: post("Nizhny Zaramag road crossing customs post", "Таможенный пост МАПП Нижний Зарамаг"), mode: "land", pilot: false, sanitary: "fsvps", code: "10803050", parent: post("North Ossetian Customs", "Северо-Осетинская таможня"), zone: "Europe/Moscow", faces: "OS" },
   // (the railway to Azerbaijan, at Derbent: Iran's goods on the North–South corridor, and Turkey's and Georgia's on the
   // Baku–Tbilisi–Kars line, come in through Azerbaijan)
-  derbent: { name: post("Derbent rail crossing", "ЖДПП Дербент"), customs: post("Derbent rail crossing customs post", "Таможенный пост ЖДПП Дербент"), mode: "rail", pilot: false, code: "10801040", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR", "GE"] },
+  derbent: { name: post("Derbent rail crossing", "ЖДПП Дербент"), customs: post("Derbent rail crossing customs post", "Таможенный пост ЖДПП Дербент"), mode: "rail", pilot: false, sanitary: "fsvps", code: "10801040", parent: post("Dagestan Customs", "Дагестанская таможня"), zone: "Europe/Moscow", faces: "AZ", through: ["IR", "TR", "GE"] },
   // the posts inland that road goods are declared at after customs transit: the Moscow region's (Lvovsky, the
   // European goods that came through Belarus) and Mineralnye Vody's (the trucks from Verkhny Lars) (QA RL-01, RC-12)
   lvovsky: { name: post("Lvovsky customs post, Moscow region", "Львовский таможенный пост, Московская область"), customs: post("Lvovsky customs post", "Львовский таможенный пост"), mode: "land", pilot: false, code: "10132110", parent: post("Moscow Customs", "Московская таможня"), zone: "Europe/Moscow", inland: true },
@@ -507,6 +534,17 @@ export const PREF_LEAST = ["AO", "AF", "BD", "BJ", "BF", "BI", "HT", "GM", "GN",
  * aren't in the library: needs source): goods of the Union move from them to Russia without a customs declaration and
  * without duty (Договор о ЕАЭС ст. 25 п. 1 пп. 5, ст. 28 п. 3; engine.ts withinUnion). */
 export const UNION_MEMBERS = ["AM", "BY", "KZ", "KG"];
+/** The member states whose goods by road or rail reach Russia only through a country outside the Union (Armenia's, through
+ * Georgia): goods of the Union carried through a third country go under customs transit (ТК ЕАЭС ст. 142 п. 2 пп. 2,
+ * ст. 302 п. 3), so they keep the crossing and ask the transit declaration. */
+export const UNION_VIA_THIRD = ["AM"];
+/** The countries whose goods are proved under the CIS rules of origin of 2009 (cis-origin-2009: Russia's agreements with
+ * Azerbaijan, Abkhazia and South Ossetia, the CIS treaty with Tajikistan and Moldova). */
+const CIS_2009 = ["TJ", "AZ", "MD", "AB", "OS"];
+/** The countries goods of `cc` pass without a third country's customs control: Russia and the Union's other member
+ * states, and where the CIS rules of 2009 apply (п. 5.1 г: goods not leaving the parties' territories), their other parties;
+ * any other country on the way is a third country (the direct delivery the agreements and the rules of origin ask). */
+export const insideRules = (cc: string): string[] => ["RU", ...UNION_MEMBERS, cc, ...(CIS_2009.includes(cc) ? FTA_PROOF[cc]?.residents ?? [] : [])];
 export const originGroup = (cc: string): OriginGroup => (PREF_DEVELOPING.includes(cc) ? "developing" : PREF_LEAST.includes(cc) ? "least" : "other");
 
 export const LAYER: Record<Layer, Bi> = {
@@ -600,11 +638,24 @@ const S = {
 // the code lists the requirements read, in one place (regulation/lists.ts)
 export { MEAT_HS, onList, VEHICLES } from "./regulation/lists";
 
+/** The posts live animals may enter at: those Rosselkhoznadzor's list of border posts gives veterinary control (Решение КТС № 317,
+ * the Regulation on veterinary control, п. 3.4). The list names no goods a post takes, so Sila says who carries the control out and nothing of what a post accepts. */
+export const VET_POSTS = Object.keys(POSTS).filter((p) => POSTS[p].sanitary);
+
 
 /**
  * Russia's document rules: the source of every checklist (07 §5.2). A baseline for every import, then layers for the
  * transport mode, the origin and the type of goods. Each is written from the law it cites, the same at every post (ADR 0029).
  */
+/**
+ * The goods that come under a rule of direct delivery: those claiming a tariff preference or an agreement's rate (each
+ * agreement's own article, the Rules of origin for the preferences), but not the CIS rules of 1993, Uzbekistan's and
+ * Turkmenistan's, which set none; under the CIS rules of 2009 only where the way shown runs through a country they don't
+ * cover (the country of dispatch, or the neighbour the crossing faces).
+ */
+const DIRECT_DELIVERY: Trigger = { all: [{ any: [{ preference: true }, { fta: true }] }, { not: { country: ["UZ", "TM"] } },
+  { any: [{ not: { country: CIS_2009 } }, ...CIS_2009.map((cc): Trigger => ({ all: [{ country: [cc] },
+    { any: [{ not: { dispatched: insideRules(cc) } }, { through: Object.keys(COUNTRY).filter((c) => !insideRules(cc).includes(c)) }] }] }))] }] };
 export const RULES: Rule[] = [
   // baseline: every import
   { id: "B-INV", layer: "baseline", type: "INV", owner: "exporter", due: "before_shipping", when: {}, active: true, source: S.invoice,
@@ -629,9 +680,27 @@ export const RULES: Rule[] = [
   // importer, their owner, declares their import to its tax authority, with its VAT return and the import VAT paid, by
   // the 20th of the month after it takes them on its books (приложение № 18, пп. 13, 19, 20); its contract and the
   // supplier's invoice and the transport document go with it (п. 20 пп. 3–5)
+  // (goods made outside the Union that leave a member state: released there for domestic consumption first, the declaration
+  // the exporter gives; a ДТ that shows otherwise sends the file back to customs: engine.ts applyReleased; QA CW-06, В-46)
+  { id: "U-RELDECL", layer: "baseline", type: "RELDECL", owner: "exporter", due: "before_shipping", when: { toRelease: true }, active: true,
+    source: b("EAEU Customs Code, Art. 134 and Art. 2(1)(47): goods released for domestic consumption in a member state are goods of the Union", "ТК ЕАЭС, ст. 134 и ст. 2 п. 1 подп. 47: товары, выпущенные для внутреннего потребления в государстве-члене, являются товарами Союза"),
+    note: b("The declaration of the member state the goods leave from, under which they were released there for domestic consumption (procedure 40), with its number; for goods subject to traceability, the traceability number as well. A declaration that shows another procedure (a customs warehouse, a free zone, transit) takes the file back to customs here",
+      "ДТ государства-члена, из которого отправляются товары, по которой они выпущены там для внутреннего потребления (процедура 40), с ее номером; для товаров, подлежащих прослеживаемости, — также номер прослеживаемости. ДТ с другой процедурой (таможенный склад, свободная зона, транзит) возвращает досье на таможенное оформление в России") },
   { id: "U-TAXAPP", layer: "baseline", type: "TAXAPP", owner: "importer", due: "after_arrival", when: { union: true }, active: true, source: S.union,
     note: b("Filed with the tax authority with the VAT return by the 20th of the month after you take the goods on your books, once the import VAT is paid: with the bank's statement of the payment, the transport document, the supplier's invoice and the contract",
       "Подается в налоговый орган вместе с налоговой декларацией до 20-го числа месяца, следующего за месяцем принятия товаров на учет, после уплаты НДС: с выпиской банка об уплате, транспортным документом, счетом поставщика и договором") },
+  // (and the statistical form of mutual trade to customs, through the Federal Customs Service's personal account, by the
+  // 10th working day of the month after the goods are received: ПП РФ № 891, Правила, пп. 5, 8, 9)
+  { id: "U-STATFORM", layer: "baseline", type: "STATFORM", owner: "importer", due: "after_arrival", when: { union: true }, active: true,
+    source: b("Government Decree No. 891 of 19 June 2020, rules of keeping the statistics of mutual trade, paras 5, 8 and 9", "Постановление Правительства РФ от 19.06.2020 № 891, Правила ведения статистики взаимной торговли, пп. 5, 8, 9"),
+    note: b("Filed with customs through the Federal Customs Service's personal account by the 10th working day of the month after you receive the goods; the file is done with the заявление о ввозе and this form both in",
+      "Подается в таможенный орган через личный кабинет ФТС России не позднее 10-го рабочего дня месяца, следующего за месяцем получения товаров; досье закрыто, когда поданы и заявление о ввозе, и эта форма") },
+  // (goods of the Union from Armenia by road or rail come through Georgia: under customs transit from the customs office of
+  // departure to the one of destination, where the goods cross the border, ТК ЕАЭС ст. 142 п. 2 пп. 2, ст. 302 п. 3)
+  { id: "M-TRANSIT-UNION", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "exporter", due: "before_shipping", when: { viaThird: true }, active: true,
+    source: b("EAEU Customs Code, Art. 142(2)(2) and Art. 302(3): goods of the Union carried from one part of the Union's territory to another through a non-member state go under customs transit", "ТК ЕАЭС, ст. 142 п. 2 подп. 2 и ст. 302 п. 3: товары Союза, перемещаемые с одной части таможенной территории Союза на другую через территорию третьего государства, помещаются под таможенную процедуру таможенного транзита"),
+    note: b("Filed at the customs office of departure for the carriage through Georgia, to the customs post at the Union's border where the goods come back in; its registration number is the transit declaration the post is shown",
+      "Подается в таможенном органе отправления на перевозку через территорию Грузии до таможенного поста на границе Союза, где товары возвращаются на его территорию; ее регистрационный номер предъявляется на посту") },
   // origin
   // (customs needs none for goods of other origins: the invoice states each line's origin, its exporter's signature
   // certifying it, ТК ЕАЭС ст. 108; one names the producer, whose own anti-dumping rate is lower than the rate for the others: on
@@ -681,15 +750,17 @@ export const RULES: Rule[] = [
       "Договор о ЕАЭС, ст. 36; Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 24, 32, 65"),
     note: b("For the tariff preference: 75% of the Common Customs Tariff's rate on goods of a developing country, none on goods of a least developed one, on the goods the Commission lists. For a consignment of no more than EUR 5,000, the exporter's declaration of origin on the invoice will do",
       "Для тарифной преференции: 75% ставки ЕТТ ЕАЭС на товары из развивающейся страны, 0% — из наименее развитой, по товарам из перечня Комиссии. Для партии стоимостью не более 5 000 евро достаточно декларации о происхождении товара в инвойсе") },
-  // the tariff preference goes only to goods that came directly: through a third country only for a reason of geography,
-  // transport, technique or economy, the goods under customs control there, proved by the through transport document or a
-  // third country's customs document (Решение Совета ЕЭК № 60, пп. 22, 24, 26, 28); asked of the forwarder whenever a
-  // preference is claimed, the route being the document's to show (QA CA-03)
+  // the tariff preference and an agreement's rate go only to goods that came directly: through a third country only with
+  // the goods under customs control there, not traded or consumed, proved by the through transport document or a third
+  // country's customs document (Решение Совета ЕЭК № 60 в ред. № 49, пп. 65, 67, 69; each agreement's own article, its
+  // FTA_PROOF cite.direct); asked of the forwarder whenever one is claimed, the route being the document's to show
+  // (QA CA-03; the owner, 8 December: for the agreements' rates too, L3-02, A8-08)
   { id: "O-DIRECT", layer: "origin", type: "OTHER", label: b("Documents of direct delivery: route, transshipment, through transport document", "Документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ"),
-    owner: "freight", due: "before_declaration", when: { trigger: { preference: true } }, active: true,
-    source: b("EEC Council Decision No. 60 of 14 June 2018, rules of origin for goods of developing and least developed countries, paras 22, 24, 26, 28", "Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60), пп. 22, 24, 26, 28"),
-    note: b("For the tariff preference the goods must have come directly. Through third countries they may pass only for geographical, transport, technical or economic reasons, under customs control there, not traded or processed: the through transport document naming the route and transshipments, or a third country's customs document. Without them the preference is not granted",
-      "Для тарифной преференции товар должен быть ввезен напрямую. Через третьи страны он может следовать только по географическим, транспортным, техническим или экономическим причинам, под таможенным контролем, без торговли и обработки: сквозной транспортный документ с маршрутом и перегрузками либо документ таможенного органа третьей страны. Без них преференции не предоставляются") },
+    owner: "freight", due: "before_declaration", when: { trigger: DIRECT_DELIVERY }, active: true,
+    source: b("EEC Council Decision No. 60 of 14 June 2018, rules of origin for goods of developing and least developed countries (as amended by Decision No. 49 of 14 May 2024), paras 65(3), 67, 69, 70; for an agreement's rate, its article on direct consignment",
+      "Правила определения происхождения товаров из развивающихся и наименее развитых стран (Решение Совета ЕЭК от 14.06.2018 № 60, в ред. Решения Совета ЕЭК от 14.05.2024 № 49), подп. 3 п. 65, пп. 67, 69, 70; для ставок по соглашению — его статья о прямой поставке"),
+    note: b("For the tariff preference or the agreement's rate the goods must have come directly. Through third countries they may pass only under customs control there, not traded, consumed or processed beyond keeping them safe and transshipping: the through transport document naming the route and transshipments, or a third country's customs document. Without them the preference is not granted: customs decides",
+      "Для тарифной преференции или ставки по соглашению товар должен быть ввезен напрямую. Через третьи страны он может следовать только под таможенным контролем, без торговли, потребления и обработки, кроме обеспечения сохранности и перегрузки: сквозной транспортный документ с маршрутом и перегрузками либо документ таможенного органа третьей страны. Без них преференции не предоставляются: решает таможня") },
   // a free trade agreement's certificate of origin, for goods of the partner's origin the decision on its rates sets below
   // the ЕТТ's (tariff.ts ftaOn; regulation/requirements.ts origin-fta-…, the agreement's rules of origin, regulation/fta.ts)
   { id: "O-COO-VN", layer: "origin", type: "COO", label: b("Certificate of origin, form EAV", "Сертификат о происхождении товара формы EAV"), owner: "exporter", due: "before_shipping", when: { trigger: { all: [{ fta: true }, { country: ["VN"] }] } }, law: ["origin-fta-vn"], active: true,
@@ -758,6 +829,14 @@ export const RULES: Rule[] = [
     when: { trigger: { all: [{ fta: true }, { country: ["GE"] }] } }, law: ["origin-fta-ge"], active: true,
     source: b("Agreement between Russia and Georgia on free trade of 3 February 1994, Arts. 1, 2; the MFA's note of 16 March 2010 No. 1968/4дснг", "Соглашение между Правительством РФ и Правительством Республики Грузия о свободной торговле от 03.02.1994, ст. 1, 2; нота МИД России от 16.03.2010 № 1968/4дснг"),
     note: b("The original certificate on form CT-1 of 12 boxes from Georgia's authorised body, printed in Russian on a protected form, no facsimile signatures; no declaration of origin in its place", "Оригинал сертификата формы СТ-1 (12 граф) уполномоченного органа Грузии, в печатном виде на русском языке на защищенном бланке, без факсимиле подписей; декларация о происхождении его не заменяет") },
+  // (last of the certificates of origin: where an agreement's or the preferences' certificate is asked, it stands for this one, the first rule that asks a document naming it)
+  // goods on the list of Government Decree No. 778 (the ban on goods of the states it names, which depends on the origin alone):
+  // customs asks to confirm the origin where it doubts it, and the release waits for it, so the certificate comes before
+  // shipping whatever the origin; the declaration of origin on the invoice stands for it only where customs doesn't ask (В-07)
+  { id: "O-COO-778", layer: "origin", type: "COO", owner: "exporter", due: "before_shipping", when: { union: false, trigger: { all: [{ hs: EMBARGO }, { not: { country: UNION_MEMBERS } }] } }, active: true,
+    source: b("Government Decree No. 778 of 7 August 2014; EAEU Customs Code, Art. 29(3): customs may ask the documents confirming the origin", "Постановление Правительства РФ от 07.08.2014 № 778; ТК ЕАЭС, ст. 29 п. 3: таможенный орган вправе потребовать документы, подтверждающие происхождение товаров"),
+    note: b("These goods are on the list of goods barred from the states the decree names, by their origin alone. Customs asks for proof of the origin where it has signs of doubt, and the release is held up without it: the certificate of origin, issued in the country of origin, comes before shipping",
+      "Эти товары включены в перечень товаров, запрещенных к ввозу из стран, названных в постановлении, только по стране происхождения. При признаках сомнения таможня требует подтверждение происхождения, и без него выпуск задерживается: сертификат о происхождении товара, выданный в стране происхождения, нужен до отгрузки") },
   // transport mode
   { id: "M-BL", layer: "mode", type: "BL", owner: "forwarder", due: "before_arrival", when: { modes: ["sea"] }, active: true, source: S.bl,
     note: b("Shows the number of originals and the on-board note. The consignee is the importer or, paid through the banks, as the credit or the collection says: to the bank's order, or to order and endorsed", "Указывает число оригиналов и отметку о погрузке на борт. Грузополучатель — российский импортер или, при оплате через банки, как указано в аккредитиве или инкассо: приказу банка либо ордерный с индоссаментом") },
@@ -818,9 +897,10 @@ export const RULES: Rule[] = [
       : b("The line's release to collect the goods from the terminal, issued after arrival against the bill of lading or the sea waybill", "Распоряжение линии о выдаче груза с терминала, выдается после прибытия по коносаменту или морской накладной") },
   // terms of sale: customs values the goods CIF at the port or place of import, adding to the price the freight and the
   // insurance it leaves out, from actual figures (ТК ЕАЭС ст. 38–40). Under E
-  // and F terms the buyer pays the freight: its forwarder's freight invoice. Where the buyer insures, or not, at its own
+  // and F terms, and C and D terms whose place lies outside the Union, the buyer pays the freight (to the place, from it):
+  // its forwarder's freight invoice. Where the buyer insures, or not, at its own
   // choice, its insurance certificate is an optional document (T-INSBUYER, below)
-  { id: "T-FREIGHT", layer: "terms", type: "FREIGHT", owner: "freight", due: "before_declaration", when: { incoterms: [...BUYER_CARRIES] }, active: true,
+  { id: "T-FREIGHT", layer: "terms", type: "FREIGHT", owner: "freight", due: "before_declaration", when: { buyerPays: "freight" }, active: true,
     source: b("EAEU Customs Code, Art. 40(1)(4): the carriage to the place the goods arrive in the Union is added to the price", "ТК ЕАЭС, ст. 40 п. 1 подп. 4: расходы на перевозку до места прибытия товаров на таможенную территорию Союза добавляются к цене"),
     note: b("The freight to the place the goods arrive in the Union, which customs adds to the price for the value it charges duty on", "Фрахт до места прибытия на таможенную территорию ЕАЭС, который включается в таможенную стоимость (ст. 40 ТК ЕАЭС)") },
   // under CIF and CIP the seller insures the goods and gives the buyer the insurance document (Incoterms 2020, A5),
@@ -833,7 +913,7 @@ export const RULES: Rule[] = [
   // that didn't adds nothing (the EAEU rules on value set no notional rate). Optional: no law makes cargo insurance
   // compulsory for any goods or mode, and under a letter of credit on these terms the importer's bank has it insure, on the
   // credit application (docs/build/TRADE-FLOWS.md S3), not on this file
-  { id: "T-INSBUYER", layer: "terms", type: "INSCERT", owner: "importer", due: "before_declaration", when: { incoterms: INCOTERMS.filter((r) => !INCOTERM_RULES[r].insures && INCOTERM_RULES[r].transitRisk === "buyer") }, active: true,
+  { id: "T-INSBUYER", layer: "terms", type: "INSCERT", owner: "importer", due: "before_declaration", when: { buyerPays: "insurance" }, active: true,
     label: b("Insurance certificate or policy", "Страховой сертификат или полис"),
     source: b("EAEU Customs Code, Art. 40(1)(6): the insurance of that carriage is added to the price; Incoterms 2020, B5: the buyer insures at its own choice", "ТК ЕАЭС, ст. 40 п. 1 подп. 6: расходы на страхование этой перевозки добавляются к цене; Инкотермс 2020, B5: покупатель страхует по своему выбору"),
     note: b("The cover you took out from shipment to the Union's border, with its premium", "Страхование, которое вы оформили от отгрузки до границы ЕАЭС, с премией"),
@@ -896,6 +976,8 @@ export const DOC_GROUPS = {
   /** certificates that cover the consignment's packages, weight and batches */
   coversGoods: ["HEALTH", "PHYTO", "VET", "HALAL", "IMPPERMIT", "FUMIGATION", "INSPECTION", "COC"],
 } satisfies Record<string, DocType[]>;
+/** The documents an Excel workbook may be the file of: an invoice, a packing list, a weight list (В-43; the others come as PDFs or photos). */
+export const SHEET_TYPES: DocType[] = [...DOC_GROUPS.commercial, ...DOC_GROUPS.packing];
 /** Every mode's transport documents as the groups hold them, the TIR carnet with the road's: one list for whatever asks
  * "a transport document of any mode" (a list of its own once left the rail note out, simulated runs 29 November). */
 export const MODE_DOCS: DocType[] = [...DOC_GROUPS.sea, ...DOC_GROUPS.air, ...DOC_GROUPS.road, ...DOC_GROUPS.rail];

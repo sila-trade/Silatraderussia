@@ -237,10 +237,12 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
  * The most characters each field a sender states about a document takes, and each of its lines: the server refuses a
  * longer one (server/src/core/registry.ts), so the form says which field before it is signed.
  */
+/** The further suppliers a file takes: a groupage truck from Turkey carries goods of dozens of senders (one limit for the server and the wizard). */
+export const MAX_OTHER_SUPPLIERS = 50;
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, attached: 300, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
-  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, unk: 40, applicant: 200, regs: 400, establishment: 60, establishments: 600, transshipAt: 120, shutOutBill: 60,
+  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, svhNo: 60, controlPost: 8, entryPost: 20, unk: 40, procedure: 40, applicant: 200, regs: 400, establishment: 60, establishments: 600, species: 300, transshipAt: 120, shutOutBill: 60,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -267,8 +269,9 @@ export const DOC_TYPES = [
   "CR", "SIG", "MANDATE", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
   "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "DO1", "VEHDOC", "TIRAPPR",
-  // the tax authority's, for goods of the Union from another member state
-  "TAXAPP",
+  // the tax authority's and customs', for goods of the Union from another member state: the заявление о ввозе, the statistical
+  // form of mutual trade (ПП РФ № 891), and the declaration of the member state that released the goods (foreign goods)
+  "TAXAPP", "STATFORM", "RELDECL",
   // the purpose the goods are imported for, where the law lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6, 7)
   "DECLNOTICE", "PURPBASIS",
   // general
@@ -430,6 +433,9 @@ export type Doc = {
    * route: the carriage on from the place of arrival it shows apart. In its currency; customs values the goods without
    * it (ТК ЕАЭС ст. 40 п. 2 пп. 2, 3) */
   afterImport?: number;
+  /** a freight invoice for a whole truck with other buyers' goods: the gross weight of the truck, in kg; the file's share of
+   * the invoice is its goods' gross weight over it (value.ts, В-17); none where the invoice is the buyer's own */
+  truckKg?: number;
   /** a commercial invoice: the buyer it is made out to, as it prints it (under a credit, the applicant: UCP 600 Art. 18(a)(ii)) */
   buyerName?: string;
   /** a pro-forma or an invoice: the seller's bank as it states it (the bank, its BIC, the account): where a credit is
@@ -447,6 +453,14 @@ export type Doc = {
   cover?: number;
   /** a letter of credit: the bank it is available with, as it names it ("Any bank" when any bank may take the documents) */
   availableWith?: string;
+  /** a letter of credit: how it is honoured, as field 41a of the MT700 says it (UCP 600 Art. 6 b): at sight by payment, by
+   * deferred payment, by acceptance of a draft, by negotiation, or mixed; and, for a term one (fields 42C, 42P), the days
+   * it runs and the day they run from (decision В-26) */
+  availableBy?: "payment" | "deferred" | "acceptance" | "negotiation" | "mixed";
+  tenorDays?: number;
+  tenorFrom?: "sight" | "bl" | "invoice" | "presentation";
+  /** a letter of credit: a transferable one (field 40A names it so, UCP 600 Art. 38) */
+  transferable?: boolean;
   /** a letter of credit: the rules it is subject to, as field 40E of the MT700 states them ("UCP LATEST VERSION"; "EUCP
    * LATEST VERSION" where documents may be presented electronically, the eBL among them: eUCP 2.1) */
   rules?: string;
@@ -492,13 +506,22 @@ export type Doc = {
    * months of ТК ЕАЭС ст. 101 run from, and the warehouse (DCT-07) */
   storedOn?: string;
   warehouse?: string;
+  /** and the number of the document that includes it in the register of temporary storage warehouse owners, and the
+   * customs post of actual control (its КТО code) the warehouse is in the region of: the declaration's box 30 (В-20) */
+  svhNo?: string;
+  controlPost?: string;
+  /** a transit declaration the goods came on from where they entered the Union: the code of the customs office they
+   * entered by (the declaration's box 29, В-23), in its state's classifier of customs bodies */
+  entryPost?: string;
   freight?: "prepaid" | "collect";
   /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
    * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */
-  fileReads?: { field: "consigneeName" | "number" | "packages" | "grossKg" | "plate" | "container"; read: string }[];
+  fileReads?: { field: import("./doc-fields").HeldField | `lines.${number}.${import("./doc-fields").HeldLineField}`; read: string }[];
   /** a consignment note that stands as the transit declaration to a station inland (ТК ЕАЭС ст. 105): the registration
    * number customs gave it, never the note's own number (DT-12) */
   transitNo?: string;
+  /** the declaration of the country that released the goods: its customs procedure, as the ДТ states it (the code, «40» for release for domestic consumption) */
+  procedure?: string;
   /** a contract's unique number, the one its authorised bank gave it on registering it (Инструкция Банка России № 181-И):
    * box 44 carries it with the contract (QA WL-11) */
   unk?: string;
@@ -512,6 +535,9 @@ export type Doc = {
    * it; an import permit's, those it names (QA RG-09) */
   establishment?: string;
   establishments?: string;
+  /** a CITES permit's species, by the Latin name it gives, and the appendix of the Convention it stands in */
+  species?: string;
+  appendix?: "I" | "II" | "III";
   pol?: Bi;
   pod?: Bi;
   /** the ports or places of loading and discharge as UN/LOCODE codes, when the sender picked them from its list (an
@@ -519,6 +545,8 @@ export type Doc = {
   polCode?: string;
   podCode?: string;
   legalised?: boolean;
+  /** a certificate of origin: whether it carries the mark «ВЫДАН ВПОСЛЕДСТВИИ» (issued after the goods were shipped); not stated, none said */
+  retro?: "yes" | "no";
   /**
    * What an invoice's sender ticked, from 30 October to 1 November 2026, about its exporter certifying the origin. No
    * longer asked or read: an invoice states the origin when each line gives one, and its sender's signature certifies
@@ -751,6 +779,8 @@ export type EarlyReleaseBasis = "aeo" | "priority" | "investment" | "listed";
 export type DeclState = "not_ready" | "draft" | "approved" | "filed" | "audited" | "released";
 export type Declaration = {
   state: DeclState;
+  /** the broker whose draft was dropped when its appointment ended or the file went to another: nobody has prepared this one (actions.ts dropBrokersDraft) */
+  droppedFrom?: string;
   preparedBy?: string;
   preparedAt?: string;
   approvedBy?: string;
@@ -769,6 +799,8 @@ export type Declaration = {
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */
   examination?: { result: "matches" | "differs"; note?: string; on: string; by: string; org: string; at: string };
+  /** amendments to its particulars the broker recorded, by the number the customs system gave each (КДТ, ТК ЕАЭС ст. 112) */
+  amendments?: { ref: string; note?: string; on: string; by: string; org: string; at: string }[];
   /**
    * Customs released the goods, as the customs system shows it: marked on Sila by the importer or its broker (or an officer),
    * with the day and the customs system's reference where the one marking it has it — the broker reads it in the customs system, the
@@ -839,9 +871,11 @@ export type CustomsSide = {
   /** The importer said no: as it opened the file with its broker named, or since. An appointment it signs for the file
    * asks again, unticked. */
   declined?: boolean;
-  /** customs' pre-arrival review, as a record (filing.ts reviewRecord): its number, the documents and checks it covered,
-   * customs' questions open at the time (its remarks); a mark recorded before PP-01 has who and when only */
-  reviewed?: { by: string; at: string; no?: string; docs?: string[]; checks?: number; remarks?: number };
+  /** customs' review, a mark for its own officers (the importer and the others never read it), as a record (filing.ts
+   * reviewRecord): its number, the documents and checks it covered, customs' questions open at the time (its remarks); a
+   * mark recorded before PP-01 has who and when only. `late`: made after the goods arrived, before their release; `as`: the
+   * particulars it covered (declared.ts reviewedAs); `changed`: which of them changed since, when they first did */
+  reviewed?: { by: string; at: string; no?: string; docs?: string[]; checks?: number; remarks?: number; late?: true; as?: Record<string, string>; changed?: { at: string; keys: string[] } };
   questions: Question[];
   notes: { by: string; at: string; text: Bi }[];
   views: { by: string; at: string }[];
@@ -868,12 +902,12 @@ export type AgencyPath = (typeof AGENCY_PATHS)[number];
 /**
  * `audience`: a step between the parties to the sale and their banks ("banks"; "release" also the agent that delivers
  * on it; "applicant" only the importer and the bank it applies to for its credit), which nobody else sees; "gov": a step on
- * customs' or an agency's side (and the declaration), seen by the importer, its broker, customs and the agencies only; `docType`: the kind of document the step was on (whoever doesn't see that kind
+ * customs' or an agency's side (and the declaration), seen by the importer, its broker, customs and the agencies only; "customs": a step for customs' own officers alone (its review mark); `docType`: the kind of document the step was on (whoever doesn't see that kind
  * doesn't see the step); `prev`: in a reader's view, the fingerprint of the step before when that step isn't shown to
  * it, so the history still checks; `withheld`: a step shown without its words (views made before steps were left out).
  */
 /** `by`: the company that took the step (`actor` is how it reads: the person, or the company) */
-export type LedgerEvent = { seq: number; at: string; action: Bi; actor: Bi; by?: string; hash: string; anchored: boolean; audience?: "banks" | "release" | "applicant" | "gov"; withheld?: true; docType?: DocType; prev?: string };
+export type LedgerEvent = { seq: number; at: string; action: Bi; actor: Bi; by?: string; hash: string; anchored: boolean; audience?: "banks" | "release" | "applicant" | "gov" | "customs"; withheld?: true; docType?: DocType; prev?: string };
 
 export type Request = {
   id: string;
@@ -887,6 +921,8 @@ export type Request = {
   state: "open" | "done";
   /** Sila e-mailed the link; the link was first opened. */
   sent?: string;
+  /** the last e-mail with its link didn't go (the hour's limit, too late, refused): its sender sees it and sends a reminder */
+  undelivered?: "held" | "expired" | "failed";
   opened?: string;
   /** The last time a document was added to it (another asked on the same link): an e-mail or an opening from before
    * that wasn't of this ask (manual runs M5, M8: "it has been opened" seconds after customs' ask was passed on). */
@@ -939,7 +975,9 @@ export type Shipment = {
   /** where the goods leave from: the place once known (the importer may not know it when it opens the file; the
    * transport document's port of loading fills it in) */
   /** `freeZone`: the goods leave from a free zone in the `from` country, never entered there (EAEU customs union: imports from outside) */
-  origin: { country: string; place?: Bi; from?: string; locode?: string; freeZone?: true };
+  origin: { country: string; place?: Bi; from?: string; locode?: string; freeZone?: true;
+    /** the declaration of the member state they leave from, as read, shows they weren't released there for domestic consumption (a customs warehouse, transit): imported as any foreign goods (engine.ts withinUnion) */
+    unreleased?: true };
   /** (in a party's view of the file only, view.ts releasedTo) the file's steps in the order the whole file has them,
    * worked out from everything on it: every party reads its steps in that one order, whatever it is not shown */
   stepOrder?: string[];
@@ -961,6 +999,8 @@ export type Shipment = {
   /** the broker whose appointment ended while the file was in its hands or waited for it, and when (actions.ts brokerOff):
    * the file says so until another takes it (file-words.ts brokerLineWords) */
   brokerLeft?: { org: string; at: string };
+  /** the broker was reminded, once, to notify customs that goods arrived under a declaration filed before them (procedure.ts preliminaryLapse) */
+  placementTold?: string;
   /** when the importer, its appointment for this shipment signed, asked its broker to take the shipment on */
   brokerAskedAt?: string;
   /** the last brokerage asked that declined the shipment, with its reason: said on the file until another broker has it */
@@ -1040,6 +1080,9 @@ export type Shipment = {
    * has one supplier (the credit's beneficiary, the collection's drawer).
    */
   suppliers?: string[];
+  /** what each further supplier sells on, where it isn't the file's own terms and currency: each is a sale of its own
+   * (ТК ЕАЭС ст. 39 п. 1), its invoice checked against it (engine.ts termsCheck); by the supplier's organisation */
+  supplierTerms?: Record<string, { incoterm?: string; currency?: string }>;
   originals?: Originals;
   /** the originals sent on paper by whoever holds them (the bill's full set, the certificates an agency takes as
    * originals): by courier with its tracking number, through the banks, or with the truck */
@@ -1093,6 +1136,9 @@ export type Shipment = {
   workers?: Record<string, string[]>;
   createdAt: string;
   createdBy: string;
+  /** Sila's fee for opening the file, charged once and never changed or returned (payments.ts setupFee; billing on only): the
+   * roubles, the value stated and its roubles, the Bank of Russia's rate of the day, and when */
+  fee?: { rub: number; valueRub: number; rate: number; at: string };
   demoFlaws?: string[]; // sample documents carry these until corrected (demo only)
   /** Cancelled before it was declared (opened by mistake, the order fell through): kept, with the reason. */
   cancelled?: { at: string; by: string; reason: Bi };
@@ -1400,7 +1446,7 @@ export type Rule = {
    * the lines fall under) and `conformity` (a line on Minpromtorg's conformity list). Until then, `goods` (the type of goods the
    * importer chose) stands in for them.
    */
-  when: { modes?: Mode[]; posts?: string[]; origin?: OriginGroup; goods?: Goods[]; trigger?: Trigger; agencies?: number[]; hs?: string[]; conformity?: boolean; incoterms?: string[]; payments?: Payment[]; collections?: Collection[];
+  when: { modes?: Mode[]; posts?: string[]; origin?: OriginGroup; goods?: Goods[]; trigger?: Trigger; agencies?: number[]; hs?: string[]; conformity?: boolean; incoterms?: string[]; buyerPays?: "freight" | "insurance"; payments?: Payment[]; collections?: Collection[];
     /** bulk on a chartered vessel (true), or packed goods (false); absent, either */
     bulk?: boolean;
     /** by road under one multimodal bill from origin (true), or under the road consignment note (false); absent, either */
@@ -1408,7 +1454,11 @@ export type Rule = {
     /** only while an invoice on the file doesn't state the goods' origin with its exporter's certification */
     invoiceUncertified?: true;
     /** goods of the Union from another member state (true), or any others (false); absent, either (engine.ts withinUnion) */
-    union?: boolean };
+    union?: boolean;
+    /** goods made outside the Union that leave a member state, not a free zone (true): the ones that must be released there for domestic consumption first (engine.ts toRelease) */
+    toRelease?: true;
+    /** goods of the Union that reach Russia only through a country outside it (true; engine.ts viaThird) */
+    viaThird?: true };
   /** the requirements (regulation/requirements.ts) a goods rule asks the document for */
   law?: string[];
   /** the Russian body (law.ts) that issues a permit or approval the rule asks for */
@@ -1461,6 +1511,12 @@ export type Message = {
 /** `org`: the company that acted (absent on entries from before it was kept). */
 export type AuditEntry = { id?: string; at: string; who: Bi; what: Bi; ws: Ws; org?: string; post?: string };
 
+/**
+ * A line of an importer's journal with Sila (decision В-41), whole roubles, VAT included, never changed once written:
+ * an `invoice` the importer asked for (a bank transfer to pay it), a `topup` Sila recorded as paid against it (its
+ * payment order in `order`), a `charge` for opening a file. The balance is the top-ups less the charges.
+ */
+export type BillingEntry = { id: string; org: string; kind: "invoice" | "topup" | "charge"; rub: number; at: string; by: string; invoice?: string; shipment?: string; order?: string };
 export type State = {
   v: number;
   /** the demo: the build fingerprint of what its data was seeded from (next.config.ts); a browser holding another reseeds */
@@ -1481,6 +1537,8 @@ export type State = {
   mails: Mail[];
   posts: Record<string, PostConfig>;
   audit: AuditEntry[];
+  /** each importer's journal of Sila's fee: invoices it asked for, payments recorded against them, and the fees charged (billing.ts) */
+  billing?: BillingEntry[];
   /** the agencies' precautionary measures on products, by country or company */
   measures?: Measure[];
   /** UN Comtrade's benchmarks for the products and origins on the files in view, by `hs6-CC` (the real product) */

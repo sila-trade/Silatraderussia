@@ -107,12 +107,12 @@ describe("a document its sender corrects of its own accord", () => {
     expect(correctable(st, file(id), supplier, theirs)).toBe(true);
   });
 
-  it("not once it has left the file: in a bank's set, on an approved declaration, or a bill whose originals are out", () => {
+  it("not once it has left the file: in a bank's set, on a filed declaration, or a bill whose originals are out", () => {
     const id = take(COMMANDS.createShipment(st, imp, { ...OPEN, share: false, broker: "tpartner" }) as string);
     send(id, supplier, "INV", "NB-INV-1");
     const pl = send(id, supplier, "PL", "NB-PL-1");
     const s = file(id);
-    s.declaration = { ...s.declaration, state: "approved" };
+    s.declaration = { ...s.declaration, state: "filed" };
     expect(correctable(st, s, supplier, pl)).toBe(false);
     s.declaration = { ...s.declaration, state: "not_ready" };
     st.bankSets = [{ id: "set-1", shipment: id, org: "ningbo", by: "p-chen", at: AT, docs: [pl.doc!], terms: [] }];

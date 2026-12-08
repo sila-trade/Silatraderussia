@@ -1,7 +1,7 @@
 import { agencyLive, forAgency } from "@core/agency";
 import { fileParties, stage } from "@core/engine";
 import { atCustoms } from "@core/policy";
-import type { AuditEntry, Org, Shipment, State } from "@core/types";
+import type { AuditEntry, BillingEntry, Org, Shipment, State } from "@core/types";
 import { sha256 } from "./env";
 
 // How each part of the rules' State maps to a table: its key, and the columns written from it on every save
@@ -62,6 +62,7 @@ export const COLLS: Coll[] = [
   c<State["notices"][number]>("notices", "notices", "array", (n) => n.id, (n) => ({ org: n.org, ws: n.ws, post: n.post ?? null, person: n.person ?? null, at: n.at, read: !!n.read })),
   c<State["messages"][number]>("messages", "messages", "array", (m) => m.id, (m) => ({ from_org: m.from, to_org: m.to, by_person: m.by || null, to_person: m.toPerson ?? null, shipment: m.shipment ?? null, at: m.at })),
   c<State["mails"][number]>("mails", "mails", "array", (m) => m.id, (m) => ({ to_org: m.to, shipment: m.shipment ?? null, at: m.at })),
+  c<BillingEntry>("billing", "billing_ledger", "array", (e) => e.id, (e) => ({ org: e.org, kind: e.kind, rub: e.rub, at: e.at, shipment: e.shipment ?? null, invoice: e.invoice ?? null }), true),
   c<AuditEntry>("audit", "audit", "array", (a) => a.id ?? "", (a) => ({ at: a.at, org: a.org ?? null, ws: a.ws, post: a.post ?? null }), true),
 ];
 export const COLL = Object.fromEntries(COLLS.map((x) => [x.key, x])) as Record<keyof State, Coll>;

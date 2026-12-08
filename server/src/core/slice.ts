@@ -58,6 +58,10 @@ export type Need = {
   briefsOf?: string;
   /** changes the regulation watcher found, by id */
   regChanges?: string[];
+  /** these companies' journals with Sila (the fee at opening, a top-up): the company's one command at a time, so two openings never spend one balance twice */
+  billingOf?: string[];
+  /** these invoices with the payments recorded against them, and the companies they are for */
+  invoices?: string[];
   /** the companies holding the same registration or register entry as these (a registration review's duplicates) */
   twinsOf?: string[];
   /** the foreign suppliers Sila verifies (the daily round asks them, and refuses those that gave nothing by the day) */
@@ -247,6 +251,14 @@ export class Slice {
       await this.orgs(ms.flatMap((m) => { const d = m.data as { importer?: string; broker?: string }; return [d.importer ?? "", d.broker ?? ""]; }));
     }
     if (need.papersOf?.length) await this.rows("papers", "org = any($1)", [need.papersOf]);
+    for (const org of [...new Set(need.billingOf ?? [])].sort()) await this.q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`billing:${org}`]);
+    if (need.billingOf?.length) await this.rows("billing", "org = any($1)", [need.billingOf]);
+    if (need.invoices?.length) {
+      const inv = await this.rows("billing", "id = any($1) or invoice = any($1)", [need.invoices]);
+      const orgs = [...new Set(inv.map((r) => (r.data as { org: string }).org))];
+      for (const org of orgs.sort()) await this.q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`billing:${org}`]);
+      await this.orgs(orgs);
+    }
     if (need.regChanges?.length) await this.rows("regChanges", "id = any($1)", [need.regChanges]);
     if (need.briefsOf) {
       await this.rows("briefs", "post = $1", [need.briefsOf]);
@@ -270,6 +282,10 @@ export class Slice {
       // the newest unread of each recipient's (an e-mail lists twelve and says how many more), never every one there is
       await this.rows("notices", `id in (select id from (select id, row_number() over (partition by org, ws, person, post order by at desc) as rn
         from notices where not read and at > now() - make_interval(days => $1)) x where rn <= 50)`, [DIGEST_DAYS]);
+      // news whose e-mail never went (held by the hour's limit, too late, refused) isn't "e-mailed": the day's e-mail tells it (A5-05)
+      const unsent = new Set((await this.q.query<{ id: string }>(`select m.data->>'notice' as id from outbox o join mails m on m.id = o.ref where o.kind = 'mail' and m.data ? 'notice'
+        and (o.status in ('expired', 'failed') or (o.status = 'held' and o.payload->>'held' <> 'same'))`, [])).rows.map((r) => r.id));
+      for (const n of this.st.notices) if (unsent.has(n.id)) delete n.mailed;
       await this.filesWhere("shared and not cancelled and eta > now() - interval '1 day' and eta < now() + interval '31 days'", []);
       // each person's own work leads their e-mail (the owner, 7 November): the files with a document owed due by the end
       // of the day, or goods arriving today, and the files the news is about, to tell whose each is (actions.ts ownFile)

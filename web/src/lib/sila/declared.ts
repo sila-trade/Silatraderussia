@@ -1,25 +1,50 @@
 import { homeDay } from "../format";
-import { closedOn } from "./home";
-import type { Declaration, DeclState, Shipment } from "./types";
+import { nextWorkingDay } from "./home";
+import { clock } from "./env";
+import type { Declaration, DeclState, DocType, Shipment } from "./types";
 
 // ---- the declaration's facts (docs/build/FACTS-PLAN.md): where it stands, and customs' side of the file. A reader takes
 // the declaration's record from here for what it states (its numbers, who prepared and approved it, when)
 /** The declaration's record. */
 export const declarationOf = (s: Pick<Shipment, "declaration">) => s.declaration;
-/** The day the broker recorded the declaration as filed, the day whose Bank of Russia rates its figures use (ТК ЕАЭС ст. 38 п. 8,
- * ст. 52 п. 6; RF-05); none before. Goods released before their declaration take the rates of the day the application
- * was registered (ст. 120 п. 18), which its number states, else the release's, given within hours of it (п. 19, ст. 119). */
+/** the number customs gave the declaration on filing, before its release number */
+export const tempNoOf = (s: Pick<Shipment, "declaration">) => s.declaration.tempNo;
+/** The day a customs number in the form code/DDMMYY/number states, "2026-11-29": none where the number isn't in the form
+ * customs gives it, or names no real day. The record of customs' own, read, not checked (Приложение A п. 2). */
+export function registeredOn(number?: string): string | undefined {
+  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\d{7}$/.exec((number ?? "").trim());
+  if (!m) return undefined;
+  // (a two-digit year: 70 to 99 the last century's, so "99" reads 1999, not a day 73 years to come)
+  const [d, mo, y] = [Number(m[1]), Number(m[2]), (Number(m[3]) >= 70 ? 1900 : 2000) + Number(m[3])], t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? `${y}-${m[2]}-${m[1]}` : undefined;
+}
+/** The day the declaration was registered, the day whose Bank of Russia rates its figures use (ТК ЕАЭС ст. 38 п. 8,
+ * ст. 52 п. 6; RF-05): the one its number states, else the day the broker recorded it as filed; none before. Goods released
+ * before their declaration take the rates of the day the application was registered (ст. 120 п. 18), which its number
+ * states, else the release's, given within hours of it (п. 19, ст. 119). */
 export const registeredDay = (s: Pick<Shipment, "declaration">) => {
   const r = s.declaration.release;
-  if (r?.early) return appliedOn(r.ref) ?? homeDay(r.on);
-  return s.declaration.filedAt ? homeDay(s.declaration.filedAt) : undefined;
+  if (r?.early) return registeredOn(r.ref) ?? homeDay(r.on);
+  return s.declaration.filedAt ? registeredOn(s.declaration.tempNo) ?? registeredOn(s.declaration.finalNo) ?? homeDay(s.declaration.filedAt) : undefined;
 };
-/** The day a customs number in the form code/DDMMYY/number states, "2026-11-29" (procedure.ts registeredOn reads a
- * declaration's alike). */
-const appliedOn = (no?: string) => {
-  const m = /^\d{8}\/(\d{2})(\d{2})(\d{2})\/\S+$/.exec((no ?? "").trim());
-  return m ? `20${m[3]}-${m[2]}-${m[1]}` : undefined;
+/** The day the goods arrive as the file can tell it: the expected day, today until it is known. */
+export const arrivesOn = (s: { eta?: string }) => homeDay(s.eta ?? clock());
+/**
+ * The day whose rates and measures apply (ТК ЕАЭС ст. 6 п. 1: those in force on the day the declaration is registered):
+ * its day once it is, before it the later of today and the day the goods arrive. Sila invents no "planned filing day"
+ * (the owner, 7 December 2026, В-03).
+ */
+export const ratesDay = (s: { eta?: string; declaration?: Pick<Declaration, "release" | "filedAt" | "tempNo" | "finalNo"> }) => {
+  const filed = s.declaration ? registeredDay({ declaration: s.declaration as Declaration }) : undefined, arrives = arrivesOn(s), today = homeDay(clock());
+  return filed ?? (arrives > today ? arrives : today);
 };
+/**
+ * The day a document must be in force on (Решение Совета ЕЭК № 130, Порядок, п. 9): a certificate or declaration of
+ * conformity, and a type approval, on the day the declaration is registered (ratesDay); any other certificate, the day
+ * the goods arrive.
+ */
+export const validOn = (s: { eta?: string; declaration?: Pick<Declaration, "release" | "filedAt" | "tempNo" | "finalNo"> }, type: DocType) =>
+  type === "COC" || type === "DOCONF" || type === "TYPE" ? ratesDay(s) : arrivesOn(s);
 /** Released before the declaration was filed, on the declarant's application (ТК ЕАЭС ст. 120): what it was filed on. */
 export const releasedEarly = (s: Pick<Shipment, "declaration">) => s.declaration.release?.early;
 /** The declaration still owed on goods released before it, until it is filed (ТК ЕАЭС ст. 120 п. 16; QA WL-05). */
@@ -30,8 +55,7 @@ export function declarationDueBy(s: Pick<Shipment, "declaration">): string | und
   const r = s.declaration.release;
   if (!r?.early) return undefined;
   const [y, m] = homeDay(r.on).split("-").map(Number), t = new Date(Date.UTC(m === 12 ? y + 1 : y, m === 12 ? 0 : m, 10));
-  while (closedOn(t.toISOString().slice(0, 10))) t.setUTCDate(t.getUTCDate() + 1);
-  return t.toISOString().slice(0, 10);
+  return nextWorkingDay(t.toISOString().slice(0, 10));
 }
 /** What each consignment's declaration records on its own (QA CF-07); the rest (what customs decided on the goods, the
  * filing package) is the file's. */
@@ -88,6 +112,28 @@ export const customsDeclined = (s: Pick<Shipment, "customs">) => !!s.customs?.de
 export const sharesOnAccept = (s: Pick<Shipment, "customs">) => !!s.customs?.shareOnAccept;
 export const reachedCustomsAt = (s: Pick<Shipment, "customs">) => s.customs?.reachedAt;
 export const customsReview = (s: Pick<Shipment, "customs">) => s.customs?.reviewed;
+/** What customs' review covers, as the file states it (ТК ЕАЭС ст. 108 п. 1): the goods' origin, the delivery terms, the
+ * codes, the value, and the parties (supplier, forwarder, broker). */
+export const reviewedAs = (s: Pick<Shipment, "origin" | "incoterm" | "lines" | "exporter" | "importer" | "forwarder" | "broker">): Record<string, string> => ({
+  origin: `${s.origin.country}|${s.origin.from ?? ""}`, terms: s.incoterm, codes: s.lines.map((l) => l.hs).join(","), value: s.lines.map((l) => l.value).join(","),
+  parties: [s.importer, s.exporter, s.forwarder ?? "", s.broker ?? ""].join("|"),
+});
+/** What of the particulars it covered has changed since customs reviewed the file, not said yet (`extra`: what the caller
+ * knows changed, a new version of a document); none where the review has no record of them. */
+export const reviewStale = (s: Pick<Shipment, "customs" | "origin" | "incoterm" | "lines" | "exporter" | "importer" | "forwarder" | "broker">, extra: string[] = []): string[] => {
+  const r = s.customs?.reviewed;
+  if (!r) return [];
+  const now = reviewedAs(s), keys = [...Object.keys(now).filter((k) => !!r.as && now[k] !== r.as[k]), ...extra];
+  return [...new Set(keys)].filter((k) => !r.changed?.keys.includes(k));
+};
+/** Customs' review stands: made, and none of what it covered has changed since. */
+/** A review customs recorded in time, before the goods arrived (brief.ts counts them). */
+export const reviewedInTime = (s: Pick<Shipment, "customs">) => !!s.customs?.reviewed && !s.customs.reviewed.late;
+/** What changed on the file after customs' review, by its fields; undefined while the review stands or none was made. */
+export const reviewChanges = (s: Pick<Shipment, "customs">) => s.customs?.reviewed?.changed?.keys;
+/** The declaration nobody prepared on this file because the broker who had was replaced (actions.ts dropBrokersDraft, A7-02). */
+export const draftDropped = (s: Pick<Shipment, "declaration">) => s.declaration.state === "not_ready" && !!s.declaration.droppedFrom;
+export const reviewStands = (s: Pick<Shipment, "customs">) => !!s.customs?.reviewed && !s.customs.reviewed.changed;
 /** Customs' review as its record (PP-01, filing.ts reviewRecord): its number, how many documents and checks it covered,
  * customs' questions open then; none for a mark recorded before it had a number. */
 export const reviewRecordOf = (s: Pick<Shipment, "customs">) => {

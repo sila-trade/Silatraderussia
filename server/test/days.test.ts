@@ -80,17 +80,18 @@ describe("Moscow days", () => {
 
   it("a credit's documents: shipped on the latest shipment day and presented on the expiry day, at any hour, are in time", () => {
     const docs: Record<string, Doc> = {
-      lc: { id: "lc", type: "LC", number: "LC-1", currency: "USD", total: 1000, latestShipment: picked("2026-10-10"), validUntil: picked("2026-10-31") } as Doc,
-      bl: { id: "bl", type: "BL", number: "BL-1", date: utc("2026-10-10") } as Doc,
+      // (the expiry on a banking day, Thursday 29 October: a last day on a day the bank is closed moves on, UCP 600 Art. 29 a, A2-01)
+      lc: { id: "lc", type: "LC", number: "LC-1", currency: "USD", total: 1000, latestShipment: picked("2026-10-08"), validUntil: picked("2026-10-29") } as Doc,
+      bl: { id: "bl", type: "BL", number: "BL-1", date: utc("2026-10-08") } as Doc,
     };
     const s = { payment: "lc", currency: "USD", importer: "gorizont", checklist: [{ type: "LC", doc: "lc" }, { type: "BL", doc: "bl" }], docs: ["lc", "bl"], checks: [] } as unknown as Shipment;
     const row = (label: string, at: number) => againstTerms({ docs }, s, { docs: ["bl"], at: new Date(at).toISOString() }).find((r) => r.label.en === label)!;
-    expect(row("Shipped in time", kw("2026-10-31", "15:00")).ok).toBe(true);
-    expect(row("Presented before expiry", kw("2026-10-31", "15:00")).ok).toBe(true);
-    expect(row("Presented before expiry", kw("2026-11-01", "00:30")).ok).toBe(false);
-    // 21 days after shipment is the 31st, at any hour of it
-    expect(row("Within 21 days of shipment", kw("2026-10-31", "23:30")).ok).toBe(true);
-    expect(row("Within 21 days of shipment", kw("2026-11-01", "00:30")).ok).toBe(false);
+    expect(row("Shipped in time", kw("2026-10-29", "15:00")).ok).toBe(true);
+    expect(row("Presented before expiry", kw("2026-10-29", "15:00")).ok).toBe(true);
+    expect(row("Presented before expiry", kw("2026-10-30", "00:30")).ok).toBe(false);
+    // 21 days after shipment is the 29th, at any hour of it
+    expect(row("Within 21 days of shipment", kw("2026-10-29", "23:30")).ok).toBe(true);
+    expect(row("Within 21 days of shipment", kw("2026-10-30", "00:30")).ok).toBe(false);
   });
 });
 

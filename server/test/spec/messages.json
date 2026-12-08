@@ -2,87 +2,6 @@
  "note": "Every notice and e-mail Sila sends about a file: its title with the file's particulars taken out ({file}, {goods}, {name}, {ref}, {date}, {n}), in English and Russian, who it may go to by their part on the file, and the e-mails it may go as. Recorded from every walk (scripts/messages/merge.mjs) and reviewed; server/test/catalogue.ts checks every walk against it.",
  "rows": [
   {
-   "en": "TIR carnet submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
-   "en": "TIR certificate of approval of the vehicle submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
-   "en": "Vehicle registration documents submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
-   "en": "{name} sent you the TIR carnet · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the TIR certificate of approval of the vehicle · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the vehicle registration documents · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} asks for the TIR carnet · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} asks for the TIR certificate of approval of the vehicle · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} asks for the vehicle registration documents · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
-  },
-  {
    "en": "{n} overdue on {file}",
    "ru": "{file}: {n} документов не представлены в срок",
    "to": [
@@ -183,6 +102,24 @@
   },
   {
    "en": "{name} accepted the order · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "{name} accepted the purchase order",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": []
+  },
+  {
+   "en": "{name} accepted the purchase order · {file}",
    "to": [
     "broker",
     "importer"
@@ -319,15 +256,6 @@
    "mail": []
   },
   {
-   "en": "Customs asks · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [],
-   "ru": "Таможня спрашивает · {file}"
-  },
-  {
    "en": "{name} asks for {n} documents",
    "to": [
     "broker",
@@ -356,6 +284,15 @@
   },
   {
    "en": "{name} asks for a correction to the bill of lading · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "correction"
+   ]
+  },
+  {
+   "en": "{name} asks for a correction to the electronic bill of lading (eBL) · {file}",
    "to": [
     "importer"
    ],
@@ -418,6 +355,33 @@
    ],
    "mail": [
     "question"
+   ]
+  },
+  {
+   "en": "{name} asks for the TIR carnet · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
+   "en": "{name} asks for the TIR certificate of approval of the vehicle · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
+   "en": "{name} asks for the vehicle registration documents · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
    ]
   },
   {
@@ -681,6 +645,22 @@
    ],
    "mail": [
     "order_change"
+   ]
+  },
+  {
+   "en": "{name} confirmed the payment reached its account",
+   "to": [
+    "forwarder"
+   ],
+   "mail": []
+  },
+  {
+   "en": "{name} confirmed the payment reached its account · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "update"
    ]
   },
   {
@@ -1145,6 +1125,18 @@
    "en": "{name} is active on {name} again · {file}",
    "to": [
     "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "{name} is on UN Security Council list · {file}",
+   "ru": "{name} — в списке Совета Безопасности ООН · {file}",
+   "to": [
+    "broker",
+    "forwarder",
     "importer"
    ],
    "mail": [
@@ -1798,15 +1790,6 @@
    "mail": []
   },
   {
-   "en": "Customs replied · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [],
-   "ru": "Получен ответ: Таможня · {file}"
-  },
-  {
    "en": "{name} returned your shipping guarantee · {file}",
    "to": [
     "importer's bank"
@@ -2183,6 +2166,15 @@
    ]
   },
   {
+   "en": "{name} sent you the corrected bank transfer confirmation ({ref}) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the corrected bill of lading · {file}",
    "to": [
     "broker",
@@ -2222,6 +2214,15 @@
   },
   {
    "en": "{name} sent you the corrected certificate of origin, form A · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the corrected certificate of origin, form EAV · {file}",
    "to": [
     "broker"
    ],
@@ -2591,6 +2592,15 @@
    ]
   },
   {
+   "en": "{name} sent you the documents of direct delivery: route, transshipment, through transport document · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the electronic bill of lading (eBL) · {file}",
    "to": [
     "broker"
@@ -2823,24 +2833,6 @@
    ]
   },
   {
-   "en": "Documents of direct delivery: route, transshipment, through transport document submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
-   "en": "{name} sent you the documents of direct delivery: route, transshipment, through transport document · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
    "en": "{name} sent you the sea waybill · {file}",
    "to": [
     "broker",
@@ -2853,6 +2845,24 @@
   },
   {
    "en": "{name} sent you the temperature records · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the TIR carnet · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the TIR certificate of approval of the vehicle · {file}",
    "to": [
     "broker"
    ],
@@ -2880,6 +2890,15 @@
   },
   {
    "en": "{name} sent you the undertaking not to dispose (chemicals) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the vehicle registration documents · {file}",
    "to": [
     "broker"
    ],
@@ -3472,9 +3491,9 @@
    ]
   },
   {
-   "en": "Also needed: Registration certificate (medicine or medical device) · {file}",
+   "en": "Also needed: Certificate of origin, form EAV · {file}",
    "to": [
-    "importer"
+    "supplier"
    ],
    "mail": [
     "documents_asked"
@@ -3484,6 +3503,15 @@
    "en": "Also needed: Certificate of state registration ({name}) · {file}",
    "to": [
     "importer"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
+   "en": "Also needed: Documents of direct delivery: route, transshipment, through transport document · {file}",
+   "to": [
+    "forwarder"
    ],
    "mail": [
     "documents_asked"
@@ -3567,6 +3595,15 @@
    ]
   },
   {
+   "en": "Also needed: Registration certificate (medicine or medical device) · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "Amendment {n} to letter of credit {ref}",
    "to": [
     "supplier"
@@ -3639,6 +3676,17 @@
    "en": "Antiquity reported · {file}",
    "to": [
     "broker"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
+   "en": "Arrival moved past the declaration's 30 days · {file}",
+   "ru": "Прибытие перенесено за 30 дней декларации · {file}",
+   "to": [
+    "broker",
+    "importer"
    ],
    "mail": [
     "update"
@@ -3761,6 +3809,22 @@
     "importer"
    ],
    "mail": []
+  },
+  {
+   "en": "Book the carriage",
+   "to": [
+    "forwarder"
+   ],
+   "mail": []
+  },
+  {
+   "en": "Book the carriage · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "update"
+   ]
   },
   {
    "en": "Cancelled · {file}",
@@ -3927,6 +3991,15 @@
    "mail": []
   },
   {
+   "en": "Certificate of origin, form EAV corrected · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ]
+  },
+  {
    "en": "Certificate of origin, form EAV submitted · {file}",
    "ru": "Сертификат о происхождении товара формы EAV: представлено · {file}",
    "to": [
@@ -3944,6 +4017,14 @@
     "correction",
     "update"
    ]
+  },
+  {
+   "en": "Changed after the review · {file}",
+   "ru": "Изменено после проверки · {file}",
+   "to": [
+    "customs"
+   ],
+   "mail": []
   },
   {
    "en": "Charter party bill of lading submitted · {file}",
@@ -4034,6 +4115,28 @@
    ]
   },
   {
+   "en": "Customs asks · {file}",
+   "ru": "Таможня спрашивает · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "question"
+   ]
+  },
+  {
+   "en": "Customs replied · {file}",
+   "ru": "Получен ответ: Таможня · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "question"
+   ]
+  },
+  {
    "en": "Declaration approved · {file}",
    "to": [
     "customs",
@@ -4096,6 +4199,15 @@
     "importer"
    ],
    "mail": []
+  },
+  {
+   "en": "Documents of direct delivery: route, transshipment, through transport document submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
+   ]
   },
   {
    "en": "Documents presented through you under the letter of credit · {file}",
@@ -5297,14 +5409,6 @@
    ]
   },
   {
-   "en": "Reviewed by customs before arrival · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": []
-  },
-  {
    "en": "Road consignment note (CMR) corrected · {file}",
    "to": [
     "importer"
@@ -5564,6 +5668,16 @@
    "mail": []
   },
   {
+   "en": "The document you asked for is in · {file}",
+   "ru": "Запрошенный вами документ получен · {file}",
+   "to": [
+    "customs"
+   ],
+   "mail": [
+    "answered"
+   ]
+  },
+  {
    "en": "The draft for USD {n}{ref} falls due on {date} · {file}",
    "to": [
     "importer"
@@ -5576,6 +5690,16 @@
    "en": "The draft for USD {ref} falls due on {date} · {file}",
    "to": [
     "importer"
+   ],
+   "mail": [
+    "reminder"
+   ]
+  },
+  {
+   "en": "The goods arrived: notify customs of their placement · {file}",
+   "ru": "Товары прибыли: уведомите таможню о размещении · {file}",
+   "to": [
+    "broker"
    ],
    "mail": [
     "reminder"
@@ -5620,6 +5744,42 @@
    ],
    "mail": [
     "update"
+   ]
+  },
+  {
+   "en": "TIR carnet submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
+   ]
+  },
+  {
+   "en": "TIR certificate of approval of the vehicle submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
+   ]
+  },
+  {
+   "en": "Transfer confirmation needs correction · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "correction"
+   ]
+  },
+  {
+   "en": "Vehicle registration documents submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
    ]
   },
   {
@@ -5727,80 +5887,14 @@
    "mail": []
   },
   {
-   "en": "{name} accepted the purchase order",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} accepted the purchase order · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} confirmed the payment reached its account",
-   "to": [
-    "forwarder"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} confirmed the payment reached its account · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Book the carriage",
-   "to": [
-    "forwarder"
-   ],
-   "mail": []
-  },
-  {
-   "en": "Book the carriage · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Transfer confirmation needs correction · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected bank transfer confirmation ({ref}) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "Changed after the review before arrival · {file}",
-   "ru": "Изменено после проверки до прибытия · {file}",
+   "en": "Your question was answered · {file}",
+   "ru": "На ваш вопрос ответили · {file}",
    "to": [
     "customs"
    ],
-   "mail": []
+   "mail": [
+    "answered"
+   ]
   }
  ]
 }

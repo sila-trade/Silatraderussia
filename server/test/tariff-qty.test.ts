@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { tariffQty } from "@core/filing";
+import { lineOf } from "@core/tariff";
 import type { Line } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -29,6 +30,11 @@ describe("tariffQty", () => {
   it("litres and thousands of pieces", () => {
     expect(tariffQty(line("2201101100", 500, "Ltr."))).toMatchObject({ qty: 500, unit: { en: "litre" } });
     expect(tariffQty(line("6904100000", 20000, "pcs"))).toMatchObject({ qty: 20, unit: { en: "1,000 pieces" } });
+  });
+  it("the ЕТТ's «1000 л» and «кг NaOH», as the chapters print them (L2-05)", () => {
+    expect(lineOf("2710124110")?.unit).toMatchObject({ en: "1,000 litres", ru: "1000 л" });
+    expect(lineOf("2815120000")?.unit.ru).toBe("кг NaOH");
+    expect(tariffQty(line("2710124110", 5000, "Ltr."))).toMatchObject({ qty: 5, unit: { en: "1,000 litres" } });
   });
   it("a code not in the tariff gives nothing", () => {
     expect(tariffQty(line("9999999999", 5, "pcs"))).toBeUndefined();

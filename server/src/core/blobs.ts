@@ -1,6 +1,7 @@
 import { createCipheriv, createDecipheriv, createHash, hkdfSync, randomBytes } from "node:crypto";
 import { Readable } from "node:stream";
 import type { Pool, PoolClient } from "pg";
+import { HttpError } from "./http-error";
 
 // Files in Postgres: a row per file by its SHA-256, the bytes in chunks. Uploads go in through /api/blobs; Sila's own
 // files (the PDFs it makes) through here; eBLs from other platforms through dcsa/.
@@ -125,6 +126,36 @@ export function blobStream(pool: Pool, sha256: string): Readable {
       yield open(seq, r.rows[0].bytes);
     }
   })());
+}
+
+/** what one uploader may keep in a day: far above a working day's documents, short of filling Sila's storage */
+export const UPLOAD_BYTES = { seat: 2 * 1024 ** 3, link: 1024 ** 3 } as const;
+
+/**
+ * Keep what an uploader brings, the files (an upload, the pages of photos joined, the parts of a split PDF) within their day's
+ * bytes, in one transaction: one uploader's files counted one at a time, so parallel ones can't all pass the budget, and the
+ * same bytes again counted once. Refused with 429 `upload_budget` when they'd pass it. Whoever uploads the same bytes again
+ * may name them too (the first uploader stays `created_by`).
+ */
+export async function keepWithinBudget(pool: Pool, by: string, kind: keyof typeof UPLOAD_BYTES, files: { sha256: string; bytes: Buffer; mime: string }[]) {
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    await client.query("select pg_advisory_xact_lock(hashtext($1))", [by]);
+    const shas = [...new Set(files.map((f) => f.sha256))];
+    const used = Number((await client.query<{ n: string }>(
+      "select coalesce(sum(b.size), 0) as n from blob_uploads u join blobs b using (sha256) where u.by = $1 and u.created_at > now() - interval '1 day' and u.sha256 <> all($2)", [by, shas])).rows[0].n);
+    const asked = shas.reduce((n, sha) => n + files.find((f) => f.sha256 === sha)!.bytes.length, 0);
+    if (used + asked > UPLOAD_BYTES[kind]) throw new HttpError(429, "upload_budget", "You have uploaded as much as Sila takes in a day. Try again tomorrow, or write to team@sila.example.");
+    for (const f of files) {
+      if (!(await keepBytes(client, f.sha256, f.bytes, f.mime, by))) {
+        // the same bytes uploaded again by someone else: they may now name it too
+        await client.query("update blobs set created_by = $2 where sha256 = $1 and created_by is distinct from $2 and not exists (select 1 from docs where blob = $1)", [f.sha256, by]);
+      }
+      await client.query("insert into blob_uploads (sha256, by) values ($1, $2) on conflict do nothing", [f.sha256, by]);
+    }
+    await client.query("COMMIT");
+  } catch (e) { await client.query("ROLLBACK").catch(() => {}); throw e; } finally { client.release(); }
 }
 
 /** Keep a file Sila made; the same bytes again are kept once. */

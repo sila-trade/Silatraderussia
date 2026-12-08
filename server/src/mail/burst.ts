@@ -44,13 +44,28 @@ export const batchMail = (b: { quiet: number; max: number }) => { batching = b; 
 export const batchOf = (to: string, shipment: string, org = "", person = "") => createHash("sha256").update(`${to}\n${shipment}\n${org}\n${person}`).digest("hex").slice(0, 32);
 
 /**
+ * What became of an e-mail, told where its sender looks (A5-06): the request its link belongs to says it didn't go
+ * (held, expired, failed) until one goes. (A notice whose e-mail didn't go is left for the day's e-mail: core/slice.ts.)
+ */
+export async function noteMail(q: Q, mailId: string, status: "held" | "expired" | "failed" | "sent") {
+  const link = "(m.data ? 'token' or m.data ? 'tokenSealed')";
+  if (status === "sent") {
+    await q.query(`update requests r set data = r.data - 'undelivered', version = r.version + 1, updated_at = now() from mails m
+      where m.id = $1 and ${link} and r.shipment = m.data->>'shipment' and r.to_org = m.data->>'to' and r.state = 'open' and r.data ? 'undelivered'`, [mailId]);
+    return;
+  }
+  await q.query(`update requests r set data = r.data || jsonb_build_object('undelivered', $2::text), version = r.version + 1, updated_at = now() from mails m
+    where m.id = $1 and ${link} and r.shipment = m.data->>'shipment' and r.to_org = m.data->>'to' and r.state = 'open'`, [mailId, status]);
+}
+
+/**
  * Queue a command's workflow e-mails (rows of `mails`), holding those past the limits. `sender`: whose command it was
  * (`org:<id>` or `link:<request>`), or null for Sila's own rounds. Returns how many will go out.
  */
 export async function queueWorkflowMails(q: Q, ids: string[], sender: string | null): Promise<number> {
   if (!ids.length) return 0;
-  const { rows } = await q.query<{ id: string; email: string | null; subject: string | null; shipment: string | null; kind: MailKind | null; org: string | null; person: string | null; link: boolean }>(
-    "select id, data->>'email' as email, data->'subject'->>'en' as subject, data->>'shipment' as shipment, data->>'kind' as kind, data->>'to' as org, data->>'person' as person, (data ? 'token' or data ? 'tokenSealed') as link from mails where id = any($1)", [ids]);
+  const { rows } = await q.query<{ id: string; email: string | null; subject: string | null; body: string | null; lines: string | null; shipment: string | null; kind: MailKind | null; org: string | null; person: string | null; link: boolean }>(
+    "select id, data->>'email' as email, data->'subject'->>'en' as subject, data->'body'->>'en' as body, data->>'lines' as lines, data->>'shipment' as shipment, data->>'kind' as kind, data->>'to' as org, data->>'person' as person, (data ? 'token' or data ? 'tokenSealed') as link from mails where id = any($1)", [ids]);
   const byId = new Map(rows.map((r) => [r.id, r]));
   let out = 0;
   for (const id of ids) {
@@ -66,13 +81,15 @@ export async function queueWorkflowMails(q: Q, ids: string[], sender: string | n
       throw new HttpError(429, "too_many_new_addresses", "today's e-mails to new addresses are used up; try again tomorrow", renderBi(msg("mail.newAddressesToday")));
     let held: "sender" | "same" | "recipient" | undefined;
     if (to) {
-      const same = createHash("sha256").update(`${to}\n${m?.subject ?? ""}`).digest("hex").slice(0, 32);
+      // (the same e-mail: the same words, not only the same subject; one saying other news goes, A5-03)
+      const same = createHash("sha256").update(`${to}\n${m?.subject ?? ""}\n${m?.body ?? ""}\n${m?.lines ?? ""}`).digest("hex").slice(0, 32);
       if (sender && (await bump(q, `mailout:${sender}`, 3600)) > SENDER_HOURLY) held = "sender";
       else if ((await bump(q, `mailsame:${same}`, SAME_MINUTES * 60)) > 1) held = "same";
       // an e-mail joining one already waiting adds no e-mail to the address's hour
-      else if (!joins && !m?.link && (await bump(q, `mailto:${to}`, 3600)) > RECIPIENT_HOURLY) held = "recipient";
+      // (what asks the reader to act is never held back by the hour: customs' question, the declaration to approve)
+      else if (!joins && !m?.link && !(m?.kind && AT_ONCE.has(m.kind)) && (await bump(q, `mailto:${to}`, 3600)) > RECIPIENT_HOURLY) held = "recipient";
     }
-    if (held) { await q.query("insert into outbox (kind, ref, payload, status) values ('mail', $1, $2, 'held')", [id, { mail: id, held }]); continue; }
+    if (held) { await q.query("insert into outbox (kind, ref, payload, status) values ('mail', $1, $2, 'held')", [id, { mail: id, held }]); if (held !== "same") await noteMail(q, id, "held"); continue; }
     if (!batch) { await q.query("insert into outbox (kind, ref, payload) values ('mail', $1, $2)", [id, { mail: id }]); out++; continue; }
     await q.query("insert into outbox (kind, ref, payload) values ('mail', $1, $2)", [id, { mail: id, batch }]);
     // the window moves on with each e-mail, never past its limit from the first

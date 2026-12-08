@@ -58,6 +58,8 @@ export type Msg<I extends MsgId = MsgId> = { id: I; p?: Record<string, Ref> };
 export function msg<I extends MsgId>(id: I, ...p: ParamsOf<I> extends undefined ? [] : [ParamsOf<I>]): Msg<NoInfer<I>> {
   return p[0] ? { id, p: p[0] as Record<string, Ref> } : { id };
 }
+/** A message in one language as a plain string, for a screen that has its language at hand (`lang`): the shell's words. */
+export const said = <I extends MsgId>(lang: Lang, id: I, ...p: ParamsOf<I> extends undefined ? [] : [ParamsOf<I>]): string => render(msg(id, ...(p as never)), lang, {}, false);
 export const isMessage = (x: unknown): x is Msg => !!x && typeof x === "object" && typeof (x as Msg).id === "string" && (x as Msg).id in MESSAGES;
 
 /** What a message's values are read against: the state (companies, people, documents), the file, and who reads it. */

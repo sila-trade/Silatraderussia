@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (187)
+## To the broker (195)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -108,6 +108,7 @@ for the file's particulars.
 | {name} gave the shipment to another broker · {file} |  | appointment_answered |
 | {name} had the bill of lading released by telex · {file} |  | update |
 | {name} is active on {name} again · {file} |  | update |
+| {name} is on UN Security Council list · {file} | {name} — в списке Совета Безопасности ООН · {file} | update |
 | {name} is suspended on {name} · {file} |  | update |
 | {name} marked the goods released by customs · {file} |  | update |
 | {name} named you to clear {name}'s shipment on Sila |  | invite_broker |
@@ -146,11 +147,13 @@ for the file's particulars.
 | {name} sent you the corrected {named} · {file} |  | released |
 | {name} sent you the corrected air waybill · {file} |  | bank, released |
 | {name} sent you the corrected approval from another agency · {file} |  | released |
+| {name} sent you the corrected bank transfer confirmation ({ref}) · {file} |  | released |
 | {name} sent you the corrected bill of lading · {file} |  | bank, released |
 | {name} sent you the corrected certificate of analysis · {file} |  | released |
 | {name} sent you the corrected certificate of conformity (EAEU technical regulations) · {file} |  | released |
 | {name} sent you the corrected certificate of origin · {file} |  | released |
 | {name} sent you the corrected certificate of origin, form A · {file} |  | released |
+| {name} sent you the corrected certificate of origin, form EAV · {file} |  | released |
 | {name} sent you the corrected certificate of state registration ({name}) · {file} |  | released |
 | {name} sent you the corrected charter party bill of lading · {file} |  | released |
 | {name} sent you the corrected CITES permit · {file} |  | released |
@@ -189,6 +192,7 @@ for the file's particulars.
 | {name} sent you the corrected veterinary certificate · {file} |  | released |
 | {name} sent you the corrected weight certificate · {file} |  | released |
 | {name} sent you the declaration of conformity (EAEU technical regulations) · {file} |  | released |
+| {name} sent you the documents of direct delivery: route, transshipment, through transport document · {file} |  | released |
 | {name} sent you the electronic bill of lading (eBL) · {file} |  | released |
 | {name} sent you the freight invoice · {file} |  | released |
 | {name} sent you the halal certificate · {file} |  | released |
@@ -215,9 +219,12 @@ for the file's particulars.
 | {name} sent you the sales contract · {file} |  | released |
 | {name} sent you the sea waybill · {file} |  | bank, released |
 | {name} sent you the temperature records · {file} |  | released |
+| {name} sent you the TIR carnet · {file} |  | released |
+| {name} sent you the TIR certificate of approval of the vehicle · {file} |  | released |
 | {name} sent you the type approval ({name}) · {file} |  | released |
 | {name} sent you the type approval (Roskomnadzor) · {file} |  | released |
 | {name} sent you the undertaking not to dispose (chemicals) · {file} |  | released |
+| {name} sent you the vehicle registration documents · {file} |  | released |
 | {name} sent you the vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file} |  | released |
 | {name} sent you the veterinary certificate · {file} |  | released |
 | {name} sent you the weight certificate · {file} |  | released |
@@ -225,13 +232,14 @@ for the file's particulars.
 | {name} was removed from {name} · {file} |  | update |
 | {name}'s bank issued a shipping guarantee · {file} |  | update |
 | Antiquity reported · {file} |  | update |
+| Arrival moved past the declaration's 30 days · {file} | Прибытие перенесено за 30 дней декларации · {file} | update |
 | Bill of lading amended · {file} |  | bill_of_lading |
 | Bill of lading: {name} issues it in {name} · {file} |  | notice only |
 | Bill of lading: {name} sends it · {file} |  | notice only |
 | Cancelled · {file} |  | update |
 | Charter party bill of lading: {name} sends it · {file} |  | notice only |
-| Customs asks · {file} | Таможня спрашивает · {file} | notice only |
-| Customs replied · {file} | Получен ответ: Таможня · {file} | notice only |
+| Customs asks · {file} | Таможня спрашивает · {file} | question |
+| Customs replied · {file} | Получен ответ: Таможня · {file} | question |
 | Documents needed changed · {file} |  | notice only |
 | Duty paid · {file} |  | update |
 | eBL endorsed · {file} |  | notice only |
@@ -263,12 +271,12 @@ for the file's particulars.
 | Precautionary measure on the goods: {name} act {ref} · {file} |  | update |
 | Printed matter deposited · {file} |  | update |
 | Ready to declare · {file} |  | ready |
-| Reviewed by customs before arrival · {file} |  | notice only |
 | Sales contract corrected · {file} |  | update |
 | Sales contract sent back to {name} · {file} |  | notice only |
 | Sea waybill: {name} sends it · {file} |  | notice only |
 | Supplier: {name} · {file} |  | notice only |
 | The delivery order changed after the declaration was prepared · {file} |  | update |
+| The goods arrived: notify customs of their placement · {file} | Товары прибыли: уведомите таможню о размещении · {file} | reminder |
 
 ## To the clearance (4)
 
@@ -279,7 +287,7 @@ for the file's particulars.
 | {name} declined to clear shipment {file} |  | update |
 | Cancelled · {file} |  | update |
 
-## To the customs (24)
+## To the customs (27)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -292,6 +300,7 @@ for the file's particulars.
 | {name} withdrew the file · {file} |  | notice only |
 | Another government agency: Released · {file} |  | update |
 | Cancelled · {file} |  | update |
+| Changed after the review · {file} | Изменено после проверки · {file} | notice only |
 | Declaration approved · {file} |  | update |
 | Filed in the customs system · {file} |  | update |
 | Ministry of Communications: Released · {file} |  | update |
@@ -306,9 +315,11 @@ for the file's particulars.
 | Russia Fire Force (KFF): Released · {file} |  | update |
 | Russia Petroleum Corporation (KPC): Released · {file} |  | update |
 | The document you asked for is in |  | notice only |
+| The document you asked for is in · {file} | Запрошенный вами документ получен · {file} | answered |
 | Your question was answered |  | notice only |
+| Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (76)
+## To the forwarder (82)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -318,6 +329,9 @@ for the file's particulars.
 | {name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} adds a point to the correction of the road consignment note (CMR) · {file} |  | correction |
 | {name} adds a point to the correction of the sea waybill · {file} |  | correction |
+| {name} asks for the TIR carnet · {file} |  | documents_asked |
+| {name} asks for the TIR certificate of approval of the vehicle · {file} |  | documents_asked |
+| {name} asks for the vehicle registration documents · {file} |  | documents_asked |
 | {name} asks you to arrange the customs clearance |  | notice only |
 | {name} asks you to arrange the customs clearance · {file} |  | clearance_asked |
 | {name} confirmed the payment reached its account |  | notice only |
@@ -330,6 +344,7 @@ for the file's particulars.
 | {name} had the bill of lading released by telex · {file} |  | update |
 | {name} handed you an original bill of lading · {file} |  | update |
 | {name} has the bill of lading released by telex · {file} |  | update |
+| {name} is on UN Security Council list · {file} | {name} — в списке Совета Безопасности ООН · {file} | update |
 | {name} is suspended on {name} · {file} |  | update |
 | {name} is waiting for {n} document |  | notice only |
 | {name} is waiting for {n} document · {file} |  | reminder |
@@ -353,6 +368,7 @@ for the file's particulars.
 | {name}'s bank issued a shipping guarantee · {file} |  | update |
 | Air waybill needs correction · {file} |  | correction, update |
 | Air waybill: an amended copy is asked · {file} |  | correction |
+| Also needed: Documents of direct delivery: route, transshipment, through transport document · {file} |  | documents_asked |
 | Amendment asked on bill of lading {ref} |  | notice only |
 | Amendment asked on bill of lading {ref} · {file} |  | bill_of_lading |
 | B/L needs correction · {file} |  | correction |
@@ -373,6 +389,7 @@ for the file's particulars.
 | eBL switched to paper · {file} |  | bank |
 | eBL transferred · {file} |  | notice only |
 | Freight invoice needs correction · {file} |  | correction |
+| How the goods travel · {file} |  | update |
 | New dates · {file} |  | update |
 | Original bill of lading handed in · {file} |  | update |
 | Original bills of lading received · {file} |  | update |
@@ -395,7 +412,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (278)
+## To the importer (287)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -420,6 +437,7 @@ for the file's particulars.
 | {name} asks for {n} documents · {file} |  | question |
 | {name} asks for a correction to the air waybill · {file} |  | correction |
 | {name} asks for a correction to the bill of lading · {file} |  | correction |
+| {name} asks for a correction to the electronic bill of lading (eBL) · {file} |  | correction |
 | {name} asks for a correction to the rail consignment note (CIM / SMGS) · {file} | ВЭД Партнер просит исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} asks for a correction to the road consignment note (CMR) · {file} |  | correction |
 | {name} asks for a correction to the sea waybill · {file} |  | correction |
@@ -474,18 +492,19 @@ for the file's particulars.
 | {name} honours {name}'s documents under the credit: sign its drawdown request for USD {n}{ref} · {file} |  | presented |
 | {name} honours {name}'s documents under the credit: sign its drawdown request for USD {ref} · {file} |  | presented |
 | {name} is active on {name} again · {file} |  | update |
+| {name} is on UN Security Council list · {file} | {name} — в списке Совета Безопасности ООН · {file} | update |
 | {name} is suspended on {name} · {file} |  | update |
 | {name} keeps letter of credit {ref} · {file} |  | decision |
 | {name} named {name} to clear the shipment |  | notice only |
 | {name} named {name} to clear the shipment · {file} |  | broker_named, update |
 | {name} opened a file for you: name your supplier |  | notice only |
 | {name} opened a file for you: name your supplier · {file} |  | new_file |
-| {name} pays for {name}' documents: sign its drawdown request for EUR {n}{ref} · {file} |  | presented |
-| {name} pays for {name}' documents: sign its drawdown request for USD {n}{ref} · {file} |  | presented |
-| {name} pays for {name}' documents: sign its drawdown request for USD {ref} · {file} |  | presented |
-| {name} pays for {name}'s documents: sign its drawdown request for EUR {n}{ref} · {file} |  | presented |
-| {name} pays for {name}'s documents: sign its drawdown request for USD {n}{ref} · {file} |  | presented |
-| {name} pays for {name}'s documents: sign its drawdown request for USD {ref} · {file} |  | presented |
+| {name} pays for {name}' documents from your import loan: EUR {n}{ref} · {file} |  | presented |
+| {name} pays for {name}' documents from your import loan: USD {n}{ref} · {file} |  | presented |
+| {name} pays for {name}' documents from your import loan: USD {ref} · {file} |  | presented |
+| {name} pays for {name}'s documents from your import loan: EUR {n}{ref} · {file} |  | presented |
+| {name} pays for {name}'s documents from your import loan: USD {n}{ref} · {file} |  | presented |
+| {name} pays for {name}'s documents from your import loan: USD {ref} · {file} |  | presented |
 | {name} presented the documents to {name} · {file} |  | update |
 | {name} received the originals · {file} |  | update |
 | {name} refused the documents · {file} |  | correction, presented |
@@ -519,8 +538,10 @@ for the file's particulars.
 | Air waybill sent back to {name} · {file} |  | notice only |
 | Air waybill submitted · {file} |  | received |
 | Also needed: Certificate of state registration ({name}) · {file} |  | documents_asked |
+| Also needed: Registration certificate (medicine or medical device) · {file} |  | documents_asked |
 | Amendment {n} to letter of credit {ref} from {name} · {file} |  | update |
 | Another government agency: Released · {file} |  | update |
+| Arrival moved past the declaration's 30 days · {file} | Прибытие перенесено за 30 дней декларации · {file} | update |
 | B/L sent back to {name} · {file} |  | notice only |
 | Beneficiary's certificate submitted · {file} |  | received |
 | Bill of exchange corrected · {file} |  | update |
@@ -548,6 +569,7 @@ for the file's particulars.
 | Certificate of origin, form A submitted · {file} |  | received |
 | Certificate of origin, form EAE submitted · {file} | Сертификат о происхождении товара формы EAE: представлено · {file} | notice only |
 | Certificate of origin, form EAM submitted · {file} | Сертификат о происхождении товара формы EAM: представлено · {file} | notice only |
+| Certificate of origin, form EAV corrected · {file} |  | update |
 | Certificate of origin, form EAV submitted · {file} | Сертификат о происхождении товара формы EAV: представлено · {file} | notice only |
 | Certificate of state registration needs correction · {file} |  | correction, update |
 | Charter party bill of lading submitted · {file} |  | received |
@@ -558,14 +580,15 @@ for the file's particulars.
 | Commercial invoice corrected · {file} |  | update |
 | Commercial invoice needs correction · {file} |  | update |
 | Commercial invoice submitted · {file} |  | received |
-| Customs asks · {file} | Таможня спрашивает · {file} | notice only |
-| Customs replied · {file} | Получен ответ: Таможня · {file} | notice only |
+| Customs asks · {file} | Таможня спрашивает · {file} | question |
+| Customs replied · {file} | Получен ответ: Таможня · {file} | question |
 | Declaration approved · {file} |  | update |
 | Declaration of conformity needs correction · {file} |  | correction, update |
 | Delivery order corrected · {file} |  | update |
 | Delivery order sent back to {name} · {file} |  | notice only |
 | Delivery order submitted · {file} |  | received |
 | Documents needed changed · {file} |  | notice only |
+| Documents of direct delivery: route, transshipment, through transport document submitted · {file} |  | received |
 | eBL {ref} from {name} |  | notice only |
 | eBL {ref} from {name} · {file} |  | ebl |
 | eBL endorsed · {file} |  | notice only |
@@ -645,7 +668,6 @@ for the file's particulars.
 | Re-export declared · {file} |  | update |
 | Registration certificate needs correction · {file} |  | correction, update |
 | Release request needs correction · {file} |  | correction |
-| Reviewed by customs before arrival · {file} |  | notice only |
 | Road consignment note (CMR) corrected · {file} |  | update |
 | Road consignment note (CMR) needs correction · {file} |  | update |
 | Road consignment note (CMR) submitted · {file} |  | received |
@@ -671,6 +693,10 @@ for the file's particulars.
 | The rail consignment note consigns the goods to {name} · {file} | По документу «железнодорожная накладная» товары направлены в адрес АКБ «Северный капитал» · {file} | update |
 | The road consignment note consigns the goods to {name} · {file} |  | update |
 | The sea waybill consigns the goods to {name} · {file} |  | update |
+| TIR carnet submitted · {file} |  | received |
+| TIR certificate of approval of the vehicle submitted · {file} |  | received |
+| Transfer confirmation needs correction · {file} |  | correction |
+| Vehicle registration documents submitted · {file} |  | received |
 | Vehicle type approval needs correction · {file} |  | correction, update |
 | Veterinary certificate needs correction · {file} |  | correction, update |
 | Veterinary certificate submitted · {file} |  | received |
@@ -762,7 +788,7 @@ for the file's particulars.
 | Sea waybill: an amended copy is asked · {file} |  | correction |
 | The goods changed: revise the draft eBL · {file} |  | bill_of_lading |
 
-## To the supplier (166)
+## To the supplier (167)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -848,6 +874,7 @@ for the file's particulars.
 | Also asked under the letter of credit: Certificate of origin · {file} |  | documents_asked |
 | Also needed: Certificate of origin · {file} |  | documents_asked |
 | Also needed: Certificate of origin, form A · {file} |  | documents_asked |
+| Also needed: Certificate of origin, form EAV · {file} |  | documents_asked |
 | Also needed: Health certificate · {file} |  | documents_asked |
 | Also needed: Inspection certificate · {file} |  | documents_asked |
 | Also needed: invoice {n} · {file} |  | notice only |

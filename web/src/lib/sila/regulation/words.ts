@@ -43,6 +43,8 @@ export function triggerText(t: Trigger): Bi {
   if ("from" in t) return fragment(msg("regulation.triggerText.2", { from: { date: t.from } }));
   if ("mode" in t) return b(`by ${listIn(t.mode.map((m) => MODE[m].en), "en", { or: true })}`, `транспорт: ${listIn(t.mode.map((m) => MODE[m].ru ?? MODE[m].en), "ru", { or: true })}`);
   if ("firstImport" in t) return b("the product's first import", "первый ввоз продукции");
+  if ("cites" in t) return t.cites === 1 ? b("goods of a species in CITES Appendix I, by the name on the invoice", "товары видов приложения I СИТЕС по названию в инвойсе") : b("goods of a species CITES lists, by their code or by the Latin name on the invoice", "товары видов, включенных в СИТЕС, по коду или по латинскому названию в инвойсе");
+  if ("radio" in t) return b("goods whose invoice says they carry a built-in radio transmitter", "товары, для которых в инвойсе указан встроенный радиопередатчик");
   if ("branded" in t) return b("goods whose invoice names their trademark", "товары, для которых в инвойсе указан товарный знак");
   if ("purpose" in t) return b("goods the importer says are imported for a purpose Decision No. 130, point 6, names", "товары, которые импортер ввозит для цели, названной в пункте 6 Решения Совета ЕЭК № 130");
   if ("not" in t) return fragment(msg("regulation.triggerText.3", { not: { text: triggerText(t.not) } }));

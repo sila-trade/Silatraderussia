@@ -89,6 +89,12 @@ export const TEMPLATES = {
   passwordChanged: (_d: Record<string, never>, lang: Lang) => render(lang, b("Your password was changed", "Ваш пароль изменен"),
     [b("The password for your Sila account was just changed, and every other session was signed out.", "Пароль вашей учетной записи Sila только что изменен, все остальные сеансы завершены.")], null,
     b("If this wasn't you, reset your password now and contact Sila.", "Если это были не вы, сбросьте пароль сейчас и свяжитесь с Sila.")),
+  // a closed file's records are destroyed after their period; the importer may download what it needs first (A6-08, В-38)
+  retention: (d: { file: string; closed: string; on: string; url: string }, lang: Lang) => render(lang, b(`File ${d.file}: Sila deletes its records on ${d.on}`, `Досье ${d.file}: Sila удалит его записи ${d.on}`),
+    [b(`The file ${d.file} closed on ${d.closed}. Sila keeps a closed file's records for five years, then deletes the file, its documents and their stored files. Names and contacts in the log of commands and in the evidence ledger's records are made anonymous; the fingerprints and numbers stay.`,
+      `Досье ${d.file} закрыто ${d.closed}. Sila хранит записи закрытого досье пять лет, затем удаляет досье, его документы и сохраненные файлы. Имена и контакты в журнале команд и в записях реестра доказательств обезличиваются; отпечатки и номера остаются.`),
+      b("Download the documents you need before then: the law asks a company to keep its own records for five years (Tax Code art. 23, Federal Law 402-FZ art. 29).", "Скачайте нужные документы до этой даты: закон обязывает саму компанию хранить свои записи пять лет (НК РФ ст. 23, 402-ФЗ ст. 29).")],
+    { url: d.url, label: b("Open the file", "Открыть досье") }),
   mfaChanged: (d: { on: boolean }, lang: Lang) => render(lang, d.on ? b("Two-step sign-in is on", "Двухэтапный вход включен") : b("Two-step sign-in is off", "Двухэтапный вход выключен"),
     [d.on ? b("Signing in now also asks for a code from your authenticator app.", "Теперь при входе также запрашивается код из приложения-аутентификатора.") : b("Signing in no longer asks for a code.", "Код при входе больше не запрашивается.")], null,
     b("If this wasn't you, reset your password now and contact Sila.", "Если это были не вы, сбросьте пароль сейчас и свяжитесь с Sila.")),
@@ -175,7 +181,9 @@ export function workflowMail(d: { kind: MailKind; subject: Bi; body?: Bi; lines?
     [l === "ru" ? "Товары" : "Goods", at(d.file.goods, l)],
     ...(d.file.arrives && !arrivalSaid ? [[l === "ru" ? (d.file.arrived ? "Прибыло" : "Прибытие") : d.file.arrived ? "Arrived" : "Arrives", `${at(d.file.arrives, l)}${d.file.at ? ` · ${at(d.file.at, l)}` : ""}`] as [string, string]] : []),
   ] : [];
-  const text = order.map((l) => [at(hello, l), "", at(head, l), ...(said ? [at(said, l)] : []), ...facts(l).map(([k, v]) => `${k}: ${v}`), ...lines.map((x) => `- ${at(x, l)}`),
+  // (a link's e-mail opens on the choice of language: the link opens the same request in it and remembers it for the address, В-34)
+  const choose = d.link && d.url.includes("?t=") ? [{ lang: "en" as Lang, label: "Read in English", url: `${d.url}&lang=en` }, { lang: "ru" as Lang, label: "Читать по-русски", url: `${d.url}&lang=ru` }] : [];
+  const text = (choose.length ? `${choose.map((c) => `${c.label}: ${c.url}`).join(" · ")}\n\n` : "") + order.map((l) => [at(hello, l), "", at(head, l), ...(said ? [at(said, l)] : []), ...facts(l).map(([k, v]) => `${k}: ${v}`), ...lines.map((x) => `- ${at(x, l)}`),
     ...(ask ? ["", at(ask, l)] : []), "", `${at(t.cta, l)}: ${d.url}`, "", at(foot, l)].join("\n")).join("\n\n— — —\n\n");
   const block = (l: Lang) => `<div dir="ltr" style="font-family:Inter,Arial,sans-serif;font-size:15px;line-height:1.55;color:#0b1b33;margin:0 0 28px;text-align:left">
 <p style="margin:0 0 10px;color:#5b6b82">${esc(at(hello, l))}</p>
@@ -188,6 +196,7 @@ ${ask ? `<p style="margin:12px 0 0">${esc(at(ask, l))}</p>` : ""}
 ${foot ? `<p style="margin:16px 0 0;color:#5b6b82;font-size:13px">${esc(at(foot, l))}</p>` : ""}</div>`;
   const html = `<!doctype html><html><body style="background:#f4f8fc;padding:24px"><div style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #dbe5f0;border-radius:14px;padding:28px">
 <p style="font-family:Inter,Arial,sans-serif;font-weight:600;font-size:18px;color:#0b1b33;margin:0 0 20px">Sila</p>
+${choose.length ? `<p style="font-family:Inter,Arial,sans-serif;font-size:13px;margin:0 0 20px">${choose.map((c) => `<a href="${esc(c.url)}" style="color:#0f5fd7">${esc(c.label)}</a>`).join(" · ")}</p>` : ""}
 ${order.map(block).join('<hr style="border:none;border-top:1px solid #dbe5f0;margin:0 0 24px">')}
 </div></body></html>`;
   // (about a shipment, its conversation names it: the news is the e-mail's first line under the greeting)

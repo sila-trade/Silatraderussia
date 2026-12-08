@@ -197,7 +197,7 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
     when: b("Before the goods ship.", "До отгрузки товаров."),
   },
   CITES: {
-    what: b("The exporting country's permit under the Convention on International Trade in Endangered Species (CITES); Rosprirodnadzor issues the import permit for the species.", "Разрешение страны-экспортера по Конвенции о международной торговле видами дикой фауны и флоры (СИТЕС); разрешение на ввоз вида выдает Росприроднадзор."),
+    what: b("The exporting country's permit under the Convention on International Trade in Endangered Species (CITES), or its re-export certificate. For a species of Appendix I the import permit of Russia's CITES authority is asked too (Rosprirodnadzor; Rosrybolovstvo for sturgeon).", "Разрешение страны-экспортера по Конвенции о международной торговле видами дикой фауны и флоры (СИТЕС) или ее сертификат на реэкспорт. Для вида приложения I запрашивается также разрешение на импорт административного органа СИТЕС России (Росприроднадзор; для осетровых — Росрыболовство)."),
     who: b("The CITES authority of the exporting country, through the exporter.", "Административный орган СИТЕС страны-экспортера, через экспортера."),
     you: b("You obtain it from your country's CITES authority.", "Вы получаете его в административном органе СИТЕС вашей страны."),
     when: b("Before the goods ship.", "До отгрузки товаров."),

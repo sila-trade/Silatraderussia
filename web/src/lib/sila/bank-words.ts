@@ -3,7 +3,7 @@ import { fileTitle } from "./titles";
 import { type Bi, inLangOf, lowerFirst, owns, upperFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
 import { fmtDate, fmtMoney, homeDay } from "../format";
 import { clock } from "./env";
-import { actName, actTo, adviceLine, adviceTotal, callsOnFile, chargesOnImporter, creditNames, creditOf, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, importerAsk, type ImporterAsk, instructionWhat, maturityOf, nextActs, payByOf, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, shortAsked, shortDue, shortIn, shortList, shortOwed, tenorText, type TermRow, titleBankStep, titleNextNow, unpaidAdvice, unpaidInstruction, unpaidInstructionKind } from "./bank";
+import { actName, actTo, honouredWords, honourOf, adviceLine, adviceTotal, callsOnFile, chargesOnImporter, creditNames, creditOf, dueFrom, eblWithPresentation, eucp, financedBy, goodsInstructionWhat, importerAsk, type ImporterAsk, instructionWhat, maturityOf, nextActs, payByOf, presentationDue, presentBy, proformaPending, protestOnReturn, refIn, requestName, shortAsked, shortDue, shortIn, shortList, shortOwed, tenorText, type TermRow, titleBankStep, titleNextNow, unpaidAdvice, unpaidInstruction, unpaidInstructionKind } from "./bank";
 import { billAmendingDoc, billIssuer, eblActive, eblHolderOf, eblOf, eblOnFile, eblStage, guaranteeBank, guaranteeGivenBack, guaranteeLine, guaranteeOf, guaranteeStage, holdsActiveEbl, surrenderAsk } from "./bills";
 import { docAs, docOn, billOfTitle, CARRIAGE_TYPES, itemsNamed } from "./catalog";
 import { agentOf, isOpen, orderBill, transportDoc } from "./engine";
@@ -15,7 +15,6 @@ import { byHand, partyNamed, surrenderee } from "./parties";
 import type { BankAct, BankActKind, BankSet, ChecklistItem, Doc, DocType, Shipment, State } from "./types";
 import { throughBanks } from "./types";
 import { PERIODS, periodText } from "./periods";
-import { permitsFirst } from "./process";
 import { bankRole, bankSpace, currentDocs, released } from "./view";
 import { awaitsConfirm, docIn, keptByImporter, requestUntil, sentBack } from "./rows";
 import { actsOf, adviceOf, amendmentOf, autoPresented, bankDeclined, bankHoldOf, bankSettledAt, collectingAnswer, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionOf, lastAct, maturityAnswer, presentedOn, receivedOf, replacementOf, setOriginalsSent, shortSent, waiverOf, waives } from "./money";
@@ -100,7 +99,7 @@ export function setStandingWords(st: Pick<State, "orgs" | "docs">, s: Shipment, 
   const orig = originalsWords(st, s, set, set.to === org, waitSaid);
   if (!last) { const w = set.to === org ? toBankYou(s) : toBank(s, bank); return renderBi(msg("bank.setStandingWords.2", { w: { text: w }, presentedAt: { date: presentedOn(set) }, orig: { text: orig } })); }
   const reader = org === s.importer ? "importer" as const : org === s.exporter ? "seller" as const : undefined;
-  const act = actTo(actName(s, last.kind, actsOf(set)), reader);
+  const act = actTo(actName(s, last.kind, actsOf(set), undefined, honourOf(st, s, set)), reader);
   return both((l) => `${set.to === org ? "" : `${inLangOf(bank, l)}: `}${inLangOf(act, l)}${last.ref ? ` · ${last.ref}` : ""}`);
 }
 
@@ -153,7 +152,7 @@ export function setAtBankWords(st: Readable, s: Shipment, set: BankSet, org: str
         : financedBy(s) === "trust_receipt" ? b("Presented to you for payment from the import loan", "Представлено вам для оплаты за счет импортного кредита") : b("Presented to you for payment", "Представлено вам для оплаты")
       // (and the party an act names reads itself as "you": "documents released to you", "returned to you", as its
       // e-mail says it; the importer's page read "released to the importer", audit of 15 November)
-      : actTo(actName(s, x.kind, all.slice(0, i + 1)), org === s.importer ? "importer" : org === set.org ? "seller" : undefined)),
+      : actTo(actName(s, x.kind, all.slice(0, i + 1), undefined, honourOf(st, s, set)), org === s.importer ? "importer" : org === set.org ? "seller" : undefined)),
     // (the applicant's own answer, read by it, is its own: "You waived", the full walks of 10 November; a past act among
     // the set's record, as the step says it: "… waived the discrepancies", by-hand review of 30 November)
     waiver: waiverOf(set) ? (org === s.importer
@@ -213,7 +212,7 @@ export function collectionStepsWords(st: Readable & Partial<Pick<State, "bankSet
   const viaEbl = eblActive(st, s);
   const note = ins?.note ? `. ${ins.note}` : "";
   // (under the step its heading names the seller in: "The seller's instruction", never its name again)
-  const instructed = ins && set ? renderBi(msg("bank.collectionStepsWords.1", { at: { date: ins.at }, ins: { text: instructionWhat(st, s, set, ins) }, note: { code: `${note}` } })) : undefined;
+  const instructed = ins && set ? renderBi(msg("bank.collectionStepsWords.1", { at: { date: ins.at }, ins: { text: ((w) => b(upperFirst(w.en), w.ru && upperFirst(w.ru)))(instructionWhat(st, s, set, ins)) }, note: { code: `${note}` } })) : undefined;
   // financed by the bank: the importer's drawdown request, in place of the payment
   const fin = financedBy(s);
   const due = maturityAnswer(set);
@@ -570,7 +569,7 @@ export function presentSetWords(st: Pick<State, "orgs" | "docs">, s: Shipment, s
 export function recordActWords(st: Pick<State, "orgs" | "docs">, s: Shipment, set: BankSet, pick: BankActKind) {
   const ins = unpaidInstruction(set), seller = short(st, s.exporter);
   // (a collection's documents returned where the seller called for the draft to be protested: the bank signs to both)
-  const name = actName(s, pick, actsOf(set), pick === "returned" && protestOnReturn(s, set));
+  const name = actName(s, pick, actsOf(set), pick === "returned" && protestOnReturn(s, set), honourOf(st, s, set));
   return {
     name,
     instruction: ins && (pick === "delivered" || (pick === "presented" && unpaidInstructionKind(set) === "amend")) ? both((l) => `${l === "en" ? `${owns(seller.en)} instruction` : `Инструкция продавца (${ruOf(seller)})`}: ${instructionWhat(st, s, set, ins)[l] ?? instructionWhat(st, s, set, ins).en}.`) : undefined,
@@ -618,6 +617,8 @@ export function creditChanges(was: Doc, now: Doc): { label: Bi; was: Bi; now: Bi
     [b("Partial shipments", "Частичные отгрузки"), (x) => (x.partials === "allowed" ? b("Allowed", "Разрешены") : x.partials === "not allowed" ? b("Not allowed", "Не разрешены") : none), (x) => x.partials ?? ""],
     [b("Transshipment", "Перегрузка"), (x) => (x.transship === "allowed" ? b("Allowed", "Разрешена") : x.transship === "not allowed" ? b("Not allowed", "Не разрешена") : none), (x) => x.transship ?? ""],
     [b("Available with", "Исполняется в"), (x) => (x.availableWith ? same(x.availableWith) : none), (x) => x.availableWith ?? ""],
+    [b("Honoured (field 41a)", "Исполнение (поле 41a)"), (x) => (x.availableBy ? honouredWords(x.availableBy, x.tenorDays !== undefined && x.tenorFrom ? { days: x.tenorDays, from: x.tenorFrom } : undefined, x.transferable) : none),
+      (x) => [x.availableBy, x.tenorDays, x.tenorFrom, x.transferable].join("|")],
     // (the documents called for are a set: the same ones in another order change nothing)
     [b("Documents called for", "Требуемые документы"), calls, (x) => [...(x.calls ?? [])].sort().join()],
     [b("Insurance cover", "Страховое покрытие"), (x) => (x.cover ? same(`${x.cover}%`) : none), (x) => String(x.cover ?? "")],
@@ -820,35 +821,28 @@ export function importerBankRow(st: Pick<State, "orgs" | "docs" | "requests">, s
   };
 }
 
-const permitsNamed = (s: Shipment, xs: ChecklistItem[], l: "en" | "ru") => listIn(xs.map((i) => (l === "en" ? `the ${lowerFirst(docOn(s, i.type).en)}` : lowerFirstRu(ruOf(docOn(s, i.type))))), l, { and: false });
 /**
  * What goes to the importer's bank with its request for the credit (actions.ts shareWithBank: the sale's proforma
- * invoice or contract, the permits the goods need before they ship), and
+ * invoice or contract), and
  * that the bank asks here for anything else. One sentence, read by the step leading the file before the bank is named
  * (plan.ts) and by naming the bank (nameBankWords): the step said apart that the bank "uploads the credit through its own
  * link", which a bank working on Sila doesn't (manual run E5, F30).
  */
 export function creditRequestGoes(s: Shipment): Bi {
   const sale = s.checklist.find((i) => (i.type === "PROFORMA" || i.type === "CONTRACT") && docIn(i));
-  const permitsIn = permitsFirst(s).filter((i) => !isOpen(i));
   // (nothing in yet to go with it: the request alone)
-  if (!sale && !permitsIn.length) return fragment(msg("bank.creditRequestAlone"));
-  const sent = (lang: "en" | "ru") => [...(sale ? [lang === "en" ? `the ${lowerFirst(docOn(s, sale.type).en)}` : `«${lowerFirstRu(ruOf(docOn(s, sale.type)))}»`] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, lang)] : [])];
-  return fragment(msg("bank.creditRequestGoes", { what: { text: b(listIn(sent("en"), "en", { and: false }).replace(/, ([^,]*)$/, " and $1"), listIn(sent("ru"), "ru")) }, one: { key: sale && !permitsIn.length ? "yes" : "no" } }));
+  if (!sale) return fragment(msg("bank.creditRequestAlone"));
+  return fragment(msg("bank.creditRequestGoes", { what: { text: b(`the ${lowerFirst(docOn(s, sale.type).en)}`, `«${lowerFirstRu(ruOf(docOn(s, sale.type)))}»`) }, one: { key: "yes" } }));
 }
 
-/** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request, and a
- * permit the goods need that isn't in yet. */
-export function nameBankWords(s: Shipment) {
-  const credit = s.checklist.find((i) => i.type === "LC" && i.owner === s.importer && isOpen(i));
-  // the permits the goods need before they ship go with the request; one not in yet is said here (the bank decides)
-  const permitsOut = credit ? permitsFirst(s).filter(isOpen) : [];
+/** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request. */
+// (`permitsOut` is gone, A2-02: the bank's words never tell the importer to wait for a permit)
+export function nameBankWords(s: Shipment): { body: Bi; permitsOut?: Bi } {
   const goes = creditRequestGoes(s);
   return {
     body: s.payment === "lc" ? b(`The bank that issues your letter of credit. ${goes.en}`, `Банк, который открывает ваш аккредитив. ${ruOf(goes)}`)
       : s.collection === "da" ? b("The bank that collects for the supplier: it holds the documents and hands them to you when you accept the draft, recording each step here with its reference.", "Банк, который ведет инкассо по поручению поставщика: хранит документы и выдает их вам против акцепта тратты, фиксируя здесь каждый шаг под своим номером.")
       : b("The bank that collects for the supplier: it holds the documents and hands them to you when you pay, recording each step here with its reference.", "Банк, который ведет инкассо по поручению поставщика: хранит документы и выдает их вам против платежа, фиксируя здесь каждый шаг под своим номером."),
-    permitsOut: permitsOut.length ? b(`${upperFirst(permitsNamed(s, permitsOut, "en"))} isn't in yet. The bank checks the goods may be imported before it opens the credit: get it first.`, `${upperFirst(permitsNamed(s, permitsOut, "ru"))}: еще не получено. Перед открытием аккредитива банк проверяет, допускается ли ввоз товаров, поэтому сначала получите этот документ.`) : undefined,
   };
 }
 

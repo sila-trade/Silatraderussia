@@ -1,7 +1,10 @@
 import { type Bi, listBi, ruOf } from "../i18n";
 import type { Entered } from "./actions";
-import { carriedOn, docFields, formKey, laidOver, postIn } from "./doc-fields";
+import { carriedOn, docFields, formKey, HELD, HELD_LINE, laidOver, postIn, type HeldField, type HeldLineField } from "./doc-fields";
+import { samePlace } from "./engine";
+import { incotermOf } from "./incoterms";
 import { printedParty } from "./parties";
+import { latinLookalike } from "./engine";
 import { fragment, msg, renderBi } from "./msg";
 import type { PageBlock } from "./page";
 import { rowDoc } from "./rows";
@@ -92,7 +95,7 @@ export function withReading(start: Entered, r: ReadForForm, parties: FormParty[]
 }
 
 /** The fields Sila's checks compare across a file's documents, as its reader read them sure off a document's file. */
-export type FileReads = { consigneeName?: string; number?: string; packages?: number; grossKg?: number; plate?: string; container?: string };
+export type FileReads = { [K in HeldField]?: (typeof HELD)[K] extends "amount" ? number : string } & { lines?: { [K in HeldLineField]?: (typeof HELD_LINE)[K] extends "amount" ? number : string }[] };
 
 /**
  * What a document's file reads, sure, otherwise than its sender stated, of the fields the checks compare across the file
@@ -103,21 +106,50 @@ export type FileReads = { consigneeName?: string; number?: string; packages?: nu
 export function readOtherwise(st: Pick<State, "orgs">, d: Doc, reads: FileReads): NonNullable<Doc["fileReads"]> {
   const out: NonNullable<Doc["fileReads"]> = [];
   // (a plate's Cyrillic letters are the Latin ones they look like: А123ВС is A123BC)
-  const plain = (v: unknown) => String(v ?? "").toUpperCase().replace(/[АВЕКМНОРСТУХ]/g, (c) => "ABEKMHOPCTYX"["АВЕКМНОРСТУХ".indexOf(c)]).replace(/[^\p{L}\d]/gu, "");
-  for (const k of ["number", "plate", "container"] as const) if (reads[k] && d[k] && plain(reads[k]) !== plain(d[k])) out.push({ field: k, read: reads[k]! });
-  for (const k of ["packages", "grossKg"] as const) if (reads[k] !== undefined && d[k] && Math.abs(reads[k]! - d[k]!) >= 0.005) out.push({ field: k, read: String(reads[k]) });
+  const plain = (v: unknown) => latinLookalike(String(v ?? "")).replace(/[^\p{L}\d]/gu, "");
+  const amount = (a: unknown, b: unknown) => Math.abs(Number(a) - Number(b)) >= 0.005;
+  const held = d as unknown as Record<string, unknown>;
+  for (const [k, how] of Object.entries(HELD) as [HeldField, (typeof HELD)[HeldField]][]) {
+    const read = reads[k], said = held[k];
+    if (read === undefined || read === "" || !said || how === "party") continue;
+    // (a day by its date: the document's day is kept as its day at nine in the morning)
+    const apart = how === "ref" ? plain(read) !== plain(said) : how === "amount" ? amount(read, said)
+      : how === "incoterm" ? differsIncoterm(String(read), String(said)) : how === "day" ? String(read).slice(0, 10) !== String(said).slice(0, 10)
+      : String(read).toUpperCase() !== String(said).toUpperCase();
+    if (apart) out.push({ field: k, read: String(read) });
+  }
+  // (a goods line by its place in the list, its code by its digits)
+  (reads.lines ?? []).forEach((r, i) => {
+    const l = d.lines?.[i];
+    if (l) for (const [k, how] of Object.entries(HELD_LINE) as [HeldLineField, (typeof HELD_LINE)[HeldLineField]][]) {
+      if (r[k] !== undefined && l[k] && (how === "amount" ? amount(r[k], l[k]) : String(r[k]).replace(/\D/g, "") !== String(l[k]).replace(/\D/g, ""))) out.push({ field: `lines.${i}.${k}`, read: String(r[k]) });
+    }
+  });
   // (a bill "to order" names no consignee to hold against the form's: withReading puts the shipper there)
   if (reads.consigneeName && d.consignee && !toOrder(reads.consigneeName) && printedParty(Object.values(st.orgs), reads.consigneeName)?.id !== d.consignee) out.push({ field: "consigneeName", read: reads.consigneeName });
   return out;
 }
 
-/** the fields of a document Sila's reader holds against what its sender stated (readOtherwise) */
-const READ_FIELD: Record<NonNullable<Doc["fileReads"]>[number]["field"], Bi> = {
-  consigneeName: { en: "the consignee", ru: "получатель" }, number: { en: "the number", ru: "номер" }, packages: { en: "the packages", ru: "количество мест" },
-  grossKg: { en: "the gross weight, kg", ru: "вес брутто, кг" }, plate: { en: "the vehicle", ru: "номер транспортного средства" }, container: { en: "the container", ru: "контейнер" },
+/** Two statements of the terms of delivery that differ: the rule, or (where both name one) the place; "CFR Saint Petersburg" and "CFR Novorossiysk". */
+const differsIncoterm = (read: string, said: string) => {
+  const r = incotermOf(read), s = incotermOf(said);
+  return r.rule !== s.rule || (!!r.place && !!s.place && !samePlace(r.place, s.place));
+};
+/** the fields of a document Sila's reader holds against what its sender stated (readOtherwise), in words */
+const READ_FIELD: Record<HeldField, Bi> = {
+  consigneeName: fragment(msg("formReading.field.consigneeName")), number: fragment(msg("formReading.field.number")), packages: fragment(msg("formReading.field.packages")),
+  grossKg: fragment(msg("formReading.field.grossKg")), netKg: fragment(msg("formReading.field.netKg")), plate: fragment(msg("formReading.field.plate")),
+  container: fragment(msg("formReading.field.container")), date: fragment(msg("formReading.field.date")), currency: fragment(msg("formReading.field.currency")),
+  total: fragment(msg("formReading.field.total")), incoterm: fragment(msg("formReading.field.incoterm")),
+};
+const field = (f: NonNullable<Doc["fileReads"]>[number]["field"]): Bi => {
+  const line = /^lines\.(\d+)\.(\w+)$/.exec(f);
+  if (!line) return READ_FIELD[f as HeldField];
+  const n = { n: { code: String(Number(line[1]) + 1) } };
+  return fragment(line[2] === "hs" ? msg("formReading.line.hs", n) : line[2] === "qty" ? msg("formReading.line.qty", n) : line[2] === "value" ? msg("formReading.line.value", n) : msg("formReading.line.netKg", n));
 };
 /** what a document's file reads otherwise than its sender stated, field by field: "the consignee X, the packages 31" */
-export const readOtherwiseWords = (d: Doc): Bi => listBi((d.fileReads ?? []).map((x) => fragment(msg("act.sendDocs.2", { n: { text: READ_FIELD[x.field] }, no: { code: x.read } }))));
+export const readOtherwiseWords = (d: Doc): Bi => listBi((d.fileReads ?? []).map((x) => fragment(msg("act.sendDocs.2", { n: { text: field(x.field) }, no: { code: x.read } }))));
 
 /** The documents on a file whose files read otherwise than their senders stated, for the broker's page (own-page.ts):
  * what customs sees as a signal (signals.ts), the broker sees on the file's documents. */

@@ -29,7 +29,9 @@ const CORE = "web/src/lib/sila";
 const files = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? files(path.join(d, e.name)) : /\.tsx?$/.test(e.name) ? [path.join(d, e.name)] : []);
 /** a text written out with its English and its Russian, as a `tx(` or a `b(` call */
 const TEXT = /\b(?:tx|b)\(\s*(?:"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`)\s*,/g;
-const texts = (src) => [...src.matchAll(TEXT)].map((m) => m[1] ?? m[2]);
+// (and a text a screen picks by hand, `lang === "ru" ? "…" : "…"`: A7-03, the shell, the menu, sign-in)
+const HAND = /\blang === "ru" \? *(?:"((?:[^"\\]|\\.)*)"|`((?:[^`\\]|\\.)*)`)/g;
+const texts = (src) => [...src.matchAll(TEXT), ...src.matchAll(HAND)].map((m) => m[1] ?? m[2]);
 // (a post's own name, "Sheremetyevo Airport", is a name, not a mode word: customs at it is named after it)
 const PLACE = /\b(arrival port|port of (loading|discharge)|the port\b|at the port\b|vessel|sailing|flight|(?<!International )airport|border post)\b/i;
 

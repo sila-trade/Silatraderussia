@@ -2,16 +2,16 @@ import { countOf, msg, renderBi, fragment, counted } from "./msg";
 import { spellOut, spelled } from "./spell";
 import { fmtDate, homeDay, homeDays } from "../format";
 import { agenciesAct, agenciesOn, clock } from "./env";
-import { type Bi, lowerFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
+import { type Bi, lowerFirst, ruOf, lowerFirstRu } from "../i18n";
 import { docOf, hasArrived, isFoodLine, isOpen, landIn, measuresOn, RELEASED_BY, shipped } from "./engine";
 import { PERIODS } from "./periods";
-import { DESK, type Desk, type DeskCheck, GERMPLASM, type Step, VET_POSTS } from "./desk";
+import { DESK, type Desk, type DeskCheck, GERMPLASM, type Step } from "./desk";
 export { PLAN_RULES } from "./desk";
-import { DOC, onList, POSTS, VEHICLES } from "./catalog";
+import { DOC, onList, POSTS, VEHICLES, VET_POSTS } from "./catalog";
 import { LIVE_ANIMALS } from "./regulation/lists";
 import { agencyOwn } from "./gov";
 import { docsOf } from "./regulation";
-import { authoritiesOf, authority, authorityOf, type BodyId, bodyName, bodyOf, type Cite, citeText } from "./law";
+import { authoritiesOf, authority, authorityOf, type BodyId, bodyName, bodyOf, bodyShort, type Cite, citeText } from "./law";
 import { dotted, lineOf } from "./tariff";
 import { finalOutcome, type AgencyPath, type AgencySide, type ChecklistItem, type DocType, type Line, type Measure, type Org, type Outcome, type Shipment, type State } from "./types";
 
@@ -346,10 +346,11 @@ const CHECKS: Record<DeskCheck["kind"], (st: State, s: Shipment, o: Org, c: Desk
   // live animals come in only at a post with a veterinary quarantine (the file's post: not a document to correct)
   entry: (st, s, o, c) => {
     const live = agencyLines(st, s, o).filter((l) => onList(LIVE_ANIMALS, l.hs));
-    if (!live.length) return [];
-    const post = POSTS[s.post]?.name ?? b(s.post);
-    return [check(c, VET_POSTS.includes(s.post) ? { state: "pass", detail: spelled(renderBi(msg("agencyRules.CHECKS.1", { post: { text: post } }))) }
-      : { state: "fail", fixed: false, detail: b(`${post.en} has no veterinary quarantine: live animals enter only at ${listIn(VET_POSTS.map((p) => POSTS[p].name.en), "en")}`, `На посту ${ruOf(post)} нет ветеринарного карантина: живые животные ввозятся только через ${listIn(VET_POSTS.map((p) => ruOf(POSTS[p].name)), "ru")}`) })];
+    // (goods of the Union come to no post)
+    if (!live.length || !s.post) return [];
+    const post = POSTS[s.post]?.name ?? b(s.post), by = POSTS[s.post]?.sanitary;
+    return [check(c, by ? { state: "pass", detail: spelled(renderBi(msg("agencyRules.CHECKS.1", { post: { text: post }, who: { text: bodyShort(by === "fts" ? "ru-fts" : "ru-rsn") } }))) }
+      : { state: "fail", fixed: false, detail: renderBi(msg("engine.entry.noQuarantine", { post: { text: post }, posts: { list: VET_POSTS.map((p) => ({ text: POSTS[p].name })) } })) })];
   },
 };
 

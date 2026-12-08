@@ -59,6 +59,12 @@ export function closedOn(day: string): boolean {
   if (year?.on.includes(day)) return false;
   return !!year?.off.includes(day) || HOME.weekend.includes(new Date(`${day}T00:00:00Z`).getUTCDay());
 }
+/** A term's last day (YYYY-MM-DD) carried to the next working day where it is a day off (ТК ЕАЭС ст. 4 п. 6). */
+export function nextWorkingDay(day: string): string {
+  const t = new Date(`${day}T00:00:00Z`);
+  while (closedOn(t.toISOString().slice(0, 10))) t.setUTCDate(t.getUTCDate() + 1);
+  return t.toISOString().slice(0, 10);
+}
 
 /** Sila's own address, for what only its team does: a bank's account, a suspended company. */
 export const CONTACT = "team@sila.example";

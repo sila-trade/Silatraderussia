@@ -37,7 +37,6 @@ export const WENT_AHEAD = {
   "credit:asks": { name: sent, audience: "applicant" },
   "bl:issue": { name: (w) => msg("wentAhead.issued", { type: { docType: w.type ?? "EBL" } }) },
   "bank:lc": { name: () => msg("wentAhead.creditAsked", { type: { docType: "LC" } }), audience: "applicant" },
-  "bank:permit": { name: () => msg("wentAhead.creditAsked", { type: { docType: "LC" } }), audience: "applicant" },
   "bank:present": { name: () => msg("wentAhead.presented"), audience: "banks" },
   "bank:received": { name: () => msg("wentAhead.received"), audience: "banks" },
   "bank:late": { name: () => msg("wentAhead.lateRefusal"), audience: "banks" },

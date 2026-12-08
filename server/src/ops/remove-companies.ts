@@ -132,7 +132,7 @@ export async function removeCompanies(pool: Pool, config: Config, o: { orgs: str
       await del("chain_files", "shipment in (select id from gone_files)");
       await del("chain_keys", "org in (select id from gone_orgs) or person = any($1)", [ids.people ?? []]);
       await del("chain_companies", "org in (select id from gone_orgs)");
-      for (const t of ["diligence_runs", "registry_watch", "screened", "sanction_hits"]) await del(t, "org in (select id from gone_orgs)");
+      for (const t of ["diligence_runs", "screened", "sanction_hits"]) await del(t, "org in (select id from gone_orgs)");
       if (o.preview) throw new Preview(r);
       return r;
     });

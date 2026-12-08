@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { againstTerms, creditOf, examineBy, nextActs, presentBy, presentation, dueFrom, shortAdviceOk } from "@core/bank";
+import { againstTerms, creditOf, examineBy, lastToPresent, nextActs, presentBy, presentation, dueFrom, shortAdviceOk } from "@core/bank";
 import { collectionStepList } from "@core/bank-card";
 import { bankSetPage } from "@core/set-page";
 import { blDraft, runChecks } from "@core/engine";
@@ -480,5 +480,37 @@ describe("the seller's collection instruction step, against acceptance (Y7, 8 No
     expect(String(p.title)).toMatch(/your collection instruction$/);
     expect(String(p.body)).toMatch(/who bears the charges, the draft's tenor, whether it is protested, and what the bank does if .* doesn't accept\.$/);
     expect(String(p.body)).not.toMatch(/, and the draft's tenor/);
+  });
+});
+
+describe("the last day to present under the credit (UCP 600 Art. 29 a, c)", () => {
+  const docOf = (t: string) => st.docs[itemOf(t).doc!];
+  const setUp = (availableWith?: string) => { const k = credit(); k.validUntil = "2027-01-03"; k.availableWith = availableWith; k.presentationDays = 120; };
+  it("a last day the bank is closed moves to its next banking day, whatever field 41a names", () => {
+    for (const w of [undefined, "Any bank", "PJSC Severny Bank, Moscow"]) { setUp(w); expect(lastToPresent(st, file()).expiry?.slice(0, 10)).toBe("2027-01-11"); }
+  });
+  it("sent through the seller's bank abroad it stays, as that bank's week isn't Sila's to know", () => {
+    setUp(undefined);
+    expect(lastToPresent(st, file(), "Bank of Siam").last?.slice(0, 10)).toBe("2027-01-03");
+  });
+  it("counts the period from shipment to the same day: 21 days from 13 December 2026 end 11 January 2027", () => {
+    setUp(undefined); credit().validUntil = "2027-03-31"; credit().presentationDays = 21;
+    const bl = docOf("BL"); bl.onBoard = "2026-12-13"; bl.date = "2026-12-13";
+    expect(lastToPresent(st, file()).period?.slice(0, 10)).toBe("2027-01-11");
+    expect(lastToPresent(st, file()).last?.slice(0, 10)).toBe("2027-01-11");
+  });
+  it("the period runs from the transport document the set holds, not the file's current one", () => {
+    setUp(undefined); credit().validUntil = "2027-03-31"; credit().presentationDays = 21;
+    const bl = docOf("BL"); bl.onBoard = "2026-11-01"; bl.date = "2026-11-01";
+    st.docs["D-OLD-BL"] = { ...bl, id: "D-OLD-BL", onBoard: "2026-12-13", date: "2026-12-13" };
+    const set = { docs: ["INV", "PL", "COO"].map((t) => docOf(t).id).concat("D-OLD-BL"), at: "2027-01-11T09:00:00.000Z" };
+    const period = againstTerms(st, file(), set).find((r) => /21/.test(r.label.en))!;
+    expect(period.ok).toBe(true);
+  });
+  it("never moves the latest date of shipment (Art. 29 c)", () => {
+    setUp(undefined); credit().latestShipment = "2027-01-03";
+    const bl = docOf("BL"); bl.onBoard = "2027-01-05"; bl.date = "2027-01-05";
+    const set = { docs: ["INV", "PL", "COO", "BL"].map((t) => docOf(t).id), at: "2027-01-11T09:00:00.000Z" };
+    expect(againstTerms(st, file(), set).find((r) => r.label.en === "Shipped in time")!.ok).toBe(false);
   });
 });

@@ -3,6 +3,7 @@ import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { askableDocs, GOV_ASKS } from "@core/customs-card";
 import { askSendWords } from "@core/customs-words";
+import { landInRu } from "@core/countries";
 import { questionMessages } from "@core/rows";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -93,5 +94,13 @@ describe("one document asked, answered in words, then followed up (manual run E3
     COMMANDS.replyQuestion(st, officer(), id, q().id, { en: "And the seller's name on the pallets?" });
     COMMANDS.replyQuestion(st, imp, id, q().id, { en: "Cerámica Azahar." });
     expect(questionMessages(q()).map((m) => m.text.en).slice(-2)).toEqual(["And the seller's name on the pallets?", "Cerámica Azahar."]);
+  });
+});
+
+// a country after «в» in the request for the export declaration (A4-04)
+describe("a country after «в»", () => {
+  it("is put in the prepositional case, or named as «стране …» where its ending won't say", () => {
+    expect(["Индия", "Турция", "Китай", "Германия", "Таиланд", "Египет", "Объединенные Арабские Эмираты", "США", "Корея", "Новая Зеландия"].map(landInRu))
+      .toEqual(["Индии", "Турции", "Китае", "Германии", "Таиланде", "Египте", "Объединенных Арабских Эмиратах", "США", "Корее", "стране «Новая Зеландия»"]);
   });
 });

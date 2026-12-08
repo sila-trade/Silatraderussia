@@ -45,7 +45,7 @@ import { creditCancelWords } from "@core/acts-words";
 import { agencyChecks, agencyFiles, agencyItems, agencyScope, checkSummary, finalFor, forAgency, isRefusal, needsBooking, outcomesOf, suggestPath } from "@core/agency";
 import { applicationComplete, atCustoms, canAnswerPresentation, canDate, canDeclineOrder, canSendAdvice, creditStands, declinableAs } from "@core/policy";
 import * as rules from "@core/policy";
-import { DOC, docAs, docOn, incotermOf, originGroup, papersFor, paymentOf, POSTS, RULES, termsWords, TRANSPORT_ITEMS } from "@core/catalog";
+import { DOC, docAs, docOn, incotermOf, originGroup, papersFor, paymentOf, POSTS, postTakes, RULES, termsWords, TRANSPORT_ITEMS } from "@core/catalog";
 import { AGENCY_BODIES, authority } from "@core/law";
 import { handChecks, highOn } from "@core/review";
 import { isLicensed } from "@core/roles";
@@ -176,7 +176,7 @@ const UNPAID: Pace[] = ["unpaid-held", "unpaid-lapsed", "unpaid-delivered", "unp
  * contact, taxpayer number and a person's own e-mail changed; the supplier's account changed; every file cleared in a
  * sandbox. The importer's choices as the file runs: sent to customs after all, or withdrawn; its documents switched to
  * go automatically, or held for it to send. Sila's monitoring:
- * a possible sanctions match and a news report on the supplier, cleared, or confirmed (the supplier suspended, the sale
+ * a possible sanctions match and a news report on the supplier, cleared, or confirmed (a flag on the supplier, the sale
  * called off); a supplier's application refused once and given again; the bank's people changed by Sila's team. The
  * transport document covering two invoices, the importer adding the second as the file opens. The goods in before the
  * original bills, still with the importer's bank: the importer records the bank's shipping guarantee, the delivery order
@@ -1057,8 +1057,9 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
       const wayFixed = !!s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type) && !!i.doc) || s.bl?.state === "issued" || (s.payment === "lc" && !!creditOf(st, s));
       const modeFixed = s.mode === "sea" && SEA.includes(was);
       if (!wayFixed) {
-        const leaves = s.origin.from ?? s.origin.country, fromHere = (p: (typeof POSTS)[string]) => !p.faces || !Object.values(POSTS).some((x) => x.faces === leaves) || p.faces === leaves;
-        for (const [k, p] of Object.entries(POSTS).filter(([k, p]) => k !== s.post && fromHere(p) && (p.mode === s.mode || (!modeFixed && Object.entries(POSTS).find(([, q]) => q.mode === p.mode && fromHere(q))?.[0] === k))))
+        // (a crossing takes the goods of the neighbour it faces, or of a country whose roads reach it through that neighbour: catalog.ts postTakes)
+        const leaves = s.origin.from ?? s.origin.country, fromHere = (k: string) => postTakes(k, leaves);
+        for (const [k, p] of Object.entries(POSTS).filter(([k, p]) => k !== s.post && fromHere(k) && (p.mode === s.mode || (!modeFixed && Object.entries(POSTS).find(([j, q]) => q.mode === p.mode && fromHere(j))?.[0] === k))))
           add(`"Correct the details": arrives ${k}${p.mode !== s.mode ? ` by ${p.mode}` : ""}`, (c, x) => ACTS.setCarriage(c, x, id, { ...(p.mode !== s.mode ? { mode: p.mode } : {}), post: k }));
       }
       const billFixed = !!s.checklist.find((i) => (i.type === "BL" || i.type === "EBL") && !!i.doc) || s.bl?.state === "issued";
@@ -1224,7 +1225,9 @@ function screenProps(where: string, who: string, words: { screen: string; words:
     // to the other ("Transport document: Bill of lading → Sea waybill")
     const bill = s.mode === "sea" && s.billKind === "swb" ? /\bbills? of lading\b|\bB\/L\b/i.exec(w.words.en.replace(/[^.:;]*\b(?:not|no|nor|instead of|rather than)\b[^.:;]*\bbills? of lading\b[^.:;]*|[^.:;\n]*\bbills? of lading\b[^.:;\n]*→[^.:;\n]*/gi, "")) : null;
     if (bill) problems.push(`${where}: ${at(w)} says "${bill[0]}" on a file under a sea waybill: "${w.words.en.slice(0, 200)}"`);
-    const other = OTHER_MODES_WORDS[s.mode]?.exec(w.words.en);
+    // (a rail file may go by sea first, on a bill of lading of the sea leg or one multimodal bill, QA WL-08: the sentences that
+    // say so (the sea leg, the multimodal bill, by sea first) keep the sea words; the rest of a rail file's texts do not)
+    const other = OTHER_MODES_WORDS[s.mode]?.exec(s.mode === "rail" ? w.words.en.split(/(?<=[.!?])\s+/).filter((x) => !/\b(multimodal|sea leg|sea bill|by sea)\b/i.test(x)).join(" ") : w.words.en);
     if (other) problems.push(`${where}: ${at(w)} says "${other[0]}" on a file by ${s.mode}: "${w.words.en.slice(0, 200)}"`);
     // (a record that names every party by name, the reader too: the eBL's chain of title, as printed with it)
     const selfLine = w.screen === "the eBL's chain of title" ? undefined : opensWithSelf(w.words.en);
@@ -2555,7 +2558,8 @@ function moveOnce(): boolean {
   if (pace === "auto-off" && !turned && started && s.autoRelease) { taking(imp, "sets the file to hold its documents for it to send", () => COMMANDS.setDistribution(st, actor(imp), id, false)); return true; }
   // ---- Sila's monitoring: its daily screening finds a possible match for the supplier on a sanctions list, and its due
   // diligence a news report; Sila's reviewer looks at both: another company of that name (cleared), or the same company
-  // (confirmed: the supplier is suspended, and the importer calls the sale off while no bank is bound to it)
+  // (confirmed: the supplier is flagged, not suspended, and the importer calls the sale off while no bank is bound to it:
+  // its own decision on a flag (B-06), never a step its plan set it)
   const watch = pace === "monitoring-cleared" || pace === "monitoring-confirmed" ? s.exporter : undefined;
   if (watch && st.orgs[watch] && !turned && started && !rules.bankHolds(st, s) && !isDeclared(s)) {
     const o = st.orgs[watch];
@@ -2569,13 +2573,13 @@ function moveOnce(): boolean {
   const alert = watch ? [...(st.orgs[watch]?.kyb?.alerts ?? []), ...(st.orgs[watch]?.alerts ?? [])].find((x) => x.state === "open") : undefined;
   if (watch && turned && alert) {
     const clear = pace === "monitoring-cleared", note = clear ? "Another company of the same name" : "The same company, listed by the Security Council";
-    ofItsOwn("sila", clear ? "Sila's reviewer clears the match and the report: another company of that name" : `Sila's reviewer confirms the match: ${nm(watch)} is suspended`, () => {
+    ofItsOwn("sila", clear ? "Sila's reviewer clears the match and the report: another company of that name" : `Sila's reviewer confirms the match: ${nm(watch)} is flagged`, () => {
       COMMANDS.decideAlert(st, actor("sila"), watch, alert.id, clear, note);
       if (st.orgs[watch]?.dd?.checks.some((c) => c.key === "media" && c.state === "found" && !c.review)) COMMANDS.reviewFinding(st, actor("sila"), watch, "media", !clear, note);
     });
     return true;
   }
-  if (pace === "monitoring-confirmed" && turned && st.orgs[s.exporter]?.suspended && !rules.bankHolds(st, s) && !eblLive(st, s)) { doing(imp, "calls the sale off: the file is cancelled", () => COMMANDS.cancelShipment(st, actor(imp), id, "The supplier is on a sanctions list", paidBack(st, id))); return true; }
+  if (pace === "monitoring-confirmed" && turned && [...(st.orgs[s.exporter]?.kyb?.alerts ?? []), ...(st.orgs[s.exporter]?.alerts ?? [])].some((x) => x.state === "confirmed") && !st.orgs[s.exporter]?.suspended && !rules.bankHolds(st, s) && !eblLive(st, s)) { ofItsOwn(imp, "calls the sale off: the file is cancelled", () => COMMANDS.cancelShipment(st, actor(imp), id, "The supplier is on a sanctions list", paidBack(st, id))); return true; }
   // ---- the bank's people, kept by Sila's team (a bank joins by getting in touch): someone added, their name corrected,
   // and the person who acted for it until now removed
   if (pace === "bank-staff" && !turned && s.bank && st.orgs[s.bank]?.member && started) {
@@ -3461,7 +3465,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   const ended = endingOf(st, s, now).at(-1);
   // (filed, or marked released by the importer straight after the approval: the number is the broker's to record if it
   // wants, and the file closes on the release; the owner, 6 November)
-  const finished = !!s.cancelled || ((s.declaration.state === "filed" || (s.declaration.state === "approved" && isReleased(s))) && (!ended || ended.state === "done") && (!s.bank || !!s.bankSettled || s.payment === "open" || s.payment === "advance"));
+  const finished = !!s.cancelled || ((s.declaration.state === "filed" || (s.declaration.state === "approved" && isReleased(s))) && (!s.bank || !!s.bankSettled || s.payment === "open" || s.payment === "advance"));
   if (s.cancelled) for (const r of st.requests.filter((x) => x.shipment === id && x.state === "open")) problems.push(`the file is cancelled, but ${owns(nm(r.to))} link still asks for ${r.keys.length} document(s)`);
   // (on its desk, or on its link by e-mail)
   const heard = (org: string) => st.notices.some((x) => x.org === org && x.title.en === `Cancelled · ${id}`) || st.mails.some((m) => m.to === org && m.subject.en === `Cancelled · ${id}`);
@@ -3712,6 +3716,10 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     for (const [cc, code] of FTA_WALKS) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
     // (the trademark by a line whose invoice names one, a fact of the line the walks' invoices don't give: licences.test.ts)
     for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "8516500000" }]), { mode: "sea", origin: "CN", originGroup: originGroup("CN"), on: "2026-10-31", branded: true }) === true) hit.add(r.id);
+    // (a species CITES lists by the words of the line, and a drone whose invoice names its transmitter: facts of the line
+    // the walks' invoices don't give, licences.test.ts)
+    for (const l of [{ hs: "0106320090", desc: { en: "Scarlet macaw, Ara macao, live", ru: "Ара красный" } }, { hs: "8806210009", desc: { en: "Quadcopter with a 5.8 GHz FPV transmitter", ru: "Квадрокоптер с передатчиком FPV 5,8 ГГц" } }])
+      for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([l]), { mode: "sea", origin: "CN", originGroup: originGroup("CN"), on: "2026-10-31" }) === true) hit.add(r.id);
     // (the bars on Ukraine's goods, Decree 1716-83, by chocolate and plastic articles of its origin; Japan's fish,
     // Rosselkhoznadzor's; the DPRK's coal, copper and arms, Decrees 729, 484 and 665 (QA RC-04): each said on the file
     // as law-bars.test.ts walks it, never held)

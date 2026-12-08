@@ -37,6 +37,9 @@ export const afterImportField: Bi = b("Duty and carriage after arrival in the Un
 /** The freight invoice form's field for the carriage within the Union from the place of arrival, shown apart (value.ts
  * freight: ТК ЕАЭС ст. 40 п. 2 пп. 2). */
 export const freightAfterArrivalField: Bi = b("Of it, carriage within the Union from the place of arrival, if the invoice shows it apart", "В том числе перевозка по таможенной территории ЕАЭС от места прибытия, если в счете она выделена отдельно");
+/** The freight invoice form's field for an invoice that covers a whole truck with other buyers' goods: the truck's gross
+ * weight, over which the file's goods share it (value.ts: ТК ЕАЭС ст. 40 п. 3, ст. 38 п. 10). */
+export const freightTruckField: Bi = b("Gross weight of the whole truck, kg, if the invoice covers other buyers' goods too", "Вес брутто всей машины, кг, если счет включает и грузы других покупателей");
 /** A D-term price's costs after import, shown apart on the invoice and taken off the customs value (value.ts afterImport). */
 export const afterImportWords = (a: { amount: number; currency: string }): { line: Bi; note: Bi } => ({
   line: renderBi(msg("goods.afterImportOff", { amount: { text: { en: fmtMoney(a.amount, a.currency, "en"), ru: fmtMoney(a.amount, a.currency, "ru") } } })),
@@ -238,9 +241,8 @@ export const openingWords = {
   /** a further shipment under a credit already issued: the importer's copy of it goes on the file, with its bank */
   creditCopy: (ref: string, file: string): Bi => renderBi(msg("goods.dealMeansWords.11", { doc: { docType: "LC", short: true }, ref: { code: `${ref}` }, file: { code: `${file}` } })),
   /** the credit asked for with the proforma; the permits the goods need before they ship applied for first */
-  creditAsked: (permits: Bi[]): Bi => permits.length
-    ? b(`With the supplier's proforma invoice, apply for the ${listIn(permits.map((x) => lowerFirst(x.en)), "en")}, then ask your bank for the letter of credit from the file: it uploads it through its own link.`, `Получив проформу-инвойс поставщика, подайте заявления на разрешительные документы (${listIn(permits.map((x) => lowerFirstRu(ruOf(x))), "ru")}), затем поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке.`)
-    : b("With the supplier's proforma invoice, ask your bank for the letter of credit from the file: it uploads it through its own link.", "Получив проформу-инвойс поставщика, поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке."),
+  creditAsked: (): Bi =>
+    b("With the supplier's proforma invoice, ask your bank for the letter of credit from the file: it uploads it through its own link.", "Получив проформу-инвойс поставщика, поручите банку открыть аккредитив по данным досье: банк загрузит его по своей ссылке."),
   appointed: (broker: string): Bi => renderBi(msg("goods.dealMeansWords.12", { broker: { code: `${broker}` } })) };
 
 /** The new-file wizard's questions and choices that name the deal (new-shipment.tsx). */

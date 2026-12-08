@@ -2,8 +2,8 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
 import { resetEnv, setEnv } from "@core/env";
-import { goodsLines, originClaim, recheck, shippedInvoice } from "@core/engine";
-import { customsValue } from "@core/value";
+import { goodsLines, originClaim, recheck, runChecks, shippedInvoice } from "@core/engine";
+import { customsValue, valuationUses } from "@core/value";
 import { sheetDuty } from "@core/filing";
 import { seed } from "@core/seed";
 import { attentionOf, dutyAtStake, signalsOf, valueReview } from "@core/signals";
@@ -170,5 +170,96 @@ describe("customs' request for proof of the price paid (60)", () => {
     const item = file(id).checklist.find((i) => i.type === "REMIT" && i.question)!;
     FORM.submitDocument(st, imp, id, item.key, pdf("remit"), "member", undefined, { number: "MT103-777", date: "2026-10-01T06:00:00.000Z", currency: "USD", total: 10000 });
     expect(seen().customs.questions.filter((q) => q.type === "REMIT" && !q.org).map((q) => q.state)).toEqual(["answered"]);
+  });
+});
+
+// What the price leaves out of the cost of bringing the goods to the Union, from actual documents (ТК ЕАЭС ст. 40 п. 1 пп. 4–6, п. 3;
+// audit L5-01, L5-06, L5-07, A7-04, В-17): the carriage to the place a C or D term names, and from it where it lies outside
+// the Union; the insurance the buyer took, due once its document is in; every freight invoice; each supplier's own terms.
+describe("what the customs value adds to the price", () => {
+  beforeEach(() => { setRates({ USD: 80 }, { date: "2026-10-01", source: "Bank of Russia" }); });
+  let k = 0;
+  const addDoc = (id: string, type: string, fields: Record<string, unknown>) => {
+    const doc = `DOC-CV-${++k}`;
+    st.docs[doc] = { id: doc, type, number: `${type}-${k}`, date: "2026-09-20", at: new Date(Date.parse("2026-09-01T00:00:00Z") + k * 3_600_000).toISOString(), version: 1, fingerprint: "x", source: "link", ...fields } as never;
+    file(id).docs.push(doc);
+    return doc;
+  };
+  const sea = (incoterm: string) => { const id = open({ incoterm }); invoice(id, { incoterm }); return id; };
+  const value = (id: string) => customsValue(st, file(id));
+
+  it("a C or D term carries the goods to its place only: a place outside the Union leaves the rest to the buyer", () => {
+    // seller to the Union's border post / port / city: in the price, no freight asked
+    for (const t of ["DAP Zabaikalsk", "CIF Saint Petersburg", "CPT Moscow"]) {
+      const id = sea(t);
+      expect(valuationUses(st, file(id), "FREIGHT"), t).toBe(false);
+      expect(value(id)).toMatchObject({ freight: { state: "included" }, rub: 10000 * 80, complete: true });
+    }
+    // seller to a place abroad: the carriage from it is the buyer's, owed until its invoice is in, then added
+    for (const [t, usd] of [["DAP Manzhouli", 400], ["CFR Bandar Abbas", 2500]] as const) {
+      const id = sea(t);
+      expect(valuationUses(st, file(id), "FREIGHT"), t).toBe(true);
+      expect(value(id)).toMatchObject({ freight: { state: "owed" }, complete: false });
+      addDoc(id, "FREIGHT", { currency: "USD", total: usd });
+      expect(value(id)).toMatchObject({ freight: { state: "in" }, rub: (10000 + usd) * 80, complete: true });
+    }
+    // E and F terms as before
+    const id = sea("FCA Manzhouli");
+    addDoc(id, "FREIGHT", { currency: "USD", total: 400 });
+    expect(value(id).rub).toBe(10400 * 80);
+  });
+
+  it("the buyer's insurance with no premium on its document is owed, not taken as none; none at all adds nothing", () => {
+    const id = sea("FOB Ningbo");
+    addDoc(id, "FREIGHT", { currency: "USD", total: 1000 });
+    expect(value(id)).toMatchObject({ insurance: { state: "none" }, complete: true });
+    const cert = addDoc(id, "INSCERT", { currency: "USD", total: 11000 });
+    expect(value(id)).toMatchObject({ insurance: { state: "owed" }, complete: false });
+    (st.docs[cert] as Doc).premium = 55;
+    expect(value(id)).toMatchObject({ insurance: { state: "in" }, rub: (10000 + 1000 + 55) * 80, complete: true });
+  });
+
+  it("every freight invoice of the file is added, each in its own currency; a newer version replaces its earlier one, a number sent twice counts once", () => {
+    setRates({ USD: 80, EUR: 100 }, { date: "2026-10-01", source: "Bank of Russia" });
+    const id = sea("FCA Shenzhen");
+    addDoc(id, "FREIGHT", { currency: "USD", total: 300 });
+    const sea1 = addDoc(id, "FREIGHT", { currency: "EUR", total: 250 });
+    expect(value(id)).toMatchObject({ rub: 10000 * 80 + 300 * 80 + 250 * 100, freight: { items: [{ amount: 300 }, { amount: 250 }] } });
+    const v2 = addDoc(id, "FREIGHT", { currency: "EUR", total: 200, supersedes: sea1 });
+    expect(value(id).rub).toBe(10000 * 80 + 300 * 80 + 200 * 100);
+    st.docs[v2].number = st.docs[Object.keys(st.docs).find((x) => st.docs[x].type === "FREIGHT" && st.docs[x].total === 300)!].number;
+    expect(value(id).rub).toBe(10000 * 80 + 200 * 100);
+  });
+
+  it("a freight invoice for a whole truck is shared by gross weight among the buyers' files; the buyer's own invoice replaces its share", () => {
+    const a = sea("FCA Shenzhen"), b = sea("FCA Shenzhen");
+    // the truck: 6 t of this file's goods, 4 t of another buyer's, one invoice of USD 1,000 for the truck
+    for (const [id, kg] of [[a, 6000], [b, 4000]] as const) {
+      FORM.submitDocument(st, seller, id, itemOf(id, "INV").key, pdf(`inv-${id}-w`), "link", undefined, { number: `W-${id}`, currency: "USD", incoterm: "FCA Shenzhen", total: 10000, grossKg: kg, packages: 100,
+        lines: [{ ...fans("CN"), qty: 1000, unitPrice: 10, value: 10000, netKg: kg * 0.9, grossKg: kg, packages: 100 }] });
+      addDoc(id, "FREIGHT", { currency: "USD", total: 1000, truckKg: 10000 });
+    }
+    expect(value(a).freight.items![0].amount).toBe(600);
+    expect(value(b).freight.items![0].amount).toBe(400);
+    expect(value(a).rub).toBe((10000 + 600) * 80);
+    // its own invoice from the forwarder, for its part alone, is the one that counts
+    addDoc(b, "FREIGHT", { currency: "USD", total: 380 });
+    expect(value(b).freight.items!.map((x) => x.amount)).toEqual([380]);
+  });
+
+  it("each supplier of a groupage truck sells on its own terms: freight is added for the goods whose price leaves it out, by gross weight", () => {
+    const id = COMMANDS.createShipment(st, { org: "yugstroy", person: "p-akuznetsov" }, { share: true, broker: "tpartner", exporter: "toros", currency: "USD", post: "verkhny_lars", mode: "land", country: "TR", incoterm: "FCA Istanbul",
+      codes: ["4011100003"], payment: "open", others: [{ exporter: "izmir", codes: ["9405420039"], origin: "TR", incoterm: "DAP Verkhny Lars", currency: "RUB" }] } as never) as string;
+    expect(file(id).supplierTerms).toEqual({ izmir: { incoterm: "DAP Verkhny Lars", currency: "RUB" } });
+    const sup = (org: string) => ({ org, person: Object.values(st.people).find((p) => p.org === org && !p.left)!.id });
+    const lot = (hs: string, v: number, kg: number) => [{ desc: { en: "Goods" }, hs, qty: 10, unit: "kg", unitPrice: v / 10, value: v, netKg: kg, grossKg: kg, packages: 1, origin: "TR" }];
+    const rows = file(id).checklist.filter((i) => i.type === "INV");
+    const [first, second] = [rows.find((i) => i.owner === "toros")!, rows.find((i) => i.owner === "izmir")!];
+    FORM.submitDocument(st, sup("toros"), id, first.key, pdf("t1"), "link", undefined, { number: "T-1", currency: "USD", incoterm: "FCA Istanbul", total: 5000, grossKg: 6000, packages: 1, lines: lot("4011100003", 5000, 6000) });
+    FORM.submitDocument(st, sup("izmir"), id, second.key, pdf("t2"), "link", undefined, { number: "I-1", currency: "USD", incoterm: "DAP Verkhny Lars", total: 3000, grossKg: 4000, packages: 1, lines: lot("9405420039", 3000, 4000) });
+    addDoc(id, "FREIGHT", { currency: "USD", total: 1000 });
+    // the FCA goods are 6 of the truck's 10 tonnes: 60 % of the freight is theirs to add; the DAP price carries its own
+    expect(value(id)).toMatchObject({ freight: { state: "in", items: [{ amount: 600 }] }, rub: (5000 + 3000 + 600) * 80 });
+    expect(runChecks(st, file(id)).find((c) => c.key === "terms")!.state).not.toBe("fail");
   });
 });

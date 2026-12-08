@@ -20,10 +20,10 @@ export const CONNECTIONS: Connection[] = [
   // ---------------------------------------------------------------- read by Sila itself
   { id: "regulation", job: "regulation", access: "open", checks: "regulation:",
     name: b("Official acts and the bodies' pages", "Официальные акты и страницы органов"),
-    gives: b("Every act Sila's rules rest on, watched at its official source for a new wording, and the bodies' newest acts (the Government, the President, the FCS, the ministries, Rosselkhoznadzor, the Eurasian Economic Commission), each change for Sila's reviewer",
-      "Каждый акт, на котором стоят правила Sila, под наблюдением в официальном источнике (новая редакция), и новые акты органов (Правительство, Президент, ФТС, министерства, Россельхознадзор, Евразийская экономическая комиссия); каждое изменение — проверяющему Sila"),
-    needs: b("The FCS's, Rosselkhoznadzor's and pravo.gov.ru's data service answer only from Russia: read through the gateway there, or once Sila runs there",
-      "Сайты ФТС, Россельхознадзора и сервис данных pravo.gov.ru отвечают только из России: чтение через шлюз в России или после переноса Sila в Россию") },
+    gives: b("Every act Sila's rules rest on, watched at its official source for a new wording, and the bodies' newest acts (the Government, the President, the FCS, the ministries, Rosselkhoznadzor, Rospotrebnadzor, Rosalkogoltabakkontrol, the Bank of Russia, and the Eurasian Economic Commission's decisions on its legal portal), each change for Sila's reviewer",
+      "Каждый акт, на котором стоят правила Sila, под наблюдением в официальном источнике (новая редакция), и новые акты органов (Правительство, Президент, ФТС, министерства, Россельхознадзор, Роспотребнадзор, Росалкогольтабакконтроль, Банк России, решения Евразийской экономической комиссии на правовом портале Союза); каждое изменение — проверяющему Sila"),
+    needs: b("The FCS's, Rosselkhoznadzor's, the Bank of Russia's and pravo.gov.ru's data service answer only from Russia: read through the gateway there, or once Sila runs there",
+      "Сайты ФТС, Россельхознадзора, Банка России и сервис данных pravo.gov.ru отвечают только из России: чтение через шлюз в России или после переноса Sila в Россию") },
   { id: "fx", job: "fx", access: "open", checks: "reference:fx",
     name: b("Bank of Russia exchange rates", "Курсы валют Банка России"),
     gives: b("The official rates customs value and duties are worked out at", "Официальные курсы для таможенной стоимости и платежей") },
@@ -111,9 +111,10 @@ export type ConnectionState = "reading" | "behind" | "off" | "waiting-russia" | 
  * A connection's state from what the server has: its job switched on, whether it can reach Russia's sites, whether its
  * key or account is set, and its checks on the monitoring page (none failing is keeping up).
  */
-export function connectionState(c: Connection, s: { on: boolean; inRussia: boolean; keyed: boolean; checks: { ok: boolean }[] }): ConnectionState {
+export function connectionState(c: Connection, s: { on: boolean; inRussia: boolean; keyed: boolean; checks: { ok: boolean; waiting?: boolean }[] }): ConnectionState {
   if (c.access === "agreement" || c.access === "subscription" || ((c.access === "key" || c.access === "account") && !s.keyed)) return "needs-access";
   if (c.access === "russia" && !s.inRussia) return "waiting-russia";
   if (!s.on) return "off";
-  return s.checks.some((x) => !x.ok) ? "behind" : "reading";
+  // a source that answers only from Russia, read from abroad, is waiting: neither read nor behind (L1-12)
+  return s.checks.some((x) => !x.ok) ? "behind" : s.checks.some((x) => x.waiting) ? "waiting-russia" : "reading";
 }

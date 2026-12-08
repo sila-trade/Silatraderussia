@@ -1,10 +1,12 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
-import { exportGaps, recheck, runChecks } from "@core/engine";
+import { exportGaps, recheck, runChecks, sealsAgree } from "@core/engine";
 import { docFields } from "@core/doc-fields";
 import { briefOf } from "@core/brief";
-import { signalsOf } from "@core/signals";
+import { signalsOf, weighedLines } from "@core/signals";
+import { packedLines } from "@core/filing";
+import { statedNetKg } from "@core/valuation";
 import { viewFor } from "@core/view";
 import { correctionsOpen } from "@core/procedure";
 import { sentBack } from "@core/rows";
@@ -120,6 +122,19 @@ describe("the checks on a file's documents", () => {
     expect(c()!.detail.en).toMatch(/^The invoice's USD 23,520(\.00)? is more than contract GT-NB-25\/07's USD 1,000(\.00)?$/);
     contract.total = 50000;
     expect(c()).toMatchObject({ state: "pass" });
+    // the same rule at another place (A3-07, графа 20): said; a place told another way ("Saint Petersburg Port") isn't another
+    contract.incoterm = "CIF Novorossiysk";
+    expect(c()).toMatchObject({ state: "warn" });
+    expect(c()!.detail.en).toMatch(/^The invoice is under CIF Saint Petersburg, the contract CIF Novorossiysk$/);
+    contract.incoterm = "CIF Saint Petersburg Port";
+    expect(c()).toMatchObject({ state: "pass" });
+    // an invoice dated before its contract: a flag that asks whether the contract reaches back, never an error (В-30, ГК РФ ст. 425 п. 2)
+    contract.date = "2026-11-20"; inv.date = "2026-10-12";
+    expect(c()).toMatchObject({ state: "warn" });
+    expect(c()!.detail.en).toMatch(/dated 12 Oct 2026, before contract GT-NB-25\/07 of 20 Nov 2026: check that the contract covers it/);
+    expect(c()!.detail.ru).toMatch(/раньше контракта GT-NB-25\/07 от 20 нояб/);
+    contract.date = "2025-01-15";
+    expect(c()).toMatchObject({ state: "pass" });
     // (flagged, never sent back: the deal's terms are the parties', customs reads them)
     expect(s().checklist.find((i) => i.type === "INV")!.state).not.toBe("needs_correction");
   });
@@ -136,7 +151,7 @@ describe("the checks on a file's documents", () => {
     expect(c()).toBeUndefined();
     contract.total = 4_500_000;
     expect(c()).toMatchObject({ state: "warn", docs: [contract.id] });
-    expect(c()!.detail.ru).toMatch(/^Сумма контракта по курсу на сегодня — [\d\s\u00a0]+(,\d\d)?\s?₽: импортный контракт на сумму от 3 млн рублей ставится на учет/);
+    expect(c()!.detail.ru).toMatch(/^Сумма контракта по курсу Банка России на дату заключения контракта или последнего изменения его суммы — [\d\s\u00a0]+(,\d\d)?\s?₽: импортный контракт на сумму от 3 млн рублей ставится на учет/);
     contract.unk = "26030001/1481/0000/2/1";
     expect(c()).toMatchObject({ state: "pass" });
     expect(c()!.detail.ru).toBe("У контракта есть УНК 26030001/1481/0000/2/1: он указывается в графе 44 ДТ вместе с контрактом");
@@ -299,6 +314,37 @@ describe("the checks on a file's documents", () => {
     expect(check("weights").state).toBe("pass");
     resend("PL", { ...PL, lines: GOODS.map((g, i) => line(g, { qty: 0, unitPrice: 0, value: 0, grossKg: i === 0 ? g.grossKg + 30 : g.grossKg })) });
     expect(check("weights").state).toBe("fail");
+  });
+
+  it("weights: the net weight is compared between the documents that state it (графа 38), and one function gives a line's net to the declaration and to the value checks", () => {
+    send("PL", { ...PL, lines: GOODS.map((g, i) => line(g, { qty: 0, unitPrice: 0, value: 0, netKg: i === 0 ? g.netKg + 560 : g.netKg })) });
+    send("INV", INV);
+    expect(check("weights").state).toBe("fail");
+    expect(check("weights").detail.en).toMatch(/10,300 kg net/);
+    // (the packing list's net, where it states one, is the line's for both the declaration and the value checks)
+    expect(statedNetKg({ netKg: 6240 }, { netKg: 6800 })).toBe(6800);
+    expect(statedNetKg({ netKg: 6240 }, { netKg: 0 })).toBe(6240);
+    expect(statedNetKg({ netKg: 6240 })).toBe(6240);
+    expect(weighedLines(st, file())[0].netKg).toBe(6800); // (the first line, 560 kg over)
+    expect(packedLines(st, file(), file().lines).lines[0].netKg).toBe(6800);
+  });
+
+  it("a certificate on the consignment states other packages or net weight than the packing list: a warning that sends nothing back", () => {
+    send("PL", PL);
+    send("INV", INV);
+    expect(check("cover-weights")).toBeUndefined();
+    const hc = { ...docOf("PL"), id: "D-HC", type: "VET" as const, covers: { packages: 450, netKg: 9740 } } as Doc;
+    st.docs[hc.id] = hc; file().checklist.push({ ...itemOf("PL"), key: "x-vet", type: "VET", doc: hc.id } as never);
+    expect(check("cover-weights")).toBeUndefined();
+    hc.covers = { packages: 440, netKg: 9740 };
+    expect(check("cover-weights")).toMatchObject({ state: "warn", docs: ["D-HC", docOf("PL").id] });
+    // (a permit covers a quota, not these packages: no weights asked of it)
+    const permit = { ...hc, id: "D-PERMIT", type: "IMPPERMIT" as const, covers: { packages: 1, netKg: 1 } } as Doc;
+    st.docs[permit.id] = permit; file().checklist.push({ ...itemOf("PL"), key: "x-permit", type: "IMPPERMIT", doc: permit.id } as never);
+    hc.covers = { packages: 450, netKg: 9740 };
+    expect(check("cover-weights")).toBeUndefined();
+    hc.covers = { packages: 450, netKg: 9000 };
+    expect(check("cover-weights").detail.en).toMatch(/9,000 kg net, and the packing list states/);
   });
 
   it("a check only flags: its documents go back to their senders, but the declaration's approval isn't held; a document sent back by hand holds it", () => {
@@ -535,7 +581,11 @@ describe("the checks on a file's documents", () => {
 
 describe("a transport document's references, by their own check digits", () => {
   it("ISO 6346 for a container, IATA's remainder by seven for an air waybill's serial", async () => {
-    const { containerDigit, containerOk } = await import("@core/engine");
+    const { containerDigit, containerNo, containerOk, containerList, wagonOk, awbOk } = await import("@core/engine");
+    // a Cyrillic look-alike letter is the Latin one, in the list and in the form of one number (A3-06); a wagon's and an air waybill's digits are the core's (A1-05)
+    expect(containerNo("МSCU 1234-567")).toBe("MSCU1234567");
+    expect(containerList("МSCU1234567, CSQU 305438-3")).toEqual(["MSCU1234567", "CSQU3054383"]);
+    expect([wagonOk("62847728"), wagonOk("62847720"), wagonOk("6284772"), awbOk("12345675"), awbOk("12345670")]).toEqual([true, false, false, true, false]);
     // ISO 6346's own example: CSQU305438, check digit 3
     expect(containerDigit("CSQU305438")).toBe(3);
     expect(containerOk("CSQU3054383")).toBe(true);
@@ -573,14 +623,16 @@ describe("a transport document's references, by their own check digits", () => {
     const s = () => st.shipments.find((x) => x.id === id)!;
     const cim = s().checklist.find((i) => i.type === "CIM")!;
     FORM.submitDocument(st, supplier, id, cim.key, { name: "CIM.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-20" } },
-      { number: "SMGS-26-0047713", consignee: "gorizont", container: "PELA2647118, PELU264711, MSKU12345678, 95012345, 9501234, TGHU 812044-2", seal: "ЗПУ 0123456" });
+      { number: "SMGS-26-0047713", consignee: "gorizont", container: "PELA2647118, PELU264711, MSKU12345678, 95012340, 52123451, 9501234, TGHU 812044-2", seal: "ЗПУ 0123456" });
     // the seals the note states, as a bill's are (QA DCT-09)
     expect(docFields("CIM").map((f) => f.key)).toContain("seal");
     expect(st.docs[cim.doc!]).toMatchObject({ seal: "ЗПУ 0123456" });
     const refs = runChecks(st, s()).find((c) => c.key === "references");
     expect(refs).toMatchObject({ state: "warn" });
     for (const c of ["PELA2647118", "PELU264711", "MSKU12345678"]) expect(refs!.detail.en).toMatch(new RegExp(`container ${c} on the rail consignment note isn't an ISO 6346 number`, "i"));
-    expect(refs!.detail.en).not.toContain("95012345");
+    // (a wagon whose eighth digit is its check passes, one that isn't says what it should be: OSJD leaflet О 913, A1-05)
+    expect(refs!.detail.en).not.toContain("95012340");
+    expect(refs!.detail.en).toMatch(/wagon 52123451 on the rail consignment note: its check digit should be 2/i);
     // a wagon's number of other than eight digits is said (QA DCT-09)
     expect(refs!.detail.en).toMatch(/wagon 9501234 on the rail consignment note isn't eight digits/i);
     expect(refs!.detail.en).not.toContain("TGHU8120442");
@@ -652,6 +704,25 @@ describe("a transport document's references, by their own check digits", () => {
     FORM.addDocument(st, importer, id, "DO1", { name: "do1.pdf", size: 900 }, { number: "DO1-77", storedOn: "2026-10-21T09:00:00.000Z", warehouse: "SVH Test", packages: 148, grossKg: 6000 });
     expect(weights()).toMatchObject({ state: "fail" });
     expect(weights().detail.en).toBe("The sea waybill states 150 packages and the temporary-storage acceptance report (DO-1) states 148 packages.");
+  });
+  // (В-29: the seals are customs' means of identification, ТК ЕАЭС ст. 341, 143; a number that differs between the documents is a flag)
+  it("seals: the same numbers on every document that names them; a CMR's and the warehouse report's that differ are flagged, never held", () => {
+    installServerEnv(); loadTariffFile(tariffPath()); resetEnv(); installServerEnv(); st = seed(AT);
+    const id = COMMANDS.createShipment(st, importer, { mode: "land", country: "CN", post: "pogranichny", exporter: "ningbo", currency: "USD", incoterm: "CPT Pogranichny", payment: "open", share: true, codes: ["9405420039"] }) as string;
+    const s = () => st.shipments.find((x) => x.id === id)!;
+    const seals = () => runChecks(st, s()).find((x) => x.key === "seals");
+    expect(docFields("CMR").map((f) => f.key)).toContain("seal");
+    FORM.submitDocument(st, supplier, id, s().checklist.find((i) => i.type === "CMR")!.key, { name: "cmr.pdf", size: 1000 }, "link", { dates: { etd: "2026-10-01", eta: "2026-10-05" } },
+      { number: "CMR-26-0012", consignee: "gorizont", plate: "A123BC 77", onBoard: "2026-09-30", seal: "ЗПУ 0123456, 0123457" });
+    expect(seals()).toBeUndefined(); // (one document names seals: nothing to compare)
+    FORM.addDocument(st, importer, id, "DO1", { name: "do1.pdf", size: 900 }, { number: "DO1-77", storedOn: "2026-10-21T09:00:00.000Z", warehouse: "SVH Test", packages: 148, grossKg: 6000, seal: "0123457; 0123456" });
+    expect(seals()).toMatchObject({ state: "pass" }); // (any order, with or without the word before the number)
+    expect(sealsAgree(st, s())).toMatchObject({ agree: true, docs: [expect.objectContaining({ type: "CMR" }), expect.objectContaining({ type: "DO1" })] });
+    st.docs[s().docs.map((d) => st.docs[d]).find((d) => d?.type === "DO1")!.id].seal = "0123456, 0999999";
+    expect(seals()).toMatchObject({ state: "warn" });
+    expect(sealsAgree(st, s()).agree).toBe(false);
+    expect(seals()!.detail.en).toMatch(/^The seals aren't the same on the documents: .*ЗПУ 0123456, 0123457; .*0123456, 0999999/);
+    expect(s().checklist.find((i) => i.type === "CMR")!.state).not.toBe("needs_correction");
   });
   // (QA RL-09: the importer's contract with its supplier, held from an earlier file, was asked for again on every file)
   it("the importer's contract on an earlier file with the same supplier fills this file's contract row, while it runs", () => {

@@ -5,12 +5,12 @@ import { advancePending, adviceDue, awaitingOriginals, creditConfirmed, creditOf
 import { hasAgent, PAPER_TYPES, papersFor, sellerCarries, TRANSPORT_ITEMS, billRow, MODE_DOCS } from "./catalog";
 import { LIBRARY } from "./library";
 import { lineOf } from "./tariff";
-import { amendmentsWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
+import { amendmentsWaiting, saleDocIn, askedOnly, earlierContract, toFill, askersOf, beingPrepared, billsOut, collectingOf, customsReview, customsSide, reviewStands, declarationOf, declStage, docOf, exemptible, filedInCustoms, fileParties, handable, handedBy, hasArrived, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, namedParties, orderBill, orderOf, owedBy, paperBills, partiesOf, priceDecision, reachedCustomsAt, releaseOf, sharedWithCustoms, strangersOn, tripDocs } from "./engine";
 import { afterFilingOn, agenciesAct, clock, inSandbox } from "./env";
 import { homeDay } from "../format";
 import type { Bi } from "../i18n";
 import { eblReady } from "./kyb";
-import { certsToBank, originalsOwed } from "./originals";
+import { certsToBank, originalsExpected, originalsOwed } from "./originals";
 import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHolderOf, eblOnFile, eblParties, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
 import { isAdmin, isLicensed } from "./roles";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Person, Shipment, State, Verification } from "./types";
@@ -19,7 +19,7 @@ import { bankAtWork, bankSpace, CUSTOMS, docsOn, seesDoc, sentFromFile, getsLate
 import { listIn, ruOf } from "../i18n";
 import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
-import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, presentedOn, receivedOf, replacementOf, setOriginalsSent } from "./money";
+import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, receivedOf, replacementOf, setOriginalsSent } from "./money";
 
 /** A party in the trade chain outside the importer's side and the government: a supplier, forwarder, line, agent or bank. */
 export const inChain = (st: Pick<State, "orgs">, org: string) => {
@@ -120,8 +120,8 @@ export const actsAsSeller = (st: St, s: Pick<Shipment, "exporter">, a: Actor) =>
 export const ownsBill = (s: Shipment, a: Actor) => billRow(s)?.owner === a.org;
 /** Issues an eBL in Sila: a shipping line, or a forwarder for its own house bill. */
 export const issuesEbl = (st: St, a: Actor) => kind(st, a) === "carrier" || st.orgs[a.org]?.profile === "forwarder";
-/** Records sending the originals: whoever holds them, by one of its own people. */
-export const canSendOriginals = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => originalsOwed(st, s, a.org)?.from === a.org && !!person(st, a);
+/** Records sending the originals: whoever holds them, by one of its own people, until customs releases the goods. */
+export const canSendOriginals = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) => originalsExpected(st, s, a.org)?.from === a.org && !!person(st, a);
 /** Appoints a customs broker, for one file or for all: a trading company. */
 export const appointsBroker = (st: St, a: Actor) => kind(st, a) === "trading";
 /** Invites its customs broker by e-mail: an importer. */
@@ -180,6 +180,12 @@ export const canSendDoc = (st: St, s: Shipment, a: Actor, doc: string) => seesDo
 export const canNameBroker = (s: Shipment, a: Actor) => clearanceOpen(s) && clearanceParty(s) === a.org;
 /** The buyer's side of the file: the importer and its broker. */
 export const onImporterSide = (s: Shipment, org: string) => org === s.importer || org === s.broker;
+/**
+ * Customs marks the file reviewed (an internal mark for its own officers, changing no step, term or status of anyone
+ * else's): while the file is at its desk and the goods aren't released, before or after they arrive; once, until what
+ * it covered changes. The button reads it as the command does.
+ */
+export const canMarkReviewed = (st: St, a: Actor, s: Shipment) => customsSees(st, a, s) && !isCancelled(s) && !reviewStands(s) && !isReleased(s);
 /** The officer who marked a file reviewed before arrival takes the mark back, the same day in Russia (a slip; the owner, 1 November). */
 export const canUndoReview = (s: Shipment, a: Actor) =>
   !!customsReview(s) && customsReview(s)!.by === a.person && !isCancelled(s) && homeDay(customsReview(s)!.at) === homeDay(new Date(clock()).toISOString())
@@ -292,6 +298,14 @@ export function canChangeEmail(st: Pick<State, "orgs" | "mandates" | "shipments"
 /** The links open to a company not on Sila yet, on files still going: what "Send a new link" sends again (QA SEC-19). */
 export const openLinksTo = (st: Pick<State, "requests" | "shipments">, org: string) =>
   st.requests.filter((r) => r.to === org && requestOpen(r) && st.shipments.some((x) => x.id === r.shipment && !isCancelled(x)));
+
+/** An importer asks for an invoice to top up its balance with Sila (decision В-41): its company's administrator. */
+export function canTopUp(st: Pick<State, "orgs" | "people">, a: Actor) {
+  const o = st.orgs[a.org], p = st.people[a.person];
+  return !!o?.member && o.kind === "trading" && o.profile === "importer" && !!p && p.org === a.org && isAdmin(p);
+}
+/** Sila records a top-up as paid, from the bank's statement: its own administrator. */
+export const canRecordTopUp = (st: Pick<State, "orgs" | "people">, a: Actor) => st.orgs[a.org]?.kind === "operator" && st.people[a.person]?.org === a.org && isAdmin(st.people[a.person]);
 
 /** A company on Sila sets the address it is contacted at: any of its own people. */
 export function canSetContact(st: Pick<State, "orgs" | "people">, a: Actor) {
@@ -439,6 +453,9 @@ export const canNameForwarder = (s: Shipment, a: Actor) => isLive(s) && a.org ==
  */
 export const canSetCarriage = (st: St, s: Shipment, a: Actor) => !!person(st, a) && isLive(s) && !isDeclared(s) && !offOrder(s, a)
   && (amends(st, s, a) || (a.org === s.exporter && sellerCarries(s.incoterm)) || (a.org !== s.exporter && (a.org === s.line || s.checklist.some((i) => TRANSPORT_TYPES.includes(i.type) && i.owner === a.org && !docIn(i)))));
+/** Re-forwards goods whose transport document is in to another post: the importer's side, until the goods arrive (СМГС ст. 25;
+ * a sea consignment diverted to another port through the carrier). */
+export const canRedirect = (st: Pick<State, "mandates">, s: Shipment, a: Actor) => amends(st, s, a) && !hasArrived(s);
 /**
  * Whoever holds a paper bill's originals, no bank holding title through them, has it released by telex at origin in
  * place of sending them: by sea, while they are still with it.
@@ -870,17 +887,16 @@ export const bankJoined = (st: Pick<State, "orgs" | "requests"> & Partial<Pick<S
 /** Whom Sila may remind by e-mail on a file: anyone but a bank that hasn't joined it. */
 export const remindable = (st: Pick<State, "orgs" | "requests"> & Partial<Pick<State, "bankSets" | "docs">>, s: Pick<Shipment, "id" | "collecting" | "docs">, org: string) =>
   st.orgs[org]?.kind !== "bank" || bankJoined(st, s, org);
-export const canRecordBankRelease = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
-  bankReleaseOpen(st, s, a) && !bankWorksHere(st, s);
 /**
  * The importer records its bank's release of the paper documents from the bank's notice, under the bank's reference,
- * once, while they are with that bank: whether or not the bank works on Sila, so the file never waits on a bank acting
- * here (docs/build/MVP-PLAN.md §1). A bank working on Sila has them once they were presented to it there and it holds
- * the originals (it releases the paper it received, not the copies), and may record its release first; an eBL is
- * released by the bank endorsing it.
+ * once, while they are with that bank outside Sila: the file never waits on a bank that doesn't act here
+ * (docs/build/MVP-PLAN.md §1). While the set lies with a bank working on Sila, the bank's own act is the record: it
+ * presents and releases the documents (URC 522 Art. 7), and an importer's record beside it could contradict a refusal
+ * the bank still gives (В-25). An eBL is released by the bank endorsing it. The button and the command read this one rule.
  */
-export const canRecordBankReleaseFromNotice = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
-  bankReleaseOpen(st, s, a) && (!bankWorksHere(st, s) || (st.bankSets ?? []).some((x) => x.shipment === s.id && x.to === s.bank && !!presentedOn(x) && !replacementOf(x) && !awaitingOriginals(x)));
+export const canRecordBankRelease = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
+  bankReleaseOpen(st, s, a) && !bankWorksHere(st, s);
+export const canRecordBankReleaseFromNotice = canRecordBankRelease;
 const bankReleaseOpen = (st: St & Partial<Pick<State, "bankSets">>, s: Shipment, a: Actor) =>
   a.org === s.importer && !!person(st, a) && bankReleaseDue(st, s);
 /**

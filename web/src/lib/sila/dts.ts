@@ -4,7 +4,8 @@
 // (filing.ts declItems): never valued twice (DT-09).
 import { docOf, goodsLines } from "./engine";
 import { declItems } from "./filing";
-import { hasRate, toRub } from "./tariff";
+import { atRatesOf, hasRate, toRub } from "./tariff";
+import { registeredDay } from "./declared";
 import { customsValue, itemValues, valuationMethod } from "./value";
 import type { Shipment, State } from "./types";
 
@@ -36,7 +37,14 @@ const kop = (x: number) => Math.round(x * 100) / 100;
  * (value.ts itemValues). Boxes 1 to 10 (the parties, terms, invoice and the questions of related parties, restrictions
  * and royalties) are the declarant's: Sila never answers its questions «Нет» for it.
  */
-export function dts1(st: State, s: Shipment): Dts1Item[] | undefined {
+export const dts1 = (st: State, s: Shipment) => atRatesOf(registeredDay(s), () => dts1At(st, s));
+/**
+ * The customs value as the declaration states it (графы 12, 45): the sum of its items' boxes 25 «а», each in kopecks (the
+ * valuation itself keeps a thousandth of a rouble); the valuation's, in kopecks, where ДТС-1 isn't made. The customs fee's
+ * range and the sheet's customs value are read from it.
+ */
+export const valueInDt = (st: State, s: Shipment) => Math.round((dts1(st, s)?.reduce((a, x) => a + x.box25.rub, 0) ?? customsValue(st, s).rub) * 100) / 100;
+function dts1At(st: State, s: Shipment): Dts1Item[] | undefined {
   const v = customsValue(st, s), inv = docOf(st, s, "INV");
   if (valuationMethod(s) !== 1 || !v.invoice || !v.rated || !inv?.lines?.length) return undefined;
   const lines = goodsLines(st, s), cur = inv.currency?.trim().toUpperCase() || s.currency;

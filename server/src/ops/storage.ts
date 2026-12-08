@@ -7,7 +7,7 @@ import type { Pool } from "pg";
 export type Storage = { at: number; bytes: number; uploads: number; files: number };
 
 /** uploads stop at this share of the limit; Sila's admin is warned from `WARN` */
-export const STOP = 0.95, WARN = 0.8;
+export const STOP = 0.95, WARN = 0.7;
 
 let kept: Storage | null = null;
 

@@ -35,23 +35,37 @@ describe("the items' boxes 36, 37, 45, 46 and 47", () => {
     expect(a1).toContain(" 40 Выпуск для внутреннего потребления");
     expect(a1).toContain(" 00 Отсутствие предшествующей таможенной процедуры");
     expect(a15).toContain("указываются буквы «О»");
-    expect(items.map((x) => [x.box37, x.box36])).toEqual([["4000", "О/О/О/О"], ["4000", "О/О/О/О"]]);
+    expect(items.map((x) => [x.box37, x.box36])).toEqual([["4000", "ОООО-ОО"], ["4000", "ОООО-ОО"]]);
+    // (box 47 as the rows of its kinds: the duty 2010 and the VAT 5010, each with its base and rate; the fee on the first)
+    expect(items[0].box47.map((r) => r.kind)).toEqual(["1010", "2010", "5010"]);
+    expect(items[1].box47.map((r) => r.kind)).toEqual(["2010", "5010"]);
+    expect(items[1].box47.find((r) => r.kind === "5010")).toMatchObject({ rate: "22 %", base: items[1].box47.find((r) => r.kind === "2010")!.base + items[1].box47.find((r) => r.kind === "2010")!.rub });
   });
 
-  it("claim the tariff preference by its code in the classifier of benefits, and leave to the broker what the library has no code for", () => {
+  it("claim the tariff preference by its code in the classifier of benefits once the document of origin bears it out, and leave to the broker what the library has no code for", () => {
     const origin = (o: string) => { for (const d of Object.values(st.docs)) if (d.shipment === ID) for (const l of d.lines ?? []) l.origin = o; };
+    // (the certificate of origin on the form the claim asks, issued in the goods' country)
+    const certificate = (form: "a" | "agreement", issuedIn: string) => { st.docs["coo-t"] = { id: "coo-t", type: "COO", number: "C-1", shipment: ID, issuer: file().exporter, submittedBy: file().exporter, person: "p-chen", at: "2026-09-20T00:00:00.000Z", version: 1, fingerprint: "x", source: "link", date: "2026-09-20", form, issuedIn } as never;
+      file().checklist = file().checklist.filter((i) => i.key !== "coo-t").concat({ key: "coo-t", type: "COO", label: { en: "Certificate of origin" }, owner: file().exporter, due: "before_shipping", state: "checked", doc: "coo-t", addedBy: "rules" } as never); };
     const a7 = law("cu-378-2010")["A7-1-1"];
     expect(a7).toContain("происходящих из ГГ развивающихся стран");
     expect(a7).toContain("из наименее НН развитых стран");
     // goods of a least developed country: the duty element of box 36 is its code, the duty none
     origin("BD");
-    expect(itemBoxes(st, file()).map((x) => [x.box36, x.box47.duty])).toEqual([["О/НН/О/О", 0], ["О/НН/О/О", 0]]);
-    // goods under a free trade agreement: its code isn't in the library's edition
-    origin("VN");
+    // (the certificate not in yet: the ЕТТ's rate is claimed, no benefit asked)
+    expect(itemBoxes(st, file()).map((x) => [x.box36, x.box47.duty! > 0])).toEqual([["ОООО-ОО", true], ["ОООО-ОО", true]]);
+    certificate("a", "BD");
+    expect(itemBoxes(st, file()).map((x) => [x.box36, x.box47.duty])).toEqual([["ООНН-ОО", undefined], ["ООНН-ОО", undefined]]);
+    // goods under Vietnam's agreement, its certificate in: the agreement's code «ВТ» (Решение Коллегии ЕЭК № 54/2016)
+    origin("VN"); certificate("agreement", "VN");
+    expect(itemBoxes(st, file()).map((x) => x.box36)).toEqual(["ООВТ-ОО", "ООВТ-ОО"]);
+    // an agreement whose code the library doesn't hold: the broker's
+    origin("IR"); certificate("agreement", "IR");
     expect(itemBoxes(st, file()).map((x) => x.box36)).toEqual([undefined, undefined]);
     // an exemption the file claims is another code, and another procedure
     origin("IN");
     file().dutyExempt = { basis: "charity", ref: "X", on: "2026-09-01", codes: ["0910"] } as never;
-    expect(itemBoxes(st, file()).map((x) => [x.box36, x.box37])).toEqual([[undefined, undefined], [undefined, undefined]]);
+    // (the exemption's code is the broker's where the classifier names two for the basis; the item it doesn't cover asks none)
+    expect(itemBoxes(st, file()).map((x) => [x.box36, x.box37])).toEqual([[undefined, undefined], ["ОООО-ОО", undefined]]);
   });
 });

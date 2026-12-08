@@ -6,7 +6,7 @@ import { creditDetails } from "@core/credit";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
-import { permitsFirst, stepRank, stepsOf } from "@core/process";
+import { stepRank, stepsOf } from "@core/process";
 import { seesDoc, toRelease, usersOf } from "@core/view";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 
@@ -46,9 +46,10 @@ describe("goods that need an import permit before they ship, under a credit", ()
     codes: ["0105120000"], share: true, broker: "tpartner", payment: "lc", billKind: "swb",
   }) as string);
 
-  it("the permit comes after the proforma and before the credit, in the importer's order and in the steps", () => {
+  it("the permit comes after the proforma and before the credit, in the importer's order of work and in the steps", () => {
     const id = turkeys();
-    const permit = permitsFirst(file(id));
+    // (the permit is the importer's own item with its own term: no bank or payment waits for it, A2-02)
+    const permit = file(id).checklist.filter((i) => i.type === "IMPPERMIT" && i.due === "before_shipping");
     expect(permit.map((i) => i.type)).toEqual(["IMPPERMIT"]);
     expect(stepRank(item(id, "PROFORMA")!)).toBeLessThan(stepRank(permit[0]));
     expect(stepRank(permit[0])).toBeLessThan(stepRank(item(id, "LC")!));
@@ -78,12 +79,12 @@ describe("goods that need an import permit before they ship, under a credit", ()
     expect(seesDoc(st, file(id), "ningbo", permit) || toRelease(st, file(id)).some((r) => r.doc === permit && r.to.includes("ningbo"))).toBe(true);
   });
 
-  it("asked before the permit is in, the file says so; once it is in, it goes to the bank with the request", () => {
+  it("a credit asked before the permit is in is no step ahead of anything; the permit in isn't sent to the bank with the request (A2-02)", () => {
     const id = turkeys();
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-1", currency: "USD", total: 30000 });
     const pf = item(id, "PROFORMA")!.doc!;
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [pf], [item(id, "LC")!.key]);
-    expect(file(id).wentAhead?.some((w) => w.step === "bank:permit" && w.open.some((o) => o.code === "no_permit"))).toBe(true);
+    expect(file(id).wentAhead?.some((w) => w.step === "bank:permit")).toBeFalsy();
     // another file: the permit first, then the credit
     const id2 = turkeys();
     FORM.submitDocument(st, supplier, id2, item(id2, "PROFORMA")!.key, pdf("pf2"), "link", undefined, { number: "PI-2", currency: "USD", total: 30000 });
@@ -92,7 +93,7 @@ describe("goods that need an import permit before they ship, under a credit", ()
     expect(permitDoc).toBeTruthy();
     COMMANDS.shareWithBank(st, imp, id2, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id2, "PROFORMA")!.doc!], [item(id2, "LC")!.key]);
     expect(file(id2).wentAhead?.some((w) => w.step === "bank:permit")).toBeFalsy();
-    expect(seesDoc(st, file(id2), file(id2).bank!, permitDoc)).toBe(true);
+    expect(seesDoc(st, file(id2), file(id2).bank!, permitDoc)).toBe(false);
   });
 });
 
