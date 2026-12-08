@@ -9,6 +9,7 @@ import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Check, CircleCheck, CircleX, Copy, FileCheck2, FileDown, FileUp, PenLine, ShieldAlert, TriangleAlert } from "lucide-react";
 import { btn, Card, CardHeader, cx, Empty, field, More, Select } from "@/components/ui";
 import { HasOwnBack } from "@/components/shell";
+import { Cites } from "@/components/sila/law";
 import { OrgLine, RouteLine, useSay, useTx } from "@/components/sila/bits";
 import { dutyEstWords, printoutWords, usedBeforeWords } from "@/lib/sila/broker-words";
 import { approveTitle } from "@/lib/sila/broker-words";
@@ -41,7 +42,7 @@ import { api } from "@/lib/live/api";
 import { LIVE } from "@/lib/mode";
 import { TermHelp } from "@/components/sila/explain";
 import { useTariff } from "@/components/sila/tariff-codes";
-import { DECLARATION_UI, FILING_UNDONE_UI, GOODS_UI } from "@/lib/sila/broker-ui";
+import { DECLARATION_UI, DTS1_LAW, FILING_UNDONE_UI, GOODS_UI } from "@/lib/sila/broker-ui";
 import { rowDoc, rowDocId } from "@/lib/sila/rows";
 import { msg, renderBi } from "@/lib/sila/msg";
 
@@ -261,7 +262,7 @@ function Inner() {
           {/* the declaration of customs value by the first method, by item, in roubles (DT-09) */}
           {valuation && (
             <Card>
-              <CardHeader title={say(DECLARATION_UI.dts1)} sub={say(DECLARATION_UI.dts1Sub)} />
+              <CardHeader title={say(DECLARATION_UI.dts1)} sub={<>{say(DECLARATION_UI.dts1Sub)} <Cites cs={DTS1_LAW} /></>} />
               <div className="overflow-x-auto">
                 {/* (the boxes down, the items across, as the form ДТС-1 itself has them: nine columns across the sheet's
                     narrow column hid the customs value behind a scroll) */}

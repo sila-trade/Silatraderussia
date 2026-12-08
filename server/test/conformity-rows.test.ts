@@ -54,10 +54,10 @@ describe("conformity by the lists' rows, each naming its products", () => {
     expect(ruleNote(coc, file(id), st).ru).toMatch(/Технические регламенты: ТР ТС 004\/2011 и ТР ТС 020\/2011\.$/);
     // the industrial laundry row of ТР ТС 010/2011 names the code «из»: the declarant's question, flagged until answered
     expect(listQuestions(st, file(id)).map((x) => `${x.row.reg}#${x.row.item}`)).toEqual(["010/2011#49"]);
-    expect(file(id).checks.find((c) => c.key === "listed")).toMatchObject({ state: "warn" });
+    expect(file(id).checks.find((c) => c.key === "conformity-lists")).toMatchObject({ state: "warn" });
     const laundry = listQuestions(st, file(id))[0];
     COMMANDS.notListed(st, imp, id, laundry.hs, laundry.row.key);
-    expect(file(id).checks.some((c) => c.key === "listed")).toBe(false);
+    expect(file(id).checks.some((c) => c.key === "conformity-lists")).toBe(false);
     expect(regsOnFile(st, file(id), "DOCONF")).toEqual(["037/2016", "048/2019"]);
   });
 
@@ -84,7 +84,7 @@ describe("conformity by the lists' rows, each naming its products", () => {
     expect(asked(id)).toEqual([]);
     const q = listQuestions(st, file(id));
     expect(q.map((x) => x.row.reg).sort()).toEqual(["017/2011", "019/2011", "019/2011", "043/2017", "050/2021"]);
-    expect(file(id).checks.find((c) => c.key === "listed")!.detail.ru).toMatch(/по коду 6403 99 930 0 продукцию, которую код сам по себе не определяет/);
+    expect(file(id).checks.find((c) => c.key === "conformity-lists")!.detail.ru).toMatch(/по коду 6403 99 930 0 продукцию, которую код сам по себе не определяет/);
     const ordinary = q.find((x) => x.row.reg === "017/2011")!;
     COMMANDS.isListed(st, imp, id, ordinary.hs, ordinary.row.key);
     expect(asked(id)).toEqual(["DOCONF"]);
@@ -93,7 +93,7 @@ describe("conformity by the lists' rows, each naming its products", () => {
     const rest = q.filter((x) => x !== ordinary);
     rest.forEach((x, i) => COMMANDS.notListed(st, i ? imp : broker, id, x.hs, x.row.key));
     expect(asked(id)).toEqual(["DOCONF"]);
-    expect(file(id).checks.some((c) => c.key === "listed")).toBe(false);
+    expect(file(id).checks.some((c) => c.key === "conformity-lists")).toBe(false);
     // what was said stays on the file, with who said it, and in its history
     expect(file(id).unlisted!.map((u) => [u.by, !!u.yes])).toEqual([["gorizont", true], ["tpartner", false], ["gorizont", false], ["gorizont", false], ["gorizont", false]]);
     expect(file(id).events.some((e) => /^Указано, что товары по коду 6403 99 930 0 относятся к продукции позиции: перечень ТР ТС 017\/2011, п\. 7/.test(e.action.ru ?? ""))).toBe(true);

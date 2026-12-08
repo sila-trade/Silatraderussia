@@ -7,7 +7,7 @@ import { useSay } from "@/components/sila/bits";
 import { cx, Modal } from "@/components/ui";
 import { fmtDate } from "@/lib/format";
 import { articleName, BODY, bodyName, type Cite, citeText, INSTRUMENT, lawFile, type LawText } from "@/lib/sila/law";
-import { citedWholeWords, itemsWords } from "@/lib/sila/watch-words";
+import { adoptedWordingWords, citedWholeWords, itemsWords } from "@/lib/sila/watch-words";
 import { L_LAW_UI } from "@/lib/sila/library-ui";
 
 // Citations on the screens that show a rule: the instrument and its articles in words, and on a press, the articles
@@ -49,13 +49,13 @@ export function Cites({ cs, className }: { cs?: Cite[]; className?: string }) {
         </span>
       ))}
       {/* the panel goes to the page's body: a citation can sit inside a paragraph */}
-      {open && createPortal(<LawView law={open} cs={cs.filter((c) => c.law === open)} onClose={() => setOpen(null)} />, document.body)}
+      {open && createPortal(<LawView law={open} cs={cs.filter((c) => c.law === open)} onClose={() => setOpen(null)} onOpen={setOpen} />, document.body)}
     </span>
   );
 }
 
 /** An instrument's cited articles, verbatim, in a panel. */
-export function LawView({ law, cs, onClose }: { law: string; cs: Cite[]; onClose: () => void }) {
+export function LawView({ law, cs, onClose, onOpen }: { law: string; cs: Cite[]; onClose: () => void; onOpen?: (law: string) => void }) {
   const { L, lang } = useT();
   const say = useSay();
   const inst = INSTRUMENT[law];
@@ -92,6 +92,11 @@ export function LawView({ law, cs, onClose }: { law: string; cs: Cite[]; onClose
               </ol>
             )}
           {inst.note && <p className="text-[12px] text-muted">{L(inst.note)}</p>}
+          {/* (a text held as adopted, beside its wording in force: which of the two this is, and the link to the other) */}
+          {text?.amendments?.length && INSTRUMENT[`${law}-current`] && (
+            <p className="text-[12px] text-muted">{L(adoptedWordingWords(text.amendments.length))}{" "}
+              {onOpen ? <button type="button" onClick={() => onOpen(`${law}-current`)} className="text-accent-text underline decoration-dotted underline-offset-2 hover:no-underline">{L(INSTRUMENT[`${law}-current`].short)}</button> : L(INSTRUMENT[`${law}-current`].short)}</p>
+          )}
           <p className="text-[12px] text-faint">
             <a href={inst.source} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-accent-text hover:underline">{say(L_LAW_UI.source)} <ExternalLink className="size-3" /></a>
             {text?.source ? ` · ${say(L_LAW_UI.read)} ${fmtDate(text.source.read, lang)}${text.source.official ? "" : say(L_LAW_UI.unofficialCopy)}` : ""}

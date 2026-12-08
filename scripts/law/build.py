@@ -15,7 +15,7 @@ regulations from the Eurasian Economic Commission's page for each (eec.eaeunion.
 refused. Sources are read from the network; `--cache DIR` keeps them. Needs Python 3.10+, python-docx and
 pdftotext (poppler) for the EAEU's Word and PDF files.
 """
-import argparse, datetime, json, os, re, sys
+import argparse, datetime, hashlib, json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 from official import eaeu_text, eec_text, files_text, pravo_text, publication_text  # noqa: E402
@@ -51,16 +51,35 @@ def build(src, cache):
         bad = [u for u in src["files"] + ([src["page"]] if src.get("page") else []) if urlparse(u).hostname not in FILE_HOSTS]
         if bad:
             raise ValueError(f"not an official host: {bad}")
-        lines, meta = files_text(src["files"], cache, src.get("page"), src.get("ocr", "rus"), src.get("pages"), src.get("columns", False))
+        if src.get("annexes"):
+            return build_files_by_annex(src, cache)
+        lines, meta = files_text(src["files"], cache, src.get("page"), src.get("ocr", "rus"), src.get("pages"), src.get("columns", False), src.get("reocr", False))
     else:
         lines, meta = eaeu_text(src["page"], cache)
     ranges = src.get("articles")
-    provs = segment_ru(lines, src.get("scheme", "code"), ranges)
+    provs = segment_ru(lines, src.get("scheme", "code"), ranges, lang=src.get("lang", "ru"))
     if ranges:
         provs = [p for p in provs if within(p["id"], ranges)]
     if src.get("only"):
         provs = [p for p in provs if any(p["id"].startswith(x) for x in src["only"])]
     return finish(src, provs, meta)
+
+
+def build_files_by_annex(src, cache):
+    """An act's current wording as the Commission posts it, one file to an annex (and files of other acts beside them):
+    each file is cut by itself, as the annex the list `annexes` gives it ("2": annex 2 of the act; "x4": a file of
+    another act, its provisions prefixed "x4-"), so the act's annexes carry the numbers the act gives them, not the
+    order of the files."""
+    provs, used, shas, files, ocr = [], set(), [], [], False
+    for u, tag in zip(src["files"], src["annexes"]):
+        lines, meta = files_text([u], cache, src.get("page"), src.get("ocr", "rus"), src.get("pages"), src.get("columns", False), src.get("reocr", False))
+        got = segment_ru(lines, src.get("scheme", "code"), src.get("articles"), annex=tag if tag.isdigit() else None, lang=src.get("lang", "ru"))
+        if not tag.isdigit():
+            got = [{**p, "id": f"{tag}-{p['id']}"} for p in got]
+        provs += [p for p in got if p["id"] not in used]
+        used |= {p["id"] for p in got}
+        shas.append(meta["sha256"]); files += meta["files"]; ocr = ocr or bool(meta.get("ocr"))
+    return finish(src, provs, {"url": src.get("page") or src["files"][0], "files": files, "sha256": hashlib.sha256("".join(shas).encode()).hexdigest(), **({"ocr": True} if ocr else {})})
 
 
 def finish(src, provs, meta):
@@ -80,7 +99,7 @@ def finish(src, provs, meta):
             raise ValueError(f'{src["id"]} {r["id"]}: the repair {r["old"]!r} is not found once')
         text[lang] = text[lang].replace(r["old"], r["new"])
     source = {"url": meta["url"], "lang": src.get("lang", "ru"), "official": True, "sha256": meta["sha256"], "read": datetime.date.today().isoformat()}
-    for k in ("wording", "state", "publication", "published", "files", "amendedBy", "ocr"):
+    for k in ("wording", "title", "state", "publication", "published", "files", "amendedBy", "ocr"):
         if meta.get(k):
             source[k] = meta[k]
     if "wordingOfficial" in meta:
@@ -131,6 +150,7 @@ def main():
     ap.add_argument("--cache", default=os.environ.get("LAW_CACHE"))
     # (the acts that amend an instrument only: its own text kept as last built, its amendments read and indexed)
     ap.add_argument("--amendments-only", action="store_true")
+    ap.add_argument("--keep-amendments", action="store_true")
     args = ap.parse_args()
     manifest = json.load(open(os.path.join(os.path.dirname(__file__), "sources.json")))
     os.makedirs(OUT, exist_ok=True)
@@ -152,7 +172,12 @@ def main():
             print(f"{inst['id']}: not built ({e})", file=sys.stderr, flush=True)
             continue
         if inst["sources"][0].get("amendments"):
-            doc["amendments"] = amendments(inst["sources"][0]["amendments"], args.cache)
+            old = os.path.join(OUT, f"{inst['id']}.json")
+            # (--keep-amendments: the text only is read again; the index of its amending acts stays as it was)
+            if args.keep_amendments and os.path.exists(old):
+                doc["amendments"] = json.load(open(old, encoding="utf-8")).get("amendments", [])
+            else:
+                doc["amendments"] = amendments(inst["sources"][0]["amendments"], args.cache)
         want = inst.get("expect")
         n = len(doc["provisions"])
         flag = "" if not want or n >= want else f"  (expected at least {want})"

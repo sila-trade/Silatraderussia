@@ -452,7 +452,7 @@ export function rowsAsking(st: Pick<State, "docs">, s: Shipment, type: DocType):
   return { asking, said };
 }
 
-/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.1, 4.3). */
+/** The amount from which an import contract is registered with the authorised bank (Инструкция Банка России № 181-И, п. 4.1, 4.3, in the wording of the Указание № 6819-У). */
 export const UNK_FROM_RUB = 3_000_000;
 /**
  * Whether a unique contract number is in the form the bank gives it, YYMMNNNN/BBBB/FFFF/K/L (Инструкция Банка России
@@ -1794,11 +1794,11 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", coverWeights: "cover-weights", seals: "seals", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", form: "form", hs: "hs", insurance: "insurance", listed: "listed", invoiceMaker: "invoice-maker", issued: "issued", issuer: "issuer", maker: "maker", math: "math", measures: "measures", origin: "origin", producer: "producer", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", typeApproval: "type-approval", validity: "validity", weights: "weights", zone: "zone" } as const;
+export const CHECK = { added: "added", coverWeights: "cover-weights", seals: "seals", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", hs: "hs", insurance: "insurance", listed: "conformity-lists", invoiceMaker: "invoice-maker", issuer: "issuer", math: "math", measures: "measures", origin: "origin", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", transfer: "transfer", typeApproval: "type-approval", validity: "validity", weights: "weights" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
-const MEDICINES_AGENCY = 8, RADIO_AGENCY = 11;
+const MEDICINES_AGENCY = 8;
 /** A goods line is food whose shelf life is checked on arrival (5g): food by its body, or food of animal origin under
  * veterinary control (ТР ТС 021/2011). */
 export const isFoodLine = (hs?: string) => !!hs && (isFoodBy(lineOf(hs)?.agencies ?? []) || animalFood(hs));
@@ -2236,7 +2236,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const transferOf = (it?: ChecklistItem) => (it?.doc ? st.docs[it.doc] : undefined);
     const deposit = transferOf(s.checklist.find((i) => i.type === "SETTLE" && !i.question && !!i.doc));
     const acct = (x?: string) => (x ?? "").replace(/[\s-]/g, "").toUpperCase();
-    const check = (key: string, tf: Doc, label: Bi) => {
+    const check = (key: CheckKey, tf: Doc, label: Bi) => {
       if (!pf || (tf.total === undefined && !tf.payAccount)) return;
       const cur = (pf.currency ?? "").toUpperCase(), sent = (tf.currency ?? cur).toUpperCase();
       const bad: Bi[] = [];
@@ -2247,7 +2247,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           : fragment(msg("engine.transfer.sent", { total: { money: tf.total ?? 0, currency: sent }, account: { code: tf.payAccount ?? "" } })),
         docs: [tf.id, pf.id] });
     };
-    if (s.payment === "advance" && deposit) check("transfer", deposit, b("Transfer went to the proforma's account", "Платеж поступил на счет, указанный в проформе-инвойсе"));
+    if (s.payment === "advance" && deposit) check(CHECK.transfer, deposit, b("Transfer went to the proforma's account", "Платеж поступил на счет, указанный в проформе-инвойсе"));
   }
   // (whether a payment goes to the seller's own account is the importer's and its bank's to check, never Sila's: the
   // owner, 6 November. The seller's verified accounts stay on its company and on its collection instruction)
@@ -2292,12 +2292,12 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
         docs: [pl.id] });
     }
   }
-  // 5j. radio-electronic equipment on the document for its models (Roskomnadzor's, or the FSB's notification: Решение
-  //     Коллегии ЕЭК № 30, its list of radio-electronic means), and vehicles on their type approval (ОТТС, ТР ТС 018/2011,
-  //     п. 14: a vehicle type is released for circulation on the approval of its type; manual run 08 had an approval for
-  //     other models pass); the document covers every unit of the models it names (its validity is 5b's)
+  // 5j. vehicles on their type approval (ОТТС, or the certificate of the construction's safety, СБКТС: ТР ТС 018/2011,
+  //     пп. 7, 8: a vehicle type is released for circulation on the approval of its type; manual run 08 had an approval for
+  //     other models pass); the document covers every unit of the models it names (its validity is 5b's). Radio-electronic
+  //     equipment has no approval of type: its notification is another body's and is no type approval (L1-08)
   {
-    const radio = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(RADIO_AGENCY) || onList(TYPE_APPROVED, l.hs));
+    const radio = goodsLines(st, s).filter((l) => onList(TYPE_APPROVED, l.hs));
     const t = docOf(st, s, "TYPE");
     if (radio.length && t?.covers?.models?.length) {
       const approved = t.covers.models;
@@ -2439,7 +2439,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 9c. an import contract of 3 million roubles or more is registered with the authorised bank, which gives it its unique
   //     number, and the declaration carries the number with the contract in box 44 (Инструкция Банка России № 181-И,
-  //     п. 4.1, 4.3, 5.7; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
+  //     п. 4.1, 4.3 (as the Указание № 6819-У wrote it), 5.7; filing.ts box44). A flag: the registration is the bank's (QA RC-11)
   {
     const u = contractToRegister(st, s);
     if (u) checks.push({ key: CHECK.unk, label: b("The contract's unique number (UNK)", "Уникальный номер контракта (УНК)"), state: u.unk && unkForm(u.unk, st.docs[u.doc]?.date) ? "pass" : "warn", docs: [u.doc],

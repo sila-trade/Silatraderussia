@@ -2753,6 +2753,7 @@ export const MESSAGES = {
   "watch.notALineWords.1": { en: "{code} isn't a line of the EAEU tariff.", ru: "{code} не является кодом ТН ВЭД ЕАЭС.", p: { code: "code" } },
   "watch.specificDutyWords.1": { en: "Specific: {note}", ru: "Специфическая: {note}", p: { note: "code" }, moved: true },
   "watch.citedWholeWords.1": { en: "Cited as a whole: {n} articles.", ru: "Цитируется целиком: статей — {n}.", p: { n: "code" } },
+  "watch.adoptedWordingWords.1": { en: "This is the text as adopted; {n} decisions have amended it since. The wording in force:", ru: "Текст в первоначальной редакции; изменения внесены решениями: {n}. Действующая редакция:", p: { n: "code" } },
   "watch.rateDutyWords.1": { en: "{rate}% duty", ru: "Пошлина {rate} %", p: { rate: "n" }, moved: true },
   "watch.removeCodeWords.1": { en: "Remove {code}", ru: "Удалить {code}", p: { code: "code" } },
 

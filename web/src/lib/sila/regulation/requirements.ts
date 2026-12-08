@@ -110,7 +110,8 @@ const vet317 = cite("cu-317-2010");
 const vetLaw = (...a: string[]) => cite("ru-law-4979-1", ...a);
 const phyto = (...a: string[]) => cite("eec-157-2016", ...a);
 const plantLaw = (...a: string[]) => cite("ru-fz-206-2014", ...a);
-const san = (...a: string[]) => cite("cu-299-2010", ...a);
+/** a point of the sanitary measures Decision 299 approves, in its wording in force (the Procedure, annex 2 of the current text) */
+const san = (...a: string[]) => cite("cu-299-2010-current", ...a);
 const sanLaw = (...a: string[]) => cite("ru-fz-52-1999", ...a);
 const conformity = (...a: string[]) => cite("eec-130-2021", ...a);
 const techLaw = (...a: string[]) => cite("ru-fz-184-2002", ...a);
@@ -119,7 +120,7 @@ const ntm = cite("eec-30-2015");
 /** a point of a regulation Decision 30 approves, in its wording in force ("A14-8": annex 14, point 8) */
 const nt = (...pts: string[]) => cite("eec-30-2015-current", ...pts);
 /** the rules of origin for the tariff preferences (Решение Совета ЕЭК № 60) */
-const pref = (...a: string[]) => cite("eec-60-2018", ...a);
+const pref = (...a: string[]) => cite("eec-60-2018-current", ...a);
 const embargo = (...a: string[]) => cite("ru-pp-778-2014", ...a);
 const alcohol = (...a: string[]) => cite("ru-fz-171-1995", ...a);
 const tobacco = (...a: string[]) => cite("ru-fz-203-2023", ...a);
@@ -136,7 +137,7 @@ export const REQUIREMENTS: Requirement[] = [
   // goods of a developing or least developed country on the Commission's list, Договор о ЕАЭС ст. 36)
   R("origin-proof", "ru-fts", { preference: true }, "document", ru("For the tariff preference: a certificate of origin on form A issued by the authorised body of the country the goods are of, or, for a consignment whose customs value is no more than the equivalent of EUR 5,000, a declaration of origin on the commercial documents",
     "Для тарифной преференции: сертификат о происхождении товара формы «А», выданный уполномоченным органом страны происхождения, либо для партии таможенной стоимостью не более суммы, эквивалентной 5 000 евро, декларация о происхождении товара в коммерческих документах"),
-    "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-30", "A1-41", "A1-42")], "text", { doc: "COO", by: "exporter" }),
+    "with-documents", [...cite("eaeu-treaty", "36"), ...pref("A1-24", "A1-32", "A1-33")], "text", { doc: "COO", by: "exporter" }),
   // (a free trade agreement's rates, on goods of the partner's origin the decision on its rates sets below the ЕТТ's:
   // proved by the document of origin the agreement's rules of origin set, presented with the declaration; tariff.ts ftaOn)
   R("origin-fta-vn", "ru-fts", { all: [{ fta: true }, { country: ["VN"] }] }, "document", ru("For the rates under the EAEU–Vietnam Free Trade Agreement: the original certificate of origin on form EAV for this consignment, issued by Vietnam's authorised body before or at export, valid 12 months from its issue and presented no later than the declaration is filed. Not needed where the goods' customs value is no more than USD 200",
@@ -247,7 +248,7 @@ export const REQUIREMENTS: Requirement[] = [
   R("vet-register", "ru-rsn", { agency: [1] }, "registration",
     ru("Goods under veterinary control come in only from exporting establishments on the register of organisations and persons producing, processing or storing them for import into the Union (point 3.16)",
       "Ввоз подконтрольных товаров разрешается с предприятий-экспортеров, включенных в Реестр организаций и лиц, осуществляющих производство, переработку и (или) хранение подконтрольных товаров, ввозимых на таможенную территорию Союза (п. 3.16 Положения)"),
-    "before-import", cite("cu-317-2010", "A2-1-4"), "list", { by: "exporter",
+    "before-import", cite("cu-317-2010-current", "A2-3-16"), "list", { by: "exporter",
       onList: ru("Whether the establishment is on the register on the day of shipment, for the goods it ships, Rosselkhoznadzor sees in FGIS Cerberus", "Включено ли предприятие в Реестр на день отгрузки по отгружаемой продукции, Россельхознадзор проверяет во ФГИС «Цербер»") }),
   // (goods bearing a trademark come in with its rightholder's consent; without it, only goods of the groups the Ministry of
   // Industry and Trade lists that the rightholder or another with its consent put on the market abroad (parallel import).
@@ -295,12 +296,12 @@ export const REQUIREMENTS: Requirement[] = [
   // ---------------------------------------------------------------- state registration (Роспотребнадзор, mark 4)
   R("sgr", "ru-rpn", { agency: [4] }, "registration", ru("A certificate of state registration in the EEC's unified register: goods subject to state registration are imported only with it (point 17 of the Procedure)",
     "Свидетельство о государственной регистрации, внесенное в Единый реестр ЕЭК: продукция, подлежащая государственной регистрации, ввозится только при его наличии (п. 17 Порядка)"),
-    "before-import", [...san("A4-17"), ...sanLaw("43")], "text", { doc: "SGR", by: "importer",
+    "before-import", [...san("A2-17"), ...sanLaw("43")], "text", { doc: "SGR", by: "importer",
       ask: { rule: "G-SGR", owner: "importer", due: "before_declaration", goods: ["food", "chemicals"], note: ru("The registration's number in the EEC's register: the manufacturer or the importer obtains it", "Номер СГР из Единого реестра ЕЭК: получает изготовитель или импортер") } }),
   // (a line the list names only in part, "из 2915": the registration where the goods are those it names; not asked)
   R("sgr-part", "ru-rpn", { agency: [15] }, "registration", ru("Goods the list names as part of a heading are imported with a certificate of state registration in the EEC's unified register where they are those the list names (point 17 of the Procedure)",
     "Товары, которые перечень называет частью позиции, ввозятся со свидетельством о государственной регистрации, внесенным в Единый реестр ЕЭК, если относятся к названным в перечне (п. 17 Порядка)"),
-    "before-import", [...san("A4-17"), ...sanLaw("43")], "list", { doc: "SGR", by: "importer", onList: ru("Where the goods are those section II of the list names", "Где товар относится к названным в разделе II перечня") }),
+    "before-import", [...san("A2-17"), ...sanLaw("43")], "list", { doc: "SGR", by: "importer", onList: ru("Where the goods are those section II of the list names", "Где товар относится к названным в разделе II перечня") }),
 
   // ---------------------------------------------------------------- the technical regulations' conformity document (ФГИС Росаккредитации)
   // (a wheeled vehicle's conformity is its type approval, vehicle-type below: lists.ts ROAD_VEHICLES)

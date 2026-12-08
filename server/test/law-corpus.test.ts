@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { agencyChecks, PLAN_RULES, suggestPath } from "@core/agency";
 import { originGroup, RULES } from "@core/catalog";
+import { DTS1_LAW } from "@core/broker-ui";
 import { CHECK_LAW } from "@core/check-law";
 import { LIBRARY } from "@core/library";
 import { GROUPS } from "@core/conformity";
@@ -47,7 +48,7 @@ function cites(x: unknown, out: Cite[] = [], seen = new Set<unknown>()): Cite[] 
 describe("the corpus", () => {
   const st = seed();
   const all = [
-    ...cites(REQUIREMENTS), ...cites(PLAN_RULES), ...cites(GROUPS), ...cites(CHECK_LAW),
+    ...cites(REQUIREMENTS), ...cites(PLAN_RULES), ...cites(GROUPS), ...cites(CHECK_LAW), ...cites(DTS1_LAW),
     // and what the rules say on the example files
     ...st.shipments.flatMap((s) => [st.orgs.rsn, st.orgs.rpn].filter(Boolean).flatMap((o) => cites([suggestPath(st, s, o), agencyChecks(st, s, o)]))),
     ...st.shipments.flatMap((s) => cites(originClaim(st, s))),
@@ -83,6 +84,12 @@ describe("the corpus", () => {
       if (!text(c.law).provisions.some((p) => p.id === c.art)) bad.push(`${citeText([c]).en}: no such article in ${c.law}.json`);
     }
     expect([...new Set(bad)]).toEqual([]);
+  });
+
+  it("a requirement's citation of a point is to the wording in force where the library holds the decision as adopted and in force", () => {
+    const twin = (law: string) => !!INSTRUMENT[`${law}-current`];
+    expect(all.filter((c) => c.art && twin(c.law)).map((c) => citeText([c]).en)).toEqual([]);
+    expect(all.some((c) => c.law === "cu-299-2010-current" && c.art === "A2-17")).toBe(true);
   });
 
   it("every instrument whose text Sila holds has its file, with its source and provisions, and is in the build", () => {
@@ -275,5 +282,67 @@ describe("the registry's connections", () => {
     }
     expect(seen).toBeGreaterThan(5);
     expect([...new Set(bad)]).toEqual([]);
+  });
+});
+
+// The texts the corpus holds are the acts as printed (L1-02, L1-04, L1-05, L1-06, L1-07, L1-14, L5-10).
+describe("the corpus's texts", () => {
+  type Prov = { id: string; marker?: string; blank?: boolean; text: Record<string, string> };
+  const prov = (id: string) => (text(id) as unknown as { provisions: Prov[] }).provisions;
+  const ru = (p?: Prov) => p?.text.ru ?? "";
+  const bank = fs.readdirSync(LAW).filter((f) => /^ru-cbr-.*\.json$/.test(f)).map((f) => f.replace(".json", ""));
+
+  it("a text of the Bank of Russia reads as Russian, not as Latin look-alikes of its letters, and 181-I is cut into its points", () => {
+    expect(bank.length).toBeGreaterThanOrEqual(7);
+    for (const id of bank) {
+      const all = prov(id).map(ru).join("\n");
+      const lat = (all.match(/[A-Za-z]/g) ?? []).length, cyr = (all.match(/[А-Яа-яЁё]/g) ?? []).length;
+      expect(lat / Math.max(1, lat + cyr), id).toBeLessThan(0.05);
+    }
+    const ids = prov("ru-cbr-181i").map((p) => p.id);
+    expect(["D4-1", "D4-2", "D5-1", "D6-1"].filter((x) => !ids.includes(x))).toEqual([]);
+  });
+
+  it("181-I has every Direction that amends it, and its point 4.3 is written in one of them", () => {
+    const directions = INSTRUMENTS.filter((x) => /^ru-cbr-\d+u$/.test(x.id)).map((x) => x.id);
+    expect(directions).toEqual(expect.arrayContaining(["ru-cbr-4629u", "ru-cbr-4855u", "ru-cbr-6062u", "ru-cbr-6663u", "ru-cbr-6819u", "ru-cbr-7489u"]));
+    const note = INSTRUMENT["ru-cbr-181i"].note?.ru ?? "";
+    expect(directions.filter((id) => !note.includes(id.replace(/^ru-cbr-0*(\d+)u$/, "$1-У")))).toEqual([]);
+    expect(directions.some((id) => prov(id).some((p) => /Дополнить пунктом 4\.3 следующего содержания/.test(ru(p))))).toBe(true);
+  });
+
+  it("a Regulation's section is a provision of its own: Decision 317's point 3.16 starts «Ввоз подконтрольных товаров», point 1.4 stays short", () => {
+    for (const id of ["cu-317-2010", "cu-317-2010-current"]) {
+      const p = prov(id);
+      expect(ru(p.find((x) => x.id === "A2-3-16")), id).toMatch(/^Ввоз подконтрольных товаров на таможенную территорию/);
+      expect(ru(p.find((x) => x.id === "A2-1-4")).length, id).toBeLessThan(2000);
+      // (the Regulation's own points, up to the section that sets out the forms: none runs on into the next)
+      expect(p.filter((x) => /^A2-([1-9]|10)-\d+$/.test(x.id) && ru(x).length > 8000).map((x) => x.id), id).toEqual([]);
+    }
+  });
+
+  it("an act cut into articles keeps each as its own, in numbers that rise without a gap, and blank only where the publisher prints none", () => {
+    for (const [id, last] of [["tr-ts-012", 8], ["cmr-1956", 51]] as const) {
+      const p = prov(id);
+      // (blank only where the publisher prints the number alone: a marker with the article's words in it is text cut into the marker)
+      expect(p.filter((x) => x.blank && /[a-zа-я]{4,}/i.test((x.marker ?? "").replace(/^(Статья|Article)\.?\s*\d+/i, ""))).map((x) => x.id), id).toEqual([]);
+      expect(Array.from({ length: last }, (_, i) => String(i + 1)).filter((n) => !p.some((x) => x.id === n)), id).toEqual([]);
+      expect(p.filter((x) => /^\d+$/.test(x.id) && !ru(x).length && !x.text.en).map((x) => x.id), id).toEqual([]);
+    }
+    // (an article of CMR opens on the article's own text, and a convention's annexes aren't read into its last article)
+    expect(prov("cmr-1956").find((x) => x.id === "17")?.text.en).toMatch(/^1\. The carrier shall be liable for the total or partial loss/);
+    expect(prov("smgs").find((x) => x.id === "60")?.text.ru.length).toBeLessThan(3000);
+  });
+
+  it("an instrument's title is the official title of its text where the corpus read one, and the Board decisions the customs value rests on are held", () => {
+    const heading = JSON.parse(fs.readFileSync(path.join(LAW, "ru-pp-778-2014.json"), "utf8")) as { source: { title?: string } };
+    expect(heading.source.title).toBeTruthy();
+    // (the portal's metadata and the act's printed page agree but for a digit dropped from one number: each of its segments is in the title)
+    const title = INSTRUMENT["ru-pp-778-2014"].title.ru ?? "";
+    expect(heading.source.title!.split(/,\s|\sи\s/).filter((seg) => !title.includes(seg.replace(/^от\s/, "от ").trim()))).toEqual([]);
+    for (const id of ["eec-board-83-2018", "eec-board-137-2024", "eec-board-11-2023"]) expect(INSTRUMENT[id], id).toBeTruthy();
+    // (the DVD-1 sheet's subtitle cites the decision it shares the carriage and the insurance by)
+    expect(DTS1_LAW.map((c) => c.law)).toEqual(["eec-board-83-2018"]);
+    expect(INSTRUMENT["eec-board-83-2018"].note?.ru).toContain("№ 137");
   });
 });

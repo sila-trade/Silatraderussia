@@ -137,10 +137,17 @@ describe("medicines (Federal Law No. 61-FZ)", () => {
   });
 });
 
-describe("radio-electronic means (Решение Коллегии ЕЭК № 30)", () => {
-  it("the type approval covers the models invoiced; a model it doesn't name fails", () => {
+describe("vehicles and radio-electronic means: the type approval (ТР ТС 018/2011, пп. 7, 8)", () => {
+  it("a radio-electronic model is not matched against a vehicle's type approval", () => {
     const s = file();
-    goods(s, ["8517620009", "8517620009"], { model: ["RT-AX58", "RT-AX88"] });
+    goods(s, ["8517620009"], { model: ["RT-AX58"] });
+    attach(s, "TYPE", { date: "2026-06-01", validUntil: "2029-06-01", covers: { models: ["OTHER"] } });
+    expect(checkOf(s, "type-approval")).toBeUndefined();
+  });
+
+  it("the type approval covers the vehicle models invoiced; a model it doesn't name fails", () => {
+    const s = file();
+    goods(s, ["8703231900", "8703231900"], { model: ["RT-AX58", "RT-AX88"] });
     const t = attach(s, "TYPE", { date: "2026-06-01", validUntil: "2029-06-01", covers: { models: ["RT-AX58", "RT-AX88"] } });
     expect(checkOf(s, "type-approval")?.state).toBe("pass");
     t.covers = { models: ["RT-AX58"] };

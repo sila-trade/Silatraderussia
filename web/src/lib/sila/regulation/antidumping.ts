@@ -10,8 +10,9 @@ import { INSTRUMENT } from "../law";
 // amended, extended or suspended it), checked against both on 6 December 2026: 28 measures on 15 origins. Each is in the
 // corpus by the decision that sets it as it stands (law-ru.ts). Not held: a producer's price undertaking, under which its
 // goods pay no duty on its certificate (the decision's annex lists the producers): their goods show the producer's rate.
-// The register is watched for new measures, reviews and extensions like the tariff; a measure missing here is a duty
-// Sila doesn't estimate (QA RC-08).
+// The decisions that set, extend, review or end a measure are watched where they are published, the Union's legal portal
+// (server/src/regulation/sources.ts, eaeu-trade-defence and eaeu-new-decisions); the register itself is an application with
+// no public text to read and isn't. A measure missing here is a duty Sila doesn't estimate (QA RC-08).
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 

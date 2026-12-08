@@ -54,6 +54,8 @@ export const specificDutyWords = (note: string): Bi => renderBi(msg("watch.speci
 /** A law's item numbers cited, and a law cited as a whole. */
 export const itemsWords = (items: (string | number)[]): Bi => b(`item ${listIn(items, "en", { and: false })}`, `п. ${listIn(items, "ru", { and: false })}`);
 export const citedWholeWords = (n: number): Bi => renderBi(msg("watch.citedWholeWords.1", { n: { code: `${n}` } }));
+/** A text held as adopted, which the decisions it lists have amended since: which wording the panel shows, and where the wording in force is (L1-07). */
+export const adoptedWordingWords = (n: number): Bi => renderBi(msg("watch.adoptedWordingWords.1", { n: { code: `${n}` } }));
 /** The open files a measure reaches (more than one). */
 export const measureReachesWords = (n: number): Bi => b(`${countOf("openFile", n).en} ${n === 1 ? "has these goods: it shows the measure, and its importer and broker are told" : "have these goods: each shows the measure, and their importers and brokers are told"}.`, `${n === 1 ? "Эти товары есть в одном открытом досье: в нем показана мера, а импортер и таможенный представитель по досье получают уведомление" : `Эти товары есть в открытых досье (${n}): в каждом показана мера, а импортеры и таможенные представители по этим досье получают уведомление`}.`);
 /** A tariff line's ad valorem duty; removing a code; how many codes. */
