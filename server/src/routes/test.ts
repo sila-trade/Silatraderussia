@@ -13,6 +13,9 @@ import { connect } from "../db/client";
 import { tx } from "../db/q";
 import type { Bus } from "../http/bus";
 import type { State } from "@core/types";
+/** A database a test reset may empty: one named for tests or a developer's own (sila_test, sila_live, sila_scenario,
+ * sila_load_test, sila_dev); never a stack's working one (sila, sila_production). */
+export const testDatabase = (name: string) => /(^|_)(test|live|scenario|e2e|dev)(_|$)/.test(name);
 /** The append-only evidence: its guards refuse a truncate, a delete or a change; a test reset lifts them for its own database. */
 const GUARDED = ["audit", "ledger_events", "ledger_batches", "signatures"];
 
@@ -31,7 +34,13 @@ export function testRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     return reply;
   });
   // (`state`: a whole state a walk saved at a step, for reviewing each party's screens on that file as it stood)
-  app.post("/api/test/reset", { bodyLimit: 32 * 1024 * 1024 }, async (req) => {
+  app.post("/api/test/reset", { bodyLimit: 32 * 1024 * 1024 }, async (req, reply) => {
+    // The reset empties the database it serves and deletes every sign-in at its Keycloak, so it runs only on a database
+    // named for tests or a developer's own (testDatabase), as test/db.ts freshDb does: a stack that
+    // holds real work, started with the test routes on by mistake, refuses it (the audit, on the developers' report of
+    // 8 December 2026: one live run against such a stack wiped its database and its users)
+    const [{ name }] = (await pool.query<{ name: string }>("select current_database() as name")).rows;
+    if (!testDatabase(name)) return reply.code(409).send({ error: "not_a_test_database", message: `refusing to reset ${name}: the test reset runs on a database named for tests or development (*_test, *_live, *_scenario, *_dev)` });
     const b = z.object({
       scenario: z.enum(["base", "demo"]).default("demo"), password: z.string().min(12).optional(), state: z.record(z.string(), z.unknown()).optional(),
       // a Sila staff account, as `npm run admin:create` makes one (what production starts from with the base scenario)

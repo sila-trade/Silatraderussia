@@ -6,6 +6,7 @@ import { buildApp } from "../src/app";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
 import { loadConfig } from "../src/config";
+import { testDatabase } from "../src/routes/test";
 import { freshDb } from "./db";
 
 // Every route of the API, asked by someone with no session and no link: nothing but what is public by design answers,
@@ -62,5 +63,8 @@ describe("the API, asked by no one", () => {
     const mail = (secret?: string) => app.inject({ method: "GET", url: "/api/test/mail?to=x@sila.example", headers: secret === undefined ? {} : { "x-sila-test": secret } });
     expect([(await mail()).statusCode, (await mail("guess-guess-guess-guess")).statusCode, (await mail(loadConfig().TEST_ROUTES_SECRET)).statusCode]).toEqual([404, 404, 200]);
     expect(() => loadConfig({ ...process.env, TEST_ROUTES: "true", TEST_ROUTES_SECRET: "" })).toThrow(/TEST_ROUTES_SECRET/);
+    // and its reset empties only a database named for tests or development, never a stack's working one
+    expect(["sila_test", "sila_live", "sila_scenario", "sila_load_test", "sila_dev", "sila", "sila_production", "sila_ru"].map(testDatabase))
+      .toEqual([true, true, true, true, true, false, false, false]);
   });
 });

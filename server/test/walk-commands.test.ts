@@ -36,7 +36,9 @@ type Recorded = { name: string; actor: Actor | null; args: unknown[]; now: numbe
 if (!fs.readdirSync(DIR).length) {
   // the rules' lane as before a commit (the quick walks, every core test): about three minutes, every command they use
   // recorded once
-  const r = spawnSync("node", ["scripts/test.mjs", "core"], { cwd: path.join(import.meta.dirname, ".."), env: { ...process.env, SILA_WALKS: "quick", SILA_RECORD: DIR }, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
+  // (not the audit's proofs, test/zz-audit: they are its acceptance, each failing until its card is fixed, and record
+  // no command a walk doesn't)
+  const r = spawnSync("node", ["scripts/test.mjs", "core", "--exclude=test/zz-audit/**"], { cwd: path.join(import.meta.dirname, ".."), env: { ...process.env, SILA_WALKS: "quick", SILA_RECORD: DIR }, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   if (r.status !== 0) throw new Error(`the rules' lane didn't run: ${(r.stdout + r.stderr).slice(-2000)}`);
 }
 
