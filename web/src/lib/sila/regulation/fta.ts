@@ -40,7 +40,7 @@ const vn = (...a: string[]) => cite("eaeu-vn-fta-2015", ...a), ir = (...a: strin
 // under customs control (5.1 а, б, г). The parties to the rules, besides Russia: Armenia, Azerbaijan, Belarus,
 // Kazakhstan, Kyrgyzstan, Moldova, Tajikistan and Ukraine (the CIS's register; Uzbekistan and Turkmenistan aren't))
 const CIS: Omit<FtaProof, "cite"> & { cite: Omit<FtaProof["cite"], "rates"> } = {
-  declaration: { upTo: 5000, currency: "USD" }, revised: "2026-12-06", residents: ["AM", "AZ", "BY", "KZ", "KG", "MD", "TJ", "UA"],
+  declaration: { upTo: 5000, currency: "USD" }, revised: "2026-12-08", residents: ["AM", "AZ", "BY", "KZ", "KG", "MD", "TJ", "UA"],
   cite: { proof: cis("A1-6-1"), issued: cis("A1-6-3"), declaration: cis("A1-6-2"), valid: cis("A1-6-4"), direct: cis("A1-5-1"), residents: cis("A1-5-1"), retro: cis("A1-8-1") },
 };
 // (the CIS rules of 1993, in trade with Uzbekistan and Turkmenistan: the certificate on form CT-1 issued by the
@@ -56,22 +56,22 @@ const noteGe = cite("ru-mid-note-ge-2010");
 
 export const FTA_PROOF: Record<string, FtaProof> = {
   // the certificate on form EAV only (art. 4.16), issued before or at export (4.18); none up to USD 200 (4.17)
-  VN: { revised: "2026-11-29", none: { amount: 200, currency: "USD" }, cite: { rates: cite("eec-board-36-2016", "D1", "D2"), proof: vn("4-16"), issued: vn("4-18"), valid: vn("4-16"), direct: vn("4-9"), none: vn("4-17"), retro: vn("4-18") } },
+  VN: { revised: "2026-12-08", none: { amount: 200, currency: "USD" }, cite: { rates: cite("eec-board-36-2016", "D1", "D2"), proof: vn("4-16"), issued: vn("4-18"), valid: vn("4-16"), direct: vn("4-9"), none: vn("4-17"), retro: vn("4-18") } },
   // the certificate on form CT-3, or the producer's or exporter's declaration up to EUR 5,000 (art. 6.15, 6.17); none
   // up to EUR 200 (6.16)
-  IR: { revised: "2026-11-29", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },
+  IR: { revised: "2026-12-08", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },
     cite: { rates: cite("eec-board-1-2025", "D1", "D2"), proof: ir("6-15"), issued: ir("6-15"), declaration: ir("6-17"), valid: ir("6-15", "6-17"), direct: ir("6-9"), none: ir("6-16") } },
   // the paper certificate on form CT-2 (Rules, art. 10, 12), or a declaration up to EUR 5,000 (art. 13); none up to
   // EUR 200 (art. 14)
-  RS: { revised: "2026-11-29", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },
+  RS: { revised: "2026-12-08", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },
     cite: { rates: cite("eec-board-122-2020", "D1", "D2"), proof: rs("A3-10", "A3-12"), issued: rs("A3-12"), declaration: rs("A3-13"), valid: rs("A3-12", "A3-13"), direct: rs("A3-9"), none: rs("A3-14"), retro: rs("A3-12", "A3-18") } },
   // the paper certificate on form EAM, or the producer's or exporter's declaration up to EUR 5,000 (Rules, art. 17, 19,
   // 21); none up to EUR 200 (art. 18)
-  MN: { revised: "2026-11-29", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },
+  MN: { revised: "2026-12-08", declaration: { upTo: 5000, currency: "EUR" }, none: { amount: 200, currency: "EUR" },
     cite: { rates: cite("eec-board-74-2026", "D1", "D2"), proof: mn("17"), issued: mn("19"), declaration: mn("21"), valid: mn("19", "21"), direct: mn("15"), none: mn("18") } },
   // the certificate on form EAE, its original, a copy or an electronic one (art. 3.20, 3.22); a declaration only by an
   // approved exporter, once the parties have notified the system in place (3.24, 3.25); none up to USD 200 (3.21)
-  AE: { revised: "2026-11-29", declaration: "approved", none: { amount: 200, currency: "USD" },
+  AE: { revised: "2026-12-08", declaration: "approved", none: { amount: 200, currency: "USD" },
     cite: { rates: cite("eec-board-113-2026", "D1", "D2"), proof: ae("3-20"), issued: ae("3-22"), declaration: ae("3-24", "3-25"), valid: ae("3-22", "3-25"), direct: ae("3-17"), none: ae("3-21") } },
   // the CIS free trade area: no duty on the goods of the other parties' origin (Договор от 18.10.2011, ст. 2); Uzbekistan
   // under its protocol (ст. 1, 2, приложение 1), its goods proved under the CIS rules of 1993

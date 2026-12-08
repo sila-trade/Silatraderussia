@@ -78,7 +78,8 @@ describe("a desk gets the file at whichever comes first", () => {
     const id = open();
     // (the invoice first: whether a packing list is asked turns on what it gives)
     put(id, "INV");
-    const uses = ["PL", "IMPPERMIT", "VET", "COO"].filter((t) => file(id).checklist.some((i) => i.type === t));
+    // (the certificate of origin the chickens' list asks of the supplier, ПП № 778, isn't one the desk uses)
+    const uses = ["PL", "IMPPERMIT", "VET"].filter((t) => file(id).checklist.some((i) => i.type === t));
     for (const t of uses.slice(0, -1)) put(id, t);
     expect(atRsn(id)).toBe(false);
     put(id, uses.at(-1)!);

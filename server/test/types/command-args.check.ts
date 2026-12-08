@@ -36,8 +36,6 @@ type Internal =
   | `diligenced[1].${"checks[].items[].doc" | "accounts"}`
   // the rules page adds a rule by its mode, origin or goods; a rule's trigger and its being off come from the catalog
   | `addRule[0].when.trigger.${"always" | "agency" | "hs" | "prohibited" | "decree" | "listed" | "origin" | "preference" | "fta" | "ftaOption" | "national" | "antiDumping" | "country" | "dispatched" | "through" | "from" | "mode" | "firstImport" | "purpose" | "branded" | "all" | "any" | "not"}`
-  // (and the goods released in a member state, and Armenia's through Georgia: the file's own facts, engine.ts toRelease, viaThird)
-  | "addRule[0].when.toRelease" | "addRule[0].when.viaThird"
   | "addRule[0].offByAdmin"
   // an order change the supplier accepts is made by the rules themselves (answerOrderChange), as the party that asked it
   | "correctDetails[2]";

@@ -227,7 +227,9 @@ describe("the trigger and the checklist", () => {
     expect(item(open("VN", "0207141001"), "COO")?.rule).toBe("O-COO-VN");
     expect(item(open("MN", "0201202001"), "COO")?.rule).toBe("O-COO-MN");
     expect(item(open("IR", "0201100001"), "COO")?.rule).toBe("O-COO-A");
-    expect(item(open("CN", "0207141001"), "COO")).toBeUndefined();
+    // (China's poultry: no agreement, no preference; the certificate the list of Decree No. 778 asks of any origin, В-07)
+    expect(item(open("CN", "0207141001"), "COO")?.rule).toBe("O-COO-778");
+    expect(item(open("CN", "6109100000"), "COO")).toBeUndefined();
   });
 
   it("asks one certificate per regime the file claims: СТ-3 for the dates the agreement prefers, form A for the beef the system of preferences does (CA-01)", () => {
