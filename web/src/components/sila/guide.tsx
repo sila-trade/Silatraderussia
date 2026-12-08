@@ -77,7 +77,7 @@ export function Guide({ s, me, onOpen }: { s: Shipment; me: Me; onOpen: (key: st
     if (!canRecordDutyExempt(me.st, s, me.actor)) return null;
     // (goods with no duty to pay, an EAEU origin's say, have nothing to exempt)
     const est = docOf(me.st, s, "INV")?.lines?.length ? sheetDuty(me.st, s) : undefined;
-    if (est?.rated && est.rub === 0) return null;
+    if (est?.rated && est.rub + est.adRub === 0) return null;
     return <button onClick={() => setExempting("any")} className="font-medium text-accent-text underline-offset-2 hover:underline">{say(L_GUIDE_UI.exemptFromDutyRecordThe)}</button>;
   }
 

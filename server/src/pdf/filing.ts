@@ -1,10 +1,10 @@
 import { PDFDocument } from "pdf-lib";
-import { COUNTRY, docNamed, MODE, POSTS } from "@core/catalog";
+import { COUNTRY, declaringOffice, docNamed, MODE, POSTS, postName } from "@core/catalog";
 import { declarationOf, docOf, goodsLines, shippedInvoice } from "@core/engine";
 import { consignments, declItems, itemQuantity, filingChecks, filingDocs, filingLeftOut, prefClaimUnmet, packedLines, reportIdOf, SHEET_GROUPS, sheetDuty, sheetRows, tariffUnitWord, type DeclItem } from "@core/filing";
 import { DECLARATION_UI } from "@core/broker-ui";
 import { dts1 } from "@core/dts";
-import { itemBoxes } from "@core/item-boxes";
+import { box47Of, itemBoxes } from "@core/item-boxes";
 import { HOME } from "@core/home";
 import type { Org, Shipment, State } from "@core/types";
 import { fmtNum } from "../../../web/src/lib/format";
@@ -36,7 +36,9 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
     [say(PDF_UI.shipmentFile), s.id],
     [say(PDF_UI.importer), `${imp ? say(imp.name) : "-"}${imp?.ids.cr ? ` · ${imp.ids.cr}` : ""}`],
     [say(PDF_UI.customsBroker), `${say(broker.name)}${broker.ids.brokerLicence ? ` · ${broker.ids.brokerLicence}` : ""}`],
-    [say(PDF_UI.customsPost), `${POSTS[s.post] ? say(POSTS[s.post].name) : s.post} · ${say(MODE[s.mode])}`],
+    // (the post the declaration is filed with, as the sheet says it; the place the goods arrive at is its own line)
+    [say(PDF_UI.customsPost), declaringOffice(s.post) ? `${say(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}` : s.post],
+    [say(PDF_UI.arrivalPlace), `${POSTS[s.post] ? say(postName(s.post)) : s.post} · ${say(MODE[s.mode])}`],
     [say(PDF_UI.goods), `${say(s.goods)} · ${COUNTRY[s.origin.country] ? say(COUNTRY[s.origin.country]) : s.origin.country}`],
     // (prepared and approved by the same authorised signatory is one act: its approval, the owner's decision of 2 November)
     ...(d.approvedBy && d.preparedBy === d.approvedBy ? [] : [[say(PDF_UI.prepared), `${who(d.preparedBy)}${d.preparedAt ? ` · ${day(d.preparedAt)}` : ""}`] as [string, string]]),
@@ -99,7 +101,7 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
   const qty = (it: DeclItem) => { const { invoiced: a, tariff: q } = itemQuantity(it, lines);
     return [a ? `${num(a.qty)} ${unitIn(a.unit, HOME.language)}` : "", q ? `${a ? "= " : ""}${num(q.qty)} ${say(tariffUnitWord(q.qty, q.unit))}` : ""].filter(Boolean).join("\n") || "—"; };
   v.row(ic.map((c) => ({ t: c.h, x: c.x, w: c.w, color: MUTED })), 8);
-  items.forEach((it, i) => { const e = est.each[it.lines[0]], rub = it.lines.reduce((a, x) => a + (est.each[x]?.rub ?? 0), 0); v.row([
+  items.forEach((it, i) => { const e = est.each[it.lines[0]], rub = it.lines.reduce((a, x) => a + (est.each[x]?.rub ?? 0) + (est.each[x]?.adRub ?? 0), 0); v.row([
     { t: String(i + 1), x: ic[0].x, w: ic[0].w }, { t: say(it.desc), x: ic[1].x, w: ic[1].w }, { t: it.hs, x: ic[2].x, w: ic[2].w, font: f.m }, { t: it.origin, x: ic[3].x, w: ic[3].w },
     { t: `${num(it.packages ?? 0)}${it.kind ? ` ${it.kind}` : ""}`, x: ic[4].x, w: ic[4].w }, { t: qty(it), x: ic[5].x, w: ic[5].w },
     { t: num(it.netKg ?? 0), x: ic[6].x, w: ic[6].w },
@@ -109,7 +111,7 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
   v.row([{ t: say(PDF_UI.total), x: ic[0].x, w: 170, font: f.b }, { t: num(packed.total.packages), x: ic[4].x, w: ic[4].w, font: f.b },
     { t: num(packed.total.netKg), x: ic[6].x, w: ic[6].w, font: f.b },
     { t: num(packed.total.grossKg), x: ic[7].x, w: ic[7].w, font: f.b }, { t: num(shipped?.total ?? 0), x: ic[8].x, w: ic[8].w, font: f.b },
-    { t: num(est.rub), x: ic[10].x, w: ic[10].w, font: f.b }], 8);
+    { t: num(est.rub + est.adRub), x: ic[10].x, w: ic[10].w, font: f.b }], 8);
   // the declaration of customs value by item, the broker's page's table turned to fit a page (items down, boxes across):
   // none where the file isn't valued by the first method (DT-09)
   const dts = dts1(st, s);
@@ -126,7 +128,7 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
   // the items' own boxes, from the file's one reading of each (DT-06)
   const boxes = itemBoxes(st, s);
   if (boxes.length) {
-    const excise = boxes.some((x) => x.box47.excise !== undefined), cols = [0, 1, 2, 3, 4, 5, 6, 7, ...(excise ? [8] : [])];
+    const excise = boxes.some((x) => box47Of(x.box47, "excise") !== undefined), anti = boxes.some((x) => box47Of(x.box47, "2050") !== undefined), cols = [0, 1, 2, 3, 4, 5, 6, 7, ...(excise ? [8] : []), ...(anti ? [9] : [])];
     const bc = cols.map((c, i) => (i === 0 ? { x: M, w: 18 } : i === 1 ? { x: M + 20, w: 64 } : { x: M + 90 + (i - 2) * 58, w: 54 }));
     v.space(10);
     v.keep(80);
@@ -134,7 +136,7 @@ function leadPages(pdf: PDFDocument, f: Fonts, st: State, s: Shipment, broker: O
     v.text(say(DECLARATION_UI.itemBoxesSub), { size: 8, color: MUTED, gap: 4 });
     v.row(cols.map((c, i) => ({ t: say(i ? DECLARATION_UI.itemBoxesColumns[c] : PDF_UI.itemNo), x: bc[i].x, w: bc[i].w, color: MUTED })), 7);
     const at = (n?: number) => (n !== undefined ? num(n) : "—");
-    boxes.forEach((x) => v.row([String(x.no), x.hs, x.box36 ?? "—", x.box37 ?? "—", at(x.box45), at(x.box46), at(x.box47.duty), at(x.box47.vat), ...(excise ? [at(x.box47.excise)] : [])]
+    boxes.forEach((x) => v.row([String(x.no), x.hs, x.box36 ?? "—", x.box37 ?? "—", at(x.box45), at(x.box46), at(box47Of(x.box47, "2010")), at(box47Of(x.box47, "5010")), ...(excise ? [at(box47Of(x.box47, "excise"))] : []), ...(anti ? [at(box47Of(x.box47, "2050"))] : [])]
       .map((t, i) => ({ t, x: bc[i].x, w: bc[i].w, font: i > 0 ? f.m : f.r })), 8));
   }
   });

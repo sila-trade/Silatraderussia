@@ -158,6 +158,11 @@ export function docFields(type: DocType): Row[] {
   // what it accepted, read against the transport document: QA DCT-07)
   if (type === "DO1") add(day("storedOn", ui(ENTRY_UI.placedInStorageOn), { read: undefined, start: () => "", need: () => b("Enter the day the goods were placed in storage.", "Укажите день помещения товаров на хранение.") }),
     text("warehouse", ui(ENTRY_UI.warehouseAsNamed), { read: undefined, wide: true, start: () => "" }),
+    // (box 30 of the declaration: the document that includes the warehouse in the register, and the customs post of actual
+    // control its region is the port's, by the posts the classifier of customs bodies names there; В-20)
+    text("svhNo", ui(ENTRY_UI.svhRegisterNo), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    { key: "controlPost", widget: "choice", label: ui(ENTRY_UI.controlPostOfWarehouse), unpicked: ENTRY_UI.notStated, put: (v) => ({ controlPost: v || undefined }),
+      options: (c) => (POSTS[c.s?.post ?? ""]?.controls ?? []).map((p) => ({ value: p.code, label: { en: `${p.customs.en} · ${p.code}`, ru: `${p.customs.ru} · ${p.code}` } })), show: (c) => !!POSTS[c.s?.post ?? ""]?.controls },
     text("against", ui(ENTRY_UI.transportDocumentNumber), { read: undefined, ltr: true, wide: true, start: () => "" }),
     num("packages", ui(ENTRY_UI.packages), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { read: undefined }));
   // (the road carrier's papers: the plates the vehicle documents and the approval name, which the consignment note's are
@@ -238,7 +243,9 @@ export function docFields(type: DocType): Row[] {
   if (type === "ENTRYDECL") add(
     { key: "issuedIn", widget: "country", label: ui(ENTRY_UI.countryOfTheFirstPoint), read: "issuedIn", start: () => "" },
     // (its customs office is the body it was registered with, never the authority heading the page: read as customsOffice)
-    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }));
+    text("issuingBody", ui(ENTRY_UI.customsOffice), { read: "customsOffice", start: () => "" }),
+    // (the box 29 of the declaration: the code of that office, by its state's classifier of customs bodies; В-23)
+    text("entryPost", ui(ENTRY_UI.entryPostCode), { read: undefined, ltr: true, start: () => "" }));
   // the declaration of the member state the goods were released in (В-46): the country, and the procedure it shows; one other
   // than release for domestic consumption takes the file back to customs (engine.ts releasedAbroad)
   if (type === "RELDECL") add(

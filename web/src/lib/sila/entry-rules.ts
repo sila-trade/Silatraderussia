@@ -70,12 +70,12 @@ export function startEntry(type: DocType, s: Shipment, st: Pick<State, "docs" | 
   if (type === "COA") Object.assign(e, { covers: { batches: [] } });
   // a delivery order states the carrier's free time: the declaration's documents are due by its last day
   if (type === "DO") Object.assign(e, { freeUntil: "", issuingBody: "", against: "", container: "" });
-  if (type === "DO1") Object.assign(e, { storedOn: "", warehouse: "", against: "" });
+  if (type === "DO1") Object.assign(e, { storedOn: "", warehouse: "", svhNo: "", controlPost: "", against: "" });
   if (k === "packing") Object.assign(e, { marks: "" });
   // a document of origin in the form the file asks for it (a certificate on form A), which its sender can change
   if (k === "origin") Object.assign(e, { issuedIn: "", issuingBody: "", ...(rule === "O-COO-A" ? { form: "a" } : {}) });
   // the transit declaration the goods came on from where they entered the Union: where, and which customs office
-  if (type === "ENTRYDECL") Object.assign(e, { issuedIn: "", issuingBody: "" });
+  if (type === "ENTRYDECL") Object.assign(e, { issuedIn: "", issuingBody: "", entryPost: "" });
   // (by air the destination is Russia's one airport, whatever the waybill's sender would pick: it is filled in)
   const airport = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : [];
   // (by road the border post the file arrives at: a CMR names where the goods are delivered, rarely the post they enter
@@ -114,7 +114,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
   // what the form adds up from the goods lines (an invoice's total, a packing list's weights) is added up again from the
   // corrected lines, never carried over from the version it replaces
   const summed = kindOf(prev.type) === "invoice" || kindOf(prev.type) === "packing" ? ["total", "packages", "grossKg", "netKg"] : [];
-  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "trailer", "attached", "container", "seal", "shipper", "notify", "freight", "against", "warehouse", "issuedIn", "form", "lines",
+  for (const k of ["number", "currency", "incoterm", "total", "packages", "grossKg", "netKg", "vessel", "voyage", "flight", "plate", "trailer", "attached", "container", "seal", "shipper", "notify", "freight", "against", "warehouse", "svhNo", "controlPost", "entryPost", "issuedIn", "form", "lines",
     "consignee", "covers", "legalised", "retro", "holder", "producer", "producerName", "verifyRef", "body", "calls", "polCode", "podCode", "creditRef", "premium", "cover", "availableWith", "rules", "presentationDays", "tolerance", "partials", "transship", "transshipAt", "shutOut", "shutOutBill", "consigneeAsked", "charterParty", "marks", "payBank", "payBic", "payAccount", "transitNo", "procedure", "unk", "applicant", "species", "appendix", "regs", "establishment", "establishments"]) {
     if (summed.includes(k)) continue;
     const v = was[k];
@@ -133,7 +133,7 @@ export function fromPrevious(e: Entered, prev: Doc): Entered {
 /** The fields as the form names them, for one longer than Sila takes (ENTERED_MAX, LINE_MAX). */
 export const FIELD_NAMES: Record<keyof typeof ENTERED_MAX | keyof typeof LINE_MAX, [string, string]> = {
   number: ["The number", "Номер"], incoterm: ["The Incoterm", "Условия поставки (Инкотермс)"], vessel: ["The vessel", "Судно"], voyage: ["The voyage", "Рейс судна"],
-  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], trailer: ["The trailer", "Прицеп"], attached: ["The documents attached", "Приложенные документы"], container: ["The containers", "Контейнеры"], seal: ["The seals", "Пломбы"], shipper: ["The shipper", "Отправитель"], against: ["The bill it is issued against", "Документ, по которому выдан"], warehouse: ["The warehouse", "Склад"], notify: ["The notify party", "Уведомляемое лицо"], issuingBody: ["The issuing body", "Выдавший орган"],
+  flight: ["The flight", "Авиарейс"], plate: ["The plate", "Госномер"], trailer: ["The trailer", "Прицеп"], attached: ["The documents attached", "Приложенные документы"], container: ["The containers", "Контейнеры"], seal: ["The seals", "Пломбы"], shipper: ["The shipper", "Отправитель"], against: ["The bill it is issued against", "Документ, по которому выдан"], warehouse: ["The warehouse", "Склад"], svhNo: ["The number of the warehouse's register document", "Номер документа о включении склада в реестр"], controlPost: ["The post of actual control", "Пост фактического контроля"], entryPost: ["The entry customs office's code", "Код таможенного органа въезда"], notify: ["The notify party", "Уведомляемое лицо"], issuingBody: ["The issuing body", "Выдавший орган"],
   producerName: ["The producer", "Производитель"], verifyRef: ["The verification code", "Код проверки"], body: ["The body", "Орган"],
   pol: ["The place of loading", "Место погрузки"], pod: ["The place of discharge", "Место выгрузки"], creditRef: ["The credit's reference", "Номер аккредитива"],
   buyerName: ["The buyer", "Покупатель"], availableWith: ["Available with", "Исполняющий банк"], rules: ["The rules", "Правила"], amendment: ["The amendment", "Изменение"],

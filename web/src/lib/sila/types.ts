@@ -240,7 +240,7 @@ export type PostConfig = { notice?: number; noticeBy?: { at: string; by: string 
 export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, attached: 300, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
-  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, unk: 40, procedure: 40, applicant: 200, regs: 400, establishment: 60, establishments: 600, species: 300, transshipAt: 120, shutOutBill: 60,
+  rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, svhNo: 60, controlPost: 8, entryPost: 20, unk: 40, procedure: 40, applicant: 200, regs: 400, establishment: 60, establishments: 600, species: 300, transshipAt: 120, shutOutBill: 60,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -493,6 +493,13 @@ export type Doc = {
    * months of ТК ЕАЭС ст. 101 run from, and the warehouse (DCT-07) */
   storedOn?: string;
   warehouse?: string;
+  /** and the number of the document that includes it in the register of temporary storage warehouse owners, and the
+   * customs post of actual control (its КТО code) the warehouse is in the region of: the declaration's box 30 (В-20) */
+  svhNo?: string;
+  controlPost?: string;
+  /** a transit declaration the goods came on from where they entered the Union: the code of the customs office they
+   * entered by (the declaration's box 29, В-23), in its state's classifier of customs bodies */
+  entryPost?: string;
   freight?: "prepaid" | "collect";
   /** what Sila's reader read sure off the document's file that its sender stated otherwise, of the fields the checks
    * compare (form-reading.ts readOtherwise): the checks stay on what was stated; customs sees this as a signal */

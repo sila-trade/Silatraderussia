@@ -176,11 +176,16 @@ function crossed(s: Pick<Shipment, "mode"> & { post?: string }, from?: string): 
  * The tariff lines that bring a goods rule in, with the agencies behind it: the rule's trigger (the requirements it is
  * built from, regulation/), or for a rule Sila's staff added, the agencies, codes and conformity list it names.
  */
-function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origin" | "purpose">) {
+function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origin" | "purpose"> & { lines?: Pick<Line, "origin">[] }) {
   if (r.when.trigger) {
     const named = agenciesNamed(r.when.trigger);
-    const lines = linesMeeting(r.when.trigger, kw, factsOf(s));
-    return { hit: fileMeets(r.when.trigger, kw, factsOf(s)) === true, agencies: [...new Set(lines.flatMap((l) => l.agencies.filter((a) => named.includes(a))))].sort((x, y) => x - y) };
+    // (each line by the origin customs declares it under, the file's while the line names none: an agreement's certificate
+    // is asked for the lines the agreement's rate reaches, whatever country the file is of; L6-04)
+    const origins = s.lines?.length === kw.length ? s.lines.map((l) => l.origin) : undefined;
+    const factsAt = (i: number) => factsOf(origins?.[i] ? { ...s, origin: { ...s.origin, country: origins[i] } } : s);
+    const lines = readsLines(r.when.trigger) ? kw.filter((l, i) => linesMeeting(r.when.trigger!, [l], factsAt(i)).length > 0) : linesMeeting(r.when.trigger, kw, factsOf(s));
+    const hit = readsLines(r.when.trigger) ? lines.length > 0 : fileMeets(r.when.trigger, kw, factsOf(s)) === true;
+    return { hit, agencies: [...new Set(lines.flatMap((l) => l.agencies.filter((a) => named.includes(a))))].sort((x, y) => x - y) };
   }
   const agencies = [...new Set(kw.flatMap((l) => l.agencies.filter((a) => r.when.agencies?.includes(a))))].sort((x, y) => x - y);
   const hit = agencies.length > 0 || kw.some((l) => r.when.hs?.some((p) => l.code.startsWith(p))) || (!!r.when.conformity && kw.some((l) => l.decree !== undefined));
@@ -2416,7 +2421,7 @@ const isCountry = (x: string) => !!countryNamed(x);
  * openingPlace) is no place the importer named: the invoice's own place is the deal's ("DDP Khimki,
  * Leningradskaya 4"), unless it lies in another country (a delivery abroad, which leaves the carriage to Russia to the buyer).
  */
-const DESTINATION_PLACE = /^(CPT|CIP|DAP|DPU|DDP)$/;
+const DESTINATION_PLACE = /^(CPT|CIP|DAP|DAT|DPU|DDP)$/;
 function invoiceNamesPlace(s: Pick<Shipment, "incoterm" | "post" | "termsFrom">, invoicePlace: string): boolean {
   const f = incotermOf(s.incoterm);
   if (!f.place || s.termsFrom === "invoice") return true;
@@ -3132,7 +3137,7 @@ export function exportDeclOf(st: Pick<State, "docs">, s: Shipment): Doc | undefi
 
 /** How much of the cost of getting the goods to the buyer a price on each Incoterms rule includes, from the seller's
  * door (EXW) to the buyer's (DDP); rules on one step include the same costs. */
-const COSTS_IN: Record<string, number> = { EXW: 0, FCA: 1, FAS: 2, FOB: 3, CFR: 4, CPT: 4, CIF: 5, CIP: 5, DAP: 6, DPU: 6, DDP: 7 };
+const COSTS_IN: Record<string, number> = { EXW: 0, FCA: 1, FAS: 2, FOB: 3, CFR: 4, CPT: 4, CIF: 5, CIP: 5, DAP: 6, DAT: 6, DPU: 6, DDP: 7 };
 
 /**
  * The export declaration against the invoice, product by product (6-digit HS), on the same basis

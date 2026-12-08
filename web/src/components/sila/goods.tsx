@@ -64,7 +64,7 @@ export function ValueAndDuty({ s, v, est, trader, said }: { s: Shipment; v: Retu
         <PartLine name={say(GOODS_UI.freight)} p={v.freight} rule={v.rule} kind="freight" rated={v.rated} />
         <PartLine name={say(GOODS_UI.insurance)} p={v.insurance} rule={v.rule} kind="insurance" rated={v.rated} />
       </ul>
-      <div className="mt-2.5 flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.estimatedDuty)}</span><span className="font-semibold tabular-nums text-fg">{est.rated ? fmtHome(est.rub, lang) : "—"}</span></div>
+      <div className="mt-2.5 flex items-baseline justify-between gap-3"><span className="font-medium text-fg">{say(GOODS_UI.estimatedDuty)}</span><span className="font-semibold tabular-nums text-fg">{est.rated ? fmtHome(est.rub + est.adRub, lang) : "—"}</span></div>
       {said && <p className="mt-1 text-muted">{said}.</p>}
       <p className="mt-1 leading-relaxed text-faint">{!v.rated || !est.rated ? say(GOODS_UI.noExchangeRateForOne)
         : <>{!v.complete && say(GOODS_UI.withoutTheFreightStillTo)}{v.afterImport && say(afterImportWords(v.afterImport).note)}{v.dutyInPrice && !v.afterImport && say(GOODS_UI.theDdpPriceIncludesRussian)}{trader && v.insurance.state === "none" && !v.insurance.doc && say(GOODS_UI.ifTheGoodsAreInsured)}{est.each.some((x) => x.free) && say(GOODS_UI.withTheDutyFreeOrigin)}{rates?.source === FX_CBR ? say(ratesWords(rates.date)) : say(GOODS_UI.atApproximateExchangeRates)}</>} {say(GOODS_UI.theCustomsSystemMakesThe)}</p>

@@ -352,6 +352,12 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
       const said = gapsSaid(gaps, declItems(st, s).length), fact = { en: `The declaration doesn't state ${said.en} yet, which customs requires`, ru: `В декларации еще не указано: ${ruOf(said)} — этого требует таможня` };
       out.push({ ...blocker("incomplete", `${fact.en}. Approve it once the file gives ${gaps.length > 1 ? "them" : "it"}`, `${ruOf(fact)}. Подпишите ее, когда в досье появятся эти сведения`), fact });
     }
+    // box 31 in Russian: Latin letters are for the names the documents write so (trademarks, models, foreign companies);
+    // Sila reads the invoice line's Russian description, never translates it, so an item without one is said to the broker,
+    // who writes it in the declaration (Решение КТС № 257, раздел I п. 7; В-19). It holds nothing
+    const bare = declItems(st, s).flatMap((it, i) => (/[А-Яа-яЁё]/.test(ruOf(it.desc)) ? [] : [i + 1]));
+    if (bare.length) out.push(flag("description_ru", `The description in box 31 of item ${bare.join(", ")} has no Russian words: only names written in Latin letters in the documents may stay in them, so write the description in Russian`,
+      `В описании товара в графе 31 (позиция ${bare.join(", ")}) нет русского текста: латиницей пишутся только наименования, так написанные в документах, поэтому напишите описание по-русски`));
     // and one a check asked its sender to correct for any other difference: the broker may approve without it
     const asked = flaggedOpen(st, s, a.org);
     for (const it of asked) {

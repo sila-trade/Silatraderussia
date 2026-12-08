@@ -37,8 +37,8 @@ export const importVat = (customsValue: number, duty: number, rate = IMPORT_VAT_
  * Goods excise is due on at import (НК РФ ст. 181 п. 1, ст. 185): alcohol (wine, beer, cider, spirits, ethyl alcohol),
  * tobacco and nicotine products and the devices that deliver them, and passenger cars, by their codes; "maybe" where
  * the article adds what a code doesn't tell (a motorcycle's power over 112.5 kW, a drink's sugar over 5 g in 100 ml,
- * the motor fuels and oils among mineral oils). Customs assesses it with the other payments; Sila says it is due, it
- * doesn't estimate it.
+ * the motor fuels and oils among mineral oils). Customs assesses it with the other payments; this says it is due,
+ * exciseLine estimates it where the Tax Code's rate gives an amount (В-04).
  */
 const EXCISE_DUE = ["2203", "2204", "2205", "2206", "2207", "2208", "2402", "2403", "2404", "854340", "8703"];
 const EXCISE_MAYBE = ["8711", "2202", "2710"];

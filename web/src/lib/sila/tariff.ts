@@ -1227,7 +1227,7 @@ export type SpecificOpen = "engine" | "qty" | "rate";
  * part of the value the duty falls on (goods returned after processing abroad: the value the processing added).
  * `exempt`: an exemption from duty the file claims on the line's code (exemptions.ts).
  */
-export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who, uplift = 1, share = 1, customsRub?: number) {
+export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false, who?: Who, uplift = 1, share = 1, customsRub?: number, claimed = true) {
   const t = lineOf(l.hs);
   // (its customs value where the declaration shares the carriage by weight, value.ts itemValues; else its price uplifted)
   const valueRub = (customsRub ?? toRub(l.value, l.currency ?? s.currency) * uplift) * share;
@@ -1260,7 +1260,7 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
   // a free trade agreement with the country the goods are of, on the day (the decision on its rates, ftaOn): its rate
   // on the line, a discount off the ЕТТ's taking as much off its specific part; the ЕТТ's where that comes to less duty
   // (each decision's point 2)
-  const deal = t && ett && !exempt && !nat?.covered ? ftaOn(t, l.origin, day) : undefined;
+  const deal = t && ett && !exempt && !nat?.covered && claimed ? ftaOn(t, l.origin, day) : undefined;
   let own = ett, fta: { country: string; law: string; agreement: string; certificate: string; condition?: string } | undefined;
   if (deal && ett) {
     const { rate: r, condition } = ftaRate(deal.agreement, t!.code, Number(day.slice(0, 4)));
@@ -1277,7 +1277,7 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
   // the Commission's list covers pay 75% of the ЕТТ's rates, of a least developed one none. A line the list names only
   // in part ("из") is estimated at the full rates: whether the goods are the ones it names is customs' to say
   const group = originGroup(l.origin);
-  const pref = !fta && !nat?.covered && group !== "other" && t?.pref?.[group] === "whole" ? group : undefined;
+  const pref = claimed && !fta && !nat?.covered && group !== "other" && t?.pref?.[group] === "whole" ? group : undefined;
   // (none by their origin: a least developed country's goods under the preference, or an agreement's rate of nothing)
   const free = pref === "least" || (!!fta && own?.duty === 0 && !own.spec);
   const part = pref === "least" || exempt ? 0 : pref === "developing" ? 0.75 : 1;
@@ -1296,8 +1296,10 @@ export function dutyLine(l: Line, s: Pick<Shipment, "currency">, exempt = false,
     national: nat,
     /** the line's customs value in roubles, as the duty is worked out on it */
     valueRub: Math.round(valueRub * 100) / 100,
-    /** the duty estimated (none where the line is left out: `open`, or no tariff line) */
-    rub: Math.round(((own?.duty ?? 0) * part + ((ad?.rate ?? 0) / 100) * valueRub) * 1000) / 1000,
+    /** the import duty estimated, payment kind 2010 (none where the line is left out: `open`, or no tariff line) */
+    rub: Math.round((own?.duty ?? 0) * part * 1000) / 1000,
+    /** the anti-dumping duty on the same value, payment kind 2050: its own amount, never in the import duty or the VAT's base (L2-01) */
+    adRub: Math.round(((ad?.rate ?? 0) / 100) * valueRub * 1000) / 1000,
     estimated: own?.duty !== undefined,
   };
 }
@@ -1323,9 +1325,10 @@ export const dutyRateText = (x: ReturnType<typeof dutyLine>, lang: Lang) =>
 export const dutyUnsure = (x: ReturnType<typeof dutyLine>) => !x.free && (!x.tariff || !x.estimated || !!x.minimumOpen);
 
 /** `uplift`: what each line's price is multiplied by; or each line's customs value in roubles (value.ts itemValues). */
-export function dutyEstimate(lines: Line[], s: Pick<Shipment, "currency">, uplift: number | readonly number[] = 1, exempt: string[] = [], who?: Who | ((l: Line, at: number) => Who), share = 1) {
-  const each = lines.map((l, i) => dutyLine(l, s, exempt.some((c) => !!l.hs && l.hs.startsWith(c)), typeof who === "function" ? who(l, i) : who, typeof uplift === "number" ? uplift : 1, share, typeof uplift === "number" ? undefined : uplift[i]));
-  return { rub: Math.round(each.reduce((a, x) => a + x.rub, 0) * 1000) / 1000, unknown: each.filter((x) => !x.tariff).length, open: each.filter((x) => x.tariff && !x.estimated).length, each,
+export function dutyEstimate(lines: Line[], s: Pick<Shipment, "currency">, uplift: number | readonly number[] = 1, exempt: string[] = [], who?: Who | ((l: Line, at: number) => Who), share = 1, claimed: (i: number) => boolean = () => true) {
+  const each = lines.map((l, i) => dutyLine(l, s, exempt.some((c) => !!l.hs && l.hs.startsWith(c)), typeof who === "function" ? who(l, i) : who, typeof uplift === "number" ? uplift : 1, share, typeof uplift === "number" ? undefined : uplift[i], claimed(i)));
+  const adRub = Math.round(each.reduce((a, x) => a + x.adRub, 0) * 1000) / 1000;
+  return { rub: Math.round(each.reduce((a, x) => a + x.rub, 0) * 1000) / 1000, adRub, unknown: each.filter((x) => !x.tariff).length, open: each.filter((x) => x.tariff && !x.estimated).length, each,
     rated: lines.every((l) => hasRate(l.currency ?? s.currency)) && hasRate(s.currency) };
 }
 

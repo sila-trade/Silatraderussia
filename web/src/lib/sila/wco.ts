@@ -3,7 +3,7 @@ import { HOME } from "./home";
 import { ruOf } from "../i18n";
 import { nowIso } from "./env";
 import { arrivalVessel, docOf, exportDeclOf, leavesFrom, linesOf, shippedInvoice, withOrigin } from "./engine";
-import { box44, box44Code, declItems, exportCountry, marksDoc } from "./filing";
+import { box44, box44Code, box44Sign, declItems, exportCountry, marksDoc } from "./filing";
 import type { Doc, Shipment, State } from "./types";
 import { replacedIn, rowDocId } from "./rows";
 import { REC20 } from "./units";
@@ -83,7 +83,7 @@ export function wcoDataset(st: State, s: Shipment) {
         })),
       },
       // (box 44's documents, each by its code in the EAEU's classifier, the permits and certificates among them: DOP-01)
-      AdditionalDocument: box44(st, s).filter((x) => x.doc.type !== "COO").map((x) => ({ ID: x.doc.number, TypeCode: x.code, Name: docOn(s, x.doc.type).en, EffectiveDateTime: x.doc.date, ExpirationDateTime: x.doc.validUntil })),
+      AdditionalDocument: box44(st, s).filter((x) => x.doc.type !== "COO").map((x) => ({ ID: x.doc.number, TypeCode: x.code, PresentationSign: box44Sign(x.doc), Name: docOn(s, x.doc.type).en, EffectiveDateTime: x.doc.date, ExpirationDateTime: x.doc.validUntil })),
     },
     sila: {
       documents: docs.map((d) => ({ type: d.type, name: docOn(s, d.type).en, number: d.number, version: d.version, signedBy: st.orgs[d.submittedBy]?.name.en, signedAt: d.at, fingerprint: d.fingerprint })),

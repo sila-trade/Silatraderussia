@@ -21,7 +21,7 @@ describe("A8-07: a file on the contract's Incoterms 2010 term", () => {
       codes: ["6403999800"], share: true, broker: "tpartner", payment: "open",
     } as never) as string;
     expect(open).not.toThrow();
-    const id = st.shipments.at(-1)!.id;
+    const id = st.shipments.at(0)!.id;
     expect(st.shipments.find((s) => s.id === id)!.incoterm).toMatch(/^DAT Moscow/);
   });
 });
