@@ -8,6 +8,7 @@ import { GENERAL, LIBRARY } from "@core/library";
 import { linesUnder, tariffReady } from "@core/tariff";
 import { AR_TITLES } from "./titles-ar";
 import { Unreadable } from "./claude";
+import { keptReads } from "@core/doc-fields";
 import { flightsIn, LINE_FIELDS, ONLY, SCALARS, scalarsOf, type ReadLine, type ReadValue, type Reading } from "./fields";
 import { engineText, ocrPages } from "./engine";
 import { ocrText, type OcrConfig } from "./ocr";
@@ -1273,6 +1274,10 @@ export async function textLinesOf(bytes: Buffer, ocr?: OcrConfig, fetcher?: type
   // an Excel workbook: its cells, as they are (В-43), no OCR for them
   if (sniff(bytes) === XLSX_MIME) {
     const cells = workbookLines(bytes);
+    // a cell's number is held with a point; where the sheet's own words write their decimals with a comma (a Russian one), it is
+    // written so, as the rules read a PDF's: "162.845" is not one hundred sixty-two thousand there
+    if (decimalsIn(cells.flatMap((l) => l.words.filter((w) => !w.num).map((w) => w.s)).join("\n")) === ",")
+      for (const l of cells) { for (const w of l.words) if (w.num) w.s = w.s.replace(".", ","); l.text = joined(l.words); }
     if (!hasText({ pages: 0, lines: cells, text: cells.map((l) => l.text).join("\n") })) throw new Unreadable("no text to read (an empty workbook)");
     return cells;
   }
@@ -1435,6 +1440,8 @@ function readLinesAsWritten(type: DocType, lines: TextLine[]): Reading {
   if (reading.plate && String(reading.plate.value).split(/\s*[/,;]\s*/).some((x) => x.replace(/\s/g, "").length > 11)) mark("plate", 0.6);
   implausibleOut(type, reading);
   unitsOut(lines.map((l) => l.text).join("\n"), reading);
+  // (an invoice's totals, which its form doesn't show and its sender never checks: kept only where the reader is sure of them)
+  if (type === "INV") for (const k of keptReads(type)) { const v = (reading as Record<string, ReadValue | undefined>)[k]; if (v && v.confidence < 0.9) delete (reading as Record<string, unknown>)[k]; }
   const reads = new Set<string>(scalarsOf(type));
   const kept = Object.fromEntries(Object.entries(reading).filter(([k]) => k === "lines" || k === "covers" || reads.has(k))) as Reading;
   // (a type whose form asks less of its lines, a proforma: only those)

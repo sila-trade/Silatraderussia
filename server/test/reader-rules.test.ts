@@ -1807,6 +1807,13 @@ describe("an Excel workbook", () => {
     expect(await titleIn(book)).toBe("PL");
   });
 
+  it("a number is the cell's own, whatever the sheet's words write their decimals with: three places on a Russian or an English sheet are places, not thousands", async () => {
+    for (const [title, head, goods] of [["Упаковочный лист", ["Наименование товара", "Мест", "Нетто, кг", "Брутто, кг"], "Сыр"], ["Packing list", ["Description", "Packages", "Net kg", "Gross kg"], "Cheese"]] as const) {
+      const { reading } = await readWithRules("PL", workbook([[title], [], [...head], [goods, 12, 162.845, 177.125]], { widths: [28, 8, 12, 12] }));
+      expect(reading.lines?.[0], title).toMatchObject({ packages: { value: 12 }, netKg: { value: 162.845 }, grossKg: { value: 177.125 } });
+    }
+  });
+
   it("an exporter's invoice made in Excel gives its number, total, weights, packages and goods (A7-05, as a workbook)", async () => {
     const book = workbook([
       ["COMMERCIAL INVOICE"], ["NO: EXP2026000000042"], ["DATE: 31.07.2026"], [],

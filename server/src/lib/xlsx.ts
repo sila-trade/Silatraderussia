@@ -93,16 +93,10 @@ const MAX_SHEETS = 12, MAX_ROWS = 3000, MAX_CELLS = 60_000, MAX_COLS = 200;
 const BUILTIN_DATES = new Set([14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58]);
 const colNo = (ref: string) => [...ref.replace(/\d+$/, "")].reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0) - 1;
 const isoDay = (serial: number) => new Date(Math.round((Math.floor(serial) - 25569) * 86_400_000)).toISOString().slice(0, 10);
-/**
- * A number as the cell holds it, never as a spreadsheet shows it: whole, or with a point and the places it has (a third
- * place is never the last: "1.234" is read by the reader as a thousand two hundred thirty-four wherever the page writes
- * its decimals with a comma, so it is written "1.2340").
- */
+/** A number as the cell holds it, never as a spreadsheet shows it: whole, or with a point and the places it has. */
 const figure = (v: string) => {
   const n = Number(v);
-  if (!Number.isFinite(n)) return v;
-  const s = String(Number(n.toPrecision(12)));
-  return /\.\d{3}$/.test(s) ? `${s}0` : s;
+  return Number.isFinite(n) ? String(Number(n.toPrecision(12))) : v;
 };
 
 /** A workbook's sheets as the lines of pages, each non-empty row a line and each cell a word where its column stands, so the rules read them as they read a PDF's. */
@@ -138,11 +132,12 @@ export function workbookLines(b: Buffer): TextLine[] {
         if (++cells > MAX_CELLS) return lines;
         const ref = String(c["@r"] ?? ""), at = colNo(ref), t = c["@t"] as string | undefined, v = c.v === undefined ? undefined : tx(c.v);
         if (!ref || at < 0 || at > MAX_COLS || (v === undefined && t !== "inlineStr")) continue;
+        const isNumber = !t || t === "n" ? !dateStyle[Number(c["@s"] ?? 0)] : false;
         const s = t === "s" ? strings[Number(v)] ?? "" : t === "inlineStr" ? si(c.is as { t?: unknown }) : t === "str" || t === "d" ? v! : t === "b" || t === "e" ? "" : dateStyle[Number(c["@s"] ?? 0)] && Number.isFinite(Number(v)) ? isoDay(Number(v)) : figure(v!);
         const text = s.replace(/\s+/g, " ").trim();
         if (!text) continue;
         const w = Math.max(4, Math.min(text.length * 4.6, (widths[at] ?? 8.43 * 5.2) - 12));
-        words.push({ s: text, x: left[at] + 1, y, w, h: 9 });
+        words.push({ s: text, x: left[at] + 1, y, w, h: 9, ...(isNumber ? { num: true as const } : {}) });
       }
       if (words.length) lines.push({ page, y, words, text: words.map((x) => x.s).join("\t") });
     }

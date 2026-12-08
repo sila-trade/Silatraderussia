@@ -111,8 +111,10 @@ export function readOtherwise(st: Pick<State, "orgs">, d: Doc, reads: FileReads)
   for (const [k, how] of Object.entries(HELD) as [HeldField, (typeof HELD)[HeldField]][]) {
     const read = reads[k], said = held[k];
     if (read === undefined || read === "" || !said || how === "party") continue;
+    // (a day by its date: the document's day is kept as its day at nine in the morning)
     const apart = how === "ref" ? plain(read) !== plain(said) : how === "amount" ? amount(read, said)
-      : how === "incoterm" ? differsIncoterm(String(read), String(said)) : String(read).toUpperCase() !== String(said).toUpperCase();
+      : how === "incoterm" ? differsIncoterm(String(read), String(said)) : how === "day" ? String(read).slice(0, 10) !== String(said).slice(0, 10)
+      : String(read).toUpperCase() !== String(said).toUpperCase();
     if (apart) out.push({ field: k, read: String(read) });
   }
   // (a goods line by its place in the list, its code by its digits)

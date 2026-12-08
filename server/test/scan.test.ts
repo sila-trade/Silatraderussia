@@ -208,9 +208,11 @@ describe("a file of a kind Sila doesn't take", () => {
     expect(await code(Buffer.concat([Buffer.from([0, 0, 0, 0x18]), Buffer.from("ftypheic", "latin1"), Buffer.alloc(16)]))).toBe("heic_file");
     expect(await code(Buffer.from("plain text"))).toBe("unsupported_file");
     // (В-43: an Excel workbook is taken, .xlsx; one with macros, .xlsm, is refused with its own words, as one carrying objects or links to other files; the old .xls stays refused)
-    expect(await admissible(workbook([["Invoice no.", "X-1"]]))).toMatchObject({ ok: true, mime: XLSX_MIME });
+    expect(await admissible(workbook([["Invoice no.", "X-1"]]), undefined, true)).toMatchObject({ ok: true, mime: XLSX_MIME });
+    // (not where a carrier sends an eBL: a PDF or an image)
+    expect(await code(workbook([["Invoice no.", "X-1"]]))).toBe("spreadsheet_file");
     expect(await code(workbook([["Invoice no.", "X-1"]], { macros: true }))).toBe("macro_file");
-    expect(await admissible(workbook([["Invoice no.", "X-1"]], { links: true }))).toMatchObject({ ok: false, code: "macro_file", message: expect.stringMatching(/links to other files/) });
+    expect(await admissible(workbook([["Invoice no.", "X-1"]], { links: true }), undefined, true)).toMatchObject({ ok: false, code: "macro_file", message: expect.stringMatching(/links to other files/) });
     // (В-28: an electronic waybill or a UPD as the tax service's XML, in its windows-1251 or UTF-8, with a byte order mark or none, or in UTF-16)
     const fns = (decl: string, enc: BufferEncoding) => Buffer.from(`${decl}<Файл/>`, enc);
     expect(await code(Buffer.concat([Buffer.from('<?xml version="1.0" encoding="windows-1251"?>', "latin1"), Buffer.from([0x3c, 0xd4, 0xe0, 0xe9, 0xeb]), Buffer.from("/>", "latin1")]))).toBe("xml_file");

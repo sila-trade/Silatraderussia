@@ -370,6 +370,9 @@ export type HeldField = keyof typeof HELD;
 export const HELD_LINE = { hs: "digits", qty: "amount", value: "amount", netKg: "amount" } as const;
 export type HeldLineField = keyof typeof HELD_LINE;
 
+/** What the reader reads of a type that its form doesn't show (the rows kept beside the goods lines): its sender never sees these, so only a sure reading may be kept. */
+export const keptReads = (type: DocType): string[] => docFields(type).flatMap((r) => (r.kept && r.read ? [r.read] : []));
+
 /** The fields the reader reads of a type, as its own names them (server/src/reader/fields.ts): every row it reads. */
 export const readsOf = (type: DocType): string[] => [...new Set(docFields(type).flatMap((r) => (r.read ? [r.read] : [])))];
 /** The fields the reader may lay over the form: its rows, where it reads them (the expected arrival and the originals

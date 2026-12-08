@@ -24,7 +24,7 @@ import { engineLimits, inBackground } from "./engine";
 // file's fingerprint and the reader's version, so a file is read once.
 
 /** The version of the fields and the instructions: a change makes a new reader, measured from scratch. */
-export const FIELDS_VERSION = "v10";
+export const FIELDS_VERSION = "v11";
 export type ReaderCtx = { engine: "rules" | "claude"; cfg?: ReaderConfig; ocr?: OcrConfig; id: string; bar: number; min: number; checkBelow: number; fetcher?: typeof fetch;
   /** how long the sender's Autofill waits on a reading before the form says Sila is reading it (QA RD-10) */
   waitMs?: number };

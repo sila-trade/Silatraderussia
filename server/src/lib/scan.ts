@@ -268,8 +268,9 @@ export type Refusal = { code: "unsupported_file" | "spreadsheet_file" | "word_fi
  * its bytes are, never what it claims; a PDF with active content refused; the antivirus, when configured, has the
  * last word and refuses when it can't be reached.
  */
-export async function admissible(bytes: Buffer, clamav?: string): Promise<{ ok: true; mime: string } | ({ ok: false } & Refusal)> {
-  const mime = sniff(bytes);
+export async function admissible(bytes: Buffer, clamav?: string, workbooks = false): Promise<{ ok: true; mime: string } | ({ ok: false } & Refusal)> {
+  // (an Excel workbook only where the caller takes one: a sender's invoice or packing list; a carrier's eBL is a PDF or an image, DCSA)
+  const mime = sniff(bytes) === XLSX_MIME && !workbooks ? null : sniff(bytes);
   // (a spreadsheet, a Word document, an archive or a HEIC photo: named, for the sender to know what to do, QA RD-01)
   const other = mime ? null : otherKind(bytes);
   if (!mime) return { ok: false, code: other ? `${other}_file` as const : "unsupported_file", status: 415, message: "PDF, PNG, JPEG, TIFF or WebP" };

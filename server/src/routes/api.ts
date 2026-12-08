@@ -422,7 +422,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const buf = req.body as Buffer;
     if (!Buffer.isBuffer(buf) || !buf.length) throw new HttpError(422, "empty_file");
     // a document is a page to read: one that runs code, starts a program or carries other files is refused
-    const ok = await admissible(buf, config.CLAMAV);
+    const ok = await admissible(buf, config.CLAMAV, true);
     if (!ok.ok) {
       if (ok.code === "infected") req.log.warn({ signature: ok.signature, by: uploader(w) }, "upload refused by the antivirus");
       throw new HttpError(ok.status, ok.code, ok.message);
