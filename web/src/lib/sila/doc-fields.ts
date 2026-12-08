@@ -158,6 +158,11 @@ export function docFields(type: DocType): Row[] {
   // what it accepted, read against the transport document: QA DCT-07)
   if (type === "DO1") add(day("storedOn", ui(ENTRY_UI.placedInStorageOn), { read: undefined, start: () => "", need: () => b("Enter the day the goods were placed in storage.", "Укажите день помещения товаров на хранение.") }),
     text("warehouse", ui(ENTRY_UI.warehouseAsNamed), { read: undefined, wide: true, start: () => "" }),
+    // (box 30 of the declaration: the document that includes the warehouse in the register, and the customs post of actual
+    // control its region is the port's, by the posts the classifier of customs bodies names there; В-20)
+    text("svhNo", ui(ENTRY_UI.svhRegisterNo), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    { key: "controlPost", widget: "choice", label: ui(ENTRY_UI.controlPostOfWarehouse), unpicked: ENTRY_UI.notStated, put: (v) => ({ controlPost: v || undefined }),
+      options: (c) => (POSTS[c.s?.post ?? ""]?.controls ?? []).map((p) => ({ value: p.code, label: { en: `${p.customs.en} · ${p.code}`, ru: `${p.customs.ru} · ${p.code}` } })), show: (c) => !!POSTS[c.s?.post ?? ""]?.controls },
     text("against", ui(ENTRY_UI.transportDocumentNumber), { read: undefined, ltr: true, wide: true, start: () => "" }),
     num("packages", ui(ENTRY_UI.packages), { read: undefined }), num("grossKg", ui(ENTRY_UI.grossWeightKg), { read: undefined }));
   // (the road carrier's papers: the plates the vehicle documents and the approval name, which the consignment note's are

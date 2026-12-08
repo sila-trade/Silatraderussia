@@ -379,12 +379,22 @@ export const POSTS: Record<string, { name: Bi; customs: Bi; mode: Mode; pilot: b
    * ЦЭД), by its name and its code in the classifier of customs bodies (RF-04). None set until the library holds the
    * FTS's orders that assign them (needs source): Vladivostok's and Sheremetyevo's posts declare at their own code. */
   registers?: { customs: Bi; code: string };
+  /** the posts of actual control a port's goods are at, by the warehouse they are kept in (the customs house's posts at
+   * the port, in the classifier of customs bodies КТО, ЕК 054, nsi.eaeunion.org dictionary 2054, read 1 December 2026): set
+   * where the post above is an electronic declaration centre, which is where the declaration is filed and not where the
+   * goods are (box 30; L6-05, В-20) */
+  controls?: { customs: Bi; code: string }[];
   /** a post inland: the goods come to it in customs transit from where they entered the Union (ТК ЕАЭС ст. 142 п. 3
    * подп. 2, ст. 143–145): by rail to a station of destination, by a crossing in the Far East or through Kazakhstan; by
    * road from the border, through Belarus from the European Union's states, or from a crossing in the Caucasus */
   inland?: true }> = {
-  spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED" },
-  novorossiysk: { name: post("Port of Novorossiysk", "Морской порт Новороссийск"), customs: post("Novorossiysk customs post (electronic declaration centre)", "Новороссийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: false, code: "10323020", parent: post("Southern Electronic Customs", "Южная электронная таможня"), zone: "Europe/Moscow", locode: "RUNVS" },
+  spb: { name: post("Big Port of Saint Petersburg", "Большой порт Санкт-Петербург"), customs: post("Baltic customs post (electronic declaration centre)", "Балтийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: true, code: "10228020", parent: post("North-Western Electronic Customs", "Северо-Западная электронная таможня"), zone: "Europe/Moscow", locode: "RULED",
+    controls: [post("Kronshtadt customs post", "Кронштадтский таможенный пост"), post("Shkiperskiy customs post", "Шкиперский таможенный пост"), post("Turukhtannyy customs post", "Турухтанный таможенный пост"),
+      post("Lesnoy Port customs post", "Таможенный пост Лесной порт"), post("Gavan customs post", "Таможенный пост Гавань"), post("Bronka customs post", "Таможенный пост Бронка"), post("Ust-Luga customs post", "Усть-Лужский таможенный пост")]
+      .map((customs, i) => ({ customs, code: ["10216020", "10216050", "10216100", "10216110", "10216120", "10216160", "10216180"][i] })) },
+  novorossiysk: { name: post("Port of Novorossiysk", "Морской порт Новороссийск"), customs: post("Novorossiysk customs post (electronic declaration centre)", "Новороссийский таможенный пост (центр электронного декларирования)"), mode: "sea", pilot: false, code: "10323020", parent: post("Southern Electronic Customs", "Южная электронная таможня"), zone: "Europe/Moscow", locode: "RUNVS",
+    controls: [post("Novorossiysk western customs post", "Новороссийский западный таможенный пост"), post("Novorossiysk central customs post", "Новороссийский центральный таможенный пост"), post("Novorossiysk south-eastern customs post", "Новороссийский юго-восточный таможенный пост")]
+      .map((customs, i) => ({ customs, code: ["10317090", "10317100", "10317110"][i] })) },
   vladivostok: { name: post("Port of Vladivostok", "Морской порт Владивосток"), customs: post("Vladivostok Seaport customs post", "Таможенный пост Морской порт Владивосток"), mode: "sea", pilot: false, code: "10702030", parent: post("Vladivostok Customs", "Владивостокская таможня"), zone: "Asia/Vladivostok", locode: "RUVVO" },
   airport: { name: post("Sheremetyevo Airport", "Аэропорт Шереметьево"), customs: post("Sheremetyevo Airport customs post (cargo)", "Таможенный пост Аэропорт Шереметьево (грузовой)"), mode: "air", pilot: false, code: "10005020", parent: post("Sheremetyevo Customs", "Шереметьевская таможня"), zone: "Europe/Moscow", locode: "RUSVO" },
   // the Caspian ports, for goods by sea from Iran, Turkmenistan, Azerbaijan and Kazakhstan's ports (QA CA-02)

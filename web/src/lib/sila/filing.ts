@@ -451,7 +451,14 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       // RF-04)
       { k: tx("Customs post", "Таможенный пост"), v: declaringOffice(s.post) ? `${L(declaringOffice(s.post)!.customs)} · ${declaringOffice(s.post)!.code}` : "—", id: true },
       // (kept in temporary storage, the warehouse its DO-1 report names and the report: QA DCT-07)
-      { k: tx("Location of the goods", "Местонахождение товаров (гр. 30)"), v: [POSTS[s.post] ? `${L(POSTS[s.post].customs)} · ${POSTS[s.post].code}` : "—", stored && [stored.warehouse, `${tx("DO-1 report", "отчет ДО-1")} ${stored.number}`].filter(Boolean).join(" · ")].filter(Boolean).join(" · "), id: true },
+      // (where the goods are, never the centre that registers the declaration: at a port the post of actual control the
+      // warehouse is in the region of, and the document that includes the warehouse in the register, not the DO-1 report's
+      // own number; В-20)
+      { k: tx("Location of the goods", "Местонахождение товаров (гр. 30)"), v: (() => {
+        const at = POSTS[s.post], ctrl = at?.controls?.find((p) => p.code === stored?.controlPost);
+        const where = !at ? "—" : !at.controls ? `${L(at.customs)} · ${at.code}` : ctrl ? `${L(ctrl.customs)} · ${ctrl.code}` : inLang(tx, msg("filing.box30.noPost"));
+        return [where, ...(stored ? [stored.svhNo?.trim() ? `${tx("register document", "документ о включении в реестр")} ${stored.svhNo.trim()}` : inLang(tx, msg("filing.box30.noRegister")), stored.warehouse] : [])].filter(Boolean).join(" · ");
+      })(), id: true },
       // in the declaration's remarks: any officer gets from the declaration back to the file and its checked documents
       { k: tx("Sila reference (remarks)", "Номер Sila (примечания)"), v: s.id, id: true },
     ],

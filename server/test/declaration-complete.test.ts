@@ -363,11 +363,18 @@ describe("the sheet's parties and countries, as the declaration states them (CW-
     // the post that registers the declaration, and the goods' own in box 30 (RF-04): a post with an electronic declaration
     // centre of its own registers there (a fixture centre: the FTS's assignments aren't in the library yet)
     expect(rows()["Таможенный пост"]).toBe("Новороссийский таможенный пост (центр электронного декларирования) · 10323020");
-    expect(rows()["Местонахождение товаров (гр. 30)"]).toBe(rows()["Таможенный пост"]);
+    // (box 30 is where the goods are, never the centre: at the port, the post of actual control the warehouse is in the
+    // region of, and the warehouse's register document, which the DO-1 report gives; В-20)
+    expect(rows()["Местонахождение товаров (гр. 30)"]).not.toContain("10323020");
+    expect(rows()["Местонахождение товаров (гр. 30)"]).toContain("Не внесен пост фактического контроля");
+    st.docs["do1-t"] = { id: "do1-t", type: "DO1", number: "ДО1-1", shipment: id, issuer: file(id).importer, submittedBy: file(id).importer, person: "p-sokolova", at: "2026-09-25T00:00:00.000Z", version: 1, fingerprint: "x", source: "link",
+      storedOn: "2026-09-25", warehouse: "ООО «Терминал»", svhNo: "10317/200818/10025/7", controlPost: "10317100" } as never;
+    file(id).docs.push("do1-t");
+    expect(rows()["Местонахождение товаров (гр. 30)"]).toBe("Новороссийский центральный таможенный пост · 10317100 · документ о включении в реестр 10317/200818/10025/7 · ООО «Терминал»");
     POSTS.novorossiysk.registers = { customs: { en: "Fixture centre", ru: "Тестовый ЦЭД (фикстура)" }, code: "00000000" };
     try {
       expect(rows()["Таможенный пост"]).toBe("Тестовый ЦЭД (фикстура) · 00000000");
-      expect(rows()["Местонахождение товаров (гр. 30)"]).toBe("Новороссийский таможенный пост (центр электронного декларирования) · 10323020");
+      expect(rows()["Местонахождение товаров (гр. 30)"]).toMatch(/^Новороссийский центральный таможенный пост · 10317100/);
       expect(wcoDataset(st, file(id)).Declaration.DeclarationOffice.ID).toBe("00000000");
     } finally { delete POSTS.novorossiysk.registers; }
   });
