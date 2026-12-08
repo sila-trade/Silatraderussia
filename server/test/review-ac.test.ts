@@ -112,7 +112,7 @@ describe("review after batch AC, run A", () => {
   it("a file closed by its declaration still opens its folder from its own page's Messages (run B, D320)", () => {
     const id = runA();
     const s = file(id);
-    s.declaration = { ...s.declaration, state: "approved", approvedAt: new Date(now).toISOString(), approvedBy: "p-orlov" };
+    s.declaration = { ...s.declaration, state: "filed", approvedAt: new Date(now).toISOString(), approvedBy: "p-orlov" };
     const me = { st, org: st.orgs.gorizont };
     // (in the list, a closed file with no conversation is put away)
     expect(foldersOf(me).some((f) => f.id === id)).toBe(false);
