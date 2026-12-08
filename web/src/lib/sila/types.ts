@@ -769,6 +769,8 @@ export type Declaration = {
    * file's broker): the goods' physical examination and its result, and their release with the customs system's reference. The
    * decision stays customs', in the customs system (docs/adr/0028). */
   examination?: { result: "matches" | "differs"; note?: string; on: string; by: string; org: string; at: string };
+  /** amendments to its particulars the broker recorded, by the number the customs system gave each (КДТ, ТК ЕАЭС ст. 112) */
+  amendments?: { ref: string; note?: string; on: string; by: string; org: string; at: string }[];
   /**
    * Customs released the goods, as the customs system shows it: marked on Sila by the importer or its broker (or an officer),
    * with the day and the customs system's reference where the one marking it has it — the broker reads it in the customs system, the
@@ -963,6 +965,8 @@ export type Shipment = {
   /** the broker whose appointment ended while the file was in its hands or waited for it, and when (actions.ts brokerOff):
    * the file says so until another takes it (file-words.ts brokerLineWords) */
   brokerLeft?: { org: string; at: string };
+  /** the broker was reminded, once, to notify customs that goods arrived under a declaration filed before them (procedure.ts preliminaryLapse) */
+  placementTold?: string;
   /** when the importer, its appointment for this shipment signed, asked its broker to take the shipment on */
   brokerAskedAt?: string;
   /** the last brokerage asked that declined the shipment, with its reason: said on the file until another broker has it */

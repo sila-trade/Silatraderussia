@@ -28,7 +28,7 @@ import { actName, actTo, advancePending, chargesOnImporter, examineBy, shortAdvi
 import { bankEmailDomain, homeBank } from "./banks";
 import { type BriefFigures, monthName } from "./brief";
 import { isAdmin, isLicensed } from "./roles";
-import { sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
+import { preliminaryLapse, sendsFor, addsFor, approveBlockers, fileBlockers, numberBlockers, outcomeBlockers, prepareBlockers, registeredOn, submitBlockers } from "./procedure";
 import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
@@ -1698,6 +1698,9 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     }
     answerWith(st, s, doc.id);
   }
+  // a document the declaration signed and not filed stands on, sent again: the sheet goes back to a draft, changed after signing
+  if (s.declaration.state === "approved" && s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker))
+    takeSignatureBack(st, s, b("Sila", "Sila"), msg("history.takeSignatureBack.2", { doc: { docType: type } }));
   // a document the prepared declaration is made from, sent again: the broker checks the sheet against it before approving
   if (s.declaration.state === "draft" && s.broker && a.org !== s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker) && st.orgs[s.broker])
     notify(st, "broker", s.broker, msg("notice.submitDocument.1", { doc: { docType: type }, file: { code: s.id } }),
@@ -2966,6 +2969,12 @@ export function updateDates(st: State, a: Actor, shipId: string, setEtd?: string
   // (the parties hear who moved them, as the file's history says: "By Formosa Pacific Container Line: arrived 15 Nov, not 5 Dec")
   tellParties(st, s, a.org, msg("dates.new.title", { file: { code: s.id } }), msg("dates.new.body", { by: { org: a.org }, changes }), "update");
   agenciesOnArrival(st, s, was.eta);
+  // a declaration filed before the goods arrive: an arrival moved past its 30 days is told to the broker and the importer
+  // once, as the release refusal it brings (ст. 114 п. 6); a warning, never a step
+  const lapse = preliminaryLapse(s), no = s.declaration.tempNo;
+  if (lapse?.late && lapse.registered && no && !preliminaryLapse({ ...s, eta: was.eta })?.late)
+    for (const p of [s.broker, s.importer].filter((x, i, xs): x is string => !!x && !!st.orgs[x] && xs.indexOf(x) === i && x !== a.org))
+      notify(st, wsOf(st, p), p, msg("procedure.lapse.title", { file: { code: s.id } }), msg("procedure.lapse", { no: { code: no }, on: { date: lapse.from }, last: { date: lapse.last }, eta: { date: eta! } }), fileHref(wsOf(st, p), s.id), { mail: "update" });
   audit(st, a, wsOf(st, a.org), renderBi(msg("dates.audit", { file: { code: s.id } })));
 }
 
@@ -6930,8 +6939,20 @@ function eachDeclaration(s: Shipment, change: (d: Declaration) => Declaration) {
   if (s.declarations) s.declarations = Object.fromEntries(Object.entries(s.declarations).map(([o, d]) => [o, change(d)]));
 }
 
+/**
+ * A declaration approved and not filed goes back to a draft, its signature taken back (ТК ЕАЭС ст. 112, 113): by the broker
+ * preparing it again, or by a document it stands on coming in again. The sheet is the broker's to approve once more.
+ */
+function takeSignatureBack(st: State, s: Shipment, by: Bi, why: Msg) {
+  if (s.declaration.state !== "approved") return;
+  s.declaration = { ...s.declaration, state: "draft", approvedBy: undefined, approvedAt: undefined };
+  if (s.declarations) s.declarations = Object.fromEntries(Object.entries(s.declarations).map(([o, d]) => [o, d.state === "approved" ? { ...d, state: "draft" as const, approvedBy: undefined, approvedAt: undefined } : d]));
+  addEvent(s, now(), renderBi(why, { st, s }), by, "gov");
+}
+
 export function prepareDeclaration(st: State, a: Actor, shipId: string, consignor?: string) { onConsignment(st, shipId, consignor, (s, v) => {
   const open = needNone(prepareBlockers(st, v, a));
+  takeSignatureBack(st, s, nameOf(st, a), msg("history.takeSignatureBack.1"));
   s.declaration = { ...s.declaration, state: "draft", preparedBy: a.person, preparedAt: now() };
   addEvent(s, now(), b("Declaration sheet prepared", "Проект декларации подготовлен"), nameOf(st, a), "gov");
   goneAhead(st, s, a, "prepare", open);
@@ -7099,7 +7120,7 @@ export const EARLY_RELEASE_BASES: readonly EarlyReleaseBasis[] = ["aeo", "priori
  * examination and its result, or their release with the customs system's reference. An officer or the file's broker records
  * it, and the importer's side and customs read it on the file; the decision stays customs', in the customs system (docs/adr/0028).
  */
-export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy", d: { result?: "matches" | "differs"; note?: string; ref?: string; on?: string }) {
+export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "examination" | "release" | "reexport" | "destroy" | "amendment", d: { result?: "matches" | "differs"; note?: string; ref?: string; on?: string }) {
   const s = ship(st, shipId);
   need(canRecordAfterFiling(st, a, s), "not_yours", "Customs or the file's broker records what the customs system shows, once the declaration is filed", "Данные таможенной системы записывает таможня или таможенный представитель досье — после подачи декларации");
   need(!d.on || homeDay(d.on) <= postToday(s.post), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");
@@ -7119,6 +7140,13 @@ export function recordAfterFiling(st: State, a: Actor, shipId: string, kind: "ex
     need(/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the release reference the customs system shows", "Укажите номер выпуска из таможенной системы");
     s.declaration.release = { ref: ref!, on, ...who };
     what = renderBi(msg("act.recordAfterFiling.2", { ref: { code: `${ref}` } }));
+  } else if (kind === "amendment") {
+    // an amendment to the declaration's particulars (КДТ, ТК ЕАЭС ст. 112), by choice, before or after the release: the
+    // declarant's own, with the number the customs system gives it
+    need(a.org === s.broker, "not_yours", "The declarant's broker records an amendment to its declaration", "Изменение сведений декларации записывает таможенный представитель — декларант");
+    need(/^[A-Za-z0-9][A-Za-z0-9/.-]{2,39}$/.test(ref ?? ""), "bad_number", "Give the number of the amendment as the customs system shows it", "Укажите номер изменения из таможенной системы");
+    s.declaration.amendments = [...(s.declaration.amendments ?? []), { ref: ref!, on, ...(note ? { note } : {}), ...who }];
+    what = renderBi(msg("act.recordAfterFiling.5", { ref: { code: `${ref}` } }));
   } else {
     // goods an agency refused: what the broker filed in the customs system for them, the re-export or the destruction
     need(Object.values(s.agencies ?? {}).some((x) => !!x.outcome && isRefusal(x.outcome.kind)) || Object.entries(s.after ?? {}).some(([k, x]) => (k.startsWith("decision:") || k.startsWith("hold:")) && x.kind === "refused"), "not_refused", "No agency refused these goods", "Ни один орган не отказал в отношении этих товаров");
@@ -7387,6 +7415,14 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
         msg("notice.remindDue.4"), href(set.to), { mail: "bank_act" });
       set.remindedAt = now();
     }
+  }
+  // goods arrived under a declaration filed before them: the broker is reminded once to notify customs of their placement
+  // (ТК ЕАЭС ст. 114 п. 3), by the day its 30 days end; a reminder, never a step: nothing waits on it
+  for (const s of files) {
+    const no = s.declaration.tempNo, lapse = preliminaryLapse(s);
+    if (!no || !lapse?.registered || s.placementTold || !s.broker || !st.orgs[s.broker] || s.cancelled || isReleased(s) || !hasArrived(s) || homeDay(s.eta!) <= lapse.from) continue;
+    s.placementTold = now();
+    notify(st, wsOf(st, s.broker), s.broker, msg("procedure.placement.title", { file: { code: s.id } }), msg("procedure.placement", { no: { code: no }, last: { date: lapse.last } }), fileHref(wsOf(st, s.broker), s.id), { mail: "reminder" });
   }
   // a collection gone unpaid with no instruction from the seller: the seller a month and a week before the 60 days are
   // up, the bank on the day it may return the documents (URC 522 Art. 26(c)(iii))

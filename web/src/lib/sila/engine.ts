@@ -213,8 +213,10 @@ export function ownerOf(owner: Rule["owner"], s: Pick<Shipment, "importer" | "ex
   return s.broker ?? s.importer;
 }
 
-/** Finished: declared (or cancelled). A finished file is closed and archived: kept as it is, with nothing more added to it. */
-export const isClosed = (s: Pick<Shipment, "declaration" | "cancelled">) => !!s.cancelled || isDeclared(s);
+/** Finished: filed (or cancelled). A finished file is closed and archived: kept as it is, with nothing more added to it.
+ * A declaration approved and not filed keeps it open: the broker may take the signature back, and a corrected document
+ * comes in (ТК ЕАЭС ст. 112, 113); the file is done once its goods are released (isDone). */
+export const isClosed = (s: Pick<Shipment, "declaration" | "cancelled"> & Partial<Pick<Shipment, "origin" | "lines" | "checklist">>) => !!s.cancelled || isReleased(s) || (isDeclared(s) && s.declaration.state !== "approved");
 /** Released by customs: marked so on the file by the importer or its broker (the owner, 1 November), or recorded with the
  * customs system's release reference; a file from before those kept it as its declaration's state. */
 export const isReleased = (s: Pick<Shipment, "declaration">) => !!s.declaration.release || s.declaration.state === "released";

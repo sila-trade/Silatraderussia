@@ -4,7 +4,7 @@ import { FORM, dtNo } from "./form";
 import { isOpen, preparable } from "@core/engine";
 import { resetEnv } from "@core/env";
 import { planFor } from "@core/plan";
-import { approveBlockers, outOfOrder, prepareBlockers } from "@core/procedure";
+import { approveBlockers, outOfOrder, preliminaryLapse, prepareBlockers } from "@core/procedure";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { viewFor } from "@core/view";
@@ -84,3 +84,13 @@ describe("the declaration before the goods arrive (preliminary declaration, ТК
   });
 });
 
+// the 30 days of a declaration filed before the goods arrive, from its registration (ТК ЕАЭС ст. 114 п. 6): its last day, and
+// whether the arrival is past it (A1-01)
+describe("the 30 days of a declaration filed before the goods arrive", () => {
+  const filed = (eta: string) => ({ declaration: { tempNo: "10228020/011226/0000417" }, eta, post: "spb" }) as never;
+  it("end on the 31st for one registered on 1 December, and the arrival past it is late", () => {
+    expect(preliminaryLapse(filed("2026-12-31T09:00:00.000Z"))).toMatchObject({ from: "2026-12-01", last: "2026-12-31T00:00:00.000Z", late: false, registered: true });
+    expect(preliminaryLapse(filed("2027-01-20T09:00:00.000Z"))).toMatchObject({ late: true, registered: true });
+    expect(preliminaryLapse({ declaration: {}, post: "spb" } as never)).toBeUndefined();
+  });
+});

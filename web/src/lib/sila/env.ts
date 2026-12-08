@@ -51,8 +51,9 @@ export type Env = {
    */
   agencies?: boolean;
   /**
-   * What follows the filing (ending.ts): each body's decision, customs' release, the port, the holds after release. Off
-   * in the MVP: Sila can't know them, so the file's part ends with the declaration filed in the customs system.
+   * What follows the filing (ending.ts): each body's decision, customs' release, the port, the holds after release. On
+   * (the owner, 8 December): records by choice of what the customs system shows, never steps, reminders or terms; the
+   * file closes when the goods are released. `false` turns them off.
    */
   afterFiling?: boolean;
   /**
@@ -90,7 +91,7 @@ export const inSandbox = () => !!env.sandbox;
 export const eblOn = () => env.ebl !== false;
 export const agenciesAct = () => !!env.agenciesAct;
 export const agenciesOn = () => !!env.agencies;
-export const afterFilingOn = () => !!env.afterFiling;
+export const afterFilingOn = () => env.afterFiling !== false;
 export const helpOn = () => !!env.help;
 export function resetEnv() { env = DEFAULTS; }
 /** Run with some settings changed, then put them back (the demo's scenario is built with the demo's own). */
