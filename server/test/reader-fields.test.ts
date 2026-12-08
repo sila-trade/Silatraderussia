@@ -79,7 +79,9 @@ describe("each document type's one table", () => {
       // (a file of medicines: the invoice names their maker, 61-FZ; 3004 10 000 1 is on the Ministry of Health's list)
       // (and by rail in transit to a station inland: the transit declaration's number, DT-12)
       const files = (["sea", "air", "land"] as const).flatMap((mode) => PAYMENTS.map((payment) => ({ mode, payment, bulk: true, incoterm: "DAP Moscow", checklist: [], lines: [{ hs: "3004100001" }] } as unknown as Shipment)))
-        .concat([{ mode: "rail", post: "moscow_rail", transit: true, incoterm: "DAP Moscow", checklist: [], lines: [] } as unknown as Shipment]);
+        .concat([{ mode: "rail", post: "moscow_rail", transit: true, incoterm: "DAP Moscow", checklist: [], lines: [] } as unknown as Shipment,
+          // (and a port whose region has posts of actual control: the warehouse report's post, В-20)
+          { mode: "sea", post: "spb", incoterm: "CIF Saint Petersburg", checklist: [], lines: [] } as unknown as Shipment]);
       const values: Entered[] = [{}, complete(t), { ...complete(t), basis: "lab" } as Entered, { ...complete(t), amendment: "1" }];
       const st = { orgs: {}, docs: {} };
       const shown = files.some((s) => values.some((value) => shows({ type: t, value, s, st, payment: s.payment }, r)));
