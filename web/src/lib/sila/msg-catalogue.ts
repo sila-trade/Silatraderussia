@@ -3644,6 +3644,7 @@ export const MESSAGES = {
     ru: "Банк России: курсы {n, plural, one {# валюты} few {# валют} many {# валют} other {# валюты}} на {day}; загружены {ago}",
     p: { n: "n", day: "date", ago: "msg" } },
   "ops.fx.never": { en: "Never fetched: no duty estimates or value comparisons until it is", ru: "Курсы ни разу не загружены: до загрузки нет расчета пошлин и сравнения стоимости" },
+  "ops.reg.awayCount": { en: "Not read from abroad: {n, plural, one {# government source} other {# government sources}}", ru: "Не читаются из-за рубежа: {n, plural, one {# государственный источник} few {# государственных источника} many {# государственных источников} other {# государственных источника}}", p: { n: "n" } },
   "ops.reg.away": { en: "{source} ({publisher}): answers only from Russia; read once Sila runs there", ru: "{source} ({publisher}): доступен только из России; будет читаться, когда Sila будет размещена в России", p: { source: "text", publisher: "text" } },
   "ops.reg.read": { en: "{source} ({publisher}): read {ago}", ru: "{source} ({publisher}): прочитано {ago}", p: { source: "text", publisher: "text", ago: "msg" } },
   "ops.reg.failed": { en: "last read failed: {error}", ru: "последнее чтение не удалось: {error}", p: { error: "code" } },
@@ -3677,7 +3678,9 @@ export const MESSAGES = {
   "ops.storage.uploads": { en: "uploads {mb} MB in {files, plural, one {# file} other {# files}}", ru: "загрузки: {mb} МБ в {files, plural, one {# файле} few {# файлах} many {# файлах} other {# файла}}", p: { mb: "n", files: "n" } },
   "ops.storage.noLimit": { en: "the plan's limit isn't set (STORAGE_LIMIT_MB)", ru: "лимит тарифа не задан (STORAGE_LIMIT_MB)" },
   "ops.storage.full": { en: "Full: uploads have stopped; raise the plan's storage", ru: "Хранилище заполнено: загрузка остановлена; увеличьте объем по тарифу" },
-  "ops.storage.nearly": { en: "Nearly full: uploads stop at 95%; raise the plan's storage", ru: "Хранилище почти заполнено: загрузка остановится на 95 %; увеличьте объем по тарифу" },
+  "ops.storage.nearly": { en: "Filling up (over 70%): uploads stop at 95%; raise the plan's storage", ru: "Хранилище заполняется (больше 70 %): загрузка остановится на 95 %; увеличьте объем по тарифу" },
+  "ops.retention.soon": { en: "{n, plural, one {# closed file reaches} other {# closed files reach}} the end of the retention period within 90 days: its importer is told and can download it first", ru: "{n, plural, one {# закрытое досье достигает} few {# закрытых досье достигают} many {# закрытых досье достигают} other {# закрытого досье достигает}} конца срока хранения в ближайшие 90 дней: импортер уведомлен и может скачать его заранее", p: { n: "n" } },
+  "ops.retention.overdue": { en: "{n, plural, one {# file is} other {# files are}} more than 30 days past the retention period and not deleted", ru: "{n, plural, one {# досье не удалено} few {# досье не удалены} many {# досье не удалены} other {# досье не удалено}} более чем через 30 дней после срока хранения", p: { n: "n" } },
   // ---------------------------------------------------------------- the act table: leads, steps and notices (PROCESS-MODEL step 5)
   "notice.submitDocument.in": { en: "{what} submitted · {file}", ru: "Представлено: {what} · {file}", p: { what: "text", file: "code" } },
   "notice.submitDocument.fixed": { en: "{what} corrected · {file}", ru: "Исправлено: {what} · {file}", p: { what: "text", file: "code" } },

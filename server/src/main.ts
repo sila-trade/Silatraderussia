@@ -37,7 +37,9 @@ import { movePapersToAccounts, recheckOpenFiles, retariffOpenFiles } from "./ops
 import { fillAgenciesLive } from "./ops/columns";
 import { sandboxOn } from "./auth/sandbox";
 import { sealFrom } from "./pdf/seal";
-import { awake, restAfter, wakeFor, windowOpens } from "./ops/idle";
+import { awake, restAfter, sweepGate, wakeFor, windowOpens } from "./ops/idle";
+import { sweepClosedFiles } from "./core/closed-files";
+import { noticeRetention } from "./mail/retention";
 import { alertOps } from "./ops/alerts";
 import type { Jobs } from "./ops/status";
 import { homeClock, homeDay } from "../../web/src/lib/format";
@@ -319,11 +321,13 @@ if (config.ROLE !== "web") {
   const alerts = setInterval(() => { if (awake()) void alert(); }, 600_000);
   bus.onMail(() => { void work(); void transfers(); void reads(); });
   const tick = setInterval(() => { if (awake()) { void work(); void transfers(); void reads(); } }, 5_000);
+  const sweepDue = sweepGate();
   const sweep = setInterval(() => {
-    if (!awake()) return;
+    if (!sweepDue()) return;
     for (const f of [sweepSessions, sweepRateLimits, sweepMail, sweepSignatures, sweepBlobs]) void f(pool).catch(() => {});
     void eraseOldCommands(pool, config.COMMAND_LOG_DAYS).catch(() => {});
-  }, 3_600_000);
+    void noticeRetention(pool, config).then(() => sweepClosedFiles(pool, config.TRADE_RECORDS_YEARS)).catch((e) => log.error({ err: (e as Error).message }, "closed files sweep"));
+  }, 60_000);
   // resting, the day's jobs still run: a short window every six hours, each job once as it opens
   const windows = config.IDLE_AFTER_MINUTES ? setInterval(() => {
     if (!windowOpens() || awake()) return;
@@ -364,7 +368,7 @@ if (config.ROLE !== "web") {
     .then((on) => log.info(Object.fromEntries(on), "outside sources"), () => {});
   if (screening) log.info({ every: `${screening.everyHours} h`, from: [...new Set(Object.values(screening.urls).map((u) => new URL(u).host))] }, "sanctions screening on");
   log.info({ every: `${regulation.everyHours} h`, sources: regulation.sources.length, waiting: regulation.waiting?.size ?? 0, gateway: !!regulation.proxyFor }, "regulation watcher");
-  if (diligence) log.info({ every: `${diligence.everyDays} d`, from: [diligence.src.wikidata, diligence.src.gleif, diligence.src.rdap].map((u) => new URL(u).host) }, "due diligence on");
+  if (diligence) log.info({ every: `${diligence.everyDays} d`, from: [diligence.src.wikidata, diligence.src.gleif, diligence.src.rdap].filter((u): u is string => !!u).map((u) => new URL(u).host) }, "due diligence on");
   process.once("beforeExit", () => { clearInterval(alerts); clearInterval(tick); clearInterval(sweep); clearInterval(batch); clearInterval(anchor); clearInterval(chained); clearInterval(screens); clearInterval(diligences); clearInterval(values); clearInterval(rates); clearInterval(weighs); clearInterval(watches); clearInterval(rounds); clearInterval(windows); });
   void work();
   void transfers();

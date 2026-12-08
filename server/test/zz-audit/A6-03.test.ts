@@ -35,7 +35,7 @@ afterAll(async () => { await app.close(); await close(); });
 describe("A6-03: the operators' ledger check passes a sound database", () => {
   it("finds what the server's own check finds: nothing", async () => {
     expect((await checkLedger(pool)).problems).toEqual([]);
-    const run = spawnSync("npx", ["tsx", "scripts/ledger.ts", "check"], { cwd: path.resolve(__dirname, ".."), env: process.env, encoding: "utf8", timeout: 120_000 });
+    const run = spawnSync("npx", ["tsx", "scripts/ledger.ts", "check"], { cwd: path.resolve(__dirname, "../.."), env: process.env, encoding: "utf8", timeout: 120_000 });
     const problems = (run.stdout ?? "").split("\n").filter((l) => l.startsWith("PROBLEM"));
     console.log(`A6-03: exit ${run.status}; ${problems.length} problems, e.g. ${problems.slice(0, 2).join(" | ")}`);
     expect(problems).toEqual([]);

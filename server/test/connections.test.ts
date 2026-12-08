@@ -13,6 +13,9 @@ describe("a connection's state", () => {
   it("is read, behind, off, waiting for Russia or waiting for access, from the job, where the server reads from, the key and the checks", () => {
     expect(at("regulation")).toBe("reading");
     expect(at("regulation", { checks: [{ ok: true }, { ok: false }] })).toBe("behind");
+    // sources waiting for Russia are neither read nor behind (L1-12)
+    expect(at("regulation", { checks: [{ ok: true }, { ok: true, waiting: true }] })).toBe("waiting-russia");
+    expect(at("regulation", { checks: [{ ok: false }, { ok: true, waiting: true }] })).toBe("behind");
     expect(at("regulation", { on: false })).toBe("off");
     expect(at("egrul")).toBe("waiting-russia");
     expect(at("egrul", { inRussia: true })).toBe("reading");

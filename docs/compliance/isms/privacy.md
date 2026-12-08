@@ -17,13 +17,19 @@ them and who receives them; Sila holds and carries them on its instructions (a p
 | Request links | Link recipients (supplier, forwarder, bank staff) | E-mail address, what they did through the link | Let parties without a seat send and receive documents | Legitimate interest of the company that asked | With the file |
 | E-mail notices | Users, link recipients | Address, the notice | Tell people what needs them | Contract; legitimate interest | 12 months |
 | Sanctions screening | People at each party; companies | Names (English, Russian), the lists matched, the score, the reviewer's decision | Not deal with sanctioned persons (Federal Law No. 115-FZ of 7 August 2001; Russia's own lists only, screening off until one is connected) | Legal obligation of Sila's users; legitimate interest | 5 years after the relationship ends |
-| Due diligence | Companies; the people acting for a company abroad | Public registry, LEI and domain results; for a company abroad, whether the people acting for it hold or held a public position (Wikidata) | Know who a party is before it comes into play (ADR 0021) | Legitimate interest; users' legal obligations | 5 years after the relationship ends |
+| Due diligence | Companies; the people acting for a company abroad | Public registry results: ЕГРЮЛ and the FCS register for a party in Russia; for a company abroad, GLEIF, VIES and RDAP with its name and number only, never a person's; a Russian party and a sole trader (ИП) are asked of no source abroad (В-37). Wikidata is off unless a sandbox sets it | Know who a party is before it comes into play (ADR 0021) | Legitimate interest; users' legal obligations | 5 years after the relationship ends |
 | The command log | Users, link recipients | Each command: what it carried and answered (it can repeat what the files hold, names and papers among them), who sent it, when, the outcome | Answer a request sent twice once; trace a fault | Legitimate interest (integrity, security) | What it carried and answered: 180 days (`COMMAND_LOG_DAYS`), then only the command's name, company, person, outcome and time, as trade records; erased at once when the account or the company leaves (`core/command-log.ts`) |
 | The reader | People named in documents | The document's content, sent to read fields that the sender then confirms | Save typing (research/21) | Contract | Not kept by the model's provider beyond the request; the reading kept with the document |
 | On the public chain | Users | A per-person address derived for signing, and hashes; no name, e-mail or document | Proof of deliveries and eBL title moves (ADR 0022) | Legitimate interest (evidence) | Permanent; the link from an address to a person exists only in Sila's database |
 
-Trade records (files, documents, signatures, the audit log, the ledger) are kept 5 years after the file closes, the
-period customs and AML law ask of the parties for their records, unless a company's own obligation is longer.
+Trade records (files, documents, signatures, the audit log, the ledger) are kept 5 years after the file closes
+(released, approved or cancelled; `TRADE_RECORDS_YEARS`), the period customs and AML law ask of the parties for their
+records. Ninety days before it ends the importer is e-mailed and can download the file; within 30 days after it ends
+the hourly sweep (`sweepClosedFiles`) deletes the file, its documents and their stored files, each with a ledger event
+that says so; the log of commands has held only names, outcomes and times since 180 days. Fingerprints and numbers
+stay, so the ledger still checks. Sila's admin sees on the monitoring page how many files are within 90 days of it.
+Personal data of participants in Russia is recorded and stored on servers in Russia and goes to no service abroad:
+e-mail through a mail server in Russia (`smtp`; Gmail and Brevo only in a sandbox).
 
 ## Rights
 

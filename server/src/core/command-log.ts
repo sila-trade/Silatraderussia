@@ -9,10 +9,15 @@ import type { Q } from "../db/q";
 
 const ERASED = `args = '{"erased":true}'::jsonb, result = case when status = 'refused' then result end, erased_at = now()`;
 
-/** The log's arguments and answers past the days kept, the oldest first, a batch at a time (the hourly sweep). */
+/** The log's arguments and answers past the days kept, the oldest first, in batches of n until none is left (the hourly sweep). */
 export async function eraseOldCommands(pool: Pool, days: number, n = 1000) {
-  return (await pool.query(`update commands set ${ERASED} where id in (select id from commands
-    where erased_at is null and created_at < now() - make_interval(days => $1) order by created_at limit $2)`, [days, n])).rowCount ?? 0;
+  let total = 0, done: number;
+  do {
+    done = (await pool.query(`update commands set ${ERASED} where id in (select id from commands
+      where erased_at is null and created_at < now() - make_interval(days => $1) order by created_at limit $2)`, [days, n])).rowCount ?? 0;
+    total += done;
+  } while (done === n);
+  return total;
 }
 
 /** What the commands of these accounts or companies carried, erased when they leave Sila. */

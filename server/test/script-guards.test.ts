@@ -12,7 +12,7 @@ const run = (script: string, args: string[], env: Record<string, string>) => {
   });
   return { code: r.status, said: `${r.stdout}${r.stderr}` };
 };
-const PROD = { NODE_ENV: "production", CLAMAV: "off", KEYCLOAK_URL: "https://id.sila.example", KEYCLOAK_CLIENT_SECRET: "c".repeat(32), KEYCLOAK_ADMIN_CLIENT_SECRET: "a".repeat(32) };
+const PROD = { NODE_ENV: "production", CLAMAV: "off", TRUST_PROXY: "1", HOST_COUNTRY: "RU", STORAGE_LIMIT_MB: "40960", KEYCLOAK_URL: "https://id.sila.example", KEYCLOAK_CLIENT_SECRET: "c".repeat(32), KEYCLOAK_ADMIN_CLIENT_SECRET: "a".repeat(32) };
 
 describe("the scripts' guards", () => {
   it("db-reset is refused in production", () => {

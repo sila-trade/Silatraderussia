@@ -18,6 +18,13 @@ const opened = (sealed: string) => {
   // never read without it: the row would be written back with no token, and the link and its ledger digest lost
   throw new Error(UNOPENED);
 };
+/** Whether tokens are stored sealed that no key is installed to open: a check of the rows would read their digests wrong (A6-03). */
+export async function sealedWithoutKey(pool: Q): Promise<boolean> {
+  if (secret) return false;
+  for (const table of IN)
+    if ((await pool.query(`select 1 from ${table} where jsonb_typeof(data->'tokenSealed') = 'string' limit 1`)).rowCount) return true;
+  return false;
+}
 /** Startup: every stored token opens, or the reason it doesn't (QA AR-02: a new APP_SECRET is said, not a crash later). */
 export async function tokensUnopened(pool: Q): Promise<string | undefined> {
   if (!secret) return undefined;

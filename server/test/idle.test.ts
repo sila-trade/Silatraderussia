@@ -38,3 +38,22 @@ describe("resting while idle", () => {
     expect(windowOpens(Date.parse("2026-10-07T12:00:00Z"))).toBe(false); // 15:00
   });
 });
+
+describe("the hourly sweeps while resting (В-40)", () => {
+  it("run once on the first request after a rest, not once for each hour missed", async () => {
+    const { sweepGate } = await import("../src/ops/idle");
+    vi.useFakeTimers({ now: Date.parse("2026-10-07T10:00:00Z") });
+    restAfter(10);
+    touch();
+    const due = sweepGate();
+    const passes = () => { let n = 0; for (let i = 0; i < 4 * 60; i++) { vi.advanceTimersByTime(60_000); if (due()) n++; } return n; };
+    // three hours at rest, then a request: one pass; the hour after, another
+    expect(passes()).toBe(0);
+    touch();
+    expect([due(), due()]).toEqual([true, false]);
+    vi.advanceTimersByTime(30 * 60_000); touch();
+    expect(due()).toBe(false);
+    vi.advanceTimersByTime(31 * 60_000); touch();
+    expect(due()).toBe(true);
+  });
+});

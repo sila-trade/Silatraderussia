@@ -111,9 +111,10 @@ export type ConnectionState = "reading" | "behind" | "off" | "waiting-russia" | 
  * A connection's state from what the server has: its job switched on, whether it can reach Russia's sites, whether its
  * key or account is set, and its checks on the monitoring page (none failing is keeping up).
  */
-export function connectionState(c: Connection, s: { on: boolean; inRussia: boolean; keyed: boolean; checks: { ok: boolean }[] }): ConnectionState {
+export function connectionState(c: Connection, s: { on: boolean; inRussia: boolean; keyed: boolean; checks: { ok: boolean; waiting?: boolean }[] }): ConnectionState {
   if (c.access === "agreement" || c.access === "subscription" || ((c.access === "key" || c.access === "account") && !s.keyed)) return "needs-access";
   if (c.access === "russia" && !s.inRussia) return "waiting-russia";
   if (!s.on) return "off";
-  return s.checks.some((x) => !x.ok) ? "behind" : "reading";
+  // a source that answers only from Russia, read from abroad, is waiting: neither read nor behind (L1-12)
+  return s.checks.some((x) => !x.ok) ? "behind" : s.checks.some((x) => x.waiting) ? "waiting-russia" : "reading";
 }
