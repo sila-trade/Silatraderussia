@@ -1799,7 +1799,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     if (pl && bad?.covers) {
       const says = (pk?: number, kg?: number, l: "en" | "ru" = "en") => listIn([pk ? (l === "en" ? countOf("package", pk).en : `мест: ${pk}`) : "", kg ? (l === "en" ? `${fmt(kg)} kg net` : `${fmt(kg, "ru")} кг нетто`) : ""].filter(Boolean), l);
       checks.push({ key: CHECK.coverWeights, label: b("Certificate covers the packing list's goods", "Сертификат охватывает товары упаковочного листа"), state: "warn", docs: [bad.id, pl.id],
-        detail: renderBi(msg("engine.coverWeights", { type: { docType: bad.type }, covers: { text: b(says(bad.covers.packages, bad.covers.netKg), says(bad.covers.packages, bad.covers.netKg, "ru")) }, packing: { text: b(says(pl.packages, netOf(pl)), says(pl.packages, netOf(pl), "ru")) } })) });
+        detail: renderBi(msg("engine.coverWeights", { type: { docType: bad.type }, pl: { docType: "PL" }, covers: { text: b(says(bad.covers.packages, bad.covers.netKg), says(bad.covers.packages, bad.covers.netKg, "ru")) }, packing: { text: b(says(pl.packages, netOf(pl)), says(pl.packages, netOf(pl), "ru")) } })) });
     }
   }
   // 1b. cargo shut out: the bill states packages of its booking not loaded on the vessel, so the goods are not all shipped
