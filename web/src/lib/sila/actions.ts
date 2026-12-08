@@ -773,8 +773,9 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
     const on = shipment ? st.shipments.find((x) => x.id === shipment) : undefined;
     if (st.orgs[org]?.kind === "bank" && !(on && bankJoined(st, on, org)) && to?.mail !== "collection_asked") return;
     const reqs = st.requests.filter((r) => r.to === org && r.shipment === shipment);
-    const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1];
-    // nothing is asked of it yet: no link to give it, so no news by e-mail (it hears with its first request)
+    // (one still owing a document and with no request yet is given its link: the e-mail is its way in, A5-02)
+    const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1] ?? (on && on.checklist.some((i) => rowSender(on, i) === org && isOpen(i)) ? requestOf(st, on, org, on.importer) : undefined);
+    // nothing is asked of it: no link to give it, so no news by e-mail
     if (!req) return;
     st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment, subject, body, token: req.token, ...(lines?.length ? { lines } : {}),
       // a bank: its act to take (documents presented, a collection to take on, a draft falling due), news of the file, or
