@@ -24,12 +24,16 @@ export function httpRpc(url: string, fetcher: typeof fetch = fetch): Rpc {
   };
 }
 
+/** Anchor contracts written "chainId:contract", several with commas: a build's NEXT_PUBLIC_SILA_ANCHORS, the open verifier's --anchor. */
+export const pinsOf = (v?: string): { chainId: number; contract: string }[] => (v ?? "").split(",").map((x) => x.trim().split(":"))
+  .filter(([c, a]) => /^\d+$/.test(c ?? "") && /^0x[0-9a-fA-F]{40}$/.test(a ?? "")).map(([c, a]) => ({ chainId: Number(c), contract: a! }));
 /**
- * Sila's anchor contracts, by chain: written here, never read from a bundle or asked of Sila's server, so a contract of
- * the same shape someone else deployed confirms nothing (QA SEC-22). Empty until anchoring goes live: an anchored proof
- * is then never confirmed, rather than confirmed by anyone's contract.
+ * Sila's anchor contracts, by chain: written into the build (NEXT_PUBLIC_SILA_ANCHORS), never read from a bundle or
+ * asked of Sila's server, so a contract of the same shape someone else deployed confirms nothing (QA SEC-22). None until
+ * anchoring goes live: an anchored proof is then never confirmed, rather than confirmed by anyone's contract. (A test
+ * build pins its local chain's contract: CI's live run, so the proof is checked to the chain in the browser.)
  */
-export const SILA_ANCHORS: readonly { chainId: number; contract: string }[] = [];
+export const SILA_ANCHORS: readonly { chainId: number; contract: string }[] = pinsOf(process.env.NEXT_PUBLIC_SILA_ANCHORS);
 
 export async function checkOnChain(b: ProofBundle, rpc: Rpc, pinned = SILA_ANCHORS): Promise<ChainCheck> {
   const a = b.batch.anchor;

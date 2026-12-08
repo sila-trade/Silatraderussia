@@ -574,9 +574,10 @@ async function start() {
     await brk.getByRole("button", { name: T("Record as filed") }).click(); await brk.waitForTimeout(1500);
     const st = await until(brk, (s) => s.shipments.find((x) => x.id === fileId)?.declaration.state === "filed");
     ok(st?.shipments.find((x) => x.id === fileId)?.declaration.state === "filed", `the broker files the declaration in the customs system and records its number (${no})`);
-    // nothing else after the filing (no body's decision, no gate pass: MVP-PLAN §1) but the release, which closes the file
+    // after the filing, what the customs system shows is recorded by choice, never a step the file waits on, and the
+    // release closes the file (the owner, В-22, 8 December)
     const sheet = await main(brk);
-    ok(!T(/To the goods free to sell|After the filing|Record what the customs system shows|Gate pass/).test(sheet), "nothing follows the filing on the sheet but the release");
+    ok(T(/Record what the customs system shows/).test(sheet), "after the filing the broker may record what the customs system shows, by choice");
     ok(!(await brk.getByRole("button", { name: T(/^Mark as released$/) }).count()) && T(/the importer marks it/i).test(sheet), "the broker's sheet leaves the release to the importer");
     if (!imp) return;
     await imp.goto(`${B}/trade/shipment/?id=${fileId}`); await imp.waitForTimeout(1800);

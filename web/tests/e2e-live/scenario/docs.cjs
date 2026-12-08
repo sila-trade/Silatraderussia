@@ -6,11 +6,14 @@ const path = require("path");
 
 const FONTS = path.resolve(__dirname, "../../../../infra/keycloak/themes/sila/login/resources/fonts");
 const font = (f) => `url(data:font/woff2;base64,${fs.readFileSync(path.join(FONTS, f)).toString("base64")}) format("woff2")`;
-// (the Russian lines in Inter's own Cyrillic, as the app sets them)
-const cyrillic = `url(data:font/woff2;base64,${fs.readFileSync(require.resolve("@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2", { paths: [path.resolve(__dirname, "../../..")] })).toString("base64")}) format("woff2")`;
-const CSS = `
+// (the Russian lines in Inter's own Cyrillic, as the app sets them: read from the web's packages when a document is first
+// printed, not when this file loads, so the server's tests that take only the packs' data (packs-broker.test.ts) run
+// where the web's packages aren't installed, as in CI's server jobs)
+const cyrillic = () => `url(data:font/woff2;base64,${fs.readFileSync(require.resolve("@fontsource-variable/inter/files/inter-cyrillic-wght-normal.woff2", { paths: [path.resolve(__dirname, "../../..")] })).toString("base64")}) format("woff2")`;
+let css;
+const CSS = () => css ??= `
 @font-face { font-family: Inter; src: ${font("inter-latin-wght-normal.woff2")}; font-weight: 100 900; }
-@font-face { font-family: Inter; src: ${cyrillic}; font-weight: 100 900; unicode-range: U+0400-04FF; }
+@font-face { font-family: Inter; src: ${cyrillic()}; font-weight: 100 900; unicode-range: U+0400-04FF; }
 @page { size: A4; margin: 14mm 14mm 16mm; }
 * { box-sizing: border-box; }
 body { font-family: Inter, sans-serif; font-size: 9.2pt; color: #1b2430; margin: 0; }
@@ -76,7 +79,7 @@ function html(spec) {
     ${spec.qr ? `<div style="text-align:center;font-size:7pt;color:#6b7684"><div class="qr"></div>${esc(spec.qr)}</div>` : ""}
     ${spec.stamp ? `<div class="stamp" style="--s:${spec.stamp.color ?? i.color}">${esc(spec.stamp.text)}</div>` : ""}</div>`;
   const small = spec.small ? `<div class="small">${esc(spec.small)}</div>` : "";
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${CSS}</style></head><body style="--c:${i.color}">${head}${title}${meta}${more}${parties}${table}${blocks}${cert}${foot}${small}</body></html>`;
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><style>${CSS()}</style></head><body style="--c:${i.color}">${head}${title}${meta}${more}${parties}${table}${blocks}${cert}${foot}${small}</body></html>`;
 }
 
 /** Print a document to `out` (once: an existing file is kept, so a document's fingerprint doesn't change between runs). */

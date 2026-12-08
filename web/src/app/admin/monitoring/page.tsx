@@ -172,7 +172,7 @@ export default function MonitoringPage() {
         title={say(review ? screeningActWords({ review: review.key }, reviewOrg?.short) : screeningActWords(decide?.clear ? "clear" : "listing", target?.o.short))}
         footer={<><button onClick={close} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!note.trim()} onClick={save} className={btn.primary}>{decide ? (decide.clear ? say(AD_MONITORING_UI.clearTheAlert) : say(AD_MONITORING_UI.confirm)) : say(AD_MONITORING_UI.save)}</button></>}>
         <p className="mb-3 text-[12.5px] text-muted">{review ? (review.relevant ? say(AD_MONITORING_UI.countedAsARiskIt) : say(AD_MONITORING_UI.notAConcernItNo)) : decide?.clear ? say(AD_MONITORING_UI.notTheListedPartyThe)
-          : say(listingMeansWords(target!.a))}</p>
+          : target ? say(listingMeansWords(target.a)) : ""}</p>
         <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} aria-label={say(AD_MONITORING_UI.note)} className={field}
           placeholder={review ? say(AD_MONITORING_UI.eGADifferentPerson) : decide?.clear ? say(AD_MONITORING_UI.eGADifferentCompany) : say(AD_MONITORING_UI.eGSameNameAddress)} />
       </Modal>

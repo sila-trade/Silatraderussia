@@ -784,8 +784,10 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
     const on = shipment ? st.shipments.find((x) => x.id === shipment) : undefined;
     if (st.orgs[org]?.kind === "bank" && !(on && bankJoined(st, on, org)) && to?.mail !== "collection_asked") return;
     const reqs = st.requests.filter((r) => r.to === org && r.shipment === shipment);
-    // (one still owing a document and with no request yet is given its link: the e-mail is its way in, A5-02)
-    const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1] ?? (on && on.checklist.some((i) => rowSender(on, i) === org && isOpen(i)) ? requestOf(st, on, org, on.importer) : undefined);
+    // (one still owing a document and with no request yet is given its link: the e-mail is its way in, A5-02; but not
+    // for a document that waits for the credit, the payment or the proforma: the forwarder on a credit file was handed
+    // its link when the dates were set, before the bank had issued, release run of 8 December)
+    const req = reqs.find((r) => r.state === "open") ?? reqs[reqs.length - 1] ?? (on && on.checklist.some((i) => rowSender(on, i) === org && isOpen(i) && !heldBack(st, on, i)) ? requestOf(st, on, org, on.importer) : undefined);
     // nothing is asked of it: no link to give it, so no news by e-mail
     if (!req) return;
     st.mails.unshift({ id: uid("ML"), at: now(), to: org, email: contactOf(st, org), shipment, subject, body, token: req.token, ...(lines?.length ? { lines } : {}),

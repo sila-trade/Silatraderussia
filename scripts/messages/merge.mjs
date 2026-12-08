@@ -2,7 +2,8 @@
 // Folds what the walks sent (MESSAGES_RECORD=<dir> on the server's core lane, every walk) into the message catalogue,
 // server/test/spec/messages.json, and writes it out for reading as docs/build/MESSAGES.md. A row's recipients and
 // e-mail kinds are the union of what was seen; read the diff before committing it: it is the catalogue's review.
-//   node scripts/messages/merge.mjs <dir>
+//   node scripts/messages/merge.mjs <dir>          (every walk recorded: the catalogue is what they sent)
+//   node scripts/messages/merge.mjs <dir> --add    (some walks recorded: what they sent joins the catalogue as it is)
 import fs from "node:fs";
 
 const here = new URL("../../", import.meta.url).pathname;
@@ -10,6 +11,7 @@ const dir = process.argv[2];
 if (!dir) { console.error("usage: merge.mjs <dir>"); process.exit(2); }
 const OUT = `${here}server/test/spec/messages.json`;
 const rows = new Map();
+if (process.argv[3] === "--add") for (const r of JSON.parse(fs.readFileSync(OUT, "utf8")).rows) rows.set(r.en, { ...r, to: [...r.to], mail: [...r.mail] });
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
   for (const r of JSON.parse(fs.readFileSync(`${dir}/${f}`, "utf8"))) {
     const was = rows.get(r.en) ?? { en: r.en, ...(r.ru ? { ru: r.ru } : {}), to: [], mail: [] };

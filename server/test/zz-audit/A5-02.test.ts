@@ -35,4 +35,15 @@ describe("A5-02: every e-mail to a party on a link opens its file", () => {
     // its link to the file, or at least the file's page: never the site's home page
     expect(!!told[0].token || !!told[0].href).toBe(true);
   });
+
+  it("but a forwarder whose documents wait for the credit gets no link from the news, nor the e-mail (release run of 8 December)", () => {
+    const fwd = COMMANDS.inviteOrg(st, imp, "Ningbo Ocean Link Logistics", "CN", "ops@oceanlink.example", "forwarder") as string;
+    const id = COMMANDS.createShipment(st, imp, { mode: "sea", country: "CN", post: "spb", exporter: "ningbo", currency: "RUB", incoterm: "FOB",
+      codes: ["9405420039"], share: true, broker: "tpartner", payment: "lc", billKind: "paper", forwarder: fwd }) as string;
+    const s = file(id);
+    if (s.awaitingBroker && s.brokerAskedAt) COMMANDS.acceptShipment(st, actor(s.awaitingBroker), id);
+    COMMANDS.updateDates(st, imp, id, "2026-10-22", "2026-11-25");
+    expect(st.requests.some((r) => r.shipment === id && r.to === fwd)).toBe(false);
+    expect(st.mails.some((m) => m.to === fwd && m.shipment === id)).toBe(false);
+  });
 });

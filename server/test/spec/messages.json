@@ -358,6 +358,16 @@
    ]
   },
   {
+   "en": "{name} asks for the sea bill of lading (sea leg) · {file}",
+   "ru": "{name} запрашивает документ «морской коносамент (морское плечо)» · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "{name} asks for the TIR carnet · {file}",
    "to": [
     "forwarder"
@@ -3482,6 +3492,16 @@
    ]
   },
   {
+   "en": "Also needed: Certificate of origin, form {ref} · {file}",
+   "ru": "Требуется также: Сертификат о происхождении товара формы СТ-{n} · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "Also needed: Certificate of origin, form A · {file}",
    "to": [
     "supplier"
@@ -3503,6 +3523,16 @@
    "en": "Also needed: Certificate of state registration ({name}) · {file}",
    "to": [
     "importer"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
+   "en": "Also needed: Declaration of origin · {file}",
+   "ru": "Требуется также: Декларация о происхождении товара · {file}",
+   "to": [
+    "supplier"
    ],
    "mail": [
     "documents_asked"
@@ -5512,6 +5542,14 @@
    "en": "Sales contract sent back to {name} · {file}",
    "to": [
     "broker",
+    "importer"
+   ],
+   "mail": []
+  },
+  {
+   "en": "Sea bill of lading (sea leg) submitted · {file}",
+   "ru": "Представлено: морской коносамент (морское плечо) · {file}",
+   "to": [
     "importer"
    ],
    "mail": []

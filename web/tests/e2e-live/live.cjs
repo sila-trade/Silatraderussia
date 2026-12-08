@@ -7,6 +7,8 @@ const fs = require("fs"); const path = require("path"); const { execFileSync } =
 const { acceptOrder, keycloak, signHere, signIn, enrol, onPages } = require("./lib.cjs");
 // with a chain (ANCHOR_TEST_RPC: the node the server anchors to), the verify steps also prove the anchor
 const RPC = process.env.ANCHOR_TEST_RPC;
+// (the test chain's contract, pinned in the build as Sila's and given to the open verifier: QA SEC-22)
+const PIN = process.env.NEXT_PUBLIC_SILA_ANCHORS;
 const B = process.env.BASE || "http://localhost:8080", PW = "sila-dev-password-2026", OUT = path.resolve(__dirname, "out");
 const PDF = Buffer.from("%PDF-1.7\n1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >> endobj\ntrailer << /Root 1 0 R >>\n%%EOF\n");
 /** A photo of a page, in miniature (PNG, one shade of grey): what a phone sends for a paper document, page by page. */
@@ -273,7 +275,7 @@ const photo = (shade) => {
   const [dl] = await Promise.all([adm.waitForEvent("download"), adm.getByRole("button", { name: T("Download the proof") }).click()]);
   const proofFile = path.join(OUT, "proof.json"); await dl.saveAs(proofFile);
   let cli = "";
-  try { cli = execFileSync("npm", ["run", "--silent", "verify-proof", "--", "--bundle", proofFile, "--file", path.join(OUT, "coc.pdf"), ...(RPC ? ["--rpc", RPC] : [])], { cwd: path.resolve(__dirname, "../../../server"), encoding: "utf8" }); }
+  try { cli = execFileSync("npm", ["run", "--silent", "verify-proof", "--", "--bundle", proofFile, "--file", path.join(OUT, "coc.pdf"), ...(RPC ? ["--rpc", RPC] : []), ...(PIN ? ["--anchor", PIN] : [])], { cwd: path.resolve(__dirname, "../../../server"), encoding: "utf8" }); }
   catch (e) { cli = `${e.stdout ?? ""}${e.message}`; }
   ok(/PASS file/.test(cli) && /PASS event/.test(cli) && /PASS batch/.test(cli) && (!RPC || /PASS anchor/.test(cli)), `the open verifier agrees, offline${RPC ? " and on the chain" : ""}`);
   await pub.screenshot({ path: `${OUT}/6-verify.png`, fullPage: true });

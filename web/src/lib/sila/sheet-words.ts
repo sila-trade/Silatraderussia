@@ -74,6 +74,10 @@ export function sheetWords(st: State, s: Shipment, it: ChecklistItem, a: Actor, 
       ? v("get it from the vessel's owners or their agent", "gets it from the vessel's owners or their agent", "получить у судовладельцев или их агента", "получает у судовладельцев или их агента")
       : it.owner === s.line
       ? loaded ? v("issue it", "issues it", "выдать", "выдает") : v("issue it once the goods are loaded", "issues it once the goods are loaded", "выдать после погрузки товаров", "выдает после погрузки товаров")
+      // (on a file by rail the bill is the sea leg's, beside the railway's note: said so, QA WL-08)
+      : s.mode === "rail"
+      ? loaded ? v("get it from the shipping line that carried the sea leg", "gets it from the shipping line that carried the sea leg", "получить у судоходной линии, перевозившей товары на морском плече", "получает у судоходной линии, перевозившей товары на морском плече")
+      : v("get it from the shipping line once the goods are loaded for the sea leg", "gets it from the shipping line once the goods are loaded for the sea leg", "получить у судоходной линии после погрузки товаров на морское плечо", "получает у судоходной линии после погрузки товаров на морское плечо")
       : loaded ? v("get it from the shipping line", "gets it from the shipping line", "получить у судоходной линии", "получает у судоходной линии")
       : v("get it from the shipping line once the goods are loaded", "gets it from the shipping line once the goods are loaded", "получить у судоходной линии после погрузки товаров", "получает у судоходной линии после погрузки товаров"),
     EBL: v("pass the eBL on in Sila", "passes the eBL on in Sila", "передать электронный коносамент в Sila", "передает электронный коносамент в Sila"),

@@ -285,12 +285,6 @@ jobs:
             web/package-lock.json
             server/package-lock.json
             contracts/package-lock.json
-      - name: Live web build
-        working-directory: web
-        # a production build: the job's NODE_ENV is the server's, and Next refuses to prerender under "development"
-        env:
-          NODE_ENV: production
-        run: npm ci --include=dev && NEXT_PUBLIC_SILA_MODE=live npm run build && mv out out-live
       - name: A local chain with SilaAnchor (settings to a file, not the log)
         working-directory: contracts
         run: |
@@ -298,6 +292,14 @@ jobs:
           npx hardhat node > ../hardhat-node.log 2>&1 &
           for i in $(seq 1 60); do curl -sf -X POST -H 'content-type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"eth_chainId","params":[]}' http://127.0.0.1:8545 && break; sleep 1; done
           node scripts/local-anchor.mjs http://127.0.0.1:8545 ../anchor.env
+          # its contract pinned as Sila's in the web build and given to the open verifier (QA SEC-22): an address, no secret
+          echo "NEXT_PUBLIC_SILA_ANCHORS=$(sed -n 's/^ANCHOR_CHAIN_ID=//p' ../anchor.env | head -1):$(sed -n 's/^ANCHOR_CONTRACT=//p' ../anchor.env | head -1)" >> "$GITHUB_ENV"
+      - name: Live web build
+        working-directory: web
+        # a production build: the job's NODE_ENV is the server's, and Next refuses to prerender under "development"
+        env:
+          NODE_ENV: production
+        run: npm ci --include=dev && NEXT_PUBLIC_SILA_MODE=live npm run build && mv out out-live
       - name: Keycloak (the realm, its sign-in theme and password rules from infra/keycloak; test secrets only)
         working-directory: ${{ github.workspace }}
         run: |

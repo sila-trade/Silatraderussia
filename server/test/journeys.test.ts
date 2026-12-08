@@ -568,8 +568,10 @@ const FTA_WALKS: [string, string][] = [["VN", "1522001000"], ["RS", "1522001000"
   ["AZ", "1522001000"], ["GE", "1522001000"], ["TM", "1522001000"], ["AB", "1522001000"], ["OS", "1522001000"]];
 const REG_DIMS = { goods: Object.keys(REGULATED), carriage: Object.keys(CARRIAGE), seller: Object.keys(SELLERS), pay: Object.keys(PAYS), agencies: ["seed", "all"], arrival: ["2026", "2027"] };
 // (a credit is issued for a shipment in this walk's months: a 2027 arrival is walked on the other payments)
-const regValid = (c: Combo) => VALID.slice(0, 4).every(([ks, f]) => ks.some((k) => c[k] === undefined) || f({ ...c, post: c.post ?? regPost(c) }))
-  && !(c.arrival === "2027" && c.pay === "lc");
+// (the post is the one regPost gives, so the rules that read it hold here too: nothing by road or rail from Jebel Ali, the
+// release run's "methanol, lc, land, from jebel" opened at Verkhny Lars and was refused, 8 December)
+const regValid = (c: Combo) => { const cc: Combo = { ...c, post: c.post ?? regPost(c) };
+  return VALID.slice(0, 4).every(([ks, f]) => ks.some((k) => cc[k] === undefined) || f(cc)) && !(c.arrival === "2027" && c.pay === "lc"); };
 /** the post a regulated walk's goods come in at: by its carriage, and by road from Iraq through Verkhny Lars */
 function regPost(c: Combo) { const m = c.carriage ? CARRIAGE[c.carriage].mode : undefined; return !m ? undefined : m === "sea" ? "spb" : m === "air" ? "airport" : m === "rail" ? (c.seller === "ningbo" ? "zabaikalsk" : c.seller ? "moscow_rail" : undefined) : c.seller === "ningbo" ? "pogranichny" : c.seller ? "verkhny_lars" : undefined; }
 const REG_PAIRS = running === "regulated" && !sampleElsewhere ? pairwise(REG_DIMS, regValid) : [];

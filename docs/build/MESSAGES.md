@@ -319,7 +319,7 @@ for the file's particulars.
 | Your question was answered |  | notice only |
 | Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (82)
+## To the forwarder (83)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -329,6 +329,7 @@ for the file's particulars.
 | {name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} adds a point to the correction of the road consignment note (CMR) · {file} |  | correction |
 | {name} adds a point to the correction of the sea waybill · {file} |  | correction |
+| {name} asks for the sea bill of lading (sea leg) · {file} | {name} запрашивает документ «морской коносамент (морское плечо)» · {file} | documents_asked |
 | {name} asks for the TIR carnet · {file} |  | documents_asked |
 | {name} asks for the TIR certificate of approval of the vehicle · {file} |  | documents_asked |
 | {name} asks for the vehicle registration documents · {file} |  | documents_asked |
@@ -412,7 +413,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (287)
+## To the importer (288)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -678,6 +679,7 @@ for the file's particulars.
 | Sales contract corrected · {file} |  | update |
 | Sales contract needs correction · {file} |  | correction, update |
 | Sales contract sent back to {name} · {file} |  | notice only |
+| Sea bill of lading (sea leg) submitted · {file} | Представлено: морской коносамент (морское плечо) · {file} | notice only |
 | Sea waybill corrected · {file} |  | update |
 | Sea waybill needs correction · {file} |  | correction, update |
 | Sea waybill sent back to {name} · {file} |  | notice only |
@@ -788,7 +790,7 @@ for the file's particulars.
 | Sea waybill: an amended copy is asked · {file} |  | correction |
 | The goods changed: revise the draft eBL · {file} |  | bill_of_lading |
 
-## To the supplier (167)
+## To the supplier (169)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -873,8 +875,10 @@ for the file's particulars.
 | {name}'s bank: {name} · {file} |  | update |
 | Also asked under the letter of credit: Certificate of origin · {file} |  | documents_asked |
 | Also needed: Certificate of origin · {file} |  | documents_asked |
+| Also needed: Certificate of origin, form {ref} · {file} | Требуется также: Сертификат о происхождении товара формы СТ-{n} · {file} | documents_asked |
 | Also needed: Certificate of origin, form A · {file} |  | documents_asked |
 | Also needed: Certificate of origin, form EAV · {file} |  | documents_asked |
+| Also needed: Declaration of origin · {file} | Требуется также: Декларация о происхождении товара · {file} | documents_asked |
 | Also needed: Health certificate · {file} |  | documents_asked |
 | Also needed: Inspection certificate · {file} |  | documents_asked |
 | Also needed: invoice {n} · {file} |  | notice only |
