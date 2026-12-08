@@ -14,7 +14,7 @@ import { type CircularReading, proposes, readCircular } from "./regulation/circu
 import { inHomeLaw, placeCheck, placeOf, placeOn } from "./places";
 import { entryProblem, fromPrevious } from "./entry-rules";
 import { agenciesAct, agenciesOn, clock, digest, eblOn, fabricating, fileRef, helpOn, newToken, nowIso, partialState } from "./env";
-import { agencyOf, permitsFirst } from "./process";
+import { agencyOf } from "./process";
 import { agencyDecides, agencyDue, agencyScope, agencyWhen, bodyOf, BOOKING, bookingKind, finalFor, forAgency, isRefusal, lawRequires, measuresFor, measureText, outcomeName, outcomesOf, pathName } from "./agency";
 import { citeText, AGENCY_BODIES, authority, bodyShort, DESKS } from "./law";
 import { closerMatch, kybByHand, KYB_KEYS, kybKeysOf, KYB_NAME, notScreened, plainAccount, SANCTION_LIST, UNCHECKED, usListsOf, usListsOnly, verifiedAccounts } from "./kyb";
@@ -4233,10 +4233,6 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   // a credit is applied for with the supplier's proforma invoice: asked without it, the file says so (the bank decides)
   const proforma = ids.map((d) => st.docs[d]).find((d) => d?.type === "PROFORMA");
   const lcAsk = items.some((i) => i!.type === "LC");
-  // and with the permits the goods need before they ship (Rosselkhoznadzor's import permit for animals and plants): the bank opens
-  // the credit for goods that may come in; asked before they are in, the file says so (the bank decides)
-  const permits = lcAsk ? permitsFirst(s) : [];
-  for (const it of permits) if (it.doc && !isOpen(it) && !ids.includes(it.doc)) ids.push(it.doc);
   const id = named(st, bank, "bank");
   if (throughBanks(s) && !s.bank) s.bank = id;
   // one space per bank on the file, open for SPACE_DAYS from when it opened
@@ -4256,8 +4252,6 @@ export function shareWithBank(st: State, a: Actor, shipId: string, bank: string 
   const lower = (x: Bi) => { const ns = x.en.split(", ").map((n) => `the ${lowerFirst(n)}`); return { en: listIn(ns, "en"), ru: listIn(ns, "ru") }; };
   addEvent(s, now(), b([ids.length && `Sent ${lower(shared).en} to ${bankName.en}`, keys.length && (ids.length ? `asked it for ${lower(asked).en}` : `Asked ${bankName.en} for ${lower(asked).en}`)].filter(Boolean).join("; "), [ids.length && `Направлено банку ${ruOf(bankName)}: ${ruOf(lower(shared))}`, keys.length && (ids.length ? `запрошено у него: ${ruOf(lower(asked))}` : `Запрошено у банка ${ruOf(bankName)}: ${ruOf(lower(asked))}`)].filter(Boolean).join("; ")), nameOf(st, a), "applicant");
   if (lcAsk && !proforma) goneAhead(st, s, a, "bank:lc", [flag("no_proforma", "The credit was asked for without the supplier's proforma invoice", "Аккредитив запрошен без проформы-инвойса поставщика")]);
-  const missing = permits.filter(isOpen);
-  if (missing.length) goneAhead(st, s, a, "bank:permit", [flag("no_permit", `The credit was asked for before ${listIn(itemsNamed(s, missing).map((x) => `the ${lowerFirst(x.en)}`), "en")} ${missing.length > 1 ? "were" : "was"} in`, `Аккредитив запрошен до поступления: ${listIn(itemsNamed(s, missing).map((x) => `«${ruOf(x)}»`), "ru")}`)]);
   const against = lcAsk && proforma ? b(`, against proforma invoice ${proforma.number}`, `, по проформе-инвойсу ${proforma.number}`) : b("");
   notify(st, "trade", id, keys.length ? b(`${orgName(st, a.org).en} asks you for ${listIn(items.map((i) => `the ${lowerFirst(i!.label.en)}`), "en")}${against.en}`, `${ruOf(orgName(st, a.org))} запрашивает у вас: ${listIn(items.map((i) => lowerFirstRu(ruOf(i!.label))), "ru")}${ruOf(against)}`) : msg("notice.shareWithBank.1", { actor: { org: a.org } }),
     ids.length ? shared : asked, `/trade/shipment/?id=${s.id}`, { mail: "bank" });

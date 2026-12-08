@@ -99,7 +99,7 @@ const ARRIVAL: DocType[] = AGENT_ISSUES;
 /**
  * Where a document falls in the import's order (stepsOf): of two with no due date, the earlier step's comes first. The
  * supplier's proforma comes first, then the permits the goods need before they ship (Rosselkhoznadzor's import permit is applied
- * for with the proforma, and a bank opens a credit against it), then the credit. The broker's appointment is due before
+ * for with the proforma: the importer's order of work, never a bank's rule: UCP 600 Art. 4, 5), then the credit. The broker's appointment is due before
  * the declaration: of two due the same day, it comes last, as in the steps. The bill of exchange is drawn once the goods
  * are shipped, with the transport document, and goes with the documents for collection (URC 522 Art. 2): after the
  * transport document (run C, D347).
@@ -116,8 +116,9 @@ export const stepRank = (i: Pick<ChecklistItem, "type"> & Partial<Pick<Checklist
  */
 export const byDue = (a: ChecklistItem, b: ChecklistItem) => cmpDate(dueOf(a), dueOf(b)) || stepRank(a) - stepRank(b) || Number(b.type === "INV") - Number(a.type === "INV");
 /**
- * Under a credit or paid in advance, the permits the goods need before they ship: the importer gets them, with the
- * seller's proforma, before it asks its bank for the credit or sends the money.
+ * Under a credit or paid in advance, the permits the goods need before they ship: the importer's order of work, the
+ * permit applied for with the seller's proforma (a permit has a term of its own). No bank or payment waits for it: a bank
+ * deals with documents (UCP 600 Art. 4, 5), the permit is the importer's matter with Rosselkhoznadzor and customs.
  */
 export const permitsFirst = (s: Pick<Shipment, "payment" | "checklist">) =>
   s.payment === "lc" || s.payment === "advance" ? s.checklist.filter((i) => APPROVALS.includes(i.type) && i.due === "before_shipping") : [];

@@ -15,7 +15,6 @@ import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { postToday } from "./arrival";
 import { homeDays } from "../format";
 import { PERIODS } from "./periods";
-import { permitsFirst } from "./process";
 import { declarationGaps, declItems, gapsSaid } from "./filing";
 import { listBi, lowerFirst, lowerFirstRu, owns, upperFirst, listIn, ruOf } from "../i18n";
 import { customsValue, valuationMethod } from "./value";
@@ -175,12 +174,6 @@ export function submitBlockers(st: St, s: Shipment, a: Actor, it: ChecklistItem)
     if (asked.length) out.push(flag("asks_open", `You asked ${short(st, s.importer, { en: "the importer", ru: "импортер" }).en} for ${listIn(asked.map((x) => `the ${lower(docOn(s, x.type).en)}`), "en", { and: false })}: not in yet`,
       renderBi(msg("wentAhead.record.asksOpen", { bank: { org: a.org }, importer: { org: s.importer }, what: { list: asked.map((x) => ({ docType: x.type })) } }), { st, s }),
       `Запрошенное вами еще не получено: ${listIn(asked.map((x) => `«${ruOf(docOn(s, x.type))}»`), "ru", { and: false })} (${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))})`));
-  }
-  // paid in advance, the money goes before the permits the goods need are in: the importer's call, said
-  if (it.type === "SETTLE" && it.owner === a.org) {
-    const out2 = permitsFirst(s).filter(isOpen);
-    if (out2.length) out.push(flag("no_permit", `${upperFirst(listIn(out2.map((x) => `the ${lower(docOn(s, x.type).en)}`), "en"))} ${out2.length > 1 ? "aren't" : "isn't"} in yet: without ${out2.length > 1 ? "them" : "it"} the goods may not be let in`,
-      `${listIn(out2.map((x) => `«${ruOf(docOn(s, x.type))}»`), "ru")}: ${out2.length > 1 ? "документы еще не поступили" : "документ еще не поступил"}, а без ${out2.length > 1 ? "них" : "него"} товары могут не допустить к ввозу`));
   }
   const pre = waitsFor(it, s);
   // (a transfer is paid against the proforma; a certificate or a credit is issued from what it is made from)

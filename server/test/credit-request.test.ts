@@ -78,12 +78,12 @@ describe("goods that need an import permit before they ship, under a credit", ()
     expect(seesDoc(st, file(id), "ningbo", permit) || toRelease(st, file(id)).some((r) => r.doc === permit && r.to.includes("ningbo"))).toBe(true);
   });
 
-  it("asked before the permit is in, the file says so; once it is in, it goes to the bank with the request", () => {
+  it("a credit asked before the permit is in is no step ahead of anything; the permit in isn't sent to the bank with the request (A2-02)", () => {
     const id = turkeys();
     FORM.submitDocument(st, supplier, id, item(id, "PROFORMA")!.key, pdf("pf"), "link", undefined, { number: "PI-1", currency: "USD", total: 30000 });
     const pf = item(id, "PROFORMA")!.doc!;
     COMMANDS.shareWithBank(st, imp, id, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [pf], [item(id, "LC")!.key]);
-    expect(file(id).wentAhead?.some((w) => w.step === "bank:permit" && w.open.some((o) => o.code === "no_permit"))).toBe(true);
+    expect(file(id).wentAhead?.some((w) => w.step === "bank:permit")).toBeFalsy();
     // another file: the permit first, then the credit
     const id2 = turkeys();
     FORM.submitDocument(st, supplier, id2, item(id2, "PROFORMA")!.key, pdf("pf2"), "link", undefined, { number: "PI-2", currency: "USD", total: 30000 });
@@ -92,7 +92,7 @@ describe("goods that need an import permit before they ship, under a credit", ()
     expect(permitDoc).toBeTruthy();
     COMMANDS.shareWithBank(st, imp, id2, { name: "Sila Test Bank", email: "tester@example.com", country: "RU" }, [item(id2, "PROFORMA")!.doc!], [item(id2, "LC")!.key]);
     expect(file(id2).wentAhead?.some((w) => w.step === "bank:permit")).toBeFalsy();
-    expect(seesDoc(st, file(id2), file(id2).bank!, permitDoc)).toBe(true);
+    expect(seesDoc(st, file(id2), file(id2).bank!, permitDoc)).toBe(false);
   });
 });
 

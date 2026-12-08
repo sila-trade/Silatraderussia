@@ -15,7 +15,6 @@ import { byHand, partyNamed, surrenderee } from "./parties";
 import type { BankAct, BankActKind, BankSet, ChecklistItem, Doc, DocType, Shipment, State } from "./types";
 import { throughBanks } from "./types";
 import { PERIODS, periodText } from "./periods";
-import { permitsFirst } from "./process";
 import { bankRole, bankSpace, currentDocs, released } from "./view";
 import { awaitsConfirm, docIn, keptByImporter, requestUntil, sentBack } from "./rows";
 import { actsOf, adviceOf, amendmentOf, autoPresented, bankDeclined, bankHoldOf, bankSettledAt, collectingAnswer, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionOf, lastAct, maturityAnswer, presentedOn, receivedOf, replacementOf, setOriginalsSent, shortSent, waiverOf, waives } from "./money";
@@ -820,35 +819,28 @@ export function importerBankRow(st: Pick<State, "orgs" | "docs" | "requests">, s
   };
 }
 
-const permitsNamed = (s: Shipment, xs: ChecklistItem[], l: "en" | "ru") => listIn(xs.map((i) => (l === "en" ? `the ${lowerFirst(docOn(s, i.type).en)}` : lowerFirstRu(ruOf(docOn(s, i.type))))), l, { and: false });
 /**
  * What goes to the importer's bank with its request for the credit (actions.ts shareWithBank: the sale's proforma
- * invoice or contract, the permits the goods need before they ship), and
+ * invoice or contract), and
  * that the bank asks here for anything else. One sentence, read by the step leading the file before the bank is named
  * (plan.ts) and by naming the bank (nameBankWords): the step said apart that the bank "uploads the credit through its own
  * link", which a bank working on Sila doesn't (manual run E5, F30).
  */
 export function creditRequestGoes(s: Shipment): Bi {
   const sale = s.checklist.find((i) => (i.type === "PROFORMA" || i.type === "CONTRACT") && docIn(i));
-  const permitsIn = permitsFirst(s).filter((i) => !isOpen(i));
   // (nothing in yet to go with it: the request alone)
-  if (!sale && !permitsIn.length) return fragment(msg("bank.creditRequestAlone"));
-  const sent = (lang: "en" | "ru") => [...(sale ? [lang === "en" ? `the ${lowerFirst(docOn(s, sale.type).en)}` : `«${lowerFirstRu(ruOf(docOn(s, sale.type)))}»`] : []), ...(permitsIn.length ? [permitsNamed(s, permitsIn, lang)] : [])];
-  return fragment(msg("bank.creditRequestGoes", { what: { text: b(listIn(sent("en"), "en", { and: false }).replace(/, ([^,]*)$/, " and $1"), listIn(sent("ru"), "ru")) }, one: { key: sale && !permitsIn.length ? "yes" : "no" } }));
+  if (!sale) return fragment(msg("bank.creditRequestAlone"));
+  return fragment(msg("bank.creditRequestGoes", { what: { text: b(`the ${lowerFirst(docOn(s, sale.type).en)}`, `«${lowerFirstRu(ruOf(docOn(s, sale.type)))}»`) }, one: { key: "yes" } }));
 }
 
-/** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request, and a
- * permit the goods need that isn't in yet. */
+/** Naming the importer's bank (bank-space.tsx NameBank): under a credit, what goes to the bank with the request. */
 export function nameBankWords(s: Shipment) {
   const credit = s.checklist.find((i) => i.type === "LC" && i.owner === s.importer && isOpen(i));
-  // the permits the goods need before they ship go with the request; one not in yet is said here (the bank decides)
-  const permitsOut = credit ? permitsFirst(s).filter(isOpen) : [];
   const goes = creditRequestGoes(s);
   return {
     body: s.payment === "lc" ? b(`The bank that issues your letter of credit. ${goes.en}`, `Банк, который открывает ваш аккредитив. ${ruOf(goes)}`)
       : s.collection === "da" ? b("The bank that collects for the supplier: it holds the documents and hands them to you when you accept the draft, recording each step here with its reference.", "Банк, который ведет инкассо по поручению поставщика: хранит документы и выдает их вам против акцепта тратты, фиксируя здесь каждый шаг под своим номером.")
       : b("The bank that collects for the supplier: it holds the documents and hands them to you when you pay, recording each step here with its reference.", "Банк, который ведет инкассо по поручению поставщика: хранит документы и выдает их вам против платежа, фиксируя здесь каждый шаг под своим номером."),
-    permitsOut: permitsOut.length ? b(`${upperFirst(permitsNamed(s, permitsOut, "en"))} isn't in yet. The bank checks the goods may be imported before it opens the credit: get it first.`, `${upperFirst(permitsNamed(s, permitsOut, "ru"))}: еще не получено. Перед открытием аккредитива банк проверяет, допускается ли ввоз товаров, поэтому сначала получите этот документ.`) : undefined,
   };
 }
 
