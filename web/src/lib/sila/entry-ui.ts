@@ -169,6 +169,8 @@ export const ENTRY_UI = {
   validUntil: b("Valid until", "Действителен до"),
   applicantAsTheCertificateNames: b("Applicant, as the certificate names it", "Заявитель, как указано в сертификате"),
   establishmentOnTheRegister: b("Exporting establishment's number on the register, as the certificate gives it", "Номер предприятия-экспортера в Реестре, как указан в сертификате"),
+  speciesThePermitCovers: b("Species the permit covers, by their Latin names", "Виды, на которые выдано разрешение, — латинские названия"),
+  appendixOfTheConvention: b("Appendix of the Convention", "Приложение к Конвенции"),
   establishmentsThePermitNames: b("Establishments the permit names, by their register numbers", "Предприятия, указанные в разрешении (номера в Реестре)"),
   regulationsTheCertificateNames: b("Technical regulations the goods meet, as the certificate names them", "Технические регламенты, требованиям которых соответствует продукция, как указано в сертификате"),
   uniqueContractNumber: b("Unique contract number (UNK), as the bank gave it on registering the contract", "Уникальный номер контракта (УНК), присвоенный банком при постановке контракта на учет"),

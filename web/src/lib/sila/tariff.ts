@@ -6,6 +6,7 @@ import { clock, fabricating } from "./env";
 import { fmtPct, homeDay } from "../format";
 import { authorityOf, BODY, BODY_BY_CODE, type BodyId, bodyName, bodyShort, INSTRUMENT } from "./law";
 import { antiDumping } from "./regulation/antidumping";
+import { citesOf } from "./regulation/cites";
 import { nationalRate } from "./regulation/national";
 import { COUNTS, kgPer, unitKey } from "./units";
 import type { Line, Shipment } from "./types";
@@ -101,6 +102,8 @@ export type ListedRow = { key: string; reg: string; item?: number; name: string;
 
 /** One line of the ТН ВЭД. `rate` is the duty in percent (null when the tariff gives a specific duty, in `note`). */
 export type TnvedLine = {
+  /** the CITES appendix the goods are of, where the file's description of them names a species the table lists (tariffLines) */
+  cites?: 1 | 2 | 3;
   code: string; desc: Bi; heading: Bi; sub?: string; group?: string; rate: number | null; note: string; unit: Bi;
   /** the last day of the rate in force today, where a note of the ЕТТ sets it until then (ettRateOn) */
   until?: string;
@@ -340,14 +343,16 @@ export function lineOf(hs: string): TnvedLine | undefined {
  * Every goods line found in the tariff, or undefined when any of them isn't (a short code, a typo, or the tariff
  * still loading): then the type of goods the importer chose decides the approvals instead.
  */
-export function tariffLines(lines: { hs: string }[], unlisted?: Unlisted[]): TnvedLine[] | undefined {
+export function tariffLines(lines: { hs: string; desc?: Bi }[], unlisted?: Unlisted[]): TnvedLine[] | undefined {
   if (!lines.length) return undefined;
   const out = lines.map((l) => lineOf(l.hs));
   if (!out.every(Boolean)) return undefined;
   // (a conformity list's row the declarant said its goods aren't the products of: it asks nothing of them; one it said they
   // are: it asks its document, QA RG-07; and Roszdravnadzor's registration only for goods the declarant said are medical
   // devices: the code is a proxy, the purpose makes the device, QA RG-08)
-  return (out as TnvedLine[]).map((l) => {
+  return (out as TnvedLine[]).map((tl, i) => {
+    // (and the CITES appendix the goods are of, where the description on the file names a species the table lists)
+    const cites = citesOf(tl.code, lines[i].desc?.en, lines[i].desc?.ru), l = cites ? { ...tl, cites } : tl;
     const device = !l.agencies.includes(DEVICE_AGENCY) || !!unlisted?.some((u) => u.hs === l.code && u.row === DEVICE_ROW);
     return !unlisted?.length && device ? l : { ...l, ...(device ? {} : { agencies: l.agencies.filter((a) => a !== DEVICE_AGENCY) }), ...(l.listed ? { listed: saidOf(l.code, l.listed, unlisted) } : {}) };
   });

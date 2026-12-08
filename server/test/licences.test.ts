@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { FORM } from "./form";
-import { establishmentOnPermit, factsOf, lawConditions, recheck } from "@core/engine";
+import { establishmentOnPermit, factsOf, lawConditions, recheck, retariff } from "@core/engine";
 import { docFields } from "@core/doc-fields";
 import { requirementsAt } from "@core/regulation";
 import { tariffLines } from "@core/tariff";
@@ -40,6 +40,30 @@ describe("a body's registration or document of conformity is a document the impo
       expect(c.find((r) => r.id === "marking")?.cite.some((x) => x.law === "ru-pp-1556-2018"), code).toBe(true);
     }
     expect(lawConditions(file(open(["1001990000"]))).map((r) => r.id)).not.toContain("medicine-importer");
+  });
+
+  it("CITES: a sturgeon's code asks the exporter's permit, not Russia's import permit; a species the invoice names asks by its appendix; goods of none ask nothing", () => {
+    const rules = (s: ReturnType<typeof file>) => s.checklist.map((i) => i.rule ?? "");
+    const caviar = file(open(["1604310000"]));
+    expect(rules(caviar)).toContain("G-CITES");
+    expect(rules(caviar)).not.toContain("G-CITES-IMP");
+    expect(caviar.checklist.find((i) => i.rule === "G-CITES")).toMatchObject({ type: "CITES", owner: "ningbo", due: "before_shipping" });
+    // (a parrot of Appendix II: the exporter's permit; one of Appendix I: Russia's import permit as well, the importer's)
+    const parrot = file(open(["0106320090"]));
+    expect(rules(parrot)).not.toContain("G-CITES");
+    parrot.lines[0].desc = { en: "Blue-and-yellow macaw, Ara ararauna, live", ru: "Попугай ара" };
+    retariff(st, parrot);
+    expect(rules(parrot)).toContain("G-CITES");
+    expect(rules(parrot)).not.toContain("G-CITES-IMP");
+    parrot.lines[0].desc = { en: "Scarlet macaw, Ara macao, live", ru: "Ара красный" };
+    retariff(st, parrot);
+    expect(rules(parrot)).toEqual(expect.arrayContaining(["G-CITES", "G-CITES-IMP"]));
+    expect(parrot.checklist.find((i) => i.rule === "G-CITES-IMP")).toMatchObject({ type: "CITES", owner: "gorizont", due: "before_shipping" });
+    // (the budgerigar is the one Psittaciformes leaves out; wheat is no species of the table)
+    parrot.lines[0].desc = { en: "Budgerigar, Melopsittacus undulatus, live" };
+    retariff(st, parrot);
+    expect(rules(parrot)).not.toContain("G-CITES");
+    expect(rules(file(open(["1001990000"])))).not.toContain("G-CITES");
   });
 
   it("LED lamps: the certificate of conformity, before the declaration; one that runs out before the goods arrive is no certificate for them", () => {

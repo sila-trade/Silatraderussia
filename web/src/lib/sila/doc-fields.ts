@@ -279,6 +279,10 @@ export function docFields(type: DocType): Row[] {
   // QA RG-09)
   if (type === "VET") add(text("establishment", ui(ENTRY_UI.establishmentOnTheRegister), { read: undefined, ltr: true, start: () => "" }));
   if (type === "IMPPERMIT") add(text("establishments", ui(ENTRY_UI.establishmentsThePermitNames), { read: undefined, wide: true, ltr: true, start: () => "" }));
+  // (a CITES permit names the species it is issued for and the Convention's appendix: the Convention's art. III–V)
+  if (type === "CITES") add(text("species", ui(ENTRY_UI.speciesThePermitCovers), { read: undefined, wide: true, ltr: true, start: () => "" }),
+    { key: "appendix", widget: "choice", label: ui(ENTRY_UI.appendixOfTheConvention), put: (v) => ({ appendix: (v || undefined) as Entered["appendix"] }),
+      options: () => [{ value: "I", label: b("I") }, { value: "II", label: b("II") }, { value: "III", label: b("III") }] });
   if (PAPER.includes(type)) add(text("issuingBody", ui(ENTRY_UI.issuedBy), { start: () => "" }), ...(PAPER_RUNS_TO.includes(type) ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []),
     // (a bank's licence names its BIC, confirmed with the company's identifiers on its papers page)
     ...(type === "BANKLIC" ? [{ key: "bic", widget: "text" as const, label: ui(ENTRY_UI.swiftCodeBic), read: "bic", confirmed: "papers" as const }] : []));

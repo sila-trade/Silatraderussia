@@ -186,7 +186,9 @@ describe("the registry's connections", () => {
       { originGroup: "other", mode: "sea", origin: "DE", on: "2026-11-01" },
       ...PURPOSES.map((purpose): FileFacts => ({ originGroup: "other", mode: "sea", on: "2027-06-01", purpose })),
       ...[...new Set(REQUIREMENTS.flatMap((r) => named(r.when)))].map((c): FileFacts => ({ originGroup: originGroup(c), mode: "sea", origin: c, on: "2026-11-01" }))];
-    const dead = REQUIREMENTS.filter((r) => readsLines(r.when) && !LINES.some((l) => files.some((f) => meets(r.when, l, f) === true))).map((r) => r.id);
+    // (and a line whose invoice names a species of CITES Appendix I, a fact of the line: tariff.ts tariffLines)
+    const lines: TariffLine[] = [...LINES, { ...LINES.find((l) => l.code.startsWith("0106"))!, cites: 1 }];
+    const dead = REQUIREMENTS.filter((r) => readsLines(r.when) && !lines.some((l) => files.some((f) => meets(r.when, l, f) === true))).map((r) => r.id);
     expect(dead).toEqual([]);
   });
 

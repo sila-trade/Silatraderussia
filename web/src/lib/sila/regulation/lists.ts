@@ -189,3 +189,10 @@ export const RECYCLING_FEE: Record<"ru-pp-1291-2013" | "ru-pp-81-2016", readonly
 };
 /** Every code the recycling fee is due on, by either decree. */
 export const RECYCLING_FEE_CODES: readonly string[] = [...new Set(Object.values(RECYCLING_FEE).flat())];
+
+/**
+ * The codes of sturgeon goods, each of them goods of Acipenseriformes, which section 2.7 lists whole in Appendix II of
+ * CITES (caviar included): the tariff names them "осетровых". Russia's administrative authority for them is
+ * Rosrybolovstvo, not Rosprirodnadzor (the Rosprirodnadzor's regulation, п. 12).
+ */
+export const STURGEON = ["0304491010", "0304891010", "0305399010", "0305498010", "0511919011", "0511998591", "1604199710", "1604209010", "1604310000"];

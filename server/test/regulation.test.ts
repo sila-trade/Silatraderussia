@@ -6,7 +6,7 @@ import { DOC, RULES } from "@core/catalog";
 import { resetEnv, setEnv } from "@core/env";
 import { BODY_BY_CODE, bodyShort, citeText } from "@core/law";
 import { askedBy, fileMeets, GOODS_RULE_ORDER, readsLines, REQUIREMENTS, type FileFacts, type TariffLine } from "@core/regulation";
-import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, ROAD_VEHICLES, TYPE_APPROVED } from "@core/regulation/lists";
+import { LIVE_ANIMALS, onList, PET_FOOD_RETAIL, ROAD_VEHICLES, STURGEON, TYPE_APPROVED } from "@core/regulation/lists";
 import { regsAsking } from "@core/regulation/rows";
 import { stepDetail, stepTitle } from "@core/process";
 import { permitsFor } from "@core/engine";
@@ -131,6 +131,18 @@ describe("across the whole tariff, each rule asks on the goods its law covers", 
     for (const code of ["6203423100", "6403999300", "3304990000"]) expect([coc.includes(at(code)), doc.includes(at(code))], code).toEqual([false, false]);
     // no regulation asks both of one line: its certificate stands for its declaration
     for (const l of doc) expect(regsAsking(l.listed, "declaration").filter((g) => regsAsking(l.listed, "certificate").includes(g))).toEqual([]);
+  });
+
+  it("CITES: the goods search names Rosrybolovstvo for sturgeon, Rosprirodnadzor for the other goods that may hold a listed species, and no Russian import permit for Appendix II", () => {
+    installServerEnv(); loadTariffFile(tariffPath());
+    const names = (code: string) => permitsFor(lineOf(code)!).map((x) => x.en).join(" | ");
+    expect(names("1604310000")).toMatch(/Rosrybolovstvo/);
+    expect(names("1604310000")).not.toMatch(/Rosprirodnadzor|import permit/);
+    expect(names("1604320010")).not.toMatch(/Rosrybolovstvo/);
+    expect(names("0106320090")).toMatch(/Rosprirodnadzor/);
+    // (every code of sturgeon goods is one the tariff names so)
+    for (const code of STURGEON) expect(LINES.find((l) => l.code === code)?.desc, code).toMatch(/осетров/);
+    expect(LINES.filter((l) => /осетров/.test(l.desc)).map((l) => l.code).sort()).toEqual([...STURGEON].sort());
   });
 
   it("the vehicle's type approval: wheeled vehicles only; a farm tractor is asked the certificate, not the approval (ТР ТС 018/2011 п. 2)", () => {

@@ -203,7 +203,7 @@ export const LIBRARY: LibraryEntry[] = [
     b("Food, cosmetics and medical devices.", "Пищевая продукция, косметика и медицинские изделия.")),
   E("CITES", "certificates", "signed", b("CITES permit", "Разрешение СИТЕС"), b("CITES permit", "Разрешение СИТЕС"),
     b("The exporting country's permit under the Convention on International Trade in Endangered Species of Wild Fauna and Flora (CITES).", "Разрешение страны-экспортера по Конвенции о международной торговле видами дикой фауны и флоры, находящимися под угрозой исчезновения (СИТЕС)."),
-    b("Caviar, and the species of animals and plants the convention's appendices list (Rosprirodnadzor).", "Икра и виды животных и растений, включенные в приложения к Конвенции (Росприроднадзор).")),
+    b("Sturgeon caviar, and the species of animals and plants the convention's appendices list (Rosprirodnadzor; Rosrybolovstvo for sturgeon).", "Икра осетровых и виды животных и растений, включенные в приложения к Конвенции (Росприроднадзор, для осетровых — Росрыболовство).")),
 
   // finance and insurance
   E("LC", "finance", "signed", b("Letter of credit", "Аккредитив"), b("Letter of credit", "Аккредитив"),

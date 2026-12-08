@@ -383,9 +383,10 @@ export function buildChecklist(s: Shipment, rules: Rule[] = RULES): ChecklistIte
 }
 
 /** The item already asks the document `r` asks: the same type, but a certificate of origin on a form of its own (CT-3, form A:
- *  one per regime the file claims, CA-01) is another document from a certificate on another form. */
-const holds = (i: Pick<ChecklistItem, "type" | "label">, r: Pick<Rule, "type" | "label">) =>
-  i.type === r.type && (r.type === "OTHER" ? i.label.en === r.label?.en : r.type !== "COO" || !r.label || i.label.en === r.label.en || i.label.en === DOC.COO.name.en);
+ *  one per regime the file claims, CA-01) is another document from a certificate on another form, and the importer's CITES
+ *  import permit another from the exporter's CITES permit. */
+const holds = (i: Pick<ChecklistItem, "type" | "label" | "rule">, r: Pick<Rule, "id" | "type" | "label">) =>
+  i.type === r.type && (r.type === "OTHER" ? i.label.en === r.label?.en : r.type === "CITES" ? i.rule === r.id : r.type !== "COO" || !r.label || i.label.en === r.label.en || i.label.en === DOC.COO.name.en);
 /** A second certificate on the file takes its rule's id in its key, so the two stay apart. */
 const keyed = (items: Pick<ChecklistItem, "key">[], it: ChecklistItem): ChecklistItem => (items.some((i) => i.key === it.key) && it.rule ? { ...it, key: `${it.key}-${it.rule}` } : it);
 

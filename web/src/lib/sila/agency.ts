@@ -2,7 +2,7 @@ import { countOf, msg, renderBi, fragment, counted } from "./msg";
 import { spellOut, spelled } from "./spell";
 import { fmtDate, homeDay, homeDays } from "../format";
 import { agenciesAct, agenciesOn, clock } from "./env";
-import { type Bi, lowerFirst, listIn, ruOf, lowerFirstRu } from "../i18n";
+import { type Bi, lowerFirst, ruOf, lowerFirstRu } from "../i18n";
 import { docOf, hasArrived, isFoodLine, isOpen, landIn, measuresOn, RELEASED_BY, shipped } from "./engine";
 import { PERIODS } from "./periods";
 import { DESK, type Desk, type DeskCheck, GERMPLASM, type Step } from "./desk";

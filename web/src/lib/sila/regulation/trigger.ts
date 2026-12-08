@@ -1,4 +1,5 @@
 import type { Mode, OriginGroup, Purpose } from "../types";
+import { citesOfLine } from "./cites";
 import { onList } from "./lists";
 import { regsAsking, type RowAsk } from "./rows";
 import { antiDumpingReach } from "./antidumping";
@@ -58,6 +59,9 @@ export type Trigger =
   | { purpose: readonly Purpose[] }
   /** the importer brings the product in for the first time */
   | { firstImport: true }
+  /** a line of goods under CITES: its code settles it (sturgeon), or its description names a species the table of Решение № 30's
+   * section 2.7 lists (regulation/cites.ts); `1`: of Appendix I only, whose import needs Russia's own permit too */
+  | { cites: "any" | 1 }
   /** the invoice names the goods' trademark (Line.brand: what box 31 states of them) */
   | { branded: true }
   | { all: Trigger[] }
@@ -65,7 +69,7 @@ export type Trigger =
   | { not: Trigger };
 
 /** A goods line as a trigger reads it (tariff.ts TnvedLine has these). */
-export type TariffLine = { code: string; agencies: number[]; /** the ЕТТ's rate, % (null: a specific duty) */ rate?: number | null; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">>;
+export type TariffLine = { code: string; /** the CITES appendix the goods under it are of, by its code or by the description on the file (tariffLines) */ cites?: 1 | 2 | 3; agencies: number[]; /** the ЕТТ's rate, % (null: a specific duty) */ rate?: number | null; prohibited?: number[]; decree?: string; pref?: Partial<Record<"developing" | "least", "whole" | "part">>;
   listed?: (RowAsk & { key: string })[]; fta?: Record<string, { from: string; gsp?: true }>;
   ftaOptions?: Record<string, { from: string; condition?: true; quota?: true }> };
 /** The file as a trigger reads it: each fact undefined while the file doesn't say it; `on`, the Moscow day the goods
@@ -110,6 +114,7 @@ export function meets(t: Trigger, line: TariffLine | undefined, file: FileFacts)
     if (!line || !file.origin) return undefined;
     return antiDumpingReach(line.code, file.origin, file.on ?? "") === t.antiDumping;
   }
+  if ("cites" in t) { if (!line) return undefined; const a = citesOfLine(line); return a !== undefined && (t.cites === "any" || a === 1); }
   if ("country" in t) return file.origin ? t.country.includes(file.origin) : undefined;
   if ("dispatched" in t) return file.from ? t.dispatched.includes(file.from) : undefined;
   if ("through" in t) return file.through ? file.through.some((c) => t.through.includes(c)) : undefined;
@@ -139,7 +144,7 @@ const underAgreement = (line: TariffLine, file: FileFacts) => {
 
 /** The trigger reads the goods lines (rather than only what the file says). */
 export function readsLines(t: Trigger): boolean {
-  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t || "fta" in t || "ftaOption" in t || "national" in t || "antiDumping" in t || "branded" in t) return true;
+  if ("agency" in t || "hs" in t || "prohibited" in t || "decree" in t || "listed" in t || "preference" in t || "fta" in t || "ftaOption" in t || "national" in t || "antiDumping" in t || "branded" in t || "cites" in t) return true;
   if ("all" in t) return t.all.some(readsLines);
   if ("any" in t) return t.any.some(readsLines);
   if ("not" in t) return readsLines(t.not);
