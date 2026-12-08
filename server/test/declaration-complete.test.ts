@@ -163,7 +163,7 @@ describe("signing waits for a declaration that states what customs requires", ()
     expect(text).toContain("Декларация таможенной стоимости (ДТС-1)");
     // (and the items' own boxes: DT-06)
     expect(text).toContain("Графы товаров");
-    expect(text).toContain("О/О/О/О");
+    expect(text).toContain("ОООО-ОО");
     for (const x of items) expect(text).toContain(fmtNum(x.box25.rub, "ru").replace(/\s/g, " "));
     // (goods with no sale aren't valued by the first method: no ДТС-1)
     file(ID).payment = "ncv";

@@ -31,7 +31,7 @@ import { canChooseValuationMethod, canRecordEarlyRelease, canRecordRelease, canU
 import { chooseValuationMethod, prepareDeclaration, recordFiled, signedAct, runSigned } from "@/lib/sila/store";
 import { VALUATION_METHODS, type ValuationMethod } from "@/lib/sila/classifiers";
 import { dts1 } from "@/lib/sila/dts";
-import { itemBoxes } from "@/lib/sila/item-boxes";
+import { box47Of, itemBoxes } from "@/lib/sila/item-boxes";
 import { MarkReleasedButton } from "@/components/sila/released-mark";
 import type { Doc, Shipment } from "@/lib/sila/types";
 import { kgIn, plainText, unitIn, listIn } from "@/lib/i18n";
@@ -305,8 +305,9 @@ function Inner() {
                     {([
                       [2, (x) => x.box36 ?? "—"], [3, (x) => x.box37 ?? "—"],
                       [4, (x) => x.box45 !== undefined ? fmtHome(x.box45, lang) : "—"], [5, (x) => x.box46 !== undefined ? fmtMoney(x.box46, "USD", lang) : "—"],
-                      [6, (x) => x.box47.duty !== undefined ? fmtHome(x.box47.duty, lang) : "—"], [7, (x) => x.box47.vat !== undefined ? fmtHome(x.box47.vat, lang) : "—"],
-                      ...(boxes.some((x) => x.box47.excise !== undefined) ? [[8, (x: (typeof boxes)[number]) => x.box47.excise !== undefined ? fmtHome(x.box47.excise, lang) : "—"] as const] : []),
+                      [6, (x) => box47Of(x.box47, "2010") !== undefined ? fmtHome(box47Of(x.box47, "2010")!, lang) : "—"], [7, (x) => box47Of(x.box47, "5010") !== undefined ? fmtHome(box47Of(x.box47, "5010")!, lang) : "—"],
+                      ...(boxes.some((x) => box47Of(x.box47, "excise") !== undefined) ? [[8, (x: (typeof boxes)[number]) => box47Of(x.box47, "excise") !== undefined ? fmtHome(box47Of(x.box47, "excise")!, lang) : "—"] as const] : []),
+                      ...(boxes.some((x) => box47Of(x.box47, "2050") !== undefined) ? [[9, (x: (typeof boxes)[number]) => box47Of(x.box47, "2050") !== undefined ? fmtHome(box47Of(x.box47, "2050")!, lang) : "—"] as const] : []),
                     ] as (readonly [number, (x: (typeof boxes)[number]) => string])[]).map(([col, cell]) => (
                       <tr key={col}>
                         <td className="sticky start-0 bg-surface-solid px-3 py-2 text-muted">{say(DECLARATION_UI.itemBoxesColumns[col])}</td>
@@ -367,11 +368,11 @@ function Inner() {
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.packagesTariffQuantity)}</span><span className="flex items-center gap-1 tabular-nums">{packagesIn(plLine.packages, plLine.kind, lang)} · {tq && tq.unit.en !== "kg" ? `${n(tq.qty)} ${L(tariffUnitWord(tq.qty, tq.unit))}` : "—"}{tq && tq.unit.en !== "kg" && <CopyBtn value={String(tq.qty)} />}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.quantityNetGross)}</span><span className="tabular-nums">{n(l.qty)} {unitIn(l.unit, lang)} · {n(plLine.netKg)} · {kgIn(n(plLine.grossKg), lang)}</span></div>
                   <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.value)} ({inv?.currency})</span><span className="flex items-center gap-1 tabular-nums">{n(l.value)}<CopyBtn value={String(l.value)} /></span></div>
-                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.rateDutyEst)}</span><span className={cx("tabular-nums", (dutyUnsure(e) || (!!e.pref && unmet)) && "text-warn")}>{`${dutyRateText(e, lang)}${e.pref ? ` · ${prefWords}` : ""}`} · {fmtHome(e.rub, lang)}</span></div>
+                  <div className="flex items-center justify-between gap-2"><span className="text-muted">{say(DECLARATION_UI.rateDutyEst)}</span><span className={cx("tabular-nums", (dutyUnsure(e) || (!!e.pref && unmet)) && "text-warn")}>{`${dutyRateText(e, lang)}${e.pref ? ` · ${prefWords}` : ""}`} · {fmtHome(e.rub + e.adRub, lang)}</span></div>
                 </li>
               );
             })}
-            <li className="flex items-center justify-between gap-2 px-5 py-3 font-semibold"><span>{say(DECLARATION_UI.total)}</span><span className="tabular-nums">{fmtMoney(shipped?.total ?? 0, inv?.currency, lang)} · {fmtHome(est.rub, lang)}</span></li>
+            <li className="flex items-center justify-between gap-2 px-5 py-3 font-semibold"><span>{say(DECLARATION_UI.total)}</span><span className="tabular-nums">{fmtMoney(shipped?.total ?? 0, inv?.currency, lang)} · {fmtHome(est.rub + est.adRub, lang)}</span></li>
           </ul>
         )}
         {lines.length === 0 ? <p className="px-5 py-4 text-[12.5px] text-muted">{say(DECLARATION_UI.waitingForTheInvoice)}</p> : (
@@ -400,7 +401,7 @@ function Inner() {
                       <td className="px-3 py-3 text-end tabular-nums">{n(plLine.grossKg)}</td>
                       <td className="px-3 py-3 text-end tabular-nums"><div className="flex items-center justify-end gap-1">{n(l.value)}<CopyBtn value={String(l.value)} /></div></td>
                       {/* the duty, its rate under it: one column, so the table fits a laptop's width; manual run 01 */}
-                      <td className="min-w-[170px] px-3 py-3 text-end tabular-nums"><div>{fmtHomeNum(est.each[i].rub, lang)}</div><div className={cx("mt-0.5 text-[12px] text-muted", (dutyUnsure(est.each[i]) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${dutyRateText(est.each[i], lang)}${est.each[i].antiDumping ? ` + ${fmtPct(est.each[i].antiDumping!.rate, lang)}` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</div></td>
+                      <td className="min-w-[170px] px-3 py-3 text-end tabular-nums"><div>{fmtHomeNum(est.each[i].rub + est.each[i].adRub, lang)}</div><div className={cx("mt-0.5 text-[12px] text-muted", (dutyUnsure(est.each[i]) || (!!est.each[i].pref && unmet)) && "text-warn")}>{`${dutyRateText(est.each[i], lang)}${est.each[i].antiDumping ? ` + ${fmtPct(est.each[i].antiDumping!.rate, lang)}` : ""}${est.each[i].pref ? ` · ${prefWords}` : ""}`}</div></td>
                     </tr>
                   );
                 })}
@@ -412,7 +413,7 @@ function Inner() {
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.netKg)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(packed.total.grossKg)}</td>
                 <td className="px-3 py-3 text-end tabular-nums">{n(shipped?.total ?? 0)}</td>
-                <td className="px-3 py-3 text-end tabular-nums">{fmtHomeNum(est.rub, lang)}</td>
+                <td className="px-3 py-3 text-end tabular-nums">{fmtHomeNum(est.rub + est.adRub, lang)}</td>
               </tr></tfoot>
             </table>
           </div>

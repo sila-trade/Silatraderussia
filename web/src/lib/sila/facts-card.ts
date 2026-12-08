@@ -37,7 +37,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
   const est = lines.length ? sheetDuty(st, s) : undefined;
   // (no duty, or none worked out yet: why, as the declaration sheet says it (an EAEU origin needs no rate), one reason everywhere: "None, as the goods are of EAEU origin under
   // certificate …", never "None, as the goods are duty-free" beside it; manual run 6, M96)
-  const said = lines.length ? bi((lang) => (est && !(est.rub > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ru) => lang === "en" ? en : ru ?? en, lang })) : undefined;
+  const said = lines.length ? bi((lang) => (est && !(est.rub + est.adRub > 0) ? dutySaid : ownDuty)(st, s, { L: (x) => x[lang] ?? x.en, tx: (en, ru) => lang === "en" ? en : ru ?? en, lang })) : undefined;
   return {
     data: { importerSide, amend, estimate: gov && !!est?.rated },
     // the supplier's answer to the order, and a change put to it: the order stands as accepted until it answers
@@ -64,7 +64,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     // the declaration's number in the customs system, for the importer and its broker: filed, then released (the owner, 2 November)
     declaration: importerSide && (declarationOf(s).tempNo || releaseOf(s)) ? { name: DOC.DECL.name, line: ov.declaration } : undefined,
     // (goods of the Union: no duty, and the VAT the tax authority's, said to the importer's side whatever customs sees)
-    duty: (gov || (importerSide && withinUnion(s))) && (est?.rated || said) ? said ?? (est!.rub > 0 ? dutyAboutWords({ rub: est!.rub, inPrice: !!customsValue(st, s).dutyInPrice }) : undefined) : undefined,
+    duty: (gov || (importerSide && withinUnion(s))) && (est?.rated || said) ? said ?? (est!.rub + est!.adRub > 0 ? dutyAboutWords({ rub: est!.rub + est!.adRub, inPrice: !!customsValue(st, s).dutyInPrice }) : undefined) : undefined,
   };
 }
 export type FactsCard = ReturnType<typeof factsCard>;

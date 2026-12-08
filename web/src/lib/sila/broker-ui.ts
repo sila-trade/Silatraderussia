@@ -23,7 +23,7 @@ export const DECLARATION_UI = {
   itemBoxes: b("The items' boxes", "Графы товаров"),
   itemBoxesColumns: [b("Item", "Товар №"), b("Code", "Код ТН ВЭД"), b("Benefit (box 36: fees / duty / excise / VAT)", "Льгота (гр. 36: сборы / пошлина / акциз / НДС)"), b("Procedure (box 37)", "Процедура (гр. 37)"),
     b("Customs value, RUB (box 45)", "Таможенная стоимость, руб. (гр. 45)"), b("Statistical value, USD (box 46)", "Статистическая стоимость, долл. США (гр. 46)"), b("Duty, RUB (box 47)", "Пошлина, руб. (гр. 47)"),
-    b("VAT, RUB (box 47)", "НДС, руб. (гр. 47)"), b("Excise, RUB (box 47)", "Акциз, руб. (гр. 47)")],
+    b("VAT, RUB (box 47)", "НДС, руб. (гр. 47)"), b("Excise, RUB (box 47)", "Акциз, руб. (гр. 47)"), b("Anti-dumping duty, RUB (box 47)", "Антидемпинговая пошлина, руб. (гр. 47)")],
   itemBoxesSub: b("What Sila fills for each item from the file; a box it has no code or amount for is left blank. Box 24 (the nature of the transaction) is yours to fill: its classifier isn't in Sila's library. The customs fee is the declaration's, in the sheet above.", "Что Sila заполняет по каждому товару из досье; графа, для которой у Sila нет кода или суммы, остается пустой. Графу 24 (характер сделки) заполняет декларант: ее классификатора нет в библиотеке Sila. Таможенный сбор — на всю декларацию, в проекте выше."),
   declarationSheet: b("Declaration sheet", "Проект декларации"),
   description: b("Description", "Описание"),

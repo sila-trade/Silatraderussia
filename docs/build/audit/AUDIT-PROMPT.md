@@ -219,8 +219,9 @@ For every direction:
 - The quantity in the supplementary unit: where does it come from when the invoice doesn't state it?
 - VAT: the base and the rate (НК РФ ст. 160, 164: 22 %; 10 % on ПП № 908 and 688, by the rows they name only in part).
 - The customs fee by the value's bracket in the edition in force (ПП № 1637).
-- Excise and the recycling fee (89-ФЗ ст. 24.1, ПП № 1291, ПП № 81): said, never estimated, on every line that carries
-  them, and on no other.
+- Excise (НК РФ ст. 181, 193): estimated at the Tax Code's rates on every line that carries it, and in the VAT's base
+  (ст. 160 п. 1; decision В-04). The recycling fee (89-ФЗ ст. 24.1, ПП № 1291, ПП № 81): said, never estimated, on every
+  line that carries it, and on no other.
 - Sugar: the band from the right month's price (Решение КТС № 131).
 - Rounding to kopecks, per line and per total.
 - The day the rate is taken: the declaration's day, and what stands in for it before the declaration exists.
@@ -659,7 +660,7 @@ The language is Russian, as the round of 201 was. Code, paths and commands stay 
 9. **Sandbox test accounts** and switching between them are intentional.
 10. **Preliminary information** is shown by road. By sea, air and rail it is the carrier's filing (ст. 11), and the file
     says nothing of it.
-11. **Excise and the recycling fee** are said where the goods carry them, never estimated.
+11. **Excise** is estimated by the Tax Code's rates and is in the VAT's base; **the recycling fee** is said where the goods carry it, never estimated (В-04).
 12. **AI only reads uploads into fields.** Every check is a fixed rule, and only the sender confirms what was read with
     low confidence.
 13. **Decisions stay with their owners.** Sila carries the request and records the decision with the body's reference.

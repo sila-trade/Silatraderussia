@@ -191,7 +191,7 @@ function Inner() {
                     <td className="py-1.5 pe-2 text-end tabular-nums">{n(it.grossKg ?? 0)}</td>
                     <td className="py-1.5 pe-2 text-end tabular-nums">{n(it.value)}</td>
                     <td className="py-1.5 pe-2 text-end tabular-nums">{`${e?.rate ?? 0}%${e?.pref ? ` · ${say(GOODS_UI.preference)}` : ""}`}</td>
-                    <td className="py-1.5 text-end tabular-nums">{fmtNum(it.lines.reduce((a, x) => a + (est.each[x]?.rub ?? 0), 0), lang)}</td>
+                    <td className="py-1.5 text-end tabular-nums">{fmtNum(it.lines.reduce((a, x) => a + ((est.each[x]?.rub ?? 0) + (est.each[x]?.adRub ?? 0)), 0), lang)}</td>
                   </tr>
                 ); })}
               </tbody>
@@ -203,7 +203,7 @@ function Inner() {
                 <td className="py-1.5 pe-2 text-end tabular-nums">{n(packed.total.grossKg)}</td>
                 <td className="py-1.5 pe-2 text-end tabular-nums">{n(inv?.total ?? 0)}</td>
                 <td />
-                <td className="py-1.5 text-end tabular-nums">{fmtNum(est.rub, lang)}</td>
+                <td className="py-1.5 text-end tabular-nums">{fmtNum(est.rub + est.adRub, lang)}</td>
               </tr></tfoot>
             </table>
           </div>

@@ -104,6 +104,16 @@ export function makers(st: State, s: Shipment): (l: Pick<Line, "part">, at?: num
 
 /** The tariff preference fails (the document of origin doesn't bear it out): a preferential line says so beside its rate, as the summary does. */
 export const prefClaimUnmet = (st: State, s: Shipment) => originClaim(st, s)?.state === "fail";
+/**
+ * Whether a goods line may claim the rate its origin's preference or agreement gives (L6-04): once the document of origin
+ * bears it out (the claim passes or warns); not while the document is missing (`pending`) or fails. A line the claim
+ * doesn't read (another origin's) keeps the rate its estimate has. One fact for the duty, the VAT and boxes 36 and 47.
+ */
+export function claimableRate(st: State, s: Shipment): (l: Pick<Line, "hs" | "origin">) => boolean {
+  const c = originClaim(st, s);
+  if (!c || c.state === "pass" || c.state === "warn") return () => true;
+  return (l) => !c.lines.some((x) => x.hs === l.hs && x.origin === l.origin);
+}
 
 /** Sila's duty estimate for the file's invoice lines, on the customs value (the same figure on the sheet, its items and the PDF). */
 export const sheetDuty = (st: State, s: Shipment) => atRatesOf(registeredDay(s), () => sheetDutyAt(st, s));
@@ -125,9 +135,14 @@ function sheetDutyAt(st: State, s: Shipment) {
   const values = lineValues(st, s), cur = inv?.currency?.trim().toUpperCase() || s.currency;
   // goods of the Union from another member state pay no duty (Договор о ЕАЭС ст. 28 п. 3); their VAT is on the price paid
   // to the supplier, no carriage added (приложение № 18, п. 14): each line duty-free on its price
-  if (withinUnion(s)) return { ...dutyEstimate(weighed, { currency: cur }, 1, [""]), unweighed: false, union: true as const };
-  const est = dutyEstimate(weighed, { currency: cur }, values ?? valueUplift(customsValue(st, s)), free, makers(st, s), share);
-  return values || !lines.length ? { ...est, unweighed: false } : { ...est, rated: false, unweighed: true };
+  if (withinUnion(s)) { const u = dutyEstimate(weighed, { currency: cur }, 1, [""]); return { ...u, claim: u, unweighed: false, union: true as const }; }
+  const uplift = values ?? valueUplift(customsValue(st, s)), who = makers(st, s);
+  const est = dutyEstimate(weighed, { currency: cur }, uplift, free, who, share);
+  // (what the lines may claim: the rate of the agreement or the preference only where the document of origin bears it
+  // out; else the ЕТТ's, the estimate again without it, L6-04)
+  const may = claimableRate(st, s), unclaimed = est.each.some((x, i) => (x.fta || x.pref) && !may(weighed[i]));
+  const claim = unclaimed ? dutyEstimate(weighed, { currency: cur }, uplift, free, who, share, (i) => may(weighed[i])) : est;
+  return values || !lines.length ? { ...est, claim, unweighed: false } : { ...est, claim, rated: false, unweighed: true };
 }
 
 /**
@@ -150,10 +165,11 @@ const VAT_FREE: readonly string[] = ["industry", "charity", "returned"];
  * rate (payments.ts vatRateOn: 22 %, or 10 % on the Government's lists), none on a line the file's exemption frees of
  * VAT; with the rates it used. Undefined until the duty is estimated.
  */
-export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number[]; each: number[] } | undefined {
+export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number[]; each: number[]; rateEach: number[] } | undefined {
   const est = sheetDuty(st, s);
   if (!est.rated) return undefined;
-  const ex = s.dutyExempt, lines = docOf(st, s, "INV")?.lines?.length ? goodsLines(st, s) : [];
+  // (the duty the line may claim: its agreement's rate only where the document of origin bears it out, L6-04)
+  const claimed = est.claim.each, ex = s.dutyExempt, lines = docOf(st, s, "INV")?.lines?.length ? goodsLines(st, s) : [];
   const free = (i: number) => !!ex && VAT_FREE.includes(ex.basis) && ex.codes.some((c) => !!lines[i]?.hs && lines[i].hs.startsWith(c));
   // (medicines and medical devices: registered, as the registration certificate the file asks shows)
   const registered = s.checklist.some((i) => i.type === "REGCERT");
@@ -163,9 +179,10 @@ export function sheetVatOf(st: State, s: Shipment): { rub: number; rates: number
   const xs = lines.length ? sheetExcise(st, s) : undefined, excise = xs?.whole ? xs.each : [];
   const exciseOf = (i: number) => { const x = excise[i]; return x && "rub" in x ? x.rub : 0; };
   // (each line's own, for the items' box 47: item-boxes.ts)
-  const each = est.each.map((x, i) => { if (free(i)) return 0; const r = vatRateOn(lines[i]?.hs, registered); rates.add(r); return importVat(x.valueRub, x.rub, r, exciseOf(i)); });
+  const rateEach = claimed.map((_, i) => (free(i) ? 0 : vatRateOn(lines[i]?.hs, registered)));
+  const each = claimed.map((x, i) => { if (free(i)) return 0; rates.add(rateEach[i]); return importVat(x.valueRub, x.rub, rateEach[i], exciseOf(i)); });
   const rub = each.reduce((a, x) => a + x, 0);
-  return { rub: Math.round(rub * 100) / 100, rates: [...rates].sort((p, q) => p - q), each };
+  return { rub: Math.round(rub * 100) / 100, rates: [...rates].sort((p, q) => p - q), each, rateEach };
 }
 export const sheetVat = (st: State, s: Shipment) => sheetVatOf(st, s)?.rub;
 /**
@@ -504,6 +521,8 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       { k: tx("Customs value (box 45), approximate", "Таможенная стоимость (гр. 12, 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${method === 1 ? "" : " — " + inLang(tx, msg("filing.valueByInvoice"))}${v.complete ? "" : tx(" without the freight", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
       // (with the day of the tariff it was worked out on, as the currency row names the Bank of Russia's rate's: QA RF-09)
       { k: tx("Duty, Sila's estimate", "Пошлина, оценка Sila (гр. 47)"), v: ((d) => (d && tariffAsOf() ? `${d} (${inLang(tx, msg("filing.tariffAsOf", { date: { date: tariffAsOf()! } }))})` : d ?? "—"))(dutySaid(st, s, { L, tx, lang })), from: pref ? coo : undefined },
+      // (the anti-dumping duty, kind 2050, its own line: never in the import duty or the VAT's base, L2-01)
+      ...(est.rated && est.adRub > 0 ? [{ k: tx("Anti-dumping duty, Sila's estimate", "Антидемпинговая пошлина, оценка Sila (гр. 47)"), v: fmtHome(est.adRub, lang) }] : []),
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
         // (the VAT base takes the excise too, НК РФ ст. 160 п. 1: where Sila can't estimate the excise, the VAT is without it)
