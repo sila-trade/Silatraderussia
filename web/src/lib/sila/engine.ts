@@ -7,7 +7,7 @@ import type { Bi, Lang } from "../i18n";
 import { HOME } from "./home";
 import { modeTerms } from "./mode-words";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
-import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS } from "./catalog";
+import { invoiceIsProforma, UNION_MEMBERS, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
 import { agencyRef, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -22,7 +22,6 @@ import { regsAsking, regsNamed, rowQuestion, rowsStanding } from "./regulation/r
 import { regName } from "./conformity-words";
 import { eblReady, kybStatus } from "./kyb";
 import { PERIODS } from "./periods";
-import { VET_POSTS } from "./desk";
 import { LIVE_ANIMALS, ROAD_VEHICLES, TYPE_APPROVED, UNFRIENDLY_COUNTRIES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
@@ -2224,7 +2223,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     goods is customs' (the owner, 28 October)
   {
     const live = goodsLines(st, s).filter((l) => (lineOf(l.hs)?.agencies ?? []).includes(1) && onList(LIVE_ANIMALS, l.hs));
-    if (live.length && !VET_POSTS.includes(s.post)) {
+    if (live.length && s.post && !VET_POSTS.includes(s.post)) {
       const post = POSTS[s.post]?.name ?? b(s.post);
       checks.push({ key: "entry", label: b("Live animals enter at a post with a veterinary quarantine", "Живые животные ввозятся через пост с ветеринарным карантином"), state: "fail",
         detail: renderBi(msg("engine.entry.noQuarantine", { post: { text: post }, posts: { list: VET_POSTS.map((p) => ({ text: POSTS[p].name })) } })), docs: [] });

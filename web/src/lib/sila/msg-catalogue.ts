@@ -2467,7 +2467,7 @@ export const MESSAGES = {
   "engine.consignee.named": { en: "{importer} on the {type}; state registration {number}", ru: "{importer} в документе «{type}»; ОГРН {number}", p: { importer: "org", type: "docType", number: "code" } },
   "engine.typeApproval.missing": { en: "{name} {number} doesn't cover model {models} on the invoice", ru: "{name} {number} не распространяется на модель {models} из инвойса", p: { name: "docType", number: "code", models: "list" } },
   "engine.typeApproval.covers": { en: "{number}: {models}", ru: "{number}: {models}", p: { number: "code", models: "list" } },
-  "engine.entry.noQuarantine": { en: "{post} has no veterinary quarantine: live animals enter only at {posts}", ru: "{post}: нет пункта ветеринарного контроля; живые животные ввозятся только через {posts}", p: { post: "text", posts: "list" } },
+  "engine.entry.noQuarantine": { en: "{post} has no veterinary control on Rosselkhoznadzor's list of border posts: live animals enter only at {posts}", ru: "{post}: в перечне пунктов пропуска Россельхознадзора нет ветеринарного контроля; живые животные ввозятся только через {posts}", p: { post: "text", posts: "list" } },
   "engine.proforma.same": { en: "The same prices as proforma {number}", ru: "Те же цены, что в проформе {number}", p: { number: "code" } },
   "engine.incoterm.opened": { en: "The invoice says {said}, but the file was opened on {file}", ru: "В инвойсе указано {said}, а досье открыто на условиях {file}", p: { said: "text", file: "text" } },
   "engine.incoterm.names": { en: "The invoice names {said}, but the file says {file}", ru: "В инвойсе указано {said}, а в досье — {file}", p: { said: "code", file: "code" } },
@@ -3280,7 +3280,7 @@ export const MESSAGES = {
   "agencyRules.agencyWhen.1": { en: "{o} gets the file when the goods ship, or once the documents it uses are in and checked; at the latest {count} before arrival.", ru: "{o} получает досье при отгрузке товаров или после поступления и проверки используемых им документов, но не позднее чем за {count} до прибытия.", p: { o: "text", count: "msg" }, moved: true },
   "agencyRules.measureText.1": { en: "Imports of {p} from {where} are suspended: {hazard}", ru: "Приостановлен ввоз: {p}, страна — {where}. Причина: {hazard}", p: { p: "text", where: "text", hazard: "text" }, moved: true },
   "agencyRules.measureText.2": { en: "Every consignment of {p} from {where} is sampled for {hazard}", ru: "От каждой партии ({p}, страна — {where}) отбираются пробы на {hazard}", p: { p: "text", where: "text", hazard: "text" }, moved: true },
-  "agencyRules.CHECKS.1": { en: "Arriving at {post}, which has a veterinary quarantine", ru: "Прибытие через {post}, где есть пункт ветеринарного контроля", p: { post: "text" }, moved: true },
+  "agencyRules.CHECKS.1": { en: "Arriving at {post}, where {who} carries out the veterinary control", ru: "Прибытие через {post}: ветеринарный контроль там ведет {who}", p: { post: "text", who: "text" }, moved: true },
   "agencyRules.lineAs.1": { en: "{desc} ({hs}): {what}", ru: "{desc} ({hs}): {what}", p: { desc: "text", hs: "code", what: "text" }, moved: true },
 
   // ---------------------------------------------------------------- conformity.ts, as it says each

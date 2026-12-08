@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { POSTS, VET_POSTS } from "@core/catalog";
 import { recheck } from "@core/engine";
 import { resetEnv } from "@core/env";
 import { seed } from "@core/seed";
@@ -164,13 +165,20 @@ describe("paid in advance", () => {
 });
 
 describe("live animals (Решение КТС № 317)", () => {
-  it("enter only through a post with veterinary control: every post Sila knows has it, another is flagged", () => {
+  it("enter only through a post Rosselkhoznadzor's list gives veterinary control, whoever carries it out; a post inland is flagged, goods of the Union come to no post", () => {
+    // (the list's border posts Sila serves: its own service's, and the free port of Vladivostok's and Order 1255-р's, customs' officials')
+    for (const p of ["naushki", "derbent", "zabaikalsk", "astrakhan", "grodekovo", "yarag_kazmalyar", "olya", "makhachkala", "adler", "nizhny_zaramag"]) expect(VET_POSTS, p).toContain(p);
+    expect(["vladivostok", "pogranichny", "grodekovo", "zabaikalsk", "naushki", "yarag_kazmalyar"].map((p) => POSTS[p].sanitary)).toEqual(Array(6).fill("fts"));
+    expect(POSTS.spb.sanitary).toBe("fsvps");
+    expect(VET_POSTS).not.toContain("moscow_rail");
     const s = file();
     goods(s, ["0102291000"]);
     expect(checkOf(s, "entry")).toBeUndefined();
-    s.post = "moscow-rail";
+    s.post = "moscow_rail";
     const c = checkOf(s, "entry")!;
     expect(c.state).toBe("fail");
-    expect(c.detail.en).toMatch(/veterinary/);
+    expect(c.detail.en).toMatch(/veterinary control/);
+    s.post = "";
+    expect(checkOf(s, "entry")).toBeUndefined();
   });
 });
