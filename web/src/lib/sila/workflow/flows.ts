@@ -141,7 +141,7 @@ export const ORDERS: Order[] = [
     why: "The goods arrive after they are loaded.", rule: "TRADE-FLOWS S9–S12" },
   { id: "transport-loaded", step: "S9", does: "in:transport", after: ["loaded"],
     why: "The carrier issues the transport document once the goods are loaded (or received).", rule: "КТМ РФ ст. 142–144; UCP 600 Art. 19–25; TRADE-FLOWS S9" },
-  { id: "do-arrival", step: "S13", does: "in:DO", after: ["arrived"], when: { mode: ["sea", "air"] },
+  { id: "do-arrival", step: "S13", does: "in:DO", after: ["arrived"], when: { mode: ["sea"] },
     why: "The carrier's agent issues the delivery order once the goods have arrived.", rule: "КТМ РФ ст. 147; TRADE-FLOWS S12–S13" },
   { id: "do-title", step: "S13", does: "in:DO", after: [RELEASED], when: { payment: BANKS, bill: ["paper", "ebl"], guarantee: false },
     why: "The delivery order is issued against the bill of lading the bank releases (endorsed, or the eBL transferred) once paid.",
