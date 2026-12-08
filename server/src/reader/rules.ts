@@ -202,10 +202,10 @@ const LABEL: Partial<Record<Scalar, RegExp>> = {
   currency: /^(currency|curr\.?|currency code|invoice currency|devise|währung|moneda|döviz|para birimi|العملة)$/,
   incoterm: /^(terms|incoterms?( 20(10|20))?|delivery terms|terms of delivery|trade terms|price terms|terms of sale|terms of sale \(incoterms?\)|shipping terms|price basis|delivery basis|conditions de livraison|lieferbedingungen|condiciones de entrega|teslim şekli|شروط التسليم|شرط التسليم|شروط البيع|شرط البيع)$/,
   // (a charges document's row naming what it totals: "Total freight 21,500.00"; manual run 7, M111)
-  total: /^(total amount|invoice total|total freight|total freight charges|freight total|total charges|total ocean freight|total sea freight|total air freight|total for this invoice|total facture|somme à payer|total à payer|invoice total amount|total invoice amount|total invoice value|grand total|total value|total due|amount due|total amount due|balance due|total payable|amount payable|net amount payable|total \(incl\.? vat\)|total incl\.? vat|total ttc|montant total|montant ttc|net à payer|gesamtbetrag|rechnungsbetrag|endbetrag|gesamtsumme|importe total|total a pagar|genel toplam|toplam tutar|الإجمالي|المجموع|المبلغ الإجمالي|الإجمالي المستحق)$/,
-  packages: either(/^(packages|total packages|no\.? of packages|number of packages|total number of packages|pieces|no\.? of pieces|number of pieces|cartons|total cartons|pkgs|no\.? of pkgs|colis|nombre de colis|packstücke|anzahl packstücke|bultos|koli|kap adedi|عدد الطرود)$/, KIND_LABEL),
-  grossKg: /^(gross ?kgs?|gross weight|gross weight \(kgs?\)|gross wt\.?|g\.? ?w\.?|total gross weight|gross weight kgs|poids brut|bruttogewicht|peso bruto|brüt ağırlık|الوزن القائم)$/,
-  netKg: /^(net ?kgs?|net weight|net weight \(kgs?\)|net wt\.?|n\.? ?w\.?|total net weight|poids net|nettogewicht|peso neto|net ağırlık|الوزن الصافي)$/,
+  total: /^(total amount|invoice total|total freight|total freight charges|freight total|total charges|total ocean freight|total sea freight|total air freight|total for this invoice|total facture|somme à payer|total à payer|invoice total amount|total invoice amount|total invoice value|grand total|general total|total value|total due|amount due|total amount due|balance due|total payable|amount payable|net amount payable|total \(incl\.? vat\)|total incl\.? vat|total ttc|montant total|montant ttc|net à payer|gesamtbetrag|rechnungsbetrag|endbetrag|gesamtsumme|importe total|total a pagar|genel toplam|toplam tutar|الإجمالي|المجموع|المبلغ الإجمالي|الإجمالي المستحق)$/,
+  packages: either(/^(packages|total packages|total packages,? ?\(?(pcs|pkgs)\)?|no\.? of packages|number of packages|total number of packages|pieces|no\.? of pieces|number of pieces|cartons|total cartons|pkgs|no\.? of pkgs|colis|nombre de colis|packstücke|anzahl packstücke|bultos|koli|kap adedi|عدد الطرود)$/, KIND_LABEL),
+  grossKg: /^(gross ?kgs?|gross weight|gross weight \(kgs?\)|(total )?gross weight,? ?\(?kgs?\)?|gross wt\.?|g\.? ?w\.?|total gross weight|gross weight kgs|poids brut|bruttogewicht|peso bruto|brüt ağırlık|الوزن القائم)$/,
+  netKg: /^(net ?kgs?|net weight|net weight \(kgs?\)|(total )?net weight,? ?\(?kgs?\)?|net wt\.?|n\.? ?w\.?|total net weight|poids net|nettogewicht|peso neto|net ağırlık|الوزن الصافي)$/,
   vessel: /^(vessel|vessel name|ocean vessel|vessel \/ voyage|vessel and voyage|vessel voy\.? no\.?|vessel \/ voy\.?|(ocean )?vessel ?\/ ?voy\.? no\.?|ocean vessel ?\/ ?voyage( no\.?)?|navire|schiff|buque|gemi|السفينة|اسم السفينة|السفينة \/ الرحلة|السفينة والرحلة)$/,
   voyage: /^(voyage|voyage no\.?|voy\.? no\.?|voy\.?|voyage number|رقم الرحلة)$/,
   flight: /^(flights?|flight no\.?|flight number|flight ?\/ ?date|requested flight|requested flight ?\/ ?date|routing \/ flights?|routing and flights?)$/,
@@ -610,7 +610,9 @@ const MONTH_NAMES: Record<string, number> = Object.fromEntries(([
   ["septembre", "septiembre", "eylül", "eylul", "سبتمبر", "أيلول", "сентябрь", "сентября"], ["octobre", "oktober", "octubre", "ekim", "أكتوبر", "اكتوبر", "تشرين الأول", "октябрь", "октября"],
   ["novembre", "noviembre", "kasım", "kasim", "نوفمبر", "تشرين الثاني", "ноябрь", "ноября"], ["décembre", "decembre", "dezember", "diciembre", "aralık", "aralik", "ديسمبر", "كانون الأول", "декабрь", "декабря"],
 ] as string[][]).flatMap((names, i) => names.map((n) => [n, i + 1])));
-const monthOf = (w: string) => { const t = w.toLowerCase().replace(/\.$/, ""); return MONTH_NAMES[t] ?? (MONTHS.indexOf(t.slice(0, 3)) + 1 || undefined); };
+/** a Russian month's short form as it is printed with a stop ("янв.", "сент.") */
+const RU_MONTHS = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+const monthOf = (w: string) => { const t = w.toLowerCase().replace(/\.$/, ""); return MONTH_NAMES[t] ?? ((/^[а-яё]{3,4}$/.test(t) ? RU_MONTHS.indexOf(t.slice(0, 3)) : MONTHS.indexOf(t.slice(0, 3))) + 1 || undefined); };
 const iso = (y: number, m: number, d: number) => (m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}` : undefined);
 /** A date as printed, in the forms documents use: sure unless its day and month could be read either way. */
 /** Cyrillic letters that print as Latin ones, and back */
@@ -666,9 +668,15 @@ export function ruPlate(s: string): string | undefined {
 
 export function dateIn(text: string): Parsed | undefined {
   // (a Russian contract's day in quotes, "«22» августа 2026 г."; the year's "г." a scan reads as "r." against it)
-  const s = text.replace(/\s+,/g, ",").replace(/[«"„]\s*(\d{1,2})\s*[»"“]/g, "$1").replace(/(?<=\b\d{4})[гr]\.?(?!\p{L})/gu, " г.");
+  const s = text.replace(/(?<=\d)(?:st|nd|rd|th)\b/gi, "").replace(/\s+,/g, ",").replace(/[«"„]\s*(\d{1,2})\s*[»"“]/g, "$1").replace(/(?<=\b\d{4})[гr]\.?(?!\p{L})/gu, " г.");
   let m = /\b(\d{4})[-./](\d{1,2})[-./](\d{1,2})\b/.exec(s);
   if (m) { const v = iso(+m[1], +m[2], +m[3]); if (v) return { s: v, conf: 1 }; }
+  // as Chinese and Japanese papers print it, "2026年12月5日"
+  m = /(\d{4})\s*年\s*(\d{1,2})\s*月\s*(\d{1,2})/.exec(s);
+  if (m) { const v = iso(+m[1], +m[2], +m[3]); if (v) return { s: v, conf: 1 }; }
+  // "05-DEC-26": the century is a guess, so always for the sender to check
+  m = /(?<![\d\p{L}])(\d{1,2})-([A-Za-z]{3})-(\d{2})(?!\d)/u.exec(s);
+  if (m && monthOf(m[2])) { const v = iso(+m[3] + (+m[3] < 70 ? 2000 : 1900), monthOf(m[2])!, +m[1]); if (v) return { s: v, conf: 0.6 }; }
   // "08 Oct 2026", "7. Mai 2014", "02 Juillet 2015", "12 مارس 2026"
   m = /(?<![\d.])(\d{1,2})\.?[\s-]+([\p{L}]{3,10})\.?[\s,-]+(\d{4})(?!\d)/u.exec(s);
   if (m && monthOf(m[2])) { const v = iso(+m[3], monthOf(m[2])!, +m[1]); if (v) return { s: v, conf: 1 }; }
@@ -707,12 +715,17 @@ export function decimalsIn(text: string): "," | "." | undefined {
   const n = (re: RegExp) => text.match(re)?.length ?? 0;
   const comma = n(/(?<![\d.,])\d+,\d{1,2}(?![\d.,])/g), point = n(/(?<![\d.,])\d+\.\d{1,2}(?![\d.,])/g);
   if (comma !== point) return comma > point ? "," : ".";
-  return comma && n(/[А-Яа-яЁё]/g) > n(/[A-Za-z]/g) ? "," : undefined;
+  // (a Russian page's comma is its decimal one, though every figure on it has three places: "162,840")
+  return n(/[А-Яа-яЁё]/g) > n(/[A-Za-z]/g) ? "," : undefined;
 }
 /** An amount as printed: "24,400.00", "15.960,50", "80 040". */
 /** A weight in kilograms: a figure printed in tonnes ("5,000.000 t", "5,000 MT", "metric tonnes") is a thousand each. */
 export function kgIn(s: string): number | undefined {
-  const n = amountIn(s);
+  // a figure in pounds, "22,046 LBS": a pound is 0.45359237 kg; where the same cell prints kilograms too ("22046 LBS / 10000 KGS"), those
+  const kg = /(-?\d[\d,.  ]*?)\s*(?:kgs?|кг)(?![\p{L}\d])/iu.exec(s)?.[1];
+  const lb = /(-?\d[\d,.  ]*?)\s*(?:lbs?|pounds?)(?![\p{L}\d])/iu.exec(s)?.[1];
+  if (lb && !kg) { const p = amountIn(lb); return p === undefined ? undefined : Math.round(p * 453.59237) / 1000; }
+  const n = amountIn(kg ?? s);
   return n !== undefined && /^[^\d]*\d[\d,. ]*?\s*(?:t|mt|tonnes?|tons?|metric (?:tonnes?|tons?))\.?(?![\p{L}\d])/iu.test(s) ? Math.round(n * 1e6) / 1e3 : n;
 }
 export function amountIn(s: string): number | undefined {
@@ -755,7 +768,7 @@ const CURRENCY_NAMES: [RegExp, string][] = [
 ];
 const currencyNamed = (s: string) => CURRENCY_NAMES.find(([re]) => new RegExp(`^(?:${re.source})$`, "iu").test(s.trim().replace(/[()]/g, "")))?.[1];
 // (the place named in any script: "DAP منفذ السالمي")
-const INCOTERMS = /\b(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b[ ,]*([A-Za-zÀ-ÿĀ-ž\u0621-\u064A][^\t\n]{1,60})?/;
+const INCOTERMS = /\b(EXW|FCA|FAS|FOB|CFR|CIF|CPT|CIP|DAP|DPU|DDP)\b[ ,]*(?:[-–—][ ,]*)?([A-Za-zÀ-ÿĀ-ž\u0621-\u064A][^\t\n]{1,60})?/;
 /** the named place after an Incoterms rule, up to the next label printed after it ("CIF  Telephone no.: …" names none) */
 // (the rules' edition after the place, "CIF Saint Petersburg (Incoterms 2020)", "FCA Нинбо, Инкотермс 2020", is no part
 // of the place, its bracket closed on the line under or not)
@@ -1291,6 +1304,17 @@ const noName = (v?: ReadValue) => !!v && (CAPTION.test(String(v.value)) || (Stri
  * filled the form with these as sure): a count of packages that is no count (a 10-digit tax number), a truck's load over
  * 100 t, a plate without a letter, a buyer that is an address.
  */
+/**
+ * Weights the page leaves in doubt, for the sender to check (the declaration states kilograms: boxes 35 and 38): a page that
+ * prints pounds, whose figures kgIn converted; a page that doesn't say which mark is its decimal one, whose "162,840" may be
+ * 162.84 kg or 162 840 kg (A3-01).
+ */
+function unitsOut(text: string, r: Reading) {
+  const pounds = /\d\s*(?:lbs?|pounds?)(?![\p{L}\d])/iu.test(text);
+  const grouped = decimals ? [] : (text.match(/(?<![\d.,])\d{1,3},\d{3}(?![\d.,])/g) ?? []).map((t) => Number(t.replace(",", "")));
+  if (!pounds && !grouped.length) return;
+  for (const v of [r.grossKg, r.netKg, ...(r.lines ?? []).flatMap((l) => [l.grossKg, l.netKg])]) if (v && (pounds || grouped.includes(Number(v.value)))) v.confidence = Math.min(v.confidence, 0.6);
+}
 function implausibleOut(type: DocType, r: Reading) {
   const at = r as Record<string, ReadValue | undefined>;
   const low = (k: string) => { const v = at[k]; if (v) at[k] = rv(v.value, Math.min(0.6, v.confidence)); };
@@ -1385,6 +1409,7 @@ function readLinesAsWritten(type: DocType, lines: TextLine[]): Reading {
   if (reading.number && String(reading.number.value).replace(/\s/g, "").length <= 2) mark("number", 0.85);
   if (reading.plate && String(reading.plate.value).split(/\s*[/,;]\s*/).some((x) => x.replace(/\s/g, "").length > 11)) mark("plate", 0.6);
   implausibleOut(type, reading);
+  unitsOut(lines.map((l) => l.text).join("\n"), reading);
   const reads = new Set<string>(scalarsOf(type));
   const kept = Object.fromEntries(Object.entries(reading).filter(([k]) => k === "lines" || k === "covers" || reads.has(k))) as Reading;
   // (a type whose form asks less of its lines, a proforma: only those)
@@ -1855,6 +1880,12 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   if (!no && (kind === "invoice" || kind === "packing" || kind === "charges")) {
     const f = labeled(rows.slice(0, 12), /^(no|nr|№)\.?$/i, false, (x) => /\p{L}/u.test(x) && /\d/.test(x) && /[-/]/.test(x) && reference(x));
     if (f) no = { ...f, conf: Math.min(0.85, f.conf), way: "place" };
+  }
+  // "NO: EXP2026000000042" alone in a cell at the head of an invoice (a Turkish exporter's): the bare sign, a reference with
+  // letters and figures; its first rows only, where an address's "NO: 12" has its words before the sign
+  if (!no && (kind === "invoice" || kind === "packing")) {
+    const c = rows.slice(0, 6).flatMap((x) => x.cells).find((x) => { const v = /^(?:no|nr|№)\s*[:：]\s*(\S+)$/i.exec(x.s.trim())?.[1]; return !!v && /\p{L}/u.test(v) && /\d/.test(v) && reference(v); });
+    if (c) no = { s: c.s.trim().replace(/^(?:no|nr|№)\s*[:：]\s*/i, ""), conf: Math.min(0.85, c.c), way: "place" };
   }
   // one wrapped before its first figure ("TRANSFORMERS-COO-" over "26-1"): no reference until the line under it joins
   // it, one word with no space in it
