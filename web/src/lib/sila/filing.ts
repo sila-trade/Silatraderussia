@@ -9,6 +9,7 @@ import { COUNTRY, declaringOffice, docAs, docNamed, docOn, MODE, MODE_CLASS, org
 import { VESSEL_VOYAGE } from "./mode-words";
 import { addedDocOf, agentRoleOf, arrivalVessel, containersOnly, customsQuestions, declarationOf, declaredOn, docOf, goodsBySupplier, goodsLines, withinUnion, hash, inParts, invoiceCurrency, isAsk, originClaim, PARTED, partDocs, partStart, shippedInvoice, suppliersOf } from "./engine";
 import { consignmentDeclaration, registeredDay } from "./declared";
+import { valueInDt } from "./dts";
 import { CUSTOMS, govNeeds, govUses } from "./gov";
 import { currentDocs, mandateInForce, SALE_CHECKS } from "./view";
 import { COUNTS, kgPer, OKEI, unitKey } from "./units";
@@ -501,14 +502,14 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       { k: tx("Freight", "Фрахт (" + dts + ")"), ...part(v.freight) },
       { k: tx("Insurance", "Страхование (" + dts + ")"), ...part(v.insurance) },
       { k: tx("Valuation method", "Метод определения таможенной стоимости (гр. 43)"), v: method ? method + " · " + L(VALUATION_METHODS[method]) : inLang(tx, msg("filing.noMethod")), id: !!method },
-      { k: tx("Customs value (box 45), approximate", "Таможенная стоимость (гр. 12, 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(v.rub, lang)}${method === 1 ? "" : " — " + inLang(tx, msg("filing.valueByInvoice"))}${v.complete ? "" : tx(" without the freight", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
+      { k: tx("Customs value (box 45), approximate", "Таможенная стоимость (гр. 12, 45), приблизительно"), v: v.invoice && v.rated ? `${fmtHome(valueInDt(st, s), lang)}${method === 1 ? "" : " — " + inLang(tx, msg("filing.valueByInvoice"))}${v.complete ? "" : tx(" without the freight", " без фрахта")}${v.afterImport ? tx(`, without the duty and delivery after import the invoice shows apart (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "en")})`, `, без пошлины и доставки после ввоза, указанных в инвойсе отдельно (${fmtMoney(v.afterImport.amount, v.afterImport.currency, "ru")})`) : v.dutyInPrice ? tx(", the DDP price with the import duties and taxes and delivery after import in it: declare it without them where the invoice shows them apart", ", цена DDP с ввозными таможенными платежами и доставкой после ввоза: декларируйте ее без них, если инвойс указывает их отдельно") : ""}` : "—" },
       // (with the day of the tariff it was worked out on, as the currency row names the Bank of Russia's rate's: QA RF-09)
       { k: tx("Duty, Sila's estimate", "Пошлина, оценка Sila (гр. 47)"), v: ((d) => (d && tariffAsOf() ? `${d} (${inLang(tx, msg("filing.tariffAsOf", { date: { date: tariffAsOf()! } }))})` : d ?? "—"))(dutySaid(st, s, { L, tx, lang })), from: pref ? coo : undefined },
       // the import VAT on the customs value with the duty, and the customs fee by the value (payments.ts)
       ...(HOME.country === "RU" ? [
         // (the VAT base takes the excise too, НК РФ ст. 160 п. 1: where Sila can't estimate the excise, the VAT is without it)
         { k: tx("Import VAT, Sila's estimate", "НДС при ввозе, оценка Sila (гр. 47)"), v: v.invoice && v.rated && sheetVatOf(st, s) ? `${fmtHome(sheetVatOf(st, s)!.rub, lang)} (${listIn(sheetVatOf(st, s)!.rates.map((r) => `${Math.round(r * 100)} %`), lang) || "0 %"})${excise && !exciseEst?.whole ? inLang(tx, msg("filing.vatWithoutExcise")) : ""}` : "—" },
-        { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(v.rub, goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
+        { k: tx("Customs fee", "Таможенный сбор (гр. 47)"), v: v.invoice && v.rated ? fmtHome(customsFee(valueInDt(st, s), goodsLines(st, s).map((l) => l.hs)), lang) : "—" },
         // excise where the goods carry it: Sila's estimate at the Tax Code's rates, or what a line still has to say for it,
         // or said where the rates aren't Sila's to work out (payments.ts); the recycling fee is said, not estimated: its payer
         // works it out by the decree's list and customs checks it

@@ -26,7 +26,7 @@ import { VET_POSTS } from "./desk";
 import { LIVE_ANIMALS, ROAD_VEHICLES, UNFRIENDLY_COUNTRIES, VEHICLES } from "./regulation/lists";
 import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
-import { arrivesOn, declarationOwed, ratesDay, registeredDay, validOn } from "./declared";
+import { arrivesOn, declarationOwed, ratesDay, validOn } from "./declared";
 import { sameCompany } from "./parties";
 import { LIBRARY } from "./library";
 import { offChecklist } from "./rows";
