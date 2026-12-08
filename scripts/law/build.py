@@ -70,6 +70,15 @@ def finish(src, provs, meta):
     # an article the publisher prints as its number alone (repealed, or not published) is kept, marked blank
     body = [{"id": p["id"], "marker": clean(p["marker"]), **({"chapter": clean(p["chapter"])} if p.get("chapter") else {}),
              "text": {src.get("lang", "ru"): "\n".join(clean(x) for x in p["text"].split("\n"))}, **({} if p["text"].strip() else {"blank": True})} for p in provs]
+    # (what the OCR of a scan lost or garbled, set right from the authentic text and the Commission's translation, and
+    # written in sources.json: the point numbers of art. 4.18 of the agreement with Vietnam, the mark «ISSUED RETROACTIVELY».
+    # Each is found once or the build stops, so a re-read that reads it right says so)
+    lang = src.get("lang", "ru")
+    for r in src.get("repairs", []):
+        text = next(p for p in body if p["id"] == r["id"])["text"]
+        if text[lang].count(r["old"]) != 1:
+            raise ValueError(f'{src["id"]} {r["id"]}: the repair {r["old"]!r} is not found once')
+        text[lang] = text[lang].replace(r["old"], r["new"])
     source = {"url": meta["url"], "lang": src.get("lang", "ru"), "official": True, "sha256": meta["sha256"], "read": datetime.date.today().isoformat()}
     for k in ("wording", "state", "publication", "published", "files", "amendedBy", "ocr"):
         if meta.get(k):

@@ -2860,18 +2860,18 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
       need: renderBi(msg("origin.ftaResidentsNeed")),
       ...(proof.residents.includes(seller.country) ? { state: "ok" as const } : { state: "fails" as const, detail: renderBi(msg("origin.ftaSellerIn", { seller: { org: seller.id }, at: { text: landIn(seller.country) } }), { st, s }) }) });
   } else {
-    const pref = (...a: string[]) => cite("eec-60-2018", ...a);
-    rule = [...cite("eaeu-treaty", "36"), ...pref("A1-1", "A1-22")];
+    const pref = (...a: string[]) => cite("eec-60-2018-current", ...a);
+    rule = [...cite("eaeu-treaty", "36"), ...pref("A1-1", "A1-65")];
     // the goods are on the Commission's list: wholly, or under a heading it names in part ("из"), where their
     // description decides
     const part = lines.filter((l) => listedFor(l) === "part");
-    proofs.push({ key: "listed", cite: pref("A1-1"),
+    proofs.push({ key: "listed", cite: pref("A1-65"),
       need: renderBi(msg("origin.listedNeed", { group: { key: group } })),
       ...(part.length ? { state: "open" as const, detail: renderBi(msg("origin.listedInPart", { items: { list: part.slice(0, 2).map((l) => ({ code: dotted(l.hs) })) }, more: { n: Math.max(0, part.length - 2) } })) }
         : { state: "ok" as const }) });
     // the document of origin: a certificate on form A, or for a consignment of no more than EUR 5,000 the exporter's
     // declaration of origin
-    proofs.push({ key: "form", cite: pref("A1-30", "A1-41", "A1-42"),
+    proofs.push({ key: "form", cite: pref("A1-24", "A1-32", "A1-39"),
       need: renderBi(msg("origin.formNeed")),
       ...(!coo ? { state: "missing" as const }
         : coo.form === "a" ? { state: "ok" as const, detail: fragment(msg("engine.originClaim.5", { number: { code: `${coo.number}` }, issuingBody: { text: coo.issuingBody ?? { en: "", ru: "" } }, issuingBody2: { key: coo.issuingBody ? "yes" : "no" } })) }
@@ -2880,14 +2880,16 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
           : { state: "open" as const, detail: renderBi(msg("origin.declarationWithin", { number: { code: `${coo.number}` } })) })
         : { state: "fails" as const, detail: renderBi(msg("origin.generalCertificate", { number: { code: `${coo.number}` } })) }) });
   }
-  const pref = (...a: string[]) => cite("eec-60-2018", ...a);
+  // (the Rules of origin for the preferences in the wording in force, Decision No. 60 as amended by No. 49 of 14 May 2024)
+  const pref = (...a: string[]) => cite("eec-60-2018-current", ...a);
   // issued in the country the goods are of (by its authorised body; a declaration, by its producer, seller or sender there)
   // (one dated after the goods were shipped holds only with the mark «ВЫДАН ВПОСЛЕДСТВИИ», where the rules allow such a
   // certificate; the mark not said is asked, never taken as given)
   const transport = transportDoc(st, s), sent = transport ? homeDay(shippedOn(transport)) : undefined;
-  const late = !!proof?.cite.retro && !!coo?.date && !!sent && homeDay(coo.date) > sent;
+  const retro = proof ? proof.cite.retro : pref("A1-26", "A1_3-6");
+  const late = !!retro && coo?.form !== "declaration" && !!coo?.date && !!sent && homeDay(coo.date) > sent;
   const lateOn = { date: { date: coo?.date ?? "" }, shipped: { date: sent ?? "" } };
-  if (coo) proofs.push({ key: "issued", cite: [...(proof ? proof.cite.issued : pref("A1-31", "A1-42")), ...(late ? proof!.cite.retro! : [])],
+  if (coo) proofs.push({ key: "issued", cite: [...(proof ? proof.cite.issued : pref("A1-25", "A1-27", "A1-34")), ...(late ? retro! : [])],
     need: renderBi(msg("engine.origin.issuedNeed", { at: { text: at } })),
     ...(!coo.issuedIn ? { state: "open" as const, detail: b("The document's place of issue isn't on Sila", "Место выдачи документа неизвестно Sila") }
       : coo.issuedIn !== country ? { state: "fails" as const, detail: renderBi(msg("engine.origin.issuedIn", { at: { text: landIn(coo.issuedIn) } })) }
@@ -2897,7 +2899,7 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // in time: within 12 months of its issue, on the day the goods are declared (the day they arrive, until then), where
   // the rules set a term (the CIS rules of 1993 and the MFA's note on Georgia's certificate don't)
   const expires = coo?.date ? `${Number(coo.date.slice(0, 4)) + 1}${coo.date.slice(4, 10)}` : undefined;
-  const valid = proof ? proof.cite.valid : pref("A1-32", "A1-42");
+  const valid = proof ? proof.cite.valid : pref("A1-29", "A1-35");
   if (coo && coo.form !== "general" && valid) proofs.push({ key: "valid", cite: valid,
     need: renderBi(msg("origin.validNeed")),
     ...(!expires ? { state: "open" as const }
@@ -2907,7 +2909,7 @@ export function originClaim(st: Pick<State, "docs" | "orgs">, s: Shipment) {
   // show, where the rules ask it (the CIS rules of 1993 don't). The transport document shows where the goods were loaded
   // and whether they were transshipped, the post where a truck came in from; or the documents of direct delivery are in.
   // Never "fails": the documents can be given until the declaration, and customs decides (the owner, 8 December)
-  const direct = proof ? proof.cite.direct : cite("eec-60-2018-current", "A1-65", "A1-67", "A1-69");
+  const direct = proof ? proof.cite.direct : pref("A1-65", "A1-67", "A1-69");
   if (direct) {
     const inside = insideRules(country), outside = (cc: string) => !inside.includes(cc), from = s.origin.from ?? country;
     const loaded = transport?.polCode?.slice(0, 2).toUpperCase() || from, crossing = (crossed(s, from) ?? []).find(outside);

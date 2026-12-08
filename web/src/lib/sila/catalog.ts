@@ -662,9 +662,9 @@ export const RULES: Rule[] = [
     note: b("Filed with the tax authority with the VAT return by the 20th of the month after you take the goods on your books, once the import VAT is paid: with the bank's statement of the payment, the transport document, the supplier's invoice and the contract",
       "Подается в налоговый орган вместе с налоговой декларацией до 20-го числа месяца, следующего за месяцем принятия товаров на учет, после уплаты НДС: с выпиской банка об уплате, транспортным документом, счетом поставщика и договором") },
   // (and the statistical form of mutual trade to customs, through the Federal Customs Service's personal account, by the
-  // 10th working day of the month after the goods are received: ПП РФ № 891, Правила, пп. 2, 7; КоАП ст. 19.7.13)
+  // 10th working day of the month after the goods are received: ПП РФ № 891, Правила, пп. 5, 8, 9)
   { id: "U-STATFORM", layer: "baseline", type: "STATFORM", owner: "importer", due: "after_arrival", when: { union: true }, active: true,
-    source: b("Government Decree No. 891 of 19 June 2020, rules of keeping the statistics of mutual trade, paras 2 and 7; Code of Administrative Offences, Art. 19.7.13", "Постановление Правительства РФ от 19.06.2020 № 891, Правила ведения статистики взаимной торговли, пп. 2, 7; КоАП РФ, ст. 19.7.13"),
+    source: b("Government Decree No. 891 of 19 June 2020, rules of keeping the statistics of mutual trade, paras 5, 8 and 9", "Постановление Правительства РФ от 19.06.2020 № 891, Правила ведения статистики взаимной торговли, пп. 5, 8, 9"),
     note: b("Filed with customs through the Federal Customs Service's personal account by the 10th working day of the month after you receive the goods; the file is done with the заявление о ввозе and this form both in",
       "Подается в таможенный орган через личный кабинет ФТС России не позднее 10-го рабочего дня месяца, следующего за месяцем получения товаров; досье закрыто, когда поданы и заявление о ввозе, и эта форма") },
   // (goods of the Union from Armenia by road or rail come through Georgia: under customs transit from the customs office of
