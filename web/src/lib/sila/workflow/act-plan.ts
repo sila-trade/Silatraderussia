@@ -88,7 +88,7 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   const regoods: Action | undefined = holdInstruction(s) && instructsBankOnGoods(st, s, me.actor) ? { kind: "goodsInstruction", label: label(msg("lead.planOf.299")) } : undefined;
   // (the goods in under a declaration registered ahead of them: the broker's step is the notice of their placement, ст. 114 п. 3)
   const placing = l.tone === "done" && org === s.broker ? placementDue(s) : undefined;
-  if (placing) return { ...base, tone: "do", title: capital(label(msg("procedure.placement.title", { file: { code: s.id } }))), body: label(msg("procedure.placement", { no: { code: placing.no }, last: { date: placing.last } })) };
+  if (placing) return { ...base, tone: "do", offline: true, title: capital(label(msg("procedure.placement.title", { file: { code: s.id } }))), body: label(msg("procedure.placement", { no: { code: placing.no }, last: { date: placing.last } })) };
   if (l.tone === "done") { const to = regoods ? message(holdingBank(s)) : undefined; return regoods ? { ...base, ...(to ? { primary: to } : {}), secondary: regoods } : base; }
   // (nobody at the brokerage holds a licence Sila has checked: said wherever the declaration waits on one, from preparing it
   // to approving it; one being checked, it waits for that; D236, R18)

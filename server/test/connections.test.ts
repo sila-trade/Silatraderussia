@@ -63,8 +63,10 @@ describe("the Union's acts and the official texts the corpus holds", () => {
     expect(officialLines("eaeu", page)).toEqual(["file clcd_22042015_30_doc.pdf", "amended by Решение Коллегии ЕЭК № 126 /documents/463/10962/", "amended by Решение Коллегии ЕЭК № 155 /documents/463/11058/"]);
     // each current wording is watched at the Commission's page of its section by the files it links, not by one file's bytes
     const current = corpusSources().filter((s) => s.id.endsWith("-current"));
-    expect(current.map((s) => s.id).sort()).toEqual(["law:cu-299-2010-current", "law:cu-317-2010-current", "law:cu-318-2010-current", "law:eec-30-2015-current"]);
-    expect(current.every((s) => s.kind === undefined && !!s.files && !!s.from && /\.php$/.test(s.url))).toBe(true);
+    expect(current.map((s) => s.id).sort()).toEqual(["law:cu-299-2010-current", "law:cu-317-2010-current", "law:cu-318-2010-current", "law:eec-30-2015-current", "law:eec-60-2018-current"]);
+    // shortcut: no Commission page linking the current Rules of origin (Decision 60) was found on 8 December 2026 (catr/ttr/
+    // preferences.php names none), so that wording is watched by its file's bytes; move it to its page once one links it
+    expect(current.filter((s) => s.id !== "law:eec-60-2018-current").every((s) => s.kind === undefined && !!s.files && !!s.from && /\.php$/.test(s.url))).toBe(true);
     expect(SOURCES.some((s) => s.id === "eaeu-new-decisions" && s.url === "https://docs.eaeunion.org/documents/")).toBe(true);
   });
 

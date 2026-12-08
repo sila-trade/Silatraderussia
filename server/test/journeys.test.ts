@@ -45,7 +45,7 @@ import { creditCancelWords } from "@core/acts-words";
 import { agencyChecks, agencyFiles, agencyItems, agencyScope, checkSummary, finalFor, forAgency, isRefusal, needsBooking, outcomesOf, suggestPath } from "@core/agency";
 import { applicationComplete, atCustoms, canAnswerPresentation, canDate, canDeclineOrder, canSendAdvice, creditStands, declinableAs } from "@core/policy";
 import * as rules from "@core/policy";
-import { DOC, docAs, docOn, incotermOf, originGroup, papersFor, paymentOf, POSTS, RULES, termsWords, TRANSPORT_ITEMS } from "@core/catalog";
+import { DOC, docAs, docOn, incotermOf, originGroup, papersFor, paymentOf, POSTS, postTakes, RULES, termsWords, TRANSPORT_ITEMS } from "@core/catalog";
 import { AGENCY_BODIES, authority } from "@core/law";
 import { handChecks, highOn } from "@core/review";
 import { isLicensed } from "@core/roles";
@@ -1057,8 +1057,9 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
       const wayFixed = !!s.checklist.find((i) => TRANSPORT_ITEMS.includes(i.type) && !!i.doc) || s.bl?.state === "issued" || (s.payment === "lc" && !!creditOf(st, s));
       const modeFixed = s.mode === "sea" && SEA.includes(was);
       if (!wayFixed) {
-        const leaves = s.origin.from ?? s.origin.country, fromHere = (p: (typeof POSTS)[string]) => !p.faces || !Object.values(POSTS).some((x) => x.faces === leaves) || p.faces === leaves;
-        for (const [k, p] of Object.entries(POSTS).filter(([k, p]) => k !== s.post && fromHere(p) && (p.mode === s.mode || (!modeFixed && Object.entries(POSTS).find(([, q]) => q.mode === p.mode && fromHere(q))?.[0] === k))))
+        // (a crossing takes the goods of the neighbour it faces, or of a country whose roads reach it through that neighbour: catalog.ts postTakes)
+        const leaves = s.origin.from ?? s.origin.country, fromHere = (k: string) => postTakes(k, leaves);
+        for (const [k, p] of Object.entries(POSTS).filter(([k, p]) => k !== s.post && fromHere(k) && (p.mode === s.mode || (!modeFixed && Object.entries(POSTS).find(([j, q]) => q.mode === p.mode && fromHere(j))?.[0] === k))))
           add(`"Correct the details": arrives ${k}${p.mode !== s.mode ? ` by ${p.mode}` : ""}`, (c, x) => ACTS.setCarriage(c, x, id, { ...(p.mode !== s.mode ? { mode: p.mode } : {}), post: k }));
       }
       const billFixed = !!s.checklist.find((i) => (i.type === "BL" || i.type === "EBL") && !!i.doc) || s.bl?.state === "issued";
@@ -3712,6 +3713,10 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
     for (const [cc, code] of FTA_WALKS) for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: code }]), { mode: "sea", origin: cc, originGroup: originGroup(cc), on: "2026-10-31" }) === true) hit.add(r.id);
     // (the trademark by a line whose invoice names one, a fact of the line the walks' invoices don't give: licences.test.ts)
     for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([{ hs: "8516500000" }]), { mode: "sea", origin: "CN", originGroup: originGroup("CN"), on: "2026-10-31", branded: true }) === true) hit.add(r.id);
+    // (a species CITES lists by the words of the line, and a drone whose invoice names its transmitter: facts of the line
+    // the walks' invoices don't give, licences.test.ts)
+    for (const l of [{ hs: "0106320090", desc: { en: "Scarlet macaw, Ara macao, live", ru: "Ара красный" } }, { hs: "8806210009", desc: { en: "Quadcopter with a 5.8 GHz FPV transmitter", ru: "Квадрокоптер с передатчиком FPV 5,8 ГГц" } }])
+      for (const r of REQUIREMENTS) if (fileMeets(r.when, tariffLines([l]), { mode: "sea", origin: "CN", originGroup: originGroup("CN"), on: "2026-10-31" }) === true) hit.add(r.id);
     // (the bars on Ukraine's goods, Decree 1716-83, by chocolate and plastic articles of its origin; Japan's fish,
     // Rosselkhoznadzor's; the DPRK's coal, copper and arms, Decrees 729, 484 and 665 (QA RC-04): each said on the file
     // as law-bars.test.ts walks it, never held)

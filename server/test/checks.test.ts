@@ -151,7 +151,7 @@ describe("the checks on a file's documents", () => {
     expect(c()).toBeUndefined();
     contract.total = 4_500_000;
     expect(c()).toMatchObject({ state: "warn", docs: [contract.id] });
-    expect(c()!.detail.ru).toMatch(/^Сумма контракта по курсу на сегодня — [\d\s\u00a0]+(,\d\d)?\s?₽: импортный контракт на сумму от 3 млн рублей ставится на учет/);
+    expect(c()!.detail.ru).toMatch(/^Сумма контракта по курсу Банка России на дату заключения контракта или последнего изменения его суммы — [\d\s\u00a0]+(,\d\d)?\s?₽: импортный контракт на сумму от 3 млн рублей ставится на учет/);
     contract.unk = "26030001/1481/0000/2/1";
     expect(c()).toMatchObject({ state: "pass" });
     expect(c()!.detail.ru).toBe("У контракта есть УНК 26030001/1481/0000/2/1: он указывается в графе 44 ДТ вместе с контрактом");
