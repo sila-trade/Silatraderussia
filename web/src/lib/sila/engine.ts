@@ -2344,12 +2344,16 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
     const k = docOf(st, s, "CONTRACT");
     if (inv && k) {
       const no = { code: k.number ?? "" }, ic = inv.currency?.trim().toUpperCase() || s.currency, cc = k.currency?.trim().toUpperCase();
-      const ir = incotermOf(inv.incoterm || s.incoterm).rule, cr = k.incoterm ? incotermOf(k.incoterm).rule : "";
+      const iw = incotermOf(inv.incoterm || s.incoterm), cw = k.incoterm ? incotermOf(k.incoterm) : undefined, ir = iw.rule, cr = cw?.rule ?? "";
       const bad = [
         ...(inv.date && k.validUntil && homeDay(inv.date) > homeDay(k.validUntil) ? [fragment(msg("check.contract.late", { date: { date: inv.date }, number: no, until: { date: k.validUntil } }))] : []),
         ...(cc && cc !== ic ? [fragment(msg("check.contract.currency", { ic: { code: ic }, cc: { code: cc } }))] : []),
         ...((!cc || cc === ic) && k.total && inv.total && inv.total > k.total + 0.005 ? [fragment(msg("check.contract.over", { total: { money: inv.total, currency: ic }, number: no, ctotal: { money: k.total, currency: ic } }))] : []),
         ...(cr && ir && cr !== ir ? [fragment(msg("check.contract.rule", { ir: { code: ir }, cr: { code: cr } }))] : []),
+        // the same rule at another place (graph 20 of the declaration carries the rule and the geographical point)
+        ...(cr && cr === ir && cw?.place && iw.place && !samePlace(cw.place, iw.place) ? [fragment(msg("check.contract.place", { rule: { code: ir }, ip: { code: iw.place }, cp: { code: cw.place } }))] : []),
+        // an invoice dated before its contract: a flag, never an error (ГК РФ ст. 425 п. 2: the contract may reach back)
+        ...(inv.date && k.date && homeDay(inv.date) < homeDay(k.date) ? [fragment(msg("check.contract.before", { date: { date: inv.date }, number: no, cdate: { date: k.date } }))] : []),
       ];
       if (bad.length || k.validUntil || cc || k.total || cr) {
         const said = bad.length ? bad : [fragment(msg("check.contract.pass", { number: no }))];

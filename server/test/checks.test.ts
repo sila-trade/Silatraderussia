@@ -122,6 +122,19 @@ describe("the checks on a file's documents", () => {
     expect(c()!.detail.en).toMatch(/^The invoice's USD 23,520(\.00)? is more than contract GT-NB-25\/07's USD 1,000(\.00)?$/);
     contract.total = 50000;
     expect(c()).toMatchObject({ state: "pass" });
+    // the same rule at another place (A3-07, графа 20): said; a place told another way ("Saint Petersburg Port") isn't another
+    contract.incoterm = "CIF Novorossiysk";
+    expect(c()).toMatchObject({ state: "warn" });
+    expect(c()!.detail.en).toMatch(/^The invoice is under CIF Saint Petersburg, the contract CIF Novorossiysk$/);
+    contract.incoterm = "CIF Saint Petersburg Port";
+    expect(c()).toMatchObject({ state: "pass" });
+    // an invoice dated before its contract: a flag that asks whether the contract reaches back, never an error (В-30, ГК РФ ст. 425 п. 2)
+    contract.date = "2026-11-20"; inv.date = "2026-10-12";
+    expect(c()).toMatchObject({ state: "warn" });
+    expect(c()!.detail.en).toMatch(/dated 12 Oct 2026, before contract GT-NB-25\/07 of 20 Nov 2026: check that the contract covers it/);
+    expect(c()!.detail.ru).toMatch(/раньше контракта GT-NB-25\/07 от 20 нояб/);
+    contract.date = "2025-01-15";
+    expect(c()).toMatchObject({ state: "pass" });
     // (flagged, never sent back: the deal's terms are the parties', customs reads them)
     expect(s().checklist.find((i) => i.type === "INV")!.state).not.toBe("needs_correction");
   });
