@@ -270,6 +270,10 @@ export class Slice {
       // the newest unread of each recipient's (an e-mail lists twelve and says how many more), never every one there is
       await this.rows("notices", `id in (select id from (select id, row_number() over (partition by org, ws, person, post order by at desc) as rn
         from notices where not read and at > now() - make_interval(days => $1)) x where rn <= 50)`, [DIGEST_DAYS]);
+      // news whose e-mail never went (held by the hour's limit, too late, refused) isn't "e-mailed": the day's e-mail tells it (A5-05)
+      const unsent = new Set((await this.q.query<{ id: string }>(`select m.data->>'notice' as id from outbox o join mails m on m.id = o.ref where o.kind = 'mail' and m.data ? 'notice'
+        and (o.status in ('expired', 'failed') or (o.status = 'held' and o.payload->>'held' <> 'same'))`, [])).rows.map((r) => r.id));
+      for (const n of this.st.notices) if (unsent.has(n.id)) delete n.mailed;
       await this.filesWhere("shared and not cancelled and eta > now() - interval '1 day' and eta < now() + interval '31 days'", []);
       // each person's own work leads their e-mail (the owner, 7 November): the files with a document owed due by the end
       // of the day, or goods arriving today, and the files the news is about, to tell whose each is (actions.ts ownFile)

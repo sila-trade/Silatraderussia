@@ -45,8 +45,7 @@ export const batchOf = (to: string, shipment: string, org = "", person = "") => 
 
 /**
  * What became of an e-mail, told where its sender looks (A5-06): the request its link belongs to says it didn't go
- * (held, expired, failed) until one goes, and a notice held back is left for the day's e-mail (A5-05, which skips what
- * was e-mailed).
+ * (held, expired, failed) until one goes. (A notice whose e-mail didn't go is left for the day's e-mail: core/slice.ts.)
  */
 export async function noteMail(q: Q, mailId: string, status: "held" | "expired" | "failed" | "sent") {
   const link = "(m.data ? 'token' or m.data ? 'tokenSealed')";
@@ -57,7 +56,6 @@ export async function noteMail(q: Q, mailId: string, status: "held" | "expired" 
   }
   await q.query(`update requests r set data = r.data || jsonb_build_object('undelivered', $2::text), version = r.version + 1, updated_at = now() from mails m
     where m.id = $1 and ${link} and r.shipment = m.data->>'shipment' and r.to_org = m.data->>'to' and r.state = 'open'`, [mailId, status]);
-  await q.query("update notices set data = data - 'mailed', version = version + 1, updated_at = now() where id = (select data->>'notice' from mails where id = $1) and data ? 'mailed'", [mailId]);
 }
 
 /**
