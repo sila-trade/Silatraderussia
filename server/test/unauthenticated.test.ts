@@ -7,6 +7,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
 import { loadConfig } from "../src/config";
 import { testDatabase } from "../src/routes/test";
+import { testRealm, wipeKcUsers } from "../src/auth/kc-admin";
 import { freshDb } from "./db";
 
 // Every route of the API, asked by someone with no session and no link: nothing but what is public by design answers,
@@ -66,5 +67,8 @@ describe("the API, asked by no one", () => {
     // and its reset empties only a database named for tests or development, never a stack's working one
     expect(["sila_test", "sila_live", "sila_scenario", "sila_load_test", "sila_dev", "sila", "sila_production", "sila_ru"].map(testDatabase))
       .toEqual([true, true, true, true, true, false, false, false]);
+    // nor the sign-ins of a realm not named for tests: the reset refuses, the tests' wipe too
+    expect(["sila_test", "sila_live", "sila_dev", "sila"].map(testRealm)).toEqual([true, true, true, false]);
+    await expect(wipeKcUsers({ ...loadConfig(), KEYCLOAK_REALM: "sila" })).rejects.toThrow(/refusing to delete the users of realm sila/);
   });
 });

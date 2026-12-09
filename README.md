@@ -190,7 +190,7 @@ Needs Node 22, PostgreSQL 16 and Docker (for Keycloak).
    ```sh
    docker run -d --name keycloak --network host \
      -e KC_BOOTSTRAP_ADMIN_USERNAME=kcadmin -e KC_BOOTSTRAP_ADMIN_PASSWORD=<a password> \
-     -e SILA_PUBLIC_URL=http://localhost:8080 -e SILA_INTERNAL_URL=http://localhost:8080 -e SILA_KC_SSL_REQUIRED=none \
+     -e SILA_PUBLIC_URL=http://localhost:8080 -e SILA_INTERNAL_URL=http://localhost:8080 -e SILA_KC_SSL_REQUIRED=none -e SILA_KC_REALM=sila_dev \
      -e SILA_KC_CLIENT_SECRET=<16+ characters> -e SILA_KC_ADMIN_SECRET=<16+ characters> \
      -v "$PWD/infra/keycloak/realm-sila.json:/opt/keycloak/data/import/realm-sila.json:ro" \
      -v "$PWD/infra/keycloak/themes/sila:/opt/keycloak/themes/sila:ro" \
@@ -200,7 +200,7 @@ Needs Node 22, PostgreSQL 16 and Docker (for Keycloak).
 
 3. **The screens.** In `web/`: `npm ci && NEXT_PUBLIC_SILA_MODE=live npm run build && mv out out-live`.
 4. **The server.** In `server/`: `cp .env.example .env`, then set `APP_SECRET` (`openssl rand -base64 48`),
-   `WEB_ROOT=../web/out-live`, `KEYCLOAK_URL=http://localhost:8180` and the two Keycloak secrets. Then:
+   `WEB_ROOT=../web/out-live`, `KEYCLOAK_URL=http://localhost:8180`, `KEYCLOAK_REALM=sila_dev` (the test reset deletes the sign-ins of a realm named for tests or development only) and the two Keycloak secrets. Then:
 
    ```sh
    npm ci

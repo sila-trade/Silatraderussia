@@ -17,7 +17,7 @@ import { parseEU, parseOFAC, parseUK, parseUN, parseUS } from "../src/screening/
 import { Index, nameMatch, skeleton, words } from "../src/screening/match";
 import { refreshLists, screenAgainst, screenDue, screeningFrom, type ScreeningCtx } from "../src/screening/screening";
 import type { Getter } from "../src/lib/get";
-import { allKcUsers, deleteKcUser } from "../src/auth/kc-admin";
+import { wipeKcUsers } from "../src/auth/kc-admin";
 import { browsers } from "./browser";
 import { freshDb, lastSignCode } from "./db";
 
@@ -55,7 +55,7 @@ beforeAll(async () => {
   loadTariffFile(tariffPath());
   // as the server does when it starts: the tariff the rules read is the active version in the reference tables
   await importTariff(pool, tariffPath());
-  for (const u of await allKcUsers(config)) if (!u.username.startsWith("service-account-")) await deleteKcUser(config, u.id);
+  await wipeKcUsers(config);
   await loadScenario(pool, "demo", { password: PW, config });
   // (the mechanism, on the lists whose files it has; Russia's own are read in screening-russia.test.ts)
   screenAgainst(["un", "eu", "ofac", "uk", "us"]);

@@ -21,7 +21,7 @@ import { refreshLists, screenAgainst, screenDue, screeningFrom } from "../src/sc
 import { PDFDocument, StandardFonts } from "pdf-lib";
 import { nameMatch, words } from "../src/screening/match";
 import type { Getter, Sender } from "../src/lib/get";
-import { allKcUsers, deleteKcUser } from "../src/auth/kc-admin";
+import { wipeKcUsers } from "../src/auth/kc-admin";
 import { browsers } from "./browser";
 import { freshDb, lastSignCode } from "./db";
 import { onePage } from "./one-page";
@@ -108,7 +108,7 @@ beforeAll(async () => {
   installServerEnv();
   loadTariffFile(tariffPath());
   await importTariff(pool, tariffPath());
-  for (const u of await allKcUsers(config)) if (!u.username.startsWith("service-account-")) await deleteKcUser(config, u.id);
+  await wipeKcUsers(config);
   await loadScenario(pool, "demo", { password: PW, config });
   screenAgainst(["un", "eu", "ofac", "uk", "us"]);
   const screening = screeningFrom(config, sources)!;

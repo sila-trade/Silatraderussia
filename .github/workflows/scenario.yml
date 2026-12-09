@@ -46,6 +46,7 @@ jobs:
       TEST_ROUTES_SECRET: sila-test-routes-secret-0001  # secret-scan: test
       NODE_ENV: development
       KEYCLOAK_URL: http://localhost:8180
+      KEYCLOAK_REALM: sila_test
       KEYCLOAK_CLIENT_SECRET: sila-test-client-secret-0001  # secret-scan: test
       KEYCLOAK_ADMIN_CLIENT_SECRET: sila-test-admin-secret-0001  # secret-scan: test
     steps:
@@ -70,14 +71,14 @@ jobs:
         run: |
           docker run -d --name keycloak --network host \
             -e KC_BOOTSTRAP_ADMIN_USERNAME=kcadmin -e KC_BOOTSTRAP_ADMIN_PASSWORD=ci-only-kc-admin-0001 \
-            -e SILA_PUBLIC_URL=http://localhost:8080 -e SILA_INTERNAL_URL=http://localhost:8080 -e SILA_KC_SSL_REQUIRED=none \
+            -e SILA_PUBLIC_URL=http://localhost:8080 -e SILA_INTERNAL_URL=http://localhost:8080 -e SILA_KC_SSL_REQUIRED=none -e SILA_KC_REALM=sila_test \
             -e SILA_KC_CLIENT_SECRET=sila-test-client-secret-0001 -e SILA_KC_ADMIN_SECRET=sila-test-admin-secret-0001 \
             -v "$PWD/infra/keycloak/realm-sila.json:/opt/keycloak/data/import/realm-sila.json:ro" \
             -v "$PWD/infra/keycloak/themes/sila:/opt/keycloak/themes/sila:ro" \
             -v "$PWD/infra/keycloak/password-blacklists:/opt/keycloak/data/password-blacklists:ro" \
             quay.io/keycloak/keycloak:26.8.0 start-dev --http-port 8180 --import-realm
-          for i in $(seq 1 150); do curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null && break; sleep 1; done
-          curl -sf localhost:8180/realms/sila/.well-known/openid-configuration > /dev/null || { docker logs keycloak 2>&1 | tail -60; exit 1; }
+          for i in $(seq 1 150); do curl -sf localhost:8180/realms/sila_test/.well-known/openid-configuration > /dev/null && break; sleep 1; done
+          curl -sf localhost:8180/realms/sila_test/.well-known/openid-configuration > /dev/null || { docker logs keycloak 2>&1 | tail -60; exit 1; }
       - name: Server, with the government sources through the scenario's mirror
         working-directory: server
         run: |

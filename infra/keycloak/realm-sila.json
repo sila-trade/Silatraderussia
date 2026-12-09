@@ -1,5 +1,5 @@
 {
-  "realm": "sila",
+  "realm": "${SILA_KC_REALM:sila}",
   "displayName": "Sila",
   "enabled": true,
   "loginTheme": "sila",

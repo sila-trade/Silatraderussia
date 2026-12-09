@@ -4,7 +4,7 @@ import type { Pool } from "pg";
 import { z } from "zod";
 import type { Config } from "../config";
 import { keycloakOn } from "../auth/accounts";
-import { allKcUsers, deleteKcUser } from "../auth/kc-admin";
+import { testRealm, wipeKcUsers } from "../auth/kc-admin";
 import { createStaff } from "../auth/staff";
 import fs from "node:fs";
 import { loadScenario, loadState } from "../core/fixtures";
@@ -41,6 +41,7 @@ export function testRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
     // 8 December 2026: one live run against such a stack wiped its database and its users)
     const [{ name }] = (await pool.query<{ name: string }>("select current_database() as name")).rows;
     if (!testDatabase(name)) return reply.code(409).send({ error: "not_a_test_database", message: `refusing to reset ${name}: the test reset runs on a database named for tests or development (*_test, *_live, *_scenario, *_dev)` });
+    if (keycloakOn(config) && !testRealm(config.KEYCLOAK_REALM)) return reply.code(409).send({ error: "not_a_test_realm", message: `refusing to reset realm ${config.KEYCLOAK_REALM}: the test reset deletes the sign-ins of a realm named for tests or development only (*_test, *_live, *_scenario, *_dev)` });
     const b = z.object({
       scenario: z.enum(["base", "demo"]).default("demo"), password: z.string().min(12).optional(), state: z.record(z.string(), z.unknown()).optional(),
       // a Sila staff account, as `npm run admin:create` makes one (what production starts from with the base scenario)
@@ -71,7 +72,7 @@ export function testRoutes(app: FastifyInstance, pool: Pool, config: Config, bus
       await (owner?.pool ?? pool).query("alter sequence file_seq restart with 1001");
     } finally { await owner?.close(); }
     // and every sign-in at Keycloak, but Sila's own clients' service accounts
-    if (keycloakOn(config)) for (const u of await allKcUsers(config)) if (!u.username.startsWith("service-account-")) await deleteKcUser(config, u.id);
+    if (keycloakOn(config)) await wipeKcUsers(config);
     if (b.state) await loadState(pool, b.state as unknown as State, { password: b.password, config, accounts: true });
     else await loadScenario(pool, b.scenario, { password: b.password, config });
     if (b.staff) await createStaff(pool, config, b.staff);

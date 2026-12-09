@@ -93,6 +93,16 @@ export const kcCredentials = async (c: Config, id: string) => (await call<{ type
 
 
 /** Every person's sign-in in the realm (tests reset it with the database). */
+/** Every sign-in at Keycloak deleted but Sila's own clients' service accounts, for the test reset and the database
+ * tests, and only in a realm named for tests or a developer's own (sila_test, sila_live, sila_dev), as the reset's
+ * database must be: a test pointed at a stack's working realm refuses (the owner, on the developers' report of
+ * 8 December 2026: the reader test run in Docker wiped a working database and its users). */
+export const testRealm = (name: string) => /(^|_)(test|live|scenario|e2e|dev)(_|$)/.test(name);
+export async function wipeKcUsers(c: Config) {
+  if (!testRealm(c.KEYCLOAK_REALM)) throw new KcError(409, "not_a_test_realm", `refusing to delete the users of realm ${c.KEYCLOAK_REALM}: only a realm named for tests or development (*_test, *_live, *_scenario, *_dev)`);
+  for (const u of await allKcUsers(c)) if (!u.username.startsWith("service-account-")) await deleteKcUser(c, u.id);
+}
+
 export async function allKcUsers(c: Config) {
   const out: KcUser[] = [];
   for (let first = 0; ; first += 200) {

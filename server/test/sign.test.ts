@@ -8,7 +8,7 @@ import { buildApp } from "../src/app";
 import { loadConfig } from "../src/config";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
-import { allKcUsers, deleteKcUser, setKcPassword } from "../src/auth/kc-admin";
+import { setKcPassword, wipeKcUsers } from "../src/auth/kc-admin";
 import { signingNonce } from "../src/routes/oidc";
 import { openRow } from "../src/core/sealed";
 import { browsers } from "./browser";
@@ -27,7 +27,7 @@ beforeAll(async () => {
   ({ pool, close } = await freshDb());
   installServerEnv();
   loadTariffFile(tariffPath());
-  for (const u of await allKcUsers(config)) if (!u.username.startsWith("service-account-")) await deleteKcUser(config, u.id);
+  await wipeKcUsers(config);
   await loadScenario(pool, "demo", { password: PW, config });
   app = await buildApp(config, pool);
 });
