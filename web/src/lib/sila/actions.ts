@@ -1745,12 +1745,13 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     answerWith(st, s, doc.id);
   }
   // a document the declaration signed and not filed stands on, sent again: the sheet goes back to a draft, changed after signing
-  if (s.declaration.state === "approved" && s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker))
+  const wasSigned = s.declaration.state === "approved";
+  if (wasSigned && s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker))
     takeSignatureBack(st, s, b("Sila", "Sila"), msg("history.takeSignatureBack.2", { doc: { docType: type } }));
   // a document the prepared declaration is made from, sent again: the broker checks the sheet against it before approving
   if (s.declaration.state === "draft" && s.broker && a.org !== s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker) && st.orgs[s.broker])
     notify(st, "broker", s.broker, msg("notice.submitDocument.1", { doc: { docType: type }, file: { code: s.id } }),
-      msg("notice.submitDocument.2"), `/broker/declaration/?id=${s.id}`, { mail: "update" });
+      msg(wasSigned ? "notice.submitDocument.14" : "notice.submitDocument.2"), `/broker/declaration/?id=${s.id}`, { mail: "update" });
   // asked by the importer's bank: the importer's upload is its answer, and goes to that bank as it is sent
   if (it.askedBy && a.org === s.importer && st.orgs[it.askedBy]) {
     const space = bankSpace(st, s, it.askedBy);

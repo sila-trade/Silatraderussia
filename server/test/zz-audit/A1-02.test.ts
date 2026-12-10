@@ -29,6 +29,8 @@ describe("A1-02: a document corrected after the declaration is signed, before it
     COMMANDS.returnItem(st, IMPORTER, ID, invoice().key, { en: "The supplier corrected the unit price", ru: "Поставщик исправил цену за единицу" });
     FORM.submitDocument(st, supplier(), ID, invoice().key, { name: "invoice-corrected.pdf", size: 2048, type: "application/pdf" } as never);
     expect(["not_ready", "draft"]).toContain(file().declaration.state);
+    // (and the broker is told the signature is taken back, not only to check the sheet)
+    expect(st.notices.some((x) => x.org === file().broker && /signature is taken back/.test(x.body.en))).toBe(true);
   });
 
   it("the broker can take its own signed, unfiled declaration back to a draft", () => {

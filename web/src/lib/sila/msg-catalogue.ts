@@ -582,6 +582,7 @@ export const MESSAGES = {
   "notice.nameSupplier.2": { en: "Named by {org}; its request is sent", ru: "Указан компанией {org}; запрос направлен", p: { org: "org" }, moved: true },
   "notice.askAgent.1": { en: "{by} names you as {as}", ru: "Компания {by} указала вас в досье. Роль: {as}", p: { by: "org", as: "text" }, moved: true },
   "notice.submitDocument.1": { en: "The {doc} changed after the declaration was prepared · {file}", ru: "Документ «{doc}» изменен после подготовки декларации · {file}", p: { doc: "docType", file: "code" } },
+  "notice.submitDocument.14": { en: "The signature is taken back: the declaration is a draft again. Check the sheet against the new version and sign it again.", ru: "Подпись снята: декларация снова в проекте. Сверьте проект с новой версией и подпишите заново.", moved: true },
   "notice.submitDocument.2": { en: "Check the declaration sheet against the new version before approving it.", ru: "Перед подписанием сверьте проект декларации с новой версией.", moved: true },
   "notice.submitDocument.3": { en: "{org} sent the {doc} you asked for · {file}", ru: "Компания {org} направила запрошенный вами документ «{doc}» · {file}", p: { org: "org", doc: "docType", file: "code" } },
   "notice.submitDocument.4": { en: "{org} paid against your {proforma}", ru: "Компания {org} произвела оплату по документу «{proforma}»", p: { org: "org", proforma: "docType" }, moved: true },
