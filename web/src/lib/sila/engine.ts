@@ -2256,7 +2256,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
           : fragment(msg("engine.transfer.sent", { total: { money: tf.total ?? 0, currency: sent }, account: { code: tf.payAccount ?? "" } })),
         docs: [tf.id, pf.id] });
     };
-    if (s.payment === "advance" && deposit) check(CHECK.transfer, deposit, b("Transfer went to the proforma's account", "Платеж поступил на счет, указанный в проформе-инвойсе"));
+    if (s.payment === "advance" && deposit) check(CHECK.transfer, deposit, b("Transfer went to the proforma's account", "Платеж отправлен на счет, указанный в проформе-инвойсе"));
   }
   // (whether a payment goes to the seller's own account is the importer's and its bank's to check, never Sila's: the
   // owner, 6 November. The seller's verified accounts stay on its company and on its collection instruction)
