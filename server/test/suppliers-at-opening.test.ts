@@ -133,6 +133,14 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
     const id = COMMANDS.createShipment(st, imp, { ...base, others: [{ exporter: "jebel", codes: [TRIKES], origin: "CN" }] }) as string;
     expect(viewFor(st, "ningbo").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([LAMPS]);
     expect(viewFor(st, "gorizont").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([LAMPS, TRIKES]);
+    // the company the first supplier handed its documents to: neither the other's goods, lines nor prices (manual pass 09.12 E-01)
+    if (item(id, "PROFORMA")) FORM.submitDocument(st, ningbo, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 100 });
+    FORM.submitDocument(st, jebel, id, item(id, "INV", 2).key, pdf("inv2"), "link", undefined, { number: "JA-1", currency: "USD", total: 777, lines: [{ ...line(TRIKES, "Tricycles"), unitPrice: 77.7, value: 777 }] });
+    COMMANDS.handOver(st, ningbo, id, { name: "Ningbo Harbour Forwarding Co.", email: "ops@nb-harbour.example", country: "CN" });
+    const fwd = file(id).handedTo![0].to, vf = viewFor(st, fwd).shipments.find((x) => x.id === id)!;
+    expect(vf.lines.map((l) => l.hs)).toEqual([LAMPS]);
+    expect(vf.goods.en).not.toMatch(/tricycle/i);
+    expect(JSON.stringify([vf.lines, vf.opened, vf.goods])).not.toMatch(/Tricycles|777/);
   });
 
   it("a file opened with its own lines keeps the further suppliers' goods too", () => {

@@ -318,11 +318,14 @@ export function partLabel(s: Partial<Pick<Shipment, "suppliers">> & Pick<Shipmen
  * Each deals with the importer alone, which buys from each (the owner, 9 November: "why would random parties to each
  * other see each other?"). Empty on a file of one supplier, and to everyone else on the file.
  */
+/** The suppliers whose side of a file `org` is on: itself, if a supplier; or those that handed it their documents. */
+export const suppliersActedFor = (s: Pick<Shipment, "exporter"> & Partial<Pick<Shipment, "suppliers" | "handedTo">>, org: string): string[] =>
+  suppliersOf(s).includes(org) ? [org] : [...new Set((s.handedTo ?? []).filter((h) => h.to === org).map((h) => h.from))];
 export function strangersOn(s: Pick<Shipment, "exporter"> & Partial<Pick<Shipment, "suppliers" | "handedTo">>, org: string): string[] {
   const sups = suppliersOf(s);
   if (sups.length < 2) return [];
   const agentsOf = (o: string) => (s.handedTo ?? []).filter((h) => h.from === o).map((h) => h.to);
-  const mine = sups.includes(org) ? [org] : [...new Set((s.handedTo ?? []).filter((h) => h.to === org).map((h) => h.from))];
+  const mine = suppliersActedFor(s, org);
   if (!mine.length) return [];
   const others = sups.filter((o) => !mine.includes(o));
   return [...new Set([...others, ...others.flatMap(agentsOf)])].filter((o) => o !== org && !mine.flatMap(agentsOf).includes(o));

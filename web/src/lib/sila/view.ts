@@ -2,7 +2,7 @@ import { CARRIAGE_TYPES, isBill } from "./catalog";
 import { stepOrderOf } from "./process";
 import { agencyDue, bodyOf, forAgency } from "./agency";
 import { authority } from "./law";
-import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOnly, fileParties, fromFiling, gateOf, importersAsk, inAsk, isAsk, isDeclared, isOpen, isReleased, issuerOf, owedBy, partiesOf, plainError, RELEASED_BY, strangersOn, UNNAMED_AGENT } from "./engine";
+import { agentRoleOf, askedOnly, askerOfDoc, askersOf, askOfDoc, CHECK, creditOnly, fileParties, fromFiling, gateOf, importersAsk, inAsk, isAsk, isDeclared, isOpen, isReleased, issuerOf, owedBy, partiesOf, plainError, RELEASED_BY, strangersOn, suppliersActedFor, UNNAMED_AGENT } from "./engine";
 import { answersFor, CUSTOMS, govNeeds, govSkips, isGov } from "./gov";
 import { valuationUses } from "./value";
 import { clock } from "./env";
@@ -823,11 +823,12 @@ export function goodsSeen(s: Pick<Shipment, "goods" | "lines" | "opened">, seesI
   return !seesInvoice && s.opened ? { goods: openedName(s.opened) ?? s.goods, lines: s.opened } : { goods: s.goods, lines: s.lines };
 }
 
-/** A supplier of several: the goods it sells on the file, its invoices' lines or, until it sends one, the importer's
- * lines for those goods; never another supplier's (Shipment.suppliers). Undefined on a file of one supplier. */
+/** A supplier of several, or the company it handed its documents to: the goods it sells on the file, its invoices' lines
+ * or, until it sends one, the importer's lines for those goods; never another supplier's (Shipment.suppliers; the
+ * forwarder of the first read the second's goods and prices, manual pass 09.12 E-01). Undefined on a file of one supplier. */
 export function ownGoodsLines(st: Pick<State, "docs">, s: Shipment, org: string) {
-  const ownInvs = s.suppliers?.length && (org === s.exporter || s.suppliers.includes(org))
-    ? s.checklist.filter((i) => i.type === "INV" && i.owner === org && !i.question).sort((x, y) => (x.part ?? 1) - (y.part ?? 1)) : [];
+  const mine = s.suppliers?.length ? suppliersActedFor(s, org) : [];
+  const ownInvs = s.checklist.filter((i) => i.type === "INV" && mine.includes(i.owner) && !i.question).sort((x, y) => (x.part ?? 1) - (y.part ?? 1));
   // (each marked with its invoice's number, as the importer's stand-in lines are: the forms take their codes, D252)
   return !ownInvs.length ? undefined
     : ownInvs.flatMap((i) => (i.doc ? st.docs[i.doc]?.lines ?? [] : s.lines.filter((l) => l.estimate && (l.part ?? 1) === (i.part ?? 1))).map((l) => (i.part ? { ...l, part: i.part } : l)));
