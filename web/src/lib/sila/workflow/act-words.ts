@@ -57,7 +57,7 @@ export function actMsg(s: Shipment, a: ActNow, form: "do" | "other" | "done" | "
   // Lighting"; seller-forwarder)
   const forOwner = row && a.org && row.owner !== a.org && rowSender(s, row) === a.org ? row.owner : undefined;
   if (a.row && a.act.doc) {
-    const send = { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, verb: { key: form !== "done" && row && sentBack(row) ? "correct" : forOwner ? "for" : ["line", "forwarder", "agent", "bank"].includes(a.act.by) ? "issue" : a.act.by === "supplier" && SUPPLIER_OWN.includes(a.act.doc) ? "own" : "send" }, owner: { org: forOwner ?? s.importer } };
+    const send = { form: { key: form }, org: { org: a.org ?? s.importer, role: true as const }, verb: { key: form !== "done" && row && sentBack(row) ? "correct" : forOwner ? "for" : ["line", "forwarder", "agent", "bank"].includes(a.act.by) ? "issue" : a.act.by === "supplier" && SUPPLIER_OWN.includes(a.act.doc) ? "own" : "send" }, owner: { org: forOwner ?? s.importer } };
     // (a row of no document type of its own, a rule's: by the row's name, never "the other document")
     return msg("plan.send", { ...send, doc: { text: row && row.type === "OTHER" ? askedName(row) : docOn(s, a.act.doc), noun: true } });
   }

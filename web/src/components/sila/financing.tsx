@@ -29,7 +29,7 @@ export function FinancingCard({ s, me, className, card }: { s: Shipment; me: Me;
   const [naming, setNaming] = useState(false);
   const [asking, setAsking] = useState(false);
   const [deciding, setDeciding] = useState<"" | "grant" | "decline">("");
-  const [ref, setRef] = useState("");
+  const [typed, setRef] = useState<string>();
   const [due, setDue] = useState("");
   const [why, setWhy] = useState("");
   const f = financingOf(s), bankOrg = s.bank ? me.st.orgs[s.bank] : undefined, fw = (card as ReturnType<typeof financingWords> | undefined) ?? financingWords(me.st, s, me.org.id);
@@ -42,7 +42,9 @@ export function FinancingCard({ s, me, className, card }: { s: Shipment; me: Me;
   const name = (k: Financing) => kinds.find(([x]) => x === k)![1];
   const a = financingAnswer(s);
   // the bank's letter granting it, added by the importer (where the bank doesn't work on Sila)
-  const hasLetter = s.docs.some((id) => me.st.docs[id]?.type === "FINLETTER" && me.st.docs[id].submittedBy === me.org.id);
+  const letters = s.docs.map((id) => me.st.docs[id]).filter((d) => d?.type === "FINLETTER" && d.submittedBy === me.org.id), hasLetter = letters.length > 0;
+  // (the bank's reference is the letter's own number until the importer says another: no second typing of it)
+  const ref = typed ?? (deciding === "grant" ? letters.at(-1)?.number ?? "" : "");
   return (
     <Card className={className}>
       <CardHeader title={say(FINANCING_UI.financing)} sub={!f ? say(FINANCING_UI.notFinanced) : name(financingKind(s)!)} />
