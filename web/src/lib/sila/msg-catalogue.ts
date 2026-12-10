@@ -2520,6 +2520,7 @@ export const MESSAGES = {
   "act.transferEbl.3": { en: "eBL handed over by {from} to {toName}, which now holds it{trim, select, none {} other { ({trim})}}", ru: "Электронный коносамент вручен: {from} → {toName}; теперь он у получателя{trim, select, none {} other { ({trim})}}", p: { from: "text", toName: "text", trim: "code" }, moved: true },
   "act.transferEbl.4": { en: "eBL endorsed by {from} to {toName}, which now holds title{trim, select, none {} other { ({trim})}}", ru: "Электронный коносамент индоссирован: {from} → {toName}; права на груз перешли к получателю{trim, select, none {} other { ({trim})}}", p: { from: "text", toName: "text", trim: "code" }, moved: true },
   "act.answerOrder.1": { en: "{why}. Name another supplier, or close the file.", ru: "{why}. Укажите другого поставщика или закройте досье.", p: { why: "code" }, moved: true },
+  "act.answerOrder.2": { en: "{why}. Wait for the client's decision.", ru: "{why}. Ждите решения клиента.", p: { why: "code" }, moved: true },
   "act.answerOrderChange.1": { en: "{why}. The order stands as it accepted it.", ru: "{why}. Заказ действует в редакции, принятой поставщиком.", p: { why: "code" }, moved: true },
   "act.clearFiles.1": { en: "Sila cleared every shipment file: {why}", ru: "Sila удалила все досье поставок: {why}", p: { why: "code" }, moved: true },
   "act.correctDetails.1": { en: "{actor} gave the shipment to another broker.", ru: "Компания {actor} передала поставку другому таможенному представителю.", p: { actor: "org" } },
