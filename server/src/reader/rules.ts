@@ -2006,7 +2006,8 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // a certificate of origin is dated where it is certified: its certification box's date
     const certified = kind === "origin" ? certification(rows)?.date : undefined;
     // "Facture n° 562044387 du 02 Juillet 2015": the first date at the head of the first page, for the sender to check
-    const top = certified ? undefined : rows.slice(0, 12).map((x) => dateIn(x.text)).find(Boolean);
+    // (not the line a validity is read from: "Valid until 30.11.2031" is the term, never the day the document was made)
+    const top = certified ? undefined : rows.slice(0, 12).filter((x) => !/\b(?:valid(?: for [^.;:\n]{1,40}?)? (?:until|to|through|thru)|expires|expiry|valid thru)\b|действител|срок действия|действует (?:до|по)/i.test(x.text)).map((x) => dateIn(x.text)).find(Boolean);
     // else the place and day it was signed, alone on a line under its signature ("Russia, 16 Nov 2026"): a delivery
     // order or a letter dated nowhere else (manual run 5, M71)
     const signed = certified || top ? undefined : [...rows].reverse().map((x) => x.text.trim())
@@ -2269,6 +2270,12 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
   if (asked("customsOffice") && !r.customsOffice) {
     const c = rows.slice(0, 4).flatMap((x) => x.cells).find((x) => /\b(port|airport|border|post|customs house|centre|center)\b/i.test(x.s) && /\bcustoms\b/i.test(x.s) && !/\bauthority\b/i.test(x.s) && !/[:：]/.test(x.s));
     if (c) put("customsOffice", c.s.trim(), "place", Math.min(0.85, c.c));
+  }
+  // the technical regulations a certificate is issued to, each as it is printed after its "ТР ТС" or "ТР ЕАЭС" (a figure over a year alone is no regulation: a certificate's own number has one)
+  if (asked("regs")) {
+    const named = [...text.matchAll(/(ТР\s*(ТС|ЕАЭС)|TR\s*(CU|TC|EAEU))\s*(?:N|№)?\s*((?:\d{3}\/20\d{2}(?:\s*(?:,|;|и|and|&)\s*)?)+)/giu)]
+      .flatMap((m) => (m[4].match(/\d{3}\/20\d{2}/g) ?? []).map((n) => `${/^(ТС|CU|TC)$/i.test(m[2] ?? m[3]) ? "ТР ТС" : "ТР ЕАЭС"} ${n}`));
+    if (named.length) put("regs", [...new Set(named)].join(", "), "prose", 0.85);
   }
   if (asked("verifyRef") && !("verifyRef" in r)) {
     // (a code the line broke at one of its hyphens is joined again: "SFDA-" over "81402-VK")

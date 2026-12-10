@@ -228,7 +228,7 @@ export function docFields(type: DocType): Row[] {
       num("shutOut", ui(SEA_BILL_FIELDS.shutOut), { read: undefined }),
       text("shutOutBill", ui(SEA_BILL_FIELDS.shutOutBill), { read: undefined, ltr: true, start: () => "" }));
     // (the wagon or container the СМГС note names, ст. 15 § 1 п. 12)
-    if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012345, TGHU1234567", start: () => "" }),
+    if (RAIL.includes(type)) add(text("container", ui(ENTRY_UI.wagonOrContainerNumbers), { ltr: true, wide: true, placeholder: "95012340, TGHU1234567", start: () => "" }),
       // (and the seals on them, as the note states them: QA DCT-09)
       text("seal", ui(ENTRY_UI.sealNumbersAsOnThe), { ltr: true, wide: true, start: () => "" }),
       // (the note that stands as the transit declaration to a station inland: the number customs registered it under, typed
@@ -281,7 +281,7 @@ export function docFields(type: DocType): Row[] {
   // issuer, above)
   if (type === "COC") add(text("applicant", ui(ENTRY_UI.applicantAsTheCertificateNames), { read: undefined, wide: true, start: () => "" }),
     // (the regulations it is issued to: one certificate may stand for another regulation's declaration, QA RG-07)
-    text("regs", ui(ENTRY_UI.regulationsTheCertificateNames), { read: undefined, wide: true, start: () => "" }));
+    text("regs", ui(ENTRY_UI.regulationsTheCertificateNames), { wide: true, start: () => "" }));
   // a declaration of conformity to the EAEU's technical regulations, registered in Rosaccreditation's unified register by an
   // applicant registered in the EAEU, on the evidence the regulation's scheme asks: an accredited laboratory's test
   // reports, or the manufacturer's own where the scheme allows it (Решение Коллегии ЕЭК № 44 от 20.03.2018)

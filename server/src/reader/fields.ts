@@ -14,7 +14,7 @@ export type ReadLine = Partial<Record<"desc" | "hs" | "qty" | "unit" | "unitPric
 export type Reading = Partial<Record<Scalar, ReadValue>> & { lines?: ReadLine[]; covers?: Partial<Record<"packages" | "netKg" | "batches" | "models", ReadValue>> };
 
 type Scalar = "number" | "date" | "currency" | "incoterm" | "total" | "packages" | "grossKg" | "netKg" | "vessel" | "voyage" | "flight" | "plate" | "container" | "seal"
-  | "pol" | "pod" | "consigneeName" | "producerName" | "issuingBody" | "validUntil" | "issuedIn" | "legalised" | "verifyRef" | "produced" | "latestShipment" | "creditBy" | "freeUntil" | "premium" | "marks"
+  | "pol" | "pod" | "consigneeName" | "producerName" | "issuingBody" | "validUntil" | "issuedIn" | "legalised" | "verifyRef" | "regs" | "produced" | "latestShipment" | "creditBy" | "freeUntil" | "premium" | "marks"
   | "creditRef" | "calls" | "cover" | "availableWith" | "availableBy" | "tenorDays" | "tenorFrom" | "transferable" | "rules" | "amendment" | "eta" | "bic" | "payBank" | "payBic" | "payAccount" | "effective" | "buyerName"
   | "presentationDays" | "tolerance" | "partials" | "consigneeAsked" | "customsOffice" | "originals" | "charterParty" | "inspectedAt" | "form";
 type Spec = { type: "string" | "number" | "boolean"; about: string; format?: string };
@@ -46,6 +46,7 @@ const F: Record<Scalar, Spec> = {
   issuedIn: { type: "string", about: "the ISO 3166 alpha-2 code of the country where the document was issued" },
   legalised: { type: "boolean", about: "whether the document bears the stamp and signature of the body that issued it (the chamber of commerce, or the authorised body for form A)" },
   verifyRef: { type: "string", about: "the reference to verify the certificate with its issuer" },
+  regs: { type: "string", about: "the technical regulations the certificate is issued to, as printed (ТР ТС 004/2011, ТР ЕАЭС 037/2016)" },
   produced: { type: "string", format: "date", about: "the latest production date the certificate covers (YYYY-MM-DD)" },
   latestShipment: { type: "string", format: "date", about: "the latest date the credit allows the goods to ship (YYYY-MM-DD)" },
   creditBy: { type: "string", format: "date", about: "on a proforma paid by letter of credit: the date the buyer is to open the credit by, if it states one (YYYY-MM-DD)" },
@@ -84,7 +85,7 @@ export const SCALARS: Record<EntryKind, Scalar[]> = {
   packing: ["number", "date", "packages", "grossKg", "netKg", "marks"],
   origin: ["number", "date", "form", "issuingBody", "issuedIn", "legalised", "producerName"],
   transport: ["number", "date", "vessel", "voyage", "flight", "plate", "container", "seal", "pol", "pod", "packages", "grossKg", "consigneeName", "issuingBody", "eta"],
-  certificate: ["number", "date", "issuingBody", "validUntil", "verifyRef", "produced"],
+  certificate: ["number", "date", "issuingBody", "validUntil", "verifyRef", "regs", "produced"],
   paper: ["number", "date", "issuingBody", "validUntil", "bic"],
   credit: ["number", "date", "issuingBody", "currency", "total", "latestShipment", "validUntil", "calls", "cover", "availableWith", "availableBy", "tenorDays", "tenorFrom", "transferable", "rules", "amendment", "presentationDays", "tolerance", "partials", "consigneeAsked"],
   charges: ["number", "date", "issuingBody", "currency", "total", "premium"],

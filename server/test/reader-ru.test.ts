@@ -214,6 +214,17 @@ describe("a scan's Russian forms, as the OCR reads their words", () => {
     expect(values(readRows("certificate", C))).toMatchObject({ date: "2026-09-01", validUntil: "2031-08-31" });
   });
 
+  it("a certificate's regulations as it prints them, and the line its term is read from is not the document's date", () => {
+    const C: TextLine[] = [
+      line(760, 12, [w("СЕРТИФИКАТ СООТВЕТСТВИЯ", 195, 401)]),
+      line(700, 9, [w("Valid until 30.11.2031", 60, 200)]),
+      line(680, 9, [w("Соответствует требованиям ТР ТС 004/2011 и 020/2011, ТР ЕАЭС 037/2016", 60, 400)]),
+    ];
+    const r = values(readRows("certificate", C, undefined, ["regs", "validUntil"]));
+    expect(r).toMatchObject({ regs: "ТР ТС 004/2011, ТР ТС 020/2011, ТР ЕАЭС 037/2016", validUntil: "2031-11-30" });
+    expect(r.date).toBeUndefined();
+  });
+
   it("a CMR's date in box 21 whatever the scan made of its label, its plates under \"Registration №.\", its place's slash doubled", () => {
     const CMR: TextLine[] = [
       line(626, 9, [w("4 Место и дата погрузки груза / Place and date of taking over the goods", 46, 380)]),
