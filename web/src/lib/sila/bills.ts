@@ -146,13 +146,18 @@ export const deliveredOnGuarantee = (s: Pick<Shipment, "guarantee" | "checklist"
 /** The bank that issued the guarantee. */
 export const guaranteeBank = (s: Pick<Shipment, "guarantee">) => s.guarantee?.bank;
 
+/** The bank that gave the shipping guarantee, as `org` reads it: its name, or "your bank" to the importer where it isn't on Sila. */
+export const guaranteeBankFor = (st: Pick<State, "orgs">, s: Shipment, org: string): Bi => {
+  const g = s.guarantee, imp = nameOf(st, s.importer, b("the importer", "импортер"));
+  return readerOf(s, org) === "importer" ? (g?.bank ? nameOf(st, g.bank, b("your bank", "ваш банк")) : b("your bank", "ваш банк")) : nameOf(st, g?.bank, fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } })));
+};
 /** The guarantee where it stands, as `org` reads it: one whole sentence. The broker's view doesn't carry the bank. */
 export function guaranteeLine(st: Pick<State, "orgs" | "docs">, s: Shipment, org: string): Bi | undefined {
   const g = s.guarantee, stage = guaranteeStage(s);
   if (!g || !stage) return undefined;
   const bill = billOn(s);
   const r = readerOf(s, org), imp = nameOf(st, s.importer, b("the importer", "импортер"));
-  const bank = r === "importer" ? (g.bank ? nameOf(st, g.bank, b("your bank", "ваш банк")) : b("your bank", "ваш банк")) : nameOf(st, g.bank, fragment(msg("lead.planOf.89", { owns: { text: imp, owns: true } })));
+  const bank = guaranteeBankFor(st, s, org);
   const agent = nameOf(st, s.agent, agentOf(st, s));
   const on = { en: fmtDate(g.on, "en"), ru: fmtDate(g.on, "ru") };
   const dated = (at: string) => ({ en: fmtDate(at, "en"), ru: fmtDate(at, "ru") });

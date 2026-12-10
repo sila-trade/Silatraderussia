@@ -269,7 +269,7 @@ export function stepsFromActs(st: State, s: Shipment, now: number): Step[] {
     const was = dated.get(x.key), rows = x.acts.flatMap((a) => (a.row ? s.checklist.filter((i) => i.key === a.row) : []));
     // (who does it: whoever has an act in it still to do; finished, whoever did it)
     // (an act of the broker's while the file has none is the broker's still, not named: engine.ts UNNAMED_BROKER)
-    const orgOf = (a: (typeof x.acts)[number]) => a.org ?? (a.act.by === "broker" ? UNNAMED_BROKER : undefined);
+    const orgOf = (a: (typeof x.acts)[number]) => a.org ?? (a.act.by === "broker" ? brokerAwaited(s) ?? UNNAMED_BROKER : undefined);
     const doing = x.acts.filter((a) => a.state !== "done" && !!orgOf(a));
     const who = [...new Set((doing.length ? doing : x.acts).map(orgOf).filter((o): o is string => !!o))];
     return { key: x.key, state: x.state, who, items: rows, ...(was?.when ? { when: was.when } : {}), ...(was?.since ? { since: was.since } : {}), ...(was?.released ? { released: true as const } : {}) };

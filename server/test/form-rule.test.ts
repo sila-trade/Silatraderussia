@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
 import { entryProblem } from "@core/entry-rules";
+import { wagonOk } from "@core/engine";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -53,6 +54,13 @@ describe("a document sent to the server is held to its form's rule", () => {
     expect(pl?.code).toBe("incomplete");
     expect(pl?.message).toMatch(/^Line 2: the gross weight is less than the net weight/);
     expect(refusal(() => COMMANDS.addDocument(st, imp, id, "PL", PDF, { number: "PL-1", lines: [line(9600, 9984), line(14400, 14976)] }))).toBeUndefined();
+  });
+
+  it("holds an amount, a weight or a count to be no less than nought, naming the field; the packing list's alternative to its lines' places and weights (A-05); the wagon number its form shows as a sample is one that passes (E-05)", () => {
+    expect(entryProblem("CONTRACT", { number: "C-1", total: -5 } as never, (en) => en)).toBe("The contract's amount: a number can't be negative.");
+    expect(entryProblem("PL", { number: "P-1", lines: [{ desc: { en: "x" }, hs: "850940", qty: 1, unitPrice: 1, value: 1, netKg: 1, grossKg: -2, packages: 1, origin: "CN" }] } as never, (en) => en)).toBe("Line 1: a number can't be negative.");
+    expect(entryProblem("PL", { number: "P-1", lines: [{ desc: { en: "x" }, hs: "850940", qty: 1, unitPrice: 1, value: 1, netKg: 1, grossKg: 0, packages: 1, origin: "CN" }] } as never, (en) => en)).toMatch(/or state the packages and gross weight in total/);
+    expect(wagonOk("95012340")).toBe(true);
   });
 
   it("takes a conformity document's number only in the form the EAEU's register gives it, of its own kind (RG-12)", () => {

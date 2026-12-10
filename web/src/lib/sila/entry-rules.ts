@@ -8,7 +8,7 @@ import { asksBank } from "./engine";
 import { clock } from "./env";
 import { validIban } from "./parties";
 import { type Bi, lowerFirst, ruOf } from "../i18n";
-import { docFields, STATES_AMOUNT, stillNeeded } from "./doc-fields";
+import { docFields, STATES_AMOUNT, stillNeeded, valueAt } from "./doc-fields";
 import { overLimit } from "./limits";
 import { ENTERED_MAX, LINE_MAX, type Doc, type DocType, type Line, type Payment, type Shipment, type State } from "./types";
 import { amendmentOf, amendmentState } from "./money";
@@ -166,6 +166,9 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
   const needs = stillNeeded({ type, value: e, payment, seller });
   const said = (x?: { say: Bi }) => (x ? tx(x.say.en, x.say.ru) : null);
   if (needs[0]?.key === "number") return said(needs[0]);
+  // as the server holds them: an amount, a weight or a count is never below nought (registry.ts money), whatever the box lets be typed
+  const below = docFields(type).find((r) => r.widget === "number" && Number(valueAt(e, r.key)) < 0);
+  if (below) { const l = below.label({ type, value: e, payment, seller }); const m = renderBi(msg("entry.negative", { field: { text: l } })); return tx(m.en, ruOf(m)); }
   // as the server holds it: a document isn't dated after today (a day's grace for an issuer ahead of Moscow)
   if (e.date && e.date.slice(0, 10) > homeDay(new Date(clock() + 864e5).toISOString())) return tx("The document is dated after today: correct the date to sign it.", "Документ датирован будущим числом: исправьте дату, чтобы подписать его.");
   const k = kindOf(type);
@@ -174,10 +177,12 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
     if (!lines.length) return tx("Add the goods lines the document lists.", "Добавьте товарные строки, указанные в документе.");
     // a line of the file's goods has the file's code (picked from the ТН ВЭД): one is checked only where the
     // document gives it, and asked only for a line the file doesn't have
+    const negative = lines.findIndex((l) => [l.qty, l.unitPrice, l.value, l.netKg, l.grossKg, l.packages].some((x) => x < 0));
+    if (negative >= 0) { const m = renderBi(msg("entry.negativeLine", { n: { code: `${negative + 1}` } })); return tx(m.en, ruOf(m)); }
     const bad = lines.findIndex((l, i) => !l.desc.en.trim() || (!bareLine(type) && badCode(k, l.hs, codes[i])));
     if (bad >= 0) return bareLine(type) ? tx(`Line ${bad + 1}: a description.`, `Строка ${bad + 1}: описание.`) : codes[bad] || k === "packing"
-      ? tx(`Line ${bad + 1}: a description, and the HS code (6 to 10 digits) where the document gives one.`, `Строка ${bad + 1}: описание и код ТН ВЭД (от 6 до 12 цифр), если он указан в документе.`)
-      : tx(`Line ${bad + 1}: a description and an HS code of 6 to 10 digits.`, `Строка ${bad + 1}: описание и код ТН ВЭД от 6 до 12 цифр.`);
+      ? tx(`Line ${bad + 1}: a description, and the HS code (6 to 10 digits) where the document gives one.`, `Строка ${bad + 1}: описание и код ТН ВЭД (от 6 до 10 цифр), если он указан в документе.`)
+      : tx(`Line ${bad + 1}: a description and an HS code of 6 to 10 digits.`, `Строка ${bad + 1}: описание и код ТН ВЭД от 6 до 10 цифр.`);
     // a certificate of origin states where each line's goods come from; the commercial invoice does unless a certificate
     // of origin states it (ТК ЕАЭС ст. 108: one is then asked of its sender, engine.ts reorigin); a proforma
     // isn't asked it
@@ -186,7 +191,7 @@ export function entryProblem(type: DocType, e: Entered, tx: (en: string, ru?: st
     if (k === "invoice" && lines.some((l) => !(l.qty > 0) || !(l.value > 0))) return tx("Each line needs its quantity and value.", "В каждой строке нужны количество и стоимость.");
     // (a weight certificate weighs goods in bulk, which come in no packages: its weight, net as a draft survey gives it or gross)
     if (weighsOnly(type) && lines.some((l) => !(l.grossKg > 0) && !(l.netKg > 0))) return tx("Each line needs its weight.", "В каждой строке нужен вес.");
-    if (k === "packing" && !weighsOnly(type) && !totalsOnly(e) && lines.some((l) => !(l.packages > 0) || !(l.grossKg > 0))) return tx("Each line needs its packages and gross weight.", "В каждой строке нужны места и вес брутто.");
+    if (k === "packing" && !weighsOnly(type) && !totalsOnly(e) && lines.some((l) => !(l.packages > 0) || !(l.grossKg > 0))) return tx("Each line needs its packages and gross weight, or state the packages and gross weight in total for the document.", "В каждой строке нужны места и вес брутто, или укажите места и вес брутто всего по документу.");
     // the gross weight is the goods and their packing: never less than the net (manual run E1 again: a packing list read
     // as printed, 13,976 kg gross against 14,400 net on one line, was signed into the file)
     const light = lines.findIndex((l) => l.grossKg > 0 && l.netKg > 0 && l.grossKg < l.netKg);
