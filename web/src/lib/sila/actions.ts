@@ -1745,12 +1745,13 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
     answerWith(st, s, doc.id);
   }
   // a document the declaration signed and not filed stands on, sent again: the sheet goes back to a draft, changed after signing
-  if (s.declaration.state === "approved" && s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker))
+  const wasSigned = s.declaration.state === "approved";
+  if (wasSigned && s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker))
     takeSignatureBack(st, s, b("Sila", "Sila"), msg("history.takeSignatureBack.2", { doc: { docType: type } }));
   // a document the prepared declaration is made from, sent again: the broker checks the sheet against it before approving
   if (s.declaration.state === "draft" && s.broker && a.org !== s.broker && doc.version > 1 && !doc.asker && usersOf(st, s, type).includes(s.broker) && st.orgs[s.broker])
     notify(st, "broker", s.broker, msg("notice.submitDocument.1", { doc: { docType: type }, file: { code: s.id } }),
-      msg("notice.submitDocument.2"), `/broker/declaration/?id=${s.id}`, { mail: "update" });
+      msg(wasSigned ? "notice.submitDocument.14" : "notice.submitDocument.2"), `/broker/declaration/?id=${s.id}`, { mail: "update" });
   // asked by the importer's bank: the importer's upload is its answer, and goes to that bank as it is sent
   if (it.askedBy && a.org === s.importer && st.orgs[it.askedBy]) {
     const space = bankSpace(st, s, it.askedBy);
@@ -3060,7 +3061,8 @@ export function answerOrder(st: State, a: Actor, shipId: string, accept: boolean
     : fragment(msg("act.answerOrder.1", { why: { code: `${why}` } }));
   addEvent(s, t, accept ? renderBi(msg("title.answerOrder.1", { sup: { text: sup } })) : renderBi(msg("history.answerOrder.2", { sup: { text: sup }, why: { code: `${why}` } })), nameOf(st, a));
   for (const o of [s.importer, s.broker].filter((x): x is string => !!x && !!st.orgs[x]))
-    notify(st, wsOf(st, o), o, title, body, fileHref(wsOf(st, o), s.id), { ...(accept ? { act: "order.accept" } : {}), mail: accept ? "update" : "declined" });
+    // (declined: only the importer names another supplier or closes the file; the broker waits for that)
+    notify(st, wsOf(st, o), o, title, !accept && o !== s.importer ? fragment(msg("act.answerOrder.2", { why: { code: `${why}` } })) : body, fileHref(wsOf(st, o), s.id), { ...(accept ? { act: "order.accept" } : {}), mail: accept ? "update" : "declined" });
   // declined: the forwarder and the agent already asked hold off until the importer names another supplier or cancels
   if (!accept) for (const o of [...new Set([s.forwarder, s.agent])].filter((x): x is string => !!x && !!st.orgs[x] && x !== a.org))
     notify(st, wsOf(st, o), o, title, msg("notice.answerOrder.1", { importer: { org: s.importer } }), fileHref(wsOf(st, o), s.id), { mail: "decision" });
@@ -4024,6 +4026,9 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
     (was.mode !== s.mode || was.post !== s.post) && b(`Arrives: ${POSTS[was.post]?.name.en ?? was.post} → ${postName(s.post).en}`, `Прибытие: ${POSTS[was.post] ? ruOf(POSTS[was.post].name) : was.post} → ${ruOf(postName(s.post))}`),
     way.en !== was.way.en && b(`${was.way.en} → ${way.en}`, `${was.way.ru ?? was.way.en} → ${way.ru ?? way.en}`),
     termsMoved && b(`Terms: ${termsWere.en} → ${s.incoterm}`, `Условия: ${ruOf(termsWere)} → ${s.incoterm}`),
+    // (the documents it adds and drops are what the others act on: as the history says them, without the heading again)
+    moved.added.length > 0 && renderBi(msg("notice.setCarriage.3", { labels: { list: moved.added.map((it) => ({ text: it.label, noun: true as const })), join: "bare" } })),
+    moved.dropped.length > 0 && renderBi(msg("title.applyRules.notNeeded", { label: { text: { en: listIn(moved.dropped.map((it) => lowerFirst(it.label.en)), "en", { and: false }), ru: listIn(moved.dropped.map((it) => lowerFirstRu(ruOf(it.label))), "ru", { and: false }) } } })),
   ].filter((x): x is Bi => !!x);
   addEvent(s, now(), renderBi(msg("history.setCarriage.how", { lines: { list: lines.map((x) => ({ text: x })), join: "semi" } })), nameOf(st, a));
   for (const p of new Set(partiesOf(s))) if (p !== a.org && !doneOnLink(st, s, p))

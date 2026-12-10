@@ -448,7 +448,7 @@ function Wizard() {
               <div>
                 <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whereTheGoodsArrive)}</h2>
                 {!union && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k, p]) => <option key={k} value={k}>{L(p.name)}</option>)}</Select></div>}
-                <p className="mt-2 text-[12px] text-faint">{say(WIZARD_UI.aFileIsAnImport)}</p>
+                {!union && <p className="mt-2 text-[12px] text-faint">{say(WIZARD_UI.aFileIsAnImport)}</p>}
                 <p className="mt-2 text-[12px] text-faint">{say(openingWords.bookingDates(transportDoc(mode, f.bill, { bulk, multimodal }), buyerCarries(incoterm), supplierBi, !!f.forwarder))}</p>
               </div>
               {buyerCarries(incoterm) && <div className="max-w-sm">
@@ -626,7 +626,7 @@ function Wizard() {
                     <ul className="divide-y divide-line">
                       {items.map((i) => (
                         <li key={i.key} className="flex items-center justify-between gap-3 px-5 py-2.5 text-[12.5px]">
-                          <span className="min-w-0"><span className="block truncate font-medium">{L(i.label)}</span><span className="block truncate text-[12px] text-muted">{i.type === "MANDATE" && covering ? <>{say(WIZARD_UI.coveredByYourAppointmentOf)} {L(st.orgs[covering].short)}</> : <>{dueWords(i) && <>{L(dueWords(i)!)} · </>}{unnamedAgent(i) ? L(unnamedAgent(i)!) : f.forwarder && i.owner === draft.forwarder ? (fwdName || say(WIZARD_UI.yourForwarder)) : i.owner === me.org.id ? say(WIZARD_UI.you) : i.owner.startsWith("__other_") ? say(ow.owner(otherName(+i.owner.slice(8)))) : !st.orgs[i.owner] ? (supplierName || say(WIZARD_UI.yourSupplierShort)) : <OrgLine org={st.orgs[i.owner]} />}</>}</span>
+                          <span className="min-w-0"><span className="block truncate font-medium">{L(i.label)}</span><span className="block truncate text-[12px] text-muted">{i.type === "MANDATE" && covering ? <>{say(WIZARD_UI.coveredByYourAppointmentOf)} {L(st.orgs[covering].short)}</> : <>{dueWords(i) && !(union && i.due === "before_declaration") && <>{L(dueWords(i)!)} · </>}{unnamedAgent(i) ? L(unnamedAgent(i)!) : f.forwarder && i.owner === draft.forwarder ? (fwdName || say(WIZARD_UI.yourForwarder)) : i.owner === me.org.id ? say(WIZARD_UI.you) : i.owner.startsWith("__other_") ? say(ow.owner(otherName(+i.owner.slice(8)))) : !st.orgs[i.owner] ? (supplierName || say(WIZARD_UI.yourSupplierShort)) : <OrgLine org={st.orgs[i.owner]} />}</>}</span>
                             {/* (the commercial invoice decides it, ТК ЕАЭС ст. 108: not for food, whose batches and expiry it gives) */}
                             {i.type === "PL" && !packingKept(pst, pv) && <span className="block text-[12px] text-muted">{L(packingAskedWords(draft))}</span>}</span>
                           {i.type === "MANDATE" && (signs || byEmail) && <span className="shrink-0 text-[12px] text-muted">{say(WIZARD_UI.signedAsTheFileOpens)}</span>}

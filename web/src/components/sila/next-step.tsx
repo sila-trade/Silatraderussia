@@ -127,9 +127,12 @@ export function NextStep({ s, me, here, onSubmit, onRemind, onMessage, onOpen, o
           {plan.body.trim() && <p className="mt-1 text-[13.5px] leading-relaxed text-muted"><WithRefs text={tidy(plan.body)} numbered /></p>}
           {/* what else the party waits on, that it asked others for (the owner, 3 November: the exact current status) */}
           {plan.also?.length ? (
-            <ul aria-label={say(T_NEXT_STEP_UI.alsoWaiting)} className="mt-2 space-y-1 text-[13px] leading-snug text-muted">
+            <div className="mt-2.5">
+            <p className="text-[12px] font-medium text-faint">{say(T_NEXT_STEP_UI.alsoWaiting)}:</p>
+            <ul aria-label={say(T_NEXT_STEP_UI.alsoWaiting)} className="mt-1 space-y-1 text-[13px] leading-snug text-muted">
               {plan.also.map((x) => { const I = plan.settle?.includes(x) ? Wrench : Hourglass; return <li key={x} className="flex items-start gap-1.5"><I className="mt-px size-3.5 shrink-0 text-faint" aria-hidden />{x}</li>; })}
             </ul>
+            </div>
           ) : null}
           {plan.auto && canSetDistribution(me.st, me.actor, s) && <AutoSend s={s} me={me} />}
         </div>

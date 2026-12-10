@@ -174,7 +174,7 @@ export function brokerLineWords(st: Pick<State, "orgs">, s: Shipment, asked: boo
     return awaited.member ? fragment(msg("fileWords.brokerLineWords.2", { awaited: { text: awaited.short } })) : fragment(msg("fileWords.brokerLineWords.3", { awaited: { text: awaited.short } }));
   }
   // the clearance left to another party, which names the broker
-  if (clearanceOf(s) && !clearanceNaming(s)) return b(`${byName.en} names it`, `Таможенного представителя указывает компания ${ruOf(byName)}`);
+  if (clearanceOf(s) && !clearanceNaming(s)) return b(`${byName.en} names it`, `Указывает компания ${ruOf(byName)}`);
   // (the broker whose appointment ended: the file was in its hands, "not chosen yet" read as if none ever was; by-hand
   // review of 30 November)
   const left = brokerLeft(s);

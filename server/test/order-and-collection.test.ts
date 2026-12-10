@@ -99,6 +99,8 @@ describe("the supplier's answer to the order", () => {
     expect(st.requests.filter((r) => r.shipment === id && r.to === "ningbo").every((r) => r.state === "done")).toBe(true);
     expect(submitBlockers(st, file(id), supplier, item(id, "INV")!).map((b) => b.code)).toContain("order_declined");
     expect(st.notices.some((n) => n.org === "gorizont" && /declined the order/.test(n.title.en) && /Name another supplier/.test(n.body.en))).toBe(true);
+    // (the broker can't name a supplier or close the file: it is told to wait for its client)
+    expect(st.notices.some((n) => n.org === "tpartner" && /declined the order/.test(n.title.en) && /Wait for the client/.test(n.body.en) && !/Name another/.test(n.body.en))).toBe(true);
     // another supplier on the file starts over: its own answer to come
     const other = Object.values(st.orgs).find((o) => o.kind === "trading" && o.profile === "exporter" && o.id !== "ningbo" && !o.removed)!.id;
     COMMANDS.correctDetails(st, imp, id, { exporter: other });

@@ -20,7 +20,7 @@ export const PARTY_UI = {
     closed: b("This link no longer works", "Эта ссылка больше не работает"),
     closedSub: b("You are no longer on this shipment, or its exchange space has closed.", "Вы больше не участвуете в этой поставке, или обмен документами по ней завершен."),
     invalid: b("This link is not valid", "Эта ссылка недействительна"),
-    invalidSub: b("It may have expired or already been used.", "Возможно, срок ее действия истек или она уже использована."),
+    invalidSub: b("It may have expired, already been used, or the importer may have deleted the file.", "Возможно, срок ее действия истек, она уже использована или импортер удалил досье."),
     spaceClosed: b("This space is closed", "Обмен документами по поставке завершен"),
   },
   // working from an account instead of a link

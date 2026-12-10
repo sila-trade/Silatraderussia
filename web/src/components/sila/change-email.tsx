@@ -150,7 +150,8 @@ export function EmailLine({ org, me, s, className }: { org: Org; me: Me; s?: Shi
     <span className={cx("flex min-w-0 flex-wrap items-baseline gap-x-2 text-[12px] text-muted", className)}>
       <span className="ltr break-all">{org.email}</span>
       {may && saved !== "changed" && <button type="button" onClick={() => setV(org.email)} className="font-medium text-accent-text hover:underline">{say(A_CHANGE_EMAIL_UI.changeEMail)}</button>}
-      {may && !saved && linked && <button type="button" title={say(A_CHANGE_EMAIL_UI.newLinkCloses)} onClick={async () => { await reissueLink(me.actor, org.id); setSaved("relinked"); }} className="font-medium text-accent-text hover:underline">{say(A_CHANGE_EMAIL_UI.sendANewLink)}</button>}
+      {may && !saved && linked && <button type="button" onClick={async () => { await reissueLink(me.actor, org.id); setSaved("relinked"); }} className="font-medium text-accent-text hover:underline">{say(A_CHANGE_EMAIL_UI.sendANewLink)}</button>}
+      {may && !saved && linked && <span>{say(A_CHANGE_EMAIL_UI.newLinkCloses)}</span>}
       {saved === "relinked" && <span role="status">{say(A_CHANGE_EMAIL_UI.newLinkSent)}</span>}
       {saved === "changed" && resent && <span>{L(resent)}</span>}
       {saved === "changed" && again && <button type="button" onClick={async () => { await again.go(); setSaved("sent"); }} className="font-medium text-accent-text hover:underline">{again.label}</button>}
