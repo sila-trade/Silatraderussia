@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { COMMANDS } from "@core/actions";
 import { resetEnv } from "@core/env";
 import { dutySaid, sheetDuty, sheetRows, sheetVat } from "@core/filing";
+import { industryCoverWords } from "@core/guide-words";
 import { canRecordIndustry, industryLines } from "@core/policy";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -70,5 +71,9 @@ describe("the industrial exemption", () => {
     expect(() => COMMANDS.recordIndustry(st, imp, FILE, "B9-2026-55102")).toThrow(expect.objectContaining({ code: "not_now" }));
     // the certificate itself is the importer's to read: the broker reads the shipment's exemption, not the certificate
     expect(viewFor(st, "deklarant").shipments.find((s) => s.id === FILE)?.dutyExempt?.ref).toBe("B9-2026-55101");
+  });
+  it("says how many of the goods lines the conclusion covers, out of how many", () => {
+    expect(industryCoverWords(1, 3).en).toBe("Your Minpromtorg certificate covers 1 of 3 lines.");
+    expect(industryCoverWords(1, 1).ru).toBe("Ваше заключение Минпромторга распространяется на 1 из 1 позиции.");
   });
 });

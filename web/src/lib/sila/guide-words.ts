@@ -40,7 +40,7 @@ export function dutyExemptWords(s: Shipment): Bi | undefined {
   const n = DUTY_BASIS[ex.basis].name;
   return renderBi(msg("guide.dutyExemptWords.1", { n: { text: n, noun: true }, ref: { code: `${ex.ref}` } }));
 }
-export const industryCoverWords = (n: number): Bi => renderBi(msg("guide.industryCoverWords.1", { n: { code: `${n}` } }));
+export const industryCoverWords = (n: number, total: number): Bi => renderBi(msg("guide.industryCoverWords.1", { n: { code: `${n}` }, total: counted("tariffLine", total, "of") }));
 
 /** A step's documents, folded: how many, all in; or what happens, with how many. */
 export const stepDocsWords = (n: number) => ({

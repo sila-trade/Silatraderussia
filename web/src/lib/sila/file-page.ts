@@ -459,7 +459,7 @@ function stepStatus(st: State, s: Shipment, org: string, a: Actor, x: Step, now:
     : declStage(s) === "approved" || isDeclared(s) ? undefined
     : x.state === "now" && isBroker && held.length ? brokerWaitsWords(st, s) : undefined;
   const ind = s.dutyExempt && (org === s.importer || isBroker) ? dutyExemptWords(s)
-    : canRecordIndustry(st, s, a) ? industryCoverWords(s.lines.filter((l) => industryLines(st, s).includes(l.hs)).length) : undefined;
+    : canRecordIndustry(st, s, a) ? industryCoverWords(s.lines.filter((l) => industryLines(st, s).includes(l.hs)).length, s.lines.length) : undefined;
   return base && ind ? fragment(msg("filePage.stepStatus.1", { base: { text: base }, ind: { text: ind } })) : base ?? ind;
 }
 
