@@ -258,6 +258,8 @@ export const BROKER_CLIENTS_UI = {
   contract: b("Your contract as customs representative", "Договор таможенного представителя"),
   contractNo: b("Contract number", "Номер договора"),
   contractOn: b("Contract date", "Дата договора"),
+  needContractNo: b("the contract number", "номер договора"),
+  needContractOn: b("the contract date", "дата договора"),
   record: b("Record", "Записать"),
   change: b("Change", "Изменить"),
   notRecorded: b("Not recorded: box 54 of the declaration names it", "Не указан: его номер и дату называет графа 54 декларации"),

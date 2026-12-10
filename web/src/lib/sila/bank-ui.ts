@@ -80,6 +80,11 @@ export const BANK_ACTS_UI = {
   tenor: b("Tenor", "Срок"),
   tenorDays: b("Tenor, days", "Срок, дней"),
   text: b(", ", ", "),
+  // what the "Review and sign" button waits for, named in "Still needed: …" (bits.tsx StillNeeded)
+  needDecision: b("the bank's decision", "решение банка"),
+  needDiscrepancies: b("the discrepancies", "расхождения"),
+  needDisposal: b("what to do with the documents", "как распорядиться документами"),
+  needMaturity: b("the maturity date of the draft", "дата платежа по тратте"),
   theDiscrepancies: b("The discrepancies", "Расхождения"),
   theDocuments: b("The documents", "Документы"),
   theGoodsAreConsignedTo: b("The goods are consigned to you. The transport document names you as consignee, so the carrier delivers them only on your release. By handling the collection, you agree to that. If you decline, they stay consigned to you without your agreement.", "Товары отгружены в ваш адрес: в транспортном документе вы указаны грузополучателем, поэтому перевозчик выдаст их только с вашего разрешения. Принимая инкассо, вы с этим соглашаетесь. Если вы откажетесь, товары все равно останутся адресованными вам, но без вашего согласия."),

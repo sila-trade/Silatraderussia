@@ -8,7 +8,7 @@ import { exemptionFrom, exemptLines } from "@/lib/sila/policy";
 import { recordDutyExempt } from "@/lib/sila/store";
 import { DUTY_BASES, type DutyBasis, type Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
-import { btn, cx, field, label, Modal, Select } from "../ui";
+import { btn, cx, DayInput, field, label, Modal, Select } from "../ui";
 import { useSay } from "./bits";
 import { bodyDecidesWords, certCoversWords } from "@/lib/sila/watch-words";
 import { A_INDUSTRY_UI } from "@/lib/sila/account-ui";
@@ -57,7 +57,7 @@ export function RecordIndustry({ s, me, open, onClose, basis: fixed }: { s: Ship
             : say(bodyDecidesWords(x.body))} <span className="text-faint">{L(x.law)}</span></p>}
         {k && <div className="grid gap-3 sm:grid-cols-2">
           <div><label className={label} htmlFor="ie-ref">{L(x!.ref)}</label><input id="ie-ref" value={ref} maxLength={80} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
-          <div><label className={label} htmlFor="ie-on">{returned ? say(A_INDUSTRY_UI.exportedOn) : say(A_INDUSTRY_UI.issuedOn)}</label><input id="ie-on" type="date" value={on} min={from} max={today} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr")} /></div>
+          <div><label className={label} htmlFor="ie-on">{returned ? say(A_INDUSTRY_UI.exportedOn) : say(A_INDUSTRY_UI.issuedOn)}</label><DayInput id="ie-on" value={on} min={from} max={today} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr")} /></div>
           {k === "repaired" && <div><label className={label} htmlFor="ie-added">{say(A_INDUSTRY_UI.valueTheRepairAddedIn)}</label><input id="ie-added" type="number" min={0} step="any" value={added} onChange={(e) => setAdded(e.target.value)} className={cx(field, "ltr")} /></div>}
         </div>}
         {k && k !== "industry" && lines.length > 1 && <fieldset><legend className={label}>{say(A_INDUSTRY_UI.theLinesItCovers)}</legend>

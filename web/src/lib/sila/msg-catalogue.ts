@@ -22,6 +22,7 @@ export const MESSAGES = {
   "shell.loading": { en: "Loading…", ru: "Загрузка…" },
   "shell.notDone": { en: "Not done:", ru: "Не выполнено:" },
   "shell.close": { en: "Close", ru: "Закрыть" },
+  "shell.dayFormat": { en: "DD.MM.YYYY", ru: "ДД.ММ.ГГГГ" },
   "shell.notifications": { en: "Notifications", ru: "Уведомления" },
   "shell.newCount": { en: "{n} new", ru: "новых: {n}", p: { n: "code" } },
   "shell.nothingNew": { en: "Nothing new", ru: "Нового нет" },
@@ -429,6 +430,10 @@ export const MESSAGES = {
   },
   // the new-file form: the approximate value, where given, is a sum above zero (QA LB-17)
   "wizard.valueAboveZero": { en: "Enter the approximate value in figures, above zero, or leave it empty", ru: "Укажите приблизительную стоимость цифрами, больше нуля, или оставьте поле пустым" },
+  // the new-file form: while Sila's fee for opening is on, the value is what it is worked from (payments.ts openingFee)
+  "wizard.valueNeeded": { en: "Enter the approximate value: Sila's fee for opening the file is worked out from it", ru: "Укажите приблизительную стоимость: от нее считается плата Sila за открытие досье" },
+  // the new-file form on a phone: where in the steps it stands, in place of the five names that do not fit
+  "wizard.stepOf": { en: "Step {n} of {total} · {name}", ru: "Шаг {n} из {total} · {name}", p: { n: "code", total: "code", name: "text" } },
   // the new-file form: who adds the sailing dates, from the booking
   "wizard.bookingDates": {
     en: "Dates and where the goods leave from come with the booking: {who, select, forwarder {your forwarder adds them} you {you add them} other {{sup} or its forwarder adds them}} to the file, and the {doc} confirms them.", ru: "Даты и место отправки товаров поступают вместе с букингом: {who, select, forwarder {их вносит в досье ваш экспедитор} you {их вносите в досье вы} other {их вносит в досье поставщик {sup} или его экспедитор}}, а документ «{doc}» их подтверждает.",

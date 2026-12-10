@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { useT } from "@/components/i18n-provider";
 import { useSay } from "@/components/sila/bits";
-import { btn, Card, CardHeader, cx, field, label, Modal, Select } from "@/components/ui";
+import { btn, Card, CardHeader, cx, DayInput, field, label, Modal, Select } from "@/components/ui";
 import { fmtDate, homeDay } from "@/lib/format";
 import { upperFirst, listIn } from "@/lib/i18n";
 import { COUNTRY } from "@/lib/sila/catalog";
@@ -119,7 +119,7 @@ export function BanForm({ st, open, onClose, text, change }: { st: State; open: 
         <div><label htmlFor="ban-body" className={label}>{say(L_CIRCULARS_UI.issuedBy)}</label>
           <Select id="ban-body" value={f.body} onChange={(e) => setF({ ...f, body: e.target.value })} className={field}>{bodies.map((o) => <option key={o.id} value={o.id}>{L(o.name)}</option>)}</Select></div>
         {input("ban-ref", say(L_CIRCULARS_UI.circularNumber), "ref")}
-        <div><label htmlFor="ban-issued" className={label}>{say(L_CIRCULARS_UI.dated)}</label><input id="ban-issued" type="date" value={f.issued} onChange={(e) => setF({ ...f, issued: e.target.value })} className={cx(field, "ltr")} /></div>
+        <div><label htmlFor="ban-issued" className={label}>{say(L_CIRCULARS_UI.dated)}</label><DayInput id="ban-issued" value={f.issued} onChange={(e) => setF({ ...f, issued: e.target.value })} className={cx(field, "ltr")} /></div>
         {input("ban-url", say(L_CIRCULARS_UI.whereItIsPublished), "url", true)}
         <fieldset className="sm:col-span-2">
           <legend className={label}>{say(L_CIRCULARS_UI.whatItOrders)}</legend>
@@ -174,7 +174,7 @@ export function LiftForm({ st, body, lifts, reading, change, onClose }: { st: St
       footer={<><button onClick={onClose} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!ok} onClick={save} className={btn.primary}>{say(L_CIRCULARS_UI.recordTheLift)}</button></>}>
       <div className="grid gap-3 sm:grid-cols-2">
         <div><label htmlFor="lift-ref" className={label}>{say(L_CIRCULARS_UI.circularNumber)}</label><input id="lift-ref" value={f.ref} onChange={(e) => setF({ ...f, ref: e.target.value })} className={field} /></div>
-        <div><label htmlFor="lift-issued" className={label}>{say(L_CIRCULARS_UI.dated)}</label><input id="lift-issued" type="date" value={f.issued} onChange={(e) => setF({ ...f, issued: e.target.value })} className={cx(field, "ltr")} /></div>
+        <div><label htmlFor="lift-issued" className={label}>{say(L_CIRCULARS_UI.dated)}</label><DayInput id="lift-issued" value={f.issued} onChange={(e) => setF({ ...f, issued: e.target.value })} className={cx(field, "ltr")} /></div>
         <div className="sm:col-span-2"><label htmlFor="lift-url" className={label}>{say(L_CIRCULARS_UI.whereItIsPublished)}</label><input id="lift-url" value={f.url} onChange={(e) => setF({ ...f, url: e.target.value })} className={cx(field, "ltr")} /></div>
       </div>
       <fieldset className="mt-3">

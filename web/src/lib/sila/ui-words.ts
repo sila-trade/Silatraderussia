@@ -15,6 +15,7 @@ export const UI = {
   withdraw: b("Withdraw", "Отозвать"),
   declineIt: b("Decline it", "Отклонить"),
   yourName: b("Your name", "Ваше имя"),
+  needYourName: b("your name", "ваше имя"),
   company: b("Company", "Компания"),
   email: b("E-mail", "Эл. почта"),
   itsEmail: b("Its e-mail", "Адрес электронной почты"),

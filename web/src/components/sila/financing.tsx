@@ -2,7 +2,7 @@
 import { HOME } from "@/lib/sila/home";
 import { useState } from "react";
 import { useT } from "../i18n-provider";
-import { btn, Card, CardHeader, cx, field, label } from "../ui";
+import { btn, Card, CardHeader, cx, DayInput, field, label } from "../ui";
 import { useSay } from "./bits";
 import { financingWords } from "@/lib/sila/acts-words";
 import { anotherBankFor, canAnswerFinancing, canAskFinancing } from "@/lib/sila/policy";
@@ -76,7 +76,7 @@ export function FinancingCard({ s, me, className, card }: { s: Shipment; me: Me;
             </div>}
             {deciding === "grant" && (isBank || hasLetter) && <div className="flex flex-wrap items-end gap-3">
               <div className="w-48"><label htmlFor="fin-ref" className={label}>{say(FINANCING_UI.bankSReference)}</label><input id="fin-ref" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={80} className={field} /></div>
-              <div className="w-44"><label htmlFor="fin-due" className={label}>{say(FINANCING_UI.repaidByOptional)}</label><input id="fin-due" type="date" value={due} onChange={(e) => setDue(e.target.value)} className={field} /></div>
+              <div className="w-44"><label htmlFor="fin-due" className={label}>{say(FINANCING_UI.repaidByOptional)}</label><DayInput id="fin-due" value={due} onChange={(e) => setDue(e.target.value)} className={field} /></div>
               <button disabled={!ref.trim()} onClick={() => { answerFinancing(me.actor, s.id, true, ref, due || undefined); setDeciding(""); }} className={btn.primary}>{say(FINANCING_UI.recordIt)}</button>
             </div>}
             {deciding === "decline" && <div className="flex flex-wrap items-end gap-3">

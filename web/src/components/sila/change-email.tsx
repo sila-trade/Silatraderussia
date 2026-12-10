@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useT } from "../i18n-provider";
-import { btn, cx, field } from "../ui";
+import { btn, cx, DayInput, field } from "../ui";
 import { useSay } from "./bits";
 import type { Me } from "@/lib/sila/me";
 import { canChangeEmail, openLinksTo, canKeepPapers, canSetContact, canSetCustomsCode, invitesBroker, onImporterSide, remindable } from "@/lib/sila/policy";
@@ -113,7 +113,7 @@ export function IndustryLine({ me }: { me: Me }) {
     <span className="grid gap-2">
       <span className="grid gap-2 sm:grid-cols-2">
         <input id="ind-ref" value={v.ref} onChange={(e) => setV({ ...v, ref: e.target.value })} maxLength={80} placeholder={say(A_CHANGE_EMAIL_UI.certificateNumber)} aria-label={say(A_CHANGE_EMAIL_UI.certificateNumber)} className={cx(field, "ltr py-1.5 text-[13px]")} />
-        <input id="ind-on" type="date" value={v.on} max={today} onChange={(e) => setV({ ...v, on: e.target.value })} aria-label={say(A_CHANGE_EMAIL_UI.issuedOn)} className={cx(field, "ltr py-1.5 text-[13px]")} />
+        <DayInput id="ind-on" value={v.on} max={today} onChange={(e) => setV({ ...v, on: e.target.value })} aria-label={say(A_CHANGE_EMAIL_UI.issuedOn)} className={cx(field, "ltr py-1.5 text-[13px]")} />
       </span>
       <textarea id="ind-codes" value={v.codes} onChange={(e) => setV({ ...v, codes: e.target.value })} rows={2} placeholder={say(A_CHANGE_EMAIL_UI.theTariffCodesOrHeadings)} aria-label={say(A_CHANGE_EMAIL_UI.tariffCodes)} className={cx(field, "ltr py-1.5 text-[13px]")} />
       <span className="flex flex-wrap gap-2">

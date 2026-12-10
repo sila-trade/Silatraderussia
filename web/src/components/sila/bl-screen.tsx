@@ -24,7 +24,7 @@ import { AgentPicker, onDay, partyOk } from "@/components/sila/sailing";
 import type { NewParty } from "@/lib/sila/actions";
 import { useSay, useTx } from "@/components/sila/bits";
 import { blIssueWords, blStartWords } from "@/lib/sila/bl-words";
-import { btn, Card, cx, Empty, field, label } from "@/components/ui";
+import { btn, Card, cx, DayInput, Empty, field, label } from "@/components/ui";
 import { fmtDate, homeDay } from "@/lib/format";
 import { agentToName, paymentOf, billRow } from "@/lib/sila/catalog";
 import { blComplete } from "@/lib/sila/engine";
@@ -206,7 +206,7 @@ function Editor({ s, st, org, person }: { s: Shipment; st: State; org: string; p
             {kind === "ebl" && <RulebookNote org={st.orgs[org]} className="pt-1 text-[12.5px] text-muted" />}
             {/* the day the goods actually went on board: the draft's day was planned (UCP 600 Art. 20(a)(ii)) */}
             {!amending && <div className="pt-2"><label className={label} htmlFor="bl-onboard-at">{say(T_BL_SCREEN_UI.shippedOnBoard)}</label>
-              <input id="bl-onboard-at" type="date" value={boardDay} onChange={(e) => setBoardDay(e.target.value)} className={field} /></div>}
+              <DayInput id="bl-onboard-at" value={boardDay} onChange={(e) => setBoardDay(e.target.value)} className={field} /></div>}
             <button disabled={(kind === "ebl" && !!eblBlocked) || !partyOk(agent) || !onBoardYet({ onBoard: boarded })} onClick={() => setSign(true)} className={cx(btn.primary, "mt-2 w-full")}>{say(T_BL_SCREEN_UI.signAndIssue)}</button>
             {!onBoardYet({ onBoard: boarded }) && <p className="text-[12.5px] text-muted">{say(bw.onBoard(boarded!))}</p>}
           </div>

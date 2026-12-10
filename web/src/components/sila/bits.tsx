@@ -17,11 +17,12 @@ import { useSila } from "@/lib/sila/store";
 import { useMe } from "@/lib/sila/me";
 import { dateFormat, fmtDate, homeAt, homeDay, relDays } from "@/lib/format";
 import { useT } from "../i18n-provider";
-import { Badge, cx, Flag } from "../ui";
+import { Badge, cx, DayInput, Flag } from "../ui";
 import { HOME } from "@/lib/sila/home";
 import { roleOn } from "@/lib/sila/parties-card";
 import { journeySteps } from "@/lib/sila/journey";
 import { BITS_UI } from "@/lib/sila/shell-ui";
+import { stillNeededWords } from "@/lib/sila/org-words";
 import { amendmentAsked, rowChecked, rowStage, sentBack, sentBackBy, toSend } from "@/lib/sila/rows";
 
 // A clock that ticks once a minute, so renders stay pure (React compiler) and "overdue" stays current.
@@ -82,6 +83,13 @@ export function useSay() {
   return useCallback((w: Bi | undefined) => (w ? tx(w.en, w.ru) : ""), [tx]);
 }
 
+/** What a button still waits for, said beside it as the register page does, never a button that does nothing: one line, "Still needed: …". */
+export function StillNeeded({ items, className }: { items: (string | false | undefined)[]; className?: string }) {
+  const say = useSay();
+  const left = items.filter((x): x is string => !!x);
+  return left.length ? <p role="status" className={cx("text-[12.5px] text-warn", className)}>{say(stillNeededWords(left))}</p> : null;
+}
+
 /**
  * The day an officer gives for an answer, with what it asks for: the asker's to set (no rule sets one for it), so it is
  * optional, and without one the request has no due date. `value` is a day (YYYY-MM-DD); `byOf` turns it into the time.
@@ -91,7 +99,7 @@ export function AnswerBy({ value, onChange, id }: { value: string; onChange: (v:
   return (
     <label htmlFor={id} className="inline-flex items-center gap-2 text-[12.5px] text-muted">
       {say(BITS_UI.answerByIfYouSet)}
-      <input id={id} type="date" min={homeDay(nowCache)} value={value} onChange={(e) => onChange(e.target.value)} className="ltr rounded-md border border-line-strong bg-surface-solid px-2 py-1 text-[12.5px] text-fg outline-none focus:border-sea-400" />
+      <DayInput id={id} min={homeDay(nowCache)} value={value} onChange={(e) => onChange(e.target.value)} className="ltr rounded-md border border-line-strong bg-surface-solid px-2 py-1 text-[12.5px] text-fg outline-none focus:border-sea-400" />
     </label>
   );
 }

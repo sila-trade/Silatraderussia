@@ -47,6 +47,11 @@ export const VERIFY_UI = {
   ibanOrAccountNumber: b("IBAN or account number", "IBAN или номер счета"),
   issuedOn: b("Issued on", "Дата выдачи"),
   letterFromYourBank: b("Letter from your bank", "Письмо вашего банка"),
+  // what "Review and sign" waits for, named in "Still needed: …" (bits.tsx StillNeeded)
+  needExtract: b("the registry extract", "выписка из реестра"),
+  needRegistrationNumber: b("the registration number", "регистрационный номер"),
+  needRegistry: b("the registry that keeps it", "реестр, в котором зарегистрирована компания"),
+  needSignatory: b("the name of who signs, as on the extract", "наименование подписанта, как в выписке"),
   nameAsOnTheExtract: b("Name, as on the extract", "Наименование, как в выписке"),
   registrationNumber: b("Registration number", "Регистрационный номер"),
   registry: b("Registry", "Реестр"),

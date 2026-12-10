@@ -7,7 +7,7 @@ import type { Me } from "@/lib/sila/me";
 import { recordAfterFiling, recordFilingUndone } from "@/lib/sila/store";
 import type { Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
-import { btn, cx, field, label, More } from "../ui";
+import { btn, cx, DayInput, field, label, More } from "../ui";
 import { useTx } from "./bits";
 import { DOC } from "@/lib/sila/catalog";
 import { AFTER_FILING_UI, FILING_UNDONE_UI } from "@/lib/sila/broker-ui";
@@ -69,7 +69,7 @@ function RecordForm({ s, me }: { s: Shipment; me: Me }) {
         </fieldset>
         {result === "differs" && <div><label htmlFor="exam-note" className={label}>{say(AFTER_FILING_UI.whatDiffered)}</label><input id="exam-note" value={note} onChange={(e) => setNote(e.target.value)} className={cx(field, "py-2")} /></div>}
       </> : <div><label htmlFor="rel-ref" className={label}>{kind === "release" ? say(AFTER_FILING_UI.releaseReferenceInTheCustoms) : say(AFTER_FILING_UI.referenceInTheCustomsSystem)}</label><input id="rel-ref" value={ref} onChange={(e) => setRef(e.target.value)} autoComplete="off" spellCheck={false} className={cx(field, "ltr py-2 font-mono")} /></div>}
-      <div><label htmlFor="after-on" className={label}>{say(AFTER_FILING_UI.on)}</label><input id="after-on" type="date" value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
+      <div><label htmlFor="after-on" className={label}>{say(AFTER_FILING_UI.on)}</label><DayInput id="after-on" value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
       <button disabled={!ready} onClick={go} className={cx(btn.primary, "w-full sm:w-auto")}>{say(AFTER_FILING_UI.recordIt)}</button>
     </div>
   );
@@ -99,7 +99,7 @@ export function FilingUndone({ s, me }: { s: Shipment; me: Me }) {
           ))}
         </fieldset>
         <div><label htmlFor="undone-ref" className={label}>{say(FILING_UNDONE_UI.decisionNumber)}</label><input id="undone-ref" value={ref} onChange={(e) => setRef(e.target.value)} autoComplete="off" spellCheck={false} className={cx(field, "ltr py-2 font-mono")} /></div>
-        <div><label htmlFor="undone-on" className={label}>{say(AFTER_FILING_UI.on)}</label><input id="undone-on" type="date" value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
+        <div><label htmlFor="undone-on" className={label}>{say(AFTER_FILING_UI.on)}</label><DayInput id="undone-on" value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
         <button disabled={!ready} onClick={() => recordFilingUndone(me.actor, s.id, how, { ref: ref.trim(), on })} className={cx(btn.primary, "w-full sm:w-auto")}>{say(AFTER_FILING_UI.recordIt)}</button>
       </div>
     </More>

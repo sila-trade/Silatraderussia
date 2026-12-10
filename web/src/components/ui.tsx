@@ -1,7 +1,7 @@
 "use client";
 import { said } from "@/lib/sila/msg";
 import Link from "next/link";
-import { Children, createElement, Fragment, isValidElement, type ReactNode, type SelectHTMLAttributes, useEffect, useId, useRef, useState } from "react";
+import { Children, createElement, Fragment, isValidElement, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   Archive, BarChart3, Building2, CalendarClock, FilePlus2, Files, House, Inbox, LayoutDashboard, type LucideIcon,
@@ -111,7 +111,7 @@ export function Stat({ label, value, hint, tone, href }: { label: React.ReactNod
     : <Card className="p-4 sm:p-5">{body}</Card>;
 }
 
-const base = "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13.5px] font-medium transition disabled:cursor-not-allowed disabled:opacity-45";
+const base = "inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-[13.5px] font-medium transition max-sm:min-h-11 disabled:cursor-not-allowed disabled:opacity-45";
 export const btn = {
   primary: cx(base, "bg-accent text-accent-fg shadow-[0_1px_2px_rgb(6_18_42/0.2)] hover:bg-accent-hover"),
   secondary: cx(base, "border border-line-strong bg-surface-solid text-fg hover:bg-ice-50"),
@@ -129,6 +129,39 @@ export const btnLg = {
 
 export const field = "block w-full rounded-lg border border-line-strong bg-surface-solid px-3 py-2 text-[13.5px] max-sm:text-[16px] text-fg outline-none transition placeholder:text-faint focus:border-sea-400 focus:ring-4 focus:ring-sea-400/15";
 export const label = "mb-1.5 block text-[12px] font-medium text-muted";
+
+const dayShown = (iso: string) => (/^\d{4}-\d\d-\d\d$/.test(iso) ? `${iso.slice(8)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : "");
+/** "09.12.2026" (also with "/", "-" or a space between) as the day "2026-12-09"; none for anything that is not a real day. */
+const dayRead = (t: string) => {
+  const m = /^(\d{1,2})[.\s/-](\d{1,2})[.\s/-](\d{4})$/.exec(t.trim());
+  if (!m) return "";
+  const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`, d = new Date(`${iso}T00:00:00Z`);
+  return !isNaN(+d) && d.toISOString().slice(0, 10) === iso ? iso : "";
+};
+/**
+ * A day typed and shown as DD.MM.YYYY whatever the browser's language is (a native date input follows the browser's, so
+ * "12/09/2026" reads as December or September by the phone it is on). Stands where `<input type="date">` stood: `value`
+ * and what `onChange` is given are the day as "YYYY-MM-DD", "" while it is not a whole real day.
+ * shortcut: `min` and `max` are not enforced here (a native input never refused them either), the callers' rules decide.
+ */
+export function DayInput({ value, onChange, className, ...rest }: Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange" | "type"> & { value: string; onChange: (e: { target: { value: string } }) => void }) {
+  const { lang } = useT();
+  const [draft, setDraft] = useState<string | null>(null);
+  const day = (value ?? "").slice(0, 10);
+  // what is being typed stays as typed until it is a whole day, and gives way to a day set from outside (autofill)
+  const text = draft !== null && dayRead(draft) === day ? draft : dayShown(day);
+  const bad = draft !== null && draft.trim() !== "" && !dayRead(draft);
+  return (
+    <input {...rest} type="text" inputMode="numeric" autoComplete="off" maxLength={10} value={text} placeholder={said(lang, "shell.dayFormat")} aria-invalid={bad || undefined}
+      className={cx(className, bad && "border-bad!")}
+      onChange={(e) => {
+        const t = e.target.value, next = t.length > text.length && /^\d\d(\.\d\d)?$/.test(t) ? `${t}.` : t;
+        setDraft(next);
+        onChange({ target: { value: dayRead(next) } });
+      }}
+      onBlur={(e) => { if (draft !== null && dayRead(draft)) setDraft(null); rest.onBlur?.(e); }} />
+  );
+}
 
 /** A column's heading; `end` for a column of amounts or counts, set to the end as its figures are. */
 export function Th({ children, className, end }: { children?: React.ReactNode; className?: string; end?: boolean }) {
@@ -296,13 +329,14 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
     <Layer>
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
       <div className="absolute inset-0 bg-navy-950/55 backdrop-blur-sm" onClick={onClose} />
-      <div ref={panel} tabIndex={-1} role="dialog" aria-modal aria-labelledby={id} className={cx("rise relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-t-xl bg-surface-solid text-fg shadow-2xl outline-none sm:rounded-xl", wide === "page" ? "sm:max-w-4xl lg:max-w-6xl" : wide ? "sm:max-w-4xl" : "sm:max-w-lg")}>
+      <div ref={panel} tabIndex={-1} role="dialog" aria-modal aria-labelledby={id} className={cx("rise relative flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-t-xl bg-surface-solid text-fg shadow-2xl outline-none sm:rounded-xl", wide === "page" ? "sm:max-w-4xl lg:max-w-6xl" : wide ? "sm:max-w-4xl" : "sm:max-w-lg")}>
         <div className="flex items-center justify-between border-b border-line px-6 py-4">
           <h2 id={id} className="text-[15px] font-semibold">{title}</h2>
           <button onClick={onClose} className="-me-2 rounded-lg p-2 text-muted hover:bg-surface-2 hover:text-fg" aria-label={said(lang, "shell.close")}><X className="size-4" /></button>
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4">{footer}</div>}
+        {/* (on a phone the note beside the buttons stands on a line of its own, the buttons under it) */}
+        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-line px-6 py-4 max-sm:[&>p]:w-full max-sm:[&>span]:w-full">{footer}</div>}
       </div>
     </div>
     </Layer>

@@ -25,7 +25,7 @@ import type { ChecklistItem, Shipment } from "@/lib/sila/types";
 import { addsFor } from "@/lib/sila/procedure";
 import { useT } from "../i18n-provider";
 import { upperFirst, type Lang } from "@/lib/i18n";
-import { Badge, btn, Card, cx, field, label, Modal, Select } from "../ui";
+import { Badge, btn, Card, cx, DayInput, field, label, Modal, Select } from "../ui";
 import { correctable, ItemBadge, OrgLine, Progress, questionTag, rel, onlyArrivalDate, submitOpen, submitRefusal, useNow, useSay } from "./bits";
 import { AgencyNote } from "./agency";
 import { agenciesOn } from "@/lib/sila/env";
@@ -543,7 +543,7 @@ function Exempt({ s, me, it }: { s: Shipment; me: Me; it: ChecklistItem }) {
       <label className="text-[12.5px] font-medium">{say(ew.ref)}
         <input value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr mt-1 w-48 py-1.5")} /></label>
       <label className="text-[12.5px] font-medium">{say(CHECKLIST_UI.decidedOn)}
-        <input type="date" value={on} onChange={(e) => setOn(e.target.value)} className={cx(field, "mt-1 py-1.5")} /></label>
+        <DayInput value={on} onChange={(e) => setOn(e.target.value)} className={cx(field, "mt-1 py-1.5")} /></label>
       <button disabled={!ref.trim()} onClick={() => { recordExemption(me.actor, s.id, it.key, ref, on || undefined); setOpen(false); }} className={cx(btn.primary, "px-3 py-1.5")}>{say(CHECKLIST_UI.recordTheExemption)}</button>
       <button onClick={() => setOpen(false)} className={cx(btn.ghost, "px-3 py-1.5")}>{say(UI.cancel)}</button>
     </div>
@@ -649,6 +649,8 @@ function PurposeOf({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolea
         <option value="">{say(CHECKLIST_UI.ordinaryImport)}</option>
         {PURPOSES.map((p) => <option key={p} value={p}>{say(PURPOSE_NAME[p])}</option>)}
       </Select>
+      {/* a select shows one line: what is chosen, in full, under it on a phone */}
+      <span className="mt-1 block font-normal text-muted sm:hidden">{say(s.purpose ? PURPOSE_NAME[s.purpose] : CHECKLIST_UI.ordinaryImport)}</span>
     </label>
   );
 }

@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { btn, Card, CardHeader, cx, field, label, Modal, PageHeader, Select, Switch, Td, Th, useConfirm } from "@/components/ui";
+import { btn, Card, CardHeader, cx, DayInput, field, label, Modal, PageHeader, Select, Switch, Td, Th, useConfirm } from "@/components/ui";
 import { useSay } from "@/components/sila/bits";
 import { useT } from "@/components/i18n-provider";
 import { fmtDate, fmtMoney } from "@/lib/format";
@@ -54,7 +54,7 @@ export default function Finances() {
     <div key={k} className={k === "name" || k === "address" ? "sm:col-span-2" : undefined}>
       <label className={label} htmlFor={`fin-${k}`}>{say(SELLER_LABEL[k as keyof typeof SELLER_LABEL])}</label>
       <input id={`fin-${k}`} value={(f[k] as string) ?? ""} placeholder={hint} onChange={(e) => setDraft({ ...f, [k]: e.target.value })}
-        className={cx(field, draft && draftGaps.includes(k as never) && (f[k] as string)?.trim() && "border-bad")} />
+        className={cx(field, draft && draftGaps.includes(k as never) && (f[k] as string)?.trim() && "border-bad!")} />
     </div>
   );
   const save = () => { saveSeller(me.actor, { ...f, accountant: f.accountant?.trim() || undefined }); setDraft(null); setEdit(false); };
@@ -150,7 +150,7 @@ export default function Finances() {
         {inv && <div className="grid gap-3 sm:grid-cols-2">
           <p className="text-[13px] text-muted sm:col-span-2">{say(payer?.short)}, ИНН {payer?.ids.customsCode ?? "—"} · {rub(inv.rub)} · {day(inv.at)}</p>
           <div><label className={label} htmlFor="pay-order">{say(F.orderNo)}</label><input id="pay-order" value={pay.order} onChange={(e) => setPay({ ...pay, order: e.target.value })} className={field} /></div>
-          <div><label className={label} htmlFor="pay-day">{say(F.paidOn)}</label><input id="pay-day" type="date" value={pay.paidOn} onChange={(e) => setPay({ ...pay, paidOn: e.target.value })} className={field} /></div>
+          <div><label className={label} htmlFor="pay-day">{say(F.paidOn)}</label><DayInput id="pay-day" value={pay.paidOn} onChange={(e) => setPay({ ...pay, paidOn: e.target.value })} className={field} /></div>
           <div><label className={label} htmlFor="pay-rub">{say(F.statementAmount)}</label><input id="pay-rub" inputMode="decimal" value={pay.rub} onChange={(e) => setPay({ ...pay, rub: e.target.value })} className={field} /></div>
           <div><label className={label} htmlFor="pay-inn">{say(F.payerInn)}</label><input id="pay-inn" inputMode="numeric" value={pay.payerInn} onChange={(e) => setPay({ ...pay, payerInn: e.target.value })} className={field} /></div>
           {payRub > 0 && payRub !== inv.rub && <p className="text-[12.5px] text-warn sm:col-span-2">{m("finance.amountDiffers", { invoiced: { code: rub(inv.rub) }, sum: { code: rub(payRub) } })}</p>}
@@ -168,7 +168,7 @@ export default function Finances() {
             <p className="text-[12.5px] text-muted sm:col-span-3">{say(F.refundNote)}</p>
             <div><label className={label} htmlFor="ref-rub">{say(F.topUpAmount)}</label><input id="ref-rub" inputMode="decimal" value={refund.rub} onChange={(e) => setRefund({ ...refund, rub: e.target.value })} className={field} /></div>
             <div><label className={label} htmlFor="ref-order">{say(F.orderNo)}</label><input id="ref-order" value={refund.order} onChange={(e) => setRefund({ ...refund, order: e.target.value })} className={field} /></div>
-            <div><label className={label} htmlFor="ref-day">{say(F.paidOn)}</label><input id="ref-day" type="date" value={refund.paidOn} onChange={(e) => setRefund({ ...refund, paidOn: e.target.value })} className={field} /></div>
+            <div><label className={label} htmlFor="ref-day">{say(F.paidOn)}</label><DayInput id="ref-day" value={refund.paidOn} onChange={(e) => setRefund({ ...refund, paidOn: e.target.value })} className={field} /></div>
           </div>}
           <JournalTable rows={journalOf(st, journal)} />
         </>}

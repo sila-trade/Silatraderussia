@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, FilePlus2, Plane, Ship, TrainFront, Truck } from "lucide-react";
 import { useT } from "../i18n-provider";
-import { OrgLine, useSay, useTx } from "./bits";
+import { OrgLine, StillNeeded, useSay, useTx } from "./bits";
 import { autoSendWords, dealMeansWords, openingWords, wizardWords, orderGoesWords, otherSuppliersWords, SUPPLIERS_SHOWN } from "@/lib/sila/goods-words";
 import { GoodsPicker, useTariff } from "./tariff-codes";
 import { btn, Card, CardHeader, cx, field, label, PageHeader, Select } from "../ui";
@@ -20,7 +20,7 @@ import { clearDraft, draftKey, loadDraft, saveDraft } from "@/lib/drafts";
 import { pinKey } from "@/lib/live/keys";
 import { appointBroker, appointBrokerByEmail, createShipment, inviteOrg, signedAct } from "@/lib/sila/store";
 import { SignDrawer } from "../sign-drawer";
-import { emptyForm, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
+import { emptyForm, isEmail, type Other, SEVERAL, STEP_NAME, transportDoc, type WizardForm as Form, wizardModel } from "@/lib/sila/wizard-page";
 import type { Mode, Org, Payment, Shipment, State } from "@/lib/sila/types";
 import { financeable, MAX_OTHER_SUPPLIERS, throughBanks } from "@/lib/sila/types";
 import { autoRoute } from "@/lib/sila/view";
@@ -236,12 +236,13 @@ function Wizard() {
           <button onClick={() => { clearDraft(me.org.id); setOpensWith(draftKey(me.org.id, true)); setF(emptyForm()); setStep(0); setResumed(false); }} className="font-medium text-accent-text hover:underline">{say(WIZARD_UI.startOver)}</button></p>
       )}
 
+      <p className="mb-2 text-[13px] font-semibold sm:hidden">{say(wizardWords.stepOf(step + 1, keys.length, STEP_NAME[keys[step]]))}</p>
       <ol className={cx("mb-5 grid gap-1.5 sm:gap-2", keys.length === 4 ? "grid-cols-4" : "grid-cols-5")} aria-label={say(WIZARD_UI.steps)}>
         {keys.map((k, i) => (
           <li key={i}>
-            <button disabled={i === step || !(i < step || valid.slice(0, i).every(Boolean))} aria-current={i === step ? "step" : undefined} onClick={() => setStep(i)} className="block w-full text-start disabled:cursor-default">
+            <button disabled={i === step || !(i < step || valid.slice(0, i).every(Boolean))} aria-current={i === step ? "step" : undefined} aria-label={L(STEP_NAME[k])} onClick={() => setStep(i)} className="block w-full text-start disabled:cursor-default max-sm:py-3">
               <span className={cx("block h-1 rounded-full", i < step ? "bg-sea-500" : i === step ? "bg-sea-300" : "bg-line-strong")} />
-              <span className={cx("mt-1.5 flex items-center gap-1 text-[12.5px]", i === step ? "font-semibold text-fg" : i < step ? "text-muted" : "text-faint")}>{i < step && <Check className="size-3.5 shrink-0 text-sea-500 max-sm:hidden" />}<span className="truncate">{L(STEP_NAME[k])}</span></span>
+              <span className={cx("mt-1.5 flex items-center gap-1 text-[12.5px] max-sm:hidden", i === step ? "font-semibold text-fg" : i < step ? "text-muted" : "text-faint")}>{i < step && <Check className="size-3.5 shrink-0 text-sea-500 max-sm:hidden" />}<span className="truncate">{L(STEP_NAME[k])}</span></span>
             </button>
           </li>
         ))}
@@ -319,7 +320,7 @@ function Wizard() {
                 ))}
                 {others.length < MAX_OTHER_SUPPLIERS && <button onClick={() => set({ others: [...others, { exporter: "", newName: "", newEmail: "", newCountry: "", codes: [] }] })} className={cx(btn.secondary, "px-3 py-1.5")}>{say(ow.add)}</button>}
               </div>
-              <div className="max-w-sm"><label className={label} htmlFor="value">{say(fee ? (others.length ? WIZARD_UI.approximateValueAll : WIZARD_UI.approximateValue) : others.length ? WIZARD_UI.approximateValueAllIfYouKnow : WIZARD_UI.approximateValueIfYouKnow)}</label><div className="flex gap-2"><Select value={f.currency} onChange={(e) => set({ currency: e.target.value })} className={cx(field, "w-24")} aria-label={say(WIZARD_UI.currency)}>{currencies().map((c) => <option key={c}>{c}</option>)}</Select><input id="value" value={f.value} onChange={(e) => set({ value: e.target.value })} inputMode="decimal" aria-invalid={valueBad} aria-describedby={valueBad ? "value-bad" : undefined} className={field} /></div>{valueBad && <p id="value-bad" role="alert" className="mt-1 text-[12px] text-bad">{say(wizardWords.valueAboveZero())}</p>}</div>
+              <div className="max-w-sm"><label className={label} htmlFor="value">{say(fee ? (others.length ? WIZARD_UI.approximateValueAll : WIZARD_UI.approximateValue) : others.length ? WIZARD_UI.approximateValueAllIfYouKnow : WIZARD_UI.approximateValueIfYouKnow)}</label><div className="flex gap-2"><Select value={f.currency} onChange={(e) => set({ currency: e.target.value })} className={cx(field, "w-24")} aria-label={say(WIZARD_UI.currency)}>{currencies().map((c) => <option key={c}>{c}</option>)}</Select><input id="value" value={f.value} onChange={(e) => set({ value: e.target.value })} inputMode="decimal" aria-invalid={valueBad} aria-describedby={valueBad ? "value-bad" : undefined} className={field} /></div>{valueBad && <p id="value-bad" role="alert" className="mt-1 text-[12px] text-bad">{say(wizardWords.valueAboveZero())}</p>}{fee && "missing" in fee && fee.missing === "value" && !f.value.trim() && <p id="value-need" role="alert" className="mt-1 text-[12px] text-bad">{say(wizardWords.valueNeeded())}</p>}</div>
             </div>
           )}
 
@@ -458,6 +459,7 @@ function Wizard() {
                   <div><label className={label} htmlFor="fwd-name">{say(WIZARD_UI.forwarderSCompanyName)}</label><input id="fwd-name" autoComplete="off" value={f.fwdName} onChange={(e) => set({ fwdName: e.target.value })} className={field} /></div>
                   <div><label className={label} htmlFor="fwd-email">{say(UI.itsEmail)}</label><input id="fwd-email" autoComplete="off" type="email" value={f.fwdEmail} onChange={(e) => set({ fwdEmail: e.target.value })} className={cx(field, "ltr")} placeholder="ops@forwarder.com" /></div>
                   <div><label className={label} htmlFor="fwd-country">{say(WIZARD_UI.country)}</label><Select id="fwd-country" value={f.fwdCountry} onChange={(e) => set({ fwdCountry: e.target.value })} className={field}><option value="" disabled>{say(UI.choose)}</option>{countriesBy(L).map(([k, v]) => <option key={k} value={k}>{L(v)}</option>)}</Select></div>
+                  <StillNeeded items={[!f.fwdName.trim() && say(WIZARD_UI.needName), !isEmail(f.fwdEmail) && say(WIZARD_UI.needEmail), !f.fwdCountry && say(WIZARD_UI.needCountry)]} />
                 </div>}
               </div>}
             </div>
@@ -494,6 +496,7 @@ function Wizard() {
                       <div><label className={label} htmlFor="clr-name">{say(WIZARD_UI.companyName)}</label><input id="clr-name" autoComplete="off" value={f.clrName ?? ""} onChange={(e) => set({ clrName: e.target.value })} className={field} /></div>
                       <div><label className={label} htmlFor="clr-email">{say(UI.itsEmail)}</label><input id="clr-email" autoComplete="off" type="email" value={f.clrEmail ?? ""} onChange={(e) => set({ clrEmail: e.target.value })} className={cx(field, "ltr")} /></div>
                       <div><label className={label} htmlFor="clr-country">{say(WIZARD_UI.country)}</label><Select id="clr-country" value={f.clrCountry ?? ""} onChange={(e) => set({ clrCountry: e.target.value })} className={field}><option value="" disabled>{say(UI.choose)}</option>{countriesBy(L).map(([k, v]) => <option key={k} value={k}>{L(v)}</option>)}</Select></div>
+                      <StillNeeded items={[!f.clrName?.trim() && say(WIZARD_UI.needName), !isEmail(f.clrEmail ?? "") && say(WIZARD_UI.needEmail), !f.clrCountry && say(WIZARD_UI.needCountry)]} />
                     </>}
                     <p className="text-[12px] text-faint">{say(WIZARD_UI.itGetsItsOwnLink)}</p>
                   </div>

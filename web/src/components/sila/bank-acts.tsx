@@ -15,14 +15,14 @@ import { sendSetOriginals, receiveOriginals, answerCollection, honourCollection,
 import { SHORTS, type BankAct, type BankActKind, type BankSet, type CollectionInstruction, type Disposal, type Shipment, type Short, type UnpaidInstruction } from "@/lib/sila/types";
 import { SignDrawer } from "../sign-drawer";
 import { useT } from "../i18n-provider";
-import { Badge, btn, Card, CardHeader, cx, field, label, Modal, Select } from "../ui";
+import { Badge, btn, Card, CardHeader, cx, DayInput, field, label, Modal, Select } from "../ui";
 import { bankSetHref, planBi } from "@/lib/sila/plan";
 import { goodsAtBankCard, leftUnderLead, linksInStep } from "@/lib/sila/file-page";
 import { BlockHeader, wordsOf } from "./page-block";
 import type { PageBlock } from "@/lib/sila/page";
 import { collectionInstructionCard, type CollectionInstructionCard } from "@/lib/sila/party-cards";
 import { amendmentCard, collectionCard, collectionStepList, presentedCard, receiptOf, setCard } from "@/lib/sila/bank-card";
-import { useNow, useSay, WithRefs } from "./bits";
+import { StillNeeded, useNow, useSay, WithRefs } from "./bits";
 import { tidy, type Bi, listBi } from "@/lib/i18n";
 import { MetaLine, StepList, type Step } from "./steps";
 import { DocModal } from "./paper";
@@ -533,7 +533,13 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
   const chosen = kind && acts.includes(kind) ? kind : choose ? undefined : acts[0], pick = chosen ?? acts[0];
   // (a collection's documents returned where the seller called for the draft to be protested: the bank signs to both)
   const nameOf = (k: BankActKind) => actName(s, k, actsOf(set), k === "returned" && protestOnReturn(s, set), honourOf(me.st, s, set));
-  const ok = !!chosen && (pick !== "discrepant" || (!!note.trim() && !!disposal)) && (pick !== "accepted" || !!maturity);
+  const missing = [
+    !chosen && say(BANK_ACTS_UI.needDecision),
+    pick === "discrepant" && !note.trim() && say(BANK_ACTS_UI.needDiscrepancies),
+    pick === "discrepant" && !disposal && say(BANK_ACTS_UI.needDisposal),
+    pick === "accepted" && !maturity && say(BANK_ACTS_UI.needMaturity),
+  ];
+  const ok = !missing.some(Boolean);
   const said = note.trim();
   // the last day to examine, the seller's instruction it acts on, what it signs (bank-words.ts)
   const w = recordActWords(me.st, s, set, pick);
@@ -561,7 +567,7 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div><label className={label} htmlFor={`ref-${set.id}`}>{say(BANK_ACTS_UI.yourReferenceOptional)}</label><input id={`ref-${set.id}`} value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
-        {pick === "accepted" && <div><label className={label} htmlFor={`mat-${set.id}`}>{say(BANK_ACTS_UI.maturityDateOfTheAccepted)}</label><input id={`mat-${set.id}`} type="date" value={maturity} onChange={(e) => setMaturity(e.target.value)} className={cx(field, "ltr")} /></div>}
+        {pick === "accepted" && <div><label className={label} htmlFor={`mat-${set.id}`}>{say(BANK_ACTS_UI.maturityDateOfTheAccepted)}</label><DayInput id={`mat-${set.id}`} value={maturity} onChange={(e) => setMaturity(e.target.value)} className={cx(field, "ltr")} /></div>}
         {differs && <p className="text-[12.5px] text-warn sm:col-span-2">{say(differs)}</p>}
         {w.instruction && <p className="text-[12.5px] text-muted sm:col-span-2">{say(w.instruction)}</p>}
         <div className="sm:col-span-2"><label className={label} htmlFor={`note-${set.id}`}>{pick === "discrepant" ? say(BANK_ACTS_UI.theDiscrepancies) : say(BANK_ACTS_UI.noteOptional)}</label>
@@ -594,6 +600,7 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
         </fieldset>
       )}
       <button disabled={!ok} onClick={() => setSigning(true)} className={cx(btn.primary, "mt-3")}>{say(BANK_ACTS_UI.reviewAndSign)}</button>
+      <StillNeeded items={missing} className="mt-2" />
       <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("recordBankAct", s.id, set.id, pick, ref, said, sent, { ...(pick === "discrepant" && disposal ? { disposal } : {}), ...(pick === "accepted" && maturity ? { maturity: new Date(`${maturity}T12:00:00Z`).toISOString() } : {}) })}
         title={say(w.signTitle)}
         fields={[

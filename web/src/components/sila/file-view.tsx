@@ -31,7 +31,7 @@ import { throughBanks, MODES, type BlKind, type Doc, type DocType, type Mode, ty
 import { LedgerTimeline } from "../ledger";
 import { OnChain } from "./on-chain";
 import { useT } from "../i18n-provider";
-import { Badge, btn, Card, CardHeader, cx, field, label, Modal, Select, Switch, TabBar } from "../ui";
+import { Badge, btn, Card, CardHeader, cx, DayInput, field, label, Modal, Select, Switch, TabBar } from "../ui";
 import { EmailLine } from "./change-email";
 import { PartyModal } from "./party";
 import { DocIcon, Journey, OrgLine, Parties, RouteLine, StageBadge,  useNow, useSay, useTx } from "./bits";
@@ -471,8 +471,8 @@ function DatesModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => vo
       </>}>
       <div className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <div><label className={label}>{left ? say(FILE_UI.leftOn) : say(FILE_UI.leavesAround)}</label><input type="date" aria-label={left ? say(FILE_UI.leftOn) : say(FILE_UI.leavesAround)} value={etd} onChange={(e) => setEtd(e.target.value)} className={field} /></div>
-          <div><label className={label}>{say(FILE_UI.arrivesAround)}</label><input type="date" aria-label={say(FILE_UI.arrivesAround)} min={etd} value={eta} onChange={(e) => setEta(e.target.value)} className={field} /></div>
+          <div><label className={label}>{left ? say(FILE_UI.leftOn) : say(FILE_UI.leavesAround)}</label><DayInput aria-label={left ? say(FILE_UI.leftOn) : say(FILE_UI.leavesAround)} value={etd} onChange={(e) => setEtd(e.target.value)} className={field} /></div>
+          <div><label className={label}>{say(FILE_UI.arrivesAround)}</label><DayInput aria-label={say(FILE_UI.arrivesAround)} min={etd} value={eta} onChange={(e) => setEta(e.target.value)} className={field} /></div>
         </div>
         <p className="text-[13px] leading-relaxed text-muted">{say(FILE_UI.theDeadlinesForEachDocument)}</p>
       </div>
@@ -801,7 +801,7 @@ function CloseModal({ s, me, onClose }: { s: Shipment; me: Me; onClose: () => vo
           {(["refunded", "importBy"] as const).map((x) => <label key={x} className="mt-1 flex items-center gap-2 text-[13px]">
             <input type="radio" name="cx-paid" checked={paidKind === x} onChange={() => setPaidKind(x)} />{say(x === "refunded" ? FILE_UI.paidRefunded : FILE_UI.paidImportBy)}</label>)}
           <div className="mt-2 grid grid-cols-2 gap-3">
-            <div><label className={label} htmlFor="cx-paid-on">{say(paidKind === "refunded" ? FILE_UI.refundedOn : FILE_UI.importBy)}</label><input id="cx-paid-on" type="date" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className={field} /></div>
+            <div><label className={label} htmlFor="cx-paid-on">{say(paidKind === "refunded" ? FILE_UI.refundedOn : FILE_UI.importBy)}</label><DayInput id="cx-paid-on" value={paidOn} onChange={(e) => setPaidOn(e.target.value)} className={field} /></div>
             {paidKind === "refunded" && <div><label className={label} htmlFor="cx-paid-amount">{say(FILE_UI.refundedAmount)} ({s.currency})</label><input id="cx-paid-amount" type="number" min="0" step="0.01" value={paidAmount} onChange={(e) => setPaidAmount(e.target.value)} className={field} /></div>}
           </div>
         </fieldset>}
