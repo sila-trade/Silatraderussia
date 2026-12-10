@@ -1796,8 +1796,9 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
   }
   if (conditions.length) out.push({ key: "conditions", label: b("Conditions the law sets on these goods", "Условия, которые закон устанавливает для этих товаров"), state: "warn", docs: [],
     // (with the list's own qualifier, the goods of the code it means: table knives aren't weapons, RG-06)
-    detail: { en: conditions.map((r) => `${r.what.en.replace(/[.\s]+$/, "")} (${citeText(r.cite).en}).${r.onList ? ` ${r.onList.en}.` : ""}`).join(" "),
-      ru: conditions.map((r) => `${ruOf(r.what).replace(/[.\s]+$/, "")} (${ruOf(citeText(r.cite))}).${r.onList ? ` ${ruOf(r.onList)}.` : ""}`).join(" ") } });
+    // (one line to a condition, each its own norm and body: a paragraph of them ran together, M1210 D-01)
+    detail: { en: conditions.map((r) => `• ${r.what.en.replace(/[.\s]+$/, "")} (${citeText(r.cite).en}).${r.onList ? ` ${r.onList.en}.` : ""}`).join("\n"),
+      ru: conditions.map((r) => `• ${ruOf(r.what).replace(/[.\s]+$/, "")} (${ruOf(citeText(r.cite))}).${r.onList ? ` ${ruOf(r.onList)}.` : ""}`).join("\n") } });
   return out;
 }
 
@@ -2002,7 +2003,8 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   //     (QA DCT-01, DCT-02: every container the document names, read whole, on any transport document that names them, a
   //     wagon's eight digits apart; an air waybill of other than 11 digits, and a flight that is no flight number, said)
   if (tr) {
-    const awb = tr.type === "AWB" ? (tr.number ?? "").replace(/\D/g, "") : "";
+    // (the 11 digits and the check digit are the airline's master bill's; a forwarder numbers its own house bill: manual run M1210 C-01)
+    const awb = tr.type === "AWB" && !underHouseBill(st, s) ? (tr.number ?? "").replace(/\D/g, "") : "";
     const serial = awb.length === 11 ? awb.slice(3) : "";
     const badAwb = !!serial && !awbOk(serial);
     const shortAwb = !!awb && !serial;
@@ -2195,14 +2197,16 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
       const leftOut = named.length ? foodBatches.filter((x) => !named.some((n) => n.trim() === x)) : [];
       const name = docOn(s, hcType, "short");
       const bad = [
-        ...(other.length ? [fragment(msg("engine.health.otherBatches", { cert: { text: docRef(name, hc.number) }, n: { n: other.length }, other: { list: other.map((x) => ({ code: x })), join: "bare" }, on: { docType: batched.type }, packed: { list: packed.map((x) => ({ code: x })), join: "bare" } }))] : []),
+        // (batches on the certificate that aren't packed and batches packed that aren't on it are one difference, said once with both documents: manual run M1210 D-02)
+        ...(other.length && leftOut.length ? [fragment(msg("engine.health.batchesDiffer", { cert: { text: docRef(name, hc.number) }, n: { n: other.length }, other: { list: other.map((x) => ({ code: x })), join: "bare" }, on: { docType: batched.type }, m: { n: leftOut.length }, left: { list: leftOut.map((x) => ({ code: x })), join: "bare" } }))]
+          : other.length ? [fragment(msg("engine.health.otherBatches", { cert: { text: docRef(name, hc.number) }, n: { n: other.length }, other: { list: other.map((x) => ({ code: x })), join: "bare" }, on: { docType: batched.type }, packed: { list: packed.map((x) => ({ code: x })), join: "bare" } }))] : []),
         ...(late ? [other.length ? fragment(msg("engine.runChecks.6", { date: { date: hc.date! }, left: { date: left! } }))
           : fragment(msg("engine.runChecks.7", { number: { text: docRef(name, hc.number) }, date: { date: hc.date! }, left: { date: left! } }))] : []),
       ];
       // (the certificate named once: what follows says "it")
       const it = () => (bad.length ? b("it", "он") : docRef(name, hc.number));
       if (early) { const w = it(); bad.push(fragment(msg("engine.runChecks.14", { w: { text: w }, date: { date: hc.date! }, made: { date: made! } }))); }
-      if (leftOut.length) { const w = it(); bad.push(fragment(msg("engine.health.leftOut", { w: { text: w }, n: { n: leftOut.length }, left: { list: leftOut.map((x) => ({ code: x })), join: "bare" }, on: { docType: batched.type } }))); }
+      if (leftOut.length && !other.length) { const w = it(); bad.push(fragment(msg("engine.health.leftOut", { w: { text: w }, n: { n: leftOut.length }, left: { list: leftOut.map((x) => ({ code: x })), join: "bare" }, on: { docType: batched.type } }))); }
       if (packed.length && named.length || left || early) checks.push({ key: "certificate-goods", label: hcType === "VET" ? b("Veterinary certificate is for these goods", "Ветеринарный сертификат выдан на эти товары") : b("Health certificate is for these goods", "Санитарный сертификат выдан на эти товары"), state: bad.length ? "fail" : "pass",
         detail: bad.length ? fragment(msg("check.validity.pass", { certs: { list: bad.map((x) => ({ text: x })), join: "semi" } }))
           : fragment(msg("engine.health.pass", { number: { code: hc.number ?? "" }, has: { key: named.length ? "yes" : "no" }, batches: { list: named.map((x) => ({ code: x })), join: "bare" }, left: { key: left ? "yes" : "no" } })),
@@ -2603,9 +2607,9 @@ function termsCheck(file: Shipment, inv?: Doc): Check {
   if (!i.rule) return { key: "terms", label, state: "warn", docs: [inv.id],
     detail: renderBi(msg("engine.termsCheck.1", { incoterm: { text: termsWords(s) } })) };
   if (f.rule && i.rule !== f.rule) return { key: "terms", label, state: "fail", docs: [inv.id],
-    detail: renderBi(msg("engine.incoterm.opened", { said: { text: statedTermsWords(s, inv.incoterm) }, file: { text: termsWords(s) } })) };
+    detail: renderBi(msg("engine.incoterm.either", { what: { text: fragment(msg("engine.incoterm.opened", { said: { text: statedTermsWords(s, inv.incoterm) }, file: { text: termsWords(s) } })) } })) };
   if (f.place && i.place && !invoiceNamesPlace(s, i.place) && !samePlace(f.place, i.place)) return { key: "terms", label, state: "fail", docs: [inv.id],
-    detail: renderBi(msg("engine.incoterm.names", { said: { code: inv.incoterm?.trim() ?? "" }, file: { code: s.incoterm } })) };
+    detail: renderBi(msg("engine.incoterm.either", { what: { text: fragment(msg("engine.incoterm.names", { said: { code: inv.incoterm?.trim() ?? "" }, file: { code: s.incoterm } })) } })) };
   return { key: "terms", label, state: "pass", docs: [inv.id], detail: fragment(msg("engine.originCheck.2", { where: { text: termsWords(s) } })) };
 }
 
@@ -2801,10 +2805,10 @@ function creditCheck(st: Pick<State, "docs" | "orgs" | "shipments">, s: Shipment
     else if (lc.total !== undefined) {
       const others = drawnElsewhere(st, s).filter((x) => x.amount > 0), drawn = others.reduce((n, x) => n + x.amount, 0);
       const left = Math.max(0, lc.total * (1 + (lc.tolerance ?? 0) / 100) - drawn), on = listIn(others.map((x) => x.file), "en", { and: false });
-      if ((inv.total ?? 0) > left + 0.005) bad.push({ m: others.length
+      if ((inv.total ?? 0) > left + 0.005) bad.push({ m: fragment(msg("engine.credit.either", { what: { text: others.length
         ? fragment(msg("engine.credit.drawn", { total: { money: inv.total ?? 0, currency: ic }, drawn: { money: drawn, currency: cur }, credit: { money: lc.total, currency: cur },
           tol: { code: lc.tolerance ? `${lc.tolerance}` : "" }, on: { code: on }, left: { money: left, currency: cur } }))
-        : fragment(msg("engine.credit.over", { total: { money: inv.total ?? 0, currency: ic }, credit: { money: lc.total, currency: cur }, tol: { code: lc.tolerance ? `${lc.tolerance}` : "" } })), doc: inv.id });
+        : fragment(msg("engine.credit.over", { total: { money: inv.total ?? 0, currency: ic }, credit: { money: lc.total, currency: cur }, tol: { code: lc.tolerance ? `${lc.tolerance}` : "" } })) } })), doc: inv.id });
       else good.push(others.length ? fragment(msg("engine.creditCheck.2", { left: { money: left, currency: cur } })) : fragment(msg("engine.creditCheck.3", { total: { money: lc.total, currency: cur } })));
     }
     const norm = (x?: string) => (x ?? "").replace(/[\s\-/]/g, "").toUpperCase();

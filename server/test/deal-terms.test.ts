@@ -69,6 +69,8 @@ describe("the Incoterm's named place", () => {
     expect(file(id).incoterm).toBe("FOB Mundra");
     expect(terms(id)).toMatchObject({ state: "fail" });
     expect(terms(id).detail.en).toMatch(/FOB Chennai.*FOB Mundra/);
+    // either side may be the wrong one: each is told what it can do (M1210 F-04)
+    expect(terms(id).detail.en).toMatch(/the importer can correct the file's details; if the invoice is, the supplier can send a corrected one$/);
     // the supplier corrects its invoice: the same place, however it words it
     expect(item(id, "INV")!.state).toBe("needs_correction");
     FORM.submitDocument(st, supplier, id, item(id, "INV")!.key, { name: "inv2.pdf", size: 1000, sha256: "c".repeat(64) }, "link", undefined, { number: "INV-1", currency: "USD", incoterm: "FOB Mundra Port", total: 30000, lines: [RICE] });

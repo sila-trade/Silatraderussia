@@ -68,7 +68,7 @@ describe("food of animal origin: the veterinary certificate and the shelf life",
     attach(s, "VET", { date: "2026-09-28", covers: { batches: ["PF-2601"] } });
     const c = checkOf(s, "certificate-goods")!;
     expect(c.state).toBe("fail");
-    expect(c.detail.en).toMatch(/PF-2601, not on the packing list/);
+    expect(c.detail.en).toMatch(/names batch PF-2601, while the packing list has batch PF-2609/);
     expect(c.detail.en).toMatch(/28 Sept? 2026/);
     expect(row(s, "VET").state).toBe("needs_correction");
   });

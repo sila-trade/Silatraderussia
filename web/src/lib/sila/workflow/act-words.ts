@@ -15,7 +15,7 @@ import type { Bi } from "../../i18n";
 import { eblToAmend } from "./trace";
 import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, TIMES, type ActNow, type Acts } from "./acts";
 import { hadEarlier, releasePlan, seesDoc, usersOf } from "../view";
-import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy } from "../rows";
+import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy, checkSentBack } from "../rows";
 import { customsQuestions, declarationOf, declStage, draftDropped } from "../declared";
 import { dutyOnFiling } from "../filing";
 import { listIn, lowerFirst, lowerFirstRu, ruOf, upperFirst } from "../../i18n";
@@ -275,7 +275,9 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
     ...(guaranteeOf(s) && guaranteeLine(st, s, s.importer) ? [say(guaranteeLine(st, s, s.importer)!)] : [])]; },
   // (who sent what is to go on, unless some are the importer's own: then the title alone)
   "documents.sendOn": (st, s) => { const g = releasePlan(st, s), docs = (g?.docs ?? []).map((id) => st.docs[id]).filter((d) => !!d);
-    if (!docs.length || docs.some((d) => d.submittedBy === s.importer)) return undefined;
+    // (one a check sent back goes on to the broker alone, with why it came back: view.ts releasePlan)
+    const back = docs.flatMap((d) => { const it = s.checklist.find((i) => rowDocId(i) === d.id), why = rowReason(it); return it && checkSentBack(it) && why ? [msg("plan.documents.sendOn.back", { doc: { docType: d.type }, reason: { text: why } })] : []; });
+    if (!docs.length || docs.some((d) => d.submittedBy === s.importer)) return back.length ? back : undefined;
     const kinds = [...new Set(docs.map((d) => d.type))];
     // (a list of more than two kinds, named in the title where they all go to the same parties, ACT_VALUES below: said
     // here as "they", never the list again; one or two are named again with who they came from, as their rows read)
@@ -284,7 +286,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
       from: { list: [...new Set(docs.map((d) => d.submittedBy))].map((o) => ({ org: o })) }, many: { key: docs.length > 1 ? "yes" : "no" } });
     // (a new version of what they had: it replaces the version sent before; R21 on Test, D269)
     const had = (g?.to ?? []).some((o) => docs.every((d) => hadEarlier(st as never, s, d.id).includes(o)));
-    return had ? [body, msg("lead.planOf.203", { many: { key: docs.length > 1 ? "yes" : "no" } })] : body; },
+    return had ? [body, msg("lead.planOf.203", { many: { key: docs.length > 1 ? "yes" : "no" } }), ...back] : back.length ? [body, ...back] : body; },
   // (refused and held, or returned: what the bank said, and the corrected documents presented again while the credit allows)
   "set.again": (st, s, now) => { const x = setAtBank(st, s), r = x && [...(actsOf(x) ?? [])].reverse().find((k) => k.kind === "discrepant"); if (!x || !r) return undefined;
     const by = presentBy(st, s), live = !!by && homeDay(new Date(now).toISOString()) <= homeDay(by);

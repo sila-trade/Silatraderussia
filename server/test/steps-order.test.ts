@@ -98,6 +98,14 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     expect(whole.indexOf("order")).toBeLessThan(whole.indexOf("shipping"));
   });
 
+  it("the credit before the proforma is no bar: usually after it, and said as asked without it once it was (M1210 A-02)", () => {
+    const id = open({ payment: "lc", bank: "severny" } as Partial<NewShipment>);
+    const lc = () => item(id, "LC");
+    expect(laterWords(lc(), file(id), st).ru).toMatch(/^Обычно после поступления документа «.*» от .*, можно и сейчас$/);
+    file(id).wentAhead = [{ step: "bank:lc", at: AT, org: "gorizont", by: "p-sokolova", open: [{ code: "no_proforma", reason: { en: "", ru: "" } }] }];
+    expect(laterWords(lc(), file(id), st).ru).toMatch(/^Запрошен без документа «/);
+  });
+
   it("the broker's appointment stands where it is due until signed: just before the declaration, not first", () => {
     const id = open();
     expect(keys(id).at(-2)).toBe("papers");

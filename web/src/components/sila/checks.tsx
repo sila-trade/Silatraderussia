@@ -55,7 +55,7 @@ export function Checks({ s: file, st, me, card }: { s: Shipment; st?: State; me?
               <Icon className={cx("mt-0.5 size-[18px] shrink-0", TONE[c.state])} strokeWidth={1.8} />
               <div className="min-w-0 flex-1">
                 <div className="text-[13.5px] font-medium"><span className="sr-only">{L(CHECK_STATE[c.state].label)}: </span>{L(c.label)}</div>
-                <p className={cx("mt-0.5 text-[12.5px] leading-relaxed", c.state === "fail" ? "text-bad" : c.state === "warn" ? "text-warn" : "text-muted")}>{L(c.detail)}</p>
+                <p className={cx("mt-0.5 whitespace-pre-line text-[12.5px] leading-relaxed", c.state === "fail" ? "text-bad" : c.state === "warn" ? "text-warn" : "text-muted")}>{L(c.detail)}</p>
                 {flagged && st && <Explain c={c} s={s} st={st} me={me} />}
                 {st && c.docs.some((d) => st.docs[d]) && (
                   <div className="mt-2 flex flex-wrap gap-1.5">

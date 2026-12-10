@@ -80,8 +80,9 @@ export const CHECK_LAW: Record<CheckKey, { rule: Bi; cite: Cite[]; practice?: Bi
     cite: cite("eec-130-2021", "A1-9") },
   added: { rule: b("A packing list or certificate of origin added after the file was checked agrees with the file.", "Упаковочный лист или сертификат о происхождении, добавленные после проверки досье, согласуются с досье."),
     cite: cite("eaeu-customs-code", "108") },
-  "certificate-goods": { rule: b("The health certificate is for the goods on the invoice.", "Санитарный сертификат выдан на товары, указанные в инвойсе."),
-    cite: cite("cu-317-2010") },
+  // (the veterinary and the health certificate alike: what the check compares is the batches and the dates, M1210 D-03)
+  "certificate-goods": { rule: b("The certificate is for the batches on the packing list: issued after they were made and before the goods left.", "Сертификат выдан на партии из упаковочного листа: после их изготовления и до отгрузки товаров."),
+    cite: cite("cu-317-2010-current", "A2-6-3") },
   "shelf-life": { rule: b("Each food item's expiry date on the packing list falls after it arrives.", "Срок годности каждого продукта в упаковочном листе наступает после его прибытия."),
     cite: cite("tr-ts-021", "5", "7", "17") },
   applicant: { rule: b("Each conformity document is issued to the importer, or to the goods' maker or its authorised representative.", "Каждый документ о соответствии выдан импортеру либо изготовителю товаров или его уполномоченному представителю."),

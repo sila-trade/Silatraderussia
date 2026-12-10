@@ -165,7 +165,7 @@ describe("the documents against the credit's terms, as they arrive", () => {
     expect(credit().state).toBe("pass");
     inv.total = (inv.total ?? 0) + 5000;
     expect(credit()).toMatchObject({ state: "fail" });
-    expect(credit().detail?.en).toMatch(/the credit is for USD/);
+    expect(credit().detail?.en).toMatch(/the credit is for USD.*: the credit can be amended, or the invoice corrected$/);
     inv.total = (inv.total ?? 0) - 5000;
     st.docs[s.checklist.find((i) => i.type === "LC")!.doc!].latestShipment = "2026-01-01";
     expect(credit().detail?.en).toMatch(/after the latest shipment date/);
