@@ -176,12 +176,12 @@ export function submitBlockers(st: St, s: Shipment, a: Actor, it: ChecklistItem)
       renderBi(msg("wentAhead.record.asksOpen", { bank: { org: a.org }, importer: { org: s.importer }, what: { list: asked.map((x) => ({ docType: x.type })) } }), { st, s }),
       `Запрошенное вами еще не получено: ${listIn(asked.map((x) => `«${ruOf(docOn(s, x.type))}»`), "ru", { and: false })} (${ruOf(short(st, s.importer, { en: "the importer", ru: "импортер" }))})`));
   }
-  const pre = waitsFor(it, s);
+  const pre = waitsFor(it, s), preBy = pre ? short(st, pre.owner, { en: "the supplier", ru: "поставщик" }) : undefined;
   // (a transfer is paid against the proforma; a certificate or a credit is issued from what it is made from)
   if (pre) out.push(it.type === "SETTLE" ? flag("made_from", `You pay against the ${lower(pre.label.en)}, which isn't in yet`,
       renderBi(msg("wentAhead.record.paidAgainst", { doc: { text: pre.label, noun: true } })), `Вы платите по документу «${ruOf(pre.label)}», которого еще нет`)
-    : it.type === "IMPPERMIT" ? flag("made_from", `The ${lower(it.label.en)} is applied for with the ${lower(pre.label.en)}, which isn't in yet`, `Документ «${ruOf(it.label)}» оформляется на основании документа «${ruOf(pre.label)}», которого еще нет`)
-    : flag("made_from", `The ${lower(it.label.en)} is made from the ${lower(pre.label.en)}, which isn't in yet`, `Документ «${ruOf(it.label)}» составляется по документу «${ruOf(pre.label)}», которого еще нет`));
+    : it.type === "IMPPERMIT" ? flag("made_from", `The ${lower(it.label.en)} is applied for with the ${lower(pre.label.en)}, which isn't in yet (from ${preBy!.en})`, `Документ «${ruOf(it.label)}» оформляется на основании документа «${ruOf(pre.label)}», которого еще нет (от ${ruOf(preBy!)})`)
+    : flag("made_from", `The ${lower(it.label.en)} is made from the ${lower(pre.label.en)}, which isn't in yet (from ${preBy!.en})`, `Документ «${ruOf(it.label)}» составляется по документу «${ruOf(pre.label)}», которого еще нет (от ${ruOf(preBy!)})`));
   // what the carrier gives with the goods comes once they have arrived: the delivery order (the shipping agent's to give,
   // against its charges and the bill as it decides), the temperature records of the journey, the master's report
   if (ON_ARRIVAL.includes(it.type) && !fabricating() && !(s.eta && hasArrived(s))) out.push(it.type === "DO"

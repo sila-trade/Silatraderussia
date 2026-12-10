@@ -7,6 +7,7 @@ import { FORM } from "./form";
 import { RULES } from "@core/catalog";
 import { goodToAdd, originClaim } from "@core/engine";
 import { renderBi } from "@core/msg";
+import { submitBlockers } from "@core/procedure";
 import { actMsg } from "@core/workflow/act-words";
 import { docActs } from "@core/workflow/acts";
 import { resetEnv, setEnv } from "@core/env";
@@ -269,6 +270,9 @@ describe("the trigger and the checklist", () => {
     const direct = file(open("IR", "0201100001")), row = direct.checklist.find((i) => i.rule === "O-DIRECT")!;
     expect(renderBi(actMsg(direct, { act: docActs(direct).find((a) => a.id === `send.${row.key}`)!, row: row.key, org: "gorizont", state: "open", on: [] } as never, "do"), { st, s: direct, viewer: "gorizont" }).en).toMatch(/^Send the documents of direct delivery/);
     expect(item(open("VN", "0207141001"), "OTHER")?.rule).toBe("O-DIRECT");
+    // (the supplier sending the veterinary certificate before the import permit is in hears whose permit it waits for)
+    const meat = open("IR", "0201100001");
+    expect(submitBlockers(st, file(meat), seller, item(meat, "VET")!).find((x) => x.code === "made_from")?.reason.en).toMatch(/import permit.*, which isn't in yet \(from Gorizont/);
     expect(item(open("CN", "0207141001"), "OTHER")).toBeUndefined();
     // (Uzbekistan's and Turkmenistan's goods: rules that set no direct delivery; Tajikistan's, under the rules of 2009, only
     // where the way shown runs through a country they don't cover)
