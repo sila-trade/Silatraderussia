@@ -312,15 +312,15 @@ export function partLabel(s: Partial<Pick<Shipment, "suppliers">> & Pick<Shipmen
   const theirs = (o?: string) => !!o && (s.suppliers ?? []).includes(o);
   return theirs(owner) || s.checklist.some((i) => i.type === "INV" && i.part === part && !i.question && theirs(i.owner)) ? name : nthOf(name, part);
 }
+/** The suppliers whose side of a file `org` is on: itself, if a supplier; or those that handed it their documents. */
+export const suppliersActedFor = (s: Pick<Shipment, "exporter"> & Partial<Pick<Shipment, "suppliers" | "handedTo">>, org: string): string[] =>
+  suppliersOf(s).includes(org) ? [org] : [...new Set((s.handedTo ?? []).filter((h) => h.to === org).map((h) => h.from))];
 /**
  * On a file of several suppliers, the companies `org` never learns of: to a supplier, each other supplier and whoever
  * sends that supplier's documents for it; to a company sending one supplier's documents, the other suppliers and theirs.
  * Each deals with the importer alone, which buys from each (the owner, 9 November: "why would random parties to each
  * other see each other?"). Empty on a file of one supplier, and to everyone else on the file.
  */
-/** The suppliers whose side of a file `org` is on: itself, if a supplier; or those that handed it their documents. */
-export const suppliersActedFor = (s: Pick<Shipment, "exporter"> & Partial<Pick<Shipment, "suppliers" | "handedTo">>, org: string): string[] =>
-  suppliersOf(s).includes(org) ? [org] : [...new Set((s.handedTo ?? []).filter((h) => h.to === org).map((h) => h.from))];
 export function strangersOn(s: Pick<Shipment, "exporter"> & Partial<Pick<Shipment, "suppliers" | "handedTo">>, org: string): string[] {
   const sups = suppliersOf(s);
   if (sups.length < 2) return [];

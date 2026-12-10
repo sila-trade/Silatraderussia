@@ -135,12 +135,11 @@ describe("each supplier's own part (owner's question, 6 November: are the fixes 
     expect(viewFor(st, "gorizont").shipments.find((x) => x.id === id)!.lines.map((l) => l.hs)).toEqual([LAMPS, TRIKES]);
     // the company the first supplier handed its documents to: neither the other's goods, lines nor prices (manual pass 09.12 E-01)
     if (item(id, "PROFORMA")) FORM.submitDocument(st, ningbo, id, item(id, "PROFORMA").key, pdf("pi"), "link", undefined, { number: "PI-1", currency: "USD", total: 100 });
-    FORM.submitDocument(st, jebel, id, item(id, "INV", 2).key, pdf("inv2"), "link", undefined, { number: "JA-1", currency: "USD", total: 777, lines: [{ ...line(TRIKES, "Tricycles"), unitPrice: 77.7, value: 777 }] });
+    FORM.submitDocument(st, jebel, id, item(id, "INV", 2).key, pdf("inv2"), "link", undefined, { number: "JA-1", currency: "USD", total: 4321.5, lines: [{ ...line("95030010", "Tricycles"), unitPrice: 432.15, value: 4321.5 }] });
     COMMANDS.handOver(st, ningbo, id, { name: "Ningbo Harbour Forwarding Co.", email: "ops@nb-harbour.example", country: "CN" });
-    const fwd = file(id).handedTo![0].to, vf = viewFor(st, fwd).shipments.find((x) => x.id === id)!;
+    const fwd = file(id).handedTo![0].to, v = viewFor(st, fwd), vf = v.shipments.find((x) => x.id === id)!;
     expect(vf.lines.map((l) => l.hs)).toEqual([LAMPS]);
-    expect(vf.goods.en).not.toMatch(/tricycle/i);
-    expect(JSON.stringify([vf.lines, vf.opened, vf.goods])).not.toMatch(/Tricycles|777/);
+    expect(JSON.stringify([vf, vf.docs.map((d) => v.docs[d]), v.requests.filter((r) => r.shipment === id)])).not.toMatch(/9503|ricycle|4321|432\.15|JA-1/);
   });
 
   it("a file opened with its own lines keeps the further suppliers' goods too", () => {
