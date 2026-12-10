@@ -216,7 +216,7 @@ let t;
   if (await change.count()) {
     await change.click(); await col.waitForTimeout(300);
     const dlg = col.getByRole("dialog");
-    await dlg.locator("input[type=date]").nth(0).fill(day(-2)); await dlg.locator("input[type=date]").nth(1).fill(day(14));
+    await dlg.locator("input[data-day]").nth(0).fill(day(-2)); await dlg.locator("input[data-day]").nth(1).fill(day(14));
     await dlg.getByRole("button", { name: T(/^Save the new dates$/) }).click(); await col.waitForTimeout(1200);
   } else ok(false, "the importer has no way to change the dates");
   st = await until(col, (x) => (fileOf(x, adv)?.etd ?? "9") < new Date().toISOString(), 15000);

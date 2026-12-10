@@ -125,7 +125,7 @@ async function setDatesImpl(p, etd, eta) {
   const open = p.getByRole("button", { name: T(/^Add dates$/) }).first();
   await open.waitFor({ timeout: 20000 }); await open.click(); await p.waitForTimeout(300);
   const dlg = p.getByRole("dialog");
-  await dlg.locator("input[type=date]").nth(0).fill(etd); await dlg.locator("input[type=date]").nth(1).fill(eta);
+  await dlg.locator("input[data-day]").nth(0).fill(etd); await dlg.locator("input[data-day]").nth(1).fill(eta);
   await dlg.getByRole("button", { name: T(/^Save the new dates$/) }).click();
   await p.getByRole("button", { name: T(/^Change dates$/) }).first().waitFor({ timeout: 20000 });
 }

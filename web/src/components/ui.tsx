@@ -133,9 +133,10 @@ export const label = "mb-1.5 block text-[12px] font-medium text-muted";
 const dayShown = (iso: string) => (/^\d{4}-\d\d-\d\d$/.test(iso) ? `${iso.slice(8)}.${iso.slice(5, 7)}.${iso.slice(0, 4)}` : "");
 /** "09.12.2026" (also with "/", "-" or a space between) as the day "2026-12-09"; none for anything that is not a real day. */
 const dayRead = (t: string) => {
-  const m = /^(\d{1,2})[.\s/-](\d{1,2})[.\s/-](\d{4})$/.exec(t.trim());
-  if (!m) return "";
-  const iso = `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`, d = new Date(`${iso}T00:00:00Z`);
+  // (a day pasted or filled as "2026-12-09" is taken as it is: the live suites fill the fields so)
+  const m = /^(\d{1,2})[.\s/-](\d{1,2})[.\s/-](\d{4})$/.exec(t.trim()), y = /^(\d{4})-(\d\d)-(\d\d)$/.exec(t.trim());
+  if (!m && !y) return "";
+  const iso = y ? y[0] : `${m![3]}-${m![2].padStart(2, "0")}-${m![1].padStart(2, "0")}`, d = new Date(`${iso}T00:00:00Z`);
   return !isNaN(+d) && d.toISOString().slice(0, 10) === iso ? iso : "";
 };
 /**
@@ -152,7 +153,7 @@ export function DayInput({ value, onChange, className, ...rest }: Omit<InputHTML
   const text = draft !== null && dayRead(draft) === day ? draft : dayShown(day);
   const bad = draft !== null && draft.trim() !== "" && !dayRead(draft);
   return (
-    <input {...rest} type="text" inputMode="numeric" autoComplete="off" maxLength={10} value={text} placeholder={said(lang, "shell.dayFormat")} aria-invalid={bad || undefined}
+    <input {...rest} type="text" data-day="" inputMode="numeric" autoComplete="off" maxLength={10} value={text} placeholder={said(lang, "shell.dayFormat")} aria-invalid={bad || undefined}
       className={cx(className, bad && "border-bad!")}
       onChange={(e) => {
         const t = e.target.value, next = t.length > text.length && /^\d\d(\.\d\d)?$/.test(t) ? `${t}.` : t;
