@@ -614,6 +614,9 @@ describe("a transport document's references, by their own check digits", () => {
     expect(refs()).toMatchObject({ state: "warn" });
     expect(refs()!.detail.en).toContain("has 11 digits, this one 10");
     expect(refs()!.detail.en).toMatch(/flight XX on the air waybill isn't the airline's code and up to four digits/i);
+    // a forwarder numbers its own house bill: the airline's 11 digits and check digit are the master bill's (M1210 C-01)
+    st.docs[awb().doc!].issuer = "severput";
+    expect(refs()!.detail.en).not.toMatch(/has 11 digits|check digit/);
   });
 
   it("containers on any transport document, each read whole: four letters, the fourth U, J or Z, seven digits, the last the check digit", () => {

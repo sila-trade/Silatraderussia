@@ -4,6 +4,7 @@ import { type Bi, ruOf } from "../i18n";
 import { heldBack, heldForCredit, heldForProforma } from "./bank";
 import { availableFrom, billsAwaited, customsQuestions, fromFiling, gateOf, hasArrived, heldByBank, isLater, isOpen, ON_ARRIVAL, waitsFor } from "./engine";
 import { docOn, TRANSPORT_ITEMS } from "./catalog";
+import { wentAheadOf } from "./stage";
 import type { Actor } from "./policy";
 import { submitBlockers } from "./procedure";
 import type { ChecklistItem, Shipment, State } from "./types";
@@ -30,6 +31,10 @@ export function laterWords(it: ChecklistItem, s: Shipment, st: Pick<State, "orgs
   if (pre) {
     // (from the supplier, when the file doesn't name it yet)
     const who = st.orgs[pre.owner]?.short ?? { en: "the supplier", ru: "поставщик" };
+    // the credit is no bar to the proforma: asked without it (actions.ts askBank, the no_proforma flag), or sent before it, as the button lets it
+    if (it.type === "LC") return wentAheadOf(s).some((w) => (w.step === "bank:lc" || w.type === "LC") && w.open.some((o) => o.code === "no_proforma"))
+      ? fragment(msg("item.laterWords.askedWithout", { v: { key: short ? "yes" : "no" }, label: { text: pre.label, noun: true } }))
+      : fragment(msg("item.laterWords.usually", { v: { key: short ? "yes" : "no" }, who: { text: who, owns: true }, label: { text: pre.label, noun: true } }));
     return fragment(msg("item.laterWords.1", { v: { key: short ? "yes" : "no" }, who: { text: who, owns: true }, label: { text: pre.label, noun: true } }));
   }
   // an agency's release, or a pre-clearance that follows the filing: given on the declaration, in the agency's own system

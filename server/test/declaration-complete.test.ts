@@ -9,6 +9,8 @@ import { docFields } from "@core/doc-fields";
 import { approveBlockers } from "@core/procedure";
 import { releasePlan, seesDoc, viewFor } from "@core/view";
 import { seed } from "@core/seed";
+import { leadWords } from "@core/workflow/act-words";
+import { render } from "@core/msg";
 import type { State } from "@core/types";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { VALUATION_METHODS } from "@core/classifiers";
@@ -335,6 +337,11 @@ describe("the transport document only a check sent back (WL-09, LB-11)", () => {
     // the shortfall still only flags: the broker may approve over it
     const left = approveBlockers(st, file(id), actor("tpartner")).filter((b) => b.on === item(id, "BL").key);
     expect(left.map((b) => [b.code, b.flag])).toEqual([["flagged", true]]);
+  });
+
+  it("the importer's card says why it came back and that the broker sees it so (M1210 F-03)", () => {
+    const id = shortBill(), w = leadWords(st, file(id), Date.now(), "gorizont");
+    expect([w.body, ...(w.also ?? [])].filter((m) => !!m).map((m) => render(m!, "ru")).join("\n")).toMatch(/Документ «.*» возвращён отправителю на исправление; брокер увидит его с этим замечанием: /);
   });
 
   it("returned by a person, it waits for the corrected one, as before", () => {

@@ -37,6 +37,8 @@ describe("the bans and restrictions of the EAEU's single list", () => {
     expect(c.detail.ru).toContain("Решение Коллегии ЕЭК № 30");
     // with the list's qualifier: the goods of the code it means, not every one (RG-06)
     expect(c.detail.ru).toContain("Запрет касается только товаров, названных в разделах единого перечня.");
+    // each condition on a line of its own, not run into one paragraph (M1210 D-01)
+    expect((c.detail.ru ?? "").split("\n").every((l) => l.startsWith("• "))).toBe(true);
     // goods no bar or condition touches carry no such check (fans; LED lamps carry the marking's, manual run 10); nor goods
     // the bans name only in part (hatching eggs: the waste of them; their condition is the establishments' register alone)
     expect(check(open(["8414510000"]), "conditions")).toBeUndefined();

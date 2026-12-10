@@ -99,7 +99,7 @@ describe("one letter of credit over several shipments", () => {
     invoice(b, 13500, "INV-B");
     expect(amountRow(b)).toMatchObject({ ok: false });
     expect(amountRow(b).detail.en).toMatch(/USD 20,000 drawn on .*: USD 13,000 left$/);
-    expect(runChecks(st, file(b)).find((c) => c.key === "credit")?.detail.en).toMatch(/USD 20,000 of the credit's USD 30,000 \(±10%\) is drawn on .*, leaving USD 13,000/);
+    expect(runChecks(st, file(b)).find((c) => c.key === "credit")?.detail.en).toMatch(/USD 20,000 of the credit's USD 30,000 \(±10%\) is drawn on .*, leaving USD 13,000: the credit can be amended, or the invoice corrected$/);
     // the supplier reads it on its documents for the bank as the invoice comes in, not once the last is in (by hand, 30 Nov)
     const calls = presentCard(st, file(b), "ningbo", supplier, AT)?.calls ?? [];
     expect(calls.find((c) => c.call.type === "INV")?.finding?.en).toBe(amountRow(b).detail.en);
