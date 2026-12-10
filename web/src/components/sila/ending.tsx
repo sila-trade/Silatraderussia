@@ -8,7 +8,7 @@ import { canRecordStep } from "@/lib/sila/policy";
 import { recordStep } from "@/lib/sila/store";
 import type { Shipment } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
-import { btn, cx, field, label } from "../ui";
+import { btn, cx, DayInput, field, label } from "../ui";
 import { useNow, useSay } from "./bits";
 import { Cites } from "./law";
 import { StepList } from "./steps";
@@ -78,7 +78,7 @@ function RecordForm({ s, me, x }: { s: Shipment; me: Me; x: EndStep }) {
       {needsRef && <div><label htmlFor={`ref-${x.id}`} className={label}>{decision ? say(T_ENDING_UI.itsReferenceFromItsNotice) : say(T_ENDING_UI.reference)}</label>
         <input id={`ref-${x.id}`} value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr py-2 font-mono")} /></div>}
       <div><label htmlFor={`on-${x.id}`} className={label}>{say(T_ENDING_UI.on)}</label>
-        <input id={`on-${x.id}`} type="date" value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
+        <DayInput id={`on-${x.id}`} value={on} max={homeDayOf(new Date().toISOString())} onChange={(e) => setOn(e.target.value)} className={cx(field, "ltr py-2")} /></div>
       <button disabled={!ready} onClick={go} className={cx(btn.primary, "w-full sm:w-auto")}>{say(T_ENDING_UI.recordIt)}</button>
     </div>
   );

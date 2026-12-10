@@ -430,7 +430,7 @@ export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
             </div>
           </div>
         </header>
-        <main className="mx-auto max-w-[1320px] px-4 pb-24 pt-7 sm:px-8 print:max-w-none print:p-0">
+        <main className="mx-auto max-w-[1320px] px-4 pb-28 pt-7 sm:px-8 print:max-w-none print:p-0">
           {viewing && (
             <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-sea-300/60 bg-sea-300/10 px-4 py-3 text-[13px]">
               <Eye className="size-4 shrink-0 text-sea-600" />

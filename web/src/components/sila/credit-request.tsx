@@ -22,11 +22,12 @@ export function CreditTerms({ s, me, block, model }: { s: Shipment; me: Me; bloc
   if (!c) return null;
   const rows = c.rows;
   return (
-    <Card className="mt-6">
+    <Card className="@container mt-6">
       {(() => { const w = wordsOf(block, { title: c.title, line: c.sub }); return <BlockHeader title={w.title} sub={w.line} />; })()}
       <dl className="divide-y divide-line">
         {rows.map((r, i) => (
-          <div key={i} className="grid gap-x-4 gap-y-0.5 px-5 py-2.5 sm:grid-cols-[170px_1fr]">
+          // (two columns only where the card is wide enough for the value; in a narrow column the name stands over it)
+          <div key={i} className="grid gap-x-4 gap-y-0.5 px-5 py-2.5 @md:grid-cols-[170px_1fr]">
             <dt className="text-[12.5px] text-muted">{L(r.k)}</dt>
             <dd className="text-[13.5px]">{L(r.v)}</dd>
           </div>

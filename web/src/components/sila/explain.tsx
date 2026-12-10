@@ -52,7 +52,7 @@ export function Explain({ title, body, className }: { title: Bi; body: Bi[]; cla
     <>
       <button ref={btnRef} type="button" onClick={(e) => { e.stopPropagation(); e.preventDefault(); setOpen(!open); }} aria-expanded={open} aria-controls={id}
         aria-label={said(lang, "shell.whatIs", { title: { text: title } })}
-        className={cx("inline-flex size-5 shrink-0 items-center justify-center rounded-full align-middle text-faint transition hover:text-fg focus-visible:text-fg", open && "text-fg", className)}>
+        className={cx("relative inline-flex size-5 shrink-0 items-center max-sm:after:absolute max-sm:after:-inset-3 max-sm:after:content-[''] justify-center rounded-full align-middle text-faint transition hover:text-fg focus-visible:text-fg", open && "text-fg", className)}>
         <CircleHelp className="size-[15px]" strokeWidth={1.8} />
       </button>
       {open && at && createPortal(

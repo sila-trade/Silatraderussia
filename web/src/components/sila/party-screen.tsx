@@ -15,7 +15,7 @@ import { chooseSeat, currentMe, signInUrl } from "@/lib/live/session";
 import { ArrowLeft, BadgeCheck, Check, ChevronDown, CircleCheck, FilePen, FileUp, Inbox, Lock, Mail, Plus, Wrench } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { LangToggle } from "@/components/lang-toggle";
-import { FromTo, ItemBadge, rel, TermsLine, useNow, useSay, useTx, WithRefs } from "@/components/sila/bits";
+import { FromTo, ItemBadge, rel, StillNeeded, TermsLine, useNow, useSay, useTx, WithRefs } from "@/components/sila/bits";
 import { releasedCard } from "@/lib/sila/link-card";
 import { cameInWords, claimedWords, datesNowWords, draftCheckWords, forwarderSendsLine, packagesWeight, requestedLine, declineAskedWords, declinedWords, issuerWords, linkClosedWords, linkHeadWords, withdrawnWords, declinedLinkWords, takenBackWords, linkDoneWords } from "@/lib/sila/link-words";
 import { sentForSeller, canOpenAsked, canWithdrawAsk, canAcceptOrder, canAddInvoice, canDeclineOrder, canReleaseByTelex, canReplace, declinableAs, mustRegister } from "@/lib/sila/policy";
@@ -23,7 +23,7 @@ import { MoreInvoices, RequestDocument, ShareAsked } from "./checklist";
 import { Suggestions } from "./suggestions";
 import { Thread } from "@/components/sila/messages";
 import { SubmitModal } from "@/components/sila/submit";
-import { btn, Card, CardHeader, cx, Empty, field, label, Select } from "@/components/ui";
+import { btn, Card, CardHeader, cx, DayInput, Empty, field, label, Select } from "@/components/ui";
 import { fmtDate, homeDay, homeDayOf } from "@/lib/format";
 import { docOn, isBill, travelsBy } from "@/lib/sila/catalog";
 import { useTariff } from "@/components/sila/tariff-codes";
@@ -41,6 +41,7 @@ import { TitlePass } from "@/components/sila/title-pass";
 import { SurrenderAnswer } from "@/components/sila/surrender";
 import { ComingToBank, PresentToBank } from "@/components/sila/bank-present";
 import { CreditTerms } from "@/components/sila/credit-request";
+import { SUBMIT_UI } from "@/lib/sila/doc-ui";
 import { accountLineCard, type AccountLineCard, carriageCard, type CarriageCard, eblAccountCard, type EblAccountCard, messagesCard, type MessagesCard, orderAnswerCard, type OrderAnswerCard, orderChangeCard, type OrderChangeCard } from "@/lib/sila/party-cards";
 import { AdvancePayment } from "@/components/sila/advance-payment";
 import { AmendmentAnswer, CollectionSteps, CollectionTerms, DeclineAmendment, DeclineCredit, GoodsAtBank, PresentedToYou } from "@/components/sila/bank-acts";
@@ -126,7 +127,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
           <LangToggle wrap="ms-auto" className="rounded-lg text-muted hover:bg-surface-2" />
         </div>
       </header>
-      <div className="mx-auto max-w-[980px] px-4 pb-24 pt-8 sm:px-8">{body}</div>
+      <div className="mx-auto max-w-[980px] px-4 pb-28 pt-8 sm:px-8">{body}</div>
       {!preview && <Suggestions />}
     </main>
   );
@@ -604,6 +605,7 @@ function AccountCard({ s, org, token, card }: { s: Shipment; org: Org; token: st
           </div>
           {LIVE && <div className="mt-3"><Problem text={problem} /></div>}
           <button disabled={!name.trim()} onClick={() => claim(name)} className={cx(btn.primary, "mt-4")}>{say(PARTY_UI.account.register)}</button>
+          <StillNeeded items={[!name.trim() && say(UI.needYourName)]} className="mt-2" />
           <TermsLine act="register" className="mt-2" />
         </>
       )}
@@ -782,14 +784,15 @@ function DatesUpdate({ s, me, dates, block }: { s: Shipment; me: Me; dates: NonN
           {wordsOf(block, { title: dates.title }).title && <h2 className="text-[13.5px] font-semibold">{say(wordsOf(block, { title: dates.title }).title!)}</h2>}
           {saved && <p className="mt-0.5 text-[12.5px] text-muted">{say(datesNowWords(saved))}</p>}
         </div>
-        {ship && <div className="w-44"><label className="mb-1 block text-[12px] text-muted" htmlFor="d-ship">{etd && etd <= today ? say(PARTY_UI.dates.shipped) : say(PARTY_UI.dates.ships)}</label><input id="d-ship" type="date" value={etd} onChange={(e) => { setEtd(e.target.value); setSaved(false); }} className={field} aria-label={say(PARTY_UI.dates.newShip)} /></div>}
-        {arrive && <div className="w-44"><label className="mb-1 block text-[12px] text-muted" htmlFor="d-arrive">{eta && eta <= today ? say(PARTY_UI.dates.arrived) : say(PARTY_UI.dates.arrives)}</label><input id="d-arrive" type="date" min={etd} value={eta} onChange={(e) => { setEta(e.target.value); setSaved(false); }} className={field} aria-label={say(PARTY_UI.dates.newArrival)} /></div>}
+        {ship && <div className="w-44"><label className="mb-1 block text-[12px] text-muted" htmlFor="d-ship">{etd && etd <= today ? say(PARTY_UI.dates.shipped) : say(PARTY_UI.dates.ships)}</label><DayInput id="d-ship" value={etd} onChange={(e) => { setEtd(e.target.value); setSaved(false); }} className={field} aria-label={say(PARTY_UI.dates.newShip)} /></div>}
+        {arrive && <div className="w-44"><label className="mb-1 block text-[12px] text-muted" htmlFor="d-arrive">{eta && eta <= today ? say(PARTY_UI.dates.arrived) : say(PARTY_UI.dates.arrives)}</label><DayInput id="d-arrive" min={etd} value={eta} onChange={(e) => { setEta(e.target.value); setSaved(false); }} className={field} aria-label={say(PARTY_UI.dates.newArrival)} /></div>}
         <button disabled={!changed || (!!eta && !!etd && eta < etd)} onClick={() => {
           // a later sailing pushes the arrival back by the same days unless the arrival was changed too
           const shift = s.etd && s.eta && etd && eta === homeDay(s.eta) ? Math.round((new Date(etd).getTime() - new Date(homeDay(s.etd)).getTime()) / 86_400_000) : 0;
           const newEtd = etd ? onDay(s.etd, etd) : undefined, newEta = shift ? new Date(new Date(s.eta!).getTime() + shift * 86_400_000).toISOString() : eta ? onDay(s.eta, eta) : undefined;
           updateDates(me.actor, s.id, newEtd, newEta); setSaved(true);
         }} className={btn.secondary}>{say(UI.update)}</button>
+        {!!eta && !!etd && eta < etd && <p role="status" className="w-full text-[12.5px] text-warn">{say(SUBMIT_UI.theArrivalCanTBe)}</p>}
       </div>
     </div>
   );

@@ -5,7 +5,7 @@ import { homeDayOf } from "@/lib/format";
 import type { Me } from "@/lib/sila/me";
 import { recordEarlyRelease, recordRelease } from "@/lib/sila/store";
 import type { Shipment } from "@/lib/sila/types";
-import { btn, cx, field, label, Modal, Select } from "../ui";
+import { btn, cx, DayInput, field, label, Modal, Select } from "../ui";
 import { RELEASED_MARK_UI } from "@/lib/sila/broker-ui";
 import { useSay } from "@/components/sila/bits";
 import { declarationOf, filedInCustoms } from "@/lib/sila/engine";
@@ -51,7 +51,7 @@ export function MarkReleased({ s, me, open, onClose }: { s: Shipment; me: Me; op
       </div>}
       <p className="mb-3 text-[13px] leading-relaxed text-muted">{say(isEarly ? RELEASED_MARK_UI.declarationOwedAfter : RELEASED_MARK_UI.onlyOnceCustomsHasReleased)}</p>
       <label className={label} htmlFor="rel-on">{say(RELEASED_MARK_UI.releasedOn)}</label>
-      <input id="rel-on" type="date" value={on} min={(!isEarly && from) || undefined} max={today} onChange={(e) => setOn(e.target.value)} className={field} />
+      <DayInput id="rel-on" value={on} min={(!isEarly && from) || undefined} max={today} onChange={(e) => setOn(e.target.value)} className={field} />
       {isEarly ? <>
         <label className={cx(label, "mt-3")} htmlFor="rel-basis">{say(RELEASED_MARK_UI.filedOn)}</label>
         <Select id="rel-basis" value={basis} onChange={(e) => setBasis(e.target.value as EarlyReleaseBasis)} className={field}>

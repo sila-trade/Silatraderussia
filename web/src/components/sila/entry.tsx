@@ -6,10 +6,10 @@ import { BANK_TYPES, creditCallsUsual } from "@/lib/sila/bank";
 import { countriesBy, DOC, INCOTERMS, incotermOf, onList, PACKAGE_KINDS, POSTS, TRANSPORT_ITEMS, VEHICLES } from "@/lib/sila/catalog";
 import { codesAt, fileCodeAt } from "@/lib/sila/engine";
 import { currencies, lineName, lineOf, tariffReady, isTariffCode, TARIFF_DIGITS } from "@/lib/sila/tariff";
-import { type Bi, listIn } from "@/lib/i18n";
+import { type Bi, listIn, unitIn } from "@/lib/i18n";
 import { type DocType, type Line, type Mode, type Shipment, type State } from "@/lib/sila/types";
 import { useT } from "../i18n-provider";
-import { btn, cx, field, label, Select } from "../ui";
+import { btn, cx, DayInput, field, label, Select } from "../ui";
 import { useSay, useTx } from "./bits";
 import { callsForWords, fileDeclaresWords, formSeller, standsInBlock, lineNoWords, removeLineWords, toShipperOrderWords } from "@/lib/sila/entry-words";
 import { PortPicker } from "./place-picker";
@@ -123,7 +123,7 @@ function Fields({ type, value, onChange, s, st, doubt, filled, by, part }: { typ
       case "number": return wrap(r, <>{head(r, id)}
         <input id={id} type="number" min={0} step="any" value={v === undefined || v === null ? "" : String(v)} onChange={(e) => put(r, e.target.value === "" ? undefined : Number(e.target.value))} className={cx(field, "ltr", d(r.key))} /></>);
       case "date": return wrap(r, <>{head(r, id)}
-        <input id={id} type="date" value={String(v ?? "").slice(0, 10)} onChange={(e) => put(r, e.target.value)} className={cx(field, "ltr", d(r.key))} /></>);
+        <DayInput id={id} value={String(v ?? "").slice(0, 10)} onChange={(e) => put(r, e.target.value)} className={cx(field, "ltr", d(r.key))} /></>);
       case "list": return wrap(r, <>{head(r, id)}
         <ListInput id={id} value={v as string[] | undefined} onChange={(x) => put(r, x)} placeholder={r.placeholder} className={cx(field, "ltr", d(r.key))} />
         {r.hint && !(v as string[] | undefined)?.length && <p className="mt-1 text-[12px] text-muted">{say(r.hint)}</p>}</>);
@@ -293,7 +293,7 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
               {!fc && l.hs.length >= 6 && <p className="mt-1.5 text-[12px] text-muted">{kw ? L(lineName(kw)) : isTariffCode(l.hs) && tariffReady() ? say(ENTRY_UI.notALineOfTnved) : say(ENTRY_UI.tnvedUses10Digits)}</p>}
               {kind === "invoice" && <div className="mt-3 grid gap-3 sm:grid-cols-4">
                 {numIn(i, "qty", say(ENTRY_UI.quantity))}
-                <div><label htmlFor={`l${i}-unit`} className={label}>{say(ENTRY_UI.unit)}</label><input id={`l${i}-unit`} value={l.unit} onChange={(e) => put(i, { unit: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.unit`))} /><Check k={`lines.${i}.unit`} /></div>
+                <div><label htmlFor={`l${i}-unit`} className={label}>{say(ENTRY_UI.unit)}</label><input id={`l${i}-unit`} value={unitIn(l.unit, lang)} onChange={(e) => put(i, { unit: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.unit`))} /><Check k={`lines.${i}.unit`} /></div>
                 {numIn(i, "unitPrice", say(ENTRY_UI.unitPrice))}
                 {numIn(i, "value", say(ENTRY_UI.value))}
               </div>}
@@ -314,8 +314,8 @@ function LinesEditor({ kind, type, lines, onChange, origin, currency, codes, fil
                 return <div className="mt-3">
                   <div className="grid gap-3 sm:grid-cols-3">
                     <div><label htmlFor={`l${i}-batch`} className={label}>{say(ENTRY_UI.batch)}{star("batch")}</label><input id={`l${i}-batch`} value={l.batch ?? ""} onChange={(e) => put(i, { batch: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.batch`))} /><Check k={`lines.${i}.batch`} noted /></div>
-                    <div><label htmlFor={`l${i}-produced`} className={label}>{say(ENTRY_UI.produced)}{star("produced")}</label><input id={`l${i}-produced`} type="date" value={(l.produced ?? "").slice(0, 10)} onChange={(e) => put(i, { produced: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.produced`))} /><Check k={`lines.${i}.produced`} noted /></div>
-                    <div><label htmlFor={`l${i}-expires`} className={label}>{say(ENTRY_UI.expires)}{star("expires")}</label><input id={`l${i}-expires`} type="date" value={(l.expires ?? "").slice(0, 10)} onChange={(e) => put(i, { expires: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.expires`))} /><Check k={`lines.${i}.expires`} noted /></div>
+                    <div><label htmlFor={`l${i}-produced`} className={label}>{say(ENTRY_UI.produced)}{star("produced")}</label><DayInput id={`l${i}-produced`} value={(l.produced ?? "").slice(0, 10)} onChange={(e) => put(i, { produced: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.produced`))} /><Check k={`lines.${i}.produced`} noted /></div>
+                    <div><label htmlFor={`l${i}-expires`} className={label}>{say(ENTRY_UI.expires)}{star("expires")}</label><DayInput id={`l${i}-expires`} value={(l.expires ?? "").slice(0, 10)} onChange={(e) => put(i, { expires: e.target.value })} className={cx(field, "ltr", mark(`lines.${i}.expires`))} /><Check k={`lines.${i}.expires`} noted /></div>
                   </div>
                   {why && <RequiredNote why={why} />}
                 </div>;

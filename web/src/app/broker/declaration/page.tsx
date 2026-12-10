@@ -57,7 +57,7 @@ function CopyBtn({ value }: { value: string }) {
   const [done, setDone] = useState(false);
   return (
     <button onClick={() => { navigator.clipboard?.writeText(plainText(value)).catch(() => {}); setDone(true); setTimeout(() => setDone(false), 1200); }}
-      className="shrink-0 rounded-md p-1 text-faint hover:bg-surface-2 hover:text-fg" aria-label="copy">
+      className="shrink-0 rounded-md p-1 text-faint max-sm:-m-3 max-sm:p-[15px] hover:bg-surface-2 hover:text-fg" aria-label="copy">
       {done ? <Check className="size-3.5 text-ok" /> : <Copy className="size-3.5" />}
     </button>
   );

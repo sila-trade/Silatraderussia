@@ -207,6 +207,24 @@ html[lang="ar"] main p {
 .scroll-row::-webkit-scrollbar {
   display: none;
 }
+/* With no scrollbar, the end that still holds tabs fades out until the row is scrolled to it (where scroll-driven
+   animation exists; elsewhere the row is as it was). */
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes row-fade {
+  0%, 92% { --fade-end: 1.75rem; }
+  100% { --fade-end: 0px; }
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-row {
+    mask-image: linear-gradient(to right, #000 calc(100% - var(--fade-end)), transparent);
+    animation: row-fade linear both;
+    animation-timeline: scroll(self inline);
+  }
+}
 
 /* Quiet section label inside a card (normal case, never letter-spaced) */
 .subhead {

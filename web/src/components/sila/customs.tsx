@@ -62,9 +62,9 @@ export function LocationPicker({ st, value, onChange, count }: { st: State; valu
   const server = LIVE ? postCounts() : undefined;
   const n = server ? (posts: string[]) => posts.reduce((k, p) => k + (server[p] ?? 0), 0) : count ?? ((posts: string[]) => sharedAt(st, posts).filter(isOpenForCustoms).length);
   return (
-    <label className="flex items-center gap-2 text-[12.5px] text-muted">
+    <label className="flex items-center gap-2 text-[12.5px] text-muted max-sm:w-full">
       <span className="shrink-0">{say(CUSTOMS_UI.location)}</span>
-      <Select aria-label={say(CUSTOMS_UI.location)} value={value} onChange={(e) => onChange(e.target.value)} className={cx(field, "w-auto min-w-0 py-2 text-fg")}>
+      <Select aria-label={say(CUSTOMS_UI.location)} value={value} onChange={(e) => onChange(e.target.value)} className={cx(field, "w-auto min-w-0 py-2 text-fg max-sm:flex-1")}>
         <option value="all">{say(CUSTOMS_UI.allPosts)} ({n(ALL_POSTS)})</option>
         {ALL_POSTS.map((p) => <option key={p} value={p}>{L(POSTS[p].customs)} ({n([p])})</option>)}
       </Select>

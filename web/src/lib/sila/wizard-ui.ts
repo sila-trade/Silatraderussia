@@ -32,6 +32,10 @@ export const WIZARD_UI = {
   chooseWhichOfYourBrokers: b("Choose which of your brokers clears it.", "Выберите, кто из ваших таможенных представителей оформит поставку."),
   chosenNowWithTheFile: b("Chosen now, with the file: it stays as chosen.", "Выбирается сейчас, при открытии досье, и в дальнейшем не меняется."),
   companyName: b("Company name", "Наименование компании"),
+  // what "Continue" waits for on a company being named, said in "Still needed: …" (bits.tsx StillNeeded)
+  needCountry: b("the country", "страна"),
+  needEmail: b("the e-mail address", "адрес электронной почты"),
+  needName: b("the company name", "наименование компании"),
   continue: b("Continue", "Продолжить"),
   country: b("Country", "Страна"),
   coveredByYourAppointmentOf: b("Covered by your appointment of", "На поставку распространяется ваше назначение таможенного представителя"),

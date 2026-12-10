@@ -164,7 +164,7 @@ stage("dairy", async (k) => {
   // the truck reaches Verkhny Lars: the importer moves the arrival to the day (the run's day, as the packs do: scripts/packs/README.md)
   await col.getByRole("button", { name: T(/^Change dates$/) }).first().click(); await col.waitForTimeout(300);
   const dates = col.getByRole("dialog");
-  await dates.locator("input[type=date]").nth(1).fill(day(0).slice(0, 10));
+  await dates.locator("input[data-day]").nth(1).fill(day(0).slice(0, 10));
   await dates.getByRole("button", { name: T(/^Save the new dates$/) }).click(); await col.waitForTimeout(1200);
   await go(col, `/trade/shipment/?id=${id}`, 1800);
   const rel = col.getByRole("button", { name: T(/^Mark as released$/) });

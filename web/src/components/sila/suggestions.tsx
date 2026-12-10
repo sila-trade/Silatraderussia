@@ -30,7 +30,7 @@ export function Suggestions() {
   };
   const close = () => { setOpen(false); if (state !== "sending") setState(""); };
   return (
-    <div className="fixed bottom-5 end-5 z-40 flex flex-col items-end gap-3 print:hidden">
+    <div className="fixed bottom-5 end-5 z-40 flex max-sm:bottom-[max(1.25rem,env(safe-area-inset-bottom))] flex-col items-end gap-3 print:hidden">
       {open && (
         <div role="dialog" aria-labelledby="suggest-title" className="rise w-[min(22rem,calc(100vw-2rem))] rounded-xl border border-line bg-surface-solid p-4 shadow-2xl">
           <div className="flex items-start justify-between gap-3">

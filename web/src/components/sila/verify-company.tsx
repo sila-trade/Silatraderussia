@@ -13,8 +13,8 @@ import { signedAct, runSigned } from "@/lib/sila/store";
 import { verifyCard, type VerifyCard } from "@/lib/sila/party-cards";
 import { useT } from "../i18n-provider";
 import { SignDrawer } from "../sign-drawer";
-import { btn, Card, CardHeader, cx, field, label, Modal } from "../ui";
-import { useNow, useSay, useTx } from "./bits";
+import { btn, Card, CardHeader, cx, DayInput, field, label, Modal } from "../ui";
+import { StillNeeded, useNow, useSay, useTx } from "./bits";
 import { KybChecks } from "./kyb";
 import { extractFromWords, registryOfWords } from "@/lib/sila/screening-words";
 import { autofillWords, pagesWords } from "@/lib/sila/upload-words";
@@ -55,9 +55,14 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
   if (!c || !k) return null;
   const set = (x: Partial<typeof f>) => setF((v) => ({ ...v, ...x }));
   const given = k.given;
-  const needsFile = !file && !given?.extract;
   // the account is optional (the owner, 10 November)
-  const ready = !needsFile && f.registryNo.trim() && f.authority.trim() && f.signatory.trim();
+  const missing = [
+    !file && !given?.extract && say(VERIFY_UI.needExtract),
+    !f.registryNo.trim() && say(VERIFY_UI.needRegistrationNumber),
+    !f.authority.trim() && say(VERIFY_UI.needRegistry),
+    !f.signatory.trim() && say(VERIFY_UI.needSignatory),
+  ];
+  const ready = !missing.some(Boolean);
   const country = L(COUNTRY[o.country] ?? { en: o.country });
   const start = () => {
     setF({ registryNo: given?.registryNo ?? "", authority: given?.authority ?? "", issued: given?.issued?.slice(0, 10) ?? "", signatory: given?.signatory ?? "", title: given?.title ?? "", iban: given?.iban ?? "", bank: given?.bank ?? "" });
@@ -94,7 +99,7 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
         {footer && <div className="border-t border-line px-5 py-4">{footer}</div>}
       </Card>}
       <Modal open={open && !sign} onClose={() => setOpen(false)} wide title={say(VERIFY_UI.verifyYourCompany)}
-        footer={<><button onClick={() => setOpen(false)} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!ready} onClick={() => setSign(true)} className={btn.primary}>{say(VERIFY_UI.reviewAndSign)}</button></>}>
+        footer={<><StillNeeded items={missing} className="w-full sm:me-auto sm:w-auto" /><button onClick={() => setOpen(false)} className={btn.ghost}>{say(UI.cancel)}</button><button disabled={!ready} onClick={() => setSign(true)} className={btn.primary}>{say(VERIFY_UI.reviewAndSign)}</button></>}>
         <div className="space-y-5 text-[13px]">
           <fieldset>
             <legend className="mb-2 font-medium">{say(VERIFY_UI.yourRegistryExtract)}</legend>
@@ -122,7 +127,7 @@ export function VerifyCompany({ me, className, onLink, footer, card }: { me: Me;
             <div className="grid gap-3 sm:grid-cols-3">
               <div><label htmlFor="vc-no" className={label}>{say(VERIFY_UI.registrationNumber)}</label><input id="vc-no" value={f.registryNo} onChange={(e) => set({ registryNo: e.target.value })} className={cx(field, "ltr")} /></div>
               <div><label htmlFor="vc-auth" className={label}>{say(VERIFY_UI.registryThatKeepsIt)}</label><input id="vc-auth" value={f.authority} onChange={(e) => set({ authority: e.target.value })} className={field} /></div>
-              <div><label htmlFor="vc-issued" className={label}>{say(VERIFY_UI.issuedOn)}</label><input id="vc-issued" type="date" value={f.issued} onChange={(e) => set({ issued: e.target.value })} className={field} /></div>
+              <div><label htmlFor="vc-issued" className={label}>{say(VERIFY_UI.issuedOn)}</label><DayInput id="vc-issued" value={f.issued} onChange={(e) => set({ issued: e.target.value })} className={field} /></div>
             </div>
             {/* older than six months, as Sila's review counts it (183 days): said here, where a recent one can still be given */}
             {f.issued && now - Date.parse(f.issued) > 183 * 86_400_000 && <p role="status" className="mt-2 text-[12.5px] text-warn">{say(VERIFY_UI.extractOverSixMonths)}</p>}
