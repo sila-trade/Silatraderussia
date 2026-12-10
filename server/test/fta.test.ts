@@ -6,6 +6,9 @@ import { COMMANDS, type Entered } from "@core/actions";
 import { FORM } from "./form";
 import { RULES } from "@core/catalog";
 import { goodToAdd, originClaim } from "@core/engine";
+import { renderBi } from "@core/msg";
+import { actMsg } from "@core/workflow/act-words";
+import { docActs } from "@core/workflow/acts";
 import { resetEnv, setEnv } from "@core/env";
 import { INSTRUMENT } from "@core/law";
 import { FTA_PROOF } from "@core/regulation/fta";
@@ -262,6 +265,9 @@ describe("the trigger and the checklist", () => {
 
   it("asks the documents of direct delivery where a preference or an agreement's rate is claimed, not under the CIS rules of 1993 (CA-03, L3-02)", () => {
     expect(item(open("IR", "0201100001"), "OTHER")?.rule).toBe("O-DIRECT");
+    // (the task to send it is named as its row is, never "the other document")
+    const direct = file(open("IR", "0201100001")), row = direct.checklist.find((i) => i.rule === "O-DIRECT")!;
+    expect(renderBi(actMsg(direct, { act: docActs(direct).find((a) => a.id === `send.${row.key}`)!, row: row.key, org: "gorizont", state: "open", on: [] } as never, "do"), { st, s: direct, viewer: "gorizont" }).en).toMatch(/^Send the documents of direct delivery/);
     expect(item(open("VN", "0207141001"), "OTHER")?.rule).toBe("O-DIRECT");
     expect(item(open("CN", "0207141001"), "OTHER")).toBeUndefined();
     // (Uzbekistan's and Turkmenistan's goods: rules that set no direct delivery; Tajikistan's, under the rules of 2009, only
