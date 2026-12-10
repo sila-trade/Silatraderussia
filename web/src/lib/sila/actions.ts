@@ -4028,7 +4028,7 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
     termsMoved && b(`Terms: ${termsWere.en} → ${s.incoterm}`, `Условия: ${ruOf(termsWere)} → ${s.incoterm}`),
     // (the documents it adds and drops are what the others act on: as the history says them, without the heading again)
     moved.added.length > 0 && renderBi(msg("notice.setCarriage.3", { labels: { list: moved.added.map((it) => ({ text: it.label, noun: true as const })), join: "bare" } })),
-    moved.dropped.length > 0 && renderBi(msg("notice.setCarriage.4", { labels: { list: moved.dropped.map((it) => ({ text: it.label, noun: true as const })), join: "bare" } })),
+    moved.dropped.length > 0 && renderBi(msg("title.applyRules.notNeeded", { label: { text: { en: listIn(moved.dropped.map((it) => lowerFirst(it.label.en)), "en", { and: false }), ru: listIn(moved.dropped.map((it) => lowerFirstRu(ruOf(it.label))), "ru", { and: false }) } } })),
   ].filter((x): x is Bi => !!x);
   addEvent(s, now(), renderBi(msg("history.setCarriage.how", { lines: { list: lines.map((x) => ({ text: x })), join: "semi" } })), nameOf(st, a));
   for (const p of new Set(partiesOf(s))) if (p !== a.org && !doneOnLink(st, s, p))

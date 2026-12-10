@@ -650,7 +650,6 @@ export const MESSAGES = {
   "notice.correctDetails.2": { en: "Revise it to the goods on the file now, and send it to the shipper to check again.", ru: "Исправьте его по текущим сведениям о товарах в досье и направьте грузоотправителю на повторную проверку.", moved: true },
   "notice.setCarriage.1": { en: "How the goods travel · {file}", ru: "Способ перевозки · {file}", p: { file: "code" }, moved: true },
   "notice.setCarriage.3": { en: "Added: {labels}", ru: "Добавлено: {labels}", p: { labels: "list" }, moved: true },
-  "notice.setCarriage.4": { en: "No longer needed: {labels}", ru: "Больше не требуется: {labels}", p: { labels: "list" }, moved: true },
   "notice.setCarriage.2": { en: "{who} changed it.", ru: "Изменения внесла компания {who}.", p: { who: "org" }, moved: true },
   "notice.releaseByTelex.1": { en: "Issue the {order} for {imp} once your carrier's release reaches you.", ru: "Выдайте {order} компании {imp}, как только получите от своего перевозчика телекс-релиз.", p: { imp: "text", order: "docType" }, moved: true },
   "notice.setShared.1": { en: "{org} sent the file to you again · {file}", ru: "Компания {org} снова направила вам досье · {file}", p: { org: "org", file: "code" }, moved: true },
