@@ -443,8 +443,8 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
         : renderBi(msg("bankRules.againstTerms.4", { rule: { code: `${rule}` } })), docs: [tr.id], credit: true });
   }
   if (lc && k?.expiry) rows.push(presented
-    ? { label: b("Presented before expiry", "Представлено до истечения срока"), ok: homeDay(presented) <= homeDay(until.expiry!), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: k.expiry } })), docs: [], credit: true }
-    : { label: b("Presented before expiry", "Представлено до истечения срока"), ok: null, detail: renderBi(msg("bankRules.expiry.only", { expiry: { date: k.expiry } })), docs: [] });
+    ? { label: b("Presented before expiry", "Представлено до истечения срока"), ok: homeDay(presented) <= homeDay(until.expiry!), detail: renderBi(msg("bankRules.expiry.presented", { at: { date: presented }, expiry: { date: until.expiry } })), docs: [], credit: true }
+    : { label: b("Presented before expiry", "Представлено до истечения срока"), ok: null, detail: renderBi(msg("bankRules.expiry.only", { expiry: { date: until.expiry } })), docs: [] });
   // an eBL is presented electronically, which the bank takes only under a credit subject to eUCP (field 40E; eUCP 2.1 Art. e1)
   if (lc && k && s.billKind === "ebl") {
     const r = k.rules, ok = r ? /^EUCP/i.test(r) : null;

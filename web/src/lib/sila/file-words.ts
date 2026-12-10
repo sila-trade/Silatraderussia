@@ -2,7 +2,7 @@ import { countOf, msg, renderBi, counted, fragment } from "./msg";
 import { type Bi, listBi, listIn, upperFirst, ruOf, lowerFirstRu } from "../i18n";
 import { fmtHome, relDays } from "../format";
 import { agencyWhen, forAgency } from "./agency";
-import { answersCall, bankCalls, creditConfirmed, creditOf } from "./bank";
+import { answersCall, bankCalls, creditConfirmed, creditOf, lastToPresent } from "./bank";
 import { customsAt, DECL_STATE, incotermOf, itemsNamed, POSTS, overland } from "./catalog";
 import { agentOf, customsSide, declarationOf, declStage, hasArrived, isOpen, orderOf, postNotice, preparable, releaseOf, rowSender, sharedWithCustoms, sharesOnAccept } from "./engine";
 import { eblHolderOf, eblLive, originalsRecord, originalsToReturn, originalsTracking, originalsWhere } from "./bills";
@@ -139,7 +139,7 @@ export function overviewWords(st: Pick<State, "orgs" | "docs">, s: Shipment, org
     // (a credit the bank recorded cancelled says so: the cancelled file's key facts still read "Expires 15 Dec 2026",
     // audit of 15 November)
     creditExpires: creditCancelled(s) ? renderBi(msg("fileWords.overviewWords.1", { at: { date: cancelOutcome(s)!.at } }))
-      : k?.expiry ? renderBi(msg("fileWords.overviewWords.2", { expiry: { date: k.expiry } })) : undefined,
+      : k?.expiry ? renderBi(msg("fileWords.overviewWords.2", { expiry: { date: lastToPresent(st as never, s).expiry! } })) : undefined,
     originals: !o ? undefined : o.how === "telex" ? b("Telex release: none needed", "Телекс-релиз: оригиналы не нужны")
       : b(`${where?.en ?? (o.how === "bank" ? "Through the banks" : "By courier")}${o.issued ? ` · ${o.issued} issued` : ""}${track ? ` · ${track}` : ""}`, `${where ? ruOf(where) : (o.how === "bank" ? "Через банки" : "Курьером")}${o.issued ? ` · выдано оригиналов: ${o.issued}` : ""}${track ? ` · ${track}` : ""}`),
     // the declaration's number in the customs system: filed, then released (the owner, 2 November)

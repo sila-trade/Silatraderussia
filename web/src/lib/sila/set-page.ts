@@ -1,7 +1,7 @@
 import { msg, renderBi } from "./msg";
 import { type Bi, listBi } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
-import { answersCall, bankCalls, bankSetDocs, creditCurrency, creditOf, eucp, notIn, shortList } from "./bank";
+import { answersCall, bankCalls, bankSetDocs, creditCurrency, creditOf, eucp, lastToPresent, notIn, shortList } from "./bank";
 import { setCard, setPage } from "./bank-card";
 import { actMeta, adviceWords, calledForBy, collectionTermsLine, draweeSaidWords, notToPick, toBankLabel } from "./bank-words";
 import { DOC, docAs, docOn } from "./catalog";
@@ -124,7 +124,7 @@ export function setMakerPage(st: State, s: Shipment, org: string): PageBlock[] {
         ...(k ? [{ kind: "fact", heading: b("Number", "Номер"), line: b(k.ref ?? "") }] : []),
         ...(k?.bank ? [{ kind: "fact", heading: b("Issuing bank", "Банк-эмитент"), line: k.bank }] : []),
         ...(k?.amount !== undefined ? [{ kind: "fact", heading: b("Amount", "Сумма"), line: money(k.amount) }] : []),
-        ...(k?.expiry ? [{ kind: "fact", heading: b("Expiry", "Срок действия"), line: b(fmtDate(k.expiry, "en"), fmtDate(k.expiry, "ru")) }] : []),
+        ...(k?.expiry ? [{ kind: "fact", heading: b("Expiry", "Срок действия"), line: b(fmtDate(lastToPresent(st, s).expiry!, "en"), fmtDate(lastToPresent(st, s).expiry!, "ru")) }] : []),
         ...(k?.availableWith ? [{ kind: "fact", heading: b("Available with", "Исполняется в"), line: b(k.availableWith) }] : []),
         ...(s.bank && org === s.exporter ? [{ kind: "fact", heading: toBankLabel(s), line: st.orgs[s.bank]?.short }] : []),
         // the seller's own bank, if it presents through one, is asked once, when it presents the set

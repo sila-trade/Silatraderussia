@@ -4,11 +4,11 @@ import { agencyDecides } from "../agency";
 import { byHand, surrenderee } from "../parties";
 import { throughBanks, type BankAct, type BankActKind, type BankSet, type ChecklistItem, type Doc, type DocType, type Shipment, type State, type Ebl } from "../types";
 import { billForm, billOn, customsAt, DOC, docOn, docsNamed, dueWords, incotermOf, papersFor, sellerCarries, TRANSPORT_ITEMS } from "../catalog";
-import { actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk } from "../bank";
+import { lastToPresent, actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk } from "../bank";
 import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
-import { billRevisedForGoods, doAgainstWords, eblOnFile, eblHeldDoc, eblPasser, lastEblStep, handOverBy, originalsAt, originalsRecord, originalsSending, originalsLine, originalsReceived, guaranteeStage, guaranteeLine, guaranteeBank, deliveredOnGuarantee, billIssuerOnFile, billShipper, billStage, draftBill, eblBackOnPaper, eblDocsOf, eblInSila, eblLive, eblOf, guaranteeOf, guaranteeReturned, isEbl, originalsToReturn, telexRelease, guaranteeOut, eblActiveHolder, eblHolderOf, eblActive, eblLastStep } from "../bills";
+import { guaranteeBankFor, billRevisedForGoods, doAgainstWords, eblOnFile, eblHeldDoc, eblPasser, lastEblStep, handOverBy, originalsAt, originalsRecord, originalsSending, originalsLine, originalsReceived, guaranteeStage, guaranteeLine, guaranteeBank, deliveredOnGuarantee, billIssuerOnFile, billShipper, billStage, draftBill, eblBackOnPaper, eblDocsOf, eblInSila, eblLive, eblOf, guaranteeOf, guaranteeReturned, isEbl, originalsToReturn, telexRelease, guaranteeOut, eblActiveHolder, eblHolderOf, eblActive, eblLastStep } from "../bills";
 import { actsOf, replacementOf, advanceSentOf, adviceOf, amendmentAnswer, amendmentOf, amendmentState, cancelAccepted, cancelOutcome, collectingAnswer, collectingOf, collectionDeclinedBy, creditCancelled, creditCancelOf, creditDeclinedOf, financingAnswer, financingGranted, financingKind, holdingBank, holdInstruction, holdReleased, instructionKind, instructionOf, keptOf, maturityAnswer, paysAtMaturity, presentedOn, waiverOf, waives } from "../money";
 import { byDue } from "../process";
 import type { Bi } from "../../i18n";
@@ -168,12 +168,14 @@ export function creditLine(st: St, s: Shipment, now: number): { lines: Msg[]; da
     ? msg(sailed ? "lead.planOf.shippedLate" : "lead.planOf.865", { etd: { date: lateOn }, latestShipment: { date: credit.latestShipment }, importer })
     : credit.latestShipment && !shipped && homeDay(credit.latestShipment) < today ? msg("lead.planOf.866", { latestShipment: { date: credit.latestShipment }, importer }) : undefined;
   const shipBy = credit.latestShipment && !shipped && !lateShip ? credit.latestShipment : undefined, expires = credit.expiry;
+  // (the expiry as the last day to present has it: a day the banks are shut on runs to the next banking day, UCP 600 art. 29 a)
+  const expiresOn = lastToPresent(st as never, s).expiry;
   const presentLate = !!presentLast && homeDay(presentLast) < today, sameDay = !!shipBy && !!expires && homeDay(shipBy) === homeDay(expires);
   const at = creditNames(credit), presentAt = at ? { en: at, ru: at } : shortOf(st, s.bank ?? s.importer);
   const lines: Msg[] = presentLate && presentLast ? [msg("lead.planOf.867", { ref, presentAt: { text: presentAt }, presentLast: { date: presentLast } })]
     : fixed && presentLast ? [msg("lead.planOf.868", { ref, presentLast: { date: presentLast } })]
-    : [...(sameDay ? [msg("lead.planOf.869", { ref, shipBy: { date: shipBy! } })] : shipBy ? [msg("lead.planOf.887", { ref, shipBy: { date: shipBy }, expires: { date: expires } })]
-      : expires ? [msg("lead.planOf.870", { ref, expires: { date: expires } })] : []), ...(shipped || lateShip ? [] : [msg("lead.planOf.871", { importer })])];
+    : [...(sameDay ? [msg("lead.planOf.869", { ref, shipBy: { date: shipBy! } })] : shipBy ? [msg("lead.planOf.887", { ref, shipBy: { date: shipBy }, expires: { date: expiresOn! } })]
+      : expires ? [msg("lead.planOf.870", { ref, expires: { date: expiresOn! } })] : []), ...(shipped || lateShip ? [] : [msg("lead.planOf.871", { importer })])];
   const days = presentLate ? [] : [...(presentLast ? [homeDay(presentLast)] : []), ...(shipBy ? [homeDay(shipBy)] : [])];
   return { lines: [...lines, ...(lateShip ? [lateShip] : [])], days };
 }
@@ -253,12 +255,12 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
       // (with the bank's shipping guarantee standing for them, an original goes to the agent in its place, and the
       // guarantee back to the bank; by-hand review of advance on paper, 30 November)
       if (g && !guaranteeReturned(s)) return msg("lead.originals.guaranteed", { name: { org: from, role: true }, courier: { code: sent.courier?.trim() || "none" }, day: { date: sent.at },
-        ref: { code: sent.ref?.trim() || "none" }, agent: { text: (s.agent ? st.orgs?.[s.agent]?.short : undefined) ?? agentOf(st as never, s) }, gBank: { org: g.bank ?? s.bank ?? s.importer } });
+        ref: { code: sent.ref?.trim() || "none" }, agent: { text: (s.agent ? st.orgs?.[s.agent]?.short : undefined) ?? agentOf(st as never, s) }, gBank: { text: guaranteeBankFor(st, s, s.importer) } });
       return msg("plan.originals.receive.body", { name: { org: from, role: true }, courier: { code: sent.courier?.trim() || "none" }, day: { date: sent.at }, ref: { code: sent.ref?.trim() || "none" },
         broker: { org: s.broker ?? s.importer, role: true }, order: { docType: "DO" }, agent: { text: (s.agent ? st.orgs?.[s.agent]?.short : undefined) ?? agentOf(st as never, s) } }); }
     const from = originalsOwed(st, s)?.from ?? s.exporter, sent = originalsSending(s);
     const where = sent ? msg("lead.planOf.215", { name: { org: from, role: true }, courier: { code: sent.courier ?? "" }, day: { date: sent.at } }) : msg("lead.planOf.216", { name: { org: from, role: true } });
-    return msg("lead.planOf.219", { agent: { org: s.agent, role: true }, bank: { org: g.bank ?? s.bank ?? s.importer, owns: true }, ref: { code: g.ref }, where: { msg: where } }); },
+    return msg("lead.planOf.219", { agent: { org: s.agent, role: true }, bank: { text: guaranteeBankFor(st, s, s.importer), owns: true }, ref: { code: g.ref }, where: { msg: where } }); },
   // (the goods delivered against the bank's guarantee and the original bills free: one handed in for it; bills.ts)
   "guarantee.handIn": (_st, s) => msg("plan.guarantee.handIn.body", { ref: { code: guaranteeOf(s)?.ref ?? "" }, bank: { org: guaranteeBank(s) ?? s.bank ?? s.importer }, why: { key: originalsReceived(s) ? "in" : "released" } }),
   "guarantee.toBank": (st, s) => { const line = guaranteeLine(st, s, s.importer); return [...(line ? [say(line)] : []), msg("lead.planOf.222")]; },
