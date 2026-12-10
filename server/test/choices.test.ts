@@ -57,7 +57,7 @@ describe("how the goods travel, after opening", () => {
     expect(told("gorizont", /In bulk on a chartered vessel/)).toBe(true);
     // (and what it added and dropped, in the mail's lines)
     const said = st.mails.filter((m) => m.to === "gorizont" && m.shipment === id).flatMap((m) => m.lines ?? []).map((x) => x.en);
-    expect(said).toEqual(expect.arrayContaining([expect.stringMatching(/^Added for how the goods travel: Weight certificate/), expect.stringMatching(/^No longer needed for how the goods travel: .*packing list/i)]));
+    expect(said).toEqual(expect.arrayContaining([expect.stringMatching(/^Added: weight certificate/i), expect.stringMatching(/^No longer needed: .*packing list/i)]));
     // and back into containers, by the importer
     COMMANDS.setCarriage(st, imp, id, { bulk: false });
     expect(file(id).bulk).toBeUndefined();

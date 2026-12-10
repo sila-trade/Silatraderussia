@@ -1230,7 +1230,9 @@ function screenProps(where: string, who: string, words: { screen: string; words:
     if (bill) problems.push(`${where}: ${at(w)} says "${bill[0]}" on a file under a sea waybill: "${w.words.en.slice(0, 200)}"`);
     // (a rail file may go by sea first, on a bill of lading of the sea leg or one multimodal bill, QA WL-08: the sentences that
     // say so (the sea leg, the multimodal bill, by sea first) keep the sea words; the rest of a rail file's texts do not)
-    const other = OTHER_MODES_WORDS[s.mode]?.exec(s.mode === "rail" ? w.words.en.split(/(?<=[.!?])\s+/).filter((x) => !/\b(multimodal|sea leg|sea bill|by sea)\b/i.test(x)).join(" ") : w.words.en);
+    // (a change of carriage says which documents it no longer needs: those are the old mode's, named so)
+    const said = w.words.en.replace(/No longer needed: [^.\n]*/gi, "");
+    const other = OTHER_MODES_WORDS[s.mode]?.exec(s.mode === "rail" ? said.split(/(?<=[.!?])\s+/).filter((x) => !/\b(multimodal|sea leg|sea bill|by sea)\b/i.test(x)).join(" ") : said);
     if (other) problems.push(`${where}: ${at(w)} says "${other[0]}" on a file by ${s.mode}: "${w.words.en.slice(0, 200)}"`);
     // (a record that names every party by name, the reader too: the eBL's chain of title, as printed with it)
     const selfLine = w.screen === "the eBL's chain of title" ? undefined : opensWithSelf(w.words.en);

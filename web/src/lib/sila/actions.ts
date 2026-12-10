@@ -4026,9 +4026,9 @@ export function setCarriage(st: State, a: Actor, shipId: string, c: Carriage) {
     (was.mode !== s.mode || was.post !== s.post) && b(`Arrives: ${POSTS[was.post]?.name.en ?? was.post} → ${postName(s.post).en}`, `Прибытие: ${POSTS[was.post] ? ruOf(POSTS[was.post].name) : was.post} → ${ruOf(postName(s.post))}`),
     way.en !== was.way.en && b(`${was.way.en} → ${way.en}`, `${was.way.ru ?? was.way.en} → ${way.ru ?? way.en}`),
     termsMoved && b(`Terms: ${termsWere.en} → ${s.incoterm}`, `Условия: ${ruOf(termsWere)} → ${s.incoterm}`),
-    // (the documents it adds and drops are what the others act on: the same sentences the history has)
-    ...moved.added.map((it) => renderBi(msg("history.setCarriage.1", { label: { text: it.label } }))),
-    ...moved.dropped.map((it) => renderBi(msg("history.setCarriage.2", { label: { text: it.label } }))),
+    // (the documents it adds and drops are what the others act on: as the history says them, without the heading again)
+    moved.added.length > 0 && renderBi(msg("notice.setCarriage.3", { labels: { list: moved.added.map((it) => ({ text: it.label, noun: true as const })), join: "bare" } })),
+    moved.dropped.length > 0 && renderBi(msg("notice.setCarriage.4", { labels: { list: moved.dropped.map((it) => ({ text: it.label, noun: true as const })), join: "bare" } })),
   ].filter((x): x is Bi => !!x);
   addEvent(s, now(), renderBi(msg("history.setCarriage.how", { lines: { list: lines.map((x) => ({ text: x })), join: "semi" } })), nameOf(st, a));
   for (const p of new Set(partiesOf(s))) if (p !== a.org && !doneOnLink(st, s, p))
