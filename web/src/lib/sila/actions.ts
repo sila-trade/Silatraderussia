@@ -6383,7 +6383,8 @@ export function recordDutyExempt(st: State, a: Actor, shipId: string, basis: Dut
   const may = exemptLines(st, s, basis), codes = basis === "industry" || !lines?.length ? may : [...new Set(lines)];
   need(codes.length > 0 && codes.every((c) => may.includes(c)), "bad_lines", "Choose the file's goods lines it covers", "Выберите товарные строки досье, на которые оно распространяется");
   // foreign goods re-exported are exempt only if they come back before 3 years from the day after their export run out
-  // (EAEU Customs Code, Art. 236(2)(1); the Commission may set a longer term for some goods, Art. 236(3)); Russian goods any time
+  // (EAEU Customs Code, Art. 236(2)(1); the Commission may set a longer term for some goods, Art. 236(3)). The article
+  // doesn't divide goods by origin: Russian goods pass any time as before, until the owner decides (manual pass C-04, Q3)
   const foreign = s.lines.some((l) => codes.includes(l.hs) && l.origin !== HOME.country), out = homeDay(day);
   need(basis !== "returned" || !foreign || homeDay(t) <= `${+out.slice(0, 4) + 3}${out.slice(4)}`, "over_three_years",
     "Re-exported foreign goods are exempt only if they come back within 3 years from the day after their export (EAEU Customs Code, Art. 236(2)(1)).",
