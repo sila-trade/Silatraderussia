@@ -11,7 +11,7 @@ import type { Shipment, State } from "./types";
 import { customsValue } from "./value";
 import { seesGovSide } from "./view";
 import { docIn } from "./rows";
-import { brokerAskedOn, brokerAwaited, orderAnswer, orderChange } from "./stage";
+import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, orderAnswer, orderChange } from "./stage";
 import { financingOf } from "./money";
 
 import { ruOf } from "../i18n";
@@ -47,7 +47,7 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     // (goods of the Union are declared to no customs: no broker to choose)
     broker: !s.broker && org === s.importer && amend && !withinUnion(s) ? {
       line: brokerLineWords(st, s, asked), invite: !!awaited && !awaited.member && !asked,
-      act: asked ? b("Change the broker", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "Подтвердите таможенного представителя") : b("Choose the broker", "Выбрать таможенного представителя"),
+      act: asked ? b("Change the broker", "Сменить таможенного представителя") : awaited?.member ? b("Confirm the broker", "Подтвердите таможенного представителя") : clearanceOf(s) && !clearanceNaming(s) ? b("Choose it yourself", "Выбрать самому") : b("Choose the broker", "Выбрать таможенного представителя"),
     } : undefined,
     changeBroker: change ? { moving: brokerAskedOn(s) && awaited ? brokerMovingWords(awaited.short) : undefined } : undefined,
     arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "Date once booked"} · ${postName(s.post).en}`, `${s.eta ? fmtDate(s.eta, "ru") : "Дата — после бронирования"} · ${ruOf(postName(s.post))}`) },
