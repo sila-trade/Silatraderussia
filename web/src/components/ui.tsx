@@ -151,7 +151,9 @@ export function DayInput({ value, onChange, className, ...rest }: Omit<InputHTML
   const day = (value ?? "").slice(0, 10);
   // what is being typed stays as typed until it is a whole day, and gives way to a day set from outside (autofill)
   const text = draft !== null && dayRead(draft) === day ? draft : dayShown(day);
-  const bad = draft !== null && draft.trim() !== "" && !dayRead(draft);
+  // (a typed day has no picker to hold it to its bounds: one before `min` or after `max` is marked, as a date field marks it)
+  const out = !!day && ((!!rest.min && day < String(rest.min).slice(0, 10)) || (!!rest.max && day > String(rest.max).slice(0, 10)));
+  const bad = (draft !== null && draft.trim() !== "" && !dayRead(draft)) || out;
   return (
     <input {...rest} type="text" data-day="" inputMode="numeric" autoComplete="off" maxLength={10} value={text} placeholder={said(lang, "shell.dayFormat")} aria-invalid={bad || undefined}
       className={cx(className, bad && "border-bad!")}

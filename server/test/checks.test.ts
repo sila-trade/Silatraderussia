@@ -159,6 +159,8 @@ describe("the checks on a file's documents", () => {
 
   // (sugar's code turns on the day: flagged with the day's code, never held, QA RF-10)
   it("a sugar line declared under another period's or band's code is flagged with the code of the day", () => {
+    // (a day before the arrivals it names: a passed arrival is read as today, and the code of the day with it)
+    setEnv({ now: () => Date.parse("2026-12-07T09:00:00.000Z") });
     const id = COMMANDS.createShipment(st, importer, { mode: "sea", country: "BR", post: "spb", exporter: "ningbo", currency: "USD", incoterm: "CIF Saint Petersburg", payment: "open", billKind: "swb", share: true, codes: ["1701131011"] }) as string;
     const s = () => st.shipments.find((x) => x.id === id)!;
     const c = () => runChecks(st, s()).find((x) => x.key === "sugar");

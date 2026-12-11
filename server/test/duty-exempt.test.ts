@@ -57,10 +57,9 @@ describe("a body's duty exemption for a shipment", () => {
     expect(sheetDuty(st, file()).each.some((x) => !x.exempt && !x.free)).toBe(true);
   });
 
-  it("goods returned: the export declaration's number and day; foreign goods only within 3 years of their re-export (Art. 236(2)(1))", () => {
+  it("goods returned: the export declaration's number and day; within 3 years of their export, whatever their origin (Art. 236(2)(1))", () => {
     expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1")).toThrow(expect.objectContaining({ code: "no_day" }));
-    const foreign = file().lines.some((l) => l.origin !== "RU");
-    if (foreign) expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1", new Date(Date.parse(AT) - 1100 * DAY).toISOString())).toThrow(expect.objectContaining({ code: "over_three_years" }));
+    expect(() => COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1", new Date(Date.parse(AT) - 1100 * DAY).toISOString())).toThrow(expect.objectContaining({ code: "over_three_years" }));
     // (its day is the export's, before the file; over a year ago is still in time)
     COMMANDS.recordDutyExempt(st, imp, FILE, "returned", "EXP-1", new Date(Date.parse(AT) - 400 * DAY).toISOString());
     expect(sheetRows(st, file(), st.orgs.deklarant, words).find((r) => r.k === "Re-import (exported before)")?.v).toMatch(/^EXP-1 · /);
