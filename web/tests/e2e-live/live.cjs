@@ -33,7 +33,7 @@ const photo = (shade) => {
   // ---- the importer signs in and sees its own files only
   const imp = await page();
   await imp.goto(`${B}/login/`);
-  ok(await imp.locator("#kc-form-login").waitFor({ timeout: 20000 }).then(() => /\/realms\/sila\//.test(imp.url()), () => false), "Sila's sign-in is Keycloak's page");
+  ok(await imp.locator("#kc-form-login").waitFor({ timeout: 20000 }).then(() => /\/realms\/sila(_\w+)?\//.test(imp.url()), () => false), "Sila's sign-in is Keycloak's page");
   await keycloak(imp, "e.sokolova@gorizont-trade.ru", PW);
   await imp.waitForURL(/\/trade\/$/, { timeout: 20000 }); await imp.waitForTimeout(1200);
   let t = await main(imp);
@@ -294,7 +294,7 @@ const photo = (shade) => {
 
   // ---- signing out ends it
   await imp.goto(`${B}/account/`); await imp.waitForTimeout(600);
-  await imp.getByRole("button", { name: T(/^Sign out$/) }).click(); await imp.waitForURL(/\/login\/|\/realms\/sila\//);
+  await imp.getByRole("button", { name: T(/^Sign out$/) }).click(); await imp.waitForURL(/\/login\/|\/realms\/sila(_\w+)?\//);
   ok((await imp.request.get(`${B}/api/state`)).status() === 401, "signed out: the server answers no more");
   // and Keycloak's session ended with it: its page asks for the password again
   ok(await imp.locator("#kc-form-login #password").waitFor({ timeout: 20000 }).then(() => true, () => false), "signed out of Keycloak too: the next sign-in asks for the password");
@@ -311,7 +311,7 @@ const photo = (shade) => {
   ok(T(/Close the company's account/).test(await main(line)), "its admin finds where to close the company's account, no file being in progress");
   await line.getByRole("button", { name: T("Close the account") }).click(); await line.waitForTimeout(400);
   await signHere(line, PW, /^Close the account$/);
-  await line.waitForURL(/\/(workspaces|login)\/|\/realms\/sila\//, { timeout: 20000 }).catch(() => {});
+  await line.waitForURL(/\/(workspaces|login)\/|\/realms\/sila(_\w+)?\//, { timeout: 20000 }).catch(() => {});
   const pearl = (await (await adm.request.get(`${B}/api/state`)).json()).state.orgs.pearl;
   ok(pearl?.removed?.reason === "Closed by the company", `the company is off Sila, closed by its admin (${JSON.stringify(pearl?.removed ?? null)})`);
   ok((await line.request.get(`${B}/api/state`)).status() === 401, "its only person is signed out: their sign-in went with their last seat");

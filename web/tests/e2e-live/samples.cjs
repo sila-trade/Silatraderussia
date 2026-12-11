@@ -23,7 +23,7 @@ let t;
   { const ncv = col.getByRole("button", { name: T(/^No commercial value/) });
     ok(await ncv.count() > 0 && T(/Samples, or goods replaced free of charge/).test(await main(col)), "the opening offers goods of no commercial value beside the ways of paying");
     await ncv.click(); await col.waitForTimeout(300);
-    ok(T(/Nothing is paid: the supplier sends its proforma invoice, stating the goods' value for customs/).test(await main(col)), "chosen, the form says what it means: nothing paid, the proforma invoice states the value for customs"); }
+    ok(T(/Nothing is paid: the supplier sends its proforma invoice, stating the goods' value, with its shipping documents. That is the starting value/).test(await main(col)), "chosen, the form says what it means: nothing paid, the proforma invoice states the starting value, not the customs value"); }
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);
   await col.selectOption("#post", "airport").catch(() => {});
   await col.getByRole("button", { name: T(/^Continue/) }).click(); await col.waitForTimeout(400);

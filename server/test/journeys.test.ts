@@ -12,7 +12,7 @@ import { EBL_RULEBOOK_VERSION } from "@core/parties";
 import { entryKind } from "@core/catalog";
 import { extrasFor } from "@core/library";
 import { kindOf } from "@core/entry-rules";
-import { deviceQuestions, askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
+import { deviceQuestions, askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, houseBillExpected, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
 import { fileMeets, REQUIREMENTS } from "@core/regulation";
 import { DEVICE_ROW, FX_CBR, lineOf, setRates, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { agenciesAct, clock, resetEnv, setEnv, withEnv } from "@core/env";
@@ -1871,10 +1871,11 @@ function taking(org: string, what: string, f: () => void) {
 }
 
 /** an air waybill's number as IATA forms it: the airline's prefix, then a serial whose eighth digit is the first seven's
- * remainder by seven (or, the flawed turn's first air waybill, mistyped in its last digit) */
+ * remainder by seven (or, the flawed turn's first air waybill, mistyped in its last digit; not a forwarder's house air
+ * waybill, which it numbers itself with no check digit to catch the typo: manual run M1210 C-01) */
 function awbNumber(k: number): string {
   const seven = String(1_000_000 + (k % 9_000_000)).slice(-7), right = Number(seven) % 7;
-  const bad = pace === "flawed" && !once.has("refs-bad");
+  const bad = pace === "flawed" && !once.has("refs-bad") && !houseBillExpected(st, file());
   if (bad) once.add("refs-bad");
   return `176-${seven}${bad ? (right + 3) % 10 : right}`;
 }

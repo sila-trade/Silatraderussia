@@ -128,7 +128,7 @@ let t;
   // ================================================================ Sila's check sends the veterinary certificate back: the wrong batch
   const back = await until(col, (st) => st.shipments.find((x) => x.id === fileId)?.checklist.find((i) => i.type === "VET")?.state === "needs_correction");
   const hcBack = back.shipments.find((x) => x.id === fileId).checklist.find((i) => i.type === "VET");
-  ok(/names batch HYS-B-2610-06, not on the packing list \(HYS-B-2610-07\)/.test(hcBack?.reason?.en ?? ""), `Sila's check sends the veterinary certificate back to the supplier at once: ${hcBack?.reason?.en ?? hcBack?.state}`);
+  ok(/names batch HYS-B-2610-06, while the packing list has batch HYS-B-2610-07/.test(hcBack?.reason?.en ?? ""), `Sila's check sends the veterinary certificate back to the supplier at once: ${hcBack?.reason?.en ?? hcBack?.state}`);
   await sp.goto("about:blank"); await sp.goto(`${B}/request/?t=${tok(back)}`); await sp.waitForTimeout(1800); await acceptOrder(sp);
   ok(T(/HYS-B-2610-06/).test(await main(sp)), "the supplier's link says why, on the certificate");
   // the supplier puts the batch right; the certificate it sends is dated before the goods were made
