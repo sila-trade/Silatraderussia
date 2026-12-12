@@ -1,4 +1,4 @@
-// The demo accounts' pack: three imports into Russia by ООО «Горизонт Трейд», the importer every demo account opens
+// The demo accounts' pack: three imports into Russia (five in the user account's set, 4 and 5 below) by ООО «Горизонт Трейд», the importer every demo account opens
 // as (broker and user, each in a demo of its own), with the demo's own parties, so each file can be run end to end from
 // every seat the account has: the supplier, the shipping line, its agent, the forwarder, the bank, the customs
 // representative ООО «ВЭД Партнер» and the Балтийский customs post.
@@ -20,7 +20,7 @@ const P = require("./ru-01-05.cjs");
 // the demo's importer and its bank, in place of the base pack's (its builders read these two objects)
 Object.assign(P.IMP, { name: "ООО «Горизонт Трейд»", en: "Gorizont Trade LLC", addr: ["ул. Профсоюзная, д. 56, офис 412", "Москва, Россия"], inn: "7714052367", ogrn: "1187746512348", color: "#1f5f8b", bank: "АО АКБ «Северный капитал»", bic: "SEVKRUMM" });
 Object.assign(P.ISSUING, { name: "Severny Kapital Bank JSC", ru: "АО АКБ «Северный капитал»", addr: ["Novinsky bulvar, 8", "Moscow, Russia"], color: "#123f7a", bic: "SEVKRUMM", email: "s.romanova@sevkapbank.ru" });
-const { IMP, ISSUING, D, pty, money, total, proforma, invoice, packingList, seaDoc, freightInvoice, contract, cert, bankDemand, transfer, credit, pk } = P;
+const { IMP, ISSUING, D, pty, money, total, proforma, invoice, packingList, seaDoc, freightInvoice, contract, cert, bankDemand, transfer, credit, cmr, draft, pk } = P;
 const BROKER = "ООО «ВЭД Партнер»";
 const SIGNER = { name: "Е. С. Соколова", role: "Генеральный директор · General Director" };
 
@@ -92,6 +92,45 @@ const S3 = {
 S3.payment = "Advance payment: 100 % of the proforma invoice before shipment, by bank transfer to the seller's account.";
 S2.demandRef = "SKB-PD-26-0522";
 S3.payRef = "SKB-MT103-26-06513";
+
+// The user account's two more (the owner, 12 December: a set of five), each paid by a documentary collection through the
+// importer's bank (URC 522), with suppliers the account already has:
+//  4 dried apricots from Toros Gıda by road from Mersin through Verkhny Lars, CPT Moscow, documents against payment: the
+//    phytosanitary certificate, and the certificate of origin Decree 778 asks of the fruit it bars by origin alone;
+//  5 passenger car tyres from Siam Tyre Industry by sea to Saint Petersburg on Pearl Eurasia Line, CIF, documents
+//    against acceptance of a draft at 60 days after sight; the certificate of conformity to ТР ТС 018/2011.
+const TOROS = { name: "Toros Gıda Sanayi A.Ş.", addr: ["Mersin-Tarsus Organize Sanayi Bölgesi, 4. Cadde No: 22", "Mersin, Türkiye"], email: "export@torosgida.example", color: "#8a3b12", bank: "Türkiye Garanti Bankası A.Ş., Mersin Branch", swift: "TGBATRIS", account: "TR35 0006 2000 4410 0006 2987 15" };
+const SIAM = { name: "Siam Tyre Industry Co.", addr: ["99/9 Moo 4, Bangpoo Industrial Estate", "Samut Prakan, Thailand"], email: "somchai@siamtyre.example", color: "#1f3f6b", bank: "Kasikornbank PCL, Samut Prakan Branch", swift: "KASITHBK", account: "081-1-55320-4" };
+const AKDENIZ = { name: "Akdeniz Kara Taşımacılık Ltd. Şti.", addr: ["Yenitaşkent Mah. 6. Sokak No: 11", "Mersin, Türkiye"], email: "trucks@akdenizkara.example", color: "#5b4a1f" };
+
+const S4 = {
+  key: "4-kuraga-avto-inkasso-dp", title: "4. Курага из Турции автотранспортом в Москву, CPT, документы против платежа", goods: "курага",
+  supplier: TOROS, supplierCode: "TGS", n: "04", signer: "Mehmet Demir", carrier: AKDENIZ,
+  incoterm: "CPT", place: "Moscow", currency: "USD", from: "Mersin, Türkiye", to: "Moscow, Russia", border: "Verkhny Lars road crossing",
+  cmr: fresh("TR-CMR-26-61204"), truck: "33 AKD 612 / 33 AKR 409", proformaNo: fresh("TGS-PI-26-0612"), invoiceNo: fresh("TGS-INV-26-0612"), plNo: fresh("TGS-PL-26-0612"),
+  phytoNo: fresh("TR-PHY-33-2026-018841"), cooNo: fresh("MTSO-26-C-0612"), marks: "GORIZONT / MOW / TGS-0612 / 1-3600",
+  lines: [{ desc: "Dried apricots, whole, pitted, sulphured, 5 kg cartons", ru: "абрикосы сушеные (курага) без косточки", hs: "0813100000", unit: "kg", qty: 18000, price: 3.6, packages: 3600, net: 18000, gross: 19080, origin: "TR" }],
+  dates: { pi: D(-20), inv: D(-6), phyto: D(-5), coo: D(-5), cmr: D(-4), eta: D(0) },
+};
+S4.payment = `Documentary collection, documents against payment (D/P), through the buyer's bank: ${ISSUING.name}.`;
+S4.demandRef = fresh("SKB-COL-26-0612");
+
+const S5 = {
+  key: "5-shiny-more-inkasso-da", title: "5. Легковые шины из Таиланда морем в Санкт-Петербург, CIF, документы против акцепта", goods: "легковые шины",
+  supplier: SIAM, supplierCode: "STI", n: "05", signer: "Somchai Prasert", carrier: PEARL,
+  insurer: { name: "Chao Phraya Marine Insurance PCL", addr: ["1126 New Petchburi Road", "Bangkok, Thailand"], color: "#1f4f7a" },
+  incoterm: "CIF", place: "Saint Petersburg", currency: "USD", pol: "Laem Chabang (THLCH)", pod: "Saint Petersburg (RULED)",
+  vessel: "PEARL MERIDIAN", voyage: "2655N", containers: [container("PELU", "265512"), container("PELU", "265528")], seals: ["PL5571201", "PL5571202"], bl: fresh("PELLCH26055712"),
+  proformaNo: fresh("STI-PI-26-0712"), invoiceNo: fresh("STI-INV-26-0712"), plNo: fresh("STI-PL-26-0712"), insNo: fresh("CPM-MC-26-071208"), draft: fresh("STI-BE-26-0712"), doNo: fresh("НШ-ДО-26-0712"), certNo: "TH.АЖ58.В.03117/26",
+  marks: "GORIZONT / SPB / STI-0712 / 1-2400",
+  lines: [
+    { desc: "New pneumatic radial tyres for passenger cars, 205/55 R16 91V, tubeless", ru: "шины пневматические резиновые новые для легковых автомобилей 205/55 R16", hs: "4011100003", unit: "pcs", qty: 1200, price: 38.5, packages: 1200, net: 10680, gross: 10680, origin: "TH" },
+    { desc: "New pneumatic radial tyres for passenger cars, 195/65 R15 91H, tubeless", ru: "шины пневматические резиновые новые для легковых автомобилей 195/65 R15", hs: "4011100003", unit: "pcs", qty: 1200, price: 33.2, packages: 1200, net: 9600, gross: 9600, origin: "TH" },
+  ],
+  dates: { pi: D(-26), inv: D(-14), ins: D(-13), bl: D(-12), eta: D(0), do: D(0) },
+};
+S5.payment = `Documentary collection, documents against acceptance (D/A) of a draft at 60 days after sight, through the buyer's bank: ${ISSUING.name}.`;
+S5.demandRef = fresh("SKB-COL-26-0712");
 
 // The broker account's set (PACK_SET=broker, the owner, 1 December): the same three shipments under numbers of their
 // own, its documents never the user account's (Sila flags one document on two shipments): every number, container
@@ -166,6 +205,22 @@ const docs2 = [
   ["09 Внешнеторговый контракт.pdf", ownContract(S2)],
   ["10 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S2, NEVA)],
 ];
+/** The Turkish ministry's phytosanitary certificate for the apricots (IPPC model). */
+const phytoTR = (f) => ({ issuer: { name: "Republic of Türkiye, Ministry of Agriculture and Forestry", lines: ["Mersin Provincial Directorate", "Mersin, Türkiye"], color: "#2e6b1f" },
+  title: "Phytosanitary Certificate", meta: [["No.", f.phytoNo], ["Date", enDay(f.dates.phyto)], ["Place of origin", "Malatya, Türkiye"], ["Means of conveyance", `Road, ${f.truck}`]],
+  parties: [{ label: "Exporter", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "Consignee", lines: pty(IMP) }],
+  table: { cols: [["Description"], ["Botanical name"], ["Packages", "r"], ["Quantity, kg", "r"]], rows: f.lines.map((l) => [l.desc, "Prunus armeniaca L.", num(l.packages, 0), num(l.qty, 0)]) },
+  cert: "This is to certify that the plants or plant products described herein have been inspected and are considered free from the quarantine pests specified by the importing contracting party.",
+  signer: { name: "Ayşe Yıldız", role: "Authorised officer" }, place: "Mersin", date: f.dates.phyto, stamp: { text: "TARIM VE ORMAN BAKANLIĞI · MERSİN", color: "#2e6b1f" } });
+/** The chamber's certificate of origin, non-preferential (Decree 778: the fruit's origin shown to be none it bars). */
+const chamberOrigin = (f) => ({ issuer: { name: "Mersin Chamber of Commerce and Industry", lines: ["Uray Caddesi No: 2", "Mersin, Türkiye"], color: "#6b1f2a" },
+  title: "Certificate of Origin", subtitle: "Non-preferential",
+  meta: [["Reference No.", f.cooNo], ["Issued", enDay(f.dates.coo)], ["Country of origin", "Türkiye"], ["Importing country", "Russian Federation"]],
+  parties: [{ label: "1. Exporter", lines: [f.supplier.name, ...f.supplier.addr] }, { label: "2. Consignee", lines: pty(IMP) }, { label: "3. Transport", lines: [`Road, ${f.truck}, via ${f.border}`] }],
+  table: { cols: [["Marks"], ["Description"], ["HS code"], ["Quantity", "r"], ["Invoice"]], rows: f.lines.map((l) => [f.marks, l.desc, l.hs.slice(0, 6), `${num(l.qty, 0)} kg`, `${f.invoiceNo}, ${enDay(f.dates.inv)}`]) },
+  cert: "The undersigned authority certifies that the goods described above originate in the country shown.",
+  signer: { name: "Certification officer", role: "Mersin Chamber of Commerce and Industry" }, place: "Mersin", date: f.dates.coo, stamp: { text: "MERSİN TSO · CERTIFIED", color: "#6b1f2a" } });
+
 const docs3 = [
   ["01 Proforma invoice.pdf", proforma(S3)],
   ["02 Платежное поручение (SWIFT MT103).pdf", as(transfer(S3), { meta: [["Reference", S3.payRef], ...transfer(S3).meta.slice(1)], place: "Moscow", stamp: { text: "SEVERNY KAPITAL BANK · EXECUTED" } })],
@@ -178,21 +233,44 @@ const docs3 = [
   ["09 Деливери-ордер (Северный путь Логистик).pdf", deliveryOrderOf(S3, SEVPUT)],
 ];
 
+const docs4 = [
+  ["01 Proforma invoice.pdf", proforma(S4)],
+  ["02 Commercial invoice.pdf", ownInvoice(S4)],
+  ["03 Packing list.pdf", packingList(S4)],
+  ["04 Phytosanitary certificate.pdf", phytoTR(S4)],
+  ["05 Certificate of origin (Mersin Chamber).pdf", chamberOrigin(S4)],
+  ["06 CMR.pdf", as(cmr(S4, sum(S4.lines, "packages")), { place: "Mersin", signer: { name: "Driver: Hasan Çelik", role: AKDENIZ.name }, stamp: { text: "AKDENIZ KARA TAŞIMACILIK · CMR" } })],
+  ["07 Требование об оплате (банк).pdf", bankDemand(S4, { ref: S4.demandRef })],
+  ["08 Внешнеторговый контракт.pdf", ownContract(S4)],
+];
+const docs5 = [
+  ["01 Proforma invoice.pdf", proforma(S5)],
+  ["02 Commercial invoice.pdf", ownInvoice(S5)],
+  ["03 Packing list.pdf", packingList(S5)],
+  ["04 Insurance certificate.pdf", insuranceOf(S5)],
+  ["05 Bill of lading (Pearl Eurasia Line).pdf", seaDoc(S5, { kind: "Bill of Lading", consignee: ["To order of the shipper", "(endorsed in blank)"], containers: S5.containers, seals: S5.seals })],
+  ["06 Bill of exchange.pdf", as(draft(S5), { place: "Samut Prakan" })],
+  ["07 Требование об акцепте (банк).pdf", bankDemand(S5, { ref: S5.demandRef, accept: true, tenor: "60 days after sight" })],
+  ["08 Внешнеторговый контракт.pdf", ownContract(S5)],
+  ["09 Сертификат соответствия.pdf", ownCert(S5, { no: S5.certNo, reg: "ТР ТС 018/2011 «О безопасности колесных транспортных средств»" })],
+  ["10 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S5, NEVA)],
+];
+
 // ------------------------------------------------------------------ the select sheets
 
 const importerAs = `Новая поставка, от имени ${IMP.name}`;
-const UNIT = { pcs: "шт.", kg: "кг" }, LAND = { CN: "Китай", AE: "ОАЭ", TR: "Турция" };
+const UNIT = { pcs: "шт.", kg: "кг" }, LAND = { CN: "Китай", AE: "ОАЭ", TR: "Турция", TH: "Таиланд" };
 const lineRows = (f) => f.lines.map((l) => [`Строка: ${l.ru}`, `${l.hs}, ${ruNum(l.qty, 0)} ${UNIT[l.unit]} × ${f.currency} ${ruNum(l.price)}, ${pk(l.packages)}, нетто ${ruNum(l.net, 0)} кг, брутто ${ruNum(l.gross, 0)} кг, происхождение ${LAND[l.origin]}`]);
-const deal = (f, { sup, pay, books, doc, more = [] }) => [
+const deal = (f, { sup, pay, books, doc, more = [], how = "Море", at = "Большой порт Санкт-Петербург" }) => [
   ["Поставщик", "Кто ваш поставщик?", `${f.supplier.name} (по вашим прежним поставкам), ${sup}`],
   ...f.lines.map((l, i) => ["Товары", i ? "Добавить еще товары" : "Найти товары", `${l.hs} (${l.ru})`]),
   ["Товары", "Приблизительная стоимость", `${f.currency} ${ruNum(total(f), 0)}`],
-  ["Сделка", "Как перевозятся товары?", "Море"],
+  ["Сделка", "Как перевозятся товары?", how],
   ["Сделка", "Условия поставки", `${f.incoterm} (${books})`],
   ["Сделка", "Как вы рассчитываетесь?", pay],
   ...(doc ? [["Сделка", "Какой транспортный документ?", doc]] : []),
   ...more,
-  ["Транспорт", "Место прибытия", "Большой порт Санкт-Петербург"],
+  ["Транспорт", "Место прибытия", at],
   ["Таможенный представитель", "Кто организует таможенное оформление?", `${BROKER} (ваш таможенный представитель)`],
   ["Таможенный представитель", "Когда поступают документы", "Пересылать автоматически"],
 ];
@@ -217,6 +295,21 @@ const shipments = [
     { heading: "Кто загружает какой файл", rows: [[S3.supplier.name, "01 проформа-инвойс, 03 инвойс, 04 упаковочный лист"], [IMP.name, "02 платежное поручение (при отметке предоплаты), 07 контракт, 08 сертификат соответствия"], [SEVPUT.ru, "05 домовой коносамент, 06 счет за фрахт, 09 деливери-ордер после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
     { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: инвойс равен проформе и оплате, места и вес совпадают с коносаментом, номер контейнера верен"], ["Порядок", after]] },
   ] } },
+  // (the user account's two more: never in the broker account's set, which keeps its three)
+  ...(BROKER_SET ? [] : [
+  { key: S4.key, docs: docs4, select: { title: S4.title, sub: `${S4.supplier.name} → ${IMP.name}. ${pk(sum(S4.lines, "packages"))}, ${S4.currency} ${ruNum(total(S4))}, автоперевозка Мерсин – Верхний Ларс – Москва, документарное инкассо через ${ISSUING.ru}: документы против платежа.`, sections: [
+    { heading: importerAs, rows: deal(S4, { sup: "Турция", pay: "Документарное инкассо, затем Против платежа (D/P)", books: "Перевозку бронирует поставщик", how: "Автотранспорт", doc: "Международная товарно-транспортная накладная (CMR)", at: "МАПП Верхний Ларс" }) },
+    { heading: "Что Sila спросит позже", rows: [["Банк импортера", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S4), ["Фитосанитарный сертификат", `${S4.phytoNo}, ${ruDay(S4.dates.phyto)}, Минсельхоз Турции`], ["Сертификат о происхождении", `${S4.cooNo}, Торгово-промышленная палата Мерсина, ${ruDay(S4.dates.coo)}, общей формы`], ["CMR", `${S4.cmr}, ${S4.truck}, ${pk(sum(S4.lines, "packages"))}, брутто ${ruNum(sum(S4.lines, "gross"), 0)} кг, прибытие ${ruDay(S4.dates.eta)}`], ["Перечень ТР ТС 027/2012, п. 10 (травяные инстантные чаи)", "Код 0813 10 000 0 строку не разрешает: ответьте, что курага к этой продукции не относится"]] },
+    { heading: "Кто загружает какой файл", rows: [[S4.supplier.name, "01 проформа-инвойс (после принятия заказа), 02 инвойс, 03 упаковочный лист, 04 фитосанитарный сертификат, 05 сертификат о происхождении, 06 CMR (перевозчик не в Sila: «Или загрузите сами»); затем передает документы в свой банк на инкассо"], [ISSUING.ru, "принимает инкассо, получает документы, 07 требование об оплате импортеру; выдает документы против платежа"], [IMP.name, "08 контракт; оплачивает по требованию"], [BROKER, "принимает поставку, подписывает и подает декларацию"], ["Таможенный пост МАПП Верхний Ларс", "видит досье до прибытия"]] },
+    { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: суммы, места и вес в инвойсе, упаковочном листе и CMR совпадают, фитосанитарный сертификат и сертификат о происхождении на эти товары"], ["Происхождение", "Курага входит в перечень товаров, ввоз которых запрещен из стран, названных в Постановлении Правительства РФ № 778, по происхождению: сертификат подтверждает турецкое происхождение"], ["Порядок", `Документы идут через банки: ${ISSUING.ru} выдает их импортеру против платежа. ${after}`]] },
+  ] } },
+  { key: S5.key, docs: docs5, select: { title: S5.title, sub: `${S5.supplier.name} → ${IMP.name}. ${pk(sum(S5.lines, "packages"))}, ${S5.currency} ${ruNum(total(S5))}, ${S5.vessel} / ${S5.voyage}, контейнеры ${S5.containers.join(", ")}; документарное инкассо через ${ISSUING.ru}: документы против акцепта тратты сроком 60 дней.`, sections: [
+    { heading: importerAs, rows: deal(S5, { sup: "Таиланд", pay: "Документарное инкассо, затем Против акцепта (D/A)", books: "Перевозку бронирует поставщик", doc: "Бумажный коносамент" }) },
+    { heading: "Что Sila спросит позже", rows: [["Банк импортера", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S5), ["Коносамент", `${S5.bl}, ${S5.vessel} / ${S5.voyage}, приказу грузоотправителя (бланковый индоссамент), контейнеры ${S5.containers.join(", ")}; морской агент — Нева Шиппинг`], ["Тратта", `${S5.draft}, ${S5.currency} ${ruNum(total(S5))}, 60 дней после предъявления`], ["Сертификат соответствия", `ЕАЭС RU С-${S5.certNo}, ТР ТС 018/2011`]] },
+    { heading: "Кто загружает какой файл", rows: [[S5.supplier.name, "01 проформа-инвойс (после принятия заказа), 02 инвойс, 03 упаковочный лист, 04 страховой сертификат, 06 тратта; затем передает документы в свой банк на инкассо"], [PEARL.name, "05 коносамент (кто направит: «Судоходная линия»; в форме — 3 оригинала и морской агент Нева Шиппинг)"], [ISSUING.ru, "принимает инкассо, получает документы, 07 требование об акцепте импортеру; выдает документы против акцепта"], [IMP.name, "08 контракт, 09 сертификат соответствия; акцептует тратту"], [NEVA.name, "10 деливери-ордер, после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
+    { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: суммы, места и вес, номера контейнеров (с контрольной цифрой), тратта на сумму инвойса"], ["Условия", "Шины подлежат обязательной маркировке средствами идентификации («Честный знак»): Sila напоминает об этом импортеру"], ["Порядок", `Документы идут через банки: ${ISSUING.ru} выдает их импортеру против акцепта тратты. ${after}`]] },
+  ] } },
+  ]),
 ];
 
 // The broker account's set carries a planted defect in each shipment, beside its corrected copy, each caught by the check
@@ -236,11 +329,12 @@ for (const [n, d] of Object.entries(DEFECTS)) {
   catchIt.rows = [[`Ошибка: ${d.check[0]}`, d.check[1]], ...catchIt.rows.map(([k, v]) => [k, k === "Перекрестные проверки" ? `${v}, кроме названной выше до исправленной копии` : v])];
 }
 
-const readme = `# Пакет для аккаунта User: три поставки от начала до конца
+const readme = `# Пакет для аккаунта User: пять поставок от начала до конца
 
 Сайт: https://sila-ru.onrender.com, вход user / User. Импортер: ${IMP.name} (ИНН ${IMP.inn}, ОГРН ${IMP.ogrn});
 таможенный представитель: ${BROKER}; банк импортера: ${ISSUING.ru}. Стороны — компании вашего аккаунта: ${NINGBO.name},
-${JEBEL.name}, ${PEARL.name}, ${NEVA.name}, ${SEVPUT.ru}, ${ISSUING.ru}; таможня — Балтийский таможенный пост.
+${JEBEL.name}, ${TOROS.name}, ${SIAM.name}, ${PEARL.name}, ${NEVA.name}, ${SEVPUT.ru}, ${ISSUING.ru}; таможня — Балтийский
+таможенный пост и МАПП Верхний Ларс.
 Номера ни одного документа не повторяют пакет аккаунта broker. Ошибок в документах нет: каждая поставка проходит до выпуска.
 
 Даты: деливери-ордер выдается после прибытия: когда дойдете до него, в досье «Изменить даты» и укажите прибытие
@@ -260,6 +354,17 @@ ${S2.supplier.name}, полиэтилен производства ОАЭ, CIF �
 ## ${S3.title}
 
 ${S3.supplier.name}, FOB Нинбо, предоплата, перевозка экспедитора импортера ${SEVPUT.ru} по домовому коносаменту; он же выдает деливери-ордер.
+
+## ${S4.title}
+
+${S4.supplier.name}, курага, CPT Москва, автоперевозка через МАПП Верхний Ларс; документарное инкассо через ${ISSUING.ru},
+документы против платежа. Фитосанитарный сертификат и сертификат о происхождении (Постановление № 778).
+
+## ${S5.title}
+
+${S5.supplier.name}, легковые шины, CIF Санкт-Петербург, коносамент ${PEARL.name}; документарное инкассо через
+${ISSUING.ru}, документы против акцепта тратты сроком 60 дней; сертификат соответствия ТР ТС 018/2011; деливери-ордер
+выдает Нева Шиппинг.
 `;
 
 // (built only for the broker's set, the one with defects: the user account's set has none to name)
@@ -293,4 +398,4 @@ if (require.main === module) {
   const out = path.resolve(process.argv[2] ?? "demo-3");
   writePack({ out, readme: BROKER_SET ? brokerReadme() : readme, shipments }).then((zip) => console.log(`written: ${out} and ${zip}`), (e) => { console.error(e.message); process.exit(1); });
 }
-module.exports = { S1, S2, S3, shipments, DEFECTS, IMP, ISSUING, NINGBO, JEBEL, SEVPUT, NEVA, PEARL };
+module.exports = { S1, S2, S3, S4, S5, shipments, DEFECTS, IMP, ISSUING, NINGBO, JEBEL, SEVPUT, NEVA, PEARL };
