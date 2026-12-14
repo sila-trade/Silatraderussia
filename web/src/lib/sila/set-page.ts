@@ -1,3 +1,4 @@
+import { personName } from "./parties";
 import { msg, renderBi } from "./msg";
 import { type Bi, listBi } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
@@ -28,7 +29,7 @@ const lineOf = (m: Meta): Bi => b(metaLine(m, "en", (x) => fmtDate(x, "en")), me
 function atBankRows(st: State, s: Shipment, set: BankSet, org: string, a: Actor): Row[] {
   const m = setCard(st, s, set, org, a);
   if (!m || !set.to) return [];
-  const w = m.words, bank = st.orgs[set.to]?.short, person = (id: string) => st.people[id]?.name;
+  const w = m.words, bank = st.orgs[set.to]?.short, person = (id: string) => personName(st, id);
   const out: Row[] = [];
   out.push({ kind: "presented", heading: w.presentedTo, meta: { who: w.presentedBy, at: presentedOn(set) } });
   if (setOriginalsSent(set)) out.push({ kind: "originals sent", heading: w.originalsSent!, meta: { who: st.orgs[s.exporter]?.short, ref: setOriginalsSent(set)!.ref || undefined, at: setOriginalsSent(set)!.at } });

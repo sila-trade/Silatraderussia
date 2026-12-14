@@ -199,6 +199,11 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
           const wrote = new Map(pristine.shipments.map((s) => [s.id, s.events.length]));
           for (const s of work!.shipments) for (const e of s.events.slice(wrote.get(s.id) ?? 0)) if (e.by === caller.actor.org) e.actor = viaKey(e.actor);
         }
+        // a company someone names into Sila (a supplier, a line, a bank, a broker by its e-mail) is of the namer's account,
+        // where the platform keeps accounts apart (Org.world): its seats and links are offered that account's companies
+        // (live run of 14 December: a supplier the importer named saw no shipping line to ask for its bill)
+        const world = work!.orgs[caller.actor.org]?.world;
+        if (world) for (const o of Object.values(work!.orgs)) if (!pristine.orgs[o.id] && !o.world && !["customs", "agency", "operator"].includes(o.kind)) o.world = world;
         await PREPARE[name]?.({ q, st: work!, caller, args, result, publicUrl: opts.publicUrl ?? "" });
         const changes = diff(pristine, work!, slice);
         // an Excel workbook is the file of an invoice, a packing list or a weight list, whatever the sender says its type is (В-43)

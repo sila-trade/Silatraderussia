@@ -387,6 +387,9 @@ export type Doc = {
   submittedBy: string; // org that submitted it into Sila
   /** the party it is from, when another party on the file added it for that party: received outside Sila, unsigned by it */
   addedFor?: string;
+  /** the arrival the document states that the file didn't take: a day that had come, given by a party that doesn't record the
+   * arrival (actions.ts mayMoveArrival). Kept so the declaration says what the document gives and who sets it. */
+  arrivalStated?: string;
   person: string; // person id who signed and sent
   at: string;
   version: number;

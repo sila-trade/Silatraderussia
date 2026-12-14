@@ -1,4 +1,5 @@
 "use client";
+import { personName } from "@/lib/sila/parties";
 import { useEffect, useState } from "react";
 import { BadgeCheck, CircleAlert, FileSearch, History, LoaderCircle, Search, ShieldCheck, Upload } from "lucide-react";
 import { useT } from "@/components/i18n-provider";
@@ -107,7 +108,7 @@ export function VerifyBox({ initial = "" }: { initial?: string }) {
             <dl className="mt-5 divide-y divide-line rounded-xl border border-line bg-white text-[12.5px]">
               <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.sentBy)}</dt><dd className="inline-flex items-center gap-1.5 font-medium">{L(issuer?.short ?? { en: "—" })}{issuer?.verified === "verified" ? <BadgeCheck className="size-3.5 text-sea-500" /> : <CircleAlert className="size-3.5 text-warn" />}</dd></div>
               <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.companyCheckedBySila)}</dt><dd>{issuer?.verified === "verified" ? say(L_VERIFY_BOX_UI.yes) : say(L_VERIFY_BOX_UI.notYet)}</dd></div>
-              <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.signedBy)}</dt><dd>{L(st.people[hit.person]?.name ?? { en: "—" })}</dd></div>
+              <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.signedBy)}</dt><dd>{L(personName(st, hit.person) ?? issuer?.short ?? { en: "—" })}</dd></div>
               <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.when)}</dt><dd>{fmtDate(hit.at, lang, true)}</dd></div>
               {isEbl(hit) && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.billOfLadingHeldBy)}</dt><dd className="text-end">{eblStage(hit) === "active" ? L(st.orgs[eblHolderOf(hit)!]?.short ?? { en: "" }) : eblStage(hit) === "surrendered" ? say(eblHandedWords(st.orgs[eblHolderOf(hit)!]?.short ?? null)) : eblStage(hit) === "transferring" || eblStage(hit) === "elsewhere" ? say(onPlatformWords(eblOf(hit)?.dcsa?.to?.platform)) : say(L_VERIFY_BOX_UI.switchedToPaper)}</dd></div>}
               {newer && <div className="flex justify-between gap-3 px-4 py-2.5"><dt className="text-muted">{say(L_VERIFY_BOX_UI.newestVersion)}</dt><dd>{say(versionWords(newer.version))} · {fmtDate(newer.at, lang)}</dd></div>}

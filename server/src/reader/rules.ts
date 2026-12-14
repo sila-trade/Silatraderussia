@@ -243,7 +243,7 @@ const LABEL: Partial<Record<Scalar, RegExp>> = {
   inspectedAt: /^(date of inspection|inspection date|inspected on|date inspected|inspection carried out on|date of examination|تاريخ الفحص|تاريخ المعاينة)$/,
   produced: /^(produced|production|date produced|prod\.? date|production date|date of production|produced on|manufactured on|manufacturing date|date of manufacture|slaughter date|date of slaughter|slaughtered on|latest production|latest production date|latest date of production|produced up to)$/,
   effective: /^(effective (date|from)|cover (effective|commences)( from)?|insurance effective( from)?|attachment date|risk attaches( from)?|date cover attaches|period of cover from|(date of )?commencement of (cover|risk))$/,
-  buyerName: /^(sold to|bill to|billed to|invoice to|invoiced to|buyer|the buyer|messrs\.?|customer|importer|acheteur|käufer|comprador|alıcı|المشتري|المستورد|اسم المستورد|العميل|السادة)$/,
+  buyerName: /^(sold to|bill to|billed to|invoice to|invoiced to|buyer|the buyer|buyer,? (and )?consignee|buyer ?\/ ?consignee|messrs\.?|customer|importer|acheteur|käufer|comprador|alıcı|المشتري|المستورد|اسم المستورد|العميل|السادة)$/,
   creditRef: /^((documentary )?credit (no|number|ref)\.?|l\/c (no|number|ref)\.?|lc (no|number)\.?|letter of credit (no|number)\.?|documentary credit|l\/c|credit ref(erence)?\.?)$/,
   originals: /^(originals issued|originals|no\.? of originals?( issued)?|number of originals?( issued)?|no\.? of original (b\/?ls?|bs\/l|bills?( of lading)?)( issued)?|number of original (b\/?ls?|bs\/l|bills?( of lading)?)( issued)?|original (b\/?ls?|bills? of lading) issued|عدد الأصول|عدد النسخ الأصلية|عدد السندات الأصلية)$/,
   // (the seals on a bill's containers: LB-05)
@@ -283,7 +283,7 @@ const RU_LABEL: Partial<Record<Scalar, string>> = {
   inspectedAt: "дата осмотра|дата досмотра|дата инспекции|дата проведения осмотра|дата экспертизы",
   produced: "дата производства|дата изготовления|изготовлено|произведено|дата выработки|дата убоя",
   effective: "дата вступления в силу|действует с|вступает в силу|страхование действует с",
-  buyerName: "покупатель|плательщик|импортер|заказчик",
+  buyerName: "покупатель|плательщик|импортер|заказчик|покупатель,? (и )?грузополучатель|покупатель ?\\/ ?грузополучатель",
   creditRef: "аккредитив|аккредитив no|номер аккредитива|документарный аккредитив no",
   originals: "количество оригиналов|число оригиналов|количество экземпляров оригинала",
   marks: "маркировка|отметки и номера|маркировка и номера|знаки и номера",
@@ -367,6 +367,9 @@ const TYPE_NO: Partial<Record<DocType, RegExp>> = {
   // (the bank's request, or what it sends in its place where it finances the goods, as catalog.ts names it: the drawdown
   // request under its import loan; beside the labels any document prints its number under, GENERIC_NO)
   BANKADV: /^((trust receipt|drawdown request|contract|advice|request|collection|bill) (no|nr|number|#)\.?|заявление( на выдачу транша)? (№|no)\.?)$/,
+  // (the bank's demand for payment or acceptance under a collection, or its payment request under a credit: its own
+  // reference under "Collection", "Инкассо", never the invoice's it lists below; live run of 14 December)
+  PAYREQ: /^((collection|demand|request|advice|bill|our) ?(no|nr|number|#|ref\.?|reference)?\.?|инкассо( no)?|номер инкассо|требование( об (оплате|акцепте))? no|номер требования|наш номер)$/,
   EXPORTDECL: /^((export |customs |shipping )?(declaration|certificate|bill|entry|permit) (no|nr|num|number|#)\.?|declaration ref(erence)?\.?|shipping bill|رقم البيان|رقم بيان التصدير|رقم الشهادة)$/,
   // (a rail waybill's number, an SMGS's box 29 "Отправка №" and a CIM's "Consignment note No.")
   CIM: /^(отправка no|номер отправки|накладная( смгс| цим\/смгс)? no|номер накладной|(cim|smgs|cim\/smgs|rail) (consignment note|waybill)( no| number)?|consignment note (no|number)\.?|waybill (no|number)\.?)$/,
@@ -2201,6 +2204,11 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
       put("voyage", f.s.trim(), f.way, f.conf);
       const name = labeled(rows, LABEL.vessel!, false, (x) => !/^\S*\d\S*$/.test(x.trim()) && /\p{L}{2}/u.test(x));
       if (name) put("vessel", name.s, name.way, Math.min(0.85, name.conf));
+    } else if (k === "vessel" && !/voy|الرحلة/i.test(f.label ?? "") && /^(.*\p{L}.*?)\s+\/\s+([A-Z0-9-]*\d[A-Z0-9-]*)$/u.test(f.s.trim()) && f.s.trim().split("/").pop()!.trim().length <= 8) {
+      // (a vessel's box giving its voyage after a slash under a label that names the vessel alone, "Vessel / Судно" over
+      // "PEARL MERIDIAN / 2655N", an agent's delivery order: live run of 14 December read both as the vessel)
+      const m = /^(.*\p{L}.*?)\s+\/\s+([A-Z0-9-]*\d[A-Z0-9-]*)$/u.exec(f.s.trim())!;
+      put("vessel", m[1].trim(), f.way, f.conf); put("voyage", m[2], f.way, f.conf);
     } else if (k === "vessel" && /voy|الرحلة/i.test(f.label ?? "")) {
       // "Vessel / voyage: BGCL ANATOLIA 0442E": the voyage is the last word when it has a figure in it; "BALTIC STAR /
       // 932W" under "Ocean Vessel / Voy. No.", after the slash
@@ -2563,6 +2571,12 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     // lines the block runs on
     const f = labeled(rows, LABEL.marks!, true, (x) => /[\p{L}\d]{2}/u.test(x));
     if (f) put("marks", f.s, f.way, Math.min(0.9, f.conf));
+    // (or said in a sentence of the packages' block, "2,400 packages, net 20,280 kg. Marks: GORIZONT / SPB / 1-2400": what
+    // follows the word to the line's end; live run of 14 December read none off the supplier's invoice)
+    else for (const x of rows) {
+      const m = /(?:^|[.;,]\s+)(?:shipping marks|marks|маркировка)\s*[:：]\s*(\S.*)$/iu.exec(x.text.trim());
+      if (m && /[\p{L}\d]{2}/u.test(m[1])) { put("marks", m[1].trim(), "box", Math.min(0.85, Math.min(...x.cells.map((c) => c.c)))); break; }
+    }
   }
   // lines that don't say what their packages are, where the document's total does ("Total: 900 CARTONS")
   if (kind === "packing" && r.lines?.length && r.lines.every((l) => !l.kind)) {
@@ -2595,6 +2609,23 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
       if (asked("total") && !r.total) put("total", n, v!.way, Math.min(0.85, v!.conf));
       const cur = /\b([A-Z]{3})\b/.exec(v!.s)?.[1];
       if (cur && CURRENCIES.has(cur) && !r.currency) put("currency", cur, "checked", 0.85);
+    }
+  }
+  // a delivery order listing its containers a row each under "Packages": the packages are the rows' sum, for its sender
+  // to confirm (live run of 14 December read the first container's 1,200 of 2,400 as sure)
+  if (kind !== "transport" && extra.includes("packages") && extra.includes("container")) {
+    for (let i = 0; i < rows.length; i++) {
+      const h = rows[i].cells.find((c) => fits(LABEL.packages!, c.s));
+      if (!h) continue;
+      const each: number[] = [];
+      for (let j = i + 1; j < rows.length && rows[j].page === rows[i].page; j++) {
+        const c = rows[j].cells.find((x) => overlap(x, h) > 0 || Math.abs(x.x0 - h.x0) < 12);
+        const n = c && /^[\d\s.,]+$/.test(c.s.trim()) ? countIn(c.s) : undefined;
+        if (n === undefined) break;
+        each.push(n);
+      }
+      if (each.length > 1) { delete r.packages; put("packages", each.reduce((a, n) => a + n, 0), "added", 0.8); }
+      break;
     }
   }
   if (kind === "transport" && tb) {
@@ -2803,6 +2834,15 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     const said = /\bcharter[- ]?party\s+dated\s+(.{6,24}?\d{4})\b/i.exec(text.replace(/\s+/g, " "));
     const d = said ? dateIn(said[1]) : undefined;
     if (d) put("charterParty", d.s, "prose", Math.min(0.85, d.conf, sureOf(rows, "charter")));
+  }
+  // a bill's freight, prepaid or payable at destination, under its box ("Freight" over "Prepaid", "FREIGHT PREPAID" in
+  // its words): live run of 14 December left it to be picked
+  if (asked("freight")) {
+    const how = (x: string) => (/\b(prepaid|pre-paid)\b|предоплач|оплачен/i.test(x) ? "prepaid" : /\b(collect|payable at destination)\b|к оплате в порту|оплата в порту/i.test(x) ? "collect" : undefined);
+    const f = labeled(rows, /^(freight|freight (payable|terms|charges|payment)|фрахт|оплата фрахта|условия оплаты фрахта)$/, false, (x) => how(x) !== undefined);
+    const said = f ? undefined : rows.find((x) => /\bfreight (prepaid|collect)\b|фрахт (оплачен|к оплате)/i.test(x.text));
+    if (f) put("freight", how(f.s), f.way, Math.min(0.9, f.conf));
+    else if (said) put("freight", how(said.text), "prose", Math.min(0.85, ...said.cells.map((c) => c.c)));
   }
   // a paper bill's originals issued, the full set its own box states ("3 (three)", "THREE (3)", "3/3")
   if (asked("originals")) {

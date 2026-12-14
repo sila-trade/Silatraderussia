@@ -4,14 +4,14 @@ import { HOME } from "./home";
 import { finalFor, outcomeName } from "./agency";
 import { againstTerms, docsWithBank, heldForAdvance, heldForCredit, heldForProforma } from "./bank";
 import { eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
-import { addDays, arrivalCome, askedByOrgan, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isClosed, isReleased, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
+import { addDays, addedDocOf, arrivalCome, askedByOrgan, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isClosed, isReleased, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
 import { inChain, isLicensedOn, type Actor } from "./policy";
 import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
-import { dateFormat } from "../format";
+import { dateFormat, fmtDate } from "../format";
 import { fabricating } from "./env";
 import { inForce, seesDoc, usersOf } from "./view";
-import { docOn, eblBill, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
+import { docOn, eblBill, POSTS, TRANSPORT_ITEMS, isBill, overland } from "./catalog";
 import { postToday } from "./arrival";
 import { homeDay, homeDays } from "../format";
 import { PERIODS } from "./periods";
@@ -359,6 +359,12 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
     const bare = declItems(st, s).flatMap((it, i) => (/[А-Яа-яЁё]/.test(ruOf(it.desc)) ? [] : [i + 1]));
     if (bare.length) out.push(flag("description_ru", `The description in box 31 of item ${listIn(bare, "en")} has no Russian words: only names written in Latin letters in the documents may stay in them, so write the description in Russian`,
       `В описании товара в графе 31 (позиция ${listIn(bare, "ru")}) нет русского текста: латиницей пишутся только наименования, так написанные в документах, поэтому напишите описание по-русски`));
+    // boxes 29 and 30 at a port with several posts of actual control: the warehouse's DO-1 report names the post and the
+    // register document, once the goods are stored. Said to the broker, who adds it from the warehouse; it holds nothing
+    // (live run of 14 December: Большой порт Санкт-Петербург left both boxes "not recorded" with no one asked for it)
+    if (POSTS[s.post]?.controls && hasArrived(s) && !addedDocOf(st, s, "DO1")) out.push(flag("no_storage_report",
+      "Boxes 29 and 30 need the temporary storage warehouse's DO-1 report: the port has several posts of actual control, and the report names the one the goods are under and the warehouse's register document. Add it to the file from the warehouse",
+      "Для граф 29 и 30 нужен отчет ДО-1 склада временного хранения: в порту несколько постов фактического контроля, а отчет называет пост, под контролем которого товары, и документ о включении склада в реестр. Добавьте его в досье, получив от склада"));
     // and one a check asked its sender to correct for any other difference: the broker may approve without it
     const asked = flaggedOpen(st, s, a.org);
     for (const it of asked) {
@@ -384,7 +390,12 @@ export function approveBlockers(st: St, s: Shipment, a: Actor): Blocker[] {
   if (!s.eta && !(tr && !docIn(tr) && out.some((x) => x.code === "missing" && x.reason.en.includes(lower(tr.label.en))))) {
     const who = short(st, tr?.owner, { en: "its sender", ru: "его отправитель" });
     const doc = tr ? { en: lower(tr.label.en), ru: lower(ruOf(tr.label)) } : { en: "transport document", ru: "транспортный документ" };
-    out.push(blocker("no_arrival", rowDocId(tr)
+    // (a date the document gives that the file didn't take, from a party that doesn't record the arrival: the importer sets it)
+    const stated = rowDoc(st, tr)?.arrivalStated;
+    if (stated) out.push(blocker("no_arrival",
+      `The ${doc.en} gives ${fmtDate(stated, "en")} as the arrival, a day that has come: ${who.en} doesn't record the goods' arrival, so it isn't on the file. Set the arrival date under Change dates. The customs system files a declaration against the arrival`,
+      `В документе «${ruOf(doc)}» прибытие указано на ${fmtDate(stated, "ru")}, а этот день уже наступил: отправитель (${ruOf(who)}) не фиксирует прибытие товаров, поэтому дата не внесена в досье. Укажите дату прибытия в разделе «Изменить даты». Декларация подается в таможенной системе с учетом прибытия`));
+    else out.push(blocker("no_arrival", rowDocId(tr)
       ? `The arrival date isn't on the file, because ${who.en} sent the ${doc.en} without it. The customs system files a declaration against the arrival`
       : `The arrival date comes with the ${doc.en}, which ${who.en} hasn't sent yet. The customs system files a declaration against the arrival`,
       rowDocId(tr)

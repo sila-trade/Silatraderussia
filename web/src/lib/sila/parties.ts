@@ -382,3 +382,14 @@ export function surrenderee(st: Pick<State, "orgs">, s: Pick<Shipment, "agent">,
 export const linesFor = (st: Pick<State, "orgs">, s: Pick<Shipment, "mode" | "turnedDown">): Org[] =>
   Object.values(st.orgs).filter((o) => o.kind === "carrier" && !o.removed && !isHome(o.country) && (!o.modes || o.modes.includes(s.mode))
     && !turnedDownBy(s, o.id, "line"));
+
+/**
+ * The name a person is shown by: theirs, once known. A contact Sila knows only by its company's mailbox (a party on a link,
+ * a bank's or a line's desk) has none of its own (its placeholder is the mailbox's first half): none is shown, and the
+ * reader names its company instead; the name it typed when signing stays on that signature (live run of 14 December:
+ * the bank's set read «Составитель: sales, Toros»).
+ */
+export const personName = (st: Pick<State, "people">, id: string | undefined): Bi | undefined => {
+  const p = id ? st.people[id] : undefined;
+  return p && !p.unnamed ? p.name : undefined;
+};

@@ -1561,7 +1561,10 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   // the transport document's sailing moves every deadline on the file
   // the arrival is moved by the same two rules as in updateDates; a document that states one the actor may not give keeps the file's
   // arrival, its other dates apply (QA WL-04, LB-15)
-  if (confirmed?.dates?.eta && confirmed.dates.eta !== s.eta && !mayMoveArrival(st, s, a.org, confirmed.dates.eta)) confirmed = { ...confirmed, dates: { ...confirmed.dates, eta: undefined } };
+  // (kept on the document, not dropped unsaid: the declaration names the date it gives and who sets the arrival; live run
+  // of 14 December, a supplier's CMR giving today left the file with none and the declaration said the CMR stated none)
+  let arrivalStated: string | undefined;
+  if (confirmed?.dates?.eta && confirmed.dates.eta !== s.eta && !mayMoveArrival(st, s, a.org, confirmed.dates.eta)) { arrivalStated = confirmed.dates.eta; confirmed = { ...confirmed, dates: { ...confirmed.dates, eta: undefined } }; }
   if (confirmed?.dates && (confirmed.dates.etd !== s.etd || (confirmed.dates.eta && confirmed.dates.eta !== s.eta))) {
     const was = s.eta;
     s.etd = confirmed.dates.etd; if (confirmed.dates.eta) s.eta = confirmed.dates.eta;
@@ -1585,6 +1588,7 @@ export function submitDocument(st: State, a: Actor, shipId: string, key: string,
   const forOwner = it.owner !== a.org && (addsFor(st, s, a, it) || sendsFor(s, a, it));
   const doc = readDocument(s, type, a.org, a.person, now(), { flaws, source: via, number, ...(forOwner ? { issuer: it.owner } : {}) });
   if (forOwner) doc.addedFor = it.owner;
+  if (arrivalStated) doc.arrivalStated = arrivalStated;
   // a document a party asked for is its asker's and its sender's alone, and says so on itself (view.ts seesDoc)
   if (it.addedBy === "asked" && it.asker && !it.question) doc.asker = it.asker;
   applyEntered(doc, entered);

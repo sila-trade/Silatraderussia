@@ -1,3 +1,4 @@
+import { personName } from "./parties";
 import { msg, renderBi } from "./msg";
 import { type Bi, ruOf } from "../i18n";
 import { fmtDate } from "../format";
@@ -129,7 +130,7 @@ export function invoicesCard(st: State, s: Shipment) {
   if (!invs.length) return undefined;
   return {
     rows: invs.map((inv) => {
-      const by = st.people[inv.person]?.name, org = st.orgs[inv.submittedBy ?? s.exporter] ?? st.orgs[s.exporter];
+      const by = personName(st, inv.person), org = st.orgs[inv.submittedBy ?? s.exporter] ?? st.orgs[s.exporter];
       return { data: { doc: inv.id, org: org?.id }, title: b("Exporter's invoice", "Инвойс экспортера"),
         signed: b(`Signed by ${by?.en ?? ""} · ${org?.short.en ?? ""} · ${fmtDate(inv.at, "en")}`, `Подпись: ${by ? ruOf(by) : ""} · ${org ? ruOf(org.short) : ""} · ${fmtDate(inv.at, "ru")}`) };
     }),

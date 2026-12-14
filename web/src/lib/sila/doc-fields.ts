@@ -151,10 +151,11 @@ export function docFields(type: DocType): Row[] {
     // (what it releases and to whom, read against the bill it is issued against: QA LB-12)
     text("against", ui(ENTRY_UI.billItIsIssuedAgainst), { read: undefined, ltr: true, wide: true, start: () => "" }),
     { key: "consignee", widget: "consignee", label: ui(ENTRY_UI.goodsReleasedTo), empty: (v) => v === undefined, wide: true },
-    text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { read: undefined, ltr: true, wide: true, start: () => "" }),
-    num("packages", ui(ENTRY_UI.packages), { read: undefined }),
+    // (read off the order as it prints them, for its sender to confirm: live run of 14 December typed all four by hand)
+    text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, start: () => "" }),
+    num("packages", ui(ENTRY_UI.packages)),
     // (the vessel the goods arrived on, where they were transshipped onto another: the declaration takes it, QA CF-08)
-    text("vessel", ui(SEA_BILL_FIELDS.arrivalVessel), { read: undefined, ltr: true, start: () => "" }), text("voyage", ui(SEA_BILL_FIELDS.arrivalVoyage), { read: undefined, ltr: true, start: () => "" }));
+    text("vessel", ui(SEA_BILL_FIELDS.arrivalVessel), { ltr: true, start: () => "" }), text("voyage", ui(SEA_BILL_FIELDS.arrivalVoyage), { ltr: true, start: () => "" }));
   // (a temporary-storage warehouse's report: where and since when the goods wait, which sets the declaration's last day, and
   // what it accepted, read against the transport document: QA DCT-07)
   if (type === "DO1") add(day("storedOn", ui(ENTRY_UI.placedInStorageOn), { read: undefined, start: () => "", need: () => b("Enter the day the goods were placed in storage.", "Укажите день помещения товаров на хранение.") }),
@@ -201,7 +202,7 @@ export function docFields(type: DocType): Row[] {
       // (who ships and who is notified, whether the freight is prepaid or collect, and the day the goods went on board, which
       // is the date of shipment: КТМ РФ ст. 144, UCP 600 Art. 20(a)(ii); QA DCT-10)
       text("shipper", ui(ENTRY_UI.shipperAsNamed), { read: undefined, wide: true, start: () => "" }), text("notify", ui(ENTRY_UI.notifyPartyAsNamed), { read: undefined, wide: true, start: () => "" }),
-      { key: "freight", widget: "choice", label: ui(ENTRY_UI.freightIs), unpicked: ENTRY_UI.notStated, put: (v) => ({ freight: (v || undefined) as Entered["freight"] }),
+      { key: "freight", widget: "choice", read: "freight", label: ui(ENTRY_UI.freightIs), unpicked: ENTRY_UI.notStated, put: (v) => ({ freight: (v || undefined) as Entered["freight"] }),
         options: () => [{ value: "prepaid", label: ENTRY_UI.freightPrepaid }, { value: "collect", label: ENTRY_UI.freightCollect }] },
       day("onBoard", ui(ENTRY_UI.shippedOnBoardOn), { read: undefined }));
     // (bulk on a chartered vessel: the bill is subject to the charter party, of which date, UCP 600 Art. 22 a)

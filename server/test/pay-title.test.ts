@@ -376,6 +376,10 @@ describe("payment and title, every combination", () => {
       if (agent) plan("gma", "arrived", /^Issue the delivery order( for Gorizont Trade)?$/, "do");
       send("DO");
       check("delivery order in");
+      // at a port of several control posts the broker is told boxes 29 and 30 need the warehouse's DO-1 report, and the
+      // importer adds it from the warehouse (live run of 14 December)
+      if (!approveBlockers(st, file(), actor("tpartner")).some((b) => b.code === "no_storage_report")) fail("delivery order in", "no word of the DO-1 report");
+      COMMANDS.addDocument(st, actor("gorizont"), id, "DO1", { name: "do1.pdf", size: 900 }, { number: "DO1-26-0001", storedOn: file().eta, warehouse: "АО «Петербургский контейнерный терминал»" } as never);
       const left = approveBlockers(st, file(), actor("tpartner")).map((b) => b.code);
       if (left.length) fail("delivery order in", `approval still waits: ${left}`);
     }

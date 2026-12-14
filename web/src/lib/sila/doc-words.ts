@@ -1,3 +1,4 @@
+import { personName } from "./parties";
 import { CHECK } from "./engine";
 import { type Bi, type Lang, upperFirst, ruOf } from "../i18n";
 import { fmtAmount, fmtDate, fmtNum, fmtPrice } from "../format";
@@ -31,7 +32,7 @@ export function docDetailsWords(st: Pick<State, "orgs" | "docs" | "people">, doc
   const from = st.orgs[doc.submittedBy]?.short ?? b(""), issuer = (doc.addedFor && st.orgs[doc.addedFor]?.short) || b("its issuer", "сторона, выдавшая документ");
   const prev = previousVersion(st, doc), low = doc.lowConfidence, person = st.people[doc.person];
   // (a contact known only by its e-mail is named by the name it signs with: until then, its company)
-  const signer = person && !person.unnamed ? person.name : st.orgs[doc.submittedBy]?.name ?? person?.name ?? b("—");
+  const signer = personName(st, doc.person) ?? st.orgs[doc.submittedBy]?.name ?? person?.name ?? b("—");
   return {
     signedBy: isEbl(doc) ? renderBi(msg("docWords.docDetailsWords.1", { platform: { text: eblOf(doc)!.platform } })) : undefined,
     // a file's copy of a broker's appointment signed before Sila recorded who signed it (8 November): the importer signed it

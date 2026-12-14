@@ -6,6 +6,7 @@ import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { accountsWorld } from "@core/demo-accounts";
 import { loadScenario, loadState, scenarioState } from "../src/core/fixtures";
 import { projection, visibleFiles } from "../src/core/projection";
+import { execute } from "../src/core/execute";
 import { wsOfKind } from "../src/http/caller";
 import { freshDb } from "./db";
 import { dbState } from "./state";
@@ -100,6 +101,21 @@ describe("an account the platform keeps apart (password sign-in's accounts)", ()
         const seen = await visibleFiles(conn.pool, { kind: "seat", ws: "customs", org: officer.org, person: officer.id, post: officer.post }, [one.id, theirs.id]);
         expect(seen.filter((x) => x !== id), acct).toEqual([]);
       }
+    } finally { await conn.close(); }
+  });
+
+  it("keeps a company someone names into Sila in the namer's account, so its links offer that account's companies", async () => {
+    // (live run of 14 December: a supplier the importer named by its e-mail had no account, and its link offered no
+    // shipping line to ask for its bill)
+    const conn = await freshDb();
+    try {
+      const { state, seats } = accountsWorld(scenarioState("demo"), ["user", "broker"]);
+      await loadState(conn.pool, state);
+      const imp = seats.user.map((id) => state.people[id]).find((x) => state.orgs[x.org].profile === "importer")!;
+      const out = await execute(conn.pool, { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "t", ws: "trade", actor: { org: imp.org, person: imp.id } },
+        "inviteOrg", ["Siam Tyre Industries Co., Ltd.", "TH", "export@siamtyre.example", "exporter"], "world-1");
+      const id = (out as { result: string }).result;
+      expect((await conn.pool.query<{ w: string | null }>("select data->>'world' as w from orgs where id = $1", [id])).rows[0]?.w).toBe("user");
     } finally { await conn.close(); }
   });
 });

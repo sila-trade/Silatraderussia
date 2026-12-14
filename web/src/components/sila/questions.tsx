@@ -1,4 +1,5 @@
 "use client";
+import { personName } from "@/lib/sila/parties";
 import { useState } from "react";
 import { Paperclip, Send, ShieldQuestion } from "lucide-react";
 import { fmtDate } from "@/lib/format";
@@ -69,7 +70,7 @@ export function Questions({ s, me, card }: { s: Shipment; me: Me; card?: Questio
   const c = card ?? questionsCard(me.st, s, me.org.id, me.ws);
   const byId = new Map(customsQuestions(s).map((q) => [q.id, q]));
   const qs = c.rows.map((r) => byId.get(r.data.id)!);
-  const person = (id: string) => L(me.st.people[id]?.name ?? { en: "—" });
+  const person = (id: string) => L(personName(me.st, id) ?? me.st.orgs[me.st.people[id]?.org ?? ""]?.short ?? { en: "—" });
   const asker = (q: (typeof qs)[number]) => (q.org ? L(me.st.orgs[q.org]?.short ?? { en: "" }) : say(QUESTIONS_UI.customs));
   const send = (qid: string) => { const v = reply[qid]?.trim(); if (!v) return; replyQuestion(me.actor, s.id, qid, { en: v }, picked(qid) || undefined); setReply({ ...reply, [qid]: "" }); setAttach({ ...attach, [qid]: "" }); if (upload?.qid === qid) setUpload(null); };
   // a document asked for is the importer's side to give, or to answer another way (an inspection in Russia): the answer
