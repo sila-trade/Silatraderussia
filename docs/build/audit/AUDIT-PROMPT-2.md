@@ -7,7 +7,7 @@ then, and a session whose `CLAUDE.local.md` forbids agents can't run it.
 
 The frame is the first audit's (`docs/build/audit/AUDIT-PROMPT.md`, 7 December 2026): a lead over a small team, each
 agent with a bounded area, the ground rules, one finding format, the law read at its source, and a report built of
-cards a developer can act on one by one. It keeps that frame, with six changes:
+cards a developer can act on one by one. It keeps that frame, with seven changes:
 
 1. **It starts from what the first audit left.** The first audit (commit `971700ce`) wrote 114 cards
    (`docs/build/audit/2026-12-07/REGISTER.csv`), 112 proof tests (`server/test/zz-audit/`) and a work plan of 46
@@ -29,6 +29,9 @@ cards a developer can act on one by one. It keeps that frame, with six changes:
 6. **The ideas behind the customs specialist's review are checked, not only its four cards** (section 6, "The ideas
    behind the review"). Each remark stands for a kind of case; the audit tests the kind in every mode and
    configuration it can occur in.
+7. **Every seat is audited one by one** (section 3, the seat list; section 6, "Every seat"). The first audit checked
+   the parties' screens in general. This one walks each seat on its own: what it sees and must never see, every action
+   open to it and refused to it, its desk, its notices, its pages, its account.
 
 ---
 
@@ -130,7 +133,33 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
    A verdict is one of: **works** (checked, with the evidence: a walk, a test, a screen, the rule read), **fails** (a
    card), **not built** (the spec or README claims it and the code lacks it: a card unless a decision says so),
    **out of scope** (the decision in Appendix A). No row is left without a verdict; the report's cover counts them.
-4. **The baseline.** Once, on the audited commit:
+4. **Build the seat list** (`SEATS.csv`): one row per seat, with these columns: `id`, `seat`, `workspace`, `how
+   reached` (company kind and profile, the person's standing, the file's role, or a link), `agent`, `verdict`,
+   `evidence`. A seat is a company's place on a file together with a person's standing in that company. Every one of
+   these is a row:
+   1. **the importer** (workspace `trade`, profile `importer`): its admin, and a member without admin;
+   2. **the supplier** (profile `exporter`) and **the supplier's agent**;
+   3. **the forwarder** (profile `forwarder`) and **the forwarder's agent**;
+   4. **the carrier** (kind `carrier`) in each mode: the sea line and its agent at the port, the airline, the railway,
+      the road carrier, and each carrier of a carriage handed on (TR-02);
+   5. **the bank** (kind `bank`) in each role it can hold on a file (`desk-page.ts` `bankRoleWords`): the issuing and
+      the nominated bank under a documentary credit, the remitting and the collecting bank under a collection, the
+      buyer's bank on open account or prepayment, and the bank the goods are consigned to (`money.ts` `holdingBank`);
+      and a bank that holds two roles on one file;
+   6. **the customs representative** (workspace `broker`): its admin, a member, an authorised signatory
+      (`roles.ts` `isLicensed`), a signatory whose licence Sila is still checking, and one who has left;
+   7. **customs** (workspace `customs`): an officer and the head of post, at the arrival post and at the clearance
+      post (border and inland), and at the departure post of a transit;
+   8. **each body of control** (workspace `agency`): an inspector and the head, for every body the registry names;
+   9. **Sila's operator** (workspace `admin`): a member and the admin, «Финансы» included;
+   10. **a person with no account:** the party asked through a request link (`/request`, `/request/bank-set`,
+       `/request/bl`), a person invited to a company (`/join`, `/accept`), anyone checking a document by its number
+       (`/verify`), and the public pages, registration, sign-in and password reset;
+   11. **a person who has left** a company, and one whose invitation is still open.
+
+   A verdict is **works** (every check of "Every seat" in section 6 passed, with the evidence) or **fails** (the
+   cards). No row is left without one; the report's cover counts them.
+5. **The baseline.** Once, on the audited commit:
    - `bash scripts/check.sh --all --db`;
    - the reader gate (`npx tsx server/scripts/sim/corpus.ts --rescore`);
    - the first audit's proofs: `npx vitest run test/zz-audit --maxWorkers=1` in `server/`. Each proof failed on
@@ -138,7 +167,7 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
 
    Record every result in `BASELINE.md`, with its log line. A failure here is a finding of its own, not a reason to
    stop. Run nothing whole after that.
-5. **The stands.** PostgreSQL 16 on `127.0.0.1:5432` (user `sila`); each Keycloak is a container on its own port
+6. **The stands.** PostgreSQL 16 on `127.0.0.1:5432` (user `sila`); each Keycloak is a container on its own port
    (README "Run it locally"), realm `sila_test`, since the tests' reset deletes the sign-ins of the realm it is given.
    Each agent has its own database and its own Keycloak:
 
@@ -155,9 +184,9 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
    - The law-source mirror (`web/tests/e2e-live/scenario/sources-mirror.cjs`) stands in for the government sites.
    - The live suites (`web/tests/e2e-live/*.cjs`) and the A–Z scenario run against an agent's own server only.
    - Check each stand signs in and opens a file before handing it out.
-6. **Dangerous tests** (load, injection, races, a database dropped, mass data, retention with the clock moved) run only
+7. **Dangerous tests** (load, injection, races, a database dropped, mass data, retention with the clock moved) run only
    on PS's own server and database.
-7. **Cost.** Only the files a check touches are run (`node server/scripts/test.mjs core|db <file>`, single files, one
+8. **Cost.** Only the files a check touches are run (`node server/scripts/test.mjs core|db <file>`, single files, one
    live suite). Read past CI runs through `gh api repos/sila-trade/Silatraderussia/actions/...` instead of starting
    one.
 
@@ -398,6 +427,29 @@ party, before that step? A gap is a card, with the norm that makes the officer a
 4. It marks each card confirmed, corrected (what changed) or refuted (why), and each re-check row held or not held.
    Its corrections are binding.
 
+### Every seat
+
+Each row of `SEATS.csv` is walked on a stand, signed in as that seat, in Russian and in English, at desktop and phone
+width (390 px), on a file where that seat has work and on one where it has none. For each seat:
+1. **What it sees** (`view.ts` `viewFor`): every file, document, price, bank set and message it should see, and none it
+   shouldn't. Then the same by id through the API: another company's file, document, set or person, a file it has left,
+   a file after release. What the screen hides and the API serves is a card.
+2. **What it may do:** every command in `COMMANDS` against this seat, as a grid: the rule in `policy.ts`, the button
+   on the screen, and the server's answer when the command is sent anyway. All three agree, or it is a card. A seat
+   that can do what another body decides (customs' release, a body's permit, a bank's examination), or a party that
+   cannot do its own part, is a card.
+3. **Its desk:** where things stand and the one thing to do now, its steps in order, finished work in one line, and
+   the file leaving the desk once released or cancelled.
+4. **Its notices and e-mails:** each one this seat gets in `messages.json`, sent to it and to no one else, in its
+   language, with a link that opens for this seat.
+5. **Its account:** its company's people, settings, papers and seats; an admin adding and removing people; a member
+   who cannot; a person who has left losing access at once.
+
+The seats go to the agents by area: RL the customs, body-of-control and customs-representative seats (rows 6 to 8);
+FD the importer, supplier, forwarder, carrier and bank seats (rows 1 to 5); PS Sila's operator, the people with no
+account, and those who have left or are invited (rows 9 to 11), and the API refusals of every seat (check 1's second
+half, check 2's third column). Each agent fills its rows' verdicts and evidence.
+
 Each auditor writes at the top of its file what it covered and what it didn't, with why. Nothing is left silently
 unchecked.
 
@@ -422,7 +474,8 @@ unchecked.
    13. сервер, данные и безопасность;
    14. система выпуска и поставки;
    15. пакеты и реальные поставки;
-   16. идеи замечаний таможенного специалиста: каждый вид случая по видам транспорта.
+   16. идеи замечаний таможенного специалиста: каждый вид случая по видам транспорта;
+   17. каждое место: что видит, что может и чего не может, его стол и его уведомления.
 4. **The backlog.** One ordered list of everything still open (`BACKLOG.md`): the first audit's cards not held, the
    open items of `NEXT-STEPS.md` (TR-01 to TR-04 among them) and the new cards. Order it by severity, then the trade
    flow before the desks, then what unblocks the most. Each item gets one plain line, its IDs, its size (S, M or L),
@@ -438,15 +491,17 @@ first audit's was; code, paths and commands stay as they are.
    section and severity, in plain language. It holds:
    1. **the cover:** the commit audited and what sila-ru ran that day (`/api/health`); problems by severity; claims
       re-checked, held and not held; the first audit's proofs that now pass and that still fail; the function
-      inventory's verdicts by kind (works, fails, not built, out of scope); capabilities newly proved on screen and at
+      inventory's verdicts by kind (works, fails, not built, out of scope); the seats walked and their verdicts;
+      capabilities newly proved on screen and at
       phone width; what was left out;
    2. **in short:** the main conclusion, and what works, with what it was checked against;
    3. **the severities,** and a table of sections by severity;
    4. **a glossary** of every term and abbreviation the cards use;
    5. **what to fix first:** a numbered list, each item one problem in a sentence, what it threatens, the rule and the
       IDs;
-   6. **tables** by document, by ДТ box, by body of control, by customs signal, by party, for the ideas behind the
-      review (each idea by mode: checked, holds, cards), and for the release system;
+   6. **tables** by document, by ДТ box, by body of control, by customs signal, by seat (with each seat's grid of
+      commands: the rule, the button, the server's answer), for the ideas behind the review (each idea by mode:
+      checked, holds, cards), and for the release system;
    7. **the full list by section,** linking to the cards;
    8. **the cards;**
    9. **the questions for the owner:** only the owner's own decisions (scope, money, plan, the company's documents);
@@ -457,6 +512,8 @@ first audit's was; code, paths and commands stay as they are.
    `confidence`, `verdict`, `fix`, `guard`, `repro`.
 4. **`RECHECK.csv`:** every claim with its verdict and why it holds or doesn't.
    **`FUNCTIONS.csv`:** every function of the platform with its verdict and evidence.
+   **`SEATS.csv`:** every seat with its verdict and evidence, and `seat-commands.csv`: each seat by each command
+   (the rule, the button, the server's answer).
 5. **`proof-*.csv`:** each capability walked, with its result.
 6. **`BACKLOG.md`.**
 7. **`repro/`:** the reproductions, outside every suite. Guards are proposed in the cards, not written into the
@@ -474,7 +531,8 @@ first audit's was; code, paths and commands stay as they are.
 8. Good things are recorded too.
 9. The report speaks to the owner plainly: short sentences, no jargon, no em dashes.
 10. Every row of `FUNCTIONS.csv` has a verdict; nothing is checked by sample and called covered.
-11. Nothing touched outside the local stands.
+11. Every row of `SEATS.csv` is walked signed in as that seat; no seat is judged from another's screens.
+12. Nothing touched outside the local stands.
 
 ---
 
