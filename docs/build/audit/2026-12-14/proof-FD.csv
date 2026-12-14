@@ -1,0 +1,17 @@
+capability,party,file,ru_1280,en_390,result,cards,evidence
+seat desk and file,S-01 importer admin,SF-26-0412 / чужое SF-26-0405,yes,yes,works,,"shots/FD/S-01-desk-ru-1280.png, S-01-file-en-390.png"
+seat desk and file,S-02 importer member,SF-26-0412 / чужое,yes,yes,works,,shots/FD/S-02-*
+seat desk and file; order card,S-03 supplier,SF-26-0412 / чужое,yes,yes,fails,FD-07,shots/FD/S-03-file-en-390.png: товары заказа по-русски на английском экране
+seat desk and file,S-05 forwarder,SF-26-0398 / чужое,yes,yes,works,,shots/FD/S-05-*
+seat desk and file; bill of lading,S-07 sea line,SF-26-0377 / чужое,yes,yes,works,,shots/FD/S-07-*
+seat desk and file; delivery order,S-08 line's agent,SF-26-0412 / чужое,yes,yes,works,,shots/FD/S-08-*
+"bank desk: issuing, collecting, buyer's bank",S-13 / S-16 / S-17 severny,"SF-26-0415, 0405, 0361 / чужое",yes,yes,works,,shots/FD/S-13-*
+bank desk: seller's bank lead and messages,S-14 nominated bank,SF-26-0415,yes,yes,fails,FD-03 FD-04,shots/FD/S-14-file-ru-1280.png
+bank desk: seller's bank lead and messages,S-15 remitting bank,SF-26-0405,yes,yes,fails,FD-03 FD-04,shots/FD/S-15-file-ru-1280.png
+"bank role words, two roles",S-19 severny,SF-26-0415 (bankHold),no (ядро),no (ядро),fails,FD-09,repro/FD/bank-seats.test.ts (ядро)
+another company's file and package by id,S-01…S-15 (9 мест),/api/files/<чужое>/package,yes,yes,works,,404 у всех; экран «Поставка не найдена»; seats-walk.out.json
+"phone width 390 px, no horizontal scroll","9 мест, стол и досье",,yes,yes,works,,overflow: false у всех; seats-walk.out.json
+road carriage: change of truck rows by terms,importer (ядро),"новое автодосье, пост lvovsky",no (ядро),no (ядро),fails,FD-01,repro/FD/road-owner-fca.test.ts
+road carriage: chain of carriers check,importer (ядро),"новое автодосье, перецепка",no (ядро),no (ядро),fails,FD-02,repro/FD/road-chain-names.test.ts
+Sila's fee: top-up invoice minimum,importer admin (ядро),,no (ядро),no (ядро),fails,FD-11,repro/FD/topup-minimum.test.ts
+bank act with the bank's reference,issuing bank (ядро),SF-26-0415,no (ядро),no (ядро),fails,FD-05,repro/FD/bank-ref.test.ts
