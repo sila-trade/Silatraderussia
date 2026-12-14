@@ -405,6 +405,8 @@ party, before that step? A gap is a card, with the norm that makes the officer a
    summary specification and its download, «Финансы».
 2. **E-mails and notices:** every notice in `server/test/spec/messages.json` against what is sent; both languages;
    links that work; nothing a party shouldn't read; a failed e-mail shown.
+3. **Its seats** (rows 9 to 11 of `SEATS.csv`) and every seat's screens, as "Every seat" below sets out.
+
 **Agent 4: SR, security, data, the server, and the release and deploy system.** It covers:
 1. **Security:** access between roles and companies (another company's file, document or seat by id); the sandbox
    sign-in reaching only its own accounts; the test routes refused in production; uploads; injection in every field
