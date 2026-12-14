@@ -7,7 +7,7 @@ then, and a session whose `CLAUDE.local.md` forbids agents can't run it.
 
 The frame is the first audit's (`docs/build/audit/AUDIT-PROMPT.md`, 7 December 2026): a lead over a small team, each
 agent with a bounded area, the ground rules, one finding format, the law read at its source, and a report built of
-cards a developer can act on one by one. It keeps that frame, with four changes:
+cards a developer can act on one by one. It keeps that frame, with six changes:
 
 1. **It starts from what the first audit left.** The first audit (commit `971700ce`) wrote 114 cards
    (`docs/build/audit/2026-12-07/REGISTER.csv`), 112 proof tests (`server/test/zz-audit/`) and a work plan of 46
@@ -24,6 +24,11 @@ cards a developer can act on one by one. It keeps that frame, with four changes:
    a commit reaches sila-ru (section 6, agent PS).
 4. **At most four agents:** three auditors at once, then one verifier. Don't start more than four in total, and don't
    use workflows.
+5. **Every function of the platform is checked** (section 3, the function inventory). Nothing is checked by sample
+   and left unsaid: every command, check, customs signal, checklist rule, requirement, page and e-mail gets a verdict.
+6. **The ideas behind the customs specialist's review are checked, not only its four cards** (section 6, "The ideas
+   behind the review"). Each remark stands for a kind of case; the audit tests the kind in every mode and
+   configuration it can occur in.
 
 ---
 
@@ -106,7 +111,26 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
    5. the customs specialist's review: the transit declaration's wording (`33310d6c`) and TR-01 to TR-04 (`7b759c04`).
 
    Each row goes to the auditor whose area it is.
-3. **The baseline.** Once, on the audited commit:
+3. **Build the function inventory** (`FUNCTIONS.csv`): one row per function of the platform, with these columns: `id`,
+   `kind`, `name`, `where` (file and function, or route), `party`, `agent`, `verdict`, `evidence`. Every one of these
+   is a row:
+   1. every command in `COMMANDS` (`web/src/lib/sila/actions.ts`, about 85), with its rule in `policy.ts`;
+   2. every check between documents (`engine.ts`, `road.ts`: each `key`), with its law in `check-law.ts`;
+   3. every customs signal (`signals.ts`: `signalsOf`, `valueReview`, the price benchmarks, `dutyAtStake`,
+      `attentionOf`);
+   4. every checklist rule (`catalog.ts` `RULES`) and every requirement of the registry (`regulation/`);
+   5. every box of the declaration sheet (`filing.ts`, `item-boxes.ts`);
+   6. every page (`web/src/app/**/page.tsx`) and every party's desk;
+   7. every notice and e-mail (`server/test/spec/messages.json`);
+   8. every outside feed and its failure (`.env.example`: screening lists, registries, exchange rates, benchmarks, the
+      watcher, the reader's model, e-mail, the chain);
+   9. every function of `research/22_FUNCTIONAL_SPEC.md` (§4 who may do what, §6 the rules) and of `README.md` parts 1
+      to 16 not already a row.
+
+   A verdict is one of: **works** (checked, with the evidence: a walk, a test, a screen, the rule read), **fails** (a
+   card), **not built** (the spec or README claims it and the code lacks it: a card unless a decision says so),
+   **out of scope** (the decision in Appendix A). No row is left without a verdict; the report's cover counts them.
+4. **The baseline.** Once, on the audited commit:
    - `bash scripts/check.sh --all --db`;
    - the reader gate (`npx tsx server/scripts/sim/corpus.ts --rescore`);
    - the first audit's proofs: `npx vitest run test/zz-audit --maxWorkers=1` in `server/`. Each proof failed on
@@ -114,7 +138,7 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
 
    Record every result in `BASELINE.md`, with its log line. A failure here is a finding of its own, not a reason to
    stop. Run nothing whole after that.
-4. **The stands.** PostgreSQL 16 on `127.0.0.1:5432` (user `sila`); each Keycloak is a container on its own port
+5. **The stands.** PostgreSQL 16 on `127.0.0.1:5432` (user `sila`); each Keycloak is a container on its own port
    (README "Run it locally"), realm `sila_test`, since the tests' reset deletes the sign-ins of the realm it is given.
    Each agent has its own database and its own Keycloak:
 
@@ -131,9 +155,9 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
    - The law-source mirror (`web/tests/e2e-live/scenario/sources-mirror.cjs`) stands in for the government sites.
    - The live suites (`web/tests/e2e-live/*.cjs`) and the A–Z scenario run against an agent's own server only.
    - Check each stand signs in and opens a file before handing it out.
-5. **Dangerous tests** (load, injection, races, a database dropped, mass data, retention with the clock moved) run only
+6. **Dangerous tests** (load, injection, races, a database dropped, mass data, retention with the clock moved) run only
    on PS's own server and database.
-6. **Cost.** Only the files a check touches are run (`node server/scripts/test.mjs core|db <file>`, single files, one
+7. **Cost.** Only the files a check touches are run (`node server/scripts/test.mjs core|db <file>`, single files, one
    live suite). Read past CI runs through `gh api repos/sila-trade/Silatraderussia/actions/...` instead of starting
    one.
 
@@ -207,7 +231,7 @@ Good things are recorded too, as short notes beside the section: what was checke
 
 ## 6. The team: four agents, three at once, then one
 
-Each auditor has three jobs, in this order:
+Each auditor has four jobs, in this order:
 1. **Re-check** its rows of `RECHECK.csv`. Each claim either holds at its rule (write the rule and why it holds into
    the row) or doesn't. If it doesn't, it becomes a card.
 2. **Close the proof gaps** in its area. For each capability in its area that no walk or live suite drives on screen as
@@ -215,9 +239,45 @@ Each auditor has three jobs, in this order:
    Russian and in English, at desktop and phone width (390 px), and records the result in `proof-<PREFIX>.csv`. A
    capability that fails is a card. Don't write a new suite step per capability; where a whole class of screens is
    unproved, propose one guard for the class.
-3. **Look for what's new.** Start from the commits since the first audit: what each changed, and what that change
-   could break nearby. Then the configurations `docs/NEXT-STEPS.md` §5 marks open, and the open items of TR-01 to
-   TR-04.
+3. **Give every row of `FUNCTIONS.csv` in its area a verdict,** with its evidence. A function is checked against
+   the law and practice it serves, not only against its own test: a check that passes its test but asks the wrong
+   party, cites the wrong article or misses a case is a card.
+4. **Look for what's new.** Start from the commits since the first audit: what each changed, and what that change
+   could break nearby. Then the configurations `docs/NEXT-STEPS.md` §5 marks open, the open items of TR-01 to TR-04,
+   and the ideas behind the review (below).
+
+### The ideas behind the review
+
+The customs specialist's review of 14 December (`docs/NEXT-STEPS.md`, TR-01 to TR-04, and the transit wording fixed in
+`33310d6c`) named five cases on one road file. Each is an instance of a kind of case. The audit checks the kind, in
+every mode and configuration where it can occur, and reports each instance Sila gets wrong as a card at its rule:
+
+1. **Each party's own documents for its part of the carriage, asked of whoever holds them, where the procedure needs
+   them and nowhere else** (TR-01). By road the vehicle's papers, the approval for carriage under seals, the lease;
+   by sea, rail and air the carrier's and the forwarder's own papers the procedure asks for; the contracts of carriage
+   and forwarding; the authority of whoever acts for a party at customs or at a handover. For each: does Sila ask for
+   it, of the party that holds it, at the step that needs it, and only where the post, the procedure or the mode needs
+   it? (FD, with RL for the law.)
+2. **A carriage handed on** (TR-02). Successive carriers and the intermediaries between the customer and whoever
+   carries: by road the change of truck and subcontracted carriers; by rail the transhipment at the gauge change and a
+   new wagon; by sea transhipment and a feeder; by air a transfer; a multimodal carriage. Who the transport document
+   names as the carrier against who carries; the vehicle or wagon a document names against the one that arrives; the
+   chain-of-carriers check on real names in both scripts. (FD.)
+3. **One item, several parts or consignments** (TR-03), and its kin: goods incomplete or unassembled under one code
+   (ОПИ 2а), sets and kits (ОПИ 3б), one machine over several files or several posts, the classification decision's
+   term and its notification. (RL for the code and the law, FD for the flow.)
+4. **Several invoices, contracts or suppliers in one carriage, and one invoice over several carriages** (TR-04). The
+   summary specification, the ДТ's lines and box 44, the packing list against the invoices, the value of each part,
+   one truck for several buyers. (RL for the ДТ, FD for the documents.)
+5. **Words that narrow what the law leaves open** (the transit declaration that named Georgia as if it were the only
+   case). Every sentence, note, label and rule text that names one country, post, mode or document as the case where
+   the norm is general, or says less than the norm requires. Propose one guard for the class. (PS for the words, RL
+   for the norms.)
+
+Then the audit asks the same question the specialist asked, at every step a customs officer sees: the preliminary
+information, arrival, temporary storage, the transit declaration and its delivery, the declaration, documents and
+inspection, release. At each: what does the officer expect on the table, and does Sila have it asked, of the right
+party, before that step? A gap is a card, with the norm that makes the officer ask.
 
 | # | Agent | Prefix | Its area | The first audit's directions to read |
 |---|---|---|---|---|
@@ -250,7 +310,21 @@ Each auditor has three jobs, in this order:
    summary specification of several invoices (TR-04) against what customs expects of it.
 8. **Customs' and the bodies' desks:** what reaches each desk and when, questions to the importer's side, the look-up
    of documents by number, decisions recorded with the body's reference and never shown as Sila's.
-9. **Reference data:** posts and crossings by the КТО (border against inland posts, the transit to an inland post),
+9. **Customs signals** (`signals.ts`; `research/22_FUNCTIONAL_SPEC.md` §6.3: customs only, advisory). Every signal
+   `signalsOf` raises and every finding of `valueReview`, one by one:
+   1. it is a fixed rule on codes and confirmed fields, never a model's judgement (`research/21_AI_SCOPE.md`), and
+      reads only what the trade confirmed;
+   2. its basis: what the risk management system and customs control look at (ТК ЕАЭС гл. 45, ст. 376–378; customs
+      value control under ст. 38–40 and ст. 313), read at the source; a signal with no basis in what customs checks is
+      a card;
+   3. its cases: false alarms and misses on real goods, origins, prices and routes (a price far above or below the
+      benchmark and its source, weight against quantity, an origin claim, a document used on another file, a measure
+      on the goods, a post that can't take them), and the duty at stake worked out right from the line, rate, value and
+      day;
+   4. the ranking (`attentionOf`, `dutyAtStake`) before and after the goods ship;
+   5. who sees it: customs only, never the trade as customs' view, never another company's data in it;
+   6. it advises and decides nothing: nothing in the file is held or refused because of it.
+10. **Reference data:** posts and crossings by the КТО (border against inland posts, the transit to an inland post),
    LOCODE places, the production calendar 2026 and 2027.
 
 **Agent 2: FD, documents, reading, transport, the file's flow, roles and money.** It covers:
@@ -341,13 +415,14 @@ unchecked.
    6. перевозка и транспортные документы;
    7. декларация;
    8. ход досье и роли;
-   9. таможня и органы контроля;
+   9. таможня, органы контроля и сигналы для таможни;
    10. банки и деньги, плата Sila включительно;
    11. письма и уведомления;
    12. экраны: доказанные и нет;
    13. сервер, данные и безопасность;
    14. система выпуска и поставки;
-   15. пакеты и реальные поставки.
+   15. пакеты и реальные поставки;
+   16. идеи замечаний таможенного специалиста: каждый вид случая по видам транспорта.
 4. **The backlog.** One ordered list of everything still open (`BACKLOG.md`): the first audit's cards not held, the
    open items of `NEXT-STEPS.md` (TR-01 to TR-04 among them) and the new cards. Order it by severity, then the trade
    flow before the desks, then what unblocks the most. Each item gets one plain line, its IDs, its size (S, M or L),
@@ -362,14 +437,16 @@ first audit's was; code, paths and commands stay as they are.
 1. **`REPORT.html`, the report:** one self-contained page with the screenshots inside it, searchable and filtered by
    section and severity, in plain language. It holds:
    1. **the cover:** the commit audited and what sila-ru ran that day (`/api/health`); problems by severity; claims
-      re-checked, held and not held; the first audit's proofs that now pass and that still fail; capabilities newly
-      proved on screen and at phone width; what was left out;
+      re-checked, held and not held; the first audit's proofs that now pass and that still fail; the function
+      inventory's verdicts by kind (works, fails, not built, out of scope); capabilities newly proved on screen and at
+      phone width; what was left out;
    2. **in short:** the main conclusion, and what works, with what it was checked against;
    3. **the severities,** and a table of sections by severity;
    4. **a glossary** of every term and abbreviation the cards use;
    5. **what to fix first:** a numbered list, each item one problem in a sentence, what it threatens, the rule and the
       IDs;
-   6. **tables** by document, by ДТ box, by body of control, by party, and for the release system;
+   6. **tables** by document, by ДТ box, by body of control, by customs signal, by party, for the ideas behind the
+      review (each idea by mode: checked, holds, cards), and for the release system;
    7. **the full list by section,** linking to the cards;
    8. **the cards;**
    9. **the questions for the owner:** only the owner's own decisions (scope, money, plan, the company's documents);
@@ -379,6 +456,7 @@ first audit's was; code, paths and commands stay as they are.
 3. **`REGISTER.csv`:** `id`, `reopens`, `severity`, `section`, `title`, `where`, `rule`, `files`, `basis`,
    `confidence`, `verdict`, `fix`, `guard`, `repro`.
 4. **`RECHECK.csv`:** every claim with its verdict and why it holds or doesn't.
+   **`FUNCTIONS.csv`:** every function of the platform with its verdict and evidence.
 5. **`proof-*.csv`:** each capability walked, with its result.
 6. **`BACKLOG.md`.**
 7. **`repro/`:** the reproductions, outside every suite. Guards are proposed in the cards, not written into the
@@ -395,7 +473,8 @@ first audit's was; code, paths and commands stay as they are.
 7. Every "held" in the re-check says why it holds at the rule.
 8. Good things are recorded too.
 9. The report speaks to the owner plainly: short sentences, no jargon, no em dashes.
-10. Nothing touched outside the local stands.
+10. Every row of `FUNCTIONS.csv` has a verdict; nothing is checked by sample and called covered.
+11. Nothing touched outside the local stands.
 
 ---
 
