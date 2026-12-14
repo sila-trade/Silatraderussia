@@ -686,12 +686,13 @@ export const RULES: Rule[] = [
     source: b("Government Decree No. 891 of 19 June 2020, rules of keeping the statistics of mutual trade, paras 5, 8 and 9", "Постановление Правительства РФ от 19.06.2020 № 891, Правила ведения статистики взаимной торговли, пп. 5, 8, 9"),
     note: b("Filed with customs through the Federal Customs Service's personal account by the 10th working day of the month after you receive the goods; the file is done with the заявление о ввозе and this form both in",
       "Подается в таможенный орган через личный кабинет ФТС России не позднее 10-го рабочего дня месяца, следующего за месяцем получения товаров; досье закрыто, когда поданы и заявление о ввозе, и эта форма") },
-  // (goods of the Union from Armenia by road or rail come through Georgia: under customs transit from the customs office of
-  // departure to the one of destination, where the goods cross the border, ТК ЕАЭС ст. 142 п. 2 пп. 2, ст. 302 п. 3)
+  // (goods of the Union carried between parts of the Union through a non-member state, from Armenia through Georgia for
+  // example, go under customs transit from the customs office of departure to the one of destination, where the goods
+  // cross the border, ТК ЕАЭС ст. 142 п. 2 пп. 2, ст. 302 п. 3)
   { id: "M-TRANSIT-UNION", layer: "mode", type: "ENTRYDECL", label: b("Transit declaration", "Транзитная декларация"), owner: "exporter", due: "before_shipping", when: { viaThird: true }, active: true,
     source: b("EAEU Customs Code, Art. 142(2)(2) and Art. 302(3): goods of the Union carried from one part of the Union's territory to another through a non-member state go under customs transit", "ТК ЕАЭС, ст. 142 п. 2 подп. 2 и ст. 302 п. 3: товары Союза, перемещаемые с одной части таможенной территории Союза на другую через территорию третьего государства, помещаются под таможенную процедуру таможенного транзита"),
-    note: b("Filed at the customs office of departure for the carriage through Georgia, to the customs post at the Union's border where the goods come back in; its registration number is the transit declaration the post is shown",
-      "Подается в таможенном органе отправления на перевозку через территорию Грузии до таможенного поста на границе Союза, где товары возвращаются на его территорию; ее регистрационный номер предъявляется на посту") },
+    note: b("Filed at the customs office of departure for the carriage through the territory of a state that isn't a member of the Union (Georgia, for example), to the customs post at the Union's border where the goods come back in; its registration number is the transit declaration the post is shown",
+      "Подается в таможенном органе отправления на перевозку через территорию государства, не являющегося членом Союза (например, Грузии), до таможенного поста на границе Союза, где товары возвращаются на его территорию; ее регистрационный номер предъявляется на посту") },
   // origin
   // (customs needs none for goods of other origins: the invoice states each line's origin, its exporter's signature
   // certifying it, ТК ЕАЭС ст. 108; one names the producer, whose own anti-dumping rate is lower than the rate for the others: on
