@@ -1,0 +1,22 @@
+capability,party,result,evidence,card
+"Every seat: another company's file by id (state, filing package, chain record)",every seat on the stand (35),works,"seat-commands.csv read:state?files=, read:package, read:chain: not served / 404 for every seat outside Sila; Sila's company (S-37, S-38) sees every file by design",
+"Every seat: Sila's admin reads (mail, billing, ops, screening, regulation, desks preview, ledger check)",every seat,fails,"403 for every seat outside Sila; 200 for S-37 (a Sila member, not its admin) as for S-38, the billing journal included, which the «Финансы» window hides from S-37 (policy.ts:310)",SR-06
+"Every seat: every command, rule against server",35 seats x 188 commands,fails,"seat-commands.csv: 6,564 agree, 22 refused on the grid's arguments after the rule allowed, 29 disagree, all on links (S-09, S-10, S-11, S-39, S-41): the rule allows seat-only commands the server refuses to a link",SR-19
+"Signed out, invited, visitor: every command and read","S-42, S-43, S-44, S-46",works,401 signed_out for every command and read,
+A person who left the company,"S-24, S-45",works,"S-24: Keycloak refuses (sign-in deleted with the seat), every call 401; S-45: the same, Keycloak refuses and every call answers 401",
+Sila's mail reader in a sandbox: an invitation's link used by a Sila member,S-37 against S-46,fails,repro/SR/mail-takeover.mjs: /api/admin/mail/recent 200 with the text; invite/accept 200 with the token from it; signed in as the invited person with the member's password,SR-02
+Split of a PDF into parts: memory,S-20 (a.orlov),fails,"repro/SR/split-pdf.mjs + split-memory.mjs: 22 MB upload; one split into 30 parts: RSS 387 -> 1,283 MB, 656 MB kept; three at once: RSS 2,610 MB (one refused by the day's budget after its parts were built)",SR-03
+Two at once: the same colleague added by one admin in two browsers,S-01,fails,"repro/SR/race.mjs: 10 adds side by side -> 4 added, 6 refused already_on_team; 4 people with one address",SR-05
+Forged X-Forwarded-For against the per-address limits,nobody,works,"repro/SR/xff.mjs: 110 unknown links from 110 forged addresses -> 100 x 404, then 10 x 429 (TRUST_PROXY=false)",
+Test reset on a working database,test routes,works,POST /api/test/reset on sila_stand_sr -> 409 not_a_test_database; config.ts:242 refuses TEST_ROUTES in production,
+The ledger check from the command line on a sound and a changed database,operator,works,scripts/ledger.ts check on a copy: 0 problems with 12 sealed tokens; a row changed by hand reported,
+Retention: a file closed six years ago,system,works,"repro/SR/retention-sweep.ts on a copy with closed_at moved back: 3 files and their rows and blobs removed, ledger still checks",
+Migrations 0045-0049 taken back and applied again,system,works,"migrate-cli --down 5, then migrate-cli, on a copy: both pass, closed_at backfilled",
+"Every outside feed down (rates, sanctions, benchmarks, regulation, registries, diligence)",system,works,"stand started with every feed at 127.0.0.1:9: starts, /api/health 2 ms, each feed logs 'not read/not fetched' and keeps the last data",
+"Load: 10 a second for 5 minutes, p95 under 300 ms (load.yml)","500 files, 50 people",works,"own copy (sila_sr_load_test) on today's code: 3,001 requests, 0 errors, p95 state 83 ms, me 17 ms, write 51 ms",
+"Load: 100 a second for 30 s, p95 under 300 ms (load.yml)","500 files, 50 people",not checked,"not met on this machine (p95 state 772/1,075 ms) but the machine ran at load average 11.7 on 4 cores from the other auditors' runs: no verdict; the nightly job measures main of 18 November only (SR-08)",SR-08
+Second factor for Sila's staff and customs (privacy notice),S-38,fails,"a.grigorieva (Sila admin) signs in with the password alone; /api/auth/me mfa {enabled:false, done:true}; realm: second factor CONDITIONAL (configured users only)",SR-07
+Common passwords at sign-up,visitor,works,"sila.txt 29,984 entries in the realm; qwerty123456, Password123!, 1q2w3e4r5t6y listed",
+Mark-up in names in e-mails,any,works,"templates.ts:17 esc() on every value of the HTML (lines 29-35, 196-207); the text part is plain; checked by reading, not by a live e-mail",
+Formula in a company name in Sila's monthly journal (CSV),S-38,fails,repro/SR/journal-csv.ts: a name '=HYPERLINK(...)' is written as a formula cell,SR-14
+"Dependencies (npm audit, production)","server, web",works,npm audit --omit=dev: 0 vulnerabilities in server/ and web/ (14.12.2026),

@@ -1334,7 +1334,7 @@ S-09,link,markReviewed,customsSees canMarkReviewed,2,1,"[""SF-26-0409""]",refuse
 S-09,link,undoReview,canUndoReview,1,1,"[""SF-26-0409""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-09,link,askQuestion,customsSees agencySees,0,3,"[""SF-26-0409"",{""en"":""SR audit""},""BL""]",refused:not_visible,hidden,403,not_from_a_link,yes,
 S-09,link,askDocuments,customsSees agencySees onImporterSide,8,4,"[""SF-26-0409"",[{""type"":""BL"",""text"":{""en"":""SR audit""}}],""SR audit""]",refused:not_visible,hidden,403,not_from_a_link,yes,
-S-09,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,
+S-09,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-09,link,setPostConfig,headsPost,1,1,"[""SR audit"",{""notice"":0}]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-09,link,setBackstop,canSetBackstop,1,1,[0],refused:not_head,hidden,403,not_from_a_link,yes,
 S-09,link,viewAgencyFile,agencySees,0,1,"[""SF-26-0409""]",refused:not_visible,hidden,403,not_from_a_link,yes,
@@ -1348,7 +1348,7 @@ S-09,link,setMandateSharing,canSetMandateSharing,1,1,"[""SF-26-0409"",true]",ref
 S-09,link,recordBrokerContract,canRecordBrokerContract,1,1,"[""SF-26-0409"",""SR audit"",""2026-12-14""]",refused:no_appointment,hidden,403,not_from_a_link,yes,
 S-09,link,renewPaper,,0,1,"[""BL"",{""name"":""SR audit"",""size"":0},{},{}]",refused:no_paper,hidden,403,not_from_a_link,yes,signed act
 S-09,link,addPaper,canKeepPapers,1,1,"[""BL"",{""name"":""SR audit"",""size"":0},{""number"":""SR audit""},{}]",refused:not_a_paper,hidden,403,not_from_a_link,yes,signed act
-S-09,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,
+S-09,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-09,link,inviteClient,invitesClients,1,1,"[""SR audit"",""sr.grid@example.com""]",refused:not_broker,hidden,403,not_from_a_link,yes,
 S-09,link,inviteBroker,invitesBroker,1,1,"[""SR audit"",""sr.grid@example.com"",""SF-26-0409""]",refused:not_importer,hidden,403,not_from_a_link,yes,
 S-09,link,acceptAppointment,canAnswerAppointment,1,1,"[""SR audit""]",refused:not_asked,hidden,403,not_from_a_link,yes,
@@ -1358,19 +1358,19 @@ S-09,link,reissueLink,canChangeEmail openLinksTo,2,1,"[""org-satpdbsvm3yz759e""]
 S-09,link,setCustomsCode,canSetCustomsCode,1,1,"[""SR audit"",""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-09,link,setIndustry,canSetCustomsCode,1,1,"[{""ref"":""SR audit"",""on"":""2026-12-14"",""codes"":[""SR audit""]}]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-09,link,changeEmail,canChangeEmail,1,1,"[""org-satpdbsvm3yz759e"",""sr.grid@example.com""]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-09,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,
+S-09,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-09,link,addOrg,canAddOrg,0,1,"[{""kind"":""carrier"",""name"":{""en"":""SR audit""},""email"":""sr.grid@example.com"",""country"":""SR audit""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-09,link,addPersonAt,canAddPersonAt,1,1,"[""org-satpdbsvm3yz759e"",{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-09,link,setAccess,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-satpdbsvm3yz759e"",{}]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-09,link,renamePersonAt,canRenamePersonAt,0,0,"[""org-satpdbsvm3yz759e"",""p-org-satpdbsvm3yz759e"",{""en"":""SR audit""}]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-09,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,
+S-09,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-09,link,openJoinLink,canOpenJoinLink,1,1,[{}],refused:not_customs,hidden,403,not_from_a_link,yes,
 S-09,link,decideJoin,canDecideJoin,0,1,"[""SR audit"",true]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-09,link,addAccount,verifiedAsSupplier,2,1,"[""SR audit"",""severny"",{""name"":""SR audit"",""size"":0}]",refused:not_monitored,hidden,403,not_from_a_link,yes,
 S-09,link,pickAccount,actsAsSeller,1,1,"[""SF-26-0409"",""SR audit""]",refused:not_seller,hidden,409,refused:not_seller,yes,
 S-09,link,sendMessage,messageable byLink,9,2,"[""org-satpdbsvm3yz759e"",{""en"":""SR audit""},""SF-26-0409"",""BL"",""p-org-satpdbsvm3yz759e""]",refused:to_self,hidden,409,refused:to_self,yes,
 S-09,link,readMessages,byLink,5,1,"[""SR audit"",""SF-26-0409"",""p-org-satpdbsvm3yz759e""]",allowed,shows,200,unchanged,yes,
-S-09,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,
+S-09,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-09,link,decideVerification,isSila applicationComplete byLink,6,1,"[""SF-26-0409"",true,""SR audit"",""maker""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-09,link,checkByHand,canCheckByHand,1,1,"[""SF-26-0409"",""A-K-TC37CXSV2X3JVYTG""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-09,link,decideAlert,isSila,0,1,"[""org-satpdbsvm3yz759e"",""SR audit"",true,""SR audit""]",refused:not_sila,hidden,403,not_from_a_link,yes,
@@ -1410,7 +1410,7 @@ S-09,link,declineShipment,canAnswerShipment,1,1,"[""SF-26-0409"",""2026-12-14""]
 S-09,link,removeMember,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-satpdbsvm3yz759e""]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-09,link,closeAccount,onTeam,0,0,[],refused:close_company_first,hidden,403,not_from_a_link,yes,
 S-09,link,deleteAccountOf,isSila,0,0,"[""p-org-satpdbsvm3yz759e"",""2026-12-14""]",refused:not_sila,hidden,403,not_from_a_link,yes,
-S-09,link,closeCompany,isTeamAdmin canCloseCompany,2,1,[],allowed,shows,403,not_from_a_link (sign_code_needed),NO,signed act
+S-09,link,closeCompany,isTeamAdmin canCloseCompany,2,1,[],allowed,shows,403,not_from_a_link (sign_code_needed),NO,"signed act; SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-09,link,removePersonAt,canRemovePersonAt,1,1,"[""org-satpdbsvm3yz759e"",""p-org-satpdbsvm3yz759e""]",refused:not_removable,hidden,403,not_from_a_link,yes,
 S-09,link,closeJoinLink,canCloseJoinLink,0,1,"[""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-09,link,suspendOrg,isSila,0,1,"[""SF-26-0409"",""2026-12-14""]",refused:not_sila,hidden,403,not_from_a_link,yes,
@@ -1536,7 +1536,7 @@ S-10,link,markReviewed,customsSees canMarkReviewed,2,1,"[""SF-26-0421""]",refuse
 S-10,link,undoReview,canUndoReview,1,1,"[""SF-26-0421""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-10,link,askQuestion,customsSees agencySees,0,3,"[""SF-26-0421"",{""en"":""SR audit""},""BL""]",refused:not_visible,hidden,403,not_from_a_link,yes,
 S-10,link,askDocuments,customsSees agencySees onImporterSide,8,4,"[""SF-26-0421"",[{""type"":""BL"",""text"":{""en"":""SR audit""}}],""SR audit""]",refused:not_visible,hidden,403,not_from_a_link,yes,
-S-10,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,
+S-10,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-10,link,setPostConfig,headsPost,1,1,"[""SR audit"",{""notice"":0}]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-10,link,setBackstop,canSetBackstop,1,1,[0],refused:not_head,hidden,403,not_from_a_link,yes,
 S-10,link,viewAgencyFile,agencySees,0,1,"[""SF-26-0421""]",refused:not_visible,hidden,403,not_from_a_link,yes,
@@ -1550,7 +1550,7 @@ S-10,link,setMandateSharing,canSetMandateSharing,1,1,"[""SF-26-0421"",true]",ref
 S-10,link,recordBrokerContract,canRecordBrokerContract,1,1,"[""SF-26-0421"",""SR audit"",""2026-12-14""]",refused:no_appointment,hidden,403,not_from_a_link,yes,
 S-10,link,renewPaper,,0,1,"[""BL"",{""name"":""SR audit"",""size"":0},{},{}]",refused:no_paper,hidden,403,not_from_a_link,yes,signed act
 S-10,link,addPaper,canKeepPapers,1,1,"[""BL"",{""name"":""SR audit"",""size"":0},{""number"":""SR audit""},{}]",refused:not_a_paper,hidden,403,not_from_a_link,yes,signed act
-S-10,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,
+S-10,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-10,link,inviteClient,invitesClients,1,1,"[""SR audit"",""sr.grid@example.com""]",refused:not_broker,hidden,403,not_from_a_link,yes,
 S-10,link,inviteBroker,invitesBroker,1,1,"[""SR audit"",""sr.grid@example.com"",""SF-26-0421""]",refused:not_importer,hidden,403,not_from_a_link,yes,
 S-10,link,acceptAppointment,canAnswerAppointment,1,1,"[""SR audit""]",refused:not_asked,hidden,403,not_from_a_link,yes,
@@ -1560,19 +1560,19 @@ S-10,link,reissueLink,canChangeEmail openLinksTo,2,1,"[""org-rnwnmkrmkhbjawmr""]
 S-10,link,setCustomsCode,canSetCustomsCode,1,1,"[""SR audit"",""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-10,link,setIndustry,canSetCustomsCode,1,1,"[{""ref"":""SR audit"",""on"":""2026-12-14"",""codes"":[""SR audit""]}]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-10,link,changeEmail,canChangeEmail,1,1,"[""org-rnwnmkrmkhbjawmr"",""sr.grid@example.com""]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-10,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,
+S-10,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-10,link,addOrg,canAddOrg,0,1,"[{""kind"":""carrier"",""name"":{""en"":""SR audit""},""email"":""sr.grid@example.com"",""country"":""SR audit""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-10,link,addPersonAt,canAddPersonAt,1,1,"[""org-rnwnmkrmkhbjawmr"",{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-10,link,setAccess,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-rnwnmkrmkhbjawmr"",{}]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-10,link,renamePersonAt,canRenamePersonAt,0,0,"[""org-rnwnmkrmkhbjawmr"",""p-org-rnwnmkrmkhbjawmr"",{""en"":""SR audit""}]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-10,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,
+S-10,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-10,link,openJoinLink,canOpenJoinLink,1,1,[{}],refused:not_customs,hidden,403,not_from_a_link,yes,
 S-10,link,decideJoin,canDecideJoin,0,1,"[""SR audit"",true]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-10,link,addAccount,verifiedAsSupplier,2,1,"[""SR audit"",""severny"",{""name"":""SR audit"",""size"":0}]",refused:not_monitored,hidden,403,not_from_a_link,yes,
 S-10,link,pickAccount,actsAsSeller,1,1,"[""SF-26-0421"",""SR audit""]",refused:not_seller,hidden,409,refused:not_seller,yes,
 S-10,link,sendMessage,messageable byLink,9,2,"[""org-rnwnmkrmkhbjawmr"",{""en"":""SR audit""},""SF-26-0421"",""BL"",""p-org-rnwnmkrmkhbjawmr""]",refused:to_self,hidden,409,refused:to_self,yes,
 S-10,link,readMessages,byLink,5,1,"[""SR audit"",""SF-26-0421"",""p-org-rnwnmkrmkhbjawmr""]",allowed,shows,200,unchanged,yes,
-S-10,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,
+S-10,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-10,link,decideVerification,isSila applicationComplete byLink,6,1,"[""SF-26-0421"",true,""SR audit"",""maker""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-10,link,checkByHand,canCheckByHand,1,1,"[""SF-26-0421"",""A-K-065K25PT490WJSW7""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-10,link,decideAlert,isSila,0,1,"[""org-rnwnmkrmkhbjawmr"",""SR audit"",true,""SR audit""]",refused:not_sila,hidden,403,not_from_a_link,yes,
@@ -1612,7 +1612,7 @@ S-10,link,declineShipment,canAnswerShipment,1,1,"[""SF-26-0421"",""2026-12-14""]
 S-10,link,removeMember,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-rnwnmkrmkhbjawmr""]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-10,link,closeAccount,onTeam,0,0,[],refused:close_company_first,hidden,403,not_from_a_link,yes,
 S-10,link,deleteAccountOf,isSila,0,0,"[""p-org-rnwnmkrmkhbjawmr"",""2026-12-14""]",refused:not_sila,hidden,403,not_from_a_link,yes,
-S-10,link,closeCompany,isTeamAdmin canCloseCompany,2,1,[],allowed,shows,403,not_from_a_link (sign_code_needed),NO,signed act
+S-10,link,closeCompany,isTeamAdmin canCloseCompany,2,1,[],allowed,shows,403,not_from_a_link (sign_code_needed),NO,"signed act; SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-10,link,removePersonAt,canRemovePersonAt,1,1,"[""org-rnwnmkrmkhbjawmr"",""p-org-rnwnmkrmkhbjawmr""]",refused:not_removable,hidden,403,not_from_a_link,yes,
 S-10,link,closeJoinLink,canCloseJoinLink,0,1,"[""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-10,link,suspendOrg,isSila,0,1,"[""SF-26-0421"",""2026-12-14""]",refused:not_sila,hidden,403,not_from_a_link,yes,
@@ -1738,7 +1738,7 @@ S-11,link,markReviewed,customsSees canMarkReviewed,2,1,"[""SF-26-0389""]",refuse
 S-11,link,undoReview,canUndoReview,1,1,"[""SF-26-0389""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-11,link,askQuestion,customsSees agencySees,0,3,"[""SF-26-0389"",{""en"":""SR audit""},""BL""]",refused:not_visible,hidden,403,not_from_a_link,yes,
 S-11,link,askDocuments,customsSees agencySees onImporterSide,8,4,"[""SF-26-0389"",[{""type"":""BL"",""text"":{""en"":""SR audit""}}],""SR audit""]",refused:not_visible,hidden,403,not_from_a_link,yes,
-S-11,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,
+S-11,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-11,link,setPostConfig,headsPost,1,1,"[""SR audit"",{""notice"":0}]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-11,link,setBackstop,canSetBackstop,1,1,[0],refused:not_head,hidden,403,not_from_a_link,yes,
 S-11,link,viewAgencyFile,agencySees,0,1,"[""SF-26-0389""]",refused:not_visible,hidden,403,not_from_a_link,yes,
@@ -1752,7 +1752,7 @@ S-11,link,setMandateSharing,canSetMandateSharing,1,1,"[""SF-26-0389"",true]",ref
 S-11,link,recordBrokerContract,canRecordBrokerContract,1,1,"[""SF-26-0389"",""SR audit"",""2026-12-14""]",refused:no_appointment,hidden,403,not_from_a_link,yes,
 S-11,link,renewPaper,,0,1,"[""BL"",{""name"":""SR audit"",""size"":0},{},{}]",refused:no_paper,hidden,403,not_from_a_link,yes,signed act
 S-11,link,addPaper,canKeepPapers,1,1,"[""BL"",{""name"":""SR audit"",""size"":0},{""number"":""SR audit""},{}]",refused:not_a_paper,hidden,403,not_from_a_link,yes,signed act
-S-11,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,
+S-11,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-11,link,inviteClient,invitesClients,1,1,"[""SR audit"",""sr.grid@example.com""]",refused:not_broker,hidden,403,not_from_a_link,yes,
 S-11,link,inviteBroker,invitesBroker,1,1,"[""SR audit"",""sr.grid@example.com"",""SF-26-0389""]",refused:not_importer,hidden,403,not_from_a_link,yes,
 S-11,link,acceptAppointment,canAnswerAppointment,1,1,"[""SR audit""]",refused:not_asked,hidden,403,not_from_a_link,yes,
@@ -1762,19 +1762,19 @@ S-11,link,reissueLink,canChangeEmail openLinksTo,2,1,"[""org-sqajqfgmp29tsmbv""]
 S-11,link,setCustomsCode,canSetCustomsCode,1,1,"[""SR audit"",""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-11,link,setIndustry,canSetCustomsCode,1,1,"[{""ref"":""SR audit"",""on"":""2026-12-14"",""codes"":[""SR audit""]}]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-11,link,changeEmail,canChangeEmail,1,1,"[""org-sqajqfgmp29tsmbv"",""sr.grid@example.com""]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-11,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,
+S-11,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-11,link,addOrg,canAddOrg,0,1,"[{""kind"":""carrier"",""name"":{""en"":""SR audit""},""email"":""sr.grid@example.com"",""country"":""SR audit""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-11,link,addPersonAt,canAddPersonAt,1,1,"[""org-sqajqfgmp29tsmbv"",{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-11,link,setAccess,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-sqajqfgmp29tsmbv"",{}]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-11,link,renamePersonAt,canRenamePersonAt,0,0,"[""org-sqajqfgmp29tsmbv"",""p-org-sqajqfgmp29tsmbv"",{""en"":""SR audit""}]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-11,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,
+S-11,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-11,link,openJoinLink,canOpenJoinLink,1,1,[{}],refused:not_customs,hidden,403,not_from_a_link,yes,
 S-11,link,decideJoin,canDecideJoin,0,1,"[""SR audit"",true]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-11,link,addAccount,verifiedAsSupplier,2,1,"[""SR audit"",""severny"",{""name"":""SR audit"",""size"":0}]",refused:not_monitored,hidden,403,not_from_a_link,yes,
 S-11,link,pickAccount,actsAsSeller,1,1,"[""SF-26-0389"",""SR audit""]",refused:not_seller,hidden,409,refused:not_seller,yes,
 S-11,link,sendMessage,messageable byLink,9,2,"[""org-sqajqfgmp29tsmbv"",{""en"":""SR audit""},""SF-26-0389"",""BL"",""p-org-sqajqfgmp29tsmbv""]",refused:to_self,hidden,409,refused:to_self,yes,
 S-11,link,readMessages,byLink,5,1,"[""SR audit"",""SF-26-0389"",""p-org-sqajqfgmp29tsmbv""]",allowed,shows,200,unchanged,yes,
-S-11,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,
+S-11,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-11,link,decideVerification,isSila applicationComplete byLink,6,1,"[""SF-26-0389"",true,""SR audit"",""maker""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-11,link,checkByHand,canCheckByHand,1,1,"[""SF-26-0389"",""A-K-V0312DPEGPW6GQ9X""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-11,link,decideAlert,isSila,0,1,"[""org-sqajqfgmp29tsmbv"",""SR audit"",true,""SR audit""]",refused:not_sila,hidden,403,not_from_a_link,yes,
@@ -1814,7 +1814,7 @@ S-11,link,declineShipment,canAnswerShipment,1,1,"[""SF-26-0389"",""2026-12-14""]
 S-11,link,removeMember,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-sqajqfgmp29tsmbv""]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-11,link,closeAccount,onTeam,0,0,[],refused:close_company_first,hidden,403,not_from_a_link,yes,
 S-11,link,deleteAccountOf,isSila,0,0,"[""p-org-sqajqfgmp29tsmbv"",""2026-12-14""]",refused:not_sila,hidden,403,not_from_a_link,yes,
-S-11,link,closeCompany,isTeamAdmin canCloseCompany,2,1,[],allowed,shows,403,not_from_a_link (sign_code_needed),NO,signed act
+S-11,link,closeCompany,isTeamAdmin canCloseCompany,2,1,[],allowed,shows,403,not_from_a_link (sign_code_needed),NO,"signed act; SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-11,link,removePersonAt,canRemovePersonAt,1,1,"[""org-sqajqfgmp29tsmbv"",""p-org-sqajqfgmp29tsmbv""]",refused:not_removable,hidden,403,not_from_a_link,yes,
 S-11,link,closeJoinLink,canCloseJoinLink,0,1,"[""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-11,link,suspendOrg,isSila,0,1,"[""SF-26-0389"",""2026-12-14""]",refused:not_sila,hidden,403,not_from_a_link,yes,
@@ -5286,14 +5286,14 @@ S-34,seat,removeOrg,canRemoveOrg byLink,6,1,"[""SF-26-0353"",""2026-12-14""]",no
 S-35,not on stand,*,,,,,,,,,n/a,the stand holds companies for Rosselkhoznadzor and Rospotrebnadzor only
 S-36,not on stand,*,,,,,,,,,n/a,the stand holds companies for Rosselkhoznadzor and Rospotrebnadzor only
 S-37,seat,read:state,,,,,,,200,files=SF-26-0412 SF-26-0409 SF-26-0389 SF-26-0405 SF-26-0418 SF-26-0398 SF-26-0421 SF-26-0377 SF-26-0415 SF-26-0416 SF-26-0361 SF-26-0353,,
-S-37,seat,read:state?files=SF-26-0353,,,,,,,200,served SF-26-0353,,
+S-37,seat,read:state?files=SF-26-0353,,,,,,,200,served SF-26-0353,,Sila's company sees every file (spec «Sila»)
 S-37,seat,read:package,,,,,,,200,"%PDF-1.7
 %����
 
 1 0 obj
 <<
 /Type /Pages
-",,/api/files/SF-26-0353/package
+",,/api/files/SF-26-0353/package; Sila's company sees every file (spec «Sila»)
 S-37,seat,read:package-own,,,,,,,200,"%PDF-1.7
 %����
 
@@ -5303,8 +5303,8 @@ S-37,seat,read:package-own,,,,,,,200,"%PDF-1.7
 ",,/api/files/SF-26-0412/package
 S-37,seat,read:chain,,,,,,,200,ok,,/api/chain/file/SF-26-0353
 S-37,seat,read:ledger-check,,,,,,,200,ok,,/api/ledger/check
-S-37,seat,read:admin-mail,,,,,,,200,ok,,/api/admin/mail/recent
-S-37,seat,read:admin-billing,,,,,,,200,ok,,/api/admin/billing
+S-37,seat,read:admin-mail,,,,,,,200,ok,,/api/admin/mail/recent; SR-02
+S-37,seat,read:admin-billing,,,,,,,200,ok,,/api/admin/billing; SR-06
 S-37,seat,read:ops,,,,,,,200,ok,,/api/ops
 S-37,seat,read:screening,,,,,,,200,ok,,/api/screening
 S-37,seat,read:regulation,,,,,,,200,ok,,/api/regulation
@@ -5834,7 +5834,7 @@ S-39,link,markReviewed,customsSees canMarkReviewed,2,1,"[""SF-26-0412""]",refuse
 S-39,link,undoReview,canUndoReview,1,1,"[""SF-26-0412""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-39,link,askQuestion,customsSees agencySees,0,3,"[""SF-26-0412"",{""en"":""SR audit""},""BL""]",refused:not_visible,hidden,403,not_from_a_link,yes,
 S-39,link,askDocuments,customsSees agencySees onImporterSide,8,4,"[""SF-26-0412"",[{""type"":""BL"",""text"":{""en"":""SR audit""}}],""SR audit""]",refused:not_visible,hidden,403,not_from_a_link,yes,
-S-39,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,
+S-39,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-39,link,setPostConfig,headsPost,1,1,"[""SR audit"",{""notice"":0}]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-39,link,setBackstop,canSetBackstop,1,1,[0],refused:not_head,hidden,403,not_from_a_link,yes,
 S-39,link,viewAgencyFile,agencySees,0,1,"[""SF-26-0412""]",refused:not_visible,hidden,403,not_from_a_link,yes,
@@ -5848,7 +5848,7 @@ S-39,link,setMandateSharing,canSetMandateSharing,1,1,"[""SF-26-0412"",true]",ref
 S-39,link,recordBrokerContract,canRecordBrokerContract,1,1,"[""SF-26-0412"",""SR audit"",""2026-12-14""]",refused:no_appointment,hidden,403,not_from_a_link,yes,
 S-39,link,renewPaper,,0,1,"[""BL"",{""name"":""SR audit"",""size"":0},{},{}]",refused:no_paper,hidden,403,not_from_a_link,yes,signed act
 S-39,link,addPaper,canKeepPapers,1,1,"[""BL"",{""name"":""SR audit"",""size"":0},{""number"":""SR audit""},{}]",refused:not_a_paper,hidden,403,not_from_a_link,yes,signed act
-S-39,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,
+S-39,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-39,link,inviteClient,invitesClients,1,1,"[""SR audit"",""sr.grid@example.com""]",refused:not_broker,hidden,403,not_from_a_link,yes,
 S-39,link,inviteBroker,invitesBroker,1,1,"[""SR audit"",""sr.grid@example.com"",""SF-26-0412""]",refused:not_importer,hidden,403,not_from_a_link,yes,
 S-39,link,acceptAppointment,canAnswerAppointment,1,1,"[""SR audit""]",refused:not_asked,hidden,403,not_from_a_link,yes,
@@ -5858,19 +5858,19 @@ S-39,link,reissueLink,canChangeEmail openLinksTo,2,1,"[""org-hz7evhtdgm1ckegh""]
 S-39,link,setCustomsCode,canSetCustomsCode,1,1,"[""SR audit"",""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-39,link,setIndustry,canSetCustomsCode,1,1,"[{""ref"":""SR audit"",""on"":""2026-12-14"",""codes"":[""SR audit""]}]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-39,link,changeEmail,canChangeEmail,1,1,"[""org-hz7evhtdgm1ckegh"",""sr.grid@example.com""]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-39,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,
+S-39,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-39,link,addOrg,canAddOrg,0,1,"[{""kind"":""carrier"",""name"":{""en"":""SR audit""},""email"":""sr.grid@example.com"",""country"":""SR audit""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-39,link,addPersonAt,canAddPersonAt,1,1,"[""org-hz7evhtdgm1ckegh"",{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-39,link,setAccess,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-hz7evhtdgm1ckegh"",{}]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-39,link,renamePersonAt,canRenamePersonAt,0,0,"[""org-hz7evhtdgm1ckegh"",""p-org-hz7evhtdgm1ckegh"",{""en"":""SR audit""}]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-39,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,
+S-39,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-39,link,openJoinLink,canOpenJoinLink,1,1,[{}],refused:not_customs,hidden,403,not_from_a_link,yes,
 S-39,link,decideJoin,canDecideJoin,0,1,"[""SR audit"",true]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-39,link,addAccount,verifiedAsSupplier,2,1,"[""SR audit"",""severny"",{""name"":""SR audit"",""size"":0}]",refused:not_monitored,hidden,403,not_from_a_link,yes,
 S-39,link,pickAccount,actsAsSeller,1,1,"[""SF-26-0412"",""SR audit""]",refused:not_seller,hidden,409,refused:not_seller,yes,
 S-39,link,sendMessage,messageable byLink,9,2,"[""org-hz7evhtdgm1ckegh"",{""en"":""SR audit""},""SF-26-0412"",""BL"",""p-org-hz7evhtdgm1ckegh""]",refused:to_self,hidden,409,refused:to_self,yes,
 S-39,link,readMessages,byLink,5,1,"[""SR audit"",""SF-26-0412"",""p-org-hz7evhtdgm1ckegh""]",allowed,shows,200,unchanged,yes,
-S-39,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,
+S-39,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-39,link,decideVerification,isSila applicationComplete byLink,6,1,"[""SF-26-0412"",true,""SR audit"",""maker""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-39,link,checkByHand,canCheckByHand,1,1,"[""SF-26-0412"",""A-K-2VEWFHS5B8NJSBAH""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-39,link,decideAlert,isSila,0,1,"[""org-hz7evhtdgm1ckegh"",""SR audit"",true,""SR audit""]",refused:not_sila,hidden,403,not_from_a_link,yes,
@@ -5910,7 +5910,7 @@ S-39,link,declineShipment,canAnswerShipment,1,1,"[""SF-26-0412"",""2026-12-14""]
 S-39,link,removeMember,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-hz7evhtdgm1ckegh""]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-39,link,closeAccount,onTeam,0,0,[],refused:close_company_first,hidden,403,not_from_a_link,yes,
 S-39,link,deleteAccountOf,isSila,0,0,"[""p-org-hz7evhtdgm1ckegh"",""2026-12-14""]",refused:not_sila,hidden,403,not_from_a_link,yes,
-S-39,link,closeCompany,isTeamAdmin canCloseCompany,2,1,[],allowed,shows,403,not_from_a_link (sign_code_needed),NO,signed act
+S-39,link,closeCompany,isTeamAdmin canCloseCompany,2,1,[],allowed,shows,403,not_from_a_link (sign_code_needed),NO,"signed act; SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-39,link,removePersonAt,canRemovePersonAt,1,1,"[""org-hz7evhtdgm1ckegh"",""p-org-hz7evhtdgm1ckegh""]",refused:not_removable,hidden,403,not_from_a_link,yes,
 S-39,link,closeJoinLink,canCloseJoinLink,0,1,"[""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-39,link,suspendOrg,isSila,0,1,"[""SF-26-0412"",""2026-12-14""]",refused:not_sila,hidden,403,not_from_a_link,yes,
@@ -6037,7 +6037,7 @@ S-41,link,markReviewed,customsSees canMarkReviewed,2,1,"[""SF-26-0405""]",refuse
 S-41,link,undoReview,canUndoReview,1,1,"[""SF-26-0405""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-41,link,askQuestion,customsSees agencySees,0,3,"[""SF-26-0405"",{""en"":""SR audit""},""BL""]",refused:not_visible,hidden,403,not_from_a_link,yes,
 S-41,link,askDocuments,customsSees agencySees onImporterSide,8,4,"[""SF-26-0405"",[{""type"":""BL"",""text"":{""en"":""SR audit""}}],""SR audit""]",refused:not_visible,hidden,403,not_from_a_link,yes,
-S-41,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,
+S-41,link,setDigest,,0,1,"[true,""arrivals""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-41,link,setPostConfig,headsPost,1,1,"[""SR audit"",{""notice"":0}]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-41,link,setBackstop,canSetBackstop,1,1,[0],refused:not_head,hidden,403,not_from_a_link,yes,
 S-41,link,viewAgencyFile,agencySees,0,1,"[""SF-26-0405""]",refused:not_visible,hidden,403,not_from_a_link,yes,
@@ -6051,7 +6051,7 @@ S-41,link,setMandateSharing,canSetMandateSharing,1,1,"[""SF-26-0405"",true]",ref
 S-41,link,recordBrokerContract,canRecordBrokerContract,1,1,"[""SF-26-0405"",""SR audit"",""2026-12-14""]",refused:no_appointment,hidden,403,not_from_a_link,yes,
 S-41,link,renewPaper,,0,1,"[""BL"",{""name"":""SR audit"",""size"":0},{},{}]",refused:no_paper,hidden,403,not_from_a_link,yes,signed act
 S-41,link,addPaper,canKeepPapers,1,1,"[""BL"",{""name"":""SR audit"",""size"":0},{""number"":""SR audit""},{}]",refused:not_a_paper,hidden,403,not_from_a_link,yes,signed act
-S-41,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,
+S-41,link,inviteOrg,namesCompany,0,2,"[""SR audit"",""SR audit"",""sr.grid@example.com"",""exporter""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-41,link,inviteClient,invitesClients,1,1,"[""SR audit"",""sr.grid@example.com""]",refused:not_broker,hidden,403,not_from_a_link,yes,
 S-41,link,inviteBroker,invitesBroker,1,1,"[""SR audit"",""sr.grid@example.com"",""SF-26-0405""]",refused:not_importer,hidden,403,not_from_a_link,yes,
 S-41,link,acceptAppointment,canAnswerAppointment,1,1,"[""SR audit""]",refused:not_asked,hidden,403,not_from_a_link,yes,
@@ -6061,19 +6061,19 @@ S-41,link,reissueLink,canChangeEmail openLinksTo,2,1,"[""org-pvm0d7gager8pwf1""]
 S-41,link,setCustomsCode,canSetCustomsCode,1,1,"[""SR audit"",""SR audit""]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-41,link,setIndustry,canSetCustomsCode,1,1,"[{""ref"":""SR audit"",""on"":""2026-12-14"",""codes"":[""SR audit""]}]",refused:not_yours,hidden,403,not_from_a_link,yes,
 S-41,link,changeEmail,canChangeEmail,1,1,"[""org-pvm0d7gager8pwf1"",""sr.grid@example.com""]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-41,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,
+S-41,link,addMember,isTeamAdmin,1,1,"[{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-41,link,addOrg,canAddOrg,0,1,"[{""kind"":""carrier"",""name"":{""en"":""SR audit""},""email"":""sr.grid@example.com"",""country"":""SR audit""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-41,link,addPersonAt,canAddPersonAt,1,1,"[""org-pvm0d7gager8pwf1"",{""name"":""SR audit"",""email"":""sr.grid@example.com""}]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-41,link,setAccess,isTeamAdmin onTeam changesAccess,2,1,"[""p-org-pvm0d7gager8pwf1"",{}]",refused:own_access,hidden,403,not_from_a_link,yes,
 S-41,link,renamePersonAt,canRenamePersonAt,0,0,"[""org-pvm0d7gager8pwf1"",""p-org-pvm0d7gager8pwf1"",{""en"":""SR audit""}]",refused:not_yours,hidden,403,not_from_a_link,yes,
-S-41,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,
+S-41,link,joined,,0,1,[],allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-41,link,openJoinLink,canOpenJoinLink,1,1,[{}],refused:not_customs,hidden,403,not_from_a_link,yes,
 S-41,link,decideJoin,canDecideJoin,0,1,"[""SR audit"",true]",refused:not_head,hidden,403,not_from_a_link,yes,
 S-41,link,addAccount,verifiedAsSupplier,2,1,"[""SR audit"",""severny"",{""name"":""SR audit"",""size"":0}]",refused:not_monitored,hidden,403,not_from_a_link,yes,
 S-41,link,pickAccount,actsAsSeller,1,1,"[""SF-26-0405"",""SR audit""]",refused:not_seller,hidden,409,refused:not_seller,yes,
 S-41,link,sendMessage,messageable byLink,9,2,"[""org-pvm0d7gager8pwf1"",{""en"":""SR audit""},""SF-26-0405"",""BL"",""p-org-pvm0d7gager8pwf1""]",refused:to_self,hidden,409,refused:to_self,yes,
 S-41,link,readMessages,byLink,5,1,"[""SR audit"",""SF-26-0405"",""p-org-pvm0d7gager8pwf1""]",allowed,shows,200,unchanged,yes,
-S-41,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,
+S-41,link,markRead,,0,1,"[""trade""]",allowed,shows,403,not_from_a_link,NO,"SR-19: the rule allows a link's contact, the server refuses (not_from_a_link); the link page (web/src/app/request) has no such button"
 S-41,link,decideVerification,isSila applicationComplete byLink,6,1,"[""SF-26-0405"",true,""SR audit"",""maker""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-41,link,checkByHand,canCheckByHand,1,1,"[""SF-26-0405"",""BL""]",refused:not_sila,hidden,403,not_from_a_link,yes,
 S-41,link,decideAlert,isSila,0,1,"[""org-pvm0d7gager8pwf1"",""SR audit"",true,""SR audit""]",refused:not_sila,hidden,403,not_from_a_link,yes,

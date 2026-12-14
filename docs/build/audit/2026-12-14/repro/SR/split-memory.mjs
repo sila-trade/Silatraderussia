@@ -6,7 +6,7 @@ import fs from "node:fs";
 import { signIn } from "./lib.mjs";
 const rss = () => { try { return Math.round(Number(/VmRSS:\s+(\d+)/.exec(fs.readFileSync(`/proc/${process.env.PID}/status`, "utf8"))[1]) / 1024); } catch { return "gone"; } };
 let peak = 0; const watch = setInterval(() => { const m = rss(); if (typeof m === "number" && m > peak) peak = m; }, 50);
-const s = await signIn("e.sokolova@gorizont-trade.ru");
+const s = await signIn(process.env.SEAT_EMAIL || "e.sokolova@gorizont-trade.ru");
 const bytes = fs.readFileSync(process.argv[2]);
 console.log("upload", bytes.length, "bytes; server RSS before", rss(), "MB");
 const up = await fetch(`${process.env.BASE || "http://localhost:8108"}/api/blobs`, { method: "POST", headers: { cookie: s.jar.header(process.env.BASE || "http://localhost:8108"), "x-sila-csrf": s.csrf, "content-type": "application/pdf" }, body: bytes });
