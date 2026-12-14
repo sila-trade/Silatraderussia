@@ -1,0 +1,11 @@
+capability,party,result,evidence,card
+"Broker: prepare and sign the ДТ sheet (road, inland post)",broker,not walked,"No stand server for RL; core: commands.test.ts, arrival.test.ts pass; sheet rows printed by repro/RL/RL-01.probe",
+Broker: ДТ sheet for one item in parts under a classification decision,broker,fails (core),"repro/RL/RL-01.test.ts red: no box 7, box 44 without decision and notification",RL-01
+Importer/broker: check 'components under the decision',"importer, broker",fails (core),"partsCheck passes without holder, customs body, consignee",RL-02
+"Any party: rule line of the road checks (carriers, parts)","importer, broker, customs",fails (core),checkLaw undefined (repro/RL/RL-04.test.ts),RL-04
+"Broker: summary specification of several invoices (table, CSV)",broker,fails (core),"no origin, net weight or ДТ item (repro/RL/RL-05.test.ts); units PCE (RL-08.test.ts)","RL-05, RL-08"
+"Customs: desk, signals and their why",customs,not walked,customs-value.test.ts passes; why text basis: RL-06,RL-06
+"Customs: mark reviewed, ask a question, ask again",customs,not walked,A4-01..A4-08 proofs pass singly,
+Head of post: post notice,customs head,not walked,headsPost own post only (seat probe); reach.test.ts,
+Importer: record release with customs' reference,importer,not walked,"arrival.test.ts, filed.test.ts pass; customs cannot (probe)",
+"Bodies of control: open, check, plan, decisions",agency,out of scope,agencies off on the server (MVP-PLAN §1),
