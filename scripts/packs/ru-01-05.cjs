@@ -214,7 +214,7 @@ function deliveryOrder(f, { no, day, against }) {
 
 // the collecting bank's demand to the importer: payment (D/P) or acceptance of the draft (D/A), as its system prints it;
 // uploading it is the presentation (URC 522 Art. 5)
-function bankDemand(f, { ref, accept = false, day = PRINT_DAY, tenor, own }) {
+function bankDemand(f, { ref, accept = false, day = PRINT_DAY, tenor, own, docs }) {
   // (under a credit the demand is the bank's own paper, under its own reference, citing the credit, payable at sight; a
   // collection's carries the collection's reference and its D/P or D/A terms: demo-3 run, 1 December, read the invoice's
   // number as the demand's and "D/P" under a credit)
@@ -224,9 +224,11 @@ function bankDemand(f, { ref, accept = false, day = PRINT_DAY, tenor, own }) {
       ? [["Our ref. / Наш номер", own ?? `${ref}-PD1`], ["Credit / Аккредитив", ref], ["Date / Дата", `${enDay(day)} · ${ruDay(day)}`], ["Amount / Сумма", money(f, total(f))], ["Terms / Условия", "At sight · По предъявлении"]]
       : [[f.lc ? "Credit / Аккредитив" : "Collection / Инкассо", ref], ["Date / Дата", `${enDay(day)} · ${ruDay(day)}`], ["Amount / Сумма", money(f, total(f))], ["Terms / Условия", accept ? `D/A${tenor ? `, ${tenor}` : ""}` : "D/P"]],
     parties: [{ label: "Drawee / Плательщик", lines: pty(IMP) }, { label: "Drawer / Принципал", lines: [f.supplier.name, ...f.supplier.addr] }],
-    table: { cols: [["Documents / Документы"], ["No. / №"]], rows: [["Commercial invoice / Коммерческий инвойс", f.invoiceNo], ["Packing list / Упаковочный лист", f.plNo]] },
+    // (every document the bank holds for the drawee, as the remitting bank's schedule lists them; the invoice and packing
+    // list where a pack names no more)
+    table: { cols: [["Documents / Документы"], ["No. / №"]], rows: [["Commercial invoice / Коммерческий инвойс", f.invoiceNo], ["Packing list / Упаковочный лист", f.plNo], ...(docs ?? [])] },
     blocks: [{ text: f.lc && !accept ? "We honoured the documents presented under the credit; please reimburse the amount above to receive them. · Документы по аккредитиву исполнены; просим возместить указанную сумму для получения документов." : accept ? "Please accept the draft drawn on you to receive the documents. · Просим акцептовать выставленную на вас тратту для получения документов." : "Please pay the amount above to receive the documents; our collection charges are for your account. · Просим оплатить указанную сумму для получения документов; наши комиссии за инкассо — за ваш счет." }],
-    signer: { name: "Trade Finance · Торговое финансирование", role: ISSUING.name }, place: "Saint Petersburg", date: day };
+    signer: { name: "Trade Finance · Торговое финансирование", role: ISSUING.name }, place: ISSUING.addr.at(-1).split(",")[0], date: day };
 }
 
 // 01: the invoice with line 2's amount mistyped, and right

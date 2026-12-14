@@ -201,7 +201,7 @@ const docs2 = [
   ["05 Insurance certificate.pdf", insuranceOf(S2)],
   ["06 Certificate of origin (Dubai Chambers).pdf", originCert(S2)],
   ["07 Bill of lading (Pearl Eurasia Line).pdf", seaDoc(S2, { kind: "Bill of Lading", consignee: [`To the order of ${ISSUING.name}`], containers: S2.containers, seals: S2.seals })],
-  ["08 Требование об оплате (банк).pdf", bankDemand(S2, { ref: S2.lc, own: S2.demandRef })],
+  ["08 Требование об оплате (банк).pdf", bankDemand(S2, { ref: S2.lc, own: S2.demandRef, docs: [["Insurance certificate / Страховой сертификат", S2.insNo], ["Certificate of origin / Сертификат о происхождении", S2.cooNo], ["Bill of lading, 3/3 originals / Коносамент, 3/3 оригинала", S2.bl]] })],
   ["09 Внешнеторговый контракт.pdf", ownContract(S2)],
   ["10 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S2, NEVA)],
 ];
@@ -240,7 +240,7 @@ const docs4 = [
   ["04 Phytosanitary certificate.pdf", phytoTR(S4)],
   ["05 Certificate of origin (Mersin Chamber).pdf", chamberOrigin(S4)],
   ["06 CMR.pdf", as(cmr(S4, sum(S4.lines, "packages")), { place: "Mersin", signer: { name: "Driver: Hasan Çelik", role: AKDENIZ.name }, stamp: { text: "AKDENIZ KARA TAŞIMACILIK · CMR" } })],
-  ["07 Требование об оплате (банк).pdf", bankDemand(S4, { ref: S4.demandRef })],
+  ["07 Требование об оплате (банк).pdf", bankDemand(S4, { ref: S4.demandRef, docs: [["Phytosanitary certificate / Фитосанитарный сертификат", S4.phytoNo], ["Certificate of origin / Сертификат о происхождении", S4.cooNo], ["CMR / Накладная CMR", S4.cmr]] })],
   ["08 Внешнеторговый контракт.pdf", ownContract(S4)],
 ];
 const docs5 = [
@@ -250,7 +250,7 @@ const docs5 = [
   ["04 Insurance certificate.pdf", insuranceOf(S5)],
   ["05 Bill of lading (Pearl Eurasia Line).pdf", seaDoc(S5, { kind: "Bill of Lading", consignee: ["To order of the shipper", "(endorsed in blank)"], containers: S5.containers, seals: S5.seals })],
   ["06 Bill of exchange.pdf", as(draft(S5), { place: "Samut Prakan" })],
-  ["07 Требование об акцепте (банк).pdf", bankDemand(S5, { ref: S5.demandRef, accept: true, tenor: "60 days after sight" })],
+  ["07 Требование об акцепте (банк).pdf", bankDemand(S5, { ref: S5.demandRef, accept: true, tenor: "60 days after sight", docs: [["Insurance certificate / Страховой сертификат", S5.insNo], ["Bill of lading, 3/3 originals / Коносамент, 3/3 оригинала", S5.bl], ["Bill of exchange / Тратта", S5.draft]] })],
   ["08 Внешнеторговый контракт.pdf", ownContract(S5)],
   ["09 Сертификат соответствия.pdf", ownCert(S5, { no: S5.certNo, reg: "ТР ТС 018/2011 «О безопасности колесных транспортных средств»" })],
   ["10 Деливери-ордер (Нева Шиппинг).pdf", deliveryOrderOf(S5, NEVA)],
@@ -305,7 +305,7 @@ const shipments = [
   ] } },
   { key: S5.key, docs: docs5, select: { title: S5.title, sub: `${S5.supplier.name} → ${IMP.name}. ${pk(sum(S5.lines, "packages"))}, ${S5.currency} ${ruNum(total(S5))}, ${S5.vessel} / ${S5.voyage}, контейнеры ${S5.containers.join(", ")}; документарное инкассо через ${ISSUING.ru}: документы против акцепта тратты сроком 60 дней.`, sections: [
     { heading: importerAs, rows: deal(S5, { sup: "Таиланд", pay: "Документарное инкассо, затем Против акцепта (D/A)", books: "Перевозку бронирует поставщик", doc: "Бумажный коносамент" }) },
-    { heading: "Что Sila спросит позже", rows: [["Банк импортера", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S5), ["Коносамент", `${S5.bl}, ${S5.vessel} / ${S5.voyage}, приказу грузоотправителя (бланковый индоссамент), контейнеры ${S5.containers.join(", ")}; морской агент — Нева Шиппинг`], ["Тратта", `${S5.draft}, ${S5.currency} ${ruNum(total(S5))}, 60 дней после предъявления`], ["Сертификат соответствия", `ЕАЭС RU С-${S5.certNo}, ТР ТС 018/2011`]] },
+    { heading: "Что Sila спросит позже", rows: [["Банк импортера", `${ISSUING.ru} (${ISSUING.email})`], ...lineRows(S5), ["Коносамент", `${S5.bl}, ${S5.vessel} / ${S5.voyage}, приказу грузоотправителя (бланковый индоссамент), контейнеры ${S5.containers.join(", ")}; морской агент — Нева Шиппинг`], ["Грузополучатель (в форме коносамента)", `коносамент приказу грузоотправителя: выберите ${S5.supplier.name}`], ["Тратта", `${S5.draft}, ${S5.currency} ${ruNum(total(S5))}, 60 дней после предъявления`], ["Сертификат соответствия", `ЕАЭС RU С-${S5.certNo}, ТР ТС 018/2011`]] },
     { heading: "Кто загружает какой файл", rows: [[S5.supplier.name, "01 проформа-инвойс (после принятия заказа), 02 инвойс, 03 упаковочный лист, 04 страховой сертификат, 06 тратта; затем передает документы в свой банк на инкассо"], [PEARL.name, "05 коносамент (кто направит: «Судоходная линия»; в форме — 3 оригинала и морской агент Нева Шиппинг)"], [ISSUING.ru, "принимает инкассо, получает документы, 07 требование об акцепте импортеру; выдает документы против акцепта"], [IMP.name, "08 контракт, 09 сертификат соответствия; акцептует тратту"], [NEVA.name, "10 деливери-ордер, после прибытия"], [BROKER, "принимает поставку, подписывает и подает декларацию"]] },
     { heading: "Что Sila должна выявить", rows: [["Перекрестные проверки", "Все пройдены: суммы, места и вес, номера контейнеров (с контрольной цифрой), тратта на сумму инвойса"], ["Условия", "Шины подлежат обязательной маркировке средствами идентификации («Честный знак»): Sila напоминает об этом импортеру"], ["Порядок", `Документы идут через банки: ${ISSUING.ru} выдает их импортеру против акцепта тратты. ${after}`]] },
   ] } },
