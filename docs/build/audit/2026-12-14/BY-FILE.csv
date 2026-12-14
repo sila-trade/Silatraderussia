@@ -1,0 +1,127 @@
+path,function,cards
+.github/workflows/ci.yml,,SR-04 SR-10
+.github/workflows/load.yml,,SR-08
+.github/workflows/scenario.yml,,SR-08
+docs/NEXT-STEPS.md,,SR-04 SR-09
+docs/adr/0013-reference-data-and-screening.md,,SR-18
+docs/adr/0021-party-due-diligence.md,,SR-13
+infra/keycloak/realm-sila.json,,SR-07
+scripts/check.sh,,SR-11
+scripts/deploy.mjs,,SR-04 SR-10
+scripts/messages/merge.mjs,,PS-11
+server/scripts/coverage-floor.mjs,FILES,SR-12
+server/src/config.ts,,PS-06 SR-17
+server/src/config.ts,loadConfig,SR-01
+server/src/core/blobs.ts,keepWithinBudget,SR-03
+server/src/core/execute.ts,execute,SR-05
+server/src/core/execute.ts,parseArgs,SR-19
+server/src/core/fixtures.ts,,PS-12
+server/src/core/persist.ts,write,SR-05
+server/src/core/registry.ts,,FD-05 SR-19
+server/src/diligence/diligence.ts,,SR-13
+server/src/mail/outbox.ts,drainOutbox,SR-02
+server/src/pdf/filing.ts,,RL-01
+server/src/pdf/kit.ts,splitPdf,SR-03
+server/src/routes/api.ts,,FD-12 SR-03 SR-06 SR-16
+server/src/routes/auth.ts,,SR-02
+server/src/routes/oidc.ts,,SR-07
+server/src/routes/ops.ts,,FD-12 PS-03 SR-02
+server/src/routes/ops.ts,admin,PS-03 SR-02 SR-06
+server/src/screening/match.ts,,FD-06
+server/src/screening/match.ts,howSame,FD-06
+server/src/screening/match.ts,nameMatch,FD-06
+server/src/screening/match.ts,skeleton,FD-06
+server/test/catalogue.ts,catalogueProblems,PS-11
+server/test/core-spec.test.ts,,RL-04
+server/test/law-corpus.test.ts,,RL-03
+server/test/road-carriage.test.ts,,RL-08
+server/test/walk-commands.test.ts,,SR-10
+web/public/law/cu-257-2010.json,,RL-03
+web/src/app/accept/page.tsx,,PS-08
+web/src/app/admin/finances/page.tsx,,PS-09 SR-14
+web/src/app/admin/organisations/page.tsx,,SR-06
+web/src/app/join/page.tsx,,PS-08
+web/src/app/platform/security/page.tsx,,PS-06
+web/src/app/trade/balance/page.tsx,,FD-11 PS-09
+web/src/app/verify-email/page.tsx,,PS-08
+web/src/components/live.tsx,useLinkState,PS-08
+web/src/components/sila/bank-acts.tsx,,FD-05
+web/src/components/sila/bank-space.tsx,,FD-10
+web/src/components/sila/checklist.tsx,ListQuestion,PS-05
+web/src/components/sila/checks.tsx,,RL-02 RL-04
+web/src/components/sila/credit-cancel.tsx,,FD-05
+web/src/components/sila/goods.tsx,SummarySpec,PS-01
+web/src/lib/faq.ts,,PS-06 PS-07
+web/src/lib/i18n.ts,UNIT_RU,RL-08
+web/src/lib/i18n.ts,unitIn,RL-08
+web/src/lib/legal.ts,,PS-06 SR-01 SR-07
+web/src/lib/sila/actions.ts,,FD-01
+web/src/lib/sila/actions.ts,addMember,SR-05
+web/src/lib/sila/actions.ts,bankAct,FD-05
+web/src/lib/sila/actions.ts,createShipment,FD-14
+web/src/lib/sila/actions.ts,recordBankAct,FD-05
+web/src/lib/sila/actions.ts,requestInvoice,FD-11
+web/src/lib/sila/bank-card.ts,sellerBankCard,FD-10
+web/src/lib/sila/catalog.ts,,FD-08 PS-02
+web/src/lib/sila/catalog.ts,M,FD-01
+web/src/lib/sila/catalog.ts,hasAgent,FD-08
+web/src/lib/sila/check-law.ts,,RL-03
+web/src/lib/sila/check-law.ts,CHECK_LAW,RL-04
+web/src/lib/sila/check-law.ts,checkLaw,RL-04
+web/src/lib/sila/client-page.ts,,FD-07
+web/src/lib/sila/desk-page.ts,bankRoleWords,FD-09
+web/src/lib/sila/desk-page.ts,clientOf,FD-09
+web/src/lib/sila/doc-fields.ts,,RL-02
+web/src/lib/sila/engine.ts,,FD-02 RL-02
+web/src/lib/sila/engine.ts,CHECK,RL-04
+web/src/lib/sila/engine.ts,ownerOf,FD-01 FD-08
+web/src/lib/sila/engine.ts,rowDueWords,PS-02
+web/src/lib/sila/engine.ts,ruleApplies,PS-02
+web/src/lib/sila/filing.ts,DOC_KIND_CODE,RL-01
+web/src/lib/sila/filing.ts,box44,RL-01
+web/src/lib/sila/filing.ts,consignments,RL-01
+web/src/lib/sila/filing.ts,declItems,RL-01 RL-05
+web/src/lib/sila/filing.ts,filingDocs,RL-01
+web/src/lib/sila/filing.ts,sheetRowsAt,RL-01
+web/src/lib/sila/finance-ui.ts,detailsSub,FD-12
+web/src/lib/sila/finance.ts,journalCsv,SR-14
+web/src/lib/sila/gov.ts,CUSTOMS_USES,RL-01
+web/src/lib/sila/incoterms.ts,sellerCarries,FD-01
+web/src/lib/sila/law-ru.ts,,RL-03
+web/src/lib/sila/library.ts,,PS-07
+web/src/lib/sila/link-words.ts,orderAnswerWords,PS-10
+web/src/lib/sila/money.ts,holdingBank,FD-09
+web/src/lib/sila/msg-catalogue.ts,,FD-02
+web/src/lib/sila/msg-catalogue.ts,lead.planOf.451,FD-03
+web/src/lib/sila/page-opens.ts,,FD-10
+web/src/lib/sila/party-cards.ts,orderAnswerCard,FD-07
+web/src/lib/sila/payments.ts,SETUP_FEE,FD-11
+web/src/lib/sila/plan.ts,,FD-03
+web/src/lib/sila/policy.ts,,SR-19
+web/src/lib/sila/policy.ts,canManageFinances,PS-03
+web/src/lib/sila/policy.ts,canNameSellerBank,FD-10
+web/src/lib/sila/policy.ts,customsSees,RL-07
+web/src/lib/sila/policy.ts,messageable,FD-04
+web/src/lib/sila/requests-card.ts,briefCard,FD-07
+web/src/lib/sila/road.ts,,RL-04
+web/src/lib/sila/road.ts,FORMS,FD-02
+web/src/lib/sila/road.ts,carrierChain,FD-02
+web/src/lib/sila/road.ts,chainCheck,FD-02
+web/src/lib/sila/road.ts,partsCheck,RL-02
+web/src/lib/sila/road.ts,partyKey,FD-02
+web/src/lib/sila/seed.ts,,PS-10
+web/src/lib/sila/signals.ts,,RL-06 RL-07
+web/src/lib/sila/summary-spec.ts,,RL-08
+web/src/lib/sila/summary-spec.ts,summarySpec,RL-05
+web/src/lib/sila/summary-spec.ts,summarySpecCsv,PS-01 RL-05
+web/src/lib/sila/tariff.ts,lineName,FD-07 PS-04
+web/src/lib/sila/tariff.ts,ruBi,PS-04
+web/src/lib/sila/types.ts,Check,RL-04
+web/src/lib/sila/types.ts,Shipment,FD-08
+web/src/lib/sila/valuation.ts,LOOK_CLOSELY,RL-06
+web/src/lib/sila/workflow/act-words.ts,,FD-03
+web/src/lib/sila/workflow/acts.ts,,FD-01 FD-03
+web/src/lib/sila/workflow/acts.ts,Role,FD-08
+web/src/lib/sila/workflow/acts.ts,leadAct,FD-03
+web/src/lib/sila/workflow/acts.ts,orgIn,FD-08
+web/tests/e2e-live/scenario/cast.cjs,,SR-08
