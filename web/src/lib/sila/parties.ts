@@ -124,11 +124,17 @@ export const namedAs = (o: Pick<Org, "name" | "short"> | undefined, name?: strin
 };
 /** A name's own words, its legal form and "the" aside. */
 const core = (x?: string) => nameWords(x ?? "").filter((w) => w !== "the").join(" ");
+/** A name as printed, and where it carries its other language in brackets ("Gorizont Trade LLC (ООО «Горизонт
+ * Трейд»)", as a foreign seller prints a Russian buyer), each of the two. */
+const printedNames = (name?: string) => {
+  const m = (name ?? "").match(/^([^(]+?)\s*\((.+)\)\s*$/);
+  return m ? [name, m[1], m[2]] : [name];
+};
 /** The same company, its legal form aside too ("Gorizont Trade LLC" for Gorizont Trade, «Горизонт Трейд» for
- * ООО «Горизонт Трейд»): how a bank reads a party's name on a document (ISBP: a name need not mirror the credit, nor
- * conflict with it). */
+ * ООО «Горизонт Трейд»), under either name of one printed in two languages: how a bank reads a party's name on a
+ * document (ISBP: a name need not mirror the credit, nor conflict with it). */
 export const sameCompany = (o: Pick<Org, "name" | "short"> | undefined, name?: string) =>
-  !!o && !!core(name) && namesOf(o).some((x) => core(x) === core(name));
+  !!o && printedNames(name).some((n) => !!core(n) && namesOf(o).some((x) => core(x) === core(n)));
 
 /**
  * The company among `orgs` a document prints, as a consignee, a producer or a shipper: by the taxpayer (ИНН) or

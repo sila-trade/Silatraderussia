@@ -53,6 +53,8 @@ describe("a company named in Russian, as a Russian document prints it", () => {
     expect(sameCompany(gorizont, "ООО «Горизонт Трейд»")).toBe(true);
     expect(sameCompany(gorizont, "Общество с ограниченной ответственностью «Горизонт Трейд»")).toBe(true);
     expect(sameCompany(gorizont, "ООО «Горизонт Логистик»")).toBe(false);
+    expect(sameCompany(gorizont, "Gorizont Trade LLC (ООО «Горизонт Трейд»)")).toBe(true);
+    expect(sameCompany(gorizont, "Gorizont Logistics LLC (ООО «Горизонт Логистик»)")).toBe(false);
   });
   it("a printed consignee is the file's company it names: by its ИНН, else by a name in either language, its address aside", () => {
     const parties = formParties(st, { importer: "gorizont", exporter: "ningbo", broker: "tpartner" });
