@@ -143,9 +143,11 @@ export function journalCsv(st: Pick<State, "billing" | "orgs" | "finance">, mont
   const regime = financeOf(st)?.seller?.vat ?? "osn22";
   const kinds: Record<BillingEntry["kind"], string> = { invoice: "счёт", topup: "пополнение", charge: "плата", refund: "возврат" };
   const cell = (x: string | number | undefined) => { const t = String(x ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+  // what a company or a person typed is never read as a formula by Excel or Calc (OWASP CSV injection; audit 14.12, SR-14)
+  const text = (x: string | undefined) => cell(/^[=+\-@\t\r]/.test(x ?? "") ? `'${x}` : x);
   const rows = (st.billing ?? []).filter((e) => moscowMonth(e.at) === month).sort((a, b) => a.at.localeCompare(b.at))
-    .map((e) => [new Date(Date.parse(e.at) + 3 * 3_600_000).toISOString().slice(0, 10), st.orgs[e.org]?.name.ru ?? st.orgs[e.org]?.name.en ?? e.org, st.orgs[e.org]?.ids.customsCode ?? "",
-      kinds[e.kind], e.rub.toFixed(2), e.kind === "charge" || e.kind === "topup" ? vatIn(e.rub, regime).toFixed(2) : "", e.shipment ?? "", e.kind === "invoice" ? e.id : e.invoice ?? "", e.order ?? ""].map(cell).join(","));
+    .map((e) => [cell(new Date(Date.parse(e.at) + 3 * 3_600_000).toISOString().slice(0, 10)), text(st.orgs[e.org]?.name.ru ?? st.orgs[e.org]?.name.en ?? e.org), text(st.orgs[e.org]?.ids.customsCode),
+      cell(kinds[e.kind]), cell(e.rub.toFixed(2)), cell(e.kind === "charge" || e.kind === "topup" ? vatIn(e.rub, regime).toFixed(2) : ""), text(e.shipment), text(e.kind === "invoice" ? e.id : e.invoice), text(e.order)].join(","));
   return ["дата,компания,инн,вид,сумма,ндс,досье,счёт,платёжное поручение", ...rows].join("\n") + "\n";
 }
 

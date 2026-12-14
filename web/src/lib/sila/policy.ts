@@ -39,7 +39,22 @@ export const byLink = (st: Pick<State, "orgs">, org: string) => inChain(st, org)
  * use the same rules to offer an action, and the backend enforces the same table on every request. An actor is a
  * person acting for their company (or, at customs, for their post).
  */
-export type Actor = { org: string; person: string };
+/** who acts: a person at a company; `link` when they act from a request link, not a seat (SR-19) */
+export type Actor = { org: string; person: string; link?: true };
+/** The commands a contact on a request link may send, on the link's own file: the server's registry and the core
+ * read this one list (SR-19). Everything else needs a seat: a company's team, its partners, its settings. */
+export const LINK_COMMANDS: ReadonlySet<string> = new Set([
+  "openedLink", "sendCreditCancel", "answerCreditCancel", "recordCreditCancel", "updateDates", "addInvoice",
+  "dropInvoice", "submitDocument", "addDocument", "resolveReview", "makeBankSet", "presentBankSet",
+  "presentAsTheyAre", "answerOrder", "answerOrderChange", "declineRequest", "answerCollection", "recordBankAct",
+  "sendAdvice", "answerAmendment", "confirmPayment", "markPaid", "openAsked", "answerFinancing", "returnGuarantee",
+  "cancelGuarantee", "sendOriginals", "sendSetOriginals", "receiveOriginals", "setCollectionTerms",
+  "instructCollection", "declineCredit", "declineAmendment", "releaseGoods", "instructBankOnGoods", "askLine",
+  "nameForwarder", "askDocument", "withdrawAsk", "shareAsk", "sendDoc", "setCarriage", "releaseByTelex", "handOver",
+  "takeBack", "nameBroker", "startBl", "saveBl", "sendBlForCheck", "answerBl", "issueBl", "endorseEbl",
+  "transferEbl", "nameSellerBank", "answerSurrender", "endBlAmendment", "pickAccount", "sendMessage", "readMessages",
+  "giveKyb",
+]);
 type St = Pick<State, "orgs" | "people" | "mandates" | "docs">;
 /** and the banks' sets, where the party sees them (a view says which documents are in one where it doesn't) */
 type StB = St & Partial<Pick<State, "bankSets">>;
@@ -308,6 +323,9 @@ export function canTopUp(st: Pick<State, "orgs" | "people">, a: Actor) {
 /** Sila's fee and its books (the «Финансы» window): switching the fee, Sila's details, recording payments and refunds.
  * Sila's own administrator. */
 export const canManageFinances = (st: Pick<State, "orgs" | "people">, a: Actor) => st.orgs[a.org]?.kind === "operator" && st.people[a.person]?.org === a.org && isAdmin(st.people[a.person]);
+/** What Sila changes across every company for good: removing companies, deleting someone's account, restoring the
+ * companies files since cleared worked with. Sila's own administrator, never any of its people (audit 14.12, SR-06). */
+export const canChangeEveryCompany = (st: Pick<State, "orgs" | "people">, a: Actor) => st.orgs[a.org]?.kind === "operator" && st.people[a.person]?.org === a.org && isAdmin(st.people[a.person]);
 /** An importer's balance and invoices with Sila («Баланс и счета»): every one of its people, once the fee is on or its
  * company has a journal with Sila. */
 export function canSeeBalance(st: Pick<State, "orgs" | "people" | "billing" | "finance">, a: Actor) {

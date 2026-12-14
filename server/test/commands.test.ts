@@ -212,6 +212,20 @@ describe("commands on a slice match the whole state", () => {
       expect(new Set(out.map((x) => (x as PromiseFulfilledResult<{ result: unknown }>).value.result))).toEqual(new Set([rows[0].id]));
     } finally { deterministic(); }
   });
+  it("a colleague added twice at the same moment is one person (SR-05)", async () => {
+    installServerEnv();
+    try {
+      const email = "twice@gorizont-trade.ru";
+      const c = seat("trade", "gorizont", "p-sokolova");
+      const out = await Promise.allSettled([0, 1, 2].map((j) => {
+        const p = parseArgs("addMember", [{ name: "Yulia Orlova", email, title: "Logistics" }], c);
+        return execute(pool, c, p.name, p.args, `twice-${j}`);
+      }));
+      const { rows } = await pool.query<{ id: string }>("select id from people where lower(email) = $1", [email]);
+      expect(rows).toHaveLength(1);
+      expect(out.filter((x) => x.status === "fulfilled" && (x.value as { changed: boolean }).changed)).toHaveLength(1);
+    } finally { deterministic(); }
+  });
   it("files opened at the same moment, each with a new supplier, don't conflict over the importer", async () => {
     // (each company on a file keeps the others among its partners: added to in place, so the importer's record, which
     // every one of these files adds to, takes them all)

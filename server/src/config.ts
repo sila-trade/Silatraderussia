@@ -164,6 +164,9 @@ const Schema = z.object({
   // a sandbox (ADR 0017): a deployment holding test data only, where Sila's admins can open any party's seat and read
   // every e-mail Sila sent. Never on a deployment that holds real companies' data.
   SANDBOX: z.enum(["off", "on"]).default("off"),
+  /** in a sandbox, who it writes to: its testers' addresses, or @domains, comma-separated; every other e-mail is kept in
+   * the mail view, never sent (outbox.ts heldBack) */
+  SANDBOX_MAIL_TO: z.string().optional(),
   /** the platform's own accounts (auth/password-signin.ts) sign in with their password while Keycloak isn't set up, never
    * beside it; on a first start the database takes their companies */
   PASSWORD_SIGNIN: z.enum(["off", "on"]).default("off"),

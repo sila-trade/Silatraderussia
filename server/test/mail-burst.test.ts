@@ -90,7 +90,7 @@ describe("e-mail without bursts", () => {
       "select next_at, payload->>'template' as template, status, payload->'rendered'->>'subject' as subject from outbox where kind = 'account' and ref = 'ops@burst-one.example'")).rows;
     expect((await told()).map((r) => [r.template, r.status, new Date(r.next_at).getTime() % 3_600_000])).toEqual([["heldHour", "pending", 0]]);
     await pool.query("update outbox set next_at = now() where kind = 'account' and ref = 'ops@burst-one.example'");
-    await drainOutbox(pool, loadConfig({ ...process.env, MAIL_TRANSPORT: "log", SANDBOX: "on", TEST_ROUTES: "false" }), quiet, 1);
+    await drainOutbox(pool, loadConfig({ ...process.env, MAIL_TRANSPORT: "log", TEST_ROUTES: "false" }), quiet, 1);
     expect(await told()).toMatchObject([{ status: "sent", subject: "Еще 5 событий в Sila · 5 more updates on Sila" }]);
     // one company, many addresses
     const wide = await insert(SENDER_HOURLY + 3, (i) => `p${i}@burst-wide.example`);

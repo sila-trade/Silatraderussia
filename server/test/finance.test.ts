@@ -87,6 +87,9 @@ describe("an importer's journal with Sila", () => {
       "2026-12-01,ООО «Волга Импорт»,7736207543,плата,1000.00,180.33,SF-26/2,,",
       "2026-12-05,ООО «Волга Импорт»,7736207543,возврат,500.00,,,,512",
       ""]);
+    // what was typed is never a formula in Excel or Calc (audit 14.12, SR-14)
+    const typed = { ...st, orgs: { imp: { ...st.orgs.imp, name: { en: "x", ru: '=HYPERLINK("http://x","y")' }, ids: { customsCode: "@SUM(1)" } } } } as unknown as State;
+    expect(journalCsv(typed, "2026-12").split("\n")[1]).toBe(`2026-12-01,"'=HYPERLINK(""http://x"",""y"")",'@SUM(1),плата,1000.00,180.33,SF-26/2,,`);
   });
 });
 

@@ -68,8 +68,15 @@ describe("Sila's admin removes companies for good", () => {
   });
 
   it("finds again the companies each worked with: Sila's admin's alone, the preview adding nothing", async () => {
-    const sokolova = await seat("fatima2@routes.example", "p-volkov"), grigorieva = await seat("mariam2@routes.example", "p-tarasov");
+    const sokolova = await seat("fatima2@routes.example", "p-volkov"), grigorieva = await seat("mariam2@routes.example", "p-grigorieva");
     expect((await sokolova("POST", "/api/admin/partners/restore", { preview: true })).statusCode).toBe(403);
+    // one of Sila's people who isn't its administrator: no change across companies, and not the books (audit 14.12, SR-06)
+    const tarasov = await seat("tarasov@routes.example", "p-tarasov");
+    expect((await tarasov("POST", "/api/admin/partners/restore", { preview: true })).statusCode).toBe(403);
+    expect((await tarasov("POST", "/api/admin/companies/remove", { orgs: ["kap"], preview: true })).statusCode).toBe(403);
+    expect((await tarasov("POST", "/api/admin/people/delete", { person: "p-volkov", reason: "asked" })).statusCode).toBe(403);
+    expect((await tarasov("GET", "/api/admin/billing")).statusCode).toBe(403);
+    expect((await grigorieva("GET", "/api/admin/billing")).statusCode).toBe(200);
     const before = (await pool.query("select count(*)::int as n from audit")).rows[0].n;
     const preview = await grigorieva("POST", "/api/admin/partners/restore", { preview: true });
     expect(preview.statusCode).toBe(200);

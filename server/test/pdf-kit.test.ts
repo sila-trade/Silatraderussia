@@ -84,11 +84,18 @@ describe("a document's file in Sila's PDFs", () => {
     expect(await addPages(out, { bytes: Buffer.from("not a pdf"), mime: "application/pdf" })).toBe("unreadable_pdf");
   });
   // QA RD-08: a combined PDF split into the pages of each document it holds
-  it("splits a PDF into the page ranges asked, each its own PDF", async () => {
+  it("splits a PDF into the page ranges asked, each its own PDF, one at a time within the room it is given", async () => {
     const p = await PDFDocument.create();
     [300, 400, 500, 600].forEach((w) => p.addPage([w, 800]));
-    const parts = await splitPdf(Buffer.from(await p.save()), [{ from: 1, to: 1 }, { from: 2, to: 4 }]);
-    const widths = await Promise.all(parts!.map(async (b) => (await PDFDocument.load(b)).getPages().map((g) => Math.round(g.getWidth()))));
+    const asked: number[] = [];
+    const parts = (await splitPdf(Buffer.from(await p.save()), [{ from: 1, to: 1 }, { from: 2, to: 4 }], (n) => (asked.push(n), true))) as Buffer[];
+    // each part took its room as it was made (audit 14.12, SR-03)
+    expect(asked).toEqual(parts.map((b) => b.length));
+    // a room that won't take the next part: no split, and nothing more is made
+    const refused: number[] = [];
+    expect(await splitPdf(Buffer.from(await p.save()), [{ from: 1, to: 1 }, { from: 2, to: 2 }, { from: 3, to: 4 }], (n) => (refused.push(n), refused.length < 2))).toBe("no_room");
+    expect(refused).toHaveLength(2);
+    const widths = await Promise.all(parts.map(async (b) => (await PDFDocument.load(b)).getPages().map((g) => Math.round(g.getWidth()))));
     expect(widths).toEqual([[300], [400, 500, 600]]);
     // (ranges that overlap, run backwards or leave the file: no split)
     expect(await splitPdf(Buffer.from(await p.save()), [{ from: 1, to: 2 }, { from: 2, to: 4 }])).toBeNull();

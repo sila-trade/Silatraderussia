@@ -12,7 +12,7 @@ import { execute, HttpError, parseArgs, type Outcome } from "../core/execute";
 import { deleteAccount } from "../auth/account-deletion";
 import { isSigned, noNul, REGISTRY } from "../core/registry";
 import { sandboxOn } from "../auth/sandbox";
-import { awaitsVerification, joinLinkOpen, mustRegister } from "@core/policy";
+import { awaitsVerification, canChangeEveryCompany, joinLinkOpen, mustRegister } from "@core/policy";
 import { joinToken } from "../auth/join";
 import { briefsSeen, capsOf, deskPosts, lookupFiles, FILES_PAGE, moreFiles, olderFiles, PAGES_MAX, postCounts, projection, projectionSince, seesBlob, type Viewer } from "../core/projection";
 import type { BillingEntry, Brief, Doc, Org, Person, Shipment } from "@core/types";
@@ -21,7 +21,7 @@ import { invoicePdf } from "../pdf/invoice";
 import { blobStream, keepWithinBudget, readBlob, storeBlob } from "../core/blobs";
 import { pdfThread } from "../pdf/worker";
 import { reportIdOf } from "@core/filing";
-import { liveLink, seatOpens, sendError, sessionOf, who, type Who } from "../http/caller";
+import { liveLink, seatOpens, seatState, sendError, sessionOf, who, type Who } from "../http/caller";
 import { admissible } from "../lib/scan";
 import { PAGES_PIXELS, pngPixels } from "../lib/image";
 import { addPages, splitPdf } from "../pdf/kit";
@@ -50,6 +50,13 @@ const MAX_UPLOAD = 25 * 1024 * 1024;
 /** upload bodies held at once, by the size each declares: two of the largest (each is held whole while it is checked) */
 const HELD_MAX = 2 * MAX_UPLOAD;
 let held = 0;
+/** Room for `n` bytes in the memory uploads, joined pages and split parts share: its release, or busy past what it takes. */
+function take(n: number): () => void {
+  if (held + n > HELD_MAX) throw new HttpError(503, "busy", "Sila is busy for a moment. Try again.");
+  held += n;
+  let gone = false;
+  return () => { if (!gone) { gone = true; held -= n; } };
+}
 /** live streams open, by session or link: each one's end, oldest first */
 const streams = new Map<string, (() => void)[]>();
 /** downloads under way */
@@ -138,7 +145,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   // (ops/remove-companies.ts): `preview` says what would go and changes nothing
   route("POST", "/api/admin/companies/remove", async (req) => {
     const w = await who(pool, config, req, { write: true });
-    if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin") throw new HttpError(403, "sila_admins_only");
+    if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin" || !canChangeEveryCompany(seatState(w), w.caller.actor)) throw new HttpError(403, "sila_admins_only");
     const b = z.object({ orgs: z.array(z.string().max(60)).min(1).max(100), preview: z.boolean() }).strict().safeParse(req.body);
     if (!b.success) throw new HttpError(422, "invalid");
     const r = await removeCompanies(pool, config, { orgs: b.data.orgs, by: w.caller.actor, preview: b.data.preview || undefined });
@@ -157,7 +164,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   // or the one seat of someone invited who never signed in
   route("POST", "/api/admin/people/delete", async (req) => {
     const w = await who(pool, config, req, { write: true });
-    if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin" || w.caller.kind !== "seat") throw new HttpError(403, "sila_admins_only");
+    if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin" || w.caller.kind !== "seat" || !canChangeEveryCompany(seatState(w), w.caller.actor)) throw new HttpError(403, "sila_admins_only");
     const b = z.object({ person: z.string().max(60), reason: z.string().trim().min(1).max(500) }).strict().safeParse(req.body);
     if (!b.success) throw new HttpError(422, "invalid");
     const p = (await pool.query<{ user_id: string | null }>(`select user_id from people where id = $1 and not "left"`, [b.data.person])).rows[0];
@@ -172,7 +179,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   // (ops/restore-partners.ts), each change recorded in the ledger: `preview` says what would be added and changes nothing
   route("POST", "/api/admin/partners/restore", async (req) => {
     const w = await who(pool, config, req, { write: true });
-    if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin") throw new HttpError(403, "sila_admins_only");
+    if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin" || !canChangeEveryCompany(seatState(w), w.caller.actor)) throw new HttpError(403, "sila_admins_only");
     const b = z.object({ preview: z.boolean() }).strict().safeParse(req.body);
     if (!b.success) throw new HttpError(422, "invalid");
     const r = await restorePartners(pool, { by: w.caller.actor, preview: b.data.preview || undefined });
@@ -224,7 +231,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       register: w.kind === "link" ? (await registerFirst(pool, w.caller.shipment, w.caller.actor.org)) || undefined : undefined,
       // the account e-mail this link's party asked for, still to be used: its page says to check the inbox, not to register again
       claimSent: w.kind === "link" ? (await claimSent(pool, w.requestId)) ?? undefined : undefined,
-      me: w.kind === "seat" ? { org: w.org.id, person: w.person.id } : { org: w.caller.actor.org, person: w.caller.actor.person },
+      me: w.kind === "seat" ? { org: w.org.id, person: w.person.id } : { org: w.caller.actor.org, person: w.caller.actor.person, link: true },
     };
   });
 
@@ -289,7 +296,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     if (out.changed) bus.publish({ ...changeOf(out), ...(out.quiet ? { quiet: true } : {}) });
     // a supplier verified from a link changed only the link's file: Sila carries where it stands to its other files
     if (name === "giveKyb" && w.caller.kind === "link" && out.changed && !out.replay) {
-      const carried = await execute(pool, { kind: "system", actor: w.caller.actor }, "kybCarried", [w.caller.actor.org], `kyb-carried:${b.data.key}`, { publicUrl: config.PUBLIC_URL });
+      const carried = await execute(pool, { kind: "system", actor: { org: w.caller.actor.org, person: w.caller.actor.person } }, "kybCarried", [w.caller.actor.org], `kyb-carried:${b.data.key}`, { publicUrl: config.PUBLIC_URL });
       if (carried.changed) bus.publish(changeOf(carried));
     }
     if (out.mails.length || (["sendEblAway", "surrenderElsewhere", "askSurrender"].includes(name) && out.changed)) bus.wakeMailer();
@@ -404,20 +411,18 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     // (a file of another type, as its browser names it, an Excel or HEIC file: its bytes say what it is, and the sender is
     // told what to do with it, not given a technical error: QA RD-01)
     up.addContentTypeParser("*", { parseAs: "buffer", bodyLimit: MAX_UPLOAD }, (_req, body, done) => done(null, body));
-    const known = new WeakMap<FastifyRequest, Who>(), holding = new WeakMap<FastifyRequest, number>();
+    const known = new WeakMap<FastifyRequest, Who>(), holding = new WeakMap<FastifyRequest, () => void>();
     up.addHook("onRequest", async (req, reply) => {
       try {
         const w = await who(pool, config, req, { write: true });
         if (!(await hit(pool, LIMITS.upload(uploader(w))))) throw new HttpError(429, "too_many_attempts");
         // the bodies held at once stay within what the server's memory takes: past that, a moment's wait
-        const n = Math.min(Number(req.headers["content-length"]) || MAX_UPLOAD, MAX_UPLOAD);
-        if (held + n > HELD_MAX) throw new HttpError(503, "busy", "Sila is busy for a moment. Try again.");
-        held += n; holding.set(req, n);
+        holding.set(req, take(Math.min(Number(req.headers["content-length"]) || MAX_UPLOAD, MAX_UPLOAD)));
         known.set(req, w);
       } catch (e) { return sendError(reply, e); }
     });
     // the room a body took is free once its answer has gone, or its sender has gone
-    const free = async (req: FastifyRequest) => { const n = holding.get(req); if (n !== undefined) { holding.delete(req); held -= n; } };
+    const free = async (req: FastifyRequest) => { holding.get(req)?.(); holding.delete(req); };
     up.addHook("onResponse", free);
     up.addHook("onRequestAbort", free);
     up.route({ method: "POST", url: "/api/blobs", bodyLimit: MAX_UPLOAD, handler: async (req, reply) => { try {
@@ -458,8 +463,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const total = b.data.pages.reduce((n, sha) => n + Number(meta.get(sha)!.size), 0);
     if (total > MAX_UPLOAD) throw new HttpError(413, "too_large", "The pages come to more than 25 MB together");
     // the photos are held while the PDF is made of them: within the room the uploads coming in share
-    if (held + total > HELD_MAX) throw new HttpError(503, "busy", "Sila is busy for a moment. Try again.");
-    held += total;
+    const release = take(total);
     try {
       const pdf = await PDFDocument.create();
       const files: { sha: string; bytes: Buffer; mime: string }[] = [];
@@ -484,7 +488,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
       await keepWithinBudget(pool, uploader(w), w.kind, [{ sha256: sha, bytes, mime: "application/pdf" }]);
       reply.code(201);
       return { sha256: sha, size: bytes.length, mime: "application/pdf" };
-    } finally { held -= total; }
+    } finally { release(); }
   });
 
   // a combined PDF the sender confirmed the split of (the reader proposes it: reader.ts forForm `split`): each range of its
@@ -497,14 +501,27 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
     const own = (await pool.query("select 1 from blob_uploads where sha256 = $1 and by = $2", [b.data.sha256, uploader(w)])).rowCount;
     const src = own ? await readBlob(pool, b.data.sha256) : null;
     if (!src || src.mime !== "application/pdf") throw new HttpError(422, "unknown_file");
-    const cut = await splitPdf(src.bytes, b.data.parts);
-    if (!cut) throw new HttpError(422, "unreadable_pdf", "The file can't be split by these pages");
-    if (await storageFull(pool, config.STORAGE_LIMIT_MB, cut.reduce((n, x) => n + x.length, 0))) throw new HttpError(507, "storage_full", "Sila can't keep more files for now. Try again later, or write to team@sila.example.");
-    const files = cut.map((bytes) => ({ sha256: createHash("sha256").update(bytes).digest("hex"), bytes, mime: "application/pdf" }));
-    await keepWithinBudget(pool, uploader(w), w.kind, files);
-    const parts = files.map((f, i) => ({ sha256: f.sha256, size: f.bytes.length, mime: "application/pdf", ...b.data.parts[i] }));
-    reply.code(201);
-    return { parts };
+    // the source is held, read, while its parts are made one at a time, each taking its room in the memory uploads share
+    // before the next: a part over 25 MB, or parts together past that room, are refused (audit 14.12, SR-03)
+    const releases = [take(src.bytes.length * 2)];
+    let mine = src.bytes.length * 2, tooLarge = false;
+    try {
+      const cut = await splitPdf(src.bytes, b.data.parts, (n) => {
+        if (n > MAX_UPLOAD || mine + n > HELD_MAX) { tooLarge = true; return false; }
+        if (held + n > HELD_MAX) return false;
+        releases.push(take(n)); mine += n;
+        return true;
+      });
+      if (cut === "no_room") throw tooLarge ? new HttpError(413, "too_large", "The parts come to more than Sila takes at once. Split the file into fewer pages per part, or upload them on their own.")
+        : new HttpError(503, "busy", "Sila is busy for a moment. Try again.");
+      if (!cut) throw new HttpError(422, "unreadable_pdf", "The file can't be split by these pages");
+      if (await storageFull(pool, config.STORAGE_LIMIT_MB, cut.reduce((n, x) => n + x.length, 0))) throw new HttpError(507, "storage_full", "Sila can't keep more files for now. Try again later, or write to team@sila.example.");
+      const files = cut.map((bytes) => ({ sha256: createHash("sha256").update(bytes).digest("hex"), bytes, mime: "application/pdf" }));
+      await keepWithinBudget(pool, uploader(w), w.kind, files);
+      const parts = files.map((f, i) => ({ sha256: f.sha256, size: f.bytes.length, mime: "application/pdf", ...b.data.parts[i] }));
+      reply.code(201);
+      return { parts };
+    } finally { for (const r of releases) r(); }
   });
 
   route("GET", "/api/blobs/:sha", async (req, reply) => {

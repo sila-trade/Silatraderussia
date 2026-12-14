@@ -94,3 +94,12 @@ describe("every seat that ends", () => {
     expect(["p-orlov", "p-kozlova", "p-popov"].map((id) => st.people[id].email)).toEqual(["", "", ""]);
   });
 });
+
+describe("a contact on a request link", () => {
+  it("sends only what the one list allows: a company's team, partners and settings need a seat (SR-19)", () => {
+    const viaLink = { ...as("ningbo", "p-chen"), link: true as const };
+    expect(refusal(() => COMMANDS.inviteOrg(st, viaLink, "Same Link Trading", "CN", "sales@same-link.example", "exporter"))).toBe("not_from_a_link");
+    expect(refusal(() => COMMANDS.addMember(st, viaLink, { name: "Li Wei", email: "li@ningbo.example" }))).toBe("not_from_a_link");
+    expect(refusal(() => COMMANDS.readMessages(st, viaLink, "gorizont", "SF-26-0412"))).not.toBe("not_from_a_link");
+  });
+});

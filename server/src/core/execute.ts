@@ -140,8 +140,15 @@ export async function execute(pool: Pool, caller: Caller, name: CommandName, arg
         await q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [`command:${cmdId}`]);
         const done = (await q.query<Logged>("select result, status from commands where id = $1", [cmdId])).rows[0];
         if (done) return answered(done);
+        const need = spec.need(args as never[], caller.actor, caller.kind === "link" ? caller.shipment : undefined);
+        // two commands on the same file or company wait for each other, so what one adds the other reads before it acts:
+        // a colleague added twice at once is added once (audit 14.12, SR-05). A command on no file holds its company; the
+        // keys are taken in one order, so two commands never wait on each other
+        const scope = [...(need.files ?? []).map((f) => `file:${f}`), ...(need.orgs ?? []).map((o) => `org:${o}`)];
+        if (!need.files?.length) scope.push(`org:${caller.actor.org}`);
+        for (const k of [...new Set(scope)].sort()) await q.query("select pg_advisory_xact_lock(hashtextextended($1, 0))", [k]);
         const slice = new Slice(q);
-        await slice.load(spec.need(args as never[], caller.actor, caller.kind === "link" ? caller.shipment : undefined), caller.actor);
+        await slice.load(need, caller.actor);
         checkActor(slice.st, caller);
         checkLinkScope(slice, caller);
         checkRegistered(slice, caller, name);

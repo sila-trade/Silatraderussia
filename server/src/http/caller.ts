@@ -73,6 +73,9 @@ export async function sessionOf(pool: Pool, req: FastifyRequest): Promise<Sessio
 }
 
 /** The signed-in user with a seat chosen and the second factor given, or a link; else 401/403. */
+/** The signed-in seat as the rules core reads it: its company and its person (policy.ts rules on an Actor). */
+export const seatState = (w: { person: Person; org: Org }) => ({ orgs: { [w.org.id]: w.org }, people: { [w.person.id]: w.person } });
+
 export async function who(pool: Pool, config: Config, req: FastifyRequest, opts: { write?: boolean; link?: boolean } = {}): Promise<Who> {
   const bearer = /^Bearer\s+(\S+)$/i.exec(req.headers.authorization ?? "")?.[1];
   if (bearer) return byKey(pool, req, bearer, !!opts.write);
@@ -86,7 +89,7 @@ export async function who(pool: Pool, config: Config, req: FastifyRequest, opts:
     if (!r) { await hit(pool, LIMITS.link(req.ip)); throw new HttpError(404, "link_not_found"); }
     const people = await pool.query<{ data: Person }>("select data from people where org = $1 and not \"left\" order by (data->>'admin')::boolean is not true, id", [r.data.to]);
     const person = people.rows[0]?.data;
-    const actor = { org: r.data.to, person: person?.id ?? "" };
+    const actor = { org: r.data.to, person: person?.id ?? "", link: true as const };
     // who is at the keys: in a sandbox, someone signed in elsewhere (a Sila admin, or one tester playing every party on
     // one device) acts through the link and is recorded as such; outside one, someone signed in at another company (the
     // importer looking at what its supplier sees) only looks

@@ -277,18 +277,24 @@ export async function addPages(out: PDFDocument, f: { bytes: Buffer; mime: strin
 }
 
 /** A PDF cut into the page ranges given (1-based, in order, none overlapping), a PDF each; null when it can't be (QA RD-08). */
-export async function splitPdf(bytes: Buffer, ranges: { from: number; to: number }[]): Promise<Buffer[] | null> {
+export async function splitPdf(bytes: Buffer, ranges: { from: number; to: number }[], room: (n: number) => boolean = () => true): Promise<Buffer[] | null | "no_room"> {
   const pdf = (await pdfTooComplex(bytes)) ? undefined : await plainPdf(bytes);
   if (!pdf) return null;
   try {
     const src = await PDFDocument.load(pdf, { updateMetadata: false });
     let end = 0;
     if (ranges.some((r) => !(r.from > end && r.to >= r.from && r.to <= src.getPageCount() && (end = r.to)))) return null;
-    return await Promise.all(ranges.map(async (r) => {
+    // one part at a time, each taking its room before the next is made: a part carries every object its pages use, so
+    // thirty parts of one page can each be as large as the whole (audit 14.12, SR-03)
+    const parts: Buffer[] = [];
+    for (const r of ranges) {
       const out = await PDFDocument.create();
       (await out.copyPages(src, Array.from({ length: r.to - r.from + 1 }, (_, i) => r.from - 1 + i))).forEach((p) => out.addPage(p));
-      return Buffer.from(await out.save());
-    }));
+      const part = Buffer.from(await out.save());
+      if (!room(part.length)) return "no_room";
+      parts.push(part);
+    }
+    return parts;
   } catch { return null; }
 }
 

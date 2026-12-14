@@ -6,7 +6,8 @@ import { NETWORKS, type Config } from "../config";
 import { chainFrom, recordsFrom } from "../chain/chain";
 import { clients } from "../ledger/anchor";
 import { HttpError } from "../core/execute";
-import { sendError, who } from "../http/caller";
+import { seatState, sendError, who } from "../http/caller";
+import { canManageFinances } from "@core/policy";
 import { opsStatus, type Jobs } from "../ops/status";
 import { connectionsView, jobsNow, setSwitch } from "../ops/connections";
 import { CONNECTIONS, switchable } from "../../../web/src/lib/sila/connections";
@@ -80,7 +81,9 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
   // the day its advance invoice (счет-фактура) is due (five days after, as the decision records НК РФ ст. 168 п. 3), and
   // each month's fees by company, with the VAT in them. Payments are recorded by the command recordTopUp.
   route("GET", "/api/admin/billing", async (req) => {
-    await admin(req);
+    // the books, as «Финансы» shows them: Sila's administrator only, the same rule as the window (audit 14.12, SR-06)
+    const w = await who(pool, config, req, { link: false });
+    if (w.kind !== "seat" || w.viewer.kind !== "seat" || w.viewer.ws !== "admin" || !canManageFinances(seatState(w), w.caller.actor)) throw new HttpError(403, "forbidden");
     const open = await pool.query(`select i.id, i.org, i.rub::float8 as rub, i.at from billing_ledger i where i.kind = 'invoice'
       and not exists (select 1 from billing_ledger t where t.kind = 'topup' and t.invoice = i.id) order by i.at`);
     const topups = await pool.query(`select id, org, rub::float8 as rub, at, invoice, data->>'order' as "order", at + interval '5 days' as "invoiceDue" from billing_ledger where kind = 'topup' order by at desc limit 500`);
@@ -103,12 +106,13 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
   });
 
   // the last fifty e-mails, or those to an address: when, to whom, what, and whether it went (and why not). The text
-  // only in a sandbox, which keeps the links in it (outbox.ts): elsewhere they are gone once it is out
+  // only in a sandbox, and only a file's e-mail, its links gone (outbox.ts): an account's e-mail (a confirmation, a
+  // signing code, a reset) is never shown, so no colleague signs in as someone else (audit 14.12, SR-02)
   route("GET", "/api/admin/mail/recent", async (req) => {
     await admin(req);
     const to = String((req.query as { to?: string }).to ?? "").trim().toLowerCase().slice(0, 200);
-    const { rows } = await pool.query<{ id: number; status: string; at: Date; sent: Date | null; error: string | null; to: string | null; subject: string | null; text: string | null; held: string | null; seen: boolean | null; into: string | null; together: number | null }>(
-      `select o.id, o.status, o.created_at as at, o.sent_at as sent, o.last_error as error,
+    const { rows } = await pool.query<{ id: number; kind: string; status: string; at: Date; sent: Date | null; error: string | null; to: string | null; subject: string | null; text: string | null; held: string | null; seen: boolean | null; into: string | null; together: number | null }>(
+      `select o.id, o.kind, o.status, o.created_at as at, o.sent_at as sent, o.last_error as error,
           coalesce(o.payload->'rendered'->>'to', o.payload->>'to', m.data->>'email') as "to",
           coalesce(o.payload->'rendered'->>'subject', m.data->'subject'->>'en', o.payload->>'template') as subject,
           o.payload->'rendered'->>'text' as text, o.payload->>'held' as held, (o.payload->>'seen')::boolean as seen, o.payload->>'into' as "into", (o.payload->>'together')::int as together
@@ -118,7 +122,7 @@ export function opsRoutes(app: FastifyInstance, pool: Pool, config: Config, jobs
     const sandbox = config.SANDBOX === "on";
     return rows.map((r) => ({ id: r.id, status: r.status, at: r.at, sent: r.sent, to: r.to, subject: r.subject, error: r.error,
       ...(r.held ? { held: r.held } : {}), ...(r.seen ? { seen: true } : {}), ...(r.into ? { into: Number(r.into) } : {}), ...(r.together ? { together: r.together } : {}),
-      ...(r.status === "skipped" && r.to && reservedEmail(r.to) ? { example: true } : {}), ...(sandbox && r.text ? { text: r.text } : {}) }));
+      ...(r.status === "skipped" && r.to && reservedEmail(r.to) ? { example: true } : {}), ...(sandbox && r.kind === "mail" && r.text ? { text: r.text } : {}) }));
   });
 
   // the public chain (docs/adr/0022): the network planned or connected, what is recorded and what is on chain, the

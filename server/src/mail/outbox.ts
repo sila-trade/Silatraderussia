@@ -185,6 +185,20 @@ export function together(ms: Mail[]): { kind: ReturnType<typeof mailKind>; subje
 export const reserved = reservedEmail;
 
 /**
+ * Whether an e-mail to this address is kept in Sila, never sent: an address no mailbox can have, or, in a sandbox,
+ * anyone but its testers (SANDBOX_MAIL_TO: addresses, or @domains). A sandbox's parties are made up, and their domains
+ * may be real companies' or bodies': none of them is written to, and no one outside the testers is invited, so the
+ * sandbox holds test data only by its own rule (audit 14.12, SR-01).
+ */
+export function heldBack(c: Pick<Config, "SANDBOX" | "SANDBOX_MAIL_TO">, to: string, sending = true): boolean {
+  if (sending && reserved(to)) return true;
+  if (c.SANDBOX !== "on") return false;
+  const addr = to.trim().toLowerCase();
+  const testers = (c.SANDBOX_MAIL_TO ?? "").split(",").map((x) => x.trim().toLowerCase()).filter(Boolean);
+  return !testers.some((t) => (t.startsWith("@") ? addr.endsWith(t) : addr === t));
+}
+
+/**
  * How long an e-mail may wait to go out. One that couldn't leave in time (no account connected, the provider down) is
  * never sent later: news that late misleads, about a request since changed or a step since done, and nobody asked for
  * it then. It is kept as expired, for the sandbox's mail view; the sender asks again from the file (Remind). One that
@@ -205,16 +219,16 @@ const LEASE = "10 minutes";
  */
 export async function drainOutbox(pool: Pool, c: Config, log: Log, max = 20, stop: () => boolean = () => false): Promise<number> {
   const expired = await pool.query<{ ref: string; kind: string }>(`update outbox set status = 'expired', payload = case when kind = 'account' and not $1 then payload - 'data' else payload end where status = 'pending' and kind in ('account', 'mail') and created_at < now() - interval '${FRESH_FOR}'
-      and not (kind = 'mail' and exists (select 1 from mails m where m.id = outbox.ref and (m.data ? 'token' or m.data ? 'tokenSealed'))) returning ref, kind`, [c.SANDBOX === "on" || c.TEST_ROUTES]);
+      and not (kind = 'mail' and exists (select 1 from mails m where m.id = outbox.ref and (m.data ? 'token' or m.data ? 'tokenSealed'))) returning ref, kind`, [c.TEST_ROUTES]);
   // (what didn't go is told to whoever sent it: the request says so, A5-06)
   for (const x of expired.rows) if (x.kind === "mail") await noteMail(pool, x.ref, "expired");
   await pool.query("update outbox set status = 'unsure', last_error = 'Sila stopped while sending it: it may have gone, so it isn''t sent again' where status = 'sending' and kind in ('account', 'mail') and next_at < now()");
   // Gmail without an account connected yet: the e-mail waits, untouched, rather than spending its tries
   if (c.MAIL_TRANSPORT === "gmail" && !(await gmailLink(pool))) return 0;
   const send = transport(c, pool);
-  // once an e-mail is out, its links (one-time tokens) aren't kept with it, but where something reads them back: the
-  // sandbox's mail view, and the test routes
-  const keepLinks = c.SANDBOX === "on" || c.TEST_ROUTES;
+  // once an e-mail is out, its links (one-time tokens) aren't kept with it, but where the test routes read them back;
+  // never for the mail view, where a colleague could take someone else's invitation (audit 14.12, SR-02)
+  const keepLinks = c.TEST_ROUTES;
   const kept = (text: string) => (keepLinks ? text : text.replace(/https?:\/\/\S+/g, "[link]"));
   const done = async (r: Row, status: "sent" | "skipped", rendered: Record<string, unknown> | null) => {
     const drop = !keepLinks && r.kind === "account" ? " - 'data'" : "";
@@ -292,8 +306,8 @@ async function deliver(pool: Pool, c: Config, send: Send | null, rows: Row[], ke
   const o = await renderRow(pool, c, r);
   if (!o) { await done(r, "skipped", null); return false; }
   const rendered = { rendered: { to: o.to, subject: o.mail.subject, text: kept(o.mail.text), ...(o.mail.news ? { news: o.mail.news } : {}), ...(o.thread ? { thread: o.thread } : {}) } };
-  // an address no mailbox can have (example.com, .example, .test): kept, for the sandbox's mail view, never sent
-  if (send && reserved(o.to)) { await done(r, "skipped", rendered); return false; }
+  // an address no mailbox can have (example.com, .example, .test), or a sandbox's party: kept, for the mail view, never sent
+  if (heldBack(c, o.to, !!send)) { await done(r, "skipped", rendered); return false; }
   // one recipient, exactly the address on record: never a list a mail library could read as several
   if (!/^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(o.to.trim())) { await done(r, "skipped", rendered); return false; }
   if (send) await send({ to: o.to, subject: o.mail.subject, text: o.mail.text, html: o.mail.html, thread: o.thread });
@@ -321,8 +335,8 @@ async function sendGroup(q: Pool, c: Config, send: Send | null, group: Row[], ke
   if (!o) { for (const g of live) await done(g, "skipped", null); return false; }
   const rendered = { rendered: { to: o.to, subject: o.mail.subject, text: kept(o.mail.text), ...(o.mail.news ? { news: o.mail.news } : {}), ...(o.thread ? { thread: o.thread } : {}) }, ...(live.length > 1 ? { together: live.length } : {}) };
   const others = live.filter((g) => g !== lead);
-  // an address no mailbox can have, or not exactly one address: kept for the sandbox's mail view, never sent
-  if ((send && reserved(o.to)) || !/^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(o.to.trim())) {
+  // an address no mailbox can have, a sandbox's party, or not exactly one address: kept for the mail view, never sent
+  if (heldBack(c, o.to, !!send) || !/^[^\s@,;<>"()]+@[^\s@,;<>"()]+\.[^\s@,;<>"()]+$/.test(o.to.trim())) {
     await done(lead, "skipped", rendered);
     for (const g of others) await q.query("update outbox set status = 'skipped', sent_at = now(), payload = payload || $2 where id = $1", [g.id, { into: lead.id }]);
     return false;

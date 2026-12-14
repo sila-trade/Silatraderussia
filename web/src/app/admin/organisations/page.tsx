@@ -9,7 +9,7 @@ import { useMe } from "@/lib/sila/me";
 import { api, ApiError } from "@/lib/live/api";
 import { problemText } from "@/components/live/auth";
 import { addOrg, addPersonAt, editOrg, removeOrg, removePersonAt, suspendOrg } from "@/lib/sila/store";
-import { canAddPersonAt, canRemoveOrg, canRemovePersonAt } from "@/lib/sila/policy";
+import { canAddPersonAt, canChangeEveryCompany, canRemoveOrg, canRemovePersonAt } from "@/lib/sila/policy";
 import { MODES, type Mode, type Org, type OrgKind } from "@/lib/sila/types";
 import { usePages } from "@/components/sila/pages";
 import { useT } from "@/components/i18n-provider";
@@ -236,7 +236,7 @@ export default function Organisations() {
               {canRemovePersonAt(st, me.actor, crew.id, p.id) && (leaving === p.id
                 ? <span className="flex shrink-0 gap-3"><button onClick={() => setLeaving("")} className="font-medium text-muted">{say(AD_ORGANISATIONS_UI.keep)}</button><button onClick={() => { removePersonAt(me.actor, crew.id, p.id); setLeaving(""); }} className="font-medium text-bad">{say(AD_ORGANISATIONS_UI.removeAccess)}</button></span>
                 : <button onClick={() => setLeaving(p.id)} className="shrink-0 font-medium text-muted hover:text-bad">{say(AD_ORGANISATIONS_UI.remove)}</button>)}
-              {erasing?.id !== p.id && <button onClick={() => setErasing({ id: p.id, why: "" })} className="shrink-0 font-medium text-muted hover:text-bad">{say(AD_ORGANISATIONS_UI.deleteAccount)}</button>}
+              {erasing?.id !== p.id && !!me && canChangeEveryCompany(me.st, me.actor) && <button onClick={() => setErasing({ id: p.id, why: "" })} className="shrink-0 font-medium text-muted hover:text-bad">{say(AD_ORGANISATIONS_UI.deleteAccount)}</button>}
             </li>
           ))}
           {crew && erasing && st.people[erasing.id]?.org === crew.id && (
