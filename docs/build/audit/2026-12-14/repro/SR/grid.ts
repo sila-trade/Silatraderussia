@@ -33,7 +33,7 @@ const DUMP = path.join(SCRATCH, "seats.dump");
 const made = JSON.parse(fs.readFileSync(path.join(HERE, "seats-made.json"), "utf8"));
 const linkOf = (seat: string) => { const u = made[seat]?.url; return u ? new URL(u).searchParams.get("t") : null; };
 
-type Seat = { id: string; how: "seat" | "link" | "nobody" | "none"; email?: string; person?: string; link?: string | null; file?: string; other?: string; why?: string };
+type Seat = { left?: boolean; id: string; how: "seat" | "link" | "nobody" | "none"; email?: string; person?: string; link?: string | null; file?: string; other?: string; why?: string };
 const SEATS: Seat[] = [
   { id: "S-01", how: "seat", email: "e.sokolova@gorizont-trade.ru", file: "SF-26-0412", other: "SF-26-0353" },
   { id: "S-02", how: "seat", email: "d.volkov@gorizont-trade.ru", file: "SF-26-0412", other: "SF-26-0353" },
@@ -58,7 +58,7 @@ const SEATS: Seat[] = [
   { id: "S-21", how: "seat", email: "n.popov@tampartner.ru", file: "SF-26-0412", other: "SF-26-0353" },
   { id: "S-22", how: "seat", email: "v.belov@deklarant-servis.ru", file: "SF-26-0415", other: "SF-26-0412" },
   { id: "S-23", how: "seat", email: "sr.checking@example.com", file: "SF-26-0412", other: "SF-26-0353" },
-  { id: "S-24", how: "seat", email: "sr.leftsig@example.com", file: "SF-26-0412", other: "SF-26-0353" },
+  { id: "S-24", left: true, how: "seat", email: "sr.leftsig@example.com", file: "SF-26-0412", other: "SF-26-0353" },
   { id: "S-25", how: "seat", email: "a.vasiliev@customs.gov.ru", file: "SF-26-0412", other: "SF-26-0405" },
   { id: "S-26", how: "seat", email: "m.petrov@customs.gov.ru", file: "SF-26-0412", other: "SF-26-0405" },
   { id: "S-27", how: "seat", email: "sr.lvovsky.officer2@example.com", file: "SF-26-0389", other: "SF-26-0412" },
@@ -79,7 +79,7 @@ const SEATS: Seat[] = [
   { id: "S-42", how: "nobody", file: "SF-26-0412", other: "SF-26-0353", why: "an invitation's holder has no session: the API is as nobody's" },
   { id: "S-43", how: "nobody", file: "SF-26-0412", other: "SF-26-0353" },
   { id: "S-44", how: "nobody", file: "SF-26-0412", other: "SF-26-0353" },
-  { id: "S-45", how: "seat", email: "sr.leaver@example.com", file: "SF-26-0412", other: "SF-26-0353" },
+  { id: "S-45", left: true, how: "seat", email: "sr.leaver@example.com", file: "SF-26-0412", other: "SF-26-0353" },
   { id: "S-46", how: "nobody", file: "SF-26-0412", other: "SF-26-0353", why: "an invitation not yet taken has no session" },
 ];
 
@@ -102,6 +102,28 @@ function restore() {
   execFileSync("psql", ["-h", "127.0.0.1", "-U", "sila", "-d", "postgres", "-qc", "drop database if exists sila_stand_sr with (force)"], { env: pg });
   execFileSync("psql", ["-h", "127.0.0.1", "-U", "sila", "-d", "postgres", "-qc", "create database sila_stand_sr owner sila"], { env: pg });
   execFileSync("pg_restore", ["-h", "127.0.0.1", "-U", "sila", "-d", "sila_stand_sr", "--no-owner", DUMP], { env: pg });
+}
+
+// ---------------------------------------------------------------- a seat's sign-in, put back where an earlier seat deleted it
+// (the database is restored before each seat, Keycloak is not: an earlier seat's closeAccount, closeCompany or removeMember
+// deletes the sign-in of the person it names; it is made again with the same address and password, and the restored
+// database's account pointed at it)
+async function kcToken() {
+  const r = await fetch(`${process.env.KEYCLOAK_URL}/realms/${process.env.KEYCLOAK_REALM}/protocol/openid-connect/token`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "client_credentials", client_id: process.env.KEYCLOAK_ADMIN_CLIENT_ID ?? "sila-server", client_secret: process.env.KEYCLOAK_ADMIN_CLIENT_SECRET ?? "" }) });
+  return ((await r.json()) as { access_token: string }).access_token;
+}
+async function ensureSignIn(email: string): Promise<string> {
+  const t = await kcToken(), base = `${process.env.KEYCLOAK_URL}/admin/realms/${process.env.KEYCLOAK_REALM}/users`, h = { authorization: `Bearer ${t}`, "content-type": "application/json" };
+  const found = (await (await fetch(`${base}?email=${encodeURIComponent(email)}&exact=true`, { headers: h })).json()) as { id: string }[];
+  let id = found[0]?.id, note = "";
+  if (!id) {
+    const r = await fetch(base, { method: "POST", headers: h, body: JSON.stringify({ username: email, email, emailVerified: true, enabled: true, credentials: [{ type: "password", value: process.env.FIXTURE_PASSWORD, temporary: false }] }) });
+    if (r.status !== 201) return `sign-in not made again: ${r.status}`;
+    id = r.headers.get("location")!.split("/").pop()!; note = "sign-in made again (an earlier seat deleted it)";
+  }
+  execFileSync("psql", ["-h", "127.0.0.1", "-U", "sila", "-d", "sila_stand_sr", "-qc", `update users set kc_id = '${id}' where lower(email) = lower('${email.replace(/'/g, "")}') and kc_id is distinct from '${id}'`], { env: { ...process.env, PGPASSWORD: "sila" } });
+  return note;
 }
 
 // ---------------------------------------------------------------- the rules, as the browser runs them
@@ -238,10 +260,10 @@ async function main() {
     if (dirty) { await down(); restore(); await up(); dirty = false; }
     let s: any, me: { org: string; person: string } | null = null, st: St | null = null, signInNote = "";
     try {
-      if (seat.how === "seat") s = await signIn(seat.email!);
+      if (seat.how === "seat") { if (!seat.left) signInNote = await ensureSignIn(seat.email!); s = await signIn(seat.email!); }
       else if (seat.how === "link") s = asLink(seat.link!);
       else s = nobody();
-    } catch (e: any) { signInNote = `sign-in: ${e.message}`; s = nobody(); }
+    } catch (e: any) { signInNote = `${signInNote ? signInNote + "; " : ""}sign-in: ${e.message}`; s = nobody(); }
     const r0 = await s.get(`/api/state?files=${seat.file}`);
     if (r0.status === 200) { st = r0.body.state; me = r0.body.me; }
     rows.push([seat.id, seat.how, "read:state", "", "", "", "", "", "", String(r0.status), r0.status === 200 ? `files=${(st?.shipments ?? []).map((x: any) => x.id).join(" ")}` : `${r0.body?.error ?? ""}`, "", signInNote]);
@@ -263,7 +285,12 @@ async function main() {
       if (seat.how === "link") await new Promise((r) => setTimeout(r, 550));
       const r = await s.post(`/api/commands/${c.name}`, { args, key, ...(typeof sig === "string" ? { signature: sig } : {}) });
       const answer = r.status === 200 ? (r.body.changed ? "changed" : "unchanged") : `${r.body?.error ?? ""}${r.body?.refused ? `:${r.body.refused}` : ""}`;
-      if (r.status === 200 && r.body.changed) dirty = true;
+      if (r.status === 200 && r.body.changed) {
+        dirty = true;
+        // the screen reads the file again after a change: the next command's rule is run on the state as it is now
+        const again = await s.get(`/api/state?files=${seat.file}`);
+        if (again.status === 200) { st = again.body.state; me = again.body.me; }
+      }
       const serverAllows = r.status === 200;
       const screenAllows = scr === "allowed";
       let agree: string;
