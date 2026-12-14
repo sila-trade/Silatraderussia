@@ -95,6 +95,16 @@ export const SHEET_UI = {
 } as const;
 
 export const GOODS_UI = {
+  summarySpec: b("Summary specification", "Сводная спецификация"),
+  summarySpecSub: b("Drawn up from the confirmed lines of the file's invoices, to file with the declaration", "Составлена по подтвержденным строкам инвойсов досье для подачи с декларацией"),
+  saveTable: b("Save as a table", "Сохранить таблицей"),
+  specInvoice: b("Invoice", "Инвойс"),
+  specGoods: b("Goods", "Товар"),
+  specQty: b("Quantity", "Количество"),
+  specPackages: b("Packages", "Мест"),
+  specGross: b("Gross, kg", "Брутто, кг"),
+  specValue: b("Value", "Стоимость"),
+  specTotal: b("Total", "Итого"),
   atApproximateExchangeRates: b("At approximate exchange rates.", "По приблизительным курсам валют."),
   checkingTnved: b("checking the ТН ВЭД", "проверка по ТН ВЭД ЕАЭС"),
   confirmTheCodes: b("Confirm the codes", "Подтвердить коды"),

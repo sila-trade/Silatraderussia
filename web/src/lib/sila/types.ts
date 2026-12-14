@@ -244,6 +244,7 @@ export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, attached: 300, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
   rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, svhNo: 60, controlPost: 8, entryPost: 20, unk: 40, procedure: 40, applicant: 200, regs: 400, establishment: 60, establishments: 600, species: 300, transshipAt: 120, shutOutBill: 60,
+  driver: 200, orderedBy: 200, carriedBy: 200, grantee: 200, itemCode: 10, decisionNo: 80,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -270,6 +271,9 @@ export const DOC_TYPES = [
   "CR", "SIG", "MANDATE", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
   "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "DO1", "VEHDOC", "TIRAPPR",
+  // the road carriage's contracts and handover (ГК РФ ст. 785, 801; КДПГ ст. 34), and goods in parts under one code
+  // (ТК ЕАЭС ст. 117; 289-ФЗ ст. 16, 103)
+  "CARRCONTRACT", "FWDCONTRACT", "POA", "CLASSDEC", "PLANNOTICE",
   // the tax authority's and customs', for goods of the Union from another member state: the заявление о ввозе, the statistical
   // form of mutual trade (ПП РФ № 891), and the declaration of the member state that released the goods (foreign goods)
   "TAXAPP", "STATFORM", "RELDECL",
@@ -496,6 +500,20 @@ export type Doc = {
   plate?: string;
   /** a road consignment note's trailer or semi-trailer, by its plate, apart from the tractor's (QA DCT-05) */
   trailer?: string;
+  /** the road vehicle's papers: the driver as they name him or her (name and identity document), and on what right the
+   * carrier holds the vehicle: its own, leased, or on a power of attorney, the lease or the power then in the upload */
+  driver?: string;
+  held?: "own" | "lease" | "poa";
+  /** a contract of carriage: who orders the carriage and who carries it, as the contract names them (the chain of carriers,
+   * engine.ts carrierChain) */
+  orderedBy?: string;
+  carriedBy?: string;
+  /** a power of attorney: the person it is given to */
+  grantee?: string;
+  /** a classification decision for goods in disassembled form: the complete item's code; a components specification or a
+   * notification of planned supplies: the decision's number they go under */
+  itemCode?: string;
+  decisionNo?: string;
   /** a road consignment note's box 5: the documents attached to it, as it lists them (QA DCT-05) */
   attached?: string;
   container?: string;
@@ -1065,6 +1083,19 @@ export type Shipment = {
    */
   transit?: true;
   /**
+   * By road, the goods change truck on the way (перецепка): another carrier's tractor takes the trailer, or the goods, on
+   * from a place on the route. Each carrier after the first joins the contract of carriage by taking the goods and the
+   * consignment note (КДПГ ст. 34); under customs transit the change of vehicle is customs' to permit (ТК ЕАЭС ст. 150 п. 1
+   * подп. 3). The importer, its broker or its forwarder says it.
+   */
+  handover?: true;
+  /**
+   * The goods are one item (a machine, a line, a vehicle) shipped in parts, declared under the complete item's code: in one
+   * consignment (ОПИ 2а), or in several under customs' classification decision for goods in disassembled form (ТК ЕАЭС
+   * ст. 117; 289-ФЗ ст. 16, 103). The declarant says it.
+   */
+  parts?: "one" | "several";
+  /**
    * An invoice on the file doesn't give each line's origin (engine.ts statesOrigin): of
    * goods from outside the EAEU and the Arab states, a certificate of origin stands for it (O-COO-INV). Sila keeps it as
    * the invoices come in (engine.ts reorigin).
@@ -1462,7 +1493,11 @@ export type Rule = {
     /** goods made outside the Union that leave a member state, not a free zone (true): the ones that must be released there for domestic consumption first (engine.ts toRelease) */
     toRelease?: true;
     /** goods of the Union that reach Russia only through a country outside it (true; engine.ts viaThird) */
-    viaThird?: true };
+    viaThird?: true;
+    /** by road with a change of truck on the way (true), or without one (false); absent, either (types.ts Shipment.handover) */
+    handover?: boolean;
+    /** goods in parts under the complete item's code: in one consignment or several (types.ts Shipment.parts) */
+    parts?: ("one" | "several")[] };
   /** the requirements (regulation/requirements.ts) a goods rule asks the document for */
   law?: string[];
   /** the Russian body (law.ts) that issues a permit or approval the rule asks for */

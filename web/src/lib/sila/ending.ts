@@ -1,6 +1,7 @@
 import { msg, renderBi, fragment } from "./msg";
 import { spellOut, spelled } from "./spell";
 import type { Bi } from "../i18n";
+import { gateWords } from "./mode-words";
 import { homeDay } from "../format";
 import { afterFilingOn, agenciesAct, clock } from "./env";
 import { deciders, decisionOf, finalAt, isRefusal, outcomeAt } from "./agency";
@@ -57,16 +58,6 @@ export function workingDaysAfter(iso: string, n: number): string {
 export const RECORDED = ["gate", "delivered"] as const;
 export const recordable = (step: string) => (RECORDED as readonly string[]).includes(step) || step.startsWith("decision:") || step.startsWith("hold:");
 const REFUSED = { kind: "refused" as const, name: b("Refused", "Отклонено") };
-
-/** Who lets the goods out once customs released them, by how they came: the port on the delivery order (by sea only, the
- * agent's), the airport's or the station's temporary storage, the truck out of the customs control zone (live run of 14
- * December: a road file read the port's delivery order). */
-const GATE: Record<Shipment["mode"], Bi> = {
-  sea: b("The port lets the goods out on customs' release and the delivery order", "Порт выдает товары после их выпуска таможней, по распоряжению о выдаче"),
-  air: b("The airport's temporary storage warehouse hands the goods out on customs' release", "Склад временного хранения аэропорта выдает товары после их выпуска таможней"),
-  land: b("The truck leaves the customs control zone on customs' release", "Транспортное средство покидает зону таможенного контроля после выпуска товаров таможней"),
-  rail: b("The station's temporary storage warehouse hands the goods out on customs' release", "Склад временного хранения станции выдает товары после их выпуска таможней"),
-};
 
 /** a release kind: the body lets the goods go (under undertaking, or to the licensed warehouse, they stay held after) */
 const lets = (k?: Outcome) => !!k && ["released", "temporary", "circulation"].includes(k);
@@ -128,7 +119,7 @@ export function endingOf(st: Pick<State, "docs" | "orgs" | "people">, s: Shipmen
     hint: b("In the customs system, once the duty is paid and each authority concerned has released the goods", "В таможенной системе — после уплаты таможенных платежей и решений контролирующих органов") });
   out.push({ id: "gate", name: b("Gate pass", "Пропуск на выезд"), done: b("Gate pass issued", "Пропуск на выезд выдан"), who: "broker",
     state: after.gate ? "done" : released ? "now" : "later", rec: rec(after.gate),
-    hint: GATE[s.mode] });
+    hint: gateWords(s.mode) });
   out.push({ id: "delivered", name: b("Goods received", "Получение товаров"), done: b("Goods received", "Товары получены"), who: "importer",
     state: after.delivered ? "done" : after.gate ? "now" : "later", rec: rec(after.delivered),
     hint: b("At the importer's premises or its licensed warehouse", "В помещениях импортера или на его лицензированном складе") });

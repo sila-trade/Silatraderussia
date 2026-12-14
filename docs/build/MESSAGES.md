@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (195)
+## To the broker (197)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -143,6 +143,7 @@ for the file's particulars.
 | {name} sent you the charter party bill of lading · {file} |  | released |
 | {name} sent you the CITES permit · {file} |  | released |
 | {name} sent you the commercial invoice · {file} |  | released |
+| {name} sent you the contract of carriage · {file} |  | released |
 | {name} sent you the corrected {name} contract · {file} |  | released |
 | {name} sent you the corrected {named} · {file} |  | released |
 | {name} sent you the corrected air waybill · {file} |  | bank, released |
@@ -194,6 +195,7 @@ for the file's particulars.
 | {name} sent you the declaration of conformity (EAEU technical regulations) · {file} |  | released |
 | {name} sent you the documents of direct delivery: route, transshipment, through transport document · {file} |  | released |
 | {name} sent you the electronic bill of lading (eBL) · {file} |  | released |
+| {name} sent you the freight forwarding contract · {file} |  | released |
 | {name} sent you the freight invoice · {file} |  | released |
 | {name} sent you the halal certificate · {file} |  | released |
 | {name} sent you the health certificate · {file} |  | released |
@@ -319,7 +321,7 @@ for the file's particulars.
 | Your question was answered |  | notice only |
 | Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (83)
+## To the forwarder (85)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -329,6 +331,8 @@ for the file's particulars.
 | {name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file} | Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file} | correction |
 | {name} adds a point to the correction of the road consignment note (CMR) · {file} |  | correction |
 | {name} adds a point to the correction of the sea waybill · {file} |  | correction |
+| {name} asks for the contract of carriage · {file} |  | documents_asked |
+| {name} asks for the freight forwarding contract · {file} |  | documents_asked |
 | {name} asks for the sea bill of lading (sea leg) · {file} | {name} запрашивает документ «морской коносамент (морское плечо)» · {file} | documents_asked |
 | {name} asks for the TIR carnet · {file} |  | documents_asked |
 | {name} asks for the TIR certificate of approval of the vehicle · {file} |  | documents_asked |
@@ -413,7 +417,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (288)
+## To the importer (290)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -581,6 +585,7 @@ for the file's particulars.
 | Commercial invoice corrected · {file} |  | update |
 | Commercial invoice needs correction · {file} |  | update |
 | Commercial invoice submitted · {file} |  | received |
+| Contract of carriage submitted · {file} |  | received |
 | Customs asks · {file} | Таможня спрашивает · {file} | question |
 | Customs replied · {file} | Получен ответ: Таможня · {file} | question |
 | Declaration approved · {file} |  | update |
@@ -604,6 +609,7 @@ for the file's particulars.
 | First entry declaration sent back to {name} · {file} |  | notice only |
 | Forwarder: {name} sends the transport document · {file} |  | notice only |
 | Free to sell · {file} |  | update |
+| Freight forwarding contract submitted · {file} |  | received |
 | Freight invoice corrected · {file} |  | update |
 | Freight invoice sent back to {name} · {file} |  | notice only |
 | Freight invoice submitted · {file} |  | received |

@@ -2,6 +2,7 @@
 import { agenciesOn } from "@/lib/sila/env";
 import { CircleCheck, TriangleAlert } from "lucide-react";
 import { fmtHome, fmtMoney, fmtPct } from "@/lib/format";
+import { unitIn } from "@/lib/i18n";
 import { DOC } from "@/lib/sila/catalog";
 import { declStage, dutyOf, isClosed } from "@/lib/sila/engine";
 import { ownDuty } from "@/lib/sila/filing";
@@ -18,6 +19,7 @@ import { afterImportWords, freightBeyondWords, ratesWords,     inPriceWords } fr
 import { useTariff } from "./tariff-codes";
 import { dutyCard } from "@/lib/sila/goods-card";
 import { GOODS_UI } from "@/lib/sila/broker-ui";
+import { summarySpec, summarySpecCsv } from "@/lib/sila/summary-spec";
 
 /**
  * The goods as the supplier's invoice lists them, against the EAEU tariff: what each code is, its duty rate here, the
@@ -132,6 +134,48 @@ export function GoodsCard({ s, me, card }: { s: Shipment; me: Me; card?: unknown
               : <span className="inline-flex items-center gap-1.5 text-muted"><TriangleAlert className="size-4 text-faint" />{say(GOODS_UI.yourBrokerConfirmsTheCodes)}</span>}
         </div>}
       </div>
+      <SummarySpec s={s} me={me} />
     </Card>
+  );
+}
+
+/** Several invoices in one carriage: the summary specification Sila draws up from their confirmed lines (summary-spec.ts). */
+function SummarySpec({ s, me }: { s: Shipment; me: Me }) {
+  const say = useSay();
+  const { lang } = useT();
+  const spec = summarySpec(me.st, s);
+  if (!spec) return null;
+  const href = `data:text/csv;charset=utf-8,${encodeURIComponent(`\uFEFF${summarySpecCsv(spec)}`)}`;
+  return (
+    <details className="border-t border-line px-5 py-3 text-[12.5px]">
+      <summary className="cursor-pointer font-medium text-fg">{say(GOODS_UI.summarySpec)} <span className="font-normal text-muted">· {spec.invoices}</span></summary>
+      <p className="mt-1 text-muted">{say(GOODS_UI.summarySpecSub)}</p>
+      <div className="mt-2 overflow-x-auto">
+        <table className="w-full min-w-[560px] text-left text-[12px]">
+          <thead className="text-muted"><tr>
+            <th className="py-1 pr-2 font-medium">{say(GOODS_UI.specInvoice)}</th><th className="py-1 pr-2 font-medium">{say(GOODS_UI.specGoods)}</th>
+            <th className="py-1 pr-2 font-medium">ТН ВЭД</th><th className="py-1 pr-2 text-right font-medium">{say(GOODS_UI.specQty)}</th>
+            <th className="py-1 pr-2 text-right font-medium">{say(GOODS_UI.specPackages)}</th><th className="py-1 pr-2 text-right font-medium">{say(GOODS_UI.specGross)}</th>
+            <th className="py-1 text-right font-medium">{say(GOODS_UI.specValue)}</th>
+          </tr></thead>
+          <tbody className="divide-y divide-line">
+            {spec.rows.map((r, i) => (
+              <tr key={i}>
+                <td className="py-1 pr-2 ltr font-mono">{r.invoice}</td><td className="py-1 pr-2"><bdi>{r.desc}</bdi></td>
+                <td className="py-1 pr-2 ltr font-mono">{r.hs}</td><td className="py-1 pr-2 text-right tabular-nums">{`${r.qty} ${unitIn(r.unit, lang)}`}</td>
+                <td className="py-1 pr-2 text-right tabular-nums">{r.packages}</td><td className="py-1 pr-2 text-right tabular-nums">{r.grossKg}</td>
+                <td className="py-1 text-right tabular-nums">{fmtMoney(r.value, r.currency, lang)}</td>
+              </tr>
+            ))}
+            <tr className="font-medium">
+              <td className="py-1 pr-2" colSpan={4}>{say(GOODS_UI.specTotal)}</td>
+              <td className="py-1 pr-2 text-right tabular-nums">{spec.packages}</td><td className="py-1 pr-2 text-right tabular-nums">{spec.grossKg}</td>
+              <td className="py-1 text-right tabular-nums">{spec.values.map((v) => fmtMoney(v.value, v.currency, lang)).join(" · ")}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <a href={href} download={`${s.id}-сводная-спецификация.csv`} className={cx(btn.secondary, "mt-2 inline-flex px-2.5 py-1 text-[12.5px]")}>{say(GOODS_UI.saveTable)}</a>
+    </details>
   );
 }

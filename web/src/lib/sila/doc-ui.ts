@@ -6,6 +6,11 @@ import type { Bi } from "../i18n";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export const CHECKLIST_UI = {
+  handover: b("The goods change truck on the way (перецепка)", "Перецепка в пути: груз передается другому тягачу"),
+  partsOf: b("One item in parts, under its code", "Одно изделие в разобранном виде, по его коду"),
+  partsNo: b("No: each part under its own code", "Нет: каждая часть по своему коду"),
+  partsOne: b("Yes, in this consignment", "Да, в этой партии"),
+  partsSeveral: b("Yes, in several consignments, on customs' classification decision", "Да, разными партиями, по решению таможни о классификации"),
   aNewSupplier: b("A new supplier", "Новый поставщик"),
   addAnInvoice: b("Add an invoice", "Добавить инвойс"),
   addItToTheList: b("Add it to the list", "Добавить в список"),

@@ -171,7 +171,19 @@ export function docFields(type: DocType): Row[] {
   // (the road carrier's papers: the plates the vehicle documents and the approval name, which the consignment note's are
   // checked against, and the approval's term: QA RL-06)
   if (type === "VEHDOC" || type === "TIRAPPR") add(text("plate", ui(ENTRY_UI.truckPlate), { read: undefined, ltr: true, start: () => "" }), text("trailer", ui(ENTRY_UI.trailerPlate), { read: undefined, ltr: true, start: () => "" }),
-    ...(type === "TIRAPPR" ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []));
+    ...(type === "TIRAPPR" ? [day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" })] : []),
+    // (the driver, and on what right the carrier holds the vehicle: the transit declaration names the vehicle and its
+    // carrier, and a lease or power of attorney goes with the registration certificates; Анжелика's points, 14 December)
+    ...(type === "VEHDOC" ? [text("driver", ui(ENTRY_UI.driverAsNamed), { read: undefined, wide: true, start: () => "" }),
+      { key: "held", widget: "choice", label: ui(ENTRY_UI.vehicleHeld), unpicked: ENTRY_UI.notStated, put: (v: string) => ({ held: (v || undefined) as Entered["held"] }),
+        options: () => [{ value: "own", label: ENTRY_UI.heldOwn }, { value: "lease", label: ENTRY_UI.heldLease }, { value: "poa", label: ENTRY_UI.heldPoa }] } as Row] : []));
+  // (a contract of carriage, or a subcontract: who orders it and who carries, the links of the chain of carriers)
+  if (type === "CARRCONTRACT") add(text("orderedBy", ui(ENTRY_UI.carriageOrderedBy), { read: undefined, wide: true, start: () => "" }), text("carriedBy", ui(ENTRY_UI.carriageCarriedBy), { read: undefined, wide: true, start: () => "" }));
+  if (type === "POA") add(text("grantee", ui(ENTRY_UI.givenTo), { read: undefined, wide: true, start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }));
+  // (goods in parts under the complete item's code: the decision's code and term, and the decision the specification and
+  // the notification go under; ТК ЕАЭС ст. 117, 289-ФЗ ст. 103)
+  if (type === "CLASSDEC") add(text("itemCode", ui(ENTRY_UI.completeItemCode), { read: undefined, ltr: true, start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }));
+  if (type === "PLANNOTICE" || type === "BOM") add(text("decisionNo", ui(ENTRY_UI.decisionItGoesUnder), { read: undefined, ltr: true, start: () => "" }));
   if (type === "EXPORTDECL") add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")));
   // the marks printed on the packages: the declaration's "marks and numbers"
   if (PACKING.includes(type) && type !== "WEIGHT") add(text("marks", ui(ENTRY_UI.shippingMarksAsPrintedOn), { ltr: true, wide: true, placeholder: "GORIZONT / ST. PETERSBURG / 1-900", start: () => "" }));

@@ -112,32 +112,32 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
    - *The customs specialist's review of the road transit documents (14 December 2026): four cards, built with the
      transit work above.* Done at once: the transit declaration's note names any state outside the Union, Georgia only
      as an example (catalog M-TRANSIT-UNION; ТК ЕАЭС гл. 43, ст. 302–304).
-     - **TR-01, the carrier's documents for a road transit.** Sila already asks for the CMR, the invoice, the packing
-       list, the contract, the permits and certificates, the TIR approval certificate under a TIR carnet, and any other
-       named document from any company («Запросить документ»). Add the carrier's rows, each asked only where it applies:
-       the vehicle's registration certificate (СТС); the approval certificate for carriage under customs seals, a permit
-       for an oversized vehicle, or the container's details; the vehicle's lease where the owner isn't the carrier; the
-       carriage contract; the forwarding contract (the forwarder's); contracts with subcontracted carriers. The driver's
-       passport details are personal data (152-ФЗ): taken from the carrier and shown only to whoever files.
-     - **TR-02, successive carriers and the chain of intermediaries.** A model change: one file holds several road
-       carriers in their order (CMR ст. 34), names the party that contracted with the customer and answers for
-       organising the carriage, and the intermediaries between them (a logistics company subcontracting to a sole
-       trader). At a handover (перецепка: the trailer brought to the vessel, carried on by another tractor) the file asks
-       for the power of attorney of whoever hands over or receives the vehicle or cargo and the contract organising the
-       international road carriage between the foreign party and the onward carrier (both always), the driver's details
-       and the СТС of the onward tractor, its lease where it isn't the carrier's own, and the subcontracts.
-     - **TR-03, equipment in parts or disassembled.** One machine in one or several consignments: one invoice and one
-       packing list for the whole, and a specification per vehicle naming each part carried (Russian description, code,
-       quantity, packages, gross weight, value, currency). Under one code for the whole machine the file asks for the
-       classification decision for goods in disassembled or incomplete form, or a preliminary classification decision
-       (ТК ЕАЭС ст. 21, ст. 23–24; Russia's form and procedure to be read into the library from its official text before
-       a rule cites it); without one each part is declared under its own code. The consignments of one machine are
-       linked, and the parts carried are checked against the decision. The specification is asked in every case, a
-       single consignment too.
-     - **TR-04, several invoices in one carriage.** Sila draws up the summary specification itself from the invoice
-       lines the senders confirmed, with no one asked for it: each line's invoice number and date, Russian description,
-       code, quantity, packages, gross weight, value and currency. Its electronic form follows the acts on the list above
-       (Приказ Минфина России № 144н, Решения Коллегии ЕЭК № 73 и № 74), read first.
+     - **TR-01, the carrier's documents for a road transit (done, 14 December).** A file cleared at an inland post
+       (Львовский, Минеральные Воды: goods under customs transit from the border) asks for the vehicle's registration
+       documents (СТС) with the driver's name and how the vehicle is held (own, leased, under a power of attorney); at a
+       border post they stay optional. The TIR approval row names the approval certificate for carriage under customs
+       seals (ТК ЕАЭС ст. 143 п.1 пп.4, ст. 341, 364) and an oversized vehicle's permit. The contract of carriage and the
+       forwarding contract are optional rows on any road file (ГК РФ ст. 785, 801; КДПГ ст. 4). The driver's passport is
+       not taken: only the name, as the transit declaration needs it. Open: the vehicle's lease as its own row (today
+       the answer "leased" only), and the oversized-vehicle permit cited from its own act.
+     - **TR-02, successive carriers and the chain of intermediaries (done, 14 December).** «Перецепка в пути» on a road file (the checklist's carriage question) asks for the contracts of carriage along the chain,
+       the power of attorney to hand over and receive the goods, and the onward vehicle's documents (ТК ЕАЭС ст. 150 п.1
+       пп.3; КДПГ ст. 34–35). Each contract names who ordered the carriage and who carries it; the check «Цепочка
+       перевозчиков непрерывна» joins them from the customer to the carrier that delivers, each carrier the next contract's
+       customer, and names the gap when one is missing (`road.ts` carrierChain/chainCheck).
+     - **TR-03, equipment in parts or disassembled (done, 14 December).** The checklist asks whether the goods are one
+       machine in parts in one consignment or in several. Either way the file asks for the specification of the
+       components (the exporter's); in several consignments also the classification decision for goods in disassembled
+       form (the item's code and term) and the notification of planned supplies (289-ФЗ ст. 16, 103, 392; ОПИ 2а). The
+       check «Компоненты ввозятся по решению о классификации» warns when the code is not on the list of ст. 392 ч.3, and fails when the lines'
+       codes differ from the decision's, the decision ends before arrival, or the specification or the notification
+       names another decision (`road.ts` partsCheck). Open: linking the consignments of one machine across files, and
+       the preliminary classification decision as an alternative.
+     - **TR-04, several invoices in one carriage (done, 14 December).** With two or more invoices the goods card shows
+       the summary specification drawn from the confirmed invoice lines (invoice number and date, description, code,
+       quantity, packages, gross weight, value, currency, totals per currency) and saves it as a table (CSV)
+       (`summary-spec.ts`). Open: its electronic form under Решения Коллегии ЕЭК № 73 and № 74 and Приказ Минфина № 144н,
+       once those acts are read into the library (№ 73's page was not found on docs.eaeunion.org).
    - *CF-06, the electronic bill of lading:* eBLs issued in Sila are on, as Sila's own record of the bill between the
      file's parties (`EBL=on`, the owner, 7 December 2026); it is not a Russian electronic bill and the file never says
      so. Its standing under Russian law (КТМ ст. 117, ГИС ЭПД, the tax service's format), the ledger and other platforms'

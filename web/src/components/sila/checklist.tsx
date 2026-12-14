@@ -7,7 +7,7 @@ import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, reminde
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef } from "@/lib/sila/conformity-words";
 import type { Me } from "@/lib/sila/me";
-import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
+import { addInvoice, reuseContract, takeTripDoc, answerBrokerAsk, askDocument, askOptional, chooseSender, correctDetails, dropInvoice, passOn, recordExemption, notListed, isListed, listedAgain, setDevice, setProformaServes, setPurpose, setParts, setCarriage, resolveReview, shareAsk, withdrawAsk } from "@/lib/sila/store";
 import { LIBRARY } from "@/lib/sila/library";
 import { PURPOSE_NAME } from "@/lib/sila/conformity-words";
 import { PURPOSES } from "@/lib/sila/types";
@@ -15,8 +15,8 @@ import { creditNote } from "@/lib/sila/doc-words";
 import { countriesBy, originGroup, PAPER_TYPES } from "@/lib/sila/catalog";
 import { otherSuppliersWords } from "@/lib/sila/goods-words";
 import { HOME } from "@/lib/sila/home";
-import { askedOnly, earlierContract, suppliersOf, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
-import { askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canSetPurpose, canSetDevice, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
+import { askedOnly, earlierContract, isDeclared, suppliersOf, unnamedIssuer, withinUnion } from "@/lib/sila/engine";
+import { askableOf, askRefusal, canReuseContract, tripDocFor, bankCredit, canAddInvoice, canAddSupplier, canAmend, canAnswerBrokerAsk, canAskDocument, canAskImporter, canAskSellerFor, canChooseSender, canDropInvoice, canPassOn, canRecordExemption, canAnswerListed, canSetPurpose, canSetParts, canSetCarriage, canSetDevice, canSetProformaServes, canReturn, canWithdrawAsk, senderChoosable, shareTargets } from "@/lib/sila/policy";
 import { hasAgent } from "@/lib/sila/catalog";
 import type { NewParty } from "@/lib/sila/actions";
 import { AgentPicker, partyOk } from "./sailing";
@@ -108,6 +108,7 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
       </div>
 
       <DeviceQuestion s={s} me={me} readOnly={readOnly} />
+      <CarriageQuestion s={s} me={me} readOnly={readOnly} />
       <ListQuestion s={s} me={me} readOnly={readOnly} />
 
       {toConfirm.length > 0 && (
@@ -635,6 +636,34 @@ function DeviceQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: b
           {!readOnly && <button onClick={() => setDevice(me.actor, s.id, x.hs, !x.device)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(x.device ? CHECKLIST_UI.notDevice : CHECKLIST_UI.isDevice)}</button>}
         </div>
       ))}
+    </div>
+  );
+}
+
+/**
+ * What only the parties know of the carriage and the goods, said while the declaration is still to come: by road, a change
+ * of truck on the way (перецепка: the chain of carriers, the power of attorney and the onward vehicle's papers follow;
+ * actions.ts setCarriage), and goods that are one item in parts under the complete item's code (actions.ts setParts).
+ */
+function CarriageQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boolean }) {
+  const say = useSay();
+  if (readOnly || isDeclared(s)) return null;
+  const truck = s.mode === "land" && !s.multimodal && canSetCarriage(me.st, s, me.actor);
+  const parts = canSetParts(me.st, s, me.actor);
+  if (!truck && !parts) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-5 py-2.5 text-[12.5px]">
+      {truck && <label className="inline-flex items-center gap-2">
+        <input type="checkbox" checked={!!s.handover} onChange={(e) => setCarriage(me.actor, s.id, { handover: e.target.checked })} />
+        {say(CHECKLIST_UI.handover)}
+      </label>}
+      {parts && <label className="inline-flex items-center gap-2">{say(CHECKLIST_UI.partsOf)}
+        <Select value={s.parts ?? ""} onChange={(e) => setParts(me.actor, s.id, e.target.value as never)} className={cx(field, "py-1")}>
+          <option value="">{say(CHECKLIST_UI.partsNo)}</option>
+          <option value="one">{say(CHECKLIST_UI.partsOne)}</option>
+          <option value="several">{say(CHECKLIST_UI.partsSeveral)}</option>
+        </Select>
+      </label>}
     </div>
   );
 }

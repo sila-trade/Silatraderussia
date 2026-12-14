@@ -1135,6 +1135,8 @@ export const canAnswerListed = (st: St, s: Shipment, a: Actor) => !!person(st, a
 /** saying what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6): the
  * declarant's word, the importer's or its customs representative's, while the declaration isn't approved */
 export const canSetPurpose = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
+/** saying the goods are one item in parts under the complete item's code (ТК ЕАЭС ст. 117): the same declarant's word */
+export const canSetParts = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 /** saying whether the goods under a code are medical devices (the registration certificate follows): the same declarant's word */
 export const canSetDevice = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 export const canRecordExemption = (st: St & Pick<State, "rules" | "posts">, s: Shipment, a: Actor, it: ChecklistItem) =>

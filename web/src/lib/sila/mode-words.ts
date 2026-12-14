@@ -154,3 +154,14 @@ export const SEA_LEG_BILL = {
   note: b("The line's bill of lading for the sea leg to the EAEU port, beside the SMGS consignment note the goods travel on from the port, in customs transit, to the station of destination", "Коносамент линии на морское плечо до порта ЕАЭС рядом с накладной СМГС, по которой товары идут от порта под таможенным транзитом до станции назначения"),
   optional: b("If the goods come to the EAEU port by sea first, on a bill of lading of their own and not one multimodal bill from origin: the sea bill, with the vessel the goods entered the Union on", "Если товары сначала прибывают морем в порт ЕАЭС по отдельному коносаменту, а не по одному мультимодальному коносаменту от места отправления: морской коносамент с судном, на котором товары ввезены в Союз"),
 };
+
+/** Who lets the goods out once customs released them, by how they came: the port on the delivery order (by sea only, the
+ * agent's), the airport's or the station's temporary storage, the truck out of the customs control zone (live run of 14
+ * December: a road file read the port's delivery order). */
+const GATE: Record<Mode, Bi> = {
+  sea: b("The port lets the goods out on customs' release and the delivery order", "Порт выдает товары после их выпуска таможней, по распоряжению о выдаче"),
+  air: b("The airport's temporary storage warehouse hands the goods out on customs' release", "Склад временного хранения аэропорта выдает товары после их выпуска таможней"),
+  land: b("The truck leaves the customs control zone on customs' release", "Транспортное средство покидает зону таможенного контроля после выпуска товаров таможней"),
+  rail: b("The station's temporary storage warehouse hands the goods out on customs' release", "Склад временного хранения станции выдает товары после их выпуска таможней"),
+};
+export const gateWords = (m: Mode): Bi => GATE[m];

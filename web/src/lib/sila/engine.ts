@@ -28,6 +28,7 @@ import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
 import { arrivesOn, declarationOwed, ratesDay, validOn } from "./declared";
 import { sameCompany } from "./parties";
+import { chainCheck, partsCheck } from "./road";
 import { LIBRARY } from "./library";
 import { offChecklist } from "./rows";
 
@@ -197,7 +198,7 @@ function tariffMatch(r: Rule, kw: TnvedLine[], s: Pick<Shipment, "mode" | "origi
  * Whether a rule applies to a file. `kw` is the file's goods lines in the ТН ВЭД, when every one of them is a
  * line of it: then the agencies the tariff names decide the approvals, not the type of goods the importer chose.
  */
-export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category" | "purpose"> & { post?: string; incoterm?: string; termsCode?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
+export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "category" | "purpose"> & { post?: string; incoterm?: string; termsCode?: string; payment?: Payment; collection?: Collection; bulk?: true; multimodal?: true; invoiceUncertified?: true; handover?: true; parts?: Shipment["parts"]; lines?: Pick<Line, "origin">[] }, kw?: TnvedLine[]) {
   if (!r.active) return false;
   if (r.when.union !== undefined && r.when.union !== withinUnion(s)) return false;
   if (r.when.toRelease && !toRelease(s)) return false;
@@ -205,6 +206,8 @@ export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "cate
   if (r.when.invoiceUncertified && !s.invoiceUncertified) return false;
   if (r.when.bulk !== undefined && r.when.bulk !== !!s.bulk) return false;
   if (r.when.multimodal !== undefined && r.when.multimodal !== !!s.multimodal) return false;
+  if (r.when.handover !== undefined && r.when.handover !== !!s.handover) return false;
+  if (r.when.parts && !(s.parts && r.when.parts.includes(s.parts))) return false;
   if (r.when.posts && !(s.post && r.when.posts.includes(s.post))) return false;
   if (r.when.payments && !(s.payment && r.when.payments.includes(s.payment))) return false;
   if (r.when.collections && !(s.payment === "cad" && r.when.collections.includes(s.collection ?? "dp"))) return false;
@@ -421,8 +424,9 @@ export function buildChecklist(s: Shipment, rules: Rule[] = RULES): ChecklistIte
 /** The item already asks the document `r` asks: the same type, but a certificate of origin on a form of its own (CT-3, form A:
  *  one per regime the file claims, CA-01) is another document from a certificate on another form, and the importer's CITES
  *  import permit another from the exporter's CITES permit. */
+// (a CITES permit per rule, and a vehicle's papers per vehicle: the onward truck's after a change of truck are its own row)
 const holds = (i: Pick<ChecklistItem, "type" | "label" | "rule">, r: Pick<Rule, "id" | "type" | "label">) =>
-  i.type === r.type && (r.type === "OTHER" ? i.label.en === r.label?.en : r.type === "CITES" ? i.rule === r.id : r.type !== "COO" || !r.label || i.label.en === r.label.en || i.label.en === DOC.COO.name.en);
+  i.type === r.type && (r.type === "OTHER" ? i.label.en === r.label?.en : r.type === "CITES" || r.type === "VEHDOC" ? i.rule === r.id : r.type !== "COO" || !r.label || i.label.en === r.label.en || i.label.en === DOC.COO.name.en);
 /** A second certificate on the file takes its rule's id in its key, so the two stay apart. */
 const keyed = (items: Pick<ChecklistItem, "key">[], it: ChecklistItem): ChecklistItem => (items.some((i) => i.key === it.key) && it.rule ? { ...it, key: `${it.key}-${it.rule}` } : it);
 
@@ -2398,6 +2402,8 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   }
   // 8b. the invoice is on the deal's delivery terms (rule and named place)
   checks.push(termsOfAll(s, partDocs(st, s, "INV")));
+  // a change of truck on the way: the chain of carriers; one item in parts: its classification decision (road.ts)
+  for (const c of [chainCheck(st, s), partsCheck(st, s)]) if (c) checks.push(c);
   // 8c. the invoice against the seller's proforma: the same goods at the same unit prices, in the same currency. A
   //     difference is a flag for the importer, its seller and its broker, never a hold: prices change by agreement, and
   //     the importer confirms one it agreed (the owner, 7 November: W5, an invoice at USD 0.58 a cup for the

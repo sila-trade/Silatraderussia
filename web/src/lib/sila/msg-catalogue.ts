@@ -292,6 +292,39 @@ export const MESSAGES = {
   "check.issuers.addedBy": {
     en: "{by} for {of}", ru: "{by} — за отправителя {of}", p: { by: "org", of: "org" },
   },
+  "check.carriers.whole": {
+    en: "From whoever ordered the carriage to the carrier that delivers: {path}", ru: "От заказчика перевозки до перевозчика, который доставляет груз: {path}", p: { path: "code" },
+    note: "A road carriage with a change of truck: the contracts of carriage joined into one chain, each party by name (road.ts chainCheck; CMR, Arts. 34, 35).",
+  },
+  "check.carriers.gap": {
+    en: "The contracts don't join into one chain, each carrier the next contract's customer: {pairs}. Add the missing contract, or correct the names as the contracts give them",
+    ru: "Договоры не складываются в одну цепочку, где перевозчик по каждому договору — заказчик по следующему: {pairs}. Добавьте недостающий договор или исправьте наименования так, как они указаны в договорах",
+    p: { pairs: "code" },
+  },
+  "check.parts.notListed": {
+    en: "Customs gives this decision, until the Commission's list, for groups 84–86 and 88–90 and headings 7308, 7309, 8701, 8702, 8704 10, 8705, 8709, 9301 and 9406 (Federal Law 289-FZ, Art. 392): {code} isn't among them",
+    ru: "До утверждения Комиссией перечня таможня принимает такое решение для групп 84–86 и 88–90 и позиций 7308, 7309, 8701, 8702, 8704 10, 8705, 8709, 9301 и 9406 (289-ФЗ, ст. 392 ч. 3): {code} к ним не относится",
+    p: { code: "code" },
+  },
+  "check.parts.offCode": {
+    en: "The decision classifies the item under {code}; the goods lines are under {lines}. Every component is declared under the item's code",
+    ru: "Решением изделие классифицировано по коду {code}; товарные строки — по {lines, plural, one {коду} few {кодам} many {кодам} other {кодам}} {lines}. Каждый компонент декларируется по коду изделия",
+    p: { code: "code", lines: "list" },
+  },
+  "check.parts.term": {
+    en: "The decision's term ends on {until}, before the goods arrive on {eta}: components brought in after it are declared under their own codes",
+    ru: "Срок действия решения истекает {until}, до прибытия товаров {eta}: компоненты, ввезенные после него, декларируются по своим кодам",
+    p: { until: "date", eta: "date" },
+  },
+  "check.parts.otherDecision": {
+    en: "The {doc} names decision {named}; the decision on the file is {ours}", ru: "{doc}: указано решение {named}; в досье — решение {ours}",
+    p: { doc: "doc", named: "code", ours: "code" },
+  },
+  "check.parts.pass": {
+    en: "Decision {no}: the components under {code, select, none {the item's code} other {{code}}}{until, select, none {} other {, until {until}}}",
+    ru: "Решение {no}: компоненты по коду {code, select, none {изделия} other {{code}}}{until, select, none {} other {, до {until}}}",
+    p: { no: "code", code: "code", until: "date" },
+  },
   "check.validity.pass": {
     en: "{certs}", ru: "{certs}", p: { certs: "list" },
     note: "Each certificate by its name and number (check.validity.one), each a clause: never a count, as the check is the file's and a viewer's list names only the certificates released to it (M54). Any list said on its own uses it too: a check's findings, the documents a reminder names (actions.ts remindDue).",
@@ -1621,6 +1654,9 @@ export const MESSAGES = {
   "history.setProformaServes.1": { en: "Stated that the supplier's {proforma} serves as the invoice: one document answers both rows", ru: "Указано, что документ «{proforma}» поставщика служит инвойсом: один документ закрывает обе строки", p: { proforma: "docType" } },
   "history.setProformaServes.2": { en: "Withdrew the statement that the {proforma} serves as the invoice: the proforma and the invoice are asked separately again", ru: "Отозвано указание, что документ «{proforma}» служит инвойсом: проформа и инвойс запрашиваются отдельно", p: { proforma: "docType" } },
   "history.setPurpose.1": { en: "Stated that the goods are imported for {purpose}: the conformity document isn't asked (Decision No. 130, point 6), the declarant's notification is", ru: "Указана цель ввоза: {purpose}. Документ о соответствии не запрашивается (Решение Совета ЕЭК № 130, п. 6), запрашивается уведомление декларанта", p: { purpose: "text" } },
+  "history.setParts.one": { en: "Stated that the goods are one item in parts, in this consignment, declared under the complete item's code", ru: "Указано, что товары — одно изделие в разобранном виде в этой партии, декларируемое по коду изделия в сборе" },
+  "history.setParts.several": { en: "Stated that the goods are components of one item coming in several consignments, under customs' classification decision", ru: "Указано, что товары — компоненты одного изделия, ввозимые разными партиями по решению таможни о классификации" },
+  "history.setParts.off": { en: "Withdrew that the goods are one item in parts: each part is declared under its own code", ru: "Снято указание, что товары — одно изделие в разобранном виде: каждая часть декларируется по своему коду" },
   "history.setPurpose.2": { en: "Withdrew the purpose of import: an ordinary import, the conformity document is asked again", ru: "Цель ввоза снята: обычный ввоз, документ о соответствии запрашивается снова" },
   "history.recordExemption.1": { en: "{body} exempted these goods from {label} (reference {no}, {day}): it is no longer asked", ru: "{body}: товары освобождены от требования «{label}» (номер {no}, {day}); оно больше не запрашивается", p: { body: "text", label: "text", no: "code", day: "date" }, moved: true },
   "audit.recordExemption.1": { en: "Recorded {body} exemption from {label} on {id} ({no})", ru: "Отмечено освобождение от требования «{label}» ({body}) по досье {id} ({no})", p: { body: "text", label: "text", id: "code", no: "code" }, moved: true },

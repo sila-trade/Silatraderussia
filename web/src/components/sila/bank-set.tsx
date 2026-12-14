@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { ArrowLeft, CircleCheck, CircleX, FileDown, FileStack, Minus, Plus } from "lucide-react";
 import { fmtDate, fmtMoney, short as shortHash } from "@/lib/format";
-import { type Bi, type Lang } from "@/lib/i18n";
+import { listBi, type Bi, type Lang } from "@/lib/i18n";
 import { bankSetDefault, creditCurrency, creditOf, setFooter, setGoods, setTransport } from "@/lib/sila/bank";
 import { CARRIAGE_TYPES, DOC, docAs, statedTermsWords } from "@/lib/sila/catalog";
 import { collectingOf, docOf } from "@/lib/sila/engine";
@@ -215,7 +215,7 @@ export function BankSetPrint({ s, me, set, token, back }: { s: Shipment; me: Me;
     ...(k?.latestShipment ? [[say(BANK_SET_UI.latestShipment), fmtDate(k.latestShipment, lang)] as [string, React.ReactNode]] : []),
     ...(k?.expiry ? [[say(BANK_SET_UI.expiry), fmtDate(k.expiry, lang)] as [string, React.ReactNode]] : []),
     [say(BANK_SET_UI.goods), L(setGoods(s))],
-    [say(BANK_SET_UI.madeBy), <>{[personName(st, set.by), maker?.short].filter((x): x is Bi => !!x).map((x) => L(x)).join(", ") || "—"}<span className="text-muted"> · {fmtDate(set.at, lang, true)}</span></>],
+    [say(BANK_SET_UI.madeBy), <>{L(listBi([personName(st, set.by), maker?.short].filter((x): x is Bi => !!x), { and: false })) || "—"}<span className="text-muted"> · {fmtDate(set.at, lang, true)}</span></>],
   ];
   const draw = (b: PageBlock) => {
     switch (b.id) {

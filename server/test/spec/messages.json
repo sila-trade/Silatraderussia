@@ -358,6 +358,24 @@
    ]
   },
   {
+   "en": "{name} asks for the contract of carriage · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
+   "en": "{name} asks for the freight forwarding contract · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "{name} asks for the sea bill of lading (sea leg) · {file}",
    "ru": "{name} запрашивает документ «морской коносамент (морское плечо)» · {file}",
    "to": [
@@ -2138,6 +2156,15 @@
    ]
   },
   {
+   "en": "{name} sent you the contract of carriage · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
    "en": "{name} sent you the corrected {name} contract · {file}",
    "to": [
     "broker"
@@ -2612,6 +2639,15 @@
   },
   {
    "en": "{name} sent you the electronic bill of lading (eBL) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the freight forwarding contract · {file}",
    "to": [
     "broker"
    ],
@@ -4136,6 +4172,15 @@
    ]
   },
   {
+   "en": "Contract of carriage submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
+   ]
+  },
+  {
    "en": "Credit request withdrawn · {file}",
    "to": [
     "bank"
@@ -4495,6 +4540,15 @@
    ],
    "mail": [
     "update"
+   ]
+  },
+  {
+   "en": "Freight forwarding contract submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
    ]
   },
   {
