@@ -1,0 +1,186 @@
+{
+ "made": {
+  "S-23": {
+   "person": "p-tea46cdctfba667f",
+   "email": "sr.checking@example.com",
+   "add": 200,
+   "accept": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "signIn": "/api/auth/oidc/start?hint=sr.checking%40example.com&return=%2Fworkspaces%2F"
+    }
+   }
+  },
+  "S-24": {
+   "person": "p-30mr1xespdtn3ryr",
+   "email": "sr.leftsig@example.com",
+   "add": 200,
+   "accept": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "signIn": "/api/auth/oidc/start?hint=sr.leftsig%40example.com&return=%2Fworkspaces%2F"
+    }
+   }
+  },
+  "S-46": {
+   "person": "p-hamr3e61fx5e232w",
+   "email": "sr.pending@example.com",
+   "add": 200
+  },
+  "S-45": {
+   "person": "p-jngnw8mvtrbjybt8",
+   "add": 200,
+   "accept": {
+    "status": 200,
+    "body": {
+     "ok": true,
+     "signIn": "/api/auth/oidc/start?hint=sr.leaver%40example.com&return=%2Fworkspaces%2F"
+    }
+   }
+  },
+  "road-to-inland": {
+   "status": 200,
+   "body": {
+    "result": null,
+    "changed": true,
+    "replay": false,
+    "refresh": {
+     "all": true
+    }
+   }
+  },
+  "S-16": {
+   "file": "SF-26-0405",
+   "status": 200
+  },
+  "S-39": {
+   "status": 200
+  },
+  "S-24-left": {
+   "status": 200
+  },
+  "S-45-left": {
+   "status": 200
+  },
+  "S-28": {
+   "person": "p-6ka4jjdcdfrsnyxm",
+   "add": 200,
+   "accept": {
+    "status": 200
+   }
+  },
+  "S-27": {
+   "person": "p-anj7s0v8wyhh3dme",
+   "add": 200,
+   "accept": {
+    "status": 200
+   }
+  },
+  "S-30": {
+   "person": "p-9gmh52jwhrpav23y",
+   "add": 200,
+   "accept": {
+    "status": 200
+   }
+  },
+  "S-29": {
+   "person": "p-00kvr6sb1rvbssqr",
+   "add": 200,
+   "accept": {
+    "status": 200
+   }
+  },
+  "S-09": {
+   "file": "SF-26-0409",
+   "status": 200
+  },
+  "S-10": {
+   "file": "SF-26-0421",
+   "status": 200
+  },
+  "S-11": {
+   "file": "SF-26-0389",
+   "status": 200
+  },
+  "S-41": {
+   "status": 200
+  }
+ },
+ "failed": {
+  "S-17": {
+   "file": "SF-26-0361",
+   "status": 409,
+   "body": {
+    "error": "refused",
+    "message": "Only the importer names its bank, on a file paid through the banks",
+    "reason": {
+     "en": "Only the importer names its bank, on a file paid through the banks",
+     "ru": "Свой банк указывает только импортер — в досье с расчетами через банки"
+    },
+    "refused": "not_importer"
+   }
+  }
+ },
+ "S-23": {
+  "person": "p-tea46cdctfba667f",
+  "email": "sr.checking@example.com"
+ },
+ "S-24": {
+  "person": "p-30mr1xespdtn3ryr",
+  "email": "sr.leftsig@example.com"
+ },
+ "S-46": {
+  "person": "p-hamr3e61fx5e232w",
+  "email": "sr.pending@example.com",
+  "url": "http://localhost:8108/accept/?token=GmTUtQTdRs2wKa3YfLs9l4ksV-d6AU_0zTU-eEpseZc"
+ },
+ "S-45": {
+  "person": "p-jngnw8mvtrbjybt8",
+  "email": "sr.leaver@example.com"
+ },
+ "S-27": {
+  "person": "p-anj7s0v8wyhh3dme",
+  "email": "sr.lvovsky.officer2@example.com"
+ },
+ "S-28": {
+  "person": "p-6ka4jjdcdfrsnyxm",
+  "email": "sr.lvovsky.head@example.com"
+ },
+ "S-29": {
+  "person": "p-00kvr6sb1rvbssqr",
+  "email": "sr.lars.officer2@example.com"
+ },
+ "S-30": {
+  "person": "p-9gmh52jwhrpav23y",
+  "email": "sr.lars.head@example.com"
+ },
+ "izmir": true,
+ "siam": true,
+ "S-09": {
+  "file": "SF-26-0409",
+  "email": "sr.airline@example.com",
+  "url": "http://localhost:8108/request/?t=73RyUOUmp27gIUeySEbFFg&lang=en"
+ },
+ "S-10": {
+  "file": "SF-26-0421",
+  "email": "sr.railway@example.com",
+  "url": "http://localhost:8108/request/?t=T9cahElO-PIsIBiSsCuChA&lang=en"
+ },
+ "S-11": {
+  "file": "SF-26-0389",
+  "email": "sr.road@example.com",
+  "url": "http://localhost:8108/request/?t=fo0O_Tj8Nh3T8dkMSYjyWQ&lang=en"
+ },
+ "S-41": {
+  "file": "SF-26-0405",
+  "email": "sr.line@example.com",
+  "url": "http://localhost:8108/request/?t=QWFdXtlqFc7OQo_7jAxBOg&lang=en"
+ },
+ "S-39": {
+  "file": "SF-26-0412",
+  "email": "sr.chamber@example.com",
+  "url": "http://localhost:8108/request/?t=Ek_VopdzFTszqf2zOgnWVw&lang=en"
+ }
+}
