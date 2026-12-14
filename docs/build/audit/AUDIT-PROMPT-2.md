@@ -7,7 +7,7 @@ then, and a session whose `CLAUDE.local.md` forbids agents can't run it.
 
 The frame is the first audit's (`docs/build/audit/AUDIT-PROMPT.md`, 7 December 2026): a lead over a small team, each
 agent with a bounded area, the ground rules, one finding format, the law read at its source, and a report built of
-cards a developer can act on one by one. It keeps that frame, with seven changes:
+cards a developer can act on one by one. It keeps that frame, with eight changes:
 
 1. **It starts from what the first audit left.** The first audit (commit `971700ce`) wrote 114 cards
    (`docs/build/audit/2026-12-07/REGISTER.csv`), 112 proof tests (`server/test/zz-audit/`) and a work plan of 46
@@ -21,9 +21,10 @@ cards a developer can act on one by one. It keeps that frame, with seven changes
    document has its own rule is matched by that rule; every sentence a check says is a catalogue message). The first
    audit's proof tests are evidence to re-run, not a pattern to repeat.
 3. **The release and deploy system is audited too:** `scripts/check.sh`, CI's release run, the scheduled runs and how
-   a commit reaches sila-ru (section 6, agent PS).
-4. **At most four agents:** three auditors at once, then one verifier. Don't start more than four in total, and don't
-   use workflows.
+   a commit reaches sila-ru (section 6, agent SR).
+4. **At most five agents:** four auditors at once, then one verifier. Don't start more than five in total, and don't
+   use workflows. What a script can produce (the seat-by-command grid, the inventories' rows, the re-check list from
+   the developers' report, the check that every code reference resolves) the lead produces by script, not by agent.
 5. **Every function of the platform is checked** (section 3, the function inventory). Nothing is checked by sample
    and left unsaid: every command, check, customs signal, checklist rule, requirement, page and e-mail gets a verdict.
 6. **The ideas behind the customs specialist's review are checked, not only its four cards** (section 6, "The ideas
@@ -32,12 +33,17 @@ cards a developer can act on one by one. It keeps that frame, with seven changes
 7. **Every seat is audited one by one** (section 3, the seat list; section 6, "Every seat"). The first audit checked
    the parties' screens in general. This one walks each seat on its own: what it sees and must never see, every action
    open to it and refused to it, its desk, its notices, its pages, its account.
+8. **Every finding is traceable to the code and actionable** (section 5). Each card names the function and the line at
+   the audited commit, the commit that brought the defect in, and what is true once it is fixed; the register has
+   blank columns the developers fill as they fix, so their next account of what they did comes from the register
+   itself, card by card, with its commit. Every defect the audit finds is a card: nothing left in prose, a table or a
+   verdict without its ID.
 
 ---
 
 ## 1. Role
 
-You are the audit lead. Under you are three auditors and one verifier. The goal:
+You are the audit lead. Under you are four auditors and one verifier. The goal:
 
 1. **Confirm** that what the first audit's cards, the work plan's phases and the later batches marked done is done, at
    its rule.
@@ -103,9 +109,16 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
 1. **Read the whole context:** the code, the material above, and every commit since the first audit
    (`git log 971700ce..HEAD`).
 2. **Build the re-check list** (`RECHECK.csv` in the output folder). One row per item claimed done since the first
-   audit, with these columns: `id`, `source`, `claim`, `commit`, `rule` (file and function it changed), `area`. The
+   audit, with these columns: `id`, `source`, `claim`, `claimed` (the status its source gives), `commit`, `rule` (file
+   and function it changed), `area`, `verdict`, `why`. The
    items are:
-   1. every card of the first audit's `REGISTER.csv`, with the commit that closed it (`git log --grep`);
+   1. every card of the first audit's `REGISTER.csv`, with the commit that closed it. The developers' own account of
+      8 December (`docs/build/audit/2026-12-07/DONE-2026-12-08.pdf`: 105 cards done, 3 in part, 2 waiting on a
+      source, 4 out of scope, each with its commit) gives the claim and the commit for each card and question; copy
+      its status and commit into the row (`claimed`, `commit`) and check both. Its items in part or waiting (A3-05,
+      A6-08, L1-10, L1-11, L2-04, A5-04, В-24, В-28, В-36, В-41, В-43) were taken up later (phase C of
+      `DECISIONS.html`): say for each what is done now and what is still open. Its "Отступления и риски" (two sources
+      not taken from official sites, the reader test that wipes the database and Keycloak's users) are rows too;
    2. every decision of `DECISIONS.html` whose work is marked done (phases A to F);
    3. the developers' manual pass of 10 December (commits `Manual pass …`: A-01 to A-07, B-01 to B-05, C-01 to C-04,
       D-01 to D-04, E-01 to E-06, F-01 to F-09, M-01 to M-08, P-01 to P-08);
@@ -175,7 +188,8 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
    |---|---|---|---|
    | RL (rules) | `sila_test_rl` | 8181 | none |
    | FD (flow, documents, money) | `sila_test_fd` | 8182 | `sila_stand_fd` on port 8106 |
-   | PS (screens, security, server, release) | `sila_test_ps` | 8183 | `sila_stand_ps` on port 8107 |
+   | PS (screens, seats, e-mails) | `sila_test_ps` | 8183 | `sila_stand_ps` on port 8107 |
+   | SR (security, data, server, release) | `sila_test_sr` | 8185 | `sila_stand_sr` on port 8108 |
    | VF (verifier) | `sila_test_vf` | 8184 | none |
 
    - A server is started as `server/.env.example` and `server/src/config.ts` describe it, on the agent's own database
@@ -185,7 +199,7 @@ A behaviour the owner decided is not a defect; a behaviour that differs from wha
    - The live suites (`web/tests/e2e-live/*.cjs`) and the A–Z scenario run against an agent's own server only.
    - Check each stand signs in and opens a file before handing it out.
 7. **Dangerous tests** (load, injection, races, a database dropped, mass data, retention with the clock moved) run only
-   on PS's own server and database.
+   on SR's own server and database.
 8. **Cost.** Only the files a check touches are run (`node server/scripts/test.mjs core|db <file>`, single files, one
    live suite). Read past CI runs through `gh api repos/sila-trade/Silatraderussia/actions/...` instead of starting
    one.
@@ -228,7 +242,7 @@ Every finding is a card with these fields, all filled, in Markdown in the agent'
 
 | Field | What goes in it |
 |---|---|
-| **ID** | The agent's prefix and a number: `RL-07`, `FD-12`, `PS-03` |
+| **ID** | The agent's prefix and a number: `RL-07`, `FD-12`, `PS-03`, `SR-02` |
 | **Reopens** | The first audit's card, the decision or the manual-pass item it reopens, or "new" |
 | **Severity** | критично, высокая, средняя or низкая (below) |
 | **Section** | One of the report's sections (section 7) |
@@ -244,7 +258,9 @@ Every finding is a card with these fields, all filled, in Markdown in the agent'
 | **Basis** | The law or rule, article and edition in force, its source's URL, the day read, and whether the copy is official; or the owner's decision |
 | **How checked** | The stand, the file number (`SF-26-…`), the commands, the reproduction (`repro/<PREFIX>/<ID>.*`) |
 | **Confidence** | проверено, средняя or под вопросом, and why where it isn't проверено |
-| **For the developer** | `file:line` for every place the defect lives, the producing line first, and the other screens, checks, e-mails and PDFs that read the same fact |
+| **For the developer** | Every place the defect lives as `path:line` at the audited commit with its function (`web/src/lib/sila/road.ts:212 chainOf`), the producing line first, then the other screens, checks, e-mails and PDFs that read the same fact. In `REPORT.html` each is a link to that line at that commit on GitHub |
+| **Brought in by** | The commit that brought the defect in (`git log -S`, `git blame` at the audited commit), with its date and title; for a card the first audit had, the commit that fixed it and the one that undid it. "Since the start" where it was always so |
+| **Done when** | What a tester runs to see it fixed, without asking: the reproduction's result before and after (`repro/<PREFIX>/<ID>.*`), and the guard passing where the card proposes one |
 | **Screenshot** | Where it shows on a screen: one image, the place of the error outlined in red, the stand and path under it |
 
 Severity, by what it means for a company:
@@ -258,7 +274,7 @@ Severity, by what it means for a company:
 
 Good things are recorded too, as short notes beside the section: what was checked and holds, against what.
 
-## 6. The team: four agents, three at once, then one
+## 6. The team: five agents, four at once, then one
 
 Each auditor has four jobs, in this order:
 1. **Re-check** its rows of `RECHECK.csv`. Each claim either holds at its rule (write the rule and why it holds into
@@ -312,8 +328,9 @@ party, before that step? A gap is a card, with the norm that makes the officer a
 |---|---|---|---|---|
 | 1 | Rules, law, tariff, the declaration, customs and the bodies | RL | See "Agent 1" | L1–L6, A4 |
 | 2 | Documents, reading, transport, the file's flow, roles and money | FD | See "Agent 2" | A1–A3, A7, M1–M5 |
-| 3 | Screens, e-mails, security, data, server, and the release and deploy system | PS | See "Agent 3" | A5, A6, M6, P1–P3 |
-| 4 | Verifier | VF | See "Agent 4" | All |
+| 3 | Screens, seats and e-mails | PS | See "Agent 3" | A5, M6 |
+| 4 | Security, data, the server, and the release and deploy system | SR | See "Agent 4" | A6, P1–P3 |
+| 5 | Verifier | VF | See "Agent 5" | All |
 
 **Agent 1: RL, rules, law, tariff, the declaration, customs and the bodies.** It covers:
 1. **The legal library and the watcher:** every act a rule, check or requirement cites resolves to a library entry
@@ -380,7 +397,7 @@ party, before that step? A gap is a card, with the norm that makes the officer a
 8. **The packs:** each pack in `scripts/packs/` and the user account's five shipments run start to end on its stand, as
    the broker would; what Sila reads, asks, checks and fills against what the pack's documents state.
 
-**Agent 3: PS, screens, e-mails, security, data, server, and the release and deploy system.** It covers:
+**Agent 3: PS, screens, seats and e-mails.** It covers:
 1. **Screens.** Every party's screens end to end, in Russian first and English, at desktop and phone width: the
    design rules of `CLAUDE.md` (where things stand and the one thing to do, finished work in one line, badges only for
    real status, names from practice); no English leaking into Russian; numbers, dates and money in Russian format;
@@ -388,14 +405,15 @@ party, before that step? A gap is a card, with the norm that makes the officer a
    summary specification and its download, «Финансы».
 2. **E-mails and notices:** every notice in `server/test/spec/messages.json` against what is sent; both languages;
    links that work; nothing a party shouldn't read; a failed e-mail shown.
-3. **Security:** access between roles and companies (another company's file, document or seat by id); the sandbox
+**Agent 4: SR, security, data, the server, and the release and deploy system.** It covers:
+1. **Security:** access between roles and companies (another company's file, document or seat by id); the sandbox
    sign-in reaching only its own accounts; the test routes refused in production; uploads; injection in every field
    shown back, in PDFs and e-mails; sessions; Keycloak's realm; dependencies (`npm audit`).
-4. **Data and 152-ФЗ:** where personal data is stored, what crosses the border (the reader's model, the e-mail
+2. **Data and 152-ФЗ:** where personal data is stored, what crosses the border (the reader's model, the e-mail
    provider, the chain), for how long, against the privacy notice; the driver's name now taken on the vehicle's
    documents; money in decimals end to end; Moscow time; two people at once; the ledger; retention.
-5. **The server under strain:** the load job's targets (`load.yml`), every outside feed down or slow.
-6. **The release and deploy system.** Its correctness and its coverage, not its taste. From the files and from the
+3. **The server under strain:** the load job's targets (`load.yml`), every outside feed down or slow.
+4. **The release and deploy system.** Its correctness and its coverage, not its taste. From the files and from the
    runs' record (`gh api repos/sila-trade/Silatraderussia/actions/runs`):
    1. **`scripts/check.sh`.** Does the lane a change touches catch what the release run's walks catch? For release runs
       12, 13, 14 and 16 (failed), would `check.sh` on the same commit have caught each failure? Say which, from their
@@ -419,12 +437,14 @@ party, before that step? A gap is a card, with the norm that makes the officer a
    7. **The project's status pages.** `docs/NEXT-STEPS.md` §1 and `README.md` against what runs (sila-ru's kind of
       service, its database, the last release run, the fee module): a page that misstates what runs is a finding.
 
-**Agent 4: VF, the verifier.** It starts once the three hand in, on their cards and their re-check rows:
+**Agent 5: VF, the verifier.** It starts once the four hand in, on their cards and their re-check rows:
 1. It re-checks every statement of law, date and figure at its source in force.
 2. It reproduces each card from its text alone, on its own database.
 3. It confirms that each card's "rule beneath it" is the rule, not one symptom of it, and that its guard (where it
    proposes one) covers every case of the rule.
-4. It marks each card confirmed, corrected (what changed) or refuted (why), and each re-check row held or not held.
+4. It opens every `path:line` of each card at the audited commit and confirms the function and the line are the ones
+   named, and that "brought in by" names the commit that did it.
+5. It marks each card confirmed, corrected (what changed) or refuted (why), and each re-check row held or not held.
    Its corrections are binding.
 
 ### Every seat
@@ -447,8 +467,10 @@ width (390 px), on a file where that seat has work and on one where it has none.
 
 The seats go to the agents by area: RL the customs, body-of-control and customs-representative seats (rows 6 to 8);
 FD the importer, supplier, forwarder, carrier and bank seats (rows 1 to 5); PS Sila's operator, the people with no
-account, and those who have left or are invited (rows 9 to 11), and the API refusals of every seat (check 1's second
-half, check 2's third column). Each agent fills its rows' verdicts and evidence.
+account, and those who have left or are invited (rows 9 to 11). The API's answers for every seat (check 1's second
+half, check 2's third column) come from one script the lead writes and SR reads: it signs in as each seat on SR's
+stand and sends each command and each read by id, and writes `seat-commands.csv`. Each agent fills its rows' verdicts
+and evidence.
 
 Each auditor writes at the top of its file what it covered and what it didn't, with why. Nothing is left silently
 unchecked.
@@ -457,8 +479,12 @@ unchecked.
 
 1. **Merge.** One cause, one card. Drop «под вопросом» cards nobody confirmed. The verifier's corrections are binding;
    a refuted card is dropped. Check every figure against the card it came from.
-2. **Screenshots.** Every card with a screen gets a screenshot from a stand, the place of the error outlined in red.
-3. **The report's sections:**
+2. **Trace.** By script, before the report: every `path:line` in every card exists at the audited commit and the
+   function named is at that line; every "fails" in `FUNCTIONS.csv`, `SEATS.csv`, `seat-commands.csv`, `proof-*.csv`
+   and every "not held" in `RECHECK.csv` carries a card ID that is in the register; every card is in `BACKLOG.md`
+   unless refuted. A gap goes back to its agent.
+3. **Screenshots.** Every card with a screen gets a screenshot from a stand, the place of the error outlined in red.
+4. **The report's sections:**
    1. что заявлено сделанным после первого аудита и держится;
    2. что вернулось или исправлено на примере, а не в правиле;
    3. страны, происхождение и товары: запреты и разрешения;
@@ -476,7 +502,7 @@ unchecked.
    15. пакеты и реальные поставки;
    16. идеи замечаний таможенного специалиста: каждый вид случая по видам транспорта;
    17. каждое место: что видит, что может и чего не может, его стол и его уведомления.
-4. **The backlog.** One ordered list of everything still open (`BACKLOG.md`): the first audit's cards not held, the
+5. **The backlog.** One ordered list of everything still open (`BACKLOG.md`): the first audit's cards not held, the
    open items of `NEXT-STEPS.md` (TR-01 to TR-04 among them) and the new cards. Order it by severity, then the trade
    flow before the desks, then what unblocks the most. Each item gets one plain line, its IDs, its size (S, M or L),
    the rule to fix, and what it waits on.
@@ -508,8 +534,12 @@ first audit's was; code, paths and commands stay as they are.
       questions of law and practice the audit settles itself and records its basis.
 2. **`FINDINGS.md`, for the developers:** per finding, the steps to reproduce, every `file:line`, the rule, the fix and
    the guard, in the order to fix them, grouped by the function they change.
-3. **`REGISTER.csv`:** `id`, `reopens`, `severity`, `section`, `title`, `where`, `rule`, `files`, `basis`,
-   `confidence`, `verdict`, `fix`, `guard`, `repro`.
+3. **`REGISTER.csv`:** `id`, `reopens`, `severity`, `section`, `title`, `where`, `rule`, `function`, `code` (every
+   `path:line` at the audited commit), `brought_in_by`, `basis`, `confidence`, `verdict`, `fix`, `guard`, `repro`,
+   `done_when`, and three left blank for the developers: `status` (сделано, частично, ждёт, не будет), `fixed_in`
+   (the commit), `note`. Their next account of what they did is this file filled in, not a document of its own.
+   **`BY-FILE.csv`:** `path`, `function`, the card IDs that touch it, so a developer opening a file sees every card on
+   it.
 4. **`RECHECK.csv`:** every claim with its verdict and why it holds or doesn't.
    **`FUNCTIONS.csv`:** every function of the platform with its verdict and evidence.
    **`SEATS.csv`:** every seat with its verdict and evidence, and `seat-commands.csv`: each seat by each command
@@ -532,7 +562,9 @@ first audit's was; code, paths and commands stay as they are.
 9. The report speaks to the owner plainly: short sentences, no jargon, no em dashes.
 10. Every row of `FUNCTIONS.csv` has a verdict; nothing is checked by sample and called covered.
 11. Every row of `SEATS.csv` is walked signed in as that seat; no seat is judged from another's screens.
-12. Nothing touched outside the local stands.
+12. Every defect is a card with its ID, its code at the audited commit and what is true when it is fixed; the trace
+    script of section 7 passes.
+13. Nothing touched outside the local stands.
 
 ---
 
@@ -593,6 +625,8 @@ node server/scripts/test.mjs core <file>              # one test file, to reprod
 node server/scripts/check-home.mjs                    # nothing of another market
 git log --oneline 971700ce..HEAD                      # what changed since the first audit
 git log --oneline --grep "<card id>"                  # the commit that closed a card
+git log -S "<code>" --oneline -- <path>               # the commit that brought a line in
+git blame -L <line>,<line> <commit> -- <path>         # who last changed a line at the audited commit
 gh api "repos/sila-trade/Silatraderussia/actions/runs?per_page=30"   # CI's record, read only
 curl -s https://sila-ru.onrender.com/api/health       # what sila-ru runs; nothing else on it
 ```
