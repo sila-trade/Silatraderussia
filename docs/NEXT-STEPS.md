@@ -109,6 +109,35 @@ npx vitest run test/reader*.test.ts         # the reader's tests (the forms' tex
      Приказ Минфина России от 30.08.2016 № 144н (ЕАИС for electronic transit declarations). Each is read from its
      official text (docs.eaeunion.org, pravo.gov.ru) into the library before a rule cites it; the transit work resumes
      from her list.
+   - *The customs specialist's review of the road transit documents (14 December 2026): four cards, built with the
+     transit work above.* Done at once: the transit declaration's note names any state outside the Union, Georgia only
+     as an example (catalog M-TRANSIT-UNION; ТК ЕАЭС гл. 43, ст. 302–304).
+     - **TR-01, the carrier's documents for a road transit.** Sila already asks for the CMR, the invoice, the packing
+       list, the contract, the permits and certificates, the TIR approval certificate under a TIR carnet, and any other
+       named document from any company («Запросить документ»). Add the carrier's rows, each asked only where it applies:
+       the vehicle's registration certificate (СТС); the approval certificate for carriage under customs seals, a permit
+       for an oversized vehicle, or the container's details; the vehicle's lease where the owner isn't the carrier; the
+       carriage contract; the forwarding contract (the forwarder's); contracts with subcontracted carriers. The driver's
+       passport details are personal data (152-ФЗ): taken from the carrier and shown only to whoever files.
+     - **TR-02, successive carriers and the chain of intermediaries.** A model change: one file holds several road
+       carriers in their order (CMR ст. 34), names the party that contracted with the customer and answers for
+       organising the carriage, and the intermediaries between them (a logistics company subcontracting to a sole
+       trader). At a handover (перецепка: the trailer brought to the vessel, carried on by another tractor) the file asks
+       for the power of attorney of whoever hands over or receives the vehicle or cargo and the contract organising the
+       international road carriage between the foreign party and the onward carrier (both always), the driver's details
+       and the СТС of the onward tractor, its lease where it isn't the carrier's own, and the subcontracts.
+     - **TR-03, equipment in parts or disassembled.** One machine in one or several consignments: one invoice and one
+       packing list for the whole, and a specification per vehicle naming each part carried (Russian description, code,
+       quantity, packages, gross weight, value, currency). Under one code for the whole machine the file asks for the
+       classification decision for goods in disassembled or incomplete form, or a preliminary classification decision
+       (ТК ЕАЭС ст. 21, ст. 23–24; Russia's form and procedure to be read into the library from its official text before
+       a rule cites it); without one each part is declared under its own code. The consignments of one machine are
+       linked, and the parts carried are checked against the decision. The specification is asked in every case, a
+       single consignment too.
+     - **TR-04, several invoices in one carriage.** Sila draws up the summary specification itself from the invoice
+       lines the senders confirmed, with no one asked for it: each line's invoice number and date, Russian description,
+       code, quantity, packages, gross weight, value and currency. Its electronic form follows the acts on the list above
+       (Приказ Минфина России № 144н, Решения Коллегии ЕЭК № 73 и № 74), read first.
    - *CF-06, the electronic bill of lading:* eBLs issued in Sila are on, as Sila's own record of the bill between the
      file's parties (`EBL=on`, the owner, 7 December 2026); it is not a Russian electronic bill and the file never says
      so. Its standing under Russian law (КТМ ст. 117, ГИС ЭПД, the tax service's format), the ledger and other platforms'
