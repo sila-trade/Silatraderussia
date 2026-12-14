@@ -2,7 +2,7 @@ import type { MailKind } from "../mail";
 import type { Bi } from "../../i18n";
 import { PAYMENT_KINDS, throughBanks, type ActsSeen, type ChecklistItem, type DocType, type Payment, type Shipment, type State } from "../types";
 import { CARRIAGE_TYPES } from "../catalog";
-import { sellerCarries } from "../incoterms";
+import { carriageBooker, sellerCarries } from "../incoterms";
 import { BEFORE_PAYMENT, eucp, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
 import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../stage";
 import { byDue, isApproval, type StepKey } from "../process";
@@ -454,7 +454,7 @@ export function orgIn(s: Shipment, role: Role): string | undefined {
     // (whoever clears the goods: the broker, else the importer)
     case "clearing": return s.broker ?? s.importer;
     // (whoever books the carriage under E and F terms: the importer's forwarder, else the importer; Incoterms 2020 B4)
-    case "booking": return s.forwarder && s.forwarder !== s.line ? s.forwarder : s.importer;
+    case "booking": return s.forwarder && s.forwarder !== s.line ? s.forwarder : carriageBooker(s);
     // (the bill drafted in Sila: its issuer, the line or a forwarder for its house bill, and the shipper who checks it)
     case "issuer": return billIssuerOnFile(s);
     case "shipper": return billShipper(s) ?? s.exporter;

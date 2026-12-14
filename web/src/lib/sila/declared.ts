@@ -35,6 +35,8 @@ export function registeringPost(number?: string): { code: string; name?: Bi } | 
   return { code, ...(named ? { name: { en: named, ru: named } } : {}) };
 }
 /** The post that registered the file's declaration, by its number once it has one (registeringPost). */
+/** The declaration's registration number: the one customs gave on release, else the one it registered it under. */
+export const declarationNo = (s: Pick<Shipment, "declaration">) => (s.declaration.finalNo ?? s.declaration.tempNo)?.trim() || undefined;
 export const registeringPostOf = (s: Pick<Shipment, "declaration">) => registeringPost(s.declaration.tempNo) ?? registeringPost(s.declaration.finalNo);
 /** The day the declaration was registered, the day whose Bank of Russia rates its figures use (ТК ЕАЭС ст. 38 п. 8,
  * ст. 52 п. 6; RF-05): the one its number states, else the day the broker recorded it as filed; none before. Goods released

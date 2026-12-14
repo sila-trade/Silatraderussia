@@ -221,6 +221,7 @@ export const AD_RULES_UI = {
   document: b("Document", "Документ"),
   documentRules: b("Document rules", "Требования к документам"),
   forwarderElseImporter: b("Forwarder, else importer", "Экспедитор, иначе импортер"),
+  forwarderElseCarriage: b("Forwarder, else whoever contracts the carriage", "Экспедитор, иначе сторона, заключающая договор перевозки"),
   developingOrigin: b("A developing country (tariff preferences)", "Развивающаяся страна (тарифные преференции)"),
   leastOrigin: b("A least developed country (tariff preferences)", "Наименее развитая страна (тарифные преференции)"),
   goods: b("Goods", "Товары"),

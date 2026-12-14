@@ -23,6 +23,7 @@ import { AgentPicker, partyOk } from "./sailing";
 import { SurrenderSign } from "./surrender";
 import type { ChecklistItem, Shipment } from "@/lib/sila/types";
 import { addsFor } from "@/lib/sila/procedure";
+import { partsSaid } from "@/lib/sila/road";
 import { useT } from "../i18n-provider";
 import { upperFirst, type Lang } from "@/lib/i18n";
 import { Badge, btn, Card, cx, DayInput, field, label, Modal, Select } from "../ui";
@@ -658,10 +659,11 @@ function CarriageQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?:
         {say(CHECKLIST_UI.handover)}
       </label>}
       {parts && <label className="inline-flex items-center gap-2">{say(CHECKLIST_UI.partsOf)}
-        <Select value={s.parts ?? ""} onChange={(e) => setParts(me.actor, s.id, e.target.value as never)} className={cx(field, "py-1")}>
+        <Select value={partsSaid(s)} onChange={(e) => setParts(me.actor, s.id, e.target.value as never)} className={cx(field, "py-1")}>
           <option value="">{say(CHECKLIST_UI.partsNo)}</option>
           <option value="one">{say(CHECKLIST_UI.partsOne)}</option>
           <option value="several">{say(CHECKLIST_UI.partsSeveral)}</option>
+          {s.parts === "several" && <option value="last">{say(CHECKLIST_UI.partsLast)}</option>}
         </Select>
       </label>}
     </div>

@@ -46,6 +46,9 @@ const CUSTOMS_USES: DocType[] = [
   // the declaration and what follows it, the exporting country's declaration it is compared with, and the first EAEU
   // point of entry's declaration for foreign goods trucked in from another member state
   "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE",
+  // goods in parts: customs' classification decision and the notification of planned supplies the declaration names
+  // (ТК ЕАЭС ст. 117 п. 3; Решение КТС № 257, п. 41.8 пп. 10)
+  "CLASSDEC", "PLANNOTICE",
 ];
 
 /** What every agency looks at, before its own certificates: the invoice and the packing list (the transport document

@@ -50,6 +50,13 @@ export const rowQuestion = (it: Pick<ChecklistItem, "question"> | undefined) => 
 // a document's versions: a corrected one supersedes the one before it
 /** The version a corrected document replaced. */
 export const previousVersion = (st: Pick<State, "docs">, d: Pick<Doc, "supersedes"> | undefined) => (d?.supersedes ? st.docs[d.supersedes] : undefined);
+/** A document and each version it corrected, newest first: the first as issued last (a decision and the decisions
+ * amending it, Решение КТС № 257, п. 41.8 пп. 10). */
+export function versionsOf(st: Pick<State, "docs">, d: Doc): Doc[] {
+  const out = [d];
+  for (let x = previousVersion(st, d); x && !out.includes(x); x = previousVersion(st, x)) out.push(x);
+  return out;
+}
 /** The document among `docs` that replaced the one with this id (its corrected version), if any. */
 export const newerIn = <D extends Pick<Doc, "supersedes">>(docs: Iterable<D | undefined>, id: string): D | undefined => {
   for (const x of docs) if (x?.supersedes === id) return x;

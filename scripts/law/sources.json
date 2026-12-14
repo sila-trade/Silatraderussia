@@ -504,6 +504,20 @@
   ]
  },
  {
+  "id": "ru-fz-257-2007",
+  "expect": 40,
+  "sources": [
+   {
+    "kind": "pravo",
+    "number": "257-ФЗ",
+    "date": "08.11.2007",
+    "scheme": "code",
+    "lang": "ru",
+    "official": true
+   }
+  ]
+ },
+ {
   "id": "ru-pp-2425-2021",
   "expect": 3,
   "sources": [
@@ -914,6 +928,10 @@
      [
       506,
       524
+     ],
+     [
+      632,
+      649
      ],
      [
       784,

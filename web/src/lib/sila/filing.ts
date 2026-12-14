@@ -23,7 +23,8 @@ import { statedNetKg } from "./valuation";
 import { customsValue, itemValues, type ValuePart, valuationMethod, valueRestsOn, valueUplift } from "./value";
 import { draftBill, isSilaBill } from "./bills";
 import { powerOfAttorney } from "./roles";
-import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId } from "./rows";
+import { componentFeature, componentFiles, earlierComponentDecls, partsDecision } from "./road";
+import { docIn, fromQuestion, questionOpen, rowDoc, rowChecked, rowDocId, versionsOf } from "./rows";
 
 /** One value of the declaration, with the checked document it comes from. `id` marks real identifiers (set in mono). */
 export type SheetRow = { k: string; v: string; from?: Doc; id?: boolean; group: SheetGroup };
@@ -282,6 +283,9 @@ export const DOC_KIND_CODE: Partial<Record<DocType, string>> = {
   INV: "04021", PROFORMA: "04025", PL: "04131", CONTRACT: "03011", BL: "02011", EBL: "02011", HBL: "02011", FBL: "02011", SWB: "02012", CIM: "02013",
   CMR: "02015", AWB: "02017", HAWB: "02017", TIR: "02024", ATA: "02025", FREIGHT: "04031", INSCERT: "04113", INSPOL: "04113", REMIT: "04023",
   ENTRYDECL: "09013", CITES: "01031", COC: "01401", DOCONF: "01402", VET: "01201", IMPPERMIT: "01202", SGR: "01206", PHYTO: "01207",
+  // (goods in parts: the classification decision and the notification of planned supplies, Решение КТС № 257, п. 41.8
+  // пп. 10; the classifier's section 5, as amended by Решение Коллегии ЕЭК от 19.01.2018 № 5)
+  CLASSDEC: "05012", PLANNOTICE: "05031",
 };
 /** A certificate of origin's code by its form (the same classifier, section 6): form A, a declaration of origin, the CIS
  * form СТ-1 and Vietnam's EAV (06018, № 54/2016); any other certificate as "other documents confirming origin". */
@@ -291,8 +295,16 @@ const cooCode = (s: Shipment, d: Doc): string => {
   const name = ruOf(docAs(s, d));
   return d.form === "agreement" ? (/СТ-1/.test(name) ? "06011" : /EAV/.test(name) ? "06018" : "06999") : "06999";
 };
-/** A document's code in box 44 (the classifier as Sila's library holds it); none where it holds none. */
-export const box44Code = (s: Shipment, d: Doc): string | undefined => (d.type === "COO" ? cooCode(s, d) : DOC_KIND_CODE[d.type]);
+/** A document's code in box 44 (the classifier as Sila's library holds it); none where it holds none. A classification
+ * decision's later version is customs' decision amending it, 05014. */
+export const box44Code = (s: Shipment, d: Doc): string | undefined =>
+  d.type === "COO" ? cooCode(s, d) : d.type === "CLASSDEC" && d.version > 1 ? "05014" : DOC_KIND_CODE[d.type];
+/** The documents box 44 lists for one on the file: a classification decision amended by customs is listed first as it was
+ * decided and then by the decision amending it (Решение КТС № 257, п. 41.8 пп. 10); any other document is itself. */
+const box44Docs = (st: State, d: Doc): Doc[] => {
+  const first = d.type === "CLASSDEC" ? versionsOf(st, d).at(-1)! : d;
+  return first === d ? [d] : [first, d];
+};
 
 /**
  * Box 44 of the declaration (Решение КТС № 257, графа 44): each document the declaration is made from on a line of its
@@ -313,7 +325,7 @@ export const declDay = (x?: string) => (x ? homeDay(x).split("-").reverse().join
 
 export function box44(st: State, s: Shipment, sign: (d: Doc) => string | undefined = box44Sign): { doc: Doc; code?: string; line: Bi }[] {
   const forAgency = currentDocs(st, s).map((id) => st.docs[id]).filter((d): d is Doc => !!d && Object.values(st.orgs).some((o) => o.kind === "agency" && govUses(st, o.id).includes(d.type)));
-  return [...new Map([...filingDocs(st, s), ...forAgency].map((d) => [d.id, d])).values()].filter((d) => !NOT_IN_BOX44.includes(d.type)).map((doc) => {
+  return [...new Map([...filingDocs(st, s), ...forAgency].flatMap((d) => box44Docs(st, d)).map((d) => [d.id, d])).values()].filter((d) => !NOT_IN_BOX44.includes(d.type)).map((doc) => {
     const day = declDay;
     const code = box44Code(s, doc), p = { number: { code: doc.number?.trim() || "—" }, date: { key: day(doc.date) || "none" }, on: { code: day(doc.date) }, until: { key: day(doc.validUntil) || "none" }, to: { code: day(doc.validUntil) } };
     const said = code ? renderBi(msg("filing.box44.line", { code: { code: sign?.(doc) ? `${code}/${sign(doc)}` : code }, ...p })) : renderBi(msg("filing.box44.noCode", p));
@@ -381,6 +393,27 @@ export function exportCountry(st: State, s: Shipment): string | undefined {
   return code?.slice(0, 2).toUpperCase() || s.origin.from || s.origin.country;
 }
 
+/**
+ * The item's totals the last component's declaration states after «/» (Решение КТС № 257, п. 41.8 пп. 3–6: графы 12, 22,
+ * 35, 38): over every component's file of the item with this one, their gross and net weights, the invoice value in each
+ * currency and the customs value, each file's at the rates of its own declaration. None but on the last component.
+ */
+export function componentTotals(st: State, s: Shipment): { files: number; grossKg: number; netKg: number; invoice: { amount: number; currency: string }[]; valueRub: number } | undefined {
+  if (componentFeature(s) !== "ЗПК") return undefined;
+  const files = [...componentFiles(st, s), s], money = new Map<string, number>();
+  let grossKg = 0, netKg = 0, valueRub = 0;
+  for (const x of files) {
+    const t = packedLines(st, x, goodsLines(st, x)).total;
+    grossKg += t.grossKg ?? 0; netKg += t.netKg ?? 0;
+    atRatesOf(registeredDay(x), () => {
+      const v = customsValue(st, x);
+      for (const c of v.invoice?.byCurrency ?? (v.invoice ? [v.invoice] : [])) money.set(c.currency, (money.get(c.currency) ?? 0) + c.amount);
+      valueRub += valueInDt(st, x);
+    });
+  }
+  return { files: files.length, grossKg, netKg, invoice: [...money].map(([currency, amount]) => ({ amount, currency })), valueRub: Math.round(valueRub * 100) / 100 };
+}
+
 export const sheetRows = (st: State, s: Shipment, broker: Org, words: Words): SheetRow[] => atRatesOf(registeredDay(s), () => sheetRowsAt(st, s, broker, words));
 function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words): SheetRow[] {
   const imp = st.orgs[s.importer], exp = st.orgs[s.exporter];
@@ -446,10 +479,14 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
   const kinds = [...new Set((packed?.lines ?? []).map((l) => l.kind))];
   const kind = kinds.length === 1 ? kinds[0] : undefined;
   const stored = addedDocOf(st, s, "DO1");
+  // (one item in parts, each consignment its own declaration: Решение КТС № 257, разд. X.2)
+  const feature = componentFeature(s), decision = partsDecision(st, s), totals = componentTotals(st, s);
   const rows: Omit<SheetRow, "group">[][] = [
     [
       // (the symbol «ИМ» and the procedure's code, 40, Решение КТС № 257, графа 1; Решение КТС № 378, прил. 1)
       { k: tx("Declaration type", "Тип декларации (гр. 1)"), v: tx("IM 40 · Import for home use", "ИМ 40 · Выпуск для внутреннего потребления"), id: true },
+      // (a component of one item in parts: «ОКТ», the item's last «ЗПК», Решение КТС № 257, п. 41.8 пп. 1)
+      ...(feature ? [{ k: tx("Declaration feature", "Особенность декларирования (гр. 7)"), v: feature === "ЗПК" ? tx("ЗПК · the item's last component", "ЗПК · последний компонент товара") : tx("ОКТ · a component of the item", "ОКТ · компонент товара"), id: true }] : []),
       // (the post that registered the declaration, by its number's code and the classifier's name: none named before, as
       // customs' system assigns it at registration, В-24; the goods' post is in box 30)
       { k: tx("Customs office of registration", "Таможенный орган регистрации"), v: (() => {
@@ -528,6 +565,8 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       { k: tx("Container", "Контейнер (гр. 19)"), v: inLang(tx, msg("filing.box19", { in: { key: tr?.container?.trim() && (s.mode !== "rail" || containersOnly(tr.container)) ? "yes" : "no" } })), from: tr, id: true },
       // goods that came on in transit from where they entered the Union: the transit declaration, by the number customs
       // registered it under; a consignment note standing as one by that number, never the note's own (DT-12); box 40
+      // (a component's declaration names those filed for the item's earlier components, Решение КТС № 257, п. 41.8 пп. 8)
+      ...(feature ? [{ k: tx("Declarations of the earlier components", "ДТ на предыдущие компоненты (гр. 40)"), v: earlierComponentDecls(st, s).join("; ") || tx("None on the files", "В досье нет"), id: true }] : []),
       ...(td ? [{ k: tx("Transit declaration (previous document)", "Транзитная декларация (гр. 40)"), v: (td.type === "ENTRYDECL" ? td.number : td.transitNo)?.trim() || "—", from: td, id: !!(td.type === "ENTRYDECL" ? td.number : td.transitNo)?.trim() }] : []),
       // (by road the preliminary information the declaration states; by sea the line's release at the terminal, not a
       // document the declaration lists in box 44: the declaration is filed without it, HOME.declaration; by air and rail
@@ -542,6 +581,16 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
         : packedAll.total.packages || packedAll.total.grossKg ? `${packagesIn(packedAll.total.packages ?? 0, kind, lang)} · ${n(packedAll.total.grossKg ?? 0)} ${unitIn("kg", lang)} · ${n(packedAll.total.netKg ?? 0)} ${unitIn("kg", lang)}` : "—", from: packed ?? bulkWeight?.doc },
       { k: tx("Marks and numbers", "Маркировка и номера (гр. 31)"), v: marked?.marks || "—", from: marked, id: !!marked },
       { k: tx("Items", "Товары (гр. 5, 32)"), v: String((shippedInvoice(st, s) ?? inv)?.lines?.length ? declItems(st, s).length : 0), from: inv },
+      // (one item in parts: the item as the decision names it and its code, then each component, «1.1» and on, with its
+      // quantity; Решение КТС № 257, п. 41.8 пп. 6, 7)
+      ...(feature ? [{ k: tx("Item in parts and its components", "Товар в несобранном виде и его компоненты (гр. 31, 33)"),
+        v: [["1", decision?.itemName?.trim(), decision?.itemCode].filter(Boolean).join(" · "),
+          ...goodsLines(st, s).map((l, i) => `1.${i + 1} ${L(l.desc)} — ${n(l.qty)} ${unitIn(l.unit, lang)}`)].join("; "), from: decision }] : []),
+      // (the last component's declaration: the item's totals over all its declarations, after «/», п. 41.8 пп. 3–6)
+      ...(totals ? [{ k: tx("The item's totals over all components", "Итого по товару по всем компонентам (гр. 12, 22, 35, 38)"),
+        v: [inLang(tx, msg("filing.componentTotals.files", { n: { n: totals.files } })), totals.invoice.map((x) => fmtMoney(x.amount, x.currency, lang)).join(" + ") || "—",
+          `${tx("gross", "брутто")} ${n(totals.grossKg)} ${unitIn("kg", lang)}`, `${tx("net", "нетто")} ${n(totals.netKg)} ${unitIn("kg", lang)}`,
+          `${tx("customs value", "таможенная стоимость")} ${fmtHome(totals.valueRub, lang)}`].join(" · ") }] : []),
     ],
     [
       // (the invoice that doesn't state its terms isn't their source: the file's apply, and the check says so)

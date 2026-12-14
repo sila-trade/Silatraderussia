@@ -317,6 +317,9 @@ export const LIBRARY: LibraryEntry[] = [
   E("VEHDOC", "customs", "signed", b("Vehicle registration documents", "Документы на транспортное средство"), b("Vehicle documents", "Документы на ТС"),
     b("The registration certificates of the tractor and of the trailer, with the carrier's right to use them (owned, leased, or on a power of attorney): what the carrier presents to customs when the goods arrive by road (EAEU Customs Code, Art. 89(1)(1)).", "Свидетельства о регистрации тягача и прицепа и право перевозчика на них (собственность, аренда, доверенность): документы на транспортное средство, которые перевозчик представляет таможне при прибытии автомобильным транспортом (ТК ЕАЭС, ст. 89 п. 1 подп. 1)."),
     b("Road carriage: the tractor's and trailer's plates are checked against the consignment note's.", "Автоперевозка: госномера тягача и прицепа сверяются с номерами в CMR.")),
+  E("VEHLEASE", "transport", "signed", b("Vehicle lease agreement", "Договор аренды транспортного средства"), b("Vehicle lease", "Договор аренды ТС"),
+    b("The lease under which the carrier holds a tractor or trailer it doesn't own, with or without its driver (Civil Code, Part Two, Arts. 632, 642): it goes with the vehicle's registration certificates the carrier presents to customs (EAEU Customs Code, Art. 89(1)(1)).", "Договор, по которому перевозчик пользуется тягачом или прицепом, не находящимся в его собственности, с экипажем или без экипажа (ГК РФ, ст. 632, 642): прилагается к свидетельствам о регистрации транспортного средства, которые перевозчик представляет таможне (ТК ЕАЭС, ст. 89 п. 1 подп. 1)."),
+    b("Road carriage in a leased vehicle: the carrier's right to it beside the registration certificates.", "Перевозка на арендованном транспортном средстве: право перевозчика на него рядом со свидетельствами о регистрации.")),
   E("TIRAPPR", "customs", "signed", b("TIR certificate of approval of the vehicle", "Свидетельство о допущении транспортного средства к перевозке под таможенными пломбами"), b("TIR approval", "Допущение МДП"),
     b("The certificate that the road vehicle meets the TIR Convention's construction conditions and may carry goods under customs seal, which a carriage under a TIR carnet needs (TIR Convention, Arts. 3, 12).", "Свидетельство о том, что транспортное средство отвечает конструктивным условиям Конвенции МДП и допущено к перевозке под таможенными печатями и пломбами; нужно при перевозке по книжке МДП (Конвенция МДП, ст. 3, 12).")),
   E("CARRCONTRACT", "transport", "signed", b("Contract of carriage", "Договор перевозки груза"), b("Carriage contract", "Договор перевозки"),
@@ -362,14 +365,14 @@ const ADDED_BY: Partial<Record<DocType, FileRole[]>> = {
   DUALUSE: ["exporter"], FREESALE: ["exporter"], SDS: ["exporter"], WARRANTY: ["exporter"], DGD: ["exporter"], PAYREQ: ["exporter"], BOE: ["exporter"],
   BKRQ: ["exporter"], SI: ["exporter"], EXPORTDECL: ["exporter", "forwarder"], ENTRYDECL: ["forwarder", "exporter"], VGM: ["exporter", "forwarder"],
   BKCF: ["forwarder"], MATE: ["forwarder"], MANIFEST: ["forwarder"], HAWB: ["forwarder"], DN: ["forwarder"], TIR: ["forwarder"],
-  DECL: ["broker"], DO1: ["broker", "importer"], VEHDOC: ["forwarder", "importer", "broker"], TIRAPPR: ["forwarder", "importer", "broker"],
+  DECL: ["broker"], DO1: ["broker", "importer"], VEHDOC: ["forwarder", "importer", "broker"], VEHLEASE: ["forwarder", "importer", "broker"], TIRAPPR: ["forwarder", "importer", "broker"],
   CARRCONTRACT: ["forwarder", "importer"], FWDCONTRACT: ["forwarder", "importer"], POA: ["forwarder", "importer", "broker"], CLASSDEC: ["importer", "broker"], PLANNOTICE: ["broker", "importer"], RELEASE: ["broker"], DUTY: ["broker", "importer"], GATE: ["broker"], TAXAPP: ["importer"], STATFORM: ["importer"], RELDECL: ["exporter"],
 };
 
 /** Documents that belong to one kind of transport. */
 const FOR_MODES: Partial<Record<DocType, Mode[]>> = {
   BL: ["sea"], EBL: ["sea"], HBL: ["sea"], BIMCO: ["sea"], SWB: ["sea"], TELEX: ["sea"], MATE: ["sea"], VGM: ["sea"], LOI: ["sea"],
-  ARRIVAL: ["sea"], GATE: ["sea"], AWB: ["air"], HAWB: ["air"], CMR: ["land"], PRE: ["land"], TIR: ["land"], VEHDOC: ["land"], TIRAPPR: ["land"], CIM: ["rail"], MASTER: ["sea", "air"],
+  ARRIVAL: ["sea"], GATE: ["sea"], AWB: ["air"], HAWB: ["air"], CMR: ["land"], PRE: ["land"], TIR: ["land"], VEHDOC: ["land"], VEHLEASE: ["land"], TIRAPPR: ["land"], CIM: ["rail"], MASTER: ["sea", "air"],
 };
 
 /** Documents that belong to some goods only. */

@@ -4,7 +4,8 @@ import { versionChanges } from "./doc-words";
 import { CONTACT, HOME, isHome } from "./home";
 import { type Bi, listBi, lowerFirst, noStop, owns, upperFirst, listIn, ruOf, ruN, lowerFirstRu } from "../i18n";
 import { issuesOriginals, multimodalTo, postName, CONSIGNMENT_NOTES, customsAt, itemsNamed, ruleName, nthOf, openingPlace, termsWords, originGroup, isBill, billRow, transportRow, transportRowType, transportDocType, LADING_DOCS, CARRIAGE_TYPES, againName, AGENT_NAME, agentToName, BILL_KINDS, WAYBILLS, COUNTRY, DOC, DOC_GROUPS, billOn, docAs, docNamed, docOn, FROM_ABROAD, hasAgent, incotermOf, PAPER_TYPES, papersFor, PAYMENTS, POSTS, postTakes, readField, RULES, sellerCarries, TRANSPORT_ITEMS, paymentOf, givesSailing } from "./catalog";
-import { INCOTERM_RULES } from "./incoterms";
+import { INCOTERM_RULES, carriageBooker } from "./incoterms";
+import { partsSaid } from "./road";
 import { addDays, amendmentChanges, amendmentsWaiting, creditVersions, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion, releasedAbroad, viaThird } from "./engine";
 import { listedRowRef, PURPOSE_NAME, regName } from "./conformity-words";
 import { balanceOf, openingFee } from "./payments";
@@ -1388,7 +1389,7 @@ export type Entered = Partial<Pick<Doc,
   | "validUntil" | "issuedIn" | "form" | "lines" | "consignee" | "covers" | "legalised" | "retro" | "partial" | "holder" | "producer" | "producerName" | "verifyRef" | "produced" | "body"
   | "inspectedAt" | "ter" | "basis" | "latestShipment" | "creditBy" | "freeUntil" | "calls" | "creditRef" | "buyerName" | "premium" | "effective" | "cover" | "availableWith" | "availableBy" | "tenorDays" | "tenorFrom" | "transferable" | "rules" | "presentationDays" | "tolerance" | "marks"
   | "payBank" | "payBic" | "payAccount" | "partials" | "transship" | "transshipAt" | "shutOut" | "shutOutBill" | "consigneeAsked" | "charterParty" | "afterImport" | "truckKg" | "transitNo" | "procedure" | "unk" | "applicant" | "regs" | "establishment" | "establishments" | "species" | "appendix"
-  | "driver" | "held" | "orderedBy" | "carriedBy" | "grantee" | "itemCode" | "decisionNo">> & {
+  | "driver" | "held" | "orderedBy" | "carriedBy" | "grantee" | "itemCode" | "decisionNo" | "itemName" | "holderInn" | "declPost">> & {
   /** the authority, chamber, carrier or body named on the document as its issuer */
   issuingBody?: string;
   /** the ports or places of loading and discharge: picked from UN/LOCODE's list (the codes), or as the document words them */
@@ -3145,7 +3146,7 @@ export function declineRequest(st: State, a: Actor, shipId: string, reason: stri
   const t = now(), who = orgName(st, a.org), why = reason.trim().slice(0, 500).replace(/[.\s]+$/, "");
   // whoever names the next one: the supplier books the carriage under its terms and names its line; the importer names
   // its own forwarder, and it or its broker asks the agent at arrival
-  const namer = as === "line" || (as === "forwarder" && sellerCarries(s.incoterm)) ? s.exporter : s.importer;
+  const namer = as === "line" ? s.exporter : as === "forwarder" ? carriageBooker(s) : s.importer;
   // its part on the file ends: what it was to send goes to whoever has it without one
   if (s.forwarder === a.org) s.forwarder = undefined;
   if (s.line === a.org) s.line = undefined;
@@ -3496,15 +3497,16 @@ export function setProformaServes(st: State, a: Actor, shipId: string, on: boole
  * ст. 117; 289-ФЗ ст. 16, 103); or takes it back (""): each part is then declared under its own code. The specification of
  * the components, and in several consignments the decision and the notification of planned supplies, follow.
  */
-export function setParts(st: State, a: Actor, shipId: string, parts: NonNullable<Shipment["parts"]> | "") {
+export function setParts(st: State, a: Actor, shipId: string, parts: NonNullable<Shipment["parts"]> | "last" | "") {
   const s = ship(st, shipId);
   stillOpen(s);
   need(canSetParts(st, s, a), "not_yours", "Only the importer or its customs representative, as declarant, says the goods are one item in parts", "Что товары — одно изделие в разобранном виде, указывает только импортер или его таможенный представитель как декларант");
-  need((s.parts ?? "") !== parts, "already_said", "That is already stated", "Это уже указано");
-  if (parts) s.parts = parts; else delete s.parts;
+  need(partsSaid(s) !== parts, "already_said", "That is already stated", "Это уже указано");
+  // (the last component is one of several consignments, the declarant's own word: Решение КТС № 257, п. 41.8)
+  if (parts === "last") { s.parts = "several"; s.partsLast = true; } else { delete s.partsLast; if (parts) s.parts = parts; else delete s.parts; }
   const moved = recarry(st, s);
   requestsFollow(st, s, s.importer, moved);
-  addEvent(s, now(), renderBi(msg(parts === "one" ? "history.setParts.one" : parts === "several" ? "history.setParts.several" : "history.setParts.off")), nameOf(st, a));
+  addEvent(s, now(), renderBi(msg(parts === "one" ? "history.setParts.one" : parts === "several" ? "history.setParts.several" : parts === "last" ? "history.setParts.last" : "history.setParts.off")), nameOf(st, a));
   for (const it of moved.added) addEvent(s, now(), renderBi(msg("history.setCarriage.1", { label: { text: it.label } })), b("Sila", "Sila"));
   for (const it of moved.dropped) addEvent(s, now(), renderBi(msg("history.setCarriage.2", { label: { text: it.label } })), b("Sila", "Sila"));
   recheck(st, s);
@@ -3853,8 +3855,12 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
       s.incoterm = next; delete s.termsFrom; delete s.termsPlace;
       if (code) s.termsCode = code; else delete s.termsCode;
       const moved = reterms(st, s);
-      // (who sends the transport document follows: under EXW the buyer's own carrier issues it to the buyer)
-      for (const i of s.checklist) if (isOpen(i) && !i.doc && i.owner !== s.line && st.rules.find((r) => r.id === i.rule)?.owner === "forwarder") i.owner = ownerOf("forwarder", s);
+      // (who sends the transport document follows: under EXW the buyer's own carrier issues it to the buyer; and the
+      // carrier's own papers, which go through whoever contracts the carriage)
+      for (const i of s.checklist) {
+        const kind = st.rules.find((r) => r.id === i.rule)?.owner;
+        if (isOpen(i) && !i.doc && i.owner !== s.line && (kind === "forwarder" || kind === "carriage")) i.owner = ownerOf(kind, s);
+      }
       requestsFollow(st, s, s.importer, moved);
       for (const it of moved.added) addEvent(s, now(), renderBi(msg("history.correctDetails.7", { rule: { code: `${rule}` }, label: { text: it.label } })), b("Sila", "Sila"));
       for (const it of moved.dropped) addEvent(s, now(), renderBi(msg("history.correctDetails.8", { rule: { code: `${rule}` }, label: { text: it.label } })), b("Sila", "Sila"));
@@ -3887,7 +3893,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     // agent at arrival the delivery order (with no agent, the broker collects it)
     for (const i of s.checklist) {
       const kind = st.rules.find((r) => r.id === i.rule)?.owner;
-      if (isOpen(i) && !i.doc && (kind === "forwarder" || kind === "freight" || (kind === "agent" && asAgent))) i.owner = ownerOf(kind, s);
+      if (isOpen(i) && !i.doc && (kind === "forwarder" || kind === "freight" || kind === "carriage" || (kind === "agent" && asAgent))) i.owner = ownerOf(kind, s);
     }
     if (next) ask(next);
     changed.push(b("forwarder", "экспедитор"));
@@ -8929,7 +8935,7 @@ export function removeOrg(st: State, a: Actor, id: string, reason: string) {
       // what it was still to send goes back to whoever named it, who names another in its place: a forwarder's or a
       // line's to the party that books the carriage, an agent's to the importer; a broker comes off the file as when its
       // appointment ends (the supplier's stay its own until the importer names another)
-      const books = sellerCarries(s.incoterm) ? s.exporter : s.importer;
+      const books = carriageBooker(s);
       const back = id === s.forwarder || id === s.line ? books : id === s.agent ? s.importer : undefined;
       if (back) for (const i of s.checklist) if (i.owner === id && isOpen(i) && !i.doc) i.owner = back;
       if (s.forwarder === id) delete s.forwarder;

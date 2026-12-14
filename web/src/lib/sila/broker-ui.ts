@@ -97,7 +97,7 @@ export const SHEET_UI = {
 export const GOODS_UI = {
   summarySpec: b("Summary specification", "Сводная спецификация"),
   summarySpecSub: b("Drawn up from the confirmed lines of the file's invoices, to file with the declaration", "Составлена по подтвержденным строкам инвойсов досье для подачи с декларацией"),
-  saveTable: b("Save as a table", "Сохранить таблицей"),
+  saveTable: b("Save as an Excel file", "Сохранить в Excel"),
   specInvoice: b("Invoice", "Инвойс"),
   specGoods: b("Goods", "Товар"),
   specQty: b("Quantity", "Количество"),

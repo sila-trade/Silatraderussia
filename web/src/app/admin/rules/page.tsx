@@ -50,8 +50,8 @@ export default function Rules() {
   const sel = (id: string, lab: string, value: string, on: (v: string) => void, opts: { v: string; l: string }[]) => (
     <div><label className={label} htmlFor={id}>{lab}</label><Select id={id} value={value} onChange={(e) => on(e.target.value)} className={field}>{opts.map((o) => <option key={o.v} value={o.v}>{o.l}</option>)}</Select></div>
   );
-  const owners: Rule["owner"][] = ["exporter", "forwarder", "importer", "broker", "agent", "freight"];
-  const ownerName = (o: Rule["owner"]) => (o === "broker" ? say(AD_RULES_UI.broker) : o === "agent" ? say(AD_RULES_UI.shippingAgent) : o === "freight" ? say(AD_RULES_UI.forwarderElseImporter) : L(PROFILE[o]));
+  const owners: Rule["owner"][] = ["exporter", "forwarder", "importer", "broker", "agent", "freight", "carriage"];
+  const ownerName = (o: Rule["owner"]) => (o === "broker" ? say(AD_RULES_UI.broker) : o === "agent" ? say(AD_RULES_UI.shippingAgent) : o === "freight" ? say(AD_RULES_UI.forwarderElseImporter) : o === "carriage" ? say(AD_RULES_UI.forwarderElseCarriage) : L(PROFILE[o]));
   const used = (id: string) => st.shipments.filter((s) => s.checklist.some((i) => i.rule === id)).length;
   const when = (r: (typeof st.rules)[number]) => L(whenOf(r));
   return (

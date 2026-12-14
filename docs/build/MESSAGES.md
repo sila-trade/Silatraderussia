@@ -78,7 +78,7 @@ for the file's particulars.
 |---|---|---|
 | Credit request withdrawn · {file} |  | bank |
 
-## To the broker (197)
+## To the broker (198)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -226,6 +226,7 @@ for the file's particulars.
 | {name} sent you the type approval ({name}) · {file} |  | released |
 | {name} sent you the type approval (Roskomnadzor) · {file} |  | released |
 | {name} sent you the undertaking not to dispose (chemicals) · {file} |  | released |
+| {name} sent you the vehicle lease agreement · {file} |  | released |
 | {name} sent you the vehicle registration documents · {file} |  | released |
 | {name} sent you the vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file} |  | released |
 | {name} sent you the veterinary certificate · {file} |  | released |
@@ -321,7 +322,7 @@ for the file's particulars.
 | Your question was answered |  | notice only |
 | Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (85)
+## To the forwarder (86)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -336,6 +337,7 @@ for the file's particulars.
 | {name} asks for the sea bill of lading (sea leg) · {file} | {name} запрашивает документ «морской коносамент (морское плечо)» · {file} | documents_asked |
 | {name} asks for the TIR carnet · {file} |  | documents_asked |
 | {name} asks for the TIR certificate of approval of the vehicle · {file} |  | documents_asked |
+| {name} asks for the vehicle lease agreement · {file} |  | documents_asked |
 | {name} asks for the vehicle registration documents · {file} |  | documents_asked |
 | {name} asks you to arrange the customs clearance |  | notice only |
 | {name} asks you to arrange the customs clearance · {file} |  | clearance_asked |
@@ -417,7 +419,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} |  | documents_asked, update |
 
-## To the importer (290)
+## To the importer (291)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -704,6 +706,7 @@ for the file's particulars.
 | TIR carnet submitted · {file} |  | received |
 | TIR certificate of approval of the vehicle submitted · {file} |  | received |
 | Transfer confirmation needs correction · {file} |  | correction |
+| Vehicle lease agreement submitted · {file} | Представлено: договор аренды транспортного средства · {file} | received |
 | Vehicle registration documents submitted · {file} |  | received |
 | Vehicle type approval needs correction · {file} |  | correction, update |
 | Veterinary certificate needs correction · {file} |  | correction, update |

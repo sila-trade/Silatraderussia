@@ -65,6 +65,8 @@ RU = [
     pravo("ru-fz-488-2014", "488-ФЗ", "31.12.2014", "code", 30),
     pravo("ru-fz-129-2001", "129-ФЗ", "08.08.2001", "code", 20),
     pravo("ru-fz-259-2007", "259-ФЗ", "08.11.2007", "code", 40),
+    # (the special permit for a heavy or oversized vehicle on the roads, Art. 31: TR-01, the audit of 14 December)
+    pravo("ru-fz-257-2007", "257-ФЗ", "08.11.2007", "code", 40),
     pravo("ru-pp-2425-2021", "2425", "23.12.2021", "decision", 3),
     pravo("ru-pp-936-2021", "936", "19.06.2021", "decision", 3),
     pravo("ru-fz-412-2013", "412-ФЗ", "28.12.2013", "code", 25),
@@ -95,7 +97,7 @@ RU = [
     pravo("ru-pp-1684-2024", "1684", "30.11.2024", "decision", 3),
     # the codes Sila cites in part: the articles it cites, as ranges of their numbers (`articles`), or a chapter (`only`)
     pravo("ru-gk-1", "51-ФЗ", "30.11.1994", "code", 15, articles=[[160, 160], [368, 379], [432, 449]]),
-    pravo("ru-gk-2", "14-ФЗ", "26.01.1996", "code", 60, articles=[[454, 491], [506, 524], [784, 806], [861, 876], [971, 979], [990, 1011]]),
+    pravo("ru-gk-2", "14-ФЗ", "26.01.1996", "code", 60, articles=[[454, 491], [506, 524], [632, 649], [784, 806], [861, 876], [971, 979], [990, 1011]]),
     pravo("ru-gk-4", "230-ФЗ", "18.12.2006", "code", 10, articles=[[1252, 1252], [1477, 1487], [1515, 1515]]),
     pravo("ru-nk-2", "117-ФЗ", "05.08.2000", "code", 30, articles=[[143, 177], [179, 206]]),
     pravo("ru-ktm", "81-ФЗ", "30.04.1999", "code", 60, articles=[[115, 188], [232, 244]]),

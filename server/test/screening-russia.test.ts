@@ -101,5 +101,9 @@ describe("Russia's sanctions lists", () => {
     expect(nameMatch("company", words("Ivanov"), words("Иванов"))).not.toBeNull();
     expect(nameMatch("company", words("Иванов"), words("Ivanov"))).not.toBeNull();
     expect(nameMatch("company", words("Ivanova"), words("Иванов"))).toBeNull();
+    // and across alphabets a Russian word is one name only as a passport writes it, now or as an older one did (FD-06)
+    expect(nameMatch("person", words("Boris Kotov"), words("КИТОВ БОРИС ПЕТРОВИЧ"))).toBeNull();
+    expect(nameMatch("person", words("Boris Kotov"), words("КОТОВ БОРИС ПЕТРОВИЧ"))?.words.map((w) => w.how)).toEqual(["spelling", "spelling"]);
+    expect(nameMatch("person", words("Yuliya Yakovleva"), words("ЯКОВЛЕВА ЮЛИЯ"))).not.toBeNull();
   });
 });

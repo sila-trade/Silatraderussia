@@ -33,6 +33,9 @@ export const INCOTERM_RULES: Record<IncotermRule, { carriage: Side; insures?: Si
 export const termsOf = (x?: string) => INCOTERM_RULES[incotermOf(x).rule as IncotermRule] as (typeof INCOTERM_RULES)[keyof typeof INCOTERM_RULES] | undefined;
 /** The seller contracts the main carriage (C and D rules): the freight is in its price, and it names the forwarder. */
 export const sellerCarries = (x?: string) => termsOf(x)?.carriage === "seller";
+/** Who contracts the main carriage: the seller under C and D rules (Incoterms 2020 CPT A4), the buyer under E and F rules
+ * (FCA B4: "the buyer must contract or arrange at its own cost for the carriage"). The carrier's own papers go through it. */
+export const carriageBooker = (s: { incoterm?: string; importer: string; exporter: string }) => (sellerCarries(s.incoterm) ? s.exporter : s.importer);
 /** The price covers the insurance: the seller insures (CIF, CIP) or bears the risk to the destination (D rules). */
 export const insuranceInPrice = (x?: string) => { const t = termsOf(x); return t?.insures === "seller" || t?.transitRisk === "seller"; };
 /**

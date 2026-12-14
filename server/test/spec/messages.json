@@ -404,6 +404,15 @@
    ]
   },
   {
+   "en": "{name} asks for the vehicle lease agreement · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ]
+  },
+  {
    "en": "{name} asks for the vehicle registration documents · {file}",
    "to": [
     "forwarder"
@@ -2936,6 +2945,15 @@
   },
   {
    "en": "{name} sent you the undertaking not to dispose (chemicals) · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ]
+  },
+  {
+   "en": "{name} sent you the vehicle lease agreement · {file}",
    "to": [
     "broker"
    ],
@@ -5863,6 +5881,16 @@
    ],
    "mail": [
     "correction"
+   ]
+  },
+  {
+   "en": "Vehicle lease agreement submitted · {file}",
+   "ru": "Представлено: договор аренды транспортного средства · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "received"
    ]
   },
   {

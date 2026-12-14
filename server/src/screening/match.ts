@@ -1,4 +1,5 @@
 import { FULL_FORMS, LEGAL_FORMS } from "@core/legal-forms";
+import { latinSpellings, passportLatin } from "@core/translit";
 import type { ListId, Listed } from "./lists";
 
 // Matching a name against the lists: fixed rules on the names, checked word by word, with no model and no score in it
@@ -37,12 +38,8 @@ export function words(s: string): string[] {
   return fold(s.toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").replace(FULL_FORMS, " ")).split(" ").map((w) => (/^ال\p{L}{2,}/u.test(w) ? w.slice(2) : w)).filter((w) => w && !STOP.has(w) && (w.length > 1 || /\d/.test(w)));
 }
 
-/** Russian letters in Latin, as Russian passports write them (ICAO Doc 9303; й and ё are already и and е, folded). */
-const LATIN: Record<string, string> = { а: "a", б: "b", в: "v", г: "g", д: "d", е: "e", ж: "zh", з: "z", и: "i", к: "k", л: "l", м: "m", н: "n",
-  о: "o", п: "p", р: "r", с: "s", т: "t", у: "u", ф: "f", х: "kh", ц: "ts", ч: "ch", ш: "sh", щ: "shch", ъ: "ie", ы: "y", ь: "", э: "e", ю: "iu", я: "ia" };
-
-/** A Russian word and a Latin one that is exactly how a passport writes it (either way round). */
-const passport = (a: string, b: string) => { const [c, l] = cyrillic(a) ? [a, b] : [b, a]; return cyrillic(c) && l === [...c].map((x) => LATIN[x] ?? x).join(""); };
+/** A Russian word and a Latin one that is how a passport writes it, or an older one did (either way round; translit.ts). */
+const passport = (a: string, b: string) => { const [c, l] = cyrillic(a) ? [a, b] : [b, a]; return cyrillic(c) && latinSpellings(c).includes(l); };
 
 /**
  * A word's transliteration skeleton: its consonants, doubled letters once, a leading vowel as "a" (Usama, Osama), a
@@ -51,7 +48,7 @@ const passport = (a: string, b: string) => { const [c, l] = cyrillic(a) ? [a, b]
  */
 const cyrillic = (w: string) => /^[а-я]+$/.test(w);
 export function skeleton(w: string): string {
-  const l = cyrillic(w) ? [...w].map((c) => LATIN[c] ?? c).join("") : w;
+  const l = cyrillic(w) ? passportLatin(w) : w;
   if (!/^[a-z]+$/.test(l)) return w;
   // the digraphs a Russian letter makes (х kh, ж zh, ш sh, щ shch, ч ch, ц ts) are kept as one letter each before h is
   // dropped: Хотов is not Котов, Жуков not Зуков, Шаров not Саров
@@ -62,10 +59,11 @@ export function skeleton(w: string): string {
 }
 
 // two words are one name when they are the same word, or long enough to carry a name (four letters) and the same
-// skeleton: in a short word one letter is another name (Khalid, Khalil), and a near spelling is never enough; two
-// Russian words are one name only when they are the same word (Котов is not Китов)
+// skeleton: in a short word one letter is another name (Khalid, Khalil), and a near spelling is never enough. A Russian
+// word is one name with another only when it is the same word, or the Latin one is how a passport writes it, in any
+// alphabet (Котов is not Китов, nor Kotov КИТОВ: FD-06, the rule A7-01 fixed for Cyrillic alone)
 const howSame = (a: string, b: string): WordMatch["how"] | undefined => (a === b ? "same"
-  : cyrillic(a) && cyrillic(b) ? undefined
+  : cyrillic(a) || cyrillic(b) ? (passport(a, b) ? "spelling" : undefined)
   : a.length >= 4 && b.length >= 4 && skeleton(a).length >= 3 && skeleton(a) === skeleton(b) ? "spelling" : undefined);
 
 /** A word of the name screened and the listed word it matched: the same word, or the same name in another spelling. */

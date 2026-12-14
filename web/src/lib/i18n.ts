@@ -1,3 +1,4 @@
+import { COUNTS, kgPer, unitKey } from "./sila/units";
 /** the platform's languages: Russian (the language it speaks first) and English */
 export type Lang = "en" | "ru";
 /** the public site's languages: the platform's own */
@@ -212,9 +213,19 @@ export function listIn(xs: readonly unknown[], lang: Lang, o: ListHow = {}): str
 /** A name as written, without the full stop it may end on (a tariff description), to put before a colon or a comma. */
 export const noStop = (s: string) => s.replace(/\.\s*$/, "");
 const UNIT_RU: Record<string, string> = { pcs: "шт.", pieces: "шт.", piece: "шт.", bags: "меш.", bag: "меш.", ctn: "кор.", cartons: "кор.", carton: "кор.", boxes: "ящ.", box: "ящ.",
-  pallets: "палл.", pallet: "палл.", sets: "компл.", m: "м", t: "т", kg: "кг" };
-/** A unit of quantity in the reader's language; the supplier's own documents keep theirs. */
-export const unitIn = (unit: string, lang: Lang) => (lang === "ru" ? UNIT_RU[unit] ?? UNIT_RU[unit.toLowerCase()] ?? unit : unit);
+  pallets: "палл.", pallet: "палл.", sets: "компл.", set: "компл.", m: "м", t: "т", kg: "кг" };
+/** A count's Russian short name, by the tariff unit it measures in (units.ts COUNTS). */
+const COUNT_RU: Record<string, string> = { unit: "шт.", litre: "л", "m²": "м²", "m³": "м³", metre: "м", carat: "кар", pairs: "пар", "1,000 kWh": "1000 кВт·ч" };
+/** A unit of quantity in the reader's language, read as the tariff reads it: a weight (kgPer) or a count (COUNTS), the
+ * UN/ECE Recommendation 20 codes invoices print among them (PCE, KGM, SET, MTR; RL-08); the supplier's own documents keep
+ * theirs, and a unit neither reads stays as written. */
+export const unitIn = (unit: string, lang: Lang) => {
+  if (lang !== "ru") return unit;
+  const named = UNIT_RU[unit] ?? UNIT_RU[unit.toLowerCase()];
+  if (named) return named;
+  const kg = kgPer(unit), count = Object.keys(COUNTS).find((k) => COUNTS[k].test(unitKey(unit)));
+  return kg === 1 ? "кг" : kg === 1000 ? "т" : count ? COUNT_RU[count] ?? unit : unit;
+};
 /** A weight in kilograms, its number already formatted, in the reader's language: never a hand-written "kg" on a screen
  * (server/scripts/check-wording.mjs; manual run M36). */
 export const kgIn = (n: string, lang: Lang) => `${n} ${unitIn("kg", lang)}`;

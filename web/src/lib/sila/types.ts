@@ -244,7 +244,7 @@ export const ENTERED_MAX = {
   number: 80, incoterm: 80, vessel: 120, voyage: 60, flight: 120, plate: 40, trailer: 40, attached: 300, container: 500, issuingBody: 200,
   producerName: 200, verifyRef: 80, body: 120, pol: 120, pod: 120, creditRef: 80, buyerName: 200, availableWith: 120,
   rules: 40, amendment: 40, marks: 500, payBank: 140, payAccount: 60, transitNo: 40, seal: 200, shipper: 200, notify: 200, against: 80, warehouse: 200, svhNo: 60, controlPost: 8, entryPost: 20, unk: 40, procedure: 40, applicant: 200, regs: 400, establishment: 60, establishments: 600, species: 300, transshipAt: 120, shutOutBill: 60,
-  driver: 200, orderedBy: 200, carriedBy: 200, grantee: 200, itemCode: 10, decisionNo: 80,
+  driver: 200, orderedBy: 200, carriedBy: 200, grantee: 200, itemCode: 10, decisionNo: 80, itemName: 300, holderInn: 12, declPost: 8,
 } as const;
 export const LINE_MAX = { desc: 500, unit: 30, batch: 60, model: 120, maker: 200, brand: 120, specs: 300 } as const;
 /** How many of a document's lists Sila takes, and the ranges of its figures: the server holds them (core/registry.ts),
@@ -270,7 +270,7 @@ export const DOC_TYPES = [
   // company papers
   "CR", "SIG", "MANDATE", "CBL", "EXTRACT", "BANKREF", "UBO", "AUTH", "BANKLIC", "SHIPAGENT", "AGENTAPPT", "CARRIAGE",
   // customs and port
-  "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "DO1", "VEHDOC", "TIRAPPR",
+  "DECL", "CHECKREP", "PRE", "RELEASE", "DUTY", "EXPORTDECL", "ENTRYDECL", "TIR", "ATA", "GATE", "DO1", "VEHDOC", "VEHLEASE", "TIRAPPR",
   // the road carriage's contracts and handover (ГК РФ ст. 785, 801; КДПГ ст. 34), and goods in parts under one code
   // (ТК ЕАЭС ст. 117; 289-ФЗ ст. 16, 103)
   "CARRCONTRACT", "FWDCONTRACT", "POA", "CLASSDEC", "PLANNOTICE",
@@ -323,8 +323,9 @@ export type Financing = (typeof FINANCING)[number];
 /** A documentary collection: documents against payment (D/P) or against acceptance of a draft (D/A), URC 522 Art. 7. */
 export const COLLECTIONS = ["dp", "da"] as const;
 export type Collection = (typeof COLLECTIONS)[number];
-/** Who owes a rule's document: a party by its role; "freight" is the forwarder that bills the freight, else the importer. */
-export const RULE_OWNERS = [...PROFILES, "broker", "agent", "freight"] as const;
+/** Who owes a rule's document: a party by its role; "freight" is the forwarder that bills the freight, else the importer;
+ * "carriage" the forwarder, else whoever contracts the carriage (incoterms.ts carriageBooker). */
+export const RULE_OWNERS = [...PROFILES, "broker", "agent", "freight", "carriage"] as const;
 export type RuleOwner = (typeof RULE_OWNERS)[number];
 /** A document of origin's form: a certificate on form A, the exporter's declaration of origin on the commercial documents
  * (both for the EAEU's tariff preference, Решение Совета ЕЭК № 60, пп. 24, 32), or a general certificate of origin. */
@@ -514,6 +515,12 @@ export type Doc = {
    * notification of planned supplies: the decision's number they go under */
   itemCode?: string;
   decisionNo?: string;
+  /** a classification decision for goods in disassembled form, as its form states them (Приказ ФТС № 194, графы 2, 3
+   * and the item's name): the item's name as the decision gives it (the declaration's box 31, item 1), the ИНН of the
+   * person it is given to, and the customs office the components are to be declared at (ТК ЕАЭС ст. 117 п. 3; RL-01, RL-02) */
+  itemName?: string;
+  holderInn?: string;
+  declPost?: string;
   /** a road consignment note's box 5: the documents attached to it, as it lists them (QA DCT-05) */
   attached?: string;
   container?: string;
@@ -1095,6 +1102,9 @@ export type Shipment = {
    * ст. 117; 289-ФЗ ст. 16, 103). The declarant says it.
    */
   parts?: "one" | "several";
+  /** Of goods in several consignments: this consignment carries the item's last component, which the declarant says
+   * (Решение КТС № 257, п. 41.8: its declaration is marked «ЗПК» and carries the item's totals; road.ts componentFeature). */
+  partsLast?: true;
   /**
    * An invoice on the file doesn't give each line's origin (engine.ts statesOrigin): of
    * goods from outside the EAEU and the Arab states, a certificate of origin stands for it (O-COO-INV). Sila keeps it as
@@ -1471,7 +1481,8 @@ export type Rule = {
   layer: Layer;
   type: DocType;
   label?: Bi; // when the document has a more specific name under this rule (an EAEU certificate of origin)
-  /** "freight": the forwarder that bills the freight, else the importer that paid it */
+  /** "freight": the forwarder that bills the freight, else the importer that paid it; "carriage": the forwarder, else
+   * whoever contracts the carriage (the carrier's contracts and its vehicle's papers) */
   owner: RuleOwner;
   due: Milestone;
   /**

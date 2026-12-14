@@ -301,6 +301,16 @@ export const MESSAGES = {
     ru: "Договоры не складываются в одну цепочку, где перевозчик по каждому договору — заказчик по следующему: {pairs}. Добавьте недостающий договор или исправьте наименования так, как они указаны в договорах",
     p: { pairs: "code" },
   },
+  "check.vehicle.on": {
+    en: "The vehicle isn't the carrier's own, and the file has its {docs}", ru: "Транспортное средство не в собственности перевозчика; в досье есть: {docs}",
+    p: { docs: "list" },
+    note: "By road, the vehicle's documents say the carrier holds it on a lease or a power of attorney, and that document is on the file (road.ts vehicleCheck; ГК РФ ст. 632, 642; ТК ЕАЭС ст. 89). TR-01.",
+  },
+  "check.vehicle.waits": {
+    en: "The vehicle's documents say the carrier doesn't own it: waits for the {docs} it holds it on, which go with the registration certificates",
+    ru: "По документам на транспортное средство оно не в собственности перевозчика: ожидается {docs}, на основании которого перевозчик им пользуется; он прилагается к свидетельствам о регистрации",
+    p: { docs: "list" },
+  },
   "check.parts.notListed": {
     en: "Customs gives this decision, until the Commission's list, for groups 84–86 and 88–90 and headings 7308, 7309, 8701, 8702, 8704 10, 8705, 8709, 9301 and 9406 (Federal Law 289-FZ, Art. 392): {code} isn't among them",
     ru: "До утверждения Комиссией перечня таможня принимает такое решение для групп 84–86 и 88–90 и позиций 7308, 7309, 8701, 8702, 8704 10, 8705, 8709, 9301 и 9406 (289-ФЗ, ст. 392 ч. 3): {code} к ним не относится",
@@ -315,6 +325,25 @@ export const MESSAGES = {
     en: "The decision's term ends on {until}, before the goods arrive on {eta}: components brought in after it are declared under their own codes",
     ru: "Срок действия решения истекает {until}, до прибытия товаров {eta}: компоненты, ввезенные после него, декларируются по своим кодам",
     p: { until: "date", eta: "date" },
+  },
+  "filing.componentTotals.files": {
+    en: "{n, plural, one {# declaration} other {# declarations}}", ru: "{n, plural, one {# ДТ} few {# ДТ} many {# ДТ} other {# ДТ}}",
+    p: { n: "n" },
+  },
+  "check.parts.holder": {
+    en: "The decision was issued to the company with taxpayer number {holder}; the declarant's is {inn}. Only the person the decision was issued to declares the components",
+    ru: "Решение выдано лицу с ИНН {holder}; ИНН декларанта — {inn}. Компоненты декларирует лицо, которому выдано решение",
+    p: { holder: "code", inn: "code" },
+  },
+  "check.parts.office": {
+    en: "The decision names customs office {named} for the declarations; this one is registered at {at}. Every component is declared to one customs office",
+    ru: "В решении указан таможенный орган декларирования {named}; эта ДТ зарегистрирована в {at}. Все компоненты декларируются одному таможенному органу",
+    p: { named: "code", at: "code" },
+  },
+  "check.parts.offices": {
+    en: "This declaration is registered at {at}; the item's other components were declared at {others}. Every component is declared to one customs office",
+    ru: "Эта ДТ зарегистрирована в {at}; другие компоненты товара задекларированы в {others}. Все компоненты декларируются одному таможенному органу",
+    p: { at: "code", others: "list" },
   },
   "check.parts.otherDecision": {
     en: "The {doc} names decision {named}; the decision on the file is {ours}", ru: "{doc}: указано решение {named}; в досье — решение {ours}",
@@ -1656,6 +1685,7 @@ export const MESSAGES = {
   "history.setPurpose.1": { en: "Stated that the goods are imported for {purpose}: the conformity document isn't asked (Decision No. 130, point 6), the declarant's notification is", ru: "Указана цель ввоза: {purpose}. Документ о соответствии не запрашивается (Решение Совета ЕЭК № 130, п. 6), запрашивается уведомление декларанта", p: { purpose: "text" } },
   "history.setParts.one": { en: "Stated that the goods are one item in parts, in this consignment, declared under the complete item's code", ru: "Указано, что товары — одно изделие в разобранном виде в этой партии, декларируемое по коду изделия в сборе" },
   "history.setParts.several": { en: "Stated that the goods are components of one item coming in several consignments, under customs' classification decision", ru: "Указано, что товары — компоненты одного изделия, ввозимые разными партиями по решению таможни о классификации" },
+  "history.setParts.last": { en: "Stated that this consignment carries the last component of the item, under customs' classification decision: its declaration carries the item's totals", ru: "Указано, что в этой партии — последний компонент изделия по решению таможни о классификации: в декларации на него указываются итоги по изделию" },
   "history.setParts.off": { en: "Withdrew that the goods are one item in parts: each part is declared under its own code", ru: "Снято указание, что товары — одно изделие в разобранном виде: каждая часть декларируется по своему коду" },
   "history.setPurpose.2": { en: "Withdrew the purpose of import: an ordinary import, the conformity document is asked again", ru: "Цель ввоза снята: обычный ввоз, документ о соответствии запрашивается снова" },
   "history.recordExemption.1": { en: "{body} exempted these goods from {label} (reference {no}, {day}): it is no longer asked", ru: "{body}: товары освобождены от требования «{label}» (номер {no}, {day}); оно больше не запрашивается", p: { body: "text", label: "text", no: "code", day: "date" }, moved: true },

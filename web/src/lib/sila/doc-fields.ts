@@ -182,7 +182,8 @@ export function docFields(type: DocType): Row[] {
   if (type === "POA") add(text("grantee", ui(ENTRY_UI.givenTo), { read: undefined, wide: true, start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }));
   // (goods in parts under the complete item's code: the decision's code and term, and the decision the specification and
   // the notification go under; ТК ЕАЭС ст. 117, 289-ФЗ ст. 103)
-  if (type === "CLASSDEC") add(text("itemCode", ui(ENTRY_UI.completeItemCode), { read: undefined, ltr: true, start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }));
+  if (type === "CLASSDEC") add(text("itemCode", ui(ENTRY_UI.completeItemCode), { read: undefined, ltr: true, start: () => "" }), text("itemName", ui(ENTRY_UI.completeItemName), { read: undefined, wide: true, start: () => "" }),
+    text("holderInn", ui(ENTRY_UI.decisionHolderInn), { read: undefined, ltr: true, start: () => "" }), text("declPost", ui(ENTRY_UI.decisionDeclPost), { read: undefined, ltr: true, start: () => "" }), day("validUntil", ui(ENTRY_UI.validUntil), { start: () => "" }));
   if (type === "PLANNOTICE" || type === "BOM") add(text("decisionNo", ui(ENTRY_UI.decisionItGoesUnder), { read: undefined, ltr: true, start: () => "" }));
   if (type === "EXPORTDECL") add(currencyRow(() => b("Pick the currency the document is in.", "Выберите валюту документа.")));
   // the marks printed on the packages: the declaration's "marks and numbers"

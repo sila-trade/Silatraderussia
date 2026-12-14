@@ -66,6 +66,11 @@ describe("goods of the Union from another member state", () => {
     expect(JSON.stringify(planOf("gorizont", id))).not.toMatch(/broker|customs declaration/i);
     // (nor can one be given the file)
     expect(() => open("KZ", undefined, { broker: "tpartner" })).toThrow(expect.objectContaining({ code: "union_no_broker" }));
+    // (no customs value: no freight invoice nor the buyer's insurance for it, and nothing due before a declaration, PS-02)
+    const fca = open("KZ", undefined, { incoterm: "FCA Almaty" });
+    expect(file(fca).checklist.map((i) => i.type)).not.toContain("FREIGHT");
+    expect(file(fca).checklist.map((i) => i.rule)).not.toContain("T-INSBUYER");
+    expect(file(fca).checklist.filter((i) => i.due === "before_declaration")).toEqual([]);
   });
 
   it("cross no customs border: no post, though any other file needs one", () => {

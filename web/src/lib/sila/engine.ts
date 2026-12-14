@@ -8,6 +8,7 @@ import { HOME, nextWorkingDay } from "./home";
 import { modeTerms } from "./mode-words";
 import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
+import { carriageBooker } from "./incoterms";
 import { invoiceIsProforma, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
 import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
@@ -28,7 +29,7 @@ import { animalFood } from "./regulation/tests";
 import { sugarCodeOn } from "./regulation/sugar";
 import { arrivesOn, declarationOwed, ratesDay, validOn } from "./declared";
 import { sameCompany } from "./parties";
-import { chainCheck, partsCheck } from "./road";
+import { chainCheck, partsCheck, vehicleCheck } from "./road";
 import { LIBRARY } from "./library";
 import { offChecklist } from "./rows";
 
@@ -57,6 +58,10 @@ export function dueAt(m: Milestone, s: Pick<Shipment, "etd" | "eta" | "mode" | "
  * issues it on accepting the order, which no rule times (the owner's decision A1, 16 October). A credit's opening day
  * and a payment's validity, which the proforma states, are set from it (actions.ts paymentDates).
  */
+/** When a rule's document is due on a file: as the rule says, but goods of the Union from another member state are
+ * declared to no customs (Договор о ЕАЭС, прил. 18, п. 14), so what is due before the declaration is due by their
+ * arrival (PS-02). */
+export const ruleDue = (r: Pick<Rule, "due">, s: Pick<Shipment, "origin">): Milestone => (r.due === "before_declaration" && withinUnion(s) ? "before_arrival" : r.due);
 export const ruleDueAt = (it: Pick<ChecklistItem, "type" | "due"> & Partial<Pick<ChecklistItem, "owedSince">>, s: Parameters<typeof dueAt>[1]) =>
   (it.type === "PROFORMA" ? undefined : notBefore(dueAt(it.due, s), it.owedSince));
 const notBefore = (t: string | undefined, since: string | undefined) => (t && since && homeDay(t) < homeDay(since) ? since : t);
@@ -237,6 +242,9 @@ export function ownerOf(owner: Rule["owner"], s: Pick<Shipment, "importer" | "ex
   if (owner === "forwarder") return s.forwarder ?? (incotermOf(s.incoterm ?? "").rule === "EXW" ? s.importer : s.exporter);
   // the freight invoice: the importer's forwarder bills it, so it sends it with the bill of lading; without one, the importer
   if (owner === "freight") return s.forwarder ?? s.importer;
+  // the carrier's own papers (its contracts, its vehicle's documents, the handover's power of attorney): the forwarder's
+  // that organises the carriage; without one, whoever contracts the carriage under the terms (FD-01)
+  if (owner === "carriage") return s.forwarder ?? carriageBooker(s);
   // the shipping agent issues the delivery order into the file; until one is known, the broker collects it
   if (owner === "agent") return s.agent ?? s.broker ?? s.importer;
   return s.broker ?? s.importer;
@@ -710,8 +718,8 @@ export function itemFor(r: Rule, s: Shipment, kw?: TnvedLine[]): ChecklistItem {
     type: r.type,
     label: name,
     owner: ownerOf(r.owner, s),
-    due: r.due,
-    dueAt: ruleDueAt({ type: r.type, due: r.due }, s),
+    due: ruleDue(r, s),
+    dueAt: ruleDueAt({ type: r.type, due: ruleDue(r, s) }, s),
     state: "to_submit" as ItemState,
     rule: r.id,
     layer: r.layer,
@@ -1811,7 +1819,7 @@ function lawBars(st: Pick<State, "docs" | "orgs"> & Partial<Pick<State, "measure
  * or gone fails to compile; what a kind of check means for every reader (a bar, customs' weight, the parties' own) is
  * a property of the check, set below where the checks are made, never a list of names in each reader (the owner, 9 Nov).
  */
-export const CHECK = { added: "added", coverWeights: "cover-weights", seals: "seals", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", hs: "hs", insurance: "insurance", listed: "conformity-lists", invoiceMaker: "invoice-maker", issuer: "issuer", math: "math", measures: "measures", origin: "origin", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", transfer: "transfer", typeApproval: "type-approval", validity: "validity", weights: "weights" } as const;
+export const CHECK = { added: "added", coverWeights: "cover-weights", seals: "seals", analysisBatches: "analysis-batches", banks: "banks", buyer: "buyer", carriers: "carriers", vehicle: "vehicle", parts: "parts", certificateGoods: "certificate-goods", applicant: "applicant", establishment: "establishment", conditions: "conditions", consignee: "consignee", deliveryOrder: "delivery-order", freight: "freight", contract: "contract", credit: "credit", place: "place", post: "post", declared: "declared", duplicate: "duplicate", entry: "entry", export: "export", hs: "hs", insurance: "insurance", listed: "conformity-lists", invoiceMaker: "invoice-maker", issuer: "issuer", math: "math", measures: "measures", origin: "origin", proforma: "proforma", references: "references", unk: "unk", shelfLife: "shelf-life", shutOut: "shut-out", sugar: "sugar", terms: "terms", transfer: "transfer", typeApproval: "type-approval", validity: "validity", weights: "weights" } as const;
 export type CheckKey = (typeof CHECK)[keyof typeof CHECK];
 /** The bodies' numbers in ТН ВЭД's lists (law-ru.ts) the checks read: the Ministry of Health's medicines, and
  * Roskomnadzor's radio-electronic means. */
@@ -2403,7 +2411,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   // 8b. the invoice is on the deal's delivery terms (rule and named place)
   checks.push(termsOfAll(s, partDocs(st, s, "INV")));
   // a change of truck on the way: the chain of carriers; one item in parts: its classification decision (road.ts)
-  for (const c of [chainCheck(st, s), partsCheck(st, s)]) if (c) checks.push(c);
+  for (const c of [chainCheck(st, s), vehicleCheck(st, s), partsCheck(st, s)]) if (c) checks.push(c);
   // 8c. the invoice against the seller's proforma: the same goods at the same unit prices, in the same currency. A
   //     difference is a flag for the importer, its seller and its broker, never a hold: prices change by agreement, and
   //     the importer confirms one it agreed (the owner, 7 November: W5, an invoice at USD 0.58 a cup for the

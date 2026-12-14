@@ -19,7 +19,8 @@ import { afterImportWords, freightBeyondWords, ratesWords,     inPriceWords } fr
 import { useTariff } from "./tariff-codes";
 import { dutyCard } from "@/lib/sila/goods-card";
 import { GOODS_UI } from "@/lib/sila/broker-ui";
-import { summarySpec, summarySpecCsv } from "@/lib/sila/summary-spec";
+import { SPEC_WIDTHS, summarySpec, summarySpecTable } from "@/lib/sila/summary-spec";
+import { xlsxOf } from "@/lib/xlsx-write";
 
 /**
  * The goods as the supplier's invoice lists them, against the EAEU tariff: what each code is, its duty rate here, the
@@ -145,7 +146,13 @@ function SummarySpec({ s, me }: { s: Shipment; me: Me }) {
   const { lang } = useT();
   const spec = summarySpec(me.st, s);
   if (!spec) return null;
-  const href = `data:text/csv;charset=utf-8,${encodeURIComponent(`\uFEFF${summarySpecCsv(spec)}`)}`;
+  // (an Excel workbook: its numbers stay numbers and its codes codes in any locale, PS-01)
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([xlsxOf("Спецификация", summarySpecTable(spec), SPEC_WIDTHS) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    const a = document.createElement("a");
+    a.href = url; a.download = `${s.id}-сводная-спецификация.xlsx`; a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
   return (
     <details className="border-t border-line px-5 py-3 text-[12.5px]">
       <summary className="cursor-pointer font-medium text-fg">{say(GOODS_UI.summarySpec)} <span className="font-normal text-muted">· {spec.invoices}</span></summary>
@@ -175,7 +182,7 @@ function SummarySpec({ s, me }: { s: Shipment; me: Me }) {
           </tbody>
         </table>
       </div>
-      <a href={href} download={`${s.id}-сводная-спецификация.csv`} className={cx(btn.secondary, "mt-2 inline-flex px-2.5 py-1 text-[12.5px]")}>{say(GOODS_UI.saveTable)}</a>
+      <button type="button" onClick={save} className={cx(btn.secondary, "mt-2 inline-flex px-2.5 py-1 text-[12.5px]")}>{say(GOODS_UI.saveTable)}</button>
     </details>
   );
 }

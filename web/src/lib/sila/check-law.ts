@@ -95,6 +95,13 @@ export const CHECK_LAW: Record<CheckKey, { rule: Bi; cite: Cite[]; practice?: Bi
     cite: cite("ru-fz-61-2010") },
   "type-approval": { rule: b("Each vehicle model on the invoice is on the type approval (ОТТС) or the certificate of its construction's safety (СБКТС) the file carries.", "Каждая модель транспортного средства из инвойса указана в одобрении типа (ОТТС) или свидетельстве о безопасности конструкции (СБКТС), приложенном к досье."),
     cite: cite("tr-ts-018", "A1-7", "A1-8") },
+  // (the road checks, road.ts: RL-04)
+  carriers: { rule: b("With a change of truck on the way, the contracts of carriage make one chain from whoever ordered the carriage to the carrier that delivers, each carrier the next contract's customer.", "При смене автомобиля в пути договоры перевозки образуют одну цепочку от заказчика перевозки до перевозчика, который доставляет груз: перевозчик по каждому договору — заказчик по следующему."),
+    cite: [...cite("cmr-1956", "34", "35"), ...cite("eaeu-customs-code", "89")] },
+  vehicle: { rule: b("A road vehicle the carrier doesn't own goes with the lease or the power of attorney it holds it on, beside its registration certificates.", "Если транспортное средство не в собственности перевозчика, к свидетельствам о регистрации прилагается договор аренды или доверенность, на основании которых он им пользуется."),
+    cite: [...cite("ru-gk-2", "632", "642"), ...cite("eaeu-customs-code", "89")] },
+  parts: { rule: b("Components of one item in several consignments go under customs' classification decision: its code on every line, within its term, issued to the declarant, every component declared to one customs office, and the notification and the specification naming it.", "Компоненты одного товара, ввозимые несколькими партиями, декларируются по решению таможни о классификации: его код в каждой строке, в пределах срока его действия, решение выдано декларанту, все компоненты декларируются одному таможенному органу, уведомление и спецификация ссылаются на него."),
+    cite: [...cite("eaeu-customs-code", "117"), ...cite("ru-fz-289-2018", "103", "392")] },
   entry: { rule: b("Live animals enter only at a post with a veterinary quarantine.", "Живые животные ввозятся только через пост с ветеринарным карантином."),
     cite: cite("cu-317-2010") },
 };

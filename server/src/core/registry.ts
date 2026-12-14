@@ -77,7 +77,7 @@ const enteredFields = {
   date: iso.optional(), currency: currency.optional(), incoterm: text(M.incoterm).optional(), total: money.optional(),
   packages: z.number().int().min(0).max(1e9).optional(), grossKg: money.optional(), netKg: money.optional(), vessel: text(M.vessel).optional(), voyage: text(M.voyage).optional(),
   flight: text(M.flight).optional(), plate: text(M.plate).optional(), trailer: text(M.trailer).optional(), attached: text(M.attached).optional(), onBoard: iso.optional(), container: text(M.container).optional(), seal: text(M.seal).optional(), shipper: text(M.shipper).optional(), against: text(M.against).optional(), warehouse: text(M.warehouse).optional(), svhNo: text(M.svhNo).optional(), controlPost: text(M.controlPost).optional(), entryPost: text(M.entryPost).optional(), storedOn: iso.optional(), notify: text(M.notify).optional(), freight: z.enum(["prepaid", "collect"]).optional(), transitNo: text(M.transitNo).optional(), unk: text(M.unk).optional(), applicant: text(M.applicant).optional(), regs: text(M.regs).optional(), establishment: text(M.establishment).optional(), establishments: text(M.establishments).optional(), species: text(M.species).optional(), appendix: z.enum(["I", "II", "III"]).optional(), validUntil: iso.optional(), issuedIn: country.optional(),
-  driver: text(M.driver).optional(), held: z.enum(["own", "lease", "poa"]).optional(), orderedBy: text(M.orderedBy).optional(), carriedBy: text(M.carriedBy).optional(), grantee: text(M.grantee).optional(), itemCode: text(M.itemCode).optional(), decisionNo: text(M.decisionNo).optional(),
+  driver: text(M.driver).optional(), held: z.enum(["own", "lease", "poa"]).optional(), orderedBy: text(M.orderedBy).optional(), carriedBy: text(M.carriedBy).optional(), grantee: text(M.grantee).optional(), itemCode: text(M.itemCode).optional(), decisionNo: text(M.decisionNo).optional(), itemName: text(M.itemName).optional(), holderInn: z.string().regex(/^\d{10}(\d{2})?$/).optional(), declPost: z.string().regex(/^\d{8}$/).optional(),
   issuingBody: text(M.issuingBody).optional(), form: z.enum(COO_FORMS).optional(), lines: z.array(docLine).max(L.lines).optional(),
   // (a party of the file, or "" for someone else, a party not on Sila: the document's table takes the blank as an
   // answer, doc-fields.ts; manual run 04, a bill to the order of the remitting bank refused here)
@@ -222,7 +222,7 @@ export const TYPED = {
   // what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6); "" takes it back
   setPurpose: spec(t(id, z.enum([...PURPOSES, ""])), onFile, { ws: ["trade", "broker"] }),
   // the goods are one item in parts under the complete item's code, in one consignment or several (ТК ЕАЭС ст. 117); "" takes it back
-  setParts: spec(t(id, z.enum(["one", "several", ""])), onFile, { ws: ["trade", "broker"] }),
+  setParts: spec(t(id, z.enum(["one", "several", "last", ""])), onFile, { ws: ["trade", "broker"] }),
   // the file with everything on it, any file whose checks name it (checked again once it is gone), and its trail
   deleteShipment: spec(t(id), (a, actor) => ({ filesWhere: [{ where: "id = $1 or (data->'checks')::text like '%' || $1 || '%'", params: [a[0]] }, ...unsignedOf(actor.org).filesWhere], mandatesOf: [actor.org], trailOf: a[0] as string }), { ws: ["trade", "broker"] }),
   // a sandbox's files, every one, with their trails (policy: canClearFiles)
