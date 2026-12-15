@@ -1691,7 +1691,8 @@ export function actNotices(st: St & Pick<State, "mandates">, s: Shipment, before
     }
     const row = rowOf(a);
     // (a document newly asked of a company other than the importer: its request)
-    if (row && a.state === "open" && w?.state !== "open" && !!a.org && a.org !== s.importer && !a.offline && (!acted.has(a.org) || sent.has(a.org))) asked.set(a.org, [...(asked.get(a.org) ?? []), a]);
+    // (or open still, and passed to another company: the forwarder the supplier named, the company it handed its documents to)
+    if (row && a.state === "open" && (w?.state !== "open" || w.org !== a.org) && !!a.org && a.org !== s.importer && !a.offline && (!acted.has(a.org) || sent.has(a.org))) asked.set(a.org, [...(asked.get(a.org) ?? []), a]);
     else if (row && a.state === "open" && acted.has(a.org)) continue;
     // (open now, or open to another company than before: a new supplier named in place of one that declined)
     // (an act done outside Sila, the carriage booked with the carrier, is told on opening to a doer that is on Sila where it
@@ -1708,7 +1709,7 @@ export function actNotices(st: St & Pick<State, "mandates">, s: Shipment, before
     // (a row's: the bill issued in Sila has its issuer named by its own notice, actions.ts askLine)
     const named = row;
     if (named && a.state !== "done" && !!w && !!a.org && w.org !== a.org)
-      for (const to of [s.importer, s.broker, ...(TRANSPORT_ITEMS.includes(named.type) ? [s.exporter] : [])])
+      for (const to of [side, s.broker, ...(TRANSPORT_ITEMS.includes(named.type) ? [s.exporter] : [])])
         if (to && to !== a.org && !acted.has(to)) told.push({ to, title: msg("title.askLine.2", { billOn: { text: named.label }, id: { org: a.org } }), act: key(a), mail: "update", named: true });
   }
   // (a document sent back by hand for correction: its sender hears what to correct, by the correction e-mail, and the

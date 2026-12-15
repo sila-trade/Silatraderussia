@@ -83,7 +83,8 @@ describe("a forwarder, line or agent declines what it was asked for", () => {
     // (it was asked for 3 documents, its freight invoice among them, where the first was asked for 2)
     expect(asked()).toEqual(first);
     const mail = st.mails.find((m) => m.shipment === id && m.to === "severput" && m.kind === "documents_asked")!;
-    expect(mail.subject.en).toMatch(new RegExp(`needs ${first.length} documents`));
+    // (its e-mail asks for what is to send now, its waybill; the delivery order on the goods' arrival: the act table, C2)
+    expect(mail.subject.en).toMatch(/needs your sea waybill/);
   });
 
   it("the supplier declining the order is news to the importer, e-mailed at once: there is nothing to correct", () => {

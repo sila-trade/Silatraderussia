@@ -3,7 +3,7 @@ import type { Bi } from "../../i18n";
 import { PAYMENT_KINDS, throughBanks, type ActsSeen, type ChecklistItem, type DocType, type Payment, type Shipment, type State } from "../types";
 import { CARRIAGE_TYPES } from "../catalog";
 import { carriageBooker, sellerCarries } from "../incoterms";
-import { BEFORE_PAYMENT, eucp, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
+import { BEFORE_PAYMENT, eucp, heldForAdvance, heldForCredit, heldForProforma, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
 import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../stage";
 import { byDue, isApproval, type StepKey } from "../process";
 import { AGENT_ISSUES, declaredFromRow, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
@@ -493,9 +493,9 @@ export type Acts = ActNow[] & { events?: Set<string> };
  * (the importer's side, for what the law or the deal calls for). Rows held by customs or an agency are theirs, not a
  * party's act.
  */
-/** An act whose notices go from its row (`fromRow`), and a document's sending; a request for documents and who sends one
- * in another's place ("asks", "named", act-words.ts actNotices), not yet. */
-export const fromRow = (id: string) => id.startsWith("send.") || !!ACTS.find((a) => a.id === id)?.fromRow;
+/** An act whose notices go from its row (`fromRow`), a document's sending, a request for documents and who sends one in
+ * another's place ("asks", "named", act-words.ts actNotices): the commands' own are held back for them (actions.ts notify). */
+export const fromRow = (id: string) => id.startsWith("send.") || id === "asks" || id === "named" || !!ACTS.find((a) => a.id === id)?.fromRow;
 
 export function docActs(s: Shipment): Act[] {
   const roleOf = (org: string): Role | undefined => org === s.exporter || s.suppliers?.includes(org) ? "supplier" : org === s.importer ? "importer"
@@ -593,7 +593,10 @@ export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   const list: ActNow[] = [...plan, ...docActs(s).filter((a) => !made.has(a.doc))].map((a) => onFile(a, s)).map((act) => {
     const row = rows.get(act.id);
     const after = [...before(s, row ? rowEvents(s, row) : act.entry ?? act.done.split("|")), ...(act.due ?? [])];
-    const on = after.filter((e) => !has(ev, e));
+    // (a document held back for the credit, the payment in advance or the proforma waits for it, as the commands and the
+    // company's own list hold it: bank.ts heldBack, one rule; C2)
+    const hold = !row ? undefined : heldForCredit(st, s, row) ? "credit:in" : heldForAdvance(s, row) ? "advance:received" : heldForProforma(s, row) ? "in:PROFORMA" : undefined;
+    const on = [...after, ...(hold && !after.includes(hold) ? [hold] : [])].filter((e) => !has(ev, e));
     // (a row is done once its document is in and nothing is asked of it again: one sent back for correction is open; and
     // so is an act whose document is sent back, the importer's transfer confirmation its broker returned under the advance
     // it paid: its row is that act's, never one of its own, release run of 30 November)

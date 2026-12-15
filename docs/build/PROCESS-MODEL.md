@@ -279,14 +279,15 @@ filed in the customs system, the drawdown request, the originals by train.
 
 - C1, corrections (99a305e5, 30 November): a document sent back by hand is a file event (`trace.ts` `back:<row>`), told
   by the table to its sender with the reason, and to the importer.
-- C2, requests for documents, tried on 15 December and not moved. With the table deciding who is asked and when, and
-  each command's request giving the reason in its own words, the wording held on every walk; but the table asked where
-  no command does, as its open rows don't follow the commands' holds: a forwarder's vehicle papers on a credit file
-  before the credit is in (bank.ts heldBack), the agent's delivery order once the bank's shipping guarantee is
-  recorded, the supplier's veterinary certificate once the importer's permit is in, and others on air files (36 of 456
-  walks in five files). Who sends a document in another's place ("named") told the importer of the forwarder it had
-  just named itself, on most walks. Both stay with their commands until the act table's open rows read the same holds
-  (`bank.ts` heldBack into `acts.ts` docActs); account notices are not acts of a file.
+- C2, requests for documents (15 December, second attempt): moved. The act table's open rows read the commands' holds
+  (`bank.ts` heldBack in `acts.ts` actsNow), so the forwarder's papers wait for the credit, the payment or the proforma
+  as its list does; the table alone decides whether and for what a company is asked now, and a command's request
+  lends only its words, where it asks for just what the table asks (`actions.ts` notify, tellActs). Who sends a document
+  in another's place ("named") goes from the table to the importer's side, its broker and, for the transport document,
+  the supplier, never to the company that named it. Shadowed on every walk before the switch (the commands' requests
+  and the table's recorded side by side); the differences left were the table's, by the rules: the delivery order on
+  arrival, a certificate after the permit it is made to, no eBL asked of the supplier. Guard `hand-asks` (15 commands
+  still word a request) may only fall.
 - C3, who sees what: already one fact (`view.ts` seesDoc); whether a checked document goes to the broker at once or
   through the importer is chosen at opening (`autoRelease`), as the owner left it.
 - C4, participants from the configuration (`participants.ts` participantsOf): every part the file's acts call for,

@@ -546,9 +546,8 @@ export function dropInvoice(st: State, a: Actor, shipId: string, part: number) {
 function askFreight(st: State, s: Shipment) {
   const fr = s.checklist.find((i) => i.type === "FREIGHT" && isOpen(i) && !onImporterSide(s, i.owner) && !st.requests.some((r) => r.shipment === s.id && r.to === i.owner && r.keys.includes(i.key)));
   if (!fr || !st.orgs[fr.owner]) return;
+  // (the act table asks it, as the loading is told: actions.ts tellActs)
   askOwner(st, s, fr.owner, [fr.key], s.importer);
-  notify(st, wsOf(st, fr.owner), fr.owner, msg("notice.askFreight.1", { importer: { org: s.importer }, label: { text: fr.label, noun: true } }),
-    fileLine(s), fileHref(wsOf(st, fr.owner), s.id), { mail: "documents_asked", asks: [fr.key] });
 }
 /** The documents a "needs N documents" notice asks for, each by name: its e-mail says "Upload what is asked above", so
  * they are what is above (manual run M4 F41, 12 November: "needs 1 document" over nothing). */
@@ -567,9 +566,8 @@ function askOwner(st: State, s: Shipment, to: string, keys: string[], from: stri
 function askForwarder(st: State, s: Shipment, from = s.importer) {
   const fw = forwarderAsks(s).map((i) => i.key), to = s.forwarder;
   if (!to || !fw.length || !st.orgs[to]) return;
+  // (the act table asks it, as the change is told: actions.ts tellActs)
   askOwner(st, s, to, fw, from);
-  notify(st, wsOf(st, to), to, (asks) => msg("notice.nameForwarder.1", { org: { org: from, role: true }, count: counted("document", asks.length, "obj") }),
-    fileLine(s), fileHref(wsOf(st, to), s.id), { mail: "documents_asked", asks: fw });
 }
 
 /**
@@ -729,18 +727,33 @@ function askedMailLines(st: State, shipment: string | undefined, keys: string[],
 let tableFile: string | undefined, tableKnown: Set<string> | undefined;
 /** A command's notices of acts told from their rows, kept aside until the table has told the file. */
 let held: { file: string; org: string; act: string; send: () => void }[] | undefined;
+/** A command's request for documents on a file the table tells, kept aside: the table alone says whether, and for what, a
+ * company is asked now (tellActs); the command's words go out where it asks for just what the table asks. */
+let asksHeld: { file: string; org: string; keys: string[]; send: (keys: string[]) => void }[] | undefined;
 /** The act table's notices for a change on a file, each with the e-mail its act makes: those of the acts told from their
  * rows (acts.ts fromRow), the file's line under what has no line of its own. */
+const sameKeys = (x: string[], y: string[]) => x.length === y.length && x.every((k) => y.includes(k));
 function tellActs(st: State, s: Shipment, before: Acts, by?: string): { to: string; acts: string[] }[] {
-  const told = actNotices(st, s, before, actsNow(st, s, clock()), by, clock(), fromRow);
+  const after = actsNow(st, s, clock()), told = actNotices(st, s, before, after, by, clock(), fromRow);
   for (const n of told) {
+    // (the command that asked for just these documents says it in its own words: the credit's documents, an invoice to fix)
+    const mine = n.mail === "documents_asked" ? asksHeld?.findIndex((h) => h.file === s.id && h.org === n.to && sameKeys(h.keys, n.asks ?? [])) ?? -1 : -1;
+    if (mine >= 0) { asksHeld!.splice(mine, 1)[0].send(n.asks ?? []); continue; }
     const ws = wsOf(st, n.to), where = { shipment: s.id, ...(n.to === CUSTOMS ? { post: s.post } : {}) };
     notify(st, ws, n.to, n.title, n.body ?? fileLine(s), n.href ?? fileHref(ws, s.id), n.mail === "documents_asked" ? { ...where, mail: "documents_asked", asks: n.asks ?? [] } : { ...where, ...(n.mail ? { mail: n.mail } : {}), ...(n.lines ? { lines: n.lines } : {}) });
+  }
+  // (a company newly named to documents that wait, the agent named before the goods arrive or the bank releases them,
+  // hears it from the command that named it, in its words: what it will send, and on what; bank-flow, manual run 26)
+  for (const h of [...(asksHeld ?? [])].filter((x) => x.file === s.id && !told.some((n) => n.to === x.org))) {
+    const row = (k: string) => [after.find((a) => a.row === k), before.find((a) => a.row === k)] as const;
+    if (h.keys.every((k) => { const [x, w] = row(k); return x?.state === "waiting" && x.org === h.org && w?.org !== h.org; })) { asksHeld!.splice(asksHeld!.indexOf(h), 1); h.send(h.keys); }
   }
   return told.map((n) => ({ to: n.to, acts: n.act.split(",").map((k) => k.split("|")[0]) }));
 }
 /** The file a link names (`?id=`), without the anchor after it (`#questions`). */
 const hrefId = (href: string) => /[?&]id=([^&#]+)/.exec(href)?.[1];
+/** Whether the act table tells this file once the running command is done: the file it acts on, or one it opened. */
+const tableTells = (st: State, id: string) => id === tableFile || (!!tableKnown && !tableKnown.has(id) && st.shipments.some((x) => x.id === id));
 /** What a notice says, or, for one asking for documents, what it says of those asked of its reader (their count). */
 type Said =Words | ((asks: string[]) => Words);
 function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, href: string, to?: NoticeTo) {
@@ -753,7 +766,7 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
   // (a command's notice of an act told from its row: the row tells it (tellActs))
   // (kept aside while the command runs, and sent after it unless the table told that company of that act: tellActs)
   if (to?.act && held && fromRow(to.act)) { const id = to.shipment ?? hrefId(href);
-    if (id && (id === tableFile || (tableKnown && !tableKnown.has(id) && st.shipments.some((x) => x.id === id)))) {
+    if (id && tableTells(st, id)) {
       held.push({ file: id, org, act: to.act, send: () => notify(st, ws, org, saying, sayingMore, href, { ...to, act: undefined }) }); return; } }
   // the shipment it is about, when the link is to one (a link to a client or a company is not)
   // (or the one named, for a link to a list: a broker's requests)
@@ -775,6 +788,9 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
     }
     if (theirs.length) to = { ...to, asks: to.asks.filter((k) => by(k) === org) };
   }
+  // (a request for documents on a file the table tells: kept aside for it, tellActs)
+  if (to?.mail === "documents_asked" && asksHeld && shipment && tableTells(st, shipment)) { const was = to;
+    asksHeld.push({ file: shipment, org, keys: was.asks, send: (keys) => notify(st, ws, org, saying, sayingMore, href, { ...was, asks: keys }) }); return; }
   const asked = to?.mail === "documents_asked" ? to.asks : [];
   const said = typeof saying === "function" ? saying(asked) : saying, saidMore = typeof sayingMore === "function" ? sayingMore(asked) : sayingMore;
   // (said as catalogue messages, or as words not moved into the catalogue yet: the words as the company reads them)
@@ -2242,7 +2258,7 @@ export function askLine(st: State, a: Actor, shipId: string, line: string | NewP
   notify(st, "trade", id, msg("notice.askLine.1", { org: { org: a.org }, act: { text: act }, bill: { text: billOn(s), noun: true }, in: { key: ebl ? "yes" : "no" }, order: { key: order ? (hasArrived(s) ? "now" : "later") : "none" }, do: { docType: "DO" } }), fileLine(s), `/trade/shipment/?id=${s.id}`, ebl ? { mail: "bill_of_lading" } : { mail: "documents_asked", asks: s.checklist.filter((i) => i.owner === id && isOpen(i)).map((i) => i.key) });
   addEvent(s, now(), renderBi(msg("history.askLine.1", { id: { org: id }, act: { text: act }, billOn: { text: billOn(s) } }), { st }), nameOf(st, a));
   tellParties(st, s, [a.org, id], ebl ? fileTitle(s, renderBi(msg("title.askLine.1", { billOn: { text: billOn(s) }, id: { org: id } }), { st }))
-    : fileTitle(s, renderBi(msg("title.askLine.2", { billOn: { text: billOn(s) }, id: { org: id } }), { st })), msg("notice.askLine.2", { org: { org: a.org } }));
+    : fileTitle(s, renderBi(msg("title.askLine.2", { billOn: { text: billOn(s) }, id: { org: id } }), { st })), msg("notice.askLine.2", { org: { org: a.org } }), undefined, false, "named");
 }
 
 /**
@@ -2277,7 +2293,7 @@ export function handOver(st: State, a: Actor, shipId: string, to: string | NewPa
     msg("notice.handOver.held", { wait: { key: wait ?? "due" }, credit: { docType: "LC" }, proforma: { docType: "PROFORMA" } }), fileHref(wsOf(st, id!), s.id), { mail: "update" });
   addEvent(s, now(), chosen ? renderBi(msg("history.handOver.some", { from: { org: a.org, role: true }, count: { n: chosen.length }, them: { org: id!, role: true } }), { st, s })
     : renderBi(msg("history.handOver.all", { from: { org: a.org, role: true }, them: { org: id!, role: true } }), { st, s }), nameOf(st, a));
-  tellParties(st, s, [a.org, id!], msg("notice.handOver.3", { them: { org: id!, role: true }, from: { text: from }, file: { code: s.id } }), b(chosen ? `${chosen.length} of them, as ${from.en} gives them over` : `All of them, as ${from.en} gives them over`, chosen ? `${chosen.length} из них, по мере передачи от ${ruOf(from)}` : `Все, по мере передачи от ${ruOf(from)}`));
+  tellParties(st, s, [a.org, id!], msg("notice.handOver.3", { them: { org: id!, role: true }, from: { text: from }, file: { code: s.id } }), b(chosen ? `${chosen.length} of them, as ${from.en} gives them over` : `All of them, as ${from.en} gives them over`, chosen ? `${chosen.length} из них, по мере передачи от ${ruOf(from)}` : `Все, по мере передачи от ${ruOf(from)}`), undefined, false, "named");
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.handOver.1", { id: { code: `${s.id}` }, them: { text: them } })));
 }
 
@@ -2326,12 +2342,10 @@ export function nameForwarder(st: State, a: Actor, shipId: string, fwd: string |
   // forwarder asked for 3 documents where the first was asked for 1)
   const keys = askedNow(st, s, id).map((i) => i.key);
   // (its link to the file is made as it is named, with or without an ask: the file's news reaches it on that link)
+  // (what it is asked for now, the act table tells it: actions.ts tellActs)
   requestOf(st, s, id, a.org, keys);
-  if (keys.length) {
-    notify(st, wsOf(st, id), id, msg("notice.nameForwarder.1", { org: { org: a.org, role: true }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, id), s.id), { mail: "documents_asked", asks: keys });
-  }
   addEvent(s, now(), renderBi(msg("history.nameForwarder.1", { id: { org: id } }), { st }), nameOf(st, a));
-  tellParties(st, s, [a.org, id], msg("notice.nameForwarder.2", { file: { org: id }, fileId: { code: s.id } }), msg("notice.askLine.2", { org: { org: a.org } }));
+  tellParties(st, s, [a.org, id], msg("notice.nameForwarder.2", { file: { org: id }, fileId: { code: s.id } }), msg("notice.askLine.2", { org: { org: a.org } }), undefined, false, "named");
 }
 
 /**
@@ -3771,8 +3785,8 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     if (!keys.length) return;
     requestOf(st, s, to, a.org, keys);
     // a supplier named in place of another reads the order first, as the first one did: its documents follow its acceptance
-    if (to === s.exporter && orderAwaited(s)) { orderSent(st, s); return; }
-    notify(st, wsOf(st, to), to, msg("notice.nameForwarder.1", { org: { org: a.org, role: true }, count: counted("document", keys.length, "obj") }), fileLine(s), fileHref(wsOf(st, to), s.id), { mail: "documents_asked", asks: keys });
+    // (and is asked by the act table, as the change is told: actions.ts tellActs)
+    if (to === s.exporter && orderAwaited(s)) orderSent(st, s);
   };
   const codes = c.codes?.map((x) => x.replace(/\D/g, ""));
   // (the goods as the supplier's invoice lists them, given other lines of the ТН ВЭД: a classification, the importer's
@@ -9340,10 +9354,13 @@ export const COMMANDS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) 
   tableFile = told?.id ?? outer;
   tableKnown = outerKnown ?? new Set(st.shipments.map((s) => s.id));
   held = outerHeld ?? [];
+  const outerAsks = asksHeld;
+  asksHeld = outerAsks ?? [];
   const mineHeld = held && !outerHeld ? held : undefined;
-  let out: unknown;
+  let out: unknown, ok = false;
   try {
     out = (fn as (st: State, ...rest: unknown[]) => unknown)(st, ...rest);
+    ok = true;
     for (const s of st.shipments) if (s.wentAhead?.some((w) => !w.settled)) settleWentAhead(st, s);
     for (const s of st.shipments) {
       const was = before.get(s.id);
@@ -9352,7 +9369,10 @@ export const COMMANDS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) 
       // the last document the bank's presentation waited for is in: it goes to the bank
       if (banked(s)) presentWhenReady(st, s, was?.due);
     }
-  } finally { tableFile = outer; tableKnown = outerKnown; held = outerHeld; }
+  } finally { tableFile = outer; tableKnown = outerKnown; held = outerHeld; if (!ok) asksHeld = outerAsks; }
+  // (the requests the command made are matched with the table's as it tells the files, then forgotten: what the table
+  // doesn't ask for now isn't asked, the delivery order before the goods arrive, a certificate made to a permit not in)
+  const mineAsks = outerAsks ? undefined : asksHeld;
   const said: { file: string; to: string; acts: string[] }[] = [];
   { const s = told && st.shipments.find((x) => x.id === told.id); if (s && pre) said.push(...tellActs(st, s, pre, a?.org).map((x) => ({ ...x, file: s.id }))); }
   // (a file the command opened: its acts told from nothing before, as they open)
@@ -9360,6 +9380,7 @@ export const COMMANDS = Object.fromEntries(Object.entries(RAW).map(([name, fn]) 
   // (what the command said of those acts to a company the table told nothing of that file: a corrected transfer
   // confirmation, its act open already; one the table told hears its one notice, as the table words it)
   for (const h of mineHeld ?? []) if (!said.some((x) => x.file === h.file && x.to === h.org)) h.send();
+  if (mineAsks) asksHeld = undefined;
   // the companies on the files it changed keep each other
   if (a?.org) for (const s of st.shipments) {
     const was = mine.get(s.id);

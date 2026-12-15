@@ -600,6 +600,7 @@
    "en": "{name} declined the order · {file}",
    "to": [
     "agent",
+    "broker",
     "forwarder",
     "importer"
    ],
@@ -1117,6 +1118,131 @@
    ]
   },
   {
+   "en": "{name} needs your {name} contract",
+   "to": [
+    "broker"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «внешнеторговый контракт»"
+  },
+  {
+   "en": "{name} needs your {name} contract · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "{name} запрашивает у вас документ «внешнеторговый контракт» · {file}"
+  },
+  {
+   "en": "{name} needs your air waybill",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «авиагрузовая накладная»"
+  },
+  {
+   "en": "{name} needs your air waybill · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «авиагрузовая накладная» · {file}"
+  },
+  {
+   "en": "{name} needs your amended commercial invoice",
+   "to": [
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «измененный документ: коммерческий инвойс»"
+  },
+  {
+   "en": "{name} needs your amended commercial invoice · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «измененный документ: коммерческий инвойс» · {file}"
+  },
+  {
+   "en": "{name} needs your bill of lading",
+   "to": [
+    "agent",
+    "forwarder",
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «коносамент»"
+  },
+  {
+   "en": "{name} needs your bill of lading · {file}",
+   "to": [
+    "agent",
+    "forwarder",
+    "forwarder's agent",
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «коносамент» · {file}"
+  },
+  {
+   "en": "{name} needs your charter party bill of lading · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «чартерный коносамент» · {file}"
+  },
+  {
+   "en": "{name} needs your commercial invoice",
+   "to": [
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «коммерческий инвойс»"
+  },
+  {
+   "en": "{name} needs your commercial invoice · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «коммерческий инвойс» · {file}"
+  },
+  {
+   "en": "{name} needs your delivery order",
+   "to": [
+    "agent",
+    "broker"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «деливери-ордер»"
+  },
+  {
+   "en": "{name} needs your delivery order · {file}",
+   "to": [
+    "agent",
+    "broker"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «деливери-ордер» · {file}"
+  },
+  {
    "en": "{name} needs your freight invoice",
    "to": [
     "forwarder"
@@ -1133,6 +1259,106 @@
     "documents_asked"
    ],
    "ru": "{name} запрашивает у вас документ «счет за фрахт» · {file}"
+  },
+  {
+   "en": "{name} needs your multimodal bill of lading · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «мультимодальный коносамент» · {file}"
+  },
+  {
+   "en": "{name} needs your rail consignment note (CIM / SMGS)",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «железнодорожная накладная (ЦИМ / СМГС)»"
+  },
+  {
+   "en": "{name} needs your rail consignment note (CIM / SMGS) · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}"
+  },
+  {
+   "en": "{name} needs your road consignment note (CMR)",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «международная товарно-транспортная накладная (CMR)»"
+  },
+  {
+   "en": "{name} needs your road consignment note (CMR) · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «международная товарно-транспортная накладная (CMR)» · {file}"
+  },
+  {
+   "en": "{name} needs your sales contract",
+   "to": [
+    "broker"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «внешнеторговый контракт»"
+  },
+  {
+   "en": "{name} needs your sales contract · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "{name} запрашивает у вас документ «внешнеторговый контракт» · {file}"
+  },
+  {
+   "en": "{name} needs your sea waybill",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «морская накладная»"
+  },
+  {
+   "en": "{name} needs your sea waybill · {file}",
+   "to": [
+    "forwarder"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «морская накладная» · {file}"
+  },
+  {
+   "en": "{name} needs your veterinary certificate",
+   "to": [
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «ветеринарный сертификат»"
+  },
+  {
+   "en": "{name} needs your veterinary certificate · {file}",
+   "to": [
+    "supplier"
+   ],
+   "mail": [
+    "documents_asked"
+   ],
+   "ru": "{name} запрашивает у вас документ «ветеринарный сертификат» · {file}"
   },
   {
    "en": "{name} paid against your proforma invoice",
@@ -2460,12 +2686,35 @@
   {
    "en": "Air waybill submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
     "received"
    ],
    "ru": "Представлено: авиагрузовая накладная · {file}"
+  },
+  {
+   "en": "Air waybill: {name} sends it",
+   "to": [
+    "broker",
+    "importer",
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "Авиагрузовая накладная: направляет {name}"
+  },
+  {
+   "en": "Air waybill: {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Авиагрузовая накладная: направляет {name} · {file}"
   },
   {
    "en": "Air waybill: an amended copy is asked · {file}",
@@ -2584,6 +2833,24 @@
     "documents_asked"
    ],
    "ru": "Требуется также: Регистрационное удостоверение (лекарственный препарат или медицинское изделие) · {file}"
+  },
+  {
+   "en": "Amended commercial invoice: {name} sends it",
+   "to": [
+    "broker"
+   ],
+   "mail": [],
+   "ru": "Измененный документ: коммерческий инвойс: направляет {name}"
+  },
+  {
+   "en": "Amended commercial invoice: {name} sends it · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Измененный документ: коммерческий инвойс: направляет {name} · {file}"
   },
   {
    "en": "Amendment {n} to letter of credit {ref}",
@@ -2727,6 +2994,7 @@
   {
    "en": "Bill of lading submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -2744,12 +3012,25 @@
    "ru": "Коносамент: выдает {name} в {name} · {file}"
   },
   {
+   "en": "Bill of lading: {name} sends it",
+   "to": [
+    "broker",
+    "importer",
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "Коносамент: направляет {name}"
+  },
+  {
    "en": "Bill of lading: {name} sends it · {file}",
    "to": [
     "broker",
-    "importer"
+    "importer",
+    "supplier"
    ],
-   "mail": [],
+   "mail": [
+    "update"
+   ],
    "ru": "Коносамент: направляет {name} · {file}"
   },
   {
@@ -2801,6 +3082,7 @@
   {
    "en": "Certificate of origin submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -2879,6 +3161,26 @@
    "ru": "Представлено: чартерный коносамент · {file}"
   },
   {
+   "en": "Charter party bill of lading: {name} sends it",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Чартерный коносамент: направляет {name}"
+  },
+  {
+   "en": "Charter party bill of lading: {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Чартерный коносамент: направляет {name} · {file}"
+  },
+  {
    "en": "Check the draft eBL · {file}",
    "to": [
     "supplier"
@@ -2948,6 +3250,26 @@
    "ru": "Представлено: коммерческий инвойс · {file}"
   },
   {
+   "en": "Commercial invoice: {name} sends it",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Коммерческий инвойс: направляет {name}"
+  },
+  {
+   "en": "Commercial invoice: {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Коммерческий инвойс: направляет {name} · {file}"
+  },
+  {
    "en": "Contract of carriage submitted · {file}",
    "to": [
     "importer"
@@ -3003,12 +3325,33 @@
   {
    "en": "Delivery order submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
     "received"
    ],
    "ru": "Представлено: деливери-ордер · {file}"
+  },
+  {
+   "en": "Delivery order: {name} sends it",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Деливери-ордер: направляет {name}"
+  },
+  {
+   "en": "Delivery order: {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Деливери-ордер: направляет {name} · {file}"
   },
   {
    "en": "Documents for the declaration still missing, the goods are in · {file}",
@@ -3310,12 +3653,31 @@
   {
    "en": "Freight invoice submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
     "received"
    ],
    "ru": "Представлено: счет за фрахт · {file}"
+  },
+  {
+   "en": "Freight invoice: {name} sends it",
+   "to": [
+    "broker"
+   ],
+   "mail": [],
+   "ru": "Счет за фрахт: направляет {name}"
+  },
+  {
+   "en": "Freight invoice: {name} sends it · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Счет за фрахт: направляет {name} · {file}"
   },
   {
    "en": "How the goods travel · {file}",
@@ -3385,12 +3747,31 @@
   {
    "en": "Insurance certificate submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
     "received"
    ],
    "ru": "Представлено: страховой сертификат · {file}"
+  },
+  {
+   "en": "Insurance certificate: {name} sends it",
+   "to": [
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Страховой сертификат: направляет {name}"
+  },
+  {
+   "en": "Insurance certificate: {name} sends it · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Страховой сертификат: направляет {name} · {file}"
   },
   {
    "en": "Invoice needs correction · {file}",
@@ -3450,6 +3831,26 @@
    ],
    "mail": [],
    "ru": "Представлено: мультимодальный коносамент · {file}"
+  },
+  {
+   "en": "Multimodal bill of lading: {name} sends it",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Мультимодальный коносамент: направляет {name}"
+  },
+  {
+   "en": "Multimodal bill of lading: {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Мультимодальный коносамент: направляет {name} · {file}"
   },
   {
    "en": "New dates · {file}",
@@ -3636,6 +4037,7 @@
   {
    "en": "Proforma invoice submitted · {file}",
    "to": [
+    "broker",
     "importer"
    ],
    "mail": [
@@ -3672,6 +4074,28 @@
     "received"
    ],
    "ru": "Представлено: железнодорожная накладная (ЦИМ / СМГС) · {file}"
+  },
+  {
+   "en": "Rail consignment note (CIM / SMGS): {name} sends it",
+   "to": [
+    "broker",
+    "importer",
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "Железнодорожная накладная (ЦИМ / СМГС): направляет {name}"
+  },
+  {
+   "en": "Rail consignment note (CIM / SMGS): {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Железнодорожная накладная (ЦИМ / СМГС): направляет {name} · {file}"
   },
   {
    "en": "Rail consignment note needs correction · {file}",
@@ -3760,6 +4184,28 @@
    "ru": "Представлено: международная товарно-транспортная накладная (CMR) · {file}"
   },
   {
+   "en": "Road consignment note (CMR): {name} sends it",
+   "to": [
+    "broker",
+    "importer",
+    "supplier"
+   ],
+   "mail": [],
+   "ru": "Международная товарно-транспортная накладная (CMR): направляет {name}"
+  },
+  {
+   "en": "Road consignment note (CMR): {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "update"
+   ],
+   "ru": "Международная товарно-транспортная накладная (CMR): направляет {name} · {file}"
+  },
+  {
    "en": "Road consignment note needs correction · {file}",
    "to": [
     "forwarder"
@@ -3846,12 +4292,24 @@
    "ru": "Представлено: морская накладная · {file}"
   },
   {
-   "en": "Sea waybill: {name} sends it · {file}",
+   "en": "Sea waybill: {name} sends it",
    "to": [
     "broker",
     "importer"
    ],
    "mail": [],
+   "ru": "Морская накладная: направляет {name}"
+  },
+  {
+   "en": "Sea waybill: {name} sends it · {file}",
+   "to": [
+    "broker",
+    "importer",
+    "supplier"
+   ],
+   "mail": [
+    "update"
+   ],
    "ru": "Морская накладная: направляет {name} · {file}"
   },
   {

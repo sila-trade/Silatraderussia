@@ -77,7 +77,8 @@ describe("the supplier's invoice decides the approvals", () => {
     expect(owed.length).toBeGreaterThan(0);
     const req = st.requests.find((r) => r.shipment === id && r.to === "toros")!;
     expect(req.keys).toEqual(expect.arrayContaining(owed));
-    expect(st.mails.some((m) => m.to === "toros" && /^Also needed: Phytosanitary certificate/.test(m.subject.en))).toBe(true);
+    // (in one request with what else the invoice's lines call for of it, each named: the act table, C2)
+    expect(st.mails.some((m) => m.to === "toros" && m.kind === "documents_asked" && (m.lines ?? []).some((l) => l.en === "Phytosanitary certificate"))).toBe(true);
   });
 
 });

@@ -313,12 +313,14 @@ describe("a notice that asks for documents names each, as its e-mail says they a
     COMMANDS.answerOrder(st, actor("ningbo"), id, true);
     const proforma = item(id, "PROFORMA");
     if (proforma && !proforma.doc) send(id, "PROFORMA", { number: "PF-26-1", total: 1000, currency: "USD" });
-    const asked = st.mails.filter((m) => m.to === "severput" && m.shipment === id && /needs \d+ documents?/.test(m.subject.en));
+    // (one document named in its title, "needs your sea waybill"; several counted there and named below it)
+    const asked = st.mails.filter((m) => m.to === "severput" && m.shipment === id && m.kind === "documents_asked");
     expect(asked.length).toBeGreaterThan(0);
     for (const m of asked) {
-      const n = Number(m.subject.en.match(/needs (\d+) document/)![1]);
-      expect(m.lines?.map((x) => x.en)).toHaveLength(n);
-      expect(m.lines?.map((x) => x.en).join()).not.toMatch(/Freight invoice/);
+      const n = m.subject.en.match(/needs (\d+) document/)?.[1];
+      if (n) expect(m.lines?.map((x) => x.en)).toHaveLength(Number(n));
+      else expect(m.subject.en).toMatch(/needs your (sea waybill|bill of lading)/);
+      expect(`${m.subject.en} ${m.lines?.map((x) => x.en).join() ?? ""}`).not.toMatch(/Freight invoice|freight invoice/);
     }
   });
   it("the supplier, once its proforma is in, is told each document still to send by name (manual run 2, 15 November)", () => {

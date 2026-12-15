@@ -4,7 +4,7 @@ Every notice and e-mail Sila sends about a file, by who is told. Generated from 
 (`scripts/messages/merge.mjs`), which every walk is checked against. `{file}`, `{goods}`, `{name}`, `{ref}`, `{date}` and `{n}` stand
 for the file's particulars.
 
-## To the agent (31)
+## To the agent (36)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -15,6 +15,7 @@ for the file's particulars.
 | {name} asks you to send the sea waybill; you also issue the delivery order once the goods arrive | {name} просит вас отправить документ «морская накладная»; также выдайте деливери-ордер по прибытии товаров | notice only |
 | {name} asks you to send the sea waybill; you also issue the delivery order once the goods arrive · {file} | {name} просит вас отправить документ «морская накладная»; также выдайте деливери-ордер по прибытии товаров · {file} | documents_asked |
 | {name} corrected the shipment's details · {file} | Компания {name} исправила сведения о поставке · {file} | update |
+| {name} declined the order · {file} | Компания {name} отклонила заказ · {file} | decision, declined |
 | {name} endorsed the bill of lading to {name} · {file} | {name} индоссировал документ «коносамент» в пользу компании {name} · {file} | update |
 | {name} gave its release to you for {name} · {file} | {name} передал распоряжение о выдаче груза вам для компании {name} · {file} | update |
 | {name} gave its release to you for Kolos Foods, Russia · {file} | {name} передал распоряжение о выдаче груза вам для компании Kolos Foods, Russia · {file} | update |
@@ -25,6 +26,10 @@ for the file's particulars.
 | {name} names you as the forwarder's agent at the port · {file} | Компания {name} указала вас в досье. Роль: агент экспедитора в порту · {file} | documents_asked |
 | {name} names you as the shipping agent | Компания {name} указала вас в досье. Роль: морской агент | notice only |
 | {name} names you as the shipping agent · {file} | Компания {name} указала вас в досье. Роль: морской агент · {file} | documents_asked |
+| {name} needs your bill of lading | {name} запрашивает у вас документ «коносамент» | notice only |
+| {name} needs your bill of lading · {file} | {name} запрашивает у вас документ «коносамент» · {file} | documents_asked |
+| {name} needs your delivery order | {name} запрашивает у вас документ «деливери-ордер» | notice only |
+| {name} needs your delivery order · {file} | {name} запрашивает у вас документ «деливери-ордер» · {file} | documents_asked |
 | {name}'s bank issued a shipping guarantee · {file} | Банк компании {name} выдал гарантию на выдачу груза · {file} | update |
 | Bill of lading amended · {file} | Коносамент: внесены изменения · {file} | bill_of_lading |
 | Cancelled · {file} | Досье отменено · {file} | update |
@@ -46,7 +51,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you for a document · {file} | {name} запрашивает у вас документ · {file} | documents_asked |
 
-## To the broker (110)
+## To the broker (144)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -61,6 +66,7 @@ for the file's particulars.
 | {name} declined the bill of lading · {file} | {name}: отказ — коносамент · {file} | declined |
 | {name} declined the booking · {file} | {name}: отказ — бронирование · {file} | declined |
 | {name} declined the delivery order · {file} | {name}: отказ — деливери-ордер · {file} | declined |
+| {name} declined the order · {file} | Компания {name} отклонила заказ · {file} | decision, declined |
 | {name} declined the sea waybill · {file} | {name}: отказ — морская накладная · {file} | declined |
 | {name} gave the shipment to another broker · {file} | Компания {name} передала поставку другому таможенному представителю · {file} | appointment_answered |
 | {name} had the bill of lading released by telex · {file} | Компания {name} оформила телекс-релиз: коносамент · {file} | update |
@@ -68,6 +74,12 @@ for the file's particulars.
 | {name} is on UN Security Council list · {file} | {name} — в списке Список Совета Безопасности ООН · {file} | update |
 | {name} is suspended on {name} · {file} | Доступ компании {name} к {name} приостановлен · {file} | update |
 | {name} marked the goods released by customs · {file} | Компания {name} отметила выпуск товаров · {file} | update |
+| {name} needs your {name} contract | {name} запрашивает у вас документ «внешнеторговый контракт» | notice only |
+| {name} needs your {name} contract · {file} | {name} запрашивает у вас документ «внешнеторговый контракт» · {file} | update |
+| {name} needs your delivery order | {name} запрашивает у вас документ «деливери-ордер» | notice only |
+| {name} needs your delivery order · {file} | {name} запрашивает у вас документ «деливери-ордер» · {file} | documents_asked |
+| {name} needs your sales contract | {name} запрашивает у вас документ «внешнеторговый контракт» | notice only |
+| {name} needs your sales contract · {file} | {name} запрашивает у вас документ «внешнеторговый контракт» · {file} | update |
 | {name} recorded goods returned after processing abroad · {file} | Компания {name} внесла в досье: товары после переработки вне таможенной территории · {file} | update |
 | {name} recorded the charter capital contribution exemption · {file} | Компания {name} внесла в досье: вклад в уставный капитал · {file} | update |
 | {name} recorded the defence and security exemption · {file} | Компания {name} внесла в досье: освобождение для нужд обороны и безопасности · {file} | update |
@@ -132,12 +144,27 @@ for the file's particulars.
 | {name} sent you the weight certificate · {file} | Компания {name} направила вам документ «сертификат веса» · {file} | released |
 | {name} was removed from {name} · {file} | Компания {name} удалена из {name} · {file} | update |
 | {name}'s bank issued a shipping guarantee · {file} | Банк компании {name} выдал гарантию на выдачу груза · {file} | update |
+| Air waybill submitted · {file} | Представлено: авиагрузовая накладная · {file} | received |
+| Air waybill: {name} sends it | Авиагрузовая накладная: направляет {name} | notice only |
+| Air waybill: {name} sends it · {file} | Авиагрузовая накладная: направляет {name} · {file} | update |
+| Amended commercial invoice: {name} sends it | Измененный документ: коммерческий инвойс: направляет {name} | notice only |
+| Amended commercial invoice: {name} sends it · {file} | Измененный документ: коммерческий инвойс: направляет {name} · {file} | update |
 | Bill of lading amended · {file} | Коносамент: внесены изменения · {file} | bill_of_lading |
+| Bill of lading submitted · {file} | Представлено: коносамент · {file} | received |
 | Bill of lading: {name} issues it in {name} · {file} | Коносамент: выдает {name} в {name} · {file} | notice only |
-| Bill of lading: {name} sends it · {file} | Коносамент: направляет {name} · {file} | notice only |
+| Bill of lading: {name} sends it | Коносамент: направляет {name} | notice only |
+| Bill of lading: {name} sends it · {file} | Коносамент: направляет {name} · {file} | update |
 | Cancelled · {file} | Досье отменено · {file} | update |
+| Certificate of origin submitted · {file} | Представлено: сертификат о происхождении товара · {file} | received |
+| Charter party bill of lading: {name} sends it | Чартерный коносамент: направляет {name} | notice only |
+| Charter party bill of lading: {name} sends it · {file} | Чартерный коносамент: направляет {name} · {file} | update |
+| Commercial invoice: {name} sends it | Коммерческий инвойс: направляет {name} | notice only |
+| Commercial invoice: {name} sends it · {file} | Коммерческий инвойс: направляет {name} · {file} | update |
 | Customs asks · {file} | Таможня: новый вопрос · {file} | question |
 | Customs replied · {file} | Получен ответ: Таможня · {file} | question |
+| Delivery order submitted · {file} | Представлено: деливери-ордер · {file} | received |
+| Delivery order: {name} sends it | Деливери-ордер: направляет {name} | notice only |
+| Delivery order: {name} sends it · {file} | Деливери-ордер: направляет {name} · {file} | update |
 | Documents needed changed · {file} | Изменился перечень необходимых документов · {file} | notice only |
 | eBL endorsed · {file} | Электронный коносамент: индоссирован · {file} | notice only |
 | eBL handed over · {file} | Электронный коносамент: вручен · {file} | notice only |
@@ -149,16 +176,28 @@ for the file's particulars.
 | eBL switched to paper · {file} | eBL переведен на бумажный носитель · {file} | bank |
 | eBL transferred · {file} | Электронный коносамент: передан · {file} | notice only |
 | Forwarder: {name} sends the transport document · {file} | Экспедитор: {name} отправляет транспортный документ · {file} | notice only |
+| Freight invoice submitted · {file} | Представлено: счет за фрахт · {file} | received |
+| Freight invoice: {name} sends it | Счет за фрахт: направляет {name} | notice only |
+| Freight invoice: {name} sends it · {file} | Счет за фрахт: направляет {name} · {file} | update |
 | How the goods travel · {file} | Способ перевозки · {file} | update |
 | Import ban lifted: {name} act {ref} · {file} | Снято: Запрет ввоза (решение {name} {ref}) · {file} | update |
 | Import ban on the goods: {name} act {ref} · {file} | Запрет ввоза в отношении товаров: решение {name} {ref} · {file} | update |
+| Insurance certificate submitted · {file} | Представлено: страховой сертификат · {file} | received |
 | Message from {name} · {file} | Сообщение от компании {name} · {file} | message |
+| Multimodal bill of lading: {name} sends it | Мультимодальный коносамент: направляет {name} | notice only |
+| Multimodal bill of lading: {name} sends it · {file} | Мультимодальный коносамент: направляет {name} · {file} | update |
 | New dates · {file} | Новые даты · {file} | update |
 | Original bills of lading received · {file} | Оригиналы коносаментов получены · {file} | update |
 | Paper originals asked · {file} | Запрошены бумажные оригиналы · {file} | notice only |
 | Precautionary measure on the goods: {name} act {ref} · {file} | Мера предосторожности в отношении товаров: решение {name} {ref} · {file} | update |
+| Proforma invoice submitted · {file} | Представлено: проформа-инвойс · {file} | received |
+| Rail consignment note (CIM / SMGS): {name} sends it | Железнодорожная накладная (ЦИМ / СМГС): направляет {name} | notice only |
+| Rail consignment note (CIM / SMGS): {name} sends it · {file} | Железнодорожная накладная (ЦИМ / СМГС): направляет {name} · {file} | update |
 | Ready to declare · {file} | Готово к декларированию · {file} | ready |
-| Sea waybill: {name} sends it · {file} | Морская накладная: направляет {name} · {file} | notice only |
+| Road consignment note (CMR): {name} sends it | Международная товарно-транспортная накладная (CMR): направляет {name} | notice only |
+| Road consignment note (CMR): {name} sends it · {file} | Международная товарно-транспортная накладная (CMR): направляет {name} · {file} | update |
+| Sea waybill: {name} sends it | Морская накладная: направляет {name} | notice only |
+| Sea waybill: {name} sends it · {file} | Морская накладная: направляет {name} · {file} | update |
 | The goods arrived: notify customs of their placement · {file} | Товары прибыли: уведомите таможню о размещении · {file} | reminder |
 
 ## To the clearance (3)
@@ -186,7 +225,7 @@ for the file's particulars.
 | Your question was answered | На ваш вопрос ответили | notice only |
 | Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (60)
+## To the forwarder (72)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -210,8 +249,20 @@ for the file's particulars.
 | {name} needs {n} document · {file} | {name} запрашивает {n} документ · {file} | documents_asked, update |
 | {name} needs {n} documents | {name} запрашивает {n} документа / {name} запрашивает {n} документов | notice only |
 | {name} needs {n} documents · {file} | {name} запрашивает {n} документа · {file} / {name} запрашивает {n} документов · {file} | documents_asked |
+| {name} needs your air waybill | {name} запрашивает у вас документ «авиагрузовая накладная» | notice only |
+| {name} needs your air waybill · {file} | {name} запрашивает у вас документ «авиагрузовая накладная» · {file} | documents_asked |
+| {name} needs your bill of lading | {name} запрашивает у вас документ «коносамент» | notice only |
+| {name} needs your bill of lading · {file} | {name} запрашивает у вас документ «коносамент» · {file} | documents_asked |
+| {name} needs your charter party bill of lading · {file} | {name} запрашивает у вас документ «чартерный коносамент» · {file} | documents_asked |
 | {name} needs your freight invoice | {name} запрашивает у вас документ «счет за фрахт» | notice only |
 | {name} needs your freight invoice · {file} | {name} запрашивает у вас документ «счет за фрахт» · {file} | documents_asked |
+| {name} needs your multimodal bill of lading · {file} | {name} запрашивает у вас документ «мультимодальный коносамент» · {file} | documents_asked |
+| {name} needs your rail consignment note (CIM / SMGS) | {name} запрашивает у вас документ «железнодорожная накладная (ЦИМ / СМГС)» | notice only |
+| {name} needs your rail consignment note (CIM / SMGS) · {file} | {name} запрашивает у вас документ «железнодорожная накладная (ЦИМ / СМГС)» · {file} | documents_asked |
+| {name} needs your road consignment note (CMR) | {name} запрашивает у вас документ «международная товарно-транспортная накладная (CMR)» | notice only |
+| {name} needs your road consignment note (CMR) · {file} | {name} запрашивает у вас документ «международная товарно-транспортная накладная (CMR)» · {file} | documents_asked |
+| {name} needs your sea waybill | {name} запрашивает у вас документ «морская накладная» | notice only |
+| {name} needs your sea waybill · {file} | {name} запрашивает у вас документ «морская накладная» · {file} | documents_asked |
 | {name} sent the {named} you asked for · {file} | Компания {name} направила запрошенный вами документ «{named}» · {file} | update |
 | {name} sent you the commercial invoice · {file} | Компания {name} направила вам документ «коммерческий инвойс» · {file} | released |
 | {name} sent you the corrected commercial invoice · {file} | Компания {name} направила вам исправленный документ «коммерческий инвойс» · {file} | released |
@@ -251,13 +302,14 @@ for the file's particulars.
 | Sea waybill: an amended copy is asked · {file} | Морская накладная: запрошена исправленная копия · {file} | correction |
 | The goods changed: revise the draft eBL · {file} | Изменились сведения о товарах: исправьте проект электронного коносамента · {file} | bill_of_lading |
 
-## To the forwarder's agent (1)
+## To the forwarder's agent (2)
 
 | English | Russian | E-mail |
 |---|---|---|
 | {name} asks you to send its documents · {file} | Компания {name} просит вас отправлять ее документы · {file} | documents_asked, update |
+| {name} needs your bill of lading · {file} | {name} запрашивает у вас документ «коносамент» · {file} | documents_asked |
 
-## To the importer (186)
+## To the importer (204)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -341,6 +393,8 @@ for the file's particulars.
 | Air waybill needs correction · {file} | Требуется исправление: Авиагрузовая накладная · {file} | correction, update |
 | Air waybill sent back to {name} · {file} | Авиагрузовая накладная: возвращено компании {name} · {file} | notice only |
 | Air waybill submitted · {file} | Представлено: авиагрузовая накладная · {file} | received |
+| Air waybill: {name} sends it | Авиагрузовая накладная: направляет {name} | notice only |
+| Air waybill: {name} sends it · {file} | Авиагрузовая накладная: направляет {name} · {file} | update |
 | Also needed: Certificate of state registration ({name}) · {file} | Требуется также: Свидетельство о государственной регистрации ({name}) · {file} | documents_asked |
 | Also needed: Registration certificate (medicine or medical device) · {file} | Требуется также: Регистрационное удостоверение (лекарственный препарат или медицинское изделие) · {file} | documents_asked |
 | Amendment {n} to letter of credit {ref} from {name} · {file} | Изменение № {n} к документу «аккредитив» {ref} от банка {name} · {file} | update |
@@ -352,7 +406,8 @@ for the file's particulars.
 | Bill of lading needs correction · {file} | Требуется исправление: Коносамент · {file} | update |
 | Bill of lading submitted · {file} | Представлено: коносамент · {file} | received |
 | Bill of lading: {name} issues it in {name} · {file} | Коносамент: выдает {name} в {name} · {file} | notice only |
-| Bill of lading: {name} sends it · {file} | Коносамент: направляет {name} · {file} | notice only |
+| Bill of lading: {name} sends it | Коносамент: направляет {name} | notice only |
+| Bill of lading: {name} sends it · {file} | Коносамент: направляет {name} · {file} | update |
 | Cancelled · {file} | Досье отменено · {file} | update |
 | Certificate of conformity needs correction · {file} | Требуется исправление: Сертификат соответствия · {file} | correction |
 | Certificate of origin submitted · {file} | Представлено: сертификат о происхождении товара · {file} | received |
@@ -363,18 +418,24 @@ for the file's particulars.
 | Certificate of origin, form EAV corrected · {file} | Исправлено: сертификат о происхождении товара формы EAV · {file} | update |
 | Certificate of origin, form EAV submitted · {file} | Представлено: сертификат о происхождении товара формы EAV · {file} | notice only |
 | Charter party bill of lading submitted · {file} | Представлено: чартерный коносамент · {file} | notice only |
+| Charter party bill of lading: {name} sends it | Чартерный коносамент: направляет {name} | notice only |
+| Charter party bill of lading: {name} sends it · {file} | Чартерный коносамент: направляет {name} · {file} | update |
 | Choose a broker for {file} | Выберите таможенного представителя для досье {file} | update |
 | CITES permit submitted · {file} | Представлено: разрешение СИТЕС · {file} | notice only |
 | Codes confirmed · {file} | Коды подтверждены · {file} | notice only |
 | Commercial invoice corrected · {file} | Исправлено: коммерческий инвойс · {file} | update |
 | Commercial invoice needs correction · {file} | Требуется исправление: Коммерческий инвойс · {file} | update |
 | Commercial invoice submitted · {file} | Представлено: коммерческий инвойс · {file} | received |
+| Commercial invoice: {name} sends it | Коммерческий инвойс: направляет {name} | notice only |
+| Commercial invoice: {name} sends it · {file} | Коммерческий инвойс: направляет {name} · {file} | update |
 | Contract of carriage submitted · {file} | Представлено: договор перевозки груза · {file} | received |
 | Customs asks · {file} | Таможня: новый вопрос · {file} | question |
 | Customs replied · {file} | Получен ответ: Таможня · {file} | question |
 | Declaration approved · {file} | Декларация подписана · {file} | update |
 | Declaration of conformity needs correction · {file} | Требуется исправление: Декларация о соответствии · {file} | correction |
 | Delivery order submitted · {file} | Представлено: деливери-ордер · {file} | received |
+| Delivery order: {name} sends it | Деливери-ордер: направляет {name} | notice only |
+| Delivery order: {name} sends it · {file} | Деливери-ордер: направляет {name} · {file} | update |
 | Documents for the declaration still missing, the goods are in · {file} | Документы для декларации еще не готовы, товары прибыли · {file} | reminder |
 | Documents for the declaration still missing, the goods arrive in {n} day · {file} | Документы для декларации еще не готовы, товары прибывают через {n} день · {file} | reminder |
 | Documents for the declaration still missing, the goods arrive in {n} days · {file} | Документы для декларации еще не готовы, товары прибывают через {n} дней · {file} / Документы для декларации еще не готовы, товары прибывают через {n} дня · {file} | reminder |
@@ -400,11 +461,15 @@ for the file's particulars.
 | Inspection certificate submitted · {file} | Представлено: сертификат инспекции · {file} | received |
 | Insurance certificate corrected · {file} | Исправлено: страховой сертификат · {file} | update |
 | Insurance certificate submitted · {file} | Представлено: страховой сертификат · {file} | received |
+| Insurance certificate: {name} sends it | Страховой сертификат: направляет {name} | notice only |
+| Insurance certificate: {name} sends it · {file} | Страховой сертификат: направляет {name} · {file} | update |
 | Invoice sent back to {name} · {file} | Инвойс: возвращено компании {name} · {file} | notice only |
 | Letter of credit {ref} issued by {name} · {file} | Аккредитив {ref} открыт банком {name} · {file} | update |
 | Letter of credit {ref} stands · {file} | Аккредитив {ref} остается в силе · {file} | decision |
 | Message from {name} · {file} | Сообщение от компании {name} · {file} | message |
 | Multimodal bill of lading submitted · {file} | Представлено: мультимодальный коносамент · {file} | notice only |
+| Multimodal bill of lading: {name} sends it | Мультимодальный коносамент: направляет {name} | notice only |
+| Multimodal bill of lading: {name} sends it · {file} | Мультимодальный коносамент: направляет {name} · {file} | update |
 | New dates · {file} | Новые даты · {file} | update |
 | Packing list submitted · {file} | Представлено: упаковочный лист · {file} | received |
 | Paper originals asked · {file} | Запрошены бумажные оригиналы · {file} | notice only |
@@ -420,10 +485,14 @@ for the file's particulars.
 | Rail consignment note (CIM / SMGS) corrected · {file} | Исправлено: железнодорожная накладная (ЦИМ / СМГС) · {file} | update |
 | Rail consignment note (CIM / SMGS) needs correction · {file} | Требуется исправление: Железнодорожная накладная (ЦИМ / СМГС) · {file} | update |
 | Rail consignment note (CIM / SMGS) submitted · {file} | Представлено: железнодорожная накладная (ЦИМ / СМГС) · {file} | received |
+| Rail consignment note (CIM / SMGS): {name} sends it | Железнодорожная накладная (ЦИМ / СМГС): направляет {name} | notice only |
+| Rail consignment note (CIM / SMGS): {name} sends it · {file} | Железнодорожная накладная (ЦИМ / СМГС): направляет {name} · {file} | update |
 | Rail consignment note sent back to {name} · {file} | Железнодорожная накладная: возвращено компании {name} · {file} | notice only |
 | Road consignment note (CMR) corrected · {file} | Исправлено: международная товарно-транспортная накладная (CMR) · {file} | update |
 | Road consignment note (CMR) needs correction · {file} | Требуется исправление: Международная товарно-транспортная накладная (CMR) · {file} | update |
 | Road consignment note (CMR) submitted · {file} | Представлено: международная товарно-транспортная накладная (CMR) · {file} | received |
+| Road consignment note (CMR): {name} sends it | Международная товарно-транспортная накладная (CMR): направляет {name} | notice only |
+| Road consignment note (CMR): {name} sends it · {file} | Международная товарно-транспортная накладная (CMR): направляет {name} · {file} | update |
 | Road consignment note sent back to {name} · {file} | Накладная CMR: возвращено компании {name} · {file} | notice only |
 | Sales contract needs correction · {file} | Требуется исправление: Контракт · {file} | correction |
 | Sea bill of lading (sea leg) submitted · {file} | Представлено: морской коносамент (морское плечо) · {file} | notice only |
@@ -431,7 +500,8 @@ for the file's particulars.
 | Sea waybill needs correction · {file} | Требуется исправление: Морская накладная · {file} | correction, update |
 | Sea waybill sent back to {name} · {file} | Морская накладная: возвращено компании {name} · {file} | notice only |
 | Sea waybill submitted · {file} | Представлено: морская накладная · {file} | received |
-| Sea waybill: {name} sends it · {file} | Морская накладная: направляет {name} · {file} | notice only |
+| Sea waybill: {name} sends it | Морская накладная: направляет {name} | notice only |
+| Sea waybill: {name} sends it · {file} | Морская накладная: направляет {name} · {file} | update |
 | The air waybill consigns the goods to {name} · {file} | Авиагрузовая накладная: грузополучатель — {name} · {file} | update |
 | The draft for USD {n}{ref} falls due on {date} · {file} | Срок оплаты тратты на сумму {n} USD наступает {date} · {file} | reminder |
 | The draft for USD {ref} falls due on {date} · {file} | Срок оплаты тратты на сумму {n} USD наступает {date} · {file} | reminder |
@@ -503,7 +573,7 @@ for the file's particulars.
 | Draft eBL approved · {file} | Проект электронного коносамента согласован · {file} | bill_of_lading |
 | eBL surrendered to you for delivery · {file} | Вам сдан электронный коносамент для выдачи груза · {file} | ebl |
 
-## To the supplier (97)
+## To the supplier (114)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -530,6 +600,14 @@ for the file's particulars.
 | {name} needs {n} documents, {n} of them called for by letter of credit {ref} · {file} | {name} запрашивает {n} документа, из них {n} требуются по аккредитиву {ref} · {file} / {name} запрашивает {n} документов, из них {n} требуются по аккредитиву {ref} · {file} | documents_asked, update |
 | {name} needs {n} documents, called for by letter of credit {ref} | {name} запрашивает {n} документа по аккредитиву {ref} / {name} запрашивает {n} документов по аккредитиву {ref} | notice only |
 | {name} needs {n} documents, called for by letter of credit {ref} · {file} | {name} запрашивает {n} документа по аккредитиву {ref} · {file} / {name} запрашивает {n} документов по аккредитиву {ref} · {file} | documents_asked |
+| {name} needs your amended commercial invoice | {name} запрашивает у вас документ «измененный документ: коммерческий инвойс» | notice only |
+| {name} needs your amended commercial invoice · {file} | {name} запрашивает у вас документ «измененный документ: коммерческий инвойс» · {file} | documents_asked |
+| {name} needs your bill of lading | {name} запрашивает у вас документ «коносамент» | notice only |
+| {name} needs your bill of lading · {file} | {name} запрашивает у вас документ «коносамент» · {file} | documents_asked |
+| {name} needs your commercial invoice | {name} запрашивает у вас документ «коммерческий инвойс» | notice only |
+| {name} needs your commercial invoice · {file} | {name} запрашивает у вас документ «коммерческий инвойс» · {file} | documents_asked |
+| {name} needs your veterinary certificate | {name} запрашивает у вас документ «ветеринарный сертификат» | notice only |
+| {name} needs your veterinary certificate · {file} | {name} запрашивает у вас документ «ветеринарный сертификат» · {file} | documents_asked |
 | {name} paid against your proforma invoice | Компания {name} произвела оплату по документу «проформа-инвойс» | notice only |
 | {name} paid against your proforma invoice · {file} | Компания {name} произвела оплату по документу «проформа-инвойс» · {file} | paid |
 | {name} received the originals · {file} | {name} получил оригиналы · {file} | update |
@@ -561,6 +639,8 @@ for the file's particulars.
 | {name}: proceeds remitted to you · {file} | {name}: выручка переведена продавцу · {file} | update |
 | {name}: released on your instruction · {file} | {name}: выдано по указанию продавца · {file} | update |
 | {name}'s bank: {name} · {file} | Банк компании {name}: {name} · {file} | update |
+| Air waybill: {name} sends it | Авиагрузовая накладная: направляет {name} | notice only |
+| Air waybill: {name} sends it · {file} | Авиагрузовая накладная: направляет {name} · {file} | update |
 | Also needed: Certificate of origin · {file} | Требуется также: Сертификат о происхождении товара · {file} | documents_asked |
 | Also needed: Certificate of origin, form {ref} · {file} | Требуется также: Сертификат о происхождении товара формы {ref} · {file} | documents_asked |
 | Also needed: Certificate of origin, form A · {file} | Требуется также: Сертификат о происхождении товара формы «А» · {file} | documents_asked |
@@ -573,6 +653,8 @@ for the file's particulars.
 | Amendment {n} to letter of credit {ref} · {file} | Изменение {n} к аккредитиву {ref} · {file} | amendment |
 | Bill of exchange needs correction · {file} | Требуется исправление: Переводной вексель · {file} | correction |
 | Bill of lading amended · {file} | Коносамент: внесены изменения · {file} | bill_of_lading |
+| Bill of lading: {name} sends it | Коносамент: направляет {name} | notice only |
+| Bill of lading: {name} sends it · {file} | Коносамент: направляет {name} · {file} | update |
 | Cancelled · {file} | Досье отменено · {file} | update |
 | Check the draft eBL · {file} | Проверьте проект электронного коносамента · {file} | bill_of_lading |
 | Codes confirmed · {file} | Коды подтверждены · {file} | notice only |
@@ -597,6 +679,11 @@ for the file's particulars.
 | No longer needed: Packing list · {file} | Больше не требуется: Упаковочный лист · {file} | update |
 | Paper originals asked · {file} | Запрошены бумажные оригиналы · {file} | notice only |
 | Proforma invoice needs correction · {file} | Требуется исправление: Проформа-инвойс · {file} | correction |
+| Rail consignment note (CIM / SMGS): {name} sends it | Железнодорожная накладная (ЦИМ / СМГС): направляет {name} | notice only |
+| Rail consignment note (CIM / SMGS): {name} sends it · {file} | Железнодорожная накладная (ЦИМ / СМГС): направляет {name} · {file} | update |
+| Road consignment note (CMR): {name} sends it | Международная товарно-транспортная накладная (CMR): направляет {name} | notice only |
+| Road consignment note (CMR): {name} sends it · {file} | Международная товарно-транспортная накладная (CMR): направляет {name} · {file} | update |
+| Sea waybill: {name} sends it · {file} | Морская накладная: направляет {name} · {file} | update |
 | Tell {name} what to do with your unpaid documents · {file} | Дайте банку {name} указания по вашим неоплаченным документам · {file} | reminder |
 | The air waybill consigns the goods to {name} · {file} | Авиагрузовая накладная: грузополучатель — {name} · {file} | update |
 | The rail consignment note consigns the goods to {name} · {file} | Железнодорожная накладная: грузополучатель — {name} · {file} | update |

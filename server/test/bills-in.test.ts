@@ -79,7 +79,8 @@ describe("the original bills outside the banks", () => {
     expect(s.originals?.receivedAt).toBeTruthy();
     expect([...observe(st, s, now)]).toContain("bill:in");
     expect(st.notices.some((n) => n.org === "tpartner" && n.title.en === `Original bills of lading received · ${id}`)).toBe(true);
-    expect(st.notices.some((n) => n.org === "gma" && n.title.en === `Original bills of lading received · ${id}`)).toBe(true);
+    // (the agent is asked for the delivery order now, its one notice: the act table, C2)
+    expect(st.notices.some((n) => n.org === "gma" && /needs your delivery order/.test(n.title.en))).toBe(true);
     // (its role named in Arabic, the verb agreeing, as the agent's own page says it: manual run 1, round 2, R1-F5)
     expect(isActionable(dlv, s, now)).toBe(true);
     expect(() => COMMANDS.receiveBills(st, imp, id)).toThrow(expect.objectContaining({ code: "not_now" }));

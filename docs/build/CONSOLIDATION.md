@@ -69,9 +69,21 @@ line of code that a release, the developers and the schedules all use.
   with `own`, a matter that stays the client's own (its bank, its money, its credit), to the importer alone. The 23
   direct `notify(…, s.importer, …)` calls, `tellImporterOf` and the agencies' news are on it, and the act table tells
   the importer's side the same way (`act-words.ts actNotices`: the importer asked of an act, told of it, or told as the
-  file's owner). The `importer-hand` guard fell from 63 to 38, the comparisons of who acts left in the rules. The
-  notices stay with their commands, not the table's `tells`: requests for documents follow holds the table's open rows
-  don't read yet (`PROCESS-MODEL.md`, C2), and the table already tells the importer's side of each act done that is neither optional nor inside others' dealings.
+  file's owner). The `importer-hand` guard fell from 63 to 38, the comparisons of who acts left in the rules.
+- **RC-D, requests for documents from the act table (C2, 15 December).** Whether, and for what, a company is asked for
+  documents now is one rule: the act table's open rows (`act-words.ts actNotices`), which read the same holds as the
+  commands and the company's own list (`bank.ts heldBack` in `acts.ts actsNow`: a document held for the credit, the
+  payment in advance or the proforma waits for it). A command's request on a file the table tells is kept aside
+  (`actions.ts notify`): its words go out where it asks for just what the table asks (the credit's documents, an invoice
+  to fix), the table's words where it asks for more or less, and nothing where the table asks for nothing now: the
+  delivery order before the goods arrive, a veterinary certificate before the import permit it is made to, a supplier
+  asked for an eBL its carrier issues. A company newly named to a document that still waits (an agent named before the
+  arrival or the bank's release) hears it from the command that named it. Who sends a document in another's place is
+  told from the table too, to the importer's side, its broker and, for the transport document, the supplier, never the
+  company that named it. Found by running every walk with both recorded side by side: the table missed one case, a
+  document passing to a new company while open (the forwarder the supplier names, the company it hands its documents
+  to), now asked. Four command requests worded as the table words them are gone; 15 keep their own words (guard
+  `hand-asks`, which may only fall).
 - **RC-E, the walks' cast is Russia's practice (step 7).** Half the walks, fixed by a hash of each walk's name, run with
   every seeded company under another name as its people type it in: Cyrillic with its legal form (ООО «…», АО, ПАО, ИП
   and the owner's name), one with quotes inside its name (ООО «ТД „Граница“»), the foreign suppliers in their own form
@@ -91,7 +103,7 @@ In order. Each ends with `scripts/check.sh` passed and one commit; none needs an
 | 2 | **`main` is what runs.** `main` fast-forwards to `sila-ru` after CI's release run passes on it and the owner says so. The developers branch from `main` and send pull requests into it; `dev/main` is retired once merged. | Owner's OK to move `main` (736 commits); the developers told. |
 | 3 | **Schedules back on**, on `main` (SR-08). | After step 2. |
 | 4 | **Retire the extra branches**: `claude/friendly-darwin-9n7npx`, `dev/main` after step 2. | Nothing open on them. |
-| 5 | **One way to tell the importer's side.** Done: `tellImporter`, and the act table telling `importerSide` (section 2). Moving the commands' notices into the table's `tells` waits on its open rows reading the commands' holds (`PROCESS-MODEL.md`, C2). | `notify(…, s.importer, …)` gone from `actions.ts`; `importer-hand` 63 → 38. Done. |
+| 5 | **One way to tell the importer's side, and one rule for who is asked.** Done: `tellImporter`, the act table telling `importerSide`, and requests for documents and who sends one decided by the table, its open rows reading the commands' holds (section 2, RC-D). | `notify(…, s.importer, …)` gone from `actions.ts`; `importer-hand` 63 → 38. Done. |
 | 6 | **Who may act from one source.** Done: one table, `policy.ts COMMAND_DESKS`, read by the server's registry and checked by the rules (section 2). | The 122 hand-written `ws` lists gone. Done. |
 | 7 | **Russian test cast.** Done: half the walks in the cast of Russia's practice, in every lane (section 2). | `SILA_CAST` gone; the walks green. Done. |
 | 8 | **Payments and title under the broker's client file.** A customs representative acts for its client before customs, not with its bank (ТК ЕАЭС ст. 405), and an eBL passes only between verified companies on Sila. Done for now: the opening offers open account and a paper bill or waybill only on a client off Sila (`policy.ts opensOn`), and the walks follow it. | Owner's decision whether to design the client's bank steps and eBL for a client off Sila, or keep it so. |
