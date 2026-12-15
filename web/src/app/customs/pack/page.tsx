@@ -33,6 +33,7 @@ import type { Me } from "@/lib/sila/me";
 import type { Shipment } from "@/lib/sila/types";
 import { useFileById } from "@/lib/live/state";
 import { TermHelp } from "@/components/sila/explain";
+import { Cites } from "@/components/sila/law";
 import { PACK_UI } from "@/lib/sila/customs-ui";
 import { questionOpen } from "@/lib/sila/rows";
 import { isCancelled } from "@/lib/sila/stage";
@@ -195,7 +196,15 @@ function PackFacts({ s, me, card }: { s: Shipment; me: Me; card?: unknown }) {
       {owed.length > 0 && (
         <div className="border-t border-line px-5 py-2.5 text-[12.5px]">
           <div className="text-muted">{say(PACK_UI.furtherTests)}</div>
-          <ul className="mt-1 space-y-0.5">{owed.map((x) => <li key={x.en}>{say(x)}</li>)}</ul>
+          <ul className="mt-1 space-y-2">{owed.map((x) => (
+            <li key={`${x.line.en}|${x.goods.en}`}>
+              <div>{say(x.line)} <span className="text-muted">· {say(x.goods)}</span></div>
+              {x.tests.length > 0 && <><div className="mt-1 text-muted">{say(PACK_UI.testedFor)}</div>
+                <ul className="list-disc space-y-0.5 ps-5 text-muted">{x.tests.map((t) => <li key={t.what.en}>{say(t.what)}{t.cite?.length ? <> <Cites cs={t.cite} /></> : null}</li>)}</ul></>}
+              {x.inspect.length > 0 && <><div className="mt-1 text-muted">{say(PACK_UI.checkedOnArrival)}</div>
+                <ul className="list-disc space-y-0.5 ps-5 text-muted">{x.inspect.map((t) => <li key={t.en}>{say(t)}</li>)}</ul></>}
+            </li>
+          ))}</ul>
         </div>
       )}
       <div className="border-t border-line px-5 py-4"><Parties s={s} st={me.st} /></div>

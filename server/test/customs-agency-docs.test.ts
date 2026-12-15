@@ -40,7 +40,13 @@ describe("customs, while the agencies aren't on Sila", () => {
   };
 
   it("is told of the control still to come, and only where no document answers it", () => {
-    expect(testsOwed(st, beef()).map((x) => x.en).join(" ")).toMatch(/inspects the food on arrival/);
+    const owed = testsOwed(st, beef());
+    expect(owed.map((x) => x.line.en).join(" ")).toMatch(/inspects the food on arrival/);
+    // what a sample is tested for, each on the provision that sets its limit, and what the inspector checks
+    expect(owed[0].goods.en).toBe("Meat and meat products");
+    expect(owed[0].tests.map((t) => t.what.en).join(" ")).toMatch(/salmonella.*Toxic elements.*Veterinary drug residues/);
+    expect(owed[0].tests.every((t) => t.cite?.[0]?.law === "tr-ts-034")).toBe(true);
+    expect(owed[0].inspect.map((t) => t.en).join(" ")).toMatch(/veterinary certificate/);
     // tiles no body controls at the border, and lamps whose certificate of conformity customs checks itself: nothing owed
     expect(testsOwed(st, st.shipments.find((x) => x.id === "SF-26-0353")!)).toEqual([]);
     expect(testsOwed(st, st.shipments.find((x) => x.id === "SF-26-0412")!)).toEqual([]);
@@ -50,6 +56,6 @@ describe("customs, while the agencies aren't on Sila", () => {
     const s = beef(), l = s.lines[0];
     st.measures = [...(st.measures ?? []).filter((m) => !(m.org === "rsn" && l.hs.replace(/\D/g, "").startsWith(m.hs))), { id: "PM-R20", org: "rsn", ref: "RSN-M-2026-048", hs: l.hs.replace(/\D/g, "").slice(0, 6), country: s.origin.country,
       product: { en: "Beef", ru: "Говядина" }, action: "test", hazard: { en: "residues of veterinary drugs", ru: "остатки ветеринарных препаратов" }, since: AT, by: "p-belova" }];
-    expect(testsOwed(st, s).map((x) => x.en)).toContain("Rosselkhoznadzor takes samples from this shipment and holds the food until the results");
+    expect(testsOwed(st, s).map((x) => x.line.en)).toContain("Rosselkhoznadzor takes samples from this shipment and holds the food until the results");
   });
 });

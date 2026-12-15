@@ -168,14 +168,22 @@ export function standingOf(st: State, s: Shipment, o: Org): Conformity {
 }
 
 /**
- * While the agencies have no desks on Sila, the control a body that checks the goods at the border still makes on these
- * goods that no document on the file answers, for customs as one short line each (the owner, 2 November):
- * Россельхознадзор's inspection of food on arrival, with samples by risk; another body's tests before release where the
- * documents its law asks aren't on the file. A test a document on the file covers isn't one.
+ * A control still owed on a file, for customs: `line` who makes it, in one short line; `goods` the kind of goods it is on;
+ * `tests` what a sample is tested for, each with the provision that sets the limit; `inspect` what the inspector checks
+ * on the consignment. Both lists are the body's rules on these goods (regulation/tests.ts, requirements.ts): what is
+ * sampled, and the decision, stay the body's, in its own system.
  */
-export function testsOwed(st: State, s: Shipment): Bi[] {
+export type Owed = { line: Bi; goods: Bi; tests: TestItem[]; inspect: Bi[] };
+
+/**
+ * While the agencies have no desks on Sila, the control a body that checks the goods at the border still makes on these
+ * goods that no document on the file answers, for customs (the owner, 2 November; the tests and examinations named, the
+ * owner, 15 December): Россельхознадзор's inspection of food on arrival, with samples by risk; another body's tests
+ * before release where the documents its law asks aren't on the file. A test a document on the file covers isn't one.
+ */
+export function testsOwed(st: State, s: Shipment): Owed[] {
   if (agenciesOn()) return [];
-  const out: Bi[] = [];
+  const out: Owed[] = [];
   for (const [id, numbers] of Object.entries(DESKS)) {
     const body = id as BodyId, who = bodyShort(body);
     // (the body's company on Sila where it has one, whose measures are on record by its id; else the body itself)
@@ -183,12 +191,13 @@ export function testsOwed(st: State, s: Shipment): Bi[] {
       ?? { id, kind: "agency", name: bodyName(body), short: who, agencies: numbers, country: HOME.country, city: { en: "", ru: "" } } as unknown as Org;
     if (!agencyLines(st, s, o).length) continue;
     for (const g of standingOf(st, s, o).groups) {
-      if (g.group.scheme === "food") out.push(g.held ? spelled(fragment(msg("conformity.testsOwed.2", { who: { text: who } })))
-        : spelled(fragment(msg("conformity.testsOwed.3", { who: { text: who } }))));
-      else if (g.group.tests.length && g.missing.length) out.push(spelled(fragment(msg("conformity.testsOwed.5", { who: { text: who } }))));
+      const named = { goods: g.group.goods, tests: g.group.tests, inspect: g.group.inspect };
+      if (g.group.scheme === "food") out.push({ line: g.held ? spelled(fragment(msg("conformity.testsOwed.2", { who: { text: who } })))
+        : spelled(fragment(msg("conformity.testsOwed.3", { who: { text: who } }))), ...named });
+      else if (g.group.tests.length && g.missing.length) out.push({ line: spelled(fragment(msg("conformity.testsOwed.5", { who: { text: who } }))), ...named });
     }
   }
-  return [...new Map(out.map((x) => [x.en, x])).values()];
+  return [...new Map(out.map((x) => [`${x.line.en}|${x.goods.en}`, x])).values()];
 }
 
 // a reason as its own sentence: capital first, one full stop
