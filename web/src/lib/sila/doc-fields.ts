@@ -298,17 +298,16 @@ export function docFields(type: DocType): Row[] {
     text("regs", ui(ENTRY_UI.regulationsTheCertificateNames), { wide: true, start: () => "" }));
   // a declaration of conformity to the EAEU's technical regulations, registered in Rosaccreditation's unified register by an
   // applicant registered in the EAEU, on the evidence the regulation's scheme asks: an accredited laboratory's test
-  // reports, or the manufacturer's own where the scheme allows it (Решение Коллегии ЕЭК № 44 от 20.03.2018)
+  // reports, or the manufacturer's own where the scheme allows it (Решение Коллегии ЕЭК № 44 от 20.03.2018). What it
+  // rests on is the declaration's own and the register's: no rule reads it, so the sender may leave it (box 44 needs its
+  // number and date only; the owner's question 7 of 9 December)
   if (type === "DOCONF") add(
     { key: "basis", widget: "choice", label: ui(ENTRY_UI.whatItRestsOn), put: (v) => ({ basis: (v || undefined) as Entered["basis"] }),
-      options: () => [{ value: "lab", label: ENTRY_UI.testReportsOfAnAccreditedLaboratory }, { value: "own", label: ENTRY_UI.theManufacturersOwnEvidence }],
-      need: () => b("Pick what the declaration rests on.", "Выберите, на чем основана декларация.") },
+      options: () => [{ value: "lab", label: ENTRY_UI.testReportsOfAnAccreditedLaboratory }, { value: "own", label: ENTRY_UI.theManufacturersOwnEvidence }] },
     { key: "body", widget: "text", label: ui(ENTRY_UI.laboratory), start: () => "",
-      show: (c) => c.value.basis === "lab",
-      need: (c) => c.value.basis === "lab" ? b("Name the accredited laboratory that tested the goods.", "Укажите аккредитованную лабораторию, испытавшую товары.") : undefined },
+      show: (c) => c.value.basis === "lab" },
     { key: "ter.number", widget: "text", ltr: true, label: ui(ENTRY_UI.testReportNumber),
-      show: (c) => c.value.basis === "lab",
-      need: (c) => c.value.basis === "lab" ? b("Enter the test report's number.", "Укажите номер протокола испытаний.") : undefined },
+      show: (c) => c.value.basis === "lab" },
     { key: "ter.tested", widget: "date", label: ui(ENTRY_UI.reportDate), show: (c) => !!c.value.ter?.number?.trim(),
       need: (c) => !c.value.ter?.number?.trim() ? undefined : b("Enter the date of the test report.", "Укажите дату протокола испытаний.") });
   if (type === "HEALTH" || type === "VET") add(text("verifyRef", ui(ENTRY_UI.referenceToVerifyItWith), { ltr: true, start: () => "" }), day("produced", ui(ENTRY_UI.latestProductionDateItCovers), { start: () => "" }));

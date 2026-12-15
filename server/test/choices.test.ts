@@ -251,6 +251,12 @@ describe("the payment to and from no commercial value", () => {
     expect(item(id, "INV")?.label.en).toBe("Proforma invoice (no commercial value)");
     expect(asked(id, "ningbo")).toContain(keyOf(id, "INV"));
   });
+
+  it("goods supplied free on CIF or CIP terms: no insurance document is asked, as Incoterms bind a sale (question 13 of 9 December)", () => {
+    const sale = open({ incoterm: "CIF Saint Petersburg" }), free = open({ incoterm: "CIF Saint Petersburg", payment: "ncv" });
+    expect(item(sale, "INSCERT")).toBeDefined();
+    expect(item(free, "INSCERT")).toBeUndefined();
+  });
 });
 
 describe("the country of origin", () => {

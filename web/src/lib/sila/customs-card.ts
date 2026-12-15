@@ -187,6 +187,7 @@ export const askableDocs = (s: Pick<Shipment, "checklist">): DocType[] =>
 export function signalsCard(st: State, s: Shipment) {
   const sig = signalsOf(st, s), checks = govChecks(s), stake = dutyAtStake(sig);
   const staked = sig.filter((y) => y.stake).length;
+  const waiting = checks.filter((c) => c.state === "pending").length, noted = checks.filter((c) => c.state === "warn").map((c) => c.detail);
   // where the evidence for each signal is: the tab, and the link's words
   const where = (key: string) =>
     key === "check-origin" || key === "check-export" || /^(valuation|overvalue|antidumping)-/.test(key) ? { tab: "goods" as const, words: b("See the goods", "Посмотреть товары") }
@@ -203,7 +204,9 @@ export function signalsCard(st: State, s: Shipment) {
       text: x.text, stake: x.stake && staked > 1 ? signalStakeWords(x.stake) : undefined, more: x.more, why: x.why, go: where(x.key),
     })),
     // a check that only flags (not a signal): said rather than "the checks pass"
-    none: sig.length ? undefined : noSignalsWords(checks.filter((c) => c.state === "pending").length, checks.length, checks.filter((c) => c.state === "warn").map((c) => c.detail)),
+    none: sig.length ? undefined : noSignalsWords(waiting, checks.length, noted.length),
+    // (what the checks note, one to a line beneath it)
+    notes: sig.length || waiting ? [] : noted,
   };
 }
 

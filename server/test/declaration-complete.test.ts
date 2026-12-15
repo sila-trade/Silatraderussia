@@ -245,6 +245,8 @@ describe("box 31", () => {
       .toBe("Светильники светодиодные потолочные 600 × 600 мм, 40 Вт, производитель Ningbo Brightway Lighting Co., Ltd., товарный знак BRIGHTWAY, модель RW-FL150");
     // (an invoice in English alone: its own words, never the ТН ВЭД line's name in their place)
     expect(box31({ desc: { en: "Frozen fish fillets" }, hs: "0304898000" }).ru).toBe("Frozen fish fillets");
+    // (a model the description already names isn't named again, M1210 C-07)
+    expect(box31({ ...lamp, desc: { en: "LED panel RW-FL150", ru: "Светильник светодиодный RW-FL150" }, model: "RW-FL150" }).ru).toBe("Светильник светодиодный RW-FL150");
     expect(tnvedHint(lamp)?.ru).toBe("Светильники и осветительное оборудование");
     expect(tnvedHint({ hs: "0304898000" })?.ru).toBe("Филе прочей рыбы, мороженое");
     // (a code the tariff doesn't hold has no name: the declaration's gap is its code)

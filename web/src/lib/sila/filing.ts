@@ -720,7 +720,9 @@ export const itemOfLine = (items: DeclItem[], line: number) => items.findIndex((
  * line's name is never the description: the broker sees it beside it (tnvedHint).
  */
 export function box31(l: Pick<Line, "desc" | "model" | "maker" | "brand" | "specs"> & Partial<Pick<Line, "hs">>): Bi {
-  const t = (x?: string) => x?.trim() || undefined;
+  // (a maker, trademark or model the description already names isn't named again, M1210 C-07)
+  const said = `${l.desc.en} ${l.desc.ru ?? ""}`.toLowerCase();
+  const t = (x?: string) => { const v = x?.trim(); return v && !said.includes(v.toLowerCase()) ? v : undefined; };
   const parts = [
     ...[t(l.specs)].filter((x): x is string => !!x).map((x): Bi => ({ en: x })),
     ...(t(l.maker) ? [fragment(msg("filing.box31.maker", { maker: { code: t(l.maker)! } }))] : []),

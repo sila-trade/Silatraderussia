@@ -948,7 +948,9 @@ export const RULES: Rule[] = [
     note: b("The freight to the place the goods arrive in the Union, which customs adds to the price for the value it charges duty on", "Фрахт до места прибытия на таможенную территорию ЕАЭС, который включается в таможенную стоимость (ст. 40 ТК ЕАЭС)") },
   // under CIF and CIP the seller insures the goods and gives the buyer the insurance document (Incoterms 2020, A5),
   // covering them from shipment (UCP 600 Art. 28): the seller's certificate, whatever the payment
-  { id: "T-INSCERT", layer: "terms", type: "INSCERT", owner: "exporter", due: "before_shipping", when: { incoterms: INCOTERMS.filter((r) => INCOTERM_RULES[r].insures === "seller") }, active: true,
+  // (Incoterms are terms of a sale: goods supplied free, of no commercial value, carry no seller's duty to insure, the
+  // owner's question 13 of 9 December)
+  { id: "T-INSCERT", layer: "terms", type: "INSCERT", owner: "exporter", due: "before_shipping", when: { incoterms: INCOTERMS.filter((r) => INCOTERM_RULES[r].insures === "seller"), payments: ["advance", "open", "cad", "lc"] }, active: true,
     source: b("Incoterms 2020, CIF and CIP, article A5: the seller insures and provides the buyer with the insurance document", "Инкотермс 2020, CIF и CIP, статья A5: продавец страхует и передает покупателю страховой документ"),
     note: b("Cover taken out under the terms of sale, from shipment to the destination", "Страхование по условиям продажи от отгрузки до места назначения") },
   // where the terms leave the insurance to the buyer (EXW, FCA, FAS, FOB, CFR, CPT: Incoterms 2020 B5, no obligation

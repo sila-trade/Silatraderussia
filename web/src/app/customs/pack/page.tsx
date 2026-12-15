@@ -237,7 +237,10 @@ function SignalsCard({ s, me, onGo, block }: { s: Shipment; me: Me; onGo: (t: Ta
             </li>
           ))}
         </ul>
-      ) : (block ? block.text?.[0] : c.none) ? <p className="px-5 py-4 text-[13px] text-muted">{say((block ? block.text?.[0] : c.none)!)}</p> : null}
+      ) : (block ? block.text?.[0] : c.none) ? <div className="px-5 py-4 text-[13px] text-muted">
+        <p>{say((block ? block.text?.[0] : c.none)!)}</p>
+        {c.notes.length > 0 && <ul className="mt-1 list-disc space-y-0.5 ps-5">{c.notes.map((x) => <li key={x.en}>{say(x)}</li>)}</ul>}
+      </div> : null}
     </Card>
   );
 }

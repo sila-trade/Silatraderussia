@@ -1,5 +1,5 @@
 import { countOf, msg, renderBi, fragment, edged } from "./msg";
-import { type Bi, listIn, lowerFirst, noStop, ruOf, lowerFirstRu } from "../i18n";
+import { type Bi, listIn, ruOf } from "../i18n";
 import { fmtDate, fmtMoney } from "../format";
 import { declarationOf, declStage, isDeclared, land, landIn, progress, releaseOf } from "./engine";
 import { landInRu } from "./countries";
@@ -102,9 +102,10 @@ export const noticeDaysWords = (n: number): Bi => countOf("day", n);
 /** The duty at stake across the signals, and a signal's own beside others'. */
 export const signalsStakeWords = (n: number): Bi => b(`Duty at stake: about ${fmtMoney(n, HOME.currency.code, "en")}`, `Возможный недобор пошлины: около ${fmtMoney(n, HOME.currency.code, "ru")}`);
 export const signalStakeWords = (n: number): Bi => b(` · about ${fmtMoney(Math.round(n), HOME.currency.code, "en")}`, ` · около ${fmtMoney(Math.round(n), HOME.currency.code, "ru")}`);
-/** No signals: the checks still waiting for documents, or what they note. */
-export function noSignalsWords(waiting: number, checks: number, noted: Bi[]): Bi {
+/** No signals: the checks still waiting for documents, or the head of what they note (the notes themselves listed
+ * beneath it, one to a line, signalsCard: a run of them joined by semicolons read as one sentence, M1210 C-06). */
+export function noSignalsWords(waiting: number, checks: number, noted: number): Bi {
   if (waiting) return b(`No signals so far. ${waiting} of the ${checks} checks ${waiting === 1 ? "is" : "are"} waiting for documents.`, `Сигналов пока нет. Ожидают документов проверок: ${waiting} из ${checks}.`);
-  if (noted.length) { const head = renderBi(msg("customs.checksNote", { n: { n: noted.length } })); return b(`No signals. ${head.en}: ${noted.map((c) => lowerFirst(noStop(c.en))).join("; ")}.`, `Сигналов нет. ${ruOf(head)}: ${noted.map((c) => lowerFirstRu(noStop(ruOf(c)))).join("; ")}.`); }
+  if (noted) { const head = renderBi(msg("customs.checksNote", { n: { n: noted } })); return b(`No signals. ${head.en}:`, `Сигналов нет. ${ruOf(head)}:`); }
   return b("No signals. The checks pass.", "Сигналов нет. Проверки пройдены.");
 }
