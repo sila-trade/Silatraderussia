@@ -3,63 +3,16 @@
  "rows": [
   {
    "en": "{n} overdue on {file}",
-   "ru": "{file}: {n} документов не представлены в срок",
    "to": [
     "forwarder",
     "supplier"
    ],
    "mail": [
     "reminder"
-   ]
-  },
-  {
-   "en": "{name} ({name}): Refused · {file}",
-   "to": [
-    "customs",
-    "importer"
    ],
-   "mail": [
-    "decision"
-   ]
-  },
-  {
-   "en": "{name} ({name}): Released · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} ({name}): Released to the licensed warehouse · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} ({name}): Released under undertaking, pending the results · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "decision"
-   ]
-  },
-  {
-   "en": "{name} ({name}): Released under undertaking, pending the tests · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "decision"
+   "ru": [
+    "{file}: {n} документ не представлен в срок",
+    "{file}: {n} документа не представлены в срок"
    ]
   },
   {
@@ -70,7 +23,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: изменение № {n} принято · {file}"
   },
   {
    "en": "{name} accepted shipment {file}",
@@ -79,17 +33,8 @@
    ],
    "mail": [
     "appointment_answered"
-   ]
-  },
-  {
-   "en": "{name} accepted the change to the order · {file}",
-   "to": [
-    "broker",
-    "importer"
    ],
-   "mail": [
-    "decision"
-   ]
+   "ru": "Компания {name} приняла поставку {file} к оформлению"
   },
   {
    "en": "{name} accepted the documents as complying · {file}",
@@ -98,17 +43,8 @@
    ],
    "mail": [
     "decision"
-   ]
-  },
-  {
-   "en": "{name} accepted the order · {file}",
-   "to": [
-    "broker",
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name} признал документы соответствующими условиям аккредитива · {file}"
   },
   {
    "en": "{name} accepted the purchase order",
@@ -116,7 +52,8 @@
     "broker",
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Компания {name} приняла документ «заказ на поставку»"
   },
   {
    "en": "{name} accepted the purchase order · {file}",
@@ -126,14 +63,16 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} приняла документ «заказ на поставку» · {file}"
   },
   {
    "en": "{name} accepted your appointment",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Компания {name} согласилась стать вашим таможенным представителем"
   },
   {
    "en": "{name} accepted your appointment · {file}",
@@ -142,54 +81,8 @@
    ],
    "mail": [
     "appointment_answered"
-   ]
-  },
-  {
-   "en": "{name} adds a point to the correction of the air waybill · {file}",
-   "to": [
-    "forwarder"
    ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "{name} adds a point to the correction of the bill of lading · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "{name} adds a point to the correction of the rail consignment note (CIM / SMGS) · {file}",
-   "ru": "Горизонт Трейд добавляет пункт к исправлению документа «железнодорожная накладная (ЦИМ / СМГС)» · {file}",
-   "to": [
-    "forwarder",
-    "supplier"
-   ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "{name} adds a point to the correction of the road consignment note (CMR) · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "{name} adds a point to the correction of the sea waybill · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "correction"
-   ]
+   "ru": "Компания {name} согласилась стать вашим таможенным представителем · {file}"
   },
   {
    "en": "{name} agreed to handle the collection · {file}",
@@ -199,7 +92,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} принял инкассо к исполнению · {file}"
   },
   {
    "en": "{name} agrees to cancel letter of credit {ref} · {file}",
@@ -209,51 +103,8 @@
    ],
    "mail": [
     "decision"
-   ]
-  },
-  {
-   "en": "{name} asked {name} for the correction to the air waybill · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} asked {name} for the correction to the bill of lading · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} asked {name} for the correction to the rail consignment note (CIM / SMGS) · {file}",
-   "ru": "Горизонт Трейд попросила компанию {name} исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} asked {name} for the correction to the road consignment note (CMR) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} asked {name} for the correction to the sea waybill · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} asks · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": []
+   "ru": "Компания {name} согласна на аннулирование: аккредитив {ref} · {file}"
   },
   {
    "en": "{name} asks for {n} documents",
@@ -261,7 +112,8 @@
     "broker",
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} запрашивает: {n} документа"
   },
   {
    "en": "{name} asks for {n} documents · {file}",
@@ -271,7 +123,8 @@
    ],
    "mail": [
     "question"
-   ]
+   ],
+   "ru": "{name} запрашивает: {n} документа · {file}"
   },
   {
    "en": "{name} asks for a correction to the air waybill · {file}",
@@ -280,7 +133,8 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "{name} просит исправить документ «авиагрузовая накладная» · {file}"
   },
   {
    "en": "{name} asks for a correction to the bill of lading · {file}",
@@ -289,7 +143,8 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "{name} просит исправить документ «коносамент» · {file}"
   },
   {
    "en": "{name} asks for a correction to the electronic bill of lading (eBL) · {file}",
@@ -298,17 +153,18 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "{name} просит исправить документ «электронный коносамент (eBL)» · {file}"
   },
   {
    "en": "{name} asks for a correction to the rail consignment note (CIM / SMGS) · {file}",
-   "ru": "ВЭД Партнер просит исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}",
    "to": [
     "importer"
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "{name} просит исправить документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}"
   },
   {
    "en": "{name} asks for a correction to the road consignment note (CMR) · {file}",
@@ -317,7 +173,8 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "{name} просит исправить документ «международная товарно-транспортная накладная (CMR)» · {file}"
   },
   {
    "en": "{name} asks for a correction to the sea waybill · {file}",
@@ -326,7 +183,8 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "{name} просит исправить документ «морская накладная» · {file}"
   },
   {
    "en": "{name} asks for an amendment to the letter of credit · {file}",
@@ -335,7 +193,8 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "{name} просит изменить документ «аккредитив» · {file}"
   },
   {
    "en": "{name} asks for the amended commercial invoice",
@@ -344,7 +203,8 @@
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} запрашивает: «Измененный документ: коммерческий инвойс»"
   },
   {
    "en": "{name} asks for the amended commercial invoice · {file}",
@@ -355,7 +215,8 @@
    ],
    "mail": [
     "question"
-   ]
+   ],
+   "ru": "{name} запрашивает: «Измененный документ: коммерческий инвойс» · {file}"
   },
   {
    "en": "{name} asks for the contract of carriage · {file}",
@@ -364,7 +225,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "{name} запрашивает документ «договор перевозки груза» · {file}"
   },
   {
    "en": "{name} asks for the freight forwarding contract · {file}",
@@ -373,17 +235,18 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "{name} запрашивает документ «договор транспортной экспедиции» · {file}"
   },
   {
    "en": "{name} asks for the sea bill of lading (sea leg) · {file}",
-   "ru": "{name} запрашивает документ «морской коносамент (морское плечо)» · {file}",
    "to": [
     "forwarder"
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "{name} запрашивает документ «морской коносамент (морское плечо)» · {file}"
   },
   {
    "en": "{name} asks for the TIR carnet · {file}",
@@ -392,7 +255,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "{name} запрашивает документ «книжка МДП» · {file}"
   },
   {
    "en": "{name} asks for the TIR certificate of approval of the vehicle · {file}",
@@ -401,7 +265,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "{name} запрашивает документ «свидетельство о допущении транспортного средства к перевозке под таможенными пломбами» · {file}"
   },
   {
    "en": "{name} asks for the vehicle lease agreement · {file}",
@@ -410,7 +275,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "{name} запрашивает документ «договор аренды транспортного средства» · {file}"
   },
   {
    "en": "{name} asks for the vehicle registration documents · {file}",
@@ -419,7 +285,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "{name} запрашивает документ «документы на транспортное средство» · {file}"
   },
   {
    "en": "{name} asks to cancel letter of credit {ref} · {file}",
@@ -428,7 +295,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} просит аннулировать аккредитив {ref} · {file}"
   },
   {
    "en": "{name} asks you for a document · {file}",
@@ -439,25 +307,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} asks you for the {name} contract, the purchase order · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} asks you for the insurance policy, the sales contract, the purchase order · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name} запрашивает у вас документ · {file}"
   },
   {
    "en": "{name} asks you for the letter of credit, against proforma invoice {ref} · {file}",
@@ -466,16 +317,8 @@
    ],
    "mail": [
     "bank"
-   ]
-  },
-  {
-   "en": "{name} asks you for the sales contract, the purchase order · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name} запрашивает у вас: аккредитив, по проформе-инвойсу {ref} · {file}"
   },
   {
    "en": "{name} asks you to accept the draft for USD {n}{ref} · {file}",
@@ -484,7 +327,8 @@
    ],
    "mail": [
     "presented"
-   ]
+   ],
+   "ru": "{name} просит вас акцептовать тратту на сумму {n} USD · {file}"
   },
   {
    "en": "{name} asks you to accept the draft for USD {ref} · {file}",
@@ -493,29 +337,28 @@
    ],
    "mail": [
     "presented"
-   ]
+   ],
+   "ru": "{name} просит вас акцептовать тратту на сумму {n} USD · {file}"
   },
   {
    "en": "{name} asks you to arrange the customs clearance",
    "to": [
-    "agent",
     "clearance",
-    "forwarder",
-    "supplier"
+    "forwarder"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} просит вас организовать таможенное оформление"
   },
   {
    "en": "{name} asks you to arrange the customs clearance · {file}",
    "to": [
-    "agent",
     "clearance",
-    "forwarder",
-    "supplier"
+    "forwarder"
    ],
    "mail": [
     "clearance_asked"
-   ]
+   ],
+   "ru": "{name} просит вас организовать таможенное оформление · {file}"
   },
   {
    "en": "{name} asks you to cancel letter of credit {ref} · {file}",
@@ -524,7 +367,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} просит вас аннулировать аккредитив {ref} · {file}"
   },
   {
    "en": "{name} asks you to clear shipment {file}",
@@ -533,7 +377,8 @@
    ],
    "mail": [
     "appointment_asked"
-   ]
+   ],
+   "ru": "{name} просит вас оформить поставку {file}"
   },
   {
    "en": "{name} asks you to finance the goods · {file}",
@@ -542,7 +387,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} просит вас предоставить финансирование под товары · {file}"
   },
   {
    "en": "{name} asks you to issue the bill of lading in {name}; you also issue the delivery order once the goods arrive",
@@ -550,7 +396,8 @@
     "agent",
     "line"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} просит вас выдать документ «коносамент» в {name}; также выдайте деливери-ордер по прибытии товаров"
   },
   {
    "en": "{name} asks you to issue the bill of lading in {name}; you also issue the delivery order once the goods arrive · {file}",
@@ -560,16 +407,8 @@
    ],
    "mail": [
     "bill_of_lading"
-   ]
-  },
-  {
-   "en": "{name} asks you to pay USD {n}{ref} for {name}' documents · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "presented"
-   ]
+   "ru": "{name} просит вас выдать документ «коносамент» в {name}; также выдайте деливери-ордер по прибытии товаров · {file}"
   },
   {
    "en": "{name} asks you to pay USD {n}{ref} for {name}'s documents · {file}",
@@ -578,16 +417,8 @@
    ],
    "mail": [
     "presented"
-   ]
-  },
-  {
-   "en": "{name} asks you to pay USD {ref} for {name}' documents · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "presented"
-   ]
+   "ru": "{name} просит вас оплатить {n} USD за документы компании {name} · {file}"
   },
   {
    "en": "{name} asks you to pay USD {ref} for {name}'s documents · {file}",
@@ -596,7 +427,8 @@
    ],
    "mail": [
     "presented"
-   ]
+   ],
+   "ru": "{name} просит вас оплатить {n} USD за документы компании {name} · {file}"
   },
   {
    "en": "{name} asks you to send its documents · {file}",
@@ -607,14 +439,16 @@
    "mail": [
     "documents_asked",
     "update"
-   ]
+   ],
+   "ru": "Компания {name} просит вас отправлять ее документы · {file}"
   },
   {
    "en": "{name} asks you to send the bill of lading; you also issue the delivery order once the goods arrive",
    "to": [
     "agent"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} просит вас отправить документ «коносамент»; также выдайте деливери-ордер по прибытии товаров"
   },
   {
    "en": "{name} asks you to send the bill of lading; you also issue the delivery order once the goods arrive · {file}",
@@ -623,30 +457,16 @@
    ],
    "mail": [
     "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} asks you to send the charter party bill of lading; you also issue the delivery order once the goods arrive",
-   "to": [
-    "agent"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} asks you to send the charter party bill of lading; you also issue the delivery order once the goods arrive · {file}",
-   "to": [
-    "agent"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
+   "ru": "{name} просит вас отправить документ «коносамент»; также выдайте деливери-ордер по прибытии товаров · {file}"
   },
   {
    "en": "{name} asks you to send the sea waybill; you also issue the delivery order once the goods arrive",
    "to": [
     "agent"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} просит вас отправить документ «морская накладная»; также выдайте деливери-ордер по прибытии товаров"
   },
   {
    "en": "{name} asks you to send the sea waybill; you also issue the delivery order once the goods arrive · {file}",
@@ -655,16 +475,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} asks you to send the sea waybill; you also issue the delivery order, now that the goods are in · {file}",
-   "to": [
-    "agent"
    ],
-   "mail": [
-    "documents_asked"
-   ]
+   "ru": "{name} просит вас отправить документ «морская накладная»; также выдайте деливери-ордер по прибытии товаров · {file}"
   },
   {
    "en": "{name} cancelled its shipping guarantee · {file}",
@@ -673,7 +485,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} аннулировал свою гарантию на выдачу груза · {file}"
   },
   {
    "en": "{name} changed its order · {file}",
@@ -682,23 +495,8 @@
    ],
    "mail": [
     "order_change"
-   ]
-  },
-  {
-   "en": "{name} confirmed the payment reached its account",
-   "to": [
-    "forwarder"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} confirmed the payment reached its account · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Компания {name} изменила свой заказ · {file}"
   },
   {
    "en": "{name} confirmed your payment arrived · {file}",
@@ -707,27 +505,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} contract corrected · {file}",
-   "to": [
-    "broker",
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} contract needs correction · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
+   "ru": "Компания {name} подтвердила поступление вашего платежа · {file}"
   },
   {
    "en": "{name} corrected the shipment's details · {file}",
@@ -739,32 +518,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} couldn't verify {name}",
-   "to": [
-    "importer"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} couldn't verify {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} couldn't verify your company · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "verification"
-   ]
+   "ru": "Компания {name} исправила сведения о поставке · {file}"
   },
   {
    "en": "{name} declined shipment {file}",
@@ -773,7 +528,8 @@
    ],
    "mail": [
     "appointment_answered"
-   ]
+   ],
+   "ru": "Компания {name} отказалась от оформления поставки {file}"
   },
   {
    "en": "{name} declined the amendment to the letter of credit · {file}",
@@ -782,7 +538,8 @@
    ],
    "mail": [
     "decision"
-   ]
+   ],
+   "ru": "{name} отклонил изменение условий документа «аккредитив» · {file}"
   },
   {
    "en": "{name} declined the bill of lading · {file}",
@@ -793,7 +550,8 @@
    ],
    "mail": [
     "declined"
-   ]
+   ],
+   "ru": "{name}: отказ — коносамент · {file}"
   },
   {
    "en": "{name} declined the booking · {file}",
@@ -803,17 +561,8 @@
    ],
    "mail": [
     "declined"
-   ]
-  },
-  {
-   "en": "{name} declined the change to the order · {file}",
-   "to": [
-    "broker",
-    "importer"
    ],
-   "mail": [
-    "decision"
-   ]
+   "ru": "{name}: отказ — бронирование · {file}"
   },
   {
    "en": "{name} declined the collection · {file}",
@@ -823,7 +572,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} отказался принять инкассо · {file}"
   },
   {
    "en": "{name} declined the delivery order · {file}",
@@ -833,7 +583,8 @@
    ],
    "mail": [
     "declined"
-   ]
+   ],
+   "ru": "{name}: отказ — деливери-ордер · {file}"
   },
   {
    "en": "{name} declined the letter of credit · {file}",
@@ -842,20 +593,20 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} отклонил заявление на аккредитив · {file}"
   },
   {
    "en": "{name} declined the order · {file}",
    "to": [
-    "agent",
-    "broker",
     "forwarder",
     "importer"
    ],
    "mail": [
     "decision",
     "declined"
-   ]
+   ],
+   "ru": "Компания {name} отклонила заказ · {file}"
   },
   {
    "en": "{name} declined the sea waybill · {file}",
@@ -866,26 +617,16 @@
    ],
    "mail": [
     "declined"
-   ]
-  },
-  {
-   "en": "{name} declined to clear shipment {file}",
-   "to": [
-    "clearance",
-    "forwarder",
-    "line",
-    "supplier"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name}: отказ — морская накладная · {file}"
   },
   {
    "en": "{name} declined your appointment",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Компания {name} отказалась стать вашим таможенным представителем"
   },
   {
    "en": "{name} declined your appointment · {file}",
@@ -894,7 +635,8 @@
    ],
    "mail": [
     "appointment_answered"
-   ]
+   ],
+   "ru": "Компания {name} отказалась стать вашим таможенным представителем · {file}"
   },
   {
    "en": "{name} doesn't waive the discrepancies · {file}",
@@ -905,7 +647,8 @@
    "mail": [
     "bank_act",
     "decision"
-   ]
+   ],
+   "ru": "{name} не отказывается от возражений по расхождениям · {file}"
   },
   {
    "en": "{name} endorsed the bill of lading to {name} · {file}",
@@ -915,16 +658,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} endorsed the bill of lading to you · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name} индоссировал документ «коносамент» в пользу компании {name} · {file}"
   },
   {
    "en": "{name} filed the declaration in the customs system · {file}",
@@ -933,7 +668,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: декларация подана в таможенную систему · {file}"
   },
   {
    "en": "{name} gave its release to {name} for Kolos Foods, Russia · {file}",
@@ -942,16 +678,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} gave its release to {name} for you · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name} передал распоряжение о выдаче груза агенту {name} для компании Kolos Foods, Russia · {file}"
   },
   {
    "en": "{name} gave its release to you for {name} · {file}",
@@ -961,7 +689,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} передал распоряжение о выдаче груза вам для компании {name} · {file}"
   },
   {
    "en": "{name} gave its release to you for Kolos Foods, Russia · {file}",
@@ -970,7 +699,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} передал распоряжение о выдаче груза вам для компании Kolos Foods, Russia · {file}"
   },
   {
    "en": "{name} gave the carrier its release for Kolos Foods, Russia · {file}",
@@ -979,16 +709,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} gave the carrier its release for you · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name} дал перевозчику разрешение на выдачу груза компании Kolos Foods, Russia · {file}"
   },
   {
    "en": "{name} gave the shipment to another broker · {file}",
@@ -997,7 +719,8 @@
    ],
    "mail": [
     "appointment_answered"
-   ]
+   ],
+   "ru": "Компания {name} передала поставку другому таможенному представителю · {file}"
   },
   {
    "en": "{name} grants the financing · {file}",
@@ -1006,39 +729,30 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} предоставляет финансирование · {file}"
   },
   {
    "en": "{name} had the bill of lading released by telex · {file}",
    "to": [
     "agent",
     "broker",
-    "forwarder",
     "importer"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} оформила телекс-релиз: коносамент · {file}"
   },
   {
    "en": "{name} handed you an original bill of lading · {file}",
    "to": [
-    "agent",
-    "forwarder"
+    "agent"
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} has the bill of lading released by telex · {file}",
-   "to": [
-    "agent",
-    "forwarder"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Компания {name} передала вам оригинал документа «коносамент» · {file}"
   },
   {
    "en": "{name} has your proforma · {file}",
@@ -1048,61 +762,8 @@
    "mail": [
     "documents_asked",
     "update"
-   ]
-  },
-  {
-   "en": "{name} honours {name}' documents under the credit: settle EUR {n}{ref} · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} honours {name}' documents under the credit: settle USD {n}{ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} honours {name}' documents under the credit: settle USD {ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} honours {name}' documents under the credit: sign its drawdown request for EUR {n}{ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} honours {name}' documents under the credit: sign its drawdown request for USD {n}{ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} honours {name}' documents under the credit: sign its drawdown request for USD {ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
+   "ru": "Компания {name} получила вашу проформу-инвойс · {file}"
   },
   {
    "en": "{name} honours {name}'s documents under the credit: settle EUR {n}{ref} · {file}",
@@ -1111,7 +772,8 @@
    ],
    "mail": [
     "presented"
-   ]
+   ],
+   "ru": "{name} исполняет аккредитив по документам компании {name}: возместите банку {n} EUR · {file}"
   },
   {
    "en": "{name} honours {name}'s documents under the credit: settle USD {n}{ref} · {file}",
@@ -1120,7 +782,8 @@
    ],
    "mail": [
     "presented"
-   ]
+   ],
+   "ru": "{name} исполняет аккредитив по документам компании {name}: возместите банку {n} USD · {file}"
   },
   {
    "en": "{name} honours {name}'s documents under the credit: settle USD {ref} · {file}",
@@ -1129,16 +792,8 @@
    ],
    "mail": [
     "presented"
-   ]
-  },
-  {
-   "en": "{name} honours {name}'s documents under the credit: sign its drawdown request for EUR {n}{ref} · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "presented"
-   ]
+   "ru": "{name} исполняет аккредитив по документам компании {name}: возместите банку {n} USD · {file}"
   },
   {
    "en": "{name} honours {name}'s documents under the credit: sign its drawdown request for USD {n}{ref} · {file}",
@@ -1147,16 +802,8 @@
    ],
    "mail": [
     "presented"
-   ]
-  },
-  {
-   "en": "{name} honours {name}'s documents under the credit: sign its drawdown request for USD {ref} · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "presented"
-   ]
+   "ru": "{name} исполняет аккредитив по документам компании {name}: подпишите заявление на выдачу транша на сумму {n} USD · {file}"
   },
   {
    "en": "{name} is active on {name} again · {file}",
@@ -1166,11 +813,11 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Доступ компании {name} к {name} восстановлен · {file}"
   },
   {
    "en": "{name} is on UN Security Council list · {file}",
-   "ru": "{name} — в списке Совета Безопасности ООН · {file}",
    "to": [
     "broker",
     "forwarder",
@@ -1178,45 +825,46 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} — в списке Список Совета Безопасности ООН · {file}"
   },
   {
    "en": "{name} is suspended on {name} · {file}",
    "to": [
     "broker",
-    "forwarder",
     "importer"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Доступ компании {name} к {name} приостановлен · {file}"
   },
   {
    "en": "{name} is waiting for {n} document",
    "to": [
-    "agent",
-    "forwarder",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} ожидает: {n} документ"
   },
   {
    "en": "{name} is waiting for {n} document · {file}",
    "to": [
-    "agent",
     "forwarder",
     "supplier"
    ],
    "mail": [
     "reminder"
-   ]
+   ],
+   "ru": "{name} ожидает: {n} документ · {file}"
   },
   {
    "en": "{name} is waiting for {n} documents",
    "to": [
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} ожидает: {n} документа"
   },
   {
    "en": "{name} is waiting for {n} documents · {file}",
@@ -1225,7 +873,8 @@
    ],
    "mail": [
     "reminder"
-   ]
+   ],
+   "ru": "{name} ожидает: {n} документа · {file}"
   },
   {
    "en": "{name} issued a shipping guarantee for {name} · {file}",
@@ -1234,7 +883,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} выдал гарантию на выдачу груза по просьбе компании {name} · {file}"
   },
   {
    "en": "{name} keeps letter of credit {ref} · {file}",
@@ -1244,7 +894,8 @@
    ],
    "mail": [
     "decision"
-   ]
+   ],
+   "ru": "Компания {name} оставляет в силе: аккредитив {ref} · {file}"
   },
   {
    "en": "{name} marked the accepted draft paid · {file}",
@@ -1253,7 +904,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Компания {name} отметила акцептованную тратту как оплаченную · {file}"
   },
   {
    "en": "{name} marked the draft accepted · {file}",
@@ -1262,7 +914,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Компания {name} отметила акцепт тратты · {file}"
   },
   {
    "en": "{name} marked the goods released by customs · {file}",
@@ -1271,7 +924,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} отметила выпуск товаров · {file}"
   },
   {
    "en": "{name} marked your request {ref} as paid · {file}",
@@ -1280,7 +934,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Компания {name} отметила ваш запрос {ref} как оплаченный · {file}"
   },
   {
    "en": "{name} marked your request {ref} as settled · {file}",
@@ -1289,14 +944,16 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Компания {name} отметила ваше требование {ref} как исполненное · {file}"
   },
   {
    "en": "{name} named {name} to clear the shipment",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Компания {name} выбрала таможенного представителя для оформления поставки: {name}"
   },
   {
    "en": "{name} named {name} to clear the shipment · {file}",
@@ -1304,18 +961,9 @@
     "importer"
    ],
    "mail": [
-    "broker_named",
     "update"
-   ]
-  },
-  {
-   "en": "{name} named you to clear {name}'s shipment on Sila",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "invite_broker"
-   ]
+   "ru": "Компания {name} выбрала таможенного представителя для оформления поставки: {name} · {file}"
   },
   {
    "en": "{name} names you as its bank for the collection · {file}",
@@ -1324,23 +972,8 @@
    ],
    "mail": [
     "collection_asked"
-   ]
-  },
-  {
-   "en": "{name} names you as the airline's cargo agent",
-   "to": [
-    "agent"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} names you as the airline's cargo agent · {file}",
-   "to": [
-    "agent"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
+   "ru": "Компания {name} указала вас своим банком по инкассо · {file}"
   },
   {
    "en": "{name} names you as the bank the credit nominates · {file}",
@@ -1349,30 +982,16 @@
    ],
    "mail": [
     "bank"
-   ]
-  },
-  {
-   "en": "{name} names you as the forwarder's agent at the airport",
-   "to": [
-    "agent"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} names you as the forwarder's agent at the airport · {file}",
-   "to": [
-    "agent"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
+   "ru": "Компания {name} указала вас в досье. Роль: банк, указанный в аккредитиве · {file}"
   },
   {
    "en": "{name} names you as the forwarder's agent at the port",
    "to": [
     "agent"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Компания {name} указала вас в досье. Роль: агент экспедитора в порту"
   },
   {
    "en": "{name} names you as the forwarder's agent at the port · {file}",
@@ -1381,14 +1000,16 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Компания {name} указала вас в досье. Роль: агент экспедитора в порту · {file}"
   },
   {
    "en": "{name} names you as the shipping agent",
    "to": [
     "agent"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Компания {name} указала вас в досье. Роль: морской агент"
   },
   {
    "en": "{name} names you as the shipping agent · {file}",
@@ -1397,73 +1018,27 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Компания {name} указала вас в досье. Роль: морской агент · {file}"
   },
   {
    "en": "{name} needs {n} document",
    "to": [
     "forwarder"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} запрашивает {n} документ"
   },
   {
    "en": "{name} needs {n} document · {file}",
    "to": [
-    "forwarder",
-    "supplier"
+    "forwarder"
    ],
    "mail": [
     "documents_asked",
     "update"
-   ]
-  },
-  {
-   "en": "{name} needs {n} document, {n} of them called for by letter of credit {ref}",
-   "to": [
-    "supplier"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} needs {n} document, {n} of them called for by letter of credit {ref} · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} needs {n} document, called for by letter of credit {ref}",
-   "to": [
-    "supplier"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} needs {n} document, called for by letter of credit {ref} · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} needs {n} document, under letter of credit {ref}",
-   "to": [
-    "supplier"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} needs {n} document, under letter of credit {ref} · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
+   "ru": "{name} запрашивает {n} документ · {file}"
   },
   {
    "en": "{name} needs {n} documents",
@@ -1471,7 +1046,11 @@
     "forwarder",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": [
+    "{name} запрашивает {n} документа",
+    "{name} запрашивает {n} документов"
+   ]
   },
   {
    "en": "{name} needs {n} documents · {file}",
@@ -1481,6 +1060,10 @@
    ],
    "mail": [
     "documents_asked"
+   ],
+   "ru": [
+    "{name} запрашивает {n} документа · {file}",
+    "{name} запрашивает {n} документов · {file}"
    ]
   },
   {
@@ -1488,7 +1071,11 @@
    "to": [
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": [
+    "{name} запрашивает {n} документа, из них {n} требуются по аккредитиву {ref}",
+    "{name} запрашивает {n} документов, из них {n} требуются по аккредитиву {ref}"
+   ]
   },
   {
    "en": "{name} needs {n} documents, {n} of them called for by letter of credit {ref} · {file}",
@@ -1498,6 +1085,10 @@
    "mail": [
     "documents_asked",
     "update"
+   ],
+   "ru": [
+    "{name} запрашивает {n} документа, из них {n} требуются по аккредитиву {ref} · {file}",
+    "{name} запрашивает {n} документов, из них {n} требуются по аккредитиву {ref} · {file}"
    ]
   },
   {
@@ -1505,7 +1096,11 @@
    "to": [
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": [
+    "{name} запрашивает {n} документа по аккредитиву {ref}",
+    "{name} запрашивает {n} документов по аккредитиву {ref}"
+   ]
   },
   {
    "en": "{name} needs {n} documents, called for by letter of credit {ref} · {file}",
@@ -1513,42 +1108,11 @@
     "supplier"
    ],
    "mail": [
-    "documents_asked",
-    "update"
-   ]
-  },
-  {
-   "en": "{name} needs {n} documents, under letter of credit {ref}",
-   "to": [
-    "supplier"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} needs {n} documents, under letter of credit {ref} · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
     "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} needs your commercial invoice",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} needs your commercial invoice · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "documents_asked"
+   "ru": [
+    "{name} запрашивает {n} документа по аккредитиву {ref} · {file}",
+    "{name} запрашивает {n} документов по аккредитиву {ref} · {file}"
    ]
   },
   {
@@ -1556,7 +1120,8 @@
    "to": [
     "forwarder"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} запрашивает у вас документ «счет за фрахт»"
   },
   {
    "en": "{name} needs your freight invoice · {file}",
@@ -1565,46 +1130,16 @@
    ],
    "mail": [
     "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} needs your proforma invoice",
-   "to": [
-    "supplier"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} needs your proforma invoice · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "documents_asked"
-   ]
-  },
-  {
-   "en": "{name} opened a file for you: name your supplier",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "{name} opened a file for you: name your supplier · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "new_file"
-   ]
+   "ru": "{name} запрашивает у вас документ «счет за фрахт» · {file}"
   },
   {
    "en": "{name} paid against your proforma invoice",
    "to": [
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Компания {name} произвела оплату по документу «проформа-инвойс»"
   },
   {
    "en": "{name} paid against your proforma invoice · {file}",
@@ -1613,43 +1148,8 @@
    ],
    "mail": [
     "paid"
-   ]
-  },
-  {
-   "en": "{name} pays for {name}' documents from your import loan: EUR {n}{ref} · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} pays for {name}' documents from your import loan: USD {n}{ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} pays for {name}' documents from your import loan: USD {ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
-  },
-  {
-   "en": "{name} pays for {name}'s documents from your import loan: EUR {n}{ref} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "presented"
-   ]
+   "ru": "Компания {name} произвела оплату по документу «проформа-инвойс» · {file}"
   },
   {
    "en": "{name} pays for {name}'s documents from your import loan: USD {n}{ref} · {file}",
@@ -1658,16 +1158,8 @@
    ],
    "mail": [
     "presented"
-   ]
-  },
-  {
-   "en": "{name} pays for {name}'s documents from your import loan: USD {ref} · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "presented"
-   ]
+   "ru": "{name} оплачивает документы компании {name} за счет вашего импортного кредита: {n} USD · {file}"
   },
   {
    "en": "{name} presented the documents to {name} · {file}",
@@ -1676,7 +1168,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} представила документы в банк {name} · {file}"
   },
   {
    "en": "{name} received the originals · {file}",
@@ -1687,16 +1180,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} received the originals it advised of · {file}",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name} получил оригиналы · {file}"
   },
   {
    "en": "{name} recorded goods returned after processing abroad · {file}",
@@ -1705,25 +1190,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} recorded re-import · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name} recorded the charitable and humanitarian aid exemption · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Компания {name} внесла в досье: товары после переработки вне таможенной территории · {file}"
   },
   {
    "en": "{name} recorded the charter capital contribution exemption · {file}",
@@ -1732,7 +1200,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} внесла в досье: вклад в уставный капитал · {file}"
   },
   {
    "en": "{name} recorded the defence and security exemption · {file}",
@@ -1741,7 +1210,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} внесла в досье: освобождение для нужд обороны и безопасности · {file}"
   },
   {
    "en": "{name} recorded the diplomatic exemption · {file}",
@@ -1750,7 +1220,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} внесла в досье: дипломатическое освобождение · {file}"
   },
   {
    "en": "{name} recorded the VAT exemption for process equipment · {file}",
@@ -1759,7 +1230,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} внесла в досье: освобождение от НДС: технологическое оборудование без российских аналогов · {file}"
   },
   {
    "en": "{name} refused the documents · {file}",
@@ -1770,7 +1242,8 @@
    "mail": [
     "correction",
     "presented"
-   ]
+   ],
+   "ru": "{name} отказал в принятии документов · {file}"
   },
   {
    "en": "{name} refuses the documents · {file}",
@@ -1779,7 +1252,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Компания {name} отказывается от документов · {file}"
   },
   {
    "en": "{name} refuses to accept the draft · {file}",
@@ -1788,7 +1262,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Компания {name} отказывается акцептовать тратту · {file}"
   },
   {
    "en": "{name} rejected amendment {n} · {file}",
@@ -1798,7 +1273,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: изменение № {n} отклонено · {file}"
   },
   {
    "en": "{name} released the documents to another party · {file}",
@@ -1807,24 +1283,8 @@
    ],
    "mail": [
     "decision"
-   ]
-  },
-  {
-   "en": "{name} released the documents to you · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "decision"
-   ]
-  },
-  {
-   "en": "{name} replied · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": []
+   "ru": "{name} выдал документы другой стороне · {file}"
   },
   {
    "en": "{name} returned your shipping guarantee · {file}",
@@ -1833,7 +1293,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} вернула вашу гарантию на выдачу груза · {file}"
   },
   {
    "en": "{name} says it paid · {file}",
@@ -1842,23 +1303,25 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name} сообщает об оплате · {file}"
   },
   {
    "en": "{name} sends the documents for {name} · {file}",
    "to": [
-    "broker",
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} отправляет документы от имени компании {name} · {file}"
   },
   {
    "en": "{name} sends you an order",
    "to": [
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name} направляет вам заказ"
   },
   {
    "en": "{name} sends you an order · {file}",
@@ -1867,16 +1330,8 @@
    ],
    "mail": [
     "order"
-   ]
-  },
-  {
-   "en": "{name} sent the {name} contract you asked for · {file}",
-   "to": [
-    "importer's bank"
    ],
-   "mail": [
-    "bank"
-   ]
+   "ru": "{name} направляет вам заказ · {file}"
   },
   {
    "en": "{name} sent the {named} you asked for · {file}",
@@ -1887,14 +1342,16 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} направила запрошенный вами документ «{named}» · {file}"
   },
   {
    "en": "{name} sent the cancellation of the credit · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "{name}: запрос на аннулирование аккредитива направлен · {file}"
   },
   {
    "en": "{name} sent the documents for collection to {name} · {file}",
@@ -1903,35 +1360,27 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} направила документы на инкассо в банк {name} · {file}"
   },
   {
    "en": "{name} sent the file to you again · {file}",
    "to": [
     "customs"
    ],
-   "mail": []
-  },
-  {
-   "en": "{name} sent the insurance policy you asked for · {file}",
-   "to": [
-    "importer's bank"
-   ],
-   "mail": [
-    "bank"
-   ]
+   "mail": [],
+   "ru": "Компания {name} снова направила вам досье · {file}"
   },
   {
    "en": "{name} sent the original bills of lading back · {file}",
    "to": [
     "broker",
-    "forwarder",
-    "line",
     "supplier"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Компания {name} вернула оригиналы коносамента · {file}"
   },
   {
    "en": "{name} sent the originals · {file}",
@@ -1943,7 +1392,8 @@
    "mail": [
     "bank_act",
     "update"
-   ]
+   ],
+   "ru": "Компания {name} направила оригиналы · {file}"
   },
   {
    "en": "{name} sent the originals to {name} · {file}",
@@ -1952,25 +1402,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} sent the originals you advised of · {file}",
-   "to": [
-    "importer's bank"
    ],
-   "mail": [
-    "bank_act"
-   ]
-  },
-  {
-   "en": "{name} sent the purchase order you asked for · {file}",
-   "to": [
-    "importer's bank"
-   ],
-   "mail": [
-    "bank"
-   ]
+   "ru": "Компания {name} направила оригиналы в банк {name} · {file}"
   },
   {
    "en": "{name} sent the sales contract you asked for · {file}",
@@ -1979,18 +1412,20 @@
    ],
    "mail": [
     "bank"
-   ]
+   ],
+   "ru": "Компания {name} направила запрошенный вами документ «внешнеторговый контракт» · {file}"
   },
   {
    "en": "{name} sent you {n} documents · {file}",
    "to": [
-    "broker",
-    "forwarder",
-    "importer's bank"
+    "broker"
    ],
    "mail": [
-    "bank",
     "released"
+   ],
+   "ru": [
+    "Компания {name} направила вам {n} документа · {file}",
+    "Компания {name} направила вам {n} документов · {file}"
    ]
   },
   {
@@ -2000,7 +1435,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «внешнеторговый контракт» · {file}"
   },
   {
    "en": "{name} sent you the {named} · {file}",
@@ -2009,27 +1445,18 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «{named}» · {file}"
   },
   {
    "en": "{name} sent you the air waybill · {file}",
-   "to": [
-    "broker",
-    "importer's bank"
-   ],
-   "mail": [
-    "bank",
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the approval from another agency · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «авиагрузовая накладная» · {file}"
   },
   {
    "en": "{name} sent you the bank transfer confirmation ({ref}) · {file}",
@@ -2038,27 +1465,18 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «подтверждение банковского перевода ({ref})» · {file}"
   },
   {
    "en": "{name} sent you the bill of lading · {file}",
-   "to": [
-    "broker",
-    "importer's bank"
-   ],
-   "mail": [
-    "bank",
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the certificate of analysis · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «коносамент» · {file}"
   },
   {
    "en": "{name} sent you the certificate of conformity (EAEU technical regulations) · {file}",
@@ -2067,7 +1485,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «сертификат соответствия (технические регламенты ЕАЭС)» · {file}"
   },
   {
    "en": "{name} sent you the certificate of origin · {file}",
@@ -2076,17 +1495,18 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «сертификат о происхождении товара» · {file}"
   },
   {
    "en": "{name} sent you the certificate of origin, form {ref} · {file}",
-   "ru": "Горизонт Трейд направила вам: сертификат о происхождении товара формы СТ-{n} · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «сертификат о происхождении товара формы {ref}» · {file}"
   },
   {
    "en": "{name} sent you the certificate of origin, form A · {file}",
@@ -2095,37 +1515,38 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «сертификат о происхождении товара формы «А»» · {file}"
   },
   {
    "en": "{name} sent you the certificate of origin, form EAE · {file}",
-   "ru": "Горизонт Трейд направила вам: сертификат о происхождении товара формы EAE · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «сертификат о происхождении товара формы EAE» · {file}"
   },
   {
    "en": "{name} sent you the certificate of origin, form EAM · {file}",
-   "ru": "Горизонт Трейд направила вам: сертификат о происхождении товара формы EAM · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «сертификат о происхождении товара формы EAM» · {file}"
   },
   {
    "en": "{name} sent you the certificate of origin, form EAV · {file}",
-   "ru": "Горизонт Трейд направила вам: сертификат о происхождении товара формы EAV · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «сертификат о происхождении товара формы EAV» · {file}"
   },
   {
    "en": "{name} sent you the certificate of state registration ({name}) · {file}",
@@ -2134,7 +1555,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «свидетельство о государственной регистрации ({name})» · {file}"
   },
   {
    "en": "{name} sent you the charter party bill of lading · {file}",
@@ -2143,7 +1565,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «чартерный коносамент» · {file}"
   },
   {
    "en": "{name} sent you the CITES permit · {file}",
@@ -2152,7 +1575,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «разрешение СИТЕС» · {file}"
   },
   {
    "en": "{name} sent you the commercial invoice · {file}",
@@ -2162,7 +1586,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «коммерческий инвойс» · {file}"
   },
   {
    "en": "{name} sent you the contract of carriage · {file}",
@@ -2171,45 +1596,18 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected {name} contract · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected {named} · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам документ «договор перевозки груза» · {file}"
   },
   {
    "en": "{name} sent you the corrected air waybill · {file}",
    "to": [
-    "broker",
-    "importer's bank"
-   ],
-   "mail": [
-    "bank",
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected approval from another agency · {file}",
-   "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «авиагрузовая накладная» · {file}"
   },
   {
    "en": "{name} sent you the corrected bank transfer confirmation ({ref}) · {file}",
@@ -2218,27 +1616,18 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «подтверждение банковского перевода ({ref})» · {file}"
   },
   {
    "en": "{name} sent you the corrected bill of lading · {file}",
-   "to": [
-    "broker",
-    "importer's bank"
-   ],
-   "mail": [
-    "bank",
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected certificate of analysis · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «коносамент» · {file}"
   },
   {
    "en": "{name} sent you the corrected certificate of conformity (EAEU technical regulations) · {file}",
@@ -2247,25 +1636,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected certificate of origin · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected certificate of origin, form A · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам исправленный документ «сертификат соответствия (технические регламенты ЕАЭС)» · {file}"
   },
   {
    "en": "{name} sent you the corrected certificate of origin, form EAV · {file}",
@@ -2274,34 +1646,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected certificate of state registration ({name}) · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected charter party bill of lading · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected CITES permit · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам исправленный документ «сертификат о происхождении товара формы EAV» · {file}"
   },
   {
    "en": "{name} sent you the corrected commercial invoice · {file}",
@@ -2311,7 +1657,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «коммерческий инвойс» · {file}"
   },
   {
    "en": "{name} sent you the corrected declaration of conformity (EAEU technical regulations) · {file}",
@@ -2320,154 +1667,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected electronic bill of lading (eBL) · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected freight invoice · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected halal certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected health certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected import approval ({name}) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected import approval (EPA) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected import permit ({name}) · {file}",
-   "to": [
-    "broker",
-    "supplier"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected import permit (Rosselkhoznadzor) · {file}",
-   "to": [
-    "broker",
-    "supplier"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected inspection certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected insurance certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected insurance certificate or policy · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected insurance policy · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected master's report on live animals · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected multimodal bill of lading · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected packing list · {file}",
-   "to": [
-    "broker",
-    "forwarder"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected phytosanitary certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам исправленный документ «декларация о соответствии (технические регламенты ЕАЭС)» · {file}"
   },
   {
    "en": "{name} sent you the corrected proforma invoice · {file}",
@@ -2476,74 +1677,38 @@
    ],
    "mail": [
     "bank"
-   ]
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «проформа-инвойс» · {file}"
   },
   {
    "en": "{name} sent you the corrected proforma invoice (no commercial value) · {file}",
    "to": [
-    "broker",
-    "forwarder"
+    "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «проформа-инвойс (без коммерческой ценности)» · {file}"
   },
   {
    "en": "{name} sent you the corrected rail consignment note (CIM / SMGS) · {file}",
-   "ru": "Горизонт Трейд направила вам исправленный документ: железнодорожная накладная (ЦИМ / СМГС) · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected registration certificate (medicine or medical device) · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected release request letter ({name}) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected release request letter (Ministry of Health) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам исправленный документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}"
   },
   {
    "en": "{name} sent you the corrected road consignment note (CMR) · {file}",
    "to": [
-    "broker",
-    "importer's bank"
-   ],
-   "mail": [
-    "bank",
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected safety data sheet (SDS) · {file}",
-   "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «международная товарно-транспортная накладная (CMR)» · {file}"
   },
   {
    "en": "{name} sent you the corrected sales contract · {file}",
@@ -2552,81 +1717,18 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам исправленный документ «внешнеторговый контракт» · {file}"
   },
   {
    "en": "{name} sent you the corrected sea waybill · {file}",
    "to": [
-    "broker",
-    "importer's bank"
-   ],
-   "mail": [
-    "bank",
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected temperature records · {file}",
-   "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected type approval ({name}) · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected type approval (Roskomnadzor) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected undertaking not to dispose (chemicals) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected veterinary certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the corrected weight certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам исправленный документ «морская накладная» · {file}"
   },
   {
    "en": "{name} sent you the declaration of conformity (EAEU technical regulations) · {file}",
@@ -2635,7 +1737,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «декларация о соответствии (технические регламенты ЕАЭС)» · {file}"
   },
   {
    "en": "{name} sent you the documents of direct delivery: route, transshipment, through transport document · {file}",
@@ -2644,7 +1747,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ» · {file}"
   },
   {
    "en": "{name} sent you the electronic bill of lading (eBL) · {file}",
@@ -2653,7 +1757,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «электронный коносамент (eBL)» · {file}"
   },
   {
    "en": "{name} sent you the freight forwarding contract · {file}",
@@ -2662,7 +1767,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «договор транспортной экспедиции» · {file}"
   },
   {
    "en": "{name} sent you the freight invoice · {file}",
@@ -2671,43 +1777,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the halal certificate · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the health certificate · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the import approval ({name}) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the import approval (EPA) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам документ «счет за фрахт» · {file}"
   },
   {
    "en": "{name} sent you the import permit ({name}) · {file}",
@@ -2717,17 +1788,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the import permit (Rosselkhoznadzor) · {file}",
-   "to": [
-    "broker",
-    "supplier"
    ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам документ «разрешение на ввоз ({name})» · {file}"
   },
   {
    "en": "{name} sent you the inspection certificate · {file}",
@@ -2736,16 +1798,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the insurance certificate · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам документ «сертификат инспекции» · {file}"
   },
   {
    "en": "{name} sent you the insurance certificate or policy · {file}",
@@ -2754,25 +1808,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the insurance policy · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the master's report on live animals · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам документ «страховой сертификат или полис» · {file}"
   },
   {
    "en": "{name} sent you the multimodal bill of lading · {file}",
@@ -2781,7 +1818,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «мультимодальный коносамент» · {file}"
   },
   {
    "en": "{name} sent you the packing list · {file}",
@@ -2791,7 +1829,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «упаковочный лист» · {file}"
   },
   {
    "en": "{name} sent you the phytosanitary certificate · {file}",
@@ -2800,16 +1839,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the proforma invoice · {file}",
-   "to": [
-    "importer's bank"
    ],
-   "mail": [
-    "bank"
-   ]
+   "ru": "Компания {name} направила вам документ «фитосанитарный сертификат» · {file}"
   },
   {
    "en": "{name} sent you the proforma invoice (no commercial value) · {file}",
@@ -2819,17 +1850,18 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «проформа-инвойс (без коммерческой ценности)» · {file}"
   },
   {
    "en": "{name} sent you the rail consignment note (CIM / SMGS) · {file}",
-   "ru": "Горизонт Трейд направила вам: железнодорожная накладная (ЦИМ / СМГС) · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «железнодорожная накладная (ЦИМ / СМГС)» · {file}"
   },
   {
    "en": "{name} sent you the registration certificate (medicine or medical device) · {file}",
@@ -2838,45 +1870,18 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the release request letter ({name}) · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the release request letter (Ministry of Health) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам документ «регистрационное удостоверение (лекарственный препарат или медицинское изделие)» · {file}"
   },
   {
    "en": "{name} sent you the road consignment note (CMR) · {file}",
    "to": [
-    "broker",
-    "importer's bank"
-   ],
-   "mail": [
-    "bank",
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the safety data sheet (SDS) · {file}",
-   "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «международная товарно-транспортная накладная (CMR)» · {file}"
   },
   {
    "en": "{name} sent you the sales contract · {file}",
@@ -2885,27 +1890,18 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «внешнеторговый контракт» · {file}"
   },
   {
    "en": "{name} sent you the sea waybill · {file}",
-   "to": [
-    "broker",
-    "importer's bank"
-   ],
-   "mail": [
-    "bank",
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the temperature records · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «морская накладная» · {file}"
   },
   {
    "en": "{name} sent you the TIR carnet · {file}",
@@ -2914,7 +1910,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «книжка МДП» · {file}"
   },
   {
    "en": "{name} sent you the TIR certificate of approval of the vehicle · {file}",
@@ -2923,34 +1920,8 @@
    ],
    "mail": [
     "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the type approval ({name}) · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the type approval (Roskomnadzor) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
-  },
-  {
-   "en": "{name} sent you the undertaking not to dispose (chemicals) · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "released"
-   ]
+   "ru": "Компания {name} направила вам документ «свидетельство о допущении транспортного средства к перевозке под таможенными пломбами» · {file}"
   },
   {
    "en": "{name} sent you the vehicle lease agreement · {file}",
@@ -2959,7 +1930,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «договор аренды транспортного средства» · {file}"
   },
   {
    "en": "{name} sent you the vehicle registration documents · {file}",
@@ -2968,7 +1940,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «документы на транспортное средство» · {file}"
   },
   {
    "en": "{name} sent you the vehicle type approval (ОТТС) or design safety certificate (СБКТС) · {file}",
@@ -2977,7 +1950,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «одобрение типа транспортного средства (ОТТС) или СБКТС» · {file}"
   },
   {
    "en": "{name} sent you the veterinary certificate · {file}",
@@ -2986,7 +1960,8 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «ветеринарный сертификат» · {file}"
   },
   {
    "en": "{name} sent you the weight certificate · {file}",
@@ -2995,17 +1970,18 @@
    ],
    "mail": [
     "released"
-   ]
+   ],
+   "ru": "Компания {name} направила вам документ «сертификат веса» · {file}"
   },
   {
    "en": "{name} shared the {named} with you · {file}",
    "to": [
-    "broker",
     "forwarder"
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Компания {name} открыла вам доступ к документу «{named}» · {file}"
   },
   {
    "en": "{name} took up the documents on your waiver · {file}",
@@ -3014,7 +1990,8 @@
    ],
    "mail": [
     "decision"
-   ]
+   ],
+   "ru": "{name} принял документы на основании вашего отказа от возражений по расхождениям · {file}"
   },
   {
    "en": "{name} waives the discrepancies · {file}",
@@ -3025,7 +2002,8 @@
    "mail": [
     "bank_act",
     "decision"
-   ]
+   ],
+   "ru": "{name} отказывается от возражений по расхождениям · {file}"
   },
   {
    "en": "{name} was removed from {name} · {file}",
@@ -3037,23 +2015,16 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name} withdrew its change to the order · {file}",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Компания {name} удалена из {name} · {file}"
   },
   {
    "en": "{name} withdrew the file · {file}",
    "to": [
     "customs"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Компания {name} отозвала досье · {file}"
   },
   {
    "en": "{name} won't pay the accepted draft when it falls due · {file}",
@@ -3062,43 +2033,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
-  },
-  {
-   "en": "{name}: accepted draft protested and returned to the seller · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name}: accepted draft protested and returned to you · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name}: accepted draft returned to the seller · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "{name}: accepted draft returned to you · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Компания {name} не оплатит акцептованную тратту в срок · {file}"
   },
   {
    "en": "{name}: complying presentation, honoured · {file}",
@@ -3108,16 +2044,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name}: discrepant, refused · {file}",
-   "to": [
-    "supplier's bank"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "{name}: соответствующее представление, аккредитив исполнен · {file}"
   },
   {
    "en": "{name}: documents not as listed · {file}",
@@ -3126,7 +2054,8 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "{name}: документы не соответствуют перечню · {file}"
   },
   {
    "en": "{name}: documents released to the importer · {file}",
@@ -3135,7 +2064,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: документы выданы импортеру · {file}"
   },
   {
    "en": "{name}: documents released to you · {file}",
@@ -3144,7 +2074,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: документы выданы импортеру · {file}"
   },
   {
    "en": "{name}: documents returned to the presenter · {file}",
@@ -3154,7 +2085,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: документы возвращены представляющему лицу · {file}"
   },
   {
    "en": "{name}: documents returned to the seller · {file}",
@@ -3163,7 +2095,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: документы возвращены продавцу · {file}"
   },
   {
    "en": "{name}: documents returned to you · {file}",
@@ -3172,7 +2105,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: документы возвращены продавцу · {file}"
   },
   {
    "en": "{name}: draft accepted, documents released to the importer · {file}",
@@ -3181,7 +2115,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: тратта акцептована, документы выданы импортеру · {file}"
   },
   {
    "en": "{name}: draft accepted, documents released to you · {file}",
@@ -3190,7 +2125,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: тратта акцептована, документы выданы импортеру · {file}"
   },
   {
    "en": "{name}: draft not accepted by the importer · {file}",
@@ -3199,7 +2135,8 @@
    ],
    "mail": [
     "decision"
-   ]
+   ],
+   "ru": "{name}: импортер не акцептовал тратту · {file}"
   },
   {
    "en": "{name}: draft not accepted by you · {file}",
@@ -3208,7 +2145,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: импортер не акцептовал тратту · {file}"
   },
   {
    "en": "{name}: draft not paid at maturity · {file}",
@@ -3220,7 +2158,8 @@
    "mail": [
     "decision",
     "update"
-   ]
+   ],
+   "ru": "{name}: тратта не оплачена в срок · {file}"
   },
   {
    "en": "{name}: draft paid · {file}",
@@ -3231,7 +2170,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: тратта оплачена · {file}"
   },
   {
    "en": "{name}: draft protested, documents returned to the seller · {file}",
@@ -3240,7 +2180,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: тратта опротестована, документы возвращены продавцу · {file}"
   },
   {
    "en": "{name}: draft protested, documents returned to you · {file}",
@@ -3249,7 +2190,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: тратта опротестована, документы возвращены продавцу · {file}"
   },
   {
    "en": "{name}: have the accepted draft protested and return it · {file}",
@@ -3258,7 +2200,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: опротестовать акцептованную тратту и вернуть ее · {file}"
   },
   {
    "en": "{name}: have the draft protested and return the documents · {file}",
@@ -3267,7 +2210,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: опротестовать тратту и вернуть документы · {file}"
   },
   {
    "en": "{name}: hold the accepted draft while the importer may still pay it · {file}",
@@ -3276,7 +2220,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: хранить акцептованную тратту, пока импортер еще может ее оплатить · {file}"
   },
   {
    "en": "{name}: hold the documents while the importer may still pay · {file}",
@@ -3285,26 +2230,18 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: хранить документы, пока импортер еще может заплатить · {file}"
   },
   {
    "en": "{name}: honoured on the applicant's waiver · {file}",
    "to": [
-    "supplier",
-    "supplier's bank"
+    "supplier"
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{name}: keep the goods consigned to it at the seller's disposal · {file}",
-   "to": [
-    "importer's bank"
    ],
-   "mail": [
-    "bank_act"
-   ]
+   "ru": "{name}: исполнено после отказа приказодателя от возражений · {file}"
   },
   {
    "en": "{name}: not paid by the importer · {file}",
@@ -3313,7 +2250,8 @@
    ],
    "mail": [
     "decision"
-   ]
+   ],
+   "ru": "{name}: импортер не оплатил · {file}"
   },
   {
    "en": "{name}: not paid by you · {file}",
@@ -3322,7 +2260,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: импортер не оплатил · {file}"
   },
   {
    "en": "{name}: paid, documents released to the importer · {file}",
@@ -3331,7 +2270,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: оплачено, документы выданы импортеру · {file}"
   },
   {
    "en": "{name}: paid, documents released to you · {file}",
@@ -3340,7 +2280,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: оплачено, документы выданы импортеру · {file}"
   },
   {
    "en": "{name}: present the documents again for USD {ref} · {file}",
@@ -3349,7 +2290,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: повторно представить документы на {n} USD · {file}"
   },
   {
    "en": "{name}: presented to the importer for acceptance · {file}",
@@ -3359,17 +2301,18 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: представлено импортеру для акцепта · {file}"
   },
   {
    "en": "{name}: presented to the importer for payment · {file}",
    "to": [
-    "supplier",
-    "supplier's bank"
+    "supplier"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: представлено импортеру для оплаты · {file}"
   },
   {
    "en": "{name}: proceeds remitted to the seller · {file}",
@@ -3379,7 +2322,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: выручка переведена продавцу · {file}"
   },
   {
    "en": "{name}: proceeds remitted to you · {file}",
@@ -3388,7 +2332,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: выручка переведена продавцу · {file}"
   },
   {
    "en": "{name}: release the documents and the goods consigned to it to Kolos Foods, Russia, against payment of USD {ref} · {file}",
@@ -3397,7 +2342,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: выдать документы и отгруженные на его имя товары получателю Kolos Foods, Russia, против платежа {n} USD · {file}"
   },
   {
    "en": "{name}: release the documents and the goods consigned to it to Kolos Foods, Russia, free of payment · {file}",
@@ -3406,7 +2352,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: выдать документы и отгруженные на его имя товары получателю Kolos Foods, Russia, без платежа · {file}"
   },
   {
    "en": "{name}: release the documents to Kolos Foods, Russia, against payment of USD {ref} · {file}",
@@ -3415,7 +2362,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: выдать документы получателю Kolos Foods, Russia, против платежа {n} USD · {file}"
   },
   {
    "en": "{name}: release the documents to Kolos Foods, Russia, free of payment · {file}",
@@ -3424,7 +2372,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: выдать документы получателю Kolos Foods, Russia, без платежа · {file}"
   },
   {
    "en": "{name}: release the goods consigned to it to Kolos Foods, Russia · {file}",
@@ -3433,7 +2382,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: выдать отгруженные на его имя товары получателю Kolos Foods, Russia · {file}"
   },
   {
    "en": "{name}: released on your instruction · {file}",
@@ -3442,7 +2392,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "{name}: выдано по указанию продавца · {file}"
   },
   {
    "en": "{name}: return the documents · {file}",
@@ -3451,18 +2402,19 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "{name}: вернуть документы · {file}"
   },
   {
    "en": "{name}'s bank issued a shipping guarantee · {file}",
    "to": [
     "agent",
-    "broker",
-    "forwarder"
+    "broker"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Банк компании {name} выдал гарантию на выдачу груза · {file}"
   },
   {
    "en": "{name}'s bank: {name} · {file}",
@@ -3471,16 +2423,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "{named} submitted · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "received"
-   ]
+   "ru": "Банк компании {name}: {name} · {file}"
   },
   {
    "en": "Air waybill corrected · {file}",
@@ -3489,7 +2433,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: авиагрузовая накладная · {file}"
   },
   {
    "en": "Air waybill needs correction · {file}",
@@ -3500,14 +2445,16 @@
    "mail": [
     "correction",
     "update"
-   ]
+   ],
+   "ru": "Требуется исправление: Авиагрузовая накладная · {file}"
   },
   {
    "en": "Air waybill sent back to {name} · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Авиагрузовая накладная: возвращено компании {name} · {file}"
   },
   {
    "en": "Air waybill submitted · {file}",
@@ -3516,7 +2463,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: авиагрузовая накладная · {file}"
   },
   {
    "en": "Air waybill: an amended copy is asked · {file}",
@@ -3525,16 +2473,8 @@
    ],
    "mail": [
     "correction"
-   ]
-  },
-  {
-   "en": "Also asked under the letter of credit: Certificate of origin · {file}",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "documents_asked"
-   ]
+   "ru": "Авиагрузовая накладная: запрошена исправленная копия · {file}"
   },
   {
    "en": "Also needed: Certificate of origin · {file}",
@@ -3543,17 +2483,18 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Требуется также: Сертификат о происхождении товара · {file}"
   },
   {
    "en": "Also needed: Certificate of origin, form {ref} · {file}",
-   "ru": "Требуется также: Сертификат о происхождении товара формы СТ-{n} · {file}",
    "to": [
     "supplier"
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Требуется также: Сертификат о происхождении товара формы {ref} · {file}"
   },
   {
    "en": "Also needed: Certificate of origin, form A · {file}",
@@ -3562,7 +2503,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Требуется также: Сертификат о происхождении товара формы «А» · {file}"
   },
   {
    "en": "Also needed: Certificate of origin, form EAV · {file}",
@@ -3571,7 +2513,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Требуется также: Сертификат о происхождении товара формы EAV · {file}"
   },
   {
    "en": "Also needed: Certificate of state registration ({name}) · {file}",
@@ -3580,17 +2523,18 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Требуется также: Свидетельство о государственной регистрации ({name}) · {file}"
   },
   {
    "en": "Also needed: Declaration of origin · {file}",
-   "ru": "Требуется также: Декларация о происхождении товара · {file}",
    "to": [
     "supplier"
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Требуется также: Декларация о происхождении товара · {file}"
   },
   {
    "en": "Also needed: Documents of direct delivery: route, transshipment, through transport document · {file}",
@@ -3599,16 +2543,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
-  },
-  {
-   "en": "Also needed: Health certificate · {file}",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "documents_asked"
-   ]
+   "ru": "Требуется также: Документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file}"
   },
   {
    "en": "Also needed: Inspection certificate · {file}",
@@ -3617,57 +2553,16 @@
    ],
    "mail": [
     "documents_asked"
-   ]
-  },
-  {
-   "en": "Also needed: invoice {n} · {file}",
-   "to": [
-    "supplier"
    ],
-   "mail": []
-  },
-  {
-   "en": "Also needed: invoice {n} and its certificate of origin · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "request"
-   ]
-  },
-  {
-   "en": "Also needed: invoice {n} and its certificate of origin, form A · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "request"
-   ]
+   "ru": "Требуется также: Сертификат инспекции · {file}"
   },
   {
    "en": "Also needed: invoice {n} and its packing list · {file}",
    "to": [
     "supplier"
    ],
-   "mail": []
-  },
-  {
-   "en": "Also needed: invoice {n} its packing list and certificate of origin · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "request"
-   ]
-  },
-  {
-   "en": "Also needed: invoice {n} its packing list and certificate of origin, form A · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "request"
-   ]
+   "mail": [],
+   "ru": "Также нужен инвойс {n} и его упаковочный лист · {file}"
   },
   {
    "en": "Also needed: Packing list · {file}",
@@ -3676,7 +2571,8 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Требуется также: Упаковочный лист · {file}"
   },
   {
    "en": "Also needed: Registration certificate (medicine or medical device) · {file}",
@@ -3685,14 +2581,16 @@
    ],
    "mail": [
     "documents_asked"
-   ]
+   ],
+   "ru": "Требуется также: Регистрационное удостоверение (лекарственный препарат или медицинское изделие) · {file}"
   },
   {
    "en": "Amendment {n} to letter of credit {ref}",
    "to": [
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Изменение {n} к аккредитиву {ref}"
   },
   {
    "en": "Amendment {n} to letter of credit {ref} · {file}",
@@ -3701,7 +2599,8 @@
    ],
    "mail": [
     "amendment"
-   ]
+   ],
+   "ru": "Изменение {n} к аккредитиву {ref} · {file}"
   },
   {
    "en": "Amendment {n} to letter of credit {ref} from {name} · {file}",
@@ -3710,89 +2609,36 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "Amendment {n} to letter of credit {ref}, corrected",
-   "to": [
-    "supplier"
    ],
-   "mail": []
-  },
-  {
-   "en": "Amendment {n} to letter of credit {ref}, corrected · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "amendment"
-   ]
+   "ru": "Изменение № {n} к документу «аккредитив» {ref} от банка {name} · {file}"
   },
   {
    "en": "Amendment asked on bill of lading {ref}",
    "to": [
-    "forwarder",
-    "line"
+    "forwarder"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Запрошено изменение: коносамент {ref}"
   },
   {
    "en": "Amendment asked on bill of lading {ref} · {file}",
    "to": [
-    "forwarder",
-    "line"
+    "forwarder"
    ],
    "mail": [
     "bill_of_lading"
-   ]
-  },
-  {
-   "en": "Another government agency: Released · {file}",
-   "to": [
-    "customs",
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Antiquity reported · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Arrival moved past the declaration's 30 days · {file}",
-   "ru": "Прибытие перенесено за 30 дней декларации · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Запрошено изменение: коносамент {ref} · {file}"
   },
   {
    "en": "B/L needs correction · {file}",
    "to": [
-    "forwarder",
-    "line",
-    "supplier"
+    "forwarder"
    ],
    "mail": [
     "correction"
-   ]
-  },
-  {
-   "en": "B/L sent back to {name} · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": []
+   "ru": "Требуется исправление: Коносамент · {file}"
   },
   {
    "en": "B/L: an amended copy is asked · {file}",
@@ -3801,7 +2647,8 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "Коносамент: запрошена исправленная копия · {file}"
   },
   {
    "en": "Beneficiary's certificate submitted · {file}",
@@ -3810,7 +2657,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: сертификат бенефициара · {file}"
   },
   {
    "en": "Bill of exchange corrected · {file}",
@@ -3819,7 +2667,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: переводной вексель · {file}"
   },
   {
    "en": "Bill of exchange needs correction · {file}",
@@ -3828,7 +2677,8 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "Требуется исправление: Переводной вексель · {file}"
   },
   {
    "en": "Bill of exchange submitted · {file}",
@@ -3837,7 +2687,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: переводной вексель · {file}"
   },
   {
    "en": "Bill of lading amended · {file}",
@@ -3849,7 +2700,8 @@
    ],
    "mail": [
     "bill_of_lading"
-   ]
+   ],
+   "ru": "Коносамент: внесены изменения · {file}"
   },
   {
    "en": "Bill of lading corrected · {file}",
@@ -3858,7 +2710,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: коносамент · {file}"
   },
   {
    "en": "Bill of lading needs correction · {file}",
@@ -3867,7 +2720,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Требуется исправление: Коносамент · {file}"
   },
   {
    "en": "Bill of lading submitted · {file}",
@@ -3876,7 +2730,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: коносамент · {file}"
   },
   {
    "en": "Bill of lading: {name} issues it in {name} · {file}",
@@ -3884,7 +2739,8 @@
     "broker",
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Коносамент: выдает {name} в {name} · {file}"
   },
   {
    "en": "Bill of lading: {name} sends it · {file}",
@@ -3892,14 +2748,16 @@
     "broker",
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Коносамент: направляет {name} · {file}"
   },
   {
    "en": "Book the carriage",
    "to": [
     "forwarder"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Забронируйте перевозку"
   },
   {
    "en": "Book the carriage · {file}",
@@ -3908,12 +2766,12 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Забронируйте перевозку · {file}"
   },
   {
    "en": "Cancelled · {file}",
    "to": [
-    "agency",
     "agent",
     "broker",
     "clearance",
@@ -3921,87 +2779,23 @@
     "forwarder",
     "importer",
     "importer's bank",
-    "line",
     "supplier",
     "supplier's bank"
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "Certificate of analysis corrected · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Certificate of analysis needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Certificate of analysis sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "Certificate of analysis submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
+   "ru": "Досье отменено · {file}"
   },
   {
    "en": "Certificate of conformity needs correction · {file}",
    "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Certificate of origin corrected · {file}",
-   "to": [
     "importer"
    ],
    "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Certificate of origin needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
+    "correction"
    ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Certificate of origin sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
+   "ru": "Требуется исправление: Сертификат соответствия · {file}"
   },
   {
    "en": "Certificate of origin submitted · {file}",
@@ -4010,44 +2804,18 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: сертификат о происхождении товара · {file}"
   },
   {
    "en": "Certificate of origin, form {ref} submitted · {file}",
-   "ru": "Сертификат о происхождении товара формы СТ-{n}: представлено · {file}",
    "to": [
     "importer"
    ],
    "mail": [
     "received"
-   ]
-  },
-  {
-   "en": "Certificate of origin, form A corrected · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Certificate of origin, form A needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Certificate of origin, form A sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
+   "ru": "Представлено: сертификат о происхождении товара формы {ref} · {file}"
   },
   {
    "en": "Certificate of origin, form A submitted · {file}",
@@ -4056,23 +2824,24 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: сертификат о происхождении товара формы «А» · {file}"
   },
   {
    "en": "Certificate of origin, form EAE submitted · {file}",
-   "ru": "Сертификат о происхождении товара формы EAE: представлено · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Представлено: сертификат о происхождении товара формы EAE · {file}"
   },
   {
    "en": "Certificate of origin, form EAM submitted · {file}",
-   "ru": "Сертификат о происхождении товара формы EAM: представлено · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Представлено: сертификат о происхождении товара формы EAM · {file}"
   },
   {
    "en": "Certificate of origin, form EAV corrected · {file}",
@@ -4081,51 +2850,32 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: сертификат о происхождении товара формы EAV · {file}"
   },
   {
    "en": "Certificate of origin, form EAV submitted · {file}",
-   "ru": "Сертификат о происхождении товара формы EAV: представлено · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
-  },
-  {
-   "en": "Certificate of state registration needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
+   "mail": [],
+   "ru": "Представлено: сертификат о происхождении товара формы EAV · {file}"
   },
   {
    "en": "Changed after the review · {file}",
-   "ru": "Изменено после проверки · {file}",
    "to": [
     "customs"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Изменено после проверки · {file}"
   },
   {
    "en": "Charter party bill of lading submitted · {file}",
    "to": [
     "importer"
    ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
-   "en": "Charter party bill of lading: {name} sends it · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": []
+   "mail": [],
+   "ru": "Представлено: чартерный коносамент · {file}"
   },
   {
    "en": "Check the draft eBL · {file}",
@@ -4134,7 +2884,8 @@
    ],
    "mail": [
     "bill_of_lading"
-   ]
+   ],
+   "ru": "Проверьте проект электронного коносамента · {file}"
   },
   {
    "en": "Choose a broker for {file}",
@@ -4143,14 +2894,16 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Выберите таможенного представителя для досье {file}"
   },
   {
    "en": "CITES permit submitted · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Представлено: разрешение СИТЕС · {file}"
   },
   {
    "en": "Codes confirmed · {file}",
@@ -4160,7 +2913,8 @@
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Коды подтверждены · {file}"
   },
   {
    "en": "Commercial invoice corrected · {file}",
@@ -4169,7 +2923,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: коммерческий инвойс · {file}"
   },
   {
    "en": "Commercial invoice needs correction · {file}",
@@ -4178,7 +2933,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Требуется исправление: Коммерческий инвойс · {file}"
   },
   {
    "en": "Commercial invoice submitted · {file}",
@@ -4187,7 +2943,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: коммерческий инвойс · {file}"
   },
   {
    "en": "Contract of carriage submitted · {file}",
@@ -4196,38 +2953,30 @@
    ],
    "mail": [
     "received"
-   ]
-  },
-  {
-   "en": "Credit request withdrawn · {file}",
-   "to": [
-    "bank"
    ],
-   "mail": [
-    "bank"
-   ]
+   "ru": "Представлено: договор перевозки груза · {file}"
   },
   {
    "en": "Customs asks · {file}",
-   "ru": "Таможня спрашивает · {file}",
    "to": [
     "broker",
     "importer"
    ],
    "mail": [
     "question"
-   ]
+   ],
+   "ru": "Таможня: новый вопрос · {file}"
   },
   {
    "en": "Customs replied · {file}",
-   "ru": "Получен ответ: Таможня · {file}",
    "to": [
     "broker",
     "importer"
    ],
    "mail": [
     "question"
-   ]
+   ],
+   "ru": "Получен ответ: Таможня · {file}"
   },
   {
    "en": "Declaration approved · {file}",
@@ -4237,44 +2986,18 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Декларация подписана · {file}"
   },
   {
    "en": "Declaration of conformity needs correction · {file}",
    "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Delivery order corrected · {file}",
-   "to": [
     "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Delivery order needs correction · {file}",
-   "to": [
-    "agent",
-    "forwarder"
    ],
    "mail": [
     "correction"
-   ]
-  },
-  {
-   "en": "Delivery order sent back to {name} · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": []
+   "ru": "Требуется исправление: Декларация о соответствии · {file}"
   },
   {
    "en": "Delivery order submitted · {file}",
@@ -4283,7 +3006,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: деливери-ордер · {file}"
   },
   {
    "en": "Documents needed changed · {file}",
@@ -4291,16 +3015,16 @@
     "broker",
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Изменился перечень необходимых документов · {file}"
   },
   {
    "en": "Documents of direct delivery: route, transshipment, through transport document submitted · {file}",
    "to": [
     "importer"
    ],
-   "mail": [
-    "received"
-   ]
+   "mail": [],
+   "ru": "Представлено: документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file}"
   },
   {
    "en": "Documents presented through you under the letter of credit · {file}",
@@ -4309,7 +3033,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Документы представлены через вас по документу «аккредитив» · {file}"
   },
   {
    "en": "Documents presented under the letter of credit · {file}",
@@ -4318,7 +3043,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Документы представлены по документу «аккредитив» · {file}"
   },
   {
    "en": "Documents sent for collection · {file}",
@@ -4327,7 +3053,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Документы направлены на инкассо · {file}"
   },
   {
    "en": "Documents sent for collection through you · {file}",
@@ -4336,7 +3063,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Документы направлены на инкассо через вас · {file}"
   },
   {
    "en": "Draft eBL approved · {file}",
@@ -4347,26 +3075,8 @@
    ],
    "mail": [
     "bill_of_lading"
-   ]
-  },
-  {
-   "en": "Due within two days on {file}",
-   "ru": "{file}: срок представления наступает в ближайшие два дня",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "reminder"
-   ]
-  },
-  {
-   "en": "Duty paid · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Проект электронного коносамента согласован · {file}"
   },
   {
    "en": "eBL {ref} from {name}",
@@ -4374,7 +3084,8 @@
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Электронный коносамент {ref} от {name}"
   },
   {
    "en": "eBL {ref} from {name} · {file}",
@@ -4384,7 +3095,8 @@
    ],
    "mail": [
     "ebl"
-   ]
+   ],
+   "ru": "Электронный коносамент {ref} от {name} · {file}"
   },
   {
    "en": "eBL endorsed · {file}",
@@ -4395,7 +3107,8 @@
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Электронный коносамент: индоссирован · {file}"
   },
   {
    "en": "eBL handed over · {file}",
@@ -4406,7 +3119,8 @@
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Электронный коносамент: вручен · {file}"
   },
   {
    "en": "eBL issued · {file}",
@@ -4416,7 +3130,8 @@
    ],
    "mail": [
     "bill_of_lading"
-   ]
+   ],
+   "ru": "Выдано: eBL · {file}"
   },
   {
    "en": "eBL not taken by WAVE · {file}",
@@ -4427,7 +3142,8 @@
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Платформа WAVE не приняла электронный коносамент · {file}"
   },
   {
    "en": "eBL now held on WAVE · {file}",
@@ -4438,7 +3154,8 @@
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Электронный коносамент теперь находится на платформе WAVE · {file}"
   },
   {
    "en": "eBL returned to you · {file}",
@@ -4447,7 +3164,8 @@
    ],
    "mail": [
     "ebl"
-   ]
+   ],
+   "ru": "Электронный коносамент возвращен вам · {file}"
   },
   {
    "en": "eBL surrender accepted · {file}",
@@ -4459,7 +3177,8 @@
    ],
    "mail": [
     "ebl"
-   ]
+   ],
+   "ru": "Сдача электронного коносамента принята · {file}"
   },
   {
    "en": "eBL surrendered for delivery · {file}",
@@ -4468,7 +3187,8 @@
     "forwarder",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Электронный коносамент сдан для выдачи груза · {file}"
   },
   {
    "en": "eBL surrendered to {name} · {file}",
@@ -4477,7 +3197,8 @@
     "importer",
     "supplier"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Электронный коносамент сдан: {name} · {file}"
   },
   {
    "en": "eBL surrendered to you for delivery · {file}",
@@ -4488,23 +3209,22 @@
    ],
    "mail": [
     "ebl"
-   ]
+   ],
+   "ru": "Вам сдан электронный коносамент для выдачи груза · {file}"
   },
   {
    "en": "eBL switched to paper · {file}",
    "to": [
     "agent",
     "broker",
-    "forwarder",
     "importer",
     "importer's bank",
-    "line",
-    "supplier",
-    "supplier's bank"
+    "supplier"
    ],
    "mail": [
     "bank"
-   ]
+   ],
+   "ru": "eBL переведен на бумажный носитель · {file}"
   },
   {
    "en": "eBL transferred · {file}",
@@ -4513,34 +3233,16 @@
     "broker",
     "forwarder"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Электронный коносамент: передан · {file}"
   },
   {
    "en": "Filed in the customs system · {file}",
    "to": [
-    "agency",
-    "customs",
-    "importer"
+    "customs"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "First entry declaration needs correction · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "First entry declaration sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
+   "mail": [],
+   "ru": "Подана в таможенную систему · {file}"
   },
   {
    "en": "Forwarder: {name} sends the transport document · {file}",
@@ -4548,17 +3250,8 @@
     "broker",
     "importer"
    ],
-   "mail": []
-  },
-  {
-   "en": "Free to sell · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
+   "mail": [],
+   "ru": "Экспедитор: {name} отправляет транспортный документ · {file}"
   },
   {
    "en": "Freight forwarding contract submitted · {file}",
@@ -4567,32 +3260,8 @@
    ],
    "mail": [
     "received"
-   ]
-  },
-  {
-   "en": "Freight invoice corrected · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Freight invoice needs correction · {file}",
-   "to": [
-    "forwarder"
-   ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "Freight invoice sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
+   "ru": "Представлено: договор транспортной экспедиции · {file}"
   },
   {
    "en": "Freight invoice submitted · {file}",
@@ -4601,97 +3270,8 @@
    ],
    "mail": [
     "received"
-   ]
-  },
-  {
-   "en": "Gate pass issued · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Goods received · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Halal certificate corrected · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Halal certificate needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Halal certificate sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "Halal certificate submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
-   "en": "Health certificate corrected · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Health certificate needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Health certificate sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "Health certificate submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
+   "ru": "Представлено: счет за фрахт · {file}"
   },
   {
    "en": "How the goods travel · {file}",
@@ -4703,17 +3283,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "Import ban lifted: {name} act {name}-{ref} · {file}",
-   "to": [
-    "broker",
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Способ перевозки · {file}"
   },
   {
    "en": "Import ban lifted: {name} act {ref} · {file}",
@@ -4723,17 +3294,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "Import ban on the goods: {name} act {name}-{ref} · {file}",
-   "to": [
-    "broker",
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Снято: Запрет ввоза (решение {name} {ref}) · {file}"
   },
   {
    "en": "Import ban on the goods: {name} act {ref} · {file}",
@@ -4743,16 +3305,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "Import permit needs correction · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "correction"
-   ]
+   "ru": "Запрет ввоза в отношении товаров: решение {name} {ref} · {file}"
   },
   {
    "en": "Inspection certificate submitted · {file}",
@@ -4761,7 +3315,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: сертификат инспекции · {file}"
   },
   {
    "en": "Insurance certificate corrected · {file}",
@@ -4770,17 +3325,18 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: страховой сертификат · {file}"
   },
   {
    "en": "Insurance certificate needs correction · {file}",
    "to": [
-    "importer",
     "supplier"
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "Требуется исправление: Страховой сертификат · {file}"
   },
   {
    "en": "Insurance certificate submitted · {file}",
@@ -4789,7 +3345,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: страховой сертификат · {file}"
   },
   {
    "en": "Invoice needs correction · {file}",
@@ -4798,14 +3355,16 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "Требуется исправление: Инвойс · {file}"
   },
   {
    "en": "Invoice sent back to {name} · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Инвойс: возвращено компании {name} · {file}"
   },
   {
    "en": "Letter of credit {ref} issued by {name} · {file}",
@@ -4814,7 +3373,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Аккредитив {ref} открыт банком {name} · {file}"
   },
   {
    "en": "Letter of credit {ref} stands · {file}",
@@ -4824,14 +3384,8 @@
    ],
    "mail": [
     "decision"
-   ]
-  },
-  {
-   "en": "Master's report on live animals submitted · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": []
+   "ru": "Аккредитив {ref} остается в силе · {file}"
   },
   {
    "en": "Message from {name} · {file}",
@@ -4842,108 +3396,36 @@
    ],
    "mail": [
     "message"
-   ]
-  },
-  {
-   "en": "Ministry of Communications: Released · {file}",
-   "to": [
-    "customs",
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Ministry of Defence: Released · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Ministry of Information: Released · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Ministry of Interior (MOI): Released · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Сообщение от компании {name} · {file}"
   },
   {
    "en": "Multimodal bill of lading submitted · {file}",
    "to": [
     "importer"
    ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
-   "en": "National Council for Culture, Arts and Letters (NCCAL): Released · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
+   "mail": [],
+   "ru": "Представлено: мультимодальный коносамент · {file}"
   },
   {
    "en": "New dates · {file}",
    "to": [
     "broker",
-    "forwarder",
     "importer",
     "supplier"
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "New file for you: {goods}",
-   "to": [
-    "agency"
    ],
-   "mail": []
-  },
-  {
-   "en": "New file from {name}",
-   "to": [
-    "broker"
-   ],
-   "mail": []
-  },
-  {
-   "en": "New file from {name} · {file}",
-   "to": [
-    "broker"
-   ],
-   "mail": [
-    "new_file"
-   ]
+   "ru": "Новые даты · {file}"
   },
   {
    "en": "New file sent in",
    "to": [
     "customs"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Поступило новое досье"
   },
   {
    "en": "No instruction on the unpaid documents · {file}",
@@ -4952,97 +3434,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
-  },
-  {
-   "en": "No longer needed: Approval from another agency · {file}",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Certificate of analysis · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Certificate of origin · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Certificate of origin, form A · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: CITES permit · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Halal certificate · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Health certificate · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Import approval (EPA) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Import permit (Rosselkhoznadzor) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Master's report on live animals · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Нет указаний по неоплаченным документам · {file}"
   },
   {
    "en": "No longer needed: Packing list · {file}",
@@ -5051,91 +3444,18 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Phytosanitary certificate · {file}",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Release request letter (Ministry of Health) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Safety data sheet (SDS) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Technical inspection report (EAEU conformity) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Temperature records · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Type approval (Roskomnadzor) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Undertaking not to dispose (chemicals) · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "No longer needed: Veterinary certificate · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Больше не требуется: Упаковочный лист · {file}"
   },
   {
    "en": "Original bill of lading handed in · {file}",
    "to": [
-    "agent",
-    "forwarder",
-    "importer",
     "importer's bank"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Оригинал документа «коносамент» сдан · {file}"
   },
   {
    "en": "Original bills of lading received · {file}",
@@ -5146,43 +3466,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "Packing list added · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "received"
-   ]
-  },
-  {
-   "en": "Packing list corrected · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Packing list needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Packing list sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
+   "ru": "Оригиналы коносаментов получены · {file}"
   },
   {
    "en": "Packing list submitted · {file}",
@@ -5191,80 +3476,29 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: упаковочный лист · {file}"
   },
   {
    "en": "Paper originals asked · {file}",
    "to": [
     "agent",
     "broker",
-    "forwarder",
     "importer",
-    "importer's bank",
-    "line",
-    "supplier",
-    "supplier's bank"
+    "supplier"
    ],
-   "mail": [
-    "bank"
-   ]
+   "mail": [],
+   "ru": "Запрошены бумажные оригиналы · {file}"
   },
   {
    "en": "Paper originals asked of you · {file}",
    "to": [
-    "agent",
-    "forwarder",
-    "line"
+    "forwarder"
    ],
    "mail": [
     "ebl"
-   ]
-  },
-  {
-   "en": "Permitted to circulate · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Physical examination · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "decision"
-   ]
-  },
-  {
-   "en": "Phytosanitary certificate corrected · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Phytosanitary certificate needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Phytosanitary certificate sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
+   "ru": "У вас запрошены бумажные оригиналы · {file}"
   },
   {
    "en": "Phytosanitary certificate submitted · {file}",
@@ -5273,37 +3507,8 @@
    ],
    "mail": [
     "received"
-   ]
-  },
-  {
-   "en": "Precautionary measure lifted: {name} act {name}-{ref} · {file}",
-   "to": [
-    "broker",
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Precautionary measure lifted: {name} act {ref} · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Precautionary measure on the goods: {name} act {name}-{ref} · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Представлено: фитосанитарный сертификат · {file}"
   },
   {
    "en": "Precautionary measure on the goods: {name} act {ref} · {file}",
@@ -5313,16 +3518,8 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "Printed matter deposited · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Мера предосторожности в отношении товаров: решение {name} {ref} · {file}"
   },
   {
    "en": "Proforma invoice (no commercial value) corrected · {file}",
@@ -5331,7 +3528,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: проформа-инвойс (без коммерческой ценности) · {file}"
   },
   {
    "en": "Proforma invoice (no commercial value) needs correction · {file}",
@@ -5340,7 +3538,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Требуется исправление: Проформа-инвойс (без коммерческой ценности) · {file}"
   },
   {
    "en": "Proforma invoice (no commercial value) submitted · {file}",
@@ -5349,7 +3548,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: проформа-инвойс (без коммерческой ценности) · {file}"
   },
   {
    "en": "Proforma invoice added · {file}",
@@ -5358,7 +3558,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Добавлено: проформа-инвойс · {file}"
   },
   {
    "en": "Proforma invoice corrected · {file}",
@@ -5367,7 +3568,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: проформа-инвойс · {file}"
   },
   {
    "en": "Proforma invoice needs correction · {file}",
@@ -5376,14 +3578,16 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "Требуется исправление: Проформа-инвойс · {file}"
   },
   {
    "en": "Proforma invoice sent back to {name} · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Проформа-инвойс: возвращено компании {name} · {file}"
   },
   {
    "en": "Proforma invoice submitted · {file}",
@@ -5392,76 +3596,66 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: проформа-инвойс · {file}"
   },
   {
    "en": "Rail consignment note (CIM / SMGS) corrected · {file}",
-   "ru": "Железнодорожная накладная (ЦИМ / СМГС): исправлено · {file}",
    "to": [
     "importer"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: железнодорожная накладная (ЦИМ / СМГС) · {file}"
   },
   {
    "en": "Rail consignment note (CIM / SMGS) needs correction · {file}",
-   "ru": "Нужно исправить документ «Железнодорожная накладная (ЦИМ / СМГС)» · {file}",
    "to": [
     "importer"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Требуется исправление: Железнодорожная накладная (ЦИМ / СМГС) · {file}"
   },
   {
    "en": "Rail consignment note (CIM / SMGS) submitted · {file}",
-   "ru": "Железнодорожная накладная (ЦИМ / СМГС): представлено · {file}",
    "to": [
     "importer"
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: железнодорожная накладная (ЦИМ / СМГС) · {file}"
   },
   {
    "en": "Rail consignment note needs correction · {file}",
-   "ru": "Нужно исправить документ «Железнодорожная накладная» · {file}",
-   "to": [
-    "forwarder",
-    "supplier"
-   ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "Rail consignment note sent back to {name} · {file}",
-   "ru": "Железнодорожная накладная: возвращено отправителю ({name}) · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "Rail consignment note: an amended copy is asked · {file}",
-   "ru": "Железнодорожная накладная: запрошена исправленная копия · {file}",
    "to": [
     "forwarder"
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "Требуется исправление: Железнодорожная накладная · {file}"
   },
   {
-   "en": "Re-export declared · {file}",
+   "en": "Rail consignment note sent back to {name} · {file}",
    "to": [
-    "customs",
     "importer"
    ],
+   "mail": [],
+   "ru": "Железнодорожная накладная: возвращено компании {name} · {file}"
+  },
+  {
+   "en": "Rail consignment note: an amended copy is asked · {file}",
+   "to": [
+    "forwarder"
+   ],
    "mail": [
-    "update"
-   ]
+    "correction"
+   ],
+   "ru": "Железнодорожная накладная: запрошена исправленная копия · {file}"
   },
   {
    "en": "Ready to declare · {file}",
@@ -5470,45 +3664,26 @@
    ],
    "mail": [
     "ready"
-   ]
+   ],
+   "ru": "Готово к декларированию · {file}"
   },
   {
    "en": "Ready to issue the eBL · {file}",
    "to": [
-    "agent",
-    "forwarder",
-    "line"
+    "forwarder"
    ],
    "mail": [
     "bill_of_lading"
-   ]
-  },
-  {
-   "en": "Registration certificate needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
    ],
-   "mail": [
-    "correction",
-    "update"
-   ]
+   "ru": "Электронный коносамент готов к выдаче · {file}"
   },
   {
    "en": "Release recorded · {file}",
    "to": [
     "customs"
    ],
-   "mail": []
-  },
-  {
-   "en": "Release request needs correction · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "correction"
-   ]
+   "mail": [],
+   "ru": "Выпуск товаров отмечен · {file}"
   },
   {
    "en": "Road consignment note (CMR) corrected · {file}",
@@ -5517,7 +3692,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: международная товарно-транспортная накладная (CMR) · {file}"
   },
   {
    "en": "Road consignment note (CMR) needs correction · {file}",
@@ -5526,7 +3702,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Требуется исправление: Международная товарно-транспортная накладная (CMR) · {file}"
   },
   {
    "en": "Road consignment note (CMR) submitted · {file}",
@@ -5535,24 +3712,26 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: международная товарно-транспортная накладная (CMR) · {file}"
   },
   {
    "en": "Road consignment note needs correction · {file}",
    "to": [
-    "forwarder",
-    "supplier"
+    "forwarder"
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "Требуется исправление: Накладная CMR · {file}"
   },
   {
    "en": "Road consignment note sent back to {name} · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Накладная CMR: возвращено компании {name} · {file}"
   },
   {
    "en": "Road consignment note: an amended copy is asked · {file}",
@@ -5561,44 +3740,8 @@
    ],
    "mail": [
     "correction"
-   ]
-  },
-  {
-   "en": "Russia Fire Force (KFF): Released · {file}",
-   "to": [
-    "customs",
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Russia Petroleum Corporation (KPC): Released · {file}",
-   "to": [
-    "customs",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Safety data sheet (SDS) submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "Sales contract corrected · {file}",
-   "to": [
-    "broker",
-    "importer"
-   ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Накладная CMR: запрошена исправленная копия · {file}"
   },
   {
    "en": "Sales contract needs correction · {file}",
@@ -5606,25 +3749,17 @@
     "importer"
    ],
    "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Sales contract sent back to {name} · {file}",
-   "to": [
-    "broker",
-    "importer"
+    "correction"
    ],
-   "mail": []
+   "ru": "Требуется исправление: Контракт · {file}"
   },
   {
    "en": "Sea bill of lading (sea leg) submitted · {file}",
-   "ru": "Представлено: морской коносамент (морское плечо) · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Представлено: морской коносамент (морское плечо) · {file}"
   },
   {
    "en": "Sea waybill corrected · {file}",
@@ -5633,26 +3768,28 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Исправлено: морская накладная · {file}"
   },
   {
    "en": "Sea waybill needs correction · {file}",
    "to": [
     "forwarder",
-    "importer",
-    "line"
+    "importer"
    ],
    "mail": [
     "correction",
     "update"
-   ]
+   ],
+   "ru": "Требуется исправление: Морская накладная · {file}"
   },
   {
    "en": "Sea waybill sent back to {name} · {file}",
    "to": [
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Морская накладная: возвращено компании {name} · {file}"
   },
   {
    "en": "Sea waybill submitted · {file}",
@@ -5661,7 +3798,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: морская накладная · {file}"
   },
   {
    "en": "Sea waybill: {name} sends it · {file}",
@@ -5669,34 +3807,18 @@
     "broker",
     "importer"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Морская накладная: направляет {name} · {file}"
   },
   {
    "en": "Sea waybill: an amended copy is asked · {file}",
    "to": [
-    "forwarder",
-    "line"
+    "forwarder"
    ],
    "mail": [
     "correction"
-   ]
-  },
-  {
-   "en": "Supplier: {name} · {file}",
-   "to": [
-    "broker",
-    "forwarder"
    ],
-   "mail": []
-  },
-  {
-   "en": "Technical inspection report (EAEU conformity) submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
+   "ru": "Морская накладная: запрошена исправленная копия · {file}"
   },
   {
    "en": "Tell {name} what to do with your unpaid documents · {file}",
@@ -5705,42 +3827,8 @@
    ],
    "mail": [
     "reminder"
-   ]
-  },
-  {
-   "en": "Temperature records corrected · {file}",
-   "to": [
-    "importer"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Temperature records needs correction · {file}",
-   "to": [
-    "agent",
-    "forwarder"
-   ],
-   "mail": [
-    "correction"
-   ]
-  },
-  {
-   "en": "Temperature records sent back to {name} · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": []
-  },
-  {
-   "en": "Temperature records submitted · {file}",
-   "to": [
-    "importer"
-   ],
-   "mail": [
-    "received"
-   ]
+   "ru": "Дайте банку {name} указания по вашим неоплаченным документам · {file}"
   },
   {
    "en": "The accepted draft fell due on {date} · {file}",
@@ -5749,7 +3837,8 @@
    ],
    "mail": [
     "bank_act"
-   ]
+   ],
+   "ru": "Срок оплаты акцептованной тратты наступил {date} · {file}"
   },
   {
    "en": "The air waybill consigns the goods to {name} · {file}",
@@ -5759,33 +3848,26 @@
    ],
    "mail": [
     "update"
-   ]
-  },
-  {
-   "en": "The delivery order changed after the declaration was prepared · {file}",
-   "to": [
-    "broker"
    ],
-   "mail": [
-    "update"
-   ]
+   "ru": "Авиагрузовая накладная: грузополучатель — {name} · {file}"
   },
   {
    "en": "The document you asked for is in",
    "to": [
     "customs"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "Запрошенный вами документ получен"
   },
   {
    "en": "The document you asked for is in · {file}",
-   "ru": "Запрошенный вами документ получен · {file}",
    "to": [
     "customs"
    ],
    "mail": [
     "answered"
-   ]
+   ],
+   "ru": "Запрошенный вами документ получен · {file}"
   },
   {
    "en": "The draft for USD {n}{ref} falls due on {date} · {file}",
@@ -5794,7 +3876,8 @@
    ],
    "mail": [
     "reminder"
-   ]
+   ],
+   "ru": "Срок оплаты тратты на сумму {n} USD наступает {date} · {file}"
   },
   {
    "en": "The draft for USD {ref} falls due on {date} · {file}",
@@ -5803,38 +3886,39 @@
    ],
    "mail": [
     "reminder"
-   ]
+   ],
+   "ru": "Срок оплаты тратты на сумму {n} USD наступает {date} · {file}"
   },
   {
    "en": "The goods arrived: notify customs of their placement · {file}",
-   "ru": "Товары прибыли: уведомите таможню о размещении · {file}",
    "to": [
     "broker"
    ],
    "mail": [
     "reminder"
-   ]
+   ],
+   "ru": "Товары прибыли: уведомите таможню о размещении · {file}"
   },
   {
    "en": "The goods changed: revise the draft eBL · {file}",
    "to": [
-    "forwarder",
-    "line"
+    "forwarder"
    ],
    "mail": [
     "bill_of_lading"
-   ]
+   ],
+   "ru": "Изменились сведения о товарах: исправьте проект электронного коносамента · {file}"
   },
   {
    "en": "The rail consignment note consigns the goods to {name} · {file}",
-   "ru": "По документу «железнодорожная накладная» товары направлены в адрес АКБ «Северный капитал» · {file}",
    "to": [
     "importer",
     "supplier"
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Железнодорожная накладная: грузополучатель — {name} · {file}"
   },
   {
    "en": "The road consignment note consigns the goods to {name} · {file}",
@@ -5844,7 +3928,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Накладная CMR: грузополучатель — {name} · {file}"
   },
   {
    "en": "The sea waybill consigns the goods to {name} · {file}",
@@ -5854,7 +3939,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Морская накладная: грузополучатель — {name} · {file}"
   },
   {
    "en": "TIR carnet submitted · {file}",
@@ -5863,7 +3949,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: книжка МДП · {file}"
   },
   {
    "en": "TIR certificate of approval of the vehicle submitted · {file}",
@@ -5872,7 +3959,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: свидетельство о допущении транспортного средства к перевозке под таможенными пломбами · {file}"
   },
   {
    "en": "Transfer confirmation needs correction · {file}",
@@ -5881,17 +3969,18 @@
    ],
    "mail": [
     "correction"
-   ]
+   ],
+   "ru": "Требуется исправление: Подтверждение перевода · {file}"
   },
   {
    "en": "Vehicle lease agreement submitted · {file}",
-   "ru": "Представлено: договор аренды транспортного средства · {file}",
    "to": [
     "importer"
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: договор аренды транспортного средства · {file}"
   },
   {
    "en": "Vehicle registration documents submitted · {file}",
@@ -5900,29 +3989,8 @@
    ],
    "mail": [
     "received"
-   ]
-  },
-  {
-   "en": "Vehicle type approval needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
    ],
-   "mail": [
-    "correction",
-    "update"
-   ]
-  },
-  {
-   "en": "Veterinary certificate needs correction · {file}",
-   "to": [
-    "importer",
-    "supplier"
-   ],
-   "mail": [
-    "correction",
-    "update"
-   ]
+   "ru": "Представлено: документы на транспортное средство · {file}"
   },
   {
    "en": "Veterinary certificate submitted · {file}",
@@ -5931,7 +3999,8 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Представлено: ветеринарный сертификат · {file}"
   },
   {
    "en": "Weight certificate added · {file}",
@@ -5940,16 +4009,16 @@
    ],
    "mail": [
     "received"
-   ]
+   ],
+   "ru": "Добавлено: сертификат веса · {file}"
   },
   {
    "en": "Weight certificate submitted · {file}",
    "to": [
     "importer"
    ],
-   "mail": [
-    "received"
-   ]
+   "mail": [],
+   "ru": "Представлено: сертификат веса · {file}"
   },
   {
    "en": "You hold the eBL · {file}",
@@ -5961,25 +4030,8 @@
    "mail": [
     "bank",
     "ebl"
-   ]
-  },
-  {
-   "en": "Your acceptance of the order is now firm · {file}",
-   "to": [
-    "supplier"
    ],
-   "mail": [
-    "update"
-   ]
-  },
-  {
-   "en": "Your company is verified on {name} · {file}",
-   "to": [
-    "supplier"
-   ],
-   "mail": [
-    "verification"
-   ]
+   "ru": "Электронный коносамент у вас · {file}"
   },
   {
    "en": "Your documents are presented to {name} · {file}",
@@ -5988,7 +4040,8 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Ваши документы представлены в банк {name} · {file}"
   },
   {
    "en": "Your documents are sent for collection to {name} · {file}",
@@ -5997,24 +4050,26 @@
    ],
    "mail": [
     "update"
-   ]
+   ],
+   "ru": "Ваши документы направлены на инкассо в банк {name} · {file}"
   },
   {
    "en": "Your question was answered",
    "to": [
     "customs"
    ],
-   "mail": []
+   "mail": [],
+   "ru": "На ваш вопрос ответили"
   },
   {
    "en": "Your question was answered · {file}",
-   "ru": "На ваш вопрос ответили · {file}",
    "to": [
     "customs"
    ],
    "mail": [
     "answered"
-   ]
+   ],
+   "ru": "На ваш вопрос ответили · {file}"
   }
  ]
 }

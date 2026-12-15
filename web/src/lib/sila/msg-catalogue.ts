@@ -672,6 +672,7 @@ export const MESSAGES = {
   "notice.answerSurrender.1": { en: "{why}. The eBL stays with you.", ru: "{why}. Электронный коносамент остается у вас.", p: { why: "code" }, moved: true },
   "notice.answerSurrender.2": { en: "{by} took the eBL back and issues the paper originals to you.", ru: "Перевозчик {by} принял электронный коносамент обратно и выдает вам бумажные оригиналы.", p: { by: "text" }, moved: true },
   "notice.answerSurrender.3": { en: "eBL surrender accepted · {file}", ru: "Сдача электронного коносамента принята · {file}", p: { file: "code" }, moved: true },
+  "notice.answerSurrender.refused": { en: "eBL surrender refused · {file}", ru: "В сдаче электронного коносамента отказано · {file}", p: { file: "code" } },
   "notice.answerSurrender.4": { en: "By {by}: the {order} follows", ru: "От: {by}; далее — {order}", p: { by: "text", order: "docType" }, moved: true },
   "notice.placeEbl.1": { en: "eBL {number} from {short}", ru: "Электронный коносамент {number} от {short}", p: { number: "code", short: "text" }, moved: true },
   "notice.askLine.1": { en: "{org} asks you to {act} the {bill}{in, select, yes { in Sila} other {}}{order, select, now {; you also issue the {do}, now that the goods are in} later {; you also issue the {do} once the goods arrive} other {}}", ru: "{org} просит вас {act} документ «{bill}»{in, select, yes { в Sila} other {}}{order, select, now {; также выдайте {do} — товары уже прибыли} later {; также выдайте {do} по прибытии товаров} other {}}", p: { org: "org", act: "text", bill: "text", in: "key", order: "key", do: "docType" }, moved: true },
@@ -1913,7 +1914,7 @@ export const MESSAGES = {
   // ---------------------------------------------------------------- a notice's words, as each act writes it
   "notice.bankReleased.2": { en: "Reference {trim}", ru: "Номер {trim}", p: { trim: "code" } },
   "notice.tellBrokerIfReady.1": { en: "Every document is in and checked, and {bank} released them to {importer}", ru: "Все документы получены и проверены, {bank} выдал их компании {importer}", p: { bank: "org", importer: "org" } },
-  "notice.askSupplier.1": { en: "{importer} needs your {proforma}", ru: "{importer} ожидает от вас документ «{proforma}»", p: { importer: "org", proforma: "docType" } },
+  "notice.askSupplier.1": { en: "{importer} needs your {proforma}", ru: "{importer} запрашивает у вас документ «{proforma}»", p: { importer: "org", proforma: "docType" } },
   "notice.askAfterProforma.2": { en: "{count} to send, with your collection instruction to {bank}: they go to it for collection.", ru: "Направьте {count} вместе с инкассовым поручением в банк {bank}: документы поступят к нему на инкассо.", p: { count: "msg", bank: "text" }, moved: true },
   "notice.askAfterProforma.3": { en: "{count} to send. Your collection instruction follows once {imp} names its bank: they go to it for collection.", ru: "К отправке: {count}. Инкассовое поручение последует, когда компания {imp} укажет свой банк: документы поступят к нему на инкассо.", p: { count: "msg", imp: "text" }, moved: true },
   "notice.askAgent.3": { en: "The goods are in: issue the {order} into this file on the release of {bank}, the consignee, once its charges are paid", ru: "Товары прибыли: выдайте {order} в это досье по распоряжению грузополучателя — банка {bank} — после оплаты сборов", p: { order: "docType", bank: "org" } },

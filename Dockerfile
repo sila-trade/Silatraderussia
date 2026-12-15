@@ -26,6 +26,9 @@ WORKDIR /app/server
 RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr tesseract-ocr-rus tesseract-ocr-eng poppler-utils \
   && rm -rf /var/lib/apt/lists/*
 ENV NODE_ENV=production PORT=8080 WEB_ROOT=/app/web-live TARIFF_FILE=/app/server/dist/data/ru-tariff.json
+# the commit the image is built from, for /api/health (a build without it: Render's RENDER_GIT_COMMIT at run time)
+ARG SOURCE_COMMIT=""
+ENV SOURCE_COMMIT=$SOURCE_COMMIT
 COPY --from=server --chown=node:node /app/server/node_modules ./node_modules
 COPY --from=server --chown=node:node /app/server/dist ./dist
 COPY --from=server --chown=node:node /app/server/drizzle ./drizzle

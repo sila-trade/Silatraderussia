@@ -467,7 +467,8 @@ export function addInvoice(st: State, a: Actor, shipId: string, from?: string | 
       requestOf(st, s, o, s.importer, its.map((i) => i.key));
       for (const it of its) notify(st, wsOf(st, o), o, msg("notice.applyInvoice.1", { label: { text: it.label }, file: { code: s.id } }), msg("notice.applyGoods.1"), fileHref(wsOf(st, o), s.id), { mail: "documents_asked", asks: [it.key] });
     }
-    notify(st, wsOf(st, sup), sup, b(mine.length === 1 ? `${orgName(st, s.importer).en} needs your commercial invoice` : `${orgName(st, s.importer).en} needs ${countOf("document", mine.length).en}`, mine.length === 1 ? `${ruOf(orgName(st, s.importer))} нужен ваш коммерческий инвойс` : `${ruOf(orgName(st, s.importer))} нужны документы (${mine.length})`),
+    notify(st, wsOf(st, sup), sup, mine.length === 1 ? msg("notice.askSupplier.1", { importer: { org: s.importer }, proforma: { docType: "INV" } })
+      : msg("notice.nameForwarder.1", { org: { org: s.importer, role: true }, count: counted("document", mine.length, "obj") }),
       fileLine(s), fileHref(wsOf(st, sup), s.id), { mail: "documents_asked", asks: mine.map((i) => i.key) });
     const what = renderBi(msg("act.addInvoice.1", { n: { code: `${n}` }, sup: { org: sup } }), { st });
     addEvent(s, now(), what, nameOf(st, a));
@@ -1311,7 +1312,7 @@ function askSupplier(st: State, s: Shipment, a: Actor) {
   if (!owed.length) return;
   requestOf(st, s, s.exporter, s.importer, owed);
   if (ordered) { orderSent(st, s); return; }
-  notify(st, "trade", s.exporter, owed.length === 1 && (underCredit || inAdvance || dealFirst) ? msg("notice.askSupplier.1", { importer: { org: s.importer }, proforma: { docType: "PROFORMA" } }) : b(`${orgName(st, s.importer).en} needs ${countOf("document", owed.length).en}`, `${ruOf(orgName(st, s.importer))} ожидает: ${ruOf(countOf("document", owed.length))}`), fileLine(s), `/trade/shipment/?id=${s.id}`, { mail: "documents_asked", asks: owed });
+  notify(st, "trade", s.exporter, owed.length === 1 && (underCredit || inAdvance || dealFirst) ? msg("notice.askSupplier.1", { importer: { org: s.importer }, proforma: { docType: "PROFORMA" } }) : msg("notice.nameForwarder.1", { org: { org: s.importer, role: true }, count: counted("document", owed.length, "obj") }), fileLine(s), `/trade/shipment/?id=${s.id}`, { mail: "documents_asked", asks: owed });
 }
 
 /**
@@ -2060,7 +2061,7 @@ export function surrenderAnswered(st: State, _a: Actor | null, docId: string, ac
     const c = orgName(st, carrier);
     addEvent(s, t, accepted ? (paper ? renderBi(msg("history.surrenderAnswered.paper", { carrier: { org: carrier } }), { st }) : renderBi(msg("history.surrenderAnswered.accepted", { carrier: { org: carrier } }), { st }))
       : renderBi(msg("history.surrenderAnswered.1", { c: { text: c }, holder: { org: holder } }), { st }), c);
-    tellParties(st, s, carrier, accepted ? fileTitle(s, b(`eBL surrender accepted`, "Сдача eBL принята")) : fileTitle(s, b(`eBL surrender refused`, "В сдаче eBL отказано")), comment?.trim() ? b(comment.trim()) : c, "ebl");
+    tellParties(st, s, carrier, msg(accepted ? "notice.answerSurrender.3" : "notice.answerSurrender.refused", { file: { code: s.id } }), comment?.trim() ? b(comment.trim()) : c, "ebl");
   }
 }
 

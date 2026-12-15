@@ -6,7 +6,9 @@
 #                                          the reader alone (server/src/reader, scripts/sim): the reader's tests and its
 #                                            gate on the simulated documents (test/reader-simulated.test.ts)
 #                                          test files alone: those files
-#                                          anything else (docs, screens, brand): no tests; CI's release run has them all
+#                                          anything else (docs, brand): no tests; CI's release run has them all
+#                                        and beside the lane: the web build when a screen changed (web/src/app,
+#                                        web/src/components, web/public), the realm's own checks when infra/keycloak did
 #   scripts/check.sh --all               the whole core lane whatever changed
 #   scripts/check.sh --db                and the database tests (Postgres and Keycloak running)
 #   scripts/check.sh --full              core and database tests and the build, every walk with its checks on every
@@ -26,6 +28,9 @@ if [ $all -eq 1 ] || echo "$changed" | grep -qE '^web/src/lib/|^server/(package(
 elif echo "$changed" | grep -qE '^server/src/reader/|^server/scripts/sim/'; then lane=reader
 elif echo "$changed" | grep -qE '^server/test/.*\.test\.ts$'; then lane=files
 else lane=none; fi
+# (beside the lane: the screens are built, and the realm checked, when they changed: audit SR-11)
+screens=0; echo "$changed" | grep -qE '^web/src/(app|components)/|^web/public/' && screens=1
+realm=0; echo "$changed" | grep -qE '^infra/keycloak/' && realm=1
 log=$(mktemp -d); fail=0
 # (--full keeps what each party is told, for the text audit after: CI does the same)
 [ $full -eq 1 ] && export TEXT_OUT="${TEXT_OUT:-$log/text}"
@@ -59,7 +64,7 @@ tests() {
     # (the reader's own files, its gates on the measured and the simulated documents among them)
     reader) node server/scripts/test.mjs core reader sim- kept-reads decl-read $(echo "$changed" | grep -E '^server/test/.*\.test\.ts$' | sed 's#^server/##') ;;
     files) node server/scripts/test.mjs core $(echo "$changed" | grep -E '^server/test/.*\.test\.ts$' | sed 's#^server/##') ;;
-    none) echo "   nothing a test reaches changed (docs, screens, brand): CI's release run has every suite" ;;
+    none) echo "   nothing a test reaches changed (docs, brand): CI's release run has every suite" ;;
   esac
 }
 # CI's gates after the tests: the mechanics of what each party is told, and what the core tests reach in the rules core
@@ -70,6 +75,11 @@ floor() {
     "--coverage.include=**/web/src/lib/sila/**" --coverage.reporter=json --coverage.reportsDirectory="$log/cov" > "$log/cov-run" 2>&1) || { tail -20 "$log/cov-run"; return 1; }
   node server/scripts/coverage-floor.mjs "$log/cov" | sed -n '/Under the floor/,$p;/Every file/p'; return "${PIPESTATUS[0]}"
 }
+# the realm Keycloak imports: it parses, and its password policy is the one the sign-in's tests hold it to
+realm_check() {
+  node -e 'JSON.parse(require("fs").readFileSync("infra/keycloak/realm-sila.json", "utf8"))' || return 1
+  node server/scripts/test.mjs core test/zz-audit/A6-07.test.ts
+}
 build() {
   if [ -f web/out/index.html ] && [ -z "$(find web/src web/public -newer web/out/index.html -print -quit)" ]; then echo "   web/out is current"; return 0; fi
   (cd web && npm run build > "$log/build" 2>&1) || { tail -30 "$log/build"; return 1; }
@@ -79,6 +89,7 @@ stage "types and lint" types
 echo "── lane: $lane"
 stage "server tests" tests
 [ $full -eq 1 ] && { stage "text audit" audit; stage "coverage floor" floor; }
-if [ $full -eq 1 ]; then stage "web build" build; fi
+if [ $full -eq 1 ] || [ $screens -eq 1 ]; then stage "web build" build; fi
+[ $realm -eq 1 ] && stage "realm" realm_check
 rm -rf "$log"
 exit $fail

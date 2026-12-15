@@ -170,6 +170,9 @@ const Schema = z.object({
   /** the platform's own accounts (auth/password-signin.ts) sign in with their password while Keycloak isn't set up, never
    * beside it; on a first start the database takes their companies */
   PASSWORD_SIGNIN: z.enum(["off", "on"]).default("off"),
+  /** the commit this server was built from, as /api/health names it (audit SR-16): the image's build argument, or Render's
+   * RENDER_GIT_COMMIT */
+  SOURCE_COMMIT: z.string().regex(/^[0-9a-f]{7,40}$/).optional(),
   /** eBLs issued, received and passed on in Sila (core env.ts): Sila's own record of the bill between the file's parties
    * on Sila. Its standing as a Russian electronic bill (КТМ РФ ст. 117, ГИС ЭПД), a ledger and other platforms' eBLs come
    * later (docs/architecture/EBL-RUSSIA.md); `off` leaves paper bills and sea waybills only */
@@ -233,8 +236,9 @@ export const NETWORKS: Record<string, { name: string; chainId: number; rpc: stri
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   // a variable left empty (as .env.example has them, or a blank field in a host's dashboard) is not set
   env = Object.fromEntries(Object.entries(env).filter(([, v]) => v !== undefined && v.trim() !== ""));
-  // on Render the public address is known: no need to set it by hand
+  // on Render the public address is known: no need to set it by hand; nor the commit it runs
   if (!env.PUBLIC_URL && env.RENDER_EXTERNAL_URL) env = { ...env, PUBLIC_URL: env.RENDER_EXTERNAL_URL };
+  if (!env.SOURCE_COMMIT && env.RENDER_GIT_COMMIT) env = { ...env, SOURCE_COMMIT: env.RENDER_GIT_COMMIT };
   if (env.DATABASE_URL) env = { ...env, DATABASE_URL: databaseUrl(env.DATABASE_URL, env.DB_NAME) };
   const parsed = Schema.safeParse(env);
   if (!parsed.success) {

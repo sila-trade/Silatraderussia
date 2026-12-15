@@ -11,16 +11,19 @@ const dir = process.argv[2];
 if (!dir) { console.error("usage: merge.mjs <dir>"); process.exit(2); }
 const OUT = `${here}server/test/spec/messages.json`;
 const rows = new Map();
+const ruOf = (r) => (r.ru === undefined ? [] : Array.isArray(r.ru) ? r.ru : [r.ru]);
 if (process.argv[3] === "--add") for (const r of JSON.parse(fs.readFileSync(OUT, "utf8")).rows) rows.set(r.en, { ...r, to: [...r.to], mail: [...r.mail] });
 for (const f of fs.readdirSync(dir).filter((x) => x.endsWith(".json"))) {
   for (const r of JSON.parse(fs.readFileSync(`${dir}/${f}`, "utf8"))) {
-    const was = rows.get(r.en) ?? { en: r.en, ...(r.ru ? { ru: r.ru } : {}), to: [], mail: [] };
+    const was = rows.get(r.en) ?? { en: r.en, to: [], mail: [] };
+    // (a row's Russian: one title, or each form it takes for the same English, as a count's plural or a case asks)
+    for (const ru of ruOf(r)) if (!ruOf(was).includes(ru)) was.ru = was.ru === undefined ? ru : [...ruOf(was), ru];
     for (const t of r.to) if (!was.to.includes(t)) was.to.push(t);
     for (const m of r.mail) if (!was.mail.includes(m)) was.mail.push(m);
     rows.set(r.en, was);
   }
 }
-const all = [...rows.values()].map((r) => ({ ...r, to: r.to.sort(), mail: r.mail.sort() })).sort((a, b) => a.en.localeCompare(b.en));
+const all = [...rows.values()].map((r) => ({ ...r, ...(Array.isArray(r.ru) ? { ru: [...r.ru].sort() } : {}), to: r.to.sort(), mail: r.mail.sort() })).sort((a, b) => a.en.localeCompare(b.en));
 fs.writeFileSync(OUT, `${JSON.stringify({ note: "Every notice and e-mail Sila sends about a file: its title with the file's particulars taken out ({file}, {goods}, {name}, {ref}, {date}, {n}), in English and Russian, who it may go to by their part on the file, and the e-mails it may go as. Recorded from every walk (scripts/messages/merge.mjs) and reviewed; server/test/catalogue.ts checks every walk against it.", rows: all }, null, 1)}\n`);
 
 // the same, for reading: by who is told
@@ -31,7 +34,7 @@ const md = ["# Message catalogue", "", "Every notice and e-mail Sila sends about
 for (const p of parts) {
   const mine = all.filter((r) => r.to.includes(p));
   md.push(`## To the ${p} (${mine.length})`, "", "| English | Russian | E-mail |", "|---|---|---|");
-  for (const r of mine) md.push(`| ${r.en.replace(/\|/g, "\\|")} | ${(r.ru ?? "").replace(/\|/g, "\\|")} | ${r.mail.join(", ") || "notice only"} |`);
+  for (const r of mine) md.push(`| ${r.en.replace(/\|/g, "\\|")} | ${ruOf(r).join(" / ").replace(/\|/g, "\\|")} | ${r.mail.join(", ") || "notice only"} |`);
   md.push("");
 }
 fs.writeFileSync(`${here}docs/build/MESSAGES.md`, md.join("\n"));

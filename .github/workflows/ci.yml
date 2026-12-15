@@ -80,7 +80,8 @@ jobs:
       # on a push every test: the core tests on every core with the walks without each party's screens (a fixed fifth of
       # them), the database tests one file at a time beside them (scripts/test.mjs); at the release the database tests
       # here, and the core tests with every walk in the four `walks` jobs beside this one
-      - run: node scripts/test.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.release) && 'db' || 'both' }}
+      # (at the release, walk-commands.test.ts runs in the coverage job, on the commands its core run recorded: SR-10)
+      - run: node scripts/test.mjs ${{ (github.event_name == 'workflow_dispatch' && inputs.release) && 'db --exclude=test/walk-commands.test.ts' || 'both' }}
         env:
           SILA_WALKS: quick
           TEST_DATABASE_URL: postgresql://sila:sila@127.0.0.1:5432/sila_test
@@ -88,10 +89,22 @@ jobs:
       - run: npm audit --omit=dev --audit-level=high
 
   # what the core tests reach in the rules core, on a runner of its own beside the database lane: one after the other
-  # they made the server job 18 minutes, the release run's longest once the walks were cut (11 November)
+  # they made the server job 18 minutes, the release run's longest once the walks were cut (11 November). The same run
+  # records every command the core tests use, and walk-commands.test.ts runs them again on the server from that record:
+  # the core set runs once here, not again inside walk-commands (audit SR-10)
   coverage:
     if: github.event_name == 'workflow_dispatch' && inputs.release
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: sila
+          POSTGRES_PASSWORD: sila
+          POSTGRES_DB: sila_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U sila" --health-interval 5s --health-timeout 5s --health-retries 10
     defaults:
       run:
         working-directory: server
@@ -111,6 +124,13 @@ jobs:
         run: |
           node scripts/test.mjs core --coverage.enabled --coverage.provider=v8 --coverage.allowExternal "--coverage.include=**/web/src/lib/sila/**" --coverage.reporter=json --coverage.reportsDirectory=/tmp/cov
           node scripts/coverage-floor.mjs /tmp/cov
+        env:
+          SILA_RECORD: /tmp/recorded
+      - name: Every command the core tests use, run again by the server from the state it was used in
+        run: npx vitest run test/walk-commands.test.ts
+        env:
+          SILA_RECORDED: /tmp/recorded
+          TEST_DATABASE_URL: postgresql://sila:sila@127.0.0.1:5432/sila_test
 
   # The release run's core tests, every walk with each party's screens at every step, in four jobs side by side: each takes
   # its share of the test files, the walks dealt in turn (scripts/test.mjs, SILA_PART), and checks what each party is

@@ -17,6 +17,12 @@ describe("configuration", () => {
     expect(c.PUBLIC_URL).toBe("https://sila-app.onrender.com");
     expect(c.secure).toBe(true);
   });
+  it("knows the commit it runs: the image's, else Render's (audit SR-16)", () => {
+    const base = { DATABASE_URL: "postgresql://u:p@h/x", APP_SECRET: "x".repeat(40) };
+    expect(loadConfig({ ...base, RENDER_GIT_COMMIT: "2b6d3e21aa" }).SOURCE_COMMIT).toBe("2b6d3e21aa");
+    expect(loadConfig({ ...base, SOURCE_COMMIT: "abcdef12", RENDER_GIT_COMMIT: "2b6d3e21aa" }).SOURCE_COMMIT).toBe("abcdef12");
+    expect(loadConfig({ ...base, SOURCE_COMMIT: "" }).SOURCE_COMMIT).toBeUndefined();
+  });
   it("signs people in through Keycloak: in production it must be set, and its three settings go together", () => {
     const base = { DATABASE_URL: "postgresql://u:p@h/x", APP_SECRET: "x".repeat(40), PUBLIC_URL: "https://sila.example" };
     expect(() => loadConfig({ ...base, NODE_ENV: "production" })).toThrow(/Keycloak in production/);

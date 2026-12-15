@@ -125,7 +125,7 @@ export function apiRoutes(app: FastifyInstance, pool: Pool, config: Config, bus:
   route("GET", "/api/health", async (_req, reply) => {
     if (awake()) await pool.query("select 1");
     reply.header("cache-control", "no-store");
-    return { ok: true, ...(webBuild() ? { web: webBuild() } : {}) };
+    return { ok: true, ...(config.SOURCE_COMMIT ? { commit: config.SOURCE_COMMIT.slice(0, 8) } : {}), ...(webBuild() ? { web: webBuild() } : {}) };
   });
 
   // the customs and agency desks Sila's admin may view as their people, read-only (http/caller.ts, previewOf)
