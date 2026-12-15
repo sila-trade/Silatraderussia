@@ -79,8 +79,10 @@ if (lane !== "db") lanes.push(run(`core${process.env.SILA_WALKS === "full" ? ", 
     return code;
   }));
 if (lane !== "core") {
-  const [pg, kc] = await Promise.all([up(5432), up(8180)]);
-  if (!pg || !kc) { console.log(`\n── db: not run: ${[!pg && "Postgres (:5432)", !kc && "Keycloak (:8180)"].filter(Boolean).join(" and ")} not running`); lanes.push(Promise.resolve(1)); }
+  // (Keycloak where the tests reach it: TEST_KEYCLOAK_URL's port, as test/db.ts uses it, else the stack's 8180)
+  const kcPort = Number(new URL(process.env.TEST_KEYCLOAK_URL ?? "http://localhost:8180").port || 80);
+  const [pg, kc] = await Promise.all([up(5432), up(kcPort)]);
+  if (!pg || !kc) { console.log(`\n── db: not run: ${[!pg && "Postgres (:5432)", !kc && `Keycloak (:${kcPort})`].filter(Boolean).join(" and ")} not running`); lanes.push(Promise.resolve(1)); }
   else lanes.push(run("db", ["--no-file-parallelism", ...db]));
 }
 const codes = await Promise.all(lanes);

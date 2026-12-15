@@ -45,7 +45,7 @@ export const deliveryOrderFirstWords = (st: Pick<State, "docs" | "orgs">, s: Pic
 
 /** The release, on the broker's sheet: the importer marks it, its goods and its file to close (the owner, 6 November). */
 /** Who marks the release, as the declaration's step says: the importer, or you where you run the file for your client
- * (view.ts releaseMarker). */
+ * (view.ts importerSide). */
 export const releaseByImporterWords = (self = false): Bi => self ? b("Once customs releases the goods, mark them released.", "Когда таможня выпустит товары, отметьте их выпуск.") : b("Once customs releases the goods, the importer marks it.", "Когда таможня выпустит товары, импортер отметит выпуск.");
 
 /** Without the licence: the sheet goes to the brokerage's authorised signatories, who are told. */

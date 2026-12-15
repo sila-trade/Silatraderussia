@@ -4,7 +4,7 @@ import { declarationCard } from "./declaration-card";
 import { dutySaid } from "./filing";
 import { onePage, pageNames, pageThings, type PageBlock, type PageStep } from "./page";
 import { canRecordEarlyRelease, canRecordRelease, type Actor } from "./policy";
-import { releaseMarker } from "./view";
+import { importerSide } from "./view";
 import { msg, renderBi } from "./msg";
 import type { Shipment, State } from "./types";
 import { declarationDueBy, declarationOf, declarationOwed, declStage, releasedEarly, releaseOf } from "./engine";
@@ -34,8 +34,8 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
   const at = releaseOf(s) && !owed ? order.length + 1 : order.indexOf(stateAt as (typeof order)[number]) < 0 ? order.length : order.indexOf(stateAt as (typeof order)[number]);
   const state = (i: number): PageStep["state"] => (i === 2 && owed ? "done" : i < at ? "done" : i === at ? "current" : "later");
   const duty = dutyBi(st, s);
-  // (you, where you run the file for your client off Sila: view.ts releaseMarker)
-  const marks = a.org !== s.importer && a.org === releaseMarker(st, s);
+  // (you, where you run the file for your client off Sila: view.ts importerSide)
+  const marks = a.org !== s.importer && a.org === importerSide(st, s);
   const who = (p?: string) => (p ? st.people[p]?.name : undefined);
   return [
     { key: "sign", name: b("Approve and sign", "Подписание"), done: b("Approved and signed", "Подписана"), state: state(0),

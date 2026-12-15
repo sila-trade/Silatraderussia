@@ -123,6 +123,12 @@ const t = <T extends [z.ZodType, ...z.ZodType[]] | []>(...items: T) => z.tuple(i
 /** The files the daily reminders look at: those still moving, and the D/A collections whose accepted draft falls due
  * after the declaration. */
 export const REMINDED = `not cancelled and (decl_state not in ${FILED} or (data->>'payment' = 'cad' and data->>'bankSettled' is null))`;
+/**
+ * The desks that act for the importer on a file: the importer's own, and its broker's on a client's file the broker runs
+ * off Sila (view.ts importerSide, ТК ЕАЭС ст. 405). Each command the importer's side takes lists this, never its own copy
+ * of the rule; the policy decides which of the two it is on the file.
+ */
+const IMPORTER_SIDE: Ws[] = ["trade", "broker"];
 const onFile = (a: never[]): Need => ({ files: [a[0] as string] });
 const spec = <A extends z.ZodType>(args: A, need: Spec["need"] = onFile, more: Partial<Spec> = {}) => ({ args, need, ...more }) as Omit<Spec, "args"> & { args: A };
 /** An importer's appointments, and its files waiting for a broker: what decides whether an unsigned one stays. */
@@ -229,7 +235,7 @@ export const TYPED = {
   // a sandbox's files, every one, with their trails (policy: canClearFiles)
   clearFiles: spec(t(text(500)), () => ({ filesWhere: [{ where: "true", params: [] }], trailOfFiles: true }), { ws: ["admin"] }),
   setShared: spec(t(id, z.boolean()), onFile, { ws: ["trade", "broker"] }),
-  setDistribution: spec(t(id, z.boolean()), onFile, { ws: ["trade"] }),
+  setDistribution: spec(t(id, z.boolean()), onFile, { ws: IMPORTER_SIDE }),
   releaseDocuments: spec(t(id, z.array(id).min(1).max(30), z.array(id).min(1).max(300), z.array(z.object({ doc: id, to: z.array(id).min(1).max(30) }).strict()).max(300).optional()), onFile, { ws: ["trade", "broker"] }),
   // the importer's exchange space with its bank, by link: what it shares and what it asks the bank to upload
   shareWithBank: spec(t(id, z.union([id, newParty]), z.array(id).max(300), z.array(id).max(100)),
@@ -247,7 +253,7 @@ export const TYPED = {
   // the importer's other files with the same supplier: the contract on one of them is what fills this file's row
   // (the files of the same truck the importer's side works on: their documents, read; QA RD-07)
   takeTripDoc: spec(t(id, z.string().trim().min(1).max(80)), (a, actor) => ({ files: [a[0] as string], filesWhere: [{ where: "(importer = $1 or broker = $1) and id <> $2 and cancelled = false and data->>'mode' = 'land'", params: [actor.org, a[0]], readonly: true }] }), { ws: ["trade", "broker"] }),
-  reuseContract: spec(t(id), (a, actor) => ({ files: [a[0] as string], filesWhere: [{ where: "importer = $1 and id <> $2 and exporter = (select exporter from shipments where id = $2)", params: [actor.org, a[0]], readonly: true }] }), { ws: ["trade"] }),
+  reuseContract: spec(t(id), (a) => ({ files: [a[0] as string], filesWhere: [{ where: "importer = (select importer from shipments where id = $1) and id <> $1 and exporter = (select exporter from shipments where id = $1)", params: [a[0]], readonly: true }] }), { ws: IMPORTER_SIDE }),
   confirmCodes: spec(t(id), onFile, { ws: ["broker"] }),
 
   // ---- documents into the file
@@ -287,10 +293,10 @@ export const TYPED = {
   confirmPayment: spec(t(id), onFile),
   markPaid: spec(t(id), onFile),
   confirmPriceChange: spec(t(id), onFile, { ws: ["trade"] }),
-  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional(), no: z.string().trim().max(40).optional() }).strict().optional()), onFile, { ws: ["trade", "broker"] }),
+  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional(), no: z.string().trim().max(40).optional() }).strict().optional()), onFile, { ws: IMPORTER_SIDE }),
   recordEarlyRelease: spec(t(id, z.object({ ref: z.string().trim().min(3).max(40), basis: z.enum(["aeo", "priority", "investment", "listed"]), on: iso.optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
   openAsked: spec(t(id, z.string().min(1).max(60)), onFile),
-  receiveBills: spec(t(id), onFile, { ws: ["trade"] }),
+  receiveBills: spec(t(id), onFile, { ws: IMPORTER_SIDE }),
   // the importer's record of what it did at its bank (paid, accepted, settled there): the day and its own reference
   honourCollection: spec(t(id, id, iso.optional(), text(80).optional()), onFile, { ws: ["trade"] }),
   // and of its bank's release of the documents, where the bank isn't on Sila: the bank's reference and the day
@@ -305,8 +311,8 @@ export const TYPED = {
   returnGuaranteeToBank: spec(t(id), onFile, { ws: ["trade"] }),
   cancelGuarantee: spec(t(id), onFile),
   // the VAT exemption for process equipment for the shipment, under the importer's certificate: its reference and the day
-  recordIndustry: spec(t(id, text(80), iso.optional()), onFile, { ws: ["trade"] }),
-  recordDutyExempt: spec(t(id, z.enum(DUTY_BASES), text(80), iso.optional(), z.array(z.string().regex(TARIFF_CODE)).max(200).optional(), z.number().positive().max(1e12).optional()), onFile, { ws: ["trade"] }),
+  recordIndustry: spec(t(id, text(80), iso.optional()), onFile, { ws: IMPORTER_SIDE }),
+  recordDutyExempt: spec(t(id, z.enum(DUTY_BASES), text(80), iso.optional(), z.array(z.string().regex(TARIFF_CODE)).max(200).optional(), z.number().positive().max(1e12).optional()), onFile, { ws: IMPORTER_SIDE }),
   sendOriginals: spec(t(id, text(80).optional(), text(80).optional()), onFile),
   returnOriginals: spec(t(id, text(80), text(80).optional()), onFile),
   sendSetOriginals: spec(t(id, id, text(80), text(80).optional()), onFile),

@@ -14,6 +14,7 @@ Brought up to date with every deploy (CLAUDE.md, Working rules). As of 15 Decemb
 | The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `7b759c04`, deployed 14 December on the owner's word. A sandbox (`SANDBOX=on`): test companies only, e-mail to the testers' addresses only. `/api/health` names the commit it runs (from the next deploy) |
 | The database | Neon, its own database for the sandbox | Migrations run on the app's start |
 | Sign-in | The platform's own accounts by password (`PASSWORD_SIGNIN=on`) | Keycloak (`infra/keycloak`) is built and tested in CI, not deployed for the sandbox |
+| The deploy branch | `sila-ru` on GitHub: the checked head the sandbox should run, moved only by fast-forward once `scripts/check.sh` passed on it (`docs/build/CONSOLIDATION.md`) | The Render service still builds from `claude/happy-euler-oet404` until the owner says to repoint it |
 | Deploys | `scripts/deploy.mjs`, by hand, on the owner's word | Render's auto-deploy on the branch is off (audit SR-04, 15 December): a push deploys nothing |
 | CI's quick checks | GitHub Actions, on a push to `main` and on a pull request | Types, the guards, the core lane with a fifth of the walks, the database lane. A push of the working branch starts none: `scripts/check.sh` runs before each commit |
 | CI's release run (every walk, the live suites, the contracts) | GitHub Actions, run by hand | Last passed on 11 December (run 17, `8dccf039`) |
@@ -417,3 +418,7 @@ from their issuers before the goods leave and checks them against each other (`r
 3. Russian hosting, the legal entity and counsel (step 4).
 4. Customs transit and partial shipments, parked until the acts are listed and read (step 9, RL-04).
 5. The eBL's standing as a Russian electronic bill: an operator admitted to ГИС ЭПД and an enhanced-signature check (step 9, CF-06).
+6. Consolidation (`docs/build/CONSOLIDATION.md` §3): repoint the Render service to branch `sila-ru`; move `main` to it once CI's
+   release run passes; the developers' pull requests into `main`; the schedules back on.
+7. A broker's file for a client off Sila: open account under a paper bill or waybill only (`policy.ts opensOn`), or design
+   the client's bank steps for it.

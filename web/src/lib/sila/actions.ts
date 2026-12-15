@@ -37,10 +37,10 @@ import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { canManageFinances, canNameSupplier, opensFor, recordsClients, canTopUp, canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetParts, canSetDevice, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, LINK_COMMANDS } from "./policy";
+import { canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetParts, canSetDevice, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, LINK_COMMANDS } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
-import { BANK_PAPERS, bankAtWork, bankSpace, commercialSet, CUSTOMS, docsOn, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
+import { BANK_PAPERS, bankAtWork, bankSpace, clientOffSila, commercialSet, CUSTOMS, docsOn, importerSide, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
 import type { MailKind } from "./mail";
 import { financeable, throughBanks, DUTY_BASES, MAX_OTHER_SUPPLIERS, MODES, SHORTS } from "./types";
 import { DUTY_BASIS, RETURNED } from "./exemptions";
@@ -747,6 +747,9 @@ function notify(st: State, ws: Ws, org: string, saying: Said, sayingMore: Said, 
   // a company Sila removed hears nothing more; nor does an agency's desk while agencies are set aside (none opens: it
   // would only gather notices, and its people e-mails, from the files it was on before)
   if (st.orgs[org]?.removed || (st.orgs[org]?.kind === "agency" && !agenciesOn())) return;
+  // nor does a broker's client off Sila: it hears of its files from its broker, never from Sila, whichever command tells
+  // the importer (view.ts clientOffSila; the walk of a broker's client off Sila, 15 December)
+  if (clientOffSila(st, org)) return;
   // (a command's notice of an act told from its row: the row tells it (tellActs))
   // (kept aside while the command runs, and sent after it unless the table told that company of that act: tellActs)
   if (to?.act && held && fromRow(to.act)) { const id = to.shipment ?? hrefId(href);
@@ -889,7 +892,10 @@ function agenciesLeft(st: State, s: Shipment) {
 
 /** A document came in: it goes to the importer first, who releases it to the parties (docs/adr/0014). */
 function tellImporterOf(st: State, s: Shipment, a: Actor, title: Words, body: Words, mail?: Exclude<MailKind, "documents_asked">, act?: string) {
-  if (a.org !== s.importer) notify(st, "trade", s.importer, title, body, `/trade/shipment/?id=${s.id}`, mail || act ? { ...(mail ? { mail } : {}), ...(act ? { act } : {}) } : undefined);
+  // (whoever stands for the importer: its broker on a client's file it runs off Sila, the client hearing nothing from Sila;
+  // view.ts importerSide)
+  const to = importerSide(st, s);
+  if (a.org !== to) notify(st, to === s.importer ? "trade" : "broker", to, title, body, to === s.importer ? `/trade/shipment/?id=${s.id}` : `/broker/file/?id=${s.id}`, mail || act ? { ...(mail ? { mail } : {}), ...(act ? { act } : {}) } : undefined);
 }
 
 /**
@@ -931,7 +937,9 @@ const doneOnLink = (st: State, s: Shipment, org: string) => byLink(st, org) && !
 
 /** The declaration, its duty and customs' check before release concern only the importer and its broker. */
 function tellDeclarant(st: State, s: Shipment, except: string, title: Words, body: Words, mail?: Exclude<MailKind, "documents_asked">, act?: string) {
-  for (const p of new Set([s.importer, s.broker].filter((x): x is string => !!x && x !== except))) notify(st, wsOf(st, p), p, title, body, fileHref(wsOf(st, p), s.id), mail || act ? { ...(mail ? { mail } : {}), ...(act ? { act } : {}) } : undefined);
+  // (the importer's part goes to whoever stands for it: on a client's file its broker runs off Sila, the client hears nothing
+  // from Sila; view.ts importerSide)
+  for (const p of new Set([importerSide(st, s), s.broker].filter((x): x is string => !!x && x !== except))) notify(st, wsOf(st, p), p, title, body, fileHref(wsOf(st, p), s.id), mail || act ? { ...(mail ? { mail } : {}), ...(act ? { act } : {}) } : undefined);
 }
 
 /** An amount in roubles as a sentence carries it, in each language's money format. */
@@ -1087,6 +1095,8 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // (the owner, 15 December; before, 3 November, a broker opened none)
   need(opensFor(st, a, importer), "client_opens",
     "Open shipments for a client you represent: record its contract with you, or have it appoint you on Sila", "Открывайте поставки клиента, которого вы представляете: внесите договор с ним или попросите его назначить вас в Sila");
+  need(opensOn(st, importer, d), "client_off_sila_terms",
+    "A client off Sila is opened on open account, under a paper bill or a waybill: a bank's steps and an eBL need the client on Sila", "Поставка клиента, не работающего в Sila, открывается на условиях оплаты по открытому счёту и с бумажным коносаментом или накладной: шаги с банком и электронный коносамент требуют участия клиента в Sila");
   // registering is finished once the company's papers are on its account: the importer's, and a broker's opening it
   needPapers(st, importer);
   if (importer !== a.org) needPapers(st, a.org);
@@ -1209,7 +1219,8 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
     refs: { ...(d.invoice ? { invoice: d.invoice } : {}), ...(d.mode === "sea" ? { bl: d.transportRef } : d.mode === "air" ? { awb: d.transportRef } : d.mode === "rail" ? { smgs: d.transportRef } : { cmr: d.transportRef }) },
     checklist: [], docs: [], checks: [], declaration: { state: "not_ready" }, customs: { shared: false, questions: [], notes: [], views: [] },
     events: [], createdAt: now(), createdBy: a.org, ...(fee ? { fee } : {}),
-    ...(d.autoRelease && importer === a.org ? { autoRelease: { by: a.person, at: now() } } : {}),
+    // (set by whoever stands for the importer: itself, or its broker opening its client's file off Sila, view.ts importerSide)
+    ...(d.autoRelease && (importer === a.org || clientOffSila(st, importer)) ? { autoRelease: { by: a.person, at: now() } } : {}),
     ...(d.telex ? { originals: { how: "telex" as const } } : {}),
     // (opened once the goods had left: the deal and its payment are behind it)
     ...((d.etd && homeDay(d.etd) < homeDay(now())) || arrivalCome(d.eta, now()) ? { shippedAtOpening: true as const } : {}),
@@ -3687,7 +3698,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     stillOpen(s);
     need(canReclassify(st, s, a), "not_importer", "Only the importer or its broker changes the goods' codes, once the supplier's invoice lists the goods", "Коды товаров меняет только импортер или его таможенный представитель — после того как товары перечислены в инвойсе поставщика");
   } else needAmend(st, s, a);
-  need(!c.exporter || c.exporter === s.exporter || actsAsImporter(st, s, a), "client_names_supplier", "The client names its own supplier", "Клиент сам указывает своего поставщика");
+  need(!c.exporter || c.exporter === s.exporter || canChangeSupplier(st, s, a), "client_names_supplier", "The client names its own supplier", "Клиент сам указывает своего поставщика");
   // (one Sila removed from the platform is replaced whatever it sent)
   const gone = (org?: string) => !!org && !!st.orgs[org]?.removed;
   need(!c.exporter || c.exporter === s.exporter || untouched(s, s.exporter) || gone(s.exporter), "supplier_sent", "The supplier has sent documents on this file already: it stays", "Поставщик уже направил документы по этому досье: он остается");
@@ -4280,10 +4291,11 @@ function distribute(st: State, s: Shipment, waiting?: Set<string>) {
 /** What a file set to send automatically would send now, and in whose name. */
 function autoPlan(st: State, s: Shipment) {
   if (!s.autoRelease || !isLive(s)) return undefined;
-  const set = st.people[s.autoRelease.by];
-  const who = set && set.org === s.importer && !set.left ? s.autoRelease.by : Object.keys(st.people).find((k) => st.people[k].org === s.importer && !st.people[k].left);
+  // (in the name of whoever stands for the importer: its broker on its client's file it runs off Sila, view.ts importerSide)
+  const side = importerSide(st, s), set = st.people[s.autoRelease.by];
+  const who = set && set.org === side && !set.left ? s.autoRelease.by : Object.keys(st.people).find((k) => st.people[k].org === side && !st.people[k].left);
   if (!who) return undefined;
-  const a = { org: s.importer, person: who };
+  const a = { org: side, person: who };
   const targets = releaseTargets(st, a, s);
   const plan = (releasePlan(st, s)?.plan ?? [])
     .map((x) => ({ doc: x.doc, to: x.to.filter((o) => targets.includes(o) && needsDoc(st, s, o, x.doc)) }))
@@ -4450,7 +4462,7 @@ export function receiveBills(st: State, a: Actor, shipId: string) {
   addEvent(s, t, renderBi(sent?.courier ? msg("history.receiveBills.by", { imp: { org: a.org }, what: { text: what }, courier: { code: sent.courier }, ref: { code: refIn(sent.ref ?? "") } }) : msg("history.receiveBills.1", { imp: { org: a.org }, what: { text: what } }), { st }), nameOf(st, a));
   audit(st, a, "trade", renderBi(msg("audit.receiveBills.1", { id: { code: `${s.id}` } })));
   // whoever collects the delivery order with one hears it, and the agent that issues it
-  if (s.broker && st.orgs[s.broker]) notify(st, "broker", s.broker, msg("notice.receiveBills.1", { file: { code: s.id } }), billsInLine(st, s), fileHref("broker", s.id), { mail: "update", act: "originals.receive" });
+  if (s.broker && st.orgs[s.broker] && s.broker !== a.org) notify(st, "broker", s.broker, msg("notice.receiveBills.1", { file: { code: s.id } }), billsInLine(st, s), fileHref("broker", s.id), { mail: "update", act: "originals.receive" });
   if (s.agent && st.orgs[s.agent] && s.agent !== a.org && !s.guarantee) notify(st, wsOf(st, s.agent), s.agent, msg("notice.receiveBills.1", { file: { code: s.id } }),
     msg("notice.receiveBills.2", { order: { docType: "DO" }, who: { org: s.broker ?? a.org, role: true }, imp: { org: a.org } }), fileHref(wsOf(st, s.agent), s.id), { mail: "update", act: "originals.receive" });
 }
@@ -7774,7 +7786,8 @@ const noticeFile = (st: Pick<State, "shipments">, n: Pick<Notice, "shipment" | "
  */
 export function sendDigests(st: State, _a: Actor) {
   const at = now(), day = clock(), today = homeDay(at);
-  for (const p of Object.values(st.people)) {
+  // (each person in a fixed order, not as the people were loaded: the day's e-mails the same however the state was read)
+  for (const p of Object.values(st.people).sort((x, y) => x.id.localeCompare(y.id))) {
     if (p.left || !p.email || p.daily === false || !st.orgs[p.org] || byLink(st, p.org) || (st.orgs[p.org].kind === "agency" && !agenciesOn())) continue;
     const ws = wsOf(st, p.org);
     // (a company's files are its people's own in a trading company and a brokerage; customs and the agencies work as one desk)

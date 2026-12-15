@@ -599,6 +599,7 @@
   {
    "en": "{name} declined the order · {file}",
    "to": [
+    "agent",
     "forwarder",
     "importer"
    ],

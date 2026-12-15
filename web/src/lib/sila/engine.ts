@@ -31,7 +31,7 @@ import { arrivesOn, declarationOwed, ratesDay, validOn } from "./declared";
 import { sameCompany } from "./parties";
 import { chainCheck, partsCheck, vehicleCheck } from "./road";
 import { LIBRARY } from "./library";
-import { offChecklist } from "./rows";
+import { askingBank, offChecklist, refusingBank, sentBack } from "./rows";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
@@ -930,6 +930,15 @@ export const isAsk = (i: Pick<ChecklistItem, "addedBy" | "question">) => i.added
 /** A row customs or an agency asked for before the declaration (askDocuments): its question to the importer's side, answered to
  * it, never one of the documents the declaration is made from (ТК ЕАЭС ст. 108, 325). */
 export const askedByOrgan = (i: Pick<ChecklistItem, "addedBy" | "question">) => i.addedBy === "customs" && !!i.question;
+/**
+ * A checklist row the declaration is made from: not the letter of credit's or the bank's papers the importer's bank asked
+ * for (between them), an ask or an organ's question, the delivery order (what the declaration is filed against, after
+ * arrival, unless sent back: ТК ЕАЭС ст. 104), a bank's refusal of a document in the seller's presentation (the sale's
+ * matter, not customs'), or the appointment (signed in Sila). The broker's approval waits on these (procedure.ts
+ * approveBlockers), and so does its lead (workflow/acts.ts leadAct).
+ */
+export const declaredFromRow = (it: ChecklistItem) => !askingBank(it) && !isAsk(it) && !askedByOrgan(it) && (it.type !== "DO" || sentBack(it))
+  && !(refusingBank(it) && sentBack(it)) && it.type !== "MANDATE";
 /** Whether `org` takes part in this ask: it asked, it was asked, or one of them shared it with `org` (shareAsk). */
 export const inAsk = (i: Pick<ChecklistItem, "addedBy" | "question" | "asker" | "owner" | "sharedWith">, org: string) =>
   !isAsk(i) || i.asker === org || i.owner === org || !!i.sharedWith?.includes(org);

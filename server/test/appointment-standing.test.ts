@@ -7,7 +7,7 @@ import { isOpen } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { checklistRowWords } from "@core/checklist-words";
 import { docDetailsWords } from "@core/doc-words";
-import { currentDocs, inForce, releaseMarker, releasePlan, runsForClient, seesDoc, viewFor } from "@core/view";
+import { currentDocs, inForce, importerSide, releasePlan, runsForClient, seesDoc, viewFor } from "@core/view";
 import { planFor } from "@core/plan";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -225,7 +225,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     // client to send it on (manual broker run, 15 December: the declaration waited on the client off Sila)
     expect(runsForClient(st, file(id))).toBe(true);
     // (and the broker marks the release: the client is off Sila; manual run AU4 F14)
-    expect(releaseMarker(st, file(id))).toBe("tpartner");
+    expect(importerSide(st, file(id))).toBe("tpartner");
     const seller = Object.values(st.people).find((p) => p.org === "ningbo" && !p.left)!;
     const pro = file(id).checklist.find((i) => i.type === "PROFORMA" && i.owner === "ningbo")!;
     COMMANDS.submitDocument(st, { org: "ningbo", person: seller.id }, id, pro.key, { name: "pi.pdf", size: 1, sha256: "d".repeat(64) }, "member", undefined, { number: "PI-1", date: "2026-08-21" } as never);
@@ -235,7 +235,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     const own = COMMANDS.createShipment(st, imp, { ...FILE, broker: "tpartner" }) as string;
     expect(file(own)).toMatchObject({ importer: "gorizont", createdBy: "gorizont", awaitingBroker: "tpartner" });
     expect(runsForClient(st, file(own))).toBe(false);
-    expect(releaseMarker(st, file(own))).toBe("gorizont");
+    expect(importerSide(st, file(own))).toBe("gorizont");
   });
 });
 

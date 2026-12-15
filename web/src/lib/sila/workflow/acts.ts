@@ -6,9 +6,9 @@ import { carriageBooker, sellerCarries } from "../incoterms";
 import { BEFORE_PAYMENT, eucp, shortAsked, unpaidAdvice, unpaidCalls, unpaidInstruction } from "../bank";
 import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../stage";
 import { byDue, isApproval, type StepKey } from "../process";
-import { AGENT_ISSUES, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
+import { AGENT_ISSUES, declaredFromRow, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
 import { isRequested, requestOpen } from "../rows";
-import { releaseMarker, releasePlan, runsForClient } from "../view";
+import { importerSide, releasePlan, runsForClient } from "../view";
 import { atCustoms, bankJoined, bankSettlesOutside } from "../policy";
 import { CUSTOMS, isGov } from "../gov";
 import { choicesOf, holds, ORDERS } from "./flows";
@@ -42,7 +42,7 @@ export type Act = {
   by: Role;
   /** The company that does it where the file names it beyond the role (the originals go from whoever holds the bill's set:
    * the supplier, the company it handed its documents to, the carrier issuing an eBL's paper set). */
-  who?: (st: Pick<State, "docs" | "bankSets"> & Partial<Pick<State, "orgs" | "mandates">>, s: Shipment) => string | undefined;
+  who?: (st: Pick<State, "docs" | "bankSets">, s: Shipment) => string | undefined;
   /** Who else is told once it is done, beside its requester, whoever waited on it and the importer: the parties that
    * follow it (customs the declaration and the release, once the file is shared with it; the broker the order; every
    * party on the title an eBL's passing). */
@@ -424,8 +424,8 @@ export const ACTS: Act[] = [
     by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals"], fromRow: true, quietOpen: true },
   { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)
-    // (the broker running the file for its client off Sila marks it: view.ts releaseMarker)
-    by: "importer", who: (st, s) => releaseMarker({ orgs: st.orgs ?? {}, mandates: st.mandates ?? [] }, s), stage: "declaration", done: "goods:released", due: ["decl:approved"], fromRow: true, quietOpen: true, saysWhen: true },
+    // (the broker running the file for its client off Sila marks it, as it does all the importer's part: actsNow, stands)
+    by: "importer", stage: "declaration", done: "goods:released", due: ["decl:approved"], fromRow: true, quietOpen: true, saysWhen: true },
   { id: "declaration.file", tells: ["customs"], name: b("File the declaration in the customs system", "Подать декларацию в информационную систему таможни"), source: "ТК ЕАЭС ст. 104, 105 (the declaration filed electronically); TRADE-FLOWS S14",
     // (customs released the goods on it: the filing is past, whether or not its number was recorded; released before it,
     // the declaration is still owed, by the 10th of the next month: ТК ЕАЭС ст. 120 п. 16, QA WL-05)
@@ -578,7 +578,7 @@ export function before(s: Shipment, events: string[]): string[] {
 }
 
 /** Every act on the file as it stands now. */
-export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "docs" | "orgs">, s: Shipment, now: number): Acts {
+export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "docs" | "orgs"> & Partial<Pick<State, "mandates">>, s: Shipment, now: number): Acts {
   // (a company's view of the file: the acts the server worked out on the whole of it)
   const seen = actsSeenOf(s);
   if (seen) return fromSeen(s, seen);
@@ -608,12 +608,15 @@ export function actsNow(st: Pick<State, "requests" | "notices" | "bankSets" | "d
     const askedOf = row ? st.requests.find((r) => r.shipment === s.id && requestOpen(r) && r.keys.includes(row.key) && r.to !== row.owner
       && (r.from === row.owner || (row.owner === s.importer && r.from === s.broker)))?.to : undefined;
     const by = row ? askedOf ?? rowSender(s, row) : act.who?.(st, s) ?? orgIn(s, act.by), off = !!by && !!st.orgs[by] && !reachableOn(st, by, s);
+    // (the importer off Sila on a file its broker runs for it: the broker does what falls to the importer, view.ts
+    // importerSide; before any asker, which is never the importer's stand-in)
+    const stands = off && by === s.importer && importerSide({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) !== s.importer ? s.broker : undefined;
     const asker = act.asks ? orgIn(s, act.asks) : undefined;
     // (a document sent back is corrected whenever its sender can: what came before it in the order was passed when it was
     // first sent; owner-answers 9. Not a paper bill whose originals were out: its correction waits for the full set to
     // come back, its own due, rowDue)
     const back = (!!row && sentBack(row) && !on.includes("originals:back")) || !!docRow;
-    return { act, org: off && asker && !act.stays ? asker : by, row: row?.key, state: done ? "done" as const : on.length && !early && !back ? "waiting" as const : "open" as const, on, ...((off && asker) || act.outside ? { offline: true as const } : {}), ...(docRow && !done ? { fix: true as const } : {}) };
+    return { act, org: stands ?? (off && asker && !act.stays ? asker : by), row: row?.key, state: done ? "done" as const : on.length && !early && !back ? "waiting" as const : "open" as const, on, ...((off && asker && !stands) || act.outside ? { offline: true as const } : {}), ...(docRow && !done ? { fix: true as const } : {}) };
   }).filter((a) => a.state === "done" || !a.act.exit?.some((e) => has(ev, e)));
   return Object.assign(list, { events: ev });
 }
@@ -739,7 +742,12 @@ export function leadAct(st: Pick<State, "requests" | "notices" | "bankSets" | "d
     return a && b ? byDue(a, b) : 0; };
   // (a document sent back to it is a fix too: correcting it comes before what it sends anew; owner-answers 9)
   const fixes = (a: ActNow) => !!a.act.fix || (!!a.row && sentBack(s.checklist.find((i) => i.key === a.row)));
-  const open = mine.filter((a) => a.state === "open").sort((x, y) => Number(!fixes(x)) - Number(!fixes(y)) || Number(timed(x)) - Number(timed(y)) || Number(!!x.offline) - Number(!!y.offline) || due(x).localeCompare(due(y)) || rowOrder(x, y))[0];
+  // (a document it still has to send that the declaration is made from comes before the declaration it signs: the
+  // freight invoice the broker sends for its client off Sila before the declaration it holds, procedure.ts approveBlockers;
+  // never one the release needs or the filing gives, nor the delivery order: engine.ts declaredFromRow; broker-alone walks, docs/build/CONSOLIDATION.md)
+  const madeFrom = (m: ActNow) => { const it = s.checklist.find((i) => i.key === m.row); return !!it && declaredFromRow(it) && gateOf(it) !== "release" && !fromFiling(it); };
+  const after = (x: ActNow) => !x.row && x.act.stage === "declaration" && mine.some((m) => m.state === "open" && madeFrom(m) && byStage(s)(m, x) < 0);
+  const open = mine.filter((a) => a.state === "open").sort((x, y) => Number(!fixes(x)) - Number(!fixes(y)) || Number(after(x)) - Number(after(y)) || Number(timed(x)) - Number(timed(y)) || Number(!!x.offline) - Number(!!y.offline) || due(x).localeCompare(due(y)) || rowOrder(x, y))[0];
   // (what it asked for: by its role, or an exception it asked for itself, which it waits on first)
   const own = (a: ActNow) => !!a.act.askedBy && a.act.askedBy(st, s) === org;
   const asks = (a: ActNow) => !!a.act.asks && orgIn(s, a.act.asks) === org && (!a.act.asksWhile || a.act.asksWhile(st, s));

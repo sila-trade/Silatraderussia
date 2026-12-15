@@ -93,6 +93,9 @@ export const agenciesAct = () => !!env.agenciesAct;
 export const agenciesOn = () => !!env.agencies;
 export const afterFilingOn = () => env.afterFiling !== false;
 export const helpOn = () => !!env.help;
+/** Every deployment switch the rules read, as it stands: what a recorded command ran under (server/test/record-setup.ts),
+ * so a replay runs under the same, never a list kept by hand beside this one. */
+export const switches = () => ({ sandbox: inSandbox(), ebl: eblOn(), agenciesAct: agenciesAct(), agencies: agenciesOn(), afterFiling: afterFilingOn(), help: helpOn() });
 export function resetEnv() { env = DEFAULTS; }
 /** Run with some settings changed, then put them back (the demo's scenario is built with the demo's own). */
 export function withEnv<T>(e: Partial<Env>, fn: () => T): T {

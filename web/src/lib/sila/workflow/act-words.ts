@@ -14,7 +14,7 @@ import { byDue } from "../process";
 import type { Bi } from "../../i18n";
 import { eblToAmend } from "./trace";
 import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, TIMES, type ActNow, type Acts } from "./acts";
-import { hadEarlier, releaseMarker, releasePlan, seesDoc, usersOf } from "../view";
+import { hadEarlier, importerSide, releasePlan, seesDoc, usersOf } from "../view";
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy, checkSentBack } from "../rows";
 import { customsQuestions, declarationOf, declStage, draftDropped } from "../declared";
 import { dutyOnFiling } from "../filing";
@@ -206,8 +206,8 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // results; agency-paths)
   // (and where the declaration stands first: approved, the broker files it in the customs system; CI release run 399, road)
   "release.record": (st, s, now) => { const d = agencyDecides(st as never, s), decl = declarationOf(s), at = decl.filedAt ?? decl.approvedAt;
-    // (read by whoever marks the release: the broker itself where it runs the file for its client, view.ts releaseMarker)
-    const self = releaseMarker({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s) === s.broker;
+    // (read by whoever marks the release: the broker itself where it runs the file for its client, view.ts importerSide)
+    const self = importerSide({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s) === s.broker;
     const said = [...(s.broker && at ? [msg("plan.release.declared", { self: { key: self ? "yes" : "no" }, filed: { key: decl.filedAt ? "yes" : "no" }, broker: { org: s.broker }, at: { date: at }, no: { code: decl.tempNo ?? "none" } })] : []),
       ...(d.en.trim() ? [msg("notice.applyRules.2", { note: { text: { en: d.en.trim().replace(/[.\s]+$/, ""), ru: ruOf(d).trim().replace(/[.\s]+$/, "") } } })] : []),
       // (and, the declaration filed before the delivery order as Russia's order has it (ТК ЕАЭС ст. 114), the importer's
@@ -233,7 +233,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // (the broker files the approved declaration: who approved it and when, and that the importer marks the goods released)
   "declaration.file": (st, s) => { const d = declarationOf(s), who = d.approvedBy ? (st as Partial<Pick<State, "people">>).people?.[d.approvedBy]?.name : undefined;
     return msg("lead.planOf.488", { by: { text: who ?? st.orgs?.[s.broker ?? ""]?.short ?? { en: "", ru: "" } }, on: { date: d.approvedAt }, name: { org: s.importer },
-      self: { key: releaseMarker({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s) === s.broker ? "yes" : "no" } }); },
+      self: { key: importerSide({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s) === s.broker ? "yes" : "no" } }); },
   // (the originals on paper, by courier or with the truck: what they are, and who acts on one of them; manual run 9, M134)
   "originals.send": (st, s) => { const o = originalsOwed(st, s); if (!o) return undefined;
     const what = originalsWhat(s, o), one = !o.bills && o.certs.length === 1;
@@ -569,7 +569,8 @@ function fileWords(st: St, s: Shipment, org: string): LeadWords | undefined {
 function fileCondition(st: St, s: Shipment, org: string): LeadWords | undefined {
   // (a company removed from Sila does nothing more on its files)
   if (st.orgs[org]?.removed) return { tone: "done", title: msg("notice.removeOrg.1") };
-  const importer = org === s.importer, line = (x: Bi) => msg("notice.applyRules.2", { note: { text: { en: x.en.replace(/[.\s]+$/, ""), ru: ruOf(x).replace(/[.\s]+$/, "") } } });
+  // (who settles it for the importer: the importer, or its broker running its file off Sila, view.ts importerSide)
+  const importer = org === importerSide(st, s), line = (x: Bi) => msg("notice.applyRules.2", { note: { text: { en: x.en.replace(/[.\s]+$/, ""), ru: ruOf(x).replace(/[.\s]+$/, "") } } });
   const own = (importer || org === s.broker) && !isDeclared(s) ? s.checks.find((c) => c.key === CHECK.hs && c.state === "fail" && !c.docs.length) : undefined;
   // (what customs or an agency asks of the importer or its broker leads, whatever else the file waits on: its deadline
   // runs, and the declaration or the agency's decision waits on it. A document asked of the party is its own row, its
@@ -1601,6 +1602,8 @@ function sentForm(s: Shipment, st: St, to: string, by: string, row: ChecklistIte
   if (!doc) return null;
   const what = row.type === "OTHER" ? row.label : docOn(s, row.type), file = { code: s.id }, ask = isAsk(row);
   if (to === s.importer) {
+    // (a client off Sila hears nothing from Sila; its broker, which stands for it, sent the document itself: view.ts importerSide)
+    if (st.orgs && importerSide({ orgs: st.orgs, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s) !== s.importer) return null;
     // (another company's ask: the importer hears it only where it asked or sent it itself, engine.ts isAsk)
     if (ask && row.asker !== s.importer && row.owner !== s.importer) return null;
     const name = { text: { ...shortOf(st, by), org: by } }, was = doc.version > 1 && st.docs ? previousVersion({ docs: st.docs }, doc) : undefined;

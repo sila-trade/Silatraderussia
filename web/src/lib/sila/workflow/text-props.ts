@@ -50,7 +50,10 @@ function splitLine(l: string, quoted = true): string[] {
 }
 /** The words a sentence quotes, each quotation as one (three words at least: a value read as "W.L.L." is no one's words). */
 function quotesOf(x: string, names: string[], things: string[]): string[][] {
-  return quoteSpans(x).map(([a, b]) => wordsOf(x.slice(a + 1, b), names, things)).filter((w) => w.length >= 3);
+  // (the guillemets inside a company's own name, ООО «Балтика Фудс Трейдинг», quote no one: its name is said, not its
+  // words; the walk of a broker's client off Sila, 15 December)
+  const inName = (a: number, b: number) => names.some((n) => { if (n.length <= 3) return false; for (let i = x.indexOf(n); i >= 0; i = x.indexOf(n, i + 1)) if (i <= a && b < i + n.length) return true; return false; });
+  return quoteSpans(x).filter(([a, b]) => !inName(a, b)).map(([a, b]) => wordsOf(x.slice(a + 1, b), names, things)).filter((w) => w.length >= 3);
 }
 /** Two quotations of the same words (or nearly: a stop or a name's spelling apart). */
 const sameQuote = (x: string[], y: string[]) => { const inY = new Set(y); return x.filter((w) => inY.has(w)).length / Math.max(x.length, y.length) >= 0.9; };

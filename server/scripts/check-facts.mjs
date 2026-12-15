@@ -149,6 +149,12 @@ const DOC_NAMES = /\b(docOn|docAs|docNamed|orderedAs|itemsNamed)\(|\.label\.en\)
 const docCase = (l) => [...l.matchAll(LIST_CALL)].filter((m) => (m[1] === "Bi" || /(^|,)\s*"en"\s*(,|$)/.test(m[2])) && DOC_NAMES.test(m[2]) && !/things: true|lower(First)?\(|toLowerCase\(/.test(m[2])).length;
 
 const rules = {
+  // who stands for the importer worked out by hand: the importer named where its broker running a client's file off Sila
+  // acts for it (view.ts importerSide, ТК ЕАЭС ст. 405), in a rule of who acts or a notice it is sent; a new one reads
+  // importerSide, or says by its rule why the step stays the client's own (its bank, its money, its broker's choice:
+  // docs/build/CONSOLIDATION.md, RC-C)
+  "importer-hand": (src, f) => f !== ACTIONS && f !== "web/src/lib/sila/policy.ts" ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l))
+    .map((l) => [...l.matchAll(/\ba\.org [!=]== s\.importer\b|\bnotify\(st, [^,\n]+, s\.importer\b/g)].length).reduce((a, b) => a + b, 0),
   "doc-lists": (src, f) => f === CATALOG || f === TYPES ? 0 : src.split("\n").filter((l) => !/^\s*(\/\/|\*|\/\*)/.test(l) && new Set([...l.matchAll(TRANSPORT)].map((m) => m[1])).size >= 2).length,
   "check-picks": (src, f) => f === ENGINE ? 0 : [...src.matchAll(/\.key [!=]== "([a-z][a-z0-9-]*)"/g)].filter((m) => CHECK_KEYS.has(m[1])).length
     + [...src.matchAll(/\[("[a-z][a-z0-9-]*"(?:, "[a-z][a-z0-9-]*")+)\]/g)].filter((m) => m[1].split(", ").every((k) => CHECK_KEYS.has(k.slice(1, -1)))).length,

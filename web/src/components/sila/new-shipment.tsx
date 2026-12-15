@@ -31,7 +31,7 @@ import { supplierClearsWords } from "@/lib/sila/file-words";
 import { WIZARD_UI } from "@/lib/sila/wizard-ui";
 import { FINANCE_UI } from "@/lib/sila/finance-ui";
 import { msg, renderBi } from "@/lib/sila/msg";
-import { canTopUp, opensFor } from "@/lib/sila/policy";
+import { canTopUp, opensFor, opensOn } from "@/lib/sila/policy";
 import Link from "next/link";
 import { UI, APPOINTMENT } from "@/lib/sila/ui-words";
 import { NewCompanyFields } from "./new-company";
@@ -378,7 +378,7 @@ function Wizard({ client }: { client: string }) {
                   <h2 className="text-[17px] font-semibold">{say(wizardWords.howPay(supplierBi, byBroker))}</h2>
                   <p className="mt-1 text-[13px] text-muted">{say(byBroker ? WIZARD_UI.itDecidesForTheClient : WIZARD_UI.itDecidesWhenTheSupplier)}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                    {PAYMENTS.filter((p) => !others.length || SEVERAL.includes(p.k)).map((p) => (
+                    {PAYMENTS.filter((p) => (!others.length || SEVERAL.includes(p.k)) && opensOn(st, importer, { payment: p.k })).map((p) => (
                       <button key={p.k} onClick={() => set({ payment: p.k })} aria-pressed={f.payment === p.k} className={choice(f.payment === p.k)}>
                         <span className="block font-medium text-fg">{L(p.name)}</span><span className="mt-0.5 block text-[12px] text-muted">{payHint(p.k)}</span>
                       </button>
@@ -439,7 +439,7 @@ function Wizard({ client }: { client: string }) {
                     ? say(WIZARD_UI.asAgreedWithTheSupplier)
                     : say(wizardWords.asAgreed(supplierBi))}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                    {billChoices().map((k) => (
+                    {billChoices().filter((k) => opensOn(st, importer, { billKind: k.k })).map((k) => (
                       <button key={k.k} onClick={() => set({ bill: k.k })} aria-pressed={f.bill === k.k} className={choice(f.bill === k.k)}>
                         <span className="block font-medium text-fg">{L(k.name)}</span><span className="mt-0.5 block text-[12px] text-muted">{L(billHint(k.k, f.payment || undefined))}</span>
                       </button>

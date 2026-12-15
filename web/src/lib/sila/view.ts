@@ -42,9 +42,15 @@ export const appointedOn = (st: Pick<State, "mandates">, s: Shipment, org: strin
  */
 export const runsForClient = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">) =>
   !!s.broker && !st.orgs[s.importer]?.member && !!mandateInForce(st, s.importer, s.broker)?.outside;
-/** Who marks the goods released by customs: the importer, or the broker running the file for its client off Sila
- * (manual run AU4 F14: no one could). */
-export const releaseMarker = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">) => (runsForClient(st, s) ? s.broker! : s.importer);
+/** A brokerage's client recorded from its contract, not on Sila: Sila tells it nothing (its broker does), and it acts in
+ * Sila only through its broker (actions.ts recordClient, notify). */
+export const clientOffSila = (st: Pick<State, "mandates" | "orgs">, org: string) =>
+  !st.orgs[org]?.member && st.mandates.some((m) => m.importer === org && m.state === "active" && !!m.outside);
+/** Who stands for the importer on the file: the importer, or the broker running the file for its client off Sila, which
+ * does on it what the importer would (sends its documents, answers what it is asked, marks the release). Every rule of
+ * who acts for the importer reads this, never the importer itself (manual run AU4, 15 December: each rule that said
+ * "the importer" refused the broker in turn). */
+export const importerSide = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">) => (runsForClient(st, s) ? s.broker! : s.importer);
 
 /**
  * Released to `org` by the importer (or by the broker, to customs and the agencies). A release into a bank's exchange

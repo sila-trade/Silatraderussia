@@ -21,9 +21,9 @@
   }
  },
  "composed": {
-  "total": 467,
+  "total": 463,
   "files": {
-   "web/src/lib/sila/actions.ts": 59,
+   "web/src/lib/sila/actions.ts": 58,
    "web/src/lib/sila/bank-words.ts": 23,
    "web/src/lib/sila/engine.ts": 23,
    "web/src/lib/sila/file-words.ts": 19,
@@ -37,7 +37,6 @@
    "web/src/lib/sila/watch-words.ts": 10,
    "web/src/lib/sila/acts-words.ts": 9,
    "web/src/lib/sila/checklist-words.ts": 9,
-   "web/src/lib/sila/goods-words.ts": 9,
    "web/src/lib/sila/sheet-words.ts": 9,
    "web/src/lib/sila/bank.ts": 8,
    "web/src/lib/sila/diligence.ts": 8,
@@ -47,6 +46,7 @@
    "web/src/lib/sila/brief-words.ts": 7,
    "web/src/lib/sila/broker-words.ts": 7,
    "web/src/lib/sila/customs-words.ts": 7,
+   "web/src/lib/sila/goods-words.ts": 7,
    "web/src/lib/sila/guide-words.ts": 7,
    "web/src/lib/sila/policy.ts": 7,
    "web/src/lib/sila/screening-words.ts": 7,
@@ -94,7 +94,6 @@
    "web/src/lib/sila/facts-card.ts": 1,
    "web/src/lib/sila/kyb.ts": 1,
    "web/src/lib/sila/originals.ts": 1,
-   "web/src/lib/sila/own-cards.ts": 1,
    "web/src/lib/sila/package-page.ts": 1,
    "web/src/lib/sila/page.ts": 1,
    "web/src/lib/sila/papers-page.ts": 1,

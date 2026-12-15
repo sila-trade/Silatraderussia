@@ -38,6 +38,9 @@ lives.
   the whole core lane, `--db` when server or database code changed). Never run every suite, never chase a failure in a
   suite the change doesn't reach (name it and move on), and don't rerun what already passed on the same code. The full
   set (every walk, the live suites, the contracts) runs in CI's release run (`.github/workflows/ci.yml`, Run workflow).
+- **Every way of opening or running a file is walked before it is a screen**: a new choice is a walk dimension or turn
+  in `server/test/journeys.test.ts` (the guard "every choice at the opening is walked" fails a new opening field
+  otherwise), so who acts, who is told and what the server lets in are checked on it (`docs/build/CONSOLIDATION.md`).
 - **Every deploy updates `docs/NEXT-STEPS.md` §1 "What runs where"**: the commit, the day, what changed in where it
   runs; `/api/health` names the commit a server runs.
 - Every action in `web/src/lib/sila/actions.ts` checks who may take it in `web/src/lib/sila/policy.ts`, and its

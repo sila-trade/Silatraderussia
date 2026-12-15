@@ -9,7 +9,8 @@ import { COMMANDS, type CommandName, noteWork } from "@core/actions";
 import { inReleaseOrder } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import type { Actor } from "@core/policy";
-import type { State, Ws } from "@core/types";
+import type { State } from "@core/types";
+import { wsOfKind } from "../src/http/caller";
 import { execute, parseArgs, systemCaller, type Caller } from "../src/core/execute";
 import { FX_CBR, setRates } from "@core/tariff";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
@@ -74,7 +75,6 @@ async function wipe() {
   await pool.query("alter sequence file_seq restart with 1001");
 }
 
-const DESK: Record<string, Ws> = { broker: "broker", customs: "customs", agency: "agency", operator: "admin" };
 /** Who calls it, as the screens do: the server for its own jobs; a company with an account at its desk, one without on
  * its link to the file (its request's link) */
 function callerOf(st: State, name: string, a: Actor | null, args: unknown[]): Caller {
@@ -84,7 +84,7 @@ function callerOf(st: State, name: string, a: Actor | null, args: unknown[]): Ca
   if (spec.system) return { kind: "system", actor: a };
   const org = st.orgs[a.org];
   const file = typeof args[0] === "string" && st.shipments.some((s) => s.id === args[0]) ? (args[0] as string) : undefined;
-  const seat: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: DESK[org?.kind ?? ""] ?? "trade", actor: a };
+  const seat: Caller = { kind: "seat", userId: "00000000-0000-0000-0000-000000000000", sessionId: "test", ws: org ? wsOfKind(org.kind) : "trade", actor: a };
   const link: Caller = { kind: "link", requestId: `REQ-${a.org}`, shipment: file ?? "", actor: a };
   const first = org?.member || !spec.link || !file ? seat : link;
   try { parseArgs(name, args, first); return first; } catch { return first === seat && spec.link && file ? link : seat; }
