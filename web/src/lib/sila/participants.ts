@@ -6,6 +6,7 @@ import { actsNow, orgIn, type Role } from "./workflow/acts";
 import type { Bi } from "../i18n";
 import { msg, renderBi } from "./msg";
 import { clock } from "./env";
+import { isReleased } from "./engine";
 
 // The file's participants (the owner's point 2, 22 November: "система … выдает запросы на назначения перевозчика, брокера и
 // других необходимых в зависимости от конфигурации заказа лиц"): every party the file's own acts need, read from the act
@@ -51,6 +52,8 @@ export function participantsOf(st: Pick<State, "requests" | "notices" | "bankSet
     if (p === "supplier") { for (const o of [s.exporter, ...(s.suppliers ?? [])].filter((x, i, xs) => !!x && xs.indexOf(x) === i)) out.push({ part: p, org: o }); continue; }
     // (the line standing in for its agent until the bill names one: the agent is still to be named)
     const o = p === "agent" && agentToName(s) ? undefined : orgOf(s, p);
+    // (released goods: nothing on the file is named any more, so a part never named is no one to show)
+    if (!o && isReleased(s)) continue;
     // (a company already on the file in another part, a forwarder that is its own agent at the port: one row, its first)
     if (o && out.some((x) => x.org === o)) continue;
     out.push(o ? { part: p, org: o } : { part: p, namedBy: namer[p] });

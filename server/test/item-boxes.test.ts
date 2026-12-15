@@ -35,7 +35,7 @@ describe("the items' boxes 36, 37, 45, 46 and 47", () => {
     expect(a1).toContain(" 40 Выпуск для внутреннего потребления");
     expect(a1).toContain(" 00 Отсутствие предшествующей таможенной процедуры");
     expect(a15).toContain("указываются буквы «О»");
-    expect(items.map((x) => [x.box37, x.box36])).toEqual([["4000", "ОООО-ОО"], ["4000", "ОООО-ОО"]]);
+    expect(items.map((x) => [x.box37, x.box36])).toEqual([["4000000", "ОООО-ОО"], ["4000000", "ОООО-ОО"]]);
     // (box 47 as the rows of its kinds: the duty 2010 and the VAT 5010, each with its base and rate; the fee on the first)
     expect(items[0].box47.map((r) => r.kind)).toEqual(["1010", "2010", "5010"]);
     expect(items[1].box47.map((r) => r.kind)).toEqual(["2010", "5010"]);

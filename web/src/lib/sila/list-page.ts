@@ -35,7 +35,7 @@ export function fileList(st: State, rows: Shipment[], me?: Me, now = clock()) {
   const kept = rows.filter(archived).length;
   const stages = [...STAGES, ...(rows.some((s) => stage(s) === "held") ? ["held" as const] : [])];
   const tabs: { value: ListTab; label: Bi; count: number }[] = [
-    { value: "all", label: b("Open", "Открыть"), count: rows.length - kept },
+    { value: "all", label: b("Open", "Открытые"), count: rows.length - kept },
     ...(rows.some((s) => !away(s)) ? stages.map((k) => ({ value: k as ListTab, label: STAGE[k].label, count: rows.filter((s) => !away(s) && stage(s) === k).length })) : []),
     ...(kept ? [{ value: "archive" as const, label: b("Archive", "Архив"), count: kept }] : []),
   ];
@@ -135,11 +135,11 @@ export function customsQuestions(st: State, files: Shipment[]) {
     data: { all, first: (waiting.length || !all.length ? "open" : "answered") as "open" | "answered" },
     title: b("Questions", "Вопросы"),
     tabs: [
-      { value: "open" as const, label: b("Waiting on the importer's side", "Ожидается на стороне импортера"), count: waiting.length, warn: waiting.length > 0 },
+      { value: "open" as const, label: b("Awaiting an answer", "Ждут ответа"), count: waiting.length, warn: waiting.length > 0 },
       { value: "answered" as const, label: b("Answered", "Отвечено"), count: all.length - waiting.length, warn: false },
     ],
     rows: (tab: "open" | "answered") => all.filter(({ q }) => (questionOpen(q)) === (tab === "open")).map((x) => questionRow(st, x, "", true)),
-    empty: (tab: "open" | "answered") => tab === "open" ? b("Nothing waiting on a broker", "Ничего не ожидает таможенного представителя") : b("No answers yet", "Ответов пока нет"),
+    empty: (tab: "open" | "answered") => tab === "open" ? b("No question awaits an answer", "Нет вопросов, ожидающих ответа") : b("No answers yet", "Ответов пока нет"),
     hint: b("Ask from a file's Questions tab.", "Задайте вопрос на вкладке «Вопросы» досье."),
   };
 }

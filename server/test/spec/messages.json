@@ -1226,7 +1226,8 @@
    "en": "{name} needs your delivery order",
    "to": [
     "agent",
-    "broker"
+    "broker",
+    "forwarder"
    ],
    "mail": [],
    "ru": "{name} запрашивает у вас документ «деливери-ордер»"
@@ -1235,7 +1236,8 @@
    "en": "{name} needs your delivery order · {file}",
    "to": [
     "agent",
-    "broker"
+    "broker",
+    "forwarder"
    ],
    "mail": [
     "documents_asked"

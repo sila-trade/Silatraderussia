@@ -225,7 +225,7 @@ for the file's particulars.
 | Your question was answered | На ваш вопрос ответили | notice only |
 | Your question was answered · {file} | На ваш вопрос ответили · {file} | answered |
 
-## To the forwarder (72)
+## To the forwarder (74)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -254,6 +254,8 @@ for the file's particulars.
 | {name} needs your bill of lading | {name} запрашивает у вас документ «коносамент» | notice only |
 | {name} needs your bill of lading · {file} | {name} запрашивает у вас документ «коносамент» · {file} | documents_asked |
 | {name} needs your charter party bill of lading · {file} | {name} запрашивает у вас документ «чартерный коносамент» · {file} | documents_asked |
+| {name} needs your delivery order | {name} запрашивает у вас документ «деливери-ордер» | notice only |
+| {name} needs your delivery order · {file} | {name} запрашивает у вас документ «деливери-ордер» · {file} | documents_asked |
 | {name} needs your freight invoice | {name} запрашивает у вас документ «счет за фрахт» | notice only |
 | {name} needs your freight invoice · {file} | {name} запрашивает у вас документ «счет за фрахт» · {file} | documents_asked |
 | {name} needs your multimodal bill of lading · {file} | {name} запрашивает у вас документ «мультимодальный коносамент» · {file} | documents_asked |

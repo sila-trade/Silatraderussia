@@ -84,8 +84,9 @@ export function itemBoxes(st: State, s: Shipment): ItemBoxes[] {
       no: k + 1, hs: it.hs,
       ...(sure ? { box36: benefit(it) } : {}),
       // (goods returned or repaired come under a procedure of their own: Sila's sheet states «ИМ 40» for the file, and no
-      // previous procedure is held)
-      ...(s.dutyExempt ? {} : { box37: "4000" }),
+      // previous procedure is held). Box 37 is seven digits: the procedure declared, the previous one, then the feature of
+      // the declaring, «4000000» with neither (Решение КТС № 257, графа 37)
+      ...(s.dutyExempt ? {} : { box37: "4000000" }),
       ...(values?.[k] ? { box45: values[k].box25.rub, box46: values[k].box25.usd } : {}),
       box47: named(rows),
     };
