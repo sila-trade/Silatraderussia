@@ -33,13 +33,14 @@ import type { Me } from "@/lib/sila/me";
 import type { Shipment } from "@/lib/sila/types";
 import { useFileById } from "@/lib/live/state";
 import { TermHelp } from "@/components/sila/explain";
-import { Cites } from "@/components/sila/law";
-import { PACK_UI } from "@/lib/sila/customs-ui";
+import { PACK_UI, TESTS_UI } from "@/lib/sila/customs-ui";
+import { TestsCard } from "@/components/sila/tests-card";
+import type { TestsList } from "@/lib/sila/conformity";
 import { questionOpen } from "@/lib/sila/rows";
 import { isCancelled } from "@/lib/sila/stage";
 
-type Tab = "review" | "documents" | "goods" | "checks" | "questions" | "history";
-const TABS: Tab[] = ["review", "documents", "goods", "checks", "questions", "history"];
+type Tab = "review" | "documents" | "goods" | "checks" | "tests" | "questions" | "history";
+const TABS: Tab[] = ["review", "documents", "goods", "checks", "tests", "questions", "history"];
 // (where a card sits: the column beside the tab's main one)
 const SIDE = new Set(["the key facts", "other documents", "the access log"]);
 
@@ -70,17 +71,20 @@ function Inner() {
   const open = s.checklist.filter(isOpen).length;
   const fails = govChecks(s).filter((c) => c.state === "fail").length;
   const openQs = customsQuestions(s).filter((q) => questionOpen(q) && !q.org).length;
+  // the file as customs reads it, tab by tab, from the rules core (customs-page.ts customsFilePage)
+  const page = customsFilePage(me.st, s, me.actor);
+  const shown = (t: Tab) => page[t].filter((b) => b.shown);
+  const tested = shown("tests").length > 0;
   const tabs: { value: Tab; label: React.ReactNode; count?: number; tone?: "warn" | "bad" | "mark" }[] = [
     { value: "review", label: say(PACK_UI.review) },
     { value: "documents", label: say(PACK_UI.documents), count: open || undefined },
     { value: "goods", label: say(PACK_UI.goodsAndValue) },
     { value: "checks", label: say(PACK_UI.checks), count: fails || undefined, tone: fails ? "bad" : undefined },
+    // (the tests the bodies at the border still make, where there are any: customs-page.ts)
+    ...(tested ? [{ value: "tests" as const, label: say(TESTS_UI.tab) }] : []),
     { value: "questions", label: say(PACK_UI.questions), count: openQs || undefined, tone: openQs ? "mark" : undefined },
     { value: "history", label: say(PACK_UI.history) },
   ];
-  // the file as customs reads it, tab by tab, from the rules core (customs-page.ts customsFilePage)
-  const page = customsFilePage(me.st, s, me.actor);
-  const shown = (t: Tab) => page[t].filter((b) => b.shown);
   const draw = (b: PageBlock): React.ReactNode => {
     switch (b.id) {
       case "where it stands": return <StandsCard s={s} me={me} block={b} />;
@@ -94,6 +98,7 @@ function Inner() {
       case "the origin": return <OriginCard s={s} st={me.st} card={b.card} />;
       case "the export": return <ExportCard s={s} st={me.st} me={me} card={b.card} />;
       case "the checks": return <Checks s={s} st={me.st} me={me} onView={setView} card={b.card} />;
+      case "the tests": return <TestsCard card={b.card as TestsList} />;
       case "the questions": return <Questions s={s} me={me} card={b.card as QuestionsCard} />;
       case "the timeline": return (
         <Card>
@@ -128,6 +133,7 @@ function Inner() {
         )}
         {tab === "goods" && <div className="max-w-[760px] space-y-4">{shown("goods").map(drawn)}</div>}
         {tab === "checks" && shown("checks").map(drawn)}
+        {tab === "tests" && <div className="max-w-[760px]">{shown("tests").map(drawn)}</div>}
         {tab === "questions" && <div className="max-w-[760px]">{shown("questions").map(drawn)}</div>}
         {tab === "history" && (
           <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
@@ -179,8 +185,8 @@ function StandsCard({ s, me, block }: { s: Shipment; me: Me; block?: PageBlock }
 function PackFacts({ s, me, card }: { s: Shipment; me: Me; card?: unknown }) {
   const say = useSay();
   const now = useNow();
-  // how complete the file is, the notice the post had, the terms, the tests still owed (customs-card.ts)
-  const f = (card as ReturnType<typeof packFactsCard> | undefined) ?? packFactsCard(me.st, s, now), owed = f.tests;
+  // how complete the file is, the notice the post had, the terms (customs-card.ts)
+  const f = (card as ReturnType<typeof packFactsCard> | undefined) ?? packFactsCard(me.st, s, now);
   const rows: [string, React.ReactNode][] = [
     [say(f.arrival.label), say(f.arrival.value)],
     [say(PACK_UI.documentsIn), say(f.docsIn)],
@@ -193,20 +199,6 @@ function PackFacts({ s, me, card }: { s: Shipment; me: Me; card?: unknown }) {
       <dl className="divide-y divide-line text-[12.5px]">
         {rows.map(([k, v]) => <div key={k} className="flex justify-between gap-4 px-5 py-2.5"><dt className="shrink-0 text-muted">{k}</dt><dd className="min-w-0 text-end">{v}</dd></div>)}
       </dl>
-      {owed.length > 0 && (
-        <div className="border-t border-line px-5 py-2.5 text-[12.5px]">
-          <div className="text-muted">{say(PACK_UI.furtherTests)}</div>
-          <ul className="mt-1 space-y-2">{owed.map((x) => (
-            <li key={`${x.line.en}|${x.goods.en}`}>
-              <div>{say(x.line)} <span className="text-muted">· {say(x.goods)}</span></div>
-              {x.tests.length > 0 && <><div className="mt-1 text-muted">{say(PACK_UI.testedFor)}</div>
-                <ul className="list-disc space-y-0.5 ps-5 text-muted">{x.tests.map((t) => <li key={t.what.en}>{say(t.what)}{t.cite?.length ? <> <Cites cs={t.cite} /></> : null}</li>)}</ul></>}
-              {x.inspect.length > 0 && <><div className="mt-1 text-muted">{say(PACK_UI.checkedOnArrival)}</div>
-                <ul className="list-disc space-y-0.5 ps-5 text-muted">{x.inspect.map((t) => <li key={t.en}>{say(t)}</li>)}</ul></>}
-            </li>
-          ))}</ul>
-        </div>
-      )}
       <div className="border-t border-line px-5 py-4"><Parties s={s} st={me.st} /></div>
     </Card>
   );

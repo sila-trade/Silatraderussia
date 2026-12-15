@@ -7,7 +7,6 @@ import { DOC, docRef } from "./catalog";
 import { docOf, factsOf } from "./engine";
 import { GROUPS, type Group, requirementsAt, type TariffLine, type TestItem } from "./regulation";
 import { lineOf, tariffLines } from "./tariff";
-import { agenciesOn } from "./env";
 import type { DocType, Line, Org, Shipment, State } from "./types";
 
 import { ruOf } from "../i18n";
@@ -174,15 +173,17 @@ export function standingOf(st: State, s: Shipment, o: Org): Conformity {
  * sampled, and the decision, stay the body's, in its own system.
  */
 export type Owed = { line: Bi; goods: Bi; tests: TestItem[]; inspect: Bi[] };
+/** The file's Tests tab: every control still owed on it (testsRequired). */
+export type TestsList = Owed[];
 
 /**
- * While the agencies have no desks on Sila, the control a body that checks the goods at the border still makes on these
- * goods that no document on the file answers, for customs (the owner, 2 November; the tests and examinations named, the
- * owner, 15 December): Россельхознадзор's inspection of food on arrival, with samples by risk; another body's tests
- * before release where the documents its law asks aren't on the file. A test a document on the file covers isn't one.
+ * The control a body that checks the goods at the border still makes on these goods that no document on the file answers
+ * (the owner, 2 November), with the tests and inspections it makes named: the file's Tests tab, for the importer, its
+ * broker and customs, as a note, and for the agencies once they have desks (the owner, 15 December).
+ * Россельхознадзор's inspection of food on arrival, with samples by risk; another body's tests before release where the
+ * documents its law asks aren't on the file. A test a document on the file covers isn't one.
  */
-export function testsOwed(st: State, s: Shipment): Owed[] {
-  if (agenciesOn()) return [];
+export function testsRequired(st: State, s: Shipment): TestsList {
   const out: Owed[] = [];
   for (const [id, numbers] of Object.entries(DESKS)) {
     const body = id as BodyId, who = bodyShort(body);

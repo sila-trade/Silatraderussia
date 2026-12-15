@@ -83,9 +83,6 @@ export const PACK_UI = {
   documents: b("Documents", "Документы"),
   documentsIn: b("Documents in", "Поступившие документы"),
   file: b("File", "Досье"),
-  furtherTests: b("Tests and inspections still to come", "Предстоящие испытания и досмотр"),
-  testedFor: b("A sample is tested for", "Пробы исследуются на"),
-  checkedOnArrival: b("The inspector checks", "При досмотре проверяется"),
   goodsAndValue: b("Goods and value", "Товары и стоимость"),
   history: b("History", "История"),
   keyFacts: b("Key facts", "Ключевые сведения"),
@@ -172,3 +169,12 @@ export const QUESTIONS_UI = {
   sendADocumentWithIt: b("Send a document with it", "Приложить документ"),
   yourAnswer: b("Your answer", "Ваш ответ"),
 } as const;
+
+/** The file's Tests tab (tests-card.tsx), for the importer, its broker and customs. */
+export const TESTS_UI = {
+  tab: b("Tests", "Испытания"),
+  title: b("Tests and inspections", "Испытания и досмотр"),
+  sub: b("What the bodies that control these goods at the border test and check. What they sample, and the decision, are theirs, in their own systems.", "Что органы, контролирующие эти товары на границе, исследуют и проверяют. Отбор проб и решение — за ними, в их собственных системах."),
+  testedFor: b("A sample is tested for", "Пробы исследуются на"),
+  inspectorChecks: b("The inspector checks", "При досмотре проверяется"),
+};

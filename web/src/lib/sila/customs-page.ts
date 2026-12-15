@@ -1,3 +1,4 @@
+import { testsRequired } from "./conformity";
 import { invoicesCard, otherDocsCard, questionsCard } from "./own-cards";
 import { type Bi } from "../i18n";
 import { exportCard, originCard, packFactsCard, signalsCard, standsCard, valueCard } from "./customs-card";
@@ -14,7 +15,7 @@ import type { Shipment, State } from "./types";
 // carries them; one whose card still says its own (a list, the goods' figures) is here by its place, its words to follow.
 // Each tab is said once (page.ts onePage), the review under where the file stands.
 
-export type CustomsTab = "review" | "documents" | "goods" | "checks" | "questions" | "history";
+export type CustomsTab = "review" | "documents" | "goods" | "checks" | "tests" | "questions" | "history";
 const b = (en: string, ru?: string): Bi => ({ en, ru });
 
 export function customsFilePage(st: State, s: Shipment, a: Actor, now = clock()): Record<CustomsTab, PageBlock[]> {
@@ -39,6 +40,8 @@ export function customsFilePage(st: State, s: Shipment, a: Actor, now = clock())
     documents: once([card("the checklist", true, checklistCard(st, s, a.org, now, false)), (() => { const m = otherDocsCard(st, s, a.org, "customs"); return card("other documents", !!m, m); })()]),
     goods: once([card("the value", true, valueCard(st, s, "customs")), (() => { const m = invoicesCard(st, s); return card("the invoice against the proforma", !!m, m); })(), card("the origin", true, originCard(st, s)), card("the export", true, exportCard(st, s, "customs"))]),
     checks: once([card("the checks", true, s.checks.length ? checksCard(s, "customs") : undefined)]),
+    // (the tests and inspections the bodies at the border still make on the goods, as a note: conformity.ts)
+    tests: once([(() => { const m = testsRequired(st, s); return card("the tests", m.length > 0, m); })()]),
     questions: once([card("the questions", true, questionsCard(st, s, a.org, "customs"))]),
     history: once([card("the timeline"), card("on the chain"), card("the access log")]),
   };

@@ -1,5 +1,8 @@
 "use client";
 import { ownFilePage, type OwnTab } from "@/lib/sila/own-page";
+import { TESTS_UI } from "@/lib/sila/customs-ui";
+import { TestsCard } from "./tests-card";
+import type { TestsList } from "@/lib/sila/conformity";
 import { factsCard, type FactsCard } from "@/lib/sila/facts-card";
 import { declarationCard, otherDocsCard, type CreditRequestCard, type DeclarationCardModel, type EndingCardModel, type OtherDocsCard, type QuestionsCard, type AdvanceCard } from "@/lib/sila/own-cards";
 import { type LeadAct, planBi } from "@/lib/sila/plan";
@@ -291,8 +294,8 @@ export function PartiesCard({ s, me, card: model, lead }: { s: Shipment; me: Me;
   );
 }
 
-type TabId = "overview" | "documents" | "customs";
-const TAB_IDS: TabId[] = ["overview", "documents", "customs"];
+type TabId = "overview" | "documents" | "customs" | "tests";
+const TAB_IDS: TabId[] = ["overview", "documents", "customs", "tests"];
 /** older links to a file's tabs: the checks are with the documents, the goods and duty with customs */
 // (and a card on a tab that a next step links to)
 const OLD_TAB: Record<string, TabId> = { payment: "overview", balance: "overview", checklist: "documents", checks: "documents", goods: "customs", questions: "customs", "originals-back": "documents" };
@@ -903,6 +906,8 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
     { id: "documents", label: say(FILE_UI.documents), count: open.length || undefined, tone: fails ? "bad" : mine ? "warn" : undefined },
     // customs' and the agencies' side, where its model has one (own-page.ts: the importer's, its broker's and theirs)
     ...(page.customs.length ? [{ id: "customs" as const, label: say(FILE_UI.customs), count: badLines + openQs || undefined, tone: badLines ? "bad" as const : openQs ? "mark" as const : undefined }] : []),
+    // the tests the bodies at the border still make on the goods, as a note, where there are any (own-page.ts)
+    ...(page.tests.some((b) => b.shown) ? [{ id: "tests" as const, label: say(TESTS_UI.tab) }] : []),
   ];
   const at = tabs.some((t) => t.id === tab) ? tab : "overview";
   const go = (t: TabId, reveal = false) => {
@@ -941,6 +946,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
       case "the declaration": return <DeclarationCard s={s} me={me} card={b.card as DeclarationCardModel} />;
       case "customs": return <CustomsCard s={s} me={me} card={b.card} />;
       case "the agencies": return <AgenciesCard s={s} me={me} />;
+      case "the tests": return <TestsCard card={b.card as TestsList} />;
       case "how the file ends": return <EndingCard s={s} me={me} card={b.card as EndingCardModel} />;
       case "customs' questions": return <Questions s={s} me={me} card={b.card as QuestionsCard} />;
       default: return null;
@@ -978,6 +984,7 @@ export function FileView({ s, me, back, actions }: { s: Shipment; me: Me; back?:
             <div className="space-y-6">{shown("documents").filter((b) => SIDE.has(b.id)).map(drawn)}</div>
           </div>
         )}
+        {at === "tests" && <div className="max-w-[760px]">{shown("tests").map(drawn)}</div>}
         {at === "customs" && (
           <div className="space-y-6">
             {shown("customs").filter((b) => !GRID.has(b.id)).slice(0, 1).map(drawn)}

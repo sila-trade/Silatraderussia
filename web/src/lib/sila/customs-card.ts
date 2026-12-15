@@ -4,7 +4,6 @@ import { docAs, POSTS, termsWords } from "./catalog";
 import { fmtDate, relDays } from "../format";
 import { deciders, decisionOf, forAgency, outcomeName, pathName, regimeOf } from "./agency";
 import { atStakeWords, claimStakeWords, customsNotesWords, docsInWords, dutyAtStakeWords, exportAskWords, exportDeclWords, freeZoneWords, lineAtStakeWords, noSignalsWords, noticeDaysWords, packWords, remitAskedWords, reviewChangedWords, reviewedAsWords, reviewRecordWords, signalsStakeWords, signalStakeWords } from "./customs-words";
-import { testsOwed } from "./conformity";
 import { afterFilingOn } from "./env";
 import { govChecks } from "./filing";
 import { CHECK, customsQuestions, customsReview, reviewChanges, customsSide, declarationOf, declStage, docOf, exportGaps, fromFiling, gateOf, hasArrived, isDeclared, isOpen, land, noticeDays, originClaim, originWaitWords, progress, reachedCustomsAt, releaseOf, statesOrigin } from "./engine";
@@ -149,7 +148,7 @@ export function standsCard(st: State, s: Shipment, a: Actor) {
 }
 
 /** The facts an officer weighs (customs/pack/page.tsx PackFacts): how complete the file is, how much notice the post had,
- * the terms, and the tests an agency still makes that no document answers. `now`: the moment it is read. */
+ * and the terms (the tests the bodies still make are the file's Tests tab). `now`: the moment it is read. */
 export function packFactsCard(st: State, s: Shipment, now: number) {
   const { done, total } = progress(s);
   // (counted in Moscow days, as every rule on dates is: a file that reached the post at 02:00 on the day the goods
@@ -169,8 +168,6 @@ export function packFactsCard(st: State, s: Shipment, now: number) {
     sent: customsSide(s).sharedAt && (notice === undefined || notice > 0) ? fragment(msg("customsCard.packFactsCard.2", { at: { date: at } })) : undefined,
     // (the terms of sale as the contract gives them, a foreign place as written: data, as a name is)
     data: { terms: termsWords(s) },
-    // the tests an agency still makes in Russia that no document on the file answers, while the agencies aren't on Sila
-    tests: testsOwed(st, s),
   };
 }
 

@@ -1,3 +1,4 @@
+import { testsRequired } from "./conformity";
 import type { Bi } from "../i18n";
 import { clock } from "./env";
 import { guideStepList } from "./file-page";
@@ -25,7 +26,7 @@ import { readOtherwiseBlock } from "./form-reading";
 // is here by its place and whether it shows, its words to follow. Each tab is said once (page.ts onePage), the overview
 // under the step that leads it.
 
-export type OwnTab = "overview" | "documents" | "customs";
+export type OwnTab = "overview" | "documents" | "customs" | "tests";
 
 /** Where each block carrying an act is on the importer's or its broker's own file: the element id its screen gives it,
  * what a step's link names to take it there; each tab is one too ("#documents"). The walks hold every such link to a
@@ -81,7 +82,9 @@ export function ownFilePage(st: State, s: Shipment, org: string, a: Actor, lead?
     // (its card keeps its own id, drawn on customs', the agencies' and the broker's pages too: questions.tsx)
     { ...card("customs' questions", ws === "broker" || customsQuestions(s).length > 0, questionsCard(st, s, org, ws)), places: ["questions"] },
   ] : [];
+  // (the tests and inspections the bodies at the border still make on the goods, as a note, on the same side: conformity.ts)
+  const tests: PageBlock[] = gov ? [(() => { const m = testsRequired(st, s); return card("the tests", m.length > 0, m); })()] : [];
   const names = pageNames(st, s), things = pageThings(s);
   const at = (bs: PageBlock[]) => onePage(bs.map((b) => (OWN_ANCHORS[b.id] ? { ...b, anchor: OWN_ANCHORS[b.id] } : b)), names, things);
-  return { overview: at(overview), documents: at(documents), customs: at(customs) };
+  return { overview: at(overview), documents: at(documents), customs: at(customs), tests: at(tests) };
 }
