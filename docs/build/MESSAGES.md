@@ -257,7 +257,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you to send its documents · {file} | Компания {name} просит вас отправлять ее документы · {file} | documents_asked, update |
 
-## To the importer (182)
+## To the importer (186)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -375,6 +375,10 @@ for the file's particulars.
 | Declaration approved · {file} | Декларация подписана · {file} | update |
 | Declaration of conformity needs correction · {file} | Требуется исправление: Декларация о соответствии · {file} | correction |
 | Delivery order submitted · {file} | Представлено: деливери-ордер · {file} | received |
+| Documents for the declaration still missing, the goods are in · {file} | Документы для декларации еще не готовы, товары прибыли · {file} | reminder |
+| Documents for the declaration still missing, the goods arrive in {n} day · {file} | Документы для декларации еще не готовы, товары прибывают через {n} день · {file} | reminder |
+| Documents for the declaration still missing, the goods arrive in {n} days · {file} | Документы для декларации еще не готовы, товары прибывают через {n} дней · {file} / Документы для декларации еще не готовы, товары прибывают через {n} дня · {file} | reminder |
+| Documents for the declaration still missing, the goods arrive today · {file} | Документы для декларации еще не готовы, товары прибывают сегодня · {file} | reminder |
 | Documents needed changed · {file} | Изменился перечень необходимых документов · {file} | notice only |
 | Documents of direct delivery: route, transshipment, through transport document submitted · {file} | Представлено: документы, подтверждающие прямую поставку: маршрут, перегрузка, сквозной транспортный документ · {file} | notice only |
 | eBL {ref} from {name} | Электронный коносамент {ref} от {name} | notice only |

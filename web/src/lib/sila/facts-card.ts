@@ -13,6 +13,8 @@ import { seesGovSide } from "./view";
 import { docIn } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, orderAnswer, orderChange } from "./stage";
 import { financingOf } from "./money";
+import { readinessWords, readyByArrival } from "./readiness";
+import { clock } from "./env";
 
 import { ruOf } from "../i18n";
 // The file's facts (file-view.tsx Facts), as one reader on the importer's side sees them: the order's answer and a change
@@ -51,6 +53,8 @@ export function factsCard(st: State, s: Shipment, org: string, a: Actor) {
     } : undefined,
     changeBroker: change ? { moving: brokerAskedOn(s) && awaited ? brokerMovingWords(awaited.short) : undefined } : undefined,
     arrives: { label: s.eta && hasArrived(s) ? b("Arrived", "Прибыло") : b("Arrives", "Прибытие"), value: b(`${s.eta ? fmtDate(s.eta, "en") : "Date once booked"} · ${postName(s.post).en}`, `${s.eta ? fmtDate(s.eta, "ru") : "Дата — после бронирования"} · ${ruOf(postName(s.post))}`) },
+    // ready by arrival: what the declaration still waits for against the days left, to the importer's side (readiness.ts)
+    ready: importerSide ? (() => { const r = readyByArrival(s, clock()); return r ? readinessWords(r) : undefined; })() : undefined,
     freeUntil: s.freeUntil ? bi((lang) => fmtDate(s.freeUntil, lang)) : undefined,
     terms: termsWords(s),
     payment: pay?.name,

@@ -1255,9 +1255,17 @@ export function stage(s: Shipment): Stage {
   if (s.checklist.some((i) => i.held) || s.openElsewhere) return "collecting";
   // ready to declare: everything the declaration is made from (an agency's release follows the declaration; what the
   // importer's bank asked it for is between the two of them)
-  if (s.checklist.every((i) => i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i) || askedByOrgan(i))) return "ready";
+  if (s.checklist.every((i) => i.state === "checked" || !madeFrom(i))) return "ready";
   return "collecting";
 }
+
+/**
+ * A row the declaration is made from: not an agency's release, which follows the declaration, nor the preliminary
+ * information the carrier files, nor what the importer's bank asked of it or a body asked by question. The delivery
+ * order is one, filed with the declaration where the post takes it (ТК ЕАЭС ст. 108), but is issued only once the goods
+ * are in: `preparable` and the readiness by arrival (readiness.ts) leave it out.
+ */
+export const madeFrom = (i: ChecklistItem) => gateOf(i) !== "release" && !fromFiling(i) && !betweenTheSale(i) && !askedByOrgan(i);
 
 /**
  * Everything the declaration is made from is in: the broker prepares it. By sea and air the customs system takes it only after
@@ -1268,7 +1276,7 @@ export function preparable(s: Shipment): boolean {
   const k = stage(s);
   if (k === "ready") return true;
   if (k !== "collecting" || s.openElsewhere || s.checklist.some((i) => i.held && i.type !== "DO")) return false;
-  return s.checklist.every((i) => i.type === "DO" || i.state === "checked" || gateOf(i) === "release" || fromFiling(i) || betweenTheSale(i) || askedByOrgan(i));
+  return s.checklist.every((i) => i.type === "DO" || i.state === "checked" || !madeFrom(i));
 }
 
 // ------------------------------------------------------------------ checks (07 §5.3)

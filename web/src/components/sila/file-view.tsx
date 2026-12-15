@@ -360,6 +360,8 @@ function Facts({ s, me, card }: { s: Shipment; me: Me; card?: FactsCard }) {
   const rows: [React.ReactNode, React.ReactNode][] = ([
     // (when it ships is on the tracker above; where it arrives is said here)
     [say(f.arrives.label), say(f.arrives.value)],
+    // ready by arrival: the documents the declaration still waits for against the days left (readiness.ts)
+    [f.ready && say(f.ready.label), f.ready && say(f.ready.value)],
     // the carrier's free time, as the delivery order states it: demurrage, detention and storage start after it
     [say(FILE_UI.freeTimeEnds), f.freeUntil && say(f.freeUntil)],
     // the agencies whose approval the goods need, by their tariff lines (the kind of goods until the tariff is in)

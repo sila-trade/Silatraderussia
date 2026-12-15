@@ -57,6 +57,7 @@ import { amendmentAsked, brokerAskOpen, brokerRequest, keptByImporter, rowChecke
 import { rowQuestion } from "./regulation/rows";
 import { wentAheadAudience, wentAheadSaid } from "./went-ahead";
 import { type Acts, actsNow, fromRow } from "./workflow/acts";
+import { readyByArrival } from "./readiness";
 import { orderAwaited } from "./stage";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, releaseHow } from "./bank-words";
 import { actNotices, askBrokerLine, billsInLine, eblMoved, originalsVia } from "./workflow/act-words";
@@ -7609,6 +7610,18 @@ export function remindDue(st: State, _a: Actor, page?: string[], first = true) {
     if (!due || s.placementTold || !st.orgs[due.broker]) continue;
     s.placementTold = now();
     notify(st, wsOf(st, due.broker), due.broker, msg("procedure.placement.title", { file: { code: s.id } }), msg("procedure.placement", { no: { code: due.no }, last: { date: due.last } }), fileHref(wsOf(st, due.broker), s.id), { mail: "reminder" });
+  }
+  // ready by arrival: the importer is told once as the documents fall due before arrival, and once as the goods come in,
+  // while some the declaration is made from are still missing; again for a new arrival date (readiness.ts). Each sender
+  // hears of its own documents below, by their due days.
+  for (const s of files) {
+    const r = readyByArrival(s, at), mark = r ? `${s.eta ?? ""}|${r.state}` : "";
+    if (!r || (r.state !== "due" && r.state !== "late") || s.readyTold === mark || !st.orgs[s.importer]) continue;
+    s.readyTold = mark;
+    const title = r.state === "late" ? msg("notice.readyDue.2", { file: { code: s.id } })
+      : msg("notice.readyDue.1", { today: { key: (r.days ?? 0) <= 0 ? "yes" : "no" }, days: { text: countOf("day", Math.max(r.days ?? 0, 0), "of") }, file: { code: s.id } });
+    const names = itemsNamed(s, r.missing, "short");
+    notify(st, wsOf(st, s.importer), s.importer, title, msg("notice.readyDue.3", { items: { list: names.map((n, i) => (i ? { text: n, noun: true as const } : { text: n })), join: "bare" } }), fileHref(wsOf(st, s.importer), s.id), { mail: "reminder" });
   }
   // a collection gone unpaid with no instruction from the seller: the seller a month and a week before the 60 days are
   // up, the bank on the day it may return the documents (URC 522 Art. 26(c)(iii))

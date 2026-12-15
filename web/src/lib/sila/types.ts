@@ -1030,6 +1030,9 @@ export type Shipment = {
   brokerLeft?: { org: string; at: string };
   /** the broker was reminded, once, to notify customs that goods arrived under a declaration filed before them (procedure.ts preliminaryLapse) */
   placementTold?: string;
+  /** the day's round told the importer the documents for the declaration were still missing: for this arrival date and
+   * this state (`<eta>|due`, `<eta>|late`; readiness.ts) */
+  readyTold?: string;
   /** when the importer, its appointment for this shipment signed, asked its broker to take the shipment on */
   brokerAskedAt?: string;
   /** the last brokerage asked that declined the shipment, with its reason: said on the file until another broker has it */

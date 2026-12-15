@@ -7,6 +7,8 @@ import { agentToName } from "@core/catalog";
 import { accountsWorld } from "@core/demo-accounts";
 import { scenarioState } from "../src/core/fixtures";
 import { whereNow } from "@core/desk-card";
+import { readyByArrival, readinessWords } from "@core/readiness";
+import { participantsOf, toNameWords } from "@core/participants";
 import { resetEnv, setEnv } from "@core/env";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -73,6 +75,47 @@ describe("when the goods are here, one reading for every reader", () => {
     expect(datesInOrder(ahead(1), ahead(5))).toBe(true);
     expect(datesInOrder(ahead(5), ahead(1))).toBe(false);
     expect(datesInOrder(undefined, ahead(1))).toBe(true);
+  });
+});
+
+describe("ready by arrival: what the declaration still waits for against the days left", () => {
+  it("on time far out, due within the days documents are due before arrival, late once in, ready once all are checked", () => {
+    const id = open();
+    const r = readyByArrival(file(id), Date.now())!;
+    // (the delivery order is issued once the goods are in: never counted as missing before)
+    expect(r.state).toBe("on_time");
+    expect(r.missing.some((i) => i.type === "DO")).toBe(false);
+    expect(r.missing.length).toBeGreaterThan(0);
+    expect(readinessWords(r).value.en).toMatch(/still to come in or be checked · the goods arrive in 40 days/);
+    // (by sea, documents are due two days before arrival)
+    file(id).eta = ahead(2);
+    expect(readyByArrival(file(id), Date.now())!.state).toBe("due");
+    file(id).eta = ahead(3);
+    expect(readyByArrival(file(id), Date.now())!.state).toBe("on_time");
+    file(id).eta = new Date(Date.now() - 864e5).toISOString();
+    expect(readyByArrival(file(id), Date.now())!.state).toBe("late");
+    file(id).eta = undefined;
+    expect(readyByArrival(file(id), Date.now())!.state).toBe("no_date");
+    for (const i of file(id).checklist) i.state = "checked";
+    expect(readyByArrival(file(id), Date.now())).toMatchObject({ state: "ready", missing: [] });
+    // (declared: nothing left to be ready for)
+    file(id).declaration.state = "approved";
+    expect(readyByArrival(file(id), Date.now())).toBeUndefined();
+  });
+});
+
+describe("the file's participants, from its configuration", () => {
+  it("each part its acts call for, named or still to be named, and who names it", () => {
+    const parts = (id: string) => participantsOf(st, file(id), Date.now()).map((p) => `${p.part}:${p.org ?? `by ${p.namedBy}`}`);
+    // (CFR by sea: the seller books the carriage and names the line; the agent at the port comes on the bill)
+    expect(parts(open())).toEqual(["supplier:ningbo", "line:by ningbo", "agent:by ningbo", "broker:tpartner"]);
+    // (FCA: the buyer books the carriage; no broker named yet: the importer names it)
+    expect(parts(open({ incoterm: "FCA Ningbo", broker: undefined }))).toEqual(["supplier:ningbo", "line:by gorizont", "agent:by gorizont", "broker:by gorizont"]);
+    // (a credit: the issuing bank, the importer's to name)
+    const lc = open({ payment: "lc" });
+    expect(parts(lc)).toContain("bank:by gorizont");
+    const bank = participantsOf(st, file(lc), Date.now()).find((p) => p.part === "bank")!;
+    expect(toNameWords(st, file(lc), bank, "gorizont")).toMatchObject({ label: { en: "Issuing bank" }, line: { en: "Not named yet · you name it" } });
   });
 });
 

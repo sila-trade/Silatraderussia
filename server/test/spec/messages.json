@@ -3010,6 +3010,49 @@
    "ru": "Представлено: деливери-ордер · {file}"
   },
   {
+   "en": "Documents for the declaration still missing, the goods are in · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "reminder"
+   ],
+   "ru": "Документы для декларации еще не готовы, товары прибыли · {file}"
+  },
+  {
+   "en": "Documents for the declaration still missing, the goods arrive in {n} day · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "reminder"
+   ],
+   "ru": "Документы для декларации еще не готовы, товары прибывают через {n} день · {file}"
+  },
+  {
+   "en": "Documents for the declaration still missing, the goods arrive in {n} days · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "reminder"
+   ],
+   "ru": [
+    "Документы для декларации еще не готовы, товары прибывают через {n} дней · {file}",
+    "Документы для декларации еще не готовы, товары прибывают через {n} дня · {file}"
+   ]
+  },
+  {
+   "en": "Documents for the declaration still missing, the goods arrive today · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [
+    "reminder"
+   ],
+   "ru": "Документы для декларации еще не готовы, товары прибывают сегодня · {file}"
+  },
+  {
    "en": "Documents needed changed · {file}",
    "to": [
     "broker",

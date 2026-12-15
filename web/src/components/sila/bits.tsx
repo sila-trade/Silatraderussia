@@ -20,6 +20,7 @@ import { useT } from "../i18n-provider";
 import { Badge, cx, DayInput, Flag } from "../ui";
 import { HOME } from "@/lib/sila/home";
 import { roleOn } from "@/lib/sila/parties-card";
+import { stillToName } from "@/lib/sila/participants";
 import { journeySteps } from "@/lib/sila/journey";
 import { BITS_UI } from "@/lib/sila/shell-ui";
 import { stillNeededWords } from "@/lib/sila/org-words";
@@ -303,15 +304,23 @@ export function Parties({ s, st, self, onParty }: { s: Shipment; st: State; self
   const ids = [...(s.suppliers ?? []).filter((o) => o !== self || !!s.exporter), s.forwarder, s.line, s.agent, s.broker,
     throughBanks(s) ? s.bank : undefined];
   const shown = [...new Set(ids)].filter((id): id is string => !!id && !!st.orgs[id]).map((id): [string, string] => [L(roleOn(st, s, id)), id]);
+  // the parts the file's acts call for that no company is named in yet, and who names each (participants.ts)
+  const toName = stillToName(st, s, self);
   return (
     <div>
       <FromTo s={s} st={st} self={self} onParty={onParty} />
-      {shown.length > 0 && (
+      {shown.length + toName.length > 0 && (
         <dl className="mt-3.5 space-y-1.5 border-t border-line pt-3 text-[12.5px]">
           {shown.map(([k, id]) => (
             <div key={`${k}-${id}`} className="flex min-w-0 items-baseline gap-3">
               <dt className="w-28 shrink-0 text-muted">{k}</dt>
               <dd className="flex min-w-0 items-center gap-1 font-medium text-fg"><span className="min-w-0 break-words"><PartyName o={st.orgs[id!]} self={self} onParty={onParty} /></span>{id !== self && <TrustMark org={st.orgs[id!]} />}</dd>
+            </div>
+          ))}
+          {toName.map((w) => (
+            <div key={`to-name-${w.label.en}`} className="flex min-w-0 items-baseline gap-3">
+              <dt className="w-28 shrink-0 text-muted">{L(w.label)}</dt>
+              <dd className="min-w-0 break-words text-muted">{L(w.line)}</dd>
             </div>
           ))}
         </dl>

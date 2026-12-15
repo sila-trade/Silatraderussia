@@ -97,5 +97,5 @@ is recorded in `REGISTER.csv` (`status`, `fixed_in`, `note`). Size: S up to a da
 
 The electronic form of the summary specification (waits for ЕЭК Decisions 73 and 74 and Minfin Order 144н in the
 library); Russian hosting and what waits on it (AR-08, AR-10, AR-11, PP-04, PP-10, SEC-13, RD-10, RF-06, RF-07); the
-МВК's freezing decisions and ИНН matching; HEIC; C2–C6; MR3. (The 253 notices not exercised turned out to be rows
+МВК's freezing decisions and ИНН matching; HEIC; MR3. (C3–C6 were done on 15 December after this release; C2 waits on the act table reading the commands' holds: `docs/build/PROCESS-MODEL.md`.) (The 253 notices not exercised turned out to be rows
 no walk sends any more; the spec was rebuilt from every walk, PS-11.)

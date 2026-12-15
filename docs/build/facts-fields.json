@@ -145,6 +145,7 @@
         "brokerAskedAt": "stage",
         "brokerLeft": "stage",
         "placementTold": "declaration",
+        "readyTold": "declaration",
         "brokerDeclined": "stage",
         "cancelled": "stage",
         "order": "stage",

@@ -274,3 +274,29 @@ its row (76 acts: the first platform's Islamic financing sale is not among them)
 and the 537 catalogue sentences only the old lead said are deleted; the 99 sentences the table added or reworded have
 their Russian. What Russia's rules added to the engine stays: the contract waiting for the invoices, the declaration
 filed in the customs system, the drawdown request, the originals by train.
+
+### December: the rest of the owner's six points (C1–C6)
+
+- C1, corrections (99a305e5, 30 November): a document sent back by hand is a file event (`trace.ts` `back:<row>`), told
+  by the table to its sender with the reason, and to the importer.
+- C2, requests for documents, tried on 15 December and not moved. With the table deciding who is asked and when, and
+  each command's request giving the reason in its own words, the wording held on every walk; but the table asked where
+  no command does, as its open rows don't follow the commands' holds: a forwarder's vehicle papers on a credit file
+  before the credit is in (bank.ts heldBack), the agent's delivery order once the bank's shipping guarantee is
+  recorded, the supplier's veterinary certificate once the importer's permit is in, and others on air files (36 of 456
+  walks in five files). Who sends a document in another's place ("named") told the importer of the forwarder it had
+  just named itself, on most walks. Both stay with their commands until the act table's open rows read the same holds
+  (`bank.ts` heldBack into `acts.ts` docActs); account notices are not acts of a file.
+- C3, who sees what: already one fact (`view.ts` seesDoc); whether a checked document goes to the broker at once or
+  through the importer is chosen at opening (`autoRelease`), as the owner left it.
+- C4, participants from the configuration (`participants.ts` participantsOf): every part the file's acts call for,
+  named or still to be named, and who names each (the broker by the importer or the party it left the clearance to,
+  ТК ЕАЭС ст. 401; the forwarder and the line by whoever contracts the carriage, Incoterms 2020 A4/B4; the agent at the
+  port by the line, or as the bill names it; the banks only on a file paid through them). Who's on the file lists the
+  parts still to be named with who names them.
+- C5, ready by arrival (`readiness.ts` readyByArrival): what the declaration is still made from against the days left
+  to arrival (on time, due within the days documents are due before arrival, late once the goods are in). The facts
+  card shows it to the importer's side; the daily reminders tell the importer once as it falls due and once as the
+  goods come in, again for a new arrival date. Customs' side is left out: no agencies in the prototype.
+- C6, the declaration from confirmed fields: box 44 codes from the classifier, the valuation method with the ДТС, and
+  box 47 were built in the December audit (ff658bc8, 996682e2, 7f91def2, 360666f9, ac75e25d).
