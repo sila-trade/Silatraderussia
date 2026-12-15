@@ -1,11 +1,7 @@
 "use client";
 import Link from "next/link";
-import { Fragment, useState } from "react";
-import { useRouter } from "next/navigation";
-import { FilePlus2, FileSignature } from "lucide-react";
-import { RecordClient } from "@/components/sila/record-client";
-import { recordsClients } from "@/lib/sila/policy";
-import { BROKER_DESK_UI } from "@/lib/sila/broker-ui";
+import { Fragment } from "react";
+import { FilePlus2 } from "lucide-react";
 import { useNow, useSay } from "@/components/sila/bits";
 import { Arriving, DueSoon, NeedsYou } from "@/components/sila/overview";
 import { BankClient, TitlesDesk } from "@/components/sila/titles";
@@ -23,11 +19,7 @@ export default function TradeHome() {
   const me = useMe();
   const say = useSay();
   const now = useNow();
-  const router = useRouter();
-  const [recording, setRecording] = useState(false);
   if (!me) return null;
-  // a forwarder opens shipments for the clients it holds a forwarding contract with, recorded here (ГК РФ ст. 801)
-  const forwarder = me.org.profile === "forwarder" && recordsClients(me.st, me.actor);
   // the desk as its model lays it out (desk-page.ts deskPage): a bank's files by client; else what needs it now, the
   // eBLs it holds or passes on, its files by arrival and the documents due
   const page = deskPage(me, now);
@@ -50,11 +42,7 @@ export default function TradeHome() {
     <>
       <PageHeader
         title={bank || me.org.kind === "carrier" ? say(T_TRADE_UI.yourFiles) : importer ? say(T_TRADE_UI.yourShipments) : say(T_TRADE_UI.yourShipmentsToRussia)}
-        actions={importer || forwarder ? <>
-          <Link href="/trade/new/" className={btn.primary}><FilePlus2 className="size-4" />{say(T_TRADE_UI.newShipment)}</Link>
-          {forwarder && <button onClick={() => setRecording(true)} className={btn.secondary}><FileSignature className="size-4" />{say(BROKER_DESK_UI.recordAClient)}</button>}
-        </> : undefined} />
-      {forwarder && <RecordClient open={recording} onClose={() => setRecording(false)} onDone={(org) => { setRecording(false); router.push(`/trade/new/?client=${org}`); }} />}
+        actions={importer ? <Link href="/trade/new/" className={btn.primary}><FilePlus2 className="size-4" />{say(T_TRADE_UI.newShipment)}</Link> : undefined} />
       {/* the desk as its model lays it out */}
       {bank ? <div className="space-y-6">{drawn(false)}</div> : (
         <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">

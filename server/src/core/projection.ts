@@ -298,11 +298,10 @@ async function project(q: Q, v: Viewer, asked: Reach = {}): Promise<State> {
   // verified, which a seller names as its own bank), and every trader and bank the viewer deals with
   // (a bank is named by the importer that shared a file with it, its contact with it). A brokerage someone invited that
   // hasn't registered is that someone's contact, not the directory's: only those who deal with it see it.
-  // (and the companies the viewer worked with on files since deleted or cleared, kept on its account; a forwarder's
-  // clients it recorded its forwarding contract with: Org.forwards)
+  // (and the companies the viewer worked with on files since deleted or cleared, kept on its account)
   // (a company on a file only by a document asked of it knows who asked it there, nobody else: view.ts releasedTo)
   const only = new Set(admin ? [] : files.filter((s) => askedOnly(s, v.org)).map((s) => s.id));
-  const known = v.kind === "seat" && !admin ? (await q.query<{ p: string[] }>("select array(select jsonb_array_elements_text(coalesce(data->'partners', '[]'::jsonb)) union select f->>'client' from jsonb_array_elements(coalesce(data->'forwards', '[]'::jsonb)) f) as p from orgs where id = $1", [v.org])).rows[0]?.p ?? [] : [];
+  const known = v.kind === "seat" && !admin ? (await q.query<{ p: string[] }>("select array(select jsonb_array_elements_text(coalesce(data->'partners', '[]'::jsonb))) as p from orgs where id = $1", [v.org])).rows[0]?.p ?? [] : [];
   const traders = new Set<string>([
     ...known,
     ...files.flatMap((s) => (only.has(s.id) ? askersOf(s, v.org) : [s.importer, s.exporter, s.forwarder, s.agent, s.broker, s.line, s.createdBy, s.bl?.issuer, s.bl?.shipper, s.bl?.consignee, ...s.checklist.map((i) => i.owner), ...(s.releases ?? []).flatMap((r) => r.to)]).filter((x): x is string => !!x)),
@@ -407,8 +406,6 @@ function withoutMatches(o: Org, viewer: string): Org {
   if (o.partners && o.id !== viewer) { o = { ...o }; delete o.partners; }
   // who asked to join customs, and its heads' links, are customs' own (an officer who isn't a head: below)
   if (o.joins && o.id !== viewer) { o = { ...o }; delete o.joins; }
-  // a forwarder's clients are its own to read: a client reads only its own contract with it
-  if (o.forwards && o.id !== viewer) { const mine = o.forwards.filter((f) => f.client === viewer); o = { ...o }; if (mine.length) o.forwards = mine; else delete o.forwards; }
   // a plant's industrial exemption certificate is its own (each file carries what its shipment's exemption covers)
   if (o.industry && o.id !== viewer) { o = { ...o }; delete o.industry; }
   // due diligence's findings and the risk they make are for Sila's reviewers only (docs/adr/0021)

@@ -427,7 +427,7 @@ export const TYPED = {
   inviteClient: spec(t(text(200), email), () => ({}), { ws: ["broker"] }),
   // a client the brokerage holds a contract with, signed outside Sila: the companies of its ИНН decide whether it is recorded already
   recordClient: spec(t(z.object({ name: text(200), inn: z.string().regex(/^\s*\d{10}(\d{2})?\s*$/), kpp: text(12).optional(), email: email.optional(), contract: z.object({ no: text(60), on: z.string().max(40) }).strict() }).strict()),
-    (a, actor) => ({ orgsByInn: (a[0] as { inn: string }).inn.replace(/\s/g, ""), mandatesOf: [actor.org] }), { ws: ["broker", "trade"] }),
+    (a, actor) => ({ orgsByInn: (a[0] as { inn: string }).inn.replace(/\s/g, ""), mandatesOf: [actor.org] }), { ws: ["broker"] }),
   // the brokerage by its e-mail (one already on Sila is appointed, not invited), and the importer's appointments
   inviteBroker: spec(t(text(200), email, id.optional()), (a, actor) => ({ ...(a[2] ? { files: [a[2] as string] } : {}), mandatesOf: [actor.org], partyEmails: [{ email: a[1] as string, kind: "broker" as const }] }), { ws: ["trade"] }),
   acceptAppointment: spec(t(id), (a, actor) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], papersOf: [actor.org], filesWhere: [{ where: "importer = $1 and awaiting_broker = $2", params: [a[0], actor.org] }] }), { ws: ["broker"] }),

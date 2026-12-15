@@ -91,10 +91,6 @@ export type Org = {
   freeZone?: Bi;
   /** A foreign supplier: consignments an agency refused, as recorded from the agency's system (its record of failures). */
   refused?: { org: string; at: string; ref: string; outcome: Outcome; goods: Bi; file?: string }[];
-  /** A forwarder: the clients it holds a forwarding contract with (договор транспортной экспедиции, ГК РФ гл. 41,
-   * 87-ФЗ «О транспортно-экспедиционной деятельности»), recorded by it (recordClient). It opens their shipments and
-   * sends their documents on their behalf; their declaration stays with a customs representative or the client. */
-  forwards?: { client: string; contract: { no: string; on: string }; at: string }[];
 };
 
 /**
