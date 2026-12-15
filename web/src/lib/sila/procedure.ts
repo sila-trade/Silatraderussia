@@ -99,13 +99,15 @@ export const billAtBank = (st: St, s: Shipment): Blocker[] => {
  * A party in the chain that won't use its link (or register): the importer, or its broker, adds that party's document
  * itself, as it received it outside Sila. It is recorded as added for that party and signed by whoever adds it; the
  * checks say it isn't signed by its issuer. An eBL is issued in Sila only, and the broker's appointment is signed there.
+ * The broker sends its client's own documents too, as received from it: it acts in the declarant's name under their
+ * contract (ТК ЕАЭС ст. 401), and may run the file with the importer off Sila.
  */
 /** The company a party handed its documents to sends them for it, as received from it. */
 export const sendsFor = (s: Pick<Shipment, "handedTo" | "billKind">, a: Actor, it: Pick<ChecklistItem, "owner" | "key" | "type" | "question">) =>
   it.owner !== a.org && rowSender(s, it) === a.org;
 export const addsFor = (st: Pick<State, "orgs">, s: Shipment, a: Actor, it: ChecklistItem) =>
-  (a.org === s.importer || (!!s.broker && a.org === s.broker)) && it.owner !== a.org && it.owner !== s.importer && it.owner !== s.broker
-  && inChain(st, it.owner) && it.type !== "MANDATE" && !eblBill(s, it.type);
+  (a.org === s.importer || (!!s.broker && a.org === s.broker)) && it.owner !== a.org && it.owner !== s.broker
+  && (inChain(st, it.owner) || (it.owner === s.importer && a.org === s.broker)) && it.type !== "MANDATE" && !eblBill(s, it.type);
 
 /**
  * A document its sender corrects of its own accord: a new version takes its place and the earlier one stays on the

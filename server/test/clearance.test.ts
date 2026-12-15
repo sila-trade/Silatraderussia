@@ -137,8 +137,8 @@ describe("the shipping line and the supplier", () => {
     expect(file(id).awaitingBroker).toBe("deklarant");
   });
 
-  it("a file with its broker leaves the clearance to nobody, and a broker opens no file at all", () => {
+  it("a file with its broker leaves the clearance to nobody, nor does a broker opening its client's file", () => {
     expect(refusal(() => COMMANDS.createShipment(st, gorizont, opening({ broker: "tpartner", clearance: { as: "forwarder", org: "severput" } })))).toBe("has_broker");
-    expect(refusal(() => COMMANDS.createShipment(st, as("tpartner", "p-orlov"), opening({ importer: "gorizont", exporter: undefined, broker: "tpartner", clearance: { as: "forwarder", org: "severput" } })))).toBe("client_opens");
+    expect(refusal(() => COMMANDS.createShipment(st, as("tpartner", "p-orlov"), opening({ importer: "gorizont", exporter: undefined, broker: "tpartner", clearance: { as: "forwarder", org: "severput" } })))).toBe("importer_arranges");
   });
 });

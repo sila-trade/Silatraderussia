@@ -1422,6 +1422,9 @@ export type Mandate = {
    * records it: graph 54 of every declaration it files for the importer names it (Решение КТС № 257; RL-07). Sila's own
    * appointment id is never that contract's number. */
   contract?: { no: string; on: string };
+  /** recorded by the broker from its contract signed with the client outside Sila (recordClient): the contract is the
+   * document of its authority (ТК ЕАЭС ст. 401, 405), and the client need not be on Sila */
+  outside?: true;
 };
 
 /** A shipment an importer asks a broker to clear, as the broker sees it before answering: what it is, from whom, when. */

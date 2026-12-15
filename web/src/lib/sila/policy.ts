@@ -144,6 +144,14 @@ export const appointsBroker = (st: St, a: Actor) => kind(st, a) === "trading";
 export const invitesBroker = (st: St, a: Actor) => kind(st, a) === "trading" && st.orgs[a.org]?.profile === "importer";
 /** Invites its clients: a customs brokerage. */
 export const invitesClients = (st: St, a: Actor) => kind(st, a) === "broker";
+/** A brokerage records a client it holds a contract with as its customs representative, signed outside Sila. */
+export const recordsClients = (st: St, a: Actor) => kind(st, a) === "broker" && !!person(st, a);
+/**
+ * Who opens a shipment for an importer: the importer itself, or its customs representative under its appointment in
+ * force, which acts in the declarant's name under their contract (ТК ЕАЭС ст. 401, 405) and may run the file for it.
+ */
+export const opensFor = (st: St, a: Actor, importer: string) => !!person(st, a)
+  && (importer === a.org ? kind(st, a) !== "broker" : kind(st, a) === "broker" && st.mandates.some((m) => m.importer === importer && m.broker === a.org && m.state === "active"));
 /** Changes what a standing appointment consents to: its importer. */
 export const canSetMandateSharing = (m: { importer: string }, a: Actor) => m.importer === a.org;
 /** Ends a standing appointment, or withdraws or declines one asked: either side of it. */
@@ -1294,5 +1302,5 @@ export function papersMissing(st: Pick<State, "orgs" | "papers" | "docs">, org: 
   });
 }
 
-/** The importer names its own supplier on a file its broker opened without one. */
-export const canNameSupplier = (st: St, a: Actor, s: Shipment) => a.org === s.importer && !!person(st, a) && !s.exporter && !isCancelled(s);
+/** The importer, or its broker running the file for it, names the supplier on a file opened without one. */
+export const canNameSupplier = (st: St, a: Actor, s: Shipment) => onImporterSide(s, a.org) && !!person(st, a) && !s.exporter && !isCancelled(s);

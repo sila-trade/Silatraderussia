@@ -198,14 +198,31 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(told.some((x) => x.kind === "appointment_answered" && /ended its appointment as your customs broker/.test(x.subject.en))).toBe(true);
   });
 
-  it("a broker doesn't open shipments: it invites its client, which opens its own and names it (the owner, 3 November)", () => {
+  it("a broker runs its client's file alone, under its appointment in force: opens it, names the supplier, sends the client's documents (the owner, 15 December)", () => {
     const { exporter: _e, ...rest } = FILE;
-    expect(() => COMMANDS.createShipment(st, broker, { ...FILE, importer: "gorizont", broker: "tpartner" })).toThrow(expect.objectContaining({ code: "client_opens" }));
-    expect(() => COMMANDS.createShipment(st, broker, { ...rest, importer: "gorizont", broker: "tpartner" })).toThrow(expect.objectContaining({ code: "client_opens" }));
-    expect(() => COMMANDS.createShipment(st, broker, { ...FILE, broker: "tpartner" })).toThrow(expect.objectContaining({ code: "client_opens" }));
-    // the client opens it, naming the broker it appointed
-    const id = COMMANDS.createShipment(st, imp, { ...FILE, broker: "tpartner" }) as string;
-    expect(file(id)).toMatchObject({ importer: "gorizont", createdBy: "gorizont" });
+    // with no appointment from the importer, no file
+    expect(code(() => COMMANDS.createShipment(st, broker, { ...rest, importer: "kap" }))).toBe("client_opens");
+    // a client recorded from the broker's contract signed outside Sila: in force at once, the client off Sila; one on
+    // Sila appoints its broker there
+    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Северный ветер»", inn: "7701234567", kpp: "770101001", contract: { no: "ТП-17/26", on: "2026-09-01" } });
+    expect(st.orgs[client]).toMatchObject({ member: false, profile: "importer", ids: { customsCode: "7701234567", kpp: "770101001" } });
+    expect(inForce(st, client, "tpartner")).toBe(true);
+    expect(code(() => COMMANDS.recordClient(st, broker, { name: "Горизонт", inn: "7714052367", contract: { no: "1", on: "2026-09-01" } }))).toBe("client_on_sila");
+    expect(code(() => COMMANDS.recordClient(st, imp, { name: "X", inn: "7701234568", contract: { no: "1", on: "2026-09-01" } }))).toBe("not_broker");
+    // the broker opens the file: it is the file's broker, and the file holds its contract as the appointment
+    const id = COMMANDS.createShipment(st, broker, { ...rest, importer: client }) as string;
+    expect(file(id)).toMatchObject({ importer: client, broker: "tpartner", createdBy: "tpartner" });
+    expect(st.docs[appointment(id).doc!]).toMatchObject({ number: "ТП-17/26", date: "2026-09-01", submittedBy: "tpartner", addedFor: client, holder: "tpartner" });
+    // it names the supplier, and sends the client's own document as received from it
+    COMMANDS.nameSupplier(st, broker, id, "ningbo");
+    expect(file(id).exporter).toBe("ningbo");
+    const contract = file(id).checklist.find((i) => i.type === "CONTRACT")!;
+    expect(contract.owner).toBe(client);
+    COMMANDS.submitDocument(st, broker, id, contract.key, { name: "contract.pdf", size: 1, sha256: "c".repeat(64) }, "member", undefined, { number: "SV-NB-2026/04", date: "2026-08-20" } as never);
+    expect(st.docs[contract.doc!]).toMatchObject({ submittedBy: "tpartner", issuer: client, addedFor: client });
+    // the client opens its own too, the broker it appointed on Sila taking the file once it accepts
+    const own = COMMANDS.createShipment(st, imp, { ...FILE, broker: "tpartner" }) as string;
+    expect(file(own)).toMatchObject({ importer: "gorizont", createdBy: "gorizont", awaitingBroker: "tpartner" });
   });
 });
 

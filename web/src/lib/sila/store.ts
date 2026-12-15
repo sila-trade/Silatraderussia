@@ -382,6 +382,7 @@ export const addPersonAt = (a: Actor, ...args: Args<"addPersonAt">) => { command
 export const endMandate = (a: Actor, ...args: Args<"endMandate">) => { command("endMandate", a, ...args); };
 export const recordBrokerContract = (a: Actor, ...args: Args<"recordBrokerContract">) => command("recordBrokerContract", a, ...args);
 export const inviteClient = (a: Actor, ...args: Args<"inviteClient">) => command("inviteClient", a, ...args);
+export const recordClient = (a: Actor, ...args: Args<"recordClient">) => command("recordClient", a, ...args);
 export const inviteBroker = (a: Actor, ...args: Args<"inviteBroker">) => command("inviteBroker", a, ...args);
 export const changeEmail = (a: Actor, ...args: Args<"changeEmail">) => command("changeEmail", a, ...args);
 export const reissueLink = (a: Actor, ...args: Args<"reissueLink">) => command("reissueLink", a, ...args);
