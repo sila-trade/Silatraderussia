@@ -16,7 +16,7 @@ import { isAdmin, isLicensed } from "./roles";
 import { feeOn } from "./finance";
 import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Person, Shipment, State, Verification } from "./types";
 import { financeable, throughBanks } from "./types";
-import { bankAtWork, bankSpace, CUSTOMS, docsOn, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
+import { bankAtWork, bankSpace, CUSTOMS, docsOn, releaseMarker, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
 import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
@@ -268,7 +268,7 @@ export function customsSees(st: St, a: Actor, s: Shipment) {
  * broker's to record if it wants, and nothing waits on it.
  */
 export const releaseDue = (st: St, a: Actor, s: Shipment) => (declStage(s) === "approved" || declStage(s) === "filed") && !releaseOf(s) && !isCancelled(s)
-  && a.org === s.importer && !!person(st, a);
+  && a.org === releaseMarker(st, s) && !!person(st, a);
 /** Marked once the goods have arrived: customs releases goods that are here (the owner, 6 November). */
 export const canRecordRelease = (st: St, a: Actor, s: Shipment) => releaseDue(st, a, s) && hasArrived(s);
 /** Goods released before their declaration was filed, on the declarant's application (ТК ЕАЭС ст. 120): recorded by the

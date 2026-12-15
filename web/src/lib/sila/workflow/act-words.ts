@@ -14,7 +14,7 @@ import { byDue } from "../process";
 import type { Bi } from "../../i18n";
 import { eblToAmend } from "./trace";
 import { bankToLink, actsNow, creditHeld, leadAct, orgIn, producers, strayHold, TIMES, type ActNow, type Acts } from "./acts";
-import { hadEarlier, releasePlan, seesDoc, usersOf } from "../view";
+import { hadEarlier, releaseMarker, releasePlan, seesDoc, usersOf } from "../view";
 import { previousVersion, amendmentAsked, rowAskedAt, docIn, fromQuestion, questionOpen, questionThread, keptByImporter, requestSent, rowDoc, rowDocId, rowQuestion, rowReason, refusingBank, sentBack, sentBackBy, checkSentBack } from "../rows";
 import { customsQuestions, declarationOf, declStage, draftDropped } from "../declared";
 import { dutyOnFiling } from "../filing";
@@ -206,7 +206,9 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   // results; agency-paths)
   // (and where the declaration stands first: approved, the broker files it in the customs system; CI release run 399, road)
   "release.record": (st, s, now) => { const d = agencyDecides(st as never, s), decl = declarationOf(s), at = decl.filedAt ?? decl.approvedAt;
-    const said = [...(s.broker && at ? [msg("plan.release.declared", { filed: { key: decl.filedAt ? "yes" : "no" }, broker: { org: s.broker }, at: { date: at }, no: { code: decl.tempNo ?? "none" } })] : []),
+    // (read by whoever marks the release: the broker itself where it runs the file for its client, view.ts releaseMarker)
+    const self = releaseMarker({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s) === s.broker;
+    const said = [...(s.broker && at ? [msg("plan.release.declared", { self: { key: self ? "yes" : "no" }, filed: { key: decl.filedAt ? "yes" : "no" }, broker: { org: s.broker }, at: { date: at }, no: { code: decl.tempNo ?? "none" } })] : []),
       ...(d.en.trim() ? [msg("notice.applyRules.2", { note: { text: { en: d.en.trim().replace(/[.\s]+$/, ""), ru: ruOf(d).trim().replace(/[.\s]+$/, "") } } })] : []),
       // (and, the declaration filed before the delivery order as Russia's order has it (ТК ЕАЭС ст. 114), the importer's
       // part in that order meanwhile: the original bill endorsed by it, which its broker collects the order against)
@@ -230,7 +232,8 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
       release: { msg: held ? msg("lead.planOf.360") : s.payment === "lc" ? msg("lead.planOf.372") : msg("lead.planOf.361") }, goods: { key: !goods ? "no" : held ? "held" : "yes" } }); },
   // (the broker files the approved declaration: who approved it and when, and that the importer marks the goods released)
   "declaration.file": (st, s) => { const d = declarationOf(s), who = d.approvedBy ? (st as Partial<Pick<State, "people">>).people?.[d.approvedBy]?.name : undefined;
-    return msg("lead.planOf.488", { by: { text: who ?? st.orgs?.[s.broker ?? ""]?.short ?? { en: "", ru: "" } }, on: { date: d.approvedAt }, name: { org: s.importer } }); },
+    return msg("lead.planOf.488", { by: { text: who ?? st.orgs?.[s.broker ?? ""]?.short ?? { en: "", ru: "" } }, on: { date: d.approvedAt }, name: { org: s.importer },
+      self: { key: releaseMarker({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s) === s.broker ? "yes" : "no" } }); },
   // (the originals on paper, by courier or with the truck: what they are, and who acts on one of them; manual run 9, M134)
   "originals.send": (st, s) => { const o = originalsOwed(st, s); if (!o) return undefined;
     const what = originalsWhat(s, o), one = !o.bills && o.certs.length === 1;
@@ -1112,7 +1115,7 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   if (mine && l.act.act.id === "release.record" && l.act.on.length > 0 && l.act.on.every((e) => e === "arrived")) {
     const d = declarationOf(s), at = d.filedAt ?? d.approvedAt;
     return { tone: "wait", title: msg("lead.planOf.480"), body: joined([
-      ...(s.broker && at ? [msg("plan.release.declared", { filed: { key: d.filedAt ? "yes" : "no" }, broker: { org: s.broker }, at: { date: at }, no: { code: d.tempNo ?? "none" } })] : []),
+      ...(s.broker && at ? [msg("plan.release.declared", { self: { key: "no" }, filed: { key: d.filedAt ? "yes" : "no" }, broker: { org: s.broker }, at: { date: at }, no: { code: d.tempNo ?? "none" } })] : []),
       s.eta ? msg("lead.planOf.466", { day: { text: { en: fmtDate(s.eta, "en"), ru: fmtDate(s.eta, "ru") } } }) : msg("lead.planOf.467"), msg("lead.planOf.468")]) };
   }
   // (its own act waiting only for a time: the act, once that time comes)

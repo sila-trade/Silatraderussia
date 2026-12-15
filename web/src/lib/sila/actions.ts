@@ -6268,12 +6268,19 @@ export function inviteClient(st: State, a: Actor, name: string, email: string): 
  * ст. 401, 405; graph 54 of the declarations names it). The appointment is in force at once, and the broker opens and
  * runs the client's shipments itself; the client need not be on Sila. A client already on Sila appoints its broker there.
  */
-export function recordClient(st: State, a: Actor, c: { name: string; inn: string; kpp?: string; email?: string; contract: { no: string; on: string } }): string {
+export function recordClient(st: State, a: Actor, c: { name: string; inn: string; kpp?: string; ogrn: string; address: string; email?: string; contract: { no: string; on: string } }): string {
   need(recordsClients(st, a), "not_broker", "Only a customs brokerage records its clients", "Вносить клиентов может только таможенный представитель");
   const name = c.name.trim(), inn = c.inn.replace(/\s/g, ""), kpp = c.kpp?.replace(/\s/g, "") || undefined, email = c.email?.trim() ?? "";
   need(name, "no_name", "Give the client's name", "Укажите наименование клиента");
+  // (its registered address as the contract and the ЕГРЮЛ give it: the supplier ships to it and the declaration names it, гр. 8, 14)
+  const address = c.address?.trim() ?? "";
+  need(address, "no_address", "Give the client's registered address", "Укажите юридический адрес клиента");
   // (a Russian organisation's ИНН is 10 digits, an individual entrepreneur's 12; its КПП 9 characters)
   need(/^(\d{10}|\d{12})$/.test(inn), "bad_inn", "Give the client's ИНН: 10 digits, or 12 for an individual entrepreneur", "Укажите ИНН клиента: 10 цифр или 12 для индивидуального предпринимателя");
+  // (its state registration number, the ОГРН of its ЕГРЮЛ record, 13 digits, or an entrepreneur's ОГРНИП, 15: the
+  // declaration names it, гр. 8, 14, and the consignee is checked against it)
+  const ogrn = c.ogrn?.replace(/\s/g, "") ?? "";
+  need(inn.length === 10 ? /^\d{13}$/.test(ogrn) : /^\d{15}$/.test(ogrn), "bad_ogrn", "Give the client's ОГРН: 13 digits, or the ОГРНИП's 15 for an individual entrepreneur", "Укажите ОГРН клиента: 13 цифр или 15 цифр ОГРНИП для индивидуального предпринимателя");
   need(!kpp || /^\d{4}[\dA-Z]{2}\d{3}$/.test(kpp), "bad_kpp", "Give the client's КПП: 9 characters", "Укажите КПП клиента: 9 символов");
   need(!email || /^\S+@\S+\.\S+$/.test(email), "bad_email", "Give the client's e-mail as an address, or leave it out", "Укажите электронную почту клиента или оставьте поле пустым");
   const no = c.contract.no.trim(), on = c.contract.on.trim().slice(0, 10);
@@ -6282,8 +6289,8 @@ export function recordClient(st: State, a: Actor, c: { name: string; inn: string
   const known = Object.values(st.orgs).find((o) => !o.removed && o.kind === "trading" && o.ids.customsCode === inn);
   need(!known?.member, "client_on_sila", "This company is on Sila: it appoints you there", "Эта компания работает в Sila: она назначает вас там");
   const id = known?.id ?? newOrgId();
-  if (!known) st.orgs[id] = { id, kind: "trading", profile: "importer", name: { en: name }, short: { en: name }, country: HOME.country, city: HOME.city, verified: "unverified", member: false, email,
-    ids: { customsCode: inn, ...(kpp ? { kpp } : {}) } };
+  if (!known) st.orgs[id] = { id, kind: "trading", profile: "importer", name: { en: name }, short: { en: name }, country: HOME.country, city: { en: address }, verified: "unverified", member: false, email,
+    ids: { customsCode: inn, cr: ogrn, ...(kpp ? { kpp } : {}) } };
   const m = st.mandates.find((x) => x.importer === id && x.broker === a.org && x.state !== "ended");
   if (m) Object.assign(m, { state: "active", outside: true, contract: { no, on } });
   else st.mandates.push({ id: uid("MDT"), importer: id, broker: a.org, state: "active", invitedBy: a.org, from: now(), shareWithCustoms: false, outside: true, contract: { no, on } });
@@ -7279,7 +7286,7 @@ export function recordFilingUndone(st: State, a: Actor, shipId: string, how: Fil
  */
 export function recordRelease(st: State, a: Actor, shipId: string, d: { on?: string; ref?: string; no?: string } = {}) {
   const s = ship(st, shipId);
-  need(releaseDue(st, a, s), "not_now", "Only the importer marks its goods released, once its broker has approved the declaration, once", "Выпуск товаров отмечает только импортер — после подписания декларации таможенным представителем, один раз");
+  need(releaseDue(st, a, s), "not_now", "Only the importer, or the broker running the file for its client, marks the goods released, once the declaration is approved, once", "Выпуск товаров отмечает импортер или таможенный представитель, ведущий досье клиента, — после подписания декларации, один раз");
   need(hasArrived(s), "not_arrived", "The goods haven't arrived yet: customs releases them once they have. If they came early, change the arrival date first", "Товары еще не прибыли: таможня выпускает их после прибытия. Если они пришли раньше, сначала измените дату прибытия");
   const t = now(), ref = d.ref?.trim().toUpperCase();
   need(!d.on || homeDay(d.on) <= postToday(s.post, t), "future", "Give the day it happened, not a day to come", "Укажите фактическую дату, не будущую");

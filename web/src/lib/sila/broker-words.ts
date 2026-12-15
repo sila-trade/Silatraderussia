@@ -44,7 +44,9 @@ export const deliveryOrderFirstWords = (st: Pick<State, "docs" | "orgs">, s: Pic
 };
 
 /** The release, on the broker's sheet: the importer marks it, its goods and its file to close (the owner, 6 November). */
-export const releaseByImporterWords = (): Bi => b("Once customs releases the goods, the importer marks it.", "Когда таможня выпустит товары, импортер отметит выпуск.");
+/** Who marks the release, as the declaration's step says: the importer, or you where you run the file for your client
+ * (view.ts releaseMarker). */
+export const releaseByImporterWords = (self = false): Bi => self ? b("Once customs releases the goods, mark them released.", "Когда таможня выпустит товары, отметьте их выпуск.") : b("Once customs releases the goods, the importer marks it.", "Когда таможня выпустит товары, импортер отметит выпуск.");
 
 /** Without the licence: the sheet goes to the brokerage's authorised signatories, who are told. */
 export const onlyLicensedWords = (approver?: Bi): Bi => renderBi(msg("broker.onlyLicensedWords.1", { approver: { text: approver ?? { en: "", ru: "" } }, approver2: { key: approver ? "yes" : "no" } }));

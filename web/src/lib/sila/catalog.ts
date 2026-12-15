@@ -499,7 +499,9 @@ export const COUNTRY: Record<string, Bi> = {
 /** Where a company is, as an order or a declaration gives it: its street and postcode, city and country (a city that
  * names its country already, "Saint Petersburg Industrial, Russia", isn't followed by it again). */
 export function orgPlace(o: Pick<Org, "address" | "city" | "country">): Bi {
-  const land = COUNTRY[o.country] && !o.city.en.endsWith(COUNTRY[o.country].en) ? COUNTRY[o.country] : undefined;
+  // (nor where it names it in Russian, a Russian address typed whole: manual run AU4)
+  const named = (c: Bi) => o.city.en.endsWith(c.en) || o.city.en.endsWith(ruOf(c)) || (!!o.city.ru && o.city.ru.endsWith(ruOf(c)));
+  const land = COUNTRY[o.country] && !named(COUNTRY[o.country]) ? COUNTRY[o.country] : undefined;
   const id = (x?: string) => (x ? b(x) : undefined);
   return listBi([id(o.address?.street), id(o.address?.postCode), o.city, land].filter((x): x is Bi => !!x?.en), { and: false });
 }
@@ -961,8 +963,8 @@ export const RULES: Rule[] = [
   { id: "T-INSBUYER", layer: "terms", type: "INSCERT", owner: "importer", due: "before_declaration", when: { buyerPays: "insurance", union: false }, active: true,
     label: b("Insurance certificate or policy", "Страховой сертификат или полис"),
     source: b("EAEU Customs Code, Art. 40(1)(6): the insurance of that carriage is added to the price; Incoterms 2020, B5: the buyer insures at its own choice", "ТК ЕАЭС, ст. 40 п. 1 подп. 6: расходы на страхование этой перевозки добавляются к цене; Инкотермс 2020, B5: покупатель страхует по своему выбору"),
-    note: b("The cover you took out from shipment to the Union's border, with its premium", "Страхование, которое вы оформили от отгрузки до границы ЕАЭС, с премией"),
-    optional: b("If you insured the goods: customs adds the premium to the value", "Если вы застраховали товары: таможня добавляет премию к стоимости") },
+    note: b("The cover the buyer took out from shipment to the Union's border, with its premium", "Страхование, оформленное покупателем от отгрузки до границы ЕАЭС, с премией"),
+    optional: b("If the goods were insured: customs adds the premium to the value", "Если товары застрахованы: таможня добавляет премию к стоимости") },
   // payment: under a letter of credit the documents have to comply with its terms, so the credit is in the file
   // the sale's terms first: the bank issues a credit on the applicant's application with the supplier's proforma; paid
   // in advance, the importer pays against it

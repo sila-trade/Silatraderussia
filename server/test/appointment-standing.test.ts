@@ -7,7 +7,7 @@ import { isOpen } from "@core/engine";
 import { resetEnv, setEnv } from "@core/env";
 import { checklistRowWords } from "@core/checklist-words";
 import { docDetailsWords } from "@core/doc-words";
-import { currentDocs, inForce, releasePlan, viewFor } from "@core/view";
+import { currentDocs, inForce, releaseMarker, releasePlan, runsForClient, seesDoc, viewFor } from "@core/view";
 import { planFor } from "@core/plan";
 import { seed } from "@core/seed";
 import type { State } from "@core/types";
@@ -204,11 +204,12 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(code(() => COMMANDS.createShipment(st, broker, { ...rest, importer: "kap" }))).toBe("client_opens");
     // a client recorded from the broker's contract signed outside Sila: in force at once, the client off Sila; one on
     // Sila appoints its broker there
-    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Северный ветер»", inn: "7701234567", kpp: "770101001", contract: { no: "ТП-17/26", on: "2026-09-01" } });
-    expect(st.orgs[client]).toMatchObject({ member: false, profile: "importer", ids: { customsCode: "7701234567", kpp: "770101001" } });
+    const client = COMMANDS.recordClient(st, broker, { name: "ООО «Северный ветер»", inn: "7701234567", kpp: "770101001", ogrn: "1027700132195", address: "Москва, ул. Тверская, д. 7", contract: { no: "ТП-17/26", on: "2026-09-01" } });
+    expect(st.orgs[client]).toMatchObject({ member: false, profile: "importer", city: { en: "Москва, ул. Тверская, д. 7" }, ids: { customsCode: "7701234567", kpp: "770101001", cr: "1027700132195" } });
+    expect(code(() => COMMANDS.recordClient(st, broker, { name: "Y", inn: "7701234569", ogrn: "10277", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("bad_ogrn");
     expect(inForce(st, client, "tpartner")).toBe(true);
-    expect(code(() => COMMANDS.recordClient(st, broker, { name: "Горизонт", inn: "7714052367", contract: { no: "1", on: "2026-09-01" } }))).toBe("client_on_sila");
-    expect(code(() => COMMANDS.recordClient(st, imp, { name: "X", inn: "7701234568", contract: { no: "1", on: "2026-09-01" } }))).toBe("not_broker");
+    expect(code(() => COMMANDS.recordClient(st, broker, { name: "Горизонт", inn: "7714052367", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("client_on_sila");
+    expect(code(() => COMMANDS.recordClient(st, imp, { name: "X", inn: "7701234568", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("not_broker");
     // the broker opens the file: it is the file's broker, and the file holds its contract as the appointment
     const id = COMMANDS.createShipment(st, broker, { ...rest, importer: client }) as string;
     expect(file(id)).toMatchObject({ importer: client, broker: "tpartner", createdBy: "tpartner" });
@@ -220,9 +221,21 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(contract.owner).toBe(client);
     COMMANDS.submitDocument(st, broker, id, contract.key, { name: "contract.pdf", size: 1, sha256: "c".repeat(64) }, "member", undefined, { number: "SV-NB-2026/04", date: "2026-08-20" } as never);
     expect(st.docs[contract.doc!]).toMatchObject({ submittedBy: "tpartner", issuer: client, addedFor: client });
+    // the broker runs the file in the client's place: what the supplier sends is with it at once, nothing waits for the
+    // client to send it on (manual broker run, 15 December: the declaration waited on the client off Sila)
+    expect(runsForClient(st, file(id))).toBe(true);
+    // (and the broker marks the release: the client is off Sila; manual run AU4 F14)
+    expect(releaseMarker(st, file(id))).toBe("tpartner");
+    const seller = Object.values(st.people).find((p) => p.org === "ningbo" && !p.left)!;
+    const pro = file(id).checklist.find((i) => i.type === "PROFORMA" && i.owner === "ningbo")!;
+    COMMANDS.submitDocument(st, { org: "ningbo", person: seller.id }, id, pro.key, { name: "pi.pdf", size: 1, sha256: "d".repeat(64) }, "member", undefined, { number: "PI-1", date: "2026-08-21" } as never);
+    expect(seesDoc(st, file(id), "tpartner", file(id).checklist.find((i) => i.key === pro.key)!.doc!)).toBe(true);
+    expect(releasePlan(st, file(id))).toBeUndefined();
     // the client opens its own too, the broker it appointed on Sila taking the file once it accepts
     const own = COMMANDS.createShipment(st, imp, { ...FILE, broker: "tpartner" }) as string;
     expect(file(own)).toMatchObject({ importer: "gorizont", createdBy: "gorizont", awaitingBroker: "tpartner" });
+    expect(runsForClient(st, file(own))).toBe(false);
+    expect(releaseMarker(st, file(own))).toBe("gorizont");
   });
 });
 

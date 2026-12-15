@@ -8,7 +8,7 @@ import { brokerAwaited, clearanceOf, clearanceParty, openedShipped } from "../st
 import { byDue, isApproval, type StepKey } from "../process";
 import { AGENT_ISSUES, dueOf, rowSender, fromFiling, gateOf, isActionable, isOpen, MADE_FROM, ON_ARRIVAL, withinUnion } from "../engine";
 import { isRequested, requestOpen } from "../rows";
-import { releasePlan } from "../view";
+import { releaseMarker, releasePlan, runsForClient } from "../view";
 import { atCustoms, bankJoined, bankSettlesOutside } from "../policy";
 import { CUSTOMS, isGov } from "../gov";
 import { choicesOf, holds, ORDERS } from "./flows";
@@ -42,7 +42,7 @@ export type Act = {
   by: Role;
   /** The company that does it where the file names it beyond the role (the originals go from whoever holds the bill's set:
    * the supplier, the company it handed its documents to, the carrier issuing an eBL's paper set). */
-  who?: (st: Pick<State, "docs" | "bankSets">, s: Shipment) => string | undefined;
+  who?: (st: Pick<State, "docs" | "bankSets"> & Partial<Pick<State, "orgs" | "mandates">>, s: Shipment) => string | undefined;
   /** Who else is told once it is done, beside its requester, whoever waited on it and the importer: the parties that
    * follow it (customs the declaration and the release, once the file is shared with it; the broker the order; every
    * party on the title an eBL's passing). */
@@ -283,7 +283,10 @@ export const ACTS: Act[] = [
     // or an agency: those alone are no wait of its)
     by: "importer", asks: "broker", asksWhile: (st, s) => { const to = releasePlan({ docs: st.docs, orgs: st.orgs, mandates: st.mandates ?? [] }, s)?.to;
       return s.checklist.some((i) => i.held && i.state !== "needs_correction") || !to?.length || to.some((o) => !isGov(st, o)); },
-    stage: "papers", stageOn: (s) => (withinUnion(s) ? "taxes" : "papers"), done: "docs:sent-on", entry: [], if: (st, s) => !!st.orgs && !!releasePlan({ docs: st.docs, orgs: st.orgs, mandates: st.mandates ?? [] }, s)?.plan.length },
+    stage: "papers", stageOn: (s) => (withinUnion(s) ? "taxes" : "papers"), done: "docs:sent-on", entry: [], if: (st, s) => !!st.orgs && !!releasePlan({ docs: st.docs, orgs: st.orgs, mandates: st.mandates ?? [] }, s)?.plan.length
+      // (none on a file its broker runs for a client off Sila: what comes in is with the broker, which shares it with
+      // customs itself; view.ts runsForClient)
+      && !runsForClient({ orgs: st.orgs, mandates: st.mandates ?? [] }, s) },
   { id: "documents.release", fromRow: true, quietOpen: true, name: b("Release the documents", "Выдать документы"), source: "UCP 600 Art. 16; URC 522 Art. 7",
     by: "bank", asks: "importer", tells: ["supplier"], stage: "payment", done: "bank:released|bank:accepted", due: ["financing:clear"], exit: ["importer:refused", "bank:returned", "bank:delivered"], when: { payment: BANKS }, if: (st, s) => !eblOnFile(st, s) && !eblInSila(s) },
   // (refused: the documents unpaid, the draft not accepted, or the accepted draft unpaid at maturity, the bank records it
@@ -421,7 +424,8 @@ export const ACTS: Act[] = [
     by: "broker", stage: "declaration", done: "decl:approved", due: ["in:approvals"], fromRow: true, quietOpen: true },
   { id: "release.record", tells: ["broker", "customs"], name: b("Record the goods released by customs", "Отметить выпуск товаров таможней"), source: "ТК ЕАЭС ст. 118–119 (the release, recorded in the customs system)",
     // (marked from the declaration's approval on: never before it is in customs' hands; filed.test, manual run 7 M116)
-    by: "importer", stage: "declaration", done: "goods:released", due: ["decl:approved"], fromRow: true, quietOpen: true, saysWhen: true },
+    // (the broker running the file for its client off Sila marks it: view.ts releaseMarker)
+    by: "importer", who: (st, s) => releaseMarker({ orgs: st.orgs ?? {}, mandates: st.mandates ?? [] }, s), stage: "declaration", done: "goods:released", due: ["decl:approved"], fromRow: true, quietOpen: true, saysWhen: true },
   { id: "declaration.file", tells: ["customs"], name: b("File the declaration in the customs system", "Подать декларацию в информационную систему таможни"), source: "ТК ЕАЭС ст. 104, 105 (the declaration filed electronically); TRADE-FLOWS S14",
     // (customs released the goods on it: the filing is past, whether or not its number was recorded; released before it,
     // the declaration is still owed, by the 10th of the next month: ТК ЕАЭС ст. 120 п. 16, QA WL-05)

@@ -66,7 +66,7 @@ const S2 = {
 };
 const S3 = {
   key: "03-polotenca-avto-inkasso-dp", title: "03. Махровые полотенца автотранспортом, документы против платежа (средняя)", goods: "махровые полотенца",
-  supplier: { name: "Denizli Havlu Tekstil A.Ş.", addr: ["Organize Sanayi Bölgesi, 7. Cadde No: 14", "Denizli, Türkiye"], email: "export@denizlihavlu.example", color: "#7b1f4b", bank: "Türkiye İş Bankası A.Ş., Denizli Branch", swift: "ISBKTRIS", account: "TR33 0006 4000 0011 2345 6789 01" },
+  supplier: { name: "Denizli Havlu Tekstil A.Ş.", addr: ["Organize Sanayi Bölgesi, 7. Cadde No: 14", "Denizli, Türkiye"], email: "export@denizlihavlu.example", color: "#7b1f4b", bank: "Türkiye İş Bankası A.Ş., Denizli Branch", swift: "ISBKTRIS", account: "TR29 0006 4000 0011 2345 6789 01" },
   carrier: { name: "Anatolia Road Freight Ltd. Şti.", addr: ["Akçeşme Mah. 3. Sokak No: 9", "Denizli, Türkiye"], email: "trucks@anatoliaroad.example", color: "#5b4a1f" },
   incoterm: "CPT", place: "Moscow", currency: "USD", from: "Denizli, Türkiye", to: "Moscow, Russia", border: "Verkhny Lars road crossing",
   cmr: fresh("TR-CMR-26-55180"), truck: "20 ADR 518 / 20 ADT 044", proformaNo: fresh("DHT-PI-26-0388"), invoiceNo: fresh("DHT-INV-26-0388"), plNo: fresh("DHT-PL-26-0388"), marks: "BALTIKA / MOW / DHT-0388 / 1-300",

@@ -4,6 +4,7 @@ import { declarationCard } from "./declaration-card";
 import { dutySaid } from "./filing";
 import { onePage, pageNames, pageThings, type PageBlock, type PageStep } from "./page";
 import { canRecordEarlyRelease, canRecordRelease, type Actor } from "./policy";
+import { releaseMarker } from "./view";
 import { msg, renderBi } from "./msg";
 import type { Shipment, State } from "./types";
 import { declarationDueBy, declarationOf, declarationOwed, declStage, releasedEarly, releaseOf } from "./engine";
@@ -33,6 +34,8 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
   const at = releaseOf(s) && !owed ? order.length + 1 : order.indexOf(stateAt as (typeof order)[number]) < 0 ? order.length : order.indexOf(stateAt as (typeof order)[number]);
   const state = (i: number): PageStep["state"] => (i === 2 && owed ? "done" : i < at ? "done" : i === at ? "current" : "later");
   const duty = dutyBi(st, s);
+  // (you, where you run the file for your client off Sila: view.ts releaseMarker)
+  const marks = a.org !== s.importer && a.org === releaseMarker(st, s);
   const who = (p?: string) => (p ? st.people[p]?.name : undefined);
   return [
     { key: "sign", name: b("Approve and sign", "Подписание"), done: b("Approved and signed", "Подписана"), state: state(0),
@@ -50,12 +53,12 @@ export function declarationSteps(st: State, s: Shipment, a: Actor): PageStep[] {
     // (the file stays open until the importer marks its goods released: the owner, 6 November; the day customs released
     // them, as recorded, a day, never a time)
     { key: "release", name: b("Released by customs", "Выпущено таможней"), done: releasedEarly(s) ? b("Released before the declaration was filed", "Выпущено до подачи ДТ") : b("Released by customs", "Выпущено таможней"), state: state(2),
-      hint: releaseByImporterWords(),
+      hint: releaseByImporterWords(marks),
       // (finished work in one line, who, when and the customs reference: manual run E1 again, the broker's sheet left
       // the reference out)
       meta: releaseOf(s) ? { who: st.orgs[releaseOf(s)!.org]?.short, at: releaseOf(s)!.on, ref: releaseOf(s)!.ref } : undefined,
       // (the broker's, while it waits: who marks it, as the hint says before it is the step in hand)
-      text: canRecordRelease(st, a, s) || canRecordEarlyRelease(st, a, s) || releaseOf(s) ? [] : [releaseByImporterWords()] },
+      text: canRecordRelease(st, a, s) || canRecordEarlyRelease(st, a, s) || releaseOf(s) ? [] : [releaseByImporterWords(marks)] },
   ];
 }
 

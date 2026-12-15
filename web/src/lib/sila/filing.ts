@@ -500,7 +500,8 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       { k: tx("Customs office of entry", "Орган въезда (гр. 29)"), v: (() => {
         const at = POSTS[s.post], td0 = docOf(st, s, "ENTRYDECL"), none = inLang(tx, msg("filing.box29.notRecorded"));
         if (!at) return "—";
-        if (at.inland) return td0?.entryPost?.trim() ? [td0.issuingBody ? L(td0.issuingBody) : undefined, td0.entryPost.trim()].filter(Boolean).join(" · ") : none;
+        // (the office's name as read may carry its code already: once, manual run AU4)
+        if (at.inland) return td0?.entryPost?.trim() ? [td0.issuingBody ? L(td0.issuingBody) : undefined, td0.entryPost.trim()].filter((x, i, xs): x is string => !!x && !(i === 1 && xs[0]?.includes(x))).join(" · ") : none;
         const ctrl = at.controls?.find((p) => p.code === stored?.controlPost);
         return at.controls ? (ctrl ? `${L(ctrl.customs)} · ${ctrl.code}` : none) : `${L(at.customs)} · ${at.code}`;
       })(), id: true },

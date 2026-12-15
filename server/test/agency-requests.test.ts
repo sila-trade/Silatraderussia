@@ -154,7 +154,7 @@ describe("a document good to add, not required", () => {
     const id = take(COMMANDS.createShipment(st, imp, LAMPS) as string);
     expect(file(id).checklist.some((i) => i.type === "INSCERT")).toBe(false);
     expect(goodToAdd(st, file(id)).map((r) => r.id)).toEqual(["T-INSBUYER"]);
-    expect(goodToAdd(st, file(id))[0].optional?.en).toMatch(/If you insured the goods/);
+    expect(goodToAdd(st, file(id))[0].optional?.en).toMatch(/If the goods were insured/);
   });
 
   it("asked for later, it goes on the file as the importer's own, and isn't asked twice", () => {

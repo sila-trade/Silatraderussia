@@ -109,6 +109,8 @@ export const forwarderArrangesWords = (m?: Mode): Bi => m === "land" || m === "r
 /** The road consignment note's arrival field: the border post the truck enters Russia at. A CMR's "place of delivery"
  * (box 3) is the consignee's premises (manual run 27 read Kolpino there and found it nowhere in the list). */
 export const BORDER_OF_ENTRY = b("Border post of entry", "Пункт пропуска при ввозе");
+/** A truck in customs transit to a post inland: the CMR names where it delivers, the customs office of destination (ТК ЕАЭС ст. 142, 144). */
+export const DESTINATION_OFFICE = b("Customs office of destination", "Таможенный орган назначения");
 
 export const VESSEL_VOYAGE = b("Vessel and voyage", "Судно и рейс");
 

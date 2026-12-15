@@ -42,11 +42,11 @@ export default function Desk() {
   // a client whose contract with the brokerage was signed outside Sila (ТК ЕАЭС ст. 401, 405): recorded, its files are
   // the broker's to open
   const router = useRouter();
-  const NO_CLIENT = { name: "", inn: "", kpp: "", email: "", no: "", on: "" };
+  const NO_CLIENT = { name: "", inn: "", kpp: "", ogrn: "", address: "", email: "", no: "", on: "" };
   const [recording, setRecording] = useState(false);
   const [rec, setRec] = useState(NO_CLIENT);
   const closeRec = () => { setRecording(false); setRec(NO_CLIENT); };
-  const recOk = !!rec.name.trim() && /^\s*\d{10}(\d{2})?\s*$/.test(rec.inn) && (!rec.kpp.trim() || /^\d{4}[\dA-Z]{2}\d{3}$/.test(rec.kpp.trim())) && (!rec.email.trim() || /\S+@\S+\.\S+/.test(rec.email)) && !!rec.no.trim() && !!rec.on;
+  const recOk = !!rec.name.trim() && !!rec.address.trim() && /^\s*\d{13}(\d{2})?\s*$/.test(rec.ogrn) && /^\s*\d{10}(\d{2})?\s*$/.test(rec.inn) && (!rec.kpp.trim() || /^\d{4}[\dA-Z]{2}\d{3}$/.test(rec.kpp.trim())) && (!rec.email.trim() || /\S+@\S+\.\S+/.test(rec.email)) && !!rec.no.trim() && !!rec.on;
   if (!me) return null;
   // still moving, and an approved declaration until its the customs system number is recorded (filing it is the broker's step)
   const live = brokerFiles(me.st, me.org.id).filter((s) => openFor(me.st, s, me.org.id));
@@ -122,7 +122,7 @@ export default function Desk() {
       <Modal open={recording} onClose={closeRec} title={say(BROKER_DESK_UI.recordAClient)}
         footer={<><button onClick={closeRec} className={btn.ghost}>{say(UI.cancel)}</button>
           <button disabled={!recOk} onClick={async () => {
-            const org = await recordClient(me.actor, { name: rec.name.trim(), inn: rec.inn.trim(), ...(rec.kpp.trim() ? { kpp: rec.kpp.trim() } : {}), ...(rec.email.trim() ? { email: rec.email.trim() } : {}), contract: { no: rec.no.trim(), on: rec.on } });
+            const org = await recordClient(me.actor, { name: rec.name.trim(), inn: rec.inn.trim(), ...(rec.kpp.trim() ? { kpp: rec.kpp.trim() } : {}), ogrn: rec.ogrn.trim(), address: rec.address.trim(), ...(rec.email.trim() ? { email: rec.email.trim() } : {}), contract: { no: rec.no.trim(), on: rec.on } });
             if (org) { closeRec(); router.push(`/broker/clients/?id=${org}`); }
           }} className={btn.primary}>{say(BROKER_CLIENTS_UI.record)}</button></>}>
         <p className="mb-3 text-[13px] text-muted">{say(BROKER_DESK_UI.recordAClientHint)}</p>
@@ -132,6 +132,8 @@ export default function Desk() {
             <div><label className={label} htmlFor="rec-inn">{say(BROKER_DESK_UI.inn)}</label><input id="rec-inn" inputMode="numeric" value={rec.inn} onChange={(e) => setRec({ ...rec, inn: e.target.value })} className={cx(field, "ltr")} /></div>
             <div><label className={label} htmlFor="rec-kpp">{say(BROKER_DESK_UI.kpp)}</label><input id="rec-kpp" value={rec.kpp} onChange={(e) => setRec({ ...rec, kpp: e.target.value.toUpperCase() })} className={cx(field, "ltr")} /></div>
           </div>
+          <div><label className={label} htmlFor="rec-ogrn">{say(BROKER_DESK_UI.ogrn)}</label><input id="rec-ogrn" inputMode="numeric" value={rec.ogrn} onChange={(e) => setRec({ ...rec, ogrn: e.target.value })} className={cx(field, "ltr")} /></div>
+          <div><label className={label} htmlFor="rec-address">{say(BROKER_DESK_UI.registeredAddress)}</label><input id="rec-address" value={rec.address} onChange={(e) => setRec({ ...rec, address: e.target.value })} className={field} /></div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div><label className={label} htmlFor="rec-no">{say(BROKER_CLIENTS_UI.contractNo)}</label><input id="rec-no" value={rec.no} onChange={(e) => setRec({ ...rec, no: e.target.value })} className={field} /></div>
             <div><label className={label} htmlFor="rec-on">{say(BROKER_CLIENTS_UI.contractOn)}</label><DayInput id="rec-on" value={rec.on} onChange={(e) => setRec({ ...rec, on: e.target.value })} className={field} /></div>

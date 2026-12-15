@@ -25,7 +25,7 @@ import { isWorkbook, workbookCells } from "../lib/workbook";
 // without a label, a date that could be read two ways, or one the OCR wasn't sure of, is marked for the sender to check.
 // Without the OCR a scan is unreadable and the sender types it. The sender checks every field either way.
 
-export const RULES_VERSION = "r56";
+export const RULES_VERSION = "r57";
 
 /** a cell's text, where it stands, and how sure the text itself is (1 for a PDF's own text; an OCR's own score for a scan) */
 type Cell = { s: string; x0: number; x1: number; c: number; ws?: { s: string; x0: number; x1: number }[] }; // (ws: its words, where they stand)
@@ -554,6 +554,28 @@ function formRunOn(rows: Row[], s: string): string {
     if (!c) continue;
     const n = rows[r + 1]?.page === row.page ? rows[r + 1].cells.find((x) => Math.abs(x.x0 - c.x0) < 4) : undefined;
     return n && formLine(n.s) ? `${s.trim()} ${n.s.trim()}` : s;
+  }
+  return s;
+}
+/**
+ * A name its box wrapped mid-bracket, "Baltika Foods Trading LLC (ООО" over "«Балтика Фудс Трейдинг»)": runs on to the
+ * words under it in the same column, at most two lines on the same page, until its brackets and quotes close; kept as
+ * read where they never do (manual broker run, 15 December: the CMR's consignee cut at "(ООО" matched no company).
+ */
+function bracketRunOn(rows: Row[], s: string): string {
+  const open = (x: string) => (x.match(/[(«]/g)?.length ?? 0) > (x.match(/[)»]/g)?.length ?? 0);
+  if (!open(s)) return s;
+  for (const [r, row] of rows.entries()) {
+    const c = row.cells.find((x) => x.s.trim() === s.trim());
+    if (!c) continue;
+    let out = s.trim();
+    for (let k = r + 1; k < rows.length && k <= r + 2 && open(out); k++) {
+      if (rows[k].page !== row.page) break;
+      const n = rows[k].cells.find((x) => Math.abs(x.x0 - c.x0) < 12);
+      if (!n) break;
+      out = `${out} ${n.s.trim()}`;
+    }
+    return open(out) ? s : out;
   }
   return s;
 }
@@ -2325,6 +2347,7 @@ export function readRows(kind: EntryKind, lines: TextLine[], numberLabel = NUMBE
     }
     // (as sure as the reading of the box; the words "to order" the OCR garbled, "To r der", are filled for the sender to
     // confirm: a bill to order is negotiable, one to a named consignee is not)
+    if (f) f = { ...f, s: bracketRunOn(rows, f.s) };
     if (f) put("consigneeName", /^to (the )?order\b/i.test(f.s) && !/ of /i.test(f.s) ? "TO ORDER" : nearOrder(f.s) ? "TO ORDER" : RU_FORM.test(f.s) ? companyNameOf(f.s) : f.s.replace(/[,;:\s]+$/, ""), f.way,
       nearOrder(f.s) ? Math.min(0.7, f.conf) : Math.min(0.9, f.conf));
   }

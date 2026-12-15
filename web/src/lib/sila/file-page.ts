@@ -30,7 +30,7 @@ import type { ChecklistItem, Doc, Shipment, State } from "./types";
 import { creditAskedByWords, eblCardWords, eblGoesTo } from "./bank-words";
 import { creditDetails } from "./credit";
 import { bankSpace } from "./view";
-import { usersOf } from "./view";
+import { runsForClient, usersOf } from "./view";
 import { leftToSay } from "./workflow/text-props";
 import { amendmentAsked, creditCalls, customsAsked, docIn, fromQuestion, keptByImporter, replacedIn, rowAskedBy, rowDoc, rowDocId, sentBack } from "./rows";
 import { openedShipped, orderChange } from "./stage";
@@ -399,7 +399,9 @@ export function guideSteps(st: State, s: Shipment, org: string, now: number): St
 export function guideBy(st: State, s: Shipment, org: string, x: Pick<Step, "who">): Bi | undefined {
   // (a party not named yet, the supplier of a file a broker opened, is no one to show; the agent before the file names
   // it, as the file's bill makes it: engine.ts agentOf)
-  const xs = x.who.filter(Boolean).map((o) => (o === org ? b("you", "вы") : o === UNNAMED_AGENT ? agentOf(st, s) : o === UNNAMED_BROKER ? b("a customs broker, not chosen yet", "таможенный представитель (пока не выбран)") : st.orgs[o]?.short ?? b(o)));
+  // (on a file its broker runs for a client off Sila, the broker does what falls to the importer: runsForClient)
+  const stands = org === s.broker && runsForClient(st, s);
+  const xs = [...new Set(x.who.filter(Boolean).map((o) => (stands && o === s.importer ? org : o)))].map((o) => (o === org ? b("you", "вы") : o === UNNAMED_AGENT ? agentOf(st, s) : o === UNNAMED_BROKER ? b("a customs broker, not chosen yet", "таможенный представитель (пока не выбран)") : st.orgs[o]?.short ?? b(o)));
   if (!xs.length) return undefined;
   const l = listBi(xs);
   return renderBi(msg("filePage.guideBy.1", { l: { text: l } }));

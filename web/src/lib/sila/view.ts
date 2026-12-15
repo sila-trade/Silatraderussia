@@ -35,6 +35,16 @@ export const mandateInForce = (st: Pick<State, "mandates">, importer: string, br
 export const inForce = (st: Pick<State, "mandates">, importer: string, broker: string) => !!mandateInForce(st, importer, broker);
 /** The file's broker, appointed by its importer and still appointed. */
 export const appointedOn = (st: Pick<State, "mandates">, s: Shipment, org: string) => !!s.broker && org === s.broker && inForce(st, s.importer, org);
+/**
+ * The broker running the file for its client off Sila: one recorded from their contract signed outside Sila
+ * (actions.ts recordClient). It acts in the declarant's name (ТК ЕАЭС ст. 401, 405) and stands in the importer's place
+ * on the file: what is sent the importer is with it, and it acts where the importer would (the owner, 15 December).
+ */
+export const runsForClient = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">) =>
+  !!s.broker && !st.orgs[s.importer]?.member && !!mandateInForce(st, s.importer, s.broker)?.outside;
+/** Who marks the goods released by customs: the importer, or the broker running the file for its client off Sila
+ * (manual run AU4 F14: no one could). */
+export const releaseMarker = (st: Pick<State, "mandates" | "orgs">, s: Pick<Shipment, "importer" | "broker">) => (runsForClient(st, s) ? s.broker! : s.importer);
 
 /**
  * Released to `org` by the importer (or by the broker, to customs and the agencies). A release into a bank's exchange
@@ -121,7 +131,7 @@ export function seesDoc(st: St, s: Shipment, org: string, id: string): boolean {
   if (asker && (org === asker || org === d.submittedBy || org === d.issuer || org === d.addedFor || !!askOfDoc(st, s, id)?.sharedWith?.includes(org))) return true;
   // (the importer's own goes on like its other documents, as it releases them: below; another's stays with it)
   if (asker && !importersAsk(st, s, id)) return false;
-  if (org === s.importer || org === d.submittedBy || org === d.issuer) return true;
+  if (org === s.importer || org === d.submittedBy || org === d.issuer || (org === s.broker && runsForClient(st, s))) return true;
   // the credit and the banks' own papers stay between the parties to the sale and their banks, whatever was sent before
   // (the one exception: a valuation query, where customs asks for proof of the price actually paid and the importer
   // chooses what to give it; WTO Valuation Decision 6.1), save the proof the goods were paid, which the broker

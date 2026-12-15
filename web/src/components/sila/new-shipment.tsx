@@ -215,17 +215,17 @@ function Wizard({ client }: { client: string }) {
   const payHint = (k: Payment): string => {
     const exw = incoterm === "EXW" && (k === "cad" || k === "lc");
     // the heading names the supplier: the options say "the supplier"
-    const h = k === "advance" ? say(WIZARD_UI.youPayTheSupplierBefore)
-      : k === "open" ? say(WIZARD_UI.youPayTheSupplierAn)
-      : k === "cad" ? say(WIZARD_UI.theSupplierSBankSends)
-      : k === "ncv" ? say(WIZARD_UI.samplesOrGoodsReplacedFree)
-      : say(WIZARD_UI.yourBankOpensALetter);
+    const h = k === "advance" ? say(byBroker ? WIZARD_UI.forClientPayBefore : WIZARD_UI.youPayTheSupplierBefore)
+      : k === "open" ? say(byBroker ? WIZARD_UI.forClientPayAfter : WIZARD_UI.youPayTheSupplierAn)
+      : k === "cad" ? say(byBroker ? WIZARD_UI.forClientCollection : WIZARD_UI.theSupplierSBankSends)
+      : k === "ncv" ? say(byBroker ? WIZARD_UI.samplesForTheClient : WIZARD_UI.samplesOrGoodsReplacedFree)
+      : say(byBroker ? WIZARD_UI.forClientCredit : WIZARD_UI.yourBankOpensALetter);
     return exw ? `${h} ${say(WIZARD_UI.unusualWithExwTheTransport)}` : h;
   };
 
   // what this deal means for the file: who books the transport, whether a bank is in it, how the originals travel (goods-words.ts)
   const supplierBi = f.exporter === "__new" ? { en: f.newName.trim() } : st.orgs[f.exporter]?.short;
-  const means = dealMeansWords({ incoterm, payment: f.payment as Payment | "", collection: f.collection, drawing, financing: f.financing || undefined, mode, bill: f.bill, telex, multimodal, bulk }, supplierBi);
+  const means = dealMeansWords({ incoterm, payment: f.payment as Payment | "", collection: f.collection, drawing, financing: f.financing || undefined, mode, bill: f.bill, telex, multimodal, bulk }, supplierBi, byBroker);
   // a bank holds title to the goods through the documents: under a credit or a collection
   const banks = throughBanks(f);
 
@@ -284,7 +284,7 @@ function Wizard({ client }: { client: string }) {
           {at === "supplier" && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whoIsYourSupplier)}</h2>
+                <h2 className="text-[17px] font-semibold">{say(byBroker ? WIZARD_UI.whoIsTheClientsSupplier : WIZARD_UI.whoIsYourSupplier)}</h2>
                 <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.theCompanySellingYouThe)}</p>
                 {allSuppliers.length > SUPPLIERS_SHOWN && <div className="mt-3">
                   <label className="sr-only" htmlFor="sup-search">{say(pw.search)}</label>
@@ -316,7 +316,7 @@ function Wizard({ client }: { client: string }) {
           {at === "goods" && (
             <div className="space-y-6">
               <div>
-                <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whatAreYouImporting)}</h2>
+                <h2 className="text-[17px] font-semibold">{say(byBroker ? WIZARD_UI.whatIsTheClientImporting : WIZARD_UI.whatAreYouImporting)}</h2>
                 <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.pickTheGoodsInTnved)}</p>
                 {others.length > 0 && <h3 className="mt-4 text-[13px] font-semibold text-fg">{say(ow.firstGoods)}</h3>}
                 <div className="mt-3"><GoodsPicker union={union} codes={f.codes} onChange={(codes) => set({ codes })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
@@ -368,15 +368,15 @@ function Wizard({ client }: { client: string }) {
               {mode && <>
                 <div>
                   <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.deliveryTerms)}</h2>
-                  <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.asOnTheSupplierS)}</p>
-                  <h3 className="mt-4 text-[13px] font-semibold text-muted">{say(WIZARD_UI.youBookTheTransport)}</h3>
+                  <p className="mt-1 text-[13px] text-muted">{say(byBroker ? WIZARD_UI.asInTheClientsContract : WIZARD_UI.asOnTheSupplierS)}</p>
+                  <h3 className="mt-4 text-[13px] font-semibold text-muted">{say(byBroker ? WIZARD_UI.theClientBooksTheTransport : WIZARD_UI.youBookTheTransport)}</h3>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">{terms.filter((t) => buyerCarries(t.k)).map(termButton)}</div>
                   <h3 className="mt-4 text-[13px] font-semibold text-muted">{say(WIZARD_UI.theSupplierBooksTheTransport)}</h3>
                   <div className="mt-2 grid gap-2 sm:grid-cols-2">{terms.filter((t) => !buyerCarries(t.k)).map(termButton)}</div>
                 </div>
                 {incoterm && <div>
-                  <h2 className="text-[17px] font-semibold">{say(wizardWords.howPay(supplierBi))}</h2>
-                  <p className="mt-1 text-[13px] text-muted">{say(WIZARD_UI.itDecidesWhenTheSupplier)}</p>
+                  <h2 className="text-[17px] font-semibold">{say(wizardWords.howPay(supplierBi, byBroker))}</h2>
+                  <p className="mt-1 text-[13px] text-muted">{say(byBroker ? WIZARD_UI.itDecidesForTheClient : WIZARD_UI.itDecidesWhenTheSupplier)}</p>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {PAYMENTS.filter((p) => !others.length || SEVERAL.includes(p.k)).map((p) => (
                       <button key={p.k} onClick={() => set({ payment: p.k })} aria-pressed={f.payment === p.k} className={choice(f.payment === p.k)}>
@@ -387,7 +387,7 @@ function Wizard({ client }: { client: string }) {
                   {/* under a credit: a new one, or a further shipment under one already issued that allows partial shipments (UCP 600 Art. 31 a) */}
                   {f.payment === "lc" && credits.length > 0 && <div className="mt-3 flex flex-wrap gap-2">
                     <button onClick={() => set({ credit: "" })} className={cx(choice(!drawing), "flex-1 basis-56")}>
-                      <span className="block font-medium text-fg">{say(WIZARD_UI.aNewLetterOfCredit)}</span><span className="mt-0.5 block text-[12px] text-muted">{say(WIZARD_UI.yourBankIssuesItAgainst)}</span>
+                      <span className="block font-medium text-fg">{say(WIZARD_UI.aNewLetterOfCredit)}</span><span className="mt-0.5 block text-[12px] text-muted">{say(byBroker ? WIZARD_UI.forClientCreditNew : WIZARD_UI.yourBankIssuesItAgainst)}</span>
                     </button>
                     {credits.map((k) => (
                       <button key={k.file} onClick={() => set({ credit: k.file })} className={cx(choice(drawing?.file === k.file), "flex-1 basis-56")}>
@@ -397,8 +397,8 @@ function Wizard({ client }: { client: string }) {
                   </div>}
                   {/* a collection is against payment or against acceptance of a draft (URC 522) */}
                   {f.payment === "cad" && <div className="mt-3 flex flex-wrap gap-2">
-                    {([["dp", say(WIZARD_UI.againstPaymentDP), say(WIZARD_UI.youPayThenYourBank)],
-                      ["da", say(WIZARD_UI.againstAcceptanceDA), say(WIZARD_UI.youAcceptADraftPayable)]] as const).map(([k, n, h]) => (
+                    {([["dp", say(WIZARD_UI.againstPaymentDP), say(byBroker ? WIZARD_UI.forClientDp : WIZARD_UI.youPayThenYourBank)],
+                      ["da", say(WIZARD_UI.againstAcceptanceDA), say(byBroker ? WIZARD_UI.forClientDa : WIZARD_UI.youAcceptADraftPayable)]] as const).map(([k, n, h]) => (
                       <button key={k} onClick={() => set({ collection: k })} className={cx(choice((f.collection ?? "dp") === k), "flex-1 basis-56")}>
                         <span className="block font-medium text-fg">{n}</span><span className="mt-0.5 block text-[12px] text-muted">{h}</span>
                       </button>
@@ -406,12 +406,12 @@ function Wizard({ client }: { client: string }) {
                   </div>}
                   {/* paid through the banks against payment: the importer's bank may finance it (the bank decides) */}
                   {financeable(f) && <div className="mt-4">
-                    <h3 className="text-[14px] font-semibold">{say(WIZARD_UI.doesYourBankFinanceIt)}</h3>
+                    <h3 className="text-[14px] font-semibold">{say(byBroker ? WIZARD_UI.forClientFinance : WIZARD_UI.doesYourBankFinanceIt)}</h3>
                     {/* (chosen once, with the file: the owner, 3 November) */}
                     <p className="mt-0.5 text-[12.5px] text-muted">{say(WIZARD_UI.chosenNowWithTheFile)}</p>
                     <div className="mt-2 grid gap-2 sm:grid-cols-3">
-                      {([["", say(WIZARD_UI.notFinanced), say(WIZARD_UI.youPayTheBankFor)],
-                        ["trust_receipt", say(WIZARD_UI.importLoanAgainstATrust), say(WIZARD_UI.theBankPaysReleasesThe)]] as const).filter(([k]) => !k || HOME.financing.includes(k as "trust_receipt")).map(([k, n, h]) => (
+                      {([["", say(WIZARD_UI.notFinanced), say(byBroker ? WIZARD_UI.forClientNotFinanced : WIZARD_UI.youPayTheBankFor)],
+                        ["trust_receipt", say(WIZARD_UI.importLoanAgainstATrust), say(byBroker ? WIZARD_UI.forClientLoan : WIZARD_UI.theBankPaysReleasesThe)]] as const).filter(([k]) => !k || HOME.financing.includes(k as "trust_receipt")).map(([k, n, h]) => (
                         <button key={k} onClick={() => set({ financing: k })} aria-pressed={(f.financing ?? "") === k} className={choice((f.financing ?? "") === k)}>
                           <span className="block font-medium text-fg">{n}</span><span className="mt-0.5 block text-[12px] text-muted">{h}</span>
                         </button>
@@ -579,7 +579,7 @@ function Wizard({ client }: { client: string }) {
                 <h3 className="text-[14px] font-semibold">{say(WIZARD_UI.whatHappensWhenYouOpen)}</h3>
                 <ul className="mt-2 space-y-1.5 text-[13.5px] text-fg">
                   {/* the order first; under a credit the supplier's proforma follows, and what it ships and presents follows the credit */}
-                  <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{L(orderGoesWords({ name: supplierName, email: supplierEmail, payment: f.payment, credit: drawing?.ref, docs: fromSupplier }))}</li>
+                  <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{L(orderGoesWords({ name: supplierName, email: supplierEmail, payment: f.payment, credit: drawing?.ref, docs: fromSupplier, client: byBroker }))}</li>
                   {/* each further supplier: its own invoice, asked as the file opens, on its own link (D248) */}
                   {others.map((_, k) => <li key={`other-${k}`} className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(ow.asked(otherName(k)))}</li>)}
                   {/* the importer's forwarder books once the deal stands: after the proforma, the credit, or the payment in advance */}
@@ -589,8 +589,9 @@ function Wizard({ client }: { client: string }) {
                     ? say(WIZARD_UI.theBillOfLadingIs)
                     : say(WIZARD_UI.theBillOfLadingIs2)}</li>}
                   {/* (goods of the Union: no broker, so neither its appointment nor its choice: QA CW-06, RC-05) */}
-                  {!union && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.papers(signing ? "signing" : mandate ? "signed" : undefined))}</li>}
-                  {!union && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{signing ? say(openingWords.signing(brokerName))
+                  {!union && byBroker && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.forClient(mandate?.contract?.no))}</li>}
+                  {!union && !byBroker && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{say(openingWords.papers(signing ? "signing" : mandate ? "signed" : undefined))}</li>}
+                  {!union && !byBroker && <li className="flex gap-2"><Check className="mt-0.5 size-4 shrink-0 text-sea-600" />{signing ? say(openingWords.signing(brokerName))
                     : byEmail ? say(openingWords.byEmail(brokerName))
                     : arranging ? say(openingWords.arranging(arranging === "supplier" ? "supplier" : arranging === "line" ? "line" : "forwarder",
                         arranging === "supplier" ? supplierName : clrPick === "__fwd" ? f.fwdName.trim() : clrPick === "__new" && f.clrName?.trim() ? f.clrName.trim() : clrPick && !clrPick.startsWith("__") ? L(st.orgs[clrPick]?.short ?? { en: "", ru: "" }) : undefined))
@@ -607,7 +608,8 @@ function Wizard({ client }: { client: string }) {
                 </ul>
               </div>
               {/* how what comes in goes on: by the importer's hand, or by itself to the parties that use it */}
-              {(
+              {/* (not for a broker opening the file for its client: what comes in is its own, there is nothing to send on) */}
+              {!byBroker && (
                 <fieldset className="mt-4 rounded-xl border border-line bg-white p-4">
                   <legend className="px-1 text-[14px] font-semibold">{say(WIZARD_UI.whenDocumentsComeIn)}</legend>
                   <div className="space-y-3 text-[13.5px]">
@@ -657,7 +659,7 @@ function Wizard({ client }: { client: string }) {
                     <ul className="divide-y divide-line">
                       {items.map((i) => (
                         <li key={i.key} className="flex items-center justify-between gap-3 px-5 py-2.5 text-[12.5px]">
-                          <span className="min-w-0"><span className="block truncate font-medium">{L(i.label)}</span><span className="block truncate text-[12px] text-muted">{i.type === "MANDATE" && covering ? <>{say(WIZARD_UI.coveredByYourAppointmentOf)} {L(st.orgs[covering].short)}</> : <>{dueWords(i) && !(union && i.due === "before_declaration") && <>{L(dueWords(i)!)} · </>}{unnamedAgent(i) ? L(unnamedAgent(i)!) : f.forwarder && i.owner === draft.forwarder ? (fwdName || say(WIZARD_UI.yourForwarder)) : i.owner === me.org.id ? say(WIZARD_UI.you) : i.owner.startsWith("__other_") ? say(ow.owner(otherName(+i.owner.slice(8)))) : !st.orgs[i.owner] ? (supplierName || say(WIZARD_UI.yourSupplierShort)) : <OrgLine org={st.orgs[i.owner]} />}</>}</span>
+                          <span className="min-w-0"><span className="block truncate font-medium">{L(i.label)}</span><span className="block truncate text-[12px] text-muted">{i.type === "MANDATE" && covering ? byBroker ? <>{say(WIZARD_UI.yourContractWithTheClient)}{mandate?.contract ? ` ${mandate.contract.no}` : ""}</> : <>{say(WIZARD_UI.coveredByYourAppointmentOf)} {L(st.orgs[covering].short)}</> : <>{dueWords(i) && !(union && i.due === "before_declaration") && <>{L(dueWords(i)!)} · </>}{unnamedAgent(i) ? L(unnamedAgent(i)!) : f.forwarder && i.owner === draft.forwarder ? (fwdName || say(WIZARD_UI.yourForwarder)) : i.owner === me.org.id ? say(WIZARD_UI.you) : i.owner.startsWith("__other_") ? say(ow.owner(otherName(+i.owner.slice(8)))) : !st.orgs[i.owner] ? (supplierName || say(byBroker ? WIZARD_UI.theClientsSupplier : WIZARD_UI.yourSupplierShort)) : <OrgLine org={st.orgs[i.owner]} />}</>}</span>
                             {/* (the commercial invoice decides it, ТК ЕАЭС ст. 108: not for food, whose batches and expiry it gives) */}
                             {i.type === "PL" && !packingKept(pst, pv) && <span className="block text-[12px] text-muted">{L(packingAskedWords(draft))}</span>}</span>
                           {i.type === "MANDATE" && (signs || byEmail) && <span className="shrink-0 text-[12px] text-muted">{say(WIZARD_UI.signedAsTheFileOpens)}</span>}

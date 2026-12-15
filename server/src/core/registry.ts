@@ -287,7 +287,7 @@ export const TYPED = {
   confirmPayment: spec(t(id), onFile),
   markPaid: spec(t(id), onFile),
   confirmPriceChange: spec(t(id), onFile, { ws: ["trade"] }),
-  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional(), no: z.string().trim().max(40).optional() }).strict().optional()), onFile, { ws: ["trade"] }),
+  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional(), no: z.string().trim().max(40).optional() }).strict().optional()), onFile, { ws: ["trade", "broker"] }),
   recordEarlyRelease: spec(t(id, z.object({ ref: z.string().trim().min(3).max(40), basis: z.enum(["aeo", "priority", "investment", "listed"]), on: iso.optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
   openAsked: spec(t(id, z.string().min(1).max(60)), onFile),
   receiveBills: spec(t(id), onFile, { ws: ["trade"] }),
@@ -426,7 +426,7 @@ export const TYPED = {
   inviteOrg: spec(t(text(200), country, email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string }), { ws: ["trade", "broker"] }),
   inviteClient: spec(t(text(200), email), () => ({}), { ws: ["broker"] }),
   // a client the brokerage holds a contract with, signed outside Sila: the companies of its ИНН decide whether it is recorded already
-  recordClient: spec(t(z.object({ name: text(200), inn: z.string().regex(/^\s*\d{10}(\d{2})?\s*$/), kpp: text(12).optional(), email: email.optional(), contract: z.object({ no: text(60), on: z.string().max(40) }).strict() }).strict()),
+  recordClient: spec(t(z.object({ name: text(200), inn: z.string().regex(/^\s*\d{10}(\d{2})?\s*$/), kpp: text(12).optional(), ogrn: z.string().regex(/^\s*\d{13}(\d{2})?\s*$/), address: text(300), email: email.optional(), contract: z.object({ no: text(60), on: z.string().max(40) }).strict() }).strict()),
     (a, actor) => ({ orgsByInn: (a[0] as { inn: string }).inn.replace(/\s/g, ""), mandatesOf: [actor.org] }), { ws: ["broker"] }),
   // the brokerage by its e-mail (one already on Sila is appointed, not invited), and the importer's appointments
   inviteBroker: spec(t(text(200), email, id.optional()), (a, actor) => ({ ...(a[2] ? { files: [a[2] as string] } : {}), mandatesOf: [actor.org], partyEmails: [{ email: a[1] as string, kind: "broker" as const }] }), { ws: ["trade"] }),

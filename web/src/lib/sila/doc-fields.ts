@@ -8,7 +8,7 @@ import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
 import { afterImportField, freightAfterArrivalField, freightTruckField } from "./goods-words";
 import { BILL_UI } from "./bill-ui";
-import { BORDER_OF_ENTRY, craftField, orderIssuerField, SEA_BILL_FIELDS } from "./mode-words";
+import { BORDER_OF_ENTRY, DESTINATION_OFFICE, craftField, orderIssuerField, SEA_BILL_FIELDS } from "./mode-words";
 import type { DocType, Mode, Payment, Shipment, State } from "./types";
 
 // What each document states, one table (docs/build/FACTS-PLAN.md step 7, the owner, 18 November: "ensure that the
@@ -231,7 +231,7 @@ export function docFields(type: DocType): Row[] {
     add({ key: "pol", widget: "port", label: (c) => carried(c) === "rail" ? ENTRY_UI.stationOfDeparture : ENTRY_UI.loadedAt, read: "pol", start: () => "" },
       // (where the goods come in: the ports by sea, the airport by air, the border posts by land, the station of
       // destination by rail, a crossing's or one inland; by air Russia's one airport)
-      { key: "pod", widget: "post", label: (c) => carried(c) === "land" ? BORDER_OF_ENTRY : carried(c) === "rail" ? ENTRY_UI.stationOfDestination : carried(c) === "air" ? ENTRY_UI.arrivesAt : ENTRY_UI.dischargedAt, read: "pod",
+      { key: "pod", widget: "post", label: (c) => carried(c) === "land" ? (c.s?.post && POSTS[c.s.post]?.inland ? DESTINATION_OFFICE : BORDER_OF_ENTRY) : carried(c) === "rail" ? ENTRY_UI.stationOfDestination : carried(c) === "air" ? ENTRY_UI.arrivesAt : ENTRY_UI.dischargedAt, read: "pod",
         start: () => { const air = AIR.includes(type) ? Object.values(POSTS).filter((p) => p.mode === "air") : []; return air.length === 1 ? air[0].name.en : ""; } });
     if (SEA.includes(type)) add(text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, placeholder: "MSKU1234565, MSKU7654321", start: () => "" }),
       // (and the seals on them, as the bill states them: LB-05)
