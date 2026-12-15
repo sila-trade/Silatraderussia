@@ -170,7 +170,7 @@ describe("the collecting bank", () => {
     expect(setStandingWords(st, file(id), set, desk.org).en).toMatch(/^Sent to you for collection on /);
     // working on the file from its link, it has joined it: Sila e-mails it the documents presented
     expect(st.mails.some((m) => m.to === desk.org && m.shipment === id)).toBe(true);
-    COMMANDS.receiveOriginals(st, desk, id, set.id);
+    COMMANDS.receiveOriginals(st, desk, id, set.id, "IN-1");
     advise(desk, id, set.id, "STB-P-1");
     COMMANDS.recordBankAct(st, desk, id, set.id, "released", "STB-R-1");
     // paid and released: the proceeds go to the seller, and only then is its part done
@@ -270,7 +270,7 @@ describe("the collecting bank", () => {
     if (!(st.bankSets ?? []).some((x) => x.shipment === id && x.presentedAt)) COMMANDS.presentAsTheyAre(st, supplier, id);
     const set = sets(id)[0];
     expect(set?.to).toBe(desk.org);
-    COMMANDS.receiveOriginals(st, desk, id, set.id);
+    COMMANDS.receiveOriginals(st, desk, id, set.id, "IN-1");
     advise(desk, id, set.id, "STB-P-2");
     COMMANDS.recordBankAct(st, desk, id, set.id, "accepted", "STB-A-2", "", [], { maturity: new Date(Date.parse(AT) + 60 * 86_400_000).toISOString() });
     setEnv({ now: () => Date.parse(AT) + 61 * 86_400_000 });
@@ -322,7 +322,7 @@ describe("the collecting bank", () => {
     COMMANDS.answerCollection(st, desk, id, true);
     const set = sets(id)[0];
     expect(canAnswerPresentation(st, file(id), imp, set)).toBe(false);
-    COMMANDS.receiveOriginals(st, desk, id, set.id);
+    COMMANDS.receiveOriginals(st, desk, id, set.id, "IN-1");
     const mails = st.mails.length;
     advise(desk, id, set.id, "STB-P-4");
     // the importer is asked at once, with what it pays, for which documents, and where to open them
@@ -404,7 +404,7 @@ describe("the declaration, paid through the banks", () => {
     // ЕАЭС ст. 80 п. 6, ст. 108 п. 3), the approval not waiting for the bank
     expect(ready()).toHaveLength(1);
     expect(approveBlockers(st, file(id), broker).map((b) => b.code)).not.toContain("bank_documents");
-    COMMANDS.receiveOriginals(st, desk, id, set.id);
+    COMMANDS.receiveOriginals(st, desk, id, set.id, "IN-1");
     advise(desk, id, set.id, "STB-P-9");
     // paid and released: the originals reach the importer, and the broker isn't told it is ready a second time
     COMMANDS.recordBankAct(st, desk, id, set.id, "released", "STB-R-9");

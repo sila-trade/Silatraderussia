@@ -610,9 +610,10 @@ function ListQuestion({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boo
           </div>
           {!readOnly && (x.said
             ? <button onClick={() => listedAgain(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "shrink-0 px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.takeItBack)}</button>
-            : <div className="flex shrink-0 gap-1.5">
-                <button onClick={() => isListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.theseAreTheGoods)}</button>
-                <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "px-2.5 py-1 text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>
+            // (the pair wraps, and each button's words with it, at phone width: PS-05)
+            : <div className="flex min-w-0 max-w-full flex-wrap gap-1.5">
+                <button onClick={() => isListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "max-w-full whitespace-normal px-2.5 py-1 text-left text-[12.5px]")}>{say(CHECKLIST_UI.theseAreTheGoods)}</button>
+                <button onClick={() => notListed(me.actor, s.id, x.hs, x.row.key)} className={cx(btn.secondary, "max-w-full whitespace-normal px-2.5 py-1 text-left text-[12.5px]")}>{say(CHECKLIST_UI.notTheseProducts)}</button>
               </div>)}
         </div>
       ))}

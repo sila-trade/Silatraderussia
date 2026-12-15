@@ -1,5 +1,5 @@
 import type { Tri } from "./i18n";
-import { PRICING } from "./site";
+import { HOSTING, PRICING } from "./site";
 
 // (the public site's own copy carries Russian too: it shows on the site's pages, never on the platform's)
 const b = (en: string, ru?: string): Tri => ({ en, ...(ru ? { ru } : {}) });
@@ -27,7 +27,7 @@ export const FAQ: FaqItem[] = [
     a: PRICING },
   { id: "modes", for: ["general", "importers", "logistics"],
     q: b("Which modes and ports does Sila cover?", "Какие виды транспорта и пункты пропуска охватывает Sila?"),
-    a: b("Sea, air and road, from any origin. In Russia: the ports of Saint Petersburg, Novorossiysk and Vladivostok, Sheremetyevo Airport and the road crossings, including Pogranichny and Verkhny Lars.", "Морской, воздушный, автомобильный и железнодорожный транспорт из любой страны происхождения. В России — морские порты Санкт-Петербурга, Новороссийска и Владивостока, аэропорт Шереметьево и автомобильные пункты пропуска, включая Пограничный и Верхний Ларс.") },
+    a: b("Sea, air, road and rail, from any origin. In Russia: the ports of Saint Petersburg, Novorossiysk and Vladivostok, Sheremetyevo Airport and the road crossings, including Pogranichny and Verkhny Lars.", "Морской, воздушный, автомобильный и железнодорожный транспорт из любой страны происхождения. В России — морские порты Санкт-Петербурга, Новороссийска и Владивостока, аэропорт Шереметьево и автомобильные пункты пропуска, включая Пограничный и Верхний Ларс.") },
   { id: "ebl-valid", for: ["general", "logistics"],
     q: b("Is an electronic bill of lading valid in Russia?", "Действителен ли электронный коносамент в России?"),
     a: b("An electronic document signed with a qualified electronic signature is the equal of a paper one signed by hand (Federal Law 63-FZ, Art. 6): sea waybills and delivery orders can be electronic. A negotiable eBL rests on the rulebook of the platform that issues it, as no Russian law provides for it yet, with paper as the fallback.", "Электронный документ, подписанный квалифицированной электронной подписью, равнозначен бумажному документу с собственноручной подписью (Федеральный закон № 63-ФЗ, ст. 6): морская накладная и деливери-ордер могут быть электронными. Электронный коносамент как товарораспорядительный документ опирается на правила платформы, которая его выдает, — специального закона о нем в России пока нет; бумажный коносамент остается запасным вариантом."),
@@ -99,8 +99,8 @@ export const FAQ: FaqItem[] = [
     q: b("Does Sila work with letters of credit?", "Работает ли Sila с аккредитивами?"),
     a: b("Yes. The letter of credit is one of the file's documents, and Sila checks the others against its terms. The importer sends them to its bank through a secure link; the bank examines and pays in its own systems.", "Да. Аккредитив — один из документов досье, и Sila сверяет с его условиями остальные документы. Импортер направляет их своему банку по защищенной ссылке; банк проверяет документы и производит платеж в своих системах.") },
   { id: "certified", for: ["general", "customs", "banks"],
-    q: b("Is Sila's hosting certified?", "Сертифицирован ли хостинг Sila?"),
-    a: b("Sila runs on hosting independently audited to SOC 2 Type II and ISO/IEC 27001: Render for the application, Neon for the database. Sila's own ISO 27001 certification is in progress.", "Sila работает на хостинге, прошедшем независимый аудит по SOC 2 Type II и ISO/IEC 27001: Render для приложения и Neon для базы данных. Собственная сертификация Sila по ISO 27001 в процессе."),
+    q: b("Where does Sila keep data, and is its hosting certified?", "Где Sila хранит данные и сертифицирован ли ее хостинг?"),
+    a: HOSTING,
     link: { href: "/platform/security/", label: b("Security and trust", "Безопасность и доверие") } },
 ];
 

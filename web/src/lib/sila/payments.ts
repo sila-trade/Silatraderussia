@@ -115,6 +115,8 @@ export const customsFee = (customsValueRub: number, codes: readonly (string | un
  */
 const SETUP_FEE = [1_000, 1_500, 2_500, 4_000, 6_000, 8_000, 10_000, 15_000] as const;
 export const setupFee = (valueRub: number) => SETUP_FEE[FEE_SCALE.findIndex(([upTo]) => valueRub <= upTo)];
+/** The smallest top-up: the lowest fee step, so that a balance topped up opens at least one file (FD-11). */
+export const MIN_TOP_UP: number = SETUP_FEE[0];
 /** The fee's bands as «Финансы» lists them: from (exclusive, but the first), up to (inclusive), the fee. */
 export const FEE_BANDS: readonly [from: number, upTo: number, fee: number][] = FEE_SCALE.map(([upTo], i) => [i ? FEE_SCALE[i - 1][0] : 0, upTo, SETUP_FEE[i]]);
 /** An importer's balance with Sila, in roubles: the top-ups recorded less the fees charged and the refunds paid (its

@@ -249,7 +249,6 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
   // duty at stake (not for a product the export declaration already prices: that is the stronger evidence)
   const priced = new Set(exported?.under.map((g) => g.hs) ?? []);
   const uplift = cifUplift(st, s), level = LOOK_CLOSELY, pct = Math.round(level * 100), rateOf = stakeRate(st, s);
-  const whose = b("the level of the EU's published method", "уровень по опубликованной методике ЕС");
   for (const [i, l] of (uplift === undefined ? [] : weighedLines(st, s)).entries()) {
     const at = { currency: l.currency ?? invoiceCurrency(st, s), uplift: uplift![i], rate: rateOf(l) };
     // far above them, more than three times their price on the measure kinder to the trader, whatever the duty: medium,
@@ -262,7 +261,7 @@ export function signalsOf(st: State, s: Shipment, now = clock()): Signal[] {
     // (nothing at stake, duty-free goods included: no signal. Comtrade's prices, by six-digit code and per kilo, are too
     // coarse to say goods are other than declared: the owner, 30 October)
     if (!v || v.ratio >= level || v.stake <= 0) continue;
-    out.push({ key: `valuation-${l.hs}`, level: "high", why: renderBi(msg("signals.signalsOf.6", { pct: { code: `${pct}` }, whose: { text: whose } })), text: valuationText(l, v), stake: v.stake });
+    out.push({ key: `valuation-${l.hs}`, level: "high", why: renderBi(msg("signals.signalsOf.6", { pct: { code: `${pct}` } })), text: valuationText(l, v), stake: v.stake });
   }
   // an approval still missing close to arrival
   // (only once the arrival date is known)

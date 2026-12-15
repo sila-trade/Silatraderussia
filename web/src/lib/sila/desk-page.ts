@@ -1,4 +1,4 @@
-import { msg, fragment } from "./msg";
+import { msg, fragment, renderBi } from "./msg";
 import { fmtMoney } from "../format";
 import type { Bi } from "../i18n";
 import { paperExpiresWords, papersNeededWords, renewPaperWords } from "./account-words";
@@ -46,10 +46,13 @@ function papersBlock(me: Me): PageBlock {
 
 /** What a bank is on a file: by how the goods are paid for and to whom they are consigned. */
 export function bankRoleWords(s: Shipment, org: string): Bi | undefined {
-  if (holdingBank(s) === org) return b("The goods are consigned to you", "Товары отгружены на ваше имя");
-  if (s.sellerBank === org) return s.payment === "lc" ? b("Nominated bank", "Исполняющий банк") : b("Remitting bank", "Банк-ремитент");
-  if (s.bank === org) return s.payment === "lc" ? b("Issuing bank", "Банк-эмитент") : s.payment === "cad" ? b("Collecting bank", "Инкассирующий банк") : b("Buyer's bank", "Банк покупателя");
-  return undefined;
+  // (its role by the payment, and the goods consigned to it beside it where they are: a bank may be both, FD-09)
+  const role = s.sellerBank === org ? (s.payment === "lc" ? b("Nominated bank", "Исполняющий банк") : b("Remitting bank", "Банк-ремитент"))
+    : s.bank === org ? (s.payment === "lc" ? b("Issuing bank", "Банк-эмитент") : s.payment === "cad" ? b("Collecting bank", "Инкассирующий банк") : b("Buyer's bank", "Банк покупателя"))
+    : undefined;
+  const held = holdingBank(s) === org;
+  if (role && held) return renderBi(msg("desk.bankRole.held", { role: { text: role } }));
+  return role ?? (held ? b("The goods are consigned to you", "Товары отгружены на ваше имя") : undefined);
 }
 
 /** Whose file it is for the bank: the importer, for its own bank; the seller, for the bank it presents through. */

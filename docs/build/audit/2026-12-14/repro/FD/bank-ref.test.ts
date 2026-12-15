@@ -18,8 +18,9 @@ describe("the bank's decision on the documents carries its reference", () => {
     COMMANDS.resolveReview(st, seller, "RV-0415-COO");
     const set = sets()[0];
     COMMANDS.sendSetOriginals(st, seller, FILE, set.id, "DHL", "DHL-0415");
-    COMMANDS.receiveOriginals(st, bank, FILE, set.id, "");
-    // before the fix: both recorded, each act's ref ""
-    expect(() => COMMANDS.recordBankAct(st, bank, FILE, set.id, "complying", "")).toThrow();
+    // before the fix: both recorded, each act's ref ""; after it, each refused without the bank's reference
+    expect(() => COMMANDS.receiveOriginals(st, bank, FILE, set.id, "")).toThrow(/reference/);
+    COMMANDS.receiveOriginals(st, bank, FILE, set.id, "SB-IN-0415");
+    expect(() => COMMANDS.recordBankAct(st, bank, FILE, set.id, "complying", "")).toThrow(/reference/);
   });
 });

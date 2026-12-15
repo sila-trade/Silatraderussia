@@ -189,7 +189,7 @@ function bankActs(id: string, n: number): boolean {
   if ((s.payment !== "lc" && s.payment !== "cad") || !s.bank) return false;
   let did = false;
   for (const set of (st.bankSets ?? []).filter((x) => x.shipment === id && x.to === s.bank && !x.replacedBy && !x.acts?.some((a) => a.kind === "released" || a.kind === "accepted"))) {
-    if (awaitingOriginals(set)) COMMANDS.receiveOriginals(st, actor(s.bank), id, set.id);
+    if (awaitingOriginals(set)) COMMANDS.receiveOriginals(st, actor(s.bank), id, set.id, "IN-1");
     if (s.payment === "lc") {
       COMMANDS.recordBankAct(st, actor(s.bank), id, set.id, "complying", `C-${n}`);
       COMMANDS.recordBankAct(st, actor(s.bank), id, set.id, "released", `R-${n}`);

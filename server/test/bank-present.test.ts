@@ -80,7 +80,7 @@ describe("the documents under a credit", () => {
     // once: nothing more is due while the bank examines it
     expect(presentationDue(st, file(), new Date(Date.parse(AT) + 86_400_000).toISOString())).toBeUndefined();
     // the seller sends the originals; the bank records them received, then decides
-    expect(() => COMMANDS.receiveOriginals(st, seller, FILE, set.id)).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.receiveOriginals(st, seller, FILE, set.id, "IN-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     COMMANDS.sendSetOriginals(st, seller, FILE, set.id, "DHL", "DHL-0415");
     COMMANDS.receiveOriginals(st, bank, FILE, set.id, "QB-IN-9");
     expect(examineBy(sets()[0])).toBeTruthy();
@@ -149,7 +149,7 @@ describe("the documents under a credit", () => {
     confirmCoo();
     const first = sets()[0];
     const inv = itemOf("INV").doc!;
-    COMMANDS.receiveOriginals(st, bank, FILE, first.id);
+    COMMANDS.receiveOriginals(st, bank, FILE, first.id, "IN-1");
     COMMANDS.recordBankAct(st, bank, FILE, first.id, "discrepant", "QB-DISC-3", "Invoice doesn't state the credit number", [inv], { disposal: "holding" });
     expect(itemOf("INV").state).toBe("needs_correction");
     expect(sets()).toHaveLength(1);
@@ -164,7 +164,7 @@ describe("the documents under a credit", () => {
   it("refused and held, the refusal leads the seller's and the bank's steps, never a bare correction; declined by the applicant, the documents aren't released (manual run E5, F39, F40)", () => {
     confirmCoo();
     const first = sets()[0], now = Date.parse(AT) + 86_400_000;
-    COMMANDS.receiveOriginals(st, bank, FILE, first.id);
+    COMMANDS.receiveOriginals(st, bank, FILE, first.id, "IN-1");
     COMMANDS.recordBankAct(st, bank, FILE, first.id, "discrepant", "QB-DISC-5", "The invoice doesn't state the credit number", [itemOf("INV").doc!], { disposal: "holding" });
     const planOf = (org: string) => {
       const v = viewFor(st, org), s = v.shipments.find((x) => x.id === FILE)!, p = Object.values(v.people).find((x) => x.org === org)!;
@@ -189,7 +189,7 @@ describe("the documents under a credit", () => {
     const first = sets()[0], s0 = file();
     const actorOf = (org: string) => ({ org, person: Object.values(st.people).find((x) => x.org === org)!.id });
     const broker = actorOf(s0.broker!), importer = actorOf(s0.importer);
-    COMMANDS.receiveOriginals(st, bank, FILE, first.id);
+    COMMANDS.receiveOriginals(st, bank, FILE, first.id, "IN-1");
     COMMANDS.recordBankAct(st, bank, FILE, first.id, "discrepant", "QB-DISC-6", "The invoice doesn't state the credit number", [itemOf("INV").doc!], { disposal: "holding" });
     const rowIn = (org: string) => { const v = viewFor(st, org), s = v.shipments.find((x) => x.id === FILE)!; return { v, s, it: s.checklist.find((i) => i.type === "INV")! }; };
     // the broker reads the invoice as sent (the refusal is the sale's); its send back once showed there and the server
@@ -261,7 +261,7 @@ describe("the documents under a credit", () => {
     confirmCoo();
     const first = sets()[0];
     const docs = [itemOf("INV").doc!, first.docs.find((d) => d !== itemOf("INV").doc!)!];
-    COMMANDS.receiveOriginals(st, bank, FILE, first.id);
+    COMMANDS.receiveOriginals(st, bank, FILE, first.id, "IN-1");
     COMMANDS.recordBankAct(st, bank, FILE, first.id, "discrepant", "QB-DISC-4", "Two documents differ from the credit", docs, { disposal: "holding" });
     const org = file().importer, v = viewFor(st, org), s = v.shipments.find((x) => x.id === FILE)!, p = Object.values(v.people).find((x) => x.org === org)!;
     const me = { ws: "trade", org: v.orgs[org], person: p, actor: { org, person: p.id }, admin: true, licensed: true, st: v } as never;

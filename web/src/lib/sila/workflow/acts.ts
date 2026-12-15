@@ -769,8 +769,10 @@ export function leadAct(st: Pick<State, "requests" | "notices" | "bankSets" | "d
   if (open) return { tone: "do", act: open };
   const ws = waits();
   if (ws.length) return { tone: "wait", act: ws[0].a, on: ws[0].on, need: nextNeed(s, acts, ws[0].a) };
-  // (nothing of its own left on the file, nor anything it asked for: its part is done)
-  return { tone: "done", finished: !acts.some((a) => a.state !== "done" && (a.org === org || asks(a))) };
+  // (nothing of its own left on the file, nor anything it asked for: its part is done, once it did a part; one whose
+  // acts haven't begun, the bank the seller presents through before the documents reach it, has nothing to do yet, FD-03)
+  const mineOrAsked = (a: ActNow) => a.org === org || asks(a);
+  return { tone: "done", finished: acts.some((a) => a.state === "done" && mineOrAsked(a)) && !acts.some((a) => a.state !== "done" && mineOrAsked(a)) };
 }
 
 /** One step of the file as the step list shows it: its acts, and where it stands (done, now: an act open, upcoming). */

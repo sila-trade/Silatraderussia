@@ -7,7 +7,7 @@ import { againstTerms, awaitingOriginals, bankOpen, shortList, heldBack, bankSet
 import { actMatures, adviceWords, amendmentWords, creditChanges, answerCollectionWords, callStatus, collectionSetOf, collectionStepsWords, collectionTermsLine, comingToBankWords, docsCount, draweeSaidWords, goodsAtBankWords, importerBankRow, importerBanksSub, instructBankWords, presentationAnswerWords, presentedSetOf, presentSetWords, presentToBankWords, receiveOriginalsWords, recordActWords, replacedSince, sellerBankWords, setCardSub, setPageWords, sendAdviceWords, sendOriginalsWords, setAtBankWords, setStandingWords, waiverAnswerWords } from "./bank-words";
 import { amendmentWaiting, collectingOf, creditAmendedBy, creditDoc, isOpen } from "./engine";
 import { eblReady } from "./kyb";
-import { type Actor, bankJoined, billNotHeld, canAskAnotherBank, canActOnSet, canAnswerAmendment, canAnswerCollection, canMakeBankSet, onImporterSide, canAnswerPresentation, canAnswerWaiver, canInstructCollection, canNameBank, canPresentNow, canPresentSet, canReceiveOriginals, canReleaseGoods, canSendAdvice, canSendSetOriginals } from "./policy";
+import { type Actor, bankingLive, bankJoined, billNotHeld, canAskAnotherBank, canActOnSet, canAnswerAmendment, canAnswerCollection, canMakeBankSet, onImporterSide, canAnswerPresentation, canAnswerWaiver, canInstructCollection, canNameBank, canPresentNow, canPresentSet, canReceiveOriginals, canReleaseGoods, canSendAdvice, canSendSetOriginals } from "./policy";
 import type { BankAct, BankActKind, BankSet, Doc, Shipment, State } from "./types";
 import { throughBanks } from "./types";
 import { bankAtWork, bankSpace } from "./view";
@@ -133,6 +133,8 @@ export function importerBanksCard(st: State, s: Shipment, org: string, a: Actor)
 export function sellerBankCard(st: State, s: Shipment, org: string) {
   if (org !== s.exporter || !throughBanks(s)) return undefined;
   const named = s.sellerBank ? st.orgs[s.sellerBank] : undefined;
+  // (no form to name it where the rule refuses one: the file cancelled, or settled through the banks; FD-10)
+  if (!named && !bankingLive(s)) return undefined;
   const link = named && !bankJoined(st, s, named.id) ? st.requests.find((r) => r.shipment === s.id && r.to === named.id && r.from === s.exporter && requestOpen(r)) : undefined;
   return { named, link, words: sellerBankWords(st, s) };
 }

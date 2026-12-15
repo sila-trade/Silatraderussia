@@ -301,6 +301,14 @@ export const MESSAGES = {
     ru: "Договоры не складываются в одну цепочку, где перевозчик по каждому договору — заказчик по следующему: {pairs}. Добавьте недостающий договор или исправьте наименования так, как они указаны в договорах",
     p: { pairs: "code" },
   },
+  "refusal.topUpAmount": {
+    en: "Give a whole number of roubles, from {min} to 10 000 000", ru: "Укажите целое число рублей — от {min} до 10 000 000", p: { min: "money" },
+    note: "A top-up invoice's amount: at least the lowest fee step (payments.ts MIN_TOP_UP; FD-11).",
+  },
+  "desk.bankRole.held": {
+    en: "{role}; the goods are consigned to you", ru: "{role}; товары отгружены на ваше имя", p: { role: "text" },
+    note: "A bank's role on a file where the goods are also consigned to it (desk-page.ts bankRoleWords; FD-09).",
+  },
   "check.vehicle.on": {
     en: "The vehicle isn't the carrier's own, and the file has its {docs}", ru: "Транспортное средство не в собственности перевозчика; в досье есть: {docs}",
     p: { docs: "list" },
@@ -2229,6 +2237,10 @@ export const MESSAGES = {
   "link.declineAskedWords.1": { en: "Decline the {billOn}", ru: "Отклонить: {billOn}", p: { billOn: "text" }, moved: true },
   "link.declinedWords.1": { en: "You declined the {billOn}", ru: "Вы отклонили: {billOn}", p: { billOn: "text" }, moved: true },
   "link.orderAnswerWords.1": { en: "If you didn't sell these goods to {buyer}, decline and say why: {buyer} names the supplier that did.", ru: "Если вы не продавали эти товары компании {buyer}, отклоните заказ и укажите причину: компания {buyer} укажет фактического поставщика.", p: { buyer: "text" }, moved: true },
+  // (the supplier's route, the country named once: a place already ending in its country isn't given it again; PS-10)
+  "link.route.from": { en: "{by} from {from} to {to}{made}", ru: "{by}: {from} → {to}{made}", p: { by: "text", from: "text", to: "text", made: "text" } },
+  "link.route.to": { en: "{by} to {to}{made}", ru: "{by} → {to}{made}", p: { by: "text", to: "text", made: "text" } },
+  "link.route.made": { en: "goods made in {made}", ru: "страна производства: {made}", p: { made: "text" } },
   "link.orderChangeWords.1": { en: "{buyer} changed its order", ru: "Компания {buyer} изменила заказ", p: { buyer: "text" }, moved: true },
   "link.forwarderSendsLine.1": { en: "Asked of your forwarder, {fwd}", ru: "Запрошено у вашего экспедитора: {fwd}", p: { fwd: "text" }, moved: true },
   "link.cameInWords.1": { en: "Received {at}", ru: "Получено {at}", p: { at: "date" } },
@@ -3064,7 +3076,9 @@ export const MESSAGES = {
   "signals.signalsOf.3": { en: "{exp}, the supplier: {text}{sure}", ru: "{exp}, поставщик: {text}{sure}", p: { exp: "text", text: "text", sure: "text" }, moved: true },
   "signals.signalsOf.4": { en: "{named}: {said}{amount}", ru: "{named}: {said}{amount}", p: { named: "text", said: "text", amount: "text" }, moved: true },
   "signals.signalsOf.5": { en: "Because the value is more than {fARABOVE} times the export price to Russia", ru: "Стоимость более чем в {fARABOVE} раза превышает цену экспорта в Россию", p: { fARABOVE: "code" }, moved: true },
-  "signals.signalsOf.6": { en: "Because the value is under {pct}% of the export price to Russia, {whose}", ru: "Стоимость ниже {pct}% цены экспорта в Россию, {whose}", p: { pct: "code", whose: "text" }, moved: true },
+  // (the basis is the EAEU's: control of the customs value, a check of documents, risk management; the EU's method is only
+  // where the number came from, valuation.ts LOOK_CLOSELY; audit 14.12, RL-06)
+  "signals.signalsOf.6": { en: "Because the value is under {pct}% of the export price to Russia, the level for checking the customs value (EAEU Customs Code, Arts. 313 and 325; risk management, Arts. 376–378)", ru: "Стоимость ниже {pct}% цены экспорта в Россию — уровень для контроля таможенной стоимости (ТК ЕАЭС ст. 313, 325; система управления рисками, ст. 376–378)", p: { pct: "code" }, moved: true },
   "signals.signalsOf.7": { en: "the goods arrive in {days}", ru: "товары прибывают через {days}", p: { days: "text" }, moved: true },
   "signals.signalsOf.8": { en: "{label} not in yet; {when}", ru: "Еще не поступило: {label}; {when}", p: { label: "text", when: "text" }, moved: true },
   "signals.signalsOf.9": { en: "Sent to customs {notice} before arrival. The post asks for {want}", ru: "Направлено в таможню за {notice} до прибытия, а пост требует не позднее чем за {want}", p: { notice: "text", want: "text" }, moved: true },

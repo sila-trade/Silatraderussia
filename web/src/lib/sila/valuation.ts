@@ -44,9 +44,11 @@ const BENCHMARK: Benchmarks = {
 };
 
 /**
- * One level at every post: a value under half the benchmark is worth a close look, the level of the EU's published
- * method (OLAF's lowest acceptable price, half a cleaned average; WCO guidelines on valuation databases: a risk tool,
- * never a value). Which files get attention is targeting, set centrally (ТК ЕАЭС ст. 378), not by a post.
+ * One level at every post: a value under half the benchmark is worth a close look by customs controlling the customs
+ * value (ТК ЕАЭС ст. 313 п. 1–3; a check of documents, ст. 325; risk management, ст. 376–378). The number is taken from
+ * the EU's published method (OLAF's lowest acceptable price, half a cleaned average; WCO guidelines on valuation
+ * databases: a risk tool, never a value), its source, not its basis (audit 14.12, RL-06). Which files get attention is
+ * targeting, set centrally (ТК ЕАЭС ст. 378), not by a post.
  */
 export const LOOK_CLOSELY = 0.5;
 /**

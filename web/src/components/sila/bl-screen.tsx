@@ -49,7 +49,7 @@ export function BlScreen({ token, seat }: { token: string; seat?: Me }) {
   const all = useSila();
   const router = useRouter();
   const session = useSession();
-  const link = useLinkState(seat ? "" : token);
+  const link = useLinkState(seat ? null : token);
   const { lang } = useT();
   const say = useSay();
   const req0 = all.requests.find((r) => r.token === token);

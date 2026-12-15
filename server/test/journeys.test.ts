@@ -3805,7 +3805,7 @@ on("paths")("the paths that go wrong", () => {
     openFile("lc", "paper");
     upTo(() => creditStands(st, file()));
     COMMANDS.cancelShipment(st, actor("gorizont"), id, "The order fell through", paidBack(st, id));
-    COMMANDS.sendCreditCancel(st, actor("severny"), id);
+    COMMANDS.sendCreditCancel(st, actor("severny"), id, "SV-C1");
     COMMANDS.answerCreditCancel(st, actor("ningbo"), id, false, "The goods are made; we ship as agreed");
     // each reads the cancellation's card as it concerns it: its own company is "you" (B1)
     const card = (org: string) => creditCancelWords(st, file(), org)!.where.en;
@@ -3815,7 +3815,7 @@ on("paths")("the paths that go wrong", () => {
     // the seller that kept it ships and presents under it: its own documents lead, not the bank's record (B1)
     expect(planOf("ningbo")?.title).not.toMatch(/record the outcome/);
     // a beneficiary that kept the credit isn't recorded as agreeing
-    expect(() => COMMANDS.recordCreditCancel(st, actor("severny"), id, true)).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.recordCreditCancel(st, actor("severny"), id, true, "SV-C2")).toThrow(expect.objectContaining({ code: "not_now" }));
     COMMANDS.recordCreditCancel(st, actor("severny"), id, false, "QB-CX-3");
     expect(file().cancelled).toBeUndefined();
     expect(creditStands(st, file())).toBe(true);
@@ -3971,8 +3971,9 @@ on("paths")("the paths that go wrong", () => {
     const set = sets()[0];
     COMMANDS.refuseCollection(st, actor("gorizont"), id, set.id, "The goods arrived short");
     expect(titleOf("severny")).toMatch(/Record the documents unpaid/);
-    // (the bank's reference is optional: nothing in the steps or the e-mails shows an empty one)
-    COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "unpaid", "");
+    // (the bank's act is recorded under its own reference: none given is refused, FD-05)
+    expect(() => COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "unpaid", " ")).toThrow(expect.objectContaining({ code: "no_ref" }));
+    COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "unpaid", "SV-UNP-1");
     for (const org of ["gorizont", "ningbo", "severny"]) expect(`${titleOf(org)} ${bodyOf(org)}`).not.toMatch(/\(\)|Reference \.|Reference ,|reference ·/);
     expect(st.mails.filter((m) => m.shipment === id).map((m) => `${m.subject.en} ${m.body?.en ?? ""}`).join("\n")).not.toMatch(/\(\)|Reference \.|Reference ,/);
     expect(st.mails.some((m) => m.to === "ningbo" && m.kind === "decision" && /arrived short/.test(m.body?.en ?? ""))).toBe(true);
@@ -4127,7 +4128,7 @@ on("paths")("the paths that go wrong", () => {
     COMMANDS.receiveOriginals(st, actor("severny"), id, set.id, "QB-IN-L");
     expect(file().wentAhead?.some((w) => w.step === "bank:received" && w.open.some((x) => x.code === "received_late"))).toBe(true);
     expect(nextActs(file(), sets()[0], st.bankSets)).toEqual(["complying", "discrepant"]);
-    expect(() => COMMANDS.receiveOriginals(st, actor("severny"), id, set.id)).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.receiveOriginals(st, actor("severny"), id, set.id, "IN-1")).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
   // (the founder's answer to QA CF-02: Sila says the outer limit UCP 600 sets, and marks only a refusal past it)

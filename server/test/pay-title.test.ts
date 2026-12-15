@@ -291,7 +291,7 @@ describe("payment and title, every combination", () => {
     // the bank takes the documents up: examined (credit) or presented to the buyer (collection)
     if (byBank) {
       // the originals reach it first (UCP 600 Art. 14(b), URC 522 Art. 6)
-      if (!live()[0].received) COMMANDS.receiveOriginals(st, actor("severny"), id, live()[0].id);
+      if (!live()[0].received) COMMANDS.receiveOriginals(st, actor("severny"), id, live()[0].id, "IN-1");
       // a credit's documents taken up as complying; then the bank's advice to the importer, its own document (under a
       // collection, sending it presents the documents)
       if (pay === "lc") COMMANDS.recordBankAct(st, actor("severny"), id, live()[0].id, "complying", "QB-1");

@@ -90,7 +90,7 @@ export function PartyScreen({ token, seat, onDeclined }: { token: string; seat?:
   // declined what it was asked: its link closes, and the page says what happens next
   const [declined, setDeclined] = useState<{ title: Bi; sub: Bi } | null>(null);
   const now = useNow();
-  const link = useLinkState(seat ? "" : token);
+  const link = useLinkState(seat ? null : token);
   const req0 = all.requests.find((r) => r.token === token);
   // what the party the link is for may see (docs/adr/0014): the same the server sends it
   const st = useMemo(() => (req0 ? viewFor(all, req0.to) : all), [all, req0]);

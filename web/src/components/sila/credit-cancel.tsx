@@ -34,17 +34,17 @@ export function CreditCancel({ s, me, card }: { s: Shipment; me: Me; card?: unkn
     <Card className="mt-6 border-sea-300 px-5 py-4">
       <h2 className="text-[15px] font-semibold">{say(cw.title)}</h2>
       <p className="mt-1 text-[13px] text-muted">{say(cw.where)}</p>
-      {(send || cancel || stand) && <div className="mt-3 max-w-xs"><label className={label} htmlFor="cc-ref">{say(T_CREDIT_CANCEL_UI.yourReferenceOptional)}</label><input id="cc-ref" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={80} className={cx(field, "ltr")} /></div>}
+      {(send || cancel || stand) && <div className="mt-3 max-w-xs"><label className={label} htmlFor="cc-ref">{say(T_CREDIT_CANCEL_UI.yourReference)}</label><input id="cc-ref" value={ref} onChange={(e) => setRef(e.target.value)} maxLength={80} className={cx(field, "ltr")} /></div>}
       {answer && <div className="mt-3 max-w-lg"><label className={label} htmlFor="cc-why">{say(T_CREDIT_CANCEL_UI.ifYouKeepItWhy)}</label><textarea id="cc-why" rows={2} value={why} onChange={(e) => setWhy(e.target.value)} maxLength={1000} className={field} /></div>}
       <div className="mt-3 flex flex-wrap gap-2">
-        {send && <button onClick={() => setAct({ kind: "send" })} className={btn.primary}>{say(T_CREDIT_CANCEL_UI.sendTheCancellation)}</button>}
+        {send && <button disabled={!ref.trim()} onClick={() => setAct({ kind: "send" })} className={btn.primary}>{say(T_CREDIT_CANCEL_UI.sendTheCancellation)}</button>}
         {answer && <>
           <button onClick={() => setAct({ kind: "answer", accept: true })} className={btn.primary}>{say(T_CREDIT_CANCEL_UI.agreeToCancel)}</button>
           <button onClick={() => setAct({ kind: "answer", accept: false })} className={btn.secondary}>{say(T_CREDIT_CANCEL_UI.keepTheCredit)}</button>
         </>}
         {/* the outcome it has from the beneficiary, here or through its bank: what the beneficiary said here leads */}
-        {cancel && <button onClick={() => setAct({ kind: "record", cancelled: true })} className={cancelAccepted(s) ? btn.primary : btn.secondary}>{say(T_CREDIT_CANCEL_UI.recordItCancelled)}</button>}
-        {stand && <button onClick={() => setAct({ kind: "record", cancelled: false })} className={cancelAccepted(s) === false ? btn.primary : btn.secondary}>{say(T_CREDIT_CANCEL_UI.recordItStanding)}</button>}
+        {cancel && <button disabled={!ref.trim()} onClick={() => setAct({ kind: "record", cancelled: true })} className={cancelAccepted(s) ? btn.primary : btn.secondary}>{say(T_CREDIT_CANCEL_UI.recordItCancelled)}</button>}
+        {stand && <button disabled={!ref.trim()} onClick={() => setAct({ kind: "record", cancelled: false })} className={cancelAccepted(s) === false ? btn.primary : btn.secondary}>{say(T_CREDIT_CANCEL_UI.recordItStanding)}</button>}
       </div>
       <SignDrawer open={!!act} onClose={() => setAct(null)} tone="company" signer={signer(me)}
         act={() => act?.kind === "send" ? signedAct("sendCreditCancel", s.id, ref.trim()) : act?.kind === "answer" ? signedAct("answerCreditCancel", s.id, act.accept, act.accept ? "" : why.trim())

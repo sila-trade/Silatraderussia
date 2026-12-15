@@ -367,7 +367,7 @@ describe("a collection against acceptance", () => {
     COMMANDS.answerCollection(st, bank, FILE, true, "QB-COL-1");
     const set = COMMANDS.makeBankSet(st, seller, FILE, [itemOf("INV").doc!, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     COMMANDS.presentBankSet(st, seller, FILE, set, "");
-    COMMANDS.receiveOriginals(st, bank, FILE, set);
+    COMMANDS.receiveOriginals(st, bank, FILE, set, "IN-1");
     advise(bank, FILE, set, "QB-P-1");
     expect(() => COMMANDS.recordBankAct(st, bank, FILE, set, "accepted", "QB-A-1")).toThrow(expect.objectContaining({ code: "no_maturity" }));
     COMMANDS.recordBankAct(st, bank, FILE, set, "accepted", "QB-A-1", "", [], { maturity: "2027-01-15T12:00:00.000Z" });
@@ -442,7 +442,7 @@ describe("a collection's documents not as its instruction lists them", () => {
     // the bank presents the documents as received, meanwhile
     expect(nextActs(f, set())).toEqual(["presented"]);
     // nothing to record before the seller sent it; then once
-    expect(() => COMMANDS.receiveOriginals(st, bank, FILE, id)).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.receiveOriginals(st, bank, FILE, id, "IN-1")).toThrow(expect.objectContaining({ code: "not_now" }));
     COMMANDS.sendSetOriginals(st, seller, FILE, id, "DHL", "DHL-77");
     expect(set().short?.sent).toMatchObject({ courier: "DHL", ref: "DHL-77" });
     expect(() => COMMANDS.sendSetOriginals(st, seller, FILE, id, "DHL")).toThrow(expect.objectContaining({ code: "not_now" }));
@@ -455,7 +455,7 @@ describe("a collection's documents not as its instruction lists them", () => {
     expect(planOf("severny").title).toBe("Record the missing documents received");
     COMMANDS.receiveOriginals(st, bank, FILE, id, "QB-IN-3");
     expect(set().short?.in?.ref).toBe("QB-IN-3");
-    expect(() => COMMANDS.receiveOriginals(st, bank, FILE, id)).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.receiveOriginals(st, bank, FILE, id, "IN-1")).toThrow(expect.objectContaining({ code: "not_now" }));
   });
 
   it("under a credit, are the bank's to raise when it examines the documents (UCP 600 Art. 14, 16)", () => {

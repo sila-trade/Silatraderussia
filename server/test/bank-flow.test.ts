@@ -179,7 +179,7 @@ describe("a refusal", () => {
     const inv = itemOf("INV").doc!;
     const first = COMMANDS.makeBankSet(st, seller, FILE, [inv, itemOf("BL").doc!], { bank: "Siam Commercial Bank", ref: "" })!;
     COMMANDS.presentBankSet(st, seller, FILE, first, "");
-    COMMANDS.receiveOriginals(st, bank, FILE, first);
+    COMMANDS.receiveOriginals(st, bank, FILE, first, "IN-1");
     expect(() => COMMANDS.recordBankAct(st, bank, FILE, first, "complying", "QB-1", "", [inv])).toThrow(/only with a refusal/);
     COMMANDS.recordBankAct(st, bank, FILE, first, "discrepant", "QB-DISC-1", "Invoice exceeds the credit amount", [inv], { disposal: "holding" });
     expect(itemOf("INV").state).toBe("needs_correction");
@@ -200,7 +200,7 @@ describe("a refusal", () => {
     expect(() => COMMANDS.recordBankAct(st, bank, FILE, first, "released", "QB-2")).toThrow(/next step/);
     // the corrected documents' originals reach the bank too before it examines them again
     expect(() => COMMANDS.recordBankAct(st, bank, FILE, second, "complying", "QB-EX-2")).toThrow(/next step/);
-    COMMANDS.receiveOriginals(st, bank, FILE, second);
+    COMMANDS.receiveOriginals(st, bank, FILE, second, "IN-1");
     COMMANDS.recordBankAct(st, bank, FILE, second, "complying", "QB-EX-2");
     advise(bank, FILE, second, "ADV-QB-EX-2");
     // a presentation the bank took up isn't presented again

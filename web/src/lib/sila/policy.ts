@@ -574,7 +574,10 @@ export function askRefusal(st: St, s: Shipment, a: Actor, type: DocType, from: s
 export function messageable(st: Pick<State, "shipments" | "mandates" | "orgs" | "requests" | "bankSets" | "docs">, from: string, to: string, s?: Shipment): boolean {
   if (from === to) return false;
   if (!s) return st.shipments.some((x) => isParty(x, from) && isParty(x, to) && !strangersOn(x, from).includes(to)) || st.mandates.some((m) => m.state !== "ended" && ((m.importer === from && m.broker === to) || (m.broker === from && m.importer === to)));
-  const banking = [from, to].includes(s.importer) && [from, to].some((o) => st.orgs[o]?.kind === "bank" && !!bankSpace(st as State, s, o));
+  // (the importer and its banks; the seller and the bank it presents through, which remits its documents, URC 522 Art. 3,
+  // UCP 600 Art. 2: FD-04)
+  const pair = [from, to].includes(s.importer) || ([from, to].includes(s.exporter) && !!s.sellerBank && [from, to].includes(s.sellerBank));
+  const banking = pair && [from, to].some((o) => st.orgs[o]?.kind === "bank" && !!bankSpace(st as State, s, o));
   const awaiting = !!brokerAwaited(s) && [from, to].includes(s.importer) && [from, to].includes(brokerAwaited(s)!);
   const askedHere = (askedOnly(s, from) && askersOf(s, from).includes(to)) || (askedOnly(s, to) && askersOf(s, to).includes(from));
   return (isParty(s, from) && isParty(s, to) && !strangersOn(s, from).includes(to)) || banking || awaiting || askedHere;

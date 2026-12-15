@@ -1,6 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
-import { btn, Card, CardHeader, cx, DayInput, field, label, Modal, PageHeader, Select, Switch, Td, Th, useConfirm } from "@/components/ui";
+import { btn, Card, CardHeader, cx, DayInput, Empty, field, label, Modal, PageHeader, Select, Switch, Td, Th, useConfirm } from "@/components/ui";
 import { useSay } from "@/components/sila/bits";
 import { useT } from "@/components/i18n-provider";
 import { fmtDate, fmtMoney } from "@/lib/format";
@@ -31,7 +31,8 @@ export default function Finances() {
   const [journal, setJournal] = useState<string | null>(null);
   const [refund, setRefund] = useState<{ rub: string; order: string; paidOn: string } | null>(null);
   const [confirm, ask] = useConfirm();
-  if (!me || !canManageFinances(me.st, me.actor)) return null;
+  if (!me) return null;
+  if (!canManageFinances(me.st, me.actor)) return <Card><Empty icon="verify" title={say(F.financesClosed)} sub={say(F.financesClosedSub)} /></Card>;
   const st = me.st, fin = financeOf(st), seller = fin?.seller, gaps = sellerGaps(seller), on = feeOn(st);
   const rub = (n: number) => fmtMoney(n, "RUB", lang);
   const day = (iso?: string) => (iso ? fmtDate(iso, lang) : "—");

@@ -85,6 +85,7 @@ export const BANK_ACTS_UI = {
   needDiscrepancies: b("the discrepancies", "расхождения"),
   needDisposal: b("what to do with the documents", "как распорядиться документами"),
   needMaturity: b("the maturity date of the draft", "дата платежа по тратте"),
+  needReference: b("your reference", "ваш номер"),
   theDiscrepancies: b("The discrepancies", "Расхождения"),
   theDocuments: b("The documents", "Документы"),
   theGoodsAreConsignedTo: b("The goods are consigned to you. The transport document names you as consignee, so the carrier delivers them only on your release. By handling the collection, you agree to that. If you decline, they stay consigned to you without your agreement.", "Товары отгружены в ваш адрес: в транспортном документе вы указаны грузополучателем, поэтому перевозчик выдаст их только с вашего разрешения. Принимая инкассо, вы с этим соглашаетесь. Если вы откажетесь, товары все равно останутся адресованными вам, но без вашего согласия."),
@@ -107,7 +108,6 @@ export const BANK_ACTS_UI = {
   yourBankOptional: b("Your bank (optional)", "Ваш банк (необязательно)"),
   yourReference: b("Your reference", "Ваш номер"),
   yourReferenceForTheCollection: b("Your reference for the collection", "Ваш номер по инкассо"),
-  yourReferenceOptional: b("Your reference (optional)", "Ваш номер (необязательно)"),
 } as const;
 
 /** Under a new bank's contact e-mail, once it is picked from the licensed banks: the domain the address is at (banks.ts bankEmailDomain). */

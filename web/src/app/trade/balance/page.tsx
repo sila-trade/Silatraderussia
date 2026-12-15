@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { btn, Card, CardHeader, cx, field, label, Modal, PageHeader } from "@/components/ui";
+import { btn, Card, CardHeader, cx, Empty, field, label, Modal, PageHeader } from "@/components/ui";
 import { useSay } from "@/components/sila/bits";
 import { JournalTable } from "@/components/sila/finance";
 import { useT } from "@/components/i18n-provider";
@@ -9,7 +9,7 @@ import { LIVE } from "@/lib/mode";
 import { useMe } from "@/lib/sila/me";
 import { msg, renderBi } from "@/lib/sila/msg";
 import { canTopUp, canSeeBalance } from "@/lib/sila/policy";
-import { balanceOf } from "@/lib/sila/payments";
+import { balanceOf, MIN_TOP_UP } from "@/lib/sila/payments";
 import { financeOf, journalOf, paymentPurpose, sellerGaps, unpaidInvoices } from "@/lib/sila/finance";
 import { FINANCE_UI as F } from "@/lib/sila/finance-ui";
 import { requestInvoice } from "@/lib/sila/store";
@@ -26,7 +26,8 @@ export default function Balance() {
   const [topping, setTopping] = useState(false);
   const [amount, setAmount] = useState("");
   const [shown, setShown] = useState(20);
-  if (!me || !canSeeBalance(me.st, me.actor)) return null;
+  if (!me) return null;
+  if (!canSeeBalance(me.st, me.actor)) return <Card><Empty icon="inbox" title={say(F.balanceClosed)} sub={say(F.balanceClosedSub)} /></Card>;
   const st = me.st, org = me.org.id, seller = financeOf(st)?.seller, invoicing = !!seller && !sellerGaps(seller).length;
   const rub = (n: number) => fmtMoney(n, "RUB", lang);
   const m = (key: string, p: Record<string, unknown>) => say(renderBi(msg(key as never, p as never), { st, viewer: me.org.id }));
@@ -71,7 +72,7 @@ export default function Balance() {
 
       <Modal open={topping} onClose={() => setTopping(false)} title={say(F.topUp)}
         footer={<><button className={btn.secondary} onClick={() => setTopping(false)}>{say(UI.cancel)}</button>
-          <button className={btn.primary} disabled={!Number.isInteger(n) || n < 1} onClick={() => { requestInvoice(me.actor, n); setTopping(false); }}>{say(F.issueInvoice)}</button></>}>
+          <button className={btn.primary} disabled={!Number.isInteger(n) || n < MIN_TOP_UP} onClick={() => { requestInvoice(me.actor, n); setTopping(false); }}>{say(F.issueInvoice)}</button></>}>
         <label className={label} htmlFor="top-rub">{say(F.topUpAmount)}</label>
         <input id="top-rub" inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value)} className={cx(field, "max-w-xs")} />
         <p className="mt-3 text-[12.5px] text-muted">{say(F.topUpNote)}</p>

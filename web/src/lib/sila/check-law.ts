@@ -61,7 +61,8 @@ export const CHECK_LAW: Record<CheckKey, { rule: Bi; cite: Cite[]; practice?: Bi
   place: { rule: b("The transport document brings the goods in at the file's port of entry, whose customs office sees the file.", "Транспортный документ доставляет товары в пункт ввоза, указанный в досье, таможня которого видит досье."),
     cite: cite("eaeu-customs-code", "88", "89") },
   "cover-weights": { rule: b("A certificate on the consignment covers the packages and the net weight of the packing list.", "Сертификат на партию охватывает места и вес нетто упаковочного листа."),
-    cite: [...cite("eaeu-customs-code", "108"), ...cite("cu-257-2010", "A1-15")] },
+    // (not Decision 257's Instruction at a point: the library holds its 2010 text as adopted, amended many times since; RL-03)
+    cite: cite("eaeu-customs-code", "108") },
   seals: { rule: b("The documents that name the seals on the cargo name the same ones.", "Документы, в которых указаны пломбы на грузе, указывают одни и те же пломбы."),
     cite: cite("eaeu-customs-code", "341") },
   references: { rule: b("Container and transport document numbers in their standard form.", "Номера контейнеров и транспортных документов в стандартном формате."),

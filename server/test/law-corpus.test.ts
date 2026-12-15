@@ -92,6 +92,14 @@ describe("the corpus", () => {
     expect(all.some((c) => c.law === "cu-299-2010-current" && c.art === "A2-17")).toBe(true);
   });
 
+  // (a point of an act the Commission has amended since is cited from its wording in force, never from the text as adopted
+  // that the portal keeps: Decision 257's Instruction, cited at a point of its 2010 text, sent the reader to the CU's
+  // tariff and code; audit 14.12, RL-03. The portal says "Внесены изменения и дополнения" on each such act's card.)
+  it("no requirement cites a point of an act as adopted that the Commission has amended since", () => {
+    const amended = ["cu-257-2010", "cu-299-2010", "cu-317-2010", "cu-318-2010"];
+    expect(all.filter((c) => c.art && amended.includes(c.law)).map((c) => citeText([c]).en)).toEqual([]);
+  });
+
   it("every instrument whose text Sila holds has its file, with its source and provisions, and is in the build", () => {
     const built = new Set((JSON.parse(fs.readFileSync(path.join(__dirname, "../../scripts/law/sources.json"), "utf8")) as { id: string }[]).map((x) => x.id));
     for (const i of INSTRUMENTS.filter((x) => x.text !== "reference")) {

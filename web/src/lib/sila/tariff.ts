@@ -826,7 +826,13 @@ export function enHeadingName(h: string): string {
 }
 
 export function lineName(l: TnvedLine, underHeading = false, uncut = false): Bi {
-  if (l.desc.ru !== undefined) return ruBi(ruLineName(l, uncut));
+  // (the ЕТТ's lines are Russian only: in English a line is named by its heading as the Harmonized System gives it in
+  // English, its code beside it on every screen; the Russian name is the ЕТТ's own. A heading with no English keeps the
+  // Russian name in both: audit 14.12, PS-04, FD-07)
+  if (l.desc.ru !== undefined) {
+    const ru = ruLineName(l, uncut), en = l.heading.en && !/[А-Яа-яЁё]/.test(l.heading.en) ? enHeadingName(noStop(l.heading.en)) : "";
+    return en ? { en, ru } : ruBi(ru);
+  }
   const vague = vagueWords;
   const letters = (x: string) => x.toLowerCase().replace(/[^a-z]/g, "").replace(/s/g, ""); // "carcases" and "carcasses" alike
   // (`uncut`: no level cut short, for the goods' whole name, goodsName)

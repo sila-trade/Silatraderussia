@@ -12,6 +12,7 @@ import { appendEvents } from "../ledger/events";
 import { emptyState } from "./rows";
 import { Slice } from "./slice";
 import { OPERATOR } from "@core/gov";
+import { ruOf } from "../../../web/src/lib/i18n";
 
 // What a fresh database starts with. `base`: Sila itself, customs and the agencies, the posts and the document rules:
 // what staging and production start from. `demo`: the demo's whole scenario (companies, files, documents), for
@@ -63,7 +64,7 @@ export async function loadState(pool: Pool, st: State, opts: { password?: string
       const byEmail = new Map<string, string[]>();
       for (const p of Object.values(st.people)) if (p.email && !p.left) byEmail.set(p.email.toLowerCase(), [...(byEmail.get(p.email.toLowerCase()) ?? []), p.id]);
       for (const [email, ids] of byEmail) {
-        const { id } = await createAccount(q, opts.config, { email, name: st.people[ids[0]].name.en, passwordHash: hash, emailVerified: true });
+        const { id } = await createAccount(q, opts.config, { email, name: ruOf(st.people[ids[0]].name), passwordHash: hash, emailVerified: true });
         await q.query("update people set user_id = $1 where id = any($2)", [id, ids]);
       }
     }

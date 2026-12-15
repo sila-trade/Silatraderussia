@@ -89,7 +89,7 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 
 | Action | Who | When | What it changes, and who hears |
 |---|---|---|---|
-| Open a file | Importer; or a broker for a client who appointed it | The importer's papers in (and the broker's) | File, checklist from the post's rules (no company papers), broker appointment attached, requests to supplier and forwarder, bank case; the importer's consent to customs before arrival recorded; nobody at customs or an agency is told yet |
+| Open a file | Importer (a broker invites its client to Sila; its part on a file starts once the client appoints it) | The importer's papers in (and the broker's) | File, checklist from the post's rules (no company papers), broker appointment attached, requests to supplier and forwarder, bank case; the importer's consent to customs before arrival recorded; nobody at customs or an agency is told yet |
 | Submit a document (its form starts empty: the sender types or confirms what this document says, nothing is taken from the file or another document) | The company that owes the item | Item open; file not cancelled | New document or version, seen by the importer only until released (ADR 0014); checks run; importer told; a customs question answered when the asker sees it; bank told when its documents are complete |
 | Release documents (Update parties), or send them automatically (the file's setting) | Importer; its broker to customs and the agencies, with the appointment's consent. Not signed: kept in the history with who and when; set to send automatically, each document goes to the parties that use it as it comes in | Documents on the file it sees; parties the file names | Each tagged party sees those documents at their version, and is told; customs and the agencies get nothing before the supplier's invoice is in. The first documents sent to customs, or to an agency, are when the file reaches it: one notice (customs' e-mail goes at once only when the goods arrive within the post's notice window, otherwise in the officers' daily e-mail), none per later document; questions they answer are answered |
 | Confirm or correct an uncertain read | The company that uploaded the document | Read open | Value applied; checks run |
@@ -101,7 +101,7 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 | Ask for a document good to add | Importer's side | It applies to the goods; not asked yet | On the checklist and the issuer's request, with what it is for |
 | Send back a document | The importer, or the broker once it is released to it | Document submitted | Needs correction with the reason; owner told |
 | Move dates | Anyone on the file | Until released | Due dates move; everyone told |
-| Correct details, cancel | Importer, or the broker who opened it | Until the declaration is approved | Goods, payment, supplier or forwarder (while they've sent nothing), broker, type of goods (checklist rebuilt); cancel closes links |
+| Correct details, cancel | Importer | Until the declaration is approved | Goods, payment, supplier or forwarder (while they've sent nothing), broker, type of goods (checklist rebuilt); cancel closes links |
 | Consent to customs before arrival, or withdraw it | Importer; or its broker with consent | | Consent only: the file reaches customs and each agency with the documents later sent to them (from the supplier's invoice). Withdrawn, a desk it had reached is told and the file leaves it |
 | (Automatic) goods no longer an agency's | Sila | The supplier's invoice, or a correction of the goods, drops all goods an agency approves after the file reached it | The agency is told once; the file leaves its desk. An agency the file never reached hears nothing |
 | Track an agency approval | Importer's side | Item open | Applied (reference), inspection day |
@@ -148,7 +148,7 @@ Every action below checks its rule before it changes anything (`policy.ts` and t
 
 | Action | Who | When | What it changes |
 |---|---|---|---|
-| Open a file that reached the post | An officer at the file's post, or the pre-arrival desk | Reached the post | View in the access log the trader sees |
+| Open a file that reached the post | Any customs officer (their own post is where they start) | Reached the post | View in the access log the trader sees |
 | Mark reviewed before arrival | Same | Not yet reviewed | Reviewed; parties told |
 | Ask a question, or ask for documents again (all at once) | Same, or an agency for its files | Reached it | One checklist item per document, with the importer to decide (its broker's own document stays the broker's), naming who issues it; in the step of the document it replaces; the history names what was asked; the importer and its broker are told once, the asker named in full. The supplier hears only once the importer passes it on |
 | Post settings: notice, rules; sign the rules | Head of the post | Baseline rules can't be turned off | Rules for new files at the post |
@@ -207,7 +207,7 @@ Built per file from the post's approved rules, in layers: baseline (invoice, pac
 
 ### 6.3 Customs signals (customs only, advisory)
 
-Failed checks; the supplier's verification (suspended, on hold, pending); value under the exporters' declared exports of the same product to Russia (UN Comtrade benchmark; the line counts at its share of the file's CIF value, so an FOB or EXW price is compared once its freight invoice is in); value per kilo far under other files at the same post; the invoice under the export declaration; a duty-free origin not backed; an approval missing near arrival; notice shorter than the post asks; an agency's suspension. Each carries the duty at stake where there is one.
+Failed checks (`check-*`), among them the invoice under the export declaration and a duty-free origin not backed; a document whose file reads otherwise than its sender stated (`fileread`); one file sent for documents of two rows (`samefile`); an agency's suspension of imports of the goods (`measure`); the supplier on a sanctions list as Sila's reviewer confirmed, or its registry record changed with nobody clearing it (`supplier`); an EAEU anti-dumping duty in force on the goods from that origin (`antidumping`); a value far above the exporters' declared exports of the same product to Russia (`overvalue`), or under them (`valuation`: UN Comtrade benchmark; the line counts at its share of the file's CIF value, so an FOB or EXW price is compared once its freight invoice is in); an approval missing near arrival (`approval`); notice shorter than the post asks (`notice`). Each carries the duty at stake where there is one.
 
 ### 6.4 Agency rules
 

@@ -8,7 +8,7 @@ import { INCOTERM_RULES, carriageBooker } from "./incoterms";
 import { partsSaid } from "./road";
 import { addDays, amendmentChanges, amendmentsWaiting, creditVersions, deviceQuestions, earlierContract, goodsLines, addEvent, agentAtOpening, agentOf, agentRoleOf, arrivalCome, barredOrigin, blComplete, blDraft, buildChecklist, canonRule, certRegs, codesAt, containerList, creditBank, creditDoc, datesInOrder, DAY, docOf, dueAt, exemptible, fileCodeAt, fileParties, forwarderAsks, goodsBySupplier, goodsCallFor, goodsOf, kindsOf, goodToAdd, handable, hasArrived, inParts, invoiceCurrency, isActionable, isAsk, isClosed, isDeclared, isDone, isOpen, isReleased, itemFor, joinBi, kybNeed, land, namedParties, nameItems, openedSinceAsked, orderOf, originalsHow, owedBy, owedFrom, ownerOf, packingListOwed, partDocs, partiesOf, partLabel, postNotice, priceDecision, readDocument, recarry, recheck, RELEASED_BY, recert, reorigin, repack, repay, rerule, retariff, reterms, rowSender, ruleApplies, ruleDueAt, ruleNote, rulesAt, shipped, shippedInvoice, stage, standInLines, strangersOn, suppliersOf, uid, wanted, withinUnion, releasedAbroad, viaThird } from "./engine";
 import { listedRowRef, PURPOSE_NAME, regName } from "./conformity-words";
-import { balanceOf, openingFee } from "./payments";
+import { balanceOf, MIN_TOP_UP, openingFee } from "./payments";
 import { financeOf, FINANCE_ID, sellerGaps, VAT_REGIMES, type Seller } from "./finance";
 import { SELLER_LABEL } from "./finance-ui";
 import { barredBy, DEVICE_ROW, dotted, goodsName, hasRate, lineOf, ratesAsOf, type TnvedLine, linesUnder, nameFileGoods, tariffLines, tariffReady } from "./tariff";
@@ -633,6 +633,7 @@ export function releaseGoods(st: State, a: Actor, shipId: string, ref: string, t
   const s = ship(st, shipId);
   need(!s.cancelled, "cancelled", "The file was cancelled", "Досье отменено");
   need(!billNotHeld(st, s, a.org), "bill_not_held", "The original bills of lading aren't with you yet: you endorse the bill once you have recorded them received", "Оригиналов коносамента у вас еще нет: индоссируйте коносамент после того, как отметите их получение");
+  need(ref.trim(), "no_ref", "Give your reference", "Укажите ваш номер");
   need(canReleaseGoods(st, s, a), "not_the_bank", "Only the bank the goods are consigned to releases them, once", "Выдать товары может только банк-грузополучатель, и только один раз");
   // to another party only once the collection ended unpaid, where the seller instructs (URC 522 Art. 10)
   const other = to.trim().slice(0, 200);
@@ -3265,6 +3266,7 @@ function closeFile(st: State, s: Shipment, a: Actor, why: Bi, by = a.person, tol
 export function sendCreditCancel(st: State, a: Actor, shipId: string, ref = "") {
   const s = ship(st, shipId);
   need(canSendCreditCancel(st, s, a), "not_now", "Only the credit's bank sends the cancellation it was asked for, once", "Запрошенное аннулирование направляет только банк аккредитива, один раз");
+  need(ref.trim(), "no_ref", "Give your reference", "Укажите ваш номер");
   const k = creditOf(st, s)!, c = s.creditCancel!, bank = orgName(st, a.org), buyer = orgName(st, s.importer), seller = orgName(st, s.exporter);
   c.sent = { at: now(), by: a.person, ...(ref.trim() ? { ref: ref.trim() } : {}) };
   addEvent(s, now(), renderBi(msg("history.sendCreditCancel.1", { credit: { docType: "LC", short: true }, bank: { text: bank }, ref: { code: `${k.ref}` }, seller: { text: seller }, ref2: { code: `${refIn(ref)}` } }), { st, s }), nameOf(st, a), "banks");
@@ -3302,6 +3304,7 @@ export function recordCreditCancel(st: State, a: Actor, shipId: string, cancelle
   const s = ship(st, shipId);
   const said = s.creditCancel?.answer?.accept;
   need(canRecordCreditCancel(st, s, a, cancelled), "not_now", said === !cancelled ? (cancelled ? "The beneficiary kept the credit: it isn't recorded cancelled" : "The beneficiary agreed to cancel the credit: it isn't recorded standing") : "Only the credit's bank records the outcome of the cancellation it sent");
+  need(ref.trim(), "no_ref", "Give your reference", "Укажите ваш номер");
   need(!(cancelled && bankHolds(st, s)), "bank_at_work", "Documents were presented to you under the credit: you settle them under it", "Вам представлены документы по аккредитиву: вы производите расчет по ним");
   const k = creditOf(st, s)!, c = s.creditCancel!, bank = orgName(st, a.org), seller = orgName(st, s.exporter);
   c.outcome = { cancelled, at: now(), by: a.person, ...(ref.trim() ? { ref: ref.trim() } : {}) };
@@ -4775,6 +4778,8 @@ function bankAct(st: State, a: Actor, s: Shipment, setId: string, kind: BankActK
   need(set, "no_set", "There is no such document set on the file", "В досье нет такого комплекта документов");
   need(canActOnSet(st, a, set), "not_the_bank", "Only the bank the set was presented to records what it did with it", "Что сделано с комплектом, записывает только банк, которому он представлен");
   need(nextActs(s, set, st.bankSets).includes(kind), "not_now", "That isn't the next step on these documents", "Это не следующий шаг по этим документам");
+  // (a bank's act is recorded with its own reference: the decision stays the bank's, Sila records it by that reference; FD-05)
+  need(ref.trim(), "no_ref", "Give your reference", "Укажите ваш номер");
   need(kind !== "discrepant" || note.trim(), "no_discrepancies", "List the discrepancies", "Перечислите расхождения");
   // a refusal states what the bank does with the documents (UCP 600, Art. 16 (c)(iii))
   need(kind !== "discrepant" || !!extra.disposal, "no_disposal", "Say what you do with the documents", "Укажите, что вы делаете с документами");
@@ -5005,6 +5010,7 @@ export function receiveOriginals(st: State, a: Actor, shipId: string, setId: str
   need(set, "no_set", "There is no such document set on the file", "В досье нет такого комплекта документов");
   need(canReceiveOriginals(st, s, a, set), "not_now", "Only the bank the set went to records its originals received, once", "Получение оригиналов отмечает только банк, которому направлен комплект, — один раз");
   const t = now(), bank = orgName(st, a.org), yours = ref.trim().slice(0, 80);
+  need(yours, "no_ref", "Give your reference", "Укажите ваш номер");
   // the originals it advised missing or other than listed, sent since: received now
   if (shortDue(set)) {
     const list = shortList(st, s, set, false);
@@ -5191,6 +5197,7 @@ const transportName = (s: Shipment): Bi => docOn(s, transportRow(s)?.type ?? tra
 export function declineAmendment(st: State, a: Actor, shipId: string, key: string, ref: string, reason: string) {
   const s = ship(st, shipId);
   const it = s.checklist.find((i) => i.key === key);
+  need(ref.trim(), "no_ref", "Give your reference", "Укажите ваш номер");
   need(it && canDeclineAmendment(st, s, a, it), "not_now", "Only the credit's bank declines an amendment asked of it", "Отклонить запрошенное изменение может только банк аккредитива");
   need(reason.trim(), "no_reason", "Give your reason", "Укажите причину");
   const asked = it.amendAsked!;
@@ -5433,6 +5440,7 @@ function answerPresentation(st: State, a: Actor, shipId: string, setId: string, 
  */
 export function declineCredit(st: State, a: Actor, shipId: string, ref: string, reason: string) {
   const s = ship(st, shipId);
+  need(ref.trim(), "no_ref", "Give your reference", "Укажите ваш номер");
   need(canDeclineCredit(st, s, a), "not_now", "Only the bank asked for the credit declines it, while it is open", "Отказать в аккредитиве может только банк, получивший запрос, пока запрос открыт");
   need(reason.trim(), "no_reason", "Say why", "Укажите причину");
   for (const i of s.checklist) if (i.type === "LC" && i.owner === a.org && isOpen(i)) i.owner = s.importer;
@@ -6476,7 +6484,7 @@ export function requestInvoice(st: State, a: Actor, rub: number) {
   need(canTopUp(st, a), "not_now", "Your company's administrator tops up the balance", "Баланс пополняет администратор компании");
   const seller = financeOf(st)?.seller;
   need(seller && !sellerGaps(seller).length, "no_details", "Sila isn't issuing invoices yet: its details are being filled in", "Sila пока не выставляет счета: реквизиты заполняются");
-  need(Number.isInteger(rub) && rub >= 1 && rub <= 10_000_000, "bad_amount", "Give a whole number of roubles, from 1 to 10 000 000", "Укажите целое число рублей — от 1 до 10 000 000");
+  if (!(Number.isInteger(rub) && rub >= MIN_TOP_UP && rub <= 10_000_000)) { const m = renderBi(msg("refusal.topUpAmount", { min: { money: MIN_TOP_UP, currency: "RUB" } })); need(false, "bad_amount", m.en, ruOf(m)); }
   const id = uid("INV");
   (st.billing ??= []).push({ id, org: a.org, kind: "invoice", rub, at: now(), by: a.person, seller: { ...seller } });
   audit(st, a, wsOf(st, a.org), renderBi(msg("audit.requestInvoice.1", { invoice: { code: id }, rub: { code: `${rub}` } })));

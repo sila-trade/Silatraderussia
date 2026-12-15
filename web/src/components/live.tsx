@@ -47,8 +47,9 @@ export function LiveErrors() {
   );
 }
 
-/** Live mode on a request link's page: the link's one file, loaded as that party. True once it is here. */
-export function useLinkState(token: string) {
+/** Live mode on a request link's page: the link's one file, loaded as that party. True once it is here. `null`: a seat's
+ * own view, no link; an empty code is a link opened without it, said not valid at once rather than loading for ever (PS-08). */
+export function useLinkState(token: string | null) {
   const ready = useLiveReady();
   // why the link opened nothing: the server's code (a link that ended, a cancelled shipment), or "failed"
   const [failed, setFailed] = useState<string | false>(false);
@@ -59,5 +60,6 @@ export function useLinkState(token: string) {
     setLink(token);
     void ensureState().catch((e: unknown) => { setFailed(e instanceof ApiError ? e.code : "failed"); setWhy(e instanceof ApiError ? e.reason : undefined); });
   }, [token]);
-  return { ready: !LIVE || ready, failed, why };
+  // (a link opened without its code: not valid, said at once)
+  return { ready: !LIVE || ready, failed: LIVE && token === "" ? "not_found" : failed, why };
 }

@@ -2,6 +2,7 @@
 import { BadgeCheck, Eye, FileScan, KeyRound, Lock, Radar, ScrollText, Server, UserCheck } from "lucide-react";
 import { Callout, Card, CtaBand, PageHero, Section, SitePage, Stepper, useTx } from "@/components/site/shell";
 import { ScreenMini } from "@/components/site/product-shot";
+import { HOSTING } from "@/lib/site";
 
 /**
  * Platform: security and trust. The record no one can rewrite (fingerprints, a hash-chained history, batches anchored to
@@ -26,8 +27,8 @@ export default function Security() {
       </Section>
       <Section title={tx("Protection at every layer", "Защита на каждом уровне")}>
         <div className="mb-4">
-          <Callout title={tx("Audited hosting", "Хостинг с аудитом")}>
-            {tx("Sila runs on hosting independently audited to SOC 2 Type II and ISO/IEC 27001: Render for the application, Neon for the database. Sila's own ISO 27001 certification is in progress; its certificate will be published once held.", "Sila работает на хостинге, прошедшем независимый аудит по SOC 2 Type II и ISO/IEC 27001: Render для приложения и Neon для базы данных. Собственная сертификация Sila по ISO 27001 в процессе; сертификат будет опубликован после получения.")}
+          <Callout title={tx("Where data is kept", "Где хранятся данные")}>
+            {tx(HOSTING.en, HOSTING.ru)}
           </Callout>
         </div>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

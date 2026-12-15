@@ -4,7 +4,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import type { Bi } from "@/lib/i18n";
-import { api } from "@/lib/live/api";
+import { api, ApiError } from "@/lib/live/api";
 import { withLang } from "@/lib/live/session";
 import { AuthPage, PasswordField, Problem, problemText, useTx, useSay } from "@/components/live/auth";
 import { useT } from "@/components/i18n-provider";
@@ -27,7 +27,9 @@ function Inner() {
   // the invitation is read once: asked again after it was accepted, it is gone
   const asked = useRef("");
   useEffect(() => {
-    if (!token || asked.current === token) return;
+    // (a link opened without its code says so at once, rather than "one moment" for ever: PS-08)
+    if (!token) { if (!asked.current) { asked.current = "-"; setProblem(problemText(new ApiError(404, "link_not_found"), tx)); } return; }
+    if (asked.current === token) return;
     asked.current = token;
     api<Invite>("GET", `/api/auth/invite?token=${encodeURIComponent(token)}`)
       .then((i) => (i.kind === "client" || i.kind === "broker" ? router.replace(`/register/?invite=${encodeURIComponent(token)}`) : setInvite(i)))

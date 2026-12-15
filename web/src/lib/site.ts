@@ -39,6 +39,16 @@ export const SITE_NAV: NavMenu[] = [
   },
 ];
 
+/**
+ * Where Sila keeps data, one text for the FAQ, the security page and the privacy policy (audit 14.12, PS-06): the personal
+ * data of participants in Russia on servers in Russia (152-ФЗ, ст. 18 ч. 5); the test sandbox, which takes test
+ * addresses only and holds no real company's data, on audited hosting abroad (SR-01).
+ */
+export const HOSTING = b(
+  "Sila keeps the personal data of participants in Russia on servers in Russia, as Federal Law No. 152-FZ requires, and does not pass it to services abroad. The test sandbox takes test addresses only and holds no real company's data; it runs on hosting independently audited to SOC 2 Type II and ISO/IEC 27001 (Render for the application, Neon for the database). Sila's own ISO 27001 certification is in progress; its certificate will be published once held.",
+  "Sila хранит персональные данные участников в России на серверах в России, как требует Федеральный закон № 152-ФЗ, и не передает их сервисам за рубежом. Тестовая песочница принимает только тестовые адреса и не содержит данных реальных компаний; она работает на хостинге, прошедшем независимый аудит по SOC 2 Type II и ISO/IEC 27001 (Render для приложения, Neon для базы данных). Собственная сертификация Sila по ISO 27001 в процессе; сертификат будет опубликован после получения.",
+);
+
 /** What the site says about price: nothing is promised; terms are agreed with each business. */
 export const PRICING = b(
   "Pricing depends on your role and the shipments you handle. Talk to us and we'll set out the terms for your business.", "Стоимость зависит от вашей роли и объема поставок. Свяжитесь с нами, и мы предложим условия для вашей компании.",

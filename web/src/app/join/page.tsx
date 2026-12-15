@@ -3,7 +3,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import type { Bi } from "@/lib/i18n";
-import { api } from "@/lib/live/api";
+import { api, ApiError } from "@/lib/live/api";
 import { AuthPage, Done, Problem, problemText, useTx, useSay } from "@/components/live/auth";
 import { useT } from "@/components/i18n-provider";
 import { btn, cx, field, label } from "@/components/ui";
@@ -30,7 +30,9 @@ function Inner() {
   const once = useRef("");
   useEffect(() => {
     const key = confirm ? `c:${confirm}` : invite ? `i:${invite}` : t ? `t:${t}` : "";
-    if (!key || once.current === key) return;
+    // (a link opened without its code says so at once: PS-08)
+    if (!key) { if (!once.current) { once.current = "-"; setProblem(problemText(new ApiError(404, "link_not_found"), tx)); } return; }
+    if (once.current === key) return;
     once.current = key;
     if (confirm) api("POST", "/api/join/confirm", { token: confirm }).then(() => setAsked(true)).catch((e) => setProblem(problemText(e, tx)));
     else if (invite) api<Link>("GET", `/api/join/invited?token=${encodeURIComponent(invite)}`).then(setLink).catch((e) => setProblem(problemText(e, tx)));

@@ -10,6 +10,11 @@ export const FINANCE_UI = {
   finances: b("Finances", "Финансы"),
   financesSub: b("Importers' fee for opening a file: switching it on, Sila's details, invoices for top-ups and companies' balances.", "Плата импортеров за открытие досье: включение, реквизиты Sila, счета на пополнение и балансы компаний."),
   needYou: b("Needs you", "Нужно вам"),
+  // (a page opened by someone it isn't for says so, rather than an empty page: PS-09)
+  financesClosed: b("Finances are kept by Sila's administrator", "Раздел «Финансы» ведет администратор Sila"),
+  financesClosedSub: b("Ask Sila's administrator for the fee, the invoices or a company's balance.", "По плате, счетам и балансу компании обратитесь к администратору Sila."),
+  balanceClosed: b("There is no balance with Sila", "Баланса в Sila нет"),
+  balanceClosedSub: b("An importer's balance opens once Sila charges for opening a file or its company has paid Sila.", "Баланс импортера открывается, когда Sila взимает плату за открытие досье или компания уже платила Sila."),
   feeOffFill: b("The fee is off. To switch it on, fill in Sila's details: invoices are issued with them.", "Плата выключена. Чтобы её можно было включить, заполните реквизиты Sila — по ним выставляются счета."),
   fillDetails: b("Fill in the details", "Заполнить реквизиты"),
   feeTitle: b("Fee for opening a file", "Плата за открытие досье"),
@@ -22,7 +27,8 @@ export const FINANCE_UI = {
   bandsNote: b("The bands are the customs fee's (Government Resolution No. 1637); a band's edge belongs to the lower band. The value is in roubles at the Bank of Russia's rate on the day the file opens.", "Границы — как у таможенного сбора (ПП РФ № 1637); граница относится к нижней ступени. Стоимость — в рублях по курсу Банка России на день открытия."),
   bands: b("Fee bands", "Ступени платы"),
   detailsTitle: b("Sila's details for invoices", "Реквизиты Sila для счетов"),
-  detailsSub: b("The invoice, the advance invoice and the УПД are made from them. The numbers are checked by their check digits.", "Из них собираются счёт на оплату, счёт-фактура на аванс и УПД. Номера проверяются по контрольным цифрам."),
+  // (the invoice to pay only: the advance VAT invoice and the УПД wait for Sila's own legal entity, В-41 stage 2; FD-12)
+  detailsSub: b("The invoice to pay is made from them. The numbers are checked by their check digits.", "Из них собирается счёт на оплату. Номера проверяются по контрольным цифрам."),
   vatInInvoices: b("VAT in invoices", "НДС в счетах"),
   saveDetails: b("Save the details", "Сохранить реквизиты"),
   change: b("Change", "Изменить"),

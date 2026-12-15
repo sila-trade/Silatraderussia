@@ -154,8 +154,8 @@ function ReceiveOriginalsForm({ s, me, set, bare }: { s: Shipment; me: Me; set: 
         </ul>
         <p className="mt-1.5 text-[12px] text-muted">{say(BANK_ACTS_UI.theSellerHearsItAt)}</p>
       </details>}
-      <div className="mt-3 max-w-sm"><label className={label} htmlFor={`or-${set.id}`}>{say(BANK_ACTS_UI.yourReferenceOptional)}</label><input id={`or-${set.id}`} value={ref} maxLength={80} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
-      <button disabled={!shortAdviceOk(set.docs, short)} onClick={() => receiveOriginals(me.actor, s.id, set.id, ref.trim(), short)} className={cx(btn.primary, "mt-3")}>{short.length ? say(BANK_ACTS_UI.recordThemReceivedAndAdvise) : say(BANK_ACTS_UI.recordThemReceived)}</button>
+      <div className="mt-3 max-w-sm"><label className={label} htmlFor={`or-${set.id}`}>{say(BANK_ACTS_UI.yourReference)}</label><input id={`or-${set.id}`} value={ref} maxLength={80} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
+      <button disabled={!shortAdviceOk(set.docs, short) || !ref.trim()} onClick={() => receiveOriginals(me.actor, s.id, set.id, ref.trim(), short)} className={cx(btn.primary, "mt-3")}>{short.length ? say(BANK_ACTS_UI.recordThemReceivedAndAdvise) : say(BANK_ACTS_UI.recordThemReceived)}</button>
     </div>
   );
 }
@@ -538,6 +538,7 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
     pick === "discrepant" && !note.trim() && say(BANK_ACTS_UI.needDiscrepancies),
     pick === "discrepant" && !disposal && say(BANK_ACTS_UI.needDisposal),
     pick === "accepted" && !maturity && say(BANK_ACTS_UI.needMaturity),
+    !ref.trim() && say(BANK_ACTS_UI.needReference),
   ];
   const ok = !missing.some(Boolean);
   const said = note.trim();
@@ -566,7 +567,7 @@ function RecordAct({ s, me, set, acts, bare }: { s: Shipment; me: Me; set: BankS
         })}
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
-        <div><label className={label} htmlFor={`ref-${set.id}`}>{say(BANK_ACTS_UI.yourReferenceOptional)}</label><input id={`ref-${set.id}`} value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
+        <div><label className={label} htmlFor={`ref-${set.id}`}>{say(BANK_ACTS_UI.yourReference)}</label><input id={`ref-${set.id}`} value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
         {pick === "accepted" && <div><label className={label} htmlFor={`mat-${set.id}`}>{say(BANK_ACTS_UI.maturityDateOfTheAccepted)}</label><DayInput id={`mat-${set.id}`} value={maturity} onChange={(e) => setMaturity(e.target.value)} className={cx(field, "ltr")} /></div>}
         {differs && <p className="text-[12.5px] text-warn sm:col-span-2">{say(differs)}</p>}
         {w.instruction && <p className="text-[12.5px] text-muted sm:col-span-2">{say(w.instruction)}</p>}
@@ -690,8 +691,8 @@ export function GoodsAtBank({ s, me, block }: { s: Shipment; me: Me; block?: Pag
             <label className="flex cursor-pointer items-center gap-2.5"><input type="radio" name="gr-to" checked={elsewhere} onChange={() => setElsewhere(true)} className="size-4 accent-sea-500" />{say(BANK_ACTS_UI.toAnotherPartyOnThe)}</label>
             {elsewhere && <div className="max-w-sm"><label className={label} htmlFor="gr-other">{say(BANK_ACTS_UI.releasedToNameAndWhere)}</label><input id="gr-other" value={other} maxLength={200} onChange={(e) => setOther(e.target.value)} className={field} /></div>}
           </div>}
-          <div className="max-w-xs"><label className={label} htmlFor="gr-ref">{say(BANK_ACTS_UI.yourReferenceOptional)}</label><input id="gr-ref" value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
-          <button disabled={elsewhere && !other.trim()} onClick={() => setSigning(true)} className={ended ? btn.primary : btn.secondary}><PackageCheck className="size-4" />{say(w.button)}</button>
+          <div className="max-w-xs"><label className={label} htmlFor="gr-ref">{say(BANK_ACTS_UI.yourReference)}</label><input id="gr-ref" value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
+          <button disabled={(elsewhere && !other.trim()) || !ref.trim()} onClick={() => setSigning(true)} className={ended ? btn.primary : btn.secondary}><PackageCheck className="size-4" />{say(w.button)}</button>
           <SignDrawer open={signing} onClose={() => setSigning(false)} tone="company" signer={signer(me)} act={() => signedAct("releaseGoods", s.id, ref.trim(), elsewhere && ended ? other.trim() : undefined)}
             title={say(w.signTitle)}
             fields={[
@@ -761,10 +762,10 @@ export function DeclineAmendment({ s, me, itemKey }: { s: Shipment; me: Me; item
       <Modal open={open} onClose={() => setOpen(false)} title={say(BANK_ACTS_UI.declineTheAmendmentTitle)}
         footer={<>
           <button onClick={() => setOpen(false)} className={btn.secondary}>{say(UI.cancel)}</button>
-          <button disabled={!why.trim()} onClick={() => { setOpen(false); setSign(true); }} className={btn.danger}>{say(BANK_ACTS_UI.decline)}</button>
+          <button disabled={!why.trim() || !ref.trim()} onClick={() => { setOpen(false); setSign(true); }} className={btn.danger}>{say(BANK_ACTS_UI.decline)}</button>
         </>}>
         <div className="space-y-3">
-          <div><label className={label} htmlFor="da-ref">{say(BANK_ACTS_UI.yourReferenceOptional)}</label><input id="da-ref" value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
+          <div><label className={label} htmlFor="da-ref">{say(BANK_ACTS_UI.yourReference)}</label><input id="da-ref" value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
           <div><label className={label} htmlFor="da-why">{say(BANK_ACTS_UI.reason)}</label><textarea id="da-why" rows={3} value={why} onChange={(e) => setWhy(e.target.value)} className={field} /></div>
         </div>
       </Modal>
@@ -794,10 +795,10 @@ export function DeclineCredit({ s, me }: { s: Shipment; me: Me }) {
       <Modal open={open} onClose={() => setOpen(false)} title={say(BANK_ACTS_UI.declineTheLetterOfCredit)}
         footer={<>
           <button onClick={() => setOpen(false)} className={btn.secondary}>{say(UI.cancel)}</button>
-          <button disabled={!why.trim()} onClick={() => { setOpen(false); setSign(true); }} className={btn.danger}>{say(BANK_ACTS_UI.decline)}</button>
+          <button disabled={!why.trim() || !ref.trim()} onClick={() => { setOpen(false); setSign(true); }} className={btn.danger}>{say(BANK_ACTS_UI.decline)}</button>
         </>}>
         <div className="space-y-3">
-          <div><label className={label} htmlFor="dc-ref">{say(BANK_ACTS_UI.yourReferenceOptional)}</label><input id="dc-ref" value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
+          <div><label className={label} htmlFor="dc-ref">{say(BANK_ACTS_UI.yourReference)}</label><input id="dc-ref" value={ref} onChange={(e) => setRef(e.target.value)} className={cx(field, "ltr")} /></div>
           <div><label className={label} htmlFor="dc-why">{say(BANK_ACTS_UI.reason)}</label><textarea id="dc-why" rows={3} value={why} onChange={(e) => setWhy(e.target.value)} className={field} /></div>
         </div>
       </Modal>

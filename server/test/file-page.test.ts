@@ -70,7 +70,7 @@ describe("the collecting bank's page says its step once", () => {
     // (complete as they come in, they went to the bank on their own: presented by hand only where they did not)
     if (!(st.bankSets ?? []).some((x) => x.shipment === id && x.presentedAt)) COMMANDS.presentAsTheyAre(st, supplier, id);
     const set = (st.bankSets ?? []).find((x) => x.shipment === id)!;
-    COMMANDS.receiveOriginals(st, desk, id, set.id);
+    COMMANDS.receiveOriginals(st, desk, id, set.id, "IN-1");
 
     // to present: the list leads with its present step, the lead's lines open it
     let p = bankPage(id, bank);

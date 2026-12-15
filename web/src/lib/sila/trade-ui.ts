@@ -231,7 +231,6 @@ export const T_CREDIT_CANCEL_UI = {
   signAndSend: b("Sign and send", "Подписать и направить"),
   why: b("Why", "Причина"),
   yourReference: b("Your reference", "Ваш номер"),
-  yourReferenceOptional: b("Your reference (optional)", "Ваш номер (необязательно)"),
 } as const;
 
 export const T_ENDING_UI = {

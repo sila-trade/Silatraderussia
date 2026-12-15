@@ -222,13 +222,18 @@ export function declinedWords(st: Pick<State, "orgs">, s: Shipment, as: "forward
  * supplier named wrongly declines), the order to read, the route. */
 export function orderAnswerWords(st: Pick<State, "orgs">, s: Shipment) {
   const buyer = short(st, s.importer);
-  const from = (l: "en" | "ru") => listIn([s.origin.place ? (s.origin.place[l] ?? s.origin.place.en) : "", COUNTRY[s.origin.from ?? s.origin.country] ? (COUNTRY[s.origin.from ?? s.origin.country][l] ?? COUNTRY[s.origin.from ?? s.origin.country].en) : ""].filter(Boolean), "en", { and: false });
-  const made = (l: "en" | "ru") => (s.origin.from && s.origin.from !== s.origin.country && COUNTRY[s.origin.country] ? (COUNTRY[s.origin.country][l] ?? COUNTRY[s.origin.country].en) : "");
-  const post = (l: "en" | "ru") => (POSTS[s.post] ? (POSTS[s.post].name[l] ?? POSTS[s.post].name.en) : s.post);
+  // (the place, then its country unless the place already ends with it: "Aliağa, Izmir, Türkiye", never "…, Türkiye, Türkiye")
+  const land = COUNTRY[s.origin.from ?? s.origin.country], place = s.origin.place;
+  const from = (l: "en" | "ru") => { const p = place ? (place[l] ?? place.en) : "", c = land ? (land[l] ?? land.en) : ""; return listIn([p, p.endsWith(c) ? "" : c].filter(Boolean), "en", { and: false }); };
+  const madeIn = s.origin.from && s.origin.from !== s.origin.country ? COUNTRY[s.origin.country] : undefined;
+  const made = madeIn ? edged(fragment(msg("link.route.made", { made: { text: madeIn } })), " · ") : b("");
+  const to = POSTS[s.post]?.name ?? b(s.post);
+  const fromBi: Bi = { en: from("en"), ru: from("ru") };
   return {
     shipped: renderBi(msg("link.orderAnswerWords.1", { buyer: { text: buyer } })),
     title: fragment(msg("lead.planOf.658", { owns: { text: buyer, owns: true } })),
-    route: b(`${travelsBy(s).en}${from("en") ? ` from ${from("en")}` : ""} to ${post("en")}${made("en") ? ` · goods made in ${made("en")}` : ""}`, `${ruOf(travelsBy(s))}${from("ru") ? `: ${from("ru")}` : ""} → ${post("ru")}${made("ru") ? ` · страна производства: ${made("ru")}` : ""}`),
+    route: fromBi.en ? fragment(msg("link.route.from", { by: { text: travelsBy(s) }, from: { text: fromBi }, to: { text: to }, made: { text: made } }))
+      : fragment(msg("link.route.to", { by: { text: travelsBy(s) }, to: { text: to }, made: { text: made } })),
     why: renderBi(msg("bank.answerCollectionWords.1", { imp: { text: buyer } })),
   };
 }

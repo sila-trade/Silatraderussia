@@ -17,7 +17,9 @@ function Inner() {
   const { lang } = useT();
   const params = useSearchParams();
   const token = params.get("token") ?? "", change = params.get("change") ?? "", revert = params.get("revert") ?? "";
-  const [problem, setProblem] = useState<string | null>(null);
+  const [failure, setProblem] = useState<string | null>(null);
+  // (a link opened without its code says so at once, rather than waiting for ever: PS-08)
+  const problem = failure ?? (!token && !change && !revert ? problemText(new ApiError(404, "link_not_found"), tx) : null);
   const [moved, setMoved] = useState<string | null>(null);
   const [back, setBack] = useState<string | null>(null);
   const [confirmed, setConfirmed] = useState<string | null>(null);
