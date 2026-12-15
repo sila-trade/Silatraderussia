@@ -5,6 +5,14 @@ shown either walked or out of reach. This is where it stands after the release o
 below, with the turn that would walk it.
 
 
+## Every rules-core file under the floor (15 December)
+
+The floor listed twelve files by hand; the other 194 files of `web/src/lib/sila` could lose their tests unseen (audit
+SR-12). Now every file the coverage run loads has a floor, and one without a floor fails (`coverage-floor.mjs --add`
+writes it for a new file and leaves the others' as they are). The new files' floors are what the core lane reached on
+15 December less half a point; the twelve kept theirs. The whole core reaches statements 90 %, branches 80.7 %,
+functions 85.9 % (the total of all 206 files now, not of the twelve).
+
 ## The floor once the act table leads every file outside the banks (24 November)
 
 Every step outside the banks is drawn from the act table now (`docs/build/PROCESS-MODEL.md`), not from `plan.ts`'s
