@@ -132,7 +132,8 @@ export function invoicesCard(st: State, s: Shipment) {
     rows: invs.map((inv) => {
       const by = personName(st, inv.person), org = st.orgs[inv.submittedBy ?? s.exporter] ?? st.orgs[s.exporter];
       return { data: { doc: inv.id, org: org?.id }, title: b("Exporter's invoice", "Инвойс экспортера"),
-        signed: b(`Signed by ${by?.en ?? ""} · ${org?.short.en ?? ""} · ${fmtDate(inv.at, "en")}`, `Подпись: ${by ? ruOf(by) : ""} · ${org ? ruOf(org.short) : ""} · ${fmtDate(inv.at, "ru")}`) };
+        // (an invoice sent through a link has no person who signed it in Sila: the line says who sent it, and when)
+        signed: b(`${by ? `Signed by ${by.en} · ` : ""}${org?.short.en ?? ""} · ${fmtDate(inv.at, "en")}`, `${by ? `Подпись: ${ruOf(by)} · ` : ""}${org ? ruOf(org.short) : ""} · ${fmtDate(inv.at, "ru")}`) };
     }),
   };
 }

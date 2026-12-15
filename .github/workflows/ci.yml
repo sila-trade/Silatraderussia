@@ -122,6 +122,7 @@ jobs:
       # (the core lane again with coverage: coverage on every walk with its screens checked would take hours)
       - name: What the core tests reach in the rules core, at or over its floor
         run: |
+          mkdir -p /tmp/recorded
           node scripts/test.mjs core --coverage.enabled --coverage.provider=v8 --coverage.allowExternal "--coverage.include=**/web/src/lib/sila/**" --coverage.reporter=json --coverage.reportsDirectory=/tmp/cov
           node scripts/coverage-floor.mjs /tmp/cov
         env:
