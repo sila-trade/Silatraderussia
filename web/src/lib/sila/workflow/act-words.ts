@@ -1645,6 +1645,7 @@ export function actNotices(st: St & Pick<State, "mandates">, s: Shipment, before
   };
   const key = (a: ActNow) => `${a.act.id}|${a.row ?? ""}`;
   const was = new Map(before.map((a) => [key(a), a]));
+  const side = importerSide(st, s);
   // (the clock alone tells no one: each company reads its own step, and its morning e-mail what falls due that day)
   const fresh = [...(after.events ?? [])].filter((e) => !before.events?.has(e));
   if (before.events && fresh.length && fresh.every((e) => !!TIMES[e])) return [];
@@ -1669,12 +1670,13 @@ export function actNotices(st: St & Pick<State, "mandates">, s: Shipment, before
       // (an act Sila doesn't see done, or a step inside others' dealings: only those waiting on it)
       const quiet = (!!a.act.outside && !a.act.recorded) || !!a.act.inner;
       // (and the importer, whose file it is, of every act it asked for or not; a document only to those who see it)
-      const asker = a.act.asks && !quiet ? orgIn(s, a.act.asks) : undefined;
+      // (the importer's part goes to whoever stands for it: its broker on a client's file it runs off Sila, view.ts importerSide)
+      const asker = a.act.asks && !quiet ? (a.act.asks === "importer" ? side : orgIn(s, a.act.asks)) : undefined;
       const row = rowOf(a), doc = row ? rowDocId(row) : undefined;
       // (those who follow it, and for a document every party on the file that sees it)
-      const tells = quiet ? [] : (a.act.tells ?? []).map((r) => (r === "customs" ? (atCustoms(s) ? CUSTOMS : undefined) : orgIn(s, r))).filter((x): x is string => !!x);
+      const tells = quiet ? [] : (a.act.tells ?? []).map((r) => (r === "customs" ? (atCustoms(s) ? CUSTOMS : undefined) : r === "importer" ? side : orgIn(s, r))).filter((x): x is string => !!x);
       const seers = doc && !quiet ? namedParties(s).filter((o) => seesDoc(st, s, o, doc)) : [];
-      for (const to of new Set([...(asker ? [asker] : []), ...waiting, ...(a.act.optional || quiet ? [] : [s.importer]), ...tells, ...seers]))
+      for (const to of new Set([...(asker ? [asker] : []), ...waiting, ...(a.act.optional || quiet ? [] : [side]), ...tells, ...seers]))
         if (to !== w.org && to !== by && (!doc || seesDoc(st, s, to, doc))) {
           // (customs' desk is where a post's files are: no e-mail)
           const f = row ? sentForm(s, st, to, w.org ?? by ?? s.importer, row) : DONE[a.act.id]?.(s, st, to, w.org ?? by ?? s.importer, now), mail = to === CUSTOMS ? undefined : "update" as const;

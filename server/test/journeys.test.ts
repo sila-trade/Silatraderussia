@@ -628,7 +628,7 @@ const textSeen = new Set<string>();
 // walks take: every walk taken, without the screens' checks unless full
 const BANK_OUT = process.env.BANK_OUT;
 // SAME_OUT=<dir>: what each party is told at every step, its companies' and people's names masked, one file per walk; run
-// again with SILA_CAST=other (every company and person under another name) to lay the same scenario's words side by side
+// for the walks in the cast of Russia's practice (inCast) and the others, to lay the same scenario's words side by side
 const SAME = process.env.SAME_OUT;
 let same: string[] = [];
 const sameLast = new Map<string, string>();
@@ -646,17 +646,31 @@ function mask(t: string): string {
   for (const [x, k] of masks.pairs) t = t.split(x).join(k);
   return t.replace(/\}'s?/g, "}'s").replace(/\}\./g, "}");
 }
-/** SILA_CAST=other: the seeded companies and people under other names, words the rules speak in among them */
-const CAST: Record<string, string> = {
-  gorizont: "Payment Exchange Trading", dalprodukt: "Bank Street Foods", yugstroy: "Arrival Building Supplies",
-  kap: "Loaded Parts Russia", ningbo: "Credit Light Manufacturing", mumbai: "Customs Spice House",
-  izmir: "Order Steel Works", toros: "Line Foods", jebel: "Broker Distribution", hansa: "Change Drives",
-  siam: "Documents Tyre Co.", levante: "The Supplier Ceramics", severput: "Agent Freight",
-  pearl: "Original Sea Line", gma: "Guarantee Maritime", tpartner: "Declaration Brokerage",
-  deklarant: "Release Clearing", yugbroker: "Delivery Clearance", severny: "Collection Finance Bank",
+/**
+ * The cast of Russia's practice: half the walks (by a fixed hash of the walk's name, in every lane) run with every seeded
+ * company under another name, as its people type it in: a Russian company in Cyrillic with its legal form (ООО «…», АО,
+ * ПАО, ИП and the owner's name), one with quotes inside its name («ТД „Граница“»), a foreign supplier in its own form
+ * (Co., Ltd., GmbH, A.Ş., S.L., FZE, Pvt. Ltd.), and their people in their own script. The rules' words then carry
+ * guillemets, Cyrillic and foreign letters through every sentence and check a walk reaches, as on a live sandbox
+ * (docs/build/CONSOLIDATION.md, RC-E); a sentence that names a company by hand, or a check that reads a company's
+ * quotes as its own, fails on the walk.
+ */
+const CAST: Record<string, [name: string, short: string]> = {
+  gorizont: ["ООО «Восток-Импорт»", "Восток-Импорт"], dalprodukt: ["ИП Кравцов Андрей Петрович", "ИП Кравцов А. П."],
+  yugstroy: ["АО «Стройресурс Юг»", "Стройресурс Юг"], kap: ["ООО «АвтоКомплект»", "АвтоКомплект"],
+  severput: ["ООО «Транзит-Логистик»", "Транзит-Логистик"], gma: ["ООО «Балтийское морское агентство»", "Балтийское морское агентство"],
+  tpartner: ["ООО «Брокер-Сервис»", "Брокер-Сервис"], deklarant: ["ООО «ТД „Граница“»", "ТД „Граница“"],
+  yugbroker: ["АО «Южный таможенный брокер»", "Южный таможенный брокер"], severny: ["ПАО «Банк Уральский»", "Банк Уральский"],
+  ningbo: ["Zhejiang Mingguang Electric Co., Ltd.", "Zhejiang Mingguang Electric"], mumbai: ["Kerala Pepper Traders Pvt. Ltd.", "Kerala Pepper Traders"],
+  izmir: ["Ege Çelik Profil A.Ş.", "Ege Çelik Profil"], toros: ["Anadolu Gıda Ltd. Şti.", "Anadolu Gıda"],
+  jebel: ["Gulf Bridge General Trading FZE", "Gulf Bridge General Trading"], hansa: ["Rheintal Getriebebau GmbH", "Rheintal Getriebebau"],
+  siam: ["Chao Phraya Rubber Co., Ltd.", "Chao Phraya Rubber"], levante: ["Azulejos del Turia S.A.", "Azulejos del Turia"],
+  pearl: ["Caspian Eurasia Shipping Ltd.", "Caspian Eurasia Shipping"],
 };
+/** a walk runs in the cast of Russia's practice: half of them, fixed by the walk's name */
+const inCast = (name: string) => [...name].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 2 === 1;
 /** the seeded companies' names, and whose they are: a path's expectation is said in the names of whoever plays each part,
- * so the same scenario holds whichever companies take part (SILA_CAST=other) */
+ * so the same scenario holds whichever companies take part (the cast of Russia's practice, inCast) */
 const SEEDED = new Map<string, [string, "name" | "short"]>();
 const recastIn = (x: string, esc = false) => [...SEEDED].sort((a, b) => b[0].length - a[0].length).reduce((acc, [seeded, [k, which]]) => {
   const now = st.orgs[k]?.[which].en ?? seeded;
@@ -666,12 +680,16 @@ const recastIn = (x: string, esc = false) => [...SEEDED].sort((a, b) => b[0].len
 const as = (x: string) => recastIn(x);
 /** an expected pattern, in the current cast's names */
 const asRe = (re: RegExp) => new RegExp(recastIn(re.source, true), re.flags);
-const FIRST = ["Nina", "Oleg", "Daria", "Timur", "Galina", "Zakhar", "Rita", "Fyodor"];
-const LAST = ["Payment", "Arrival", "Banker", "Loader", "Shipper", "Clearer"];
+const RU_PEOPLE = ["Нина Белова", "Олег Тарасенко", "Дарья Юсупова", "Тимур Абдуллаев", "Галина Ершова", "Захар Лыков", "Маргарита Сёмина", "Фёдор Гущин",
+  "Алия Хабибуллина", "Святослав Рябов", "Ольга Щербак", "Эдуард Цой", "Варвара Лосева", "Ильдар Шайхутдинов", "Жанна Мельник", "Пётр Ёлкин"];
+const ABROAD_PEOPLE = ["Zhang Min", "Priya Nair", "Mehmet Öztürk", "Ayşe Doğan", "Omar Haddad", "Jürgen Weiß", "Somchai Prasert", "Núria Ferrer", "Chen Jing", "Ravi Menon"];
 function recast(st: State) {
-  for (const [k, en] of Object.entries(CAST)) { const o = st.orgs[k]; if (o) { SEEDED.set(o.name.en, [k, "name"]); SEEDED.set(o.short.en, [k, "short"]); o.short = { en }; o.name = { en: `${en} Company` }; } }
-  let i = 0;
-  for (const p of Object.values(st.people)) if (!p.unnamed) { const f = FIRST[i % FIRST.length], l = LAST[Math.floor(i / FIRST.length) % LAST.length]; p.name = { en: `${f} ${l}` }; i++; }
+  for (const [k, [name, short]] of Object.entries(CAST)) { const o = st.orgs[k]; if (o) { SEEDED.set(o.name.en, [k, "name"]); SEEDED.set(o.short.en, [k, "short"]); o.short = { en: short }; o.name = { en: name }; } }
+  let ru = 0, abroad = 0;
+  for (const p of Object.values(st.people)) if (!p.unnamed && CAST[p.org]) {
+    const home = st.orgs[p.org]?.country === "RU";
+    p.name = { en: home ? RU_PEOPLE[ru++ % RU_PEOPLE.length] : ABROAD_PEOPLE[abroad++ % ABROAD_PEOPLE.length] };
+  }
 }
 // JOURNEY_STATES=<dir>: the whole state at every step, one file each, for walking each party's screens through it
 const STATES = process.env.JOURNEY_STATES;
@@ -819,10 +837,10 @@ const parties = () => { const s = file(); return [...new Set([s.importer, s.brok
   && !(x === s.importer && importerSide(st, s) !== s.importer)))]; };
 /** the companies the walks name by their e-mail, not on Sila: the seller's bank, an agent at arrival, another agent the
  * importer asks for the delivery order, a line the supplier books with */
-const SELLER_BANK = { name: "Bank of Ningbo, Trade Finance", email: "tradefinance@bankofningbo.example" };
-const LINK_AGENT = { name: "Baltic Shipping Agencies Co.", email: "do@baltic-shipping-agencies.example", country: "RU" };
-const ASKED_AGENT = { name: "Kolos Shipping Agency", email: "do@kolos-shipping.example", country: "RU" };
-const EMAIL_LINE = { name: "Arabian Sea Line", email: "docs@arabian-sea-line.example", country: "AE" };
+const SELLER_BANK = { name: "Bank of Ningbo Co., Ltd.", email: "tradefinance@bankofningbo.example" };
+const LINK_AGENT = { name: "ООО «Балтийские судовые агентства»", email: "do@baltic-shipping-agencies.example", country: "RU" };
+const ASKED_AGENT = { name: "ООО «Колос Шиппинг»", email: "do@kolos-shipping.example", country: "RU" };
+const EMAIL_LINE = { name: "Arabian Sea Line L.L.C.", email: "docs@arabian-sea-line.example", country: "AE" };
 /** a party on another eBL platform (DCSA PINT): the buyer's holding company, and the carrier that issues eBLs there */
 const WAVE_PARTY = { name: "Gorizont Holding", platform: "WAVE", code: "GHH-01", codeList: "WAVE" };
 /** a transport document's checksum, as the eBL exchange gives it (a SHA-256 of the document) */
@@ -832,7 +850,7 @@ const fromWave = (holder: string, number: string, shipper: string, td: string, l
   vessel: "ONE Harmony", voyage: "042W", containers: ["ONEU1234566"], packages: 10 * lines, grossKg: 110 * lines,
   history: [{ action: "ISSU", by: "Ocean Network Express", to: shipper, on: "WAVE", at: iso(ETD) }, { action: "TRNS", by: shipper, to: nm(holder), on: "WAVE", at: iso(ETD + DAY) }] });
 /** a bank licensed in Russia the importer applies to by its e-mail, once the first declined its credit */
-const SECOND_BANK = { name: "Sberbank", email: "tf@sberbank.example", country: "RU" };
+const SECOND_BANK = { name: "ПАО Сбербанк", email: "tf@sberbank.example", country: "RU" };
 /** the line the supplier names: the walk's own, or (once one declined) the other */
 const lineFor = () => ((how.line === "email") !== declined.has("line") ? EMAIL_LINE : "pearl");
 /** the agent at arrival the transport document names */
@@ -1019,7 +1037,7 @@ function offeredTries(s: Shipment): [string, string, (c: State, a: { org: string
     }
     // the bank, the way documents go out, another invoice, a telex release, who sends a document
     // (from the banks licensed in Russia, as the picker lists them)
-    if (rules.canNameBank(st, s, a) && !s.bank) add('"Name your bank"', (c, x) => ACTS.nameBank(c, x, id, { name: "Alfa-Bank", email: "tf@alfabank.ru", country: "RU" }));
+    if (rules.canNameBank(st, s, a) && !s.bank) add('"Name your bank"', (c, x) => ACTS.nameBank(c, x, id, { name: "АО «Альфа-Банк»", email: "tf@alfabank.ru", country: "RU" }));
     if (rules.canSetDistribution(st, a, s)) add(`"Send documents automatically" ${s.autoRelease ? "off" : "on"}`, (c, x) => ACTS.setDistribution(c, x, id, !s.autoRelease));
     if (rules.canAddInvoice(st, a, s)) add('"Add an invoice"', (c, x) => ACTS.addInvoice(c, x, id));
     if (rules.canReleaseByTelex(st, s, a)) add('"Released by telex"', (c, x) => ACTS.releaseByTelex(c, x, id, "TLX-OFFERED"));
@@ -1684,7 +1702,7 @@ function snapshotOf(where: string) {
   }
   if (SAME) {
     // (each party's step and every sentence its screens say, its notices and e-mails, the names masked by whose they are:
-    // a line when one changes, so the same walk with other companies (SILA_CAST=other) can be laid beside it)
+    // a line when one changes, so the same walk with other companies (inCast) can be laid beside it)
     // (each step's name, and who plays which part on the file when that changes: to read the words by)
     same.push(JSON.stringify({ step, role: "", part: "step", text: mask(where) }));
     const cast = mask(JSON.stringify(Object.fromEntries(parties().map((o) => [`{${o}}`, roleOf(o)]))));
@@ -2534,7 +2552,7 @@ function moveOnce(): boolean {
     if (first && second) {
       // (a colleague added in their place first, who signs in and joins)
       taking(imp, `${first.name.en} adds a colleague, who joins; then leaves: ${second.name.en} is made admin, and removes ${owns(first.name.en)} access`, () => {
-        const joins = COMMANDS.addMember(st, { org: imp, person: first.id }, { name: "Natalia Savelyeva", email: "ivanova@gorizont-trade.ru" })!;
+        const joins = COMMANDS.addMember(st, { org: imp, person: first.id }, { name: "Наталья Савельева", email: "ivanova@gorizont-trade.ru" })!;
         COMMANDS.joined(st, { org: imp, person: joins });
         COMMANDS.setAccess(st, { org: imp, person: first.id }, second.id, { admin: true }); COMMANDS.removeMember(st, { org: imp, person: second.id }, first.id);
       });
@@ -2685,8 +2703,8 @@ function moveOnce(): boolean {
   // the brokerage the importer invited registers from Sila's e-mail
   if (s.awaitingBroker && !s.broker && !st.orgs[s.awaitingBroker].member) {
     const b = s.awaitingBroker;
-    doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "Neva Customs Brokerage", cr: "1127847077120", city: "Saint Petersburg", email: "ops@neva-brokerage.example",
-      licence: "FCS-BL-4410", person: { name: "Grigory Zvezdin", role: "Customs representative", email: "akuznetsov@neva-brokerage.example" } }, b));
+    doing(b, "registers from Sila's e-mail", () => COMMANDS.registerCompany(st, null, { kind: "broker", name: "ООО «Нева Таможенный Брокер»", cr: "1127847077120", city: "Санкт-Петербург", email: "ops@neva-brokerage.example",
+      licence: "FCS-BL-4410", person: { name: "Григорий Звездин", role: "Специалист по таможенным операциям", email: "akuznetsov@neva-brokerage.example" } }, b));
     return true;
   }
   // the client names the supplier of the file its broker opened for it
@@ -3341,7 +3359,7 @@ beforeEach(() => {
   setRates({ USD: 80, EUR: 92 }, { date: new Date(AT).toISOString().slice(0, 10), source: FX_CBR });
   resetEnv(); now = AT; n = 1; step = 0; changes = 0; viewsOf = { changes: -1, now: -1 }; views = new Map(); plans = new Map(); pagesKept = new Map(); log = []; texts = []; problems = []; seenPlans = {}; trace = new Map(); pace = "as-told"; turned = false; how = SETUP; lineOrigin = undefined; supplier = undefined; client = undefined; earlier = undefined; ncvUntil = undefined; declined = new Set(); once = new Set(); failed = new Set(); warned = new Set(); wasParties = []; everParties = new Set(); extra = ""; setEnv({ fabricate: false, now: () => now });
   st = seed(iso(AT));
-  if (process.env.SILA_CAST === "other") recast(st);
+  if (inCast(expect.getState().currentTestName ?? "")) recast(st);
   st.orgs.severny = { ...st.orgs.severny, member: true };
   same = []; sameLast.clear(); masks = { n: -1, pairs: [] };
   alone(st);
@@ -3796,8 +3814,8 @@ on("regulated")("goods bringing in every requirement of the registry, walked", (
 on("paths")("the paths that go wrong", () => {
   it("a client its broker invites to Sila registers, gives its papers, is verified, signs the appointment, and opens its first file with that broker", () => {
     const k = COMMANDS.inviteClient(st, actor("tpartner"), "Volga Trading", "ops@severput-trading.example")!;
-    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "Volga Trading", cr: "1027700055120", city: "Moscow", email: "ops@severput-trading.example", licence: "", customsCode: "7701055120",
-      person: { name: "Natalia Volkova", role: "Director", email: "ivanova@severput-trading.example" } }, k);
+    const reg = COMMANDS.registerCompany(st, null, { kind: "trading", name: "ООО «Волга Трейдинг»", cr: "1027700055120", city: "Москва", email: "ops@severput-trading.example", licence: "", customsCode: "7701055120",
+      person: { name: "Наталья Волкова", role: "Генеральный директор", email: "ivanova@severput-trading.example" } }, k);
     const me = { org: k, person: reg.person };
     for (const t of rules.papersMissing(st, k)) COMMANDS.addPaper(st, me, t, PDF(`${t}.pdf`), { number: `${t}-55120`, validUntil: iso(AT + 400 * DAY) } as Entered, t === "SIG" ? { signatories: ["Natalia Volkova"] } : undefined);
     const v = st.verifications.find((x) => x.org === k && !x.person && x.state === "pending_review")!;
@@ -3848,7 +3866,7 @@ on("paths")("the paths that go wrong", () => {
     // each reads the cancellation's card as it concerns it: its own company is "you" (B1)
     const card = (org: string) => creditCancelWords(st, file(), org)!.where.en;
     expect(card("severny")).toMatch(/You sent it to Ningbo .* on /);
-    expect(card("ningbo")).toMatch(/Severny Kapital Bank sent it to you on .*You keep the credit: "The goods are made; we ship as agreed"\.$/);
+    expect(card("ningbo")).toMatch(asRe(/Severny Kapital Bank sent it to you on .*You keep the credit: "The goods are made; we ship as agreed"\.$/));
     expect(card("gorizont")).toMatch(/^You asked on /);
     // the seller that kept it ships and presents under it: its own documents lead, not the bank's record (B1)
     expect(planOf("ningbo")?.title).not.toMatch(/record the outcome/);
@@ -4248,7 +4266,7 @@ on("paths")("the paths that go wrong", () => {
     COMMANDS.recordBankAct(st, actor("severny"), id, set.id, "remitted", "QB-M");
     expect(file().bankSettled).toBeTruthy();
     expect(planOf("gorizont")?.tone).toMatch(asRe(/^(fix|do)$/));
-    expect(titleOf("gorizont")).toBe("Severny Kapital Bank released the documents to another party");
+    expect(titleOf("gorizont")).toBe(as("Severny Kapital Bank released the documents to another party"));
   });
 
   it("unpaid, released to the importer itself free of payment on the seller's word: it has the documents and clears the goods", () => {
@@ -4315,7 +4333,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     submit(file().checklist.find((i) => i.type === "PROFORMA")!.key);
     expect(titleOf("ningbo")).toMatch(/^Name the line that issues the eBL( in Sila)?$/);
     COMMANDS.askLine(st, actor("ningbo"), id, "pearl");
-    expect(planOf("pearl")).toMatchObject({ tone: "do", title: expect.stringMatching(/^Draft the eBL in Sila$|^Send the draft eBL to Ningbo Everbright Lighting$/) });
+    expect(planOf("pearl")).toMatchObject({ tone: "do", title: expect.stringMatching(asRe(/^Draft the eBL in Sila$|^Send the draft eBL to Ningbo Everbright Lighting$/)) });
     draft();
     expect(planOf("ningbo")).toMatchObject({ tone: "do", title: as("Check the draft eBL from Pearl Eurasia Line") });
     COMMANDS.answerBl(st, actor("ningbo"), id, false, "The consignee must be to order");
@@ -4483,7 +4501,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     const dlv = file().checklist.find((i) => i.type === "DO")!;
     expect(submitBlockers(st, file(), actor("gma"), dlv).map((x) => x.code)).not.toContain("ebl_not_surrendered");
     // (the line's paper set reaches the holder by courier: the agent waits until the importer records it in hand)
-    expect(planOf("gma")).toMatchObject({ tone: "wait", title: expect.stringMatching(/^Waiting for an original bill of lading$|^Waiting for Gorizont Trade to receive the original bills of lading$/) });
+    expect(planOf("gma")).toMatchObject({ tone: "wait", title: expect.stringMatching(asRe(/^Waiting for an original bill of lading$|^Waiting for Gorizont Trade to receive the original bills of lading$/)) });
     COMMANDS.receiveBills(st, actor("gorizont"), id);
     expect(bodyOf("gma")).toMatch(/original bill of lading/);
   });
@@ -4509,8 +4527,8 @@ on("paths")("the eBL's paths that go wrong", () => {
     COMMANDS.endorseEbl(st, actor("ningbo"), id, ebl()!.id, true);
     now = ETA + DAY;
     expect(planOf("gma")?.tone).toBe("wait");
-    expect(titleOf("gma")).toMatch(/^Waiting for the eBL's surrender$|^Waiting for Gorizont Trade to surrender the eBL$/);
-    expect(planOf("gorizont")).toMatchObject({ tone: "do", title: expect.stringMatching(/^Surrender the eBL (to Pearl Eurasia Line )?for the delivery order$/), primary: { kind: "surrender", label: as("Surrender to Pearl Eurasia Line") } });
+    expect(titleOf("gma")).toMatch(asRe(/^Waiting for the eBL's surrender$|^Waiting for Gorizont Trade to surrender the eBL$/));
+    expect(planOf("gorizont")).toMatchObject({ tone: "do", title: expect.stringMatching(asRe(/^Surrender the eBL (to Pearl Eurasia Line )?for the delivery order$/)), primary: { kind: "surrender", label: as("Surrender to Pearl Eurasia Line") } });
     COMMANDS.surrenderEbl(st, actor("gorizont"), id, ebl()!.id);
     expect(ebl()?.ebl?.ask).toMatchObject({ why: "delivery", to: "pearl" });
     expect(planOf("pearl")).toMatchObject({ tone: "do", title: "Accept the eBL's surrender" });
@@ -4526,7 +4544,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     COMMANDS.endorseEbl(st, actor("ningbo"), id, ebl()!.id, true);
     now = ETA + DAY;
     expect(planOf("pearl")).toMatchObject({ tone: "wait", primary: { kind: "message", org: "gorizont" } });
-    expect(titleOf("pearl")).toMatch(/^Waiting for the eBL's surrender to you$|^Waiting for Gorizont Trade to surrender the eBL$/);
+    expect(titleOf("pearl")).toMatch(asRe(/^Waiting for the eBL's surrender to you$|^Waiting for Gorizont Trade to surrender the eBL$/));
   });
 
   it("the port agent on Sila takes the surrender, accepts it, and issues the delivery order after it, not before", () => {
@@ -4607,7 +4625,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     expect(planOf("pearl")?.primary?.kind === "submit" || /issue the bill of lading\.?$/.test(bodyOf("pearl"))).toBe(true);
     COMMANDS.correctDetails(st, actor("gorizont"), id, { billKind: "ebl" });
     COMMANDS.answerOrderChange(st, actor("ningbo"), id, true);
-    expect(titleOf("pearl")).toMatch(/^Draft the eBL in Sila$|^Send the draft eBL to Ningbo Everbright Lighting$/);
+    expect(titleOf("pearl")).toMatch(asRe(/^Draft the eBL in Sila$|^Send the draft eBL to Ningbo Everbright Lighting$/));
   });
 
   it("a supplier Sila hasn't verified: the line drafts meanwhile, the verification holds only the issue (run L10, D461)", () => {
@@ -4616,7 +4634,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     openFile("open", "ebl");
     COMMANDS.askLine(st, actor("ningbo"), id, "pearl");
     expect(planOf("pearl")?.tone).toBe("do");
-    expect(titleOf("pearl")).toMatch(/^Draft the eBL in Sila$|^Send the draft eBL to Ningbo Everbright Lighting$/);
+    expect(titleOf("pearl")).toMatch(asRe(/^Draft the eBL in Sila$|^Send the draft eBL to Ningbo Everbright Lighting$/));
   });
 
   it("a supplier Sila hasn't verified: the line is told it waits for that, not to issue", () => {
@@ -4628,7 +4646,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     now = ETD + DAY;
     expect(() => COMMANDS.issueBl(st, actor("pearl"), id, "ebl", true, "gma")).toThrow(expect.objectContaining({ code: "not_verified" }));
     expect(planOf("pearl")?.tone).toBe("wait");
-    expect(titleOf("pearl")).toMatch(/^Waiting for Ningbo Everbright Lighting('s verification| to be verified) on Sila$/);
+    expect(titleOf("pearl")).toMatch(asRe(/^Waiting for Ningbo Everbright Lighting('s verification| to be verified) on Sila$/));
   });
 
   it("a straight eBL is issued to its shipper too: a supplier Sila hasn't verified holds none (R22e)", () => {
@@ -4645,7 +4663,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     now = ETD + DAY;
     expect(() => COMMANDS.issueBl(st, actor("pearl"), id, "ebl", true, "gma")).toThrow(expect.objectContaining({ code: "not_verified" }));
     expect(planOf("pearl")?.tone).toBe("wait");
-    expect(titleOf("pearl")).toMatch(/^Waiting for Ningbo Everbright Lighting('s verification| to be verified) on Sila$/);
+    expect(titleOf("pearl")).toMatch(asRe(/^Waiting for Ningbo Everbright Lighting('s verification| to be verified) on Sila$/));
     // verified, it is issued to the supplier, which hands it to the importer it names
     st.orgs.ningbo = { ...st.orgs.ningbo, verified: "verified" } as typeof st.orgs.ningbo;
     COMMANDS.issueBl(st, actor("pearl"), id, "ebl", true, "gma");
@@ -4663,7 +4681,7 @@ on("paths")("the eBL's paths that go wrong", () => {
     expect(set.received).toBeFalsy();
     expect(titleOf("ningbo")).toMatch(asRe(/^Sino Bank passes the eBL to Severny Kapital Bank$|^Waiting for Sino Bank to pass the eBL on to Severny Kapital Bank$/));
     expect(planOf("severny")).toMatchObject({ tone: "wait", title: expect.stringMatching(asRe(/^Waiting for the eBL from Sino Bank$|^Waiting for Sino Bank to pass the eBL on to you$/)) });
-    expect(planOf("sino")).toMatchObject({ tone: "do", title: expect.stringMatching(/^Pass the eBL on( to Severny Kapital Bank)?$/) });
+    expect(planOf("sino")).toMatchObject({ tone: "do", title: expect.stringMatching(asRe(/^Pass the eBL on( to Severny Kapital Bank)?$/)) });
     COMMANDS.transferEbl(st, actor("sino"), id, ebl()!.id, "severny", "SB-1", "", true);
     expect(sets()[0].received).toBeTruthy();
     expect(planOf("severny")?.tone).toBe("do");

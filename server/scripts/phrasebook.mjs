@@ -5,8 +5,9 @@
 // say it and the step of one.
 //   SILA_WALKS=quick SAME_OUT=/tmp/same node scripts/test.mjs core   (or the walk files alone)
 //   node scripts/phrasebook.mjs /tmp/same phrasebook.html
-// The same walks run with every company under another name (SILA_CAST=other) read the same, names aside: compare the
-// two records with `node scripts/phrasebook.mjs --same <dir> <other dir>`.
+// Half the walks run with every company under another name, as Russia's practice types it (journeys.test.ts inCast);
+// two records of the same walks read the same, names aside: compare them with
+// `node scripts/phrasebook.mjs --same <dir> <other dir>`.
 import fs from "node:fs";
 import path from "node:path";
 

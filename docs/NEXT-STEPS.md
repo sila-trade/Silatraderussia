@@ -419,6 +419,7 @@ from their issuers before the goods leave and checks them against each other (`r
 4. Customs transit and partial shipments, parked until the acts are listed and read (step 9, RL-04).
 5. The eBL's standing as a Russian electronic bill: an operator admitted to ГИС ЭПД and an enhanced-signature check (step 9, CF-06).
 6. Consolidation (`docs/build/CONSOLIDATION.md` §3): repoint the Render service to branch `sila-ru`; move `main` to it once CI's
-   release run passes; the developers' pull requests into `main`; the schedules back on.
+   release run passes; the developers' pull requests into `main`; the schedules back on. The steps in the code are done:
+   one way to tell the importer's side (5), one table of which desks send each command (6), the walks' Russian cast (7).
 7. A broker's file for a client off Sila: open account under a paper bill or waybill only (`policy.ts opensOn`), or design
    the client's bank steps for it.

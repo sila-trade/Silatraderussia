@@ -64,6 +64,21 @@ line of code that a release, the developers and the schedules all use.
   trade desk; Sila's administration to Sila's desk; the declaration's own acts to the broker's). A guard
   (`hand-desks`, `check-facts.mjs`) fails a desk worked out from a company's kind anywhere but `deskOfKind`; three such
   were folded in (company registration, the register page, the desks page).
+- **RC-D, one way to tell the importer's side (step 5).** A command tells the importer of its file through one function,
+  `actions.ts tellImporter`: whoever stands for the importer (`importerSide`), on its own desk, never the company acting;
+  with `own`, a matter that stays the client's own (its bank, its money, its credit), to the importer alone. The 23
+  direct `notify(…, s.importer, …)` calls, `tellImporterOf` and the agencies' news are on it, and the act table tells
+  the importer's side the same way (`act-words.ts actNotices`: the importer asked of an act, told of it, or told as the
+  file's owner). The `importer-hand` guard fell from 63 to 38, the comparisons of who acts left in the rules. The
+  notices stay with their commands, not the table's `tells`: requests for documents follow holds the table's open rows
+  don't read yet (`PROCESS-MODEL.md`, C2), and the table already tells the importer's side of each act done that is neither optional nor inside others' dealings.
+- **RC-E, the walks' cast is Russia's practice (step 7).** Half the walks, fixed by a hash of each walk's name, run with
+  every seeded company under another name as its people type it in: Cyrillic with its legal form (ООО «…», АО, ПАО, ИП
+  and the owner's name), one with quotes inside its name (ООО «ТД „Граница“»), the foreign suppliers in their own form
+  (Co., Ltd., GmbH, A.Ş., S.L., FZE, Pvt. Ltd.), their people in their own script (`journeys.test.ts` CAST, inCast). It
+  runs in every lane; the `SILA_CAST` switch, which no lane ran, is gone. The companies the walks create in Russia are
+  named the same way (the port agents, ПАО Сбербанк, АО «Альфа-Банк», the brokerage and the trading company that
+  register). Expectations that named a seeded company by hand read it through the cast (`as`, `asRe`).
 - **RC-F, one deploy branch.** `sila-ru` holds the checked head the sandbox should run.
 
 ## 3. The steps to consolidation
@@ -76,9 +91,9 @@ In order. Each ends with `scripts/check.sh` passed and one commit; none needs an
 | 2 | **`main` is what runs.** `main` fast-forwards to `sila-ru` after CI's release run passes on it and the owner says so. The developers branch from `main` and send pull requests into it; `dev/main` is retired once merged. | Owner's OK to move `main` (736 commits); the developers told. |
 | 3 | **Schedules back on**, on `main` (SR-08). | After step 2. |
 | 4 | **Retire the extra branches**: `claude/friendly-darwin-9n7npx`, `dev/main` after step 2. | Nothing open on them. |
-| 5 | **The notices onto the act table** (C2, backlog row 60): every hand-written file notice in `actions.ts` becomes an act's `tells`, so the act checks cover it. | `notify(…, s.importer, …)` gone from `actions.ts`; the `importer-hand` count falls. |
+| 5 | **One way to tell the importer's side.** Done: `tellImporter`, and the act table telling `importerSide` (section 2). Moving the commands' notices into the table's `tells` waits on its open rows reading the commands' holds (`PROCESS-MODEL.md`, C2). | `notify(…, s.importer, …)` gone from `actions.ts`; `importer-hand` 63 → 38. Done. |
 | 6 | **Who may act from one source.** Done: one table, `policy.ts COMMAND_DESKS`, read by the server's registry and checked by the rules (section 2). | The 122 hand-written `ws` lists gone. Done. |
-| 7 | **Russian test cast.** Every walk company named as in practice (ООО, АО, ИП; foreign suppliers in their own form). | `SILA_CAST` gone; the walks green. |
+| 7 | **Russian test cast.** Done: half the walks in the cast of Russia's practice, in every lane (section 2). | `SILA_CAST` gone; the walks green. Done. |
 | 8 | **Payments and title under the broker's client file.** A customs representative acts for its client before customs, not with its bank (ТК ЕАЭС ст. 405), and an eBL passes only between verified companies on Sila. Done for now: the opening offers open account and a paper bill or waybill only on a client off Sila (`policy.ts opensOn`), and the walks follow it. | Owner's decision whether to design the client's bank steps and eBL for a client off Sila, or keep it so. |
 | 9 | **Every new arrangement enters the walks first.** A new way of opening or running a file is a walk choice before it is a screen (the guard of step 2 enforces it for the opening's fields). | Standing rule in `CLAUDE.md` (Working rules). |
 
