@@ -145,13 +145,20 @@ export const invitesBroker = (st: St, a: Actor) => kind(st, a) === "trading" && 
 /** Invites its clients: a customs brokerage. */
 export const invitesClients = (st: St, a: Actor) => kind(st, a) === "broker";
 /** A brokerage records a client it holds a contract with as its customs representative, signed outside Sila. */
-export const recordsClients = (st: St, a: Actor) => kind(st, a) === "broker" && !!person(st, a);
+/** Records a client it holds a contract with outside Sila: a customs representative, or a forwarder. */
+export const recordsClients = (st: St, a: Actor) => !!person(st, a) && (kind(st, a) === "broker" || forwards(st, a.org));
+const forwards = (st: Pick<State, "orgs">, org: string) => st.orgs[org]?.kind === "trading" && st.orgs[org]?.profile === "forwarder";
+/** The forwarder `org` holds a recorded forwarding contract with `client` (Org.forwards). */
+export const forwardsFor = (st: Pick<State, "orgs">, org: string, client: string) => forwards(st, org) && !!st.orgs[org]?.forwards?.some((f) => f.client === client);
 /**
  * Who opens a shipment for an importer: the importer itself, or its customs representative under its appointment in
- * force, which acts in the declarant's name under their contract (ТК ЕАЭС ст. 401, 405) and may run the file for it.
+ * force, which acts in the declarant's name under their contract (ТК ЕАЭС ст. 401, 405) and may run the file for it,
+ * or its forwarder under the forwarding contract it recorded (ГК РФ ст. 801; 87-ФЗ ст. 2), which arranges the carriage
+ * and sends the client's documents, the declaration staying with a customs representative or the client.
  */
 export const opensFor = (st: St, a: Actor, importer: string) => !!person(st, a)
-  && (importer === a.org ? kind(st, a) !== "broker" : kind(st, a) === "broker" && st.mandates.some((m) => m.importer === importer && m.broker === a.org && m.state === "active"));
+  && (importer === a.org ? kind(st, a) !== "broker"
+    : kind(st, a) === "broker" ? st.mandates.some((m) => m.importer === importer && m.broker === a.org && m.state === "active") : forwardsFor(st, a.org, importer));
 /** Changes what a standing appointment consents to: its importer. */
 export const canSetMandateSharing = (m: { importer: string }, a: Actor) => m.importer === a.org;
 /** Ends a standing appointment, or withdraws or declines one asked: either side of it. */
@@ -1303,4 +1310,4 @@ export function papersMissing(st: Pick<State, "orgs" | "papers" | "docs">, org: 
 }
 
 /** The importer, or its broker running the file for it, names the supplier on a file opened without one. */
-export const canNameSupplier = (st: St, a: Actor, s: Shipment) => onImporterSide(s, a.org) && !!person(st, a) && !s.exporter && !isCancelled(s);
+export const canNameSupplier = (st: St, a: Actor, s: Shipment) => (onImporterSide(s, a.org) || (a.org === s.forwarder && forwardsFor(st, a.org, s.importer))) && !!person(st, a) && !s.exporter && !isCancelled(s);

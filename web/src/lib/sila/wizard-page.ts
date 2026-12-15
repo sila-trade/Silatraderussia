@@ -76,11 +76,14 @@ export const emptyForm = (): WizardForm => ({
 });
 
 
-/** The form for `importer` with its answers `f` so far, and the supplier search typed (`supQuery`). `opener`: the
- * customs representative opening the file for its client under the appointment in force (ТК ЕАЭС ст. 401, 405): the
- * file is its own to clear, so there is no broker step, and it pays the opening (actions.ts createShipment). */
+/** The form for `importer` with its answers `f` so far, and the supplier search typed (`supQuery`). `opener`: who opens
+ * the file for its client, and pays the opening (actions.ts createShipment): its customs representative under the
+ * appointment in force (ТК ЕАЭС ст. 401, 405), the file its own to clear, so with no broker step; or its forwarder under
+ * the forwarding contract it recorded (ГК РФ ст. 801), the file's forwarder, so on terms where the buyer books the
+ * carriage, its broker one the client appointed. */
 export function wizardModel(st: State, importer: string, f: WizardForm, supQuery: string, opener?: string) {
-  const byBroker = !!opener && opener !== importer;
+  const forClient = !!opener && opener !== importer;
+  const byBroker = forClient && st.orgs[opener]?.kind === "broker", byForwarder = forClient && !byBroker;
 
   // what the company already has on Sila
   const exporters = Object.values(st.orgs).filter((o) => o.kind === "trading" && o.profile === "exporter" && !o.removed);
@@ -162,7 +165,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // a mode with one customs post arrives there; by sea the importer says which port
   // (goods of the Union cross no customs border: no post, QA CW-06, RC-05)
   const post = union ? "" : posts.some(([k]) => k === f.post) ? f.post : posts.length === 1 ? posts[0][0] : "";
-  const terms = mode ? incotermChoices(mode) : [];
+  const terms = mode ? incotermChoices(mode).filter((t) => !byForwarder || buyerCarries(t.k)) : [];
   const incoterm = terms.some((t) => t.k === f.incoterm) ? f.incoterm : "";
   // the customs clearance left to another party, which names the broker: the importer's forwarder (whatever the terms),
   // the shipping line or its agent selling door delivery (by sea), or the supplier delivering under D terms
@@ -184,7 +187,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const drawing = f.payment === "lc" ? credits.find((k) => k.file === f.credit) : undefined;
   // the forwarder is named by whoever books the main transport: the importer under E and F terms; under C and D terms the
   // supplier books it and sends the transport document itself (or names its line from its own link)
-  const fwdPick = buyerCarries(incoterm) ? f.forwarder : "";
+  const fwdPick = byForwarder ? opener : buyerCarries(incoterm) ? f.forwarder : "";
   // a forwarder not on Sila yet is named by its e-mail: it gets its own request link, like the supplier
   const fwdOk = fwdPick !== "__new" || (!!f.fwdName.trim() && isEmail(f.fwdEmail) && !!f.fwdCountry);
   // where the request goes, for a supplier not on Sila: the address shows before the file opens

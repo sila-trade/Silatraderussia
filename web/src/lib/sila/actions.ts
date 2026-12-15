@@ -1093,7 +1093,9 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   // a file goes to a broker the importer appointed (or to the broker opening it); one the importer gives it waits for
   // the broker's answer, as each shipment is the broker's to accept or decline
   // (the broker opening it is the file's broker, under the appointment that lets it open the file)
-  if (importer !== a.org) d = { ...d, broker: a.org };
+  // (or its forwarder, the file's forwarder under the forwarding contract that lets it open the file: a broker it names
+  // is one the client appointed)
+  if (importer !== a.org) d = st.orgs[a.org]?.kind === "broker" ? { ...d, broker: a.org } : { ...d, forwarder: a.org };
   const asking = !!d.broker && d.broker !== a.org && importer === a.org && engaged(st, importer, d.broker);
   need(!d.broker || inForce(st, importer, d.broker), "broker_not_appointed",
     "Appoint the broker before giving it a file", "Назначьте таможенного представителя, прежде чем передавать ему досье");
@@ -6269,7 +6271,7 @@ export function inviteClient(st: State, a: Actor, name: string, email: string): 
  * runs the client's shipments itself; the client need not be on Sila. A client already on Sila appoints its broker there.
  */
 export function recordClient(st: State, a: Actor, c: { name: string; inn: string; kpp?: string; email?: string; contract: { no: string; on: string } }): string {
-  need(recordsClients(st, a), "not_broker", "Only a customs brokerage records its clients", "Вносить клиентов может только таможенный представитель");
+  need(recordsClients(st, a), "not_broker", "Only a customs brokerage or a forwarder records its clients", "Вносить клиентов может только таможенный представитель или экспедитор");
   const name = c.name.trim(), inn = c.inn.replace(/\s/g, ""), kpp = c.kpp?.replace(/\s/g, "") || undefined, email = c.email?.trim() ?? "";
   need(name, "no_name", "Give the client's name", "Укажите наименование клиента");
   // (a Russian organisation's ИНН is 10 digits, an individual entrepreneur's 12; its КПП 9 characters)
@@ -6278,12 +6280,21 @@ export function recordClient(st: State, a: Actor, c: { name: string; inn: string
   need(!email || /^\S+@\S+\.\S+$/.test(email), "bad_email", "Give the client's e-mail as an address, or leave it out", "Укажите электронную почту клиента или оставьте поле пустым");
   const no = c.contract.no.trim(), on = c.contract.on.trim().slice(0, 10);
   need(no && /^\d{4}-\d{2}-\d{2}$/.test(on) && !Number.isNaN(Date.parse(on)), "bad_contract", "Give the contract's number and date", "Укажите номер и дату договора");
-  // the same client by its ИНН is recorded once: an importer on Sila already appoints its broker there
+  // the same client by its ИНН is recorded once: an importer on Sila already appoints its broker, and names its
+  // forwarder, there
   const known = Object.values(st.orgs).find((o) => !o.removed && o.kind === "trading" && o.ids.customsCode === inn);
-  need(!known?.member, "client_on_sila", "This company is on Sila: it appoints you there", "Эта компания работает в Sila: она назначает вас там");
+  need(!known?.member, "client_on_sila", "This company is on Sila: it names you there", "Эта компания работает в Sila: она указывает вас там");
   const id = known?.id ?? newOrgId();
   if (!known) st.orgs[id] = { id, kind: "trading", profile: "importer", name: { en: name }, short: { en: name }, country: HOME.country, city: HOME.city, verified: "unverified", member: false, email,
     ids: { customsCode: inn, ...(kpp ? { kpp } : {}) } };
+  // a forwarder's client: its forwarding contract, kept on the forwarder (Org.forwards); a broker's: its appointment
+  if (st.orgs[a.org].kind !== "broker") {
+    const me = st.orgs[a.org], f = me.forwards?.find((x) => x.client === id);
+    if (f) f.contract = { no, on };
+    else me.forwards = [...(me.forwards ?? []), { client: id, contract: { no, on }, at: now() }];
+    audit(st, a, "trade", renderBi(msg("audit.recordClient", { name: { text: { en: name } }, no: { code: no }, on: { code: declDay(on) } }), { st }));
+    return id;
+  }
   const m = st.mandates.find((x) => x.importer === id && x.broker === a.org && x.state !== "ended");
   if (m) Object.assign(m, { state: "active", outside: true, contract: { no, on } });
   else st.mandates.push({ id: uid("MDT"), importer: id, broker: a.org, state: "active", invitedBy: a.org, from: now(), shareWithCustoms: false, outside: true, contract: { no, on } });

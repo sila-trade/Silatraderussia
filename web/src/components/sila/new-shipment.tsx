@@ -46,24 +46,26 @@ export function NewShipment() {
   // a customs representative opens a file for its client: /broker/new/?client=<id>
   const client = useSearchParams().get("client") ?? "";
   if (!me) return null;
-  if (me.org.kind === "broker" && !client) return <ClientPick />;
+  if ((me.org.kind === "broker" || me.org.profile === "forwarder") && !client) return <ClientPick />;
   return <Wizard key={`${me.org.id}.${client}`} client={client} />;
 }
 
-/** The customs representative's clients it may open a shipment for, the one the shipment is for picked first. */
+/** The clients a customs representative or a forwarder may open a shipment for, the one it is for picked first. */
 function ClientPick() {
   const me = useMe();
   const { L } = useT();
   const say = useSay();
   if (!me) return null;
-  const ids = [...new Set(me.st.mandates.filter((m) => m.broker === me.org.id && m.state === "active").map((m) => m.importer))].filter((id) => opensFor(me.st, me.actor, id) && me.st.orgs[id]);
+  const broker = me.org.kind === "broker";
+  const ids = [...new Set(broker ? me.st.mandates.filter((m) => m.broker === me.org.id && m.state === "active").map((m) => m.importer) : (me.org.forwards ?? []).map((x) => x.client))]
+    .filter((id) => opensFor(me.st, me.actor, id) && me.st.orgs[id]);
   return (
     <div className="mx-auto max-w-[640px]">
       <PageHeader title={say(WIZARD_UI.newShipment)} sub={say(WIZARD_UI.chooseTheClient)} />
       {ids.length === 0 ? <Card className="p-8 text-center text-muted">{say(WIZARD_UI.noClientsToOpenFor)}</Card> : (
         <Card className="divide-y divide-line">
           {ids.sort((x, y) => L(me.st.orgs[x].short).localeCompare(L(me.st.orgs[y].short))).map((id) => (
-            <Link key={id} href={`/broker/new/?client=${id}`} className="flex min-w-0 items-center justify-between gap-3 px-5 py-3.5 text-[14px] hover:bg-surface-solid/60">
+            <Link key={id} href={`${broker ? "/broker" : "/trade"}/new/?client=${id}`} className="flex min-w-0 items-center justify-between gap-3 px-5 py-3.5 text-[14px] hover:bg-surface-solid/60">
               <span className="flex min-w-0 font-medium text-fg"><OrgLine org={me.st.orgs[id]} /></span><ArrowRight className="size-4 shrink-0 text-muted" />
             </Link>
           ))}
@@ -86,8 +88,9 @@ function ClientPick() {
  */
 function Wizard({ client }: { client: string }) {
   const me = useMe();
-  // the opening for a client: kept apart from the broker's other clients' drafts
-  const byBroker = !!me && !!client && me.org.kind === "broker";
+  // the opening for a client, by its customs representative or its forwarder: kept apart from the other clients' drafts
+  const byBroker = !!me && !!client && (me.org.kind === "broker" || me.org.profile === "forwarder");
+  const asForwarder = byBroker && me?.org.kind !== "broker";
   const dk = me ? (byBroker ? `${me.org.id}.for.${client}` : me.org.id) : "";
   const { L } = useT();
   const tx = useTx(), say = useSay();
@@ -183,7 +186,7 @@ function Wizard({ client }: { client: string }) {
     if (appointing?.email) await appointBrokerByEmail(me.actor, appointing.email, appointing.share, id);
     else if (appointing?.broker) await appointBroker(me.actor, appointing.broker, appointing.share, id);
     clearDraft(dk);
-    router.push(byBroker ? `/broker/file/?id=${id}` : `/trade/shipment/?id=${id}`);
+    router.push(byBroker && !asForwarder ? `/broker/file/?id=${id}` : `/trade/shipment/?id=${id}`);
   };
   // a broker appointed now: the signature first, then the file opens and goes to them
   const submit = () => (signs || byEmail ? setSign(true) : open());
@@ -480,9 +483,9 @@ function Wizard({ client }: { client: string }) {
                 <h2 className="text-[17px] font-semibold">{say(WIZARD_UI.whereTheGoodsArrive)}</h2>
                 {!union && <div className="mt-3 max-w-sm"><label className={label} htmlFor="post">{say(WIZARD_UI.arrivingAt)}</label><Select id="post" value={post} onChange={(e) => set({ post: e.target.value })} className={field}>{!post && <option value="" disabled>{say(UI.choose)}</option>}{posts.map(([k, p]) => <option key={k} value={k}>{L(p.name)}</option>)}</Select></div>}
                 {!union && <p className="mt-2 text-[12px] text-faint">{say(WIZARD_UI.aFileIsAnImport)}</p>}
-                <p className="mt-2 text-[12px] text-faint">{say(openingWords.bookingDates(transportDoc(mode, f.bill, { bulk, multimodal }), buyerCarries(incoterm), supplierBi, !!f.forwarder))}</p>
+                <p className="mt-2 text-[12px] text-faint">{say(openingWords.bookingDates(transportDoc(mode, f.bill, { bulk, multimodal }), buyerCarries(incoterm), supplierBi, !!f.forwarder || asForwarder))}</p>
               </div>
-              {buyerCarries(incoterm) && <div className="max-w-sm">
+              {buyerCarries(incoterm) && !asForwarder && <div className="max-w-sm">
                 <label className={label} htmlFor="forwarder">{say(WIZARD_UI.yourForwarderIfYouVe)}</label>
                 <Select id="forwarder" value={f.forwarder} onChange={(e) => set({ forwarder: e.target.value })} className={field}><option value="">{say(WIZARD_UI.noneOrNotYet)}</option>{forwarders.map((o) => <option key={o.id} value={o.id}>{L(o.short)}</option>)}<option value="__new">{say(WIZARD_UI.aNewForwarder)}</option></Select>
                 {fwdAsk && <p className="mt-1 text-[12px] text-faint">{say(openingWords.ownRequest(fwdAsk))}</p>}

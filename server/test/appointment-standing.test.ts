@@ -224,6 +224,23 @@ describe("a broker's appointment, signed once for every shipment", () => {
     const own = COMMANDS.createShipment(st, imp, { ...FILE, broker: "tpartner" }) as string;
     expect(file(own)).toMatchObject({ importer: "gorizont", createdBy: "gorizont", awaitingBroker: "tpartner" });
   });
+
+  it("a forwarder runs its client's file under the forwarding contract it recorded: opens it and sends the client's documents, the declaration left to a broker (ГК РФ ст. 801)", () => {
+    const fwd = { org: "severput", person: "p-smirnov" };
+    const { exporter: _e, ...rest } = FILE;
+    const client = COMMANDS.recordClient(st, fwd, { name: "ООО «Северный ветер»", inn: "7701234567", contract: { no: "ТЭ-5/26", on: "2026-09-02" } });
+    expect(st.orgs.severput.forwards).toEqual([expect.objectContaining({ client, contract: { no: "ТЭ-5/26", on: "2026-09-02" } })]);
+    // no appointment: the forwarder is no customs representative
+    expect(st.mandates.some((m) => m.importer === client)).toBe(false);
+    // a company it holds no contract with: no file
+    expect(code(() => COMMANDS.createShipment(st, fwd, { ...rest, importer: "kap" }))).toBe("client_opens");
+    const id = COMMANDS.createShipment(st, fwd, { ...FILE, importer: client }) as string;
+    expect(file(id)).toMatchObject({ importer: client, forwarder: "severput", createdBy: "severput" });
+    expect(file(id).broker).toBeUndefined();
+    const contract = file(id).checklist.find((i) => i.type === "CONTRACT")!;
+    COMMANDS.submitDocument(st, fwd, id, contract.key, { name: "contract.pdf", size: 1, sha256: "d".repeat(64) }, "member", undefined, { number: "SV-NB-2026/05", date: "2026-08-21" } as never);
+    expect(st.docs[contract.doc!]).toMatchObject({ submittedBy: "severput", issuer: client, addedFor: client });
+  });
 });
 
 // What each party reads of the standing appointment, as the by-hand runs of 8 November read it on Test (findings Y1-a,

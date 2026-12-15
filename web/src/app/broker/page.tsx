@@ -10,16 +10,17 @@ import { type Client, clientsOf } from "@/lib/sila/broker-words";
 import { nowMinute } from "@/components/sila/bits";
 import { Arriving, DueSoon, NeedsYou } from "@/components/sila/overview";
 import { deskPage } from "@/lib/sila/desk-page";
-import { btn, Card, cx, DayInput, Empty, field, label, Modal, PageHeader, TabBar } from "@/components/ui";
+import { btn, Card, cx, Empty, field, label, Modal, PageHeader, TabBar } from "@/components/ui";
 import { dueOf, isActionable, isOpen, owedNow, stage } from "@/lib/sila/engine";
 import { useMe, type Me } from "@/lib/sila/me";
 import { usePages } from "@/components/sila/pages";
 import { found, SearchBox } from "@/components/sila/search";
-import { inviteClient, recordClient } from "@/lib/sila/store";
+import { inviteClient } from "@/lib/sila/store";
+import { RecordClient } from "@/components/sila/record-client";
 import { invitesClients, openFor, recordsClients } from "@/lib/sila/policy";
 import { InvitationLink } from "@/components/sila/share-link";
 import { heldBack } from "@/lib/sila/bank";
-import { BROKER_CLIENTS_UI, BROKER_DESK_UI } from "@/lib/sila/broker-ui";
+import { BROKER_DESK_UI } from "@/lib/sila/broker-ui";
 import { useRouter } from "next/navigation";
 import { UI } from "@/lib/sila/ui-words";
 
@@ -42,11 +43,7 @@ export default function Desk() {
   // a client whose contract with the brokerage was signed outside Sila (ТК ЕАЭС ст. 401, 405): recorded, its files are
   // the broker's to open
   const router = useRouter();
-  const NO_CLIENT = { name: "", inn: "", kpp: "", email: "", no: "", on: "" };
   const [recording, setRecording] = useState(false);
-  const [rec, setRec] = useState(NO_CLIENT);
-  const closeRec = () => { setRecording(false); setRec(NO_CLIENT); };
-  const recOk = !!rec.name.trim() && /^\s*\d{10}(\d{2})?\s*$/.test(rec.inn) && (!rec.kpp.trim() || /^\d{4}[\dA-Z]{2}\d{3}$/.test(rec.kpp.trim())) && (!rec.email.trim() || /\S+@\S+\.\S+/.test(rec.email)) && !!rec.no.trim() && !!rec.on;
   if (!me) return null;
   // still moving, and an approved declaration until its the customs system number is recorded (filing it is the broker's step)
   const live = brokerFiles(me.st, me.org.id).filter((s) => openFor(me.st, s, me.org.id));
@@ -119,26 +116,7 @@ export default function Desk() {
         </div>
         </>}
       </Modal>
-      <Modal open={recording} onClose={closeRec} title={say(BROKER_DESK_UI.recordAClient)}
-        footer={<><button onClick={closeRec} className={btn.ghost}>{say(UI.cancel)}</button>
-          <button disabled={!recOk} onClick={async () => {
-            const org = await recordClient(me.actor, { name: rec.name.trim(), inn: rec.inn.trim(), ...(rec.kpp.trim() ? { kpp: rec.kpp.trim() } : {}), ...(rec.email.trim() ? { email: rec.email.trim() } : {}), contract: { no: rec.no.trim(), on: rec.on } });
-            if (org) { closeRec(); router.push(`/broker/clients/?id=${org}`); }
-          }} className={btn.primary}>{say(BROKER_CLIENTS_UI.record)}</button></>}>
-        <p className="mb-3 text-[13px] text-muted">{say(BROKER_DESK_UI.recordAClientHint)}</p>
-        <div className="space-y-3">
-          <div><label className={label} htmlFor="rec-name">{say(BROKER_DESK_UI.companyName)}</label><input id="rec-name" value={rec.name} onChange={(e) => setRec({ ...rec, name: e.target.value })} className={field} /></div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div><label className={label} htmlFor="rec-inn">{say(BROKER_DESK_UI.inn)}</label><input id="rec-inn" inputMode="numeric" value={rec.inn} onChange={(e) => setRec({ ...rec, inn: e.target.value })} className={cx(field, "ltr")} /></div>
-            <div><label className={label} htmlFor="rec-kpp">{say(BROKER_DESK_UI.kpp)}</label><input id="rec-kpp" value={rec.kpp} onChange={(e) => setRec({ ...rec, kpp: e.target.value.toUpperCase() })} className={cx(field, "ltr")} /></div>
-          </div>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div><label className={label} htmlFor="rec-no">{say(BROKER_CLIENTS_UI.contractNo)}</label><input id="rec-no" value={rec.no} onChange={(e) => setRec({ ...rec, no: e.target.value })} className={field} /></div>
-            <div><label className={label} htmlFor="rec-on">{say(BROKER_CLIENTS_UI.contractOn)}</label><DayInput id="rec-on" value={rec.on} onChange={(e) => setRec({ ...rec, on: e.target.value })} className={field} /></div>
-          </div>
-          <div><label className={label} htmlFor="rec-email">{say(BROKER_DESK_UI.emailOptional)}</label><input id="rec-email" type="email" value={rec.email} onChange={(e) => setRec({ ...rec, email: e.target.value })} className={cx(field, "ltr")} /></div>
-        </div>
-      </Modal>
+      <RecordClient open={recording} onClose={() => setRecording(false)} onDone={(org) => { setRecording(false); router.push(`/broker/clients/?id=${org}`); }} />
     </>
   );
 }

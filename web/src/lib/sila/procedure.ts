@@ -5,7 +5,7 @@ import { finalFor, outcomeName } from "./agency";
 import { againstTerms, docsWithBank, heldForAdvance, heldForCredit, heldForProforma } from "./bank";
 import { eblHeldByView, eblHolderOf, eblInHand, eblSurrenderedTo, guaranteeOf, isEbl, issuedBillDoc, originalsSentOut, originalsToReturn, telexRelease } from "./bills";
 import { addDays, addedDocOf, arrivalCome, askedByOrgan, askedOfImporter, bankReleasedAt, beingPrepared, datesInOrder, declarationOf, declStage, filedInCustoms, fromFiling, gateOf, hasArrived, heldByBank, holdsApproval, isAsk, isClosed, isReleased, isOpen, meant, ON_ARRIVAL, rowSender, waitsFor } from "./engine";
-import { inChain, isLicensedOn, type Actor } from "./policy";
+import { forwardsFor, inChain, isLicensedOn, type Actor } from "./policy";
 import { blocker, flag, refusals, flags, type Blocker } from "./refuse";
 import type { ChecklistItem, Shipment, State } from "./types";
 import { dateFormat, fmtDate } from "../format";
@@ -105,9 +105,12 @@ export const billAtBank = (st: St, s: Shipment): Blocker[] => {
 /** The company a party handed its documents to sends them for it, as received from it. */
 export const sendsFor = (s: Pick<Shipment, "handedTo" | "billKind">, a: Actor, it: Pick<ChecklistItem, "owner" | "key" | "type" | "question">) =>
   it.owner !== a.org && rowSender(s, it) === a.org;
-export const addsFor = (st: Pick<State, "orgs">, s: Shipment, a: Actor, it: ChecklistItem) =>
-  (a.org === s.importer || (!!s.broker && a.org === s.broker)) && it.owner !== a.org && it.owner !== s.broker
-  && (inChain(st, it.owner) || (it.owner === s.importer && a.org === s.broker)) && it.type !== "MANDATE" && !eblBill(s, it.type);
+export const addsFor = (st: Pick<State, "orgs">, s: Shipment, a: Actor, it: ChecklistItem) => {
+  // the client's forwarder under the forwarding contract it recorded sends the client's own documents too (ГК РФ ст. 801)
+  const agent = (!!s.broker && a.org === s.broker) || (!!s.forwarder && a.org === s.forwarder && forwardsFor(st, a.org, s.importer));
+  return (a.org === s.importer || agent) && it.owner !== a.org && it.owner !== s.broker
+    && (inChain(st, it.owner) || (it.owner === s.importer && agent)) && it.type !== "MANDATE" && !eblBill(s, it.type);
+};
 
 /**
  * A document its sender corrects of its own accord: a new version takes its place and the earlier one stays on the
