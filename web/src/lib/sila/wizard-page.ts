@@ -76,8 +76,11 @@ export const emptyForm = (): WizardForm => ({
 });
 
 
-/** The form for `importer` with its answers `f` so far, and the supplier search typed (`supQuery`). */
-export function wizardModel(st: State, importer: string, f: WizardForm, supQuery: string) {
+/** The form for `importer` with its answers `f` so far, and the supplier search typed (`supQuery`). `opener`: the
+ * customs representative opening the file for its client under the appointment in force (ТК ЕАЭС ст. 401, 405): the
+ * file is its own to clear, so there is no broker step, and it pays the opening (actions.ts createShipment). */
+export function wizardModel(st: State, importer: string, f: WizardForm, supQuery: string, opener?: string) {
+  const byBroker = !!opener && opener !== importer;
 
   // what the company already has on Sila
   const exporters = Object.values(st.orgs).filter((o) => o.kind === "trading" && o.profile === "exporter" && !o.removed);
@@ -113,10 +116,10 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // goods of the Union from another member state are declared to no customs: no broker, and no step to choose one
   // (QA CW-06, RC-05)
   const union = !!country && withinUnion({ origin: { country, from: leaves || undefined, ...(zone ? { freeZone: true as const } : {}) } });
-  const keys: Step[] = ["supplier", "goods", "deal", "transport", ...(union ? [] : ["broker" as const])];
+  const keys: Step[] = ["supplier", "goods", "deal", "transport", ...(union || byBroker ? [] : ["broker" as const])];
   const last = keys.length - 1;
   // one appointed broker is the file's unless another is chosen; with more than one, the importer picks
-  const pick = union ? "later" : f.broker || (brokers.length === 1 ? brokers[0].broker : brokers.length ? "" : "later");
+  const pick = byBroker ? opener : union ? "later" : f.broker || (brokers.length === 1 ? brokers[0].broker : brokers.length ? "" : "later");
   const mandate = brokers.find((m) => m.broker === pick);
   const broker = mandate ? pick : "";
   const awaited = pick.startsWith("wait:") && invited.some((m) => `wait:${m.broker}` === pick) ? pick.slice(5) : "";
@@ -198,7 +201,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     // (the file's agent as the opening names it, so the preview asks the delivery order of whom the file will)
     ...(agentAtOpening(mode ?? "sea", fwdPick === "__new" ? "__new_forwarder" : fwdPick || undefined, fwdPick === "__new" ? f.fwdCountry : st.orgs[fwdPick]?.country) ? { agent: fwdPick === "__new" ? "__new_forwarder" : fwdPick } : {}),
     currency: f.currency, incoterm, lines: kw ? standInLines("draft", goods, country, f.codes) : [], refs: {}, checklist: [], docs: [], checks: [], declaration: { state: "not_ready" },
-    customs: { shared: false, questions: [], notes: [], views: [] }, events: [], createdAt: "", createdBy: importer, asked: f.asked ?? [],
+    customs: { shared: false, questions: [], notes: [], views: [] }, events: [], createdAt: "", createdBy: opener ?? importer, asked: f.asked ?? [],
     // a further shipment under a credit already issued: no proforma of its own (engine.ts wanted)
     ...(f.payment === "lc" && f.credit && credits.some((k) => k.file === f.credit) ? { drawnUnder: { file: f.credit, ref: credits.find((k) => k.file === f.credit)!.ref } } : {}),
   };
@@ -253,7 +256,7 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   const amount = Number(f.value.replace(/\s/g, "").replace(",", "."));
   const valueBad = !!f.value.trim() && !(amount > 0);
   // Sila's fee for opening the file, while it is on: by the value, which it then asks for (payments.ts openingFee)
-  const fee = openingFee(st, importer, amount > 0 ? amount : undefined, f.currency);
+  const fee = openingFee(st, opener ?? importer, amount > 0 ? amount : undefined, f.currency);
   const ok: Record<Step, boolean> = {
     supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
     goods: codesOk && othersOk && !valueBad && !(fee && "missing" in fee && fee.missing === "value"),

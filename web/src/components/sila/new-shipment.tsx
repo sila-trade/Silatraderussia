@@ -2,7 +2,7 @@
 import { agenciesOn } from "@/lib/sila/env";
 import { knownLaterWords, BULK_CARGO, forwarderArrangesWords } from "@/lib/sila/mode-words";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, ChevronDown, FilePlus2, Plane, Ship, TrainFront, Truck } from "lucide-react";
 import { useT } from "../i18n-provider";
 import { OrgLine, StillNeeded, useSay, useTx } from "./bits";
@@ -31,7 +31,7 @@ import { supplierClearsWords } from "@/lib/sila/file-words";
 import { WIZARD_UI } from "@/lib/sila/wizard-ui";
 import { FINANCE_UI } from "@/lib/sila/finance-ui";
 import { msg, renderBi } from "@/lib/sila/msg";
-import { canTopUp } from "@/lib/sila/policy";
+import { canTopUp, opensFor } from "@/lib/sila/policy";
 import Link from "next/link";
 import { UI, APPOINTMENT } from "@/lib/sila/ui-words";
 import { NewCompanyFields } from "./new-company";
@@ -43,8 +43,34 @@ const MODES: { k: Mode; icon: typeof Ship; name: Bi }[] = [
 /** A fresh form for each company (Sila's admin moves between parties), carrying on with that company's draft. */
 export function NewShipment() {
   const me = useMe();
+  // a customs representative opens a file for its client: /broker/new/?client=<id>
+  const client = useSearchParams().get("client") ?? "";
   if (!me) return null;
-  return <Wizard key={me.org.id} />;
+  if (me.org.kind === "broker" && !client) return <ClientPick />;
+  return <Wizard key={`${me.org.id}.${client}`} client={client} />;
+}
+
+/** The customs representative's clients it may open a shipment for, the one the shipment is for picked first. */
+function ClientPick() {
+  const me = useMe();
+  const { L } = useT();
+  const say = useSay();
+  if (!me) return null;
+  const ids = [...new Set(me.st.mandates.filter((m) => m.broker === me.org.id && m.state === "active").map((m) => m.importer))].filter((id) => opensFor(me.st, me.actor, id) && me.st.orgs[id]);
+  return (
+    <div className="mx-auto max-w-[640px]">
+      <PageHeader title={say(WIZARD_UI.newShipment)} sub={say(WIZARD_UI.chooseTheClient)} />
+      {ids.length === 0 ? <Card className="p-8 text-center text-muted">{say(WIZARD_UI.noClientsToOpenFor)}</Card> : (
+        <Card className="divide-y divide-line">
+          {ids.sort((x, y) => L(me.st.orgs[x].short).localeCompare(L(me.st.orgs[y].short))).map((id) => (
+            <Link key={id} href={`/broker/new/?client=${id}`} className="flex min-w-0 items-center justify-between gap-3 px-5 py-3.5 text-[14px] hover:bg-surface-solid/60">
+              <span className="flex min-w-0 font-medium text-fg"><OrgLine org={me.st.orgs[id]} /></span><ArrowRight className="size-4 shrink-0 text-muted" />
+            </Link>
+          ))}
+        </Card>
+      )}
+    </div>
+  );
 }
 
 /**
@@ -53,18 +79,23 @@ export function NewShipment() {
  * the goods travel, the delivery terms, how the supplier is paid), where they arrive, and who clears them. Dates and
  * the place of loading aren't asked: nobody knows them before the goods are booked, and the booking and the transport
  * document give them. Nothing is assumed:
- * the documents it will need follow each answer as it is given. Only the importer opens a shipment: its broker is named
- * on the last step (a broker invites its clients, and opens none for them: the owner, 3 November).
+ * the documents it will need follow each answer as it is given. The importer opens a shipment and names its broker on the
+ * last step; its customs representative may open one for it instead (`client`), under the appointment in force or the
+ * contract it recorded, and then there is no broker step: the file is its own to clear (ТК ЕАЭС ст. 401, 405; the owner,
+ * 15 December).
  */
-function Wizard() {
+function Wizard({ client }: { client: string }) {
   const me = useMe();
+  // the opening for a client: kept apart from the broker's other clients' drafts
+  const byBroker = !!me && !!client && me.org.kind === "broker";
+  const dk = me ? (byBroker ? `${me.org.id}.for.${client}` : me.org.id) : "";
   const { L } = useT();
   const tx = useTx(), say = useSay();
   const router = useRouter();
-  const [saved] = useState(() => (me ? loadDraft<Form>(me.org.id) : null));
+  const [saved] = useState(() => (me ? loadDraft<Form>(dk) : null));
   const opening = useRef(false);
   // the key the file opens with, the draft's: the same draft open in another tab opens the same file (LB-18)
-  const [opensWith, setOpensWith] = useState(() => (me ? draftKey(me.org.id) : ""));
+  const [opensWith, setOpensWith] = useState(() => (me ? draftKey(dk) : ""));
   const [busy, setBusy] = useState(false);
   const [resumed, setResumed] = useState(!!saved);
   const [step, setStep] = useState(saved?.step ?? 0);
@@ -74,17 +105,17 @@ function Wizard() {
   const [f, setF] = useState<Form>(() => ({ ...emptyForm(), ...(saved?.f ?? {}) }));
   const set = (p: Partial<Form>) => setF((x) => ({ ...x, ...p }));
   useTariff();
-  const org = me?.org.id;
+  const org = dk;
   // kept as it is answered, so leaving the form and coming back carries on
   useEffect(() => { if (org && (f.exporter || f.codes.length)) saveDraft(org, { f, step }); }, [org, f, step]);
 
   const st = me?.st;
   if (!me || !st) return null;
-  if (me.org.profile !== "importer") return <Card className="p-8 text-center text-muted">{say(WIZARD_UI.shipmentsAreOpenedByThe)}</Card>;
+  if (byBroker ? !opensFor(st, me.actor, client) : me.org.profile !== "importer") return <Card className="p-8 text-center text-muted">{say(byBroker ? WIZARD_UI.openForClientsYouRepresent : WIZARD_UI.shipmentsAreOpenedByThe)}</Card>;
 
-  const importer = me.org.id;
+  const importer = byBroker ? client : me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { union, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery);
+  const { union, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery, byBroker ? me.org.id : undefined);
   // Sila's fee for opening the file, while it is on (decision В-41): shown before the file opens, and the opening carries it
   const due = fee && "rub" in fee ? fee : undefined;
   const m = (x: Parameters<typeof renderBi>[0]) => say(renderBi(x));
@@ -124,10 +155,10 @@ function Wizard() {
     const waiting = appointing ? undefined : awaited || undefined;
     const to = appointing ? undefined : broker || (mailedYours ? onSila : "") || undefined;
     // the goods' lines stand in for the invoice's until the supplier sends it; their name and kind come from the tariff
-    clearDraft(me.org.id);
+    clearDraft(dk);
     pinKey("createShipment", opensWith);
     const id = await createShipment(me.actor, {
-      mode: mode!, country, from: leaves || undefined, post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
+      ...(byBroker ? { importer } : {}), mode: mode!, country, from: leaves || undefined, post, exporter, forwarder, broker: to, ...(!to && waiting ? { awaitingBroker: waiting } : {}),
       // (the rule alone: the place follows from it as the file opens, catalog.ts openingPlace)
       currency: f.currency, incoterm, codes: f.codes, value: amount || undefined, ...(due ? { fee: due.rub } : {}),
       // with a broker still to accept, the file is shared once they do
@@ -148,11 +179,11 @@ function Wizard() {
       ...(arranging ? { clearance: { as: arranging, ...(arranging === "supplier" ? {} : { org: clrPick === "__fwd" ? forwarder! : clrPick === "__new" ? { name: f.clrName!.trim(), email: f.clrEmail!.trim(), country: f.clrCountry! } : clrPick }) } } : {}),
     });
     // (not opened: the draft is kept, to try again)
-    if (!id) { saveDraft(me.org.id, { f, step }); setOpensWith(draftKey(me.org.id, true)); return; }
+    if (!id) { saveDraft(dk, { f, step }); setOpensWith(draftKey(dk, true)); return; }
     if (appointing?.email) await appointBrokerByEmail(me.actor, appointing.email, appointing.share, id);
     else if (appointing?.broker) await appointBroker(me.actor, appointing.broker, appointing.share, id);
-    clearDraft(me.org.id);
-    router.push(`/trade/shipment/?id=${id}`);
+    clearDraft(dk);
+    router.push(byBroker ? `/broker/file/?id=${id}` : `/trade/shipment/?id=${id}`);
   };
   // a broker appointed now: the signature first, then the file opens and goes to them
   const submit = () => (signs || byEmail ? setSign(true) : open());
@@ -227,13 +258,13 @@ function Wizard() {
   );
   return (
     <>
-      <PageHeader title={say(WIZARD_UI.newShipment)} sub={sub} />
+      <PageHeader title={say(WIZARD_UI.newShipment)} sub={byBroker ? `${say(WIZARD_UI.client)}: ${L(st.orgs[importer]?.short ?? { en: "" })}. ${sub}` : sub} />
       {resumed && (
         <p className="-mt-2 mb-4 text-[13px] text-muted">{(() => {
           // what is already chosen, so the draft picked up is the one meant
           return say(wizardWords.carryingOn({ supplier: supplierBi, goods: f.codes.length ? goods : undefined, way: mode ? MODE_WAY[mode] : undefined, terms: incoterm || undefined, payment: payBi }));
         })()}{" "}
-          <button onClick={() => { clearDraft(me.org.id); setOpensWith(draftKey(me.org.id, true)); setF(emptyForm()); setStep(0); setResumed(false); }} className="font-medium text-accent-text hover:underline">{say(WIZARD_UI.startOver)}</button></p>
+          <button onClick={() => { clearDraft(dk); setOpensWith(draftKey(dk, true)); setF(emptyForm()); setStep(0); setResumed(false); }} className="font-medium text-accent-text hover:underline">{say(WIZARD_UI.startOver)}</button></p>
       )}
 
       <p className="mb-2 text-[13px] font-semibold sm:hidden">{say(wizardWords.stepOf(step + 1, keys.length, STEP_NAME[keys[step]]))}</p>

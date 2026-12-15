@@ -28,7 +28,7 @@ export function clientPage(me: Me, id: string, now: number, minute: number) {
   return {
     data: { c, org, mandate: m },
     appointed: m ? { tone: (m.state === "active" ? "ok" : m.state === "pending" ? "warn" : "neutral") as "ok" | "warn" | "neutral",
-      label: m.state === "active" ? b("Appointed", "Назначен") : m.state === "pending" ? (org.member ? b("Waiting for the client's signature", "Ожидает подписи клиента") : b("Invited", "Приглашен")) : b("Appointment ended", "Назначение прекращено"),
+      label: m.state === "active" ? (m.outside ? b("Under contract", "По договору") : b("Appointed", "Назначен")) : m.state === "pending" ? (org.member ? b("Waiting for the client's signature", "Ожидает подписи клиента") : b("Invited", "Приглашен")) : b("Appointment ended", "Назначение прекращено"),
       since: b(fmtDate(m.from, "en"), fmtDate(m.from, "ru")) } : undefined,
     invite: m?.state === "pending" && !org.member ? b("Not registered yet. Send it its invitation link:", "Еще не зарегистрирован. Отправьте ему ссылку-приглашение:") : undefined,
     open: c.open.length === 0 ? b("No open files", "Открытых досье нет") : openFilesWords(c.open.length),

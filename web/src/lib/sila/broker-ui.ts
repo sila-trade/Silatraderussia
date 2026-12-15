@@ -254,6 +254,12 @@ export const BROKER_DESK_UI = {
   // (the desk's first list on a phone: the files, as the importer's desk leads with its shipments; the owner, 1 December)
   files: b("Files", "Досье"),
   inviteAClient: b("Invite a client", "Пригласить клиента"),
+  recordAClient: b("Record a client", "Внести клиента"),
+  recordAClientHint: b("A client whose contract with you was signed outside Sila: you open its shipments and send its documents on its behalf. It may join Sila later.", "Клиент, договор с которым заключен вне Sila: вы открываете его поставки и направляете его документы от его имени. Позже он может подключиться к Sila."),
+  inn: b("Taxpayer number (INN)", "ИНН"),
+  kpp: b("Registration reason code (KPP)", "КПП"),
+  emailOptional: b("Its e-mail (optional)", "Электронная почта (необязательно)"),
+  newShipment: b("New shipment", "Новая поставка"),
   itGetsALinkTo: b("It gets a link to register and appoint you.", "Он получит ссылку для регистрации и вашего назначения."),
   noClientsYet: b("No clients yet", "Клиентов пока нет"),
   nothingFound: b("Nothing found", "Ничего не найдено"),
