@@ -161,8 +161,13 @@ Each: **what** it is, **where** it lives, and what is still **open**.
   ADR 0006 and 0009.
 
 ### 15. Fees
-- **What:** the plan's fees, paid by the importer in roubles: 3,000 ₽ per shipment checked, 12,000 ₽ per declaration.
-- **Open:** there is no billing module yet.
+- **What:** one fee, paid by the importer once, when it opens a shipment file (decision В-41, 8 December 2026): by the
+  goods' approximate value in roubles, in the customs fee's bands, from 1,000 ₽ to 15,000 ₽, VAT included. Nothing else
+  in the file is charged for. The importer tops up a balance (an invoice paid by bank transfer, at least the lowest
+  fee); the fee is taken from it when the file opens. Sila's admins keep the fee on or off, the invoices, the top-ups
+  and refunds in «Финансы».
+- **Where:** `web/src/lib/sila/payments.ts` (`setupFee`, `FEE_BANDS`, `openingFee`, `MIN_TOP_UP`),
+  `web/src/lib/sila/finance.ts`, `web/src/app/admin/finances`, `web/src/app/trade/balance`.
 
 ### 16. Demo data and walks
 - **What:** Russian companies, banks and brokers for the demo and the tests; walks through every configuration, every

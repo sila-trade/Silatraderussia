@@ -7,11 +7,17 @@ shipment's documents, how to run everything, and the next steps in order, with w
 
 ### What runs where
 
+Brought up to date with every deploy (CLAUDE.md, Working rules). As of 15 December 2026:
+
 | What | Where | State |
 |---|---|---|
-| The demo site | Render, static site `sila-ru` (https://sila-ru.onrender.com), branch `claude/happy-euler-oet404` | Live on the branch's latest commit. Demo mode: the data lives in the browser, an uploaded document is not read |
-| The server (API, reader, database, sign-in, e-mail, PDFs, evidence ledger) | Not deployed for Russia | Runs locally and in CI only |
-| CI's release run (every walk, the browser suites, the contracts) | GitHub Actions, run by hand | Last passed on 25 November (`beea63d`); the commits since have run the core lane only (`scripts/check.sh`) |
+| The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `7b759c04`, deployed 14 December on the owner's word. A sandbox (`SANDBOX=on`): test companies only, e-mail to the testers' addresses only. `/api/health` names the commit it runs (from the next deploy) |
+| The database | Neon, its own database for the sandbox | Migrations run on the app's start |
+| Sign-in | The platform's own accounts by password (`PASSWORD_SIGNIN=on`) | Keycloak (`infra/keycloak`) is built and tested in CI, not deployed for the sandbox |
+| Deploys | `scripts/deploy.mjs`, by hand, on the owner's word | Render's auto-deploy on the branch is off (audit SR-04, 15 December): a push deploys nothing |
+| CI's quick checks | GitHub Actions, on a push to `main` and on a pull request | Types, the guards, the core lane with a fifth of the walks, the database lane. A push of the working branch starts none: `scripts/check.sh` runs before each commit |
+| CI's release run (every walk, the live suites, the contracts) | GitHub Actions, run by hand | Last passed on 11 December (run 17, `8dccf039`) |
+| The weekly A–Z scenario and the nightly load run | GitHub Actions, on a schedule from `main` | Paused while the audit's fixes land (14 December); back on once `main` moves |
 
 ### What it knows
 

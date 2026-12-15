@@ -22,7 +22,9 @@ publishers' own data, current, and never present anything it did not fetch or a 
   company until Sila's reviewer clears or confirms it with a signature. Nothing is decided by screening itself.
 - **Registry check.** Sila's reviewer looks a company up in the Global LEI register (GLEIF) and records the record they
   matched (the registration authority, the company's number there, the LEI) as where the registry check was made.
-- **Registry watch** (5 Oct 2026). A company whose registry check rests on its LEI is read again at GLEIF daily
+- **Registry watch** (5 Oct 2026; removed 8 December 2026 with migration `0045_registry_watch_dropped.sql`: GLEIF is
+  read only for companies abroad, by the reviewer, and `REGISTRY_WATCH` is gone. What follows is the record of what it
+  did). A company whose registry check rests on its LEI is read again at GLEIF daily
   (`REGISTRY_WATCH`, `REGISTRY_WATCH_EVERY_HOURS`); the first read is the baseline. What the reviewer relied on (legal
   name, legal address, registration authority and number, entity status, LEI status) is compared field by field; a
   change goes through a system command (`registryChanged`) as a "registry" alert that holds the registry check until

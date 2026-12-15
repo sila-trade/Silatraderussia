@@ -36,7 +36,7 @@ and Sila itself are not checked. Everything below uses free, public sources; not
 | Company registry | Global LEI register (GLEIF), by name and country | the company | its record (LEI, status, where and under what number it is registered); a lapsed or inactive record is a risk factor; no record is noted, not held against it (most small companies have no LEI) |
 | Ownership | GLEIF's relationship records: direct and ultimate parent | the company, when it has an LEI | each parent is screened as a company and its country rated |
 | Country risk | FATF's lists (high-risk jurisdictions subject to a call for action; jurisdictions under increased monitoring), countries under comprehensive embargo, as reference data with their source and date | the company's country, its bank account's, its parents' | a rule below |
-| Adverse media | GDELT's news index, the company's name with financial-crime terms, the last three months | the company | articles for the reviewer: relevant or not |
+| Adverse media (not built: no source is read; the server has no such check, audit SR-13, 14 December 2026) | GDELT's news index, the company's name with financial-crime terms, the last three months | the company | articles for the reviewer: relevant or not |
 | Contact domain | the company's e-mail: a free mail service; the domain's registration date from RDAP | the company | a free mail service, or a domain under six months old, is a risk factor |
 | Bank account | the IBAN's check digits and country (no outside source) | the account on the company's record | an invalid IBAN, or one in another country than the company, is a risk factor |
 

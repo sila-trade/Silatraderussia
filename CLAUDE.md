@@ -33,10 +33,13 @@ lives.
   reader has one gate, its simulated documents (`server/test/reader-simulated.test.ts`): a reader fix shows there as
   more fields right or fewer wrong as sure, kept with `npx tsx server/scripts/sim/corpus.ts --rescore`.
 - **Test what the change touches.** `bash scripts/check.sh` before a commit: types, lint of changed files, the guards,
-  and only the lane the change touches (the rules core or the server, the reader, the test files changed; `--all` for
+  and only the lane the change touches (the rules core or the server, the reader, the test files changed; beside it the
+  web build when a screen changed and the realm's checks when `infra/keycloak` did; `--all` for
   the whole core lane, `--db` when server or database code changed). Never run every suite, never chase a failure in a
   suite the change doesn't reach (name it and move on), and don't rerun what already passed on the same code. The full
   set (every walk, the live suites, the contracts) runs in CI's release run (`.github/workflows/ci.yml`, Run workflow).
+- **Every deploy updates `docs/NEXT-STEPS.md` §1 "What runs where"**: the commit, the day, what changed in where it
+  runs; `/api/health` names the commit a server runs.
 - Every action in `web/src/lib/sila/actions.ts` checks who may take it in `web/src/lib/sila/policy.ts`, and its
   button reads the same rule; a new action gets its rule there too.
 
