@@ -12,7 +12,8 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
   "/privacy/", "/terms/", "/ebl-rulebook/", "/verify/", "/login/", "/register/", "/forgot-password/"];
 
 (async () => {
-  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); return c; };
+  // (SHOTS=<dir>: every window kept as it opens and after each check, for the review by hand: shots.cjs)
+  const out = [], shotPages = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); if (process.env.SHOTS) require("./shots.cjs").step(shotPages, `${c ? "" : "FAIL "}${m}`); return c; };
   const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "demo", password: PW }) });
   ok(reset.ok, "the server is back to the demo scenario");
   const browser = await chromium.launch();
@@ -29,6 +30,7 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
     const c = await browser.newContext({ viewport });
     await c.addInitScript((l) => localStorage.setItem("lang", l), lang);
     const p = await c.newPage();
+    if (process.env.SHOTS) { const who = `${lang} ${viewport.width < 500 ? "phone" : "laptop"}`; require("./shots.cjs").watch(p, who); shotPages.push({ who, p }); }
     p.errs = [];
     p.on("pageerror", (e) => p.errs.push(`page: ${e.message.slice(0, 160)}`));
     // (nobody is signed in on the public site: the page's check of who is answers 401, and the browser logs it)
@@ -120,5 +122,6 @@ const PUBLIC = ["/", "/about/", "/contact/", "/faq/", "/platform/checks/", "/pla
   }
 
   console.log(out.join("\n"));
+  if (process.env.SHOTS) await require("./shots.cjs").done();
   await browser.close();
 })().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });

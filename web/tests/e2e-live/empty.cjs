@@ -16,13 +16,15 @@ const PDF = (tag) => Buffer.from(`%PDF-1.7\n% ${tag}\n1 0 obj << /Type /Catalog 
 const out = [];
 (async () => {
   fs.mkdirSync(OUT, { recursive: true });
-  const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); }; const errs = [];
+  // (SHOTS=<dir>: every window kept as it opens and after each check, for the review by hand: shots.cjs)
+  const shotPages = [];
+  const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); if (process.env.SHOTS) require("./shots.cjs").step(shotPages, `${c ? "" : "FAIL "}${m}`); }; const errs = [];
   const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "base", staff: { email: "reviewer@sila.example", name: "Людмила Соколова", username: "admin", password: STAFF } }) });
   ok(reset.ok, "an empty database: the base scenario and one Sila staff account");
   const file = (name, tag) => { const f = path.join(OUT, name); fs.writeFileSync(f, PDF(tag)); return f; };
 
   const browser = await chromium.launch();
-  const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => { try { localStorage.setItem("lang", "ru"); } catch {} }); return p; };
+  const page = async () => { const c = await browser.newContext({ viewport: { width: 1360, height: 900 } }); const p = await c.newPage(); if (process.env.SHOTS) { const who = `person ${shotPages.length + 1}`; require("./shots.cjs").watch(p, who); shotPages.push({ who, p }); } p.on("pageerror", (e) => errs.push(e.message)); await c.addInitScript(() => { try { localStorage.setItem("lang", "ru"); } catch {} }); return p; };
   const main = (p) => p.locator("main").innerText();
   const signHere = (p, secret, button = /^Sign/) => kcSign(p, secret, button);
   const until = async (p, f, ms = 12000) => { const end = Date.now() + ms; let last; while (Date.now() < end) { last = (await (await p.request.get(`${B}/api/state`, { headers: p.link ? { "x-sila-link": p.link } : {} })).json()).state; if (last && f(last)) return last; await p.waitForTimeout(400); } return last; };
@@ -359,5 +361,6 @@ const out = [];
 
   ok(errs.length === 0, `no page errors ${errs.slice(0, 3).join(" | ")}`);
   console.log(out.join("\n"));
+  if (process.env.SHOTS) await require("./shots.cjs").done();
   await browser.close();
 })().catch((e) => { console.log(out.join("\n")); console.log("ERROR " + e.message); process.exit(1); });

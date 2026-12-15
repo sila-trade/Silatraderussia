@@ -13,7 +13,8 @@ const WHO = "i.smirnov@sevput-logistics.ru", NEW = "i.smirnov.new@sevput-logisti
 const PW2 = "dalprodukt-compass-2026-r";
 
 (async () => {
-  const out = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); return c; };
+  // (SHOTS=<dir>: every window kept as it opens and after each check, for the review by hand: shots.cjs)
+  const out = [], shotPages = []; const ok = (c, m) => { out.push((c ? "PASS " : "FAIL ") + m); if (process.env.TRACE) console.error(out[out.length - 1]); if (process.env.SHOTS) require("./shots.cjs").step(shotPages, `${c ? "" : "FAIL "}${m}`); return c; };
   const reset = await fetch(`${B}/api/test/reset`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ scenario: "demo", password: PW }) });
   ok(reset.ok, "the server is back to the demo scenario");
   const browser = await chromium.launch();
@@ -34,6 +35,7 @@ const PW2 = "dalprodukt-compass-2026-r";
     const c = await browser.newContext({ viewport: { width: 1360, height: 900 } });
     await c.addInitScript((l) => localStorage.setItem("lang", l), lang);
     const p = await c.newPage();
+    if (process.env.SHOTS) { const who = `person ${shotPages.length + 1}`; require("./shots.cjs").watch(p, who); shotPages.push({ who, p }); }
     p.errs = [];
     p.on("pageerror", (e) => p.errs.push(`page: ${e.message.slice(0, 160)}`));
     p.on("response", (r) => { if (r.url().startsWith(B) && r.status() >= 500) p.errs.push(`${r.status()} ${r.url().replace(B, "")}`); });
@@ -194,5 +196,6 @@ const PW2 = "dalprodukt-compass-2026-r";
   const errs = [...p.errs, ...other.errs, ...back.errs, ...ru.errs];
   ok(!errs.length, `no page errors ${errs.slice(0, 3).join(" | ")}`);
   console.log(out.join("\n"));
+  if (process.env.SHOTS) await require("./shots.cjs").done();
   await browser.close();
 })().catch((e) => { console.log("ERROR " + e.message); process.exit(1); });
