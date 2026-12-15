@@ -53,6 +53,17 @@ line of code that a release, the developers and the schedules all use.
     paper bill or waybill only (`policy.ts opensOn`, step 8 below);
   - a combination the walks had never reached (CIF by sea, the port agent already asked, the supplier declines): the
     agent is told to hold off, as the rules mean, and the message catalogue now names it for that notice.
+- **RC-A, who may act from one source (step 6).** Which desks may send each command is one table in the rules core,
+  `policy.ts COMMAND_DESKS`, and a company's desk is one function, `deskOfKind`. The server's registry builds its `ws`
+  from the table (a hand-written `ws` or `link` in a registry spec no longer type-checks), and the rules refuse a command
+  from a desk the table doesn't name with the server's own refusal (`not_for_this_workspace`, in the `COMMANDS`
+  wrapper), so the two can no longer disagree, and every rule test and walk now runs through the same gate the server
+  keeps. The 122 hand lists are gone. The table was drawn from a probe: every recorded command run, in its recorded
+  state, as every company there, against the rules; no desk the rules let act was refused by the server, and 79 lists
+  were wider than any rule lets act, now narrowed to their parties (the bank's, carrier's and supplier's acts to the
+  trade desk; Sila's administration to Sila's desk; the declaration's own acts to the broker's). A guard
+  (`hand-desks`, `check-facts.mjs`) fails a desk worked out from a company's kind anywhere but `deskOfKind`; three such
+  were folded in (company registration, the register page, the desks page).
 - **RC-F, one deploy branch.** `sila-ru` holds the checked head the sandbox should run.
 
 ## 3. The steps to consolidation
@@ -66,7 +77,7 @@ In order. Each ends with `scripts/check.sh` passed and one commit; none needs an
 | 3 | **Schedules back on**, on `main` (SR-08). | After step 2. |
 | 4 | **Retire the extra branches**: `claude/friendly-darwin-9n7npx`, `dev/main` after step 2. | Nothing open on them. |
 | 5 | **The notices onto the act table** (C2, backlog row 60): every hand-written file notice in `actions.ts` becomes an act's `tells`, so the act checks cover it. | `notify(…, s.importer, …)` gone from `actions.ts`; the `importer-hand` count falls. |
-| 6 | **Who may act from one source.** Each command's desks derived from its rule's parties (the act table's `by`/`who`), the registry's `ws` lists checked against it by a guard, then generated. | The 122 hand-written `ws` lists gone. |
+| 6 | **Who may act from one source.** Done: one table, `policy.ts COMMAND_DESKS`, read by the server's registry and checked by the rules (section 2). | The 122 hand-written `ws` lists gone. Done. |
 | 7 | **Russian test cast.** Every walk company named as in practice (ООО, АО, ИП; foreign suppliers in their own form). | `SILA_CAST` gone; the walks green. |
 | 8 | **Payments and title under the broker's client file.** A customs representative acts for its client before customs, not with its bank (ТК ЕАЭС ст. 405), and an eBL passes only between verified companies on Sila. Done for now: the opening offers open account and a paper bill or waybill only on a client off Sila (`policy.ts opensOn`), and the walks follow it. | Owner's decision whether to design the client's bank steps and eBL for a client off Sila, or keep it so. |
 | 9 | **Every new arrangement enters the walks first.** A new way of opening or running a file is a walk choice before it is a screen (the guard of step 2 enforces it for the opening's fields). | Standing rule in `CLAUDE.md` (Working rules). |

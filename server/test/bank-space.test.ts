@@ -113,7 +113,7 @@ describe("the importer's exchange space with its bank", () => {
 
   it("is the importer's alone, for documents it sees and documents it owes", () => {
     const cr = onFile(0);
-    expect(() => COMMANDS.shareWithBank(st, broker, FILE, BANK, [cr], [])).toThrow(expect.objectContaining({ code: "not_importer" }));
+    expect(() => COMMANDS.shareWithBank(st, broker, FILE, BANK, [cr], [])).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     const supplierOwes = file().checklist.find((i) => i.owner !== "gorizont" && !i.doc)!;
     expect(() => COMMANDS.shareWithBank(st, imp, FILE, BANK, [], [supplierOwes.key])).toThrow(expect.objectContaining({ code: "not_askable" }));
     expect(() => COMMANDS.shareWithBank(st, imp, FILE, BANK, [], [])).toThrow(expect.objectContaining({ code: "nothing_shared" }));
@@ -129,7 +129,7 @@ describe("the importer's exchange space with its bank", () => {
     expect(bankSpace(st, file(), bank.id)).toBeUndefined();
     expect(seesDoc(st, file(), bank.id, cr)).toBe(false);
     expect(credit().owner).toBe("gorizont");
-    expect(() => COMMANDS.closeBankSpace(st, broker, FILE, bank.id)).toThrow(expect.objectContaining({ code: "not_importer" }));
+    expect(() => COMMANDS.closeBankSpace(st, broker, FILE, bank.id)).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
   });
 
   it("runs out after its days, but the bank issuing the credit keeps its link while the credit runs", () => {

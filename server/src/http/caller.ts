@@ -18,6 +18,7 @@ import type { Config } from "../config";
 import { HttpError, type Caller } from "../core/execute";
 import type { Viewer } from "../core/projection";
 import { randomUUID } from "node:crypto";
+import { deskOfKind } from "@core/policy";
 import { requestDeclined, requestTakenBack, requestUntil, requestWithdrawn, rowDocId } from "@core/rows";
 
 import { ruOf } from "../../../web/src/lib/i18n";
@@ -25,7 +26,8 @@ import { ruOf } from "../../../web/src/lib/i18n";
 // request link (`x-sila-link`). Writes from a session also carry the CSRF header the session's /me answer gave out; a
 // key is no cookie a browser sends by itself, so it needs none.
 
-export const wsOfKind = (k: Org["kind"]): Ws => (k === "broker" ? "broker" : k === "customs" ? "customs" : k === "agency" ? "agency" : k === "operator" ? "admin" : "trade");
+/** The desk a company works at (policy.ts deskOfKind: the one function the rules read too). */
+export const wsOfKind = (k: Org["kind"]): Ws => deskOfKind(k);
 /** A company whose workspace opens: an agency's desk only where agencies are on Sila (set aside in the MVP: docs/build/MVP-PLAN.md §1). */
 export const seatOpens = (o: Pick<Org, "kind">) => o.kind !== "agency" || agenciesOn();
 

@@ -16,6 +16,7 @@ import type { Bi } from "@/lib/i18n";
 import { TermsLine, WithRefs } from "@/components/sila/bits";
 import { appointedYouWords, confirmLinkSentWords, invitedBrokerageWords, invitedToAppointWords, invitedYouAsBrokerWords, passwordForWords, passwordShortWords, stillNeededWords } from "@/lib/sila/org-words";
 import { DOC } from "@/lib/sila/catalog";
+import { deskOfKind } from "@/lib/sila/policy";
 import { A_REGISTER_UI } from "@/lib/sila/account-ui";
 import { UI } from "@/lib/sila/ui-words";
 
@@ -105,7 +106,7 @@ function Inner() {
   };
   const submit = async () => {
     const r = await registerCompany({ kind: kind as Kind, name: f.name, cr: f.cr, city: f.city, email: f.email, licence: f.licence, ...(kind === "trading" ? { customsCode: f.customsCode } : {}), person: { name: f.person, role: f.role, email: f.personEmail } }, inv?.id);
-    const ws = kind === "broker" ? "broker" : "trade";
+    const ws = deskOfKind(kind as Kind);
     if (!r) return;
     enterAs(ws, r.org, r.person);
     // signed in: the company's papers next (the workspace asks for them before anything else), then, invited by a

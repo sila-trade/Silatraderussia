@@ -29,7 +29,7 @@ beforeEach(() => { resetEnv(); st = seed(AT); });
 
 describe("the industrial exemption", () => {
   it("is the importer's certificate on its account, with the tariff codes it lists, its own to give and to read", () => {
-    expect(() => COMMANDS.setIndustry(st, broker, { ref: "MPT-IE-1", on: AT, codes: ["9405"] })).toThrow(expect.objectContaining({ code: "not_yours" }));
+    expect(() => COMMANDS.setIndustry(st, broker, { ref: "MPT-IE-1", on: AT, codes: ["9405"] })).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     expect(() => COMMANDS.setIndustry(st, imp, { ref: " ", on: AT, codes: ["9405"] })).toThrow(expect.objectContaining({ code: "no_ref" }));
     expect(() => COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: AT, codes: ["94"] })).toThrow(expect.objectContaining({ code: "bad_codes" }));
     expect(() => COMMANDS.setIndustry(st, imp, { ref: "MPT-IE-1", on: "2099-01-01", codes: ["9405"] })).toThrow(expect.objectContaining({ code: "bad_day" }));

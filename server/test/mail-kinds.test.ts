@@ -40,7 +40,7 @@ describe("an importer bringing its customs broker to Sila", () => {
     expect(st.mails.length).toBe(sent);
     expect(st.mandates.filter((m) => m.importer === "gorizont" && m.broker === "deklarant" && m.state === "pending")).toHaveLength(1);
     expect(() => COMMANDS.inviteBroker(st, imp, "Tamozhenny Partner", st.orgs.tpartner.email)).toThrow(expect.objectContaining({ code: "already_your_broker" }));
-    expect(() => COMMANDS.inviteBroker(st, { org: "tpartner", person: "p-orlov" }, "X", "x@y.ru")).toThrow(expect.objectContaining({ code: "not_importer" }));
+    expect(() => COMMANDS.inviteBroker(st, { org: "tpartner", person: "p-orlov" }, "X", "x@y.ru")).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
 
     // it registers from its link, into the company the importer created; the importer is e-mailed to sign
     const n = st.mails.length;

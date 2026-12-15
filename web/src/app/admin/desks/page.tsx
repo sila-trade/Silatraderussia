@@ -8,6 +8,7 @@ import { api } from "@/lib/live/api";
 import { startPreview } from "@/lib/live/preview";
 import { LIVE } from "@/lib/mode";
 import { POSTS } from "@/lib/sila/catalog";
+import { deskOfKind } from "@/lib/sila/policy";
 import type { Bi } from "@/lib/i18n";
 import { useMe } from "@/lib/sila/me";
 import { AD_DESKS_UI } from "@/lib/sila/admin-ui";
@@ -49,7 +50,7 @@ export default function Desks() {
                       <div className="text-[13.5px] font-medium">{L(p.name)}</div>
                       <div className="text-[12.5px] text-muted">{[L(p.role), d.org.kind === "customs" ? (p.post && POSTS[p.post] ? L(POSTS[p.post].customs) : say(AD_DESKS_UI.allPosts)) : ""].filter(Boolean).join(" · ")}</div>
                     </div>
-                    <button onClick={() => startPreview({ person: p.id, name: p.name, org: d.org.id, orgName: d.org.short, ws: d.org.kind === "customs" ? "customs" : "agency", post: p.post })} className={btn.secondary}>
+                    <button onClick={() => startPreview({ person: p.id, name: p.name, org: d.org.id, orgName: d.org.short, ws: deskOfKind(d.org.kind), post: p.post })} className={btn.secondary}>
                       <Eye className="size-4" />{say(AD_DESKS_UI.openAsThem)}
                     </button>
                   </li>

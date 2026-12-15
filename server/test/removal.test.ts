@@ -27,7 +27,7 @@ describe("removing a company, by the rules", () => {
   beforeEach(() => { resetEnv(); st = seed(AT); });
 
   it("is Sila's, for a trader, brokerage, line or bank, with a reason", () => {
-    expect(() => COMMANDS.removeOrg(st, imp, "ningbo", "a test")).toThrow(/Sila removes companies/);
+    expect(() => COMMANDS.removeOrg(st, imp, "ningbo", "a test")).toThrow(/can't take this step/);
     for (const x of ["fts", "rsn", "sila"]) expect(() => COMMANDS.removeOrg(st, sila, x, "a test")).toThrow(/Sila removes companies/);
     expect(() => COMMANDS.removeOrg(st, sila, "ningbo", "  ")).toThrow(/Say why/);
   });
@@ -69,7 +69,7 @@ describe("removing someone Sila added at a public body", () => {
   beforeEach(() => { resetEnv(); st = seed(AT); });
 
   it("is Sila's, at customs, an agency, a line or a bank; never a trader's people or Sila's own", () => {
-    expect(() => COMMANDS.removePersonAt(st, imp, "rsn", "p-pkuznetsov")).toThrow(/Sila removes people/);
+    expect(() => COMMANDS.removePersonAt(st, imp, "rsn", "p-pkuznetsov")).toThrow(/can't take this step/);
     for (const [org, person] of [["gorizont", "p-volkov"], ["sila", "p-tarasov"], ["fts", "p-pkuznetsov"]]) expect(() => COMMANDS.removePersonAt(st, sila, org, person)).toThrow(/Sila removes people/);
     COMMANDS.removePersonAt(st, sila, "rsn", "p-pkuznetsov");
     expect(st.people["p-pkuznetsov"].left).toBeTruthy();

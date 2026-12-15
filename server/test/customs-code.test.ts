@@ -29,7 +29,7 @@ describe("the importer's taxpayer number (INN)", () => {
     COMMANDS.setCustomsCode(st, { org: "gorizont", person: "p-sokolova" }, "7704123450");
     expect(st.orgs.gorizont.ids.customsCode).toBe("7704123450");
     expect(st.audit[0].what.en).toBe("Set the company's taxpayer number (INN) to 7704123450");
-    expect(() => COMMANDS.setCustomsCode(st, { org: "tpartner", person: Object.values(st.people).find((p) => p.org === "tpartner")!.id }, "1")).toThrow(expect.objectContaining({ code: "not_yours" }));
+    expect(() => COMMANDS.setCustomsCode(st, { org: "tpartner", person: Object.values(st.people).find((p) => p.org === "tpartner")!.id }, "1")).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     expect(() => COMMANDS.setCustomsCode(st, { org: "gorizont", person: "p-sokolova" }, " ")).toThrow(expect.objectContaining({ code: "bad_customs_code" }));
   });
   it("is 10 digits, or 12, with its check digits right, and nothing else; a changed one goes back to Sila's reviewer (DR-03)", () => {

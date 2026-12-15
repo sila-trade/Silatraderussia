@@ -40,11 +40,11 @@ describe("switching the fee on («Финансы»)", () => {
     st = seed(AT);
     expect(() => COMMANDS.setBilling(st, admin(), true)).toThrow(/details/);
     expect(() => COMMANDS.saveSeller(st, admin(), { ...SELLER, account: "40702810038000012345" })).toThrow(/Settlement account/);
-    expect(() => COMMANDS.saveSeller(st, imp, SELLER)).toThrow(/Sila's administrator/);
+    expect(() => COMMANDS.saveSeller(st, imp, SELLER)).toThrow(/can't take this step/);
     // (no invoice without Sila's details)
     expect(() => COMMANDS.requestInvoice(st, imp, 1_000)).toThrow(/isn't issuing invoices/);
     COMMANDS.saveSeller(st, admin(), SELLER);
-    expect(() => COMMANDS.setBilling(st, imp, true)).toThrow(/Sila's administrator/);
+    expect(() => COMMANDS.setBilling(st, imp, true)).toThrow(/can't take this step/);
     COMMANDS.setBilling(st, admin(), true);
     expect(st.finance?.sila).toMatchObject({ on: true, by: admin().person, seller: SELLER });
     topUp(5_000);
@@ -78,7 +78,7 @@ describe("opening a file with the fee on", () => {
     expect(() => COMMANDS.requestInvoice(st, { org: "ningbo", person: "x" }, 1000)).toThrow();
     const inv = COMMANDS.requestInvoice(st, imp, 5_000) as string;
     expect(balanceOf(st, "gorizont")).toBe(0);
-    expect(() => COMMANDS.recordTopUp(st, imp, inv, paid(5_000))).toThrow(/Sila's administrator/);
+    expect(() => COMMANDS.recordTopUp(st, imp, inv, paid(5_000))).toThrow(/can't take this step/);
     COMMANDS.recordTopUp(st, admin(), inv, paid(5_000));
     expect(() => COMMANDS.recordTopUp(st, admin(), inv, paid(5_000, "PP-2"))).toThrow(/already/);
     expect(balanceOf(st, "gorizont")).toBe(5_000);
@@ -124,7 +124,7 @@ describe("a payment and a refund, as the bank's statement shows them", () => {
 
   it("a refund at most the balance, by Sila's administrator", () => {
     topUp(5_000);
-    expect(() => COMMANDS.recordRefund(st, imp, "gorizont", paid(5_000, "R-1"))).toThrow(/Sila's administrator/);
+    expect(() => COMMANDS.recordRefund(st, imp, "gorizont", paid(5_000, "R-1"))).toThrow(/can't take this step/);
     expect(() => COMMANDS.recordRefund(st, admin(), "gorizont", paid(5_000.01, "R-1"))).toThrow(/more than what is left/);
     COMMANDS.recordRefund(st, admin(), "gorizont", paid(5_000, "R-1"));
     expect(balanceOf(st, "gorizont")).toBe(0);

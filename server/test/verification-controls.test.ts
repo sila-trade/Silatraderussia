@@ -51,7 +51,7 @@ describe("verifying a company", () => {
     expect(papers.every((c) => !c.done)).toBe(true);
     expect(() => COMMANDS.decideVerification(st, grigorieva, v().id, true, "")).toThrow(expect.objectContaining({ code: "not_checked" }));
     // only Sila's staff check them
-    expect(() => COMMANDS.checkByHand(st, imp, v().id, handChecks(st, v())[0].key)).toThrow(expect.objectContaining({ code: "not_sila" }));
+    expect(() => COMMANDS.checkByHand(st, imp, v().id, handChecks(st, v())[0].key)).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     for (const c of handChecks(st, v())) COMMANDS.checkByHand(st, grigorieva, v().id, c.key);
     expect(handChecks(st, v()).every((c) => c.done?.by === "p-grigorieva" && c.done.at === new Date(AT).toISOString())).toBe(true);
     expect(st.audit.filter((x) => /with its issuer$/.test(x.what.en))).toHaveLength(papers.length);
@@ -95,7 +95,7 @@ describe("a bank", () => {
     expect(st.orgs[bank]).toMatchObject({ member: false, verified: "unverified" });
     expect(st.verifications.some((x) => x.org === bank)).toBe(false);
     // only Sila's staff open it, by adding its first person
-    expect(() => COMMANDS.addPersonAt(st, imp, bank, { name: "Marina Fadeeva", email: "kozlova@example.com" })).toThrow(expect.objectContaining({ code: "not_sila" }));
+    expect(() => COMMANDS.addPersonAt(st, imp, bank, { name: "Marina Fadeeva", email: "kozlova@example.com" })).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     COMMANDS.addPersonAt(st, grigorieva, bank, { name: "Marina Fadeeva", email: "kozlova@example.com", title: "Trade finance" });
     expect(st.orgs[bank]).toMatchObject({ member: true, verified: "verified" });
     expect(st.audit.some((x) => x.what.en === "Opened Sila Test Bank's account on Sila")).toBe(true);
@@ -104,7 +104,7 @@ describe("a bank", () => {
   });
 
   it("Sila adds one that got in touch: a bank the Bank of Russia licenses, by its name on the list", () => {
-    expect(() => COMMANDS.addOrg(st, imp, { kind: "bank", name: { en: "Sberbank" }, email: "tf@sberbank.example", country: "RU" })).toThrow(expect.objectContaining({ code: "not_sila" }));
+    expect(() => COMMANDS.addOrg(st, imp, { kind: "bank", name: { en: "Sberbank" }, email: "tf@sberbank.example", country: "RU" })).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     const id = COMMANDS.addOrg(st, grigorieva, { kind: "bank", name: { en: "sberbank" }, email: "tf@sberbank.example", country: "RU" }) as string;
     expect(st.orgs[id]).toMatchObject({ kind: "bank", name: { en: "Sberbank", ru: "ПАО Сбербанк" }, verified: "verified", member: false });
     // the same e-mail is the same bank
@@ -132,7 +132,7 @@ describe("a shipping line or ship agent", () => {
 
 describe("another seat at a company's own team", () => {
   it("Sila adds one at a trading company or a brokerage with an account, and the company hears of it", () => {
-    expect(() => COMMANDS.addPersonAt(st, imp, "tpartner", { name: "Hd", email: "hd@example.com" })).toThrow(expect.objectContaining({ code: "not_sila" }));
+    expect(() => COMMANDS.addPersonAt(st, imp, "tpartner", { name: "Hd", email: "hd@example.com" })).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     for (const org of ["gorizont", "tpartner"]) {
       const id = COMMANDS.addPersonAt(st, grigorieva, org, { name: "Hd", email: "hd@example.com" }) as string;
       expect(st.people[id]).toMatchObject({ org, admin: true, role: { en: "" } });

@@ -94,7 +94,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     const c = COMMANDS.createShipment(st, imp, FILE) as string;
     expect(code(() => COMMANDS.chooseBroker(st, imp, c, "deklarant", true))).toBe("not_appointed");
     // and only the importer chooses
-    expect(code(() => COMMANDS.chooseBroker(st, broker, c, "tpartner", true))).toBe("importer_chooses");
+    expect(code(() => COMMANDS.chooseBroker(st, broker, c, "tpartner", true))).toBe("not_for_this_workspace");
   });
 
   it("the file goes to another of its brokers, with that broker's appointment", () => {
@@ -209,7 +209,7 @@ describe("a broker's appointment, signed once for every shipment", () => {
     expect(code(() => COMMANDS.recordClient(st, broker, { name: "Y", inn: "7701234569", ogrn: "10277", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("bad_ogrn");
     expect(inForce(st, client, "tpartner")).toBe(true);
     expect(code(() => COMMANDS.recordClient(st, broker, { name: "Горизонт", inn: "7714052367", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("client_on_sila");
-    expect(code(() => COMMANDS.recordClient(st, imp, { name: "X", inn: "7701234568", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("not_broker");
+    expect(code(() => COMMANDS.recordClient(st, imp, { name: "X", inn: "7701234568", ogrn: "1027700132195", address: "Москва", contract: { no: "1", on: "2026-09-01" } }))).toBe("not_for_this_workspace");
     // the broker opens the file: it is the file's broker, and the file holds its contract as the appointment
     const id = COMMANDS.createShipment(st, broker, { ...rest, importer: client }) as string;
     expect(file(id)).toMatchObject({ importer: client, broker: "tpartner", createdBy: "tpartner" });

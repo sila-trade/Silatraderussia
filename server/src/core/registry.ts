@@ -8,7 +8,7 @@ import { OPERATOR } from "@core/gov";
 import { TARIFF_DIGITS } from "@core/tariff";
 import { isCountryCode, isCurrencyCode } from "@core/classifiers";
 import { EXCISE_CHOICES, type ExciseChoice } from "@core/regulation/excise";
-import { LINK_COMMANDS } from "@core/policy";
+import { COMMAND_DESKS, LINK_COMMANDS } from "@core/policy";
 
 /** A full code of the home tariff (ТН ВЭД ЕАЭС: 10 digits). */
 const TARIFF_CODE = new RegExp(`^\\d{${TARIFF_DIGITS}}$`);
@@ -113,7 +113,7 @@ type Spec = {
   need: (args: never[], actor: { org: string; person: string }, link?: string) => Need;
   /** a request link may send it, on its own file */
   link?: boolean;
-  /** workspaces whose people may send it (all when absent) */
+  /** workspaces whose people may send it (all when absent): the rules core's `COMMAND_DESKS` alone, never written here */
   ws?: Ws[];
   /** only the server sends it (accounts call it; the command endpoint doesn't know it) */
   system?: boolean;
@@ -123,14 +123,8 @@ const t = <T extends [z.ZodType, ...z.ZodType[]] | []>(...items: T) => z.tuple(i
 /** The files the daily reminders look at: those still moving, and the D/A collections whose accepted draft falls due
  * after the declaration. */
 export const REMINDED = `not cancelled and (decl_state not in ${FILED} or (data->>'payment' = 'cad' and data->>'bankSettled' is null))`;
-/**
- * The desks that act for the importer on a file: the importer's own, and its broker's on a client's file the broker runs
- * off Sila (view.ts importerSide, ТК ЕАЭС ст. 405). Each command the importer's side takes lists this, never its own copy
- * of the rule; the policy decides which of the two it is on the file.
- */
-const IMPORTER_SIDE: Ws[] = ["trade", "broker"];
 const onFile = (a: never[]): Need => ({ files: [a[0] as string] });
-const spec = <A extends z.ZodType>(args: A, need: Spec["need"] = onFile, more: Partial<Spec> = {}) => ({ args, need, ...more }) as Omit<Spec, "args"> & { args: A };
+const spec = <A extends z.ZodType>(args: A, need: Spec["need"] = onFile, more: Partial<Omit<Spec, "ws" | "link">> = {}) => ({ args, need, ...more }) as Omit<Spec, "args"> & { args: A };
 /** An importer's appointments, and its files waiting for a broker: what decides whether an unsigned one stays. */
 const unsignedOf = (org: string) => ({ mandatesOf: [org], filesWhere: [{ where: "importer = $1 and awaiting_broker is not null and broker is null and not cancelled", params: [org] as unknown[] }] });
 /** The files still running (not cancelled, the declaration not approved): what a change to the rules reaches. */
@@ -202,59 +196,59 @@ export const TYPED = {
     // (the fee comes from the balance of whoever opens the file: the importer, or its broker opening it for it)
     return { billingOf: [actor.org], ...(d.credit ? { files: [d.credit] } : {}), orgs: [importer, d.exporter, d.forwarder, d.broker, d.awaitingBroker, typeof by === "string" ? by : undefined, ...(d.others ?? []).map((o) => o.exporter)].filter((x): x is string => !!x), mandatesOf: [importer], papersOf: [...new Set([importer, actor.org])],
       ...(by && typeof by === "object" ? d.clearance?.as === "line" ? { partyEmails: partyEmail(by, "carrier") } : { orgEmail: (by as { email: string }).email } : {}) };
-  }, { ws: ["trade", "broker"] }),
+  }),
   correctDetails: spec(t(id, z.object({ codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), exporter: id.optional(), forwarder: id.nullable().optional(), broker: id.optional(), awaiting: id.optional(),
     agent: z.union([id, newParty]).optional(),
     terms: z.object({ rule: z.string().min(3).max(3), place: text(80).optional(), code: locode.optional() }).strict().optional(),
     telex: z.boolean().optional(), credit: id.optional(), origin: country.optional() }).strict()),
     // (drawn under a credit on another file: that file, whose credit it takes)
     (a) => { const c = a[1] as { exporter?: string; forwarder?: string; broker?: string; agent?: unknown; credit?: string };
-      return { files: [a[0] as string, ...(c.credit ? [c.credit] : [])], orgs: [c.exporter, c.forwarder, c.broker, typeof c.agent === "string" ? c.agent : undefined].filter((x): x is string => !!x), partyEmails: partyEmail(c.agent, "carrier") }; }, { ws: ["trade", "broker"] }),
+      return { files: [a[0] as string, ...(c.credit ? [c.credit] : [])], orgs: [c.exporter, c.forwarder, c.broker, typeof c.agent === "string" ? c.agent : undefined].filter((x): x is string => !!x), partyEmails: partyEmail(c.agent, "carrier") }; }),
   // (the appointments the importer named on the file and never signed go with it, unless another of its files waits for
   // the broker: actions.ts dropUnsigned)
-  cancelShipment: spec(t(id, text(500), z.discriminatedUnion("kind", [z.object({ kind: z.literal("refunded"), on: iso, amount: money }).strict(), z.object({ kind: z.literal("importBy"), on: iso }).strict()]).optional()), (a, actor) => ({ files: [a[0] as string], ...unsignedOf(actor.org) }), { ws: ["trade", "broker"] }),
+  cancelShipment: spec(t(id, text(500), z.discriminatedUnion("kind", [z.object({ kind: z.literal("refunded"), on: iso, amount: money }).strict(), z.object({ kind: z.literal("importBy"), on: iso }).strict()]).optional()), (a, actor) => ({ files: [a[0] as string], ...unsignedOf(actor.org) })),
   // the credit's cancellation (UCP 600 Art. 10(a)): its bank sends it and records the outcome, its beneficiary answers
   sendCreditCancel: spec(t(id, text(80).optional()), onFile),
   answerCreditCancel: spec(t(id, z.boolean(), text(1000).optional()), onFile),
   recordCreditCancel: spec(t(id, z.boolean(), text(80).optional()), onFile),
-  recordExemption: spec(t(id, id, text(80), iso.optional()), onFile, { ws: ["trade", "broker"] }),
+  recordExemption: spec(t(id, id, text(80), iso.optional()), onFile),
   // the declarant's word that the goods under a code aren't a conformity list row's products, and taking it back
-  notListed: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile, { ws: ["trade", "broker"] }),
-  isListed: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile, { ws: ["trade", "broker"] }),
-  listedAgain: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile, { ws: ["trade", "broker"] }),
+  notListed: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile),
+  isListed: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile),
+  listedAgain: spec(t(id, z.string().regex(TARIFF_CODE), text(60)), onFile),
   // whether the goods under a code are medical devices, asking Roszdravnadzor's registration (323-ФЗ ст. 38)
-  setDevice: spec(t(id, z.string().regex(TARIFF_CODE), z.boolean()), onFile, { ws: ["trade", "broker"] }),
+  setDevice: spec(t(id, z.string().regex(TARIFF_CODE), z.boolean()), onFile),
   // the goods are paid on the supplier's proforma, which serves as their invoice (and taking it back)
-  setProformaServes: spec(t(id, z.boolean()), onFile, { ws: ["trade", "broker"] }),
+  setProformaServes: spec(t(id, z.boolean()), onFile),
   // what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6); "" takes it back
-  setPurpose: spec(t(id, z.enum([...PURPOSES, ""])), onFile, { ws: ["trade", "broker"] }),
+  setPurpose: spec(t(id, z.enum([...PURPOSES, ""])), onFile),
   // the goods are one item in parts under the complete item's code, in one consignment or several (ТК ЕАЭС ст. 117); "" takes it back
-  setParts: spec(t(id, z.enum(["one", "several", "last", ""])), onFile, { ws: ["trade", "broker"] }),
+  setParts: spec(t(id, z.enum(["one", "several", "last", ""])), onFile),
   // the file with everything on it, any file whose checks name it (checked again once it is gone), and its trail
-  deleteShipment: spec(t(id), (a, actor) => ({ filesWhere: [{ where: "id = $1 or (data->'checks')::text like '%' || $1 || '%'", params: [a[0]] }, ...unsignedOf(actor.org).filesWhere], mandatesOf: [actor.org], trailOf: a[0] as string }), { ws: ["trade", "broker"] }),
+  deleteShipment: spec(t(id), (a, actor) => ({ filesWhere: [{ where: "id = $1 or (data->'checks')::text like '%' || $1 || '%'", params: [a[0]] }, ...unsignedOf(actor.org).filesWhere], mandatesOf: [actor.org], trailOf: a[0] as string })),
   // a sandbox's files, every one, with their trails (policy: canClearFiles)
-  clearFiles: spec(t(text(500)), () => ({ filesWhere: [{ where: "true", params: [] }], trailOfFiles: true }), { ws: ["admin"] }),
-  setShared: spec(t(id, z.boolean()), onFile, { ws: ["trade", "broker"] }),
-  setDistribution: spec(t(id, z.boolean()), onFile, { ws: IMPORTER_SIDE }),
-  releaseDocuments: spec(t(id, z.array(id).min(1).max(30), z.array(id).min(1).max(300), z.array(z.object({ doc: id, to: z.array(id).min(1).max(30) }).strict()).max(300).optional()), onFile, { ws: ["trade", "broker"] }),
+  clearFiles: spec(t(text(500)), () => ({ filesWhere: [{ where: "true", params: [] }], trailOfFiles: true })),
+  setShared: spec(t(id, z.boolean()), onFile),
+  setDistribution: spec(t(id, z.boolean()), onFile),
+  releaseDocuments: spec(t(id, z.array(id).min(1).max(30), z.array(id).min(1).max(300), z.array(z.object({ doc: id, to: z.array(id).min(1).max(30) }).strict()).max(300).optional()), onFile),
   // the importer's exchange space with its bank, by link: what it shares and what it asks the bank to upload
   shareWithBank: spec(t(id, z.union([id, newParty]), z.array(id).max(300), z.array(id).max(100)),
-    (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], partyEmails: partyEmail(a[1], "bank") }), { ws: ["trade"] }),
-  closeBankSpace: spec(t(id, id), (a) => ({ files: [a[0] as string], orgs: [a[1] as string] }), { ws: ["trade"] }),
-  requestItems: spec(t(id, id, z.array(id).max(100)), (a) => ({ files: [a[0] as string], orgs: [a[1] as string] }), { ws: ["trade", "broker"] }),
+    (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], partyEmails: partyEmail(a[1], "bank") })),
+  closeBankSpace: spec(t(id, id), (a) => ({ files: [a[0] as string], orgs: [a[1] as string] })),
+  requestItems: spec(t(id, id, z.array(id).max(100)), (a) => ({ files: [a[0] as string], orgs: [a[1] as string] })),
   updateDates: spec(t(id, iso.optional(), iso.optional()), onFile),
   addInvoice: spec(t(id, z.union([id, newParty]).optional(), z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(), country.optional()), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1] as string] : [], ...(typeof a[1] === "object" ? { orgEmail: (a[1] as { email: string }).email } : {}) })),
   chooseSender: spec(t(id, id, id), (a) => ({ files: [a[0] as string], orgs: [a[2] as string] })),
   dropInvoice: spec(t(id, z.number().int().min(2).max(50)), onFile),
-  answerQuestion: spec(t(id, id, bi), onFile, { ws: ["trade", "broker"] }),
-  passOn: spec(t(id, z.array(id).min(1).max(30)), onFile, { ws: ["trade", "broker"] }),
-  askOptional: spec(t(id, id), onFile, { ws: ["trade", "broker"] }),
-  replyQuestion: spec(t(id, id, bi, id.optional()), onFile, { ws: ["trade", "broker", "customs", "agency"] }),
+  answerQuestion: spec(t(id, id, bi), onFile),
+  passOn: spec(t(id, z.array(id).min(1).max(30)), onFile),
+  askOptional: spec(t(id, id), onFile),
+  replyQuestion: spec(t(id, id, bi, id.optional()), onFile),
   // the importer's other files with the same supplier: the contract on one of them is what fills this file's row
   // (the files of the same truck the importer's side works on: their documents, read; QA RD-07)
-  takeTripDoc: spec(t(id, z.string().trim().min(1).max(80)), (a, actor) => ({ files: [a[0] as string], filesWhere: [{ where: "(importer = $1 or broker = $1) and id <> $2 and cancelled = false and data->>'mode' = 'land'", params: [actor.org, a[0]], readonly: true }] }), { ws: ["trade", "broker"] }),
-  reuseContract: spec(t(id), (a) => ({ files: [a[0] as string], filesWhere: [{ where: "importer = (select importer from shipments where id = $1) and id <> $1 and exporter = (select exporter from shipments where id = $1)", params: [a[0]], readonly: true }] }), { ws: IMPORTER_SIDE }),
-  confirmCodes: spec(t(id), onFile, { ws: ["broker"] }),
+  takeTripDoc: spec(t(id, z.string().trim().min(1).max(80)), (a, actor) => ({ files: [a[0] as string], filesWhere: [{ where: "(importer = $1 or broker = $1) and id <> $2 and cancelled = false and data->>'mode' = 'land'", params: [actor.org, a[0]], readonly: true }] })),
+  reuseContract: spec(t(id), (a) => ({ files: [a[0] as string], filesWhere: [{ where: "importer = (select importer from shipments where id = $1) and id <> $1 and exporter = (select exporter from shipments where id = $1)", params: [a[0]], readonly: true }] })),
+  confirmCodes: spec(t(id), onFile),
 
   // ---- documents into the file
   submitDocument: spec(t(id, id, file.optional(), z.enum(["member", "link"]).optional(), z.object({
@@ -269,17 +263,17 @@ export const TYPED = {
   resolveReview: spec(t(id, text(200).optional()), (a) => ({ reviews: [a[0] as string] })),
   makeBankSet: spec(t(id, z.array(id).max(60), z.object({ bank: text(200), ref: text(80) }).strict().optional()), onFile),
   // the bank a credit or a collection goes through: named by the importer, presented to by the seller, and its own record
-  nameBank: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], partyEmails: partyEmail(a[1], "bank") }), { ws: ["trade"] }),
+  nameBank: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], partyEmails: partyEmail(a[1], "bank") })),
   // the credit asked of another bank before one is issued: the first bank's request withdrawn
-  askAnotherBank: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], partyEmails: partyEmail(a[1], "bank") }), { ws: ["trade"] }),
-  nameSupplier: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], ...(typeof a[1] === "object" ? { orgEmail: (a[1] as { email: string }).email } : {}) }), { ws: ["trade", "broker"] }),
+  askAnotherBank: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], partyEmails: partyEmail(a[1], "bank") })),
+  nameSupplier: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], ...(typeof a[1] === "object" ? { orgEmail: (a[1] as { email: string }).email } : {}) })),
   presentBankSet: spec(t(id, id, text(200)), onFile),
   presentAsTheyAre: spec(t(id, z.boolean().optional(), z.boolean().optional()), onFile),
   // the supplier's answer to the order, and the collecting bank's to the collection (on their links or in their accounts)
   answerOrder: spec(t(id, z.boolean(), text(500).optional()), onFile),
   // the supplier's answer to a change to the order it accepted, and the importer's side withdrawing one it hasn't answered
   answerOrderChange: spec(t(id, z.boolean(), text(500).optional()), onFile),
-  withdrawOrderChange: spec(t(id), onFile, { ws: ["trade", "broker"] }),
+  withdrawOrderChange: spec(t(id), onFile),
   declineRequest: spec(t(id, text(500)), onFile),
   answerCollection: spec(t(id, z.boolean(), text(80).optional(), text(1000).optional()), onFile),
   recordBankAct: spec(t(id, id, z.enum(BANK_ACTS), text(80), text(1000).optional(), z.array(id).max(40).optional(),
@@ -287,32 +281,32 @@ export const TYPED = {
   // the importer's bank's advice, its own document uploaded as it is (under a collection, the presentation to the importer)
   sendAdvice: spec(t(id, id, file.optional(), stated), onFile),
   answerAmendment: spec(t(id, id, z.boolean()), onFile),
-  answerWaiver: spec(t(id, id, z.boolean()), onFile, { ws: ["trade"] }),
+  answerWaiver: spec(t(id, id, z.boolean()), onFile),
   // the applicant checked the credit its bank issued against its application, and takes it
   // paid in advance: the seller confirms the importer's payment reached its account, from its account or its link
   confirmPayment: spec(t(id), onFile),
   markPaid: spec(t(id), onFile),
-  confirmPriceChange: spec(t(id), onFile, { ws: ["trade"] }),
-  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional(), no: z.string().trim().max(40).optional() }).strict().optional()), onFile, { ws: IMPORTER_SIDE }),
-  recordEarlyRelease: spec(t(id, z.object({ ref: z.string().trim().min(3).max(40), basis: z.enum(["aeo", "priority", "investment", "listed"]), on: iso.optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
+  confirmPriceChange: spec(t(id), onFile),
+  recordRelease: spec(t(id, z.object({ on: iso.optional(), ref: z.string().trim().max(40).optional(), no: z.string().trim().max(40).optional() }).strict().optional()), onFile),
+  recordEarlyRelease: spec(t(id, z.object({ ref: z.string().trim().min(3).max(40), basis: z.enum(["aeo", "priority", "investment", "listed"]), on: iso.optional() }).strict()), onFile),
   openAsked: spec(t(id, z.string().min(1).max(60)), onFile),
-  receiveBills: spec(t(id), onFile, { ws: IMPORTER_SIDE }),
+  receiveBills: spec(t(id), onFile),
   // the importer's record of what it did at its bank (paid, accepted, settled there): the day and its own reference
-  honourCollection: spec(t(id, id, iso.optional(), text(80).optional()), onFile, { ws: ["trade"] }),
+  honourCollection: spec(t(id, id, iso.optional(), text(80).optional()), onFile),
   // and of its bank's release of the documents, where the bank isn't on Sila: the bank's reference and the day
-  recordBankRelease: spec(t(id, text(80), iso.optional()), onFile, { ws: ["trade"] }),
-  askFinancing: spec(t(id, z.enum(FINANCING).nullable()), onFile, { ws: ["trade"] }),
+  recordBankRelease: spec(t(id, text(80), iso.optional()), onFile),
+  askFinancing: spec(t(id, z.enum(FINANCING).nullable()), onFile),
   answerFinancing: spec(t(id, z.boolean(), text(80), iso.optional(), text(300).optional()), onFile),
   // the goods in before the original bills: the importer's record of its bank's shipping guarantee to the carrier (the
   // bank's reference and the day), of an original bill handed to the agent after for the guarantee (by the importer or
   // the agent), of the guarantee returned to the bank (the importer) and of its cancellation (the bank, from its link)
-  recordGuarantee: spec(t(id, text(80), iso.optional()), onFile, { ws: ["trade"] }),
+  recordGuarantee: spec(t(id, text(80), iso.optional()), onFile),
   returnGuarantee: spec(t(id), onFile),
-  returnGuaranteeToBank: spec(t(id), onFile, { ws: ["trade"] }),
+  returnGuaranteeToBank: spec(t(id), onFile),
   cancelGuarantee: spec(t(id), onFile),
   // the VAT exemption for process equipment for the shipment, under the importer's certificate: its reference and the day
-  recordIndustry: spec(t(id, text(80), iso.optional()), onFile, { ws: IMPORTER_SIDE }),
-  recordDutyExempt: spec(t(id, z.enum(DUTY_BASES), text(80), iso.optional(), z.array(z.string().regex(TARIFF_CODE)).max(200).optional(), z.number().positive().max(1e12).optional()), onFile, { ws: IMPORTER_SIDE }),
+  recordIndustry: spec(t(id, text(80), iso.optional()), onFile),
+  recordDutyExempt: spec(t(id, z.enum(DUTY_BASES), text(80), iso.optional(), z.array(z.string().regex(TARIFF_CODE)).max(200).optional(), z.number().positive().max(1e12).optional()), onFile),
   sendOriginals: spec(t(id, text(80).optional(), text(80).optional()), onFile),
   returnOriginals: spec(t(id, text(80), text(80).optional()), onFile),
   sendSetOriginals: spec(t(id, id, text(80), text(80).optional()), onFile),
@@ -322,7 +316,7 @@ export const TYPED = {
     tenor: z.object({ days: z.number().int().min(1).max(360), from: z.enum(["sight", "bl"]) }).strict().optional(), other: text(500).optional() }).strict()), onFile),
   instructCollection: spec(t(id, id, z.enum(["hold", "return", "protest", "amend", "deliver"]), text(1000).optional(),
     z.object({ amount: z.number().positive().max(1e12).optional(), waiveCharges: z.boolean().optional(), to: text(200).optional(), against: z.number().positive().max(1e12).optional(), drawee: z.boolean().optional() }).strict().optional()), onFile),
-  refuseCollection: spec(t(id, id, text(1000)), onFile, { ws: ["trade"] }),
+  refuseCollection: spec(t(id, id, text(1000)), onFile),
   declineCredit: spec(t(id, text(80), text(1000)), onFile),
   declineAmendment: spec(t(id, id, text(80), text(1000)), onFile),
   releaseGoods: spec(t(id, text(80), text(200).optional()), onFile),
@@ -334,23 +328,23 @@ export const TYPED = {
 
   // ---- bills of lading and eBLs
   askLine: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1] as string] : [], partyEmails: partyEmail(a[1], "carrier") })),
-  askForOrder: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1] as string] : [], partyEmails: partyEmail(a[1], "carrier") }), { ws: ["trade", "broker"] }),
+  askForOrder: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1] as string] : [], partyEmails: partyEmail(a[1], "carrier") })),
   // the supplier names its forwarder under C and D terms (a forwarder known by its e-mail is the same company)
   nameForwarder: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1] as string] : [], ...(typeof a[1] === "object" ? { orgEmail: (a[1] as { email: string }).email } : {}) })),
   // the supplier hands its document request to its forwarder at origin, and takes it back
   // a document beyond the law's, asked of a party on the file, and withdrawn
-  askDocument: spec(t(id, z.enum(DOC_TYPES), z.union([id, newParty]), text(80).optional()), (a) => ({ files: [a[0] as string], orgs: typeof a[2] === "string" ? [a[2] as string] : [], ...(typeof a[2] === "object" ? { orgEmail: (a[2] as { email: string }).email } : {}) }), { ws: ["trade", "broker"] }),
-  withdrawAsk: spec(t(id, text(40)), onFile, { ws: ["trade", "broker"] }),
+  askDocument: spec(t(id, z.enum(DOC_TYPES), z.union([id, newParty]), text(80).optional()), (a) => ({ files: [a[0] as string], orgs: typeof a[2] === "string" ? [a[2] as string] : [], ...(typeof a[2] === "object" ? { orgEmail: (a[2] as { email: string }).email } : {}) })),
+  withdrawAsk: spec(t(id, text(40)), onFile),
   // shared with other companies on the file, by its sender or its asker (policy.ts shareTargets)
-  shareAsk: spec(t(id, text(40), z.array(id).min(1).max(20)), (a) => ({ files: [a[0] as string], orgs: a[2] as unknown as string[] }), { ws: ["trade", "broker"] }),
-  sendDoc: spec(t(id, id, z.array(id).min(1).max(20)), (a) => ({ files: [a[0] as string], orgs: a[2] as unknown as string[] }), { ws: ["trade", "broker"] }),
+  shareAsk: spec(t(id, text(40), z.array(id).min(1).max(20)), (a) => ({ files: [a[0] as string], orgs: a[2] as unknown as string[] })),
+  sendDoc: spec(t(id, id, z.array(id).min(1).max(20)), (a) => ({ files: [a[0] as string], orgs: a[2] as unknown as string[] })),
   // how the goods travel, after opening; the bill released by telex at release; the clearance left to another party
   setCarriage: spec(t(id, z.object({ mode: z.enum(MODES).optional(), post: id.optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), handover: z.boolean().optional() }).strict()), onFile),
   releaseByTelex: spec(t(id, text(80).optional()), onFile),
   arrangeClearance: spec(t(id, z.object({ as: z.enum(["forwarder", "line", "supplier"]), org: z.union([id, newParty]).optional() }).strict()), (a) => {
     const by = (a[1] as { as: string; org?: unknown }).org;
     return { files: [a[0] as string], orgs: typeof by === "string" ? [by] : [], ...(by && typeof by === "object" ? (a[1] as { as: string }).as === "line" ? { partyEmails: partyEmail(by, "carrier") } : { orgEmail: (by as { email: string }).email } : {}) };
-  }, { ws: ["trade"] }),
+  }),
   handOver: spec(t(id, z.union([id, newParty]), z.array(id).max(60).optional()), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1] as string] : [], ...(typeof a[1] === "object" ? { orgEmail: (a[1] as { email: string }).email } : {}) })),
   takeBack: spec(t(id), onFile),
   // the party the importer left the customs clearance to names the brokerage (one on Sila, or by its e-mail)
@@ -370,82 +364,82 @@ export const TYPED = {
   endorseEbl: spec(t(id, id, z.boolean().optional()), onFile),
   // the next holder (a bank, the buyer) is loaded with the file: its verification and eBL terms are checked
   transferEbl: spec(t(id, id, id, text(80).optional(), text(1000).optional(), z.boolean().optional(), iso.optional()), (a) => ({ files: [a[0] as string], orgs: [a[2] as string] })),
-  nameSellerBank: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], partyEmails: partyEmail(a[1], "bank") }), { ws: ["trade"] }),
-  surrenderEbl: spec(t(id, id), onFile, { ws: ["trade", "broker"] }),
-  eblToPaper: spec(t(id, id), onFile, { ws: ["trade", "broker"] }),
+  nameSellerBank: spec(t(id, z.union([id, newParty])), (a) => ({ files: [a[0] as string], orgs: typeof a[1] === "string" ? [a[1]] : [], partyEmails: partyEmail(a[1], "bank") })),
+  surrenderEbl: spec(t(id, id), onFile),
+  eblToPaper: spec(t(id, id), onFile),
   // the line or its agent answers on its own account or its link (an eBL passes only between companies on Sila)
   answerSurrender: spec(t(id, id, z.boolean(), text(500).optional()), onFile),
-  askAmendment: spec(t(id, text(1000)), onFile, { ws: ["trade", "broker"] }),
+  askAmendment: spec(t(id, text(1000)), onFile),
   endBlAmendment: spec(t(id, text(500).optional()), onFile),
 
   // ---- the broker's declaration
-  returnItem: spec(t(id, id, bi), onFile, { ws: ["trade", "broker"] }),
+  returnItem: spec(t(id, id, bi), onFile),
   // under a credit, the broker asks the importer for a correction to a document presented to the bank; the importer
   // answers: asks the seller (sent back, or added to the seller's correction of what the bank refused), or in its words
-  askImporter: spec(t(id, id, bi), onFile, { ws: ["broker"] }),
-  answerBrokerAsk: spec(t(id, id, z.union([z.object({ seller: z.literal(true) }).strict(), z.object({ text: text(1000) }).strict()])), onFile, { ws: ["trade"] }),
-  prepareDeclaration: spec(t(id, id.nullish()), onFile, { ws: ["broker"] }),
-  approveDeclaration: spec(t(id, id.nullish()), onFile, { ws: ["broker"] }),
-  chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), id.nullish()), onFile, { ws: ["broker"] }),
-  recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.nullish(), id.nullish()), onFile, { ws: ["broker"] }),
+  askImporter: spec(t(id, id, bi), onFile),
+  answerBrokerAsk: spec(t(id, id, z.union([z.object({ seller: z.literal(true) }).strict(), z.object({ text: text(1000) }).strict()])), onFile),
+  prepareDeclaration: spec(t(id, id.nullish()), onFile),
+  approveDeclaration: spec(t(id, id.nullish()), onFile),
+  chooseValuationMethod: spec(t(id, z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5), z.literal(6)]), id.nullish()), onFile),
+  recordFiled: spec(t(id, z.string().trim().min(3).max(40), file.nullish(), id.nullish()), onFile),
   // what follows the declaration, recorded by the importer or its broker (ending.ts)
-  recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile, { ws: ["trade", "broker"] }),
-  recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict(), id.nullish()), onFile, { ws: ["broker"] }),
-  recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy", "amendment"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile, { ws: ["customs", "broker"] }),
+  recordStep: spec(t(id, z.string().trim().min(3).max(60), z.object({ ref: z.string().trim().max(40).optional(), on: iso.optional(), kind: z.enum(["released", "refused", "temporary"]).optional(), note: text(500).optional() }).strict()), onFile),
+  recordFilingUndone: spec(t(id, z.enum(["refused", "withdrawn", "releaseRefused"]), z.object({ ref: z.string().trim().min(3).max(40), on: iso.optional() }).strict(), id.nullish()), onFile),
+  recordAfterFiling: spec(t(id, z.enum(["examination", "release", "reexport", "destroy", "amendment"]), z.object({ result: z.enum(["matches", "differs"]).optional(), note: text(500).optional(), ref: z.string().trim().max(40).optional(), on: iso.optional() }).strict()), onFile),
 
   // ---- customs
-  viewPack: spec(t(id), onFile, { ws: ["customs"] }),
-  markReviewed: spec(t(id), onFile, { ws: ["customs"] }),
-  undoReview: spec(t(id), onFile, { ws: ["customs"] }),
-  askQuestion: spec(t(id, bi, docType.optional()), onFile, { ws: ["customs", "agency"] }),
-  askDocuments: spec(t(id, z.array(z.object({ type: docType, text: bi }).strict()).min(1).max(30), iso.optional()), onFile, { ws: ["customs", "agency"] }),
+  viewPack: spec(t(id), onFile),
+  markReviewed: spec(t(id), onFile),
+  undoReview: spec(t(id), onFile),
+  askQuestion: spec(t(id, bi, docType.optional()), onFile),
+  askDocuments: spec(t(id, z.array(z.object({ type: docType, text: bi }).strict()).min(1).max(30), iso.optional()), onFile),
   setDigest: spec(t(z.boolean(), z.enum(["arrivals", "daily"]).optional()), () => ({})),
   // the post's own way of working: its notice (the documents a file needs are the law's, the same at every post)
-  setPostConfig: spec(t(id, z.object({ notice: z.number().int().min(0).max(30) }).strict()), () => ({}), { ws: ["customs"] }),
+  setPostConfig: spec(t(id, z.object({ notice: z.number().int().min(0).max(30) }).strict()), () => ({})),
 
   // ---- agencies
   // the desk's own way of working: how many days before arrival it gets a file at the latest (0: the default)
-  setBackstop: spec(t(z.number().int().min(0).max(30)), () => ({}), { ws: ["agency"] }),
-  viewAgencyFile: spec(t(id), onFile, { ws: ["agency"] }),
-  markAgencyChecked: spec(t(id), onFile, { ws: ["agency"] }),
-  planAgency: spec(t(id, z.enum(AGENCY_PATHS), z.object({ on: iso, place: bi }).strict().optional()), onFile, { ws: ["agency"] }),
-  recordOutcome: spec(t(id, z.enum(OUTCOMES), text(80), text(1000).optional()), onFile, { ws: ["agency"] }),
+  setBackstop: spec(t(z.number().int().min(0).max(30)), () => ({})),
+  viewAgencyFile: spec(t(id), onFile),
+  markAgencyChecked: spec(t(id), onFile),
+  planAgency: spec(t(id, z.enum(AGENCY_PATHS), z.object({ on: iso, place: bi }).strict().optional()), onFile),
+  recordOutcome: spec(t(id, z.enum(OUTCOMES), text(80), text(1000).optional()), onFile),
 
   // ---- companies, teams and appointments
   // the files that were waiting for this brokerage to register go to it with the appointment
   appointBroker: spec(t(id, z.boolean(), id.optional()), (a, actor) => ({ orgs: [a[0] as string], mandatesOf: [actor.org], papersOf: [actor.org], files: a[2] ? [a[2] as string] : [],
-    filesWhere: [{ where: "importer = $1 and awaiting_broker = $2", params: [actor.org, a[0] as string] }] }), { ws: ["trade"] }),
+    filesWhere: [{ where: "importer = $1 and awaiting_broker = $2", params: [actor.org, a[0] as string] }] })),
   // by the brokerage's e-mail: one on Sila (its own address, or someone's working there) is appointed, one that isn't is
   // invited with its appointment signed; the files waiting for that brokerage go to it with the appointment
   appointBrokerByEmail: spec(t(email, z.boolean(), id.optional()), (a, actor) => ({ ...(a[2] ? { files: [a[2] as string] } : {}), mandatesOf: [actor.org], papersOf: [actor.org],
     partyEmails: [{ email: a[0] as string, kind: "broker" as const }],
-    filesWhere: [{ where: "importer = $1 and awaiting_broker in (select id from orgs where kind = 'broker' and lower(email) = lower($2) union select org from people where lower(email) = lower($2) and not \"left\")", params: [actor.org, a[0] as string] }] }), { ws: ["trade"] }),
+    filesWhere: [{ where: "importer = $1 and awaiting_broker in (select id from orgs where kind = 'broker' and lower(email) = lower($2) union select org from people where lower(email) = lower($2) and not \"left\")", params: [actor.org, a[0] as string] }] })),
   // a shipment given to a broker the importer appointed: its appointment in force covers it, nothing is signed
-  chooseBroker: spec(t(id, id, z.boolean()), (a, actor) => ({ files: [a[0] as string], orgs: [a[1] as string], mandatesOf: [actor.org] }), { ws: ["trade"] }),
-  setMandateSharing: spec(t(id, z.boolean()), (a) => ({ mandates: [a[0] as string] }), { ws: ["trade"] }),
+  chooseBroker: spec(t(id, id, z.boolean()), (a, actor) => ({ files: [a[0] as string], orgs: [a[1] as string], mandatesOf: [actor.org] })),
+  setMandateSharing: spec(t(id, z.boolean()), (a) => ({ mandates: [a[0] as string] })),
   // (with the client's files the brokerage has or is asked for that aren't declared: they come back to the client, D260)
-  recordBrokerContract: spec(t(id, text(60), z.string().max(40)), (a) => ({ mandates: [a[0] as string] }), { ws: ["broker"] }),
+  recordBrokerContract: spec(t(id, text(60), z.string().max(40)), (a) => ({ mandates: [a[0] as string] })),
   // (a declaration signed and not yet recorded filed goes back with the file: actions.ts brokerOff, QA WL-13)
-  endMandate: spec(t(id), (a) => ({ mandates: [a[0] as string], filesWhere: [{ where: `not cancelled and decl_state not in ${FILED} and importer = (select importer from mandates where id = $1) and (broker = (select broker from mandates where id = $1) or awaiting_broker = (select broker from mandates where id = $1))`, params: [a[0]] }] }), { ws: ["trade", "broker"] }),
-  renewPaper: spec(t(docType, file.optional(), entered.optional(), paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] }), { ws: ["trade", "broker"] }),
-  addPaper: spec(t(docType, file, stated, paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] }), { ws: ["trade", "broker"] }),
-  inviteOrg: spec(t(text(200), country, email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string }), { ws: ["trade", "broker"] }),
-  inviteClient: spec(t(text(200), email), () => ({}), { ws: ["broker"] }),
+  endMandate: spec(t(id), (a) => ({ mandates: [a[0] as string], filesWhere: [{ where: `not cancelled and decl_state not in ${FILED} and importer = (select importer from mandates where id = $1) and (broker = (select broker from mandates where id = $1) or awaiting_broker = (select broker from mandates where id = $1))`, params: [a[0]] }] })),
+  renewPaper: spec(t(docType, file.optional(), entered.optional(), paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] })),
+  addPaper: spec(t(docType, file, stated, paperDetails), (_a, actor) => ({ papersOf: [actor.org], verificationsOf: [actor.org], filesWhere: [{ where: "importer = $1 and decl_state = 'not_ready'", params: [actor.org] }] })),
+  inviteOrg: spec(t(text(200), country, email, z.enum(["exporter", "forwarder"]).optional()), (a) => ({ orgEmail: a[2] as string })),
+  inviteClient: spec(t(text(200), email), () => ({})),
   // a client the brokerage holds a contract with, signed outside Sila: the companies of its ИНН decide whether it is recorded already
   recordClient: spec(t(z.object({ name: text(200), inn: z.string().regex(/^\s*\d{10}(\d{2})?\s*$/), kpp: text(12).optional(), ogrn: z.string().regex(/^\s*\d{13}(\d{2})?\s*$/), address: text(300), email: email.optional(), contract: z.object({ no: text(60), on: z.string().max(40) }).strict() }).strict()),
-    (a, actor) => ({ orgsByInn: (a[0] as { inn: string }).inn.replace(/\s/g, ""), mandatesOf: [actor.org] }), { ws: ["broker"] }),
+    (a, actor) => ({ orgsByInn: (a[0] as { inn: string }).inn.replace(/\s/g, ""), mandatesOf: [actor.org] })),
   // the brokerage by its e-mail (one already on Sila is appointed, not invited), and the importer's appointments
-  inviteBroker: spec(t(text(200), email, id.optional()), (a, actor) => ({ ...(a[2] ? { files: [a[2] as string] } : {}), mandatesOf: [actor.org], partyEmails: [{ email: a[1] as string, kind: "broker" as const }] }), { ws: ["trade"] }),
-  acceptAppointment: spec(t(id), (a, actor) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], papersOf: [actor.org], filesWhere: [{ where: "importer = $1 and awaiting_broker = $2", params: [a[0], actor.org] }] }), { ws: ["broker"] }),
-  declineAppointment: spec(t(id, text(500).optional()), (a, actor) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "importer = $1 and awaiting_broker = $2", params: [a[0], actor.org] }] }), { ws: ["broker"] }),
+  inviteBroker: spec(t(text(200), email, id.optional()), (a, actor) => ({ ...(a[2] ? { files: [a[2] as string] } : {}), mandatesOf: [actor.org], partyEmails: [{ email: a[1] as string, kind: "broker" as const }] })),
+  acceptAppointment: spec(t(id), (a, actor) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], papersOf: [actor.org], filesWhere: [{ where: "importer = $1 and awaiting_broker = $2", params: [a[0], actor.org] }] })),
+  declineAppointment: spec(t(id, text(500).optional()), (a, actor) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "importer = $1 and awaiting_broker = $2", params: [a[0], actor.org] }] })),
   // a shipment a client asked its broker to take on, answered by the broker
-  acceptShipment: spec(t(id), (a, actor) => ({ files: [a[0] as string], papersOf: [actor.org] }), { ws: ["broker"] }),
-  declineShipment: spec(t(id, text(500).optional()), onFile, { ws: ["broker"] }),
-  setContact: spec(t(email), () => ({}), { ws: ["trade", "broker"] }),
-  reissueLink: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] }), { ws: ["trade", "broker"] }),
-  setCustomsCode: spec(t(text(40), text(9).optional()), () => ({}), { ws: ["trade"] }),
+  acceptShipment: spec(t(id), (a, actor) => ({ files: [a[0] as string], papersOf: [actor.org] })),
+  declineShipment: spec(t(id, text(500).optional()), onFile),
+  setContact: spec(t(email), () => ({})),
+  reissueLink: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] })),
+  setCustomsCode: spec(t(text(40), text(9).optional()), () => ({})),
   // the importer's industrial exemption certificate from Minpromtorg, with the tariff codes or headings it lists; or none
-  setIndustry: spec(t(z.object({ ref: text(80), on: iso, codes: z.array(z.string().regex(/^\d{4,12}$/)).min(1).max(300) }).strict().nullable()), () => ({}), { ws: ["trade"] }),
+  setIndustry: spec(t(z.object({ ref: text(80), on: iso, codes: z.array(z.string().regex(/^\d{4,12}$/)).min(1).max(300) }).strict().nullable()), () => ({})),
   setOwnEmail: spec(t(email), () => ({}), { system: true }),
   // the files still being prepared that list the company papers as shipment documents, from before they were the account's
   papersToAccounts: spec(t(), () => ({ filesWhere: [{ where: `decl_state not in ${FILED} and not cancelled and data->'checklist' @> '[{"fromPapers": true}]'`, params: [] }] }), { system: true }),
@@ -453,34 +447,34 @@ export const TYPED = {
   recheckFiles: spec(t(z.array(id).max(1000).optional()), (a) => ({ filesWhere: [a[0] ? { where: "id = any($1)", params: [a[0]] } : { where: "not cancelled and decl_state <> 'released' and data->'declaration'->'release' is null", params: [] }] }), { system: true }),
   // a new version of the ТН ВЭД active: the files not yet declared take it (actions.ts retariffFiles)
   retariffFiles: spec(t(z.array(id).max(1000).optional()), (a) => ({ filesWhere: [a[0] ? { where: "id = any($1)", params: [a[0]] } : { where: `not cancelled and decl_state not in ${FILED}`, params: [] }] }), { system: true }),
-  changeEmail: spec(t(id, email), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] }), { ws: ["trade", "broker"] }),
+  changeEmail: spec(t(id, email), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties) and not cancelled", params: [a[0]] }] })),
   addMember: spec(t(z.object({ name: text(200), email, title: text(120).optional(), admin: z.boolean().optional(), licence: text(60).optional() }).strict()), () => ({})),
   addOrg: spec(t(z.union([
     z.object({ kind: z.literal("carrier"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country, city: text(120).optional(), modes: z.array(z.enum(MODES)).max(3).optional() }).strict(),
     z.object({ kind: z.literal("bank"), name: z.object({ en: text(200), ru: text(200).optional() }).strict(), email, country, city: text(120).optional() }).strict(),
     z.object({ kind: z.literal("agency"), body: text(40), email }).strict(),
-  ])), (a) => { const d = a[0] as { kind: string; email: string }; return d.kind === "carrier" || d.kind === "bank" ? { partyEmails: [{ email: d.email, kind: d.kind }] } : {}; }, { ws: ["admin"] }),
-  addPersonAt: spec(t(id, z.object({ name: text(200), email, title: text(120).optional(), post: id.optional() }).strict()), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),
+  ])), (a) => { const d = a[0] as { kind: string; email: string }; return d.kind === "carrier" || d.kind === "bank" ? { partyEmails: [{ email: d.email, kind: d.kind }] } : {}; }),
+  addPersonAt: spec(t(id, z.object({ name: text(200), email, title: text(120).optional(), post: id.optional() }).strict()), (a) => ({ orgs: [a[0] as string] })),
   setAccess: spec(t(id, z.object({ admin: z.boolean().optional(), licence: text(60).nullable().optional() }).strict()), () => ({})),
   removeMember: spec(t(id), () => ({})),
   // deleting one's own account: each seat it holds, its company's people loaded to keep an admin (routes/auth.ts)
   closeAccount: spec(t(), () => ({})),
   // Sila deleting someone's account at their request: each seat, with that seat's company and its people (routes/admin.ts)
-  deleteAccountOf: spec(t(id, text(500)), (a) => ({ colleaguesOf: [a[0] as string] }), { ws: ["admin"] }),
+  deleteAccountOf: spec(t(id, text(500)), (a) => ({ colleaguesOf: [a[0] as string] })),
   // a company's admin closing its account: its files still in progress (any stops it) and its appointments
-  closeCompany: spec(t(), (_a, actor) => ({ mandatesOf: [actor.org], filesWhere: [{ where: `($1 = any(parties) or awaiting_broker = $1) and not cancelled and decl_state not in ${FILED}`, params: [actor.org] }] }), { ws: ["trade", "broker"] }),
-  removePersonAt: spec(t(id, id), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),
-  renamePersonAt: spec(t(id, id, bi), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),
+  closeCompany: spec(t(), (_a, actor) => ({ mandatesOf: [actor.org], filesWhere: [{ where: `($1 = any(parties) or awaiting_broker = $1) and not cancelled and decl_state not in ${FILED}`, params: [actor.org] }] })),
+  removePersonAt: spec(t(id, id), (a) => ({ orgs: [a[0] as string] })),
+  renamePersonAt: spec(t(id, id, bi), (a) => ({ orgs: [a[0] as string] })),
   joined: spec(t(), () => ({})),
   // people asking to join customs from a colleague's link (customs and its people are always loaded): anyone there makes
   // and switches off their own link, a head decides each ask; the ask itself only the server sends, once the address is
   // confirmed
-  openJoinLink: spec(t(z.object({ days: z.number().int().min(1).max(30).optional(), domain: text(253).optional() }).strict()), () => ({}), { ws: ["customs"] }),
-  closeJoinLink: spec(t(id), () => ({}), { ws: ["customs"] }),
+  openJoinLink: spec(t(z.object({ days: z.number().int().min(1).max(30).optional(), domain: text(253).optional() }).strict()), () => ({})),
+  closeJoinLink: spec(t(id), () => ({})),
   askToJoin: spec(t(id, z.object({ name: z.string().trim().min(2).max(200), email, title: text(120).optional(), lang: z.enum(["en", "ru"]).optional() }).strict()), () => ({}), { system: true }),
-  decideJoin: spec(t(id, z.boolean()), () => ({}), { ws: ["customs"] }),
+  decideJoin: spec(t(id, z.boolean()), () => ({})),
   // in its workspace only, never from a link: whoever holds a link must not add where a buyer's payments go
-  addAccount: spec(t(text(64), text(200), file), (_a, actor) => ({ orgs: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] }), { ws: ["trade"] }),
+  addAccount: spec(t(text(64), text(200), file), (_a, actor) => ({ orgs: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] })),
   // of the accounts Sila verified, from a link too
   pickAccount: spec(t(id, text(64)), onFile),
 
@@ -494,9 +488,9 @@ export const TYPED = {
   markRead: spec(t(z.enum(WORKSPACES)), (a, actor) => ({ noticesFor: { org: actor.org, ws: a[0] as string } })),
 
   // ---- Sila
-  decideVerification: spec(t(id, z.boolean(), text(1000).optional(), z.enum(["maker", "trader"]).optional()), (a) => ({ verifications: [a[0] as string], verificationFiles: true }), { ws: ["admin"] }),
-  checkByHand: spec(t(id, text(80)), (a) => ({ verifications: [a[0] as string], verificationFiles: true }), { ws: ["admin"] }),
-  decideAlert: spec(t(id, id, z.boolean(), text(1000)), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] }), { ws: ["admin"] }),
+  decideVerification: spec(t(id, z.boolean(), text(1000).optional(), z.enum(["maker", "trader"]).optional()), (a) => ({ verifications: [a[0] as string], verificationFiles: true })),
+  checkByHand: spec(t(id, text(80)), (a) => ({ verifications: [a[0] as string], verificationFiles: true })),
+  decideAlert: spec(t(id, id, z.boolean(), text(1000)), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] })),
   // ---- sanctions screening: what the daily screening found on a company or its signatory
   screened: spec(t(id, z.object({
     person: id.optional(), signatory: z.boolean().optional(), name: text(300),
@@ -508,9 +502,9 @@ export const TYPED = {
     return { orgs: [a[0] as string], verificationsOf: [a[0] as string], papersOf: [a[0] as string], twinsOf: [a[0] as string], people: r.person ? [r.person] : [], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] };
   }, { system: true }),
   // (with its files not cancelled: the importer and the broker on each are told)
-  suspendOrg: spec(t(id, text(500).nullable()), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "parties @> $1::text[] and not cancelled", params: [[a[0] as string]] }] }), { ws: ["admin"] }),
+  suspendOrg: spec(t(id, text(500).nullable()), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "parties @> $1::text[] and not cancelled", params: [[a[0] as string]] }] })),
   // the company, its appointments, and every open file it is on (its own are cancelled, the others' parties told)
-  removeOrg: spec(t(id, text(500)), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "($1 = any(parties) or awaiting_broker = $1) and not cancelled", params: [a[0]] }] }), { ws: ["admin"] }),
+  removeOrg: spec(t(id, text(500)), (a) => ({ orgs: [a[0] as string], mandatesOf: [a[0] as string], filesWhere: [{ where: "($1 = any(parties) or awaiting_broker = $1) and not cancelled", params: [a[0]] }] })),
   // ---- due diligence on every party (docs/adr/0021): what the automatic checks found, and the reviewer's call on it
   diligenced: spec(t(id, z.object({
     checks: z.array(z.object({
@@ -528,21 +522,21 @@ export const TYPED = {
     letter: z.object({ read: z.boolean(), account: z.boolean().optional(), name: z.boolean().optional() }).strict().optional(),
     vat: z.object({ number: text(20), valid: z.boolean(), name: text(300).optional(), fits: z.boolean().optional() }).strict().optional(),
   }).strict()), (a) => ({ orgs: [a[0] as string], verificationsOf: [a[0] as string], papersOf: [a[0] as string], twinsOf: [a[0] as string], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] }), { system: true }),
-  reviewFinding: spec(t(id, z.enum(["pep", "registry", "ownership", "media", "domain", "papers", "egrul", "representative"]), z.boolean(), text(1000)), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),
+  reviewFinding: spec(t(id, z.enum(["pep", "registry", "ownership", "media", "domain", "papers", "egrul", "representative"]), z.boolean(), text(1000)), (a) => ({ orgs: [a[0] as string] })),
   // a foreign supplier gives what verifies it (its registry extract, its signatory, its account), on its link or in its workspace
   giveKyb: spec(t(z.object({ registryNo: text(80).optional(), authority: text(200).optional(), issued: iso.optional(), signatory: text(200).optional(), title: text(120).optional(),
     iban: text(60).optional(), bank: text(200).optional() }).strict(), file.optional(), file.optional()),
     // from a link it changes only the link's file; Sila carries the outcome to the company's other files (kybCarried)
-    (_a, actor, link) => (link ? { orgs: [actor.org], files: [link] } : { orgs: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] }), { ws: ["trade"] }),
+    (_a, actor, link) => (link ? { orgs: [actor.org], files: [link] } : { orgs: [actor.org], filesWhere: [{ where: "$1 = any(parties)", params: [actor.org] }] })),
   kybCarried: spec(t(id), (a) => ({ orgs: [a[0] as string], filesWhere: [{ where: "$1 = any(parties)", params: [a[0]] }] }), { system: true }),
   // what Sila's reader read sure off a stated document's file (reader/reader.ts measure), on the document's own file
   fileRead: spec(t(id, z.object({ ...FILE_READ, lines: z.array(z.object(FILE_READ_LINE).strict()).max(500).optional() }).strict()), (a) => ({ filesWhere: [{ where: "id = (select shipment from docs where id = $1)", params: [a[0]] }] }), { system: true }),
   // ---- eBLs between platforms (DCSA PINT): the holder sends one away; the server records the answer and what arrives
   // the eBL's own file only, with the eBL: another file id finds nothing
-  sendEblAway: spec(t(id, id, otherParty), (a) => ({ docs: [a[1] as string] }), { ws: ["trade", "broker"] }),
-  attachEbl: spec(t(id, id), (a) => ({ docs: [a[0] as string], files: [a[1] as string] }), { ws: ["trade", "broker"] }),
-  surrenderElsewhere: spec(t(id, id), (a) => ({ docs: [a[1] as string] }), { ws: ["trade", "broker"] }),
-  askSurrender: spec(t(id, id, z.enum(["delivery", "paper"])), (a) => ({ files: [a[0] as string], docs: [a[1] as string] }), { ws: ["trade", "broker"] }),
+  sendEblAway: spec(t(id, id, otherParty), (a) => ({ docs: [a[1] as string] })),
+  attachEbl: spec(t(id, id), (a) => ({ docs: [a[0] as string], files: [a[1] as string] })),
+  surrenderElsewhere: spec(t(id, id), (a) => ({ docs: [a[1] as string] })),
+  askSurrender: spec(t(id, id, z.enum(["delivery", "paper"])), (a) => ({ files: [a[0] as string], docs: [a[1] as string] })),
   surrenderAnswered: spec(t(id, z.boolean(), text(255).optional()), (a) => ({ docs: [a[0] as string] }), { system: true }),
   eblAnswered: spec(t(id, z.boolean(), text(10), z.string().regex(/^[0-9a-f]{64}$/).optional()), (a) => ({ docs: [a[0] as string] }), { system: true }),
   receiveEbl: spec(t(z.object({
@@ -572,7 +566,7 @@ export const TYPED = {
     name: text(200), email: z.union([z.literal(""), email]), cr: text(60).optional(), brokerLicence: text(60).optional(), customsCode: text(40).optional(),
     street: text(70).optional(), postCode: text(10).optional(), carrierCode: z.string().regex(/^[A-Za-z0-9]{0,4}$/).optional(), carrierProvider: z.enum(["SMDG", "NMFTA"]).optional(), terms: z.string().max(50_000).optional(),
     modes: z.array(z.enum(MODES)).max(3).optional(),
-  }).strict()), (a) => ({ orgs: [a[0] as string] }), { ws: ["admin"] }),
+  }).strict()), (a) => ({ orgs: [a[0] as string] })),
   addRule: spec(t(z.object({
     // the enums are the core's own lists, so a rule Sila's catalog holds is always one the command takes
     layer: z.enum(LAYERS), type: docType, label: bi.optional(), owner: z.enum(RULE_OWNERS), due: z.enum(MILESTONES),
@@ -583,8 +577,8 @@ export const TYPED = {
     source: bi, note: bi, optional: bi.optional(),
     // a goods rule built from the requirements: the requirements it asks for, and the body that issues its permit
     law: z.array(z.string().regex(/^[a-z0-9-]{2,60}$/)).min(1).max(20).optional(), issuer: z.string().regex(/^[a-z-]{2,30}$/).optional(),
-  }).strict()), () => running(), { ws: ["admin"] }),
-  toggleRule: spec(t(id), () => running(), { ws: ["admin"] }),
+  }).strict()), () => running()),
+  toggleRule: spec(t(id), () => running()),
   // ---- Sila's document rules as this release carries them, published by the server on start
   publishRules: spec(t(), () => running(), { system: true }),
   // Sila's daily round (main.ts): the day's reminders on open files, and the day's e-mail to the people working in Sila
@@ -600,29 +594,31 @@ export const TYPED = {
     added: z.array(text(1000)).max(200), removed: z.array(text(1000)).max(200), more: z.number().int().min(0).optional(), file: z.literal(true).optional(),
   }).strict()), () => ({ orgs: [OPERATOR] }), { system: true }),
   // Sila's fee: the importer's administrator asks for an invoice (a bank transfer); Sila's administrator records it paid from the statement
-  requestInvoice: spec(t(z.number().int().min(1).max(10_000_000)), (_a, actor) => ({ billingOf: [actor.org] }), { ws: ["trade"] }),
+  requestInvoice: spec(t(z.number().int().min(1).max(10_000_000)), (_a, actor) => ({ billingOf: [actor.org] })),
   recordTopUp: spec(t(id, z.object({ order: text(80), paidOn: iso, rub: z.number().finite().positive().max(10_000_000), payerInn: z.string().regex(/^\d{10}(\d{2})?$/).optional() }).strict()),
-    (a) => ({ invoices: [a[0] as string] }), { ws: ["admin"] }),
+    (a) => ({ invoices: [a[0] as string] })),
   // ... and records a refund of an importer's balance, keeps Sila's details for invoices, and switches the fee («Финансы»)
-  recordRefund: spec(t(id, z.object({ order: text(80), paidOn: iso, rub: z.number().finite().positive().max(10_000_000) }).strict()), (a) => ({ billingOf: [a[0] as string], orgs: [a[0] as string] }), { ws: ["admin"] }),
+  recordRefund: spec(t(id, z.object({ order: text(80), paidOn: iso, rub: z.number().finite().positive().max(10_000_000) }).strict()), (a) => ({ billingOf: [a[0] as string], orgs: [a[0] as string] })),
   saveSeller: spec(t(z.object({
     name: text(300), inn: text(12), kpp: text(9), ogrn: text(15), address: text(500), bik: text(9), bank: text(300), account: text(20), corrAccount: text(20),
     head: text(200), accountant: text(200).optional(), vat: z.enum(["osn22", "usn5", "usn7", "none"]),
-  }).strict()), () => ({}), { ws: ["admin"] }),
-  setBilling: spec(t(z.boolean()), () => ({}), { ws: ["admin"] }),
-  decideRegChange: spec(t(id, z.enum(["no_change", "rules_changed"]), z.string().trim().min(1).max(2000), z.array(id).max(200).optional()), (a) => ({ regChanges: [a[0] as string] }), { ws: ["admin"] }),
+  }).strict()), () => ({})),
+  setBilling: spec(t(z.boolean()), () => ({})),
+  decideRegChange: spec(t(id, z.enum(["no_change", "rules_changed"]), z.string().trim().min(1).max(2000), z.array(id).max(200).optional()), (a) => ({ regChanges: [a[0] as string] })),
   // a body's ban from its circular, recorded by Sila's reviewer: every open file reads it, so every one is loaded
   publishBan: spec(t(z.object({
     body: id, ref: text(80), issued: iso, url: z.string().url().max(500).optional(), change: id.optional(), product: bi, hazard: bi,
     hs: z.array(z.string().regex(/^(\d{2}|\d{4}|\d{6}|\d{8}|\d{10}|\d{12})$/)).min(1).max(100), countries: z.array(z.string().length(2)).max(250),
     action: z.enum(["ban", "test"]).optional(),
-  }).strict()), (a) => ({ ...((a[0] as { change?: string }).change ? { regChanges: [(a[0] as { change: string }).change] } : {}), filesWhere: [{ where: `not cancelled and decl_state not in ${FILED}`, params: [] }] }), { ws: ["admin"] }),
+  }).strict()), (a) => ({ ...((a[0] as { change?: string }).change ? { regChanges: [(a[0] as { change: string }).change] } : {}), filesWhere: [{ where: `not cancelled and decl_state not in ${FILED}`, params: [] }] })),
   // the body's circular lifting its measure, recorded by Sila's reviewer: every open file it can be on is loaded
   liftBan: spec(t(z.object({ body: id, lifts: z.array(text(80)).min(1).max(20), ref: text(80), issued: iso, url: z.string().url().max(500).optional(), change: id.optional() }).strict()),
-    (a) => ({ ...((a[0] as { change?: string }).change ? { regChanges: [(a[0] as { change: string }).change] } : {}), filesWhere: [{ where: `not cancelled and decl_state not in ${FILED}`, params: [] }] }), { ws: ["admin"] }),
+    (a) => ({ ...((a[0] as { change?: string }).change ? { regChanges: [(a[0] as { change: string }).change] } : {}), filesWhere: [{ where: `not cancelled and decl_state not in ${FILED}`, params: [] }] })),
 } satisfies Partial<Record<CommandName, unknown>>;
-/** (a link may send a command only when the one list says so: `LINK_COMMANDS` in the rules core, SR-19) */
-export const REGISTRY: Partial<Record<CommandName, Spec>> = Object.fromEntries(Object.entries(TYPED).map(([name, s]) => [name, { ...s, link: LINK_COMMANDS.has(name) }]));
+/** (a link may send a command only when the one list says so: `LINK_COMMANDS` in the rules core, SR-19; a person sends it
+ * only from the desks the one table names: `COMMAND_DESKS` in the rules core, RC-A) */
+export const REGISTRY: Partial<Record<CommandName, Spec>> = Object.fromEntries(Object.entries(TYPED).map(([name, s]) =>
+  [name, { ...s, link: LINK_COMMANDS.has(name), ...(COMMAND_DESKS.has(name) ? { ws: [...COMMAND_DESKS.get(name)!] } : {}) }]));
 
 /** Commands that change nothing anyone else needs to hear about at once. */
 export const QUIET: CommandName[] = ["viewPack", "viewAgencyFile", "readMessages", "markRead", "openedLink", "setDigest", "joined", "openAsked"];

@@ -26,7 +26,7 @@ beforeEach(() => { resetEnv(); clock = Date.parse(AT); setEnv({ fabricate: false
 
 describe("asking to join customs from a head's link", () => {
   it("anyone at customs makes a link, a trader can't; one open link a person, at no post", () => {
-    expect(refusal(() => COMMANDS.openJoinLink(st, { org: "gorizont", person: "p-sokolova" }, {}))).toBe("not_customs");
+    expect(refusal(() => COMMANDS.openJoinLink(st, { org: "gorizont", person: "p-sokolova" }, {}))).toBe("not_for_this_workspace");
     expect(refusal(() => COMMANDS.openJoinLink(st, head, { days: 31 }))).toBe("join_days");
     expect(refusal(() => COMMANDS.openJoinLink(st, head, { domain: "not a domain" }))).toBe("join_domain");
     const id = COMMANDS.openJoinLink(st, head, { days: 7, domain: "@Customs.gov.ru" }) as string;

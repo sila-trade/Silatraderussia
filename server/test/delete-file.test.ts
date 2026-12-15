@@ -117,7 +117,7 @@ describe("deleting a file, in the rules", () => {
 
   it("is the importer's, or the opening broker's, and only before the declaration", () => {
     expect(() => COMMANDS.deleteShipment(st, supplier, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_importer" }));
-    expect(() => COMMANDS.deleteShipment(st, { org: "fts", person: "p-petrov" }, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_importer" }));
+    expect(() => COMMANDS.deleteShipment(st, { org: "fts", person: "p-petrov" }, "SF-26-0412")).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     const s = file(st, "SF-26-0412");
     s.declaration.state = "approved";
     expect(() => COMMANDS.deleteShipment(st, imp, s.id)).toThrow(expect.objectContaining({ code: "declared" }));
@@ -165,7 +165,7 @@ describe("clearing every file, in a sandbox", () => {
   it("is Sila's staff's, only in a sandbox, with a reason", () => {
     expect(() => COMMANDS.clearFiles(st, sila, "Starting over")).toThrow(expect.objectContaining({ code: "not_sandbox" }));
     setEnv({ sandbox: true });
-    expect(() => COMMANDS.clearFiles(st, imp, "Starting over")).toThrow(expect.objectContaining({ code: "not_sandbox" }));
+    expect(() => COMMANDS.clearFiles(st, imp, "Starting over")).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     expect(() => COMMANDS.clearFiles(st, sila, "  ")).toThrow(expect.objectContaining({ code: "no_reason" }));
     expect(st.shipments.length).toBeGreaterThan(0);
   });

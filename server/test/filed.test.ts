@@ -34,7 +34,7 @@ describe("recording the filing in the customs system", () => {
 
   it("is the file's broker's to record, with a number as the customs system shows it", () => {
     COMMANDS.approveDeclaration(st, broker, OPEN);
-    expect(() => COMMANDS.recordFiled(st, imp, OPEN, no())).toThrow(/Only the file's broker/);
+    expect(() => COMMANDS.recordFiled(st, imp, OPEN, no())).toThrow(/can't take this step/);
     // (customs' form: the office's 8-digit code, a real day as DDMMYY, the 7-digit number)
     for (const n of ["  ", "DT-2026-417", "1021617/111026/3118204", "10216170/311126/3118204", "10216170/111026/311820"])
       expect(() => COMMANDS.recordFiled(st, broker, OPEN, n), n).toThrow(/registration number/);
@@ -64,7 +64,7 @@ describe("recording the filing in the customs system", () => {
     expect(() => COMMANDS.recordAfterFiling(st, broker, OPEN, "release", { ref: "REL-2026-1" })).toThrow(/once the declaration is filed/);
     COMMANDS.approveDeclaration(st, broker, OPEN);
     COMMANDS.recordFiled(st, broker, OPEN, no());
-    expect(() => COMMANDS.recordAfterFiling(st, imp, OPEN, "release", { ref: "REL-2026-1" })).toThrow(/Customs or the file's broker/);
+    expect(() => COMMANDS.recordAfterFiling(st, imp, OPEN, "release", { ref: "REL-2026-1" })).toThrow(/can't take this step/);
     expect(() => COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", { result: "differs" })).toThrow(/what differed/);
     COMMANDS.recordAfterFiling(st, broker, OPEN, "examination", { result: "differs", note: "12 cartons more than declared" });
     COMMANDS.recordAfterFiling(st, broker, OPEN, "release", { ref: "rel-2026-1" });
@@ -85,7 +85,7 @@ describe("recording the filing in the customs system", () => {
     expect(() => COMMANDS.recordFilingUndone(st, broker, OPEN, "withdrawn", { ref: "RAZR-26-17" })).toThrow(expect.objectContaining({ code: "not_now" }));
     COMMANDS.approveDeclaration(st, broker, OPEN);
     COMMANDS.recordFiled(st, broker, OPEN, no());
-    expect(() => COMMANDS.recordFilingUndone(st, imp, OPEN, "withdrawn", { ref: "RAZR-26-17" })).toThrow(expect.objectContaining({ code: "not_now" }));
+    expect(() => COMMANDS.recordFilingUndone(st, imp, OPEN, "withdrawn", { ref: "RAZR-26-17" })).toThrow(expect.objectContaining({ code: "not_for_this_workspace" }));
     expect(() => COMMANDS.recordFilingUndone(st, broker, OPEN, "withdrawn", { ref: " " })).toThrow(expect.objectContaining({ code: "bad_number" }));
     COMMANDS.recordFilingUndone(st, broker, OPEN, "withdrawn", { ref: "razr-26-17" });
     const d = file().declaration;

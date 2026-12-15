@@ -14,7 +14,7 @@ import { certsToBank, originalsExpected, originalsOwed } from "./originals";
 import { billAmendAsked, billIssuer, billShipper, originalsBackFrom, originalsReceived, originalsSentOut, eblActedBy, eblActive, straightEblHeldBy, eblFile, eblHolderOf, eblOnFile, eblParties, guaranteeBank, guaranteeOut, guaranteeStage, holdsActiveEbl, isEbl, issuedBillDoc } from "./bills";
 import { isAdmin, isLicensed } from "./roles";
 import { feeOn } from "./finance";
-import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Payment, Person, Shipment, State, Verification } from "./types";
+import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink, Mandate, Org, Payment, Person, Shipment, State, Verification, Ws } from "./types";
 import { financeable, throughBanks } from "./types";
 import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, docsOn, importerSide, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
@@ -56,6 +56,72 @@ export const LINK_COMMANDS: ReadonlySet<string> = new Set([
   "giveKyb",
 ]);
 type St = Pick<State, "orgs" | "people" | "mandates" | "docs">;
+/** The desk a company works at, by its kind: the trade's companies (an importer, a supplier, a forwarder, a carrier, a
+ * bank) all at the trade desk. One function: the server's sign-in and the rules read it. */
+export const deskOfKind = (k: Org["kind"] | undefined): Ws => (k === "broker" ? "broker" : k === "customs" ? "customs" : k === "agency" ? "agency" : k === "operator" ? "admin" : "trade");
+const AT_TRADE: readonly Ws[] = ["trade"], AT_FILE: readonly Ws[] = ["trade", "broker"], AT_IMPORTER_SIDE: readonly Ws[] = ["trade", "broker"];
+const AT_BROKER: readonly Ws[] = ["broker"], AT_CUSTOMS: readonly Ws[] = ["customs"], AT_AGENCY: readonly Ws[] = ["agency"], AT_GOV: readonly Ws[] = ["customs", "agency"], AT_SILA: readonly Ws[] = ["admin"];
+const sentFrom = (desks: readonly Ws[], ...names: string[]) => names.map((n) => [n, desks] as const);
+/**
+ * Who sends each command, by the desk its company works at (deskOfKind). The server's registry lets a person's command in
+ * only from these desks, and the rules check every command they let through against the same table (actions.ts COMMANDS):
+ * a step the rules allow from a desk this table leaves out fails the walks, not a person at the server (RC-A,
+ * docs/build/CONSOLIDATION.md; manual broker run F16). A command not here is a company's own team and settings (its
+ * members, its e-mails, its messages), sent from any desk; one only the server sends is the server's (registry `system`).
+ */
+export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string, readonly Ws[]>([
+  // The trade's companies in their own part on the file: the importer, the supplier, the forwarder, the carrier or its agent, a bank
+  ...sentFrom(AT_TRADE,
+    "sendCreditCancel", "answerCreditCancel", "recordCreditCancel", "shareWithBank", "closeBankSpace", "makeBankSet",
+    "nameBank", "askAnotherBank", "presentBankSet", "presentAsTheyAre", "answerOrder", "answerOrderChange",
+    "answerCollection", "recordBankAct", "sendAdvice", "answerAmendment", "answerWaiver", "confirmPayment", "markPaid",
+    "confirmPriceChange", "honourCollection", "recordBankRelease", "askFinancing", "answerFinancing",
+    "recordGuarantee", "returnGuarantee", "returnGuaranteeToBank", "cancelGuarantee", "sendSetOriginals",
+    "receiveOriginals", "setCollectionTerms", "instructCollection", "refuseCollection", "declineCredit",
+    "declineAmendment", "releaseGoods", "instructBankOnGoods", "nameForwarder", "arrangeClearance", "handOver",
+    "takeBack", "nameBroker", "startBl", "saveBl", "sendBlForCheck", "answerBl", "issueBl", "nameSellerBank",
+    "answerBrokerAsk", "appointBroker", "appointBrokerByEmail", "chooseBroker", "setMandateSharing", "inviteBroker",
+    "setCustomsCode", "setIndustry", "addAccount", "pickAccount", "giveKyb", "requestInvoice"),
+  // A party to the file: one of the trade's companies, or the file's broker (a document it sends, a request it made, a date it moves)
+  ...sentFrom(AT_FILE,
+    "openedLink", "createShipment", "correctDetails", "cancelShipment", "recordExemption", "notListed", "isListed",
+    "listedAgain", "setDevice", "setProformaServes", "setPurpose", "setParts", "deleteShipment", "setShared",
+    "releaseDocuments", "requestItems", "updateDates", "addInvoice", "chooseSender", "dropInvoice", "answerQuestion",
+    "passOn", "askOptional", "takeTripDoc", "submitDocument", "addDocument", "resolveReview", "nameSupplier",
+    "withdrawOrderChange", "declineRequest", "recordEarlyRelease", "openAsked", "sendOriginals", "returnOriginals",
+    "askLine", "askForOrder", "askDocument", "withdrawAsk", "shareAsk", "sendDoc", "setCarriage", "releaseByTelex",
+    "endorseEbl", "transferEbl", "surrenderEbl", "eblToPaper", "answerSurrender", "askAmendment", "endBlAmendment",
+    "returnItem", "recordStep", "endMandate", "renewPaper", "addPaper", "inviteOrg", "setContact", "reissueLink",
+    "changeEmail", "closeCompany", "sendEblAway", "attachEbl", "surrenderElsewhere", "askSurrender"),
+  // The importer, or its broker running the file for a client off Sila (view.ts importerSide, ТК ЕАЭС ст. 405)
+  ...sentFrom(AT_IMPORTER_SIDE,
+    "setDistribution", "reuseContract", "recordIndustry", "recordDutyExempt", "receiveBills", "recordRelease"),
+  // The customs representative
+  ...sentFrom(AT_BROKER,
+    "confirmCodes", "askImporter", "prepareDeclaration", "approveDeclaration", "chooseValuationMethod", "recordFiled",
+    "recordFilingUndone", "recordBrokerContract", "inviteClient", "recordClient", "acceptAppointment",
+    "declineAppointment", "acceptShipment", "declineShipment"),
+  // Customs
+  ...sentFrom(AT_CUSTOMS,
+    "viewPack", "markReviewed", "undoReview", "setPostConfig", "openJoinLink", "closeJoinLink", "decideJoin"),
+  // Customs or an agency, asking on the declaration
+  ...sentFrom(AT_GOV,
+    "askQuestion", "askDocuments"),
+  // What the customs system shows after the filing: customs, or the file's broker
+  ...sentFrom(["customs", "broker"],
+    "recordAfterFiling"),
+  // A reply in a question's conversation: the importer's side and the officer who asked
+  ...sentFrom(["trade", "broker", "customs", "agency"],
+    "replyQuestion"),
+  // An agency (switched off in the MVP)
+  ...sentFrom(AT_AGENCY,
+    "setBackstop", "viewAgencyFile", "markAgencyChecked", "planAgency", "recordOutcome"),
+  // Sila's own team
+  ...sentFrom(AT_SILA,
+    "clearFiles", "addOrg", "addPersonAt", "deleteAccountOf", "removePersonAt", "renamePersonAt", "decideVerification",
+    "checkByHand", "decideAlert", "suspendOrg", "removeOrg", "reviewFinding", "editOrg", "addRule", "toggleRule",
+    "recordTopUp", "recordRefund", "saveSeller", "setBilling", "decideRegChange", "publishBan", "liftBan"),
+]);
 /** and the banks' sets, where the party sees them (a view says which documents are in one where it doesn't) */
 type StB = St & Partial<Pick<State, "bankSets">>;
 const TRANSPORT_TYPES: DocType[] = MODE_DOCS;

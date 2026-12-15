@@ -54,7 +54,7 @@ describe("Sila deleting someone's account at their request", () => {
   });
 
   it("is Sila's alone, and takes a reason", () => {
-    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("gorizont", "p-sokolova"), "p-volkov", "Asked"))).toBe("not_sila");
+    expect(refusal(() => COMMANDS.deleteAccountOf(st, as("gorizont", "p-sokolova"), "p-volkov", "Asked"))).toBe("not_for_this_workspace");
     expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-grigorieva"), "p-volkov", " "))).toBe("no_reason");
     expect(refusal(() => COMMANDS.deleteAccountOf(st, as("sila", "p-grigorieva"), "p-orlov", "Asked"))).toBe("admin_first");
   });
@@ -76,8 +76,8 @@ describe("a company's admin closing its account", () => {
 
   it("is its admin's, and a company's: not customs, an agency or Sila", () => {
     expect(refusal(() => COMMANDS.closeCompany(st, as("gorizont", "p-volkov")))).toBe("not_admin");
-    expect(refusal(() => COMMANDS.closeCompany(st, as("fts", "p-petrov")))).toBe("not_closable");
-    expect(refusal(() => COMMANDS.closeCompany(st, as("sila", "p-grigorieva")))).toBe("not_closable");
+    expect(refusal(() => COMMANDS.closeCompany(st, as("fts", "p-petrov")))).toBe("not_for_this_workspace");
+    expect(refusal(() => COMMANDS.closeCompany(st, as("sila", "p-grigorieva")))).toBe("not_for_this_workspace");
   });
 });
 
