@@ -98,6 +98,8 @@ export const authoritiesOf = (numbers: number[]) => [...new Set(numbers.map((n) 
 
 /** The name a body goes by on a file: its short name, else its initials. */
 export const bodyShort = (id: BodyId): Bi => { const x = BODY[id]; return x.short ?? (x.abbr ? b(x.abbr) : x.name); };
+/** A body's initials in Russian: its Russian short name ("ФТС России", "ЕЭК"), else the initials it goes by everywhere ("ICC"). */
+const abbrRu = (x: Body) => (x.short?.ru && x.short.ru !== ruOf(x.name) ? x.short.ru : x.abbr);
 /**
  * A body named in full, its initials in brackets after: "Eurasian Economic Commission (EEC)"; a department after its
  * authority, so named in full too.
@@ -105,8 +107,8 @@ export const bodyShort = (id: BodyId): Bi => { const x = BODY[id]; return x.shor
 export const bodyName = (id: BodyId): Bi => {
   const x = BODY[id];
   const p = x.parent ? BODY[x.parent] : undefined;
-  if (p?.abbr && x.name.en.startsWith(`${p.abbr}, `)) return b(`${p.name.en} (${p.abbr}), ${x.name.en.slice(p.abbr.length + 2)}`, `${ruOf(p.name)} (${p.abbr}), ${ruOf(x.name).slice(p.abbr.length + 2)}`);
-  return x.abbr ? b(`${x.name.en} (${x.abbr})`, `${ruOf(x.name)} (${x.abbr})`) : x.name;
+  if (p?.abbr && x.name.en.startsWith(`${p.abbr}, `)) return b(`${p.name.en} (${p.abbr}), ${x.name.en.slice(p.abbr.length + 2)}`, `${ruOf(p.name)} (${abbrRu(p)}), ${ruOf(x.name).replace(/^[^,]+, /, "")}`);
+  return x.abbr ? b(`${x.name.en} (${x.abbr})`, `${ruOf(x.name)} (${abbrRu(x)})`) : x.name;
 };
 
 // ------------------------------------------------------------------ the instruments

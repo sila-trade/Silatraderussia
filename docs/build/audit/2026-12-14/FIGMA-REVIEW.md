@@ -33,3 +33,17 @@ run of 9 December left open and nine questions to the owner. Each is checked her
 | F-09, M-01, M-05, M-07, remarks 2.2, 3.1, 5.1 | Buttons greyed without a reason, the phone's floating button, cut-off lists, the declaration's length on the phone, a requirement card's line, moving a file into a certificate's row, the phone's dialog footer | Screen items: the screen pass on a phone, with the run packs. |
 | remark 1.1 | The conformity declaration's fields | Question 7: fixed. |
 | remark 4.1 | Price above the export price | Question 8. |
+
+## The screens (1,053 frames, read as text, 15 December)
+
+Every screen's text was pulled from the file and scanned: no placeholders, unfilled values or leftovers from another
+market. Three wording defects, all fixed at their source:
+
+| Where | Defect | Fix |
+|---|---|---|
+| Library and customs post settings: a rule's trigger with alternatives | The Russian joined them with the English "or" | `regulation/words.ts` `join`: its own Russian separator, "или". |
+| Customs post settings, "Вид товаров" (ТАМ-36), and every rule's scope | "Товары товары видов приложения I СИТЕС…", "Товары позиции, по которым…" | `process.ts` `whenOf`: the trigger names the goods in its own words and stands beside "Товары …", not under it. |
+| Library, the bodies' headings | "Федеральная таможенная служба (FCS)": the English initials in Russian | `law.ts` `bodyName`: the Russian short name in brackets ("ФТС России", "ЕЭК"). |
+
+Left as they are: English file names on the demo companies' documents (demo data), and the length of the library and
+the customs post's "Происхождение" and "Вид товаров" tabs (reference pages, opened on demand).

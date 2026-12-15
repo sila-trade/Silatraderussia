@@ -1,4 +1,4 @@
-import { type Bi, lowerFirst, lowerFirstRu, listIn, ruOf } from "../i18n";
+import { type Bi, listIn, ruOf, upperFirst } from "../i18n";
 import { homeAt, homeDay } from "../format";
 import { triggerText } from "./regulation/words";
 import { AGENT_ISSUES, cmpDate, declarationOf, declStage, dueOf, fromFiling, hasArrived, isActionable, isDeclared, isOpen, issuerOf, orderOf, preparable, UNNAMED_AGENT, withinUnion } from "./engine";
@@ -71,26 +71,28 @@ export function whenOf(r: Rule): Bi {
     w.agencies?.length ? `released by ${list(agencyNames(w.agencies).map((a) => a.en), "en")}` : "",
     w.hs?.length ? `under ${listIn(w.hs, "en", { and: false })}` : "",
     w.conformity ? "on Minpromtorg's conformity list" : "",
-    w.trigger ? lowerFirst(triggerText(w.trigger).en) : "",
   ].filter(Boolean);
   const goodsRu = [
     w.agencies?.length ? `под контролем: ${listIn(agencyNames(w.agencies).map((a) => ruOf(a)), "ru", { or: true })}` : "",
     w.hs?.length ? `по кодам ${listIn(w.hs, "ru", { and: false })}` : "",
     w.conformity ? "из перечня Минпромторга по оценке соответствия" : "",
-    w.trigger ? lowerFirstRu(ruOf(triggerText(w.trigger))) : "",
   ].filter(Boolean);
+  // the trigger names the goods in its own words ("Lines the tariff…", "товары видов СИТЕС…"): it stands beside "Goods …", not under it
+  const trig = w.trigger ? triggerText(w.trigger) : undefined;
+  const scopeEn = [goodsEn.length ? `Goods ${listIn(goodsEn, "en", { or: true })}` : "", trig ? upperFirst(trig.en) : ""].filter(Boolean);
+  const scopeRu = [goodsRu.length ? `Товары ${goodsRu.join(" или ")}` : "", trig ? upperFirst(ruOf(trig)) : ""].filter(Boolean);
   const before = w.goods?.length ? { en: w.goods.map((g) => GOODS[g].name.en).join(" / "), ru: w.goods.map((g) => ruOf(GOODS[g].name)).join(" / ") } : undefined;
   const en = [
     w.modes?.map((m) => MODE[m].en).join(" / "),
     w.origin === "developing" ? "Goods of a developing country (tariff preferences)" : w.origin === "least" ? "Goods of a least developed country (tariff preferences)" : w.origin === "other" ? "Goods of a country outside the tariff preferences" : "",
     w.incoterms?.join(" / "),
-    goodsEn.length ? `Goods ${listIn(goodsEn, "en", { or: true })}${before ? ` (before the codes are known: ${before.en})` : ""}` : before?.en,
+    scopeEn.length ? `${listIn(scopeEn, "en", { or: true })}${before ? ` (before the codes are known: ${before.en})` : ""}` : before?.en,
   ].filter(Boolean).join(" · ");
   const ru = [
     w.modes?.map((m) => ruOf(MODE[m])).join(" / "),
     w.origin === "developing" ? "Товары развивающейся страны (тарифные преференции)" : w.origin === "least" ? "Товары наименее развитой страны (тарифные преференции)" : w.origin === "other" ? "Товары страны вне тарифных преференций" : "",
     w.incoterms?.join(" / "),
-    goodsRu.length ? `Товары ${goodsRu.join(" или ")}${before ? ` (до определения кодов: ${before.ru})` : ""}` : before?.ru,
+    scopeRu.length ? `${listIn(scopeRu, "ru", { or: true })}${before ? ` (до определения кодов: ${before.ru})` : ""}` : before?.ru,
   ].filter(Boolean).join(" · ");
   return en ? { en, ru } : b("Every import", "Любой ввоз");
 }

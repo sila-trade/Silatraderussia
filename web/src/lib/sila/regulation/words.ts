@@ -7,7 +7,7 @@ import type { Trigger } from "./trigger";
 import { listIn } from "../../i18n";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
-const join = (xs: Bi[], en: string): Bi => b(xs.map((x) => x.en).join(en), xs.map((x) => x.ru ?? x.en).join(en));
+const join = (xs: Bi[], en: string, ru = en): Bi => b(xs.map((x) => x.en).join(en), xs.map((x) => x.ru ?? x.en).join(ru));
 const MODE: Record<string, Bi> = { sea: b("sea", "море"), air: b("air", "воздух"), land: b("land", "автотранспорт"), rail: b("rail", "железная дорога") };
 
 /** The agencies a list of the FCS numbers names, by their short names. */
@@ -49,5 +49,5 @@ export function triggerText(t: Trigger): Bi {
   if ("purpose" in t) return b("goods the importer says are imported for a purpose Decision No. 130, point 6, names", "товары, которые импортер ввозит для цели, названной в пункте 6 Решения Совета ЕЭК № 130");
   if ("not" in t) return fragment(msg("regulation.triggerText.3", { not: { text: triggerText(t.not) } }));
   const parts = ("all" in t ? t.all : t.any).map(triggerText);
-  return "all" in t ? join(parts, ", ") : join(parts.map((p) => fragment(msg("regulation.triggerText.4", { p: { text: p } }))), " or ");
+  return "all" in t ? join(parts, ", ") : join(parts.map((p) => fragment(msg("regulation.triggerText.4", { p: { text: p } }))), " or ", " или ");
 }
