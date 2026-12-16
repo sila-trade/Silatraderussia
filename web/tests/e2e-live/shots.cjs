@@ -37,13 +37,16 @@ function leaks(text) {
   return [...out].sort();
 }
 const SUITE = path.basename(process.argv[1] ?? "suite", ".cjs");
-let n = 0, last = "";
+let n = 0, last = "", passed = 0;
 const seen = new Map(), queue = new Map();
 if (DIR) fs.mkdirSync(DIR, { recursive: true });
 
 /** keep what `p` shows now, unless it shows what it showed when last kept (one at a time per page) */
 function keep(p, who, why) {
   if (!DIR || p.isClosed()) return;
+  // (the step is stamped now, as the window opens or the check passes, not once the picture is taken seconds later: a
+  // window kept after a check shows that check; one that opens while the suite acts belongs to the check under way)
+  const check = why === "step" ? passed : passed + 1, said = why === "step" ? last : "";
   const prev = queue.get(p) ?? Promise.resolve();
   const next = prev.then(async () => {
     if (p.isClosed()) return;
@@ -61,7 +64,7 @@ function keep(p, who, why) {
     if (!(await shot())) { await p.waitForLoadState("networkidle", { timeout: 4000 }).catch(() => {}); if (p.isClosed() || !(await shot())) return; }
     seen.set(p, h);
     const english = chosen === "en" ? [] : leaks(text);
-    fs.appendFileSync(path.join(DIR, "index.jsonl"), `${JSON.stringify({ n: k, suite: SUITE, who, step: last, why, url, file: f, ...(english.length ? { english } : {}) })}\n`);
+    fs.appendFileSync(path.join(DIR, "index.jsonl"), `${JSON.stringify({ n: k, suite: SUITE, who, check, step: said, why, url, file: f, ...(english.length ? { english } : {}) })}\n`);
     if (english.length) fs.appendFileSync(path.join(DIR, "english.txt"), `${f}\t${url}\t${english.join(" ")}\n`);
     // (the window's words beside its picture, to read a check against what the screen said)
     fs.writeFileSync(path.join(DIR, f.replace(/\.png$/, ".txt")), text);
@@ -78,7 +81,7 @@ module.exports = {
   /** a step the suite checked: every person's window as it stands */
   step(pages, msg) {
     if (!DIR) return;
-    last = msg;
+    last = msg; passed++;
     for (const { who, p } of pages) keep(p, who, "step");
   },
   /** the English words a text holds (each window's are kept beside it) */
