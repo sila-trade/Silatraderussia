@@ -71,6 +71,7 @@ export function actPlan(s: Shipment, me: Me, now: number, words: Words): Plan {
   }
   // (a condition settled in the file's details: another supplier or broker, a goods line's code)
   // (a condition on the file it waits on: whoever settles it is the one it writes to, the importer, else nothing)
+  if (w.listed) return { ...base, primary: { kind: "link", href: "#documents", label: label(msg("lead.listed.2")) } };
   if (w.cond) { const to = message(org === s.importer ? undefined : s.importer); return to && w.tone === "wait" ? { ...base, primary: to } : base; }
   // (a document its company declined: another agent asked, the bill uploaded itself, another forwarder named)
   if (w.fix === "agent" && w.row) return { ...base, primary: { kind: "sheet", key: w.row, label: label(msg("lead.planOf.627")) } };

@@ -108,6 +108,8 @@ function flows(k) {
   /** the supplier books the transport (C and D terms): it names its forwarder from the transport document's row on its
    * link, with the forwarder's e-mail; the forwarder's link comes from the supplier */
   async function supplierForwarder(p, id, f, supTok) {
+    // (a file the broker runs for a client off Sila asks the supplier in the client's name: its link is in the e-mail only)
+    if (!supTok && typeof k.mail === "function") supTok = ((await k.mail(f.supplier.email, undefined, new RegExp(id)).catch(() => null))?.links ?? []).map((u) => { try { return new URL(u).searchParams.get("t"); } catch { return null; } }).find(Boolean);
     const sp = await k.page(f.supplier.email); sp.link = supTok;
     await viaLink(sp, supTok, f.supplier.email);
     await sp.getByRole("button", { name: T("Your forwarder") }).first().click();

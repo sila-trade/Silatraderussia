@@ -26,7 +26,8 @@ import { brokerDeclinedOf, cancellationOf, clearanceParty, isCancelled, lastTurn
 import { eblReady, kybStatus } from "../kyb";
 import { awaitsVerification, bankJoined, bankKeepsGoods, byLink, canReclassify, papersMissing, remindable } from "../policy";
 import { fmtDate, homeDay, sentences } from "../../format";
-import { amendmentWaiting, shippedOn, shipped as transportIn } from "../engine";
+import { amendmentWaiting, listQuestions, shippedOn, shipped as transportIn } from "../engine";
+import { dotted } from "../tariff";
 import { datesInOrder, departureCome } from "../arrival";
 import { isAsk, agentOf, agentRoleOf, issuerOf, UNNAMED_AGENT, AGENT_ISSUES, reusedHere, suppliersOf, deliveredAgainst, askedRecently, CHECK, dueOf, isActionable, rowSender, isDeclared, isDueSoon, isOpen, isOverdue, momentPassed, namedParties, openedSinceAsked, releaseOf, remindedToday, transportDoc, underHouseBill, partiesOf } from "../engine";
 import { atCustoms } from "../policy";
@@ -251,7 +252,7 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
     return mt ? (how ? [msg("lead.planOf.608", { part2, total }), how] : msg("lead.planOf.608", { part2, total })) : said ? msg("lead.planOf.606", { day: { date: said.on } }) : undefined; },
   // (what the proforma asks before shipment, and by when where it states its validity: Sila names no figure)
   "advance.pay": (st, s, now) => { const pf = rowDoc(st, s.checklist.find((x) => x.type === "PROFORMA" && docIn(x)));
-    return msg("lead.planOf.680", { valid: { key: pf?.validUntil ? "yes" : "no" }, validUntil: { date: pf?.validUntil ?? new Date(now).toISOString() } }); },
+    return msg("lead.planOf.680", { valid: { key: pf?.validUntil ? "yes" : "no" }, validUntil: { date: pf?.validUntil ?? new Date(now).toISOString() }, client: { key: forClient(st, s) } }); },
   // (the goods taken against the bank's shipping guarantee: the original bills, once in, go one to the agent for it)
   // (only once the agent has delivered against it, as the line says: before then the guarantee is only recorded)
   "originals.receive": (st, s) => { const g = guaranteeOf(s);
@@ -419,6 +420,10 @@ const ROW_BODY: Partial<Record<DocType, (st: St, s: Shipment, org: string) => Ms
 const changesAsked = (s: Shipment) => billStage(s) === "changes" && !billRevisedForGoods(s);
 /** The file's bill as a draft's title names it: an eBL by its short name, as the trade says it; a paper bill in full. */
 const billDoc = (s: Shipment) => ({ docType: billForm(s, "BL"), ...(eblInSila(s) ? { short: true as const } : {}) });
+/** the broker stands in for an importer off Sila (view.ts importerSide): the client pays, the broker records it */
+const forClient = (st: Partial<Pick<State, "orgs" | "mandates">> | undefined, s: Shipment) =>
+  importerSide({ orgs: st?.orgs ?? {}, mandates: st?.mandates ?? [] }, s) !== s.importer ? "yes" : "no";
+
 export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | "bankSets"> & Partial<Pick<State, "orgs">>) => Record<string, Ref>> = {
   "guarantee.handIn": (s) => ({ original: { msg: anOriginal() }, agent: { org: s.agent ?? s.line ?? s.importer } }),
   "guarantee.toBank": (s) => ({ ref: { code: guaranteeOf(s)?.ref ?? "" }, bank: { org: guaranteeBank(s) ?? s.bank ?? s.importer } }),
@@ -456,7 +461,7 @@ export const ACT_VALUES: Record<string, (s: Shipment, st?: Pick<State, "docs" | 
   "broker.accept": (s) => ({ file: { code: s.id } }),
   "credit.apply": () => ({ doc: { docType: "LC" } }),
   "credit.issue": () => ({ doc: { docType: "LC" } }),
-  "advance.pay": (s) => ({ doc: { docType: "PROFORMA" }, supplier: { org: s.exporter } }),
+  "advance.pay": (s, st) => ({ doc: { docType: "PROFORMA" }, supplier: { org: s.exporter }, client: { key: forClient(st, s) } }),
   "advance.confirm": (s) => ({ payer: { org: s.importer, owns: true } }),
   "bl.draft": (s) => ({ doc: billDoc(s), shipper: { org: billShipper(s) ?? s.exporter } }),
   "bl.check": (s) => { const by = billIssuerOnFile(s); return { doc: billDoc(s), hasBy: { key: by ? "yes" : "no" }, by: { org: by ?? s.exporter } }; },
@@ -523,7 +528,10 @@ export type LeadWords = { tone: "do" | "fix" | "wait" | "done"; title: Msg; body
    * or a document its company declined, asked again: another agent, the line or forwarder named, or it uploaded itself */
   fix?: "supplier" | "broker" | "details" | "codes" | "agent" | "carrier" | "forwarder"; row?: string;
   /** a condition on the file, not one of the party's acts: no act's button goes with it */
-  cond?: true };
+  cond?: true;
+  /** the declarant to say whether the goods are the products the conformity lists name: its button opens the documents,
+   * where the question is (checklist.tsx ListQuestion) */
+  listed?: true };
 
 /**
  * A bar on the goods a check states (a ban by its body's circular, an origin the law bars, the vehicle age limit), the
@@ -987,7 +995,9 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   }
   // (filed in the customs system: the broker's part ends there, while the importer marks the goods released)
   const decl = declarationOf(s);
-  if (org === s.broker && decl.filedAt && !rel && l.tone !== "do") return { tone: "done", title: msg("lead.planOf.484"),
+  // (a broker running its client's file off Sila stands in the importer's place: it marks the release itself, and is told
+  // what the importer would be)
+  if (org === s.broker && decl.filedAt && !rel && l.tone !== "do" && importerSide({ orgs: st.orgs ?? {}, mandates: (st as Partial<Pick<State, "mandates">>).mandates ?? [] }, s) !== org) return { tone: "done", title: msg("lead.planOf.484"),
     body: msg("lead.planOf.485", { no: { code: decl.tempNo ?? "" }, at: { date: decl.filedAt }, name: { org: s.importer } }) };
   // (a party that handed its documents to another company to send for it, nothing of its own to do: that company sends
   // them, and it may take them back; seller-forwarder)
@@ -998,6 +1008,14 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   if (l.tone === "done") return honouredWords(st, s, org) ?? { tone: "done", title: l.finished ? msg("lead.planOf.451") : msg("lead.planOf.757") };
   // (its papers given, Sila's reviewer verifies it: it waits)
   if (l.tone === "do" && verifyingNow(st, l.act)) return { tone: "wait", title: msg("lead.planOf.9") };
+  // (the declaration to prepare or sign while the lists' rows the code doesn't settle are unanswered: what the goods are is
+  // the declarant's to say first, as a row that names them asks its certificate or declaration of conformity, which the
+  // declaration states; flagged, never held: engine.ts CHECK.listed, QA RG-07; broker run, sunscreen, 17 December)
+  if (l.tone === "do" && ["declaration.prepare", "declaration.approve"].includes(l.act.act.id) && (org === s.importer || org === s.broker)) {
+    const open = [...new Set(listQuestions(st, s).filter((x) => !x.said).map((x) => x.hs))];
+    if (open.length) { const codes = { list: open.map((hs) => ({ code: dotted(hs) })), join: "and" as const };
+      return { tone: "do", title: msg("lead.listed.1", { codes }), body: msg("engine.listed.open", { codes }), listed: true }; }
+  }
   if (l.tone === "do") {
     // (taken up ahead of the time it waits for: the act, once that time comes)
     const time = l.act.on.length && l.act.on.every((e) => ["loaded", "arrived", "maturing", "matured"].includes(e)) ? l.act.on[0] : undefined;

@@ -12,7 +12,7 @@ import { EBL_RULEBOOK_VERSION } from "@core/parties";
 import { entryKind } from "@core/catalog";
 import { extrasFor } from "@core/library";
 import { kindOf } from "@core/entry-rules";
-import { deviceQuestions, askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, houseBillExpected, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
+import { listQuestions, deviceQuestions, askedOnly, collectingOf, importersAsk, meant, plainError, containerDigit, docOf, houseBillExpected, fileParties, goodToAdd, handable, hasArrived, isActionable, isDeclared, isOpen, isReleased, partiesOf, shippedOn as boardedOn } from "@core/engine";
 import { fileMeets, REQUIREMENTS } from "@core/regulation";
 import { DEVICE_ROW, FX_CBR, lineOf, setRates, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { agenciesAct, clock, resetEnv, setEnv, withEnv } from "@core/env";
@@ -3090,6 +3090,12 @@ function moveOnce(): boolean {
     // as in practice, after its broker filed the declaration where the broker still has that to do
     if (p?.primary?.kind === "released" && org === importerSide(st, file()) && (file().declaration.state === "filed" || !file().broker || org === file().broker || planOf(file().broker!)?.tone !== "do")) { doing(org, "marks the goods released by customs", () => COMMANDS.recordRelease(st, actor(org), id, file().declaration.state === "filed" ? undefined : { no: dtNo(file(), "0000009") })); return true; }
     // the arrival date the transport document didn't give: the importer adds it from the carrier's notice
+    // (the declarant says whether the goods are the products the conformity lists' rows the code doesn't settle name: here,
+    // that they aren't, the file going on as before; a row that names them: conformity-rows.test)
+    if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#documents" && listQuestions(st, file()).some((x) => !x.said)) {
+      for (const x of listQuestions(st, file()).filter((q) => !q.said)) doing(org, `says the goods under ${x.hs} aren't the products of the ${x.row.reg} list's row`, () => COMMANDS.notListed(st, actor(org), id, x.hs, x.row.key));
+      return true;
+    }
     if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#dates" && org === importerSide(st, file())) { doing(org, "adds when the goods arrive", () => COMMANDS.updateDates(st, actor(org), id, undefined, field(Math.max(ETA, Date.parse(file().etd ?? iso(ETD)) + 20 * DAY)))); return true; }
     if (p?.tone === "do" && p.primary?.kind === "link" && p.primary.href === "#originals") {
       // (or has the bill released by telex at origin, in place of a courier)

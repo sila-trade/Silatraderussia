@@ -43,6 +43,8 @@ const FISH = {
 /** M2 (planted defects): laptops and split air conditioners from China by sea, documents against acceptance, the
  * importer's forwarder issuing its house eBL in Sila (FOB) */
 const TECH = {
+  // the conformity lists' rows the goods are the products of, as the declarant says (the code alone doesn't settle them)
+  listed: [/037\/2016/],
   key: "tech", goods: "Laptops and split air conditioners", importer: C.PROSTOR, payment: /^Documentary collection/, bill: /^Electronic bill of lading/, mode: /^Sea$/, incoterm: "FOB Shenzhen", currency: "RUB", post: "spb",
   supplier: supplier({ name: "Shenzhen Huaxin Digital Technology Co., Ltd.", email: "export@huaxindigital.example", country: "CN", contact: "Zhang Wei", addr: ["Building 6, Bao'an Tech Park", "Shenzhen, Guangdong 518101, China"], reg: "91440300MA5EQ2K81R",
     bank: { name: "South China Merchants Bank, Shenzhen branch", bic: "SCMBCNSZ", account: "7559 1234 5678 0012" } }),
@@ -150,6 +152,8 @@ const FRIDGES = {
 
 /** M10: sunscreen from France by air, open account, the importer's own forwarder (FCA) */
 const SUNSCREEN = {
+  // the conformity lists' rows the goods are the products of, as the declarant says (the code alone doesn't settle them)
+  listed: [/009\/2011/],
   key: "sunscreen", goods: "Sunscreen lotion", importer: SHIFA, payment: /open account/i, mode: /^Air$/, incoterm: "FCA Paris CDG", currency: "RUB", post: "airport",
   supplier: supplier({ name: "Laboratoires Soleil d'Azur SAS", email: "export@soleildazur.example", country: "FR", contact: "Claire Martin", addr: ["12 Avenue des Pins", "06600 Antibes, France"], reg: "RCS Antibes 812 204 118",
     bank: { name: "Banque Provençale de Commerce, Antibes", bic: "BPCOFRPP", account: "FR76 3000 4000 0312 3456 7890 143" } }),
@@ -200,6 +204,8 @@ const STRIPS = {
 
 /** M14: bottled mineral water from Türkiye by road through Georgia, open account, delivered at place unloaded (DPU) at the importer's warehouse */
 const WATER = {
+  // the conformity lists' rows the goods are the products of, as the declarant says (the code alone doesn't settle them)
+  listed: [/044\/2017/],
   key: "water", goods: "Bottled mineral water", importer: C.KOLOS, payment: /open account/i, mode: /^(Land|Road)/, incoterm: "DPU Saint Petersburg", currency: "RUB", post: "verkhny_lars", etdDays: -3,
   supplier: supplier({ name: "Kaçkar Kaynak Suları A.Ş.", email: "export@kackarkaynak.example", country: "TR", contact: "Selin Aydın", addr: ["Organize Sanayi Bölgesi, 2. Cadde No. 8", "53100 Rize, Türkiye"], reg: "Rize Trade Registry 30417",
     bank: { name: "Black Sea Commercial Bank, Rize branch", bic: "BSCBTRIS", account: "TR74 0003 3123 4567 8901 2345 67" } }),
@@ -211,6 +217,8 @@ const WATER = {
 
 /** M15: eau de parfum from France by air, paid in advance, delivered duty paid (DDP) */
 const PERFUME = {
+  // the conformity lists' rows the goods are the products of, as the declarant says (the code alone doesn't settle them)
+  listed: [/«Духи/],
   key: "perfume", goods: "Eau de parfum", importer: SHIFA, payment: /^Advance payment/, mode: /^Air$/, incoterm: "DDP Moscow", currency: "RUB", post: "airport", etdDays: 0,
   supplier: supplier({ name: "Parfums de Grasse SARL", email: "export@parfumsdegrasse.example", country: "FR", contact: "Sophie Laurent", addr: ["18 Route de Cannes", "06130 Grasse, France"], reg: "RCS Grasse 502 118 204",
     bank: { name: "Banque Azuréenne de Commerce, Grasse", bic: "BAZCFRPP", account: "FR15 3008 7334 0012 3456 7890 112" } }),

@@ -386,6 +386,8 @@ async function start() {
     const give = p.getByRole("button", { name: T("Give the details") });
     // (the card comes below what the file asks of the company: it is there once the whole page is)
     await give.first().waitFor({ timeout: 15000 }).catch(() => {});
+    // (a company that has its account by now gives them in its account's settings, where its file's step leads)
+    if (!(await give.count())) { await p.goto(`${B}/trade/settings/`); await give.first().waitFor({ timeout: 15000 }).catch(() => {}); }
     if (!(await give.count())) return ok(false, `${d.signatory}'s company isn't asked for its details: ${(await main(p)).split("\n").slice(0, 30).join(" / ")}`);
     await give.first().click(); await p.waitForTimeout(400);
     const dlg = p.getByRole("dialog");

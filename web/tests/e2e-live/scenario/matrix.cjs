@@ -167,6 +167,9 @@ function matrix(k) {
     });
     add(/^Temperature records/, cert("Reefer temperature records", f.certs?.temp ?? "TEMP", fw?.name ?? "Shipping line"));
     add(/^Master's report/, cert("Master's report on live animals", f.certs?.master ?? "MASTER", `Master, ${f.vessel ?? "vessel"}`));
+    // the registration certificate (РУ) of the medicine or device, in the State Register (ГРЛС): its holder's, a copy the
+    // importer, or the broker running the file for it, gives (Федеральный закон № 61-ФЗ ст. 13, 47)
+    add(/^Registration certificate \(medicine/, cert("Registration certificate (medicinal product)", f.certs?.regcert ?? `ЛП-№(${String(R.n).padStart(6, "0")})-(РГ-RU)`, "Ministry of Health of the Russian Federation", { lines: ["Russian Federation"], valid: day(1800) }));
     add(/^Import permit \(Rosselkhoznadzor\)/, cert("Import permit", f.certs?.permit ?? "Rosselkhoznadzor", "Federal Service for Veterinary and Phytosanitary Surveillance", { lines: ["Russian Federation"] }));
     add(/^Bank transfer confirmation/, { pdf: () => C.certificate(null, { title: "MT103 single customer credit transfer", number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), issuer: C.BANKS.gorizont.name, text: `Ordering customer ${imp.name}; beneficiary ${sup.name}, ${sup.bank?.account}; ${f.currency} ${R.value}.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), currency: f.currency, total: R.value, issuingBody: C.BANKS.gorizont.name }) });
@@ -285,6 +288,20 @@ function matrix(k) {
         const ok2 = p.locator("#draft").getByRole("button", { name: T(/^Approve the draft$/) });
         if (await ok2.count()) { await ok2.first().click(); await p.waitForTimeout(500); await signIfAsked(p, who); R.log(who, "approves the eBL's draft"); return true; }
       }
+      // the declarant says whether the goods are the products the conformity lists' rows name, row by row, as the cast
+      // knows its goods (f.listed: the rows they are; every other row, not), and the file asks what the rows that are ask
+      if (href === "#documents") {
+        const yesB = p.getByRole("button", { name: T("The goods are these products"), exact: true });
+        let said = 0;
+        for (let i = 0; i < 20 && await yesB.count(); i++) {
+          const btn = yesB.first(), row = btn.locator("xpath=ancestor::div[contains(@class,'justify-between')][1]");
+          const text = (await row.locator("summary").innerText().catch(() => "")).trim();
+          const yes = (R.f.listed ?? []).some((re) => re.test(text));
+          await (yes ? btn : row.getByRole("button", { name: T("The goods aren't these products"), exact: true })).click(); await p.waitForTimeout(700);
+          R.log(who, `says the goods ${yes ? "are" : "aren't"} the products of ${text.replace(/\s+/g, " ")}`); said++;
+        }
+        if (said) return true;
+      }
       if (href !== "#questions") { R.gap(`${who.name}: "${label}" leads to ${href} on the page, where the matrix doesn't know what to do`); return false; }
     }
     // a question customs asked: the importer answers it on the file, in words
@@ -318,6 +335,15 @@ function matrix(k) {
       if (await got.count()) {
         await got.first().click(); await p.waitForTimeout(800); await signIfAsked(p, who);
         R.log(who, "records the originals received by courier");
+        return true;
+      }
+      // customs released the goods in its own system: the importer's side marks it, with customs' reference
+      const relBtn = dlg.getByRole("button", { name: T(/^Mark as released$/) });
+      if (await relBtn.count()) {
+        R.view(who, `release dialog: ${dt.split("\n").filter(Boolean).join(" / ").slice(0, 500)}`);
+        if (await dlg.locator("#rel-ref").count()) await dlg.locator("#rel-ref").fill(`REL-${R.declNo ?? R.id}`);
+        await relBtn.first().click(); await p.waitForTimeout(1200); await signIfAsked(p, who);
+        R.log(who, "marks the goods released by customs, under customs' reference");
         return true;
       }
       R.gap(`${who.name}: "${step.title}" opens a dialog the matrix doesn't know: ${dt.split("\n").slice(0, 6).join(" / ")}`);
@@ -443,6 +469,12 @@ function matrix(k) {
     if (!who.token) return false;
     p.link = who.token;
     await go(p, `/request/?t=${who.token}`, 2000);
+    // a company with an account opens the file there: it signs in from its link (a supplier who registered for the eBL)
+    const signIn = p.getByRole("link", { name: T("Sign in") });
+    if (T(/Open it in your Sila account/).test(await main(p).catch(() => "")) && await signIn.count()) {
+      await signIn.first().click(); await k.keycloak(p, who.email, PW).catch(() => {});
+      await p.waitForURL(/\/trade\/shipment\//, { timeout: 20000 }).catch(() => {}); await p.waitForTimeout(1500);
+    }
     // a company with an account works there: the next-step card leads
     if (/\/trade\/shipment\//.test(p.url())) return await workspace(R, { ...who, url: () => `/trade/shipment/?id=${R.id}` });
     const text = await main(p).catch(() => "");
@@ -693,7 +725,17 @@ function matrix(k) {
       R.arrived = true; R.skip.clear(); R.log(who, "updates the arrival: the goods are in Russia today");
       return true;
     }
-    return false;
+    // nobody on a link moves it (the agent's link closed, or none): the importer's side does, from its file's dates
+    const who = R.watch, p = who.page;
+    await go(p, who.url ? who.url(R) : `/trade/shipment/?id=${R.id}`, 1800);
+    const ch = p.getByRole("button", { name: T(/^Change dates$/) });
+    if (!(await ch.count())) return false;
+    await ch.first().click(); await p.waitForTimeout(300);
+    const dates = p.getByRole("dialog");
+    await dates.locator("input[data-day]").nth(1).fill(day(0).slice(0, 10));
+    await dates.getByRole("button", { name: T(/^Save the new dates$/) }).click(); await p.waitForTimeout(1200);
+    R.arrived = true; R.skip.clear(); R.log(who, "changes the arrival date: the goods are in Russia today");
+    return true;
   }
 
   /** approved: the broker files it in the customs system and records the registration number (ТК ЕАЭС ст. 111) */
@@ -822,6 +864,11 @@ function matrix(k) {
     const st0 = await k.state(R.watch.page);
     J.push(`Checklist at opening: ${F.fileOf(st0, R.id)?.checklist.map((i) => `${i.label.en} (${st0.orgs[i.owner]?.short?.en ?? i.owner})`).join(", ")}`, "");
     R.cooLabel = F.fileOf(st0, R.id)?.checklist.find((i) => i.type === "COO")?.label.en;
+    // a file opened for a client off Sila: the request went from the client's name, which the broker's state doesn't hold
+    // a link of; the supplier has it from the e-mail Sila sent it (as the forwarder its own, below)
+    const linkOf = async (email) => { const m = typeof k.mail === "function" ? await k.mail(email, undefined, new RegExp(R.id)).catch(() => null) : null; return (m?.links ?? []).map((u) => { try { return new URL(u).searchParams.get("t"); } catch { return null; } }).find(Boolean); };
+    if (!o.supTok) o.supTok = await linkOf(f.supplier.email);
+    if (f.forwarder && !o.fwdTok && BY === "alone") o.fwdTok = await linkOf(f.forwarder.email);
     R.parties.supplier = R.linkParty("supplier", f.supplier.name, f.supplier.contact, f.supplier.email, { token: o.supTok, reg: f.supplier.reg, addr: f.supplier.addr, bankName: f.supplier.bank?.name, iban: f.supplier.bank?.account?.replace(/\s/g, "") });
     R.parties.supplier.page = await k.page(f.supplier.email);
     if (f.forwarder) { R.parties.forwarder = R.linkParty("forwarder", f.forwarder.name, f.forwarder.contact, f.forwarder.email, { token: o.fwdTok, reg: f.forwarder.reg, addr: f.forwarder.addr }); R.parties.forwarder.page = await k.page(f.forwarder.email); }
@@ -845,7 +892,8 @@ function matrix(k) {
       // e-mail Sila sent it for this file, where the run can read the sent mail (the test platform)
       // (the line the seller named likewise: its e-mail may go nowhere, a reserved address, but the platform keeps its link)
       const onFile = F.fileOf(st, R.id);
-      for (const [key, id] of [["forwarder", onFile?.forwarder], ["line", onFile?.line]]) {
+      // (on a file run for a client off Sila the agent's request went from the client's name: its link is in its e-mail)
+      for (const [key, id] of [["forwarder", onFile?.forwarder], ["line", onFile?.line], ...(BY === "alone" ? [["agent", onFile?.agent]] : [])]) {
         const org = id ? st.orgs[id] : undefined;
         if (!org || typeof k.mail !== "function") continue;
         let who = R.parties[key] ?? Object.values(R.parties).find((x) => x.email === org.email);
