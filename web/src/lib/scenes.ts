@@ -24,7 +24,7 @@ export type Scene = {
 };
 
 export type ShowPage =
-  | "trade/shipment" | "trade/shipments" | "trade/home" | "trade/bank-set" | "broker/home" | "broker/declaration" | "broker/package" | "customs/home"
+  | "trade/shipment" | "trade/shipments" | "trade/home" | "trade/new" | "trade/bank-set" | "broker/home" | "broker/declaration" | "broker/package" | "customs/home"
   | "customs/arrivals" | "customs/pack" | "customs/brief" | "agency/home" | "agency/file" | "request" | "request/bank-set" | "verify";
 
 const IMPORTER = { ws: "trade", org: "gorizont", person: "p-sokolova" } as const;
@@ -37,6 +37,8 @@ const RSN = { ws: "agency", org: "rsn", person: "p-belova" } as const;
 export const SCENES = {
   hero: { title: { en: "A shipment file in Sila: the documents the shipment needs, who owes each one and by when", ru: "Досье поставки в Sila: документы, необходимые для поставки, кто и к какому сроку должен представить каждый" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "documents", as: IMPORTER, height: 680, phoneHeight: 600 },
   file: { title: { en: "A shipment file", ru: "Досье поставки" }, page: "trade/shipment", params: { id: "SF-26-0421" }, as: IMPORTER, height: 600 },
+  open: { title: { en: "Opening a shipment file", ru: "Открытие досье поставки" }, page: "trade/new", as: IMPORTER, height: 680 },
+  duty: { title: { en: "The goods and their duty, by the commodity code", ru: "Товары и пошлины по коду ТН ВЭД" }, page: "trade/shipment", params: { id: "SF-26-0421" }, hash: "customs", as: IMPORTER, height: 640 },
   documents: { title: { en: "The file's documents", ru: "Документы досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "documents", as: IMPORTER, height: 620 },
   checks: { title: { en: "Checks on a file", ru: "Проверки досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "checks", as: IMPORTER, height: 620 },
   shipments: { title: { en: "An importer's shipments", ru: "Поставки импортера" }, page: "trade/shipments", as: IMPORTER, height: 520 },

@@ -7,8 +7,8 @@ import { Card, CtaBand, PageHero, Section, SitePage, useTx } from "./shell";
 import type { SceneId } from "@/lib/scenes";
 
 export type Capability = { icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; title: string; line: string };
-/** one value the party gets, shown on its own screen in Sila */
-export type Value = { title: string; line: string; scene: SceneId };
+/** one value the party gets, shown on its own screen in Sila, or on an example where no one screen shows it whole */
+export type Value = { title: string; line: string; scene?: SceneId; visual?: React.ReactNode };
 
 /**
  * One kind of user's page: what Sila is for them in a line, their main screen, how their work changes (today, and with
@@ -16,8 +16,10 @@ export type Value = { title: string; line: string; scene: SceneId };
  * party inside their windows"), what else Sila does for them, and the way to start. Every Solutions page has this one
  * shape.
  */
-export function SolutionPage({ title, sub, scene, values = [], items, action, end, compare }: {
-  title: string; sub: string; scene: SceneId; values?: Value[]; items: Capability[];
+export function SolutionPage({ title, sub, scene, visual, values = [], items, action, end, compare }: {
+  title: string; sub: string; scene?: SceneId; values?: Value[]; items: Capability[];
+  /** an example in place of the main screen, where no one screen shows the point whole */
+  visual?: React.ReactNode;
   /** the page's button: where it goes and what it says */
   action: { href: string; label: string };
   /** the closing band's title and line */
@@ -31,7 +33,7 @@ export function SolutionPage({ title, sub, scene, values = [], items, action, en
     <SitePage>
       <PageHero title={title} sub={sub}
         actions={<Link href={action.href} className={btnLg.primary}>{action.label}<ArrowRight className="size-4" /></Link>}
-        visual={<ScreenMini scene={scene} />} />
+        visual={visual ?? (scene && <ScreenMini scene={scene} />)} />
       {compare && (
         <Section tone="white" title={tx("How it changes", "Что меняется")}>
           <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
@@ -60,12 +62,13 @@ export function SolutionPage({ title, sub, scene, values = [], items, action, en
         {values.length > 0 && (
           <div className="mb-14 space-y-14 sm:mb-20 sm:space-y-20">
             {values.map((v, i) => (
-              <div key={v.scene} className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_1.35fr] md:gap-14">
+              <div key={v.title} className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_1.35fr] md:gap-14">
                 <div className={cx(i % 2 === 1 && "md:order-2")}>
                   <h3 className="hx-3 text-fg">{v.title}</h3>
                   <p className="mt-3 text-body text-muted">{v.line}</p>
                 </div>
-                <ScreenMini scene={v.scene} className={cx(i % 2 === 1 && "md:order-1")} />
+                {v.visual ? <div className={cx(i % 2 === 1 && "md:order-1")}>{v.visual}</div>
+                  : v.scene && <ScreenMini scene={v.scene} className={cx(i % 2 === 1 && "md:order-1")} />}
               </div>
             ))}
           </div>

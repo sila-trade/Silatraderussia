@@ -1,12 +1,14 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, BarChart3, CalendarCheck, Coins, FileText, MessageCircle, Radar, Route, Users } from "lucide-react";
+import { AlertTriangle, ArrowRight, BadgePercent, CalendarCheck, Coins, Factory, MessageCircle, Network, Radar, Route, TrendingDown } from "lucide-react";
 import { Card, CtaBand, PageHero, Section, SitePage, useTx } from "@/components/site/shell";
 import { btnLg } from "@/components/ui";
 
 /**
- * Analytics: what the data of every shipment gives the state, customs and the controlling bodies, and business, shown on
- * an example (the business plan's own, its figures illustrative) and kept short (the owner, 17 December).
+ * Analytics: what the data of every shipment gives the state, customs and the controlling bodies, and business. Sila
+ * shows where the risks are; it proposes nothing (the owner, 17 December). The example is the business plan's own value
+ * flag (deck/build_plan_ru.py flag_example: payments on the declared value and at import prices, its figures
+ * illustrative), and business gets signals of its own.
  */
 export default function Analytics() {
   const tx = useTx();
@@ -17,35 +19,35 @@ export default function Analytics() {
       { icon: CalendarCheck, title: tx("Forecasts", "Прогнозы"), line: tx("Payments on goods in transit and the load on border crossings.", "Платежи по товарам в пути и загрузка пунктов пропуска.") },
     ] },
     { title: tx("For customs and the controlling bodies", "Для таможни и контролирующих органов"), cards: [
-      { icon: Radar, title: tx("Risk signals", "Сигналы риска"), line: tx("New patterns of violations, proposed for customs to apply.", "Новые схемы нарушений, которые таможня может применить.") },
+      { icon: Radar, title: tx("Risk zones", "Зоны риска"), line: tx("Goods, countries, suppliers and routes where prices and documents depart from the norm.", "Товары, страны, поставщики и маршруты, где цены и документы отклоняются от нормы.") },
+      { icon: Network, title: tx("Links between parties", "Связи участников"), line: tx("Importers, suppliers and carriers across the whole history of deals: one-day firms and repeated schemes.", "Импортеры, поставщики и перевозчики по всей истории сделок: фирмы-однодневки и повторяющиеся схемы.") },
       { icon: MessageCircle, title: tx("Answers with sources", "Ответы со ссылкой на источник"), line: tx("Questions about a shipment, a requirement or the law.", "Вопросы о поставке, требовании или законе.") },
-      { icon: BarChart3, title: tx("Reports by post", "Отчеты по постам"), line: tx("For each post and the head of each customs office.", "По каждому посту и для руководителя таможни.") },
     ] },
     { title: tx("For business", "Для бизнеса"), cards: [
-      { icon: Coins, title: tx("Prices before you buy", "Цены до покупки"), line: tx("What the same goods cost from each country.", "Сколько стоят те же товары в разных странах.") },
-      { icon: Users, title: tx("Supplier records", "История поставщика"), line: tx("Shipments and problems, before you order.", "Поставки и проблемы до размещения заказа.") },
-      { icon: FileText, title: tx("Requirements up front", "Требования заранее"), line: tx("Duty, permits and documents for a product.", "Пошлины, разрешения и документы для товара.") },
+      { icon: BadgePercent, title: tx("Price above the market", "Цена выше рынка"), line: tx("The supplier asks more than the same goods cost from the same country.", "Поставщик просит больше, чем стоят такие же товары из той же страны.") },
+      { icon: AlertTriangle, title: tx("Risk of extra payments", "Риск доначислений"), line: tx("The invoice price is below import prices for the same goods, so customs may ask you to support it.", "Цена в инвойсе ниже цен импорта таких же товаров, и таможня может запросить ее подтверждение.") },
+      { icon: Factory, title: tx("Supplier's record", "Надежность поставщика"), line: tx("Refused consignments, document discrepancies and sanctions lists across the supplier's shipments.", "Отказы во ввозе, расхождения в документах и санкционные списки по истории поставщика.") },
     ] },
   ];
-  const shares = [["81%", tx("China", "Китай"), "bg-sea-600", "w-[81%]"], ["7%", tx("Türkiye", "Турция"), "bg-sea-600/60", "w-[7%]"], ["5%", tx("India", "Индия"), "bg-sea-600/35", "w-[5%]"], ["7%", tx("Other", "Прочие"), "bg-sea-600/15", "w-[7%]"]] as const;
+  const bar = (label: string, value: string, width: string, tone: string) => (
+    <div className="mt-3">
+      <div className="flex items-baseline justify-between gap-3 text-small"><span className="text-muted">{label}</span><span className="shrink-0 font-semibold text-fg">{value}</span></div>
+      <div className="mt-1.5 h-2 rounded-full bg-ice-100"><div className={`h-2 rounded-full ${width} ${tone}`} /></div>
+    </div>
+  );
   const example = (
     <div>
-      <div className="mb-2 text-caption text-faint">{tx("Example: one product's imports while the goods are on the way", "Пример: импорт одной товарной позиции, пока товар в пути")}</div>
+      <div className="mb-2 text-caption text-faint">{tx("Example: a risk signal on a shipment file", "Пример: сигнал риска по досье поставки")}</div>
       <div className="rounded-2xl border border-line bg-white p-5 shadow-card sm:p-6">
         <div className="font-mono text-caption text-faint">{tx("HS 9405", "ТН ВЭД 9405")}</div>
-        <div className="mt-1 text-[16px] font-semibold text-fg">{tx("Lamps and lighting fittings", "Светильники и осветительное оборудование")}</div>
-        <div className="text-small text-muted">{tx("On the way: 1,180 shipments worth 46.2 million dollars", "В пути: 1 180 поставок на 46,2 млн долларов")}</div>
-        <div className="mt-4 text-caption text-muted">{tx("Country of origin", "Страна происхождения")}</div>
-        <div className="mt-1.5 flex h-2.5 gap-1 overflow-hidden rounded-full">
-          {shares.map(([v, , c, w]) => <span key={v + c} className={`${c} ${w} shrink`} />)}
+        <div className="mt-1 text-[16px] font-semibold text-fg">{tx("LED lamps", "Светодиодные светильники")}</div>
+        <div className="text-small text-muted">{tx("China → port of Saint Petersburg · arrives in 9 days", "Китай → порт Санкт-Петербург · прибытие через 9 дней")}</div>
+        <div className="mt-4 flex items-start justify-between gap-3 rounded-xl bg-bad-soft px-3.5 py-2.5 text-small font-semibold text-bad">
+          <span className="inline-flex items-start gap-2"><TrendingDown className="mt-0.5 size-4 shrink-0" />{tx("Price 55% below import prices for the same goods", "Цена на 55% ниже цен импорта таких же товаров")}</span>
+          <span className="shrink-0">{tx("at risk 3.1 m ₽", "под риском 3,1 млн ₽")}</span>
         </div>
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-caption text-muted">
-          {shares.map(([v, name, c]) => <span key={name} className="inline-flex items-center gap-1.5"><span className={`size-2 rounded-full ${c}`} />{name} {v}</span>)}
-        </div>
-        <div className="mt-4 space-y-2">
-          <div className="flex items-center justify-between rounded-lg bg-[#fbecee] px-3 py-2 text-small"><span className="text-fg">{tx("Average contract price, three months", "Средняя цена контракта за три месяца")}</span><span className="font-semibold text-[#b83a48]">−14%</span></div>
-          <div className="flex items-center justify-between rounded-lg bg-ice-50 px-3 py-2 text-small"><span className="text-fg">{tx("Paid in roubles and yuan", "Расчеты в рублях и юанях")}</span><span className="font-semibold text-fg">93%</span></div>
-        </div>
+        {bar(tx("Duty and VAT on the declared value", "Пошлина и НДС по заявленной стоимости"), tx("2.5 m ₽", "2,5 млн ₽"), "w-[45%]", "bg-faint")}
+        {bar(tx("Duty and VAT at import prices", "Пошлина и НДС по ценам импорта"), tx("5.6 m ₽", "5,6 млн ₽"), "w-full", "bg-bad")}
       </div>
     </div>
   );
@@ -53,8 +55,8 @@ export default function Analytics() {
     <SitePage>
       <PageHero
         title={tx("Analytics on all imports", "Аналитика по всему импорту")}
-        sub={tx("Shipment data reaches Sila before the goods arrive, complete and verified. Artificial intelligence finds patterns and deviations, and each body sees only what its powers allow.",
-          "Данные каждой поставки поступают в Sila до прибытия товаров, полные и проверенные. Искусственный интеллект находит закономерности и отклонения, а каждый орган видит только то, что позволяют его полномочия.")}
+        sub={tx("Shipment data reaches Sila before the goods arrive, complete and verified. Artificial intelligence finds patterns and deviations and shows where the risks are.",
+          "Данные каждой поставки поступают в Sila до прибытия товаров, полные и проверенные. Искусственный интеллект находит закономерности и отклонения и показывает зоны риска.")}
         actions={<Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "Связаться с нами")}<ArrowRight className="size-4" /></Link>}
         visual={example} />
       {groups.map((g, i) => (

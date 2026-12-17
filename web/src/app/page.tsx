@@ -59,8 +59,8 @@ export default function Home() {
         "Таможня видит досье и сигналы риска, пока товар в пути, а контролирующие органы заранее назначают досмотр и отбор проб.") },
     { scene: "brief", href: "/analytics/",
       title: tx("Analytics and artificial intelligence", "Аналитика и искусственный интеллект"),
-      line: tx("Prices, countries, routes and deviations for each deal and across all imports. Artificial intelligence finds signs of violations and proposes risk signals.",
-        "Цены, страны, маршруты и отклонения по каждой сделке и по всему импорту. Искусственный интеллект находит признаки нарушений и предлагает сигналы риска.") },
+      line: tx("Prices, countries, routes and deviations for each deal and across all imports. Artificial intelligence finds signs of violations and shows where the risks are.",
+        "Цены, страны, маршруты и отклонения по каждой сделке и по всему импорту. Искусственный интеллект находит признаки нарушений и показывает зоны риска.") },
   ];
   const who = SITE_NAV.find((m) => m.key === "solutions")?.items ?? [];
 
@@ -99,7 +99,7 @@ export default function Home() {
       <div className="border-t border-line bg-white">
         <div className="mx-auto max-w-[1180px] space-y-14 px-5 py-14 sm:space-y-24 sm:px-8 sm:py-24">
           {parts.map((p, i) => (
-            <section key={p.scene} className="reveal grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_1.35fr] md:gap-14">
+            <section key={p.scene} className="grid grid-cols-1 items-center gap-6 md:grid-cols-[1fr_1.35fr] md:gap-14">
               <div className={cx(i % 2 === 1 && "md:order-2")}>
                 <h2 className="hx-2 text-fg">{p.title}</h2>
                 <p className="mt-3 text-body text-muted">{p.line}</p>

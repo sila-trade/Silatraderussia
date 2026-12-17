@@ -3,22 +3,28 @@ import { FileCheck2, Link2, TrainFront } from "lucide-react";
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
 
-/** Suppliers, carriers and forwarders of any country, on their own screens. Documents go straight into the buyer's file. */
+/**
+ * Suppliers, carriers and forwarders of any country, on their own screens: a different way of working, not a list of
+ * features (the owner, 17 December). Documents go straight into the buyer's file and are checked as they are sent, so
+ * nothing is corrected at the border.
+ */
 export default function Suppliers() {
   const tx = useTx();
   return (
     <SolutionPage scene="request"
-      title={tx("Documents straight into the buyer's file", "Документы прямо в досье покупателя")}
-      sub={tx("Suppliers, carriers and forwarders of any country upload invoices, transport documents and certificates through a link, with no account. Each document is checked as it is sent.",
-        "Поставщики, перевозчики и экспедиторы любой страны загружают инвойсы, транспортные документы и сертификаты по ссылке, без учетной записи. Каждый документ проверяется при отправке.")}
+      title={tx("Shipments without back-and-forth or corrections at the border", "Отгрузка без переписки и исправлений на границе")}
+      sub={tx("Suppliers, carriers and forwarders of any country upload their documents straight into the buyer's file, through a link and with no account. An error shows when the document is sent, not at customs, so the goods are not held, the documents under a credit match its terms and the buyer sees the status without calling.",
+        "Поставщики, перевозчики и экспедиторы любой страны загружают документы прямо в досье покупателя, по ссылке и без учетной записи. Ошибка видна при отправке, а не на таможне, поэтому груз не задерживается, документы по аккредитиву соответствуют его условиям, а покупатель видит статус без звонков.")}
       action={{ href: "/contact/#logistics", label: tx("Talk to us", "Связаться с нами") }}
       compare={[
-        [tx("The same document is emailed to several recipients.", "Один и тот же документ рассылается разным адресатам."),
-          tx("The document goes into the file and reaches everyone who needs it.", "Документ загружается в досье и доступен всем, кому он нужен.")],
-        [tx("An error is found at customs.", "Ошибку находят на таможне."),
+        [tx("Documents are emailed to every party to the deal.", "Документы рассылаются по почте каждому участнику сделки."),
+          tx("The document goes into the file, and everyone who needs it sees it.", "Документ загружается в досье, и его видят все, кому он нужен.")],
+        [tx("An error is found at customs, and the goods are held.", "Ошибку находят на таможне, и груз стоит."),
           tx("A discrepancy shows as soon as the document is sent.", "Расхождение видно сразу при отправке.")],
-        [tx("The client asks for status by phone.", "Статус груза уточняют по телефону."),
-          tx("The client and the broker see the status in the file.", "Клиент и представитель видят статус в досье.")],
+        [tx("The bank returns the documents under a credit with discrepancies.", "Банк возвращает документы по аккредитиву с расхождениями."),
+          tx("The documents are checked against the credit's terms before they are presented.", "Документы сверены с условиями аккредитива до представления.")],
+        [tx("The buyer asks for status by phone.", "Покупатель уточняет статус по телефону."),
+          tx("The buyer and its broker see the status in the file.", "Покупатель и его представитель видят статус в досье.")],
       ]}
       values={[
         { scene: "home-exporter", title: tx("All shipments to your buyers in one place", "Все поставки покупателям на одном экране"),

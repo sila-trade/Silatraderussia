@@ -1,5 +1,5 @@
 "use client";
-import { Database, Eye, MonitorCheck } from "lucide-react";
+import { Database, MonitorCheck, Radar } from "lucide-react";
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
 
@@ -34,8 +34,8 @@ export default function Government() {
       items={[
         { icon: MonitorCheck, title: tx("Works in the browser", "Работа в браузере"),
           line: tx("No installation and no changes to the customs systems.", "Без установки и без доработки систем таможни.") },
-        { icon: Eye, title: tx("Only the post's own files", "Только досье своего поста"),
-          line: tx("A post sees the files sent to it, and every opening is logged.", "Пост видит направленные ему досье, а каждое открытие фиксируется.") },
+        { icon: Radar, title: tx("Risk zones across all imports", "Зоны риска по всему импорту"),
+          line: tx("Prices, routes and documents that depart from the norm, by goods, country and supplier.", "Отклонения цен, маршрутов и документов по товарам, странам и поставщикам.") },
         { icon: Database, title: tx("Data on the WCO model", "Данные по модели ВТамО"),
           line: tx("Each file downloads on the World Customs Organization's Data Model.", "Каждое досье выгружается по Модели данных Всемирной таможенной организации.") },
       ]}

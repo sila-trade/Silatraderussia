@@ -37,6 +37,8 @@ export function FilmCurtain({ reel = SEA_REEL, focus, label, children }: {
   const [playingSrc, setPlayingSrc] = useState<string | null>(null);
   const playing = src !== null && playingSrc === src;
   const film = useRef<HTMLDivElement>(null);
+  /** the film's frame: hidden once the sheet covers it, so the paused video isn't composited under the whole page */
+  const stage = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   /** the shade that darkens the film as the sheet covers it: its opacity alone changes, so the film is never repainted */
   const shade = useRef<HTMLDivElement>(null);
@@ -138,15 +140,20 @@ export function FilmCurtain({ reel = SEA_REEL, focus, label, children }: {
   // the film eases larger and darker as the sheet covers it, and pauses once it is covered. Only the compositor's
   // properties change while scrolling (a transform, an opacity, the sheet's own corners): a filter on the film repainted
   // the video every frame, and a custom property on the sheet restyled the whole page under it, and the scroll stuttered
-  // (the owner, 17 December)
+  // (the owner, 17 December). Once covered, nothing is written per frame and the film's frame is hidden, so the rest of
+  // the page scrolls with no film layer under it (the owner, 17 December: "after the film the frame rate drops again")
   useEffect(() => {
-    let frame = 0, wasCovered: boolean | null = null, wasRadius = -1;
+    let frame = 0, wasCovered: boolean | null = null, wasRadius = -1, wasP = -1;
     const desk = matchMedia("(min-width: 640px)");
     const paint = () => {
       frame = 0;
       const p = Math.min(1, Math.max(0, window.scrollY / window.innerHeight));
-      if (film.current && !calm.current) film.current.style.transform = `scale(${1 + 0.06 * p})`;
-      if (shade.current && !calm.current) shade.current.style.opacity = String(0.3 * p);
+      if (p !== wasP) {
+        if (stage.current && (p >= 1) !== (wasP >= 1)) stage.current.style.visibility = p >= 1 ? "hidden" : "";
+        wasP = p;
+        if (film.current && !calm.current) film.current.style.transform = `scale(${1 + 0.06 * p})`;
+        if (shade.current && !calm.current) shade.current.style.opacity = String(0.3 * p);
+      }
       // the sheet's top corners square off as it arrives, so none of the film shows under the header
       const radius = Math.round((desk.matches ? 40 : 28) * Math.min(1, (1 - p) * 4));
       if (sheet.current && radius !== wasRadius) {
@@ -174,7 +181,7 @@ export function FilmCurtain({ reel = SEA_REEL, focus, label, children }: {
     <div className="relative">
       {/* the film alone while it fills the screen: the header waits for the sheet */}
       {!covered && <style>{".site-header{opacity:0;visibility:hidden;transform:translateY(-12px);pointer-events:none}"}</style>}
-      <div className="sticky top-0 h-[100svh] overflow-hidden bg-[#0d2a4d]" onClick={() => slide()}>
+      <div ref={stage} className="sticky top-0 h-[100svh] overflow-hidden bg-[#0d2a4d]" onClick={() => slide()}>
         <div ref={film} aria-hidden className="absolute inset-0 origin-[50%_60%] will-change-transform">
           <picture>
             <source media={PORTRAIT} srcSet={reel.phone.poster} />
@@ -188,7 +195,7 @@ export function FilmCurtain({ reel = SEA_REEL, focus, label, children }: {
                 tried.current.add(src);
                 if (!tried.current.has(other)) setSrc(other); else refused();
               }}
-              onPlaying={() => setPlayingSrc(src)}
+              onPlaying={(e) => { setPlayingSrc(src); if (window.scrollY >= window.innerHeight) e.currentTarget.pause(); }}
               onTimeUpdate={(e) => { if (!playing && e.currentTarget.currentTime > 0) setPlayingSrc(src); }}
               className="film-video absolute inset-0 h-full w-full object-cover"
               style={{ objectPosition: pos }} />

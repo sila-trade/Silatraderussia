@@ -15,6 +15,7 @@ const PAGES: Record<ShowPage, ComponentType> = {
   "trade/shipment": dynamic(() => import("../trade/shipment/page"), { ssr: false }),
   "trade/shipments": dynamic(() => import("../trade/shipments/page"), { ssr: false }),
   "trade/home": dynamic(() => import("../trade/page"), { ssr: false }),
+  "trade/new": dynamic(() => import("../trade/new/page"), { ssr: false }),
   "trade/bank-set": dynamic(() => import("../trade/bank-set/page"), { ssr: false }),
   "broker/home": dynamic(() => import("../broker/page"), { ssr: false }),
   "broker/declaration": dynamic(() => import("../broker/declaration/page"), { ssr: false }),

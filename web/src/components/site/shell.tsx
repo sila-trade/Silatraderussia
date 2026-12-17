@@ -86,7 +86,7 @@ export function SiteHeader({ overlay = false }: { overlay?: boolean }) {
     ? <Link href={homeFor(s)} className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}><span className="sm:hidden">{tx("Workspace", "Войти")}</span><span className="max-sm:hidden">{tx("Open your workspace", "Рабочее пространство")}</span><ArrowRight className="size-4" /></Link>
     : <Link href="/contact/" className={cx(btn.primary, "whitespace-nowrap max-sm:px-3")}>{tx("Talk to us", "Связаться с нами")}</Link>;
   return (
-    <header ref={ref} className={cx("site-header fixed inset-x-0 top-0 z-50 transition-[color,background-color,border-color,opacity,transform] duration-700 ease-out", solid ? "border-b border-line bg-white/90 backdrop-blur-xl" : "bg-transparent")}>
+    <header ref={ref} className={cx("site-header fixed inset-x-0 top-0 z-50 transition-[color,background-color,border-color,opacity,transform] duration-700 ease-out", solid ? "border-b border-line bg-white" : "bg-transparent")}>
       <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-6 px-5 sm:px-8">
         <Link href="/" aria-label={tx("Sila home", "Главная страница Sila")} className="shrink-0"><Logo lang={lang} size="sm" /></Link>
         <nav aria-label={tx("Main", "Основное меню")} className="hidden items-center gap-0.5 lg:flex">

@@ -1,43 +1,38 @@
 "use client";
-import { Anchor, Banknote, Globe, ListChecks, Package, Scale, Search, Send, ShieldCheck, TrainFront } from "lucide-react";
+import { Anchor, Banknote, CircleCheck, FileText, Globe, ListChecks, ScrollText, Scale, Search, Send, ShieldCheck, SlidersHorizontal, TrainFront } from "lucide-react";
 import { Card, CtaBand, PageHero, Section, SitePage, useTx } from "@/components/site/shell";
 import { ScreenMini } from "@/components/site/product-shot";
 
 /**
- * Platform: how Sila works, drawn as the shipment file's journey: five stages, and at each one who does what (the owner,
- * 17 December: "the workflow, short, clear and visual"). Then what is checked, and what Sila covers. High level only.
+ * Platform: how Sila works, as the shipment file runs, in the order the trade runs it (the product's own steps,
+ * lib/sila/process.ts): the order is set up, the supplier accepts it, permits and payment, the supplier's documents,
+ * loading, the declaration before arrival, arrival and release; at each step who acts and what Sila does (the owner, 17
+ * December: "chronological, starting from the order's set-up"). Then what is checked, and what Sila covers.
  */
 export default function HowItWorks() {
   const tx = useTx();
-  const stages = [
-    { icon: Package, name: tx("Order", "Заказ"), outcome: tx("Requirements known before you buy", "Требования известны до покупки"),
-      acts: [
-        [tx("Importer", "Импортер"), tx("Opens the file and names the goods", "Открывает досье и указывает товары")],
-        [tx("Sila", "Sila"), tx("Sets out documents, permits and payments by commodity code", "Определяет документы, разрешения и платежи по коду ТН ВЭД")],
-        [tx("Supplier", "Поставщик"), tx("Accepts the order through a link", "Принимает заказ по ссылке")],
-      ] },
-    { icon: Send, name: tx("Shipment", "Отгрузка"), outcome: tx("Documents from whoever issued them", "Документы от тех, кто их выдал"),
-      acts: [
-        [tx("Supplier", "Поставщик"), tx("Invoice, packing list, certificates", "Инвойс, упаковочный лист, сертификаты")],
-        [tx("Carrier", "Перевозчик"), tx("Bill of lading, SMGS, CMR or air waybill", "Коносамент, СМГС, CMR или авианакладная")],
-        [tx("Bank", "Банк"), tx("Letter of credit or payment documents", "Аккредитив или документы по расчетам")],
-      ] },
-    { icon: TrainFront, name: tx("On the way", "В пути"), outcome: tx("Errors fixed in advance", "Ошибки исправляются заранее"),
-      acts: [
-        [tx("Sila", "Sila"), tx("Checks each document and flags discrepancies", "Сверяет документы и сообщает о расхождениях")],
-        [tx("Customs", "Таможня"), tx("Sees the file and its risk signals", "Видит досье и сигналы риска")],
-        [tx("Controlling body", "Контролирующий орган"), tx("Schedules inspection or sampling", "Назначает досмотр или отбор проб")],
-      ] },
-    { icon: Anchor, name: tx("Arrival", "Прибытие"), outcome: tx("The declaration is ready", "Декларация готова"),
-      acts: [
-        [tx("Customs broker", "Таможенный представитель"), tx("Files the declaration from verified data", "Подает декларацию по проверенным данным")],
-        [tx("Shipping agent", "Морской агент"), tx("Issues the delivery order", "Выдает деливери-ордер")],
-      ] },
-    { icon: ShieldCheck, name: tx("Release", "Выпуск"), outcome: tx("The goods are released", "Товары выпущены"),
-      acts: [
-        [tx("Customs", "Таможня"), tx("Releases the goods", "Выпускает товары")],
-        [tx("Importer", "Импортер"), tx("Sees the release in the file and collects the goods", "Видит выпуск в досье и забирает груз")],
-      ] },
+  const steps = [
+    { icon: SlidersHorizontal, name: tx("The order", "Заказ"), who: [tx("Importer", "Импортер"), "Sila"],
+      line: tx("The importer opens the file: the supplier, the goods and their commodity codes, the terms of the deal, the transport and the customs broker. Sila at once shows the documents, permits and payments the shipment will need.",
+        "Импортер открывает досье: поставщик, товары и коды ТН ВЭД, условия сделки, транспорт и таможенный представитель. Sila сразу показывает, какие документы, разрешения и платежи понадобятся.") },
+    { icon: CircleCheck, name: tx("Order acceptance", "Подтверждение заказа"), who: [tx("Supplier", "Поставщик"), tx("Customs broker", "Таможенный представитель")],
+      line: tx("The supplier receives the request through a link, accepts the order and issues its proforma invoice. The customs broker accepts the shipment.",
+        "Поставщик получает запрос по ссылке, принимает заказ и выставляет проформа-инвойс. Таможенный представитель принимает поставку.") },
+    { icon: Banknote, name: tx("Permits and payment", "Разрешения и оплата"), who: [tx("Importer", "Импортер"), tx("Bank", "Банк")],
+      line: tx("The importer obtains the import permit where the goods need one. The bank issues the letter of credit, or the importer pays in advance.",
+        "Импортер получает разрешение на ввоз, если товар его требует. Банк открывает аккредитив, или импортер платит аванс.") },
+    { icon: FileText, name: tx("The supplier's documents", "Документы поставщика"), who: [tx("Supplier", "Поставщик"), "Sila"],
+      line: tx("Before the goods ship, the supplier uploads the invoice, the packing list and the certificates. Sila checks each against the order and the other documents, and the sender corrects a discrepancy straight away.",
+        "До отгрузки поставщик загружает инвойс, упаковочный лист и сертификаты. Sila сверяет каждый документ с заказом и с другими документами, а расхождение сразу исправляет отправитель.") },
+    { icon: Send, name: tx("Loading", "Погрузка"), who: [tx("Carrier", "Перевозчик"), tx("Bank", "Банк")],
+      line: tx("The carrier uploads the bill of lading, the SMGS or CMR consignment note or the air waybill. Under a letter of credit or a collection, the documents go to the bank.",
+        "Перевозчик загружает коносамент, накладную СМГС или CMR либо авианакладную. По аккредитиву и инкассо комплект документов поступает в банк.") },
+    { icon: ScrollText, name: tx("On the way", "В пути"), who: [tx("Customs broker", "Таможенный представитель"), tx("Customs", "Таможня"), tx("Controlling bodies", "Контролирующие органы")],
+      line: tx("The customs broker files the declaration from verified data before the goods arrive. Customs and the controlling bodies see the file in advance and plan their control.",
+        "Таможенный представитель подает декларацию по проверенным данным до прибытия товаров. Таможня и контролирующие органы видят досье заранее и планируют контроль.") },
+    { icon: Anchor, name: tx("Arrival and release", "Прибытие и выпуск"), who: [tx("Customs", "Таможня"), tx("Carrier", "Перевозчик"), tx("Importer", "Импортер")],
+      line: tx("The controlling bodies carry out their control at the point of entry, customs releases the goods and the carrier hands them over. The whole history of the shipment stays in the file.",
+        "Контролирующие органы проводят контроль в пункте пропуска, таможня выпускает товары, перевозчик выдает груз. Вся история поставки остается в досье.") },
   ];
   const checks = [
     { icon: ListChecks, title: tx("Documents against each other", "Сверка документов"),
@@ -52,34 +47,30 @@ export default function HowItWorks() {
       line: tx("Sea, rail, road and air, including customs transit.", "Море, железная дорога, автомобиль и авиа, в том числе транзит.") },
     { icon: Globe, title: tx("Any country", "Любая страна"),
       line: tx("Suppliers, carriers and banks join through a link.", "Поставщики, перевозчики и банки работают по ссылке.") },
-    { icon: Banknote, title: tx("Any payment terms", "Любые условия расчетов"),
+    { icon: ShieldCheck, title: tx("Any payment terms", "Любые условия расчетов"),
       line: tx("Advance, deferred payment, collection and letter of credit.", "Предоплата, отсрочка, инкассо и аккредитив.") },
   ];
   return (
     <SitePage>
       <PageHero
         title={tx("How Sila works", "Как работает Sila")}
-        sub={tx("One shipment file for every party to the deal, from the order to release.", "Одно досье поставки для всех участников сделки, от заказа до выпуска товаров.")}
-        visual={<ScreenMini scene="file" />} />
-      <Section tone="white" title={tx("The file's journey", "Путь досье")}>
-        <ol className="relative grid grid-cols-1 lg:grid-cols-5 lg:gap-5">
-          <span aria-hidden className="absolute inset-x-[6%] top-6 hidden h-0.5 bg-[linear-gradient(90deg,#9fbbe6,var(--color-sea-600))] lg:block" />
-          <span aria-hidden className="absolute bottom-6 start-5 top-3 w-0.5 bg-[linear-gradient(180deg,#9fbbe6,var(--color-sea-600))] lg:hidden" />
-          {stages.map((st) => (
-            <li key={st.name} className="relative pb-9 ps-16 lg:pb-0 lg:ps-0">
-              <span className="absolute start-0 top-0 grid size-10 place-items-center rounded-full border-2 border-sea-600 bg-white text-sea-600 lg:static lg:mb-4 lg:size-12">
-                <st.icon className="size-[18px] lg:size-5" strokeWidth={1.75} />
+        sub={tx("One shipment file carries the deal from the order to release. Each party does its part in it, in order.", "Одно досье поставки ведет сделку от заказа до выпуска товаров. Каждый участник делает в нем свою часть, по порядку.")}
+        visual={<ScreenMini scene="open" />} />
+      <Section tone="white" title={tx("From the order to release", "От заказа до выпуска")}>
+        <ol className="relative mx-auto max-w-[920px]">
+          <span aria-hidden className="absolute bottom-8 start-5 top-5 w-0.5 bg-[linear-gradient(180deg,#9fbbe6,var(--color-sea-600))] sm:start-6" />
+          {steps.map((st) => (
+            <li key={st.name} className="relative grid grid-cols-1 gap-2 pb-8 ps-16 last:pb-0 sm:grid-cols-[230px_1fr] sm:gap-8 sm:ps-20">
+              <span className="absolute start-0 top-0 grid size-10 place-items-center rounded-full border-2 border-sea-600 bg-white text-sea-600 sm:size-12">
+                <st.icon className="size-[18px] sm:size-5" strokeWidth={1.75} />
               </span>
-              <div className="text-caption font-semibold text-sea-600">{st.name}</div>
-              <h3 className="mt-1 text-[15px] font-semibold leading-snug text-fg">{st.outcome}</h3>
-              <ul className="mt-3 space-y-2.5 rounded-xl border border-line bg-ice-50/60 p-3.5">
-                {st.acts.map(([who, what]) => (
-                  <li key={who + what}>
-                    <div className="text-caption font-semibold text-fg">{who}</div>
-                    <div className="text-caption text-muted">{what}</div>
-                  </li>
-                ))}
-              </ul>
+              <div className="sm:pt-2.5">
+                <h3 className="text-[15px] font-semibold leading-snug text-fg sm:text-[16px]">{st.name}</h3>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {st.who.map((w) => <span key={w} className="rounded-full border border-line bg-ice-50 px-2.5 py-0.5 text-caption text-fg/80">{w}</span>)}
+                </div>
+              </div>
+              <p className="text-small text-muted sm:pt-2.5">{st.line}</p>
             </li>
           ))}
         </ol>
