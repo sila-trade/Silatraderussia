@@ -40,3 +40,11 @@ and demands, the delivery order, conformity documents).
   (the live runs' parties, `web/tests/e2e-live/parties.cjs`): office desks by sea on open account, Wi-Fi routers by air
   paid in advance, towels by road under D/P, black pepper by sea under D/A, LED lamps by rail under a letter of credit. Each
   supplier, forwarder and bank works from its link. Everything in them is made up.
+- `user-6-10.cjs`: shipments 6 to 10 of the demo's importer ООО «Горизонт Трейд» (`demo-3.cjs`: its bank АО АКБ
+  «Северный капитал», its broker ООО «ВЭД Партнер»), with no planted defect, each run through to release: bed linen by
+  road from Turkey under D/P, entering at Верхний Ларс and declared at the Львовский post under customs transit; LED
+  lighting by sea to Saint Petersburg and rail under transit to Moscow, on one multimodal bill of lading and a letter of
+  credit; Turkish refrigerators released in Belarus and bought from Minsk as goods of the Union (the nearest file to a
+  transit through Russia to another member state, which Sila doesn't open); cosmetics by air on open account (ТР ТС
+  009/2011 picked at the goods step); rapid flu tests by air paid in advance (the medical device pick). Everything in it
+  is made up.
