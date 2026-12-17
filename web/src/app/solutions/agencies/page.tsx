@@ -58,6 +58,14 @@ export default function Agencies() {
         [tx("Inspection is planned when the goods are already at the border.", "Досмотр планируется, когда товар уже на границе."),
           tx("Inspection and sampling are planned in advance, on the ground the law gives.", "Досмотр и отбор проб планируются заранее, по основанию из закона.")],
       ]}
+      values={[
+        { scene: "agency-tests", title: tx("Which certificates and tests each product needs", "Какие сертификаты и испытания нужны для товара"),
+          line: tx("For each group of goods: the certificates on the file and those missing, what the inspector checks on every consignment, and what the laboratory tests, with the act for each.",
+            "По каждой группе товаров: какие сертификаты уже в досье и каких не хватает, что инспектор проверяет при каждом ввозе и какие показатели исследует лаборатория, со ссылкой на норму.") },
+        { scene: "agency-food", title: tx("Measures and the supplier's record", "Меры и история поставщика"),
+          line: tx("Enhanced laboratory control applies to the goods of a supplier refused entry before, and the importer sees it before the goods arrive.",
+            "Усиленный лабораторный контроль применяется к товарам поставщика, которому ранее отказано во ввозе, и импортер видит это до прибытия товаров.") },
+      ]}
       items={[
         { icon: FileText, title: tx("Files when the goods ship", "Досье при отгрузке"),
           line: tx("At the latest five days before arrival.", "Не позднее чем за пять дней до прибытия.") },

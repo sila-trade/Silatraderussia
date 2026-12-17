@@ -50,6 +50,7 @@ function Inner() {
     let n = 0;
     const t = setInterval(() => {
       const el = document.querySelector(`[data-show="${scene.focus}"]`);
+      if (el && scene.expand) el.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')?.click();
       el?.scrollIntoView({ block: "start" });
       if (el || ++n > 20) clearInterval(t);
     }, 150);

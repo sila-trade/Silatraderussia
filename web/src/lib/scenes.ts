@@ -19,6 +19,8 @@ export type Scene = {
   height?: number;
   phoneHeight?: number;
   focus?: string;
+  /** the focused part's first list that opens on demand is shown open (what the still is for is inside it) */
+  expand?: true;
   /** the example scenario as this view needs it (lib/scene-prep.ts) */
   prep?: "release" | "collection";
 };
@@ -48,14 +50,14 @@ export const SCENES = {
   request: { title: { en: "A supplier's request link", ru: "Ссылка на запрос поставщика" }, page: "request", params: { t: "t-0412" }, height: 620 },
   desk: { title: { en: "A broker's client files", ru: "Досье клиентов таможенного представителя" }, page: "broker/home", as: BROKER, height: 600 },
   declaration: { title: { en: "A declaration sheet", ru: "Проект декларации" }, page: "broker/declaration", params: { id: "SF-26-0398" }, as: BROKER, height: 640 },
-  package: { title: { en: "A filing package", ru: "Пакет для подачи" }, page: "broker/package", params: { id: "SF-26-0398" }, as: BROKER, height: 600 },
+  package: { title: { en: "A filing package: the checks across its documents", ru: "Пакет для подачи: сверка документов" }, page: "broker/package", params: { id: "SF-26-0398" }, as: BROKER, height: 600, focus: "pkg-checks" },
   customs: { title: { en: "Customs before arrival", ru: "Таможня до прибытия" }, page: "customs/home", as: CUSTOMS, height: 600 },
   arrivals: { title: { en: "Arrivals at a customs post", ru: "Прибытия на таможенный пост" }, page: "customs/arrivals", as: CUSTOMS, height: 560 },
-  pack: { title: { en: "A file at customs", ru: "Досье на таможне" }, page: "customs/pack", params: { id: "SF-26-0416" }, as: CUSTOMS, height: 620 },
+  pack: { title: { en: "A file at customs: its signals", ru: "Досье на таможне: сигналы" }, page: "customs/pack", params: { id: "SF-26-0416" }, as: CUSTOMS, height: 620, focus: "pack-signals" },
   brief: { title: { en: "A post's integrity brief", ru: "Аналитическая справка поста" }, page: "customs/brief", as: HEAD, height: 600 },
   agency: { title: { en: "An agency before arrival", ru: "Контролирующий орган до прибытия" }, page: "agency/home", as: RSN, height: 600 },
   "agency-file": { title: { en: "A regulated shipment at an agency", ru: "Подконтрольная поставка в контролирующем органе" }, page: "agency/file", params: { id: "SF-26-0398" }, as: RSN, height: 620 },
-  "agency-tests": { title: { en: "Certificates and tests for a shipment's goods", ru: "Сертификаты и испытания для товаров поставки" }, page: "agency/file", params: { id: "SF-26-0389" }, hash: "goods", as: RSN, height: 620, focus: "agency-tests" },
+  "agency-tests": { title: { en: "Certificates and tests for a shipment's goods", ru: "Сертификаты и испытания для товаров поставки" }, page: "agency/file", params: { id: "SF-26-0398" }, hash: "goods", as: RSN, height: 620, focus: "agency-tests", expand: true },
   "agency-food": { title: { en: "Certificates and tests for food", ru: "Сертификаты и испытания для продовольствия" }, page: "agency/file", params: { id: "SF-26-0398" }, hash: "goods", as: RSN, height: 620, focus: "agency-tests" },
   credit: { title: { en: "A bank's link to a letter of credit file", ru: "Ссылка банка на досье с аккредитивом" }, page: "request", params: { t: "t-0415-bank" }, height: 640 },
   release: { title: { en: "Documents waiting for the importer", ru: "Документы, ожидающие импортера" }, page: "trade/shipment", params: { id: "SF-26-0412" }, as: IMPORTER, height: 560, prep: "release" },

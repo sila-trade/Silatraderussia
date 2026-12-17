@@ -98,7 +98,7 @@ function Inner() {
             {facts.map(([k, v], i) => <div key={i}><dt className="text-[11.5px] text-muted">{k}</dt><dd className="mt-0.5">{v}</dd></div>)}
           </dl>
 
-          <h3 className="mt-5 text-[14px] font-semibold">{say(BROKER_PACKAGE_UI.crossChecks)}</h3>
+          <h3 data-show="pkg-checks" className="mt-5 scroll-mt-6 text-[14px] font-semibold">{say(BROKER_PACKAGE_UI.crossChecks)}</h3>
           <ul className="mt-1.5 divide-y divide-line border-y border-line text-[12px]">
             {page.checks.map((c) => {
               const x = STATE[c.data.state];

@@ -2,6 +2,7 @@
 import { Database, MonitorCheck, Radar } from "lucide-react";
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
+import { UndervaluationExample } from "@/components/site/examples";
 
 /** Customs: the shipment file before the goods arrive, on customs' own screens. */
 export default function Government() {
@@ -21,6 +22,9 @@ export default function Government() {
           tx("Automatic release gets verified data.", "Автоматический выпуск получает проверенные данные.")],
       ]}
       values={[
+        { visual: <UndervaluationExample />, title: tx("Underpaid duties before release", "Недобор платежей до выпуска"),
+          line: tx("The invoice price is compared with import prices for the same goods. The deviation shows with the payments at risk, while the goods are on the way.",
+            "Цена в инвойсе сравнивается с ценами импорта таких же товаров. Отклонение видно вместе с суммой платежей под риском, пока товар в пути.") },
         { scene: "pack", title: tx("Each file with its signals and the amount at risk", "Каждое досье с сигналами и суммой под риском"),
           line: tx("The post sees the documents and what the checks found: a reused invoice, a value below the exporter's own export declaration, an unsupported preference. The possible underpayment is shown beside them.",
             "Пост видит документы и результаты проверок: повторно использованный инвойс, стоимость ниже экспортной декларации, неподтвержденную преференцию. Рядом показан возможный недобор платежей.") },
