@@ -33,6 +33,9 @@ export function FilmCurtain({ reel = SEA_REEL, focus, label, children }: {
   const [covered, setCovered] = useState(false);
   const [cue, setCue] = useState(false);
   const [refusedVideo, setRefusedVideo] = useState(false);
+  /** the file whose video has shown its first moving frame: the still over it fades */
+  const [playingSrc, setPlayingSrc] = useState<string | null>(null);
+  const playing = src !== null && playingSrc === src;
   const film = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
   const vid = useRef<HTMLVideoElement>(null);
@@ -176,9 +179,16 @@ export function FilmCurtain({ reel = SEA_REEL, focus, label, children }: {
                 tried.current.add(src);
                 if (!tried.current.has(other)) setSrc(other); else refused();
               }}
-              onPlaying={(e) => { e.currentTarget.dataset.playing = "1"; }}
+              onPlaying={() => setPlayingSrc(src)}
+              onTimeUpdate={(e) => { if (e.currentTarget.currentTime > 0) setPlayingSrc(src); }}
               className="film-video absolute inset-0 h-full w-full object-cover"
               style={{ objectPosition: pos }} />
+          )}
+          {src && (
+            <picture>
+              <source media={PORTRAIT} srcSet={reel.phone.poster} />
+              <img src={reel.desk.poster} alt="" className={cx("pointer-events-none absolute inset-0 h-full w-full object-cover transition-opacity duration-500", playing ? "opacity-0" : "opacity-100")} style={{ objectPosition: pos }} />
+            </picture>
           )}
         </div>
         <button type="button" onClick={(e) => { e.stopPropagation(); slide(); }} aria-label={label}

@@ -319,15 +319,9 @@ html[lang="ar"] main p {
 }
 
 /* Background films never show the browser's own controls: no play button when autoplay is refused (iOS Low Power Mode,
-   data saver), only the still until the film plays. The video stays transparent, with no poster of its own, until its first
-   frame plays: the still beneath shows meanwhile, and no browser can flash its play button over it (the owner, 1 December) */
-.film-video {
-  opacity: 0;
-  transition: opacity 0.35s ease;
-}
-.film-video[data-playing] {
-  opacity: 1;
-}
+   data saver). Until its first frame plays, the film's still lies over the video (film-intro.tsx, hero-video.tsx), so no
+   browser can flash its play button (the owner, 1 December); the video itself is never hidden, because Safari will not
+   autoplay a video it takes for hidden, and a transparent one stayed a still on an iPhone (the owner, 17 December) */
 .film-video::-webkit-media-controls,
 .film-video::-webkit-media-controls-start-playback-button,
 .film-video::-webkit-media-controls-overlay-play-button,
