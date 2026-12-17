@@ -11,7 +11,7 @@ import { learnMoreWords } from "@/lib/sila/site-words";
 
 /**
  * The public home page: the sea film, then the ecosystem in a line (the business plan's narrative, the owner,
- * 17 December), a consignment followed from the order to its release, each part of the ecosystem with the real screen
+ * 17 December), a shipment file followed from the order to its release, each part of the ecosystem with the real screen
  * that shows it, and who works in Sila. The home page names no country: Russia appears on the pages where it is
  * product fact.
  */
@@ -19,62 +19,62 @@ export default function Home() {
   const tx = useTx();
   const L = useSiteL();
 
-  /** one consignment, from the order to its release */
+  /** one shipment file, from the order to its release */
   const stops = [
     { icon: Package, when: tx("Order", "Заказ"),
       title: tx("Requirements known before you buy", "Требования известны до покупки"),
-      line: tx("The commodity code shows the bans, permits and payments for each product.", "По коду ТН ВЭД видны запреты, разрешения и платежи для каждого товара.") },
+      line: tx("The commodity code shows the bans, permits and payments.", "По коду ТН ВЭД видны запреты, разрешения и платежи.") },
     { icon: Send, when: tx("Shipment", "Отгрузка"),
-      title: tx("Each document from whoever issued it", "Каждый документ от того, кто его выдал"),
-      line: tx("The supplier, the carrier and the bank upload their documents to the consignment, and each is checked as it arrives.", "Поставщик, перевозчик и банк загружают свои документы в партию, и каждый проверяется при поступлении.") },
+      title: tx("Documents from whoever issued them", "Документы от тех, кто их выдал"),
+      line: tx("The supplier, the carrier and the bank upload their documents straight into the file, and each is checked as it arrives.", "Поставщик, перевозчик и банк загружают документы прямо в досье, и каждый проверяется при поступлении.") },
     { icon: TrainFront, when: tx("On the way", "В пути"),
-      title: tx("Weeks in transit become working time", "Недели в пути становятся рабочим временем"),
-      line: tx("Discrepancies are fixed before arrival, and customs and the controlling bodies see the consignment in advance.", "Расхождения исправляются до прибытия, а таможня и контролирующие органы заранее видят партию.") },
+      title: tx("Errors fixed in advance", "Ошибки исправляются заранее"),
+      line: tx("Discrepancies are cleared before arrival, and customs and the controlling bodies see the file early.", "Расхождения устраняются до прибытия, а таможня и контролирующие органы видят досье заранее.") },
     { icon: ShieldCheck, when: tx("Release", "Выпуск"),
       title: tx("The declaration is ready on arrival", "Декларация готова к прибытию"),
-      line: tx("The customs broker files it from verified data, and customs decides on release in its own system.", "Таможенный представитель подает ее по проверенным данным, а решение о выпуске принимает таможня в своей системе.") },
+      line: tx("The customs broker files it from verified data.", "Таможенный представитель подает ее по проверенным данным.") },
   ];
 
   /** each part of the ecosystem: a line, the screen that shows it, and its page */
   const parts: { scene: SceneId; href: string; title: string; line: string }[] = [
     { scene: "shipments", href: "/platform/how-it-works/",
       title: tx("Every party to the deal in one ecosystem", "Все участники сделки в одной экосистеме"),
-      line: tx("The importer, the supplier, the carrier, the bank and the customs broker work on one consignment. Each sends its documents once, and everyone who needs them for the deal uses them.",
-        "Импортер, поставщик, перевозчик, банк и таможенный представитель работают с одной партией. Каждый отправляет свои документы один раз, и ими пользуются все, кому они нужны по сделке.") },
+      line: tx("The importer, the supplier, the carrier, the bank and the customs broker work in one shipment file and see what is left for each of them to do.",
+        "Импортер, поставщик, перевозчик, банк и таможенный представитель работают в одном досье поставки и видят, что осталось сделать каждому.") },
     { scene: "rail", href: "/solutions/suppliers/",
       title: tx("Any route and mode of transport", "Любой маршрут и вид транспорта"),
-      line: tx("By sea, rail, road and air, from any country, including customs transit to an inland customs post. Each mode has its own documents in the consignment.",
-        "Морем, по железной дороге, автомобилем и самолетом, из любой страны, в том числе в таможенном транзите до внутренней таможни. Для каждого вида транспорта в партии свои документы.") },
+      line: tx("By sea, rail, road and air, from any country, including customs transit. Each mode has its own documents in the file.",
+        "Морем, по железной дороге, автомобилем и самолетом, из любой страны, в том числе в таможенном транзите. Для каждого вида транспорта в досье свои документы.") },
     { scene: "documents", href: "/platform/how-it-works/",
       title: tx("Checked before the goods arrive", "Проверка до прибытия товаров"),
-      line: tx("Documents are compared with each other, with the requirements for the goods and with import prices for the same goods. The sender sees a discrepancy at once and sends a corrected document.",
-        "Документы сверяются между собой, с требованиями к товару и с ценами импорта таких же товаров. Расхождение сразу видит отправитель и присылает исправленный документ.") },
+      line: tx("Documents are compared with each other, with the requirements for the goods and with import prices for the same goods. The sender sees a discrepancy at once and corrects it.",
+        "Документы сверяются между собой, с требованиями к товару и с ценами импорта таких же товаров. Расхождение сразу видит отправитель и исправляет его.") },
     { scene: "desk", href: "/solutions/brokers/",
       title: tx("Declarations from verified data", "Декларирование по проверенным данным"),
-      line: tx("The customs broker prepares the declaration from documents that have already been checked, with no retyping from scans. All of its clients' consignments are on one desk.",
-        "Таможенный представитель готовит декларацию по уже проверенным документам, без ручного переноса данных со сканов. Партии всех его клиентов собраны на одном рабочем столе.") },
+      line: tx("The customs broker prepares the declaration from documents already checked, with no retyping from scans.",
+        "Таможенный представитель готовит декларацию по уже проверенным документам, без ручного переноса данных со сканов.") },
     { scene: "customs", href: "/solutions/government/",
       title: tx("Customs and the controlling bodies before arrival", "Таможня и контролирующие органы до прибытия"),
-      line: tx("With the importer's consent, customs sees the consignment and its risk signals while the goods are on the way, and the controlling bodies schedule inspection and sampling in advance. Each decides in its own system.",
-        "С согласия импортера таможня видит партию и сигналы риска, пока товар в пути, а контролирующие органы заранее назначают досмотр и отбор проб. Решения каждый орган принимает в своей системе.") },
+      line: tx("Customs sees the file and its risk signals while the goods are on the way, and the controlling bodies schedule inspection and sampling in advance.",
+        "Таможня видит досье и сигналы риска, пока товар в пути, а контролирующие органы заранее назначают досмотр и отбор проб.") },
     { scene: "brief", href: "/analytics/",
       title: tx("Analytics and artificial intelligence", "Аналитика и искусственный интеллект"),
-      line: tx("Prices, countries, routes and deviations for each deal and across all imports. Artificial intelligence finds signs of violations, proposes risk signals and answers questions with a reference to the source.",
-        "Цены, страны, маршруты и отклонения по каждой сделке и по всему импорту. Искусственный интеллект находит признаки нарушений, предлагает сигналы риска и отвечает на вопросы со ссылкой на источник.") },
+      line: tx("Prices, countries, routes and deviations for each deal and across all imports. Artificial intelligence finds signs of violations and proposes risk signals.",
+        "Цены, страны, маршруты и отклонения по каждой сделке и по всему импорту. Искусственный интеллект находит признаки нарушений и предлагает сигналы риска.") },
   ];
   const who = SITE_NAV.find((m) => m.key === "solutions")?.items ?? [];
 
   return (
     <SitePage overlay>
       <FilmCurtain focus={{ desk: "50% 55%", phone: "50% 50%" }} label={tx("Continue to the site", "Перейти на сайт")}>
-      {/* The ecosystem, and one consignment from the order to its release */}
+      {/* The ecosystem, and one shipment file from the order to its release */}
       <section className="rounded-t-[inherit] bg-[linear-gradient(180deg,var(--color-ice-50),#ffffff)]">
         <div className="mx-auto max-w-[1180px] px-5 pb-14 pt-28 sm:px-8 sm:pb-20 sm:pt-36">
           <div className="sm:text-center">
             <h1 className="hx-display mx-auto max-w-[52rem] text-fg">{tx("The foreign trade and customs ecosystem", "Экосистема внешней торговли и таможни")}</h1>
-            <p className="mx-auto mt-5 max-w-[48rem] text-[16px] leading-relaxed text-fg/75 sm:mt-6 sm:text-[17px]">
-              {tx("Every party to a foreign trade deal, from the supplier abroad to customs and the banks, works in one ecosystem on the same verified data. Each consignment's documents are checked before the goods arrive, and artificial intelligence analyses trade to help the state and business make decisions.",
-                "Все участники внешнеторговой сделки, от иностранного поставщика до таможни и банков, работают в одной экосистеме с одними проверенными данными. Документы каждой партии проверяются до прибытия товаров, а искусственный интеллект анализирует торговлю и помогает государству и бизнесу принимать решения.")}
+            <p className="mx-auto mt-5 max-w-[48rem] text-[15px] leading-relaxed text-fg/75 sm:mt-6 sm:text-[16px]">
+              {tx("Every party to a foreign trade deal, from the supplier abroad to customs and the banks, works in one ecosystem on the same verified data. Documents are checked before the goods arrive, and artificial intelligence analyses trade for the state and business.",
+                "Все участники внешнеторговой сделки, от иностранного поставщика до таможни и банков, работают в одной экосистеме с одними проверенными данными. Документы проверяются до прибытия товаров, а искусственный интеллект анализирует торговлю для государства и бизнеса.")}
             </p>
             <div className="mt-7 sm:mt-8"><Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "Связаться с нами")}<ArrowRight className="size-4" /></Link></div>
           </div>

@@ -36,8 +36,8 @@ const RSN = { ws: "agency", org: "rsn", person: "p-belova" } as const;
 
 export const SCENES = {
   hero: { title: { en: "A shipment file in Sila: the documents the shipment needs, who owes each one and by when", ru: "Досье поставки в Sila: документы, необходимые для поставки, кто и к какому сроку должен представить каждый" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "documents", as: IMPORTER, height: 680, phoneHeight: 600 },
-  file: { title: { en: "A shipment file", ru: "Досье поставки" }, page: "trade/shipment", params: { id: "SF-26-0412" }, as: IMPORTER, height: 600 },
-  documents: { title: { en: "The file's documents", ru: "Документы досье" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "documents", as: IMPORTER, height: 620 },
+  file: { title: { en: "A shipment file", ru: "Досье поставки" }, page: "trade/shipment", params: { id: "SF-26-0421" }, as: IMPORTER, height: 600 },
+  documents: { title: { en: "The file's documents", ru: "Документы досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "documents", as: IMPORTER, height: 620 },
   checks: { title: { en: "Checks on a file", ru: "Проверки досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "checks", as: IMPORTER, height: 620 },
   shipments: { title: { en: "An importer's shipments", ru: "Поставки импортера" }, page: "trade/shipments", as: IMPORTER, height: 520 },
   rail: { title: { en: "A shipment by rail and its documents", ru: "Поставка по железной дороге и ее документы" }, page: "trade/shipment", params: { id: "SF-26-0421" }, hash: "documents", as: IMPORTER, height: 620 },
@@ -56,7 +56,7 @@ export const SCENES = {
   "agency-food": { title: { en: "Certificates and tests for food", ru: "Сертификаты и испытания для продовольствия" }, page: "agency/file", params: { id: "SF-26-0398" }, hash: "goods", as: RSN, height: 620, focus: "agency-tests" },
   credit: { title: { en: "A bank's link to a letter of credit file", ru: "Ссылка банка на досье с аккредитивом" }, page: "request", params: { t: "t-0415-bank" }, height: 640 },
   release: { title: { en: "Documents waiting for the importer", ru: "Документы, ожидающие импортера" }, page: "trade/shipment", params: { id: "SF-26-0412" }, as: IMPORTER, height: 560, prep: "release" },
-  history: { title: { en: "A file's history", ru: "История досье" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "history", as: IMPORTER, height: 600 },
+  history: { title: { en: "A file's history", ru: "История досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "history", as: IMPORTER, height: 600 },
   "customs-log": { title: { en: "Customs on a file", ru: "Таможня по досье" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "customs", as: IMPORTER, height: 600 },
   ebl: { title: { en: "An electronic bill of lading", ru: "Электронный коносамент" }, page: "trade/shipment", params: { id: "SF-26-0377", doc: "EBL" }, as: IMPORTER, height: 600, focus: "ebl-title" },
   collection: { title: { en: "A bank's link to a documentary collection", ru: "Ссылка банка на документарное инкассо" }, page: "request", params: { t: "show-0405-bank" }, height: 640, prep: "collection" },

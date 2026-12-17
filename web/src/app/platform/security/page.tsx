@@ -13,28 +13,28 @@ export default function Security() {
   const tx = useTx();
   const record = [
     { icon: FileUp, title: tx("From its sender", "От отправителя"),
-      line: tx("Each document is uploaded by the party to the deal that answers for it.", "Документ загружает участник сделки, который за него отвечает.") },
+      line: tx("Uploaded by the party to the deal that answers for it.", "Документ загружает участник сделки, который за него отвечает.") },
     { icon: PenLine, title: tx("Signed", "Подпись"),
-      line: tx("Every significant act is signed, with a qualified electronic signature where the law requires one.", "Каждое значимое действие подписывается, а квалифицированная электронная подпись применяется там, где ее требует закон.") },
+      line: tx("Every significant act is signed, with a qualified signature where the law requires.", "Значимые действия подписываются, квалифицированной подписью там, где этого требует закон.") },
     { icon: Link2, title: tx("Chained", "Журнал"),
-      line: tx("The consignment's events are recorded in order, and each record is linked to the one before.", "События партии записываются по порядку, и каждая запись связана с предыдущей.") },
+      line: tx("The file's events are recorded in order, each linked to the one before.", "События досье записываются по порядку, и каждая запись связана с предыдущей.") },
     { icon: Blocks, title: tx("Anchored", "Блокчейн"),
-      line: tx("Records are anchored to a public blockchain in batches. Only fingerprints go there, never trade data.", "Записи фиксируются в публичном блокчейне пакетами. Туда попадают только цифровые отпечатки, а не торговые данные.") },
+      line: tx("Anchored to a public blockchain in batches, as fingerprints only.", "Записи фиксируются в публичном блокчейне пакетами, только в виде цифровых отпечатков.") },
   ];
   const protect = [
     { icon: Lock, title: tx("Encryption", "Шифрование"),
-      line: tx("TLS 1.2 or later on every connection, and data encrypted where it is stored.", "TLS 1.2 и выше при передаче и шифрование данных при хранении.") },
+      line: tx("TLS 1.2 or later, and data encrypted at rest.", "TLS 1.2 и выше, данные зашифрованы при хранении.") },
     { icon: KeyRound, title: tx("Secure sign-in", "Безопасный вход"),
-      line: tx("Passkeys or a second factor, and a lockout after repeated failed attempts.", "Ключи доступа или второй фактор и блокировка после повторных неудачных попыток.") },
+      line: tx("Passkeys or a second factor.", "Ключи доступа или второй фактор.") },
     { icon: Eye, title: tx("Access to your own only", "Доступ только к своему"),
-      line: tx("Each company sees its own consignments, customs only those sent to its post, and every opening is logged.", "Каждая компания видит свои партии, таможня видит только партии, направленные на ее пост, и каждое открытие фиксируется.") },
+      line: tx("Each company sees its own files, customs only those sent to its post.", "Каждая компания видит свои досье, таможня только направленные ей.") },
   ];
   return (
     <SitePage>
       <PageHero
         title={tx("Records you can rely on", "Записи, которым можно доверять")}
-        sub={tx("Each document comes from its sender, is signed and is kept in the consignment's history. No one, Sila included, can change or remove a record unnoticed.",
-          "Каждый документ поступает от отправителя, подписывается и сохраняется в истории партии. Изменить или удалить запись незаметно не может никто, в том числе сама Sila.")}
+        sub={tx("Each document comes from its sender, is signed and is kept in the file's history. No one, Sila included, can change a record unnoticed.",
+          "Каждый документ поступает от отправителя, подписывается и сохраняется в истории досье. Изменить запись незаметно не может никто, в том числе сама Sila.")}
         visual={<ScreenMini scene="history" />} />
       <Section tone="white" title={tx("How a record is kept", "Как сохраняется запись")}>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">

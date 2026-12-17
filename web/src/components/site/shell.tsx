@@ -238,7 +238,7 @@ export function PageHero({ title, sub, actions, visual, crumb, children }: { tit
         <div className={cx(!!visual && "grid gap-12 lg:grid-cols-2 lg:items-start lg:gap-16")}>
           <div className={cx("rise", visual ? "max-w-2xl" : "max-w-3xl")}>
             <h1 className="hx-1 text-fg">{title}</h1>
-            <p className={cx("mt-5 text-lead text-muted sm:text-[17px]", !visual && "max-w-2xl")}>{sub}</p>
+            <p className={cx("mt-5 text-lead text-muted sm:text-[16px]", !visual && "max-w-2xl")}>{sub}</p>
             {actions && <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">{actions}</div>}
             {children}
           </div>

@@ -17,25 +17,25 @@ export type NavMenu = { key: string; title: Tri; items: NavItem[] };
 export const SITE_NAV: NavMenu[] = [
   {
     key: "platform", title: b("Platform", "Платформа"), items: [
-      { href: "/platform/how-it-works/", icon: Route, title: b("How Sila works", "Как работает Sila"), desc: b("One ecosystem from the order to release", "Одна экосистема от заказа до выпуска товаров") },
-      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Data on all imports, for decisions", "Данные по всему импорту для решений") },
-      { href: "/platform/security/", icon: ShieldCheck, title: b("Records you can rely on", "Записи, которым можно доверять"), desc: b("Signed, kept and unchangeable", "Подписаны, сохранены и не изменяются") },
+      { href: "/platform/how-it-works/", icon: Route, title: b("How Sila works", "Как работает Sila"), desc: b("From the order to release", "От заказа до выпуска товаров") },
+      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Data on all imports", "Данные по всему импорту") },
+      { href: "/platform/security/", icon: ShieldCheck, title: b("Records you can rely on", "Записи, которым можно доверять"), desc: b("Signature, log and blockchain", "Подпись, журнал и блокчейн") },
     ],
   },
   {
-    key: "solutions", title: b("Solutions", "Решения"), items: [
-      { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Consignments and risks before the goods arrive", "Партии и риски до прибытия товаров") },
-      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("Control planned while the goods are on the way", "Контроль планируется, пока товар в пути") },
-      { href: "/solutions/importers/", icon: Building2, title: b("Importers", "Импортеры"), desc: b("Documents checked before the goods arrive", "Документы проверены до прибытия товаров") },
+    key: "solutions", title: b("Applications", "Применения"), items: [
+      { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Files and risks before arrival", "Досье и риски до прибытия") },
+      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("Control planned in advance", "Контроль планируется заранее") },
+      { href: "/solutions/importers/", icon: Building2, title: b("Importers", "Импортеры"), desc: b("Documents checked before arrival", "Документы проверены до прибытия") },
       { href: "/solutions/brokers/", icon: BriefcaseBusiness, title: b("Customs brokers", "Таможенные представители"), desc: b("Declarations from verified data", "Декларация по проверенным данным") },
-      { href: "/solutions/suppliers/", icon: Truck, title: b("Suppliers and carriers", "Поставщики и перевозчики"), desc: b("Each document sent once", "Каждый документ отправляется один раз") },
-      { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Credits and collections on one verified set", "Аккредитивы и инкассо по одному комплекту") },
+      { href: "/solutions/suppliers/", icon: Truck, title: b("Suppliers and carriers", "Поставщики и перевозчики"), desc: b("Documents straight into the buyer's file", "Документы прямо в досье покупателя") },
+      { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Credits and collections on verified documents", "Аккредитивы и инкассо по проверенным документам") },
     ],
   },
   {
     key: "company", title: b("Company", "Компания"), items: [
       { href: "/about/", icon: Info, title: b("About Sila", "О Sila"), desc: b("Who we are and how we work", "Кто мы и как работаем") },
-      { href: "/faq/", icon: CircleHelp, title: b("Questions and answers", "Вопросы и ответы"), desc: b("Answers for every party to a deal", "Ответы для каждого участника сделки") },
+      { href: "/faq/", icon: CircleHelp, title: b("Questions and answers", "Вопросы и ответы"), desc: b("Short answers for every party", "Короткие ответы для всех участников") },
       { href: "/contact/", icon: Mail, title: b("Contact", "Контакты"), desc: b("Talk to the Sila team", "Свяжитесь с командой Sila") },
     ],
   },
@@ -43,12 +43,12 @@ export const SITE_NAV: NavMenu[] = [
 
 /**
  * Where Sila keeps data, one text for the FAQ, the security page and the privacy policy (audit 14.12, PS-06): the personal
- * data of participants in Russia on servers in Russia (152-ФЗ, ст. 18 ч. 5); the test sandbox, which takes test
- * addresses only and holds no real company's data, on audited hosting abroad (SR-01).
+ * data of participants in Russia on servers in Russia (152-ФЗ, ст. 18 ч. 5). The public site names no test sandbox, no
+ * provider and no certificate Sila doesn't hold (the owner, 15 and 17 December).
  */
 export const HOSTING = b(
-  "Sila keeps the personal data of participants in Russia on servers in Russia, as Federal Law No. 152-FZ requires, and does not pass it to services abroad. The test sandbox takes test addresses only, holds no real company's data and runs on separate, independently audited hosting.",
-  "Sila хранит персональные данные участников в России на серверах в России, как требует Федеральный закон № 152-ФЗ, и не передает их сервисам за рубежом. Тестовая песочница принимает только тестовые адреса, не содержит данных реальных компаний и работает на отдельном хостинге, прошедшем независимый аудит.",
+  "The personal data of participants in Russia is stored on servers in Russia, as Federal Law No. 152-FZ requires, and is not passed to services abroad.",
+  "Персональные данные участников из России хранятся на серверах в России, как требует Федеральный закон № 152-ФЗ, и не передаются сервисам за рубежом.",
 );
 
 /** What the site says about price: nothing is promised; terms are agreed with each business. */
