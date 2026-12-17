@@ -7,11 +7,11 @@ shipment's documents, how to run everything, and the next steps in order, with w
 
 ### What runs where
 
-Brought up to date with every deploy (CLAUDE.md, Working rules). As of 15 December 2026:
+Brought up to date with every deploy (CLAUDE.md, Working rules). As of 17 December 2026:
 
 | What | Where | State |
 |---|---|---|
-| The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `7b759c04`, deployed 14 December on the owner's word. A sandbox (`SANDBOX=on`): test companies only, e-mail to the testers' addresses only. `/api/health` names the commit it runs (from the next deploy) |
+| The sandbox: the app (API, reader, e-mail, PDFs, evidence ledger) and its screens, one Docker service | Render, web service `sila-ru` (https://sila-ru.onrender.com), Frankfurt, from branch `claude/happy-euler-oet404` | Commit `c559e868`, deployed 17 December on the owner's word: what the goods are is said once, at the opening's goods step (a short list of outcomes per code where the tariff line alone doesn't settle it, each naming its document; the device registration among them), and nothing asks afterwards. A sandbox (`SANDBOX=on`): test companies only, e-mail to the testers' addresses only. `/api/health` names the commit it runs |
 | The database | Neon, its own database for the sandbox | Migrations run on the app's start |
 | Sign-in | The platform's own accounts by password (`PASSWORD_SIGNIN=on`) | Keycloak (`infra/keycloak`) is built and tested in CI, not deployed for the sandbox |
 | The deploy branch | `sila-ru` on GitHub: the checked head the sandbox should run, moved only by fast-forward once `scripts/check.sh` passed on it (`docs/build/CONSOLIDATION.md`) | The Render service still builds from `claude/happy-euler-oet404` until the owner says to repoint it |
