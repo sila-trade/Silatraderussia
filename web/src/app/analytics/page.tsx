@@ -42,9 +42,9 @@ export default function Analytics() {
         <div className="font-mono text-caption text-faint">{tx("HS 9405", "ТН ВЭД 9405")}</div>
         <div className="mt-1 text-[16px] font-semibold text-fg">{tx("LED lamps", "Светодиодные светильники")}</div>
         <div className="text-small text-muted">{tx("China → port of Saint Petersburg · arrives in 9 days", "Китай → порт Санкт-Петербург · прибытие через 9 дней")}</div>
-        <div className="mt-4 flex items-start justify-between gap-3 rounded-xl bg-bad-soft px-3.5 py-2.5 text-small font-semibold text-bad">
+        <div className="mt-4 flex flex-col gap-1 rounded-xl bg-bad-soft px-3.5 py-2.5 text-small font-semibold text-bad sm:flex-row sm:items-start sm:justify-between sm:gap-3">
           <span className="inline-flex items-start gap-2"><TrendingDown className="mt-0.5 size-4 shrink-0" />{tx("Price 55% below import prices for the same goods", "Цена на 55% ниже цен импорта таких же товаров")}</span>
-          <span className="shrink-0">{tx("at risk 3.1 m ₽", "под риском 3,1 млн ₽")}</span>
+          <span className="shrink-0 ps-6 sm:ps-0">{tx("at risk 3.1 m ₽", "под риском 3,1 млн ₽")}</span>
         </div>
         {bar(tx("Duty and VAT on the declared value", "Пошлина и НДС по заявленной стоимости"), tx("2.5 m ₽", "2,5 млн ₽"), "w-[45%]", "bg-faint")}
         {bar(tx("Duty and VAT at import prices", "Пошлина и НДС по ценам импорта"), tx("5.6 m ₽", "5,6 млн ₽"), "w-full", "bg-bad")}
