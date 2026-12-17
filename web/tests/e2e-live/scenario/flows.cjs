@@ -19,6 +19,9 @@ function flows(k) {
       // a EAEU or Arab supplier's country isn't taken for the origin (that origin is a duty-free claim): the importer
       // states where the goods were made, as the pro forma does
       if (await p.locator("#origin").count() && !(await p.locator("#origin").inputValue())) await p.selectOption("#origin", f.lines?.[0]?.origin ?? f.supplier.country);
+      // goods made in one country and shipped from another (made in Türkiye, sold from Belarus, where they were released):
+      // where they ship from, asked where the two differ
+      if (await p.locator("#leaves").count() && !(await p.locator("#leaves").inputValue())) await p.selectOption("#leaves", f.from ?? f.supplier.country);
     };
     if (opts.knownSupplier) await p.getByRole("button", { name: T(new RegExp(esc(f.supplier.name)))}).first().click();
     else {
@@ -30,6 +33,8 @@ function flows(k) {
     // the goods: their lines in the EAEU tariff, as on the supplier's pro forma (or as the importer knows them)
     await pickGoods(p, opts.codes ?? f.lines.map((l) => l.hs), undefined, { listed: f.listed, device: f.device });
     await origin();
+    // a deal in another currency than the rouble: the file's, as the pro forma states it
+    if (f.currency && f.currency !== "RUB") { const cur = p.getByRole("combobox", { name: T(/^Currency$/) }); if (await cur.count()) await cur.first().selectOption(f.currency).catch(() => {}); }
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the deal, as on the pro forma: how the goods travel, the terms, how the supplier is paid (a bank works through the
     // link the importer sends it from the file)
@@ -42,6 +47,9 @@ function flows(k) {
     if (opts.bill) await p.getByRole("button", { name: T(opts.bill)}).click();
     // a paper bill no bank holds title through: surrendered at origin (a telex release), as agreed with the supplier
     if (opts.telex) await p.getByRole("button", { name: T(/^Telex release/) }).click();
+    // by road or rail, one multimodal bill from origin (by sea to an EAEU port, then on by rail in transit) instead of the
+    // carrier's own note
+    if (opts.multimodal) await p.getByRole("button", { name: T(/^Multimodal bill of lading/) }).first().click();
     await p.getByRole("button", { name: T(/^Continue/) }).click(); await p.waitForTimeout(400);
     // the transport: where it arrives (by sea, one of two ports) and the forwarder; where it leaves and when come with
     // the booking, set on the file once it is open

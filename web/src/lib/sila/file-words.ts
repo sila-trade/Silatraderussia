@@ -7,8 +7,9 @@ import { customsAt, DECL_STATE, incotermOf, itemsNamed, POSTS, overland } from "
 import { agentOf, customsSide, declarationOf, declStage, hasArrived, isOpen, orderOf, postNotice, preparable, releaseOf, rowSender, sharedWithCustoms, sharesOnAccept } from "./engine";
 import { eblHolderOf, eblLive, originalsRecord, originalsToReturn, originalsTracking, originalsWhere } from "./bills";
 import { govName } from "./law";
-import { atCustoms, bankCredit, bankHolds, bankKeepsGoods, canAskImporter, closeDeletes, creditStands, releaseTargets, type Actor } from "./policy";
+import { atCustoms, bankCredit, bankHolds, bankKeepsGoods, canAskImporter, closeDeletes, creditStands, payKey, releaseTargets, type Actor } from "./policy";
 import { FILE_UI } from "./file-ui";
+import { T_SAILING_UI } from "./trade-ui";
 import { brokerAskWords } from "./checklist-words";
 import { partyLabel } from "./plan";
 import { commercialSet, seesDoc, usersOf } from "./view";
@@ -244,7 +245,7 @@ export function closeWords(st: State, s: Shipment, a: Actor) {
     title: renderBi(msg("fileWords.closeWords.1", { id: { code: `${s.id}` } })),
     button: k ? renderBi(msg("fileWords.closeWords.2", { issuer: { text: issuer } })) : b("Close the file", "Закрыть досье"),
     body: c.deletes ? b("Nobody else has worked on this file yet, so it is deleted: its documents, requests and messages go, and its links stop working. Your company's papers stay on your account. This can't be undone.", "Кроме вас, с этим досье еще никто не работал, поэтому оно будет удалено вместе с документами, запросами и сообщениями, а ссылки перестанут работать. Документы вашей компании останутся в вашей учетной записи. Это действие нельзя отменить.")
-      : c.bank ? fragment(msg("fileWords.closeWords.3", { bank: { text: bank } }))
+      : c.bank ? fragment(msg("fileWords.closeWords.3", { bank: { text: bank }, pay: { key: payKey(s) } }))
       : c.goods ? ((g: Bi) => fragment(msg("fileWords.closeWords.4", { g: { text: g }, seller: { text: seller } })))(short(st, c.goods, b("The bank", "Банк")))
       : c.holder !== undefined ? fragment(msg("fileWords.closeWords.5", { holder: { key: holder ? "yes" : "no" }, holder2: { text: holder ?? { en: "", ru: "" } } }))
       : k ? b(`Letter of credit ${k.ref} stands until it is cancelled with ${seller.en}'s agreement. ${c.byImporter ? `${issuer.en} sends the cancellation to the seller, and the file closes once the bank records the credit cancelled.` : `Only ${importer.en}, which applied for the credit, can ask ${issuer.en} to cancel it.`}`, `Аккредитив ${k.ref} действует, пока не будет аннулирован с согласия компании ${ruOf(seller)}. ${c.byImporter ? `${ruOf(issuer)} направляет продавцу запрос на аннулирование, и досье закрывается, когда банк отметит аккредитив аннулированным.` : `Только ${ruOf(importer)} как приказодатель по аккредитиву может попросить ${ruOf(issuer)} аннулировать его.`}`)
@@ -310,6 +311,10 @@ export const billsReachedWords = (what: Bi, from: string, sent?: { courier?: str
 /** A question about a document of the file. */
 export const aboutDocWords = (doc: Bi): Bi => renderBi(msg("fileWords.declarationCardWords.2", { doc: { text: doc, noun: true } }));
 /** The container numbers, as the bill states them. */
+/** The carrier's expected day, as the file's transport has it: at the border by road to a crossing, at the customs post by
+ * road to one inland (the truck comes on to it under customs transit), else its arrival. */
+export const expectedField = (s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "post">>): Bi =>
+  s.mode !== "land" ? T_SAILING_UI.expectedToArriveCarrierS : s.post && POSTS[s.post]?.inland ? renderBi(msg("sailing.expectedAtPost")) : T_SAILING_UI.expectedAtTheBorderCarrier;
 export const containersAsOnWords = (bill: Bi): Bi => b(`Container numbers, as on the ${bill.en}`, `Номера контейнеров, как указано в документе «${ruOf(bill)}»`);
 
 /**

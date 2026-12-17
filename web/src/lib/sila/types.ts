@@ -1511,6 +1511,9 @@ export type Rule = {
     toRelease?: true;
     /** goods of the Union that reach Russia only through a country outside it (true; engine.ts viaThird) */
     viaThird?: true;
+    /** goods under customs on the way (true): any but goods of the Union, or goods of the Union through a country outside it
+     * (engine.ts underCustoms) */
+    underCustoms?: true;
     /** by road with a change of truck on the way (true), or without one (false); absent, either (types.ts Shipment.handover) */
     handover?: boolean;
     /** goods in parts under the complete item's code: in one consignment or several (types.ts Shipment.parts) */

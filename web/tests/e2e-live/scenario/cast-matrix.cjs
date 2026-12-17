@@ -252,4 +252,94 @@ const DRONES = {
 
 const MORE = [CHAIRS, TRANSFORMERS, STRIPS, WATER, PERFUME, OLIVEOIL, DRONES];
 
-module.exports = { AGENCIES, RIMAL, SHIFA, FISH, TECH, PESTICIDE, SHEEP, MEDICINE, PRODUCE, CHICKEN, PEPPER, FRIDGES, SUNSCREEN, FILES, MORE };
+// ---------------------------------------------------------------- the user's second pack (scripts/packs/user-6-10.cjs), run when named
+// (its parties, goods, codes, routes, terms and picks; the importer and the banks the matrix world's own: Prostor in
+// Moscow for the pack's Moscow importer, Zdorovye for the cosmetics and the medical device; every address .example)
+
+/** the importer's forwarder in the pack's files 7 and 10 (FCA): by sea and on by rail under its FIATA FBL, and by air */
+const SEVPUT = { name: "ООО «Северный путь Логистик»", email: "ops@sevput-logistics.example", country: "RU", contact: "Ирина Лебедева", role: "Руководитель отдела мультимодальных перевозок", color: "#2b5d5d",
+  addr: ["Лиговский пр., д. 50, лит. Е", "Санкт-Петербург, Россия"], reg: "ОГРН 1127847462318" };
+
+/** P6: bed linen and towels from Türkiye by road through Georgia, entering at Verkhny Lars and on under customs transit to
+ * the Lvovsky customs post (Moscow region), where they are declared; CPT Moscow, documents against payment, CMR */
+const LINEN = {
+  listed: [/017\/2011/],
+  key: "linen", goods: "Bed linen and terry towels", importer: C.PROSTOR, payment: /^Documentary collection/, mode: /^(Land|Road)/, incoterm: "CPT Moscow", currency: "USD", post: "lvovsky", etdDays: -3,
+  supplier: supplier({ name: "Uludağ Ev Tekstili San. ve Tic. A.Ş.", email: "export@uludag-ev.example", country: "TR", contact: "Emre Kaya", addr: ["Demirtaş Organize Sanayi Bölgesi, Mavi Cadde No: 7", "Osmangazi, Bursa, Türkiye"], reg: "Bursa Trade Registry 74120",
+    bank: { name: "Marmara Ticaret Bankası A.Ş., Bursa Branch", bic: "MRTBTRIS", account: "TR88 0012 3000 0000 4410 0987 15" } }),
+  forwarder: { name: "Marmara Uluslararası Nakliyat Ltd. Şti.", email: "trucks@marmara-nakliyat.example", country: "TR", contact: "Kemal Doğan", role: "Dispatch", color: "#5b4a1f", addr: ["Nilüfer Organize Sanayi Bölgesi, 12. Sokak No: 4", "Nilüfer, Bursa, Türkiye"], reg: "Bursa Trade Registry 61204" },
+  pol: "Bursa", place: "Bursa", to: "Lvovsky customs post 10132110 (Moscow region)", truck: "16 MRN 482", trailer: "16 MRT 117", driver: "Serkan Aydın", cmr: "TR-CMR-26-80614", seal: "RU 10803040 0412873",
+  // the transit declaration registered at the post the truck entered the Union by, for the leg to the post inland (ТК ЕАЭС ст. 142 п. 3 пп. 2)
+  transit: { at: "Таможенный пост МАПП Верхний Ларс", code: "10803040", country: "RU" },
+  lines: [
+    { desc: "Cotton bed linen sets, printed sateen, double (duvet cover, sheet, 2 pillowcases)", hs: "6302210000", qty: 2400, unit: "pcs", price: 14.8, origin: "TR", packages: 240, net: 3840, gross: 4080 },
+    { desc: "Cotton terry towels, 70 x 140 cm, 500 g/m2", hs: "6302600000", qty: 6000, unit: "pcs", price: 3.95, origin: "TR", packages: 150, net: 2940, gross: 3120 },
+  ],
+  collection: { bank: C.BANKS.gorizont },
+  certs: { conformity: "08061" },
+};
+
+/** P7: LED panels and bulbs from China by sea to Saint Petersburg and on by rail under customs transit to Moscow (Khovrino),
+ * one FIATA FBL from Ningbo issued by the importer's forwarder (FCA), under a letter of credit */
+const LED = {
+  key: "led", goods: "LED panel lights and bulbs", importer: C.PROSTOR, payment: /Letter of credit/, mode: /^Rail$/, multimodal: true, incoterm: "FCA Ningbo", currency: "USD", post: "moscow_rail",
+  supplier: supplier({ name: "Ningbo Everbright Lighting Co., Ltd.", email: "export@everbright-light.example", country: "CN", contact: "Chen Wei", addr: ["No. 88 Mingzhou Road, Beilun District", "Ningbo, Zhejiang, China"], reg: "91330206MA2H7K3L5Q",
+    bank: { name: "Bank of China, Ningbo Branch", bic: "BKCHCNBJ92A", account: "3578 5812 0461 9902" } }),
+  forwarder: SEVPUT,
+  pol: "Ningbo", place: "Ningbo", to: "Moscow, Khovrino station (Moscow Railway)", vessel: "PEARL HORIZON", voyage: "2656W", container: "SPLU2656618, SPLU2656773", seal: "SP2656611, SP2656612", bl: "SPL-FBL-26-0807",
+  // (filed by the forwarder at the port the goods entered the Union by, for the rail leg on: ТК ЕАЭС ст. 143 п. 3)
+  transit: { at: "Турухтанный таможенный пост", code: "10216100", country: "RU" },
+  lines: [
+    { desc: "LED panel lights 600 x 600 mm, 40 W, 4000 K", hs: "9405420039", qty: 3000, unit: "pcs", price: 30.5, origin: "CN", packages: 300, net: 6600, gross: 7500 },
+    { desc: "LED bulbs E27, 10 W, 3000 K", hs: "8539520009", qty: 48000, unit: "pcs", price: 0.82, origin: "CN", packages: 400, net: 4320, gross: 5200 },
+  ],
+  lc: { ref: "GB-ILC-26-007520", bank: C.BANKS.gorizont, latestDays: 10, expiryDays: 45 },
+  certs: { conformity: "08071" },
+};
+
+/** P8: household refrigerators made in Türkiye, released for domestic consumption in Belarus and sold from Minsk, by road
+ * to Moscow, CPT, open account in roubles: goods of the Union, declared to no customs. The importer gives no broker such
+ * a file, but a broker opening it for its client runs it in the client's place, with no declaration (actions.ts
+ * createShipment, union_no_broker) */
+const UNIONFRIDGES = {
+  key: "unionfridges", goods: "Household refrigerator-freezers (goods of the Union)", importer: C.PROSTOR, union: true, payment: /open account/i, mode: /^(Land|Road)/, incoterm: "CPT Moscow", currency: "RUB", etdDays: -2,
+  supplier: supplier({ name: "ООО «БелТехноДом»", email: "sales@beltekhnodom.example", country: "BY", contact: "А. В. Ковальчук", role: "Директор", addr: ["ул. Тимирязева, д. 65Б, офис 301", "220035 Минск, Беларусь"], reg: "УНП 193847265",
+    bank: { name: "ОАО «Минский торговый банк»", bic: "MTBKBY2X", account: "BY82 MTBK 3012 0000 0000 0478 5120" } }),
+  forwarder: { name: "ООО «Свислочь Транс»", email: "dispatch@svisloch-trans.example", country: "BY", contact: "Ольга Мицкевич", role: "Диспетчер", color: "#3b4a6b", addr: ["ул. Солтыса, д. 187", "220070 Минск, Беларусь"], reg: "УНП 192736481" },
+  // made in Türkiye, shipped from Belarus, where they were released for domestic consumption (procedure 40) under its customs' declaration
+  from: "BY", released: { country: "BY", code: "06611" },
+  pol: "Minsk", place: "Minsk", to: "Moscow", truck: "7712 AT-7", trailer: "A 3814 A-7", driver: "Сергей Лукашевич", cmr: "BY-CMR-26-08108",
+  lines: [{ desc: "Household refrigerator-freezers, two-door, 340 l, No Frost, model EGE RF-340NF", hs: "8418102001", qty: 120, unit: "pcs", price: 38900, origin: "TR", model: "EGE RF-340NF", packages: 120, net: 7200, gross: 7920 }],
+  certs: { conformity: "00471" },
+};
+
+/** P9: face cream and lipstick from China by air to Sheremetyevo, CPT, open account; the supplier's forwarder issues the air waybill */
+const COSMETICS = {
+  listed: [/009\/2011/],
+  key: "cosmetics", goods: "Face cream and lipstick", importer: SHIFA, payment: /open account/i, mode: /^Air$/, incoterm: "CPT Sheremetyevo Airport", currency: "USD", post: "airport", etdDays: 0,
+  supplier: supplier({ name: "Guangzhou Lanting Cosmetics Co., Ltd.", email: "export@lanting-cosmetics.example", country: "CN", contact: "Liu Fang", addr: ["No. 18 Huacheng Road, Huadu District", "Guangzhou, Guangdong, China"], reg: "91440114MA5CK8T21P",
+    bank: { name: "Pearl Delta Commercial Bank, Guangzhou Branch", bic: "PDCBCNBG", account: "4402 1758 3301 2264" } }),
+  forwarder: { name: "Guangzhou Skyline Air Logistics Co., Ltd.", email: "air@skyline-airlog.example", country: "CN", contact: "Huang Mei", role: "Air export", color: "#2b4f7a", addr: ["Cargo Terminal 2, Baiyun International Airport", "Guangzhou, China"], reg: "91440101MA59K2X41T" },
+  pol: "Guangzhou (CAN)", place: "Guangzhou", flight: "CZ 7741", awb: "880-26097414",
+  lines: [
+    { desc: "Moisturising face cream, 50 ml jar", hs: "3304990000", qty: 12000, unit: "pcs", price: 2.15, origin: "CN", packages: 100, net: 840, gross: 960, batch: "GLC-FC-2611-07", producedDays: -40, expiresDays: 900 },
+    { desc: "Matte lipstick, 3.5 g", hs: "3304100000", qty: 30000, unit: "pcs", price: 0.62, origin: "CN", packages: 50, net: 360, gross: 430, batch: "GLC-LS-2611-12", producedDays: -35, expiresDays: 1000 },
+  ],
+  certs: { coo: "CCPIT-GD-26-C-0809417" },
+};
+
+/** P10: influenza A/B rapid tests (in vitro diagnostics) from China by air, FCA Hangzhou, the importer's forwarder, paid in
+ * advance: a medical device, Roszdravnadzor's registration certificate */
+const IVD = {
+  key: "ivd", goods: "Influenza A/B rapid test kits", device: true, importer: SHIFA, payment: /^Advance payment/, mode: /^Air$/, incoterm: "FCA Hangzhou", currency: "USD", post: "airport", etdDays: 0,
+  supplier: supplier({ name: "Hangzhou Clearview Biotech Co., Ltd.", email: "export@clearview-bio.example", country: "CN", contact: "Zhang Min", addr: ["No. 568 Binkang Road, Binjiang District", "Hangzhou, Zhejiang, China"], reg: "91330108MA2KQ4D63W",
+    bank: { name: "Qiantang Commercial Bank, Hangzhou Branch", bic: "QTCBCNBH", account: "3301 0400 1288 6175" } }),
+  forwarder: SEVPUT,
+  pol: "Hangzhou (HGH)", place: "Hangzhou", flight: "SU 3528", awb: "880-26103525",
+  lines: [{ desc: "Influenza A/B antigen rapid test kits (lateral flow), 25 tests per kit, for in vitro diagnostic use", hs: "3822190009", qty: 5000, unit: "pcs", price: 4.6, origin: "CN", model: "CV-FluAB-25", packages: 100, net: 800, gross: 950, batch: "CV-FLU-2611-04", producedDays: -30, expiresDays: 540 }],
+  certs: { regcert: "РЗН 2024/23187", regcertBy: "Federal Service for Surveillance in Healthcare (Roszdravnadzor)" },
+};
+
+const PACK = [LINEN, LED, UNIONFRIDGES, COSMETICS, IVD];
+
+module.exports = { AGENCIES, RIMAL, SHIFA, FISH, TECH, PESTICIDE, SHEEP, MEDICINE, PRODUCE, CHICKEN, PEPPER, FRIDGES, SUNSCREEN, FILES, MORE, LINEN, LED, UNIONFRIDGES, COSMETICS, IVD, PACK };

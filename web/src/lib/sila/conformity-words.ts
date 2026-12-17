@@ -19,10 +19,10 @@ export const choiceName = (c: Pick<CodeChoice, "reg" | "doc">): Bi => {
 };
 /** The words around a code's choices: its question, the pick of none, the rows a choice stands for, and the goods step's note. */
 export const CHOICE_WORDS = {
-  title: (code: string): Bi => fragment(msg("choice.title", { code: { code } })),
+  title: (): Bi => fragment(msg("choice.title")),
+  titleOf: (code: string): Bi => fragment(msg("choice.titleOf", { code: { code } })),
   none: (): Bi => fragment(msg("choice.none")),
   rows: (): Bi => fragment(msg("choice.rows")),
-  needed: (): Bi => fragment(msg("choice.needed")),
 };
 /** The picks of a code's choices, as the file's history names them. */
 export const picksName = (hs: string, picks: string[], choices: CodeChoice[]): Bi[] =>

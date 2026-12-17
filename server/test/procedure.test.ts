@@ -14,6 +14,7 @@ import { dbState } from "./state";
 import { deltaHolds, everyone } from "./delta";
 import type { Viewer } from "../src/core/projection";
 import { CUSTOMS, OPERATOR } from "@core/gov";
+import { withProducts } from "./products";
 
 // The import's procedure (core procedure.ts), as the real product runs it: a food import by road from Türkiye.
 // Before each step, what the procedure has to say about it: who may not take it and what the record can't hold are
@@ -70,11 +71,11 @@ afterAll(async () => { await close(); });
 describe("a food import by land, step by step", () => {
   it("the importer opens the file: Rosselkhoznadzor's release is in Rosselkhoznadzor's own system, not on the checklist", async () => {
     // arriving before it leaves: refused
-    await expect(run(IMP, "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
-      etd: day(3), eta: day(1), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", codes: ["0401201101"], share: true }])).rejects.toMatchObject({ status: 409, refused: "dates_order" });
-    FILE = (await run(IMP, "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
+    await expect(run(IMP, "createShipment", [withProducts({ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
+      etd: day(3), eta: day(1), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", codes: ["0401201101"], share: true })])).rejects.toMatchObject({ status: 409, refused: "dates_order" });
+    FILE = (await run(IMP, "createShipment", [withProducts({ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
       etd: day(1), eta: day(3), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", share: true,
-      lines: [{ desc: { en: "UHT milk 1 L, full cream", ru: "Молоко питьевое ультрапастеризованное 1 л, жирное" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] }])).result as string;
+      lines: [{ desc: { en: "UHT milk 1 L, full cream", ru: "Молоко питьевое ультрапастеризованное 1 л, жирное" }, hs: "0401109000", qty: 24000, unit: "L", unitPrice: 3.2, value: 76800, netKg: 24720, grossKg: 26400, packages: 2000, origin: "TR" }] })])).result as string;
     // the importer signs its broker's appointment for this shipment
     await run(IMP, "appointBroker", ["tpartner", true, FILE]);
     // and the broker takes the shipment on
@@ -191,9 +192,9 @@ describe("going ahead past what is still open", () => {
   let AHEAD = "";
   const ahead = async (): Promise<Shipment> => (await dbState(pool)).shipments.find((s) => s.id === AHEAD)!;
   it("the broker prepares while the supplier's documents aren't in: the step is taken, and the file says what was open", async () => {
-    AHEAD = (await run(IMP, "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
+    AHEAD = (await run(IMP, "createShipment", [withProducts({ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars",
       etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", share: true,
-      lines: [{ desc: { en: "Dried apricots, 5 kg cartons" }, hs: "0813100000", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 1600, origin: "TR" }] }])).result as string;
+      lines: [{ desc: { en: "Dried apricots, 5 kg cartons" }, hs: "0813100000", qty: 8000, unit: "kg", unitPrice: 4, value: 32000, netKg: 8000, grossKg: 8600, packages: 1600, origin: "TR" }] })])).result as string;
     await run(IMP, "appointBroker", ["tpartner", true, AHEAD]);
     await run(LICENSED, "acceptShipment", [AHEAD]);
     const before = open(prepareBlockers(await dbState(pool), await ahead(), CLERK.actor));

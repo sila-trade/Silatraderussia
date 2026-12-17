@@ -11,7 +11,7 @@ import { useSay } from "./bits";
  * declarant ticks what the goods are, or that they are none of these; asked with the code (the opening form's goods step),
  * and on the file only for a code added later or to change what was said.
  */
-export function ProductChoice({ hs, picks, onPick, readOnly }: { hs: string; picks?: string[]; onPick: (picks: string[]) => void; readOnly?: boolean }) {
+export function ProductChoice({ hs, picks, onPick, readOnly, alone }: { hs: string; picks?: string[]; onPick: (picks: string[]) => void; readOnly?: boolean; alone?: boolean }) {
   const say = useSay();
   const choices = codeChoices(hs);
   if (!choices.length) return null;
@@ -37,14 +37,14 @@ export function ProductChoice({ hs, picks, onPick, readOnly }: { hs: string; pic
       </label>
     </li>
   );
+  // (under the code's own line on the opening form, which names the code; on the file, alone, so it names it)
   return (
-    <fieldset className="mt-2 rounded-lg border border-line bg-white px-2 py-2">
-      <legend className="px-1 text-[12.5px] font-medium text-fg">{say(CHOICE_WORDS.title(dotted(hs)))}</legend>
-      <ul className="space-y-0.5">
+    <div role="group" aria-label={say(CHOICE_WORDS.titleOf(dotted(hs)))} className={cx("mt-2", alone ? "rounded-lg border border-line bg-white px-2 py-2" : "border-t border-line pt-2")}>
+      <p className={cx("text-[12.5px] font-medium text-fg", alone && "px-2.5")}>{say(alone ? CHOICE_WORDS.titleOf(dotted(hs)) : CHOICE_WORDS.title())}</p>
+      <ul className="mt-1 space-y-0.5">
         {choices.map((c) => box(c.key, say(choiceName(c)), c.rows.map((r) => say(listedRowRef(r)))))}
         {box(NONE_CHOSEN, say(CHOICE_WORDS.none()))}
       </ul>
-      {picks?.length ? null : !readOnly && <p className="px-2.5 pt-1 text-[12px] text-muted">{say(CHOICE_WORDS.needed())}</p>}
-    </fieldset>
+    </div>
   );
 }

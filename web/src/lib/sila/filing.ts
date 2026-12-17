@@ -498,12 +498,15 @@ function sheetRowsAt(st: State, s: Shipment, broker: Org, { L, tx, lang }: Words
       // border, a port's post of actual control the DO-1 report names, or for a file at a post inland the office its transit
       // declaration names, by its code; Решение КТС № 257, графа 29; A8-02, В-23)
       { k: tx("Customs office of entry", "Орган въезда (гр. 29)"), v: (() => {
-        const at = POSTS[s.post], td0 = docOf(st, s, "ENTRYDECL"), none = inLang(tx, msg("filing.box29.notRecorded"));
+        const at = POSTS[s.post];
         if (!at) return "—";
-        // (the office's name as read may carry its code already: once, manual run AU4)
-        if (at.inland) return td0?.entryPost?.trim() ? [td0.issuingBody ? L(td0.issuingBody) : undefined, td0.entryPost.trim()].filter((x, i, xs): x is string => !!x && !(i === 1 && xs[0]?.includes(x))).join(" · ") : none;
+        // (inland: the transit declaration the goods came on, or by rail on the railway's own note, the note that serves
+        // as one (td); the office's name as read may carry its code already: once, manual run AU4. Not yet there: only the
+        // document this file has it from is named)
+        if (at.inland) return td?.entryPost?.trim() ? [td.issuingBody ? L(td.issuingBody) : undefined, td.entryPost.trim()].filter((x, i, xs): x is string => !!x && !(i === 1 && xs[0]?.includes(x))).join(" · ")
+          : inLang(tx, msg(s.mode === "rail" && !s.multimodal && td?.type !== "ENTRYDECL" ? "filing.box29.notRecorded.railNote" : "filing.box29.notRecorded.transit"));
         const ctrl = at.controls?.find((p) => p.code === stored?.controlPost);
-        return at.controls ? (ctrl ? `${L(ctrl.customs)} · ${ctrl.code}` : none) : `${L(at.customs)} · ${at.code}`;
+        return at.controls ? (ctrl ? `${L(ctrl.customs)} · ${ctrl.code}` : inLang(tx, msg("filing.box29.notRecorded.control"))) : `${L(at.customs)} · ${at.code}`;
       })(), id: true },
       // (where the goods are, never the centre that registers the declaration: at a port the post of actual control the
       // warehouse is in the region of, and the document that includes the warehouse in the register, not the DO-1 report's

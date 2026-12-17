@@ -165,7 +165,10 @@ describe("the file's steps, in the order the trade runs its choices", () => {
     const id = open();
     // a paper bill outside the banks: its originals by courier; through the banks, released by the bank
     expect(stepDetail(file(id), "arrival").en).toMatch(/by courier/);
-    expect(stepDetail({ ...file(id), payment: "lc" }, "arrival").en).toMatch(/importer's bank releases the originals/);
+    // (released as the file is paid: a credit's issuing bank once reimbursed, a collection's against payment or acceptance)
+    expect(stepDetail({ ...file(id), payment: "lc" }, "arrival").en).toMatch(/issuing bank releases the originals to the importer once it is reimbursed/);
+    expect(stepDetail({ ...file(id), payment: "cad", collection: "da" }, "arrival").en).toMatch(/releases the originals against acceptance of the draft/);
+    expect(stepDetail({ ...file(id), payment: "cad" }, "arrival").en).not.toMatch(/acceptance/);
     // the financing asked of the importer's bank, decided by it under its own reference
     const credit = { ...file(id), payment: "lc" as const };
     expect(stepDetail(credit, "payment").en).not.toMatch(/trust receipt|drawdown/);

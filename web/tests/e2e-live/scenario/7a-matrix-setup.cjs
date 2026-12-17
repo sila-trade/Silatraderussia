@@ -9,8 +9,18 @@ const M = require("./cast-matrix.cjs");
 
 stage("matrix-setup", async (k) => {
   const { ok, ctx, until, go, main, seen } = k;
-  const { register, papers, verify, appoint } = onboard(k);
+  const { register, papers, verify, appoint, addPerson, accept } = onboard(k);
   const adm = k.admin;
+
+  // ---------------------------------------------------------------- the heads of the two inland posts the user's pack clears at
+  // (Lvovsky by road, Moscow railway at Khovrino: goods arrive there under customs transit from the post they entered by);
+  // added once: a rerun of setup finds them already there
+  const known = Object.values((await k.state(adm)).people ?? {});
+  for (const who of [C.CUSTOMS.lvovskyHead, C.CUSTOMS.moscowRailHead]) {
+    if (known.some((p) => p.email === who.email || p.name?.en === who.name || p.name?.ru === who.name)) continue;
+    await addPerson("Customs", who);
+    await accept(who.email, /\/customs\//);
+  }
 
   // ---------------------------------------------------------------- two importers register, are verified, and appoint the brokerage
   for (const co of [M.RIMAL, M.SHIFA]) {

@@ -124,8 +124,9 @@ async function pickGoodsImpl(p, codes, id = "goods-search", say = {}) {
  * `say.device` a medical device; none of these otherwise. Asked with the code, so nothing asks it later.
  */
 async function sayProductsImpl(p, c, say = {}) {
-  const set = p.locator("fieldset").filter({ has: p.locator("legend", { hasText: dotted(c) }) }).last();
-  if (!(await set.count())) return [];
+  const set = p.locator(`[role=group][aria-label*="${dotted(c)}"]`).last();
+  // (a pick that was meant and has no question to answer is a failure, never a silent pass)
+  if (!(await set.count())) { if (say.device || say.listed?.length) throw new Error(`no goods question for ${dotted(c)}, though the run says what the goods are`); return []; }
   const boxes = set.locator("li > label"), n = await boxes.count(), picked = [];
   for (let i = 0; i < n - 1; i++) {
     const text = ((await boxes.nth(i).textContent()) ?? "").replace(/\s+/g, " ");

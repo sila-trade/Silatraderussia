@@ -9,6 +9,7 @@ const fs = require("fs");
 const path = require("path");
 const C = require("./cast.cjs");
 const { flows } = require("./flows.cjs");
+const { onboard } = require("./onboard.cjs");
 
 function matrix(k) {
   const { ok, PW, ctx, day, until, signHere, main, go, shot, seen, DIR } = k;
@@ -85,7 +86,7 @@ function matrix(k) {
     const batches = f.lines.map((l) => l.batch).filter(Boolean).join(", ");
     const transport = (title, no, extra = {}) => ({
       pdf: () => C.certificate(null, { title, number: no, date: D.etd, issuer: fw?.name ?? sup.name, issuerColor: fw?.color, lines: fw?.addr ?? sup.addr,
-        text: `Shipper: ${sup.name}. Consignee: ${extra.consignee ?? imp.name}, Russia. ${f.vessel ? `Vessel ${f.vessel} voyage ${f.voyage}, ` : ""}${f.flight ? `Flight ${f.flight}, ` : ""}${f.truck ? `Truck ${f.truck}, ` : ""}from ${f.pol} to ${{ spb: "Saint Petersburg", airport: "Sheremetyevo Airport", pogranichny: "Pogranichny road crossing", verkhny_lars: "Verkhny Lars road crossing" }[f.post]}, Russia. ${totalPk} packages, ${totalKg} kg gross${f.container ? `, container ${f.container} seal ${f.seal}` : ""}. Marks: ${marks}.` }),
+        text: `Shipper: ${sup.name}. Consignee: ${extra.consignee ?? imp.name}, Russia. ${f.vessel ? `Vessel ${f.vessel} voyage ${f.voyage}, ` : ""}${f.flight ? `Flight ${f.flight}, ` : ""}${f.truck ? `Truck ${f.truck}, ` : ""}from ${f.pol} to ${f.to ?? { spb: "Saint Petersburg", airport: "Sheremetyevo Airport", pogranichny: "Pogranichny road crossing", verkhny_lars: "Verkhny Lars road crossing" }[f.post]}, Russia. ${totalPk} packages, ${totalKg} kg gross${f.container ? `, container ${f.container} seal ${f.seal}` : ""}. Marks: ${marks}.` }),
       fill: () => all(fields({ number: no, date: D.etd, vessel: f.vessel, voyage: f.voyage, flight: f.flight, plate: f.truck, container: f.container, packages: totalPk, grossKg: totalKg, marks }), port(f.pol), consignee(extra.consignee ?? R.consignee ?? imp.name), sailing),
     });
     // a value a corrected version states differently (a date, a validity): fixed, or by version
@@ -130,10 +131,20 @@ function matrix(k) {
     add(/certificate of origin|Certificate of origin/, { pdf: () => C.origin(g, { number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, date: D.cert, chamber: cooIssuer(), issuedIn: sup.country, form: cooForm() }),
       fill: () => all(fields({ number: f.certs?.coo ?? `${f.key.toUpperCase()}-COO-${R.n}`, issuingBody: cooIssuer(), date: D.cert, form: cooForm(), issuedIn: sup.country }),
         async (p) => { if (cooForm() === "general") await p.getByText(T("as the producer"), { exact: false }).click().catch(() => {}); }, lineFields(g.lines, "origin")) });
+    // one multimodal bill from origin (FIATA FBL), the importer's forwarder's under FCA: by sea to the EAEU port, then on
+    // by rail under customs transit; freight to pay where the buyer books it; under a credit, to the issuing bank's order
+    // where the credit asks it so (else the importer)
+    const fbl = transport("FIATA multimodal transport bill of lading", f.bl ?? `${f.key.toUpperCase()}-FBL-${R.n}`);
+    add(/^Multimodal bill of lading|^FIATA multimodal/, { pdf: fbl.pdf,
+      fill: () => all(fbl.fill(), fields({ seal: f.seal, freight: /^(EXW|FCA|FAS|FOB)/.test(f.incoterm) ? "collect" : "prepaid", onBoard: D.etd })) });
     add(/^Bill of lading|^Sea waybill/, transport("Bill of lading", f.bl ?? `${f.key.toUpperCase()}-BL-${R.n}`));
     add(/^Air waybill/, transport("Air waybill", f.awb ?? `${f.key.toUpperCase()}-AWB-${R.n}`));
     add(/consignment note|CMR/, { pdf: (v) => transport("CMR international consignment note", f.cmr, { consignee: d.cmrConsignee && v === 1 ? d.cmrConsignee : imp.name }).pdf(),
-      fill: (v) => all(fields({ number: f.cmr, date: D.etd, plate: f.truck, packages: totalPk, grossKg: totalKg }), consignee(d.cmrConsignee && v === 1 ? "__other" : imp.name)) });
+      fill: (v) => all(fields({ number: f.cmr, date: D.etd, plate: f.truck, trailer: f.trailer, seal: f.seal, packages: totalPk, grossKg: totalKg }), consignee(d.cmrConsignee && v === 1 ? "__other" : imp.name)) });
+    // the carrier's vehicle registration documents (тягач и полуприцеп), which the consignment note's plates are checked against
+    add(/^Vehicle registration documents/, { pdf: () => C.certificate(null, { title: "Vehicle registration certificates (tractor unit and semi-trailer)", number: own("VEH"), date: day(-400), issuer: fw?.name ?? sup.name, lines: fw?.addr ?? sup.addr ?? [],
+      text: `Tractor unit ${f.truck}${f.trailer ? `, semi-trailer ${f.trailer}` : ""}, held by ${fw?.name ?? sup.name} as owner. Driver ${f.driver ?? "as named on the consignment note"}.` }),
+      fill: () => fields({ number: own("VEH"), date: day(-400), plate: f.truck, trailer: f.trailer, driver: f.driver, held: "own" }) });
     add(/^Delivery order/, { pdf: () => C.certificate(null, { title: "Delivery order", number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuer: R.agentName ?? "Shipping agent", lines: ["Russia"], text: `Deliver the goods to ${imp.name} or its broker ${C.BROKER.name}. Charges paid.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuingBody: R.agentName }) });
     add(/^Freight invoice/, { pdf: () => C.certificate(null, { title: "Freight invoice", number: `${f.key.toUpperCase()}-FI-${R.n}`, date: D.etd, issuer: fw?.name ?? sup.name, text: `Ocean or air freight ${f.pol} to Russia, ${f.currency} ${Math.round(totalKg * 10)}.` }),
@@ -149,8 +160,29 @@ function matrix(k) {
     add(/^Caviar export approval|CITES/, cert("CITES export permit", f.certs?.cites ?? "CITES", `${sup.country} CITES management authority`));
     // goods entering the EAEU by land at another member state's border come on to Russia under customs transit: the transit
     // declaration registered there (ТК ЕАЭС ст. 143), nothing paid there, the payments secured and due in Russia
-    add(/^Transit declaration/, cert("Transit declaration", f.certs?.fpe ?? `${f.key.toUpperCase()}-TD-${R.n}`, "State Revenue Committee of Kazakhstan, Khorgos customs post",
+    // (the pack's files declared inland: the transit declaration registered at the post the goods entered Russia by, its
+    // number in the form customs gives one, the office's code, the vehicle's or containers' seals; ТК ЕАЭС ст. 142-143)
+    const ddmmyy = (x) => { const [y, m, dd] = x.split("-"); return `${dd}${m}${y.slice(2)}`; };
+    const tdOn = day(Math.min(0, (f.etdDays ?? 0) + 2)), tdNo = f.transit ? `${f.transit.code}/${ddmmyy(tdOn)}/${String(R.n).padStart(7, "0").slice(-7)}` : undefined;
+    if (f.transit) add(/^Transit declaration/, { pdf: () => C.certificate(null, { title: "Transit declaration", number: tdNo, date: tdOn, issuer: f.transit.at, lines: ["Russian Federation"],
+      text: `Transit declaration: goods consigned to ${imp.name}, Russia, placed under customs transit at ${f.transit.at} (${f.transit.code}) for the customs office of destination ${f.to ?? f.post}; ${f.container ? `containers ${f.container}` : `vehicle ${f.truck}${f.trailer ? ` / ${f.trailer}` : ""}`}, seals ${f.seal}; customs payments secured, not collected.` }),
+      fill: () => fields({ number: tdNo, date: tdOn, seal: f.seal, issuedIn: f.transit.country, issuingBody: f.transit.at, entryPost: f.transit.code }) });
+    else add(/^Transit declaration/, cert("Transit declaration", f.certs?.fpe ?? `${f.key.toUpperCase()}-TD-${R.n}`, "State Revenue Committee of Kazakhstan, Khorgos customs post",
       { text: `Transit declaration: goods consigned to ${imp.name}, Russia, placed under customs transit at Khorgos for the customs office of destination in Russia; customs payments secured, not collected.` }));
+    // goods of the Union (the pack's file 8): the declaration of the member state they were released in, and, once they are
+    // in, the importer's application for the import and payment of indirect taxes and its statistical form (ПП РФ № 891)
+    if (f.released) {
+      const relOn = day(-60), relNo = `${f.released.code}/${ddmmyy(relOn)}/${String(R.n).padStart(7, "0").slice(-7)}`;
+      add(/^Declaration of the country the goods were released in/, { pdf: () => C.certificate(null, { title: "Goods declaration (country of release)", number: relNo, date: relOn, issuer: `Customs of ${f.released.country}, post ${f.released.code}`, lines: sup.addr ?? [],
+        text: `Declarant ${sup.name}. Customs procedure 40 (release for domestic consumption). Goods: ${f.lines.map((l) => l.desc).join("; ")}. Released.` }),
+        fill: () => fields({ number: relNo, date: relOn, issuedIn: f.released.country, procedure: "40" }) });
+    }
+    add(/^Application for the import of goods/, { pdf: () => C.certificate(null, { title: "Application for the import of goods and payment of indirect taxes", number: own("TAX"), date: day(0), issuer: imp.name, lines: imp.addr ?? [],
+      text: `The buyer ${imp.name} imported from ${sup.name} under contract ${f.key.toUpperCase()}-KT-${R.n} the goods described, ${f.currency} ${R.value}; VAT paid to the tax authority.` }),
+      fill: () => fields({ number: own("TAX"), date: day(0) }) });
+    add(/^Statistical form/, { pdf: () => C.certificate(null, { title: "Statistical form of the movement of goods", number: own("STAT"), date: day(0), issuer: imp.name, lines: imp.addr ?? [],
+      text: `Movement of goods from ${sup.country} to Russia: ${f.lines.map((l) => `${l.hs} ${l.qty} ${l.unit}`).join("; ")}.` }),
+      fill: () => fields({ number: own("STAT"), date: day(0) }) });
     add(/^Safety data sheet/, cert("Safety data sheet", f.certs?.sds ?? "SDS", sup.name));
     // a conformity document as the EAEU's unified register numbers it: a certificate «ЕАЭС RU С-…» a certification body
     // issues, or a declaration «ЕАЭС N RU Д-…» the applicant registered in the EAEU (here the importer) registers, on an
@@ -169,7 +201,7 @@ function matrix(k) {
     add(/^Master's report/, cert("Master's report on live animals", f.certs?.master ?? "MASTER", `Master, ${f.vessel ?? "vessel"}`));
     // the registration certificate (РУ) of the medicine or device, in the State Register (ГРЛС): its holder's, a copy the
     // importer, or the broker running the file for it, gives (Федеральный закон № 61-ФЗ ст. 13, 47)
-    add(/^Registration certificate \(medicine/, cert("Registration certificate (medicinal product)", f.certs?.regcert ?? `ЛП-№(${String(R.n).padStart(6, "0")})-(РГ-RU)`, "Ministry of Health of the Russian Federation", { lines: ["Russian Federation"], valid: day(1800) }));
+    add(/^Registration certificate \(medicine/, cert("Registration certificate (medicinal product)", f.certs?.regcert ?? `ЛП-№(${String(R.n).padStart(6, "0")})-(РГ-RU)`, f.certs?.regcertBy ?? "Ministry of Health of the Russian Federation", { lines: ["Russian Federation"], valid: day(1800) }));
     add(/^Import permit \(Rosselkhoznadzor\)/, cert("Import permit", f.certs?.permit ?? "Rosselkhoznadzor", "Federal Service for Veterinary and Phytosanitary Surveillance", { lines: ["Russian Federation"] }));
     add(/^Bank transfer confirmation/, { pdf: () => C.certificate(null, { title: "MT103 single customer credit transfer", number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), issuer: C.BANKS.gorizont.name, text: `Ordering customer ${imp.name}; beneficiary ${sup.name}, ${sup.bank?.account}; ${f.currency} ${R.value}.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-MT103-${R.n}`, date: day(-1), currency: f.currency, total: R.value, issuingBody: C.BANKS.gorizont.name }) });
@@ -429,7 +461,7 @@ function matrix(k) {
    * are paid and the bank it banks with, signed */
   async function giveInstruction(R, who) {
     const p = who.page;
-    const terms = p.locator("#ct-account"), give = p.getByRole("button", { name: T(/^Give the instruction$/) });
+    const terms = p.locator("#ct-account"), give = p.getByRole("button", { name: /^(Give the instruction|Draw up the instruction|Дать поручение|Оформить поручение)$/ });
     if (await terms.count() && await terms.isEditable() && await give.count()) {
       // (a seller with accounts Sila verified names one of them, already chosen: only an unverified one is typed)
       if ((await terms.evaluate((e) => e.tagName)) !== "SELECT") await terms.fill(R.f.supplier.account ?? "SA03 8000 0000 6080 1016 7519");
@@ -447,6 +479,8 @@ function matrix(k) {
   /** the forwarder or line issues the eBL in Sila: drafted, the shipper approves (its turn), issued to order */
   async function issueBill(R, who) {
     const p = who.page, f = R.f;
+    // (issued: the bill is its holder's now, nothing left for the carrier here)
+    if (await p.getByText(/^(Выдан|Issued) \d/).count()) return false;
     const fill = p.getByRole("button", { name: T(/Fill in the form/) });
     if (await fill.count()) { await fill.click(); await p.waitForTimeout(500); }
     const shared = p.locator("label").filter({ hasText: T("Part of a shared container") }).locator("input[type=checkbox]");
@@ -456,7 +490,8 @@ function matrix(k) {
     const pk = f.lines.reduce((a, l) => a + l.packages, 0), kg = f.lines.reduce((a, l) => a + l.gross, 0);
     for (const [sel, v] of [["#bl-number", f.bl ?? `${f.key.toUpperCase()}EBL${R.n}`], ["#bl-booking", f.booking ?? `BK-${R.n}`], ["#bl-vessel", f.vessel], ["#bl-voyage", f.voyage], ["#bl-p0", String(pk)], ["#bl-w0", String(kg)], ["#bl-m0", "58"], ["#bl-c0", f.container], ["#bl-s0", f.seal], ["#bl-marks", `${f.importer.name.split(" ")[0].toUpperCase()} / RUSSIA`]])
       // (an approved draft's fields are its own: only what is still open to fill)
-      if (v && ids.includes(sel.slice(1)) && await p.locator(sel).isEditable().catch(() => false)) await p.fill(sel, v);
+      // (what the form filled from the file's documents stands: one cargo row per line, never the totals over the first)
+      if (v && ids.includes(sel.slice(1)) && await p.locator(sel).isEditable().catch(() => false) && !(/^#bl-[pw]\d/.test(sel) && (await p.locator(sel).inputValue()).trim())) await p.fill(sel, v);
     if (await p.locator("#e-pol").isEditable().catch(() => false)) await k.blPort(p, f.pol).catch(() => {});
     const toShipper = p.getByRole("button", { name: T(/^Send to /) });
     if (await toShipper.count() && await toShipper.isEnabled()) { await toShipper.click(); await p.waitForTimeout(1500); R.log(who, "drafts the eBL and sends it to the shipper to check"); return true; }
@@ -491,6 +526,16 @@ function matrix(k) {
     if (await accept.count()) { await accept.click(); await p.waitForTimeout(500); await signIfAsked(p, who); R.log(who, "accepts the order"); acted = true; }
     // the eBL passes through it: it registers for it from its link first
     if (T(/Register for the electronic bill of lading/).test(text) && !who.claimed) { await claimFor(R, who); return true; }
+    // a bank the eBL passes through has its account opened by Sila's team (party-cards.ts eblAccountCard): the admin adds
+    // its officer, who accepts the invitation and works in the account from then on
+    if (T(/An account for the electronic bill of lading/).test(text) && !who.opened) {
+      who.opened = true;
+      const { addPerson, accept } = onboard(k);
+      await addPerson(who.name, { name: who.signer, email: who.email, title: "Documentary operations" });
+      const q = await accept(who.email, /\/trade\//);
+      if (q) { who.page = q; R.log(who, "has its account opened by Sila's team for the eBL, and its officer signs in"); }
+      return true;
+    }
     // paid in advance: the seller confirms the money arrived (the day it did), then is asked for its shipping documents
     const paid = p.getByRole("button", { name: T(/^Confirm the payment arrived$/) });
     if (await paid.count()) {
@@ -708,7 +753,7 @@ function matrix(k) {
   async function arrive(R) {
     if (R.arrived) return false;
     // goods arrive once they have shipped: the transport document is in
-    const tr = F.fileOf(await k.state(R.watch.page), R.id)?.checklist.find((i) => ["BL", "EBL", "SWB", "AWB", "CMR"].includes(i.type));
+    const tr = F.fileOf(await k.state(R.watch.page), R.id)?.checklist.find((i) => ["BL", "EBL", "SWB", "AWB", "CMR", "FBL", "CIM"].includes(i.type));
     if (tr && !tr.doc) return false;
     for (const who of Object.values(R.parties)) {
       if (!who.token || !who.page) continue;
@@ -797,6 +842,11 @@ function matrix(k) {
     return id;
   }
 
+  /** goods of the Union done: the importer's application for the import and payment of indirect taxes is in, and with it
+   * the statistical form (engine.ts isDeclared: neither still to send or to correct) */
+  const unionDone = (s) => !!s?.checklist?.some((i) => i.type === "TAXAPP" && !i.question)
+    && s.checklist.every((i) => !["TAXAPP", "STATFORM"].includes(i.type) || !!i.question || !["to_submit", "needs_correction"].includes(i.state));
+
   async function run(f, n) {
     // the run's own: the account its supplier prints on its invoices is the one its company verifies (claimFor makes the
     // same), and its credit has its own number, so no run's file draws on another run's credit or names another account
@@ -821,7 +871,7 @@ function matrix(k) {
       dates: { inv: day((f.etdDays ?? 0) - 3), cert: day((f.etdDays ?? 0) - 2), etd: day(f.etdDays ?? 0) },
       fx: { ...f, marks: undefined },
       payText: f.lc ? `Irrevocable documentary credit ${f.lc.ref}, ${f.lc.bank.name}` : f.collection ? `Documents against ${f.collection?.da ? "acceptance" : "payment"} through ${f.collection.bank.name}` : /advance/i.test(String(f.payment)) ? "100% in advance by transfer" : "Open account, 30 days from the transport document",
-      creditCalls: ["Commercial invoice", "Packing list", "Certificate of origin", f.mode.test("Air") ? "Air waybill" : "Bill of lading"],
+      creditCalls: ["Commercial invoice", "Packing list", "Certificate of origin", f.multimodal ? "Multimodal bill of lading" : f.mode.test("Air") ? "Air waybill" : "Bill of lading"],
       // SHOTS=every (a run read by eye, screen by screen): each act, and each change in what a party sees, saved as a screen
       log: (who, what) => { J.push(`- ${who.name}: ${what}`); ok(true, `${f.key}: ${who.name} ${what}`); if (process.env.SHOTS === "every" && who.page) void shot(who.page, `${f.key}-${who.key}-did-${what.slice(0, 50)}`); },
       view: (who, what) => { if (views[who.key] !== what) { views[who.key] = what; J.push(`  - (${who.name} sees) ${what.slice(0, 900)}`); if (process.env.SHOTS === "every" && who.page) void shot(who.page, `${f.key}-${who.key}-sees`); } },
@@ -846,14 +896,15 @@ function matrix(k) {
     R.watch = R.parties.importer ?? R.parties.broker;
     R.parties.clerk = await seat("clerk", `${C.BROKER.name} (clerk)`, C.BROKER.clerk.email, /\/broker\//, brokerUrl);
     // customs at the post (every officer sees every file; one at the post acts); the bodies decide in their own systems
-    const officer = { spb: C.CUSTOMS.spbOfficer, airport: C.CUSTOMS.airportOfficer, verkhny_lars: C.CUSTOMS.borderHead }[f.post] ?? C.CUSTOMS.spbOfficer;
-    R.gov = [{ key: "customs", kind: "customs", name: `Customs (${officer.name})`, page: await k.as(officer.email, /\/customs\//) }];
+    const officer = { spb: C.CUSTOMS.spbOfficer, airport: C.CUSTOMS.airportOfficer, verkhny_lars: C.CUSTOMS.borderHead, lvovsky: C.CUSTOMS.lvovskyHead, moscow_rail: C.CUSTOMS.moscowRailHead }[f.post] ?? C.CUSTOMS.spbOfficer;
+    // (goods of the Union go to no customs: nobody there is asked or acts)
+    R.gov = f.union ? [] : [{ key: "customs", kind: "customs", name: `Customs (${officer.name})`, page: await k.as(officer.email, /\/customs\//) }];
 
     // the file, opened by the importer, or by its broker for it (BY)
     const opener = BY === "importer" ? R.parties.importer.page : R.parties.broker.page;
     const client = BY === "alone" ? await recordClient(R, imp) : BY === "broker" ? Object.values((await k.state(opener)).orgs).find((o) => o.name.en === imp.name || o.name.ru === imp.name)?.id : undefined;
     if (BY !== "importer" && !client) throw new Error(`the broker has no client ${imp.name} to open a file for`);
-    const o = await F.openFile(opener, f, { ...(client ? { url: `/broker/new/?client=${client}` } : {}), payment: f.payment, collect: f.collection?.da ? "da" : undefined, bill: f.bill, telex: f.originals === "telex", mode: f.mode, etd: day(f.etdDays ?? 0), eta: day((f.etdDays ?? 0) + (f.mode.test("Air") ? 3 : f.mode.test("Sea") ? 18 : 4)), incoterm: f.incoterm.split(" ")[0], tag: f.key, post: f.post });
+    const o = await F.openFile(opener, f, { ...(client ? { url: `/broker/new/?client=${client}` } : {}), payment: f.payment, collect: f.collection?.da ? "da" : undefined, bill: f.bill, telex: f.originals === "telex", mode: f.mode, etd: day(f.etdDays ?? 0), eta: day((f.etdDays ?? 0) + (f.mode.test("Air") ? 3 : f.mode.test("Sea") ? 18 : 4)), incoterm: f.incoterm.split(" ")[0], tag: f.key, post: f.post, multimodal: f.multimodal });
     R.id = o.id; ctx.matrix = { ...(ctx.matrix ?? {}), [f.key]: o.id }; k.save();
     ok(!!R.id, `${f.key}: ${f.goods} from ${f.supplier.country}, ${f.incoterm}, ${String(f.payment).replace(/[/^$\\]|i$/g, "")}: file ${R.id} opened`);
     J.push(`# ${R.id}: ${f.goods}`, "", `${f.supplier.name} (${f.supplier.country}) to ${imp.name}, ${f.incoterm}, ${R.payText}; ${f.lines.map((l) => `${l.hs} ${l.desc}`).join("; ")}.`, "");
@@ -909,9 +960,12 @@ function matrix(k) {
       for (const who of [R.parties.importer, R.parties.supplier, R.parties.forwarder, ...Object.values(R.parties).filter((x) => /^party-|^agent$|^line$/.test(x.key)), R.parties.bank].filter(Boolean)) await turn(who);
       // customs and the agencies look at what reached them, then the broker works the declaration
       acted = (await government(R).catch((e) => { R.gap(`government: ${e.message.split("\n")[0]}`); return false; })) || acted;
-      await turn(R.parties.broker);
-      const now = F.fileOf(await k.state(R.parties.broker.page), R.id);
+      // (goods of the Union: no broker on the file, and no declaration; done once the importer's application for the
+      // payment of indirect taxes and its statistical form are in: engine.ts isDeclared)
+      if (!f.union) await turn(R.parties.broker);
+      const now = F.fileOf(await k.state(f.union ? R.watch.page : R.parties.broker.page), R.id);
       if (now?.declaration?.release) { J.push(`\nReleased by customs; the file closes.`); break; }
+      if (f.union && unionDone(now)) { J.push(`\nGoods of the Union: the application for the payment of indirect taxes and the statistical form are in; the file closes.`); break; }
       if (now?.declaration?.state === "approved" && !R.filedTried) { R.filedTried = true; J.push(`\nDeclaration approved.`); if (await fileIt(R)) { idle = 0; continue; } }
       if (!acted) {
         if (await arrive(R)) { idle = 0; continue; }
@@ -934,7 +988,8 @@ function matrix(k) {
     await shot(R.watch.page, `matrix-${f.key}-${R.watch.key}`);
     fs.writeFileSync(path.join(OUT, `${f.key}.md`), J.join("\n") + "\n");
     ok(!gaps.length, `${f.key}: ${gaps.length ? `${gaps.length} gap(s): ${gaps.join(" | ").slice(0, 1500)}` : "no gaps"}`);
-    ok(!!s?.declaration?.release, `${f.key}: the file ends at release (declaration ${s?.declaration?.state}${s?.declaration?.release ? ", released" : ", not released"})`);
+    if (f.union) ok(unionDone(s), `${f.key}: goods of the Union, the file ends with the importer's tax application and statistical form in (${s?.checklist.filter((i) => ["TAXAPP", "STATFORM"].includes(i.type)).map((i) => `${i.type} ${i.state}`).join(", ")})`);
+    else ok(!!s?.declaration?.release, `${f.key}: the file ends at release (declaration ${s?.declaration?.state}${s?.declaration?.release ? ", released" : ", not released"})`);
     return R;
   }
 

@@ -5,7 +5,7 @@ import { titleNextNow } from "./bank";
 import { bankRole, CUSTOMS, seesDoc } from "./view";
 import { nowIso } from "./env";
 import { billIssuer, draftBill, eblOf, guaranteeLine, holdsActiveEbl, isEbl, originalsLine } from "./bills";
-import { fileParties, hasArrived, isOpen, owedBy, withinUnion } from "./engine";
+import { fileParties, hasArrived, isOpen, owedBy, ruleOptional, withinUnion } from "./engine";
 import { askedByWords, askedItemLine, askedWords, cameInWords, forwarderSendsLine, originalsCardWords, requestedLine, declineAskedWords, linkClosedWords, linkHeadWords } from "./link-words";
 import { laterWords, notYet, usuallyWords } from "./item-words";
 import { brokerLineWords, closeWords, customsSwitchWords, overviewWords } from "./file-words";
@@ -139,7 +139,7 @@ export function pageOpens(st: State, s: Shipment, org: string, a: Actor): PageBl
     const list = checklistCard(st, s, org, now);
     // (and its "good to add" rows: each a rule, a record the gathering skips, its line what the row shows; an air file's
     // read "inspecting them at the port", 10 November)
-    add("the checklist's good to add", list.data.extra.map((r) => r.optional));
+    add("the checklist's good to add", list.data.extra.map((r) => ruleOptional(r, s)));
     add("the checklist", s.checklist.map((i) => checklistRowWords(st, s, i, a, { later: notYet(st, s, i, now), surrender: i.type === "DO" && i.owner === s.agent ? surrender : undefined })));
     add("the checklist", st.reviews.filter((r) => r.shipment === s.id && r.state === "open" && st.docs[r.doc]).map((r) => readToConfirmWords(st, r)));
   }

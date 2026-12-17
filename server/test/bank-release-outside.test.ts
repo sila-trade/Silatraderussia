@@ -133,9 +133,14 @@ describe("the release by a bank not on Sila", () => {
     expect(canRecordBankRelease(st, file(), imp)).toBe(false);
     expect(planOf().primary?.kind).not.toBe("bankRelease");
     st.bankSets.find((x) => x.id === "BDS-TEST")!.originalsSent = { at: AT, by: "p-somchai", courier: "DHL", ref: "1234567890" };
+    // (the bank's own page from its link: the documents are before it, in its own system,
+    // never "your part is done"; fish and strips runs, 17 December)
+    const bankPlan = () => { const v = viewFor(st, s.bank!); return planFor(v.shipments.find((x) => x.id === FILE)!, { ...meFor(s.bank!, v), licensed: false, via: "link" } as never, Date.parse(AT), EN as never); };
+    expect(bankPlan().title).not.toMatch(/Your part on this file is done/);
     expect(planOf()).toMatchObject({ title: "Settle with Severny Kapital Bank to receive the documents", primary: { kind: "bankRelease" } });
     COMMANDS.recordBankRelease(st, imp, FILE, "QB-REL-1");
     expect(planOf().title).not.toMatch(/Settle with|Waiting for the (originals|presentation)|examining/);
+    expect(bankPlan().title).not.toMatch(/presented to you|Record the originals/);
   });
 
   it("isn't offered while a document of the seller's is still owed", () => {

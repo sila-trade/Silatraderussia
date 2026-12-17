@@ -3,7 +3,8 @@ import { homeAt, homeDay } from "../format";
 import { triggerText } from "./regulation/words";
 import { AGENT_ISSUES, cmpDate, declarationOf, declStage, dueOf, fromFiling, hasArrived, isActionable, isDeclared, isOpen, issuerOf, orderOf, preparable, UNNAMED_AGENT, withinUnion } from "./engine";
 import { agencyNames, agencyRef } from "./tariff";
-import { GOODS, MODE, PERMIT_DOCS, TRANSPORT_ITEMS } from "./catalog";
+import { GOODS, MODE, PERMIT_DOCS, POSTS, TRANSPORT_ITEMS } from "./catalog";
+import { msg, renderBi } from "./msg";
 import { modeTerms } from "./mode-words";
 import type { BankSet, ChecklistItem, ClearanceBy, Doc, DocType, Financing, Mode, Rule, Shipment } from "./types";
 import { throughBanks } from "./types";
@@ -381,7 +382,8 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; r
   },
   approvals: {
     title: b("Permits and approvals", "Разрешения и одобрения"),
-    detail: b("What the goods need before they ship or are declared: an import permit (Rosselkhoznadzor's, for animals and plants), a type approval or a chemicals approval. The agencies' release of the goods follows the declaration, in their own systems.", "Что требуется для товаров до отгрузки или декларирования: разрешение Россельхознадзора на ввоз подконтрольных товаров, декларация или сертификат соответствия ТР ЕАЭС, свидетельство о государственной регистрации. Контролирующие органы проверяют товары после подачи декларации, в своих системах."),
+    // (each one the goods' codes call for is the step's own row: no example of one the file may not need)
+    detail: b("The permits and approvals the goods' codes call for before they ship or are declared, each listed in this step. The agencies' release of the goods follows the declaration, in their own systems.", "Разрешения и одобрения, которых требуют коды товаров до отгрузки или декларирования; каждое указано в этом шаге. Контролирующие органы проверяют товары после подачи декларации, в своих системах."),
   },
   shipping: {
     title: b("Loading", "Погрузка"),
@@ -437,13 +439,13 @@ export const STEP: Record<StepKey, { title: Bi; sea?: Bi; air?: Bi; land?: Bi; r
 const PROFORMA_ADVANCE = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the terms and where to pay. The import permit the goods need is applied for with it, then the payment.", "Приняв заказ, поставщик выставляет проформу-инвойс: товары, цена, условия поставки и реквизиты для оплаты. На ее основании оформляется разрешение на ввоз, если оно нужно товарам, затем производится платеж.");
 /** By collection or on open account, the proforma is the deal's: no credit, no payment before shipping. */
 const PROFORMA_DEAL = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the Incoterm and the payment term. Its shipping documents follow it.", "Приняв заказ, поставщик выставляет проформу-инвойс: товары, цена, условия поставки и условия оплаты. Затем он направляет отгрузочные документы.");
+const PROFORMA_COLLECTION_TITLE = b("The proforma invoice and the collecting bank", "Проформа-инвойс и банк по инкассо");
 const PROFORMA_COLLECTION = b("Once the supplier accepts the order, its proforma invoice comes first: the goods, the price, the Incoterm and the payment term, documents through the importer's bank. Its shipping documents and its collection instruction follow it.", "Приняв заказ, поставщик выставляет проформу-инвойс: товары, цена, условия поставки и условия оплаты — расчет через банк импортера. Затем он направляет отгрузочные документы и инкассовое поручение.");
 /** Under a collection the banks pass the documents on against payment: no credit, no examination. */
 /** By road under one multimodal bill from origin: the forwarder carries the goods by sea and on by truck. */
 const MULTIMODAL = {
   title: b("Carriage and the multimodal bill of lading", "Перевозка и мультимодальный коносамент"),
-  detail: b("The forwarder takes the goods in charge at origin and issues one multimodal bill of lading, for the sea leg and the road leg on to the Russian border. The goods are declared at the road crossing they enter by, or move from it under customs transit to the customs office of destination.",
-    "Экспедитор принимает груз в месте отправления и выдает один мультимодальный коносамент — на морской и автомобильный участки до границы России. Товары декларируются в автомобильном пункте пропуска, через который ввозятся, или следуют от него в режиме таможенного транзита до таможни назначения."),
+  // (to a post at the crossing; to one inland the goods move on under customs transit: stepDetail, by the post)
   // (by sea to an EAEU port, then by rail in customs transit to a station inland: QA WL-08)
   rail: b("The forwarder takes the goods in charge at origin and issues one multimodal bill of lading, for the sea leg and the rail leg on to the station of destination. From where they enter the EAEU the goods move under customs transit, on the transit declaration, and are declared at the station.",
     "Экспедитор принимает груз в месте отправления и выдает один мультимодальный коносамент — на морской и железнодорожный участки до станции назначения. От места ввоза в ЕАЭС товары следуют в режиме таможенного транзита по транзитной декларации и декларируются на станции назначения."),
@@ -459,8 +461,8 @@ const COLLECTION = {
 const SUPPLIER_CREDIT = b("The supplier makes the invoice and the other documents the credit calls for as the credit words them, and sends them as they are ready, by the last day to present them under the credit (sooner where customs needs them before arrival). Each is checked against the others, and against the credit, as it arrives.", "Поставщик составляет инвойс и другие требуемые аккредитивом документы в формулировках аккредитива и направляет их по готовности, не позднее последнего дня представления по аккредитиву (раньше, если таможне они нужны до прибытия). Каждый сверяется с другими и с аккредитивом по мере поступления.");
 /** On a file opened once the goods had shipped: the supplier's documents are for goods on their way. */
 const SUPPLIER_SHIPPED = b("The goods have shipped: the supplier sends the invoice it made for them, with the packing list and certificates the file asks for. Each is checked against the others as it arrives.", "Товары отгружены: поставщик направляет составленный на них инвойс вместе с упаковочным листом и сертификатами, которых требует досье. Каждый сверяется с другими по мере поступления.");
-/** By sea on a paper bill, where the original the delivery order is issued against comes from: the importer's bank, through the banks; else by courier from the shipper. */
-const ARRIVAL_BANKS = b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and an original bill of lading is handed over: the importer's bank releases the originals against payment or acceptance, or its shipping guarantee stands in for one until then.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и передачи оригинала коносамента: банк импортера выдает оригиналы против оплаты или акцепта, а до этого их может заменить его гарантия на выдачу груза.");
+/** By sea on a paper bill, where the original the delivery order is issued against comes from: the importer's bank,
+ * through the banks (process.arrival.banks, by the file's payment); else by courier from the shipper. */
 const ARRIVAL_COURIER = b("When the goods arrive, the shipping agent issues the delivery order once its charges are paid and an original bill of lading is handed over: the shipper sends the originals by courier, and one is handed in, endorsed by the importer.", "Когда товары прибывают, морской агент выдает деливери-ордер после оплаты его сборов и передачи оригинала коносамента: грузоотправитель направляет оригиналы курьером, и один из них, индоссированный импортером, передается агенту.");
 /** The broker's appointment where another party arranges the clearance: it names the brokerage; one the importer
  * appointed already takes the shipment under that appointment, one new to it the importer appoints first. */
@@ -474,20 +476,32 @@ const FINANCED: Record<Financing, Bi> = {
   trust_receipt: b("The importer asked its bank for an import loan (post-financing): the bank decides it under its own reference, pays for the documents from the loan and releases them once the importer signs its drawdown request.", "Импортер обратился в свой банк за импортным кредитом (постфинансирование): банк принимает решение под своим номером, оплачивает документы за счет кредита и выдает их после того, как импортер подпишет заявление на выдачу транша."),
 };
 /** A step's name on a file, by its mode (a sea waybill named as one) and how it is paid for. */
-export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & Partial<Pick<Shipment, "multimodal">>, k: StepKey) => (k === "payment" && s.payment === "cad" && COLLECTION.title)
-  || (s.multimodal && k === "shipping" && MULTIMODAL.title) || (s.billKind === "swb" && k === "shipping" && STEP[k].swb) || STEP[k][s.mode] || STEP[k].title;
+export const stepTitle = (s: Pick<Shipment, "mode" | "billKind" | "payment"> & Partial<Pick<Shipment, "multimodal" | "post">>, k: StepKey) => (k === "payment" && s.payment === "cad" && COLLECTION.title)
+  // (under a collection the step also holds the importer naming its bank and the bank taking the collection on: acts.ts)
+  || (k === "proforma" && s.payment === "cad" && PROFORMA_COLLECTION_TITLE)
+  || (s.multimodal && k === "shipping" && MULTIMODAL.title) || (s.billKind === "swb" && k === "shipping" && STEP[k].swb)
+  // (by road to a post inland the truck arrives there, under customs transit from the crossing: never "at the border")
+  || (k === "arrival" && inlandRoad(s) && renderBi(msg("process.arrival.inlandTitle"))) || STEP[k][s.mode] || STEP[k].title;
+/** By road to a customs post inland: the goods come on from the crossing under customs transit. */
+const inlandRoad = (s: Pick<Shipment, "mode"> & Partial<Pick<Shipment, "post">>) => s.mode === "land" && !!s.post && !!POSTS[s.post]?.inland;
 /**
  * What happens in a step on a file, by its mode and its bill (a sea waybill has no original to hand over, an eBL is
  * surrendered in Sila, a paper bill's originals come through the banks or by courier), how it is paid for (a credit's
  * documents due by its presentation date) and financed, who arranges the clearance, and
  * whether the goods had shipped when the file was opened.
  */
-export function stepDetail(s: Pick<Shipment, "mode" | "billKind" | "originals" | "payment"> & Partial<Pick<Shipment, "financing" | "clearance" | "shippedAtOpening" | "collection" | "multimodal">>, k: StepKey, agent?: Bi): Bi {
+export function stepDetail(s: Pick<Shipment, "mode" | "billKind" | "originals" | "payment"> & Partial<Pick<Shipment, "financing" | "clearance" | "shippedAtOpening" | "collection" | "multimodal" | "post">>, k: StepKey, agent?: Bi): Bi {
   const banks = throughBanks(s);
+  // (the originals released by the importer's bank as the file is paid: a credit's issuing bank once reimbursed, a
+  // collection's against payment or against acceptance, URC 522 Art. 7)
+  const arrivalBanks = () => renderBi(msg("process.arrival.banks", { order: { docType: "DO" }, bl: { docType: "BL" }, pay: { key: s.payment === "lc" ? "lc" : s.collection === "da" ? "da" : "dp" } }), { s });
+  // (one multimodal bill by road: declared at the crossing, or on under customs transit to a post inland)
+  const multimodal = () => (s.mode === "rail" ? MULTIMODAL.rail : renderBi(msg(inlandRoad(s) ? "process.multimodal.roadInland" : "process.multimodal.roadBorder", { fbl: { docType: "FBL" } }), { s }));
   const base = (k === "payment" && s.payment === "cad" && ((s.collection && COLLECTION[s.collection]) || COLLECTION.detail)) || (k === "proforma" && s.payment === "advance" && PROFORMA_ADVANCE) || (k === "proforma" && s.payment === "cad" && PROFORMA_COLLECTION) || (k === "proforma" && s.payment === "open" && PROFORMA_DEAL)
-    || (k === "papers" && clearanceOf(s) && PAPERS_ARRANGED[clearanceRole(s)!]) || (k === "shipping" && s.multimodal && (s.mode === "rail" ? MULTIMODAL.rail : MULTIMODAL.detail))
+    || (k === "papers" && clearanceOf(s) && PAPERS_ARRANGED[clearanceRole(s)!]) || (k === "shipping" && s.multimodal && multimodal())
     || (k === "supplier" && openedShipped(s) && SUPPLIER_SHIPPED) || (k === "supplier" && s.payment === "lc" && SUPPLIER_CREDIT)
-    || (s.mode === "sea" && k === "arrival" && ((s.billKind === "swb" && STEP[k].swb) || (telexRelease(s) && STEP[k].telex) || (s.billKind === "paper" && (banks ? ARRIVAL_BANKS : ARRIVAL_COURIER)) || (s.billKind === "ebl" && STEP[k].ebl)))
+    || (s.mode === "sea" && k === "arrival" && ((s.billKind === "swb" && STEP[k].swb) || (telexRelease(s) && STEP[k].telex) || (s.billKind === "paper" && (banks ? arrivalBanks() : ARRIVAL_COURIER)) || (s.billKind === "ebl" && STEP[k].ebl)))
+    || (k === "arrival" && inlandRoad(s) && renderBi(msg("process.arrival.inland")))
     || STEP[k].detailBy?.[s.mode] || STEP[k].detail;
   const financed = k === "payment" && financingOf(s) ? FINANCED[financingKind(s)!] : undefined;
   // (the agent that issues the delivery order as the file's bill makes it, where it isn't the carrier's: under a

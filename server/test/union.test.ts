@@ -195,10 +195,19 @@ describe("goods made outside the Union, shipped from a member state (В-46, A8-0
     expect(steps(zone)).toContain("declaration");
   });
 
-  it("take no broker while they are goods of the Union", () => {
+  it("take no broker from the importer while they are goods of the Union; a broker opening one for its client runs it with no declaration", () => {
     expect(() => open("DE", "KZ", { broker: "tpartner" })).toThrow(expect.objectContaining({ code: "union_no_broker" }));
     expect(() => open("CN", "KZ", { broker: "tpartner" })).toThrow(expect.objectContaining({ code: "union_no_broker" }));
     expect(() => open("CN", "KZ", { broker: "tpartner", freeZone: true })).not.toThrow();
+    // (the broker opens it for its client, under its appointment in force: the owner, 17 December)
+    const brk = { org: "tpartner", person: "p-orlov" };
+    const id = COMMANDS.createShipment(st, brk, withProducts({ mode: "rail", country: "KZ", post: "moscow_rail", importer: "gorizont", exporter: "ningbo", currency: "USD", incoterm: "CPT Moscow",
+      codes: ["6109100000"], share: false, payment: "open", etd: "2026-10-05", eta: "2026-10-15" }) as never) as string;
+    expect(file(id)).toMatchObject({ importer: "gorizont", broker: "tpartner", createdBy: "tpartner" });
+    expect(steps(id)).not.toContain("declaration");
+    expect(steps(id)).toContain("taxes");
+    expect(row(id, "TAXAPP")?.owner).toBe("gorizont");
+    expect(JSON.stringify(planOf("gorizont", id))).not.toMatch(/customs declaration/i);
   });
 
   it("are asked their post once they are foreign: flagged until the importer names one", () => {

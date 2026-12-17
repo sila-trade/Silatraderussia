@@ -18,6 +18,7 @@ import type { BankSet, ChecklistItem, Doc, DocType, DutyBasis, JoinAsk, JoinLink
 import { financeable, throughBanks } from "./types";
 import { bankAtWork, bankSpace, clientOffSila, CUSTOMS, docsOn, importerSide, seesDoc, sentFromFile, getsLater, usersOf } from "./view";
 import { listIn, ruOf } from "../i18n";
+import { msg, renderBi } from "./msg";
 import { addedPoint, askerOpened, brokerAskOpen, docIn, fromQuestion, refusingBank, replacedIn, requestOpen, requestOpened, rowAskedBy, rowDoc, rowDocId, rowSharedWith, sentBack, toAskOf, toSend } from "./rows";
 import { brokerAskedOn, brokerAwaited, clearanceNaming, clearanceOf, clearanceParty, isCancelled, openedShipped, orderAnswer, orderAnswered, orderChange, sentOutOfView } from "./stage";
 import { actsOf, advanceSentOf, adviceOf, bankDeclined, bankHoldOf, bankReleaseOf, bankSettledAt, cancelAccepted, cancelAnswer, cancelOutcome, cancelSent, collectingAnswer, collectionAnsweredBy, creditCancelled, creditCancelOf, financingAnswer, financingOf, holdingBank, holdReleased, inBankSet, instructionOf, paperInOf, receivedOf, replacementOf, setOriginalsSent } from "./money";
@@ -593,8 +594,12 @@ export const canAskDocument = (st: St, s: Shipment, a: Actor) => !!person(st, a)
  * 7(b), 10(a)) and one presenting a collection acts on its instructions; goods of no commercial value whose documents the
  * supplier has sent are a sale of a file of their own.
  */
+/** The bank at work holds the payment as it is: its own credit or collection, as the file is paid (`pay`, the key the
+ * file's words choose by: a credit, else the collection). */
+export const payKey = (s: Pick<Shipment, "payment">) => (s.payment === "lc" ? "lc" : "cad");
+export const paymentHeld = (s: Pick<Shipment, "payment">): Bi => renderBi(msg("policy.paymentFixed.bank", { pay: { key: payKey(s) } }));
 export function paymentFixed(st: Pick<State, "docs" | "bankSets">, s: Shipment): Bi | undefined {
-  if (s.bank && bankAtWork(st, s, s.bank)) return { en: "The bank is acting on this file's credit or collection: the payment stays as it is", ru: "Банк действует по аккредитиву или инкассо этого досье: платеж остается без изменений" };
+  if (s.bank && bankAtWork(st, s, s.bank)) return paymentHeld(s);
   if (s.payment === "ncv" && s.checklist.some((i) => i.owner === s.exporter && docIn(i))) return { en: "The supplier has sent its documents for goods of no commercial value: a sale of them is a file of its own", ru: "Поставщик направил документы на товары без коммерческой стоимости: их продажа — отдельное досье" };
   return undefined;
 }

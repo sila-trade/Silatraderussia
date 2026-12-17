@@ -2,7 +2,7 @@ import { type Bi, lowerFirst, lowerFirstRu, ruOf } from "../i18n";
 import { HOME } from "./home";
 import { COUNTRY, docOn, multimodalTo, originGroup, PAYMENTS, POSTS, postTakes, transportRowType } from "./catalog";
 import { creditsToDraw } from "./policy";
-import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, choicesAnswered, choicesSaid, validPicks, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT, withinUnion } from "./engine";
+import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, choicesAnswered, choicesSaid, validPicks, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT, withinUnion, viaThird } from "./engine";
 import { buyerCarries } from "./incoterms";
 import { incotermChoices } from "./incoterm-words";
 import { goodsName, tariffLines } from "./tariff";
@@ -164,8 +164,10 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // (a crossing only for goods from its neighbour or through it: QA CA-02, RL-03)
   const posts = Object.entries(POSTS).filter(([k, p]) => p.mode === mode && (mode !== "rail" || !f.multimodal || multimodalTo(mode, k)) && postTakes(k, leaves || undefined));
   // a mode with one customs post arrives there; by sea the importer says which port
-  // (goods of the Union cross no customs border: no post, QA CW-06, RC-05)
-  const post = union ? "" : posts.some(([k]) => k === f.post) ? f.post : posts.length === 1 ? posts[0][0] : "";
+  // (goods of the Union cross no customs border: no post, QA CW-06, RC-05; except through a third country, where they
+  // keep their crossing under customs transit, ТК ЕАЭС ст. 302 п. 3, as createShipment asks)
+  const noPost = union && !(!!mode && viaThird({ mode, origin: { country, from: leaves || undefined } }));
+  const post = noPost ? "" : posts.some(([k]) => k === f.post) ? f.post : posts.length === 1 ? posts[0][0] : "";
   const terms = mode ? incotermChoices(mode, byBroker) : [];
   const incoterm = terms.some((t) => t.k === f.incoterm) ? f.incoterm : "";
   // the customs clearance left to another party, which names the broker: the importer's forwarder (whatever the terms),
@@ -267,10 +269,10 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     supplier: !!f.exporter && (f.exporter !== "__new" || (!!f.newName.trim() && isEmail(f.newEmail) && !!f.newCountry)) && !!country && !barred && (!asksFrom || !!leaves),
     goods: codesOk && othersOk && !valueBad && !(fee && "missing" in fee && fee.missing === "value"),
     deal: !!mode && !!incoterm && !!f.payment && (!others.length || SEVERAL.includes(f.payment)) && (mode !== "sea" || !!f.bill),
-    transport: (union || !!post) && fwdOk,
+    transport: (noPost || !!post) && fwdOk,
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);
-  return { union, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
+  return { union, noPost, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
 }
 export type WizardModel = ReturnType<typeof wizardModel>;

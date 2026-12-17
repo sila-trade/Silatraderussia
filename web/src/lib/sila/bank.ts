@@ -424,7 +424,7 @@ export function againstTerms(st: Pick<State, "docs"> & Partial<Pick<State, "orgs
     const at = tr.transshipAt?.trim(), boxed = !!tr.container?.trim() || tr.type === "FBL";
     const ref = { code: `${k.ref}` }, type = { docType: tr.type };
     rows.push({ label: b("Transshipment", "Перегрузка"), ok: !at || boxed,
-      detail: renderBi(!at ? msg("bankRules.transship.none", { ref, type }) : msg(boxed ? "bankRules.transship.acceptable" : "bankRules.transship.refusable", { ref, type, at: { code: at } }), { s }),
+      detail: renderBi(!at ? msg("bankRules.transship.none", { ref, type }) : boxed ? msg("bankRules.transship.acceptable", { ref, type, at: { code: at }, why: { key: tr.type === "FBL" ? "fbl" : "container" } }) : msg("bankRules.transship.refusable", { ref, type, at: { code: at } }), { s }),
       docs: [tr.id, k.doc], credit: true });
   }
   // a credit that prohibits partial shipments (field 43P) and a bill with cargo shut out: the rest goes on another bill, a

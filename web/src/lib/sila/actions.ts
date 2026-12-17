@@ -37,7 +37,7 @@ import { postToday } from "./arrival";
 import { declAdvance, declarationDueBy, declarationOf, declStage, fileDeclaration, filedInCustoms, ownDeclaration, reviewStale, reviewStands, undoneFilings } from "./declared";
 import { reviewChangedWords } from "./customs-words";
 import { flag, need, needNone, type Blocker } from "./refuse";
-import { canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetParts, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
+import { payKey, paymentHeld, canChangeSupplier, canManageFinances, canNameSupplier, opensFor, opensOn, recordsClients, canTopUp, canChooseValuationMethod, canReuseContract, canUndoFiling, datesAfterFiling, bankActFrom, exemptionFrom, bankKeepsGoods, instructsBankOnGoods, bankCredit, fromBank, namesCompany, issuesTheBill, checksDraftBill, asksBillAmendment, isFileBroker, takesBack, isTeamAdmin, onTeam, changesAccess, headsPost, confirmsReading, verifiedAsSupplier, actsAsImporter, actsAsSeller, ownsBill, issuesEbl, canSendOriginals, appointsBroker, invitesBroker, invitesClients, canSetMandateSharing, canEndMandate, canRecordBrokerContract, canShareAsk, canWithdrawAsk, canSendDoc, messageable, canWithdrawBlAmendment, askRefusal, canUndoReview, shareTargets, canAskDocument, canAddSupplier, canChooseSender, senderChoosable, canAskFinancing, canAnswerFinancing, canHandOver, handTargets, canReleaseByTelex, canSetCarriage, canRedirect, canMarkReviewed, bankJoined, creditsToDraw, remindable, canRecordGuarantee, canAskAnotherBank, canReturnGuarantee, canReturnGuaranteeToBank, canCancelGuarantee, canReceiveBills, canRecordDutyExempt, exemptLines, canReturnOriginals, canRecordAfterFiling, canConfirmPayment, canMarkPaid, canConfirmPriceChange, canRecordEarlyRelease, tripDocFor, releaseDue, goodsHere, takesDelivery, canOpenAsked, canSendAdvice, canSendSetOriginals, canReceiveOriginals, unpaidEnded, byLink, agencySees, onBanksSide, canPlanAgency, amends, atCustoms, eblReady, isLive, canNameForwarder, canAskForOrder, canAddOrg, claimsAccount, canClearFiles, canRecordExemption, canAnswerListed, canSetPurpose, canSetParts, canSetDevice, canChooseProducts, canSetProformaServes, canRemoveOrg, canRemovePersonAt, canRenamePersonAt, canCloseCompany, seatEndBlock, canReplace, canSetDistribution, canDelete, leftFile, applicationComplete, canCheckByHand, canAddPersonAt, canChangeEmail, canAnswerAppointment, canAnswerShipment, canKeepPapers, canSetContact, canSetCustomsCode, canSetOwnEmail, canMakeBankSet, papersMissing, canAddToCorrection, canAnswerBrokerAsk, canAskImporter, canAskSellerFor, canReturn, canReviewRegulation, canSendEblAway, canAnswerSurrender, canShare, customsSees, isParty, isSila, onImporterSide, releaseTargets, canNameBank, canNameSellerBank, canTransferEbl, canPresentSet, canPresentNow, canActOnSet, canAnswerAmendment, canAnswerWaiver, canAnswerPresentation, canDeclineCredit, canAcceptOrder, canDeclineOrder, canAnswerOrderChange, canWithdrawOrderChange, canAnswerCollection, canReleaseGoods, billNotHeld, canReplyQuestion, canPassOn, awaitsVerification, givesPapers, canSetCollectionTerms, canInstructCollection, canDeclineAmendment, declinableAs, bankHolds, creditStands, canSendCreditCancel, canAnswerCreditCancel, canRecordCreditCancel, canRecordBankReleaseFromNotice, canSetBackstop, canRecordStep, canAddInvoice, canDropInvoice, canNameBroker, canOpenJoinLink, canCloseJoinLink, canDecideJoin, joinLinkOpen, sendRecipients, canReclassify, holdsEbl, openLinksTo, COMMAND_DESKS, deskOfKind, LINK_COMMANDS } from "./policy";
 import { readOtherwise, type FileReads } from "./form-reading";
 import { acceptRulebook, byHand, entitledHolder, innGiven, kppGiven, NAMES_SIGNERS, rulebookAccepted, namedAs, surrenderee, validBic, validCarrierCode, validLei } from "./parties";
 import { BANK_PAPERS, bankAtWork, bankSpace, clientOffSila, commercialSet, CUSTOMS, docsOn, importerSide, inForce, needsDoc, releasePlan, seesChecklist, seesDoc, toRelease, usersOf, getsLater } from "./view";
@@ -1154,15 +1154,15 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   need(!barredOther, "prohibited", `${barredOther?.what.en} (${barredOther ? citeText(barredOther.cite).en : ""})`);
   const kw = tariffLines(d.lines ?? [...(d.codes ?? []), ...others.flatMap((o) => o.codes)].map((hs) => ({ hs })));
   need(!!kw || !tariffReady(), "goods_from_tariff", "Pick the goods from the ТН ВЭД ЕАЭС, line by line", "Выберите товары по ТН ВЭД ЕАЭС, позиция за позицией");
-  // (what the goods are, where their code doesn't settle the documents they need: said with the code, so the file opens
-  // asking its documents and asks nothing after)
-  const picked = [...new Set((kw ?? []).map((l) => l.code))];
-  need(choicesAnswered(picked, d.products), "products_needed", "Say what the goods are under each code whose documents the code alone doesn't settle", "Укажите, что представляют собой товары, по каждому коду, документы для которого не определяются одним кодом");
   notProhibited(kw);
   // nor goods of an origin the law bars outright (a prohibition on every good of named countries): the importer states the
   // origin as it opens the file
   const barred = barredOrigin(d.country);
   need(!barred, "prohibited", `${barred?.what.en} (${barred ? citeText(barred.cite).en : ""})`);
+  // (what the goods are, where their code doesn't settle the documents they need: said with the code, so the file opens
+  // asking its documents and asks nothing after)
+  const picked = [...new Set((kw ?? []).map((l) => l.code))];
+  need(choicesAnswered(picked, d.products), "products_needed", "Say what the goods are under each code whose documents the code alone doesn't settle", "Укажите, что представляют собой товары, по каждому коду, документы для которого не определяются одним кодом");
   const goods = kw ? goodsName(kw) : d.goods ?? { en: "", ru: "" };
   // where the goods leave from is a place of UN/LOCODE's, in the country they leave
   const at = d.locode ? placeOf(d.locode) : undefined;
@@ -1209,9 +1209,10 @@ export function createShipment(st: State, a: Actor, d: NewShipment): string {
   const arranging = d.clearance;
   need(!arranging || actsAsImporter(st, { importer }, a), "importer_arranges", "Only the importer leaves the clearance to another party", "Передать таможенное оформление другой стороне может только импортер");
   need(!arranging || (!d.broker && !d.awaitingBroker), "has_broker", "The shipment has its broker: the clearance isn't left to another party", "У поставки есть таможенный представитель: оформление другой стороне не передается");
-  // goods of the Union from another member state are declared to no customs (Договор о ЕАЭС ст. 25 п. 1 пп. 5): no broker
-  // takes the file (QA CW-06, RC-05)
-  need(!union || (!d.broker && !d.awaitingBroker && !arranging), ...UNION_NO_BROKER);
+  // goods of the Union from another member state are declared to no customs (Договор о ЕАЭС ст. 25 п. 1 пп. 5): the
+  // importer gives no broker the file (QA CW-06, RC-05); a broker opening it for its client runs it in the client's
+  // place, with no declaration to make (the owner, 17 December)
+  need(!union || ((!d.broker || d.broker === a.org) && !d.awaitingBroker && !arranging), ...UNION_NO_BROKER);
   const arranger = arranging ? arrangerOf(st, a, arranging, { exporter: d.exporter, incoterm: d.incoterm, mode: d.mode }) : undefined;
   // a further shipment under a letter of credit already on another of the importer's files, to this supplier, that
   // allows partial shipments and hasn't expired (UCP 600 Art. 31 a, 6 d)
@@ -3233,7 +3234,9 @@ export function cancelShipment(st: State, a: Actor, shipId: string, reason: stri
   need(!goodsHere(st, s), "arrived", "The goods have arrived: they are cleared, sent back or given up to customs under its rules, and the file stays open for that", "Товары прибыли: их выпускают, вывозят обратно или отказываются от них в пользу государства по правилам таможни, и досье остается открытым для этого");
   // a bank holding the file's documents acts on them as its credit or its collection instructions require (UCP 600
   // Art. 14-16; URC 522 Art. 4): the file stays open, and the bank's link with it, until it settles them
-  need(!bankHolds(st, s), "bank_at_work", `${orgName(st, s.bank ?? "").en} holds this file's documents under its credit or collection: the file stays open until it settles them`, `${ruOf(orgName(st, s.bank ?? ""))} держит документы этого досье по аккредитиву или инкассо: досье остается открытым до расчета`);
+  // (under the file's own payment: its credit, or the collection)
+  const held = renderBi(msg("fileWords.closeWords.3", { bank: { text: orgName(st, s.bank ?? "") }, pay: { key: payKey(s) } }));
+  need(!bankHolds(st, s), "bank_at_work", held.en, ruOf(held));
   // an eBL issued on the file is title to goods on board: the file stays open until it ends (policy.ts eblLive)
   // goods consigned to a bank that hasn't released them: it holds them at the seller's disposal, and the file stays open
   // until it records them released, where the seller instructs (URC 522 Art. 10; owner, 13 November)
@@ -3713,7 +3716,7 @@ function orderChanges(st: State, s: Shipment, c: Correction): { c: OrderTerms; l
       line(b(many ? "Tariff codes" : "Tariff code", many ? "Коды ТН ВЭД" : "Код ТН ВЭД"), b(listIn(was, "en", { and: false }), listIn(was, "ru", { and: false })), b(listIn(codes, "en", { and: false }), listIn(codes, "ru", { and: false })));
   }
   if ((c.payment && c.payment !== s.payment) || (c.collection && c.collection !== s.collection)) {
-    need(!s.bank || !bankAtWork(st, s, s.bank), "bank_at_work", "The bank is acting on this file's credit or collection: the payment stays as it is", "Банк ведет аккредитив или инкассо по этому досье: форма оплаты остается прежней");
+    need(!s.bank || !bankAtWork(st, s, s.bank), "bank_at_work", paymentHeld(s).en, ruOf(paymentHeld(s)));
     const payment = c.payment ?? s.payment, collection = payment === "cad" ? c.collection ?? s.collection ?? "dp" : undefined;
     out.payment = payment; if (collection) out.collection = collection;
     line(b("Payment", "Оплата"), paymentOf(s)?.name ?? unset, paymentOf({ payment, collection })?.name ?? unset);
@@ -3854,7 +3857,7 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
   if ((c.payment && c.payment !== s.payment) || (c.collection && c.collection !== s.collection)) {
     // a bank that issued the credit is bound by it (UCP 600, Art. 7(b), 10(a)), and one presenting a collection acts on
     // its instructions: the payment stays while either is at work
-    need(!s.bank || !bankAtWork(st, s, s.bank), "bank_at_work", "The bank is acting on this file's credit or collection: the payment stays as it is", "Банк ведет аккредитив или инкассо по этому досье: форма оплаты остается прежней");
+    need(!s.bank || !bankAtWork(st, s, s.bank), "bank_at_work", paymentHeld(s).en, ruOf(paymentHeld(s)));
     s.payment = c.payment ?? s.payment;
     if (s.payment === "cad") s.collection = c.collection ?? s.collection ?? "dp"; else delete s.collection;
     // financing goes with a payment through the banks against payment: another payment ends it
@@ -3906,8 +3909,9 @@ export function correctDetails(st: State, a: Actor, shipId: string, c: Correctio
     // the importer's own lines take it (the supplier's invoice states each line's own); the goods still leave from where
     // they did
     const from = s.origin.from ?? s.origin.country;
-    // (goods of the Union now: a file with its broker, or waiting for one, stays as it is)
-    need(!withinUnion({ origin: { country: c.origin, from, ...(s.origin.freeZone ? { freeZone: true as const } : {}) } }) || (!s.broker && !s.awaitingBroker && !s.clearance), ...UNION_NO_BROKER);
+    // (goods of the Union now: a file waiting for its broker, or left to another party, stays as it is; one its broker
+    // opened for its client it runs on, with no declaration)
+    need(!withinUnion({ origin: { country: c.origin, from, ...(s.origin.freeZone ? { freeZone: true as const } : {}) } }) || ((!s.broker || s.createdBy === s.broker) && !s.awaitingBroker && !s.clearance), ...UNION_NO_BROKER);
     s.origin = { country: c.origin, ...(from !== c.origin ? { from } : {}), ...(from !== c.origin && s.origin.freeZone ? { freeZone: true as const } : {}), ...(s.origin.place ? { place: s.origin.place } : {}), ...(s.origin.locode ? { locode: s.origin.locode } : {}) };
     s.lines = s.lines.map((l) => (l.estimate ? { ...l, origin: c.origin! } : l));
     // the certificate of origin's form follows (the tariff preference's or none), and the goods' approvals by origin
@@ -5567,8 +5571,8 @@ export function closeBankSpace(st: State, a: Actor, shipId: string, bank: string
   // only a space the importer opened: the seller's bank keeps the link the seller gave it
   // a bank whose credit or collection runs keeps its space: what is presented to it is its own to examine and decide
   // (UCP 600, Art. 14–16); the importer instructs it, it doesn't withdraw the documents
-  need(!bankAtWork(st, s, bank), "bank_at_work",
-    "The bank is acting on the credit or the documents presented to it: its space stays open until it releases them", "Банк работает по аккредитиву или представленным ему документам: его раздел открыт до их выдачи");
+  const working = renderBi(msg("policy.bankSpaceOpen", { pay: { key: payKey(s) } }));
+  need(!bankAtWork(st, s, bank), "bank_at_work", working.en, ruOf(working));
   const spaces = st.requests.filter((r) => r.shipment === s.id && r.to === bank && r.from === s.importer && r.state === "open");
   const owed = s.checklist.filter((i) => i.owner === bank && isOpen(i));
   if (!spaces.length && !owed.length) return;

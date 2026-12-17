@@ -112,12 +112,13 @@ export function supplierPickWords(total: number) {
 /**
  * The opening form's further suppliers (new-shipment.tsx): goods bought from more than one supplier and loaded together,
  * each supplier with its goods picked in the ТН ВЭД, as the first's (the owner, 6 November). Under a credit or a
- * collection the shipment has one supplier: one beneficiary, one drawer.
+ * collection the shipment has one supplier: one beneficiary, one drawer, so the deal step offers neither once another
+ * supplier is on the form, and the form doesn't say so beforehand.
  */
 export function otherSuppliersWords(first: string) {
   return {
     title: b("Goods from another supplier", "Товары другого поставщика"),
-    hint: b("Goods bought from more than one supplier and loaded together: each supplier sends its own invoice for its goods. Paid on open account, in advance or of no commercial value; under a letter of credit or a documentary collection, one supplier.", "Товары, купленные у нескольких поставщиков и погруженные вместе: каждый поставщик направляет собственный инвойс на свои товары. Возможно при оплате по открытому счету, авансом или для товаров без коммерческой ценности; при аккредитиве или документарном инкассо — только один поставщик."),
+    hint: b("Goods bought from more than one supplier and loaded together: each supplier sends its own invoice for its goods.", "Товары, купленные у нескольких поставщиков и погруженные вместе: каждый поставщик направляет собственный инвойс на свои товары."),
     add: b("Add another supplier", "Добавить еще одного поставщика"),
     which: b("Which supplier", "Поставщик"),
     newOne: b("A new supplier", "Новый поставщик"),
@@ -199,8 +200,8 @@ export function dealMeansWords(d: { incoterm: string; payment?: Payment | ""; co
           b("The supplier surrenders the originals at origin (telex release): the shipping agent releases the goods to your client without one.", "Поставщик сдает оригиналы в месте отправления (телекс-релиз): морской агент выдает товары клиенту без оригинала."))
         : to(b("The paper originals come to you by courier.", "Оригиналы на бумаге доставляются вам курьером."), b("The paper originals come to your client by courier.", "Оригиналы на бумаге доставляются клиенту курьером."))
       : to(b("No originals: the goods are released to you as named consignee.", "Оригиналы не нужны: товары выдаются вам как грузополучателю, указанному в документе."), b("No originals: the goods are released to your client as named consignee.", "Оригиналы не нужны: товары выдаются клиенту как грузополучателю, указанному в документе.")));
-  if (d.mode === "rail" && d.multimodal) out.push(b("One multimodal bill of lading from origin covers the sea leg to an EAEU port and the rail leg on to the station of destination, where the goods come in customs transit. Its originals come by courier or through the banks.", "Один мультимодальный коносамент от места отправления покрывает морской участок до порта ЕАЭС и железнодорожный до станции назначения, куда товары следуют в режиме таможенного транзита. Оригиналы доставляются курьером или через банки."));
-  if (d.mode === "land" && d.multimodal) out.push(b("One multimodal bill of lading from origin covers the sea leg and the road leg on to the Russian border. Its originals come by courier or through the banks, not with the truck.", "Один мультимодальный коносамент от места отправления покрывает морской и автомобильный участки до границы России. Оригиналы доставляются курьером или через банки, а не вместе с грузом."));
+  // (under one multimodal bill, its originals as the file's payment sends them: through the banks, else by courier)
+  if ((d.mode === "rail" || d.mode === "land") && d.multimodal) out.push(renderBi(msg(d.mode === "rail" ? "goods.multimodal.rail" : "goods.multimodal.road", { fbl: { docType: "FBL" }, how: { key: banks ? "bank" : "courier" } }), { s: { mode: d.mode, multimodal: true } }));
   if (d.bulk) out.push(b(`In bulk on a chartered vessel: the transport document is a charter party bill of lading, and ${sup.en} sends a weight certificate in place of a packing list.`, `Навалом на зафрахтованном судне: транспортный документ — коносамент на условиях чартер-партии, и ${ruOf(sup)} направляет сертификат веса вместо упаковочного листа.`));
   return out;
 }

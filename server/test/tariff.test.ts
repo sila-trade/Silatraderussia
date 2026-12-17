@@ -11,6 +11,7 @@ import fs from "node:fs";
 import { extrasFor } from "@core/library";
 import { goodsName, setTariff, tariffLines, type TariffData } from "@core/tariff";
 import { deltaHolds, everyone } from "./delta";
+import { withProducts } from "./products";
 
 // The supplier's invoice decides the approvals: once its codes are all lines of the EAEU tariff, the file gets the
 // releases they call for and loses the open ones they don't, the supplier's request follows, and the supplier hears of
@@ -86,8 +87,8 @@ describe("the supplier's invoice decides the approvals", () => {
 describe("a new version of the EAEU tariff", () => {
   it("reaches the files not yet declared: what their lines no longer call for leaves them, once per version", async () => {
     const IMP = seat("trade", "dalprodukt", "p-slebedev");
-    const id = (await run(IMP, "createShipment", [{ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner",
-      currency: "USD", incoterm: "DAP", codes: ["0813100000"], share: false }])).result as string;
+    const id = (await run(IMP, "createShipment", [withProducts({ mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner",
+      currency: "USD", incoterm: "DAP", codes: ["0813100000"], share: false })])).result as string;
     const phyto = (await fileOf(id)).checklist.find((i) => i.type === "PHYTO")!.key;
     // the apricots line no longer calls for any agency's release
     const d = JSON.parse(fs.readFileSync(tariffPath(), "utf8")) as TariffData;
@@ -112,15 +113,15 @@ describe("the goods are their lines in the EAEU tariff", () => {
   const base = { mode: "land", country: "TR", locode: "TRMER", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", share: false };
 
   it("opens a file only for goods picked from the tariff, and never for prohibited ones", async () => {
-    await expect(run(IMP, "createShipment", [base])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
+    await expect(run(IMP, "createShipment", [withProducts(base)])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
     // twelve digits that aren't a line of it
-    await expect(run(IMP, "createShipment", [{ ...base, codes: ["9999999999"] }])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
+    await expect(run(IMP, "createShipment", [withProducts({ ...base, codes: ["9999999999"] })])).rejects.toMatchObject({ status: 409, refused: "goods_from_tariff" });
     // a line barred from import
-    await barred("2008991100", () => expect(run(IMP, "createShipment", [{ ...base, codes: ["2008991100"] }])).rejects.toMatchObject({ status: 409, refused: "prohibited" }));
+    await barred("2008991100", () => expect(run(IMP, "createShipment", [withProducts({ ...base, codes: ["2008991100"] })])).rejects.toMatchObject({ status: 409, refused: "prohibited" }));
   });
 
   it("names the goods and decides their kind from the tariff, whatever the browser sends", async () => {
-    const id = (await run(IMP, "createShipment", [{ ...base, goods: { en: "Tyres" }, category: "general", codes: ["0401201101", "0804100000"] }])).result as string;
+    const id = (await run(IMP, "createShipment", [withProducts({ ...base, goods: { en: "Tyres" }, category: "general", codes: ["0401201101", "0804100000"] })])).result as string;
     const s = await fileOf(id);
     expect(s.goods.en).toBe(goodsName(tariffLines([{ hs: "0401201101" }, { hs: "0804100000" }])!).en);
     expect(s.category).toBe("agri");
@@ -132,7 +133,7 @@ describe("the goods are their lines in the EAEU tariff", () => {
   it("keeps every kind of goods the lines are, not the one the file is named by (RL-08)", async () => {
     // plants (Rosselkhoznadzor) and carbon tetrachloride (Rosprirodnadzor, Decision 30 section 1.1): the file is named by
     // the first, offers the second's safety data sheet
-    const id = (await run(IMP, "createShipment", [{ ...base, codes: ["0601101000", "2903140000"] }])).result as string;
+    const id = (await run(IMP, "createShipment", [withProducts({ ...base, codes: ["0601101000", "2903140000"] })])).result as string;
     const s = await fileOf(id);
     expect(s.category).toBe("agri");
     expect(s.kinds).toEqual(expect.arrayContaining(["agri", "chemicals"]));
@@ -140,7 +141,7 @@ describe("the goods are their lines in the EAEU tariff", () => {
   });
 
   it("corrects the goods as tariff lines, with the approvals following, until the invoice lists them", async () => {
-    const id = (await run(IMP, "createShipment", [{ ...base, codes: ["2009891100"] }])).result as string;
+    const id = (await run(IMP, "createShipment", [withProducts({ ...base, codes: ["2009891100"] })])).result as string;
     expect(types(await fileOf(id))).not.toContain("PHYTO");
     await barred("2008991100", () => expect(run(IMP, "correctDetails", [id, { codes: ["2008991100"] }])).rejects.toMatchObject({ refused: "prohibited" }));
     await run(IMP, "correctDetails", [id, { codes: ["2009891100", "0804100000"] }]);
@@ -167,14 +168,14 @@ describe("where the goods leave from is a place of UN/LOCODE's", () => {
   const IMP = seat("trade", "dalprodukt", "p-slebedev");
   const base = { mode: "land", country: "TR", post: "verkhny_lars", etd: day(2), eta: day(4), exporter: "toros", broker: "tpartner", currency: "USD", incoterm: "DAP", codes: ["2009891100"], share: false };
   it("takes the place's name from UN/LOCODE, and only a place in the country the goods leave from", async () => {
-    await expect(run(IMP, "createShipment", [{ ...base, locode: "TRZZZ" }])).rejects.toMatchObject({ refused: "place_from_list" });
-    await expect(run(IMP, "createShipment", [{ ...base, locode: "AEJEA" }])).rejects.toMatchObject({ refused: "place_country" });
-    const id = (await run(IMP, "createShipment", [{ ...base, locode: "TRMER", place: { en: "Somewhere else" } }])).result as string;
+    await expect(run(IMP, "createShipment", [withProducts({ ...base, locode: "TRZZZ" })])).rejects.toMatchObject({ refused: "place_from_list" });
+    await expect(run(IMP, "createShipment", [withProducts({ ...base, locode: "AEJEA" })])).rejects.toMatchObject({ refused: "place_country" });
+    const id = (await run(IMP, "createShipment", [withProducts({ ...base, locode: "TRMER", place: { en: "Somewhere else" } })])).result as string;
     expect((await fileOf(id)).origin).toMatchObject({ country: "TR", locode: "TRMER", place: { en: "Mersin" } });
   });
 
   it("names a transport document's port of loading as UN/LOCODE does, and takes no code the list lacks", async () => {
-    const id = (await run(IMP, "createShipment", [{ ...base, locode: "TRMER" }])).result as string;
+    const id = (await run(IMP, "createShipment", [withProducts({ ...base, locode: "TRMER" })])).result as string;
     const cmr = (await fileOf(id)).checklist.find((i) => i.type === "CMR")!;
     const supplier = await supplierOf(id, "toros", "p-demir");
     await expect(run(supplier, "submitDocument", [id, cmr.key, pdf("cmr-unknown"), null, null, { number: "TGS-CMR-1", polCode: "TRZZZ", consignee: (await fileOf(id)).importer }])).rejects.toMatchObject({ refused: "place_from_list" });

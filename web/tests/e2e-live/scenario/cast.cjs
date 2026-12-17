@@ -15,6 +15,9 @@ const CUSTOMS = {
   airportOfficer: { name: "Дарья Шамшина", email: "d.shamshina@customs.example", title: "Инспектор, авиагрузы" },
   borderHead: { name: "Никита Антонов", email: "n.antonov@customs.example", title: "Начальник таможенного поста МАПП Верхний Ларс", post: "verkhny_lars" },
   novorossiyskHead: { name: "Константин Белов", email: "k.belov@customs.example", title: "Начальник Новороссийского таможенного поста (центр электронного декларирования)", post: "novorossiysk" },
+  // (the posts inland that goods reach under customs transit, by road and by rail: the matrix's pack files, 7a-matrix-setup)
+  lvovskyHead: { name: "Олег Захаров", email: "o.zakharov@customs.example", title: "Начальник Львовского таможенного поста", post: "lvovsky" },
+  moscowRailHead: { name: "Ирина Кудрявцева", email: "i.kudryavtseva@customs.example", title: "Начальник Московского железнодорожного таможенного поста", post: "moscow_rail" },
   desk: { name: "Наталья Морозова", email: "n.morozova@customs.example", title: "Специалист по анализу рисков, предварительное информирование", post: "" },
 };
 const AGENCIES = {
@@ -210,7 +213,8 @@ function russiaPaper(co, { title, titleRu, number, date, validUntil, issuer, iss
 const OFF_SILA_NAMES = { fish: "ООО «Балтийский Улов»", tech: "ООО «Техноимпорт Северо-Запад»", pesticide: "ООО «АгроЗащита»", sheep: "ООО «Степной Двор»",
   medicine: "ООО «ФармаЛинк»", produce: "ООО «Южный Урожай»", chicken: "ООО «Птица Опт»", pepper: "ООО «Пряности Востока»", fridges: "ООО «Холод Трейд»",
   sunscreen: "ООО «Солнечный Берег»", chairs: "ООО «Офис Комфорт»", transformers: "ООО «ЭнергоСнаб»", strips: "ООО «ДиаМед»", water: "ООО «Чистый Источник»",
-  perfume: "ООО «Арома Импорт»", oliveoil: "ООО «Средиземье»", drones: "ООО «АэроВидео»" };
+  perfume: "ООО «Арома Импорт»", oliveoil: "ООО «Средиземье»", drones: "ООО «АэроВидео»",
+  linen: "ООО «Домашний Текстиль»", led: "ООО «СветоТорг»", unionfridges: "ООО «Холод Дом»", cosmetics: "ООО «Бьюти Импорт»", ivd: "ООО «ДиагностикаМед»" };
 function offSila(key, n) {
   const twelve = `1${String(27_800_000_000 + (n % 99_999_999)).padStart(11, "0")}`.slice(0, 12);
   const ogrn = twelve + String(Number(BigInt(twelve) % 11n) % 10);

@@ -3,6 +3,9 @@ import { spellOut } from "./spell";
 import type { Bi } from "../i18n";
 import { SHEET, sheetAs } from "./guide";
 import { LIBRARY } from "./library";
+import { buyerCarries, incotermOf, termsOf } from "./incoterms";
+import { buyerPays } from "./places";
+import { msg, renderBi } from "./msg";
 import type { DocType, Shipment } from "./types";
 
 // What a word on the screen means, for whoever meets it for the first time (behind a "?" next to it,
@@ -72,12 +75,28 @@ export const TERM: Record<Term, { title: Bi; body: Bi }> = {
  * A document, in a sentence or two: what it is, where it shows up on a Russian shipment, and who provides it. On a file,
  * as the file has it: its sea waybill as a sea waybill, its issuer as the file books the transport.
  */
-export function docHelp(type: DocType, s?: Pick<Shipment, "mode" | "billKind" | "originals" | "forwarder"> & OnFile): { title: Bi; body: Bi[] } | undefined {
+export function docHelp(type: DocType, s?: Pick<Shipment, "mode" | "billKind" | "originals" | "forwarder"> & OnFile & { incoterm?: string; termsCode?: string }): { title: Bi; body: Bi[] } | undefined {
   const as = s && type === "BL" ? transportDocType(s) : type;
   const e = LIBRARY.find((x) => x.type === as);
   if (!e) return undefined;
   const who = (s ? sheetAs(s, type) : SHEET[type])?.who;
+  const here = s ? hereOn(type, s, e.here) : e.here;
   // (titled as the file names it, as its row is: "What is Charter party bill of lading?", never "What is Bill of
   // lading?" under a charter party bill's row; manual run 7, M103)
-  return { title: s ? docOn(s, type) : e.name, body: [e.desc, ...(e.here ? [e.here] : []), ...(who ? [who] : [])] };
+  return { title: s ? docOn(s, type) : e.name, body: [e.desc, ...(here ? [here] : []), ...(who ? [who] : [])] };
+}
+
+/**
+ * Where a document shows up, on one file: the library's line names every case (CIF and CIP, the E and F rules, a credit,
+ * an advance and permits); on a file, only the file's own. Who insures and whether customs adds the freight, by the
+ * file's Incoterm (incoterms.ts INCOTERM_RULES, places.ts buyerPays); the proforma's use is its rule's note on the file
+ * (engine.ts ruleNote), so none here. None where the file doesn't settle it yet.
+ */
+function hereOn(type: DocType, s: { incoterm?: string; termsCode?: string }, general?: Bi): Bi | undefined {
+  if (type === "PROFORMA") return undefined;
+  if (type !== "INSCERT" && type !== "FREIGHT") return general;
+  const rule = incotermOf(s.incoterm).rule, t = termsOf(s.incoterm);
+  if (!rule || !t) return undefined;
+  if (type === "INSCERT") return renderBi(msg("library.inscert.here", { rule: { code: rule }, who: { key: t.insures === "seller" ? "seller" : t.transitRisk === "seller" ? "risk" : "buyer" } }));
+  return renderBi(msg("library.freight.here", { rule: { code: rule }, how: { key: buyerCarries(s.incoterm) ? "buyer" : buyerPays(s.incoterm, s.termsCode, "freight") ? "beyond" : "price" } }));
 }

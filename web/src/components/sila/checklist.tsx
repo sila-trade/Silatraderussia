@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ArrowRightLeft, BellRing, Check, ChevronDown, Eye, FilePlus, FileUp, Handshake, MessageSquareText, Plus, RotateCcw, ScanText, Send, Share2, ShieldQuestion, Wrench } from "lucide-react";
 import { fmtDate } from "@/lib/format";
 import { askedAgain, DOC } from "@/lib/sila/catalog";
-import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, choicesPicked, codeChoices, goodsLines, validPicks, ruleNote, rowsAsking } from "@/lib/sila/engine";
+import { dueOf, exemptible, isDueSoon, isOpen, isOverdue, askedRecently, remindedToday, choicesPicked, codeChoices, goodsLines, validPicks, ruleNote, ruleOptional, rowsAsking } from "@/lib/sila/engine";
 import { dotted, type ListedRow } from "@/lib/sila/tariff";
 import { listedRowRef, picksName } from "@/lib/sila/conformity-words";
 import { ProductChoice } from "./product-choice";
@@ -166,7 +166,7 @@ export function Checklist({ s, me, onSubmit, onReturn, onRemind, onView, onOpen,
               <li key={r.id} className="flex flex-wrap items-start gap-3 px-5 py-3">
                 <div className="min-w-0 flex-1 basis-64">
                   <div className="text-[13.5px] font-semibold text-fg">{L(r.label ?? DOC[r.type].name)}</div>
-                  <p className="mt-0.5 text-[12.5px] text-muted">{L(r.optional!)}</p>
+                  <p className="mt-0.5 text-[12.5px] text-muted">{L(ruleOptional(r, s)!)}</p>
                 </div>
                 <button onClick={() => askOptional(me.actor, s.id, r.id)} className={cx(btn.secondary, "max-w-full px-3 py-1.5 text-start")}>
                   {ask ? say(ask) : say(CHECKLIST_UI.addItToTheList)}
@@ -601,7 +601,7 @@ function ProductsSaid({ s, me, readOnly }: { s: Shipment; me: Me; readOnly?: boo
     <div className="space-y-1.5 border-b border-line bg-surface-2 px-5 py-2.5">
       {codes.map((hs) => {
         const picks = choicesPicked(s, hs);
-        if (!picks || open === hs) return <ProductChoice key={hs} hs={hs} picks={picks} readOnly={readOnly} onPick={(p) => { if (validPicks(hs, p)) { chooseProducts(me.actor, s.id, hs, p); setOpen(undefined); } }} />;
+        if (!picks || open === hs) return <ProductChoice key={hs} hs={hs} alone picks={picks} readOnly={readOnly} onPick={(p) => { if (validPicks(hs, p)) { chooseProducts(me.actor, s.id, hs, p); setOpen(undefined); } }} />;
         return (
           <div key={hs} className="flex flex-wrap items-start justify-between gap-2 text-[12.5px] text-muted">
             <span className="min-w-0 flex-1 basis-64"><span className="ltr font-mono text-[12px] text-fg">{dotted(hs)}</span> · {picksName(hs, picks, codeChoices(hs)).map((x) => say(x)).join("; ")}</span>

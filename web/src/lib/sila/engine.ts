@@ -9,7 +9,7 @@ import { modeTerms } from "./mode-words";
 import { buyerPays, countryNamed } from "./places";
 import { clock, demoHash, digest, eblOn, fabricating, newId } from "./env";
 import { carriageBooker } from "./incoterms";
-import { invoiceIsProforma, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
+import { invoiceIsProforma, UNION_MEMBERS, UNION_VIA_THIRD, ORIGINALS_BILLS, statedTermsWords, termsWords, docAs, dueWords, agentName, agentRole, docRef, hasAgent, overland, eblBill, HOUSE_BILLS, CARRIAGE_TYPES, TITLE_BILLS, SEA_BILLS, LADING_DOCS, transportRow, transportRowType, transportDocType, COUNTRY, DOC, docOn, type OnFile, TRANSIT_OPTIONAL, entryKind, GOODS, incotermOf, insideRules, MEAT_HS, nthOf, onList, originGroup, PAPER_TYPES, POSTS, RULES, sellerCarries, termsOf, TRANSPORT_ITEMS, VET_POSTS } from "./catalog";
 import { agencyRef, atRatesOf, barredBy, DEVICE_AGENCY, DEVICE_ROW, NOT_DEVICE_ROW, dotted, saidOf, dutyLine, ftaOn, ftaRate, ftaWith, hasRate, type ListedRow, type TnvedLine, type Unlisted, lineName, lineOf, nameFileGoods, type PrefGroup, tariffLines, tariffReady, toRub, isTariffCode } from "./tariff";
 import type { BlForm, BlKind, Check, ChecklistItem, Collection, Doc, DocType, Goods, ItemState, LedgerEvent, Line, Measure, Milestone, Mode, Org, Originals, Payment, Purpose, Request, Rule, Shipment, Stage, State } from "./types";
 import { throughBanks } from "./types";
@@ -31,6 +31,7 @@ import { arrivesOn, declarationOwed, ratesDay, validOn } from "./declared";
 import { sameCompany } from "./parties";
 import { chainCheck, partsCheck, vehicleCheck } from "./road";
 import { LIBRARY } from "./library";
+import { spelled } from "./spell";
 import { askingBank, offChecklist, refusingBank, sentBack } from "./rows";
 
 const b = (en: string, ru?: string): Bi => ({ en, ru });
@@ -145,6 +146,14 @@ export const toRelease = (s: Pick<Shipment, "origin">) =>
 /** Goods of the Union that reach Russia by road or rail only through a country outside it (Armenia's, through Georgia): under customs transit (ТК ЕАЭС ст. 142 п. 2 пп. 2, ст. 302 п. 3). */
 export const viaThird = (s: Pick<Shipment, "mode" | "origin">) =>
   withinUnion(s) && (s.mode === "land" || s.mode === "rail") && UNION_VIA_THIRD.includes(s.origin.from ?? s.origin.country);
+/** Goods under customs on the way: any but goods of the Union, or goods of the Union through a non-member state (viaThird). */
+export const underCustoms = (s: Pick<Shipment, "mode" | "origin">) => !withinUnion(s) || viaThird(s);
+/**
+ * By road under customs transit: to a post inland, on the transit declaration from where the truck entered the Union
+ * (ТК ЕАЭС ст. 142 п. 3 пп. 2), or goods of the Union through a non-member state (ст. 142 п. 2 пп. 2, ст. 302 п. 3).
+ */
+export const roadTransit = (s: Pick<Shipment, "mode" | "origin"> & { post?: string }) =>
+  s.mode === "land" && (!!(s.post && POSTS[s.post]?.inland) || viaThird(s));
 /**
  * Whether the declaration of the country the goods were released in, as read, shows release for domestic consumption
  * (procedure 40, Решение КТС № 378); undefined until one with its procedure is on the file.
@@ -208,6 +217,7 @@ export function ruleApplies(r: Rule, s: Pick<Shipment, "mode" | "origin" | "cate
   if (r.when.union !== undefined && r.when.union !== withinUnion(s)) return false;
   if (r.when.toRelease && !toRelease(s)) return false;
   if (r.when.viaThird && !viaThird(s)) return false;
+  if (r.when.underCustoms && !underCustoms(s)) return false;
   if (r.when.invoiceUncertified && !s.invoiceUncertified) return false;
   if (r.when.bulk !== undefined && r.when.bulk !== !!s.bulk) return false;
   if (r.when.multimodal !== undefined && r.when.multimodal !== !!s.multimodal) return false;
@@ -660,12 +670,19 @@ const SWB_NOTE: Bi = { en: "Not a document of title and not negotiable: the good
  * proforma's, by how the file is paid for. */
 // (closed with its stop, as a sentence: the notes are kept without one, and shown alone the upload form's line read "…,
 // or to order and endorsed" with none; manual run 7, M106. A sentence that goes on after it drops it: plan.ts sentence)
-export function ruleNote(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind">>, st?: Pick<State, "docs">): Bi {
+type NoteFile = Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind" | "originals">>;
+export function ruleNote(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: NoteFile, st?: Pick<State, "docs"> & Partial<Pick<State, "orgs">>): Bi {
   const n = noteOf(r, s, st), stop = (x: string) => (/[.!?]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`);
   return { en: stop(n.en), ru: stop(ruOf(n)), ...(n.ru ? { ru: stop(n.ru) } : {}) };
 }
-function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "lines" | "mode" | "origin"> & Partial<Pick<Shipment, "payment" | "billKind">>, st?: Pick<State, "docs">): Bi {
+function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: NoteFile, st?: Pick<State, "docs"> & Partial<Pick<State, "orgs">>): Bi {
   if (r.id === "P-PROFORMA" && s?.payment && PROFORMA_NOTE[s.payment]) return PROFORMA_NOTE[s.payment]!;
+  // a multimodal bill's originals as this file sends them: through the banks, by courier, or surrendered at origin
+  if ((r.id === "M-FBL" || r.id === "M-FBL-RAIL") && s) return renderBi(msg("rule.note.originals", { note: { text: r.note }, how: { key: originalsHow({ payment: s.payment, originals: s.originals }) }, telex: { docType: "TELEX" } }));
+  // the line's release by sea against the bill this file has (guide.ts RELEASE), never "the bill of lading or the sea
+  // waybill"; where the declaration is made against it, the rule's own note
+  if (r.id === "M-DO" && s?.mode === "sea" && !HOME.declaration.againstOrder)
+    return renderBi(s.billKind ? msg("rule.note.release", { form: { key: s.billKind === "paper" && s.originals?.how === "telex" ? "telex" : s.billKind }, doc: { docType: "BL" }, telex: { docType: "TELEX" } }) : msg("rule.note.releaseAny"), { s: s as OnFile });
   // a packing list the file keeps whatever the invoice gives (food, a credit calling for it): its reason, never the rule's
   // "not needed where the invoice gives…" (manual run 6, M83)
   const kept = r.id === "B-PL" && s && st && "id" in s ? packingKept(st, s as Shipment) : undefined;
@@ -673,6 +690,10 @@ function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: P
   // a sea waybill has no originals and is never to order: the bill's note isn't its own (a line read "Shows the number
   // of originals… to order and endorsed" on a sea waybill, 7 November)
   if (r.id === "M-BL" && s?.billKind === "swb") return SWB_NOTE;
+  // a bill of lading: its originals where it has paper ones, and whom it is consigned to as the file is paid (consigneeLine),
+  // never "the importer or, through the banks, as the credit or the collection says"
+  if (r.id === "M-BL" && s?.mode === "sea" && st?.orgs && "id" in s && "importer" in s)
+    return renderBi(msg("rule.note.bill", { form: { key: s.billKind === "ebl" ? "ebl" : "paper" }, consignee: { text: consigneeLine({ docs: st.docs, orgs: st.orgs }, s as Shipment) } }));
   // a certificate or declaration of conformity: the regulations it is asked to, each in the form its own list asks (QA RG-07)
   const conf = r.id === "G-COC" ? "COC" : r.id === "G-DOCONF" ? "DOCONF" : undefined;
   const regs = conf && s && st && "id" in s ? regsOnFile(st, s as Shipment, conf) : [];
@@ -680,6 +701,17 @@ function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: P
   if (!s || !r.law || r.law.length < 2) return r.note;
   const notes = [...new Map(askedHere(r, s).flatMap((q) => (q.ask ? [[q.ask.note.en, q.ask.note] as const] : []))).values()];
   return notes.length === 1 ? notes[0] : r.note;
+}
+
+/**
+ * What a document good to add gets the importer, as this file has it: under customs transit by road (roadTransit), the
+ * carnet's approval for carriage under seal on the transit as well, and with a forwarder, the forwarding contract among the
+ * transit declaration's documents; elsewhere the rule's own line, which names no transit.
+ */
+export function ruleOptional(r: Pick<Rule, "optional"> & Partial<Pick<Rule, "id">>, s?: Pick<Shipment, "mode" | "origin"> & { post?: string; forwarder?: string }): Bi | undefined {
+  if (!r.optional || !s) return r.optional;
+  const transit = r.id ? TRANSIT_OPTIONAL[r.id] : undefined;
+  return transit && roadTransit(s) && (r.id !== "M-FWDCONTRACT" || !!s.forwarder) ? transit : r.optional;
 }
 
 /** A rule's document goes on the file when the law asks for it; an optional one, once the importer asked for it. */
@@ -1361,6 +1393,26 @@ export const creditBank = (st: Pick<State, "docs" | "orgs">, s: Shipment): strin
   return by && st.orgs[by]?.kind === "bank" ? by : undefined;
 };
 
+/**
+ * Whom the file's transport document is consigned to, as its payment terms make it (TRADE-FLOWS §5): under a credit, to
+ * the order of the issuing bank, or consigned to it by air and road (the credit says which); under a collection, a bill
+ * to the shipper's order endorsed in blank, and by air or road the importer, or the collecting bank only where it
+ * agreed (URC 522, Art. 10(a)); otherwise the importer, the licence holder (a bill may also be made out to order).
+ */
+export function consigneeLine(st: Pick<State, "docs" | "orgs">, s: Shipment): Bi {
+  const imp = st.orgs[s.importer]?.short ?? spelled(b("the importer", "импортер"));
+  const bank = creditBank(st, s), bn = bank ? st.orgs[bank]?.short : undefined;
+  const bill = s.mode === "sea" && s.billKind !== "swb";
+  const named = { has: { key: bn ? "yes" : "no" }, bank: { text: bn ?? { en: "", ru: "" } } };
+  if (s.payment === "lc") return spelled(renderBi(bill ? msg("guideRules.consigneeLine.lcBill", named) : msg("guideRules.consigneeLine.lcNamed", { ...named, imp: { text: imp } })));
+  if (s.payment === "cad") return bill
+    ? spelled(b("Consignee: to the shipper's order, endorsed in blank, so the bill passes through the banks", "Грузополучатель: приказу грузоотправителя, с бланковым индоссаментом, чтобы коносамент прошел через банки"))
+    : spelled(renderBi(msg("guideRules.consigneeLine.1", { imp: { text: imp } })));
+  return bill
+    ? spelled(renderBi(msg("guideRules.consigneeLine.2", { imp: { text: imp } })))
+    : spelled(renderBi(msg("guideRules.consigneeLine.3", { imp: { text: imp } })));
+}
+
 /** The documents a transport document's several invoices come in: each invoice with its packing list and its certificate
  * of origin (a chamber certifies one invoice), by `part`. */
 /** Documents each supplier (each invoice) sends its own of, read together: the invoice, its packing list, its certificate
@@ -1964,7 +2016,7 @@ export function runChecks(st: Pick<State, "docs" | "orgs" | "shipments" | "paper
   if (tr?.shutOut) checks.push({ key: CHECK.shutOut, label: b("Cargo shut out", "Недогруз"), state: "warn", docs: [tr.id], detail: renderBi(tr.shutOutBill?.trim() ? msg("engine.shutOutBill", { type: { docType: tr.type }, n: { n: tr.shutOut }, bill: { code: tr.shutOutBill.trim() } }) : msg("engine.shutOut", { type: { docType: tr.type }, n: { n: tr.shutOut } })) });
   // 1c. goods of the Union no longer (an invoice or a correction states another origin) come to customs, and a customs post:
   // the importer names it, in how the goods travel (QA CW-06, RC-05)
-  if (!s.post && (!withinUnion(s) || viaThird(s))) checks.push({ key: CHECK.post, label: b("Customs post named", "Таможенный пост указан"), state: "fail", docs: [],
+  if (!s.post && underCustoms(s)) checks.push({ key: CHECK.post, label: b("Customs post named", "Таможенный пост указан"), state: "fail", docs: [],
     detail: b("These goods are no longer goods of the Union: name the customs post they arrive at", "Это уже не товары Союза: укажите таможенный пост, на который они прибывают") });
   // 2. HS codes are lines of the 10-digit ТН ВЭД ЕАЭС (the format alone until the tariff has loaded)
   {

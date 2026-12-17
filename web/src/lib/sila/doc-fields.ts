@@ -2,7 +2,7 @@ import type { Bi } from "../i18n";
 import type { Entered } from "./actions";
 import { financedBy } from "./bank";
 import { msg, renderBi } from "./msg";
-import { carriesPastArrival, DOC_GROUPS, ftaCooName, issuesOriginals, PAPER_RUNS_TO, POSTS } from "./catalog";
+import { carriesPastArrival, DOC_GROUPS, ftaCooName, issuesOriginals, PAPER_RUNS_TO, POSTS, transportDocType } from "./catalog";
 import { amendmentWaiting, asksBank, carriesMedicines } from "./engine";
 import { ENTRY_UI, originIssuerLabel } from "./entry-ui";
 import { formSeller, namesProducerWords, payBankLabels, presentationDaysWords } from "./entry-words";
@@ -149,7 +149,8 @@ export function docFields(type: DocType): Row[] {
     // (uploaded by the importer's side as received, it names who issued it, the agent or the cargo terminal)
     text("issuingBody", (c) => orderIssuerField(carried(c)), { wide: true, start: () => "", show: (c) => c.st?.orgs[c.by ?? ""]?.kind !== "carrier" }),
     // (what it releases and to whom, read against the bill it is issued against: QA LB-12)
-    text("against", ui(ENTRY_UI.billItIsIssuedAgainst), { read: undefined, ltr: true, wide: true, start: () => "" }),
+    // (named as the file's own transport document: its bill by the form agreed, a sea waybill, an eBL, an air waybill)
+    text("against", (c) => (c.s ? renderBi(msg("entry.issuedAgainst", { doc: { docType: transportDocType(c.s) } }), { s: c.s }) : ENTRY_UI.billItIsIssuedAgainst), { read: undefined, ltr: true, wide: true, start: () => "" }),
     { key: "consignee", widget: "consignee", label: ui(ENTRY_UI.goodsReleasedTo), empty: (v) => v === undefined, wide: true },
     // (read off the order as it prints them, for its sender to confirm: live run of 14 December typed all four by hand)
     text("container", ui(ENTRY_UI.containerNumbersAsOnThe), { ltr: true, wide: true, start: () => "" }),

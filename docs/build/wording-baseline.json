@@ -21,7 +21,7 @@
   }
  },
  "composed": {
-  "total": 463,
+  "total": 461,
   "files": {
    "web/src/lib/sila/actions.ts": 58,
    "web/src/lib/sila/bank-words.ts": 23,
@@ -65,7 +65,6 @@
    "web/src/lib/sila/bl-words.ts": 3,
    "web/src/lib/sila/ebl-words.ts": 3,
    "web/src/lib/sila/entry-words.ts": 3,
-   "web/src/lib/sila/guide.ts": 3,
    "web/src/lib/sila/mode-words.ts": 3,
    "web/src/lib/sila/regulation/words.ts": 3,
    "web/src/lib/sila/requests-words.ts": 3,
@@ -92,6 +91,7 @@
    "web/src/lib/sila/desk-page.ts": 1,
    "web/src/lib/sila/ending.ts": 1,
    "web/src/lib/sila/facts-card.ts": 1,
+   "web/src/lib/sila/guide.ts": 1,
    "web/src/lib/sila/kyb.ts": 1,
    "web/src/lib/sila/originals.ts": 1,
    "web/src/lib/sila/package-page.ts": 1,

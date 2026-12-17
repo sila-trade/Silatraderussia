@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import { RULES } from "@core/catalog";
-import { askedHere, ruleNote } from "@core/engine";
+import { askedHere, roadTransit, ruleApplies, ruleNote, ruleOptional, underCustoms } from "@core/engine";
 import { sheetAs } from "@core/guide";
 import { REQUIREMENTS } from "@core/regulation/requirements";
 import type { Shipment } from "@core/types";
@@ -43,5 +43,39 @@ describe("what Sila says of a document several requirements ask", () => {
     const s = { lines: [], origin: { country: "DE" }, mode: "sea" } as unknown as Shipment;
     const n = rule("G-IMPPERMIT").note;
     expect(ruleNote(rule("G-IMPPERMIT"), s)).toMatchObject({ en: `${n.en}.` });
+  });
+});
+
+// Every line a party sees on a file applies to that file's own carriage, payment and post: never a sentence listing what
+// the file doesn't have, "the bill of lading or the sea waybill", "by courier or through the banks" (the owner, 17 December).
+describe("a transport rule's words on a file say the file's own", () => {
+  const sea = (more: object) => ({ lines: [], origin: { country: "CN" }, mode: "sea", ...more }) as unknown as Shipment;
+  const road = (more: object) => ({ lines: [], origin: { country: "TR" }, mode: "land", category: "general", ...more }) as unknown as Shipment;
+
+  it("the line's release names only the bill the file has; a multimodal bill's originals go as the file sends them", () => {
+    const order = (more: object) => ruleNote(rule("M-DO"), sea(more)).en;
+    expect(order({ billKind: "paper" })).toMatch(/issued after arrival against an original bill of lading\.$/);
+    expect(order({ billKind: "paper", originals: { how: "telex" } })).toMatch(/to the consignee named, the bill of lading surrendered at origin \(telex release\)\.$/);
+    expect(order({ billKind: "swb" })).toMatch(/to the consignee the sea waybill names, with no original\.$/);
+    expect(order({ billKind: "ebl" })).toMatch(/against the electronic bill of lading \(eBL\) surrendered for delivery\.$/);
+    const fbl = (payment: string) => ruleNote(rule("M-FBL"), road({ payment, multimodal: true })).en;
+    expect(fbl("lc")).toMatch(/to the border\. The originals go through the banks\.$/);
+    expect(fbl("open")).toMatch(/The originals go to the importer by courier\.$/);
+  });
+
+  it("goods under customs on the way: any but the Union's, or the Union's through a non-member state; by road under customs transit: to a post inland, or through one", () => {
+    expect([road({}), road({ origin: { country: "BY" } }), road({ origin: { country: "AM" } })].map((s) => underCustoms(s))).toEqual([true, false, true]);
+    expect([road({ post: "lvovsky" }), road({ post: "verkhny_lars" }), road({ origin: { country: "AM" } }), sea({ post: "spb" })].map((s) => roadTransit(s))).toEqual([true, false, true, false]);
+    // (the carrier's customs papers are good to add only for goods under customs)
+    expect(["M-TIR", "M-TIRAPPR", "M-VEHLEASE", "M-FWDCONTRACT", "M-CARRCONTRACT"].map((id) => ruleApplies(rule(id), road({ origin: { country: "BY" } })))).toEqual([false, false, false, false, false]);
+    expect(ruleApplies(rule("M-TIR"), road({ origin: { country: "AM" } }))).toBe(true);
+  });
+
+  it("a road document good to add says the transit only under customs transit by road, and the forwarding contract's part in it only with a forwarder", () => {
+    const line = (id: string, more: object) => ruleOptional(rule(id), road(more))!.en;
+    expect(line("M-TIRAPPR", { post: "lvovsky" })).toMatch(/or under customs transit/);
+    expect(line("M-TIRAPPR", { post: "verkhny_lars" })).not.toMatch(/transit/);
+    expect(line("M-FWDCONTRACT", { post: "lvovsky", forwarder: "fwd" })).toMatch(/files the transit declaration/);
+    expect([line("M-FWDCONTRACT", { post: "lvovsky" }), line("M-FWDCONTRACT", { post: "verkhny_lars", forwarder: "fwd" })]).toEqual(["Shows customs who organised the carriage", "Shows customs who organised the carriage"]);
   });
 });

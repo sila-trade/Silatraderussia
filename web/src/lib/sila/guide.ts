@@ -2,8 +2,8 @@ import { msg, renderBi } from "./msg";
 import { spellOut, spelled } from "./spell";
 import { type Cite, citeText } from "./law";
 import type { Bi } from "../i18n";
-import { billForm, COUNTRY, DOC_GROUPS, originGroup, RULES, MODE_DOCS } from "./catalog";
-import { askedHere, creditBank } from "./engine";
+import { billForm, COUNTRY, DOC_GROUPS, originGroup, RULES, MODE_DOCS, type OnFile } from "./catalog";
+import { askedHere, consigneeLine, originalsHow } from "./engine";
 import { tariffLines } from "./tariff";
 import { CHARTER_BILL_ISSUER } from "./mode-words";
 import type { DocType, Shipment, State } from "./types";
@@ -87,7 +87,8 @@ export const SHEET: Partial<Record<DocType, Sheet>> = {
       b("The number of originals and the on-board date", "Количество оригиналов и дата погрузки на борт"),
     ],
     who: b("The shipping line issues it. When a forwarder consolidates the cargo, it issues a house bill under the line's master bill, and at arrival the delivery order.", "Его выдает судоходная линия. Если экспедитор консолидирует груз, он выдает домовой коносамент под мастер-коносаментом линии, а по прибытии — деливери-ордер."),
-    when: b("When the goods are loaded. The originals then travel to the buyer by courier or through the bank, unless it is electronic.", "При погрузке товаров. Затем оригиналы идут покупателю курьером или через банк, если коносамент не электронный."),
+    // (how the originals travel is the file's: sheetAs, by originalsHow)
+    when: b("When the goods are loaded.", "При погрузке товаров."),
     tip: b("Under advance payment, a sea waybill needs no originals at all.", "При авансовом платеже и морской накладной оригиналы не нужны."),
   },
   SWB: {
@@ -252,11 +253,12 @@ export function sheetFor(type: DocType, mode: string): Sheet | undefined {
  * by how the goods are paid for: with the goods already paid for, a sea waybill (no originals at all); through the
  * banks, paper; otherwise an electronic bill of lading, transferred in the file.
  */
-export function blPreference(s: { mode: string; payment?: string; billKind?: string }): Bi | undefined {
+export function blPreference(s: { mode: string; payment?: Shipment["payment"]; billKind?: string; originals?: Shipment["originals"] }): Bi | undefined {
   if (s.mode !== "sea") return undefined;
   // the form the buyer and seller agreed, as the importer recorded it
   if (s.billKind === "ebl") return b("Agreed as an eBL, issued in Sila: title passes in the file, with nothing to courier.", "Согласовано как электронный коносамент, выданный в Sila: права на груз переходят в досье, без курьера.");
-  if (s.billKind === "paper") return b("Agreed as a paper bill of lading: the originals follow by courier or through the banks.", "Согласовано как бумажный коносамент: оригиналы следуют курьером или через банки.");
+  // (its originals as this file sends them: through the banks, by courier, or surrendered at origin)
+  if (s.billKind === "paper") return renderBi(msg("guide.bl.agreedPaper", { bl: { docType: "BL" }, how: { key: originalsHow({ payment: s.payment, originals: s.originals }) }, telex: { docType: "TELEX" } }), { s: { ...s, mode: "sea" } as OnFile });
   if (s.billKind === "swb") return b("Agreed as a sea waybill: no originals to send.", "Согласовано как морская накладная: оригиналы отправлять не нужно.");
   return s.payment === "advance"
     ? b("As the goods are paid in advance, a sea waybill is enough: no originals to courier.", "Поскольку товары оплачены авансом, достаточно морской накладной: оригиналы курьером не отправляются.")
@@ -267,26 +269,8 @@ export function blPreference(s: { mode: string; payment?: string; billKind?: str
 
 const CARRIAGE: readonly DocType[] = MODE_DOCS;
 
-/**
- * Whom the file's transport document is consigned to, as its payment terms make it (TRADE-FLOWS §5): under a credit, to
- * the order of the issuing bank, or consigned to it by air and road (the credit says which); under a collection, a bill
- * to the shipper's order endorsed in blank, and by air or road the importer, or the collecting bank only where it
- * agreed (URC 522, Art. 10(a)); otherwise the importer, the licence holder (a bill may also be made out to order).
- */
-export function consigneeLine(st: Pick<State, "docs" | "orgs">, s: Shipment): Bi {
-  const imp = st.orgs[s.importer]?.short ?? b("the importer", "импортер");
-  const bank = creditBank(st, s), bn = bank ? st.orgs[bank]?.short : undefined;
-  const bill = s.mode === "sea" && s.billKind !== "swb";
-  if (s.payment === "lc") return bill
-    ? b(`Consignee: to the order of ${bn?.en ?? "the issuing bank"}, as the letter of credit says`, `Грузополучатель: приказу ${bn ? ruOf(bn) : "банка-эмитента"}, как указано в аккредитиве`)
-    : b(`Consignee: ${bn?.en ?? "the issuing bank"}, as the letter of credit says, with ${imp.en} to be notified`, `Грузополучатель: ${bn ? ruOf(bn) : "банк-эмитент"}, как указано в аккредитиве; уведомляемая сторона — ${ruOf(imp)}`);
-  if (s.payment === "cad") return bill
-    ? b("Consignee: to the shipper's order, endorsed in blank, so the bill passes through the banks", "Грузополучатель: приказу грузоотправителя, с бланковым индоссаментом, чтобы коносамент прошел через банки")
-    : spelled(renderBi(msg("guideRules.consigneeLine.1", { imp: { text: imp } })));
-  return bill
-    ? spelled(renderBi(msg("guideRules.consigneeLine.2", { imp: { text: imp } })))
-    : spelled(renderBi(msg("guideRules.consigneeLine.3", { imp: { text: imp } })));
-}
+// (whom the transport document is consigned to: one function, in the engine, which the bill's rule note reads too)
+export { consigneeLine };
 
 /** Who issues a transport document, as the file books the transport: a forwarder's house bill only where one carries. */
 const ISSUER: Partial<Record<DocType, Bi>> = {
@@ -312,7 +296,7 @@ const RELEASE: Record<"paper" | "telex" | "swb" | "ebl", { who: Bi; you: Bi }> =
  * eBL's), its issuer as the file books the transport, how the goods are released against it, and no advice on forms the
  * file didn't choose. Without a file, the general sheet.
  */
-export function sheetAs(s: (Pick<Shipment, "mode" | "billKind" | "originals" | "forwarder"> & Partial<Pick<Shipment, "lines" | "origin" | "bulk">>) | undefined, type: DocType): Sheet | undefined {
+export function sheetAs(s: (Pick<Shipment, "mode" | "billKind" | "originals" | "forwarder"> & Partial<Pick<Shipment, "lines" | "origin" | "bulk" | "payment">>) | undefined, type: DocType): Sheet | undefined {
   if (!s) return SHEET[type];
   const sea = s.mode === "sea";
   // the bill by the form the parties agreed for it (catalog.ts billForm)
@@ -327,12 +311,13 @@ export function sheetAs(s: (Pick<Shipment, "mode" | "billKind" | "originals" | "
   // a charter party bill for bulk: the vessel's owners, or their agent for the master, as its row says (link-words.ts
   // issuerWords; UCP 600 Art. 22), never the shipping line (manual run M10, F105)
   if (sea && s.bulk && kind === "BL") g.who = CHARTER_BILL_ISSUER;
-  if (type === "BL" && sea && s.billKind) {
-    // the form is agreed: no advice on the others
-    g.tip = undefined;
-    if (s.billKind === "paper") g.when = telexRelease(s)
-      ? b("When the goods are loaded. It is surrendered at origin (telex release): no originals travel.", "При погрузке товаров. Он сдается в месте отправления (телекс-релиз): оригиналы не отправляются.")
-      : b("When the goods are loaded. The originals then travel to the buyer by courier or through the banks.", "При погрузке товаров. Затем оригиналы идут покупателю курьером или через банки.");
+  // the form is agreed: no advice on the others
+  if (type === "BL" && sea && s.billKind) g.tip = undefined;
+  // a paper bill's originals as this file sends them (originalsHow); surrendered at origin, nobody presents one to collect
+  if (sea && kind === "BL") {
+    const how = originalsHow(s);
+    g.when = renderBi(msg("guide.bl.whenLoaded", { how: { key: how }, telex: { docType: "TELEX" } }));
+    if (how === "telex") g.what = renderBi(msg("guide.bl.whatTelex", { telex: { docType: "TELEX" } }));
   }
   if (type === "DO" && sea && s.billKind) Object.assign(g, RELEASE[s.billKind === "paper" && telexRelease(s) ? "telex" : s.billKind]);
   const variants = BY_REQUIREMENT[type];

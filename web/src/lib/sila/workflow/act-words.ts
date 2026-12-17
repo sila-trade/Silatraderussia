@@ -4,7 +4,7 @@ import { agencyDecides } from "../agency";
 import { byHand, surrenderee } from "../parties";
 import { throughBanks, type BankAct, type BankActKind, type BankSet, type ChecklistItem, type Doc, type DocType, type Shipment, type State, type Ebl } from "../types";
 import { billForm, billOn, customsAt, DOC, docOn, docsNamed, dueWords, incotermOf, papersFor, sellerCarries, TRANSPORT_ITEMS } from "../catalog";
-import { lastToPresent, actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk } from "../bank";
+import { lastToPresent, actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk, docsWithBank, awaitingOriginals } from "../bank";
 import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
@@ -200,8 +200,13 @@ const ACT_BODY: Record<string, (st: St, s: Shipment, now: number) => Msg | Msg[]
   },
   // (its own carriage to book under E and F terms: with a carrier or a forwarder, the seller told when and where to hand
   // the goods over, and the dates added once booked; Incoterms 2020 B4, B10; manual run 11, M143)
-  "carriage.book": (_st, s) => s.etd ? undefined : incotermOf(s.incoterm).rule === "EXW" ? msg("lead.planOf.641", { name: { org: s.exporter } })
-    : msg("lead.planOf.642", { incoterm: { code: s.incoterm ?? "" }, sellers: { list: suppliersOf(s).map((o) => ({ org: o })) }, part2: { text: modeTerms(s.mode).booked } }),
+  // (the importer's forwarder books it for its client, which contracts the carriage under the terms: it books with a
+  // carrier, never "with a carrier or a forwarder"; Incoterms 2020 B4, Civil Code Art. 801)
+  "carriage.book": (_st, s) => { if (s.etd) return undefined;
+    const exw = incotermOf(s.incoterm).rule === "EXW", fwd = !!s.forwarder && orgIn(s, "booking") === s.forwarder, client = { org: s.importer };
+    const sellers = { list: suppliersOf(s).map((o) => ({ org: o })) }, part2 = { text: modeTerms(s.mode).booked };
+    return fwd ? (exw ? msg("lead.planOf.bookFor.exw", { client, name: { org: s.exporter } }) : msg("lead.planOf.bookFor", { incoterm: { code: s.incoterm ?? "" }, client, sellers, part2 }))
+      : exw ? msg("lead.planOf.641", { name: { org: s.exporter } }) : msg("lead.planOf.642", { incoterm: { code: s.incoterm ?? "" }, sellers, part2 }); },
   // (what each agency decided on the goods from its own system, with its reference; a re-test keeps them held until the
   // results; agency-paths)
   // (and where the declaration stands first: approved, the broker files it in the customs system; CI release run 399, road)
@@ -1001,6 +1006,12 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   const left = hand ? s.checklist.filter((i) => i.owner === org && rowSender(s, i) !== org && isOpen(i) && isActionable(i, s, now)) : [];
   if (hand && left.length) return { tone: "wait", title: msg("lead.planOf.638", { them: { org: hand.to } }),
     body: msg("lead.planOf.858", { length: { key: left.length === 1 ? "yes" : "no" }, at: { date: hand.at }, length2: { code: `${left.length}` } }) };
+  // (a bank working from its link, the documents presented to it and nothing yet recorded by it here: it examines them in its own system and the importer
+  // records their release under its reference, so the file never waits on it; its page says so, never that its part
+  // is done; fish and strips runs, 17 December)
+  if (l.tone === "done" && org === s.bank && !st.orgs?.[org]?.member && docsWithBank(st as never, s)
+    && ((st as Partial<Pick<State, "bankSets">>).bankSets ?? []).some((x) => x.shipment === s.id && x.to === org && awaitingOriginals(x)))
+    return { tone: "wait", title: msg("lead.bankOutside.title"), body: msg("lead.bankOutside.body", { name: { org: s.importer } }) };
   if (l.tone === "done") return honouredWords(st, s, org) ?? { tone: "done", title: l.finished ? msg("lead.planOf.451") : msg("lead.planOf.757") };
   // (its papers given, Sila's reviewer verifies it: it waits)
   if (l.tone === "do" && verifyingNow(st, l.act)) return { tone: "wait", title: msg("lead.planOf.9") };

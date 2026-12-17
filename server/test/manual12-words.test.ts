@@ -499,7 +499,8 @@ describe("a document's note shown alone is closed with its stop (D700, manual ru
     const id = open({ billKind: "paper" });
     const rule = st.rules.find((r) => r.id === "M-BL")!;
     const note = ruleNote(rule, file(id), st);
-    expect(note.en).toMatch(/to order and endorsed\.$/);
+    // (its consignee as this file is paid, consigneeLine: never every payment's at once)
+    expect(note.en).toMatch(/^Shows the number of originals and the on-board note\. Consignee: [^.]+\.$/);
     for (const r of st.rules.filter((x) => x.note)) { const n = ruleNote(r, file(id), st); expect(n.en).toMatch(/[.!?]$/); expect(n.en).not.toMatch(/\.\.$/); }
   });
 });

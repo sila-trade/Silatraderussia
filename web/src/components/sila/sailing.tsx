@@ -13,7 +13,7 @@ import { useSay, useTx } from "./bits";
 import { RequiredNote, required } from "./entry";
 import { HOME } from "@/lib/sila/home";
 import { agentsFor } from "@/lib/sila/carrier";
-import { containersAsOnWords } from "@/lib/sila/file-words";
+import { containersAsOnWords, expectedField } from "@/lib/sila/file-words";
 import { T_SAILING_UI } from "@/lib/sila/trade-ui";
 import { UI } from "@/lib/sila/ui-words";
 import { NewCompanyFields, newCompany, newCompanyOk } from "./new-company";
@@ -64,7 +64,7 @@ export function SailingFields({ s, me, value, onChange, containers = true, issue
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <div><label className={label} htmlFor="sail-etd">{say(departedField(s.mode))}</label><DayInput id="sail-etd" value={value.etd} onChange={(e) => onChange({ ...value, etd: e.target.value })} className={cx(field, !value.etd && required)} />{!value.etd && <RequiredNote />}</div>
-      <div><label className={label} htmlFor="sail-eta">{s.mode === "land" ? say(T_SAILING_UI.expectedAtTheBorderCarrier) : say(T_SAILING_UI.expectedToArriveCarrierS)}</label><DayInput id="sail-eta" min={value.etd} value={value.eta} onChange={(e) => onChange({ ...value, eta: e.target.value })} className={cx(field, !value.eta && required)} />{!value.eta && <RequiredNote />}</div>
+      <div><label className={label} htmlFor="sail-eta">{say(expectedField(s))}</label><DayInput id="sail-eta" min={value.etd} value={value.eta} onChange={(e) => onChange({ ...value, eta: e.target.value })} className={cx(field, !value.eta && required)} />{!value.eta && <RequiredNote />}</div>
       {s.mode === "sea" && containers && (
         <div className="sm:col-span-2">
           <label className={label} htmlFor="sail-containers">{say(containersAsOnWords(billOn(s)))}</label>

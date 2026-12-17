@@ -6,6 +6,7 @@ import { execute, type Caller } from "../src/core/execute";
 import { installServerEnv, loadTariffFile, tariffPath } from "../src/core/env";
 import { loadScenario } from "../src/core/fixtures";
 import { freshDb } from "./db";
+import { withProducts } from "./products";
 
 // Sila's fee at opening, on the database (decision В-41): switched on in «Финансы» and kept in its table, not the
 // server's configuration; the journal's rows are written with the file, and two files opened at once on a balance for
@@ -37,11 +38,11 @@ describe("the fee at opening, on the database", () => {
 
   it("refuses with no balance, charges once with it, and records the top-up once", async () => {
     expect((await pool.query("select data->>'on' as on from finance where id = 'sila'")).rows).toEqual([{ on: "true" }]);
-    await expect(execute(pool, imp, "createShipment", [open], "o1")).rejects.toMatchObject({ status: 409, refused: "no_balance" });
+    await expect(execute(pool, imp, "createShipment", [withProducts(open)], "o1")).rejects.toMatchObject({ status: 409, refused: "no_balance" });
     const inv = (await execute(pool, imp, "requestInvoice", [3_000], "i1")).result as string;
     await execute(pool, sila, "recordTopUp", [inv, paid("PP-17")], "t1");
     await expect(execute(pool, sila, "recordTopUp", [inv, paid("PP-18")], "t2")).rejects.toMatchObject({ refused: "already_paid" });
-    const id = (await execute(pool, imp, "createShipment", [open], "o2")).result as string;
+    const id = (await execute(pool, imp, "createShipment", [withProducts(open)], "o2")).result as string;
     const { rows } = await pool.query("select kind, rub::float8 as rub, shipment from billing_ledger where org = 'gorizont' order by at, kind");
     expect(rows.filter((r) => r.kind === "charge")).toEqual([{ kind: "charge", rub: 2_500, shipment: id }]);
     expect(rows.filter((r) => r.kind === "topup")).toHaveLength(1);
@@ -50,7 +51,7 @@ describe("the fee at opening, on the database", () => {
   it("charges one of two files opened at once on a balance for one", async () => {
     const inv = (await execute(pool, imp, "requestInvoice", [3_000], "i1")).result as string;
     await execute(pool, sila, "recordTopUp", [inv, paid("PP-17")], "t1");
-    const out = await Promise.allSettled([execute(pool, imp, "createShipment", [open], "p1"), execute(pool, imp, "createShipment", [open], "p2")]);
+    const out = await Promise.allSettled([execute(pool, imp, "createShipment", [withProducts(open)], "p1"), execute(pool, imp, "createShipment", [withProducts(open)], "p2")]);
     expect(out.filter((o) => o.status === "fulfilled")).toHaveLength(1);
     expect((await pool.query("select 1 from billing_ledger where kind = 'charge'")).rowCount).toBe(1);
   });
