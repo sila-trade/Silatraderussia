@@ -166,10 +166,10 @@ export function SiteFooter() {
   const tx = useTx();
   return (
     <footer className="border-t border-line bg-white">
-      <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 gap-y-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.3fr_repeat(4,minmax(0,1fr))]">
+      <div className="mx-auto grid max-w-[1240px] grid-cols-2 gap-x-6 gap-y-10 px-5 py-14 sm:px-8 lg:grid-cols-[1.3fr_repeat(3,minmax(0,1fr))]">
         <div className="col-span-2 max-w-xs lg:col-span-1">
           <Logo lang={lang} size="sm" />
-          <p className="mt-4 text-small text-muted">{tx("Foreign trade and customs on one platform", "Внешняя торговля и таможня на одной платформе")}</p>
+          <p className="mt-4 text-small text-muted">{tx("The foreign trade and customs ecosystem", "Экосистема внешней торговли и таможни")}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="ltr mt-4 inline-block text-small font-medium text-accent-text hover:text-navy-800">{CONTACT_EMAIL}</a>
           <div className="mt-4"><LangToggle site up align="start" className="-ms-2.5 rounded-lg text-muted hover:bg-ice-50 hover:text-fg" /></div>
         </div>

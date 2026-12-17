@@ -43,7 +43,7 @@ export default function HowItWorks() {
     <SitePage>
       <PageHero
         title={tx("How Sila works", "Как работает Sila")}
-        sub={tx("One consignment, every party to the deal and the same verified data, from the order to release.", "Одна партия, все участники сделки и одни проверенные данные от заказа до выпуска товаров.")}
+        sub={tx("Every party to the deal works in one ecosystem on one consignment and the same verified data, from the order to release.", "Все участники сделки работают в одной экосистеме с одной партией и одними проверенными данными, от заказа до выпуска товаров.")}
         visual={<ScreenMini scene="shipments" />} />
       <Section tone="white" title={tx("From the order to release", "От заказа до выпуска")}>
         <div className="space-y-14 sm:space-y-20">

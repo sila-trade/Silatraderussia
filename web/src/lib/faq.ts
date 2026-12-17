@@ -11,8 +11,8 @@ export type FaqItem = { id: string; for: Audience[]; q: Tri; a: Tri; link?: { hr
 export const FAQ: FaqItem[] = [
   { id: "what", for: ["general"],
     q: b("What is Sila?", "Что такое Sila?"),
-    a: b("A platform for foreign trade and customs. Every party to a deal, from the supplier abroad to customs and the banks, works on one consignment with the same verified data, and the documents are checked before the goods arrive.",
-      "Платформа для внешней торговли и таможни. Все участники сделки, от иностранного поставщика до таможни и банков, работают с одной партией и одними проверенными данными, а документы проверяются до прибытия товаров."),
+    a: b("The ecosystem for foreign trade and customs. Every party to a deal, from the supplier abroad to customs and the banks, works on one consignment with the same verified data, and the documents are checked before the goods arrive.",
+      "Экосистема внешней торговли и таможни. Все участники сделки, от иностранного поставщика до таможни и банков, работают с одной партией и одними проверенными данными, а документы проверяются до прибытия товаров."),
     link: { href: "/platform/how-it-works/", label: b("How Sila works", "Как работает Sila") } },
   { id: "customs-system", for: ["general", "brokers", "customs"],
     q: b("Does Sila replace the customs systems?", "Заменяет ли Sila системы таможни?"),

@@ -7,8 +7,8 @@ import { LiveErrors } from "@/components/live";
 import { BRAND } from "@/lib/brand";
 import { HOME } from "@/lib/sila/home";
 
-const DESCRIPTION = "Все участники внешнеторговой сделки, от иностранного поставщика до таможни и банков, работают с одними проверенными данными. Документы каждой партии проверяются до прибытия товаров.";
-const TITLE = `${BRAND.name.en} | Внешняя торговля и таможня на одной платформе`;
+const DESCRIPTION = "Все участники внешнеторговой сделки, от иностранного поставщика до таможни и банков, работают в одной экосистеме с одними проверенными данными. Документы каждой партии проверяются до прибытия товаров.";
+const TITLE = `${BRAND.name.en} | Экосистема внешней торговли и таможни`;
 
 export const metadata: Metadata = {
   // a link to the site, shared in a chat or a post, shows its card (app/opengraph-image.png) and name: the image's address
