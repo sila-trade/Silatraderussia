@@ -304,6 +304,8 @@ async function start() {
       // the form starts empty: the paper's own number, the registration's and the licence's as the company registered them
       await p.fill("#e-number", [nums.cr, nums.licence][i] ?? `P-${base.slice(1)}-${i}`);
       if (await p.locator("#e-validUntil").count()) await p.fill("#e-validUntil", "2027-06-30");
+      // (a carrier's conditions of carriage come with its carrier code: a line's SMDG code; refused without one)
+      if (await p.locator("#p-code").count() && !(await p.locator("#p-code").inputValue())) await p.fill("#p-code", nums.carrierCode ?? "ASCL");
       await p.getByRole("button", { name: T(/^Sign and add$/) }).click(); await p.waitForTimeout(400);
       await signHere(p, pw); await p.waitForTimeout(1500); n++;
     }
