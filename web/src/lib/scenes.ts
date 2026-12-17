@@ -38,6 +38,7 @@ export const SCENES = {
   hero: { title: { en: "A shipment file in Sila: the documents the shipment needs, who owes each one and by when", ru: "Досье поставки в Sila: документы, необходимые для поставки, кто и к какому сроку должен представить каждый" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "documents", as: IMPORTER, height: 680, phoneHeight: 600 },
   file: { title: { en: "A shipment file", ru: "Досье поставки" }, page: "trade/shipment", params: { id: "SF-26-0421" }, as: IMPORTER, height: 600 },
   open: { title: { en: "Opening a shipment file", ru: "Открытие досье поставки" }, page: "trade/new", as: IMPORTER, height: 680 },
+  permits: { title: { en: "The documents the commodity code calls for, with the lists that name it", ru: "Документы, которые требует код ТН ВЭД, и перечни, в которых он указан" }, page: "trade/shipment", params: { id: "SF-26-0421" }, hash: "documents", as: IMPORTER, height: 620 },
   duty: { title: { en: "The goods and their duty, by the commodity code", ru: "Товары и пошлины по коду ТН ВЭД" }, page: "trade/shipment", params: { id: "SF-26-0421" }, hash: "customs", as: IMPORTER, height: 640 },
   documents: { title: { en: "The file's documents", ru: "Документы досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "documents", as: IMPORTER, height: 620 },
   checks: { title: { en: "Checks on a file", ru: "Проверки досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "checks", as: IMPORTER, height: 620 },
