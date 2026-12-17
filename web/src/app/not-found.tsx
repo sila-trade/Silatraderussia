@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { ArrowRight, CircleHelp, FileStack, BarChart3 } from "lucide-react";
+import { ArrowRight, BarChart3, CircleHelp, Route } from "lucide-react";
 import { Card, PageHero, Section, SitePage, useTx } from "@/components/site/shell";
 import { btnLg } from "@/components/ui";
 
@@ -19,8 +19,8 @@ export default function NotFound() {
       <Section tone="white">
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Card icon={BarChart3} href="/analytics/" title={tx("Analytics", "Аналитика")}>{tx("Trade data for the state, customs and business", "Данные о торговле для государства, таможни и бизнеса")}</Card>
-          <Card icon={FileStack} href="/platform/shipment-files/" title={tx("Shipment files", "Досье поставок")}>{tx("Every document a shipment needs, in one file", "Все документы поставки в одном досье")}</Card>
-          <Card icon={CircleHelp} href="/faq/" title={tx("Questions and answers", "Вопросы и ответы")}>{tx("Answers for every party on a shipment", "Ответы для каждого участника поставки")}</Card>
+          <Card icon={Route} href="/platform/how-it-works/" title={tx("How Sila works", "Как работает Sila")}>{tx("From the order to release", "От заказа до выпуска товаров")}</Card>
+          <Card icon={CircleHelp} href="/faq/" title={tx("Questions and answers", "Вопросы и ответы")}>{tx("Answers for every party to a deal", "Ответы для каждого участника сделки")}</Card>
         </div>
       </Section>
     </SitePage>

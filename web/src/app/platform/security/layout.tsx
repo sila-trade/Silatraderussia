@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const metadata: Metadata = { title: "Безопасность и доверие", description: "Торговые записи, которые никто не может переписать: цифровой отпечаток каждого документа при подписании, каждое действие связано с предыдущим, а цепочка закреплена в публичном блокчейне с независимой отметкой времени." };
+export const metadata: Metadata = { title: "Записи, которым можно доверять", description: "Каждый документ поступает от отправителя, подписывается и сохраняется в истории партии." };
 
 export default function Layout({ children }: { children: React.ReactNode }) {
   return children;

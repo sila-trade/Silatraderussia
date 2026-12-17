@@ -1,24 +1,33 @@
 "use client";
-import { BellRing, FileCheck2, FileOutput, FileText, FolderLock, KeyRound } from "lucide-react";
+import { ListChecks, MessageSquareOff, PackageSearch } from "lucide-react";
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
 
-/** Solutions: importers. */
+/** For business: importers. The consignment's documents collected and checked before the goods arrive. */
 export default function Importers() {
   const tx = useTx();
   return (
     <SolutionPage scene="home-importer"
-      title={tx("Every import's documents in one file", "Документы каждого импорта в одном досье")}
-      sub={tx("Open a file for each shipment: Sila lists the documents it needs, collects them from your supplier and forwarder, and checks each one before the goods arrive.", "Откройте досье на каждую поставку: Sila перечислит нужные документы, соберет их у вашего поставщика и экспедитора и проверит каждый до прибытия товаров.")}
+      title={tx("Your documents, checked before the goods arrive", "Документы партии проверены до прибытия товаров")}
+      sub={tx("Sila sets out the documents a consignment needs, collects them from the supplier, the carrier and the bank, and checks each one while the goods are on the way. Errors are fixed in advance, and your customs broker prepares the declaration from verified data.",
+        "Sila определяет нужные документы, собирает их у поставщика, перевозчика и банка и проверяет каждый, пока товар в пути. Ошибки исправляются заранее, а таможенный представитель готовит декларацию по проверенным данным.")}
       action={{ href: "/contact/#importers", label: tx("Talk to us", "Связаться с нами") }}
-      items={[
-        { icon: FileText, title: tx("Documents from the goods", "Документы по товару"), line: tx("Pick the goods from the tariff; the documents, approvals and duty follow.", "Выберите товар по ТН ВЭД ЕАЭС, и Sila определит нужные документы, разрешения и пошлину.") },
-        { icon: BellRing, title: tx("Requests and reminders", "Запросы и напоминания"), line: tx("Each supplier and forwarder gets a link to what it owes, and a reminder when it is due.", "Каждый поставщик и экспедитор получает ссылку на то, что он должен представить, и напоминание, когда подходит срок.") },
-        { icon: FileCheck2, title: tx("Checked as they arrive", "Проверка при поступлении"), line: tx("A missing document or a mismatch shows before the goods arrive, not at the port.", "Недостающий документ или несоответствие видны до прибытия товаров, а не в порту.") },
-        { icon: KeyRound, title: tx("You decide who gets each document", "Вы решаете, кто получает каждый документ"), line: tx("Documents reach you first; you send each on to your broker, your bank or customs, or have each go automatically to the parties that use it.", "Документы сначала поступают вам; вы передаете каждый своему таможенному представителю, банку или таможне либо настраиваете автоматическую отправку тем, кто с ним работает.") },
-        { icon: FolderLock, title: tx("Company papers given once", "Документы компании — один раз"), line: tx("Your state registration and signatory are given when you register, never per shipment.", "Сведения о государственной регистрации и подписанте указываются один раз при регистрации, а не для каждой поставки.") },
-        { icon: FileOutput, title: tx("Your broker declares", "Декларирует ваш таможенный представитель"), line: tx("Your broker prepares the declaration from the same checked file.", "Ваш таможенный представитель готовит декларацию по тому же проверенному досье.") },
+      compare={[
+        [tx("Documents arrive by email and messenger.", "Документы приходят по почте и в мессенджерах."),
+          tx("Each document is uploaded by whoever issued it.", "Каждый документ загружает тот, кто его выдал.")],
+        [tx("Errors come to light at customs.", "Ошибки обнаруживаются на таможне."),
+          tx("Discrepancies are fixed before the goods arrive.", "Расхождения исправляются до прибытия товаров.")],
+        [tx("The bank, the broker and customs each ask for the same documents.", "Банк, представитель и таможня запрашивают один и тот же комплект по отдельности."),
+          tx("One set of documents serves every party.", "Один комплект документов для всех участников.")],
       ]}
-      end={{ title: tx("Start with your next shipment", "Начните со следующей поставки"), sub: tx("We set up your first file with you.", "Мы вместе с вами откроем первое досье.") }} />
+      items={[
+        { icon: ListChecks, title: tx("Requirements in advance", "Требования заранее"),
+          line: tx("Bans, permits and payments for each commodity code are known before shipment.", "Запреты, разрешения и платежи по каждому коду ТН ВЭД известны до отгрузки.") },
+        { icon: PackageSearch, title: tx("The whole consignment in view", "Вся партия на виду"),
+          line: tx("You see where each document is and what is missing, and decide who receives it.", "Вы видите, где каждый документ партии и чего не хватает, и решаете, кому его передать.") },
+        { icon: MessageSquareOff, title: tx("Fewer requests and assessments", "Меньше запросов и доначислений"),
+          line: tx("Customs receives verified documents, so there are fewer repeated requests and additional assessments.", "Таможня получает проверенные документы, поэтому повторных запросов и доначислений становится меньше.") },
+      ]}
+      end={{ title: tx("Start with your next consignment", "Начните со следующей партии"), sub: tx("We open your first consignment with you.", "Откроем первую партию вместе с вами.") }} />
   );
 }

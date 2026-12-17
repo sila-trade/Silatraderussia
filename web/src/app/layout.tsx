@@ -7,14 +7,14 @@ import { LiveErrors } from "@/components/live";
 import { BRAND } from "@/lib/brand";
 import { HOME } from "@/lib/sila/home";
 
-const DESCRIPTION = "Торговля и таможня на одной платформе: импортеры, экспортеры, экспедиторы, таможенные представители, банки и таможня работают с одним досье поставки, а каждый документ проверяется при подаче.";
-const TITLE = `${BRAND.name.en} · Торговля и таможня на одной платформе`;
+const DESCRIPTION = "Все участники внешнеторговой сделки, от иностранного поставщика до таможни и банков, работают с одними проверенными данными. Документы каждой партии проверяются до прибытия товаров.";
+const TITLE = `${BRAND.name.en} | Внешняя торговля и таможня на одной платформе`;
 
 export const metadata: Metadata = {
   // a link to the site, shared in a chat or a post, shows its card (app/opengraph-image.png) and name: the image's address
   // is the Russian site's (its own domain once it has one), whichever deployment serves the page
   metadataBase: new URL("https://sila-ru.onrender.com"),
-  title: { default: TITLE, template: `%s · ${BRAND.name.en}` },
+  title: { default: TITLE, template: `%s | ${BRAND.name.en}` },
   description: DESCRIPTION,
   openGraph: { type: "website", siteName: BRAND.name.en, title: TITLE, description: DESCRIPTION, url: "/", locale: "ru_RU" },
   twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION },

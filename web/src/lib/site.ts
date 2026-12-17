@@ -1,5 +1,5 @@
 import {
-  Anchor, Banknote, BarChart3, BriefcaseBusiness, Building2, CircleHelp, ClipboardCheck, FileCheck2, FileStack, Info, Landmark, type LucideIcon, Mail, ShieldCheck, Ship, Truck,
+  Banknote, BarChart3, BriefcaseBusiness, Building2, CircleHelp, ClipboardCheck, Info, Landmark, type LucideIcon, Mail, Route, ShieldCheck, Truck,
 } from "lucide-react";
 import type { Tri } from "./i18n";
 import { CONTACT } from "./sila/home";
@@ -10,32 +10,36 @@ const b = (en: string, ru?: string): Tri => ({ en, ...(ru ? { ru } : {}) });
 export type NavItem = { href: string; icon: LucideIcon; title: Tri; desc: Tri };
 export type NavMenu = { key: string; title: Tri; items: NavItem[] };
 
-/** The public site's menus: what the platform does, who it is for (one page per kind of user), and the company. */
+/**
+ * The public site's menus, as the business plan tells it: what Sila gives the state, what it gives business (one page per
+ * kind of user), how the platform works, and the company (the owner, 17 December).
+ */
 export const SITE_NAV: NavMenu[] = [
   {
-    key: "platform", title: b("Platform", "Платформа"), items: [
-      { href: "/platform/shipment-files/", icon: FileStack, title: b("Shipment files", "Досье поставок"), desc: b("One file per shipment, shared by every party", "Одно досье на каждую поставку, общее для всех участников") },
-      { href: "/platform/checks/", icon: FileCheck2, title: b("Document checks", "Проверка документов"), desc: b("Each document checked against the rest of the file", "Каждый документ сверяется с остальными документами досье") },
-      { href: "/platform/ebl/", icon: Anchor, title: b("Electronic bills of lading", "Электронные коносаменты"), desc: b("Title passed by signature, delivery order in the file", "Права на груз передаются подписью, деливери-ордер в досье") },
-      { href: "/platform/security/", icon: ShieldCheck, title: b("Security and trust", "Безопасность и доверие"), desc: b("Signed records anyone can verify", "Подписанные записи, которые может проверить любой") },
-      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Trade data for the state, customs and business", "Данные о торговле для государства, таможни и бизнеса") },
+    key: "state", title: b("For the state", "Для государства"), items: [
+      { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Consignments and risks before the goods arrive", "Партии и риски до прибытия товаров") },
+      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("Control planned while the goods are on the way", "Контроль планируется, пока товар в пути") },
+      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Data on all imports, for decisions", "Данные по всему импорту для решений") },
     ],
   },
   {
-    key: "solutions", title: b("Solutions", "Решения"), items: [
-      { href: "/solutions/importers/", icon: Building2, title: b("Importers", "Импортеры"), desc: b("Every shipment's documents in one file", "Документы каждой поставки в одном досье") },
-      { href: "/solutions/exporters/", icon: Ship, title: b("Exporters and suppliers", "Экспортеры и поставщики"), desc: b("What the destination requires, checked before you ship", "Требования страны назначения проверяются до отгрузки") },
-      { href: "/solutions/logistics/", icon: Truck, title: b("Forwarders and shipping agents", "Экспедиторы и морские агенты"), desc: b("Transport documents and delivery orders in the file", "Транспортные документы и деливери-ордера в досье поставки") },
-      { href: "/solutions/brokers/", icon: BriefcaseBusiness, title: b("Customs brokers", "Таможенные представители"), desc: b("Declarations from checked documents", "Декларации на основе проверенных документов") },
-      { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Documents signed at the source, sent by link", "Подписанные документы по защищенной ссылке") },
-      { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Shipment files reviewed before the goods arrive", "Досье поставок проверяются до прибытия товаров") },
-      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("Regulated goods seen before they arrive", "Подконтрольные товары видны до прибытия") },
+    key: "business", title: b("For business", "Для бизнеса"), items: [
+      { href: "/solutions/importers/", icon: Building2, title: b("Importers", "Импортеры"), desc: b("Documents checked before the goods arrive", "Документы проверены до прибытия товаров") },
+      { href: "/solutions/brokers/", icon: BriefcaseBusiness, title: b("Customs brokers", "Таможенные представители"), desc: b("Declarations from verified data", "Декларация по проверенным данным") },
+      { href: "/solutions/suppliers/", icon: Truck, title: b("Suppliers and carriers", "Поставщики и перевозчики"), desc: b("Each document sent once", "Каждый документ отправляется один раз") },
+      { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Credits and collections on one verified set", "Аккредитивы и инкассо по одному комплекту") },
+    ],
+  },
+  {
+    key: "platform", title: b("Platform", "Платформа"), items: [
+      { href: "/platform/how-it-works/", icon: Route, title: b("How Sila works", "Как работает Sila"), desc: b("From the order to release", "От заказа до выпуска товаров") },
+      { href: "/platform/security/", icon: ShieldCheck, title: b("Records you can rely on", "Записи, которым можно доверять"), desc: b("Signed, kept and unchangeable", "Подписаны, сохранены и не изменяются") },
     ],
   },
   {
     key: "company", title: b("Company", "Компания"), items: [
       { href: "/about/", icon: Info, title: b("About Sila", "О Sila"), desc: b("Who we are and how we work", "Кто мы и как работаем") },
-      { href: "/faq/", icon: CircleHelp, title: b("Questions and answers", "Вопросы и ответы"), desc: b("Answers for every party on a shipment", "Ответы для каждого участника поставки") },
+      { href: "/faq/", icon: CircleHelp, title: b("Questions and answers", "Вопросы и ответы"), desc: b("Answers for every party to a deal", "Ответы для каждого участника сделки") },
       { href: "/contact/", icon: Mail, title: b("Contact", "Контакты"), desc: b("Talk to the Sila team", "Свяжитесь с командой Sila") },
     ],
   },

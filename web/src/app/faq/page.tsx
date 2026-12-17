@@ -9,9 +9,8 @@ export default function FaqPage() {
   const tabs: [Audience, string][] = [
     ["general", tx("Everyone", "Всем")],
     ["importers", tx("Importers", "Импортерам")],
-    ["exporters", tx("Exporters", "Экспортерам")],
-    ["brokers", tx("Brokers", "Таможенным представителям")],
-    ["logistics", tx("Forwarders and agents", "Экспедиторам и агентам")],
+    ["brokers", tx("Customs brokers", "Таможенным представителям")],
+    ["exporters", tx("Suppliers and carriers", "Поставщикам и перевозчикам")],
     ["banks", tx("Banks", "Банкам")],
     ["customs", tx("Customs", "Таможне")],
   ];
@@ -19,7 +18,7 @@ export default function FaqPage() {
     <SitePage>
       <PageHero
         title={tx("Questions and answers", "Вопросы и ответы")}
-        sub={tx("Answers about Sila for every party on a shipment file: what it does, what it doesn't, who sees what, and what it costs.", "Ответы о Sila для каждого участника досье поставки: что платформа делает и чего не делает, кто что видит и сколько это стоит.")} />
+        sub={tx("Short answers for every party to a deal and for customs.", "Короткие ответы для участников сделки и таможни.")} />
 
       <Section tone="white">
         <SiteTabs label={tx("Questions by audience", "Вопросы по категориям")} items={tabs.map(([a, label]) => {
@@ -28,7 +27,7 @@ export default function FaqPage() {
         })} />
       </Section>
 
-      <CtaBand title={tx("Didn't find your question?", "Не нашли свой вопрос?")} sub={tx("Ask us directly. We reply in Russian or English.", "Спросите нас напрямую. Мы отвечаем на русском или английском языке.")} />
+      <CtaBand title={tx("Didn't find your question?", "Не нашли свой вопрос?")} sub={tx("Ask us directly. We reply in Russian and English.", "Спросите нас напрямую. Мы отвечаем на русском и английском языках.")} />
     </SitePage>
   );
 }

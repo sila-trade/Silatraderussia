@@ -1,39 +1,33 @@
 "use client";
-import { BadgeCheck, FileText, MessageCircle, Search, ShieldCheck, TriangleAlert } from "lucide-react";
+import { BadgeCheck, FileText, TriangleAlert } from "lucide-react";
 import { useTx } from "@/components/site/shell";
 import { SolutionPage } from "@/components/site/solution";
 
-/** Solutions: the controlling bodies (Rosselkhoznadzor, Rospotrebnadzor and others). Each decides in its own system. */
+/** For the state: the controlling bodies (Rosselkhoznadzor, Rospotrebnadzor and others). Each decides in its own system. */
 export default function Agencies() {
   const tx = useTx();
   return (
     <SolutionPage scene="agency-food"
-      title={tx("See regulated goods before they arrive", "Подконтрольные товары — еще до прибытия")}
-      sub={tx("Rosselkhoznadzor, Rospotrebnadzor and the other controlling bodies get every file with goods under their control before arrival, with the certificates already checked. Inspectors plan sampling and inspection early, and each body decides in its own system.",
-        "Россельхознадзор, Роспотребнадзор и другие контролирующие органы получают каждое досье с подконтрольными им товарами до прибытия, с уже проверенными сертификатами. Инспекторы заранее планируют отбор проб и досмотр, а каждый орган принимает решение в своей системе.")}
-      action={{ href: "/contact/#government", label: tx("Talk to us", "Связаться с нами") }}
+      title={tx("Control is planned while the goods are on the way", "Контроль планируется, пока товар в пути")}
+      sub={tx("Rosselkhoznadzor, Rospotrebnadzor and the other controlling bodies see consignments of goods under their control before arrival, with their permits and certificates. Inspection and sampling are scheduled in advance, and the decision stays with the body.",
+        "Россельхознадзор, Роспотребнадзор и другие контролирующие органы видят партии подконтрольных товаров до прибытия, вместе с разрешительными документами. Досмотр и отбор проб назначаются заранее, а решение остается за органом.")}
+      action={{ href: "/contact/#government", label: tx("Arrange a briefing", "Договориться о презентации") }}
       compare={[
-        [tx("Regulated goods are first seen at the border.", "О подконтрольном товаре узнают только на границе."),
-          tx("You see them while they are still on the way.", "Вы видите их, пока они еще в пути.")],
-        [tx("Certificates arrive as scans that cannot be checked.", "Сертификаты приходят сканами, которые невозможно проверить."),
-          tx("Each certificate comes from its issuer and can be verified by its number.", "Каждый сертификат поступает от выдавшей его организации и проверяется по номеру.")],
-        [tx("Sampling and inspection are planned after arrival.", "Отбор проб и досмотр планируются после прибытия."),
-          tx("Inspectors plan sampling and inspection before the goods arrive.", "Инспекторы планируют отбор проб и досмотр до прибытия товаров.")],
+        [tx("Permits are checked once the goods have arrived.", "Разрешительные документы проверяются по прибытии товара."),
+          tx("Permits are visible while the goods are on the way.", "Разрешительные документы видны, пока товар в пути.")],
+        [tx("A missing certificate is requested from abroad after arrival.", "Недостающий сертификат запрашивают из-за рубежа после прибытия."),
+          tx("The supplier sends a missing certificate before arrival.", "Недостающий сертификат поставщик присылает до прибытия.")],
+        [tx("Inspection is planned when the goods are already at the border.", "Досмотр планируется, когда товар уже на границе."),
+          tx("Inspection and sampling are scheduled in advance.", "Досмотр и отбор проб назначаются заранее.")],
       ]}
       items={[
-        { icon: FileText, title: tx("Files before the goods arrive", "Досье до прибытия товаров"),
-          line: tx("Every file with goods under your control reaches your desk when they ship, by sea, rail, road or air.", "Каждое досье с подконтрольными вам товарами поступает к вам при отгрузке, морем, по железной дороге, автомобилем или самолетом.") },
-        { icon: BadgeCheck, title: tx("Certificates already checked", "Сертификаты уже проверены"),
-          line: tx("Veterinary and phytosanitary certificates, conformity certificates and declarations are checked against the goods, and any problem is listed on the file.", "Ветеринарные и фитосанитарные сертификаты, сертификаты и декларации о соответствии сверяются с товаром, а каждая проблема указывается в досье.") },
-        { icon: Search, title: tx("Look up and verify", "Поиск и проверка"),
-          line: tx("Find any file, container, wagon, waybill or certificate by its number, and confirm a document is genuine.", "Найдите любое досье, контейнер, вагон, накладную или сертификат по номеру и убедитесь в подлинности документа.") },
-        { icon: TriangleAlert, title: tx("Your measures on every file", "Ваши меры — в каждом досье"),
-          line: tx("Measures you set on a product or a supplier, such as sampling every consignment, are recorded with their reference and applied to every new file.", "Меры по товару или поставщику, например отбор проб от каждой партии, записываются с реквизитами вашего решения и применяются к каждому новому досье.") },
-        { icon: MessageCircle, title: tx("Questions to the importer", "Вопросы импортеру"),
-          line: tx("Ask the importer for a document or an answer from inside the file, and see the reply there.", "Запросите у импортера документ или ответ прямо в досье и получите ответ там же.") },
-        { icon: ShieldCheck, title: tx("Your decision stays yours", "Решение остается за вами"),
-          line: tx("You decide in your own system. Sila brings you the file and never records a decision on your behalf.", "Вы принимаете решение в своей системе. Sila передает вам досье и никогда не фиксирует решение за вас.") },
+        { icon: FileText, title: tx("Consignments before arrival", "Партии до прибытия"),
+          line: tx("Every consignment of goods under your control reaches you when it ships, by any mode of transport.", "Каждая партия подконтрольных вам товаров поступает к вам при отгрузке, любым видом транспорта.") },
+        { icon: BadgeCheck, title: tx("Certificates set against the goods", "Сертификаты сверены с товаром"),
+          line: tx("Veterinary and phytosanitary certificates and conformity documents are checked against the goods, and every problem shows on the consignment.", "Ветеринарные и фитосанитарные сертификаты и документы о соответствии сверяются с товаром, а каждая проблема видна в партии.") },
+        { icon: TriangleAlert, title: tx("Your measures on every consignment", "Ваши меры в каждой партии"),
+          line: tx("A measure you set on a product or a supplier, such as sampling every consignment, applies to every new consignment.", "Мера по товару или поставщику, например отбор проб от каждой партии, применяется к каждой новой партии.") },
       ]}
-      end={{ title: tx("Arrange a briefing for your inspectors", "Договоритесь о презентации для ваших инспекторов"), sub: tx("We walk your inspectors through a file and its certificates.", "Мы покажем вашим инспекторам досье и его сертификаты.") }} />
+      end={{ title: tx("Arrange a briefing for your inspectors", "Договоритесь о презентации для ваших инспекторов"), sub: tx("We show a consignment of regulated goods and its documents.", "Покажем партию подконтрольных товаров и ее документы.") }} />
   );
 }

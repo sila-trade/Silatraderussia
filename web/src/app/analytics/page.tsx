@@ -10,20 +10,20 @@ export default function Analytics() {
   const how = [
     { title: tx("Data from every deal", "Данные каждой сделки"),
       line: tx("Documents for all imports arrive from the parties to each deal before the goods do, already checked against each other.", "Документы по всему импорту поступают от участников каждой сделки до прибытия товаров и уже сверены между собой.") },
-    { title: tx("Analysis", "Анализ"),
+    { title: tx("Artificial intelligence", "Искусственный интеллект"),
       line: tx("Finds patterns and outliers, builds forecasts and scenarios, and answers questions with a reference to the data.", "Выявляет закономерности и отклонения, строит прогнозы и сценарии и отвечает на вопросы со ссылкой на данные.") },
     { title: tx("Access by mandate", "Доступ по полномочиям"),
       line: tx("Each body sees data within its own powers, and makes its own decisions.", "Каждый орган видит данные в пределах своих полномочий и сам принимает решения.") },
   ];
   const state = [
     { icon: Coins, title: tx("Transaction prices", "Цены сделок"),
-      line: tx("Market prices for every product and country, taken from real contracts. Undervaluation, dumping and the effect of duties on prices show up as they happen.", "Рыночные цены по каждому товару и стране из реальных контрактов. Занижение стоимости, демпинг и влияние пошлин на цены видны сразу.") },
+      line: tx("Market prices for every product and country, from real contracts. Undervaluation, dumping and the effect of duties on prices show at once.", "Рыночные цены по каждому товару и стране из реальных контрактов. Занижение стоимости, демпинг и влияние пошлин на цены видны сразу.") },
     { icon: Route, title: tx("Supply chains", "Цепочки поставок"),
       line: tx("Origin, country of dispatch and route for every shipment, by sea, rail, road or air, including goods re-routed through third countries to avoid duty.", "Страна происхождения, страна отправления и маршрут каждой партии морем, по железной дороге, автомобилем или самолетом, включая товары, перенаправленные через третьи страны для обхода пошлин.") },
     { icon: Network, title: tx("Links between companies", "Связи между компаниями"),
       line: tx("Importers, suppliers, carriers and banks across the full history of trade, showing shell companies and schemes that repeat.", "Импортеры, поставщики, перевозчики и банки за всю историю сделок: видны фирмы-однодневки и повторяющиеся схемы.") },
     { icon: CalendarCheck, title: tx("Forecasts", "Прогнозы"),
-      line: tx("Customs payments on goods already on the way, weeks ahead; the load on ports, border crossings and rail border stations; the supply of essential goods.", "Таможенные платежи по товарам в пути на недели вперед; загрузка портов, пунктов пропуска и пограничных железнодорожных станций; поставки товаров первой необходимости.") },
+      line: tx("Customs payments on goods already on the way, weeks ahead, the load on ports, border crossings and rail border stations, and the supply of essential goods.", "Таможенные платежи по товарам в пути на недели вперед, загрузка портов, пунктов пропуска и пограничных железнодорожных станций и поставки товаров первой необходимости.") },
     { icon: Gauge, title: tx("Policy modelling", "Моделирование мер"),
       line: tx("How a new duty or requirement would change volumes, prices, origins and revenue, and its real effect shipment by shipment once it applies.", "Как новая пошлина или требование изменит объемы, цены, страны происхождения и поступления, и их фактический эффект по каждой партии после введения.") },
     { icon: Landmark, title: tx("Import payments", "Расчеты по импорту"),
@@ -53,9 +53,9 @@ export default function Analytics() {
   return (
     <SitePage>
       <PageHero
-        title={tx("Analytics built from every shipment", "Аналитика на основе каждой поставки")}
-        sub={tx("Every import's documents pass through Sila before the goods arrive, so the data is complete, checked and current. Sila turns it into analytics for the state, for customs and the controlling bodies, and for business. Each body sees only what its mandate allows, and the decisions stay with it.",
-          "Документы каждого импорта проходят через Sila до прибытия товаров, поэтому данные полные, проверенные и актуальные. Sila превращает их в аналитику для государства, таможни и контролирующих органов, а также для бизнеса. Каждый орган видит только то, что позволяют его полномочия, и решения остаются за ним.")}
+        title={tx("Analytics on all imports", "Аналитика по всему импорту")}
+        sub={tx("Every consignment's documents pass through Sila before the goods arrive, so the data is complete, verified and current. Artificial intelligence analyses it and helps the state, customs, the controlling bodies and business make decisions. Each body sees only what its powers allow, and the decisions stay with it.",
+          "Документы каждой партии проходят через Sila до прибытия товаров, поэтому данные полные, проверенные и актуальные. Искусственный интеллект анализирует их и помогает государству, таможне, контролирующим органам и бизнесу принимать решения. Каждый орган видит только то, что позволяют его полномочия, и решения остаются за ним.")}
         actions={<Link href="/contact/" className={btnLg.primary}>{tx("Talk to us", "Связаться с нами")}<ArrowRight className="size-4" /></Link>}
         visual={
           <div className="space-y-6">
@@ -72,11 +72,11 @@ export default function Analytics() {
         {grid(state)}
       </Section>
       <Section title={tx("For customs and the controlling bodies", "Для таможни и контролирующих органов")}
-        sub={tx("The same data, used for control.", "Те же данные — в работе таможни и контролирующих органов.")}>
+        sub={tx("The same data, at work on control.", "Те же данные в работе таможни и контролирующих органов.")}>
         {grid(control)}
       </Section>
       <Section tone="white" title={tx("For business", "Для бизнеса")}
-        sub={tx("What to buy, where and from whom, based on real deals.", "Что, где и у кого покупать — по данным реальных сделок.")}>
+        sub={tx("What to buy, where and from whom, from the data of real deals.", "Что, где и у кого покупать, по данным реальных сделок.")}>
         {grid(business)}
       </Section>
       <CtaBand title={tx("Analytics for your organisation", "Аналитика для вашей организации")}
