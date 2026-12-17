@@ -86,7 +86,7 @@ export const COMMAND_DESKS: ReadonlyMap<string, readonly Ws[]> = new Map<string,
   // A party to the file: one of the trade's companies, or the file's broker (a document it sends, a request it made, a date it moves)
   ...sentFrom(AT_FILE,
     "openedLink", "createShipment", "correctDetails", "cancelShipment", "recordExemption", "notListed", "isListed",
-    "listedAgain", "setDevice", "chooseProducts", "setProformaServes", "setPurpose", "setParts", "deleteShipment", "setShared",
+    "listedAgain", "setDevice", "chooseProducts", "setProformaServes", "setPurpose", "deleteShipment", "setShared",
     "releaseDocuments", "requestItems", "updateDates", "addInvoice", "chooseSender", "dropInvoice", "answerQuestion",
     "passOn", "askOptional", "takeTripDoc", "submitDocument", "addDocument", "resolveReview", "nameSupplier",
     "withdrawOrderChange", "declineRequest", "recordEarlyRelease", "openAsked", "sendOriginals", "returnOriginals",
@@ -1251,7 +1251,6 @@ export const canAnswerListed = (st: St, s: Shipment, a: Actor) => !!person(st, a
  * declarant's word, the importer's or its customs representative's, while the declaration isn't approved */
 export const canSetPurpose = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 /** saying the goods are one item in parts under the complete item's code (ТК ЕАЭС ст. 117): the same declarant's word */
-export const canSetParts = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 /** saying whether the goods under a code are medical devices (the registration certificate follows): the same declarant's word */
 export const canSetDevice = (st: St, s: Shipment, a: Actor) => canAnswerListed(st, s, a);
 /** What the goods under a code are, where the code doesn't settle their documents (actions.ts chooseProducts): the declarant's. */

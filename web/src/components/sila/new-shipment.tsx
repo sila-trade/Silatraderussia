@@ -1,4 +1,5 @@
 "use client";
+import { CHECKLIST_UI } from "@/lib/sila/doc-ui";
 import { agenciesOn } from "@/lib/sila/env";
 import { knownLaterWords, BULK_CARGO, forwarderArrangesWords } from "@/lib/sila/mode-words";
 import { useEffect, useRef, useState } from "react";
@@ -115,7 +116,7 @@ function Wizard({ client }: { client: string }) {
 
   const importer = byBroker ? client : me.org.id;
   // the form's answers as data (wizard-page.ts): what each step asks, whether it is answered, the documents the file needs
-  const { union, noPost, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery, byBroker ? me.org.id : undefined);
+  const { union, noPost, keys, last, exporters, usual, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, others, otherHome, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, supplierEmail, draft, payBi, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, valid, found, conditions, amount, valueBad, fee } = wizardModel(st, importer, f, supQuery, byBroker ? me.org.id : undefined);
   // Sila's fee for opening the file, while it is on (decision В-41): shown before the file opens, and the opening carries it
   const due = fee && "rub" in fee ? fee : undefined;
   const m = (x: Parameters<typeof renderBi>[0]) => say(renderBi(x));
@@ -172,6 +173,7 @@ function Wizard({ client }: { client: string }) {
       ...(f.financing && financeable(f) ? { financing: f.financing } : {}),
       ...(bulk ? { bulk: true } : {}),
       ...(multimodal ? { multimodal: true } : {}),
+      ...(parts ? { parts } : {}),
       ...(f.auto ? { autoRelease: true } : {}),
       ...(more.length ? { others: more } : {}),
       ...(optional.some((r) => asking(r.id)) ? { asked: optional.filter((r) => asking(r.id)).map((r) => r.id) } : {}),
@@ -321,6 +323,14 @@ function Wizard({ client }: { client: string }) {
                 {others.length > 0 && <h3 className="mt-4 text-[13px] font-semibold text-fg">{say(ow.firstGoods)}</h3>}
                 <div className="mt-3"><GoodsPicker union={union} codes={f.codes} onChange={(codes) => set({ codes })} products={f.products} onProducts={(products) => set({ products })} label={f.codes.length ? say(WIZARD_UI.addMoreGoods) : say(WIZARD_UI.findTheGoods)} /></div>
                 {conditions.map((r) => <p key={r.id} role={r.kind === "prohibition" ? "alert" : undefined} className={cx("mt-2 text-[12px]", r.kind === "prohibition" ? "text-bad" : "text-fg")}>{L(r.what)} ({L(citeText(r.cite))}).{r.onList && <> {L(r.onList)}.</>}</p>)}
+                {/* equipment that may come disassembled: asked here, with the codes, never later in the file (ОПИ 2а; 289-ФЗ ст. 392 ч. 3; the owner, 17 December) */}
+                {partsQ && <label className="mt-4 flex flex-wrap items-center gap-2 text-[13px] text-fg">{say(CHECKLIST_UI.partsOf)}
+                  <Select value={parts ?? ""} onChange={(e) => set({ parts: e.target.value as never })} className={cx(field, "w-auto py-1")}>
+                    <option value="">{say(CHECKLIST_UI.partsNo)}</option>
+                    <option value="one">{say(CHECKLIST_UI.partsOne)}</option>
+                    {partsMany && <option value="several">{say(CHECKLIST_UI.partsSeveral)}</option>}
+                    {partsMany && <option value="last">{say(CHECKLIST_UI.partsLast)}</option>}
+                  </Select></label>}
               </div>
               {/* goods from further suppliers, loaded together: each supplier with its goods from the tariff (the owner, 6 November) */}
               <div>

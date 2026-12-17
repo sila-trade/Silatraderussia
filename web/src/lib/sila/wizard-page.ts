@@ -4,6 +4,7 @@ import { COUNTRY, docOn, multimodalTo, originGroup, PAYMENTS, POSTS, postTakes, 
 import { creditsToDraw } from "./policy";
 import { agentAtOpening, agentRoleOf, barredOrigin, buildChecklist, choicesAnswered, choicesSaid, validPicks, lawConditions, forwarderAsks, goodsOf, partnersOf, ruleApplies, rulesAt, standInLines, supplierChoices, issuerOf, UNNAMED_AGENT, withinUnion, viaThird } from "./engine";
 import { buyerCarries } from "./incoterms";
+import { partsAsked, partsSeveral } from "./road";
 import { incotermChoices } from "./incoterm-words";
 import { goodsName, tariffLines } from "./tariff";
 import { openingFee } from "./payments";
@@ -50,6 +51,9 @@ export type WizardForm = {
   /** by road or by rail to a station inland: under one multimodal bill from origin (catalog.ts multimodalTo), not the
    * mode's own consignment note */
   multimodal?: boolean;
+  /** equipment that may come disassembled: one item in parts in this consignment, in several (on customs'
+   * classification decision), or the last of several (road.ts partsAsked); asked at setup only (the owner, 17 December) */
+  parts?: "one" | "several" | "last" | "";
   /** where the goods ship from, asked when the supplier's country isn't where they are made: any country */
   leaves?: string;
   /** paid through a credit or a collection against payment: financed by the importer's bank, or not ("") */
@@ -196,11 +200,16 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
   // where the request goes, for a supplier not on Sila: the address shows before the file opens
   const supplierEmail = f.exporter === "__new" ? f.newEmail.trim() : st.orgs[f.exporter]?.member ? "" : st.orgs[f.exporter]?.email ?? "";
 
+  // goods that may come disassembled: asked with the codes; several consignments only where customs gives the decision
+  const partsQ = partsAsked(f.codes);
+  const partsMany = partsSeveral(f.codes);
+  const parts = partsQ && f.parts && (f.parts === "one" || partsMany) ? f.parts : undefined;
   const draft: Shipment = {
     id: "draft", goods, category, mode: mode ?? "sea", payment: f.payment || undefined, ...(f.payment === "cad" ? { collection: f.collection ?? "dp" } : {}),
     ...(mode === "sea" && f.bill ? { billKind: f.bill } : {}), ...(telex ? { originals: { how: "telex" as const } } : {}),
     // (in bulk, a charter party bill and a weight certificate; one multimodal bill: as the file will ask them)
-    ...(bulk ? { bulk: true } : {}), ...(multimodal ? { multimodal: true } : {}), origin: { country, ...(leaves && leaves !== country ? { from: leaves } : {}) }, post,
+    ...(bulk ? { bulk: true } : {}), ...(multimodal ? { multimodal: true } : {}),
+    ...(parts ? { parts: parts === "one" ? "one" as const : "several" as const, ...(parts === "last" ? { partsLast: true as const } : {}) } : {}), origin: { country, ...(leaves && leaves !== country ? { from: leaves } : {}) }, post,
     // a new supplier and a new forwarder each stand in under their own id, so the preview names each one's documents right
     importer: importer || "x", exporter: f.exporter === "__new" ? "__new_supplier" : f.exporter || "x",
     forwarder: fwdPick === "__new" ? "__new_forwarder" : fwdPick || undefined, broker: broker || undefined,
@@ -273,6 +282,6 @@ export function wizardModel(st: State, importer: string, f: WizardForm, supQuery
     broker: brokerOk,
   };
   const valid = keys.map((k) => ok[k]);
-  return { union, noPost, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
+  return { union, noPost, keys, last, exporters, usual, keepSup, allSuppliers, suppliers, pw, forwarders, brokers, ownBrokers, invited, pick, mandate, broker, awaited, mail, onSila, mailedYours, signing, byEmail, signs, covering, kw, codesOk, amount, valueBad, others, otherHome, othersOk, category, goods, supplierCountry, claims, country, group, asksFrom, leaves, zone, barred, mode, posts, post, terms, incoterm, arranging, carriers, newFwd, clrPick, clrNew, arrangeOk, brokerOk, telex, bulk, multimodal, partsQ, partsMany, parts, credits, drawing, fwdPick, fwdOk, supplierEmail, draft, kindKnown, conditions, payBi, known, firstList, inv1, checklist, optional, asking, unnamedAgent, sections, fromSupplier, fwdAsk, ok, valid, found, fee };
 }
 export type WizardModel = ReturnType<typeof wizardModel>;

@@ -109,6 +109,15 @@ export const decisionGiven = (code: string) => {
   return !DECISION_EXCEPT.includes(c) && (DECISION_GROUPS.includes(c.slice(0, 2)) || DECISION_HEADINGS.some((h) => c.startsWith(h)));
 };
 
+/** Goods that can come as one item unassembled, the question asked at the opening for their codes only: machinery,
+ * electrical equipment, vehicles, aircraft, ships, instruments, furniture and toys (groups 84–90, 94, 95; ОПИ 2а), and the
+ * goods customs gives a classification decision for in disassembled form (289-ФЗ ст. 392 ч. 3). The owner, 17 December:
+ * a setup question, never one in the workflow. */
+export const PARTS_GROUPS = ["84", "85", "86", "87", "88", "89", "90", "94", "95"];
+export const partsAsked = (codes: string[]) => codes.some((c) => PARTS_GROUPS.includes(c.replace(/\D/g, "").slice(0, 2)) || decisionGiven(c));
+/** In several consignments only where customs gives the decision for one of the codes (ТК ЕАЭС ст. 117 п. 3). */
+export const partsSeveral = (codes: string[]) => codes.some(decisionGiven);
+
 const refKey = (x?: string) => (x ?? "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 const spaced = (c: string) => c.replace(/^(\d{4})(\d{2})(\d{3})(\d)$/, "$1 $2 $3 $4");
 
@@ -154,11 +163,6 @@ export function partsCheck(st: St, s: Shipment): Check | undefined {
   return { key: "parts", label, state: "pass", docs,
     detail: renderBi(msg("check.parts.pass", { no: { code: dec.number }, code: { code: code ? spaced(code) : "" }, until: { date: dec.validUntil } })) };
 }
-
-/** What the declarant said of goods in parts, as one choice: none, one consignment, several, or several and this the last
- * (actions.ts setParts; the screen's question reads the same). */
-export const partsSaid = (s: Pick<Shipment, "parts" | "partsLast">): NonNullable<Shipment["parts"]> | "last" | "" =>
-  s.parts === "several" && s.partsLast ? "last" : s.parts ?? "";
 
 /**
  * Box 7 of a component's declaration (Решение КТС № 257, п. 41.8 пп. 1; the classifier of declaration features, Решение

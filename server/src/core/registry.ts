@@ -180,7 +180,7 @@ export const TYPED = {
     goods: bi.optional(), category: z.enum(GOODS_KINDS).optional(), mode: z.enum(MODES),
     country, from: country.optional(), place: bi.optional(), locode: locode.optional(), post: id.or(z.literal("")), etd: iso.optional(), eta: iso.optional(), exporter: id.optional(), forwarder: id.optional(), broker: id.optional(),
     currency, incoterm: text(80), termsCode: locode.optional(), invoice: text(80).optional(), lines: z.array(line).max(500).optional(), codes: z.array(z.string().regex(TARIFF_CODE)).min(1).max(200).optional(),
-    value: money.optional(), share: z.boolean(), transportRef: text(80).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), telex: z.boolean().optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), freeZone: z.boolean().optional(), credit: id.optional(), financing: z.enum(FINANCING).optional(), importer: id.optional(),
+    value: money.optional(), share: z.boolean(), transportRef: text(80).optional(), payment: z.enum(PAYMENT_KINDS).optional(), collection: z.enum(COLLECTIONS).optional(), billKind: z.enum(["ebl", "paper", "swb"]).optional(), telex: z.boolean().optional(), bulk: z.boolean().optional(), multimodal: z.boolean().optional(), parts: z.enum(["one", "several", "last"]).optional(), freeZone: z.boolean().optional(), credit: id.optional(), financing: z.enum(FINANCING).optional(), importer: id.optional(),
     awaitingBroker: id.optional(), autoRelease: z.boolean().optional(), asked: z.array(id).max(20).optional(),
     // (what the goods are under each code whose documents the code doesn't settle: the picks among its choices)
     products: z.array(z.object({ hs: z.string().regex(TARIFF_CODE), picks: z.array(text(200)).min(1).max(20) })).max(200).optional(),
@@ -226,7 +226,6 @@ export const TYPED = {
   // what the goods are imported for where it lifts the proof of conformity (Решение Совета ЕЭК № 130, п. 6); "" takes it back
   setPurpose: spec(t(id, z.enum([...PURPOSES, ""])), onFile),
   // the goods are one item in parts under the complete item's code, in one consignment or several (ТК ЕАЭС ст. 117); "" takes it back
-  setParts: spec(t(id, z.enum(["one", "several", "last", ""])), onFile),
   // the file with everything on it, any file whose checks name it (checked again once it is gone), and its trail
   deleteShipment: spec(t(id), (a, actor) => ({ filesWhere: [{ where: "id = $1 or (data->'checks')::text like '%' || $1 || '%'", params: [a[0]] }, ...unsignedOf(actor.org).filesWhere], mandatesOf: [actor.org], trailOf: a[0] as string })),
   // a sandbox's files, every one, with their trails (policy: canClearFiles)

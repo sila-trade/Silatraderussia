@@ -687,6 +687,9 @@ function noteOf(r: Pick<Rule, "law" | "note"> & Partial<Pick<Rule, "id">>, s?: N
   // "not needed where the invoice gives…" (manual run 6, M83)
   const kept = r.id === "B-PL" && s && st && "id" in s ? packingKept(st, s as Shipment) : undefined;
   if (kept) return renderBi(msg("pl.noteKept", { needed: { msg: msg("pl.needed", { why: { key: kept }, credit: { docType: "LC" } }) } }));
+  // (an invoice shipped in parts: its packing list gives this shipment's part, whatever the invoice gives)
+  const partial = r.id === "B-PL" && s && st && "id" in s && oneDocOf(st, s as Shipment, "INV")?.partial ? "partial" : undefined;
+  if (partial) return renderBi(msg("pl.noteKept", { needed: { msg: msg("pl.needed", { why: { key: partial }, credit: { docType: "LC" } }) } }));
   // a sea waybill has no originals and is never to order: the bill's note isn't its own (a line read "Shows the number
   // of originals… to order and endorsed" on a sea waybill, 7 November)
   if (r.id === "M-BL" && s?.billKind === "swb") return SWB_NOTE;

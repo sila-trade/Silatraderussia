@@ -665,7 +665,9 @@ export const RULES: Rule[] = [
   // (asked as the file opens, with the invoice and the supplier's other documents; it comes off once the invoice gives each
   // line's packages and weights, but for food, an invoice shipped in parts or a credit that calls for it: packingListOwed)
   { id: "B-PL", layer: "baseline", type: "PL", owner: "exporter", due: "before_shipping", when: { bulk: false }, active: true, source: S.commercial,
-    note: b("Packages and weights per line. Not needed where the invoice gives each line's packages and gross and net weight, but for food, an invoice shipped in parts or a credit that calls for it", "Места и вес по позициям. Не нужен, если в инвойсе указаны места, вес брутто и нетто каждой позиции, кроме продовольствия, инвойса, отгружаемого частями, или аккредитива, который его требует") },
+    // (the note says only what holds on every file: food, a credit calling for it and a partial shipment each say their own
+    // reason on the file that has it, engine.ts noteOf; the owner, 17 December: wording relevant to the file)
+    note: b("Packages and weights per line. Not needed where the invoice gives each line's packages, gross and net weight and the shipping marks", "Места и вес по позициям. Не нужен, если в инвойсе указаны места, вес брутто и нетто каждой позиции и маркировка") },
   // (bulk has no packages: the seller's weight certificate, from the draft survey or the shore scale, gives its weight)
   { id: "B-WEIGHT", layer: "baseline", type: "WEIGHT", owner: "exporter", due: "before_shipping", when: { bulk: true }, active: true, source: S.commercial,
     note: b("The weight shipped in bulk, by draft survey or weighbridge, signed by whoever weighed it", "Вес навалочного груза по драфт-сюрвею или на весах, подписанный тем, кто взвешивал") },

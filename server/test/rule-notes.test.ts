@@ -48,6 +48,18 @@ describe("what Sila says of a document several requirements ask", () => {
 
 // Every line a party sees on a file applies to that file's own carriage, payment and post: never a sentence listing what
 // the file doesn't have, "the bill of lading or the sea waybill", "by courier or through the banks" (the owner, 17 December).
+describe("the packing list's note on a file says only what holds there", () => {
+  beforeAll(() => { loadTariffFile(tariffPath()); });
+  it("never lists food, a credit or a partial shipment the file doesn't have; an invoice shipped in parts says its own reason", () => {
+    const s = { id: "F1", lines: [{ hs: "9405420039" }], origin: { country: "CN" }, mode: "sea", category: "general", checklist: [], docs: [] } as unknown as Shipment;
+    const plain = ruleNote(rule("B-PL"), s, { docs: {} });
+    expect(plain.en).toBe("Packages and weights per line. Not needed where the invoice gives each line's packages, gross and net weight and the shipping marks.");
+    expect(plain.ru).not.toMatch(/продовольств|аккредитив|частями/);
+    const partial = { ...s, checklist: [{ key: "i", type: "INV", doc: "d1" }], docs: ["d1"] } as unknown as Shipment;
+    expect(ruleNote(rule("B-PL"), partial, { docs: { d1: { id: "d1", type: "INV", partial: true } } } as never).en).toMatch(/Needed: in a partial shipment it shows which of the invoice's goods this shipment carries\.$/);
+  });
+});
+
 describe("a transport rule's words on a file say the file's own", () => {
   const sea = (more: object) => ({ lines: [], origin: { country: "CN" }, mode: "sea", ...more }) as unknown as Shipment;
   const road = (more: object) => ({ lines: [], origin: { country: "TR" }, mode: "land", category: "general", ...more }) as unknown as Shipment;

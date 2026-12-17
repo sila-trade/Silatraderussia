@@ -51,7 +51,7 @@ for the file's particulars.
 |---|---|---|
 | {name} asks you for a document · {file} | {name} запрашивает у вас документ · {file} | documents_asked |
 
-## To the broker (148)
+## To the broker (149)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -106,6 +106,7 @@ for the file's particulars.
 | {name} sent you the certificate of state registration ({name}) · {file} | Компания {name} направила вам документ «свидетельство о государственной регистрации ({name})» · {file} | released |
 | {name} sent you the charter party bill of lading · {file} | Компания {name} направила вам документ «чартерный коносамент» · {file} | released |
 | {name} sent you the CITES permit · {file} | Компания {name} направила вам документ «разрешение СИТЕС» · {file} | released |
+| {name} sent you the classification decision for goods in disassembled form · {file} | Компания {name} направила вам документ «решение о классификации товара в несобранном или разобранном виде» · {file} | released |
 | {name} sent you the commercial invoice · {file} | Компания {name} направила вам документ «коммерческий инвойс» · {file} | released |
 | {name} sent you the contract of carriage · {file} | Компания {name} направила вам документ «договор перевозки груза» · {file} | released |
 | {name} sent you the corrected air waybill · {file} | Компания {name} направила вам исправленный документ «авиагрузовая накладная» · {file} | released |
@@ -315,7 +316,7 @@ for the file's particulars.
 | {name} asks you to send its documents · {file} | Компания {name} просит вас отправлять ее документы · {file} | documents_asked, update |
 | {name} needs your bill of lading · {file} | {name} запрашивает у вас документ «коносамент» · {file} | documents_asked |
 
-## To the importer (204)
+## To the importer (206)
 
 | English | Russian | E-mail |
 |---|---|---|
@@ -477,6 +478,7 @@ for the file's particulars.
 | Multimodal bill of lading: {name} sends it | Мультимодальный коносамент: направляет {name} | notice only |
 | Multimodal bill of lading: {name} sends it · {file} | Мультимодальный коносамент: направляет {name} · {file} | update |
 | New dates · {file} | Новые даты · {file} | update |
+| Notification of planned supplies submitted · {file} | Представлено: уведомление о планируемых поставках · {file} | notice only |
 | Packing list submitted · {file} | Представлено: упаковочный лист · {file} | received |
 | Paper originals asked · {file} | Запрошены бумажные оригиналы · {file} | notice only |
 | Phytosanitary certificate submitted · {file} | Представлено: фитосанитарный сертификат · {file} | received |
@@ -508,6 +510,7 @@ for the file's particulars.
 | Sea waybill submitted · {file} | Представлено: морская накладная · {file} | received |
 | Sea waybill: {name} sends it | Морская накладная: направляет {name} | notice only |
 | Sea waybill: {name} sends it · {file} | Морская накладная: направляет {name} · {file} | update |
+| Specification of the components submitted · {file} | Представлено: спецификация компонентов · {file} | notice only |
 | The air waybill consigns the goods to {name} · {file} | Авиагрузовая накладная: грузополучатель — {name} · {file} | update |
 | The draft for USD {n}{ref} falls due on {date} · {file} | Срок оплаты тратты на сумму {n} USD наступает {date} · {file} | reminder |
 | The draft for USD {ref} falls due on {date} · {file} | Срок оплаты тратты на сумму {n} USD наступает {date} · {file} | reminder |

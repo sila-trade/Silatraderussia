@@ -3,7 +3,7 @@ import { COMMANDS, type Entered, type NewShipment } from "@core/actions";
 import { resetEnv, setEnv } from "@core/env";
 import { docsOf, ownerOf } from "@core/engine";
 import { INCOTERM_RULES } from "@core/incoterms";
-import { carrierChain, chainCheck, partyKey, vehicleCheck, componentFeature, componentFiles, decisionGiven, earlierComponentDecls, partsCheck } from "@core/road";
+import { carrierChain, chainCheck, partyKey, vehicleCheck, componentFeature, componentFiles, decisionGiven, earlierComponentDecls, partsAsked, partsCheck, partsSeveral } from "@core/road";
 import { box44, componentTotals } from "@core/filing";
 import { seed } from "@core/seed";
 import { SPEC_WIDTHS, summarySpec, summarySpecTable } from "@core/summary-spec";
@@ -102,13 +102,23 @@ describe("the carrier's right to the vehicle (TR-01)", () => {
 });
 
 describe("one item in parts (TR-03)", () => {
+  it("is asked at the opening only for goods that can come so, and in several consignments only where customs gives the decision", () => {
+    expect([partsAsked(["8414510000"]), partsAsked(["9405420039"]), partsAsked(["9403600000"]), partsAsked(["3808911000"]), partsAsked(["1006300000"])]).toEqual([true, true, true, false, false]);
+    expect([partsSeveral(["8414510000"]), partsSeveral(["9405420039"]), partsSeveral(["9406101000", "8414510000"])]).toEqual([true, false, true]);
+    expect(() => road({ codes: ["3808911000"], parts: "one" })).toThrow(/Only machinery, equipment/);
+    expect(() => road({ codes: ["9405420039"], parts: "several" })).toThrow(/no classification decision/);
+    const lamps = road({ codes: ["9405420039"], parts: "one" });
+    expect([file(lamps).parts, file(lamps).partsLast]).toEqual(["one", undefined]);
+    const last = road({ parts: "last" });
+    expect([file(last).parts, file(last).partsLast]).toEqual(["several", true]);
+  });
+
   it("in several consignments the decision, the notification and the specification are asked; the components check holds the lines, the heading, the term and the decision's number", () => {
-    const id = road({ eta: "2026-10-20" });
+    const one = road({ eta: "2026-10-20", parts: "one" });
+    expect(rules(one)).toContain("B-PARTS-SPEC");
+    expect(rules(one)).not.toContain("B-PARTS-DECISION");
+    const id = road({ eta: "2026-10-20", parts: "several" });
     if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
-    COMMANDS.setParts(st, imp, id, "one");
-    expect(rules(id)).toContain("B-PARTS-SPEC");
-    expect(rules(id)).not.toContain("B-PARTS-DECISION");
-    COMMANDS.setParts(st, imp, id, "several");
     expect(rules(id)).toEqual(expect.arrayContaining(["B-PARTS-SPEC", "B-PARTS-DECISION", "B-PARTS-NOTICE"]));
     expect(partsCheck(st, file(id))).toMatchObject({ key: "parts", state: "pending" });
     const key = (rule: string) => file(id).checklist.find((i) => i.rule === rule)!.key;
@@ -140,9 +150,8 @@ describe("one item in parts (TR-03)", () => {
 
   it("a component's declaration: box 7, the earlier components' declarations, the decision and the notification in box 44, and the item's totals on the last", () => {
     const component = (no: string, last: boolean) => {
-      const id = road({ eta: "2026-10-20" });
+      const id = road({ eta: "2026-10-20", parts: last ? "last" : "several" });
       if (file(id).awaitingBroker) COMMANDS.acceptShipment(st, broker, id);
-      COMMANDS.setParts(st, imp, id, last ? "last" : "several");
       const key = (rule: string) => file(id).checklist.find((i) => i.rule === rule)!.key;
       COMMANDS.submitDocument(st, imp, id, key("B-PARTS-DECISION"), pdf(), "member", undefined, { number: "10013000/150926/КР-0042", date: "2026-09-15", itemCode: "8414510000" } as Entered);
       FORM.submitDocument(st, broker, id, key("B-PARTS-NOTICE"), pdf(), "member", undefined, { number: "УВ-1", date: "2026-09-20", decisionNo: "10013000/150926/КР-0042" } as Entered);

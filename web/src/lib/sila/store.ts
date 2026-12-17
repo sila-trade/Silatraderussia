@@ -356,7 +356,6 @@ export const setDevice = (a: Actor, ...args: Args<"setDevice">) => { command("se
 export const chooseProducts = (a: Actor, ...args: Args<"chooseProducts">) => { command("chooseProducts", a, ...args); };
 export const setProformaServes = (a: Actor, ...args: Args<"setProformaServes">) => { command("setProformaServes", a, ...args); };
 export const setPurpose = (a: Actor, ...args: Args<"setPurpose">) => { command("setPurpose", a, ...args); };
-export const setParts = (a: Actor, ...args: Args<"setParts">) => { command("setParts", a, ...args); };
 export const correctDetails = (a: Actor, ...args: Args<"correctDetails">) => { command("correctDetails", a, ...args); };
 export const setShared = (a: Actor, ...args: Args<"setShared">) => { command("setShared", a, ...args); };
 export const releaseDocuments = (a: Actor, ...args: Args<"releaseDocuments">) => { command("releaseDocuments", a, ...args); };

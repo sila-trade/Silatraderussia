@@ -1826,6 +1826,16 @@
    "ru": "Компания {name} направила вам документ «разрешение СИТЕС» · {file}"
   },
   {
+   "en": "{name} sent you the classification decision for goods in disassembled form · {file}",
+   "to": [
+    "broker"
+   ],
+   "mail": [
+    "released"
+   ],
+   "ru": "Компания {name} направила вам документ «решение о классификации товара в несобранном или разобранном виде» · {file}"
+  },
+  {
    "en": "{name} sent you the commercial invoice · {file}",
    "to": [
     "broker",
@@ -3913,6 +3923,14 @@
    "ru": "Больше не требуется: Упаковочный лист · {file}"
   },
   {
+   "en": "Notification of planned supplies submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Представлено: уведомление о планируемых поставках · {file}"
+  },
+  {
    "en": "Original bill of lading handed in · {file}",
    "to": [
     "importer's bank"
@@ -4342,6 +4360,14 @@
     "correction"
    ],
    "ru": "Морская накладная: запрошена исправленная копия · {file}"
+  },
+  {
+   "en": "Specification of the components submitted · {file}",
+   "to": [
+    "importer"
+   ],
+   "mail": [],
+   "ru": "Представлено: спецификация компонентов · {file}"
   },
   {
    "en": "Tell {name} what to do with your unpaid documents · {file}",

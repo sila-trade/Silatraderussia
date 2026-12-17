@@ -197,7 +197,7 @@ const MORE_TURNS: Pace[] = ["line-declines", "agent-declines", "appointment-decl
   "corrects-codes", "broker-removed", "line-removed", "agent-removed", "importer-removed", "release-adds-rule", "tariff-adds", "unshared-early", "resent", "prepares-early", "transfer-currency", "transfer-account", "invoice-differs", "unappointed-waiting", "insurance-late", "invoice-other-buyer",
   "unpaid-held", "unpaid-lapsed", "unpaid-delivered", "refused-returning", "returning-named", "refused-instructions", "maturity-differs", "flawed",
   "waiver-declined", "not-waived-returned", "instructions-honoured", "refused-twice", "waived-holding",
-  "unpaid-returned", "unpaid-protested", "unpaid-delivered-free", "held-returned", "unpaid-again-refused", "dishonoured-held", "named-bill", "two-invoices", "shipping-guarantee", "industry-exemption", "duty-exempt", "drawn-under-credit", "bulk", "multimodal", "seller-forwarder", "carriage-stated", "mode-moved", "telex-agreed", "telex-released", "draws-later", "corrects-origin", "arranges-later", "asks-extra", "origin-uncertified", "invoice-undetailed", "asks-around", "hands-some", "forwarder-hands", "shared-container", "two-suppliers", "trust-receipt", "opened-arrived", "opened-shipped", "presents-late", "broker-after-docs", "broker-at-arrival", "broker-after-release", "broker-ended-prepared",
+  "unpaid-returned", "unpaid-protested", "unpaid-delivered-free", "held-returned", "unpaid-again-refused", "dishonoured-held", "named-bill", "two-invoices", "shipping-guarantee", "industry-exemption", "duty-exempt", "drawn-under-credit", "bulk", "multimodal", "parts-several", "seller-forwarder", "carriage-stated", "mode-moved", "telex-agreed", "telex-released", "draws-later", "corrects-origin", "arranges-later", "asks-extra", "origin-uncertified", "invoice-undetailed", "asks-around", "hands-some", "forwarder-hands", "shared-container", "two-suppliers", "trust-receipt", "opened-arrived", "opened-shipped", "presents-late", "broker-after-docs", "broker-at-arrival", "broker-after-release", "broker-ended-prepared",
   // (docs/build/FACTS-PLAN.md step 5: the exceptions manual run E1 met by hand, each now met by every payment and carriage)
   "origin-differs", "price-differs", "code-differs", "wrong-slot", "returned-late"];
 /**
@@ -263,6 +263,8 @@ const pacesOf = (pay: string): Pace[] => ([...timingsOf(pay), "returns-invoice",
   ...(pay === "lc" ? ["drawn-under-credit"] as Pace[] : []),
   // (bulk on a chartered vessel, under a charter party bill of lading; by sea and road, under one multimodal bill)
   "bulk" as Pace, "multimodal" as Pace,
+  // (one item in parts in several consignments, said at the opening: customs' classification decision and the notification)
+  "parts-several" as Pace,
   // (another company sends a party's documents for it: the supplier's forwarder at origin, all of them or some; the
   // importer's forwarder's agent at origin, its transport document)
   "seller-forwarder" as Pace, "hands-some" as Pace, "forwarder-hands" as Pace,
@@ -375,6 +377,8 @@ const VALID: [string[], (c: Combo) => boolean][] = [
   [["pace", "carriage"], (c) => c.pace !== "opened-arrived" || c.carriage !== "land"],
   [["pace", "goods"], (c) => c.pace !== "shared-container" || c.goods !== "rice"],
   [["pace", "goods"], (c) => c.pace !== "bulk" || c.goods === "rice"],
+  // one item in parts in several consignments: the routers, whose chapter customs gives the decision on (289-ФЗ ст. 392 ч. 3)
+  [["pace", "goods"], (c) => c.pace !== "parts-several" || c.goods === "routers"],
   // the clearance is left to the shipping line's agent by sea, and to the supplier under D terms
   [["broker", "carriage"], (c) => c.broker !== "line-names" || c.carriage.startsWith("sea")],
   [["broker", "term"], (c) => c.broker !== "supplier-names" || c.term.startsWith("D")],
@@ -746,7 +750,7 @@ type Pace = "as-told" | "bank-late" | "takes-late" | "pays-late" | "returns-invo
   | "originals-short" | "corrects-codes" | "broker-removed" | "line-removed" | "agent-removed" | "importer-removed" | "release-adds-rule" | "tariff-adds" | "unshared-early" | "resent" | "prepares-early" | "transfer-currency" | "transfer-account" | "invoice-differs" | "unappointed-waiting" | "insurance-late" | "invoice-other-buyer"
   | "unpaid-held" | "unpaid-lapsed" | "unpaid-delivered" | "refused-returning" | "returning-named" | "refused-instructions" | "maturity-differs" | "flawed"
   | "waiver-declined" | "not-waived-returned" | "instructions-honoured" | "refused-twice" | "waived-holding"
-  | "unpaid-returned" | "unpaid-protested" | "unpaid-delivered-free" | "held-returned" | "unpaid-again-refused" | "dishonoured-held" | "named-bill" | "two-invoices" | "shipping-guarantee" | "industry-exemption" | "duty-exempt" | "drawn-under-credit" | "bulk" | "multimodal" | "seller-forwarder"
+  | "unpaid-returned" | "unpaid-protested" | "unpaid-delivered-free" | "held-returned" | "unpaid-again-refused" | "dishonoured-held" | "named-bill" | "two-invoices" | "shipping-guarantee" | "industry-exemption" | "duty-exempt" | "drawn-under-credit" | "bulk" | "multimodal" | "parts-several" | "seller-forwarder"
   | "carriage-stated" | "mode-moved" | "telex-agreed" | "telex-released" | "draws-later" | "corrects-origin" | "arranges-later" | "broker-after-docs" | "broker-at-arrival" | "broker-after-release" | "broker-ended-prepared" | "asks-extra"
   | "origin-uncertified" | "invoice-undetailed" | "asks-around"
   | "origin-differs" | "price-differs" | "code-differs" | "wrong-slot" | "returned-late"
@@ -3457,6 +3461,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   // financing asked as the file opens
   if (p === "trust-receipt") o.financing = "trust_receipt";
   if (p === "multimodal") o.multimodal = true;
+  if (p === "parts-several") o.parts = "several";
   // opened once the goods had arrived: shipped 25 days ago, in two days ago
   if (p === "opened-arrived") Object.assign(o, { etd: iso(AT - 25 * DAY), eta: iso(AT - 2 * DAY) });
   // opened once the goods had shipped, still at sea: shipped 10 days ago, in in 10
@@ -3480,6 +3485,7 @@ function walk(name: string, opening: Partial<NewShipment>, p: Pace, setup: Setup
   if (p === "drawn-under-credit" && file().drawnUnder) turned = true;
   if (p === "bulk" && file().bulk) turned = true;
   if (p === "multimodal" && file().multimodal) turned = true;
+  if (p === "parts-several" && file().parts === "several") turned = true;
   if (p === "opened-arrived" || p === "opened-shipped") { askedAtOnce(); turned = !!file().shippedAtOpening; }
   handsOver();
   if (setup.broker === "signed") COMMANDS.chooseBroker(st, actor("gorizont"), id, "tpartner", setup.share);
@@ -3656,7 +3662,7 @@ on("picked")("every configuration, walked by whoever Sila tells to act", () => {
   it("every choice at the opening is walked", () => {
     const OPENING: Record<string, string> = {
       goods: "goods", category: "goods", codes: "goods", lines: "goods", value: "details", mode: "carriage", billKind: "carriage",
-      telex: "pace:telex", bulk: "pace:bulk", multimodal: "pace:multimodal", country: "seller", from: "seller", place: "seller", locode: "details",
+      telex: "pace:telex", bulk: "pace:bulk", multimodal: "pace:multimodal", parts: "pace:parts-several", country: "seller", from: "seller", place: "seller", locode: "details",
       freeZone: "seller", post: "post", etd: "dates", eta: "dates", exporter: "supplier", forwarder: "books", broker: "broker",
       awaitingBroker: "broker", importer: "broker", clearance: "broker", currency: "seller", incoterm: "term", termsCode: "details",
       invoice: "details", share: "share", transportRef: "details", payment: "pay", collection: "collect", credit: "pace:drawn-under-credit",

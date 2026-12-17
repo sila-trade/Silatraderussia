@@ -4,7 +4,7 @@ import { agencyDecides } from "../agency";
 import { byHand, surrenderee } from "../parties";
 import { throughBanks, type BankAct, type BankActKind, type BankSet, type ChecklistItem, type Doc, type DocType, type Shipment, type State, type Ebl } from "../types";
 import { billForm, billOn, customsAt, DOC, docOn, docsNamed, dueWords, incotermOf, papersFor, sellerCarries, TRANSPORT_ITEMS } from "../catalog";
-import { lastToPresent, actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk, docsWithBank, awaitingOriginals } from "../bank";
+import { advancePending, creditPending, lastToPresent, actName, actTo, honourOf, eucp, examineBy, goodsInstructionWhat, originalsLast, type OriginalsStep, chargesOnImporter, creditNames, creditOf, DISPOSAL, financedBy, refIn, heldOn, shortAsked, shortList, shortSentOf, instructionWhat, payByOf, presentationDue, presentBy, requestName, returnFreeFrom, unpaidAdvice, unpaidCalls, unpaidInstruction, unpaidInstructionKind, importerAsk, docsWithBank, awaitingOriginals } from "../bank";
 import { setAtBank } from "./act-rules";
 import { adviceNoticeWords, answerNoticeWords, collectingBankLine, creditRequestGoes, heldNext, releaseHow, tenorOff } from "../bank-words";
 import { fileTitle } from "../titles";
@@ -52,6 +52,9 @@ export function actMsg(s: Shipment, a: ActNow, form: "do" | "other" | "done" | "
   if (row && row.type === "OTHER" && isAsk(row) && form !== "do") return msg("plan.asked", { form: { key: form }, org: { org: a.org ?? s.importer, role: true }, by: { text: { en: "", ru: "" } }, doc: { text: askedName(row) } });
   // (the carrier's agent issues the delivery order for the importer, named: an agent reads many consignees' orders)
   if (a.row && a.act.doc === "DO" && form === "do" && !!a.org && a.org !== s.importer && ["agent", "line"].includes(a.act.by)) return msg("lead.planOf.692", { order: { docType: "DO" }, name: { org: s.importer } });
+  // (the delivery order of a company not on Sila, which the broker or the importer collects at its counter and records:
+  // collected, never issued; matrix run, laptops, 17 December)
+  if (row && a.act.doc === "DO" && a.offline && form !== "done" && !!a.org && a.org !== row.owner) return msg("plan.do.collect", { form: { key: form }, org: { org: a.org, role: true }, doc: { docType: "DO" }, agent: { org: row.owner } });
   // (the carriers, the agents and the banks issue the documents they send; any other company sends what it was given)
   // (a document another company sends for its owner, handed to it: "Send the commercial invoice for Ningbo Everbright
   // Lighting"; seller-forwarder)
@@ -1163,13 +1166,18 @@ function leadWordsOf(st: St, s: Shipment, now: number, org: string, l: ReturnTyp
   // the time it waits for comes, or what it needs next from a company it knows; the broker's "once the goods arrive")
   if (on && !("time" in on) && !on.org) {
     const need = l.need;
-    // (the document it waits for, as the broker approves the declaration once the delivery order arrives)
-    const doc = l.act.on.find((e) => /^in:[A-Z]+$/.test(e))?.slice(3);
-    if (mine && doc) return { tone: "wait", title: msg("plan.onceIn", { act: { msg: actMsg(s, l.act, "do", st) }, doc: { docType: doc as DocType } }) };
     // (the money the goods wait for, between companies it doesn't deal with: the importer's payment to its supplier, or
-    // the letter of credit; the forwarder's runs)
-    if (mine && l.act.on.includes("advance:received")) return { tone: "wait", title: msg("lead.planOf.614", { owns: { org: s.importer, owns: true }, name: { org: s.exporter } }) };
-    if (mine && l.act.on.includes("credit:in")) return { tone: "wait", title: msg("lead.planOf.600", { credit: { docType: "LC" } }) };
+    // the letter of credit; the forwarder's runs). Said before any document: nothing is shipped until it is in
+    // (the broker too, whose own act waits only on what is asked yet: the seller's documents aren't asked until the money
+    // is in, as its view says; matrix run, sheep and fish, 17 December)
+    if (mine && (l.act.on.includes("advance:received") || (org === s.broker && advancePending(s)))) return { tone: "wait", title: msg("lead.planOf.614", { owns: { org: s.importer, owns: true }, name: { org: s.exporter } }) };
+    if (mine && (l.act.on.includes("credit:in") || (org === s.broker && creditPending(st, s)))) return { tone: "wait", title: msg("lead.planOf.600", { credit: { docType: "LC" } }) };
+    // (the one document it waits for, as the broker approves the declaration once the delivery order arrives; where
+    // several are still to come, naming the first said it waited for the contract alone; and only where that document is
+    // all it waits for: the broker read that it issued the delivery order once the proforma came, while the order waits
+    // for the bill and the arrival too; matrix run, laptops, 17 December)
+    const docs = l.act.on.filter((e) => /^in:[A-Z]+$/.test(e)), doc = docs.length === 1 && l.act.on.length === 1 ? docs[0].slice(3) : undefined;
+    if (mine && doc) return { tone: "wait", title: msg("plan.onceIn", { act: { msg: actMsg(s, l.act, "do", st) }, doc: { docType: doc as DocType } }) };
     // (the importer's payment in advance, between the two companies of the deal: who acts on it next, and that the
     // supplier is asked for its shipping documents once it confirms the money reached it; card-names, run H on Test)
     if (on.act.id === "advance.pay" || on.act.id === "advance.confirm") { const sent = on.act.id === "advance.confirm", seller = st.orgs?.[s.exporter]?.short;

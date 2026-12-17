@@ -203,6 +203,17 @@ describe("advance payment, in the order practice runs it", () => {
     expect(label(planOf("gorizont", id))).not.toContain("Send the new transfer's confirmation");
   });
 
+  it("the broker, while the advance is unpaid, never reads that one document is all its declaration waits for (matrix run, sheep and fish, 17 December)", () => {
+    const id = open();
+    send(id, "PROFORMA");
+    expect(planOf("tpartner", id).title).not.toMatch(/once the .* arrives/);
+    expect(planOf("tpartner", id).title).toMatch(/payment to /);
+    // (and under a letter of credit, the credit it waits for)
+    const lc = open({ payment: "lc" });
+    send(lc, "PROFORMA");
+    expect(planOf("tpartner", lc).title).toBe("Waiting for the letter of credit");
+  });
+
   it("FOB with the importer's forwarder: the forwarder waits for the payment, then is asked for its transport document", () => {
     const id = open({ incoterm: "FOB Ningbo", forwarder: "severput" });
     expect(asked(id, "severput")).toEqual([]);
