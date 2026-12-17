@@ -147,6 +147,10 @@ function matrix(k) {
       fill: () => fields({ number: own("VEH"), date: day(-400), plate: f.truck, trailer: f.trailer, driver: f.driver, held: "own" }) });
     add(/^Delivery order/, { pdf: () => C.certificate(null, { title: "Delivery order", number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuer: R.agentName ?? "Shipping agent", lines: ["Russia"], text: `Deliver the goods to ${imp.name} or its broker ${C.BROKER.name}. Charges paid.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-DO-${R.n}`, date: day(0), issuingBody: R.agentName }) });
+    // (a preference claimed: the goods came straight from the country of origin, or through another under customs control)
+    add(/^Documents of direct delivery/, { pdf: () => C.certificate(null, { title: "Route statement and through transport document", number: own("RTE"), date: D.etd, issuer: fw?.name ?? sup.name,
+      text: `${f.goods}: carried from ${f.pol ?? sup.addr?.slice(-1)[0] ?? "the country of origin"} to Russia under one through transport document, without transshipment or storage on the way.` }),
+      fill: () => fields({ number: own("RTE"), date: D.etd, issuingBody: fw?.name ?? sup.name }) });
     add(/^Freight invoice/, { pdf: () => C.certificate(null, { title: "Freight invoice", number: `${f.key.toUpperCase()}-FI-${R.n}`, date: D.etd, issuer: fw?.name ?? sup.name, text: `Ocean or air freight ${f.pol} to Russia, ${f.currency} ${Math.round(totalKg * 10)}.` }),
       fill: () => fields({ number: `${f.key.toUpperCase()}-FI-${R.n}`, issuingBody: fw?.name ?? sup.name, date: D.etd, currency: f.currency, total: Math.round(totalKg * 10) }) });
     add(/^Insurance certificate/, { pdf: () => C.certificate(null, { title: "Marine insurance certificate", number: f.certs?.ins ?? own("INS"), date: D.etd, issuer: "Mutual Marine Assurance", text: `Institute Cargo Clauses (A), 110% of CIF value.` }),
