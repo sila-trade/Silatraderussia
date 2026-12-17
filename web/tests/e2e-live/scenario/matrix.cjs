@@ -435,6 +435,14 @@ function matrix(k) {
         R.log(who, `pays the bank's request through its bank, and marks it ${l.replace(/^Mark it /, "")}`);
         return true;
       }
+      // the seller's lead to send the set's originals opens the set itself: the same form as on the file
+      const sendOrig = p.getByRole("button", { name: T(/^Record sending them$/) });
+      if (await sendOrig.count() && await p.locator('input[id^="oc-"]').count()) {
+        await p.locator('input[id^="oc-"]').first().fill("DHL Express"); await p.locator('input[id^="ot-"]').first().fill(`${R.n}4471`);
+        await sendOrig.first().click(); await p.waitForTimeout(1000); await signIfAsked(p, who);
+        R.log(who, "sends the originals to the bank by courier, and records it");
+        return true;
+      }
     }
     if (/\/broker\/questions\//.test(url)) {
       const box = p.getByPlaceholder(T(/Answer in words/)).first();
