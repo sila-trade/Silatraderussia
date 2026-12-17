@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { Suspense, useEffect, useState, type ComponentType } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { WorkspaceGuard } from "@/components/guard";
 import { showAs } from "@/lib/auth";
 import { SHOWING } from "@/lib/mode";
@@ -33,6 +33,9 @@ const PAGES: Record<ShowPage, ComponentType> = {
 function Inner() {
   const scene = sceneOf(useSearchParams().get("scene") ?? "");
   const [ready, setReady] = useState(false);
+  const router = useRouter();
+  // only the site's own screen stills open this page: a visitor without a scene goes to the home page
+  useEffect(() => { if (!scene) router.replace("/"); }, [scene, router]);
   useEffect(() => {
     if (!scene || !SHOWING) return;
     // a picture of the screen: no scrolling inside the frame, nothing to tab into

@@ -1,5 +1,5 @@
 import {
-  Anchor, Banknote, BriefcaseBusiness, Building2, CircleHelp, FileCheck2, FileStack, Info, Landmark, type LucideIcon, Mail, ShieldCheck, Ship, Truck,
+  Anchor, Banknote, BarChart3, BriefcaseBusiness, Building2, CircleHelp, ClipboardCheck, FileCheck2, FileStack, Info, Landmark, type LucideIcon, Mail, ShieldCheck, Ship, Truck,
 } from "lucide-react";
 import type { Tri } from "./i18n";
 import { CONTACT } from "./sila/home";
@@ -16,8 +16,9 @@ export const SITE_NAV: NavMenu[] = [
     key: "platform", title: b("Platform", "Платформа"), items: [
       { href: "/platform/shipment-files/", icon: FileStack, title: b("Shipment files", "Досье поставок"), desc: b("One file per shipment, shared by every party", "Одно досье на каждую поставку, общее для всех участников") },
       { href: "/platform/checks/", icon: FileCheck2, title: b("Document checks", "Проверка документов"), desc: b("Each document checked against the rest of the file", "Каждый документ сверяется с остальными документами досье") },
-      { href: "/platform/ebl/", icon: Anchor, title: b("Electronic bills of lading", "Электронные коносаменты"), desc: b("Title passed by signature, across platforms", "Права на груз передаются подписью, в том числе между платформами") },
+      { href: "/platform/ebl/", icon: Anchor, title: b("Electronic bills of lading", "Электронные коносаменты"), desc: b("Title passed by signature, delivery order in the file", "Права на груз передаются подписью, деливери-ордер в досье") },
       { href: "/platform/security/", icon: ShieldCheck, title: b("Security and trust", "Безопасность и доверие"), desc: b("Signed records anyone can verify", "Подписанные записи, которые может проверить любой") },
+      { href: "/analytics/", icon: BarChart3, title: b("Analytics", "Аналитика"), desc: b("Trade data for the state, customs and business", "Данные о торговле для государства, таможни и бизнеса") },
     ],
   },
   {
@@ -28,6 +29,7 @@ export const SITE_NAV: NavMenu[] = [
       { href: "/solutions/brokers/", icon: BriefcaseBusiness, title: b("Customs brokers", "Таможенные представители"), desc: b("Declarations from checked documents", "Декларации на основе проверенных документов") },
       { href: "/solutions/banks/", icon: Banknote, title: b("Banks", "Банки"), desc: b("Documents signed at the source, sent by link", "Документы, подписанные выдавшей их стороной, передаются по ссылке") },
       { href: "/solutions/government/", icon: Landmark, title: b("Customs", "Таможня"), desc: b("Shipment files reviewed before the goods arrive", "Досье поставок проверяются до прибытия товаров") },
+      { href: "/solutions/agencies/", icon: ClipboardCheck, title: b("Controlling bodies", "Контролирующие органы"), desc: b("Regulated goods seen before they arrive", "Подконтрольные товары видны до прибытия") },
     ],
   },
   {
@@ -45,8 +47,8 @@ export const SITE_NAV: NavMenu[] = [
  * addresses only and holds no real company's data, on audited hosting abroad (SR-01).
  */
 export const HOSTING = b(
-  "Sila keeps the personal data of participants in Russia on servers in Russia, as Federal Law No. 152-FZ requires, and does not pass it to services abroad. The test sandbox takes test addresses only and holds no real company's data; it runs on hosting independently audited to SOC 2 Type II and ISO/IEC 27001 (Render for the application, Neon for the database). Sila's own ISO 27001 certification is in progress; its certificate will be published once held.",
-  "Sila хранит персональные данные участников в России на серверах в России, как требует Федеральный закон № 152-ФЗ, и не передает их сервисам за рубежом. Тестовая песочница принимает только тестовые адреса и не содержит данных реальных компаний; она работает на хостинге, прошедшем независимый аудит по SOC 2 Type II и ISO/IEC 27001 (Render для приложения, Neon для базы данных). Собственная сертификация Sila по ISO 27001 в процессе; сертификат будет опубликован после получения.",
+  "Sila keeps the personal data of participants in Russia on servers in Russia, as Federal Law No. 152-FZ requires, and does not pass it to services abroad. The test sandbox takes test addresses only, holds no real company's data and runs on separate, independently audited hosting.",
+  "Sila хранит персональные данные участников в России на серверах в России, как требует Федеральный закон № 152-ФЗ, и не передает их сервисам за рубежом. Тестовая песочница принимает только тестовые адреса, не содержит данных реальных компаний и работает на отдельном хостинге, прошедшем независимый аудит.",
 );
 
 /** What the site says about price: nothing is promised; terms are agreed with each business. */

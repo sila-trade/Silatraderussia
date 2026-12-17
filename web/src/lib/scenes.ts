@@ -40,6 +40,7 @@ export const SCENES = {
   documents: { title: { en: "The file's documents", ru: "Документы досье" }, page: "trade/shipment", params: { id: "SF-26-0412" }, hash: "documents", as: IMPORTER, height: 620 },
   checks: { title: { en: "Checks on a file", ru: "Проверки досье" }, page: "trade/shipment", params: { id: "SF-26-0418" }, hash: "checks", as: IMPORTER, height: 620 },
   shipments: { title: { en: "An importer's shipments", ru: "Поставки импортера" }, page: "trade/shipments", as: IMPORTER, height: 520 },
+  rail: { title: { en: "A shipment by rail and its documents", ru: "Поставка по железной дороге и ее документы" }, page: "trade/shipment", params: { id: "SF-26-0421" }, hash: "documents", as: IMPORTER, height: 620 },
   "shipments-forwarder": { title: { en: "A forwarder's shipments", ru: "Поставки экспедитора" }, page: "trade/shipments", as: FORWARDER, height: 460 },
   request: { title: { en: "A supplier's request link", ru: "Ссылка на запрос поставщика" }, page: "request", params: { t: "t-0412" }, height: 620 },
   desk: { title: { en: "A broker's client files", ru: "Досье клиентов таможенного представителя" }, page: "broker/home", as: BROKER, height: 600 },

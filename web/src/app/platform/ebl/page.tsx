@@ -1,9 +1,8 @@
 "use client";
-import { ArrowLeftRight, Ship } from "lucide-react";
-import { Card, CtaBand, PageHero, Section, SitePage, Stepper, useTx } from "@/components/site/shell";
+import { CtaBand, PageHero, Section, SitePage, Stepper, useTx } from "@/components/site/shell";
 import { ScreenMini } from "@/components/site/product-shot";
 
-/** Platform: bills of lading issued in the file, passed on by signature, exchanged with other platforms. */
+/** Platform: bills of lading issued in the file and passed on by signature. */
 export default function Ebl() {
   const tx = useTx();
   return (
@@ -19,12 +18,6 @@ export default function Ebl() {
           { title: tx("Title passes by signature", "Права на груз переходят по подписи"), body: tx("The file always shows who holds it.", "Досье всегда показывает держателя.") },
           { title: tx("Surrendered for delivery", "Предъявляется для выдачи груза"), body: tx("The agent issues the delivery order into the same file.", "Агент выдает деливери-ордер в том же досье.") },
         ]} />
-      </Section>
-      <Section title={tx("Works with other eBL platforms", "Работает с другими платформами электронных коносаментов")}>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Card icon={ArrowLeftRight} title={tx("Sent and received over DCSA's standard", "Передача и получение по стандарту DCSA")}>{tx("The holder can send an eBL to another platform, or receive one from it, with title moving with it.", "Держатель может передать электронный коносамент на другую платформу или получить его оттуда, и права на груз переходят вместе с ним.")}</Card>
-          <Card icon={Ship} title={tx("Issued from the carrier's own system", "Выдача из собственной системы перевозчика")}>{tx("A carrier can issue into Sila and receive the surrender over DCSA's APIs.", "Перевозчик может выдать коносамент в Sila и принять его к погашению через API DCSA.")}</Card>
-        </div>
       </Section>
       <CtaBand title={tx("Issue your bills of lading in the file", "Выдавайте коносаменты в досье поставки")} sub={tx("From the draft to the delivery order, in one shared file.", "От проекта до деливери-ордера — в одном общем досье.")}
         primary={{ href: "/contact/#logistics", label: tx("Talk to us", "Связаться с нами") }} />

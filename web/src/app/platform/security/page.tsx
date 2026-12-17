@@ -7,15 +7,15 @@ import { HOSTING } from "@/lib/site";
 /**
  * Platform: security and trust. The record no one can rewrite (fingerprints, a hash-chained history, batches anchored to
  * a public blockchain), and the controls around it (docs/compliance/isms/soa.md: only what is in place). Never a
- * certificate Sila doesn't hold: the hosting's audits are its providers' (Render, Neon), named as theirs.
+ * certificate Sila doesn't hold, and no provider named (the owner, 15 December).
  */
 export default function Security() {
   const tx = useTx();
   return (
     <SitePage>
       <PageHero
-        title={tx("Trade records no one can rewrite", "Торговые записи, которые никто не может переписать")}
-        sub={tx("Every document and every step on a shipment is permanent and provable: no one, Sila included, can alter or remove it without it showing.", "Каждый документ и каждый шаг поставки сохраняются навсегда, и их подлинность можно доказать: никто, включая саму Sila, не может изменить или удалить их незаметно.")}
+        title={tx("A permanent record of every document", "Постоянная запись каждого документа")}
+        sub={tx("Every document and step on a shipment is kept for good, so anyone can check that a document is genuine and unchanged. No one, Sila included, can alter or remove a record without it showing.", "Каждый документ и каждый шаг поставки сохраняются навсегда, поэтому любой может проверить, что документ подлинный и не изменен. Никто, включая саму Sila, не может изменить или удалить запись незаметно.")}
         visual={<ScreenMini scene="history" />} />
       <Section tone="white" title={tx("How the record holds", "Как сохраняется запись")}>
         <Stepper items={[
